@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Solução de problemas
 
-Todo erro que aparece no app também está em *Configurações → Avançado → Registro*. Se o que você vê não está aqui, veja [Relatar um problema](reporting-a-problem) (em inglês).
+Todo erro que aparece no app também está em *Configurações → Avançado → Registro*. Se o que você vê não está aqui, veja [Relatar um problema](relatar-um-problema).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Todo erro que aparece no app também está em *Configurações → Avançado →
 
 ## Um login web não conecta
 
-As vias rápidas fazem o login na página do próprio serviço. Se a página lembra de uma conta antiga (muitas vezes uma com login do Google) e o conector continua desconectado, use *⋮ → Recomeçar do zero* no conector: ele sai da conta e esquece o que o Trackhop guardava daquele site. Depois conecte de novo. A sua conta no serviço não é alterada. Se mesmo assim não conectar, [relate o problema](reporting-a-problem) (em inglês) em *Configurações → Avançado → Registro*: o relatório diz até onde o login chegou.
+As vias rápidas fazem o login na página do próprio serviço. Se a página lembra de uma conta antiga (muitas vezes uma com login do Google) e o conector continua desconectado, use *⋮ → Recomeçar do zero* no conector: ele sai da conta e esquece o que o Trackhop guardava daquele site. Depois conecte de novo. A sua conta no serviço não é alterada. Se mesmo assim não conectar, [relate o problema](relatar-um-problema) em *Configurações → Avançado → Registro*: o relatório diz até onde o login chegou.
 
 ## As sincronizações agendadas não rodam
 
@@ -53,7 +53,7 @@ Alguns celulares (Samsung, Xiaomi, Huawei, Oppo) encerram apps em segundo plano.
 
 ## Uma sincronização quer remover muitas músicas
 
-Com *Espelhar remoções* ligado, se uma sincronização for remover mais de 10 músicas e mais de um quarto do destino, as remoções ficam em espera, mas as músicas novas entram do mesmo jeito: o status mostra *Remoções pendentes*. Em uma sincronização *Bidirecional*, bastam duas, se forem um quarto das músicas em comum. Toque no status para abrir a **prévia**: se a origem perdeu mesmo essas músicas, marque *Remover estas … faixas do destino* e execute por ali; se não, o serviço entregou uma lista incompleta e nada deve ser removido. Sincronizações agendadas nunca removem tanta coisa por conta própria, a não ser que *A origem se renova sozinha* esteja ligado nelas. As duplicatas do destino (a mesma música duas vezes, em duas versões) também aparecem aqui. Se o próprio serviço conta mais músicas do que entregou, a sincronização pode parar sem mudar nada, e avisa.
+Com *Espelhar remoções* ligado, se uma sincronização for remover mais de 10 músicas e mais de um quarto do destino, as remoções ficam em espera, mas as músicas novas entram do mesmo jeito: o status mostra *Remoções pendentes*. Em uma sincronização *Bidirecional*, bastam duas, se forem um quarto das músicas em comum. Toque no status para abrir a **prévia**: se a origem perdeu mesmo essas músicas, marque *Remover estas … faixas do destino* (nas músicas curtidas, *Descurtir estas … músicas*) e execute por ali; se não, o serviço entregou uma lista incompleta e nada deve ser removido. Só uma sincronização de mão única com *A origem se renova sozinha* ligado remove tanta coisa sem perguntar. As duplicatas do destino (a mesma música duas vezes, em duas versões) também aparecem aqui. Se o próprio serviço conta mais músicas do que entregou, a sincronização pode parar sem mudar nada, e avisa.
 
 Uma sincronização em **Guardar todas as faixas (arquivo)** nunca remove nada, por isso nunca tem remoções em espera: o destino só cresce.
 

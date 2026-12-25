@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Sorun giderme
 
-Uygulamada gördüğünüz her hata *Ayarlar → Gelişmiş → Günlük* içinde de yer alır. Gördüğünüz hata burada yoksa [Sorun bildirme](reporting-a-problem) (İngilizce) sayfasına bakın.
+Uygulamada gördüğünüz her hata *Ayarlar → Gelişmiş → Günlük* içinde de yer alır. Gördüğünüz hata burada yoksa [Sorun bildirme](sorun-bildirme) sayfasına bakın.
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Uygulamada gördüğünüz her hata *Ayarlar → Gelişmiş → Günlük* içind
 
 ## Web girişi bağlanmıyor
 
-Hızlı yollar girişi servisin kendi sayfasında yapar. Sayfa eski bir hesabı hatırlıyorsa (çoğu zaman Google ile girilmiş bir hesap) ve bağlayıcı bağlanmadan kalıyorsa, bağlayıcıda *⋮ → Baştan başla*'yı kullanın: oturumu kapatır ve Trackhop'un o siteden sakladıklarını unutur. Sonra yeniden bağlayın. Servisteki hesabınıza dokunulmaz. Yine de bağlanmıyorsa *Ayarlar → Gelişmiş → Günlük* üzerinden [bildirin](reporting-a-problem) (İngilizce): rapor, girişin nereye kadar ilerlediğini söyler.
+Hızlı yollar girişi servisin kendi sayfasında yapar. Sayfa eski bir hesabı hatırlıyorsa (çoğu zaman Google ile girilmiş bir hesap) ve bağlayıcı bağlanmadan kalıyorsa, bağlayıcıda *⋮ → Baştan başla*'yı kullanın: oturumu kapatır ve Trackhop'un o siteden sakladıklarını unutur. Sonra yeniden bağlayın. Servisteki hesabınıza dokunulmaz. Yine de bağlanmıyorsa *Ayarlar → Gelişmiş → Günlük* üzerinden [bildirin](sorun-bildirme): rapor, girişin nereye kadar ilerlediğini söyler.
 
 ## Zamanlanmış senkronizasyonlar çalışmıyor
 
@@ -53,7 +53,7 @@ Bazı telefonlar (Samsung, Xiaomi, Huawei, Oppo) arka plandaki uygulamaları dur
 
 ## Bir senkronizasyon çok sayıda şarkı kaldırmak istiyor
 
-*Kaldırmaları yansıt* açıkken 10'dan fazla şarkıyı ve hedefin dörtte birinden fazlasını kaldıracak bir senkronizasyonun kaldırmaları bekletilir, yeni şarkılar yine de eklenir: durumu *Kaldırmalar bekliyor* olur. *Çift yönlü* bir senkronizasyonda, ortak şarkıların dörtte biri ediyorsa iki şarkı yeter. Duruma dokunup **önizlemeyi** açın: kaynak bu şarkıları gerçekten kaybettiyse *Bu … parçayı hedeften kaldır* kutusunu işaretleyip oradan çalıştırın; değilse servis eksik bir liste vermiştir ve hiçbir şey kaldırılmamalıdır. *Kaynak kendini yeniliyor* açık olmadıkça, zamanlanmış senkronizasyonlar kendiliğinden asla bu kadar çok şarkı kaldırmaz. Hedefteki yinelenenler (aynı şarkının iki sürümü) de burada görünür. Servisin kendisi verdiğinden daha fazla şarkı sayıyorsa, senkronizasyon hiçbir şeyi değiştirmeden durabilir ve bunu söyler.
+*Kaldırmaları yansıt* açıkken 10'dan fazla şarkıyı ve hedefin dörtte birinden fazlasını kaldıracak bir senkronizasyonun kaldırmaları bekletilir, yeni şarkılar yine de eklenir: durumu *Kaldırmalar bekliyor* olur. *Çift yönlü* bir senkronizasyonda, ortak şarkıların dörtte biri ediyorsa iki şarkı yeter. Duruma dokunup **önizlemeyi** açın: kaynak bu şarkıları gerçekten kaybettiyse *Bu … parçayı hedeften kaldır* (beğenilen şarkılarda *Bu … şarkının beğenisini kaldır*) kutusunu işaretleyip oradan çalıştırın; değilse servis eksik bir liste vermiştir ve hiçbir şey kaldırılmamalıdır. Yalnızca *Kaynak kendini yeniliyor* açık olan tek yönlü bir senkronizasyon bu kadar çok şarkıyı sormadan kaldırır. Hedefteki yinelenenler (aynı şarkının iki sürümü) de burada görünür. Servisin kendisi verdiğinden daha fazla şarkı sayıyorsa, senkronizasyon hiçbir şeyi değiştirmeden durabilir ve bunu söyler.
 
 **Her şarkıyı sakla (arşiv)** olarak ayarlanmış bir senkronizasyon hiçbir zaman bir şey kaldırmaz, bu yüzden bekleyen kaldırma da olmaz: hedefi yalnızca büyür.
 

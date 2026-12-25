@@ -71,6 +71,6 @@ hinzufügst, kommt von selbst bei Amazon Music an.
 ## Von Amazon Music zu Spotify
 
 Alles hier geht auch in die andere Richtung, siehe
-[Amazon Music to Spotify](amazon-music-to-spotify) (auf Englisch).
+[Amazon Music zu Spotify](amazon-music-zu-spotify).
 
 [Playlists zwischen allen Diensten übertragen](playlists-uebertragen) · [Spotify zu TIDAL](spotify-zu-tidal) · [Spotify zu YouTube Music](spotify-zu-youtube-music) · [Erste Schritte](erste-schritte) · [Alle Anleitungen](./)

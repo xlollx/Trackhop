@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Pemecahan masalah
 
-Setiap error yang muncul di aplikasi juga tercatat di *Settings → Advanced → Log*. Jika masalah Anda tidak ada di sini, lihat [Melaporkan masalah](reporting-a-problem) (dalam bahasa Inggris).
+Setiap error yang muncul di aplikasi juga tercatat di *Settings → Advanced → Log*. Jika masalah Anda tidak ada di sini, lihat [Melaporkan masalah](melaporkan-masalah).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Setiap error yang muncul di aplikasi juga tercatat di *Settings → Advanced →
 
 ## Login web tidak terhubung
 
-Jalur cepat login di halaman layanan itu sendiri. Jika halaman mengingat akun lama (sering kali akun yang login dengan Google) dan konektor tetap tidak terhubung, gunakan *⋮ → Start over* pada konektor: Trackhop akan keluar dan melupakan apa yang disimpannya dari situs itu. Setelah itu hubungkan lagi. Akun Anda di layanan tersebut tidak diubah. Jika tetap tidak terhubung, [laporkan](reporting-a-problem) (dalam bahasa Inggris) dari *Settings → Advanced → Log*: laporannya menunjukkan sampai di mana proses login berjalan.
+Jalur cepat login di halaman layanan itu sendiri. Jika halaman mengingat akun lama (sering kali akun yang login dengan Google) dan konektor tetap tidak terhubung, gunakan *⋮ → Start over* pada konektor: Trackhop akan keluar dan melupakan apa yang disimpannya dari situs itu. Setelah itu hubungkan lagi. Akun Anda di layanan tersebut tidak diubah. Jika tetap tidak terhubung, [laporkan](melaporkan-masalah) dari *Settings → Advanced → Log*: laporannya menunjukkan sampai di mana proses login berjalan.
 
 ## Sinkronisasi terjadwal tidak berjalan
 
@@ -53,7 +53,7 @@ Beberapa ponsel (Samsung, Xiaomi, Huawei, Oppo) menghentikan aplikasi di latar b
 
 ## Sinkronisasi ingin menghapus banyak lagu
 
-Dengan *Mirror removals* aktif, penghapusan yang melebihi 10 lagu dan lebih dari seperempat isi tujuan akan ditahan, sementara lagu baru tetap ditambahkan: status sinkronisasinya menjadi *Removals on hold*. Dalam sinkronisasi *Two-way*, dua lagu sudah cukup jika itu seperempat dari lagu yang sama di kedua sisi. Ketuk status itu untuk membuka **pratinjau**: jika sumbernya memang kehilangan lagu-lagu itu, centang *Remove these … tracks from the target* dan jalankan dari sana; jika tidak, layanan memberikan daftar yang tidak lengkap dan tidak ada yang perlu dihapus. Sinkronisasi terjadwal tidak pernah menghapus sebanyak itu dengan sendirinya, kecuali *The source renews itself* diaktifkan. Duplikat di tujuan (lagu yang sama dua kali, dalam dua versi) juga muncul di sini. Jika layanan itu sendiri menghitung lebih banyak lagu daripada yang diberikannya, sinkronisasi bisa berhenti tanpa mengubah apa pun, dan memberitahukannya.
+Dengan *Mirror removals* aktif, penghapusan yang melebihi 10 lagu dan lebih dari seperempat isi tujuan akan ditahan, sementara lagu baru tetap ditambahkan: status sinkronisasinya menjadi *Removals on hold*. Dalam sinkronisasi *Two-way*, dua lagu sudah cukup jika itu seperempat dari lagu yang sama di kedua sisi. Ketuk status itu untuk membuka **pratinjau**: jika sumbernya memang kehilangan lagu-lagu itu, centang *Remove these … tracks from the target* (untuk lagu yang disukai, *Unlike these … songs*) dan jalankan dari sana; jika tidak, layanan memberikan daftar yang tidak lengkap dan tidak ada yang perlu dihapus. Hanya sinkronisasi satu arah dengan *The source renews itself* aktif yang menghapus sebanyak itu tanpa bertanya. Duplikat di tujuan (lagu yang sama dua kali, dalam dua versi) juga muncul di sini. Jika layanan itu sendiri menghitung lebih banyak lagu daripada yang diberikannya, sinkronisasi bisa berhenti tanpa mengubah apa pun, dan memberitahukannya.
 
 Sinkronisasi dengan **Keep every track (archive)** tidak pernah menghapus apa pun, jadi tidak ada penghapusan yang ditahan: tujuannya hanya bertambah.
 

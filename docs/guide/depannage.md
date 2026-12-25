@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Dépannage
 
-Chaque erreur affichée dans l’app se trouve aussi dans *Réglages → Avancé → Journal*. Si ce que tu vois n’est pas ici, regarde [Signaler un problème](reporting-a-problem) (en anglais).
+Chaque erreur affichée dans l’app se trouve aussi dans *Réglages → Avancé → Journal*. Si ce que tu vois n’est pas ici, regarde [Signaler un problème](signaler-un-probleme).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Chaque erreur affichée dans l’app se trouve aussi dans *Réglages → Avancé
 
 ## Une connexion web n’aboutit pas
 
-Les voies rapides se connectent sur la page du service. Si la page se souvient d’un ancien compte (souvent un compte connecté avec Google) et que le connecteur reste déconnecté, utilise *⋮ → Repartir de zéro* sur le connecteur : il se déconnecte et oublie ce que Trackhop gardait de ce site. Reconnecte-toi ensuite. Ton compte sur le service n’est pas touché. Si rien n’y fait, [signale-le](reporting-a-problem) (en anglais) depuis *Réglages → Avancé → Journal* : le rapport dit jusqu’où la connexion est allée.
+Les voies rapides se connectent sur la page du service. Si la page se souvient d’un ancien compte (souvent un compte connecté avec Google) et que le connecteur reste déconnecté, utilise *⋮ → Repartir de zéro* sur le connecteur : il se déconnecte et oublie ce que Trackhop gardait de ce site. Reconnecte-toi ensuite. Ton compte sur le service n’est pas touché. Si rien n’y fait, [signale-le](signaler-un-probleme) depuis *Réglages → Avancé → Journal* : le rapport dit jusqu’où la connexion est allée.
 
 ## Les syncs planifiées ne se lancent pas
 
@@ -53,7 +53,7 @@ Certains téléphones (Samsung, Xiaomi, Huawei, Oppo) arrêtent les apps en arri
 
 ## Une sync veut retirer beaucoup de titres
 
-Avec *Refléter les retraits* activé, si une sync devait retirer plus de 10 titres et plus d’un quart de la cible, ses retraits sont mis en attente, mais les nouveaux titres sont quand même ajoutés : son état indique *Retraits en attente*. Dans une sync *Bidirectionnelle*, deux suffisent s’ils représentent un quart des titres communs. Touche l’état pour ouvrir l’**aperçu** : si la source a vraiment perdu ces titres, coche *Retirer ces … titres de la destination* et lance-la de là ; sinon, le service a donné une liste incomplète et rien ne doit être retiré. Les syncs planifiées n’en retirent jamais autant d’elles-mêmes, sauf si *La source se renouvelle toute seule* y est activé. Les doublons de la cible (le même titre deux fois, en deux versions) apparaissent aussi ici. Si le service lui-même compte plus de titres qu’il n’en a donné, la sync peut s’arrêter sans rien changer, et elle le dit.
+Avec *Refléter les retraits* activé, si une sync devait retirer plus de 10 titres et plus d’un quart de la cible, ses retraits sont mis en attente, mais les nouveaux titres sont quand même ajoutés : son état indique *Retraits en attente*. Dans une sync *Bidirectionnelle*, deux suffisent s’ils représentent un quart des titres communs. Touche l’état pour ouvrir l’**aperçu** : si la source a vraiment perdu ces titres, coche *Retirer ces … titres de la destination* (pour les titres likés, *Retirer le like de ces … titres*) et lance-la de là ; sinon, le service a donné une liste incomplète et rien ne doit être retiré. Seule une sync à sens unique où *La source se renouvelle toute seule* est activé en retire autant sans demander. Les doublons de la cible (le même titre deux fois, en deux versions) apparaissent aussi ici. Si le service lui-même compte plus de titres qu’il n’en a donné, la sync peut s’arrêter sans rien changer, et elle le dit.
 
 Une sync réglée sur **Garder chaque titre (archive)** ne retire jamais rien, donc elle n’a jamais de retraits en attente : sa cible ne fait que grandir.
 

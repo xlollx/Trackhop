@@ -86,4 +86,4 @@ TIDAL hat dafür eine eigene Seite, `tidal.com/transfer-music`, die mit TuneMyMu
 Playlists ist das weniger Aufwand, als einen Schlüssel anzulegen; welche Grenzen gerade gelten, steht dort. Trackhop
 lohnt sich bei einer größeren Bibliothek oder wenn beide Dienste synchron bleiben sollen.
 
-[Playlists zwischen allen Diensten übertragen](playlists-uebertragen) · [Spotify zu YouTube Music](spotify-zu-youtube-music) · [Spotify zu Apple Music](spotify-zu-apple-music) · [Spotify zu Amazon Music](spotify-zu-amazon-music) · [Erste Schritte](erste-schritte) · [TIDAL zu Spotify (auf Englisch)](tidal-to-spotify) · [Alle Anleitungen](./)
+[Playlists zwischen allen Diensten übertragen](playlists-uebertragen) · [Spotify zu YouTube Music](spotify-zu-youtube-music) · [Spotify zu Apple Music](spotify-zu-apple-music) · [Spotify zu Amazon Music](spotify-zu-amazon-music) · [Erste Schritte](erste-schritte) · [TIDAL zu Spotify](tidal-zu-spotify) · [Alle Anleitungen](./)

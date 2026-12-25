@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Rozwiązywanie problemów
 
-Każdy błąd widoczny w aplikacji jest też w *Ustawienia → Zaawansowane → Dziennik*. Jeśli nie ma tu Twojego, zobacz [Zgłaszanie problemu](reporting-a-problem) (po angielsku).
+Każdy błąd widoczny w aplikacji jest też w *Ustawienia → Zaawansowane → Dziennik*. Jeśli nie ma tu Twojego, zobacz [Zgłaszanie problemu](zglaszanie-problemu).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Każdy błąd widoczny w aplikacji jest też w *Ustawienia → Zaawansowane → 
 
 ## Logowanie przez stronę się nie łączy
 
-Szybkie ścieżki logują się na stronie samego serwisu. Jeśli strona pamięta stare konto (często z logowaniem Google), a konektor pozostaje niepołączony, wybierz przy konektorze *⋮ → Zacznij od nowa*: wyloguje się i zapomni to, co Trackhop trzymał z tej strony. Potem połącz ponownie. Twoje konto w serwisie pozostaje nietknięte. Jeśli nadal się nie łączy, [zgłoś to](reporting-a-problem) (po angielsku) z *Ustawienia → Zaawansowane → Dziennik*: raport mówi, jak daleko doszło logowanie.
+Szybkie ścieżki logują się na stronie samego serwisu. Jeśli strona pamięta stare konto (często z logowaniem Google), a konektor pozostaje niepołączony, wybierz przy konektorze *⋮ → Zacznij od nowa*: wyloguje się i zapomni to, co Trackhop trzymał z tej strony. Potem połącz ponownie. Twoje konto w serwisie pozostaje nietknięte. Jeśli nadal się nie łączy, [zgłoś to](zglaszanie-problemu) z *Ustawienia → Zaawansowane → Dziennik*: raport mówi, jak daleko doszło logowanie.
 
 ## Zaplanowane synchronizacje się nie uruchamiają
 
@@ -53,7 +53,7 @@ Niektóre telefony (Samsung, Xiaomi, Huawei, Oppo) zatrzymują aplikacje w tle. 
 
 ## Synchronizacja chce usunąć wiele utworów
 
-Gdy włączone jest *Odzwierciedlaj usunięcia*, usunięcia w synchronizacji, która skasowałaby ponad 10 utworów i ponad jedną czwartą celu, zostają wstrzymane, a nowe utwory i tak są dodawane: jej stan brzmi *Usunięcia czekają*. W synchronizacji z opcją *Dwukierunkowa* wystarczą dwa, jeśli to jedna czwarta wspólnych utworów. Dotknij stanu, aby otworzyć **podgląd**: jeśli źródło naprawdę straciło te utwory, zaznacz *Usuń te … utworów z celu* i uruchom ją stamtąd; jeśli nie, serwis podał niepełną listę i nic nie powinno zostać usunięte. Zaplanowane synchronizacje nigdy same nie usuwają aż tylu, chyba że mają włączone *Źródło odnawia się samo*. Tutaj pojawiają się też duplikaty w celu (ten sam utwór dwa razy, w dwóch wersjach). Jeśli to sam serwis liczy więcej utworów, niż podał, synchronizacja może się zatrzymać bez żadnych zmian i o tym informuje.
+Gdy włączone jest *Odzwierciedlaj usunięcia*, usunięcia w synchronizacji, która skasowałaby ponad 10 utworów i ponad jedną czwartą celu, zostają wstrzymane, a nowe utwory i tak są dodawane: jej stan brzmi *Usunięcia czekają*. W synchronizacji z opcją *Dwukierunkowa* wystarczą dwa, jeśli to jedna czwarta wspólnych utworów. Dotknij stanu, aby otworzyć **podgląd**: jeśli źródło naprawdę straciło te utwory, zaznacz *Usuń te … utworów z celu* (przy polubionych utworach *Cofnij polubienie tych utworów (…)*) i uruchom ją stamtąd; jeśli nie, serwis podał niepełną listę i nic nie powinno zostać usunięte. Tylko jednokierunkowa synchronizacja z włączonym *Źródło odnawia się samo* usuwa aż tyle bez pytania. Tutaj pojawiają się też duplikaty w celu (ten sam utwór dwa razy, w dwóch wersjach). Jeśli to sam serwis liczy więcej utworów, niż podał, synchronizacja może się zatrzymać bez żadnych zmian i o tym informuje.
 
 Synchronizacja ustawiona na **Zachowaj każdy utwór (archiwum)** nigdy niczego nie usuwa, więc żadne usunięcia nie czekają: jej cel tylko rośnie.
 

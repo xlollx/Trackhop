@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Solución de problemas
 
-Cada error que ves en la app está también en *Ajustes → Avanzado → Registro*. Si lo que ves no está aquí, mira [Informar de un problema](reporting-a-problem) (en inglés).
+Cada error que ves en la app está también en *Ajustes → Avanzado → Registro*. Si lo que ves no está aquí, mira [Informar de un problema](informar-de-un-problema).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Cada error que ves en la app está también en *Ajustes → Avanzado → Registr
 
 ## Un acceso web no se conecta
 
-Las vías rápidas entran por la página del propio servicio. Si la página recuerda una cuenta antigua (a menudo una con acceso de Google) y el conector sigue sin conectar, usa *⋮ → Empezar de cero* en el conector: cierra la sesión y olvida lo que Trackhop guardaba de ese sitio. Después conecta de nuevo. Tu cuenta en el servicio no se toca. Si aun así no conecta, [avísanos](reporting-a-problem) (en inglés) desde *Ajustes → Avanzado → Registro*: el informe dice hasta dónde llegó el acceso.
+Las vías rápidas entran por la página del propio servicio. Si la página recuerda una cuenta antigua (a menudo una con acceso de Google) y el conector sigue sin conectar, usa *⋮ → Empezar de cero* en el conector: cierra la sesión y olvida lo que Trackhop guardaba de ese sitio. Después conecta de nuevo. Tu cuenta en el servicio no se toca. Si aun así no conecta, [avísanos](informar-de-un-problema) desde *Ajustes → Avanzado → Registro*: el informe dice hasta dónde llegó el acceso.
 
 ## Las sincronizaciones programadas no se ejecutan
 
@@ -53,7 +53,7 @@ Algunos móviles (Samsung, Xiaomi, Huawei, Oppo) detienen las apps en segundo pl
 
 ## Una sincronización quiere quitar muchas canciones
 
-Con *Replicar eliminaciones* activado, si fuera a quitar más de 10 canciones y más de una cuarta parte del destino, las eliminaciones quedan en espera, aunque las canciones nuevas se añaden igual: su estado dice *Eliminaciones en espera*. En una sincronización *Bidireccional* bastan dos, si son una cuarta parte de las canciones en común. Toca el estado para abrir la **vista previa**: si el origen perdió de verdad esas canciones, marca *Quitar estas … pistas del destino* y ejecútala desde ahí; si no, el servicio dio una lista incompleta y no hay que quitar nada. Las sincronizaciones programadas nunca quitan tantas por su cuenta, salvo que tengan activado *El origen se renueva solo*. Aquí también aparecen los duplicados del destino (la misma canción dos veces, en dos versiones). Si es el propio servicio el que cuenta más canciones de las que dio, la sincronización puede detenerse sin cambiar nada, y lo dice.
+Con *Replicar eliminaciones* activado, si fuera a quitar más de 10 canciones y más de una cuarta parte del destino, las eliminaciones quedan en espera, aunque las canciones nuevas se añaden igual: su estado dice *Eliminaciones en espera*. En una sincronización *Bidireccional* bastan dos, si son una cuarta parte de las canciones en común. Toca el estado para abrir la **vista previa**: si el origen perdió de verdad esas canciones, marca *Quitar estas … pistas del destino* (en las canciones que te gustan, *Quitar el «me gusta» a estas … canciones*) y ejecútala desde ahí; si no, el servicio dio una lista incompleta y no hay que quitar nada. Solo una sincronización en un sentido con *El origen se renueva solo* activado quita tantas sin preguntar. Aquí también aparecen los duplicados del destino (la misma canción dos veces, en dos versiones). Si es el propio servicio el que cuenta más canciones de las que dio, la sincronización puede detenerse sin cambiar nada, y lo dice.
 
 Una sincronización en **Guardar cada canción (archivo)** nunca quita nada, así que nunca hay eliminaciones en espera: su destino solo crece.
 

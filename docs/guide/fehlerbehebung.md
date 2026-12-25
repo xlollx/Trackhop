@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Fehlerbehebung
 
-Jeder Fehler, den du in der App siehst, steht auch unter *Einstellungen → Erweitert → Protokoll*. Steht deiner nicht hier, sieh unter [Ein Problem melden](reporting-a-problem) (auf Englisch) nach.
+Jeder Fehler, den du in der App siehst, steht auch unter *Einstellungen → Erweitert → Protokoll*. Steht deiner nicht hier, sieh unter [Ein Problem melden](problem-melden) nach.
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Jeder Fehler, den du in der App siehst, steht auch unter *Einstellungen → Erwe
 
 ## Eine Web-Anmeldung verbindet sich nicht
 
-Beim schnellen Weg meldest du dich auf der Seite des Dienstes an. Merkt sich die Seite ein altes Konto (oft eines mit Google-Anmeldung) und der Connector bleibt getrennt, wähle am Connector *⋮ → Neu anfangen*: Trackhop meldet sich ab und vergisst, was es von dieser Seite behalten hat. Verbinde danach neu. Dein Konto beim Dienst bleibt unberührt. Klappt es immer noch nicht, [melde es](reporting-a-problem) (auf Englisch) über *Einstellungen → Erweitert → Protokoll*: Der Bericht zeigt, wie weit die Anmeldung kam.
+Beim schnellen Weg meldest du dich auf der Seite des Dienstes an. Merkt sich die Seite ein altes Konto (oft eines mit Google-Anmeldung) und der Connector bleibt getrennt, wähle am Connector *⋮ → Neu anfangen*: Trackhop meldet sich ab und vergisst, was es von dieser Seite behalten hat. Verbinde danach neu. Dein Konto beim Dienst bleibt unberührt. Klappt es immer noch nicht, [melde es](problem-melden) über *Einstellungen → Erweitert → Protokoll*: Der Bericht zeigt, wie weit die Anmeldung kam.
 
 ## Geplante Syncs laufen nicht
 
@@ -53,7 +53,7 @@ Manche Handys (Samsung, Xiaomi, Huawei, Oppo) beenden Apps im Hintergrund. Öffn
 
 ## Ein Sync will viele Titel entfernen
 
-Ist *Entfernungen spiegeln* eingeschaltet, werden die Entfernungen eines Syncs angehalten, der mehr als 10 Titel und mehr als ein Viertel des Ziels entfernen würde; neue Songs kommen trotzdem dazu. Sein Status lautet *Entfernungen warten*. Bei einem Sync, der *Beidseitig* läuft, genügen zwei, wenn sie ein Viertel der gemeinsamen Songs ausmachen. Tippe auf den Status, um die **Vorschau** zu öffnen. Hat die Quelle diese Titel wirklich verloren, hake *Diese … Titel aus dem Ziel entfernen* an und starte von dort; wenn nicht, hat der Dienst eine unvollständige Liste geliefert, und es sollte nichts entfernt werden. Geplante Syncs entfernen nie von sich aus so viel, außer im Sync ist *Die Quelle erneuert sich selbst* eingeschaltet. Auch Doppelte im Ziel (derselbe Song zweimal, in zwei Versionen) tauchen hier auf. Zählt der Dienst selbst mehr Titel, als er geliefert hat, kann der Sync anhalten, ohne etwas zu ändern, und sagt es.
+Ist *Entfernungen spiegeln* eingeschaltet, werden die Entfernungen eines Syncs angehalten, der mehr als 10 Titel und mehr als ein Viertel des Ziels entfernen würde; neue Songs kommen trotzdem dazu. Sein Status lautet *Entfernungen warten*. Bei einem Sync, der *Beidseitig* läuft, genügen zwei, wenn sie ein Viertel der gemeinsamen Songs ausmachen. Tippe auf den Status, um die **Vorschau** zu öffnen. Hat die Quelle diese Titel wirklich verloren, hake *Diese … Titel aus dem Ziel entfernen* an (bei Lieblingssongs *Bei diesen … Songs „Gefällt mir“ entfernen*) und starte von dort; wenn nicht, hat der Dienst eine unvollständige Liste geliefert, und es sollte nichts entfernt werden. Nur ein Sync in eine Richtung, in dem *Die Quelle erneuert sich selbst* eingeschaltet ist, entfernt so viel, ohne zu fragen. Auch Doppelte im Ziel (derselbe Song zweimal, in zwei Versionen) tauchen hier auf. Zählt der Dienst selbst mehr Titel, als er geliefert hat, kann der Sync anhalten, ohne etwas zu ändern, und sagt es.
 
 Ein Sync mit **Jeden Song behalten (Archiv)** entfernt nie etwas, also wartet dort auch nie etwas: Sein Ziel wächst nur.
 
