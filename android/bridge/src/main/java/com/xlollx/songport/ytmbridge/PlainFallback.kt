@@ -18,23 +18,24 @@ internal object PlainFallback {
     fun inUse(name: String): Boolean = name in plain
 
     fun open(ctx: Context, name: String, tag: String, encrypted: () -> SharedPreferences): SharedPreferences {
-        val plainName = "${name}_plain"
         val enc = try { encrypted() } catch (e: Exception) {
             plain += name
             BridgeNet.log(tag, "the secure storage could not be opened (${e.javaClass.simpleName}): the session is kept unencrypted until it opens again")
-            return ctx.getSharedPreferences(plainName, Context.MODE_PRIVATE)
+            return plainFile(ctx, name)
         }
         return try {
-            adopt(ctx, enc, plainName, tag)
+            adopt(ctx, enc, "${name}_plain", tag)
             plain -= name
             enc
         } catch (e: Exception) {
             // The plain file still holds the newer session: it stays the one in use, and its card says so.
             plain += name
             BridgeNet.log(tag, "the session kept unencrypted could not be moved into the secure storage (${if (e is NotMoved) e.message else e.javaClass.simpleName}): it stays unencrypted until the next start")
-            ctx.getSharedPreferences(plainName, Context.MODE_PRIVATE)
+            plainFile(ctx, name)
         }
     }
+
+    private fun plainFile(ctx: Context, name: String): SharedPreferences = ctx.getSharedPreferences("${name}_plain", Context.MODE_PRIVATE)
 
     private class NotMoved(why: String) : java.io.IOException(why)
 
