@@ -67,6 +67,7 @@ final class Home: NSObject, ObservableObject {
         web.isOpaque = false
         web.backgroundColor = .systemBackground
         web.scrollView.backgroundColor = .systemBackground
+        lock.told = { [weak web] shut in web?.accessibilityElementsHidden = shut }
         web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
         start()
     }
@@ -136,12 +137,12 @@ final class Home: NSObject, ObservableObject {
         if now != theme { theme = now }
         web.callAsyncJavaScript("""
             const c = e => { for (; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && b !== 'transparent' && !/[,/] *0\\)$/.test(b)) return b } return '' };
-            // A style painted with a picture (Vinyl's grooves) has its plain colour in a variable.
-            const v = () => { const s = document.createElement('i'); s.style.background = 'var(--bg)'; document.body.appendChild(s); const b = getComputedStyle(s).backgroundColor; s.remove(); return b };
-            return [c(document.body) || v(), c(document.querySelector('.top') || document.body) || v()]
+            // A style painted with a picture (Vinyl's grooves) ends in the last colour of its picture.
+            const last = (getComputedStyle(document.body).backgroundImage.match(/(rgba?|color)\\([^)]*\\)/g) || []).pop() || '';
+            return [c(document.body) || last, c(document.querySelector('.top') || document.body) || last]
             """, arguments: [:], in: nil, in: .page) { [weak self] answer in
             guard let self, let said = (try? answer.get()) as? [String], said.count == 2 else { return }
-            if let c = Home.colour(said[0]) { self.ground = c; self.web.underPageBackgroundColor = c; self.web.backgroundColor = c }
+            if let c = Home.colour(said[0]) { self.ground = c; self.web.backgroundColor = c; self.web.scrollView.backgroundColor = c }
             if let c = Home.colour(said[1]) { self.sky = c }
         }
     }
