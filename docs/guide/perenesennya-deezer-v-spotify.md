@@ -25,11 +25,10 @@ Trackhop копіює ваші плейлисти Deezer та вподобані
 
 1. **Connect Deezer** (*Accounts → Add connector → Deezer*) та увійдіть на сторінці Deezer. У Trackhop немає власного застосунку Deezer, тому офіційний вхід через Deezer недоступний новим користувачам (пояснення — у розділі *Why is there no Deezer?* у застосунку); цей спосіб доступний у версіях із GitHub і F-Droid, а також у Desktop і Docker.
 2. **Connect Spotify**.
-3. *Syncs → New sync*: джерело — *Deezer* і плейлист (або *Liked songs* — ваші вподобані треки), призначення — *Spotify* і
-   *create a new playlist*. Щоб перенести кілька плейлистів одночасно: *Tools → Transfer many playlists*.
-   Це є в застосунку для Android; у Desktop і Docker відкрийте сервіс у розділі *Playlists*, позначте
-   плейлисти, виберіть, куди їх скопіювати, й натисніть *Copy*.
-4. Натисніть **Preview**, запустіть процес і відкрийте **review**, щоб вибрати відповідники для треків, які цього потребують.
+3. *Syncs → New sync*: джерело — *Deezer* і плейлист, ціль — *Spotify* і *Create a new playlist*. Для вподобаних пісень виберіть *Liked songs* з обох боків; збережені альбоми й виконавці мають власні синхронізації.
+4. Відкрийте **Preview**, запустіть, потім торкніться **Review**, щоб побачити, чого немає у Spotify.
+
+**Багато плейлистів одразу**: у застосунку для Android — *Tools → Transfer many playlists*. У Desktop і Docker відкрийте Deezer у *Playlists*, позначте плейлисти, у *Copy the ticked playlists to* виберіть Spotify і натисніть *Copy*: копіювання почнеться одразу, без попереднього перегляду. Позначте й *Keep them in sync (daily)*, якщо воно має тривати далі.
 
 ## Корисно знати
 

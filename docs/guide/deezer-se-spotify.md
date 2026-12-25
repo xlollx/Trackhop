@@ -25,11 +25,10 @@ Trackhop आपकी Deezer प्लेलिस्ट और पसंदी�
 
 1. **Deezer कनेक्ट करें** (*Accounts → Add connector → Deezer*) और Deezer के पेज पर साइन इन करें। Trackhop का खुद का Deezer ऐप नहीं है, इसलिए नए उपयोगकर्ताओं को आधिकारिक Deezer साइन-इन का विकल्प नहीं मिलता (ऐप में *Why is there no Deezer?* इसकी वजह बताता है); यह साइन-इन GitHub, F-Droid, Desktop और Docker वर्शन में उपलब्ध है।
 2. **Spotify कनेक्ट करें**।
-3. *Syncs → New sync*: स्रोत में *Deezer* और कोई प्लेलिस्ट चुनें (या अपने पसंदीदा गानों के लिए *Liked songs*), लक्ष्य में *Spotify* और
-   *create a new playlist* चुनें। एक साथ कई प्लेलिस्ट के लिए: *Tools → Transfer many playlists*।
-   यह विकल्प Android ऐप में है; Desktop और Docker पर *Playlists* में सेवा खोलें, प्लेलिस्ट पर टिक करें, चुनें कि उन्हें कहाँ कॉपी करना है और
-   *Copy* दबाएँ।
-4. **Preview** खोलें, सिंक चलाएँ और जिन गानों के लिए कोई विकल्प चुनना ज़रूरी है उन्हें **review** में जाँचें।
+3. *Syncs → New sync*: सोर्स में *Deezer* और एक प्लेलिस्ट, टारगेट में *Spotify* और *Create a new playlist*। पसंदीदा गानों के लिए दोनों तरफ़ *Liked songs* चुनें; सेव किए गए ऐल्बम और फ़ॉलो किए गए कलाकारों का अपना-अपना सिंक होता है।
+4. **Preview** खोलें, चलाएँ, फिर **Review** पर टैप करके देखें कि Spotify पर क्या नहीं है।
+
+**एक साथ कई प्लेलिस्ट**: Android ऐप में *Tools → Transfer many playlists*। Desktop और Docker पर *Playlists* में Deezer खोलें, प्लेलिस्ट पर टिक करें, *Copy the ticked playlists to* में Spotify चुनें और *Copy* दबाएँ: कॉपी बिना प्रीव्यू के तुरंत शुरू हो जाती है। आगे भी सिंक चलता रहे, इसके लिए *Keep them in sync (daily)* पर भी टिक करें।
 
 ## ध्यान देने योग्य बातें
 
