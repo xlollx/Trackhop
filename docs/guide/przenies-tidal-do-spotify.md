@@ -28,7 +28,7 @@ Trackhop przenosi do Spotify Twoje playlisty z TIDAL, polubione utwory, zapisane
 3. *Synchronizacje → Nowa synchronizacja*: źródło *TIDAL* i playlista, cel *Spotify* i *Utwórz nową playlistę*. Dla ulubionych utworów wybierz *Polubione utwory* po obu stronach; zapisane albumy i obserwowani wykonawcy mają osobne synchronizacje.
 4. Otwórz **Podgląd**, uruchom, a potem dotknij **Sprawdź**, aby zobaczyć, czego Spotify nie ma.
 
-**Wiele playlist naraz**: w aplikacji na Androida *Narzędzia → Przenieś wiele playlist*. W Desktop i Docker otwórz TIDAL w *Playlists*, zaznacz playlisty, w *Copy the ticked playlists to* wybierz Spotify i naciśnij *Copy*: kopiowanie zaczyna się od razu, bez podglądu. Zaznacz też *Keep them in sync (daily)*, jeśli ma trwać dalej.
+**Wiele playlist naraz**: w aplikacji na Androida *Narzędzia → Przenieś wiele playlist*. W Desktop i Docker otwórz TIDAL w *Playlists*, zaznacz playlisty, w *Copy the ticked playlists to* wybierz Spotify, zaznacz *Keep them in sync (daily)*, jeśli ma trwać dalej, i naciśnij *Copy*: kopiowanie zaczyna się od razu, bez podglądu.
 
 ## Warto wiedzieć
 

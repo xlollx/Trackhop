@@ -28,7 +28,7 @@ Trackhop membawa playlist TIDAL, lagu favorit, album tersimpan, dan artis yang A
 3. *Syncs → New sync*: sumber *TIDAL* dan sebuah playlist, tujuan *Spotify* dan *Create a new playlist*. Untuk lagu favorit, pilih *Liked songs* di kedua sisi; album tersimpan dan artis yang diikuti masing-masing punya sinkronisasi sendiri.
 4. Buka **Preview**, jalankan, lalu ketuk **Review** untuk melihat apa yang tidak ada di Spotify.
 
-**Banyak playlist sekaligus**: di aplikasi Android, *Tools → Transfer many playlists*. Di Desktop dan Docker, buka TIDAL di *Playlists*, centang playlist-nya, pilih Spotify di *Copy the ticked playlists to*, lalu tekan *Copy*: penyalinan langsung dimulai, tanpa pratinjau. Centang juga *Keep them in sync (daily)* jika ingin terus berlanjut.
+**Banyak playlist sekaligus**: di aplikasi Android, *Tools → Transfer many playlists*. Di Desktop dan Docker, buka TIDAL di *Playlists*, centang playlist-nya, pilih Spotify di *Copy the ticked playlists to*, centang *Keep them in sync (daily)* jika ingin terus berlanjut, lalu tekan *Copy*: penyalinan langsung dimulai, tanpa pratinjau.
 
 ## Perlu diketahui
 
