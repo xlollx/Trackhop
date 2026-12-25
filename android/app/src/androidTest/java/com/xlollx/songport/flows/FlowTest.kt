@@ -64,8 +64,8 @@ import java.util.Collections
 abstract class FlowTest {
     /**
      * The rule goes on with a page's coroutines where its clock goes on, on the main thread, as the app does. By itself it
-     * goes on at once on whatever thread had the answer: a change told from there while the page is being drawn is lost
-     * now and then, and a window drawn there falls ([ChangeWhileDrawnFlowTest]).
+     * goes on at once on whatever thread had the answer: now and then a change told from there is not
+     * drawn, and a window opened there falls ([PagesGoOnOnTheMainThreadFlowTest]).
      */
     @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     protected val compose: ComposeTestRule = createEmptyComposeRule(kotlinx.coroutines.test.StandardTestDispatcher())
