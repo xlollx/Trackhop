@@ -5665,4 +5665,13 @@
         <item quantity="one">de %1$d service</item>
         <item quantity="other">de %1$d services</item>
     </plurals>
+    <string name="server_handover_own_files">Cette synchro prend aussi vos propres fichiers, et votre serveur Trackhop est antérieur à la 2.6.0 : il retirerait de %1$s les titres qu\'ils ont apportés. La synchro reste donc sur ce téléphone. Mettez le serveur à jour, puis confiez-la-lui de nouveau.</string>
+    <string name="whats_new_holidays">Bonnes fêtes de la part de Trackhop</string>
+    <string name="whats_new_25_kept_title">Plus sûr quand tes playlists restent identiques</string>
+    <string name="whats_new_25_kept_body">Quand ton serveur, ou un service qui sait le dire, n\'a plus un titre, Trackhop ne le retire plus de tes autres playlists : la sync le dit, et tu décides dans son aperçu. Une modification faite juste après une sync est vue par la suivante. Et beaucoup de corrections : le verrouillage de l\'app redemande après cinq minutes d\'absence, et une connexion qui échoue dit quoi faire.</string>
+    <string name="note_gone_from_service">Non retirés : %1$d. %2$s n\'a plus ces titres, ou ne peut pas dire s\'il les a, donc ce n\'est peut-être pas toi qui les as retirés. Ils restent dans tes autres playlists. Pour les retirer là aussi, ouvre l\'aperçu et confirme.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s titre laissé de côté par un choix précédent</item>
+        <item quantity="other">%1$s titres laissés de côté par un choix précédent</item>
+    </plurals>
 </resources>

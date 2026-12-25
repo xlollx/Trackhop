@@ -27,6 +27,8 @@ VK Music、Pandora 等等。Trackhop 的开发者无法登录这些服务，因�
 
 你的服务不在列表里？同样欢迎抓取。
 
+**Pandora**：Trackhop 没有 Pandora 连接器。Pandora 的[文档](https://developer.pandora.com/docs/overview/partner-access/)是公开的，但它的 API 只供其批准的合作伙伴公司使用。
+
 ## 开始之前
 
 - **先登录**，再开始抓取。登录过程本身我们不需要，而它包含的个人信息最多。

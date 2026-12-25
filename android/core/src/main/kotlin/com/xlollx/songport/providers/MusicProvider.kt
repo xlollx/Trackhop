@@ -539,7 +539,7 @@ interface MusicProvider {
      * They are not missing from a listing without them. None for the liked songs, whose count
      * ([likedCount]) is taken without the entries skipped.
      */
-    fun unlisted(playlistId: String): Int = if (playlistId == LIKED_ID) 0 else ownFiles(playlistId).size + stillCounted(playlistId).size
+    fun unlisted(playlistId: String): Int = stillCounted(playlistId).size + if (playlistId == LIKED_ID) 0 else ownFiles(playlistId).size
 
     /**
      * The list is worked out here, from rules over other lists ([RulesProvider]): a rule changed, or a list

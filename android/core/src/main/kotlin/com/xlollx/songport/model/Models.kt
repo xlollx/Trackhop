@@ -663,6 +663,8 @@ data class TwoWayPlan(
     val givesShort: Boolean = false,
     /** For the state ([com.xlollx.songport.data.PairState.hidden]). */
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
+    /** For the state ([com.xlollx.songport.data.PairState.lost]). */
+    val lost: Map<String, Map<String, Boolean>> = emptyMap(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */

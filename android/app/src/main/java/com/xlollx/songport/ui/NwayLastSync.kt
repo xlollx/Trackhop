@@ -97,6 +97,8 @@ internal fun minusSign(n: Int) = "−$n"
 @Composable private fun removedWords(n: Int, figure: String = "$n") = pluralStringResource(R.plurals.songs_removed_n, n, figure)
 @Composable private fun notFoundWords(n: Int) = pluralStringResource(R.plurals.songs_not_found_n, n, "$n")
 
+@Composable internal fun keptOutWords(n: Int) = pluralStringResource(R.plurals.songs_kept_out_n, n, "$n")
+
 // ------------------------------------------------------------------ one run of a multi sync, in songs
 
 /** What one run of a multi sync did, in songs and services ([NwayHistory.Spread]). */
@@ -353,6 +355,7 @@ private fun songsOf(p: NwayHistory.Part): List<Songs> {
         if (p.waiting.isNotEmpty()) Songs(stringResource(R.string.pill_not_added, p.waiting.size), plain, p.waiting, p.waiting.size) else null,
         // The songs themselves are in the preview: here, that they wait and why.
         if (p.held > 0 || p.heldWhy.isNotEmpty()) Songs(stringResource(R.string.pill_held_back) + if (p.held > 0) ": ${p.held}" else "", plain, emptyList(), 0, p.heldWhy) else null,
+        if (p.keptOut > 0) Songs(keptOutWords(p.keptOut), plain, emptyList(), 0) else null,
         if (p.notes.isNotEmpty()) Songs(stringResource(R.string.log_notes_title), plain, emptyList(), 0, p.notes) else null,
     )
 }

@@ -186,6 +186,35 @@ class SyncLoopsTest {
         assertTrue(env.logs.none { it.contains("removing does not take away") })
     }
 
+    /**
+     * Night test of 25 December: a song removed by the last finished run, put in again by a run killed
+     * before it could write that down, then gone from the source once more. The service took it away when
+     * asked: it is to be removed, not left there for a month as one that "removing does not take away".
+     */
+    @Test fun aSongPutInAgainByARunThatWasKilledIsNotTakenForOneTheServiceKeeps() = runBlocking {
+        metal()
+        dst.sticky.clear()
+        src.lists["p"]!! += t("s", "Stuck", "Gone Band")
+        dst.catalogue += t("B0STUCK", "Stuck", "Gone Band")
+        val j = job("Metal & More", "t")
+        engine.run(j)
+        src.lists["p"]!!.removeAll { it.id == "s" }
+        assertEquals(1, rerun(j).removed)
+        // The song is back on the source, and the run that adds it is killed: what was saved is what was there as it wrote.
+        src.lists["p"]!! += t("s", "Stuck", "Gone Band")
+        var saved = env.store.data
+        dst.onAdd = { saved = env.store.data }
+        assertEquals(1, rerun(j).added)
+        dst.onAdd = {}
+        env.store.update { saved }
+        assertEquals(3, dst.lists["t"]!!.size)
+        // Taken off the source again before another run could end.
+        src.lists["p"]!!.removeAll { it.id == "s" }
+        val r = rerun(j)
+        assertEquals("notes=${r.notes} log=${env.logs.takeLast(3)}", 1, r.removed)
+        assertEquals(listOf("B0A", "B0B"), dst.lists["t"]!!.map { it.id })
+    }
+
     @Test fun aTrackTheUserPutBackFromAReportIsNotTakenForOneTheServiceKeeps() = runBlocking {
         metal()
         dst.sticky.clear()
@@ -223,6 +252,7 @@ class LoopingService(private val inner: MemoryService) : MusicProvider by inner 
     val hidden = HashSet<String>()
     val sticky = HashSet<String>()
     var reportsKept = false
+    var onAdd: () -> Unit = {}
     val addAttempts = ArrayList<String>()
     val removeAttempts = ArrayList<String>()
 
@@ -231,6 +261,7 @@ class LoopingService(private val inner: MemoryService) : MusicProvider by inner 
     override suspend fun search(ctx: Env, track: Track) = inner.search(ctx, track)
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = inner.tracks(ctx, playlistId).filter { it.id !in hidden }
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        onAdd()
         addAttempts += tracks.map { it.id }
         val list = inner.lists.getOrPut(playlistId) { ArrayList() }
         list += tracks.filter { t -> list.none { it.id == t.id } }

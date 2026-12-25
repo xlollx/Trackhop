@@ -701,7 +701,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val kind = NwayKind.of(members)
     val equal = kind != NwayKind.FROM_ONE
     if (src != null && !busy) body.append(choice(equal, "$back/choice?to=${if (equal) "one" else "equal"}"))
-    if (src != null) body.append(needs(group, members, run))
+    if (src != null) body.append(needs(group, members, run, batches))
     // A group saved before the rule keeps what it is; what a playlist of it cannot do is said, with the reason.
     val misfits = NwayEdit.misfits(env, NwayEdit.draftOf(group, members)).associateBy { it.item.downId }
     fun row(m: Nway.Member): String {
@@ -803,7 +803,7 @@ private fun Web.multiHead(group: SharedGroup, members: List<Nway.Member>, run: N
 }
 
 /** What waits for the person, above the playlists: a line and a button for each, and nothing when nothing does. */
-private fun Web.needs(group: SharedGroup, members: List<Nway.Member>, run: NwayRun.State?): String {
+private fun Web.needs(group: SharedGroup, members: List<Nway.Member>, run: NwayRun.State?, batches: List<List<SyncReport>>): String {
     val d = env.store.data
     fun report(j: SyncJob?) = j?.lastReportId?.let { rid -> d.reports.firstOrNull { it.id == rid } }
     fun line(m: Nway.Member, words: String, tone: String, notes: List<String>, to: String, button: String) =
@@ -820,6 +820,9 @@ private fun Web.needs(group: SharedGroup, members: List<Nway.Member>, run: NwayR
             if (run != null) null else report(m.down)?.takeIf { it.hasReview() }?.let { rep ->
                 val words = listOf(missingWords(rep.notFoundTracks.size, rep.refusedTracks.size), if (rep.reviewTracks.isEmpty()) "" else env.plural("widget_to_check", rep.reviewTracks.size, rep.reviewTracks.size)).filter { it.isNotEmpty() }.joinToString(" · ")
                 line(m, words, "wait", emptyList(), "/syncs/${q(m.down.id)}/review/${q(rep.id)}", env.text("review_open"))
+            },
+            if (run != null) null else NwayHistory.keptOutNow(NwayHistory.parts(batches, m, 2)).takeIf { it > 0 }?.let { n ->
+                line(m, env.plural("songs_kept_out_n", n, "$n"), "wait", emptyList(), "/multi/${q(group.id)}/last?member=${q(m.down.id)}", env.text("show_details"))
             },
         )
     }
@@ -843,6 +846,7 @@ private fun Web.partLists(p: NwayHistory.Part): String {
     if (p.refused.isNotEmpty()) list(env.text("pill_refused_count", p.refused.size), "", p.refused.map { (t, why) -> if (why.isBlank()) "$t" else "$t: $why" }, p.refused.size)
     if (p.waiting.isNotEmpty()) list(env.text("pill_not_added", p.waiting.size), "", p.waiting, p.waiting.size)
     if (p.held > 0 || p.heldWhy.isNotEmpty()) list(env.text("pill_held_back") + if (p.held > 0) ": ${p.held}" else "", "", emptyList(), 0, p.heldWhy)
+    if (p.keptOut > 0) list(env.plural("songs_kept_out_n", p.keptOut, "${p.keptOut}"), "", emptyList(), 0)
     if (p.notes.isNotEmpty()) list(env.text("log_notes_title"), "", emptyList(), 0, p.notes)
     return sb.toString()
 }

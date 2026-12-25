@@ -45,7 +45,7 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
         put("lastResult", NwayHistory.parts(batches, m, 1).firstOrNull()?.let { p ->
             buildJsonObject {
                 put("runId", p.id); put("started", p.at); put("ok", p.failed == null); put("added", p.added); put("removed", p.removed)
-                put("notFound", p.notFound.size); put("rejected", p.refused.size); put("notAdded", p.waiting.size); put("heldRemovals", p.held)
+                put("notFound", p.notFound.size); put("rejected", p.refused.size); put("notAdded", p.waiting.size); put("keptOut", p.keptOut); put("heldRemovals", p.held)
                 put("error", p.failed?.error?.let { JsonPrimitive(it) } ?: JsonNull)
             }
         } ?: JsonNull)

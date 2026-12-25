@@ -150,7 +150,7 @@ class FirstRunPlayFlowTest : FlowTest() {
         // Apple Music, with its price at the first step: among all the services, not on the sheet.
         assertFalse("Apple Music is not on the sheet", exists("Apple Music"))
         press(s(R.string.first_sync_see_all))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         taps++; clickInDialog(s(R.string.services_group_streaming))
         waitListed("Apple Music")
         taps++; openServiceRow("Apple Music")
@@ -187,7 +187,7 @@ class FirstRunPlayFlowTest : FlowTest() {
         launch()
         walkTheWelcome()
         press(s(R.string.first_sync_see_all))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         shot(walk, "all-services")
         taps++; clickInDialog(s(R.string.services_group_servers))
         waitListed(SubsonicProvider().familyName)
@@ -209,7 +209,7 @@ class FirstRunPlayFlowTest : FlowTest() {
 
         // A file: added with nothing to sign in to.
         press(s(R.string.connector_add))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         taps++; clickInDialog(s(R.string.chooser_cat_files))
         shot(walk, "files-kinds")
         taps++; openServiceRow(LocalFilesProvider.familyName)
@@ -246,7 +246,7 @@ class FirstRunPlayFlowTest : FlowTest() {
         launch()
         walkTheWelcome()
         press(s(R.string.first_sync_see_all))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         taps++; clickInDialog(s(R.string.services_group_servers))
         taps++; openServiceRow("Jellyfin")
         waitText(s(R.string.connect_title, "Jellyfin"))
@@ -324,10 +324,11 @@ class FirstRunPlayFlowTest : FlowTest() {
         // As the connector throws it: its words, and the mark that the service is not to be asked again today.
         val quota = wordsOf(YouTubeProvider(), "friendlyApiError", answer)
         val dayOver = madeOf(YouTubeProvider(), "noRetry", answer) as Throwable
-        var searches = 0
+        // Several songs are searched at once, on threads of their own: a plain ++ loses a step now and then, and one search more gets through.
+        val searches = java.util.concurrent.atomic.AtomicInteger()
         signedInWith(youtube = object : MusicProvider by FakeWorld.youtube {
             override suspend fun search(ctx: Env, track: Track): List<Track> {
-                if (++searches > 4) throw ProviderException(quota, dayOver, code = 403)
+                if (searches.incrementAndGet() > 4) throw ProviderException(quota, dayOver, code = 403)
                 return FakeWorld.youtube.search(ctx, track)
             }
             // What the engine calls: delegated, it would go to the fake's own search.
@@ -340,19 +341,19 @@ class FirstRunPlayFlowTest : FlowTest() {
         click("Road Trip")
         chooseTarget("YouTube Music")
         click(s(R.string.save))
-        waitFor("the quota used up", 30_000) { searches > 4 }
+        waitFor("the quota used up", 30_000) { searches.get() > 4 }
         val since = System.currentTimeMillis()
         shot(walk, "preview-at-the-limit")
         // The day's limit is not a pause to wait out: the preview and the run end at once, without more searches.
         waitText(s(R.string.run_now), ms = 60_000)
         log("first run: the preview gave up ${(System.currentTimeMillis() - since) / 1000} s after the quota was used up, with $searches searches asked")
         shot(walk, "preview")
-        val asked = searches
+        val asked = searches.get()
         val run = System.currentTimeMillis()
         click(s(R.string.run_now))
         waitFor("the first run's report", 60_000) { store.data.reports.any { !it.partial } }
         val report = store.data.reports.first { !it.partial }
-        log("first run: the run ended after ${(System.currentTimeMillis() - run) / 1000} s, ${searches - asked} searches asked, ok=${report.ok}, added ${report.added}, interrupted=${report.searchInterrupted}, error=${report.error}, notes=${report.notes}")
+        log("first run: the run ended after ${(System.currentTimeMillis() - run) / 1000} s, ${searches.get() - asked} searches asked, ok=${report.ok}, added ${report.added}, interrupted=${report.searchInterrupted}, error=${report.error}, notes=${report.notes}")
         assertTrue("the run says it stopped before the end: ${report.notes}", report.searchInterrupted)
         assertEquals("the songs found before the limit are added", 4, report.added)
         shot(walk, "card-after-the-run")

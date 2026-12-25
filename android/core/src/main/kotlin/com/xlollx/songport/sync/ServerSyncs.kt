@@ -103,6 +103,18 @@ class ServerSyncs(address: String, private val token: String) {
     /** Changes the server's settings with [body] (PATCH /settings); the admin's, 403 otherwise. */
     suspend fun changeSettings(body: JsonObject) { call("PATCH", "settings", body) }
 
+    /**
+     * Whether the server knows the user's own files in a playlist (2.6.0). An older one leaves the option out without
+     * a word, and takes off the target the songs that came from them.
+     */
+    suspend fun knowsOwnFiles(): Boolean =
+        ((call("GET", "status") as? JsonObject)?.get("features") as? JsonArray).orEmpty().any { (it as? JsonPrimitive)?.contentOrNull == "ownFiles" }
+
+    /** The target's songs the server's sync [id] holds for the user's own files; none from a server that does not know them. */
+    suspend fun ownFilesHeld(id: String): Set<String> =
+        ((call("GET", "syncs/${safeId(id)}") as? JsonObject)?.get("ownFilesHeld") as? JsonArray).orEmpty()
+            .mapNotNullTo(LinkedHashSet()) { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.contentOrNull?.takeIf { s -> s.length in 1..MAX_TEXT } }
+
     /** Every sync of the server, with its last result. */
     suspend fun syncs(): List<Sync> = parseSyncs(call("GET", "syncs"))
 
@@ -137,10 +149,11 @@ class ServerSyncs(address: String, private val token: String) {
     /**
      * [create], for a two-way pair when [pair]: [job] must be the pair's original half; one call makes
      * both halves there, and the answer names the reverse one (`linkedSyncId`). Asked again with the
-     * same id, the server gives back the pair it made.
+     * same id, the server gives back the pair it made. [held]: the target's songs [job] holds for the
+     * user's own files ([OwnFiles.held]); such a sync goes only to a server that [knowsOwnFiles].
      */
-    suspend fun made(job: SyncJob, plan: HandOver.Plan.Ready, pair: Boolean): Made {
-        val made = call("POST", "syncs", HandOver.body(job, plan, pair))
+    suspend fun made(job: SyncJob, plan: HandOver.Plan.Ready, pair: Boolean, held: Set<String> = emptySet()): Made {
+        val made = call("POST", "syncs", HandOver.body(job, plan, pair, held))
         val id = made.idOrNull("id") ?: throw Failure(Failure.Kind.ODD, "no id")
         val linked = made.idOrNull("linkedSyncId")
         // A pair answered without its other half is not a pair: nothing is marked until the server says so.
@@ -465,6 +478,13 @@ object HandOver {
     }
 
     /**
+     * Whether [job] (a pair's original half) may only go to a server that knows the user's own files
+     * ([ServerSyncs.knowsOwnFiles]): it takes them, or it removes and still holds songs for them.
+     */
+    fun needsOwnFiles(d: com.xlollx.songport.data.StoreData, job: SyncJob): Boolean =
+        job.ownFiles || (job.mirrorRemovals || job.twoWayRemovals) && OwnFiles.concerns(job, d.jobs, d.ownFiles)
+
+    /**
      * The id [job] asks for on the server: always the same for a sync of this device, so a hand-over
      * whose answer was lost (or cut short) finds the sync it made there instead of making another.
      */
@@ -474,7 +494,7 @@ object HandOver {
      * The body of POST /api/v1/syncs that makes [job] on the server, with the connectors of [plan]. With
      * [pair], [job] is a two-way pair's original half and the server makes the reverse one too.
      */
-    fun body(job: SyncJob, plan: Plan.Ready, pair: Boolean = false): JsonObject = buildJsonObject {
+    fun body(job: SyncJob, plan: Plan.Ready, pair: Boolean = false, held: Set<String> = emptySet()): JsonObject = buildJsonObject {
         put("id", serverId(job))
         put("name", job.name.ifBlank { job.source.playlistName })
         put("source", buildJsonObject {
@@ -492,6 +512,8 @@ object HandOver {
         if (job.mirrorRemovals && !job.archive) put("follows", job.followsChanges)
         if (!job.copyCover) put("copyCover", false)
         if (job.ownFiles && OwnFiles.offered(job.source.provider, job.target.provider, job.linkedJobId != null)) put("ownFiles", true)
+        // What it holds for them already, or the first run there could take off a song whose file is gone.
+        if (held.isNotEmpty()) put("ownFilesHeld", buildJsonArray { held.forEach { add(JsonPrimitive(it)) } })
         if (job.copyRatings) put("copyRatings", true)
         if (job.copyRatings && job.copyComputedRatings) put("copyComputedRatings", true)
         put("enabled", job.enabled)

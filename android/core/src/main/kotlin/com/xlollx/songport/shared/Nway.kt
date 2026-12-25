@@ -64,13 +64,13 @@ object Nway {
     }
 
     /**
-     * The songs that left the listing of [m]'s playlist and may have been removed by nobody ([com.xlollx.songport.sync.HiddenSongs.waiting]):
+     * The songs that left the listing of [m]'s playlist and may have been removed by nobody ([com.xlollx.songport.sync.HiddenSongs.waiting]), or that its service no longer has ([com.xlollx.songport.data.PairState.lost]):
      * they stay on the others, and the preview of its sync towards the group ([Member.up]) is where the user lets them go.
      */
     fun inDoubt(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): Int {
         val state = m.up?.let { FileStore.pairState(d, it) } ?: return 0
         // One let go in the preview has left the common state, and its mark goes with the next run.
-        return state.hidden.waiting(now).takeIf { it.isNotEmpty() }?.let { ids -> state.links.entries.flatMapTo(HashSet()) { listOf(it.key, it.value) }.count { it in ids } } ?: 0
+        return (state.hidden.waiting(now) + state.lost[FileStore.sideKey(m.playlist.provider, m.playlist.playlistId)].orEmpty().filterValues { it }.keys).takeIf { it.isNotEmpty() }?.let { ids -> state.links.entries.flatMapTo(HashSet()) { listOf(it.key, it.value) }.count { it in ids } } ?: 0
     }
 
     /** Why songs of [m] wait ([SyncReport.heldWhy]): as its last runs said it, or the last one that read the playlist while songs of it are [inDoubt]. */
@@ -239,7 +239,7 @@ object Nway {
             if (NwayEdit.isLiked(ref.playlistId)) " · " + ref.playlistName.ifBlank { "Liked songs" } else ""
         val jobs = if (main) listOf(timed(down.copy(name = name, schedule = schedule), like), timed(up.copy(name = "$name ↔", schedule = schedule), like))
             else listOf(timed(follower(down.copy(name = name, schedule = schedule), keepMine), like))
-        return d.copy(jobs = d.jobs.filter { it.id != downId && it.id != upId } + jobs)
+        return HubChoices.handedOver(d.copy(jobs = d.jobs.filter { it.id != downId && it.id != upId } + jobs), group.id)
     }
 
     /** [d] without the member whose sync is [downId]; the group then stands on its source ([settled]). A group keeps a main member. */

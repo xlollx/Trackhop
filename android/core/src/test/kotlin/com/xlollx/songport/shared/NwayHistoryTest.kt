@@ -138,4 +138,10 @@ class NwayHistoryTest {
         assertEquals("d-tidal", at(data(r("x", "d-tidal", 0).copy(heldBack = 4)), "tidal"))
         assertEquals(null, at(data(r("x", "d-tidal", 0, added = 1)), "tidal"))
     }
+
+    /** Songs an earlier choice keeps out are news once: not at every run after. */
+    @Test fun songsKeptOutAreSaidWhenTheyAreMoreThanBefore() {
+        fun now(vararg n: Int) = NwayHistory.keptOutNow(n.map { NwayHistory.Part(r("k", "d-tidal", 0).copy(ignored = it), null) })
+        assertEquals(listOf(2, 0, 3, 0, 0), listOf(now(2), now(2, 2), now(3, 2), now(1, 2), now()))
+    }
 }

@@ -82,8 +82,7 @@ Il backup funziona allo stesso modo su ogni servizio a cui Trackhop si collega. 
 
 I backup sono semplici file **CSV**, uno per playlist, che si aprono con qualsiasi foglio di
 calcolo. Per avere una singola playlist in **M3U**, **XSPF**, **JSPF** o testo semplice usa
-*Strumenti → Esporta una playlist*; vedi [Export a playlist to CSV or M3U](export-playlist-csv)
-(in inglese).
+*Strumenti → Esporta una playlist*; vedi [Esportare una playlist in CSV o M3U](esportare-playlist-csv).
 
 ## Senza telefono
 

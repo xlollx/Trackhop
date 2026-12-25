@@ -89,6 +89,8 @@ object NwayHistory {
         /** Removals on hold, here or towards the others, and why. */
         val held: Int get() = both.sumOf { it.heldBack }
         val heldWhy: List<String> get() = both.flatMap { it.heldWhy }.distinct()
+        /** Songs left out because the person ignored them before, here or on another playlist of the group. */
+        val keptOut: Int get() = down?.ignored ?: 0
         /** What else the run had to say here, whatever it is. */
         val notes: List<String> get() = both.flatMap { it.notes }.distinct() - heldWhy.toSet()
         /** The one that failed, if one did (no internet only when nothing else went wrong). */
@@ -106,6 +108,12 @@ object NwayHistory {
             fun of(id: String?) = b.firstOrNull { it.jobId == id && !it.stopped }
             Part(of(m.down.id), m.up?.let { of(it.id) }).takeIf { it.down != null || it.up != null }
         }.take(n).toList()
+
+    /**
+     * The songs an earlier choice keeps out of [parts]' playlist, when that is news: more than at the run before. The
+     * person chose it, so it is said once above the services and then stays in what the run did there. 0 for nothing new.
+     */
+    fun keptOutNow(parts: List<Part>): Int = parts.firstOrNull()?.keptOut?.takeIf { it > (parts.getOrNull(1)?.keptOut ?: 0) } ?: 0
 
     /** "1 song on 6 services": one song put on six playlists is one, not six. */
     data class Spread(val songs: Int, val services: Int)

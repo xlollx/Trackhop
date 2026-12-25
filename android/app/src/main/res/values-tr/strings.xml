@@ -5654,4 +5654,13 @@
         <item quantity="one">(%1$d servisten)</item>
         <item quantity="other">(%1$d servisten)</item>
     </plurals>
+    <string name="server_handover_own_files">Bu eşitleme kendi dosyalarınızı da alıyor ve Trackhop sunucunuz 2.6.0\'dan eski: o dosyalardan gelen şarkıları %1$s üzerinden kaldırırdı. Bu yüzden eşitleme bu telefonda kalıyor. Sunucuyu güncelleyin, sonra yeniden devredin.</string>
+    <string name="whats_new_holidays">Trackhop\'tan iyi tatiller</string>
+    <string name="whats_new_25_kept_title">Listeler aynı tutulurken daha güvenli</string>
+    <string name="whats_new_25_kept_body">Kendi sunucunda ya da bunu bildirebilen bir serviste artık olmayan bir şarkıyı Trackhop diğer çalma listelerinden kaldırmaz: senkronizasyon bunu söyler, sen de önizlemesinde karar verirsin. Senkronizasyondan hemen sonra yaptığın değişikliği bir sonraki görür. Ayrıca birçok düzeltme: uygulama kilidi beş dakika uzak kalınca yeniden sorar, başarısız bir giriş ne yapman gerektiğini söyler.</string>
+    <string name="note_gone_from_service">Kaldırılmadı: %1$d. Bu şarkılar artık %2$s üzerinde yok ya da olup olmadıkları öğrenilemiyor, yani onları siz kaldırmamış olabilirsiniz. Diğer çalma listelerinizde kalırlar. Onları oradan da kaldırmak için önizlemeyi açıp onaylayın.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s şarkı önceki seçiminiz nedeniyle dışarıda kaldı</item>
+        <item quantity="other">%1$s şarkı önceki seçiminiz nedeniyle dışarıda kaldı</item>
+    </plurals>
 </resources>

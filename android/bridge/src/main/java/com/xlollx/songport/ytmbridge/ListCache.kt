@@ -13,7 +13,7 @@ internal class ListCache<T>(
     private val maxLists: Int = MAX_LISTS,
     private val maxEntries: Int = MAX_ENTRIES,
     private val ttlMs: Long = TTL_MS,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = { time() },
 ) {
     private class Kept<T>(val at: Long, val list: List<T>)
 
@@ -35,6 +35,12 @@ internal class ListCache<T>(
     @Synchronized fun peek(id: String): List<T>? = fresh(id)
 
     @Synchronized fun invalidate(id: String) { drop(id) }
+
+    /**
+     * A new read of [id] begins (its first page): a listing fetched [FIRST_PAGE_MS] ago or more goes,
+     * so [get] fetches it again. Its later pages do not come here: they are served from the one kept.
+     */
+    @Synchronized fun startRead(id: String) { kept[id]?.let { if (clock() - it.at >= FIRST_PAGE_MS) drop(id) } }
 
     @Synchronized fun clear() { kept.clear(); entries = 0 }
 
@@ -63,11 +69,16 @@ internal class ListCache<T>(
     }
 
     companion object {
+        /** The time every connector's listings are aged by; a test moves it. */
+        @Volatile internal var time: () -> Long = System::currentTimeMillis
+
         /** Listings kept per connector (every account of it together). */
         const val MAX_LISTS = 4
         /** Entries kept per connector, all listings together: a few large playlists, not dozens. */
         const val MAX_ENTRIES = 6_000
-        /** How long a listing serves its pages and the reads that follow (unchanged: two minutes). */
+        /** How long a listing serves a read that starts: the halves of a pair that start together share one fetch, a change made since is seen. */
+        const val FIRST_PAGE_MS = 15_000L
+        /** How long a listing serves its later pages (unchanged: two minutes). */
         const val TTL_MS = 120_000L
     }
 }

@@ -35,7 +35,7 @@ i18n: text-list
 
 ## ในแอป บนบริการ
 
-แอปทำขั้นตอนสุดท้ายให้คุณ แชร์ข้อความไปยัง Trackhop หรือเปิด *Accounts › File › Paste a list*: บรรทัด "ศิลปิน - ชื่อเพลง" จะกลายเป็น **File playlist** และ *Send to a service* จะสร้างเป็นเพลย์ลิสต์บนบริการที่คุณเชื่อมต่อไว้ (Spotify, YouTube Music, Apple Music, TIDAL, Deezer และอื่น ๆ) โดยแต่ละเพลงถูกค้นหาแบบเดียวกับที่การซิงก์ค้นหาเพลง ดูข้อมูลเพิ่มเติมเกี่ยวกับไฟล์และรายการได้ที่ [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (ภาษาอังกฤษ)
+แอปทำขั้นตอนสุดท้ายให้คุณ แชร์ข้อความไปยัง Trackhop หรือเปิด *Accounts › File › Paste a list*: บรรทัด "ศิลปิน - ชื่อเพลง" จะกลายเป็น **File playlist** และ *Send to a service* จะสร้างเป็นเพลย์ลิสต์บนบริการที่คุณเชื่อมต่อไว้ (Spotify, YouTube Music, Apple Music, TIDAL, Deezer และอื่น ๆ) โดยแต่ละเพลงถูกค้นหาแบบเดียวกับที่การซิงก์ค้นหาเพลง ดูข้อมูลเพิ่มเติมเกี่ยวกับไฟล์และรายการได้ที่ [ส่งออกเพลย์ลิสต์เป็น CSV หรือ M3U](song-ok-playlist-csv#and-back-in)
 
 ## มีไฟล์อยู่แล้วหรือยัง
 

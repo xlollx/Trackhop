@@ -41,8 +41,8 @@ nicht.
    zu dem dein Konto gehört, und meldest dich auf der Seite von Amazon an.
 2. *Werkzeuge → Viele Playlists übertragen*: Spotify auf der einen, Amazon Music auf der anderen Seite. Hake die
    Playlists an und, wenn du willst, *Gespeicherte Alben* und *Gefolgte Künstler*.
-3. Starte und tippe danach auf **Prüfen**: Was Amazon Music nicht hat oder wobei Trackhop nicht sicher war, steht dort
-   mit Vorschlägen.
+3. Starte und öffne danach die **Prüfung** (tippe auf der Karte des Syncs auf den Status, zum Beispiel *Nicht
+   gefunden: 3*): Was Amazon Music nicht hat oder wobei Trackhop nicht sicher war, steht dort mit Vorschlägen.
 
 ## Spotify-Lieblingssongs zu Amazon Music kopieren
 
@@ -71,6 +71,6 @@ hinzufügst, kommt von selbst bei Amazon Music an.
 ## Von Amazon Music zu Spotify
 
 Alles hier geht auch in die andere Richtung, siehe
-[Amazon Music to Spotify](amazon-music-to-spotify) (auf Englisch).
+[Amazon Music zu Spotify](amazon-music-zu-spotify).
 
 [Playlists zwischen allen Diensten übertragen](playlists-uebertragen) · [Spotify zu TIDAL](spotify-zu-tidal) · [Spotify zu YouTube Music](spotify-zu-youtube-music) · [Erste Schritte](erste-schritte) · [Alle Anleitungen](./)

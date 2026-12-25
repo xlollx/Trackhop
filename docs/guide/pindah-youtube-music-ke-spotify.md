@@ -30,7 +30,7 @@ berjalan di ponsel atau komputer Anda.
    lalu target *Spotify* dan *create a new playlist*. **Banyak sekaligus:** *Tools → Transfer many
    playlists*.
    Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di *Playlists*, centang
-   playlist-nya, pilih Spotify di *Copy the ticked playlists to*, lalu tekan *Copy*.
+   playlist-nya, pilih Spotify di *Copy the ticked playlists to*, centang *Keep them in sync (daily)* jika ingin terus berlanjut, lalu tekan *Copy*: penyalinan langsung dimulai, tanpa pratinjau.
    Lagu yang disukai, album, dan artis masing-masing memerlukan sinkronisasi sendiri. Dengan kunci Google Anda sendiri, Trackhop hanya membaca playlist dan lagu yang disukai.
    *Transfer many playlists* memakai lagi sinkronisasi yang sudah dimiliki playlist antara kedua layanan ini; *New sync* membuat satu lagi.
 4. **Preview**, jalankan, lalu periksa **review** untuk menemukan lagu yang tidak tersedia di Spotify.

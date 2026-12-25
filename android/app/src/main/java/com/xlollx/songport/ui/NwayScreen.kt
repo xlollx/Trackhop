@@ -706,6 +706,9 @@ fun NwayGroupScreen(
                     ).joinToString(" · ").ifEmpty { toFixText(st.notFound, st.refused, nwayService(provider)) }
                     GroupNeed(m, what, false, emptyList(), stringResource(R.string.review_open), Modifier.testTag(groupNeedTag("review", provider))) { onReview(rep.id) }
                 } }
+                NwayHistory.keptOutNow(NwayHistory.parts(history, m, 2)).takeIf { it > 0 }?.let { n -> needs += {
+                    GroupNeed(m, keptOutWords(n), false, emptyList(), stringResource(R.string.show_details), Modifier.testTag(groupNeedTag("kept-out", provider))) { lastOf = m.down.id }
+                } }
             }
             if (needs.isNotEmpty()) PrefSection(stringResource(R.string.nway_needs_you), accent = JobColor.ORANGE) { needs.forEach { it() } }
             val (up, down) = states.partition { it.member.main }

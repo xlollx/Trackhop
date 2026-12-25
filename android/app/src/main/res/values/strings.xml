@@ -5670,4 +5670,14 @@
         <item quantity="one">from %1$d service</item>
         <item quantity="other">from %1$d services</item>
     </plurals>
+    <!-- A sync with "Your own files too" and a server before 2.6.0. %1$s: the service the sync fills. -->
+    <string name="server_handover_own_files">This sync also takes your own files, and your Trackhop server is older than 2.6.0: it would take off %1$s the songs they brought. So the sync stays on this phone. Update the server, then hand it over again.</string>
+    <string name="whats_new_holidays">Happy holidays from Trackhop</string>
+    <string name="whats_new_25_kept_title">Safer when playlists are kept equal</string>
+    <string name="whats_new_25_kept_body">When your own server, or a service that can tell, no longer has a song, Trackhop no longer takes it off your other playlists: the sync says so, and you decide in its preview. A change you make right after a sync is seen by the next one. And many fixes: the app lock asks again after five minutes away, and a sign-in that fails says what to do.</string>
+    <string name="note_gone_from_service">Not removed: %1$d. %2$s no longer has these songs, or can\'t say whether it does, so you may not have taken them out. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s song kept out by an earlier choice</item>
+        <item quantity="other">%1$s songs kept out by an earlier choice</item>
+    </plurals>
 </resources>
