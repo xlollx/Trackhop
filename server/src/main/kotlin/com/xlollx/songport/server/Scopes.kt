@@ -67,16 +67,16 @@ internal object Scopes {
         "list_notification_channels" to READ, "get_crowded_syncs" to READ, "get_diagnostics" to READ, "list_tasks" to READ, "get_task" to READ,
         "get_hopback" to READ, "get_playlist_poster" to READ, "list_followed_artists" to READ, "find_songs_without_lyrics" to READ,
         "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "test_service" to READ, "scan_library" to READ,
-        "vanished_songs" to READ, "playlist_link" to READ,
+        "vanished_songs" to READ, "list_playlist_versions" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "preview_playlist_rules" to READ, "playlist_link" to READ,
         // Running syncs and what their runs leave to decide.
         "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "pause_multi_sync" to SYNCS_RUN, "resume_multi_sync" to SYNCS_RUN, "pause_all_syncs" to SYNCS_RUN, "resume_all_syncs" to SYNCS_RUN,
         "resume_sync" to SYNCS_RUN, "review_tracks" to SYNCS_RUN, "fix_songs" to SYNCS_RUN,
         // The syncs themselves, and the File playlists they read.
-        "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "delete_multi_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
+        "save_playlist_rules" to SYNCS_MANAGE, "merge_playlists" to SYNCS_MANAGE, "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "delete_multi_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
         "set_sync_enabled" to SYNCS_MANAGE, "set_sync_continues" to SYNCS_MANAGE, "spread_syncs" to SYNCS_MANAGE, "delete_files" to SYNCS_MANAGE, "set_file_patterns" to SYNCS_MANAGE,
         // Playlists on the services.
-        "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS,
+        "restore_playlist_version" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS,
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
         // Settings and the rest.
         "change_setting" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
@@ -99,12 +99,13 @@ internal object Scopes {
     val ROUTES: Map<String, String> = mapOf(
         // Look-ups sent as POST: they change nothing.
         "POST /convert" to READ, "POST /files/try" to READ, "POST /services/{}/test" to READ, "POST /tools/compatibility" to READ,
-        "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ,
+        "POST /rules/preview" to READ, "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ,
         // syncs.run
         "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/stop-all" to SYNCS_RUN, "POST /syncs/pause-all" to SYNCS_RUN, "POST /syncs/resume-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
         "POST /syncs/{}/pause" to SYNCS_RUN, "POST /syncs/{}/resume" to SYNCS_RUN, "POST /syncs/{}/decisions" to SYNCS_RUN, "POST /runs/{}/review" to SYNCS_RUN,
         "POST /multi/{}/run" to SYNCS_RUN, "POST /multi/{}/stop" to SYNCS_RUN, "POST /multi/{}/pause" to SYNCS_RUN, "POST /multi/{}/resume" to SYNCS_RUN, "POST /tofix" to SYNCS_RUN,
         // syncs.manage
+        "POST /rules/merge" to SYNCS_MANAGE, "POST /rules" to SYNCS_MANAGE, "PATCH /rules/{}" to SYNCS_MANAGE, "DELETE /rules/{}" to SYNCS_MANAGE,
         "POST /syncs" to SYNCS_MANAGE, "PATCH /syncs/{}" to SYNCS_MANAGE, "DELETE /syncs/{}" to SYNCS_MANAGE, "POST /syncs/bulk" to SYNCS_MANAGE,
         "POST /syncs/{}/enable" to SYNCS_MANAGE, "POST /syncs/{}/disable" to SYNCS_MANAGE, "POST /syncs/{}/move" to SYNCS_MANAGE,
         "POST /labels" to SYNCS_MANAGE, "PATCH /labels/{}" to SYNCS_MANAGE, "DELETE /labels/{}" to SYNCS_MANAGE,
@@ -121,6 +122,7 @@ internal object Scopes {
         "POST /services/{}/playlists/{}/new" to PLAYLISTS, "PUT /services/{}/playlists/{}/cover" to PLAYLISTS, "POST /services/{}/twins" to PLAYLISTS,
         "POST /backup" to PLAYLISTS, "POST /tracks/link" to PLAYLISTS, "POST /transfers" to PLAYLISTS, "DELETE /transfers/{}" to PLAYLISTS,
         "POST /copies/{}/restore" to PLAYLISTS, "PATCH /copies" to PLAYLISTS, "DELETE /copies/{}" to PLAYLISTS,
+        "PATCH /timemachine" to PLAYLISTS, "DELETE /timemachine/{}/{}" to PLAYLISTS, "POST /timemachine/{}/{}/{}/restore" to PLAYLISTS,
         "POST /plex/{}/playlists/{}/copy" to PLAYLISTS, "POST /tools/ai/extend" to PLAYLISTS, "POST /listens" to PLAYLISTS,
         "POST /tools/unplayable/weekly/run" to PLAYLISTS,
         // settings

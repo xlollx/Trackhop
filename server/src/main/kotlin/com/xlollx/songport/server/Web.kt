@@ -673,9 +673,9 @@ class Web(
     }
 
     /** The timing fields of a sync's form: how often, at what time, on which days (sync/Timing). */
-    internal fun timingFields(job: SyncJob?): String {
+    internal fun timingFields(job: SyncJob?, manual: Boolean = true): String {
         val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: 1440
-        val steps = com.xlollx.songport.sync.Timing.STEPS.joinToString("") { m ->
+        val steps = com.xlollx.songport.sync.Timing.STEPS.filter { manual || it > 0 }.joinToString("") { m ->
             """<option value="$m"${if (m == current) " selected" else ""}>${h(com.xlollx.songport.sync.Timing.stepName(m))}</option>"""
         }
         // A weekly sync from before days could be chosen shows the day it last ran on.
@@ -698,8 +698,8 @@ class Web(
      * copy the latest version (Mirror removals), or keep every track (an archive, for a Discover
      * Weekly, a daylist or a chart). "The source changes by itself" goes with the latest version.
      */
-    internal fun changesFields(job: SyncJob?): String {
-        val mode = when { job?.archive == true -> "archive"; job?.mirrorRemovals == true -> "mirror"; else -> "add" }
+    internal fun changesFields(job: SyncJob?, first: String = "add"): String {
+        val mode = when { job?.archive == true -> "archive"; job?.mirrorRemovals == true -> "mirror"; job == null -> first; else -> "add" }
         fun choice(value: String, text: String) =
             """<label class="check"><input type="radio" name="changes" value="$value"${if (value == mode) " checked" else ""}> $text</label>"""
         return """<label>When the source changes</label>
@@ -1778,7 +1778,7 @@ ${if (onlyLinks) """<label>Public link on ${h(src.label(env))}</label><input typ
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()), sent["dstPlaylist"].orEmpty())}</select>${synologyField(dst, acked = sent["synologyAck"] == "on")}
 <label>Name of the sync (optional)</label><input type="text" name="name" value="${h(sent["name"].orEmpty())}">
 ${timingFields(was)}
-${changesFields(was)}${coverField(was, dst)}${ratingsField(was, src, dst)}${pairFields(null, refused?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") })}${matchingFields(was)}
+${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${coverField(was, dst)}${ratingsField(was, src, dst)}${pairFields(null, refused?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") })}${matchingFields(was)}
 <p><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></form>""",
         )
         send(r.ex, if (refused != null) 400 else 200, page("New sync", body.toString()))

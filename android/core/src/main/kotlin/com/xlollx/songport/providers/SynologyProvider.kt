@@ -134,6 +134,7 @@ class SynologyProvider(override val slot: String = "") : CredentialsProvider() {
             durationMs = (s["additional"]["song_audio"]["duration"].long ?: 0) * 1000,
             itemId = index?.toString(),
             year = tag["year"].int ?: 0,
+            genre = tag["genre"].str?.trim().orEmpty(),
             // "/music/Artist/Album/01 Song.flac": the file, which a source's own path can be matched to.
             path = s["path"].str?.takeIf { it.isNotBlank() },
         )

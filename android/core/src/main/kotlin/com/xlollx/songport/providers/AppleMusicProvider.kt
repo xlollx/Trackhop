@@ -327,6 +327,7 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
             addedAt = Durations.parseInstant(a["dateAdded"].str),
             // A library song Apple can still play carries playParams; one pulled from the catalogue has none.
             available = !a["playParams"].isNullish,
+            genre = genres(a),
         )
     }
 
@@ -351,8 +352,13 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
             isrc = a["isrc"].str,
             explicit = a["contentRating"].str?.let { it == "explicit" },
             year = Durations.year(a["releaseDate"].str),
+            genre = genres(a),
         )
     }
+
+    /** Every song is also filed under "Music", in English whatever the storefront: it says nothing. */
+    private fun genres(attributes: JsonElement?): String =
+        attributes["genreNames"].arr.mapNotNull { it.str?.trim() }.filter { it.isNotEmpty() && it != "Music" }.joinToString("; ")
 
     /** Apple restituisce un unico campo "artistName" tipo "Daft Punk & Pharrell Williams". */
     private fun splitArtists(s: String?): List<String> =

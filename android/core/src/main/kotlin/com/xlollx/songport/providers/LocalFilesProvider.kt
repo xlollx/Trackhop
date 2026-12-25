@@ -359,6 +359,17 @@ object LocalFilesProvider : MusicProvider {
         return BackupOutcome.WRITTEN
     }
 
+    /** The dated backups of one service playlist, by the name [writeBackup] gave them, with their songs. Reads only its own files. */
+    fun versionsOf(ctx: Env, service: String, playlistName: String): List<Pair<Long, List<Track>>> {
+        val base = CsvCodec.safeName("$service - $playlistName")
+        return dir(ctx).listFiles { f -> f.extension == "csv" && f.name.startsWith(base) }.orEmpty().mapNotNull { f ->
+            val tail = STAMP_TAIL.find(f.nameWithoutExtension) ?: return@mapNotNull null
+            if (STAMP_TAIL.replace(f.nameWithoutExtension, "") != base) return@mapNotNull null
+            val at = runCatching { stamp().parse(tail.groupValues[1])?.time }.getOrNull() ?: return@mapNotNull null
+            at + (tail.groupValues[2].toIntOrNull() ?: 1) - 1 to CsvCodec.parse(read(f))
+        }
+    }
+
     /** Ids of the file playlists some sync reads or writes: retention leaves them alone. */
     fun protectedIds(ctx: Env): Set<String> =
         ctx.store.data.jobs.flatMap { j ->

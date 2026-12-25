@@ -461,6 +461,8 @@ object ConfigBackup {
         labels = incoming.labels + current.labels.filter { c -> incoming.labels.none { it.id == c.id } },
         // The saved schedules of both, as the labels: the file's win by id (the syncs linked to them follow).
         savedSchedules = incoming.savedSchedules + current.savedSchedules.filter { c -> incoming.savedSchedules.none { it.id == c.id } },
+        // The playlists by rules of both, as the schedules: this device's others are still read by its syncs.
+        ruleLists = incoming.ruleLists + current.ruleLists.filter { c -> incoming.ruleLists.none { it.id == c.id } },
         deviceId = current.deviceId,
     )
 

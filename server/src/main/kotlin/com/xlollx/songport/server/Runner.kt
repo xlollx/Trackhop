@@ -78,7 +78,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             try {
                 // Stopped already: nothing of it runs.
                 ensureActive()
-                slots.withPermit { began = true; ParallelRuns.noted(job) { run(job, scheduled, confirmRemovals && !scheduled) } }
+                slots.withPermit { began = true; ParallelRuns.noted(job, env) { run(job, scheduled, confirmRemovals && !scheduled) } }
             } finally {
                 // Cancelled while it waited for its turn (the person's engine stopped): not a restart's doing, and it runs no more.
                 if (!began) { env.marks.end(RunMarks.SYNC, job.id); SyncState.finish(job.id) }
@@ -194,7 +194,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 // One slot for the whole run, however many of its syncs are at work: the others join only while
                 // few run in all (ParallelRuns), and never keep another sync or group waiting for its slot.
                 slots.withPermit {
-                    ParallelRuns.run(order) { j ->
+                    ParallelRuns.run(order, env = env) { j ->
                         // Read again: an earlier sync of this run may have written to it (its pair's other half); one deleted meanwhile is skipped.
                         val job = env.store.job(j.id)
                         // Checked and marked under the lock [start] holds: a sync started on its own meanwhile is not run twice at once.

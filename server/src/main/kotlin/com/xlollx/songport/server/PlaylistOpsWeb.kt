@@ -4,6 +4,7 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.KeptMerge
 import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.PlaylistOps
 import com.xlollx.songport.sync.Signature
@@ -45,6 +46,8 @@ internal object PlaylistMake {
         val restName: String? = null,
         /** The name of the Nth part (from 1) of a split every [size] songs; null: "<name> (part N)". */
         val sizePartName: ((Int) -> String)? = null,
+        /** A merge kept up to date ([KeptMerge]): as its rules make it, each song once. */
+        val keep: Boolean = false,
     )
 
     /** Checks the options of [op] before anything is read: the error in words. */
@@ -63,7 +66,7 @@ internal object PlaylistMake {
         val first = sources.first()
         return when (op) {
             "copy" -> listOf(name to first)
-            "merge" -> { require(sources.size >= 2) { "Pick at least one more playlist to merge with." }; listOf(name to PlaylistOps.merge(sources, o.dropDuplicates)) }
+            "merge" -> { require(sources.size >= 2) { "Pick at least one more playlist to merge with." }; listOf(name to if (o.keep) KeptMerge.songs(sources) else PlaylistOps.merge(sources, o.dropDuplicates)) }
             "split" -> if (o.parts.isEmpty()) PlaylistOps.split(first, o.size!!).mapIndexed { i, part -> (o.sizePartName?.invoke(i + 1) ?: "$name (part ${i + 1})") to part }
             else {
                 val picks = o.parts.mapIndexed { i, sp ->
@@ -99,7 +102,7 @@ private suspend fun Web.compute(p: MusicProvider, first: Playlist, op: String, o
     return sources to PlaylistMake.parts(op, name, sources, o)
 }
 
-private fun Web.resolveOthers(p: MusicProvider, first: Playlist, with: List<String>): List<Playlist> {
+internal fun Web.resolveOthers(p: MusicProvider, first: Playlist, with: List<String>): List<Playlist> {
     if (with.isEmpty()) return emptyList()
     val all = runBlocking { p.libraryEntries(env, false) + p.playlists(env) }
     return with.filter { it != first.id }.map { w -> all.firstOrNull { it.id == w } ?: all.filter { it.name.equals(w, ignoreCase = true) }.singleOrNull() ?: throw IllegalArgumentException("${p.label(env)} has no playlist \"$w\".") }
@@ -153,7 +156,7 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
     return """<details class="card" id="make"${if (bySongs) " open" else ""}><summary><b>New playlist from this one</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
 <p class="muted">Always a new playlist on ${h(p.label(env))}: this one stays as it is. Preview shows the list as it is next to the result, before anything is made.</p>
 ${op("copy", "Copy", !bySongs)}
-${if (others.isNotEmpty()) op("merge", """Merge with <select name="with" multiple size="3" style="width:auto;vertical-align:top" aria-label="The playlists to merge with">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> without doubles</label>""") else ""}
+${if (others.isNotEmpty()) op("merge", """Merge with <select name="with" multiple size="3" style="width:auto;vertical-align:top" aria-label="The playlists to merge with">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> without doubles</label>""") + keepFields(p, listOf(playlist) + others) else ""}
 ${op("split", h(Texts.t("tools_make_split")), bySongs)}
 ${splitBox(playlist, tracks, back, bySongs)}
 ${op("sort", """Sort by <select name="by" style="width:auto" aria-label="Sort by">$sorts</select>, then by <select name="then" style="width:auto" aria-label="Then by">$thens</select>""")}
@@ -310,6 +313,7 @@ private fun Web.makeOptions(r: Web.Req, playlist: Playlist): Pair<String, Playli
         dropDuplicates = r.form["dedupe"] == "on", parts = parts, restAsPart = restAsPart,
         restName = if (formOp == "split") Texts.t("tools_make_rest_name", base) else null,
         sizePartName = if (formOp == "split") { n -> Texts.t("tools_make_part_name", base, n) } else null,
+        keep = op == "merge" && r.form["keep"] == "on",
     )
 }
 
@@ -328,6 +332,7 @@ internal fun Web.makePost(r: Web.Req, p: MusicProvider, playlist: Playlist, back
                 """<form method="post" action="$back" class="card">$again<p><button>${h(make)}</button> <a class="button secondary" href="$back">Back</a></p></form>""", wide = true))
         }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
     }
+    if (opts.second.keep) return keepPost(r, p, playlist, back)
     startMake(p, playlist, opts.first, with, opts.second, r.form["name"])
         .fold({ redirect(r.ex, "/tools/task/${q(it.id)}") }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
 }

@@ -246,6 +246,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
             durationMs = (i["RunTimeTicks"].long ?: 0) / 10_000,
             itemId = i["PlaylistItemId"].str,
             year = i["ProductionYear"].int ?: 0,
+            genre = i["Genres"].arr.mapNotNull { it.str?.trim()?.ifEmpty { null } }.joinToString("; "),
             addedAt = com.xlollx.songport.sync.Durations.parseInstant(i["DateCreated"].str),
             // Jellyfin 10.9+ keeps the file's recording id in MusicBrainzRecording; MusicBrainzTrack is
             // the track of one release there, and the recording on Emby and older servers. Either one
@@ -641,7 +642,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         /** The most songs of one artist read when a title search found nothing close. */
         private const val ARTIST_SONGS = 2000
         /** What a song is read with: its MusicBrainz ids and its file's path (#103). */
-        private const val SONG_FIELDS = "ProviderIds,Path"
+        private const val SONG_FIELDS = "ProviderIds,Path,Genres"
         private const val LIBRARY_PAGE = 500
         /** The favourites read per page (what a single read took before). */
         internal var favouritesPage = 5000

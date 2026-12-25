@@ -506,6 +506,28 @@ interface MusicProvider {
     fun stillCounted(playlistId: String): List<String> = emptyList()
 
     /**
+     * As the last [tracks] left them: entries of [playlistId] the service counts and that are no songs of
+     * its catalogue (the user's own files on Spotify), or that nobody can play any more ([stillCounted]).
+     * They are not missing from a listing without them.
+     */
+    fun unlisted(playlistId: String): Int = stillCounted(playlistId).size
+
+    /**
+     * The list is worked out here, from rules over other lists ([RulesProvider]): a rule changed, or a list
+     * behind it emptied, makes it short at once. A sync that removes asks first, however small the target.
+     */
+    val worksOutItsList: Boolean get() = false
+
+    /** The playlists [playlistId] is made from, for a source that [worksOutItsList]; empty for every other. */
+    fun readsFrom(ctx: Env, playlistId: String): List<com.xlollx.songport.model.PlaylistRef> = emptyList()
+
+    /** The songs that may belong to the playlist [listed] (what [tracks] gave this very run: another may read it meanwhile) and it could not say. Never added, never a reason to remove one. */
+    fun undecided(listed: List<Track>): List<Track> = emptyList()
+
+    /** What the person should know of [listed], as [tracks] gave it: lines for the run's report. */
+    fun readNotes(ctx: Env, listed: List<Track>): List<String> = emptyList()
+
+    /**
      * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the
      * last [tracks] left it: nobody took them off. A sync adds them again and removes nothing for them.
      * Each goes from here once it is listed again or added.
@@ -837,7 +859,7 @@ object Providers {
     /** The connector [id] names; also the "New releases" source and the shared playlists, which every build has and no list shows. */
     fun byId(id: String): MusicProvider? = testDoubles.firstOrNull { it.id == id } ?: cached.firstOrNull { it.id == id }
         ?: NewReleasesProvider.takeIf { id == it.id } ?: com.xlollx.songport.shared.SharedProvider.takeIf { id == it.id }
-        ?: DiscoverSource.takeIf { id == it.id } ?: plugins()?.byId(id)
+        ?: DiscoverSource.takeIf { id == it.id } ?: RulesProvider.takeIf { id == it.id } ?: plugins()?.byId(id)
 
     /** The installed web plugins, set by the platform at start; asked only while plugins are shown. */
     @Volatile var pluginSources: (() -> com.xlollx.songport.plugins.PluginSources)? = null

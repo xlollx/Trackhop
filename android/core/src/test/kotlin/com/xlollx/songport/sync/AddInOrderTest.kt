@@ -70,6 +70,28 @@ class AddInOrderTest {
         assertEquals(2, limited.failed.size)
     }
 
+    /** The answer lost and the playlist not to be read: nothing more is added, and what is missing stays on offer. */
+    @Test fun whatNobodyKnowsIsLeftForContinue() = runBlocking {
+        val env = ContractEnv()
+        var down = true
+        val lossy = object : MemoryService("lossy") {
+            override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { if (down) throw java.io.IOException("timeout"); super.addTracks(ctx, playlistId, tracks) }
+            override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = if (down) throw java.io.IOException("timeout") else super.tracks(ctx, playlistId)
+        }
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(lossy)
+        try {
+            val made = LibraryTools.createWith(env, lossy, "New", "", songs(1..120))
+            assertEquals(0 to 120, made.added to made.failed.size)
+            val entry = LibraryTools.halfMade(env).single()
+            assertTrue("still down: it stays on offer", runCatching { LibraryTools.continueHalfMade(env, entry) }.isFailure)
+            assertEquals(1, LibraryTools.halfMade(env).size)
+            down = false
+            assertEquals(120, LibraryTools.continueHalfMade(env, LibraryTools.halfMade(env).single()).added)
+            assertEquals(songs(1..120).map { it.id }, lossy.lists["New"]!!.map { it.id })
+            assertTrue(LibraryTools.halfMade(env).isEmpty())
+        } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
+    }
+
     @Test fun aBlockRefusedWholeIsStillTriedSongBySongAndALimitStopsThatToo() {
         take = { l ->
             if (l.size > 1) throw IllegalStateException("one id is not valid")
