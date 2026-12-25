@@ -2810,6 +2810,13 @@ class SyncEngine(
                     }
             }
         }
+        // Songs the last run removed and this one puts in again: no longer noted as removed from here on, on disk
+        // too. A run killed while it adds would else leave them to be taken for entries that the service keeps
+        // after a removal, and left on the target for a month (see plan).
+        store.lastWrites(job.id)?.let { w ->
+            val again = toAdd.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it in w.removed } }
+            if (again.isNotEmpty()) { store.putLastWrites(job.id, w.copy(removed = w.removed - again)); store.flush() }
+        }
         // #95: [missing], tracks of a block the target's server failed ([listed]: the target as read just
         // after). The ids it no longer has (matches saved before a scan of its library) are not songs it
         // refused: each is forgotten and its source track searched again ([searchLostAgain]), the song
