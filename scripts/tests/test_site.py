@@ -227,7 +227,7 @@ class Site(unittest.TestCase):
         # What stands on the band takes its colours from there: no white or grey of its own.
         fixed = [r for r in re.findall(r"[^{}]*{[^{}]*}", css)
                  if re.search(r"\.(hero|get|platforms|panel|iphone-note|playnote|trust|downloads)\b(?!:?:(?:before|after))[^{]*{", r)
-                 and re.search(r"(?<!-)\b(background|color|border(?:-color)?):[^;]*(#[0-9a-fA-F]{3,6}\b|rgba?\(\d)", r)]
+                 and re.search(r"(?<!-)\b(background(?:-color)?|color|border(?:-color)?):[^;]*(#[0-9a-fA-F]{3,8}\b|(?:rgb|hsl)a?\(\d|\b(?:white|black)\b)", r)]
         self.none(fixed)
 
     def test_a_shared_link_asks_nothing_of_another_site(self):
