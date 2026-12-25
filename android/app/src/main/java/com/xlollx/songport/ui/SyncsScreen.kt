@@ -1921,7 +1921,7 @@ private fun RunFigures(
         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 3.dp, vertical = 4.dp),
     )
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         if (spreads != null && spreads.added.songs > 0) Spread(addedSpread(spreads.added, ink ?: MaterialTheme.colorScheme.primary), onAdded)
         else Figure(if (r.added > 0) "+${r.added}" else "0", stringResource(R.string.stat_added), ink ?: MaterialTheme.colorScheme.primary, onAdded.takeIf { r.added > 0 })
         if (spreads != null && spreads.removed.songs > 0) Spread(removedSpread(spreads.removed, removedTint()), onRemoved)
@@ -2112,6 +2112,8 @@ private fun JobTile(
     // What the last run changed, until the next one: this phone's run, not a server's.
     val lastBatch = if (group == null) null else remember(data.reports, group.members) { NwayHistory.batches(data.reports, group.members).lastOrNull() }
     val change = if (isRunning || data.handedOver[job.id] != null) null else lastChange(report.takeIf { group == null }, lastBatch, group?.members)
+    // With very large text the tile has room for the state's mark and the change, not for the state's words too: the mark says them.
+    val crowded = change != null && LocalDensity.current.fontScale > 1.5f
     val name = group?.group?.name ?: job.name.ifBlank { job.source.playlistName }
     val openLabel = stringResource(R.string.tile_open)
     val moreLabel = stringResource(R.string.more_actions)
@@ -2180,12 +2182,12 @@ private fun JobTile(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(18.dp).clip(CircleShape).background(toneBackground(status.tone)), contentAlignment = Alignment.Center) {
                         if (status.live && richMotion()) Equalizer(toneContent(status.tone), 10.dp)
-                        else Icon(status.icon ?: Icons.Filled.Info, null, tint = toneContent(status.tone), modifier = Modifier.size(11.dp))
+                        else Icon(status.icon ?: Icons.Filled.Info, if (crowded) status.text else null, tint = toneContent(status.tone), modifier = Modifier.size(11.dp))
                     }
                     Spacer(Modifier.width(6.dp))
                     val pct = progress?.percent
                     // A long status ("Waiting for internet") glides rather than being cut.
-                    Text(
+                    if (!crowded) Text(
                         // A multi sync says which service, where the run stands and its step, in this one line
                         // ("TIDAL · 3 of 6 · Reading target playlist…"): the tile keeps the height of any other.
                         status.text + (if (isRunning && pct != null && group == null) " · $pct%" else "") +
@@ -2193,7 +2195,7 @@ private fun JobTile(
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                     )
-                    change?.let { LastChangeText(it, ink ?: addedTint(), MaterialTheme.typography.labelMedium) }
+                    change?.let { LastChangeText(it, ink ?: addedTint(), MaterialTheme.typography.labelMedium, after = !crowded) }
                 }
                 // When it runs next, in short: only for a sync that runs by itself.
                 // Already due (late, about to start): nothing to say.

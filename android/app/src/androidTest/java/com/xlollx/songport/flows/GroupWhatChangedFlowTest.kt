@@ -16,15 +16,18 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.SharedGroup
+import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.ui.CardSize
 import com.xlollx.songport.ui.GROUP_LAST_TAG
 import com.xlollx.songport.ui.GROUP_RUN_CHIP_TAG
+import com.xlollx.songport.ui.GROUP_SCHEDULE_ROW_TAG
 import com.xlollx.songport.ui.JOB_CARD_TAG
 import com.xlollx.songport.ui.JOB_TILE_TAG
 import com.xlollx.songport.ui.LAST_CHANGE_TAG
 import com.xlollx.songport.ui.NWAY_LAST_BEFORE_TAG
 import com.xlollx.songport.ui.groupNeedTag
 import com.xlollx.songport.ui.groupRowTag
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,6 +57,8 @@ class GroupWhatChangedFlowTest : FlowTest() {
     private fun seed(minimal: Boolean, needs: Boolean = false, size: CardSize = CardSize.LARGE) {
         val on = listOf("spotify" to "Rainy evening", "deezer" to "Rain songs", "ytm" to "Rainy evening", "youtube" to "Rainy evening", "jellyfin" to "Rainy evening")
         group = Nway.create(app.env, "Rainy evening", on.map { (p, n) -> PlaylistRef(p, "rain-$p", n) to true })
+        // The songs the group holds.
+        runBlocking { SharedGroups.add(app.env, group, listOf(tram, harbour) + (1..21).map { song("x$it", "Northern Attic", "Window Seat $it") }) }
         val now = System.currentTimeMillis()
         val ids = Nway.order(app.env, group).map { it.id }
         val reports = listOf(50 * hour, 26 * hour, hour / 10).flatMapIndexed { run, ago ->
@@ -93,7 +98,8 @@ class GroupWhatChangedFlowTest : FlowTest() {
     private fun nodes(tag: String) = compose.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
     private fun mode(mode: String) = instr.runOnMainSync { store.updateSettings { it.copy(themeMode = mode) } }
     private fun said(id: Int, n: Int, sign: String = "") = plural(id, n, "$sign$n")
-    private fun page() { click("Rainy evening"); waitFor("the page") { nodes(groupRowTag(null, "ytm")).isNotEmpty() } }
+    // On its name: the middle of a large card is its row of logos, each of which opens its own playlist.
+    private fun page() { tap(compose.onAllNodes(hasText("Rainy evening"), useUnmergedTree = true).onFirst(), "Rainy evening"); waitFor("the page") { nodes(groupRowTag(null, "ytm")).isNotEmpty() } }
     private fun onRow(p: String, text: String) = compose.onAllNodes(hasTestTag(groupRowTag(null, p)) and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
 
     @Test
@@ -199,8 +205,9 @@ class GroupWhatChangedFlowTest : FlowTest() {
         shot("cards")
         page()
         shot("page")
-        compose.onAllNodes(hasTestTag(GROUP_RUN_CHIP_TAG)).onFirst().performScrollTo()
+        compose.onNode(hasTestTag(GROUP_SCHEDULE_ROW_TAG)).performScrollTo()
         shot("page-end")
+        compose.onNode(hasTestTag(groupRowTag(null, "ytm"))).performScrollTo()
         tap(compose.onNode(hasTestTag(groupRowTag(null, "ytm"))), "a row")
         waitText(s(R.string.nway_last_title))
         shot("sheet")
