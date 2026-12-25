@@ -135,6 +135,18 @@ class MatchRulesTest {
         }
     }
 
+    /** The names a list keeps for each song give what the two tracks give when read anew: both ways, over the gold set. */
+    @Test fun aListReadsItsSongsAsThePairsRead() {
+        for (e in com.xlollx.songport.sync.matchbench.MatchBench.loadGold()) for (c in e.candidates.filter { it.path == null && it.isrc == null }) MatchCasesToday.shipped {
+            val s = e.source.copy(path = null, isrc = null)
+            val pair = maxOf(Matcher.score(s, c, e.policy), Matcher.before(s, c, e.policy))
+            val listed = Matcher.TrackIndex(listOf(c)).either(s, 0.5, e.policy) != null
+            // A list looks only at songs that share a word: one it does not find may still read alike.
+            if (listed) assertTrue("${e.id}: listed at $pair", pair >= 0.5)
+            else assertTrue("${e.id}: $pair and not listed", pair < 0.5 || Matcher.normalizeTitle(s.title).split(' ').none { it in Matcher.normalizeTitle(c.title).split(' ') })
+        }
+    }
+
     @Test fun aSignInANameStandsForOneLetterOrNone() {
         fun same(a: String, b: String) = Matcher.artistScore(listOf(a), listOf(b)) >= 1.0
         assertTrue(same("Qu?nto", "Quinto")); assertTrue(same("Qunto", "Qu?nto")); assertTrue(same("V*ltro", "veltro"))
