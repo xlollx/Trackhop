@@ -75,7 +75,7 @@ class H(BaseHTTPRequestHandler):
         # So its program is stopped from here for as long, the service hangs up meanwhile, and then it goes on.
         if path == "/nap" and "NAPS" in __import__("os").environ:
             import os, signal, subprocess, time
-            who = [int(p) for p in subprocess.run(["pgrep", "-f", "/Trackhop[.]app/Trackhop$"], capture_output=True, text=True).stdout.split()]
+            who = [int(p) for p in subprocess.run(["pgrep", "-f", "/Trackhop[.]app/Trackhop( |$)"], capture_output=True, text=True).stdout.split()]
             for p in who: os.kill(p, signal.SIGSTOP)
             time.sleep(float(q["s"]) / 2); HUNG[0] += 1; time.sleep(float(q["s"]) / 2)
             for p in who: os.kill(p, signal.SIGCONT)

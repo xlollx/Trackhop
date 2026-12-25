@@ -182,6 +182,19 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   for mirrors.
 - **Still strict**, no removal with any gap: a two-way pair outside a multi sync, Liked songs, rows a connector
   knows it could not read (`leftOut`), and a member that holds songs back (`PairState.held`).
+- **Count and listing that disagree** (2.6.0, `SyncEngine.readAgain`): in a pair that follows removals and in a multi sync,
+  either side is read once more in the same run, inside `FreshRead`, by any difference that the connector does not
+  explain (`leftOut`, `unlisted`, the likes skipped). Whatever is decided is decided on that reading. A playlist with a gap
+  for good is so read twice on every run.
+- **The target of a sync from one playlist to another** (2.6.0, `TargetSongs`, by job): the same question the other way round,
+  as what is not listed would be added a second time. Known songs are those its runs listed or added there, and at first the
+  time machine's newest version. `HiddenSongs` marks the missing ones. One waits as long as the
+  service counts it and is added once the count has no room for it; the hours (6) decide only without a count, and at the first
+  runs, while no listing has had all the known songs (`TargetSongs.unsure`): there the known ones are the time machine's or the
+  source's saved matches. Price: a song the user took out waits while as many others are hidden. Exact copies of a multi sync
+  are remembered too. Not remembered: servers whose ids change, likes, files, pairs and members with a common state.
+- **A question that failed** (`GoneSongs.Word.FAILED`): a limit, an outage, or one song's own error. Nothing is removed for
+  that song, the run says so (`note_gone_not_asked`), the next one asks again. A service without a lookup goes on as before.
 - **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): whatever makes a playlist that exists an
   exact copy, unless it says that the user agreed (`NwayEdit.Item.asked = true`: `confirm`, `--yes`, a yes on the
   page or in the app). What only it has waits until one of those, the preview, or a run that finds nothing of its

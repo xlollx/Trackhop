@@ -163,7 +163,7 @@ final class WholeUITests: XCTestCase {
         link("File playlists", part: true)
         shot("26-files")
         // The field for a file: iOS asks where it is, then shows its own window of files.
-        let field = web.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Choose File' OR label BEGINSWITH 'Add a playlist file'")).allElementsBoundByIndex.last { $0.elementType != .staticText }
+        let field = web.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Choose File' OR label BEGINSWITH 'Add a playlist file'")).allElementsBoundByIndex.last { $0.elementType != .staticText && $0.frame.height < 90 }
         tap(field ?? web.buttons["Choose File"].firstMatch, "the field for a file")
         let choose = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose File'")).allElementsBoundByIndex.last { $0.isHittable }
         shot("27-where-from"); choose?.tap(); sleep(3)

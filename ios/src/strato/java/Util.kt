@@ -31,6 +31,7 @@ object Base64 {
     }
     class Decoder(private val b: kotlin.io.encoding.Base64) {
         fun decode(text: String): ByteArray = b.decode(text)
+        fun decode(text: ByteArray): ByteArray = b.decode(text)
         /** A letter at a time from [input], no further than the padding, as Java's: what comes after it is still there to read. */
         fun wrap(input: java.io.InputStream): java.io.InputStream = object : java.io.InputStream() {
             private var bits = 0; private var letters = 0; private val made = ByteArray(3); private var at = 0; private var to = 0; private var ended = false
@@ -240,7 +241,9 @@ class TreeMap<K, V>(private val order: Comparator<in K>) : AbstractMutableMap<K,
 }
 fun <K : Comparable<K>, V> TreeMap(): TreeMap<K, V> = TreeMap(naturalOrder<K>())
 
+class Enumeration<T> internal constructor(internal val of: Iterator<T>)
 object Collections {
+    fun <T> enumeration(of: Collection<T>): Enumeration<T> = Enumeration(of.iterator())
     fun <T> shuffle(l: MutableList<T>, r: Random) { for (i in l.size downTo 2) { val j = r.nextInt(i); val t = l[i - 1]; l[i - 1] = l[j]; l[j] = t } }
     fun <T : Any> newSetFromMap(m: MutableMap<T, Boolean>): MutableSet<T> = object : AbstractMutableSet<T>() {
         override val size: Int get() = m.size

@@ -237,6 +237,9 @@ class OffsetDateTime private constructor(private val local: LocalDateTime, val o
     }
 }
 class YearMonth private constructor(val year: Int, val monthValue: Int) : Comparable<YearMonth> {
+    fun plusMonths(n: Long): YearMonth = (year * 12L + monthValue - 1 + n).let { YearMonth(it.floorDiv(12L).toInt(), it.mod(12L).toInt() + 1) }
+    fun minusMonths(n: Long) = plusMonths(-n)
+    fun atDay(d: Int): LocalDate = LocalDate.of(year, monthValue, d)
     override fun compareTo(other: YearMonth): Int = compareValuesBy(this, other, { it.year }, { it.monthValue })
     override fun equals(other: Any?): Boolean = other is YearMonth && compareTo(other) == 0
     override fun hashCode(): Int = year * 12 + monthValue

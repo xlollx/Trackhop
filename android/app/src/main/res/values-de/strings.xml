@@ -3021,8 +3021,6 @@
     <string name="plugins_source_title">Trackhop auf GitHub</string>
     <string name="plugins_source_desc">Die Connector-Schnittstelle, dokumentiert mit dem Quellcode von Trackhop</string>
     <string name="nway_title">Auf mehreren Diensten</string>
-    <string name="nway_entry_title">Eine Playlist auf mehreren Diensten</string>
-    <string name="nway_entry_desc">Dieselbe Playlist auf 3 oder mehr Diensten, ohne das Hin und Her verketteter Syncs.</string>
     <string name="nway_exact_desc">Immer gleich wie die anderen: zusätzliche Titel hier werden entfernt.</string>
     <string name="nway_add">Playlist hinzufügen</string>
     <string name="nway_first_title">Was beim ersten Sync passiert</string>
@@ -3034,8 +3032,6 @@
     <string name="nway_first_unknown">jetzt nicht gelesen: du siehst es nach dem ersten Sync</string>
     <string name="nway_first_tip">Eine genaue Kopie verliert ihre zusätzlichen Titel. Titel, die ein Dienst nicht hat, bleiben auf den anderen, und du findest sie in seiner Überprüfung.</string>
     <string name="nway_create_sync">Erstellen und synchronisieren</string>
-    <string name="nway_held">%1$d Entfernungen warten auf dich › Vorschau</string>
-    <string name="nway_not_found_review">%1$d nicht gefunden › Überprüfen</string>
     <string name="nway_remove_member_note">Die Playlist bleibt, wie sie ist; sie wird nur nicht mehr mit der Gruppe synchronisiert.</string>
     <string name="nway_pause">Pause</string>
     <string name="nway_pause_desc">Die Gruppe synchronisiert nicht, bis du das ausschaltest.</string>
@@ -5089,7 +5085,6 @@
     <string name="nway_warn_stops">Was du in den Playlists änderst, die jetzt nur empfangen, kommt nicht mehr bei den anderen an. Dadurch wird kein Titel entfernt.</string>
     <string name="nway_warn_removes">Beim nächsten Sync werden Titel, die nur in dieser Playlist sind, daraus entfernt.</string>
     <string name="nway_change_start">Der Sync beginnt hier</string>
-    <string name="nway_to_classic">Stattdessen einen klassischen Sync anlegen: von einer Playlist zur anderen</string>
     <string name="nway_first_merge_all">Ihre Titel werden zusammengeführt: %1$s</string>
     <string name="whats_new_25_equal_title">Multi-Syncs in einfachen Worten</string>
     <string name="whats_new_25_equal_body">Von einer Playlist in die anderen kopieren oder alle gleich halten: Du wählst es oben und tippst auf eine Playlist, um zu sagen, was bei Änderungen passiert. Deine Multi-Syncs bleiben, wie sie sind.</string>
@@ -5286,7 +5281,7 @@
     <string name="note_multi_exact_unconfirmed">Noch nicht entfernt, Songs auf %2$s, die die Multi-Sync nicht hat: %1$d. Diese Playlist ist jetzt eine genaue Kopie, sie würden also entfernt: Öffne die Vorschau, um sie zu sehen, und bestätige.</string>
     <string name="unplayable_to_do">Noch offen: %1$d. %2$s</string>
     <string name="nway_to_confirm">Zu bestätigen</string>
-    <string name="nway_to_confirm_note">Die Titel, die nur in dieser Playlist sind, bleiben hier, bis du zustimmst. Tippe auf die Playlist, um es zu sehen und zu bestätigen.</string>
+    <string name="nway_to_confirm_note">Die Titel, die nur in dieser Playlist sind, bleiben hier, bis du zustimmst.</string>
     <string name="login_no_https">%1$s antwortet nicht über https. Wenn dein Server nur http kann, schreib http:// vor die Adresse: Deine Anmeldung wird dann unverschlüsselt übertragen.</string>
     <string name="web_spotify_needs_premium_here">Ohne Premium lässt sich Spotify auf Desktop und Docker im Moment nicht verbinden.</string>
     <string name="web_headers_again">Zusätzliche Header, die du hattest: %1$s. Ihre Werte werden hier nicht aufbewahrt: Gib sie noch einmal ein.</string>
@@ -5632,9 +5627,43 @@
     <string name="to_fix_clear">Suche und Filter löschen</string>
     <string name="security_lock_no_screenshots">Damit sind auch Screenshots von Trackhop aus: Diese Android-Version kann Seiten nur so verbergen.</string>
     <string name="tools_make_not_listed">%1$s hat zugestimmt, führt ihn aber nicht auf</string>
+    <string name="nway_last_title">Was die letzte Synchronisierung hier getan hat</string>
+    <string name="nway_last_nothing">Hier hat sich nichts geändert: Alles war schon aktuell.</string>
+    <string name="nway_last_before">Die Läufe davor</string>
+    <string name="nway_last_no_changes">Keine Änderungen</string>
+    <string name="nway_needs_you">Hier wirst du gebraucht</string>
+    <string name="nway_last_runs">Letzte Läufe</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s Song hinzugefügt</item>
+        <item quantity="other">%1$s Songs hinzugefügt</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s Song entfernt</item>
+        <item quantity="other">%1$s Songs entfernt</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s Song nicht gefunden</item>
+        <item quantity="other">%1$s Songs nicht gefunden</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">auf %1$d Dienst</item>
+        <item quantity="other">auf %1$d Diensten</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">von %1$d Dienst</item>
+        <item quantity="other">von %1$d Diensten</item>
+    </plurals>
     <string name="server_handover_own_files">Diese Sync nimmt auch deine eigenen Dateien, und dein Trackhop-Server ist älter als 2.6.0: Er würde die Songs, die sie gebracht haben, von %1$s entfernen. Die Sync bleibt deshalb auf diesem Handy. Aktualisiere den Server und übergib sie dann erneut.</string>
     <string name="whats_new_holidays">Frohe Feiertage wünscht Trackhop</string>
     <string name="whats_new_25_kept_title">Mehr Sicherheit, wenn Playlists gleich bleiben</string>
     <string name="whats_new_25_kept_body">Hat dein eigener Server oder ein Dienst, der es sagen kann, einen Titel nicht mehr, entfernt Trackhop ihn nicht mehr aus deinen anderen Playlists: Der Sync sagt es, und du entscheidest in der Vorschau. Eine Änderung direkt nach einem Sync sieht der nächste. Dazu viele Korrekturen: Die App-Sperre fragt nach fünf Minuten Abwesenheit erneut, und eine fehlgeschlagene Anmeldung sagt, was zu tun ist.</string>
     <string name="note_gone_from_service">Nicht entfernt: %1$d. %2$s hat diese Songs nicht mehr oder kann nicht sagen, ob sie noch da sind; vielleicht hast du sie also nicht selbst entfernt. Sie bleiben in deinen anderen Playlists. Um sie auch dort zu entfernen, öffne die Vorschau und bestätige.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s Song durch eine frühere Entscheidung ausgelassen</item>
+        <item quantity="other">%1$s Songs durch eine frühere Entscheidung ausgelassen</item>
+    </plurals>
+    <string name="adds_waiting">%1$d warten</string>
+    <string name="note_adds_wait_listing">Vorerst nicht erneut hinzugefügt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese sind also vielleicht noch in der Playlist. Sie warten, bis %2$s sie nicht mehr mitzählt oder wieder alle auflistet; was dann noch fehlt, fügt eine spätere Synchronisierung hinzu.</string>
+    <string name="note_adds_wait_uncounted">Vorerst nicht erneut hinzugefügt: %1$d. Sie waren in der Playlist und %2$s hat sie diesmal nicht aufgelistet; sie fehlen also vielleicht nur in der Antwort. Fehlen sie 6 Stunden, nachdem das zum ersten Mal auffiel, immer noch, fügt die nächste Synchronisierung sie hinzu.</string>
+    <string name="note_gone_not_asked">Vorerst nicht entfernt: %1$d. %2$s konnte nicht gefragt werden, ob es diese Songs noch hat; vielleicht hast du sie also nicht selbst entfernt. Die nächste Synchronisierung fragt noch einmal.</string>
 </resources>

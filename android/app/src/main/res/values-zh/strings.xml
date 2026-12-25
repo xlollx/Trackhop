@@ -2954,8 +2954,6 @@
     <string name="plugins_source_title">GitHub 上的 Trackhop</string>
     <string name="plugins_source_desc">连接器接口及其说明，就在 Trackhop 的源代码中</string>
     <string name="nway_title">在多个服务上</string>
-    <string name="nway_entry_title">一个歌单，多个服务</string>
-    <string name="nway_entry_desc">同一个歌单在 3 个或更多服务上保持一致，不会像串联同步那样来回反弹。</string>
     <string name="nway_exact_desc">始终与其他歌单一致：这里多出的歌曲会被移除。</string>
     <string name="nway_add">添加歌单</string>
     <string name="nway_first_title">首次同步会发生什么</string>
@@ -2967,8 +2965,6 @@
     <string name="nway_first_unknown">现在无法读取：首次同步后即可看到</string>
     <string name="nway_first_tip">完全一致的副本会失去多出的歌曲。某个服务没有的歌曲会留在其他服务上，你可以在该服务的检查中找到它们。</string>
     <string name="nway_create_sync">创建并同步</string>
-    <string name="nway_held">%1$d 项移除等待确认 › 预览</string>
-    <string name="nway_not_found_review">%1$d 首未找到 › 检查</string>
     <string name="nway_remove_member_note">歌单保持不变，只是不再与群组同步。</string>
     <string name="nway_pause">暂停</string>
     <string name="nway_pause_desc">关闭此项之前，群组不会同步。</string>
@@ -4935,7 +4931,6 @@
     <string name="nway_warn_stops">现在仅接收的歌单里的改动不再同步到其他歌单。不会因此移除任何歌曲。</string>
     <string name="nway_warn_removes">下次同步时，只存在于此歌单中的歌曲会被移除。</string>
     <string name="nway_change_start">同步从这里开始</string>
-    <string name="nway_to_classic">改为普通同步：从一个歌单到另一个</string>
     <string name="nway_first_merge_all">歌曲会合并：%1$s</string>
     <string name="whats_new_25_equal_title">多目标同步，更直白</string>
     <string name="whats_new_25_equal_body">从一个歌单复制到其他歌单，或让它们全部保持一致：在顶部选择，点按某个歌单即可决定它改动后会怎样。你现有的多目标同步保持不变。</string>
@@ -5128,7 +5123,7 @@
     <string name="note_multi_exact_unconfirmed">%2$s 上有而多目标同步中没有的歌曲（尚未移除）：%1$d 首。这个播放列表现在设为“完全一致”，这些歌会被移除：请打开预览查看并确认。</string>
     <string name="unplayable_to_do">还剩 %1$d 项。%2$s</string>
     <string name="nway_to_confirm">待确认</string>
-    <string name="nway_to_confirm_note">只存在于此歌单中的歌曲会保留，直到你同意移除。点按该歌单即可查看并确认。</string>
+    <string name="nway_to_confirm_note">只存在于此歌单中的歌曲会保留，直到你同意移除。</string>
     <string name="login_no_https">%1$s 不支持 https 访问。如果你的服务器只有 http，请在地址前加上 http://：这样登录信息会不加密传输。</string>
     <string name="web_spotify_needs_premium_here">没有 Premium 时，目前无法在 Desktop 和 Docker 上连接 Spotify。</string>
     <string name="web_headers_again">之前设置的额外标头：%1$s。它们的值不会保存在这里：请重新输入。</string>
@@ -5471,9 +5466,37 @@
     <string name="to_fix_clear">清除搜索和筛选</string>
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
     <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
+    <string name="nway_last_title">上次同步在这里做了什么</string>
+    <string name="nway_last_nothing">这里没有变化：已经是最新。</string>
+    <string name="nway_last_before">更早的运行</string>
+    <string name="nway_last_no_changes">没有变化</string>
+    <string name="nway_needs_you">需要你处理</string>
+    <string name="nway_last_runs">最近的运行</string>
+    <plurals name="songs_added_n">
+        <item quantity="other">已添加 %1$s 首歌</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="other">已移除 %1$s 首歌</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="other">未找到 %1$s 首歌</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="other">（%1$d 个服务）</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="other">（%1$d 个服务）</item>
+    </plurals>
     <string name="server_handover_own_files">此同步也包含你自己的文件，而你的 Trackhop 服务器版本低于 2.6.0：它会从 %1$s 移除由这些文件带来的歌曲。因此此同步保留在这部手机上。请更新服务器，然后再次移交。</string>
     <string name="whats_new_holidays">Trackhop 祝你节日快乐</string>
     <string name="whats_new_25_kept_title">让歌单保持一致时更安全</string>
     <string name="whats_new_25_kept_body">当你自己的服务器，或能够确认这一点的服务，不再有某首歌曲时，Trackhop 不再把它从你的其他歌单中移除：同步会告诉你，由你在预览中决定。同步刚结束时所做的更改，下一次同步就能看到。还有许多修复：离开五分钟后，应用锁会再次要求验证；登录失败时会说明该怎么做。</string>
     <string name="note_gone_from_service">未移除：%1$d 首。%2$s 已经没有这些歌，或者无法确认是否还有，所以可能不是你移除的。它们会留在你的其他播放列表里。要在那里也移除，请打开预览并确认。</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="other">按你之前的选择排除了 %1$s 首歌</item>
+    </plurals>
+    <string name="adds_waiting">%1$d 首等待中</string>
+    <string name="note_adds_wait_listing">暂未重新添加：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些歌可能仍在播放列表中。它们会等到 %2$s 不再统计它们，或重新列出全部歌曲；到那时仍然缺少的，会由之后的同步添加。</string>
+    <string name="note_adds_wait_uncounted">暂未重新添加：%1$d 首。这些歌原本在播放列表中，但 %2$s 这次没有列出，所以可能只是没有出现在这次的结果里。如果首次发现 6 小时后仍然没有，下次同步就会添加。</string>
+    <string name="note_gone_not_asked">暂未移除：%1$d 首。无法向 %2$s 确认是否还有这些歌，所以可能不是你移除的。下次同步会再次询问。</string>
 </resources>

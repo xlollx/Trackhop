@@ -40,6 +40,11 @@ object System {
 @OptIn(kotlin.native.concurrent.ObsoleteWorkersApi::class)
 class Thread(val body: () -> Unit, val name: String) {
     constructor(body: () -> Unit) : this(body, "")
+    /** The size of its stack is the system's own. */
+    constructor(group: Any?, body: () -> Unit, name: String, stack: Long) : this(body, name)
+    private var told: ((Thread, Throwable) -> Unit)? = null
+    fun setUncaughtExceptionHandler(who: (Thread, Throwable) -> Unit) { told = who }
+    fun stop(): Unit = throw UnsupportedOperationException("no thread is stopped from outside")
     var isDaemon: Boolean = false
     /** A wish that nothing here grants: the threads of Kotlin/Native are all alike. */
     var priority: Int = 5
@@ -48,23 +53,23 @@ class Thread(val body: () -> Unit, val name: String) {
     fun run() = body()
     fun start() {
         val w = kotlin.native.concurrent.Worker.start(name = name)
-        w.executeAfter(0) { try { body() } catch (e: Throwable) { println("thread $name: $e") } }
+        w.executeAfter(0) { try { body() } catch (e: Throwable) { told?.invoke(this, e) ?: println("thread $name: $e") } }
         done = w.requestTermination(processScheduledJobs = true)
     }
     fun join() { done?.result }
     fun join(ms: Long) { val end = System.currentTimeMillis() + ms; while (isAlive && System.currentTimeMillis() < end) sleep(5) }
     /** Of the thread itself (`Thread.currentThread().interrupt()`): remembered for [interrupted]. Of another one: nothing. */
-    fun interrupt() { if (done == null) told = true }
+    fun interrupt() { if (done == null) toldToStop = true }
     companion object {
         const val MIN_PRIORITY = 1
         fun sleep(ms: Long) { platform.posix.usleep((ms * 1000).toUInt()) }
         fun currentThread(): Thread = Thread {}
         /** Whether this thread was told to stop by [interrupt] on itself, the only way there is here; asking clears it, as on Java. */
-        fun interrupted(): Boolean = told.also { told = false }
+        fun interrupted(): Boolean = toldToStop.also { toldToStop = false }
     }
 }
 
-@kotlin.native.concurrent.ThreadLocal private var told = false
+@kotlin.native.concurrent.ThreadLocal private var toldToStop = false
 @kotlin.native.concurrent.ThreadLocal private val ofThisThread = HashMap<Any, Any?>()
 class ThreadLocal<T> {
     @Suppress("UNCHECKED_CAST") fun get(): T? = ofThisThread[this] as T?

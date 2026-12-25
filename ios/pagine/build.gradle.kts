@@ -6,6 +6,9 @@ plugins { kotlin("multiplatform") }
 val pageFiles = tasks.register<Sync>("pageFiles") {
     into(layout.buildDirectory.dir("risorse"))
     from("../../android/app/src/main/res") { include("values*/strings.xml"); exclude("values-night/**"); into("res") }
+    // Of the app's GitHub and F-Droid build, as the server's build takes them.
+    from("../../android/app/src/full/res") { include("values*/newpipe.xml"); into("res") }
+    from("../../android/app/src/full/res") { include("values*/strings.xml"); into("full/res") }
     from("../../server/src/main/resources") { exclude("desktop/**") }
     from("../../android/core/src/main/resources")
     // On the JVM a file of the same name in another jar; here in a folder of its own, where getResources looks too.

@@ -13,6 +13,9 @@ class MockResponse {
     internal var body = ByteArray(0)
     internal var delayMs = 0L
     internal val headers = Headers.Builder()
+    fun clone(): MockResponse = MockResponse().also { n -> n.code = code; n.body = body; n.delayMs = delayMs; n.policy = policy; headers.build().forEach { (k, v) -> n.headers.add(k, v) } }
+    /** In pieces of [n] bytes on the JVM; here in one, with its length known. */
+    fun setChunkedBody(s: String, n: Int): MockResponse = setBody(s)
     fun setResponseCode(c: Int): MockResponse { code = c; return this }
     fun setBody(s: String): MockResponse { body = s.encodeToByteArray(); return this }
     fun getBody(): Buffer? = Buffer().also { it.write(body) }

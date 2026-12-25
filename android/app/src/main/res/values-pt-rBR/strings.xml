@@ -3029,8 +3029,6 @@
     <string name="plugins_source_title">Trackhop no GitHub</string>
     <string name="plugins_source_desc">A interface de conectores, documentada com o código do Trackhop</string>
     <string name="nway_title">Em vários serviços</string>
-    <string name="nway_entry_title">Uma playlist em vários serviços</string>
-    <string name="nway_entry_desc">A mesma playlist em 3 ou mais serviços, sem os rebotes das sincronizações em cadeia.</string>
     <string name="nway_exact_desc">Sempre igual às outras: as músicas a mais aqui são removidas.</string>
     <string name="nway_add">Adicionar uma playlist</string>
     <string name="nway_first_title">O que acontece na primeira sincronização</string>
@@ -3042,8 +3040,6 @@
     <string name="nway_first_unknown">não lida agora: você verá depois da primeira sincronização</string>
     <string name="nway_first_tip">Uma cópia exata perde as músicas a mais. As músicas que um serviço não tem ficam nas outras, e você as encontra na revisão dele.</string>
     <string name="nway_create_sync">Criar e sincronizar</string>
-    <string name="nway_held">%1$d remoções esperam por você › Prévia</string>
-    <string name="nway_not_found_review">%1$d não encontradas › Revisar</string>
     <string name="nway_remove_member_note">A playlist fica como está; só deixa de ser sincronizada com o grupo.</string>
     <string name="nway_pause">Pausa</string>
     <string name="nway_pause_desc">O grupo não sincroniza até você desativar isto.</string>
@@ -5098,7 +5094,6 @@
     <string name="nway_warn_stops">O que você muda nas playlists que agora só recebem não chega mais às outras. Nenhuma música é removida por isso.</string>
     <string name="nway_warn_removes">Na próxima sincronização, as músicas que estão só nesta playlist são removidas dela.</string>
     <string name="nway_change_start">A sincronização começa aqui</string>
-    <string name="nway_to_classic">Fazer uma sincronização clássica: de uma playlist para outra</string>
     <string name="nway_first_merge_all">As músicas delas se juntam: %1$s</string>
     <string name="whats_new_25_equal_title">Sincronizações múltiplas mais claras</string>
     <string name="whats_new_25_equal_body">Copie de uma playlist para as outras ou mantenha todas iguais: você escolhe no topo e toca em uma playlist para dizer o que acontece quando ela muda. Suas sincronizações múltiplas ficam como estão.</string>
@@ -5295,7 +5290,7 @@
     <string name="note_multi_exact_unconfirmed">Ainda não removidas, músicas no %2$s que a sincronização múltipla não tem: %1$d. Esta playlist agora é uma cópia exata, então elas sairiam: abra a prévia para vê-las e confirme.</string>
     <string name="unplayable_to_do">Ainda por fazer: %1$d. %2$s</string>
     <string name="nway_to_confirm">A confirmar</string>
-    <string name="nway_to_confirm_note">As músicas que estão só nesta playlist ficam aqui até você dizer que sim. Toque na playlist para ver e confirmar.</string>
+    <string name="nway_to_confirm_note">As músicas que estão só nesta playlist ficam aqui até você dizer que sim.</string>
     <string name="login_no_https">%1$s não responde em https. Se o seu servidor só tem http, escreva http:// antes do endereço: seus dados de acesso então trafegam sem criptografia.</string>
     <string name="web_spotify_needs_premium_here">Sem o Premium, por enquanto não é possível conectar o Spotify no Desktop e no Docker.</string>
     <string name="web_headers_again">Cabeçalhos extras que você tinha: %1$s. Os valores não ficam guardados aqui: digite-os de novo.</string>
@@ -5641,9 +5636,43 @@
     <string name="to_fix_clear">Limpar busca e filtros</string>
     <string name="security_lock_no_screenshots">Com isso ligado, também não é possível capturar telas do Trackhop: esta versão do Android só esconde as páginas assim.</string>
     <string name="tools_make_not_listed">%1$s aceitou, mas não a mostra</string>
+    <string name="nway_last_title">O que a última sincronização fez aqui</string>
+    <string name="nway_last_nothing">Nada mudou aqui: já estava atualizada.</string>
+    <string name="nway_last_before">As execuções anteriores</string>
+    <string name="nway_last_no_changes">Nenhuma mudança</string>
+    <string name="nway_needs_you">Precisa de você</string>
+    <string name="nway_last_runs">Últimas execuções</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s música adicionada</item>
+        <item quantity="other">%1$s músicas adicionadas</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s música removida</item>
+        <item quantity="other">%1$s músicas removidas</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s música não encontrada</item>
+        <item quantity="other">%1$s músicas não encontradas</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">em %1$d serviço</item>
+        <item quantity="other">em %1$d serviços</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">de %1$d serviço</item>
+        <item quantity="other">de %1$d serviços</item>
+    </plurals>
     <string name="server_handover_own_files">Esta sync também usa seus próprios arquivos, e seu servidor Trackhop é anterior à 2.6.0: ele tiraria do %1$s as músicas que vieram deles. Por isso a sync fica neste telefone. Atualize o servidor e passe-a de novo para ele.</string>
     <string name="whats_new_holidays">Boas festas do Trackhop</string>
     <string name="whats_new_25_kept_title">Mais segurança ao manter playlists iguais</string>
     <string name="whats_new_25_kept_body">Quando o seu servidor, ou um serviço que sabe dizer isso, não tem mais uma música, o Trackhop não a remove mais das suas outras playlists: a sincronização avisa, e você decide na prévia. Uma mudança feita logo depois de uma sincronização é vista pela seguinte. E muitas correções: o bloqueio do app pergunta de novo depois de cinco minutos fora, e um login que falha diz o que fazer.</string>
     <string name="note_gone_from_service">Não removidas: %1$d. %2$s não tem mais estas músicas, ou não consegue dizer se tem, então talvez não tenha sido você quem as tirou. Elas ficam nas suas outras playlists. Para removê-las de lá também, abra a prévia e confirme.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s música deixada de fora por uma escolha anterior</item>
+        <item quantity="other">%1$s músicas deixadas de fora por uma escolha anterior</item>
+    </plurals>
+    <string name="adds_waiting">%1$d em espera</string>
+    <string name="note_adds_wait_listing">Não adicionadas de novo por enquanto: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas ainda podem estar na playlist. Elas esperam até que %2$s deixe de contá-las ou volte a listar todas; as que ainda faltarem então são adicionadas por uma sincronização posterior.</string>
+    <string name="note_adds_wait_uncounted">Não adicionadas de novo por enquanto: %1$d. Elas estavam na playlist e %2$s não as listou desta vez, então podem estar faltando só na resposta. Se ainda faltarem 6 horas depois da primeira vez, a sincronização seguinte as adiciona.</string>
+    <string name="note_gone_not_asked">Não removidas por enquanto: %1$d. Não foi possível perguntar a %2$s se ainda tem estas músicas, então talvez não tenha sido você quem as tirou. A próxima sincronização pergunta de novo.</string>
 </resources>

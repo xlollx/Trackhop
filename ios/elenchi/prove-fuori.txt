@@ -14,3 +14,7 @@ sync/SyncStateTest.kt      # makes an Env through Java's reflection
 sync/MerchTest.kt      # takes the host of an address for certain, as Java's types let it
 sync/matchbench/MatchBench.kt      # a program for the JVM: it writes tables of numbers
 sync/matchbench/MatchBenchGuardTest.kt      # runs that program
+contract/DiyCasesTest.kt      # empties a private field through Java's reflection; its player is of the JVM's tests
+sync/AppBackupTest.kt      # makes its databases with SQLite's Java driver
+sync/NewPipeBackupTest.kt      # makes its databases with SQLite's Java driver
+sync/NewPipeMemoryTest.kt      # starts a JVM with little memory
