@@ -322,6 +322,8 @@ data class StoreData(
      * caches' key: what is shared with the user's own server (sync/ReviewDecisions), the newest one winning.
      */
     val reviewDecisions: Map<String, com.xlollx.songport.sync.ReviewDecision> = emptyMap(),
+    /** Pairs of songs of two services that read alike and are two, by the person's word ([FileStore.twoKey]): never matched to each other, either way. */
+    val twoSongs: Set<String> = emptySet(),
     /** Syncs handed over to the user's own server, by job id (sync/ServerSyncs): this device no longer runs them. */
     val handedOver: Map<String, com.xlollx.songport.sync.HandedOver> = emptyMap(),
     /**
@@ -1007,6 +1009,49 @@ open class FileStore(val dir: File) {
         }
     }
 
+    /** Matches the engine keeps while the review asks about them ([entries]: each key with its target): checked again, and asked, until the person answers. */
+    fun markOpen(entries: Map<String, String>) {
+        if (entries.isEmpty()) return
+        update { d -> d.copy(autoMatches = d.autoMatches + entries.filter { (k, id) -> d.matchCache[k] == id }.mapValues { (_, id) -> "${Matcher.OPEN_REVISION}|$id" }) }
+    }
+
+    fun areTwoSongs(serviceA: String, idA: String, serviceB: String, idB: String): Boolean =
+        data.twoSongs.let { it.isNotEmpty() && twoKey(serviceA, idA, serviceB, idB) in it }
+
+    /** The songs of [dstProvider] the person said are not [srcTrackId]. */
+    fun notTheSong(srcProvider: String, srcTrackId: String, dstProvider: String): Set<String> {
+        val all = data.twoSongs.ifEmpty { return emptySet() }
+        val mine = "${family(srcProvider)}:$srcTrackId"
+        val theirs = "${family(dstProvider)}:"
+        return all.mapNotNullTo(HashSet()) { k ->
+            val (a, b) = k.split(TWO, limit = 2).takeIf { it.size == 2 } ?: return@mapNotNullTo null
+            (if (a == mine) b else if (b == mine) a else null)?.takeIf { it.startsWith(theirs) }?.removePrefix(theirs)
+        }
+    }
+
+    /**
+     * [pairs] (a song of [srcProvider], one of [dstProvider], by id) are two songs: said by the person. What
+     * made each pair one is forgotten both ways: the saved matches, the choices, the links of a two-way
+     * pair. The next run looks for each song on its own.
+     */
+    fun putTwoSongs(srcProvider: String, dstProvider: String, pairs: Collection<Pair<String, String>>) {
+        if (pairs.isEmpty()) return
+        val sides = setOf(family(srcProvider), family(dstProvider))
+        update { d ->
+            val gone = pairs.flatMap { (s, t) -> listOf(cacheKey(srcProvider, s, dstProvider) to t, cacheKey(dstProvider, t, srcProvider) to s) }
+                .filter { (k, id) -> d.matchCache[k] == id || d.reviewDecisions[k]?.track == id }.mapTo(HashSet()) { it.first }
+            fun one(a: String, b: String) = pairs.any { (s, t) -> (a == s && b == t) || (a == t && b == s) }
+            d.copy(
+                twoSongs = (d.twoSongs + pairs.map { (s, t) -> twoKey(srcProvider, s, dstProvider, t) }).let { if (it.size <= MAX_TWO) it else it.drop(it.size - MAX_TWO).toSet() },
+                matchCache = d.matchCache - gone, autoMatches = d.autoMatches - gone, matchUsed = d.matchUsed - gone, reviewDecisions = d.reviewDecisions - gone,
+                pairStates = d.pairStates.mapValues { (_, st) ->
+                    if (setOf(family(st.a.substringBefore('|')), family(st.b.substringBefore('|'))) != sides) st else st.copy(links = st.links.filterNot { (a, b) -> one(a, b) })
+                },
+                reports = d.reports.map { r -> if (r.reviewTracks.none { one(it.source.id, it.chosen.id) }) r else r.copy(reviewTracks = r.reviewTracks.filterNot { one(it.source.id, it.chosen.id) }) },
+            )
+        }
+    }
+
     /**
      * True se questa ricerca e' fallita da poco: inutile ripeterla a ogni esecuzione o ripresa.
      * [scannedAt]: when the target, a personal server, last scanned its library (epoch ms, 0 when
@@ -1243,6 +1288,12 @@ open class FileStore(val dir: File) {
         const val MISS_TTL_MS = 30L * 24 * 3_600_000
         /** A removal confirmation not used within this time is dropped: it was meant for the run started then. */
         const val CONFIRMATION_TTL_MS = 12L * 3_600_000
+
+        private const val TWO = " | "
+        private const val MAX_TWO = 20_000
+
+        /** Key of [StoreData.twoSongs], the same whichever side comes first. */
+        fun twoKey(serviceA: String, idA: String, serviceB: String, idB: String): String = listOf("${family(serviceA)}:$idA", "${family(serviceB)}:$idB").sorted().joinToString(TWO)
 
         fun cacheKey(srcProvider: String, srcTrackId: String, dstProvider: String) = "${family(srcProvider)}:$srcTrackId>${family(dstProvider)}"
 

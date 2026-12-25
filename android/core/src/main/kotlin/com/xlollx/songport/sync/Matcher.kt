@@ -833,6 +833,12 @@ object Matcher {
         return score.takeIf { live || (it < policy.reviewThreshold && !asked) }
     }
 
+    /** The score of the names alone, without [MatchRules] and as they were read before them: what recognises a song a playlist holds already ([StandingPairs]). */
+    internal fun before(src: Track, cand: Track, policy: MatchPolicy): Double = weigh(norm(src), norm(cand), policy)
+
+    /** The revision a match is saved under while the review asks about it ([com.xlollx.songport.data.FileStore.markOpen]): older than any. */
+    const val OPEN_REVISION = 0
+
     /** The [REVISION] whose matches were already sent to the review by [weigh] alone. */
     private const val RULES_BEFORE = 4
 
@@ -1182,10 +1188,18 @@ object Matcher {
             Podcasts.feedKey(t.feedUrl)?.let { "feed:$it" }, Podcasts.itunesId(t.itunesId)?.let { "itunes:$it" },
         )
 
-        fun best(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy()): Track? {
+        /** The entry that is [src] by the names alone ([Matcher.before]), for what is on a playlist already. */
+        fun before(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy(), skip: (Track) -> Boolean = { false }): Track? =
+            closest(norm(src), threshold, skip) { s, c -> weigh(s, c, policy) }
+
+        /** [best], or [before] where the rules take none for it: for asking whether a list has a song at all. */
+        fun either(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy()): Track? = best(src, threshold, policy) ?: before(src, threshold, policy)
+
+        /** The entry that is [src]; one [skip] tells is passed over. */
+        fun best(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy(), skip: (Track) -> Boolean = { false }): Track? {
             val s = norm(src)
             // An identical ISRC already in the target is the same recording, whatever the policy says.
-            s.isrc?.let { isrc -> byIsrc[isrc]?.let { if (idTrusted(src, items[it].track)) return items[it].track } }
+            s.isrc?.let { isrc -> byIsrc[isrc]?.let { if (idTrusted(src, items[it].track) && !skip(items[it].track)) return items[it].track } }
             showKeys(src).firstNotNullOfOrNull { byShow[it] }?.let { return items[it].track }
             if (src.path != null && byFile.isNotEmpty()) s.pathTail.lastOrNull()?.let { f ->
                 val named = byFile[f]
@@ -1193,13 +1207,17 @@ object Matcher {
                 // Its name alone, as [byFileName] allows it: the only one of the list by that name.
                 named?.let { byFileName(s, it.map { i -> items[i] }) }?.let { return it.track }
             }
+            return closest(s, threshold, skip) { a, b -> scoreN(a, b, policy) }
+        }
+
+        private fun closest(s: Norm, threshold: Double, skip: (Track) -> Boolean, scored: (Norm, Norm) -> Double): Track? {
             val candIdx = LinkedHashSet<Int>()
             tokens(s).forEach { tok -> byToken[tok]?.let { candIdx.addAll(it) } }
             var bestScore = 0.0
             var best: Track? = null
             for (i in candIdx) {
-                val sc = scoreN(s, items[i], policy)
-                if (sc > bestScore) { bestScore = sc; best = items[i].track }
+                val sc = scored(s, items[i])
+                if (sc > bestScore && !(sc >= threshold && skip(items[i].track))) { bestScore = sc; best = items[i].track }
             }
             return if (bestScore >= threshold) best else null
         }
