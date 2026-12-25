@@ -24,7 +24,7 @@ Trackhop は Deezer のプレイリストとお気に入りの曲を Spotify に
 3. *同期 → 新しい同期*：同期元に *Deezer* とプレイリスト、同期先に *Spotify* と*新しいプレイリストを作成*を選びます。お気に入りの曲は、両側で*お気に入りの曲*を選びます。保存したアルバムとフォロー中のアーティストは、それぞれ別の同期です。
 4. **プレビュー**を開いて実行し、**確認**で Spotify にないものを見ます。
 
-**まとめて移行する場合**：Android アプリでは*ツール → 複数のプレイリストを転送*。Desktop と Docker では、*Playlists* で Deezer を開き、プレイリストにチェックを入れ、*Copy the ticked playlists to* で Spotify を選んで *Copy* を押します。コピーはプレビューなしですぐに始まります。続けて同期したい場合は *Keep them in sync (daily)* にもチェックを入れてください。
+**まとめて移行する場合**：Android アプリでは*ツール → 複数のプレイリストを転送*。Desktop と Docker では、*Playlists* で Deezer を開き、プレイリストにチェックを入れ、*Copy the ticked playlists to* で Spotify を選び、続けて同期したい場合は *Keep them in sync (daily)* にもチェックを入れてから *Copy* を押します。コピーはプレビューなしですぐに始まります。
 
 ## 知っておくと便利なこと
 
