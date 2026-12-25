@@ -97,7 +97,7 @@ class ReleasedBackupTest {
         // the memory of one device, not in the file. 2.4.6 leaves them out and removes as it always did.
         "data.StoreData.listingGaps", "data.PairState.held", "data.PairState.unseen",
         // The songs a multi sync's playlist counts and hides (2.5.0), in the same memory: 2.4.6 removes nothing while there are any.
-        "data.PairState.hidden",
+        "data.PairState.hidden", "data.PairState.lost",
         // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
         "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
         // The songs ticked "got it", the sentences written, the total of added songs, the app's language, a server's look (2.6.0): 2.4.6 asks for them again, as it did.
@@ -108,8 +108,9 @@ class ReleasedBackupTest {
         // How many days the copies in the backup folder are kept (2.6.0): 2.4.6 deletes none there, whatever it says, as it did.
         "data.Settings.backupKeepDays",
         // The user's own files in a Spotify playlist (2.6.0): off unless turned on, and in the file only what a sync holds for them.
-        // 2.4.6 leaves the option and its songs out: there such a song is one the source does not list, and an exact copy removes it as any other.
+        // 2.4.6 leaves the option and its songs out, and such a sync is written for it as one that only adds: it removes nothing there (OwnFiles.forOlder).
         "model.SyncJob.ownFiles", "data.StoreData.ownFiles", "data.StoreData.ownFilesTold", "data.ConfigBackup.Snapshot.ownFiles",
+        "data.StoreData.ownFilesRemovals", "data.ConfigBackup.Snapshot.ownFilesRemovals",
         // For how long the time machine keeps a playlist's versions, and the playlists by rules (2.6.0): 2.4.6 has neither. A sync from
         // a playlist by rules has a source it does not know: its runs end with an error before anything is written, and remove nothing.
         "data.Settings.historyDays", "data.Settings.ruleLists",
@@ -123,7 +124,7 @@ class ReleasedBackupTest {
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull")
+        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

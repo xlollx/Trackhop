@@ -5641,6 +5641,11 @@
     <string name="to_fix_clear">Borrar búsqueda y filtros</string>
     <string name="security_lock_no_screenshots">Con esto tampoco se pueden hacer capturas de Trackhop: esta versión de Android solo oculta las páginas así.</string>
     <string name="tools_make_not_listed">%1$s dijo que sí, pero no la muestra</string>
+    <string name="server_handover_own_files">Esta sync también toma tus propios archivos, y tu servidor Trackhop es anterior a la 2.6.0: quitaría de %1$s las canciones que trajeron. Por eso la sync se queda en este teléfono. Actualiza el servidor y vuelve a pasársela.</string>
+    <string name="whats_new_holidays">Felices fiestas de parte de Trackhop</string>
+    <string name="whats_new_25_kept_title">Más seguridad al mantener iguales las playlists</string>
+    <string name="whats_new_25_kept_body">Cuando tu servidor, o un servicio que sabe decirlo, ya no tiene una canción, Trackhop ya no la quita de tus otras playlists: la sincronización lo dice y tú decides en su vista previa. Un cambio hecho justo después de una sincronización lo ve la siguiente. Y muchas correcciones: el bloqueo de la app vuelve a preguntar tras cinco minutos fuera, y un inicio de sesión que falla dice qué hacer.</string>
+    <string name="note_gone_from_service">No quitadas: %1$d. %2$s ya no tiene estas canciones, o no puede decir si las tiene, así que quizá no las quitaste tú. Se quedan en tus otras playlists. Para quitarlas también de ahí, abre la vista previa y confirma.</string>
     <string name="connect_where_page">Iniciarás sesión en la página de %1$s, mostrada dentro de la app. Trackhop nunca ve tu contraseña.</string>
     <string name="connect_session">Trackhop conserva esa sesión, cifrada en este teléfono (Android Keystore). No es un permiso limitado: puede hacer lo que tú puedes hacer en el sitio.</string>
     <string name="connect_forget">Puedes dejarlo cuando quieras: Desconectar borra de este teléfono lo que se guarda aquí.</string>

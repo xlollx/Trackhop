@@ -5470,6 +5470,11 @@
     <string name="to_fix_clear">검색 및 필터 지우기</string>
     <string name="security_lock_no_screenshots">이 옵션을 켜면 Trackhop 스크린샷도 찍을 수 없습니다. 이 Android 버전에서는 이 방법으로만 화면을 숨길 수 있습니다.</string>
     <string name="tools_make_not_listed">%1$s에서 수락했지만 목록에 없습니다</string>
+    <string name="server_handover_own_files">이 동기화는 내 파일도 가져오는데, Trackhop 서버가 2.6.0보다 오래되어 그 파일에서 온 곡을 %1$s에서 빼 버립니다. 그래서 이 동기화는 이 휴대전화에 남습니다. 서버를 업데이트한 다음 다시 넘겨주세요.</string>
+    <string name="whats_new_holidays">Trackhop과 함께 따뜻한 연말연시 보내세요</string>
+    <string name="whats_new_25_kept_title">플레이리스트를 똑같이 유지할 때 더 안전하게</string>
+    <string name="whats_new_25_kept_body">내 서버나 확인해 줄 수 있는 서비스에 곡이 더 이상 없어도, Trackhop은 그 곡을 다른 플레이리스트에서 삭제하지 않아요. 동기화가 알려 주고, 미리보기에서 직접 결정할 수 있어요. 동기화 직후에 바꾼 내용은 다음 동기화가 반영해요. 그 밖에도 많은 수정이 있어요. 앱 잠금은 5분 동안 떠나 있으면 다시 묻고, 로그인이 실패하면 무엇을 해야 하는지 알려 줘요.</string>
+    <string name="note_gone_from_service">삭제하지 않은 곡: %1$d곡. %2$s에 이 곡들이 더 이상 없거나 있는지 확인할 수 없어서, 직접 삭제한 것이 아닐 수 있어요. 다른 플레이리스트에는 그대로 남아요. 거기에서도 삭제하려면 미리보기를 열고 확인하세요.</string>
     <string name="connect_where_page">앱 안에 표시되는 %1$s의 자체 페이지에서 로그인해요. Trackhop은 비밀번호를 절대 보지 않아요.</string>
     <string name="connect_session">Trackhop은 그 세션을 이 휴대폰에 암호화해 보관해요(Android Keystore). 제한된 권한이 아니라서, 내가 사이트에서 할 수 있는 일을 모두 할 수 있어요.</string>
     <string name="connect_forget">언제든 그만둘 수 있어요. 연결 해제를 누르면 여기에 저장된 정보가 이 휴대폰에서 삭제돼요.</string>

@@ -20,7 +20,7 @@
     <copyright>Copyright (c) xlollx, AGPL-3.0-only</copyright>
     <tags>trackhop music playlist sync spotify youtube-music tidal deezer apple-music navidrome subsonic jellyfin plex foss</tags>
     <summary>Keeps your playlists in sync between music services</summary>
-    <description><![CDATA[Trackhop keeps playlists in sync between Spotify, YouTube Music, TIDAL, Deezer, Apple Music, Navidrome, Jellyfin, Plex and more: copy a playlist once, or keep two in step on a schedule.
+    <description><![CDATA[Trackhop keeps playlists in sync between Spotify, YouTube Music, TIDAL, Deezer, Navidrome, Jellyfin, Plex and more: copy a playlist once, or keep two in step on a schedule.
 
 It runs in the background with an icon next to the clock and opens its pages in its own window, and in any browser on this computer at 127.0.0.1, port 8642. Nothing outside the computer can reach them; sign-ins and keys stay on your computer.
 

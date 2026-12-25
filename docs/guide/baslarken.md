@@ -41,7 +41,7 @@ Kişisel sunucular (Navidrome/Subsonic, Jellyfin, Emby, Plex) için yalnızca su
 **Jellyfin**'de **Quick Connect** ile de oturum açabilirsiniz: sunucu adresini girin, ardından kodu zaten oturum açtığınız
 bir cihazdan onaylayın (parola gerekmez, böylece tek oturum açma ile de çalışır).
 Subsonic sunucusu olarak bağlanan **Ampache**'de parola, hesap parolanız değildir:
-[Sorun giderme](troubleshooting#personal-servers) bölümüne bakın.
+[Sorun giderme](sorun-giderme#personal-servers) bölümüne bakın.
 Dosyalar için başka bir şey gerekmez.
 
 Bağlandıktan sonra hesaptaki *⋮ → Bağlantıyı test et* seçeneği; oturumu, çalma listelerini ve aramayı tek seferde denetler.
@@ -112,7 +112,7 @@ Yalnızca bir servisiniz ve birkaç senkronizasyonunuz varken Senkronizasyonlar 
 
 Spotify, resmi bağlantının (kendi geliştirici anahtarınızın) Spotify'ın kendi oluşturduğu çalma listelerini
 (Discover Weekly, Release Radar, daylist) okumasına izin vermez: bu listeler boş veya eksik görünür.
-Bu bir hata değil, Spotify'ın kuralıdır; hızlı yol bunları okuyabilir. [Sorun giderme](troubleshooting#spotify) bölümüne bakın.
+Bu bir hata değil, Spotify'ın kuralıdır; hızlı yol bunları okuyabilir. [Sorun giderme](sorun-giderme#spotify) bölümüne bakın.
 
 [Tüm kılavuz sayfaları](./)
 

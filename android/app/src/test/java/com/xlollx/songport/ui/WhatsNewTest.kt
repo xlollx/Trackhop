@@ -133,4 +133,13 @@ class WhatsNewTest {
         assertTrue(two.items.any { it.title == com.xlollx.songport.R.string.whats_new_22_radio_title })
         assertEquals(listOf("2.5", "2.4.1", "2.4"), WhatsNew.versionsToShow(WhatsNew.releases.map { it.version }, seen = "2.1.6", onboardingDone = true))
     }
+
+    @Test fun theHolidayWishGoesAfterTheSixthOfJanuary() {
+        assertTrue(WhatsNew.holidays("2.5", java.time.LocalDate.of(2026, 12, 25)))
+        assertTrue(WhatsNew.holidays("2.5", java.time.LocalDate.of(2027, 1, 6)))
+        assertEquals(false, WhatsNew.holidays("2.5", java.time.LocalDate.of(2027, 1, 7)))
+        assertEquals(false, WhatsNew.holidays("2.5", java.time.LocalDate.of(2027, 12, 25)))
+        // The next release has its own first line.
+        assertEquals(false, WhatsNew.holidays("2.6", java.time.LocalDate.of(2027, 1, 2)))
+    }
 }

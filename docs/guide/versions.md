@@ -46,12 +46,15 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 
 *In the app and in Desktop and Docker. Every release is on [What's new](../whats-new).*
 
-- **Multi syncs in plain words**: copy from one playlist, or keep them all equal, up to three services at a time ([on Desktop and Docker](docker#multi-syncs)). The multi syncs you have stay as they are.
+- **Multi syncs in plain words**: copy from one playlist, or keep them all equal ([on Desktop and Docker](docker#multi-syncs)). They are quicker too: however many playlists they have, up to three are updated at the same time. The multi syncs you have stay as they are.
 - **Syncs at a time of day**: a new one starts by itself at its first time. Before, it waited until you ran it once by hand; those still waiting start at their next set time after the update.
 - **YouTube's daily limit**: a copy it stops goes on by itself, every day after the limit renews, until it is done. You can turn that off.
 - **Songs your own server's search misses** are looked for among the artist's songs, and a search by hand shows more results ([guide](self-hosted-playlist-sync)).
 - **A restored backup** joins your blocklist and the artists and venues you follow with the file's, instead of replacing them, and says what does not come back by itself.
 - **Safer removals**: a song Trackhop has just added is no longer taken as removed when its service takes a while to show it, and removals wait also when a list is only a few songs short. In a multi sync, a deleted video no longer stops the other removals ([guide](two-way-sync)).
+- **Songs your own server no longer has** (a deleted file, a disk that is not mounted), or that a service that can tell has withdrawn, are no longer taken off your other playlists by a two-way or multi sync: the sync says so, and its preview can confirm the removal ([guide](two-way-sync)).
+- **A change made right after a sync** is seen by the next one.
+- **App lock**: asked again after five minutes away.
 - **Stop** on a multi sync stops the whole of it, and *Stop all* also stops the syncs that wait.
 - **Shared playlists**: for a group on a channel or a Trackhop server, songs the others added come within about an hour ([guide](shared-playlists)).
 - **Unplayable tracks**: on TIDAL the version that plays takes the greyed-out song's place ([guide](unplayable-tracks)).

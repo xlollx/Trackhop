@@ -170,7 +170,7 @@ class NwayReleasedTest {
         val now = json.encodeToJsonElement(StoreData.serializer(), env.store.data).jsonObject
         val then = saved.getValue("store").jsonObject
         assertEquals(setOf("copyOnly"), keys(now.getValue("groups")) - keys(then.getValue("groups")))
-        assertEquals(setOf("held", "unseen", "hidden"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
+        assertEquals(setOf("held", "unseen", "hidden", "lost"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
         // "timedFrom": since when a new sync's time of day counts; these have all run.
         // "ownFiles": the option of 2.6.0, off for every sync of before.
         assertEquals(setOf("unconfirmedExact", "timedFrom", "ownFiles"), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))

@@ -5630,6 +5630,11 @@
     <string name="to_fix_clear">Aramayı ve filtreleri temizle</string>
     <string name="security_lock_no_screenshots">Bu açıkken Trackhop\'un ekran görüntüsü de alınamaz: bu Android sürümü sayfaları yalnızca böyle gizler.</string>
     <string name="tools_make_not_listed">%1$s kabul etti ama listelemiyor</string>
+    <string name="server_handover_own_files">Bu eşitleme kendi dosyalarınızı da alıyor ve Trackhop sunucunuz 2.6.0\'dan eski: o dosyalardan gelen şarkıları %1$s üzerinden kaldırırdı. Bu yüzden eşitleme bu telefonda kalıyor. Sunucuyu güncelleyin, sonra yeniden devredin.</string>
+    <string name="whats_new_holidays">Trackhop\'tan iyi tatiller</string>
+    <string name="whats_new_25_kept_title">Listeler aynı tutulurken daha güvenli</string>
+    <string name="whats_new_25_kept_body">Kendi sunucunda ya da bunu bildirebilen bir serviste artık olmayan bir şarkıyı Trackhop diğer çalma listelerinden kaldırmaz: senkronizasyon bunu söyler, sen de önizlemesinde karar verirsin. Senkronizasyondan hemen sonra yaptığın değişikliği bir sonraki görür. Ayrıca birçok düzeltme: uygulama kilidi beş dakika uzak kalınca yeniden sorar, başarısız bir giriş ne yapman gerektiğini söyler.</string>
+    <string name="note_gone_from_service">Kaldırılmadı: %1$d. Bu şarkılar artık %2$s üzerinde yok ya da olup olmadıkları öğrenilemiyor, yani onları siz kaldırmamış olabilirsiniz. Diğer çalma listelerinizde kalırlar. Onları oradan da kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="connect_where_page">Uygulama içinde gösterilen %1$s sayfasında oturum açacaksınız. Trackhop şifrenizi asla görmez.</string>
     <string name="connect_session">Trackhop bu oturumu bu telefonda şifreli olarak saklar (Android Keystore). Sınırlı bir izin değildir: sitede sizin yapabildiğiniz her şeyi yapabilir.</string>
     <string name="connect_forget">İstediğiniz zaman bırakabilirsiniz: Bağlantıyı kes, burada kayıtlı olanları bu telefondan siler.</string>

@@ -370,6 +370,10 @@ data class StoreData(
     val ownFiles: Map<String, Set<String>> = emptyMap(),
     /** The syncs that said, once, that they leave the user's own files out, by job id. */
     val ownFilesTold: Set<String> = emptySet(),
+    /** Only in the file, never here: the removals of the syncs it holds as adding only, for a version before 2.6.0 ([com.xlollx.songport.sync.OwnFiles.forOlder]). Not written while there are none. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
     /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
     val serverKeys: Int = 0,
 ) {
@@ -432,6 +436,12 @@ data class PairState(
     val unseen: Map<String, Set<String>> = emptyMap(),
     /** Of a multi sync: the songs of [links] that the member's playlist counts and no longer lists. No state was written with any before 2.5.0. */
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
+    /**
+     * By side, the tracks of [links] that left its playlist because its service no longer has them
+     * ([com.xlollx.songport.sync.GoneSongs]): removed by nobody, also once the service has them again,
+     * until they are back in the playlist or the user lets them go. Each with whether a run has said it.
+     */
+    val lost: Map<String, Map<String, Boolean>> = emptyMap(),
 )
 
 /**
@@ -559,7 +569,10 @@ open class FileStore(val dir: File) {
      * schedules and styles tidy, and the caches' keys per server of one's own (sync/ServerKeys).
      */
     private fun read(d: StoreData): StoreData =
-        Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(com.xlollx.songport.sync.ServerKeys.normalized(d)))))
+        Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(com.xlollx.songport.sync.ServerKeys.normalized(chosen(d))))))
+
+    private fun chosen(d: StoreData) =
+        if (d.ownFilesRemovals.isEmpty()) d else d.copy(jobs = com.xlollx.songport.sync.OwnFiles.asChosen(d.jobs, d.ownFilesRemovals), ownFilesRemovals = emptyMap())
 
     private fun load(): StoreData {
         if (!file.exists()) return read(StoreData())
@@ -694,7 +707,8 @@ open class FileStore(val dir: File) {
         // Whole or not at all (AtomicFiles): a write cut short leaves the last state saved in place.
         try {
             if (failWrites) throw java.io.IOException("write failed")
-            val text = json.encodeToString(snapshot)
+            val (jobs, removals) = com.xlollx.songport.sync.OwnFiles.forOlder(snapshot.jobs, snapshot.ownFiles)
+            val text = json.encodeToString(if (removals.isEmpty()) snapshot else snapshot.copy(jobs = jobs, ownFilesRemovals = removals))
             AtomicFiles.write(file, text)
             _unsaved.value = null
             keepGoodCopy(text)
@@ -941,6 +955,22 @@ open class FileStore(val dir: File) {
             // Un abbinamento trovato (o scelto a mano) cancella il ricordo della ricerca fallita.
             d.copy(matchCache = cache, autoMatches = autos, matchUsed = used, missCache = d.missCache - entries.keys)
         }
+    }
+
+    /** A match and a choice kept for a song under another key: [auto] as [StoreData.autoMatches] has it there. */
+    class TakenOver(val track: String?, val auto: String?, val decision: com.xlollx.songport.sync.ReviewDecision?)
+
+    /** Matches and choices of the same songs under other keys, now kept under these too, each what it was: the user's, or found by the engine. */
+    fun takeOver(entries: Map<String, TakenOver>, now: Long = System.currentTimeMillis()) = update { d ->
+        val matches = entries.mapNotNull { (k, e) -> e.track?.let { k to it } }.toMap()
+        val merged = d.matchCache + matches
+        val (cache, used) = leastUsedOut(merged, markedUsed(d.matchUsed, matches.keys, day(now)))
+        val autos = d.autoMatches - matches.keys + entries.mapNotNull { (k, e) -> e.auto?.takeIf { e.track != null }?.let { k to it } }
+        d.copy(
+            matchCache = cache, matchUsed = used, autoMatches = if (cache !== merged) autos.filterKeys { it in cache } else autos,
+            missCache = d.missCache - matches.keys,
+            reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(d.reviewDecisions + entries.mapNotNull { (k, e) -> e.decision?.let { k to it } }),
+        )
     }
 
     /**

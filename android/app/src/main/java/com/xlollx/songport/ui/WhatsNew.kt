@@ -58,6 +58,7 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.automirrored.filled.ManageSearch
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Radio
@@ -102,9 +103,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.data.Settings
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 /**
@@ -149,6 +152,7 @@ object WhatsNew {
                 "2.5",
                 listOf(
                     Item(Icons.Filled.Sync, JobColor.TEAL, R.string.whats_new_25_equal_title, R.string.whats_new_25_equal_body),
+                    Item(Icons.Filled.Shield, JobColor.YELLOW, R.string.whats_new_25_kept_title, R.string.whats_new_25_kept_body),
                     Item(Icons.Filled.Schedule, JobColor.PINK, R.string.whats_new_25_timed_title, R.string.whats_new_25_timed_body),
                     Item(Icons.Filled.Autorenew, JobColor.RED, R.string.whats_new_25_resume_title, R.string.whats_new_25_resume_body),
                     Item(Icons.Filled.Speed, JobColor.BLUE, R.string.whats_new_25_faster_title, R.string.whats_new_25_faster_body),
@@ -460,6 +464,11 @@ object WhatsNew {
         return 0
     }
 
+    /** Over 2.5's highlights, a wish for the holidays: until 6 January 2027 by the phone's date, then gone by itself. */
+    fun holidays(newest: String, today: LocalDate = LocalDate.now()): Boolean = newest == "2.5" && today <= LAST_HOLIDAY
+
+    private val LAST_HOLIDAY = LocalDate.of(2027, 1, 6)
+
     const val ALL_CHANGES_URL = "$SOURCE_URL/releases"
 }
 
@@ -480,6 +489,10 @@ fun WhatsNewSheet(releases: List<WhatsNew.Release>, onClose: () -> Unit) {
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (WhatsNew.holidays(releases.first().version)) Text(
+                stringResource(R.string.whats_new_holidays),
+                style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+            )
             WhatsNewHeader(releases.first().version)
             releases.forEach { r ->
                 // Someone who skipped releases sees each one under its name.
