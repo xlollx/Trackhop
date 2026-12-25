@@ -22,7 +22,7 @@ class ExactIdsTest {
     @After fun tearDown() { Providers.testDoubles = emptyList() }
 
     private fun back(file: String): List<String> = runBlocking {
-        Providers.testDoubles = listOf(dst)
+        Providers.testDoubles = listOf(LocalFilesProvider, dst)
         dst.catalogue += twins
         dst.lists["t"] = mutableListOf()
         val id = LocalFilesProvider.importTracks(env, "Mine", CsvCodec.parse(file))

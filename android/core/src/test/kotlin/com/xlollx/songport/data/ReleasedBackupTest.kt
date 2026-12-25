@@ -105,6 +105,8 @@ class ReleasedBackupTest {
         "data.WantedMark.until",
         // A server's webhook and API token (2.6.0): only in the encrypted file, and in the plain one that they were there. 2.4.6 does without.
         "data.EncryptedBackup.Secrets.server", "data.ConfigBackup.Snapshot.serverLeft",
+        // How many days the copies in the backup folder are kept (2.6.0): 2.4.6 deletes none there, whatever it says, as it did.
+        "data.Settings.backupKeepDays",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin")
