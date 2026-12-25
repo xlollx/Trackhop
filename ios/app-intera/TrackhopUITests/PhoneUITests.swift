@@ -123,6 +123,9 @@ final class PhoneUITests: XCTestCase {
             board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.005)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
             print("PHONE: it is in the list of notifications: \(paused.waitForExistence(timeout: 8))")
             shot("11-the-list")
+            // On iOS 15 the list stays over the app that is opened, which then waits behind it.
+            XCUIDevice.shared.press(.home)
+            sleep(2)
         }
         app.activate()
         XCTAssert(strip.waitForExistence(timeout: 30), "the sync is not there any more")
