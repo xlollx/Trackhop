@@ -5681,4 +5681,8 @@
     <string name="note_adds_wait_listing">Not added again for now: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may still be in the playlist. They wait until %2$s no longer counts them or lists them all again; any that are still missing then are added by a later sync.</string>
     <string name="note_adds_wait_uncounted">Not added again for now: %1$d. They were in the playlist, and %2$s did not list them this time, so they may only be missing from its answer. If they are still missing 6 hours after that was first seen, the next sync adds them.</string>
     <string name="note_gone_not_asked">Not removed for now: %1$d. %2$s could not be asked whether it still has these songs, so you may not have taken them out. The next sync asks again.</string>
+    <string name="kept_out_from">Ignored in the sync from %1$s</string>
+    <string name="kept_out_let_in">Let in again</string>
+    <string name="kept_out_done">Let in again: the next sync looks for it</string>
+    <string name="kept_out_note">A song you let in again is looked for on %1$s by the next sync, and added if it is there. The same goes for your other syncs between the same two services.</string>
 </resources>

@@ -149,6 +149,7 @@ object SavedMatches {
             val dst = FileStore.family(job.target.provider)
             r.reviewTracks.forEach { out.putIfAbsent(nameKey(src, it.source.id), it.source); out.putIfAbsent(nameKey(dst, it.chosen.id), it.chosen) }
             r.unmatchedTracks.forEach { out.putIfAbsent(nameKey(src, it.id), it) }
+            r.keptOut.forEach { out.putIfAbsent(nameKey(src, it.track.id), it.track) }
             (r.addedTracks + r.removedTracks + r.suggestions.values).forEach { out.putIfAbsent(nameKey(dst, it.id), it) }
         }
         // The names kept with the choices come last: a track a report names keeps the report's.

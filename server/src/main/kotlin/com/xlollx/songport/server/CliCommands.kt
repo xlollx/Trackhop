@@ -812,6 +812,7 @@ internal class CliCommands(
         r["addedTracks"]?.jsonArray?.forEach { out.println("+ ${ref(it.jsonObject)}") }
         r["removedTracks"]?.jsonArray?.forEach { out.println("- ${ref(it.jsonObject)}") }
         r["notFoundTracks"]?.jsonArray?.forEach { out.println("? ${ref(it.jsonObject)} (not found)") }
+        r["keptOutTracks"]?.jsonArray?.forEach { k -> out.println("x ${ref(k.jsonObject["track"]!!.jsonObject)} (ignored before)") }
         r["toCheckTracks"]?.jsonArray?.forEach { m -> out.println("~ ${ref(m.jsonObject["source"]!!.jsonObject)}  ->  ${ref(m.jsonObject["match"]!!.jsonObject)} (to check)") }
         r["notes"]?.jsonArray?.forEach { out.println("Note: ${it.str()}") }
         return 0

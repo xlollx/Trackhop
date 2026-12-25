@@ -428,6 +428,13 @@ data class MatchPolicy(
 @Serializable
 data class MatchReview(val source: Track, val chosen: Track, val score: Double)
 
+/**
+ * A song a run left out because the person had ignored it ([SyncReport.ignored]): its name, and the [service] whose
+ * playlist it was ignored from when that was not this sync's own source (a multi sync's other playlist).
+ */
+@Serializable
+data class KeptOutSong(val track: Track, val service: String? = null)
+
 @Serializable
 data class SyncReport(
     val id: String,
@@ -473,6 +480,8 @@ data class SyncReport(
     val unmatchedTracks: List<Track> = emptyList(),
     /** Brani saltati perche' l'utente li ha messi fra gli ignorati. */
     val ignored: Int = 0,
+    /** Those songs by name (the first 500; id, title and artists alone). Empty in the reports of before 2.6.0. */
+    val keptOut: List<KeptOutSong> = emptyList(),
     /** Abbinamenti incerti da confermare o cambiare. */
     val reviewTracks: List<MatchReview> = emptyList(),
     /**
@@ -639,6 +648,8 @@ data class SyncPlan(
     val blocked: Int = 0,
     /** Source tracks the target has only in the other version ([SyncReport.noVersion]). */
     val noVersion: List<Track> = emptyList(),
+    /** [SyncReport.keptOut]. */
+    val keptOut: List<KeptOutSong> = emptyList(),
     /** The search stopped on a quota of the day ([SyncReport.dailyStop]). */
     val dailyStop: DailyStop? = null,
 )

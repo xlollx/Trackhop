@@ -25,7 +25,7 @@ class ReportNames(env: Env, people: Collection<String> = emptyList(), private va
         if (own) d.jobs.forEach { j -> add(j.source.playlistName, "[a playlist]"); add(j.target.playlistName, "[a playlist]") }
         if (own) d.reports.take(50).forEach { r ->
             add(r.jobName, "[sync]")
-            if (songs) (r.unmatchedTracks + r.addedTracks + r.removedTracks + r.reviewTracks.flatMap { listOf(it.source, it.chosen) }).forEach { t ->
+            if (songs) (r.unmatchedTracks + r.addedTracks + r.removedTracks + r.keptOut.map { it.track } + r.reviewTracks.flatMap { listOf(it.source, it.chosen) }).forEach { t ->
                 add(t.title, "[track]"); t.artists.forEach { add(it, "[artist]") }; add(t.artistLine, "[artist]"); add(t.album, "[album]")
             }
         }

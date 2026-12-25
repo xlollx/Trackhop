@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import com.xlollx.songport.model.DailyLimit
 import com.xlollx.songport.model.DailyStop
+import com.xlollx.songport.model.KeptOutSong
 import com.xlollx.songport.model.MatchPolicy
 import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.Playlist
@@ -2011,6 +2012,7 @@ class SyncEngine(
             toRemove = toRemove,
             unmatched = unmatched,
             ignored = ignored + srcTracks.count { it.id in keptOut },
+            keptOut = keptOutSongs(allSource, srcTracks, keptOut, ignoredElsewhere),
             uncertain = uncertain,
             notes = notes,
             newMatches = newCache - unsure,
@@ -2495,6 +2497,14 @@ class SyncEngine(
             }
             onWait(r)
         }, block)
+    }
+
+    /** The songs [SyncPlan.ignored] counts, by name: those of [all] that never reached [searched], then those [here] ignored [from] another playlist of the group. */
+    private fun keptOutSongs(all: List<Track>, searched: List<Track>, here: Set<String>, from: Map<String, String>): List<KeptOutSong> {
+        val ids = searched.mapTo(HashSet()) { it.id }
+        fun named(t: Track) = Track(id = t.id, title = t.title, artists = t.artists, artistCredit = t.artistCredit)
+        return (all.asSequence().filter { it.id !in ids }.map { KeptOutSong(named(it)) } + searched.asSequence().filter { it.id in here }.map { KeptOutSong(named(it), from[it.id]) })
+            .take(MAX_LISTED).toList()
     }
 
     /** Anteprima quando la destinazione non esiste ancora: si cerca tutto, non si crea niente. */
@@ -3736,6 +3746,7 @@ class SyncEngine(
             unmatchedTracks = (unmatched + refused.map { it.first }).distinctBy { it.id },
             rejected = refused.associate { (s, why) -> s.id to why },
             ignored = plan.ignored,
+            keptOut = plan.keptOut,
             reviewTracks = reviews,
             reviewAsked = reviews.map { it.source.id }.filter { it in plan.reviewAsked },
             removedTracks = removedList,
@@ -4115,7 +4126,7 @@ class SyncEngine(
         val reviews = provisional?.reviewTracks ?: plan.uncertain
         return SyncReport(
             id = reportId, jobId = job.id, jobName = job.name, startedEpoch = started, durationMs = clock() - started,
-            sourceCount = plan.sourceCount, unmatched = unmatched.map { it.toString() }, unmatchedTracks = unmatched, ignored = plan.ignored,
+            sourceCount = plan.sourceCount, unmatched = unmatched.map { it.toString() }, unmatchedTracks = unmatched, ignored = plan.ignored, keptOut = plan.keptOut,
             reviewTracks = reviews, notes = notes, suggestions = suggestionsFor(unmatched), absent = unmatched.filter { it.id in absent }.map { it.id },
             unavailable = unmatched.filter { it.id in unavailable }.map { it.id },
             searchInterrupted = plan.searchInterrupted, ratingsSet = set, blocked = plan.blocked, noVersion = plan.noVersion,
