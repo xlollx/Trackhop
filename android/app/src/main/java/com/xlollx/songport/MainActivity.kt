@@ -1215,20 +1215,15 @@ private fun MainScreen(
         // In a wide window a page is a readable column in the middle; with the keyboard open it ends
         // above it, so the field being typed in scrolls into view.
         Box(Modifier.fillMaxSize().imePadding()) {
-        // The page the key above names, chosen here and not inside the frame it is drawn in: one that fades out stays itself
-        // (BackAwareScreen). So what tells which page it is, and of what, is read here, into values.
-        val unplayableList = unplayablePlaylist
-        val groupEdited = nwayEdit
-        val groupEditedAt = nwayAt
-        val groupOpen = nwayOpen
-        val page: @Composable () -> Unit = when {
-                preview != null -> ({ PreviewScreen(preview, onClose = { previewJob = null }) { j -> Scheduler.runNow(ctx, j.id); previewJob = null } })
-                matchesOf != null -> ({ com.xlollx.songport.ui.MatchViewScreen(matchesOf, onClose = { matchesJob = null }) })
-                targetOf != null && targetProvider != null && targetId != null -> ({ com.xlollx.songport.ui.PlaylistTracksScreen(
+        ReadableWidth { BackAwareScreen(overlay) { screenKey ->
+            when {
+                preview != null -> PreviewScreen(preview, onClose = { previewJob = null }) { j -> Scheduler.runNow(ctx, j.id); previewJob = null }
+                matchesOf != null -> com.xlollx.songport.ui.MatchViewScreen(matchesOf, onClose = { matchesJob = null })
+                targetOf != null && targetProvider != null && targetId != null -> com.xlollx.songport.ui.PlaylistTracksScreen(
                     targetProvider, com.xlollx.songport.model.Playlist(targetId, targetOf.target.playlistName),
                     onClose = { targetJob = null }, onChanged = {},
-                ) })
-                wizard != null -> ({ SetupWizardScreen(wizard, onUseRoute = { service ->
+                )
+                wizard != null -> SetupWizardScreen(wizard, onUseRoute = { service ->
                     // The key page's other route ("Spotify (web)"): its sign-in, as Accounts › + starts it,
                     // on an account of it not signed in yet, or a new one; nothing where one is signed in already.
                     wizardFor = null
@@ -1242,38 +1237,38 @@ private fun MainScreen(
                     wizardFor = null; firstSyncFor = null
                     // On the way from the editor, another service for the same sync: the services, not the first sheet, which begins a new one.
                     if (editorTrip != null) { addKind = null; addConnector = true } else firstSheet = true
-                }, onLeave = ::leaveKey) { wizardFor = null } })
-                unmatched != null -> ({ UnmatchedScreen(unmatched, onAllToFix = { unmatchedReport = null; matchesAsked = true; tab = MainActivity.TAB_TOOLS }, onWanted = { unmatchedReport = null; wantedAsked = it; tab = MainActivity.TAB_TOOLS }) { unmatchedReport = null } })
-                filesOpen -> ({ FilesScreen(onClose = { filesOpen = false }, onSendTo = { id, name ->
+                }, onLeave = ::leaveKey) { wizardFor = null }
+                unmatched != null -> UnmatchedScreen(unmatched, onAllToFix = { unmatchedReport = null; matchesAsked = true; tab = MainActivity.TAB_TOOLS }, onWanted = { unmatchedReport = null; wantedAsked = it; tab = MainActivity.TAB_TOOLS }) { unmatchedReport = null }
+                filesOpen -> FilesScreen(onClose = { filesOpen = false }, onSendTo = { id, name ->
                     filesOpen = false
                     sendToService(id, name)
-                }, onSyncStarted = { filesOpen = false; tab = MainActivity.TAB_SYNCS }) })
-                logOpen -> ({ LogScreen(data, onClose = { logOpen = false }) { unmatchedReport = it } })
-                howToOpen -> ({ com.xlollx.songport.ui.HowToScreen(onClose = { howToOpen = false }) {
+                }, onSyncStarted = { filesOpen = false; tab = MainActivity.TAB_SYNCS })
+                logOpen -> LogScreen(data, onClose = { logOpen = false }) { unmatchedReport = it }
+                howToOpen -> com.xlollx.songport.ui.HowToScreen(onClose = { howToOpen = false }) {
                     com.xlollx.songport.ui.TourOffer { com.xlollx.songport.ui.Tour.start() }
-                } })
-                manage != null -> ({ PlaylistsScreen(manage) { manageProvider = null } })
-                scan != null -> ({ LibraryScanScreen(scan) { scanProvider = null } })
-                unplayable != null -> ({ UnplayableScreen(unplayable, unplayableList) { unplayableProvider = null; unplayablePlaylist = null } })
-                transferOpen -> ({ TransferScreen(onClose = { transferOpen = false }, onDone = { transferOpen = false; tab = MainActivity.TAB_SYNCS }) })
-                statsOpen -> ({ com.xlollx.songport.ui.StatsScreen(data, onClose = { statsOpen = false }) })
-                backupOpen -> ({ com.xlollx.songport.ui.BackupScreen(onClose = { backupOpen = false }) })
-                connectionsOpen -> ({ com.xlollx.songport.ui.ConnectionsScreen(onClose = { connectionsOpen = false }) })
-                sharedOpen -> ({ com.xlollx.songport.ui.SharedScreen(onClose = { sharedOpen = false }) })
-                groupEdited != null -> ({ com.xlollx.songport.ui.NwayEditorScreen(
-                    groupId = groupEdited, open = groupEditedAt,
+                }
+                manage != null -> PlaylistsScreen(manage) { manageProvider = null }
+                scan != null -> LibraryScanScreen(scan) { scanProvider = null }
+                unplayable != null -> UnplayableScreen(unplayable, unplayablePlaylist) { unplayableProvider = null; unplayablePlaylist = null }
+                transferOpen -> TransferScreen(onClose = { transferOpen = false }, onDone = { transferOpen = false; tab = MainActivity.TAB_SYNCS })
+                statsOpen -> com.xlollx.songport.ui.StatsScreen(data, onClose = { statsOpen = false })
+                backupOpen -> com.xlollx.songport.ui.BackupScreen(onClose = { backupOpen = false })
+                connectionsOpen -> com.xlollx.songport.ui.ConnectionsScreen(onClose = { connectionsOpen = false })
+                sharedOpen -> com.xlollx.songport.ui.SharedScreen(onClose = { sharedOpen = false })
+                nwayEdit != null -> com.xlollx.songport.ui.NwayEditorScreen(
+                    groupId = nwayEdit, open = nwayAt,
                     onClose = { nwayEdit = null; nwayAt = null }, onDone = { nwayEdit = null; nwayAt = null; if (nwayOpen == null) tab = MainActivity.TAB_SYNCS },
-                ) })
-                groupOpen != null -> ({ com.xlollx.songport.ui.NwayGroupScreen(
-                    groupOpen, onClose = { nwayOpen = null }, onReview = { unmatchedReport = it }, onPreview = { previewJob = it },
+                )
+                nwayOpen != null -> com.xlollx.songport.ui.NwayGroupScreen(
+                    nwayOpen.orEmpty(), onClose = { nwayOpen = null }, onReview = { unmatchedReport = it }, onPreview = { previewJob = it },
                     onAccounts = { nwayOpen = null; tab = MainActivity.TAB_ACCOUNTS }, onOpenLog = { logOpen = true },
-                    onEdit = { nwayAt = null; nwayEdit = groupOpen },
-                    onEditAt = { at -> nwayAt = at; nwayEdit = groupOpen },
-                ) })
-                tipsOpen -> ({ com.xlollx.songport.ui.TipsScreen(data, onClose = { tipsOpen = false }, onOpenAutomation = {
+                    onEdit = { nwayAt = null; nwayEdit = nwayOpen },
+                    onEditAt = { at -> nwayAt = at; nwayEdit = nwayOpen },
+                )
+                tipsOpen -> com.xlollx.songport.ui.TipsScreen(data, onClose = { tipsOpen = false }, onOpenAutomation = {
                     tipsOpen = false; tab = MainActivity.TAB_SETTINGS; focusAutomation = true
-                }) })
-                current != null -> ({
+                })
+                current != null -> {
                     val classic: @Composable (com.xlollx.songport.ui.NewSyncKinds?) -> Unit = { kinds ->
                         SyncEditorScreen(
                             job = current,
@@ -1308,12 +1303,13 @@ private fun MainScreen(
                         ) { classic(it) }
                         else classic(null)
                     }
-                    // What the editor holds is kept for a trip to Accounts, each sync's in a place of its own in tabStates.
-                    com.xlollx.songport.ui.KeptForTrip(tabStates, EditorReturn.holderKey(current), { editorTrip != null }, editor)
-                })
-                else -> ({})
-        }
-        ReadableWidth { BackAwareScreen(overlay, page) }
+                    // The screen that stays keeps what the editor holds for a trip to Accounts. The one fading out, while
+                    // two overlap, shows its own copy: two screens never share the editor's place in tabStates.
+                    if (screenKey == overlay) com.xlollx.songport.ui.KeptForTrip(tabStates, EditorReturn.holderKey(current), { editorTrip != null }, editor)
+                    else editor()
+                }
+            }
+        } }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
         }
         return
