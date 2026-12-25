@@ -225,7 +225,7 @@ object Nway {
             if (NwayEdit.isLiked(ref.playlistId)) " · " + ref.playlistName.ifBlank { "Liked songs" } else ""
         val jobs = if (main) listOf(timed(down.copy(name = name, schedule = schedule), like), timed(up.copy(name = "$name ↔", schedule = schedule), like))
             else listOf(timed(follower(down.copy(name = name, schedule = schedule), keepMine), like))
-        return d.copy(jobs = d.jobs.filter { it.id != downId && it.id != upId } + jobs)
+        return HubChoices.handedOver(d.copy(jobs = d.jobs.filter { it.id != downId && it.id != upId } + jobs), group.id)
     }
 
     /** [d] without the member whose sync is [downId]; the group then stands on its source ([settled]). A group keeps a main member. */
