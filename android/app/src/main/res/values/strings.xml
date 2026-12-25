@@ -5694,4 +5694,10 @@
     <string name="why_reason_artist_forgiven">title, album and length agree</string>
     <string name="search_closest">Closest results</string>
     <string name="match_view_lengths">%1$s here, %2$s there</string>
+    <string name="review_two_songs">Two different songs</string>
+    <string name="review_two_songs_body">The next run looks for “%1$s” on its own. This sync makes an exact copy: “%2$s”, which the source does not have, then leaves %3$s.</string>
+    <string name="review_maybe_title">Maybe another version: %1$d</string>
+    <string name="review_maybe_body">These songs read alike and may be another version, or another artist\'s. They stay as they are until you say.</string>
+    <string name="review_keep_all">Keep them all</string>
+    <string name="review_look_each">One by one</string>
 </resources>

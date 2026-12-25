@@ -149,4 +149,64 @@ class MatchCardFlowTest : FlowTest() {
         assertFalse(exists(s(R.string.search_top)))
         assertTrue(MatchExplain.ofReview(store.data, store.data.jobs.first(), r.reviewTracks.single(), com.xlollx.songport.model.MatchPolicy()).isNotEmpty())
     }
+
+    // ------------------------------------------------------------------ a playlist that holds another version already
+
+    private val names = listOf("Slow Antidote", "Paper Tide", "Undertow", "Brine", "Lantern Road", "Salt Glass")
+
+    /** The first [n] songs, each already on the server's playlist as "(Revisited)", with nothing saved between the two. */
+    private fun revisited(n: Int, lang: String = "en", theme: String = "LIGHT", exact: Boolean = true): SyncReport {
+        val mine = names.take(n).mapIndexed { i, t -> song("s-r$i", t, listOf("Marrowbrook"), "Thin Weather", 200 + i * 7) }
+        val there = mine.mapIndexed { i, t -> t.copy(id = "j-r$i", title = t.title + " (Revisited)") }
+        FakeWorld.extra["jellyfin"] = there + mine.map { it.copy(id = "j" + it.id) }
+        FakeWorld.playlists["spotify"] = mutableListOf(FakeWorld.FakePlaylist("cards", "Night Drive", mine.toMutableList()))
+        FakeWorld.playlists["jellyfin"] = mutableListOf(FakeWorld.FakePlaylist("night", "Night Drive", there.toMutableList()))
+        if (lang != "en") setLocale(lang)
+        val job = SyncJob("cards", "Night Drive", PlaylistRef("spotify", "cards", "Night Drive"), PlaylistRef("jellyfin", "night", "Night Drive"), mirrorRemovals = exact)
+        store.update { it.copy(settings = it.settings.copy(themeMode = theme)) }
+        store.upsertJob(job)
+        return runBlocking { SyncEngine(app).run(job) }.also { store.flush() }
+    }
+
+    private fun there() = FakeWorld.playlist("jellyfin", "Night Drive")!!.tracks.map { it.title }
+
+    @Test
+    fun manyAreOneLineKeptWithOneTap() {
+        val r = revisited(6)
+        assertEquals("nothing moved", names.map { "$it (Revisited)" }, there())
+        openReview(r)
+        waitText(s(R.string.review_maybe_title, 6))
+        assertFalse("no card each", exists(names[0]))
+        snapshot("card-4-many-en")
+        click(s(R.string.review_keep_all))
+        waitText(s(R.string.unmatched_none))
+        assertTrue(runBlocking { SyncEngine(app).run(store.job("cards")!!) }.reviewTracks.isEmpty())
+        assertEquals(names.map { "$it (Revisited)" }, there())
+    }
+
+    @Test
+    fun manyInTheOtherLooks() {
+        openReview(revisited(6, "it", "DARK"))
+        waitText(s(R.string.review_maybe_title, 6))
+        click(s(R.string.review_look_each))
+        waitText(names[0])
+        snapshot("card-4-many-it-dark")
+    }
+
+    @Test
+    fun twoDifferentSongsAreToldApart() {
+        openReview(revisited(1, "it"))
+        click(names[0])
+        waitText(s(R.string.why_reason_version_named, "Revisited"), substring = true)
+        snapshot("card-5-two-it")
+        click(s(R.string.review_two_songs))
+        // An exact copy: said first that the other one goes.
+        waitText(s(R.string.review_two_songs_body, names[0], names[0] + " (Revisited)", "Jellyfin"))
+        snapshot("card-5-two-ask-it")
+        clickInDialog(s(R.string.review_two_songs))
+        waitText(s(R.string.unmatched_none))
+        assertEquals("nothing is written by the answer", listOf(names[0] + " (Revisited)"), there())
+        runBlocking { SyncEngine(app).run(store.job("cards")!!) }
+        assertEquals(listOf(names[0]), there())
+    }
 }

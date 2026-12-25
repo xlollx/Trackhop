@@ -5511,4 +5511,10 @@
     <string name="why_reason_artist_forgiven">标题、专辑和时长一致</string>
     <string name="search_closest">最接近的结果</string>
     <string name="match_view_lengths">这边 %1$s，那边 %2$s</string>
+    <string name="review_two_songs">这是两首不同的歌</string>
+    <string name="review_two_songs_body">下次运行会单独查找“%1$s”。此同步是完全一致的副本：来源中没有的“%2$s”届时会从 %3$s 移除。</string>
+    <string name="review_maybe_title">可能是其他版本：%1$d</string>
+    <string name="review_maybe_body">这些歌很相似，可能是其他版本，或其他艺人的歌。在你决定之前，它们保持不变。</string>
+    <string name="review_keep_all">全部保留</string>
+    <string name="review_look_each">逐一查看</string>
 </resources>

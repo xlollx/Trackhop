@@ -205,7 +205,7 @@ class OtherVersionStaysTest {
                 val old = RuleChanges.before(s, found, policy) ?: continue
                 taken++
                 val now = Matcher.score(s, old.track, policy)
-                if (now >= policy.reviewThreshold || now >= old.score) continue
+                if (now >= policy.reviewThreshold || now >= Matcher.before(s, old.track, policy)) continue
                 asked += s.id
                 if (now < policy.acceptThreshold) lost += s.id
             }

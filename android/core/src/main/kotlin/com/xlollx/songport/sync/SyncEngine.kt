@@ -1044,7 +1044,7 @@ class SyncEngine(
         val shrunkFrom = if (interactive && !targetCreated && !(dst.losesIds && dstDeclared > dstTracks.size)) shrunkFrom(job, targetId, dstTracks.size) else 0
         val targetEmptied = shrunkFrom > 0 && check.libraryChanged
         val dstById = dstTracks.associateBy { it.id }
-        val standing = StandingPairs(store, job, src.id, dst.id, Matcher.TrackIndex(dstTracks), matchPolicy)
+        val standing = StandingPairs(store, job, src.id, dst.id, Matcher.TrackIndex(dstTracks), job.policy.on(dst))
         // The user's own files on the target (Spotify): there, never written, never taken off.
         val dstFiles = if (targetCreated || !couldTake) emptyList() else dst.ownFiles(targetId).map { it.track }
         val dstFileIds = dstFiles.mapTo(HashSet()) { it.id }
@@ -4171,6 +4171,12 @@ class SyncEngine(
     fun twoSongs(job: SyncJob, reviews: Collection<MatchReview>) {
         store.putTwoSongs(job.source.provider, job.target.provider, reviews.map { it.source.id to it.chosen.id })
         store.forgetMisses(job, reviews.map { it.source.id })
+    }
+
+    /** [twoSongs] from the list of every sync ([ToFix]): of [item] and the song proposed for it, in each sync that matched them. */
+    fun twoSongs(item: ToFix.Item) = item.places.forEach { p ->
+        val chosen = p.chosen ?: return@forEach
+        store.job(p.jobId)?.let { twoSongs(it, listOf(MatchReview(item.track, chosen, p.score))) }
     }
 
     /** Out of the run's to-check list, without saying the match was right. */

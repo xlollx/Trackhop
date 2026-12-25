@@ -286,6 +286,13 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
             )
         }
 
+        // Why each match is to check; many that may be another version are one line, not a card each.
+        val whys = remember(reviews) { reviews.associate { it.source.id to com.xlollx.songport.sync.MatchExplain.ofReview(data, job, it, engine.matchPolicy(job)) } }
+        val gathered = remember(whys) { com.xlollx.songport.sync.MatchExplain.gathered(whys) }
+        var lookEach by rememberSaveable { mutableStateOf(false) }
+        var telling by remember { mutableStateOf<MatchReview?>(null) }
+        telling?.let { r -> TwoSongsAsk(r.source, r.chosen, dstName, { telling = null }) { telling = null; engine.twoSongs(job, listOf(r)) } }
+
         // A readable column, centred in a wide window (a tablet, a phone on its side).
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = WindowLayout.READABLE_CONTENT).fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -328,10 +335,14 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                 }
             }
             if (reviews.isNotEmpty()) {
+                val listed = if (lookEach || selecting) reviews else reviews.filter { it.source.id !in gathered }
                 item(key = "h-review") {
                     SectionTitle(stringResource(R.string.review_section_uncertain, reviews.size), JobColor.PURPLE, onSelectAll = { picked = selection + reviews.map { "r-" + it.source.id } }.takeIf { reviews.size > 1 })
                 }
-                items(reviews, key = { "r-" + it.source.id }) { review ->
+                if (gathered.isNotEmpty()) item(key = "maybe-two") {
+                    MaybeTwoCard(gathered.size, open = lookEach || selecting, onOpen = { lookEach = true }) { engine.confirmMatches(reportId, reviews.filter { it.source.id in gathered }) }
+                }
+                items(listed, key = { "r-" + it.source.id }) { review ->
                     ReviewRow(
                         review = review, dstName = dstName,
                         expanded = !selecting && expanded == "r-" + review.source.id, onToggle = { tap("r-" + review.source.id) },
@@ -342,7 +353,8 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(review.source),
                         onReplace = { chosen -> engine.replaceMatch(job, reportId, review, chosen) },
                         onError = ::fail,
-                        why = remember(review) { com.xlollx.songport.sync.MatchExplain.ofReview(data, job, review, engine.matchPolicy(job)) },
+                        why = whys[review.source.id].orEmpty(),
+                        onTwoSongs = { if (job.mirrorRemovals) telling = review else engine.twoSongs(job, listOf(review)) }.takeIf { com.xlollx.songport.sync.MatchExplain.maybeTwo(whys[review.source.id].orEmpty()) },
                     )
                 }
             }
@@ -468,6 +480,34 @@ private fun InsetTrack(modifier: Modifier = Modifier, content: @Composable Colum
     )
 }
 
+/** The matches that may be another version, many of them ([com.xlollx.songport.sync.MatchExplain.gathered]), as one line: all kept with a tap, or looked at one by one. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MaybeTwoCard(count: Int, open: Boolean, onOpen: () -> Unit, onKeepAll: () -> Unit) {
+    PageCard(Modifier.testTag(MAYBE_TWO_TAG)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.review_maybe_title, count), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.review_maybe_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
+                if (!open) TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_look_each)) }
+                FilledTonalButton(onClick = onKeepAll, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_keep_all)) }
+            }
+        }
+    }
+}
+
+internal const val MAYBE_TWO_TAG = "maybe-two"
+
+/** Asks before two songs are told apart in an exact copy, where the target's own then goes; done at once everywhere else. */
+@Composable
+internal fun TwoSongsAsk(source: Track, chosen: Track, dstName: String, onDismiss: () -> Unit, onYes: () -> Unit) = FitDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.review_two_songs)) },
+    text = { Text(stringResource(R.string.review_two_songs_body, source.title, chosen.title, dstName)) },
+    confirmButton = { TextButton(onClick = onYes) { Text(stringResource(R.string.review_two_songs)) } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+)
+
 /** Origine -> scelto, con il punteggio; aperta: "Va bene" o ricerca di un sostituto. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -489,6 +529,8 @@ fun ReviewRow(
     onLongPress: (() -> Unit)? = null,
     /** Why it is to check, under the two songs. */
     why: List<com.xlollx.songport.sync.MatchExplain.Note> = emptyList(),
+    /** The two may be two songs: says that they are; null where it is not offered. */
+    onTwoSongs: (() -> Unit)? = null,
 ) {
     var changing by remember { mutableStateOf(false) }
     val score = stringResource(R.string.review_score, (review.score * 100).toInt())
@@ -519,6 +561,7 @@ fun ReviewRow(
         if (!changing) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 if (onDiscard != null) TextButton(onClick = onDiscard, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_discard)) }
+                if (onTwoSongs != null) TextButton(onClick = onTwoSongs, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_two_songs)) }
                 TextButton(onClick = { changing = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_change)) }
                 FilledTonalButton(onClick = onKeep, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_keep)) }
             }

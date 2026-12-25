@@ -63,6 +63,29 @@ class MatchViewWebTest {
         assertTrue(get("/tofix").body().contains(why))
     }
 
+    /** Many matches that may be another version are one line, kept with one button; one alone can be told apart. */
+    @Test fun manyThatMayBeAnotherVersionAreOneLine() {
+        fun t(id: String, title: String) = Track(id = id, title = title, artists = listOf("Marrowbrook"), album = "Thin Weather", durationMs = 200_000)
+        val rows = listOf("Antidote", "Lantern", "Undertow", "Brine", "Paper Tide").map { MatchReview(t("a$it", it), t("b$it", "$it (Revisited)"), 0.69) }
+        env.store.update { d ->
+            d.copy(jobs = d.jobs + SyncJob("m", "Many", PlaylistRef("spotify", "m", "m"), PlaylistRef("deezer", "m", "m"), lastReportId = "m-r", mirrorRemovals = true),
+                reports = d.reports + SyncReport(id = "m-r", jobId = "m", jobName = "Many", startedEpoch = 2, durationMs = 1, reviewTracks = rows),
+                matchCache = d.matchCache + rows.associate { "spotify:${it.source.id}>deezer" to it.chosen.id })
+        }
+        for (page in listOf(get("/syncs/m/review/m-r").body(), get("/tofix").body())) {
+            assertTrue(page, page.contains("Maybe another version: 5") && page.contains("Keep them all") && page.contains("Two different songs"))
+        }
+        // An exact copy: asked first, as the other song then goes.
+        assertTrue(get("/syncs/m/review/m-r").body().contains("This sync makes an exact copy"))
+        fun post(path: String, form: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).header("Content-Type", "application/x-www-form-urlencoded")
+            .POST(HttpRequest.BodyPublishers.ofString(form)).build(), HttpResponse.BodyHandlers.ofString()).statusCode()
+        assertEquals(303, post("/syncs/m/review/m-r/two", "track=aBrine"))
+        assertTrue(env.store.areTwoSongs("spotify", "aBrine", "deezer", "bBrine"))
+        assertEquals(null, env.store.data.matchCache["spotify:aBrine>deezer"])
+        assertEquals(303, post("/syncs/m/review/m-r/keep-many", rows.dropLast(2).joinToString("&") { "pick=" + it.source.id }))
+        assertEquals(listOf("aPaper Tide"), env.store.data.reports.first { it.id == "m-r" }.reviewTracks.map { it.source.id })
+    }
+
     /** A match whose two lengths differ says both. */
     @Test fun theTwoLengthsOfAMatchAreSaid() {
         env.store.update { d ->

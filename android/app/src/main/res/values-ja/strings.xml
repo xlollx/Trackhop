@@ -5511,4 +5511,10 @@
     <string name="why_reason_artist_forgiven">タイトル、アルバム、長さが一致</string>
     <string name="search_closest">最も近い結果</string>
     <string name="match_view_lengths">こちら %1$s、あちら %2$s</string>
+    <string name="review_two_songs">別々の 2 曲です</string>
+    <string name="review_two_songs_body">次回の実行で「%1$s」をあらためて探します。この同期は完全なコピーなので、元にない「%2$s」はそのとき %3$s から外れます。</string>
+    <string name="review_maybe_title">別のバージョンかもしれない曲：%1$d</string>
+    <string name="review_maybe_body">よく似た曲で、別のバージョンや別のアーティストの曲かもしれません。決めるまで、そのまま残ります。</string>
+    <string name="review_keep_all">すべてそのまま残す</string>
+    <string name="review_look_each">1 曲ずつ見る</string>
 </resources>

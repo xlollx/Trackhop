@@ -137,6 +137,17 @@ object MatchExplain {
         return notes.ifEmpty { e.notes }
     }
 
+    private val MAYBE_TWO = setOf(Reason.VERSION, Reason.PLAIN_SONG, Reason.OTHER_PIECE, Reason.MORE_WORDS, Reason.OTHER_ARTIST)
+
+    /** From this many on, the matches that may be two songs are one line of the review, kept with one tap. */
+    const val GATHER_FROM = 5
+
+    /** A match to check whose two songs may be two ([notes]: why it is to check): the review offers to say so. */
+    fun maybeTwo(notes: List<Note>): Boolean = notes.any { it.reason in MAYBE_TWO } && notes.none { it.reason == Reason.HELD }
+
+    /** Of the matches to check, each with why ([rows]), the ones that go in one line; none when they are few. */
+    fun <T> gathered(rows: Map<T, List<Note>>): Set<T> = rows.filterValues(::maybeTwo).keys.takeIf { it.size >= GATHER_FROM }.orEmpty()
+
     /** "+0:50" / "-1:05": a length difference as people read it. */
     fun signedLength(ms: Long): String {
         val s = abs(ms) / 1000

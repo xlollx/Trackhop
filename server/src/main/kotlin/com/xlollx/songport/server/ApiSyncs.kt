@@ -485,7 +485,7 @@ private fun Web.reviewOf(r: SyncReport, job: SyncJob) = buildJsonObject {
  * link from any service, "Artist - Title", or an object as the playlist calls take).
  */
 private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
-    val action = b.text("action") ?: return error(400, "\"action\" is one of ignore, keep, discard, pick, replace, restore.")
+    val action = b.text("action") ?: return error(400, "\"action\" is one of ignore, keep, two, discard, pick, replace, restore.")
     val ids: Set<String>? = when (val t = b["tracks"]) {
         is JsonArray -> t.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.toSet()
         is JsonPrimitive -> if (t.contentOrNull == "all") null else setOfNotNull(t.contentOrNull)
@@ -509,6 +509,8 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                     .also { engine.ignore(job, report.id, it) }.let { "Ignored ${it.size}: not searched for again on this service." }
                 "keep" -> toCheck().ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list (their source ids).") }
                     .also { engine.confirmMatches(report.id, it) }.let { "Kept ${it.size}." }
+                "two" -> toCheck().ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list (their source ids).") }
+                    .also { engine.twoSongs(job, it) }.let { "${it.size} told apart: the next run looks for each song on its own." }
                 "discard" -> toCheck().ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list (their source ids).") }
                     .let { "Removed ${engine.discardMatches(job, report.id, it)}; this sync no longer adds them." }
                 "pick" -> {
@@ -529,7 +531,7 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                     engine.restoreRemoved(job, report)
                     "Put back ${report.removedTracks.size}."
                 }
-                else -> throw IllegalArgumentException("\"action\" is one of ignore, keep, discard, pick, replace, restore.")
+                else -> throw IllegalArgumentException("\"action\" is one of ignore, keep, two, discard, pick, replace, restore.")
             }
         }
     }

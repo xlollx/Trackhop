@@ -77,6 +77,11 @@ internal fun Web.review(r: Web.Req, job: SyncJob, rest: List<String>) {
                 engine.confirmMatches(report.id, tickedReviews)
                 "Kept ${tracks(tickedReviews.size)}."
             }
+            // The two may be another version of each other, and the person says that they are two songs.
+            "two" -> {
+                engine.twoSongs(job, listOf(uncertain ?: error("That match is no longer in the list.")))
+                "Two songs from now on: the next run looks for each on its own."
+            }
             "discard", "discard-many" -> {
                 val list = if (action == "discard") listOf(uncertain ?: error("That match is no longer in the list.")) else tickedReviews
                 if (list.isEmpty()) error("Tick the matches first.")
@@ -167,16 +172,27 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
                 ),
             )
         }
-        for (m in report.reviewTracks) {
+        val whys = report.reviewTracks.associateWith { MatchExplain.ofReview(env.store.data, job, it, SyncEngine(env).matchPolicy(job)) }
+        val gathered = MatchExplain.gathered(whys)
+        if (gathered.isNotEmpty()) {
+            val picks = gathered.joinToString("") { """<input type="hidden" name="pick" value="${h(it.source.id)}">""" }
+            body.append("""<div class="card"><b>${h(Texts.t("review_maybe_title", gathered.size))}</b><p class="muted">${h(Texts.t("review_maybe_body"))}</p><form method="post" action="$base/keep-many">$picks<button>${h(Texts.t("review_keep_all"))}</button></form></div>
+<details><summary>${h(Texts.t("review_look_each"))}</summary>""")
+        }
+        for (m in report.reviewTracks.sortedBy { it !in gathered }) {
+            if (gathered.isNotEmpty() && m == report.reviewTracks.firstOrNull { it !in gathered }) body.append("</details>")
             body.append(
                 """<div class="card"><div class="row">${tick("bulk-r", m.source.id, report.reviewTracks.size)}<div style="flex:1">${h(m.source.artistLine)} — <b>${h(m.source.title)}</b><br>
-<span class="muted">became</span> ${h(m.chosen.artistLine)} — ${h(m.chosen.title)} <span class="badge">${(m.score * 100).toInt()}%</span>${reasonLine(reviewReasons(job, m))}</div><div class="actions">""",
+<span class="muted">became</span> ${h(m.chosen.artistLine)} — ${h(m.chosen.title)} <span class="badge">${(m.score * 100).toInt()}%</span>${reasonLine(reasons(whys.getValue(m)))}</div><div class="actions">""",
             )
             body.append(Html.postButton("$base/confirm", "Right", fields = mapOf("track" to m.source.id)))
+            if (MatchExplain.maybeTwo(whys.getValue(m))) body.append(" " + Html.postButton("$base/two", Texts.t("review_two_songs"), "secondary", fields = mapOf("track" to m.source.id),
+                confirm = if (job.mirrorRemovals) Texts.t("review_two_songs_body", m.source.title, m.chosen.title, dstName) else null))
             if (canWrite) body.append(""" <a class="button secondary" href="$base/search?track=${q(m.source.id)}&mode=replace">Change</a> """)
             if (canWrite) body.append(Html.postButton("$base/discard", "Remove", "secondary", fields = mapOf("track" to m.source.id), confirm = if (removes) "Take this match out of $dstName? This sync will no longer add the song." else ask))
             body.append("</div></div></div>")
         }
+        if (gathered.size == report.reviewTracks.size) body.append("</details>")
     }
     if (report.removedTracks.isNotEmpty()) {
         body.append("""<h2>Removed (${report.removedTracks.size})</h2><div class="card"><p class="muted">Mirror removals took these out of the destination.</p><ul>""")
