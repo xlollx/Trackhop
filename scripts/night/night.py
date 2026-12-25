@@ -68,8 +68,8 @@ def connect(service, letter):
     _, _, h = http("POST", f"/connectors/{U.quote(cid)}/connect", form={"url": SEEN[letter], "user": "night", "secret": "night"})
     if "ok=" not in (h.get("Location") or ""): sys.exit(f"sign-in to the made-up server {letter} failed: {U.unquote_plus(h.get('Location') or '?')}")
     return cid
-def collect():
-    for r in api("GET", "/runs?limit=60")["runs"]: runs[r["id"]] = r
+def collect(limit=60):
+    for r in api("GET", f"/runs?limit={limit}")["runs"]: runs[r["id"]] = r
 def of(sync): return sorted((r for r in runs.values() if r["syncId"] == sync), key=lambda r: r["started"])
 def disturbed(t, before=0): return any(a - before <= t <= b + tail for a, b, tail in quiet)    # a cut is felt until the retry, 15 minutes later
 def intact(when):
@@ -144,7 +144,7 @@ def strike(what, then=lambda: None):
     sh("CMD_KILL"); then()
     half = set(sh("CMD_HALF", check=False).splitlines())    # what a write leaves beside the file until it takes its name
     storms["in a file"] += bool(half - halves); halves.update(half); storms["kills"] += 1
-    intact(f"after {what}"); sh("CMD_START"); wait_up(f"start after {what}"); life += 1
+    intact(f"after {what}"); sh("CMD_START"); wait_up(f"start after {what}"); life += 1; collect(200)
     lost = known - {s["id"] for s in api("GET", "/syncs")}
     if lost: fail(f"after {what}: syncs lost: {sorted(lost)[:5]}")
 def moment(n, writes, limit=15):
@@ -210,7 +210,7 @@ def storm_multi():
         strike(f"kill {n + 1} of the multi syncs")
         if interrupted("multi ") > told: storms["in a multi sync"] += 1; storms["in the writes of one"] += multi.writes() > was
     multi.slow(0); multi.good_run("after the kills", "equal", "copy", "choice0", "choice1", "choice2"); multi.good_run("one more run after the kills", "equal", "copy", "choice0", "choice1", "choice2")
-    intact("after the last kill of the multi syncs"); quiet.append((a0, time.time(), 100))
+    intact("after the last kill of the multi syncs"); collect(200); say(f"every multi sync ran twice more: {time.time() - a0:.0f} s for their kills and these runs"); quiet.append((a0, time.time(), 100))
     if time.time() < at(1) - 300: beat()
     if storms["in the writes of one"] < 2: fail(f"only {storms['in the writes of one']} kills fell on a multi sync that had begun to write: the test proved little")
     notes.append(f"kills: {storms['kills']} (seed {SEED}), of which {storms['in a sync']} during a sync, {storms['in its writes']} of these after it had begun to write, {storms['in a multi sync']} during a multi sync, {storms['in the writes of one']} of these after it had begun to write, and {storms['in a file']} while a file was being saved")
