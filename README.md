@@ -139,13 +139,13 @@ The Desktop version from the Microsoft Store has the official connections only.
 <!-- services:start -->
 | Service | Read | Write | Remove | How you connect | Where |
 |---|:-:|:-:|:-:|---|---|
-| **Spotify** | ✓ | ✓ | ✓ | Quick sign-in with your usual account, no key, no Premium. On Desktop and Docker your own key, from a Premium account: the quick sign-in doesn't work there right now | GitHub, F-Droid, Desktop, Docker · plugin |
+| **Spotify** | ✓ | ✓ | ✓ | Quick sign-in with your usual account, no key, no Premium. On Desktop and Docker your own key, from a Premium account: the quick sign-in works there only through a browser (preview) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own free developer key (Spotify requires Premium for it) | All builds |
 | **YouTube Music** | ✓ | ✓ | ✓ | Quick sign-in with your Google account (experimental on Desktop and Docker) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own Google API key | All builds |
-| **Apple Music** | ✓ | ✓ | ✓ | Quick sign-in with your Apple ID | GitHub, F-Droid · plugin |
+| **Apple Music** | ✓ | ✓ | ✓ | Quick sign-in with your Apple ID | GitHub, F-Droid · plugin · Desktop, Docker (preview) |
 | | ✓ | ✓ | — | Official (preview): Apple developer token (Apple's API cannot remove tracks) | All apps (not Desktop or Docker) |
-| **Amazon Music** | ✓ | ✓ | ✓ | Quick sign-in with your Amazon account (no public API) | GitHub, F-Droid · plugin · Desktop, Docker (preview; on Linux and in Docker after a notice) |
+| **Amazon Music** | ✓ | ✓ | ✓ | Quick sign-in with your Amazon account (no public API) | GitHub, F-Droid · plugin · Desktop, Docker (preview; on Linux and in Docker only after you accept a notice) |
 | **TIDAL** | ✓ | ✓ | ✓ | Official: your own free developer key | All builds |
 | [**Jamendo**](https://trackhop.org/guide/jamendo-key) (preview) | ✓ | ✓ | — | Official: your own free Jamendo app (client ID and secret); Creative Commons music only, adds favourites, no playlist writes | All builds |
 | **iBroadcast** | ✓ | ✓ | ✓ | Official (preview): your own free app, made on media.ibroadcast.com | All builds |
@@ -171,7 +171,7 @@ The Desktop version from the Microsoft Store has the official connections only.
 | [**Maloja**](https://trackhop.org/guide/maloja) (preview) | ✓ | — | — | Your server's address (and a second one for away from home); an API key is optional | All builds |
 | **ListenBrainz** (preview) | ✓ | ✓ | ✓ | Your username (playlists, loved tracks); with your user token, it writes them too | All builds |
 | **1001 Albums Generator** (preview) | ✓ | — | — | Your project name, no account or key; the albums it has given you so far, read only | All builds |
-| **SoundCloud** | ✓ | ✓ | ✓ | Quick sign-in with your SoundCloud account: your sets and likes (preview) | GitHub, F-Droid · plugin |
+| **SoundCloud** | ✓ | ✓ | ✓ | Quick sign-in with your SoundCloud account: your sets and likes (preview) | GitHub, F-Droid · plugin · Desktop, Docker (preview) |
 | | ✓ | — | — | Paste a public set or likes link, no account | GitHub, F-Droid, Desktop, Docker · plugin |
 | **NetEase Cloud Music, QQ Music** | ✓ | — | — | Paste a public playlist link | GitHub, F-Droid, Desktop, Docker · plugin |
 | **JioSaavn** | ✓ | — | — | Paste a public playlist, album or song link | GitHub, F-Droid, Desktop, Docker · plugin |

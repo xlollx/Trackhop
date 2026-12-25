@@ -25,23 +25,41 @@ where:
     uk: "GitHub, F-Droid, Desktop, Docker · плагін"
     th: "GitHub, F-Droid, Desktop, Docker · ปลั๊กอิน"
   unofficial_app:
-    en: GitHub, F-Droid · plugin
-    it: GitHub, F-Droid · plugin
-    es: GitHub, F-Droid · plugin
-    pt: GitHub, F-Droid · plugin
-    fr: GitHub, F-Droid · plugin
-    de: GitHub, F-Droid · Plugin
-    pl: GitHub, F-Droid · wtyczka
-    ru: GitHub, F-Droid · плагин
-    tr: GitHub, F-Droid · eklenti
-    ja: GitHub, F-Droid · プラグイン
-    ko: GitHub, F-Droid · 플러그인
-    zh: GitHub, F-Droid · 插件
-    id: "GitHub, F-Droid · plugin"
-    hi: "GitHub, F-Droid · प्लगइन"
-    vi: "GitHub, F-Droid · plugin"
-    uk: "GitHub, F-Droid · плагін"
-    th: "GitHub, F-Droid · ปลั๊กอิน"
+    en: "GitHub, F-Droid · plugin · Desktop, Docker (preview)"
+    it: "GitHub, F-Droid · plugin · Desktop, Docker (anteprima)"
+    es: "GitHub, F-Droid · plugin · Desktop, Docker (vista previa)"
+    pt: "GitHub, F-Droid · plugin · Desktop, Docker (prévia)"
+    fr: "GitHub, F-Droid · plugin · Desktop, Docker (aperçu)"
+    de: "GitHub, F-Droid · Plugin · Desktop, Docker (Vorschau)"
+    pl: "GitHub, F-Droid · wtyczka · Desktop, Docker (wersja próbna)"
+    ru: "GitHub, F-Droid · плагин · Desktop, Docker (предварительно)"
+    tr: "GitHub, F-Droid · eklenti · Desktop, Docker (önizleme)"
+    ja: "GitHub, F-Droid · プラグイン · Desktop, Docker (プレビュー)"
+    ko: "GitHub, F-Droid · 플러그인 · Desktop, Docker (미리보기)"
+    zh: "GitHub, F-Droid · 插件 · Desktop, Docker (预览)"
+    id: "GitHub, F-Droid · plugin · Desktop, Docker (pratinjau)"
+    hi: "GitHub, F-Droid · प्लगइन · Desktop, Docker (प्रीव्यू)"
+    vi: "GitHub, F-Droid · plugin · Desktop, Docker (bản xem trước)"
+    uk: "GitHub, F-Droid · плагін · Desktop, Docker (попередня версія)"
+    th: "GitHub, F-Droid · ปลั๊กอิน · Desktop, Docker (รุ่นทดลอง)"
+  unofficial_notice:
+    en: "GitHub, F-Droid · plugin · Desktop, Docker (preview; on Linux and in Docker only after you accept a notice)"
+    it: "GitHub, F-Droid · plugin · Desktop, Docker (anteprima; su Linux e in Docker solo dopo che accetti un avviso)"
+    es: "GitHub, F-Droid · plugin · Desktop, Docker (vista previa; en Linux y en Docker, solo tras aceptar un aviso)"
+    pt: "GitHub, F-Droid · plugin · Desktop, Docker (prévia; no Linux e no Docker, só depois de aceitar um aviso)"
+    fr: "GitHub, F-Droid · plugin · Desktop, Docker (aperçu; sur Linux et dans Docker, seulement après acceptation d'un avertissement)"
+    de: "GitHub, F-Droid · Plugin · Desktop, Docker (Vorschau; unter Linux und in Docker erst nach Zustimmung zu einem Hinweis)"
+    pl: "GitHub, F-Droid · wtyczka · Desktop, Docker (wersja próbna; na Linuksie i w Dockerze dopiero po zaakceptowaniu ostrzeżenia)"
+    ru: "GitHub, F-Droid · плагин · Desktop, Docker (предварительно; на Linux и в Docker только после согласия с предупреждением)"
+    tr: "GitHub, F-Droid · eklenti · Desktop, Docker (önizleme; Linux'ta ve Docker'da yalnızca bir uyarıyı kabul ettikten sonra)"
+    ja: "GitHub, F-Droid · プラグイン · Desktop, Docker (プレビュー; Linux と Docker では注意書きへの同意が必要)"
+    ko: "GitHub, F-Droid · 플러그인 · Desktop, Docker (미리보기; Linux와 Docker에서는 안내문에 동의해야 함)"
+    zh: "GitHub, F-Droid · 插件 · Desktop, Docker (预览; 在 Linux 和 Docker 上需先接受提示)"
+    id: "GitHub, F-Droid · plugin · Desktop, Docker (pratinjau; di Linux dan Docker hanya setelah menyetujui pemberitahuan)"
+    hi: "GitHub, F-Droid · प्लगइन · Desktop, Docker (प्रीव्यू; Linux और Docker पर सूचना स्वीकार करने के बाद ही)"
+    vi: "GitHub, F-Droid · plugin · Desktop, Docker (bản xem trước; trên Linux và Docker chỉ sau khi chấp nhận thông báo)"
+    uk: "GitHub, F-Droid · плагін · Desktop, Docker (попередня версія; на Linux і в Docker лише після згоди з попередженням)"
+    th: "GitHub, F-Droid · ปลั๊กอิน · Desktop, Docker (รุ่นทดลอง; บน Linux และ Docker ต้องยอมรับประกาศก่อน)"
   links:
     en: GitHub, F-Droid, Desktop, Docker
     it: GitHub, F-Droid, Desktop, Docker
@@ -213,23 +231,23 @@ rows:
   write: 'yes'
   remove: 'yes'
   how:
-    en: 'Quick sign-in with your usual account, no key, no Premium. On Desktop and Docker your own key, from a Premium account: the quick sign-in doesn''t work there right now'
-    it: 'Accesso rapido con il tuo account di sempre, senza chiave, senza Premium. Su Desktop e Docker la tua chiave, da un account Premium: lì per ora l''accesso rapido non funziona'
-    es: 'Acceso rápido con tu cuenta de siempre, sin clave, sin Premium. En Desktop y Docker, tu propia clave, de una cuenta Premium: allí el acceso rápido no funciona por ahora'
-    pt: 'Login rápido com sua conta de sempre, sem chave, sem Premium. No Desktop e no Docker, sua própria chave, de uma conta Premium: lá o login rápido não funciona no momento'
-    fr: 'Connexion rapide avec votre compte habituel, sans clé, sans Premium. Sur Desktop et Docker, votre propre clé, d''un compte Premium : la connexion rapide n''y fonctionne pas pour l''instant'
-    de: 'Schnellanmeldung mit deinem üblichen Konto, ohne Schlüssel, ohne Premium. Auf Desktop und Docker dein eigener Schlüssel von einem Premium-Konto: Die Schnellanmeldung funktioniert dort derzeit nicht'
-    pl: 'Szybkie logowanie zwykłym kontem, bez klucza, bez Premium. W Desktop i Docker własny klucz z konta Premium: szybkie logowanie na razie tam nie działa'
-    ru: 'Быстрый вход с вашим обычным аккаунтом, без ключа, без Premium. В Desktop и Docker нужен ваш собственный ключ от аккаунта Premium: быстрый вход там сейчас не работает'
-    tr: 'Normal hesabınızla hızlı giriş, anahtar yok, Premium yok. Desktop ve Docker''da Premium bir hesaptan kendi anahtarınız: hızlı giriş şu anda orada çalışmıyor'
-    ja: 'いつものアカウントでクイックサインイン、キー不要、Premium 不要。Desktop と Docker では Premium アカウントの自分のキーを使います（クイックサインインは現在そこでは使えません）'
-    ko: '평소 쓰는 계정으로 빠른 로그인, 키도 Premium도 필요 없음. Desktop과 Docker에서는 Premium 계정의 본인 키 사용: 지금은 그곳에서 빠른 로그인이 작동하지 않음'
-    zh: '用你平常的账号快速登录，无需密钥，无需 Premium。在 Desktop 和 Docker 上需使用你自己的密钥（来自 Premium 账号）：快速登录目前在那里无法使用'
-    id: "Login cepat dengan akun yang biasa Anda gunakan, tanpa kunci, tanpa Premium. Di Desktop dan Docker, kunci Anda sendiri dari akun Premium: login cepat saat ini tidak berfungsi di sana"
-    hi: "अपने सामान्य खाते से त्वरित साइन-इन करें; न कोई कुंजी चाहिए, न Premium। Desktop और Docker पर Premium खाते की आपकी अपनी कुंजी: त्वरित साइन-इन अभी वहाँ काम नहीं करता"
-    vi: "Đăng nhập nhanh bằng tài khoản thường dùng của bạn, không cần khóa API hay Premium. Trên Desktop và Docker cần khóa của riêng bạn từ tài khoản Premium: đăng nhập nhanh hiện không hoạt động ở đó"
-    uk: "Швидкий вхід через ваш звичайний обліковий запис, без ключа та Premium. У Desktop і Docker потрібен власний ключ від облікового запису Premium: швидкий вхід там зараз не працює"
-    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชีที่คุณใช้อยู่ ไม่ต้องใช้คีย์ และไม่ต้องใช้ Premium บน Desktop และ Docker ต้องใช้คีย์ของคุณเองจากบัญชี Premium: ขณะนี้การเข้าสู่ระบบอย่างรวดเร็วยังใช้ที่นั่นไม่ได้"
+    en: 'Quick sign-in with your usual account, no key, no Premium. On Desktop and Docker your own key, from a Premium account: the quick sign-in works there only through a browser (preview)'
+    it: 'Accesso rapido con il tuo account di sempre, senza chiave, senza Premium. Su Desktop e Docker la tua chiave, da un account Premium: lì l''accesso rapido funziona solo con un browser (anteprima)'
+    es: 'Acceso rápido con tu cuenta de siempre, sin clave, sin Premium. En Desktop y Docker, tu propia clave, de una cuenta Premium: allí el acceso rápido solo funciona con un navegador (vista previa)'
+    pt: 'Login rápido com sua conta de sempre, sem chave, sem Premium. No Desktop e no Docker, sua própria chave, de uma conta Premium: lá o login rápido só funciona com um navegador (prévia)'
+    fr: 'Connexion rapide avec votre compte habituel, sans clé, sans Premium. Sur Desktop et Docker, votre propre clé, d''un compte Premium : la connexion rapide n''y fonctionne qu''avec un navigateur (aperçu)'
+    de: 'Schnellanmeldung mit deinem üblichen Konto, ohne Schlüssel, ohne Premium. Auf Desktop und Docker dein eigener Schlüssel von einem Premium-Konto: Die Schnellanmeldung funktioniert dort nur über einen Browser (Vorschau)'
+    pl: 'Szybkie logowanie zwykłym kontem, bez klucza, bez Premium. W Desktop i Docker własny klucz z konta Premium: szybkie logowanie działa tam tylko przez przeglądarkę (wersja próbna)'
+    ru: 'Быстрый вход с вашим обычным аккаунтом, без ключа, без Premium. В Desktop и Docker нужен ваш собственный ключ от аккаунта Premium: быстрый вход там работает только через браузер (предварительно)'
+    tr: 'Normal hesabınızla hızlı giriş, anahtar yok, Premium yok. Desktop ve Docker''da Premium bir hesaptan kendi anahtarınız: hızlı giriş orada yalnızca bir tarayıcı üzerinden çalışır (önizleme)'
+    ja: 'いつものアカウントでクイックサインイン、キー不要、Premium 不要。Desktop と Docker では Premium アカウントの自分のキーを使います（クイックサインインはブラウザ経由のみ、プレビュー）'
+    ko: '평소 쓰는 계정으로 빠른 로그인, 키도 Premium도 필요 없음. Desktop과 Docker에서는 Premium 계정의 본인 키 사용: 그곳에서 빠른 로그인은 브라우저를 통해서만 작동(미리보기)'
+    zh: '用你平常的账号快速登录，无需密钥，无需 Premium。在 Desktop 和 Docker 上需使用你自己的密钥（来自 Premium 账号）：快速登录在那里只能通过浏览器使用（预览）'
+    id: "Login cepat dengan akun yang biasa Anda gunakan, tanpa kunci, tanpa Premium. Di Desktop dan Docker, kunci Anda sendiri dari akun Premium: login cepat di sana hanya berfungsi melalui browser (pratinjau)"
+    hi: "अपने सामान्य खाते से त्वरित साइन-इन करें; न कोई कुंजी चाहिए, न Premium। Desktop और Docker पर Premium खाते की आपकी अपनी कुंजी: त्वरित साइन-इन वहाँ सिर्फ़ ब्राउज़र के ज़रिए काम करता है (प्रीव्यू)"
+    vi: "Đăng nhập nhanh bằng tài khoản thường dùng của bạn, không cần khóa API hay Premium. Trên Desktop và Docker cần khóa của riêng bạn từ tài khoản Premium: đăng nhập nhanh ở đó chỉ hoạt động qua trình duyệt (bản xem trước)"
+    uk: "Швидкий вхід через ваш звичайний обліковий запис, без ключа та Premium. У Desktop і Docker потрібен власний ключ від облікового запису Premium: швидкий вхід там працює лише через браузер (попередня версія)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชีที่คุณใช้อยู่ ไม่ต้องใช้คีย์ และไม่ต้องใช้ Premium บน Desktop และ Docker ต้องใช้คีย์ของคุณเองจากบัญชี Premium: การเข้าสู่ระบบอย่างรวดเร็วใช้ที่นั่นได้ผ่านเบราว์เซอร์เท่านั้น (รุ่นทดลอง)"
   where: unofficial
 - name: ''
   group: streaming
@@ -374,7 +392,7 @@ rows:
     vi: "Đăng nhập nhanh bằng tài khoản Amazon của bạn (không có API công khai)"
     uk: "Швидкий вхід через ваш обліковий запис Amazon (публічного API немає)"
     th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Amazon ของคุณ (ไม่มี API สาธารณะ)"
-  where: unofficial_app
+  where: unofficial_notice
 - name: TIDAL
   group: streaming
   read: 'yes'
