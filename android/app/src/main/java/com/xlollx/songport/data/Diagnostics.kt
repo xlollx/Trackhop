@@ -117,10 +117,10 @@ object Diagnostics {
     }
 
     /**
-     * Rapporto leggibile: versione, dispositivo, servizi collegati, ultime sync, ultime righe di log. [own]: for the person
-     * alone (their own server), with the names of the web plugins they added by address; any other report hides them.
+     * Rapporto leggibile: versione, dispositivo, servizi collegati, ultime sync, ultime righe di log. Whoever it is for, their own
+     * server too, which gives it as a file: the web plugins added by their address are never named ([PrivateData]).
      */
-    fun report(ctx: Context, logLines: Int = REPORT_LINES, sinceMs: Long? = null, own: Boolean = false): String {
+    fun report(ctx: Context, logLines: Int = REPORT_LINES, sinceMs: Long? = null): String {
         val data = Store.get(ctx).data
         val sb = StringBuilder()
         sb.appendLine("${ctx.getString(R.string.app_name)} ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
@@ -189,7 +189,7 @@ object Diagnostics {
         synchronized(lock) { if (repeats > 0) sb.appendLine("  (the line above came $repeats more times)") }
         // The net under the rule above, whatever a service's answer carried: what this phone knows to be
         // private (its servers, keys, accounts) and what looks it. Names of playlists and songs stay.
-        return PrivateData.of(com.xlollx.songport.platform.AndroidEnv.of(ctx), own).clean(sb.toString())
+        return PrivateData.of(com.xlollx.songport.platform.AndroidEnv.of(ctx)).clean(sb.toString())
     }
 
     /**

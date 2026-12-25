@@ -223,7 +223,7 @@ internal fun Web.posterPage(r: Web.Req) {
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     val layouts = PosterPalette.Layout.entries.joinToString("") { l -> """<option value="${l.name.lowercase()}"${if (l == layout) " selected" else ""}>${l.name.lowercase().replaceFirstChar { it.uppercase() }}</option>""" }
     body.append("""<form method="get" action="/tools/poster" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist">$opts</select>
+<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
 <label>Layout</label><select name="layout">$layouts</select>
 <p><button>Make the poster</button> <a class="button secondary" href="/tools/poster">Another service</a></p></form>""")
     if (playlist != null) {

@@ -107,7 +107,7 @@ internal fun Web.listenedPage(r: Web.Req) {
     if (svc == null) body.append("""<form method="get" action="$back" class="card"><h3>A playlist</h3><select name="service" aria-label="Service">${sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select><p><button class="secondary">Next</button></p></form>""")
     else {
         val lists = runCatching { runBlocking { svc.libraryEntries(env, false) + svc.playlists(env) } }.getOrDefault(emptyList())
-        body.append("""<form method="get" action="$back" class="card"><h3>A playlist on ${h(svc.label(env))}</h3><input type="hidden" name="service" value="${h(svc.id)}"><select name="playlist" aria-label="Playlist">${lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select><p><button class="secondary">Next</button></p></form>""")
+        body.append("""<form method="get" action="$back" class="card"><h3>A playlist on ${h(svc.label(env))}</h3><input type="hidden" name="service" value="${h(svc.id)}"><select name="playlist" data-find aria-label="Playlist">${lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select><p><button class="secondary">Next</button></p></form>""")
     }
     // A list.
     body.append("""<form method="post" action="$back" class="card"><h3>A list</h3><textarea name="text" rows="4" placeholder="Artist - Title, one per line" aria-label="The songs"></textarea><p><button class="secondary">Next</button></p></form>""")

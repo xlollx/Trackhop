@@ -103,7 +103,7 @@ internal fun Web.addLinkPage(r: Web.Req) {
                 body.append("""<label class="check"><input type="radio" name="track" value="${h(t.id)}"${if (i == 0) " checked" else ""}> ${h(t.artistLine)} – ${h(t.title)}${t.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} <span class="muted">· ${Math.round(s * 100)}%</span></label>""")
             }
             val plOpts = lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
-            body.append("""<label>Into</label><select name="playlist" required>$plOpts</select><p><button>Add</button></p></form></div>""")
+            body.append("""<label>Into</label><select name="playlist" data-find required>$plOpts</select><p><button>Add</button></p></form></div>""")
         }
     }
     send(r.ex, 200, page(title, body.toString()))

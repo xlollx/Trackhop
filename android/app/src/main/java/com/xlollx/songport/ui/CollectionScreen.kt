@@ -86,6 +86,7 @@ import com.xlollx.songport.shared.SharedCollection
 import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.shared.SharedTransports
 import com.xlollx.songport.sync.Scheduler
+import com.xlollx.songport.sync.SearchText
 import com.xlollx.songport.sync.ServerLocks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -729,7 +730,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
     }
     val all = lists.orEmpty()
     val chosen = all.filter { it.id !in left }.take(Collections.MAX_PLAYLISTS)
-    val shown = if (query.isBlank()) all else all.filter { it.name.contains(query.trim(), ignoreCase = true) }
+    val shown = SearchText.filter(all, query) { it.name }
     val missing = listOfNotNull(
         stringResource(R.string.collection_name).takeIf { name.isBlank() },
         stringResource(R.string.shared_your_name).takeIf { myName.isBlank() },

@@ -786,7 +786,7 @@ private fun Web.multiAddPage(r: Web.Req, group: SharedGroup, instead: NwayEdit.I
     val hidden = if (instead == null) "" else """<input type="hidden" name="member" value="${h(instead.downId)}">"""
     body.append("""<form method="post" action="$back/${if (instead == null) "add" else "change"}" class="card"><input type="hidden" name="service" value="${h(service.id)}">$hidden
 <div class="who">${logo(service.id, 32)}<b>${h(service.label(env))}</b></div>
-<label for="nway-playlist">Playlist</label><select id="nway-playlist" name="playlist">${if (fresh) """<option value="">${h(env.text("nway_new_playlist_named", group.name))}</option>""" else ""}$opts</select>$reasons
+<label for="nway-playlist">Playlist</label><select id="nway-playlist" name="playlist" data-find>${if (fresh) """<option value="">${h(env.text("nway_new_playlist_named", group.name))}</option>""" else ""}$opts</select>$reasons
 ${if (instead == null) answers(service.id, null, if (equal && NwayEdit.Mode.TWO_WAY in waysOf(service)) NwayEdit.Mode.TWO_WAY else NwayEdit.Mode.KEEP) else ""}
 ${if (instead == null && equal) """<p class="muted">${h(env.text("nway_first_note", env.text("nway_first_time")))}</p>""" else ""}
 ${if (starts) "" else synologyField(service)}
@@ -849,7 +849,7 @@ private fun Web.multiNew(r: Web.Req) {
         val srcLists = runCatching { runBlocking { givingLists(src) } }
         srcLists.exceptionOrNull()?.let { body.append("""<div class="card err">${h(src.label(env))}: ${h(it.message)}</div>""") }
         sb.append("""<input type="hidden" name="src" value="${h(src.id)}"><section class="card nway-block"><h3>${h(env.text("nway_starts_here"))}</h3><div class="who">${logo(src.id, 32)}<b>${h(src.label(env))}</b></div>
-<label for="nway-start">${h(env.text("nway_choose_start"))}</label><select id="nway-start" name="srcPlaylist" required>${srcLists.getOrDefault(emptyList()).joinToString("") { p ->
+<label for="nway-start">${h(env.text("nway_choose_start"))}</label><select id="nway-start" name="srcPlaylist" data-find required>${srcLists.getOrDefault(emptyList()).joinToString("") { p ->
             """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>"""
         }}</select></section><div class="nway-down" aria-hidden="true">↓</div>""")
     } else sb.append("""<input type="hidden" name="kind" value="equal">""")
@@ -859,7 +859,7 @@ private fun Web.multiNew(r: Web.Req) {
         val lists = read.getOrNull() ?: return@joinToString """<p class="err">${h(p.label(env))}: ${h(read.exceptionOrNull()?.message)}</p>"""
         val k = h(p.id)
         """<div class="nway-row nway-tick"><label class="check"><input type="checkbox" name="target" value="$k"> ${logo(p.id, 28)} <b>${h(p.label(env))}</b></label><div class="nway-more">
-<label>Playlist</label><select name="pl.$k" aria-label="${h(p.label(env))}: playlist">${if (p.canCreatePlaylists) """<option value="">${h(env.text("nway_new_playlist"))}</option>""" else ""}${lists.joinToString("") { pl -> """<option value="${h(pl.id)}">${h(pl.name)}</option>""" }}</select>
+<label>Playlist</label><select name="pl.$k" data-find aria-label="${h(p.label(env))}: playlist">${if (p.canCreatePlaylists) """<option value="">${h(env.text("nway_new_playlist"))}</option>""" else ""}${lists.joinToString("") { pl -> """<option value="${h(pl.id)}">${h(pl.name)}</option>""" }}</select>
 ${answers(p.id, null, start, "way.$k")}${synologyField(p, optional = true)}</div></div>"""
     }
     val spots = NwayPlaces.of(env, writableServices())

@@ -124,7 +124,7 @@ private fun Web.mixForm(r: Web.Req, body: StringBuilder) {
     if (from != null) {
         val opts = playlists?.getOrNull().orEmpty().joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
         body.append("""<input type="hidden" name="service" value="${h(from.id)}">
-<label>${h(env.text("lb_seed_from_playlist"))}: ${h(from.label(env))}</label><select name="playlist" required>$opts</select>
+<label>${h(env.text("lb_seed_from_playlist"))}: ${h(from.label(env))}</label><select name="playlist" data-find required>$opts</select>
 <p class="muted">${h(env.text("lb_playlist_hint"))} <a href="/tools/ai">${h(env.text("lb_seed_from_artists"))}</a></p>""")
     } else {
         body.append("""<label>${h(env.text("lb_seed_artists"))}</label><textarea name="artists" rows="2" required placeholder="Radiohead, Björk, Massive Attack"></textarea>

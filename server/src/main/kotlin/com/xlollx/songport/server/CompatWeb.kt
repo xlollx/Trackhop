@@ -91,8 +91,8 @@ internal fun Web.compatPage(r: Web.Req) {
     }
     fun lists(p: MusicProvider) = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrDefault(emptyList()).joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
     body.append("""<form method="post" action="/tools/compat" class="card"><input type="hidden" name="a" value="${h(a.id)}"><input type="hidden" name="b" value="${h(b!!.id)}">
-<label>Yours, on ${h(a.label(env))}</label><select name="pa">${lists(a)}</select>
-<label>Theirs, on ${h(b.label(env))}</label><select name="pb">${lists(b)}</select>
+<label>Yours, on ${h(a.label(env))}</label><select name="pa" data-find>${lists(a)}</select>
+<label>Theirs, on ${h(b.label(env))}</label><select name="pb" data-find>${lists(b)}</select>
 <label for="clink">Or their playlist's public link</label><input type="url" id="clink" name="link" placeholder="https://open.spotify.com/playlist/…">
 <p><button>Compare</button> <a href="/tools/compat">Other services</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))

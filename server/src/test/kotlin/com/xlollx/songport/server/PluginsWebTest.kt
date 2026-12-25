@@ -341,6 +341,38 @@ class PluginsWebTest {
         assertTrue("the log says which", Log.recent().any { "com.mariorossi.lists" in it })
     }
 
+    /**
+     * The log as it is, which names the plugins, is the admin's page and call alone: no file the server gives, and no other code of it,
+     * has its lines but through what cleans them. A new reader of the log stops here, to be looked at.
+     */
+    @Test fun theRawLogIsInNoFileAndNoReport() {
+        Log.reset()
+        val lines = listOf("plugin com.mariorossi.lists playlist failed (ADDRESS) 3 ms", "Jazz: Mario's lists: HTTP 500")
+        lines.forEach { env.log("engine", it) }
+        // As it is with the plugin here: what was removed since is known too.
+        val own = manifest.replace("org.example.home", "com.mariorossi.lists").replace("Home music", "Mario's lists").replace("""{"selfHosted": true}""", """{"base": "https://plugin.mariorossi.it/v1"}""")
+        val m = (com.xlollx.songport.plugins.PluginManifests.parse(own) as com.xlollx.songport.plugins.PluginManifests.Parsed.Ok).manifest
+        ServerPlugins.store(env).run { install(com.xlollx.songport.plugins.PluginInstaller.Candidate(m, m.web.base, false), setOf(com.xlollx.songport.plugins.Capability.PLAYLISTS), "k3y"); remove(m.id) }
+        assertTrue("the admin's", lines.all { l -> Log.recent().any { l in it } && l in text("log") })
+        DeviceLogs.save(env, "phone-1", "Pixel", "manual", "a line of a phone's log")
+        val files = listOf("tools/config?download=1", "tools/config?download=1&history=1").associateWith { client.send(HttpRequest.newBuilder(URI("$base/$it")).header("Authorization", basic).build(), HttpResponse.BodyHandlers.ofString()).body() } +
+            listOf("config", "config?history=true", "status", "stats", "device-logs", "diagnostics?names=true", "diagnostics").associateWith(::text) +
+            mapOf("encrypted" to com.xlollx.songport.data.EncryptedBackup.unwrap(FullBackupServer.export(env, "test", true, "a password".toCharArray()).first.readText(), "a password".toCharArray()).plain)
+        files.forEach { (which, text) ->
+            assertTrue(which, text.length > 1)
+            assertFalse("$which\n$text", text.contains("mario", ignoreCase = true) || "HTTP 500" in text && "diagnostics" !in which)
+        }
+        val read = Regex("""\bLog\.(?:recent|since)\(|songport\.log""")
+        val pages = File("src/main/kotlin/com/xlollx/songport/server")
+        val readers = pages.listFiles { f -> f.extension == "kt" }!!.filter { f -> f.name != "Log.kt" && f.readLines().any { l -> read.containsMatchIn(l) } }
+        // Diagnostics and CommunityWeb clean; Web has the page and issueUrl, which cleans; ApiMore the admin's call; DataReset knows only the file's name.
+        assertEquals(setOf("ApiMore.kt", "CommunityWeb.kt", "DataReset.kt", "Diagnostics.kt", "Web.kt"), readers.map { it.name }.toSet())
+        assertEquals("the page and the GitHub report", 2, Regex("""\bLog\.recent\(""").findAll(File(pages, "Web.kt").readText()).count())
+    }
+
+    private fun text(path: String): String =
+        client.send(HttpRequest.newBuilder(URI("$base/api/v1/$path")).header("Authorization", "Bearer $token").build(), HttpResponse.BodyHandlers.ofString()).let { assertEquals(path, 200, it.statusCode()); it.body() }
+
     /** The set-up's file through the API: the plugin without its key; brought in where it is not, turned off as one added by its address is. */
     @Test fun aSetUpFileCarriesThePlugins() {
         val t = api("POST", "plugins/find", """{"address": "$pluginBase/manifest.json"}""").second.s("token")!!

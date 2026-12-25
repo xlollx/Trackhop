@@ -56,6 +56,7 @@ import com.xlollx.songport.providers.importStream
 import com.xlollx.songport.providers.importTracks
 import com.xlollx.songport.sync.ItunesLibrary
 import com.xlollx.songport.sync.PlaylistFiles
+import com.xlollx.songport.sync.SearchText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -319,7 +320,7 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
 
     // The rows to show: folder headings, then the smart ones, then "all at once".
     data class Row(val heading: String? = null, val index: Int = -1, val isWhole: Boolean = false)
-    val shown = choices.indices.filter { query.isBlank() || choices[it].name.contains(query.trim(), ignoreCase = true) }
+    val shown = SearchText.filter(choices.indices.toList(), query) { choices[it].name }
     val rows = buildList {
         var folder: String? = null
         shown.filter { choices[it].kind == ItunesLibrary.Kind.USER }.forEach { i ->

@@ -353,7 +353,7 @@ private fun Web.exportTool(r: Web.Req) {
     val formats = ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${h(it.label)}</option>""" }
     body.append(
         """<form method="get" action="/tools/export" class="card"><input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist" required>$opts</select>
+<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find required>$opts</select>
 <label>Format</label><select name="format">$formats</select>
 <p><button>Download</button> <button class="secondary" name="to" value="file" formmethod="post">Save into File</button> <a class="button secondary" href="/tools/export">Back</a></p></form>""",
     )

@@ -185,7 +185,7 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 | Encrypted backup | the same, and its sessions as before | the same, and its key as before | the same; its delete keys stay out |
 | Another device, restoring | "Missing here" lists the services that need it, how many syncs, and what to do; those syncs wait | the same for one not here, off, or without its key. One the file brings is off until the person allows it, one of the list too: named the same way | said, never added |
 | Hand-over to the server | as before | as before | not a sync |
-| Export the log, Report on GitHub, log sent to the server | version, code, id, API level (an old one pointed out), whether it answers; its counts and log as before | a line each: one of the list by id and version, one's own only as "a plugin of the user"; its id, name and address out of every line (`AddedPlugins`), but not of what goes to the person's own server | version, on or off, whether reports are open |
+| Export the log, Report on GitHub, log sent to the server | version, code, id, API level (an old one pointed out), whether it answers; its counts and log as before | a line each: one of the list by id and version, one's own only as "a plugin of the user"; its id, name and address out of every line (`AddedPlugins`) | version, on or off, whether reports are open |
 | Server diagnostics | none there | the same line | the same line |
 | Report a problem | "add-on", version, API level, whether it answers; its own log, cleaned | the same line | the same line |
 

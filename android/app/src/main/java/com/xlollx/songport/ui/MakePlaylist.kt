@@ -80,6 +80,7 @@ import com.xlollx.songport.sync.KeptMerge
 import com.xlollx.songport.sync.PlaylistOps
 import com.xlollx.songport.sync.Scheduler
 import com.xlollx.songport.sync.Timing
+import com.xlollx.songport.sync.SearchText
 import com.xlollx.songport.sync.Tools
 import kotlinx.coroutines.launch
 
@@ -655,8 +656,7 @@ private fun ValuePicker(
     if (showAll && values.size > 12) OutlinedTextField(value = filter, onValueChange = onFilter, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.tools_make_filter)) })
     val shown = when {
         !showAll -> values.filterIndexed { i, (v, _) -> i < few || v.trim().lowercase() in ticked }
-        filter.isBlank() -> values
-        else -> values.filter { it.first.contains(filter.trim(), ignoreCase = true) }
+        else -> SearchText.filter(values, filter) { it.first }
     }
     val limit = 80
     shown.take(limit).forEach { (v, n) ->
@@ -705,7 +705,7 @@ private fun SongPicker(
     }
     if (tracks.size > 12) OutlinedTextField(value = filter, onValueChange = onFilter, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.tools_make_filter)) })
     val where = HashMap<Int, Int>().apply { parts.forEachIndexed { n, l -> l.forEach { put(it, n) } } }
-    val matching = tracks.withIndex().filter { (_, t) -> filter.isBlank() || "${t.title} ${t.artists.joinToString(" ")}".contains(filter.trim(), ignoreCase = true) }
+    val matching = SearchText.filter(tracks.withIndex().toList(), filter) { (_, t) -> "${t.title} ${t.artists.joinToString(" ")}" }
     val limit = 80
     matching.take(limit).forEach { (i, t) ->
         val at = where[i]

@@ -24,7 +24,7 @@ There is no other list.
   does not cut `music.rossi.it` in two before it is known for the user's server.
 - A web plugin added by its address is never named (`AddedPlugins`): its id, its name and its address say who runs it or uses it. That
   holds for every report, names shown or not: this one, the GitHub issue of the app and of the server, `GET /diagnostics`. One of
-  the list is public and stays. "Export log" too: its file is made to be shared. "Send to my server", for the person alone, keeps them. A new log line of the
+  the list is public and stays. "Export log" and "Send to my server" too: the server gives that log as a file. Only an automation of the person's own phone is told, and the server's own page of its log, for its admin. A new log line of the
   plugins' code goes into `AddedPluginsTest`, which fails until it is there.
 - With the same switch on, a playlist's id goes too: those of the syncs, shared playlists and collections, and whatever follows "playlist" or looks like
   one of YouTube's `PL…`. An unlisted playlist opens with its id alone. Those a service publishes (`37i9dQZ…`, `OLAK5uy_…`) stay.

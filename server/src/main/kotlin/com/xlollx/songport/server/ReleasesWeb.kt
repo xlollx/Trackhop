@@ -35,7 +35,7 @@ internal fun Web.releasesTool(r: Web.Req) {
         val windows = NewReleases.WINDOWS.joinToString("") { d -> """<option value="$d"${if (d == days) " selected" else ""}>Last $d days</option>""" }
         return send(r.ex, 200, page(title, notice(r) + """<form method="post" action="/tools/releases" class="card"><p class="muted">${h(note)}</p>
 <input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist">$opts</select>
+<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
 <label>Released in the</label><select name="days">$windows</select>
 <label><input type="checkbox" name="upcoming"> Also what is announced (coming soon)</label>
 <p><button>Find new releases</button> <a class="button secondary" href="/tools/releases">Back</a></p></form>"""))
