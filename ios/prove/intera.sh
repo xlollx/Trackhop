@@ -32,6 +32,7 @@ d = sys.argv[1]; os.makedirs(d + "/csv", exist_ok=True)
 open(d + "/csv/Slow list.csv", "w").write("Title,Artist\n" + "".join("Slow song %d,Slow band\n" % i for i in range(1, 601)))
 s = json.load(open(d + "/store.json")); ref = lambda p, i, n: {"provider": p, "playlistId": i, "playlistName": n}
 s["jobs"] = [{"id": "slow", "name": "Slow list", "source": ref("csv", "Slow list", "Slow list"), "target": ref("tidal", "pl-3", "Slow evening")}]
+s.setdefault("settings", {})["appLock"] = False
 json.dump(s, open(d + "/store.json", "w"))
 print("sign-ins in the app's folder:", os.path.exists(d + "/tokens.json"))
 PY

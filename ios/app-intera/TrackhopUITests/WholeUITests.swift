@@ -50,6 +50,8 @@ final class WholeUITests: XCTestCase {
         XCTAssert(allow.waitForExistence(timeout: 30), "the service's page did not open")
         shot("05-the-service")
         allow.tap()
+        // A tap on a page that is still sliding in can get lost.
+        if !text("tester").waitForExistence(timeout: 15), allow.exists { allow.tap() }
         XCTAssert(text("tester").waitForExistence(timeout: 30), "not signed in")
         shot("06-signed-in")
     }
@@ -245,6 +247,7 @@ final class WholeUITests: XCTestCase {
     }
     /// Settings › This iPhone › "Require unlock to open": closed at the next start, open again with the face the simulator pretends to see.
     func testZLock() {
+        continueAfterFailure = true // To the end, whatever happens: the lock goes off again.
         var token: Int32 = 0
         _ = notifyCheck("com.apple.BiometricKit.enrollmentChanged", &token)
         _ = notifyState(token, 1); _ = notifyPost("com.apple.BiometricKit.enrollmentChanged")
