@@ -39,6 +39,7 @@ object Assert {
         if (!kind.isInstance(e)) kotlin.test.fail("not a ${kind.name}: $e")
         return e as T
     }
+    fun <T : Throwable> assertThrows(message: String?, kind: com.xlollx.songport.ios.JvmClass<T>, body: () -> Unit): T = try { assertThrows(kind, body) } catch (e: AssertionError) { kotlin.test.fail("$message: ${e.message}") }
     fun fail(message: String? = null): Nothing = kotlin.test.fail(message)
 }
 

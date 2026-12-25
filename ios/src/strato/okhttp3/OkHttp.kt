@@ -26,6 +26,7 @@ class Headers private constructor(private val all: List<Pair<String, String>>) :
         internal fun clear() = l.clear()
         fun build() = Headers(l.toList())
     }
+    companion object { fun headersOf(vararg pairs: String): Headers = Builder().also { b -> for (i in pairs.indices step 2) b.add(pairs[i], pairs[i + 1]) }.build() }
 }
 
 class MediaType private constructor(private val text: String) {

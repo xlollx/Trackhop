@@ -138,7 +138,7 @@ open class InetAddress(val address: ByteArray) {
     }
 }
 class Inet4Address(address: ByteArray) : InetAddress(address)
-class Inet6Address(address: ByteArray) : InetAddress(address)
+class Inet6Address(address: ByteArray) : InetAddress(address) { companion object { fun getByAddress(name: String?, b: ByteArray, zone: Int): Inet6Address = Inet6Address(b) } }
 class InetSocketAddress(val address: InetAddress?, val port: Int) {
     constructor(port: Int) : this(Inet4Address(ByteArray(4)), port)
     constructor(host: String, port: Int) : this(null, port) { name = host }

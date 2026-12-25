@@ -78,10 +78,11 @@ open class FilterOutputStream(protected val out: OutputStream) : OutputStream() 
     override fun close() { try { flush() } finally { out.close() } }
 }
 /** One after the other. */
-class SequenceInputStream(first: InputStream, private val second: InputStream) : InputStream() {
-    private var now: InputStream? = first
-    private var last = false
-    private fun next() { now?.close(); if (last) now = null else { now = second; last = true } }
+class SequenceInputStream(all: java.util.Enumeration<out InputStream>) : InputStream() {
+    constructor(first: InputStream, second: InputStream) : this(java.util.Collections.enumeration(listOf(first, second)))
+    private val rest = all.of
+    private var now: InputStream? = if (rest.hasNext()) rest.next() else null
+    private fun next() { now?.close(); now = if (rest.hasNext()) rest.next() else null }
     override fun read(): Int { while (true) { val b = (now ?: return -1).read(); if (b >= 0) return b; next() } }
     override fun read(into: ByteArray, at: Int, length: Int): Int { if (length == 0) return 0; while (true) { val n = (now ?: return -1).read(into, at, length); if (n >= 0) return n; next() } }
     override fun close() { while (now != null) next() }
@@ -164,7 +165,7 @@ object Printed : OutputStream() {
 }
 class Console private constructor() { fun readPassword(vararg ask: Any?): CharArray? = null; fun readLine(vararg ask: Any?): String? = null }
 
-class ByteArrayOutputStream(size: Int = 32) : OutputStream() {
+open class ByteArrayOutputStream(size: Int = 32) : OutputStream() {
     private var buf = ByteArray(size.coerceAtLeast(16))
     private var n = 0
     private fun room(more: Int) { if (n + more > buf.size) buf = buf.copyOf(maxOf(buf.size * 2, n + more)) }
@@ -271,10 +272,12 @@ class FileOutputStream(file: File, append: Boolean = false) : OutputStream() {
 /** A path of the app's own folder. */
 class File(path: String) : Comparable<File> {
     constructor(parent: String, child: String) : this(File(parent), child)
+    constructor(at: java.net.URI) : this(at.path.orEmpty())
     constructor(parent: File?, child: String) : this(if (parent == null) child else parent.path.trimEnd('/') + "/" + child)
     /** "" is where the program is, as on the JVM: not the root of the disk. */
     val path: String = if (path.isEmpty()) "" else path.trimEnd('/').ifEmpty { "/" }
     val name: String get() = path.substringAfterLast('/')
+    fun getName(): String = name
     /** Never null (Java says null of a name without folders): the engine uses it both ways. */
     val parentFile: File get() = File(if ('/' in path) path.substringBeforeLast('/').ifEmpty { "/" } else ".")
     val extension: String get() = name.substringAfterLast('.', "")
@@ -334,6 +337,7 @@ class File(path: String) : Comparable<File> {
     fun appendText(text: String, charset: Charset = Charsets.UTF_8) = FileOutputStream(this, true).use { it.write(charset.encode(text)) }
     fun copyTo(to: File, overwrite: Boolean = false): File = to.also { it.writeBytes(readBytes()) }
     fun relativeTo(base: File): File = File(path.removePrefix(base.path).trimStart('/'))
+    fun walk(): FileTreeWalk = walkTopDown()
     fun walkTopDown(): FileTreeWalk = FileTreeWalk(this) { true }
     companion object {
         const val separator = "/"; const val separatorChar = '/'

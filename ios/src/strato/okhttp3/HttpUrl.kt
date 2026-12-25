@@ -31,6 +31,9 @@ class HttpUrl internal constructor(
     val query: String? get() = asked?.let { pairs.joinToString("&") { (n, v) -> if (v == null) n else "$n=$v" } }
     val queryParameterNames: Set<String> get() = pairs.mapTo(LinkedHashSet()) { it.first }
     fun queryParameterValues(name: String): List<String?> = pairs.filter { it.first == name }.map { it.second }
+    val querySize: Int get() = pairs.size
+    fun queryParameterName(i: Int): String = pairs[i].first
+    fun queryParameterValue(i: Int): String? = pairs[i].second
     fun queryParameter(name: String): String? = pairs.firstOrNull { it.first == name }?.second
     fun resolve(link: String): HttpUrl? = read(link, this)
     fun newBuilder(): Builder = Builder().also { b ->

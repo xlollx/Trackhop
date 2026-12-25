@@ -67,7 +67,8 @@ final class Home: NSObject, ObservableObject {
         web.isOpaque = false
         web.backgroundColor = .systemBackground
         web.scrollView.backgroundColor = .systemBackground
-        lock.told = { [weak web] shut in web?.accessibilityElementsHidden = shut }
+        // Not there at all while the door is shut: the page's own process answers VoiceOver whatever is said of its window.
+        lock.told = { [weak web] shut in web?.isHidden = shut }
         web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
         start()
     }
