@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">Meiste Anfragen</string>
     <string name="connections_no_match">Kein Host passt.</string>
     <string name="security_lock">Entsperren zum Öffnen verlangen</string>
-    <string name="security_lock_desc">Fingerabdruck, Gesicht oder Handy-PIN, bevor Trackhop sich öffnet.</string>
+    <string name="security_lock_desc">Fingerabdruck, Gesicht oder PIN des Telefons, bevor Trackhop öffnet, und wieder nach 5 Minuten Abwesenheit. Die letzten Apps zeigen seine Seiten nicht.</string>
     <string name="security_lock_unavailable">Auf diesem Handy ist keine Displaysperre eingerichtet.</string>
     <string name="lock_title">Trackhop ist gesperrt</string>
     <string name="lock_subtitle">Mit Fingerabdruck, Gesicht oder PIN entsperren</string>
@@ -5261,4 +5261,5 @@
     <string name="to_fix_all_services">Alle Dienste</string>
     <string name="to_fix_none_match">Kein Titel passt zu Suche und Filtern.</string>
     <string name="to_fix_clear">Suche und Filter löschen</string>
+    <string name="security_lock_no_screenshots">Damit sind auch Screenshots von Trackhop aus: Diese Android-Version kann Seiten nur so verbergen.</string>
 </resources>

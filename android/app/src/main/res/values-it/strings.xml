@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">Più richieste</string>
     <string name="connections_no_match">Nessun host corrisponde.</string>
     <string name="security_lock">Richiedi sblocco all\'apertura</string>
-    <string name="security_lock_desc">Impronta, volto o PIN del telefono prima di aprire Trackhop.</string>
+    <string name="security_lock_desc">Impronta, volto o PIN del telefono prima che Trackhop si apra, e di nuovo dopo 5 minuti che lo lasci. Nelle app recenti le sue pagine non si vedono.</string>
     <string name="security_lock_unavailable">Nessun blocco schermo configurato sul telefono.</string>
     <string name="lock_title">Trackhop è bloccata</string>
     <string name="lock_subtitle">Sblocca con impronta, volto o PIN</string>
@@ -5264,4 +5264,5 @@
     <string name="to_fix_all_services">Tutti i servizi</string>
     <string name="to_fix_none_match">Nessun brano corrisponde alla ricerca e ai filtri.</string>
     <string name="to_fix_clear">Azzera ricerca e filtri</string>
+    <string name="security_lock_no_screenshots">Con questa opzione non si possono fare screenshot di Trackhop: questa versione di Android nasconde le pagine solo così.</string>
 </resources>

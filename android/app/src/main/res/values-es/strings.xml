@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">Más solicitudes</string>
     <string name="connections_no_match">Ningún host coincide.</string>
     <string name="security_lock">Pedir desbloqueo al abrir</string>
-    <string name="security_lock_desc">Huella, rostro o PIN del teléfono antes de abrir Trackhop.</string>
+    <string name="security_lock_desc">Huella, rostro o PIN del teléfono antes de abrir Trackhop, y de nuevo tras 5 minutos fuera. Las apps recientes no muestran sus páginas.</string>
     <string name="security_lock_unavailable">Este teléfono no tiene configurado ningún bloqueo de pantalla.</string>
     <string name="lock_title">Trackhop está bloqueado</string>
     <string name="lock_subtitle">Desbloquea con huella, rostro o PIN</string>
@@ -5270,4 +5270,5 @@
     <string name="to_fix_all_services">Todos los servicios</string>
     <string name="to_fix_none_match">Ninguna canción coincide con la búsqueda y los filtros.</string>
     <string name="to_fix_clear">Borrar búsqueda y filtros</string>
+    <string name="security_lock_no_screenshots">Con esto tampoco se pueden hacer capturas de Trackhop: esta versión de Android solo oculta las páginas así.</string>
 </resources>
