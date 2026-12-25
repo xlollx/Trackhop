@@ -344,6 +344,8 @@ class ToFixTest {
         assertEquals(listOf("v"), titles(ToFix.matching(all, "blue room")))
         assertEquals(listOf("v", "glass"), titles(ToFix.matching(all, "ines")))
         assertEquals(emptyList<String>(), titles(ToFix.matching(all, "ines tide")))
+        // Letters no accent makes, typed without their key, as in every other search.
+        assertEquals(listOf("street"), titles(ToFix.matching(all + item(Track(id = "street", title = "Straße", artists = listOf("Łona")), "c"), "STRASSE lona")))
         assertEquals(listOf(ToFix.Why.NOTHING, ToFix.Why.SUGGESTED, ToFix.Why.UNCERTAIN, ToFix.Why.REFUSED, ToFix.Why.REFUSED), all.map { ToFix.why(it) })
         assertEquals(listOf("sodium", "d-low"), titles(ToFix.matching(all, why = ToFix.Why.REFUSED)))
         assertEquals(listOf("d-low"), titles(ToFix.matching(all, service = "mother")))

@@ -59,15 +59,15 @@ object ToFix {
     const val SEARCH_FROM = 8
 
     /**
-     * The rows of [items] with every word of [words] in the title, the artists or the album (accents and case aside),
+     * The rows of [items] with every word of [words] in the title, the artists or the album (as every search compares them, [SearchText]),
      * waiting for [why], of the sync [sync] and missing on the service [service] (null or blank: any). A row that several
      * syncs list stands under the one asked for.
      */
     fun matching(items: List<Item>, words: String = "", why: Why? = null, sync: String? = null, service: String? = null): List<Item> {
-        val wanted = Labels.fold(words).split(' ').filter { it.isNotEmpty() }
+        val wanted = SearchText.fold(words).split(' ').filter { it.isNotEmpty() }
         return items.filter { i ->
             (why == null || why(i) == why) && (service.isNullOrBlank() || i.targetService == service) && (sync.isNullOrBlank() || i.places.any { it.jobId == sync }) &&
-                (wanted.isEmpty() || Labels.fold("${i.track.title} ${i.track.artistLine} ${i.track.album}").let { t -> wanted.all { it in t } })
+                (wanted.isEmpty() || SearchText.fold("${i.track.title} ${i.track.artistLine} ${i.track.album}").let { t -> wanted.all { it in t } })
         }.map { i -> if (sync.isNullOrBlank() || i.places.first().jobId == sync) i else i.copy(places = i.places.sortedBy { it.jobId != sync }) }
     }
 
