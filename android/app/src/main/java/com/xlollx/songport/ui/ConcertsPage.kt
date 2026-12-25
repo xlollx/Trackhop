@@ -292,12 +292,12 @@ internal fun TicketmasterKeyDialog(onDismiss: () -> Unit) {
     val saved = remember { Concerts.ownKey(ctx.env).orEmpty() }
     var key by remember { mutableStateOf(saved) }
     val close = rememberDiscardGuard(key != saved, onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.concerts_key_title)) },
+        intro = stringResource(R.string.concerts_key_body),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.concerts_key_body), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.concerts_key_steps), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(ticketmasterKeyState(ctx)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = { openUrl(ctx, Concerts.KEY_URL) }) { Text(stringResource(R.string.concerts_key_get)) }
@@ -314,12 +314,10 @@ internal fun TicketmasterKeyDialog(onDismiss: () -> Unit) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { Concerts.saveKey(ctx.env, key); onDismiss() }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { MainButton(onClick = { Concerts.saveKey(ctx.env, key); onDismiss() }) { Text(stringResource(R.string.save)) } },
         dismissButton = {
-            Row {
-                if (Concerts.ownKey(ctx.env) != null) TextButton(onClick = { Concerts.saveKey(ctx.env, ""); onDismiss() }) { Text(stringResource(R.string.remove)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
+            if (Concerts.ownKey(ctx.env) != null) QuietButton(onClick = { Concerts.saveKey(ctx.env, ""); onDismiss() }) { Text(stringResource(R.string.remove)) }
+            QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

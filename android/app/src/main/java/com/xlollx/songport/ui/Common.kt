@@ -619,11 +619,12 @@ fun TimingPicker(
             steps = steps.size - 2 - first,
         )
         if (every >= 1440 || days.isNotEmpty()) {
-            OutlinedButton(onClick = {
+            var picking by rememberSaveable { mutableStateOf(false) }
+            OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.timing_at_label, at)) }
+            if (picking) {
                 val t = runCatching { java.time.LocalTime.parse(at) }.getOrDefault(java.time.LocalTime.of(9, 0))
-                android.app.TimePickerDialog(ctx, { _, h, m -> onAt("%02d:%02d".format(h, m)) }, t.hour, t.minute,
-                    android.text.format.DateFormat.is24HourFormat(ctx)).show()
-            }) { Text(stringResource(R.string.timing_at_label, at)) }
+                RadioTimeDialog(t.hour * 60 + t.minute, onDismiss = { picking = false }) { m -> picking = false; onAt("%02d:%02d".format(m / 60, m % 60)) }
+            }
         }
         if (days.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

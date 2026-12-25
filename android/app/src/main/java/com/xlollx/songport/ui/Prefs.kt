@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -295,7 +294,7 @@ fun <T> ChoiceDialog(
     trailing: (@Composable (T) -> Unit)? = null,
     onSelect: (T) -> Unit,
 ) {
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -319,6 +318,6 @@ fun <T> ChoiceDialog(
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

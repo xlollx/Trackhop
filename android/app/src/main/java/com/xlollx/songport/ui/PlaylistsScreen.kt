@@ -18,9 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -31,7 +29,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Podcasts
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.SyncAlt
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -181,7 +178,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(enabled = n > 0, onClick = {
+                MainButton(danger = true, enabled = n > 0, onClick = {
                     confirmMany = false; picked = emptySet(); busy = true
                     // One after another; one that fails does not stop the others.
                     scope.launch {
@@ -206,9 +203,9 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                         )
                         snackbar.showSnackbar(parts.joinToString(" · "), duration = if (failed > 0) androidx.compose.material3.SnackbarDuration.Long else androidx.compose.material3.SnackbarDuration.Short)
                     }
-                }) { Text(pluralStringResource(R.plurals.manage_delete_n, n, n), color = MaterialTheme.colorScheme.error) }
+                }) { Text(pluralStringResource(R.plurals.manage_delete_n, n, n)) }
             },
-            dismissButton = { TextButton(onClick = { confirmMany = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { confirmMany = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -245,7 +242,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
             title = { Text(stringResource(R.string.manage_rename)) },
             text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text(stringResource(R.string.manage_rename_title)) }, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
-                TextButton(enabled = name.isNotBlank() && name.trim() != pl.name, onClick = {
+                MainButton(enabled = name.isNotBlank() && name.trim() != pl.name, onClick = {
                     renaming = null; busy = true
                     scope.launch {
                         try {
@@ -268,7 +265,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                     }
                 }) { Text(stringResource(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { renaming = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { renaming = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     deleting?.let { pl ->
@@ -293,7 +290,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(danger = true, onClick = {
                     deleting = null; busy = true
                     scope.launch {
                         try {
@@ -304,9 +301,9 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { fail(e) }
                         busy = false
                     }
-                }) { Text(stringResource(R.string.yes), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.yes)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.no)) } },
+            dismissButton = { QuietButton(onClick = { deleting = null }) { Text(stringResource(R.string.no)) } },
         )
     }
 
@@ -451,11 +448,11 @@ private fun UsedBy(n: Int, enabled: Boolean, onClick: () -> Unit) = Row(
 @Composable
 private fun UsesDialog(name: String, uses: List<com.xlollx.songport.sync.PlaylistTwins.Use>, onClose: () -> Unit) {
     val ctx = LocalContext.current
-    AlertDialog(
+    SheetDialog(
         onDismissRequest = onClose,
         title = { Text(name) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column {
                 uses.forEach { u ->
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) {
@@ -483,6 +480,6 @@ private fun UsesDialog(name: String, uses: List<com.xlollx.songport.sync.Playlis
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.ai_done_close)) } },
+        confirmButton = { QuietButton(onClick = onClose) { Text(stringResource(R.string.ai_done_close)) } },
     )
 }

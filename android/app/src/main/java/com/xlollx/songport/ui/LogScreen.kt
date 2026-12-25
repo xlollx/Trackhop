@@ -344,7 +344,7 @@ internal fun ExportLogDialog(title: Int = R.string.diag_export_title, body: Int?
         R.string.diag_range_week to 7 * 24 * hour,
         R.string.diag_range_all to null,
     )
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(title)) },
         text = {
@@ -362,6 +362,6 @@ internal fun ExportLogDialog(title: Int = R.string.diag_export_title, body: Int?
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        confirmButton = { QuietButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
     )
 }

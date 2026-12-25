@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,8 +58,8 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); emptyList() }
     }
 
-    FitDialog(
-        onDismissRequest = { if (!busy) onClose() },
+    SheetDialog(
+        onDismissRequest = onClose, closable = !busy,
         title = { Text(stringResource(R.string.share_track_title, provider.label(ctx))) },
         // A list of its own: it scrolls, under the line above it.
         scroll = false,
@@ -102,6 +101,6 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(enabled = !busy, onClick = onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }

@@ -245,8 +245,8 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { confirm = false; apply() }) { Text(stringResource(R.string.unplayable_apply, decided)) } },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+            confirmButton = { MainButton(onClick = { confirm = false; apply() }) { Text(stringResource(R.string.unplayable_apply, decided)) } },
+            dismissButton = { QuietButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 

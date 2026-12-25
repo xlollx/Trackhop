@@ -120,8 +120,8 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
     if (deleting) FitDialog(
         onDismissRequest = { deleting = false },
         text = { Text(stringResource(R.string.rules_delete_ask, l.name)) },
-        confirmButton = { TextButton(onClick = { deleting = false; runCatching { RulesProvider.delete(ctx.env, l.id) }.onSuccess { onClose() }.onFailure(::say) }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(danger = true, onClick = { deleting = false; runCatching { RulesProvider.delete(ctx.env, l.id) }.onSuccess { onClose() }.onFailure(::say) }) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { QuietButton(onClick = { deleting = false }) { Text(stringResource(R.string.cancel)) } },
     )
     val explicit = listOf<Pair<Boolean?, String>>(null to stringResource(R.string.policy_explicit_any), true to stringResource(R.string.rules_explicit_only), false to stringResource(R.string.rules_explicit_none))
     val unjudged = listOf(false to stringResource(R.string.rules_unjudged_leave), true to stringResource(R.string.rules_unjudged_keep))
@@ -247,7 +247,7 @@ internal fun ListPicker(self: String, onDismiss: () -> Unit, onPick: (RuleInput)
                 .filter { it.id != self && RuleList("x", "x", listOf(RuleInput(p.id, it.id))).problem() == null }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx) }
     }
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rules_add_list)) },
         text = {
@@ -261,6 +261,6 @@ internal fun ListPicker(self: String, onDismiss: () -> Unit, onPick: (RuleInput)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

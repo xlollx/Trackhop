@@ -119,13 +119,13 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
             title = { Text(if (library) stringResource(R.string.library_remove_n, n) else pluralStringResource(R.plurals.tracks_remove_n, n, n)) },
             text = { Text(if (likes) stringResource(R.string.likes_remove_confirm, n, provider.label(ctx), playlist.name) else stringResource(if (library) R.string.library_remove_confirm else R.string.tracks_remove_confirm, n, playlist.name, provider.label(ctx))) },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(danger = true, onClick = {
                     confirming = false
                     Removals.start(ctx.applicationContext, provider, playlist, selected.sorted().map { all[it] })
                     selected = emptySet()
-                }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.remove)) }
             },
-            dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
