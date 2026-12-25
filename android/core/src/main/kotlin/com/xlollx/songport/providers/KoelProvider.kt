@@ -1,6 +1,7 @@
 package com.xlollx.songport.providers
 
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 
 /**
@@ -35,6 +36,18 @@ class KoelProvider(slot: String = "") : SubsonicProvider(slot) {
             throw e
         }
     }
+
+    /**
+     * One song a call: Koel (10.0.0, tried on a real server) reads the songs of one `updatePlaylist`
+     * from its database in the database's order, so several sent together arrive shuffled.
+     */
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        if (MusicProvider.isLibrary(playlistId)) return super.addTracks(ctx, playlistId, tracks)
+        tracks.forEach { super.addTracks(ctx, playlistId, listOf(it)) }
+    }
+
+    /** Koel (10.0.0) checks each position as a whole number: "00" is refused, with every other removal of the call. */
+    override fun indexToRemove(index: Int): String = index.toString()
 
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
         throw ProviderException(ctx.text("error_manage_unsupported", displayName))
