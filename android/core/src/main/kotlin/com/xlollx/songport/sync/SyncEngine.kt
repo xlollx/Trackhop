@@ -393,6 +393,7 @@ class SyncEngine(
                 "not found ${plan.unmatched.size}${few(plan.unmatched.map { it.toString() })}, " +
                 "to review ${plan.uncertain.size}${few(plan.uncertain.map { "${it.source} → ${it.chosen} ${Math.round(it.score * 100)}%" })}, " +
                 "removals held back ${plan.heldBackRemovals}" +
+                (if (plan.ignored > 0) ", kept out by an earlier choice ${plan.ignored}" else "") +
                 if (plan.searchInterrupted) ", search interrupted" else "")
             // La ricerca e' finita: i brani non trovati e gli abbinamenti incerti si possono gia'
             // sistemare mentre l'aggiunta procede. Un report provvisorio li rende raggiungibili.
@@ -930,6 +931,8 @@ class SyncEngine(
         val srcTracks = allSource.filter { it.id !in ignoredIds && !store.isIgnored(src.id, it.id, dstKey) }
             .map { if (kind != null && it.kind.isEmpty()) it.copy(kind = kind) else it }
         val ignored = allSource.size - srcTracks.size
+        // Into a member of a multi sync: what the user chose before for the same songs of the group's other playlists.
+        val ignoredElsewhere = com.xlollx.songport.shared.HubChoices.take(env, job, srcTracks, dstKey)
         // Settings › Blocklist: never added here, whatever the source holds (one already on the target stays).
         val block = Blocklist.checker(store.data.settings, job)
         versionLooked -= dst.id; versionMarked -= dst.id
@@ -1102,6 +1105,8 @@ class SyncEngine(
         // Source tracks the blocklist keeps off the target: found so in the source, or once matched (the target's names).
         val blockedSource = LinkedHashSet<String>()
         val blockedFound = LinkedHashSet<String>()
+        // Not on the target and ignored for its service before the target joined the multi sync: neither searched nor asked about.
+        val keptOut = HashSet<String>()
         // "Only clean" / "Only explicit": source tracks the target has only in the other version.
         val noVersion = LinkedHashMap<String, Track>()
 
@@ -1320,6 +1325,8 @@ class SyncEngine(
             } else if (block.blocks(s)) {
                 // On the blocklist and not on the target: not searched, not added.
                 blockedSource += s.id
+            } else if (s.id in ignoredElsewhere) {
+                keptOut += s.id
             } else if (queued.add(s.id)) toSearch += s
         }
         if (awaitingRemoval.isNotEmpty()) {
@@ -1910,12 +1917,12 @@ class SyncEngine(
             rated = rated,
             twoWay = twoWay, targetReadAt = targetReadAt, targetVersion = targetVersion, duplicates = duplicates, reviewAsked = reviewAsked,
             targetPlaylistId = targetId,
-            sourceCount = srcTracks.size,
-            alreadyPresent = srcTracks.size - srcTracks.count { it.id in queued } - awaitingRemoval.size - srcTracks.count { it.id in blockedSource },
+            sourceCount = srcTracks.count { it.id !in keptOut },
+            alreadyPresent = srcTracks.count { it.id !in keptOut } - srcTracks.count { it.id in queued } - awaitingRemoval.size - srcTracks.count { it.id in blockedSource },
             toAdd = toAdd.values.toList(),
             toRemove = toRemove,
             unmatched = unmatched,
-            ignored = ignored,
+            ignored = ignored + srcTracks.count { it.id in keptOut },
             uncertain = uncertain,
             notes = notes,
             newMatches = newCache - unsure,
