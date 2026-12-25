@@ -101,7 +101,7 @@ class ReleasedBackupTest {
         // The songs a sync's target is known to hold, and how many of them wait to be added again (2.6.0), in the same memory: 2.4.6 adds at once what is not listed, as it did.
         "data.StoreData.targetSongs", "model.SyncReport.addsWaiting",
         // The songs a run left out because they were ignored before, by name (2.6.0), in the run history only: 2.4.6 shows their number alone, as it did.
-        "model.SyncReport.keptOut", "model.KeptOutSong",
+        "model.SyncReport.keptOut",
         // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
         "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
         // The songs ticked "got it", the sentences written, the total of added songs, the app's language, a server's look (2.6.0): 2.4.6 asks for them again, as it did.
@@ -128,7 +128,7 @@ class ReleasedBackupTest {
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes")
+        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =
