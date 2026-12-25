@@ -54,7 +54,7 @@ File › Coller une liste* : les lignes « Artiste - Titre » deviennent une **p
 *Envoyer vers un service* en fait une playlist sur un service que vous avez connecté (Spotify, YouTube
 Music, Apple Music, TIDAL, Deezer et les autres), chaque titre étant cherché comme le fait une
 synchronisation. Plus de détails sur les fichiers et les listes dans
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (en anglais).
+[Exporter une playlist en CSV ou M3U](exporter-playlist-csv#and-back-in).
 
 ## Vous avez déjà un fichier ?
 

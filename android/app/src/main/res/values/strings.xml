@@ -5643,4 +5643,10 @@
     <string name="to_fix_clear">Clear search and filters</string>
     <string name="security_lock_no_screenshots">With this on, screenshots of Trackhop are off too: this Android version hides pages only that way.</string>
     <string name="tools_make_not_listed">%1$s said yes, but does not list it</string>
+    <!-- A sync with "Your own files too" and a server before 2.6.0. %1$s: the service the sync fills. -->
+    <string name="server_handover_own_files">This sync also takes your own files, and your Trackhop server is older than 2.6.0: it would take off %1$s the songs they brought. So the sync stays on this phone. Update the server, then hand it over again.</string>
+    <string name="whats_new_holidays">Happy holidays from Trackhop</string>
+    <string name="whats_new_25_kept_title">Safer when playlists are kept equal</string>
+    <string name="whats_new_25_kept_body">When your own server, or a service that can tell, no longer has a song, Trackhop no longer takes it off your other playlists: the sync says so, and you decide in its preview. A change you make right after a sync is seen by the next one. And many fixes: the app lock asks again after five minutes away, and a sign-in that fails says what to do.</string>
+    <string name="note_gone_from_service">Not removed: %1$d. %2$s no longer has these songs, or can\'t say whether it does, so you may not have taken them out. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
 </resources>

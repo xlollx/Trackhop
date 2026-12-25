@@ -144,6 +144,22 @@ class EncryptedPiecesTest {
         assertTrue(runCatching { platform(Cipher.DECRYPT_MODE, bytes(32), bytes(12), bytes(3), bytes(40)) }.exceptionOrNull() is AEADBadTagException)
     }
 
+    /** Wherever a plain set-up was cut, the same is said of it, while it can still be told for ours: also in what 2.6.0 writes for a sync with the user's own files. */
+    @Test fun aSetUpCutAnywhereIsNotWhole() {
+        val env = ContractEnv()
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("j", "Città", com.xlollx.songport.model.PlaylistRef("spotify", "a", "a"), com.xlollx.songport.model.PlaylistRef("deezer", "b", "b"), mirrorRemovals = true, ownFiles = true))
+        env.store.update { it.copy(ownFiles = mapOf("j" to setOf("x"))) }
+        val text = ConfigBackup.export(env, "test")
+        assertTrue("the removals of such a sync are in the file", "ownFilesRemovals" in text)
+        val file = File(tmp.root, "cut")
+        val told = text.indexOf("trackhop-config") + "trackhop-config".length + 1
+        val wrong = (told until text.length).filter { n ->
+            file.writeText(text.take(n))
+            (runCatching { EncryptedBackup.read(file, tmp.root) }.exceptionOrNull() as? ConfigBackup.Unreadable)?.why != ConfigBackup.Unread.NOT_WHOLE
+        }
+        assertEquals("cut after so many characters of ${text.length}", emptyList<Int>(), wrong)
+    }
+
     /** A file made to keep who reads it busy (a server takes them from its page): each is gone through once, and nothing piles up. */
     @Test(timeout = 20_000) fun aFileMadeToBeSlowIsNot() {
         fun why(text: String) = (runCatching { File(tmp.root, "chosen").let { f -> f.writeText(text); EncryptedBackup.read(f, tmp.root) } }.exceptionOrNull() as ConfigBackup.Unreadable).why

@@ -5981,4 +5981,9 @@
     <string name="to_fix_clear">Wyczyść wyszukiwanie i filtry</string>
     <string name="security_lock_no_screenshots">Po włączeniu nie można też robić zrzutów ekranu Trackhop: ta wersja Androida ukrywa ekrany tylko w ten sposób.</string>
     <string name="tools_make_not_listed">%1$s potwierdził, ale go nie pokazuje</string>
+    <string name="server_handover_own_files">Ta synchronizacja bierze też twoje własne pliki, a twój serwer Trackhop jest starszy niż 2.6.0: usunąłby z %1$s utwory, które z nich pochodzą. Dlatego synchronizacja zostaje na tym telefonie. Zaktualizuj serwer, a potem przekaż ją ponownie.</string>
+    <string name="whats_new_holidays">Miłego świątecznego czasu życzy Trackhop</string>
+    <string name="whats_new_25_kept_title">Bezpieczniej, gdy playlisty mają być takie same</string>
+    <string name="whats_new_25_kept_body">Gdy twój serwer albo serwis, który potrafi to powiedzieć, nie ma już utworu, Trackhop nie usuwa go z twoich innych playlist: synchronizacja o tym informuje, a ty decydujesz w jej podglądzie. Zmianę zrobioną tuż po synchronizacji widzi następna. Do tego wiele poprawek: blokada aplikacji pyta ponownie po pięciu minutach nieobecności, a nieudane logowanie mówi, co zrobić.</string>
+    <string name="note_gone_from_service">Nie usunięto: %1$d. Tych utworów nie ma już w %2$s albo nie da się tego sprawdzić, więc być może nie zostały usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
 </resources>

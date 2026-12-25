@@ -146,6 +146,11 @@ object ServerLink {
                     val pair = HandOver.pair(job, jobs)
                     // A pair is made from its original half; the server makes the reverse one.
                     val main = pair?.first ?: job
+                    // An older server would take off the songs that came from the user's own files: the sync stays here.
+                    if (HandOver.needsOwnFiles(data, main) && !api.knowsOwnFiles()) {
+                        log(ctx, "${job.name}: not handed over, the server does not know the user's own files")
+                        return@withContext Outcome(false, ctx.getString(R.string.server_handover_own_files, com.xlollx.songport.providers.Providers.byId(main.target.provider)?.displayName ?: main.target.provider))
+                    }
                     val there = api.syncs()
                     // Made there by an earlier try whose answer did not arrive: that one is this sync.
                     val earlier = HandOver.serverId(main).takeIf { id -> there.any { it.id == id } }
@@ -154,7 +159,7 @@ object ServerLink {
                         return@withContext Outcome(false, ctx.getString(R.string.server_handover_exists, ctx.getString(R.string.server_title)))
                     }
                     // Asked again, the server answers a sync it has as it is, so a pair found there is read, not made twice.
-                    val made = if (pair == null && earlier != null) ServerSyncs.Made(earlier, null) else api.made(main, plan, pair != null)
+                    val made = if (pair == null && earlier != null) ServerSyncs.Made(earlier, null) else api.made(main, plan, pair != null, data.ownFiles[main.id].orEmpty())
                     val halves = if (pair == null) listOf(job to made.id)
                     else listOf(pair.first to made.id, pair.second to (made.linkedId ?: throw ServerSyncs.Failure(ServerSyncs.Failure.Kind.ODD, "no linked sync")))
                     // The choices made here so far: the server's runs start from them.
@@ -266,6 +271,12 @@ object ServerLink {
                     // Gone there, or a server without the call: the sync comes back without them.
                     if (e.kind != ServerSyncs.Failure.Kind.GONE && e.kind != ServerSyncs.Failure.Kind.OLD) throw e
                 }
+                // The songs the server found for the user's own files meanwhile: held here too, or a run could take one off.
+                val held = try { api.ownFilesHeld(h.serverId) } catch (e: ServerSyncs.Failure) {
+                    if (e.kind != ServerSyncs.Failure.Kind.GONE && e.kind != ServerSyncs.Failure.Kind.OLD) throw e
+                    emptySet()
+                }
+                if (held.isNotEmpty()) Store.get(ctx).let { s -> com.xlollx.songport.sync.OwnFiles.hold(s, half.id, com.xlollx.songport.sync.OwnFiles.held(s, half.id) + held) }
             }
             // The server drops a pair's other half with the one deleted; one already gone is no failure.
             for ((_, h) in halves) api.delete(h.serverId)

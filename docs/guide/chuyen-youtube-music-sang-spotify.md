@@ -30,7 +30,7 @@ tài khoản Trackhop: mọi thứ đều chạy trên điện thoại hoặc m�
    đích là *Spotify* và *create a new playlist*. **Nhiều danh sách cùng lúc:** *Tools → Transfer many
    playlists*.
    Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong *Playlists*, đánh dấu
-   các danh sách phát, chọn Spotify ở *Copy the ticked playlists to* rồi nhấn *Copy*.
+   các danh sách phát, chọn Spotify ở *Copy the ticked playlists to*, đánh dấu *Keep them in sync (daily)* nếu bạn muốn tiếp tục đồng bộ, rồi nhấn *Copy*: việc sao chép bắt đầu ngay, không có bản xem trước.
    Bài hát đã thích, album và nghệ sĩ: tạo một *New sync* riêng cho từng loại. Với khóa Google của riêng bạn, Trackhop chỉ đọc được danh sách phát và bài hát đã thích.
    *Transfer many playlists* dùng lại mục đã có trong *Syncs* của danh sách phát giữa hai dịch vụ này; *New sync* tạo thêm một mục mới.
 4. Chọn **Preview**, chạy đồng bộ, rồi kiểm tra phần **review** để xem có nội dung nào không có trên Spotify.

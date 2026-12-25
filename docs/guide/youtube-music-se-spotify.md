@@ -23,8 +23,7 @@ Trackhop आपकी YouTube Music प्लेलिस्ट और पसं
 1. **Connect YouTube Music** (*Accounts → Add connector → YouTube Music*): Google के पेज पर साइन इन करें।
 2. **Connect Spotify**.
 3. **एक प्लेलिस्ट:** *Syncs → New sync* चुनें, source में *YouTube Music* और प्लेलिस्ट (या *Liked songs*) चुनें, target में *Spotify* और *create a new playlist* चुनें। **एक साथ कई प्लेलिस्ट:** *Tools → Transfer many playlists* चुनें।
-   यह विकल्प Android ऐप में है; Desktop और Docker पर *Playlists* में सेवा खोलें, प्लेलिस्ट पर टिक करें, *Copy the ticked playlists to* में Spotify चुनें और
-   *Copy* दबाएँ।
+   यह विकल्प Android ऐप में है; Desktop और Docker पर *Playlists* में सेवा खोलें, प्लेलिस्ट पर टिक करें, *Copy the ticked playlists to* में Spotify चुनें, आगे भी सिंक चलता रहे इसके लिए *Keep them in sync (daily)* पर टिक करें, और *Copy* दबाएँ: कॉपी बिना प्रीव्यू के तुरंत शुरू हो जाती है।
    पसंदीदा गाने, एल्बम और कलाकार: हर एक के लिए अलग *New sync* बनाएँ। अपनी Google कुंजी के साथ Trackhop सिर्फ़ प्लेलिस्ट और पसंदीदा गाने पढ़ता है।
    *Transfer many playlists* में, जिस प्लेलिस्ट का इन दोनों सेवाओं के बीच सिंक पहले से है, उसका वही सिंक फिर चलता है; *New sync* एक और सिंक बनाता है।
 4. **Preview** करें, सिंक चलाएँ और Spotify में उपलब्ध न होने वाले गानों के लिए **review** देखें।
