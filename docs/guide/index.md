@@ -99,6 +99,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Remove duplicate songs](remove-duplicates-spotify) from a playlist, on any service.
 - [Sort a playlist alphabetically](sort-playlist-alphabetically), by artist, by date added or shuffled, in the app or from a file.
 - [Turn a text list into a playlist](text-list-to-playlist): "Artist - Title" lines to a playlist file, or to a playlist on any service.
+- [Turn a chat into a playlist](chat-to-playlist): the audio files, links and names of an exported Telegram or WhatsApp chat.
 - In your browser, from files: [compare two playlists](/compare), [find and remove duplicates](/duplicates), [merge playlists](/merge), [reorder a playlist](/reorder), [turn a text list into a playlist](/text-to-playlist), [playlist stats](/stats), a [list for Lidarr](/lidarr-list), a ["Listen on any service" button](/button) for your site.
 - [Every music service Trackhop works with](/services) · [What's new](/whats-new).
 - [Greyed-out or missing songs](fix-greyed-out-songs): why it happens, what to do by hand, and how to swap in versions that play.

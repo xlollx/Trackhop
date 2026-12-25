@@ -13,6 +13,7 @@ import com.xlollx.songport.providers.SpotifyProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -145,8 +146,25 @@ class SpotifyContractTest : ContractTest() {
         assertEquals(0L, ts[2].durationMs)
         assertEquals(0L, ts[2].addedAt)
         assertEquals("spotify:episode:ep1", ts[3].uri)
+        // The local file is not among them: beside them, with its place, for a sync to another service.
+        val f = sp.ownFiles("PL").single()
+        assertEquals(1, f.before)
+        assertEquals("spotify:local:Me:Demos:My+demo:180", f.track.uri)
+        assertEquals(listOf("My demo", "Me", "Demos"), listOf(f.track.title, f.track.artistLine, f.track.album))
+        assertEquals(180_000L, f.track.durationMs)
+        assertEquals(emptyList<Any>(), sp.ownFiles("another"))
         assertEquals("USRC10000004", ts[4].isrc)
         assertEquals(LONG, ts[6].title)
+    }
+
+    /** A file is never written: refused before any request, alone or among songs. */
+    @Test fun aLocalFileIsNeverAddedNorRemoved() = runBlocking {
+        val file = com.xlollx.songport.sync.OwnFiles.track("spotify:local:Me:Demos:My+demo:180", "My demo", listOf("Me"), "Demos", 180_000)!!
+        val song = Track(id = id(1), title = "Song", uri = "spotify:track:${id(1)}")
+        assertThrows(ProviderException::class.java) { runBlocking { sp.addTracks(env, "PL", listOf(song, file)) } }
+        assertThrows(ProviderException::class.java) { runBlocking { sp.removeTracks(env, "PL", listOf(file)) } }
+        assertThrows(ProviderException::class.java) { runBlocking { sp.addTracks(env, MusicProvider.LIKED_ID, listOf(file)) } }
+        noMoreRequests()
     }
 
     @Test fun likedSongsPageByFifty() = runBlocking {

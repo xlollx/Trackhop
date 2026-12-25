@@ -46,6 +46,12 @@ A file of any size works: a big Apple Music/iTunes library or playlist file is r
 with its progress, and a library (or a rekordbox collection) then lists its playlists for you to tick,
 each becoming a list of its own. A file cut short is refused, never half read.
 
+**From another Android app** (since 2.6): the backup that InnerTune, OuterTune, Metrolist, ViMusic,
+RiMusic or NewPipe makes of itself opens in the same place. Make it in that app (*Settings › Backup and
+restore* or the like), choose the file as it is, and tick the playlists to take, the liked songs too.
+Each becomes a list of its own, and a sync to YouTube Music uses the very same videos. The backup is
+only read; what you listened to or searched for is not looked at.
+
 Once imported, *Send to a service* turns a list into the source of a new sync, with the first
 service that can make playlists as the target: it is offered right after an import or a pasted list,
 and in each list's ⋮ menu. On Desktop and Docker it is the *Send to a service* link next to each file.

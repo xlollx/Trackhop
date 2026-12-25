@@ -15,6 +15,8 @@ COPY android/yandex android/yandex
 COPY android/bridge/src/main/java android/bridge/src/main/java
 COPY android/app/build.gradle android/app/build.gradle
 COPY android/app/src/main/res android/app/src/main/res
+# The texts of the tools the store builds do not have.
+COPY android/app/src/full/res android/app/src/full/res
 COPY server server
 RUN gradle -p server installDist --no-daemon --quiet
 

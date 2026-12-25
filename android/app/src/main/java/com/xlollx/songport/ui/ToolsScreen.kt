@@ -23,8 +23,10 @@ import androidx.compose.material.icons.Icons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ManageSearch
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CleaningServices
@@ -133,7 +135,11 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     // 1.18 (Features.v2): offered only with the release switch on.
     MATCHES(Icons.Filled.Link, R.string.saved_matches_title, R.string.tools_row_saved_matches, false),
     TWINS(Icons.Filled.FilterNone, R.string.twins_title, R.string.tools_row_twins, true),
-    LISTENED(Icons.Filled.Headphones, R.string.listened_title, R.string.tools_row_listened, false);
+    LISTENED(Icons.Filled.Headphones, R.string.listened_title, R.string.tools_row_listened, false),
+    /** The songs a discussion or any text names ([com.xlollx.songport.sync.SongsInText]), as a File playlist. */
+    TEXT(Icons.AutoMirrored.Filled.ManageSearch, R.string.songs_text_title, R.string.songs_text_row, false),
+    /** Not in the store builds ([NewPipeTool.here]). */
+    NEWPIPE(Icons.Filled.Archive, NewPipeTool.title, NewPipeTool.row, false);
 
     /** Works on the service chosen at the top of the list (Transfer picks its own two). */
     val usesSelectedService: Boolean get() = needsService && this != TRANSFER
@@ -191,6 +197,13 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
         if (!openMatches) return@LaunchedEffect
         open = Tool.MATCHES
         onMatchesOpened()
+    }
+    // A text shared from another app that names songs: the page that lists them.
+    val textAsked by SongsInTextKept.request.collectAsState()
+    LaunchedEffect(textAsked) {
+        if (!textAsked) return@LaunchedEffect
+        SongsInTextKept.request.value = false
+        open = Tool.TEXT
     }
     val hasOneOffs = storeData.jobs.any { it.oneOff }
     val hasServerSync = storeData.syncs.any { com.xlollx.songport.sync.Wanted.isServer(it.target.provider) }
@@ -270,6 +283,8 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
                         Tool.RULES -> RulesPage(local, onNewSync)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
+                        Tool.TEXT -> SongsInTextPage(local, onSendTo)
+                        Tool.NEWPIPE -> NewPipeTool.Page(connected, local)
                         else -> {}
                     }
                 }
@@ -326,6 +341,8 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
             ToolRow(Tool.MAKE, provider) { open = Tool.MAKE }
             ToolRow(Tool.RULES, provider) { open = Tool.RULES }
             ToolRow(Tool.FILES, provider) { open = Tool.FILES }
+            ToolRow(Tool.TEXT, provider) { open = Tool.TEXT }
+            if (NewPipeTool.here) ToolRow(Tool.NEWPIPE, provider) { open = Tool.NEWPIPE }
             // The one-off transfers (a setlist to a playlist): not syncs, kept a week for their review.
             if (hasOneOffs) ToolRow(Tool.RECENT, provider) { open = Tool.RECENT }
             // 1.18 (Features): what Trackhop remembers across all syncs, fixed once for all of them.

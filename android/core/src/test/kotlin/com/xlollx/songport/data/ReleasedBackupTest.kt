@@ -110,6 +110,9 @@ class ReleasedBackupTest {
         // For how long the time machine keeps a playlist's versions, and the playlists by rules (2.6.0): 2.4.6 has neither. A sync from
         // a playlist by rules has a source it does not know: its runs end with an error before anything is written, and remove nothing.
         "data.Settings.historyDays", "data.Settings.ruleLists",
+        // The user's own files in a Spotify playlist (2.6.0): off unless turned on, and in the file only what a sync holds for them.
+        // 2.4.6 leaves the option and its songs out: there such a song is one the source does not list, and an exact copy removes it as any other.
+        "model.SyncJob.ownFiles", "data.StoreData.ownFiles", "data.StoreData.ownFilesTold", "data.ConfigBackup.Snapshot.ownFiles",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin", "sync.RuleList", "sync.RuleList.Order", "sync.RuleInput")

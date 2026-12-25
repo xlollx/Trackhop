@@ -5129,6 +5129,30 @@
     <string name="community_never_arrived">Non è arrivata: nel nostro database non c’è niente di lei. Puoi inviarla di nuovo.</string>
     <string name="community_not_looked">Adesso non è stato possibile cercarla. Riprova più tardi.</string>
     <string name="community_not_kept">Non è stato inviato niente: la chiave che permette di cancellare la segnalazione non si è potuta salvare su questo dispositivo. La memoria è piena?</string>
+    <string name="note_own_files_kept">%1$d brani su %2$s venivano da tuoi file su %3$s, che quella playlist non elenca più. Restano su %2$s: toglili tu da lì se non li vuoi più.</string>
+    <string name="songs_text_title">Brani da un testo</string>
+    <string name="songs_text_row">I brani citati in una discussione, una chat o un articolo, come playlist</string>
+    <string name="songs_text_intro">Incolla il testo di una discussione, una chat o un articolo. Trackhop trova i brani citati: link musicali e nomi scritti come Artista - Titolo.</string>
+    <string name="songs_text_label">Testo</string>
+    <string name="songs_text_find">Trova i brani</string>
+    <string name="songs_text_page_only">Trackhop non apre quella pagina: siti come Reddit non permettono alle app di leggerli senza un accordo. Apri tu la discussione, seleziona e copia il testo, e incollalo qui.</string>
+    <string name="songs_text_none">Nessun brano trovato in questo testo. I nomi sono letti come Artista - Titolo, uno o più per riga.</string>
+    <string name="songs_text_review">Togli la spunta a ciò che non vuoi. Una riga che forse non è un brano resta senza spunta.</string>
+    <string name="songs_text_unread">Link che non è stato possibile leggere: %1$d</string>
+    <string name="songs_text_links">Lettura dei link: %1$d di %2$d</string>
+    <string name="songs_text_ai">Chiedi anche alla tua AI</string>
+    <string name="songs_text_ai_note">Trova anche i brani citati nelle frasi normali. Il testo stesso viene inviato a %1$s, con i nomi e le parole di altre persone che contiene.</string>
+    <string name="songs_text_ai_failed">La tua AI non ha risposto: %1$s</string>
+    <string name="songs_text_save">Salva la lista (%1$d)</string>
+    <string name="songs_text_after">Viene salvata tra le playlist File; da lì va su qualsiasi servizio, con la revisione dei brani non trovati.</string>
+    <string name="songs_text_ai_size">Va in parti di %1$d caratteri, al massimo %2$d. Ogni parte è una richiesta alla tua AI.</string>
+    <string name="songs_text_ai_part">Il testo è lungo: la tua AI ha letto solo i primi %1$d caratteri.</string>
+    <string name="songs_text_cut">Questo testo è molto lungo: ne vengono letti solo i primi %1$d caratteri.</string>
+    <string name="songs_text_waiting">Un altro testo è stato condiviso con Trackhop. Se lo leggi, questa lista va persa.</string>
+    <string name="songs_text_waiting_read">Leggi il nuovo testo</string>
+    <string name="editor_own_files">Anche i tuoi file</string>
+    <string name="editor_own_files_desc">Una playlist di Spotify può contenere tuoi file audio (file locali). Trackhop cerca quei brani su %1$s, per titolo, artista e album, e aggiunge quelli che trova. I file non vengono mai inviati né modificati.</string>
+    <string name="note_own_files_off">Tuoi file nella playlist su %2$s: %1$d, lasciati fuori come prima. Per cercare quei brani su %3$s, attiva «Anche i tuoi file» nelle opzioni di questa sync.</string>
     <!-- The playlist time machine (sync/TimeMachine) and playlists by rules (sync/RuleList). -->
     <string name="time_machine_title">Macchina del tempo delle playlist</string>
     <string name="time_machine_line">Com’era una playlist, e la via del ritorno</string>
@@ -5259,6 +5283,15 @@
     <string name="removal_still_listed">%1$s li elenca ancora</string>
     <string name="time_machine_order_off">l’ordine che aveva: i brani tornati sono in fondo</string>
     <string name="time_machine_changed">Dopo l’apertura di questa pagina sono entrati o usciti altri brani. Guarda di nuovo, poi scegli.</string>
+    <string name="songs_chat_open">Apri una chat esportata</string>
+    <string name="songs_chat_how">Telegram Desktop: apri la chat, poi ⋮, Esporta cronologia chat, con il formato JSON (leggibile da una macchina); foto e file non servono. Crea result.json. WhatsApp: nel menu della chat, Esporta chat, senza media.</string>
+    <string name="songs_chat_private">Il file viene letto una volta e non conservato. Se ne prende solo ciò che indica un brano: file audio, link a un brano, nomi scritti come Artista - Titolo. Gli altri messaggi e i nomi delle persone non vengono mostrati, conservati né inviati, e non si chiede a nessuna AI.</string>
+    <string name="songs_chat_reading">Messaggi letti: %1$d</string>
+    <string name="songs_chat_found">Messaggi letti: %1$d. Brani inviati come file audio: %2$d, come link: %3$d, scritti come Artista - Titolo: %4$d. Nell\'ordine della chat.</string>
+    <string name="songs_chat_chats">Chat in questo file: %1$d. Sono elencati i brani di tutte; per averne una sola, esporta solo quella.</string>
+    <string name="songs_chat_not">Trackhop non riesce a leggere una chat in questo file. Da Telegram Desktop serve il formato JSON (result.json), non HTML; da WhatsApp, il file .txt o lo .zip che lo contiene.</string>
+    <string name="songs_chat_none">Nessun brano trovato in questa chat: nessun file audio con un nome, nessun link a un brano, nessuna riga scritta come Artista - Titolo.</string>
+    <string name="songs_chat_cut">Questa chat cita moltissimi brani: sono elencati solo i primi %1$d.</string>
     <string name="error_undo_only_copied_from">Questi brani non si possono rimettere: questa sync multipla copia solo da %1$s e lì non scrive nulla. Aggiungili lì tu.</string>
     <string name="note_removals_wait_listing">Non tolti per ora: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero mancare solo dalla sua risposta. Se mancano ancora in una sync successiva, vengono tolti; per toglierli ora, apri l\'anteprima e conferma.</string>
     <string name="note_multi_exact_unconfirmed">Non ancora tolti, brani su %2$s che la sync multipla non ha: %1$d. Questa playlist è ora una copia esatta, quindi verrebbero tolti: apri l\'anteprima per vederli e conferma.</string>
@@ -5380,4 +5413,7 @@
     <string name="merge_keep_done">Trackhop sta creando “%1$s” da %2$d playlist e la terrà aggiornata (%3$s): ogni quanto lo cambi nella sua sync, quali playlist in Strumenti › %4$s.</string>
     <string name="merge_keep_no_removals">%1$s non permette alle app di togliere brani da una playlist, quindi lì la nuova può solo tenerli tutti.</string>
     <string name="merge_keep_two">Scegli almeno due playlist da unire.</string>
+    <string name="library_backup_unknown">Questo file è un database o uno zip, ma Trackhop non ci trova playlist. Non è stato aggiunto nulla.</string>
+    <string name="library_backup_damaged">Questo backup è danneggiato o incompleto, quindi non è stato aggiunto nulla. Esportalo di nuovo.</string>
+    <string name="library_backup_large">Questo backup è troppo grande per questo dispositivo. Non è stato aggiunto nulla.</string>
 </resources>

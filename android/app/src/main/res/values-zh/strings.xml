@@ -4968,6 +4968,30 @@
     <string name="community_never_arrived">它没有送达：我们的数据库中没有它的任何内容。你可以再次发送。</string>
     <string name="community_not_looked">现在无法查找。请稍后再试。</string>
     <string name="community_not_kept">未发送任何内容：用于删除报告的密钥无法保存到这台设备上。存储空间是否已满？</string>
+    <string name="note_own_files_kept">%2$s 上有 %1$d 首歌曲来自你在 %3$s 上的自有文件，而该播放列表已不再列出这些文件。它们会保留在 %2$s 上：如果不想要了，请自行在那里移除。</string>
+    <string name="songs_text_title">从文本中找歌曲</string>
+    <string name="songs_text_row">把讨论、聊天或文章里提到的歌曲做成歌单</string>
+    <string name="songs_text_intro">粘贴讨论、聊天或文章的文本。Trackhop 会找出其中的歌曲：音乐链接，以及写成“艺人 - 歌名”的名称。</string>
+    <string name="songs_text_label">文本</string>
+    <string name="songs_text_find">查找歌曲</string>
+    <string name="songs_text_page_only">Trackhop 不会打开该页面：Reddit 等网站不允许应用在没有协议的情况下读取内容。请自行打开讨论，选中并复制其文本，然后粘贴到这里。</string>
+    <string name="songs_text_none">此文本中未找到歌曲。名称按“艺人 - 歌名”读取，每行一个或多个。</string>
+    <string name="songs_text_review">取消勾选不需要的内容。可能不是歌曲的行默认不勾选。</string>
+    <string name="songs_text_unread">无法读取的链接：%1$d</string>
+    <string name="songs_text_links">正在读取链接：%1$d / %2$d</string>
+    <string name="songs_text_ai">同时询问你的 AI</string>
+    <string name="songs_text_ai_note">它也能找出普通句子里提到的歌曲。文本本身会发送给 %1$s，包括其中其他人的名字和话语。</string>
+    <string name="songs_text_ai_failed">你的 AI 没有回应：%1$s</string>
+    <string name="songs_text_save">保存列表（%1$d）</string>
+    <string name="songs_text_after">它会保存在你的文件歌单中；之后可发送到任意服务，并可检查未找到的歌曲。</string>
+    <string name="songs_text_ai_size">文本按每段 %1$d 个字符发送，最多 %2$d 段。每段是对你的 AI 的一次请求。</string>
+    <string name="songs_text_ai_part">文本较长：你的 AI 只读取了前 %1$d 个字符。</string>
+    <string name="songs_text_cut">这段文本非常长：只读取前 %1$d 个字符。</string>
+    <string name="songs_text_waiting">又有一段文本分享到了 Trackhop。读取它会丢弃这份列表。</string>
+    <string name="songs_text_waiting_read">读取新文本</string>
+    <string name="editor_own_files">也包括你自己的文件</string>
+    <string name="editor_own_files_desc">Spotify 播放列表里可以有你自己的音频文件（本地文件）。Trackhop 会按标题、艺人和专辑在 %1$s 上搜索这些歌曲，并添加找到的。文件本身绝不会被发送或更改。</string>
+    <string name="note_own_files_off">%2$s 播放列表中你自己的文件：%1$d 个，和以前一样未包含。要在 %3$s 上查找这些歌曲，请在此同步的选项中开启“也包括你自己的文件”。</string>
     <!-- The playlist time machine (sync/TimeMachine) and playlists by rules (sync/RuleList). -->
     <string name="time_machine_title">歌单时光机</string>
     <string name="time_machine_line">看看歌单以前的样子，并恢复它</string>
@@ -5098,6 +5122,15 @@
     <string name="removal_still_listed">%1$s 仍然列出它们</string>
     <string name="time_machine_order_off">原来的顺序：放回的歌曲在末尾</string>
     <string name="time_machine_changed">打开此页面后，又有其他歌曲加入或移出。请重新查看后再选择。</string>
+    <string name="songs_chat_open">打开导出的聊天</string>
+    <string name="songs_chat_how">Telegram Desktop：打开聊天，点击 ⋮，选择“导出聊天记录”，格式选 JSON（机器可读）；不需要照片和文件。会生成 result.json。WhatsApp：在聊天菜单中选择“导出聊天”，不含媒体。</string>
+    <string name="songs_chat_private">文件只读取一次，不会保留。只从中取出指明歌曲的内容：音频文件、歌曲链接、写成“歌手 - 歌名”的行。其他消息和人名不会显示、保留或发送，也不会询问任何 AI。</string>
+    <string name="songs_chat_reading">已读取消息：%1$d</string>
+    <string name="songs_chat_found">已读取消息：%1$d。以音频文件发送的歌曲：%2$d，链接：%3$d，写成“歌手 - 歌名”的：%4$d。按聊天中的顺序排列。</string>
+    <string name="songs_chat_chats">此文件中的聊天数：%1$d。已列出所有聊天中的歌曲；如只需一个聊天，请只导出那一个。</string>
+    <string name="songs_chat_not">Trackhop 无法从此文件中读取聊天。Telegram Desktop 需要 JSON 格式（result.json），而不是 HTML；WhatsApp 需要 .txt 文件或包含它的 .zip。</string>
+    <string name="songs_chat_none">在此聊天中没有找到歌曲：没有带名称的音频文件、歌曲链接，也没有写成“歌手 - 歌名”的行。</string>
+    <string name="songs_chat_cut">此聊天中的歌曲非常多：只列出前 %1$d 首。</string>
     <string name="error_undo_only_copied_from">这些歌曲无法放回：这个多目标同步只从 %1$s 复制，不会在那里写入任何内容。请自行在那里添加。</string>
     <string name="note_removals_wait_listing">暂未移除：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些歌可能只是没有出现在这次的结果里。如果之后同步时仍然没有，就会移除；要现在移除，请打开预览并确认。</string>
     <string name="note_multi_exact_unconfirmed">%2$s 上有而多目标同步中没有的歌曲（尚未移除）：%1$d 首。这个播放列表现在设为“完全一致”，这些歌会被移除：请打开预览查看并确认。</string>
@@ -5216,4 +5249,7 @@
     <string name="merge_keep_done">Trackhop 正在用 %2$d 个歌单创建“%1$s”，并会保持更新（%3$s）：频率可在它的同步中更改，歌单可在“工具 › %4$s”中更改。</string>
     <string name="merge_keep_no_removals">%1$s 不允许应用从歌单中移除歌曲，因此新歌单在那里只能保留所有歌曲。</string>
     <string name="merge_keep_two">请至少选择两个要合并的歌单。</string>
+    <string name="library_backup_unknown">此文件是数据库或 zip，但 Trackhop 在其中找不到播放列表。未添加任何内容。</string>
+    <string name="library_backup_damaged">此备份已损坏或不完整，因此未添加任何内容。请重新导出。</string>
+    <string name="library_backup_large">此备份对这台设备来说太大。未添加任何内容。</string>
 </resources>

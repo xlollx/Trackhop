@@ -148,8 +148,6 @@ internal var goneLookupsPerRun = 30
 fun answeredShort(declared: Int, listed: Int): Boolean = declared - listed > maxOf(2, declared / 50)
 /** Above this many tracks the order step is skipped: too many single moves for one run. */
 private const val MAX_REORDER = 1500
-/** Hosts of the short links music apps put in their share text. */
-private val SHORT_LINK_HOSTS = setOf("amzn.to", "amzn.eu", "a.co", "spotify.link", "spoti.fi", "apple.co", "deezer.page.link", "link.deezer.com", "tidal.link")
 
 class SyncEngine(
     private val env: Env,
@@ -257,6 +255,7 @@ class SyncEngine(
         .let { if (job.starsOnly) it + "starsOnly" else it }
         // Added only when on, so the key of every other sync stays what it was.
         .let { if (job.policy.explicitOnly) it + "explicitOnly" else it }
+        .let { if (OwnFiles.on(store, job)) it + "ownFiles" else it }
         .let { k -> Blocklist.signature(Blocklist.entriesFor(store.data.settings, job)).let { b -> if (b != 0) k + "blocklist:$b" else k } }
         .let { k -> store.data.settings.let { if (Blocklist.aiFor(it, job)) k + "aiArtists:${AiArtists.current.updated}:${it.aiNotAi.hashCode()}" else k } }
         .hashCode().let { if (it == 0) 1 else it }
@@ -901,7 +900,15 @@ class SyncEngine(
         // it) must stop the sync with its name, not feed a ghost. One list call per side, per run.
         val srcDeclared = checkStillThere(src, srcPlaylistId, job.source.playlistName, isSource = true)
         val dstDeclared = job.target.playlistId?.let { checkStillThere(dst, it, job.target.playlistName, isSource = false) } ?: -1
-        var allSource = listing(job, src, interactive, onWait) { patient(onProgress, src) { src.tracks(env, srcPlaylistId) } }
+        // The user's own files in the playlist (Spotify's local files) are songs to look for on another
+        // service. Never into the same one: it takes none, and its catalogue's song is not the user's file.
+        // Only in a sync told to: left out, the listing and its counts are what they always were.
+        val couldTake = FileStore.service(src.id) != FileStore.service(dst.id) && MusicProvider.libraryKind(job.target.playlistId) == null
+        val takesFiles = couldTake && OwnFiles.on(store, job)
+        fun withFiles(listed: List<Track>) = if (takesFiles) OwnFiles.among(listed, src.ownFiles(srcPlaylistId)) else listed
+        var allSource = listing(job, src, interactive, onWait) { patient(onProgress, src) { withFiles(src.tracks(env, srcPlaylistId)) } }
+        // Liked songs: a file is among the entries skipped, which are counted beside the listed ones.
+        fun listedNow() = if (srcPlaylistId == MusicProvider.LIKED_ID) allSource.count { !OwnFiles.isOwn(it.id) } else allSource.size
         // A sync that removes (mirror): a source that answers well with fewer tracks than the service
         // itself counts for the playlist (a page it did not send) would have every track it left out
         // taken off the target. Read once more; still short, the removals of this run do not happen
@@ -928,15 +935,15 @@ class SyncEngine(
             val likes = likes()
             val declared = likes ?: declaredCount(src, srcPlaylistId, srcDeclared)
             srcCounted = declared
-            if (answeredShort(declared, allSource.size) && !(linked && gapLasts(declared - allSource.size))) {
-                env.log("engine", "${job.name}: ${src.displayName} gave ${allSource.size} of the $declared tracks it counts: reading it again")
+            if (answeredShort(declared, listedNow()) && !(linked && gapLasts(declared - listedNow()))) {
+                env.log("engine", "${job.name}: ${src.displayName} gave ${listedNow()} of the $declared tracks it counts: reading it again")
                 kotlinx.coroutines.delay(shrinkRereadMs)
-                val again = listing(job, src, interactive, onWait) { patient(onProgress, src) { withContext(MusicProvider.FreshRead) { src.tracks(env, srcPlaylistId) } } }
+                val again = listing(job, src, interactive, onWait) { patient(onProgress, src) { withContext(MusicProvider.FreshRead) { withFiles(src.tracks(env, srcPlaylistId)) } } }
                 // The count may have changed meanwhile (a track taken out by the person): asked again too.
                 val declaredNow = likes() ?: runCatching { if (linked) src.playlistInfo(env, srcPlaylistId).trackCount else src.playlists(env).firstOrNull { it.id == srcPlaylistId }?.trackCount }.getOrNull()?.takeIf { it >= 0 } ?: declared
                 if (again.size >= allSource.size || again.size >= declaredNow) allSource = again
                 srcCounted = declaredNow
-                if (!linked && answeredShort(declaredNow, allSource.size)) { sourceShortOf = declaredNow; shortHolds = likes != null }
+                if (!linked && answeredShort(declaredNow, listedNow())) { sourceShortOf = declaredNow; shortHolds = likes != null }
             }
             // The same for a listing the connector itself knows short ([MusicProvider.leftOut]: rows of
             // a page it could not read, a page that came back empty in the middle). To the row: each
@@ -950,10 +957,10 @@ class SyncEngine(
         }
         notes += src.readNotes(env, given)
         // How the playlist is now, for the time machine: a listing known to be short is not.
-        if (!interactive && sourceShortOf == 0 && src.leftOut(srcPlaylistId) == 0 && !answeredShort(srcDeclared - src.unlisted(srcPlaylistId), allSource.size)) {
+        if (!interactive && sourceShortOf == 0 && src.leftOut(srcPlaylistId) == 0 && !answeredShort(srcDeclared - src.unlisted(srcPlaylistId), allSource.count { !OwnFiles.isOwn(it.id) })) {
             PlaylistHistory.record(env, src, srcPlaylistId, job.source.playlistName, allSource)
         }
-        var gap = if (srcCounted < 0) -1 else (srcCounted - allSource.size).coerceAtLeast(0)
+        var gap = if (srcCounted < 0) -1 else (srcCounted - listedNow()).coerceAtLeast(0)
         // Ignored in this sync, or declared absent from this destination service by any sync.
         val ignoredIds = job.ignoredSourceIds.toHashSet()
         // Verso "album salvati" o "artisti seguiti" (anche da un file) si cercano album o artisti, non brani.
@@ -1012,6 +1019,12 @@ class SyncEngine(
         if (dst.serviceId == LocalFilesProvider.serviceId) notes += str("note_file_target")
         // Fewer songs than the person sees liked there: said, or it looks like a fault.
         src.notSongs(env, srcPlaylistId).let { if (it > 0) notes += str("note_likes_not_songs", it) }
+        // The files are there and this sync leaves them out: said once, with where to ask for them.
+        val filesLeft = if (takesFiles || !couldTake || job.oneOff || job.id in store.data.ownFilesTold || !OwnFiles.offered(src.id, dst.id, job.linkedJobId != null)) 0 else src.ownFiles(srcPlaylistId).size
+        if (filesLeft > 0) {
+            notes += str("note_own_files_off", filesLeft, src.displayName, dst.displayName)
+            if (!interactive) store.update { it.copy(ownFilesTold = it.ownFilesTold + job.id) }
+        }
 
         onProgress(Progress(Progress.Step.FETCH_TARGET))
         // A playlist created a moment ago is empty: skip the fetch (saves quota, and YouTube's Data API
@@ -1028,6 +1041,10 @@ class SyncEngine(
         val targetEmptied = shrunkFrom > 0 && check.libraryChanged
         val dstById = dstTracks.associateBy { it.id }
         val index = Matcher.TrackIndex(dstTracks)
+        // The user's own files on the target (Spotify): there, never written, never taken off.
+        val dstFiles = if (targetCreated || !couldTake) emptyList() else dst.ownFiles(targetId).map { it.track }
+        val dstFileIds = dstFiles.mapTo(HashSet()) { it.id }
+        val srcFileIds = if (couldTake) src.ownFiles(srcPlaylistId).mapTo(HashSet()) { it.track.id } else emptySet()
         // "Only clean" / "Only explicit" decides what is added, not what counts as already there:
         // a song on the target in the other version is present, as before (nothing is removed for it).
         val matchPolicy = job.policy.on(dst).copy(explicitOnly = false)
@@ -1043,7 +1060,7 @@ class SyncEngine(
             // ids (a personal server's library scanned again). The state says nothing any more and
             // this run notes a new one, as a first run does.
             val known = st.links.keys + st.links.values
-            val renumbered = listOf(allSource, dstTracks).any { side -> side.isNotEmpty() && side.none { it.id in known } }
+            val renumbered = listOf(allSource, if (takesFiles) dstTracks + dstFiles else dstTracks).any { side -> side.isNotEmpty() && side.none { it.id in known } }
             if (renumbered && st.links.isNotEmpty()) env.log("engine", "${job.name}: one side lists none of the tracks of the last two-way state: starting from a new one")
             !renumbered || st.links.isEmpty()
         }
@@ -1103,9 +1120,9 @@ class SyncEngine(
             // they are planned): where it grows on every run, none would ever be made.
             val srcOwn = if (linked) -1 else srcDeclared
             val counts = listOf(
-                srcLikes?.let { Triple(src, it.total, allSource.size + it.skipped.size) }
-                    ?: Triple(src, counted(src, srcPlaylistId, srcOwn, allSource.size), allSource.size),
-                dstLikes?.let { Triple(dst, it.total, dstTracks.size + it.skipped.size) } ?: Triple(dst, counted(dst, targetId, dstDeclared, dstTracks.size), dstTracks.size),
+                srcLikes?.let { Triple(src, it.total, listedNow() + it.skipped.size) }
+                    ?: Triple(src, counted(src, srcPlaylistId, srcOwn, listedNow()), listedNow()),
+                dstLikes?.let { Triple(dst, it.total, dstTracks.size + it.skipped.size) } ?: (dstTracks.size + if (targetId == MusicProvider.LIKED_ID || !takesFiles) 0 else dstFiles.size).let { Triple(dst, counted(dst, targetId, dstDeclared, it), it) },
             )
             counts.filterIndexed { i, _ -> !bySong || (i == 0) != toHub }.firstOrNull { (_, declared, listed) -> declared > listed }?.let { (p, declared, listed) ->
                 listedShort = str("note_two_way_listed_short", p.displayName, listed, declared)
@@ -1117,13 +1134,15 @@ class SyncEngine(
             givesShort = !linked && answeredShort(declared, listed)
             memberGap = (if (toHub) counts.first() else counts.last()).let { (_, all, there) -> if (all < 0) -1 else (all - there).coerceAtLeast(0) }
         }
-        val srcUnseen = unseen(job.source, srcPlaylistId, job.linkedJobId?.let { store.lastWrites(it) }) { it in allSourceIds || it in srcSkipped }
-        val dstUnseen = unseen(job.target, targetId, store.lastWrites(job.id)) { it in dstById || it in dstSkipped }
+        val srcUnseen = unseen(job.source, srcPlaylistId, job.linkedJobId?.let { store.lastWrites(it) }) { it in allSourceIds || it in srcFileIds || it in srcSkipped }
+        val dstUnseen = unseen(job.target, targetId, store.lastWrites(job.id)) { it in dstById || it in dstFileIds || it in dstSkipped }
         // The songs of the pair that the member's playlist hides, with those that may be.
         val hiddenBefore = pair?.hidden ?: HiddenSongs()
         val nowhere = if (bySong) member.first.stillCounted(member.second) else emptyList()
         val hidden = if (!pairOn) hiddenBefore else {
-            val listed = if (toHub) allSourceIds else dstById.keys
+            // The user's own files of the pair that are there, too: also when this run does not take them, they have not left the playlist.
+            val listed = if (toHub) allSourceIds + srcFileIds.filter { it in linkedFromSrc }
+                else dstById.keys + if (takesFiles) dstFileIds else dstFileIds.filter { it in linkedFromDst }
             val late = if (toHub) srcUnseen else dstUnseen
             val shared = links.map { (s, d) -> if (toHub) s to d else d to s }
             // One that is there under another id is not missing.
@@ -1200,7 +1219,10 @@ class SyncEngine(
             if (holder == null || direct || sameSong(holder, s)) { holders.putIfAbsent(song.id, s); return true }
             val mine = chosen(s); val theirs = chosen(holder)
             if (mine && theirs) return true
-            if (!mine && (theirs || Matcher.score(holder, song, matchPolicy) >= Matcher.score(s, song, matchPolicy))) { contested += s to song; return false }
+            // One of the user's own files never takes a song from a track of the catalogue.
+            val fileLoses = OwnFiles.isOwn(s.id) && !OwnFiles.isOwn(holder.id)
+            val fileYields = OwnFiles.isOwn(holder.id) && !OwnFiles.isOwn(s.id)
+            if (!mine && (theirs || fileLoses || !fileYields && Matcher.score(holder, song, matchPolicy) >= Matcher.score(s, song, matchPolicy))) { contested += s to song; return false }
             release(holder)
             contested += holder to song
             holders[song.id] = s
@@ -1302,6 +1324,16 @@ class SyncEngine(
             }
             return best
         }
+        // A song that came from one of the user's own files on the target (a match saved the other way), or
+        // in a two-way pair one that a file there is by its names: on the target already, as that file.
+        val fileByMatch by lazy {
+            val back = FileStore.matchTarget(src.id, srcPlaylistId)
+            dstFiles.mapNotNull { f -> store.cachedMatch(dst.id, f.id, back)?.let { it to f } }.toMap()
+        }
+        val fileIndex by lazy { Matcher.TrackIndex(dstFiles) }
+        // Turned off after it was on: the songs the other half took from the files are still theirs.
+        val fromFilesThere = job.linkedJobId?.let { OwnFiles.held(store, it) }.orEmpty()
+        fun fileFor(s: Track): Track? = if (dstFiles.isEmpty()) null else fileByMatch[s.id] ?: if (job.linkedJobId != null && (takesFiles || s.id in fromFilesThere)) fileIndex.best(s, policy = matchPolicy) else null
         // 1) brani gia' presenti nella destinazione
         for (s in srcTracks) {
             val key = FileStore.cacheKey(src.id, s.id, dstKey)
@@ -1323,7 +1355,7 @@ class SyncEngine(
             // The song the user chose for the same names under an old id comes before what the names find alone.
             val found = cachedId?.let { dstById[it] } ?: (if (direct) dstById[s.id] else null) ?: sharedChoice(s, key) ?: decidedRelink(s) ?: index.best(s, policy = matchPolicy)
             // The other half of the pair matched these two and the target still lists its one: present.
-            val linked = if (found == null) linkedFromSrc[s.id]?.let { l -> l.firstOrNull { it in dstById } ?: l.firstOrNull { it in dstSkipped } } else null
+            val linked = if (found == null) linkedFromSrc[s.id]?.let { l -> l.firstOrNull { it in dstById } ?: l.firstOrNull { it in dstSkipped || it in dstFileIds } } ?: fileFor(s)?.id else null
             if (found != null && !claim(s, found)) continue
             if (found != null) {
                 matchedDstIds += found.id
@@ -1579,6 +1611,14 @@ class SyncEngine(
             env.log("engine", "${job.name}: ${unlistedAfterAdd.size} ${tracksWord(unlistedAfterAdd.size)} added before but not shown by ${dst.displayName}: ${named(unlistedAfterAdd.values)}")
         }
 
+        // The target's songs this sync holds for the user's own files alone, for the runs to come: those of
+        // before still there, and those of this one, without any a track of the catalogue is matched to.
+        val heldForFiles = OwnFiles.held(store, job.id)
+        if (!interactive && (heldForFiles.isNotEmpty() || allSource.any { OwnFiles.isOwn(it.id) })) {
+            val (files, tracks) = (presentLinks.toList() + addingLinks.toList()).partition { OwnFiles.isOwn(it.first) }
+            OwnFiles.hold(store, job.id, heldForFiles.filterTo(HashSet()) { it in dstById } + files.map { it.second } - tracks.map { it.second }.toSet())
+        }
+
         // Missing from the source while its gap is not one to trust (see below), and those of them left on the target for that: for the next run to know.
         // A pair's gap stopped every removal before 2.5.0: nothing says that it was there already.
         var gapTrusted = if (bySong) gap <= 0 || gapBefore?.lasts(gap) == true else gapLasts(gap)
@@ -1636,6 +1676,14 @@ class SyncEngine(
                 unmatchedOnTarget.mapNotNull { d -> d.id.takeIf { it in copies } }.toSet()
             }
             if (unwritten.isNotEmpty()) env.log("engine", "${job.name}: ${unwritten.size} ${tracksWord(unwritten.size)} missing on ${src.displayName} since its playlist was left short, not removed from ${dst.displayName}")
+            // The songs the user's own files put there, whose file the source no longer lists: a file is
+            // never the cause of a removal (it may be out of reach, or listed another way). They stay, said so.
+            val fromFiles = unmatchedOnTarget.filter { d -> d.id in heldForFiles || formerSources[d.id].orEmpty().let { b -> b.isNotEmpty() && b.all(OwnFiles::isOwn) } }.mapTo(HashSet()) { it.id }
+            // Only where this run could remove at all.
+            if (fromFiles.isNotEmpty() && dst.canRemoveTracks && sharing.isEmpty() && (pairOn || !paired)) {
+                notes += str("note_own_files_kept", fromFiles.size, dst.displayName, src.displayName)
+                env.log("engine", "${job.name}: ${fromFiles.size} ${tracksWord(fromFiles.size)} that came from the user's own files on ${src.displayName}, no longer listed there, not removed from ${dst.displayName}: ${named(dstTracks.filter { it.id in fromFiles })}")
+            }
             // Songs the source could not judge (a playlist by rules: no year, no genre): nobody said they should go.
             val unsaid = src.undecided(given).let { open ->
                 if (open.isEmpty()) emptySet() else {
@@ -1645,7 +1693,7 @@ class SyncEngine(
                 }
             }
             if (unsaid.isNotEmpty()) notes += str("rules_note_kept", unsaid.size, dst.displayName)
-            val stays = keptBefore + back.map { it.id } + unwritten + unsaid
+            val stays = keptBefore + back.map { it.id } + unwritten + fromFiles + unsaid
             // A target song like a source track this run did not find, or is unsure of (the same song
             // under another id, an edition the search no longer gives: the owner's log, 12/12), is not
             // taken off for it. One not found is asked about in the review as that track's match (OK
@@ -1724,18 +1772,18 @@ class SyncEngine(
                 if (gap > 0 && (open.isNotEmpty() || hiddenBefore.songs.any { (id, m) -> (m.why == HiddenSongs.Why.OPEN || m.why == HiddenSongs.Why.SETTLED) && id in allSourceIds })) gapTrusted = false
             }
             if ((!pairOn || linked || bySong) && sourceShortOf == 0 && !gapTrusted && extra.isNotEmpty()) {
-                val seen = gapBefore?.waited(gap, answeredShort(srcCounted, allSource.size), clock()).orEmpty()
+                val seen = gapBefore?.waited(gap, answeredShort(srcCounted, listedNow()), clock()).orEmpty()
                 // Those in doubt for good are part of the gap by now; those still open keep it from being taken for a lasting one.
                 gapMissing = extra.map { it.id }.filterNotTo(HashSet()) { id -> id in doubt && linkedFromDst[id].orEmpty().none { hidden.songs[it]?.why == HiddenSongs.Why.OPEN } }
                 gapWaits = gapMissing.filterTo(HashSet()) { it !in seen || it in doubt }
                 waits = gapWaits - doubt
-                if (waits.isNotEmpty()) waitsWhy += str("note_removals_wait_listing", waits.size, src.displayName, allSource.size, srcCounted)
+                if (waits.isNotEmpty()) waitsWhy += str("note_removals_wait_listing", waits.size, src.displayName, listedNow(), srcCounted)
             }
             if (doubt.isNotEmpty()) {
                 waits = waits + doubt
                 // Said by the run that finds them, and in every preview, as that is where the user can let them go.
                 fun said(why: HiddenSongs.Why) = !interactive && hidden.songs.values.none { it.why == why && !it.told }
-                if (doubt.size > left.size) str("note_multi_hidden", doubt.size - left.size, src.displayName, allSource.size, srcCounted).let {
+                if (doubt.size > left.size) str("note_multi_hidden", doubt.size - left.size, src.displayName, listedNow(), srcCounted).let {
                     if (!said(HiddenSongs.Why.OPEN)) waitsWhy += it else if (hidden.songs.values.any { m -> m.why == HiddenSongs.Why.OPEN }) stillWhy = it
                 }
                 if (left.isNotEmpty() && !said(HiddenSongs.Why.GONE)) waitsWhy += str("note_multi_hidden_gone", left.size, src.displayName)
@@ -1769,7 +1817,7 @@ class SyncEngine(
             // still offers it (see goneLikes). Only where this run could remove at all.
             var unconfirmed = extra.size
             if (pairOn && srcPlaylistId == MusicProvider.LIKED_ID && extra.isNotEmpty() && listedShort == null && interrupted == null &&
-                dst.canRemoveTracks && sharing.isEmpty() && !MusicProvider.hidesLikes(src, srcPlaylistId) && srcTracks.isNotEmpty()) {
+                dst.canRemoveTracks && sharing.isEmpty() && !MusicProvider.hidesLikes(src, srcPlaylistId) && !srcTracks.all { OwnFiles.isOwn(it.id) }) {
                 // An entry counted with no id could be any of the gone songs: then none is confirmed.
                 val counted = srcLikes != null && srcLikes.skipped.none { it.id.isBlank() }
                 val checked = goneLikes(job, src, dst, listedId, extra, { d -> linkedFromDst[d.id].orEmpty().filter { it !in allSourceIds } }, srcSkipped, counted)
@@ -1806,7 +1854,8 @@ class SyncEngine(
                 listedShort != null -> notes += listedShort!!
                 !dst.canRemoveTracks -> if (extra.isNotEmpty()) notes += str("note_no_removals", dst.displayName, extra.size)
                 // Origine vuota: quasi certamente un errore, non svuotiamo la destinazione.
-                srcTracks.isEmpty() -> notes += str("error_source_empty")
+                // The user's own files alone are no more: before them, such a playlist listed nothing.
+                srcTracks.all { OwnFiles.isOwn(it.id) } -> notes += str("error_source_empty")
                 // The source answered with fewer tracks than it counts, twice: the ones it left out would
                 // be removed. The preview says it and asks; a run stops here, before anything is written (or only
                 // holds them, see shortHolds), unless the person saw these removals in the preview and confirmed them.
@@ -1929,9 +1978,9 @@ class SyncEngine(
             // addedSince) is no longer the pair's: it is an addition, and its old link goes.
             kept = links.filter { (s, d) ->
                 val onSource = s in allSourceIds
-                val onTarget = d in dstById
+                val onTarget = d in dstById || d in dstFileIds
                 (onSource && onTarget) || (onSource && !onTarget && !allSource.any { it.id == s && addedSince(it) }) ||
-                    (onTarget && !onSource && !addedSince(dstById.getValue(d))) ||
+                    (onTarget && !onSource && dstById[d]?.let { addedSince(it) } != true) ||
                     // Removed from the others while its page was missing here: listed again, it is to go, and is no new song. With its entry gone from here too, it is.
                     (!onSource && !onTarget && hidden.why(if (toHub) s else d, clock()).let { it != null && it != HiddenSongs.Why.GONE })
             } + stayed.toList(),
@@ -1942,7 +1991,7 @@ class SyncEngine(
             givesBut = if (interrupted == null) givesBut else -1, givesShort = givesShort,
             held = held,
             unseenSource = srcUnseen,
-            seenTarget = dstById.keys + dstSkipped + linkedFromDst.keys.filterNot { it in dstUnseen },
+            seenTarget = dstById.keys + dstFileIds + dstSkipped + linkedFromDst.keys.filterNot { it in dstUnseen },
         )
         if (twoWay != null && twoWay.first && twoWay.complete) notes += str("note_two_way_started")
         // Copying ratings: each rated source song with the target track it matches, listed or about to be added.
@@ -4065,7 +4114,7 @@ class SyncEngine(
             val t = runCatching { dst.track(env, id) }.getOrNull()
             return TargetSearch(listOf(hit(t ?: dst.rehydrate(Track(id = id, title = str("link_track_unknown"), album = id)), TargetSearch.Kind.SONG)))
         }
-        (TrackLinks.parse(query) ?: resolveShortLink(query)?.let { TrackLinks.parse(it) })?.let { ref0 ->
+        (TrackLinks.parse(query) ?: TrackLinks.followShort(query)?.let { TrackLinks.parse(it) })?.let { ref0 ->
             // A song's link on an album or artist row (saved albums, followed artists): the song is
             // not what goes there, its album or its artist is. They are looked up by name on the
             // target; adding the song's own id as an album failed on the service (YouTube Music: 400).
@@ -4140,20 +4189,6 @@ class SyncEngine(
             else -> 2
         }
         return TargetSearch(hits.sortedWith(compareBy<TargetSearch.Hit> { group(it) }.thenByDescending { it.score }), album, albumFound)
-    }
-
-    /** Segue i redirect di un link breve condiviso da un'app musicale; null se non e' uno di quelli. */
-    private suspend fun resolveShortLink(text: String): String? {
-        val url = Regex("""https?://\S+""").find(text)?.value ?: return null
-        val host = runCatching { java.net.URI(url).host?.lowercase() }.getOrNull() ?: return null
-        if (host !in SHORT_LINK_HOSTS) return null
-        return withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                // The app says what it is ("Trackhop/<version>"), never a browser.
-                val req = okhttp3.Request.Builder().url(url).header("User-Agent", com.xlollx.songport.ai.ArtistMixSource.userAgent).build()
-                com.xlollx.songport.net.Http.client.newCall(req).execute().use { it.request.url.toString() }
-            }.getOrNull()
-        }
     }
 
     /** Una riga per titolo e artisti: le edizioni ripetute di uno stesso brano non aiutano a scegliere. */

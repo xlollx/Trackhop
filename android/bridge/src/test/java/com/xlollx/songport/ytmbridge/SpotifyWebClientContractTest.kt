@@ -328,6 +328,20 @@ class SpotifyWebClientContractTest {
         assertEquals(2, BridgeMock.calls.size)
     }
 
+    /** The owner's own files come beside the tracks, each with its place; a playlist of files alone is read, not a page changed shape. */
+    @Test fun ownFilesComeBesideTheTracks() {
+        val bare = """{"uid":"f2","itemV2":{"_uri":"spotify:local:::Demo.mp3:95","data":{"__typename":"LocalTrack"}}}"""
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":4,"items":[${entry(0)},${entry(198, "spotify:local:Band:Album:Song:180", "LocalTrack")},${entry(1)},$bare]}}}}""")
+        val p = web.playlist("A")
+        assertEquals(listOf("t0", "t1"), p.tracks.map { it.id })
+        assertEquals(listOf("spotify:local:Band:Album:Song:180" to 1, "spotify:local:::Demo.mp3:95" to 2), p.files.map { it.uri to it.before })
+        assertEquals("Song 198", p.files[0].title)
+        assertEquals(listOf("Artist 198"), p.files[0].artists)
+        assertEquals("Album", p.files[0].album)
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":1,"items":[$bare]}}}}""")
+        assertEquals(emptyList<TrackDto>(), web.playlistTracks("A"))
+    }
+
     /** A later page that comes back empty is not the end of a playlist Spotify counts 200 entries for: an error, never a list of 100. */
     @Test fun aLaterPageThatBringsNothingIsAnErrorNotAShorterPlaylist() {
         answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[${(0 until 100).joinToString(",") { entry(it) }}]}}}}""")

@@ -1137,6 +1137,32 @@ many it left out. A sync's matching choices also have **Only that version** next
 ones: with "Prefer the clean version" it adds only clean versions, and a song the destination has
 only as explicit is skipped and named in the run (`--explicit-only` in `trackhop edit`).
 
+**Songs from a text** (since 2.6) lists the songs a discussion, a chat or an article names: copy the
+text and paste it, untick what is no song, and keep the rest as a File playlist, from which a sync
+or a transfer goes on. The text is read on your server and not kept, and no page is opened. Only
+with *Ask your AI too* ticked, for that one text, is it sent to the provider of your own AI, other
+people's words included. Also `trackhop songs` and `POST /api/v1/tools/songs`.
+
+The same page opens an **exported chat**: Telegram Desktop's `result.json` (format JSON) or WhatsApp's
+`.txt` or `.zip`, of any size. Its audio files, links to a song and names become the same list, in the
+order of the chat. The file is read as it arrives and not kept; no other message, no name of a person
+and no number is shown, saved, logged or sent, and no AI is asked. A reverse proxy in front may have a
+limit of its own for uploads. Also `trackhop songs result.json` and `POST /api/v1/tools/chat`.
+See [Turn a chat into a playlist](chat-to-playlist).
+
+**Playlists for NewPipe** (since 2.6) adds playlists to a copy of your own NewPipe backup. In
+NewPipe, *Settings › Backup and restore › Export database*; here, choose that `.zip` and the
+playlists; then import the new file in NewPipe, which replaces what it has with what is in the file.
+Everything else in it is as it was, and your backup is not changed: keep it, importing it again
+brings NewPipe back. A backup too large for the memory this server has is refused with a line that
+says so. Also `trackhop newpipe` and `POST /api/v1/tools/newpipe`.
+
+**Your own files in a Spotify playlist** (Spotify's *local files*) are left out of a sync unless it
+is told otherwise (since 2.6): with **Your own files too** in the sync's options
+(`trackhop edit <sync> --own-files`), Trackhop searches the other service for their title, artist
+and album, which goes there as any search does, and adds the songs it finds. The files themselves
+are never read, sent, changed or taken off, and a file gone from Spotify removes nothing.
+
 ## Lyrics
 
 Trackhop can give a music library on the server its lyrics: for each audio file without them, it
@@ -1526,6 +1552,11 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/tools/unplayable/weekly/run` | Look now (a background task: `GET /api/v1/tasks/{task}`), telling the channels as the weekly look does. |
 | `POST /api/v1/tools/ai/extend` | Extend a playlist with your own AI (**Tools › Playlist generator**): `{"service", "playlist": "<id or name>", "description"?, "count"?: 10, "into"?: "end" \| "new", "name"?}`. The songs already there go to the AI with the description (or alone: more of the same); only the songs found on the service are added. A background task. |
 | `POST /api/v1/tools/roast` | Roast a playlist with your own AI: `{"service", "playlist": "<id or name>", "level"?: "gentle" \| "spicy" \| "savage", "explicit"?}`. Only the playlist's name and a summary of its songs go to the AI. Answers `playlist`, `level` and `roast`. |
+| `POST /api/v1/tools/songs` | The songs a text names (**Tools › Songs from a text**): `{"text", "ai"?}`. Each once, with `sure`, `times` and its link; `ai` asks your own AI too, which gets the text. Nothing is saved; `POST /api/v1/files/songs` saves them. |
+| `POST /api/v1/tools/chat` | The songs of an exported chat: the body is the file, Telegram Desktop's `result.json` or WhatsApp's `.txt` or `.zip`, of any size. The same `songs` as above, with `durationMs` where known, and `read`: how many `messages`, and how many songs came as `audio`, `links` and `names`, from how many `chats`. `more` when it names more than 10,000 songs. Nothing is saved, and no AI is asked. |
+| `POST /api/v1/files/chat` | The same, saved as a File playlist: `?name=My%20chat`, only the sure songs (`&all=true`: every one). |
+| `POST /api/v1/tools/newpipe` | Playlists for NewPipe: the body is your NewPipe backup (the `.zip`), `?service=ytm&playlist=<id or name>` the playlists to add (`playlist` once for each). The answer has `backup`, the new `.zip` in base64, or with `&keep=true` a `file` to fetch; `added` and `leftOut`. Not in the Microsoft Store's package. |
+| `GET /api/v1/tools/newpipe/{file}` | The `.zip` a call with `keep=true` made, for an hour; only the last one is kept. |
 | `POST /api/v1/tools/overlap` | Two subscriptions: how much of your libraries on two connected services (liked songs and your own playlists, up to sixty each) is on both: `{"a": "<service>", "b": "<service>"}`. Answers `songsA`, `songsB`, `both`, `percent`, `coveredA`, `coveredB`, `verdict` (`same`, `a_in_b`, `b_in_a`, `partial`, `apart`), `summary`, `onlyA`, `onlyB`. |
 | `POST /api/v1/tools/compatibility` | Compatibility of two playlists, yours and a friend's (one of yours, or a public link): `{"a": {"service", "playlist"} \| {"link"}, "b": {...}}`. Answers `score` (0-100), `songsA`, `songsB`, `commonPercent`, `common`, `sharedArtists`, `forA` (what A would likely enjoy from B) and `forB`. |
 
@@ -1579,8 +1610,9 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 |---|---|
 | `GET /api/v1/files` | The File playlists. |
 | `POST /api/v1/files/text` | A playlist pasted as text saved as a File playlist: `{"name"?, "text": "Artist - Title\nArtist - Title"}` (numbers in front and your own name patterns are understood). Answers the file's `name` and its `tracks`. |
+| `POST /api/v1/files/songs` | The songs a text names, saved as a File playlist: `{"text", "name"?, "ai"?, "all"?}` (the sure ones; `all`: every one). |
 | `GET /api/v1/files/{file}` | A File playlist, in a format: csv, m3u, xspf, jspf, wpl, zpl, txt or json (Soundiiz). |
-| `PUT /api/v1/files/{file}` | Bring in a playlist file (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON, text) as the body, of any size: it is read a piece at a time. From an Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `?playlists=A,B` picks them by name, `?whole=true` adds the library as one file. |
+| `PUT /api/v1/files/{file}` | Bring in a playlist file (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON, text) as the body, of any size: it is read a piece at a time. From an Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `?playlists=A,B` picks them by name, `?whole=true` adds the library as one file. The backup of InnerTune, OuterTune, Metrolist, ViMusic, RiMusic or NewPipe (`.zip`, `.backup` or `.db`) works the same way. |
 | `POST /api/v1/files/{file}` | The same as PUT, for tools that only POST. |
 | `DELETE /api/v1/files/{file}` | Delete a File playlist. |
 | `POST /api/v1/files/zip` | Several File playlists in one .zip, in a format. |

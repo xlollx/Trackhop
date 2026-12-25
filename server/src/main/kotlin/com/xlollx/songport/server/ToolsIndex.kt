@@ -90,6 +90,8 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "A song's link from any music app (a friend's Spotify link, a YouTube video) into one of your playlists on any service.", "link"))
         add(Tool("/connectors/csv", "File playlists", "Upload a playlist file, or download saved ones",
             "Upload a playlist file to sync it anywhere; download the ones Trackhop saved.", "file"))
+        add(Tool("/tools/songs", env.text("songs_text_title"), env.text("songs_text_row"), env.text("songs_text_intro"), "search"))
+        if (NewPipeWeb.here) add(Tool(NewPipeWeb.PAGE, env.text("newpipe_title"), env.text("newpipe_row"), env.text("newpipe_intro"), "export"))
         add(Tool("/tools/notfound", "Songs not found", "What syncs could not find, to download",
             "The songs your syncs could not find, on every service, each once: download them (CSV, M3U, text, JSON, Lidarr) or save them as a File playlist to sync anywhere.", "notfound"))
         add(Tool("/tools/wanted", "Missing on my server", "Playlist tracks your own server does not have",

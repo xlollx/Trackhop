@@ -506,11 +506,20 @@ interface MusicProvider {
     fun stillCounted(playlistId: String): List<String> = emptyList()
 
     /**
+     * The account owner's own audio files among the entries the last [tracks] of [playlistId] in this
+     * process read (Spotify's "local files"), each with its place. Never part of [tracks]: only a sync
+     * from this playlist to another service takes them, as songs to look for there (see
+     * [com.xlollx.songport.sync.OwnFiles]). Empty wherever a service has none.
+     */
+    fun ownFiles(playlistId: String): List<com.xlollx.songport.sync.OwnFile> = emptyList()
+
+    /**
      * As the last [tracks] left them: entries of [playlistId] the service counts and that are no songs of
      * its catalogue (the user's own files on Spotify), or that nobody can play any more ([stillCounted]).
-     * They are not missing from a listing without them.
+     * They are not missing from a listing without them. The count of the liked songs ([likedCount]) is taken
+     * without the files.
      */
-    fun unlisted(playlistId: String): Int = stillCounted(playlistId).size
+    fun unlisted(playlistId: String): Int = stillCounted(playlistId).size + if (playlistId == LIKED_ID) 0 else ownFiles(playlistId).size
 
     /**
      * The list is worked out here, from rules over other lists ([RulesProvider]): a rule changed, or a list

@@ -108,7 +108,7 @@ object PlaylistHistory {
     private fun lock(env: Env): Any = locks.computeIfAbsent(env.dataDir.path) { Any() }
 
     /** The user's own files in a Spotify playlist: no catalogue has them and no service takes them back. */
-    fun ownFile(trackId: String): Boolean = trackId.startsWith("spotify:local:")
+    fun ownFile(trackId: String): Boolean = OwnFiles.isOwn(trackId)
 
     fun days(env: Env): Int = env.store.data.settings.historyDays.coerceAtLeast(0)
 

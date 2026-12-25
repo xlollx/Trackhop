@@ -138,6 +138,8 @@ import com.xlollx.songport.ui.ToolsScreen
 import com.xlollx.songport.ui.UnmatchedScreen
 import com.xlollx.songport.ui.FilesScreen
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
@@ -858,13 +860,23 @@ private fun MainScreen(
     val shared by sharedText.collectAsState()
     val shareScope = rememberCoroutineScope()
     LaunchedEffect(shared) {
-        val text = shared ?: return@LaunchedEffect
+        val sent = shared ?: return@LaunchedEffect
         sharedText.value = null
         // Handled in the screen's own scope: clearing the text changes this effect's key, which would
         // cancel it at its first suspension (the "link received" note, a setlist download).
         shareScope.launch {
+            // Any app can share any text: its runs of spaces are cut before anything here looks for names in it, off this thread.
+            val text = withContext(Dispatchers.Default) { com.xlollx.songport.sync.SongsInText.tidy(sent, Int.MAX_VALUE).text }
             val links = Regex("""https?://\S+|spotify:playlist:\S+""").findAll(text).map { it.value }.filter { PlaylistLinks.parse(it) != null }.distinct().toList()
             if (links.size >= 2) { compareLinks = links[0] to links[1]; tab = MainActivity.TAB_DISCOVER; return@launch }
+            // A discussion, several songs' links or a text that names songs here and there: the page that lists them to go through.
+            // One link with a title may be a playlist a web plugin opens: asked first, as its name reads like a song.
+            val kept = com.xlollx.songport.ui.SongsInTextKept
+            val plugin = if (links.isEmpty() && kept.oneLink(text) && com.xlollx.songport.sync.TrackLinks.parse(text) == null) com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text) else null
+            if (withContext(Dispatchers.Default) { kept.takes(text, playlist = links.isNotEmpty() || plugin != null) }) {
+                com.xlollx.songport.ui.SongsInTextKept.open(text); tab = MainActivity.TAB_TOOLS
+                return@launch
+            }
             // A service this build cannot read (SoundCloud on Google Play, unless a plugin serves it) is
             // no link it can use; a SoundCloud short link is followed to its set first.
             val soundCloud = com.xlollx.songport.sync.SoundCloudPublic
@@ -875,7 +887,7 @@ private fun MainScreen(
             val trackRef = if (ref == null && setlist == null) com.xlollx.songport.sync.TrackLinks.parse(text) else null
             // Several "Artist - Title" lines shared as text become a file playlist, like a setlist.
             val lines = if (ref == null && setlist == null && trackRef == null && text.lines().count { it.isNotBlank() } >= 2)
-                com.xlollx.songport.sync.PlaylistFiles.parseText(text) else emptyList()
+                withContext(Dispatchers.Default) { com.xlollx.songport.sync.PlaylistFiles.parseText(text) } else emptyList()
             if (trackRef != null) {
                 sharedLink = text to trackRef
             } else if (lines.size >= 2) {
@@ -900,7 +912,7 @@ private fun MainScreen(
                     snackbar.showSnackbar(e.userMessage(ctx))
                 }
             } else if (ref == null) {
-                val byPlugin = com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text)
+                val byPlugin = plugin ?: com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text)
                 if (byPlugin == null) snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
                 else {
                     tab = MainActivity.TAB_SYNCS

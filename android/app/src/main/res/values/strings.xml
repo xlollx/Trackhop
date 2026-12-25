@@ -5138,6 +5138,30 @@
     <string name="community_never_arrived">It did not arrive: nothing of it is in our database. You can send it again.</string>
     <string name="community_not_looked">Could not look for it now. Try again later.</string>
     <string name="community_not_kept">Nothing was sent: the key that lets you delete the report could not be saved on this device. Is its storage full?</string>
+    <string name="note_own_files_kept">%1$d songs on %2$s came from your own files on %3$s, which that playlist no longer lists. They stay on %2$s: take them off there yourself if you don\'t want them any more.</string>
+    <string name="songs_text_title">Songs from a text</string>
+    <string name="songs_text_row">The songs named in a discussion, a chat or an article, as a playlist</string>
+    <string name="songs_text_intro">Paste the text of a discussion, a chat or an article. Trackhop finds the songs it names: music links, and names written as Artist - Title.</string>
+    <string name="songs_text_label">Text</string>
+    <string name="songs_text_find">Find the songs</string>
+    <string name="songs_text_page_only">Trackhop does not open that page: sites such as Reddit do not let apps read them without an agreement. Open the discussion yourself, select and copy its text, and paste it here.</string>
+    <string name="songs_text_none">No song found in this text. Names are read as Artist - Title, one or more on a line.</string>
+    <string name="songs_text_review">Untick what you do not want. A line that may not be a song is left unticked.</string>
+    <string name="songs_text_unread">Links that could not be read: %1$d</string>
+    <string name="songs_text_links">Reading the links: %1$d of %2$d</string>
+    <string name="songs_text_ai">Ask your AI too</string>
+    <string name="songs_text_ai_note">It finds songs named in plain sentences too. The text itself is sent to %1$s, with the names and words of other people in it.</string>
+    <string name="songs_text_ai_failed">Your AI did not answer: %1$s</string>
+    <string name="songs_text_save">Save the list (%1$d)</string>
+    <string name="songs_text_after">It is saved with your File playlists; from there it goes to any service, with a review of the songs not found.</string>
+    <string name="songs_text_ai_size">It goes in parts of %1$d characters, %2$d at most. Each part is one request to your AI.</string>
+    <string name="songs_text_ai_part">The text is long: your AI read only the first %1$d characters.</string>
+    <string name="songs_text_cut">This text is very long: only its first %1$d characters are read.</string>
+    <string name="songs_text_waiting">Another text was shared with Trackhop. Reading it drops this list.</string>
+    <string name="songs_text_waiting_read">Read the new text</string>
+    <string name="editor_own_files">Your own files too</string>
+    <string name="editor_own_files_desc">A Spotify playlist can hold audio files of your own (local files). Trackhop looks for those songs on %1$s, by searching there for their title, artist and album, and adds the ones it finds. The files themselves are never sent or changed.</string>
+    <string name="note_own_files_off">Your own files in the playlist on %2$s: %1$d, left out as before. To look for those songs on %3$s, turn on “Your own files too” in this sync\'s options.</string>
     <!-- The playlist time machine (sync/TimeMachine) and playlists by rules (sync/RuleList). -->
     <string name="time_machine_title">Playlist time machine</string>
     <string name="time_machine_line">How a playlist was, and the way back</string>
@@ -5268,6 +5292,16 @@
     <string name="removal_still_listed">%1$s still lists them</string>
     <string name="time_machine_order_off">the order it had: the songs that came back are at the end</string>
     <string name="time_machine_changed">Other songs came or left after this page was opened. Look again, then choose.</string>
+    <!-- An exported chat (Telegram Desktop JSON, WhatsApp text) in Tools > Songs from a text. found: 1 messages, 2 audio files, 3 links, 4 written names. -->
+    <string name="songs_chat_open">Open an exported chat</string>
+    <string name="songs_chat_how">Telegram Desktop: open the chat, then ⋮, Export chat history, with the format JSON (Machine-readable JSON); photos and files are not needed. It makes result.json. WhatsApp: in the chat\'s menu, Export chat, without media.</string>
+    <string name="songs_chat_private">The file is read once and not kept. Only what names a song is taken from it: audio files, links to a song, names written as Artist - Title. The other messages and people\'s names are not shown, kept or sent, and no AI is asked.</string>
+    <string name="songs_chat_reading">Messages read: %1$d</string>
+    <string name="songs_chat_found">Messages read: %1$d. Songs sent as audio files: %2$d, as links: %3$d, written as Artist - Title: %4$d. In the order of the chat.</string>
+    <string name="songs_chat_chats">Chats in this file: %1$d. The songs of all of them are listed; for one chat alone, export only that one.</string>
+    <string name="songs_chat_not">Trackhop cannot read a chat in this file. From Telegram Desktop it takes the JSON format (result.json), not HTML; from WhatsApp, the .txt file or the .zip that holds it.</string>
+    <string name="songs_chat_none">No song found in this chat: no audio file with a name, no link to a song, no line written as Artist - Title.</string>
+    <string name="songs_chat_cut">This chat names a great many songs: only the first %1$d are listed.</string>
     <string name="error_undo_only_copied_from">These songs can\'t be put back: this multi sync only copies from %1$s and writes nothing there. Add them there yourself.</string>
     <string name="note_removals_wait_listing">Not removed for now: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may only be missing from its answer. If they still are in a later sync, they are removed; to remove them now, open the preview and confirm.</string>
     <string name="note_multi_exact_unconfirmed">Not removed yet, songs on %2$s that the multi sync doesn\'t have: %1$d. This playlist is now an exact copy, so they would go: open the preview to see them and confirm.</string>
@@ -5389,4 +5423,8 @@
     <string name="merge_keep_done">Trackhop is making “%1$s” from %2$d playlists and will keep it up to date (%3$s): change how often in its sync, and which playlists in Tools › %4$s.</string>
     <string name="merge_keep_no_removals">%1$s does not let apps remove songs from a playlist, so there the new playlist can only keep every song.</string>
     <string name="merge_keep_two">Pick at least two playlists to merge.</string>
+    <!-- The backup of another music app opened as a playlist file. -->
+    <string name="library_backup_unknown">This file is a database or a zip, but Trackhop finds no playlists in it. Nothing was added.</string>
+    <string name="library_backup_damaged">This backup is damaged or cut short, so nothing was added. Export it again.</string>
+    <string name="library_backup_large">This backup is too large for this device. Nothing was added.</string>
 </resources>
