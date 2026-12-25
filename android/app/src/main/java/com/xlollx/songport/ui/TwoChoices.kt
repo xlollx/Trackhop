@@ -45,7 +45,7 @@ internal fun TextMeasurer.fitChoices(labels: List<String>, width: Dp, style: Tex
     }
     val tick = fits(half - SEGMENT_TICK, style)
     val room = (if (tick) half - SEGMENT_TICK else half).coerceAtLeast(1.dp)
-    val own = if (tick) style else generateSequence(1f) { it - 0.05f }.takeWhile { it > 0.55f }
+    val own = if (tick) style else generateSequence(1f) { it - 0.05f }.takeWhile { it > 0.42f }
         .map { if (it == 1f) style else style.copy(fontSize = style.fontSize * it, lineHeight = style.lineHeight * it) }.let { all -> all.firstOrNull { fits(room, it) } ?: all.last() }
     val laid = labels.map { measure(it, own, maxLines = 2, constraints = Constraints(maxWidth = room.roundToPx())) }
     // Both halves as tall as the taller: Material's 8 dp above and below, and 2 dp over, for a height a pixel short leaves the second line out.

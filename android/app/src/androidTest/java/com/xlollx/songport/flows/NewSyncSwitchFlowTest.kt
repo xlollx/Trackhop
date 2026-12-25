@@ -158,6 +158,7 @@ class NewSyncSwitchFlowTest : FlowTest() {
             }
             if (shown.isEmpty()) problems += "$lang: \"$label\" is not there"
             if (shown.any { it.multiParagraph.didExceedMaxLines }) problems += "$lang: \"$label\" is cut"
+            if (label.none { it == ' ' || it == '-' || it.code > 0x2E80 } && shown.any { it.lineCount > 1 }) problems += "$lang: \"$label\" is one word on two lines"
         }
         for (lang in listOf("en", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh")) {
             setLocale(lang)
