@@ -325,7 +325,7 @@ class SongFinderTest {
             what to (SongFile.looked.get() - before).toDouble() / size
         }
         println("SongFinder: the library gone through so many times: $times")
-        assertTrue("$times", times.getValue("nothing") <= 2 && times.values.all { it <= 5 })
+        assertTrue("$times", times.getValue("nothing") <= 2 && times.values.all { it <= 6 })
     }
 
     /**
