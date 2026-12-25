@@ -103,6 +103,8 @@ abstract class FlowTest {
         app.getSharedPreferences("poster", Context.MODE_PRIVATE).edit().clear().commit()
         // A key begun in the test before and never saved.
         com.xlollx.songport.ui.KeyProgressStore.of(app).let { kept -> kept.state.value.keys.toList().forEach(kept::clear) }
+        // Kept by the process: a flow that ended with the Support sheet open left it over every later one, in the way of real swipes.
+        instr.runOnMainSync { com.xlollx.songport.ui.SupportChooser.open = false }
         store.update { StoreData(settings = baseSettings()) }
         store.flush()
     }
