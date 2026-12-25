@@ -200,10 +200,12 @@ class SyncLoopsTest {
         engine.run(j)
         src.lists["p"]!!.removeAll { it.id == "s" }
         assertEquals(1, rerun(j).removed)
-        // The song is back on the source, and the run that adds it is killed: nothing of it was saved.
+        // The song is back on the source, and the run that adds it is killed: what was saved is what was there as it wrote.
         src.lists["p"]!! += t("s", "Stuck", "Gone Band")
-        val saved = env.store.data
+        var saved = env.store.data
+        dst.onAdd = { saved = env.store.data }
         assertEquals(1, rerun(j).added)
+        dst.onAdd = {}
         env.store.update { saved }
         assertEquals(3, dst.lists["t"]!!.size)
         // Taken off the source again before another run could end.
@@ -250,6 +252,7 @@ class LoopingService(private val inner: MemoryService) : MusicProvider by inner 
     val hidden = HashSet<String>()
     val sticky = HashSet<String>()
     var reportsKept = false
+    var onAdd: () -> Unit = {}
     val addAttempts = ArrayList<String>()
     val removeAttempts = ArrayList<String>()
 
@@ -258,6 +261,7 @@ class LoopingService(private val inner: MemoryService) : MusicProvider by inner 
     override suspend fun search(ctx: Env, track: Track) = inner.search(ctx, track)
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = inner.tracks(ctx, playlistId).filter { it.id !in hidden }
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        onAdd()
         addAttempts += tracks.map { it.id }
         val list = inner.lists.getOrPut(playlistId) { ArrayList() }
         list += tracks.filter { t -> list.none { it.id == t.id } }
