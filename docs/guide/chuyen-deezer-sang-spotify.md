@@ -28,7 +28,7 @@ Miễn phí, mã nguồn mở, không cần tài khoản Trackhop và không gi�
 3. *Syncs → New sync*: nguồn là *Deezer* và một danh sách phát, đích là *Spotify* và *Create a new playlist*. Với bài hát yêu thích, hãy chọn *Liked songs* ở cả hai bên; album đã lưu và nghệ sĩ theo dõi mỗi loại có đồng bộ riêng.
 4. Mở **Preview**, chạy đồng bộ, rồi chạm **Review** để xem những gì Spotify không có.
 
-**Nhiều danh sách phát cùng lúc**: trong ứng dụng Android, *Tools → Transfer many playlists*. Trên Desktop và Docker, mở Deezer trong *Playlists*, đánh dấu các danh sách phát, chọn Spotify ở *Copy the ticked playlists to* rồi nhấn *Copy*: việc sao chép bắt đầu ngay, không có bản xem trước. Đánh dấu thêm *Keep them in sync (daily)* nếu bạn muốn tiếp tục đồng bộ.
+**Nhiều danh sách phát cùng lúc**: trong ứng dụng Android, *Tools → Transfer many playlists*. Trên Desktop và Docker, mở Deezer trong *Playlists*, đánh dấu các danh sách phát, chọn Spotify ở *Copy the ticked playlists to*, đánh dấu *Keep them in sync (daily)* nếu bạn muốn tiếp tục đồng bộ, rồi nhấn *Copy*: việc sao chép bắt đầu ngay, không có bản xem trước.
 
 ## Những điều cần biết
 

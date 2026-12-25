@@ -28,7 +28,7 @@ Gratis y de código abierto, sin cuenta de Trackhop ni límite en el número de 
 3. *Sincros → Nueva sincronización*: origen *Deezer* y una playlist, destino *Spotify* y *Crear una playlist nueva*. Para tus canciones favoritas elige *Canciones que te gustan* en los dos lados; los álbumes guardados y los artistas seguidos tienen una sincronización cada uno.
 4. Abre la **Vista previa**, ejecútala y toca **Revisar** para ver lo que Spotify no tiene.
 
-**Muchas playlists a la vez**: en la app de Android, *Herramientas → Transferir muchas playlists*. En Desktop y Docker, abre Deezer en *Playlists*, marca las playlists, elige Spotify en *Copy the ticked playlists to* y pulsa *Copy*: la copia empieza al momento, sin vista previa. Marca también *Keep them in sync (daily)* si quieres que continúe.
+**Muchas playlists a la vez**: en la app de Android, *Herramientas → Transferir muchas playlists*. En Desktop y Docker, abre Deezer en *Playlists*, marca las playlists, elige Spotify en *Copy the ticked playlists to*, marca *Keep them in sync (daily)* si quieres que continúe y pulsa *Copy*: la copia empieza al momento, sin vista previa.
 
 ## Conviene saber
 

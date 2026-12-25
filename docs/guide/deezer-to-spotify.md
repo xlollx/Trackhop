@@ -28,8 +28,8 @@ Free and open source, no Trackhop account, no limit on the number of tracks.
 4. Open the **preview**, run, then open **Review** for anything Spotify does not carry.
 
 **Many playlists at once**: in the Android app, *Tools → Transfer many playlists*. On Desktop and Docker, open Deezer in *Playlists*,
-tick the playlists, choose Spotify in *Copy the ticked playlists to* and press *Copy*: the copy starts at once, without a preview.
-Tick *Keep them in sync (daily)* too if you want it to go on.
+tick the playlists, choose Spotify in *Copy the ticked playlists to*, tick *Keep them in sync (daily)* if you want it to go on, and
+press *Copy*: the copy starts at once, without a preview.
 
 ## Good to know
 
