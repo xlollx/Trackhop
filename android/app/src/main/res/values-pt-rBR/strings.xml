@@ -5641,4 +5641,5 @@
     <string name="to_fix_clear">Limpar busca e filtros</string>
     <string name="security_lock_no_screenshots">Com isso ligado, também não é possível capturar telas do Trackhop: esta versão do Android só esconde as páginas assim.</string>
     <string name="tools_make_not_listed">%1$s aceitou, mas não a mostra</string>
+    <string name="server_handover_own_files">Esta sync também usa seus próprios arquivos, e seu servidor Trackhop é anterior à 2.6.0: ele tiraria do %1$s as músicas que vieram deles. Por isso a sync fica neste telefone. Atualize o servidor e passe-a de novo para ele.</string>
 </resources>

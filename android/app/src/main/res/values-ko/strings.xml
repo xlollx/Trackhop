@@ -5470,4 +5470,5 @@
     <string name="to_fix_clear">검색 및 필터 지우기</string>
     <string name="security_lock_no_screenshots">이 옵션을 켜면 Trackhop 스크린샷도 찍을 수 없습니다. 이 Android 버전에서는 이 방법으로만 화면을 숨길 수 있습니다.</string>
     <string name="tools_make_not_listed">%1$s에서 수락했지만 목록에 없습니다</string>
+    <string name="server_handover_own_files">이 동기화는 내 파일도 가져오는데, Trackhop 서버가 2.6.0보다 오래되어 그 파일에서 온 곡을 %1$s에서 빼 버립니다. 그래서 이 동기화는 이 휴대전화에 남습니다. 서버를 업데이트한 다음 다시 넘겨주세요.</string>
 </resources>

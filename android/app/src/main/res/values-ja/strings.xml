@@ -5471,4 +5471,5 @@
     <string name="to_fix_clear">検索とフィルターを解除</string>
     <string name="security_lock_no_screenshots">オンにすると、Trackhopのスクリーンショットも撮れなくなります。このAndroidバージョンではこの方法でしか画面を隠せません。</string>
     <string name="tools_make_not_listed">%1$sは受け付けましたが、一覧にありません</string>
+    <string name="server_handover_own_files">この同期は自分のファイルも対象にしていますが、Trackhop サーバーが 2.6.0 より古いため、そのファイルから追加された曲を %1$s から外してしまいます。そのため、この同期はこのスマートフォンに残ります。サーバーを更新してから、もう一度引き継いでください。</string>
 </resources>

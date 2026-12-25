@@ -5471,4 +5471,5 @@
     <string name="to_fix_clear">清除搜索和筛选</string>
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
     <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
+    <string name="server_handover_own_files">此同步也包含你自己的文件，而你的 Trackhop 服务器版本低于 2.6.0：它会从 %1$s 移除由这些文件带来的歌曲。因此此同步保留在这部手机上。请更新服务器，然后再次移交。</string>
 </resources>

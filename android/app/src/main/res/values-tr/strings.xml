@@ -5630,4 +5630,5 @@
     <string name="to_fix_clear">Aramayı ve filtreleri temizle</string>
     <string name="security_lock_no_screenshots">Bu açıkken Trackhop\'un ekran görüntüsü de alınamaz: bu Android sürümü sayfaları yalnızca böyle gizler.</string>
     <string name="tools_make_not_listed">%1$s kabul etti ama listelemiyor</string>
+    <string name="server_handover_own_files">Bu eşitleme kendi dosyalarınızı da alıyor ve Trackhop sunucunuz 2.6.0\'dan eski: o dosyalardan gelen şarkıları %1$s üzerinden kaldırırdı. Bu yüzden eşitleme bu telefonda kalıyor. Sunucuyu güncelleyin, sonra yeniden devredin.</string>
 </resources>

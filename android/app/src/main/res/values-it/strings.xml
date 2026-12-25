@@ -5635,4 +5635,5 @@
     <string name="to_fix_clear">Azzera ricerca e filtri</string>
     <string name="security_lock_no_screenshots">Con questa opzione non si possono fare screenshot di Trackhop: questa versione di Android nasconde le pagine solo così.</string>
     <string name="tools_make_not_listed">%1$s ha detto di sì, ma non lo elenca</string>
+    <string name="server_handover_own_files">Questa sync prende anche i tuoi file, e il tuo server Trackhop è più vecchio della 2.6.0: toglierebbe da %1$s i brani arrivati da quei file. Quindi la sync resta su questo telefono. Aggiorna il server, poi affidagliela di nuovo.</string>
 </resources>

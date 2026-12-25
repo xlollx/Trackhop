@@ -5982,4 +5982,5 @@
     <string name="to_fix_clear">Сбросить поиск и фильтры</string>
     <string name="security_lock_no_screenshots">При включении нельзя делать и снимки экрана Trackhop: эта версия Android скрывает экраны только так.</string>
     <string name="tools_make_not_listed">%1$s подтвердил, но не показывает её</string>
+    <string name="server_handover_own_files">Эта синхронизация берёт и ваши собственные файлы, а ваш сервер Trackhop старше версии 2.6.0: он убрал бы из %1$s песни, которые появились из них. Поэтому синхронизация остаётся на этом телефоне. Обновите сервер и передайте её снова.</string>
 </resources>

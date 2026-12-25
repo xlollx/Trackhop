@@ -5984,4 +5984,5 @@
     <string name="to_fix_clear">Wyczyść wyszukiwanie i filtry</string>
     <string name="security_lock_no_screenshots">Po włączeniu nie można też robić zrzutów ekranu Trackhop: ta wersja Androida ukrywa ekrany tylko w ten sposób.</string>
     <string name="tools_make_not_listed">%1$s potwierdził, ale go nie pokazuje</string>
+    <string name="server_handover_own_files">Ta synchronizacja bierze też twoje własne pliki, a twój serwer Trackhop jest starszy niż 2.6.0: usunąłby z %1$s utwory, które z nich pochodzą. Dlatego synchronizacja zostaje na tym telefonie. Zaktualizuj serwer, a potem przekaż ją ponownie.</string>
 </resources>

@@ -5646,4 +5646,6 @@
     <string name="to_fix_clear">Clear search and filters</string>
     <string name="security_lock_no_screenshots">With this on, screenshots of Trackhop are off too: this Android version hides pages only that way.</string>
     <string name="tools_make_not_listed">%1$s said yes, but does not list it</string>
+    <!-- A sync with "Your own files too" and a server before 2.6.0. %1$s: the service the sync fills. -->
+    <string name="server_handover_own_files">This sync also takes your own files, and your Trackhop server is older than 2.6.0: it would take off %1$s the songs they brought. So the sync stays on this phone. Update the server, then hand it over again.</string>
 </resources>
