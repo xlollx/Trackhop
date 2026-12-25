@@ -1,4 +1,5 @@
 name: Night test
+# NOT FOR MAIN: the Docker job twice, with and without MALLOC_ARENA_MAX=2, to compare the native memory.
 
 # Two hours of real life for the Docker image and the Desktop package, between three made-up music
 # servers (scripts/night/fake_music.py): syncs on a schedule, and multi syncs, some kept equal and one
@@ -62,6 +63,10 @@ jobs:
     name: Docker image
     needs: changed
     if: needs.changed.outputs.go == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        arenas: ['', '2']
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -104,10 +109,11 @@ jobs:
           docker create --name trackhop --network front -p 127.0.0.1:8080:8080 --memory 1g -e TZ=UTC \
             --add-host musicbrainz.org:127.0.0.1 --add-host api.deezer.com:127.0.0.1 \
             -e SONGPORT_PASSWORD="$PASSWORD" -e SONGPORT_UPDATE_CHECK=false \
-            -e JAVA_OPTS=-XX:NativeMemoryTracking=summary -v "$DATA:/data" trackhop:night
+            -e JAVA_OPTS=-XX:NativeMemoryTracking=summary ${{ matrix.arenas && format('-e MALLOC_ARENA_MAX={0}', matrix.arenas) }} -v "$DATA:/data" trackhop:night
           docker network connect music trackhop
           docker start trackhop
-          WHAT="Docker image" ./begin.sh
+          docker exec trackhop sh -c 'tr "\\0" "\\n" < /proc/1/environ | grep MALLOC || echo "no MALLOC_ARENA_MAX"'
+          SEED=4242 WHAT="Docker image, arenas: ${{ matrix.arenas || 'as they are' }}" ./begin.sh
 
       - name: So far, 60 minutes in
         id: at60
@@ -117,7 +123,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: steps.at60.outputs.early
         with:
-          name: night-docker-60
+          name: night-docker${{ matrix.arenas }}-60
           path: night-tool/scripts/night/early
           retention-days: 14
 
@@ -129,7 +135,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: steps.at150.outputs.early
         with:
-          name: night-docker-150
+          name: night-docker${{ matrix.arenas }}-150
           path: night-tool/scripts/night/early
           retention-days: 14
 
@@ -145,7 +151,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: night-docker
+          name: night-docker${{ matrix.arenas }}
           path: |
             night-tool/scripts/night/samples.csv
             night-tool/scripts/night/heap-*.txt
@@ -157,7 +163,7 @@ jobs:
   desktop:
     name: Desktop package
     needs: changed
-    if: needs.changed.outputs.go == 'true'
+    if: false    # this branch only measures the Docker image
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
