@@ -40,7 +40,8 @@ Europa, en su reproductor antiguo: con esas, los álbumes guardados y los artist
    cuenta e inicia sesión en la página de Amazon.
 2. *Herramientas → Transferir muchas playlists*: Spotify a un lado, Amazon Music al otro. Marca las playlists y, si quieres,
    *Álbumes guardados* y *Artistas seguidos*.
-3. Empieza y luego abre **Revisar**: ahí está, con sugerencias, lo que Amazon Music no tiene y aquello de lo que Trackhop no
+3. Empieza y luego abre la **revisión** (toca el estado en la tarjeta de la sincronización, por ejemplo *No
+   encontradas: 3*): ahí está, con sugerencias, lo que Amazon Music no tiene y aquello de lo que Trackhop no
    estaba seguro.
 
 ## Pasar las canciones que te gustan

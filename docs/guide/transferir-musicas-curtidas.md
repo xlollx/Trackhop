@@ -13,7 +13,8 @@ As músicas curtidas costumam ser a maior "playlist" que alguém tem, e a primei
 
 1. Conecte os dois serviços (*Contas → Adicionar conector*).
 2. *Sincronizações → Nova sincronização*: como origem escolha **Músicas curtidas** (ou *Álbuns salvos*, *Artistas seguidos*); como destino, as **Músicas curtidas** do outro serviço ou, se preferir, uma playlist nova.
-3. Veja a **prévia**, execute e toque em **Revisar**.
+3. Veja a **prévia**, execute a sincronização e abra a **revisão** (toque no status no cartão da sincronização,
+   por exemplo *Não encontradas: 3*, ou no link *Review* no Desktop e no Docker).
 
 ## Bom saber
 
@@ -22,6 +23,7 @@ As músicas curtidas costumam ser a maior "playlist" que alguém tem, e a primei
 - No Amazon Music (desde a 2.4.6), escolha como destino a playlist com o coração: é lá que ficam as curtidas ([do Spotify para o Amazon Music, passo a passo](transferir-spotify-amazon-music)).
 - No TIDAL elas vão para a sua coleção, álbuns e artistas também ([do Spotify para o TIDAL](transferir-spotify-tidal)).
 - No seu próprio servidor viram estrelas no Navidrome, favoritos no Jellyfin e cinco estrelas no Plex ([Spotify no seu servidor](playlists-do-spotify-no-navidrome-jellyfin-plex)).
-- Álbuns salvos e artistas seguidos são sincronizações à parte, nos serviços que os têm (não nas poucas contas do Amazon Music que ainda usam o player antigo).
+- Álbuns salvos e artistas seguidos são sincronizações à parte, nos serviços que os têm (não nas poucas contas
+  do Amazon Music que ainda usam o player antigo). No Deezer, só funcionam pela API oficial dele.
 
 [Manter as playlists sincronizadas](manter-playlists-sincronizadas) · [Primeiros passos](primeiros-passos) · [Todas as páginas do guia](./)

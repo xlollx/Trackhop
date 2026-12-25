@@ -13,7 +13,8 @@ Die Lieblingssongs sind oft die längste „Playlist“, die jemand hat, und die
 
 1. Verbinde beide Dienste (*Konten → Connector hinzufügen*).
 2. *Syncs → Neuer Sync*: Wähle als Quelle **Lieblingssongs** (oder *Gespeicherte Alben*, *Gefolgte Künstler*), als Ziel die **Lieblingssongs** des anderen Dienstes oder, wenn dir das lieber ist, eine neue Playlist.
-3. Sieh dir die **Vorschau** an, starte und schau danach unter **Prüfen** nach.
+3. Sieh dir die **Vorschau** an, starte den Sync und öffne danach die **Prüfung** (tippe auf der Karte des Syncs
+   auf den Status, zum Beispiel *Nicht gefunden: 3*, in Desktop und Docker auf den Link *Review*).
 
 ## Gut zu wissen
 
@@ -22,6 +23,8 @@ Die Lieblingssongs sind oft die längste „Playlist“, die jemand hat, und die
 - Bei Amazon Music (seit 2.4.6) wähle als Ziel die Playlist mit dem Herz: Dort liegen seine Lieblingssongs ([Spotify zu Amazon Music, Schritt für Schritt](spotify-zu-amazon-music)).
 - Bei TIDAL landen sie in deiner Sammlung, Alben und Künstler auch ([Spotify zu TIDAL](spotify-zu-tidal)).
 - Auf deinem eigenen Server werden sie zu Sternen bei Navidrome, zu Favoriten bei Jellyfin und zu fünf Sternen bei Plex ([Spotify auf deinem Server](spotify-playlists-navidrome-jellyfin-plex)).
-- Gespeicherte Alben und gefolgte Künstler sind eigene Syncs, bei den Diensten, die sie haben (nicht bei den wenigen Amazon-Music-Konten, die noch den alten Player nutzen).
+- Gespeicherte Alben und gefolgte Künstler sind eigene Syncs, bei den Diensten, die sie haben (nicht bei den
+  wenigen Amazon-Music-Konten, die noch den alten Player nutzen). Bei Deezer gehen sie nur über die offizielle
+  API.
 
 [Playlists synchron halten](playlists-synchron-halten) · [Erste Schritte](erste-schritte) · [Alle Anleitungen](./)

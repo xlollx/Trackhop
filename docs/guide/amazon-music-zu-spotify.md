@@ -20,7 +20,8 @@ Amazon Music bietet anderen Apps keinen öffentlichen Weg, deine Playlists zu le
 1. **Amazon Music verbinden** (*Konten → Connector hinzufügen → Amazon Music*) und auf Amazons Seite anmelden.
 2. **Spotify verbinden**.
 3. *Syncs → Neuer Sync*: als Quelle *Amazon Music* und die Playlist, als Ziel *Spotify* und *Neue Playlist erstellen* (oder umgekehrt). Viele Playlists auf einmal: *Werkzeuge → Viele Playlists übertragen*.
-4. Sieh dir die **Vorschau** an, starte den Sync und prüfe danach unter **Prüfen**, wo eine Auswahl nötig ist.
+4. Sieh dir die **Vorschau** an, starte den Sync und öffne danach die **Prüfung** (tippe auf der Karte des Syncs
+   auf den Status, zum Beispiel *Nicht gefunden: 3*) für alles, was eine Auswahl braucht.
 
 ## Gut zu wissen
 
