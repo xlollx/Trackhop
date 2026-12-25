@@ -739,7 +739,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val shown = batches.takeLast(NwayHistory.PARTS).reversed()
     if (shown.isNotEmpty()) body.append("""<h2>${h(env.text("nway_last_runs"))}</h2><div class="nway-runs">""" + shown.joinToString("") { b ->
         val sum = NwayHistory.sum(b)
-        val words = when { sum.error != null -> env.text(if (sum.offline) "pill_stopped_offline" else "pill_error"); sum.stopped -> env.text("sync_stopped"); else -> runWords(b, members) }
+        val words = when { sum.stopped || sum.error == env.text("sync_stopped") -> env.text("sync_stopped"); sum.error != null -> env.text(if (sum.offline) "pill_stopped_offline" else "pill_error"); else -> runWords(b, members) }
         """<a href="$back/runs/${q(b.first().id)}"><b class="${if (sum.ok) "" else if (sum.offline) "net" else "err"}">${h(words)}</b><span class="muted">${Html.date(sum.startedEpoch)}</span></a>"""
     } + "</div>")
     val anchor = src?.down
@@ -817,7 +817,7 @@ private fun Web.needs(group: SharedGroup, members: List<Nway.Member>, run: NwayR
             if (run != null) null else waiting(group, m)?.let { (words, to) ->
                 line(m, words, "wait", Nway.waitsWhy(d, m).ifEmpty { if (m.toConfirm) listOf(env.text("nway_to_confirm_note")) else emptyList() }, to, env.text("preview"))
             },
-            if (run != null) null else report(m.down)?.takeIf { it.hasReview() }?.let { rep ->
+            if (run != null) null else report(m.down)?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }?.let { rep ->
                 val words = listOf(missingWords(rep.notFoundTracks.size, rep.refusedTracks.size), if (rep.reviewTracks.isEmpty()) "" else env.plural("widget_to_check", rep.reviewTracks.size, rep.reviewTracks.size)).filter { it.isNotEmpty() }.joinToString(" · ")
                 line(m, words, "wait", emptyList(), "/syncs/${q(m.down.id)}/review/${q(rep.id)}", env.text("review_open"))
             },
@@ -857,7 +857,7 @@ private fun Web.memberLastPage(r: Web.Req, group: SharedGroup, m: Nway.Member) {
     val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p><div class="who">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b><br><span class="muted">${h(m.playlist.playlistName)}</span></div></div>""")
     val last = parts.firstOrNull()
     if (last == null) body.append("<p>${h(env.text("last_run_never"))}</p>")
-    else body.append("""<div class="card"><p class="muted">${Html.date(last.at)}</p>${partLists(last)}</div>""")
+    else body.append("""<div class="card"><p class="muted">${Html.date(last.at)}</p>${partLists(last)}${last.down?.takeIf { it.hasReview() }?.let { """<p><a href="/syncs/${q(m.down.id)}/review/${q(it.id)}">${h(env.text("review_open"))}</a></p>""" } ?: ""}</div>""")
     if (parts.size > 1) body.append("<h2>${h(env.text("nway_last_before"))}</h2>")
     for (p in parts.drop(1)) {
         val words = p.failed?.let { env.text(if (it.offline) "pill_stopped_offline" else "pill_error") } ?: partWords(p) ?: env.text("nway_last_no_changes")

@@ -314,7 +314,7 @@ class MultiSyncWebTest {
         assertTrue(home.contains("Mix</b> <span class=\"muted\">· multi sync</span>"))
         assertTrue(home, home.contains("2 equal playlists, 1 that receives") && home.contains("⇄") && home.contains("→"))
         // Added on the playlists only: fb got 11, fc 10, fa fc's one song back = 22; the 11 into the group's own list are not counted.
-        assertTrue(home, home.contains(">+22 added<") && home.contains(">−0 removed<") && home.contains(">0 not found<") && home.contains(">11 songs<"))
+        assertTrue(home, home.contains(">+11 songs added on 3 services<") && home.contains(">0 removed<") && home.contains(">0 not found<") && home.contains(">11 songs<"))
         assertTrue(home.contains("href=\"/multi/${g.id}/added\"") && home.contains("action=\"/multi/${g.id}/run\"") && home.contains(">Sync now<") && home.contains(">Open<"))
         // A member's own page leads to the group's.
         assertEquals("/multi/${g.id}", get("/syncs/${members()[1].down.id}").location())
@@ -324,7 +324,7 @@ class MultiSyncWebTest {
         val g = createFromForm()
         val page = get("/multi/${g.id}").body()
         assertTrue(page, page.contains("<h3>Update each other <span class=\"badge\">2</span> <span class=\"muted\">· 11 songs</span></h3>") && page.contains("<h3>Only receive"))
-        assertTrue(page, page.contains("<b>Mix</b><br>\n<span class=\"muted\">FB · exact copy · 11 songs") && page.contains("<b>cmix</b>"))
+        assertTrue(page, page.contains("<b>FB</b> <span class=\"muted\">· exact copy</span><br><span class=\"nway-state\">") && page.contains("· 11 songs</span>") && page.contains("<b>FC</b><br><span class=\"muted\">cmix</span>"))
         assertTrue(page.contains("If you change something in this playlist?") && page.contains("It reaches all the others") && page.contains("It stays only here") && page.contains("It goes back like the others"))
         assertTrue(page.contains(">+ Add a playlist<") && page.contains(">Change playlist<") && page.contains(">Remove from this sync<"))
         assertFalse("no word of the classic sync", Regex("(?i)\\b(source|targets?)\\b").containsMatchIn(page.substringAfter("<main").substringBefore("</main>").replace(Regex("<[^>]*>"), "")))
@@ -432,7 +432,7 @@ class MultiSyncWebTest {
         repeat(2) {
             run()
             assertEquals("nothing is held on its count any more", 0, env.store.report(env.store.job(up)!!.lastReportId!!)!!.heldBack)
-            for (page in pages()) assertTrue("run $it: $page", page.contains("<a href=\"$to\"><b>To confirm</b>") && page.contains("so these may be songs that it hides"))
+            for (page in pages()) assertTrue("run $it: $page", page.contains("href=\"$to\"") && page.contains(">To confirm<") && page.contains("so these may be songs that it hides"))
         }
         assertEquals("still everywhere", (1..11).toList(), fc.titles("cmix"))
         val list = get(to).body()
@@ -465,7 +465,7 @@ class MultiSyncWebTest {
         way("exact"); assertTrue(unconfirmed())
         way("exact"); assertTrue(unconfirmed())
         val to = "/syncs/$down/removals"
-        for (page in listOf(get("/").body(), get("/multi/${g.id}").body())) assertTrue(page, page.contains("<a href=\"$to\"><b>To confirm</b>") && page.contains("stay here until you say they may go"))
+        for (page in listOf(get("/").body(), get("/multi/${g.id}").body())) assertTrue(page, page.contains("href=\"$to\"") && page.contains(">To confirm<") && page.contains("stay here until you say they may go"))
         assertEquals(to, get("/multi/${g.id}/way?member=${enc(down)}&way=exact").location())
         // A run holds them, and the card gives its reason, with the way to the songs.
         post("/multi/${g.id}/run", ""); waitRun(g.id)
@@ -771,8 +771,48 @@ class MultiSyncWebTest {
         assertTrue(removed, removed.contains("removed from all 2"))
         assertTrue(removed.contains("<li>FB: Band — Song 2</li>") && removed.contains("<li>FC: Band — Song 2</li>"))
         // The card's tile counts the targets' playlists: one song from each, not the group's own list.
-        assertTrue(get("/").body().contains(">−2 removed<"))
+        assertTrue(get("/").body().contains(">−1 song removed from 2 services<"))
+        // Its page: the last run on top, what it did on each service, and the songs behind it.
+        val page = get("/multi/${g.id}").body()
+        assertTrue(page, page.contains("· −1 song removed from 2 services</a>") && !page.contains("Needs you"))
+        val fcDown = members().first { it.playlist.provider == "fc" }.down.id
+        val last = "/multi/${g.id}/last?member=${enc(fcDown)}"
+        assertTrue(page, page.contains("href=\"$last\" title=\"What the last sync did here\">−1 song removed</a>") && page.contains(">Up to date</a>"))
+        val here = get(last).body()
+        assertTrue(here, here.substringBefore("The runs before it").let { it.contains("<li>Band – Song 2</li>") && !it.contains("Song 3") })
+        assertTrue("the first run opens the same way", here.substringAfter("The runs before it").let { it.contains("+10 songs added</summary>") && it.contains("<li>Band – Song 3</li>") })
+        val runs = Regex("href=\"(/multi/${g.id}/runs/[^\"]+)\"").findAll(page.substringAfter("Last runs")).map { it.groupValues[1] }.toList()
+        assertEquals(2, runs.size)
+        assertTrue(get(runs[0]).body().let { it.contains("Song 2</b>") && it.contains("removed from all 2") })
+        assertTrue(get(runs[1]).body().contains("+11 songs added on 3 services"))
+        assertEquals(404, get("/multi/${g.id}/runs/none").statusCode())
+        // The API says the same, and leads to the songs.
+        val o = api("GET", "multi/${g.id}").obj()
+        val whole = o["lastResult"]!!.jsonObject
+        assertEquals("2 1 2 0", listOf("removed", "songsRemoved", "servicesRemoved", "songsAdded").joinToString(" ") { whole[it]!!.jsonPrimitive.content })
+        val mine = o["targets"]!!.jsonArray.map { it.jsonObject }.single { it["syncId"]!!.jsonPrimitive.content == fcDown }["lastResult"]!!.jsonObject
+        assertEquals("0 1 true", listOf("added", "removed", "ok").joinToString(" ") { mine[it]!!.jsonPrimitive.content })
+        assertEquals("Song 2", api("GET", "runs/${mine["runId"]!!.jsonPrimitive.content}").obj()["removedTracks"]!!.jsonArray.single().jsonObject["title"]!!.jsonPrimitive.content)
         assertTrue(get("/multi/${g.id}/added").body().contains("Nothing added at the last run."))
+    }
+
+    /** What a run left for the person is above the playlists, each with its button, whatever the run's reason is. */
+    @Test fun whatNeedsThePersonIsOnTopOfThePage() {
+        val g = createFromForm()
+        fun last(service: String, up: Boolean = false, change: (com.xlollx.songport.model.SyncReport) -> com.xlollx.songport.model.SyncReport): String {
+            val j = members().first { it.playlist.provider == service }.let { if (up) it.up!! else it.down }
+            env.store.updateReport(j.lastReportId!!, change)
+            return j.id
+        }
+        val fa = last("fa", up = true) { it.copy(heldWhy = listOf("Not removed: 2. A reason made up here.")) }
+        val fb = last("fb") { it.copy(unmatched = listOf("Band – Song 9"), unmatchedTracks = listOf(fb.song(9))) }
+        last("fc") { it.copy(error = "FC is on fire", ignored = 3) }
+        val page = get("/multi/${g.id}").body()
+        val needs = page.substringAfter("Needs you</h3>").substringBefore("</section>")
+        assertTrue(needs, needs.contains("Not removed: 2. A reason made up here.") && needs.contains("href=\"/syncs/$fa/removals\">Preview<"))
+        assertTrue(needs, needs.contains("1 song not found") && needs.contains("href=\"/syncs/$fb/review/") && needs.contains(">Review<"))
+        assertTrue(needs, needs.contains("FC is on fire") && needs.contains("3 songs kept out by an earlier choice"))
+        assertTrue("above the playlists", page.indexOf("Needs you") < page.indexOf("Update each other"))
     }
 
     @Test fun theSchedulerRunsAGroupAsOneBatchNeverItsSyncsAlone() = kotlinx.coroutines.runBlocking<Unit> {
@@ -1069,7 +1109,7 @@ class MultiSyncWebTest {
         assertEquals(2, shown["targets"]!!.jsonArray.size)
         assertTrue(cli("multi").second.contains("no source left"))
         val page = get("/multi/${g.id}").body()
-        assertTrue(page, page.contains("with no playlist to start from") && page.contains(">Starts here<") && page.contains("<b>Mix</b>") && page.contains("<b>cmix</b>"))
+        assertTrue(page, page.contains("with no playlist to start from") && page.contains(">Starts here<") && page.contains("<b>Mix</b>") && page.contains(">cmix</span>"))
         assertFalse(page, page.contains(">+ Add a playlist<") || page.contains(">Remove from this sync<"))
         // Mended from its page.
         assertTrue(post("/multi/${g.id}/source", "member=${enc(twoWay.down.id)}").location().contains("?ok="))
