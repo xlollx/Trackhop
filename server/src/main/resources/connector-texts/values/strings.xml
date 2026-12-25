@@ -360,8 +360,8 @@
     <string name="web_in_a_desktop_browser_signed_in">In a desktop browser signed in to %1$s, open the developer tools (F12), then &lt;b>Application&lt;/b> (&lt;b>Storage&lt;/b> in Firefox) › &lt;b>Cookies&lt;/b> › &lt;code>https://%1$s&lt;/code>, and copy %2$s as &lt;code>name=value; name=value&lt;/code>. The &lt;code>cookie:&lt;/code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out in that browser ends them: paste fresh ones then. %3$sHow to copy them&lt;/a></string>
     <string name="web_spotify_without_a_developer_key">Spotify without a developer key, through the open.spotify.com web player. The official route with your own key stays available as “Spotify”.</string>
     <string name="web_deezer_without_an_app_id_deezer">Deezer without an app id (Deezer no longer registers new ones), through the deezer.com web player.</string>
-    <string name="web_the_cookie_header_cookies_txt_or">%1$s (the Cookie header, cookies.txt or a JSON export)</string>
-    <string name="web_sessionid_csrftoken_the_cookie">sessionid=…; csrftoken=… (the Cookie header, cookies.txt or a JSON export)</string>
+    <string name="web_the_cookie_header_cookies_txt_or">"%1$s  (the Cookie header, cookies.txt or a JSON export)"</string>
+    <string name="web_sessionid_csrftoken_the_cookie">"sessionid=…; csrftoken=…  (the Cookie header, cookies.txt or a JSON export)"</string>
     <string name="web_the_service_only_accepts_https_or">The service only accepts https (or 127.0.0.1) as a redirect, so this is Trackhop\'s relay page on trackhop.org: it only passes the answer on to &lt;code>%1$s/callback&lt;/code>, the address you opened this page with, in your own browser. Nothing is sent anywhere else.</string>
     <string name="web_could_not_read_the_file">could not read the file</string>
     <string name="web_it_could_not_be_read">it could not be read</string>

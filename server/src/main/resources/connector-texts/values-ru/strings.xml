@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The texts whose name starts with web_ or on_server_ were translated by a machine and are not proofread by a person yet. -->
 <resources>
     <string name="browser_signin_button">Войти через браузер</string>
     <string name="browser_signin_desc">Откроется окно браузера этого компьютера на странице %1$s. Войдите там как обычно, затем закройте окно. Trackhop хранит только сессию и никогда — ваш пароль.</string>

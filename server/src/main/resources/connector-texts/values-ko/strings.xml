@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The texts whose name starts with web_ or on_server_ were translated by a machine and are not proofread by a person yet. -->
 <resources>
     <string name="browser_signin_button">브라우저로 로그인</string>
     <string name="browser_signin_desc">이 컴퓨터의 브라우저 창이 %1$s 페이지로 열려요. 거기서 평소처럼 로그인한 뒤 창을 닫으세요. Trackhop은 세션만 보관하고 비밀번호는 절대 보관하지 않아요.</string>

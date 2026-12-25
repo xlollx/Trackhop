@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The texts whose name starts with web_ or on_server_ were translated by a machine and are not proofread by a person yet. -->
 <resources>
     <string name="browser_signin_button">Se connecter avec le navigateur</string>
     <string name="browser_signin_desc">Une fenêtre du navigateur de cet ordinateur s\'ouvre sur la page de %1$s. Connecte-toi là comme d\'habitude, puis ferme la fenêtre. Trackhop ne garde que la session, jamais ton mot de passe.</string>

@@ -8,6 +8,7 @@ import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.net.Http
 import com.xlollx.songport.notify.NotifTarget
 import com.xlollx.songport.notify.NotifyHistory
 import com.xlollx.songport.platform.Env
@@ -56,6 +57,7 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
     private val names = listOf("Rainy evening", "Road songs", "Old favourites", "New this week")
     private val told = listOf("+4 songs, 2 removed", "1 match to review", "Jellyfin did not answer: is the server on?")
     private val oldSelector = ProxySelector.getDefault()
+    private val oldRequest = Http.onRequest
     val env: ServerEnv
     val runner: Runner
     private val server: HttpServer
@@ -67,6 +69,8 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
             override fun select(uri: URI) = listOf(if (uri.host in setOf("127.0.0.1", "localhost")) Proxy.NO_PROXY else Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", 9)))
             override fun connectFailed(uri: URI, sa: SocketAddress, e: java.io.IOException) {}
         })
+        // A client another test of this run has made already asks the selector it was born with: its requests stop here.
+        Http.onRequest = { host -> if (host !in setOf("127.0.0.1", "localhost")) throw java.io.IOException("the door is shut") }
         Features.v2 = true
         installServerConnectors()
         val services = listOf(Service("spotify", "Spotify", 0xFF1DB954), Service("deezer", "Deezer", 0xFFA238FF), Service("tidal", "TIDAL", 0xFF000000), Service("jellyfin", "Jellyfin", 0xFF00A4DC))
@@ -156,6 +160,7 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
         Providers.testDoubles = emptyList()
         Features.v2 = Features.START
         ProxySelector.setDefault(oldSelector)
+        Http.onRequest = oldRequest
     }
 }
 

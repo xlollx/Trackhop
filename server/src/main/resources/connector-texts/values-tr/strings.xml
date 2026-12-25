@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The texts whose name starts with web_ or on_server_ were translated by a machine and are not proofread by a person yet. -->
 <resources>
     <string name="browser_signin_button">Tarayıcıyla oturum aç</string>
     <string name="browser_signin_desc">Bu bilgisayardaki tarayıcının bir penceresi %1$s sayfasında açılır. Orada her zamanki gibi oturum açın, sonra pencereyi kapatın. Trackhop yalnızca oturumu saklar, şifrenizi asla.</string>
