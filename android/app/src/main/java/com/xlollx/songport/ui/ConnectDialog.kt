@@ -24,6 +24,7 @@ import com.xlollx.songport.providers.MusicProvider
  * dove finisce (cifrato nel telefono, nessun server) e come tornare indietro.
  */
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() -> Unit)? = null, onContinue: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // Spotify with the build's key: Spotify lets that key sign in only a few accounts, so a key of
