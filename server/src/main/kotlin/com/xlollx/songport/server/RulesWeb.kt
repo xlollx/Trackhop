@@ -10,7 +10,6 @@ import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.RuleInput
 import com.xlollx.songport.sync.RuleList
 import com.xlollx.songport.sync.RuleRecipes
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -53,7 +52,7 @@ internal object RulesServer {
 
     /** The playlists of [service] a rule can read; the names come from here, never typed in. */
     fun lists(web: Web, service: String): List<Playlist> {
-        val p = Providers.byId(service)?.takeIf { web.usable(it) } ?: throw IllegalArgumentException("No connected service with the id $service.")
+        val p = Providers.byId(service)?.takeIf { web.usable(it) } ?: throw IllegalArgumentException(tx("web_no_connected_service_with_the_id", service))
         return runBlocking { p.libraryEntries(web.env, false) + p.playlists(web.env) }.filter { RuleList("x", "x", listOf(RuleInput(service, it.id))).problem() == null }
     }
 
@@ -68,7 +67,7 @@ internal object RulesServer {
                 val service = o.text("service") ?: throw IllegalArgumentException("Each list of \"$key\" needs a \"service\".")
                 val id = o.text("playlist") ?: throw IllegalArgumentException("Each list of \"$key\" needs a \"playlist\" (its id).")
                 known[service to id] ?: read.getOrPut(service) { lists(web, service) }.firstOrNull { it.id == id }?.let { RuleInput(service, id, it.name) }
-                    ?: throw IllegalArgumentException("$service has no playlist with the id $id that rules can read.")
+                    ?: throw IllegalArgumentException(tx("web_has_no_playlist_with_the_id", service, id))
             }
         }
         fun words(key: String, now: List<String>): List<String> = when (val v = b[key]) {
@@ -135,7 +134,7 @@ internal fun Web.apiRules(method: String, rest: List<String>, body: () -> JsonOb
         val b = body() ?: return true.also { error(400, shape) }
         val saved = b.text("id")?.let { RulesProvider.list(env, it) ?: return true.also { error(404, "No rules with that id.") } }
         runCatching {
-            val base = saved ?: RulesServer.base(this, "preview", "Preview", b)
+            val base = saved ?: RulesServer.base(this, "preview", tx("preview"), b)
             RulesServer.outcome(env, RulesServer.checked(env, RulesServer.changed(this, base, b))) }.onSuccess { json(200, it) }.onFailure(::fail)
         return true
     }
@@ -206,7 +205,7 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
     var service = ""
     if (r.method == "POST") {
         if (r.form["do"] == "delete" && saved != null) {
-            return runCatching { RulesProvider.delete(env, saved.id) }.fold({ redirect(r.ex, "$home?ok=${q("Deleted.")}") }, { redirect(r.ex, "$home/${q(saved.id)}?err=${q(it.message ?: "Error")}") })
+            return runCatching { RulesProvider.delete(env, saved.id) }.fold({ redirect(r.ex, "$home?ok=${q(tx("web_deleted_2"))}") }, { redirect(r.ex, "$home/${q(saved.id)}?err=${q(it.message ?: "Error")}") })
         }
         l = fromForm(r.form, l)
         service = r.form["service"].orEmpty()
@@ -222,7 +221,7 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
                 step == "preview" -> preview = rulesPreview(RulesServer.checked(env, l))
                 step == "save" -> {
                     val done = RulesProvider.save(env, RulesServer.checked(env, l))
-                    return redirect(r.ex, "$home/${q(done.id)}?ok=${q("Saved.")}")
+                    return redirect(r.ex, "$home/${q(done.id)}?ok=${q(tx("web_lidarr_saved"))}")
                 }
             }
         } catch (e: Exception) {
@@ -261,7 +260,7 @@ private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList,
         listOf(com.xlollx.songport.providers.LocalFilesProvider) + listOfNotNull(RulesProvider.takeIf { RulesProvider.lists(env).any { x -> x.id != l.id } })).distinctBy { it.id }
     val listed = if (service.isEmpty()) emptyList() else runCatching { RulesServer.lists(this, service) }.getOrElse { body.append("""<p class="err">${h(it.message)}</p>"""); emptyList() }
     body.append(select("service", env.text("rules_add_list"), service, services.map { it.id to it.label(env) }))
-    body.append(""" <button class="secondary" name="do" value="service">Next</button>""")
+    body.append(""" <button class="secondary" name="do" value="service">${th("diy_next")}</button>""")
     if (listed.isNotEmpty()) {
         body.append(select("playlist", env.text("rules_add_list"), "", listed.filter { service != RulesProvider.SERVICE || it.id != l.id }.map { it.id to it.name }).replaceFirst("<select ", "<select data-find "))
         body.append("""<p class="actions"><button class="secondary" name="do" value="from">+ ${h(env.text("rules_from"))}</button> <button class="secondary" name="do" value="minus">− ${h(env.text("rules_minus"))}</button></p>""")
@@ -343,7 +342,7 @@ private fun Web.recipePage(r: Web.Req, id: String) {
     if (chosen.isNotEmpty()) body.append("""<div class="card"><b>${h(env.text("recipe_chosen", chosen.size))}</b><ul>""" + chosen.withIndex().joinToString("") { (i, x) ->
         """<li>${h(x.name)} <span class="muted">· ${h(Providers.byId(x.provider)?.label(env) ?: x.provider)}</span>${if (x.provider == service) "" else """ <button class="link" name="do" value="drop:$i" formnovalidate aria-label="${h(env.text("delete") + ": " + x.name)}">✕</button>"""}</li>"""
     } + "</ul></div>")
-    body.append("""<div class="card"><label for="service">${h(env.text("connector_pick_title"))}</label><select id="service" name="service">${services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">Next</button>""")
+    body.append("""<div class="card"><label for="service">${h(env.text("connector_pick_title"))}</label><select id="service" name="service">${services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">${th("diy_next")}</button>""")
     val lists = runCatching { RulesServer.lists(this, service) }.getOrElse { body.append("""<p class="err">${h(it.message)}</p>"""); emptyList() }
     val single = recipe.kind == RuleRecipes.Kind.NOT_ARTISTS || recipe.kind == RuleRecipes.Kind.CLEAN
     // A long list gets its search field from the page's own script (data-find-rows): a row's name is what stands in bold.

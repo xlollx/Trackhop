@@ -98,7 +98,11 @@ internal class PhoneFixture(data: File, port: Int = 0) : AutoCloseable {
         post("/multi", "src=spotify&srcPlaylist=Rainy+evening&name=Rainy+evening&target=deezer&pl.deezer=Rainy+evening&way.deezer=two_way&target=tidal&pl.tidal=Rainy+evening&way.tidal=two_way&every=1440&at=09%3A00&exactOk=yes")
     }
 
-    fun get(path: String): HttpResponse<String> = client.send(HttpRequest.newBuilder(URI(base + path)).header("Accept", "text/html").build(), HttpResponse.BodyHandlers.ofString())
+    /** The browser's Accept-Language; null: it says none, and the pages are in English. */
+    @Volatile var language: String? = null
+
+    fun get(path: String, language: String? = this.language): HttpResponse<String> =
+        client.send(HttpRequest.newBuilder(URI(base + path)).header("Accept", "text/html").apply { language?.let { header("Accept-Language", it) } }.build(), HttpResponse.BodyHandlers.ofString())
     fun post(path: String, form: String): HttpResponse<String> = client.send(
         HttpRequest.newBuilder(URI(base + path)).header("Origin", base).header("Accept", "text/html").header("Content-Type", "application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(form)).build(),
         HttpResponse.BodyHandlers.ofString(),

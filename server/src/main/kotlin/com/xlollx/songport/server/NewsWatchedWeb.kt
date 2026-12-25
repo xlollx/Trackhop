@@ -9,7 +9,6 @@ import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.WatchedPlaylist
 import com.xlollx.songport.sync.WatchedPlaylists
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -34,9 +33,9 @@ internal object WatchedServer {
             val p = WatchedPlaylists.reader(env, ref.providerId, ref.playlistId) ?: throw IllegalArgumentException(env.text("link_not_connected", Providers.connectors().firstOrNull { it.serviceId == ref.providerId }?.displayName ?: ref.providerId))
             return WatchedPlaylists.add(env, p.id, ref.playlistId)
         }
-        val p = service?.let { Providers.byId(it) }?.takeIf(web::usable) ?: throw IllegalArgumentException("No connected service with that id.")
+        val p = service?.let { Providers.byId(it) }?.takeIf(web::usable) ?: throw IllegalArgumentException(tx("web_no_connected_service_with_that_id"))
         val all = p.libraryEntries(env, false) + p.playlists(env)
-        val pl = all.firstOrNull { it.id == playlist } ?: all.filter { it.name.equals(playlist, ignoreCase = true) }.singleOrNull() ?: throw IllegalArgumentException("${p.label(env)} has no playlist \"${playlist.orEmpty()}\".")
+        val pl = all.firstOrNull { it.id == playlist } ?: all.filter { it.name.equals(playlist, ignoreCase = true) }.singleOrNull() ?: throw IllegalArgumentException(tx("web_has_no_playlist", p.label(env), playlist.orEmpty()))
         return WatchedPlaylists.add(env, p.id, pl.id, pl.name, pl.ownedByMe)
     }
 
@@ -80,7 +79,7 @@ internal fun Web.watchCard(r: Web.Req): String {
     val p = services.firstOrNull { it.id == r.query["watch"] }
     body.append("""<details class="card"${if (p != null || all.isEmpty()) " open" else ""}><summary><b>${t("watch_add")}</b></summary><p class="muted">${t("watch_add_desc")}</p>""")
     body.append("""<form method="post" action="${PlaylistNews.PATH}"><input type="hidden" name="action" value="watch"><label for="wl">${t("watch_link")}</label><input type="url" id="wl" name="link" placeholder="https://open.spotify.com/playlist/…" required><p><button>${t("watch_title")}</button></p></form>""")
-    if (services.isNotEmpty()) body.append("""<form method="get" action="${PlaylistNews.PATH}#watched"><label for="ws">${t("connector_pick_title")}</label><select id="ws" name="watch">${services.joinToString("") { """<option value="${h(it.id)}"${if (it === p) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary">Next</button></form>""")
+    if (services.isNotEmpty()) body.append("""<form method="get" action="${PlaylistNews.PATH}#watched"><label for="ws">${t("connector_pick_title")}</label><select id="ws" name="watch">${services.joinToString("") { """<option value="${h(it.id)}"${if (it === p) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary">${th("diy_next")}</button></form>""")
     if (p != null) {
         WatchedPlaylists.limit(env, p.id)?.let { body.append("""<p class="warn">${h(it)}</p>""") }
         val lists = runCatching { runBlocking { p.playlists(env) } }.getOrElse { body.append("""<p class="err">${h(it.message)}</p>"""); emptyList() }

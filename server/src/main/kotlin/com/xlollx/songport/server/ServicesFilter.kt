@@ -10,7 +10,7 @@ import com.xlollx.songport.providers.MusicProvider
  * name and the account it is connected as, case ignored.
  */
 internal object ServicesFilter {
-    enum class Chip(val key: String, val title: String) { ALL("all", "All"), OFFICIAL("official", "Official"), WEB("web", "Web"), CONNECTED("connected", "Connected") }
+    enum class Chip(val key: String, private val text: String) { ALL("all", "filter_all"), OFFICIAL("official", "community_official"), WEB("web", "records_search_web"), CONNECTED("connected", "connected"); val title: String get() = tx(text) }
 
     fun chip(key: String?): Chip? = if (key.isNullOrBlank()) Chip.ALL else Chip.entries.firstOrNull { it.key == key.trim().lowercase() }
 
@@ -46,5 +46,5 @@ internal fun Web.servicesFinder(find: String, chip: ServicesFilter.Chip, count: 
         """<a class="chip${if (c == chip) " on" else ""}" href="${Html.h(link(c))}"${if (c == chip) " aria-current=\"true\"" else ""}>${c.title}</a>"""
     }
     val kept = if (chip != ServicesFilter.Chip.ALL) """<input type="hidden" name="kind" value="${chip.key}">""" else ""
-    return """<form method="get" action="/connectors" class="finder" role="search">$kept<input type="search" name="q" value="${Html.h(find)}" placeholder="Find a service or an account" aria-label="Find a service"> <button class="secondary">Find</button>${if (find.isNotEmpty() || chip != ServicesFilter.Chip.ALL) """ <a href="/connectors">Clear</a>""" else ""}</form><p class="chips">$chips</p>"""
+    return """<form method="get" action="/connectors" class="finder" role="search">$kept<input type="search" name="q" value="${Html.h(find)}" placeholder="${th("web_find_a_service_or_an_account")}" aria-label="${th("web_find_a_service")}"> <button class="secondary">${th("sonic_find")}</button>${if (find.isNotEmpty() || chip != ServicesFilter.Chip.ALL) """ <a href="/connectors">${th("bell_clear")}</a>""" else ""}</form><p class="chips">$chips</p>"""
 }

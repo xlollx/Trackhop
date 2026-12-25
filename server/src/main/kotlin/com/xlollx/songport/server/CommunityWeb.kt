@@ -8,7 +8,6 @@ import com.xlollx.songport.community.SentReport
 import com.xlollx.songport.plugins.PluginInstaller
 import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.server.Html.h
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject

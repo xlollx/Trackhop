@@ -19,22 +19,46 @@ class Strings(
     val locale: Locale = Locale.ENGLISH,
 ) {
     /** The text named [name], formatted with [args]; the name itself when there is no such text. */
-    fun text(name: String, vararg args: Any): String {
+    fun text(name: String, vararg args: Any): String = text(name, *args, as_ = { it })
+
+    /** The same, with the sentence itself passed through [as_] before its arguments go in ([th]). */
+    fun text(name: String, vararg args: Any, as_: (String) -> String): String {
         val raw = strings[name] ?: return name
-        return format(raw, args)
+        return format(as_(raw), args)
     }
 
     fun has(name: String) = name in strings
+    internal val names: Set<String> get() = strings.keys + plurals.keys
+
+    /** The same texts with [change] made to each: a language of the tests' own ([PagesLanguageTest]). */
+    internal fun changed(locale: Locale, change: (String) -> String) = Strings(
+        strings.mapValues { change(it.value) }, arrays.mapValues { (_, l) -> l.map(change) },
+        plurals.mapValues { (_, f) -> f.mapValues { change(it.value) } }, locale,
+    )
 
     fun hasPlural(name: String) = name in plurals
 
     fun array(name: String): List<String> = arrays[name].orEmpty()
 
-    /** The plural form of [name] for [count] (English rules: "one" for 1, "other" otherwise). */
-    fun plural(name: String, count: Int, vararg args: Any): String {
+    /** The plural form of [name] for [count], by the language's own rule, as Android picks it. */
+    fun plural(name: String, count: Int, vararg args: Any): String = plural(name, count, *args, as_ = { it })
+
+    fun plural(name: String, count: Int, vararg args: Any, as_: (String) -> String): String {
         val forms = plurals[name] ?: return name
-        val raw = (if (count == 1) forms["one"] else null) ?: forms["other"] ?: forms.values.firstOrNull() ?: return name
-        return format(raw, args)
+        val raw = forms[quantity(count)] ?: forms["other"] ?: forms.values.firstOrNull() ?: return name
+        return format(as_(raw), args)
+    }
+
+    /** CLDR's name for the form a whole number takes in this language. */
+    private fun quantity(count: Int): String {
+        val n = kotlin.math.abs(count)
+        val few = n % 10 in 2..4 && n % 100 !in 12..14
+        return when (locale.language) {
+            "ru" -> if (n % 10 == 1 && n % 100 != 11) "one" else if (few) "few" else "many"
+            "pl" -> if (n == 1) "one" else if (few) "few" else "many"
+            "fr", "pt" -> if (n < 2) "one" else "other"
+            else -> if (n == 1) "one" else "other"
+        }
     }
 
     private fun format(raw: String, args: Array<out Any>): String =
@@ -60,10 +84,10 @@ class Strings(
             val base = folder("values") ?: return Strings(emptyMap())
             val locale = tag?.trim()?.replace('_', '-')?.takeIf { it.isNotEmpty() }?.let { Locale.forLanguageTag(it) } ?: Locale.ENGLISH
             val overlay = folders(locale).firstNotNullOfOrNull { folder(it) }
-            val modules = modules("values") + (folders(locale).firstNotNullOfOrNull { f -> modules(f).takeIf { it.isNotEmpty() } } ?: emptyMap())
+            val modules = modules("values").let { en -> folders(locale).firstNotNullOfOrNull { f -> modules(f).takeIf { it.strings.isNotEmpty() } }?.let { Strings(en.strings + it.strings, plurals = en.plurals + it.plurals) } ?: en }
             val full = listOf(full("values")) + listOfNotNull(folders(locale).firstNotNullOfOrNull { f -> full(f).takeIf { it.strings.isNotEmpty() } })
-            val strings = full.fold(modules + base.strings) { all, s -> all + s.strings } + overlay?.strings.orEmpty()
-            return Strings(strings, base.arrays + overlay?.arrays.orEmpty(), full.fold(base.plurals) { all, s -> all + s.plurals } + overlay?.plurals.orEmpty(), locale)
+            val strings = full.fold(modules.strings + base.strings) { all, s -> all + s.strings } + overlay?.strings.orEmpty()
+            return Strings(strings, base.arrays + overlay?.arrays.orEmpty(), full.fold(modules.plurals + base.plurals) { all, s -> all + s.plurals } + overlay?.plurals.orEmpty(), locale)
         }
 
         private fun full(folder: String): Strings {
@@ -79,9 +103,9 @@ class Strings(
         }
 
         /** The texts of every connector module on the class path, from its [folder]. */
-        private fun modules(folder: String): Map<String, String> =
+        private fun modules(folder: String): Strings =
             Strings::class.java.classLoader.getResources("$MODULES/$folder/strings.xml").toList()
-                .fold(emptyMap()) { all, url -> all + parse(url.openStream()).strings }
+                .fold(Strings(emptyMap())) { all, url -> parse(url.openStream()).let { Strings(all.strings + it.strings, plurals = all.plurals + it.plurals) } }
 
         /** Android's resource folder names for a locale, most specific first. */
         fun folders(locale: Locale): List<String> {

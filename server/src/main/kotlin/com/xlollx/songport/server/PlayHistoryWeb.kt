@@ -15,7 +15,7 @@ internal fun Web.playHistoryCard(): String =
     """<div class="card" id="play-history"><h3>${h(env.text("play_history_title"))}</h3>
 <form method="post" action="/settings"><input type="hidden" name="action" value="play-history">
 <label class="check"><input type="checkbox" name="playHistory"${if (PlayHistory.on(env)) " checked" else ""}> ${h(env.text("play_history_note"))}</label>
-<p class="actions"><button>Save</button></p></form>${
+<p class="actions"><button>${th("web_lidarr_save")}</button></p></form>${
         if (PlayHistory.count(env) == 0) "" else "\n" + Html.postButton("/settings", env.text("play_history_delete"), "secondary", mapOf("action" to "play-history-delete"), confirm = env.text("play_history_delete_confirm"))
     }</div>"""
 

@@ -23,12 +23,21 @@ import javax.imageio.ImageWriteParam
  */
 class ServerEnv(
     override val dataDir: File,
-    private val strings: Strings,
+    /** The texts in the language the server was started with. */
+    internal val start: Strings,
     /** Where the web interface is reached from the browser, without a trailing slash. */
     val baseUrl: String,
     /** What this person may do on a shared server ([Permissions]); null: everything. */
     val permissions: Set<String>? = null,
+    /** Whether whoever started it said the language ([start]'s): then the pages follow it, not the browser. */
+    toldLanguage: Boolean = start.locale.language != "en",
 ) : Env {
+    /** [start], when it was asked for ([Language.page]). */
+    internal val told: Strings? = start.takeIf { toldLanguage }
+
+    /** The page's language, on the thread of a page or of what it began; else the server's own. */
+    private val strings: Strings get() = Texts.speaking.get() ?: start
+
     /** True when this person may use [permission] ([Permissions]). */
     fun may(permission: String) = permissions == null || permission in permissions
 
@@ -41,7 +50,7 @@ class ServerEnv(
     override val tokens: TokenVault = JsonTokenVault(File(dataDir, "tokens.json")) { SessionsKeepAlive.works(this, it) }
 
     init {
-        Texts.source = strings
+        Texts.source = start
         store.damagedCopy?.let { Log.add("storage", "store.json (the syncs, their history and the settings) could not be read, so Trackhop started empty; the unreadable file is kept as ${it.name}") }
         store.readLenientlyCopy?.let { Log.add("storage", "store.json was written by a newer Trackhop: read with what this version does not know left at its defaults. The file as it was is kept as ${it.name}; to get it all back, go back to the newer version") }
     }
@@ -75,7 +84,9 @@ class ServerEnv(
 
     override val redirectUri: String get() = "$baseUrl/callback"
 
-    override fun text(name: String, vararg args: Any): String = SERVER_TEXTS[name]?.let { if (args.isEmpty()) it else String.format(it, *args) } ?: strings.text(name, *args)
+    /** The engine's texts that point to the app's own screens are said the way the web page works instead: "on_server_" and their name, among the server's own. */
+    override fun text(name: String, vararg args: Any): String =
+        "on_server_$name".let { here -> if (Strings.english.has(here)) Texts.page(here).text(here, *args) else strings.text(name, *args) }
     fun textArray(name: String): List<String> = strings.array(name)
     fun hasText(name: String) = strings.has(name)
     /** The plural form of [name] for [count] ([Strings.plural]). */
@@ -167,25 +178,6 @@ class ServerEnv(
         return null
     }
 }
-
-/**
- * The engine's texts that point to the app's own screens, said the way the web page works instead.
- * In English, like the rest of the page.
- */
-private val SERVER_TEXTS = mapOf(
-    "provider_note_liveone" to "LiveOne through its web player, signed in with the token of a browser session. Unofficial: a free account syncs its presets (add only).",
-    "provider_note_anghami_web" to "Anghami through its web player, signed in with the session of a browser. Unofficial, preview: playlists of your own and liked songs, read and written.",
-    "provider_note_gaana_web" to "Gaana through its website, signed in with the session of a browser. Unofficial, experimental: playlists of your own and favourite songs, read and written; matching by ISRC.",
-    "provider_note_audiomack_web" to "Audiomack through its website, signed in with the cookies of a browser. Unofficial (against Audiomack's terms), experimental: playlists of your own and favourites, read and written; no reordering or renaming.",
-    "provider_note_tunefind_web" to "Tunefind through its website, signed in with the cookies of a browser. Unofficial, experimental: the songs you favourited and the new songs of the titles you follow, read only.",
-    "provider_note_qobuz_web" to "Qobuz through its web player, signed in with the session of a browser. Unofficial: playlists of your own and favourite tracks, read and written; search by ISRC.",
-    // The app opens the site; here the user's own browser does.
-    "diy_check" to "%1\$s wants to check that you are a person. Open its site in your browser, answer there, then give Trackhop a new file or its cookies (Services).",
-    "note_file_target" to "Saved inside Trackhop as a CSV file: download it from Services › File.",
-    // The app says "from the preview"; here the sync's card has the button.
-    "error_target_shrunk" to "%1\$s lists only %2\$d tracks, but the last run left %3\$d there: probably an incomplete answer. Nothing was changed. " +
-        "Try again later; if the playlist really is that small now, choose Sync anyway.",
-)
 
 /** The most pixels a cover sent to Trackhop may have (a 6000 × 6000 one fits): beyond, it is not decoded. */
 internal const val MAX_COVER_PIXELS = 40_000_000L

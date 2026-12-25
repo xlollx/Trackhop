@@ -103,8 +103,8 @@ internal fun Web.oauthOpen(ex: HttpExchange, path: List<String>) {
 }
 
 /** Assistants' sign-in is a preview: the badge, and where to tell what went wrong. */
-private const val OAUTH_PREVIEW_TEXT = """Signing in AI assistants is new: please check what an assistant does and <a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener">report any problem</a>."""
-internal const val OAUTH_PREVIEW = """<p class="preview-note"><span class="badge">preview</span> $OAUTH_PREVIEW_TEXT</p>"""
+private val OAUTH_PREVIEW_TEXT get() = """${th("web_signing_in_ai_assistants_is_new", """<a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener">""")}"""
+internal val OAUTH_PREVIEW get() = """<p class="preview-note"><span class="badge">${th("web_lidarr_badge")}</span> $OAUTH_PREVIEW_TEXT</p>"""
 
 /** The page's look for the sign-in's own pages (no menu: the person may not be signed in to it as such). */
 private fun Web.signInPage(title: String, body: String): String =
@@ -114,12 +114,12 @@ private fun Web.signInPage(title: String, body: String): String =
 /** The scopes' chooser: three ready choices and one box per scope; only those [requested] can be ticked. */
 internal fun scopeChooser(requested: Set<String>, chosen: Set<String> = requested, idPrefix: String = "s"): String {
     val preset = Scopes.PRESETS.firstOrNull { it.third.filter { s -> s in requested }.toSet() == chosen && (it.first != "all" || chosen == requested) }?.first ?: "custom"
-    val presets = (Scopes.PRESETS.map { it.first to it.second } + ("custom" to "Custom")).joinToString("") { (key, label) ->
+    val presets = (Scopes.PRESETS.map { it.first to it.second } + ("custom" to tx("web_custom"))).joinToString("") { (key, label) ->
         val hint = when (key) {
-            "read" -> "See everything, change nothing."
-            "run" -> "Read, and run, stop or pause syncs."
-            "all" -> if (requested == Scopes.EVERYTHING) "Everything below." else "Everything it asked for."
-            else -> "Choose below."
+            "read" -> tx("web_see_everything_change_nothing")
+            "run" -> tx("web_read_and_run_stop_or_pause")
+            "all" -> if (requested == Scopes.EVERYTHING) tx("web_everything_below") else tx("web_everything_it_asked_for")
+            else -> tx("web_choose_below")
         }
         """<label class="check scope-preset"><input type="radio" name="preset" value="$key"${if (key == preset) " checked" else ""}> <span><b>${h(label)}</b> <span class="muted">${h(hint)}</span></span></label>"""
     }
@@ -128,7 +128,7 @@ internal fun scopeChooser(requested: Set<String>, chosen: Set<String> = requeste
         val always = name == Scopes.READ
         """<label class="check scope-box"><input type="checkbox" name="scope" value="$name" id="$idPrefix-${name.replace('.', '-')}"${if (name in chosen || always) " checked" else ""}${if (!asked || always) " disabled" else ""}> <span><code>${h(name)}</code> ${h(text)}${if (!asked) " <span class=\"muted\">(not asked for)</span>" else if (always) " <span class=\"muted\">(always)</span>" else ""}</span></label>"""
     }
-    return """<fieldset class="scopes"><legend>What it may do</legend>$presets<details class="scope-custom"${if (preset == "custom") " open" else ""}><summary>Custom: one by one</summary>$boxes</details></fieldset>
+    return """<fieldset class="scopes"><legend>${th("plugins24_manage")}</legend>$presets<details class="scope-custom"${if (preset == "custom") " open" else ""}><summary>${th("web_custom_one_by_one")}</summary>$boxes</details></fieldset>
 <script>(function(){var f=document.currentScript.parentNode;var sets=${Scopes.PRESETS.joinToString(",", "{", "}") { "\"${it.first}\":[${it.third.joinToString(",") { s -> "\"$s\"" }}]" }};
 f.querySelectorAll('input[name=preset]').forEach(function(r){r.addEventListener('change',function(){var s=sets[r.value];if(!s){f.querySelector('.scope-custom').open=true;return}
 f.querySelectorAll('input[name=scope]').forEach(function(b){if(!b.disabled)b.checked=s.indexOf(b.value)>=0})})});
@@ -149,121 +149,121 @@ internal fun Web.oauthAuthorize(r: Web.Req) {
     val ex = r.ex
     if (!oauth.authorizeLimit.take(ClientAddress.of(ex))) {
         ex.responseHeaders.set("Retry-After", "60")
-        return send(ex, 429, signInPage("Wait a moment", """<div class="card err">Too many sign-ins from here: wait a minute and try again.</div>"""))
+        return send(ex, 429, signInPage(tx("web_wait_a_moment"), """<div class="card err">${th("web_too_many_sign_ins_from_here")}</div>"""))
     }
-    fun refuse(code: Int, message: String, back: String = "") = send(ex, code, signInPage("Can't connect the assistant", """<div class="card err">$message</div>$back<p class="muted"><a href="${OAuth.GUIDE}">How assistants connect to Trackhop</a></p>"""))
-    if (!oauth.allowed) return refuse(403, "Signing in with OAuth is turned off on this server (<code>SONGPORT_OAUTH=false</code>).")
+    fun refuse(code: Int, message: String, back: String = "") = send(ex, code, signInPage(tx("web_cant_connect_the_assistant"), """<div class="card err">$message</div>$back<p class="muted"><a href="${OAuth.GUIDE}">${th("web_how_assistants_connect_to_trackhop")}</a></p>"""))
+    if (!oauth.allowed) return refuse(403, "${th("web_signing_in_with_oauth_is_turned")}")
     val waiting = r.path.getOrNull(1) == "wait"
     if (waiting) {
         oauth.takeAnswer(r.query["req"])?.let { return redirect(ex, it, 302) }
-        val p = oauth.pending(r.query["req"]) ?: return refuse(404, "This sign-in expired or was already answered. Start again from the assistant.")
-        return send(ex, 200, signInPage("Allow it on your computer", waitingBody(p)))
+        val p = oauth.pending(r.query["req"]) ?: return refuse(404, tx("web_this_sign_in_expired_or_was"))
+        return send(ex, 200, signInPage(tx("web_allow_it_on_your_computer"), waitingBody(p)))
     }
     // Why the person cannot allow an assistant here, whoever asks.
     val blocked = when {
-        !env.may(Permissions.API) -> "The API is not turned on for you on this Trackhop: ask its admin to give you <b>API and command line</b> on the Users page."
-        !Api.enabled(env) -> "The API is off on this Trackhop. Turn it on first: on Trackhop's page, <b>Tools › API</b>, make a token. Then connect the assistant again."
-        !oauth.switchedOn() -> "Signing in assistants is turned off on this Trackhop: turn on <b>Let AI assistants sign in (OAuth)</b> in Tools › API."
-        unprotected -> "This Trackhop has no password, so anyone who reaches it could allow an assistant. Set <code>SONGPORT_PASSWORD</code> first."
+        !env.may(Permissions.API) -> "${th("web_the_api_is_not_turned_on")}"
+        !Api.enabled(env) -> "${th("web_the_api_is_off_on_this")}"
+        !oauth.switchedOn() -> "${th("web_signing_in_assistants_is_turned_off")}"
+        unprotected -> "${th("web_this_trackhop_has_no_password_so")}"
         else -> null
     }
     if (r.method == "POST") {
         if (blocked != null) return refuse(403, blocked)
         // Desktop: only Trackhop's own window or the browser it opened answers (LocalOwner).
-        if (oauth.desktop && !ownerHere(r)) return refuse(403, "Allow it in Trackhop's own window on your computer.")
+        if (oauth.desktop && !ownerHere(r)) return refuse(403, tx("web_allow_it_in_trackhops_own_window"))
         val allow = r.form["action"] == "allow"
         val to = oauth.answer(r.form["req"], r.form["csrf"], allow, chosenScopes(r.form, r.rawForm))
-            ?: return refuse(400, "This sign-in expired or was already answered. Start again from the assistant.")
+            ?: return refuse(400, tx("web_this_sign_in_expired_or_was"))
         return redirect(ex, to, 302)
     }
     when (val c = oauth.check(r.query)) {
         is OAuth.Check.Page -> return refuse(400, h(c.message))
-        is OAuth.Check.Back -> return refuse(400, "The assistant's request is not one Trackhop can answer: ${h(c.message)}",
-            """<p><a href="${h(c.url)}" rel="noreferrer">Back to ${h(OAuth.hostOf(c.url))}</a>, if that is the assistant you were setting up.</p>""")
+        is OAuth.Check.Back -> return refuse(400, tx("web_the_assistants_request_is_not_one", h(c.message)),
+            """<p>${th("web_back_to_if_that_is_the", """<a href="${h(c.url)}" rel="noreferrer">""", h(OAuth.hostOf(c.url)))}</p>""")
         is OAuth.Check.Ok -> {
             if (blocked != null) return refuse(403, blocked)
             val p = oauth.hold(c, signedInName, ClientAddress.of(ex))
-            if (oauth.desktop && !ownerHere(r)) return send(ex, 200, signInPage("Allow it on your computer", waitingBody(p)))
-            send(ex, 200, signInPage("Connect ${p.client.name}?", consentBody(p)))
+            if (oauth.desktop && !ownerHere(r)) return send(ex, 200, signInPage(tx("web_allow_it_on_your_computer"), waitingBody(p)))
+            send(ex, 200, signInPage(tx("web_connect", p.client.name), consentBody(p)))
         }
     }
 }
 
 private fun Web.whatItCan(p: OAuth.Pending): String {
     val host = OAuth.hostOf(p.redirect)
-    return """<p class="asks"><b>${h(p.client.name)}</b> wants to use Trackhop as <b>${h(p.user)}</b>.</p>
-<p>After you answer, you go back to <span class="host">${h(host)}</span>.${if (OAuth.opensAnApp(p.redirect)) " That is not a website: it opens the Cursor app on the computer you are at." else ""} If that is not the assistant you were setting up, cancel.</p>
-<p class="muted">The name above is the one the assistant gave itself; the address is the one it registered.</p>"""
+    return """<p class="asks">${th("web_wants_to_use_trackhop_as", h(p.client.name), h(p.user))}</p>
+<p>${th("web_after_you_answer_you_go_back")} <span class="host">${h(host)}</span>.${if (OAuth.opensAnApp(p.redirect)) " ${th("web_that_is_not_a_website_it")}" else ""} ${th("web_if_that_is_not_the_assistant")}</p>
+<p class="muted">${th("web_the_name_above_is_the_one")}</p>"""
 }
 
 private fun Web.consentBody(p: OAuth.Pending): String {
-    val warn = oauth.addressProblem()?.let { """<div class="card warn"><b>Check this server's address.</b> ${h(it)}</div>""" }.orEmpty()
+    val warn = oauth.addressProblem()?.let { """<div class="card warn"><b>${th("web_check_this_servers_address")}</b> ${h(it)}</div>""" }.orEmpty()
     return """$SCOPE_STYLE$OAUTH_PREVIEW$warn<form method="post" action="/oauth/authorize" class="card consent">
 <input type="hidden" name="req" value="${h(p.id)}"><input type="hidden" name="csrf" value="${h(p.csrf)}">
 ${whatItCan(p)}
 ${scopeChooser(p.requested)}
-<p class="muted">With everything, it can do what the API's token can: see your syncs, runs and playlists; run, make, change and delete syncs; add and remove tracks in your playlists; change settings. It never sees your passwords or the services' sign-ins. Assistants ask you before a change that removes something.</p>
-<p class="muted">Only allow assistants you trust. You can change what it may do, or take access back, at any time: Trackhop's page, <b>Tools › API</b>, Connected assistants.</p>
-<div class="actions"><button name="action" value="allow">Allow</button> <button name="action" value="deny" class="secondary">Cancel</button></div>
+<p class="muted">${th("web_with_everything_it_can_do_what")}</p>
+<p class="muted">${th("web_only_allow_assistants_you_trust_you")}</p>
+<div class="actions"><button name="action" value="allow">${th("plugins24_allow")}</button> <button name="action" value="deny" class="secondary">${th("cancel")}</button></div>
 </form>"""
 }
 
 /** Desktop, at the public address: the person answers in Trackhop's own window; this page waits for it. */
 private fun Web.waitingBody(p: OAuth.Pending): String = """$OAUTH_PREVIEW<div class="card consent">
 ${whatItCan(p)}
-<p>To allow it, open <b>Trackhop on your computer</b> (its window, or the tray's Open Trackhop), go to <b>Tools › API</b> and type this code there:</p>
+<p>${th("web_to_allow_it_open_trackhop_on")}</p>
 <p style="font-size:28px;font-weight:700;letter-spacing:.08em;margin:8px 0">${h(p.shortCode)}</p>
-<p class="muted">This page goes on by itself once you answer there. The request ends in ten minutes.</p>
-<p><a class="button secondary" href="/oauth/wait?req=${h(p.id)}">Check again</a></p>
+<p class="muted">${th("web_this_page_goes_on_by_itself")}</p>
+<p><a class="button secondary" href="/oauth/wait?req=${h(p.id)}">${th("shazam_howto_retry")}</a></p>
 </div><script>setTimeout(function(){location.href='/oauth/wait?req='+encodeURIComponent(${Json.encodeToString(JsonElement.serializer(), JsonPrimitive(p.id)).replace("</", "<\\/")})},3000)</script>"""
 
 // ------------------------------------------------------------------ Tools › API
 
 /** The card on Tools › API: the switch, the address, Desktop's public address and the request whose code was typed, the connected assistants. */
 internal fun Web.oauthCard(r: Web.Req): String {
-    val b = StringBuilder("""$SCOPE_STYLE<div class="card" id="assistants"><h3>AI assistants (OAuth) <span class="badge">preview</span></h3><p class="muted">$OAUTH_PREVIEW_TEXT</p>""")
-    b.append("""<p>Assistants that run in the cloud (Claude, ChatGPT, Grok, Muse…) connect with this address and sign in here, with no token to copy: <code>${h(oauth.resource())}</code> · <a href="${OAuth.GUIDE}">How</a></p>""")
+    val b = StringBuilder("""$SCOPE_STYLE<div class="card" id="assistants"><h3>${th("web_ai_assistants_oauth")} <span class="badge">${th("web_lidarr_badge")}</span></h3><p class="muted">$OAUTH_PREVIEW_TEXT</p>""")
+    b.append("""<p>${th("web_assistants_that_run_in_the_cloud", h(oauth.resource()))} · <a href="${OAuth.GUIDE}">${th("web_updater_how")}</a></p>""")
     if (!oauth.allowed) {
-        b.append("""<p class="muted">Turned off for this whole server (<code>SONGPORT_OAUTH=false</code>).</p></div>""")
+        b.append("""<p class="muted">${th("web_turned_off_for_this_whole_server")}</p></div>""")
         return b.toString()
     }
     oauth.addressProblem()?.let { b.append("""<p class="warn">${h(it)}</p>""") }
-    oauth.rootPaths().takeIf { it.isNotEmpty() }?.let { b.append("""<p class="muted">Trackhop is under a sub-path here: some assistants look for the sign-in at the root of the address. If one cannot connect, have your reverse proxy send these to Trackhop too, as they are: ${it.joinToString(" and ") { p -> "<code>${h(p)}</code>" }}.</p>""") }
-    if (!Api.enabled(env)) b.append("""<p class="muted">Make a token above first: assistants sign in only while the API is on.</p>""")
+    oauth.rootPaths().takeIf { it.isNotEmpty() }?.let { b.append("""<p class="muted">${th("web_trackhop_is_under_a_sub_path")} ${it.joinToString(" and ") { p -> "<code>${h(p)}</code>" }}.</p>""") }
+    if (!Api.enabled(env)) b.append("""<p class="muted">${th("web_make_a_token_above_first_assistants")}</p>""")
     b.append("""<form method="post" action="/tools/api" class="inline"><input type="hidden" name="action" value="oauth-switch">
-<label class="check"><input type="checkbox" name="on" value="1"${if (oauth.switchedOn()) " checked" else ""}> Let AI assistants sign in (OAuth) <span class="badge">preview</span></label> <button class="secondary">Save</button></form>""")
+<label class="check"><input type="checkbox" name="on" value="1"${if (oauth.switchedOn()) " checked" else ""}> ${th("web_let_ai_assistants_sign_in_oauth")} <span class="badge">${th("web_lidarr_badge")}</span></label> <button class="secondary">${th("web_lidarr_save")}</button></form>""")
     if (oauth.desktop) {
         b.append("""<form method="post" action="/tools/api"><input type="hidden" name="action" value="oauth-public">
-<label for="public-url">Public address (https) that reaches this computer's Trackhop: a tunnel (Cloudflare Tunnel, Tailscale Funnel) or <code>tailscale serve</code></label>
+<label for="public-url">${th("web_public_address_https_that_reaches")}</label>
 <input type="text" id="public-url" name="url" value="${h(oauth.publicUrl())}" placeholder="https://trackhop.your-tailnet.ts.net">
-<p class="muted">Point it at <code>http://127.0.0.1:${r.ex.localAddress.port}</code>. At that address only the assistants' sign-in and <code>/mcp</code> answer; the rest of Trackhop stays on this computer.</p>
-<p><button class="secondary">Save</button></p></form>""")
+<p class="muted">${th("web_point_it_at_http_127_0", r.ex.localAddress.port)}</p>
+<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
         // Never a list: anyone who reaches the public address can ask, under any name. Only the request
         // whose code the person has in front of them is shown, and only that one can be answered.
         val typed = r.query["code"]?.trim().orEmpty()
         val asked = oauth.waitingFor(typed)
-        b.append("""<h3>An assistant shows you a code?</h3><form method="get" action="/tools/api#assistants">
-<label for="oauth-code">The code on the page where you are connecting it</label>
+        b.append("""<h3>${th("web_an_assistant_shows_you_a_code")}</h3><form method="get" action="/tools/api#assistants">
+<label for="oauth-code">${th("web_the_code_on_the_page_where")}</label>
 <input type="text" id="oauth-code" name="code" value="${h(typed)}" placeholder="ABC-123" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-<p><button class="secondary">Continue</button></p></form>""")
+<p><button class="secondary">${th("connect_continue")}</button></p></form>""")
         if (asked != null) {
             b.append("""<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="oauth-window"><input type="hidden" name="code" value="${h(asked.shortCode)}">
-<p><b>${h(asked.client.name)}</b> wants to use Trackhop. Code <b>${h(asked.shortCode)}</b> · goes back to <code>${h(OAuth.hostOf(asked.redirect))}</code></p>
-<p class="muted">The name is the one it gave itself. If the address is not the assistant's you are connecting, cancel.</p>
+<p>${th("web_wants_to_use_trackhop_code", h(asked.client.name), h(asked.shortCode))} · ${th("web_goes_back_to", h(OAuth.hostOf(asked.redirect)))}</p>
+<p class="muted">${th("web_the_name_is_the_one_it")}</p>
 ${scopeChooser(asked.requested, idPrefix = "w")}
-<div class="actions"><button name="answer" value="allow">Allow</button> <button name="answer" value="deny" class="secondary">Cancel</button></div></form>""")
-        } else if (typed.isNotEmpty()) b.append("""<p class="warn">No request with that code: check it on the assistant's page. A request ends after ten minutes.</p>""")
+<div class="actions"><button name="answer" value="allow">${th("plugins24_allow")}</button> <button name="answer" value="deny" class="secondary">${th("cancel")}</button></div></form>""")
+        } else if (typed.isNotEmpty()) b.append("""<p class="warn">${th("web_no_request_with_that_code_check")}</p>""")
     }
     val grants = oauth.list()
-    b.append("""<h3>Connected assistants <span class="badge">preview</span></h3>""")
-    if (grants.isEmpty()) b.append("""<p class="muted">None yet. An assistant appears here once you allow it.</p>""")
+    b.append("""<h3>${th("web_connected_assistants")} <span class="badge">${th("web_lidarr_badge")}</span></h3>""")
+    if (grants.isEmpty()) b.append("""<p class="muted">${th("web_none_yet_an_assistant_appears_here")}</p>""")
     else {
-        b.append("""<div style="overflow-x:auto"><table class="viz-table grants"><thead><tr><th>Assistant</th><th>User</th><th>May</th><th>Connected</th><th>Last used</th><th></th></tr></thead><tbody>""")
+        b.append("""<div style="overflow-x:auto"><table class="viz-table grants"><thead><tr><th>${th("web_assistant")}</th><th>${th("web_user")}</th><th>${th("web_may")}</th><th>${th("connected")}</th><th>${th("web_last_used")}</th><th></th></tr></thead><tbody>""")
         grants.forEach { g ->
-            val may = if (Scopes.full(g.scopes)) "Everything" else Scopes.NAMES.filter { it in g.scopes }.joinToString(", ")
+            val may = if (Scopes.full(g.scopes)) tx("diag_range_all") else Scopes.NAMES.filter { it in g.scopes }.joinToString(", ")
             b.append("""<tr><th>${h(g.clientName)}<br><span class="muted">${h(g.redirectHost)}</span></th><td>${h(g.user)}</td><td style="white-space:normal;text-align:left">${h(may)}
-<details><summary>Change</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="oauth-scopes"><input type="hidden" name="grant" value="${h(g.id)}">${scopeChooser(Scopes.EVERYTHING, g.scopes, "g" + g.id)}<button class="secondary">Save</button></form></details></td>
-<td>${h(Html.date(g.created))}</td><td>${h(Html.date(g.lastUsed))}</td><td>${Html.postButton("/tools/api", "Revoke", "danger", mapOf("action" to "oauth-revoke", "grant" to g.id), confirm = "Take access back from ${g.clientName}? It stops working at once.")}</td></tr>""")
+<details><summary>${th("review_change")}</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="oauth-scopes"><input type="hidden" name="grant" value="${h(g.id)}">${scopeChooser(Scopes.EVERYTHING, g.scopes, "g" + g.id)}<button class="secondary">${th("web_lidarr_save")}</button></form></details></td>
+<td>${h(Html.date(g.created))}</td><td>${h(Html.date(g.lastUsed))}</td><td>${Html.postButton("/tools/api", tx("web_revoke"), "danger", mapOf("action" to "oauth-revoke", "grant" to g.id), confirm = tx("web_take_access_back_from_it_stops", g.clientName))}</td></tr>""")
         }
         b.append("</tbody></table></div>")
     }
@@ -275,21 +275,21 @@ ${scopeChooser(asked.requested, idPrefix = "w")}
 internal fun Web.oauthAction(r: Web.Req): String? {
     fun back(ok: String? = null, err: String? = null) = "/tools/api" + (ok?.let { "?ok=${q(it)}" } ?: err?.let { "?err=${q(it)}" } ?: "") + "#assistants"
     return when (r.form["action"]) {
-        "oauth-switch" -> { oauth.setSwitchedOn(r.form["on"] == "1"); back(ok = if (oauth.switchedOn()) "AI assistants can sign in." else "AI assistants can no longer sign in.") }
+        "oauth-switch" -> { oauth.setSwitchedOn(r.form["on"] == "1"); back(ok = if (oauth.switchedOn()) tx("web_ai_assistants_can_sign_in") else tx("web_ai_assistants_can_no_longer_sign")) }
         "oauth-public" -> {
             if (!oauth.desktop) return back()
             if (!ownerHere(r)) return back(err = LocalOwner.NEEDED)
-            oauth.setPublicUrl(r.form["url"].orEmpty())?.let { back(err = it) } ?: back(ok = "Saved.")
+            oauth.setPublicUrl(r.form["url"].orEmpty())?.let { back(err = it) } ?: back(ok = tx("web_lidarr_saved"))
         }
         "oauth-window" -> {
             if (!ownerHere(r)) return back(err = LocalOwner.NEEDED)
-            if (!oauth.answerInWindow(r.form["code"], r.form["answer"] == "allow", chosenScopes(r.form, r.rawForm))) back(err = "That request expired or was already answered.")
-            else back(ok = if (r.form["answer"] == "allow") "Allowed: the assistant's page goes on by itself." else "Cancelled.")
+            if (!oauth.answerInWindow(r.form["code"], r.form["answer"] == "allow", chosenScopes(r.form, r.rawForm))) back(err = tx("web_that_request_expired_or_was_already"))
+            else back(ok = if (r.form["answer"] == "allow") tx("web_allowed_the_assistants_page_goes_on") else tx("web_cancelled"))
         }
-        "oauth-revoke" -> if (oauth.revoke(r.form["grant"].orEmpty())) back(ok = "Access taken back.") else back(err = "No such assistant.")
+        "oauth-revoke" -> if (oauth.revoke(r.form["grant"].orEmpty())) back(ok = tx("web_access_taken_back")) else back(err = tx("web_no_such_assistant"))
         "oauth-scopes" -> {
             if (!ownerHere(r)) return back(err = LocalOwner.NEEDED)
-            if (oauth.setScopes(r.form["grant"].orEmpty(), chosenScopes(r.form, r.rawForm)) == null) back(err = "No such assistant.") else back(ok = "Saved.")
+            if (oauth.setScopes(r.form["grant"].orEmpty(), chosenScopes(r.form, r.rawForm)) == null) back(err = tx("web_no_such_assistant")) else back(ok = tx("web_lidarr_saved"))
         }
         else -> null
     }

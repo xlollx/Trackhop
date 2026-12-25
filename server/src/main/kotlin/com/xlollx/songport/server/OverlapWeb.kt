@@ -7,7 +7,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.HopbackLibrary
 import com.xlollx.songport.sync.LibraryOverlap
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -41,7 +40,7 @@ internal object Overlap {
     suspend fun read(env: Env, p: MusicProvider, progress: (String) -> Unit): HopbackLibrary.Read {
         val liked = p.libraryEntries(env, asTarget = false).filter { it.id == MusicProvider.LIKED_ID }
         val lists = (liked + p.playlists(env).filter { it.ownedByMe }).take(MAX_PLAYLISTS)
-        return HopbackLibrary.read(lists, { done, total -> if (done < total) progress("${p.label(env)}: playlist ${done + 1} of $total") }) { p.tracks(env, it.id) }.orThrow()
+        return HopbackLibrary.read(lists, { done, total -> if (done < total) progress(tx("web_playlist_of", p.label(env), done + 1, total)) }) { p.tracks(env, it.id) }.orThrow()
     }
 
     suspend fun compare(env: ServerEnv, a: MusicProvider, b: MusicProvider, progress: (String) -> Unit = {}): Compared {
@@ -51,67 +50,67 @@ internal object Overlap {
     }
 
     fun verdict(r: LibraryOverlap.Result, a: String, b: String): String = when (LibraryOverlap.verdict(r)) {
-        LibraryOverlap.Verdict.SAME -> "Almost the same music on both: one subscription is enough."
-        LibraryOverlap.Verdict.A_IN_B -> "Nearly all of $a is on $b too: $b alone would do."
-        LibraryOverlap.Verdict.B_IN_A -> "Nearly all of $b is on $a too: $a alone would do."
-        LibraryOverlap.Verdict.PARTIAL -> "A good part is on both, and each has music of its own."
-        LibraryOverlap.Verdict.APART -> "Two different libraries: little is on both."
-        null -> "One of them has no songs: nothing to compare."
+        LibraryOverlap.Verdict.SAME -> tx("web_almost_the_same_music_on_both")
+        LibraryOverlap.Verdict.A_IN_B -> tx("web_nearly_all_of_is_on_too", a, b)
+        LibraryOverlap.Verdict.B_IN_A -> tx("web_nearly_all_of_is_on_too", b, a)
+        LibraryOverlap.Verdict.PARTIAL -> tx("web_a_good_part_is_on_both")
+        LibraryOverlap.Verdict.APART -> tx("web_two_different_libraries_little_is")
+        null -> tx("web_one_of_them_has_no_songs")
     }
 }
 
 private fun money(v: Double) = "%.2f".format(java.util.Locale.ROOT, v)
 
 internal fun Web.overlapPage(r: Web.Req) {
-    val title = "Two subscriptions"
+    val title = tx("web_two_subscriptions")
     val services = Overlap.services(env)
     if (r.method == "POST") {
         val key = env.owner
         if (r.form["action"] == "save") {
-            val (names, res) = Overlap.last[key]?.takeIf { it.id == r.form["cmp"] } ?: return redirect(r.ex, "/tools/overlap?err=${q("That comparison is no longer kept: compare again.")}")
+            val (names, res) = Overlap.last[key]?.takeIf { it.id == r.form["cmp"] } ?: return redirect(r.ex, "/tools/overlap?err=${q(tx("web_that_comparison_is_no_longer_kept"))}")
             val a = r.form["side"] == "a"
             val (na, nb) = names.split('\u0000').let { it[0] to it.getOrElse(1) { "" } }
             val tracks = if (a) res.onlyA else res.onlyB
-            val id = LocalFilesProvider.importTracks(env, "Only on ${if (a) na else nb}", tracks)
-            return redirect(r.ex, "/connectors/csv?ok=${q("Saved as the File playlist $id (${tracks.size} songs).")}")
+            val id = LocalFilesProvider.importTracks(env, tx("discover_subs_only", if (a) na else nb), tracks)
+            return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_as_the_file_playlist_songs", id, tracks.size))}")
         }
         val a = services.firstOrNull { it.id == r.form["a"] }
         val b = services.firstOrNull { it.id == r.form["b"] }
-        if (a == null || b == null || a.id == b.id) return redirect(r.ex, "/tools/overlap?err=${q("Pick two different services.")}")
+        if (a == null || b == null || a.id == b.id) return redirect(r.ex, "/tools/overlap?err=${q(tx("web_pick_two_different_services"))}")
         val pa = r.form["priceA"]?.let { LibraryOverlap.parsePrice(it) }?.let { LibraryOverlap.monthly(it, r.form["yearlyA"] == "on") }
         val pb = r.form["priceB"]?.let { LibraryOverlap.parsePrice(it) }?.let { LibraryOverlap.monthly(it, r.form["yearlyB"] == "on") }
         val task = Tasks.startOnce(title, "/tools/overlap", { env.log("overlap", it) }, env.owner, env.marks) { t ->
-            val compared = Overlap.compare(env, a, b) { t.progress = "Reading $it" }
+            val compared = Overlap.compare(env, a, b) { t.progress = tx("web_reading", it) }
             val res = compared.result
             val kept = Overlap.Kept(a.label(env) + "\u0000" + b.label(env), res)
             Overlap.last[key] = kept
             ServerWrapped.unreadNote(compared.unread, "/tools/overlap") + overlapHtml(a.label(env), b.label(env), res, pa, pb, kept.id)
-        } ?: return redirect(r.ex, "/tools/overlap?err=${q("A comparison is already running.")}")
+        } ?: return redirect(r.ex, "/tools/overlap?err=${q(tx("web_a_comparison_is_already_running"))}")
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">How much of the music in your libraries on two services is on both: your liked songs and your own playlists. Say what each costs, and see whether one subscription would do. Nothing changes on the services.</p>""")
+    body.append("""<p class="muted">${th("web_how_much_of_the_music_in")}</p>""")
     if (services.size < 2) {
-        body.append("""<div class="card">Connect two music services first: <a href="/connectors">Services</a>.</div>""")
+        body.append("""<div class="card">${th("web_connect_two_music_services_first", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
     fun opts(sel: Int) = services.mapIndexed { i, p -> """<option value="${h(p.id)}"${if (i == sel) " selected" else ""}>${h(p.label(env))}</option>""" }.joinToString("")
     body.append("""<form method="post" action="/tools/overlap" class="card">
-<label>One</label><select name="a">${opts(0)}</select><label>Price (optional)</label><input type="text" name="priceA" placeholder="10.99" style="max-width:10em"> <label class="check inline"><input type="checkbox" name="yearlyA"> a year</label>
-<label>The other</label><select name="b">${opts(1)}</select><label>Price (optional)</label><input type="text" name="priceB" placeholder="10.99" style="max-width:10em"> <label class="check inline"><input type="checkbox" name="yearlyB"> a year</label>
-<p class="muted">Up to sixty playlists of each are read: it can take a few minutes.</p><p><button>Compare</button></p></form>""")
+<label>${th("web_one")}</label><select name="a">${opts(0)}</select><label>${th("web_price_optional")}</label><input type="text" name="priceA" placeholder="10.99" style="max-width:10em"> <label class="check inline"><input type="checkbox" name="yearlyA"> ${th("web_a_year")}</label>
+<label>${th("web_the_other")}</label><select name="b">${opts(1)}</select><label>${th("web_price_optional")}</label><input type="text" name="priceB" placeholder="10.99" style="max-width:10em"> <label class="check inline"><input type="checkbox" name="yearlyB"> ${th("web_a_year")}</label>
+<p class="muted">${th("web_up_to_sixty_playlists_of_each")}</p><p><button>${th("card_compat_run")}</button></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }
 
 private fun overlapHtml(a: String, b: String, r: LibraryOverlap.Result, pa: Double?, pb: Double?, cmp: String): String = buildString {
     val (sa, both, sb) = r.shares
-    append("""<div class="card"><div class="stats"><p class="stat"><b>${r.sizeA}</b><span class="muted">songs on ${h(a)}</span></p><p class="stat"><b>${r.sizeB}</b><span class="muted">songs on ${h(b)}</span></p><p class="stat"><b>${r.percent}%</b><span class="muted">on both (${r.common.size})</span></p></div>""")
+    append("""<div class="card"><div class="stats"><p class="stat"><b>${r.sizeA}</b><span class="muted">${th("web_songs_on", h(a))}</span></p><p class="stat"><b>${r.sizeB}</b><span class="muted">${th("web_songs_on", h(b))}</span></p><p class="stat"><b>${r.percent}%</b><span class="muted">${th("web_on_both", r.common.size)}</span></p></div>""")
     append("""<p>${h(Overlap.verdict(r, a, b))}</p>""")
-    append("""<p class="muted">Only on ${h(a)}: $sa% · on both: $both% · only on ${h(b)}: $sb%. ${r.coveredA}% of ${h(a)} is on ${h(b)}; ${r.coveredB}% of ${h(b)} is on ${h(a)}.</p>""")
-    if (pa != null || pb != null) append("""<p class="muted">A month: ${listOfNotNull(pa?.let { "${h(a)} ${money(it)}" }, pb?.let { "${h(b)} ${money(it)}" }).joinToString(" + ")}${if (pa != null && pb != null) " = ${money(pa + pb)}" else ""}.</p>""")
+    append("""<p class="muted">${th("web_only_on", h(a), sa)} · ${th("web_on_both_2", both)} · ${th("web_only_on_of_is_on_of", h(b), sb, r.coveredA, h(a), r.coveredB)}</p>""")
+    if (pa != null || pb != null) append("""<p class="muted">${th("web_a_month", listOfNotNull(pa?.let { "${h(a)} ${money(it)}" }, pb?.let { "${h(b)} ${money(it)}" }).joinToString(" + "), if (pa != null && pb != null) " = ${money(pa + pb)}" else "")}</p>""")
     append("<div class=\"actions\">")
-    if (r.onlyA.isNotEmpty()) append(Html.postButton("/tools/overlap", "Save the ${r.onlyA.size} only on $a as a File playlist", "secondary", mapOf("action" to "save", "side" to "a", "cmp" to cmp)))
-    if (r.onlyB.isNotEmpty()) append(" " + Html.postButton("/tools/overlap", "Save the ${r.onlyB.size} only on $b as a File playlist", "secondary", mapOf("action" to "save", "side" to "b", "cmp" to cmp)))
+    if (r.onlyA.isNotEmpty()) append(Html.postButton("/tools/overlap", tx("web_save_the_only_on_as_a", r.onlyA.size, a), "secondary", mapOf("action" to "save", "side" to "a", "cmp" to cmp)))
+    if (r.onlyB.isNotEmpty()) append(" " + Html.postButton("/tools/overlap", tx("web_save_the_only_on_as_a", r.onlyB.size, b), "secondary", mapOf("action" to "save", "side" to "b", "cmp" to cmp)))
     append("</div></div>")
 }
 

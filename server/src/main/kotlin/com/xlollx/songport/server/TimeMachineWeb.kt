@@ -7,7 +7,6 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.PlaylistHistory
 import com.xlollx.songport.sync.SongSet
 import com.xlollx.songport.sync.TimeMachine
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -35,14 +34,14 @@ internal object TimeMachineServer {
 
     /** What going back to [moment] would do; throws with the service's words when it cannot be asked. */
     fun plan(env: ServerEnv, a: Asked, moment: TimeMachine.Moment): TimeMachine.Plan {
-        val p = a.provider ?: throw IllegalStateException("${a.head.service} is not one of the services here any more.")
+        val p = a.provider ?: throw IllegalStateException(tx("web_is_not_one_of_the_services", a.head.service))
         if (p.requiresAuth && !p.isConnected(env)) throw IllegalStateException(env.text("error_not_connected", p.label(env)))
         return runBlocking { TimeMachine.plan(env, p, a.head.playlistId, a.head.name, moment) }
     }
 
     /** Null when one is already running. */
     fun start(env: ServerEnv, a: Asked, plan: TimeMachine.Plan, how: TimeMachine.How): Tasks.Task? {
-        val p = a.provider ?: throw IllegalStateException("No such service.")
+        val p = a.provider ?: throw IllegalStateException(tx("web_no_such_service"))
         return Tasks.startOnce(TITLE, "/tools/timemachine", { env.log("history", it) }, env.owner, env.marks) { t ->
             val r = TimeMachine.restore(env, p, plan, how) { x -> t.progress = "${x.done}/${x.total}" }
             """<div class="card ${if (r.failed.isEmpty()) "ok" else "err"}">${h(env.text("time_machine_done", r.name, r.added, r.removed))}""" +
@@ -57,7 +56,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
     val home = "/tools/timemachine"
     if (r.method == "POST" && r.form["action"] == "keep") {
         r.form["days"]?.toIntOrNull()?.takeIf { it in PlaylistHistory.DAY_CHOICES }?.let { PlaylistHistory.setDays(env, it) }
-        return redirect(r.ex, "$home?ok=${q("Saved.")}")
+        return redirect(r.ex, "$home?ok=${q(tx("web_lidarr_saved"))}")
     }
     val params = if (r.method == "POST") r.form else r.query
     val service = params["service"]
@@ -66,7 +65,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
     val here = "$home?service=${q(service)}&playlist=${q(a.head.playlistId)}"
     if (r.method == "POST" && r.form["action"] == "forget") {
         PlaylistHistory.delete(env, service, a.head.playlistId)
-        return redirect(r.ex, "$home?ok=${q("Deleted.")}")
+        return redirect(r.ex, "$home?ok=${q(tx("web_deleted_2"))}")
     }
     val moments = TimeMachineServer.moments(env, a)
     fun room(head: PlaylistHistory.Head) = if (PlaylistHistory.cutShort(env, head)) """<div class="card">${h(env.text("time_machine_since", Html.date(head.versions.first().at)))}</div>""" else ""
@@ -91,7 +90,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
         if (how !in plan.ways) return redirect(r.ex, "$back&err=${q(plan.problem ?: env.text("time_machine_cannot"))}")
         // The page said how many songs would go: no others go without being shown.
         if (how == TimeMachine.How.EXACT && r.form["seen"] != plan.shown) return redirect(r.ex, "$back&err=${q(env.text("time_machine_changed"))}")
-        val task = TimeMachineServer.start(env, a, plan, how) ?: return redirect(r.ex, "$back&err=${q("A restore is already running.")}")
+        val task = TimeMachineServer.start(env, a, plan, how) ?: return redirect(r.ex, "$back&err=${q(tx("web_a_restore_is_already_running"))}")
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     // Against another version, or (as it opens) against the playlist as it is now: the one request made here.

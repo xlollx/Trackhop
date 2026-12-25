@@ -4,7 +4,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.PlexProvider
 import com.xlollx.songport.providers.PlexSignIn
 import com.xlollx.songport.server.Html.h
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.UUID

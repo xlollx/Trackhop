@@ -6,7 +6,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.Setlists
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -22,14 +21,14 @@ import kotlinx.serialization.json.put
  * File playlist that "Send it to a service" takes anywhere.
  */
 internal object SetlistTexts {
-    const val QUOTA = "Today's setlist.fm limit for this key is reached: try again tomorrow."
-    const val REFUSED = "setlist.fm refused the key: check it in Settings › setlist.fm key."
-    const val NO_KEY = "Setlists need a setlist.fm key: add your own (free) in Settings › setlist.fm key, or set SETLISTFM_API_KEY."
+    val QUOTA get() = tx("web_todays_setlist_fm_limit_for_this")
+    val REFUSED get() = tx("web_setlist_fm_refused_the_key_check")
+    val NO_KEY get() = tx("web_setlists_need_a_setlist_fm_key")
     /** setlist.fm's terms: the source, with a link, wherever its data is shown. */
     const val ATTRIBUTION = "${Setlists.ATTRIBUTION} (${Setlists.HOME})"
 
-    fun limited(shown: Int, total: Int) = "Only the $shown artists the playlist holds most were looked up, of $total."
-    fun unanswered(n: Int) = "setlist.fm did not answer for $n ${if (n == 1) "artist" else "artists"}: try again later."
+    fun limited(shown: Int, total: Int) = tx("web_only_the_artists_the_playlist_holds", shown, total)
+    fun unanswered(n: Int) = tp("web_setlist_fm_did_not_answer_for", n, n)
 
     fun notes(r: Setlists.Result): List<String> = listOfNotNull(
         NO_KEY.takeIf { !r.hasKey }, QUOTA.takeIf { r.quotaHit }, REFUSED.takeIf { r.keyRefused },
@@ -117,7 +116,7 @@ internal fun Web.apiSetlists(method: String, rest: List<String>, query: Map<Stri
 
 /** Tools › Setlists: a service and a playlist, then the setlists as a background task; one saved as a File playlist. */
 internal fun Web.setlistsPage(r: Web.Req) {
-    val title = "Setlists"
+    val title = tx("discover_setlists_title")
     val params = if (r.method == "POST") r.form else r.query
     val body = StringBuilder(notice(r))
     // A setlist picked from a result: its songs as a File playlist, to send to any service.
@@ -128,9 +127,9 @@ internal fun Web.setlistsPage(r: Web.Req) {
             val tracks = Setlists.tracks(s)
             val file = LocalFilesProvider.importTracks(env, Setlists.playlistName(s), tracks)
             env.log("setlists", "${tracks.size} songs of setlist ${s.id} saved as $file")
-            """<div class="card ok"><p>${tracks.size} songs saved as the File playlist <b>${h(file)}</b>.</p>
+            """<div class="card ok"><p>${th("web_songs_saved_as_the_file_playlist", tracks.size, h(file))}</p>
 ${transferForm(file, Setlists.playlistName(s))}
-<p><a href="/syncs/new?src=${q(LocalFilesProvider.id)}&srcPlaylist=${q(file)}">Or make it a sync</a></p>
+<p><a href="/syncs/new?src=${q(LocalFilesProvider.id)}&srcPlaylist=${q(file)}">${th("web_or_make_it_a_sync")}</a></p>
 <p class="muted">${attributionHtml()}</p></div>"""
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
@@ -139,24 +138,24 @@ ${transferForm(file, Setlists.playlistName(s))}
     if (r.method == "POST" && r.form["action"] == "transfer") return startTransfer(r)
     // A setlist.fm link: that concert alone (the official API, with a key).
     params["link"]?.trim()?.takeIf { it.isNotEmpty() }?.let { link ->
-        val id = Setlists.idFromLink(link) ?: return redirect(r.ex, "/tools/setlists?err=${q("Not a link to a setlist on setlist.fm.")}")
+        val id = Setlists.idFromLink(link) ?: return redirect(r.ex, "/tools/setlists?err=${q(tx("web_not_a_link_to_a_setlist"))}")
         val task = Tasks.start(title, "/tools/setlists", { env.log("setlists", it) }, env.owner, env.marks) { _ ->
             val s = Setlists.byId(env, id) ?: return@start """<div class="card err">${h(SetlistTexts.NO_KEY)}</div>"""
-            setlistsHtml("From a setlist.fm link", Setlists.Result(listOf(Setlists.ArtistSetlists(s.artist, listOf(s))), 1, true, Setlists.ownKey(env) != null, false, false))
+            setlistsHtml(tx("web_from_a_setlist_fm_link"), Setlists.Result(listOf(Setlists.ArtistSetlists(s.artist, listOf(s))), 1, true, Setlists.ownKey(env) != null, false, false))
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val able = readableForSetlists()
     if (able.isEmpty()) {
-        body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
+        body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         body.append(setlistLinkForm())
         return send(r.ex, 200, page(title, body.toString()))
     }
-    val intro = """<p class="muted">The latest setlists of a playlist's artists, from setlist.fm: pick a concert and make it a playlist on any service. Only when you ask: nothing is checked on a schedule. ${setlistKeyLine()}</p>"""
+    val intro = """<p class="muted">${th("web_the_latest_setlists_of_a_playlists_2", setlistKeyLine())}</p>"""
     val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
     if (service == null) {
         val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/setlists" class="card">$intro<label>Service</label><select name="service">$opts</select><p><button>Next</button></p></form>""")
+        body.append("""<form method="get" action="/tools/setlists" class="card">$intro<label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
         body.append(setlistLinkForm())
         return send(r.ex, 200, page(title, body.toString()))
     }
@@ -166,28 +165,28 @@ ${transferForm(file, Setlists.playlistName(s))}
     if (r.method == "POST" && playlist != null) {
         val picked = pickedArtists(r)
         val task = Tasks.start(title, "/tools/setlists?service=${q(service.id)}&playlist=${q(playlist.id)}", { env.log("setlists", it) }, env.owner, env.marks) { t ->
-            t.progress = "Reading the playlist"
-            val res = setlistsOf(service, playlist.id, picked) { done, total -> t.progress = "Artist ${minOf(done + 1, total)} of $total" }
+            t.progress = tx("web_reading_the_playlist")
+            val res = setlistsOf(service, playlist.id, picked) { done, total -> t.progress = tx("web_artist_of", minOf(done + 1, total), total) }
             setlistsHtml(playlist.name, res)
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     body.append("""<form method="post" action="/tools/setlists" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
+<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
 ${artistPickFields(r, service, playlist?.id)}
-<p><button>Find setlists</button> <a class="button secondary" href="/tools/setlists">Another service</a></p></form>""")
+<p><button>${th("setlists_find")}</button> <a class="button secondary" href="/tools/setlists">${th("web_another_service")}</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }
 
 /** "From a setlist.fm link": one concert by its link. */
 private fun Web.setlistLinkForm(): String =
-    """<form method="get" action="/tools/setlists" class="card"><label for="sl">A setlist.fm link</label><input type="url" id="sl" name="link" placeholder="https://www.setlist.fm/setlist/…" required><p><button class="secondary">Open the setlist</button></p>${if (Setlists.key(env) == null) """<p class="muted">Needs a setlist.fm key: <a href="/settings#setlistfm">add a free key</a>.</p>""" else ""}</form>"""
+    """<form method="get" action="/tools/setlists" class="card"><label for="sl">${th("web_a_setlist_fm_link")}</label><input type="url" id="sl" name="link" placeholder="https://www.setlist.fm/setlist/…" required><p><button class="secondary">${th("web_open_the_setlist")}</button></p>${if (Setlists.key(env) == null) """<p class="muted">${th("web_needs_a_setlist_fm_key_add", """<a href="/settings#setlistfm">""")}</p>""" else ""}</form>"""
 
 private fun Web.setlistKeyLine(): String = when {
-    Setlists.ownKey(env) != null -> "setlist.fm: your own key."
-    Setlists.key(env) != null -> "setlist.fm: the key given to this server."
-    else -> """No setlist.fm key yet: <a href="/settings#setlistfm">add a free key</a>."""
+    Setlists.ownKey(env) != null -> tx("web_setlist_fm_your_own_key")
+    Setlists.key(env) != null -> tx("web_setlist_fm_the_key_given_to")
+    else -> """${th("web_no_setlist_fm_key_yet_add", """<a href="/settings#setlistfm">""")}"""
 }
 
 /** setlist.fm's terms: the source with a followed link (no nofollow). */
@@ -200,31 +199,31 @@ private fun setlistsHtml(playlist: String, r: Setlists.Result): String = buildSt
     if (notes.isNotEmpty()) {
         append("""<div class="card">""")
         notes.forEach { append("""<p class="muted">${h(it)}</p>""") }
-        append("""<p><a href="/settings#setlistfm">setlist.fm key</a></p></div>""")
+        append("""<p><a href="/settings#setlistfm">${th("setlists_key_title")}</a></p></div>""")
     }
     if (!r.hasKey) return@buildString
     val (found, without) = r.artists.partition { it.setlists.isNotEmpty() }
-    if (found.isEmpty()) append("""<div class="card">No recent setlists found for these artists.</div>""")
+    if (found.isEmpty()) append("""<div class="card">${th("setlists_none")}</div>""")
     found.forEach { a ->
         append("""<div class="card"><h3>${h(a.artist)}</h3>""")
         a.setlists.forEach { s ->
             val where = listOf(s.venue, s.city, s.country).filter { it.isNotBlank() }.joinToString(", ")
             val n = Setlists.tracks(s).size
-            append("""<details><summary><strong>${h(s.date)}</strong> ${h(where)}${if (s.tour.isNotBlank()) " · " + h(s.tour) else ""} · $n ${if (n == 1) "song" else "songs"}</summary><ol>""")
+            append("""<details><summary><strong>${h(s.date)}</strong> ${h(where)}${if (s.tour.isNotBlank()) " · " + h(s.tour) else ""} · ${thp("tools_make_n_songs", n, n)}</summary><ol>""")
             var encore = 0
             s.songs.forEach { song ->
-                if (song.encore != encore) { encore = song.encore; if (encore > 0) append("""</ol><p class="muted">Encore</p><ol>""") }
-                val cover = song.by?.let { " (${h(it)} cover)" }.orEmpty()
-                if (song.tape) append("""<li class="muted">${h(song.title)}$cover · from tape, left out</li>""") else append("""<li>${h(song.title)}$cover</li>""")
+                if (song.encore != encore) { encore = song.encore; if (encore > 0) append("""</ol><p class="muted">${th("setlists_encore")}</p><ol>""") }
+                val cover = song.by?.let { " ${tx("web_cover", h(it))}" }.orEmpty()
+                if (song.tape) append("""<li class="muted">${h(song.title)}$cover · ${th("setlists_tape")}</li>""") else append("""<li>${h(song.title)}$cover</li>""")
             }
             append("</ol><p>")
-            if (n > 0) append(Html.postButton("/tools/setlists", "Save as a File playlist", fields = mapOf("action" to "file", "setlist" to s.id)))
-            if (s.url.isNotBlank()) append(""" <a href="${h(s.url)}" target="_blank" rel="noopener">On setlist.fm</a>""")
+            if (n > 0) append(Html.postButton("/tools/setlists", tx("web_save_as_a_file_playlist"), fields = mapOf("action" to "file", "setlist" to s.id)))
+            if (s.url.isNotBlank()) append(""" <a href="${h(s.url)}" target="_blank" rel="noopener">${th("setlists_open")}</a>""")
             append("</p></details>")
         }
         append("</div>")
     }
-    if (without.isNotEmpty()) append("""<p class="muted">No setlists for: ${h(without.joinToString(", ") { it.artist })}</p>""")
+    if (without.isNotEmpty()) append("""<p class="muted">${th("setlists_without", h(without.joinToString(", ") { it.artist }))}</p>""")
     append("""<p class="muted">${attributionHtml()}</p>""")
 }
 
@@ -232,20 +231,20 @@ private fun setlistsHtml(playlist: String, r: Setlists.Result): String = buildSt
 internal fun Web.setlistfmKeyCard(): String {
     val own = Setlists.ownKey(env) != null
     val state = when {
-        own -> "Your own key is saved."
-        Setlists.key(env) != null -> "Using the key given to this server (SETLISTFM_API_KEY)."
-        else -> "No key: Tools › Setlists needs one."
+        own -> tx("web_your_own_key_is_saved")
+        Setlists.key(env) != null -> tx("web_using_the_key_given_to_this_2")
+        else -> tx("web_no_key_tools_setlists_needs_one")
     }
-    return """<form method="post" action="/settings" class="card" id="setlistfm"><input type="hidden" name="action" value="setlistfm"><h3>setlist.fm key</h3>
-<p class="muted">For Tools › Setlists and setlist.fm links. Free for non-commercial use. A key has 2 calls a second and 1440 a day; each artist's setlists are kept a week. $state</p>
+    return """<form method="post" action="/settings" class="card" id="setlistfm"><input type="hidden" name="action" value="setlistfm"><h3>${th("setlists_key_title")}</h3>
+<p class="muted">${th("web_for_tools_setlists_and_setlist_fm", state)}</p>
 <ol class="muted">
-<li>Make a free <a href="${Setlists.SIGNUP_URL}" rel="noopener noreferrer" target="_blank">setlist.fm account</a>. Signing in with Google or Facebook works too, but setlist.fm still asks you to finish signing up.</li>
-<li>Signed in, open <a href="${Setlists.KEY_URL}" rel="noopener noreferrer" target="_blank">setlist.fm's API page</a> and create a new application.</li>
-<li>Give it any name (Trackhop is fine) and a description of at least 30 characters, like: <code>${h(Setlists.KEY_DESCRIPTION)}</code></li>
-<li>setlist.fm shows your key: paste it below and save.</li>
+<li>${th("web_make_a_free_setlist_fm_account", """<a href="${Setlists.SIGNUP_URL}" rel="noopener noreferrer" target="_blank">""")}</li>
+<li>${th("web_signed_in_open_setlist_fms_api", """<a href="${Setlists.KEY_URL}" rel="noopener noreferrer" target="_blank">""")}</li>
+<li>${th("web_give_it_any_name_trackhop_is", h(Setlists.KEY_DESCRIPTION))}</li>
+<li>${th("web_setlist_fm_shows_your_key_paste")}</li>
 </ol>
-<label>API key</label><input name="key" autocomplete="off" placeholder="${if (own) "saved: leave empty to keep it" else ""}">
-<p class="actions"><button>Save</button>${if (own) """ <button name="remove" value="1" class="secondary">Remove</button>""" else ""}</p></form>"""
+<label>${th("web_lidarr_key")}</label><input name="key" autocomplete="off" placeholder="${if (own) th("web_updater_token_kept") else ""}">
+<p class="actions"><button>${th("web_lidarr_save")}</button>${if (own) """ <button name="remove" value="1" class="secondary">${th("remove")}</button>""" else ""}</p></form>"""
 }
 
 internal fun Web.saveSetlistfmKey(form: Map<String, String>) {

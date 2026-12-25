@@ -8,7 +8,6 @@ import com.xlollx.songport.sync.KeptMerge
 import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.PlaylistOps
 import com.xlollx.songport.sync.Signature
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -53,10 +52,10 @@ internal object PlaylistMake {
     /** Checks the options of [op] before anything is read: the error in words. */
     fun check(op: String, o: Options) {
         if (op !in OPS) throw IllegalArgumentException("\"op\" is one of ${OPS.joinToString(", ")}.")
-        if (op == "sort" && (o.sort == PlaylistOps.SortKey.REVERSE && o.then != null || o.then == PlaylistOps.SortKey.REVERSE)) throw IllegalArgumentException("Reverse order cannot be one of two sort levels.")
+        if (op == "sort" && (o.sort == PlaylistOps.SortKey.REVERSE && o.then != null || o.then == PlaylistOps.SortKey.REVERSE)) throw IllegalArgumentException(tx("web_reverse_order_cannot_be_one_of"))
         if (op == "split") {
-            if (o.parts.isEmpty() && (o.size ?: 0) <= 0) throw IllegalArgumentException("Say how many songs in each part, or which artists, albums or songs go in each part.")
-            if (o.parts.isNotEmpty() && o.parts.size + (if (o.restAsPart) 1 else 0) !in 2..5) throw IllegalArgumentException("Between 2 and 5 parts, the rest's included.")
+            if (o.parts.isEmpty() && (o.size ?: 0) <= 0) throw IllegalArgumentException(tx("web_say_how_many_songs_in_each"))
+            if (o.parts.isNotEmpty() && o.parts.size + (if (o.restAsPart) 1 else 0) !in 2..5) throw IllegalArgumentException(tx("web_between_2_and_5_parts_the"))
         }
     }
 
@@ -66,15 +65,15 @@ internal object PlaylistMake {
         val first = sources.first()
         return when (op) {
             "copy" -> listOf(name to first)
-            "merge" -> { require(sources.size >= 2) { "Pick at least one more playlist to merge with." }; listOf(name to if (o.keep) KeptMerge.songs(sources) else PlaylistOps.merge(sources, o.dropDuplicates)) }
-            "split" -> if (o.parts.isEmpty()) PlaylistOps.split(first, o.size!!).mapIndexed { i, part -> (o.sizePartName?.invoke(i + 1) ?: "$name (part ${i + 1})") to part }
+            "merge" -> { require(sources.size >= 2) { tx("web_pick_at_least_one_more_playlist") }; listOf(name to if (o.keep) KeptMerge.songs(sources) else PlaylistOps.merge(sources, o.dropDuplicates)) }
+            "split" -> if (o.parts.isEmpty()) PlaylistOps.split(first, o.size!!).mapIndexed { i, part -> (o.sizePartName?.invoke(i + 1) ?: tx("web_part", name, i + 1)) to part }
             else {
                 val picks = o.parts.mapIndexed { i, sp ->
                     val wanted = sp.songs.map { it.trim().lowercase() }.toSet()
                     val songs = first.indices.filter { j -> j in sp.positions || first[j].id.lowercase() in wanted || first[j].title.trim().lowercase() in wanted }.toSet()
-                    PlaylistOps.Part(sp.name?.trim()?.takeIf { it.isNotEmpty() } ?: "$name (part ${i + 1})", sp.artists, sp.albums, songs)
+                    PlaylistOps.Part(sp.name?.trim()?.takeIf { it.isNotEmpty() } ?: tx("web_part", name, i + 1), sp.artists, sp.albums, songs)
                 }
-                PlaylistOps.splitInto(first, picks, if (o.restAsPart) o.restName ?: "$name (rest)" else null).parts
+                PlaylistOps.splitInto(first, picks, if (o.restAsPart) o.restName ?: tx("web_rest", name) else null).parts
             }
             "sort" -> listOf(name to if (o.then == null) PlaylistOps.sort(first, o.sort) else PlaylistOps.sort(first, o.sort, o.then))
             "group" -> listOf(name to PlaylistOps.group(first, o.group))
@@ -84,13 +83,16 @@ internal object PlaylistMake {
     }
 
     fun defaultName(op: String, first: String, o: Options): String = when (op) {
-        "copy" -> "$first (copy)"
-        "merge" -> "$first (merged)"
-        "sort" -> "$first (by ${o.sort.name.lowercase()}${o.then?.let { ", then ${it.name.lowercase()}" } ?: ""})"
-        "group" -> "$first (grouped by ${o.group.name.lowercase()})"
-        "shuffle" -> "$first (shuffled)"
+        "copy" -> tx("tools_make_copy_suffix", first)
+        "merge" -> tx("web_merged", first)
+        "sort" -> o.then?.let { tx("web_name_by_then", first, said(o.sort.name), said(it.name)) } ?: tx("web_name_by", first, said(o.sort.name))
+        "group" -> tx("web_name_grouped_by", first, said(o.group.name))
+        "shuffle" -> tx("tools_make_shuffled_suffix", first)
         else -> first
     }
+
+    /** A key by its word in the name of a new playlist. */
+    private fun said(key: String) = tx("web_key_" + key.lowercase())
 
     fun sortKey(v: String?, what: String = "by"): PlaylistOps.SortKey? = v?.trim()?.takeIf { it.isNotEmpty() }?.let { SORTS[it.lowercase()] ?: throw IllegalArgumentException("\"$what\" is one of ${SORTS.keys.joinToString(", ")}.") }
     fun groupKey(v: String?): PlaylistOps.GroupKey? = v?.trim()?.takeIf { it.isNotEmpty() }?.let { GROUPS[it.lowercase()] ?: throw IllegalArgumentException("\"by\" is one of artist, album when grouping.") }
@@ -105,14 +107,14 @@ private suspend fun Web.compute(p: MusicProvider, first: Playlist, op: String, o
 internal fun Web.resolveOthers(p: MusicProvider, first: Playlist, with: List<String>): List<Playlist> {
     if (with.isEmpty()) return emptyList()
     val all = runBlocking { p.libraryEntries(env, false) + p.playlists(env) }
-    return with.filter { it != first.id }.map { w -> all.firstOrNull { it.id == w } ?: all.filter { it.name.equals(w, ignoreCase = true) }.singleOrNull() ?: throw IllegalArgumentException("${p.label(env)} has no playlist \"$w\".") }
+    return with.filter { it != first.id }.map { w -> all.firstOrNull { it.id == w } ?: all.filter { it.name.equals(w, ignoreCase = true) }.singleOrNull() ?: throw IllegalArgumentException(tx("web_has_no_playlist", p.label(env), w)) }
 }
 
 /** What [op] would make, without making it: the list as it is and the result, for "before | after". */
 internal fun Web.previewMake(p: MusicProvider, first: Playlist, op: String, with: List<String>, o: PlaylistMake.Options, name: String?): Result<Pair<List<Pair<String, List<Track>>>, List<Pair<String, List<Track>>>>> = runCatching {
     PlaylistMake.check(op, o)
     val others = resolveOthers(p, first, with)
-    if (op == "merge" && others.isEmpty()) throw IllegalArgumentException("Pick at least one more playlist to merge with.")
+    if (op == "merge" && others.isEmpty()) throw IllegalArgumentException(tx("web_pick_at_least_one_more_playlist"))
     val finalName = name?.trim()?.takeIf { it.isNotEmpty() } ?: PlaylistMake.defaultName(op, first.name, o)
     val (sources, parts) = runBlocking { compute(p, first, op, others, o, finalName) }
     val before = (listOf(first) + if (op == "merge") others else emptyList()).zip(sources).map { (pl, t) -> pl.name to t }
@@ -121,22 +123,22 @@ internal fun Web.previewMake(p: MusicProvider, first: Playlist, op: String, with
 
 /** Starts the making as a background task; the task, or an error in words. */
 internal fun Web.startMake(p: MusicProvider, first: Playlist, op: String, with: List<String>, o: PlaylistMake.Options, name: String?): Result<Tasks.Task> = runCatching {
-    if (!p.canWrite || !p.canCreatePlaylists) throw IllegalArgumentException("${p.label(env)} cannot create playlists.")
+    if (!p.canWrite || !p.canCreatePlaylists) throw IllegalArgumentException(tx("web_cannot_create_playlists", p.label(env)))
     PlaylistMake.check(op, o)
     val others = if (op == "merge") resolveOthers(p, first, with) else emptyList()
-    if (op == "merge" && others.isEmpty()) throw IllegalArgumentException("Pick at least one more playlist to merge with.")
+    if (op == "merge" && others.isEmpty()) throw IllegalArgumentException(tx("web_pick_at_least_one_more_playlist"))
     val finalName = name?.trim()?.takeIf { it.isNotEmpty() } ?: PlaylistMake.defaultName(op, first.name, o)
-    Tasks.start("New playlist from ${first.name}", "/playlists/${q(p.id)}/${q(first.id)}", { env.log("playlists", it) }, env.owner, env.marks) { t ->
-        t.progress = "Reading the songs…"
+    Tasks.start(tx("web_new_playlist_from", first.name), "/playlists/${q(p.id)}/${q(first.id)}", { env.log("playlists", it) }, env.owner, env.marks) { t ->
+        t.progress = tx("web_reading_the_songs")
         val (_, parts) = compute(p, first, op, others, o, finalName)
-        if (parts.isEmpty()) throw IllegalArgumentException("No song went in any part: pick some artists, albums or songs.")
+        if (parts.isEmpty()) throw IllegalArgumentException(tx("web_no_song_went_in_any_part"))
         val made = parts.map { (n, tracks) ->
-            t.progress = "Creating “$n”…"
-            LibraryTools.createWith(env, p, n, Signature.forNew(env), tracks) { x -> t.progress = "“$n”: adding ${x.done}/${x.total}" }
+            t.progress = tx("web_creating", n)
+            LibraryTools.createWith(env, p, n, Signature.forNew(env), tracks) { x -> t.progress = tx("web_adding", n, x.done, x.total) }
         }
         env.log("playlists", "${p.label(env)}: ${made.size} playlists made from ${first.name} ($op)")
         made.joinToString("") { m ->
-            """<div class="card ok"><a href="/playlists/${q(p.id)}/${q(m.playlist.id)}"><b>${h(m.playlist.name)}</b></a> on ${h(p.label(env))}: ${m.added} songs.${if (m.failed.isNotEmpty()) """ <span class="err">Not added: ${h(m.failed.take(10).joinToString(", "))}</span>""" else ""}</div>"""
+            """<div class="card ok">${th("web_on_songs", """<a href="/playlists/${q(p.id)}/${q(m.playlist.id)}">""", h(m.playlist.name), h(p.label(env)), m.added)}${if (m.failed.isNotEmpty()) """ <span class="err">${th("live_add_failed", h(m.failed.take(10).joinToString(", ")))}</span>""" else ""}</div>"""
         }
     }
 }
@@ -149,21 +151,21 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
     if (!p.canWrite || !p.canCreatePlaylists) return ""
     val others = runCatching { runBlocking { p.playlists(env) } }.getOrDefault(emptyList()).filter { it.id != playlist.id }
     val otherOpts = others.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
-    fun sortName(s: String) = s.replaceFirstChar { c -> c.uppercase() }.let { x -> if (x == "Reverse") "Reverse order" else if (x == "Added") "Date added" else x }
+    fun sortName(s: String) = s.replaceFirstChar { c -> c.uppercase() }.let { x -> if (x == "Reverse") tx("tools_make_sort_reverse") else if (x == "Added") tx("web_date_added") else x }
     val sorts = PlaylistMake.SORTS.keys.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
-    val thens = """<option value="">nothing else</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
+    val thens = """<option value="">${th("web_nothing_else")}</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
     fun op(v: String, text: String, checked: Boolean = false) = """<label class="check${if ("<select" in text) " mk-wrap" else ""}"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
-    return """<details class="card" id="make"${if (bySongs) " open" else ""}><summary><b>New playlist from this one</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
-<p class="muted">Always a new playlist on ${h(p.label(env))}: this one stays as it is. Preview shows the list as it is next to the result, before anything is made.</p>
-${op("copy", "Copy", !bySongs)}
-${if (others.isNotEmpty()) op("merge", """Merge with <select name="with" data-find multiple size="3" style="width:auto;vertical-align:top" aria-label="The playlists to merge with">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> without doubles</label>""") + keepFields(p, listOf(playlist) + others) else ""}
+    return """<details class="card" id="make"${if (bySongs) " open" else ""}><summary><b>${th("web_new_playlist_from_this_one")}</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
+<p class="muted">${th("web_always_a_new_playlist_on_this", h(p.label(env)))}</p>
+${op("copy", tx("setup_copy"), !bySongs)}
+${if (others.isNotEmpty()) op("merge", """${th("web_merge_with")} <select name="with" data-find multiple size="3" style="width:auto;vertical-align:top" aria-label="${th("web_the_playlists_to_merge_with")}">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> ${th("web_without_doubles")}</label>""") + keepFields(p, listOf(playlist) + others) else ""}
 ${op("split", h(Texts.t("tools_make_split")), bySongs)}
 ${splitBox(playlist, tracks, back, bySongs)}
-${op("sort", """Sort by <select name="by" style="width:auto" aria-label="Sort by">$sorts</select>, then by <select name="then" style="width:auto" aria-label="Then by">$thens</select>""")}
-${op("group", """Group by <select name="group" style="width:auto" aria-label="Group by"><option value="artist">Artist</option><option value="album">Album</option></select> (the songs of one artist or album brought together where the first is, in their order)""")}
-${op("shuffle", "Shuffle (never two songs of the same artist in a row, where it can)")}
-<label>Name (optional)</label><input type="text" name="name" placeholder="${h(playlist.name)} (copy)">
-<p><button name="preview" value="1" class="secondary">Preview</button> <button>Make it</button></p></form></details>"""
+${op("sort", """${th("web_sort_by")} <select name="by" style="width:auto" aria-label="${th("web_sort_by")}">$sorts</select>, ${th("web_then_by")} <select name="then" style="width:auto" aria-label="${th("tools_make_then")}">$thens</select>""")}
+${op("group", """${th("web_group_by")} <select name="group" style="width:auto" aria-label="${th("web_group_by")}"><option value="artist">${th("diy_col_artist")}</option><option value="album">${th("diy_col_album")}</option></select> ${th("web_the_songs_of_one_artist_or")}""")}
+${op("shuffle", tx("web_shuffle_never_two_songs_of_the"))}
+<label>${th("sched_name")}</label><input type="text" name="name" placeholder="${th("tools_make_copy_suffix", h(playlist.name))}">
+<p><button name="preview" value="1" class="secondary">${th("preview")}</button> <button>${th("web_make_it")}</button></p></form></details>"""
 }
 
 /** The songs a split by hand lists, at most: a page of thousands of rows of buttons would be slow to use (the API takes any). */
@@ -283,7 +285,7 @@ private fun Web.makeOptions(r: Web.Req, playlist: Playlist): Pair<String, Playli
                     r.form["part$n"], artists = mine.filter { it[1] == "a" }.map { it[2] }.toSet(), albums = mine.filter { it[1] == "l" }.map { it[2] }.toSet(),
                     positions = mine.filter { it[1] == "s" }.mapNotNull { it[2].toIntOrNull() }.toSet(),
                 )
-            }.ifEmpty { throw IllegalArgumentException("Give some artists, albums or songs a part.") }
+            }.ifEmpty { throw IllegalArgumentException(tx("web_give_some_artists_albums_or_songs")) }
         }
         formOp != "split" -> emptyList()
         splitBy == "" -> throw IllegalArgumentException(Texts.t("tools_make_split_by") + ": " + listOf("tools_make_split_artist", "tools_make_split_album", "tools_make_split_songs", "tools_make_split_size_title").joinToString(" / ") { Texts.t(it) } + "?")
@@ -327,9 +329,9 @@ internal fun Web.makePost(r: Web.Req, p: MusicProvider, playlist: Playlist, back
             val again = r.rawForm.filter { it.first != "preview" }.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
             // First the result in plain words: what will be created, each with its songs; then the lists.
             val result = """<div class="card"><h2>${h(Texts.plural("tools_make_will_create", after.size, after.size))}</h2><ul>${after.joinToString("") { (n, t) -> """<li><b>${h(n)}</b> <span class="muted">· ${h(Texts.plural("tools_make_n_songs", t.size, t.size))}</span></li>""" }}</ul></div>"""
-            val make = if (after.size > 1) Texts.plural("tools_make_run_n", after.size, after.size) else "Make it"
-            send(r.ex, 200, page("Preview: ${playlist.name}", result + previewHtml(before, after) +
-                """<form method="post" action="$back" class="card">$again<p><button>${h(make)}</button> <a class="button secondary" href="$back">Back</a></p></form>""", wide = true))
+            val make = if (after.size > 1) Texts.plural("tools_make_run_n", after.size, after.size) else tx("web_make_it")
+            send(r.ex, 200, page(tx("preview_title", playlist.name), result + previewHtml(before, after) +
+                """<form method="post" action="$back" class="card">$again<p><button>${h(make)}</button> <a class="button secondary" href="$back">${th("nav_back")}</a></p></form>""", wide = true))
         }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
     }
     if (opts.second.keep) return keepPost(r, p, playlist, back)
@@ -342,17 +344,17 @@ internal fun Web.makePost(r: Web.Req, p: MusicProvider, playlist: Playlist, back
  * CSS, no JavaScript).
  */
 internal fun previewHtml(before: List<Pair<String, List<Track>>>, after: List<Pair<String, List<Track>>>): String {
-    fun list(groups: List<Pair<String, List<Track>>>) = if (groups.isEmpty()) """<p class="muted">Nothing.</p>""" else groups.joinToString("") { (name, tracks) ->
+    fun list(groups: List<Pair<String, List<Track>>>) = if (groups.isEmpty()) """<p class="muted">${th("web_nothing")}</p>""" else groups.joinToString("") { (name, tracks) ->
         val shown = tracks.take(500)
-        """<h3>${h(name)} <span class="muted">· ${tracks.size} songs</span></h3><ol>${shown.joinToString("") { t -> "<li>${h(t.artists.firstOrNull().orEmpty())} - ${h(t.title)}${if (t.album.isNotBlank()) """ <span class="muted">· ${h(t.album)}</span>""" else ""}</li>" }}</ol>""" +
-            if (tracks.size > shown.size) """<p class="muted">And ${tracks.size - shown.size} more.</p>""" else ""
+        """<h3>${h(name)} <span class="muted">· ${th("web_songs", tracks.size)}</span></h3><ol>${shown.joinToString("") { t -> "<li>${h(t.artists.firstOrNull().orEmpty())} - ${h(t.title)}${if (t.album.isNotBlank()) """ <span class="muted">· ${h(t.album)}</span>""" else ""}</li>" }}</ol>""" +
+            if (tracks.size > shown.size) """<p class="muted">${th("web_and_more_2", tracks.size - shown.size)}</p>""" else ""
     }
     return """<style>.ba-tabs{display:none}.ba{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ba ol{padding-left:1.6em;margin:0}
 @media (max-width:720px){.ba-tabs{display:flex;gap:8px;margin-bottom:8px}.ba{grid-template-columns:1fr}#ba-b:checked~.ba .ba-after,#ba-a:checked~.ba .ba-before{display:none}}
 .ba-tabs label{padding:6px 14px;border-radius:16px;border:1px solid currentColor;cursor:pointer}#ba-b:checked~.ba-tabs label[for=ba-b],#ba-a:checked~.ba-tabs label[for=ba-a]{font-weight:bold}</style>
 <div class="card"><input type="radio" name="ba" id="ba-b" checked hidden><input type="radio" name="ba" id="ba-a" hidden>
-<div class="ba-tabs" role="tablist"><label for="ba-b">Before</label><label for="ba-a">After</label></div>
-<div class="ba"><section class="ba-before"><h2>Before</h2>${list(before)}</section><section class="ba-after"><h2>After</h2>${list(after)}</section></div></div>"""
+<div class="ba-tabs" role="tablist"><label for="ba-b">${th("tools_make_before")}</label><label for="ba-a">${th("tools_make_after")}</label></div>
+<div class="ba"><section class="ba-before"><h2>${th("tools_make_before")}</h2>${list(before)}</section><section class="ba-after"><h2>${th("tools_make_after")}</h2>${list(after)}</section></div></div>"""
 }
 
 private fun JsonObject.strings(k: String): Set<String> = ((this[k] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: listOfNotNull(text(k))).map { it.trim() }.filter { it.isNotEmpty() }.toSet()

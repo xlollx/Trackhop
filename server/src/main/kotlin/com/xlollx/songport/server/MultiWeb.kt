@@ -24,7 +24,6 @@ import com.xlollx.songport.sync.Schedules
 import com.xlollx.songport.sync.Signature
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
-import kotlinx.coroutines.runBlocking
 
 /**
  * Multi syncs on Desktop and Docker (the app's, shared/Nway): one playlist on several services,
@@ -75,7 +74,7 @@ internal data class MultiSpec(
     val removed: List<com.xlollx.songport.model.Track> = emptyList(),
 )
 
-private const val BUSY = "This multi sync is running: you can save once the run has finished."
+private val BUSY get() = tx("nway_edit_busy")
 
 /** A multi sync of this user's by id, or null. */
 internal fun Web.multiGroup(id: String): SharedGroup? = env.store.data.groups.firstOrNull { it.id == id && Nway.isGroup(it) }
@@ -87,9 +86,9 @@ internal fun Web.multiOf(job: SyncJob): SharedGroup? = com.xlollx.songport.share
 internal class MultiSyncPart(message: String) : Exception(message)
 
 /** Why [job] is not deleted or split by itself, and what to use, for the API and what goes through it (command line, MCP). */
-internal fun multiPart(job: SyncJob, group: SharedGroup): String = "\"${job.name}\" is part of the multi sync \"${group.name}\" (${group.id}) and is not deleted or split by itself. " +
-    "The whole multi sync: DELETE /api/v1/multi/${group.id}, trackhop multi delete, or the tool delete_multi_sync. " +
-    "One target: DELETE or PATCH /api/v1/multi/${group.id}/targets/<syncId>, trackhop multi remove-target or multi way."
+internal fun multiPart(job: SyncJob, group: SharedGroup): String = "${tx("web_is_part_of_the_multi_sync_2", job.name, group.name, group.id)} " +
+    "${tx("web_the_whole_multi_sync_delete_api", group.id)} " +
+    tx("web_one_target_delete_or_patch_api", group.id)
 
 /**
  * [pairing] of [changed], a sync that was [job], kept whole when it is one of a multi sync: its two-way
@@ -122,7 +121,7 @@ internal fun Web.multiMembers(group: SharedGroup): List<Nway.Member> {
 
 /** A playlist of a multi sync by its service ("Spotify"), and "Liked songs" for that list. */
 internal fun Web.memberName(provider: String, playlistId: String?): String =
-    label(provider) + if (NwayEdit.isLiked(playlistId)) " · Liked songs" else ""
+    label(provider) + if (NwayEdit.isLiked(playlistId)) " · ${tx("liked_songs")}" else ""
 
 internal fun Web.memberName(m: Nway.Member): String = memberName(m.playlist.provider, m.playlist.playlistId)
 
@@ -138,20 +137,20 @@ internal fun Web.multiRun(group: SharedGroup, members: List<Nway.Member>): NwayR
  */
 internal fun Web.createMulti(spec: MultiSpec): SharedGroup {
     spec.id?.let { id -> multiGroup(id)?.let { return it } }
-    require(spec.id == null || Regex("[0-9a-f]{16}").matches(spec.id)) { "\"id\" is a multi sync's id: 16 characters, 0-9 and a-f." }
+    require(spec.id == null || Regex("[0-9a-f]{16}").matches(spec.id)) { tx("web_id_is_a_multi_syncs_id") }
     val name = spec.name.trim().ifEmpty { spec.source.name }.take(com.xlollx.songport.shared.Invite.MAX_NAME)
     var draft = NwayEdit.Draft(name, spec.source, spec.targets)
     when (NwayEdit.missing(draft)) {
-        NwayEdit.Missing.SOURCE, NwayEdit.Missing.NEW_SOURCE -> throw IllegalArgumentException("Choose the source playlist.")
-        NwayEdit.Missing.TARGET -> throw IllegalArgumentException("Add at least one target.")
-        NwayEdit.Missing.TWICE -> throw IllegalArgumentException("The same playlist is there twice.")
+        NwayEdit.Missing.SOURCE, NwayEdit.Missing.NEW_SOURCE -> throw IllegalArgumentException(tx("web_choose_the_source_playlist"))
+        NwayEdit.Missing.TARGET -> throw IllegalArgumentException(tx("web_add_at_least_one_target"))
+        NwayEdit.Missing.TWICE -> throw IllegalArgumentException(tx("nway_need_distinct"))
         null -> Unit
     }
     for (item in draft.items) {
-        val p = Providers.byId(item.provider) ?: throw IllegalArgumentException("No service with the id ${item.provider}.")
-        require(usable(p)) { "${p.label(env)} is not connected." }
-        require(item === draft.source || (p.canWrite && !p.linkOnly)) { "${p.label(env)} cannot be a target." }
-        require(item.playlistId != null || p.canCreatePlaylists) { "${p.label(env)} cannot create playlists: pick one of yours." }
+        val p = Providers.byId(item.provider) ?: throw IllegalArgumentException(tx("web_no_service_with_the_id", item.provider))
+        require(usable(p)) { tx("web_is_not_connected", p.label(env)) }
+        require(item === draft.source || (p.canWrite && !p.linkOnly)) { tx("web_cannot_be_a_target", p.label(env)) }
+        require(item.playlistId != null || p.canCreatePlaylists) { tx("web_cannot_create_playlists_pick_one_of", p.label(env)) }
     }
     // What each playlist can do there (the app's rule too): refused with the reason before anything is made.
     draft = runBlocking { NwayEdit.checked(env, draft) }
@@ -172,16 +171,16 @@ internal fun Web.createMulti(spec: MultiSpec): SharedGroup {
 internal fun Web.saveMulti(group: SharedGroup, draft: NwayEdit.Draft) {
     if (runner.isGroupRunning(group.id)) throw IllegalStateException(BUSY)
     when (NwayEdit.missing(draft)) {
-        NwayEdit.Missing.TARGET -> throw IllegalArgumentException("A multi sync keeps at least one target: delete it instead.")
-        NwayEdit.Missing.TWICE -> throw IllegalArgumentException("This playlist is already in the multi sync.")
-        NwayEdit.Missing.SOURCE, NwayEdit.Missing.NEW_SOURCE -> throw IllegalArgumentException("Choose the source playlist.")
+        NwayEdit.Missing.TARGET -> throw IllegalArgumentException(tx("web_a_multi_sync_keeps_at_least"))
+        NwayEdit.Missing.TWICE -> throw IllegalArgumentException(tx("web_this_playlist_is_already_in_the"))
+        NwayEdit.Missing.SOURCE, NwayEdit.Missing.NEW_SOURCE -> throw IllegalArgumentException(tx("web_choose_the_source_playlist"))
         null -> Unit
     }
     val before = Nway.members(env.store.data.jobs, group.id)
     // Only what is new or changed is held to the rule: a group saved before keeps what it is.
     val ready = runBlocking { NwayEdit.checked(env, draft, NwayEdit.draftOf(group, before)) }
     val changes = NwayEdit.changes(group, before, ready)
-    if (!env.store.commit { d -> NwayEdit.applied(d, group.id, ready) }) throw IllegalStateException("The change could not be saved.")
+    if (!env.store.commit { d -> NwayEdit.applied(d, group.id, ready) }) throw IllegalStateException(tx("web_the_change_could_not_be_saved"))
     Nway.log(env, group.id, NwayEdit.logLine(changes))
 }
 
@@ -190,18 +189,18 @@ internal fun Web.saveMulti(group: SharedGroup, draft: NwayEdit.Draft) {
  * true: the user was told what an exact copy takes away, and agreed ([NwayEdit.Item.asked]).
  */
 internal fun Web.addTarget(group: SharedGroup, provider: String, playlistId: String?, way: NwayEdit.Mode, asked: Boolean? = null) {
-    val p = Providers.byId(provider) ?: throw IllegalArgumentException("No service with the id $provider.")
-    require(usable(p) && p.canWrite && !p.linkOnly) { "${p.label(env)} cannot be a target." }
+    val p = Providers.byId(provider) ?: throw IllegalArgumentException(tx("web_no_service_with_the_id", provider))
+    require(usable(p) && p.canWrite && !p.linkOnly) { tx("web_cannot_be_a_target", p.label(env)) }
     val draft = NwayEdit.draftOf(group, Nway.members(env.store.data.jobs, group.id))
-    if (playlistId != null && draft.items.any { it.provider == provider && it.playlistId == playlistId }) throw IllegalArgumentException("This playlist is already in the multi sync.")
+    if (playlistId != null && draft.items.any { it.provider == provider && it.playlistId == playlistId }) throw IllegalArgumentException(tx("web_this_playlist_is_already_in_the"))
     val name = if (playlistId == null) group.name else runBlocking { targetLists(p).firstOrNull { it.id == playlistId }?.name }
-        ?: throw IllegalArgumentException("${p.label(env)} has no playlist of yours with the id $playlistId.")
+        ?: throw IllegalArgumentException(tx("web_has_no_playlist_of_yours_with", p.label(env), playlistId))
     val item = NwayEdit.Item(provider, playlistId, name, mode = way, owned = true, asked = asked)
     // Before a new playlist is made for it.
     runBlocking { NwayEdit.checked(env, draft.copy(targets = draft.targets + item), draft) }
     if (runner.isGroupRunning(group.id)) throw IllegalStateException(BUSY)
     val made = if (playlistId != null) item else {
-        require(p.canCreatePlaylists) { "${p.label(env)} cannot create playlists: pick one of yours." }
+        require(p.canCreatePlaylists) { tx("web_cannot_create_playlists_pick_one_of", p.label(env)) }
         val description = Signature.forNew(env)
         val pl = runBlocking { p.createPlaylist(env, group.name, description) }.also { Signature.noteCreated(env, p, it.id, description) }
         item.made(pl)
@@ -212,14 +211,14 @@ internal fun Web.addTarget(group: SharedGroup, provider: String, playlistId: Str
 /** [group] without its target [downId] (its playlist stays as it is). */
 internal fun Web.removeTarget(group: SharedGroup, downId: String) {
     val draft = NwayEdit.draftOf(group, Nway.members(env.store.data.jobs, group.id))
-    if (draft.targets.none { it.downId == downId }) throw NoSuchElementException("No such target in this multi sync.")
+    if (draft.targets.none { it.downId == downId }) throw NoSuchElementException(tx("web_no_such_target_in_this_multi"))
     saveMulti(group, draft.copy(targets = draft.targets.filter { it.downId != downId }))
 }
 
 /** [group]'s target [downId] following [way]; [asked] as [addTarget] has it. */
 internal fun Web.setWay(group: SharedGroup, downId: String, way: NwayEdit.Mode, asked: Boolean? = null) {
     val draft = NwayEdit.draftOf(group, Nway.members(env.store.data.jobs, group.id))
-    if (draft.targets.none { it.downId == downId }) throw NoSuchElementException("No such target in this multi sync.")
+    if (draft.targets.none { it.downId == downId }) throw NoSuchElementException(tx("web_no_such_target_in_this_multi"))
     saveMulti(group, draft.copy(targets = draft.targets.map { if (it.downId == downId) it.copy(mode = way, asked = asked) else it }))
 }
 
@@ -227,13 +226,13 @@ internal fun Web.setWay(group: SharedGroup, downId: String, way: NwayEdit.Mode, 
 internal fun Web.setSource(group: SharedGroup, downId: String) {
     val draft = NwayEdit.draftOf(group, Nway.members(env.store.data.jobs, group.id))
     val at = draft.targets.indexOfFirst { it.downId == downId }
-    if (at < 0) throw NoSuchElementException("No such target in this multi sync.")
+    if (at < 0) throw NoSuchElementException(tx("web_no_such_target_in_this_multi"))
     saveMulti(group, draft.withSource(at, env))
 }
 
 /** [group]'s target [downId] as the one all the others only copy from: the old source follows too, or leaves the multi sync where nothing can be written to it. */
 internal fun Web.setCopyFrom(group: SharedGroup, downId: String) {
-    if (Nway.members(env.store.data.jobs, group.id).none { it.down.id == downId }) throw NoSuchElementException("No such target in this multi sync.")
+    if (Nway.members(env.store.data.jobs, group.id).none { it.down.id == downId }) throw NoSuchElementException(tx("web_no_such_target_in_this_multi"))
     if (runner.isGroupRunning(group.id)) throw IllegalStateException(BUSY)
     runBlocking { NwayEdit.copyFrom(env, group, downId) }
 }
@@ -266,10 +265,10 @@ internal fun Web.multiCardWithoutSource(group: SharedGroup): String {
     val members = multiMembers(group)
     val id = q(group.id)
     val run = multiRun(group, members)
-    val open = if (members.size > 1) """ <a class="button secondary" href="/multi/$id">Open</a>""" else ""
-    return """<div class="card err" id="multi-${h(group.id)}"><p><b>${h(group.name)}</b> · multi sync with no playlist to start from</p>
-<p>${if (members.isEmpty()) "Its syncs are gone." else "The playlist it started from was removed, but it still runs on the others (${members.joinToString(", ") { h(memberName(it)) }}): songs you add to an exact copy are taken out again."} Delete it${if (members.size > 1) ", or open it and choose the one it starts from" else ""}. Every playlist stays as it is.</p>
-<div class="actions">${if (run != null) """<span class="muted">Running…</span>""" else """<a class="button danger" href="/multi/$id/delete">Delete multi sync</a>"""}$open</div></div>"""
+    val open = if (members.size > 1) """ <a class="button secondary" href="/multi/$id">${th("settings_open")}</a>""" else ""
+    return """<div class="card err" id="multi-${h(group.id)}"><p><b>${h(group.name)}</b> · ${th("web_multi_sync_with_no_playlist_to")}</p>
+<p>${if (members.isEmpty()) th("web_its_syncs_are_gone") else th("web_the_playlist_it_started_from_was", members.joinToString(", ") { h(memberName(it)) })} ${if (members.size > 1) th("web_delete_it_or_open_it_and") else th("web_delete_it_every_playlist_stays_as")}</p>
+<div class="actions">${if (run != null) """<span class="muted">${th("widget_running")}</span>""" else """<a class="button danger" href="/multi/$id/delete">${th("web_delete_multi_sync")}</a>"""}$open</div></div>"""
 }
 
 /**
@@ -308,11 +307,11 @@ private fun Web.runLine(run: NwayRun.State?, groupId: String): String? {
     run ?: return null
     val now = run.atWork.joinToString(", ") { memberName(it.member) }.ifEmpty { null }
     return when {
-        runner.isGroupPaused(groupId) -> if (run.place > 0) "Paused · ${run.place} of ${run.total} services" else "Paused"
-        now != null && run.place > 0 -> "Syncing ${h(now)} · ${run.place} of ${run.total}"
-        now != null -> "Syncing ${h(now)}"
-        run.place > 0 -> "Syncing · ${run.place} of ${run.total} services"
-        else -> "Syncing…"
+        runner.isGroupPaused(groupId) -> if (run.place > 0) tx("web_paused_of_services", run.place, run.total) else tx("sync_paused")
+        now != null && run.place > 0 -> tx("web_syncing_of", h(now), run.place, run.total)
+        now != null -> tx("web_syncing", h(now))
+        run.place > 0 -> tx("web_syncing_of_services", run.place, run.total)
+        else -> tx("running")
     }
 }
 
@@ -357,28 +356,28 @@ internal fun Web.multiCard(group: SharedGroup): String {
     // Its songs, each counted once ("1 song added on 6 services"), as the app's card says them.
     val batch = lastBatch(members)
     val tiles = if (last == null) "" else """<div class="actions">""" +
-        """<a class="badge" href="/multi/$id/added" title="Songs added on all its playlists">${h(spread(batch, members, NwayChanges.Kind.ADDED) ?: "0 added")}</a> """ +
-        """<a class="badge" href="/multi/$id/removed" title="Songs removed from its playlists">${h(spread(batch, members, NwayChanges.Kind.REMOVED) ?: "0 removed")}</a> """ +
-        """<span class="badge">${h(notFoundSpread(batch, members) ?: "0 not found")}</span> """ +
-        """<span class="badge">${last.sourceCount} songs</span></div>"""
+        """<a class="badge" href="/multi/$id/added" title="${th("web_songs_added_on_all_its_playlists")}">${h(spread(batch, members, NwayChanges.Kind.ADDED) ?: tx("web_0_added"))}</a> """ +
+        """<a class="badge" href="/multi/$id/removed" title="${th("web_songs_removed_from_its_playlists")}">${h(spread(batch, members, NwayChanges.Kind.REMOVED) ?: tx("web_0_removed"))}</a> """ +
+        """<span class="badge">${h(notFoundSpread(batch, members) ?: tx("web_0_not_found"))}</span> """ +
+        """<span class="badge">${th("web_songs", last.sourceCount)}</span></div>"""
     val status = runLine(run, group.id)?.let { """<span>$it</span>""" + (run?.fraction?.let { f -> """<progress max="100" value="${(f * 100).toInt()}"></progress>""" } ?: "") }
         ?: when {
-            last == null -> """<span class="muted">Never run</span>"""
+            last == null -> """<span class="muted">${th("last_run_never")}</span>"""
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
             last.error != null -> """<span class="err">${h(last.error)}</span>"""
             else -> """<span class="ok">${h(env.text("pill_ok"))}</span>"""
         }
     val timing = anchor?.let { Timing.describe(it) }.orEmpty()
     val paused = members.isNotEmpty() && members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
-    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · next ${Html.date(it)}" } ?: ""
+    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · ${tx("web_next", Html.date(it))}" } ?: ""
     val lastRun = members.flatMap { listOfNotNull(it.down, it.up) }.maxOfOrNull { it.lastRunEpoch } ?: 0
-    val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) "Paused" else "Running…"}</span>""" else Html.postButton("/multi/$id/run", "Sync now")
-    return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><div class="row"><div class="who"><div><a href="/multi/$id">${if (anchor?.favorite == true) """<span title="Favourite" aria-label="Favourite">★</span> """ else ""}<b>${h(group.name)}</b> <span class="muted">· multi sync</span></a><br>
+    val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) th("sync_paused") else th("widget_running")}</span>""" else Html.postButton("/multi/$id/run", tx("shared_sync_now"))
+    return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><div class="row"><div class="who"><div><a href="/multi/$id">${if (anchor?.favorite == true) """<span title="${th("favorite_badge_desc")}" aria-label="${th("favorite_badge_desc")}">★</span> """ else ""}<b>${h(group.name)}</b> <span class="muted">· ${th("web_multi_sync")}</span></a><br>
 <span class="muted">${h(multiLine(members))}</span></div></div></div>
 ${route(members)}
-$tiles<div><span class="badge">${h(timing)}</span>${if (paused) " <span class=\"badge\">paused</span>" else ""}
-<span class="muted">Last run ${Html.date(lastRun)}$next</span>${if (run == null) continuesLine(members.flatMap { listOfNotNull(it.down, it.up) }, "/multi/$id/continue") else ""}
-${if (run == null) waitingLines(group, members) else ""}<div class="row"><div>$status</div><div class="actions">$button <a class="button secondary" href="/multi/$id">Open</a></div></div></div></div>"""
+$tiles<div><span class="badge">${h(timing)}</span>${if (paused) " <span class=\"badge\">${th("web_paused")}</span>" else ""}
+<span class="muted">${th("web_last_run", Html.date(lastRun), next)}</span>${if (run == null) continuesLine(members.flatMap { listOfNotNull(it.down, it.up) }, "/multi/$id/continue") else ""}
+${if (run == null) waitingLines(group, members) else ""}<div class="row"><div>$status</div><div class="actions">$button <a class="button secondary" href="/multi/$id">${th("settings_open")}</a></div></div></div></div>"""
 }
 
 // ------------------------------------------------------------------ pages
@@ -389,7 +388,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
         return redirect(r.ex, "/")
     }
     if (rest == listOf("new")) return multiNew(r)
-    val group = multiGroup(rest[0]) ?: return send(r.ex, 404, page("Unknown multi sync", "<p><a href=\"/\">Back</a></p>"))
+    val group = multiGroup(rest[0]) ?: return send(r.ex, 404, page(tx("web_unknown_multi_sync"), "<p><a href=\"/\">${th("nav_back")}</a></p>"))
     val back = "/multi/${q(group.id)}"
     fun fail(e: Throwable, to: String = back) = redirect(r.ex, "$to${if ('?' in to) "&" else "?"}err=${q(e.message ?: e.javaClass.simpleName)}")
     val member = r.form["member"] ?: r.query["member"]
@@ -407,13 +406,13 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             redirect(r.ex, page + (if (done) "&ok=${q(env.text("kept_out_done"))}" else "") + "#kept-out")
         }
         "runs" -> NwayHistory.batches(env.store.data.reports, multiMembers(group)).firstOrNull { b -> b.any { it.id == rest.getOrNull(2) } }?.let { multiRunPage(r, group, it) }
-            ?: send(r.ex, 404, page("Unknown run", """<p>This run is no longer in the history.</p><p><a href="$back">Back</a></p>"""))
+            ?: send(r.ex, 404, page(tx("web_unknown_run"), """<p>${th("web_this_run_is_no_longer_in")}</p><p><a href="$back">${th("nav_back")}</a></p>"""))
         "add" -> if (r.method == "POST") {
             val way = wayOf(r.form["way"]) ?: NwayEdit.Mode.KEEP
             val service = r.form["service"].orEmpty()
             if (way == NwayEdit.Mode.EXACT && asksExact(r, "$back/add", "$back/add?service=${q(service)}", group.name, env.text("nway_add"), listOf(service to r.form["playlist"]))) return
             runCatching { requireSynologyAck(r, listOf(service)); addTarget(group, service, r.form["playlist"]?.ifBlank { null }, way, asked = agreed(r)) }
-                .fold({ redirect(r.ex, "$back?ok=${q("Added: it gets the songs at the next run.")}") }, { fail(it, "$back/add?service=${q(service)}") })
+                .fold({ redirect(r.ex, "$back?ok=${q(tx("web_added_it_gets_the_songs_at"))}") }, { fail(it, "$back/add?service=${q(service)}") })
         } else multiAddPage(r, group)
         "change" -> {
             val at = formOf(group).let { f -> f.items.firstOrNull { it.downId == member } } ?: return redirect(r.ex, "$back?err=${q(NOT_THERE)}")
@@ -421,14 +420,14 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             val service = r.form["service"].orEmpty()
             if (at.mode == NwayEdit.Mode.EXACT && asksExact(r, "$back/change", "$back/change?member=${q(member.orEmpty())}&service=${q(service)}", group.name, env.text("save"), listOf(service to r.form["playlist"]))) return
             runCatching { requireSynologyAck(r, listOf(service)); replaceMember(group, at, service, r.form["playlist"]?.ifBlank { null }, agreed(r)) }
-                .fold({ redirect(r.ex, "$back?ok=${q("Saved: it gets the songs at the next run.")}") }, { fail(it, "$back/change?member=${q(member.orEmpty())}&service=${q(service)}") })
+                .fold({ redirect(r.ex, "$back?ok=${q(tx("web_saved_it_gets_the_songs_at"))}") }, { fail(it, "$back/change?member=${q(member.orEmpty())}&service=${q(service)}") })
         }
         // The choice at the top: what the other one brings is said first, and nothing changes before "Save".
         "choice" -> {
             val equal = (r.form["to"] ?: r.query["to"]) == "equal"
             val form = formOf(group).withEqual(equal, env)
             if (r.method != "POST") return multiChangesPage(r, group, form, "$back/choice", mapOf("to" to if (equal) "equal" else "one"))
-            runCatching { saveForm(group, form, agreed(r)) }.fold({ redirect(r.ex, "$back?ok=${q("Saved.")}") }, { fail(it) })
+            runCatching { saveForm(group, form, agreed(r)) }.fold({ redirect(r.ex, "$back?ok=${q(tx("web_lidarr_saved"))}") }, { fail(it) })
         }
         // The playlist "Copy from one" starts from: one of the sync's own, trading places with the old one.
         "start" -> {
@@ -437,16 +436,16 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             val item = now.items.firstOrNull { it.downId == member } ?: return startPage(r, group, now)
             val form = now.startingFrom(item, env)
             if (r.method != "POST") return multiChangesPage(r, group, form, "$back/start", mapOf("member" to member.orEmpty()))
-            runCatching { saveForm(group, form, agreed(r)) }.fold({ redirect(r.ex, "$back?ok=${q("Saved.")}") }, { fail(it) })
+            runCatching { saveForm(group, form, agreed(r)) }.fold({ redirect(r.ex, "$back?ok=${q(tx("web_lidarr_saved"))}") }, { fail(it) })
         }
         "remove" -> {
             // Any but the last that gives: with none the others would never change. Among equals none comes before the others.
             val all = multiMembers(group)
             val m = all.firstOrNull { it.down.id == member }?.takeIf { !it.main || all.count { x -> x.main } > 1 } ?: return redirect(r.ex, "$back?err=${q(NOT_THERE)}")
-            if (r.method != "POST") return send(r.ex, 200, page("Remove a playlist", """<div class="card"><h3>Remove ${h(memberName(m))} from ${h(group.name)}?</h3>
-<p>${h(m.playlist.playlistName)} on ${h(memberName(m))} leaves this sync; the playlist stays as it is.</p>
-<p>${Html.postButton("$back/remove", env.text("nway_remove_target"), "danger", mapOf("member" to m.down.id))} <a class="button secondary" href="$back">Cancel</a></p></div>"""))
-            runCatching { saveForm(group, formOf(group).let { f -> f.without(f.items.indexOfFirst { it.downId == m.down.id }).settled() }, yes = false) }.fold({ redirect(r.ex, "$back?ok=${q("${memberName(m)} removed. Its playlist stays as it is.")}") }, { fail(it) })
+            if (r.method != "POST") return send(r.ex, 200, page(tx("web_remove_a_playlist"), """<div class="card"><h3>${th("web_remove_from", h(memberName(m)), h(group.name))}</h3>
+<p>${th("web_on_leaves_this_sync_the_playlist", h(m.playlist.playlistName), h(memberName(m)))}</p>
+<p>${Html.postButton("$back/remove", env.text("nway_remove_target"), "danger", mapOf("member" to m.down.id))} <a class="button secondary" href="$back">${th("cancel")}</a></p></div>"""))
+            runCatching { saveForm(group, formOf(group).let { f -> f.without(f.items.indexOfFirst { it.downId == m.down.id }).settled() }, yes = false) }.fold({ redirect(r.ex, "$back?ok=${q(tx("web_removed_its_playlist_stays_as_it", memberName(m)))}") }, { fail(it) })
         }
         "allmain" -> {
             if (r.method != "POST") return redirect(r.ex, back)
@@ -454,10 +453,10 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             // Those that cannot be kept equal go on as they did, and are named with the reason.
             val not = all.targets.filter { it.mode != NwayEdit.Mode.TWO_WAY }.mapNotNull { t -> NwayEdit.role(t, env)?.noEqual?.let { NwayEdit.Problem(t, NwayEdit.Place.EQUAL, it).text(env) } }
             runCatching { saveMulti(group, all) }
-                .fold({ redirect(r.ex, "$back?ok=${q((listOf("Saved: " + env.text("nway_update_each_other") + ".") + not).joinToString(" "))}") }, { fail(it) })
+                .fold({ redirect(r.ex, "$back?ok=${q((listOf("${tx("web_saved_3")} " + env.text("nway_update_each_other") + ".") + not).joinToString(" "))}") }, { fail(it) })
         }
         "way" -> {
-            val way = wayOf(r.form["way"] ?: r.query["way"]) ?: return redirect(r.ex, "$back?err=${q("Pick an answer.")}")
+            val way = wayOf(r.form["way"] ?: r.query["way"]) ?: return redirect(r.ex, "$back?err=${q(tx("web_pick_an_answer"))}")
             if (r.method != "POST") {
                 // From the page's question: what the answer changes, and what it brings, before it is saved.
                 val now = formOf(group)
@@ -476,11 +475,11 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
                 val at = f.items.indexOfFirst { it.downId == member }.also { if (it < 0) throw NoSuchElementException(NOT_THERE) }
                 val yes = agreed(r)
                 saveForm(group, f.withMode(at, way).settled().let { if (yes) it.agreed(member) else it }, yes)
-            }.fold({ redirect(r.ex, "$back?ok=${q("Saved: ${wayName(way)}.")}") }, { fail(it) })
+            }.fold({ redirect(r.ex, "$back?ok=${q(tx("web_saved_2", wayName(way)))}") }, { fail(it) })
         }
         "source" -> {
             if (r.method != "POST") return redirect(r.ex, back)
-            runCatching { setSource(group, member.orEmpty()) }.fold({ redirect(r.ex, "$back?ok=${q("Saved.")}") }, { fail(it) })
+            runCatching { setSource(group, member.orEmpty()) }.fold({ redirect(r.ex, "$back?ok=${q(tx("web_lidarr_saved"))}") }, { fail(it) })
         }
         "schedule" -> {
             if (r.method != "POST") return redirect(r.ex, back)
@@ -494,12 +493,12 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
                 n.copy(jobs = n.jobs.map { if (com.xlollx.songport.shared.SharedGroups.sharedSide(it) == group.id) it.copy(enabled = on, scheduledOn = if (on) null else it.scheduledOn) else it })
             }
             // Not written (a full disk): the store kept what was there, and the page says so.
-            if (!saved) return redirect(r.ex, "$back?err=${q("The change could not be saved.")}")
-            redirect(r.ex, "$back?ok=${q("Saved.")}")
+            if (!saved) return redirect(r.ex, "$back?err=${q(tx("web_the_change_could_not_be_saved"))}")
+            redirect(r.ex, "$back?ok=${q(tx("web_lidarr_saved"))}")
         }
         "run" -> {
             if (r.method != "POST") return redirect(r.ex, back)
-            if (!runner.startGroup(group)) return redirect(r.ex, "$back?err=${q("It is running already.")}")
+            if (!runner.startGroup(group)) return redirect(r.ex, "$back?err=${q(tx("web_it_is_running_already"))}")
             redirect(r.ex, back)
         }
         "stop" -> {
@@ -518,17 +517,17 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             redirect(r.ex, back)
         }
         "delete" -> {
-            if (r.method != "POST") return send(r.ex, 200, page("Delete a multi sync", """<div class="card"><h3>Delete ${h(group.name)}?</h3>
-<p>The multi sync and its syncs are deleted. Every playlist stays as it is.</p>
-<p>${Html.postButton("$back/delete", "Delete", "danger")} <a class="button secondary" href="$back">Cancel</a></p></div>"""))
+            if (r.method != "POST") return send(r.ex, 200, page(tx("web_delete_a_multi_sync"), """<div class="card"><h3>${th("web_delete_2", h(group.name))}</h3>
+<p>${th("web_the_multi_sync_and_its_syncs")}</p>
+<p>${Html.postButton("$back/delete", tx("delete"), "danger")} <a class="button secondary" href="$back">${th("cancel")}</a></p></div>"""))
             if (runner.isGroupRunning(group.id)) return redirect(r.ex, "$back?err=${q(BUSY)}")
-            runCatching { Nway.delete(env, group) }.fold({ redirect(r.ex, "/?ok=${q("${group.name} deleted. Its playlists stay as they are.")}") }, { fail(it) })
+            runCatching { Nway.delete(env, group) }.fold({ redirect(r.ex, "/?ok=${q(tx("web_deleted_its_playlists_stay_as_they", group.name))}") }, { fail(it) })
         }
         else -> send(r.ex, 404, errorPage(404))
     }
 }
 
-private const val NOT_THERE = "No such playlist in this multi sync."
+private val NOT_THERE get() = tx("web_no_such_playlist_in_this_multi")
 
 /** [group] as the editor holds it. */
 private fun Web.formOf(group: SharedGroup): NwayForm = NwayForm.of(NwayEdit.draftOf(group, multiMembers(group)))
@@ -570,7 +569,7 @@ private fun Web.replaceMember(group: SharedGroup, old: NwayEdit.Item, provider: 
 /** The user's playlist [playlistId] of [p] as an item of a form. */
 private fun Web.targetItem(p: MusicProvider, playlistId: String): NwayEdit.Item =
     runBlocking { targetLists(p).firstOrNull { it.id == playlistId } }?.let { NwayEdit.Item(p.id, it.id, it.name, it.trackCount, owned = true) }
-        ?: throw IllegalArgumentException("${p.label(env)} has no playlist of yours with the id $playlistId.")
+        ?: throw IllegalArgumentException(tx("web_has_no_playlist_of_yours_with", p.label(env), playlistId))
 
 /** The playlist [playlistId] of [p] the sync starts from, whoever's it is. */
 private fun Web.startItem(p: MusicProvider, playlistId: String): NwayEdit.Item =
@@ -579,7 +578,7 @@ private fun Web.startItem(p: MusicProvider, playlistId: String): NwayEdit.Item =
 
 /** A new playlist called [name] on [p], made now: with no songs of its own, there is nothing to ask about. */
 private fun Web.newPlaylist(p: MusicProvider, name: String): NwayEdit.Item {
-    require(p.canCreatePlaylists) { "${p.label(env)} cannot create playlists: pick one of yours." }
+    require(p.canCreatePlaylists) { tx("web_cannot_create_playlists_pick_one_of", p.label(env)) }
     val description = Signature.forNew(env)
     val made = runBlocking { p.createPlaylist(env, name, description) }.also { Signature.noteCreated(env, p, it.id, description) }
     return NwayEdit.Item(p.id, null, name).made(made)
@@ -684,7 +683,7 @@ private fun Web.choice(equal: Boolean, other: String?): String {
     fun one(text: String, mark: String, on: Boolean) = """<span aria-hidden="true">$mark</span> ${h(env.text(text))}""".let {
         if (on) """<b class="on" aria-current="true">$it</b>""" else if (other == null) """<span class="off">$it</span>""" else """<a href="$other">$it</a>"""
     }
-    return """<nav class="nway-choice" aria-label="Multi sync">${one("nway_copy_one", "→", !equal)}${one("nway_keep_equal", "⇄", equal)}</nav>
+    return """<nav class="nway-choice" aria-label="${th("new_sync_multi")}">${one("nway_copy_one", "→", !equal)}${one("nway_keep_equal", "⇄", equal)}</nav>
 <p class="muted">${h(env.text(if (equal) "nway_keep_equal_desc" else "nway_copy_one_desc"))}</p>"""
 }
 
@@ -723,7 +722,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val busy = run != null
     if (busy) {
         val waits = runner.isGroupPaused(group.id)
-        body.append("""<div class="card actions">${if (waits) Html.postButton("$back/resume", "Resume", "secondary") else Html.postButton("$back/pause", "Pause", "secondary")} ${Html.postButton("$back/stop", "Stop", "secondary")}${if (waits) """ <span class="muted">Paused: what is written stays, and Resume goes on from here.</span>""" else ""}</div>""")
+        body.append("""<div class="card actions">${if (waits) Html.postButton("$back/resume", tx("sync_resume"), "secondary") else Html.postButton("$back/pause", tx("sync_pause"), "secondary")} ${Html.postButton("$back/stop", tx("sync_stop"), "secondary")}${if (waits) """ <span class="muted">${th("web_paused_what_is_written_stays_and")}</span>""" else ""}</div>""")
     }
     val (up, down) = members.partition { it.main }
     val kind = NwayKind.of(members)
@@ -754,7 +753,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     fun block(title: String, list: List<Nway.Member>, more: String = "", edge: Boolean = false, count: Boolean = false) = """<section class="card nway-block out${if (edge) " edge" else ""}"><h3>${h(env.text(title))}${if (count) """ <span class="badge">${list.size}</span>""" else ""}$more</h3>${list.joinToString("") { row(it) }}"""
     val add = if (busy || src == null) "" else """<p class="actions"><a class="button" href="$back/add">+ ${h(env.text("nway_add"))}</a></p>"""
     // The songs of the sync as the last run read them, as the app's page says them.
-    val size = lastMultiRun(members)?.sourceCount?.takeIf { it > 0 }?.let { """ <span class="muted">· $it songs</span>""" } ?: ""
+    val size = lastMultiRun(members)?.sourceCount?.takeIf { it > 0 }?.let { """ <span class="muted">· ${th("web_songs", it)}</span>""" } ?: ""
     val between = """<div class="nway-down" aria-hidden="true">↓</div>"""
     if (!equal) {
         if (up.isNotEmpty()) body.append(block("nway_starts_here", up, size) + "</section>" + between)
@@ -773,11 +772,11 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val anchor = src?.down
     if (anchor != null && !busy) {
         val paused = members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
-        body.append("""<h2>Schedule</h2><form method="post" action="$back/schedule" class="card"><label>Name</label><input type="text" name="name" value="${h(group.name)}" maxlength="${com.xlollx.songport.shared.Invite.MAX_NAME}">
+        body.append("""<h2>${th("bulk_schedule")}</h2><form method="post" action="$back/schedule" class="card"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(group.name)}" maxlength="${com.xlollx.songport.shared.Invite.MAX_NAME}">
 ${timingFields(anchor)}
-<label class="check"><input type="checkbox" name="paused"${if (paused) " checked" else ""}> Pause: the multi sync does not run by its schedule until you turn this off</label>
-<p><button class="secondary">Save</button></p></form>""")
-        body.append("""<p class="actions"><a class="button danger" href="$back/delete">Delete multi sync</a></p>""")
+<label class="check"><input type="checkbox" name="paused"${if (paused) " checked" else ""}> ${th("web_pause_the_multi_sync_does_not")}</label>
+<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+        body.append("""<p class="actions"><a class="button danger" href="$back/delete">${th("web_delete_multi_sync")}</a></p>""")
     }
     send(r.ex, 200, page(group.name, body.toString(), refresh = if (busy) 5 else null))
 }
@@ -823,8 +822,8 @@ private fun Web.multiHead(group: SharedGroup, members: List<Nway.Member>, run: N
             """<a href="/multi/$id/runs/${q(batch.first().id)}"><b>${Html.date(last.startedEpoch)}</b> · $words</a>"""
         }
     val paused = jobs.isNotEmpty() && jobs.none { it.enabled }
-    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · next ${Html.date(it)}" } ?: ""
-    val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) "Paused" else "Running…"}</span>""" else Html.postButton("/multi/$id/run", "Sync now")
+    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · ${tx("web_next", Html.date(it))}" } ?: ""
+    val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) th("sync_paused") else th("widget_running")}</span>""" else Html.postButton("/multi/$id/run", tx("shared_sync_now"))
     return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><h2 class="nway-what"><span aria-hidden="true">${if (NwayKind.of(members) == NwayKind.FROM_ONE) "→" else "⇄"}</span> ${h(multiLine(members))}</h2>
 <p>$status</p><p class="muted">${h(anchor?.let { Timing.describe(it) }.orEmpty())}${if (paused) " <span class=\"badge\">paused</span>" else ""}$next</p>${if (run == null) continuesLine(jobs, "/multi/$id/continue") else ""}
 <div class="actions">$button</div></div>"""
@@ -935,10 +934,10 @@ private fun Web.multiRunPage(r: Web.Req, group: SharedGroup, batch: List<SyncRep
 private fun Web.phaseLine(run: NwayRun.State?, m: Nway.Member): String {
     val s = run?.services?.firstOrNull { it.member.down.id == m.down.id } ?: return ""
     val text = when (s.phase) {
-        NwayRun.Phase.WAITING -> """<span class="muted">Waiting</span>"""
-        NwayRun.Phase.NOW -> """<span>Syncing${s.job?.id?.let { SyncState.running.value[it] }?.let { p -> " · " + if (p.step == com.xlollx.songport.model.Progress.Step.NETWORK_RETRY) h(env.text("progress_network_retry", p.label.orEmpty(), (p.total - p.done).coerceAtLeast(0), p.attempt, p.attempts)) else h(p.step.name.lowercase().replace('_', ' ')) + (if (p.total > 0) " ${p.done}/${p.total}" else "") }.orEmpty()}</span>"""
-        NwayRun.Phase.DONE -> """<span class="ok">Done${s.result?.takeIf { it.added > 0 || it.removed > 0 }?.let { " +${it.added} −${it.removed}" }.orEmpty()}</span>"""
-        NwayRun.Phase.FAILED -> """<span class="err">Failed${s.result?.error?.let { " · " + h(it) }.orEmpty()}</span>"""
+        NwayRun.Phase.WAITING -> """<span class="muted">${th("discover_wrapped_waiting")}</span>"""
+        NwayRun.Phase.NOW -> """<span>${th("pill_running")}${s.job?.id?.let { SyncState.running.value[it] }?.let { p -> " · " + if (p.step == com.xlollx.songport.model.Progress.Step.NETWORK_RETRY) h(env.text("progress_network_retry", p.label.orEmpty(), (p.total - p.done).coerceAtLeast(0), p.attempt, p.attempts)) else h(p.step.name.lowercase().replace('_', ' ')) + (if (p.total > 0) " ${p.done}/${p.total}" else "") }.orEmpty()}</span>"""
+        NwayRun.Phase.DONE -> """<span class="ok">${th("lastfm_web_signin_check")}${s.result?.takeIf { it.added > 0 || it.removed > 0 }?.let { " +${it.added} −${it.removed}" }.orEmpty()}</span>"""
+        NwayRun.Phase.FAILED -> """<span class="err">${th("web_lidarr_sec_failed")}${s.result?.error?.let { " · " + h(it) }.orEmpty()}</span>"""
         NwayRun.Phase.IDLE -> return ""
     }
     return """<br><span class="phase" data-phase="${s.phase.name.lowercase()}">$text</span>"""
@@ -992,7 +991,7 @@ private fun Web.multiAddPage(r: Web.Req, group: SharedGroup, instead: NwayEdit.I
     val hidden = if (instead == null) "" else """<input type="hidden" name="member" value="${h(instead.downId)}">"""
     body.append("""<form method="post" action="$back/${if (instead == null) "add" else "change"}" class="card"><input type="hidden" name="service" value="${h(service.id)}">$hidden
 <div class="who">${logo(service.id, 32)}<b>${h(service.label(env))}</b></div>
-<label for="nway-playlist">Playlist</label><select id="nway-playlist" name="playlist" data-find>${if (fresh) """<option value="">${h(env.text("nway_new_playlist_named", group.name))}</option>""" else ""}$opts</select>$reasons
+<label for="nway-playlist">${th("editor_playlist")}</label><select id="nway-playlist" name="playlist" data-find>${if (fresh) """<option value="">${h(env.text("nway_new_playlist_named", group.name))}</option>""" else ""}$opts</select>$reasons
 ${if (instead == null) answers(service.id, null, if (equal && NwayEdit.Mode.TWO_WAY in waysOf(service)) NwayEdit.Mode.TWO_WAY else NwayEdit.Mode.KEEP) else ""}
 ${if (instead == null && equal) """<p class="muted">${h(env.text("nway_first_note", env.text("nway_first_time")))}</p>""" else ""}
 ${if (starts) "" else synologyField(service)}
@@ -1012,8 +1011,8 @@ private fun Web.multiChanges(r: Web.Req, group: SharedGroup, added: Boolean) {
     val songs = NwayChanges.group(NwayChanges.changes(d, batch, members, kind), members.map { it.down.id })
     val title = "${group.name}: ${if (added) "added" else "removed"}"
     val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p>""")
-    if (songs.isEmpty()) body.append("""<p class="muted">Nothing ${if (added) "added" else "removed"} at the last run.</p>""")
-    else body.append("""<p class="muted">${songs.size} ${if (songs.size == 1) "song" else "songs"}, ${songs.sumOf { it.changes.size }} ${if (added) "additions" else "removals"} at the last run (${Html.date(batch.first().startedEpoch)}).</p>""")
+    if (songs.isEmpty()) body.append("""<p class="muted">${if (added) th("web_nothing_added_at_the_last_run") else th("web_nothing_removed_at_the_last_run")}</p>""")
+    else body.append("""<p class="muted">${songs.sumOf { it.changes.size }.let { all -> if (added) thp("web_songs_additions_at_the_last_run", songs.size, songs.size, all, Html.date(batch.first().startedEpoch)) else thp("web_songs_removals_at_the_last_run", songs.size, songs.size, all, Html.date(batch.first().startedEpoch)) }}</p>""")
     body.append(songCards(batch, members, kind))
     send(r.ex, 200, page(title, body.toString()))
 }
@@ -1027,10 +1026,10 @@ private fun Web.songCards(batch: List<SyncReport>, members: List<Nway.Member>, k
     val body = StringBuilder()
     for (song in songs) {
         val n = song.members.size
-        val summary = if (NwayChanges.everyTarget(song, targets)) "${if (added) "added to" else "removed from"} all $n"
-            else "${if (added) "added to" else "removed from"} $n: " + song.members.joinToString(", ") { id -> byId[id]?.let { memberName(it) } ?: id }
+        val summary = if (NwayChanges.everyTarget(song, targets)) (if (added) tx("web_added_to_all", n) else tx("web_removed_from_all", n))
+            else (if (added) "${tx("web_added_to", n)} " else "${tx("web_removed_from", n)} ") + song.members.joinToString(", ") { id -> byId[id]?.let { memberName(it) } ?: id }
         body.append("""<div class="card song"><b>${h(song.name.artistLine)} — ${h(song.name.title)}</b><br><span class="muted">${h(summary)}</span>""")
-        body.append("<details><summary>On each service</summary><ul>")
+        body.append("<details><summary>${th("web_on_each_service")}</summary><ul>")
         for (c in song.changes) {
             val m = c.member?.let { byId[it] } ?: continue
             body.append("<li>${h(memberName(m))}: ${h(c.track.artistLine)} — ${h(c.track.title)}</li>")
@@ -1054,7 +1053,7 @@ private fun Web.multiNew(r: Web.Req) {
     val typed = sent.arrived(sent.multi, writable.map { it.id }.toSet())
     val all = givingServices()
     val title = env.text("nway_editor_new")
-    if (all.isEmpty()) return send(r.ex, 200, page(title, body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""").toString()))
+    if (all.isEmpty()) return send(r.ex, 200, page(title, body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""").toString()))
     val src = if (equal || !typed.chosen("src")) null else Providers.byId(typed["src"])?.takeIf { it in all }
     if (!equal && src == null) {
         body.append(newSyncKinds("one", link = typed))
@@ -1081,7 +1080,7 @@ private fun Web.multiNew(r: Web.Req) {
         val lists = read.getOrNull() ?: return@joinToString """<p class="err">${h(p.label(env))}: ${h(read.exceptionOrNull()?.message)}</p>"""
         val k = h(p.id)
         """<div class="nway-row nway-tick"><label class="check"><input type="checkbox" name="target" value="$k"${if (p.id in ticked) " checked" else ""}> ${logo(p.id, 28)} <b>${h(p.label(env))}</b></label><div class="nway-more">
-<label>Playlist</label><select name="pl.$k" data-find aria-label="${h(p.label(env))}: playlist">${if (p.canCreatePlaylists) """<option value="">${h(env.text("nway_new_playlist"))}</option>""" else ""}${lists.joinToString("") { pl -> """<option value="${h(pl.id)}"${if (pl.id == typed["pl.${p.id}"]) " selected" else ""}>${h(pl.name)}</option>""" }}</select>
+<label>${th("editor_playlist")}</label><select name="pl.$k" data-find aria-label="${th("web_playlist", h(p.label(env)))}">${if (p.canCreatePlaylists) """<option value="">${h(env.text("nway_new_playlist"))}</option>""" else ""}${lists.joinToString("") { pl -> """<option value="${h(pl.id)}"${if (pl.id == typed["pl.${p.id}"]) " selected" else ""}>${h(pl.name)}</option>""" }}</select>
 ${answers(p.id, null, wayOf(typed["way.${p.id}"]) ?: start, "way.$k")}${synologyField(p, optional = true)}</div></div>"""
     }
     val spots = NwayPlaces.of(env, writable)
@@ -1113,7 +1112,7 @@ internal fun Web.multiSpecOf(r: Web.Req): MultiSpec {
         startItem(src, r.form["srcPlaylist"].orEmpty())
     }
     val others = r.rawForm.filter { it.first == "target" }.map { it.second }.distinct().map { sid ->
-        val p = Providers.byId(sid)?.takeIf { it in writableServices() } ?: throw IllegalArgumentException("$sid can't be written to.")
+        val p = Providers.byId(sid)?.takeIf { it in writableServices() } ?: throw IllegalArgumentException(tx("web_cant_be_written_to", sid))
         val mode = wayOf(r.form["way.$sid"]) ?: if (equal) NwayEdit.Mode.TWO_WAY else NwayEdit.Mode.KEEP
         (r.form["pl.$sid"]?.ifBlank { null }?.let { targetItem(p, it).copy(asked = agreed(r).takeIf { mode == NwayEdit.Mode.EXACT }) } ?: NwayEdit.Item(p.id, null, "", owned = true)).copy(mode = mode)
     }
@@ -1140,5 +1139,5 @@ private fun Web.multiCreate(r: Web.Req) {
     val group = runCatching { createMulti(multiSpecOf(r).also { requireSynologyAck(r, it.targets.map { t -> t.provider }) }) }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: it.javaClass.simpleName)}") }
     // The first sync, as the app's "Create and sync".
     runner.startGroup(group)
-    redirect(r.ex, "/multi/${q(group.id)}?ok=${q("Multi sync created: the first sync has started.")}")
+    redirect(r.ex, "/multi/${q(group.id)}?ok=${q(tx("web_multi_sync_created_the_first_sync"))}")
 }

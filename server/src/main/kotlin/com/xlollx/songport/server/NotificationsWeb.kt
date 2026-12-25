@@ -57,7 +57,7 @@ internal object NotifyPages {
 }
 
 internal fun Web.notificationHistoryPage(r: Web.Req) {
-    if (!env.may(Permissions.API)) return send(r.ex, 403, page("Notifications", NOT_ALLOWED))
+    if (!env.may(Permissions.API)) return send(r.ex, 403, page(tx("bell_title"), NOT_ALLOWED))
     val history = NotifyHistory.of(env)
     if (r.method == "POST") {
         when (r.form["action"]) {
@@ -72,34 +72,34 @@ internal fun Web.notificationHistoryPage(r: Web.Req) {
     val list = history.entries.value
     val body = StringBuilder()
     body.append(
-        """<div class="card"><p class="muted">What Trackhop sent to your notification channels, newest first. Kept for ${NotifyHistory.KEEP_DAYS} days (up to ${NotifyHistory.MAX}). <a href="/settings/notifications">Channels</a></p>""",
+        """<div class="card"><p class="muted">${th("web_what_trackhop_sent_to_your", NotifyHistory.KEEP_DAYS, NotifyHistory.MAX, """<a href="/settings/notifications">""")}</p>""",
     )
     if (list.isNotEmpty()) {
         body.append("""<div class="actions">""")
-        if (list.any { !it.read }) body.append(Html.postButton("/notifications", "Mark all read", "secondary", mapOf("action" to "read")) + " ")
-        body.append(Html.postButton("/notifications", "Clear", "secondary", mapOf("action" to "clear"), confirm = "Clear the notifications' history?"))
+        if (list.any { !it.read }) body.append(Html.postButton("/notifications", tx("bell_mark_all_read"), "secondary", mapOf("action" to "read")) + " ")
+        body.append(Html.postButton("/notifications", tx("bell_clear"), "secondary", mapOf("action" to "clear"), confirm = tx("bell_clear_confirm")))
         body.append("</div>")
     }
     body.append("</div>")
     if (list.isEmpty()) {
-        body.append("""<p class="muted">Nothing yet. What Trackhop sends to your channels shows up here.</p>""")
-        return send(r.ex, 200, page("Notifications", body.toString()))
+        body.append("""<p class="muted">${th("web_nothing_yet_what_trackhop_sends_to")}</p>""")
+        return send(r.ex, 200, page(tx("bell_title"), body.toString()))
     }
-    body.append("""<div class="card"><table class="lines"><thead><tr><th>When</th><th>What</th><th>Sent to</th><th></th></tr></thead><tbody>""")
+    body.append("""<div class="card"><table class="lines"><thead><tr><th>${th("concerts_range")}</th><th>${th("web_what")}</th><th>${th("web_sent_to")}</th><th></th></tr></thead><tbody>""")
     for (e in list) {
         val sent = e.sent.joinToString(" · ") { s -> h(s.channel) + if (s.error == null) " ✓" else """ <span class="err">✗ ${h(s.error)}</span>""" }
         val link = NotifyPages.url(e.target)?.let { u ->
             val ext = !u.startsWith("/")
-            """<a href="${h(u)}"${if (ext) " rel=\"noopener noreferrer\" target=\"_blank\"" else ""}>Open</a>"""
+            """<a href="${h(u)}"${if (ext) " rel=\"noopener noreferrer\" target=\"_blank\"" else ""}>${th("settings_open")}</a>"""
         }.orEmpty()
-        val mark = if (e.read) "" else " " + Html.postButton("/notifications", "Mark read", "secondary", mapOf("action" to "read", "id" to e.id))
+        val mark = if (e.read) "" else " " + Html.postButton("/notifications", tx("web_mark_read"), "secondary", mapOf("action" to "read", "id" to e.id))
         val title = if (e.read) h(e.title) else "<b>${h(e.title)}</b>"
         body.append(
             """<tr${if (e.read) "" else " class=\"unread\""}><td>${h(NotifyPages.time(e.at))}</td><td class="main">$title${if (e.text.isNotBlank()) "<br><span class=\"muted\">${h(e.text).replace("\n", "<br>")}</span>" else ""}</td><td>$sent</td><td>$link$mark</td></tr>""",
         )
     }
     body.append("</tbody></table></div>")
-    send(r.ex, 200, page("Notifications", body.toString()))
+    send(r.ex, 200, page(tx("bell_title"), body.toString()))
 }
 
 /** /api/v1/notifications/history: GET the list, POST …/read (all, or {"id": …}), DELETE to clear. */

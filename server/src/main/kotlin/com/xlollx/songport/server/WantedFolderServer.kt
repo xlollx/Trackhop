@@ -34,8 +34,8 @@ internal object WantedFolderServer {
     /** Why [folder] cannot hold the files (the server's own checks), or null. For a folder that must exist already (the games folder). */
     fun folderProblem(folder: String): String? {
         val dir = File(folder)
-        if (!dir.isDirectory) return "$folder is not a folder here: create it (or mount it, with Docker) first."
-        if (!dir.canWrite()) return "$folder is not a folder Trackhop can write to."
+        if (!dir.isDirectory) return tx("web_is_not_a_folder_here_create", folder)
+        if (!dir.canWrite()) return tx("web_is_not_a_folder_trackhop_can_2", folder)
         return null
     }
 
@@ -64,8 +64,8 @@ internal object WantedFolderServer {
         dir.toPath().toAbsolutePath().normalize().startsWith(root.toPath().toAbsolutePath().normalize())
 
     private fun dockerHelp(folder: String) =
-        "$folder is not a folder from your server: with Docker, files written there stay inside the container and are lost. " +
-            "Add this line under the trackhop service's volumes in docker-compose.yml: - /path/on/your/server:$folder " +
+        "${tx("web_is_not_a_folder_from_your", folder)} " +
+            "${tx("web_add_this_line_under_the_trackhop", folder)} " +
             "then run: docker compose up -d. Or use Trackhop's data folder, which needs none of this."
 
     /**
@@ -75,20 +75,20 @@ internal object WantedFolderServer {
      */
     fun wantedProblem(folder: String, dataDir: File, create: Boolean = false, docker: Boolean = isDocker(), mounted: (File) -> Boolean = ::isMounted): String? {
         val dir = File(folder)
-        if (dir.exists() && !dir.isDirectory) return "$folder is a file, not a folder."
+        if (dir.exists() && !dir.isDirectory) return tx("web_is_a_file_not_a_folder", folder)
         if (docker && !inside(dir, dataDir)) {
             if (!dir.isDirectory || !mounted(dir)) return dockerHelp(folder)
-            if (!dir.canWrite()) return "$folder is mounted but Trackhop cannot write to it: change its permissions on your server (or the user: line in docker-compose.yml)."
+            if (!dir.canWrite()) return tx("web_is_mounted_but_trackhop_cannot", folder)
             return null
         }
         if (!dir.isDirectory) {
             var up: File? = dir.absoluteFile.parentFile
             while (up != null && !up.exists()) up = up.parentFile
-            if (up == null || !up.isDirectory || !up.canWrite()) return "$folder does not exist and cannot be created here: choose a folder Trackhop can write to."
-            if (create && !dir.mkdirs() && !dir.isDirectory) return "$folder could not be created."
+            if (up == null || !up.isDirectory || !up.canWrite()) return tx("web_does_not_exist_and_cannot_be", folder)
+            if (create && !dir.mkdirs() && !dir.isDirectory) return tx("web_could_not_be_created", folder)
             return null
         }
-        if (!dir.canWrite()) return "$folder is not a folder Trackhop can write to."
+        if (!dir.canWrite()) return tx("web_is_not_a_folder_trackhop_can_2", folder)
         return null
     }
 
@@ -168,14 +168,14 @@ internal object WantedFolderServer {
             wantedProblem(folder, env.dataDir, create = true, docker = dockerCheck())?.let { return remember(env, it) }
             val r = WantedFolder.sync(env.store.data, env, DirSink(File(folder)), where = folder) ?: return
             remember(env, when {
-                r.foreign.isNotEmpty() -> "Left alone, Trackhop did not make ${r.foreign.joinToString(", ")}: rename or remove it and it will be written."
-                r.error != null -> "Could not write to $folder: ${r.error}"
+                r.foreign.isNotEmpty() -> tx("web_left_alone_trackhop_did_not_make", r.foreign.joinToString(", "))
+                r.error != null -> tx("web_could_not_write_to", folder, r.error)
                 else -> null
             })
             if (lookup && r.error == null && lidarrIncomplete(env)) startLidarrLookup(env)
             if (r.written.isNotEmpty() || r.removed.isNotEmpty()) env.log("wanted-folder", "wrote ${r.written.size} files to $folder" + if (r.removed.isNotEmpty()) ", removed ${r.removed.size}" else "")
         } catch (e: Exception) {
-            remember(env, "Could not write the list to its folder: ${e.message ?: e.javaClass.simpleName}")
+            remember(env, tx("web_could_not_write_the_list_to", e.message ?: e.javaClass.simpleName))
         }
     }
 }

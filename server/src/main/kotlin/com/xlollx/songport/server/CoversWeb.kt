@@ -7,7 +7,6 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.ai.ArtistMix
 import com.xlollx.songport.sync.CoverArt
 import com.xlollx.songport.sync.Covers
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -88,16 +87,16 @@ internal object CoverDraw {
 internal fun Web.coverCard(p: MusicProvider, playlist: Playlist, back: String): String {
     if (!p.canSetCover || !playlist.ownedByMe) return ""
     val v = 0
-    return """<details class="card"><summary><b>Cover</b></summary><p class="muted">A cover drawn from the playlist's title and artists (no AI, nothing sent anywhere), or an image of yours.</p>
-<p><img src="$back/cover.png?variant=$v" alt="The drawn cover" width="200" height="200" style="border-radius:12px"></p>
-<form method="get" action="$back/cover" style="display:inline"><button class="secondary">See others</button></form> ${Html.postButton(back, "Use this one", "", mapOf("action" to "cover", "variant" to "$v"))}
-<form method="post" action="$back" enctype="multipart/form-data"><input type="hidden" name="action" value="coverimage"><label>Or an image of yours</label><input type="file" name="image" accept="image/*" required><p><button class="secondary">Use my image</button></p></form></details>"""
+    return """<details class="card"><summary><b>${th("roast_art")}</b></summary><p class="muted">${th("web_a_cover_drawn_from_the_playlists")}</p>
+<p><img src="$back/cover.png?variant=$v" alt="${th("web_the_drawn_cover")}" width="200" height="200" style="border-radius:12px"></p>
+<form method="get" action="$back/cover" style="display:inline"><button class="secondary">${th("web_see_others")}</button></form> ${Html.postButton(back, tx("web_use_this_one"), "", mapOf("action" to "cover", "variant" to "$v"))}
+<form method="post" action="$back" enctype="multipart/form-data"><input type="hidden" name="action" value="coverimage"><label>${th("web_or_an_image_of_yours")}</label><input type="file" name="image" accept="image/*" required><p><button class="secondary">${th("web_use_my_image")}</button></p></form></details>"""
 }
 
 /** /playlists/{service}/{playlist}/picture.jpg: the playlist's own picture, as a file to keep (or to put on a service that takes none from an app). */
 internal fun Web.savePicture(r: Web.Req, p: MusicProvider, playlist: Playlist, back: String) {
     val jpeg = runCatching { runBlocking { Covers.toSave(env, p, playlist.id) } }.getOrNull()
-        ?: return redirect(r.ex, "$back?err=${q("${playlist.name} has no picture that can be saved.")}")
+        ?: return redirect(r.ex, "$back?err=${q(tx("web_has_no_picture_that_can_be", playlist.name))}")
     val name = Covers.fileName(playlist.name)
     r.ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"${name.replace(Regex("[^A-Za-z0-9._ ()-]"), "_")}\"; filename*=UTF-8''${q(name).replace("+", "%20")}")
     sendBytes(r.ex, 200, jpeg, "image/jpeg")
@@ -107,9 +106,9 @@ internal fun Web.savePicture(r: Web.Req, p: MusicProvider, playlist: Playlist, b
 internal fun Web.coverChoices(r: Web.Req, p: MusicProvider, playlist: Playlist, back: String) {
     val from = r.query["from"]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
     val tiles = (from until from + 6).joinToString("") { v ->
-        """<div style="display:inline-block;margin:0 10px 10px 0;text-align:center"><img src="$back/cover.png?variant=$v" alt="Cover $v" width="160" height="160" style="border-radius:12px;display:block">${Html.postButton(back, "Use", "secondary", mapOf("action" to "cover", "variant" to "$v"))}</div>"""
+        """<div style="display:inline-block;margin:0 10px 10px 0;text-align:center"><img src="$back/cover.png?variant=$v" alt="${th("web_cover_2", v)}" width="160" height="160" style="border-radius:12px;display:block">${Html.postButton(back, tx("web_use"), "secondary", mapOf("action" to "cover", "variant" to "$v"))}</div>"""
     }
-    send(r.ex, 200, page("Cover of ${playlist.name}", """<div class="card">$tiles<p><a class="button secondary" href="$back/cover?from=${from + 6}">Others</a> <a href="$back">Back</a></p></div>"""))
+    send(r.ex, 200, page(tx("web_cover_of", playlist.name), """<div class="card">$tiles<p><a class="button secondary" href="$back/cover?from=${from + 6}">${th("web_others_back", """<a href="$back">""")}</p></div>"""))
 }
 
 internal fun Web.coverPng(r: Web.Req, p: MusicProvider, playlist: Playlist) {
@@ -120,17 +119,17 @@ internal fun Web.coverPng(r: Web.Req, p: MusicProvider, playlist: Playlist) {
 
 /** Puts a drawn cover ([variant]) or [image]'s bytes on the playlist; the outcome in words. */
 internal fun Web.setCover(p: MusicProvider, playlist: Playlist, variant: Int?, image: ByteArray?): String {
-    if (!p.canSetCover) throw IllegalArgumentException("${p.label(env)} does not take covers from Trackhop.")
+    if (!p.canSetCover) throw IllegalArgumentException(tx("web_does_not_take_covers_from_trackhop", p.label(env)))
     // As the Cover card, which shows only on your own playlists: a followed one is not yours to change.
-    if (!playlist.ownedByMe) throw IllegalArgumentException("${playlist.name} is not one of your playlists.")
+    if (!playlist.ownedByMe) throw IllegalArgumentException(tx("web_is_not_one_of_your_playlists", playlist.name))
     val raw = image ?: run {
         val tracks = runBlocking { p.tracks(env, playlist.id) }
         CoverDraw.png(CoverDraw.gradient(playlist.name, CoverDraw.artists(tracks), variant ?: 0))
     }
-    val jpeg = env.squareJpeg(raw, Covers.MIN_SIDE, Covers.MAX_SIDE, Covers.MAX_BYTES) ?: throw IllegalArgumentException("That image could not be read (a JPEG or PNG works).")
+    val jpeg = env.squareJpeg(raw, Covers.MIN_SIDE, Covers.MAX_SIDE, Covers.MAX_BYTES) ?: throw IllegalArgumentException(tx("web_that_image_could_not_be_read"))
     runBlocking { p.setPlaylistCover(env, playlist.id, jpeg) }
     env.log("covers", "${p.label(env)}: cover set on ${playlist.name}")
-    return "The cover is on ${playlist.name}: the service may take a minute to show it."
+    return tx("web_the_cover_is_on_the_service", playlist.name)
 }
 
 /** PUT /services/{service}/playlists/{playlist}/cover: {"variant": N} for a drawn one, or an image as the body. */

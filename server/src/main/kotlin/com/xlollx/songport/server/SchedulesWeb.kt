@@ -59,7 +59,7 @@ internal fun Web.saveSchedule(old: SavedSchedule?, name: String?, every: Int?, a
     val base = old ?: SavedSchedule("")
     val (e, a, d) = timing(every ?: base.everyMinutes.takeIf { it > 0 } ?: 1440, at ?: base.at ?: "09:00", days ?: base.days)
     val n = (name ?: base.name).trim().take(Schedules.MAX_NAME)
-    val made = Schedules.make(n, e, a, d) ?: throw IllegalArgumentException("A schedule runs by itself: \"manual only\" is not one.")
+    val made = Schedules.make(n, e, a, d) ?: throw IllegalArgumentException(tx("web_a_schedule_runs_by_itself_manual"))
     val s = if (old != null) made.copy(id = old.id) else made
     env.store.update { Schedules.save(it, s) }
     return env.store.data.settings.savedSchedules.first { it.id == s.id }
@@ -71,30 +71,30 @@ internal fun Web.schedulesPage(r: Web.Req) {
         val old = r.form["id"]?.let { id -> env.store.data.settings.savedSchedules.firstOrNull { it.id == id } }
         if (r.form["action"] == "delete") {
             if (old != null) env.store.update { Schedules.delete(it, old.id) }
-            return redirect(r.ex, "$back?ok=${q("Deleted. Its syncs keep running at the same times.")}")
+            return redirect(r.ex, "$back?ok=${q(tx("web_deleted_its_syncs_keep_running_at"))}")
         }
         val days = r.rawForm.filter { it.first == "day" }.mapNotNull { it.second.toIntOrNull() }
         val saved = runCatching { saveSchedule(old, r.form["name"].orEmpty(), r.form["every"]?.toIntOrNull(), r.form["at"]?.takeIf { it.isNotBlank() }, days) }
             .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
         val n = Schedules.usedBy(env.store.data, saved.id).size
-        return redirect(r.ex, "$back?ok=${q("Saved: ${Schedules.title(saved)}." + if (old != null && n > 0) " Its $n ${if (n == 1) "sync follows" else "syncs follow"} it." else "")}")
+        return redirect(r.ex, "$back?ok=${q(tx("web_saved_2", Schedules.title(saved)) + if (old != null && n > 0) " ${tp("web_its_syncs_follow_it", n, n)}" else "")}")
     }
     val d = env.store.data
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">A timing kept once and used by any number of syncs: change it here and every sync that uses it follows. Pick one on a sync's page, or for several syncs at once from Select on the home page.</p>""")
+    body.append("""<p class="muted">${th("web_a_timing_kept_once_and_used")}</p>""")
     val editing = r.query["edit"]?.let { id -> d.settings.savedSchedules.firstOrNull { it.id == id } }
     for (s in d.settings.savedSchedules) {
         val used = Schedules.usedBy(d, s.id)
-        body.append("""<div class="card"><div class="row"><span><b>${h(Schedules.title(s))}</b><br><span class="muted">${h(Schedules.describe(s))} · ${if (used.isEmpty()) "no sync uses it" else "${used.size} ${if (used.size == 1) "sync" else "syncs"}: ${h(used.joinToString(", ") { it.name })}"}</span></span>
-<div class="actions"><a class="button secondary" href="$back?edit=${q(s.id)}#form">Edit</a> ${Html.postButton(back, "Delete", "danger", mapOf("action" to "delete", "id" to s.id), confirm = "Delete this schedule? Its syncs keep running at the same times, as their own.")}</div></div></div>""")
+        body.append("""<div class="card"><div class="row"><span><b>${h(Schedules.title(s))}</b><br><span class="muted">${h(Schedules.describe(s))} · ${if (used.isEmpty()) th("web_no_sync_uses_it") else "${used.size} ${if (used.size == 1) "sync" else "syncs"}: ${h(used.joinToString(", ") { it.name })}"}</span></span>
+<div class="actions"><a class="button secondary" href="$back?edit=${q(s.id)}#form">${th("edit")}</a> ${Html.postButton(back, tx("delete"), "danger", mapOf("action" to "delete", "id" to s.id), confirm = tx("web_delete_this_schedule_its_syncs_keep"))}</div></div></div>""")
     }
-    if (d.settings.savedSchedules.isEmpty()) body.append("""<p class="muted">No saved schedule yet.</p>""")
+    if (d.settings.savedSchedules.isEmpty()) body.append("""<p class="muted">${th("web_no_saved_schedule_yet")}</p>""")
     val probe = editing?.let { Schedules.probe(it) }
-    body.append("""<h2 id="form">${if (editing != null) "Edit ${h(Schedules.title(editing))}" else "New schedule"}</h2><form method="post" action="$back" class="card">${editing?.let { """<input type="hidden" name="id" value="${h(it.id)}">""" } ?: ""}
-<label for="sname">Name</label><input type="text" id="sname" name="name" maxlength="${Schedules.MAX_NAME}" value="${h(editing?.name.orEmpty())}" placeholder="Mornings">
+    body.append("""<h2 id="form">${if (editing != null) th("web_edit_2", h(Schedules.title(editing))) else th("sched_new")}</h2><form method="post" action="$back" class="card">${editing?.let { """<input type="hidden" name="id" value="${h(it.id)}">""" } ?: ""}
+<label for="sname">${th("editor_name")}</label><input type="text" id="sname" name="name" maxlength="${Schedules.MAX_NAME}" value="${h(editing?.name.orEmpty())}" placeholder="${th("web_mornings")}">
 ${timingFields(probe).replace("""<option value="0"""", """<option disabled value="0"""")}
-<p><button>${if (editing != null) "Save" else "Save the schedule"}</button>${if (editing != null) """ <a href="$back">Cancel</a>""" else ""}</p></form>""")
-    send(r.ex, 200, page("Schedules", body.toString()))
+<p><button>${if (editing != null) th("web_lidarr_save") else th("web_save_the_schedule")}</button>${if (editing != null) """ <a href="$back">${th("cancel")}</a>""" else ""}</p></form>""")
+    send(r.ex, 200, page(tx("howto_schedules_title"), body.toString()))
 }
 
 /** On a sync's form: the saved schedule it follows, or its own timing ("by hand"). Nothing when no schedule is saved. */
@@ -102,7 +102,7 @@ internal fun Web.savedScheduleField(job: SyncJob?): String {
     val all = env.store.data.settings.savedSchedules
     if (all.isEmpty() || job?.radio != null) return ""
     val opts = all.joinToString("") { s -> """<option value="${h(s.id)}"${if (job?.scheduleId == s.id) " selected" else ""}>${h(Schedules.title(s))} (${h(Schedules.describe(s))})</option>""" }
-    return """<label for="scheduleId">Saved schedule</label><select id="scheduleId" name="scheduleId"><option value="">None: the timing below</option>$opts</select><p class="muted">With one picked, the sync follows it (<a href="/settings/schedules">Schedules</a>) and the timing below is not used.</p>"""
+    return """<label for="scheduleId">${th("web_saved_schedule")}</label><select id="scheduleId" name="scheduleId"><option value="">${th("web_none_the_timing_below")}</option>$opts</select><p class="muted">${th("web_with_one_picked_the_sync_follows", """<a href="/settings/schedules">""")}</p>"""
 }
 
 /** [job] linked to the saved schedule its form picked, or set free of it ("None"). Unchanged when the form had no such field. */
@@ -118,8 +118,8 @@ internal fun Web.withSavedSchedule(job: SyncJob, form: Map<String, String>): Syn
 internal fun Web.bulkEditPage(r: Web.Req, ticked: List<SyncJob>) {
     val d = env.store.data
     val jobs = BulkEdit.selected(d, ticked.map { it.id }.toSet())
-    if (jobs.isEmpty()) return redirect(r.ex, "/?select=1&err=${q("These syncs are changed from their shared playlist.")}")
-    val n = if (jobs.size == 1) "1 sync" else "${jobs.size} syncs"
+    if (jobs.isEmpty()) return redirect(r.ex, "/?select=1&err=${q(tx("web_these_syncs_are_changed_from_their"))}")
+    val n = tp("status_syncs", jobs.size, jobs.size)
     val hidden = jobs.joinToString("") { """<input type="hidden" name="job" value="${h(it.id)}">""" }
     val common = BulkEdit.common(jobs) { Timing.describe(it) }
     val schedules = d.settings.savedSchedules.joinToString("") { s -> """<option value="saved:${h(s.id)}">${h(Schedules.title(s))} (${h(Schedules.describe(s))})</option>""" }
@@ -133,25 +133,25 @@ internal fun Web.bulkEditPage(r: Web.Req, ticked: List<SyncJob>) {
     val renewable = jobs.count { BulkEdit.takesRenews(it) }
     val matchable = jobs.count { BulkEdit.takesMatching(it) }
     fun onOff(name: String, label: String, n: Int, note: String) = if (n == 0) "" else
-        """<label for="$name">$label</label><select id="$name" name="$name"><option value="">Leave as they are</option><option value="on">On</option><option value="off">Off</option></select><p class="muted">For $n of them: $note</p>"""
-    val orderPart = onOff("keeporder", "Keep the source's order", orderable, "a target that can move tracks; archives are left out.")
-    val renewPart = onOff("renews", "The source renews itself", renewable, "those that copy the latest version (removals too).")
-    val matchPart = if (matchable == 0) "" else """<label for="strictness">Matching: how strict</label><select id="strictness" name="strictness"><option value="">Leave as they are</option><option value="loose">Loose</option><option value="normal">Normal</option><option value="strict">Strict</option></select>
-<label for="explicit">Matching: explicit or clean</label><select id="explicit" name="explicit"><option value="">Leave as they are</option><option value="either">Either</option><option value="explicit">Prefer explicit</option><option value="clean">Prefer clean</option></select>
-<label for="samealbum">Matching: same album</label><select id="samealbum" name="samealbum"><option value="">Leave as they are</option><option value="on">On</option><option value="off">Off</option></select>
-<label for="studioonly">Matching: studio versions only</label><select id="studioonly" name="studioonly"><option value="">Leave as they are</option><option value="on">On</option><option value="off">Off</option></select>
-<label for="artistsdiffer">Matching: artist names can differ</label><select id="artistsdiffer" name="artistsdiffer"><option value="">Leave as they are</option><option value="on">On</option><option value="off">Off</option></select><p class="muted">For $matchable of them: every sync that is not part of a multi sync.</p>"""
-    send(r.ex, 200, page("Edit $n", """<form method="post" action="/syncs/bulk" class="card">$hidden<input type="hidden" name="action" value="edit-apply">
+        """<label for="$name">$label</label><select id="$name" name="$name"><option value="">${th("web_leave_as_they_are")}</option><option value="on">${th("bulk_on")}</option><option value="off">${th("bulk_off")}</option></select><p class="muted">${th("web_for_of_them", n, note)}</p>"""
+    val orderPart = onOff("keeporder", tx("web_keep_the_sources_order"), orderable, tx("web_a_target_that_can_move_tracks"))
+    val renewPart = onOff("renews", tx("web_the_source_renews_itself"), renewable, tx("web_those_that_copy_the_latest_version"))
+    val matchPart = if (matchable == 0) "" else """<label for="strictness">${th("web_matching_how_strict")}</label><select id="strictness" name="strictness"><option value="">${th("web_leave_as_they_are")}</option><option value="loose">${th("policy_loose")}</option><option value="normal">${th("policy_normal")}</option><option value="strict">${th("policy_strict")}</option></select>
+<label for="explicit">${th("web_matching_explicit_or_clean")}</label><select id="explicit" name="explicit"><option value="">${th("web_leave_as_they_are")}</option><option value="either">${th("policy_explicit_any")}</option><option value="explicit">${th("policy_explicit_yes")}</option><option value="clean">${th("policy_explicit_clean")}</option></select>
+<label for="samealbum">${th("web_matching_same_album")}</label><select id="samealbum" name="samealbum"><option value="">${th("web_leave_as_they_are")}</option><option value="on">${th("bulk_on")}</option><option value="off">${th("bulk_off")}</option></select>
+<label for="studioonly">${th("web_matching_studio_versions_only")}</label><select id="studioonly" name="studioonly"><option value="">${th("web_leave_as_they_are")}</option><option value="on">${th("bulk_on")}</option><option value="off">${th("bulk_off")}</option></select>
+<label for="artistsdiffer">${th("web_matching_artist_names_can_differ")}</label><select id="artistsdiffer" name="artistsdiffer"><option value="">${th("web_leave_as_they_are")}</option><option value="on">${th("bulk_on")}</option><option value="off">${th("bulk_off")}</option></select><p class="muted">${th("web_for_of_them_every_sync_that", matchable)}</p>"""
+    send(r.ex, 200, page(tx("web_edit_2", n), """<form method="post" action="/syncs/bulk" class="card">$hidden<input type="hidden" name="action" value="edit-apply">
 <p class="muted">${h(jobs.joinToString(", ") { it.name })}</p>
-<label for="when">Schedule</label><select id="when" name="when"><option value="">Leave as they are${common?.let { " (${h(it)})" } ?: " (they differ)"}</option>$schedules$steps</select>
-<label for="at">At (with a timing picked here: daily or longer)</label><input type="time" id="at" name="at" value=""><p class="muted">${serverClock()}</p>
-<label for="pick">Colour or label</label><select id="pick" name="pick"><option value="keep">Leave as they are</option><option value="none">None</option>$colours</select>
-${if (removable > 0) """<label for="changes">When the source changes</label><select id="changes" name="changes"><option value="">Leave as they are</option><option value="add">Only add new tracks</option><option value="mirror">Copy the latest version (removals too)</option></select><p class="muted">For $removable of them: two-way syncs and archives keep their own.</p>""" else ""}
-${if (rateable > 0) """<label for="ratings">Star ratings</label><select id="ratings" name="ratings"><option value="">Leave as they are</option><option value="off">Don't copy them</option><option value="own">Copy the stars set by hand</option><option value="all">Copy them, and the album-derived ones too</option></select><p class="muted">For $rateable of them: a playlist file towards a server that takes ratings. Album-derived: a song you never rated takes the stars iTunes shows hollow, from its album.</p>""" else ""}
+<label for="when">${th("bulk_schedule")}</label><select id="when" name="when"><option value="">${th("web_leave_as_they_are")}${common?.let { " (${h(it)})" } ?: " ${th("web_they_differ")}"}</option>$schedules$steps</select>
+<label for="at">${th("web_at_with_a_timing_picked_here")}</label><input type="time" id="at" name="at" value=""><p class="muted">${serverClock()}</p>
+<label for="pick">${th("web_colour_or_label")}</label><select id="pick" name="pick"><option value="keep">${th("web_leave_as_they_are")}</option><option value="none">${th("sched_none")}</option>$colours</select>
+${if (removable > 0) """<label for="changes">${th("web_when_the_source_changes")}</label><select id="changes" name="changes"><option value="">${th("web_leave_as_they_are")}</option><option value="add">${th("web_only_add_new_tracks")}</option><option value="mirror">${th("web_copy_the_latest_version_removals")}</option></select><p class="muted">${th("web_for_of_them_two_way_syncs", removable)}</p>""" else ""}
+${if (rateable > 0) """<label for="ratings">${th("web_star_ratings")}</label><select id="ratings" name="ratings"><option value="">${th("web_leave_as_they_are")}</option><option value="off">${th("web_dont_copy_them")}</option><option value="own">${th("web_copy_the_stars_set_by_hand")}</option><option value="all">${th("web_copy_them_and_the_album_derived")}</option></select><p class="muted">${th("web_for_of_them_a_playlist_file", rateable)}</p>""" else ""}
 $orderPart
 $renewPart
 $matchPart
-<div class="actions"><button>Apply to $n</button> <a class="button secondary" href="/?select=1">Cancel</a></div></form>"""))
+<div class="actions"><button>${th("web_apply_to", n)}</button> <a class="button secondary" href="/?select=1">${th("cancel")}</a></div></form>"""))
 }
 
 /** The edit page's form, applied. */
@@ -164,16 +164,16 @@ internal fun Web.bulkEditApply(r: Web.Req, ticked: List<SyncJob>) {
     val options = BulkOptions(on("keeporder"), on("renews"), on("strictness"), on("explicit"), on("samealbum"), on("studioonly"), on("artistsdiffer"))
     val n = runCatching { applyBulk(ids, change, pick, r.form["changes"].orEmpty().ifEmpty { null }, r.form["ratings"].orEmpty().ifEmpty { null }, options) }
         .getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: "Error")}") }
-    redirect(r.ex, "/?ok=${q("$n ${if (n == 1) "sync" else "syncs"} changed")}")
+    redirect(r.ex, "/?ok=${q(tp("bulk_done", n, n))}")
 }
 
 /** "saved:<id>" or "every:<minutes>" (and a time), as the edit page and the API name them. */
 private fun Web.bulkChange(whenValue: String, at: String?): BulkEdit.ScheduleChange? = when {
     whenValue.startsWith("saved:") -> {
-        val s = env.store.data.settings.savedSchedules.firstOrNull { it.id == whenValue.removePrefix("saved:") } ?: throw IllegalArgumentException("No such saved schedule.")
+        val s = env.store.data.settings.savedSchedules.firstOrNull { it.id == whenValue.removePrefix("saved:") } ?: throw IllegalArgumentException(tx("web_no_such_saved_schedule"))
         BulkEdit.ScheduleChange(scheduleId = s.id, at = at)
     }
-    whenValue.startsWith("every:") -> BulkEdit.ScheduleChange(every = whenValue.removePrefix("every:").toIntOrNull()?.takeIf { it in Timing.STEPS } ?: throw IllegalArgumentException("Pick how often."), at = at)
+    whenValue.startsWith("every:") -> BulkEdit.ScheduleChange(every = whenValue.removePrefix("every:").toIntOrNull()?.takeIf { it in Timing.STEPS } ?: throw IllegalArgumentException(tx("web_pick_how_often")), at = at)
     at != null -> BulkEdit.ScheduleChange(at = at)
     else -> null
 }

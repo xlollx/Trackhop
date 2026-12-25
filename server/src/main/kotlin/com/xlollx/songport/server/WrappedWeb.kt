@@ -14,7 +14,6 @@ import com.xlollx.songport.sync.PlayHistory
 import com.xlollx.songport.sync.PosterPalette
 import com.xlollx.songport.sync.Wrapped
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

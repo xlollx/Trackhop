@@ -4,7 +4,6 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
-import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
 /**

@@ -108,9 +108,9 @@ object Lyrics {
     }
 
     suspend fun run(env: ServerEnv, options: Options, progress: (String) -> Unit): Summary {
-        val root = musicDir ?: throw IllegalStateException("No music folder: set SONGPORT_MUSIC.")
-        val dir = target(root, options.folder) ?: throw IllegalArgumentException("${options.folder} is not a folder of the library.")
-        progress("Looking for audio files…")
+        val root = musicDir ?: throw IllegalStateException(tx("web_no_music_folder_set_songport_music"))
+        val dir = target(root, options.folder) ?: throw IllegalArgumentException(tx("web_is_not_a_folder_of_the", options.folder))
+        progress(tx("web_looking_for_audio_files"))
         val files = dir.walkTopDown().onEnter { !it.name.startsWith(".") }
             .filter { it.isFile && it.extension.lowercase() in AUDIO && !it.name.startsWith(".") }.sorted().toList()
         if (files.isNotEmpty() && !java.nio.file.Files.isWritable(files.first().parentFile.toPath())) throw IllegalStateException(READ_ONLY)
@@ -122,7 +122,7 @@ object Lyrics {
         val rootPath = root.canonicalFile.toPath()
         try {
             files.forEachIndexed { i, f ->
-                if (i % 10 == 0) progress("${i + 1} of ${files.size}: ${f.name}")
+                if (i % 10 == 0) progress(tx("web_of_2", i + 1, files.size, f.name))
                 // With "/" on every system: the misses file and the lists read the same on Windows.
                 val rel = rootPath.relativize(f.canonicalFile.toPath()).joinToString("/")
                 if (hasLyrics(f)) { had++; return@forEachIndexed }
@@ -138,7 +138,7 @@ object Lyrics {
                     return@forEachIndexed
                 } catch (e: Exception) {
                     env.log("lyrics", "${f.name}: ${e.message}")
-                    if (++failedInARow >= MAX_FAILURES) throw IllegalStateException("LRCLIB is not answering (${e.message}): try again later. $saved lyrics saved so far.")
+                    if (++failedInARow >= MAX_FAILURES) throw IllegalStateException(tx("web_lrclib_is_not_answering_try_again", e.message, saved))
                     return@forEachIndexed
                 }
                 when {
@@ -169,7 +169,7 @@ object Lyrics {
     }
 
     private const val MAX_FAILURES = 5
-    private const val READ_ONLY = "Trackhop cannot write into the music folder: mount it without :ro, and let the container's user write there (see the guide, Lyrics)."
+    private val READ_ONLY get() = tx("web_trackhop_cannot_write_into_the")
 
     /** Lyrics beside the file (`.lrc`, `.txt`) or in its tags. */
     fun hasLyrics(f: File): Boolean {

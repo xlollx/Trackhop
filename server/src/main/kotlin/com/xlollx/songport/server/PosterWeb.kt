@@ -14,7 +14,6 @@ import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.PosterPalette
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -101,17 +100,17 @@ internal object ServerPoster {
 
     suspend fun make(env: Env, p: MusicProvider, playlist: Playlist, layout: PosterPalette.Layout, fresh: Boolean = false): Poster {
         val tracks = p.tracks(env, playlist.id).filter { it.kind.isEmpty() && it.title.isNotBlank() }
-        val title = playlist.name.ifBlank { "Untitled playlist" }
+        val title = playlist.name.ifBlank { tx("web_untitled_playlist") }
         val heard = heard(env, p, playlist.id, fresh)
         val byArtists = heard.artists.isNotEmpty()
         val listed = if (byArtists) CoverPrompt.byArtists(tracks, heard.artists, SONGS) else CoverPrompt.mostPlayed(tracks, heard.plays, SONGS)
         val from = heard.from?.let { ServerListening.brand(it) }
         val note = when {
-            from != null && listed.fromPlays > 0 -> if (byArtists) "Songs by the artists you play most on $from first." else "The songs you play most on $from first."
-            from != null -> "None of what you play most on $from is in this playlist: the songs of its most present artists instead."
-            heard.sources == 0 && p !is PlayCounts -> "Connect a listening service (Last.fm, ListenBrainz, Spotify, Deezer, TIDAL or your own server) to list the songs you play most first; for now, the songs of the playlist's most present artists."
-            heard.failed != null -> "${ServerListening.brand(heard.failed.first)} did not answer (${heard.failed.second}): the songs of the playlist's most present artists instead."
-            else -> "No plays found for these songs: the songs of the playlist's most present artists."
+            from != null && listed.fromPlays > 0 -> if (byArtists) tx("web_songs_by_the_artists_you_play", from) else tx("web_the_songs_you_play_most_on", from)
+            from != null -> tx("web_none_of_what_you_play_most", from)
+            heard.sources == 0 && p !is PlayCounts -> tx("web_connect_a_listening_service_last_fm")
+            heard.failed != null -> tx("web_did_not_answer_the_songs_of", ServerListening.brand(heard.failed.first), heard.failed.second)
+            else -> tx("web_no_plays_found_for_these_songs")
         }
         val tones = PosterPalette.tones(sampled(playlist.imageUrl), title, layout)
         return Poster(
@@ -163,7 +162,7 @@ internal object ServerPoster {
 
     private fun minutes(ms: Long): String {
         val m = ms / 60_000
-        return if (m >= 60) "${m / 60} h ${m % 60} min" else "$m min"
+        return if (m >= 60) tx("web_h_min", m / 60, m % 60) else tx("stats_minutes_short", m)
     }
 
     /** The poster in HTML and CSS: a 4:5 sheet in the palette's colours, laid out as [Poster.layout] asks. */
@@ -188,7 +187,7 @@ internal object ServerPoster {
             append("""<li style="color:${hex(t.accent)}"><span style="color:${hex(t.ink)}"><b>${h(s.title)}</b> <span style="opacity:.7">${h(s.artists.joinToString(", "))}</span></span></li>""")
         }
         append("</ol>")
-        append("""<div style="display:flex;justify-content:space-between;font-size:.75em;opacity:.75;margin-top:1em"><span>${p.trackCount} songs${if (p.durationMs > 0) " · " + minutes(p.durationMs) else ""}</span><span>Trackhop</span></div></div>""")
+        append("""<div style="display:flex;justify-content:space-between;font-size:.75em;opacity:.75;margin-top:1em"><span>${th("web_songs_2", p.trackCount, if (p.durationMs > 0) " · " + minutes(p.durationMs) else "")}</span><span>Trackhop</span></div></div>""")
     }
 }
 
@@ -202,18 +201,18 @@ private suspend fun Web.posterLists(p: MusicProvider): List<Playlist> = p.librar
 
 /** Tools › Poster: a service, a playlist and a layout, then the poster drawn in the page. */
 internal fun Web.posterPage(r: Web.Req) {
-    val title = "Playlist poster"
+    val title = tx("tools_poster_title")
     val body = StringBuilder(notice(r))
     val able = posterSources()
     if (able.isEmpty()) {
-        body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
+        body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
-    val intro = """<p class="muted">A poster of a playlist: its name, its artists and the songs you play most (from a listening service connected here), in its cover's colours. Print it, or save it as a PDF from your browser.</p>"""
+    val intro = """<p class="muted">${th("web_a_poster_of_a_playlist_its_2")}</p>"""
     val service = r.query["service"]?.let { id -> able.firstOrNull { it.id == id } }
     if (service == null) {
         val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/poster" class="card">$intro<label>Service</label><select name="service">$opts</select><p><button>Next</button></p></form>""")
+        body.append("""<form method="get" action="/tools/poster" class="card">$intro<label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
     val lists = runCatching { runBlocking { posterLists(service) } }
@@ -223,16 +222,16 @@ internal fun Web.posterPage(r: Web.Req) {
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     val layouts = PosterPalette.Layout.entries.joinToString("") { l -> """<option value="${l.name.lowercase()}"${if (l == layout) " selected" else ""}>${l.name.lowercase().replaceFirstChar { it.uppercase() }}</option>""" }
     body.append("""<form method="get" action="/tools/poster" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
-<label>Layout</label><select name="layout">$layouts</select>
-<p><button>Make the poster</button> <a class="button secondary" href="/tools/poster">Another service</a></p></form>""")
+<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
+<label>${th("card_layout_title")}</label><select name="layout">$layouts</select>
+<p><button>${th("card_poster_run")}</button> <a class="button secondary" href="/tools/poster">${th("web_another_service")}</a></p></form>""")
     if (playlist != null) {
         val poster = runCatching { runBlocking { ServerPoster.make(env, service, playlist, layout) } }
             .getOrElse { return send(r.ex, 200, page(title, body.toString() + """<div class="card err">${h(service.label(env))}: ${h(it.message)}</div>""")) }
         body.append(ServerPoster.html(poster))
         body.append("""<div class="card"><p class="muted">${h(poster.note)}</p>""")
-        poster.signIn?.let { body.append("""<p class="muted">${h(it)}: the sign-in predates reading your top songs. <a href="/connectors">Sign in again</a> to use it.</p>""") }
-        body.append("""<p><button class="secondary" onclick="window.print()">Print or save as PDF</button></p></div>""")
+        poster.signIn?.let { body.append("""<p class="muted">${th("web_the_sign_in_predates_reading_your", h(it), """<a href="/connectors">""")}</p>""") }
+        body.append("""<p><button class="secondary" onclick="window.print()">${th("web_print_or_save_as_pdf")}</button></p></div>""")
     }
     send(r.ex, 200, page(title, body.toString(), wide = true))
 }

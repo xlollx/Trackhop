@@ -44,9 +44,9 @@ internal object PhoneLook {
     private class Place(val href: String, val name: String, val icon: String)
 
     /** The app's five places, in its order; what the app calls Accounts is Services on these pages. */
-    private val PLACES = listOf(
-        Place("/", "Syncs", "sync"), Place("/connectors", "Services", "account"), Place("/discover", "Discover", "discover"),
-        Place("/tools", "Tools", "tools"), Place("/settings", "Settings", "settings"),
+    private val PLACES get() = listOf(
+        Place("/", tx("tab_syncs"), "sync"), Place("/connectors", tx("discover_wrapped_services"), "account"), Place("/discover", tx("tab_discover"), "discover"),
+        Place("/tools", tx("tab_tools"), "tools"), Place("/settings", tx("tab_settings"), "settings"),
     )
 
     /** The tools the app keeps in Discover, in its order there; on a wide window they are among the Tools. */
@@ -113,13 +113,13 @@ internal object PhoneLook {
 
     /** The round buttons beside "Syncs", as the app's: Sync all (with [syncAll]), the bell with the number of notices not read, the cup ([support]). */
     fun homeButtons(syncAll: Boolean, running: Boolean, unread: Int, support: String): String =
-        (if (syncAll) """<form method="post" action="/syncs/all"><button class="rb go${if (running) " busy" else ""}" aria-label="${if (running) "Syncing…" else "Sync all now"}">${icon("sync")}</button></form>""" else "") +
-            """<a class="rb bell" href="/notifications" aria-label="Notifications${if (unread > 0) ", $unread not read" else ""}">${icon("bell")}${com.xlollx.songport.notify.NotifyHistory.badge(unread, false)?.let { """<b aria-hidden="true">$it</b>""" } ?: ""}</a>""" + support
+        (if (syncAll) """<form method="post" action="/syncs/all"><button class="rb go${if (running) " busy" else ""}" aria-label="${if (running) th("running") else th("sync_all")}">${icon("sync")}</button></form>""" else "") +
+            """<a class="rb bell" href="/notifications" aria-label="${th("bell_title")}${if (unread > 0) ", ${th("web_not_read", unread)}" else ""}">${icon("bell")}${com.xlollx.songport.notify.NotifyHistory.badge(unread, false)?.let { """<b aria-hidden="true">$it</b>""" } ?: ""}</a>""" + support
 
     /** On the line of the count, as the app: the magnifier that opens the search, and the way to pick several syncs ([select], its address). */
     fun homeLinks(find: Boolean, select: String?): String =
-        (if (find) """<a class="ib ph" href="#find" aria-label="Find a sync">${icon("search")}</a>""" else "") +
-            (select?.let { """<a class="ib ph" href="${h(it)}" aria-label="Select syncs">${icon("select")}</a>""" } ?: "")
+        (if (find) """<a class="ib ph" href="#find" aria-label="${th("syncs_find_hint")}">${icon("search")}</a>""" else "") +
+            (select?.let { """<a class="ib ph" href="${h(it)}" aria-label="${th("bulk_select_syncs")}">${icon("select")}</a>""" } ?: "")
 
     /** Cancel beside a form's button, on a phone, where the wide page has none (there, Back and the menu are in sight). */
     fun cancel(href: String): String = """ <a class="button secondary ph" href="$href">Cancel</a>"""
@@ -129,11 +129,11 @@ internal object PhoneLook {
         fun row(href: String, name: String, about: String, icon: String) =
             """<a href="$href">${icon(icon)}<span><b>${h(name)}</b><small>${h(about)}</small></span></a>"""
         val rows = when (path) {
-            "connectors" -> listOf(row("/playlists", "Playlists", "Browse, edit and copy between services", "list"))
+            "connectors" -> listOf(row("/playlists", tx("test_playlists"), tx("web_browse_edit_and_copy_between"), "list"))
             "settings" -> listOfNotNull(
-                row("/log", "Log", "What Trackhop did, line by line", "history"),
-                row("/users", "Users", "Who has an account on this server", "people").takeIf { account?.admin == true },
-                account?.let { row("/account", it.name, "Your account on this server", "account") },
+                row("/log", tx("tab_log"), tx("web_what_trackhop_did_line_by_line"), "history"),
+                row("/users", tx("web_users"), tx("web_who_has_an_account_on_this"), "people").takeIf { account?.admin == true },
+                account?.let { row("/account", it.name, tx("web_your_account_on_this_server"), "account") },
             )
             else -> return ""
         }
@@ -153,9 +153,9 @@ internal object PhoneLook {
      */
     fun newSync(radio: Boolean, text: (String) -> String): String {
         fun row(href: String, name: String, about: String, icon: String) = """<a href="$href">${icon(icon)}<span><b>${h(name)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span></a>"""
-        return """<a class="button fab ph" href="#new-sync">New sync</a><div class="sheet ph" id="new-sync"><a class="shade" href="#closed" aria-label="Close"></a><div class="over rows" role="dialog" aria-labelledby="new-sync-t"><h2 id="new-sync-t" class="t">New sync</h2>""" +
+        return """<a class="button fab ph" href="#new-sync">${th("new_sync")}</a><div class="sheet ph" id="new-sync"><a class="shade" href="#closed" aria-label="${th("alexa_close")}"></a><div class="over rows" role="dialog" aria-labelledby="new-sync-t"><h2 id="new-sync-t" class="t">${th("new_sync")}</h2>""" +
             row("/syncs/new", text("new_sync_classic"), text("new_sync_classic_desc"), "list") + row("/multi/new", text("new_sync_multi"), text("new_sync_multi_desc"), "hub") +
-            (if (radio) row("/syncs/radio", "Radio sync", "What a radio plays, as a playlist", "radio") else "") + row("/syncs/shazam", "Shazam sync", "Every song you Shazam, on any service", "search") + "</div></div>"
+            (if (radio) row("/syncs/radio", tx("radio_badge_desc"), tx("web_what_a_radio_plays_as_a"), "radio") else "") + row("/syncs/shazam", tx("shazam_badge_desc"), tx("web_every_song_you_shazam_on_any"), "search") + "</div></div>"
     }
 
     /** The colours of the app's Discover tiles (ui/DiscoverScreen.kt). */

@@ -14,7 +14,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.TargetLocks
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -76,7 +75,7 @@ internal object ChatServer {
     fun playlist(web: Web, service: String, playlist: String): PlaylistRef {
         val all = RulesServer.lists(web, service)
         val p = all.firstOrNull { it.id == playlist } ?: all.filter { it.name.equals(playlist, ignoreCase = true) }.singleOrNull()
-            ?: throw IllegalArgumentException("${Providers.byId(service)?.label(web.env) ?: service} has no playlist \"$playlist\".")
+            ?: throw IllegalArgumentException(tx("web_has_no_playlist", Providers.byId(service)?.label(web.env) ?: service, playlist))
         return PlaylistRef(service, p.id, p.name)
     }
 
@@ -212,7 +211,7 @@ private fun Web.chatBody(r: Web.Req, c: MusicChat, home: String, here: String, s
         """<li>${h(d.playlistName)} <span class="muted">· ${h(label(d.provider))}</span> <button class="link" name="do" value="diary:$i" formnovalidate aria-label="${h(env.text("delete") + ": " + d.playlistName)}">✕</button>${ChatDiary.error(env, c, d)?.let { """<br><span class="err">${h(it)}</span>""" }.orEmpty()}</li>"""
     } + "</ul>")
     // Two steps without a script: the service, then its playlists.
-    body.append("""<label for="service">${t("tools_make_add_playlist")}</label><select id="service" name="service">${ChatServer.services(this).joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">Next</button>""")
+    body.append("""<label for="service">${t("tools_make_add_playlist")}</label><select id="service" name="service">${ChatServer.services(this).joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">${th("diy_next")}</button>""")
     if (service.isNotEmpty()) runCatching { RulesServer.lists(this, service) }.fold({ l ->
         val left = l.filter { p -> c.diary.none { TargetLocks.key(it) == TargetLocks.key(PlaylistRef(service, p.id)) } }
         body.append("""<p><select name="playlist" data-find aria-label="${t("tools_make_add_playlist")}">${left.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select> <button name="do" value="add">${t("unmatched_add")}</button></p>""")

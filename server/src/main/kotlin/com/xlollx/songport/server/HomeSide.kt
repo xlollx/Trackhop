@@ -23,27 +23,27 @@ internal fun Web.homeSide(now: Long = System.currentTimeMillis(), zone: ZoneId =
     if ("activity" in show) sb.append(activityCard(reports.map { it.startedEpoch to it.added }, now, zone))
     val s = UsageStats.compute(data, now, zone)
     if ("numbers" in show && !s.isEmpty) {
-        sb.append("""<div class="card"><h3>Your numbers</h3><dl class="figures">""")
-        sb.append("""<div><dt>Tracks moved</dt><dd>${s.added}</dd></div>""")
-        sb.append("""<div><dt>This month</dt><dd>${s.addedThisMonth}</dd></div>""")
-        s.matchPercent?.let { sb.append("""<div><dt>Found</dt><dd>$it%</dd></div>""") }
-        sb.append("""<div><dt>Runs</dt><dd>${s.runs}</dd></div>""")
-        sb.append("""</dl><a href="/tools/stats">All the numbers ›</a> · <a href="/tools/statistics">${h(env.text("web_stats_title"))} ›</a></div>""")
+        sb.append("""<div class="card"><h3>${th("stats_hero_link")}</h3><dl class="figures">""")
+        sb.append("""<div><dt>${th("stats_tracks_moved")}</dt><dd>${s.added}</dd></div>""")
+        sb.append("""<div><dt>${th("web_this_month")}</dt><dd>${s.addedThisMonth}</dd></div>""")
+        s.matchPercent?.let { sb.append("""<div><dt>${th("live_chip_found")}</dt><dd>$it%</dd></div>""") }
+        sb.append("""<div><dt>${th("web_stats_runs")}</dt><dd>${s.runs}</dd></div>""")
+        sb.append("""</dl><a href="/tools/stats">${th("web_all_the_numbers")} ›</a> · <a href="/tools/statistics">${h(env.text("web_stats_title"))} ›</a></div>""")
     }
     val latest = reports.sortedByDescending { it.startedEpoch }.take(5)
     if ("runs" in show && latest.isNotEmpty()) {
-        sb.append("""<div class="card"><h3>Latest runs</h3><ul class="runs">""")
+        sb.append("""<div class="card"><h3>${th("web_latest_runs")}</h3><ul class="runs">""")
         latest.forEach { r ->
-            val result = if (r.error != null) """<span class="err">failed</span>""" else if (r.stopped) """<span class="muted">stopped</span>""" else """<span class="ok">+${r.added} −${r.removed}</span>"""
+            val result = if (r.error != null) """<span class="err">${th("web_failed")}</span>""" else if (r.stopped) """<span class="muted">${th("web_stopped")}</span>""" else """<span class="ok">+${r.added} −${r.removed}</span>"""
             sb.append("""<li><a href="/syncs/${q(r.jobId)}">${h(r.jobName)}</a> $result<br><span class="muted">${h(Html.date(r.startedEpoch))}</span></li>""")
         }
         sb.append("</ul></div>")
     }
     val services = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) }
     if ("services" in show && services.isNotEmpty()) {
-        sb.append("""<div class="card"><h3>Services</h3><ul class="services">""")
+        sb.append("""<div class="card"><h3>${th("discover_wrapped_services")}</h3><ul class="services">""")
         services.forEach { p -> sb.append("""<li>${logo(p.id, 24)} ${h(p.label(env))}</li>""") }
-        sb.append("""</ul><a href="/connectors">Manage ›</a></div>""")
+        sb.append("""</ul><a href="/connectors">${th("files_manage")} ›</a></div>""")
     }
     sb.append("</aside>")
     return sb.toString()
@@ -66,7 +66,7 @@ internal fun activityCard(runs: List<Pair<Long, Int>>, now: Long, zone: ZoneId, 
     perDay.forEachIndexed { i, n ->
         val x = i * step + 2
         val d = first.plusDays(i.toLong())
-        val label = "${day(d)}: $n ${if (n == 1) "track" else "tracks"} added"
+        val label = tp("web_tracks_added", n, day(d), n)
         // The hover target is the whole column, taller than the bar.
         bars.append("""<g class="col"><title>${h(label)}</title><rect x="${"%.1f".format(Locale.ROOT, i * step)}" y="0" width="${"%.1f".format(Locale.ROOT, step)}" height="$base" fill="transparent"/>""")
         if (n > 0) {
@@ -77,8 +77,8 @@ internal fun activityCard(runs: List<Pair<Long, Int>>, now: Long, zone: ZoneId, 
         }
         bars.append("</g>")
     }
-    return """<div class="card"><h3>Last two weeks</h3><p class="muted">$total ${if (total == 1) "track" else "tracks"} added${if (total > 0) ", at most $max in a day" else ""}</p>
-<svg class="activity" viewBox="0 0 280 104" role="img" aria-label="Tracks added each day, last 14 days: ${h(perDay.joinToString(", "))}">
+    return """<div class="card"><h3>${th("web_last_two_weeks")}</h3><p class="muted">${thp("web_tracks_added_2", total, total)}${if (total > 0) ", ${th("web_at_most_in_a_day", max)}" else ""}</p>
+<svg class="activity" viewBox="0 0 280 104" role="img" aria-label="${th("web_tracks_added_each_day_last_14", h(perDay.joinToString(", ")))}">
 <line x1="0" y1="$base" x2="280" y2="$base" class="axis"/>$bars
 <text x="0" y="102" class="tick">${h(day(first))}</text><text x="280" y="102" class="tick" text-anchor="end">Today</text></svg></div>"""
 }

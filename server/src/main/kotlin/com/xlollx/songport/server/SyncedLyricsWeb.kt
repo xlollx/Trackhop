@@ -6,7 +6,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.LrcLib
 import com.xlollx.songport.sync.SyncedLyrics
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -57,9 +56,9 @@ internal object ServerLyrics {
     /** What is wrong with [local] as the folder to write into; null when it will do. */
     fun folderProblem(local: String): String? {
         val f = File(local.trim())
-        if (local.isBlank() || !f.isAbsolute) return "Give the full path of the music folder on this computer (or in this container)."
-        if (!f.isDirectory) return "$local is not a folder here. On Docker, mount the music folder into the container first (read-write)."
-        if (!java.nio.file.Files.isWritable(f.toPath())) return "Trackhop cannot write into $local: on Docker, mount it without :ro and let the container's user write there."
+        if (local.isBlank() || !f.isAbsolute) return tx("web_give_the_full_path_of_the")
+        if (!f.isDirectory) return tx("web_is_not_a_folder_here_on", local)
+        if (!java.nio.file.Files.isWritable(f.toPath())) return tx("web_trackhop_cannot_write_into_on", local)
         return null
     }
 
@@ -87,7 +86,7 @@ internal object ServerLyrics {
         LyricsSupport.NONE -> "none"
     }
 
-    fun unsupported(p: MusicProvider, env: ServerEnv) = "${p.label(env)} has no lyrics: not supported by this server."
+    fun unsupported(p: MusicProvider, env: ServerEnv) = tx("tools_lyrics_unsupported", p.label(env))
 
     fun kindName(k: SyncedLyrics.Kind) = when (k) {
         SyncedLyrics.Kind.SYNCED -> "synced"
@@ -97,13 +96,13 @@ internal object ServerLyrics {
     }
 
     fun savedLine(s: SyncedLyrics.Saved) =
-        "${s.saved} lyrics added (${s.synced} synced, ${s.plain} plain), ${s.kept} had lyrics already, ${s.failed} failed, ${s.notFound} not found."
+        tx("web_lyrics_added_synced_plain_had", s.saved, s.synced, s.plain, s.kept, s.failed, s.notFound)
 }
 
 // ------------------------------------------------------------------ the page
 
 private const val SHOWN = 500
-private const val NOTE = "Lists the songs your server has no lyrics for. Trackhop can look them up on <a href=\"https://lrclib.net\" target=\"_blank\" rel=\"noopener\">LRCLIB</a>, a free archive written by its users, and add them, synced where it can. You see what was found before anything is written; lyrics already there are never changed."
+private val NOTE get() = th("web_lists_the_songs_your_server_has", """<a href="https://lrclib.net" target="_blank" rel="noopener">""")
 
 /** Tools › Synced lyrics: see [ServerLyrics]. */
 internal fun Web.syncedLyricsPage(r: Web.Req) {
@@ -112,27 +111,27 @@ internal fun Web.syncedLyricsPage(r: Web.Req) {
     val params = if (r.method == "POST") r.form else r.query
     val service = params["service"]?.let { id -> candidates.firstOrNull { it.id == id } }
     if (service == null) {
-        if (candidates.isEmpty()) return send(r.ex, 200, page(title, notice(r) + """<div class="card"><p>$NOTE</p><p>Connect your Navidrome, Jellyfin, Emby, Plex or Lyrion server first: <a href="/connectors">Services</a>.</p></div>"""))
+        if (candidates.isEmpty()) return send(r.ex, 200, page(Tasks.shown(title), notice(r) + """<div class="card"><p>$NOTE</p><p>${th("web_connect_your_navidrome_jellyfin", """<a href="/connectors">""")}</p></div>"""))
         val opts = candidates.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        return send(r.ex, 200, page(title, notice(r) + """<form method="get" action="/tools/nolyrics" class="card"><p class="muted">$NOTE</p><label>Server</label><select name="service">$opts</select><p><button>Next</button></p></form>"""))
+        return send(r.ex, 200, page(Tasks.shown(title), notice(r) + """<form method="get" action="/tools/nolyrics" class="card"><p class="muted">$NOTE</p><label>${th("notify_field_ntfy_server")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>"""))
     }
     val back = "/tools/nolyrics?service=${q(service.id)}"
     val name = h(service.label(env))
     if (service.lyricsSupport == LyricsSupport.UNSUPPORTED) {
-        return send(r.ex, 200, page(title, """<div class="card err">${h(ServerLyrics.unsupported(service, env))}</div><p><a href="/tools/nolyrics">Back</a></p>"""))
+        return send(r.ex, 200, page(Tasks.shown(title), """<div class="card err">${h(ServerLyrics.unsupported(service, env))}</div><p><a href="/tools/nolyrics">${th("nav_back")}</a></p>"""))
     }
     if (r.method == "POST") {
         when (r.form["action"]) {
             "folder" -> {
-                if (!env.may(Permissions.ADMIN)) return send(r.ex, 403, page(title, NOT_ALLOWED))
+                if (!env.may(Permissions.ADMIN)) return send(r.ex, 403, page(Tasks.shown(title), NOT_ALLOWED))
                 val local = r.form["local"].orEmpty().trim()
                 if (local.isNotEmpty()) ServerLyrics.folderProblem(local)?.let { return redirect(r.ex, "$back&err=${q(it)}") }
                 ServerLyrics.setFolder(env, service, r.form["server"].orEmpty(), local)
-                return redirect(r.ex, "$back&ok=${q("Saved.")}")
+                return redirect(r.ex, "$back&ok=${q(tx("web_lidarr_saved"))}")
             }
             "check" -> {
                 val task = Tasks.start(title, back, { env.log("lyrics", it) }, env.owner, env.marks) { t ->
-                    val report = SyncedLyrics.report(env, service) { t.progress = "$it songs read…" }
+                    val report = SyncedLyrics.report(env, service) { t.progress = tx("web_songs_read", it) }
                     ServerLyrics.keep(env, service, report)
                     env.log("lyrics", "${service.label(env)}: ${report.missing.size} of ${report.total} songs without lyrics")
                     reportHtml(service, report)
@@ -140,11 +139,11 @@ internal fun Web.syncedLyricsPage(r: Web.Req) {
                 return redirect(r.ex, "/tools/task/${q(task.id)}")
             }
             "lookup" -> {
-                val p = ServerLyrics.pendingOf(env, service) ?: return redirect(r.ex, "$back&err=${q("Check the library first.")}")
-                if (Tasks.running(title)) return redirect(r.ex, "$back&err=${q("Lyrics are already being looked up.")}")
+                val p = ServerLyrics.pendingOf(env, service) ?: return redirect(r.ex, "$back&err=${q(tx("web_check_the_library_first"))}")
+                if (Tasks.running(title)) return redirect(r.ex, "$back&err=${q(tx("web_lyrics_are_already_being_looked_up"))}")
                 val songs = p.report.missing
                 val task = Tasks.start(title, back, { env.log("lyrics", it) }, env.owner, env.marks) { t ->
-                    val found = SyncedLyrics.lookUp(songs, ServerLyrics.session(env, service)) { t.progress = "$it of ${songs.size} looked up on LRCLIB…" }
+                    val found = SyncedLyrics.lookUp(songs, ServerLyrics.session(env, service)) { t.progress = tx("web_of_looked_up_on_lrclib", it, songs.size) }
                     p.proposals = found
                     previewHtml(service, found)
                 }
@@ -152,15 +151,15 @@ internal fun Web.syncedLyricsPage(r: Web.Req) {
             }
             "save" -> {
                 val p = ServerLyrics.pendingOf(env, service)
-                val found = p?.proposals ?: return redirect(r.ex, "$back&err=${q("Look the lyrics up first.")}")
-                if (!ServerLyrics.canFill(env, service)) return redirect(r.ex, "$back&err=${q("Lyrics cannot be added to ${service.label(env)} from here.")}")
+                val found = p?.proposals ?: return redirect(r.ex, "$back&err=${q(tx("web_look_the_lyrics_up_first"))}")
+                if (!ServerLyrics.canFill(env, service)) return redirect(r.ex, "$back&err=${q(tx("web_lyrics_cannot_be_added_to_from", service.label(env)))}")
                 val sidecars = ServerLyrics.sidecars(env, service)
                 p.proposals = null
                 val task = Tasks.start(title, back, { env.log("lyrics", it) }, env.owner, env.marks) { t ->
-                    val s = SyncedLyrics.save(env, service, found, sidecars) { t.progress = "$it of ${found.count { f -> f.text != null }} added…" }
-                    """<div class="card ok"><h3>${h(ServerLyrics.TITLE)}</h3><p>${h(ServerLyrics.savedLine(s))}</p>""" +
-                        (if (service.lyricsSupport == LyricsSupport.SIDECAR) """<p class="muted">$name shows them after its next library scan.</p>""" else "") +
-                        (if (s.failed > 0) """<p class="muted">The songs that failed are named in the log; they were left as they were.</p>""" else "") + "</div>"
+                    val s = SyncedLyrics.save(env, service, found, sidecars) { t.progress = tx("web_of_added", it, found.count { f -> f.text != null }) }
+                    """<div class="card ok"><h3>${h(Tasks.shown(ServerLyrics.TITLE))}</h3><p>${h(ServerLyrics.savedLine(s))}</p>""" +
+                        (if (service.lyricsSupport == LyricsSupport.SIDECAR) """<p class="muted">${th("web_shows_them_after_its_next_library", name)}</p>""" else "") +
+                        (if (s.failed > 0) """<p class="muted">${th("web_the_songs_that_failed_are_named")}</p>""" else "") + "</div>"
                 }
                 return redirect(r.ex, "/tools/task/${q(task.id)}")
             }
@@ -169,60 +168,60 @@ internal fun Web.syncedLyricsPage(r: Web.Req) {
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p>$NOTE</p>""")
     when (service.lyricsSupport) {
-        LyricsSupport.SERVER_API -> body.append("""<p class="muted">$name takes lyrics through its API (Jellyfin 10.9 or newer, an account allowed to manage lyrics).</p>""")
-        LyricsSupport.REPORT_ONLY -> body.append("""<p class="muted">$name gives apps no way to add lyrics: the songs are only listed.</p>""")
-        LyricsSupport.SIDECAR -> body.append("""<p class="muted">$name reads lyrics from files next to the music: synced as <code>.lrc</code>, plain as <code>.txt</code>, named like the audio file. Trackhop writes them there when the server's music folder is reachable from here (below).</p>""")
+        LyricsSupport.SERVER_API -> body.append("""<p class="muted">${th("web_takes_lyrics_through_its_api", name)}</p>""")
+        LyricsSupport.REPORT_ONLY -> body.append("""<p class="muted">${th("tools_lyrics_report_only", name)}</p>""")
+        LyricsSupport.SIDECAR -> body.append("""<p class="muted">${th("web_reads_lyrics_from_files_next_to", name)}</p>""")
         else -> Unit
     }
-    body.append("""<p class="muted">Each song's artist, title, album and length are sent to LRCLIB, one song a second. Lyrics are protected by copyright: they are for your own listening.</p>""")
-    body.append(Html.postButton("/tools/nolyrics", "Check ${service.label(env)}", fields = mapOf("service" to service.id, "action" to "check")))
+    body.append("""<p class="muted">${th("web_each_songs_artist_title_album_and")}</p>""")
+    body.append(Html.postButton("/tools/nolyrics", tx("web_check", service.label(env)), fields = mapOf("service" to service.id, "action" to "check")))
     body.append("</div>")
     if (service.lyricsSupport == LyricsSupport.SIDECAR) body.append(folderCard(service))
-    send(r.ex, 200, page(title, body.toString()))
+    send(r.ex, 200, page(Tasks.shown(title), body.toString()))
 }
 
 /** The music folder of a server whose lyrics are files: as the server names it, and here. */
 private fun Web.folderCard(service: MusicProvider): String {
-    if (!env.may(Permissions.ADMIN)) return """<div class="card"><p class="muted">Only the server's admin can set where the music files are.</p></div>"""
+    if (!env.may(Permissions.ADMIN)) return """<div class="card"><p class="muted">${th("web_only_the_servers_admin_can_set")}</p></div>"""
     val (prefix, local) = ServerLyrics.folder(env, service) ?: ("" to (Lyrics.musicDir?.path ?: ""))
-    val state = ServerLyrics.folder(env, service)?.let { (_, l) -> ServerLyrics.folderProblem(l)?.let { """<p class="err">${h(it)}</p>""" } ?: """<p class="ok">Lyrics will be saved into <code>${h(l)}</code>.</p>""" }
-        ?: """<p class="muted">Not set: the songs are listed and looked up, nothing is written.</p>"""
-    val hint = if (service.serviceId == com.xlollx.songport.providers.SubsonicProvider.SERVICE) "<p class=\"muted\">Navidrome reports the files' real paths only with <code>ND_SUBSONIC_DEFAULTREPORTREALPATH=true</code> (or \"Report real path\" on Trackhop's player in its settings); without it no file is found and nothing is written.</p>" else ""
-    return """<form method="post" action="/tools/nolyrics" class="card"><h3>Music folder</h3>$state
+    val state = ServerLyrics.folder(env, service)?.let { (_, l) -> ServerLyrics.folderProblem(l)?.let { """<p class="err">${h(it)}</p>""" } ?: """<p class="ok">${th("web_lyrics_will_be_saved_into", h(l))}</p>""" }
+        ?: """<p class="muted">${th("web_not_set_the_songs_are_listed")}</p>"""
+    val hint = if (service.serviceId == com.xlollx.songport.providers.SubsonicProvider.SERVICE) "<p class=\"muted\">${th("web_navidrome_reports_the_files_real")}</p>" else ""
+    return """<form method="post" action="/tools/nolyrics" class="card"><h3>${th("web_music_folder")}</h3>$state
 <input type="hidden" name="service" value="${h(service.id)}"><input type="hidden" name="action" value="folder">
-<label>Path of the music folder on the server, as ${h(service.label(env))} reports it (for example <code>/music</code>)</label><input type="text" name="server" value="${h(prefix)}" placeholder="/music">
-<label>The same folder here (on Docker, mounted read-write)</label><input type="text" name="local" value="${h(local)}" placeholder="/music">
-$hint<p class="muted">Only new files are made: a song with a <code>.lrc</code> or <code>.txt</code> next to it is left alone, and nothing is ever replaced or deleted.</p>
-<p><button class="secondary">Save</button></p></form>"""
+<label>${th("web_path_of_the_music_folder_on", h(service.label(env)))}</label><input type="text" name="server" value="${h(prefix)}" placeholder="/music">
+<label>${th("web_the_same_folder_here_on_docker")}</label><input type="text" name="local" value="${h(local)}" placeholder="/music">
+$hint<p class="muted">${th("web_only_new_files_are_made_a")}</p>
+<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>"""
 }
 
 private fun Web.reportHtml(service: MusicProvider, report: SyncedLyrics.Report): String {
     val name = h(service.label(env))
-    if (report.total == 0) return """<div class="card err">$name did not list its songs.</div>"""
-    if (report.missing.isEmpty()) return """<div class="card ok">All ${report.total} songs on $name have lyrics.</div>"""
-    val sb = StringBuilder("""<div class="card"><p><b>${report.missing.size}</b> of ${report.total} songs on $name have no lyrics.</p>""")
+    if (report.total == 0) return """<div class="card err">${th("web_did_not_list_its_songs", name)}</div>"""
+    if (report.missing.isEmpty()) return """<div class="card ok">${th("web_all_songs_on_have_lyrics", report.total, name)}</div>"""
+    val sb = StringBuilder("""<div class="card"><p>${th("web_of_songs_on_have_no_lyrics", report.missing.size, report.total, name)}</p>""")
     if (ServerLyrics.canFill(env, service) || service.lyricsSupport == LyricsSupport.SIDECAR) {
         val minutes = (report.missing.size * 2 + 59) / 60
-        sb.append("""<p class="muted">Looking them up asks LRCLIB about one song a second: about $minutes min at most. Nothing is written yet.</p>""")
-        sb.append(Html.postButton("/tools/nolyrics", "Look up ${report.missing.size} songs on LRCLIB", fields = mapOf("service" to service.id, "action" to "lookup")))
+        sb.append("""<p class="muted">${th("web_looking_them_up_asks_lrclib_about", minutes)}</p>""")
+        sb.append(Html.postButton("/tools/nolyrics", tx("web_look_up_songs_on_lrclib", report.missing.size), fields = mapOf("service" to service.id, "action" to "lookup")))
     }
     sb.append("<ul>")
     report.missing.take(SHOWN).forEach { s -> sb.append("<li>${h(s.track.artistLine)} — ${h(s.track.title)}${if (s.track.album.isNotBlank()) """ <span class="muted">${h(s.track.album)}</span>""" else ""}</li>") }
     sb.append("</ul>")
-    if (report.missing.size > SHOWN) sb.append("""<p class="muted">…and ${report.missing.size - SHOWN} more.</p>""")
+    if (report.missing.size > SHOWN) sb.append("""<p class="muted">…${th("web_and_more_3", report.missing.size - SHOWN)}</p>""")
     return sb.append("</div>").toString()
 }
 
 private fun Web.previewHtml(service: MusicProvider, found: List<SyncedLyrics.Proposal>): String {
     val synced = found.count { it.kind == SyncedLyrics.Kind.SYNCED }
     val plain = found.count { it.kind == SyncedLyrics.Kind.PLAIN }
-    val sb = StringBuilder("""<div class="card"><p>Found <b>$synced</b> synced and <b>$plain</b> plain lyrics; ${found.size - synced - plain} not found.</p>""")
+    val sb = StringBuilder("""<div class="card"><p>${th("web_found_synced_and_plain_lyrics_not", synced, plain, found.size - synced - plain)}</p>""")
     if (synced + plain > 0) {
         if (ServerLyrics.canFill(env, service)) {
-            sb.append(Html.postButton("/tools/nolyrics", "Add ${synced + plain} lyrics to ${service.label(env)}", fields = mapOf("service" to service.id, "action" to "save"),
-                confirm = "Add ${synced + plain} lyrics? Songs that have lyrics by now are left as they are."))
+            sb.append(Html.postButton("/tools/nolyrics", tx("web_add_lyrics_to", synced + plain, service.label(env)), fields = mapOf("service" to service.id, "action" to "save"),
+                confirm = tx("web_add_lyrics_songs_that_have_lyrics", synced + plain)))
         } else {
-            sb.append("""<p class="muted">Nothing can be written yet: set the music folder on <a href="/tools/nolyrics?service=${q(service.id)}">the tool's page</a>, then look them up again (the answers are kept, so LRCLIB is not asked twice).</p>""")
+            sb.append("""<p class="muted">${th("web_nothing_can_be_written_yet_set", """<a href="/tools/nolyrics?service=${q(service.id)}">""")}</p>""")
         }
     }
     sb.append("<ul>")
@@ -230,20 +229,20 @@ private fun Web.previewHtml(service: MusicProvider, found: List<SyncedLyrics.Pro
         val kind = when (p.kind) {
             SyncedLyrics.Kind.SYNCED -> "synced"
             SyncedLyrics.Kind.PLAIN -> "plain"
-            SyncedLyrics.Kind.NONE -> """<span class="muted">not found</span>"""
-            SyncedLyrics.Kind.ERROR -> """<span class="muted">no answer, try later</span>"""
+            SyncedLyrics.Kind.NONE -> """<span class="muted">${th("stat_not_found")}</span>"""
+            SyncedLyrics.Kind.ERROR -> """<span class="muted">${th("tools_lyrics_kind_error")}</span>"""
         }
         sb.append("<li>${h(p.song.track.artistLine)} — ${h(p.song.track.title)}: $kind</li>")
     }
     sb.append("</ul>")
-    if (found.size > SHOWN) sb.append("""<p class="muted">…and ${found.size - SHOWN} more.</p>""")
+    if (found.size > SHOWN) sb.append("""<p class="muted">…${th("web_and_more_3", found.size - SHOWN)}</p>""")
     return sb.append("</div>").toString()
 }
 
 /** The tile under Tools › Clean up; none while the release switch is off. */
 internal fun v2CleanUpTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
-    Tool("/tools/nolyrics", "Synced lyrics", "Find and add lyrics on your own server",
-        "The songs on your Navidrome, Jellyfin, Emby, Plex or Lyrion server without lyrics, looked up on LRCLIB and added where the server allows it.", "synced"),
+    Tool("/tools/nolyrics", "Synced lyrics", tx("web_find_and_add_lyrics_on_your"),
+        tx("web_the_songs_on_your_navidrome_2"), "synced"),
 )
 
 // ------------------------------------------------------------------ the API
@@ -302,8 +301,8 @@ internal fun Web.apiSyncedLyrics(method: String, rest: List<String>, query: Map<
             val found = pending?.proposals ?: return true.also { error(409, "Nothing looked up: POST /api/v1/tools/nolyrics/lookup first, check what it found, then save.") }
             if (!ServerLyrics.canFill(env, p)) return true.also {
                 error(409, when (p.lyricsSupport) {
-                    LyricsSupport.SIDECAR -> "${p.label(env)} reads lyrics from files next to the music: the admin sets its music folder on the page (Tools › Synced lyrics) first."
-                    else -> "${p.label(env)} gives apps no way to add lyrics."
+                    LyricsSupport.SIDECAR -> tx("web_reads_lyrics_from_files_next_to_2", p.label(env))
+                    else -> tx("web_gives_apps_no_way_to_add", p.label(env))
                 })
             }
             pending.proposals = null

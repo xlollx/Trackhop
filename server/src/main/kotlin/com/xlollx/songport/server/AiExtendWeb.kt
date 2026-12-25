@@ -8,7 +8,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.LibraryTools
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -29,28 +28,28 @@ internal object AiExtend {
     data class Done(val playlist: String, val added: Int, val failed: List<String>, val tracks: List<Track>, val newPlaylist: Boolean)
 
     suspend fun run(env: ServerEnv, c: AiClient.Config, p: MusicProvider, playlistId: String, description: String, count: Int, newName: String?, progress: (String) -> Unit): Done {
-        progress("Reading the playlist…")
+        progress(tx("link_resolving"))
         val existing = p.tracks(env, playlistId)
         val names = existing.map { it.toString() }.take(300)
         val prompt = AiClient.Prompt(description, count, emptyList(), "", names)
-        progress("Asking ${c.vendor.label} (${c.model})…")
+        progress(tx("web_asking_2", c.vendor.label, c.model))
         val found = if (p is LocalFilesProvider) AiMatch.fresh(AiClient.generateAll(c, prompt), existing)
-            else AiMatch.available(env, c, p, prompt, existing) { f, want -> progress("Found on ${p.label(env)}: $f of $want") }.found
-        if (found.isEmpty()) throw IllegalStateException("The AI gave nothing new that ${p.label(env)} has: try a description.")
+            else AiMatch.available(env, c, p, prompt, existing) { f, want -> progress(tx("web_found_on_of", p.label(env), f, want)) }.found
+        if (found.isEmpty()) throw IllegalStateException(tx("web_the_ai_gave_nothing_new_that", p.label(env)))
         if (newName != null) {
-            if (!p.canCreatePlaylists) throw IllegalStateException("${p.label(env)} cannot create playlists.")
-            progress("Creating “$newName”…")
-            val made = LibraryTools.createWith(env, p, newName, description, found) { x -> progress("Adding ${x.done}/${x.total}") }
+            if (!p.canCreatePlaylists) throw IllegalStateException(tx("web_cannot_create_playlists", p.label(env)))
+            progress(tx("web_creating", newName))
+            val made = LibraryTools.createWith(env, p, newName, description, found) { x -> progress(tx("web_adding_2", x.done, x.total)) }
             return Done(made.playlist.name, made.added, made.failed, found, true)
         }
-        progress("Adding ${found.size} songs…")
+        progress(tx("web_adding_songs", found.size))
         p.addTracks(env, playlistId, found)
         return Done(playlistId, found.size, emptyList(), found, false)
     }
 
     fun html(env: ServerEnv, p: MusicProvider, name: String, d: Done): String = buildString {
-        append("""<div class="card ok">${d.added} ${if (d.added == 1) "song" else "songs"} added to <b>${h(if (d.newPlaylist) d.playlist else name)}</b>${if (d.newPlaylist) " (a new playlist)" else ""} on ${h(p.label(env))}.</div>""")
-        if (d.failed.isNotEmpty()) append("""<div class="card err">Not added: ${h(d.failed.take(20).joinToString(", "))}</div>""")
+        append("""<div class="card ok">${thp("web_songs_added_to", d.added, d.added, h(if (d.newPlaylist) d.playlist else name))}${if (d.newPlaylist) " ${th("web_a_new_playlist")}" else ""} ${th("web_on_2", h(p.label(env)))}</div>""")
+        if (d.failed.isNotEmpty()) append("""<div class="card err">${th("live_add_failed", h(d.failed.take(20).joinToString(", ")))}</div>""")
         append("<div class=\"card\"><ol>")
         d.tracks.take(200).forEach { append("<li>${h(it.artistLine)} — ${h(it.title)}</li>") }
         append("</ol></div>")
@@ -65,30 +64,30 @@ internal fun Web.aiExtendCard(r: Web.Req, config: AiClient.Config?): String {
     val chosen = r.query["extend"]?.let { id -> services.firstOrNull { it.id == id } }
     if (chosen == null) {
         val opts = services.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        return """<h2 id="extend">Extend a playlist</h2><form method="get" action="/tools/ai#extend" class="card"><p class="muted">More songs in the same spirit, added at the end of one of your playlists or into a new one.</p><label>Service</label><select name="extend">$opts</select><p><button class="secondary">Next</button></p></form>"""
+        return """<h2 id="extend">${th("web_extend_a_playlist")}</h2><form method="get" action="/tools/ai#extend" class="card"><p class="muted">${th("web_more_songs_in_the_same_spirit")}</p><label>${th("editor_provider")}</label><select name="extend">$opts</select><p><button class="secondary">${th("diy_next")}</button></p></form>"""
     }
     val lists = runCatching { runBlocking { chosen.playlists(env).filter { it.ownedByMe } } }.getOrElse {
-        return """<h2 id="extend">Extend a playlist</h2><div class="card err">${h(chosen.label(env))}: ${h(it.message)}</div>"""
+        return """<h2 id="extend">${th("web_extend_a_playlist")}</h2><div class="card err">${h(chosen.label(env))}: ${h(it.message)}</div>"""
     }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    return """<h2 id="extend">Extend a playlist</h2><form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="extend"><input type="hidden" name="service" value="${h(chosen.id)}">
-<label>Playlist on ${h(chosen.label(env))}</label><select name="playlist" data-find required>$opts</select>
-<label>What to add (optional)</label><textarea name="description" rows="2" placeholder="Leave empty for more of the same"></textarea>
-<label>How many songs</label><input type="text" name="count" value="10" inputmode="numeric">
-<label class="check"><input type="radio" name="into" value="end" checked> Add them at the end of this playlist</label>
-${if (chosen.canCreatePlaylists) """<label class="check"><input type="radio" name="into" value="new"> Into a new playlist</label>""" else ""}
-<p class="muted">The names of the songs already there go to ${h(config.vendor.label)} with your words; what it proposes is searched on ${h(chosen.label(env))}, and only the songs found are added.</p>
-<p><button>Extend</button> <a href="/tools/ai#extend">Another service</a></p></form>"""
+    return """<h2 id="extend">${th("web_extend_a_playlist")}</h2><form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="extend"><input type="hidden" name="service" value="${h(chosen.id)}">
+<label>${th("web_playlist_on", h(chosen.label(env)))}</label><select name="playlist" data-find required>$opts</select>
+<label>${th("web_what_to_add_optional")}</label><textarea name="description" rows="2" placeholder="${th("web_leave_empty_for_more_of_the")}"></textarea>
+<label>${th("web_how_many_songs")}</label><input type="text" name="count" value="10" inputmode="numeric">
+<label class="check"><input type="radio" name="into" value="end" checked> ${th("web_add_them_at_the_end_of")}</label>
+${if (chosen.canCreatePlaylists) """<label class="check"><input type="radio" name="into" value="new"> ${th("web_into_a_new_playlist")}</label>""" else ""}
+<p class="muted">${th("web_the_names_of_the_songs_already", h(config.vendor.label), h(chosen.label(env)))}</p>
+<p><button>${th("web_extend")}</button> <a href="/tools/ai#extend">${th("web_another_service")}</a></p></form>"""
 }
 
 /** Starts an extension as a background task; the task's id, or an error in words. */
 internal fun Web.startAiExtend(serviceId: String, playlistId: String, description: String, count: Int, intoNew: Boolean, newName: String?): Result<Tasks.Task> = runCatching {
-    val c = AiClient.config(env)?.takeIf { it.complete } ?: throw IllegalArgumentException("Set up your AI first (Tools › Playlist generator).")
-    val p = Providers.byId(serviceId)?.takeIf { AiExtend.canExtend(env, it) } ?: throw IllegalArgumentException("Pick a connected service that can take songs.")
+    val c = AiClient.config(env)?.takeIf { it.complete } ?: throw IllegalArgumentException(tx("web_set_up_your_ai_first_tools"))
+    val p = Providers.byId(serviceId)?.takeIf { AiExtend.canExtend(env, it) } ?: throw IllegalArgumentException(tx("web_pick_a_connected_service_that_can"))
     val lists = runBlocking { p.playlists(env) }
     val pl = lists.firstOrNull { it.id == playlistId } ?: lists.filter { it.name.equals(playlistId, ignoreCase = true) }.singleOrNull()
-        ?: throw IllegalArgumentException("${p.label(env)} has no playlist \"$playlistId\".")
-    val name = if (intoNew) newName?.trim()?.takeIf { it.isNotEmpty() } ?: "${pl.name} (more)" else null
+        ?: throw IllegalArgumentException(tx("web_has_no_playlist", p.label(env), playlistId))
+    val name = if (intoNew) newName?.trim()?.takeIf { it.isNotEmpty() } ?: tx("web_more_2", pl.name) else null
     Tasks.start(AiExtend.TITLE, "/tools/ai", { env.log("ai", it) }, env.owner, env.marks) { t ->
         val d = AiExtend.run(env, c, p, pl.id, description, count.coerceIn(1, 200), name) { t.progress = it }
         env.log("ai", "${p.label(env)}: ${pl.name} extended with ${d.added} songs")

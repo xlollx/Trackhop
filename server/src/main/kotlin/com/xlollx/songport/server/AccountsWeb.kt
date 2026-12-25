@@ -6,7 +6,6 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.OAuthProvider
 import com.xlollx.songport.server.Html.h
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -22,11 +21,11 @@ internal fun Web.accountCard(p: MusicProvider): String {
     sb.append("""<p><button class="secondary">${h(env.text("connector_rename"))}</button></p></form>""")
     sb.append(colorForm(p))
     if (p is OAuthProvider && p.slot.isNotEmpty()) {
-        sb.append("""<p class="muted">The key above is the one of every ${h(p.displayName)} account on this server: each account signs in on its own.</p>""")
+        sb.append("""<p class="muted">${th("web_the_key_above_is_the_one", h(p.displayName))}</p>""")
     }
     if (Accounts.allowsAnother(p)) {
         sb.append(
-            """<div class="card row"><div class="muted">Another ${h(p.displayName)} account or server, with its own sign-in: syncs can go from one to the other.</div>""" +
+            """<div class="card row"><div class="muted">${th("web_another_account_or_server_with_its", h(p.displayName))}</div>""" +
                 Html.postButton("/connectors/add", env.text("account_add"), "secondary", fields = mapOf("service" to p.serviceId + Accounts.ANOTHER)) + "</div>",
         )
     }
@@ -38,11 +37,11 @@ internal fun Web.colorForm(p: MusicProvider): String {
     val current = com.xlollx.songport.data.AccountColors.of(env.store.data.settings, p.id)
     fun choice(value: String, name: String, hex: String?) =
         """<label title="$name"><input type="radio" name="color" value="$value"${if ((current ?: "none") == value) " checked" else ""} aria-label="$name"><span class="dot${if (hex == null) " none" else ""}"${hex?.let { " style=\"background:$it\"" }.orEmpty()}></span></label>"""
-    val choices = choice("none", "None", null) + com.xlollx.songport.data.AccountColors.ALL.joinToString("") { (k, hex) -> choice(k, k.replaceFirstChar { it.uppercase() }, hex) }
-    return """<form method="post" action="/connectors/${q(p.id)}/color" class="card"><label>Colour</label>
-<p class="muted">A ring round this account's logo, here and in the app, to tell it apart.</p>
+    val choices = choice("none", tx("sched_none"), null) + com.xlollx.songport.data.AccountColors.ALL.joinToString("") { (k, hex) -> choice(k, k.replaceFirstChar { it.uppercase() }, hex) }
+    return """<form method="post" action="/connectors/${q(p.id)}/color" class="card"><label>${th("job_color")}</label>
+<p class="muted">${th("web_a_ring_round_this_accounts_logo")}</p>
 <div class="swatches">$choices</div>
-<p><button class="secondary">Save colour</button></p></form>"""
+<p><button class="secondary">${th("web_save_colour")}</button></p></form>"""
 }
 
 // ------------------------------------------------------------------ OpenSubsonic API key
@@ -76,9 +75,9 @@ internal fun Web.headersField(p: CredentialsProvider, required: Boolean = false,
  */
 internal fun Web.headersCard(p: CredentialsProvider): String {
     val names = p.extraHeaderNames(env)
-    val now = if (names.isEmpty()) "" else """<p>Sent now: <b>${h(names.joinToString(", "))}</b></p>"""
-    return """<form method="post" action="/connectors/${q(p.id)}/headers" class="card">$now${headersField(p, required = true)}<p><button class="secondary">Save</button></p></form>""" +
-        if (names.isNotEmpty()) Html.postButton("/connectors/${q(p.id)}/headers", "Remove the extra headers", "secondary", fields = mapOf("remove" to "1")) else ""
+    val now = if (names.isEmpty()) "" else """<p>${th("web_sent_now", h(names.joinToString(", ")))}</p>"""
+    return """<form method="post" action="/connectors/${q(p.id)}/headers" class="card">$now${headersField(p, required = true)}<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""" +
+        if (names.isNotEmpty()) Html.postButton("/connectors/${q(p.id)}/headers", tx("web_remove_the_extra_headers"), "secondary", fields = mapOf("remove" to "1")) else ""
 }
 
 // ------------------------------------------------------------------ Two addresses (2.2)
@@ -94,7 +93,7 @@ internal fun Web.addressCard(p: CredentialsProvider): String {
     // The one that answered last, never a guess: nothing until one has.
     val now = p.addressAnswered(env)
     val via = if (away != null && now != null) """<p>${h(env.text(if (now == away) "account_via_away" else "account_via_home", now.removePrefix("https://").removePrefix("http://")))}</p>""" else ""
-    return """<form method="post" action="/connectors/${q(p.id)}/address" class="card">$via${awayField(away.orEmpty())}<p><button class="secondary">Save</button></p></form>""" +
+    return """<form method="post" action="/connectors/${q(p.id)}/address" class="card">$via${awayField(away.orEmpty())}<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""" +
         if (away != null) """<form method="post" action="/connectors/${q(p.id)}/tryaddresses"><button class="secondary">${h(env.text("account_try_both"))}</button></form>""" else ""
 }
 
@@ -157,7 +156,7 @@ internal fun Web.quickConnectPage(r: Web.Req, p: MusicProvider) {
 <p>${h(env.text("login_qc_body"))}</p>
 <p style="font-size:2.2em;font-weight:700;letter-spacing:.25em;margin:.4em 0"><code>${h(pending.qc.code)}</code></p>
 <p class="muted" id="qc-status">${h(env.text("login_qc_waiting"))}</p>
-<div class="actions">${Html.postButton(poll, "Check now", "secondary", fields = mapOf("t" to token))} <a class="button secondary" href="$back">Cancel</a></div></div>
+<div class="actions">${Html.postButton(poll, tx("notices_check_now"), "secondary", fields = mapOf("t" to token))} <a class="button secondary" href="$back">${th("cancel")}</a></div></div>
 <script>(function(){var e=document.getElementById('qc');if(!e||!window.fetch)return;var u=e.getAttribute('data-poll'),t=e.getAttribute('data-token');
 function ask(){fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:'t='+encodeURIComponent(t)})
 .then(function(r){return r.json()}).then(function(j){if(j.state==='waiting')setTimeout(ask,3000);else location.href=j.next})
@@ -193,7 +192,7 @@ internal fun Web.quickConnectPoll(r: Web.Req, p: MusicProvider) {
     }
     if (result.getOrNull() == true) {
         if (pending.logged.compareAndSet(false, true)) env.log("auth", "${p.id} connected (Quick Connect)")
-        return answer("done", "$back?ok=${q("Connected.")}")
+        return answer("done", "$back?ok=${q(tx("web_connected"))}")
     }
     answer("waiting", "$back/quickconnect?t=${q(token)}")
 }

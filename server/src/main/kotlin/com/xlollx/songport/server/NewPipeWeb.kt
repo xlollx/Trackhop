@@ -6,7 +6,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.NewPipeBackup
 import com.sun.net.httpserver.HttpExchange
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -49,7 +48,7 @@ private fun Web.newPipeError(e: Throwable): String = (e as? NewPipeBackup.Refuse
 internal fun Web.newPipePage(r: Web.Req) {
     val title = env.text("newpipe_title"); val page = NewPipeWeb.PAGE
     r.query["get"]?.let { id ->
-        val bytes = NewPipeWeb.get(id, env.owner) ?: return redirect(r.ex, "$page?err=${q("That file is no longer kept: make it again.")}")
+        val bytes = NewPipeWeb.get(id, env.owner) ?: return redirect(r.ex, "$page?err=${q(tx("web_that_file_is_no_longer_kept"))}")
         r.ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"NewPipeData-Trackhop.zip\"")
         return sendBytes(r.ex, 200, bytes, "application/zip")
     }
@@ -59,7 +58,7 @@ internal fun Web.newPipePage(r: Web.Req) {
     body.append("""<p class="muted">${h(env.text("newpipe_intro"))}</p><p>${h(env.text("newpipe_steps")).replace("\n", "<br>")}</p><p>${h(env.text("newpipe_keep"))}</p>""")
     if (source == null) {
         val opts = sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="$page" class="card"><label for="ns">From</label><select id="ns" name="service">$opts</select><p><button>Next</button></p></form>""")
+        body.append("""<form method="get" action="$page" class="card"><label for="ns">${th("transfer_from")}</label><select id="ns" name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
     val back = "$page?service=${q(source.id)}"

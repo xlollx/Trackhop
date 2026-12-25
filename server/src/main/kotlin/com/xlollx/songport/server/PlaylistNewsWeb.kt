@@ -10,7 +10,6 @@ import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.PlaylistNotices.Entry
 import com.xlollx.songport.sync.PlaylistNotices.Kind
 import com.xlollx.songport.sync.SongSwaps
-import kotlinx.coroutines.runBlocking
 import com.xlollx.songport.sync.WatchedPlaylists
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

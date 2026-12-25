@@ -10,7 +10,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.Unplayable
-import kotlinx.coroutines.runBlocking
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -32,17 +31,17 @@ internal fun Web.toolPage(r: Web.Req, tool: String) {
 internal fun Web.taskPage(r: Web.Req, id: String) {
     val t = Tasks.get(id, env.sees) ?: run {
         // Not in memory because Trackhop was restarted while it ran: said, with the way to start it again.
-        env.marks.interrupted(RunMarks.TASK, id)?.let { return send(r.ex, 200, page(it.title, interruptedCard(it))) }
-        return send(r.ex, 404, page("Finished", """<div class="card">This run is no longer kept. <a href="/tools">Tools</a></div>"""))
+        env.marks.interrupted(RunMarks.TASK, id)?.let { return send(r.ex, 200, page(Tasks.shown(it.title), interruptedCard(it))) }
+        return send(r.ex, 404, page(tx("web_finished"), """<div class="card">${th("web_this_run_is_no_longer_kept", """<a href="/tools">""")}</div>"""))
     }
     val body = StringBuilder()
     when {
-        !t.done -> body.append("""<div class="card"><p>${h(t.progress)}</p><progress></progress><p class="muted">This page refreshes by itself; you can leave it, the run goes on.</p></div>""")
+        !t.done -> body.append("""<div class="card"><p>${h(t.progress)}</p><progress></progress><p class="muted">${th("web_this_page_refreshes_by_itself_you")}</p></div>""")
         t.error != null -> body.append("""<div class="card err">${h(t.error)}</div>""")
         else -> body.append(t.resultHtml.orEmpty())
     }
-    body.append("""<p><a href="${h(t.back)}">Back</a></p>""")
-    send(r.ex, 200, page(t.title, body.toString(), refresh = if (t.done) null else 3))
+    body.append("""<p><a href="${h(t.back)}">${th("nav_back")}</a></p>""")
+    send(r.ex, 200, page(Tasks.shown(t.title), body.toString(), refresh = if (t.done) null else 3))
 }
 
 /**
@@ -53,11 +52,11 @@ internal fun Web.interruptedCards(back: String = "/tools"): String = env.marks.i
 
 internal fun Web.interruptedCard(m: RunMarks.Mark, back: String = "/tools"): String {
     val sync = m.kind == RunMarks.SYNC
-    val retry = if (sync) Html.postButton("/syncs/${q(m.id)}/run", "Retry")
-        else """<a class="button" href="${h(m.back.ifEmpty { "/tools" })}">Retry</a>"""
-    return """<div class="card err" role="alert"><p><b>${h(RunMarks.TEXT)}</b>: ${h(m.title)}${if (m.at > 0) """ <span class="muted">(started ${Html.date(m.at)})</span>""" else ""}</p>
-<p class="muted">Trackhop was stopped or restarted while ${if (sync) "this sync" else "this tool"} was running, so it did not finish. ${if (sync) "What it had already added stays." else "What it had already done stays."} It does not start again by itself.</p>
-<div class="actions">$retry ${Html.postButton("/tools/interrupted", "Dismiss", "secondary", mapOf("kind" to m.kind, "id" to m.id, "back" to back))}</div></div>"""
+    val retry = if (sync) Html.postButton("/syncs/${q(m.id)}/run", tx("web_retry"))
+        else """<a class="button" href="${h(m.back.ifEmpty { "/tools" })}">${th("web_retry")}</a>"""
+    return """<div class="card err" role="alert"><p><b>${h(RunMarks.TEXT)}</b>: ${h(Tasks.shown(m.title))}${if (m.at > 0) """ <span class="muted">${th("web_started", Html.date(m.at))}</span>""" else ""}</p>
+<p class="muted">${if (sync) th("web_trackhop_was_stopped_or_restarted") else th("web_trackhop_was_stopped_or_restarted_2")}</p>
+<div class="actions">$retry ${Html.postButton("/tools/interrupted", tx("notice_dismiss"), "secondary", mapOf("kind" to m.kind, "id" to m.id, "back" to back))}</div></div>"""
 }
 
 /** Dismiss on an interruption's card: the note goes, nothing is run. */
@@ -73,8 +72,8 @@ internal fun Web.interruptedDismiss(r: Web.Req) {
 internal fun Web.halfMadeCards(): String = LibraryTools.halfMade(env).joinToString("") { e ->
     val service = Providers.byId(e.provider)?.label(env) ?: e.provider
     val fields = mapOf("service" to e.provider, "playlist" to e.playlistId)
-    """<div class="card" role="status"><p>“${h(e.name)}” on ${h(service)} was not filled to the end: some of its ${e.tracks.size} tracks are missing. Continue adds only the missing ones.</p>
-<div class="actions">${Html.postButton("/tools/halfmade", "Continue", "", fields + ("action" to "continue"))} ${Html.postButton("/tools/halfmade", "Dismiss", "secondary", fields + ("action" to "dismiss"))}</div></div>"""
+    """<div class="card" role="status"><p>${th("web_on_was_not_filled_to_the", h(e.name), h(service), e.tracks.size)}</p>
+<div class="actions">${Html.postButton("/tools/halfmade", tx("connect_continue"), "", fields + ("action" to "continue"))} ${Html.postButton("/tools/halfmade", tx("notice_dismiss"), "secondary", fields + ("action" to "dismiss"))}</div></div>"""
 }
 
 internal fun Web.halfMadeAction(r: Web.Req) {
@@ -84,12 +83,12 @@ internal fun Web.halfMadeAction(r: Web.Req) {
         LibraryTools.forgetHalfMade(env, entry)
         return redirect(r.ex, "/tools")
     }
-    val title = "Continue “${entry.name}”"
+    val title = tx("web_continue", entry.name)
     // Checked and started in one step: a double click continues it once.
     val task = Tasks.startOnce(title, "/tools", { env.log("tools", it) }, env.owner, env.marks) { t ->
-        val made = LibraryTools.continueHalfMade(env, entry) { p -> t.progress = "Adding ${p.done}/${p.total}" }
-        """<div class="card ok">“${h(entry.name)}” is complete now: ${made.added} ${if (made.added == 1) "track" else "tracks"} added.${if (made.failed.isNotEmpty()) " ${made.failed.size} could not be added." else ""}</div>"""
-    } ?: return redirect(r.ex, "/tools?err=${q("That playlist is already being continued.")}")
+        val made = LibraryTools.continueHalfMade(env, entry) { p -> t.progress = tx("web_adding_2", p.done, p.total) }
+        """<div class="card ok">${thp("web_is_complete_now_tracks_added", made.added, h(entry.name), made.added)}${if (made.failed.isNotEmpty()) " ${th("web_could_not_be_added", made.failed.size)}" else ""}</div>"""
+    } ?: return redirect(r.ex, "/tools?err=${q(tx("web_that_playlist_is_already_being"))}")
     redirect(r.ex, "/tools/task/${task.id}")
 }
 
@@ -97,9 +96,9 @@ private fun Web.readable(): List<MusicProvider> =
     Providers.connectors().filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
 
 private fun Web.serviceForm(action: String, providers: List<MusicProvider>, note: String): String {
-    if (providers.isEmpty()) return """<div class="card">No connected service can do this. <a href="/connectors">Services</a></div>"""
+    if (providers.isEmpty()) return """<div class="card">${th("web_no_connected_service_can_do_this", """<a href="/connectors">""")}</div>"""
     val opts = providers.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-    return """<form method="get" action="$action" class="card"><p class="muted">${h(note)}</p><label>Service</label><select name="service">$opts</select><p><button>Next</button></p></form>"""
+    return """<form method="get" action="$action" class="card"><p class="muted">${h(note)}</p><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>"""
 }
 
 // ------------------------------------------------------------------ full backup
@@ -113,10 +112,10 @@ private fun Web.backupTool(r: Web.Req) {
                 val folder = r.form["folder"].orEmpty().trim()
                 if (folder.isNotEmpty()) backupFolderProblem(folder)?.let { return redirect(r.ex, "/tools/backup?err=${q(it)}") }
                 env.store.updateSettings { it.copy(backupSchedule = schedule, backupFolder = folder, backupKeepDays = r.form["keep"]?.toIntOrNull()?.takeIf { d -> d in 0..BACKUP_KEEP_MOST } ?: it.backupKeepDays) }
-                return redirect(r.ex, "/tools/backup?ok=${q("Saved.")}")
+                return redirect(r.ex, "/tools/backup?ok=${q(tx("web_lidarr_saved"))}")
             }
             else -> {
-                if (Tasks.running(Backups.TITLE)) return redirect(r.ex, "/tools/backup?err=${q("A backup is already running.")}")
+                if (Tasks.running(Backups.TITLE)) return redirect(r.ex, "/tools/backup?err=${q(tx("web_a_backup_is_already_running"))}")
                 val chosen = r.form["service"]?.let { id -> Backups.services(env).filter { it.id == id } } ?: Backups.services(env)
                 val task = Tasks.start(Backups.TITLE, "/tools/backup", { env.log("backup", it) }, env.owner, env.marks) { t -> Backups.run(env, chosen) { t.progress = it } }
                 return redirect(r.ex, "/tools/task/${q(task.id)}")
@@ -126,12 +125,12 @@ private fun Web.backupTool(r: Web.Req) {
     val body = StringBuilder(notice(r))
     body.append(configCards())
     val services = Backups.services(env)
-    body.append("""<h2>Your playlists</h2><div class="card"><p class="muted">Saves every playlist and the library (liked songs, albums, artists) of a service as File playlists, one dated version per run; the last ${LocalFilesProvider.KEEP_VERSIONS} versions of each are kept, and an unchanged playlist is not written again. Nothing changes on the service.</p>""")
+    body.append("""<h2>${th("backup_playlists_section")}</h2><div class="card"><p class="muted">${th("web_saves_every_playlist_and_the", LocalFilesProvider.KEEP_VERSIONS)}</p>""")
     val last = Backups.lastRun(env)
-    body.append("""<p class="muted">Last backup: ${Html.date(last)}</p>""")
-    if (services.isEmpty()) body.append("""<p>Connect a service first: <a href="/connectors">Services</a>.</p>""")
+    body.append("""<p class="muted">${th("backup_last_run", Html.date(last))}</p>""")
+    if (services.isEmpty()) body.append("""<p>${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</p>""")
     else {
-        body.append("""<div class="actions">${Html.postButton("/tools/backup", "Back up all playlists now (${services.size} services)")}""")
+        body.append("""<div class="actions">${Html.postButton("/tools/backup", tx("web_back_up_all_playlists_now_services", services.size))}""")
         services.forEach { body.append(Html.postButton("/tools/backup", it.label(env), "secondary", fields = mapOf("service" to it.id))) }
         body.append("</div>")
     }
@@ -140,15 +139,15 @@ private fun Web.backupTool(r: Web.Req) {
     body.append("""<h2>${h(env.text("dest_copies_section"))}</h2><div class="card"><p class="muted">${h(env.text("dest_copies_desc", com.xlollx.songport.sync.DestinationCopies.BIG_CHANGES))}</p><p><a href="/tools/copies">${h(env.text("dest_copies_section"))} (${copies.size})</a></p></div>""")
     val schedules = BACKUP_SCHEDULES.joinToString("") { s -> """<option value="${s.name}"${if (s == settings.backupSchedule) " selected" else ""}>${scheduleLabel(s)}</option>""" }
     body.append(
-        """<h2 id="automatic">Automatically</h2><form method="post" action="/tools/backup" class="card"><input type="hidden" name="action" value="settings">
-<p class="muted">On the schedule, every connected service is backed up. With a folder, the new files and the set-up of the day are copied there too.</p>
-<label>Back up every connected service</label><select name="schedule">$schedules</select>
-${if (env.may(Permissions.FOLDERS)) """<label>Also copy the backups and the set-up to this folder (optional)</label><input type="text" name="folder" value="${h(settings.backupFolder)}" placeholder="/backups">""" else """<input type="hidden" name="folder" value=""><p class="muted">Copies to a folder of the server are not turned on for you: download the backups from File playlists instead.</p>"""}
-${if (env.may(Permissions.FOLDERS)) """<p class="muted">A folder this ${if (env.dataDir.path.startsWith("/data")) "container" else "computer"} can write to: with Docker, mount one (for example <code>-v /mnt/nas/trackhop:/backups</code>)${account?.takeIf { sharedRoot != null }?.let { ". The server is shared: use a folder of your own, such as <code>/backups/${h(it.name)}</code>" } ?: ""}. Only files the folder does not have yet are copied, so it keeps every version unless you choose a time below.</p>""" else ""}
+        """<h2 id="automatic">${th("backup_auto_section")}</h2><form method="post" action="/tools/backup" class="card"><input type="hidden" name="action" value="settings">
+<p class="muted">${th("web_on_the_schedule_every_connected")}</p>
+<label>${th("web_back_up_every_connected_service")}</label><select name="schedule">$schedules</select>
+${if (env.may(Permissions.FOLDERS)) """<label>${th("web_also_copy_the_backups_and_the")}</label><input type="text" name="folder" value="${h(settings.backupFolder)}" placeholder="/backups">""" else """<input type="hidden" name="folder" value=""><p class="muted">${th("web_copies_to_a_folder_of_the")}</p>"""}
+${if (env.may(Permissions.FOLDERS)) """<p class="muted">${if (env.dataDir.path.startsWith("/data")) "${th("web_a_folder_this_container_can_write")}" else "${th("web_a_folder_this_computer_can_write")}"}${account?.takeIf { sharedRoot != null }?.let { " ${th("web_the_server_is_shared_use_a", h(it.name))}" } ?: ""} ${th("web_only_files_the_folder_does_not")}</p>""" else ""}
 ${if (env.may(Permissions.FOLDERS)) """<label for="backup-keep">${h(env.text("backup_keep_title"))}</label><select id="backup-keep" name="keep">${(BACKUP_KEEP + settings.backupKeepDays).distinct().sorted().joinToString("") { d -> """<option value="$d"${if (d == settings.backupKeepDays) " selected" else ""}>${h(if (d == 0) env.text("backup_keep_ever") else env.plural("backup_keep_days", d, d))}</option>""" }}</select><p class="muted">${h(env.text("backup_keep_desc"))}</p>""" else ""}
-<p><button class="secondary">Save</button></p></form>""",
+<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""",
     )
-    send(r.ex, 200, page("Backup & restore", body.toString()))
+    send(r.ex, 200, page(tx("backup_title"), body.toString()))
 }
 
 /** The days the page offers for the copies in the folder; 0 keeps them all. The API takes any number up to [BACKUP_KEEP_MOST]. */
@@ -158,9 +157,9 @@ internal const val BACKUP_KEEP_MOST = 3650
 private val BACKUP_SCHEDULES = listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY)
 
 private fun scheduleLabel(s: Schedule) = when (s) {
-    Schedule.MANUAL -> "Only when I ask"
-    Schedule.DAILY -> "Every day"
-    Schedule.WEEKLY -> "Every week"
+    Schedule.MANUAL -> tx("web_only_when_i_ask")
+    Schedule.DAILY -> tx("web_stats_backup_daily")
+    Schedule.WEEKLY -> tx("web_stats_backup_weekly")
     else -> s.name.lowercase()
 }
 
@@ -169,39 +168,39 @@ private fun scheduleLabel(s: Schedule) = when (s) {
 private fun Web.dedupeTool(r: Web.Req) {
     val params = if (r.method == "POST") r.form else r.query
     val service = params["service"]?.let { id -> readable().firstOrNull { it.id == id } }
-        ?: return send(r.ex, 200, page("Duplicates", notice(r) + serviceForm("/tools/dedupe", readable().filter { it.canWrite }, "Finds the tracks a playlist has more than once, and removes the extra copies.")))
+        ?: return send(r.ex, 200, page(tx("web_duplicates"), notice(r) + serviceForm("/tools/dedupe", readable().filter { it.canWrite }, tx("web_finds_the_tracks_a_playlist_has"))))
     val lists = runCatching { runBlocking { service.libraryEntries(env, true) + service.playlists(env).filter { it.ownedByMe } } }
-        .getOrElse { return send(r.ex, 200, page("Duplicates", """<div class="card err">${h(it.message)}</div>""")) }
+        .getOrElse { return send(r.ex, 200, page(tx("web_duplicates"), """<div class="card err">${h(it.message)}</div>""")) }
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
     if (playlist == null) {
         val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-        return send(r.ex, 200, page("Duplicates", notice(r) + """<form method="get" action="/tools/dedupe" class="card"><input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select><p><button>Look for duplicates</button> <a class="button secondary" href="/tools/dedupe">Back</a></p></form>"""))
+        return send(r.ex, 200, page(tx("web_duplicates"), notice(r) + """<form method="get" action="/tools/dedupe" class="card"><input type="hidden" name="service" value="${h(service.id)}">
+<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select><p><button>${th("web_look_for_duplicates")}</button> <a class="button secondary" href="/tools/dedupe">${th("nav_back")}</a></p></form>"""))
     }
     val back = "/tools/dedupe?service=${q(service.id)}&playlist=${q(playlist.id)}"
     if (r.method == "POST") {
-        val task = Tasks.start("Remove duplicates", back, { env.log("dedupe", it) }, env.owner, env.marks) { t ->
+        val task = Tasks.start(tx("tools_dedupe_title"), back, { env.log("dedupe", it) }, env.owner, env.marks) { t ->
             val n = LibraryTools.removeDuplicates(env, service, playlist.id) { p -> t.progress = "${p.done}/${p.total}" }
             env.log("dedupe", "${service.label(env)} / ${playlist.name}: $n removed")
-            """<div class="card ok">Removed $n extra copies from ${h(playlist.name)}.</div>"""
+            """<div class="card ok">${th("web_removed_extra_copies_from", n, h(playlist.name))}</div>"""
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val groups = runCatching { runBlocking { LibraryTools.findDuplicates(env, service, playlist.id) } }
-        .getOrElse { return send(r.ex, 200, page("Duplicates", """<div class="card err">${h(it.message)}</div>""")) }
+        .getOrElse { return send(r.ex, 200, page(tx("web_duplicates"), """<div class="card err">${h(it.message)}</div>""")) }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${h(service.label(env))} · ${h(playlist.name)} · <a href="/tools/dedupe?service=${q(service.id)}">Another playlist</a></p>""")
-    if (groups.isEmpty()) body.append("""<div class="card ok">No duplicates in ${h(playlist.name)}.</div>""")
+    body.append("""<p class="muted">${h(service.label(env))} · ${h(playlist.name)} · <a href="/tools/dedupe?service=${q(service.id)}">${th("nway_other_playlist")}</a></p>""")
+    if (groups.isEmpty()) body.append("""<div class="card ok">${th("web_no_duplicates_in", h(playlist.name))}</div>""")
     else {
         val extras = groups.sumOf { it.size - 1 }
-        body.append("""<div class="card"><p>${groups.size} tracks are there more than once: $extras extra copies. The first of each stays.</p><ul>""")
+        body.append("""<div class="card"><p>${th("web_tracks_are_there_more_than_once", groups.size, extras)}</p><ul>""")
         groups.take(200).forEach { g -> body.append("<li>${h(g.first().artistLine)} — ${h(g.first().title)} <span class=\"badge\">×${g.size}</span></li>") }
         body.append("</ul>")
-        if (service.canRemoveTracks) body.append(Html.postButton("/tools/dedupe", "Remove $extras extra copies", "danger", fields = mapOf("service" to service.id, "playlist" to playlist.id), confirm = "Remove $extras extra copies from ${playlist.name}?"))
-        else body.append("""<p class="muted">${h(service.label(env))} does not let apps remove tracks.</p>""")
+        if (service.canRemoveTracks) body.append(Html.postButton("/tools/dedupe", tx("web_remove_extra_copies", extras), "danger", fields = mapOf("service" to service.id, "playlist" to playlist.id), confirm = tx("web_remove_extra_copies_from", extras, playlist.name)))
+        else body.append("""<p class="muted">${th("web_does_not_let_apps_remove_tracks", h(service.label(env)))}</p>""")
         body.append("</div>")
     }
-    send(r.ex, 200, page("Duplicates", body.toString()))
+    send(r.ex, 200, page(tx("web_duplicates"), body.toString()))
 }
 
 // ------------------------------------------------------------------ unplayable tracks
@@ -240,18 +239,18 @@ private fun Web.unplayableTool(r: Web.Req) {
     val service = params["service"]?.let { id -> candidates.firstOrNull { it.id == id } }
         ?: return send(
             r.ex, 200,
-            page("Unplayable tracks", notice(r) + serviceForm("/tools/unplayable", candidates, "The tracks a service still lists but can no longer play (greyed out: pulled from the catalogue, not licensed in your country). Trackhop finds them and proposes a playable version.") + (if (candidates.isEmpty()) "" else playlistCheckCard("/tools/unplayable"))),
+            page(tx("tools_unplayable_title"), notice(r) + serviceForm("/tools/unplayable", candidates, tx("web_the_tracks_a_service_still_lists")) + (if (candidates.isEmpty()) "" else playlistCheckCard("/tools/unplayable"))),
         )
     val back = "/tools/unplayable?service=${q(service.id)}"
     if (r.method == "POST") {
         when (r.form["action"]) {
             "scan" -> {
-                val task = Tasks.start("Unplayable tracks", back, { env.log("unplayable", it) }, env.owner, env.marks) { t ->
+                val task = Tasks.start(tx("tools_unplayable_title"), back, { env.log("unplayable", it) }, env.owner, env.marks) { t ->
                     // One playlist only, from the news about it.
                     val targets = LibraryTools.unplayableTargets(env, service).filter { r.form["playlist"].isNullOrEmpty() || it.id == r.form["playlist"] }
-                    val scan = LibraryTools.scanUnplayable(env, service, targets) { t.progress = "Reading $it…" }
+                    val scan = LibraryTools.scanUnplayable(env, service, targets) { t.progress = tx("scan_reading", it) }
                     val withProposals = scan.found.map { u ->
-                        t.progress = "Looking for replacements in ${u.playlist.name}…"
+                        t.progress = tx("web_looking_for_replacements_in", u.playlist.name)
                         u.playlist to u.entries.map { e ->
                             val p = LibraryTools.proposeReplacement(env, service, e)
                             // The service's own version is offered also when it is another one, not chosen beforehand.
@@ -264,56 +263,56 @@ private fun Web.unplayableTool(r: Web.Req) {
                 return redirect(r.ex, "/tools/task/${q(task.id)}")
             }
             "apply" -> {
-                val f = findings[r.form["scan"].orEmpty()]?.takeIf { it.service == service.id } ?: return redirect(r.ex, "$back&err=${q("That scan is no longer kept: scan again.")}")
-                val (playlist, entries) = f.of(r.form["playlist"].orEmpty()) ?: return redirect(r.ex, "$back&err=${q("Unknown playlist.")}")
+                val f = findings[r.form["scan"].orEmpty()]?.takeIf { it.service == service.id } ?: return redirect(r.ex, "$back&err=${q(tx("web_that_scan_is_no_longer_kept"))}")
+                val (playlist, entries) = f.of(r.form["playlist"].orEmpty()) ?: return redirect(r.ex, "$back&err=${q(tx("web_unknown_playlist"))}")
                 val replace = entries.filter { (e, p) -> p != null && r.form["e_${e.key}"] == "replace" }.map { (e, p) -> e to p!! }
                 val remove = entries.filter { (e, _) -> r.form["e_${e.key}"] == "remove" }.map { it.first }
                 // Of a form sent again, only what is not done yet; with nothing left of it, said so.
-                val already = "$back&err=${q("${playlist.name}: these entries are done already, or being done now. Scan again to see what is left.")}"
+                val already = "$back&err=${q(tx("web_these_entries_are_done_already_or", playlist.name))}"
                 val chosen = r.form.count { (k, v) -> k.startsWith("e_") && (v == "replace" || v == "remove") }
                 if (chosen > 0 && replace.isEmpty() && remove.isEmpty()) return redirect(r.ex, already)
-                if (replace.isEmpty() && remove.isEmpty()) return redirect(r.ex, "$back&err=${q("Nothing chosen in ${playlist.name}: every entry stays as it is.")}")
+                if (replace.isEmpty() && remove.isEmpty()) return redirect(r.ex, "$back&err=${q(tx("web_nothing_chosen_in_every_entry_stays", playlist.name))}")
                 // How many are replaced and how many go, first: nothing changes before that yes (the app's dialog).
-                if (r.form["confirmed"] != "1") return send(r.ex, 200, page("Unplayable tracks", unplayableConfirm(service, r.form["scan"].orEmpty(), playlist, replace, remove, back)))
+                if (r.form["confirmed"] != "1") return send(r.ex, 200, page(tx("tools_unplayable_title"), unplayableConfirm(service, r.form["scan"].orEmpty(), playlist, replace, remove, back)))
                 val asked = replace.map { it.first } + remove
                 if (!f.take(playlist.id, asked)) return redirect(r.ex, already)
                 val res = runCatching { runBlocking { LibraryTools.applyUnplayable(env, service, playlist, replace, remove) } }.getOrElse {
                     f.putBack(playlist.id, entries.filter { (e, _) -> e in asked })
                     return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}")
                 }
-                val done = "${playlist.name}: ${res.replaced} replaced, ${res.removed} removed. ${LibraryTools.atEndNote(env, service, res.atEnd)}".trim()
+                val done = tx("web_replaced_removed", playlist.name, res.replaced, res.removed, LibraryTools.atEndNote(env, service, res.atEnd)).trim()
                 if (res.toDo == 0) return redirect(r.ex, "$back&ok=${q(done)}")
                 // The service stopped part way, or refused some: said, with what is left to choose again. A version it
                 // refused is proposed no more, nor one that is in already while the old entry stays.
                 val rest = entries.filter { (e, _) -> e in res.left } + (res.refused + res.stays).map { it to null }
                 f.putBack(playlist.id, rest)
                 val sb = StringBuilder("""<div class="card err">${h(done)} ${h(env.text("unplayable_to_do", res.toDo, res.why?.message.orEmpty()).trim())}</div>""")
-                if (res.stays.isNotEmpty()) sb.append("""<p>The new version is in and the old entry is still there: choose "Remove it" for ${h(res.stays.joinToString(", ") { it.track.toString() })}.</p>""")
-                sb.append(unplayableForm(service, r.form["scan"].orEmpty(), playlist, rest)).append("""<p><a class="button secondary" href="${h(back)}">Back</a></p>""")
-                return send(r.ex, 200, page("Unplayable tracks", sb.toString()))
+                if (res.stays.isNotEmpty()) sb.append("""<p>${th("web_the_new_version_is_in_and", h(res.stays.joinToString(", ") { it.track.toString() }))}</p>""")
+                sb.append(unplayableForm(service, r.form["scan"].orEmpty(), playlist, rest)).append("""<p><a class="button secondary" href="${h(back)}">${th("nav_back")}</a></p>""")
+                return send(r.ex, 200, page(tx("tools_unplayable_title"), sb.toString()))
             }
             "undo" -> {
-                val fix = LibraryTools.lastUnplayableFix(env, service, r.form["playlist"].orEmpty()) ?: return redirect(r.ex, "$back&err=${q("Nothing to undo.")}")
+                val fix = LibraryTools.lastUnplayableFix(env, service, r.form["playlist"].orEmpty()) ?: return redirect(r.ex, "$back&err=${q(tx("web_nothing_to_undo"))}")
                 val n = runCatching { runBlocking { LibraryTools.undoUnplayable(env, service, fix) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
-                return redirect(r.ex, "$back&ok=${q("${fix.playlistName}: ${n.back} entries back.${if (n.atEnd) " " + env.text("unplayable_undone_at_end") else ""}")}")
+                return redirect(r.ex, "$back&ok=${q(tx("web_entries_back", fix.playlistName, n.back) + (if (n.atEnd) " " + env.text("unplayable_undone_at_end") else ""))}")
             }
         }
     }
     val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p>Looks through your playlists and liked songs on ${h(service.label(env))} for tracks it can no longer play. Nothing changes until you choose.</p>""")
-    body.append(Html.postButton("/tools/unplayable", "Scan ${service.label(env)}", fields = mapOf("service" to service.id, "action" to "scan")))
+    body.append("""<div class="card"><p>${th("web_looks_through_your_playlists_and", h(service.label(env)))}</p>""")
+    body.append(Html.postButton("/tools/unplayable", tx("web_scan", service.label(env)), fields = mapOf("service" to service.id, "action" to "scan")))
     body.append("</div>")
     // The last fixes made, to undo.
     val lists = runCatching { runBlocking { LibraryTools.unplayableTargets(env, service) } }.getOrDefault(emptyList())
     val fixes = lists.mapNotNull { pl -> LibraryTools.lastUnplayableFix(env, service, pl.id)?.takeIf { it.swaps.isNotEmpty() } }
     if (fixes.isNotEmpty()) {
-        body.append("<h2>Last fixes</h2>")
+        body.append("<h2>${th("web_last_fixes")}</h2>")
         fixes.forEach { fix ->
-            body.append("""<div class="card row"><div><b>${h(fix.playlistName)}</b><br><span class="muted">${Html.date(fix.at)} · ${fix.swaps.size} entries</span></div>""" +
-                Html.postButton("/tools/unplayable", "Undo", "secondary", fields = mapOf("service" to service.id, "action" to "undo", "playlist" to fix.playlistId), confirm = "Put the ${fix.swaps.size} entries back as they were?") + "</div>")
+            body.append("""<div class="card row"><div><b>${h(fix.playlistName)}</b><br><span class="muted">${Html.date(fix.at)} · ${th("web_entries", fix.swaps.size)}</span></div>""" +
+                Html.postButton("/tools/unplayable", tx("unplayable_undo"), "secondary", fields = mapOf("service" to service.id, "action" to "undo", "playlist" to fix.playlistId), confirm = tx("web_put_the_entries_back_as_they", fix.swaps.size)) + "</div>")
         }
     }
-    send(r.ex, 200, page("Unplayable tracks", body.toString()))
+    send(r.ex, 200, page(tx("tools_unplayable_title"), body.toString()))
 }
 
 /** What is about to change in [playlist], counted and named, with the choices kept for the button that applies them. */
@@ -322,9 +321,9 @@ private fun Web.unplayableConfirm(service: MusicProvider, scanId: String, playli
         replace.associate { "e_${it.first.key}" to "replace" } + remove.associate { "e_${it.key}" to "remove" }
     val sb = StringBuilder("""<div class="card"><h3>${h(playlist.name)}</h3><p><b>${h(env.text("unplayable_confirm_title"))}</b></p><p>${h(env.text("unplayable_confirm_body", replace.size, remove.size))}</p>""")
     if (!service.canRemoveTracks) sb.append("""<p class="muted">${h(env.text("unplayable_no_removal", service.label(env)))}</p>""")
-    if (replace.isNotEmpty()) sb.append("<p>Replaced:</p><ul>${replace.joinToString("") { (e, t) -> "<li>${h(e.track.toString())} → ${h(t.toString())}</li>" }}</ul>")
-    if (remove.isNotEmpty()) sb.append("<p>Removed:</p><ul>${remove.joinToString("") { "<li>${h(it.track.toString())}</li>" }}</ul>")
-    return sb.append("""<div class="actions">${Html.postButton("/tools/unplayable", "Apply", fields = fields)} <a class="button secondary" href="${h(back)}">Cancel</a></div></div>""").toString()
+    if (replace.isNotEmpty()) sb.append("<p>${th("web_replaced")}</p><ul>${replace.joinToString("") { (e, t) -> "<li>${h(e.track.toString())} → ${h(t.toString())}</li>" }}</ul>")
+    if (remove.isNotEmpty()) sb.append("<p>${th("web_removed_4")}</p><ul>${remove.joinToString("") { "<li>${h(it.track.toString())}</li>" }}</ul>")
+    return sb.append("""<div class="actions">${Html.postButton("/tools/unplayable", tx("style_apply"), fields = fields)} <a class="button secondary" href="${h(back)}">${th("cancel")}</a></div></div>""").toString()
 }
 
 private fun Web.unplayableResult(
@@ -333,9 +332,9 @@ private fun Web.unplayableResult(
 ): String {
     val sb = StringBuilder()
     val count = found.sumOf { it.second.size }
-    sb.append("""<p class="muted">${h(service.label(env))}: $scanned playlists read, $count unplayable entries.</p>""")
-    if (failed.isNotEmpty()) sb.append("""<div class="card err">Not read: ${h(failed.joinToString(", "))}</div>""")
-    if (count == 0) sb.append("""<div class="card ok">Everything plays.</div>""")
+    sb.append("""<p class="muted">${th("web_playlists_read_unplayable_entries", h(service.label(env)), scanned, count)}</p>""")
+    if (failed.isNotEmpty()) sb.append("""<div class="card err">${th("finder_failed", h(failed.joinToString(", ")))}</div>""")
+    if (count == 0) sb.append("""<div class="card ok">${th("web_everything_plays")}</div>""")
     for ((pl, entries) in found) sb.append(unplayableForm(service, scanId, pl, entries))
     return sb.toString()
 }
@@ -349,26 +348,26 @@ private fun Web.unplayableForm(service: MusicProvider, scanId: String, pl: Playl
         val name = "e_${e.key}"
         val sure = proposal != null && (e.relinked == null || Unplayable.confident(Unplayable.relinked(e)))
         sb.append("""<div class="card" style="background:var(--surface-2)"><b>${h(e.track.title)}</b> <span class="muted">${h(e.track.artistLine)}${if (e.reason.isNotBlank()) " · " + h(e.reason) else ""}</span><br>""")
-        if (proposal != null) sb.append("""<label class="check"><input type="radio" name="$name" value="replace"${if (sure) " checked" else ""}> Replace with ${h(proposal.artistLine)} — ${h(proposal.title)}</label>""")
-        if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"> Remove it</label>""")
-        sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (sure) "" else " checked"}> Leave it</label></div>""")
+        if (proposal != null) sb.append("""<label class="check"><input type="radio" name="$name" value="replace"${if (sure) " checked" else ""}> ${th("web_replace_with", h(proposal.artistLine), h(proposal.title))}</label>""")
+        if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"> ${th("web_remove_it")}</label>""")
+        sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (sure) "" else " checked"}> ${th("web_leave_it")}</label></div>""")
     }
-    return sb.append("""<p><button>Apply to ${h(pl.name)}</button></p></form>""").toString()
+    return sb.append("""<p><button>${th("web_apply_to", h(pl.name))}</button></p></form>""").toString()
 }
 
 // ------------------------------------------------------------------ MusicBrainz tags
 
 /** The songs of a personal server whose files carry no MusicBrainz tag: a count and a list. Nothing is written. */
 private fun Web.mbTagsTool(r: Web.Req) {
-    val title = "MusicBrainz tags"
-    val note = "When your files carry MusicBrainz tags, Trackhop finds the exact recording on your server, even if the title is written differently. This lists the songs without them. Your files are never changed."
+    val title = tx("tools_mbtags_title")
+    val note = tx("tools_mbtags_desc")
     val candidates = readable().filter { it.matchesByMbid }
     val params = if (r.method == "POST") r.form else r.query
     val service = params["service"]?.let { id -> candidates.firstOrNull { it.id == id } }
         ?: return send(r.ex, 200, page(title, notice(r) + serviceForm("/tools/mbtags", candidates, note)))
     if (r.method == "POST") {
         val task = Tasks.start(title, "/tools/mbtags?service=${q(service.id)}", { env.log("mbtags", it) }, marks = env.marks) { t ->
-            val tags = LibraryTools.untaggedSongs(env, service) { t.progress = "$it songs read…" }
+            val tags = LibraryTools.untaggedSongs(env, service) { t.progress = tx("web_songs_read", it) }
             env.log("mbtags", "${service.label(env)}: ${tags.untagged.size} of ${tags.total} songs without MusicBrainz tags")
             mbTagsResult(service, tags)
         }
@@ -376,21 +375,21 @@ private fun Web.mbTagsTool(r: Web.Req) {
     }
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p>${h(note)}</p>""")
-    body.append(Html.postButton("/tools/mbtags", "Check ${service.label(env)}", fields = mapOf("service" to service.id)))
+    body.append(Html.postButton("/tools/mbtags", tx("web_check", service.label(env)), fields = mapOf("service" to service.id)))
     body.append("""<p class="muted">$PICARD_LINK</p></div>""")
     send(r.ex, 200, page(title, body.toString()))
 }
 
 private const val MBTAGS_SHOWN = 500
-private val PICARD_LINK = """Tags are written by a tagger such as MusicBrainz Picard: <a href="${LibraryTools.PICARD_GUIDE}" target="_blank" rel="noopener">Picard's quick start</a>. Rescan the library on your server afterwards."""
+private val PICARD_LINK get() = """${th("web_tags_are_written_by_a_tagger", """<a href="${LibraryTools.PICARD_GUIDE}" target="_blank" rel="noopener">""")}"""
 
 private fun Web.mbTagsResult(service: MusicProvider, tags: LibraryTools.MbidTags): String {
     val name = h(service.label(env))
-    if (tags.total == 0) return """<div class="card err">$name did not list its songs.</div>"""
-    if (tags.untagged.isEmpty()) return """<div class="card ok">All ${tags.total} songs on $name have MusicBrainz tags.</div>"""
-    val sb = StringBuilder("""<div class="card"><p><b>${tags.untagged.size}</b> of ${tags.total} songs on $name have no MusicBrainz tags. A sync finds these by title, artist and duration.</p><p class="muted">$PICARD_LINK</p><ul>""")
+    if (tags.total == 0) return """<div class="card err">${th("web_did_not_list_its_songs", name)}</div>"""
+    if (tags.untagged.isEmpty()) return """<div class="card ok">${th("web_all_songs_on_have_musicbrainz_tags", tags.total, name)}</div>"""
+    val sb = StringBuilder("""<div class="card"><p>${th("web_of_songs_on_have_no_musicbrainz", tags.untagged.size, tags.total, name)}</p><p class="muted">$PICARD_LINK</p><ul>""")
     tags.untagged.take(MBTAGS_SHOWN).forEach { t -> sb.append("<li>${h(t.artistLine)} — ${h(t.title)}${if (t.album.isNotBlank()) """ <span class="muted">${h(t.album)}</span>""" else ""}</li>") }
     sb.append("</ul>")
-    if (tags.untagged.size > MBTAGS_SHOWN) sb.append("""<p class="muted">…and ${tags.untagged.size - MBTAGS_SHOWN} more.</p>""")
+    if (tags.untagged.size > MBTAGS_SHOWN) sb.append("""<p class="muted">…${th("web_and_more_3", tags.untagged.size - MBTAGS_SHOWN)}</p>""")
     return sb.append("</div>").toString()
 }

@@ -7,7 +7,6 @@ import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.SongSwaps
 import com.xlollx.songport.sync.SwapBack
-import kotlinx.coroutines.runBlocking
 
 /** The songs a service put in the place of the ones that were chosen, on the page of the playlists' news: then and now side by side, and the two answers. */
 internal fun Web.swappedRows(e: PlaylistNotices.Entry): String {
@@ -48,7 +47,7 @@ internal fun Web.swappedAction(r: Web.Req, e: PlaylistNotices.Entry) {
 
 /** "Put mine back", from the page or the API. */
 internal suspend fun Web.putBack(e: PlaylistNotices.Entry, pair: PlaylistNotices.Pair): SwapBack.Result {
-    val service = Providers.byId(e.provider)?.takeIf { it.isConnected(env) } ?: throw IllegalStateException("${e.provider} is not connected.")
+    val service = Providers.byId(e.provider)?.takeIf { it.isConnected(env) } ?: throw IllegalStateException(tx("web_is_not_connected", e.provider))
     return SwapBack.run(env, service, e.playlistId, e.name, pair)
 }
 

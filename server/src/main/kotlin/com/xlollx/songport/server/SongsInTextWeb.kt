@@ -9,7 +9,6 @@ import com.xlollx.songport.sync.ChatExport
 import com.xlollx.songport.sync.CsvCodec
 import com.xlollx.songport.sync.SongsInText
 import com.xlollx.songport.sync.TrackLinks
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -57,7 +56,7 @@ internal fun Web.songsInTextPage(r: Web.Req) {
         val songs = r.rawForm.filter { it.first == "song" }.mapNotNull { songOf(it.second) }
         if (songs.isEmpty()) return redirect(r.ex, "$SONGS_PAGE?err=${q(env.text("songs_text_none"))}")
         val id = runCatching { saveSongs(r.form["name"].orEmpty(), songs) }.getOrElse { return redirect(r.ex, "$SONGS_PAGE?err=${q(it.message ?: "Error")}") }
-        return redirect(r.ex, "/connectors/csv?ok=${q("Saved $id: ${songs.size} songs.")}")
+        return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_songs", id, songs.size))}")
     }
     if (r.method == "POST") {
         val text = r.form["text"].orEmpty()
@@ -155,7 +154,7 @@ internal fun Web.chatUpload(ex: HttpExchange, type: String) {
     } catch (e: Exception) {
         // A browser still sending would not show the answer.
         runCatching { ex.requestBody.transferTo(java.io.OutputStream.nullOutputStream()) }
-        return redirect(ex, "$SONGS_PAGE?err=${q(when (e) { is ChatExport.NotAChat -> env.text("songs_chat_not"); is MultipartToDisk.Incomplete -> "The upload stopped before the end: try again."; else -> e.message ?: "Error" })}")
+        return redirect(ex, "$SONGS_PAGE?err=${q(when (e) { is ChatExport.NotAChat -> env.text("songs_chat_not"); is MultipartToDisk.Incomplete -> tx("web_the_upload_stopped_before_the_end_3"); else -> e.message ?: "Error" })}")
     }
     val task = Tasks.start(env.text("songs_text_title"), SONGS_PAGE, { env.log("files", it) }, env.owner, env.marks) { t ->
         songsReview(ChatExport.find(env, read) { n, all -> t.progress = env.text("songs_text_links", n, all) })

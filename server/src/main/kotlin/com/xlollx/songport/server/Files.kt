@@ -8,7 +8,6 @@ import com.xlollx.songport.sync.CsvCodec
 import com.xlollx.songport.sync.LibraryStars
 import com.xlollx.songport.sync.NamePatterns
 import com.xlollx.songport.sync.PlaylistFiles
-import kotlinx.coroutines.runBlocking
 
 /**
  * The File service's playlists (CSV files in the data folder) and the Tools that move playlists in
@@ -23,9 +22,9 @@ internal enum class ExportFormat(val label: String, val ext: String, val mime: S
     JSPF("JSPF (ListenBrainz)", "jspf", "application/json"),
     WPL("WPL (Windows Media Player)", "wpl", "application/vnd.ms-wpl"),
     ZPL("ZPL (Zune)", "zpl", "application/vnd.ms-wpl"),
-    TEXT("Text", "txt", "text/plain"),
-    SOUNDIIZ("JSON (Soundiiz)", "json", "application/json"),
-    OPML("OPML (podcasts)", "opml", "text/x-opml"),
+    TEXT(tx("format_text"), "txt", "text/plain"),
+    SOUNDIIZ(tx("format_soundiiz"), "json", "application/json"),
+    OPML(tx("format_opml"), "opml", "text/x-opml"),
     ;
 
     /** [link]: each track's page on its service (#150), for a service's playlist; File playlists have none. */
@@ -57,50 +56,50 @@ internal fun Web.csvFiles() = LocalFilesProvider.dir(env).listFiles { f -> f.isF
 internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
     val files = csvFiles()
     val sb = StringBuilder("""<div class="card">""")
-    if (files.isEmpty()) sb.append("""<p class="muted">No playlist files yet.</p>""")
+    if (files.isEmpty()) sb.append("""<p class="muted">${th("web_no_playlist_files_yet")}</p>""")
     // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
     if (files.size > 1) {
         val keep = if (sample.isEmpty()) "" else "sample=${q(sample)}"
-        sb.append("""<p class="muted"><a href="/connectors/csv?${listOf("all=1", keep).filter { it.isNotEmpty() }.joinToString("&amp;")}">Select all</a> · <a href="/connectors/csv${if (keep.isEmpty()) "" else "?$keep"}">None</a></p>""")
+        sb.append("""<p class="muted"><a href="/connectors/csv?${listOf("all=1", keep).filter { it.isNotEmpty() }.joinToString("&amp;")}">${th("transfer_select_all")}</a> · <a href="/connectors/csv${if (keep.isEmpty()) "" else "?$keep"}">${th("sched_none")}</a></p>""")
     }
     for (f in files) {
         val n = CsvCodec.parse(f.readText()).size
         val links = ExportFormat.offered().joinToString(" · ") { """<a href="/files/${q(f.name)}?format=${it.ext}" download>${it.label}</a>""" }
         sb.append(
             // The box belongs to the "bulk" form below (a form cannot hold the row's own Delete form).
-            """<div class="row"><label class="inline"><input type="checkbox" form="bulk" name="f:${h(f.name)}"${if (all) " checked" else ""} aria-label="Select ${h(f.nameWithoutExtension)}"></label>""" +
-                """<div><b>${h(f.nameWithoutExtension)}</b> <span class="muted">$n tracks</span><br><span class="muted">Download: </span>$links · <a href="/syncs/new?src=csv&amp;srcPlaylist=${q(f.nameWithoutExtension)}">Send to a service</a></div>""" +
-                Html.postButton("/files/${q(f.name)}", "Delete", "danger", fields = mapOf("action" to "delete"), confirm = "Delete ${f.nameWithoutExtension}? A sync that uses it stops finding it.") +
+            """<div class="row"><label class="inline"><input type="checkbox" form="bulk" name="f:${h(f.name)}"${if (all) " checked" else ""} aria-label="${th("web_select", h(f.nameWithoutExtension))}"></label>""" +
+                """<div><b>${h(f.nameWithoutExtension)}</b> <span class="muted">${th("web_tracks", n)}</span><br><span class="muted">${th("web_download")} </span>$links · <a href="/syncs/new?src=csv&amp;srcPlaylist=${q(f.nameWithoutExtension)}">${th("files_send_to")}</a></div>""" +
+                Html.postButton("/files/${q(f.name)}", tx("delete"), "danger", fields = mapOf("action" to "delete"), confirm = tx("web_delete_a_sync_that_uses_it", f.nameWithoutExtension)) +
                 "</div>",
         )
     }
     if (files.size > 1) sb.append(
         """<form id="bulk" method="post" action="/files/bulk" onsubmit="return event.submitter.value != 'delete' || confirm('Delete the ticked files? Syncs that use them stop finding them.')">""" +
-            """<p class="muted">With the ticked files: <select name="format" aria-label="Format">""" +
+            """<p class="muted">${th("web_with_the_ticked_files")} <select name="format" aria-label="${th("web_format")}">""" +
             ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${it.label}</option>""" } +
-            """</select> <button class="secondary" name="action" value="zip">Download as .zip</button> """ +
-            """<button class="danger" name="action" value="delete">Delete</button></p></form>""",
+            """</select> <button class="secondary" name="action" value="zip">${th("web_download_as_zip")}</button> """ +
+            """<button class="danger" name="action" value="delete">${th("delete")}</button></p></form>""",
     )
     sb.append(
-        """<p class="muted">Playlists saved inside Trackhop. A sync whose target is File writes its playlist here; a file uploaded here can be the source of a sync to any service.</p></div>
-<form method="post" action="/files" enctype="multipart/form-data" class="card"><label>Add a playlist file: CSV, M3U, PLS, XSPF, JSPF or JSON, WPL or ZPL, iTunes XML, rekordbox XML, OPML, or a text list of “Artist - Title”</label>
-<p class="muted">A file can be as big as it is: it is read a piece at a time. From a whole Apple Music/iTunes library (File › Library › Export Library) you then pick the playlists.${if (NewPipeWeb.here) " " + h(env.text("newpipe_backups")) else ""}</p>
+        """<p class="muted">${th("web_playlists_saved_inside_trackhop_a")}</p></div>
+<form method="post" action="/files" enctype="multipart/form-data" class="card"><label>${th("web_add_a_playlist_file_csv_m3u")}</label>
+<p class="muted">${th("web_a_file_can_be_as_big")}${if (NewPipeWeb.here) " " + h(env.text("newpipe_backups")) else ""}</p>
 <input type="file" name="file" required>
-<label>Names like “A - B - C” in M3U, PLS and text files</label><select name="names">${nameLayoutOptions()}</select>
-<p class="muted">Automatic reads them as Artist - Album - Title when most lines have three parts. A file already added is not changed: upload it again.</p>
-<details${if (env.store.data.settings.fileNameLayout == "CUSTOM") " open" else ""}><summary>Your own patterns</summary>
+<label>${th("web_names_like_a_b_c_in")}</label><select name="names">${nameLayoutOptions()}</select>
+<p class="muted">${th("web_automatic_reads_them_as_artist")}</p>
+<details${if (env.store.data.settings.fileNameLayout == "CUSTOM") " open" else ""}><summary>${th("web_your_own_patterns")}</summary>
 <p class="muted">Used when “Your own patterns” is chosen above. One per line, tried in order; a line none of them reads is read as usual.
 Read: <code>{artist}</code>, <code>{album}</code>, <code>{title}</code> (needed), <code>{albumartist}</code>, <code>{composer}</code>, <code>{genre}</code>, <code>{year}</code>. Skipped: any other <code>{name}</code>, such as <code>{track}</code> or <code>{disc}</code>; <code>*</code> is any text, <code>**/</code> any folders.
 <code>[ ]</code> marks an optional part (<code>\[ \]</code> are brackets), <code>/</code> goes between folders; spaces, dashes and capitals are loose; the pattern is matched against the end of the path.
 Examples: <code>{artist}/{album}/{track} {title}</code> · <code>Music/{artist}/**/{year} - {album}/[Disc {disc}/]{track} {title}</code> · <code>{artist} - {album} - {track} {title}</code> · <code>{genre}/{composer}/{album}/{track} {title}</code> · <code>{title} ({artist})</code>.
 Or a regular expression after <code>re:</code> with named groups, such as <code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.+)$</code>.</p>
 <textarea name="patterns" rows="4" spellcheck="false" style="font-family:monospace">${h(env.store.data.settings.fileNamePatterns.joinToString("\n"))}</textarea>
-<label>Try a line from your file</label><input name="sample" value="${h(sample)}" spellcheck="false">
-<p><button class="secondary" formaction="/files/try" formenctype="application/x-www-form-urlencoded" formnovalidate>Try the patterns</button></p></details>
-<p><button>Upload</button></p></form>
-<form method="post" action="/files/text" class="card"><h3>Paste a playlist</h3><label for="ptname">Name</label><input type="text" id="ptname" name="name" maxlength="120" placeholder="From the radio">
-<label for="pttext">One song per line: Artist - Title (numbers in front and a file's own patterns are understood)</label><textarea id="pttext" name="text" rows="6" required placeholder="Moderat - A New Error&#10;Bonobo - Kerala"></textarea>
-<p><button>Save as a File playlist</button></p></form>""",
+<label>${th("files_patterns_try")}</label><input name="sample" value="${h(sample)}" spellcheck="false">
+<p><button class="secondary" formaction="/files/try" formenctype="application/x-www-form-urlencoded" formnovalidate>${th("web_try_the_patterns")}</button></p></details>
+<p><button>${th("web_upload")}</button></p></form>
+<form method="post" action="/files/text" class="card"><h3>${th("web_paste_a_playlist")}</h3><label for="ptname">${th("editor_name")}</label><input type="text" id="ptname" name="name" maxlength="120" placeholder="${th("web_from_the_radio")}">
+<label for="pttext">${th("web_one_song_per_line_artist_title")}</label><textarea id="pttext" name="text" rows="6" required placeholder="Moderat - A New Error&#10;Bonobo - Kerala"></textarea>
+<p><button>${th("web_save_as_a_file_playlist")}</button></p></form>""",
     )
     if (files.isNotEmpty()) sb.append(starsCard())
     return sb.toString()
@@ -112,22 +111,22 @@ Or a regular expression after <code>re:</code> with named groups, such as <code>
  */
 private fun Web.starsCard(): String {
     val targets = LibraryStars.targets(env, Providers.connectors())
-    val head = """<div class="card"><h3>Copy stars for the whole library</h3>
-<p class="muted">Every song you rated in your files (an iTunes or Music library) gets the same stars on the server you pick. No playlist is made there. Songs the server doesn't have are listed for review, as in a sync.</p>"""
-    if (targets.isEmpty()) return head + """<p class="muted">Connect a server that takes star ratings first, such as Navidrome.</p></div>"""
-    return head + """<form method="post" action="/files/stars"><label for="starsTo">Copy the stars to</label><select id="starsTo" name="target">""" +
+    val head = """<div class="card"><h3>${th("library_stars_title")}</h3>
+<p class="muted">${th("library_stars_body")}</p>"""
+    if (targets.isEmpty()) return head + """<p class="muted">${th("library_stars_none")}</p></div>"""
+    return head + """<form method="post" action="/files/stars"><label for="starsTo">${th("library_stars_to")}</label><select id="starsTo" name="target">""" +
         targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" } +
-        """</select><label class="check"><input type="checkbox" name="computed"> Copy album-derived stars too <span class="muted">(a song you never rated takes the stars iTunes shows hollow, from its album)</span></label>
-<p><button>Copy stars</button></p></form></div>"""
+        """</select><label class="check"><input type="checkbox" name="computed"> ${th("editor_copy_computed_ratings")} <span class="muted">${th("web_a_song_you_never_rated_takes")}</span></label>
+<p><button>${th("library_stars_go")}</button></p></form></div>"""
 }
 
 /** The form of [starsCard]: the stars-only sync to the server picked, saved (the same one each time) and started. */
 internal fun Web.libraryStars(r: Web.Req) {
     val target = LibraryStars.targets(env, Providers.connectors()).firstOrNull { it.id == r.form["target"] }
-        ?: return redirect(r.ex, "/connectors/csv?err=${q("Pick a server that takes star ratings.")}")
+        ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_pick_a_server_that_takes_star"))}")
     val job = LibraryStars.job(
         env.store.job(LibraryStars.jobId(target.id)), target, r.form["computed"] == "on",
-        name = "Stars of the whole library", sourceName = "Whole library (every file)", targetName = "★ Stars only, no playlist",
+        name = tx("library_stars_sync_name"), sourceName = tx("library_stars_source"), targetName = "★ ${tx("web_stars_only_no_playlist")}",
     )
     env.store.upsertJob(job)
     runner.start(job)
@@ -137,8 +136,8 @@ internal fun Web.libraryStars(r: Web.Req) {
 /** "Paste a playlist": the text's lines as a File playlist (PlaylistFiles.parseText, with the user's own patterns). The file's name and its songs. */
 internal fun Web.importText(name: String, text: String): Pair<String, Int> {
     val tracks = PlaylistFiles.parseText(text, NamePatterns.compileAll(env.store.data.settings.fileNamePatterns))
-    if (tracks.isEmpty()) throw IllegalArgumentException("No songs found: one per line, as Artist - Title.")
-    val n = name.trim().ifEmpty { "Pasted " + java.time.LocalDateTime.now().withNano(0).withSecond(0).toString().replace('T', ' ') }
+    if (tracks.isEmpty()) throw IllegalArgumentException(tx("web_no_songs_found_one_per_line"))
+    val n = name.trim().ifEmpty { "${tx("web_pasted")} " + java.time.LocalDateTime.now().withNano(0).withSecond(0).toString().replace('T', ' ') }
     val id = LocalFilesProvider.importTracks(env, n, tracks)
     env.log("files", "pasted $id: ${tracks.size} tracks")
     return id to tracks.size
@@ -146,7 +145,7 @@ internal fun Web.importText(name: String, text: String): Pair<String, Int> {
 
 internal fun Web.pasteText(r: Web.Req) {
     val (id, n) = runCatching { importText(r.form["name"].orEmpty(), r.form["text"].orEmpty()) }.getOrElse { return redirect(r.ex, "/connectors/csv?err=${q(it.message ?: "Error")}") }
-    redirect(r.ex, "/connectors/csv?ok=${q("Saved $id: $n songs.")}")
+    redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_songs", id, n))}")
 }
 
 /** One of [csvFiles], by its exact name: nothing else in the data folder can be asked for. */
@@ -177,12 +176,12 @@ private fun Web.named(r: Web.Req, fileName: String) {
 internal fun Web.bulkFiles(r: Web.Req) {
     val names = r.form.filter { (k, v) -> k.startsWith("f:") && v.isNotEmpty() }.keys.map { it.removePrefix("f:") }.toSet()
     val files = csvFiles().filter { it.name in names }
-    if (files.isEmpty()) return redirect(r.ex, "/connectors/csv?err=${q("Tick the files first.")}")
+    if (files.isEmpty()) return redirect(r.ex, "/connectors/csv?err=${q(tx("web_tick_the_files_first"))}")
     when (r.form["action"]) {
         "delete" -> {
             files.forEach { it.delete() }
             env.log("files", "deleted ${files.size} files")
-            redirect(r.ex, "/connectors/csv?ok=${q("Deleted ${files.size} files.")}")
+            redirect(r.ex, "/connectors/csv?ok=${q(tx("web_deleted_files", files.size))}")
         }
         "zip" -> {
             val bytes = zipOf(files, ExportFormat.of(r.form["format"]))
@@ -194,9 +193,9 @@ internal fun Web.bulkFiles(r: Web.Req) {
 }
 
 internal fun Web.fileAction(r: Web.Req, name: String) {
-    val f = csvFiles().firstOrNull { it.name == name } ?: return redirect(r.ex, "/connectors/csv?err=${q("No such file.")}")
+    val f = csvFiles().firstOrNull { it.name == name } ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_no_such_file"))}")
     when (r.form["action"]) {
-        "delete" -> { f.delete(); redirect(r.ex, "/connectors/csv?ok=${q("Deleted ${f.nameWithoutExtension}.")}") }
+        "delete" -> { f.delete(); redirect(r.ex, "/connectors/csv?ok=${q(tx("web_deleted_3", f.nameWithoutExtension))}") }
         else -> redirect(r.ex, "/connectors/csv")
     }
 }
@@ -205,10 +204,10 @@ internal fun Web.fileAction(r: Web.Req, name: String) {
 private fun Web.nameLayoutOptions(): String {
     val saved = PlaylistFiles.NameLayout.of(env.store.data.settings.fileNameLayout)
     return listOf(
-        PlaylistFiles.NameLayout.AUTO to "Automatic",
-        PlaylistFiles.NameLayout.ARTIST_TITLE to "Artist - Title",
-        PlaylistFiles.NameLayout.ARTIST_ALBUM_TITLE to "Artist - Album - Title",
-        PlaylistFiles.NameLayout.CUSTOM to "Your own patterns",
+        PlaylistFiles.NameLayout.AUTO to tx("files_names_auto"),
+        PlaylistFiles.NameLayout.ARTIST_TITLE to tx("files_names_two"),
+        PlaylistFiles.NameLayout.ARTIST_ALBUM_TITLE to tx("files_names_three"),
+        PlaylistFiles.NameLayout.CUSTOM to tx("web_your_own_patterns"),
     ).joinToString("") { (v, label) -> """<option value="${v.name}"${if (v == saved) " selected" else ""}>${h(label)}</option>""" }
 }
 
@@ -218,20 +217,20 @@ internal fun Web.tryPatterns(r: Web.Req) {
     val sample = r.form["sample"].orEmpty().trim()
     val back = "/connectors/csv?sample=${q(sample)}"
     lines.forEachIndexed { i, l ->
-        NamePatterns.compile(l).exceptionOrNull()?.let { return redirect(r.ex, "$back&err=${q("Pattern on line ${i + 1}: ${it.message}")}") }
+        NamePatterns.compile(l).exceptionOrNull()?.let { return redirect(r.ex, "$back&err=${q(tx("web_pattern_on_line", i + 1, it.message))}") }
     }
     env.store.updateSettings { it.copy(fileNamePatterns = lines) }
-    if (sample.isEmpty()) return redirect(r.ex, "$back&ok=${q("Patterns saved. Write a line to try them on.")}")
+    if (sample.isEmpty()) return redirect(r.ex, "$back&ok=${q(tx("web_patterns_saved_write_a_line_to"))}")
     val read = NamePatterns.read(sample, NamePatterns.compileAll(lines))
-        ?: return redirect(r.ex, "$back&err=${q("No pattern reads this line: it would be read as usual.")}")
+        ?: return redirect(r.ex, "$back&err=${q(tx("web_no_pattern_reads_this_line_it"))}")
     // Composer, genre and year only when the pattern reads one of them (#92), as in the app.
     val more = if (read.composer.isEmpty() && read.genre.isEmpty() && read.year == 0) ""
-        else " · Composer: ${read.composer.ifEmpty { "–" }} · Genre: ${read.genre.ifEmpty { "–" }} · Year: ${if (read.year > 0) read.year else "–"}"
-    redirect(r.ex, "$back&ok=${q("Artist: ${read.artist.ifEmpty { "–" }} · Album: ${read.album.ifEmpty { "–" }} · Title: ${read.title}$more")}")
+        else " · ${tx("files_patterns_result_more", read.composer.ifEmpty { "–" }, read.genre.ifEmpty { "–" }, if (read.year > 0) read.year else "–")}"
+    redirect(r.ex, "$back&ok=${q(tx("web_artist_album_title", read.artist.ifEmpty { "–" }, read.album.ifEmpty { "–" }, read.title, more))}")
 }
 
 internal fun Web.upload(r: Web.Req) {
-    val file = r.files["file"] ?: return redirect(r.ex, "/connectors/csv?err=${q("Choose a file.")}")
+    val file = r.files["file"] ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_choose_a_file"))}")
     nameChoiceRefused(r.form)?.let { return redirect(r.ex, it) }
     redirect(r.ex, importUploaded(file.name, file.bytes.inputStream()))
 }
@@ -244,12 +243,12 @@ internal fun Web.nameChoiceRefused(form: Map<String, String>): String? {
     form["patterns"]?.let { raw ->
         val lines = raw.lines().map { it.trim() }.filter { it.isNotEmpty() }
         lines.forEachIndexed { i, l ->
-            NamePatterns.compile(l).exceptionOrNull()?.let { return "/connectors/csv?err=${q("Pattern on line ${i + 1}: ${it.message}")}" }
+            NamePatterns.compile(l).exceptionOrNull()?.let { return "/connectors/csv?err=${q(tx("web_pattern_on_line", i + 1, it.message))}" }
         }
         env.store.updateSettings { it.copy(fileNamePatterns = lines) }
     }
     form["names"]?.let { PlaylistFiles.NameLayout.of(it).name }?.let { v ->
-        if (v == "CUSTOM" && env.store.data.settings.fileNamePatterns.isEmpty()) return "/connectors/csv?err=${q("Write at least one pattern under “Your own patterns”.")}"
+        if (v == "CUSTOM" && env.store.data.settings.fileNamePatterns.isEmpty()) return "/connectors/csv?err=${q(tx("web_write_at_least_one_pattern_under"))}"
         env.store.updateSettings { it.copy(fileNameLayout = v) }
     }
     return null
@@ -264,11 +263,11 @@ internal fun Web.importUploaded(fileName: String, input: java.io.InputStream): S
     val name = fileName.substringAfterLast('/').substringAfterLast('\\')
     var leftOut = com.xlollx.songport.sync.ItunesLibrary.LeftOut()
     val n = runCatching { LocalFilesProvider.importStream(env, name, PlaylistFiles.reader(input), onLeftOut = { leftOut = it }).trackCount }
-        .getOrElse { return "/connectors/csv?err=${q("Nothing was added from $name: ${it.message ?: "could not read the file"}")}" }
-    if (n == 0) return "/connectors/csv?err=${q("No tracks found in $name.")}"
+        .getOrElse { return "/connectors/csv?err=${q("Nothing was added from $name: ${it.message ?: tx("web_could_not_read_the_file")}")}" }
+    if (n == 0) return "/connectors/csv?err=${q(tx("web_no_tracks_found_in", name))}"
     env.log("files", "imported $name: $n tracks")
     val skipped = leftOut.text()?.let { " $it" } ?: ""
-    return "/connectors/csv?ok=${q("Added $name: $n tracks.$skipped")}"
+    return "/connectors/csv?ok=${q(tx("web_added_tracks", name, n, skipped))}"
 }
 
 // ------------------------------------------------------------------ tools
@@ -330,13 +329,13 @@ private fun Web.exportTool(r: Web.Req) {
     val service = params["service"]?.let { id -> readable.firstOrNull { it.id == id } }
     val body = StringBuilder(notice(r))
     if (readable.isEmpty()) {
-        body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
-        return send(r.ex, 200, page("Export a playlist", body.toString()))
+        body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
+        return send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
     }
     if (service == null) {
         val opts = readable.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/export" class="card"><label>From</label><select name="service">$opts</select><p><button>Next</button></p></form>""")
-        return send(r.ex, 200, page("Export a playlist", body.toString()))
+        body.append("""<form method="get" action="/tools/export" class="card"><label>${th("transfer_from")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
+        return send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
     }
     val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
     lists.exceptionOrNull()?.let { body.append("""<div class="card err">${h(service.label(env))}: ${h(it.message)}</div>""") }
@@ -348,7 +347,7 @@ private fun Web.exportTool(r: Web.Req) {
             .getOrElse { return redirect(r.ex, "/tools/export?service=${q(service.id)}&err=${q(it.message ?: "Error")}") }
         if (r.method == "POST" && params["to"] == "file") {
             val id = LocalFilesProvider.importTracks(env, playlist.name, tracks)
-            return redirect(r.ex, "/connectors/csv?ok=${q("Saved ${playlist.name} into File as $id (${tracks.size} tracks).")}")
+            return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_into_file_as_tracks", playlist.name, id, tracks.size))}")
         }
         val format = ExportFormat.of(params["format"])
         return attachment(r, "${playlist.name}.${format.ext}", format.render(env, playlist.name, tracks, { service.trackUrl(env, it.id) }, com.xlollx.songport.data.FileStore.family(service.id)), format.mime)
@@ -357,9 +356,9 @@ private fun Web.exportTool(r: Web.Req) {
     val formats = ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${h(it.label)}</option>""" }
     body.append(
         """<form method="get" action="/tools/export" class="card"><input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find required>$opts</select>
-<label>Format</label><select name="format">$formats</select>
-<p><button>Download</button> <button class="secondary" name="to" value="file" formmethod="post">Save into File</button> <a class="button secondary" href="/tools/export">Back</a></p></form>""",
+<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find required>$opts</select>
+<label>${th("web_format")}</label><select name="format">$formats</select>
+<p><button>${th("bell_update_download")}</button> <button class="secondary" name="to" value="file" formmethod="post">${th("web_save_into_file")}</button> <a class="button secondary" href="/tools/export">${th("nav_back")}</a></p></form>""",
     )
-    send(r.ex, 200, page("Export a playlist", body.toString()))
+    send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
 }

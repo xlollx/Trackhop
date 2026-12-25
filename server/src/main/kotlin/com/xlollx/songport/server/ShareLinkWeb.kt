@@ -6,7 +6,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.QrCode
 import com.xlollx.songport.sync.UniversalLink
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -27,10 +26,10 @@ internal object ShareLink {
         val n = s.size + quiet * 2
         val path = StringBuilder()
         for (y in 0 until s.size) for (x in 0 until s.size) if (s[x, y]) path.append("M${x + quiet} ${y + quiet}h1v1h-1z")
-        return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $n $n" width="$px" height="$px" role="img" aria-label="QR code of the link" shape-rendering="crispEdges"><rect width="$n" height="$n" fill="#fff"/><path d="$path" fill="#000"/></svg>"""
+        return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $n $n" width="$px" height="$px" role="img" aria-label="${th("web_qr_code_of_the_link")}" shape-rendering="crispEdges"><rect width="$n" height="$n" fill="#fff"/><path d="$path" fill="#000"/></svg>"""
     }
 
-    fun parts(name: String, tracks: List<Track>) = UniversalLink.buildParts(name.ifBlank { "Playlist" }, tracks)
+    fun parts(name: String, tracks: List<Track>) = UniversalLink.buildParts(name.ifBlank { tx("editor_playlist") }, tracks)
 }
 
 /** The playlist page's "Share as a link" card. */
@@ -39,9 +38,9 @@ internal fun Web.shareLinkCard(p: MusicProvider, playlist: Playlist, tracks: Lis
     if (parts.isEmpty() || parts.first().total == 0) return ""
     val rows = parts.joinToString("") { b ->
         val qr = ShareLink.qrSvg(b.url)
-        """<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">${if (parts.size > 1) """<p class="muted">Part ${b.part} of ${b.parts}: songs ${b.first}–${b.last}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="The link" onclick="this.select()"><p><a href="${h(b.url)}" target="_blank" rel="noopener">Open it</a></p></div>${qr ?: ""}</div>"""
+        """<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">${if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><p><a href="${h(b.url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${qr ?: ""}</div>"""
     }
-    return """<details class="card" id="send"><summary><b>${h(env.text("send_title"))}</b></summary><p class="muted">${h(env.text("send_desc"))} The songs travel in the link itself, nothing is uploaded.${if (parts.first().total > parts.sumOf { it.included }) " Up to ${UniversalLink.MAX_TRACKS} songs in each." else ""}</p>$rows</details>"""
+    return """<details class="card" id="send"><summary><b>${h(env.text("send_title"))}</b></summary><p class="muted">${h(env.text("send_desc"))} ${th("web_the_songs_travel_in_the_link")}${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>$rows</details>"""
 }
 
 /** GET /services/{service}/playlists/{playlist}/link */

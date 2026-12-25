@@ -7,7 +7,6 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.FinderWords
 import com.xlollx.songport.sync.SongFinder
 import com.xlollx.songport.sync.TrackLinks
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -50,7 +49,7 @@ internal object SongFinderServer {
     /** The song [id] as a playlist's copy has it, or why there is none. */
     fun song(env: ServerEnv, service: String?, playlist: String?, id: String?, position: Int): Track =
         SongFinder.entry(env, service.orEmpty(), playlist.orEmpty(), id.orEmpty(), position)
-            ?: throw IllegalArgumentException("That song is not in what Trackhop has read of that playlist: look for it again.")
+            ?: throw IllegalArgumentException(tx("web_that_song_is_not_in_what"))
 }
 
 /** GET/POST /tools/where. */
