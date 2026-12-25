@@ -10,6 +10,8 @@ import com.xlollx.songport.providers.Offer
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.PlaylistNotices.Kind
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -193,5 +195,22 @@ class SongAnswersTest {
         cli("news", "mine", entry(Kind.SWAPPED)!!.id, "hit").let { assertEquals(it.second, 0, it.first); assertTrue(it.second, "back in its place" in it.second) }
         assertEquals(0, cli("news", "fine", entry(Kind.GONE)!!.id).first)
         assertEquals(emptyList<Any>(), PlaylistNotices.entries(env))
+    }
+
+    @Test fun theAnswersThroughAnAssistant() {
+        noted()
+        fun ask(tool: String, vararg given: Pair<String, String>) =
+            Mcp.run(Cli.Client(base, Api.newToken(env)), Mcp.callFor(tool, JsonObject(given.associate { (k, v) -> k to JsonPrimitive(v) })))
+        val swap = entry(Kind.SWAPPED)!!.id; val went = entry(Kind.GONE)!!.id
+        // The tool that lists gives what the one that answers asks for.
+        ask("list_playlist_news").let { (ok, said) -> assertTrue(said, ok); for (id in listOf(swap, went, "mine", "gone")) assertTrue("$id in $said", "\"$id\"" in said) }
+        assertTrue("another word is refused before anything is asked", runCatching { ask("answer_playlist_news", "answer" to "yes", "notice" to swap, "song" to "mine") }.exceptionOrNull() is Cli.Failure)
+        assertFalse("no such song", ask("answer_playlist_news", "answer" to "fine", "notice" to swap, "song" to "nope").first)
+        assertEquals("nothing touched so far", listOf("a", "live", "gone", "z"), ids())
+        ask("answer_playlist_news", "answer" to "mine", "notice" to swap, "song" to "mine").let { (ok, said) -> assertTrue(said, ok) }
+        assertEquals(listOf("a", "mine", "gone", "z"), ids())
+        ask("answer_playlist_news", "answer" to "fine", "notice" to went, "song" to "gone").let { (ok, said) -> assertTrue(said, ok) }
+        assertEquals(emptyList<Any>(), PlaylistNotices.entries(env))
+        assertFalse("a key that only reads does not answer", Scopes.allowsTool(setOf(Scopes.READ), "answer_playlist_news"))
     }
 }
