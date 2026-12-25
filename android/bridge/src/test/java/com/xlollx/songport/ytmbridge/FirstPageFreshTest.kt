@@ -1,6 +1,7 @@
 package com.xlollx.songport.ytmbridge
 
 import android.app.Application
+import android.content.pm.PackageInfo
 import android.os.Bundle
 import okhttp3.mockwebserver.MockResponse
 import org.junit.After
@@ -14,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -97,5 +99,37 @@ class FirstPageFreshTest {
         assertEquals(451, page(0).getInt("total"))
         assertEquals(2, fetches())
         assertNotEquals(first.getInt("listing"), page(400).getInt("listing"))
+    }
+
+    private fun trackhop(versionCode: Int) = shadowOf(app.packageManager).installPackage(PackageInfo().apply {
+        packageName = "com.xlollx.songport"
+        @Suppress("DEPRECATION")
+        this.versionCode = versionCode
+    })
+
+    /**
+     * A Trackhop before 2.5.0 does not look at `listing`: another read, 15 seconds or more after the fetch,
+     * does not fetch the playlist again under one still paging, which would get pages of two fetches.
+     */
+    @Test fun aTrackhopThatDoesNotKnowTheMarkerGetsItsPagesOfOneFetch() {
+        trackhop(208)
+        songs = 450
+        val first = page(0)
+        songs = 451
+        now += 60_000
+        assertEquals("the other read is served the same fetch, as before 1.15.7", 450, page(0).getInt("total"))
+        assertEquals(first.getInt("listing"), page(400).getInt("listing"))
+        assertEquals(1, fetches())
+        now += 60_000
+        assertEquals("two minutes on it is fetched again", 451, page(0).getInt("total"))
+    }
+
+    @Test fun aTrackhopThatKnowsItGetsAFreshRead() {
+        trackhop(209)
+        songs = 22
+        page(0)
+        songs = 23
+        now += 15_000
+        assertEquals(23, page(0).getInt("total"))
     }
 }

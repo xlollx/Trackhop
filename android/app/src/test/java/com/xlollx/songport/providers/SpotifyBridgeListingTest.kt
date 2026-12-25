@@ -1,0 +1,58 @@
+package com.xlollx.songport.providers
+
+import com.xlollx.songport.data.FileStore
+import com.xlollx.songport.data.TokenVault
+import com.xlollx.songport.platform.AuthMode
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.platform.KeyValues
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.io.File
+
+/**
+ * A Spotify playlist read through the connectors in pages: when another read fetched it again between two
+ * pages, this one starts over, and forgets the songs and the person's own files of the pages it had.
+ */
+class SpotifyBridgeListingTest {
+    /** Nothing of the platform is touched here. */
+    private object NoEnv : Env {
+        override val dataDir: File get() = error("not in this test")
+        override val store: FileStore get() = error("not in this test")
+        override val tokens: TokenVault get() = error("not in this test")
+        override val redirectUri = ""
+        override fun text(name: String, vararg args: Any) = name
+        override fun log(tag: String, message: String) {}
+        override fun startAuth(provider: MusicProvider, mode: AuthMode) {}
+        override fun keyValues(name: String): KeyValues = error("not in this test")
+        override fun squareJpeg(raw: ByteArray, minSide: Int, maxSide: Int, maxBytes: Int): ByteArray? = null
+    }
+
+    private fun answer(vararg values: Pair<String, Any>) = object : BridgePlugin.Answer {
+        val m = mapOf(*values)
+        override fun has(key: String) = key in m
+        override fun string(key: String) = m[key] as? String
+        override fun int(key: String) = m[key] as? Int
+        override fun bool(key: String) = m[key] as? Boolean
+    }
+
+    private fun song(n: Int) = """[{"id":"s$n","title":"Song $n","artists":["Band"],"album":"Album","durationMs":200000}]"""
+    private fun file(title: String) = """[{"uri":"spotify:local:Band:Album:$title:200","title":"$title","artists":["Band"],"album":"Album","durationMs":200000,"before":0}]"""
+
+    @Test fun aListingThatStartsOverForgetsItsFiles() = runBlocking {
+        val asked = ArrayList<Int>()
+        // The second page is of another fetch (2): from there on every page is of that one.
+        val pages = ArrayDeque(listOf(
+            answer("listing" to 1, "json" to song(1), "ownFiles" to file("Demo"), "next" to 400),
+            answer("listing" to 2, "json" to song(2), "ownFiles" to file("Other")),
+            answer("listing" to 2, "json" to song(1), "ownFiles" to file("Demo"), "next" to 400),
+            answer("listing" to 2, "json" to song(2), "ownFiles" to file("Other")),
+        ))
+        val spotify = SpotifyBridgeProvider().apply {
+            tracksPage = { _, id, extras -> assertEquals("PL", id); asked += extras["offset"] as Int; pages.removeFirst() }
+        }
+        assertEquals(listOf("s1", "s2"), spotify.tracks(NoEnv, "PL").map { it.id })
+        assertEquals(listOf(0, 400, 0, 400), asked)
+        assertEquals("each file once", listOf("Demo", "Other"), spotify.ownFiles("PL").map { it.track.title })
+    }
+}
