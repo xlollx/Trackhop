@@ -143,6 +143,8 @@ class ChromeFlowTest : FlowTest() {
     @Test
     fun darkModeFollowsThePhoneAndEveryTabStillWorks() {
         night(true)
+        // Some real phones (a Galaxy S20 with Android 10) take no notice of the command: nothing to follow there. The emulator must.
+        if (android.os.Build.HARDWARE != "ranchu") org.junit.Assume.assumeTrue("this phone stays light", dark(app))
         store.updateSettings { it.copy(themeMode = "SYSTEM") }
         seedJobs(2)
         launch(tabIntent(MainActivity.TAB_SYNCS))
