@@ -97,18 +97,23 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist =
         io(ctx, "spotify.playlistInfo", playlistId) { j -> toPlaylist(j) ?: Playlist(playlistId, playlistId) }
 
+    /** One page of a playlist from the connectors, by its call's values; a test answers in their place (an app unit test has no real Bundle). */
+    internal var tracksPage: (ctx: Env, playlistId: String, extras: Map<String, Any>) -> BridgePlugin.Answer = { ctx, playlistId, extras ->
+        BridgePlugin.answer(call(ctx, "spotify.tracks", playlistId, BridgePlugin.bundleOf(extras)))
+    }
+
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = withContext(Dispatchers.IO) {
         val out = ArrayList<Track>()
         val files = ArrayList<OwnFile>()
         val same = BridgePlugin.OneListing()
         var offset: Int? = 0
         while (offset != null) {
-            val b = call(ctx, "spotify.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh() && !same.restarted))
-            if (same.changed(offset!!, b)) { out.clear(); files.clear(); offset = 0; continue }
-            if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = BridgePlugin.likedCount(b)
-            files += BridgePlugin.ownFiles(b.getString("ownFiles"))
-            out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
-            offset = if (b.containsKey("next")) b.getInt("next") else null
+            val a = tracksPage(ctx, playlistId, BridgePlugin.pageValues(offset!!, MusicProvider.readsFresh() && !same.restarted))
+            if (same.changed(offset!!, a.int(BridgePlugin.LISTING))) { out.clear(); files.clear(); offset = 0; continue }
+            if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = a.int("likedTotal")?.let { BridgePlugin.likedCount(it, a.string("likedSkipped")) }
+            files += BridgePlugin.ownFiles(a.string("ownFiles"))
+            out += parseJson(a.string("json") ?: "[]").arr.mapNotNull { toTrack(it) }
+            offset = a.int("next")
         }
         ownFiles[playlistId] = files
         out
