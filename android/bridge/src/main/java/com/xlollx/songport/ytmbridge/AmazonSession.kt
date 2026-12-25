@@ -19,7 +19,7 @@ object AmazonSession {
         cached ?: open(ctx.applicationContext).also { cached = it }
     }
 
-    private fun open(ctx: Context): SharedPreferences = PlainFallback.open(ctx, "amazon_session", "amazon") {
+    private fun open(ctx: Context): SharedPreferences = PlainFallback.open(ctx, FILE, "amazon") {
         val key = MasterKey.Builder(ctx, "amazonbridge_master").setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
         EncryptedSharedPreferences.create(
             ctx, "amazon_session", key,
@@ -56,6 +56,7 @@ object AmazonSession {
         ctx.applicationContext.getSharedPreferences(REGION, Context.MODE_PRIVATE).edit().putString(LAST_DOMAIN, domain).apply()
     }
 
+    private const val FILE = "amazon_session"
     private const val REGION = "amazon_region"
     private const val LAST_DOMAIN = "last_domain"
 
@@ -107,6 +108,7 @@ object AmazonSession {
      */
     internal fun restore(ctx: Context, values: Map<String, Any?>) {
         turn.next { prefs(ctx).edit().clear().commit() }
+        PlainFallback.signedOut(ctx, FILE, "amazon")
         AmazonClient.forgetConfig()
         AmazonBridge.forget()
         wipeCookies()
@@ -116,6 +118,7 @@ object AmazonSession {
     /** Forgets the session here and the Amazon cookies in the WebView. */
     fun clear(ctx: Context) {
         turn.next { prefs(ctx).edit().clear().apply() }
+        PlainFallback.signedOut(ctx, FILE, "amazon")
         AmazonClient.forgetConfig()
         AmazonBridge.forget()
         val n = wipeCookies()

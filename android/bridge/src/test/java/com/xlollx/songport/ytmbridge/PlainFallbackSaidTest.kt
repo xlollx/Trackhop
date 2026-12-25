@@ -7,6 +7,7 @@ import android.os.Bundle
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -82,6 +83,34 @@ class PlainFallbackSaidTest {
             }
         }
         assertStillPlain("failstest", openedAfterAFailure("failstest", fails))
+    }
+
+    /**
+     * The secure storage does not open and holds a sign-in from before; the person signs in again (kept
+     * unencrypted) and signs out. When it opens at a later start, the older sign-in must not come back.
+     */
+    @Test fun aSignOutIsNotUndoneByTheOlderEncryptedSession() {
+        for (s in SessionTransfer.SERVICES + "tunefind") {
+            val file = SessionTransfer.fileOf(s, "")
+            val before = { app.getSharedPreferences(file, Context.MODE_PRIVATE) }
+            before().edit().putString("cookies", "older=1").commit()
+            val status = if (s == "ytm") "status" else "$s.status"
+            assertTrue(s, plain(status))
+            BridgeCore.call(app, status.replace("status", "disconnect"), null, null)
+            assertNull(s, PlainFallback.open(app, file, "test", before).getString("cookies", null))
+            assertFalse(s, PlainFallback.inUse(file))
+        }
+    }
+
+    /** A session tried and refused is no sign-out: the older one, in the storage that did not open, stays. */
+    @Test fun aRefusedTryLeavesTheOlderEncryptedSession() {
+        val s = WebSession("refusedtry", listOf("example.com"))
+        val before = { app.getSharedPreferences("refusedtry_session", Context.MODE_PRIVATE) }
+        before().edit().putString("cookies", "older=1").commit()
+        val kept = s.snapshot(app)
+        s.makeRoom(app)
+        s.takeBack(app, s.signIn(app, "tried=1"), kept, cookiesToo = true)
+        assertEquals("older=1", PlainFallback.open(app, "refusedtry_session", "test", before).getString("cookies", null))
     }
 
     @Test fun otherCallsAreLeftAsTheyAre() = assertFalse(plain("net.status"))

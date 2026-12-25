@@ -80,4 +80,15 @@ class TokenStoreFallbackTest {
         assertEquals(listOf("commit", "commit"), prefs.how)
         assertNull(prefs.saved["spotify"])
     }
+
+    /** Signed out while the secure storage did not open: the older sign-in in it does not come back when it opens again. */
+    @Test fun aSignOutWhileUnencryptedTakesTheOlderSignInAwayToo() {
+        val plain = NotingPrefs()
+        val encrypted = NotingPrefs().apply { saved["spotify"] = "older"; saved["tidal"] = "kept" }
+        TokenStore.write(plain, "spotify", "newer")
+        TokenStore.write(plain, "deezer", "new")
+        TokenStore.signOut(plain, "spotify", plain = true)
+        TokenStore.moveStrings(plain, encrypted)
+        assertEquals(mapOf("tidal" to "kept", "deezer" to "new"), encrypted.saved)
+    }
 }
