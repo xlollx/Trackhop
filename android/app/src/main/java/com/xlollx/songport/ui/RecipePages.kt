@@ -37,11 +37,11 @@ import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.RulesProvider
-import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.RuleInput
 import com.xlollx.songport.sync.RuleList
 import com.xlollx.songport.sync.RuleRecipes
+import com.xlollx.songport.sync.SearchText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -71,8 +71,7 @@ internal fun foundAmong(all: List<Playlist>, service: String?): List<Playlist> {
     var typed by rememberSaveable(service) { mutableStateOf("") }
     if (all.size < FIND_FROM) return all
     OutlinedTextField(typed, { typed = it }, Modifier.fillMaxWidth().testTag("lists_find"), singleLine = true, label = { Text(stringResource(R.string.library_search)) }, leadingIcon = { Icon(Icons.Filled.Search, null) })
-    fun plain(s: String) = Matcher.stripDiacritics(s).lowercase().trim()
-    return remember(all, typed) { plain(typed).let { q -> if (q.isEmpty()) all else all.filter { q in plain(it.name) } } }
+    return remember(all, typed) { SearchText.filter(all, typed) { it.name } }
 }
 
 /** What a recipe does, or why it cannot be used here and, where this phone has one, the way that can. */

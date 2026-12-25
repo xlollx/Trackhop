@@ -31,7 +31,7 @@ internal object SongFile {
     )
 
     /** Of another version of this file: it is written again at the next reading. */
-    private const val VERSION = 1
+    private const val VERSION = 2
     private const val HEAD_MAX = 8 * 1024
     private const val LINE = '\n'.code.toByte()
     private const val TAB = '\t'
@@ -129,7 +129,7 @@ internal object SongFile {
     // ------------------------------------------------------------------ the words
 
     /**
-     * A song's words as they are looked for: lower case, no accents, no apostrophes, punctuation as spaces,
+     * A song's words as they are looked for: as every search has them ([SearchText]), no apostrophes, punctuation as spaces,
      * one space before each. Written with punctuation inside ("AC/DC", "P!nk"), a word is there whole too.
      */
     fun words(title: String, artists: List<String>, album: String): String {
@@ -150,7 +150,7 @@ internal object SongFile {
 
     private fun fold(s: String, out: StringBuilder, whole: Boolean = true) {
         // Taking the accents apart costs most of the time there is, and most names have none.
-        val text = if (s.all { it.code < 128 }) s else Matcher.stripDiacritics(s)
+        val text = if (s.all { it.code < 128 }) s else SearchText.fold(s)
         var open = false
         // Where the word being written began, whether punctuation split it, and it without that.
         val joined = StringBuilder()

@@ -69,6 +69,13 @@ class KeptMergeTest {
         assertEquals("the same songs as the preview", target(), KeptMerge.songs(listOf(svc.lists["radar"]!!, svc.lists["found"]!!)).map { it.id.drop(1).toInt() })
     }
 
+    /** "Several playlists in one" (the ready-made rules) and Merge's "Keep it up to date" are two ways into the same playlist by rules. */
+    @Test fun theReadyMadeOneFillsInTheSameRules() {
+        val merged = make().let { RulesProvider.list(env, it.source.playlistId!!)!! }
+        val made = runBlocking { RuleRecipes.rules(env, RuleRecipes.Recipe(RuleRecipes.Kind.TOGETHER), merged.from, "other") }
+        assertEquals(merged.copy(id = "", name = ""), made.copy(id = "", name = ""))
+    }
+
     /** Every song of last week leaves and nobody is asked: that is what these playlists do. */
     @Test fun theNextWeekItHoldsThatWeeksSongs() {
         make(); run()

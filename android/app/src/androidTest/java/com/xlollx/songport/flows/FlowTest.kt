@@ -99,6 +99,8 @@ abstract class FlowTest {
         FakeWorld.install()
         File(app.filesDir, "csv").deleteRecursively()
         com.xlollx.songport.ai.AiClient.clear(app)
+        // The support sheet's state lives in the process too: a test that opened it and ended would leave it over the next one.
+        instr.runOnMainSync { com.xlollx.songport.ui.SupportChooser.open = false }
         // The poster's choices (QR, layout, art) start from their defaults in every test.
         app.getSharedPreferences("poster", Context.MODE_PRIVATE).edit().clear().commit()
         // A key begun in the test before and never saved.

@@ -84,10 +84,14 @@ class SongFinderTest {
         note(one, "p", t("1", "Don't Stop Me Now", "Queen"), t("2", "Déjà Vu", "Beyoncé"), t("3", "Back in Black", "AC/DC"), t("4", "夜に駆ける", "YOASOBI"), t("5", "So What", "P!nk", album = "Funhouse"))
         for ((typed, id) in listOf("dont stop queen" to "1", "queen don’t" to "1", "deja beyonce" to "2", "BEYONCÉ déjà" to "2", "acdc black" to "3", "ac dc" to "3", "夜に" to "4", "yoasobi" to "4", "funhouse" to "5", "so wha" to "5"))
             assertEquals(typed, listOf(id), search(typed).songs.flatMap { it.places }.map { it.track.id })
+        // Letters that no accent makes: found as they are typed without their key, here as in every other search (SearchText).
+        note(one, "letters", t("6", "Straße", "Søren Łuk"), t("7", "Işık", "Çağ"), t("8", "ﾛﾏﾝｽ", "Đura"))
+        for ((typed, id) in listOf("strasse" to "6", "STRASSE luk" to "6", "soren" to "6", "isik" to "7", "ışık çağ" to "7", "ロマンス" to "8", "ろまんす" to "8", "dura" to "8"))
+            assertEquals(typed, listOf(id), search(typed).songs.flatMap { it.places }.map { it.track.id })
         assertTrue("the middle of a word is another word", search("ueen").songs.isEmpty())
         assertTrue("one letter would be the whole library", search("s").songs.isEmpty())
         assertTrue(search("  ").songs.isEmpty())
-        assertEquals("still says where it would look", 1, search("").lists)
+        assertEquals("still says where it would look", 2, search("").lists)
     }
 
     @Test fun aLetterWrongStillFindsItButOnlyWhenNothingElseDoes() {
