@@ -67,9 +67,11 @@ class SoundCloudBridgeProvider(slot: String = "") : SoundCloudAccountProvider(sl
     override suspend fun accountTracks(ctx: Env, playlistId: String): List<Track> {
         return withContext(Dispatchers.IO) {
             val out = ArrayList<Track>()
+            val same = BridgePlugin.OneListing()
             var offset: Int? = 0
             while (offset != null) {
-                val b = call(ctx, "soundcloud.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh()))
+                val b = call(ctx, "soundcloud.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh() && !same.restarted))
+                if (same.changed(offset!!, b)) { out.clear(); offset = 0; continue }
                 if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = BridgePlugin.likedCount(b)
                 out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
                 offset = if (b.containsKey("next")) b.getInt("next") else null

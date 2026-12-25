@@ -8,6 +8,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.Offer
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -36,6 +37,16 @@ class OwnFilesTest {
         val files = HashMap<String, MutableList<OwnFile>>()
         val added = ArrayList<String>()
         val removed = ArrayList<String>()
+        /** Whether it says of one song if it still has it ([GoneSongs]), and the ids it was asked about. */
+        var looksUp = false
+        val asked = ArrayList<String>()
+        override suspend fun offer(ctx: Env, trackId: String): Offer? {
+            if (!looksUp) return super.offer(ctx, trackId)
+            asked += trackId
+            // As Spotify answers an id that is none of its catalogue: an error, which would end the lookups of the others too.
+            if (OwnFiles.isOwn(trackId)) throw ProviderException("Invalid base62 id", code = 400)
+            return if (catalogue.any { it.id == trackId }) Offer.PLAYABLE else Offer.UNAVAILABLE
+        }
         override fun ownFiles(playlistId: String): List<OwnFile> = files[playlistId].orEmpty()
         override suspend fun playlists(ctx: Env): List<Playlist> = lists.map { (id, t) -> Playlist(id, id, t.size + files[id].orEmpty().size) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { OwnFiles.refuse(tracks, displayName); added += tracks.map { it.id }; super.addTracks(ctx, playlistId, tracks) }
@@ -401,6 +412,26 @@ class OwnFilesTest {
         assertEquals(1, run("ab").removed)
         assertEquals(1, run("ba").removed)
         assertEquals(10, listA.size)
+    }
+
+    /** 2.5.0 asks the service about each song that left; a file is nothing it knows of, and stays by its own rule beside the one it withdrew. */
+    @Test fun inAPairTheServiceIsAskedAboutItsSongsAndNeverAboutAFile() = runBlocking {
+        a.looksUp = true
+        filesA += file("demo"); filesA += file("loop")
+        pair(removals = true)
+        run("ab"); run("ba")
+        // The user takes one song out, the service withdraws another, and both files are gone.
+        listA.removeAll { it.id == "a-3" || it.id == "a-4" }
+        a.catalogue.removeAll { it.id == "a-4" }
+        filesA.clear()
+        val r = run("ab")
+        assertEquals("only the song the user took out", 1, r.removed)
+        assertEquals(setOf("a-3", "a-4"), a.asked.toSet())
+        repeat(2) { assertEquals(0, run("ab").removed); run("ba") }
+        assertFalse(listB.any { it.id == "b-3" })
+        for (stays in listOf("b-4", "b-demo", "b-loop")) assertTrue(stays, listB.any { it.id == stays })
+        assertTrue("never asked about a file: ${a.asked}", a.asked.none(OwnFiles::isOwn))
+        assertEquals(emptyList<String>(), a.added)
     }
 
     @Test fun inAPairASongRemovedElsewhereLeavesTheFileAndIsNotAddedAgain() = runBlocking {

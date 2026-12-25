@@ -60,8 +60,9 @@ object BridgeCore {
         if (method == SessionTransfer.EXPORT || method == SessionTransfer.IMPORT) return SessionTransfer.call(ctx, method, extras)
         // "Start over": the disconnect, then the sites' stored data too (see [WebReset]).
         if (method.endsWith(".reset")) return runCatching { reset(ctx, method, arg, extras, slot) }.getOrElse { err(it.message ?: it.javaClass.simpleName) }
-        // A listing asked for fresh (the poster made again from scratch): the one kept for it goes first.
-        if (arg != null && extras?.getBoolean("fresh") == true && extras.getInt("offset") == 0) dropListing(method, arg, slot)
+        // A read of a listing begins: the one kept for it goes first when it is asked for fresh (the poster
+        // made again from scratch), and when it is not of a moment ago ([ListCache.startRead]).
+        if (arg != null && (extras?.getInt("offset") ?: 0) == 0) listings(method)?.let { if (extras?.getBoolean("fresh") == true) it.invalidate(ck(slot, arg)) else it.startRead(ck(slot, arg)) }
         return try {
             val client = YtmClient(ctx, slot)
             val ytm = Session.forSlot(slot)
@@ -114,7 +115,7 @@ object BridgeCore {
                         putString("json", json.encodeToString(page))
                         putInt("total", all.size)
                         if (offset + PAGE < all.size) putInt("next", offset + PAGE)
-                    }
+                    }.withListing(all)
                 }
                 // The entries holding some tracks (a removal needs their set ids): from the listing read a
                 // moment ago when there is one, otherwise read only until they have all turned up.
@@ -268,7 +269,7 @@ object BridgeCore {
                         putString("json", json.encodeToString(page))
                         putInt("total", all.size)
                         if (offset + PAGE < all.size) putInt("next", offset + PAGE)
-                    }.withCount(all, offset)
+                    }.withListing(all).withCount(all, offset)
                 }
                 "spotify.find" -> {
                     val id = arg ?: return err("missing playlist id")
@@ -414,7 +415,7 @@ object BridgeCore {
                 "deezer.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = deezerCache.get(ck(slot, id)) { val c = DeezerWebClient(ctx, slot); if (id == LIKED) counted(c.liked()) else c.playlistTracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
                 }
                 "deezer.search" -> ok(json.encodeToString(DeezerWebClient(ctx, slot).search(arg ?: "", extras?.getString("isrc"))))
                 "deezer.track" -> ok(json.encodeToString(DeezerWebClient(ctx, slot).track(arg ?: return err("missing track id"))))
@@ -467,7 +468,7 @@ object BridgeCore {
                 "anghami.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = anghamiCache.get(ck(slot, id)) { val c = AnghamiWebClient(ctx, slot); if (id == LIKED) counted(c.likedCounted()) else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
                 }
                 "anghami.search" -> ok(json.encodeToString(AnghamiWebClient(ctx, slot).search(arg ?: "")))
                 "anghami.create" -> ok(json.encodeToString(AnghamiWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist")))
@@ -498,7 +499,7 @@ object BridgeCore {
                     val id = arg ?: return err("missing playlist id")
                     val offset = extras?.getInt("offset") ?: 0
                     val all = qobuzCache.get(ck(slot, id)) { val c = QobuzWebClient(ctx, slot); if (id == LIKED) c.favourites().let { Counted(it.tracks, it.total, it.skipped) } else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(offset).take(PAGE)), all.size, offset).withCount(all, offset)
+                    paged(json.encodeToString(all.drop(offset).take(PAGE)), all, offset).withCount(all, offset)
                 }
                 // A favourite gone from the list, looked up by id (track/get): "offer" is "playable",
                 // "unavailable" or "unknown"; a failure says Qobuz's HTTP status as "status" where it has one.
@@ -553,7 +554,7 @@ object BridgeCore {
                 "tunefind.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = tunefindCache.get(ck(slot, id)) { val c = TunefindWebClient(ctx, slot); if (id == "following") c.newSongs() else c.favourites() }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0)
                 }
                 // ---- Gaana web session: the site's API with its user token; the favourite songs as "__liked__".
                 "gaana.status" -> Bundle().apply {
@@ -567,7 +568,7 @@ object BridgeCore {
                 "gaana.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = gaanaCache.get(ck(slot, id)) { val c = GaanaWebClient(ctx, slot); if (id == LIKED) c.liked() else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0)
                 }
                 "gaana.search" -> ok(json.encodeToString(GaanaWebClient(ctx, slot).search(arg ?: "", extras?.getString("isrc"))))
                 "gaana.create" -> ok(json.encodeToString(GaanaWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist", extras?.getBoolean("public") ?: false)))
@@ -597,7 +598,7 @@ object BridgeCore {
                 "audiomack.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = audiomackCache.get(ck(slot, id)) { val c = AudiomackWebClient(ctx, slot); if (id == LIKED) c.liked() else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0)
                 }
                 "audiomack.search" -> ok(json.encodeToString(AudiomackWebClient(ctx, slot).search(arg ?: "")))
                 "audiomack.create" -> ok(json.encodeToString(AudiomackWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist", extras?.getBoolean("public") ?: false)))
@@ -683,7 +684,7 @@ object BridgeCore {
                     val id = arg ?: return err("missing playlist id")
                     val offset = extras?.getInt("offset") ?: 0
                     val all = soundCloudCache.get(id) { val c = SoundCloudWebClient(ctx); if (id == LIKED) c.likedCounted().let { Counted(it.tracks, it.total, it.skipped) } else c.tracks(id) }
-                    paged(kotlinx.serialization.json.JsonArray(all.drop(offset).take(PAGE)).toString(), all.size, offset).withCount(all, offset)
+                    paged(kotlinx.serialization.json.JsonArray(all.drop(offset).take(PAGE)).toString(), all, offset).withCount(all, offset)
                 }
                 "soundcloud.search" -> ok(kotlinx.serialization.json.JsonArray(SoundCloudWebClient(ctx).search(arg ?: "")).toString())
                 "soundcloud.create" -> ok(json.encodeToString(SoundCloudWebClient(ctx).createPlaylist(extras?.getString("name") ?: "Playlist", extras?.getString("description") ?: "")))
@@ -758,19 +759,18 @@ object BridgeCore {
 
     private const val LIKED = "__liked__"
 
-    /** Drops the listing kept for [id] by [method]'s connector (a `tracks` read), so the next page 0 reads it again. */
-    private fun dropListing(method: String, id: String, slot: String) {
-        when (method) {
-            "tracks" -> invalidate(id, slot)
-            "spotify.tracks" -> invalidateSpotify(id, slot)
-            "deezer.tracks" -> deezerCache.invalidate(ck(slot, id))
-            "anghami.tracks" -> anghamiCache.invalidate(ck(slot, id))
-            "qobuz.tracks" -> qobuzCache.invalidate(ck(slot, id))
-            "gaana.tracks" -> gaanaCache.invalidate(ck(slot, id))
-            "audiomack.tracks" -> audiomackCache.invalidate(ck(slot, id))
-            "tunefind.tracks" -> tunefindCache.invalidate(ck(slot, id))
-            "soundcloud.tracks" -> soundCloudCache.invalidate(id)
-        }
+    /** The listings kept by [method]'s connector, when it is a `tracks` read; null for any other method. */
+    private fun listings(method: String): ListCache<*>? = when (method) {
+        "tracks" -> ytmCache
+        "spotify.tracks" -> spotifyCache
+        "deezer.tracks" -> deezerCache
+        "anghami.tracks" -> anghamiCache
+        "qobuz.tracks" -> qobuzCache
+        "gaana.tracks" -> gaanaCache
+        "audiomack.tracks" -> audiomackCache
+        "tunefind.tracks" -> tunefindCache
+        "soundcloud.tracks" -> soundCloudCache
+        else -> null
     }
 
     private val deezerCache = ListCache<TrackDto>()
@@ -815,11 +815,18 @@ object BridgeCore {
         paged(json.encodeToString(tracks.drop(offset).take(PAGE)), tracks.size, offset).withCount(Counted(tracks, null, emptyList(), files), offset)
 
     /** One page of a listing, as the `tracks` methods answer: the page, the total, and where the next one starts. */
-    private fun paged(pageJson: String, total: Int, offset: Int) = Bundle().apply {
+    private fun paged(pageJson: String, all: List<*>, offset: Int) = Bundle().apply {
         putString("json", pageJson)
-        putInt("total", total)
-        if (offset + PAGE < total) putInt("next", offset + PAGE)
-    }
+        putInt("total", all.size)
+        if (offset + PAGE < all.size) putInt("next", offset + PAGE)
+    }.withListing(all)
+
+    /**
+     * Which fetch the page is of (`listing`, the same number on every page of one): another read may
+     * have fetched the playlist again between two pages, and Trackhop then starts its read again rather
+     * than put two listings together. An older Trackhop ignores it.
+     */
+    private fun Bundle.withListing(all: List<*>): Bundle = apply { putInt("listing", System.identityHashCode(all)) }
 
     /**
      * One keep-alive ([service] the log tag): not [connected], nothing is done; otherwise [probe],

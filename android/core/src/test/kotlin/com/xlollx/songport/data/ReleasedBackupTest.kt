@@ -97,7 +97,7 @@ class ReleasedBackupTest {
         // the memory of one device, not in the file. 2.4.6 leaves them out and removes as it always did.
         "data.StoreData.listingGaps", "data.PairState.held", "data.PairState.unseen",
         // The songs a multi sync's playlist counts and hides (2.5.0), in the same memory: 2.4.6 removes nothing while there are any.
-        "data.PairState.hidden",
+        "data.PairState.hidden", "data.PairState.lost",
         // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
         "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
         // The songs ticked "got it", the sentences written, the total of added songs, the app's language, a server's look (2.6.0): 2.4.6 asks for them again, as it did.

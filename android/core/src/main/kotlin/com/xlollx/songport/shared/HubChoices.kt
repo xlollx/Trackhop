@@ -1,0 +1,112 @@
+package com.xlollx.songport.shared
+
+import com.xlollx.songport.data.FileStore
+import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.sync.DecisionKind
+import com.xlollx.songport.sync.Named
+import com.xlollx.songport.sync.ReviewDecision
+
+/**
+ * What the user chose about a song is kept by the song's id on the service it came from. A member of
+ * a multi sync gets its songs from the group's list, under the list's own ids: what was settled
+ * while the same playlist had a sync of its own was never asked, and the songs were searched as new.
+ * Here a choice made for the same song of another playlist of the group, towards the member's
+ * service, counts for the list's song too, unless the member has one of its own.
+ */
+internal object HubChoices {
+    /** A match kept under [from], the key of the song on another playlist of the group. */
+    private class Known(val from: String, val track: String?, val decision: ReviewDecision?)
+
+    /** What one playlist of the group knows of a song: a match, or (null) that it is to be left out. */
+    private class Answer(val match: Known?)
+
+    /**
+     * Before [job], from a multi sync's list, matches [tracks] to its service ([dstKey]): the matches
+     * chosen or saved for the same songs of the group's other playlists are written under the list's
+     * ids, where everything after looks for them. Answers the ids of the songs ignored there. Those are
+     * not written: one the target has already stays, and taking the ignore back where it was made is enough.
+     *
+     * The order is the one of any sync: the member's own choice, a choice of the user elsewhere, the
+     * member's saved match, one saved elsewhere, a search. A song the member already has a match for is never left out.
+     */
+    fun take(env: Env, job: SyncJob, tracks: List<Track>, dstKey: String): Set<String> {
+        if (!Nway.isHub(env, job.source)) return emptySet()
+        val group = SharedGroups.group(env, job.source.playlistId.orEmpty()) ?: return emptySet()
+        val store = env.store
+        val d = store.data
+        val all = Nway.members(d.jobs, group.id)
+        val source = Nway.source(group, all)
+        // The playlist the others copy from first: the sync that the member had was most likely from there.
+        val others = all.filter { it.down.id != job.id }.sortedBy { if (it === source) 0 else 1 }.map { it.playlist.provider to idsOn(d, it) }
+        val own = { t: Track -> FileStore.cacheKey(SharedProvider.ID, t.id, dstKey) }
+        val left = HashSet<String>()
+        val taken = LinkedHashMap<String, Known>()
+        for (t in tracks) {
+            val key = own(t)
+            val mine = store.cachedMatch(SharedProvider.ID, t.id, dstKey)
+            // Chosen here, or a match with no mark of the engine: the member's own word.
+            if (store.hasDecision(SharedProvider.ID, t.id, dstKey) || (mine != null && store.autoRevision(key) == null)) continue
+            val answers = others.mapNotNull { (service, ids) -> ids[t.id]?.let { answer(store, service, it, dstKey) } }
+            val best = answers.firstOrNull { it.match == null || it.match.decision != null } ?: answers.firstOrNull() ?: continue
+            val match = best.match
+            when {
+                match == null -> if (mine == null) left += t.id
+                mine == null || (match.decision != null && match.track != null) ->
+                    taken[key] = Known(match.from, match.track, match.decision?.let { c -> c.copy(source = Named.of(t) ?: c.source) })
+            }
+        }
+        if (taken.isNotEmpty()) store.takeOver(taken.mapValues { (_, k) -> FileStore.TakenOver(k.track, d.autoMatches[k.from], k.decision) })
+        if (taken.isNotEmpty() || left.isNotEmpty())
+            env.log("engine", "${job.name}: settled before for the same songs on the group's other playlists: ${taken.size} matches taken, ${left.size} songs ignored")
+        return left
+    }
+
+    /** What is known of a song that is [ids] on [service] (a playlist may hold it twice): a song matched under one of them is there, whatever was said of the other. */
+    private fun answer(store: FileStore, service: String, ids: Collection<String>, dstKey: String): Answer? {
+        val (ignored, open) = ids.partition { store.isIgnored(service, it, dstKey) }
+        val known = open.mapNotNull { id ->
+            val key = FileStore.cacheKey(service, id, dstKey)
+            val choice = store.data.reviewDecisions[key]?.takeIf { it.kind != DecisionKind.IGNORE }
+            val track = store.cachedMatch(service, id, dstKey)
+            if (track == null && choice == null) null else Known(key, track, choice)
+        }
+        val match = known.filter { it.decision != null }.maxByOrNull { it.decision!!.at } ?: known.firstOrNull()
+        return if (match != null) Answer(match) else if (ignored.isNotEmpty()) Answer(null) else null
+    }
+
+    /**
+     * The list's ids -> the ids of the same songs on [m]'s playlist: from their common state, or, for a
+     * main member that has none yet (a run that stopped half way), from the matches that brought its songs to the list.
+     */
+    private fun idsOn(d: StoreData, m: Nway.Member): Map<String, List<String>> {
+        val hub = FileStore.sideKey(SharedProvider.ID, m.down.source.playlistId)
+        val state = FileStore.pairState(d, m.down)
+        if (state != null) return state.links.entries.groupBy({ if (state.a == hub) it.key else it.value }, { if (state.a == hub) it.value else it.key })
+        if (!m.main) return emptyMap()
+        val prefix = FileStore.family(m.playlist.provider) + ":"
+        val suffix = ">" + SharedProvider.ID
+        return d.matchCache.entries.filter { (k, _) -> k.startsWith(prefix) && k.endsWith(suffix) && k.length > prefix.length + suffix.length }
+            .groupBy({ it.value }, { it.key.substring(prefix.length, it.key.length - suffix.length) })
+    }
+
+    /**
+     * [d] with what the ordinary syncs between two playlists of the group [groupId] keep on themselves
+     * alone, the songs ignored in them, kept for their two services too, where [take] finds it: the
+     * multi sync does their work from now on, and such a sync is usually deleted. Not a song that has a
+     * match between the two services: another sync uses it.
+     */
+    fun handedOver(d: StoreData, groupId: String): StoreData {
+        fun side(p: String, id: String?) = FileStore.family(p) to id
+        val members = Nway.members(d.jobs, groupId).mapTo(HashSet()) { side(it.playlist.provider, it.playlist.playlistId) }
+        val keys = d.jobs.filter { j ->
+            j.ignoredSourceIds.isNotEmpty() && side(j.source.provider, j.source.playlistId) in members && side(j.target.provider, j.target.playlistId) in members
+        }.flatMap { j ->
+            val to = FileStore.matchTarget(j.target.provider, j.target.playlistId)
+            j.ignoredSourceIds.filter { "${j.source.provider}:$it>$to" !in d.matchCache }.map { FileStore.cacheKey(j.source.provider, it, to) }
+        }.filter { it !in d.ignoredTracks && it !in d.matchCache && d.reviewDecisions[it]?.let { c -> c.kind != DecisionKind.IGNORE } != true }
+        return if (keys.isEmpty()) d else d.copy(ignoredTracks = d.ignoredTracks + keys)
+    }
+}

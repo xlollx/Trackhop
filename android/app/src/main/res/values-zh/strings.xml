@@ -5472,4 +5472,8 @@
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
     <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
     <string name="server_handover_own_files">此同步也包含你自己的文件，而你的 Trackhop 服务器版本低于 2.6.0：它会从 %1$s 移除由这些文件带来的歌曲。因此此同步保留在这部手机上。请更新服务器，然后再次移交。</string>
+    <string name="whats_new_holidays">Trackhop 祝你节日快乐</string>
+    <string name="whats_new_25_kept_title">让歌单保持一致时更安全</string>
+    <string name="whats_new_25_kept_body">当你自己的服务器，或能够确认这一点的服务，不再有某首歌曲时，Trackhop 不再把它从你的其他歌单中移除：同步会告诉你，由你在预览中决定。同步刚结束时所做的更改，下一次同步就能看到。还有许多修复：离开五分钟后，应用锁会再次要求验证；登录失败时会说明该怎么做。</string>
+    <string name="note_gone_from_service">未移除：%1$d 首。%2$s 已经没有这些歌，或者无法确认是否还有，所以可能不是你移除的。它们会留在你的其他播放列表里。要在那里也移除，请打开预览并确认。</string>
 </resources>
