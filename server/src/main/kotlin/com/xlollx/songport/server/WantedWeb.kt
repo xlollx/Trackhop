@@ -186,7 +186,7 @@ internal fun Web.wantedPage(r: Web.Req) {
         ticked > 0 -> """<a href="${h(link(showAll = true))}">${th("web_show_ticked_ones_too", ticked)}</a>"""
         else -> """<span class="muted">${th("web_show_ticked_ones_too_0_nothing")}</span>"""
     })
-    body.append("""</p><p class="muted">${th("web_download")} ${WANTED_FORMATS.joinToString(" · ") { (f, label) -> """<a href="${h(link(format = f.name.lowercase()))}" download>$label</a>""" }}</p>""")
+    body.append("""</p><p class="muted">${th("web_download")} ${WANTED_FORMATS.joinToString(" · ") { (f, label) -> """<a href="${h(link(format = f.name.lowercase()))}" download>${h(label)}</a>""" }}</p>""")
     if (env.may(Permissions.FOLDERS)) body.append("""<p><a href="#folder"><b>${th("wanted_folder_pointer")}</b></a> <span class="muted">· ${th("web_the_list_can_be_saved_automatically")}</span></p>""")
     Api.listKey(env)?.takeIf { env.may(Permissions.API) }?.let { key ->
         body.append("""<p class="muted">${th("web_lidarr_settings_import_lists_custom", h(env.baseUrl.trimEnd('/')), key)}</p>""")
@@ -215,10 +215,10 @@ internal fun Web.wantedPage(r: Web.Req) {
         val bits = listOfNotNull(
             w.album.takeIf { withAlbum && it.isNotBlank() }?.let { h(it) },
             w.durationMs.takeIf { it > 0 }?.let { "%d:%02d".format(it / 60_000, it / 1000 % 60) },
-            w.isrc?.let { tx("web_isrc", h(it)) },
+            w.isrc?.let { th("web_isrc", h(it)) },
             w.recordingMbid?.let { """<a href="https://musicbrainz.org/recording/$it">MusicBrainz</a>""" },
-            tx("web_from_4", h(services), from),
-            tx("stats_card_since", Instant.ofEpochMilli(w.firstSeen).atZone(zone).toLocalDate()),
+            th("web_from_4", h(services), from),
+            th("stats_card_since", Instant.ofEpochMilli(w.firstSeen).atZone(zone).toLocalDate()),
             buy(WantedBuy.bandcamp(w), WantedBuy.qobuz(w, loc)).takeIf { withBuy },
         )
         return """<label class="check"><input type="checkbox" form="wanted" name="id" value="${h(w.id)}"${if (w.got) " disabled" else if (ticked(w)) " checked" else ""}> <span><b>${h(w.artistLine)}</b> — ${h(w.title)}${if (w.got) " ✓" else ""}<br><span class="muted">${bits.joinToString(" · ")}</span></span></label>"""
@@ -285,12 +285,12 @@ internal fun Web.notFoundPage(r: Web.Req) {
     val opts = """<option value="">${th("web_all_services", all)}</option>""" + services.joinToString("") { (id, n) -> """<option value="${h(id)}"${if (id == on) " selected" else ""}>${h(label(id))} ($n)</option>""" }
     body.append("""<form method="get" action="/tools/notfound" class="row"><label>${th("not_found_missing_on")} <select name="on">$opts</select></label> <button class="secondary">${th("web_stats_show")}</button></form>""")
     fun link(format: String) = "/tools/notfound?" + listOfNotNull(on.takeIf { it.isNotEmpty() }?.let { "on=${q(it)}" }, "format=$format").joinToString("&")
-    body.append("""<p class="muted">${th("web_download")} ${WANTED_FORMATS.joinToString(" · ") { (f, l) -> """<a href="${h(link(f.name.lowercase()))}" download>$l</a>""" }}</p>""")
+    body.append("""<p class="muted">${th("web_download")} ${WANTED_FORMATS.joinToString(" · ") { (f, l) -> """<a href="${h(link(f.name.lowercase()))}" download>${h(l)}</a>""" }}</p>""")
     val name = if (on.isEmpty()) tx("web_stats_chart_not_found") else tx("to_fix_not_found_on", label(on))
     body.append("""<form method="post" action="/tools/notfound" class="row"><input type="hidden" name="on" value="${h(on)}"><label>${th("not_found_save_playlist")} <input name="name" value="${h(name)}" required maxlength="200"></label> <button>${th("web_lidarr_save")}</button></form></div>""")
     body.append("""<div class="card"><p>${th("web_tracks_3", list.size)}</p>""")
     list.forEach { w ->
-        val bits = listOfNotNull(w.album.takeIf { it.isNotBlank() }?.let { h(it) }, tx("web_from_2", w.syncs.joinToString(", ") { h(it.syncName) }))
+        val bits = listOfNotNull(w.album.takeIf { it.isNotBlank() }?.let { h(it) }, th("web_from_2", w.syncs.joinToString(", ") { h(it.syncName) }))
         body.append("""<p><b>${h(w.artistLine)}</b> — ${h(w.title)}<br><span class="muted">${bits.joinToString(" · ")}</span></p>""")
     }
     body.append("</div>")

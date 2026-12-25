@@ -227,8 +227,8 @@ private fun Web.previewHtml(service: MusicProvider, found: List<SyncedLyrics.Pro
     sb.append("<ul>")
     found.take(SHOWN).forEach { p ->
         val kind = when (p.kind) {
-            SyncedLyrics.Kind.SYNCED -> "synced"
-            SyncedLyrics.Kind.PLAIN -> "plain"
+            SyncedLyrics.Kind.SYNCED -> th("tools_lyrics_kind_synced")
+            SyncedLyrics.Kind.PLAIN -> th("tools_lyrics_kind_plain")
             SyncedLyrics.Kind.NONE -> """<span class="muted">${th("stat_not_found")}</span>"""
             SyncedLyrics.Kind.ERROR -> """<span class="muted">${th("tools_lyrics_kind_error")}</span>"""
         }

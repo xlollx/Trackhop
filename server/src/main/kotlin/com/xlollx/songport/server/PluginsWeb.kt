@@ -369,7 +369,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
                     p.delisted -> tx("web_taken_out_of_the_list_off")
                     !policy.allows(p) -> tx("web_not_in_the_plugin_list_off")
                     p.restored -> tx("web_restored_from_a_backup_off_until")
-                    !p.enabled -> "off"
+                    !p.enabled -> tx("web_word_off")
                     else -> null
                 },
                 tx("web_an_update_waits_for_you").takeIf { p.pending != null },

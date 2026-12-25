@@ -15,17 +15,20 @@ import com.xlollx.songport.sync.PlaylistFiles
  * any format Trackhop reads, download one as CSV, M3U, XSPF, JSPF, WPL/ZPL or plain text, delete one, and
  * export any service's playlist the same way.
  */
-internal enum class ExportFormat(val label: String, val ext: String, val mime: String) {
+internal enum class ExportFormat(private val named: String?, val ext: String, val mime: String) {
     CSV("CSV", "csv", "text/csv"),
     M3U("M3U", "m3u", "audio/x-mpegurl"),
     XSPF("XSPF", "xspf", "application/xspf+xml"),
     JSPF("JSPF (ListenBrainz)", "jspf", "application/json"),
     WPL("WPL (Windows Media Player)", "wpl", "application/vnd.ms-wpl"),
     ZPL("ZPL (Zune)", "zpl", "application/vnd.ms-wpl"),
-    TEXT(tx("format_text"), "txt", "text/plain"),
-    SOUNDIIZ(tx("format_soundiiz"), "json", "application/json"),
-    OPML(tx("format_opml"), "opml", "text/x-opml"),
+    TEXT(null, "txt", "text/plain"),
+    SOUNDIIZ(null, "json", "application/json"),
+    OPML(null, "opml", "text/x-opml"),
     ;
+
+    /** Asked each time: the name of a format is in the language of the page that shows it. */
+    val label: String get() = named ?: tx("format_${name.lowercase()}")
 
     /** [link]: each track's page on its service (#150), for a service's playlist; File playlists have none. */
     fun encode(name: String, tracks: List<Track>, link: (Track) -> String? = { null }, from: String? = null): String = when (this) {
@@ -64,7 +67,7 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
     }
     for (f in files) {
         val n = CsvCodec.parse(f.readText()).size
-        val links = ExportFormat.offered().joinToString(" · ") { """<a href="/files/${q(f.name)}?format=${it.ext}" download>${it.label}</a>""" }
+        val links = ExportFormat.offered().joinToString(" · ") { """<a href="/files/${q(f.name)}?format=${it.ext}" download>${h(it.label)}</a>""" }
         sb.append(
             // The box belongs to the "bulk" form below (a form cannot hold the row's own Delete form).
             """<div class="row"><label class="inline"><input type="checkbox" form="bulk" name="f:${h(f.name)}"${if (all) " checked" else ""} aria-label="${th("web_select", h(f.nameWithoutExtension))}"></label>""" +
@@ -76,7 +79,7 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
     if (files.size > 1) sb.append(
         """<form id="bulk" method="post" action="/files/bulk" onsubmit="return event.submitter.value != 'delete' || confirm('${h(Html.js(tx("web_delete_ticked_files")))}')">""" +
             """<p class="muted">${th("web_with_the_ticked_files")} <select name="format" aria-label="${th("web_format")}">""" +
-            ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${it.label}</option>""" } +
+            ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${h(it.label)}</option>""" } +
             """</select> <button class="secondary" name="action" value="zip">${th("web_download_as_zip")}</button> """ +
             """<button class="danger" name="action" value="delete">${th("delete")}</button></p></form>""",
     )

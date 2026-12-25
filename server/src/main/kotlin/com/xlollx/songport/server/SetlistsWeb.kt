@@ -213,7 +213,7 @@ private fun setlistsHtml(playlist: String, r: Setlists.Result): String = buildSt
             var encore = 0
             s.songs.forEach { song ->
                 if (song.encore != encore) { encore = song.encore; if (encore > 0) append("""</ol><p class="muted">${th("setlists_encore")}</p><ol>""") }
-                val cover = song.by?.let { " ${tx("web_cover", h(it))}" }.orEmpty()
+                val cover = song.by?.let { " ${th("web_cover", h(it))}" }.orEmpty()
                 if (song.tape) append("""<li class="muted">${h(song.title)}$cover · ${th("setlists_tape")}</li>""") else append("""<li>${h(song.title)}$cover</li>""")
             }
             append("</ol><p>")
@@ -233,7 +233,7 @@ internal fun Web.setlistfmKeyCard(): String {
     val state = when {
         own -> tx("web_your_own_key_is_saved")
         Setlists.key(env) != null -> tx("web_using_the_key_given_to_this_2")
-        else -> tx("web_no_key_tools_setlists_needs_one")
+        else -> th("web_no_key_tools_setlists_needs_one")
     }
     return """<form method="post" action="/settings" class="card" id="setlistfm"><input type="hidden" name="action" value="setlistfm"><h3>${th("setlists_key_title")}</h3>
 <p class="muted">${th("web_for_tools_setlists_and_setlist_fm", state)}</p>

@@ -945,7 +945,7 @@
     <string name="web_taken_off_syncs_add_it_again">뺐습니다: %1$s. 원본에 있으면 동기화가 다시 추가합니다.</string>
     <string name="web_already_on_the_list">이미 목록에 있습니다.</string>
     <plurals name="web_added_syncs_no_longer_add_them"><item quantity="other">%1$s 등록. 동기화가 더 이상 추가하지 않습니다.</item></plurals>
-    <string name="web_artist_artist_title">아티스트 아티스트 - 제목</string>
+    <string name="web_artist_artist_title">아티스트\n아티스트 - 제목</string>
     <string name="web_one_per_line_an_artist_blocks">한 줄에 하나씩: 아티스트만 쓰면 모든 곡(피처링 포함)을, \'아티스트 - 제목\'은 한 곡을 막습니다.</string>
     <string name="web_choose_a_kind_of_channel">채널 종류를 고르세요.</string>
     <string name="web_not_saved">저장하지 않았습니다.</string>
@@ -2130,7 +2130,6 @@
     <string name="web_roast_spicy">맵게</string>
     <string name="web_roast_savage">가차 없이</string>
     <string name="web_tick_all">모두 선택</string>
-    <string name="web_the_station_directory_is_not_answering">방송국 목록(radio-browser.info)이 지금 응답하지 않습니다. 잠시 뒤 다시 하거나 아래에 방송국의 스트림 주소를 붙여넣으세요.</string>
     <string name="web_for_safety_this_needs_trackhops_own">안전을 위해 Trackhop의 창에서 해야 합니다. 이 컴퓨터의 다른 사람과 프로그램도 이 페이지를 열 수 있기 때문입니다. 아이콘(또는 트레이의 Trackhop 열기)으로 열어 그곳에서 다시 하세요.</string>
     <string name="web_restored_from_a_backup_it_comes">백업에서 복원: 할 수 있는 일을 읽고 허용하면 켜집니다. ID로 찾으세요(설정 › 웹 플러그인, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">이 토큰으로 기다리는 것이 없습니다. 플러그인을 다시 찾으세요.</string>
@@ -2178,4 +2177,6 @@
     <string name="web_recipe_reset">처음부터 시작</string>
     <string name="web_recipe_reset_about">설정을 저장한 뒤 Trackhop 데이터 폴더의 모든 것(동기화, 설정, 로그인, 파일, 로그)을 삭제하고 Trackhop을 멈춥니다. 같은 컴퓨터(127.0.0.1, 프록시 불가)에서, 한 사람용 Trackhop일 때만 받아들입니다.</string>
     <string name="web_recipe_reset_warning">되돌릴 수 없습니다. 저장한 파일을 보관하세요. 동기화는 되살릴 수 있지만(도구 › 백업 및 복원) 로그인은 안 됩니다.</string>
+    <string name="web_chat_placeholder">123456789 또는 @channel</string>
+    <string name="web_listening">듣는 중…</string>
 </resources>

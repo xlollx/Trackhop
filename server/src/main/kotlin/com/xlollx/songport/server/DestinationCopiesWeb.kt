@@ -76,7 +76,7 @@ internal fun Web.destinationCopiesPage(r: Web.Req, rest: List<String>) {
         body.append("""<form method="post" action="/tools/copies" class="card"><label>${h(env.text("dest_copies_keep"))}</label><select name="keep">$opts</select><p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
         if (copies.isEmpty()) body.append("""<div class="card">${h(env.text("dest_copies_none"))}</div>""")
         copies.forEach { c ->
-            body.append("""<div class="card"><div class="row"><div><b>${h(c.service)}</b> · ${Html.date(c.takenAt)}<br><span class="muted">${h(env.text("dest_copy_row_desc", c.reason, c.lists, c.tracks))}</span></div>""")
+            body.append("""<div class="card"><div class="row"><div><b>${h(c.service)}</b> · ${h(Html.date(c.takenAt))}<br><span class="muted">${h(env.text("dest_copy_row_desc", c.reason, c.lists, c.tracks))}</span></div>""")
             body.append("""<div class="actions"><a class="button" href="/tools/copies/${q(c.id)}">${h(env.text("dest_restore_action"))}…</a> ${Html.postButton("/tools/copies/${q(c.id)}", env.text("dest_restore_delete"), "secondary", fields = mapOf("action" to "delete"), confirm = env.text("dest_restore_delete") + "?")}</div></div></div>""")
         }
         return send(r.ex, 200, page(env.text("dest_copies_section"), body.toString()))

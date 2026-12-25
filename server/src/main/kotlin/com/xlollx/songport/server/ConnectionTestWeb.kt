@@ -26,7 +26,7 @@ internal object ConnectionTest {
     private fun words(e: Throwable) = e.message ?: e.javaClass.simpleName
 
     suspend fun run(env: Env, p: MusicProvider): List<Step> = listOf(
-        runCatching { p.accountName(env) }.fold({ Step(tx("shared_ntfy_signin_on"), true, it?.let { n -> tx("web_as_2", n) } ?: "yes") }, { Step(tx("shared_ntfy_signin_on"), false, words(it)) }),
+        runCatching { p.accountName(env) }.fold({ Step(tx("shared_ntfy_signin_on"), true, it?.let { n -> tx("web_as_2", n) } ?: tx("wanted_where_yes")) }, { Step(tx("shared_ntfy_signin_on"), false, words(it)) }),
         runCatching { p.playlists(env) }.fold({ Step(tx("web_playlists_read"), true, tx("hopback_filter_title", it.size)) }, { Step(tx("web_playlists_read"), false, words(it)) }),
         runCatching { p.search(env, SAMPLE) }.fold({ r -> Step(tx("files_search"), r.isNotEmpty(), r.firstOrNull()?.toString() ?: tx("web_it_answered_but_found_nothing_for")) }, { Step(tx("files_search"), false, words(it)) }),
     )

@@ -54,7 +54,7 @@ ${if (found.hosts.isEmpty()) """<p>${th("web_then_connect_the_same_spotify", """
         )
         return send(r.ex, 200, page(tx("web_new_shazam_sync_2"), body.toString()))
     }
-    val count = if (shazam.trackCount >= 0) " (${shazam.trackCount} ${if (shazam.trackCount == 1) "track" else "tracks"})" else ""
+    val count = if (shazam.trackCount >= 0) " (${thp("card_tracks", shazam.trackCount, shazam.trackCount)})" else ""
     body.append("""<div class="card"><p>${th("web_your_shazams_on", SHAZAM_ICON, h(shazam.name), h(src.label(env)), count)}</p></div>""")
     val dst = r.query["dst"]?.let { Providers.byId(it) }?.takeIf { it.canWrite }
     if (dst == null) {

@@ -105,7 +105,7 @@ private fun channelForm(c: Notify.Channel?, kind: Notify.Kind): String = buildSt
             val kept = if (v.isNotEmpty()) tx("web_kept_leave_empty_to_keep_it", Notify.mask(v)) else f.placeholder
             append("""<label>${h(f.said(kind))}</label><input type="password" name="f_${f.key}" autocomplete="off" placeholder="${h(kept)}">""")
         } else {
-            append("""<label>${h(f.said(kind))}</label><input type="text"${if (f.number) " inputmode=\"numeric\"" else ""} name="f_${f.key}" value="${h(v.ifEmpty { if (c == null) f.default else "" })}" placeholder="${h(f.placeholder)}">""")
+            append("""<label>${h(f.said(kind))}</label><input type="text"${if (f.number) " inputmode=\"numeric\"" else ""} name="f_${f.key}" value="${h(v.ifEmpty { if (c == null) f.default else "" })}" placeholder="${h(if (f.key == "chat") said(f.placeholder, "web_chat_placeholder") else f.placeholder)}">""")
         }
     }
     append("<label>${th("web_send_a_message_when")}</label>")

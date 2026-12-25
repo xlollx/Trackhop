@@ -80,15 +80,15 @@ internal fun Web.myRecordsPage(r: Web.Req) {
             }}</ul></div>""")
         }
     }
-    fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>$text</a>"""
+    fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>${h(text)}</a>"""
     val c = Discogs.keptCollection(env)
     val w = Discogs.keptWantlist(env)
-    body.append("""<p class="chips">${chip("${th("myrecords_tab_collection")}${c?.let { " (${it.items.size})" } ?: ""}", !wants, back)}${chip("${th("myrecords_tab_wantlist")}${w?.let { " (${it.items.size})" } ?: ""}", wants, "$back?kind=wantlist")}</p>""")
+    body.append("""<p class="chips">${chip("${tx("myrecords_tab_collection")}${c?.let { " (${it.items.size})" } ?: ""}", !wants, back)}${chip("${tx("myrecords_tab_wantlist")}${w?.let { " (${it.items.size})" } ?: ""}", wants, "$back?kind=wantlist")}</p>""")
     val refresh = Html.postButton(back, if ((if (wants) w else c) == null) tx("web_read_it_from_discogs") else tx("web_read_it_again"), "secondary", if (wants) mapOf("kind" to "wantlist") else emptyMap())
     if (!wants) {
         if (c == null) body.append("""<div class="card"><p>${th("web_your_discogs_collection_with_what_2")}</p>$refresh</div>""")
         else {
-            body.append("""<div class="card"><p>${th("web_records", h(c.user), c.items.size)}${c.value?.let { v -> " · ${th("web_worth_to_median", h(v.minimum), h(v.maximum), h(v.median))}" } ?: ""}. <span class="muted">${th("web_read", Html.date(c.at))}</span></p>
+            body.append("""<div class="card"><p>${th("web_records", h(c.user), c.items.size)}${c.value?.let { v -> " · ${th("web_worth_to_median", h(v.minimum), h(v.maximum), h(v.median))}" } ?: ""}. <span class="muted">${th("web_read", h(Html.date(c.at)))}</span></p>
 <div class="actions">$refresh ${Html.postButton(back, tx("web_make_a_playlist_of_their_songs"), "secondary", mapOf("action" to "playlist"))}</div>
 <form method="post" action="${h(back)}"><input type="hidden" name="action" value="remove-ask"><ul>${c.items.take(500).joinToString("") { i ->
                 """<li><label><input type="checkbox" name="pick" value="${i.id}:${i.instance}:${i.folder}"${if (i.instance > 0) "" else " disabled"}> <a href="${h(i.url)}" target="_blank" rel="noopener">${h(i.title)}</a></label> <span class="muted">· ${h(i.artist)}${i.year?.let { " · $it" } ?: ""}</span></li>"""
@@ -96,7 +96,7 @@ internal fun Web.myRecordsPage(r: Web.Req) {
         }
     } else {
         if (w == null) body.append("""<div class="card"><p>${th("web_your_discogs_wantlist_with_the")}</p>$refresh</div>""")
-        else body.append("""<div class="card"><p>${th("web_wanted", h(w.user), w.items.size)} <span class="muted">${th("web_read", Html.date(w.at))}</span></p>$refresh
+        else body.append("""<div class="card"><p>${th("web_wanted", h(w.user), w.items.size)} <span class="muted">${th("web_read", h(Html.date(w.at)))}</span></p>$refresh
 <form method="post" action="${h(back)}"><input type="hidden" name="action" value="remove-ask"><input type="hidden" name="kind" value="wantlist"><ul>${w.items.take(500).joinToString("") { i ->
             val market = w.markets[i.id.toString()]?.let { m -> " · ${th("web_for_sale", m.forSale)}" + (m.lowest?.let { p -> " ${th("web_from_3", "%.2f".format(p), h(m.currency.orEmpty()))}" } ?: "") } ?: ""
             """<li><label><input type="checkbox" name="pick" value="${i.id}"> <a href="${h(i.url)}" target="_blank" rel="noopener">${h(i.title)}</a></label> <span class="muted">· ${h(i.artist)}${i.year?.let { " · $it" } ?: ""}$market</span></li>"""

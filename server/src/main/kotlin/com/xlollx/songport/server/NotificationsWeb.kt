@@ -67,7 +67,7 @@ internal fun Web.notificationHistoryPage(r: Web.Req) {
         history.settle()
         return redirect(r.ex, "/notifications")
     }
-    com.xlollx.songport.notify.Greetings.post(history)
+    com.xlollx.songport.notify.Greetings.post(history) { greetingSaid(it) }
     history.settle()
     val list = history.entries.value
     val body = StringBuilder()
@@ -108,7 +108,7 @@ internal fun Web.apiNotifyHistory(method: String, rest: List<String>, body: () -
     val history = NotifyHistory.of(env)
     when {
         rest.size == 2 && method == "GET" -> {
-            com.xlollx.songport.notify.Greetings.post(history)
+            com.xlollx.songport.notify.Greetings.post(history) { greetingSaid(it) }
             history.settle()
             val l = history.entries.value
             json(200, buildJsonObject { put("unread", NotifyHistory.unread(l)); put("entries", JsonArray(l.map { NotifyPages.json(it) })) })
@@ -182,3 +182,7 @@ internal class CliNotifications(private val c: CliCommands) {
         }
     }
 }
+
+/** The season's greeting in the language of who opens the bell first (the bell keeps it as it was said). */
+private fun greetingSaid(k: com.xlollx.songport.notify.Greetings.Kind) =
+    said(k.english, if (k == com.xlollx.songport.notify.Greetings.Kind.HOLIDAYS) "greeting_holidays" else "greeting_new_year")

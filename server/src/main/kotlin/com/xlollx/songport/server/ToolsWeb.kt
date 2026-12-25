@@ -54,7 +54,7 @@ internal fun Web.interruptedCard(m: RunMarks.Mark, back: String = "/tools"): Str
     val sync = m.kind == RunMarks.SYNC
     val retry = if (sync) Html.postButton("/syncs/${q(m.id)}/run", tx("web_retry"))
         else """<a class="button" href="${h(m.back.ifEmpty { "/tools" })}">${th("web_retry")}</a>"""
-    return """<div class="card err" role="alert"><p><b>${th("web_interrupted")}</b>: ${h(Tasks.shown(m.title))}${if (m.at > 0) """ <span class="muted">${th("web_started", Html.date(m.at))}</span>""" else ""}</p>
+    return """<div class="card err" role="alert"><p><b>${th("web_interrupted")}</b>: ${h(Tasks.shown(m.title))}${if (m.at > 0) """ <span class="muted">${th("web_started", h(Html.date(m.at)))}</span>""" else ""}</p>
 <p class="muted">${if (sync) th("web_trackhop_was_stopped_or_restarted") else th("web_trackhop_was_stopped_or_restarted_2")}</p>
 <div class="actions">$retry ${Html.postButton("/tools/interrupted", tx("notice_dismiss"), "secondary", mapOf("kind" to m.kind, "id" to m.id, "back" to back))}</div></div>"""
 }
@@ -127,7 +127,7 @@ private fun Web.backupTool(r: Web.Req) {
     val services = Backups.services(env)
     body.append("""<h2>${th("backup_playlists_section")}</h2><div class="card"><p class="muted">${th("web_saves_every_playlist_and_the", LocalFilesProvider.KEEP_VERSIONS)}</p>""")
     val last = Backups.lastRun(env)
-    body.append("""<p class="muted">${th("backup_last_run", Html.date(last))}</p>""")
+    body.append("""<p class="muted">${th("backup_last_run", h(Html.date(last)))}</p>""")
     if (services.isEmpty()) body.append("""<p>${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</p>""")
     else {
         body.append("""<div class="actions">${Html.postButton("/tools/backup", tx("web_back_up_all_playlists_now_services", services.size))}""")
@@ -137,7 +137,7 @@ private fun Web.backupTool(r: Web.Req) {
     body.append("</div>")
     val copies = com.xlollx.songport.sync.DestinationCopies.list(env)
     body.append("""<h2>${h(env.text("dest_copies_section"))}</h2><div class="card"><p class="muted">${h(env.text("dest_copies_desc", com.xlollx.songport.sync.DestinationCopies.BIG_CHANGES))}</p><p><a href="/tools/copies">${h(env.text("dest_copies_section"))} (${copies.size})</a></p></div>""")
-    val schedules = BACKUP_SCHEDULES.joinToString("") { s -> """<option value="${s.name}"${if (s == settings.backupSchedule) " selected" else ""}>${scheduleLabel(s)}</option>""" }
+    val schedules = BACKUP_SCHEDULES.joinToString("") { s -> """<option value="${s.name}"${if (s == settings.backupSchedule) " selected" else ""}>${h(scheduleLabel(s))}</option>""" }
     body.append(
         """<h2 id="automatic">${th("backup_auto_section")}</h2><form method="post" action="/tools/backup" class="card"><input type="hidden" name="action" value="settings">
 <p class="muted">${th("web_on_the_schedule_every_connected")}</p>
@@ -308,7 +308,7 @@ private fun Web.unplayableTool(r: Web.Req) {
     if (fixes.isNotEmpty()) {
         body.append("<h2>${th("web_last_fixes")}</h2>")
         fixes.forEach { fix ->
-            body.append("""<div class="card row"><div><b>${h(fix.playlistName)}</b><br><span class="muted">${Html.date(fix.at)} · ${th("web_entries", fix.swaps.size)}</span></div>""" +
+            body.append("""<div class="card row"><div><b>${h(fix.playlistName)}</b><br><span class="muted">${h(Html.date(fix.at))} · ${th("web_entries", fix.swaps.size)}</span></div>""" +
                 Html.postButton("/tools/unplayable", tx("unplayable_undo"), "secondary", fields = mapOf("service" to service.id, "action" to "undo", "playlist" to fix.playlistId), confirm = tx("web_put_the_entries_back_as_they", fix.swaps.size)) + "</div>")
         }
     }

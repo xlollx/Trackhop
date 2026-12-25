@@ -125,7 +125,9 @@ class PhoneLookTest {
                     val r = cdp.call("Runtime.evaluate", jsonOf("expression" to code, "returnByValue" to true, "awaitPromise" to true), session)
                     (r.obj("result")?.get("value") as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: throw AssertionError("$r")
                 }
+                cdp.call("Network.enable", jsonOf(), session)
                 val open = { path: String, w: Int, h: Int, touch: Boolean ->
+                    cdp.call("Network.setExtraHTTPHeaders", jsonOf("headers" to jsonOf("Accept-Language" to (f.language ?: "en"))), session)
                     cdp.call("Emulation.setDeviceMetricsOverride", jsonOf("width" to w, "height" to h, "deviceScaleFactor" to 1, "mobile" to touch), session)
                     cdp.call("Emulation.setTouchEmulationEnabled", jsonOf("enabled" to touch), session)
                     cdp.call("Page.navigate", jsonOf("url" to f.base + path), session)
@@ -150,10 +152,21 @@ if(!tab){const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBo
 if(document.querySelector('.top').getBoundingClientRect().height)out.push('the wide header shows');
 scrollTo(0,document.documentElement.scrollHeight);const over=bar?t:null;
 if(over&&!$side){const top=over.getBoundingClientRect().top;for(const e of document.querySelectorAll('main button,main a.button:not(.fab),main input:not([type=hidden]),main select')){if(e.closest('details:not([open])')||e.matches('.sr'))continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>top)out.push('under the bar at the end: '+(e.textContent||e.name))}}
+if(document.documentElement.lang!=='${f.language ?: "en"}')out.push('in '+document.documentElement.lang);
+// A word that does not fit its button, chip or place in the bar.
+for(const e of document.querySelectorAll('button,a.button,a.chip,.badge,.tabs a span')){const r=e.getBoundingClientRect(),s=getComputedStyle(e);if(r.width<2||e.matches('.rb'))continue;let p=e.parentElement;while(p&&getComputedStyle(p).overflowX==='visible')p=p.parentElement;
+ if((s.overflowX!=='visible'&&e.scrollWidth>e.clientWidth+1)||(s.display!=='inline'&&e.scrollWidth>e.offsetWidth+1)||(r.left<-1&&!p)||(r.right>W+1&&!p))out.push('cut: '+e.className+' '+e.textContent.trim().slice(0,60)+' '+[e.scrollWidth,e.clientWidth,Math.round(r.left),Math.round(r.right)])}
 return out})()"""
 
     /** Each page at an iPhone SE's width, then the five places at the narrowest and on its side. */
-    @Test fun everyPageFitsAPhone() {
+    @Test fun everyPageFitsAPhone() = fits("en")
+
+    /** The same in the two languages with the longest words and sentences. */
+    @Test fun everyPageFitsAPhoneInGerman() = fits("de")
+    @Test fun everyPageFitsAPhoneInRussian() = fits("ru")
+
+    private fun fits(language: String) {
+        f.language = language
         assumeTrue("no TRACKHOP_BROWSER_TEST", chromium != null)
         val pages = f.pages()
         val wrong = LinkedHashMap<String, List<String>>()

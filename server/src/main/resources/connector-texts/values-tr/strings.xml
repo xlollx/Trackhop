@@ -945,7 +945,7 @@
     <string name="web_taken_off_syncs_add_it_again">Çıkarıldı: %1$s. Kaynakta varsa senkronizasyonlar yeniden ekler.</string>
     <string name="web_already_on_the_list">Zaten listede.</string>
     <plurals name="web_added_syncs_no_longer_add_them"><item quantity="one">%1$s eklendi. Senkronizasyonlar artık eklemez.</item><item quantity="other">%1$s eklendi. Senkronizasyonlar artık eklemez.</item></plurals>
-    <string name="web_artist_artist_title">Sanatçı Sanatçı - Ad</string>
+    <string name="web_artist_artist_title">Sanatçı\nSanatçı - Ad</string>
     <string name="web_one_per_line_an_artist_blocks">Satır başına bir tane: sanatçı tüm şarkılarını engeller (konuk olduklarını da); Sanatçı - Ad tek şarkıyı engeller.</string>
     <string name="web_choose_a_kind_of_channel">Bir kanal türü seçin.</string>
     <string name="web_not_saved">Kaydedilmedi.</string>
@@ -2130,7 +2130,6 @@
     <string name="web_roast_spicy">Acılı</string>
     <string name="web_roast_savage">Acımasız</string>
     <string name="web_tick_all">Hepsini işaretle</string>
-    <string name="web_the_station_directory_is_not_answering">İstasyon dizini (radio-browser.info) şu an yanıt vermiyor. Biraz sonra deneyin ya da istasyonun yayın adresini aşağıya yapıştırın.</string>
     <string name="web_for_safety_this_needs_trackhops_own">Güvenlik için bu, Trackhop\'un kendi penceresini ister: bu bilgisayardaki başka kişi ve programlar da bu sayfalara ulaşır. Trackhop\'u simgesinden (ya da tepsideki Trackhop\'u aç ile) açıp orada deneyin.</string>
     <string name="web_restored_from_a_backup_it_comes">Yedekten geri yüklendi: neler yapabileceğini okuyup izin verince açılır. Kimliğiyle bulun (Ayarlar › Web eklentileri, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">Bu belirteçle bekleyen bir şey yok: eklentiyi yeniden bulun.</string>
@@ -2178,4 +2177,6 @@
     <string name="web_recipe_reset">Sıfırdan başla</string>
     <string name="web_recipe_reset_about">Kurulumu kaydeder, sonra Trackhop veri klasöründeki her şeyi (senkronizasyonlar, ayarlar, oturumlar, dosyalar, günlük) siler ve Trackhop\'u durdurur. Çağrı yalnızca aynı bilgisayardan (127.0.0.1, vekil üzerinden değil), tek kişilik bir Trackhop\'ta kabul edilir.</string>
     <string name="web_recipe_reset_warning">Geri alınamaz. Kaydedilen dosyayı saklayın: senkronizasyonlarınızı geri getirir (Araçlar › Yedekle ve geri yükle), oturumlarınızı değil.</string>
+    <string name="web_chat_placeholder">123456789 veya @channel</string>
+    <string name="web_listening">dinliyor…</string>
 </resources>

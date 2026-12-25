@@ -55,7 +55,7 @@ object Html {
      */
     private const val DESKTOP_LINKS = """<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.host===location.host)return;e.preventDefault();location.href='trackhop-external:'+a.href})</script>"""
 
-    private val NAV get() = listOf("/" to tx("tab_syncs"), "/playlists" to tx("test_playlists"), "/connectors" to tx("discover_wrapped_services"), "/tools" to tx("tab_tools"), "/log" to tx("tab_log"), "/notifications" to tx("bell_title"), "/settings" to tx("tab_settings"))
+    private val NAV get() = listOf("/" to th("tab_syncs"), "/playlists" to th("test_playlists"), "/connectors" to th("discover_wrapped_services"), "/tools" to th("tab_tools"), "/log" to th("tab_log"), "/notifications" to th("bell_title"), "/settings" to th("tab_settings"))
 
     /**
      * A service's mark as the app draws it: its glyph (ServiceMarks) white on a circle in its brand
@@ -138,7 +138,7 @@ object Html {
     /** The header's links: the pages, then (several people) the users' page for the admin and one's own account. */
     private fun nav(path: String, account: Account?): String {
         val links = NAV + listOfNotNull(
-            ("/users" to tx("web_users")).takeIf { account?.admin == true },
+            ("/users" to th("web_users")).takeIf { account?.admin == true },
             account?.let { "/account" to "👤 ${h(it.name)}" },
         )
         return links.joinToString("") { (href, label) ->
@@ -241,7 +241,7 @@ setTimeout(watch,30000)})()</script>"""
      * "Support Trackhop" at the top and in the footer: Ko-fi or GitHub Sponsors in a small menu
      * (no script). Optional and unlocks nothing.
      */
-    internal fun supportMenu(label: String = "☕ ${tx("web_support")}") = """<details class="support"><summary>$label</summary><div class="pop">""" +
+    internal fun supportMenu(label: String = "☕ ${th("web_support")}") = """<details class="support"><summary>$label</summary><div class="pop">""" +
         """<p>${th("web_optional_nothing_is_unlocked")}</p>""" +
         """<a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"><span class="i">☕</span><span><b>Ko-fi</b><small>${th("web_one_off")} · ${th("web_card_or_paypal")} · ${th("web_no_account_needed")}</small></span></a>""" +
         """<a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"><span class="i">♥</span><span><b>GitHub Sponsors</b><small>${th("web_monthly_or_one_off")} · ${th("web_with_a_github_account")}</small></span></a>""" +

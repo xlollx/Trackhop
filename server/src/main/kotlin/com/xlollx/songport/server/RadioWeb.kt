@@ -142,7 +142,7 @@ internal fun Web.radioPanel(job: SyncJob): String {
     val now = when {
         st == null -> """<p class="muted">${th("web_not_listening_now_next_in_its", h(timingSaid(radio)))}</p>"""
         st.error != null -> """<p class="err">${h(radio.station)}: ${h(st.error)}</p>"""
-        else -> """<p class="ok">${th("web_on_air")} ${h(st.lastTitle ?: tx("web_waiting_for_the_first_title"))}</p><p class="muted">${th("web_new_songs_since_they_reach_the", st.songs, Html.date(st.since), RadioListener.RUN_EVERY_MS / 60_000)}</p>"""
+        else -> """<p class="ok">${th("web_on_air")} ${h(st.lastTitle ?: tx("web_waiting_for_the_first_title"))}</p><p class="muted">${th("web_new_songs_since_they_reach_the", st.songs, h(Html.date(st.since)), RadioListener.RUN_EVERY_MS / 60_000)}</p>"""
     }
     return """<div class="card">$RADIO_ICON <b>${h(radio.station)}</b>${radioSiteLink(radio.homepage)}
 $now<p><a href="/playlists/csv/${q(job.source.playlistId.orEmpty())}">${th("web_the_songs_heard_so_far")}</a></p></div>

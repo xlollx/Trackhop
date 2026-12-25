@@ -24,7 +24,7 @@ private fun homeWith(link: String, more: String) = if (link == "/") "/?$more" el
 
 /** Above the cards: "N syncs · Select", or in select mode its links and the bar's buttons. */
 internal fun Web.bulkSyncsBar(home: String, shown: Int, selecting: Boolean): String {
-    if (!selecting) return """<p class="muted sel">${syncCount(shown)} · <a href="${h(homeWith(home, "select=1"))}">${th("files_select")}</a></p>"""
+    if (!selecting) return """<p class="muted sel">${h(syncCount(shown))} · <a href="${h(homeWith(home, "select=1"))}">${th("files_select")}</a></p>"""
     return """<p class="muted"><a href="${h(homeWith(home, "select=1&all=1"))}">${th("review_select_all")}</a> · <a href="${h(homeWith(home, "select=1"))}">${th("sched_none")}</a> · <a href="${h(home)}">${th("tour_done")}</a></p>""" +
         """<form id="$FORM" method="post" action="/syncs/bulk" class="card"><div class="actions">""" +
         """<button name="action" value="run">${th("run_now")}</button> <button class="secondary" name="action" value="on">${th("bell_turn_on")}</button> """ +

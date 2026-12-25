@@ -945,7 +945,7 @@
     <string name="web_taken_off_syncs_add_it_again">外しました：%1$s。同期元にあれば、また追加されます。</string>
     <string name="web_already_on_the_list">すでにリストにあります。</string>
     <plurals name="web_added_syncs_no_longer_add_them"><item quantity="other">%1$s を登録しました。同期ではもう追加しません。</item></plurals>
-    <string name="web_artist_artist_title">アーティスト アーティスト - 曲名</string>
+    <string name="web_artist_artist_title">アーティスト\nアーティスト - 曲名</string>
     <string name="web_one_per_line_an_artist_blocks">1行に1つ：アーティストだけなら全曲（ゲスト参加も）、「アーティスト - 曲名」なら1曲をブロックします。</string>
     <string name="web_choose_a_kind_of_channel">チャンネルの種類を選んでください。</string>
     <string name="web_not_saved">保存していません。</string>
@@ -2130,7 +2130,6 @@
     <string name="web_roast_spicy">辛口</string>
     <string name="web_roast_savage">容赦なし</string>
     <string name="web_tick_all">すべて選ぶ</string>
-    <string name="web_the_station_directory_is_not_answering">放送局の一覧（radio-browser.info）が今は応答しません。しばらくしてから試すか、下に局のストリームのアドレスを貼り付けてください。</string>
     <string name="web_for_safety_this_needs_trackhops_own">安全のため、Trackhop のウィンドウで行ってください。このコンピューターのほかの人やプログラムもこれらのページを開けるためです。アイコン（またはトレイの「Trackhop を開く」）から開いて、もう一度お試しください。</string>
     <string name="web_restored_from_a_backup_it_comes">バックアップから復元：できることを読んで許可するとオンになります。ID で探してください（設定 › ウェブプラグイン、POST /plugins/find、trackhop plugins add &lt;id>）。</string>
     <string name="web_nothing_waits_find_the_plugin_again">このトークンで待っているものはありません。プラグインを探し直してください。</string>
@@ -2178,4 +2177,6 @@
     <string name="web_recipe_reset">最初からやり直す</string>
     <string name="web_recipe_reset_about">設定を保存してから、Trackhop のデータフォルダーの中身（同期、設定、ログイン、ファイル、ログ）をすべて削除し、Trackhop を停止します。同じコンピューター（127.0.0.1、プロキシ経由は不可）からで、1人用の Trackhop のときだけ受け付けます。</string>
     <string name="web_recipe_reset_warning">元に戻せません。保存したファイルは残しておいてください。同期は戻せます（ツール › バックアップと復元）が、ログインは戻りません。</string>
+    <string name="web_chat_placeholder">123456789 または @channel</string>
+    <string name="web_listening">聴いています…</string>
 </resources>

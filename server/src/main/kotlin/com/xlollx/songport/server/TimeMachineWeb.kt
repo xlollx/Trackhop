@@ -74,7 +74,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
         val body = StringBuilder(notice(r))
         body.append("""<p class="muted">${h(a.provider?.label(env) ?: a.head.service)}</p>${room(a.head)}<div class="card"><ul>""")
         moments.forEach { m ->
-            body.append("""<li><a href="${h("$here&moment=${q(m.id)}")}"><b>${Html.date(m.at)}</b></a> · ${h(env.text("time_machine_songs", m.count))}""")
+            body.append("""<li><a href="${h("$here&moment=${q(m.id)}")}"><b>${h(Html.date(m.at))}</b></a> · ${h(env.text("time_machine_songs", m.count))}""")
             if (m.came + m.went > 0) body.append(" · ${h(env.text("time_machine_change", m.came, m.went))}")
             body.append("""<br><span class="muted">${h(TimeMachineServer.from(env, m))}</span></li>""")
         }
@@ -97,7 +97,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
     val other = params["with"]?.let { id -> moments.firstOrNull { it.id == id } }
     val body = StringBuilder(notice(r))
     body.append("""<p class="muted">${h(a.head.name)} · ${h(env.text("time_machine_songs", moment.count))} · ${h(TimeMachineServer.from(env, moment))}</p>""")
-    val opts = """<option value="">${h(env.text("time_machine_now"))}</option>""" + moments.filter { it !== moment }.joinToString("") { """<option value="${h(it.id)}"${if (it === other) " selected" else ""}>${Html.date(it.at)}</option>""" }
+    val opts = """<option value="">${h(env.text("time_machine_now"))}</option>""" + moments.filter { it !== moment }.joinToString("") { """<option value="${h(it.id)}"${if (it === other) " selected" else ""}>${h(Html.date(it.at))}</option>""" }
     body.append("""<form method="get" action="$home" class="card row"><input type="hidden" name="service" value="${h(service)}"><input type="hidden" name="playlist" value="${h(a.head.playlistId)}"><input type="hidden" name="moment" value="${h(moment.id)}"><label for="with">${h(env.text("time_machine_compare"))}</label> <select id="with" name="with">$opts</select> <button class="secondary">${h(env.text("preview"))}</button></form>""")
     val plan = if (other != null) null else runCatching { TimeMachineServer.plan(env, a, moment) }.getOrElse { e -> body.append("""<div class="card err">${h(e.message ?: tx("web_error"))}</div>"""); null }
     val d = when {

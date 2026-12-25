@@ -107,7 +107,7 @@ internal object PhoneLook {
         val here = placeOf(path)
         return PLACES.joinToString("", """<nav class="tabs ph" aria-label="Trackhop">""", "</nav>") { p ->
             val on = p.href == here
-            """<a href="${p.href}"${if (on) """ class="on" aria-current="${if (p.href == "/$path") "page" else "true"}"""" else ""}>${icon(p.icon)}<span>${p.name}</span></a>"""
+            """<a href="${p.href}"${if (on) """ class="on" aria-current="${if (p.href == "/$path") "page" else "true"}"""" else ""}>${icon(p.icon)}<span${if (p.name.length > 10) " class=\"long\"" else ""}>${h(p.name)}</span></a>"""
         }
     }
 
@@ -349,11 +349,12 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
     private const val UP = """
 §§ .tabs{left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));height:64px;gap:2px;padding:6px;border-radius:32px;box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.22)}
 §§ .tabs a{flex:1 1 0;height:52px;padding:0 6px;border-radius:26px}
-§§ .tabs a.on{flex-grow:2.3;gap:4px}
+§§ .tabs a.on{flex-grow:2.3;gap:4px;min-width:max-content}§§ .tabs a:not(.on){min-width:36px}
+§§ .tabs a.on>span{max-width:calc(100vw - 236px)}@media (max-width:359px){§§ .tabs a>.long{font-size:10px}}
 §§ .tabs a>span{font-size:14px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 §§ .tabs a:not(.on)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-§classic .tabs{background:var(--surface)}§classic .tabs a{flex:1 1 0;flex-direction:column;gap:0;padding:0 2px;border-radius:16px}§classic .tabs a.on{flex:1 1 0;gap:0;background:none;color:var(--accent)}
-§classic .tabs a>span,§classic .tabs a:not(.on)>span{position:static;width:auto;height:auto;max-width:100%;clip:auto;font-size:11px;line-height:16px}
+§classic .tabs{background:var(--surface)}§classic .tabs a{flex:1 1 0;flex-direction:column;gap:0;padding:0 2px;border-radius:16px}§classic .tabs a.on{flex:1 1 0;gap:0;min-width:0;background:none;color:var(--accent)}
+§classic .tabs a>span,§classic .tabs a:not(.on)>span{position:static;width:auto;height:auto;max-width:100%;clip:auto;font-size:11px;line-height:16px}§classic .tabs a>.long{font-size:8px}
 §§ .fab{right:calc(16px + env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 80px)}
 §§.down .fab{gap:0;width:56px;padding:0 16px;font-size:0}
 @media (min-height:500px){§§ body.in .head{position:sticky;top:0;z-index:22}}
@@ -366,7 +367,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .tabs{top:0;bottom:0;left:0;width:calc(80px + env(safe-area-inset-left));padding:4px 0 4px env(safe-area-inset-left);flex-direction:column;justify-content:center;overflow-y:auto;border-right:1px solid var(--line)}
 §§ body.adds .tabs{justify-content:flex-start;padding-top:72px}
 §§ .tabs a{flex:0 0 auto;flex-direction:column;height:48px;margin:0 6px;border-radius:16px}
-§§ .tabs a>span{font-size:11px;line-height:14px}
+§§ .tabs a.on{min-width:0}§§ .tabs a>span,§§ .tabs a.on>span{max-width:100%;font-size:11px;line-height:14px}§§ .tabs a>span.long{font-size:8px}
 §§ .fab{left:calc(12px + env(safe-area-inset-left));top:8px;z-index:31;gap:0;width:56px;padding:0 16px;font-size:0;border-radius:16px}
 §§ body.in.bar{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 §§ .link-note{bottom:16px}

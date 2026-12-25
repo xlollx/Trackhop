@@ -72,7 +72,7 @@ internal fun Web.sharedPage(r: Web.Req) {
         val s = runCatching { SharedGroups.load(env, g.id) }.getOrNull()
         val members = s?.let { SharedGroups.members(g, it) }.orEmpty().filter { !it.left }
         val job = env.store.job(g.jobId)
-        body.append("""<div class="card"><h3>${h(g.name)}</h3><p class="muted">${thp("web_members", members.size, members.size)} ${h(members.joinToString(", ") { it.name + if (it.me) " (here)" else "" })}${job?.let { " · ${th("web_kept_on", h(label(it.target.provider)))}" } ?: ""}${job?.lastRunEpoch?.takeIf { it > 0 }?.let { " · ${th("web_last_run_2", Html.date(it))}" } ?: ""}</p>
+        body.append("""<div class="card"><h3>${h(g.name)}</h3><p class="muted">${thp("web_members", members.size, members.size)} ${h(members.joinToString(", ") { it.name + if (it.me) " (here)" else "" })}${job?.let { " · ${th("web_kept_on", h(label(it.target.provider)))}" } ?: ""}${job?.lastRunEpoch?.takeIf { it > 0 }?.let { " · ${th("web_last_run_2", h(Html.date(it)))}" } ?: ""}</p>
 <div class="actions">${Html.postButton(back, tx("run_now"), "secondary", mapOf("action" to "run", "group" to g.id))} ${Html.postButton(back, tx("diy_leave"), "danger", mapOf("action" to "leave", "group" to g.id), confirm = tx("web_leave_your_playlist_stays_as_it", g.name))}</div></div>""")
     }
     send(r.ex, 200, page(tx("shared_title"), body.toString()))

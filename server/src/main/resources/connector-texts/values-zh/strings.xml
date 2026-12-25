@@ -945,7 +945,7 @@
     <string name="web_taken_off_syncs_add_it_again">已移出：%1$s。来源中有时，同步会再次添加。</string>
     <string name="web_already_on_the_list">已在列表中。</string>
     <plurals name="web_added_syncs_no_longer_add_them"><item quantity="other">已加入 %1$s。同步不再添加。</item></plurals>
-    <string name="web_artist_artist_title">艺人 艺人 - 标题</string>
+    <string name="web_artist_artist_title">艺人\n艺人 - 标题</string>
     <string name="web_one_per_line_an_artist_blocks">每行一个：写艺人会屏蔽其所有歌曲（含客串）；“艺人 - 标题”只屏蔽一首。</string>
     <string name="web_choose_a_kind_of_channel">请选择渠道类型。</string>
     <string name="web_not_saved">未保存。</string>
@@ -2130,7 +2130,6 @@
     <string name="web_roast_spicy">辛辣</string>
     <string name="web_roast_savage">毒舌</string>
     <string name="web_tick_all">全部勾选</string>
-    <string name="web_the_station_directory_is_not_answering">电台目录 (radio-browser.info) 暂时没有响应。请稍后再试，或在下面粘贴电台的流地址。</string>
     <string name="web_for_safety_this_needs_trackhops_own">为安全起见，此操作需在 Trackhop 自己的窗口中进行：此电脑上的其他人和程序也能访问这些页面。请从图标（或托盘中的“打开 Trackhop”）打开后重试。</string>
     <string name="web_restored_from_a_backup_it_comes">从备份恢复：在你阅读其权限并允许后才会开启。请按 ID 查找（设置 › 网页插件，POST /plugins/find，trackhop plugins add &lt;id>）。</string>
     <string name="web_nothing_waits_find_the_plugin_again">此令牌下没有等待的内容：请重新查找插件。</string>
@@ -2178,4 +2177,6 @@
     <string name="web_recipe_reset">从头开始</string>
     <string name="web_recipe_reset_about">先保存配置，然后删除 Trackhop 数据文件夹中的所有内容（同步、设置、登录信息、文件、日志）并停止 Trackhop。仅接受来自同一台电脑的调用（127.0.0.1，不经代理），且 Trackhop 仅供一人使用。</string>
     <string name="web_recipe_reset_warning">无法撤销。请保留已保存的文件：它可恢复你的同步（工具 › 备份与恢复），但不含登录信息。</string>
+    <string name="web_chat_placeholder">123456789 或 @channel</string>
+    <string name="web_listening">正在收听…</string>
 </resources>

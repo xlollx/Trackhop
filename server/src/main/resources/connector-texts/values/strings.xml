@@ -878,7 +878,7 @@
     <string name="web_taken_off_syncs_add_it_again">Taken off: %1$s. Syncs add it again where the source has it.</string>
     <string name="web_already_on_the_list">Already on the list.</string>
     <plurals name="web_added_syncs_no_longer_add_them"><item quantity="one">Added %1$s. Syncs no longer add it.</item><item quantity="other">Added %1$s. Syncs no longer add them.</item></plurals>
-    <string name="web_artist_artist_title">Artist Artist - Title</string>
+    <string name="web_artist_artist_title">Artist\nArtist - Title</string>
     <string name="web_one_per_line_an_artist_blocks">One per line: an artist blocks all their songs (as a guest too); Artist - Title blocks one song.</string>
     <string name="web_all_their_songs">(all their songs)</string>
     <string name="web_choose_a_kind_of_channel">Choose a kind of channel.</string>
@@ -2130,7 +2130,6 @@
     <string name="web_roast_spicy">Spicy</string>
     <string name="web_roast_savage">Savage</string>
     <string name="web_tick_all">Tick all</string>
-    <string name="web_the_station_directory_is_not_answering">The station directory (radio-browser.info) is not answering right now. Try again in a while, or paste the station\'s stream address below.</string>
     <string name="web_for_safety_this_needs_trackhops_own">For safety this needs Trackhop\'s own window: other people and programs on this computer reach these pages too. Open Trackhop from its icon (or the tray\'s Open Trackhop) and try again there.</string>
     <string name="web_restored_from_a_backup_it_comes">Restored from a backup: it comes on after you read what it may do and allow it. Find it by its id (Settings › Web plugins, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">Nothing waits under this token: find the plugin again.</string>
@@ -2178,4 +2177,6 @@
     <string name="web_recipe_reset">Start from scratch</string>
     <string name="web_recipe_reset_about">Saves the set-up, then deletes everything in Trackhop\'s data folder (syncs, settings, sign-ins, files, log) and stops Trackhop. The call is accepted only from the same computer (127.0.0.1, not through a proxy), on a Trackhop for one person.</string>
     <string name="web_recipe_reset_warning">This cannot be undone. Keep the saved file: it brings your syncs back (Tools › Backup &amp; restore), but not your sign-ins.</string>
+    <string name="web_chat_placeholder">123456789 or @channel</string>
+    <string name="web_listening">listening…</string>
 </resources>

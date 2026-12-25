@@ -43,7 +43,7 @@ internal fun Web.servicesFinder(find: String, chip: ServicesFilter.Chip, count: 
         c.key.takeIf { c != ServicesFilter.Chip.ALL }?.let { "kind=$it" },
     ).joinToString("&").let { if (it.isEmpty()) "" else "?$it" }
     val chips = ServicesFilter.Chip.entries.joinToString("") { c ->
-        """<a class="chip${if (c == chip) " on" else ""}" href="${Html.h(link(c))}"${if (c == chip) " aria-current=\"true\"" else ""}>${c.title}</a>"""
+        """<a class="chip${if (c == chip) " on" else ""}" href="${Html.h(link(c))}"${if (c == chip) " aria-current=\"true\"" else ""}>${Html.h(c.title)}</a>"""
     }
     val kept = if (chip != ServicesFilter.Chip.ALL) """<input type="hidden" name="kind" value="${chip.key}">""" else ""
     return """<form method="get" action="/connectors" class="finder" role="search">$kept<input type="search" name="q" value="${Html.h(find)}" placeholder="${th("web_find_a_service_or_an_account")}" aria-label="${th("web_find_a_service")}"> <button class="secondary">${th("sonic_find")}</button>${if (find.isNotEmpty() || chip != ServicesFilter.Chip.ALL) """ <a href="/connectors">${th("bell_clear")}</a>""" else ""}</form><p class="chips">$chips</p>"""

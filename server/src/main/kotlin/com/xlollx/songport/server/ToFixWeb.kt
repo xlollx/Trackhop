@@ -180,7 +180,7 @@ internal fun Web.toFixPage(r: Web.Req) {
         body.append("""<div class="card ok">${th("web_nothing_to_fix_every_song_of")}</div>""")
         return send(r.ex, 200, page(tx("filter_needs_fix"), body.toString()))
     }
-    fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>$text</a>"""
+    fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>${h(text)}</a>"""
     body.append("""<p class="chips">${chip(tx("to_fix_by_sync"), !byService, "/tofix")}${chip(tx("to_fix_by_service"), byService, "/tofix?by=service")}</p>""")
     // What the page shows now, carried by every button, so an action comes back to the same rows.
     val state = TOFIX_STATE.mapNotNull { k -> r.query[k]?.takeIf { it.isNotBlank() }?.let { k to it } }.toMap()
@@ -202,7 +202,7 @@ internal fun Web.toFixPage(r: Web.Req) {
     }
     val groups = if (byService) ToFix.byService(items) { familyName(it) } else ToFix.bySync(items)
     for (g in groups) {
-        val sub = if (byService) tx("web_missing_on", h(g.name)) else env.store.job(g.id)?.let { j -> "${h(label(j.source.provider))} → ${h(label(j.target.provider))}" }.orEmpty()
+        val sub = if (byService) th("web_missing_on", h(g.name)) else env.store.job(g.id)?.let { j -> "${h(label(j.source.provider))} → ${h(label(j.target.provider))}" }.orEmpty()
         body.append("""<h2>${h(if (byService) g.name else g.name)} <span class="muted">${if (byService) "" else sub}</span></h2>""")
         for (i in g.items) body.append(toFixRow(i, by, state, tickAll))
     }
@@ -216,10 +216,10 @@ internal fun Web.toFixPage(r: Web.Req) {
 private fun Web.toFixRow(i: ToFix.Item, by: String, state: Map<String, String>, ticked: Boolean): String {
     val what = when {
         i.suggestion != null -> """${th("web_suggested", "${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}")}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%"""
-        i.rejected != null -> Texts.t("web_tofix_rejected", h(familyName(i.targetService)), h(i.rejected.orEmpty()))
-        i.unavailable -> tx("review_unavailable", h(familyName(i.targetService)))
-        i.absent -> tx("to_fix_returned_nothing", h(familyName(i.targetService)))
-        else -> tx("to_fix_not_found_on", h(familyName(i.targetService)))
+        i.rejected != null -> th("web_tofix_rejected", h(familyName(i.targetService)), h(i.rejected.orEmpty()))
+        i.unavailable -> th("review_unavailable", h(familyName(i.targetService)))
+        i.absent -> th("to_fix_returned_nothing", h(familyName(i.targetService)))
+        else -> th("to_fix_not_found_on", h(familyName(i.targetService)))
     }
     val syncs = i.places.joinToString(", ") { it.jobName }
     val key = state + ("key" to i.key)

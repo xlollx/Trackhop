@@ -15,7 +15,7 @@ internal fun Web.statsPage(r: Web.Req) {
     fun tile(big: String, small: String) = """<div class="card stat"><b>${h(big)}</b><span class="muted">${h(small)}</span></div>"""
     val hours = s.secondsSaved / 3600
     val minutes = s.secondsSaved / 60 % 60
-    body.append("""<div class="hero"><h2>${th("web_tracks_moved", s.added)}</h2><p class="muted">${th("web_in_runs_since", s.runs, Html.date(s.sinceEpoch).substringBefore(' '))}${if (s.historyCapped) " ${th("web_older_runs_are_no_longer_counted")}" else ""}</p></div><div class="stats">""")
+    body.append("""<div class="hero"><h2>${th("web_tracks_moved", s.added)}</h2><p class="muted">${th("web_in_runs_since", s.runs, h(Html.date(s.sinceEpoch)).substringBefore(' '))}${if (s.historyCapped) " ${th("web_older_runs_are_no_longer_counted")}" else ""}</p></div><div class="stats">""")
     body.append(tile("${s.addedThisMonth}", tx("web_added_this_month")))
     body.append(tile(if (hours > 0) tx("web_h_min", hours, minutes) else tx("stats_minutes_short", minutes), tx("web_saved_at_s_a_track_by", UsageStats.SECONDS_PER_TRACK)))
     body.append(tile("${s.syncs}", tp("web_word_syncs", s.syncs)))

@@ -513,7 +513,7 @@ class Web(
         // As the app counts them: a multi sync is one.
         val listedCount = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).size
         body.append(
-            """<div class="hero"><h2>${th("web_your_playlists_everywhere")}</h2><p class="muted">${thp("stats_n_syncs", listedCount, listedCount)}<span class="more"> · ${thp("sched_services", connected.size, connected.size)}${if (lastRun > 0) " · ${th("status_last", Html.date(lastRun))}" else ""}</span></p>
+            """<div class="hero"><h2>${th("web_your_playlists_everywhere")}</h2><p class="muted">${thp("stats_n_syncs", listedCount, listedCount)}<span class="more"> · ${thp("sched_services", connected.size, connected.size)}${if (lastRun > 0) " · ${th("status_last", h(Html.date(lastRun)))}" else ""}</span></p>
 <div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) tx("running") else tx("sync_all")) else ""}${allButtons()} ${PhoneLook.homeLinks(find.startsWith("<form"), if (jobs.isEmpty() || r.query["select"] == "1") null else homeLink(filter).let { it + (if (it == "/") "?" else "&") + "select=1" })}<a class="hero-link" href="/tools/stats">${th("stats_hero_link")} ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">${th("web_to_fix", it)} ›</a>""" } ?: ""}</div></div>""",
         )
         if (connected.size < 1) {
@@ -612,7 +612,7 @@ class Web(
     private fun usedTags(job: SyncJob): String {
         val others = env.store.data.jobs.filter { it.id != job.id }
         val used = Labels.keysInUse(others).joinToString(", ") { k -> Labels.valuesInUse(others, k).let { vs -> if (vs.isEmpty()) k else vs.joinToString(", ") { "$k=$it" } } }
-        return if (used.isEmpty()) "" else " ${tx("web_in_use", h(used))}"
+        return if (used.isEmpty()) "" else " ${th("web_in_use", h(used))}"
     }
 
     private fun jobCard(job: SyncJob, isRunning: Boolean, tick: String = ""): String {
@@ -632,10 +632,10 @@ class Web(
                 // Removals the last run held back: seen and confirmed on their own page, for one run.
                 (if (last.heldBack > 0) """ · <a href="/syncs/${q(job.id)}/removals">${thp("web_removals_held_back", last.heldBack, last.heldBack)}</a>""" else "")
         }
-        val next = Runner.nextRun(env.store.data, job)?.let { " · ${tx("web_next", Html.date(it))}" } ?: ""
+        val next = Runner.nextRun(env.store.data, job)?.let { " · ${th("web_next", h(Html.date(it)))}" } ?: ""
         val radio = job.radio
         val onAir = radio?.let { runner.radio.status[job.id] }?.let { st ->
-            if (st.error != null) """<br><span class="err">${h(st.error)}</span>""" else """<br><span class="ok">${th("web_on_air")} ${h(st.lastTitle ?: "listening…")}</span>"""
+            if (st.error != null) """<br><span class="err">${h(st.error)}</span>""" else """<br><span class="ok">${th("web_on_air")} ${h(st.lastTitle ?: tx("web_listening"))}</span>"""
         } ?: ""
         // A playlist written to File: its CSV, a click away.
         val file = if (Providers.byId(job.target.provider) is LocalFilesProvider) csvFiles().firstOrNull { it.nameWithoutExtension == job.target.playlistId } else null
@@ -648,10 +648,10 @@ class Web(
         val moves = (if (at > 0) " " + Html.postButton("/syncs/${q(job.id)}/move", "↑", "secondary", mapOf("to" to "up")) else "") +
             (if (at in 0 until all.size - 1) " " + Html.postButton("/syncs/${q(job.id)}/move", "↓", "secondary", mapOf("to" to "down")) else "")
         return """<div class="card" id="sync-${h(job.id)}"${Html.jobStyle(job.color)}><div class="row"><div class="who">$tick<span class="pair">${logo(job.via ?: job.source.provider, 36)}${logo(job.target.provider, 36)}</span><div><a href="/syncs/${q(job.id)}">${if (radio != null) "$RADIO_ICON " else ""}${if (job.shazam) "$SHAZAM_ICON " else ""}${if (job.aiPrompt != null) "$AI_ICON " else ""}${if (job.favorite) """<span title="${th("favorite_badge_desc")}" aria-label="${th("favorite_badge_desc")}">★</span> """ else ""}<b>${h(job.name)}</b></a><br>
-<span class="muted">${if (radio != null) "${h(job.via?.let { label(it) }?.takeIf { it != radio.station } ?: tx("editor_source_radio"))}: ${h(radio.station)}" else "${h(label(job.source.provider))}: ${h(job.source.playlistName)}"} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { th("web_new_playlist") })}</span></div></div></div>
+<span class="muted">${if (radio != null) "${h(job.via?.let { label(it) }?.takeIf { it != radio.station } ?: tx("editor_source_radio"))}: ${h(radio.station)}" else "${h(label(job.source.provider))}: ${h(job.source.playlistName)}"} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { tx("web_new_playlist") })}</span></div></div></div>
 <div>
 <span class="badge">${h(if (radio != null) timingSaid(radio) else timingSaid(job))}</span>${if (job.archive) " <span class=\"badge\">${th("job_archive_badge")}</span>" else if (job.mirrorRemovals) " <span class=\"badge\">${th("web_mirror")}</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">${th("web_two_way")}${if (job.twoWayRemovals) ", ${th("web_removals_too")}" else ""}</span>" else ""}${if (job.enabled && com.xlollx.songport.plugins.PluginNeeds.held(env, job)) " <span class=\"badge\">${th("web_waits_for_a_plugin")}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { th("web_off_scheduled_on", h(it)) } ?: "off"}</span>" else ""}$groups
-<span class="muted">${th("web_last_run", Html.date(job.lastRunEpoch), next)}</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
+<span class="muted">${th("web_last_run", h(Html.date(job.lastRunEpoch)), next)}</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
 <div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
     }
 
@@ -704,7 +704,7 @@ class Web(
             """<label class="check day" style="display:inline-flex;margin-right:10px"><input type="checkbox" name="day" value="${i + 1}"${if ((i + 1) in ticked) " checked" else ""}> <span>$d</span></label>"""
         }.joinToString("")
         return """<label>${th("web_stats_runs")}</label><select name="every">$steps</select>
-<label>${th("web_at_for_daily_or_longer_or")}</label><input type="time" name="at" value="${h(job?.at ?: "09:00")}"><p class="muted">${serverClock()}</p>
+<label>${th("web_at_for_daily_or_longer_or")}</label><input type="time" name="at" value="${h(job?.at ?: "09:00")}"><p class="muted">${h(serverClock())}</p>
 <label>${th("web_on_these_days_weekly_the_day")}</label><div>$days</div>"""
     }
 
@@ -721,7 +721,7 @@ class Web(
     internal fun changesFields(job: SyncJob?, first: String = "add"): String {
         val mode = when { job?.archive == true -> "archive"; job?.mirrorRemovals == true -> "mirror"; job == null -> first; else -> "add" }
         fun choice(value: String, text: String) =
-            """<label class="check"><input type="radio" name="changes" value="$value"${if (value == mode) " checked" else ""}> $text</label>"""
+            """<label class="check"><input type="radio" name="changes" value="$value"${if (value == mode) " checked" else ""}> ${h(text)}</label>"""
         return """<label>${th("web_when_the_source_changes")}</label>
 ${choice("add", tx("web_only_add_new_tracks_what_the"))}
 ${choice("mirror", tx("web_copy_the_latest_version_replace"))}
@@ -819,7 +819,7 @@ $removals"""
      * server, on that sync (what the run could not find is that list's content); plain text otherwise.
      */
     internal fun notFoundLabel(job: SyncJob, n: Int): String =
-        if (com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) """<a href="/tools/wanted?sync=${q(job.id)}">${th("web_not_found", n)}</a>""" else tx("web_not_found", n)
+        if (com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) """<a href="/tools/wanted?sync=${q(job.id)}">${th("web_not_found", n)}</a>""" else th("web_not_found", n)
 
     /** A run's ratings set, after its added and removed figures; nothing when none. */
     internal fun ratingsSet(n: Int): String = if (n > 0) """ <span class="muted">· ★ ${thp("web_ratings_set", n, n)}</span>""" else ""
@@ -852,11 +852,11 @@ $removals"""
     }
 
     internal fun scheduleName(s: Schedule) = when (s) {
-        Schedule.MANUAL -> "manual"
-        Schedule.HOURLY -> "hourly"
+        Schedule.MANUAL -> said("manual", "schedule_manual")
+        Schedule.HOURLY -> said("hourly", "schedule_hourly")
         Schedule.EVERY_6H -> tx("web_every_6_h")
-        Schedule.DAILY -> "daily"
-        Schedule.WEEKLY -> "weekly"
+        Schedule.DAILY -> said("daily", "schedule_daily")
+        Schedule.WEEKLY -> said("weekly", "schedule_weekly")
     }
 
     // ------------------------------------------------------------------ services
@@ -1909,7 +1909,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
         val reports = env.store.data.reports.filter { it.jobId == job.id }.take(10)
         if (reports.isNotEmpty()) body.append("<h2>${th("nway_last_runs")}</h2>")
         for (rep in reports) {
-            body.append("""<div class="card"><div class="row"><b>${Html.date(rep.startedEpoch)}</b><span class="muted">${rep.durationMs / 1000} s · ${th("web_source", rep.sourceCount)} · ${th("web_destination", rep.targetCount)}</span></div>""")
+            body.append("""<div class="card"><div class="row"><b>${h(Html.date(rep.startedEpoch))}</b><span class="muted">${rep.durationMs / 1000} s · ${th("web_source", rep.sourceCount)} · ${th("web_destination", rep.targetCount)}</span></div>""")
             body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else if (rep.stopped) """<p class="muted">${th("web_stopped_before_it_started")}</p>""" else """<p class="ok">+${th("web_added", rep.added)} · ${th("web_removed", rep.removed)}${if (rep.ratingsSet > 0) " · ★ ${thp("web_ratings_set", rep.ratingsSet, rep.ratingsSet)}" else ""}</p>""")
             rep.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
             // Found and refused by the target's service when added (#95): said apart from the not found.
@@ -1921,7 +1921,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
                     rep.reviewTracks.size.takeIf { it > 0 }?.let { tx("web_to_check_2", it) },
                     rep.removedTracks.size.takeIf { it > 0 }?.let { tx("web_removed_2", it) },
                 ).joinToString(", ")
-                body.append("""<div class="actions"><a class="button" href="/syncs/${q(job.id)}/review/${q(rep.id)}">${th("web_review", what, retryNotFoundButton(job, rep, running))}</div>""")
+                body.append("""<div class="actions"><a class="button" href="/syncs/${q(job.id)}/review/${q(rep.id)}">${th("web_review", h(what), retryNotFoundButton(job, rep, running))}</div>""")
             }
             if (rep.unmatched.isNotEmpty()) {
                 body.append("""<details><summary>${th("web_not_found", rep.unmatched.size)}</summary>""")

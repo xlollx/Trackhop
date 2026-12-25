@@ -78,7 +78,7 @@ internal fun Web.transfersPage(r: Web.Req) {
         }
         val toReview = report?.let { OneOffs.toReview(it) } ?: 0
         val review = if (toReview > 0) """<a class="button" href="/syncs/${q(job.id)}/review/${q(report!!.id)}">${th("web_review_3", toReview)}</a> """ else ""
-        body.append("""<div class="card"><div class="row"><span><b>${h(job.name)}</b> <span class="muted">→ ${h(where)} · ${Html.date(job.createdEpoch)}</span><br>$state</span><div class="actions">$review${Html.postButton("/tools/transfers", tx("remove"), "danger", mapOf("action" to "delete", "id" to job.id))}</div></div></div>""")
+        body.append("""<div class="card"><div class="row"><span><b>${h(job.name)}</b> <span class="muted">→ ${h(where)} · ${h(Html.date(job.createdEpoch))}</span><br>$state</span><div class="actions">$review${Html.postButton("/tools/transfers", tx("remove"), "danger", mapOf("action" to "delete", "id" to job.id))}</div></div></div>""")
     }
     send(r.ex, 200, page(tx("recent_transfers_title"), body.toString(), refresh = if (list.any { it.id in running }) 5 else null))
 }

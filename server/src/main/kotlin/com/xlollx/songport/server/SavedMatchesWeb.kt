@@ -111,13 +111,13 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
         body.append("""<form id="forget-matches" method="post" action="/tools/matches"><input type="hidden" name="bulk" value="1"><button class="secondary">${th("web_forget_the_ticked_ones")}</button></form><ul>""")
         list.take(SHOWN).forEach { e ->
             val target = when (e.kind) {
-                SavedMatches.Kind.NOT_FOUND -> tx("saved_matches_none_found")
-                SavedMatches.Kind.IGNORED -> "ignored"
+                SavedMatches.Kind.NOT_FOUND -> th("saved_matches_none_found")
+                SavedMatches.Kind.IGNORED -> th("saved_matches_ignored_line")
                 else -> song(names[SavedMatches.nameKey(e.target, e.chosenId!!)], e.chosenId!!)
             }
             val tag = when (e.kind) { SavedMatches.Kind.CHOSEN -> tx("saved_matches_chosen"); SavedMatches.Kind.AUTO -> tx("files_names_auto"); SavedMatches.Kind.NOT_FOUND -> tx("web_stats_chart_not_found"); SavedMatches.Kind.IGNORED -> tx("saved_matches_ignored") }
             body.append("""<li><input type="checkbox" name="key" value="${h(e.key)}" form="forget-matches" aria-label="${th("web_tick")}"${if (all) " checked" else ""} style="margin-right:8px">""")
-            body.append("${h(service(e.source, e.sourceId))}: ${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId)} → ${h(service(e.target))}: $target <span class=\"badge\">$tag</span> ")
+            body.append("${h(service(e.source, e.sourceId))}: ${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId)} → ${h(service(e.target))}: $target <span class=\"badge\">${h(tag)}</span> ")
             body.append(Html.postButton("/tools/matches", tx("saved_matches_forget_short"), "secondary", fields = mapOf("key" to e.key)))
             body.append("</li>")
         }

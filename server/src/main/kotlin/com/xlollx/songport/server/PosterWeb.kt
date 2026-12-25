@@ -220,7 +220,7 @@ internal fun Web.posterPage(r: Web.Req) {
     val playlist = r.query["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
     val layout = ServerPoster.layout(r.query["layout"]) ?: PosterPalette.Layout.CLASSIC
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    val layouts = PosterPalette.Layout.entries.joinToString("") { l -> """<option value="${l.name.lowercase()}"${if (l == layout) " selected" else ""}>${l.name.lowercase().replaceFirstChar { it.uppercase() }}</option>""" }
+    val layouts = PosterPalette.Layout.entries.joinToString("") { l -> """<option value="${l.name.lowercase()}"${if (l == layout) " selected" else ""}>${th("card_layout_${l.name.lowercase()}")}</option>""" }
     body.append("""<form method="get" action="/tools/poster" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
 <label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
 <label>${th("card_layout_title")}</label><select name="layout">$layouts</select>

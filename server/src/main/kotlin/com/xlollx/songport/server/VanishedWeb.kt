@@ -72,7 +72,7 @@ internal fun Web.vanishedPage(r: Web.Req) {
     body.append("""<div class="card"><p>${thp("web_songs_gone", shown.size, shown.size)} ${Html.postButton(back, tx("web_save_as_a_file_playlist"), "secondary", mapOf("action" to "save", "where" to (place ?: "")))}</p><ul>""")
     shown.forEach { row ->
         val hide = row.jobId?.let { " " + Html.postButton(back, tx("web_not_gone_this_playlist_renews"), "link", mapOf("action" to "hide", "job" to it)) }.orEmpty()
-        body.append("""<li><s>${h(row.track.artistLine)} – ${h(row.track.title)}</s> <span class="muted">· ${h(row.where)} · ${th("web_last_seen", Html.date(row.at))}</span>$hide</li>""")
+        body.append("""<li><s>${h(row.track.artistLine)} – ${h(row.track.title)}</s> <span class="muted">· ${h(row.where)} · ${th("web_last_seen", h(Html.date(row.at)))}</span>$hide</li>""")
     }
     body.append("</ul></div>")
     send(r.ex, 200, page(tx("discover_vanished_title"), body.toString()))

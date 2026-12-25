@@ -105,15 +105,15 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
     val base = "/syncs/${q(job.id)}/review/${q(report.id)}"
     val canWrite = job.target.playlistId != null
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${h(label(job.source.provider))}: ${h(job.source.playlistName)} → ${h(label(job.target.provider))}: ${h(job.target.playlistName)} · ${th("web_run_of", Html.date(report.startedEpoch))} · <a href="/syncs/${q(job.id)}">${th("web_back_to_the_sync")}</a></p>""")
+    body.append("""<p class="muted">${h(label(job.source.provider))}: ${h(job.source.playlistName)} → ${h(label(job.target.provider))}: ${h(job.target.playlistName)} · ${th("web_run_of", h(Html.date(report.startedEpoch)))} · <a href="/syncs/${q(job.id)}">${th("web_back_to_the_sync")}</a></p>""")
     if (report.unmatchedTracks.isEmpty() && report.reviewTracks.isEmpty() && report.removedTracks.isEmpty()) {
         body.append("""<div class="card">${th("web_nothing_left_to_review_in_this")}</div>""")
     }
     if (report.unmatchedTracks.isNotEmpty()) {
         // Found, and refused by the target's service when added (#95): listed here to fix the same way, said apart.
         val rejected = report.unmatchedTracks.count { it.id in report.rejected }
-        val heading = if (rejected == 0) tx("web_not_found_2", report.unmatchedTracks.size)
-            else tx("web_not_found_rejected_by", report.unmatchedTracks.size - rejected, h(label(job.target.provider)), rejected)
+        val heading = if (rejected == 0) th("web_not_found_2", report.unmatchedTracks.size)
+            else th("web_not_found_rejected_by", report.unmatchedTracks.size - rejected, h(label(job.target.provider)), rejected)
         body.append("""<h2>$heading</h2><p class="muted">${th("web_pick_the_right_one_once_trackhop")}</p>""")
         retryNotFoundButton(job, report, runner.isRunning(job.id)).takeIf { it.isNotEmpty() }?.let { body.append("""<div class="actions">$it<span class="muted">${th("web_after_your_server_scanned_its")}</span></div>""") }
         if (com.xlollx.songport.sync.MusicBrainz.neededBy(job.target.provider)) body.append("""<p class="muted">${h(env.text("mb_add_hint", label(job.target.provider)))}</p>""")
@@ -248,8 +248,8 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
         if (found.albumFound == false) body.append("""<p class="muted">${th("web_the_album_is_not_on", h(found.album), h(label(job.target.provider)))}</p>""")
         for (hit in found.hits.take(25)) {
             val where = when (hit.kind) {
-                TargetSearch.Kind.ALBUM -> tx("web_from_the_album")
-                TargetSearch.Kind.VIDEO -> "video"
+                TargetSearch.Kind.ALBUM -> th("web_from_the_album")
+                TargetSearch.Kind.VIDEO -> th("search_tag_video")
                 TargetSearch.Kind.SONG -> null
             }
             body.append(

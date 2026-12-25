@@ -44,9 +44,9 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
         body.append("""<div class="card"><table class="lines"><thead><tr><th>$src</th><th>$dst</th><th>${th("web_updater_how")}</th></tr></thead><tbody>""")
         list.take(SHOWN).forEach { row ->
             val target = when (row.state) {
-                MatchView.State.NOT_FOUND -> tx("stat_not_found")
-                MatchView.State.IGNORED -> "ignored"
-                MatchView.State.NOT_SEARCHED -> tx("match_view_not_searched")
+                MatchView.State.NOT_FOUND -> th("stat_not_found")
+                MatchView.State.IGNORED -> th("saved_matches_ignored_line")
+                MatchView.State.NOT_SEARCHED -> th("match_view_not_searched")
                 else -> song(row.target, row.target?.id.orEmpty())
             }
             val how = when {

@@ -871,7 +871,7 @@ internal fun Web.apiPage(r: Web.Req) {
 <p class="muted">${th("web_when_something_below_happens")}</p>
 <label>${th("capture_site_address")}</label><input type="text" name="url" value="${h(Api.webhook(env))}" placeholder="https://homeassistant.local:8123/api/webhook/trackhop">
 ${savedSecretField(tx("web_secret"), tx("web_secret_optional"), "secret", Api.hasSecret(env), "off")}
-<input type="hidden" name="ev" value="1"><fieldset><legend>${th("web_tell_it_when")}</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> ${WEBHOOK_EVENT_NAMES[e]} <code>$e</code></label>""" }}</fieldset>
+<input type="hidden" name="ev" value="1"><fieldset><legend>${th("web_tell_it_when")}</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> ${h(WEBHOOK_EVENT_NAMES[e].orEmpty())} <code>$e</code></label>""" }}</fieldset>
 <p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""",
     )
     send(r.ex, 200, page("API", body.toString()))

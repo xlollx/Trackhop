@@ -945,7 +945,7 @@
     <string name="web_taken_off_syncs_add_it_again">Убрано: %1$s. Синхронизации снова добавят это, если оно есть в источнике.</string>
     <string name="web_already_on_the_list">Уже в списке.</string>
     <plurals name="web_added_syncs_no_longer_add_them"><item quantity="one">Добавлено: %1$s. Синхронизации больше это не добавляют.</item><item quantity="few">Добавлено: %1$s. Синхронизации больше это не добавляют.</item><item quantity="many">Добавлено: %1$s. Синхронизации больше это не добавляют.</item><item quantity="other">Добавлено: %1$s. Синхронизации больше это не добавляют.</item></plurals>
-    <string name="web_artist_artist_title">Исполнитель Исполнитель - Название</string>
+    <string name="web_artist_artist_title">Исполнитель\nИсполнитель - Название</string>
     <string name="web_one_per_line_an_artist_blocks">По одному в строке: исполнитель блокирует все его песни (и как гостя); «Исполнитель - Название» — одну песню.</string>
     <string name="web_choose_a_kind_of_channel">Выберите вид канала.</string>
     <string name="web_not_saved">Не сохранено.</string>
@@ -2130,7 +2130,6 @@
     <string name="web_roast_spicy">Остро</string>
     <string name="web_roast_savage">Беспощадно</string>
     <string name="web_tick_all">Отметить все</string>
-    <string name="web_the_station_directory_is_not_answering">Каталог станций (radio-browser.info) сейчас не отвечает. Попробуйте позже или вставьте ниже адрес потока станции.</string>
     <string name="web_for_safety_this_needs_trackhops_own">Для безопасности здесь нужно окно Trackhop: другие люди и программы на этом компьютере тоже открывают эти страницы. Откройте Trackhop по значку (или «Открыть Trackhop» в трее) и попробуйте там.</string>
     <string name="web_restored_from_a_backup_it_comes">Восстановлен из копии: включится, когда вы прочтёте, что ему можно, и разрешите. Найдите его по id (Настройки › Веб-плагины, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">По этому токену ничего не ждёт: найдите плагин снова.</string>
@@ -2178,4 +2177,6 @@
     <string name="web_recipe_reset">Начать с нуля</string>
     <string name="web_recipe_reset_about">Сохраняет настройки, затем удаляет всё в папке данных Trackhop (синхронизации, настройки, входы, файлы, журнал) и останавливает Trackhop. Вызов принимается только с того же компьютера (127.0.0.1, не через прокси) в Trackhop для одного человека.</string>
     <string name="web_recipe_reset_warning">Отменить нельзя. Сохраните файл: он вернёт синхронизации (Инструменты › Копия и восстановление), но не входы.</string>
+    <string name="web_chat_placeholder">123456789 или @channel</string>
+    <string name="web_listening">слушает…</string>
 </resources>

@@ -945,7 +945,7 @@
     <string name="web_taken_off_syncs_add_it_again">Retiré : %1$s. Les synchros l\'ajoutent à nouveau si la source l\'a.</string>
     <string name="web_already_on_the_list">Déjà dans la liste.</string>
     <plurals name="web_added_syncs_no_longer_add_them"><item quantity="one">%1$s ajouté. Les synchros ne l\'ajoutent plus.</item><item quantity="other">%1$s ajoutés. Les synchros ne les ajoutent plus.</item></plurals>
-    <string name="web_artist_artist_title">Artiste Artiste - Titre</string>
+    <string name="web_artist_artist_title">Artiste\nArtiste - Titre</string>
     <string name="web_one_per_line_an_artist_blocks">Un par ligne : un artiste bloque tous ses titres (même en invité) ; Artiste - Titre bloque un seul titre.</string>
     <string name="web_choose_a_kind_of_channel">Choisissez un type de canal.</string>
     <string name="web_not_saved">Non enregistré.</string>
@@ -2130,7 +2130,6 @@
     <string name="web_roast_spicy">Piquant</string>
     <string name="web_roast_savage">Sans pitié</string>
     <string name="web_tick_all">Tout cocher</string>
-    <string name="web_the_station_directory_is_not_answering">L\'annuaire des stations (radio-browser.info) ne répond pas pour l\'instant. Réessayez dans un moment, ou collez ci-dessous l\'adresse du flux de la station.</string>
     <string name="web_for_safety_this_needs_trackhops_own">Par sécurité, il faut ici la fenêtre de Trackhop : d\'autres personnes et programmes de cet ordinateur accèdent aussi à ces pages. Ouvrez Trackhop par son icône (ou Ouvrir Trackhop dans la barre système) et réessayez là.</string>
     <string name="web_restored_from_a_backup_it_comes">Restauré d\'une sauvegarde : il s\'active une fois que vous avez lu ce qu\'il peut faire et l\'avez autorisé. Trouvez-le par son id (Réglages › Plugins web, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">Rien n\'attend sous ce jeton : cherchez à nouveau le plugin.</string>
@@ -2178,4 +2177,6 @@
     <string name="web_recipe_reset">Repartir de zéro</string>
     <string name="web_recipe_reset_about">Enregistre la configuration, puis supprime tout le dossier de données de Trackhop (synchros, réglages, connexions, fichiers, journal) et arrête Trackhop. L\'appel n\'est accepté que depuis le même ordinateur (127.0.0.1, sans proxy), sur un Trackhop pour une seule personne.</string>
     <string name="web_recipe_reset_warning">C\'est irréversible. Gardez le fichier enregistré : il ramène vos synchros (Outils › Sauvegarde et restauration), mais pas vos connexions.</string>
+    <string name="web_chat_placeholder">123456789 ou @channel</string>
+    <string name="web_listening">écoute…</string>
 </resources>

@@ -506,13 +506,13 @@ $passwordCard"""
             """<label class="check"><input type="checkbox" name="perm" value="$k"${if (k in selected) " checked" else ""}> <span><b>${h(label)}</b><br><span class="muted">${h(help)}</span></span></label>"""
         }
         val pending = invites.pending().joinToString("") { inv ->
-            """<div class="card"><p><b>${h(inv.name)}</b> <span class="badge">${th("web_invited")}</span> <span class="muted">${th("web_by_link_valid_until", h(inv.by), Html.date(inv.until))}</span></p>
+            """<div class="card"><p><b>${h(inv.name)}</b> <span class="badge">${th("web_invited")}</span> <span class="muted">${th("web_by_link_valid_until", h(inv.by), h(Html.date(inv.until)))}</span></p>
 <p class="row">${Html.postButton("/users", tx("web_new_link"), "secondary", mapOf("action" to "renew", "name" to inv.name))} ${Html.postButton("/users", tx("web_cancel_invitation"), "secondary", mapOf("action" to "cancel", "name" to inv.name))}</p></div>"""
         }
         val rows = users.names().joinToString("") { n ->
             val state = broken[n]?.let { """<span class="err">${th("web_did_not_start", h(it))}</span>""" } ?: if (engines.containsKey(n)) "" else "starting…"
             val perms = users.permissions(n)
-            """<div class="card"><p><b>${h(n)}</b>${if (Permissions.ADMIN in perms) " <span class=\"badge\">${th("web_co_admin")}</span>" else ""}${if (n == me) " <span class=\"badge\">${th("web_you")}</span>" else ""} <span class="muted">${th("stats_card_since", Html.date(users.created(n)))}</span> $state</p>
+            """<div class="card"><p><b>${h(n)}</b>${if (Permissions.ADMIN in perms) " <span class=\"badge\">${th("web_co_admin")}</span>" else ""}${if (n == me) " <span class=\"badge\">${th("web_you")}</span>" else ""} <span class="muted">${th("stats_card_since", h(Html.date(users.created(n))))}</span> $state</p>
 <details><summary>${th("web_permissions")}</summary><form method="post" action="/users"><input type="hidden" name="action" value="permissions"><input type="hidden" name="name" value="${h(n)}">${boxes(perms)}<p><button class="secondary">${th("web_save_permissions")}</button></p></form></details>
 <details><summary>${th("web_forgot_the_password")}</summary><form method="post" action="/users"><input type="hidden" name="action" value="password"><input type="hidden" name="name" value="${h(n)}"><label>${th("web_new_password_for", h(n))}</label><input type="password" name="password" autocomplete="new-password" minlength="$MIN_PASSWORD" required><p class="muted">${th("web_they_are_signed_out_everywhere_and")}</p><p><button class="secondary">${th("web_set_the_new_password")}</button></p></form></details>
 ${if (n == me) "" else Html.postButton("/users", tx("tag_remove", n), "secondary", mapOf("action" to "remove", "name" to n), confirm = tx("web_remove_their_trackhop_stops_their", n))}</div>"""

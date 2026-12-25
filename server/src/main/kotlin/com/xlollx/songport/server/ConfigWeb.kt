@@ -118,7 +118,7 @@ internal fun Web.configPage(r: Web.Req) {
                     web.platform != FullBackupServer.webHere(env) -> "<li>${th("web_web_sign_ins_that_are_not", web.accounts.size)}</li>"
                     else -> "<li>${th("web_web_sign_ins", web.accounts.size, h(web.accounts.joinToString(", ")))}</li>"
                 }
-                val body = """<div class="card"><p><b>${h(name)}</b>${if (s.writtenBy.isNotBlank()) ", ${th("web_from_2", h(s.writtenBy))}" else ""}${if (s.writtenAt > 0) " ${th("web_on", Html.date(s.writtenAt))}" else ""}:</p>
+                val body = """<div class="card"><p><b>${h(name)}</b>${if (s.writtenBy.isNotBlank()) ", ${th("web_from_2", h(s.writtenBy))}" else ""}${if (s.writtenAt > 0) " ${th("web_on", h(Html.date(s.writtenAt)))}" else ""}:</p>
 <ul><li>${th("web_syncs", s.syncs)}</li><li>${th("web_matches_chosen_by_hand", s.chosen)}</li><li>${th("web_file_playlists", s.files)}</li>${if (s.runs > 0) "<li>${th("web_past_runs", s.runs)}</li>" else ""}${if (opened.channels.isNotEmpty()) "<li>${th("web_notification_channels", opened.channels.size)}</li>" else ""}<li>${th("web_sign_ins_and_client_secrets", opened.secrets.vault.size + opened.secrets.clientSecrets.size)}</li>${if (env.may(Permissions.API)) apiNote(opened.secrets.server) else ""}$webNote</ul>${missingCard(opened.snapshot)}
 <p class="muted">${th("web_sign_ins_for_services_not_connected", HOW_IT_JOINS)}</p>
 <form method="post" action="/tools/config"><input type="hidden" name="action" value="import"><input type="hidden" name="pending" value="${h(token)}">
@@ -142,7 +142,7 @@ ${if (opened.conflicts.isEmpty()) "" else "<label class=\"check\"><input type=\"
                 }
                 val s = ConfigBackup.summary(snapshot)
                 val token = Pending.put(snapshot, channels)
-                val body = """<div class="card"><p><b>${h(name)}</b>${if (s.writtenBy.isNotBlank()) ", ${th("web_from_2", h(s.writtenBy))}" else ""}${if (s.writtenAt > 0) " ${th("web_on", Html.date(s.writtenAt))}" else ""}:</p>
+                val body = """<div class="card"><p><b>${h(name)}</b>${if (s.writtenBy.isNotBlank()) ", ${th("web_from_2", h(s.writtenBy))}" else ""}${if (s.writtenAt > 0) " ${th("web_on", h(Html.date(s.writtenAt)))}" else ""}:</p>
 <ul><li>${th("web_syncs", s.syncs)}</li><li>${th("web_matches_chosen_by_hand", s.chosen)}</li><li>${th("web_file_playlists", s.files)}</li>${if (s.runs > 0) "<li>${th("web_past_runs", s.runs)}</li>" else ""}${if (channels.isNotEmpty()) "<li>${th("web_notification_channels_enter_their", channels.size)}</li>" else ""}${if (s.plugins > 0) "<li>${th("web_web_plugins_without_their_keys", s.plugins)}</li>" else ""}</ul>${missingCard(snapshot)}
 <p class="muted">${th("web_sign_ins_are_not_in_the", HOW_IT_JOINS)}</p>
 ${Html.postButton("/tools/config", tx("import_action"), fields = mapOf("action" to "import", "pending" to token))} <a class="button secondary" href="/tools/backup">${th("cancel")}</a></div>"""
@@ -187,7 +187,7 @@ internal val NEEDS_PASSWORD get() = tx("web_set_songport_password_first_this")
 internal fun Web.configCards(): String =
     """<h2>${th("backup_config_section")}</h2><div class="card"><p class="muted">${th("web_everything_trackhop_knows_in_one")} ${h(env.text("backup_play_counts"))}</p>${sharedStay()}
 <form method="get" action="/tools/config"><input type="hidden" name="download" value="1"><label class="check"><input type="checkbox" name="history"> ${th("backup_history")}</label><p><button>${th("backup_config_save")}</button></p></form></div>
-${if (!Features.v2) "" else if (unprotected) """<div class="card"><p><b>${th("backup_full_save")}</b></p><p class="muted">$NEEDS_PASSWORD</p></div>""" else encryptedCard()}<form method="post" action="/tools/config" enctype="multipart/form-data" class="card"><input type="hidden" name="action" value="read">
+${if (!Features.v2) "" else if (unprotected) """<div class="card"><p><b>${th("backup_full_save")}</b></p><p class="muted">${h(NEEDS_PASSWORD)}</p></div>""" else encryptedCard()}<form method="post" action="/tools/config" enctype="multipart/form-data" class="card"><input type="hidden" name="action" value="read">
 <p class="muted">${th("web_restore_one_from_this_or_another")}</p>
 <input type="file" name="file" accept=".trackhop,application/json" required><p><button class="secondary">${th("backup_config_restore")}</button></p></form>"""
 

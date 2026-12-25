@@ -47,5 +47,5 @@ object RadioBrowser {
         throw IllegalStateException(UNAVAILABLE)
     }
 
-    private val UNAVAILABLE get() = tx("web_the_station_directory_is_not_answering")
+    private val UNAVAILABLE get() = tx("radio_search_failed")
 }

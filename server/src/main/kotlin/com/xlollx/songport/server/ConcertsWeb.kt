@@ -223,7 +223,7 @@ internal fun Web.ticketmasterKeyCard(): String {
     val state = when {
         own -> tx("web_your_own_key_is_saved")
         Concerts.key(env) != null -> tx("web_using_the_key_given_to_this")
-        else -> tx("web_no_key_concerts_shows_musicbrainz")
+        else -> th("web_no_key_concerts_shows_musicbrainz")
     }
     return """<form method="post" action="/settings" class="card" id="ticketmaster"><input type="hidden" name="action" value="ticketmaster"><h3>${th("concerts_key_title")}</h3>
 <p class="muted">${th("web_for_tools_concerts_free_make_an", """<a href="${Concerts.KEY_URL}" rel="noopener noreferrer" target="_blank">""", state)}</p>

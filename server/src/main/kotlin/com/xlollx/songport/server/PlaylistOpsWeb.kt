@@ -155,18 +155,18 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
         "reverse" -> tx("tools_make_sort_reverse"); "added" -> tx("web_date_added"); "artist" -> tx("why_axis_artist"); "title" -> tx("why_axis_title")
         "album" -> tx("why_axis_album"); "year" -> tx("library_filter_year"); "duration" -> tx("web_duration"); else -> s.replaceFirstChar { c -> c.uppercase() }
     }
-    val sorts = PlaylistMake.SORTS.keys.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
-    val thens = """<option value="">${th("web_nothing_else")}</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
+    val sorts = PlaylistMake.SORTS.keys.joinToString("") { """<option value="$it">${h(sortName(it))}</option>""" }
+    val thens = """<option value="">${th("web_nothing_else")}</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${h(sortName(it))}</option>""" }
     fun op(v: String, text: String, checked: Boolean = false) = """<label class="check${if ("<select" in text) " mk-wrap" else ""}"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
     return """<details class="card" id="make"${if (bySongs) " open" else ""}><summary><b>${th("web_new_playlist_from_this_one")}</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
 <p class="muted">${th("web_always_a_new_playlist_on_this", h(p.label(env)))}</p>
-${op("copy", tx("setup_copy"), !bySongs)}
+${op("copy", th("setup_copy"), !bySongs)}
 ${if (others.isNotEmpty()) op("merge", """${th("web_merge_with")} <select name="with" data-find multiple size="3" style="width:auto;vertical-align:top" aria-label="${th("web_the_playlists_to_merge_with")}">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> ${th("web_without_doubles")}</label>""") + keepFields(p, listOf(playlist) + others) else ""}
 ${op("split", h(Texts.t("tools_make_split")), bySongs)}
 ${splitBox(playlist, tracks, back, bySongs)}
 ${op("sort", """${th("web_sort_by")} <select name="by" style="width:auto" aria-label="${th("web_sort_by")}">$sorts</select>, ${th("web_then_by")} <select name="then" style="width:auto" aria-label="${th("tools_make_then")}">$thens</select>""")}
 ${op("group", """${th("web_group_by")} <select name="group" style="width:auto" aria-label="${th("web_group_by")}"><option value="artist">${th("diy_col_artist")}</option><option value="album">${th("diy_col_album")}</option></select> ${th("web_the_songs_of_one_artist_or")}""")}
-${op("shuffle", tx("web_shuffle_never_two_songs_of_the"))}
+${op("shuffle", th("web_shuffle_never_two_songs_of_the"))}
 <label>${th("sched_name")}</label><input type="text" name="name" placeholder="${th("tools_make_copy_suffix", h(playlist.name))}">
 <p><button name="preview" value="1" class="secondary">${th("preview")}</button> <button>${th("web_make_it")}</button></p></form></details>"""
 }

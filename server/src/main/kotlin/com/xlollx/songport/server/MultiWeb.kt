@@ -308,8 +308,8 @@ private fun Web.runLine(run: NwayRun.State?, groupId: String): String? {
     val now = run.atWork.joinToString(", ") { memberName(it.member) }.ifEmpty { null }
     return when {
         runner.isGroupPaused(groupId) -> if (run.place > 0) tx("web_paused_of_services", run.place, run.total) else tx("sync_paused")
-        now != null && run.place > 0 -> tx("web_syncing_of", h(now), run.place, run.total)
-        now != null -> tx("web_syncing", h(now))
+        now != null && run.place > 0 -> th("web_syncing_of", h(now), run.place, run.total)
+        now != null -> th("web_syncing", h(now))
         run.place > 0 -> tx("web_syncing_of_services", run.place, run.total)
         else -> tx("running")
     }
@@ -369,14 +369,14 @@ internal fun Web.multiCard(group: SharedGroup): String {
         }
     val timing = anchor?.let { timingSaid(it) }.orEmpty()
     val paused = members.isNotEmpty() && members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
-    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · ${tx("web_next", Html.date(it))}" } ?: ""
+    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · ${th("web_next", h(Html.date(it)))}" } ?: ""
     val lastRun = members.flatMap { listOfNotNull(it.down, it.up) }.maxOfOrNull { it.lastRunEpoch } ?: 0
     val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) th("sync_paused") else th("widget_running")}</span>""" else Html.postButton("/multi/$id/run", tx("shared_sync_now"))
     return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><div class="row"><div class="who"><div><a href="/multi/$id">${if (anchor?.favorite == true) """<span title="${th("favorite_badge_desc")}" aria-label="${th("favorite_badge_desc")}">★</span> """ else ""}<b>${h(group.name)}</b> <span class="muted">· ${th("web_multi_sync")}</span></a><br>
 <span class="muted">${h(multiLine(members))}</span></div></div></div>
 ${route(members)}
 $tiles<div><span class="badge">${h(timing)}</span>${if (paused) " <span class=\"badge\">${th("web_paused")}</span>" else ""}
-<span class="muted">${th("web_last_run", Html.date(lastRun), next)}</span>${if (run == null) continuesLine(members.flatMap { listOfNotNull(it.down, it.up) }, "/multi/$id/continue") else ""}
+<span class="muted">${th("web_last_run", h(Html.date(lastRun)), next)}</span>${if (run == null) continuesLine(members.flatMap { listOfNotNull(it.down, it.up) }, "/multi/$id/continue") else ""}
 ${if (run == null) waitingLines(group, members) else ""}<div class="row"><div>$status</div><div class="actions">$button <a class="button secondary" href="/multi/$id">${th("settings_open")}</a></div></div></div></div>"""
 }
 
@@ -767,7 +767,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     if (shown.isNotEmpty()) body.append("""<h2>${h(env.text("nway_last_runs"))}</h2><div class="nway-runs">""" + shown.joinToString("") { b ->
         val sum = NwayHistory.sum(b)
         val words = when { sum.stopped || sum.error == env.text("sync_stopped") -> env.text("sync_stopped"); sum.error != null -> env.text(if (sum.offline) "pill_stopped_offline" else "pill_error"); else -> runWords(b, members) }
-        """<a href="$back/runs/${q(b.first().id)}"><b class="${if (sum.ok) "" else if (sum.offline) "net" else "err"}">${h(words)}</b><span class="muted">${Html.date(sum.startedEpoch)}</span></a>"""
+        """<a href="$back/runs/${q(b.first().id)}"><b class="${if (sum.ok) "" else if (sum.offline) "net" else "err"}">${h(words)}</b><span class="muted">${h(Html.date(sum.startedEpoch))}</span></a>"""
     } + "</div>")
     val anchor = src?.down
     if (anchor != null && !busy) {
@@ -819,10 +819,10 @@ private fun Web.multiHead(group: SharedGroup, members: List<Nway.Member>, run: N
                 last.error == null -> h(runWords(batch, members)) + if (last.stopped) " · " + h(env.text("sync_stopped")) else ""
                 else -> """<span class="${if (last.netError != null) "net" else "err"}">${h(last.error)}</span>""" + if (last.added + last.removed > 0) " · " + h(runWords(batch, members)) else ""
             }
-            """<a href="/multi/$id/runs/${q(batch.first().id)}"><b>${Html.date(last.startedEpoch)}</b> · $words</a>"""
+            """<a href="/multi/$id/runs/${q(batch.first().id)}"><b>${h(Html.date(last.startedEpoch))}</b> · $words</a>"""
         }
     val paused = jobs.isNotEmpty() && jobs.none { it.enabled }
-    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · ${tx("web_next", Html.date(it))}" } ?: ""
+    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · ${th("web_next", h(Html.date(it)))}" } ?: ""
     val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) th("sync_paused") else th("widget_running")}</span>""" else Html.postButton("/multi/$id/run", tx("shared_sync_now"))
     return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><h2 class="nway-what"><span aria-hidden="true">${if (NwayKind.of(members) == NwayKind.FROM_ONE) "→" else "⇄"}</span> ${h(multiLine(members))}</h2>
 <p>$status</p><p class="muted">${h(anchor?.let { timingSaid(it) }.orEmpty())}${if (paused) " <span class=\"badge\">${th("web_paused")}</span>" else ""}$next</p>${if (run == null) continuesLine(jobs, "/multi/$id/continue") else ""}
@@ -904,11 +904,11 @@ private fun Web.memberLastPage(r: Web.Req, group: SharedGroup, m: Nway.Member) {
     val body = StringBuilder(notice(r) + """<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p><div class="who nway-of">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b><br><span class="muted">${h(m.playlist.playlistName)}</span></div></div>""")
     val last = parts.firstOrNull()
     if (last == null) body.append("<p>${h(env.text("last_run_never"))}</p>")
-    else body.append("""<div class="card"><p class="muted">${Html.date(last.at)}</p>${partLists(last, group to m)}${last.down?.takeIf { it.hasReview() }?.let { """<p><a href="/syncs/${q(m.down.id)}/review/${q(it.id)}">${h(env.text("review_open"))}</a></p>""" } ?: ""}</div>""")
+    else body.append("""<div class="card"><p class="muted">${h(Html.date(last.at))}</p>${partLists(last, group to m)}${last.down?.takeIf { it.hasReview() }?.let { """<p><a href="/syncs/${q(m.down.id)}/review/${q(it.id)}">${h(env.text("review_open"))}</a></p>""" } ?: ""}</div>""")
     if (parts.size > 1) body.append("<h2>${h(env.text("nway_last_before"))}</h2>")
     for (p in parts.drop(1)) {
         val words = p.failed?.let { env.text(if (it.offline) "pill_stopped_offline" else "pill_error") } ?: partWords(p) ?: env.text("nway_last_no_changes")
-        body.append("""<details class="card"><summary><b>${Html.date(p.at)}</b> · ${h(words)}</summary>${partLists(p)}</details>""")
+        body.append("""<details class="card"><summary><b>${h(Html.date(p.at))}</b> · ${h(words)}</summary>${partLists(p)}</details>""")
     }
     send(r.ex, 200, page(env.text("nway_last_title"), body.toString()))
 }
@@ -1012,7 +1012,7 @@ private fun Web.multiChanges(r: Web.Req, group: SharedGroup, added: Boolean) {
     val title = if (added) tx("web_name_added", group.name) else tx("web_name_removed", group.name)
     val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p>""")
     if (songs.isEmpty()) body.append("""<p class="muted">${if (added) th("web_nothing_added_at_the_last_run") else th("web_nothing_removed_at_the_last_run")}</p>""")
-    else body.append("""<p class="muted">${songs.sumOf { it.changes.size }.let { all -> if (added) thp("web_songs_additions_at_the_last_run", songs.size, songs.size, all, Html.date(batch.first().startedEpoch)) else thp("web_songs_removals_at_the_last_run", songs.size, songs.size, all, Html.date(batch.first().startedEpoch)) }}</p>""")
+    else body.append("""<p class="muted">${songs.sumOf { it.changes.size }.let { all -> if (added) thp("web_songs_additions_at_the_last_run", songs.size, songs.size, all, h(Html.date(batch.first().startedEpoch))) else thp("web_songs_removals_at_the_last_run", songs.size, songs.size, all, h(Html.date(batch.first().startedEpoch))) }}</p>""")
     body.append(songCards(batch, members, kind))
     send(r.ex, 200, page(title, body.toString()))
 }
