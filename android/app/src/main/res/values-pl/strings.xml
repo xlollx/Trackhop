@@ -5974,4 +5974,5 @@
     <string name="finder_songs">Inne utwory z tymi słowami</string>
     <string name="recipe_change_rules">Zmień reguły</string>
     <string name="watch_one">Miej playlistę na oku</string>
+    <string name="server_handover_own_files">Ta synchronizacja bierze też twoje własne pliki, a twój serwer Trackhop jest starszy niż 2.6.0: usunąłby z %1$s utwory, które z nich pochodzą. Dlatego synchronizacja zostaje na tym telefonie. Zaktualizuj serwer, a potem przekaż ją ponownie.</string>
 </resources>

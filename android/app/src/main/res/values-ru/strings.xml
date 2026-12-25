@@ -5972,4 +5972,5 @@
     <string name="finder_songs">Другие треки с этими словами</string>
     <string name="recipe_change_rules">Изменить правила</string>
     <string name="watch_one">Следить за одним из плейлистов</string>
+    <string name="server_handover_own_files">Эта синхронизация берёт и ваши собственные файлы, а ваш сервер Trackhop старше версии 2.6.0: он убрал бы из %1$s песни, которые появились из них. Поэтому синхронизация остаётся на этом телефоне. Обновите сервер и передайте её снова.</string>
 </resources>

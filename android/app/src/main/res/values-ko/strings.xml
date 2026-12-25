@@ -5460,4 +5460,5 @@
     <string name="finder_songs">이 단어가 있는 다른 곡</string>
     <string name="recipe_change_rules">규칙 바꾸기</string>
     <string name="watch_one">플레이리스트 지켜보기</string>
+    <string name="server_handover_own_files">이 동기화는 내 파일도 가져오는데, Trackhop 서버가 2.6.0보다 오래되어 그 파일에서 온 곡을 %1$s에서 빼 버립니다. 그래서 이 동기화는 이 휴대전화에 남습니다. 서버를 업데이트한 다음 다시 넘겨주세요.</string>
 </resources>

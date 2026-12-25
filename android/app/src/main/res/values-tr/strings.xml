@@ -5620,4 +5620,5 @@
     <string name="finder_songs">Bu sözcüklerin geçtiği diğer parçalar</string>
     <string name="recipe_change_rules">Kuralları değiştir</string>
     <string name="watch_one">Bir çalma listesine göz kulak ol</string>
+    <string name="server_handover_own_files">Bu eşitleme kendi dosyalarınızı da alıyor ve Trackhop sunucunuz 2.6.0\'dan eski: o dosyalardan gelen şarkıları %1$s üzerinden kaldırırdı. Bu yüzden eşitleme bu telefonda kalıyor. Sunucuyu güncelleyin, sonra yeniden devredin.</string>
 </resources>

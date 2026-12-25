@@ -363,6 +363,9 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
     return true
 }
 
+/** The most songs a sync handed over may say it holds for the user's own files: no playlist is longer. */
+private const val MAX_HELD = 20_000
+
 /** An id the caller may give a new sync: plain, so it can go in an address. */
 private val GIVEN_ID = Regex("[A-Za-z0-9_-]{1,100}")
 
@@ -413,8 +416,11 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
         grouped(coloured(matched(matching(withOwnFiles(ratings(changed(linked(timed(base, b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(env, j) else j }, b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
             .let { j -> pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals")) }
     }.getOrElse { return error(400, it.message ?: "Wrong request.") }
+    val held = (b["ownFilesHeld"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content.orEmpty() }
+    if (held.size > MAX_HELD || held.any { it.isBlank() || it.length > 500 }) return error(400, "\"ownFilesHeld\" is a list of the target's songs, by id (at most $MAX_HELD).")
     val warning = conflictWarning(job)
     env.store.upsertJob(job)
+    com.xlollx.songport.sync.OwnFiles.hold(env.store, job.id, held.toSet())
     env.store.job(job.id)?.let { settlePair(null, it) }
     env.log("api", "created sync ${job.name}")
     json(201, buildJsonObject {

@@ -1163,6 +1163,12 @@ is told otherwise (since 2.6): with **Your own files too** in the sync's options
 and album, which goes there as any search does, and adds the songs it finds. The files themselves
 are never read, sent, changed or taken off, and a file gone from Spotify removes nothing.
 
+Trackhop 2.5.0 and older do not know this option, and would take those songs for songs to remove. So
+when you bring a set-up of this version to an older one, or go back to an older version, a sync with
+the option only adds songs there and removes none: its page says *Only add new tracks*, and it is best
+left so. Back here with a set-up or a data folder that an older version has saved, set the option and
+the removals of that sync again.
+
 ## Lyrics
 
 Trackhop can give a music library on the server its lyrics: for each audio file without them, it
@@ -1360,7 +1366,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/status` | Version, how many syncs, which are running, the last run. |
+| `GET /api/v1/status` | Version, how many syncs, which are running, the last run. `features`: what this version knows that an older one would leave out without a word (`ownFiles`, since 2.6.0). |
 | `GET /api/v1/metrics` | The syncs as Prometheus metrics (text). |
 | `GET /api/v1/stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
 | `GET /api/v1/statistics` | Tools › Statistics' numbers, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or were skipped, the tracks added and removed, and how many tracks were not found as of that day; each sync's numbers, the syncs that fail most, the last backup. `?days=30` (1 to 366), `?sync=<id>`. |
@@ -1382,7 +1388,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | Call | What it does |
 |---|---|
 | `GET /api/v1/syncs` | Every sync with its source, target, timing, label, tags and last result; `?tag=genre:metal`, `?label=` and `?favorite=true` narrow the list. |
-| `POST /api/v1/syncs` | Make a sync; `"twoWay": true` also makes the reverse sync (marked ↔). An `"id"` of your own makes it safe to repeat: a sync with that id already there is answered as it is. |
+| `POST /api/v1/syncs` | Make a sync; `"twoWay": true` also makes the reverse sync (marked ↔). An `"id"` of your own makes it safe to repeat: a sync with that id already there is answered as it is. `"ownFilesHeld"` (the app's hand-over): the target's songs, by id, that came from your own files and stay whatever becomes of them. |
 | `POST /api/v1/syncs/run-all` | Start every sync that is turned on. |
 | `POST /api/v1/syncs/stop-all` | Stop every sync: the ones at work (what is written stays) and the ones that wait for their place, which do not start and are "stopped" in the history, not failed. Answers how many, `{"stopped": 3}` (0 when nothing runs). The next run goes on as usual. |
 | `POST /api/v1/syncs/pause-all` | Pause every sync under way: the ones at work wait at their next step, the ones that wait for their place start paused. Answers how many (`paused`). A sync its schedule starts later is not held. |
@@ -1393,7 +1399,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `POST /api/v1/labels` | Name a ready colour, or save a colour of your own as a label. |
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
-| `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. |
+| `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. `ownFilesHeld`, when there are any: the target's songs that came from your own files. |
 | `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
 | `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or take its playlist out of it. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
@@ -1955,7 +1961,9 @@ doing what it did, with this server's accounts for each of its services; every s
 marked and no longer runs there. Its own list of songs does not travel: this server fills its own
 from the source and the two-way targets at the first run, as after a configuration file. **Bring back
 to this phone** deletes it here (`DELETE /api/v1/multi/{multi}`; the playlists stay as they are) and
-turns it on again on the phone. Radio syncs, Shazam syncs and syncs of File playlists stay on the phone. Deleting a handed-over card on the phone leaves the sync here: delete it on this page.
+turns it on again on the phone. Radio syncs, Shazam syncs and syncs of File playlists stay on the phone, and so
+does a sync that takes your own files (*Your own files too*) while this server is older than 2.6.0:
+it would take those songs off, so the app asks (`GET /api/v1/status`) and says to update it first. Deleting a handed-over card on the phone leaves the sync here: delete it on this page.
 
 ### Review choices on both sides
 

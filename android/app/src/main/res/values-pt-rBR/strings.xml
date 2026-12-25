@@ -5631,4 +5631,5 @@
     <string name="finder_songs">Outras faixas com essas palavras</string>
     <string name="recipe_change_rules">Mudar as regras</string>
     <string name="watch_one">Ficar de olho em uma playlist</string>
+    <string name="server_handover_own_files">Esta sync também usa seus próprios arquivos, e seu servidor Trackhop é anterior à 2.6.0: ele tiraria do %1$s as músicas que vieram deles. Por isso a sync fica neste telefone. Atualize o servidor e passe-a de novo para ele.</string>
 </resources>

@@ -5631,4 +5631,5 @@
     <string name="finder_songs">Otras canciones con estas palabras</string>
     <string name="recipe_change_rules">Cambiar las reglas</string>
     <string name="watch_one">Vigilar una playlist</string>
+    <string name="server_handover_own_files">Esta sync también toma tus propios archivos, y tu servidor Trackhop es anterior a la 2.6.0: quitaría de %1$s las canciones que trajeron. Por eso la sync se queda en este teléfono. Actualiza el servidor y vuelve a pasársela.</string>
 </resources>

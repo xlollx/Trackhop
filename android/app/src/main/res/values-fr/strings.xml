@@ -5631,4 +5631,5 @@
     <string name="finder_songs">Autres titres avec ces mots</string>
     <string name="recipe_change_rules">Modifier les règles</string>
     <string name="watch_one">Garder une playlist à l\'œil</string>
+    <string name="server_handover_own_files">Cette synchro prend aussi vos propres fichiers, et votre serveur Trackhop est antérieur à la 2.6.0 : il retirerait de %1$s les titres qu\'ils ont apportés. La synchro reste donc sur ce téléphone. Mettez le serveur à jour, puis confiez-la-lui de nouveau.</string>
 </resources>

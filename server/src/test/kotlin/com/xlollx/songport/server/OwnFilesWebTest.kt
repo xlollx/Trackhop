@@ -9,6 +9,10 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.HandOver
+import com.xlollx.songport.sync.OwnFiles
+import com.xlollx.songport.sync.ServerSyncs
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -108,5 +112,20 @@ class OwnFilesWebTest {
         env.store.upsertJob(into)
         assertEquals(null, ticked("/syncs/into"))
         assertTrue(Api.job(env, into, running = false).toString().contains("\"ownFiles\":false"))
+    }
+
+    /** The phone's own calls to this very server: it knows the files, takes the songs held for them, and gives them back. */
+    @Test fun aSyncHandedOverKeepsTheSongsItHoldsForTheFiles() = runBlocking {
+        File(env.dataDir, "csv/Out.csv").writeText("title,artist\nKitchen demo,Band\n")
+        val phone = ServerSyncs(base, Api.newToken(env))
+        assertTrue(phone.knowsOwnFiles())
+        val job = SyncJob("j", "Road", PlaylistRef("spotify", "road", "Road Trip"), PlaylistRef("csv", "Out", "Out"), mirrorRemovals = true, ownFiles = true)
+        val made = phone.made(job, HandOver.Plan.Ready("spotify", "csv"), pair = false, held = setOf("song1", "song2"))
+        val here = env.store.job(made.id)!!
+        assertTrue(here.ownFiles && here.mirrorRemovals)
+        assertEquals(setOf("song1", "song2"), OwnFiles.held(env.store, here.id))
+        assertEquals(setOf("song1", "song2"), phone.ownFilesHeld(made.id))
+        assertEquals("asked again, the same one", made.id, phone.made(job, HandOver.Plan.Ready("spotify", "csv"), pair = false, held = setOf("other")).id)
+        assertEquals(setOf("song1", "song2"), OwnFiles.held(env.store, here.id))
     }
 }
