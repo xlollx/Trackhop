@@ -61,7 +61,8 @@ class MusicChatWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
             val env = ctx.env
             var all = true
             for (t in MusicChats.readers(env).values) if (!MusicChats.pollBot(env, t, waitS, force = waitS > 0)) all = false
-            MusicChats.takeRuns(env) { it in SyncState.running.value }.forEach { GroupNewsWorker.run(ctx, it.id, it.wifiOnly) }
+            // The bot has just answered, so the network is there: they start at once, but one that asks for Wi-Fi waits for it.
+            MusicChats.takeRuns(env) { it in SyncState.running.value }.forEach { if (it.wifiOnly) GroupNewsWorker.run(ctx, it.id, true) else Scheduler.runInSequence(ctx, listOf(it.id), key = it.id, scheduled = true) }
             MusicChats.answer(env)
             all
         }
