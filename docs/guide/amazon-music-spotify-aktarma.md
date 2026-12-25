@@ -1,6 +1,6 @@
 ---
 title: "Amazon Music listelerini Spotify'a aktarma, ücretsiz"
-description: "Amazon Music çalma listelerinizi Spotify'a veya ters yönde ücretsiz ve sınırsız aktarın, açık kaynaklı bir Android uygulamasıyla senkronize tutun. Hesap gerekmez."
+description: "Amazon Music çalma listelerinizi Spotify'a veya ters yönde ücretsiz ve sınırsız aktarın, açık kaynaklı bir Android uygulamasıyla senkronize tutun. Trackhop hesabı gerekmez."
 lang: tr
 i18n: amazon-music-to-spotify
 faq: transfer
@@ -20,7 +20,7 @@ Amazon Music, başka uygulamalara çalma listelerinizi okumanın açık bir yolu
 1. **Amazon Music'i bağlayın** (*Hesaplar → Bağlayıcı ekle → Amazon Music*) ve Amazon'un sayfasında giriş yapın.
 2. **Spotify'ı bağlayın**.
 3. *Senkronizasyonlar → Yeni senkronizasyon*: kaynak *Amazon Music* ve liste, hedef *Spotify* ve *Yeni çalma listesi oluştur* (veya tersi). Birçok liste için: *Araçlar → Birden çok çalma listesi aktar*.
-4. **Önizlemeye** bakın, çalıştırın, sonra gözden geçirme ekranında seçim isteyenleri kontrol edin.
+4. **Önizlemeye** bakın, çalıştırın, sonra seçim isteyenler için **İncele**'ye dokunun.
 
 ## Bilmenizde fayda var
 

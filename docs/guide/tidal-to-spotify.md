@@ -18,16 +18,19 @@ then **keep them in sync**. It is free and open source, with no Trackhop account
 - Your TIDAL account and a Spotify account. A free one is enough in the Android app: from GitHub or
   F-Droid as it is, from Google Play or AppGallery with the free [Trackhop Bridge](google-play-version) added.
   Otherwise you need a Spotify key of your own, which Spotify gives only to Premium accounts.
+- A free TIDAL developer key: the app opens the right page and shows each step.
 
 ## Step by step
 
 1. **Connect TIDAL** (*Accounts → Add connector → TIDAL*); the app shows each step.
 2. **Connect Spotify**.
-3. *Syncs → New sync*: source *TIDAL* and a playlist (or your favourites), target *Spotify* and
-   *create a new playlist*. Many at once: *Tools → Transfer many playlists*.
-   That is in the Android app; on Desktop and Docker, open the service in *Playlists*, tick the playlists, choose where to copy them
-   and press *Copy*.
-4. **Preview**, run, and check the **review** for anything Spotify does not carry.
+3. *Syncs → New sync*: source *TIDAL* and a playlist, target *Spotify* and *Create a new playlist*. For your liked songs, choose
+   *Liked songs* on both sides; saved albums and followed artists have a sync each.
+4. Open the **preview**, run, then open **Review** for anything Spotify does not carry.
+
+**Many playlists at once**: in the Android app, *Tools → Transfer many playlists*. On Desktop and Docker, open TIDAL in *Playlists*,
+tick the playlists, choose Spotify in *Copy the ticked playlists to* and press *Copy*: the copy starts at once, without a preview.
+Tick *Keep them in sync (daily)* too if you want it to go on.
 
 ## Good to know
 

@@ -19,16 +19,16 @@ Trackhop membawa playlist TIDAL, lagu favorit, album tersimpan, dan artis yang A
   Akun Spotify gratis sudah cukup di aplikasi Android: versi GitHub atau F-Droid langsung bisa, versi
   Google Play atau AppGallery dengan tambahan [Trackhop Bridge](versi-google-play) yang gratis. Selain
   itu, Anda memerlukan kunci Spotify sendiri, yang hanya diberikan Spotify kepada akun Premium.
+- Kunci developer TIDAL gratis: aplikasi membuka halaman yang tepat dan menampilkan setiap langkahnya.
 
 ## Langkah demi langkah
 
 1. **Hubungkan TIDAL** (*Accounts → Add connector → TIDAL*): aplikasi menampilkan setiap langkahnya.
-2. **Connect Spotify**.
-3. *Syncs → New sync*: pilih *TIDAL* sebagai sumber beserta playlist (atau *Liked songs*, yaitu lagu favorit Anda), lalu *Spotify* sebagai tujuan dan
-   *create a new playlist*. Untuk memindahkan banyak playlist sekaligus: *Tools → Transfer many playlists*.
-   Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di *Playlists*, centang
-   playlist-nya, pilih tujuannya, lalu tekan *Copy*.
-4. **Preview**, jalankan sinkronisasi, lalu periksa **review** untuk lagu yang memerlukan pilihan Anda.
+2. **Hubungkan Spotify**.
+3. *Syncs → New sync*: sumber *TIDAL* dan sebuah playlist, tujuan *Spotify* dan *Create a new playlist*. Untuk lagu favorit, pilih *Liked songs* di kedua sisi; album tersimpan dan artis yang diikuti masing-masing punya sinkronisasi sendiri.
+4. Buka **Preview**, jalankan, lalu ketuk **Review** untuk melihat apa yang tidak ada di Spotify.
+
+**Banyak playlist sekaligus**: di aplikasi Android, *Tools → Transfer many playlists*. Di Desktop dan Docker, buka TIDAL di *Playlists*, centang playlist-nya, pilih Spotify di *Copy the ticked playlists to*, lalu tekan *Copy*: penyalinan langsung dimulai, tanpa pratinjau. Centang juga *Keep them in sync (daily)* jika ingin terus berlanjut.
 
 ## Perlu diketahui
 

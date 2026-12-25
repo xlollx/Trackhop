@@ -1,6 +1,6 @@
 ---
 title: "Amazon-Music-Playlists kostenlos zu Spotify übertragen"
-description: "Übertrage Playlists von Amazon Music zu Spotify oder umgekehrt, kostenlos und ohne Limits, und halte sie mit einer Open-Source-App für Android synchron. Ohne Konto."
+description: "Übertrage Playlists von Amazon Music zu Spotify oder umgekehrt, kostenlos und ohne Limits, und halte sie mit einer Open-Source-App für Android synchron. Ohne Trackhop-Konto."
 lang: de
 i18n: amazon-music-to-spotify
 faq: transfer

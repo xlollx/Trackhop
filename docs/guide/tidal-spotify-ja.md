@@ -15,14 +15,16 @@ Trackhop は、TIDAL のプレイリスト、お気に入りの曲、保存し�
 - Android 8.0 以降で動作する [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)（[F-Droid](https://f-droid.org/packages/com.xlollx.songport/) からも入手可能）、または [Trackhop Desktop](desktop) / [Docker サーバー](docker)。
 - TIDAL アカウントと Spotify アカウント。
   Android アプリなら Spotify は無料アカウントで使えます（GitHub 版と F-Droid 版はそのまま、Google Play 版と AppGallery 版は無料の [Trackhop Bridge](google-play-version-ja) を追加）。それ以外では自分の Spotify キーが必要で、キーは Premium アカウントにのみ発行されます。
+- 無料の TIDAL 開発者キー。アプリが該当するページを開き、手順を 1 つずつ表示します。
 
 ## 手順
 
 1. **TIDAL を接続**（*アカウント → コネクタを追加 → TIDAL*）：アプリが手順を 1 つずつ表示します。
 2. **Spotify を接続**。
-3. *同期 → 新しい同期* で、同期元に *TIDAL* とプレイリスト（または*お気に入りの曲*。お気に入りに追加した曲）、同期先に *Spotify* と*新しいプレイリストを作成*を選びます。複数のプレイリストを一度に転送するには、*ツール → 複数のプレイリストを転送*を使います。
-   これは Android アプリの機能です。Desktop と Docker では、*Playlists* でサービスを開き、プレイリストにチェックを入れ、コピー先を選んで *Copy* を押します。
-4. **プレビュー**を確認して実行し、選択が必要な曲は**確認**画面で対応します。
+3. *同期 → 新しい同期*：同期元に *TIDAL* とプレイリスト、同期先に *Spotify* と*新しいプレイリストを作成*を選びます。お気に入りの曲は、両側で*お気に入りの曲*を選びます。保存したアルバムとフォロー中のアーティストは、それぞれ別の同期です。
+4. **プレビュー**を開いて実行し、**確認**で Spotify にないものを見ます。
+
+**まとめて移行する場合**：Android アプリでは*ツール → 複数のプレイリストを転送*。Desktop と Docker では、*Playlists* で TIDAL を開き、プレイリストにチェックを入れ、*Copy the ticked playlists to* で Spotify を選んで *Copy* を押します。コピーはプレビューなしですぐに始まります。続けて同期したい場合は *Keep them in sync (daily)* にもチェックを入れてください。
 
 ## 知っておくと便利なこと
 

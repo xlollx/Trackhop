@@ -1,6 +1,6 @@
 ---
 title: "Amazon Music 플레이리스트를 Spotify로 무료로 옮기기"
-description: "Amazon Music 플레이리스트를 Spotify로, 또는 반대로 무료로 제한 없이 옮기고, 오픈 소스 Android 앱으로 계속 동기화하세요. 계정이 필요 없습니다."
+description: "Amazon Music 플레이리스트를 Spotify로, 또는 반대로 무료로 제한 없이 옮기고, 오픈 소스 Android 앱으로 계속 동기화하세요. Trackhop 계정은 필요 없습니다."
 lang: ko
 i18n: amazon-music-to-spotify
 faq: transfer

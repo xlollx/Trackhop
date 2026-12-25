@@ -19,16 +19,16 @@ Trackhop bringt deine TIDAL-Playlists, Lieblingssongs, gespeicherten Alben und g
   Ein kostenloses Spotify-Konto reicht in der Android-App: von GitHub oder F-Droid ohne Weiteres, von
   Google Play oder AppGallery zusammen mit der kostenlosen [Trackhop Bridge](trackhop-aus-google-play). Sonst
   brauchst du einen eigenen Spotify-Schlüssel, den Spotify nur Premium-Konten gibt.
+- Ein kostenloser TIDAL-Entwicklerschlüssel: Die App öffnet die richtige Seite und zeigt jeden Schritt.
 
 ## Schritt für Schritt
 
 1. **TIDAL verbinden** (*Konten → Connector hinzufügen → TIDAL*): Die App zeigt jeden Schritt.
 2. **Spotify verbinden**.
-3. Wähle unter *Syncs → Neuer Sync* als Quelle *TIDAL* und eine Playlist (oder *Lieblingssongs*, deine favorisierten Songs), als Ziel *Spotify* und
-   *Neue Playlist erstellen*. Für mehrere Playlists gleichzeitig: *Werkzeuge → Viele Playlists übertragen*.
-   Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter *Playlists*, hakst
-   die Playlists an, wählst das Ziel und klickst auf *Copy*.
-4. Sieh dir die **Vorschau** an, starte den Sync und prüfe in der **Überprüfung** die Songs, bei denen eine Auswahl nötig ist.
+3. *Syncs → Neuer Sync*: als Quelle *TIDAL* und eine Playlist, als Ziel *Spotify* und *Neue Playlist erstellen*. Für deine Lieblingssongs wähle auf beiden Seiten *Lieblingssongs*; gespeicherte Alben und gefolgte Künstler haben je einen eigenen Sync.
+4. Öffne die **Vorschau**, starte den Sync und tippe danach auf **Prüfen**: Dort steht, was Spotify nicht hat.
+
+**Viele Playlists auf einmal**: in der Android-App *Werkzeuge → Viele Playlists übertragen*. In Desktop und Docker öffnest du TIDAL unter *Playlists*, hakst die Playlists an, wählst bei *Copy the ticked playlists to* Spotify und klickst auf *Copy*: Die Kopie startet sofort, ohne Vorschau. Hake auch *Keep them in sync (daily)* an, wenn es weiterlaufen soll.
 
 ## Gut zu wissen
 

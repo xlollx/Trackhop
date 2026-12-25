@@ -1,6 +1,6 @@
 ---
 title: "Pasar playlists de Amazon Music a Spotify, gratis"
-description: "Pasa tus playlists de Amazon Music a Spotify, o al revés, gratis y sin límites, y mantenlas sincronizadas con una app de Android de código abierto. Sin cuenta."
+description: "Pasa tus playlists de Amazon Music a Spotify, o al revés, gratis y sin límites, y mantenlas sincronizadas con una app de Android de código abierto. Sin cuenta de Trackhop."
 lang: es
 i18n: amazon-music-to-spotify
 faq: transfer
@@ -20,7 +20,7 @@ Amazon Music no ofrece a otras apps una forma pública de leer tus playlists, as
 1. **Conecta Amazon Music** (*Cuentas → Añadir conector → Amazon Music*) y entra en la página de Amazon.
 2. **Conecta Spotify**.
 3. *Sincros → Nueva sincronización*: origen *Amazon Music* y la playlist, destino *Spotify* y *Crear una playlist nueva* (o al revés). Para muchas playlists a la vez: *Herramientas → Transferir muchas playlists*.
-4. Mira la **vista previa**, ejecútala y comprueba en la **revisión** lo que necesite una elección.
+4. Mira la **vista previa**, ejecútala y toca **Revisar** para lo que necesite una elección.
 
 ## Conviene saber
 

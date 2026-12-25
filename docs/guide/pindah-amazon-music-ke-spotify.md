@@ -1,6 +1,6 @@
 ---
 title: "Memindahkan playlist Amazon Music ke Spotify, gratis"
-description: "Pindahkan playlist Amazon Music ke Spotify, atau sebaliknya, gratis tanpa batas, dan jaga tetap sinkron dengan aplikasi Android sumber terbuka. Tanpa akun."
+description: "Pindahkan playlist Amazon Music ke Spotify, atau sebaliknya, gratis tanpa batas, dan jaga tetap sinkron dengan aplikasi Android sumber terbuka. Tanpa akun Trackhop."
 lang: id
 i18n: amazon-music-to-spotify
 faq: transfer

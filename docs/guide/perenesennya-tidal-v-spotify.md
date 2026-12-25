@@ -19,16 +19,16 @@ Trackhop переносить до Spotify ваші плейлисти TIDAL, в
   Безкоштовного облікового запису Spotify достатньо в застосунку для Android: з GitHub або F-Droid —
   одразу, з Google Play або AppGallery — з безкоштовним [Trackhop Bridge](versiya-z-google-play). Інакше
   потрібен власний ключ Spotify, який Spotify дає лише обліковим записам Premium.
+- Безплатний ключ розробника TIDAL: застосунок відкриває потрібну сторінку й показує кожен крок.
 
 ## Покрокова інструкція
 
 1. **Підключіть TIDAL** (*Accounts → Add connector → TIDAL*): застосунок показує кожен крок.
-2. **Connect Spotify**.
-3. *Syncs → New sync*: джерело — *TIDAL* і плейлист (або *Liked songs* — ваші вподобані треки), призначення — *Spotify* і
-   *create a new playlist*. Щоб перенести кілька плейлистів одночасно: *Tools → Transfer many playlists*.
-   Це є в застосунку для Android; у Desktop і Docker відкрийте сервіс у розділі *Playlists*, позначте
-   плейлисти, виберіть, куди їх скопіювати, й натисніть *Copy*.
-4. Натисніть **Preview**, запустіть процес і відкрийте **review**, щоб вибрати відповідники для треків, які цього потребують.
+2. **Підключіть Spotify**.
+3. *Syncs → New sync*: джерело — *TIDAL* і плейлист, ціль — *Spotify* і *Create a new playlist*. Для вподобаних пісень виберіть *Liked songs* з обох боків; збережені альбоми й виконавці мають власні синхронізації.
+4. Відкрийте **Preview**, запустіть, потім торкніться **Review**, щоб побачити, чого немає у Spotify.
+
+**Багато плейлистів одразу**: у застосунку для Android — *Tools → Transfer many playlists*. У Desktop і Docker відкрийте TIDAL у *Playlists*, позначте плейлисти, у *Copy the ticked playlists to* виберіть Spotify і натисніть *Copy*: копіювання почнеться одразу, без попереднього перегляду. Позначте й *Keep them in sync (daily)*, якщо воно має тривати далі.
 
 ## Корисно знати
 

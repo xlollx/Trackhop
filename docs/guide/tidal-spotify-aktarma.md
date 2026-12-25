@@ -19,16 +19,16 @@ Trackhop, TIDAL çalma listelerinizi, beğendiğiniz şarkıları, kayıtlı alb
   Android uygulamasında ücretsiz Spotify hesabı yeterlidir: GitHub veya F-Droid sürümünde doğrudan, Google
   Play veya AppGallery sürümünde ücretsiz [Trackhop Bridge](google-play-surumu) eklenince. Aksi hâlde
   kendi Spotify anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
+- Ücretsiz bir TIDAL geliştirici anahtarı: uygulama doğru sayfayı açar ve her adımı gösterir.
 
 ## Adım adım
 
 1. **TIDAL'ı bağlayın** (*Hesaplar → Bağlayıcı ekle → TIDAL*): uygulama her adımı gösterir.
 2. **Spotify'ı bağlayın**.
-3. *Senkronizasyonlar → Yeni senkronizasyon*: kaynak olarak *TIDAL* ve bir çalma listesi (veya favori parçalarınız için *Beğenilen şarkılar*), hedef olarak *Spotify* ve
-   *Yeni çalma listesi oluştur* seçeneğini belirleyin. Aynı anda birden çok çalma listesi için: *Araçlar → Birden çok çalma listesi aktar*.
-   Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi *Playlists* bölümünde açın, listeleri
-   işaretleyin, hedefi seçin ve *Copy* düğmesine basın.
-4. **Önizleme**'yi açın, senkronizasyonu çalıştırın ve seçim yapmanız gereken parçaları **İncele** ekranında gözden geçirin.
+3. *Senkronizasyonlar → Yeni senkronizasyon*: kaynak *TIDAL* ve bir liste, hedef *Spotify* ve *Yeni çalma listesi oluştur*. Beğendiğiniz şarkılar için iki tarafta da *Beğenilen şarkılar*'ı seçin; kayıtlı albümlerin ve takip edilen sanatçıların kendi senkronizasyonları vardır.
+4. **Önizleme**'yi açın, çalıştırın, sonra Spotify'da olmayanlar için **İncele**'ye dokunun.
+
+**Birçok liste birden**: Android uygulamasında *Araçlar → Birden çok çalma listesi aktar*. Desktop ve Docker'da *Playlists* bölümünde TIDAL'ı açın, listeleri işaretleyin, *Copy the ticked playlists to* kısmında Spotify'ı seçip *Copy*'ye basın: kopyalama önizleme olmadan hemen başlar. Devam etmesini istiyorsanız *Keep them in sync (daily)* kutusunu da işaretleyin.
 
 ## Bilmenizde fayda var
 

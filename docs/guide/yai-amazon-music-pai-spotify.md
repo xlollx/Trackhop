@@ -1,6 +1,6 @@
 ---
 title: "ย้ายเพลย์ลิสต์ Amazon Music ไป Spotify ฟรี"
-description: "ย้ายเพลย์ลิสต์ Amazon Music ไป Spotify หรือกลับกัน ฟรี ไม่จำกัด และซิงก์ให้ตรงกันด้วยแอป Android แบบโอเพนซอร์ส ไม่ต้องมีบัญชี"
+description: "ย้ายเพลย์ลิสต์ Amazon Music ไป Spotify หรือกลับกัน ฟรี ไม่จำกัด และซิงก์ให้ตรงกันด้วยแอป Android แบบโอเพนซอร์ส ไม่ต้องมีบัญชี Trackhop"
 lang: th
 i18n: amazon-music-to-spotify
 faq: transfer

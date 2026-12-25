@@ -1,6 +1,6 @@
 ---
 title: "Przenoszenie playlist z Amazon Music do Spotify za darmo"
-description: "Przenieś playlisty z Amazon Music do Spotify albo odwrotnie, za darmo i bez limitów, i synchronizuj je aplikacją open source na Androida. Bez konta."
+description: "Przenieś playlisty z Amazon Music do Spotify albo odwrotnie, za darmo i bez limitów, i synchronizuj je aplikacją open source na Androida. Bez konta Trackhop."
 lang: pl
 i18n: amazon-music-to-spotify
 faq: transfer
@@ -20,7 +20,7 @@ Amazon Music nie daje innym aplikacjom publicznego sposobu na odczytanie Twoich 
 1. **Połącz Amazon Music** (*Konta → Dodaj konektor → Amazon Music*) i zaloguj się na stronie Amazon.
 2. **Połącz Spotify**.
 3. *Synchronizacje → Nowa synchronizacja*: źródło *Amazon Music* i playlista, cel *Spotify* i *Utwórz nową playlistę* (albo odwrotnie). Wiele playlist naraz: *Narzędzia → Przenieś wiele playlist*.
-4. Obejrzyj **podgląd**, uruchom i sprawdź na ekranie weryfikacji to, co wymaga wyboru.
+4. Obejrzyj **podgląd**, uruchom i dotknij **Sprawdź**, aby zobaczyć, co wymaga wyboru.
 
 ## Warto wiedzieć
 
