@@ -1,6 +1,6 @@
 # iPhone: a che punto siamo
 
-*Aggiornato il 24/12/2026. Ci sono due app: la **piccola alpha** (`app/`, schermate Swift, solo server Subsonic e liste), che ha aperto la
+*Aggiornato il 25/12/2026. Ci sono due app: la **piccola alpha** (`app/`, schermate Swift, solo server Subsonic e liste), che ha aperto la
 strada e si ferma qui, e l'**app intera** (`app-intera/`, le pagine di Docker e Desktop dentro l'app), che è quella da distribuire.
 I capitoli 2–9 parlano della piccola alpha e delle misure di partenza.*
 
@@ -8,9 +8,8 @@ I capitoli 2–9 parlano della piccola alpha e delle misure di partenza.*
 
 - **La piccola alpha gira su un iPhone vero**: iPhone 18 Pro, iOS 27.2, 4 prove su 4, dal file senza firma (24/12, corsa 51666709006,
   BrowserStack). Accesso al server, password sbagliata, lista → server, server → server, stop e ripresa, app chiusa e riaperta.
-- **Su iOS 15 non è ancora partita nessuna prova**: su un iPhone SE (15.4) si è fermato il programma delle prove di Apple, non l'app.
-  Manca una sua libreria, che ora `prove/ipa.sh` aggiunge: da riprovare.
-- **L'app intera** su un iPhone vero non è ancora stata provata. Le sue prove (`PhoneUITests`) e il rilascio sono scritti: capitolo 10.
+- **L'app intera si apre su quattro iPhone veri**: SE 2022 (iOS 15.4), 16 (18.5), 17 (26.5), 18 Pro (27.2). Un difetto vero trovato: una
+  sync interrotta da iOS, al ritorno, finisce con un errore invece di continuare. Tutto nel capitolo 10.
 - Niente è pubblicato.
 
 ### Piccola alpha: che cosa è girato davvero, e dove
@@ -192,3 +191,22 @@ restringimento: Jellyfin passa dalla stessa rete. Fermarsi non è giustificato d
   iOS, il blocco dell'app. Girano prima sul simulatore (`prove/telefono.sh`), poi su BrowserStack (`browserstack.yml`), che riporta video e
   registri.
 - **Che cosa BrowserStack non può dire**: la firma di SideStore, il rinnovo dopo 7 giorni, Face ID, la rete di casa.
+
+### L'app intera sugli iPhone veri (25/12, corsa 51722507853, letta con 51747832292)
+
+| Prova | SE 2022, 15.4 | 16, 18.5 | 17, 26.5 | 18 Pro, 27.2 |
+|---|---|---|---|---|
+| Si apre e mostra le sync | Sì | Sì | Sì | Sì |
+| Accesso a un server, password sbagliata detta | Sì | Non finita (1) | Sì | Non finita (1) |
+| Portachiavi: chiusa e riaperta, l'accesso resta | Sì | – | Sì | – |
+| Una lista incollata arriva sul server | Non finita (1) | – | Sì | – |
+| Mezzo minuto fuori dallo schermo, poi riprende | – | – | **No** (2) | – |
+| Blocco dell'app, su un telefono senza codice | Resta aperta, giusto | – | Resta aperta, giusto | Resta aperta, giusto |
+
+1. Colpa della prova, non dell'app: la tastiera restava aperta sopra il campo dopo; su iOS 15 un campo si chiama con il testo d'esempio e non
+   con la sua etichetta (vale anche per VoiceOver). Le prove sono corrette, da rifare.
+2. **Difetto dell'app.** iOS l'ha lasciata lavorare 30 secondi. Riaperta dopo 75: "13 of 120, paused", e dopo pochi secondi "The service didn't
+   answer in time". Una domanda al server era ancora aperta quando iOS ha fermato l'app. Il simulatore non può mostrarlo: non ferma nessuno.
+
+**Mai provato su un iPhone vero**: SideStore; un telefono con il codice e Face ID; la rete di casa e la domanda di iOS; un server https; la pagina
+d'accesso di un servizio; un file scelto dall'app File; migliaia di brani; VoiceOver con una persona.
