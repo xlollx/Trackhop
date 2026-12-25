@@ -139,7 +139,7 @@ final class Home: NSObject, ObservableObject {
             return [c(document.body), c(document.querySelector('.top') || document.body)]
             """, arguments: [:], in: nil, in: .page) { [weak self] answer in
             guard let self, let said = (try? answer.get()) as? [String], said.count == 2 else { return }
-            if let c = Home.colour(said[0]) { self.ground = c; self.web.backgroundColor = c; self.web.scrollView.backgroundColor = c }
+            if let c = Home.colour(said[0]) { self.ground = c; self.web.underPageBackgroundColor = c; self.web.backgroundColor = c }
             if let c = Home.colour(said[1]) { self.sky = c }
         }
     }

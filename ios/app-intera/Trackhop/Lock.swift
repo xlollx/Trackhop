@@ -21,10 +21,16 @@ final class Lock: ObservableObject {
     func ask() {
         guard !asking else { return }
         let c = LAContext()
-        // A phone without a code has nothing to ask: the app must not stay shut for ever.
-        guard c.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { closed = false; return }
+        // The face or the code; a simulator may know a face and have no code.
+        var why: NSError?
+        let ways: [LAPolicy] = [.deviceOwnerAuthentication, .deviceOwnerAuthenticationWithBiometrics]
+        // A phone without either has nothing to ask: the app must not stay shut for ever.
+        guard let way = ways.first(where: { c.canEvaluatePolicy($0, error: &why) }) else {
+            NSLog("Trackhop: nothing to unlock with: %@", why?.localizedDescription ?? "")
+            closed = false; return
+        }
         asking = true
-        c.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Open Trackhop") { ok, _ in
+        c.evaluatePolicy(way, localizedReason: "Open Trackhop") { ok, _ in
             DispatchQueue.main.async { self.asking = false; if ok { self.closed = false } }
         }
     }

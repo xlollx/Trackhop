@@ -47,8 +47,11 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
     private fun work(): SyncWork? {
         if (counting.isEmpty()) return null
         val all = counting.map { (id, c) ->
-            val first = c.samples.first(); val last = c.samples.last(); val made = last.done - first.done
-            // Not from the first instants: songs known from before go by at once, and the first searches open the connection.
+            // The songs known from before go by at once, hundreds in an instant: the pace is that of the last ones, looking
+            // back only as far as it takes to say something (a slow service: up to a minute).
+            val last = c.samples.last()
+            val first = c.samples.lastOrNull { last.at - it.at >= RECENT_MS && last.done - it.done >= 5 } ?: c.samples.first()
+            val made = last.done - first.done
             val pace = if (made >= 3 && last.at - first.at >= 8_000) (last.at - first.at) / 1000.0 / made else -1.0
             Triple(id, c, pace)
         }
@@ -80,5 +83,5 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
 
     private fun number(n: Int) = n.toString().reversed().chunked(3).joinToString(",").reversed()
     private fun songs(n: Int) = if (n == 1) "1 song" else "${number(n)} songs"
-    private companion object { const val WINDOW_MS = 60_000L }
+    private companion object { const val WINDOW_MS = 60_000L; const val RECENT_MS = 12_000L }
 }

@@ -42,6 +42,8 @@ import collections, re, sys
 n = collections.Counter(re.findall(r"slow(?:%20|\+|%2520)song(?:%20|\+|%2520)(\d+)", open(sys.argv[1]).read().lower()))
 print("%d songs searched, %d of them more than once" % (len(n), sum(1 for v in n.values() if v > 1)))
 PY
+xcrun simctl spawn "$PHONE" log show --last 30m --style compact --predicate 'process == "Trackhop" AND eventMessage CONTAINS "Trackhop:"' > "$OUT/said.txt" 2>/dev/null || true
+grep -m3 "nothing to unlock" "$OUT/said.txt" || true
 # What it weighs in memory, a minute after the start and with nobody touching it.
 SIMCTL_CHILD_PRETEND=http://127.0.0.1:18080 xcrun simctl launch "$PHONE" com.xlollx.trackhop.whole || true
 sleep 20; ps -axo rss,command | grep -E "Trackhop.app/Trackhop|WebKit.WebContent" | grep -v grep | tee "$OUT/memory.txt" || true
@@ -60,7 +62,10 @@ SMALL=$(xcrun simctl create "Trackhop small" "com.apple.CoreSimulator.SimDeviceT
   # The simulators share the Mac's network, and the first phone's app is still there with port 8642: this one must start
   # and work all the same, on another. And here the dark theme.
   xcrun simctl launch "$PHONE" com.xlollx.trackhop.whole || true
-  xcrun simctl bootstatus "$SMALL" -b > /dev/null; xcrun simctl ui "$SMALL" appearance dark || true; mkdir -p "$OUT/shots-375"
+  xcrun simctl bootstatus "$SMALL" -b > /dev/null
+  # Just made, Xcode may not know it yet.
+  for i in 1 2 3 4 5 6; do xcodebuild -showdestinations -project app-intera/Trackhop.xcodeproj -scheme Trackhop 2>/dev/null | grep -q "$SMALL" && break; sleep 10; done
+  xcrun simctl ui "$SMALL" appearance dark || true; mkdir -p "$OUT/shots-375"
   TEST_RUNNER_SHOTS="$OUT/shots-375" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]/id=$PHONE/id=$SMALL}" -only-testing:TrackhopUITests/WholeUITests/test1SignInToTidal -only-testing:TrackhopUITests/WholeUITests/test9LookAtThePages > "$OUT/small.log" 2>&1 || END=1
   grep -E "error:|Test [Cc]ase" "$OUT/small.log" | sort -u | head -20 || true
   xcrun simctl launch "$SMALL" com.xlollx.trackhop.whole || true; sleep 8
