@@ -766,7 +766,7 @@
     <string name="connections_sort_requests">요청 많은 순</string>
     <string name="connections_no_match">일치하는 호스트가 없습니다.</string>
     <string name="security_lock">열 때 잠금 해제 요구</string>
-    <string name="security_lock_desc">Trackhop을 열기 전에 지문, 얼굴 또는 휴대폰 PIN을 요구해요.</string>
+    <string name="security_lock_desc">Trackhop을 열기 전에 지문, 얼굴 또는 휴대전화 PIN을 요구하고, 5분 동안 떠나 있으면 다시 요구합니다. 최근 앱에는 화면이 보이지 않습니다.</string>
     <string name="security_lock_unavailable">이 휴대폰에 화면 잠금이 설정되어 있지 않아요.</string>
     <string name="lock_title">Trackhop이 잠겨 있어요</string>
     <string name="lock_subtitle">지문, 얼굴 또는 PIN으로 잠금 해제</string>
@@ -5460,5 +5460,15 @@
     <string name="finder_songs">이 단어가 있는 다른 곡</string>
     <string name="recipe_change_rules">규칙 바꾸기</string>
     <string name="watch_one">플레이리스트 지켜보기</string>
+    <string name="to_fix_find">제목이나 아티스트 찾기</string>
+    <string name="to_fix_why_suggested">제안 있음</string>
+    <string name="to_fix_why_nothing">찾지 못함</string>
+    <string name="to_fix_why_check">불확실한 매칭</string>
+    <string name="to_fix_why_refused">거부됨 또는 이용 불가</string>
+    <string name="to_fix_all_services">모든 서비스</string>
+    <string name="to_fix_none_match">검색과 필터에 맞는 곡이 없습니다.</string>
+    <string name="to_fix_clear">검색 및 필터 지우기</string>
+    <string name="security_lock_no_screenshots">이 옵션을 켜면 Trackhop 스크린샷도 찍을 수 없습니다. 이 Android 버전에서는 이 방법으로만 화면을 숨길 수 있습니다.</string>
+    <string name="tools_make_not_listed">%1$s에서 수락했지만 목록에 없습니다</string>
     <string name="server_handover_own_files">이 동기화는 내 파일도 가져오는데, Trackhop 서버가 2.6.0보다 오래되어 그 파일에서 온 곡을 %1$s에서 빼 버립니다. 그래서 이 동기화는 이 휴대전화에 남습니다. 서버를 업데이트한 다음 다시 넘겨주세요.</string>
 </resources>

@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">Mais solicitações</string>
     <string name="connections_no_match">Nenhum host corresponde.</string>
     <string name="security_lock">Exigir desbloqueio para abrir</string>
-    <string name="security_lock_desc">Impressão digital, rosto ou PIN do celular antes de o Trackhop abrir.</string>
+    <string name="security_lock_desc">Impressão digital, rosto ou PIN do celular antes de abrir o Trackhop, e de novo após 5 minutos fora. Os apps recentes não mostram suas páginas.</string>
     <string name="security_lock_unavailable">Nenhum bloqueio de tela configurado neste celular.</string>
     <string name="lock_title">O Trackhop está bloqueado</string>
     <string name="lock_subtitle">Desbloqueie com impressão digital, rosto ou PIN</string>
@@ -5631,5 +5631,15 @@
     <string name="finder_songs">Outras faixas com essas palavras</string>
     <string name="recipe_change_rules">Mudar as regras</string>
     <string name="watch_one">Ficar de olho em uma playlist</string>
+    <string name="to_fix_find">Buscar um título ou artista</string>
+    <string name="to_fix_why_suggested">Com sugestão</string>
+    <string name="to_fix_why_nothing">Nada encontrado</string>
+    <string name="to_fix_why_check">Correspondência incerta</string>
+    <string name="to_fix_why_refused">Recusadas ou indisponíveis</string>
+    <string name="to_fix_all_services">Todos os serviços</string>
+    <string name="to_fix_none_match">Nenhuma música corresponde à busca e aos filtros.</string>
+    <string name="to_fix_clear">Limpar busca e filtros</string>
+    <string name="security_lock_no_screenshots">Com isso ligado, também não é possível capturar telas do Trackhop: esta versão do Android só esconde as páginas assim.</string>
+    <string name="tools_make_not_listed">%1$s aceitou, mas não a mostra</string>
     <string name="server_handover_own_files">Esta sync também usa seus próprios arquivos, e seu servidor Trackhop é anterior à 2.6.0: ele tiraria do %1$s as músicas que vieram deles. Por isso a sync fica neste telefone. Atualize o servidor e passe-a de novo para ele.</string>
 </resources>

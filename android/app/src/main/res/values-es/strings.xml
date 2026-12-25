@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">Más solicitudes</string>
     <string name="connections_no_match">Ningún host coincide.</string>
     <string name="security_lock">Pedir desbloqueo al abrir</string>
-    <string name="security_lock_desc">Huella, rostro o PIN del teléfono antes de abrir Trackhop.</string>
+    <string name="security_lock_desc">Huella, rostro o PIN del teléfono antes de abrir Trackhop, y de nuevo tras 5 minutos fuera. Las apps recientes no muestran sus páginas.</string>
     <string name="security_lock_unavailable">Este teléfono no tiene configurado ningún bloqueo de pantalla.</string>
     <string name="lock_title">Trackhop está bloqueado</string>
     <string name="lock_subtitle">Desbloquea con huella, rostro o PIN</string>
@@ -5631,5 +5631,15 @@
     <string name="finder_songs">Otras canciones con estas palabras</string>
     <string name="recipe_change_rules">Cambiar las reglas</string>
     <string name="watch_one">Vigilar una playlist</string>
+    <string name="to_fix_find">Buscar un título o un artista</string>
+    <string name="to_fix_why_suggested">Con una sugerencia</string>
+    <string name="to_fix_why_nothing">Sin resultados</string>
+    <string name="to_fix_why_check">Coincidencia dudosa</string>
+    <string name="to_fix_why_refused">Rechazadas o no disponibles</string>
+    <string name="to_fix_all_services">Todos los servicios</string>
+    <string name="to_fix_none_match">Ninguna canción coincide con la búsqueda y los filtros.</string>
+    <string name="to_fix_clear">Borrar búsqueda y filtros</string>
+    <string name="security_lock_no_screenshots">Con esto tampoco se pueden hacer capturas de Trackhop: esta versión de Android solo oculta las páginas así.</string>
+    <string name="tools_make_not_listed">%1$s dijo que sí, pero no la muestra</string>
     <string name="server_handover_own_files">Esta sync también toma tus propios archivos, y tu servidor Trackhop es anterior a la 2.6.0: quitaría de %1$s las canciones que trajeron. Por eso la sync se queda en este teléfono. Actualiza el servidor y vuelve a pasársela.</string>
 </resources>

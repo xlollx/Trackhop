@@ -173,7 +173,7 @@ class MainActivity : ComponentActivity() {
 
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
-    /** Blocco con impronta/PIN: una volta per processo, cosi' non si ripete a ogni rotazione. */
+    /** The lock with fingerprint or PIN: at the first opening, and again after a time away ([com.xlollx.songport.auth.AppLock]); never for a turn of the phone. */
     private val locked = MutableStateFlow(false)
     private val lockLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) {
@@ -221,8 +221,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Back after a time away: locked again, before anything shows. At the first opening [begin] does it. */
+    override fun onStart() {
+        super.onStart()
+        if (begun.value && !locked.value && Store.get(this).data.settings.appLock && !unlockedThisProcess) {
+            locked.value = true
+            requestUnlock()
+        }
+    }
+
     /** What an opening does with the saved state, once it is read: what was asked, the lock, then the app. */
     private fun begin() {
+        com.xlollx.songport.auth.AppLock.hide(this)
         // Recreated (after Android closed the process, or reopened from the recent apps): the intent is the
         // one the task began with, whose notice was opened already. Not opened again, unless the activity
         // before this one was gone too soon to open it.
@@ -274,7 +284,9 @@ class MainActivity : ComponentActivity() {
             // The window's shape (phone, phone on its side, tablet), worked out here once for every screen.
             val config = androidx.compose.ui.platform.LocalConfiguration.current
             val layout = remember(config.screenWidthDp, config.screenHeightDp) { WindowLayout.of(config.screenWidthDp, config.screenHeightDp) }
-            if (isLocked) LockScreen { requestUnlock() } else CompositionLocalProvider(LocalWindowLayout provides layout, com.xlollx.songport.ui.LocalHelpButtons provides settings.settings.helpButtons, com.xlollx.songport.ui.LocalAccountColors provides settings.settings.connectorColors) {
+            // Locked again half way through something: the pages come back as they were left.
+            val pages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            if (isLocked) LockScreen { requestUnlock() } else pages.SaveableStateProvider("app") { CompositionLocalProvider(LocalWindowLayout provides layout, com.xlollx.songport.ui.LocalHelpButtons provides settings.settings.helpButtons, com.xlollx.songport.ui.LocalAccountColors provides settings.settings.connectorColors) {
                 // On its side the camera cutout and the three-button bar are at the left and right: the
                 // app stays between them, on its own background (nothing to keep clear of when upright).
                 Box(
@@ -292,7 +304,7 @@ class MainActivity : ComponentActivity() {
                         RunConfirm(cmd, onRun = { confirmRequests.value = null; runCommand(cmd) }, onDismiss = { confirmRequests.value = null })
                     }
                 }
-            }
+            } }
         }
     }
 
@@ -514,7 +526,10 @@ class MainActivity : ComponentActivity() {
         /** Discover: in the middle of the bar, but a new number, so the older ones keep meaning what they did. */
         const val TAB_DISCOVER = 5
 
-        @Volatile var unlockedThisProcess = false
+        /** The app lock's answer ([AppLock.unlocked]): it lasts until the app has been away for a while. */
+        var unlockedThisProcess: Boolean
+            get() = com.xlollx.songport.auth.AppLock.unlocked
+            set(v) { com.xlollx.songport.auth.AppLock.unlocked = v }
         /** An activity gone before it had [begun], and what it had been asked. */
         private const val STATE_NOT_BEGUN = "not_begun"
         private const val STATE_ASKED = "asked"

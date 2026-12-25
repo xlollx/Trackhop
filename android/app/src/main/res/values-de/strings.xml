@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">Meiste Anfragen</string>
     <string name="connections_no_match">Kein Host passt.</string>
     <string name="security_lock">Entsperren zum Öffnen verlangen</string>
-    <string name="security_lock_desc">Fingerabdruck, Gesicht oder Handy-PIN, bevor Trackhop sich öffnet.</string>
+    <string name="security_lock_desc">Fingerabdruck, Gesicht oder PIN des Telefons, bevor Trackhop öffnet, und wieder nach 5 Minuten Abwesenheit. Die letzten Apps zeigen seine Seiten nicht.</string>
     <string name="security_lock_unavailable">Auf diesem Handy ist keine Displaysperre eingerichtet.</string>
     <string name="lock_title">Trackhop ist gesperrt</string>
     <string name="lock_subtitle">Mit Fingerabdruck, Gesicht oder PIN entsperren</string>
@@ -5622,5 +5622,15 @@
     <string name="finder_songs">Weitere Titel mit diesen Wörtern</string>
     <string name="recipe_change_rules">Regeln ändern</string>
     <string name="watch_one">Eine Playlist im Auge behalten</string>
+    <string name="to_fix_find">Titel oder Künstler suchen</string>
+    <string name="to_fix_why_suggested">Mit Vorschlag</string>
+    <string name="to_fix_why_nothing">Nichts gefunden</string>
+    <string name="to_fix_why_check">Unsicherer Treffer</string>
+    <string name="to_fix_why_refused">Abgelehnt oder nicht verfügbar</string>
+    <string name="to_fix_all_services">Alle Dienste</string>
+    <string name="to_fix_none_match">Kein Titel passt zu Suche und Filtern.</string>
+    <string name="to_fix_clear">Suche und Filter löschen</string>
+    <string name="security_lock_no_screenshots">Damit sind auch Screenshots von Trackhop aus: Diese Android-Version kann Seiten nur so verbergen.</string>
+    <string name="tools_make_not_listed">%1$s hat zugestimmt, führt ihn aber nicht auf</string>
     <string name="server_handover_own_files">Diese Sync nimmt auch deine eigenen Dateien, und dein Trackhop-Server ist älter als 2.6.0: Er würde die Songs, die sie gebracht haben, von %1$s entfernen. Die Sync bleibt deshalb auf diesem Handy. Aktualisiere den Server und übergib sie dann erneut.</string>
 </resources>

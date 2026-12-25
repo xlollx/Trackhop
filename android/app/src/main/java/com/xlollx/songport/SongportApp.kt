@@ -24,6 +24,8 @@ class SongportApp : Application() {
         super.onCreate()
         // Why the app last closed, in the diagnostics log (Settings › Help): the first thing a report needs.
         com.xlollx.songport.data.CrashLog.install(this)
+        // The app lock asks again after a time away, and keeps the pages out of the recent apps.
+        com.xlollx.songport.auth.AppLock.install(this)
         // The release switch: the 1.18 features in a 1.18 build, or on this device with Preview upcoming features on.
         com.xlollx.songport.Features.build = BuildConfig.V2
         // Apple Music removals by writing the whole list (undocumented): GitHub and F-Droid only, not the stores' builds.

@@ -158,6 +158,7 @@ class ParityApiTest {
         assertEquals(400, call("POST", "tofix", """{"action":"use","keys":["nope"]}""").code)
         assertEquals(400, call("POST", "tofix", """{"action":"frob","keys":"all"}""").code)
         assertEquals(400, call("GET", "tofix?by=year").code)
+        assertEquals(400, call("GET", "tofix?why=bored").code)
     }
 
     @Test fun savedSchedulesAndBulkEditThroughTheApi() {

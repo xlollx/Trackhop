@@ -28,10 +28,26 @@ class AddInOrderTest {
     }
 
     @Before fun noPause() { shrinkRereadMs = 0 }
-    @After fun pause() { shrinkRereadMs = 3_000 }
+    @After fun pause() { shrinkRereadMs = 3_000; com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
 
     private fun songs(n: IntRange) = n.map { Track("s$it", "Song $it", listOf("Band")) }
     private fun make(n: Int) = runBlocking { LibraryTools.createWith(ContractEnv(), service, "New", "", songs(1..n)) }
+
+    /** A service that says yes and leaves a song out: read back, it is named and the playlist can be continued; one that lists late is waited for. */
+    @Test fun aSongTakenAndNotListedIsNamed() {
+        take = { l -> inside += l.map { it.id }.filter { it != "s4" } }
+        val env = ContractEnv()
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(service)
+        val made = runBlocking { LibraryTools.createWith(env, service, "New", "", songs(1..5)) }
+        assertEquals(4, made.added)
+        assertEquals(1, made.failed.size)
+        assertTrue(made.failed.single(), "Song 4" in made.failed.single() && "tools_make_not_listed(mem)" in made.failed.single())
+        take = { l -> inside += l.map { it.id } }
+        val again = runBlocking { LibraryTools.continueHalfMade(env, LibraryTools.halfMade(env).single()) }
+        assertEquals(1, again.added)
+        assertEquals(listOf("s1", "s2", "s3", "s5", "s4"), inside)
+        assertTrue(LibraryTools.halfMade(env).isEmpty())
+    }
 
     @Test fun twoSongsRefusedAndTheOthersGoInOnce() {
         val no = mapOf("s7" to "not in your country", "s9" to "gone")

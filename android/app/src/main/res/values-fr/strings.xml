@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">Plus de requêtes</string>
     <string name="connections_no_match">Aucun hôte ne correspond.</string>
     <string name="security_lock">Exiger le déverrouillage à l\'ouverture</string>
-    <string name="security_lock_desc">Empreinte, visage ou code PIN du téléphone avant l\'ouverture de Trackhop.</string>
+    <string name="security_lock_desc">Empreinte, visage ou code PIN du téléphone avant l\'ouverture de Trackhop, et de nouveau après 5 minutes d\'absence. Les applis récentes ne montrent pas ses pages.</string>
     <string name="security_lock_unavailable">Aucun verrouillage d\'écran n\'est configuré sur ce téléphone.</string>
     <string name="lock_title">Trackhop est verrouillé</string>
     <string name="lock_subtitle">Déverrouille avec l\'empreinte, le visage ou le code PIN</string>
@@ -5631,5 +5631,15 @@
     <string name="finder_songs">Autres titres avec ces mots</string>
     <string name="recipe_change_rules">Modifier les règles</string>
     <string name="watch_one">Garder une playlist à l\'œil</string>
+    <string name="to_fix_find">Chercher un titre ou un artiste</string>
+    <string name="to_fix_why_suggested">Avec une suggestion</string>
+    <string name="to_fix_why_nothing">Rien trouvé</string>
+    <string name="to_fix_why_check">Correspondance incertaine</string>
+    <string name="to_fix_why_refused">Refusés ou indisponibles</string>
+    <string name="to_fix_all_services">Tous les services</string>
+    <string name="to_fix_none_match">Aucun titre ne correspond à la recherche et aux filtres.</string>
+    <string name="to_fix_clear">Effacer la recherche et les filtres</string>
+    <string name="security_lock_no_screenshots">Avec cette option, les captures d\'écran de Trackhop sont aussi bloquées : cette version d\'Android ne masque les pages qu\'ainsi.</string>
+    <string name="tools_make_not_listed">%1$s a accepté, mais ne l\'affiche pas</string>
     <string name="server_handover_own_files">Cette synchro prend aussi vos propres fichiers, et votre serveur Trackhop est antérieur à la 2.6.0 : il retirerait de %1$s les titres qu\'ils ont apportés. La synchro reste donc sur ce téléphone. Mettez le serveur à jour, puis confiez-la-lui de nouveau.</string>
 </resources>

@@ -494,8 +494,38 @@ object LibraryTools {
         val meant = if (tracks.isEmpty()) null else Unfinished.HalfMade(provider.id, pl.id, pl.name.ifBlank { name }, tracks, System.currentTimeMillis())
         if (meant != null) runCatching { Unfinished.halfMade.change(ctx) { it + meant } }
         val (added, failed, sure) = addInOrder(ctx, provider, pl.id, tracks, onProgress, emptyList())
-        if (meant != null && sure) runCatching { Unfinished.halfMade.change(ctx) { it - meant } }
-        return Created(pl, added, failed)
+        val absent = if (sure && failed.isEmpty()) notListed(ctx, provider, pl.id, tracks) else emptyList()
+        if (meant != null && sure && absent.isEmpty()) runCatching { Unfinished.halfMade.change(ctx) { it - meant } }
+        return Created(pl, added - absent.size, failed + absent.map { "$it (${ctx.text("tools_make_not_listed", provider.displayName)})" })
+    }
+
+    /**
+     * Of [tracks], just added to the new playlist [playlistId] with a yes for each, those the service does not list: some
+     * answer "done" and leave a song out. A sync finds out at its next run; a playlist made once has none, so it is read
+     * back here, and again after a moment where the listing is late. Still absent, the playlist stays among the half made
+     * and "Continue" adds them. A playlist that cannot be read says nothing.
+     */
+    private suspend fun notListed(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>): List<Track> {
+        if (tracks.isEmpty() || provider.serviceId == LocalFilesProvider.serviceId) return emptyList()
+        // Once each: a service may keep one copy of a song.
+        val once = tracks.distinctBy { it.id }
+        var absent = emptyList<Track>()
+        try {
+            kotlinx.coroutines.withContext(MusicProvider.FreshRead) {
+                for (n in 0 until 3) {
+                    if (n > 0) kotlinx.coroutines.delay(shrinkRereadMs)
+                    absent = WholeList.pair(provider.tracks(ctx, playlistId), once).songs
+                    if (absent.isEmpty()) break
+                }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ctx.log("tools", "${provider.displayName}: the new playlist could not be read back (${e.message?.take(160)})")
+            return emptyList()
+        }
+        if (absent.isNotEmpty()) ctx.log("tools", "${provider.displayName}: ${absent.size} of ${once.size} songs added to a new playlist are not listed there")
+        return absent
     }
 
     /** The playlists a tool made and did not fill to the end, the latest first: each waits for [continueHalfMade] or [forgetHalfMade]. */

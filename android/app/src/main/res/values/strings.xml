@@ -794,7 +794,7 @@
     <string name="connections_sort_requests">Most requests</string>
     <string name="connections_no_match">No host matches.</string>
     <string name="security_lock">Require unlock to open</string>
-    <string name="security_lock_desc">Fingerprint, face or phone PIN before Trackhop opens.</string>
+    <string name="security_lock_desc">Fingerprint, face or phone PIN before Trackhop opens, and again after 5 minutes away. Recent apps don\'t show its pages.</string>
     <string name="security_lock_unavailable">No screen lock is set up on this phone.</string>
     <string name="lock_title">Trackhop is locked</string>
     <string name="lock_subtitle">Unlock with fingerprint, face or PIN</string>
@@ -5636,6 +5636,16 @@
     <string name="finder_songs">Other songs with these words</string>
     <string name="recipe_change_rules">Change the rules</string>
     <string name="watch_one">Keep an eye on a playlist</string>
+    <string name="to_fix_find">Find a title or an artist</string>
+    <string name="to_fix_why_suggested">With a suggestion</string>
+    <string name="to_fix_why_nothing">Nothing found</string>
+    <string name="to_fix_why_check">Uncertain match</string>
+    <string name="to_fix_why_refused">Refused or not available</string>
+    <string name="to_fix_all_services">All services</string>
+    <string name="to_fix_none_match">No track here matches your search and filters.</string>
+    <string name="to_fix_clear">Clear search and filters</string>
+    <string name="security_lock_no_screenshots">With this on, screenshots of Trackhop are off too: this Android version hides pages only that way.</string>
+    <string name="tools_make_not_listed">%1$s said yes, but does not list it</string>
     <!-- A sync with "Your own files too" and a server before 2.6.0. %1$s: the service the sync fills. -->
     <string name="server_handover_own_files">This sync also takes your own files, and your Trackhop server is older than 2.6.0: it would take off %1$s the songs they brought. So the sync stays on this phone. Update the server, then hand it over again.</string>
 </resources>

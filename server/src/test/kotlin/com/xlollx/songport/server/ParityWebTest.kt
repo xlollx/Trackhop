@@ -164,6 +164,23 @@ class ParityWebTest {
         assertTrue(taskPage(location(now)).contains("No connected service can tell"))
     }
 
+    @Test fun aLongToFixListIsSearchedAndFiltered() {
+        sync()
+        val lost = (1..9).map { com.xlollx.songport.model.Track("x$it", "Lost Song $it", listOf("Nobody $it")) }
+        env.store.addReport(com.xlollx.songport.model.SyncReport("r1", "s1", "Mine", 1_780_000_000_000, 10, unmatched = lost.map { it.toString() }, unmatchedTracks = lost, rejected = mapOf("x2" to "no")))
+        fun rows(q: String) = Regex("form=\"tofix\"[^>]*aria-label=\"Select (Lost Song \\d)").findAll(get("/tofix$q").body()).map { it.groupValues[1] }.toList()
+        assertEquals(9, rows("").size)
+        assertEquals(listOf("Lost Song 7"), rows("?q=nobody+7"))
+        assertEquals(listOf("Lost Song 2"), rows("?why=refused&only=s1"))
+        assertEquals(emptyList<String>(), rows("?q=elsewhere"))
+        assertTrue(get("/tofix?q=elsewhere").body().contains("No track here matches"))
+        // Select all ticks what is shown, and an action comes back to it.
+        assertEquals(1, Regex("name=\"key\"[^>]* checked").findAll(get("/tofix?q=nobody+7&tick=all").body()).count())
+        val key = com.xlollx.songport.sync.ToFix.items(env.store.data).first { it.track.id == "x7" }.key
+        val back = location(post("/tofix", "action" to "later", "key" to key, "q" to "nobody 7"))
+        assertTrue(back, back.startsWith("/tofix?q=nobody+7&ok="))
+    }
+
     @Test fun toFixIsAPageWithBoxesAndButtons() {
         sync()
         assertTrue(get("/tofix").body().contains("Nothing to fix"))
