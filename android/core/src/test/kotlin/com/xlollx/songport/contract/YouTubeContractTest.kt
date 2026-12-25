@@ -174,7 +174,7 @@ class YouTubeContractTest : ContractTest() {
 
     @Test fun removeByPlaylistItemId() = runBlocking {
         server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(204))
-        yt.removeTracks(env, "PL1", listOf(Track(vid(0), "a", itemId = "PLI0dup"), Track(vid(1), "b")))
+        assertEquals(setOf(vid(1)), yt.removeTracksReportingKept(env, "PL1", listOf(Track(vid(0), "a", itemId = "PLI0dup"), Track(vid(1), "b"))))
         val r = next()
         assertCall(r, "DELETE", api, "/youtube/v3/playlists".replace("playlists", "playlistItems"))
         assertEquals("PLI0dup", r.query("id"))
