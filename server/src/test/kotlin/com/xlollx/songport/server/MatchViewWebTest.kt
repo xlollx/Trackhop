@@ -25,12 +25,13 @@ class MatchViewWebTest {
     @get:Rule val tmp = TemporaryFolder()
     private lateinit var server: HttpServer
     private lateinit var base: String
+    private lateinit var env: ServerEnv
     private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
     private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 
     @Before fun start() {
         installServerConnectors()
-        val env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "http://127.0.0.1")
+        env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "http://127.0.0.1")
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
         val job = SyncJob("j", "Road Trip", PlaylistRef("spotify", "p", "Road Trip"), PlaylistRef("deezer", "d", "Road Trip"), lastReportId = "r")
@@ -54,6 +55,30 @@ class MatchViewWebTest {
     @After fun stop() = server.stop(0)
 
     private fun get(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString())
+
+    /** The run's review and To fix say why a match is to check in the app's words; the API in English, beside what it answered before. */
+    @Test fun aMatchToCheckSaysWhy() {
+        val why = "not the version you have: Live at Kelso Hall"
+        assertTrue(get("/syncs/j/review/r").body().let { it.contains(why) && it.contains("Low Tide") })
+        assertTrue(get("/tofix").body().contains(why))
+        val api = get("/api/v1/runs/r/review").body()
+        assertTrue(api, api.contains("\"why\":\"the plain song, not: Live at Kelso Hall\"") && api.contains("\"score\":0.8"))
+    }
+
+    /** A match whose two lengths differ says both. */
+    @Test fun theTwoLengthsOfAMatchAreSaid() {
+        env.store.update { d ->
+            fun kestrels(id: String, ms: Long) = Track(id = id, title = "Kestrels", artists = listOf("Ash Of A Crown"), album = "Salinity", durationMs = ms)
+            d.copy(
+                jobs = d.jobs + SyncJob("k", "Kestrels", PlaylistRef("spotify", "k", "k"), PlaylistRef("jellyfin", "k", "k"), lastReportId = "k-r"),
+                reports = d.reports + SyncReport(id = "k-r", jobId = "k", jobName = "k", startedEpoch = 1, durationMs = 1, addedTracks = listOf(kestrels("j1", 371_000)))
+                    + SyncReport(id = "k-0", jobId = "k", jobName = "k", startedEpoch = 0, durationMs = 1, unmatchedTracks = listOf(kestrels("k1", 235_000))),
+                matchCache = d.matchCache + ("spotify:k1>jellyfin" to "j1"),
+            )
+        }
+        val body = get("/syncs/k/matches").body()
+        assertTrue(body, body.contains("3:55 here, 6:11 there"))
+    }
 
     @Test fun theTableShowsEachSongItsMatchAndHow() {
         val page = get("/syncs/j/matches")

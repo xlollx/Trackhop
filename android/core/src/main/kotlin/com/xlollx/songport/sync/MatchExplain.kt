@@ -131,8 +131,8 @@ object MatchExplain {
      */
     fun ofReview(d: StoreData, job: SyncJob, review: MatchReview, policy: MatchPolicy): List<Note> {
         val e = explain(review.source, review.chosen, policy)
-        val others = if (review.chosen.id.isBlank()) null else HeldSongs.others(d, job, setOf(review.chosen.id), review.source)[review.chosen.id]
-        val held = others?.takeIf { it.isNotEmpty() || e.score >= policy.reviewThreshold }?.let { Note(Reason.HELD, it) }
+        val others = if (review.chosen.id.isBlank()) emptyMap() else HeldSongs.others(d, job, setOf(review.chosen.id), review.source)
+        val held = if (others.isEmpty()) null else HeldSongs.note(others.values.first(), review.chosen, e.score, policy, unnamed = e.score >= policy.reviewThreshold)
         val notes = listOfNotNull(held) + e.notes.filter { it.reason != Reason.ALBUM }
         return notes.ifEmpty { e.notes }
     }

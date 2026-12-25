@@ -9,6 +9,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.ArtistAliases
 import com.xlollx.songport.sync.DecisionKind
 import com.xlollx.songport.sync.MatchExplain
 import com.xlollx.songport.sync.MatchExplain.Reason
@@ -92,9 +93,11 @@ class SavedMatchesKeptTest {
     /** How many of the gold set's sure matches the update asks about: the figure to hold. */
     @Test fun ofTheGoldSetsSureMatchesOneIsAsked() {
         val asked = MatchBench.loadGold().mapNotNull { e ->
+            ArtistAliases.reset(); e.aliases.forEach { ArtistAliases.teach(it) }
             val old = RuleChanges.before(e.source, e.candidates, e.policy)?.takeIf { it.score >= e.policy.reviewThreshold } ?: return@mapNotNull null
             e.id to (!Matcher.liveInPlaceOf(e.source, old.track) && Matcher.asksAgain(e.source, old.track, e.policy, 4) != null)
         }
+        ArtistAliases.reset()
         println("MATCH-STEP-1 gold set: ${asked.size} sure before, asked about now: ${asked.filter { it.second }.map { it.first }}")
         assertEquals(listOf("title_style-08"), asked.filter { it.second }.map { it.first })
     }

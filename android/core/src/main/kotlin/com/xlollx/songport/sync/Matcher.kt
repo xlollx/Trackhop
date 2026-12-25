@@ -375,7 +375,9 @@ object Matcher {
     /** How alike two titles are as the matcher reads them: [similarity] of the normalised ones, spaced letters as one word. */
     fun titleSimilarity(a: String, b: String): Double {
         val na = normalizeTitle(joinSpaced(a)); val nb = normalizeTitle(joinSpaced(b))
-        return if (na.isNotEmpty() && na != nb && spacedSame(na, nb)) 1.0 else similarity(na, nb)
+        if (na.isNotEmpty() && na != nb && spacedSame(na, nb)) return 1.0
+        // Read as words they may be one title; two that are not are never closer for it.
+        return minOf(similarity(na, nb), if (na == nb) 1.0 else similarity(normalizeTitle(a), normalizeTitle(b)))
     }
 
     /**
@@ -803,7 +805,13 @@ object Matcher {
      * nothing says that an album holds one track of a title, and another length is not forgiven.
      */
     internal fun verdict(s: Norm, c: Norm, policy: MatchPolicy = MatchPolicy(), among: List<Norm>? = null): MatchRules.Verdict =
-        MatchRules.decide(s.read, c.read, policy, weigh(s.read, c.read, policy), among)
+        MatchRules.decide(s.read, c.read, policy, weighRead(s, c, policy), among)
+
+    /** [weigh] with spaced letters read as words ([Norm.read]): that may make two titles one, never two different ones closer than they were. */
+    private fun weighRead(s: Norm, c: Norm, policy: MatchPolicy): Double {
+        val read = weigh(s.read, c.read, policy)
+        return if ((s.read === s && c.read === c) || s.read.title == c.read.title) read else minOf(read, weigh(s, c, policy))
+    }
 
     /** [verdict] of two tracks, for the screens and the log. */
     fun verdict(src: Track, cand: Track, policy: MatchPolicy = MatchPolicy(), among: List<Track>? = null): MatchRules.Verdict =
@@ -818,9 +826,9 @@ object Matcher {
     fun asksAgain(src: Track, found: Track, policy: MatchPolicy, revision: Int?): Double? {
         val live = liveInPlaceOf(src, found)
         if (!live && (revision == null || revision >= REVISION)) return null
-        val s = norm(src).read; val c = norm(found).read
-        val weighed = weigh(s, c, policy)
-        val score = MatchRules.decide(s, c, policy, weighed, null).score
+        val s = norm(src); val c = norm(found)
+        val weighed = weighRead(s, c, policy)
+        val score = MatchRules.decide(s.read, c.read, policy, weighed, null).score
         val asked = revision == RULES_BEFORE && weighed < policy.reviewThreshold
         return score.takeIf { live || (it < policy.reviewThreshold && !asked) }
     }

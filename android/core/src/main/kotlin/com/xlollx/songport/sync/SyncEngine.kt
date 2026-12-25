@@ -4442,10 +4442,12 @@ class SyncEngine(
         if (source == null || source.kind.isNotEmpty() || job.target.playlistId == null) return found
         val others = HeldSongs.others(store.data, job, found.hits.mapTo(HashSet()) { it.track.id }, source)
         val listed = if (others.isEmpty()) return found else playlistIds(job, dst) ?: return found
+        val policy = matchPolicy(job)
         return found.copy(hits = found.hits.map { h ->
+            if (h.why == null || h.track.id !in others || h.track.id !in listed) return@map h
             // Another song without a name, and a result that is surely this one: the same song under another id, most likely.
-            val held = others[h.track.id]?.takeIf { h.track.id in listed && (it.isNotEmpty() || h.score < matchPolicy(job).reviewThreshold) }
-            if (held == null || h.why == null) h else h.copy(why = h.why.copy(notes = listOf(MatchExplain.Note(MatchExplain.Reason.HELD, held)) + h.why.notes))
+            val held = HeldSongs.note(others[h.track.id], h.track, h.score, policy, unnamed = h.score < policy.reviewThreshold) ?: return@map h
+            h.copy(why = h.why.copy(notes = listOf(held) + h.why.notes))
         })
     }
 
