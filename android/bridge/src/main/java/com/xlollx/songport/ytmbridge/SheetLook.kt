@@ -8,8 +8,11 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -46,6 +49,8 @@ object SheetLook {
                 cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
             })
             setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+            // Down to the screen's edge, behind the navigation bar, as the app's sheets.
+            if (Build.VERSION.SDK_INT >= 30) attributes = attributes.apply { fitInsetsTypes = 0 }
         }
         d.findViewById<TextView>(ctx.resources.getIdentifier("alertTitle", "id", "android"))?.setTextColor(c.ink)
         d.findViewById<TextView>(android.R.id.message)?.setTextColor(c.quietInk)
@@ -56,10 +61,12 @@ object SheetLook {
         val bar = buttons.firstOrNull()?.parent as? ViewGroup ?: return
         val half = (width - dp(48)) / 2
         val fit = buttons.all { it.paint.measureText(it.text.toString()) + it.paddingLeft + it.paddingRight <= half }
+        val under = if (Build.VERSION.SDK_INT < 30) 0 else ctx.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
+            .getInsets(WindowInsets.Type.navigationBars()).bottom
         // A row of their own: the bar Android puts them in turns itself upright when it likes.
         val row = LinearLayout(ctx).apply {
             orientation = if (fit) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-            setPadding(dp(16), dp(4), dp(16), dp(12))
+            setPadding(dp(16), dp(12), dp(16), dp(12) + under)
         }
         bar.removeAllViews()
         bar.setPadding(0, 0, 0, 0)
