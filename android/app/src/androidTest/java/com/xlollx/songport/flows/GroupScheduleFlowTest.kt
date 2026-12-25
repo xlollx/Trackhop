@@ -90,7 +90,8 @@ class GroupScheduleFlowTest : FlowTest() {
     private fun pickTime(h: Int, m: Int) {
         for (told in listOf("$h o'clock", "$m minutes")) {
             val mark = hasContentDescription(told) and hasClickAction()
-            waitNode(told, mark)
+            // The merged tree: its words and its tap are two nodes under one.
+            waitFor(told) { compose.onAllNodes(mark).fetchSemanticsNodes().isNotEmpty() }
             compose.onAllNodes(mark).onFirst().performSemanticsAction(SemanticsActions.OnClick)
             compose.waitForIdle()
         }
