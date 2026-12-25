@@ -85,7 +85,7 @@ final class PhoneUITests: XCTestCase {
         send("Typed list")
         shot("07-new-sync")
         press("Run now")
-        link("Syncs")
+        // The sync's own page, which reads itself again until the end.
         XCTAssert(words("+3").waitForExistence(timeout: 90), "the three songs did not arrive")
         XCTAssert(web.links.matching(NSPredicate(format: "label CONTAINS '1 not found'")).firstMatch.exists)
         shot("08-synced")
@@ -204,6 +204,8 @@ final class PhoneUITests: XCTestCase {
     }
     private func tap(_ e: XCUIElement, _ name: String) {
         XCTAssert(e.waitForExistence(timeout: 20), "no \(name) on the page")
+        // A page that reads itself again has its links for a moment without a place.
+        for _ in 0..<5 where e.exists && e.frame.isEmpty { sleep(1) }
         for _ in 0..<12 where !e.isHittable { app.swipeUp() }
         e.tap()
         sleep(1)
