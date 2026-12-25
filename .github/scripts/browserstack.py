@@ -181,7 +181,7 @@ def run(kind, app, tests, extra):
     note(build=f"{api}/builds/{build_id}")
     print(f"Started on {len(devices)} phones: {', '.join(devices)}", flush=True)
 
-    end, before, answer = time.time() + LONGEST, None, {}
+    end, before, answer, late = time.time() + LONGEST, None, {}, False
     while time.time() < end:
         time.sleep(EVERY)
         answer = call("GET", f"{api}/builds/{build_id}", needed=False) or answer
@@ -192,13 +192,14 @@ def run(kind, app, tests, extra):
         if answer.get("status") not in (None, "running", "queued"):
             break
     else:
-        # What the other phones did is worth having.
+        # What the other phones did is worth having; it is never a success.
+        late = True
         print("::error::Not finished in time: the run is stopped, and this is what there is.", flush=True)
         call("POST", f"{api}/builds/{build_id}/stop", needed=False)
         time.sleep(EVERY)
         answer = call("GET", f"{api}/builds/{build_id}", needed=False) or answer
     note(build=None)
-    sys.exit(0 if report(api, build_id, answer, len(devices)) else 1)
+    sys.exit(0 if report(api, build_id, answer, len(devices)) and not late else 1)
 
 
 def report(api, build_id, answer, phones):
