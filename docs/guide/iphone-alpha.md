@@ -19,7 +19,8 @@ ours.
 
 Works in our tests, on a simulated iPhone:
 
-- signing in to your own music server (Navidrome and others that speak Subsonic), and to TIDAL;
+- signing in to your own music server (Navidrome and others that speak Subsonic), with its address and password;
+- the official sign-in of a music service (tried with a made-up TIDAL);
 - syncs from a list to a server, with the songs it did not find;
 - playlists, duplicates, a list brought in as a file or pasted;
 - a long sync that waits when you leave the app and goes on when you come back.
@@ -31,7 +32,8 @@ Does not work, or not yet:
 - **syncs by themselves, or with the iPhone locked.** iOS stops every app about half a minute after you leave it. Start a sync
   and leave Trackhop open: it can keep the screen on for you. For syncs every night, use
   [Trackhop on Docker](docker) or [Desktop](desktop), and the iPhone to look at them;
-- **YouTube Music** needs a key of your own for now, and **Apple Music** is not there yet;
+- **official sign-ins without a key**: Spotify, TIDAL, Deezer and YouTube Music ask for a free developer key of your own, as on
+  Docker. Each service's page in Trackhop says how to get it. **Apple Music** is not there yet;
 - **languages**: many pages are in English only;
 - the Android app's widgets and shortcuts.
 

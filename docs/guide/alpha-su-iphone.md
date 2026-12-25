@@ -19,7 +19,8 @@ Usa playlist di prova, non quelle a cui tieni.
 
 Funziona nelle nostre prove, su un iPhone simulato:
 
-- l'accesso al tuo server musicale (Navidrome e altri che parlano Subsonic) e a TIDAL;
+- l'accesso al tuo server musicale (Navidrome e altri che parlano Subsonic), con indirizzo e password;
+- l'accesso ufficiale di un servizio musicale (provato con un TIDAL finto);
 - le sincronizzazioni da un elenco a un server, con i brani che non ha trovato;
 - playlist, doppioni, un elenco preso da un file o incollato;
 - una sincronizzazione lunga che aspetta quando esci dall'app e riprende quando torni.
@@ -32,7 +33,8 @@ Non funziona, o non ancora:
 - **sincronizzazioni da sole, o con l'iPhone bloccato.** iOS ferma ogni app circa mezzo minuto dopo che ne esci. Avvia una
   sincronizzazione e lascia Trackhop aperto: può tenere acceso lo schermo per te. Per farle ogni notte usa
   [Trackhop su Docker](docker) o [Desktop](desktop), e l'iPhone per guardarle;
-- **YouTube Music** per ora chiede una chiave tua, e **Apple Music** non c'è ancora;
+- **accessi ufficiali senza chiave**: Spotify, TIDAL, Deezer e YouTube Music chiedono una chiave sviluppatore tua, gratuita, come su
+  Docker. La pagina di ogni servizio in Trackhop dice come averla. **Apple Music** non c'è ancora;
 - **lingue**: molte pagine sono solo in inglese;
 - i widget e le scorciatoie dell'app Android.
 
