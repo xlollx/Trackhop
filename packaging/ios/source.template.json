@@ -18,7 +18,11 @@
       "iconURL": "https://trackhop.org/store/icon512.png",
       "tintColor": "#A3263F",
       "category": "utilities",
-      "screenshots": [],
+      "screenshots": [
+        "https://trackhop.org/ios/sync.jpg",
+        "https://trackhop.org/ios/tools.jpg",
+        "https://trackhop.org/ios/long-sync.jpg"
+      ],
       "versions": [],
       "appPermissions": {
         "entitlements": [],

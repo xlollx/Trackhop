@@ -7,7 +7,7 @@ Before anything is, go through [CHECKLIST.md](CHECKLIST.md).
 |---|---|
 | `.github/workflows/ios-release.yml` | Builds a version: tests on a simulator, the `.ipa`, the source. With a tag it publishes them |
 | `notes/<version>.txt` | What is new, in a few plain lines. Without it no version is built |
-| `source.template.json` | The app's page in SideStore: texts, icon, colour. No version in it |
+| `source.template.json` | The app's page in SideStore: texts, icon, colour, pictures (`docs/ios/*.jpg`: they have to be on the site before the first version). No version in it |
 | `make_source.py` | Checks an `.ipa` and writes the finished source: version, date, size, checksum, address, oldest iOS, privacy texts |
 | `test_make_source.py` | `python3 -m unittest discover packaging/ios` |
 | `docs/guide/iphone-alpha.md`, `docs/guide/alpha-su-iphone.md` | The testers' guide, drafts with `published: false` |
