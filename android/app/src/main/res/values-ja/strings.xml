@@ -767,7 +767,7 @@
     <string name="connections_sort_requests">リクエストが多い順</string>
     <string name="connections_no_match">一致するホストはありません。</string>
     <string name="security_lock">起動時にロック解除を要求</string>
-    <string name="security_lock_desc">Trackhop を開く前に、指紋、顔、または端末の PIN を要求します。</string>
+    <string name="security_lock_desc">Trackhopを開く前に指紋、顔、または端末のPINを求めます。5分離れたときも再度求めます。最近のアプリには画面が表示されません。</string>
     <string name="security_lock_unavailable">この端末には画面ロックが設定されていません。</string>
     <string name="lock_title">Trackhop はロックされています</string>
     <string name="lock_subtitle">指紋、顔、または PIN でロックを解除</string>
@@ -5461,4 +5461,14 @@
     <string name="finder_songs">この言葉のほかの曲</string>
     <string name="recipe_change_rules">ルールを変更</string>
     <string name="watch_one">プレイリストを見守る</string>
+    <string name="to_fix_find">曲名またはアーティストを検索</string>
+    <string name="to_fix_why_suggested">候補あり</string>
+    <string name="to_fix_why_nothing">見つからない</string>
+    <string name="to_fix_why_check">一致が不確か</string>
+    <string name="to_fix_why_refused">拒否・利用不可</string>
+    <string name="to_fix_all_services">すべてのサービス</string>
+    <string name="to_fix_none_match">検索とフィルターに合う曲はありません。</string>
+    <string name="to_fix_clear">検索とフィルターを解除</string>
+    <string name="security_lock_no_screenshots">オンにすると、Trackhopのスクリーンショットも撮れなくなります。このAndroidバージョンではこの方法でしか画面を隠せません。</string>
+    <string name="tools_make_not_listed">%1$sは受け付けましたが、一覧にありません</string>
 </resources>

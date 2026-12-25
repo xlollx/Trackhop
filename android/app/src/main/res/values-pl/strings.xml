@@ -802,7 +802,7 @@
     <string name="connections_sort_requests">Najwięcej żądań</string>
     <string name="connections_no_match">Żaden host nie pasuje.</string>
     <string name="security_lock">Wymagaj odblokowania przy otwarciu</string>
-    <string name="security_lock_desc">Odcisk palca, twarz lub PIN telefonu przed otwarciem Trackhop.</string>
+    <string name="security_lock_desc">Odcisk palca, twarz lub PIN telefonu przed otwarciem Trackhop i ponownie po 5 minutach poza aplikacją. Ostatnie aplikacje nie pokazują jej ekranów.</string>
     <string name="security_lock_unavailable">W tym telefonie nie skonfigurowano blokady ekranu.</string>
     <string name="lock_title">Trackhop jest zablokowany</string>
     <string name="lock_subtitle">Odblokuj odciskiem palca, twarzą lub kodem PIN</string>
@@ -5974,4 +5974,14 @@
     <string name="finder_songs">Inne utwory z tymi słowami</string>
     <string name="recipe_change_rules">Zmień reguły</string>
     <string name="watch_one">Miej playlistę na oku</string>
+    <string name="to_fix_find">Szukaj tytułu lub wykonawcy</string>
+    <string name="to_fix_why_suggested">Z propozycją</string>
+    <string name="to_fix_why_nothing">Nic nie znaleziono</string>
+    <string name="to_fix_why_check">Niepewne dopasowanie</string>
+    <string name="to_fix_why_refused">Odrzucone lub niedostępne</string>
+    <string name="to_fix_all_services">Wszystkie serwisy</string>
+    <string name="to_fix_none_match">Żaden utwór nie pasuje do wyszukiwania i filtrów.</string>
+    <string name="to_fix_clear">Wyczyść wyszukiwanie i filtry</string>
+    <string name="security_lock_no_screenshots">Po włączeniu nie można też robić zrzutów ekranu Trackhop: ta wersja Androida ukrywa ekrany tylko w ten sposób.</string>
+    <string name="tools_make_not_listed">%1$s potwierdził, ale go nie pokazuje</string>
 </resources>

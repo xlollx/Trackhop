@@ -516,6 +516,13 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         }
     }
 
+    /** An entry is taken off by its own id: one listed without it cannot be, and is said to be still there. */
+    override suspend fun removeTracksReportingKept(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> {
+        removeTracks(ctx, playlistId, tracks)
+        if (MusicProvider.isLibrary(playlistId)) return emptySet()
+        return tracks.filter { it.itemId == null }.mapTo(LinkedHashSet()) { it.id }
+    }
+
     /**
      * Puts the entries in [ordered]'s order with playlistItems.update (`snippet.position`), the
      * fewest moves ([Reorder.moves]); only where a sync keeps the source's order. Each move costs a

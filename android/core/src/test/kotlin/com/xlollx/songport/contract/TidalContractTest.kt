@@ -252,7 +252,8 @@ class TidalContractTest : ContractTest() {
 
     @Test fun removeByItemIdSkipsUnknownEntries() = runBlocking {
         server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(204))
-        td.removeTracks(env, "P", listOf(Track("100", "a", itemId = "it-0"), Track("101", "b"), Track("100", "a", itemId = "it-dup")))
+        // The one TIDAL listed without its entry id is said to be still there, not counted as removed.
+        assertEquals(setOf("101"), td.removeTracksReportingKept(env, "P", listOf(Track("100", "a", itemId = "it-0"), Track("101", "b"), Track("100", "a", itemId = "it-dup"))))
         val r = next()
         assertCall(r, "DELETE", api, "/v2/playlists/P/relationships/items")
         assertEquals(listOf("it-0", "it-dup"), r.jsonBody()["data"].arr.map { it["meta"]["itemId"].str })

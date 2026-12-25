@@ -478,11 +478,15 @@ fun SettingsScreen(
             accent = JobColor.TEAL,
             footer = stringResource(R.string.settings_free_note),
         ) {
-            PrefSwitch(Icons.Filled.Lock, stringResource(R.string.security_lock), stringResource(R.string.security_lock_desc), settings.appLock) { v ->
+            val lockText = stringResource(R.string.security_lock_desc) + if (com.xlollx.songport.auth.AppLock.stopsScreenshots) " " + stringResource(R.string.security_lock_no_screenshots) else ""
+            PrefSwitch(Icons.Filled.Lock, stringResource(R.string.security_lock), lockText, settings.appLock) { v ->
                 if (v && !LockActivity.available(ctx)) {
                     scope.launch { snackbar.showSnackbar(ctx.getString(R.string.security_lock_unavailable)) }
                 } else {
                     store.updateSettings { it.copy(appLock = v) }
+                    // Who turns it on is here already: asked from the next time away.
+                    if (v) com.xlollx.songport.auth.AppLock.unlocked = true
+                    (ctx as? android.app.Activity)?.let { com.xlollx.songport.auth.AppLock.hide(it) }
                 }
             }
             var factsOpen by rememberSaveable { mutableStateOf(false) }

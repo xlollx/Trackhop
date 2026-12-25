@@ -802,7 +802,7 @@
     <string name="connections_sort_requests">Больше запросов</string>
     <string name="connections_no_match">Нет подходящих хостов.</string>
     <string name="security_lock">Требовать разблокировку при открытии</string>
-    <string name="security_lock_desc">Отпечаток, лицо или PIN-код телефона перед открытием Trackhop.</string>
+    <string name="security_lock_desc">Отпечаток, лицо или PIN телефона перед открытием Trackhop и снова после 5 минут отсутствия. В списке недавних приложений его экраны не видны.</string>
     <string name="security_lock_unavailable">На этом телефоне не настроена блокировка экрана.</string>
     <string name="lock_title">Trackhop заблокирован</string>
     <string name="lock_subtitle">Разблокируйте отпечатком, лицом или PIN-кодом</string>
@@ -5972,4 +5972,14 @@
     <string name="finder_songs">Другие треки с этими словами</string>
     <string name="recipe_change_rules">Изменить правила</string>
     <string name="watch_one">Следить за одним из плейлистов</string>
+    <string name="to_fix_find">Найти название или исполнителя</string>
+    <string name="to_fix_why_suggested">С вариантом</string>
+    <string name="to_fix_why_nothing">Ничего не найдено</string>
+    <string name="to_fix_why_check">Неточное совпадение</string>
+    <string name="to_fix_why_refused">Отклонены или недоступны</string>
+    <string name="to_fix_all_services">Все сервисы</string>
+    <string name="to_fix_none_match">Ни одна песня не подходит под поиск и фильтры.</string>
+    <string name="to_fix_clear">Сбросить поиск и фильтры</string>
+    <string name="security_lock_no_screenshots">При включении нельзя делать и снимки экрана Trackhop: эта версия Android скрывает экраны только так.</string>
+    <string name="tools_make_not_listed">%1$s подтвердил, но не показывает её</string>
 </resources>

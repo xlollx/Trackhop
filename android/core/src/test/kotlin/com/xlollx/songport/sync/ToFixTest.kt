@@ -327,4 +327,30 @@ class ToFixTest {
         env.store.update { d -> d.copy(reports = listOf(report(night, unmatched = listOf(spit), suggestions = mapOf("spit" to same)).copy(unavailable = listOf("spit")))) }
         assertEquals("d-same", ToFix.items(env.store.data).single { it.track.id == "spit" }.suggestion?.id)
     }
+
+    /** A long list searched and filtered: what is shown is what the words, the reason and the sync leave. */
+    @Test fun searchAndFilters() {
+        val varga = Track(id = "v", title = "Été", artists = listOf("Inès Varga"), album = "Blue Room")
+        fun item(t: Track, vararg jobs: String, kind: ToFix.Kind = ToFix.Kind.NOT_FOUND, hint: Track? = null, rejected: String? = null, unavailable: Boolean = false, on: String = "mdst") =
+            ToFix.Item("msrc", on, t, kind, hint, 0.5, false, jobs.map { ToFix.Place(it, "Sync $it", "r-$it") }, rejected, unavailable)
+        val all = listOf(
+            item(varga, "a"), item(glass, "a", "b", hint = dGlass), item(low, "b", kind = ToFix.Kind.UNCERTAIN, hint = dLow),
+            item(sodium, "b", rejected = "no", hint = dSodium), item(dLow, "c", unavailable = true, on = "mother"),
+        )
+        fun titles(l: List<ToFix.Item>) = l.map { it.track.id }
+        assertEquals(all, ToFix.matching(all))
+        // Accents and case aside, the words in any order and anywhere of title, artist and album.
+        assertEquals(listOf("v"), titles(ToFix.matching(all, "  VARGA ete ")))
+        assertEquals(listOf("v"), titles(ToFix.matching(all, "blue room")))
+        assertEquals(listOf("v", "glass"), titles(ToFix.matching(all, "ines")))
+        assertEquals(emptyList<String>(), titles(ToFix.matching(all, "ines tide")))
+        assertEquals(listOf(ToFix.Why.NOTHING, ToFix.Why.SUGGESTED, ToFix.Why.UNCERTAIN, ToFix.Why.REFUSED, ToFix.Why.REFUSED), all.map { ToFix.why(it) })
+        assertEquals(listOf("sodium", "d-low"), titles(ToFix.matching(all, why = ToFix.Why.REFUSED)))
+        assertEquals(listOf("d-low"), titles(ToFix.matching(all, service = "mother")))
+        // A song of two syncs stands under the one asked for.
+        val b = ToFix.matching(all, sync = "b")
+        assertEquals(listOf("glass", "low", "sodium"), titles(b))
+        assertEquals(listOf("b"), ToFix.bySync(b).map { it.id })
+        assertEquals(listOf("b", "a"), b.first().places.map { it.jobId })
+    }
 }
