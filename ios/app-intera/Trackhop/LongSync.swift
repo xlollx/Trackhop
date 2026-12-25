@@ -24,7 +24,7 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     private var touched = Date(), moved = Date()
     private var light: CGFloat?
     private var hot: Date?
-    private var tired = false
+    @Published private(set) var tired = false
     private var darkAfter: TimeInterval = 45
     /// Only for the tests: a simulator is always charged and never warm.
     private var pretend = (low: false, warm: false)
@@ -174,7 +174,7 @@ struct SyncStrip: View {
                         if c.left > 0 { Text("about \(LongSync.about(c.left)) left").font(.footnote).foregroundColor(.secondary) }
                     }
                     Spacer()
-                    Button { long.asks = true } label: { Label(long.keeps ? "Screen stays on" : "Stops when I leave", systemImage: long.keeps ? "sun.max" : "pause.circle").font(.footnote.weight(.semibold)) }
+                    Button { long.asks = true } label: { Label(!long.keeps ? "Stops when I leave" : long.tired ? "Screen may turn off" : "Screen stays on", systemImage: !long.keeps ? "pause.circle" : long.tired ? "moon" : "sun.max").font(.footnote.weight(.semibold)) }
                         .buttonStyle(.bordered)
                 }
                 Text(long.note ?? (long.keeps ? "Leave Trackhop open. The screen will turn black soon: that is how it should be." : "Outside the app iOS gives half a minute. When you come back it goes on from where it was."))

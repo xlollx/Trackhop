@@ -265,8 +265,12 @@ final class WholeUITests: XCTestCase {
     }
     private func lock() {
         link("Settings")
-        tap(text("Require unlock to open"), "the lock's box")
-        press("Save")
+        let box = text("Require unlock to open")
+        tap(box, "the lock's box")
+        // Every form of the page has its own "Save": the first one under the box is its.
+        let save = web.buttons.matching(identifier: "Save").allElementsBoundByIndex.filter { $0.frame.minY > box.frame.minY }.min { $0.frame.minY < $1.frame.minY }
+        XCTAssertNotNil(save, "no button under the lock's box")
+        save?.tap()
         XCTAssert(text("Saved.").waitForExistence(timeout: 20))
     }
 
