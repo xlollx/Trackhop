@@ -72,12 +72,13 @@ class MatchViewWebTest {
                 reports = d.reports + SyncReport(id = "m-r", jobId = "m", jobName = "Many", startedEpoch = 2, durationMs = 1, reviewTracks = rows),
                 matchCache = d.matchCache + rows.associate { "spotify:${it.source.id}>deezer" to it.chosen.id })
         }
-        for (page in listOf(get("/syncs/m/review/m-r").body(), get("/tofix").body())) {
-            assertTrue(page, page.contains("Maybe another version: 5") && page.contains("Keep them all") && page.contains("Two different songs"))
+        // To fix gathers every sync's, the live take of the other one included.
+        for ((n, page) in listOf(5 to get("/syncs/m/review/m-r").body(), 6 to get("/tofix").body())) {
+            assertTrue(page, page.contains("Maybe another version: $n") && page.contains("Keep them all") && page.contains("Two different songs"))
         }
         // An exact copy: asked first, as the other song then goes.
         assertTrue(get("/syncs/m/review/m-r").body().contains("This sync makes an exact copy"))
-        fun post(path: String, form: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).header("Content-Type", "application/x-www-form-urlencoded")
+        fun post(path: String, form: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).header("Origin", base).header("Content-Type", "application/x-www-form-urlencoded")
             .POST(HttpRequest.BodyPublishers.ofString(form)).build(), HttpResponse.BodyHandlers.ofString()).statusCode()
         assertEquals(303, post("/syncs/m/review/m-r/two", "track=aBrine"))
         assertTrue(env.store.areTwoSongs("spotify", "aBrine", "deezer", "bBrine"))
