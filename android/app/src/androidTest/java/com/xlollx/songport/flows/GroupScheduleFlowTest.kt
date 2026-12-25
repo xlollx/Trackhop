@@ -2,11 +2,10 @@ package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -86,14 +85,15 @@ class GroupScheduleFlowTest : FlowTest() {
         waitGone(s(R.string.nway_schedule_note))
     }
 
-    /** The time of day on the app's clock (the morning, as it opens): the hour, which leads to the minutes, then OK. */
+    /** The time of day on the app's clock (the morning, as it opens), touched as a finger does: the hour, which leads to the minutes, then OK. */
     private fun pickTime(h: Int, m: Int) {
         for (told in listOf("$h o'clock", "$m minutes")) {
             val mark = hasContentDescription(told) and hasClickAction()
             // The merged tree: its words and its tap are two nodes under one.
             waitFor(told) { compose.onAllNodes(mark).fetchSemanticsNodes().isNotEmpty() }
-            compose.onAllNodes(mark).onFirst().performSemanticsAction(SemanticsActions.OnClick)
-            compose.waitForIdle()
+            compose.onAllNodes(mark).onFirst().performClick()
+            // The hand comes to rest on it.
+            Thread.sleep(800)
         }
         clickInDialog(s(R.string.ok))
     }

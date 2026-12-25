@@ -25,6 +25,7 @@ import com.xlollx.songport.ui.ACTION_BUTTONS_TAG
 import com.xlollx.songport.ui.AppTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -35,7 +36,16 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class DialogsHoldFlowTest : FlowTest() {
-    @After fun phoneBack() { shell("wm size reset"); shell("wm density reset"); shell("settings put system font_scale 1.0") }
+    private fun phone() = app.resources.configuration.let { listOf(minOf(it.screenWidthDp, it.screenHeightDp), it.densityDpi, (it.fontScale * 100).toInt()) }
+    private lateinit var asItWas: List<Int>
+    @Before fun phoneNow() { asItWas = phone() }
+
+    /** The phone as it was, and the app told of it: the next test starts on it. */
+    @After fun phoneBack() {
+        shell("wm size reset"); shell("wm density reset"); shell("settings put system font_scale 1.0")
+        val end = System.currentTimeMillis() + 10_000
+        while (phone() != asItWas && System.currentTimeMillis() < end) Thread.sleep(100)
+    }
 
     private val shown = mutableStateOf<Pair<String, @Composable () -> Unit>?>(null)
     private val wrong = mutableListOf<String>()

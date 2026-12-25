@@ -35,6 +35,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -286,16 +287,28 @@ internal fun RadioWindowPicker(days: List<Int>, start: Int, end: Int, onDays: (L
     }
 }
 
+/** Someone explores the screen by touch with a screen reader (TalkBack). */
+@Composable
+private fun screenReaderOn(): Boolean {
+    val ctx = LocalContext.current
+    return remember { ctx.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isTouchExplorationEnabled == true }
+}
+
+/**
+ * A time of day. [typed]: the hour and the minutes are written instead of shown on a clock, as with a
+ * screen reader: Material's clock (1.3.2) takes a number activated by one for another (7 gives 5, 30 gives 25),
+ * its double tap being measured from the number's own box and not from the clock's middle.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun RadioTimeDialog(minute: Int, onDismiss: () -> Unit, onPicked: (Int) -> Unit) {
+internal fun RadioTimeDialog(minute: Int, onDismiss: () -> Unit, typed: Boolean = screenReaderOn(), onPicked: (Int) -> Unit) {
     val ctx = LocalContext.current
     val state = rememberTimePickerState(initialHour = minute / 60, initialMinute = minute % 60, is24Hour = DateFormat.is24HourFormat(ctx))
     FitDialog(
         onDismissRequest = onDismiss,
         confirmButton = { MainButton(onClick = { onPicked(state.hour * 60 + state.minute) }) { Text(stringResource(R.string.ok)) } },
         dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-        text = { TimePicker(state) },
+        text = { if (typed) TimeInput(state) else TimePicker(state) },
     )
 }
 

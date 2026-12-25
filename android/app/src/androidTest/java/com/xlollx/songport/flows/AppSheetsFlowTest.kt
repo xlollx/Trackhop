@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -168,5 +169,16 @@ class AppSheetsFlowTest : FlowTest() {
         assertEquals(0, closed)
         button(R.string.cancel).performClick()
         waitFor("Cancel closes at once") { closed == 1 }
+    }
+
+    /** With a screen reader the time is written: Material's clock took a number activated by one for another. */
+    @Test fun aTimeCanBeWritten() {
+        var picked = -1
+        show { com.xlollx.songport.ui.RadioTimeDialog(9 * 60, onDismiss = {}, typed = true) { picked = it } }
+        val fields = compose.onAllNodes(hasSetTextAction())
+        fields[0].performTextReplacement("07")
+        fields[1].performTextReplacement("30")
+        button(R.string.ok).performClick()
+        waitFor("07:30") { picked == 7 * 60 + 30 }
     }
 }
