@@ -34,6 +34,8 @@ dependencies {
 sourceSets.test.kotlin.srcDir 'src/test/diyfind/shared'
 
 test {
+    // File names with accents (a playlist "Città"): the JVM reads them in the locale's encoding.
+    if (!System.getProperty('os.name').startsWith('Windows')) environment 'LC_ALL', 'C.UTF-8'
     // No lookups in Deezer's and MusicBrainz's catalogues from the tests (see IsrcOracle.enabled).
     systemProperty 'trackhop.catalogLookups', 'off'
     testLogging {
