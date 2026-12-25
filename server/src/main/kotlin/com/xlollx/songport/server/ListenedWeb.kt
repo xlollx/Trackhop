@@ -72,7 +72,7 @@ internal fun Web.listenedPage(r: Web.Req) {
             val songs = runBlocking { Listened.songs(env, params["album"], params["albumTitle"], params["albumArtist"], params["service"], params["playlist"], params["text"]) }
             Listened.send(env, songs, Listened.time(params["at"]), params["when"] != "start", params["lastfm"] == "on", params["listenbrainz"] == "on")
         }
-        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(Listened.summary(it))}" }, { "err=${q(it.message ?: "Error")}" }))
+        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(Listened.summary(it))}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val body = StringBuilder(notice(r))
     body.append("""<p class="muted">${th("web_an_album_a_playlist_or_a_2", Scrobbles.LASTFM_DAYS)}</p>""")
@@ -84,7 +84,7 @@ internal fun Web.listenedPage(r: Web.Req) {
     val chosen = params["album"]?.isNotBlank() == true || (params["service"]?.isNotBlank() == true && params["playlist"]?.isNotBlank() == true) || (r.method == "POST" && params["text"]?.isNotBlank() == true)
     if (chosen) {
         val songs = runCatching { runBlocking { Listened.songs(env, params["album"], params["albumTitle"], params["albumArtist"], params["service"], params["playlist"], params["text"]) } }
-            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") }
         val keep = listOf("album", "albumTitle", "albumArtist", "service", "playlist", "text").mapNotNull { k -> params[k]?.takeIf { it.isNotBlank() }?.let { """<input type="hidden" name="$k" value="${h(it)}">""" } }.joinToString("")
         val now = LocalDateTime.now().withSecond(0).withNano(0).toString()
         body.append("""<form method="post" action="$back" class="card">$keep<input type="hidden" name="action" value="send"><h3>${thp("tools_make_n_songs", songs.size, songs.size)}</h3><ol>${songs.take(200).joinToString("") { "<li>${h(it.artistLine)} – ${h(it.title)}</li>" }}</ol>
@@ -120,7 +120,7 @@ internal fun Web.apiListens(method: String, rest: List<String>, body: () -> Json
     val sent = runCatching {
         val songs = runBlocking { Listened.songs(env, b.text("album"), b.text("albumTitle"), b.text("albumArtist"), b.text("service"), b.text("playlist"), b.text("text")) }
         Listened.send(env, songs, Listened.time(b.text("at")), b.flag("finished") ?: true, b.flag("lastfm") ?: (Listened.lastFm(env) != null), b.flag("listenbrainz") ?: (Listened.listenBrainz(env) != null))
-    }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") } }
+    }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
     json(200, buildJsonObject {
         put("lastfm", sent.lastFm?.let { JsonPrimitive(it) } ?: JsonNull); put("listenbrainz", sent.listenBrainz?.let { JsonPrimitive(it) } ?: JsonNull)
         put("tooOldForLastFm", sent.tooOldForLastFm); put("summary", Listened.summary(sent))

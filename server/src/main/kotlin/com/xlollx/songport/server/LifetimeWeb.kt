@@ -44,7 +44,7 @@ internal fun Web.lifetimeUpload(ex: HttpExchange, type: String) {
         if (f == null) "/tools/lifetime?err=${q(tx("web_choose_your_exports_file"))}"
         else runCatching { Lifetime.read(env, f.file) }.fold(
             { s -> "/tools/lifetime?ok=${q(tx("web_read_listens", "%,d".format(s.plays)))}" },
-            { "/tools/lifetime?err=${q(if (it is ListeningExport.NotAnExport) tx("web_no_listening_history_in_this_file") else it.message ?: "Error")}" },
+            { "/tools/lifetime?err=${q(if (it is ListeningExport.NotAnExport) tx("web_no_listening_history_in_this_file") else it.message ?: tx("web_error"))}" },
         )
     } finally {
         parts.files.values.forEach { it.file.delete() }
@@ -106,7 +106,7 @@ internal fun Web.apiLifetime(ex: HttpExchange, method: String, rest: List<String
             try {
                 val copied = ex.requestBody.use { inp -> tmp.outputStream().use { copyAtMost(inp, it, budget) } }
                 if (copied > budget) return true.also { error(413, "This file is too big for the space left here.") }
-                val s = runCatching { Lifetime.read(env, tmp) }.getOrElse { return true.also { _ -> error(400, if (it is ListeningExport.NotAnExport) "No listening history in this file." else it.message ?: "Error") } }
+                val s = runCatching { Lifetime.read(env, tmp) }.getOrElse { return true.also { _ -> error(400, if (it is ListeningExport.NotAnExport) "No listening history in this file." else it.message ?: tx("web_error")) } }
                 json(200, Json.encodeToJsonElement(ListeningExport.Stats.serializer(), s))
             } finally { tmp.delete() }
         }

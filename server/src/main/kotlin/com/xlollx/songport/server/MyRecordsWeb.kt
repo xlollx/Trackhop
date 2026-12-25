@@ -71,7 +71,7 @@ internal fun Web.myRecordsPage(r: Web.Req) {
     body.append("""<form method="get" action="${h(back)}" class="card"><label>${th("myrecords_search_label")} <input name="find" value="${h(find)}" placeholder="${th("myrecords_search_note")}"></label> <button>${th("unmatched_search")}</button>${if (wants) """<input type="hidden" name="kind" value="wantlist">""" else ""}</form>""")
     if (find.isNotEmpty()) {
         val found = runCatching { runBlocking { Discogs.search(env, find) } }
-        found.exceptionOrNull()?.let { body.append("""<div class="card err">${h(it.message ?: "Error")}</div>""") }
+        found.exceptionOrNull()?.let { body.append("""<div class="card err">${h(it.message ?: tx("web_error"))}</div>""") }
         found.getOrNull()?.let { list ->
             if (list.isEmpty()) body.append("""<div class="card"><p class="muted">${th("myrecords_search_none")}</p></div>""")
             else body.append("""<div class="card"><ul>${list.joinToString("") { i ->
@@ -83,7 +83,7 @@ internal fun Web.myRecordsPage(r: Web.Req) {
     fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>$text</a>"""
     val c = Discogs.keptCollection(env)
     val w = Discogs.keptWantlist(env)
-    body.append("""<p class="chips">${chip("Collection${c?.let { " (${it.items.size})" } ?: ""}", !wants, back)}${chip("Wantlist${w?.let { " (${it.items.size})" } ?: ""}", wants, "$back?kind=wantlist")}</p>""")
+    body.append("""<p class="chips">${chip("${th("myrecords_tab_collection")}${c?.let { " (${it.items.size})" } ?: ""}", !wants, back)}${chip("${th("myrecords_tab_wantlist")}${w?.let { " (${it.items.size})" } ?: ""}", wants, "$back?kind=wantlist")}</p>""")
     val refresh = Html.postButton(back, if ((if (wants) w else c) == null) tx("web_read_it_from_discogs") else tx("web_read_it_again"), "secondary", if (wants) mapOf("kind" to "wantlist") else emptyMap())
     if (!wants) {
         if (c == null) body.append("""<div class="card"><p>${th("web_your_discogs_collection_with_what_2")}</p>$refresh</div>""")
@@ -118,7 +118,7 @@ internal fun Web.apiMyRecords(method: String, rest: List<String>, query: Map<Str
             if (kind == "wantlist") Json.encodeToJsonElement(Discogs.Wantlist.serializer(), if (!refresh) Discogs.keptWantlist(env) ?: Discogs.wantlist(env, Records.currencyFor(), env.store.data.settings.discogsWantAlerts.keys) else Discogs.wantlist(env, Records.currencyFor(), env.store.data.settings.discogsWantAlerts.keys, refresh = true))
             else Json.encodeToJsonElement(Discogs.Collection.serializer(), if (!refresh) Discogs.keptCollection(env) ?: Discogs.collection(env) else Discogs.collection(env, refresh = true))
         }
-    }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+    }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
     json(200, r)
     return true
 }
@@ -163,7 +163,7 @@ private fun Web.myRecordsWrite(r: Web.Req, here: String, wants: Boolean) {
                 back(tp("web_records_removed", gone.size, gone.size))
             }
         }
-    } catch (e: Exception) { back(e.message ?: "Error", true) }
+    } catch (e: Exception) { back(e.message ?: tx("web_error"), true) }
 }
 
 /**
@@ -175,7 +175,7 @@ internal fun Web.apiMyRecordsWrite(method: String, rest: List<String>, query: Ma
     if (rest == listOf("records", "search") && method == "GET") {
         if (Records.token(env) == null) return true.also { error(409, "Add your Discogs token first (Settings).") }
         val q = query["q"]?.trim()?.takeIf { it.isNotEmpty() } ?: return true.also { error(400, "q= artist and title, or a barcode.") }
-        val found = runCatching { runBlocking { Discogs.search(env, q) } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+        val found = runCatching { runBlocking { Discogs.search(env, q) } }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
         json(200, JsonArray(found.map(::itemJson)))
         return true
     }
@@ -218,7 +218,7 @@ internal fun Web.apiMyRecordsWrite(method: String, rest: List<String>, query: Ma
                 }
             }
         }
-    } catch (e: BadCall) { return true.also { error(400, e.message.orEmpty()) } } catch (e: Exception) { return true.also { error(502, e.message ?: "Error") } }
+    } catch (e: BadCall) { return true.also { error(400, e.message.orEmpty()) } } catch (e: Exception) { return true.also { error(502, e.message ?: tx("web_error")) } }
     json(if (action == "add") 201 else 200, result)
     return true
 }

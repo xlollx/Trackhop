@@ -81,7 +81,7 @@ internal fun Web.addLinkPage(r: Web.Req) {
                 tx("web_added_to_2", t.artistLine, t.title, pl.name)
             }
         }
-        return redirect(r.ex, "/tools/addlink?" + result.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: "Error")}" }))
+        return redirect(r.ex, "/tools/addlink?" + result.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val body = StringBuilder(notice(r))
     val link = r.query["link"].orEmpty().trim()
@@ -123,7 +123,7 @@ internal fun Web.apiTrackLink(method: String, rest: List<String>, body: () -> Js
     val b = body() ?: return true.also { error(400, "Send JSON: {\"link\", \"service\", \"playlist\"?, \"choice\"?}.") }
     val link = b.text("link") ?: return true.also { error(400, "\"link\" is needed: a song's link from any service.") }
     val p = linkTargets().firstOrNull { it.id == b.text("service") } ?: return true.also { error(404, "No connected service that takes songs with that id.") }
-    val found = runCatching { runBlocking { TrackLink.find(env, link, p) } }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") } }
+    val found = runCatching { runBlocking { TrackLink.find(env, link, p) } }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
     val playlist = b.text("playlist")
     var added: com.xlollx.songport.model.Track? = null
     if (playlist != null) {
@@ -136,7 +136,7 @@ internal fun Web.apiTrackLink(method: String, rest: List<String>, body: () -> Js
                 t
             }
         }
-        added = r.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") } }
+        added = r.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
     }
     json(200, buildJsonObject {
         put("source", found.source?.let { trackRef(it) } ?: JsonNull)

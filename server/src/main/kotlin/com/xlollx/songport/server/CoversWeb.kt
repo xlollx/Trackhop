@@ -147,7 +147,7 @@ internal fun Web.apiCover(ex: com.sun.net.httpserver.HttpExchange, method: Strin
         if (o == null || (o["variant"] != null && o.number("variant") == null)) return true.also { error(400, "Send an image, or JSON such as {\"variant\": 2}.") }
         o.number("variant") ?: 0
     } else null
-    val done = runCatching { setCover(p, pl, variant, image) }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") } }
+    val done = runCatching { setCover(p, pl, variant, image) }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
     json(200, buildJsonObject { put("done", done) })
     return true
 }

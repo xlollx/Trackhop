@@ -62,7 +62,7 @@ internal fun Web.newPipePage(r: Web.Req) {
         return send(r.ex, 200, page(title, body.toString()))
     }
     val back = "$page?service=${q(source.id)}"
-    val lists = runCatching { runBlocking { source.playlists(env) } }.getOrElse { return redirect(r.ex, "$page?err=${q(it.message ?: "Error")}") }
+    val lists = runCatching { runBlocking { source.playlists(env) } }.getOrElse { return redirect(r.ex, "$page?err=${q(it.message ?: tx("web_error"))}") }
     if (r.method == "POST") {
         val backup = r.files["backup"]?.bytes ?: return redirect(r.ex, "$back&err=${q(env.text("newpipe_choose"))}")
         val chosen = lists.filter { r.form["pl:${it.id}"] == "on" }.ifEmpty { return redirect(r.ex, "$back&err=${q(env.text("newpipe_playlists"))}") }
@@ -117,7 +117,7 @@ internal fun Web.apiNewPipe(ex: HttpExchange, method: String, rest: List<String>
     if (names.isEmpty()) return true.also { error(400, "\"playlist\" is needed in the address (an id or a name), once for each playlist.") }
     val backup = ex.requestBody.readNBytes(MAX_BACKUP + 1)
     if (backup.size > MAX_BACKUP) return true.also { error(413, "Backups up to ${MAX_BACKUP / 1_000_000} MB.") }
-    val lists = runCatching { runBlocking { source.playlists(env) } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+    val lists = runCatching { runBlocking { source.playlists(env) } }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
     val chosen = names.map { n ->
         lists.firstOrNull { it.id == n } ?: lists.filter { it.name.equals(n, ignoreCase = true) }.singleOrNull()
             ?: return true.also { error(404, "No playlist \"$n\" there, or more than one of that name: use its id.") }

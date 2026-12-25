@@ -151,7 +151,10 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
     if (!p.canWrite || !p.canCreatePlaylists) return ""
     val others = runCatching { runBlocking { p.playlists(env) } }.getOrDefault(emptyList()).filter { it.id != playlist.id }
     val otherOpts = others.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
-    fun sortName(s: String) = s.replaceFirstChar { c -> c.uppercase() }.let { x -> if (x == "Reverse") tx("tools_make_sort_reverse") else if (x == "Added") tx("web_date_added") else x }
+    fun sortName(s: String) = when (s) {
+        "reverse" -> tx("tools_make_sort_reverse"); "added" -> tx("web_date_added"); "artist" -> tx("why_axis_artist"); "title" -> tx("why_axis_title")
+        "album" -> tx("why_axis_album"); "year" -> tx("library_filter_year"); "duration" -> tx("web_duration"); else -> s.replaceFirstChar { c -> c.uppercase() }
+    }
     val sorts = PlaylistMake.SORTS.keys.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
     val thens = """<option value="">${th("web_nothing_else")}</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
     fun op(v: String, text: String, checked: Boolean = false) = """<label class="check${if ("<select" in text) " mk-wrap" else ""}"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
@@ -321,7 +324,7 @@ private fun Web.makeOptions(r: Web.Req, playlist: Playlist): Pair<String, Playli
 
 internal fun Web.makePost(r: Web.Req, p: MusicProvider, playlist: Playlist, back: String) {
     val with = r.rawForm.filter { it.first == "with" }.map { it.second }
-    val opts = runCatching { makeOptions(r, playlist) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+    val opts = runCatching { makeOptions(r, playlist) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") }
     if (r.form["preview"] == "1") {
         val res = previewMake(p, playlist, opts.first, with, opts.second, r.form["name"])
         return res.fold({ (before, after) ->
@@ -332,11 +335,11 @@ internal fun Web.makePost(r: Web.Req, p: MusicProvider, playlist: Playlist, back
             val make = if (after.size > 1) Texts.plural("tools_make_run_n", after.size, after.size) else tx("web_make_it")
             send(r.ex, 200, page(tx("preview_title", playlist.name), result + previewHtml(before, after) +
                 """<form method="post" action="$back" class="card">$again<p><button>${h(make)}</button> <a class="button secondary" href="$back">${th("nav_back")}</a></p></form>""", wide = true))
-        }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
+        }, { redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") })
     }
     if (opts.second.keep) return keepPost(r, p, playlist, back)
     startMake(p, playlist, opts.first, with, opts.second, r.form["name"])
-        .fold({ redirect(r.ex, "/tools/task/${q(it.id)}") }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
+        .fold({ redirect(r.ex, "/tools/task/${q(it.id)}") }, { redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") })
 }
 
 /**
@@ -366,7 +369,7 @@ internal fun Web.apiMake(method: String, rest: List<String>, body: () -> JsonObj
     if (!(rest.size == 5 && rest[0] == "services" && rest[2] == "playlists" && rest[4] == "new" && method == "POST")) return false
     val p = com.xlollx.songport.providers.Providers.byId(rest[1])?.takeIf { !it.requiresAuth || it.isConnected(env) } ?: return true.also { error(404, "No connected service with that id: see GET /api/v1/services.") }
     val b = body() ?: return true.also { error(400, "Send JSON: {\"op\": \"copy\" | \"merge\" | \"split\" | \"sort\" | \"group\" | \"shuffle\", ...}.") }
-    val all = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+    val all = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
     val first = all.firstOrNull { it.id == rest[3] } ?: all.filter { it.name.equals(rest[3], ignoreCase = true) }.singleOrNull() ?: return true.also { error(404, "${p.label(env)} has no playlist \"${rest[3]}\".") }
     val with = (b["with"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: listOfNotNull(b.text("with"))
     val op = b.text("op") ?: "copy"
@@ -380,17 +383,17 @@ internal fun Web.apiMake(method: String, rest: List<String>, body: () -> JsonObj
             group = (if (op == "group") PlaylistMake.groupKey(b.text("by")) else null) ?: PlaylistOps.GroupKey.ARTIST,
             dropDuplicates = b.flag("dropDuplicates") ?: true, parts = parts, restAsPart = b.text("rest") == "part" || b.flag("rest") == true,
         )
-    }.getOrElse { return true.also { _ -> error(400, it.message ?: "Error") } }
+    }.getOrElse { return true.also { _ -> error(400, it.message ?: tx("web_error")) } }
     if (b.flag("preview") == true) {
         previewMake(p, first, op, with, opts, b.text("name")).fold({ (before, after) ->
             json(200, buildJsonObject {
                 put("before", JsonArray(before.map { (n, t) -> buildJsonObject { put("name", n); put("tracks", JsonArray(t.map(::trackJson))) } }))
                 put("after", JsonArray(after.map { (n, t) -> buildJsonObject { put("name", n); put("tracks", JsonArray(t.map(::trackJson))) } }))
             })
-        }, { error(400, it.message ?: "Error") })
+        }, { error(400, it.message ?: tx("web_error")) })
         return true
     }
     startMake(p, first, op, with, opts, b.text("name"))
-        .fold({ json(202, buildJsonObject { put("task", it.id) }) }, { error(400, it.message ?: "Error") })
+        .fold({ json(202, buildJsonObject { put("task", it.id) }) }, { error(400, it.message ?: tx("web_error")) })
     return true
 }

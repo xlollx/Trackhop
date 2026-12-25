@@ -64,7 +64,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     if (rest.getOrNull(2) == "cover" && r.method == "GET") return coverChoices(r, service, playlist, back)
     if (r.method == "POST" && (r.form["action"] == "cover" || r.form["action"] == "coverimage")) {
         val res = runCatching { setCover(service, playlist, r.form["variant"]?.toIntOrNull(), r.files["image"]?.bytes) }
-        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: "Error")}" }))
+        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     if (r.method == "POST") {
         val result = runCatching {
@@ -86,7 +86,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
             }
         }
         val to = if (r.form["action"] == "delete" && result.isSuccess) base else back
-        return redirect(r.ex, "$to?" + result.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: "Error")}" }))
+        return redirect(r.ex, "$to?" + result.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val tracks = runCatching { runBlocking { service.tracks(env, playlist.id) } }
         .getOrElse { return send(r.ex, 200, page(playlist.name, """<div class="card err">${h(it.message)}</div>""")) }

@@ -518,7 +518,7 @@ $passwordCard"""
 ${if (n == me) "" else Html.postButton("/users", tx("tag_remove", n), "secondary", mapOf("action" to "remove", "name" to n), confirm = tx("web_remove_their_trackhop_stops_their", n))}</div>"""
         }.ifEmpty { if (pending.isEmpty()) """<p class="muted">${th("web_nobody_else_yet")}</p>""" else "" }
         val linkCard = newLink?.let { (n, link) -> """<div class="card ok"><p>${th("web_invitation_for_send_them_this_link", h(n), Invites.DAYS)}</p>
-<p class="row"><input type="text" id="invite-link" value="${h(link)}" readonly onfocus="this.select()"> <button type="button" class="secondary" onclick="var i=document.getElementById('invite-link');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='Copied'">${th("setup_copy")}</button></p>
+<p class="row"><input type="text" id="invite-link" value="${h(link)}" readonly onfocus="this.select()"> <button type="button" class="secondary" onclick="var i=document.getElementById('invite-link');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${th("setup_copy")}</button></p>
 <p class="muted">${th("web_it_is_shown_only_now_lost")}</p></div>""" } ?: ""
         val body = """${users.trouble?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}${message?.let { """<div class="card ok">${h(it)}</div>""" } ?: ""}${error?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}$linkCard
 <p class="muted">${th("web_each_person_has_a_trackhop_of", h(File(root, USERS_DIR).path), h(adminName))}</p>

@@ -53,7 +53,7 @@ internal fun Web.apiShareLink(method: String, rest: List<String>, json: (Int, Js
             val pl = all.firstOrNull { it.id == rest[3] } ?: all.filter { it.name.equals(rest[3], ignoreCase = true) }.singleOrNull() ?: return@runBlocking null
             pl to p.tracks(env, pl.id)
         }
-    }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } } ?: return true.also { error(404, "${p.label(env)} has no playlist \"${rest[3]}\".") }
+    }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } } ?: return true.also { error(404, "${p.label(env)} has no playlist \"${rest[3]}\".") }
     json(200, buildJsonObject {
         put("name", r.first.name)
         put("links", JsonArray(ShareLink.parts(r.first.name, r.second).map { b ->

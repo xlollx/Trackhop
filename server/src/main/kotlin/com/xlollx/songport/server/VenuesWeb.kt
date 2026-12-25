@@ -70,7 +70,7 @@ internal fun Web.diaryPage(r: Web.Req) {
         when (r.form["action"]) {
             "file" -> {
                 val f = r.files["file"]?.bytes?.takeIf { it.isNotEmpty() } ?: return redirect(r.ex, "$back?err=${q(tx("web_choose_a_file"))}")
-                val done = runCatching { importDiary(f) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+                val done = runCatching { importDiary(f) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") }
                 return redirect(r.ex, "$back?ok=${q(env.text("diary_file_done", done.added, done.known, done.skipped))}")
             }
             "forget-file" -> { ConcertDiary.forgetImported(env); return redirect(r.ex, back) }
@@ -140,7 +140,7 @@ internal fun Web.apiVenues(method: String, rest: List<String>, query: Map<String
         }
         rest == listOf("venues", "search") && method == "GET" -> {
             val q = query["q"]?.trim()?.takeIf { it.isNotEmpty() } ?: return true.also { error(400, "q= the venue's name.") }
-            val found = runCatching { runBlocking { Venues.search(env, q, Concerts.country(query["country"]) ?: Concerts.savedCountry(env) ?: "IT") } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+            val found = runCatching { runBlocking { Venues.search(env, q, Concerts.country(query["country"]) ?: Concerts.savedCountry(env) ?: "IT") } }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
             json(200, JsonArray(found.map(::venue)))
         }
         rest == listOf("venues") && method == "POST" -> {
@@ -155,14 +155,14 @@ internal fun Web.apiVenues(method: String, rest: List<String>, query: Map<String
         }
         rest == listOf("diary") && method == "POST" -> {
             val csv = body()?.text("csv") ?: return true.also { error(400, "Send JSON: {\"csv\": \"date,artist,venue,city\\n2025-06-08,Band,Hall,Rome\"}.") }
-            val done = runCatching { importDiary(csv.toByteArray()) }.getOrElse { return true.also { _ -> error(400, it.message ?: "Error") } }
+            val done = runCatching { importDiary(csv.toByteArray()) }.getOrElse { return true.also { _ -> error(400, it.message ?: tx("web_error")) } }
             json(200, buildJsonObject { put("added", done.added); put("known", done.known); put("skipped", done.skipped) })
         }
         rest == listOf("diary") && method == "DELETE" -> { ConcertDiary.forgetImported(env); json(200, buildJsonObject { put("removed", true) }) }
         rest == listOf("diary") && method == "GET" -> {
             query["user"]?.let { ConcertDiary.saveUser(env, it) }
             if (ConcertDiary.user(env) == null && ConcertDiary.imported(env).isEmpty()) return true.also { error(400, "user= your setlist.fm user name (kept for the next calls).") }
-            val d = runCatching { runBlocking { ConcertDiary.read(env, refresh = query["refresh"] == "true") } }.getOrElse { return true.also { _ -> error(if (it is ConcertDiary.NoUser) 400 else 502, it.message ?: "Error") } }
+            val d = runCatching { runBlocking { ConcertDiary.read(env, refresh = query["refresh"] == "true") } }.getOrElse { return true.also { _ -> error(if (it is ConcertDiary.NoUser) 400 else 502, it.message ?: tx("web_error")) } }
             val st = ConcertDiary.stats(d.concerts)
             json(200, buildJsonObject {
                 put("user", d.user); put("concerts", st.concerts); put("artists", st.artists); put("venues", st.venues)

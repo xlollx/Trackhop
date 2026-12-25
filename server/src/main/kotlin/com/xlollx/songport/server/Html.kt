@@ -175,7 +175,7 @@ ${if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
 </head><body class="${PhoneLook.bodyClass(path, showNav)}">
 <header class="top"><a class="brand" href="/"><span class="tile">$MARK</span><span class="wmw" role="img" aria-label="Trackhop">$WORDMARK</span>${if (edition.stage.isNotEmpty()) """ <span class="${edition.stage}">${edition.stage}</span>""" else ""}</a>
 ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</header>
-$banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edition.stage == "beta") "<strong>Beta.</strong> ${h(edition.product)} works for everyday use but is still young: things can change between releases." else "<strong>Alpha.</strong> ${h(edition.product)} is an early test version: things can break or change between releases."} Keep a copy of the data folder and <a href="https://trackhop.org/guide/reporting-a-problem">report what goes wrong</a>.</p>"""}
+$banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edition.stage == "beta") th("web_beta_note", h(edition.product)) else th("web_alpha_note", h(edition.product))} ${th("web_keep_a_copy_and_report", """<a href="https://trackhop.org/guide/reporting-a-problem">""")}</p>"""}
 <main${if (wide) " class=\"wide\"" else ""}>
 <div class="head">${if (showNav) PhoneLook.backTo(path)?.let { """<a class="back ph" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: "" else ""}
 ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: ""}

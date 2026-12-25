@@ -116,7 +116,7 @@ internal fun Web.apiCompat(method: String, rest: List<String>, body: () -> JsonO
     val sb = b["b"] as? JsonObject ?: return true.also { error(400, "\"b\" is {\"service\", \"playlist\"} or {\"link\"}.") }
     val d = runCatching {
         runBlocking { Compat.run(env, Compat.side(env, sa.text("service"), sa.text("playlist"), sa.text("link")), Compat.side(env, sb.text("service"), sb.text("playlist"), sb.text("link"))) }
-    }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") } }
+    }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
     Compat.last[env.owner] = d
     val res = d.result
     json(200, buildJsonObject {

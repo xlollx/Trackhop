@@ -98,7 +98,7 @@ internal fun Web.startAiExtend(serviceId: String, playlistId: String, descriptio
 internal fun Web.aiExtendPost(r: Web.Req) {
     val count = r.form["count"]?.toIntOrNull() ?: 10
     startAiExtend(r.form["service"].orEmpty(), r.form["playlist"].orEmpty(), r.form["description"].orEmpty().trim(), count, r.form["into"] == "new", null)
-        .fold({ redirect(r.ex, "/tools/task/${q(it.id)}") }, { redirect(r.ex, "/tools/ai?err=${q(it.message ?: "Error")}") })
+        .fold({ redirect(r.ex, "/tools/task/${q(it.id)}") }, { redirect(r.ex, "/tools/ai?err=${q(it.message ?: tx("web_error"))}") })
 }
 
 internal fun Web.apiAiExtend(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
@@ -107,6 +107,6 @@ internal fun Web.apiAiExtend(method: String, rest: List<String>, body: () -> Jso
     val into = b.text("into") ?: "end"
     if (into !in setOf("end", "new")) return true.also { error(400, "\"into\" is end or new.") }
     startAiExtend(b.text("service").orEmpty(), b.text("playlist").orEmpty(), b.text("description").orEmpty(), b.number("count") ?: 10, into == "new", b.text("name"))
-        .fold({ json(202, buildJsonObject { put("task", it.id) }) }, { error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") })
+        .fold({ json(202, buildJsonObject { put("task", it.id) }) }, { error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) })
     return true
 }

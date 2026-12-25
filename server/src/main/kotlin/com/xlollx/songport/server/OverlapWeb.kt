@@ -122,7 +122,7 @@ internal fun Web.apiOverlap(method: String, rest: List<String>, body: () -> Json
     val pa = services.firstOrNull { it.id == b.text("a") }
     val pb = services.firstOrNull { it.id == b.text("b") }
     if (pa == null || pb == null || pa.id == pb.id) return true.also { error(400, "\"a\" and \"b\" are two different connected music services.") }
-    val compared = runCatching { runBlocking { Overlap.compare(env, pa, pb) } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+    val compared = runCatching { runBlocking { Overlap.compare(env, pa, pb) } }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
     val res = compared.result
     Overlap.last[env.owner] = Overlap.Kept(pa.label(env) + "\u0000" + pb.label(env), res)
     json(200, buildJsonObject {

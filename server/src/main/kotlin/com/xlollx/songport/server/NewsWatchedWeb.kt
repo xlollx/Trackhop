@@ -102,7 +102,7 @@ internal fun Web.watchButton(p: MusicProvider, pl: Playlist, back: String): Stri
 internal fun Web.watchPost(r: Web.Req): Boolean {
     // Only the playlist's own page or the news page: never an address from outside.
     val back = r.form["back"]?.takeIf { it.startsWith("/playlists/") } ?: PlaylistNews.PATH
-    fun answer(r2: Result<String>) = redirect(r.ex, "$back?" + r2.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: "Error")}" }))
+    fun answer(r2: Result<String>) = redirect(r.ex, "$back?" + r2.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     when (r.form["action"]) {
         "watch" -> answer(runCatching { env.text("watch_on", runBlocking { WatchedServer.add(this@watchPost, r.form["service"], r.form["playlist"], r.form["link"]) }.name) })
         "unwatch" -> {
@@ -128,7 +128,7 @@ internal fun Web.apiWatched(method: String, rest: List<String>, body: () -> Json
             val b = body() ?: return true.also { error(400, "Send JSON: {\"service\", \"playlist\"} or {\"link\"}.") }
             runCatching { runBlocking { WatchedServer.add(this@apiWatched, b.text("service"), b.text("playlist"), b.text("link")) } }
                 .onSuccess { json(201, WatchedServer.json(env, it, WatchedPlaylists.look(env, it))) }
-                .onFailure { error(if (it is IllegalArgumentException) 400 else if (it is ProviderException) 409 else 502, it.message ?: "Error") }
+                .onFailure { error(if (it is IllegalArgumentException) 400 else if (it is ProviderException) 409 else 502, it.message ?: tx("web_error")) }
         }
         rest == listOf("watched", "look") && method == "POST" -> { val t = WatchedServer.look(env) ?: return true.also { error(409, "Already looking.") }; json(202, buildJsonObject { put("task", t.id) }) }
         rest.size == 3 && method == "DELETE" -> if (WatchedPlaylists.remove(env, rest[1], rest[2])) json(200, buildJsonObject { put("deleted", rest[2]) }) else error(404, "Not one of the playlists kept an eye on: see GET /api/v1/watched.")

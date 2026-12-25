@@ -339,7 +339,7 @@ internal fun Web.communityCard(snapshot: com.xlollx.songport.plugins.PluginCatal
     val alone = ServerCommunity.alone(env)
     if (!Community.offered || installed == null && !alone || installed == null && PluginInstaller(ServerPlugins.policy(this)).community(snapshot) == null) return ""
     val what = """<a class="button secondary" href="$COMMUNITY/what">${h(t("what"))}</a>"""
-    val state = when { installed == null -> null; !alone -> h(sharedReason()); installed.delisted -> tx("web_taken_out_of_the_list_off"); !installed.enabled -> "off"; else -> null }
+    val state = when { installed == null -> null; !alone -> h(sharedReason()); installed.delisted -> tx("web_taken_out_of_the_list_off"); !installed.enabled -> tx("web_word_off"); else -> null }
     return """<div class="card" id="community"><h3>${th("web_trackhop_community")} <span class="badge">${h(t("official"))}</span></h3><p>${h(t("desc"))}</p>${state?.let { """<p class="muted">$it</p>""" } ?: ""}<p>""" +
         when {
             installed == null -> Html.postButton("/settings/plugins", env.text("plugins24_add"), "", mapOf("action" to "find", "address" to Community.ID)) + " " + what

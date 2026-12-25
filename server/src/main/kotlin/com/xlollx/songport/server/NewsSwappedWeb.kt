@@ -39,7 +39,7 @@ internal fun Web.swappedAction(r: Web.Req, e: PlaylistNotices.Entry) {
         "fine" -> { SongSwaps.accept(env, e.provider, e.playlistId, pair); redirect(r.ex, "${PlaylistNews.PATH}#n-${q(e.id)}") }
         "back" -> runCatching { runBlocking { putBack(e, pair) } }.fold(
             { redirect(r.ex, "${PlaylistNews.PATH}?ok=${q(backWords(e, pair, it))}" + if (it.fix != null) "&undo=${q(e.provider)}&playlist=${q(e.playlistId)}" else "") },
-            { redirect(r.ex, "${PlaylistNews.PATH}?err=${q(it.message ?: "Error")}") },
+            { redirect(r.ex, "${PlaylistNews.PATH}?err=${q(it.message ?: tx("web_error"))}") },
         )
         else -> redirect(r.ex, PlaylistNews.PATH)
     }

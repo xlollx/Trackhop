@@ -86,7 +86,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
     val back = "$here&moment=${q(moment.id)}"
     if (r.method == "POST") {
         val how = runCatching { TimeMachine.How.valueOf(r.form["how"].orEmpty()) }.getOrNull() ?: return redirect(r.ex, back)
-        val plan = runCatching { TimeMachineServer.plan(env, a, moment) }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
+        val plan = runCatching { TimeMachineServer.plan(env, a, moment) }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: tx("web_error"))}") }
         if (how !in plan.ways) return redirect(r.ex, "$back&err=${q(plan.problem ?: env.text("time_machine_cannot"))}")
         // The page said how many songs would go: no others go without being shown.
         if (how == TimeMachine.How.EXACT && r.form["seen"] != plan.shown) return redirect(r.ex, "$back&err=${q(env.text("time_machine_changed"))}")
@@ -99,7 +99,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
     body.append("""<p class="muted">${h(a.head.name)} · ${h(env.text("time_machine_songs", moment.count))} · ${h(TimeMachineServer.from(env, moment))}</p>""")
     val opts = """<option value="">${h(env.text("time_machine_now"))}</option>""" + moments.filter { it !== moment }.joinToString("") { """<option value="${h(it.id)}"${if (it === other) " selected" else ""}>${Html.date(it.at)}</option>""" }
     body.append("""<form method="get" action="$home" class="card row"><input type="hidden" name="service" value="${h(service)}"><input type="hidden" name="playlist" value="${h(a.head.playlistId)}"><input type="hidden" name="moment" value="${h(moment.id)}"><label for="with">${h(env.text("time_machine_compare"))}</label> <select id="with" name="with">$opts</select> <button class="secondary">${h(env.text("preview"))}</button></form>""")
-    val plan = if (other != null) null else runCatching { TimeMachineServer.plan(env, a, moment) }.getOrElse { e -> body.append("""<div class="card err">${h(e.message ?: "Error")}</div>"""); null }
+    val plan = if (other != null) null else runCatching { TimeMachineServer.plan(env, a, moment) }.getOrElse { e -> body.append("""<div class="card err">${h(e.message ?: tx("web_error"))}</div>"""); null }
     val d = when {
         other != null -> SongSet.difference(moment.tracks, other.tracks)
         plan != null && !plan.gone && plan.problem == null -> SongSet.Difference(plan.extra, plan.missing)
@@ -215,7 +215,7 @@ internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<S
             // with=<version>: the two compared, nothing asked. with=now: the service is read once, and says what each way back would do.
             val with = query["with"]
             val other = if (with == null || with == "now") null else moments.firstOrNull { it.id == with } ?: return true.also { error(404, "No version with the id $with.") }
-            val plan = if (with != "now") null else runCatching { TimeMachineServer.plan(env, a, m) }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+            val plan = if (with != "now") null else runCatching { TimeMachineServer.plan(env, a, m) }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
             val d = other?.let { SongSet.difference(m.tracks, it.tracks) }
             json(200, buildJsonObject {
                 line(m).forEach { (k, v) -> put(k, v) }
@@ -235,7 +235,7 @@ internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<S
             val b = body()
             val how = runCatching { TimeMachine.How.valueOf(b?.text("how").orEmpty().uppercase()) }.getOrNull()
                 ?: return true.also { error(400, "Send JSON: {\"how\": \"missing\" | \"copy\" | \"exact\"}.") }
-            val plan = runCatching { TimeMachineServer.plan(env, a, m) }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+            val plan = runCatching { TimeMachineServer.plan(env, a, m) }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
             if (how !in plan.ways && plan.problem != null) return true.also { error(409, plan.problem.orEmpty()) }
             if (how !in plan.ways) return true.also { error(409, "Nothing to do that way now. Possible: ${plan.ways.joinToString(", ") { it.name.lowercase() }.ifEmpty { "none" }}.") }
             if (how == TimeMachine.How.EXACT && b?.text("seen")?.let { it != plan.shown } == true) return true.also { error(409, "The playlist changed since then: read it again with GET ...?with=now.") }

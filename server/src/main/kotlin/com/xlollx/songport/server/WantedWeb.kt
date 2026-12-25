@@ -139,7 +139,7 @@ internal fun Web.wantedPage(r: Web.Req) {
     if (r.method == "POST" && r.form["action"] == "folder") return wantedFolderSave(r)
     if (r.method == "POST" && r.form["action"]?.startsWith("lidarr-") == true) return lidarrAction(r)
     if (r.method == "POST" && r.form["action"] == "rescan") {
-        val task = runCatching { startRescan() }.getOrElse { return redirect(r.ex, "/tools/wanted?err=${q(it.message ?: "Error")}") }
+        val task = runCatching { startRescan() }.getOrElse { return redirect(r.ex, "/tools/wanted?err=${q(it.message ?: tx("web_error"))}") }
         return redirect(r.ex, if (task == null) "/tools/wanted?err=${q(tx("web_your_server_is_already_being_asked"))}" else "/tools/task/${q(task.id)}")
     }
     if (r.method == "POST") {

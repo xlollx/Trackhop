@@ -81,7 +81,7 @@ internal fun Web.blocklistPage(r: Web.Req) {
                 return redirect(r.ex, "$back?ok=${q(tx("web_taken_off_syncs_add_it_again", gone))}")
             }
             else -> {
-                val n = runCatching { blockLines(listOf(r.form["lines"].orEmpty())) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+                val n = runCatching { blockLines(listOf(r.form["lines"].orEmpty())) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") }
                 return redirect(r.ex, "$back?ok=${q(if (n == 0) tx("web_already_on_the_list") else tp("web_added_syncs_no_longer_add_them", n, n))}")
             }
         }

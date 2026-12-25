@@ -46,7 +46,7 @@ internal fun Web.transferOnce(fileId: String, name: String, to: String): SyncJob
 
 internal fun Web.startTransfer(r: Web.Req) {
     runCatching { transferOnce(r.form["file"].orEmpty(), r.form["name"].orEmpty(), r.form["to"].orEmpty()) }
-        .getOrElse { return redirect(r.ex, "/tools/transfers?err=${q(it.message ?: "Error")}") }
+        .getOrElse { return redirect(r.ex, "/tools/transfers?err=${q(it.message ?: tx("web_error"))}") }
     redirect(r.ex, "/tools/transfers?ok=${q(tx("web_sending_it_it_shows_below_when"))}")
 }
 

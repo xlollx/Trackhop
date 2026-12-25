@@ -42,7 +42,7 @@ internal fun Web.keepPost(r: Web.Req, p: MusicProvider, playlist: Playlist, back
     }.fold({ job ->
         runner.start(job)
         redirect(r.ex, "/syncs/${q(job.id)}?ok=${q(KeptMerge.said(env, job, timingSaid(job)))}")
-    }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
+    }, { redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") })
 }
 
 private fun mergeName(typed: String?, first: Playlist) = typed?.trim()?.takeIf { it.isNotEmpty() } ?: PlaylistMake.defaultName("merge", first.name, PlaylistMake.Options())

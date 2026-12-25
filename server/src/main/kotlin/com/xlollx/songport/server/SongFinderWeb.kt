@@ -121,7 +121,7 @@ private fun Web.finderPost(r: Web.Req) {
             }
         }
     }
-    redirect(r.ex, back + said.fold({ "&ok=${q(it)}" }, { "&err=${q(it.message ?: "Error")}" }))
+    redirect(r.ex, back + said.fold({ "&ok=${q(it)}" }, { "&err=${q(it.message ?: tx("web_error"))}" }))
 }
 
 /** The question, with what follows from a yes; the form that asked it travels in it. */
@@ -145,7 +145,7 @@ internal fun Web.apiWhere(method: String, rest: List<String>, query: Map<String,
     }
     if (rest.size != 2 || method != "POST") return true.also { error(404, "Unknown call.") }
     val b = body() ?: return true.also { error(400, "Send JSON: see GET /api/v1.") }
-    fun fail(e: Throwable) = error(if (e is IllegalArgumentException) 400 else 409, e.message ?: "Error")
+    fun fail(e: Throwable) = error(if (e is IllegalArgumentException) 400 else 409, e.message ?: tx("web_error"))
     when (rest[1]) {
         "refresh" -> {
             val service = b.text("service")

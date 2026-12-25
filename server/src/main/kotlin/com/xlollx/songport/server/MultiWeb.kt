@@ -935,7 +935,7 @@ private fun Web.phaseLine(run: NwayRun.State?, m: Nway.Member): String {
     val s = run?.services?.firstOrNull { it.member.down.id == m.down.id } ?: return ""
     val text = when (s.phase) {
         NwayRun.Phase.WAITING -> """<span class="muted">${th("discover_wrapped_waiting")}</span>"""
-        NwayRun.Phase.NOW -> """<span>${th("pill_running")}${s.job?.id?.let { SyncState.running.value[it] }?.let { p -> " · " + if (p.step == com.xlollx.songport.model.Progress.Step.NETWORK_RETRY) h(env.text("progress_network_retry", p.label.orEmpty(), (p.total - p.done).coerceAtLeast(0), p.attempt, p.attempts)) else h(p.step.name.lowercase().replace('_', ' ')) + (if (p.total > 0) " ${p.done}/${p.total}" else "") }.orEmpty()}</span>"""
+        NwayRun.Phase.NOW -> """<span>${th("pill_running")}${s.job?.id?.let { SyncState.running.value[it] }?.let { p -> " · " + if (p.step == com.xlollx.songport.model.Progress.Step.NETWORK_RETRY) h(env.text("progress_network_retry", p.label.orEmpty(), (p.total - p.done).coerceAtLeast(0), p.attempt, p.attempts)) else h(progressSaid(p) ?: (p.step.name.lowercase().replace('_', ' ') + if (p.total > 0) " ${p.done}/${p.total}" else "")) }.orEmpty()}</span>"""
         NwayRun.Phase.DONE -> """<span class="ok">${th("lastfm_web_signin_check")}${s.result?.takeIf { it.added > 0 || it.removed > 0 }?.let { " +${it.added} −${it.removed}" }.orEmpty()}</span>"""
         NwayRun.Phase.FAILED -> """<span class="err">${th("web_lidarr_sec_failed")}${s.result?.error?.let { " · " + h(it) }.orEmpty()}</span>"""
         NwayRun.Phase.IDLE -> return ""

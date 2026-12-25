@@ -266,7 +266,7 @@ ${where?.let { """<span class="badge">$it</span> """ } ?: ""}<span class="badge"
 /** The form a section's ticked rows go with, its "tick all" box and its buttons. */
 private fun bulkBar(form: String, action: String, buttons: List<String>): String =
     """<form id="$form" method="post" action="${h(action)}"></form><div class="card row"><label class="check" style="margin:0"><input type="checkbox" """ +
-        """onchange="for(const c of document.querySelectorAll('input[name=pick][form=$form]'))c.checked=this.checked"> Tick all</label>""" +
+        """onchange="for(const c of document.querySelectorAll('input[name=pick][form=$form]'))c.checked=this.checked"> ${th("web_tick_all")}</label>""" +
         """<div class="actions">${buttons.filter { it.isNotEmpty() }.joinToString(" ") { it.replace("<button", "<button form=\"$form\"") }}</div></div>"""
 
 /** A row's box for its section's form; none in a section of one. */

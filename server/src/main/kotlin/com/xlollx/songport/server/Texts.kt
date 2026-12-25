@@ -78,6 +78,23 @@ internal fun stepSaid(minutes: Int): String = when {
     else -> tx("schedule_weekly")
 }
 
+/** A word of the shared code ([english], the same on the API and in the log), said by the app's [key] in the other languages. */
+internal fun said(english: String, key: String): String = if (Language.tag == "en" || !Strings.english.has(key)) english else tx(key)
+
+/** Where a run stands, in the app's words with its numbers; null in English, where the page writes the step's own name. */
+internal fun progressSaid(p: com.xlollx.songport.model.Progress): String? = if (Language.tag == "en") null else when (p.step) {
+    com.xlollx.songport.model.Progress.Step.FETCH_SOURCE -> tx("progress_fetch_source")
+    com.xlollx.songport.model.Progress.Step.CREATE_TARGET -> tx("progress_create_target")
+    com.xlollx.songport.model.Progress.Step.FETCH_TARGET -> tx("progress_fetch_target")
+    com.xlollx.songport.model.Progress.Step.MATCHING -> tx("progress_matching", p.done, p.total)
+    com.xlollx.songport.model.Progress.Step.WAITING -> tx("progress_waiting", (p.total - p.done).coerceAtLeast(0))
+    com.xlollx.songport.model.Progress.Step.NETWORK_RETRY -> null
+    com.xlollx.songport.model.Progress.Step.ADDING -> tx("progress_adding", p.total)
+    com.xlollx.songport.model.Progress.Step.REMOVING -> tx("progress_removing", p.total)
+    com.xlollx.songport.model.Progress.Step.BACKUP -> tx("tools_progress_backup", p.done, p.total)
+    com.xlollx.songport.model.Progress.Step.DEDUPE -> tx("tools_progress_dedupe", p.done, p.total)
+}
+
 /** A colour's name, by its key ("red"). */
 internal fun colourSaid(key: String): String = if (Language.tag == "en" || !Strings.english.has("color_$key")) key else tx("color_$key")
 

@@ -57,7 +57,7 @@ internal fun Web.sharedPage(r: Web.Req) {
                 }
             }
         }
-        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: "Error")}" }))
+        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val body = StringBuilder(notice(r))
     body.append("""<p class="muted">${th("web_a_playlist_shared_with_friends")}</p>""")
@@ -92,13 +92,13 @@ internal fun Web.apiShared(method: String, rest: List<String>, body: () -> JsonO
         rest.size == 1 && method == "POST" -> {
             val b = body() ?: return true.also { error(400, "Send JSON: {\"link\", \"service\", \"name\"?, \"playlist\"?}.") }
             val g = runCatching { SharedServer.join(env, b.text("link").orEmpty(), b.text("name").orEmpty(), b.text("service").orEmpty(), b.text("playlist")) }
-                .getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") } }
+                .getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
             startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id })
             json(201, buildJsonObject { put("id", g.id); put("name", g.name); put("syncId", g.jobId) })
         }
         rest.size == 2 && method == "DELETE" -> {
             val g = SharedServer.groups(env).firstOrNull { it.id == rest[1] } ?: return true.also { error(404, "Not in that group.") }
-            runCatching { SharedGroups.leave(env, g) }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+            runCatching { SharedGroups.leave(env, g) }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
             json(200, buildJsonObject { put("left", g.id) })
         }
         else -> return false

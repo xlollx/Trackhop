@@ -680,11 +680,12 @@ class Web(
         if (p.step == com.xlollx.songport.model.Progress.Step.NETWORK_RETRY) {
             return """<span>${h(env.text("progress_network_retry", p.label.orEmpty(), (p.total - p.done).coerceAtLeast(0), p.attempt, p.attempts))}</span>"""
         }
-        val step = p.step.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
-        val count = if (p.total > 0) " ${p.done}/${p.total}" else ""
+        val said = progressSaid(p)
+        val step = said ?: p.step.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+        val count = if (said == null && p.total > 0) " ${p.done}/${p.total}" else ""
         val paused = when (SyncState.run(jobId)) {
             SyncState.Run.PAUSING -> " ${tx("web_pausing_after_this_step")}"
-            SyncState.Run.PAUSED -> " (paused)"
+            SyncState.Run.PAUSED -> " ${tx("web_paused_in_brackets")}"
             else -> ""
         }
         val bar = p.percent?.let { """<progress max="100" value="$it"></progress>""" } ?: ""
@@ -1559,7 +1560,7 @@ if (location.hash.length > 1) {
   var f = document.createElement('form'); f.method = 'post'; f.action = location.pathname;
   new URLSearchParams(location.hash.substring(1)).forEach(function (v, k) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); });
   history.replaceState(null, '', location.pathname); document.body.appendChild(f); f.submit();
-} else location.replace('/connectors?err=' + encodeURIComponent('Nothing came back from the service.'));
+} else location.replace('/connectors?err=' + encodeURIComponent(${kotlinx.serialization.json.JsonPrimitive(tx("web_nothing_came_back"))}));
 </script>"""),
             )
         }
@@ -1651,7 +1652,7 @@ if (location.hash.length > 1) {
                             val twoWay = if (offered) r.form["twoWay"] == "on" else null
                             pairing(job, changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
                         }.recoverCatching { e -> refused = if (e is MultiSyncPart) tx("web_it_is_part_of_the_multi", multiOf(job)?.name) else e.message ?: e.javaClass.simpleName; pairing(job, changed, null, null) }
-                            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+                            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") }
                         val warning = conflictWarning(saved)
                         // The colour and its name as the app's "Style" saves them: a name makes or renames a
                         // label for every sync wearing it. A form without the name leaves the labels alone.
@@ -1830,9 +1831,9 @@ ${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mi
         // A link-only source (SoundCloud, NetEase, QQ Music): the pasted link, short links followed,
         // is the playlist, and reading its name now says at once whether it is public.
         val linked = if (src.linkOnly || src.opensPublicLinks && !usable(src) || (src.opensPublicLinks || PluginSources.isPlugin(src.id)) && !r.form["srcLink"].isNullOrBlank()) {
-            val path = runCatching { runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) } }.getOrElse { return again(it.message ?: "Error") }
+            val path = runCatching { runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) } }.getOrElse { return again(it.message ?: tx("web_error")) }
                 ?: return again(wrongSourceHint(src, r.form["srcLink"].orEmpty()) ?: tx("web_not_a_link_to_a_public", src.label(env)))
-            runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return again(it.message ?: "Error") }
+            runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return again(it.message ?: tx("web_error")) }
         } else null
         val srcId = linked?.id ?: r.form["srcPlaylist"].orEmpty().ifBlank { return again(tx("web_pick_a_playlist")) }
         val dstId = r.form["dstPlaylist"].orEmpty().ifBlank { null }
@@ -1857,7 +1858,7 @@ ${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mi
             target = PlaylistRef(dst.id, dstId, dstName),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
         ).let { withAutoFollows(withMatching(withOwnFiles(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r), r.form), r.form) }
-            .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return again(it.message ?: "Error") } }
+            .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return again(it.message ?: tx("web_error")) } }
         val warning = conflictWarning(job)
         env.store.upsertJob(job)
         env.store.job(job.id)?.let { settlePair(null, it) }

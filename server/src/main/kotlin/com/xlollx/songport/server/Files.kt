@@ -144,7 +144,7 @@ internal fun Web.importText(name: String, text: String): Pair<String, Int> {
 }
 
 internal fun Web.pasteText(r: Web.Req) {
-    val (id, n) = runCatching { importText(r.form["name"].orEmpty(), r.form["text"].orEmpty()) }.getOrElse { return redirect(r.ex, "/connectors/csv?err=${q(it.message ?: "Error")}") }
+    val (id, n) = runCatching { importText(r.form["name"].orEmpty(), r.form["text"].orEmpty()) }.getOrElse { return redirect(r.ex, "/connectors/csv?err=${q(it.message ?: tx("web_error"))}") }
     redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_songs", id, n))}")
 }
 
@@ -344,7 +344,7 @@ private fun Web.exportTool(r: Web.Req) {
     if (playlist != null) {
         // Only playlists the service listed: an id is never typed in.
         val tracks = runCatching { runBlocking { service.tracks(env, playlist.id) } }
-            .getOrElse { return redirect(r.ex, "/tools/export?service=${q(service.id)}&err=${q(it.message ?: "Error")}") }
+            .getOrElse { return redirect(r.ex, "/tools/export?service=${q(service.id)}&err=${q(it.message ?: tx("web_error"))}") }
         if (r.method == "POST" && params["to"] == "file") {
             val id = LocalFilesProvider.importTracks(env, playlist.name, tracks)
             return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_into_file_as_tracks", playlist.name, id, tracks.size))}")

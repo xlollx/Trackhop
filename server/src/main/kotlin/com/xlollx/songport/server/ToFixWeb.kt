@@ -53,7 +53,7 @@ internal fun Web.toFixApply(action: String, keys: Set<String>?, choice: JsonElem
     var done = 0
     runBlocking {
         when (action) {
-            "use" -> rows.filter { it.suggestion != null }.ifEmpty { throw IllegalArgumentException("None of them has a suggestion: pick a song, or ignore them.") }.forEach { item ->
+            "use" -> rows.filter { it.suggestion != null }.ifEmpty { throw IllegalArgumentException(tx("web_none_of_them_has_a_suggestion")) }.forEach { item ->
                 val o = engine.fixEverywhere(item, item.suggestion!!); syncs += o.syncs.size; failed += o.failed; done++
             }
             "ignore" -> rows.forEach { item -> val o = engine.ignoreEverywhere(item); syncs += o.syncs.size; failed += o.failed; done++ }
@@ -61,9 +61,9 @@ internal fun Web.toFixApply(action: String, keys: Set<String>?, choice: JsonElem
             "back" -> rows.forEach { ToFix.undoLater(env.store, it); done++ }
             "pick" -> {
                 val item = rows.singleOrNull() ?: throw IllegalArgumentException("Name one row to pick a song for.")
-                val asked = choice?.let { ApiPlaylists.asWanted(it) } ?: throw IllegalArgumentException("Say the song to use: a link, \"Artist - Title\", or its id on the service.")
-                val dst = targetOf(item) ?: throw IllegalArgumentException("The sync's destination is not on this server.")
-                val chosen: Track = ApiPlaylists.find(env, dst, asked) ?: throw IllegalArgumentException("${dst.label(env)} has nothing for ${ApiPlaylists.describe(asked)}.")
+                val asked = choice?.let { ApiPlaylists.asWanted(it) } ?: throw IllegalArgumentException(tx("web_say_the_song_to_use"))
+                val dst = targetOf(item) ?: throw IllegalArgumentException(tx("web_the_syncs_destination_is_not_on"))
+                val chosen: Track = ApiPlaylists.find(env, dst, asked) ?: throw IllegalArgumentException(tx("web_has_nothing_for", dst.label(env), ApiPlaylists.describe(asked)))
                 val o = engine.fixEverywhere(item, chosen); syncs += o.syncs.size; failed += o.failed; done++
             }
             else -> throw IllegalArgumentException("\"action\" is one of ${ToFixActions.ACTIONS.joinToString(", ")}.")
@@ -156,7 +156,7 @@ internal fun Web.toFixPage(r: Web.Req) {
         val sep = if ('?' in back) "&" else "?"
         if (keys.isEmpty()) return redirect(r.ex, "$back${sep}err=${q(tx("web_tick_at_least_one_song"))}")
         val choice = r.form["choice"]?.trim()?.takeIf { it.isNotEmpty() }?.let { JsonPrimitive(it) }
-        val done = runCatching { toFixApply(action, keys, choice) }.getOrElse { return redirect(r.ex, "$back${sep}err=${q(it.message ?: "Error")}") }
+        val done = runCatching { toFixApply(action, keys, choice) }.getOrElse { return redirect(r.ex, "$back${sep}err=${q(it.message ?: tx("web_error"))}") }
         val what = when (action) {
             "use", "pick" -> tx("web_fixed", done.done) + if (done.syncs > 0) " ${tp("web_in_playlists", done.syncs, done.syncs)}" else ""
             "ignore" -> tx("web_ignored_not_searched_for_again", done.done)

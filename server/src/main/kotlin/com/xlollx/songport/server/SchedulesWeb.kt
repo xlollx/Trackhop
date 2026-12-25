@@ -75,7 +75,7 @@ internal fun Web.schedulesPage(r: Web.Req) {
         }
         val days = r.rawForm.filter { it.first == "day" }.mapNotNull { it.second.toIntOrNull() }
         val saved = runCatching { saveSchedule(old, r.form["name"].orEmpty(), r.form["every"]?.toIntOrNull(), r.form["at"]?.takeIf { it.isNotBlank() }, days) }
-            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") }
         val n = Schedules.usedBy(env.store.data, saved.id).size
         return redirect(r.ex, "$back?ok=${q(tx("web_saved_2", Schedules.title(saved)) + if (old != null && n > 0) " ${tp("web_its_syncs_follow_it", n, n)}" else "")}")
     }
@@ -157,13 +157,13 @@ $matchPart
 /** The edit page's form, applied. */
 internal fun Web.bulkEditApply(r: Web.Req, ticked: List<SyncJob>) {
     val ids = ticked.map { it.id }.toSet()
-    val change = runCatching { bulkChange(r.form["when"].orEmpty(), r.form["at"]?.takeIf { it.isNotBlank() }) }.getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: "Error")}") }
+    val change = runCatching { bulkChange(r.form["when"].orEmpty(), r.form["at"]?.takeIf { it.isNotBlank() }) }.getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: tx("web_error"))}") }
     val pick = r.form["pick"].orEmpty().let { if (it == "keep" || it.isEmpty()) null else it }
     val f = r.form
     fun on(k: String) = f[k].orEmpty().ifEmpty { null }
     val options = BulkOptions(on("keeporder"), on("renews"), on("strictness"), on("explicit"), on("samealbum"), on("studioonly"), on("artistsdiffer"))
     val n = runCatching { applyBulk(ids, change, pick, r.form["changes"].orEmpty().ifEmpty { null }, r.form["ratings"].orEmpty().ifEmpty { null }, options) }
-        .getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: "Error")}") }
+        .getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: tx("web_error"))}") }
     redirect(r.ex, "/?ok=${q(tp("bulk_done", n, n))}")
 }
 

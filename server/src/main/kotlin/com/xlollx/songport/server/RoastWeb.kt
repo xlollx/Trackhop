@@ -56,7 +56,7 @@ internal fun Web.roastPage(r: Web.Req) {
     }
     val lists = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(it.message)}</div>""")) }
     val opts = lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
-    val levels = AiRoast.Level.entries.joinToString("") { l -> """<option value="${l.name}"${if (l == AiRoast.Level.DEFAULT) " selected" else ""}>${h(AiRoast.badge(l.label, l))}</option>""" }
+    val levels = AiRoast.Level.entries.joinToString("") { l -> """<option value="${l.name}"${if (l == AiRoast.Level.DEFAULT) " selected" else ""}>${h(AiRoast.badge(said(l.label, "web_roast_${l.name.lowercase()}"), l))}</option>""" }
     body.append("""<form method="post" action="/tools/roast" class="card"><input type="hidden" name="service" value="${h(p.id)}">
 <label>${th("web_playlist_on", h(p.label(env)))}</label><select name="playlist" data-find>$opts</select>
 <label>${th("web_how_hard")}</label><select name="level">$levels</select>
@@ -71,7 +71,7 @@ internal fun Web.apiRoast(method: String, rest: List<String>, body: () -> JsonOb
     val b = body() ?: return true.also { error(400, "Send JSON: {\"service\", \"playlist\", \"level\"?, \"explicit\"?}.") }
     val level = b.text("level")?.let { l -> AiRoast.Level.entries.firstOrNull { it.name.equals(l, ignoreCase = true) } ?: return true.also { error(400, "\"level\" is gentle, spicy or savage.") } } ?: AiRoast.Level.DEFAULT
     val (name, text) = runCatching { roast(b.text("service").orEmpty(), b.text("playlist").orEmpty(), level, b.flag("explicit") == true) }
-        .getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") } }
+        .getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
     json(200, buildJsonObject { put("playlist", name); put("level", level.name.lowercase()); put("roast", text) })
     return true
 }

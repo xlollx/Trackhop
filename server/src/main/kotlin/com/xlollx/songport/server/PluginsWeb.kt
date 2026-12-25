@@ -246,7 +246,7 @@ private fun changeText(c: PluginChange, notice: String?): String = when (c.what)
 }
 
 private val STALE_LIST get() = tx("web_this_plugin_list_was_written_more")
-private const val LOOK_FIRST = "Restored from a backup: it comes on after you read what it may do and allow it. Find it by its id (Settings › Web plugins, POST /plugins/find, trackhop plugins add <id>)."
+private val LOOK_FIRST get() = tx("web_restored_from_a_backup_it_comes")
 private const val KEY_AGAIN = "Its key was for the address of before: on another server it is deleted, and you give it again."
 
 private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reason) {
@@ -277,7 +277,7 @@ private fun Web.serverAddress(token: String, address: String): PluginInstaller.F
 
 /** Installs the plugin waiting under [token] with what the user allowed. */
 private fun Web.allow(token: String, allowed: List<String>, key: String?): InstalledPlugin {
-    val c = ServerPlugins.held(env, token) ?: throw IllegalArgumentException("Nothing waits under this token (it lasts 15 minutes): find the plugin again.")
+    val c = ServerPlugins.held(env, token) ?: throw IllegalArgumentException(tx("web_nothing_waits_it_lasts_15_minutes"))
     if (c.manifest.id == Community.ID) require(ServerCommunity.alone(env)) { sharedReason() }
     val caps = allowed.map { Capability.of(it) ?: throw IllegalArgumentException("Unknown capability \"${it.take(20)}\": ${Capability.entries.joinToString { c -> c.key }}.") }.toSet()
     val p = ServerPlugins.store(env).install(c, caps, key?.takeIf { it.isNotBlank() })
@@ -300,7 +300,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
         fun done(ok: String) = redirect(r.ex, ServerPlugins.say(env, true, ok))
         fun fail(err: String) = redirect(r.ex, ServerPlugins.say(env, false, err))
         fun next(f: PluginInstaller.Found?) {
-            val o = f?.let { found(it) } ?: return fail("Nothing waits under this token: find the plugin again.")
+            val o = f?.let { found(it) } ?: return fail(tx("web_nothing_waits_find_the_plugin_again"))
             when ((o["found"] as JsonPrimitive).content) {
                 "web" -> redirect(r.ex, "$back?${if ((o["needsAddress"] as JsonPrimitive).content == "true") "address" else "consent"}=${(o["token"] as JsonPrimitive).content}")
                 else -> fail((o["message"] as JsonPrimitive).content)
@@ -310,17 +310,17 @@ internal fun Web.pluginsPage(r: Web.Req) {
             "find" -> next(find(r.form["address"].orEmpty()))
             "server" -> next(serverAddress(r.form["token"].orEmpty(), r.form["address"].orEmpty()))
             "allow" -> runCatching { allow(r.form["token"].orEmpty(), r.rawForm.filter { it.first == "cap" }.map { it.second }, r.form["key"]) }
-                .fold({ done(tx("web_added_3", it.parsed?.name ?: it.id)) }, { fail(it.message ?: "Not added.") })
-            "toggle" -> if (r.form["on"] == "1" && store.get(id)?.restored == true) fail(LOOK_FIRST) else runCatching { store.setEnabled(id, r.form["on"] == "1") }.fold({ done(tx("web_lidarr_saved")) }, { fail("Not installed.") })
-            "grant" -> runCatching { store.setGranted(id, r.rawForm.filter { it.first == "cap" }.mapNotNull { Capability.of(it.second) }.toSet()) }.fold({ done(tx("web_lidarr_saved")) }, { fail("Not installed.") })
-            "approve" -> runCatching { store.approve(id, r.form["update"]) }.fold({ done(tx("web_update_applied")) }, { fail("Another update waits now: look at it again.") })
-            "key" -> runCatching { store.setKey(id, r.form["key"].orEmpty()) }.fold({ done(tx("web_lidarr_saved")) }, { fail("Not a usable key.") })
+                .fold({ done(tx("web_added_3", it.parsed?.name ?: it.id)) }, { fail(it.message ?: tx("web_not_added")) })
+            "toggle" -> if (r.form["on"] == "1" && store.get(id)?.restored == true) fail(LOOK_FIRST) else runCatching { store.setEnabled(id, r.form["on"] == "1") }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_installed")) })
+            "grant" -> runCatching { store.setGranted(id, r.rawForm.filter { it.first == "cap" }.mapNotNull { Capability.of(it.second) }.toSet()) }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_installed")) })
+            "approve" -> runCatching { store.approve(id, r.form["update"]) }.fold({ done(tx("web_update_applied")) }, { fail(tx("web_another_update_waits_now")) })
+            "key" -> runCatching { store.setKey(id, r.form["key"].orEmpty()) }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_a_usable_key")) })
             // What happens to the reports sent is asked first (CommunityWeb.kt).
             "remove" -> if (id == Community.ID && ServerCommunity.of(env).sent().isNotEmpty()) redirect(r.ex, "/settings/plugins/community/remove") else { store.remove(id); done(tx("web_removed_with_everything_it_kept")) }
             "refresh" -> when (val why = refreshPlugins().problem) {
                 null -> done(tx("web_the_plugin_list_is_up_to"))
                 RegistryProblem.STALE -> fail(STALE_LIST)
-                else -> fail("The plugin list could not be updated (${why.name.lowercase()}).")
+                else -> fail(tx("web_the_plugin_list_could_not_be", why.name.lowercase()))
             }
             else -> fail("Unknown action.")
         }
@@ -423,7 +423,7 @@ private fun Web.consentCard(back: String, token: String, c: PluginInstaller.Cand
         append("""<form method="post" action="$back"><input type="hidden" name="action" value="allow"><input type="hidden" name="token" value="${h(token)}"><p>""")
         m.capabilities.forEach { cap -> append("""<label><input type="checkbox" name="cap" value="${cap.key}"${if (cap in c.ticked) " checked" else ""}> ${h(capabilityText(cap, m))}</label><br>""") }
         append("</p>")
-        if (auth != null) append("""<label for="key">${th("web_kept_with_your_sign_ins_sent", h(auth.label))}</label><input id="key" name="key" type="password" autocomplete="off"${if (c.keyKept) """ placeholder="The one of the backup is kept: type one only to change it"""" else " required"}>""")
+        if (auth != null) append("""<label for="key">${th("web_kept_with_your_sign_ins_sent", h(auth.label))}</label><input id="key" name="key" type="password" autocomplete="off"${if (c.keyKept) """ placeholder="${th("web_the_one_of_the_backup_is")}"""" else " required"}>""")
         append("""<p><button>${th("plugins24_allow")}</button> <a href="$back">${th("cancel")}</a></p></form></div>""")
     }
 }

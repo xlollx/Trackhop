@@ -589,7 +589,7 @@ internal object ServerWrapped {
                 y += 30f
             }
             if (w.topTracks.isNotEmpty()) {
-                y = text(g, "TOP SONGS", M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
+                y = text(g, tx("discover_wrapped_top_tracks").uppercase(Language.locale), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
                 w.topTracks.take(5).forEachIndexed { i, s ->
                     if (y > H - 220) return@forEachIndexed
                     y = row(g, "${i + 1}", s.title, s.plays.takeIf { it > 0 }?.let { plays(it) }, M, y, width, 40, ink, soft)

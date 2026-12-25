@@ -43,7 +43,7 @@ internal fun Web.twinsPage(r: Web.Req) {
         if (r.form["action"] == "delete") {
             val group = TwinsServer.found[env.owner + p.id]?.firstOrNull { it.key == r.form["group"] }
                 ?: return redirect(r.ex, "/tools/twins?err=${q(tx("web_those_copies_are_no_longer_kept"))}")
-            val gone = runCatching { twinsDelete(p, group, r.form["keep"].orEmpty(), r.form["add"] == "on") }.getOrElse { return redirect(r.ex, "/tools/twins?err=${q(it.message ?: "Error")}") }
+            val gone = runCatching { twinsDelete(p, group, r.form["keep"].orEmpty(), r.form["add"] == "on") }.getOrElse { return redirect(r.ex, "/tools/twins?err=${q(it.message ?: tx("web_error"))}") }
             return redirect(r.ex, "/tools/twins?ok=${q(tp("web_copies_deleted_each_is_kept_in", gone.size, gone.size))}")
         }
         val task = Tasks.startOnce(tx("shazam_source_found", title, p.label(env)), "/tools/twins", { env.log("twins", it) }, env.owner, env.marks) { t ->
@@ -107,7 +107,7 @@ internal fun Web.apiTwins(method: String, rest: List<String>, body: () -> JsonOb
         "POST" -> {
             val b = body() ?: return true.also { error(400, "Send JSON: {\"group\", \"keep\", \"addMissing\"?}.") }
             val group = TwinsServer.found[env.owner + p.id]?.firstOrNull { it.key == b.text("group") } ?: return true.also { error(409, "Read the copies first: GET /services/${p.id}/twins.") }
-            val gone = runCatching { twinsDelete(p, group, b.text("keep").orEmpty(), b.flag("addMissing") ?: true) }.getOrElse { return true.also { _ -> error(400, it.message ?: "Error") } }
+            val gone = runCatching { twinsDelete(p, group, b.text("keep").orEmpty(), b.flag("addMissing") ?: true) }.getOrElse { return true.also { _ -> error(400, it.message ?: tx("web_error")) } }
             json(200, buildJsonObject { put("deleted", JsonArray(gone.map { JsonPrimitive(it) })) })
         }
         else -> error(405, "GET or POST.")

@@ -87,14 +87,14 @@ internal fun Web.destinationCopiesPage(r: Web.Req, rest: List<String>) {
             return redirect(r.ex, "/tools/copies?ok=${q(tx("web_deleted_2"))}")
         }
         if (Tasks.running(DestinationCopiesServer.TITLE)) return redirect(r.ex, "/tools/copies/${q(id)}?err=${q(tx("web_a_restore_is_already_running"))}")
-        val (copy, items) = runCatching { DestinationCopiesServer.preview(env, id) }.getOrElse { return redirect(r.ex, "/tools/copies?err=${q(it.message ?: "Error")}") }
+        val (copy, items) = runCatching { DestinationCopiesServer.preview(env, id) }.getOrElse { return redirect(r.ex, "/tools/copies?err=${q(it.message ?: tx("web_error"))}") }
             ?: return redirect(r.ex, "/tools/copies?err=${q(tx("web_no_such_copy"))}")
         val chosen = r.rawForm.filter { it.first == "list" }.map { it.second }.toSet()
         if (chosen.isEmpty()) return redirect(r.ex, "/tools/copies/${q(id)}?err=${q(tx("web_tick_at_least_one_list"))}")
         val task = DestinationCopiesServer.start(env, copy, items, chosen)
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    val (copy, items) = runCatching { DestinationCopiesServer.preview(env, id) }.getOrElse { return redirect(r.ex, "/tools/copies?err=${q(it.message ?: "Error")}") }
+    val (copy, items) = runCatching { DestinationCopiesServer.preview(env, id) }.getOrElse { return redirect(r.ex, "/tools/copies?err=${q(it.message ?: tx("web_error"))}") }
         ?: return send(r.ex, 404, errorPage(404))
     val s = copy.summary
     val body = StringBuilder(notice(r))
@@ -129,7 +129,7 @@ internal fun Web.apiCopies(method: String, rest: List<String>, body: () -> JsonO
             json(200, listJson())
         }
         rest.size == 2 && method == "GET" -> {
-            val (copy, items) = runCatching { DestinationCopiesServer.preview(env, rest[1]) }.getOrElse { return true.also { _ -> error(409, it.message ?: "Error") } }
+            val (copy, items) = runCatching { DestinationCopiesServer.preview(env, rest[1]) }.getOrElse { return true.also { _ -> error(409, it.message ?: tx("web_error")) } }
                 ?: return true.also { error(404, "No copy with that id.") }
             json(200, buildJsonObject {
                 put("copy", DestinationCopiesServer.summaryJson(copy.summary))
@@ -142,7 +142,7 @@ internal fun Web.apiCopies(method: String, rest: List<String>, body: () -> JsonO
         }
         rest.size == 3 && rest[2] == "restore" && method == "POST" -> {
             if (Tasks.running(DestinationCopiesServer.TITLE)) return true.also { error(409, "A restore is already running.") }
-            val (copy, items) = runCatching { DestinationCopiesServer.preview(env, rest[1]) }.getOrElse { return true.also { _ -> error(409, it.message ?: "Error") } }
+            val (copy, items) = runCatching { DestinationCopiesServer.preview(env, rest[1]) }.getOrElse { return true.also { _ -> error(409, it.message ?: tx("web_error")) } }
                 ?: return true.also { error(404, "No copy with that id.") }
             val chosen = (body()?.get("lists") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.toSet()
             val task = DestinationCopiesServer.start(env, copy, items, chosen)

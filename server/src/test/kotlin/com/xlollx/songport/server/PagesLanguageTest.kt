@@ -80,6 +80,7 @@ class PagesLanguageTest {
         Regex("%\\d?\\$?[sd]|%%|</?[a-z]+>|[A-Za-z]").replace(s) { m -> m.value.singleOrNull()?.let { c -> if (c.isUpperCase()) "\u00c2" else "\u00e2" } ?: m.value }
     }
 
+    /** What a page says, with the names, the dates, the addresses and the codes in it taken out: only a sentence has letters left. */
     private fun words(html: String): List<String> {
         val page = html.replace(Regex("(?s)<(script|style|svg|pre|code|textarea)\\b.*?</\\1>"), " ").replace(Regex("(?s)<!--.*?-->|<!doctype[^>]*>"), " ")
         val said = Regex("""\s(?:title|placeholder|aria-label|alt)="([^"]*)"""").findAll(page).map { it.groupValues[1] } +
@@ -87,22 +88,39 @@ class PagesLanguageTest {
         val inline = page.replace(Regex("</?(?:a|b|strong|em|i|small|u|s|span)\\b[^>]*>"), "")
         return (inline.split(Regex("<[^>]*>")).asSequence() + said)
             .map { it.replace("&amp;", "&").replace("&#39;", "'").replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace(Regex("\\s+"), " ").trim() }
-            .filter { s -> Regex("[A-Za-z]{2,}").containsMatchIn(NAMES.fold(s) { all, n -> all.replace(n, "") }) }.distinct().toList()
+            .filter { s -> Regex("[A-Za-z]{2,}").containsMatchIn(allowed.fold(s.replace(CODES, " ")) { all, n -> all.replace(n, " ") }) }.distinct().toList()
     }
 
-    /** Pages whole in one language: whatever is still in plain letters is a name, or a sentence nobody translated. */
+    /** The longest first, so that no name is cut by a shorter one inside it. */
+    private val allowed by lazy {
+        val italian = java.text.DateFormatSymbols(Locale.ITALIAN)
+        val dates = italian.shortWeekdays + italian.weekdays + italian.shortMonths + italian.months
+        val countries = Locale.getISOCountries().map { Locale("", it).getDisplayCountry(Locale.ITALIAN) }
+        val services = com.xlollx.songport.providers.Providers.all().map { it.displayName }
+        (f.invented + dates + countries + services + NAMES + Language.ALL.map(Language::name)).filter { it.length > 1 }.distinct().sortedByDescending { it.length }
+    }
+
+    /**
+     * Every page whole in one language: whatever is still in plain letters is a name, or a sentence nobody translated. A page the
+     * links and the forms do not lead to is added here by hand.
+     */
     @Test fun noPageHasASentenceInEnglish() {
+        f.close()
         Language.loaded["it"] = hats()
-        f.language = "it"
+        f = PhoneFixture(tmp.newFolder("hats"), language = "it")
+        com.xlollx.songport.notify.Notify.Kind.entries.forEach { k -> f.post("/settings/notifications", "action=save&kind=${k.id}&name=${k.id}&enabled=on&event=changes" + k.fields.joinToString("") { "&f_${it.key}=" + if (it.url) "https://example.org/x" else "12345" }) }
         val left = LinkedHashMap<String, MutableList<String>>()
-        val pages = f.pages()
+        val pages = (f.pages(forms = true) + com.xlollx.songport.notify.Notify.Kind.entries.map { "/settings/notifications?add=${it.id}" }).distinct()
         for (at in pages) for (w in words(f.get(at).body())) left.getOrPut(w) { ArrayList() } += at
-        java.io.File(System.getProperty("java.io.tmpdir"), "pages-left.txt").writeText(left.entries.joinToString("\n") { (w, at) -> "${at.first()} (${at.size})\t$w" })
+        assertTrue("the whole server, not a corner of it: ${pages.size}", pages.size > 120)
         assertEquals("${pages.size} pages", "", left.entries.joinToString("\n") { (w, at) -> "$w   <- ${at.first()}" })
     }
 
     private companion object {
-        /** Names, which every language writes the same, and what the fixture made up. */
-        val NAMES = listOf("Trackhop")
+        /** Addresses, paths, file endings, calls and options: what a person types or a program reads. */
+        val CODES = Regex("""https?://\S+|\b(?:GET|POST) /\S+|(?<!\w)/[a-z][\w/.-]*|\S*\.(?:json|txt|zip|mp3|trackhop)\b|\bcsv/\S+|\?[a-z]+=\S*""")
+
+        /** Names every language writes the same. */
+        val NAMES = listOf("Trackhop", "xlollx", "Ko-fi", "GitHub Sponsors")
     }
 }

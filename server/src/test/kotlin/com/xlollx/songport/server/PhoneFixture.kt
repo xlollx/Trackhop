@@ -29,7 +29,7 @@ import java.net.http.HttpResponse
  * reached: every other address goes to a door that is shut. For [PhoneLookTest], and to look at the pages by hand
  * ([main], on the port given).
  */
-internal class PhoneFixture(data: File, port: Int = 0) : AutoCloseable {
+internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-Language; null: it says none, and the pages are in English. */ @Volatile var language: String? = null) : AutoCloseable {
     private class Service(override val serviceId: String, override val displayName: String, override val brandColor: Long) : MusicProvider {
         val lists = LinkedHashMap<String, MutableList<Track>>()
         override val noteName = ""
@@ -53,6 +53,8 @@ internal class PhoneFixture(data: File, port: Int = 0) : AutoCloseable {
     private val songs = listOf("Slow Tram" to "The Paper Lanterns", "Blue Kettle" to "Mira Holt", "Harbour Lights Again" to "North Pier", "Seven Umbrellas" to "Odd Weather Club", "A Very Long Song Title That Goes On and On (Live at the Old Mill, 2019 Remaster)" to "The Unreasonably Long Band Name Orchestra", "Rooftop" to "Lena Mars", "Ghost Bicycle" to "Tin Parade", "Winter Oranges" to "Mira Holt")
     private fun track(service: String, n: Int) = songs[n % songs.size].let { (t, a) -> Track("$service$n", t, listOf(a), "Album ${n % 3 + 1}", 200_000) }
 
+    private val names = listOf("Rainy evening", "Road songs", "Old favourites", "New this week")
+    private val told = listOf("+4 songs, 2 removed", "1 match to review", "Jellyfin did not answer: is the server on?")
     private val oldSelector = ProxySelector.getDefault()
     val env: ServerEnv
     val runner: Runner
@@ -68,7 +70,6 @@ internal class PhoneFixture(data: File, port: Int = 0) : AutoCloseable {
         Features.v2 = true
         installServerConnectors()
         val services = listOf(Service("spotify", "Spotify", 0xFF1DB954), Service("deezer", "Deezer", 0xFFA238FF), Service("tidal", "TIDAL", 0xFF000000), Service("jellyfin", "Jellyfin", 0xFF00A4DC))
-        val names = listOf("Rainy evening", "Road songs", "Old favourites", "New this week")
         for (s in services) names.forEachIndexed { i, name -> s.lists[name] = (0..5 + i).map { track(s.serviceId, it) }.toMutableList() }
         Providers.testDoubles = services
         env = ServerEnv(data, Strings.english, "http://127.0.0.1")
@@ -81,12 +82,12 @@ internal class PhoneFixture(data: File, port: Int = 0) : AutoCloseable {
         fun report(id: String, job: String, name: String, hoursAgo: Int) = SyncReport(id, job, name, now - hoursAgo * 3_600_000L, 42_000, sourceCount = 40, targetCount = 38)
         sync("road", "Road songs", 0, 1, "blue", report("r1", "road", "Road songs", 2).copy(added = 4, removed = 2, unmatched = listOf(songs[4].let { "${it.second} - ${it.first}" }), unmatchedTracks = listOf(track("spotify", 4)), reviewTracks = listOf(MatchReview(track("spotify", 1), track("deezer", 2), 0.6))))
         sync("old", "Old favourites", 1, 2, null, report("r2", "old", "Old favourites", 5).copy(added = 1))
-        sync("week", "New this week", 2, 3, "orange", report("r3", "week", "New this week", 26).copy(error = "Jellyfin did not answer: is the server on?"))
-        sync("fresh", "A playlist with a rather long name, to see where it goes", 3, 0, null, null)
+        sync("week", "New this week", 2, 3, "orange", report("r3", "week", "New this week", 26).copy(error = told[2]))
+        sync("fresh", LONG_NAME, 3, 0, null, null)
         NotifyHistory.of(env).run {
-            add("sync", "Road songs", "+4 songs, 2 removed", NotifTarget.Sync("road"))
-            add("review", "Road songs", "1 match to review", NotifTarget.Review("road", "r1"))
-            add("failed", "New this week", "Jellyfin did not answer: is the server on?", NotifTarget.Sync("week"))
+            add("sync", "Road songs", told[0], NotifTarget.Sync("road"))
+            add("review", "Road songs", told[1], NotifTarget.Review("road", "r1"))
+            add("failed", "New this week", told[2], NotifTarget.Sync("week"))
         }
         env.log("sync", "Road songs: +4, 2 removed, 1 not found")
         runner = Runner(env)
@@ -98,21 +99,19 @@ internal class PhoneFixture(data: File, port: Int = 0) : AutoCloseable {
         post("/multi", "src=spotify&srcPlaylist=Rainy+evening&name=Rainy+evening&target=deezer&pl.deezer=Rainy+evening&way.deezer=two_way&target=tidal&pl.tidal=Rainy+evening&way.tidal=two_way&every=1440&at=09%3A00&exactOk=yes")
     }
 
-    /** The browser's Accept-Language; null: it says none, and the pages are in English. */
-    @Volatile var language: String? = null
-
     fun get(path: String, language: String? = this.language): HttpResponse<String> =
         client.send(HttpRequest.newBuilder(URI(base + path)).header("Accept", "text/html").apply { language?.let { header("Accept-Language", it) } }.build(), HttpResponse.BodyHandlers.ofString())
     fun post(path: String, form: String): HttpResponse<String> = client.send(
-        HttpRequest.newBuilder(URI(base + path)).header("Origin", base).header("Accept", "text/html").header("Content-Type", "application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(form)).build(),
+        HttpRequest.newBuilder(URI(base + path)).header("Origin", base).header("Accept", "text/html").header("Content-Type", "application/x-www-form-urlencoded").apply { language?.let { header("Accept-Language", it) } }.POST(HttpRequest.BodyPublishers.ofString(form)).build(),
         HttpResponse.BodyHandlers.ofString(),
     )
 
     /**
      * Every page a person can reach by links from the five places, with one example for each kind: the names in an
-     * address (a sync's, a playlist's) are taken as one, and so are the choices after "?".
+     * address (a sync's, a playlist's) are taken as one, and so are the choices after "?". With [forms], also where the forms
+     * that only ask (GET) lead, sent as they stand.
      */
-    fun pages(limit: Int = 600): List<String> {
+    fun pages(limit: Int = 600, forms: Boolean = false): List<String> {
         val seen = LinkedHashMap<String, String>()
         val queue = ArrayDeque(listOf("/", "/connectors", "/discover", "/tools", "/settings", "/log", "/notifications", "/no-such-page", "/tools/no-such-tool"))
         fun kind(u: String) = u.substringBefore('?') + u.substringAfter('?', "").split('&').map { it.substringBefore('=') }.sorted().joinToString("&", "?")
@@ -124,9 +123,31 @@ internal class PhoneFixture(data: File, port: Int = 0) : AutoCloseable {
             if (r.statusCode() in 300..399 || !r.headers().firstValue("Content-Type").orElse("").startsWith("text/html") || "<html" !in r.body()) { seen[kind(at)] = ""; continue }
             seen[kind(at)] = at
             Regex("""(?:href|formaction)="(/[^"]*)"""").findAll(r.body()).map { it.groupValues[1].substringBefore('#').replace("&amp;", "&").replace("&#39;", "'") }.filterTo(queue) { !it.startsWith("//") }
+            if (forms) queue += Regex("""(?s)<form method="get" action="(/[^"#]*)[^>]*>(.*?)</form>""").findAll(r.body()).map { m -> m.groupValues[1] + "?" + sent(m.groupValues[2]) }
         }
         return seen.values.filter { it.isNotEmpty() }
     }
+
+    /** What a form's fields would send, as they stand: a field nobody wrote in says a song of this place. */
+    private fun sent(form: String): String {
+        fun attr(tag: String, name: String) = Regex("""\b$name="([^"]*)"""").find(tag)?.groupValues?.get(1)?.replace("&amp;", "&")
+        val fields = Regex("""(?s)<input\b[^>]*>|<select\b[^>]*>.*?</select>""").findAll(form).mapNotNull { m ->
+            val name = attr(m.value.substringBefore('>'), "name") ?: return@mapNotNull null
+            val type = attr(m.value, "type")
+            if (m.value.startsWith("<select")) {
+                val options = Regex("""<option\b[^>]*>""").findAll(m.value).map { it.value }.toList()
+                return@mapNotNull name to ((options.firstOrNull { " selected" in it } ?: options.firstOrNull { !attr(it, "value").isNullOrEmpty() })?.let { attr(it, "value") } ?: "")
+            }
+            if (type in listOf("checkbox", "radio") && " checked" !in m.value) null
+            else name to (attr(m.value, "value")?.takeIf { it.isNotEmpty() } ?: if (type == "url") "https://open.spotify.com/track/none" else songs[1].first)
+        }
+        return fields.joinToString("&") { (k, v) -> "$k=${java.net.URLEncoder.encode(v, "UTF-8")}" }
+    }
+
+    /** Every name it made up: what a page shows of them is nobody's sentence. */
+    val invented: List<String> get() = (songs.flatMap { listOf(it.first, it.second) } + names + told + LONG_NAME + "Sunday picnic").sortedByDescending { it.length }
+
+    private companion object { const val LONG_NAME = "A playlist with a rather long name, to see where it goes" }
 
     override fun close() {
         server.stop(0)

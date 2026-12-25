@@ -103,7 +103,7 @@ internal object RulesServer {
         val recipe = RuleRecipes.find(web.env, asked) ?: throw IllegalArgumentException("No recipe $asked: see GET /api/v1/rules/recipes.")
         val lists = changed(web, RuleList(id, "x"), buildJsonObject { put("from", b["lists"] ?: JsonArray(emptyList())) }).from
         return try { runBlocking { RuleRecipes.rules(web.env, recipe, lists.ifEmpty { RuleRecipes.suggested(web.env, recipe) }, id) } }
-            catch (e: com.xlollx.songport.model.ProviderException) { throw IllegalArgumentException(e.message ?: "Error") }
+            catch (e: com.xlollx.songport.model.ProviderException) { throw IllegalArgumentException(e.message ?: tx("web_error")) }
     }
 
     fun checked(env: ServerEnv, l: RuleList): RuleList = l.clean().also { c -> c.problem()?.let { throw IllegalArgumentException(env.text(it)) } }
@@ -115,7 +115,7 @@ internal object RulesServer {
  */
 internal fun Web.apiRules(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     if (rest.firstOrNull() != "rules" || rest.size > 3) return false
-    fun fail(e: Throwable) = error(if (e is IllegalArgumentException) 400 else if ((e as? com.xlollx.songport.model.ProviderException)?.message in loops()) 400 else 502, e.message ?: "Error")
+    fun fail(e: Throwable) = error(if (e is IllegalArgumentException) 400 else if ((e as? com.xlollx.songport.model.ProviderException)?.message in loops()) 400 else 502, e.message ?: tx("web_error"))
     val shape = "Send JSON: {\"name\", \"from\": [{\"service\", \"playlist\"}], ...}: see GET /api/v1."
     if (rest.size == 1) {
         when (method) {
@@ -153,7 +153,7 @@ internal fun Web.apiRules(method: String, rest: List<String>, body: () -> JsonOb
             val b = body() ?: return true.also { error(400, shape) }
             runCatching { RulesProvider.save(env, RulesServer.checked(env, RulesServer.changed(this, l, b))) }.onSuccess { json(200, RulesServer.json(env, it)) }.onFailure(::fail)
         }
-        method == "DELETE" -> runCatching { RulesProvider.delete(env, l.id) }.onSuccess { json(200, buildJsonObject { put("deleted", l.id) }) }.onFailure { error(409, it.message ?: "Error") }
+        method == "DELETE" -> runCatching { RulesProvider.delete(env, l.id) }.onSuccess { json(200, buildJsonObject { put("deleted", l.id) }) }.onFailure { error(409, it.message ?: tx("web_error")) }
         else -> error(405, "GET, PATCH or DELETE.")
     }
     return true
@@ -205,7 +205,7 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
     var service = ""
     if (r.method == "POST") {
         if (r.form["do"] == "delete" && saved != null) {
-            return runCatching { RulesProvider.delete(env, saved.id) }.fold({ redirect(r.ex, "$home?ok=${q(tx("web_deleted_2"))}") }, { redirect(r.ex, "$home/${q(saved.id)}?err=${q(it.message ?: "Error")}") })
+            return runCatching { RulesProvider.delete(env, saved.id) }.fold({ redirect(r.ex, "$home?ok=${q(tx("web_deleted_2"))}") }, { redirect(r.ex, "$home/${q(saved.id)}?err=${q(it.message ?: tx("web_error"))}") })
         }
         l = fromForm(r.form, l)
         service = r.form["service"].orEmpty()
@@ -225,7 +225,7 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
                 }
             }
         } catch (e: Exception) {
-            note = """<div class="card err">${h(e.message ?: "Error")}</div>"""
+            note = """<div class="card err">${h(e.message ?: tx("web_error"))}</div>"""
         }
     }
     rulesForm(r, id, saved, l, note, preview, service)
@@ -332,7 +332,7 @@ private fun Web.recipePage(r: Web.Req, id: String) {
             return rulesForm(r, "new", null, l, note, rulesPreview(RulesServer.checked(env, l)), "", ready = !RuleRecipes.unwritten(l))
         }
     } catch (e: Exception) {
-        note = """<div class="card err">${h(e.message ?: "Error")}</div>"""
+        note = """<div class="card err">${h(e.message ?: tx("web_error"))}</div>"""
         if (recipe.ready) return send(r.ex, 200, page(title, note + """<p><a href="$home">${h(env.text("rules_label"))}</a></p>"""))
     }
     val body = StringBuilder(note)

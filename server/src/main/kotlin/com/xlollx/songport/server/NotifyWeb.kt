@@ -28,7 +28,7 @@ internal fun Web.notificationsPage(r: Web.Req) {
                 env.log("notify", "${if (old == null) "added" else "changed"} ${c.name} (${c.kind.label})")
                 // A saved secret goes to its own address only (Notify.build): one not asked for again is named.
                 val gone = kind.fields.filter { it.secret && old?.kind == kind && old.value(it.key).isNotEmpty() && c.value(it.key).isEmpty() }
-                    .joinToString("") { " ${tx("web_the_address_changed_so_the_saved", it.label)}" }
+                    .joinToString("") { " ${tx("web_the_address_changed_so_the_saved", it.said(kind))}" }
                 return redirect(r.ex, "$here?ok=${q(tx("web_saved_send_a_test_to_see", c.name, gone))}")
             }
             "remove" -> {
@@ -71,17 +71,20 @@ internal fun Web.notificationsPage(r: Web.Req) {
     send(r.ex, 200, page(tx("bell_title"), body.toString()))
 }
 
+private fun Notify.Event.said() = said(label, "notify_event_$key")
+private fun Notify.Field.said(kind: Notify.Kind) = said(label, "notify_field_${kind.id}_$key")
+
 /** A channel as the list shows it: its settings (secrets masked), its events and its buttons. */
 private fun channelCard(c: Notify.Channel, here: String): String = buildString {
-    append("""<div class="card"><h3>${h(c.name)} <span class="muted">${h(c.kind.label)}${if (!c.enabled) " · off" else ""}</span></h3>""")
+    append("""<div class="card"><h3>${h(c.name)} <span class="muted">${h(c.kind.label)}${if (!c.enabled) " · ${th("web_word_off")}" else ""}</span></h3>""")
     val shown = c.kind.fields.filter { c.value(it.key).isNotEmpty() }.joinToString(" · ") { f ->
-        "${h(f.label)}: <code>${h(if (f.secret) Notify.mask(c.value(f.key)) else c.value(f.key))}</code>"
+        "${h(f.said(c.kind))}: <code>${h(if (f.secret) Notify.mask(c.value(f.key)) else c.value(f.key))}</code>"
     }
     if (shown.isNotEmpty()) append("""<p class="muted">$shown</p>""")
     val events = Notify.Event.entries.filter { it in c.events }
-    append("""<p>${if (events.isEmpty()) th("web_no_events_chosen_nothing_is_sent") else "${th("web_when")} " + h(events.joinToString("; ") { it.label.lowercase() })}</p>""")
+    append("""<p>${if (events.isEmpty()) th("web_no_events_chosen_nothing_is_sent") else "${th("web_when")} " + h(events.joinToString("; ") { if (Language.tag == "en") it.label.lowercase() else it.said() })}</p>""")
     val missing = c.missing()
-    if (missing.isNotEmpty()) append("""<p class="err">${th("web_enter_it_again_backups_never_hold", h(missing.joinToString(", ") { it.label }))}</p>""")
+    if (missing.isNotEmpty()) append("""<p class="err">${th("web_enter_it_again_backups_never_hold", h(missing.joinToString(", ") { it.said(c.kind) }))}</p>""")
     val fields = mapOf("id" to c.id)
     append("""<div class="actions"><a class="button secondary" href="$here?edit=${h(c.id)}">${th("edit")}</a> """)
     if (missing.isEmpty()) append(Html.postButton(here, tx("notify_channel_test"), "secondary", fields + ("action" to "test")))
@@ -94,21 +97,21 @@ private fun channelCard(c: Notify.Channel, here: String): String = buildString {
 private fun channelForm(c: Notify.Channel?, kind: Notify.Kind): String = buildString {
     append("""<form method="post" action="/settings/notifications" class="card"><input type="hidden" name="action" value="save">""")
     append("""<input type="hidden" name="kind" value="${kind.id}"><input type="hidden" name="id" value="${h(c?.id.orEmpty())}">""")
-    append("""<p class="muted">${h(kind.help)}</p>""")
+    append("""<p class="muted">${h(said(kind.help, "notify_help_${kind.id}"))}</p>""")
     append("""<label>${th("editor_name")}</label><input type="text" name="name" value="${h(c?.name ?: kind.label)}">""")
     for (f in kind.fields) {
         val v = c?.value(f.key).orEmpty()
         if (f.secret) {
             val kept = if (v.isNotEmpty()) tx("web_kept_leave_empty_to_keep_it", Notify.mask(v)) else f.placeholder
-            append("""<label>${h(f.label)}</label><input type="password" name="f_${f.key}" autocomplete="off" placeholder="${h(kept)}">""")
+            append("""<label>${h(f.said(kind))}</label><input type="password" name="f_${f.key}" autocomplete="off" placeholder="${h(kept)}">""")
         } else {
-            append("""<label>${h(f.label)}</label><input type="text"${if (f.number) " inputmode=\"numeric\"" else ""} name="f_${f.key}" value="${h(v.ifEmpty { if (c == null) f.default else "" })}" placeholder="${h(f.placeholder)}">""")
+            append("""<label>${h(f.said(kind))}</label><input type="text"${if (f.number) " inputmode=\"numeric\"" else ""} name="f_${f.key}" value="${h(v.ifEmpty { if (c == null) f.default else "" })}" placeholder="${h(f.placeholder)}">""")
         }
     }
     append("<label>${th("web_send_a_message_when")}</label>")
     for (e in Notify.Event.entries) {
         val on = c?.events?.contains(e) ?: true
-        append("""<label class="check"><input type="checkbox" name="event" value="${e.key}"${if (on) " checked" else ""}> ${h(e.label)}</label>""")
+        append("""<label class="check"><input type="checkbox" name="event" value="${e.key}"${if (on) " checked" else ""}> ${h(e.said())}</label>""")
     }
     append("""<label class="check"><input type="checkbox" name="enabled"${if (c?.enabled != false) " checked" else ""}> ${th("bulk_on")}</label>""")
     append("""<p class="pin"><button>${th("web_lidarr_save")}</button> <a class="button secondary" href="/settings/notifications">${th("cancel")}</a></p></form>""")
