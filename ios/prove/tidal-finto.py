@@ -15,7 +15,7 @@ BY_NAME = {n: i for i, n in ARTISTS.items()}
 TRACKS = {str(100 + i): s for i, s in enumerate(SONGS)}
 # A long list, and a catalogue that takes its time to answer about it: what a sync of thousands of songs is like, in small.
 SLOW = float(__import__("os").environ.get("SLOW", "0.4")); PACE = [SLOW]; HUNG = [0]; ARTISTS["990"] = "Slow band"; BY_NAME["Slow band"] = "990"
-TRACKS.update((str(1000 + i), ("Slow song %d" % i, "Slow band", 200)) for i in range(1, 701))
+TRACKS.update((str(1000 + i), ("Slow song %d" % i, "Slow band", 200)) for i in range(1, 1001))
 LOCK = RLock(); CODES = {}; TOKENS = set(); LOG = open(sys.argv[2], "a") if len(sys.argv) > 2 else sys.stderr
 made = [0]
 
@@ -71,6 +71,15 @@ class H(BaseHTTPRequestHandler):
 
     def answer(self, path, q, raw, host):
         if path == "/hang-up": HUNG[0] += 1; return self.send(200, {}, "application/json")
+        # On a Mac: iOS stops an app that is off the screen between one instruction and the next, and a simulator does it to nobody.
+        # So its program is stopped from here for as long, the service hangs up meanwhile, and then it goes on.
+        if path == "/nap" and "NAPS" in __import__("os").environ:
+            import os, signal, subprocess, time
+            who = [int(p) for p in subprocess.run(["pgrep", "-f", "/Trackhop[.]app/Trackhop$"], capture_output=True, text=True).stdout.split()]
+            for p in who: os.kill(p, signal.SIGSTOP)
+            time.sleep(float(q["s"]) / 2); HUNG[0] += 1; time.sleep(float(q["s"]) / 2)
+            for p in who: os.kill(p, signal.SIGCONT)
+            return self.send(200, {"stopped": len(who)}, "application/json")
         if path == "/pace": PACE[0] = float(q["s"]); return self.send(200, {}, "application/json")
         if path.startswith("/made/"): return self.send(200, [t for t, _ in LISTS[path[6:]]["items"]], "application/json")
         if path.startswith("/site/"):  # A service's own site, for a sign-in by cookies.

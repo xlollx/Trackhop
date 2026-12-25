@@ -14,7 +14,7 @@ echo "Simulator: $RUNTIME"
 PHONE=$(xcrun simctl create "Trackhop whole" "${RUNTIME#*|}" "${RUNTIME%|*}")
 xcrun simctl bootstatus "$PHONE" -b
 xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 || true
-SLOW=1.5 python3 prove/tidal-finto.py 18080 "$OUT/tidal.log" & FAKE=$!
+SLOW=1.5 NAPS=1 python3 prove/tidal-finto.py 18080 "$OUT/tidal.log" & FAKE=$!
 trap 'kill $FAKE 2>/dev/null || true; xcrun simctl delete "$PHONE" || true' EXIT
 XC=(-project app-intera/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" -derivedDataPath build/xcode-intera CODE_SIGN_IDENTITY=-)
 xcodebuild build-for-testing "${XC[@]}" > "$OUT/build.log" 2>&1 || { grep -E "error:|\*\* " "$OUT/build.log" | sort -u | head -40; exit 1; }
@@ -23,13 +23,13 @@ END=0
 xcrun simctl install "$PHONE" build/xcode-intera/Build/Products/Release-iphonesimulator/Trackhop.app && cp prove/songs.csv "$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Documents/From the phone.csv" || echo "no list in Files"
 TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -resultBundlePath "$OUT/whole.xcresult" > "$OUT/whole.log" 2>&1 || END=1
 grep -E "error:|Test [Cc]ase|\*\* " "$OUT/whole.log" | sort -u | head -40 || true
-# A sync of minutes, on the same phone, signed in by the tests above: 600 songs of a list, on a service that takes its time.
+# A sync of minutes, on the same phone, signed in by the tests above: 900 songs of a list, on a service that takes its time.
 xcrun simctl terminate "$PHONE" com.xlollx.trackhop.whole 2>/dev/null || true
 DATA="$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Library/Application Support/Trackhop"
 python3 - "$DATA" <<'PY' || END=1
 import json, os, sys
 d = sys.argv[1]; os.makedirs(d + "/csv", exist_ok=True)
-open(d + "/csv/Slow list.csv", "w").write("Title,Artist\n" + "".join("Slow song %d,Slow band\n" % i for i in range(1, 601)))
+open(d + "/csv/Slow list.csv", "w").write("Title,Artist\n" + "".join("Slow song %d,Slow band\n" % i for i in range(1, 901)))
 s = json.load(open(d + "/store.json")); ref = lambda p, i, n: {"provider": p, "playlistId": i, "playlistName": n}
 s["jobs"] = [{"id": "slow", "name": "Slow list", "source": ref("csv", "Slow list", "Slow list"), "target": ref("tidal", "pl-3", "Slow evening")}]
 s.setdefault("settings", {})["appLock"] = False
