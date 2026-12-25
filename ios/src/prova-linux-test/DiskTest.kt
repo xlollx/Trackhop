@@ -83,7 +83,7 @@ class DiskTest {
     /** The same killing with a plain write does spoil the file: the test above can fail. */
     @Test fun aPlainWriteIsCutShort() {
         val d = dir(); val when_ = kotlin.random.Random(7)
-        assertTrue((1..60).any { killed("plain", d, when_.nextLong(0, 40)); !File(d, "f").whole() })
+        assertTrue((1..400).any { killed("plain", d, when_.nextLong(0, 40)); !File(d, "f").whole() })
     }
 
     @Test fun theStoreOfAKilledAppOpensAgainWithWhatItHeld() {

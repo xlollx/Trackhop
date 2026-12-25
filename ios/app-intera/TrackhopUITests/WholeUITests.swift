@@ -228,6 +228,20 @@ final class WholeUITests: XCTestCase {
         XCTAssert(strip.waitForExistence(timeout: 60), "it does not go on after the end of the app")
         XCTAssertGreaterThanOrEqual(number(strip.label), back, "it began again from the start")
         shot("47-goes-on-again")
+        // A battery nearly empty: the screen is no longer kept on, and the person reads why. Then a phone that is warm: it waits.
+        for (what, words, name) in [("LOW_BATTERY", "Battery under 20%", "48-battery"), ("WARM", "Your iPhone is warm", "49-warm")] {
+            app.terminate()
+            app.launchEnvironment[what] = "1"
+            open(language: "en")
+            press("Go on")
+            XCTAssert(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch.waitForExistence(timeout: 60), "nothing about: \(words)")
+            shot(name)
+            app.launchEnvironment[what] = nil
+        }
+        sleep(5)
+        let held = number(strip.label)
+        sleep(10)
+        XCTAssertEqual(number(strip.label), held, "warm, and still searching")
     }
     /// Settings › This iPhone › "Require unlock to open": closed at the next start, open again with the face the simulator pretends to see.
     func testZLock() {
