@@ -230,6 +230,14 @@ class Site(unittest.TestCase):
                  and re.search(r"(?<!-)\b(background(?:-color)?|color|border(?:-color)?):[^;]*(#[0-9a-fA-F]{3,8}\b|(?:rgb|hsl)a?\(\d|(?<![\w-])(?:white|black)\b)", r)]
         self.none(fixed)
 
+    def test_on_a_phone_the_record_is_behind_the_page_and_no_text_is_read_through_it(self):
+        self.none(u for u in self.indexed if self.text_of(u).count('<div class="record" aria-hidden="true"><i></i></div>') != 1)
+        css = re.sub(r"/\*.*?\*/", "", (Path(SITE) / "assets/site.css").read_text(encoding="utf-8"), flags=re.S)
+        phone = next(x for x in re.split(r"(?=@media)", css) if "(max-width: 860px)" in x and ".record {" in x)
+        self.assertRegex(phone, r"\.record {[^}]*position: fixed[^}]*overflow: hidden")
+        # Every block of text stands on the page's own colour.
+        self.assertRegex(phone, r":where\(\.prose, \.foot\) > \*, :where\(\.section \.wrap\) > :where\(h2, h3, p\)[^{]*{ background: var\(--bg\)")
+
     def test_a_shared_link_asks_nothing_of_another_site(self):
         for u in ("/open", "/join"):
             text = self.text_of(u)

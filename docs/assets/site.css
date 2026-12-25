@@ -525,20 +525,41 @@ body::before, body::after { position: fixed; z-index: -1; }
   }
 }
 @media (prefers-reduced-motion: reduce) { body::after, .hero::after { transform: none; will-change: auto; } }
-/* On a narrow screen a fixed record sits behind every title and table: there it stays at the top of the
-   page, fainter, and leaves with the scroll. Only its left half is drawn, so the page gets no wider,
-   and it does not turn. */
+.record { display: none; }
+/* On a narrow screen there is no room beside the text, and a record under titles and tables made them hard to read. So a
+   smaller one, of its own (.record, _layouts/default.html), half past the right edge: it stays in place and turns as you
+   scroll, in the margin and in the gaps between one block and the next. What is written is never read through it: cards
+   are solid, and here every block of text stands on the page's own colour, fading at its edge.
+   The box cuts the half that is past the edge, so the page gets no wider; only the disc inside moves, a transform. */
 @media (max-width: 860px) {
-  body::before, body::after { position: absolute; opacity: .5; }
-  body::before { bottom: auto; height: 700px; }
-  body::after {
-    left: auto; right: 0; width: 110px; border-radius: 110px 0 0 110px; animation: none; transform: none; will-change: auto;
+  body::before, body::after { display: none; }
+  .record { display: block; position: fixed; z-index: -1; top: 190px; right: 0; width: 128px; height: 256px; overflow: hidden; contain: strict; pointer-events: none; }
+  .record::before, .record i { content: ""; position: absolute; border-radius: 50%; }
+  .record::before {
+    left: 0; top: 0; width: 256px; height: 256px;
     background:
-      var(--label-img) 10px center / 200px 200px no-repeat,
-      radial-gradient(circle at 100% 50%, transparent 0 104px, var(--groove) 104px 105px, transparent 105px),
-      linear-gradient(var(--disc), var(--disc)) var(--hole-bg);
+      conic-gradient(from 25deg, transparent 0 6%, var(--sheen) 12%, transparent 19% 50%, var(--sheen) 62%, transparent 69%),
+      repeating-radial-gradient(circle, var(--groove) 0 1px, transparent 1px 7px),
+      linear-gradient(var(--disc), var(--disc));
+  }
+  .record i {
+    left: 48px; top: 48px; width: 160px; height: 160px; will-change: transform;
+    background: var(--label-img) center / 146px 146px no-repeat, linear-gradient(var(--disc), var(--disc)) var(--hole-bg);
+  }
+  :where(.prose, .foot) > *, :where(.section .wrap) > :where(h2, h3, p), .group h3, .get small { background: var(--bg); box-shadow: 0 0 8px 6px var(--bg); }
+  /* Paragraph after paragraph the gaps are too small for it: there it shows in the margin only. */
+  :where(.prose) > * { box-shadow: 0 -10px 6px 2px var(--bg), 0 10px 6px 2px var(--bg); }
+  .section .get > a:not([class]) { background: var(--bg); }
+  :where(.prose, .section .wrap) > :where(h1, h2, h3) { width: fit-content; }
+}
+/* The same turn on every page, short or long: 42 degrees every 350 px. */
+@supports (animation-range: 0 1px) {
+  @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+    .record i { animation: record-turn-px linear both; animation-timeline: scroll(root); animation-range: 0px 90000px; }
   }
 }
+@keyframes record-turn-px { to { transform: rotate(10800deg); } }
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) { .record i { transform: none; will-change: auto; } }
 
 /* Buttons inside prose keep their own text colour (the prose link colour must not win). */
 .prose a:is(.tool-btn, .press-dl, .button-dl) { color: var(--accent-ink); text-decoration: none; }
