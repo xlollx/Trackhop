@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
@@ -67,13 +69,14 @@ internal fun AppSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val short = WindowLayout.isShort(LocalConfiguration.current.screenHeightDp)
+    val scroll = rememberScrollState()
     ModalBottomSheet(
         onDismissRequest = onDismiss, sheetState = state,
         dragHandle = if (short) null else ({ BottomSheetDefaults.DragHandle() }),
     ) {
         Column(
-            Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = if (short) 16.dp else 0.dp, bottom = 12.dp),
+            Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(scroll)
+                .padding(start = 20.dp, end = 20.dp, top = if (short) 16.dp else 0.dp, bottom = if (short) 12.dp else 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -83,7 +86,11 @@ internal fun AppSheet(
             content()
             if (short) actions()
         }
-        if (!short) Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp)) { actions() }
+        if (!short) {
+            // A line only while there is more to read under the buttons.
+            HorizontalDivider(color = if (scroll.canScrollForward) MaterialTheme.colorScheme.outlineVariant else Color.Transparent)
+            Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp)) { actions() }
+        }
     }
 }
 
