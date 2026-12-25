@@ -209,7 +209,7 @@ class GroupWhatChangedFlowTest : FlowTest() {
     /** Jellyfin leaves [n] songs out: the first ignored on the group's own list, the others in the sync from Spotify, 21 not found before them. */
     private fun keptOut(n: Int) {
         val d = down("jellyfin")
-        val names = listOf("Slow Tram", "Blue Kettle", "Window Seat", "Paper Harbour", "Lamp Six")
+        val names = listOf("Quiet Ferry", "Blue Kettle", "Window Seat", "Paper Harbour", "Lamp Six")
         val songs = (0 until n).map { i -> song("k$i", listOf("The Paper Lanterns", "Mira Holt", "Northern Attic")[i % 3], names.getOrNull(i) ?: "Quiet Street $i") }
         // The same songs as Spotify's playlist calls them, as the group's common state has them.
         val up = Nway.members(app.env, group).first { it.playlist.provider == "spotify" }
@@ -242,7 +242,7 @@ class GroupWhatChangedFlowTest : FlowTest() {
         // From "Needs you": their list first, twenty of them and the rest a tap away.
         toKeptOut()
         waitText(said(R.plurals.songs_kept_out_n, 42))
-        waitText("The Paper Lanterns – Slow Tram")
+        waitText("The Paper Lanterns – Quiet Ferry")
         waitText(s(R.string.saved_matches_tag_ignored))
         waitText(s(R.string.kept_out_from, com.xlollx.songport.providers.Providers.byId("spotify")!!.label(app.env)))
         val list = compose.onNode(hasTestTag(NWAY_LAST_SHEET_TAG))
