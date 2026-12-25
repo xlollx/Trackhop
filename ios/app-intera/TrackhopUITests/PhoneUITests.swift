@@ -110,17 +110,21 @@ final class PhoneUITests: XCTestCase {
         shot("10-strip")
         let before = number(strip.label), left = Date()
         XCUIDevice.shared.press(.home)
-        sleep(75)
+        // The notification passes by after about half a minute: looked for while it does.
+        let paused = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'iOS stopped Trackhop'")).firstMatch
+        let told = paused.waitForExistence(timeout: 60)
+        shot("11-off-the-screen")
+        sleep(UInt32(max(1, 75 - Date().timeIntervalSince(left))))
         let last = Self.server?.lastSearch.timeIntervalSince(left) ?? -1
         print("PHONE: off the screen the app went on asking the server for \(Int(last)) seconds")
-        let paused = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'iOS stopped Trackhop'")).firstMatch
-        print("PHONE: a notification says it paused: \(paused.waitForExistence(timeout: 5))")
-        shot("11-off-the-screen")
+        print("PHONE: a notification says it paused: \(told)")
         app.activate()
         XCTAssert(strip.waitForExistence(timeout: 30), "the sync is not there any more")
         let back = number(strip.label)
-        Thread.sleep(forTimeInterval: 15)
-        print("PHONE: songs looked for: \(before) when it left, \(back) when it came back, \(number(strip.label)) after 15 seconds")
+        // Eight songs at a time, each on a server that takes four seconds: half a minute and more between two numbers.
+        let again = Date()
+        while number(strip.label) <= back, Date().timeIntervalSince(again) < 90 { sleep(2) }
+        print("PHONE: songs looked for: \(before) when it left, \(back) when it came back, \(number(strip.label)) after \(Int(Date().timeIntervalSince(again))) seconds")
         XCTAssertGreaterThan(number(strip.label), back, "it does not go on by itself")
         XCTAssertLessThan(last, 45, "it was not stopped")
         shot("12-goes-on")
@@ -138,7 +142,10 @@ final class PhoneUITests: XCTestCase {
         let closed = app.buttons["Unlock Trackhop"].waitForExistence(timeout: 20)
         shot("13-locked")
         print("PHONE: a code is set: \(code), the app stays closed: \(closed)")
+        #if !targetEnvironment(simulator)
+        // A simulator says that there is a code, and lets everybody in.
         XCTAssertEqual(closed, code, "closed only where there is a code to open it with")
+        #endif
     }
 
     // ------------------------------------------------------------------
