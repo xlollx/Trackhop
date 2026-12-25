@@ -18,6 +18,8 @@ import com.xlollx.songport.model.Track
 internal class StandingPairs(
     private val store: FileStore, private val job: SyncJob, private val srcId: String, private val dstId: String,
     private val index: Matcher.TrackIndex, private val policy: MatchPolicy,
+    /** Told each pair asked about, for the log. */
+    private val asked: (Track, Track) -> Unit = { _, _ -> },
 ) {
     private val dstKey = FileStore.matchTarget(dstId, job.target.playlistId)
     /** The matches held so in this run, by cache key: saved as open questions ([FileStore.markOpen]). */
@@ -48,6 +50,7 @@ internal class StandingPairs(
         if (score >= policy.reviewThreshold || score >= Matcher.before(s, d, policy)) return null
         if (store.cachedMatch(dstId, d.id, FileStore.matchTarget(srcId, job.source.playlistId)) == s.id) return null
         open[FileStore.cacheKey(srcId, s.id, dstKey)] = d.id
+        asked(s, d)
         return MatchReview(s, d, score)
     }
 

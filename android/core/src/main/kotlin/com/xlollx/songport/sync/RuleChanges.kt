@@ -8,9 +8,9 @@ import com.xlollx.songport.model.Track
  * the app's own log for each such song of a run, at most [MAX_LINES], then how many more. The log stays
  * on the device until a person sends it.
  *
- * The rule before is [before] and nothing else: the weighed score alone, names read as they were. To
- * take the comparison away, delete this file and what names it in the SyncEngine (`ruleChanges` and
- * `Asked`); [Matcher.weigh] stays, the new matching starts from it.
+ * To take the comparison away, delete this file and what names it in the SyncEngine (`ruleChanges` and
+ * `Asked`). Nothing else rests on it: what a playlist holds already is told by [StandingPairs], with
+ * [Matcher.weigh], from which the matching starts too; both stay.
  */
 internal class RuleChanges(private val log: (String) -> Unit) {
     private var lines = 0
@@ -31,10 +31,10 @@ internal class RuleChanges(private val log: (String) -> Unit) {
         write(where, s, "${verdict(old, policy)}${of(old, about)}", "${verdict(new, policy)}${of(new, about)}", MatchExplain.explain(s, about, policy, among))
     }
 
-    /** A saved match that was sure and is now asked about ([Matcher.asksAgain]). */
-    fun saved(where: String, s: Track, found: Track, policy: MatchPolicy) {
+    /** Two songs that were one, saved or not, and are now asked about ([Matcher.asksAgain], [StandingPairs]). */
+    fun held(where: String, s: Track, found: Track, policy: MatchPolicy) {
         val old = before(s, listOf(found), policy) ?: return
-        if (old.score >= policy.reviewThreshold) write(where, s, "$SURE (saved)", "$ASKED, kept", MatchExplain.explain(s, found, policy))
+        write(where, s, verdict(old, policy), "$ASKED, kept", MatchExplain.explain(s, found, policy))
     }
 
     @Synchronized private fun write(where: String, s: Track, old: String, new: String, e: MatchExplain.Explained) {

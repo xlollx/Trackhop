@@ -1044,7 +1044,7 @@ class SyncEngine(
         val shrunkFrom = if (interactive && !targetCreated && !(dst.losesIds && dstDeclared > dstTracks.size)) shrunkFrom(job, targetId, dstTracks.size) else 0
         val targetEmptied = shrunkFrom > 0 && check.libraryChanged
         val dstById = dstTracks.associateBy { it.id }
-        val standing = StandingPairs(store, job, src.id, dst.id, Matcher.TrackIndex(dstTracks), job.policy.on(dst))
+        val standing = StandingPairs(store, job, src.id, dst.id, Matcher.TrackIndex(dstTracks), job.policy.on(dst)) { s, d -> ruleChanges.held(job.name, s, d, job.policy.on(dst)) }
         // The user's own files on the target (Spotify): there, never written, never taken off.
         val dstFiles = if (targetCreated || !couldTake) emptyList() else dst.ownFiles(targetId).map { it.track }
         val dstFileIds = dstFiles.mapTo(HashSet()) { it.id }
@@ -2888,7 +2888,7 @@ class SyncEngine(
             StandingPairs.Half.NONE -> {}
         }
         val score = Matcher.asksAgain(s, found, policy, revision) ?: return if (revision != null && revision < Matcher.REVISION) null else NOTHING_TO_ASK
-        if (revision != null && revision < Matcher.REVISION && !Matcher.liveInPlaceOf(s, found)) ruleChanges.saved(job.name, s, found, policy)
+        if (revision != null && revision < Matcher.REVISION && !Matcher.liveInPlaceOf(s, found)) ruleChanges.held(job.name, s, found, policy)
         return score
     }
 

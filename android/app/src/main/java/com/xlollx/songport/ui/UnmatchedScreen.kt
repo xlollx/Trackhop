@@ -79,6 +79,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -289,7 +290,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
         // Why each match is to check; many that may be another version are one line, not a card each.
         val whys = remember(reviews) { reviews.associate { it.source.id to com.xlollx.songport.sync.MatchExplain.ofReview(data, job, it, engine.matchPolicy(job)) } }
         val gathered = remember(whys) { com.xlollx.songport.sync.MatchExplain.gathered(whys) }
-        var lookEach by rememberSaveable { mutableStateOf(false) }
+        var lookEach by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
         var telling by remember { mutableStateOf<MatchReview?>(null) }
         telling?.let { r -> TwoSongsAsk(r.source, r.chosen, dstName, { telling = null }) { telling = null; engine.twoSongs(job, listOf(r)) } }
 
