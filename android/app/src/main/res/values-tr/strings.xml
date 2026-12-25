@@ -5202,4 +5202,5 @@
     <string name="whats_new_25_server_body">Sunucunun araması, sunucuda olan bir şarkıyı kaçırırsa Trackhop o sanatçının şarkılarına bakar. Elle arama önce onları gösterir ve daha çok sonuç verir. Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy ve diğerlerinde. Sunucunun adresini http:// olmadan yazabilirsin; https yanıt vermezse Trackhop ne yazacağını söyler.</string>
     <string name="whats_new_25_backup_title">Geri yüklenen yedek listelerini korur</string>
     <string name="whats_new_25_backup_body">Kullanılan bir Trackhop\'ta engel listesi ile takip ettiğin sanatçılar ve mekânlar dosyadakilerle birleştirilir, değiştirilmez. Şifreli yedek, bildirim kanallarının anahtarlarını da Desktop ve Docker\'a ve oradan taşır. Geri yüklemeden sonra Trackhop, otomatik yedekler ve klasörleri gibi kendiliğinden gelmeyenleri söyler, yeniden seçme düğmeleriyle.</string>
+    <string name="note_gone_from_service">Kaldırılmadı: %1$d. Bu şarkılar artık %2$s üzerinde yok ya da olup olmadıkları öğrenilemiyor, yani onları siz kaldırmamış olabilirsiniz. Diğer çalma listelerinizde kalırlar. Onları oradan da kaldırmak için önizlemeyi açıp onaylayın.</string>
 </resources>

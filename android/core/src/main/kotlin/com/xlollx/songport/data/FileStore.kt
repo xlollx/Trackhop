@@ -410,6 +410,12 @@ data class PairState(
     val unseen: Map<String, Set<String>> = emptyMap(),
     /** Of a multi sync: the songs of [links] that the member's playlist counts and no longer lists. No state was written with any before 2.5.0. */
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
+    /**
+     * By side, the tracks of [links] that left its playlist because its service no longer has them
+     * ([com.xlollx.songport.sync.GoneSongs]): removed by nobody, also once the service has them again,
+     * until they are back in the playlist or the user lets them go. Each with whether a run has said it.
+     */
+    val lost: Map<String, Map<String, Boolean>> = emptyMap(),
 )
 
 /**

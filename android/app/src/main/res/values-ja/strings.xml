@@ -5046,4 +5046,5 @@
     <string name="whats_new_25_server_body">サーバーの検索が、サーバーにある曲を見落としたとき、Trackhop はそのアーティストの曲の中から探します。手動の検索ではそれらを先に表示し、結果も増えました。Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy などに対応しています。サーバーのアドレスは http:// なしで入力でき、https で応答がないときは、何を入力すればよいかを表示します。</string>
     <string name="whats_new_25_backup_title">バックアップを復元してもリストはそのまま</string>
     <string name="whats_new_25_backup_body">すでに使っている Trackhop では、ブロックリストとフォロー中のアーティストや会場は置き換えられず、ファイルの内容と統合されます。暗号化バックアップは、通知チャンネルのキーも Desktop や Docker との間で引き継ぎます。復元後は、自動バックアップとそのフォルダーのように自動では戻らないものも表示され、ボタンから選び直せます。</string>
+    <string name="note_gone_from_service">削除しなかった曲：%1$d 曲。%2$s にはもうこれらの曲がないか、あるかどうかを確認できないため、あなたが削除したのではない可能性があります。ほかのプレイリストには残ります。そちらからも削除するには、プレビューを開いて確認してください。</string>
 </resources>

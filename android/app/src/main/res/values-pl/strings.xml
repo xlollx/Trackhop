@@ -5534,4 +5534,5 @@
     <string name="whats_new_25_server_body">Gdy wyszukiwarka twojego serwera pominie utwór, który ma, Trackhop przegląda utwory tego wykonawcy. Wyszukiwanie ręczne pokazuje je najpierw i daje więcej wyników. Na Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy i innych. Adres serwera możesz wpisać bez http://, a gdy https nie odpowiada, Trackhop mówi, co wpisać.</string>
     <string name="whats_new_25_backup_title">Przywrócona kopia zachowuje twoje listy</string>
     <string name="whats_new_25_backup_body">W używanym już Trackhop lista blokad oraz obserwowani wykonawcy i miejsca są łączone z tymi z pliku, a nie zastępowane. Zaszyfrowana kopia przenosi też klucze kanałów powiadomień z Desktop i Docker oraz do nich. Po przywróceniu Trackhop mówi też, co nie wraca samo, jak automatyczne kopie zapasowe i ich folder, z przyciskami, by wybrać je ponownie.</string>
+    <string name="note_gone_from_service">Nie usunięto: %1$d. Tych utworów nie ma już w %2$s albo nie da się tego sprawdzić, więc być może nie zostały usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
 </resources>

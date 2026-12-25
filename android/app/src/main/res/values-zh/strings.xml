@@ -5046,4 +5046,5 @@
     <string name="whats_new_25_server_body">服务器的搜索漏掉它已有的歌曲时，Trackhop 会查看该艺人的歌曲。手动搜索会先列出这些歌曲，并显示更多结果。适用于 Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy 等。服务器地址可以不写 http://；如果 https 没有响应，Trackhop 会告诉你该怎么写。</string>
     <string name="whats_new_25_backup_title">恢复备份会保留你的列表</string>
     <string name="whats_new_25_backup_body">在已经使用的 Trackhop 上，屏蔽列表以及你关注的艺人和场地会与文件中的合并，不再被替换。加密备份还会在手机与 Desktop、Docker 之间带上通知渠道的密钥。恢复后，Trackhop 还会说明哪些内容不会自动恢复，例如自动备份及其文件夹，并提供按钮让你重新选择。</string>
+    <string name="note_gone_from_service">未移除：%1$d 首。%2$s 已经没有这些歌，或者无法确认是否还有，所以可能不是你移除的。它们会留在你的其他播放列表里。要在那里也移除，请打开预览并确认。</string>
 </resources>
