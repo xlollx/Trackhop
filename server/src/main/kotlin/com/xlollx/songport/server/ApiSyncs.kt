@@ -509,8 +509,10 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                     .also { engine.ignore(job, report.id, it) }.let { "Ignored ${it.size}: not searched for again on this service." }
                 "keep" -> toCheck().ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list (their source ids).") }
                     .also { engine.confirmMatches(report.id, it) }.let { "Kept ${it.size}." }
-                "two" -> toCheck().ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list (their source ids).") }
-                    .also { engine.twoSongs(job, it) }.let { "${it.size} told apart: the next run looks for each song on its own." }
+                // "all" is those the page offers it for: not a match in doubt for its length alone.
+                "two" -> toCheck().filter { m -> ids != null || MatchExplain.maybeTwo(MatchExplain.ofReview(env.store.data, job, m, engine.matchPolicy(job))) }
+                    .ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list that may be two songs (their source ids).") }
+                    .also { engine.twoSongs(job, it) }.let { "${it.size} told apart: the next run looks for each song on its own." + exactCopiesLine(listOf(job)) }
                 "discard" -> toCheck().ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list (their source ids).") }
                     .let { "Removed ${engine.discardMatches(job, report.id, it)}; this sync no longer adds them." }
                 "pick" -> {

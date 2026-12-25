@@ -6047,9 +6047,9 @@
     <string name="search_closest">Najbliższe wyniki</string>
     <string name="match_view_lengths">%1$s tutaj, %2$s tam</string>
     <string name="review_two_songs">To dwa różne utwory</string>
-    <string name="review_two_songs_body">Następne uruchomienie poszuka „%1$s” osobno. Ta synchronizacja robi dokładną kopię: „%2$s”, którego nie ma w źródle, zniknie wtedy z %3$s.</string>
+    <string name="review_two_songs_body">Rozdzielone utwory są szukane osobno. Dokładne kopie zachowują tylko to, co jest w źródle: „%1$s” lub „%2$s” może wtedy zniknąć z playlisty: %3$s.</string>
     <string name="review_maybe_title">Może inna wersja: %1$d</string>
-    <string name="review_maybe_body">Te utwory są podobne i mogą być inną wersją albo innego wykonawcy. Zostają bez zmian, dopóki nie zdecydujesz.</string>
+    <string name="review_maybe_body">Te utwory są podobne i mogą być inną wersją, innym utworem albo innego wykonawcy. Zostają bez zmian, dopóki nie zdecydujesz. Zachowaj wszystkie: każda para to jeden utwór.</string>
     <string name="review_keep_all">Zachowaj wszystkie</string>
     <string name="review_look_each">Po kolei</string>
 </resources>

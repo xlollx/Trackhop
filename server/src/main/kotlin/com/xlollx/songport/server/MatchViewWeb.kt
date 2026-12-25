@@ -44,7 +44,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
     if (rows.isEmpty()) body.append("""<div class="card">Nothing is known about this sync's songs yet: run it once.</div>""")
     else if (list.isEmpty()) body.append("""<div class="card">Nothing matches these filters.</div>""")
     else {
-        body.append("""<div class="card"><table><thead><tr><th>$src</th><th>$dst</th><th>How</th></tr></thead><tbody>""")
+        body.append("""<div class="card"><table class="lines"><thead><tr><th>$src</th><th>$dst</th><th>How</th></tr></thead><tbody>""")
         list.take(SHOWN).forEach { row ->
             val target = when (row.state) {
                 MatchView.State.NOT_FOUND -> "not found"
@@ -62,7 +62,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
                 row.how == MatchView.How.FUZZY -> "${row.percent ?: 0}%"
                 else -> ""
             }
-            body.append("<tr><td>${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td>$target</td><td><span class=\"badge\">${h(how)}</span>${lengths(row)}</td></tr>")
+            body.append("<tr><td class=\"main\">${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td class=\"main to\">$target</td><td><span class=\"badge\">${h(how)}</span>${lengths(row)}</td></tr>")
         }
         body.append("</tbody></table>")
         if (list.size > SHOWN) body.append("""<p class="muted">…and ${list.size - SHOWN} more: search to find them.</p>""")

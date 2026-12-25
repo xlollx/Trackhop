@@ -394,8 +394,9 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
         applyAll(gathered.toList(), ignored = false, summary = { n -> ctx.resources.getQuantityString(R.plurals.to_fix_bulk_accepted, n, n) }) { item -> engine.fixEverywhere(item, item.suggestion!!) }
     }
     var telling by remember { mutableStateOf<ToFix.Item?>(null) }
-    fun twoSongs(item: ToFix.Item) { if (item.places.any { p -> data.jobs.any { it.id == p.jobId && it.mirrorRemovals } }) telling = item else engine.twoSongs(item) }
-    telling?.let { i -> TwoSongsAsk(i.track, i.suggestion!!, nameOf(i.targetService), { telling = null }) { telling = null; engine.twoSongs(i) } }
+    fun copies(item: ToFix.Item) = item.places.mapNotNull { p -> data.jobs.firstOrNull { it.id == p.jobId } }.flatMap(engine::copiesBetween).distinctBy { it.id }
+    fun twoSongs(item: ToFix.Item) { if (copies(item).isNotEmpty()) telling = item else engine.twoSongs(item) }
+    telling?.let { i -> TwoSongsAsk(i.track, i.suggestion!!, copies(i), { telling = null }) { telling = null; engine.twoSongs(i) } }
     val groups = if (byService) ToFix.byService(listed, ::nameOf) else ToFix.bySync(listed)
     var left = shown
     for (group in groups) {

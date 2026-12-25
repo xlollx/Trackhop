@@ -1467,6 +1467,7 @@ class SyncEngine(
          * other video a song takes because another song holds the first, #94).
          */
         fun take(s: Track, found: Track?, score: Double?, contest: Boolean = true, alike: Boolean = true) {
+            if (found != null && standing.refused(s, found, score)) return take(s, null, null, contest, alike)
             // The song the target holds for it in another version stays the one, and is asked about ([StandingPairs]).
             if (contest && !direct && (found == null || found.id !in dstById)) standing.instead(s, found) { it in matchedDstIds }?.let { d ->
                 relinked += s to d
@@ -1520,7 +1521,8 @@ class SyncEngine(
                 newCache[FileStore.cacheKey(src.id, s.id, dstKey)] = target.id
                 if (s.id in lostSaved) refound++
                 if (score != null && score < job.policy.reviewThreshold) {
-                    uncertain += MatchReview(s, found, score)
+                    // The entry the playlist holds, where it is that song under another id: what the answer is about.
+                    uncertain += MatchReview(s, target, score)
                     if (interactive) unsure += FileStore.cacheKey(src.id, s.id, dstKey)
                 }
                 // Salvataggio progressivo: un errore a meta' strada non butta via le ricerche fatte.
@@ -4213,8 +4215,20 @@ class SyncEngine(
 
     /** [twoSongs] from the list of every sync ([ToFix]): of [item] and the song proposed for it, in each sync that matched them. */
     fun twoSongs(item: ToFix.Item) = item.places.forEach { p ->
-        val chosen = p.chosen ?: return@forEach
+        // The song that the row shows: another sync may have matched another one, which nobody was asked about here.
+        val chosen = p.chosen?.takeIf { it.id == item.suggestion?.id } ?: return@forEach
         store.job(p.jobId)?.let { twoSongs(it, listOf(MatchReview(item.track, chosen, p.score))) }
+    }
+
+    /**
+     * The syncs between the two services of [job], either way, that make an exact copy: once two songs are told
+     * apart ([twoSongs]) they are for all of them, and the next run of these takes off the one its source lacks.
+     * To be named before the person answers.
+     */
+    fun copiesBetween(job: SyncJob): List<SyncJob> {
+        fun sides(j: SyncJob) = FileStore.family(j.source.provider) to FileStore.family(j.target.provider)
+        val (from, to) = sides(job)
+        return store.data.syncs.filter { j -> j.mirrorRemovals && !j.archive && sides(j).let { it == (from to to) || it == (to to from) } }
     }
 
     /** Out of the run's to-check list, without saying the match was right. */

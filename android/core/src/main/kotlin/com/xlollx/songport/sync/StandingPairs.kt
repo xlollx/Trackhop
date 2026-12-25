@@ -30,6 +30,9 @@ internal class StandingPairs(
     /** The entry of the playlist that is [s]. */
     fun present(s: Track): Track? = index.best(s, policy = policy) { two(s, it) } ?: index.before(s, policy = policy) { two(s, it) }
 
+    /** What the search brought for [s], unsure of it ([score]), is the song of an entry the person said is another one, under another id. */
+    fun refused(s: Track, found: Track, score: Double?): Boolean = score != null && score < policy.reviewThreshold && index.best(found)?.let { two(s, it) } == true
+
     /** The entry that is [found], what a search brought for [s]. */
     fun alike(s: Track, found: Track): Track? = index.best(found) { two(s, it) }
 

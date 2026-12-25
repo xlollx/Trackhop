@@ -59,7 +59,7 @@ object ConfigBackup {
         /** The review's choices with when each was made ([StoreData.reviewDecisions]); none in files of 2.4.5 and older. */
         val reviewDecisions: Map<String, com.xlollx.songport.sync.ReviewDecision> = emptyMap(),
         /** As [StoreData.twoSongs]; left out when none (and unknown to 2.5.0 and older). */
-        @EncodeDefault(EncodeDefault.Mode.NEVER) val twoSongs: Set<String> = emptySet(),
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val twoSongs: Map<String, Long> = emptyMap(),
         val settings: Settings = Settings(),
         /** File playlists: name (without .csv) -> the CSV's text. */
         val files: Map<String, String> = emptyMap(),
@@ -381,12 +381,11 @@ object ConfigBackup {
                 autoMatches = d.autoMatches - matches.keys + s.autoMatches.filterKeys { it in matches },
                 ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },
                 reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(choices),
-                twoSongs = d.twoSongs + s.twoSongs,
                 // Together with those known here: what is held for a file is never removed for it.
                 ownFiles = d.ownFiles + s.ownFiles.filterKeys { it in ids }.mapValues { (id, held) -> held + d.ownFiles[id].orEmpty() },
                 settings = merged(d.settings, chosen(d.settings, Looks.migrated(s.settings), s.writtenBy)),
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
-            )
+            ).let { FileStore.settled(it, s.twoSongs) }
         }
         if (s.pages.isNotEmpty()) env.keyValues("ui").let { ui -> s.pages.forEach { (k, v) -> if (k in PAGES) ui[k] = v } }
         com.xlollx.songport.shared.Nway.restore(env, s.groups)

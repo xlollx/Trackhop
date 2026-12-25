@@ -166,13 +166,13 @@ jobs:
       - name: A virtual display
         run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends tigervnc-standalone-server
 
-      - name: Tests with a real browser
+      - name: Tests with a real browser (the services' sites, the pages on a phone)
         env:
           TRACKHOP_BROWSER_TEST: /usr/bin/google-chrome
           TRACKHOP_BROWSER_TEST_DISPLAY: /usr/bin/Xtigervnc
         run: |
           "$TRACKHOP_BROWSER_TEST" --version
-          gradle -p server :test --tests '*BrowserRealTest' --no-daemon --stacktrace
+          gradle -p server :test --tests '*BrowserRealTest' --tests '*PhoneLookTest' --no-daemon --stacktrace
 
   browser-image:
     # The `browser` image built, started, tried and measured on each platform's own kind of machine.

@@ -5683,9 +5683,9 @@
     <string name="search_closest">Ähnlichste Treffer</string>
     <string name="match_view_lengths">%1$s hier, %2$s dort</string>
     <string name="review_two_songs">Zwei verschiedene Songs</string>
-    <string name="review_two_songs_body">Der nächste Lauf sucht „%1$s“ für sich. Diese Synchronisierung macht eine exakte Kopie: „%2$s“ fehlt in der Quelle und verschwindet dann von %3$s.</string>
+    <string name="review_two_songs_body">Getrennt wird jeder Song für sich gesucht. Exakte Kopien behalten nur, was ihre Quelle hat: „%1$s“ oder „%2$s“ kann dann aus der Playlist von %3$s verschwinden.</string>
     <string name="review_maybe_title">Vielleicht eine andere Version: %1$d</string>
-    <string name="review_maybe_body">Diese Songs ähneln sich und könnten eine andere Version oder von einem anderen Künstler sein. Sie bleiben, wie sie sind, bis du entscheidest.</string>
+    <string name="review_maybe_body">Diese Songs ähneln sich und könnten eine andere Version, ein anderes Stück oder von einem anderen Künstler sein. Sie bleiben, wie sie sind, bis du entscheidest. Alle behalten: jedes Paar ist ein Song.</string>
     <string name="review_keep_all">Alle behalten</string>
     <string name="review_look_each">Einzeln ansehen</string>
 </resources>

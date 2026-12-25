@@ -77,7 +77,7 @@ ${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name" placeholder="${h(shazam.name)}">
 <label>Schedule</label><select name="schedule">$schedules</select>
 <label class="check"><input type="checkbox" name="mirror"> Mirror removals (a song removed from your Shazams is removed from the destination)</label>
-<p><button>Create</button> <a class="button secondary" href="/syncs/shazam">Back</a></p></form>""",
+<p class="pin"><button>Create</button> <a class="button secondary" href="/syncs/shazam">Back</a></p></form>""",
     )
     send(r.ex, 200, page("New Shazam sync", body.toString()))
 }

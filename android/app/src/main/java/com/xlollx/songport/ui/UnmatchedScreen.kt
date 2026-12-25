@@ -292,7 +292,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
         val gathered = remember(whys) { com.xlollx.songport.sync.MatchExplain.gathered(whys) }
         var lookEach by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
         var telling by remember { mutableStateOf<MatchReview?>(null) }
-        telling?.let { r -> TwoSongsAsk(r.source, r.chosen, dstName, { telling = null }) { telling = null; engine.twoSongs(job, listOf(r)) } }
+        telling?.let { r -> TwoSongsAsk(r.source, r.chosen, engine.copiesBetween(job), { telling = null }) { telling = null; engine.twoSongs(job, listOf(r)) } }
 
         // A readable column, centred in a wide window (a tablet, a phone on its side).
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
@@ -355,7 +355,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         onReplace = { chosen -> engine.replaceMatch(job, reportId, review, chosen) },
                         onError = ::fail,
                         why = whys[review.source.id].orEmpty(),
-                        onTwoSongs = { if (job.mirrorRemovals) telling = review else engine.twoSongs(job, listOf(review)) }.takeIf { com.xlollx.songport.sync.MatchExplain.maybeTwo(whys[review.source.id].orEmpty()) },
+                        onTwoSongs = { if (engine.copiesBetween(job).isNotEmpty()) telling = review else engine.twoSongs(job, listOf(review)) }.takeIf { com.xlollx.songport.sync.MatchExplain.maybeTwo(whys[review.source.id].orEmpty()) },
                     )
                 }
             }
@@ -499,12 +499,12 @@ internal fun MaybeTwoCard(count: Int, open: Boolean, onOpen: () -> Unit, onKeepA
 
 internal const val MAYBE_TWO_TAG = "maybe-two"
 
-/** Asks before two songs are told apart in an exact copy, where the target's own then goes; done at once everywhere else. */
+/** Asks before two songs are told apart where a sync between the two services makes an exact copy ([copies]): one of the two may then go there. Done at once everywhere else. */
 @Composable
-internal fun TwoSongsAsk(source: Track, chosen: Track, dstName: String, onDismiss: () -> Unit, onYes: () -> Unit) = FitDialog(
+internal fun TwoSongsAsk(source: Track, chosen: Track, copies: List<com.xlollx.songport.model.SyncJob>, onDismiss: () -> Unit, onYes: () -> Unit) = FitDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(R.string.review_two_songs)) },
-    text = { Text(stringResource(R.string.review_two_songs_body, source.title, chosen.title, dstName)) },
+    text = { Text(stringResource(R.string.review_two_songs_body, source.title, chosen.title, copies.joinToString(", ") { it.name })) },
     confirmButton = { TextButton(onClick = onYes) { Text(stringResource(R.string.review_two_songs)) } },
     dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
 )

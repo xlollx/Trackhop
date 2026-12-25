@@ -5692,9 +5692,9 @@
     <string name="search_closest">Resultados más cercanos</string>
     <string name="match_view_lengths">%1$s aquí, %2$s allí</string>
     <string name="review_two_songs">Son dos canciones distintas</string>
-    <string name="review_two_songs_body">La próxima ejecución busca “%1$s” por su cuenta. Esta sincronización hace una copia exacta: “%2$s”, que no está en el origen, sale entonces de %3$s.</string>
+    <string name="review_two_songs_body">Separadas, cada canción se busca por su cuenta. Las copias exactas solo guardan lo que tiene su origen: “%1$s” o “%2$s” puede salir entonces de la playlist de %3$s.</string>
     <string name="review_maybe_title">Quizá otra versión: %1$d</string>
-    <string name="review_maybe_body">Estas canciones se parecen y podrían ser otra versión, o de otro artista. Se quedan como están hasta que tú decidas.</string>
+    <string name="review_maybe_body">Estas canciones se parecen y podrían ser otra versión, otra pieza o de otro artista. Se quedan como están hasta que tú decidas. Quedarse con todas: cada pareja es una sola canción.</string>
     <string name="review_keep_all">Quedarse con todas</string>
     <string name="review_look_each">Una por una</string>
 </resources>

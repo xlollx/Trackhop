@@ -33,7 +33,7 @@ internal object ToFixActions {
     val ACTIONS = setOf("use", "ignore", "later", "back", "pick", "two")
 
     /** [tracks]: the songs the action was about. */
-    data class Done(val done: Int, val syncs: Int, val failed: List<String>, val left: Int, val tracks: List<Track>)
+    data class Done(val done: Int, val syncs: Int, val failed: List<String>, val left: Int, val tracks: List<Track>, /** What the person should know of it, or "". */ val note: String = "")
 }
 
 /** The service a row is missing on: the destination of the first sync that lists it. */
@@ -61,7 +61,7 @@ internal fun Web.toFixApply(action: String, keys: Set<String>?, choice: JsonElem
             }
             "ignore" -> rows.forEach { item -> val o = engine.ignoreEverywhere(item); syncs += o.syncs.size; failed += o.failed; done++ }
             "later" -> rows.forEach { ToFix.later(env.store, it); done++ }
-            "two" -> rows.filter { it.kind == ToFix.Kind.UNCERTAIN }.ifEmpty { throw IllegalArgumentException("None of them is a match to check.") }.forEach { engine.twoSongs(it); done++ }
+            "two" -> rows.filter { it.kind == ToFix.Kind.UNCERTAIN && (keys != null || MatchExplain.maybeTwo(toFixNotes(it))) }.ifEmpty { throw IllegalArgumentException("None of them may be two songs.") }.forEach { engine.twoSongs(it); done++ }
             "back" -> rows.forEach { ToFix.undoLater(env.store, it); done++ }
             "pick" -> {
                 val item = rows.singleOrNull() ?: throw IllegalArgumentException("Name one row to pick a song for.")
@@ -74,7 +74,8 @@ internal fun Web.toFixApply(action: String, keys: Set<String>?, choice: JsonElem
         }
     }
     env.store.flush()
-    return ToFixActions.Done(done, syncs, failed.distinct(), ToFix.count(env.store.data), rows.filter { action != "use" || it.suggestion != null }.map { it.track })
+    return ToFixActions.Done(done, syncs, failed.distinct(), ToFix.count(env.store.data), rows.filter { action != "use" || it.suggestion != null }.map { it.track },
+        note = if (action == "two") exactCopiesLine(rows.flatMap { it.places }.mapNotNull { env.store.job(it.jobId) }).trim() else "")
 }
 
 /** The rows [query] asks for: q (words of the title, artist or album), why ([ToFix.Why]), sync (its id) and on (a service). */
@@ -133,6 +134,7 @@ internal fun Web.apiToFix(method: String, rest: List<String>, query: Map<String,
             }
             json(200, buildJsonObject {
                 put("done", done.done); put("syncs", done.syncs); put("left", done.left)
+                if (done.note.isNotEmpty()) put("note", done.note)
                 put("failed", buildJsonArray { done.failed.forEach { add(it) } })
                 put("tracks", buildJsonArray { done.tracks.forEach { add(trackRef(it)) } })
             })
@@ -169,7 +171,7 @@ internal fun Web.toFixPage(r: Web.Req) {
             else -> "${done.done} back in the list"
         }
         val failed = if (done.failed.isEmpty()) "" else " Could not be written now: ${done.failed.joinToString(", ")} (the next run does it)."
-        return redirect(r.ex, "$back${sep}ok=${q("$what.$failed")}")
+        return redirect(r.ex, "$back${sep}ok=${q("$what.$failed" + if (done.note.isEmpty()) "" else " " + done.note)}")
     }
     val byService = r.query["by"] == "service"
     val d = env.store.data
@@ -243,9 +245,8 @@ private fun Web.toFixRow(i: ToFix.Item, by: String, state: Map<String, String>, 
     val syncs = i.places.joinToString(", ") { it.jobName }
     val key = state + ("key" to i.key)
     val use = if (i.suggestion != null) Html.postButton("/tofix", "Use", "", key + ("action" to "use")) + " " else ""
-    val exact = i.places.any { p -> env.store.job(p.jobId)?.mirrorRemovals == true }
     val two = if (i.kind != ToFix.Kind.UNCERTAIN || !MatchExplain.maybeTwo(toFixNotes(i))) "" else Html.postButton("/tofix", Texts.t("review_two_songs"), "secondary", key + ("action" to "two"),
-        confirm = if (exact) Texts.t("review_two_songs_body", i.track.title, i.suggestion!!.title, familyName(i.targetService)) else null) + " "
+        confirm = twoSongsWarning(i.places.mapNotNull { env.store.job(it.jobId) }, i.track, i.suggestion!!)) + " "
     return """<div class="card"><div class="row"><label class="check" style="margin:0;align-items:flex-start"><input type="checkbox" name="key" value="${h(i.key)}" form="$FORM"${if (ticked) " checked" else ""} aria-label="Select ${h(i.track.title)}"> <span><b>${h(i.track.artistLine)} – ${h(i.track.title)}</b><br><span class="muted">$what</span><br><span class="muted">${if (i.places.size > 1) "In ${i.places.size} syncs: " else ""}${h(syncs)}</span></span></label>
 <div class="actions">$use$two${Html.postButton("/tofix", "Later", "secondary", key + ("action" to "later"))} ${Html.postButton("/tofix", "Ignore", "danger", key + ("action" to "ignore"))}</div></div>
 <details><summary>Choose another song…</summary><form method="post" action="/tofix" class="finder">$by<input type="hidden" name="action" value="pick"><input type="hidden" name="key" value="${h(i.key)}"><input type="search" name="choice" placeholder="A link from any service, or Artist - Title" aria-label="The song to use" required> <button class="secondary">Use this</button></form></details></div>"""

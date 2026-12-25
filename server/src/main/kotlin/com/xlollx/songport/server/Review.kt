@@ -27,6 +27,17 @@ internal fun reasons(notes: List<MatchExplain.Note>): String = notes.joinToStrin
 internal fun Web.reviewReasons(job: SyncJob, m: MatchReview): String =
     reasons(MatchExplain.ofReview(env.store.data, job, m, SyncEngine(env).matchPolicy(job)))
 
+/** The exact copies between the services of [jobs]: where two songs told apart may take one off ([SyncEngine.copiesBetween]). */
+private fun Web.exactCopies(jobs: List<SyncJob>): String = jobs.flatMap { SyncEngine(env).copiesBetween(it) }.distinctBy { it.id }.joinToString(", ") { it.name }
+
+/** What to ask before [source] and [chosen] are told apart; null where no exact copy takes one off for it. */
+internal fun Web.twoSongsWarning(jobs: List<SyncJob>, source: Track, chosen: Track): String? =
+    exactCopies(jobs).takeIf { it.isNotEmpty() }?.let { Texts.t("review_two_songs_body", source.title, chosen.title, it) }
+
+/** The same for the answers of the pages, the API and the command line: " …" or "". */
+internal fun Web.exactCopiesLine(jobs: List<SyncJob>): String =
+    exactCopies(jobs).takeIf { it.isNotEmpty() }?.let { " Exact copies keep only what their source has: the next run of these may take one of the two off: $it." }.orEmpty()
+
 /** A line under a song with [text]; nothing for none. */
 private fun reasonLine(text: String): String = if (text.isEmpty()) "" else "<br><span class=\"muted\">${h(text)}</span>"
 
@@ -80,7 +91,7 @@ internal fun Web.review(r: Web.Req, job: SyncJob, rest: List<String>) {
             // The two may be another version of each other, and the person says that they are two songs.
             "two" -> {
                 engine.twoSongs(job, listOf(uncertain ?: error("That match is no longer in the list.")))
-                "Two songs from now on: the next run looks for each on its own."
+                "Two songs from now on: the next run looks for each on its own." + exactCopiesLine(listOf(job))
             }
             "discard", "discard-many" -> {
                 val list = if (action == "discard") listOf(uncertain ?: error("That match is no longer in the list.")) else tickedReviews
@@ -187,7 +198,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
             )
             body.append(Html.postButton("$base/confirm", "Right", fields = mapOf("track" to m.source.id)))
             if (MatchExplain.maybeTwo(whys.getValue(m))) body.append(" " + Html.postButton("$base/two", Texts.t("review_two_songs"), "secondary", fields = mapOf("track" to m.source.id),
-                confirm = if (job.mirrorRemovals) Texts.t("review_two_songs_body", m.source.title, m.chosen.title, dstName) else null))
+                confirm = twoSongsWarning(listOf(job), m.source, m.chosen)))
             if (canWrite) body.append(""" <a class="button secondary" href="$base/search?track=${q(m.source.id)}&mode=replace">Change</a> """)
             if (canWrite) body.append(Html.postButton("$base/discard", "Remove", "secondary", fields = mapOf("track" to m.source.id), confirm = if (removes) "Take this match out of $dstName? This sync will no longer add the song." else ask))
             body.append("</div></div></div>")

@@ -34,7 +34,7 @@ object MatchRules {
         OTHER_ARTIST,
         /** Title, album and length agree: the artist written another way, or "Various Artists", is forgiven. */
         ARTIST_FORGIVEN,
-        /** Title, artist and album agree on a personal server, and the album holds one track of that title: the length is forgiven. */
+        /** Title, artist and album are the same on a personal server, and the album holds one track of that title: the length is forgiven. */
         LENGTH_FORGIVEN,
     }
 
@@ -51,13 +51,23 @@ object MatchRules {
         RegexOption.IGNORE_CASE,
     )
 
-    /** What comes after the title proper, folded: brackets, a spaced dash, or a colon ("Nightjar: Synthwave Edition"). */
-    private fun subtitle(title: String): String {
+    /** What comes after the title proper, as written: brackets, a spaced dash, or a colon ("Nightjar: Synthwave Edition"). */
+    private fun rawSubtitle(title: String): String {
         val own = NAMES.replace(title, " ")
         val colon = own.indexOf(": ").takeIf { it > 0 }?.let { own.substring(it + 2) }.orEmpty()
-        val sub = Matcher.subtitleOf(own)
-        return if (colon.isEmpty() && sub.isEmpty()) "" else Matcher.stripDiacritics("$sub $colon").lowercase().replace('’', '\'')
+        return (Matcher.subtitleOf(own) + " " + colon).trim().lowercase()
     }
+
+    private fun fold(text: String) = Matcher.stripDiacritics(text).lowercase().replace('’', '\'')
+
+    /** [t]'s title without its own artist's name before it ("Marrowbrook - Piano Stairs", a video's or a file's): what follows that dash is the title proper. */
+    fun proper(t: Track): String {
+        val dash = DASH.find(t.title) ?: return t.title
+        val before = Matcher.normalizeArtist(t.title.substring(0, dash.range.first)).ifEmpty { return t.title }
+        return if (t.artists.any { Matcher.normalizeArtist(it) == before }) t.title.substring(dash.range.last + 1).trim().ifEmpty { t.title } else t.title
+    }
+
+    private val DASH = Regex("""\s[-–—]\s""")
 
     /** A "… version" that is the same recording: "(Album Version)", "(Single Version)". */
     private val SAME_VERSION = setOf(
@@ -67,23 +77,38 @@ object MatchRules {
     /** An edition of the release, not of the song: "(Deluxe Edition)" in a title says nothing of the recording. */
     private val RELEASE_EDITION = SAME_VERSION + setOf(
         "deluxe", "special", "anniversary", "expanded", "collectors", "collector", "limited", "japan", "japanese", "international", "platinum", "gold", "legacy", "complete", "tour",
-        "bonus", "reissue", "vinyl", "cd", "new", "first", "second",
+        "bonus", "reissue", "vinyl", "cd", "new", "first", "second", "track", "tracks", "ultimate", "uk", "us", "usa", "eu", "european", "american", "german", "french", "italian", "spanish", "tv", "disc",
+        "super", "edition", "exclusive", "definitive", "remasters", "re", "issue", "ep", "extra", "bonustrack",
     )
     private val EDITION = Regex("""\b([\p{L}\p{N}']+) edition\b""")
     private val VERSION = Regex("""\b([\p{L}\p{N}']+) (?:version|versione|mix)\b""")
+    private const val TONGUE = "(?:english|italian[ao]?|spanish|espanol[a]?|french|francaise?|german|deutsche?|japanese|korean|portuguese|portugues[a]?|chinese|mandarin|cantonese|russian|arabic|hindi)"
     private val WORDS: List<Pair<String, Regex>> = listOf(
+        // In words the matcher's own list lacks: that one also names the songs of the shared lists, and stays as it is.
+        "live" to """\bkonzertmitschnitt\b|\ben public\b|\bdirecto\b|живое выступление|ライヴ""",
+        "instrumental" to """\binst\b|\bstrumentale\b|\boff vocal\b|\bminus one\b|инструментал""",
+        "acoustic" to """акустика|不插电""",
+        "remix" to """ремикс|\bmash-?up\b""",
         "extended" to """\bextended\b|\bversione estesa\b|\blong version\b|\bfull length\b""",
         "revisited" to """\brevisited\b|\bredux\b|\bre-?imagined\b|\breworked\b|\brivisitat[oa]\b|\brevisitad[oa]\b""",
-        "reprise" to """\breprise\b|\binterlude\b|\bintro\b|\boutro\b|\bskit\b""",
+        "reprise" to """\breprise\b""",
+        "interlude" to """\binterlude\b|\bintro\b|\boutro\b|\bskit\b""",
         "piano" to """\bpiano\b|\borchestral\b|\bsymphonic\b|\bstripped\b|\bstrings\b""",
         "alternate" to """\balternate\b|\balternative\b|\bouttake\b|\btake \d+\b|\bsession\b""",
-        "language" to """\b(english|italian[ao]?|spanish|espanol[a]?|french|francaise?|german|deutsche?|japanese|korean|portuguese|portugues[a]?|chinese|mandarin|cantonese|russian|arabic|hindi)\b""",
+        // Not the language alone: "(Japanese Bonus Track)", "(German Radio Edit)" say where a release came out.
+        "language" to """\b$TONGUE (?:\p{L}+ )?(?:version|versione|ver|lyrics|vocals?)\b|\b(?:version|versione|versao|fassung|ver)(?: \p{L}+)? $TONGUE\b|[(\[]\s*$TONGUE\s*[)\]]""",
     ).map { (k, v) -> k to Regex(v) }
+
+    /** Told apart from the song, and still the very recording as often as not: where title, album and length agree the person is asked, not refused. */
+    private val PLACES = setOf("interlude")
+    /** "En Vivo" at the end of a title, without a bracket. */
+    private val LIVE_TAIL = Regex("""\s(?:en vivo|ao vivo|dal vivo)\s*$""")
 
     /** The words of [title]'s subtitle that always name another version, and that [Matcher.versionMarkers] does not know. */
     fun moreMarkers(title: String): Set<String> {
-        val sub = subtitle(title).ifEmpty { return emptySet() }
-        val out = WORDS.filter { it.second.containsMatchIn(sub) }.mapTo(LinkedHashSet()) { it.first }
+        val raw = rawSubtitle(title); val sub = fold(raw)
+        val out = WORDS.filter { it.second.containsMatchIn(sub) || it.second.containsMatchIn(raw) }.mapTo(LinkedHashSet()) { it.first }
+        if (LIVE_TAIL.containsMatchIn(fold(title))) out += "live"
         // "(2011 Edition)", "(20th Edition)" is the release's too.
         EDITION.findAll(sub).map { it.groupValues[1].replace("'", "") }.filter { it !in RELEASE_EDITION && !it[0].isDigit() }.forEach { out += "$it edition" }
         return out
@@ -94,7 +119,7 @@ object MatchRules {
      * version unless the artist and the length agree, when it is the same recording under a longer name.
      */
     fun looseMarkers(title: String): Set<String> {
-        val sub = subtitle(title).ifEmpty { return emptySet() }
+        val sub = fold(rawSubtitle(title)).ifEmpty { return emptySet() }
         val known = Matcher.versionMarkers(title)
         if ("rerecord" in known) return emptySet()
         val named = moreMarkers(title)
@@ -199,7 +224,7 @@ object MatchRules {
     /** [cand] is plainly by another act than [src] ([otherAct]), as the card says it. */
     fun otherAct(src: Track, cand: Track): Boolean = otherAct(Matcher.norm(src), Matcher.norm(cand))
 
-    private val COLLECTION = Regex("""\b(greatest hits|best of|the best|essential|collection|anthology|hits)\b""")
+    private val COLLECTION = Regex("""\b(greatest hits|best of|the best|essential|collection|anthology|hits|soundtrack|unknown album)\b""")
 
     /**
      * The albums agree as a proof: the same name, or one is the other with a subtitle after it, whole
@@ -209,9 +234,34 @@ object MatchRules {
     private fun albumAgrees(s: Norm, c: Norm): Boolean {
         val a = s.album; val b = c.album
         if (s.track.album.isBlank() || c.track.album.isBlank() || a.isEmpty() || b.isEmpty()) return false
+        // A live album is not the studio one it is named after, whatever is left of the name.
+        if (Matcher.albumIsLive(s.track.album) != Matcher.albumIsLive(c.track.album)) return false
         val (short, long) = if (a.length <= b.length) a to b else b to a
         if (a != b && !(short.contains(' ') && long.startsWith("$short "))) return false
         return !COLLECTION.containsMatchIn(a) && !COLLECTION.containsMatchIn(b) && a != s.title && b != c.title
+    }
+
+    /** [name] with every piece kept (brackets, dash and colon tails) but those of [dropped] words only, for telling two names that are written the same. */
+    private fun whole(name: String, dropped: (List<String>) -> Boolean): List<String> =
+        plain(PIECE.replace(name) { m -> if (dropped(plain(m.groupValues.drop(1).joinToString("")))) " " else m.value })
+
+    private fun plain(text: String): List<String> = words(Regex("[^\\p{L}\\p{N}]+").replace(fold(text).replace("&", " and ").replace("'", ""), " ").trim())
+
+    private fun aYear(w: String) = w.length == 4 && w.all(Char::isDigit)
+    private fun ofRelease(piece: List<String>) = piece.isNotEmpty() && piece.all { it in RELEASE_EDITION || aYear(it) || it.endsWith("th") && it.first().isDigit() }
+    private val SAME_TAKE = setOf("album", "version", "original", "explicit", "remaster", "remastered", "mono", "stereo", "digital")
+    private fun ofTake(piece: List<String>) = piece.isNotEmpty() && (piece.all { it in SAME_TAKE } || piece.any { it.startsWith("remaster") } && piece.all { it in SAME_TAKE || aYear(it) })
+
+    /**
+     * The album itself may vouch for a track of another length: one album, or an edition of its release
+     * ("(Deluxe Edition)"), never one that adds "Live", "2" or "The Remixes"; and one title as it is written,
+     * for a bracket the comparison leaves out ("(12\" Version)", "(Harlow Dome 1986)") may be the very reason of the length.
+     */
+    private fun albumVouches(s: Norm, c: Norm): Boolean {
+        val a = whole(s.track.album, ::ofRelease); val b = whole(c.track.album, ::ofRelease)
+        if (a.isEmpty() || a != b) return false
+        val x = whole(NAMES.replace(s.track.title, " "), ::ofTake); val y = whole(NAMES.replace(c.track.title, " "), ::ofTake)
+        return x == y || sameButForAnd(x, y)
     }
 
     private fun lengthsKnown(s: Norm, c: Norm) = s.track.durationMs > 0 && c.track.durationMs > 0
@@ -235,7 +285,9 @@ object MatchRules {
 
     /** The words one title has and the other has not, when the rest is the same: none when both have some of their own. */
     private fun extraWords(s: Norm, c: Norm, policy: MatchPolicy): Set<String> {
-        if (s.title == c.title) return emptySet()
+        if (s.title == c.title || Matcher.normalizeTitle(proper(s.track)) == Matcher.normalizeTitle(proper(c.track))) return emptySet()
+        // A source whose titles are its files' names ("06 - Lantern Hill Road"): the number is the track's place. One written bare only where album and length agree.
+        if (Matcher.fileTitles(s.track.title, c.track.title).any { sameTitle(Matcher.norm(s.track.copy(title = it)), c) } && (FILE_NUMBER.containsMatchIn(s.track.title) || albumAgrees(s, c) && lengthAgrees(s, c))) return emptySet()
         // A server's title taken from its file's name ("06 In the End"): as the title the matcher reads in it.
         val read = if (policy.fileNames) Matcher.fileTitles(c.track.title, s.track.title).map { Matcher.norm(c.track.copy(title = it)) }.firstOrNull { sameTitle(s, it) } ?: c else c
         val a = words(s.title).toSet(); val b = words(read.title).toSet()
@@ -244,14 +296,41 @@ object MatchRules {
 
     private fun looseApart(s: Norm, c: Norm): Set<String> = if (s.loose == c.loose) emptySet() else (s.loose - c.loose) + (c.loose - s.loose)
 
-    private fun aNumber(w: String) = w.all(Char::isDigit) || (w.length >= 2 && Matcher.roman(w) != null)
+    /** A track's place before a file's title: a zero first, or a sign after it. */
+    private val FILE_NUMBER = Regex("""^\s*(?:0\d|\d{1,3}(?:-\d{1,3})?\s*[.\-_)])""")
+    /** Before a number that is a work's place in a catalogue, often left out: "Op. 41", "BWV 988". */
+    private val CATALOGUE = setOf("op", "opus", "bwv", "k", "kv", "hwv", "rv", "woo", "hob")
+    private val COUNTED = listOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+    private val PART_WORD = Regex("""\b(?:part|pt)\.? (${COUNTED.joinToString("|")})\b""")
+
+    /** The part a title names in a word ("Part Two" → "2"), or null. */
+    private fun partWord(t: Track): String? = PART_WORD.find(fold(t.title))?.let { (COUNTED.indexOf(it.groupValues[1]) + 1).toString() }
+
+    /**
+     * [w], a word only one of the two titles has, is the number of a piece: digits, but not a catalogue's
+     * number, or a Roman numeral written as one, in capitals ("Lantern VI"): never "ci", "li" or a size.
+     */
+    private fun aNumber(w: String, s: Norm, c: Norm): Boolean {
+        if (w.all(Char::isDigit)) return listOf(s, c).none { n -> words(n.title).zipWithNext().any { (a, b) -> b == w && a in CATALOGUE } }
+        if (w.length < 2 || w == "xl" || w == "xxl" || Matcher.roman(w) == null) return false
+        return listOf(s, c).any { n ->
+            val raw = Regex("[^\\p{L}\\p{N}]+").split(n.track.title).filter { it.isNotEmpty() }
+            // Where the whole title is in capitals only its last word is told by them.
+            w.uppercase() in (if (n.track.title.any(Char::isLowerCase)) raw else raw.takeLast(1))
+        }
+    }
 
     /** What tells [c] from [s] besides the weighed score, with the words or numbers it is told by; null when nothing does. */
     private fun difference(s: Norm, c: Norm, policy: MatchPolicy): Pair<Rule, Set<String>>? {
-        (c.more - s.more).takeIf { it.isNotEmpty() }?.let { return Rule.OTHER_VERSION to it }
-        (s.more - c.more).takeIf { it.isNotEmpty() }?.let { return Rule.PLAIN_SONG to it }
+        val x = partWord(s.track); val y = partWord(c.track)
+        if (x != null || y != null) {
+            val a = x ?: Matcher.partNumber(s.track.title); val b = y ?: Matcher.partNumber(c.track.title)
+            if (a != b) return Rule.OTHER_PIECE to setOfNotNull(b ?: a)
+        }
+        (c.more - s.more - s.markers).takeIf { it.isNotEmpty() }?.let { return Rule.OTHER_VERSION to it }
+        (s.more - c.more - c.markers).takeIf { it.isNotEmpty() }?.let { return Rule.PLAIN_SONG to it }
         val extra = extraWords(s, c, policy)
-        extra.filterTo(LinkedHashSet(), ::aNumber).takeIf { it.isNotEmpty() }?.let { return Rule.OTHER_PIECE to it }
+        extra.filterTo(LinkedHashSet()) { aNumber(it, s, c) }.takeIf { it.isNotEmpty() }?.let { return Rule.OTHER_PIECE to it }
         val loose = looseApart(s, c)
         if (extra.isEmpty() && loose.isEmpty() || artistAgrees(s, c) && lengthAgrees(s, c)) return null
         return Rule.MORE_WORDS to loose.ifEmpty { extra }
@@ -282,7 +361,9 @@ object MatchRules {
         val apart = difference(s, c, policy)
         when (apart?.first) {
             null -> {}
-            Rule.OTHER_VERSION, Rule.OTHER_PIECE -> cap(refuse, apart.first)
+            // An edition nobody knows, or a track's place on its album, is asked about where nothing else differs.
+            Rule.OTHER_VERSION -> cap(if (apart.second.all { it.endsWith(" edition") || it in PLACES && albumAgrees(s, c) && lengthAgrees(s, c) }) check else refuse, apart.first)
+            Rule.OTHER_PIECE -> cap(refuse, apart.first)
             else -> cap(check, apart.first)
         }
         val other = !policy.artistsMayDiffer && otherAct(s, c)
@@ -292,7 +373,7 @@ object MatchRules {
         val artist = artistAgrees(s, c)
         val forgiven = when {
             lengthAgrees(s, c) && (artist || namesNobody(c)) -> Rule.ARTIST_FORGIVEN
-            artist && lengthsKnown(s, c) && !lengthAgrees(s, c) && policy.fileNames && among != null && onlyOneOnItsAlbum(s, c, among.value) -> Rule.LENGTH_FORGIVEN
+            artist && lengthsKnown(s, c) && !lengthAgrees(s, c) && policy.fileNames && among != null && albumVouches(s, c) && onlyOneOnItsAlbum(s, c, among.value) -> Rule.LENGTH_FORGIVEN
             else -> return Verdict(score, rule)
         }
         return Verdict(max(score, policy.reviewThreshold), forgiven)

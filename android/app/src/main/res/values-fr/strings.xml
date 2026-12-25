@@ -5692,9 +5692,9 @@
     <string name="search_closest">Résultats les plus proches</string>
     <string name="match_view_lengths">%1$s ici, %2$s là-bas</string>
     <string name="review_two_songs">Deux titres différents</string>
-    <string name="review_two_songs_body">La prochaine synchro cherche « %1$s » à part. Cette synchro fait une copie exacte : « %2$s », absent de la source, quitte alors %3$s.</string>
+    <string name="review_two_songs_body">Séparés, chaque titre est cherché à part. Les copies exactes ne gardent que ce que leur source contient : « %1$s » ou « %2$s » peut alors quitter la playlist de %3$s.</string>
     <string name="review_maybe_title">Peut-être une autre version : %1$d</string>
-    <string name="review_maybe_body">Ces titres se ressemblent et sont peut-être une autre version, ou d\'un autre artiste. Ils restent tels quels jusqu\'à ta décision.</string>
+    <string name="review_maybe_body">Ces titres se ressemblent et sont peut-être une autre version, un autre morceau ou d\'un autre artiste. Ils restent tels quels jusqu\'à ta décision. Tout garder : chaque paire est un seul titre.</string>
     <string name="review_keep_all">Tout garder</string>
     <string name="review_look_each">Un par un</string>
 </resources>

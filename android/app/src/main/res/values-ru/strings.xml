@@ -6045,9 +6045,9 @@
     <string name="search_closest">Самые близкие результаты</string>
     <string name="match_view_lengths">%1$s здесь, %2$s там</string>
     <string name="review_two_songs">Это две разные песни</string>
-    <string name="review_two_songs_body">Следующий запуск поищет «%1$s» отдельно. Эта синхронизация делает точную копию: «%2$s», которой нет в источнике, тогда уйдёт из %3$s.</string>
+    <string name="review_two_songs_body">Разделённые песни ищутся каждая отдельно. Точные копии хранят только то, что есть в источнике: «%1$s» или «%2$s» может тогда уйти из плейлиста: %3$s.</string>
     <string name="review_maybe_title">Возможно, другая версия: %1$d</string>
-    <string name="review_maybe_body">Эти песни похожи и могут быть другой версией или песней другого исполнителя. Они остаются как есть, пока вы не решите.</string>
+    <string name="review_maybe_body">Эти песни похожи и могут быть другой версией, другой вещью или песней другого исполнителя. Они остаются как есть, пока вы не решите. Оставить все: каждая пара — одна песня.</string>
     <string name="review_keep_all">Оставить все</string>
     <string name="review_look_each">По одной</string>
 </resources>

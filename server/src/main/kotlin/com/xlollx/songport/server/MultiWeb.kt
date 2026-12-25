@@ -700,7 +700,7 @@ internal fun Web.newSyncKinds(from: String, link: NewSyncForm? = null): String {
         else """<button formaction="$to" formmethod="get" formnovalidate name="${NewSyncForm.FROM}" value="${h(says)}">$it</button>"""
     }
     val multi = !from.startsWith("classic")
-    val kinds = """<nav class="nway-choice" aria-label="${h(env.text("new_sync"))}">${one("new_sync_classic", "", !multi, "/syncs/new", from)}${one("new_sync_multi", "", multi, "/multi/new", from)}</nav>"""
+    val kinds = """<nav class="nway-choice kind" aria-label="${h(env.text("new_sync"))}">${one("new_sync_classic", "", !multi, "/syncs/new", from)}${one("new_sync_multi", "", multi, "/multi/new", from)}</nav>"""
     if (!multi) return kinds
     val equal = from == "equal"
     return kinds + """<nav class="nway-choice" aria-label="${h(env.text("new_sync_multi"))}">${one("nway_copy_one", "→", !equal, "/multi/new", "equal-one")}${one("nway_keep_equal", "⇄", equal, "/multi/new", "one-equal")}</nav>
@@ -751,7 +751,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
 <p class="actions"><a class="button secondary" href="$back/change?member=${q(m.down.id)}">${h(env.text("nway_change_playlist"))}</a> <a class="button danger" href="$back/remove?member=${q(m.down.id)}">${h(env.text("nway_remove_target"))}</a></p></details>""")
         return b.append("</div>").toString()
     }
-    fun block(title: String, list: List<Nway.Member>, more: String = "", edge: Boolean = false, count: Boolean = false) = """<section class="card nway-block${if (edge) " edge" else ""}"><h3>${h(env.text(title))}${if (count) """ <span class="badge">${list.size}</span>""" else ""}$more</h3>${list.joinToString("") { row(it) }}"""
+    fun block(title: String, list: List<Nway.Member>, more: String = "", edge: Boolean = false, count: Boolean = false) = """<section class="card nway-block out${if (edge) " edge" else ""}"><h3>${h(env.text(title))}${if (count) """ <span class="badge">${list.size}</span>""" else ""}$more</h3>${list.joinToString("") { row(it) }}"""
     val add = if (busy || src == null) "" else """<p class="actions"><a class="button" href="$back/add">+ ${h(env.text("nway_add"))}</a></p>"""
     // The songs of the sync as the last run read them, as the app's page says them.
     val size = lastMultiRun(members)?.sourceCount?.takeIf { it > 0 }?.let { """ <span class="muted">· $it songs</span>""" } ?: ""
@@ -854,7 +854,7 @@ private fun Web.needs(group: SharedGroup, members: List<Nway.Member>, run: NwayR
             },
         )
     }
-    return if (lines.isEmpty()) "" else """<section class="card nway-block nway-needs"><h3>${h(env.text("nway_needs_you"))}</h3>${lines.joinToString("")}</section>"""
+    return if (lines.isEmpty()) "" else """<section class="card nway-block out nway-needs"><h3>${h(env.text("nway_needs_you"))}</h3>${lines.joinToString("")}</section>"""
 }
 
 /** [rows] (HTML) as a list: the first twenty, and the rest behind "Show all". */
@@ -996,7 +996,7 @@ private fun Web.multiAddPage(r: Web.Req, group: SharedGroup, instead: NwayEdit.I
 ${if (instead == null) answers(service.id, null, if (equal && NwayEdit.Mode.TWO_WAY in waysOf(service)) NwayEdit.Mode.TWO_WAY else NwayEdit.Mode.KEEP) else ""}
 ${if (instead == null && equal) """<p class="muted">${h(env.text("nway_first_note", env.text("nway_first_time")))}</p>""" else ""}
 ${if (starts) "" else synologyField(service)}
-<p><button>${h(env.text(if (instead == null) "nway_add" else "save"))}</button> <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></form>""")
+<p class="pin"><button>${h(env.text(if (instead == null) "nway_add" else "save"))}</button> <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }
 
@@ -1093,7 +1093,7 @@ ${answers(p.id, null, wayOf(typed["way.${p.id}"]) ?: start, "way.$k")}${synology
     } else sb.append("""<section class="card nway-block"><h3>${h(env.text("nway_receive"))}</h3>${services(spots.map { it.provider }, NwayEdit.Mode.KEEP)}</section>""")
     sb.append("""<section class="card nway-block"><h3>${h(env.text("editor_step_options"))}</h3><label for="nway-name">${h(env.text("editor_name"))}</label><input type="text" id="nway-name" name="name" maxlength="${com.xlollx.songport.shared.Invite.MAX_NAME}" value="${h(typed["name"])}">
 ${timingFields(typedTiming(typed))}</section>
-<p><button>${h(env.text("nway_create_sync"))}</button> <a class="button secondary" href="${if (equal) "/" else "/multi/new"}">${h(env.text("cancel"))}</a></p></form>""")
+<p class="pin"><button>${h(env.text("nway_create_sync"))}</button> <a class="button secondary" href="${if (equal) "/" else "/multi/new"}">${h(env.text("cancel"))}</a></p></form>""")
     body.append(sb)
     send(r.ex, 200, page(title, body.toString()))
 }

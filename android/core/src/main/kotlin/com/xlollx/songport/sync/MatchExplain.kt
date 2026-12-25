@@ -79,7 +79,7 @@ object MatchExplain {
         val artist = if (src.artists.isEmpty() || cand.artists.isEmpty()) null else Matcher.artistScore(src.artists, cand.artists)
         val length = Matcher.durationFactor(src.durationMs, cand.durationMs)
         val diff = if (src.durationMs > 0 && cand.durationMs > 0) cand.durationMs - src.durationMs else 0L
-        val version = Matcher.versionFactor(src.title, cand.title)
+        val version = Matcher.versionFactor(MatchRules.proper(src), MatchRules.proper(cand))
         val album = Matcher.albumFactor(src.album, cand.album, policy) * Matcher.liveAlbumFactor(src.album, cand.album, policy)
         val sameSong = MatchRules.sameSongOtherVersion(src, cand)
         val notes = buildList {
@@ -109,11 +109,12 @@ object MatchExplain {
 
     /** The version one side names and the other does not: the candidate's own comes first. */
     private fun versionNote(src: Track, cand: Track): Note? {
-        val a = Matcher.allMarkers(src.title); val b = Matcher.allMarkers(cand.title)
+        val mine = MatchRules.proper(src); val theirs = MatchRules.proper(cand)
+        val a = Matcher.allMarkers(mine); val b = Matcher.allMarkers(theirs)
         return when {
             a == b -> null
-            (b - a).isNotEmpty() -> Note(Reason.VERSION, MatchRules.versionWords(cand.title).ifEmpty { (b - a).joinToString(" ") })
-            else -> Note(Reason.PLAIN_SONG, MatchRules.versionWords(src.title).ifEmpty { (a - b).joinToString(" ") })
+            (b - a).isNotEmpty() -> Note(Reason.VERSION, MatchRules.versionWords(theirs).ifEmpty { (b - a).joinToString(" ") })
+            else -> Note(Reason.PLAIN_SONG, MatchRules.versionWords(mine).ifEmpty { (a - b).joinToString(" ") })
         }
     }
 

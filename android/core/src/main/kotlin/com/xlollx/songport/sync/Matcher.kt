@@ -650,8 +650,8 @@ object Matcher {
         /** The end of its file's path, folded ([PathMatch.tail]); empty where the service gives none. */
         internal val pathTail: List<String> by lazy { PathMatch.tail(track.path) }
         /** What only the title's subtitle tells of its version ([MatchRules.moreMarkers], [MatchRules.looseMarkers]). */
-        internal val more: Set<String> by lazy { MatchRules.moreMarkers(track.title) }
-        internal val loose: Set<String> by lazy { MatchRules.looseMarkers(track.title) }
+        internal val more: Set<String> by lazy { MatchRules.moreMarkers(MatchRules.proper(track)) }
+        internal val loose: Set<String> by lazy { MatchRules.looseMarkers(MatchRules.proper(track)) }
         internal val album: String by lazy { normalizeAlbum(track.album) }
         /** The same track with a title and an album in spaced letters read as words ([joinSpaced]): what is compared. */
         internal val read: Norm by lazy {
