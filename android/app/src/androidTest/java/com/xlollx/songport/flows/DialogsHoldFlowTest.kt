@@ -53,7 +53,10 @@ class DialogsHoldFlowTest : FlowTest() {
     private fun wordsFit(n: SemanticsNode): Boolean {
         val laid = mutableListOf<TextLayoutResult>()
         n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(laid)
-        return laid.none { it.hasVisualOverflow }
+        // Not hasVisualOverflow: words that take less than the room they had count as overflowing it.
+        return laid.none { r ->
+            r.multiParagraph.didExceedMaxLines || (0 until r.lineCount).any { r.isLineEllipsized(it) } || r.lineCount > 0 && r.getLineBottom(r.lineCount - 1) > r.size.height + 1
+        }
     }
 
     private fun words(n: SemanticsNode) = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
@@ -110,7 +113,7 @@ class DialogsHoldFlowTest : FlowTest() {
             val top = keyboardTop() ?: continue
             val n = f.fetchSemanticsNode()
             // A field taller than what is left keeps the line being written in sight.
-            if (n.boundsInRoot.height <= 0) wrong += "$name: field $i is out of sight"
+            if (n.boundsInRoot.height < 24 * main().resources.displayMetrics.density) wrong += "$name: field $i is out of sight"
             else if (n.positionOnScreen.y + minOf(n.size.height.toFloat(), n.boundsInRoot.height) > top + 1) wrong += "$name: field $i ends under the keyboard"
         }
         Espresso.closeSoftKeyboard()

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.onFocusedBoundsChanged
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -45,6 +46,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -99,9 +102,21 @@ internal fun AppSheet(
         modifier = modifier, sheetState = state,
         dragHandle = if (short) null else ({ BottomSheetDefaults.DragHandle() }),
     ) {
-        val tight = short && WindowInsets.ime.getBottom(LocalDensity.current) > 0
+        val keyboard = WindowInsets.ime.getBottom(LocalDensity.current)
+        val tight = short && keyboard > 0
+        // What is being typed in stays in sight as the keyboard takes its room, in a long form too.
+        val written = remember { BringIntoViewRequester() }
+        var field by remember { mutableStateOf<LayoutCoordinates?>(null) }
+        var all by remember { mutableStateOf<LayoutCoordinates?>(null) }
+        LaunchedEffect(keyboard) {
+            if (keyboard == 0) return@LaunchedEffect
+            withFrameNanos { }
+            val f = field?.takeIf { it.isAttached } ?: return@LaunchedEffect
+            all?.takeIf { it.isAttached }?.let { written.bringIntoView(it.localBoundingBoxOf(f, clipBounds = false)) }
+        }
         Column(
             Modifier.weight(1f, fill = false).fillMaxWidth().then(if (scroll) Modifier.verticalScroll(body) else Modifier)
+                .bringIntoViewRequester(written).onGloballyPositioned { all = it }.onFocusedBoundsChanged { field = it }
                 .padding(start = 20.dp, end = 20.dp, top = if (short) 16.dp else 0.dp, bottom = if (tight) 12.dp else 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -112,7 +127,7 @@ internal fun AppSheet(
         if (!tight) {
             // A line only while there is more to read under the buttons.
             HorizontalDivider(color = if (body.canScrollForward) MaterialTheme.colorScheme.outlineVariant else Color.Transparent)
-            Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp)) { actions() }
+            Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = if (short) 16.dp else 28.dp)) { actions() }
         }
     }
 }
@@ -124,7 +139,7 @@ internal val dialogColor: Color @Composable get() = BottomSheetDefaults.Containe
 /** A sheet's or a dialog's title, with the [mark] before it; read as a heading. */
 @Composable
 internal fun DialogTitle(mark: (@Composable () -> Unit)?, title: @Composable () -> Unit, style: TextStyle) =
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         if (mark != null) Box(Modifier.clearAndSetSemantics {}) { mark() }
         Box(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) { ProvideTextStyle(style, title) }
     }

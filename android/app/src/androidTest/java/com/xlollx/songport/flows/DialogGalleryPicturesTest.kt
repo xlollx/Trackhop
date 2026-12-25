@@ -28,7 +28,9 @@ class DialogGalleryPicturesTest : FlowTest() {
         }
         all.forEachIndexed { i, (name, _) ->
             instr.runOnMainSync { shown.value = i }
-            Thread.sleep(1_500)
+            compose.waitForIdle()
+            Thread.sleep(700)
+            compose.waitForIdle()
             snapshot("gallery-$name")
         }
     }

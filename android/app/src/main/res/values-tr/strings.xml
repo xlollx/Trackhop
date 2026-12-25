@@ -3019,8 +3019,6 @@
     <string name="plugins_source_title">GitHub’da Trackhop</string>
     <string name="plugins_source_desc">Bağlayıcı arayüzü, Trackhop’un kaynak koduyla belgelenmiştir</string>
     <string name="nway_title">Birden çok serviste</string>
-    <string name="nway_entry_title">Tek çalma listesi, birden çok serviste</string>
-    <string name="nway_entry_desc">Aynı çalma listesi 3 veya daha fazla serviste, zincirleme senkronizasyonların geri sekmeleri olmadan.</string>
     <string name="nway_exact_desc">Her zaman diğerleriyle aynı: buradaki fazladan şarkılar çıkarılır.</string>
     <string name="nway_add">Çalma listesi ekle</string>
     <string name="nway_first_title">İlk senkronizasyonda ne olur</string>
@@ -3032,8 +3030,6 @@
     <string name="nway_first_unknown">şimdi okunamadı: ilk senkronizasyondan sonra göreceksiniz</string>
     <string name="nway_first_tip">Birebir kopya fazladan parçalarını kaybeder. Bir serviste olmayan şarkılar diğerlerinde kalır ve onları o servisin incelemesinde bulursunuz.</string>
     <string name="nway_create_sync">Oluştur ve senkronize et</string>
-    <string name="nway_held">%1$d çıkarma sizi bekliyor › Önizleme</string>
-    <string name="nway_not_found_review">%1$d bulunamadı › İncele</string>
     <string name="nway_remove_member_note">Çalma listesi olduğu gibi kalır; yalnızca grupla senkronize edilmeyi bırakır.</string>
     <string name="nway_pause">Duraklat</string>
     <string name="nway_pause_desc">Bunu kapatana kadar grup senkronize edilmez.</string>
@@ -5087,7 +5083,6 @@
     <string name="nway_warn_stops">Artık yalnızca alan çalma listelerinde yaptığın değişiklikler diğerlerine ulaşmaz. Bu yüzden hiçbir şarkı çıkarılmaz.</string>
     <string name="nway_warn_removes">Sonraki senkronizasyonda yalnızca bu çalma listesinde olan şarkılar buradan çıkarılır.</string>
     <string name="nway_change_start">Senkronizasyon buradan başlar</string>
-    <string name="nway_to_classic">Bunun yerine klasik senkronizasyon yap: bir çalma listesinden diğerine</string>
     <string name="nway_first_merge_all">Şarkıları birleştirilir: %1$s</string>
     <string name="whats_new_25_equal_title">Çoklu senkronizasyon, sade haliyle</string>
     <string name="whats_new_25_equal_body">Bir çalma listesinden diğerlerine kopyala ya da hepsini aynı tut: seçim en üstte; bir çalma listesine dokunup değiştiğinde ne olacağını söylersin. Çoklu senkronizasyonların olduğu gibi kalır.</string>
@@ -5284,7 +5279,7 @@
     <string name="note_multi_exact_unconfirmed">Henüz kaldırılmadı, %2$s üzerinde olup çoklu senkronizasyonda olmayan şarkılar: %1$d. Bu çalma listesi artık birebir kopya, yani kaldırılacaklar: görmek için önizlemeyi açın ve onaylayın.</string>
     <string name="unplayable_to_do">Yapılacak kalan: %1$d. %2$s</string>
     <string name="nway_to_confirm">Onay bekliyor</string>
-    <string name="nway_to_confirm_note">Yalnızca bu çalma listesinde olan şarkılar siz onaylayana kadar burada kalır. Görmek ve onaylamak için çalma listesine dokunun.</string>
+    <string name="nway_to_confirm_note">Yalnızca bu çalma listesinde olan şarkılar siz onaylayana kadar burada kalır.</string>
     <string name="login_no_https">%1$s https üzerinden yanıt vermiyor. Sunucunda yalnızca http varsa adresin başına http:// yaz: giriş bilgilerin o zaman şifrelenmeden gider.</string>
     <string name="web_spotify_needs_premium_here">Premium olmadan Spotify şu anda Desktop ve Docker’da bağlanamıyor.</string>
     <string name="web_headers_again">Ayarlı olan ek başlıklar: %1$s. Değerleri burada saklanmaz: yeniden gir.</string>
@@ -5630,11 +5625,41 @@
     <string name="to_fix_clear">Aramayı ve filtreleri temizle</string>
     <string name="security_lock_no_screenshots">Bu açıkken Trackhop\'un ekran görüntüsü de alınamaz: bu Android sürümü sayfaları yalnızca böyle gizler.</string>
     <string name="tools_make_not_listed">%1$s kabul etti ama listelemiyor</string>
+    <string name="nway_last_title">Son eşitleme burada ne yaptı</string>
+    <string name="nway_last_nothing">Burada bir şey değişmedi: zaten günceldi.</string>
+    <string name="nway_last_before">Önceki çalıştırmalar</string>
+    <string name="nway_last_no_changes">Değişiklik yok</string>
+    <string name="nway_needs_you">Sizi bekliyor</string>
+    <string name="nway_last_runs">Son çalıştırmalar</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s şarkı eklendi</item>
+        <item quantity="other">%1$s şarkı eklendi</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s şarkı kaldırıldı</item>
+        <item quantity="other">%1$s şarkı kaldırıldı</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s şarkı bulunamadı</item>
+        <item quantity="other">%1$s şarkı bulunamadı</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">(%1$d serviste)</item>
+        <item quantity="other">(%1$d serviste)</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">(%1$d servisten)</item>
+        <item quantity="other">(%1$d servisten)</item>
+    </plurals>
     <string name="server_handover_own_files">Bu eşitleme kendi dosyalarınızı da alıyor ve Trackhop sunucunuz 2.6.0\'dan eski: o dosyalardan gelen şarkıları %1$s üzerinden kaldırırdı. Bu yüzden eşitleme bu telefonda kalıyor. Sunucuyu güncelleyin, sonra yeniden devredin.</string>
     <string name="whats_new_holidays">Trackhop\'tan iyi tatiller</string>
     <string name="whats_new_25_kept_title">Listeler aynı tutulurken daha güvenli</string>
     <string name="whats_new_25_kept_body">Kendi sunucunda ya da bunu bildirebilen bir serviste artık olmayan bir şarkıyı Trackhop diğer çalma listelerinden kaldırmaz: senkronizasyon bunu söyler, sen de önizlemesinde karar verirsin. Senkronizasyondan hemen sonra yaptığın değişikliği bir sonraki görür. Ayrıca birçok düzeltme: uygulama kilidi beş dakika uzak kalınca yeniden sorar, başarısız bir giriş ne yapman gerektiğini söyler.</string>
     <string name="note_gone_from_service">Kaldırılmadı: %1$d. Bu şarkılar artık %2$s üzerinde yok ya da olup olmadıkları öğrenilemiyor, yani onları siz kaldırmamış olabilirsiniz. Diğer çalma listelerinizde kalırlar. Onları oradan da kaldırmak için önizlemeyi açıp onaylayın.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s şarkı önceki seçiminiz nedeniyle dışarıda kaldı</item>
+        <item quantity="other">%1$s şarkı önceki seçiminiz nedeniyle dışarıda kaldı</item>
+    </plurals>
     <string name="connect_where_page">Uygulama içinde gösterilen %1$s sayfasında oturum açacaksınız. Trackhop şifrenizi asla görmez.</string>
     <string name="connect_session">Trackhop bu oturumu bu telefonda şifreli olarak saklar (Android Keystore). Sınırlı bir izin değildir: sitede sizin yapabildiğiniz her şeyi yapabilir.</string>
     <string name="connect_forget">İstediğiniz zaman bırakabilirsiniz: Bağlantıyı kes, burada kayıtlı olanları bu telefondan siler.</string>

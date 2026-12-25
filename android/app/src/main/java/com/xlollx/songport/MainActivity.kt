@@ -677,14 +677,14 @@ private fun MainScreen(
     var connectionsOpen by rememberSaveable { mutableStateOf(false) }
     // Shared playlists: opened from Tools, a card's menu or an invite link (SharedUi.request).
     var sharedOpen by rememberSaveable { mutableStateOf(false) }
-    // One playlist on several services: NwayUi.NEW for a new group, else the id of the group whose page is open.
+    // One playlist on several services: the id of the group whose page is open.
     var nwayOpen by rememberSaveable { mutableStateOf<String?>(null) }
-    // The multi-sync editor (2.1.1): NwayUi.NEW for a new one, else the id of the group being edited; over the group's page.
+    // The multi-sync editor (2.1.1): the id of the group being edited; over the group's page. A new one is made on the new sync's page.
     var nwayEdit by rememberSaveable { mutableStateOf<String?>(null) }
     // The editor opened by the group page's "Add a playlist": its playlist picker open at once (read once, as it opens).
     var nwayAt by rememberSaveable { mutableStateOf<String?>(null) }
-    // The source the classic editor had chosen when the user switched to a multi sync (and back): read once, as each editor opens.
-    var nwayStart by rememberSaveable(stateSaver = RefSaver) { mutableStateOf<PlaylistRef?>(null) }
+    // The new sync (its id in the editor) whose page opens as a multi sync, chosen in "New sync"'s sheet.
+    var newMulti by rememberSaveable { mutableStateOf<String?>(null) }
     // "New sync": which kind, classic or multi, before its editor.
     var newSyncChooser by rememberSaveable { mutableStateOf(false) }
     val sharedAsk by com.xlollx.songport.ui.SharedUi.request.collectAsState()
@@ -813,7 +813,7 @@ private fun MainScreen(
     if (newSyncChooser) com.xlollx.songport.ui.NewSyncChooser(
         onDismiss = { newSyncChooser = false },
         onClassic = { newSyncChooser = false; editing = newJob() },
-        onMulti = if (multiSyncOffered()) ({ newSyncChooser = false; nwayStart = null; nwayEdit = com.xlollx.songport.ui.NwayUi.NEW }) else null,
+        onMulti = if (multiSyncOffered()) ({ newSyncChooser = false; editing = newJob().also { newMulti = it.id } }) else null,
         onAlexa = if (com.xlollx.songport.ui.alexaShortcutAvailable(ctx)) ({ newSyncChooser = false; alexaShortcut = true }) else null,
     )
     if (alexaShortcut) com.xlollx.songport.ui.AlexaShortcutDialog(onDismiss = { alexaShortcut = false })
@@ -1259,10 +1259,8 @@ private fun MainScreen(
                 connectionsOpen -> com.xlollx.songport.ui.ConnectionsScreen(onClose = { connectionsOpen = false })
                 sharedOpen -> com.xlollx.songport.ui.SharedScreen(onClose = { sharedOpen = false })
                 nwayEdit != null -> com.xlollx.songport.ui.NwayEditorScreen(
-                    groupId = nwayEdit?.takeIf { it != com.xlollx.songport.ui.NwayUi.NEW }, startSource = nwayStart, open = nwayAt,
+                    groupId = nwayEdit, open = nwayAt,
                     onClose = { nwayEdit = null; nwayAt = null }, onDone = { nwayEdit = null; nwayAt = null; if (nwayOpen == null) tab = MainActivity.TAB_SYNCS },
-                    // "Make a classic sync instead": its editor, with the playlist chosen here as its source.
-                    onClassic = { ref -> nwayEdit = null; editing = newJob().let { j -> if (ref != null) j.copy(source = ref) else j } },
                 )
                 nwayOpen != null -> com.xlollx.songport.ui.NwayGroupScreen(
                     nwayOpen.orEmpty(), onClose = { nwayOpen = null }, onReview = { unmatchedReport = it }, onPreview = { previewJob = it },
@@ -1274,7 +1272,7 @@ private fun MainScreen(
                     tipsOpen = false; tab = MainActivity.TAB_SETTINGS; focusAutomation = true
                 })
                 current != null -> {
-                    val editor: @Composable () -> Unit = {
+                    val classic: @Composable (com.xlollx.songport.ui.NewSyncKinds?) -> Unit = { kinds ->
                         SyncEditorScreen(
                             job = current,
                             onCancel = { editing = null },
@@ -1284,7 +1282,7 @@ private fun MainScreen(
                             onAddService = { service, side -> leaveForAccounts(current, side, service.id) },
                             arrival = editorArrival, onArrivalTaken = { editorArrival = null },
                             twinName = editingTwinId?.let { store.job(it) }?.takeIf { it.linkedJobId == current.id }?.name,
-                            onSeveral = if (com.xlollx.songport.Features.v2(data.settings)) ({ ref -> editing = null; nwayStart = ref; nwayEdit = com.xlollx.songport.ui.NwayUi.NEW }) else null,
+                            kinds = kinds,
                             onSave = { job, reverse ->
                                 val previous = store.job(job.id)
                                 saveJob(job)
@@ -1300,6 +1298,13 @@ private fun MainScreen(
                                 if (previous == null && job.radio == null) previewJob = job
                             },
                         )
+                    }
+                    // A new sync: one page for both kinds. A saved one stays the kind it is, with no switch.
+                    val editor: @Composable () -> Unit = {
+                        if (current.name.isEmpty() && com.xlollx.songport.Features.v2(data.settings)) com.xlollx.songport.ui.NewSyncScreen(
+                            startMulti = newMulti == current.id, onClose = { editing = null }, onDone = { editing = null; tab = MainActivity.TAB_SYNCS },
+                        ) { classic(it) }
+                        else classic(null)
                     }
                     // The screen that stays keeps what the editor holds for a trip to Accounts. The one fading out, while
                     // two overlap, shows its own copy: two screens never share the editor's place in tabStates.
@@ -1588,14 +1593,8 @@ internal fun TabLabel(name: String) {
     com.xlollx.songport.ui.FittedLine(name, style.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(0f, androidx.compose.ui.unit.TextUnitType.Sp)), minSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp))
 }
 
-/** A playlist in the saved instance state: its service, its id and its name. */
 /** The first sync is offered for whichever service signs in first (the first sheet's "See all services" and server). */
 private const val ANY_SERVICE = "*"
-
-private val RefSaver = Saver<PlaylistRef?, String>(
-    save = { it?.let { r -> listOf(r.provider, r.playlistId.orEmpty(), r.playlistName).joinToString("\u001f") } },
-    restore = { v -> v.split("\u001f").takeIf { it.size == 3 }?.let { PlaylistRef(it[0], it[1].ifEmpty { null }, it[2]) } },
-)
 
 /** A sync job in the saved instance state, as the JSON the store already writes. */
 private val JobSaver = Saver<SyncJob?, String>(
