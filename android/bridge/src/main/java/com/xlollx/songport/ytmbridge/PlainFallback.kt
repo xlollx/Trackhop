@@ -17,22 +17,42 @@ internal object PlainFallback {
     /** Whether the session [name] is kept unencrypted now: the status calls say it, so its card does not call it encrypted. */
     fun inUse(name: String): Boolean = name in plain
 
-    fun open(ctx: Context, name: String, tag: String, encrypted: () -> SharedPreferences): SharedPreferences = try {
-        encrypted().also { enc -> plain -= name; runCatching { adopt(ctx, enc, "${name}_plain", tag) } }
-    } catch (e: Exception) {
-        plain += name
-        BridgeNet.log(tag, "the secure storage could not be opened (${e.javaClass.simpleName}): the session is kept unencrypted until it opens again")
-        ctx.getSharedPreferences("${name}_plain", Context.MODE_PRIVATE)
+    fun open(ctx: Context, name: String, tag: String, encrypted: () -> SharedPreferences): SharedPreferences {
+        val plainName = "${name}_plain"
+        val enc = try { encrypted() } catch (e: Exception) {
+            plain += name
+            BridgeNet.log(tag, "the secure storage could not be opened (${e.javaClass.simpleName}): the session is kept unencrypted until it opens again")
+            return ctx.getSharedPreferences(plainName, Context.MODE_PRIVATE)
+        }
+        return try {
+            adopt(ctx, enc, plainName, tag)
+            plain -= name
+            enc
+        } catch (e: Exception) {
+            // The plain file still holds the newer session: it stays the one in use, and its card says so.
+            plain += name
+            BridgeNet.log(tag, "the session kept unencrypted could not be moved into the secure storage (${if (e is NotMoved) e.message else e.javaClass.simpleName}): it stays unencrypted until the next start")
+            ctx.getSharedPreferences(plainName, Context.MODE_PRIVATE)
+        }
     }
 
-    /** Moves the plain file [plainName] into [into] and deletes it; how many values it held (0: no such file). */
+    private class NotMoved(why: String) : java.io.IOException(why)
+
+    /**
+     * Moves the plain file [plainName] into [into] and deletes it; how many values it held (0: no such
+     * file). Fails, with the plain file left as it is, when [into] did not keep them; and when the file
+     * could not be deleted.
+     */
     fun adopt(ctx: Context, into: SharedPreferences, plainName: String, tag: String): Int {
-        if (!File(File(ctx.applicationInfo.dataDir, "shared_prefs"), "$plainName.xml").exists()) return 0
+        val dir = File(ctx.applicationInfo.dataDir, "shared_prefs")
+        // The .bak is Android's own copy, all there is after a write cut short.
+        if (listOf("$plainName.xml", "$plainName.xml.bak").none { File(dir, it).exists() }) return 0
         val kept = ctx.getSharedPreferences(plainName, Context.MODE_PRIVATE)
         val values = kept.all
-        if (values.isNotEmpty()) SessionTransfer.write(into, values)
-        kept.edit().clear().commit()
-        ctx.deleteSharedPreferences(plainName)
+        if (values.isNotEmpty() && !SessionTransfer.write(into, values)) throw NotMoved("not written")
+        val emptied = kept.edit().clear().commit()
+        val deleted = ctx.deleteSharedPreferences(plainName)
+        if (!emptied && !deleted) throw NotMoved("the plain file was not deleted")
         BridgeNet.log(tag, "the secure storage opens again: ${values.size} values kept unencrypted meanwhile moved into it, the plain file deleted")
         return values.size
     }

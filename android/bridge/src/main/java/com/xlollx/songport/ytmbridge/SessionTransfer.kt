@@ -260,8 +260,8 @@ object SessionTransfer {
         k to v
     }.toMap()
 
-    /** Writes [values] into [prefs] at once, each with its own type. */
-    internal fun write(prefs: SharedPreferences, values: Map<String, Any?>) {
+    /** Writes [values] into [prefs] at once, each with its own type; false when they did not reach the phone's storage. */
+    internal fun write(prefs: SharedPreferences, values: Map<String, Any?>): Boolean {
         val e = prefs.edit()
         values.forEach { (k, v) ->
             when (v) {
@@ -273,6 +273,6 @@ object SessionTransfer {
                 is Set<*> -> e.putStringSet(k, v.filterIsInstance<String>().toSet())
             }
         }
-        e.commit()
+        return e.commit()
     }
 }
