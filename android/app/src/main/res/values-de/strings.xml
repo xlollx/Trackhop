@@ -5666,6 +5666,10 @@
     <string name="note_adds_wait_listing">Vorerst nicht erneut hinzugefügt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese sind also vielleicht noch in der Playlist. Sie warten, bis %2$s sie nicht mehr mitzählt oder wieder alle auflistet; was dann noch fehlt, fügt eine spätere Synchronisierung hinzu.</string>
     <string name="note_adds_wait_uncounted">Vorerst nicht erneut hinzugefügt: %1$d. Sie waren in der Playlist und %2$s hat sie diesmal nicht aufgelistet; sie fehlen also vielleicht nur in der Antwort. Fehlen sie 6 Stunden, nachdem das zum ersten Mal auffiel, immer noch, fügt die nächste Synchronisierung sie hinzu.</string>
     <string name="note_gone_not_asked">Vorerst nicht entfernt: %1$d. %2$s konnte nicht gefragt werden, ob es diese Songs noch hat; vielleicht hast du sie also nicht selbst entfernt. Die nächste Synchronisierung fragt noch einmal.</string>
+    <string name="kept_out_from">Ignoriert in der Synchronisierung von %1$s</string>
+    <string name="kept_out_let_in">Wieder zulassen</string>
+    <string name="kept_out_done">Wieder zugelassen: Die nächste Synchronisierung sucht den Song</string>
+    <string name="kept_out_note">Ein wieder zugelassener Song wird bei der nächsten Synchronisierung auf %1$s gesucht und hinzugefügt, wenn es ihn dort gibt. Das gilt auch für deine anderen Synchronisierungen zwischen denselben zwei Diensten.</string>
     <string name="connect_where_page">Du meldest dich auf der Seite von %1$s an, die in der App angezeigt wird. Trackhop sieht dein Passwort nie.</string>
     <string name="connect_session">Trackhop behält diese Sitzung, verschlüsselt auf diesem Handy (Android Keystore). Sie ist keine begrenzte Berechtigung: Sie kann alles, was du auf der Website kannst.</string>
     <string name="connect_forget">Du kannst jederzeit aufhören: Trennen löscht das hier Gespeicherte von diesem Handy.</string>

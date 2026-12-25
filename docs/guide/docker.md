@@ -853,7 +853,8 @@ Its page (**Open**) starts with what it is, its last run in songs, when it runs 
 *Needs you* comes next, only when something does: removals on hold with the reason, songs not found
 or to check, a service that failed, each with its button. Then the same choice, and the playlists by
 what happens to them: each says how it stands and what the last run added and removed there, and
-opens *What the last sync did here*, the songs of that run and of the four before it. The last five
+opens *What the last sync did here*, the songs of that run and of the four before it. Songs you ignored
+in an earlier review are listed there too, each with **Let in again**: the next sync looks for it. The last five
 runs are under them, each opening its songs. The names come from the run history kept on this server.
 Under **More** a playlist has its question, **Change playlist** and **Remove from this sync** (the
 playlist stays as it is). **+ Add a playlist** shows first the services that can be kept equal, then
@@ -1457,7 +1458,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 |---|---|
 | `GET /api/v1/syncs/{sync}/runs` | A sync's runs, newest first. |
 | `GET /api/v1/runs` | Every run, newest first; sync= for one sync's. |
-| `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). |
+| `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `keptOutTracks`: the songs left out because you ignored them before, each with the `service` it was ignored from when that was another playlist of a multi sync. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). |
 | `GET /api/v1/runs/{run}/review` | A run's review: not found, to check, removed. Among the not found, `rejectedTracks` are the songs the destination found and refused when they were added, each with the service's answer (`reason`); `rejectedBy` names that service. |
 | `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. Answers `done`, `tracks` (the songs it was about) and `review` (what is left). |
 | `GET /api/v1/tofix` | To fix: every song the last run of every sync left not found or matched loosely, once per pair of services (`key`, `kind` `not_found` or `to_check`, `track`, `suggestion` with its `score` in %, `on`, `syncs`); `?by=service` groups them by the service they are missing on; `q=` (words of the title, artist or album), `why=` (`suggested`, `nothing`, `uncertain`, `refused`), `sync=` and `on=` narrow the list; `later` lists those set aside. |

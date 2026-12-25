@@ -5675,6 +5675,10 @@
     <string name="note_adds_wait_listing">Não adicionadas de novo por enquanto: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas ainda podem estar na playlist. Elas esperam até que %2$s deixe de contá-las ou volte a listar todas; as que ainda faltarem então são adicionadas por uma sincronização posterior.</string>
     <string name="note_adds_wait_uncounted">Não adicionadas de novo por enquanto: %1$d. Elas estavam na playlist e %2$s não as listou desta vez, então podem estar faltando só na resposta. Se ainda faltarem 6 horas depois da primeira vez, a sincronização seguinte as adiciona.</string>
     <string name="note_gone_not_asked">Não removidas por enquanto: %1$d. Não foi possível perguntar a %2$s se ainda tem estas músicas, então talvez não tenha sido você quem as tirou. A próxima sincronização pergunta de novo.</string>
+    <string name="kept_out_from">Ignorada na sincronização de %1$s</string>
+    <string name="kept_out_let_in">Readmitir</string>
+    <string name="kept_out_done">Readmitida: a próxima sincronização procura por ela</string>
+    <string name="kept_out_note">A próxima sincronização procura em %1$s as músicas que você readmitir e as adiciona se estiverem lá. Vale também para suas outras sincronizações entre os mesmos dois serviços.</string>
     <string name="connect_where_page">Você vai entrar na página do próprio %1$s, mostrada dentro do app. O Trackhop nunca vê sua senha.</string>
     <string name="connect_session">O Trackhop guarda essa sessão criptografada neste celular (Android Keystore). Não é uma permissão limitada: ela pode fazer o que você pode fazer no site.</string>
     <string name="connect_forget">Você pode parar a qualquer momento: Desconectar apaga deste celular o que está salvo aqui.</string>

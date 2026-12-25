@@ -54,9 +54,9 @@ data class TargetSongs(
         hidden.songs[id].let { m -> m != null && m.why != HiddenSongs.Why.GONE && m.left == 0L &&
             (m.why == HiddenSongs.Why.NAMED || m.why != HiddenSongs.Why.UNCOUNTED && id !in guessed || now - m.at < ListingGap.SETTLES_MS) })
 
-    /** Whether reading once more may say something: [more] songs that it counts are not listed, or a known one is not, and that is not how the playlist is by now. */
-    fun doubts(more: Int, listed: Set<String>): Boolean = more > hidden.gap ||
-        ids.any { id -> id !in listed && hidden.songs[id]?.why.let { it != HiddenSongs.Why.NAMED && it != HiddenSongs.Why.SETTLED } }
+    /** Of the songs [lacking] from a listing, how many were there, and it is not known already that they are hidden. */
+    fun missed(lacking: Set<String>): Int =
+        lacking.count { id -> id in ids && hidden.songs[id]?.why.let { it != HiddenSongs.Why.NAMED && it != HiddenSongs.Why.SETTLED } }
 
     /** After a run that put the songs [added] there. */
     fun wrote(added: Set<String>, now: Long): TargetSongs = if (added.isEmpty()) this else copy(ids = ids + added, guessed = guessed - added, put = put + (now to put[now].orEmpty() + added))
