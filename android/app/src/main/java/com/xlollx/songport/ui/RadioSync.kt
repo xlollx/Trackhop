@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,12 +22,13 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,8 +36,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,9 +51,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -131,9 +137,12 @@ internal fun RadioCardStatus(job: SyncJob) {
     }
 }
 
-/** The editor's radio source: what a radio sync does, then the station to listen to. */
+/**
+ * The station to listen to, for Accounts › Add › Radio and the editor's radio source: what a radio sync
+ * does, then found by name or from its stream's address. [onTyped]: whether something is written in a field.
+ */
 @Composable
-internal fun RadioStationPicker(onPicked: (RadioDirectory.Station) -> Unit) {
+internal fun RadioStationPicker(onTyped: (Boolean) -> Unit = {}, onPicked: (RadioDirectory.Station) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
@@ -162,68 +171,73 @@ internal fun RadioStationPicker(onPicked: (RadioDirectory.Station) -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LaunchedEffect(query, stream, station) { onTyped(query.isNotBlank() || stream.isNotBlank() || station.isNotBlank()) }
+
+    fun useStream() {
+        if (stream.isBlank()) return
+        val url = stream.trim()
+        val name = station.trim()
+        if (name.isEmpty() || !(url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true))) streamError = true
+        else onPicked(RadioDirectory.Station(name, url, "", "", "", 0))
+    }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.radio_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(
-            value = query, onValueChange = { query = it; error = null },
-            label = { Text(stringResource(R.string.radio_search_label)) },
-            placeholder = { Text(stringResource(R.string.radio_search_hint)) },
-            singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { search() }),
-        )
-        Row(horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            if (busy) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.radio_searching), style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.weight(1f))
+        SheetCard {
+            FieldWithButton {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it; error = null },
+                    label = { Text(stringResource(R.string.radio_search_label)) },
+                    placeholder = { Text(stringResource(R.string.radio_search_hint)) },
+                    singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { search() }),
+                )
+                Button(enabled = !busy && query.isNotBlank(), onClick = { search() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    if (busy) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Text(stringResource(if (busy) R.string.radio_searching else R.string.radio_search))
+                }
             }
-            TextButton(enabled = !busy && query.isNotBlank(), onClick = { search() }) { Text(stringResource(R.string.radio_search)) }
-        }
-        error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-        results?.let { list ->
-            if (list.isEmpty()) Text(stringResource(R.string.radio_search_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            list.forEach { s ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().clickable { onPicked(s) }.padding(vertical = 8.dp),
-                ) {
-                    Icon(Icons.Filled.Radio, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.tertiary)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(s.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        val details = listOf(s.country, s.codec, if (s.bitrate > 0) "${s.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · ")
-                        if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            error?.let { PageNote(it, tone = Tone.Error) }
+            results?.let { list ->
+                if (list.isEmpty()) Text(stringResource(R.string.radio_search_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                list.forEach { s ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onPicked(s) }.heightIn(min = 56.dp).padding(vertical = 4.dp),
+                    ) {
+                        StatusMark(Icons.Filled.Radio, Tone.Accent, size = 36.dp)
+                        Column(Modifier.weight(1f)) {
+                            Text(s.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val details = listOf(s.country, s.codec, if (s.bitrate > 0) "${s.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · ")
+                            if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
         }
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        Text(stringResource(R.string.radio_stream_label), style = MaterialTheme.typography.labelLarge)
-        OutlinedTextField(
-            value = stream, onValueChange = { stream = it; streamError = false },
-            label = { Text(stringResource(R.string.radio_stream_address)) },
-            placeholder = { Text("https://…/stream.mp3") },
-            singleLine = true, modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
-        )
-        OutlinedTextField(
-            value = station, onValueChange = { station = it; streamError = false },
-            label = { Text(stringResource(R.string.radio_station_name)) },
-            singleLine = true, modifier = Modifier.fillMaxWidth(),
-        )
-        if (streamError) Text(stringResource(R.string.radio_stream_invalid), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-            TextButton(
-                enabled = stream.isNotBlank(),
-                onClick = {
-                    val url = stream.trim()
-                    val name = station.trim()
-                    if (name.isEmpty() || !(url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true))) streamError = true
-                    else onPicked(RadioDirectory.Station(name, url, "", "", "", 0))
-                },
-            ) { Text(stringResource(R.string.radio_use_stream)) }
+        SheetCard {
+            SheetLabel(stringResource(R.string.radio_stream_label))
+            OutlinedTextField(
+                value = stream, onValueChange = { stream = it; streamError = false },
+                label = { Text(stringResource(R.string.radio_stream_address)) },
+                placeholder = { Text("https://…/stream.mp3") },
+                singleLine = true, isError = streamError, modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+            )
+            FieldWithButton {
+                OutlinedTextField(
+                    value = station, onValueChange = { station = it; streamError = false },
+                    label = { Text(stringResource(R.string.radio_station_name)) },
+                    singleLine = true, isError = streamError, modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { useStream() }),
+                )
+                if (streamError) Text(stringResource(R.string.radio_stream_invalid), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                FilledTonalButton(enabled = stream.isNotBlank(), onClick = { useStream() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.radio_use_stream), textAlign = TextAlign.Center) }
+            }
         }
     }
 }
@@ -319,42 +333,47 @@ internal fun RadioAlarmHint() {
  * Accounts › Add › Radio (2.2): the station, found by name in the radio directory or from its
  * stream, then the connector's name and colour. [onAdd] gets the station, the name and the colour key.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun RadioAddDialog(onDismiss: () -> Unit, onAdd: (com.xlollx.songport.model.RadioStation, String, String?) -> Unit) {
     var picked by remember { mutableStateOf<RadioDirectory.Station?>(null) }
     var name by rememberSaveable { mutableStateOf("") }
     var color by rememberSaveable { mutableStateOf<String?>(null) }
+    var typed by remember { mutableStateOf(false) }
     val st = picked
-    FitDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(st?.name ?: stringResource(R.string.radio_add_title)) },
-        text = {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (st == null) RadioStationPicker { s -> picked = s; name = s.name }
-                else {
-                    OutlinedTextField(
-                        value = name, onValueChange = { name = it }, singleLine = true,
-                        label = { Text(stringResource(R.string.connector_name_label)) }, modifier = Modifier.fillMaxWidth(),
-                    )
-                    Text(stringResource(R.string.job_color), style = MaterialTheme.typography.labelLarge)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        com.xlollx.songport.data.AccountColors.ALL.forEach { (key, _) ->
-                            val argb = com.xlollx.songport.data.AccountColors.argb(key) ?: return@forEach
-                            FilterChip(
-                                selected = color == key, onClick = { color = if (color == key) null else key },
-                                label = { Text("●", color = androidx.compose.ui.graphics.Color(argb)) },
-                            )
-                        }
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    // A sheet can be swiped away by mistake: with something written it asks first, as the other forms do. Cancel closes at once.
+    val close = rememberDiscardGuard(typed || st != null, onKeep = { scope.launch { sheet.show() } }, onClose = onDismiss)
+    AppSheet(
+        title = st?.name ?: stringResource(R.string.radio_add_title), onDismiss = close, state = sheet,
+        mark = { StatusMark(Icons.Filled.Radio, Tone.Accent) },
+        actions = {
+            if (st == null) SheetActions(stringResource(R.string.cancel), onDismiss)
+            else SheetActions(
+                stringResource(R.string.nav_back), { picked = null }, main = stringResource(R.string.radio_add), enabled = name.isNotBlank(),
+                onMain = { onAdd(com.xlollx.songport.model.RadioStation(st.name, st.stream, st.homepage.ifBlank { null }, st.country), name.trim(), color) },
+            )
+        },
+    ) {
+        if (st == null) RadioStationPicker(onTyped = { typed = it }) { s -> picked = s; name = s.name }
+        else {
+            SheetCard {
+                OutlinedTextField(
+                    value = name, onValueChange = { name = it }, singleLine = true,
+                    label = { Text(stringResource(R.string.connector_name_label)) }, modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            SheetCard {
+                SheetLabel(stringResource(R.string.job_color))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Swatch(MaterialTheme.colorScheme.surfaceContainerLow, stringResource(R.string.account_color_none), color == null) { color = null }
+                    com.xlollx.songport.data.AccountColors.ALL.forEach { (key, _) ->
+                        val argb = com.xlollx.songport.data.AccountColors.argb(key) ?: return@forEach
+                        Swatch(androidx.compose.ui.graphics.Color(argb), stringResource(accountColorName(key)), color == key) { color = key }
                     }
                 }
             }
-        },
-        confirmButton = {
-            if (st != null) TextButton(enabled = name.isNotBlank(), onClick = {
-                onAdd(com.xlollx.songport.model.RadioStation(st.name, st.stream, st.homepage.ifBlank { null }, st.country), name.trim(), color)
-            }) { Text(stringResource(R.string.radio_add)) }
-        },
-        dismissButton = { TextButton(onClick = { if (st != null) picked = null else onDismiss() }) { Text(stringResource(R.string.cancel)) } },
-    )
+        }
+    }
 }

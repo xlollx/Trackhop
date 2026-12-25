@@ -418,7 +418,7 @@ private fun AccountColorDialog(selected: String?, onDismiss: () -> Unit, onSelec
 }
 
 /** An account colour's name, for TalkBack. */
-private fun accountColorName(key: String): Int = when (key) {
+internal fun accountColorName(key: String): Int = when (key) {
     "red" -> R.string.color_red
     "amber" -> R.string.color_amber
     "green" -> R.string.color_green

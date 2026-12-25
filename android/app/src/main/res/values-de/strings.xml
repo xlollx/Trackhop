@@ -5632,4 +5632,16 @@
     <string name="to_fix_clear">Suche und Filter löschen</string>
     <string name="security_lock_no_screenshots">Damit sind auch Screenshots von Trackhop aus: Diese Android-Version kann Seiten nur so verbergen.</string>
     <string name="tools_make_not_listed">%1$s hat zugestimmt, führt ihn aber nicht auf</string>
+    <string name="connect_where_page">Du meldest dich auf der Seite von %1$s an, die in der App angezeigt wird. Trackhop sieht dein Passwort nie.</string>
+    <string name="connect_session">Trackhop behält diese Sitzung, verschlüsselt auf diesem Handy (Android Keystore). Sie ist keine begrenzte Berechtigung: Sie kann alles, was du auf der Website kannst.</string>
+    <string name="connect_forget">Du kannst jederzeit aufhören: Trennen löscht das hier Gespeicherte von diesem Handy.</string>
+    <string name="connect_where_plex">Deine Serverdaten bleiben verschlüsselt auf diesem Handy. Trackhop kommuniziert mit deinem Server und, wenn du dich mit Plex anmeldest, mit plex.tv.</string>
+    <string name="connect_player">Kein Konto, kein Passwort: Im nächsten Schritt gibst du den Profillink oder die ID eines Spielers an. Gelesen werden nur dessen öffentliche Ergebnisse.</string>
+    <string name="connect_files">Hier erstellte Playlists werden als Dateien in den Ordner geschrieben, den du auswählst.</string>
+    <string name="connect_project">Kein Konto, kein Passwort: Im nächsten Schritt gibst du den Namen eines Projekts an. Gelesen wird nur dessen öffentliche Seite.</string>
+    <string name="connect_own_app">Du meldest dich nicht an: Im nächsten Schritt gibst du einen %1$s-Nutzernamen und den Schlüssel einer eigenen App an, der verschlüsselt auf diesem Handy bleibt. Gelesen werden nur öffentliche Daten.</string>
+    <string name="connect_optional_password">Im nächsten Schritt gibst du deinen %1$s-Nutzernamen an. Das Passwort ist optional, damit Trackhop Titel für dich als Lieblingstitel markieren kann: Es wird einmal für eine Sitzung verwendet und nicht gespeichert.</string>
+    <string name="connect_optional_token">Im nächsten Schritt gibst du deinen %1$s-Nutzernamen an. Der Nutzer-Token ist optional, um deine Playlists und Lieblingstitel zu schreiben: Er bleibt verschlüsselt auf diesem Handy.</string>
+    <string name="connect_catalogue">Kein Konto, kein Passwort: Trackhop liest den öffentlichen Katalog von %1$s mit dem Schlüssel, den du eingerichtet hast, und schreibt nichts.</string>
+    <string name="connect_key_stays">Du kannst jederzeit mit Trennen aufhören. Der eingerichtete Schlüssel bleibt auf diesem Handy, bis du ihn entfernst.</string>
 </resources>

@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 
 /**
  * The notice before connecting a service and "Add a radio", for a person to look at: light and dark, in
- * Italian, with the largest text on a 360 dp phone, on its side and in a wide window. Snapshots "old-dialogs-…".
+ * Italian, with the largest text on a 360 dp phone, on its side and in a wide window. Snapshots "old-dialogs-…"; what they must do is AppSheetsFlowTest's.
  */
 @RunWith(AndroidJUnit4::class)
 class OldDialogsLooksFlowTest : FlowTest() {

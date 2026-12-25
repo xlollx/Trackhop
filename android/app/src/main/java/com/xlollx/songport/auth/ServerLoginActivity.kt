@@ -154,8 +154,8 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (plex != null) androidx.compose.material3.TextButton(onClick = { plexToken = false; error = null }) { Text(stringResource(R.string.plex_signin_instead)) }
             Text(stringResource(form.hintRes), style = MaterialTheme.typography.bodyMedium)
-            // Not a server of the user's (a pasted token): the hint above says where that one stays and goes.
-            if (!provider.unofficial) Row(verticalAlignment = Alignment.CenterVertically) {
+            // Only where an address is asked for: with no server of the user's (a name, a token, a key) there is none to talk to.
+            if (form.needsUrl) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.login_trust_server), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

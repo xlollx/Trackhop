@@ -5471,4 +5471,16 @@
     <string name="to_fix_clear">清除搜索和筛选</string>
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
     <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
+    <string name="connect_where_page">你将在应用内显示的 %1$s 页面上登录。Trackhop 永远看不到你的密码。</string>
+    <string name="connect_session">Trackhop 会把该会话加密保存在这部手机上（Android Keystore）。它不是有限的权限：你在网站上能做的事，它都能做。</string>
+    <string name="connect_forget">你可以随时停止：点按“断开连接”会从这部手机上删除这里保存的内容。</string>
+    <string name="connect_where_plex">你的服务器信息会加密保存在这部手机上。Trackhop 与你的服务器通信，使用 Plex 登录时还会与 plex.tv 通信。</string>
+    <string name="connect_player">无需账号和密码：在下一个界面填写玩家的个人主页链接或 ID。只读取其公开成绩。</string>
+    <string name="connect_files">在这里创建的播放列表会以文件形式写入你选择的文件夹。</string>
+    <string name="connect_project">无需账号和密码：在下一个界面填写项目名称。只读取其公开页面。</string>
+    <string name="connect_own_app">无需登录：在下一个界面填写 %1$s 用户名和你自己应用的密钥，密钥会加密保存在这部手机上。只读取公开数据。</string>
+    <string name="connect_optional_password">在下一个界面填写你的 %1$s 用户名。密码可选，用于替你标记喜爱的曲目：仅用一次来获取会话，不会保存。</string>
+    <string name="connect_optional_token">在下一个界面填写你的 %1$s 用户名。用户令牌可选，用于写入你的播放列表和喜爱的曲目：它会加密保存在这部手机上。</string>
+    <string name="connect_catalogue">无需账号和密码：Trackhop 使用你设置的密钥读取 %1$s 的公开曲库，不写入任何内容。</string>
+    <string name="connect_key_stays">你可以随时点按“断开连接”停止。你设置的密钥会留在这部手机上，直到你将其移除。</string>
 </resources>
