@@ -53,7 +53,9 @@ internal fun pagesExecutor(max: Int): java.util.concurrent.ExecutorService =
  * is UTC, and a sync set for 07:30 would run at another hour than the person meant.
  */
 internal fun serverClock(now: java.time.ZonedDateTime = java.time.ZonedDateTime.now()): String =
-    "The server's time: ${now.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))} (${now.zone.id})" +
+    // The iPhone has its own clock on the screen, and lets no app start by itself.
+    if (Auth.appRedirect != null) "On an iPhone a schedule runs only while Trackhop is open: a sync that is due starts when you open it."
+    else "The server's time: ${now.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))} (${now.zone.id})" +
         if (now.offset.totalSeconds == 0 && now.zone.normalized() is java.time.ZoneOffset) ". Another zone? Set TZ in the container (docs: Docker › Settings)." else ""
 
 internal const val NOT_ALLOWED = """<div class="card"><p>This is not turned on for you on this server: ask its admin, on the Users page.</p><p><a href="/">Back</a></p></div>"""
@@ -666,7 +668,7 @@ class Web(
 
     /** The timing fields of a sync's form: how often, at what time, on which days (sync/Timing). */
     internal fun timingFields(job: SyncJob?): String {
-        val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: 1440
+        val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: if (Auth.appRedirect != null) 0 else 1440
         val steps = com.xlollx.songport.sync.Timing.STEPS.joinToString("") { m ->
             """<option value="$m"${if (m == current) " selected" else ""}>${h(com.xlollx.songport.sync.Timing.stepName(m))}</option>"""
         }
@@ -1745,7 +1747,7 @@ ${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${p
         val warning = conflictWarning(job)
         env.store.upsertJob(job)
         env.store.job(job.id)?.let { settlePair(null, it) }
-        redirect(r.ex, "/syncs/${q(job.id)}?ok=${q("Sync created. Run it now, or let the schedule start it." + (warning?.let { " $it" } ?: ""))}")
+        redirect(r.ex, "/syncs/${q(job.id)}?ok=${q("Sync created. ${PhoneSettings.runIt()}" + (warning?.let { " $it" } ?: ""))}")
     }
 
     /** A sync that repeats another, or shares its target with one that mirrors removals: said once, saved all the same. */

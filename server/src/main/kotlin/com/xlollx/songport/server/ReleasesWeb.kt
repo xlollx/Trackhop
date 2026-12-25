@@ -56,7 +56,7 @@ internal fun Web.releasesTool(r: Web.Req) {
             )
             env.store.upsertJob(job)
             env.log("releases", "weekly sync ${job.name} to ${dst.label(env)}")
-            return redirect(r.ex, "/syncs/${q(job.id)}?ok=${q("Sync created: every week it adds what these artists release to a new playlist on ${dst.label(env)}. Run it now, or let the schedule start it.")}")
+            return redirect(r.ex, "/syncs/${q(job.id)}?ok=${q("Sync created: every week it adds what these artists release to a new playlist on ${dst.label(env)}. ${PhoneSettings.runIt()}")}")
         }
         // Now: the tracks of the releases, as a File playlist that "Send to a service" takes anywhere.
         "file" -> {

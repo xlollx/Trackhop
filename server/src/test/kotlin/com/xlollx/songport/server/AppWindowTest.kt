@@ -69,6 +69,16 @@ class AppWindowTest {
         assertFalse(get("/settings", cookie).body().contains("This iPhone"))
     }
 
+    /** With the app closed no schedule runs: a new sync starts by hand unless the person asks for more, and the page says why. */
+    @Test fun aNewSyncIsStartedByHand() {
+        val web = Web(env, Runner(env), auth, null, "test", Html.Edition.DESKTOP)
+        assertTrue(web.timingFields(null).contains("""<option value="0" selected>"""))
+        assertTrue(web.timingFields(null).contains("only while Trackhop is open"))
+        Auth.appRedirect = null
+        assertTrue(web.timingFields(null).contains("""<option value="1440" selected>"""))
+        assertTrue(web.timingFields(null).contains("The server's time: "))
+    }
+
     @Test fun whatOnlyAnotherDeviceCouldUseIsNotOffered() {
         val cookie = window()
         val tools = get("/tools", cookie).body()

@@ -9,6 +9,9 @@ object PhoneSettings {
     /** What Trackhop runs on, in the pages' words. */
     internal fun device(): String = if (Auth.appRedirect != null) "this iPhone" else "this computer"
 
+    /** What a sync just made waits for: on an iPhone no schedule starts it with the app closed. */
+    internal fun runIt(): String = if (Auth.appRedirect != null) "Run it now." else "Run it now, or let the schedule start it."
+
     /** The theme of the pages, which the app's own windows follow. */
     fun theme(env: ServerEnv): String = Theme.of(env)
 
