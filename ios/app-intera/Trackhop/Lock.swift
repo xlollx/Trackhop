@@ -41,16 +41,17 @@ final class Lock: ObservableObject {
 /// The door over the pages: nothing behind it is seen, nor read aloud by VoiceOver.
 struct Locked: ViewModifier {
     @ObservedObject var lock: Lock
+    @Environment(\.look) private var look
     private var shut: Bool { lock.closed || lock.covered }
     func body(content: Content) -> some View {
         content.accessibilityHidden(shut).overlay {
             if shut {
                 ZStack {
-                    Color(uiColor: .systemBackground).ignoresSafeArea()
+                    look.ground.ignoresSafeArea()
                     if lock.closed {
                         VStack(spacing: 16) {
-                            Image(systemName: "lock.fill").font(.largeTitle).accessibilityHidden(true)
-                            Button("Unlock Trackhop") { lock.ask() }.buttonStyle(.borderedProminent)
+                            Image(systemName: "lock.fill").font(.largeTitle).foregroundColor(look.ink).accessibilityHidden(true)
+                            Button("Unlock Trackhop") { lock.ask() }.buttonStyle(PageButton())
                         }
                     }
                 }

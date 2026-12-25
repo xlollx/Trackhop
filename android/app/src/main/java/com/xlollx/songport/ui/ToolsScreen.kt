@@ -168,7 +168,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, openRecipe: String? = null, onRecipeOpened: () -> Unit = {}, openFinder: Track? = null, onFinderOpened: () -> Unit = {}, onReplaceGone: (MusicProvider, playlistId: String) -> Unit = { _, _ -> }, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}, openNews: Boolean = false, onNewsOpened: () -> Unit = {}, onNewSync: (com.xlollx.songport.model.SyncJob.() -> com.xlollx.songport.model.SyncJob) -> Unit = {}) {
+fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, openRecipe: String? = null, onRecipeOpened: () -> Unit = {}, openFinder: Track? = null, onFinderOpened: () -> Unit = {}, onReplaceGone: (MusicProvider, playlistId: String) -> Unit = { _, _ -> }, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}, openNews: Boolean = false, onNewsOpened: () -> Unit = {}, onNewSync: (com.xlollx.songport.model.SyncJob.() -> com.xlollx.songport.model.SyncJob) -> Unit = {}) {
     val ctx = LocalContext.current
     val storeData = remember { com.xlollx.songport.data.Store.get(ctx) }.state.collectAsState().value
     // Not at every recomposition: asking each connector reads the Keystore (or calls the plugin, on the stores' builds).
@@ -237,7 +237,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
     val listScroll = rememberScrollState()
 
     val current = open
-    fun close() { open = null }
+    fun close() { open = null; onLeft() }
     // "Export the songs not found" (#73), from its row in the list: composed even when closed, for the file pickers' answers.
     var exporting by rememberSaveable { mutableStateOf(false) }
     val notFound = remember(storeData.jobs, storeData.reports) { notFoundCount(storeData) }

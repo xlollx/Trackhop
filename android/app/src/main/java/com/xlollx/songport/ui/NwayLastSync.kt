@@ -40,13 +40,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,12 +76,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
+import com.xlollx.songport.model.KeptOutSong
 import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.shared.KeptOut
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayChanges
 import com.xlollx.songport.shared.NwayHistory
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /*
@@ -342,7 +350,17 @@ internal fun GroupRunChips(batches: List<List<SyncReport>>, members: List<Nway.M
 // ------------------------------------------------------------------ the sheets
 
 /** A titled list of songs in a sheet; [total] when more were counted than named. */
-private class Songs(val title: String, val tint: Color, val lines: List<String>, val total: Int, val notes: List<String> = emptyList())
+private class Songs(
+    val title: String, val tint: Color, val lines: List<String>, val total: Int, val notes: List<String> = emptyList(),
+    /** For the songs an earlier choice keeps out, those songs: each with that choice and the way back. */
+    val kept: List<KeptOutSong> = emptyList(),
+)
+
+/** What the sheet can do with the songs kept out: those the choice [still] keeps out (null until read), and [letIn] by the song's id. */
+private class LetIn(val service: String, val still: Set<String>?, val letIn: (String) -> Unit)
+
+/** How many songs of a list show at first: a longer one opens whole with "Show all". */
+private const val LIST_FIRST = 20
 
 @Composable
 private fun songsOf(p: NwayHistory.Part): List<Songs> {
@@ -355,20 +373,26 @@ private fun songsOf(p: NwayHistory.Part): List<Songs> {
         if (p.waiting.isNotEmpty()) Songs(stringResource(R.string.pill_not_added, p.waiting.size), plain, p.waiting, p.waiting.size) else null,
         // The songs themselves are in the preview: here, that they wait and why.
         if (p.held > 0 || p.heldWhy.isNotEmpty()) Songs(stringResource(R.string.pill_held_back) + if (p.held > 0) ": ${p.held}" else "", plain, emptyList(), 0, p.heldWhy) else null,
-        if (p.keptOut > 0) Songs(keptOutWords(p.keptOut), plain, emptyList(), 0) else null,
+        if (p.keptOut > 0) Songs(keptOutWords(p.keptOut), plain, p.keptOutSongs.map { it.track.toString() }, p.keptOut, kept = p.keptOutSongs) else null,
         if (p.notes.isNotEmpty()) Songs(stringResource(R.string.log_notes_title), plain, emptyList(), 0, p.notes) else null,
     )
 }
 
-private fun LazyListScope.songs(sections: List<Songs>, error: String?, quiet: Boolean) {
+private fun LazyListScope.songs(sections: List<Songs>, error: String?, quiet: Boolean, whole: Set<String>, run: String, back: LetIn? = null, onWhole: (String) -> Unit) {
     if (error != null) item { Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
     if (quiet) item { Text(stringResource(R.string.nway_last_nothing), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp)) }
     for (s in sections) {
         item { Text(s.title, style = MaterialTheme.typography.titleSmall, color = s.tint, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp).semantics { heading() }) }
-        items(s.lines.size) { i -> Text(s.lines[i], style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 3.dp)) }
+        val key = run + "|" + s.title
+        val shown = if (s.lines.size <= LIST_FIRST || key in whole) s.lines.size else LIST_FIRST
+        if (back != null && s.kept.isNotEmpty()) item { Text(stringResource(R.string.kept_out_note, back.service), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp)) }
+        items(shown) { i -> if (s.kept.isNotEmpty()) KeptOutRow(s.kept[i], back) else Text(s.lines[i], style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 3.dp)) }
+        if (shown < s.lines.size) item {
+            TextButton(onClick = { onWhole(key) }, modifier = Modifier.heightIn(min = 48.dp).testTag(NWAY_SHOW_ALL_TAG), contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.chooser_show_all, s.lines.size)) }
+        }
         items(s.notes.size) { i -> Text(s.notes[i], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         // A run from before the lists were kept has its number alone; a long one names its first songs.
-        if (s.total > s.lines.size) item {
+        if (s.total > s.lines.size && shown == s.lines.size) item {
             Text(
                 if (s.lines.isEmpty()) stringResource(R.string.stat_list_unavailable) else stringResource(R.string.stat_list_more, s.total - s.lines.size),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -377,6 +401,35 @@ private fun LazyListScope.songs(sections: List<Songs>, error: String?, quiet: Bo
     }
 }
 
+/** A song an earlier choice keeps out: its name, that choice in the app's words, and the way back while the choice stands ([back]: the last run's list). */
+@Composable
+private fun KeptOutRow(k: KeptOutSong, back: LetIn?) {
+    val out = back?.still?.let { k.track.id in it }
+    val large = LocalDensity.current.fontScale > 1.3f
+    val act: @Composable () -> Unit = {
+        val again = stringResource(R.string.kept_out_let_in)
+        TextButton(onClick = { back?.letIn?.invoke(k.track.id) }, modifier = Modifier.heightIn(min = 48.dp).testTag(NWAY_LET_IN_TAG).semantics { contentDescription = again + ": " + k.track }) { Text(again) }
+    }
+    Column(Modifier.testTag(NWAY_KEPT_OUT_TAG)) {
+        Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(k.track.toString(), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    if (out == false) stringResource(R.string.kept_out_done) else k.service?.let { stringResource(R.string.kept_out_from, nwayService(it)) } ?: stringResource(R.string.saved_matches_tag_ignored),
+                    style = MaterialTheme.typography.bodySmall, color = if (out == false) addedTint() else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (out == true && !large) act()
+        }
+        if (out == true && large) act()
+    }
+}
+
+/** For the UI tests: a song kept out, its way back, and the rest of a long list. */
+internal const val NWAY_KEPT_OUT_TAG = "nway-kept-out"
+internal const val NWAY_LET_IN_TAG = "nway-let-in"
+internal const val NWAY_SHOW_ALL_TAG = "nway-show-all"
+
 /** For the UI tests: the sheet of a service, and an earlier run in it. */
 internal const val NWAY_LAST_SHEET_TAG = "nway-last-sheet"
 internal const val NWAY_LAST_BEFORE_TAG = "nway-last-before"
@@ -384,9 +437,22 @@ internal const val NWAY_LAST_BEFORE_TAG = "nway-last-before"
 /** "What the last sync did here": the songs added to and removed from [m]'s playlist, those not found or waiting, and the runs before, each opening the same way. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun NwayLastSheet(m: Nway.Member, parts: List<NwayHistory.Part>, onDismiss: () -> Unit) {
+internal fun NwayLastSheet(
+    m: Nway.Member, parts: List<NwayHistory.Part>,
+    /** Opened for the songs kept out: their list comes first. */
+    keptOutFirst: Boolean = false, onDismiss: () -> Unit,
+) {
     val ctx = LocalContext.current
-    val listed = parts.map { songsOf(it) }
+    val scope = rememberCoroutineScope()
+    val data by Store.get(ctx).state.collectAsState()
+    val listed = parts.map { songsOf(it) }.mapIndexed { i, l -> if (i == 0 && keptOutFirst) l.sortedBy { it.kept.isEmpty() } else l }
+    val last = parts.firstOrNull()
+    // Read again as the choices change, here or elsewhere.
+    val still by produceState<Set<String>?>(null, last?.id, data.ignoredTracks, data.jobs, data.matchCache) {
+        value = if (last == null || last.keptOutSongs.isEmpty()) null else withContext(Dispatchers.Default) { KeptOut.still(ctx.env, m, last.keptOutSongs.map { it.track.id }) }
+    }
+    val back = LetIn(nwayService(m.playlist.provider), still) { id -> scope.launch(Dispatchers.Default) { KeptOut.letIn(ctx.env, m, id) } }
+    var whole by rememberSaveable(stateSaver = listSaver<Set<String>, String>({ it.toList() }, { it.toSet() })) { mutableStateOf(emptySet()) }
     fun error(p: NwayHistory.Part) = p.failed?.let { userText(ctx, it.error) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -405,7 +471,7 @@ internal fun NwayLastSheet(m: Nway.Member, parts: List<NwayHistory.Part>, onDism
                     }
                 }
             }
-            parts.firstOrNull()?.let { songs(listed.first(), error(it), it.quiet) }
+            last?.let { songs(listed.first(), error(it), it.quiet, whole, it.id, back) { k -> whole = whole + k } }
             if (parts.size > 1) item {
                 Text(stringResource(R.string.nway_last_before), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp).semantics { heading() })
             }
@@ -427,7 +493,7 @@ internal fun NwayLastSheet(m: Nway.Member, parts: List<NwayHistory.Part>, onDism
                         Icon(if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (isOpen) songs(listed[i], error(p), p.quiet)
+                if (isOpen) songs(listed[i], error(p), p.quiet, whole, p.id) { k -> whole = whole + k }
             }
         }
     }

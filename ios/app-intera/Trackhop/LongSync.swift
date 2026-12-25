@@ -165,61 +165,66 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
 /// Under the pages while a long sync is at work: how far it is, how long it takes, and what happens to the screen.
 struct SyncStrip: View {
     @ObservedObject var long: LongSync
+    @Environment(\.look) private var look
     var body: some View {
         if let c = long.count {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(c.done.formatted()) of \(c.total.formatted())").font(.subheadline.weight(.semibold)).monospacedDigit()
-                        if c.left > 0 { Text("about \(LongSync.about(c.left)) left").font(.footnote).foregroundColor(.secondary) }
+                        Text("\(c.done.formatted()) of \(c.total.formatted())").font(.callout.weight(.semibold)).monospacedDigit()
+                        if c.left > 0 { Text("about \(LongSync.about(c.left)) left").font(.footnote).foregroundColor(look.faint) }
                     }
                     Spacer()
-                    Button { long.asks = true } label: { Label(!long.keeps ? "Stops when I leave" : long.tired ? "Screen may turn off" : "Screen stays on", systemImage: !long.keeps ? "pause.circle" : long.tired ? "moon" : "sun.max").font(.footnote.weight(.semibold)) }
-                        .buttonStyle(.bordered)
+                    Button { long.asks = true } label: { Label(!long.keeps ? "Stops when I leave" : long.tired ? "Screen may turn off" : "Screen stays on", systemImage: !long.keeps ? "pause.circle" : long.tired ? "moon" : "sun.max").font(.footnote.weight(.semibold)) }.buttonStyle(PageButton(soft: true))
                 }
+                GeometryReader { g in
+                    Capsule().fill(look.line).overlay(alignment: .leading) { Capsule().fill(look.accent).frame(width: g.size.width * CGFloat(c.done) / CGFloat(max(c.total, 1))) }
+                }.frame(height: 4).accessibilityHidden(true)
                 Text(long.note ?? (long.keeps ? "Leave Trackhop open. The screen will turn black soon: that is how it should be." : "Outside the app iOS gives half a minute. When you come back it goes on from where it was."))
-                    .font(.footnote).foregroundColor(.secondary)
+                    .font(.footnote).foregroundColor(look.faint)
             }
-            .padding(.horizontal, 16).padding(.vertical, 10)
+            .foregroundColor(look.ink)
+            .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.bar)
+            .background(TopRound(radius: look.card).fill(look.surface).ignoresSafeArea(edges: .bottom))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("long sync")
         }
     }
 }
 
-/// Asked once a sync turns out to be long.
+/// Asked once a sync turns out to be long: in a sheet whose rows are those of "New sync".
 struct LongQuestion: View {
     @ObservedObject var long: LongSync
     let choose: (_ keep: Bool, _ remember: Bool) -> Void
     @State private var remember = true
+    @Environment(\.look) private var look
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if let c = long.count {
-                    if c.left > 0 { Text("This will take about \(LongSync.about(c.left))").font(.title2.weight(.bold)) }
-                    Text("\((c.total - c.done).formatted()) songs to go on \(c.service), one every \(c.pace.formatted(.number.precision(.fractionLength(0...1)))) seconds or so.").foregroundColor(.secondary)
-                }
-                option("Keep the screen on", "The sure way. Leave Trackhop open: the screen turns black and uses little. Best on the charger.", "sun.max") { choose(true, remember) }
-                option("I'll stop when I leave", "Outside the app iOS gives half a minute. When you come back you go on from where you were.", "pause.circle") { choose(false, remember) }
-                Toggle("Do this for every long sync", isOn: $remember)
-                Text("Either way, nothing is ever added twice.").font(.footnote).foregroundColor(.secondary)
-            }.padding(20)
-        }
+        VStack(alignment: .leading, spacing: 0) {
+            if let c = long.count {
+                if c.left > 0 { Text("This will take about \(LongSync.about(c.left))").font(.title2.weight(.semibold)).padding(.horizontal, 16) }
+                Text("\((c.total - c.done).formatted()) songs to go on \(c.service), one every \(c.pace.formatted(.number.precision(.fractionLength(0...1)))) seconds or so.")
+                    .font(.subheadline).foregroundColor(look.faint).padding(.horizontal, 16).padding(.vertical, 8)
+            }
+            option("Keep the screen on", "The sure way. Leave Trackhop open: the screen turns black and uses little. Best on the charger.", "sun.max") { choose(true, remember) }
+            option("I'll stop when I leave", "Outside the app iOS gives half a minute. When you come back you go on from where you were.", "pause.fill") { choose(false, remember) }
+            Toggle("Do this for every long sync", isOn: $remember).font(.callout).tint(look.on).padding(.horizontal, 16).padding(.vertical, 12)
+            Text("Either way, nothing is ever added twice.").font(.footnote).foregroundColor(look.faint).padding(.horizontal, 16)
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func option(_ title: LocalizedStringKey, _ text: LocalizedStringKey, _ picture: String, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: picture).font(.title3).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.headline)
-                    Text(text).font(.subheadline).foregroundColor(.secondary)
+            HStack(spacing: 16) {
+                Image(systemName: picture).font(.system(size: 18)).foregroundColor(look.onDisc).frame(width: 40, height: 40).background(Circle().fill(look.disc)).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.callout.weight(.medium))
+                    Text(text).font(.footnote).foregroundColor(look.faint)
                 }.multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-            }.padding(14).background(Color(uiColor: .secondarySystemBackground)).clipShape(RoundedRectangle(cornerRadius: 14))
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundColor(look.faint).accessibilityHidden(true)
+            }.padding(.horizontal, 16).padding(.vertical, 10).frame(minHeight: 56).contentShape(Rectangle())
         }.buttonStyle(.plain)
     }
 }

@@ -189,6 +189,8 @@ fun DiscoverScreen(
     compareLinks: Pair<String, String>? = null,
     onCompareClosed: () -> Unit = {},
     onSubpage: (Boolean) -> Unit = {},
+    /** A card's page closed by its arrow or by Back. */
+    onLeft: () -> Unit = {},
     onGoToAccounts: () -> Unit = {},
     onBackup: () -> Unit = {},
     onNewSyncFromFile: (name: String, fileId: String) -> Unit = { _, _ -> },
@@ -220,7 +222,7 @@ fun DiscoverScreen(
     // Two playlist links shared together open the comparison straight away.
     LaunchedEffect(compareLinks) { if (compareLinks != null) open = DiscoverCard.COMPAT }
     val current = open
-    fun close() { if (open == DiscoverCard.COMPAT) onCompareClosed(); open = null }
+    fun close() { if (open == DiscoverCard.COMPAT) onCompareClosed(); open = null; onLeft() }
     LaunchedEffect(homeRequests) { if (homeRequests > 0 && open != null) { close(); listState.scrollToItem(0) } }
     DisposableEffect(current != null) {
         onSubpage(current != null)

@@ -327,6 +327,8 @@ object Api {
             put("rejectedTracks", buildJsonArray { r.unmatchedTracks.filter { it.id in r.rejected }.forEach { t -> add(buildJsonObject { put("track", trackRef(t)); put("reason", r.rejected[t.id].orEmpty()) }) } })
             put("addedTracks", buildJsonArray { r.addedTracks.forEach { add(trackRef(it)) } })
             put("removedTracks", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
+            // Left out because the person ignored them before; "service": from which playlist of a multi sync, when not this sync's own source.
+            put("keptOutTracks", buildJsonArray { r.keptOut.forEach { k -> add(buildJsonObject { put("track", trackRef(k.track)); put("service", k.service?.let { JsonPrimitive(it) } ?: JsonNull) }) } })
             put("toCheckTracks", buildJsonArray { r.reviewTracks.forEach { m -> add(buildJsonObject { put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score) }) } })
             // What the run had to say along the way (the page's grey lines under a run).
             put("notes", buildJsonArray { r.notes.forEach { add(it) } })

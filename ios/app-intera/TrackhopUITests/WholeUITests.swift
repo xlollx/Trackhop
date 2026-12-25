@@ -32,7 +32,7 @@ final class WholeUITests: XCTestCase {
     /// The service's own page in the system's window, and back in the app with the account's name.
     func test1SignInToTidal() {
         shot("01-home")
-        link("Services")
+        place("Services")
         link("Add connector")
         shot("02-services")
         link("TIDAL", part: true)
@@ -57,7 +57,8 @@ final class WholeUITests: XCTestCase {
     }
 
     func test2Playlists() {
-        link("Playlists")
+        place("Services")
+        link("Playlists", part: true)
         link("TIDAL")
         shot("07-playlists")
         link("Road trip", part: true)
@@ -67,7 +68,7 @@ final class WholeUITests: XCTestCase {
 
     /// A tool of Android the small alpha has not: the songs a playlist has twice, found and taken away.
     func test3Duplicates() {
-        link("Tools")
+        place("Tools")
         shot("09-tools")
         link("Duplicates", part: true)
         shot("10-duplicates")
@@ -78,6 +79,7 @@ final class WholeUITests: XCTestCase {
     func test4InItalianAndDark() {
         app.terminate()
         open(language: "it")
+        place("Syncs")
         shot("12-italian")
     }
 
@@ -86,14 +88,14 @@ final class WholeUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         sleep(20)
         app.activate()
-        link("Tools")
+        place("Tools")
         XCTAssert(web.links["Settings"].waitForExistence(timeout: 20))
         shot("13-back")
     }
 
     /// A service without a sign-in for apps: its own site in a window of the app, whose cookies (HttpOnly too) sign it in.
     func test6SignInOnTheSite() {
-        link("Services")
+        place("Services")
         link("Add connector")
         // The list shows a few of each kind: looked for by name, with the keyboard.
         let find = web.searchFields.firstMatch
@@ -117,7 +119,7 @@ final class WholeUITests: XCTestCase {
 
     /// Ended by iOS while in the background (as it does with any app it needs the memory of): the same page again, not the first one.
     func test7EndedAndBack() {
-        link("Tools")
+        place("Tools")
         link("Library scan", part: true)
         let title = web.staticTexts["Library scan"].firstMatch
         XCTAssert(title.waitForExistence(timeout: 20))
@@ -126,7 +128,7 @@ final class WholeUITests: XCTestCase {
         app.terminate()
         app.launch()
         XCTAssert(title.waitForExistence(timeout: 60), "not on the page it was on")
-        XCTAssert(web.links["Settings"].firstMatch.exists)
+        XCTAssert(web.links["‹ Back"].firstMatch.exists)
         shot("18-ended-and-back")
     }
 
@@ -136,15 +138,15 @@ final class WholeUITests: XCTestCase {
             app.terminate()
             open(language: "en", more: ["-UIPreferredContentSizeCategoryName", size])
             shot(name)
-            link("Services")
+            place("Services")
             shot(name + "-services")
         }
     }
 
     /// What Apple's own check of accessibility finds on the main pages: written down, not a failure. Then the pages as pictures (this test alone runs on a small phone too).
     func test9LookAtThePages() throws {
-        for (page, name) in [("Syncs", "21-syncs"), ("Services", "22-services"), ("Playlists", "23-playlists"), ("Tools", "24-tools"), ("Settings", "25-settings")] {
-            if web.links[page].firstMatch.exists { link(page) }
+        for (page, name) in [("Syncs", "21-syncs"), ("Services", "22-services"), ("Discover", "23-discover"), ("Tools", "24-tools"), ("Settings", "25-settings")] {
+            place(page)
             shot(name)
             var found: [String: Int] = [:]
             guard #available(iOS 17.0, *) else { continue }
@@ -155,11 +157,15 @@ final class WholeUITests: XCTestCase {
             for (what, n) in found.sorted(by: { $0.key < $1.key }) { print("AUDIT \(name) \(n) \(what)") }
             print("AUDIT \(name) total \(found.values.reduce(0, +))")
         }
+        // The sheet of "New sync", and a form with its buttons pinned at the foot.
+        place("Syncs"); link("New sync"); shot("32-new-sync")
+        let kind = web.links.matching(NSPredicate(format: "label CONTAINS 'Classic'")).firstMatch
+        XCTAssert(kind.waitForExistence(timeout: 10), "New sync asks for no kind"); kind.tap(); sleep(2); shot("33-new-sync-form")
     }
 
     /// A list from the phone's own files (the folder Trackhop has in Files) in, and a file out to iOS's share window.
     func testFilesInAndOut() {
-        link("Tools")
+        place("Tools")
         link("File playlists", part: true)
         shot("26-files")
         // The field for a file: iOS asks where it is, then shows its own window of files.
@@ -191,6 +197,7 @@ final class WholeUITests: XCTestCase {
     func testLongSync() throws {
         try XCTSkipUnless(environment["LONG"] == "1", "only on the phone made ready for it")
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        place("Syncs")
         press("Run now")
         let asks = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'This will take about'")).firstMatch
         XCTAssert(asks.waitForExistence(timeout: 60), "no question about a long sync")
@@ -224,9 +231,10 @@ final class WholeUITests: XCTestCase {
         // Ended by iOS in the middle, without a word.
         app.terminate()
         open(language: "en")
+        place("Syncs")
         XCTAssert(text("Paused since").waitForExistence(timeout: 20), "the first page does not say it")
         shot("46-paused-since")
-        press("Go on")
+        place("Syncs"); press("Go on")
         XCTAssert(strip.waitForExistence(timeout: 60), "it does not go on after the end of the app")
         XCTAssertGreaterThanOrEqual(number(strip.label), back, "it began again from the start")
         shot("47-goes-on-again")
@@ -248,7 +256,7 @@ final class WholeUITests: XCTestCase {
             app.terminate()
             app.launchEnvironment[what] = "1"
             open(language: "en")
-            press("Go on")
+            place("Syncs"); press("Go on")
             XCTAssert(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch.waitForExistence(timeout: 60), "nothing about: \(words)")
             shot(name)
             app.launchEnvironment[what] = nil
@@ -291,7 +299,7 @@ final class WholeUITests: XCTestCase {
         lock() // As it was, for the tests that follow.
     }
     private func lock() {
-        link("Settings")
+        place("Settings")
         let box = text("Require unlock to open")
         tap(box, "the lock's box")
         // Every form of the page has its own "Save": the first one under the box is its.
@@ -303,6 +311,7 @@ final class WholeUITests: XCTestCase {
 
     /// A link to somewhere else opens over the app, which stays in front with its engine.
     func testLinkOutside() {
+        place("Settings")
         link("Source code")
         let done = app.buttons.matching(NSPredicate(format: "label IN {'Done', 'Close'}")).firstMatch
         XCTAssert(done.waitForExistence(timeout: 20), "nothing opened over the app")
@@ -315,7 +324,7 @@ final class WholeUITests: XCTestCase {
 
     /// Settings › This iPhone, and what it does at the next start. A simulator has no code: nothing to ask, and the app must open.
     func testThisIPhonesSettings() {
-        link("Settings")
+        place("Settings")
         shot("50-settings")
         XCTAssert(text("This iPhone").waitForExistence(timeout: 20))
         XCTAssert(web.descendants(matching: .any).matching(NSPredicate(format: "label == 'Long syncs' AND elementType != 48")).firstMatch.exists, "the field has not its label's name")
@@ -324,10 +333,17 @@ final class WholeUITests: XCTestCase {
     private func open(language: String, more: [String] = []) {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "it" ? "it_IT" : "en_US"] + more
         app.launch()
-        XCTAssert(web.links["Settings"].firstMatch.waitForExistence(timeout: 60), "the pages did not open")
+        // A page behind one of the five places may have no bar: the app opens where it was.
+        let there = web.links.matching(NSPredicate(format: "label IN {'Settings', '‹ Back'}")).firstMatch
+        XCTAssert(there.waitForExistence(timeout: 60), "the pages did not open")
         sleep(2) // Known to iOS before it is drawn: a picture taken at once is white.
     }
     private func text(_ part: String) -> XCUIElement { web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
+    /// One of the five places of the bar at the bottom; a page without the bar is left by its arrow, as a person would.
+    private func place(_ name: String) {
+        for _ in 0..<5 where !web.links[name].firstMatch.waitForExistence(timeout: 3) { let back = web.links["‹ Back"].firstMatch; if back.exists { back.tap(); sleep(1) } }
+        link(name)
+    }
     private func link(_ name: String, part: Bool = false) { tap(web.links.matching(NSPredicate(format: part ? "label CONTAINS %@" : "label == %@", name)).firstMatch, name) }
     private func press(_ name: String) { tap(web.buttons[name].firstMatch, name) }
     private func tap(_ e: XCUIElement, _ name: String) {

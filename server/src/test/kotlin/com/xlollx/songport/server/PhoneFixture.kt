@@ -1,0 +1,143 @@
+package com.xlollx.songport.server
+
+import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.model.MatchReview
+import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.Schedule
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.notify.NotifTarget
+import com.xlollx.songport.notify.NotifyHistory
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
+import java.io.File
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+
+/**
+ * A server with something on every page, all of it invented and in memory: four services, syncs that went well and
+ * less well, a multi sync, a song to review, notices not read, a playlist file. Nothing outside this computer is
+ * reached: every other address goes to a door that is shut. For [PhoneLookTest], and to look at the pages by hand
+ * ([main], on the port given).
+ */
+internal class PhoneFixture(data: File, port: Int = 0) : AutoCloseable {
+    private class Service(override val serviceId: String, override val displayName: String, override val brandColor: Long) : MusicProvider {
+        val lists = LinkedHashMap<String, MutableList<Track>>()
+        override val noteName = ""
+        override val requiresAuth = false
+        override fun isConfigured(ctx: Env) = true
+        override fun isConnected(ctx: Env) = true
+        override fun accountName(ctx: Env) = "someone"
+        override fun startAuth(ctx: Env) {}
+        override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
+        override fun disconnect(ctx: Env) {}
+        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size, ownedByMe = true) } }
+        override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = synchronized(lists) { lists[playlistId]?.toList() ?: throw IllegalStateException("no playlist $playlistId") }
+        override suspend fun search(ctx: Env, track: Track): List<Track> = synchronized(lists) { lists.values.flatten().filter { it.title == track.title } }
+        override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; return Playlist(name, name, 0) }
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists.getOrPut(playlistId) { ArrayList() } += tracks } }
+        override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists[playlistId]?.removeAll { t -> tracks.any { it.id == t.id } } } }
+        override val canRemoveTracks = true
+    }
+
+    private val songs = listOf("Slow Tram" to "The Paper Lanterns", "Blue Kettle" to "Mira Holt", "Harbour Lights Again" to "North Pier", "Seven Umbrellas" to "Odd Weather Club", "A Very Long Song Title That Goes On and On (Live at the Old Mill, 2019 Remaster)" to "The Unreasonably Long Band Name Orchestra", "Rooftop" to "Lena Mars", "Ghost Bicycle" to "Tin Parade", "Winter Oranges" to "Mira Holt")
+    private fun track(service: String, n: Int) = songs[n % songs.size].let { (t, a) -> Track("$service$n", t, listOf(a), "Album ${n % 3 + 1}", 200_000) }
+
+    private val oldSelector = ProxySelector.getDefault()
+    val env: ServerEnv
+    val runner: Runner
+    private val server: HttpServer
+    val base: String
+    private val client = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).followRedirects(HttpClient.Redirect.NEVER).build()
+
+    init {
+        ProxySelector.setDefault(object : ProxySelector() {
+            override fun select(uri: URI) = listOf(if (uri.host in setOf("127.0.0.1", "localhost")) Proxy.NO_PROXY else Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", 9)))
+            override fun connectFailed(uri: URI, sa: SocketAddress, e: java.io.IOException) {}
+        })
+        Features.v2 = true
+        installServerConnectors()
+        val services = listOf(Service("spotify", "Spotify", 0xFF1DB954), Service("deezer", "Deezer", 0xFFA238FF), Service("tidal", "TIDAL", 0xFF000000), Service("jellyfin", "Jellyfin", 0xFF00A4DC))
+        val names = listOf("Rainy evening", "Road songs", "Old favourites", "New this week")
+        for (s in services) names.forEachIndexed { i, name -> s.lists[name] = (0..5 + i).map { track(s.serviceId, it) }.toMutableList() }
+        Providers.testDoubles = services
+        env = ServerEnv(data, Strings.english, "http://127.0.0.1")
+        val now = 1_798_200_000_000L.coerceAtMost(System.currentTimeMillis())
+        fun ref(s: Int, name: String) = PlaylistRef(services[s].id, name, name)
+        fun sync(id: String, name: String, from: Int, to: Int, color: String?, report: SyncReport?) {
+            report?.let { env.store.addReport(it) }
+            env.store.upsertJob(SyncJob(id, name, ref(from, name), ref(to, name), Schedule.DAILY, at = "09:00", color = color, lastRunEpoch = report?.startedEpoch ?: 0, lastReportId = report?.id))
+        }
+        fun report(id: String, job: String, name: String, hoursAgo: Int) = SyncReport(id, job, name, now - hoursAgo * 3_600_000L, 42_000, sourceCount = 40, targetCount = 38)
+        sync("road", "Road songs", 0, 1, "blue", report("r1", "road", "Road songs", 2).copy(added = 4, removed = 2, unmatched = listOf(songs[4].let { "${it.second} - ${it.first}" }), unmatchedTracks = listOf(track("spotify", 4)), reviewTracks = listOf(MatchReview(track("spotify", 1), track("deezer", 2), 0.6))))
+        sync("old", "Old favourites", 1, 2, null, report("r2", "old", "Old favourites", 5).copy(added = 1))
+        sync("week", "New this week", 2, 3, "orange", report("r3", "week", "New this week", 26).copy(error = "Jellyfin did not answer: is the server on?"))
+        sync("fresh", "A playlist with a rather long name, to see where it goes", 3, 0, null, null)
+        NotifyHistory.of(env).run {
+            add("sync", "Road songs", "+4 songs, 2 removed", NotifTarget.Sync("road"))
+            add("review", "Road songs", "1 match to review", NotifTarget.Review("road", "r1"))
+            add("failed", "New this week", "Jellyfin did not answer: is the server on?", NotifTarget.Sync("week"))
+        }
+        env.log("sync", "Road songs: +4, 2 removed, 1 not found")
+        runner = Runner(env)
+        server = Web(env, runner, Auth(env), null, "test").start(port)
+        base = "http://127.0.0.1:${server.address.port}"
+        for (id in services.map { it.id } + "csv") post("/connectors/add", "service=$id")
+        File(data, "csv").mkdirs()
+        File(data, "csv/Sunday picnic.csv").writeText("title,artist\n" + songs.joinToString("\n") { "\"${it.first}\",\"${it.second}\"" } + "\n")
+        post("/multi", "src=spotify&srcPlaylist=Rainy+evening&name=Rainy+evening&target=deezer&pl.deezer=Rainy+evening&way.deezer=two_way&target=tidal&pl.tidal=Rainy+evening&way.tidal=two_way&every=1440&at=09%3A00&exactOk=yes")
+    }
+
+    fun get(path: String): HttpResponse<String> = client.send(HttpRequest.newBuilder(URI(base + path)).header("Accept", "text/html").build(), HttpResponse.BodyHandlers.ofString())
+    fun post(path: String, form: String): HttpResponse<String> = client.send(
+        HttpRequest.newBuilder(URI(base + path)).header("Origin", base).header("Accept", "text/html").header("Content-Type", "application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(form)).build(),
+        HttpResponse.BodyHandlers.ofString(),
+    )
+
+    /**
+     * Every page a person can reach by links from the five places, with one example for each kind: the names in an
+     * address (a sync's, a playlist's) are taken as one, and so are the choices after "?".
+     */
+    fun pages(limit: Int = 600): List<String> {
+        val seen = LinkedHashMap<String, String>()
+        val queue = ArrayDeque(listOf("/", "/connectors", "/discover", "/tools", "/settings", "/log", "/notifications", "/no-such-page", "/tools/no-such-tool"))
+        fun kind(u: String) = u.substringBefore('?') + u.substringAfter('?', "").split('&').map { it.substringBefore('=') }.sorted().joinToString("&", "?")
+        while (queue.isNotEmpty() && seen.size < limit) {
+            val at = queue.removeFirst()
+            if (kind(at) in seen) continue
+            val r = get(at)
+            r.headers().firstValue("Location").orElse(null)?.let { if (it.startsWith("/")) queue += it }
+            if (r.statusCode() in 300..399 || !r.headers().firstValue("Content-Type").orElse("").startsWith("text/html") || "<html" !in r.body()) { seen[kind(at)] = ""; continue }
+            seen[kind(at)] = at
+            Regex("""(?:href|formaction)="(/[^"]*)"""").findAll(r.body()).map { it.groupValues[1].substringBefore('#').replace("&amp;", "&").replace("&#39;", "'") }.filterTo(queue) { !it.startsWith("//") }
+        }
+        return seen.values.filter { it.isNotEmpty() }
+    }
+
+    override fun close() {
+        server.stop(0)
+        runner.stop()
+        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(10_000) { runner.ended() } }
+        Providers.testDoubles = emptyList()
+        Features.v2 = Features.START
+        ProxySelector.setDefault(oldSelector)
+    }
+}
+
+/** The fixture's server, left on for whoever looks at it: its folder and its port. */
+fun main(args: Array<String>) {
+    val f = PhoneFixture(File(args[0]).apply { mkdirs() }, args[1].toInt())
+    File(args[0], "pages.txt").writeText(f.pages().joinToString("\n"))
+    println(f.base)
+    Thread.currentThread().join()
+}

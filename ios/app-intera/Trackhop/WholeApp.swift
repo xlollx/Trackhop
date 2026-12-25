@@ -12,9 +12,7 @@ struct WholeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Pages(home: home)
-                .ignoresSafeArea(.container, edges: .bottom)
-                .safeAreaInset(edge: .bottom, spacing: 0) { SyncStrip(long: home.long) }
+            Pages(home: home).modifier(Foot(long: home.long))
                 .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color(uiColor: home.sky)) }
                 .background(Color(uiColor: home.ground).ignoresSafeArea())
                 .preferredColorScheme(home.theme)
@@ -22,8 +20,18 @@ struct WholeApp: App {
                 .sheet(item: $home.shared) { Share(file: $0.url) }
                 .modifier(LongScreens(home: home, long: home.long))
                 .modifier(Locked(lock: home.lock))
+                .environment(\.look, home.look)
                 .onChange(of: phase) { home.moved(to: $0) }
         }
+    }
+}
+
+/// The pages reach the lower edge of the screen and keep clear of iOS's bar by themselves; while the strip is there they end above it,
+/// with their own bar.
+struct Foot: ViewModifier {
+    @ObservedObject var long: LongSync
+    func body(content: Content) -> some View {
+        content.ignoresSafeArea(.container, edges: long.count == nil ? .bottom : []).safeAreaInset(edge: .bottom, spacing: 0) { SyncStrip(long: long) }
     }
 }
 
@@ -33,7 +41,14 @@ struct LongScreens: ViewModifier {
     @ObservedObject var long: LongSync
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: $long.asks) { LongQuestion(long: long) { keep, remember in long.choose(keep: keep, remember: remember, home.server) } }
+            .accessibilityHidden(long.asks)
+            .overlay {
+                if long.asks {
+                    BottomSheet(close: { long.asks = false }) { LongQuestion(long: long) { keep, remember in long.choose(keep: keep, remember: remember, home.server) } }
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: long.asks)
             .overlay { if long.dark { Dark(long: long) } }
             .statusBarHidden(long.dark)
     }
@@ -48,15 +63,16 @@ struct Pages: UIViewRepresentable {
 /// While the engine starts, or when it could not.
 struct Waiting: View {
     @ObservedObject var home: Home
+    @Environment(\.look) private var look
     var body: some View {
         ZStack {
-            Color(uiColor: .systemBackground).ignoresSafeArea()
+            look.ground.ignoresSafeArea()
             if case .failed(let why) = home.state {
                 VStack(spacing: 12) {
                     Text("Trackhop could not start").font(.headline)
                     Text(why).font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
-                    Button("Try again") { home.again() }.buttonStyle(.borderedProminent)
-                }.padding(32)
+                    Button("Try again") { home.again() }.buttonStyle(PageButton())
+                }.foregroundColor(look.ink).padding(32)
             } else { ProgressView() }
         }
     }

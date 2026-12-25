@@ -19,6 +19,7 @@ internal typealias InterruptedException = java.lang.InterruptedException
 internal typealias Charsets = java.nio.charset.Charsets
 /** Not Kotlin's own, which is final: four caches of the engine extend it to forget their oldest entry. */
 internal typealias LinkedHashMap<K, V> = java.util.LinkedHashMap<K, V>
+internal fun <K, V> linkedMapOf(vararg pairs: Pair<K, V>): java.util.LinkedHashMap<K, V> = java.util.LinkedHashMap<K, V>().also { m -> for ((k, v) in pairs) m[k] = v }
 internal typealias Volatile = kotlin.concurrent.Volatile
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY, AnnotationTarget.PROPERTY_GETTER)
 internal annotation class JvmStatic
