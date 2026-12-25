@@ -819,6 +819,7 @@ class MultiSyncWebTest {
         post("/multi/${g.id}/run", ""); waitRun(g.id)
         assertTrue(2 in fb.titles("Mix"))
         // A long list: twenty, then the rest.
+        env.store.putIgnored(SharedProvider.ID, (1..42).map { "k$it" }, "fb")
         env.store.updateReport(env.store.job(down.id)!!.lastReportId!!) { r -> r.copy(ignored = 42, keptOut = (1..42).map { com.xlollx.songport.model.KeptOutSong(Track("k$it", "Kept $it", listOf("Band")), "fc") }) }
         val long = get(last).body().substringAfter("id=\"kept-out\">")
         assertTrue(long, long.contains("Show all 42</summary>") && "Kept 20<" in long.substringBefore("<details>") && "Kept 21<" !in long.substringBefore("<details>") && "Kept 42<" in long)
