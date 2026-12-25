@@ -7,4 +7,8 @@
     <string name="setlists_browse">浏览 setlist.fm</string>
     <string name="setlists_browse_hint">setlist.fm 官方网站。打开一场演出，然后把它做成歌单。</string>
     <string name="setlists_browse_unread">此页面还没有歌曲。请等待加载完成，或打开一场有歌单的演出。</string>
+    <string name="plugins24_note_badge">非官方</string>
+    <string name="plugins24_unchecked">不在 Trackhop 插件列表中：它对自己的说明未经核实。</string>
+    <string name="onboarding_plugins_title">插件</string>
+    <string name="onboarding_plugins_text">插件可以添加 Trackhop 没有的内容：电台播放列表、社区列表、你自己的服务器。每个插件在做任何事之前都会先询问。你可以随时在“设置 › 网页插件”中添加。</string>
 </resources>

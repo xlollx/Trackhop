@@ -29,7 +29,7 @@ brani. Funziona sul tuo telefono o computer, così i tuoi account musicali resta
 ## Quando TuneMyMusic è la scelta migliore
 
 - Un **trasferimento rapido dal browser**, senza installare nulla.
-- Un servizio a cui Trackhop non si collega, come Yandex Music, KKBOX o Pandora.
+- Un servizio a cui Trackhop non si collega, come KKBOX o Pandora.
 
 ## Quando Trackhop fa più al caso tuo
 

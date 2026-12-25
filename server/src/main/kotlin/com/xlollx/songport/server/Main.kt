@@ -31,6 +31,7 @@ import com.xlollx.songport.providers.SpotifyProvider
 import com.xlollx.songport.providers.SubsonicProvider
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.providers.YouTubeProvider
+import com.xlollx.songport.providers.connectors
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,8 +61,17 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     if (!officialOnly) com.xlollx.songport.sync.TikTokShare.recognizer = ServerAudio.recognizer
     // Spotify's own charts in the Charts source (the Spotify (web) session; unofficial, so not in the Microsoft Store's package).
     com.xlollx.songport.providers.SpotifyCharts.reader = com.xlollx.songport.providers.SpotifyCharts.readerFor(!officialOnly) { SpotifyChartsServer }
+    // Web plugins: the Microsoft Store's package reads the store list and adds only its plugins, like the app's Play build.
+    ServerPlugins.storeRules = officialOnly
     installServerConnectorsOnly(officialOnly)
 }
+
+/**
+ * The connectors of the modules on the class path ([com.xlollx.songport.providers.ConnectorModule]),
+ * unofficial all of them. The Microsoft Store's package has no such module (packaging/msix/build.ps1).
+ */
+private fun moduleConnectors(): List<Factory> =
+    com.xlollx.songport.providers.ConnectorModule::class.java.let { java.util.ServiceLoader.load(it, it.classLoader) }.toList().connectors()
 
 private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.install(
     listOfNotNull(
@@ -102,7 +112,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         // A radio station, one connector per station (2.2): titles the station sends, so on every build.
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { com.xlollx.songport.providers.RadioProvider(it) },
-    ),
+    ) + (if (officialOnly) emptyList() else moduleConnectors()),
     singletons = listOfNotNull(
         LocalFilesProvider,
         // Apple Music's and Deezer's public charts: official feeds, so on every build.
@@ -201,6 +211,7 @@ class Launched(val env: ServerEnv, val runner: Runner, val web: Web, val version
 
     /** Once the pages are served on [port]: the scheduler, the command line's key, the first log line, the data saved on exit. */
     fun started(warnNoPassword: Boolean, port: Int = config.port) {
+        ServerCommunity.noteWhoIsHere(env)
         runner.startScheduler()
         resumePutBacks(env)
         runCatching { LocalKey.write(config.dataDir, port) }.onFailure { env.log("server", "no key for the command line: ${it.message}") }
@@ -236,6 +247,7 @@ fun launch(
     // A personal server's two addresses that both failed: each try, in the log.
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions)
+    ServerPlugins.installSources(env, edition)
     // A first start: the services the server offers are not listed until the user adds them, as in the app.
     if (!env.store.data.settings.connectorsInit) env.store.updateSettings { it.copy(connectorsInit = true) }
 

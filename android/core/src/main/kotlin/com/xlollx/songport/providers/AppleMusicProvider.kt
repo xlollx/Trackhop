@@ -53,6 +53,15 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
     override val searchesByIsrc: Boolean get() = true
     /** Only where the whole-list write is allowed ([fullListWrites]); a refusal is then reported per account. */
     override val canRemoveTracks: Boolean get() = fullListWrites
+
+    /** A catalogue playlist is Apple's; the favorites and an account whose check was refused ([checkFullListWrite]) only gain songs. Untried yet: it may. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits = when {
+        playlistId?.startsWith(CATALOG_PREFIX) == true -> PlaylistLimits(write = Why.NOT_YOURS)
+        // The web player's own way (AppleBridgeProvider) removes songs one by one: none of this is about it.
+        serviceId != SERVICE || !fullListWrites -> PlaylistLimits.NONE
+        MusicProvider.isLibrary(playlistId) -> PlaylistLimits(remove = Why.CANNOT_REMOVE)
+        else -> when (remembered(ctx)) { null -> PlaylistLimits(untried = true); WRITE_OK -> PlaylistLimits.NONE; else -> PlaylistLimits(remove = Why.REFUSED_FOR_ACCOUNT) }
+    }
     override val canRenamePlaylists: Boolean get() = false
     override val canDeletePlaylists: Boolean get() = false
     /** Library albums can be listed and added; the API has no "followed artists". */
@@ -198,10 +207,14 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
                 }
                 null -> {}
             }
-            // An Apple ID without an Apple Music subscription: 403 from the public API, or a 400 saying
-            // "User's subscription tier does not have access to privilege: CloudLibrary" from the player's.
-            if (needsUser && (resp.code == 403 || detail.contains("subscription tier", ignoreCase = true) || detail.contains("CloudLibrary")))
+            // An Apple ID without an Apple Music subscription: said in so many words ("User's subscription tier
+            // does not have access to privilege: CloudLibrary", a 400 from the player's own API).
+            if (needsUser && (detail.contains("subscription", ignoreCase = true) || detail.contains("CloudLibrary")))
                 throw ProviderException(ctx.text("apple_subscription_needed", displayName, detail))
+            // Any other 403 is "an issue with the media user token" (Apple's own words for it): a sign-in that
+            // expired or was revoked, more often than an account without the subscription. Kept until signed in again.
+            if (needsUser && resp.code == 403)
+                throw ProviderException(ctx.text("apple_signin_refused", displayName, detail), code = 403)
             throw ProviderException("$displayName API ${resp.code}: $detail")
         }
         if (resp.body.isBlank()) return kotlinx.serialization.json.JsonNull
@@ -598,7 +611,8 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
         if (!fullListWrites || MusicProvider.isLibrary(playlistId) || playlistId.startsWith(CATALOG_PREFIX)) return ids
         val state = checkFullListWrite(ctx, playlistId) ?: return ids
         if (state != WRITE_OK) return ids
-        val now = entries(ctx, playlistId)
+        // Written back without them: from a listing with a page less, that page would go too.
+        val now = com.xlollx.songport.sync.WholeList.twice(ctx, this) { entries(ctx, playlistId) }
         val keep = now.filter { it.trackId !in ids }
         if (keep.size == now.size) return emptySet()
         if (keep.isEmpty()) {

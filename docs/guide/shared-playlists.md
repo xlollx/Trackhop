@@ -113,7 +113,11 @@ say) doesn't bring it back.
 ## The group's page
 
 - **Sync now**: sends your changes and brings in everyone else's. The group's syncs also run on
-  their own, like any other sync; their cards wear a group mark.
+  their own, every 6 hours; their cards wear a group mark. From Trackhop 2.5, on an ntfy channel or a
+  Trackhop server, new songs are also looked for about once an hour and brought in when there are
+  any. So a song reaches the others within about an hour of being sent, and it is sent at the next
+  run of whoever added it, or at once with their **Sync now**. Songs taken out wait for the usual
+  run. A sync you set to run less often, or at a time of day, is left as you chose.
 - **Invite**: the QR code and the link, to add someone else.
 - **Members**: who is in the group, on which service, and their role. The creator changes roles
   here.

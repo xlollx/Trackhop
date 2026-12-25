@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -18,8 +18,8 @@
 </head>
 <body>
 <h1>Apple Music</h1>
-<p id="msg">Caricamento…</p>
-<button id="go" hidden>Accedi con Apple Music</button>
+<p id="msg"></p>
+<button id="go" hidden></button>
 <p id="err"></p>
 
 <!-- MusicKit JS: l'unico modo per ottenere il "music user token" senza un backend. -->
@@ -28,10 +28,19 @@
   var msg = document.getElementById('msg');
   var err = document.getElementById('err');
   var go = document.getElementById('go');
+  // The app's own words, in the app's language (AppleAuthActivity.pageTexts): none are written here.
+  var words = JSON.parse(Bridge.texts());
+  document.documentElement.lang = words.lang;
+  msg.textContent = words.loading;
+  go.textContent = words.signIn;
+  // Until MusicKit is there, trying again is loading the page again.
+  go.onclick = function () { location.reload(); };
 
   function fail(e) {
-    err.textContent = String((e && e.message) || e || 'errore sconosciuto');
-    msg.textContent = 'Accesso non riuscito.';
+    // The first % of the app's sentence is where the reason goes.
+    var parts = words.failed.split('%');
+    err.textContent = parts.shift() + String((e && e.message) || e || 'MusicKit') + parts.join('%');
+    msg.textContent = '';
     go.hidden = false;
     if (window.Bridge && Bridge.onError) Bridge.onError(err.textContent);
   }
@@ -42,7 +51,6 @@
       developerToken: params.get('dt'),
       app: { name: 'Trackhop', build: params.get('v') || '1.0' }
     }).then(function () {
-      msg.textContent = 'Tocca per accedere e autorizzare l’app.';
       go.hidden = false;
       go.onclick = authorize;
       authorize();
@@ -51,18 +59,18 @@
 
   function authorize() {
     err.textContent = '';
-    msg.textContent = 'Autorizzazione in corso…';
+    msg.textContent = words.connecting;
     try {
       MusicKit.getInstance().authorize().then(function (token) {
-        if (token) { msg.textContent = 'Fatto.'; Bridge.onToken(token); }
-        else fail('token vuoto');
+        if (token) Bridge.onToken(token);
+        else fail('MusicKit: empty token');
       }).catch(fail);
     } catch (e) { fail(e); }
   }
 
   // Se MusicKit non si carica (rete, CDN bloccato) lo diciamo invece di restare in attesa.
   setTimeout(function () {
-    if (typeof MusicKit === 'undefined') fail('MusicKit JS non raggiungibile');
+    if (typeof MusicKit === 'undefined') fail(words.unreachable);
   }, 15000);
 </script>
 </body>

@@ -1,6 +1,10 @@
 package com.xlollx.songport.data
 
+import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.Providers
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -73,12 +77,18 @@ object EncryptedBackup {
     data class WebSessions(val platform: String, val data: String, val accounts: List<String> = emptyList())
 
     /** What the plain file leaves out. */
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Secrets(
         val vault: Map<String, Tokens> = emptyMap(),
         val clientSecrets: Map<String, String> = emptyMap(),
         val web: WebSessions? = null,
-    )
+        /** The web plugins' keys, beside the vault: an older version would take an entry of the vault for a sign-in. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val pluginKeys: Map<String, com.xlollx.songport.plugins.SavedKey>? = null,
+    ) {
+        /** How many sign-ins it holds, the web ones apart. */
+        val count: Int get() = vault.size + clientSecrets.size + pluginKeys.orEmpty().size
+    }
 
     /** The file opened: [plain] reads as a plain `.trackhop` file ([ConfigBackup.read], the channels...). */
     class Opened(val plain: String, val secrets: Secrets)
@@ -109,7 +119,9 @@ object EncryptedBackup {
     /** [text] is an encrypted backup (whatever its version). Never throws. */
     fun isEncrypted(text: String): Boolean {
         if (!text.contains(FORMAT)) return false
-        return runCatching { Json.parseToJsonElement(text.removePrefix("﻿")).jsonObject["format"]?.jsonPrimitive?.contentOrNull == FORMAT }.getOrDefault(false)
+        return runCatching { Json.parseToJsonElement(text.removePrefix("﻿")).jsonObject["format"]?.jsonPrimitive?.contentOrNull == FORMAT }
+            // Too large to look into: its first lines tell, as this and every version so far wrote them.
+            .getOrElse { it is OutOfMemoryError && text.take(200).contains(FORMAT) }
     }
 
     // ------------------------------------------------------------------ the envelope
@@ -139,9 +151,8 @@ object EncryptedBackup {
      * was changed), and an [IllegalArgumentException] with a readable message when it is not one.
      */
     fun open(text: String, password: CharArray): String {
-        val e = runCatching { json.decodeFromString(Envelope.serializer(), text.removePrefix("﻿")) }
-            .getOrElse { throw IllegalArgumentException("Not a Trackhop configuration file.") }
-        require(e.format == FORMAT) { "Not a Trackhop configuration file." }
+        val e = runCatching { json.decodeFromString(Envelope.serializer(), text.removePrefix("﻿")) }.getOrElse { throw ConfigBackup.unreadable(text, it) }
+        if (e.format != FORMAT) throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_OURS)
         if (e.version > VERSION) throw Newer("This file comes from a newer Trackhop: update this one first.")
         if (!(e.cipher == CIPHER && e.kdf.name == KDF && e.kdf.keyBits == KEY_BITS && e.kdf.iterations in MIN_ITERATIONS..MAX_ITERATIONS)) throw Newer("This encrypted file uses settings this Trackhop does not know.")
         val b64 = Base64.getDecoder()
@@ -151,9 +162,9 @@ object EncryptedBackup {
         try {
             salt = b64.decode(e.salt); nonce = b64.decode(e.nonce); sealed = b64.decode(e.ciphertext)
         } catch (x: IllegalArgumentException) {
-            throw IllegalArgumentException("Not a Trackhop configuration file.")
+            throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_WHOLE)
         }
-        require(salt.size >= SALT_BYTES && nonce.size == NONCE_BYTES && sealed.size > TAG_BITS / 8) { "Not a Trackhop configuration file." }
+        if (!(salt.size >= SALT_BYTES && nonce.size == NONCE_BYTES && sealed.size > TAG_BITS / 8)) throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_WHOLE)
         val key = derive(password, salt, e.kdf.iterations)
         val plain = try {
             Cipher.getInstance("AES/GCM/NoPadding").run {
@@ -194,9 +205,10 @@ object EncryptedBackup {
     }
 
     /** [text] opened with [password]: the plain backup and its secrets. Throws as [open] does. */
-    fun unwrap(text: String, password: CharArray): Opened {
-        val inner = open(text, password)
-        val o = runCatching { Json.parseToJsonElement(inner).jsonObject }.getOrElse { throw IllegalArgumentException("Not a Trackhop configuration file.") }
+    fun unwrap(text: String, password: CharArray): Opened = try { opened(open(text, password)) } catch (e: OutOfMemoryError) { throw ConfigBackup.unreadable("", e) }
+
+    private fun opened(inner: String): Opened {
+        val o = runCatching { Json.parseToJsonElement(inner).jsonObject }.getOrElse { throw ConfigBackup.unreadable(inner, it) }
         val secrets = o["secrets"]?.let { runCatching { json.decodeFromJsonElement(Secrets.serializer(), it) }.getOrNull() } ?: Secrets()
         return Opened(JsonObject(o - "secrets").toString(), secrets)
     }
@@ -206,18 +218,26 @@ object EncryptedBackup {
     /** An entry with nothing in it (a notification channel's secrets not entered yet): not a sign-in to keep. */
     private fun blank(t: Tokens?): Boolean = t == null || (t.accessToken.isBlank() && t.refreshToken.isNullOrBlank() && t.extra.values.all { it.isBlank() })
 
-    /** Vault entries that never travel: a shared playlist's key is this device's own (its group stays here too). */
-    private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey(""))
+    /**
+     * Vault entries that never travel: a shared playlist's key is this device's own (its group stays
+     * here too), and a web plugin's key goes with its address ([Secrets.pluginKeys]).
+     */
+    private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey("")) ||
+        id.startsWith(com.xlollx.songport.plugins.PluginStore.vaultId(""))
 
     /**
      * This Trackhop's secrets: the vault (without what [isWeb] says is a web sign-in, and without the
      * shared playlists' keys), the client secrets, and [web].
      */
     fun collect(env: Env, web: WebSessions? = null, isWeb: (String) -> Boolean = { false }): Secrets {
-        val vault = env.tokens.ids().filterNot { local(it) || isWeb(it) }.sorted()
-            .mapNotNull { id -> env.tokens.get(id)?.let { id to it } }.toMap()
-        return Secrets(vault, env.store.data.settings.clientSecrets.filterValues { it.isNotBlank() }, web)
+        // The notification channels' secrets by their own way: a server does not keep them in its vault.
+        val vault = env.tokens.ids().filterNot { local(it) || isWeb(it) || Notify.isSecrets(it) }.sorted()
+            .mapNotNull { id -> env.tokens.get(id)?.let { id to it } }.toMap() + Notify.secrets(env)
+        return Secrets(vault, env.store.data.settings.clientSecrets.filterValues { it.isNotBlank() }, web, Providers.plugins()?.savedKeys())
     }
+
+    /** What this Trackhop has under [id]: a sign-in, or a notification channel's secrets. */
+    private fun held(env: Env, id: String): Tokens? = if (Notify.isSecrets(id)) Notify.secrets(env)[id] else env.tokens.get(id)
 
     private val vaultMap = MapSerializer(String.serializer(), Tokens.serializer())
 
@@ -238,9 +258,10 @@ object EncryptedBackup {
      */
     fun conflicts(env: Env, s: Secrets, webHere: String?): List<String> {
         val out = ArrayList<String>()
-        s.vault.forEach { (id, t) -> if (!local(id)) env.tokens.get(id)?.takeUnless { blank(it) }?.let { if (it != t) out += id } }
+        s.vault.forEach { (id, t) -> if (!local(id)) held(env, id)?.takeUnless { blank(it) }?.let { if (it != t) out += id } }
         val here = env.store.data.settings.clientSecrets
         s.clientSecrets.forEach { (k, v) -> if (here[k].orEmpty().isNotBlank() && here[k] != v) out += "$CLIENT_SECRET$k" }
+        s.pluginKeys?.let { keys -> out += Providers.plugins()?.keyConflicts(keys).orEmpty() }
         val w = s.web
         if (w != null && w.platform == WEB_SERVER && webHere == WEB_SERVER) {
             serverEntries(w).forEach { (id, t) -> if (!local(id)) env.tokens.get(id)?.takeUnless { blank(it) }?.let { if (it != t && id !in out) out += id } }
@@ -270,10 +291,12 @@ object EncryptedBackup {
         var written = 0
         fun put(id: String, t: Tokens) {
             if (local(id)) return
-            val old = env.tokens.get(id)
+            val old = held(env, id)
             when {
                 old == t -> Unit
                 !blank(old) && !replace -> kept += id
+                // Its channel came in with the plain part of the file ([Notify.restore]), before this.
+                Notify.isSecrets(id) -> if (Notify.putSecrets(env, id, t)) written++
                 else -> { env.tokens.set(id, t); written++ }
             }
         }
@@ -293,6 +316,7 @@ object EncryptedBackup {
             }
             env.store.flush()
         }
+        s.pluginKeys?.let { keys -> Providers.plugins()?.restoreKeys(keys, replace) }?.let { (n, same) -> written += n; kept += same }
         val w = s.web
         var skipped = false
         var forPlatform: WebSessions? = null

@@ -17,6 +17,8 @@ import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.MusicBrainz
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -50,6 +52,7 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
      */
     override val supportsLikedSongs: Boolean get() = true
     override val supportsLikedTarget: Boolean get() = true
+    override val likesComeWhole = true
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
         val base = normalizeUrl(url)
@@ -62,10 +65,11 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     /**
      * Signs in to a server of the account that "Sign in with Plex" listed ([PlexSignIn]): its local and remote
      * connections are the home and away addresses, and the token is the server's own (a shared server has one) or the account's.
+     * [headers]: the extra ones of a server behind an authenticating proxy (#135); null: those the account has.
      */
-    suspend fun loginWithServer(ctx: Env, server: PlexSignIn.Server, accountToken: String) {
+    suspend fun loginWithServer(ctx: Env, server: PlexSignIn.Server, accountToken: String, headers: String? = null) {
         val (home, away) = PlexSignIn.addressesOf(server) ?: throw ProviderException("$displayName: no address for ${server.name}")
-        loginWithAddresses(ctx, home, away, "", server.token ?: accountToken)
+        loginWithAddresses(ctx, home, away, "", server.token ?: accountToken, headers = headers)
     }
 
     private suspend fun api(ctx: Env, method: String, path: String, t: Tokens = creds(ctx)): JsonElement {
@@ -210,8 +214,16 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         // title alone (folded, as written, bare while nothing close is found), the artist's songs and the closest first.
         suspend fun find(q: String) = api(ctx, "GET", "/hubs/search?query=${Http.enc(q)}&limit=20&includeGuids=1")["MediaContainer"]["Hub"].arr
             .filter { it["type"].str == "track" }.flatMap { it["Metadata"].arr }.mapNotNull { toTrack(it) }
-        var found = Matcher.byArtist(track, Matcher.searchByTitles(track) { find(it) }).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(20)
-        if (track.mbids.isEmpty() || found.isEmpty()) return found.take(5)
+        var found = Matcher.searchByTitles(track) { find(it) }
+        // Plex finds a word only as the title writes it (its apostrophe too), and gives a few songs of the
+        // many a common word has. Nothing close, then: the libraries' own list, filtered by the title's
+        // plainest word, and the titles compared here. It finds the song on a compilation too (#220).
+        if (found.none { Matcher.score(track, it, Matcher.SERVER_POLICY) >= Matcher.REVIEW_THRESHOLD }) {
+            val ids = found.mapTo(HashSet()) { it.id }
+            found = found + titled(ctx, track.title).filter { ids.add(it.id) }
+        }
+        found = Matcher.byArtist(track, found).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(20)
+        if (track.mbids.isEmpty() || found.isEmpty()) return found
         // Looking for a MusicBrainz recording: where the search left the ids out, the candidates are
         // read once more with them. The one tagged with the recording goes first.
         if (found.none { it.mbids.isNotEmpty() }) {
@@ -221,7 +233,53 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
             } catch (e: ProviderException) { emptyMap() }
             found = found.map { c -> ids[c.id]?.takeIf { it.isNotEmpty() }?.let { c.copy(mbids = it) } ?: c }
         }
-        return found.sortedByDescending { c -> c.mbids.any { it in track.mbids } }.take(5)
+        return found.sortedByDescending { c -> c.mbids.any { it in track.mbids } }
+    }
+
+    /** The entries of a listing (its filters in [query]), a page at a time, up to [max]. */
+    private suspend fun listing(ctx: Env, query: String, max: Int): List<JsonElement> {
+        val out = ArrayList<JsonElement>()
+        while (out.size < max) {
+            val size = minOf(LIBRARY_PAGE, max - out.size)
+            val page = api(ctx, "GET", "$query&X-Plex-Container-Start=${out.size}&X-Plex-Container-Size=$size")["MediaContainer"]["Metadata"].arr
+            // A server that ignores the start sends the first page again.
+            if (page.isEmpty() || page.first()["ratingKey"].str == out.firstOrNull()["ratingKey"].str) break
+            out += page
+            if (page.size < size) break
+        }
+        return out
+    }
+
+    /**
+     * The songs whose title holds [title]'s plainest word, those [title] could mean
+     * ([Matcher.wouldFind]). `title=` on a library's list is Plex's "contains" filter (python-plexapi's
+     * `search(title=)`). None when the server refuses it: a nicety on top of the search.
+     */
+    private suspend fun titled(ctx: Env, title: String): List<Track> {
+        val word = Matcher.plainWord(Matcher.plainTitle(title))?.takeIf { it.length >= 2 } ?: return emptyList()
+        return try {
+            searchSections(ctx).flatMap { listing(ctx, "/library/sections/$it/all?type=10&title=${Http.enc(word)}&includeGuids=1", LIBRARY_PAGE) }
+                .mapNotNull { toTrack(it) }.filter(Matcher.wouldFind(title))
+        } catch (e: ProviderException) { emptyList() }
+    }
+
+    /** The artist found by the plainest word of the name, whatever its apostrophes, then all their songs (`allLeaves`). */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> {
+        val word = Matcher.plainWord(names.firstOrNull() ?: return emptyList()) ?: return emptyList()
+        val artists = searchSections(ctx).flatMap { listing(ctx, "/library/sections/$it/all?type=8&title=${Http.enc(word)}", ARTIST_SONGS) }
+            .filter { Matcher.isBy(names, Track(id = "", title = "", artists = listOfNotNull(it["title"].str))) }.mapNotNull { it["ratingKey"].str }
+        val out = ArrayList<Track>()
+        for (a in artists) out += listing(ctx, "/library/metadata/$a/allLeaves?includeGuids=1", ARTIST_SONGS - out.size).mapNotNull { toTrack(it) }
+        return out
+    }
+
+    /** The music libraries, for the searches of a run: listed again after [SECTIONS_MS], or for another account. */
+    private var sectionsRead: Triple<Tokens, Long, List<String>>? = null
+    private val sectionsLock = Mutex()
+    private suspend fun searchSections(ctx: Env): List<String> = sectionsLock.withLock {
+        val t = creds(ctx)
+        sectionsRead?.takeIf { it.first == t && System.currentTimeMillis() - it.second < SECTIONS_MS }?.third
+            ?: musicSections(ctx, t).also { sectionsRead = Triple(t, System.currentTimeMillis(), it) }
     }
 
     /** Every track of the server's music libraries, a page at a time. */
@@ -477,6 +535,9 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
 
         private fun xmlUnescape(s: String) = s.replace("&quot;", "\"").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
         private const val LIBRARY_PAGE = 500
+        /** An artist's songs looked through at most, as on Jellyfin. */
+        private const val ARTIST_SONGS = 2000
+        private const val SECTIONS_MS = 10 * 60_000L
         /** Tracks whose details one request reads for the lyrics report. */
         private const val LYRICS_BATCH = 50
         /** Plex's stream type for lyrics (1 video, 2 audio, 3 subtitles, 4 lyrics). */

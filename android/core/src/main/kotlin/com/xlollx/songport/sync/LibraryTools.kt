@@ -200,20 +200,41 @@ object LibraryTools {
     suspend fun unplayableTargets(ctx: Env, provider: MusicProvider): List<Playlist> =
         provider.libraryEntries(ctx, asTarget = true).filter { it.id == MusicProvider.LIKED_ID } + provider.playlists(ctx).filter { it.ownedByMe }
 
-    /** What the service would play in place of [entry]: its own relink, else the best match found by searching it. */
+    /** What the service would play in place of [entry]: its own relink, else the best match found by searching it; nothing is searched for an entry with no name left. */
     suspend fun proposeReplacement(ctx: Env, provider: MusicProvider, entry: UnplayableEntry, policy: MatchPolicy = MatchPolicy()): Matcher.Scored? {
-        entry.relinked?.let { return Matcher.Scored(it, 1.0) }
+        Unplayable.relinked(entry, policy)?.let { return it }
+        if (!entry.named) return null
         val candidates = runCatching { provider.search(ctx, entry.track) }.getOrDefault(emptyList())
         return Unplayable.proposal(entry, candidates, policy)
     }
 
-    data class UnplayableResult(val replaced: Int, val removed: Int, val fix: UnplayableFix?)
+    /**
+     * [atEnd]: the replacements are at the end of the playlist, not where the dead entries were.
+     * When the service did not take it all, [why] is its answer, and what was asked is in one of three:
+     * [left], not touched because it had stopped (a limit, no network): the same choice can be applied again;
+     * [refused], whose new version it does not take: to be chosen again; [stays], whose new version is in
+     * while the old entry could not be taken out: only that is left to do, never the add again.
+     */
+    data class UnplayableResult(
+        val replaced: Int, val removed: Int, val fix: UnplayableFix?, val atEnd: Boolean = false,
+        val left: List<UnplayableEntry> = emptyList(), val refused: List<UnplayableEntry> = emptyList(), val stays: List<UnplayableEntry> = emptyList(),
+        val why: Exception? = null,
+        /** It stopped answering as asked: another playlist would only meet the same. */
+        val stopped: Boolean = false,
+    ) {
+        /** How many of the entries asked are still to do. */
+        val toDo: Int get() = left.size + refused.size + stays.size
+    }
 
     /**
      * Applies the decisions: each replacement is added, each dead entry removed (where the service
      * lets apps remove; otherwise the replacement is only added), and the replacements are moved to
      * the spots the dead entries had where the service can move tracks. What was done is kept, so
      * [undoUnplayable] can put it back.
+     *
+     * Stopped part way (a limit, no network, the page closed), it finishes what went in, keeps it for the
+     * undo and says what is left ([UnplayableResult]): never a new version in twice, never one without its
+     * undo. With nothing done at all it fails with the service's answer.
      */
     suspend fun applyUnplayable(
         ctx: Env, provider: MusicProvider, playlist: Playlist,
@@ -222,48 +243,224 @@ object LibraryTools {
     ): UnplayableResult {
         val total = replace.size + removeOnly.size
         if (total == 0) return UnplayableResult(0, 0, null)
-        val swaps = ArrayList<UnplayableSwap>()
-        var done = 0
+        val applied = ArrayList<Pair<UnplayableEntry, Track>>()
+        val refused = ArrayList<UnplayableEntry>()
+        var why: Exception? = null
+        var stopped = false
         // Adds first, in playlist order, so a failure never leaves the playlist shorter than before.
-        for ((entry, replacement) in replace.sortedBy { it.first.index }) {
-            onProgress(Progress(Progress.Step.ADDING, done++, total))
-            provider.addTracks(ctx, playlist.id, listOf(replacement))
-            swaps += UnplayableSwap(entry.track, replacement)
+        val adds = replace.sortedBy { it.first.index }
+        for ((i, pair) in adds.withIndex()) {
+            onProgress(Progress(Progress.Step.ADDING, i, total))
+            try {
+                provider.addTracks(ctx, playlist.id, listOf(pair.second))
+                applied += pair
+            } catch (e: Exception) {
+                why = e
+                // That one song it does not take: its entry stays as it is, the others go on.
+                if (e is com.xlollx.songport.model.TracksRefused && pair.second.id in e.refused) { refused += pair.first; continue }
+                stopped = true
+                break
+            }
         }
-        val dead = (replace.map { it.first } + removeOnly).map { it.track }
-        var removed = 0
-        if (provider.canRemoveTracks && dead.isNotEmpty()) {
-            onProgress(Progress(Progress.Step.REMOVING, done, total))
-            provider.removeTracks(ctx, playlist.id, dead)
-            removed = removeOnly.size
-            removeOnly.forEach { swaps += UnplayableSwap(it.track, null) }
+        // Stopped, the ones only to remove wait with the rest: nothing is taken out after a "not now".
+        val removing = if (stopped) emptyList() else removeOnly
+        why?.let { if (applied.isEmpty() && removing.isEmpty()) throw it }
+        val left = if (stopped) adds.map { it.first }.drop(applied.size + refused.size) + removeOnly else emptyList()
+        // Whatever happens from here, the page closed too, ends with what was done written down.
+        val result = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+            finishUnplayable(ctx, provider, playlist, applied, removing, onProgress).let { r ->
+                r.copy(left = left, refused = refused, why = (why ?: r.why)?.let(::inWords), stopped = stopped || r.stopped)
+            }
         }
-        if (provider.canReorder && replace.isNotEmpty() && playlist.id != MusicProvider.LIKED_ID) {
-            runCatching {
-                val current = provider.tracks(ctx, playlist.id)
-                val ordered = Unplayable.orderAfter(current, replace)
-                if (ordered.map { it.id } != current.map { it.id }) provider.reorderTracks(ctx, playlist.id, current, ordered)
-            }.onFailure { ctx.log("unplayable", "${playlist.name}: order not restored: ${it.message}") }
+        why?.let { if (it is kotlinx.coroutines.CancellationException) throw it }
+        return result
+    }
+
+    /** [e] with the service's answer alone as its words: how many songs it was about, the result says by itself. */
+    private fun inWords(e: Exception): Exception = when (e) {
+        is com.xlollx.songport.model.AddsLimited -> e.why
+        is com.xlollx.songport.model.RemovalsLimited -> e.why
+        is com.xlollx.songport.model.TracksRefused -> e.refused.values.firstOrNull()
+        else -> null
+    }?.takeIf { it.isNotBlank() }?.let { ProviderException(it, e) } ?: e
+
+    /** The second half of [applyUnplayable]: the dead entries out, the new versions ([applied], in already) in their places, all of it kept for the undo. */
+    private suspend fun finishUnplayable(
+        ctx: Env, provider: MusicProvider, playlist: Playlist,
+        applied: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>, onProgress: (Progress) -> Unit,
+    ): UnplayableResult {
+        val dead = applied.map { it.first } + removeOnly
+        var why: Exception? = null
+        var stopped = false
+        // The ids still in the playlist after the removal.
+        var stay = emptySet<String>()
+        if (provider.canRemoveTracks) {
+            onProgress(Progress(Progress.Step.REMOVING, applied.size, dead.size))
+            try {
+                stay = provider.removeTracksReportingKept(ctx, playlist.id, dead.map { it.track })
+                if (stay.isNotEmpty()) why = ProviderException(ctx.text("error_no_removals", provider.displayName))
+            } catch (e: Exception) {
+                why = e; stopped = true
+                stay = if (e is com.xlollx.songport.model.RemovalsLimited) e.left + e.kept else stillThere(ctx, provider, playlist.id, dead)
+            }
         }
+        val stays = dead.filter { it.track.id in stay }
+        val gone = if (provider.canRemoveTracks) removeOnly.filter { it.track.id !in stay } else emptyList()
+        why?.let { if (applied.isEmpty() && gone.isEmpty()) throw it }
+        var atEnd = false
+        var entries = emptyList<Track>()
+        if (applied.isNotEmpty() && playlist.id != MusicProvider.LIKED_ID) {
+            // Where one entry is taken out at a time, another copy of the song may rightly still be there.
+            val out = if (provider.canRemoveTracks && !provider.removesSingleEntry) dead.map { it.track.id } - stay else emptyList()
+            val placed = inPlace(ctx, provider, playlist.id, playlist.name, applied.map { it.second.id }, out) { now ->
+                Unplayable.orderAfter(now, applied, gone, applied.map { it.first }.filter { it.track.id in stay })
+            }
+            atEnd = !placed.done
+            // The entries they went in as, for the undo: a search result does not name one.
+            entries = placed.listing
+        }
+        val listed = entries.toMutableList()
+        val swaps = applied.map { (entry, new) ->
+            val added = listed.lastOrNull { it.id == new.id }?.also { listed -= it } ?: new
+            UnplayableSwap(entry.track, added, entry.index, stays = entry.track.id in stay)
+        } + gone.map { UnplayableSwap(it.track, null, it.index) }
         val fix = UnplayableFix(provider.id, playlist.id, playlist.name, System.currentTimeMillis(), swaps)
-        fixes(ctx)[fixKey(provider.id, playlist.id)] = com.xlollx.songport.net.json.encodeToString(fix)
-        ctx.log("unplayable", "${provider.displayName} / ${playlist.name}: ${replace.size} replaced, $removed removed")
-        return UnplayableResult(replace.size, removed, fix)
+        keepFix(ctx, fix)
+        ctx.log("unplayable", "${provider.displayName} / ${playlist.name}: ${applied.size} replaced, ${gone.size} removed" +
+            if (why != null) ", ${stays.size} still there: ${why.message?.take(160)}" else "")
+        return UnplayableResult(applied.size, gone.size, fix, atEnd, stays = stays, why = why, stopped = stopped)
+    }
+
+    /**
+     * Which of [dead] the playlist still holds after a removal that failed without saying: those it lists, as
+     * songs or as unplayable ones. All of them when it cannot be read: an undo then puts none back twice.
+     */
+    private suspend fun stillThere(ctx: Env, provider: MusicProvider, playlistId: String, dead: List<UnplayableEntry>): Set<String> {
+        val ids = dead.mapTo(HashSet()) { it.track.id }
+        val listed = runCatching {
+            kotlinx.coroutines.withContext(MusicProvider.FreshRead) { provider.tracks(ctx, playlistId).map { it.id } + provider.unplayable(ctx, playlistId).map { it.track.id } }
+        }.getOrNull() ?: return ids
+        return ids.intersect(listed.toSet())
+    }
+
+    private fun keepFix(ctx: Env, fix: UnplayableFix) { fixes(ctx)[fixKey(fix.provider, fix.playlistId)] = com.xlollx.songport.net.json.encodeToString(fix) }
+
+    /** [listing]: the playlist as read before the moves, empty when it was not read. */
+    private class Placed(val done: Boolean, val listing: List<Track> = emptyList())
+
+    /** Where the new versions are, for the result of the tool: said only when they are at the end. "" otherwise. */
+    fun atEndNote(ctx: Env, provider: MusicProvider, atEnd: Boolean): String = when {
+        !atEnd -> ""
+        provider.canReorder && provider.movesCostQuota -> ctx.text("unplayable_at_end_quota", provider.displayName)
+        else -> ctx.text("unplayable_at_end")
+    }
+
+    /**
+     * Puts the tracks this tool just added ([added], ids) where [order] wants them. Done when they are
+     * there; not when they stay at the end: the service cannot move tracks, a move costs its daily
+     * quota, its listing does not show them yet, or it refused; nor where the order is written as the
+     * whole list and the listing lacks a song: one the service counts, or one of [seen] (ids the tool
+     * read there before); or still shows one the tool took [out]. Never a failure of the fix itself.
+     */
+    private suspend fun inPlace(ctx: Env, provider: MusicProvider, playlistId: String, name: String, added: List<String>, out: Collection<String>, seen: Set<String> = emptySet(), order: (List<Track>) -> List<Track>): Placed {
+        if (!provider.canReorder) return Placed(false)
+        var current = emptyList<Track>()
+        return try {
+            current = provider.tracks(ctx, playlistId)
+            fun asItIs(ordered: List<Track>) = ordered.indices.all { ordered[it] === current[it] }
+            val ids = current.mapTo(HashSet()) { it.id }
+            val lacks = !ids.containsAll(added)
+            val gone = out.toSet() - added.toSet()
+            if (provider.reorderWritesWhole && !provider.movesCostQuota && (lacks || !asItIs(order(current)) && (provider.orderDropsUnlisted(current) || ids.any { it in gone }))) {
+                current = WholeList.read(ctx, provider, playlistId, seen - gone + added, gone)
+            } else if (lacks) {
+                ctx.log("unplayable", "$name: order left as it is, the listing does not show every track just added yet")
+                return Placed(false, current)
+            }
+            val ordered = order(current)
+            val done = when {
+                asItIs(ordered) -> true
+                provider.movesCostQuota -> false
+                else -> {
+                    // Inside OrderedAdds: these few moves are what the person asked for (TIDAL moves only then).
+                    kotlinx.coroutines.withContext(MusicProvider.OrderedAdds) { provider.reorderTracks(ctx, playlistId, current, ordered) }
+                    true
+                }
+            }
+            Placed(done, current)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+            ctx.log("unplayable", "$name: order not restored: ${e.message}")
+            Placed(false, current)
+        }
     }
 
     /** The last fix made in this playlist, if it is still there to undo. */
     fun lastUnplayableFix(ctx: Env, provider: MusicProvider, playlistId: String): UnplayableFix? =
         fixes(ctx)[fixKey(provider.id, playlistId)]?.let { runCatching { com.xlollx.songport.net.json.decodeFromString<UnplayableFix>(it) }.getOrNull() }
 
-    /** Puts the dead entries back and takes the replacements out again. Returns how many entries came back. */
-    suspend fun undoUnplayable(ctx: Env, provider: MusicProvider, fix: UnplayableFix): Int {
-        val back = fix.swaps.map { it.removed }
-        val added = fix.swaps.mapNotNull { it.added }
-        if (back.isNotEmpty() && provider.canRemoveTracks) provider.addTracks(ctx, fix.playlistId, back)
-        if (added.isNotEmpty() && provider.canRemoveTracks) provider.removeTracks(ctx, fix.playlistId, added)
+    /** [back]: how many entries came back; [atEnd]: they are at the end of the playlist, not where they were. */
+    data class UnplayableUndone(val back: Int, val atEnd: Boolean = false)
+
+    /**
+     * Puts the dead entries back, where they were if the service can move tracks, and takes the replacements out
+     * again. Stopped between the two, what is left to undo is kept: asked again, no entry comes back twice.
+     */
+    suspend fun undoUnplayable(ctx: Env, provider: MusicProvider, fix: UnplayableFix): UnplayableUndone {
+        val swaps = fix.swaps.sortedBy { it.index }
+        // Those that never left the playlist are there already.
+        val back = swaps.filter { !it.stays }.map { it.removed }
+        val added = swaps.mapNotNull { it.added }
+        val library = MusicProvider.isLibrary(fix.playlistId)
+        var seen = emptySet<String>()
+        // The new versions that no longer have an entry in the playlist once these are out.
+        var gone = emptyList<String>()
+        if (provider.canRemoveTracks) {
+            // Some services remove by the entry's id (TIDAL, YouTube), which a fix may lack: read first, so a
+            // playlist that cannot be read is left as it is.
+            val out = if (added.isEmpty() || library) added else provider.tracks(ctx, fix.playlistId).let { listed ->
+                entriesOf(listed, added).also { out ->
+                    seen = listed.mapTo(HashSet()) { it.id } - out.mapTo(HashSet()) { it.id }
+                    gone = out.map { it.id } - WholeList.pair(listed, out).entries.mapTo(HashSet()) { it.id }
+                }
+            }
+            if (back.isNotEmpty()) try {
+                provider.addTracks(ctx, fix.playlistId, back)
+            } catch (e: Exception) {
+                val not = when (e) {
+                    is com.xlollx.songport.model.AddsLimited -> e.notAdded
+                    is com.xlollx.songport.model.TracksRefused -> e.refused.keys
+                    else -> null
+                }
+                if (not != null) keepFix(ctx, fix.copy(swaps = fix.swaps.map { if (it.removed.id in not) it else it.copy(stays = true) }))
+                throw e
+            }
+            if (out.isNotEmpty()) try {
+                provider.removeTracks(ctx, fix.playlistId, out)
+            } catch (e: Exception) {
+                // The old entries are back: only the new versions still in are left to take out.
+                val still = (e as? com.xlollx.songport.model.RemovalsLimited)?.let { it.left + it.kept }
+                keepFix(ctx, fix.copy(swaps = fix.swaps.map { s -> s.copy(stays = true, added = s.added?.takeIf { still == null || it.id in still }) }))
+                throw e
+            }
+        }
         fixes(ctx)[fixKey(provider.id, fix.playlistId)] = ""
-        ctx.log("unplayable", "${provider.displayName} / ${fix.playlistName}: undone, ${back.size} entries back")
-        return back.size
+        ctx.log("unplayable", "${provider.displayName} / ${fix.playlistName}: undone, ${swaps.size} entries back")
+        if (!provider.canRemoveTracks || library || swaps.isEmpty()) return UnplayableUndone(swaps.size)
+        // A fix of an older version does not say where the entries were.
+        val placed = swaps.all { it.index >= 0 } && inPlace(ctx, provider, fix.playlistId, fix.playlistName, swaps.map { it.removed.id }, gone, seen) { now -> Unplayable.place(now, swaps.map { it.index to it.removed.id }) }.done
+        return UnplayableUndone(swaps.size, atEnd = !placed)
+    }
+
+    /**
+     * [added] as [listing] holds them: the very entry when the fix kept its id, else the last copy
+     * (where an older version left it). One that is no longer there is not looked for elsewhere.
+     */
+    private fun entriesOf(listing: List<Track>, added: List<Track>): List<Track> {
+        val left = listing.toMutableList()
+        return added.mapNotNull { a ->
+            val entry = left.firstOrNull { a.itemId != null && it.itemId == a.itemId } ?: left.lastOrNull { it.id == a.id }
+            if (entry != null) entry.also { left -= it } else a.takeIf { it.itemId == null }
+        }
     }
 
     private fun fixes(ctx: Env) = ctx.keyValues("unplayable_fixes")
@@ -291,9 +488,39 @@ object LibraryTools {
         // and "Continue" adds what is missing ([continueHalfMade]). Crossed out once it is whole.
         val meant = if (tracks.isEmpty()) null else Unfinished.HalfMade(provider.id, pl.id, pl.name.ifBlank { name }, tracks, System.currentTimeMillis())
         if (meant != null) runCatching { Unfinished.halfMade.change(ctx) { it + meant } }
-        val (added, failed) = addInOrder(ctx, provider, pl.id, tracks, onProgress)
-        if (meant != null) runCatching { Unfinished.halfMade.change(ctx) { it - meant } }
-        return Created(pl, added, failed)
+        val (added, failed, sure) = addInOrder(ctx, provider, pl.id, tracks, onProgress, emptyList())
+        val absent = if (sure && failed.isEmpty()) notListed(ctx, provider, pl.id, tracks) else emptyList()
+        if (meant != null && sure && absent.isEmpty()) runCatching { Unfinished.halfMade.change(ctx) { it - meant } }
+        return Created(pl, added - absent.size, failed + absent.map { "$it (${ctx.text("tools_make_not_listed", provider.displayName)})" })
+    }
+
+    /**
+     * Of [tracks], just added to the new playlist [playlistId] with a yes for each, those the service does not list: some
+     * answer "done" and leave a song out. A sync finds out at its next run; a playlist made once has none, so it is read
+     * back here, and again after a moment where the listing is late. Still absent, the playlist stays among the half made
+     * and "Continue" adds them. A playlist that cannot be read says nothing.
+     */
+    private suspend fun notListed(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>): List<Track> {
+        if (tracks.isEmpty() || provider.serviceId == LocalFilesProvider.serviceId) return emptyList()
+        // Once each: a service may keep one copy of a song.
+        val once = tracks.distinctBy { it.id }
+        var absent = emptyList<Track>()
+        try {
+            kotlinx.coroutines.withContext(MusicProvider.FreshRead) {
+                for (n in 0 until 3) {
+                    if (n > 0) kotlinx.coroutines.delay(shrinkRereadMs)
+                    absent = WholeList.pair(provider.tracks(ctx, playlistId), once).songs
+                    if (absent.isEmpty()) break
+                }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ctx.log("tools", "${provider.displayName}: the new playlist could not be read back (${e.message?.take(160)})")
+            return emptyList()
+        }
+        if (absent.isNotEmpty()) ctx.log("tools", "${provider.displayName}: ${absent.size} of ${once.size} songs added to a new playlist are not listed there")
+        return absent
     }
 
     /** The playlists a tool made and did not fill to the end, the latest first: each waits for [continueHalfMade] or [forgetHalfMade]. */
@@ -304,42 +531,90 @@ object LibraryTools {
 
     /**
      * Adds to the playlist of [entry] the tracks it was meant to hold and does not list yet, in their
-     * order; one it has is not added again, so continuing twice, or after the first try had in fact
-     * finished, adds nothing. Stopped again, it stays on offer.
+     * order; one it has, under whatever id the service lists it, is not added again, so continuing twice, or
+     * after the first try had in fact finished, adds nothing. Stopped again, or with a listing not known to
+     * be whole, it stays on offer: an error then names the service (error_list_not_whole).
      */
     suspend fun continueHalfMade(ctx: Env, entry: Unfinished.HalfMade, onProgress: (Progress) -> Unit = {}): Created {
         val provider = Providers.byId(entry.provider) ?: throw ProviderException(ctx.text("error_not_connected", entry.provider))
-        val there = HashMap<String, Int>()
-        for (t in provider.tracks(ctx, entry.playlistId)) there.merge(t.id, 1, Int::plus)
+        // What a short listing lacks would go in a second time.
+        val there = WholeList.toAddTo(ctx, provider, entry.playlistId)
         // As many copies as were meant: a song meant twice and there once is added once more.
-        val missing = entry.tracks.filter { t -> (there[t.id] ?: 0).let { n -> if (n > 0) { there[t.id] = n - 1; false } else true } }
-        val (added, failed) = addInOrder(ctx, provider, entry.playlistId, missing, onProgress)
-        runCatching { forgetHalfMade(ctx, entry) }
+        val missing = WholeList.pair(there.listing, entry.tracks).songs
+        val (added, failed, sure) = addInOrder(ctx, provider, entry.playlistId, missing, onProgress, there.listing, there.hidden)
+        if (sure) runCatching { forgetHalfMade(ctx, entry) }
         return Created(Playlist(entry.playlistId, entry.name), added, failed)
     }
 
-    /** [tracks] added to [playlistId] in blocks of 50; a block refused is tried track by track. Returns how many went in, and the ones refused. */
-    private suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit): Pair<Int, List<String>> {
+    /** What [addInOrder] did: how many songs went in, the ones that did not, each with why, and whether that is known ([sure]) of all of them. */
+    internal data class Filled(val added: Int, val failed: List<String>, val sure: Boolean)
+
+    /**
+     * [tracks] added to [playlistId], which held [before] and [hidden] more, in blocks of 50. A block that fails is tried
+     * track by track, so that a song the service refuses is the only one left out; but part of the block may
+     * be in, whatever the error (YouTube takes one song at a time, TIDAL twenty; an answer may be lost). So
+     * the playlist is read first, and only the songs it lacks are added. Where it cannot be read, or not
+     * whole, nobody knows what is there: nothing more is added.
+     */
+    internal suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit, before: List<Track>, hidden: Int = 0): Filled {
+        /** What the playlist holds, as far as is known. */
+        val held = ArrayList(before)
+        /** How many songs in it the service did not show when it was last read. */
+        var unseen = hidden
         var added = 0
         val failed = ArrayList<String>()
-        for (chunk in tracks.chunked(50)) {
-            onProgress(Progress(Progress.Step.ADDING, added, tracks.size))
+        var limited = false
+        fun went(songs: List<Track>) { added += songs.size; held += songs }
+        /** One request, and what the service took of it when it says so; any other failure is the caller's. */
+        suspend fun add(some: List<Track>, after: () -> List<Track>) {
             try {
-                provider.addTracks(ctx, playlistId, chunk); added += chunk.size
+                provider.addTracks(ctx, playlistId, some); went(some)
+            } catch (e: com.xlollx.songport.model.TracksRefused) {
+                // The others of the block are in: tried again one by one they would go in twice.
+                went(some.filter { it.id !in e.refused && it.id !in e.present })
+                some.filter { it.id in e.refused }.mapTo(failed) { "$it (${e.refused[it.id]})" }
+            } catch (e: com.xlollx.songport.model.AddsLimited) {
+                // The service wants a pause: asking on for every song left only makes it longer.
+                went(some.filter { it.id !in e.notAdded && it.id !in e.present })
+                (some.filter { it.id in e.notAdded } + after()).mapTo(failed) { "$it (${e.why})" }
+                limited = true
+            }
+        }
+        val chunks = tracks.chunked(50)
+        for ((i, chunk) in chunks.withIndex()) {
+            onProgress(Progress(Progress.Step.ADDING, added, tracks.size))
+            val later = { chunks.drop(i + 1).flatten() }
+            try {
+                add(chunk, later)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 // Stopped (the page left, the app closed), not refused: it ends here, instead of trying
                 // every track left by itself and listing each as failed.
                 throw e
             } catch (e: Exception) {
-                for (t in chunk) {
-                    try { provider.addTracks(ctx, playlistId, listOf(t)); added++ }
+                // A song liked twice is liked once: only a playlist can hold it two times.
+                val left = if (MusicProvider.isLibrary(playlistId)) chunk else try {
+                    val now = WholeList.toAddTo(ctx, provider, playlistId, held, unseen)
+                    unseen = now.hidden
+                    WholeList.pair(WholeList.pair(now.listing, held).entries, chunk).songs
+                } catch (e2: kotlinx.coroutines.CancellationException) {
+                    throw e2
+                } catch (e2: Exception) {
+                    ctx.log("tools", "${provider.displayName}: ${chunk.size} songs failed (${e.message?.take(160)}) and what went in is not known (${e2.message?.take(160)}): stopped")
+                    (chunk + later()).mapTo(failed) { "$it (${e.message})" }
+                    return Filled(added, failed, sure = false)
+                }
+                went(chunk.toMutableList().also { all -> left.forEach { all.remove(it) } })
+                for ((n, t) in left.withIndex()) {
+                    try { add(listOf(t)) { left.drop(n + 1) + later() } }
                     catch (e2: kotlinx.coroutines.CancellationException) { throw e2 }
                     catch (e2: Exception) { failed += "$t (${e2.message})" }
+                    if (limited) break
                 }
             }
+            if (limited) break
         }
         onProgress(Progress(Progress.Step.ADDING, added, tracks.size))
-        return added to failed
+        return Filled(added, failed, sure = true)
     }
 
     /** A personal server's library: how many songs it has, and the ones whose file carries no MusicBrainz tag. */

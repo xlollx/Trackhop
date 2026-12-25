@@ -90,6 +90,7 @@ Plex. On Navidrome and Jellyfin, saved albums and followed artists can be synced
   are fine. To know which recording a Spotify song is, Trackhop asks MusicBrainz, without an account.
   It needs the song's code (ISRC) for that: your own Spotify key gives it, and with the sign-in without a key
   Trackhop looks it up in Deezer's public catalogue. A song without a code is matched by its title, as above.
+  With *Settings › Exact recording via Deezer* off, a sync asks neither of them, and every song is matched by title.
 - *Tools → MusicBrainz tags* lists the songs on your server that have no such tags. Trackhop never changes your
   files.
 

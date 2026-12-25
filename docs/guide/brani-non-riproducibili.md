@@ -74,8 +74,9 @@ titolo, artisti e durata. Le versioni live, karaoke e accelerate vengono messe i
 era.
 
 Su Desktop e Docker lo strumento ha il nome inglese, *Unplayable tracks*, e il pulsante è *Scan*. Le scelte
-sono *Replace with* (sostituisci), *Remove it* (togli) e *Leave it* (lascia), e una può essere già selezionata: guarda ogni
-brano prima di premere *Apply to*.
+sono *Replace with* (sostituisci), *Remove it* (togli) e *Leave it* (lascia). Un sostituto sicuro è già
+selezionato; se non c'è, lo è *Leave it*. *Apply to* mostra prima quali brani vengono sostituiti e quali tolti, e
+niente cambia finché non confermi.
 
 ## Cosa riesce a vedere su ogni servizio
 
@@ -84,12 +85,12 @@ brano prima di premere *Apply to*.
 | Spotify | I brani che non puoi ascoltare, anche tra i preferiti | Con una tua chiave Spotify mostra anche il motivo (paese, piano, filtro espliciti) e l'edizione che Spotify suona già al suo posto. L'accesso senza chiave dice solo che il brano non si ascolta |
 | YouTube Music | Le voci in grigio | Nell'app Android: da GitHub o F-Droid, oppure dagli store con [Trackhop Bridge](google-play-version), gratuito |
 | YouTube Music con una tua chiave Google | I video privati ed eliminati, non tra i preferiti | YouTube non ne dice più il nome, quindi di solito non c'è niente da cercare: puoi toglierli |
-| TIDAL | I brani non più disponibili, anche tra i preferiti | Il sostituto va in fondo alla playlist |
+| TIDAL | I brani non più disponibili, anche tra i preferiti | Il sostituto prende il posto della vecchia voce |
 | Apple Music | I brani delle playlist della tua libreria | Solo Android. Con l'accesso con ID Apple quello grigio viene sostituito; con un developer token quello che suona viene aggiunto e quello grigio resta |
 | Deezer | I brani non più disponibili | Solo con un'app sviluppatore Deezer che hai già. L'accesso normale a Deezer non può controllare |
 
-In una playlist di Spotify, YouTube Music o Deezer il sostituto prende il posto della vecchia voce. Con una chiave
-Google, su TIDAL e su Apple Music va in fondo. Tra i preferiti il sostituto è semplicemente un preferito nuovo.
+In una playlist di Spotify, YouTube Music, TIDAL o Deezer il sostituto prende il posto della vecchia voce. Con una
+chiave Google e su Apple Music va in fondo. Tra i preferiti il sostituto è semplicemente un preferito nuovo.
 
 ## Cosa Trackhop non fa
 
@@ -98,8 +99,8 @@ Google, su TIDAL e su Apple Music va in fondo. Tra i preferiti il sostituto è s
 - **Non può controllare** Amazon Music, Qobuz o un server personale come Navidrome, Jellyfin e Plex: lì non ha
   modo di chiedere quali brani non si ascoltano più.
 - Guarda **le tue playlist**, non quelle di altri che segui.
-- **Annulla ultima correzione** rimette le voci tolte e toglie i sostituti, ma le vecchie voci possono finire in
-  fondo alla playlist, non al loro posto di prima.
+- **Annulla ultima correzione** rimette le voci tolte e toglie i sostituti, ma con una chiave Google e su Apple
+  Music le vecchie voci vanno in fondo alla playlist, non al loro posto di prima.
 
 ## Farsi avvisare quando succede
 

@@ -269,6 +269,29 @@ class OAuthTest {
         assertEquals(201, http("POST", "/oauth/register", """{"redirect_uris":["http://127.0.0.1:33418/callback"]}""", "Content-Type", "application/json").statusCode())
     }
 
+    /** Cursor registers three addresses to go back to, one a link of its own that opens the app: refusing that one refused Cursor whole. */
+    @Test fun cursorRegistersWithItsOwnLink() {
+        Api.newToken(env)
+        val own = "cursor://anysphere.cursor-mcp/oauth/callback"
+        val clientId = register("Cursor", listOf(own, "https://www.cursor.com/agents/mcp/oauth/callback", "http://localhost:8787/callback"))
+        val (verifier, challenge) = pkce()
+        val page = http("GET", authorizePath(clientId, challenge, mapOf("redirect_uri" to own)), null, "Authorization", basic)
+        assertEquals(page.body(), 200, page.statusCode())
+        assertTrue(page.body(), page.body().contains("cursor://anysphere.cursor-mcp") && page.body().contains("opens the Cursor app"))
+        val to = consent(clientId, challenge, extra = mapOf("redirect_uri" to own))
+        assertTrue(to, to.startsWith("$own?code="))
+        assertEquals("st4te", param(to, "state"))
+        val got = token(mapOf("grant_type" to "authorization_code", "code" to param(to, "code")!!, "code_verifier" to verifier, "client_id" to clientId, "redirect_uri" to own, "resource" to "$PUBLIC/mcp"))
+        assertEquals(got.body(), 200, got.statusCode())
+        assertTrue(toolNames(json(got.body()).s("access_token")!!).isNotEmpty())
+        // A web address says nothing of an app.
+        assertFalse(http("GET", authorizePath(register(), challenge), null, "Authorization", basic).body().contains("opens the Cursor app"))
+        // Only Cursor's own part of those links, and no other app's.
+        for (bad in listOf("cursor://evil.example/cb", "cursor://someone.extension/oauth", "cursor:anysphere.cursor-mcp", "cursor://anysphere.cursor-mcp:80/cb", "cursor://anysphere.cursor-mcp/cb#x",
+            "cursor://user@anysphere.cursor-mcp/cb", "vscode://anysphere.cursor-mcp/cb", "ms-msdt://anysphere.x/cb", "file://anysphere.x/etc/passwd", "intent://anysphere.x/#Intent;end"))
+            assertEquals(bad, 400, http("POST", "/oauth/register", """{"redirect_uris":["$bad"]}""", "Content-Type", "application/json").statusCode())
+    }
+
     @Test fun aRefreshTokenSentAgainRenewsForAMinuteAndThenEndsTheGrant() {
         Api.newToken(env)
         var now = 1_000_000_000L
@@ -277,7 +300,7 @@ class OAuthTest {
         fun signedIn(): String {
             val (verifier, challenge) = pkce()
             val ok = o.check(mapOf("client_id" to c, "redirect_uri" to redirect, "response_type" to "code", "code_challenge" to challenge, "code_challenge_method" to "S256")) as OAuth.Check.Ok
-            val p = o.hold(ok, "me")
+            val p = o.hold(ok, "me", "203.0.113.1")
             val code = param(o.answer(p.id, p.csrf, true, Scopes.EVERYTHING)!!, "code")!!
             return o.token(mapOf("grant_type" to "authorization_code", "code" to code, "code_verifier" to verifier)).s("refresh_token")!!
         }
@@ -308,6 +331,18 @@ class OAuthTest {
         assertTrue(o.list().isEmpty())
     }
 
+    /** One address asking without end pushes out its own requests, not the one of the person who is signing in. */
+    @Test fun manyRequestsFromOneAddressLeaveTheOthersWaiting() {
+        val o = web.oauth
+        val ok = OAuth.Check.Ok(OAuth.Client("c", "Claude", listOf(redirect)), redirect, "x".repeat(43), null, Scopes.EVERYTHING)
+        val mine = o.hold(ok, "me", "198.51.100.7")
+        val first = o.hold(ok, "me", "203.0.113.1")
+        repeat(500) { o.hold(ok, "me", "203.0.113.1") }
+        assertNotNull(o.pending(mine.id))
+        assertNull(o.pending(first.id))
+        assertEquals(mine.id, o.waitingFor(mine.shortCode)?.id)
+    }
+
     @Test fun aCodeExpiresAfterAMinute() {
         Api.newToken(env)
         var now = 1_000_000L
@@ -315,13 +350,13 @@ class OAuthTest {
         val c = o.register(json("""{"client_name":"Grok","redirect_uris":["$redirect"]}""")).s("client_id")!!
         val (verifier, challenge) = pkce()
         val ok = o.check(mapOf("response_type" to "code", "client_id" to c, "redirect_uri" to redirect, "code_challenge" to challenge, "code_challenge_method" to "S256")) as OAuth.Check.Ok
-        val p = o.hold(ok, "you")
+        val p = o.hold(ok, "you", "203.0.113.1")
         val code = param(o.answer(p.id, p.csrf, true, Scopes.EVERYTHING)!!, "code")!!
         now += OAuth.CODE_MS + 1
         val e = runCatching { o.token(mapOf("grant_type" to "authorization_code", "code" to code, "code_verifier" to verifier)) }.exceptionOrNull() as OAuth.Refused
         assertEquals("invalid_grant", e.error)
         // An access token lasts an hour.
-        val p2 = o.hold(ok, "you")
+        val p2 = o.hold(ok, "you", "203.0.113.1")
         val code2 = param(o.answer(p2.id, p2.csrf, true, Scopes.EVERYTHING)!!, "code")!!
         val t = o.token(mapOf("grant_type" to "authorization_code", "code" to code2, "code_verifier" to verifier))
         assertNotNull(o.grantFor("Bearer ${t.s("access_token")}"))
@@ -423,12 +458,28 @@ class OAuthTest {
         web = Web(env, Runner(env), Auth(env), null, "test", Html.Edition.DESKTOP)
         server = web.start(0, loopbackOnly = true)
         val port = server.address.port
-        Api.newToken(env)
+        val apiToken = Api.newToken(env)
+        val pages = listOf("/", "/tools/api", "/settings", "/log", "/syncs/new", "/connectors/spotify")
+        // Without a public address nothing leads here from outside: any browser of this computer opens them.
+        for (p in pages) assertEquals(p, 200, raw(port, "GET", p, "127.0.0.1:$port").first)
         assertNull(web.oauth.setPublicUrl("https://pc.tail1234.ts.net/"))
         val pub = "pc.tail1234.ts.net"
         // Pages: not at the public address, not through a tunnel that names 127.0.0.1.
         assertEquals(403, raw(port, "GET", "/", pub).first)
         assertEquals(403, raw(port, "GET", "/tools/api", "127.0.0.1:$port", "X-Forwarded-For", "203.0.113.9").first)
+        // Nor through a proxy that names 127.0.0.1 and adds nothing (nginx with proxy_pass alone): only where Trackhop opened them.
+        for (p in pages) assertEquals(p, 403, raw(port, "GET", p, "127.0.0.1:$port").first)
+        assertEquals(403, raw(port, "POST", "/syncs/stop-all", "127.0.0.1:$port", "Origin", "http://127.0.0.1:$port").first)
+        assertEquals(403, raw(port, "GET", "/", "127.0.0.1:$port", "Cookie", "${LocalOwner.COOKIE}=made-up").first)
+        // Back from another site (a service's sign-in, a link) the browser leaves the cookie out (SameSite=Strict): the page leads on to the same address by itself, once.
+        val asked = raw(port, "GET", "/syncs/new?url=a%26b", "127.0.0.1:$port", "Accept", "text/html", "Sec-Fetch-Site", "cross-site").second
+        assertTrue(asked, "href=\"/syncs/new?url=a%26b\"" in asked && Regex("(?im)^Refresh: 0; url=/syncs/new\\?url=a%26b\r?$").containsMatchIn(asked))
+        assertFalse("Refresh:" in raw(port, "GET", "/syncs/new?url=a%26b", "127.0.0.1:$port", "Accept", "text/html", "Sec-Fetch-Site", "same-origin").second)
+        // What carries its own proof, or says nothing private, needs no window: a sign-in that comes back, the command line and its token, Trackhop started again.
+        assertEquals(303, raw(port, "GET", "/callback?error=access_denied", "127.0.0.1:$port").first)
+        assertEquals(200, raw(port, "GET", "/api/v1/status", "127.0.0.1:$port", "Authorization", "Bearer $apiToken").first)
+        assertEquals(401, raw(port, "GET", "/api/v1/status", "127.0.0.1:$port").first)
+        for (p in listOf("/health", "/manifest.webmanifest", "/style.css")) assertEquals(p, 200, raw(port, "GET", p, "127.0.0.1:$port").first)
         val meta = raw(port, "GET", "/.well-known/oauth-authorization-server", pub)
         assertEquals(200, meta.first)
         assertTrue(meta.second.contains("\"issuer\":\"https://$pub\""))
@@ -441,14 +492,26 @@ class OAuthTest {
         assertTrue(waiting.second.contains("Trackhop on your computer"))
         val req = Regex("/oauth/wait\\?req=([A-Za-z0-9_-]+)").find(waiting.second)!!.groupValues[1]
         // Allowing it from the public address is refused; Trackhop's own window does it.
-        val pending = web.oauth.waiting().single()
+        val pending = web.oauth.pending(req)!!
         assertTrue(waiting.second.contains(pending.shortCode))
         assertEquals(403, raw(port, "POST", "/oauth/authorize", pub, "Content-Type", "application/x-www-form-urlencoded", body = form(mapOf("req" to req, "csrf" to pending.csrf, "action" to "allow"))).first)
         val unlock = raw(port, "GET", LocalOwner.openUrl(""), "127.0.0.1:$port")
         val cookie = Regex("(?i)Set-Cookie: ([^;]+)").find(unlock.second)!!.groupValues[1]
-        val allowed = raw(port, "POST", "/tools/api", "127.0.0.1:$port", "Cookie", cookie, "Origin", "http://127.0.0.1:$port", "Content-Type", "application/x-www-form-urlencoded",
-            body = form(mapOf("action" to "oauth-window", "req" to req, "answer" to "allow", "preset" to "run")))
-        assertEquals(303, allowed.first)
+        fun window(path: String) = raw(port, "GET", path, "127.0.0.1:$port", "Cookie", cookie).second
+        for (p in pages) assertEquals(p, 200, raw(port, "GET", p, "127.0.0.1:$port", "Cookie", cookie).first)
+        fun answer(vararg fields: Pair<String, String>) = raw(port, "POST", "/tools/api", "127.0.0.1:$port", "Cookie", cookie, "Origin", "http://127.0.0.1:$port", "Content-Type", "application/x-www-form-urlencoded",
+            body = form(mapOf("action" to "oauth-window", "answer" to "allow", "preset" to "run", *fields))).also { assertEquals(303, it.first) }
+        // The window names a request only once its code is typed, in any way; another request with the same name has another code.
+        assertEquals(200, raw(port, "GET", path, pub).first)
+        assertFalse(window("/tools/api").contains("<b>Muse</b>"))
+        assertFalse(window("/tools/api?code=AAA-AAA").contains("<b>Muse</b>"))
+        val shown = window("/tools/api?code=" + pending.shortCode.lowercase().replace("-", "+"))
+        assertTrue(shown.contains("<b>Muse</b>"))
+        assertEquals(1, Regex("name=\"code\" value=\"${pending.shortCode}\"").findAll(shown).count())
+        // Without the code nothing is answered.
+        answer("req" to req); answer("code" to ""); answer("code" to "AAA-AAA", "req" to req)
+        assertNull(pending.answer)
+        answer("code" to pending.shortCode)
         val back = raw(port, "GET", "/oauth/wait?req=$req", pub)
         assertEquals(302, back.first)
         val location = Regex("(?i)Location: (\\S+)").find(back.second)!!.groupValues[1]

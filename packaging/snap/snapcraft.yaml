@@ -21,6 +21,8 @@ base: core24
 grade: stable
 confinement: strict
 license: AGPL-3.0-only
+# snap.yml puts docs/store/icon512.png there. Without this line the Snap Store's page has no icon.
+icon: snap/gui/icon.png
 website: https://trackhop.org
 source-code: https://github.com/xlollx/Trackhop
 issues: https://github.com/xlollx/Trackhop/issues

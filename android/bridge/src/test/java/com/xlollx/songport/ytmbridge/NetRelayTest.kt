@@ -1,5 +1,6 @@
 package com.xlollx.songport.ytmbridge
 
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,6 +36,19 @@ class NetRelayTest {
         assertFalse(NetRelay.allowed("http://music.163.com/"))
         assertNotNull(NetRelay.fetch("https://example.com/", null).getString("error"))
         assertTrue(BridgeMock.calls.isEmpty())
+    }
+
+    /** Addresses written to look like one of the services: refused, and what is allowed is the host that is then asked. */
+    @Test fun anAddressThatOnlyLooksLikeAServiceIsRefused() {
+        for (url in listOf(
+            "https://qq.com\\@evil.example/", "https://qq.com@evil.example/", "https://qq.com:443@evil.example/", "https://qq.com.evil.example/",
+            "https://evil.example/?@qq.com", "https://evil.example#@qq.com", "https://evil.example/https://qq.com/", "https://evil.example\\.qq.com/",
+            "https://qq.com./", "HTTPS://qq.com/", " https://qq.com/", "https:/qq.com/", "https:qq.com", "https:///qq.com/", "https://.qq.com/",
+            "https://q\u0071\u200b.com/", "https://\uff51\uff51.com/", "https://evil.example\u3002qq.com/", "https://evil.example%2f.qq.com/", "https://qq.com%00.evil.example/", "",
+        )) assertFalse(url, NetRelay.allowed(url))
+        for (url in listOf("https://qq.com/", "https://y.QQ.com:443/a?b=https://evil.example/", "https://user@qq.com/", "https://qq.com/@evil.example/#@evil.example"))
+            if (NetRelay.allowed(url)) assertTrue(url, url.toHttpUrl().host.let { it == "qq.com" || it.endsWith(".qq.com") })
+        assertTrue(NetRelay.allowed("https://qq.com/@evil.example/#@evil.example"))
     }
 
     @Test fun aLongAnswerComesBackInPieces() {

@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
+import com.xlollx.songport.data.PickedFolders
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.sync.BackupExport
@@ -309,7 +310,7 @@ internal fun WantedFolderSection() {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            store.updateSettings { it.copy(wantedFolder = uri.toString()) }
+            PickedFolders.changing(ctx) { store.updateSettings { it.copy(wantedFolder = uri.toString()) } }
             rewrite()
         }
     }
@@ -345,7 +346,7 @@ internal fun WantedFolderSection() {
                 Text(stringResource(R.string.wanted_folder_per_sync), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Switch(checked = s.wantedFolderPerSync, onCheckedChange = { on -> store.updateSettings { it.copy(wantedFolderPerSync = on) }; rewrite() })
             }
-            TextButton(onClick = { store.updateSettings { it.copy(wantedFolder = "") } }) { Text(stringResource(R.string.wanted_folder_stop)) }
+            TextButton(onClick = { PickedFolders.changing(ctx) { store.updateSettings { it.copy(wantedFolder = "") } } }) { Text(stringResource(R.string.wanted_folder_stop)) }
         }
     }
 }

@@ -14,10 +14,18 @@ class SongportApp : Application() {
         super.attachBaseContext(com.xlollx.songport.ui.AppLocale.wrap(base))
     }
 
+    /** The app left the screen (or Android asks for memory): see [AppMemory]. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) AppMemory.releaseSoon()
+    }
+
     override fun onCreate() {
         super.onCreate()
         // Why the app last closed, in the diagnostics log (Settings › Help): the first thing a report needs.
         com.xlollx.songport.data.CrashLog.install(this)
+        // The app lock asks again after a time away, and keeps the pages out of the recent apps.
+        com.xlollx.songport.auth.AppLock.install(this)
         // The release switch: the 1.18 features in a 1.18 build, or on this device with Preview upcoming features on.
         com.xlollx.songport.Features.build = BuildConfig.V2
         // Apple Music removals by writing the whole list (undocumented): GitHub and F-Droid only, not the stores' builds.
@@ -25,11 +33,13 @@ class SongportApp : Application() {
         com.xlollx.songport.Features.preview = { com.xlollx.songport.data.Store.get(this).data.settings.preview2 }
         // The engine's platform: build-time credentials, resource names, and the connectors this build offers.
         com.xlollx.songport.platform.BuildDefaults.values = com.xlollx.songport.platform.AndroidEnv.buildDefaults()
+        com.xlollx.songport.platform.BuildDefaults.shared = true
         com.xlollx.songport.platform.Res.init(this)
         // MusicBrainz asks every client to name itself, with its version and a contact.
         com.xlollx.songport.ai.ArtistMixSource.userAgent = "Trackhop/${BuildConfig.VERSION_NAME} ( https://trackhop.org )"
         com.xlollx.songport.sync.LrcLib.userAgent = "Trackhop/${BuildConfig.VERSION_NAME} (https://github.com/xlollx/Trackhop)"
         com.xlollx.songport.providers.installConnectors()
+        com.xlollx.songport.plugins.AppPlugins.installSources(this)
         // Shared playlists reach their group's folder through the system's folder picker.
         com.xlollx.songport.sync.SafFolder.install(this)
         // Notification channels: their secrets with the sign-ins, encrypted with the Keystore (TokenStore).
@@ -74,18 +84,30 @@ class SongportApp : Application() {
         // The sync cards' last "up to date" checks, so a card opens with them (FreshnessChecks).
         com.xlollx.songport.ui.FreshnessChecks.init(this)
         Notifications.ensureChannel(this)
-        // The saved syncs were there but could not be read (FileStore.damagedCopy): the app started
-        // empty and says so, with the unreadable file kept aside, instead of quietly losing them.
+        // The saved state itself off the main thread, one step after the other (AppStart): this runs at every
+        // start of the process, before the first screen and before any alarm or broadcast is answered.
+        AppStart.current.begin(
+            listOf(
+                "the saved syncs" to ::readStore,
+                // "Remove duplicates" cut short between taking a song's copies out and putting one back (the
+                // app killed, the phone off): the song goes back in its playlist now, and the person is told.
+                "songs to put back" to { com.xlollx.songport.sync.AppTasks.resumePutBacks(this) },
+                // A collection being left when the app last closed: finished now, before its syncs are scheduled again.
+                "collections" to { com.xlollx.songport.ui.CollectionUi.recover(this) },
+                // Riallinea i lavori periodici alla configurazione salvata (idempotente).
+                "schedules" to { Scheduler.applyAll(this, atStart = true) },
+            ),
+        ) { step, e -> com.xlollx.songport.data.Diagnostics.log(this, "start", "$step: ${com.xlollx.songport.data.CrashLog.describe(e)}") }
+    }
+
+    /**
+     * The saved syncs were there but could not be read (FileStore.damagedCopy): the app started
+     * empty and says so, with the unreadable file kept aside, instead of quietly losing them.
+     */
+    private fun readStore() {
         com.xlollx.songport.data.Store.get(this).damagedCopy?.let {
             com.xlollx.songport.data.Diagnostics.log(this, "store", "store.json could not be read: started empty, the unreadable file is kept as ${it.name}")
             Notifications.notice(this, STORE_NOTICE_ID, getString(R.string.store_damaged_title), getString(R.string.store_damaged_text))
         }
-        // "Remove duplicates" cut short between taking a song's copies out and putting one back (the
-        // app killed, the phone off): the song goes back in its playlist now, and the person is told.
-        com.xlollx.songport.sync.AppTasks.resumePutBacks(this)
-        // A collection being left when the app last closed: finished now, before its syncs are scheduled again.
-        com.xlollx.songport.ui.CollectionUi.recover(this)
-        // Riallinea i lavori periodici alla configurazione salvata (idempotente).
-        Scheduler.applyAll(this)
     }
 }

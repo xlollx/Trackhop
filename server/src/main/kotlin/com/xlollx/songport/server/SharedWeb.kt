@@ -17,7 +17,8 @@ import kotlinx.serialization.json.put
 /**
  * Shared playlists, as a member (the app's Shared tab, [SharedGroups]): this Trackhop joins a group
  * from its invite link, as the phone does, with one of your playlists here (a new one by default):
- * songs added on either side reach the others at each run (every 6 hours, or Run now). Groups that
+ * songs added on either side reach the others at each run (every 6 hours, or Run now; new ones are
+ * looked for every hour, GroupNews). Groups that
  * meet on an encrypted ntfy channel or in a Trackhop server's mailbox; a shared folder's group needs
  * the phone. Collections (several playlists shared as one) stay in the app for now.
  */

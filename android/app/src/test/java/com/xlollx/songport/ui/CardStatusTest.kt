@@ -43,6 +43,17 @@ class CardStatusTest {
         assertEquals(CardStatus.ERROR, cardStatus(false, true, report(heldBack = 5, error = "HTTP 500")))
     }
 
+    /** Stopped by the day's limit: calm while it goes on by itself, incomplete when it does not. */
+    @Test fun stoppedByTheDaysLimit() {
+        val r = report(interrupted = true, notFound = 2).copy(dailyStop = com.xlollx.songport.model.DailyStop("youtube", 1))
+        assertEquals(CardStatus.GOES_ON, cardStatus(false, true, r, goesOn = true))
+        assertEquals(CardStatus.INCOMPLETE, cardStatus(false, true, r, goesOn = false))
+        assertEquals(CardStatus.HELD_BACK, cardStatus(false, true, r.copy(heldBack = 3), goesOn = true))
+        assertEquals(CardStatus.RUNNING, cardStatus(true, true, r, goesOn = true))
+        assertEquals("a report from before 2.5, turned on by the person", CardStatus.GOES_ON, cardStatus(false, true, r.copy(dailyStop = null), goesOn = true))
+        assertEquals("another failure since", CardStatus.ERROR, cardStatus(false, true, report(error = "HTTP 500"), goesOn = true))
+    }
+
     /** A paused sync never wears "Syncing": "Pausing" while its step ends, "Paused" once it waits. */
     @Test fun pausedSyncsSaySo() {
         assertEquals(CardStatus.RUNNING, cardStatus(true, true, report(), SyncState.Run.RUNNING))

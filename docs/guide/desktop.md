@@ -83,8 +83,8 @@ on Windows and WebKitGTK on Linux). Add services, create syncs, run them, as in 
 `http://127.0.0.1:8642` in any browser on this computer (*Open in the browser* in the tray's menu).
 Closing the window leaves Trackhop running in the tray, for the scheduled syncs.
 
-[Multi syncs](docker#multi-syncs), one playlist kept on several services (*New sync › Several
-targets*), are here too, as in the app: one card each, run as one on their schedule.
+[Multi syncs](docker#multi-syncs), the same playlist on several services (*New sync › Multi
+sync*), are here too, as in the app: one card each, run as one on their schedule.
 
 **Settings** (the last tab): a light or dark look, the home page's side column (the last two weeks,
 the numbers, the latest runs; on the left, on the right or hidden), and the notice when a new
@@ -98,7 +98,9 @@ extension) have no icons there: use **Quit Trackhop** at the bottom of the page 
 in Wayland sessions, closing the window minimises it to the dock rather than hiding it, so it can
 always be brought back.
 
-Only this computer can reach the page: it listens on `127.0.0.1` and asks for no password.
+Only this computer can reach the page: it listens on `127.0.0.1` and asks for no password. So never
+put it behind a reverse proxy: whoever reached the proxy would reach every page. To use Trackhop from
+other devices, run the [Docker version](docker), which has a password.
 
 ## Services
 
@@ -108,7 +110,8 @@ Last.fm (a source, and a target for loved tracks) and ListenBrainz (a source, an
 user token); SoundCloud, NetEase
 Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music and Deezer with
 pasted cookies (*Spotify (web)* too, but it doesn't work on Desktop and Docker right now because of a change on
-Spotify's side: use your own key), and LiveOne and Qobuz (unofficial), and Anghami (unofficial, preview). Amazon Music and Apple Music
+Spotify's side: use your own key), and LiveOne and Qobuz (unofficial), and Anghami (unofficial, preview); [Yandex Music](yandex-music), read only, with a token of your own
+(unofficial, experimental). Amazon Music and Apple Music
 are not there: they need the service's web player running inside the app, which only the phone
 app has.
 
@@ -120,7 +123,7 @@ own sign-in and name, and synced to each other; Jellyfin also signs in with Quic
 The **Microsoft Store** version offers only the official connections, the personal servers,
 Last.fm (only with an API key from a Last.fm Pro account), ListenBrainz and files (store rules, as for the app on Google Play): for the unofficial ones
 (YouTube Music, Spotify, Deezer, LiveOne, Anghami and Qobuz with cookies; SoundCloud, NetEase, QQ
-Music and Anghami links) use the installer or the ZIP.
+Music and Anghami links; Yandex Music) use the installer or the ZIP.
 
 **Your own key.** Register this redirect with the service: `http://127.0.0.1:8642/callback`
 (Spotify and Google both accept plain `http` for `127.0.0.1`). The service's page in Trackhop

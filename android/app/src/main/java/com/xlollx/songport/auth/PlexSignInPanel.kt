@@ -53,7 +53,7 @@ internal object PlexSignInUi {
  * activity and asked again, so the token is never saved in the screen's state.
  */
 @Composable
-internal fun PlexSignInPanel(provider: PlexProvider, onUseToken: () -> Unit, onDone: (String) -> Unit) {
+internal fun PlexSignInPanel(provider: PlexProvider, onUseToken: () -> Unit, onDone: (String) -> Unit, headers: String, onHeaders: (String) -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     // The PIN under way: kept through a rotation. The token and the servers are asked for again from it.
@@ -66,6 +66,8 @@ internal fun PlexSignInPanel(provider: PlexProvider, onUseToken: () -> Unit, onD
     var token by remember { mutableStateOf<String?>(null) }
     var servers by remember { mutableStateOf<List<PlexSignIn.Server>?>(null) }
     val waiting = pinId != 0L && servers == null
+    // The server may be behind an authenticating proxy (#135): its extra headers, a tap away as few have any.
+    var showHeaders by rememberSaveable { mutableStateOf(headers.isNotBlank()) }
 
     fun cancel() { pinId = 0L; pinCode = ""; token = null; servers = null; busy = false }
 
@@ -73,7 +75,7 @@ internal fun PlexSignInPanel(provider: PlexProvider, onUseToken: () -> Unit, onD
 
     suspend fun finish(server: PlexSignIn.Server, t: String) {
         try {
-            withContext(Dispatchers.IO) { provider.loginWithServer(AndroidEnv.of(ctx), server, t) }
+            withContext(Dispatchers.IO) { provider.loginWithServer(AndroidEnv.of(ctx), server, t, headers) }
             onDone(ctx.getString(R.string.auth_done, provider.displayName))
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             error = e.userMessage(ctx); cancel()
@@ -104,6 +106,8 @@ internal fun PlexSignInPanel(provider: PlexProvider, onUseToken: () -> Unit, onD
                 busy = true; error = null
                 scope.launch {
                     try {
+                        // A line written wrong is said now, not after the approval.
+                        provider.parseHeaders(AndroidEnv.of(ctx), headers)
                         val id = clientId()
                         val pin = PlexSignIn.api.createPin(id)
                         pinStart = System.currentTimeMillis(); pinLife = pin.expiresInMs; pinCode = pin.code; pinId = pin.id
@@ -117,6 +121,8 @@ internal fun PlexSignInPanel(provider: PlexProvider, onUseToken: () -> Unit, onD
             Text(stringResource(R.string.plex_signin_button))
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        if (showHeaders) ExtraHeadersField(headers, { onHeaders(it); error = null }, enabled = !busy && !waiting)
+        else TextButton(onClick = { showHeaders = true }, enabled = !busy && !waiting) { Text(stringResource(R.string.login_headers)) }
         TextButton(onClick = onUseToken, enabled = !busy && !waiting) { Text(stringResource(R.string.plex_token_instead)) }
     }
 

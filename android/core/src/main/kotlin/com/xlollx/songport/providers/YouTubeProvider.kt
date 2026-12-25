@@ -46,8 +46,11 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     // costs 50 quota units, as a playlist write does.
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
-    // A liked video that does not look like a song (category, title) is left out of that list.
+    // A liked video that does not look like a song (category, title) is left out of that list, and counted.
     override val listsEveryLike = false
+    /** The liked videos the last whole reading left out, by whose they are (a server has several people). */
+    private val likesLeftOut = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, Int>())
+    override fun notSongs(ctx: Env, playlistId: String): Int = if (playlistId == MusicProvider.LIKED_ID) likesLeftOut[ctx.store] ?: 0 else 0
 
     override val setupGuide = SetupGuide(
         // Google's "Personal mode" (28/11/2026): project and Desktop client in one page, nothing to verify,
@@ -203,8 +206,15 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         return (p["contentDetails"]["itemCount"].int ?: -1) == 0
     }
 
+    /** By playlist, the videos of its last listing that are private or deleted. */
+    private val gone = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
+
+    override fun stillCounted(playlistId: String): List<String> = gone[playlistId].orEmpty()
+
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         if (playlistId == MusicProvider.LIKED_ID) return likedTracks(ctx)
+        val unplayable = ArrayList<String>()
+        gone -= playlistId
         data class Raw(val itemId: String, val videoId: String, val title: String, val channel: String?)
         val raws = ArrayList<Raw>()
         var page: String? = null
@@ -213,11 +223,12 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
             for (item in j["items"].arr) {
                 val vid = item["contentDetails"]["videoId"].str ?: continue
                 val title = item["snippet"]["title"].str ?: continue
-                if (title == "Private video" || title == "Deleted video") continue
+                if (title == "Private video" || title == "Deleted video") { unplayable += vid; continue }
                 raws += Raw(item["id"].str ?: continue, vid, title, item["snippet"]["videoOwnerChannelTitle"].str)
             }
             page = j["nextPageToken"].str
         } while (page != null)
+        gone[playlistId] = unplayable
 
         // Durate (1 unita' di quota ogni 50 video): migliorano molto l'abbinamento.
         val durations = HashMap<String, Long>()
@@ -302,7 +313,8 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
                 else -> return@mapNotNull null
             }
             val (title, artists) = TitleParser.parseYouTube(r.title, r.channel)
-            UnplayableEntry(Track(id = r.videoId, title = title, artists = artists, itemId = r.itemId, available = false), r.index, reason)
+            val named = r.title.isNotBlank() && r.title != "Private video" && r.title != "Deleted video"
+            UnplayableEntry(Track(id = r.videoId, title = title, artists = artists, itemId = r.itemId, available = false), r.index, reason, named = named)
         }
     }
 
@@ -339,8 +351,8 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        if (playlistId == MusicProvider.LIKED_ID) return rate(ctx, tracks, "like")
-        for (t in tracks) {
+        if (playlistId == MusicProvider.LIKED_ID) return upToQuota(tracks) { rate(ctx, listOf(it), "like") }
+        upToQuota(tracks) { t ->
             var attempt = 0
             while (true) {
                 try {
@@ -363,6 +375,14 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     private val INSERT_RETRIES = 3
+
+    /** [add] for each of [tracks]: with the day's quota used up part way, those before it are in and only the rest is left. */
+    private suspend fun upToQuota(tracks: List<Track>, add: suspend (Track) -> Unit) {
+        for ((i, t) in tracks.withIndex()) try { add(t) } catch (e: ProviderException) {
+            if (i == 0 || e.cause !is com.xlollx.songport.model.DailyLimit) throw e
+            throw com.xlollx.songport.model.AddsLimited(tracks.drop(i).mapTo(LinkedHashSet()) { it.id }, e.message.orEmpty(), cause = e.cause)
+        }
+    }
 
     /**
      * The playlist's snippet as it is, with [title] and [description] in place of its own when given
@@ -468,13 +488,16 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
      */
     private suspend fun likedTracks(ctx: Env): List<Track> {
         val out = ArrayList<Track>()
+        var liked = 0
         var page: String? = null
         do {
             val j = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/videos?part=snippet,contentDetails&myRating=like&maxResults=50" +
                 (page?.let { "&pageToken=$it" } ?: "")) }
             out += likedFrom(j)
+            liked += j["items"].arr.size
             page = j["nextPageToken"].str
         } while (page != null)
+        likesLeftOut[ctx.store] = liked - out.size
         return out
     }
 
@@ -491,6 +514,13 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         }
     }
 
+    /** An entry is taken off by its own id: one listed without it cannot be, and is said to be still there. */
+    override suspend fun removeTracksReportingKept(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> {
+        removeTracks(ctx, playlistId, tracks)
+        if (MusicProvider.isLibrary(playlistId)) return emptySet()
+        return tracks.filter { it.itemId == null }.mapTo(LinkedHashSet()) { it.id }
+    }
+
     /**
      * Puts the entries in [ordered]'s order with playlistItems.update (`snippet.position`), the
      * fewest moves ([Reorder.moves]); only where a sync keeps the source's order. Each move costs a
@@ -501,6 +531,7 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
      */
     override val canReorder: Boolean get() = true
     override val reorderIsV2: Boolean get() = true
+    override val movesCostQuota: Boolean get() = true
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         if (MusicProvider.isLibrary(playlistId)) return
         if (!MusicProvider.addsInOrder()) throw Reorder.Skipped("YouTube: moves cost quota, made only for a sync that keeps the order")

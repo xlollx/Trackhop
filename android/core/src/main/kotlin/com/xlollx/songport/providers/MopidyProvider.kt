@@ -38,6 +38,8 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
     override val noteName = "provider_note_mopidy"
     override val beta = true
     override val loginForm = LoginForm(needsUrl = true, needsUser = false, needsSecret = false, hintName = "login_hint_mopidy")
+    /** Mopidy has no password of its own: one that asks for it sits behind a proxy. */
+    override val offersExtraHeaders: Boolean get() = true
     // Mopidy's models (docs.mopidy.com, api/models: Track) have no lyrics, nor does its core API.
     override val lyricsSupport: LyricsSupport get() = LyricsSupport.UNSUPPORTED
     // Saving a playlist under a new name gives it a new uri (it is a file named after it): the syncs
@@ -47,7 +49,8 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
         val t = Tokens(accessToken = "", extra = mapOf("url" to normalizeUrl(url).removeSuffix("/mopidy")))
-        val version = runCatching { rpc(ctx, t, "core.get_version", read = true).str }.getOrNull()
+        val version = runCatching { rpc(ctx, t, "core.get_version", read = true).str }
+            .getOrElse { e -> if (e is ProviderException && (e.code == 401 || e.code == 403)) throw e else null }
         if (version.isNullOrBlank()) throw ProviderException(ctx.text("error_mopidy_not_found"))
         save(ctx, t)
     }
@@ -59,6 +62,8 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
         })
         // Every call is a POST; reads opt in to the one retry on a 502/503/504.
         val resp = Http.send("POST", "${t.extra["url"]}/mopidy/rpc", mapOf("Accept" to "application/json"), Http.jsonBody(body.toString()), retryServerErrors = read)
+        checkProxy(ctx, resp)
+        if (resp.code == 401) throw ProviderException(ctx.text("error_proxy_refused", displayName), code = 401)
         if (!resp.ok) throw ProviderException("$displayName: HTTP ${resp.code}")
         val j = runCatching { parseJson(resp.body) }.getOrNull() ?: throw ProviderException("$displayName: unexpected response")
         j["error"].obj?.let { e ->
@@ -118,6 +123,16 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
         return Matcher.byArtist(track, found).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
 
+    /** The library's songs by the artist (`core.library.search`, field artist): by the name as written, then by its plainest word. */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> {
+        for (name in listOfNotNull(names.firstOrNull(), names.firstOrNull()?.let { Matcher.plainWord(it) }).distinct()) {
+            read(ctx, "core.library.search", jsonObj("query" to JsonObject(mapOf("artist" to JsonArray(listOf(JsonPrimitive(name)))))))
+                .arr.flatMap { it["tracks"].arr }.mapNotNull { toTrack(it) }.filter { Matcher.isBy(names, it) }.distinctBy { it.id }
+                .takeIf { it.isNotEmpty() }?.let { return it }
+        }
+        return emptyList()
+    }
+
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         // Playlists are files named after them, and a new one replaces a file of the same name.
         if (playlists(ctx).any { it.name.trim().equals(name.trim(), ignoreCase = true) }) throw ProviderException(ctx.text("error_server_name_taken", name))
@@ -134,14 +149,21 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
         if (saved.isNullish) throw ProviderException("$displayName: playlist not saved")
     }
 
+    /** The playlist to save again with other tracks: it comes without a count, so read twice alike. */
+    private suspend fun whole(ctx: Env, playlistId: String): JsonObject {
+        var last = JsonObject(emptyMap())
+        com.xlollx.songport.sync.WholeList.twice(ctx, this) { last = playlist(ctx, playlistId); last["tracks"].arr }
+        return last
+    }
+
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         if (tracks.isEmpty()) return
-        val playlist = playlist(ctx, playlistId)
+        val playlist = whole(ctx, playlistId)
         save(ctx, playlist, playlist["tracks"].arr + tracks.map { jsonObj("__model__" to "Track", "uri" to it.id, "name" to it.title) })
     }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        val playlist = playlist(ctx, playlistId)
+        val playlist = whole(ctx, playlistId)
         val listed = playlist["tracks"].arr
         // By position, and only where the playlist still holds that track there.
         val gone = tracks.mapNotNull { t -> t.itemId?.toIntOrNull()?.takeIf { listed.getOrNull(it)["uri"].str == t.id } }.toSet()

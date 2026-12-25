@@ -169,7 +169,9 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
         report.removedTracks.take(100).forEach { body.append("<li>${h(it.artistLine)} — ${h(it.title)}</li>") }
         if (report.removedTracks.size > 100) body.append("<li class=\"muted\">…</li>")
         body.append("</ul>")
-        if (canWrite) body.append(Html.postButton("$base/restore", "Put them back", "secondary", confirm = "Add these ${report.removedTracks.size} tracks back to the destination?"))
+        val whyNot = SyncEngine(env).cannotRestore(job)
+        if (whyNot != null) body.append("""<p class="muted">${h(whyNot)}</p>""")
+        else if (canWrite) body.append(Html.postButton("$base/restore", "Put them back", "secondary", confirm = "Add these ${report.removedTracks.size} tracks back to the destination?"))
         body.append("</div>")
     }
     send(r.ex, 200, page("Review: ${job.name}", body.toString()))

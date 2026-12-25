@@ -134,6 +134,29 @@ class TargetLocksTest {
         assertEquals(listOf("ldst|t", "lsrc|p"), TargetLocks.keys(job(linked = "back"), env.store.job("back")))
     }
 
+    @Test fun readersTogetherAWriterAlone() = runBlocking {
+        val hub = "shared|g"
+        val read = setOf(hub)
+        assertNull(TargetLocks.lockRun(listOf(hub, "x|1"), read))
+        assertTrue("a second reader does not wait", !TargetLocks.busyHere(listOf(hub, "y|1"), read) && TargetLocks.busyHere(listOf(hub)))
+        assertNull(kotlinx.coroutines.withTimeout(5_000) { TargetLocks.lockRun(listOf(hub, "y|1"), read) })
+        var wrote = false
+        val writer = launch { TargetLocks.lockRun(listOf(hub)); wrote = true }
+        kotlinx.coroutines.yield()
+        TargetLocks.unlockRun(listOf(hub, "x|1"), read)
+        repeat(5) { kotlinx.coroutines.yield() }
+        assertTrue("one reader left: the writer waits", !wrote)
+        TargetLocks.unlockRun(listOf(hub, "y|1"), read)
+        writer.join()
+        assertTrue(wrote && TargetLocks.busyHere(listOf(hub), read))
+        // A reader cancelled while a writer holds it leaves nothing behind.
+        val waiting = launch { TargetLocks.lockRun(listOf(hub), read) }
+        repeat(5) { kotlinx.coroutines.yield() }
+        waiting.cancel(); waiting.join()
+        TargetLocks.unlockRun(listOf(hub))
+        assertTrue(!TargetLocks.busyHere(listOf(hub, "x|1", "y|1")))
+    }
+
     @Test fun theServerSaysAnotherDeviceWritesThere() = runBlocking {
         var asked: List<String>? = null
         env.coordinator = object : TargetCoordinator {

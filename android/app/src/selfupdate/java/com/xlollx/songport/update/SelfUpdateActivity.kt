@@ -1,5 +1,8 @@
 package com.xlollx.songport.update
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -131,6 +134,14 @@ private fun UpdateScreen(r: SelfUpdateRules.Release, resumed: Int, asked: Mutabl
     val metered = remember(resumed) { SelfUpdate.metered(ctx) }
     val busy = step is SelfUpdate.Step.Working || step is SelfUpdate.Step.Handed
     val downloaded = remember(resumed, busy) { SelfUpdate.downloaded(ctx, r) }
+
+    // Android's question left unanswered: looked at on every return here, and while this screen waits.
+    LaunchedEffect(resumed, step is SelfUpdate.Step.Handed) {
+        while (SelfUpdate.step.value is SelfUpdate.Step.Handed) {
+            withContext(Dispatchers.IO) { SelfUpdate.release(ctx) }
+            delay(5_000)
+        }
+    }
 
     // One tap: asked for (the bell's Update, or Allow before the switch) and allowed, it starts by itself, once.
     LaunchedEffect(asked.value, canInstall, metered, meteredOk.value, downloaded, busy) {

@@ -23,7 +23,7 @@ object Compatibility {
         val common: List<Common>,
         /** Artists on both sides, spelled as the first playlist spells them, most shared tracks first. */
         val sharedArtists: List<String>,
-        /** Tracks of B by shared artists that A does not have: what the first side would likely enjoy. */
+        /** Tracks of B by shared artists that A has in no version: what the first side would likely enjoy. */
         val forA: List<Track>,
         /** The same the other way round. */
         val forB: List<Track>,
@@ -39,6 +39,19 @@ object Compatibility {
             if (key.isNotEmpty()) out.putIfAbsent(key, a.trim())
         }
         return out
+    }
+
+    /** What follows the title in brackets: "(Reimagined)", "[2011 Remaster]". Not a title that begins with one. */
+    private val BRACKETS = Regex("""(?<=\S)\s*[(\[].*$""")
+
+    /**
+     * The song a track is a version of, by each of its artists: the title without its brackets, with its part's number
+     * ("Suite (Part 2)" is not "Suite (Part 1)"). An edition the matching did not pair, a live take or a
+     * "(Reimagined)" is no discovery for whoever has the song.
+     */
+    private fun songs(t: Track): List<String> {
+        val title = Matcher.normalizeTitle(BRACKETS.replace(t.title, "")).ifBlank { Matcher.normalizeTitle(t.title) } + "|" + Matcher.partNumber(t.title).orEmpty()
+        return t.artists.map { title + "|" + Matcher.normalizeArtist(it) }
     }
 
     fun compare(a: List<Track>, b: List<Track>): Result {
@@ -62,12 +75,15 @@ object Compatibility {
         }
         val sharedArtists = shared.sortedWith(compareByDescending<String> { weight[it] ?: 0 }.thenBy { artistsA[it] }).map { artistsA.getValue(it) }
 
-        fun suggestions(from: List<Track>, taken: Set<String>): List<Track> = from
-            .filter { t -> t.id !in taken && t.artists.any { Matcher.normalizeArtist(it) in shared } }
-            .distinctBy { Matcher.normalizeTitle(it.title) + "|" + it.artists.firstOrNull()?.let { a -> Matcher.normalizeArtist(a) } }
-            .take(10)
-        val forA = suggestions(b, usedB)
-        val forB = suggestions(a, common.map { it.a.id }.toSet())
+        fun suggestions(from: List<Track>, taken: Set<String>, to: List<Track>): List<Track> {
+            val had = to.flatMapTo(HashSet()) { songs(it) }
+            return from
+                .filter { t -> t.id !in taken && t.artists.any { Matcher.normalizeArtist(it) in shared } && songs(t).none { it in had } }
+                .distinctBy { songs(it).firstOrNull() }
+                .take(10)
+        }
+        val forA = suggestions(b, usedB, a)
+        val forB = suggestions(a, common.map { it.a.id }.toSet(), b)
 
         val smallest = min(a.distinctBy { it.id }.size, b.distinctBy { it.id }.size)
         val trackPart = if (smallest == 0) 0.0 else common.size.toDouble() / smallest

@@ -45,7 +45,7 @@ object Tools {
     fun lastUnplayableFix(ctx: Context, provider: MusicProvider, playlistId: String): UnplayableFix? =
         LibraryTools.lastUnplayableFix(ctx.env, provider, playlistId)
 
-    suspend fun undoUnplayable(ctx: Context, provider: MusicProvider, fix: UnplayableFix): Int =
+    suspend fun undoUnplayable(ctx: Context, provider: MusicProvider, fix: UnplayableFix) =
         LibraryTools.undoUnplayable(ctx.env, provider, fix)
 
     fun halfMade(ctx: Context) = LibraryTools.halfMade(ctx.env)

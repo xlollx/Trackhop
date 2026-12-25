@@ -36,6 +36,9 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
     override val canCreatePlaylists = false
     override val canRemoveTracks = true
     override val supportsLikedSongs = true
+    // Loved and unloved by the documented track.love and track.unlove, and listed whole ([tracks]): both ways.
+    override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsRecent = true
 
     /** The API key sent with every call. */
@@ -62,6 +65,13 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
 
     /** True when Trackhop can love and unlove tracks for this account. */
     open fun canLove(ctx: Env) = session(ctx) != null
+
+    /** Only the loved tracks can be written, and only once signed in with the password ([canLove]). */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits = when {
+        playlistId != MusicProvider.LIKED_ID -> PlaylistLimits(write = Why.LIST_NOT_WRITABLE)
+        !canLove(ctx) -> PlaylistLimits(write = Why.NEEDS_SIGN_IN)
+        else -> PlaylistLimits.NONE
+    }
 
     override fun isConfigured(ctx: Env) = apiKey(ctx).isNotBlank()
 
@@ -152,39 +162,57 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
             }.distinctBy { it.id }
         }
         if (playlistId != MusicProvider.LIKED_ID) return emptyList()
-        val out = ArrayList<Track>()
+        val out = LinkedHashSet<Track>()
+        // Loved entries with no name to read: not listed, and counted all the same ([LikedCount.skipped]).
+        val skipped = LinkedHashSet<Track>()
         var page = 1
-        var pages = 1
+        var more: Boolean
         var total: Int? = null
-        lovedCut = null
+        forgetCount()
         do {
-            val j = call(ctx, mapOf("method" to "user.getlovedtracks", "user" to user, "limit" to "200", "page" to page.toString()))
-            val root = j["lovedtracks"]
-            pages = root["@attr"]["totalPages"].str?.toIntOrNull() ?: 1
+            val j = call(ctx, mapOf("method" to "user.getlovedtracks", "user" to user, "limit" to PAGE.toString(), "page" to page.toString()))
+            // An answer that is no list of loved tracks is not an empty one: every love would look taken back.
+            val root = j["lovedtracks"] as? kotlinx.serialization.json.JsonObject ?: throw ProviderException("$displayName: an answer without the loved tracks")
+            val pages = root["@attr"]["totalPages"].str?.toIntOrNull()
             total = root["@attr"]["total"].str?.toIntOrNull() ?: total
-            for (t in list(root["track"])) {
-                val title = t["name"].str ?: continue
+            val entries = list(root["track"])
+            for (t in entries) {
+                val title = t["name"].str?.takeIf { it.isNotBlank() }
                 val artist = t["artist"]["name"].str
-                out += Track(id = trackId(t, title, artist), title = title, artists = listOfNotNull(artist))
+                if (title == null) skipped += Track(id = trackId(t, "", artist).takeIf { it != "|$artist" }.orEmpty(), title = "", artists = listOfNotNull(artist))
+                else out += Track(id = trackId(t, title, artist), title = title, artists = listOfNotNull(artist))
             }
+            // Without the number of pages, a full page may have another after it.
+            more = if (pages != null) page < pages else entries.size >= PAGE
+            // An empty page with others after it, and no count to tell what it left out: not the list.
+            if (more && entries.isEmpty() && total == null) throw ProviderException("$displayName: page $page of the loved tracks came back empty")
             page++
-        } while (page <= pages && (page <= maxLovedPages || nearlyAll(total, out.size)))
+        } while (more && (page <= maxLovedPages || nearlyAll(total, out.size + skipped.size)))
         // More loved tracks than are read: the ones read go on with the count of them all ([likedCount]),
         // so a sync adds from them and removes nothing for the ones past the stop. With no count that
         // says so, a list cut here would pass for the whole one: not synced.
-        if (page <= pages) {
-            if (total == null || !com.xlollx.songport.sync.answeredShort(total, out.size)) throw ProviderException("$displayName: more than ${maxLovedPages * 200} loved tracks, and only that many can be read: a list cut there is not synced")
+        if (more) {
+            if (total == null || !com.xlollx.songport.sync.answeredShort(total, out.size + skipped.size)) throw ProviderException("$displayName: more than ${maxLovedPages * PAGE} loved tracks, and only that many can be read: a list cut there is not synced")
             ctx.log(id, "Loved tracks: ${out.size} of $total read, the most that are: nothing is removed for the rest")
-            lovedCut = LikedCount(total)
+        } else if (total != null && total > out.size + skipped.size) {
+            // A page that came short, or the list changed while it was read page after page.
+            ctx.log(id, "Loved tracks: ${out.size + skipped.size} of $total listed: nothing is removed for the rest")
         }
-        return out
+        if (total != null && (skipped.isNotEmpty() || total > out.size)) lovedCount = LikedCount(total, skipped.toList())
+        return out.toList()
     }
 
-    /** The count of the loved tracks when the last reading of them stopped before their end (see [tracks]); null for a whole list. */
-    @Volatile private var lovedCut: LikedCount? = null
+    /** The count of the loved tracks when the last reading of them was not the whole list, or left entries out (see [tracks]); null for a whole one. */
+    @Volatile private var lovedCount: LikedCount? = null
 
-    /** Only for a list cut at the most that are read: a whole one is not held to the service's count, which no sync was until now. */
-    override suspend fun likedCount(ctx: Env): LikedCount? = lovedCut
+    /** The loved tracks are being read again, here or another way (Last.fm's public pages): what the last reading counted is over. */
+    protected fun forgetCount() { lovedCount = null }
+
+    /** The reading ended before the list did, which holds about [total]. */
+    protected fun countCut(total: Int) { lovedCount = LikedCount(total, emptyList()) }
+
+    /** Only for a list short of the service's own count, or with entries that could not be read: a two-way sync removes nothing for those. */
+    override suspend fun likedCount(ctx: Env): LikedCount? = lovedCount
 
     protected suspend fun <T> extra(block: suspend () -> T): T? =
         try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
@@ -232,6 +260,8 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
         private const val LOVE_SPACING_MS = 300L
         /** The pages of loved tracks read at most, two hundred tracks a page: a hundred thousand, far above a real list, so that a reading always ends. */
         @Volatile internal var maxLovedPages = 500
+        /** The loved tracks asked for in a page. */
+        private const val PAGE = 200
         private const val BACKOFF_MS = 5_000L
         /** The session key's place in the account's sign-in ([Tokens.extra]). */
         internal const val SESSION_KEY = SESSION

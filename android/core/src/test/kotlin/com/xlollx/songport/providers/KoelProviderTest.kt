@@ -119,9 +119,11 @@ class KoelProviderTest {
         p.renamePlaylist(ctx, made.id, "From Spotify 2")
         p.deletePlaylist(ctx, made.id)
         val updates = requests.filter { it.path.endsWith("/updatePlaylist") }
-        assertEquals(listOf("a1", "b2"), updates[0].query["songIdToAdd"])
-        assertEquals(listOf("00"), updates[1].query["songIndexToRemove"])
-        assertEquals(listOf("From Spotify 2"), updates[2].query["name"])
+        // One song a call: Koel 10 adds the songs of one call in its database's order, not the one they were sent in.
+        assertEquals(listOf(listOf("a1"), listOf("b2")), updates.take(2).map { it.query["songIdToAdd"] })
+        // "0", not the "00" that Ampache needs: Koel 10 checks for a whole number and refuses the call.
+        assertEquals(listOf("0"), updates[2].query["songIndexToRemove"])
+        assertEquals(listOf("From Spotify 2"), updates[3].query["name"])
         assertEquals(listOf(made.id), requests.single { it.path.endsWith("/deletePlaylist") }.query["id"])
     }
 

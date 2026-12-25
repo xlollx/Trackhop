@@ -49,6 +49,14 @@ class StartOnceTest {
         assertEquals("done", bobs.resultHtml)
     }
 
+    /** Stopped in the same instant it was started, before a thread took it: it ends all the same, never "running" for ever. */
+    @Test fun aToolStoppedBeforeItBeganEndsToo() {
+        val owner = "ann-${System.nanoTime()}"
+        val tasks = List(300) { i -> Tasks.start("Scan $i", "/tools", {}, owner) { CompletableDeferred<Unit>().await(); "done" }.also { Tasks.stop(owner) } }
+        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeout(10_000) { tasks.forEach { it.job!!.join() } } }
+        assertEquals(0, tasks.count { !it.done || it.error == null })
+    }
+
     @Test fun aLibraryIsAddedFromByOneRequestAtATime() {
         assertTrue(LibraryUploads.claim("t1"))
         assertFalse(LibraryUploads.claim("t1"))

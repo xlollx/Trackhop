@@ -28,7 +28,7 @@ i18n: tunemymusic
 ## TuneMyMusic が向いている場合
 
 - **ブラウザーですぐに移行**したい場合。インストールは不要です。
-- Yandex Music、KKBOX、Pandora など、Trackhop が対応していないサービスを使いたい場合。
+- KKBOX、Pandora など、Trackhop が対応していないサービスを使いたい場合。
 
 ## Trackhop が向いている場合
 

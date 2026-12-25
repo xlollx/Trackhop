@@ -30,7 +30,7 @@ i18n: tunemymusic
 ## TuneMyMusic कब बेहतर विकल्प है
 
 - जब बिना कुछ इंस्टॉल किए **ब्राउज़र से झटपट ट्रांसफ़र** करना हो।
-- ऐसी सेवा के लिए जिससे Trackhop कनेक्ट नहीं होता, जैसे Yandex Music, KKBOX या Pandora।
+- ऐसी सेवा के लिए जिससे Trackhop कनेक्ट नहीं होता, जैसे KKBOX या Pandora।
 
 ## Trackhop कब बेहतर ठहरता है
 

@@ -27,6 +27,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class FirstSyncFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     override val connectedAtStart = emptyList<String>()
 
     private fun tileSelected(label: String) =
@@ -84,6 +86,8 @@ class FirstSyncFlowTest : FlowTest() {
  * and, once the service is signed in, is back as it was left.
  */
 abstract class EditorConnectFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     /** A field of the editor that names [label] and shows [value] (the Source and Target fields: "Playlist" and what they hold). */
     protected fun fieldShows(label: String, value: String) =
         compose.onAllNodes(hasText(label) and hasText(value)).fetchSemanticsNodes().isNotEmpty()

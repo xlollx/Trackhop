@@ -35,6 +35,17 @@ const ICONS = {
 const DISP = '"Hopback Outfit", Outfit, system-ui, sans-serif';
 const escAttr = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// Safari before 16 has no roundRect, and the cassette is drawn with it: the same shape from arcs (one radius, as used here).
+for (const C of [globalThis.CanvasRenderingContext2D, globalThis.Path2D]) {
+  if (C && !C.prototype.roundRect) C.prototype.roundRect = function (x, y, w, h, r) {
+    const k = Math.min(r || 0, w / 2, h / 2);
+    this.moveTo(x + k, y);
+    this.arcTo(x + w, y, x + w, y + h, k); this.arcTo(x + w, y + h, x, y + h, k);
+    this.arcTo(x, y + h, x, y, k); this.arcTo(x, y, x + w, y, k);
+    this.closePath();
+  };
+}
+
 // ---------------------------------------------------------------- the label, on a canvas
 
 function wordmarkOn(c, kind, x, y, height, color) {

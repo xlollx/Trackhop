@@ -58,7 +58,8 @@ class WebEngine(val config: Config) {
         private set
     private val ids = AtomicLong(1)
     private val pending = ConcurrentHashMap<String, CompletableFuture<Response>>()
-    private val idle = Runnable { if (pending.isEmpty()) teardown("idle") }
+    private val use = EngineUse()
+    private val idle = Runnable { use.ifIdle { teardown("idle") } }
 
     /**
      * Whether calls go through the engine at all (not in JVM tests). A start that failed fails that
@@ -77,13 +78,26 @@ class WebEngine(val config: Config) {
         body: String? = null, contentType: String? = null, credentials: Boolean = true, timeoutMs: Long = 40_000,
     ): Response {
         if (!Scripts.allowed(url, config.hosts)) throw BridgeException("${config.service}: ${Scripts.hostOf(url)} is not a host of this service")
-        ensureStarted(ctx.applicationContext, config.startUrl)
+        return using {
+            ensureStarted(ctx.applicationContext, config.startUrl)
+            call(method, url, headers, body, contentType, credentials, timeoutMs)
+        }
+    }
+
+    /** [work] with the engine, which is not closed under it, nor between looking for it and calling it. */
+    private fun <T> using(work: () -> T): T {
+        use.enter()
+        try { return work() } finally {
+            if (use.leave()) { main.removeCallbacks(idle); main.postDelayed(idle, config.idleMs) }
+        }
+    }
+
+    private fun call(method: String, url: String, headers: Map<String, String>, body: String?, contentType: String?, credentials: Boolean, timeoutMs: Long): Response {
         val id = ids.getAndIncrement().toString()
         val future = CompletableFuture<Response>()
         pending[id] = future
         val all = if (contentType != null) headers + ("Content-Type" to contentType) else headers
         val script = Scripts.fetch(IFACE, id, method, url, all, body, credentials)
-        main.removeCallbacks(idle)
         main.post { web?.evaluateJavascript(script, null) ?: future.completeExceptionally(IllegalStateException("no engine")) }
         try {
             return future.get(timeoutMs, TimeUnit.MILLISECONDS)
@@ -95,8 +109,6 @@ class WebEngine(val config: Config) {
             throw BridgeException("${config.service} request failed in the browser engine: ${NetWords.fetchFailure(Scripts.hostOf(url), why)}")
         } finally {
             pending.remove(id)
-            main.removeCallbacks(idle)
-            main.postDelayed(idle, config.idleMs)
         }
     }
 
@@ -108,8 +120,7 @@ class WebEngine(val config: Config) {
         if (warmed) return
         teardown("warming")
         warmed = true
-        ensureStarted(ctx.applicationContext, config.fullUrl)
-        Thread.sleep(WARM_SETTLE_MS)
+        using { ensureStarted(ctx.applicationContext, config.fullUrl); Thread.sleep(WARM_SETTLE_MS) }
         BridgeNet.log(config.service, "browser engine: the player's page loaded for its calls")
     }
 
@@ -210,6 +221,9 @@ class WebEngine(val config: Config) {
 
         /** The engine of [config]'s service and account, made once and kept. */
         fun of(config: Config): WebEngine = engines.getOrPut("${config.service}#${Slots.valid(config.slot)}") { WebEngine(config) }
+
+        /** Closes the engines no call is using, without waiting for their time: the next call starts one again. */
+        fun releaseIdle() = engines.values.forEach { e -> if (e.web != null && e.use.quiet()) e.main.post(e.idle) }
 
         /** Drops [service]'s engine for [slot] (a sign-out, a start over). */
         fun reset(service: String, slot: String) { engines["$service#${Slots.valid(slot)}"]?.reset() }

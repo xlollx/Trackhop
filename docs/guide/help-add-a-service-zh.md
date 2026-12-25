@@ -9,7 +9,7 @@ i18n: help-add
 # 帮忙把你所在国家的音乐服务加入 Trackhop
 
 有些服务只在一个国家开放，或者只接受当地的手机号或银行卡：网易云音乐、QQ音乐、酷狗、
-Yandex Music、Pandora 等等。Trackhop 的开发者无法登录这些服务，因此看不到它们的网站如何与
+VK Music、Pandora 等等。Trackhop 的开发者无法登录这些服务，因此看不到它们的网站如何与
 服务器通信，没有这些信息就无法编写连接器。
 
 你可以帮忙。你本来就在用这个服务：在使用时记录它的网站做了什么，然后把文件发过来。
@@ -21,7 +21,7 @@ Yandex Music、Pandora 等等。Trackhop 的开发者无法登录这些服务，
 
 - **中国**：网易云音乐（登录账号后：你自己创建的歌单、添加歌曲）、QQ音乐、酷狗音乐、酷我音乐。
 - **亚洲其他地区**：KKBOX、JOOX、LINE Music、AWA、Melon、Genie、Bugs、FLO、VIBE、Wynk、Hungama、Gaana。
-- **俄罗斯及周边**：Yandex Music、VK Music、Zvuk。
+- **俄罗斯及周边**：VK Music、Zvuk。[Yandex Music](yandex-music) 从 2.5.0 起可以读取，但还没有人告诉我们效果如何：在这里，使用反馈比抓取更有帮助。
 - **美洲**：Pandora、iHeartRadio、SiriusXM、Claro Música。
 - **欧洲**：BBC Sounds。
 

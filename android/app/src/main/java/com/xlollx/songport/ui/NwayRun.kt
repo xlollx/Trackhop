@@ -48,8 +48,8 @@ import com.xlollx.songport.sync.SyncState
  * run is.
  */
 internal class GroupCard(val group: com.xlollx.songport.shared.SharedGroup, val members: List<Nway.Member>, val status: NwayStatus.Group, val run: NwayRun.State?) {
-    /** The sync being run now, when a service is being synced. */
-    val runningJob: SyncJob? get() = run?.now?.job
+    /** The syncs being run now, one per service at work: what pause and stop on the card reach. */
+    val runningIds: List<String> get() = run?.jobIds.orEmpty()
     val sourceProvider: String? get() = members.firstOrNull()?.playlist?.provider
     /** The first target: with the source, the two colours of the card's glow. */
     val targetProvider: String? get() = members.getOrNull(1)?.playlist?.provider
@@ -60,7 +60,7 @@ internal class GroupCard(val group: com.xlollx.songport.shared.SharedGroup, val 
 internal fun rememberGroupCard(group: com.xlollx.songport.shared.SharedGroup, d: com.xlollx.songport.data.StoreData, running: Map<String, Progress?>): GroupCard {
     val batches by SyncState.batches.collectAsState()
     val members = remember(d.jobs, group.id, group.jobId) { Nway.members(d.jobs, group.id).let { all -> NwayRun.sourceFirst(all, Nway.source(group, all)?.down?.id) } }
-    val status = remember(d.jobs, d.reports, members) { NwayStatus.group(d, members) }
+    val status = remember(d.jobs, d.reports, d.pairStates, members) { NwayStatus.group(d, members) }
     return GroupCard(group, members, status, NwayRun.of(members, running, SyncState.batchOf(group.id, batches)))
 }
 
@@ -72,16 +72,19 @@ internal fun groupLogoTag(phase: NwayRun.Phase?, provider: String) = "group-logo
 
 /**
  * A multi sync's services, overlapping as a sync's two logos do: at most [max] and then "+N". The
- * source has a light edge. While it runs ([run]) the one being synced wears a ring, the ones done a
+ * source has a light edge. While it runs ([run]) each one being synced wears a ring, the ones done a
  * tick, the ones that failed a mark, and the ones waiting are dimmed.
  */
 @Composable
 internal fun GroupLogos(members: List<Nway.Member>, run: NwayRun.State?, size: Dp, max: Int = GROUP_LOGOS_MAX, modifier: Modifier = Modifier) {
     val shown = if (members.size > max + 1) members.take(max) else members
     val more = members.size - shown.size
-    // While it runs the service at work is always among the logos shown: it takes the last place.
-    val now = run?.now?.member
-    val list = if (now != null && now !in shown) shown.dropLast(1) + now else shown
+    // While it runs the services at work are always among the logos shown: they take the last places, never the source's.
+    val now = run?.atWork.orEmpty().map { it.member }
+    val list = (now - shown.toSet()).let { out ->
+        val leave = shown.drop(1).filter { it !in now }.takeLast(out.size)
+        shown - leave.toSet() + out.take(leave.size)
+    }
     val step = size * 0.64f
     val ring = MaterialTheme.colorScheme.primary
     val surface = MaterialTheme.colorScheme.surface
@@ -96,7 +99,7 @@ internal fun GroupLogos(members: List<Nway.Member>, run: NwayRun.State?, size: D
                             when {
                                 phase == NwayRun.Phase.NOW -> Modifier.border(2.dp, ring, CircleShape)
                                 // The source: a light edge, at rest too.
-                                i == 0 && now == null -> Modifier.border(1.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f), CircleShape)
+                                i == 0 && now.isEmpty() -> Modifier.border(1.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f), CircleShape)
                                 else -> Modifier
                             },
                         ),
@@ -117,10 +120,10 @@ internal fun GroupLogos(members: List<Nway.Member>, run: NwayRun.State?, size: D
     }
 }
 
-/** "TIDAL · 3 of 6": the service being synced and where the run stands; the service alone when it runs by itself. */
+/** "TIDAL · 3 of 6", "TIDAL +1 · 3 of 6" with another service at work too: what is being synced and where the run stands; the service alone when it runs by itself. */
 @Composable
 internal fun groupRunText(run: NwayRun.State): String {
-    val name = run.now?.let { nwayMember(it.member) }
+    val name = run.now?.let { NwayRun.named(run, nwayMember(it.member)) }
     return when {
         name != null && run.place > 0 -> stringResource(R.string.nway_run_place, name, run.place, run.total)
         name != null -> name
@@ -133,15 +136,15 @@ internal fun groupRunText(run: NwayRun.State): String {
 internal const val GROUP_BAR_TAG = "group-bar"
 
 /**
- * The bar of a multi sync at work, over the whole run, with the small logo of the service being
- * synced now right beside it: which service the bar is moving for, without reading the line above.
+ * The bar of a multi sync at work, over the whole run, with the small logo of each service being
+ * synced now right beside it: which services the bar is moving for, without reading the line above.
  */
 @Composable
 internal fun GroupWorkBar(run: NwayRun.State, modifier: Modifier = Modifier, logo: Dp = 16.dp) {
-    val now = run.now
-    val said = now?.let { stringResource(R.string.nway_run_now_desc, nwayMember(it.member)) }
+    val names = run.atWork.map { nwayMember(it.member) }
+    val said = if (names.isEmpty()) null else stringResource(R.string.nway_run_now_desc, names.joinToString(", "))
     Row(modifier.testTag(GROUP_BAR_TAG).then(if (said != null) Modifier.semantics(mergeDescendants = true) { contentDescription = said } else Modifier), verticalAlignment = Alignment.CenterVertically) {
-        if (now != null) {
+        run.atWork.forEachIndexed { i, now ->
             // Said once, by the row: the logo itself is a picture of the same thing. It takes no height of
             // its own: the row is as tall as the bar (or as its caller makes it), so a running multi sync's
             // card and tile are as tall as any other sync's (2.1.2); a larger logo reaches over the space around.
@@ -153,7 +156,7 @@ internal fun GroupWorkBar(run: NwayRun.State, modifier: Modifier = Modifier, log
                     layout(p.width, 0) { p.place(0, -p.height / 2) }
                 }.testTag("$GROUP_BAR_TAG:${now.provider}").clearAndSetSemantics { },
             ) { ServiceLogo(Providers.byId(now.provider), logo) }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(if (i == run.atWork.lastIndex) 8.dp else 4.dp))
         }
         val f = run.fraction
         WorkBar(f?.let { v -> { v } }, Modifier.weight(1f).fillMaxWidth())

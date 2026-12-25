@@ -36,9 +36,6 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -702,10 +699,7 @@ private fun BeforeAfter(before: List<Pair<String, List<Track>>>, after: List<Pai
         } else {
             var showAfter by rememberSaveable { mutableStateOf(true) }
             Column {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(selected = !showAfter, onClick = { showAfter = false }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.tools_make_before)) }
-                    SegmentedButton(selected = showAfter, onClick = { showAfter = true }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.tools_make_after)) }
-                }
+                TwoChoices(stringResource(R.string.tools_make_before), stringResource(R.string.tools_make_after), secondChosen = showAfter, onChoose = { showAfter = it })
                 Spacer(Modifier.height(6.dp))
                 PreviewLists(if (showAfter) after else before)
             }

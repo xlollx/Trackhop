@@ -66,7 +66,8 @@ code de l’enregistrement (ISRC) quand le service le donne, puis par titre, art
 l’original n’en est pas une.
 
 Sur Desktop et Docker, qui sont en anglais, l’outil s’appelle *Unplayable tracks* et le bouton *Scan*. Les choix sont *Replace with* (remplacer), *Remove it* (enlever) et
-*Leave it* (laisser), et l’un d’eux peut être déjà coché : regarde chaque titre avant de cliquer sur *Apply to*.
+*Leave it* (laisser). Un remplaçant sûr est déjà coché ; sans lui, c’est *Leave it* qui l’est. *Apply to* montre d’abord quels titres sont remplacés et lesquels sont
+enlevés, et rien ne change tant que tu n’as pas confirmé.
 
 ## Ce qu’il peut voir sur chaque service
 
@@ -75,11 +76,11 @@ Sur Desktop et Docker, qui sont en anglais, l’outil s’appelle *Unplayable tr
 | Spotify | Les titres que tu ne peux pas lire, y compris dans les titres likés | Avec ta propre clé Spotify, il montre aussi la raison (pays, offre, filtre explicite) et l’édition que Spotify lit déjà à la place. La connexion sans clé dit seulement que le titre ne se lit pas |
 | YouTube Music | Les entrées grisées | Dans l’application Android : celle de GitHub ou de F-Droid, ou celle des magasins avec [Trackhop Bridge](google-play-version), gratuit |
 | YouTube Music avec ta propre clé Google | Les vidéos privées et supprimées, pas dans les titres likés | YouTube ne donne plus leur nom, il n’y a donc en général rien à chercher : tu peux les retirer |
-| TIDAL | Les titres qui ne sont plus disponibles, y compris dans les titres likés | Le remplaçant va à la fin de la playlist |
+| TIDAL | Les titres qui ne sont plus disponibles, y compris dans les titres likés | Le remplaçant prend la place de l’ancienne entrée |
 | Apple Music | Les titres des playlists de ta bibliothèque | Android seulement. Avec la connexion par identifiant Apple, le titre grisé est remplacé ; avec un jeton développeur, celui qui se lit est ajouté et le grisé reste |
 | Deezer | Les titres qui ne sont plus disponibles | Seulement avec une application développeur Deezer que tu as déjà. La connexion Deezer ordinaire ne peut pas vérifier |
 
-Dans une playlist Spotify, YouTube Music ou Deezer, le remplaçant prend la place de l’ancienne entrée. Avec une clé Google, sur TIDAL et sur Apple Music, il va à la
+Dans une playlist Spotify, YouTube Music, TIDAL ou Deezer, le remplaçant prend la place de l’ancienne entrée. Avec une clé Google et sur Apple Music, il va à la
 fin. Dans les titres likés, le remplaçant est simplement un nouveau like.
 
 ## Ce que Trackhop ne fait pas
@@ -89,8 +90,8 @@ fin. Dans les titres likés, le remplaçant est simplement un nouveau like.
 - Il **ne peut pas vérifier** Amazon Music, Qobuz ni un serveur personnel comme Navidrome, Jellyfin et Plex : là, il n’a aucun moyen de demander quels titres ne se
   lisent plus.
 - Il regarde **tes propres playlists**, pas celles d’autres personnes que tu suis.
-- **Annuler la dernière correction** remet les entrées retirées et enlève les remplaçants, mais les anciennes entrées peuvent se retrouver à la fin de la playlist, et
-  non à leur ancienne place.
+- **Annuler la dernière correction** remet les entrées retirées et enlève les remplaçants, mais avec une clé Google et sur Apple Music les anciennes entrées vont à
+  la fin de la playlist, et non à leur ancienne place.
 
 ## Être prévenu quand ça arrive
 

@@ -26,7 +26,7 @@ i18n: tunemymusic
 ## 이럴 때는 TuneMyMusic이 더 적합합니다
 
 - 아무것도 설치하지 않고 **브라우저에서 빠르게 옮기고 싶을 때**.
-- Yandex Music, KKBOX, Pandora처럼 Trackhop에서 연결할 수 없는 서비스를 이용할 때.
+- KKBOX, Pandora처럼 Trackhop에서 연결할 수 없는 서비스를 이용할 때.
 
 ## 이럴 때는 Trackhop이 더 적합합니다
 

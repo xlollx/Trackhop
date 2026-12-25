@@ -26,6 +26,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class FirstSheetFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     override val connectedAtStart = emptyList<String>()
 
     @Before

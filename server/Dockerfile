@@ -4,22 +4,24 @@
 
 # The build stage runs on the builder's own platform: its output is JVM bytecode, the same for every
 # architecture, so a multi-platform image (amd64, arm64 for a NAS or a Raspberry Pi) compiles once.
-FROM --platform=$BUILDPLATFORM gradle:8.14.3-jdk17 AS build
+FROM --platform=$BUILDPLATFORM gradle:8.14.3-jdk17@sha256:ce50078d456e497bc86b76d386503e84aa45416d85069ad66bc072bf07566b25 AS build
 WORKDIR /src
-# Only what the server build reads: the engine, the YouTube Music client, the Spotify and Deezer
-# web clients (server/build.gradle picks them out of :bridge's sources), the app's texts and
-# version, the server itself.
+# Only what the server build reads: the engine, the YouTube Music client, the Yandex Music
+# connector, the Spotify and Deezer web clients (server/build.gradle picks them out of :bridge's
+# sources), the app's texts and version, the server itself.
 COPY android/core android/core
 COPY android/ytm android/ytm
+COPY android/yandex android/yandex
 COPY android/bridge/src/main/java android/bridge/src/main/java
 COPY android/app/build.gradle android/app/build.gradle
 COPY android/app/src/main/res android/app/src/main/res
 COPY server server
 RUN gradle -p server installDist --no-daemon --quiet
 
-FROM eclipse-temurin:17-jre
-LABEL org.opencontainers.image.title="Trackhop server (beta)" \
-      org.opencontainers.image.description="Beta. Keeps playlists in sync between music services, on your own server" \
+# By digest, so that an image is only made of what was tried.
+FROM eclipse-temurin:17-jre@sha256:7b3f930567d8ba7b2abb76dda6a57a4ee8d626e561358e59913dd10a86284acf
+LABEL org.opencontainers.image.title="Trackhop server" \
+      org.opencontainers.image.description="Keeps playlists in sync between music services, on your own server" \
       org.opencontainers.image.source="https://github.com/xlollx/Trackhop" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 # The system user, the install path and the SONGPORT_* variables keep their names from before the

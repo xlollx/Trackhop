@@ -49,6 +49,58 @@ class RemovalSafetyTest {
             mirrorRemovals = mirror, linkedJobId = linked, followsChanges = follows,
         ).also { env.store.upsertJob(it) }
 
+    /**
+     * A multi sync of three playlists that all send and receive, on connectors that keep their
+     * listings: a song taken off one by its owner leaves all, and put back there half a minute later
+     * it comes back on all. [servesFor]: how old a listing kept may be for a read that starts.
+     * Answers whether the run right after saw it.
+     */
+    private fun putBackAfterARemoval(servesFor: Long): Boolean {
+        com.xlollx.songport.Features.build = true
+        com.xlollx.songport.shared.SigCache.clear()
+        try {
+            env = ContractEnv()
+            engine = SyncEngine(env)
+            val all = listOf("ka", "kb", "kc").map { id ->
+                MemoryService(id).apply {
+                    catalogue += (1..6).map { Track("$id$it", "Song $it", listOf("Band"), "Album", 200_000, isrc = "QZABC27" + "$it".padStart(5, '0')) }
+                    lists["mix"] = catalogue.toMutableList()
+                    keepsListings = true
+                    this.servesFor = servesFor
+                }
+            }
+            Providers.testDoubles = all
+            val group = com.xlollx.songport.shared.Nway.create(env, "Mix", all.map { PlaylistRef(it.id, "mix", "mix") to true })
+            fun sync(after: Long) {
+                all.forEach { it.listingClock += after }
+                runBlocking { com.xlollx.songport.shared.Nway.run(env, engine, group) }.forEach { assertTrue("${it.jobName}: ${it.error}", it.ok) }
+            }
+            fun songs() = all.map { s -> s.lists["mix"]!!.map { it.title.removePrefix("Song ").toInt() }.sorted() }
+            fun everywhere(n: Iterable<Int>) = List(3) { n.toList() }
+            sync(0)
+            val b = all[1]
+            val song = b.lists["mix"]!!.first { it.title == "Song 3" }
+            b.lists["mix"]!!.remove(song)
+            sync(300_000)
+            assertEquals("taken off on one, it leaves all", everywhere(listOf(1, 2, 4, 5, 6)), songs())
+            b.lists["mix"]!! += song
+            sync(35_000)
+            val seen = songs() == everywhere(1..6)
+            // Whatever that run saw, once it is back it is not removed again for the earlier removal.
+            sync(300_000)
+            repeat(3) { sync(35_000); assertEquals(everywhere(1..6), songs()) }
+            return seen
+        } finally {
+            com.xlollx.songport.Features.build = false
+        }
+    }
+
+    /** The owner's case (25/12): served the listing of the run before for two minutes, a sync did not see the song put back. */
+    @Test fun aSongPutBackRightAfterItsRemovalComesBackEverywhere() {
+        assertFalse("the listing kept two minutes, as up to 2.4.6: not seen", putBackAfterARemoval(120_000))
+        assertTrue("a read that starts takes one of 15 seconds at most", putBackAfterARemoval(15_000))
+    }
+
     /** The owner's case (05/11): a colour picked while the first run was making the target stays. */
     @Test fun aColourChosenDuringTheFirstRunIsKept() = runBlocking {
         src.lists["p"] = mutableListOf(t("a", "Alpha"))
@@ -313,11 +365,15 @@ open class MemoryService(override val serviceId: String) : MusicProvider {
      */
     var keepsListings = false
     val kept = HashMap<String, List<Track>>()
+    /** How long after its fetch (by [listingClock]) a listing kept still serves a read that starts; for ever, unless a test says. */
+    var servesFor = Long.MAX_VALUE
+    var listingClock = 0L
+    private val keptAt = HashMap<String, Long>()
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         failure?.let { throw it }
-        if (keepsListings && !MusicProvider.readsFresh()) kept[playlistId]?.let { return it }
+        if (keepsListings && !MusicProvider.readsFresh()) kept[playlistId]?.takeIf { listingClock - (keptAt[playlistId] ?: listingClock) < servesFor }?.let { return it }
         val all = lists[playlistId]?.toList() ?: throw ProviderException("$serviceId: no playlist $playlistId")
-        return (shortReads.removeFirstOrNull()?.let { all.take(it) } ?: all).also { if (keepsListings) kept[playlistId] = it }
+        return (shortReads.removeFirstOrNull()?.let { all.take(it) } ?: all).also { if (keepsListings) { kept[playlistId] = it; keptAt[playlistId] = listingClock } }
     }
     /** When set, every search fails with this message (a service asking for a pause, say). */
     var searchError: String? = null

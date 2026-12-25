@@ -29,7 +29,7 @@ propio teléfono u ordenador, así que tus cuentas de música se quedan contigo.
 ## Cuándo conviene más TuneMyMusic
 
 - Una **transferencia rápida desde el navegador**, sin instalar nada.
-- Un servicio al que Trackhop no se conecta, como Yandex Music, KKBOX o Pandora.
+- Un servicio al que Trackhop no se conecta, como KKBOX o Pandora.
 
 ## Cuándo encaja mejor Trackhop
 

@@ -42,6 +42,7 @@ class FeaturesTest {
     private class Tidalish : MemoryService("tidalish") {
         override val supportsLikedSongs = true
         override val supportsLikedTarget = true
+        override val likesComeWhole = true
         override val canReorder = true
         override val reorderIsV2 = true
         override val canSetCover = true

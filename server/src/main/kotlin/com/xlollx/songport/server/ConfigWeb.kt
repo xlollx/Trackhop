@@ -5,6 +5,41 @@ import com.xlollx.songport.data.ConfigBackup
 import com.xlollx.songport.data.EncryptedBackup
 import com.xlollx.songport.server.Html.h
 
+/** The size of a set-up brought back in. */
+internal object SetUpFile {
+    /**
+     * The largest one read: it holds every File playlist with its dated copies, so it can pass the 20 MB
+     * of the other forms by far, and what this server wrote it must take back. A sixteenth of the [memory]
+     * Trackhop may use: opening an encrypted one takes some twelve times its size (measured), and in
+     * Docker a server out of memory stops.
+     */
+    fun limit(memory: Long = Runtime.getRuntime().maxMemory()): Int = (memory / 16).coerceIn(20_000_000L, 256_000_000L).toInt()
+
+    fun tooLarge(limit: Int = limit()) = "This file is too large for the memory Trackhop has here, which reads files up to ${limit / 1_000_000} MB. " +
+        "Give Trackhop more memory, or make the file smaller: the File playlists weigh the most, so where it was saved delete the copies you do not need and save it again."
+}
+
+/** POST /tools/config with a file, onto disk as it arrives, then as the other forms' parts for [configPage]; null: answered already. */
+internal fun Web.setUpUpload(ex: com.sun.net.httpserver.HttpExchange, type: String): Multipart.Parts? {
+    val limit = SetUpFile.limit()
+    val parts = try {
+        MultipartToDisk.read(type, ex.requestBody, LibraryUploads.dir(env), limit.toLong())
+    } catch (e: MultipartToDisk.TooLarge) {
+        send(ex, 413, page("Too large", """<p>${SetUpFile.tooLarge(limit)}</p><p><a class="button secondary" href="/tools/backup">Backup &amp; restore</a></p>"""))
+        return null
+    } catch (e: Exception) {
+        // Cut short (the browser closed, the network dropped): nothing of it is read.
+        runCatching { redirect(ex, "/tools/backup?err=${q("The upload stopped before the end, so nothing was read: try again.")}") }
+        return null
+    }
+    // Off the disk before the answer, whatever is in it: the page keeps what it needs in memory.
+    return try {
+        Multipart.Parts(parts.fields, parts.files.mapValues { (_, f) -> Multipart.File(f.name, f.file.readBytes()) })
+    } finally {
+        parts.files.values.forEach { it.file.delete() }
+    }
+}
+
 /**
  * Tools › Configuration: the whole set-up as a .trackhop file (ConfigBackup, as the app's
  * Settings › Configuration), downloaded, or brought in from another Trackhop (the app, Docker,
@@ -47,8 +82,8 @@ internal fun Web.configPage(r: Web.Req) {
                     else -> "<li>${web.accounts.size} web sign-ins (${h(web.accounts.joinToString(", "))})</li>"
                 }
                 val body = """<div class="card"><p><b>${h(locked.first)}</b>${if (s.writtenBy.isNotBlank()) ", from ${h(s.writtenBy)}" else ""}${if (s.writtenAt > 0) " on ${Html.date(s.writtenAt)}" else ""}:</p>
-<ul><li>${s.syncs} syncs</li><li>${s.matches} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (opened.channels.isNotEmpty()) "<li>${opened.channels.size} notification channels</li>" else ""}<li>${opened.secrets.vault.size + opened.secrets.clientSecrets.size} sign-ins and client secrets</li>$webNote</ul>
-<p class="muted">Syncs with the same id are replaced, the others added; File playlists already here are kept. Sign-ins for services not connected here yet are added. A service may still ask you to sign in again: some sessions do not move to another device.</p>
+<ul><li>${s.syncs} syncs</li><li>${s.chosen} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (opened.channels.isNotEmpty()) "<li>${opened.channels.size} notification channels</li>" else ""}<li>${opened.secrets.vault.size + opened.secrets.clientSecrets.size} sign-ins and client secrets</li>$webNote</ul>${missingCard(opened.snapshot)}
+<p class="muted">$HOW_IT_JOINS Sign-ins for services not connected here yet are added. A service may still ask you to sign in again: some sessions do not move to another device.</p>
 <form method="post" action="/tools/config"><input type="hidden" name="action" value="import"><input type="hidden" name="pending" value="${h(token)}">
 <label class="check"><input type="checkbox" name="replacesDevice"> This server replaces the other device</label>
 <p class="muted">Ticked: its scheduled syncs stay on here (then turn off or uninstall Trackhop on the other device). Not ticked: they arrive turned off, so they do not run on both.</p>
@@ -71,8 +106,8 @@ ${if (opened.conflicts.isEmpty()) "" else "<label class=\"check\"><input type=\"
                 val channels = Notify.inBackup(text)
                 val token = Pending.put(snapshot, channels)
                 val body = """<div class="card"><p><b>${h(file.name)}</b>${if (s.writtenBy.isNotBlank()) ", from ${h(s.writtenBy)}" else ""}${if (s.writtenAt > 0) " on ${Html.date(s.writtenAt)}" else ""}:</p>
-<ul><li>${s.syncs} syncs</li><li>${s.matches} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (channels.isNotEmpty()) "<li>${channels.size} notification channels (enter their tokens again)</li>" else ""}</ul>
-<p class="muted">Syncs with the same id are replaced, the others added; File playlists already here are kept. Sign-ins are not in the file: connect the services again afterwards.</p>
+<ul><li>${s.syncs} syncs</li><li>${s.chosen} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (channels.isNotEmpty()) "<li>${channels.size} notification channels (enter their tokens again)</li>" else ""}${if (s.plugins > 0) "<li>${s.plugins} web plugins (without their keys)</li>" else ""}</ul>${missingCard(snapshot)}
+<p class="muted">$HOW_IT_JOINS Sign-ins are not in the file: connect the services again afterwards.</p>
 ${Html.postButton("/tools/config", "Import", fields = mapOf("action" to "import", "pending" to token))} <a class="button secondary" href="/tools/backup">Cancel</a></div>"""
                 return send(r.ex, 200, page("Import a configuration", body))
             }
@@ -83,7 +118,7 @@ ${Html.postButton("/tools/config", "Import", fields = mapOf("action" to "import"
                     val done = FullBackupServer.import(env, opened, replacesDevice, replaceSignIns = r.form["replaceSignIns"] == "on", channels = env.may(Permissions.API))
                     val s = done.summary
                     val paused = if (s.paused > 0) " ${s.paused} scheduled ${if (s.paused == 1) "sync was" else "syncs were"} turned off here: if ${if (s.paused == 1) "it still runs" else "they still run"} on ${s.from.ifBlank { "the other device" }}, leave ${if (s.paused == 1) "it" else "them"} off here, otherwise turn ${if (s.paused == 1) "it" else "them"} on." else ""
-                    return redirect(r.ex, "/?ok=${q("Imported ${s.syncs} syncs." + FullBackupServer.notes(done, replacesDevice) + paused)}")
+                    return redirect(r.ex, "/?ok=${q("Imported ${s.syncs} syncs." + FullBackupServer.notes(env, done, replacesDevice) + paused)}${toChoose(s.again)}")
                 }
                 val (snapshot, channels) = Pending.take(token) ?: return redirect(r.ex, "/tools/backup?err=${q("Choose the file again.")}")
                 val s = ConfigBackup.import(env, snapshot)
@@ -91,22 +126,37 @@ ${Html.postButton("/tools/config", "Import", fields = mapOf("action" to "import"
                 env.log("config", "imported ${s.syncs} syncs, ${s.files} files from ${s.writtenBy}")
                 // Scheduled syncs from another device arrive turned off, so they do not run here and there at once.
                 val paused = if (s.paused > 0) " ${s.paused} scheduled ${if (s.paused == 1) "sync was" else "syncs were"} turned off here: if ${if (s.paused == 1) "it still runs" else "they still run"} on ${s.from.ifBlank { "the other device" }}, leave ${if (s.paused == 1) "it" else "them"} off here, otherwise turn ${if (s.paused == 1) "it" else "them"} on." else ""
-                return redirect(r.ex, "/?ok=${q("Imported ${s.syncs} syncs. Connect the services again in Services: the syncs carry on from there.$paused")}")
+                return redirect(r.ex, "/?ok=${q("Imported ${s.syncs} syncs. Connect the services again in Services: the syncs carry on from there.$paused${FullBackupServer.pluginsNote(s)}${FullBackupServer.againNote(env, s.again)}")}${toChoose(s.again)}")
             }
         }
     }
     redirect(r.ex, "/tools/backup")
 }
 
+/** What an import does with what is here already, said before it. */
+private const val HOW_IT_JOINS = "Syncs with the same id are replaced, the others added; File playlists already here are kept. The settings become the file's; lists are joined with yours: blocklist, artists and venues you follow, services, labels."
+
+/** The home page's button to the automatic backups ([Web.notice]), when they or their folder are to be chosen [again] here. */
+private fun Web.toChoose(again: ConfigBackup.Again): String =
+    if (again.backups != null || (ConfigBackup.Folder.BACKUPS in again.folders && env.may(Permissions.FOLDERS))) "&fix=backups" else ""
+
+/** What [s] needs and is not here, said before the import too. */
+private fun Web.missingCard(s: ConfigBackup.Snapshot): String =
+    FullBackupServer.missingLines(com.xlollx.songport.plugins.PluginNeeds.missing(env, s, before = true)).joinToString("") { "<p>${h(it)}</p>" }
+
 /** The set-up's two cards, on the Backup & restore page (with the encrypted one's form from 1.18). */
 internal const val NEEDS_PASSWORD = "Set SONGPORT_PASSWORD first: this server has no password, so anyone who reaches it could take a file with every sign-in."
 
 internal fun Web.configCards(): String =
-    """<h2>Your set-up</h2><div class="card"><p class="muted">Everything Trackhop knows, in one .trackhop file: the syncs, the services added, the matches you chose, the tracks you ignored, the settings, the notification channels and the File playlists. Not your sign-ins, passwords or tokens. The app, Docker and Trackhop Desktop all read it.</p>
+    """<h2>Your set-up</h2><div class="card"><p class="muted">Everything Trackhop knows, in one .trackhop file: the syncs, the services added, the matches you chose, the tracks you ignored, the settings, the notification channels and the File playlists. Not your sign-ins, passwords or tokens. The app, Docker and Trackhop Desktop all read it.</p>${sharedStay()}
 <form method="get" action="/tools/config"><input type="hidden" name="download" value="1"><label class="check"><input type="checkbox" name="history"> Also the run history</label><p><button>Save the set-up to a file</button></p></form></div>
 ${if (!Features.v2) "" else if (unprotected) """<div class="card"><p><b>Include sign-ins and schedules (encrypted)</b></p><p class="muted">$NEEDS_PASSWORD</p></div>""" else encryptedCard()}<form method="post" action="/tools/config" enctype="multipart/form-data" class="card"><input type="hidden" name="action" value="read">
 <p class="muted">Restore one, from this or another Trackhop, phone or computer: you see what is in it before anything changes.</p>
 <input type="file" name="file" accept=".trackhop,application/json" required><p><button class="secondary">Restore a set-up from a file</button></p></form>"""
+
+/** The playlists shared with other people are in neither file: said before saving, when there are some. */
+private fun Web.sharedStay(): String = ConfigBackup.sharedLeft(env.store.data).takeIf { it > 0 }
+    ?.let { """<p class="muted">Playlists shared with other people that are not in the file: $it. Their keys stay here. On another device, join them again with an invite.</p>""" }.orEmpty()
 
 /** "Include sign-ins and schedules (encrypted)": the password twice, and what losing it means. */
 private fun encryptedCard(): String =

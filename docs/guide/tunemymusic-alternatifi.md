@@ -30,7 +30,7 @@ kontrolünüzde kalır.
 ## TuneMyMusic'in daha iyi bir seçim olduğu durumlar
 
 - Hiçbir şey yüklemeden **tarayıcıdan hızlı bir aktarım** yapmak istediğinizde.
-- Yandex Music, KKBOX veya Pandora gibi, Trackhop'un bağlanamadığı bir servis kullandığınızda.
+- KKBOX veya Pandora gibi, Trackhop'un bağlanamadığı bir servis kullandığınızda.
 
 ## Trackhop'un daha uygun olduğu durumlar
 

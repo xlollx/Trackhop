@@ -13,6 +13,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 class SyncStateTest {
+    /** A multi sync's services at work together, shown as one. */
+    @Test fun severalSyncsShownAsOneArePausedOnlyWhenAllAre() {
+        fun of(paused: Set<String> = emptySet(), parked: Set<String> = emptySet(), stopping: Set<String> = emptySet()) = SyncState.runOf(listOf("a", "b"), paused, parked, stopping)
+        assertEquals(SyncState.Run.RUNNING, of())
+        assertEquals(SyncState.Run.RUNNING, of(paused = setOf("a"), parked = setOf("a")))
+        assertEquals(SyncState.Run.PAUSING, of(paused = setOf("a", "b"), parked = setOf("a")))
+        assertEquals(SyncState.Run.PAUSED, of(paused = setOf("a", "b"), parked = setOf("a", "b")))
+        assertEquals(SyncState.Run.STOPPING, of(paused = setOf("a", "b"), parked = setOf("a"), stopping = setOf("b")))
+        assertEquals(SyncState.Run.RUNNING, SyncState.runOf(emptyList(), emptySet(), emptySet(), emptySet()))
+    }
+
     /**
      * Two syncs on two threads (the server runs two at a time, the app's workers too): one reports
      * progress all the time while the other starts and finishes. No update may be lost, or a finished
@@ -21,6 +32,7 @@ class SyncStateTest {
     @Test fun concurrentUpdatesAreNotLost() {
         val go = CountDownLatch(1)
         val done = AtomicBoolean(false)
+        SyncState.start("busy")
         val busy = thread {
             go.await()
             var i = 0
@@ -132,5 +144,40 @@ class SyncStateTest {
             SyncState.finish(id)
         }
         assertFalse(id in SyncState.paused.value || id in SyncState.stopping.value || id in SyncState.parked.value)
+    }
+
+    /** A step or a song reported after the run's end (a run given up on that answers late) does not show the sync as running again. */
+    @Test fun whatComesAfterTheEndIsNotShown() {
+        val id = "over"
+        SyncState.start(id)
+        SyncState.progress(id, Progress(Progress.Step.MATCHING, 1, 8))
+        SyncState.item(id, SyncState.LiveItem("Kino – Kukushka", null, SyncState.Outcome.entries.first()))
+        assertEquals(1, SyncState.items.value[id]?.size)
+        SyncState.finish(id)
+        SyncState.progress(id, Progress(Progress.Step.MATCHING, 2, 8))
+        SyncState.item(id, SyncState.LiveItem("Kino – Kukushka", null, SyncState.Outcome.entries.first()))
+        assertFalse(id in SyncState.running.value)
+        assertFalse(id in SyncState.items.value)
+        // Nor of one that never ran.
+        SyncState.progress("never", Progress(Progress.Step.MATCHING, 2, 8))
+        assertFalse("never" in SyncState.running.value)
+    }
+
+    /** A Pause or a Stop tapped on the notification as the run ends arrives after it: it was for that run, never for the next one (tonight's, by its schedule). */
+    @Test fun whatIsAskedAfterTheEndDoesNotReachTheNextRun() {
+        val id = "late"
+        for (next in listOf({ SyncState.start(id, scheduled = true) }, { SyncState.batchStart("late-b", "g", listOf(id)); assertTrue(SyncState.startInBatch("late-b", id)) })) {
+            try {
+                SyncState.start(id)
+                SyncState.finish(id)
+                SyncState.pause(id)
+                SyncState.stop(id)
+                next()
+                assertEquals(SyncState.Run.RUNNING, SyncState.run(id))
+                SyncState.checkpoint(env, id)
+            } finally {
+                SyncState.finish(id); SyncState.batchEnd("late-b")
+            }
+        }
     }
 }

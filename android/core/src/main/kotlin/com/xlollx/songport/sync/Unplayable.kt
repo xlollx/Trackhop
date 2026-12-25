@@ -44,11 +44,18 @@ object Unplayable {
             .toList()
 
     /**
-     * What to propose for [entry]: the service's own playable version when it offers one (a sure
-     * thing), else the best ranked candidate, or null when nothing convincing came back.
+     * What to propose for [entry]: the service's own playable version when it offers one, else the best
+     * ranked candidate, or null when nothing convincing came back.
      */
     fun proposal(entry: UnplayableEntry, candidates: List<Track>, policy: MatchPolicy = MatchPolicy()): Matcher.Scored? =
-        entry.relinked?.let { Matcher.Scored(it, 1.0) } ?: ranked(entry.track, candidates, policy).firstOrNull()
+        relinked(entry, policy) ?: ranked(entry.track, candidates, policy).firstOrNull()
+
+    /**
+     * The service's own version of [entry], as sure as it matches the old entry: it can be a live version
+     * or a remix. With no name left to compare it with, not sure at all.
+     */
+    fun relinked(entry: UnplayableEntry, policy: MatchPolicy = MatchPolicy()): Matcher.Scored? =
+        entry.relinked?.let { Matcher.Scored(it, if (entry.named) Matcher.score(entry.track, it, policy) else 0.0) }
 
     /** A proposal good enough to apply without a look: at or above the sync's review threshold. */
     fun confident(scored: Matcher.Scored?, policy: MatchPolicy = MatchPolicy()): Boolean =
@@ -57,17 +64,26 @@ object Unplayable {
     /**
      * The order a playlist should have once the fixes are applied: [current] (the listing after
      * the replacements were added and the dead entries removed) with each replacement moved to the
-     * spot its dead entry had. Entries that the listing does not hold are left alone; a replacement
-     * already in the right place is not moved.
+     * spot its dead entry had. [gone] are the entries that were only removed: what followed them moved
+     * up by one. [stay] are the replaced ones still there, each after its new version: what follows moves
+     * down by one. A replacement the listing does not hold is ignored; one already in the right place is
+     * not moved.
      */
-    fun orderAfter(current: List<Track>, fixes: List<Pair<UnplayableEntry, Track>>): List<Track> {
+    fun orderAfter(current: List<Track>, fixes: List<Pair<UnplayableEntry, Track>>, gone: List<UnplayableEntry> = emptyList(), stay: List<UnplayableEntry> = emptyList()): List<Track> =
+        place(current, fixes.map { (entry, replacement) ->
+            entry.index - gone.count { it.index < entry.index } + stay.count { it.index < entry.index } to replacement.id
+        })
+
+    /**
+     * [current] with a track of each id at its place ([wanted]: place to id). The tracks just added are
+     * the last ones of their id: another copy the playlist had before stays where it is.
+     */
+    fun place(current: List<Track>, wanted: List<Pair<Int, String>>): List<Track> {
         val out = current.toMutableList()
-        for ((entry, replacement) in fixes.sortedBy { it.first.index }) {
-            val from = out.indexOfFirst { it.id == replacement.id }
-            if (from < 0) continue
-            val item = out.removeAt(from)
-            out.add(entry.index.coerceIn(0, out.size), item)
+        val moved = wanted.sortedBy { it.first }.asReversed().mapNotNull { (at, id) ->
+            out.indexOfLast { it.id == id }.takeIf { it >= 0 }?.let { at to out.removeAt(it) }
         }
+        for ((at, track) in moved.asReversed()) out.add(at.coerceIn(0, out.size), track)
         return out
     }
 }

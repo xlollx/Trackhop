@@ -44,6 +44,8 @@ class MopidyProviderTest {
     private val calls = mutableListOf<Call>()
     private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         createContext("/mopidy/rpc") { ex ->
+            // A proxy with a password in front of it, once asked for.
+            if (proxyWants != null && ex.requestHeaders.getFirst("Authorization") != proxyWants) { ex.sendResponseHeaders(401, -1); ex.close(); return@createContext }
             val req = parseJson(ex.requestBody.readBytes().toString(Charsets.UTF_8))
             assertEquals("2.0", req["jsonrpc"].str)
             val call = Call(req["method"].str ?: "", req["params"])
@@ -65,8 +67,13 @@ class MopidyProviderTest {
 
     @After fun stop() = server.stop(0)
 
+    /** What the proxy in front of Mopidy wants in Authorization. */
+    @Volatile private var proxyWants: String? = null
+    /** The next listing lacks its last track. */
+    private var shortOnce = false
     private fun playlistJson(uri: String): String {
-        val (name, uris) = playlists[uri] ?: return "null"
+        val (name, all) = playlists[uri] ?: return "null"
+        val uris = if (shortOnce) all.dropLast(1).also { shortOnce = false } else all
         // As the m3u backend reads its file: uri and name, no artist, no length.
         val tracks = uris.joinToString(",") { u -> """{"__model__":"Track","uri":"$u","name":"${library.firstOrNull { it.uri == u }?.name ?: "Radio"}"}""" }
         return """{"__model__":"Playlist","uri":"$uri","name":"$name","tracks":[$tracks],"last_modified":1700000000000}"""
@@ -112,6 +119,16 @@ class MopidyProviderTest {
         assertEquals(url.removePrefix("http://"), p.accountName(ctx))
         assertEquals(listOf("m3u:Funky%20Beats.m3u8" to "Funky Beats", "m3u:SUPER.m3u8" to "SUPER"), p.playlists(ctx).map { it.id to it.name })
         assertEquals("Funky Beats" to 4, p.playlistInfo(ctx, "m3u:Funky%20Beats.m3u8").let { it.name to it.trackCount })
+    }
+
+    /** Mopidy has no password: one that is asked for is the proxy's, said so, and passed with the extra headers. */
+    @Test fun behindAProxyWithAPasswordItSaysSoAndTakesTheHeaders() = runBlocking {
+        proxyWants = "Basic bWU6cHc="
+        val e = runCatching { p.loginWithAddresses(ctx, url, null, "", "") }.exceptionOrNull()
+        assertEquals("error_proxy_refused(Mopidy)", e?.message)
+        assertFalse(p.isConnected(ctx))
+        p.loginWithAddresses(ctx, url, null, "", "", headers = "Authorization: Basic bWU6cHc=")
+        assertEquals(2, p.playlists(ctx).size)
     }
 
     @Test fun readsAPlaylistAndAsksTheLibraryForTheRest() = runBlocking {
@@ -178,6 +195,16 @@ class MopidyProviderTest {
         p.removeTracks(ctx, id, listOf(tracks[1].copy(itemId = "1"), tracks[3]))
         assertEquals(listOf(library[1].uri, "http://radio.example/stream"), playlists.getValue(id).second)
         assertEquals(0, calls.count { it.method == "core.playlists.save" })
+    }
+
+    /** The playlist is saved again whole: from a listing with a song less, that song went too. */
+    @Test fun aListingGivenInPartOnceTakesNoTrackAway() = runBlocking {
+        p.login(ctx, url, "", "")
+        val id = "m3u:Funky%20Beats.m3u8"
+        val before = playlists.getValue(id).second.toList()
+        shortOnce = true
+        p.addTracks(ctx, id, listOf(p.search(ctx, com.xlollx.songport.model.Track("x", library[0].name, listOf(library[0].artist))).first()))
+        assertEquals(before + library[0].uri, playlists.getValue(id).second)
     }
 
     @Test fun deletesAndDoesNotOfferARename() = runBlocking {
