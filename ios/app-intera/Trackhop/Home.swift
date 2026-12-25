@@ -136,7 +136,9 @@ final class Home: NSObject, ObservableObject {
         if now != theme { theme = now }
         web.callAsyncJavaScript("""
             const c = e => { for (; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && b !== 'transparent' && !/[,/] *0\\)$/.test(b)) return b } return '' };
-            return [c(document.body), c(document.querySelector('.top') || document.body)]
+            // A style painted with a picture (Vinyl's grooves) has its plain colour in a variable.
+            const v = () => { const s = document.createElement('i'); s.style.background = 'var(--bg)'; document.body.appendChild(s); const b = getComputedStyle(s).backgroundColor; s.remove(); return b };
+            return [c(document.body) || v(), c(document.querySelector('.top') || document.body) || v()]
             """, arguments: [:], in: nil, in: .page) { [weak self] answer in
             guard let self, let said = (try? answer.get()) as? [String], said.count == 2 else { return }
             if let c = Home.colour(said[0]) { self.ground = c; self.web.underPageBackgroundColor = c; self.web.backgroundColor = c }
