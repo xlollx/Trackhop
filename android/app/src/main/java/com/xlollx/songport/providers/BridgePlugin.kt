@@ -246,6 +246,34 @@ object BridgePlugin {
     fun pageValues(offset: Int, fresh: Boolean = false): Map<String, Any> =
         if (fresh && offset == 0) mapOf("offset" to offset, EXTRA_FRESH to true) else mapOf("offset" to offset)
 
+    /** Which fetch of the playlist a `tracks` page is of; absent from an older Bridge. */
+    const val LISTING = "listing"
+
+    /**
+     * Holds one read of a `tracks` listing to one listing. The connectors keep the last one they
+     * fetched, so another read (or a write) may put a new one there between two pages of this one:
+     * [changed] says so, and the read starts again from its first page.
+     */
+    class OneListing {
+        private var listing: Int? = null
+        private var restarts = 0
+
+        /** The read started again: what it then gets is newer than its start, and is not asked for fresh once more. */
+        val restarted: Boolean get() = restarts > 0
+
+        /** Whether the page at [offset], of the fetch [said], is not of the listing the read started with. */
+        fun changed(offset: Int, said: Int?): Boolean {
+            if (offset == 0) listing = said
+            if (said == listing) return false
+            if (++restarts > MAX_RESTARTS) throw java.io.IOException("the playlist kept changing while it was read: try again in a moment")
+            return true
+        }
+
+        fun changed(offset: Int, page: Bundle): Boolean = changed(offset, if (page.containsKey(LISTING)) page.getInt(LISTING) else null)
+    }
+
+    private const val MAX_RESTARTS = 5
+
     /** [values] as the connectors read them in a call's extras: Int, Boolean, String and string array values. */
     fun bundleOf(values: Map<String, Any>): Bundle = Bundle().apply {
         for ((key, v) in values) when (v) {

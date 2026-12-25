@@ -147,4 +147,36 @@ class QobuzBridgeLikedTest {
             assertEquals("about that song alone", 0, e.code)
         }
     }
+
+    /** Pages of two of the listing [now] names; [between] runs before each answer (another read, a write). */
+    private fun listing(now: () -> Pair<Int, List<Int>>, between: (offset: Int) -> Unit = {}) {
+        bridge.answers["qobuz.tracks"] = { _, extras ->
+            val offset = extras["offset"] as Int
+            between(offset)
+            val (stamp, songs) = now()
+            mapOf("json" to songs.drop(offset).take(2).joinToString(",", "[", "]") { track(it) }, "total" to songs.size, "listing" to stamp) +
+                (if (offset + 2 < songs.size) mapOf("next" to offset + 2) else emptyMap()) + (if (offset == 0) mapOf("likedTotal" to songs.size) else emptyMap())
+        }
+    }
+
+    @Test fun aReadWhoseListingIsReplacedStartsAgainAndNeverMixesTwo() = runBlocking {
+        var kept = 7 to listOf(1, 2, 3, 4)
+        // Between its two pages another read fetches the playlist again: song 1 is gone, 5 and 6 are new.
+        listing({ kept }) { if (it == 2) kept = 8 to listOf(2, 3, 4, 5, 6) }
+        val got = kotlinx.coroutines.withContext(MusicProvider.FreshRead) { qobuz.tracks(env, liked) }
+        assertEquals(listOf("102", "103", "104", "105", "106"), got.map { it.id })
+        assertEquals(listOf(0, 2, 0, 2, 4), bridge.calls.map { it.extras["offset"] })
+        assertEquals("the count is the listing's it gives", LikedCount(5), qobuz.likedCount(env))
+        // Asked fresh once: two fresh reads would otherwise go on replacing each other's listing.
+        assertEquals(listOf(true, false, false, false, false), bridge.calls.map { "fresh" in it.extras })
+    }
+
+    @Test fun aListingReplacedAtEveryPageIsAnErrorNotAMix() = runBlocking {
+        var stamp = 0
+        listing({ ++stamp to listOf(1, 2, 3, 4) })
+        val e = runCatching { qobuz.tracks(env, liked) }.exceptionOrNull()
+        assertTrue("$e", e?.message.orEmpty().contains("kept changing"))
+        assertEquals(12, bridge.calls.size)
+    }
+
 }
