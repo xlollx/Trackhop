@@ -41,6 +41,9 @@ class GoneFromServiceTest {
         var answers = true
         var looksUp = false
         var down = false
+        /** What a lookup fails with; [failsOn]: that of one song alone. */
+        var code = 503
+        var failsOn: String? = null
         val asked = ArrayList<String>()
         /** When it last looked at its files: a song not found before that is searched again. */
         var scanned = 1_000L
@@ -56,7 +59,7 @@ class GoneFromServiceTest {
         override suspend fun offer(ctx: Env, trackId: String): Offer? {
             if (!looksUp) return null
             asked += trackId
-            if (down) throw ProviderException("$serviceId: HTTP 503", code = 503)
+            if (down || trackId == failsOn) throw ProviderException("$serviceId: HTTP $code", code = code)
             return if (has(trackId)) Offer.PLAYABLE else Offer.UNAVAILABLE
         }
     }
@@ -248,15 +251,48 @@ class GoneFromServiceTest {
         everywhere(all - listOf(3, 40))
     }
 
-    @Test fun aStreamingServiceThatCannotBeAskedGoesOnAsBefore() = each(false) {
+    @Test fun aStreamingServiceWithNoLookupGoesOnAsBefore() = each(false) {
         takeOut(m, listOf(3, 40))
         repeat(2) { sync() }
         everywhere(all - listOf(3, 40))
-        if (shape == Shape.LIKED) return@each // a like's failed lookup waits for the next run, as before (GoneLikesTest)
-        m.looksUp = true; m.down = true
-        takeOut(m, listOf(60))
+    }
+
+    private fun notAsked(r: List<SyncReport>) = r.flatMap { it.notes }.filter { it.startsWith("note_gone_not_asked") }
+
+    /** A limit or an outage at the very run: a question that failed is no answer. Nothing is removed, the run says so once, and the next one asks again. */
+    @Test fun aLookupThatFailsRemovesNothing() {
+        for (code in listOf(429, 503)) each(false) {
+            m.looksUp = true; m.down = true; m.code = code
+            lose(m, listOf(3, 40)); takeOut(m, listOf(60))
+            for (run in 1..3) {
+                m.asked.clear()
+                val r = sync()
+                everywhere(all, "HTTP $code, run $run")
+                assertEquals(0, r.sumOf { it.removed + it.heldBack })
+                // The likes have their own lookup, which waited already, and says so in the log.
+                if (shape != Shape.LIKED) {
+                    assertEquals(listOf("note_gone_not_asked(3,gfm)"), notAsked(r))
+                    assertEquals("asked once, then no more", 1, m.asked.size)
+                }
+            }
+            // It answers again: the withdrawn stay, the one taken out goes.
+            m.down = false
+            val r = sync()
+            assertEquals(emptyList<String>(), notAsked(r))
+            repeat(2) { sync() }
+            everywhere(all - 60, "answered")
+        }
+    }
+
+    /** A failure about one song alone: that one waits, the others are asked. */
+    @Test fun aLookupThatFailsForOneSong() = each(false) {
+        m.looksUp = true; m.failsOn = "gfm40"; m.code = 400
+        takeOut(m, listOf(3, 40))
         repeat(2) { sync() }
-        everywhere(all - listOf(3, 40, 60))
+        everywhere(all - 3)
+        m.failsOn = null
+        repeat(2) { sync() }
+        everywhere(all - listOf(3, 40))
     }
 
     @Test fun manyAreAskedAboutAFewAtATime() = runBlocking {

@@ -30,6 +30,7 @@ import com.xlollx.songport.ui.NWAY_EQUAL_OK_TAG
 import com.xlollx.songport.ui.NWAY_EXACT_OK_TAG
 import com.xlollx.songport.ui.PREVIEW_EXACT_TAG
 import com.xlollx.songport.ui.groupMoreTag
+import com.xlollx.songport.ui.groupNeedTag
 import com.xlollx.songport.ui.groupRowTag
 import com.xlollx.songport.ui.nwayModeTag
 import com.xlollx.songport.ui.SCHEDULE_ROW_TAG
@@ -272,7 +273,7 @@ class GroupPageFlowTest : FlowTest() {
         assertEquals(3, store.data.reports.first { it.id == deezerSide().down.lastReportId }.heldBack)
         waitText(s(R.string.note_multi_exact_unconfirmed, 3, Providers.byId("deezer")!!.displayName), substring = true)
         snapshot("to-confirm-page-after-run")
-        tap(compose.onNode(hasTestTag(groupRowTag(null, "deezer", false))), "Deezer's row, after a run")
+        tap(compose.onNode(hasTestTag(groupNeedTag("held", "deezer"))), "what waits on Deezer, after a run")
         waitText(s(R.string.preview_remove_confirm, 3), ms = 30_000)
         snapshot("to-confirm-preview")
         click(s(R.string.preview_remove_confirm, 3))
@@ -356,7 +357,7 @@ class GroupPageFlowTest : FlowTest() {
         assertFalse(exists(s(R.string.nway_to_confirm)))
         store.update { it.copy(pairStates = open) }
         waitText(why)
-        tap(compose.onNode(hasTestTag(groupRowTag(null, "spotify", false))), "Spotify's row")
+        tap(compose.onNode(hasTestTag(groupNeedTag("held", "spotify"))), "what waits on Spotify")
         click(s(R.string.preview_remove_confirm, 2))
         click(s(R.string.run_now))
         waitFor("the songs let go", 60_000) { store.pairState(up())!!.links.let { l -> l.none { (x, y) -> x == private || y == private || x == out || y == out } } && com.xlollx.songport.sync.SyncState.running.value.isEmpty() }

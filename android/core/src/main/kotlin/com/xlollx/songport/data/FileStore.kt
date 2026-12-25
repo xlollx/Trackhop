@@ -309,6 +309,8 @@ data class StoreData(
     val pairStates: Map<String, PairState> = emptyMap(),
     /** What each sync's source counted and did not list, by job id: a removal is made only on a gap that lasts. */
     val listingGaps: Map<String, com.xlollx.songport.sync.ListingGap> = emptyMap(),
+    /** What each sync's target is known to hold, by job id: a song of it that is not listed is not added again at once. */
+    val targetSongs: Map<String, com.xlollx.songport.sync.TargetSongs> = emptyMap(),
     /** The "Missing on my server" list's memory, by entry id (see sync/Wanted): when each was first seen, and the ones ticked. */
     val wanted: Map<String, WantedMark> = emptyMap(),
     /** When that list was first worked out (0 = never yet): what it held then is not news for the webhook. */
@@ -834,6 +836,16 @@ open class FileStore(val dir: File) {
         d.copy(listingGaps = (d.listingGaps + (jobId to gap)).filterKeys { it in jobs })
     }
 
+    fun targetSongs(jobId: String): com.xlollx.songport.sync.TargetSongs? = data.targetSongs[jobId]
+
+    /** Writes what the target of [jobId] holds; those of syncs that no longer exist go. */
+    fun putTargetSongs(jobId: String, songs: com.xlollx.songport.sync.TargetSongs) {
+        if (data.targetSongs[jobId] != songs) update { d ->
+            val jobs = d.jobs.map { it.id }.toHashSet()
+            d.copy(targetSongs = (d.targetSongs + (jobId to songs)).filterKeys { it in jobs })
+        }
+    }
+
     /** Forgets the pair's state (the option was turned off): turned on again, it starts from a new one. */
     fun dropPairState(job: SyncJob) {
         val key = pairKey(job.id, job.linkedJobId ?: job.id)
@@ -1257,7 +1269,7 @@ open class FileStore(val dir: File) {
             d.copy(
                 jobs = d.jobs.filter { it.id != id }, removalConfirmations = d.removalConfirmations - id, shrinkConfirmations = d.shrinkConfirmations - id,
                 pairStates = d.pairStates.filterKeys { id !in it.split('|') },
-                listingGaps = d.listingGaps - id,
+                listingGaps = d.listingGaps - id, targetSongs = d.targetSongs - id,
                 // Handed over: the card goes, the sync stays on the server (deleted there on its page).
                 handedOver = d.handedOver - id,
                 serverPairs = d.serverPairs - id,

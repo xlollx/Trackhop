@@ -614,6 +614,8 @@ class Web(
             last.error != null -> """<span class="err">${h(last.error)}</span> """ + communityButton(job.id)
             else -> """<span class="ok">+${last.added} −${last.removed}</span>""" + ratingsSet(last.ratingsSet) + FreshnessServer.badge(env, job) +
                 (if (last.unmatched.isNotEmpty()) """ <span class="muted">· ${notFoundLabel(job, last.unmatched.size)}</span>""" else "") +
+                // Songs the target did not list this time, not added again yet: why is on the sync's page.
+                (if (last.addsWaiting > 0) """ <span class="muted">· ${h(env.text("adds_waiting", last.addsWaiting))}</span>""" else "") +
                 (if (last.sourceEmpty && job.radio == null) """ <span class="err">· the source is empty</span>""" else "") +
                 (if (last.hasReview()) """ · <a href="/syncs/${q(job.id)}/review/${q(last.id)}">Review</a>""" else "") +
                 // Removals the last run held back: seen and confirmed on their own page, for one run.
@@ -1740,20 +1742,25 @@ if (location.hash.length > 1) {
     ).let { withMatching(withOwnFiles(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r), r.form) }
 
     private fun newSync(r: Req, refused: Refused? = null) {
-        val connected = Providers.connectors().filter(::usable).filter { !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) || env.may(Permissions.RADIO) }
-        val sent = refused?.form.orEmpty()
-        val src = (sent["src"] ?: r.query["src"])?.let { Providers.byId(it) }
+        val connected = multiConnectors().filter(::usable).filter { !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) || env.may(Permissions.RADIO) }
+        // From the switch of a multi sync's form: its two first playlists are the source and the destination here (NewSyncForm).
+        val moved = if (refused != null) NewSyncForm(r.rawForm) else NewSyncForm(parsePairs(r.ex.requestURI.rawQuery.orEmpty()))
+        val typed = if (refused != null) moved else moved.arrived(NewSyncForm.Kind.CLASSIC, writableServices().map { it.id }.toSet())
+        val sent = refused?.form ?: typed.map
+        val src = sent["src"]?.let { Providers.byId(it) }
         // Link-only sources need nothing added or connected: they are always offered as a source, and so
         // are the File playlists (Tools › File playlists works without adding File to the services: #138)
         // and the source a page sent here with ("Send to a service").
         val list = (connected + Providers.services().filter { it.opensPublicLinks || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered() + Providers.diySourcesOffered().filter(::usable))
             .distinctBy { it.id }
-        val dst = (sent["dst"] ?: r.query["dst"])?.let { Providers.byId(it) }
+        val dst = sent["dst"]?.let { Providers.byId(it) }
+        // Both services known; those a switch brought back as only shown, never chosen, are asked for again.
+        val both = src != null && dst != null && (moved.from == null || (typed.chosen("src") && typed.chosen("dst")))
         // A radio station or Shazam as the source: their own page, with the station or Shazam's playlist chosen.
-        if (src != null && dst != null && com.xlollx.songport.sync.RadioConnectors.isRadio(src.id)) return redirect(r.ex, "/syncs/radio?connector=${q(src.id)}&dst=${q(dst.id)}")
-        if (src != null && dst != null && src.id == com.xlollx.songport.sync.RadioConnectors.SHAZAM) return redirect(r.ex, "/syncs/shazam?dst=${q(dst.id)}")
+        if (both && src != null && dst != null && com.xlollx.songport.sync.RadioConnectors.isRadio(src.id)) return redirect(r.ex, "/syncs/radio?connector=${q(src.id)}&dst=${q(dst.id)}")
+        if (both && src != null && dst != null && src.id == com.xlollx.songport.sync.RadioConnectors.SHAZAM) return redirect(r.ex, "/syncs/shazam?dst=${q(dst.id)}")
         // "Send to a service" from a File playlist: that file is the source, chosen beforehand.
-        val srcPlaylist = sent["srcPlaylist"] ?: r.query["srcPlaylist"].orEmpty()
+        val srcPlaylist = sent["srcPlaylist"].orEmpty()
         val body = StringBuilder(refused?.let { """<div class="card err">${h(it.why)}</div>""" } ?: notice(r))
         // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
         val targets = list.filter { it.canWrite && usable(it) && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
@@ -1763,18 +1770,13 @@ if (location.hash.length > 1) {
             body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
             return send(r.ex, 200, page("New sync", body.toString()))
         }
-        if (src == null || dst == null) {
+        if (!both || src == null || dst == null) {
             if (targets.none { it !is LocalFilesProvider }) body.append("""<div class="card">To put a file's playlist on a service, connect the service first: <a href="/connectors">Services</a>.</div>""")
             fun options(writable: Boolean) = (if (writable) targets else list)
-                .joinToString("") { """<option value="${h(it.id)}"${if (!writable && it.id == src?.id) " selected" else ""}>${h(it.label(env))}</option>""" }
+                .joinToString("") { """<option value="${h(it.id)}"${if (it.id == (if (writable) dst else src)?.id) " selected" else ""}>${h(it.label(env))}</option>""" }
             body.append(
-                """<form method="get" action="/syncs/new" class="card"><label>From</label><select name="src">${options(false)}</select>
-${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value="${h(srcPlaylist)}">""" else ""}
-<label>To</label><select name="dst">${options(true)}</select><p><button>Next</button></p></form>""",
-            )
-            // The same playlist on several services at once (MultiWeb.kt), as the app's editor offers.
-            if (srcPlaylist.isEmpty()) body.append(
-                """<p class="actions"><b>${h(env.text("new_sync_classic"))}</b> <a class="button secondary" href="/multi/new">${h(env.text("new_sync_multi"))}</a> <span class="muted">${h(env.text("new_sync_multi_desc"))}</span></p>""",
+                """<form method="get" action="/syncs/new">${NewSyncForm.ENTER}${newSyncKinds("classic:" + listOf("src", "dst").filterNot { typed.chosen(it) }.joinToString(","))}<div class="card">${typed.hidden { it == "src" || it == "dst" || it == NewSyncForm.OPEN }}<label>From</label><select name="src">${options(false)}</select>
+<label>To</label><select name="dst">${options(true)}</select><p><button>Next</button></p></div></form>""",
             )
             return send(r.ex, 200, page("New sync", body.toString()))
         }
@@ -1790,17 +1792,19 @@ ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == Schedule.DAILY) " selected" else ""}>${h(scheduleName(it))}</option>""" }
         // A web plugin that opens links takes one pasted here too, and so does SoundCloud beside the account's own.
         val alsoLinks = src.opensPublicLinks || Providers.plugins()?.readsLinks(src.id) == true
-        val was = refused?.let { asked(r, src, dst) }
+        // A form shown before, refused or gone and come back: as it was sent. One that only ran as a multi sync's: its timing.
+        val before = refused != null || "changes" in sent
+        val was = if (!before) null else asked(Req(r.ex, r.method, r.path, r.query, sent, rawForm = typed.fields), src, dst)
         body.append(
-            """<form method="post" action="/syncs" class="card">
+            """<form method="post" action="/syncs">${NewSyncForm.ENTER}${newSyncKinds("classic")}<div class="card">${typed.hidden { !NewSyncForm.ofMulti(it) }}
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
 ${if (onlyLinks) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}" value="${h(sent["srcLink"].orEmpty())}">"""
             else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist" data-find${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink" value="${h(sent["srcLink"].orEmpty())}">""" else ""}"""}
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist" data-find>${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()), sent["dstPlaylist"].orEmpty())}</select>${synologyField(dst, acked = sent["synologyAck"] == "on")}
 <label>Name of the sync (optional)</label><input type="text" name="name" value="${h(sent["name"].orEmpty())}">
-${timingFields(was, every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
-${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${coverField(was, dst)}${ratingsField(was, src, dst)}${ownFilesField(was, src, dst, new = true)}${pairFields(null, refused?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") })}${matchingFields(was)}
-<p><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></form>""",
+${timingFields(typedTiming(typed), every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
+${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${coverField(was, dst)}${ratingsField(was, src, dst)}${ownFilesField(was, src, dst, new = true)}${pairFields(null, sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") })}${matchingFields(was)}
+<p><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></div></form>""",
         )
         send(r.ex, if (refused != null) 400 else 200, page("New sync", body.toString()))
     }

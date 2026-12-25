@@ -3029,8 +3029,6 @@
     <string name="plugins_source_title">Trackhop sur GitHub</string>
     <string name="plugins_source_desc">L’interface des connecteurs, documentée avec le code source de Trackhop</string>
     <string name="nway_title">Sur plusieurs services</string>
-    <string name="nway_entry_title">Une playlist sur plusieurs services</string>
-    <string name="nway_entry_desc">La même playlist sur 3 services ou plus, sans les rebonds des syncs en chaîne.</string>
     <string name="nway_exact_desc">Toujours identique aux autres : les titres en plus ici sont retirés.</string>
     <string name="nway_add">Ajouter une playlist</string>
     <string name="nway_first_title">Ce qui se passe à la première sync</string>
@@ -3042,8 +3040,6 @@
     <string name="nway_first_unknown">non lue pour l\'instant : tu le verras après la première sync</string>
     <string name="nway_first_tip">Une copie exacte perd ses titres en plus. Les titres qu’un service n’a pas restent sur les autres, et tu les trouves dans sa révision.</string>
     <string name="nway_create_sync">Créer et synchroniser</string>
-    <string name="nway_held">%1$d suppressions t\'attendent › Aperçu</string>
-    <string name="nway_not_found_review">%1$d introuvables › Réviser</string>
     <string name="nway_remove_member_note">La playlist reste telle quelle ; elle n\'est simplement plus synchronisée avec le groupe.</string>
     <string name="nway_pause">Pause</string>
     <string name="nway_pause_desc">Le groupe ne se synchronise pas tant que tu ne l\'enlèves pas.</string>
@@ -5098,7 +5094,6 @@
     <string name="nway_warn_stops">Ce que tu changes dans les playlists qui reçoivent seulement n’arrive plus aux autres. Aucun titre n’est retiré pour autant.</string>
     <string name="nway_warn_removes">À la prochaine sync, les titres présents seulement dans cette playlist en sont retirés.</string>
     <string name="nway_change_start">La sync part d’ici</string>
-    <string name="nway_to_classic">Faire plutôt une sync classique : d’une playlist à une autre</string>
     <string name="nway_first_merge_all">Leurs titres sont réunis : %1$s</string>
     <string name="whats_new_25_equal_title">Les syncs multiples en clair</string>
     <string name="whats_new_25_equal_body">Copie d’une playlist vers les autres, ou garde-les toutes identiques : tu choisis en haut, et tu touches une playlist pour dire ce qui se passe quand tu la changes. Tes syncs multiples restent telles quelles.</string>
@@ -5295,7 +5290,7 @@
     <string name="note_multi_exact_unconfirmed">Pas encore retirés, titres sur %2$s que la synchro multiple n\'a pas : %1$d. Cette playlist est maintenant une copie exacte, ils seraient donc retirés : ouvre l\'aperçu pour les voir et confirme.</string>
     <string name="unplayable_to_do">Reste à faire : %1$d. %2$s</string>
     <string name="nway_to_confirm">À confirmer</string>
-    <string name="nway_to_confirm_note">Les titres présents seulement dans cette playlist y restent tant que tu n\'as pas dit oui. Touche la playlist pour voir et confirmer.</string>
+    <string name="nway_to_confirm_note">Les titres présents seulement dans cette playlist y restent tant que tu n\'as pas dit oui.</string>
     <string name="login_no_https">%1$s ne répond pas en https. Si ton serveur n’a que http, écris http:// devant l’adresse : tes identifiants circulent alors sans chiffrement.</string>
     <string name="web_spotify_needs_premium_here">Sans Premium, Spotify ne peut pas être connecté sur Desktop et Docker pour le moment.</string>
     <string name="web_headers_again">En-têtes supplémentaires que tu avais : %1$s. Leurs valeurs ne sont pas gardées ici : saisis-les à nouveau.</string>
@@ -5641,11 +5636,45 @@
     <string name="to_fix_clear">Effacer la recherche et les filtres</string>
     <string name="security_lock_no_screenshots">Avec cette option, les captures d\'écran de Trackhop sont aussi bloquées : cette version d\'Android ne masque les pages qu\'ainsi.</string>
     <string name="tools_make_not_listed">%1$s a accepté, mais ne l\'affiche pas</string>
+    <string name="nway_last_title">Ce que la dernière synchro a fait ici</string>
+    <string name="nway_last_nothing">Rien n\'a changé ici : tout était déjà à jour.</string>
+    <string name="nway_last_before">Les passages précédents</string>
+    <string name="nway_last_no_changes">Aucun changement</string>
+    <string name="nway_needs_you">À toi de jouer</string>
+    <string name="nway_last_runs">Derniers passages</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s titre ajouté</item>
+        <item quantity="other">%1$s titres ajoutés</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s titre retiré</item>
+        <item quantity="other">%1$s titres retirés</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s titre introuvable</item>
+        <item quantity="other">%1$s titres introuvables</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">sur %1$d service</item>
+        <item quantity="other">sur %1$d services</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">de %1$d service</item>
+        <item quantity="other">de %1$d services</item>
+    </plurals>
     <string name="server_handover_own_files">Cette synchro prend aussi vos propres fichiers, et votre serveur Trackhop est antérieur à la 2.6.0 : il retirerait de %1$s les titres qu\'ils ont apportés. La synchro reste donc sur ce téléphone. Mettez le serveur à jour, puis confiez-la-lui de nouveau.</string>
     <string name="whats_new_holidays">Bonnes fêtes de la part de Trackhop</string>
     <string name="whats_new_25_kept_title">Plus sûr quand tes playlists restent identiques</string>
     <string name="whats_new_25_kept_body">Quand ton serveur, ou un service qui sait le dire, n\'a plus un titre, Trackhop ne le retire plus de tes autres playlists : la sync le dit, et tu décides dans son aperçu. Une modification faite juste après une sync est vue par la suivante. Et beaucoup de corrections : le verrouillage de l\'app redemande après cinq minutes d\'absence, et une connexion qui échoue dit quoi faire.</string>
     <string name="note_gone_from_service">Non retirés : %1$d. %2$s n\'a plus ces titres, ou ne peut pas dire s\'il les a, donc ce n\'est peut-être pas toi qui les as retirés. Ils restent dans tes autres playlists. Pour les retirer là aussi, ouvre l\'aperçu et confirme.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s titre laissé de côté par un choix précédent</item>
+        <item quantity="other">%1$s titres laissés de côté par un choix précédent</item>
+    </plurals>
+    <string name="adds_waiting">%1$d en attente</string>
+    <string name="note_adds_wait_listing">Non rajoutés pour l\'instant : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci sont peut-être encore dans la playlist. Ils attendent que %2$s ne les compte plus ou les liste à nouveau tous ; ceux qui manquent encore à ce moment-là sont ajoutés par une synchro suivante.</string>
+    <string name="note_adds_wait_uncounted">Non rajoutés pour l\'instant : %1$d. Ils étaient dans la playlist et %2$s ne les a pas listés cette fois : ils manquent peut-être seulement dans sa réponse. S\'ils manquent encore 6 heures après la première fois, la synchro suivante les ajoute.</string>
+    <string name="note_gone_not_asked">Non retirés pour l\'instant : %1$d. Impossible de demander à %2$s s\'il a encore ces titres, donc ce n\'est peut-être pas toi qui les as retirés. La prochaine synchro redemande.</string>
     <string name="why_reason_version_named">autre version : %1$s</string>
     <string name="why_reason_plain_song">pas la version que tu as : %1$s</string>
     <string name="why_reason_artist_named">autre artiste : %1$s</string>
