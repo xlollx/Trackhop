@@ -172,9 +172,11 @@ class NwayReleasedTest {
         assertEquals(setOf("copyOnly"), keys(now.getValue("groups")) - keys(then.getValue("groups")))
         assertEquals(setOf("held", "unseen", "hidden"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
         // "timedFrom": since when a new sync's time of day counts; these have all run.
-        assertEquals(setOf("unconfirmedExact", "timedFrom"), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
+        // "ownFiles": the option of 2.6.0, off for every sync of before.
+        assertEquals(setOf("unconfirmedExact", "timedFrom", "ownFiles"), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
         assertTrue("asked long ago", env.store.data.jobs.none { it.unconfirmedExact })
+        assertTrue("never turned on by an update", env.store.data.jobs.none { com.xlollx.songport.sync.OwnFiles.on(env.store, it) })
         assertTrue("run before", env.store.data.jobs.none { it.timedFrom != 0L && it.lastRunEpoch > 0 })
-        assertEquals(setOf("listingGaps", "dailyResume"), now.keys - then.keys)
+        assertEquals(setOf("listingGaps", "dailyResume", "ownFiles", "ownFilesTold"), now.keys - then.keys)
     }
 }

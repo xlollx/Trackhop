@@ -12,9 +12,12 @@ import com.xlollx.songport.providers.LikedCount
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.OwnFile
+import com.xlollx.songport.sync.OwnFiles
 import com.xlollx.songport.sync.Reorder
 import com.xlollx.songport.sync.SpotifyConcerts
 import com.xlollx.songport.ytmbridge.BridgeException
+import com.xlollx.songport.ytmbridge.OwnFileDto
 import com.xlollx.songport.ytmbridge.PlaylistDto
 import com.xlollx.songport.ytmbridge.RemoveItem
 import com.xlollx.songport.ytmbridge.SpotifyWebClient
@@ -110,11 +113,23 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = io(ctx) { c ->
         when (playlistId) {
-            MusicProvider.LIKED_ID -> c.liked().also { l -> likedRead = l.total?.let { LikedCount(it, l.skipped.map { s -> toTrack(s) }) } }.tracks
+            MusicProvider.LIKED_ID -> c.liked().also { l ->
+                likedRead = l.total?.let { LikedCount(it, l.skipped.map { s -> toTrack(s) }) }
+                ownFiles[playlistId] = files(l.files)
+            }.tracks
             MusicProvider.ALBUMS_ID -> c.libraryItems("album")
             MusicProvider.ARTISTS_ID -> c.libraryItems("artist")
-            else -> c.playlistTracks(playlistId)
+            else -> c.playlist(playlistId).also { p -> ownFiles[playlistId] = files(p.files) }.tracks
         }.map { toTrack(it) }
+    }
+
+    /** The user's own files of each playlist, as its last listing gave them ([tracks]). */
+    private val ownFiles = java.util.concurrent.ConcurrentHashMap<String, List<OwnFile>>()
+
+    override fun ownFiles(playlistId: String): List<OwnFile> = ownFiles[playlistId].orEmpty()
+
+    private fun files(read: List<OwnFileDto>): List<OwnFile> = read.mapNotNull { f ->
+        OwnFiles.track(f.uri, f.title, f.artists, f.album, f.durationMs, f.addedAt ?: 0)?.let { OwnFile(it, f.before) }
     }
 
     /** What the last listing of Liked songs counted ([tracks]): the service's total and the entries it listed that could not be read; null before one, or when it gave no total. */
@@ -195,6 +210,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override fun addSpacingMs(playlistId: String): Long = if (playlistId == MusicProvider.LIKED_ID) likedSpacingMs else 0
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         if (tracks.isEmpty()) return
         // Liked songs: one per call, a second apart, oldest first, or Spotify shuffles those saved in
         // the same second (issue #34). Only when the job keeps the order.
@@ -215,6 +231,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override val keepsEntryIds: Boolean get() = true
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         if (tracks.isEmpty()) return
         io(ctx) { c ->
             // Library entries go by uri; playlist entries by their uid, which the client looks up when missing.

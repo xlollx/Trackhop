@@ -67,7 +67,7 @@ internal object Scopes {
         "list_notification_channels" to READ, "get_crowded_syncs" to READ, "get_diagnostics" to READ, "list_tasks" to READ, "get_task" to READ,
         "get_hopback" to READ, "get_playlist_poster" to READ, "list_followed_artists" to READ, "find_songs_without_lyrics" to READ,
         "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "test_service" to READ, "scan_library" to READ,
-        "vanished_songs" to READ, "list_playlist_versions" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "preview_playlist_rules" to READ, "playlist_link" to READ,
+        "vanished_songs" to READ, "list_playlist_versions" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "playlist_link" to READ,
         // Running syncs and what their runs leave to decide.
         "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "pause_multi_sync" to SYNCS_RUN, "resume_multi_sync" to SYNCS_RUN, "pause_all_syncs" to SYNCS_RUN, "resume_all_syncs" to SYNCS_RUN,
@@ -79,7 +79,7 @@ internal object Scopes {
         "restore_playlist_version" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS,
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
         // Settings and the rest.
-        "change_setting" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
+        "change_setting" to SETTINGS, "set_music_chat" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
         "check_followed_artists" to SETTINGS, "send_missing_to_lidarr" to SETTINGS, "rescan_my_server" to SYNCS_RUN, "prepare_issue" to SETTINGS, "make_hopback" to SETTINGS,
     )
 
@@ -99,7 +99,7 @@ internal object Scopes {
     val ROUTES: Map<String, String> = mapOf(
         // Look-ups sent as POST: they change nothing.
         "POST /convert" to READ, "POST /files/try" to READ, "POST /services/{}/test" to READ, "POST /tools/compatibility" to READ,
-        "POST /rules/preview" to READ, "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ,
+        "POST /rules/preview" to READ, "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/songs" to READ, "POST /tools/chat" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ,
         // syncs.run
         "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/stop-all" to SYNCS_RUN, "POST /syncs/pause-all" to SYNCS_RUN, "POST /syncs/resume-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
         "POST /syncs/{}/pause" to SYNCS_RUN, "POST /syncs/{}/resume" to SYNCS_RUN, "POST /syncs/{}/decisions" to SYNCS_RUN, "POST /runs/{}/review" to SYNCS_RUN,
@@ -114,7 +114,7 @@ internal object Scopes {
         "PATCH /multi/{}/targets/{}" to SYNCS_MANAGE, "DELETE /multi/{}/targets/{}" to SYNCS_MANAGE,
         "POST /services/radio" to SYNCS_MANAGE, "POST /services/shazam" to SYNCS_MANAGE,
         "POST /files/{}" to SYNCS_MANAGE, "PUT /files/{}" to SYNCS_MANAGE, "DELETE /files/{}" to SYNCS_MANAGE, "PUT /files/settings" to SYNCS_MANAGE,
-        "POST /files/text" to SYNCS_MANAGE, "POST /files/zip" to SYNCS_MANAGE, "POST /wanted/file-playlist" to SYNCS_MANAGE,
+        "POST /files/text" to SYNCS_MANAGE, "POST /files/songs" to SYNCS_MANAGE, "POST /files/chat" to SYNCS_MANAGE, "POST /tools/newpipe" to SYNCS_MANAGE, "POST /files/zip" to SYNCS_MANAGE, "POST /wanted/file-playlist" to SYNCS_MANAGE,
         // playlists.write
         "POST /services/{}/playlists" to PLAYLISTS, "PATCH /services/{}/playlists/{}" to PLAYLISTS, "DELETE /services/{}/playlists/{}" to PLAYLISTS,
         "POST /services/{}/playlists/{}/tracks" to PLAYLISTS, "DELETE /services/{}/playlists/{}/tracks" to PLAYLISTS,
@@ -126,6 +126,7 @@ internal object Scopes {
         "POST /plex/{}/playlists/{}/copy" to PLAYLISTS, "POST /tools/ai/extend" to PLAYLISTS, "POST /listens" to PLAYLISTS,
         "POST /tools/unplayable/weekly/run" to PLAYLISTS,
         // settings
+        "POST /chats" to SETTINGS, "POST /chats/find" to SETTINGS, "PATCH /chats/{}" to SETTINGS, "DELETE /chats/{}" to SETTINGS, "DELETE /chats/{}/songs/{}" to SETTINGS,
         "PATCH /settings" to SETTINGS, "POST /settings/descriptionSignature/remove" to SETTINGS, "DELETE /settings/playHistory/copies" to SETTINGS, "POST /blocklist" to SETTINGS, "DELETE /blocklist/{}" to SETTINGS,
         "POST /notifications" to SETTINGS, "PATCH /notifications/{}" to SETTINGS, "DELETE /notifications/{}" to SETTINGS, "POST /notifications/{}/test" to SETTINGS,
         "POST /notifications/history/read" to SETTINGS, "DELETE /notifications/history" to SETTINGS, "PUT /webhook" to SETTINGS, "DELETE /webhook" to SETTINGS,

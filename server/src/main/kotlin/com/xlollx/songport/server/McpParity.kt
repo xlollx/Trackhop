@@ -77,6 +77,19 @@ internal object McpParity {
                 values = listOf("in" to "in", "year" to "year", "added_days" to "added-days", "explicit" to "explicit", "unjudged" to "unjudged", "order" to "order", "limit" to "limit").mapNotNull { (k, v) -> a.opt(k)?.let { v to it } }.toMap(),
                 multi = mapOf("from" to all("from"), "minus" to all("minus"), "artist" to all("artists"), "not-artist" to all("not_artists"), "genre" to all("genres")).filterValues { it.isNotEmpty() })
         },
+        Mcp.Tool("list_music_chats", "List the Telegram chats used for music", "The user's own Telegram chats whose songs go to their playlists (service \"chat\" as the source of a sync), with the playlists whose new songs their bot writes there, and what is wrong with one, if something is.",
+            emptyList(), readOnly = true) { Mcp.Call("chats") },
+        Mcp.Tool("set_music_chat", "Change a Telegram chat used for music", "Whether the songs written there are taken, whether /sync and /last answer there, and the playlists whose new songs the bot writes there. A new chat is set up by the user on Trackhop's page, Tools, Telegram chat.",
+            listOf(
+                Mcp.Param("chat", "string", "Its name or id, as list_music_chats shows them."),
+                Mcp.Param("listen", "string", "on or off: take the songs written there.", required = false),
+                Mcp.Param("commands", "string", "on or off: /sync and /last.", required = false),
+                Mcp.Param("diary", "array", "The playlists whose new songs are written there, each \"service:playlist\": all of them, the ones left out go; empty for none.", required = false),
+            ), readOnly = false) { a ->
+            val diary = (a["diary"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            Mcp.Call("chats", listOf("set", a.need("chat")), values = listOf("listen", "commands").mapNotNull { k -> a.opt(k)?.let { k to it } }.toMap(),
+                flags = setOfNotNull("no-diary".takeIf { diary != null && diary.isEmpty() }), multi = if (diary.isNullOrEmpty()) emptyMap() else mapOf("diary" to diary))
+        },
         Mcp.Tool("merge_playlists", "Merge playlists and keep the result up to date", "Merges two or more playlists of one service into a new one there, and makes it again by itself, every day unless told otherwise: for lists that change by themselves (Release Radar, Discover Weekly, daily mixes). The playlists merged are not touched. Makes a playlist by rules and a sync, changed later with save_playlist_rules and edit_sync.",
             listOf(
                 SERVICE, Mcp.Param("playlists", "array", "The playlists to merge, as list_playlists shows them: two or more, in the order their songs go."),

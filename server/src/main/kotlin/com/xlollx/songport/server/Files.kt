@@ -84,7 +84,7 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
     sb.append(
         """<p class="muted">Playlists saved inside Trackhop. A sync whose target is File writes its playlist here; a file uploaded here can be the source of a sync to any service.</p></div>
 <form method="post" action="/files" enctype="multipart/form-data" class="card"><label>Add a playlist file: CSV, M3U, PLS, XSPF, JSPF or JSON, WPL or ZPL, iTunes XML, rekordbox XML, OPML, or a text list of “Artist - Title”</label>
-<p class="muted">A file can be as big as it is: it is read a piece at a time. From a whole Apple Music/iTunes library (File › Library › Export Library) you then pick the playlists.</p>
+<p class="muted">A file can be as big as it is: it is read a piece at a time. From a whole Apple Music/iTunes library (File › Library › Export Library) you then pick the playlists.${if (NewPipeWeb.here) " " + h(env.text("newpipe_backups")) else ""}</p>
 <input type="file" name="file" required>
 <label>Names like “A - B - C” in M3U, PLS and text files</label><select name="names">${nameLayoutOptions()}</select>
 <p class="muted">Automatic reads them as Artist - Album - Title when most lines have three parts. A file already added is not changed: upload it again.</p>
@@ -300,9 +300,12 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "copies" -> destinationCopiesPage(r, rest.drop(1))
         "timemachine" -> timeMachinePage(r)
         "rules" -> rulesPage(r, rest.drop(1))
+        "telegram" -> chatPage(r, rest.drop(1))
         "scan" -> scanPage(r)
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)
+        "songs" -> songsInTextPage(r)
+        "newpipe" -> if (NewPipeWeb.here) newPipePage(r) else notFound(r)
         "roast" -> roastPage(r)
         "vanished" -> vanishedPage(r)
         "overlap" -> overlapPage(r)

@@ -63,7 +63,17 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
 - **Playlist generator (optional)**: if you connect your own AI account (OpenAI, Anthropic, Google Gemini
   or a compatible server you choose), the description you type, the optional reference tracks and the
   number of tracks are sent to that provider, under its own policy; your API key is stored encrypted on
-  the device only. Nothing else (playlists, tokens) is sent. The feature is off until you add a key.
+  the device only. Nothing else (playlists, tokens) is sent for this. The feature is off until you add a key.
+- **Songs from a text (Tools)**: the text you paste, or share to the app, is read on the device. The links to
+  songs in it are looked up on the music services they belong to (as for "Music links from another service"
+  below); no other address in it is opened. Only if you also tick "Ask your AI too", for that one text, the
+  text itself is sent to the AI provider you connected, under its own policy: that can be a whole discussion
+  or chat, with the names and words of other people in it. The box says so, with the provider's name and how
+  much is sent, and is off again for the next text. Trackhop keeps the text only while you work on it.
+  **An exported chat** (Telegram Desktop, WhatsApp) opened there is read on the device, once: only what names a
+  song is taken from it (audio files' names, links to songs, "Artist - Title" lines). The other messages, and
+  the names and numbers of the people in it, are not shown, kept, logged or sent, and it never goes to an AI.
+  The links to songs are looked up as above.
 - **Playlist generator without a key (optional)**: when you use it, the artist names you type (or the
   most frequent artists of the playlist you pick) are sent to the public music databases MusicBrainz
   (musicbrainz.org) and ListenBrainz (api.listenbrainz.org, labs.api.listenbrainz.org), and, for artists
@@ -159,9 +169,12 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
 - **Connections log**: the app keeps, on the device, the list of host names it has contacted and how
   many times (Settings › Developer options › Show connections), so you can verify the above yourself. Only host
   names, never content; you can clear it at any time.
-- **On-device AI (Gemini Nano, optional)**: on phones that have it, the Roast and the playlist generator can use
+- **Your own files in a Spotify playlist (optional)**: only in a sync where you turn on "Your own files too",
+  the title, artist and album of those files are searched on the sync's other service, as for any other song.
+  The files themselves are never read or sent.
+- **On-device AI (Gemini Nano, optional)**: on phones that have it, the Roast, the playlist generator and "Songs from a text" can use
   Google's Gemini Nano through Android's AICore and Google's ML Kit library. The text it works on (playlist name,
-  artists, titles) is processed on the phone and is not sent anywhere. ML Kit may send Google technical usage
+  artists, titles, or the text you pasted) is processed on the phone and is not sent anywhere. ML Kit may send Google technical usage
   data (for example which feature ran and whether it worked, not your playlists), under Google's terms:
   https://developers.google.com/ml-kit/terms.
 
@@ -241,7 +254,18 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
 - **Generatore di playlist (facoltativo)**: se colleghi il tuo account AI (OpenAI, Anthropic, Google Gemini
   o un server compatibile a tua scelta), la descrizione che scrivi, gli eventuali brani di riferimento e il
   numero di brani vengono inviati a quel fornitore, secondo la sua informativa; la chiave API resta cifrata
-  solo sul dispositivo. Nient'altro (playlist, token) viene inviato. La funzione è spenta finché non aggiungi una chiave.
+  solo sul dispositivo. Per questo non viene inviato nient'altro (playlist, token). La funzione è spenta finché non aggiungi una chiave.
+- **Brani da un testo (Strumenti)**: il testo che incolli, o che condividi con l'app, viene letto sul
+  dispositivo. I link a brani che contiene vengono cercati sui servizi musicali a cui appartengono (come per i
+  link musicali di un altro servizio, più sotto); nessun altro indirizzo del testo viene aperto. Solo se spunti
+  anche "Chiedi anche alla tua AI", per quel solo testo, il testo stesso viene inviato al fornitore AI che hai
+  collegato, secondo la sua informativa: può essere un'intera discussione o chat, con nomi e parole di altre
+  persone. La casella lo dice, con il nome del fornitore e quanto viene inviato, e torna spenta per il testo
+  successivo. Trackhop tiene il testo solo mentre ci lavori.
+  **Una chat esportata** (Telegram Desktop, WhatsApp) aperta lì viene letta sul dispositivo, una volta: se ne
+  prende solo ciò che indica un brano (nomi dei file audio, link a brani, righe "Artista - Titolo"). Gli altri
+  messaggi, i nomi e i numeri delle persone non vengono mostrati, conservati, scritti nel registro né inviati,
+  e il file non va mai a un'AI. I link a brani vengono cercati come sopra.
 - **Generatore di playlist senza chiave (facoltativo)**: quando lo usi, i nomi degli artisti che scrivi (o
   gli artisti più presenti nella playlist che scegli) vengono inviati ai database musicali pubblici
   MusicBrainz (musicbrainz.org) e ListenBrainz (api.listenbrainz.org, labs.api.listenbrainz.org) e, per gli
@@ -342,9 +366,12 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
 - **Registro delle connessioni**: l'app conserva, sul dispositivo, l'elenco degli host che ha contattato e quante
   volte (Impostazioni › Opzioni sviluppatore › Mostra le connessioni), così puoi verificare tu stesso quanto sopra. Solo nomi
   di host, mai contenuti; puoi svuotarlo quando vuoi.
-- **AI sul telefono (Gemini Nano, facoltativa)**: sui telefoni che lo hanno, il Roast e il generatore di playlist
-  possono usare Gemini Nano di Google tramite AICore di Android e la libreria ML Kit di Google. Il testo su cui
-  lavora (nome della playlist, artisti, titoli) è elaborato sul telefono e non viene inviato altrove. ML Kit può
+- **I tuoi file in una playlist di Spotify (facoltativo)**: solo in una sincronizzazione in cui accendi "Anche i
+  tuoi file", titolo, artista e album di quei file vengono cercati sull'altro servizio della sincronizzazione,
+  come per ogni altro brano. I file in sé non vengono mai letti né inviati.
+- **AI sul telefono (Gemini Nano, facoltativa)**: sui telefoni che lo hanno, il Roast, il generatore di playlist
+  e "Brani da un testo" possono usare Gemini Nano di Google tramite AICore di Android e la libreria ML Kit di Google.
+  Il testo su cui lavora (nome della playlist, artisti, titoli, o il testo che hai incollato) è elaborato sul telefono e non viene inviato altrove. ML Kit può
   inviare a Google dati tecnici d'uso (per esempio quale funzione è stata usata e se ha funzionato, non le tue
   playlist), secondo i termini di Google: https://developers.google.com/ml-kit/terms.
 

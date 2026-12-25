@@ -142,6 +142,9 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop search <service> <words>…` | Looks for a track on a service, with how well each result matches. |
 | `trackhop convert <service> <track>…` | The same tracks on another service: their ids there, and how sure each match is. |
 | `trackhop duplicates <service> <playlist>` | The tracks a playlist has more than once; `--remove` takes the extra copies out (`--wait` to wait for the end). |
+| `trackhop chats` | Your Telegram chats used for music ([how](notification-channels#music-in-your-telegram-chat)): how many songs, which syncs take them, what is wrong with one. `chats show <chat>` lists the songs; `chats rm <chat>` stops using it. |
+| `trackhop chats set <chat> [--listen on\|off] [--commands on\|off] [--diary <service>:<playlist>]…` | Whether the songs written there are taken, whether `/sync` and `/last` answer, and the playlists whose new songs the bot writes there (`--no-diary`: none). |
+| `trackhop chats find --channel <channel>`, `chats add <chat id> --channel <channel>` | A new one, with the bot of a Telegram notification channel you have: the chats that wrote to it, then the one to use. The songs go on with `trackhop new chat <chat> <service>`. |
 | `trackhop rules` | Your playlists by rules; `rules show <name>` says what one gives now and names the songs that could not be judged; `rules rm <name>` deletes it. |
 | `trackhop rules set <name> --from <service>:<playlist>… [--minus <service>:<playlist>]…` | Makes one, or changes it: `--in any\|all`, `--artist`, `--not-artist`, `--genre`, `--year 1980-1989`, `--added-days 30`, `--explicit only\|none\|any`, `--unjudged leave\|keep`, `--order added_new`, `--limit 100`. In a sync its service is `rules`. |
 | `trackhop newfrom <service> <playlist> merge --with <playlist>… --keep now\|all` | Merges playlists into a new one and keeps it up to date, every day unless `--schedule weekly`, `--every`, `--at` or `--days` say otherwise. `now`: only the songs they have at that moment; `all`: every song stays. |
@@ -181,7 +184,9 @@ shows); a `<playlist>` its name or id.
 | `trackhop files get <name> [<file>]` | One, in a format (`--format`); to the screen without `<file>`. |
 | `trackhop files rm <name>…` | Deletes them. |
 | `trackhop files zip <file.zip> [<name>…]` | Several (all without names) in one .zip, in a format. |
-| `trackhop import <file>` | A playlist file into the File service: CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON or text, of any size (it is read a piece at a time). From a whole Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `--playlists "A,B"` takes only those, `--whole` the library as one file. |
+| `trackhop songs <file>\|-` | The songs named in a text (a discussion, a chat, an article you copied); `--save-as NAME` keeps the sure ones as a File playlist (`--all`: every one), `--ask-ai` asks your own AI too, which gets the text. `<file>` can also be an exported chat, Telegram Desktop's `result.json` or WhatsApp's `.txt` or `.zip`: its audio files, links and names, in the order of the chat ([how](chat-to-playlist)); never with an AI. |
+| `trackhop newpipe <backup.zip> <service> <playlist>…` | Playlists added to a copy of your NewPipe backup, written beside it (`--save-as FILE`). Your backup is not changed: keep it. |
+| `trackhop import <file>` | A playlist file into the File service: CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON or text, of any size (it is read a piece at a time). From a whole Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `--playlists "A,B"` takes only those, `--whole` the library as one file. The backup of InnerTune, OuterTune, Metrolist, ViMusic, RiMusic or NewPipe works the same way, its liked songs included ([more](export-playlist-csv#and-back-in)). |
 | `trackhop patterns` | How track names in imported files are read, and your own patterns ([how they work](export-playlist-csv#and-back-in)). |
 | `trackhop patterns set <pattern>…`, `patterns clear` | Your own patterns, tried in order (each in quotes: `'{artist}/{album}/{track} {title}'`), or back to automatic. |
 | `trackhop patterns layout <layout>` | `auto`, `artist_title`, `artist_album_title` or `custom`. |
@@ -293,6 +298,7 @@ tools allow:
 | `list_runs`, `get_run`, `get_review` | The runs, one run's tracks and notes, what it left to review |
 | `list_services`, `list_playlists`, `get_playlist_tracks` | Services, playlists, tracks |
 | `search_tracks`, `convert_tracks` | Look for a track on a service; find tracks on another service |
+| `list_music_chats`, `set_music_chat` | Your Telegram chats used for music, and what each does; a new one is set up on the page |
 | `merge_playlists` | Two or more playlists of one service merged into a new one that is made again by itself, every day unless told otherwise |
 | `create_playlist`, `add_tracks` | A new playlist; tracks found and added ("Artist - Title", a link, an id) |
 | `find_duplicates`, `find_untagged_songs`, `export_playlist` | A playlist's duplicates; the songs on your own server without MusicBrainz tags; a playlist as a file's text |

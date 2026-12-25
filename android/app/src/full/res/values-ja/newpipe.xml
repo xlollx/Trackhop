@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="newpipe_title">NewPipe用プレイリスト</string>
+    <string name="newpipe_row">NewPipeのバックアップのコピーに追加</string>
+    <string name="newpipe_intro">NewPipeはバックアップからしかプレイリストを取り込めず、インポートすると今の内容がすべて置き換わります。そこでTrackhopは、あなたのバックアップのコピーにプレイリストを追加します。登録チャンネル、履歴、プレイリストはそのまま残ります。選んだファイルは読むだけです。</string>
+    <string name="newpipe_steps">1. NewPipeで：設定、バックアップと復元、データベースをエクスポート。\n2. ここで：そのファイルとプレイリストを選び、新しいファイルを保存。\n3. NewPipeで：データベースをインポートし、新しいファイルを選択。設定のインポートは不要です。\n1と3の間にNewPipeで行ったことは失われます。</string>
+    <string name="newpipe_choose">バックアップを選択 (.zip)</string>
+    <string name="newpipe_has">バックアップ内のプレイリスト: %1$d</string>
+    <string name="newpipe_playlists">追加するプレイリスト</string>
+    <string name="newpipe_no_youtube">NewPipeはYouTubeから再生しますが、YouTubeアカウントが接続されていません。Trackhopがすでに対応づけた曲だけが入ります。ほかの曲も探すには接続してください。</string>
+    <string name="newpipe_make">新しいファイルを作成</string>
+    <string name="newpipe_progress">%1$s: %2$d / %3$d</string>
+    <string name="newpipe_added">%1$s、曲数: %2$d</string>
+    <string name="newpipe_left">YouTubeで見つからず除外: %1$d</string>
+    <string name="newpipe_stopped">YouTubeが応答しなくなりました (%1$s)。まだ探していない曲も含まれていません。</string>
+    <string name="newpipe_none">これらの曲はYouTubeで見つからなかったため、保存するファイルはありません。</string>
+    <string name="newpipe_save">新しいファイルを保存</string>
+    <string name="newpipe_saved">保存しました。NewPipeで「データベースをインポート」からこのファイルを選んでください。</string>
+    <string name="newpipe_same">それは元のバックアップです。上書きはしません。別の名前を選んでください。</string>
+    <string name="newpipe_error_not_backup">NewPipeのバックアップではありません。「データベースをエクスポート」で作った.zipを選んでください。</string>
+    <string name="newpipe_error_damaged">このバックアップは壊れているか途中で切れています。NewPipeからもう一度エクスポートしてください。</string>
+    <string name="newpipe_error_large">このバックアップはこのデバイスには大きすぎます。</string>
+    <string name="newpipe_error_version">Trackhopはこのバージョンのバックアップにまだ対応していないため、ファイルを作成しませんでした。</string>
+    <string name="newpipe_keep">元のバックアップは残しておいてください。何か思ったとおりでなければ、それをもう一度インポートすればNewPipeは元に戻ります。</string>
+    <string name="newpipe_backups">ほかのアプリからの乗り換えですか？そのバックアップもここで使えます: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic、NewPipe。プレイリストは自分で選べ、ファイルは読み取るだけです。</string>
+</resources>

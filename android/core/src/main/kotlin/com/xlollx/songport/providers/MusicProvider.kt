@@ -499,6 +499,14 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * The account owner's own audio files among the entries the last [tracks] of [playlistId] in this
+     * process read (Spotify's "local files"), each with its place. Never part of [tracks]: only a sync
+     * from this playlist to another service takes them, as songs to look for there (see
+     * [com.xlollx.songport.sync.OwnFiles]). Empty wherever a service has none.
+     */
+    fun ownFiles(playlistId: String): List<com.xlollx.songport.sync.OwnFile> = emptyList()
+
+    /**
      * The entries of [playlistId] that the last [tracks] in this process left out because nobody can play
      * them any more, and that its count still holds: their track ids, one for each entry. Empty where there
      * are none, or the service does not say which they are. In a multi sync no such song is taken for removed.
@@ -508,9 +516,10 @@ interface MusicProvider {
     /**
      * As the last [tracks] left them: entries of [playlistId] the service counts and that are no songs of
      * its catalogue (the user's own files on Spotify), or that nobody can play any more ([stillCounted]).
-     * They are not missing from a listing without them.
+     * They are not missing from a listing without them. None for the liked songs, whose count
+     * ([likedCount]) is taken without the entries skipped.
      */
-    fun unlisted(playlistId: String): Int = stillCounted(playlistId).size
+    fun unlisted(playlistId: String): Int = if (playlistId == LIKED_ID) 0 else ownFiles(playlistId).size + stillCounted(playlistId).size
 
     /**
      * The list is worked out here, from rules over other lists ([RulesProvider]): a rule changed, or a list
@@ -859,7 +868,8 @@ object Providers {
     /** The connector [id] names; also the "New releases" source and the shared playlists, which every build has and no list shows. */
     fun byId(id: String): MusicProvider? = testDoubles.firstOrNull { it.id == id } ?: cached.firstOrNull { it.id == id }
         ?: NewReleasesProvider.takeIf { id == it.id } ?: com.xlollx.songport.shared.SharedProvider.takeIf { id == it.id }
-        ?: DiscoverSource.takeIf { id == it.id } ?: RulesProvider.takeIf { id == it.id } ?: plugins()?.byId(id)
+        ?: DiscoverSource.takeIf { id == it.id } ?: RulesProvider.takeIf { id == it.id } ?: ChatProvider.takeIf { id == it.id }
+        ?: plugins()?.byId(id)
 
     /** The installed web plugins, set by the platform at start; asked only while plugins are shown. */
     @Volatile var pluginSources: (() -> com.xlollx.songport.plugins.PluginSources)? = null

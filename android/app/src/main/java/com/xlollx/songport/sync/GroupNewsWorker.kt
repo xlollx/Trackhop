@@ -51,7 +51,7 @@ class GroupNewsWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         }
 
         /** As a scheduled run of that sync: its checks on removals, its notices, the day's limit. */
-        private fun run(ctx: Context, jobId: String, wifiOnly: Boolean) {
+        internal fun run(ctx: Context, jobId: String, wifiOnly: Boolean) {
             val req = OneTimeWorkRequestBuilder<SyncWorker>()
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED).build())
                 .setInputData(workDataOf(SyncWorker.KEY_JOB to jobId, SyncWorker.KEY_SCHEDULED to true))

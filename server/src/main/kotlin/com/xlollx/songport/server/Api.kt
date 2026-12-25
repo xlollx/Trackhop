@@ -189,6 +189,8 @@ object Api {
         put("archive", j.archive)
         // Copies the source's star ratings (an iTunes library's, kept in a playlist file) to the target.
         put("copyCover", j.copyCover)
+        // The user's own files in a Spotify playlist are looked for on the other service too (a pair's first half says it for both).
+        put("ownFiles", com.xlollx.songport.sync.OwnFiles.on(env.store, j))
         put("copyRatings", j.copyRatings)
         // With copyRatings: a song nobody rated takes the stars iTunes derived from its album (#80).
         put("copyComputedRatings", j.copyComputedRatings)
@@ -718,7 +720,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     .getOrElse { return error(400, "The file did not arrive whole: try again.") }
                 if (copied > budget) return error(413, "This file is too big for the space left here.")
                 if (LibraryUploads.isLibrary(tmp)) {
-                    val lib = runCatching { LibraryUploads.readLibrary(tmp) }.getOrElse { return error(400, it.message ?: "Could not read the library.") }
+                    val lib = runCatching { LibraryUploads.readLibrary(tmp, env.text("liked_songs")) }.getOrElse { return error(400, it.message ?: "Could not read the library.") }
                     // ?playlists=A,B picks by name; ?whole=true adds the library as one file; neither: all of the person's own playlists.
                     // ?genre=…&year=1990-1999&rating=4&mostPlayed=100&playedAtLeast=10&addedMonths=12&artist=…&bpm=120-130 (#92) make one playlist
                     // of the songs that pass (&name= names it, &preview=true only counts): given alone, they add that playlist and no other.

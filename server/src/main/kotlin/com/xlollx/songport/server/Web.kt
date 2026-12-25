@@ -282,6 +282,8 @@ class Web(
         if (method == "POST" && path == listOf("files") && type.startsWith("multipart/form-data")) return uploadToDisk(ex, type)
         // A listening history export: big too (Tools › All-time stats).
         if (method == "POST" && path == listOf("tools", "lifetime") && type.startsWith("multipart/form-data")) return lifetimeUpload(ex, type)
+        // An exported chat: read as it arrives, kept nowhere (Tools › Songs from a text).
+        if (method == "POST" && path == listOf("tools", "chat") && type.startsWith("multipart/form-data")) return chatUpload(ex, type)
         // A set-up holds every File playlist, so it has a limit of its own, and goes through the disk too.
         val setUp = if (method == "POST" && path == listOf("tools", "config") && type.startsWith("multipart/form-data")) setUpUpload(ex, type) ?: return else null
         val bytes = if (method == "POST" && setUp == null) ex.requestBody.readNBytes(MAX_BODY + 1) else ByteArray(0)
@@ -370,7 +372,7 @@ class Web(
 
     private fun decode(s: String) = URLDecoder.decode(s, StandardCharsets.UTF_8)
 
-    private fun parsePairs(body: String): List<Pair<String, String>> = body.split('&').filter { it.isNotEmpty() }.map {
+    internal fun parsePairs(body: String): List<Pair<String, String>> = body.split('&').filter { it.isNotEmpty() }.map {
         decode(it.substringBefore('=')) to decode(it.substringAfter('=', ""))
     }
 
@@ -673,8 +675,8 @@ class Web(
     }
 
     /** The timing fields of a sync's form: how often, at what time, on which days (sync/Timing). */
-    internal fun timingFields(job: SyncJob?, manual: Boolean = true): String {
-        val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: 1440
+    internal fun timingFields(job: SyncJob?, manual: Boolean = true, every: Int = 1440): String {
+        val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: every
         val steps = com.xlollx.songport.sync.Timing.STEPS.filter { manual || it > 0 }.joinToString("") { m ->
             """<option value="$m"${if (m == current) " selected" else ""}>${h(com.xlollx.songport.sync.Timing.stepName(m))}</option>"""
         }
@@ -763,6 +765,17 @@ $removals"""
         if (dst.canSetCover || dst.serviceId == com.xlollx.songport.providers.LocalFilesProvider.serviceId || job.target.playlistId?.let(MusicProvider::isLibrary) == true) return ""
         return """<p class="muted">Trackhop cannot put the playlist's picture on ${h(dst.label(env))}. <a href="/playlists/${q(src.id)}/${q(list)}/picture.jpg">Save the picture</a> and add it there yourself, if ${h(dst.label(env))} lets you.</p>"""
     }
+
+    /** "Your own files too" on a sync's form, where one side is Spotify ([com.xlollx.songport.sync.OwnFiles.offered]); the "↔" half has the first one's. [new]: a sync still to be made, whose form comes back with what was ticked. */
+    internal fun ownFilesField(job: SyncJob?, src: MusicProvider?, dst: MusicProvider?, new: Boolean = false): String {
+        if (src == null || dst == null || (job != null && !new && twinOriginal(job) != null) || !com.xlollx.songport.sync.OwnFiles.offered(src.id, dst.id, job == null || new || job.linkedJobId != null)) return ""
+        val other = if (com.xlollx.songport.data.FileStore.service(src.id) == "spotify") dst else src
+        return """
+<input type="hidden" name="files" value="1"><label class="check"><input type="checkbox" name="ownFiles"${if (job?.ownFiles == true) " checked" else ""}> ${h(env.text("editor_own_files"))} <span class="muted">${h(env.text("editor_own_files_desc", other.label(env)))}</span></label>"""
+    }
+
+    internal fun withOwnFiles(job: SyncJob, r: Req): SyncJob =
+        if (r.form["files"] == "1") job.copy(ownFiles = r.form["ownFiles"] == "on") else job
 
     internal fun withCover(job: SyncJob, r: Req): SyncJob =
         if (r.form["cover"] == "1") job.copy(copyCover = r.form["copyCover"] == "on") else job
@@ -1605,7 +1618,7 @@ if (location.hash.length > 1) {
                         val tags = if (grouped) Labels.cleanTags(r.form["tags"].orEmpty().split(',').mapNotNull { Labels.parseTag(it) }.associate { it.first to it.second.orEmpty() }) else job.tags
                         val timed = withSavedSchedule(withTiming(job.copy(name = name, schedule = s, favorite = if (grouped) r.form["favorite"] != null else job.favorite, tags = tags), r), r.form)
                         // A radio sync's form has no choice about changes: its source only grows.
-                        val changed = if (job.radio != null) timed else withMatching(withCover(withRatings(withChanges(timed, r), r), r), r.form)
+                        val changed = if (job.radio != null) timed else withMatching(withOwnFiles(withCover(withRatings(withChanges(timed, r), r), r), r), r.form)
                         // Two-way and its removals, where the form offers them (see pairFields).
                         val paired = job.linkedJobId?.let { env.store.job(it) } != null
                         val offered = r.form["pair"] == "1"
@@ -1716,7 +1729,7 @@ if (location.hash.length > 1) {
         id = "", name = r.form["name"].orEmpty(),
         source = PlaylistRef(src.id, r.form["srcPlaylist"].orEmpty(), ""), target = PlaylistRef(dst.id, r.form["dstPlaylist"].orEmpty().ifBlank { null }, ""),
         schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
-    ).let { withMatching(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r.form) }
+    ).let { withMatching(withOwnFiles(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r), r.form) }
 
     private fun newSync(r: Req, refused: Refused? = null) {
         val connected = Providers.connectors().filter(::usable).filter { !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) || env.may(Permissions.RADIO) }
@@ -1777,8 +1790,8 @@ ${if (onlyLinks) """<label>Public link on ${h(src.label(env))}</label><input typ
             else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist" data-find${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink" value="${h(sent["srcLink"].orEmpty())}">""" else ""}"""}
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist" data-find>${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()), sent["dstPlaylist"].orEmpty())}</select>${synologyField(dst, acked = sent["synologyAck"] == "on")}
 <label>Name of the sync (optional)</label><input type="text" name="name" value="${h(sent["name"].orEmpty())}">
-${timingFields(was)}
-${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${coverField(was, dst)}${ratingsField(was, src, dst)}${pairFields(null, refused?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") })}${matchingFields(was)}
+${timingFields(was, every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
+${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${coverField(was, dst)}${ratingsField(was, src, dst)}${ownFilesField(was, src, dst, new = true)}${pairFields(null, refused?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") })}${matchingFields(was)}
 <p><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></form>""",
         )
         send(r.ex, if (refused != null) 400 else 200, page("New sync", body.toString()))
@@ -1819,7 +1832,7 @@ ${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mi
             source = PlaylistRef(src.id, srcId, srcName),
             target = PlaylistRef(dst.id, dstId, dstName),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
-        ).let { withAutoFollows(withMatching(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r.form), r.form) }
+        ).let { withAutoFollows(withMatching(withOwnFiles(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r), r.form), r.form) }
             .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return again(it.message ?: "Error") } }
         val warning = conflictWarning(job)
         env.store.upsertJob(job)
@@ -1860,7 +1873,7 @@ ${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mi
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == job.schedule) " selected" else ""}>${h(scheduleName(it))}</option>""" }
         body.append(
             """<form method="post" action="/syncs/$id/schedule" class="card"><label>Name</label><input type="text" name="name" value="${h(job.name)}">${if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else """${savedScheduleField(job)}${timingFields(job)}
-${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
+${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ownFilesField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
 <label>Colour</label><div class="swatches"><label title="None"><input type="radio" name="color" value=""${if (job.color == null) " checked" else ""} aria-label="None"><span class="dot none"></span></label>${Html.JOB_COLORS.entries.joinToString("") { (k, v) -> val n = h(labels.firstOrNull { it.id == k }?.name?.takeIf { it.isNotEmpty() } ?: k); """<label title="$n"><input type="radio" name="color" value="$k"${if (job.label == k) " checked" else ""} aria-label="$n"><span class="dot" style="background:${v.first}"></span></label>""" }}${labels.filter { !Labels.isBase(it.id) }.joinToString("") { l -> """<label title="${h(l.name)}"><input type="radio" name="color" value="label:${h(l.id)}"${if (job.label == l.id) " checked" else ""} aria-label="${h(l.name)}"><span class="dot" style="background:${h(l.color)}"></span></label>""" }}<label title="Your own colour"><input type="radio" name="color" value="custom"${if (job.label == null && Html.customColor(job.color) != null) " checked" else ""} aria-label="Your own colour"><input type="color" name="customColor" value="${h((Html.customColor(job.color) ?: "#0B84E8").lowercase())}" aria-label="Pick your own colour" onchange="this.previousElementSibling.checked=true"></label></div>
 <input type="hidden" name="groups" value="1">
 <label for="labelName">Label name</label><input type="text" id="labelName" name="labelName" maxlength="${Labels.MAX_NAME}" value="${h(Labels.name(job, labels))}"><p class="muted">Optional. Every sync with this colour shares the name: you can then search and filter by it. Your own colour with a name is kept among the ready colours.</p>
