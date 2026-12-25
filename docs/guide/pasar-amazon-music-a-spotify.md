@@ -20,7 +20,8 @@ Amazon Music no ofrece a otras apps una forma pública de leer tus playlists, as
 1. **Conecta Amazon Music** (*Cuentas → Añadir conector → Amazon Music*) y entra en la página de Amazon.
 2. **Conecta Spotify**.
 3. *Sincros → Nueva sincronización*: origen *Amazon Music* y la playlist, destino *Spotify* y *Crear una playlist nueva* (o al revés). Para muchas playlists a la vez: *Herramientas → Transferir muchas playlists*.
-4. Mira la **vista previa**, ejecútala y toca **Revisar** para lo que necesite una elección.
+4. Mira la **vista previa**, ejecuta la sincronización y abre la **revisión** (toca el estado en la tarjeta de
+   la sincronización, por ejemplo *No encontradas: 3*) para lo que necesite una elección.
 
 ## Conviene saber
 

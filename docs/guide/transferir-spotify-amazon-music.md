@@ -36,7 +36,8 @@ salvos e artistas seguidos não funcionam.
 
 1. **Conecte o Spotify** e depois o **Amazon Music**: *Contas → Adicionar conector*. Na Amazon, escolha a loja à qual a sua conta pertence e faça login na página da Amazon.
 2. *Ferramentas → Transferir várias playlists*: o Spotify de um lado, o Amazon Music do outro. Marque as playlists e, se quiser, *Álbuns salvos* e *Artistas seguidos*.
-3. Comece e depois abra **Revisar**: ali está, com sugestões, o que o Amazon Music não tem ou de que o Trackhop não tinha certeza.
+3. Comece e depois abra a **revisão** (toque no status no cartão da sincronização, por exemplo *Não encontradas:
+   3*): ali está, com sugestões, o que o Amazon Music não tem ou de que o Trackhop não tinha certeza.
 
 ## Passar as músicas curtidas
 

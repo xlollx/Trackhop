@@ -13,7 +13,8 @@ Las canciones que te gustan suelen ser la «playlist» más larga que uno tiene,
 
 1. Conecta los dos servicios (*Cuentas → Añadir conector*).
 2. *Sincros → Nueva sincronización*: como origen elige **Canciones que te gustan** (o *Álbumes guardados*, *Artistas seguidos*); como destino, las **Canciones que te gustan** del otro servicio, o una playlist nueva si lo prefieres.
-3. Mira la **vista previa**, ejecútala y toca **Revisar**.
+3. Mira la **vista previa**, ejecuta la sincronización y abre la **revisión** (toca el estado en la tarjeta de
+   la sincronización, por ejemplo *No encontradas: 3*, o el enlace *Review* en Desktop y Docker).
 
 ## Conviene saber
 
@@ -22,6 +23,8 @@ Las canciones que te gustan suelen ser la «playlist» más larga que uno tiene,
 - En Amazon Music (desde la 2.4.6), elige como destino la playlist con el corazón: ahí están sus canciones favoritas ([de Spotify a Amazon Music, paso a paso](pasar-spotify-a-amazon-music)).
 - En TIDAL van a tu colección, también los álbumes y los artistas ([de Spotify a TIDAL](pasar-spotify-a-tidal)).
 - En tu propio servidor se convierten en estrellas en Navidrome, favoritos en Jellyfin y cinco estrellas en Plex ([Spotify en tu servidor](playlists-de-spotify-en-navidrome-jellyfin-plex)).
-- Los álbumes guardados y los artistas seguidos son sincronizaciones aparte, en los servicios que los tienen (no en las pocas cuentas de Amazon Music que siguen con el reproductor antiguo).
+- Los álbumes guardados y los artistas seguidos son sincronizaciones aparte, en los servicios que los tienen (no
+  en las pocas cuentas de Amazon Music que siguen con el reproductor antiguo). En Deezer solo funcionan con su
+  API oficial.
 
 [Mantener las playlists sincronizadas](mantener-playlists-sincronizadas) · [Primeros pasos](primeros-pasos) · [Todas las páginas de la guía](./)

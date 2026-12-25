@@ -13,7 +13,8 @@ Les titres likés sont souvent la plus grosse « playlist » qu’on ait, et la 
 
 1. Connecte les deux services (*Comptes → Ajouter un connecteur*).
 2. *Syncs → Nouvelle sync* : comme source, choisis **Titres likés** (ou *Albums enregistrés*, *Artistes suivis*) ; comme cible, les **Titres likés** de l’autre service, ou une nouvelle playlist si tu préfères.
-3. Regarde l’**aperçu**, lance la sync, puis touche **Vérifier**.
+3. Regarde l’**aperçu**, lance la sync, puis ouvre la **vérification** (touche l’état sur la carte de la sync,
+   par exemple *Introuvables : 3*, ou le lien *Review* sur Desktop et Docker).
 
 ## Bon à savoir
 
@@ -22,6 +23,8 @@ Les titres likés sont souvent la plus grosse « playlist » qu’on ait, et la 
 - Sur Amazon Music (depuis la 2.4.6), choisis comme cible la playlist avec le cœur : c’est là que sont ses titres likés ([Spotify vers Amazon Music, étape par étape](transferer-spotify-amazon-music)).
 - Sur TIDAL, ils vont dans ta collection, albums et artistes compris ([Spotify vers TIDAL](transferer-spotify-tidal)).
 - Sur ton propre serveur, ils deviennent des étoiles sur Navidrome, des favoris sur Jellyfin et cinq étoiles sur Plex ([Spotify sur ton serveur](playlists-spotify-sur-navidrome-jellyfin-plex)).
-- Les albums enregistrés et les artistes suivis sont des syncs à part, sur les services qui en ont (sauf les quelques comptes Amazon Music encore sur l’ancien lecteur).
+- Les albums enregistrés et les artistes suivis sont des syncs à part, sur les services qui en ont (sauf les
+  quelques comptes Amazon Music encore sur l’ancien lecteur). Sur Deezer, elles ne marchent qu’avec son API
+  officielle.
 
 [Garder ses playlists synchronisées](garder-playlists-synchronisees) · [Premiers pas](premiers-pas) · [Toutes les pages du guide](./)
