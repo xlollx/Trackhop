@@ -90,7 +90,9 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           DEVICES: ${{ inputs.devices }}
           OUT: ${{ runner.temp }}/out
-        run: python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP"/ipa/Trackhop-iphone-*.ipa "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" PhoneUITests
+        run: |
+          TESTS=$(sed -nE 's/^ *func (test[A-Za-z0-9]+)\(\).*/PhoneUITests\/\1/p' ios/app-intera/TrackhopUITests/PhoneUITests.swift | paste -sd, -)
+          python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP"/ipa/Trackhop-iphone-*.ipa "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" "$TESTS"
       # Our app on made-up services, and nothing else: anyone may see it.
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

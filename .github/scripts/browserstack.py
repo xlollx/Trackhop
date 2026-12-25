@@ -156,13 +156,15 @@ def choose(kind, phones):
 
 def run(kind, app, tests, extra):
     api = "xcuitest/v2" if kind == "iphone" else "espresso/v2"
+    # Named one by one: asked for a whole class, BrowserStack once left a test out, and nothing said so (run 51821219779).
+    wanted = [n.strip() for n in extra.split(",") if n.strip()] if kind == "iphone" else []
     asked = [d.strip() for d in os.environ.get("DEVICES", "").split(",") if d.strip()]
     if asked == ["last"]:
         # Nothing is started: the results of the newest run again.
         newest = next(iter(call("GET", f"{api}/builds?limit=1&project=Trackhop")), None) or stop("BrowserStack has no run of ours.")
         answer = call("GET", f"{api}/builds/{newest['id']}")
         print(f"The run of {answer.get('start_time')}, {answer.get('duration')} seconds")
-        sys.exit(0 if report(api, newest["id"], answer, len(answer.get("devices", []))) else 1)
+        sys.exit(0 if report(api, newest["id"], answer, len(answer.get("devices", [])), wanted) else 1)
     devices = asked or choose(kind, call("GET", "devices.json"))
     app_url = upload(f"{api}/app", app, "app_url", f"{api}/apps")
     tests_url = upload(f"{api}/test-suite", tests, "test_suite_url", f"{api}/test-suites")
@@ -171,7 +173,7 @@ def run(kind, app, tests, extra):
              "customBuildName": f"{kind} {os.environ.get('GITHUB_SHA', 'local')[:9]}", "singleRunnerInvocation": "true", "deviceLogs": "true"}
     if kind == "iphone":
         # Not the file import: this plan puts no file of ours on a phone (HTTP 422, run 51665452593).
-        build["only-testing"] = [n.strip() for n in extra.split(",") if n.strip()]
+        build["only-testing"] = wanted
     else:
         build["class"] = [FLOWS + c.strip() for c in extra.split(",") if c.strip()]
         build["disableAnimations"] = "true"
@@ -199,11 +201,11 @@ def run(kind, app, tests, extra):
         time.sleep(EVERY)
         answer = call("GET", f"{api}/builds/{build_id}", needed=False) or answer
     note(build=None)
-    sys.exit(0 if report(api, build_id, answer, len(devices)) and not late else 1)
+    sys.exit(0 if report(api, build_id, answer, len(devices), wanted) and not late else 1)
 
 
-def report(api, build_id, answer, phones):
-    """A table for the run's page. True: every test of every phone passed, and there was at least one on each."""
+def report(api, build_id, answer, phones, wanted=()):
+    """A table for the run's page. True: every test of every phone passed, there was at least one on each, and none of [wanted] is missing."""
     lines, good = ["| phone | test | result | seconds |", "|---|---|---|---|"], 0
     for device in answer.get("devices", []):
         for session in device.get("sessions", []):
@@ -212,11 +214,13 @@ def report(api, build_id, answer, phones):
             rows = [(g.get("class", ""), t) for g in cases.get("data") or [] for t in g.get("testcases", [])]
             bring(phone, [t for _, t in rows])
             lines += [f"| {phone} | {c.split('.')[-1]}.{t.get('name')} | {t.get('status')} | {t.get('duration', '')} |" for c, t in rows]
+            missing = [n for n in wanted if "/" in n and n.split("/")[-1] not in {str(t.get("name")) for _, t in rows}]
+            lines += [f"| {phone} | {n.replace('/', '.')} | never ran | |" for n in missing]
             if not rows:
                 lines.append(f"| {phone} | no test ran | {session.get('status')} | |")
             # Tests a phone never came to are "skipped" too: they count only where the phone finished.
             finished = session.get("status") not in ("failed", "error", "timedout", "timeout", "running", "queued")
-            good += finished and all(t.get("status") in ("passed", "skipped") for _, t in rows) and any(t.get("status") == "passed" for _, t in rows)
+            good += finished and not missing and all(t.get("status") in ("passed", "skipped") for _, t in rows) and any(t.get("status") == "passed" for _, t in rows)
     passed = good == phones
     lines += ["", f"{good} of {phones} phones passed. " + ("" if passed else "Pictures, videos and logs: App Automate's dashboard, after signing in.")]
     print("\n".join(lines))

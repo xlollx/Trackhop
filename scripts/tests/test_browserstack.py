@@ -85,9 +85,13 @@ class BrowserStack(unittest.TestCase):
         self.assertEqual([], self.api.calls)
 
     def test_iphones(self):
-        self.assertEqual(0, self.script("iphone", self.file, self.file, "PhoneUITests/testOne, PhoneUITests/testTwo")[0])
+        code, said = self.script("iphone", self.file, self.file, "PhoneUITests/one, PhoneUITests/two")
+        # The made-up phones run only "one": a test that nobody ran is not a green run.
+        self.assertEqual(1, code)
+        self.assertIn("| iPhone SE 2022, 15 | PhoneUITests.two | never ran | |", said)
+        self.assertEqual(0, self.script("iphone", self.file, self.file, "PhoneUITests/one")[0])
         self.assertEqual(["iPhone SE 2022-15", "iPhone 18 Pro-27"], self.api.build["devices"])
-        self.assertEqual(["PhoneUITests/testOne", "PhoneUITests/testTwo"], self.api.build["only-testing"])
+        self.assertEqual(["PhoneUITests/one"], self.api.build["only-testing"])
         self.script("clean")
         self.assertEqual({"DELETE /xcuitest/v2/apps/a1", "DELETE /xcuitest/v2/test-suites/t1"}, set(self.api.calls[-2:]))
 
