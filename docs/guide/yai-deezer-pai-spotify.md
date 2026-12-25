@@ -23,10 +23,10 @@ Trackhop คัดลอกเพลย์ลิสต์และเพลง�
 
 1. **Connect Deezer** (*Accounts → Add connector → Deezer*) แล้วลงชื่อเข้าใช้ในหน้าของ Deezer เนื่องจาก Trackhop ไม่มีแอป Deezer ของตัวเอง จึงไม่มีตัวเลือกลงชื่อเข้าใช้ Deezer แบบทางการสำหรับผู้ใช้ใหม่ (ดูคำอธิบายได้ที่ *Why is there no Deezer?* ในแอป) ส่วนวิธีลงชื่อเข้าใช้นี้มีในเวอร์ชัน GitHub, F-Droid, Desktop และ Docker
 2. **Connect Spotify**
-3. *Syncs → New sync*: เลือก *Deezer* เป็นต้นทางและเลือกเพลย์ลิสต์ (หรือ *Liked songs* ซึ่งเป็นเพลงโปรดของคุณ) จากนั้นเลือก *Spotify* เป็นปลายทางและเลือก
-   *create a new playlist* หากต้องการย้ายหลายเพลย์ลิสต์พร้อมกัน ให้ใช้ *Tools → Transfer many playlists*
-   ตัวเลือกนี้อยู่ในแอป Android ส่วนใน Desktop และ Docker ให้เปิดบริการใน *Playlists* ทำเครื่องหมายเพลย์ลิสต์ที่ต้องการ เลือกปลายทาง แล้วกด *Copy*
-4. กด **Preview** แล้วเริ่มซิงค์ จากนั้นตรวจสอบ **review** สำหรับเพลงที่ต้องเลือกด้วยตัวเอง
+3. *Syncs → New sync*: ต้นทางเป็น *Deezer* และเพลย์ลิสต์ ปลายทางเป็น *Spotify* และ *Create a new playlist* สำหรับเพลงโปรด ให้เลือก *Liked songs* ทั้งสองฝั่ง ส่วนอัลบั้มที่บันทึกไว้และศิลปินที่ติดตามมีการซิงก์แยกของแต่ละอย่าง
+4. เปิด **Preview** เริ่มซิงก์ แล้วแตะ **Review** เพื่อดูสิ่งที่ Spotify ไม่มี
+
+**หลายเพลย์ลิสต์พร้อมกัน**: ในแอป Android ใช้ *Tools → Transfer many playlists* ส่วนบน Desktop และ Docker ให้เปิด Deezer ใน *Playlists* เลือกเพลย์ลิสต์ เลือก Spotify ใน *Copy the ticked playlists to* แล้วกด *Copy* การคัดลอกจะเริ่มทันทีโดยไม่มีตัวอย่าง หากต้องการให้ซิงก์ต่อไป ให้เลือก *Keep them in sync (daily)* ด้วย
 
 ## ข้อควรรู้
 
