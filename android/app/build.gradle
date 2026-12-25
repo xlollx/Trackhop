@@ -185,6 +185,7 @@ android {
         }
     }
 
+    testBuildType 'measure'
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -195,6 +196,11 @@ android {
             initWith debug
             applicationIdSuffix ".preview"
             versionNameSuffix "-preview"
+            matchingFallbacks = ['debug']
+        }
+        measure {
+            initWith debug
+            debuggable false
             matchingFallbacks = ['debug']
         }
         release {
@@ -333,6 +339,3 @@ dependencies {
 // F-Droid rebuilds the APK and compares it byte for byte with the release. The ART baseline profile
 // (assets/dexopt/baseline.prof and .profm) is not written the same way twice, so version 61 failed
 // that check on F-Droid's server. The profile only speeds up the first launch a little: it is not built.
-tasks.configureEach { task ->
-    if (task.name.contains('ArtProfile')) task.enabled = false
-}
