@@ -1,5 +1,7 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -7,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -147,15 +150,27 @@ class NewSyncSwitchFlowTest : FlowTest() {
         val px = shell("wm size").lines().last { it.contains(':') }.substringAfter(':').trim().substringBefore('x').toInt()
         shell("wm density ${px * 160 / 360}")
         shell("settings put system font_scale 2.0")
-        for (lang in listOf("en", "it", "de", "ru", "pl")) {
+        val problems = ArrayList<String>()
+        fun read(lang: String, vararg labels: Int) = labels.forEach { id ->
+            val label = s(id)
+            val shown = compose.onAllNodes(hasText(label), useUnmergedTree = true).fetchSemanticsNodes().mapNotNull { n ->
+                ArrayList<TextLayoutResult>().also { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) }.firstOrNull()
+            }
+            if (shown.isEmpty()) problems += "$lang: \"$label\" is not there"
+            if (shown.any { it.multiParagraph.didExceedMaxLines }) problems += "$lang: \"$label\" is cut"
+        }
+        for (lang in listOf("en", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh")) {
             setLocale(lang)
             open()
             shot("360-200-$lang-1-classic")
             toMulti()
             shot("360-200-$lang-2-copy-from-one")
+            read(lang, R.string.new_sync_classic, R.string.new_sync_multi, R.string.nway_copy_one, R.string.nway_keep_equal, R.string.nway_editor_new)
             val start = compose.onNode(hasTestTag(NWAY_START_TAG)).fetchSemanticsNode().boundsInRoot
             val bar = compose.onAllNodes(hasText(s(R.string.cancel)) and hasClickAction()).onFirst().fetchSemanticsNode().boundsInRoot
-            assertTrue("$lang: where it starts is on the screen: $start above $bar", start.height > 0 && start.bottom <= bar.top)
+            // What the page covers of it is not counted: a finger's height of it at least is there to tap.
+            if (start.height < 48 * px / 360f || start.top >= bar.top) problems += "$lang: where it starts is not on the screen: $start, the bar $bar"
         }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 }

@@ -28,22 +28,28 @@ import androidx.compose.ui.unit.dp
 private val SEGMENT_MARGINS = 24.dp
 private val SEGMENT_TICK = 26.dp
 
-/** How two choices sit side by side: the tick kept or not, the label's [room], each label's own height, the segments' [height]; [whole]: one line each, no word cut. */
-internal class ChoiceFit(val tick: Boolean, val room: Dp, val labels: List<Dp>, val height: Dp, val whole: Boolean)
+/** How two choices sit side by side: the tick kept or not, the label's [room], each label's own height, the segments' [height], the labels' [style]; [whole]: one line each, no word cut. */
+internal class ChoiceFit(val tick: Boolean, val room: Dp, val labels: List<Dp>, val height: Dp, val whole: Boolean, val style: TextStyle)
 
 /**
  * [labels] in the halves of a control [width] wide. Material draws the tick over the margins when the label
- * fills its half, so the label is held to what the tick leaves; where a single word is longer than that, the
- * tick goes (the chosen half is filled all the same).
+ * fills its half, so the label is held to what the tick leaves; where a word is longer than that, or a label takes
+ * more than two lines, the tick goes (the chosen half is filled all the same). Where that is not enough either (text
+ * at 200% on a narrow phone), both labels are a little smaller, never cut.
  */
 internal fun TextMeasurer.fitChoices(labels: List<String>, width: Dp, style: TextStyle, density: Density): ChoiceFit = with(density) {
     val half = width / 2 - SEGMENT_MARGINS
-    val longestWord = labels.maxOf { l -> l.split(' ').maxOf { measure(it, style, softWrap = false).size.width } }
-    val tick = longestWord <= (half - SEGMENT_TICK).roundToPx()
+    fun fits(room: Dp, own: TextStyle) = room > 0.dp && labels.all { l ->
+        l.split(' ').all { measure(it, own, softWrap = false).size.width <= room.roundToPx() } &&
+            !measure(l, own, maxLines = 2, constraints = Constraints(maxWidth = room.roundToPx())).multiParagraph.didExceedMaxLines
+    }
+    val tick = fits(half - SEGMENT_TICK, style)
     val room = (if (tick) half - SEGMENT_TICK else half).coerceAtLeast(1.dp)
-    val laid = labels.map { measure(it, style, maxLines = 2, constraints = Constraints(maxWidth = room.roundToPx())) }
+    val own = if (tick) style else generateSequence(1f) { it - 0.05f }.takeWhile { it > 0.55f }
+        .map { if (it == 1f) style else style.copy(fontSize = style.fontSize * it, lineHeight = style.lineHeight * it) }.let { all -> all.firstOrNull { fits(room, it) } ?: all.last() }
+    val laid = labels.map { measure(it, own, maxLines = 2, constraints = Constraints(maxWidth = room.roundToPx())) }
     // Both halves as tall as the taller: Material's 8 dp above and below, and 2 dp over, for a height a pixel short leaves the second line out.
-    ChoiceFit(tick, room, laid.map { it.size.height.toDp() }, laid.maxOf { it.size.height }.toDp() + 18.dp, tick && laid.all { it.lineCount == 1 })
+    ChoiceFit(tick, room, laid.map { it.size.height.toDp() }, laid.maxOf { it.size.height }.toDp() + 18.dp, tick && laid.all { it.lineCount == 1 }, own)
 }
 
 /**
@@ -71,7 +77,7 @@ internal fun TwoChoices(
                 ) {
                     // Its height said: Material asks how tall the label is in the whole half, tick's place included, where
                     // one that needs two lines beside the tick may need one, and then gives it that one line.
-                    Text(label, Modifier.widthIn(max = fit.room).heightIn(min = fit.labels[i]), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(label, Modifier.widthIn(max = fit.room).heightIn(min = fit.labels[i]), style = fit.style, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

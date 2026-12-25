@@ -498,10 +498,10 @@ private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, l
 internal fun MultiTitle(title: String) {
     // Long in some languages: on two smaller lines where one does not hold it, smaller again where the bar is too low for them (large text).
     var step by remember(title) { mutableIntStateOf(0) }
-    val style = when (step) { 0 -> LocalTextStyle.current; 1 -> MaterialTheme.typography.titleMedium; else -> MaterialTheme.typography.titleSmall }
+    val style = when (step) { 0 -> LocalTextStyle.current; 1 -> MaterialTheme.typography.titleMedium; else -> MaterialTheme.typography.titleSmall.let { it.copy(fontSize = it.fontSize * (1f - 0.08f * (step - 2)), lineHeight = it.lineHeight * (1f - 0.08f * (step - 2))) } }
     Text(
         title, style = style, maxLines = if (step == 0) 1 else 2, overflow = TextOverflow.Ellipsis,
-        onTextLayout = { if (step < 2 && it.lineCount > 0 && it.isLineEllipsized(it.lineCount - 1)) step++ },
+        onTextLayout = { if (step < 6 && it.lineCount > 0 && it.isLineEllipsized(it.lineCount - 1)) step++ },
     )
 }
 
