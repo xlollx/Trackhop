@@ -69,7 +69,9 @@ fun installServerConnectors(officialOnly: Boolean = false) {
  * unofficial all of them. The Microsoft Store's package has no such module (packaging/msix/build.ps1).
  */
 private fun moduleConnectors(): List<Factory> =
-    com.xlollx.songport.providers.ConnectorModule::class.java.let { java.util.ServiceLoader.load(it, it.classLoader) }.toList().connectors()
+    com.xlollx.songport.providers.ConnectorModule::class.java.let { java.util.ServiceLoader.load(it, it.classLoader) }.toList()
+        // As the app does at its start: a site of theirs is one Trackhop has already.
+        .also { com.xlollx.songport.diy.DiyGuide.added = it.flatMap { m -> m.sites } }.connectors()
 
 private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.install(
     listOfNotNull(
@@ -254,6 +256,7 @@ fun launch(
     ServerPlugins.installSources(env, edition)
     env.log("browser", BrowserEngine.place?.let { "sign-in in the browser: ${it.name}" } ?: "no browser for signing in (${BrowserEngine.missing ?: "off"}): the web connectors take pasted sessions")
     (BrowserEngine.place as? RemoteBrowser)?.greet { env.log("browser", it) }
+    ServerDiy.install(env, officialOnly)
     // A first start: the services the server offers are not listed until the user adds them, as in the app.
     if (!env.store.data.settings.connectorsInit) env.store.updateSettings { it.copy(connectorsInit = true) }
 

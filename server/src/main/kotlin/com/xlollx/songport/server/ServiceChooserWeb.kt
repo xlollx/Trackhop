@@ -88,7 +88,7 @@ internal fun Web.serviceChooser(r: Web.Req) {
     if (query.isNotEmpty()) {
         // Typing: results from every category, each saying where it belongs.
         val hits = ServiceCatalog.search(families, query)
-        if (hits.isEmpty()) body.append("""<p class="muted">${h(env.text("chooser_no_results", query))}</p>""")
+        if (hits.isEmpty()) body.append("""<p class="muted">${h(env.text("chooser_no_results", query))}</p>""").append(diyRow())
         else body.append("""<div class="card">""").append(hits.joinToString("") { row(it, searching = true) }).append("</div>")
         return send(r.ex, 200, page(env.text("connector_pick_title"), body.toString()))
     }
@@ -123,6 +123,7 @@ internal fun Web.serviceChooser(r: Web.Req) {
     }
     // No Deezer at all (the Microsoft Store build): why, in a line.
     if (chip == null && families.none { it.name == "Deezer" } && ServiceChooser.deezerWithheld(env)) body.append(deezerWhy(official = false))
+    body.append(diyRow())
     send(r.ex, 200, page(env.text("connector_pick_title"), body.toString()))
 }
 

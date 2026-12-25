@@ -521,6 +521,12 @@ interface MusicProvider {
     fun ownFiles(playlistId: String): List<com.xlollx.songport.sync.OwnFile> = emptyList()
 
     /**
+     * True for a source nobody at Trackhop has tried (a do-it-yourself service): what it no longer lists is taken off a target only once the
+     * user saw it in a preview and said so, in a Mirror too. The engine holds such removals like the others it cannot confirm.
+     */
+    val removalsAsk: Boolean get() = false
+
+    /**
      * The entries of [playlistId] that the last [tracks] in this process left out because nobody can play
      * them any more, and that its count still holds: their track ids, one for each entry. Empty where there
      * are none, or the service does not say which they are. In a multi sync no such song is taken for removed.
@@ -883,7 +889,7 @@ object Providers {
     fun byId(id: String): MusicProvider? = testDoubles.firstOrNull { it.id == id } ?: cached.firstOrNull { it.id == id }
         ?: NewReleasesProvider.takeIf { id == it.id } ?: com.xlollx.songport.shared.SharedProvider.takeIf { id == it.id }
         ?: DiscoverSource.takeIf { id == it.id } ?: RulesProvider.takeIf { id == it.id } ?: ChatProvider.takeIf { id == it.id }
-        ?: plugins()?.byId(id)
+        ?: plugins()?.byId(id) ?: diy()?.byId(id)
 
     /** The installed web plugins, set by the platform at start; asked only while plugins are shown. */
     @Volatile var pluginSources: (() -> com.xlollx.songport.plugins.PluginSources)? = null
@@ -893,6 +899,15 @@ object Providers {
 
     /** The web plugins a sync can read from, for the lists of sources (never of targets, nor of services). */
     fun pluginSourcesOffered(): List<MusicProvider> = plugins()?.offered().orEmpty()
+
+    /** The do-it-yourself services, set by the platform at start, never in the builds of the stores. */
+    @Volatile var diyServices: (() -> com.xlollx.songport.diy.DiyServices)? = null
+
+    /** Null while the do-it-yourself connector is switched off: then no id is one of its services' and no source comes from one. */
+    fun diy(): com.xlollx.songport.diy.DiyServices? = if (com.xlollx.songport.diy.DiySwitch.shown) diyServices?.invoke() else null
+
+    /** The do-it-yourself services a sync can read from, for the lists of sources (never of targets). */
+    fun diySourcesOffered(): List<MusicProvider> = diy()?.offered().orEmpty()
     /** Un'istanza per servizio (account principale). */
     fun services(): List<MusicProvider> = cached.filter { it.slot.isEmpty() }
     /** Tutte le istanze (account) di un servizio. */

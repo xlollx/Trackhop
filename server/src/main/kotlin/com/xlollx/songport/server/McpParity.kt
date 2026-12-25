@@ -17,7 +17,9 @@ internal object McpParity {
     private val PLAYLIST = Mcp.Param("playlist", "string", "The playlist's name or id, as list_playlists shows them.")
     private val VERSION = Mcp.Param("version", "string", "The version's id, as list_playlist_versions shows it.")
 
-    val tools: List<Mcp.Tool> = listOf(
+    val tools: List<Mcp.Tool> get() = BASE + diyTools
+
+    private val BASE: List<Mcp.Tool> = listOf(
         Mcp.Tool("list_to_fix", "List the songs to fix", "Every song the last run of every sync could not find or matched loosely, once per pair of services, each with its key and the suggestion when there is one. Nothing is changed.",
             emptyList(), readOnly = true) { Mcp.Call("tofix") },
         Mcp.Tool("fix_songs", "Fix songs of To fix", "Applies a choice to songs of list_to_fix, for every sync between the same two services and in their playlists at once: use (the suggestion), ignore (not on that service, not searched for again) or later (until its sync runs again).",

@@ -1,5 +1,6 @@
 package com.xlollx.songport.data
 
+import com.xlollx.songport.diy.DiyNames
 import com.xlollx.songport.net.ServiceHosts
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.platform.Env
@@ -18,12 +19,12 @@ import com.xlollx.songport.sync.ServerLocks
  * place for the app's report and the server's, for [Redact.text]; never shown, never logged. A part
  * that cannot be read is left out: the report still goes, with [Redact]'s own rules.
  */
-class PrivateData(val servers: List<String>, val secrets: List<String>, val people: List<String>, private val plugins: AddedPlugins? = null) {
+class PrivateData(val servers: List<String>, val secrets: List<String>, val people: List<String>, private val plugins: AddedPlugins? = null, private val diy: DiyNames? = null) {
     /** [text] as a report may say it. */
     fun clean(text: String): String = Redact.text(unplugged(text), servers, secrets, people)
 
-    /** [text] without the web plugins added by their address: [clean] does it too, and it goes before anything that hides a word of their names. */
-    fun unplugged(text: String): String = plugins?.hide(text) ?: text
+    /** [text] without the web plugins added by their address and the do-it-yourself services: [clean] does it too, and it goes before anything that hides a word of their names. */
+    fun unplugged(text: String): String = (diy?.hide(text) ?: text).let { plugins?.hide(it) ?: it }
 
     companion object {
         /** [own]: for the person alone (their own automations on this device), who wants to know which plugin failed. */
@@ -78,7 +79,7 @@ class PrivateData(val servers: List<String>, val secrets: List<String>, val peop
                 d.settings.connectorNames.values.forEach { n -> people += n.split(' ').filter { it.length >= 3 } }
             }
             val services = Providers.all().flatMap { it.displayName.split(' ', '(', ')') + it.displayName + it.id }.map { it.lowercase() }.toSet()
-            return PrivateData(servers.filter { it.isNotBlank() }, secrets.toList(), people.filter { it.trim().lowercase() !in services }, plugins)
+            return PrivateData(servers.filter { it.isNotBlank() }, secrets.toList(), people.filter { it.trim().lowercase() !in services }, plugins, DiyNames.of(env))
         }
 
         private val ADDRESSES = listOf("url", CredentialsProvider.AWAY_URL, "baseUrl", "address", "away")

@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit
  * - No redirects (a 3xx is a failure), answers read up to a limit and no further, one timeout for
  *   the whole call.
  */
-class PluginNet internal constructor(private val testing: Boolean) {
+class PluginNet internal constructor(internal val testing: Boolean, private val names: Dns = Dns.SYSTEM) {
     /** Which addresses a request may go to. */
     enum class Reach { PUBLIC, HOME }
 
@@ -43,7 +43,7 @@ class PluginNet internal constructor(private val testing: Boolean) {
     }
 
     /** Why a request did not get an answer, in words a person can act on ([kind]). */
-    class Failure(val kind: Kind, message: String) : IOException(message)
+    class Failure(val kind: Kind, message: String, /** Its name leads nowhere: no internet, most of the time. */ val unknownHost: Boolean = false) : IOException(message)
 
     enum class Kind { ADDRESS, TOO_LARGE, REDIRECT, TIMEOUT, UNREACHABLE }
 
@@ -59,7 +59,7 @@ class PluginNet internal constructor(private val testing: Boolean) {
 
     // Fixed addresses: every address the name resolves to must be on the internet. Never through the system's
     // proxy: the name checked would be the proxy's, and the plugin's own would not be checked at all.
-    private val publicClient: OkHttpClient = client.newBuilder().proxy(Proxy.NO_PROXY).dns(if (testing) Dns.SYSTEM else PublicDns()).build()
+    private val publicClient: OkHttpClient = client.newBuilder().proxy(Proxy.NO_PROXY).dns(if (testing) names else PublicDns(names)).build()
 
     /** Why [url] may not be asked with [reach], or null. */
     fun refusal(url: String, reach: Reach): String? {
@@ -79,8 +79,8 @@ class PluginNet internal constructor(private val testing: Boolean) {
     suspend fun get(url: String, reach: Reach, headers: Map<String, String> = emptyMap(), maxBytes: Long, timeoutMs: Long): Answer =
         send(Request.Builder().url(url).get(), url, reach, headers, maxBytes, timeoutMs)
 
-    suspend fun post(url: String, reach: Reach, json: String, headers: Map<String, String> = emptyMap(), maxBytes: Long, timeoutMs: Long): Answer =
-        send(Request.Builder().url(url).post(json.toRequestBody(JSON)), url, reach, headers, maxBytes, timeoutMs)
+    suspend fun post(url: String, reach: Reach, body: String, headers: Map<String, String> = emptyMap(), maxBytes: Long, timeoutMs: Long, type: String = JSON): Answer =
+        send(Request.Builder().url(url).post(body.toByteArray().toRequestBody(type.toMediaType())), url, reach, headers, maxBytes, timeoutMs)
 
     private suspend fun send(builder: Request.Builder, url: String, reach: Reach, headers: Map<String, String>, maxBytes: Long, timeoutMs: Long): Answer =
         withContext(Dispatchers.IO) {
@@ -96,7 +96,7 @@ class PluginNet internal constructor(private val testing: Boolean) {
             } catch (e: InterruptedIOException) {
                 throw Failure(Kind.TIMEOUT, "no answer within ${timeoutMs / 1000} s")
             } catch (e: UnknownHostException) {
-                throw Failure(if (e.message?.startsWith(PRIVATE) == true) Kind.ADDRESS else Kind.UNREACHABLE, e.message ?: "unknown host")
+                throw if (e.message?.startsWith(PRIVATE) == true) Failure(Kind.ADDRESS, e.message!!) else Failure(Kind.UNREACHABLE, e.message ?: "unknown host", unknownHost = true)
             } catch (e: IOException) {
                 throw Failure(Kind.UNREACHABLE, e.message ?: e.javaClass.simpleName)
             }
@@ -130,7 +130,7 @@ class PluginNet internal constructor(private val testing: Boolean) {
     }
 
     companion object {
-        private val JSON = "application/json; charset=utf-8".toMediaType()
+        private const val JSON = "application/json; charset=utf-8"
         private val NAT64 = listOf(0x00, 0x64, 0xff, 0x9b)
         private const val PRIVATE = "not on the internet:"
 

@@ -104,8 +104,14 @@ def appStrings = tasks.register('appStrings', Copy) {
     from(file('../android/app/src/full/res')) { include 'values*/newpipe.xml' }
     into(layout.buildDirectory.dir('generated/appStrings/res'))
 }
+// The do-it-yourself connector's texts, which only the app's GitHub and F-Droid build has (Strings.FULL).
+def appFullStrings = tasks.register('appFullStrings', Copy) {
+    from(file('../android/app/src/full/res')) { include 'values*/strings.xml' }
+    into(layout.buildDirectory.dir('generated/appFullStrings/full/res'))
+}
+sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/appFullStrings'))
 sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/appStrings'))
-tasks.named('processResources') { dependsOn appStrings }
+tasks.named('processResources') { dependsOn appStrings, appFullStrings }
 
 // Two versions: the server's own (server/VERSION: Docker and Desktop, released on their own as
 // server-v<version>), shown in the page footer and used as the image tag; and the app's, whose engine

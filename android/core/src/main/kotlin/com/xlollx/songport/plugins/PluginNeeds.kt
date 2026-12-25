@@ -2,6 +2,8 @@ package com.xlollx.songport.plugins
 
 import com.xlollx.songport.data.ConfigBackup
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.diy.DiyNames
+import com.xlollx.songport.diy.DiyServices
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
@@ -57,10 +59,12 @@ object PluginNeeds {
         KEY,
         /** From a backup, until the plugin list confirms it: nothing for the person to do. */
         LIST,
-        /** No connector of this version has that service. */
+        /** No connector of this version has that service, or a do-it-yourself one is not here. */
         SERVICE,
         /** Built into Trackhop, and added there but not here. No sync needs it. */
         BUILT_IN,
+        /** A do-it-yourself service whose recipe is here and whose sign-in is not: a backup never brings one. */
+        SIGN_IN,
     }
 
     /** One thing missing here: [names] the plugins', or the services that need it, at most [MOST] from a file and [more] beside them; [syncs] how many wait for it. */
@@ -87,6 +91,14 @@ object PluginNeeds {
                 p.unconfirmed -> Need(Kind.LIST, name)
                 !here.usable(p) -> Need(Kind.OFF, name)
                 here.keyMissing(p) -> Need(Kind.KEY, name)
+                else -> null
+            }
+        }
+        DiyServices.numberOf(id)?.let { n ->
+            val here = Providers.diy()?.get(n)
+            return when {
+                here == null || here.recipe == null -> Need(Kind.SERVICE, here?.name ?: DiyNames.said(n))
+                !Providers.byId(id)!!.isConnected(env) -> Need(Kind.SIGN_IN, here.name)
                 else -> null
             }
         }
@@ -127,7 +139,19 @@ object PluginNeeds {
             job?.let { syncs += it.id }
         }
         val brought = if (before && Providers.plugins() != null) s.plugins.orEmpty().map { it.id }.toSet() else emptySet()
-        s.jobs.forEach { j -> sides(j).forEach { id -> if (id.removePrefix(PluginSources.PREFIX) !in brought) need(env, id)?.let { add(it, j) } } }
+        // The file's do-it-yourself services by their number there; here one may have another, or be here already.
+        val diy = if (before) s.diy.orEmpty().associate { DiyServices.id(it.number) to Providers.diy()?.seen(it) } else emptyMap()
+        s.jobs.forEach { j ->
+            // Brought in, a sync may name another number than the file's.
+            sides(if (before) j else env.store.job(j.id) ?: j).forEach { id ->
+                val n = when {
+                    id.removePrefix(PluginSources.PREFIX) in brought -> null
+                    diy[id] != null -> diy.getValue(id)!!.let { (here, name) -> if (here == null) Need(Kind.SIGN_IN, name) else need(env, here) }
+                    else -> need(env, id)
+                }
+                n?.let { add(it, j) }
+            }
+        }
         // Accounts with no sync yet: only the plugin app has any.
         s.settings.connectors.forEach { id -> need(env, id)?.takeIf { it.kind == Kind.APP }?.let { add(it, null) } }
         val used = s.pluginsUsed.orEmpty()

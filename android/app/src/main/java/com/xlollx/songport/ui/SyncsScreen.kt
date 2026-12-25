@@ -2861,6 +2861,7 @@ fun SyncEditorScreen(
             else -> { srcProvider = id; srcPlaylist = null; linkMode = false; shazamMode = false; radioMode = false; if (sheet) srcSheet = true }
         }
     }
+    val ownSite = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { srcReload++ }
     // A service of this sync that asks to sign in: straight to it when it is not signed in. One whose session the service
     // refused is still among those signed in, and only its card can sign it in again: the services, as before.
     fun signInTo(p: MusicProvider?, side: EditorReturn.Side) =
@@ -3119,7 +3120,8 @@ fun SyncEditorScreen(
                     // lista da cui leggere, e l'app lo promette ("importa un file, poi usalo come
                     // origine della sync"). Senza questo non si poteva scegliere "File" come origine.
                     // The web plugins last: a source only, never among the accounts or the targets.
-                    val fromPlugins = remember { Providers.pluginSourcesOffered() }
+                    val ownVersion by DiyChanges.version.collectAsState()
+                    val fromPlugins = remember(ownVersion) { Providers.pluginSourcesOffered() + Providers.diySourcesOffered() }
                     val srcProviders = (available + listOfNotNull(Providers.byId(srcProvider), Providers.byId(LocalFilesProvider.id)) + fromPlugins).distinctBy { it.id }
                     val srcObj = Providers.byId(srcProvider)
                     // One field: what the sync reads. Its sheet has the services, the link, Shazam and the radio.
@@ -3174,7 +3176,10 @@ fun SyncEditorScreen(
                             onPick = { srcPlaylist = it; srcSheet = false },
                             recentIds = remember(srcProvider) { recentPlaylistIds(ctx, srcProvider) },
                             onRetry = { srcReload++ },
-                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }).takeUnless { com.xlollx.songport.plugins.PluginSources.isPlugin(srcProvider) },
+                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() })
+                            // One the user made: its own site, then the list again.
+                            else if (com.xlollx.songport.diy.DiyServices.isDiy(srcProvider)) DiyEntries.signIn(ctx, srcProvider)?.let { site -> { ownSite.launch(site) } }
+                            else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }).takeUnless { com.xlollx.songport.plugins.PluginSources.isPlugin(srcProvider) },
                             signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
                             // A link of another service typed in the search: pick that service as the source (#163), the link in the link's field.

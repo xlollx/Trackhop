@@ -179,6 +179,8 @@ private val SERVER_TEXTS = mapOf(
     "provider_note_audiomack_web" to "Audiomack through its website, signed in with the cookies of a browser. Unofficial (against Audiomack's terms), experimental: playlists of your own and favourites, read and written; no reordering or renaming.",
     "provider_note_tunefind_web" to "Tunefind through its website, signed in with the cookies of a browser. Unofficial, experimental: the songs you favourited and the new songs of the titles you follow, read only.",
     "provider_note_qobuz_web" to "Qobuz through its web player, signed in with the session of a browser. Unofficial: playlists of your own and favourite tracks, read and written; search by ISRC.",
+    // The app opens the site; here the user's own browser does.
+    "diy_check" to "%1\$s wants to check that you are a person. Open its site in your browser, answer there, then give Trackhop a new file or its cookies (Services).",
     "note_file_target" to "Saved inside Trackhop as a CSV file: download it from Services › File.",
     // The app says "from the preview"; here the sync's card has the button.
     "error_target_shrunk" to "%1\$s lists only %2\$d tracks, but the last run left %3\$d there: probably an incomplete answer. Nothing was changed. " +

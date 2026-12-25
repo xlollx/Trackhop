@@ -67,7 +67,7 @@ internal object Scopes {
         "list_notification_channels" to READ, "get_crowded_syncs" to READ, "get_diagnostics" to READ, "list_tasks" to READ, "get_task" to READ,
         "get_hopback" to READ, "get_playlist_poster" to READ, "list_followed_artists" to READ, "find_songs_without_lyrics" to READ,
         "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "test_service" to READ, "scan_library" to READ,
-        "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "playlist_link" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ,
+        "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "list_own_services" to READ, "playlist_link" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ,
         // Running syncs and what their runs leave to decide.
         "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "pause_multi_sync" to SYNCS_RUN, "resume_multi_sync" to SYNCS_RUN, "pause_all_syncs" to SYNCS_RUN, "resume_all_syncs" to SYNCS_RUN,
@@ -140,6 +140,8 @@ internal object Scopes {
         // Only with every scope: sign-ins and services, configuration, reset, updates, shared playlists' mailboxes, locks, the assistants' own access.
         "DELETE /services/{}" to FULL, "POST /services/{}/reconnect" to FULL, "POST /services/{}/signin" to FULL, "POST /services/{}/channels" to FULL, "PUT /services/{}/address" to FULL,
         "PUT /services/{}/headers" to FULL, "POST /plex/{}/signin" to FULL, "POST /plex/{}/signin/{}" to FULL, "PUT /services/{}/profile" to FULL, "DELETE /matches" to FULL,
+        "PUT /diy/draft" to FULL, "POST /diy/draft" to FULL, "DELETE /diy/draft" to FULL, "POST /diy/{}/allow" to FULL, "PUT /diy/{}/sign-in" to FULL,
+        "DELETE /diy/{}/sign-in" to FULL, "DELETE /diy/{}" to FULL,
         "POST /config" to FULL, "POST /config/encrypted" to FULL, "POST /reset" to FULL,
         "POST /updates/check" to FULL, "POST /updates/now" to FULL, "PUT /updates/updater" to FULL, "DELETE /updates/updater" to FULL,
         "POST /groups" to FULL, "DELETE /groups/{}" to FULL, "POST /groups/{}/key" to FULL, "POST /groups/{}/items" to FULL,

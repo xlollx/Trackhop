@@ -284,6 +284,8 @@ class Web(
         if (method == "POST" && path == listOf("tools", "lifetime") && type.startsWith("multipart/form-data")) return lifetimeUpload(ex, type)
         // An exported chat: read as it arrives, kept nowhere (Tools › Songs from a text).
         if (method == "POST" && path == listOf("tools", "chat") && type.startsWith("multipart/form-data")) return chatUpload(ex, type)
+        // A browser's recording of a site, for a service made by the user: read as it arrives, never on disk (DiyWeb.kt).
+        if (method == "POST" && type.startsWith("multipart/form-data") && diyUpload(ex, path, type)) return
         // A set-up holds every File playlist, so it has a limit of its own, and goes through the disk too.
         val setUp = if (method == "POST" && path == listOf("tools", "config") && type.startsWith("multipart/form-data")) setUpUpload(ex, type) ?: return else null
         val bytes = if (method == "POST" && setUp == null) ex.requestBody.readNBytes(MAX_BODY + 1) else ByteArray(0)
@@ -852,6 +854,8 @@ $removals"""
         if (rest == listOf("add") && r.method == "GET") return serviceChooser(r)
         // A radio station (one service per station) is added with its station (RadioWeb.kt).
         if (rest == listOf("station")) return radioConnectorAdd(r)
+        // A service made by the user, and the way to make one (DiyWeb.kt).
+        if (diyPages(r, rest)) return
         if (rest == listOf("add") && r.method == "POST") {
             val service = r.form["service"].orEmpty()
             // "jellyfin@new" (or another=on): one more account of a service already on the list.
@@ -1108,8 +1112,10 @@ $removals"""
             }
             body.append("""<div class="card"><div class="who">${logo(p.id, 40)}<div><a href="/connectors/${q(p.id)}"><b>${h(p.label(env))}</b></a>${unofficialBadges(p)}<br>$state</div></div></div>""")
         }
+        if (find.isEmpty() && chip == ServicesFilter.Chip.ALL) body.append(diyList())
         // Adding one: "Which service?", with search and categories, as in the app (ServiceChooserWeb).
         body.append("""<p><a class="button" href="/connectors/add">${h(env.text("connector_add"))}</a></p>""")
+        body.append(diyRow())
         send(r.ex, 200, page("Services", body.toString()))
     }
 
@@ -1740,7 +1746,7 @@ if (location.hash.length > 1) {
         // Link-only sources need nothing added or connected: they are always offered as a source, and so
         // are the File playlists (Tools › File playlists works without adding File to the services: #138)
         // and the source a page sent here with ("Send to a service").
-        val list = (connected + Providers.services().filter { it.opensPublicLinks || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered())
+        val list = (connected + Providers.services().filter { it.opensPublicLinks || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered() + Providers.diySourcesOffered().filter(::usable))
             .distinctBy { it.id }
         val dst = (sent["dst"] ?: r.query["dst"])?.let { Providers.byId(it) }
         // A radio station or Shazam as the source: their own page, with the station or Shazam's playlist chosen.
@@ -1753,7 +1759,7 @@ if (location.hash.length > 1) {
         val targets = list.filter { it.canWrite && usable(it) && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
         // Playlists that came from a file are a source of their own, with nothing connected too.
         val files = csvFiles().isNotEmpty()
-        if (connected.isEmpty() && (!files || dst == null && targets.isEmpty())) {
+        if (connected.isEmpty() && list.none { com.xlollx.songport.diy.DiyServices.isDiy(it.id) } && (!files || dst == null && targets.isEmpty())) {
             body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
             return send(r.ex, 200, page("New sync", body.toString()))
         }

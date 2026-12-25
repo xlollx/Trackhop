@@ -32,6 +32,7 @@ internal fun missingLines(ctx: Context, missing: List<PluginNeeds.Missing>, webS
         PluginNeeds.Kind.KEY -> R.string.restore_missing_key
         PluginNeeds.Kind.SERVICE -> R.string.restore_missing_service
         PluginNeeds.Kind.BUILT_IN -> R.string.restore_missing_community
+        PluginNeeds.Kind.SIGN_IN -> DiyEntries.missingText ?: return@flatMap emptyList()
         // The plugin list confirms it by itself, in a moment or at the next connection.
         PluginNeeds.Kind.LIST -> return@flatMap emptyList()
     }

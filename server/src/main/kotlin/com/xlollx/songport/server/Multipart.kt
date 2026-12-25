@@ -172,7 +172,7 @@ object MultipartToDisk {
         }
     }
 
-    private fun failure(d: ByteArray): IntArray {
+    internal fun failure(d: ByteArray): IntArray {
         val f = IntArray(d.size); var k = 0
         for (i in 1 until d.size) {
             while (k > 0 && d[i] != d[k]) k = f[k - 1]
@@ -183,7 +183,7 @@ object MultipartToDisk {
     }
 
     /** A header line (CRLF dropped), at most 8 KB; null at the end of the stream. */
-    private fun readLine(inp: java.io.InputStream): String? {
+    internal fun readLine(inp: java.io.InputStream): String? {
         val sb = StringBuilder()
         while (true) {
             val c = inp.read()
@@ -193,6 +193,69 @@ object MultipartToDisk {
         }
     }
 
-    private fun attr(header: String, key: String): String? =
+    internal fun attr(header: String, key: String): String? =
         Regex("""(?:^|;)\s*$key="([^"]*)"""").find(header)?.groupValues?.get(1)
+}
+
+/**
+ * A multipart form with one file that must not touch the disk (a browser's recording, which holds a sign-in): the file part is
+ * handed over as it arrives, and nothing of it is kept here.
+ */
+internal object MultipartStream {
+    /** What is still read of a form after its file was refused, so that the browser gets the answer and not a broken connection. */
+    private const val DRAIN = 200_000_000L
+
+    /** What [onFile] made of the first file of the form; null when the form has none. [MultipartToDisk.Incomplete] when the request ended inside it. */
+    fun <T : Any> file(contentType: String, input: java.io.InputStream, onFile: (java.io.InputStream) -> T): T? {
+        val boundary = contentType.substringAfter("boundary=", "").substringBefore(';').trim().trim('"')
+        require(boundary.isNotEmpty()) { "no boundary" }
+        val inp = java.io.BufferedInputStream(input, 64 * 1024)
+        try {
+            while (true) { if ((MultipartToDisk.readLine(inp) ?: return null) == "--$boundary") break }
+            while (true) {
+                val headers = ArrayList<String>()
+                while (true) {
+                    val line = MultipartToDisk.readLine(inp) ?: return null
+                    if (line.isEmpty()) break
+                    if (headers.size < 20) headers += line
+                }
+                val part = Part(inp, "\r\n--$boundary".toByteArray(StandardCharsets.ISO_8859_1))
+                val disposition = headers.firstOrNull { it.startsWith("Content-Disposition", ignoreCase = true) }.orEmpty()
+                // A browser sends a part with an empty name when no file was chosen.
+                if (!MultipartToDisk.attr(disposition, "filename").isNullOrEmpty()) return onFile(part)
+                while (part.read() >= 0) Unit
+                val a = inp.read(); val b = inp.read()
+                if (a < 0 || a == '-'.code && b == '-'.code) return null
+            }
+        } finally {
+            runCatching { val b = ByteArray(64 * 1024); var n = 0L; while (n < DRAIN) { val r = inp.read(b); if (r < 0) break; n += r } }
+        }
+    }
+
+    /** The bytes of one part, up to its boundary [d]. */
+    private class Part(private val inp: java.io.InputStream, private val d: ByteArray) : java.io.InputStream() {
+        private val fail = MultipartToDisk.failure(d)
+        private val out = ByteArray(d.size + 1)
+        private var at = 0; private var end = 0; private var k = 0; private var over = false
+
+        override fun read(): Int {
+            while (true) {
+                if (at < end) return out[at++].toInt() and 0xFF
+                if (over) return -1
+                val c = inp.read()
+                if (c < 0) throw MultipartToDisk.Incomplete()
+                val b = c.toByte()
+                at = 0; end = 0
+                while (k > 0 && b != d[k]) { val nk = fail[k - 1]; d.copyInto(out, end, 0, k - nk); end += k - nk; k = nk }
+                if (b == d[k]) { if (++k == d.size) over = true } else out[end++] = b
+            }
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (len == 0) return 0
+            var n = 0
+            while (n < len) { val c = read(); if (c < 0) break; b[off + n++] = c.toByte() }
+            return if (n == 0) -1 else n
+        }
+    }
 }

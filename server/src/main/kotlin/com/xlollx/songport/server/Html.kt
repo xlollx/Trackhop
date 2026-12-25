@@ -341,6 +341,9 @@ footer{max-width:920px;margin:24px auto;padding:0 16px 24px;color:var(--ink-3);f
 .swatches input:checked+input[type=color]{outline:3px solid var(--ink);outline-offset:2px}
 a b,.card a{text-decoration:none}
 progress{width:100%;accent-color:var(--accent)}
+.diy-steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}.diy-steps li{display:flex;gap:16px;align-items:flex-start}.diy-steps svg{flex:none;color:var(--accent)}
+.diy-scroll{overflow-x:auto;overflow-wrap:normal}.diy-songs{border-collapse:collapse;width:100%;font-size:14px}.diy-songs th,.diy-songs td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.diy-songs summary{white-space:nowrap;cursor:pointer;color:var(--link)}
+@media (max-width:480px){.diy-steps li{flex-direction:column;gap:6px}}
 main.wide{max-width:1240px}
 .dash{display:grid;gap:0 20px}
 @media (min-width:1000px){.dash{grid-template-columns:320px minmax(0,1fr)}.dash-side{order:-1;position:sticky;top:12px;align-self:start}.dash.side-right{grid-template-columns:minmax(0,1fr) 320px}.dash.side-right .dash-side{order:1}.dash.no-side{grid-template-columns:minmax(0,1fr)}}

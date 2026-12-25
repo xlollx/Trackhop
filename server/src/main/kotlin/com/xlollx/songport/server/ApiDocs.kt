@@ -16,7 +16,7 @@ internal object ApiDocs {
     class Call(val method: String, val path: String, val tag: String, val summary: String, val query: List<String> = emptyList(), val body: String? = null)
 
     /** Every call: these, and the next release's (Features.v2, DiscoverV2.kt). */
-    val CALLS: List<Call> get() = BASE_CALLS.filterNot { Features.hidesDoc(it.path) } + V2_CALLS + PARITY_CALLS.filterNot { Features.hidesDoc(it.path) || (it.path.startsWith(NewPipeWeb.PAGE) && !NewPipeWeb.here) } + BLOCKLIST_CALLS + UPDATER_CALLS + OAUTH_CALLS + PLUGINS_CALLS + COMMUNITY_CALLS
+    val CALLS: List<Call> get() = BASE_CALLS.filterNot { Features.hidesDoc(it.path) } + V2_CALLS + PARITY_CALLS.filterNot { Features.hidesDoc(it.path) || (it.path.startsWith(NewPipeWeb.PAGE) && !NewPipeWeb.here) } + BLOCKLIST_CALLS + UPDATER_CALLS + OAUTH_CALLS + PLUGINS_CALLS + DIY_CALLS + COMMUNITY_CALLS
 
     private val BASE_CALLS = listOf(
         Call("GET", "/status", "General", "Version, how many syncs, which are running, the last run."),

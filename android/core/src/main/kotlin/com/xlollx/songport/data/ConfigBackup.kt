@@ -82,6 +82,8 @@ object ConfigBackup {
         @EncodeDefault(EncodeDefault.Mode.NEVER) val plugins: List<com.xlollx.songport.plugins.SavedPlugin>? = null,
         /** Every plugin in use, plugin apps too, and what needs it; left out when there is none (and unknown to 2.4.6 and older). */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val pluginsUsed: List<com.xlollx.songport.plugins.UsedPlugin>? = null,
+        /** The do-it-yourself services, what is this user's in them too, never their sign-ins; left out when there are none (and unknown to 2.4.6 and older). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val diy: List<com.xlollx.songport.diy.SavedDiy>? = null,
         /** How many playlists shared with other people stayed where the file was written: their keys do not travel. Left out when none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val sharedLeft: Int = 0,
         /** Which folders were chosen there ([Folder.key]), never where they are: they mean nothing on another device. Left out when none. */
@@ -248,6 +250,7 @@ object ConfigBackup {
             device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
             pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
             ownFiles = syncs.mapNotNull { j -> d.ownFiles[j.id]?.let { j.id to it } }.toMap(),
+            diy = Providers.diy()?.saved(),
             sharedLeft = sharedLeft(d), folders = Folder.entries.filter { it.of(d.settings).isNotBlank() }.map { it.key },
             got = d.wanted.filterValues { it.got }.mapValues { it.value.firstSeen }, signed = d.signed.filterValues { it > 0 },
             added = com.xlollx.songport.sync.UsageStats.added(d), language = language,
@@ -318,7 +321,10 @@ object ConfigBackup {
      */
     fun import(env: Env, snapshot: Snapshot, replacesOther: Boolean = false): Summary {
         // An older file's keys, shared by the servers of one kind, as this version keeps them (sync/ServerKeys).
-        val s = com.xlollx.songport.sync.ServerKeys.normalized(snapshot)
+        // Its do-it-yourself services first: one may get another number here, and its syncs and matches follow it.
+        val s = com.xlollx.songport.sync.ServerKeys.normalized(snapshot).let { f ->
+            com.xlollx.songport.sync.ServerKeys.renamed(f, f.diy?.let { Providers.diy()?.restore(it) }.orEmpty())
+        }
         val foreign = s.device != deviceId(env) && !replacesOther
         val from = s.deviceName.ifBlank { s.writtenBy }
         var paused = 0

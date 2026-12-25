@@ -13,6 +13,8 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.notify.Notify
+import com.xlollx.songport.diy.FakeSite
+import com.xlollx.songport.diy.SavedDiy
 import com.xlollx.songport.plugins.SavedKey
 import com.xlollx.songport.plugins.SavedPlugin
 import com.xlollx.songport.plugins.UsedPlugin
@@ -261,6 +263,7 @@ class KeptDataTest {
         val written = ConfigBackup.read(ConfigBackup.export(from, "Trackhop test", history = true, deviceName = "Test")).copy(
             plugins = listOf(SavedPlugin("org.example.p", "{}", "https://p.example.org", listed = false, granted = setOf("read"), enabled = true)),
             pluginsUsed = listOf(UsedPlugin("web", "org.example.p", "P", "1.0", listOf("j"))),
+            diy = listOf(SavedDiy(1, Json.parseToJsonElement(FakeSite.RECIPE))),
         )
         val plain = Notify.intoBackup(from, json.encodeToString(ConfigBackup.Snapshot.serializer(), written))
         val secrets = EncryptedBackup.collect(from).copy(pluginKeys = mapOf("org.example.p" to SavedKey("https://p.example.org", "key-of-the-test")))
@@ -322,6 +325,8 @@ class KeptDataTest {
         "crash_log" to DEVICE, "host_log" to DEVICE,
         "song_answers" to MISSED, // the songs gone or swapped that are fine as they are: asked about once more
         "playlist_looks" to DEVICE, // when each playlist was last looked at for them
+        "diy_state" to DEVICE, // the last errors and the pause of each do-it-yourself service
+        "diy_web" to DEVICE, // which of the browser's profiles holds each one's sign-in
 
         "artist_alerts" to AGAIN, "concert_alerts" to AGAIN, // what was seen: the first look says nothing
         "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "freshness" to AGAIN,
@@ -346,6 +351,7 @@ class KeptDataTest {
         "store.json" to FILE, // the state above
         "csv" to JOINED, "plugins" to JOINED, // the File playlists; the web plugins, their keys in the encrypted backup
         "play-history" to JOINED, // the servers' play counts month by month: the first copy of each year and the latest, 2 MB at most (sync/PlayHistory)
+        "diy" to JOINED, // the do-it-yourself services' recipes; their sign-ins are made again
         "run-history.json" to HISTORY, // the server's longer one: the file has the runs of the state
         "tokens.json" to ENCRYPTED, "kv" to MISSED, "shared_prefs" to MISSED, // the stores above, one by one
         "destination-copies" to MISSED, "shared" to MISSED, // the copies from before a big sync; the shared playlists and their history
