@@ -50,7 +50,7 @@ internal class CliCommands(
         "delete", "rm" -> deleteSync(one(p, "delete <sync>"), o.has("yes"))
         "move" -> { need(p, 2, "move <sync> <position|up|down|top|bottom>"); move(p.dropLast(1).joinToString(" "), p.last()) }
         "stop" -> if (o.has("all")) stopAll(p) else runState(p.joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop stop <sync> | --all") }, command)
-        "pause", "resume" -> runState(one(p, "$command <sync>"), command)
+        "pause", "resume" -> if (o.has("all")) holdAll(p, command) else runState(p.joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop $command <sync> | --all") }, command)
         "preview" -> preview(one(p, "preview <sync>"))
         "runs" -> runs(p.takeIf { it.isNotEmpty() }?.joinToString(" "), o)
         "report" -> if (p.isEmpty()) issue(o) else report(p.joinToString(" "))
@@ -68,7 +68,11 @@ internal class CliCommands(
         "duplicates" -> { need(p, 2, "duplicates <service> <playlist> [--remove]"); duplicates(p[0], p[1], o) }
         "mbtags" -> mbTags(p.joinToString(" ").takeIf { it.isNotEmpty() })
         "releases" -> { need(p, 2, "releases <service> <playlist> [--days 7|30|90] [--upcoming]"); releases(p[0], p.drop(1).joinToString(" "), o) }
-        "wanted" -> if (p.firstOrNull() == "lidarr-send") lidarrSend(o) else wanted(o)
+        "wanted" -> when (p.firstOrNull()) {
+            "lidarr-send" -> lidarrSend(o)
+            "rescan" -> followTask(api.post("wanted/rescan").jsonObject.s("task"), o.has("wait"), "Your server reads its files again")
+            else -> wanted(o)
+        }
         "records" -> { need(p, 2, "records <service> <playlist> [--currency EUR] [--kind all|records|merch]"); records(p[0], p.drop(1).joinToString(" "), o) }
         "concerts" -> { need(p, 2, "concerts <service> <playlist> [--country IT]"); concerts(p[0], p.drop(1).joinToString(" "), o) }
         "setlists" -> { need(p, 2, "setlists <service> <playlist>"); setlists(p[0], p.drop(1).joinToString(" "), o.value("artists")) }
@@ -742,6 +746,16 @@ internal class CliCommands(
         val r = api.post("syncs/stop-all").jsonObject
         val n = r.n("stopped")
         if (asJson) print(r) else out.println(if (n == 0) "Nothing is running." else "Stopping ${if (n == 1) "1 sync" else "$n syncs"}. What is written stays, and the next run goes on as usual.")
+        return 0
+    }
+
+    /** `pause --all` and `resume --all`. */
+    private fun holdAll(p: List<String>, what: String): Int {
+        if (p.isNotEmpty()) throw Cli.Failure(2, "name the sync, or say --all: one of the two")
+        val r = api.post("syncs/$what-all").jsonObject
+        val n = r.n(if (what == "pause") "paused" else "resumed")
+        val syncs = if (n == 1) "1 sync" else "$n syncs"
+        if (asJson) print(r) else out.println(if (what == "pause") { if (n == 0) "Nothing is running." else "Paused: $syncs. trackhop resume --all lets them go on." } else if (n == 0) "Nothing is paused." else "Running again: $syncs.")
         return 0
     }
 

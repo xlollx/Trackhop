@@ -149,7 +149,7 @@
     <string name="always_available">Her zaman kullanılabilir</string>
 
     <string name="provider_note_spotify">Spotify hesabı gerektirir. Çalma listeleri ve Beğenilen Şarkılar.</string>
-    <string name="provider_note_ytm">YouTube Music çalma listeleri ve beğeniler, bu sürüme yerleşik web oynatıcının kendi arayüzü üzerinden: Google hesabınızla oturum açın; Google Cloud projesi yok, kota yok. Resmi bir Google API\'si değildir: oturum açmadan önce gösterilen bildirimi okuyun.</string>
+    <string name="provider_note_ytm">YouTube Music çalma listeleri ve beğeniler, bu sürüme yerleşik web oynatıcının kendi arayüzü üzerinden: Google hesabınızla oturum açın; Google Cloud projesi yok, kota yok. Resmi bir Google API\'si değildir: oturum açmadan önce gösterilen bildirimi okuyun. Çalma listeleri YouTube uygulamasında da görünür: aynı listelerdir.</string>
     <string name="ytm_not_installed_hint">GitHub\'dan \"Trackhop Bridge\" yardımcı uygulamasını yükleyin, sonra buraya dönüp Bağlan\'a basın. Resmi yolu mu tercih ediyorsunuz? Aşağıdaki \"YouTube Music (Google API)\" kartını kullanın.</string>
     <string name="ytm_not_installed">Trackhop Bridge yüklü değil.</string>
     <string name="ytm_install">Bridge\'i indir</string>
@@ -2757,7 +2757,7 @@
     <string name="shared_link_hint">Size gönderilen bağlantıyı yapıştırın veya mesajdan açın.</string>
     <string name="shared_code_label">Grup kodu</string>
     <string name="jiosaavn_label">JioSaavn (herkese açık bağlantılar, resmî değil)</string>
-    <string name="provider_note_jiosaavn">Herkese açık JioSaavn listeleri, albümleri ve şarkıları, salt okunur ve giriş yapmadan: bağlantıyı (jiosaavn.com/featured/…, /album/…, /song/…) bir eşitlemenin kaynağı olarak yapıştırın. Resmî bir arayüz değildir: site değişirse çalışmayı bırakabilir.</string>
+    <string name="provider_note_jiosaavn">Herkese açık JioSaavn listeleri, albümleri ve şarkıları, salt okunur ve giriş yapmadan: bağlantıyı (jiosaavn.com/featured/…, /album/…, /song/…) bir eşitlemenin kaynağı olarak yapıştırın. Resmî bir arayüz değildir, JioSaavn\'ın koşullarına aykırıdır: site değişirse çalışmayı bırakabilir.</string>
     <string name="jiosaavn_not_public">Bu JioSaavn bağlantısı gizli ya da yok: yalnızca herkese açık bağlantılar çalışır</string>
     <string name="jiosaavn_changed">JioSaavn sitesini değiştirdi; Trackhop güncellenmeli</string>
     <string name="gaana_label">Gaana (herkese açık bağlantılar, resmî değil)</string>
@@ -4538,6 +4538,7 @@
     <string name="web_updater_url_bad">Bu, Trackhop\'un kullanabileceği bir adres değil: http://trackhop-updater:8080 gibi yazın.</string>
     <string name="web_updater_url_userinfo">Belirteci adrese yazmayın: kendi alanı var.</string>
     <string name="web_updater_token_missing">Güncelleyicinin başlatıldığı belirteci yazın.</string>
+    <string name="web_updater_token_again">Kaydedilen belirteç yalnızca verildiği adrese gider: yeni adresle birlikte yeniden yazın.</string>
     <string name="web_updater_token_long">Bu belirteç çok uzun.</string>
     <string name="web_updater_token_bad">Bir belirteç yalnızca harf, rakam ve simge içerir; boşluk içermez.</string>
     <string name="web_updater_saved">Güncelleyici kaydedildi.</string>
@@ -5185,6 +5186,24 @@
     <string name="backup_file_newer">Bu dosya daha yeni bir Trackhop sürümünden geliyor. Önce bunu güncelleyin, sonra geri yükleyin.</string>
     <string name="backup_file_too_large">Bu dosya bu telefonun belleği için çok büyük. En çok yeri Dosya çalma listeleri kaplar: kaydedildiği yerde gerekmeyen kopyaları silip yeniden kaydedin.</string>
     <string name="restore_missing_unknown">bilinmeyen bir hizmet</string>
+    <string name="apple_signin_refused">%1$s: Apple oturum açmanı reddetti (403: %2$s). Süresi dolmuş veya iptal edilmiş olabilir: Hesaplar\'dan yeniden oturum aç. Apple yine reddederse bu Apple Kimliği\'nin etkin bir Apple Music aboneliği olup olmadığını kontrol et: kitaplık için gereklidir.</string>
+    <string name="store_unsaved_title">Değişikliklerin kaydedilmiyor</string>
+    <string name="store_unsaved_text">Trackhop bu telefona kaydedemedi: depolama alanı büyük olasılıkla dolu. Şimdi değiştirdiklerin ve eşitlemelerin az önce yaptıkları, uygulama kapanınca unutulur. Biraz yer aç, Trackhop kendiliğinden kaydeder.</string>
+    <string name="store_unsaved_free">Yer aç</string>
+    <string name="card_compat_from">İki listede de olan sanatçılardan, “%1$s” listesinden.</string>
+    <string name="note_likes_not_songs">Şarkı olmadığı için dışarıda bırakılan beğenilmiş videolar: %1$d.</string>
+    <string name="settings_unopened">Trackhop\'u aylardır açmıyor musun?</string>
+    <string name="settings_unopened_summary">O zaman Android uygulamayı duraklatır ve zamanlanmış eşitlemeler durur. Açılan sayfada kullanılmayan uygulamaların duraklatılmasını kapat.</string>
+    <string name="settings_unopened_desc">Android, birkaç ay açılmayan bir uygulamayı duraklatır ve zamanlanmış eşitlemeler de onunla birlikte durur. Trackhop\'u ara sıra aç ya da Ayarlar › Trackhop\'u aylardır açmıyor musun? bölümünden duraklatmayı kapat.</string>
+    <string name="unopened_title">Eşitlemelerin sürsün diye Trackhop\'u aç</string>
+    <string name="unopened_text">İki aydır açmadın. Android kimsenin açmadığı uygulamaları duraklatır ve zamanlanmış eşitlemelerin durur. Buraya bir kez dokunman yeterli.</string>
+    <string name="editor_cover_by_hand">Trackhop, çalma listesinin resmini %1$s üzerine koyamıyor. Buradan kaydet ve %1$s izin veriyorsa oraya kendin ekle.</string>
+    <string name="editor_cover_save">Resmi kaydet</string>
+    <string name="editor_cover_none">Bu çalma listesinin kaydedilebilecek bir resmi yok.</string>
+    <string name="used_from">Bu çalma listesinden kopyalar</string>
+    <string name="used_into">Bu çalma listesine yazar</string>
+    <string name="used_both">Buradan kopyalar ve buraya yazar</string>
+    <string name="onboarding_other_phone">Başka bir telefondan mı geliyorsun? Kurulumunu getir</string>
     <string name="error_list_not_whole">%1$s çalma listesinin tamamını vermedi. Hiçbir şarkı kaybolmasın diye liste olduğu gibi bırakıldı.</string>
     <string name="note_multi_hidden">Kaldırılmadı: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar sizin kaldırdığınız değil, hizmetin gizlediği şarkılar olabilir. Diğer çalma listelerinizde kalırlar. Onları siz kaldırdıysanız önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_hidden_gone">Kaldırılmadı: %1$d. %2$s bu şarkıları zaten gizlemişti, şimdi de o çalma listesinde yoklar. Diğer çalma listelerinizde kalırlar. Onları oradan da kaldırmak için önizlemeyi açıp onaylayın.</string>
@@ -5218,4 +5237,34 @@
     <string name="backup_history_desc">Geçmiş çalıştırmalar ve kaydettiğin Wrapped.</string>
     <string name="again_language">Dosyanın geldiği cihazda Trackhop dili şuydu: %1$s.</string>
     <string name="again_language_use">%1$s kullan</string>
+    <string name="wanted_rescan_button">Kitaplığımı yeniden oku ve listeleri tamamla</string>
+    <string name="wanted_rescan_desc">İşaretlediğin şarkılar için: sunucun dosyalarını yeniden okur, ardından bu şarkıların eksik olduğu eşitlemeler çalışır.</string>
+    <string name="wanted_rescan_working">%1$s dosyalarını yeniden okuyor. Birkaç dakika sürebilir.</string>
+    <string name="wanted_rescan_done">%1$s dosyalarını yeniden okudu.</string>
+    <string name="wanted_rescan_slow">%1$s hâlâ dosyalarını okuyor. Henüz ulaşmadığı şarkılar bir sonraki eşitlemede gelir.</string>
+    <string name="wanted_rescan_admin">%1$s buna yalnızca yöneticisi için izin veriyor: taramayı oradan başlat. Eşitlemeler şu an olanlarla çalışır.</string>
+    <string name="wanted_rescan_failed">%1$s sunucusundan dosyalarını yeniden okuması istenemedi: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d eşitleme başlatıldı.</item>
+        <item quantity="other">%1$d eşitleme başlatıldı.</item>
+    </plurals>
+    <string name="backup_keep_title">Bu klasördeki kopyalar ne kadar saklansın</string>
+    <string name="backup_keep_ever">Her zaman</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d gün</item>
+    </plurals>
+    <string name="backup_keep_desc">Eski kopyalar her yedeklemeden sonra o klasörden silinir: yalnızca Trackhop\'un oraya yazdığı dosyalar; bir listenin ya da kurulumun en yeni kopyası ve klasördeki başka hiçbir şey silinmez.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">Klasörden %d eski kopya silindi.</item>
+        <item quantity="other">Klasörden %d eski kopya silindi.</item>
+    </plurals>
+    <string name="diary_file_button">CSV dosyasından konser ekle</string>
+    <string name="diary_file_hint">setlist.fm hesabı olmadan kendi listen de olur: her satırda bir konser, tarih için bir sütun ve sanatçı için bir sütun; varsa mekân, şehir, ülke ve tur.</string>
+    <string name="diary_file_done">Eklenen konser: %1$d. Zaten günlükte: %2$d. Tarihi ya da sanatçısı olmadığı için atlanan satır: %3$d.</string>
+    <string name="diary_file_columns">O dosyada tarih ya da sanatçı sütunu yok. İlk satır sütunların adlarını vermeli, örneğin: date, artist, venue, city.</string>
+    <string name="diary_file_remove">Dosyalardan gelen konserleri kaldır</string>
+    <string name="mb_add">MusicBrainz\'e ekle</string>
+    <string name="mb_add_hint">%1$s yalnızca MusicBrainz\'in bildiği şarkıları alır. Bu şarkı orada gerçekten yoksa, ücretsiz hesabı olan herkes ekleyebilir: sayfa başlık, sanatçı ve süre yazılmış olarak açılır.</string>
+    <string name="lifetime_how_apple">Apple Music · Apple Medya Hizmetleri bilgileri</string>
 </resources>

@@ -32,6 +32,7 @@ class SyncStateTest {
     @Test fun concurrentUpdatesAreNotLost() {
         val go = CountDownLatch(1)
         val done = AtomicBoolean(false)
+        SyncState.start("busy")
         val busy = thread {
             go.await()
             var i = 0
@@ -143,6 +144,23 @@ class SyncStateTest {
             SyncState.finish(id)
         }
         assertFalse(id in SyncState.paused.value || id in SyncState.stopping.value || id in SyncState.parked.value)
+    }
+
+    /** A step or a song reported after the run's end (a run given up on that answers late) does not show the sync as running again. */
+    @Test fun whatComesAfterTheEndIsNotShown() {
+        val id = "over"
+        SyncState.start(id)
+        SyncState.progress(id, Progress(Progress.Step.MATCHING, 1, 8))
+        SyncState.item(id, SyncState.LiveItem("Kino – Kukushka", null, SyncState.Outcome.entries.first()))
+        assertEquals(1, SyncState.items.value[id]?.size)
+        SyncState.finish(id)
+        SyncState.progress(id, Progress(Progress.Step.MATCHING, 2, 8))
+        SyncState.item(id, SyncState.LiveItem("Kino – Kukushka", null, SyncState.Outcome.entries.first()))
+        assertFalse(id in SyncState.running.value)
+        assertFalse(id in SyncState.items.value)
+        // Nor of one that never ran.
+        SyncState.progress("never", Progress(Progress.Step.MATCHING, 2, 8))
+        assertFalse("never" in SyncState.running.value)
     }
 
     /** A Pause or a Stop tapped on the notification as the run ends arrives after it: it was for that run, never for the next one (tonight's, by its schedule). */

@@ -148,6 +148,10 @@ class AppleAuthActivity : ComponentActivity() {
             }
         }
 
+        /** The words the page shows ([pageTexts]). */
+        @JavascriptInterface
+        fun texts(): String = org.json.JSONObject(pageTexts(this@AppleAuthActivity, provider.displayName)).toString()
+
         @JavascriptInterface
         fun onError(message: String) {
             // Non chiudiamo: la pagina mostra l'errore e il pulsante per riprovare.
@@ -156,5 +160,15 @@ class AppleAuthActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_PROVIDER = "provider"
+
+        /** What auth.html says, in the app's language. "failed" holds a % where the reason goes. */
+        internal fun pageTexts(ctx: android.content.Context, service: String): Map<String, String> = mapOf(
+            "lang" to ctx.resources.configuration.locales[0].toLanguageTag(),
+            "loading" to ctx.getString(R.string.loading),
+            "signIn" to ctx.getString(R.string.login_title, service),
+            "connecting" to ctx.getString(R.string.connecting),
+            "failed" to ctx.getString(R.string.auth_failed, "%"),
+            "unreachable" to ctx.getString(R.string.net_unreachable),
+        )
     }
 }

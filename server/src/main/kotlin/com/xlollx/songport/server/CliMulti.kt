@@ -25,7 +25,7 @@ internal class CliMulti(private val c: CliCommands) {
             "multi [list]",
             "multi show <multi>",
             "multi run <multi> [--wait]",
-            "multi stop <multi>",
+            "multi pause|resume|stop <multi>",
             "multi add-target <multi> <service> [<playlist>] [--way exact|keep|two_way] [--yes]",
             "multi remove-target <multi> <target>",
             "multi way <multi> <target> exact|keep|two_way [--yes]",
@@ -36,9 +36,10 @@ internal class CliMulti(private val c: CliCommands) {
                 "keep (it stays only there, the default) or two_way (it reaches all the others: they are kept equal).\n" +
                 "exact on a playlist that exists: the songs only it has stay until you confirm, in the page's preview or with --yes, which says they may go.\n" +
                 "run runs it whole, its playlists up to three at once, as one run (--wait: until it ends, with the result).\n" +
+                "pause holds the whole run where it is, resume lets it go on.\n" +
                 "stop ends the whole run: the playlists at work, and the ones that wait do not start; the next run goes on as usual.\n" +
                 "delete wants the whole name, or the id: the multi sync and its syncs go, every playlist stays as it is.",
-            listOf("list", "show", "run", "stop", "add-target", "remove-target", "way", "delete"))
+            listOf("list", "show", "run", "pause", "resume", "stop", "add-target", "remove-target", "way", "delete"))
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -145,6 +146,12 @@ internal class CliMulti(private val c: CliCommands) {
                     }
                 }
                 throw Cli.Failure(1, "still running after 6 hours: ${m.s("name")}")
+            }
+            "pause", "resume" -> {
+                need(2, "${p[0]} <multi>")
+                val m = multi(p.drop(1).joinToString(" "))
+                val r = api.post("multi/${enc(m.s("id"))}/${p[0]}").jsonObject
+                if (c.asJson) print(r) else out.println(if (p[0] == "pause") "Paused: ${m.s("name")}, all its playlists. trackhop multi resume lets it go on." else "Running again: ${m.s("name")}")
             }
             "stop" -> {
                 need(2, "stop <multi>")

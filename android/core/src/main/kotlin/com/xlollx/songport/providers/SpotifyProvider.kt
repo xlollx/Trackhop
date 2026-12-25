@@ -102,7 +102,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
      * exactly that long instead of giving up.
      */
     protected fun rateLimited(ctx: Env, resp: HttpResponse): String {
-        val secs = resp.header("Retry-After")?.trim()?.toLongOrNull()
+        val secs = resp.retryAfterSeconds()
         val human = when {
             secs == null -> ctx.text("in_a_few_minutes")
             secs < 90 -> "$secs s"
@@ -231,7 +231,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         // Migrazione Spotify di febbraio/marzo 2026: /tracks e' stato tolto alle app in Development Mode
         // (risponde 403) e sostituito da /items, con "track" rinominato in "item" nella risposta.
         "$API/playlists/$playlistId/items?limit=100" + (if (offset > 0) "&offset=$offset" else "") + "&fields=" +
-            Http.enc("next,total,items(item(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name))," +
+            Http.enc("next,total,items(added_at,added_by(id),item(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name))," +
                 "track(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name)))")
 
     /**
@@ -269,7 +269,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     private fun entriesOf(j: JsonElement): List<Track> = j["items"].arr.mapNotNull { item ->
         val t = item["item"].takeUnless { it.isNullish } ?: item["track"]
         if (t.isNullish || t["is_local"].bool == true || t["id"].str == null) null
-        else toTrack(t).copy(addedAt = Durations.parseInstant(item["added_at"].str))
+        else toTrack(t).copy(addedAt = Durations.parseInstant(item["added_at"].str), addedBy = item["added_by"]["id"].str.orEmpty())
     }
 
     /** A playlist's entries by offset, the last pages first: the tracks a sync just added are there. */

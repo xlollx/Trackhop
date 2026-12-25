@@ -170,6 +170,22 @@ class AmazonClientContractTest {
         assertEquals("deletePlaylist", call(2).json()["operationName"].str)
     }
 
+    private fun library(vararg playlists: Triple<String, String, Int>) = """{"data":{"user":{"id":"U","playlists":{"edges":[${playlists.joinToString(",") { (id, title, n) -> """{"node":{"id":"$id","title":${q(title)},"trackCount":$n}}""" }}]}}}}"""
+
+    /** Amazon made the playlist and its answer was lost: the one it made is taken, not a second one asked for. */
+    @Test fun aPlaylistWhoseAnswerIsLostIsNotMadeTwice() {
+        BridgeMock.lost = { "CreatePlaylist" in (okio.Buffer().also { b -> it.body?.writeTo(b) }.readUtf8()) }
+        answer("""{"data":{"createPlaylist":{"id":"PLNEW","title":"Mix"}}}""")
+        answer(library(Triple("PLOLD", "Mix", 40), Triple("PLNEW", "Mix", 0)))
+        assertEquals("PLNEW", amazon.createPlaylist("Mix").id)
+        assertEquals(listOf("CreatePlaylist", "AddToPlaylistModalUserPlaylists"), BridgeMock.calls.map { it.json()["operationName"].str })
+        // Not made after all: said, and left to the next run.
+        answer("""{"data":{"createPlaylist":{"id":"PLNEW2","title":"Other"}}}""")
+        answer(library(Triple("PLOLD", "Mix", 40)))
+        try { amazon.createPlaylist("Other"); fail() } catch (e: BridgeException) { assertTrue(e.message, "unreachable" in e.message.orEmpty()) }
+        assertEquals(4, BridgeMock.calls.size)
+    }
+
     @Test fun deleteNotConfirmedIsAnError() {
         answer("""{"data":{"deletePlaylist":{"isDeleted":false}}}""")
         try { amazon.removePlaylist("X"); fail() } catch (e: BridgeException) { }

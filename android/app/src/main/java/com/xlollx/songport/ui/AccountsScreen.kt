@@ -1179,7 +1179,7 @@ private fun GamesFolderSection() {
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            store.updateSettings { it.copy(gamesFolder = uri.toString()) }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = uri.toString()) } }
         }
     }
     val lost = remember(folder) { com.xlollx.songport.sync.WantedFolderExport.problem(ctx, folder) }
@@ -1195,7 +1195,7 @@ private fun GamesFolderSection() {
     }
     Text(stringResource(R.string.games_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(gamesFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
 /** Kodi's playlists/music folder, where the playlists made here are written as .m3u, picked once with the system's picker and kept across restarts. */
@@ -1207,7 +1207,7 @@ private fun KodiFolderSection() {
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            store.updateSettings { it.copy(kodiFolder = uri.toString()) }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = uri.toString()) } }
         }
     }
     val lost = remember(folder) { com.xlollx.songport.sync.WantedFolderExport.problem(ctx, folder) }
@@ -1223,7 +1223,7 @@ private fun KodiFolderSection() {
     }
     Text(stringResource(R.string.kodi_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(kodiFolder = "") } }) { Text(stringResource(R.string.kodi_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = "") } } }) { Text(stringResource(R.string.kodi_folder_stop)) }
 }
 
 /** On the Clone Hero card: the chosen folder's name with Change folder, or Choose folder while none is set. */
@@ -1251,7 +1251,7 @@ internal fun rememberCloneHeroFolderPicker(onPicked: () -> Unit = {}): () -> Uni
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            store.updateSettings { it.copy(cloneHeroFolder = uri.toString()) }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(cloneHeroFolder = uri.toString()) } }
             onPicked()
         }
     }
@@ -1276,7 +1276,7 @@ private fun CloneHeroFolderSection() {
         TextButton(onClick = pick) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.clonehero_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(cloneHeroFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(cloneHeroFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
 /** The stations of the radio connectors as live_streams.sii for Euro Truck Simulator 2 and American Truck Simulator, into the games folder. */

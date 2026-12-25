@@ -149,7 +149,7 @@
     <string name="always_available">常に利用可能</string>
 
     <string name="provider_note_spotify">Spotify アカウントが必要です。プレイリストとお気に入りの曲に対応しています。</string>
-    <string name="provider_note_ytm">YouTube Music のプレイリストと高く評価した曲を、このバージョンに組み込まれたウェブプレーヤー自体のインターフェース経由で扱います。Google アカウントでログインするだけで、Google Cloud プロジェクトも割り当て上限も不要です。Google の公式 API ではありません。ログイン前に表示される注意事項をお読みください。</string>
+    <string name="provider_note_ytm">YouTube Music のプレイリストと高く評価した曲を、このバージョンに組み込まれたウェブプレーヤー自体のインターフェース経由で扱います。Google アカウントでログインするだけで、Google Cloud プロジェクトも割り当て上限も不要です。Google の公式 API ではありません。ログイン前に表示される注意事項をお読みください。 プレイリストは YouTube アプリにも表示されます。同じものです。</string>
     <string name="ytm_not_installed_hint">GitHub からコンパニオンアプリ「Trackhop Bridge」をインストールし、ここに戻って「接続」を押してください。公式の方法を使いたい場合は、下の「YouTube Music (Google API)」カードをご利用ください。</string>
     <string name="ytm_not_installed">Trackhop Bridge がインストールされていません。</string>
     <string name="ytm_install">Bridge を入手</string>
@@ -2696,7 +2696,7 @@
     <string name="shared_link_hint">送られてきたリンクを貼り付けるか、メッセージから開いてください。</string>
     <string name="shared_code_label">グループコード</string>
     <string name="jiosaavn_label">JioSaavn（公開リンク・非公式）</string>
-    <string name="provider_note_jiosaavn">JioSaavn の公開プレイリスト・アルバム・曲を読み取り専用・ログインなしで：リンク（jiosaavn.com/featured/…、/album/…、/song/…）を同期の元として貼り付けます。公式のインターフェースではないため、サイトが変わると動かなくなることがあります。</string>
+    <string name="provider_note_jiosaavn">JioSaavn の公開プレイリスト・アルバム・曲を読み取り専用・ログインなしで：リンク（jiosaavn.com/featured/…、/album/…、/song/…）を同期の元として貼り付けます。公式のインターフェースではなく、JioSaavn の規約に反します。サイトが変わると動かなくなることがあります。</string>
     <string name="jiosaavn_not_public">この JioSaavn のリンクは非公開か存在しません：公開リンクのみ使えます</string>
     <string name="jiosaavn_changed">JioSaavn のサイトが変わりました。Trackhop の更新が必要です</string>
     <string name="gaana_label">Gaana（公開リンク・非公式）</string>
@@ -4401,6 +4401,7 @@
     <string name="web_updater_url_bad">Trackhop が使えるアドレスではありません。http://trackhop-updater:8080 の形式で入力してください。</string>
     <string name="web_updater_url_userinfo">トークンをアドレスに含めないでください。専用の欄があります。</string>
     <string name="web_updater_token_missing">アップデーターの起動時に指定したトークンを入力してください。</string>
+    <string name="web_updater_token_again">保存したトークンは、入力時のアドレスにだけ送られます。新しいアドレスと一緒にもう一度入力してください。</string>
     <string name="web_updater_token_long">トークンが長すぎます。</string>
     <string name="web_updater_token_bad">トークンには英数字と記号のみ使用でき、空白は使えません。</string>
     <string name="web_updater_saved">アップデーターを保存しました。</string>
@@ -5029,6 +5030,24 @@
     <string name="backup_file_newer">このファイルは新しい Trackhop のものです。先にこの Trackhop を更新してから復元してください。</string>
     <string name="backup_file_too_large">このファイルはこのスマートフォンのメモリには大きすぎます。最も容量を使うのはファイルのプレイリストです。保存元で不要なコピーを削除してから、もう一度保存してください。</string>
     <string name="restore_missing_unknown">不明なサービス</string>
+    <string name="apple_signin_refused">%1$s: Apple がサインインを拒否しました (403: %2$s)。期限切れか、取り消された可能性があります。アカウントからもう一度サインインしてください。それでも拒否される場合は、この Apple ID に有効な Apple Music のサブスクリプションがあるか確認してください。ライブラリの利用に必要です。</string>
+    <string name="store_unsaved_title">変更が保存されていません</string>
+    <string name="store_unsaved_text">この端末に保存できませんでした。ストレージの空き容量がない可能性があります。今の変更と、直前の同期の結果は、アプリを閉じると失われます。空き容量を増やすと、Trackhop が自動で保存します。</string>
+    <string name="store_unsaved_free">空き容量を増やす</string>
+    <string name="card_compat_from">両方にいるアーティストの曲（「%1$s」より）</string>
+    <string name="note_likes_not_songs">曲ではないため除外した、高く評価した動画: %1$d 件</string>
+    <string name="settings_unopened">Trackhop を何か月も開いていませんか？</string>
+    <string name="settings_unopened_summary">Android がアプリを一時停止し、予約した同期が止まります。開いたページで、使用していないアプリの一時停止をオフにしてください。</string>
+    <string name="settings_unopened_desc">数か月開いていないアプリは Android に一時停止され、予約した同期も止まります。ときどき Trackhop を開くか、設定 › 「Trackhop を何か月も開いていませんか？」から一時停止をオフにしてください。</string>
+    <string name="unopened_title">同期を続けるには Trackhop を開いてください</string>
+    <string name="unopened_text">2 か月間開かれていません。Android は開かれないアプリを一時停止するため、予約した同期が止まってしまいます。ここを一度タップするだけで大丈夫です。</string>
+    <string name="editor_cover_by_hand">Trackhop では %1$s のプレイリストに画像を設定できません。ここで保存し、%1$s で設定できる場合はご自身で追加してください。</string>
+    <string name="editor_cover_save">画像を保存</string>
+    <string name="editor_cover_none">このプレイリストには保存できる画像がありません。</string>
+    <string name="used_from">このプレイリストからコピー</string>
+    <string name="used_into">このプレイリストに書き込み</string>
+    <string name="used_both">ここからコピーし、ここに書き込み</string>
+    <string name="onboarding_other_phone">別のスマートフォンから移行しますか？設定を引き継ぐ</string>
     <string name="error_list_not_whole">%1$sからプレイリスト全体の一覧が届きませんでした。曲が失われないよう、そのままにしてあります。</string>
     <string name="note_multi_hidden">削除しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、あなたが削除した曲ではなく、サービスが表示していない曲かもしれません。ほかのプレイリストには残ります。自分で削除した場合は、プレビューを開いて確認してください。</string>
     <string name="note_multi_hidden_gone">削除しなかった曲：%1$d 曲。%2$s ですでに非表示になっていた曲で、今はそのプレイリストからなくなっています。ほかのプレイリストには残ります。そちらからも削除するには、プレビューを開いて確認してください。</string>
@@ -5062,4 +5081,31 @@
     <string name="backup_history_desc">これまでの実行と保存した Wrapped。</string>
     <string name="again_language">ファイルの保存元では、Trackhop の言語は%1$sでした。</string>
     <string name="again_language_use">%1$sを使う</string>
+    <string name="wanted_rescan_button">ライブラリを読み直してプレイリストを補う</string>
+    <string name="wanted_rescan_desc">チェックした曲について、サーバーがファイルを読み直し、その曲が足りない同期を実行します。</string>
+    <string name="wanted_rescan_working">%1$sがファイルを読み直しています。数分かかることがあります。</string>
+    <string name="wanted_rescan_done">%1$sがファイルを読み直しました。</string>
+    <string name="wanted_rescan_slow">%1$sはまだ読み込み中です。まだ読まれていない曲は次の同期で入ります。</string>
+    <string name="wanted_rescan_admin">%1$sでは管理者だけが行えます。スキャンはサーバー側で始めてください。同期は今ある曲で実行します。</string>
+    <string name="wanted_rescan_failed">%1$sにファイルの読み直しを頼めませんでした: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="other">%1$d件の同期を開始しました。</item>
+    </plurals>
+    <string name="backup_keep_title">そのフォルダーのコピーを残す期間</string>
+    <string name="backup_keep_ever">ずっと</string>
+    <plurals name="backup_keep_days">
+        <item quantity="other">%d日</item>
+    </plurals>
+    <string name="backup_keep_desc">古いコピーはバックアップのたびにそのフォルダーから削除されます。対象はTrackhopが書いたファイルだけで、各プレイリストと設定の最新のコピーや、フォルダー内のほかのファイルは削除しません。</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="other">フォルダーから古いコピーを%d件削除しました。</item>
+    </plurals>
+    <string name="diary_file_button">CSVファイルからコンサートを追加</string>
+    <string name="diary_file_hint">setlist.fmのアカウントがなくても、自分のリストを使えます。1行に1公演、日付の列とアーティストの列が必要です。会場、都市、国、ツアーの列もあれば読み込みます。</string>
+    <string name="diary_file_done">追加した公演: %1$d。すでに日記にある公演: %2$d。日付かアーティストがなく飛ばした行: %3$d。</string>
+    <string name="diary_file_columns">そのファイルには日付の列かアーティストの列がありません。1行目に列の名前が必要です。例: date, artist, venue, city</string>
+    <string name="diary_file_remove">ファイルから追加した公演を外す</string>
+    <string name="mb_add">MusicBrainzに追加</string>
+    <string name="mb_add_hint">%1$sに入れられるのは、MusicBrainzに登録されている曲だけです。この曲が本当にない場合は、無料アカウントがあれば誰でも追加できます。タイトル、アーティスト、長さが入力された状態でページが開きます。</string>
+    <string name="lifetime_how_apple">Apple Music · Appleメディアサービスの情報</string>
 </resources>

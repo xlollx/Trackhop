@@ -28,6 +28,10 @@ since when. Nothing is looked up for the list itself: it is made from what the s
 - **By album** groups the songs, so you can see that a whole album is missing.
 - **Tick** a song once you got it: it leaves the list (**Show ticked ones too (N)** brings the ticked ones
   back into view). A song your next sync finds leaves the list by itself.
+- **Read my library again and complete the playlists** shows up once you ticked something: your server
+  (Navidrome and the other Subsonic servers, Jellyfin, Emby or Plex) reads its files again, and then the syncs that
+  missed those songs run. Most servers take this only from an administrator's account; Trackhop says so, and
+  you start the scan there.
 - **Export the list** as CSV, **Simple CSV** (`artist,title,album,length`, the length in seconds, one row per song), M3U, plain "Artist - Title" text or JSON.
 - **List for Lidarr**: the list in the shape of Lidarr's *Custom List*. On Docker and Desktop,
   Lidarr can read it straight from the server with a key of its own that opens only this list.

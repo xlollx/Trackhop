@@ -138,8 +138,11 @@ internal fun Web.startMake(p: MusicProvider, first: Playlist, op: String, with: 
     }
 }
 
-/** The playlist page's card: "New playlist from this one". [tracks]: the playlist's songs, for the split by artist, album or songs. */
-internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tracks: List<Track> = emptyList()): String {
+/**
+ * The playlist page's card: "New playlist from this one". [tracks]: the playlist's songs, for the split by artist, album or
+ * songs. [bySongs]: the page was asked for the songs to share out (?split=songs): the card is open there, with all of them.
+ */
+internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tracks: List<Track> = emptyList(), bySongs: Boolean = false): String {
     if (!p.canWrite || !p.canCreatePlaylists) return ""
     val others = runCatching { runBlocking { p.playlists(env) } }.getOrDefault(emptyList()).filter { it.id != playlist.id }
     val otherOpts = others.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
@@ -147,12 +150,12 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
     val sorts = PlaylistMake.SORTS.keys.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
     val thens = """<option value="">nothing else</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
     fun op(v: String, text: String, checked: Boolean = false) = """<label class="check${if ("<select" in text) " mk-wrap" else ""}"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
-    return """<details class="card"><summary><b>New playlist from this one</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
+    return """<details class="card" id="make"${if (bySongs) " open" else ""}><summary><b>New playlist from this one</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
 <p class="muted">Always a new playlist on ${h(p.label(env))}: this one stays as it is. Preview shows the list as it is next to the result, before anything is made.</p>
-${op("copy", "Copy", true)}
+${op("copy", "Copy", !bySongs)}
 ${if (others.isNotEmpty()) op("merge", """Merge with <select name="with" multiple size="3" style="width:auto;vertical-align:top" aria-label="The playlists to merge with">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> without doubles</label>""") else ""}
-${op("split", h(Texts.t("tools_make_split")))}
-${splitBox(playlist, tracks)}
+${op("split", h(Texts.t("tools_make_split")), bySongs)}
+${splitBox(playlist, tracks, back, bySongs)}
 ${op("sort", """Sort by <select name="by" style="width:auto" aria-label="Sort by">$sorts</select>, then by <select name="then" style="width:auto" aria-label="Then by">$thens</select>""")}
 ${op("group", """Group by <select name="group" style="width:auto" aria-label="Group by"><option value="artist">Artist</option><option value="album">Album</option></select> (the songs of one artist or album brought together where the first is, in their order)""")}
 ${op("shuffle", "Shuffle (never two songs of the same artist in a row, where it can)")}
@@ -162,6 +165,9 @@ ${op("shuffle", "Shuffle (never two songs of the same artist in a row, where it 
 
 /** The songs a split by hand lists, at most: a page of thousands of rows of buttons would be slow to use (the API takes any). */
 private const val SONG_ROWS = 1000
+
+/** Up to this many songs the split by songs is drawn with the page; a longer list has six buttons a song and is drawn when asked for (?split=songs). */
+private const val SONG_ROWS_AT_ONCE = 100
 
 /** A number no playlist has: put in a text in place of a count, so a script can put the real count there. */
 private const val N = 987654
@@ -173,14 +179,14 @@ private const val N = 987654
  * part. The parts show and hide with CSS alone (a browser without :has(), Safari before 15.4, gets it from the
  * script, or every part shown); a small script adds the live "This will create…".
  */
-private fun Web.splitBox(playlist: Playlist, tracks: List<Track>): String {
+private fun Web.splitBox(playlist: Playlist, tracks: List<Track>, back: String, bySongs: Boolean): String {
     fun t(k: String, vararg a: Any) = h(Texts.t(k, *a))
     fun songs(n: Int) = h(Texts.plural("tools_make_n_songs", n, n))
     val base = playlist.name
     val artists = PlaylistOps.ranked(tracks, PlaylistOps.GroupKey.ARTIST)
     val albums = PlaylistOps.ranked(tracks, PlaylistOps.GroupKey.ALBUM)
     fun choice(v: String, icon: String, title: String, desc: String, eg: String?) =
-        """<label class="mk-choice"><input type="radio" name="splitby" value="$v">${ToolIcons.svg(icon, "mk-ic")}<span><b>${h(title)}</b><span class="muted">${h(desc)}</span>${if (eg != null) """<span class="mk-eg">${h(Texts.t("tools_make_split_eg", eg))}</span>""" else ""}</span></label>"""
+        """<label class="mk-choice"><input type="radio" name="splitby" value="$v"${if (bySongs && v == "songs") " checked" else ""}>${ToolIcons.svg(icon, "mk-ic")}<span><b>${h(title)}</b><span class="muted">${h(desc)}</span>${if (eg != null) """<span class="mk-eg">${h(Texts.t("tools_make_split_eg", eg))}</span>""" else ""}</span></label>"""
     fun ticks(kind: String, title: String, values: List<Pair<String, Int>>): String {
         if (values.isEmpty()) return ""
         val on = PlaylistOps.defaultPicks(values, restAsPart = true).toSet()
@@ -192,7 +198,9 @@ ${values.take(few).joinToString("") { (v, n) -> row(v, n) }}${if (more.isNotEmpt
     }
     // By songs: a column per part, so where each song goes reads across its row.
     val cols = PlaylistOps.MAX_PARTS
-    val songGrid = if (tracks.isEmpty()) "" else """<div class="mk-sec mk-songs"><div class="mk-names">${(1..cols).joinToString("") { n ->
+    val songGrid = if (tracks.isEmpty()) "" else if (!bySongs && tracks.size > SONG_ROWS_AT_ONCE)
+        """<div class="mk-sec mk-songs"><a class="button secondary" href="$back?split=songs#make">${t("tools_make_show_all", tracks.size)}</a></div>"""
+    else """<div class="mk-sec mk-songs"><div class="mk-names">${(1..cols).joinToString("") { n ->
         """<label>${t("tools_make_part_chip", n, 0).substringBefore(" ·")}<input type="text" name="part$n" placeholder="${t("tools_make_part_name", base, n)}"></label>"""
     }}</div><div class="mk-grid-wrap"><table class="mk-grid"><thead><tr><th></th><th>-</th>${(1..cols).joinToString("") { "<th>$it</th>" }}</tr></thead><tbody>${tracks.withIndex().take(SONG_ROWS).joinToString("") { (i, s) ->
         val label = "${i + 1}. ${s.title} · ${s.artists.firstOrNull().orEmpty()}"

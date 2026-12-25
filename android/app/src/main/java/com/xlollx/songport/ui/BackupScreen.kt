@@ -59,6 +59,7 @@ import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.R
 import com.xlollx.songport.data.ConfigBackup
 import com.xlollx.songport.data.EncryptedBackup
+import com.xlollx.songport.data.PickedFolders
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.platform.env
@@ -173,7 +174,7 @@ fun BackupScreen(onClose: () -> Unit) {
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            store.updateSettings { it.copy(backupFolder = uri.toString()) }
+            PickedFolders.changing(ctx) { store.updateSettings { it.copy(backupFolder = uri.toString()) } }
             Scheduler.applyBackup(ctx)
         }
     }
@@ -253,7 +254,7 @@ fun BackupScreen(onClose: () -> Unit) {
                 ) { pickFolder.launch(null) }
                 if (folder.isNotBlank()) {
                     PrefRow(Icons.Filled.LinkOff, stringResource(R.string.backup_folder_stop), null, enabled = !running, danger = true, chevron = false) {
-                        store.updateSettings { it.copy(backupFolder = "") }; Scheduler.applyBackup(ctx)
+                        PickedFolders.changing(ctx) { store.updateSettings { it.copy(backupFolder = "") } }; Scheduler.applyBackup(ctx)
                     }
                 }
             }

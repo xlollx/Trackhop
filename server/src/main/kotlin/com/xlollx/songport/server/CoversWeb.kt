@@ -94,6 +94,15 @@ internal fun Web.coverCard(p: MusicProvider, playlist: Playlist, back: String): 
 <form method="post" action="$back" enctype="multipart/form-data"><input type="hidden" name="action" value="coverimage"><label>Or an image of yours</label><input type="file" name="image" accept="image/*" required><p><button class="secondary">Use my image</button></p></form></details>"""
 }
 
+/** /playlists/{service}/{playlist}/picture.jpg: the playlist's own picture, as a file to keep (or to put on a service that takes none from an app). */
+internal fun Web.savePicture(r: Web.Req, p: MusicProvider, playlist: Playlist, back: String) {
+    val jpeg = runCatching { runBlocking { Covers.toSave(env, p, playlist.id) } }.getOrNull()
+        ?: return redirect(r.ex, "$back?err=${q("${playlist.name} has no picture that can be saved.")}")
+    val name = Covers.fileName(playlist.name)
+    r.ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"${name.replace(Regex("[^A-Za-z0-9._ ()-]"), "_")}\"; filename*=UTF-8''${q(name).replace("+", "%20")}")
+    sendBytes(r.ex, 200, jpeg, "image/jpeg")
+}
+
 /** /playlists/{service}/{playlist}/cover: several drawn covers to pick from (another seed each). */
 internal fun Web.coverChoices(r: Web.Req, p: MusicProvider, playlist: Playlist, back: String) {
     val from = r.query["from"]?.toIntOrNull()?.coerceAtLeast(0) ?: 0

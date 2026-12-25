@@ -1089,10 +1089,10 @@ leave the home-screen app and not come back to it.
   and on the Notifications page, with its page to stop it: it is never stopped by itself. Two run
   at a time, so the others would wait behind it.
 - **Backups** (*Tools › Backup & restore*) keep the last 5 versions of each playlist under **File
-  playlists**; older ones go by themselves. The backup folder, if you set one, keeps every version:
-  nothing is ever deleted there, so with daily backups and many playlists it grows over a year.
-  Delete there the old dated copies you no longer want (one that is still in File playlists is copied
-  again).
+  playlists**; older ones go by themselves. The backup folder, if you set one, keeps every version
+  unless you choose for how long (*How long to keep the copies in that folder*: for ever from the start,
+  or 30 days to a year). Then the older copies are deleted after each backup: only files Trackhop wrote,
+  never the newest copy of a playlist or of the set-up, and nothing else in the folder.
 - **After you restore a set-up**, Trackhop says what a file cannot bring and you choose again here:
   when the automatic backups run, the folders, and the playlists shared with other people, which need
   a new invite. The settings become the file's; the lists (blocklist, artists and venues you follow,
@@ -1359,6 +1359,8 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `POST /api/v1/syncs` | Make a sync; `"twoWay": true` also makes the reverse sync (marked ↔). An `"id"` of your own makes it safe to repeat: a sync with that id already there is answered as it is. |
 | `POST /api/v1/syncs/run-all` | Start every sync that is turned on. |
 | `POST /api/v1/syncs/stop-all` | Stop every sync: the ones at work (what is written stays) and the ones that wait for their place, which do not start and are "stopped" in the history, not failed. Answers how many, `{"stopped": 3}` (0 when nothing runs). The next run goes on as usual. |
+| `POST /api/v1/syncs/pause-all` | Pause every sync under way: the ones at work wait at their next step, the ones that wait for their place start paused. Answers how many (`paused`). A sync its schedule starts later is not held. |
+| `POST /api/v1/syncs/resume-all` | Let every paused sync go on. Answers how many (`resumed`). |
 | `POST /api/v1/syncs/run` | Start a group of syncs: those with a tag (`?tag=genre:metal`), wearing a label (`?label=`) or starred (`?favorite=true`), turned on. |
 | `GET /api/v1/tags` | The tag keys the syncs use, each with its values. |
 | `GET /api/v1/labels` | The labels: the ready colours and your own, each with its name and how many syncs wear it. |
@@ -1395,12 +1397,14 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/multi` | The multi syncs: each with its `source` (the playlist it starts from, or the first of those kept equal), its `targets` (the others: `syncId`, `service`, `playlist`, `count` after the last run, and `way`, what happens when you change something in it: `two_way`, it reaches all the others; `keep`, it stays only there; `exact`, it goes back like the others; while it runs, `phase`: `waiting`, `now`, `done`, `failed`), its timing, `running`, and `lastResult` added up (the targets' playlists only). `copyOnly`: the playlist it starts from is only read, never written. |
+| `GET /api/v1/multi` | The multi syncs: each with its `source` (the playlist it starts from, or the first of those kept equal), its `targets` (the others: `syncId`, `service`, `playlist`, `count` after the last run, and `way`, what happens when you change something in it: `two_way`, it reaches all the others; `keep`, it stays only there; `exact`, it goes back like the others; while it runs, `phase`: `waiting`, `now`, `done`, `failed`), its timing, `running`, `paused` (that run, held by a pause; its schedule is `enabled`), and `lastResult` added up (the targets' playlists only). `copyOnly`: the playlist it starts from is only read, never written. |
 | `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?, "confirm"?}`. With every `way` `two_way` the playlists are kept equal; with none the others copy from the source, which is only read, so it may be someone else's playlist. `two_way` on a playlist that cannot be kept equal (not yours, a service that never removes…), or with such a source, is a 400 with the reason. With `"confirm": true` the songs that only a playlist made an exact copy has may be removed; without it they are kept, and that target says `"unconfirmed": true`. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
 | `GET /api/v1/multi/{multi}` | One multi sync, as in the list. |
 | `DELETE /api/v1/multi/{multi}` | Delete a multi sync and its syncs; every playlist stays as it is. |
 | `POST /api/v1/multi/{multi}/run` | Sync now, as one run: the changes of the playlists that update the others first, then every playlist gets them, up to three at once, never two on one service. |
 | `POST /api/v1/multi/{multi}/stop` | Stop its run whole: the playlists at work stop (what is written stays), the ones that wait do not start and are "stopped" in the history, not failed. The next run goes on as usual. `POST /api/v1/syncs/{sync}/stop` stops one of its syncs only. |
+| `POST /api/v1/multi/{multi}/pause` | Pause its run whole: the playlists at work wait at their next step, the ones that come after start paused (`paused` is `true` in its answer). 409 when it is not running. |
+| `POST /api/v1/multi/{multi}/resume` | Let a paused run go on, whole. 409 when it is not running. |
 | `POST /api/v1/multi/{multi}/targets` | Add a playlist: `{"service", "playlist"?, "way"?, "confirm"?}`; `confirm` as above. |
 | `PATCH /api/v1/multi/{multi}/targets/{target}` | Change what a playlist does, `{"way": "exact"}` (with `"confirm": true`, also for one that is an exact copy already, the songs only it has may go), or make it the source, the one the sync starts from, `{"source": true}` (the old one stays, `two_way`; with `"copyOnly": true` too, it only receives from then on, or leaves the multi sync where nothing can be written to it). What the playlist cannot do is a 400 with the reason. `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a playlist from the multi sync; the playlist stays as it is. |
@@ -1450,6 +1454,8 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/services/{service}/channels` | YouTube Music (web): read and write as this profile from now on: `{"id": "<profile id>"}`, `""` for the account's own channel. |
 | `PUT /api/v1/services/{service}/address` | A personal server's second address, for away from home: `{"away": "https://…"}`, or `null` to take it away. |
 | `PUT /api/v1/services/{service}/headers` | A personal server's extra HTTP headers, for a server behind an authenticating proxy: `{"headers": "Name: value\nName: value"}`, or `null` to take them away. The answer lists their names (`extraHeaders`), never their values. |
+| `POST /api/v1/plex/{account}/signin` | Sign in with Plex: answers the `url` to open and approve, and `signin`, the id to ask with (`account` is `plex`, or `plex@2`). `{"headers"}` for a server behind a proxy that asks for them. |
+| `POST /api/v1/plex/{account}/signin/{signin}` | Whether it was approved: `state` is `waiting`, `pick` (several `servers`: send `{"machine"}`) or `connected`. |
 | `GET /api/v1/plex/{account}/search` | Plex: songs of the library by title (`?q=`), to pick one for the calls below. |
 | `GET /api/v1/plex/{account}/sounds-like` | Plex: songs that sound like one (`?track=`), from the server's sonic analysis (Plex Pass). |
 | `GET /api/v1/plex/{account}/sonic-adventure` | Plex: a journey from one song to another through songs that sound alike (`?from=&to=`). |
@@ -1464,6 +1470,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `GET /api/v1/releases` | New releases: the albums, EPs and singles the artists of a playlist released lately (Deezer and MusicBrainz, no account). `?service=spotify&playlist=<id>` (or `playlist=spotify:<id>`), `days=30` (1 to 365), `upcoming=true` adds what is announced, `artists=50` (up to 100), `tracks=true` adds the songs. Each artist is cached a day; a first search takes about a second per artist. The answer's `source` is the source of a weekly "New releases" sync: `POST /api/v1/syncs` with it, `"schedule": "weekly"`, `"changes": "archive"`. |
 | `POST /api/v1/wanted/file-playlist` | Saves the same list (`{"name": "Not found on Spotify", "scope": "all", "on": "spotify"}`, plus `sync`, `service`, `since`) as a new File playlist, to sync on to any service. |
 | `POST /api/v1/wanted/got` | Tick entries as got (`{"ids": ["…"]}`; `"got": false` puts them back). |
+| `POST /api/v1/wanted/rescan` | For the entries ticked as got: your server (Navidrome and the other Subsonic servers, Jellyfin, Emby, Plex) reads its files again, then the syncs that missed them run. Answers a `task`. |
 | `POST /api/v1/wanted/import` | The app's own missing list (`{"tracks": [{"title", "artists", "album"?, "durationMs"?, "isrc"?}], "device"?}`, up to 5000 tracks, 2 MB): joins the list, tagged `app`; each send replaces that device's previous one. |
 | `POST /api/v1/wanted/lidarr/send` | Preview: send to Lidarr, your own (off until `lidarrUrl` and `lidarrApiKey` are saved: `PATCH /api/v1/settings`, or the page): each song of the list is looked up on MusicBrainz and Lidarr is told to look for the single or album that holds it, nothing else (`{"dryRun"?: true, "research"?: true, "sync"?: "name or id"}`). An artist Lidarr does not have is added with none of its albums; an artist it has is left as it is; only that album is monitored and searched, once. `dryRun` lists what would be sent and changes nothing (Lidarr is not called). Answers `counts`, one entry per `songs` (`status`: `planned`, `monitored`, `already`, `unavailable`, `unmatched`, `deferred`, `failed`, with the `album` chosen), `addedArtists`, `errors` and `notes`. A call asks MusicBrainz for about 45 seconds at most: what is left says `deferred`, and the same call again goes on. `409` when Lidarr is not set up. |
 | `POST /api/v1/wanted/lidarr/test` | Preview: tests the connection to Lidarr: the saved address and key, or `{"url", "apiKey"}` given (a saved key is only ever sent to the address it was saved with, so another address needs its own key). Answers `ok` with Lidarr's `version`, the `qualityProfile`, `metadataProfile` (and `metadataAllowsSingles`) and `rootFolder` a new artist would get, or `ok: false` with `error` (an address that redirects says where it leads: redirects are never followed). `400` for an address that is not `http://` or `https://`. |
@@ -1494,6 +1501,8 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/venues` | Follow a venue, as the search found it: `{"id", "name", "city"?, "country"?}`. |
 | `DELETE /api/v1/venues/{venue}` | Stop following a venue. |
 | `GET /api/v1/diary` | Your concert diary from setlist.fm (a key needed): `?user=` your setlist.fm user name (kept), `refresh=true` reads it again. `concerts`, `artists`, `venues`, `topArtist` and the `setlists`, the latest first. |
+| `POST /api/v1/diary` | Adds the concerts of a CSV file of yours (`{"csv": "date,artist,venue,city\n…"}`, a column for the date and one for the artist needed): with setlist.fm's or alone, without its key. Answers `added`, `known`, `skipped`. |
+| `DELETE /api/v1/diary` | Takes the concerts that came from files out of the diary; setlist.fm's stay. |
 | `GET /api/v1/tools/nolyrics` | Synced lyrics: the songs on a Navidrome (or other Subsonic), Jellyfin, Emby, Plex or Lyrion server without lyrics, with their file's `path` where the server reports it (`?service=subsonic`; not needed when only one is connected). `support` is `api` (Jellyfin), `files` (`.lrc`/`.txt` next to the music) or `report` (Lyrion); `canAdd` says whether lyrics can be added from here. Read only. |
 | `POST /api/v1/tools/nolyrics/lookup` | Looks the songs without lyrics up on LRCLIB, about one a second: `?limit=25&offset=0` (`next` gives the following batch). Each is `synced`, `plain`, `none` or `error`. Writes nothing. |
 | `POST /api/v1/tools/nolyrics/save` | Adds what the last lookup found: through Jellyfin's API, or as new `.lrc`/`.txt` files in the music folder set on the page. Songs with lyrics by now are kept as they are; nothing is replaced or deleted. |
@@ -1515,16 +1524,12 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `GET /api/v1/hopback/libraries/{service}` | What a music service's library offers a Hopback: its liked songs (`liked`, or null) and the playlists you made there (`playlists`: `id`, `name`, `tracks`, -1 when not told), and `max`, the lists read at most. |
 | `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. |
 | `GET /api/v1/hopback/{hopback}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
-| `GET /api/v1/wrapped` | **Deprecated**: `GET /api/v1/hopback` under its old name (there its list also comes as `wrapped`). Kept for one release: use `/hopback`. |
-| `POST /api/v1/wrapped` | **Deprecated**: `POST /api/v1/hopback` under its old name. Kept for one release. |
-| `GET /api/v1/wrapped/{wrapped}` | **Deprecated**: `GET /api/v1/hopback/{hopback}` under its old name. Kept for one release. |
-| `GET /api/v1/wrapped/{wrapped}/card` | **Deprecated**: `GET /api/v1/hopback/{hopback}/card` under its old name. Kept for one release. |
 | `GET /api/v1/poster` | A playlist poster's contents: `?service=spotify&playlist=<id or name>&layout=classic` (`minimal`, `bold`). The songs it lists, those you play most first (from the playlist's own server, else the first listening service connected; `fromPlays` marks them), the `lineup` of its most present artists, the `palette` from its cover (`ground`, `groundEnd`, `ink`, `accent`), its header, a `note` on where the plays came from and `coverPrompt`, the words for an image AI. The page draws the poster: **Tools › Playlist poster**. |
 | `GET /api/v1/followed` | The artists you follow, what each is checked for (`releases`, `concerts`, `merch`, `records`) and whether `muted`; whether the look runs on a schedule (`enabled`, `every` day or week), the concerts' `country`, how many notification `channels` take the news, and the `latest` news. |
 | `PATCH /api/v1/followed` | Turn the scheduled look on or off, every day or week: `{"enabled": true, "every": "week"}`. |
 | `POST /api/v1/listens` | Mark as listened: an album (`album`, a Deezer album id, with `albumTitle` and `albumArtist`), a playlist (`service`, `playlist`) or a list (`text`) sent to Last.fm and ListenBrainz (`lastfm`, `listenbrainz`; both connected ones by default) as listens, one song after the other, ending at `at` (`2026-11-24T21:00` or epoch ms; now by default; starting then with `"finished": false`). Last.fm takes the last 14 days only. |
 | `GET /api/v1/tools/lifetime` | All-time stats, as last read from your service's export of your listening history: `sources`, `from`, `to`, `plays`, `ms`, `timed`, `artists`, `tracks`, `clock`, `topArtists`, `topTracks`, `years`; `null` when none was read. |
-| `PUT /api/v1/tools/lifetime` | Read an export of your listening history (Spotify's extended streaming history, YouTube's Takeout, Deezer's export: the `.zip`, a `.json` or the `.xlsx`) sent as the body; only the sums are kept. |
+| `PUT /api/v1/tools/lifetime` | Read an export of your listening history (Spotify's extended streaming history, YouTube's Takeout, Deezer's export, Apple Music's Play Activity: the `.zip`, a `.json`, the `.xlsx` or the `.csv`) sent as the body; only the sums are kept. |
 | `DELETE /api/v1/tools/lifetime` | Forget the all-time stats. |
 | `POST /api/v1/followed` | Follow an artist: `{"name": "Muse", "merch": false}` (your defaults for what is left out). |
 | `PATCH /api/v1/followed/{artist}` | Mute an artist (still followed, nothing said) or turn it on again, or change what it is checked for: `{"muted": true}`, `{"records": false}`. |
@@ -1604,14 +1609,14 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Updates**
 
 | Call | What it does |
 |---|---|
 | `GET /api/v1/updates` | Whether a new version is out and whether [one click](#update-with-one-click) can install it (the admin's): `version`, `docker` (this server runs in Docker), `check` (the twice-a-day check is on), `checkedAt`, `latest` and `url` (null when there is none), `updatedBy`, and `updater`: `url`, `tokenSet` (the token is never given back), `ready` (one click can update) and `askedAt`. |
-| `PUT /api/v1/updates/updater` | Set the updater you run beside Trackhop (Docker only): body `{"url": "http://trackhop-updater:8080", "token": "…"}`; a token left out keeps the one saved. Answers as `GET /api/v1/updates`. |
+| `PUT /api/v1/updates/updater` | Set the updater you run beside Trackhop (Docker only): body `{"url": "http://trackhop-updater:8080", "token": "…"}`; a token left out keeps the one saved, for the same address only: another address wants the token again (400). Answers as `GET /api/v1/updates`. |
 | `DELETE /api/v1/updates/updater` | Forget the updater's address and token. |
 | `POST /api/v1/updates/now` | Ask the updater to update Trackhop now (Docker only): 202 as soon as it has taken the request, and Trackhop restarts in a moment. 409: this is not Docker, no updater is set up, or it is busy; 502: it cannot be reached, refuses the token or has no update call; 504: it did not answer in time. |
 

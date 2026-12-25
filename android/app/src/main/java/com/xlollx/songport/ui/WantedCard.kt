@@ -44,8 +44,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
+import com.xlollx.songport.data.PickedFolders
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
+import com.xlollx.songport.sync.AppTasks
 import com.xlollx.songport.sync.BackupExport
 import com.xlollx.songport.sync.Wanted
 import com.xlollx.songport.sync.WantedBuy
@@ -160,6 +162,7 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
             if (saver.working == Wanted.Format.LIDARR) Text(stringResource(R.string.tools_wanted_lidarr_working), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))
             WantedWhereSection(open, sending, snackbar, onSendNow = { sendToServer() }, onLink = { linkOpen = true })
+            WantedRescan(data, snackbar)
             val locale = remember { java.util.Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) } }
             val shown = list.take(SHOWN)
             if (byAlbum) Wanted.albums(shown).forEach { a ->
@@ -176,6 +179,31 @@ fun WantedCard(snackbar: SnackbarHostState, onlySync: String? = null, onAllSyncs
             } else shown.forEach { w -> WantedRow(w, withAlbum = true, locale = locale) { got -> mark(listOf(w.id), got) } }
             if (list.size > SHOWN) Text(stringResource(R.string.preview_more, list.size - SHOWN), style = MaterialTheme.typography.bodySmall)
         }
+    }
+}
+
+/**
+ * "Read my library again and complete the playlists" ([LibraryRescan]): there once a song missing on a server that can be
+ * asked is ticked as got. The run is the app's ([AppTasks.rescan]): it goes on when the page is left.
+ */
+@Composable
+private fun WantedRescan(data: com.xlollx.songport.data.StoreData, snackbar: SnackbarHostState) {
+    val ctx = LocalContext.current
+    val plan = remember(data) { com.xlollx.songport.sync.LibraryRescan.plan(data) }
+    val running by AppTasks.rescan.running.collectAsState()
+    val now by AppTasks.rescanning.collectAsState()
+    val done by AppTasks.rescan.finished.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(done) {
+        val r = done ?: return@LaunchedEffect
+        AppTasks.rescan.finished.value = null
+        snackbar.showSnackbar(r.getOrElse { it.userMessage(ctx) }, duration = androidx.compose.material3.SnackbarDuration.Long)
+    }
+    if (plan == null && !running) return
+    Spacer(Modifier.height(10.dp))
+    if (running) Text(now, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("wanted_rescanning"))
+    else {
+        Text(stringResource(R.string.wanted_rescan_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.material3.OutlinedButton(onClick = { AppTasks.rescan(ctx, plan!!) }, modifier = Modifier.testTag("wanted_rescan")) { Text(stringResource(R.string.wanted_rescan_button)) }
     }
 }
 
@@ -309,7 +337,7 @@ internal fun WantedFolderSection() {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            store.updateSettings { it.copy(wantedFolder = uri.toString()) }
+            PickedFolders.changing(ctx) { store.updateSettings { it.copy(wantedFolder = uri.toString()) } }
             rewrite()
         }
     }
@@ -345,7 +373,7 @@ internal fun WantedFolderSection() {
                 Text(stringResource(R.string.wanted_folder_per_sync), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Switch(checked = s.wantedFolderPerSync, onCheckedChange = { on -> store.updateSettings { it.copy(wantedFolderPerSync = on) }; rewrite() })
             }
-            TextButton(onClick = { store.updateSettings { it.copy(wantedFolder = "") } }) { Text(stringResource(R.string.wanted_folder_stop)) }
+            TextButton(onClick = { PickedFolders.changing(ctx) { store.updateSettings { it.copy(wantedFolder = "") } } }) { Text(stringResource(R.string.wanted_folder_stop)) }
         }
     }
 }

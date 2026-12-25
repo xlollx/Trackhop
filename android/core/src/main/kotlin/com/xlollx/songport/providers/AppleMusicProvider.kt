@@ -207,10 +207,14 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
                 }
                 null -> {}
             }
-            // An Apple ID without an Apple Music subscription: 403 from the public API, or a 400 saying
-            // "User's subscription tier does not have access to privilege: CloudLibrary" from the player's.
-            if (needsUser && (resp.code == 403 || detail.contains("subscription tier", ignoreCase = true) || detail.contains("CloudLibrary")))
+            // An Apple ID without an Apple Music subscription: said in so many words ("User's subscription tier
+            // does not have access to privilege: CloudLibrary", a 400 from the player's own API).
+            if (needsUser && (detail.contains("subscription", ignoreCase = true) || detail.contains("CloudLibrary")))
                 throw ProviderException(ctx.text("apple_subscription_needed", displayName, detail))
+            // Any other 403 is "an issue with the media user token" (Apple's own words for it): a sign-in that
+            // expired or was revoked, more often than an account without the subscription. Kept until signed in again.
+            if (needsUser && resp.code == 403)
+                throw ProviderException(ctx.text("apple_signin_refused", displayName, detail), code = 403)
             throw ProviderException("$displayName API ${resp.code}: $detail")
         }
         if (resp.body.isBlank()) return kotlinx.serialization.json.JsonNull

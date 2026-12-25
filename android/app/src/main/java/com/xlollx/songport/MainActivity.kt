@@ -313,6 +313,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.xlollx.songport.auth.AuthFlow.onAppResumed(this)
+        com.xlollx.songport.sync.Unopened.opened(this)
         if (begun.value) listenToRadios()
         // Which services are signed in, read once in the background for the editors (a sign-in may have just happened elsewhere).
         com.xlollx.songport.ui.Connections.refreshAsync(com.xlollx.songport.platform.AndroidEnv.of(this)) { slow ->
@@ -998,6 +999,7 @@ private fun MainScreen(
             onTour = { store.updateSettings { it.copy(onboardingDone = true, whatsNewSeen = newest) }; com.xlollx.songport.ui.Tour.start() },
             // The welcome ends on the choice of the first service, the sheet "New sync" opens with nothing connected.
             onConnect = { store.updateSettings { it.copy(onboardingDone = true, whatsNewSeen = newest) }; tab = MainActivity.TAB_SYNCS; firstSheet = true },
+            onRestore = { store.updateSettings { it.copy(onboardingDone = true, whatsNewSeen = newest) }; tab = MainActivity.TAB_SETTINGS; backupOpen = true },
         )
         return
     }

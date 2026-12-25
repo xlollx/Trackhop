@@ -134,7 +134,7 @@ class AmazonSkillClient(private val at: AmazonHost) {
                 .header("Accept-Language", "en-US,en;q=0.9")
                 .saying(at.identity)
                 .build()
-            val (code, text) = exchange(req)
+            val (code, text) = exchange(req, once = method == CREATE)
             if (code == 401 || code == 403) {
                 BridgeNet.log("amazon", "skill API: $code on $method (sent ${headers.keys.sorted().joinToString(",")}); " +
                     if (renew) "again with the player's fresh credentials" else "running the player for fresh credentials")
@@ -146,14 +146,14 @@ class AmazonSkillClient(private val at: AmazonHost) {
         }
     }
 
-    /** One HTTP exchange, retried on transport errors (a phone switching networks). */
-    private fun exchange(req: Request): Pair<Int, String> {
+    /** One HTTP exchange, retried on transport errors (a phone switching networks); one that must not arrive twice ([once]) only when it never left. */
+    private fun exchange(req: Request, once: Boolean): Pair<Int, String> {
         var attempt = 0
         while (true) {
             try {
-                http.newCall(req).execute().use { resp -> return resp.code to (resp.body?.string() ?: "") }
+                http.newCall(if (once) req.once() else req).execute().use { resp -> return resp.code to (resp.body?.string() ?: "") }
             } catch (e: java.io.IOException) {
-                if (attempt >= 2) throw BridgeException("Amazon Music unreachable: ${NetWords.of(e)}", e)
+                if (attempt >= 2 || once && !neverSent(e)) throw BridgeException("Amazon Music unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(if (attempt == 0) 2_000 else 5_000)
                 attempt++
             }
@@ -217,7 +217,13 @@ class AmazonSkillClient(private val at: AmazonHost) {
      */
     fun createPlaylist(name: String): PlaylistDto {
         val existing = runCatching { libraryPlaylists().map { it.id }.toSet() }.getOrNull()
-        val j = call("createPlaylist", mapOf("playlistInfo" to playlistInfo(name, "/my/playlists")), "https://${domain()}/my/playlists")
+        val j = try {
+            call(CREATE, mapOf("playlistInfo" to playlistInfo(name, "/my/playlists")), "https://${domain()}/my/playlists")
+        } catch (e: BridgeException) {
+            // The answer was lost on the way: the playlist may be there. Looked for, never asked for a second time.
+            if (existing == null || !lostAnswer(e)) throw e
+            return runCatching { libraryPlaylists() }.getOrNull()?.firstOrNull { it.name == name && it.id !in existing }?.let { PlaylistDto(it.id, name, 0) } ?: throw e
+        }
         topLevelError(j)?.let { throw BridgeException("Amazon Music did not create the playlist: $it") }
         createdId(j)?.let { return PlaylistDto(it, name, 0) }
         val again = libraryPlaylists().firstOrNull { it.name == name && (existing == null || it.id !in existing) }
@@ -306,6 +312,8 @@ class AmazonSkillClient(private val at: AmazonHost) {
     }
 
     companion object {
+        private const val CREATE = "createPlaylist"
+
         /** The player's skill hosts: one per Amazon region (the Dutch account's player uses eu.). */
         val SKILL_HOST = Regex("""^(na|eu|fe)\.web\.skill\.music\.a2z\.com$""")
         fun isSkillHost(host: String?): Boolean = host != null && SKILL_HOST.matches(host.lowercase())
@@ -560,6 +568,8 @@ object AmazonRoute {
             try {
                 return skill(AmazonSkillClient(host))
             } catch (e: BridgeException) {
+                // The network's failure, not this API's: what was asked may be done, and is not asked again on the other.
+                if (lostAnswer(e)) throw e
                 // Running the player again showed it on GraphQL: the account moved, so does the call.
                 if (host.api() != SKILL) return gql(AmazonClient(host))
                 // A player once seen on GraphQL too: GraphQL is tried, and kept if it answers.

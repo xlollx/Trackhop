@@ -64,7 +64,7 @@ jobs:
     env:
       CHANNELS_TOKEN: ${{ secrets.CHANNELS_TOKEN }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           # main takes pushes only through a pull request or from the ruleset's bypass list, where
@@ -136,7 +136,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Diffs
         run: |

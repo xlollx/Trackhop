@@ -265,6 +265,11 @@ class Web(
         if (password == null && localHosts == null && account == null && !localName(ex.requestHeaders.getFirst("Host"), extraHosts)) {
             return send(ex, 403, "Unknown host. Without SONGPORT_PASSWORD, Trackhop answers only to an IP address, localhost or a local name: set SONGPORT_PASSWORD, or add this name to SONGPORT_HOSTS.", "text/plain")
         }
+        // After too many wrong passwords not even the right one is looked at for a while: said, and for how long.
+        passwordWaitMs(ex).takeIf { it > 0 }?.let { wait ->
+            ex.responseHeaders.set("Retry-After", ((wait + 999) / 1000).toString())
+            return sendSignInEnded(ex, "Too many wrong passwords: wait ${MultiUser.waitText(wait)}", "Then try again. Until then not even the right password works.", "/", "Try again", 429)
+        }
         if (!authorized(ex)) {
             ex.responseHeaders.add("WWW-Authenticate", "Basic realm=\"Trackhop\", charset=\"UTF-8\"")
             return sendSignInEnded(ex, "Password required", "Trackhop did not get your password. Try again: your browser asks for it. If no password box appears (an app on the home screen may not show one), open Trackhop's address in your browser instead.", "/", "Try again")
@@ -335,6 +340,13 @@ class Web(
 
     /** Wrong passwords, per client and account, with a wait that grows (LoginLimit.kt, #17). */
     private val failures = LoginLimit()
+
+    /** How long the password that came with this request is not looked at, right or wrong; 0 when none came. */
+    private fun passwordWaitMs(ex: HttpExchange): Long {
+        val pw = password ?: return 0
+        if (ex.requestHeaders.getFirst("Authorization")?.startsWith("Basic ") != true) return 0
+        return failures.waitMs(KnownBrowser.client(ex, pw, user.orEmpty()), user.orEmpty())
+    }
 
     private fun authorized(ex: HttpExchange): Boolean {
         val pw = password ?: return true
@@ -487,7 +499,7 @@ class Web(
         val listedCount = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).size
         body.append(
             """<div class="hero"><h2>Your playlists, everywhere</h2><p class="muted">${listedCount} ${if (listedCount == 1) "sync" else "syncs"} · ${connected.size} ${if (connected.size == 1) "service" else "services"}${if (lastRun > 0) " · last sync ${Html.date(lastRun)}" else ""}</p>
-<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) "Syncing…" else "Sync all now") else ""}${if (runner.underWay().isNotEmpty()) " " + Html.postButton("/syncs/stop-all", "Stop all", "secondary") else ""} <a class="hero-link" href="/tools/stats">Your numbers ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">To fix ($it) ›</a>""" } ?: ""}</div></div>""",
+<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) "Syncing…" else "Sync all now") else ""}${allButtons()} <a class="hero-link" href="/tools/stats">Your numbers ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">To fix ($it) ›</a>""" } ?: ""}</div></div>""",
         )
         if (connected.size < 1) {
             body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
@@ -700,11 +712,12 @@ ${choice("archive", "Keep every track (archive): nothing is ever removed, only n
     /**
      * Two-way on a sync's form, as the app's editor: the tick makes (or deletes) the "↔" half, and
      * removals can travel too. The "↔" half is unpaired from the other sync's page: here it only
-     * says whose half it is. Nothing for a sync that cannot be two-way; [job] null for a new one.
+     * says whose half it is. Nothing for a sync that cannot be two-way; [job] null for a new one,
+     * whose form, shown again after a refusal, has the two boxes as they were [ticked].
      */
-    internal fun pairFields(job: SyncJob?): String {
+    internal fun pairFields(job: SyncJob?, ticked: Pair<Boolean, Boolean>? = null): String {
         val other = job?.linkedJobId?.let { env.store.job(it) }
-        val removals = """<label class="check"><input type="checkbox" name="twoWayRemovals"${if (other != null && job.twoWayRemovals && other.twoWayRemovals) " checked" else ""}> ${if (other != null) "Two-way with ${h(other.name)}: removals" else "With two-way: removals"} too. A track you remove on one side is removed on the other. Starts after the next run</label>"""
+        val removals = """<label class="check"><input type="checkbox" name="twoWayRemovals"${if (other != null && job.twoWayRemovals && other.twoWayRemovals || ticked?.second == true) " checked" else ""}> ${if (other != null) "Two-way with ${h(other.name)}: removals" else "With two-way: removals"} too. A track you remove on one side is removed on the other. Starts after the next run</label>"""
         if (job != null && other != null && twinOriginal(job) != null) {
             return """
 <p class="muted">The ↔ half of the two-way sync <a href="/syncs/${q(other.id)}">${h(other.name)}</a>: it follows that sync's settings, and two-way is turned off there.</p>
@@ -713,7 +726,7 @@ $removals"""
         if (job != null && other == null) twoWayProblem(job, listed = false)?.let { return if (job.radio != null || job.shazam) "" else """
 <p class="muted">${h(it)}</p>""" }
         return """
-<input type="hidden" name="pair" value="1"><label class="check"><input type="checkbox" name="twoWay"${if (other != null) " checked" else ""}> Two-way: also ${if (other != null) "keeps" else "creates"} the reverse sync (marked ↔), so tracks added on either side reach the other.${if (other != null) " Unticked, the reverse sync is deleted (the playlists stay as they are)" else " For two existing playlists of yours"}</label>
+<input type="hidden" name="pair" value="1"><label class="check"><input type="checkbox" name="twoWay"${if (other != null || ticked?.first == true) " checked" else ""}> Two-way: also ${if (other != null) "keeps" else "creates"} the reverse sync (marked ↔), so tracks added on either side reach the other.${if (other != null) " Unticked, the reverse sync is deleted (the playlists stay as they are)" else " For two existing playlists of yours"}</label>
 $removals"""
     }
 
@@ -726,10 +739,30 @@ $removals"""
 <input type="hidden" name="ratings" value="1"><label class="check"><input type="checkbox" name="copyRatings"${if (job?.copyRatings == true) " checked" else ""}> Copy star ratings <span class="muted">(songs and albums rated in iTunes)</span></label>
 <label class="check"><input type="checkbox" name="copyComputedRatings"${if (job?.copyComputedRatings == true) " checked" else ""}> Copy album-derived stars too <span class="muted">(with the one above: a song you never rated takes the stars iTunes shows hollow, from its album)</span></label>"""
 
-    /** "Copy the cover" on a sync's form, where the target takes a cover ([com.xlollx.songport.Features.coversOn]); nothing otherwise. */
+    /** On the home page while syncs run: Pause all (or Resume all, or both when only some wait) and Stop all. */
+    private fun allButtons(): String {
+        val all = runner.underWay().size
+        if (all == 0) return ""
+        val paused = runner.pausedNow()
+        return (if (paused < all) " " + Html.postButton("/syncs/pause-all", "Pause all", "secondary") else "") +
+            (if (paused > 0) " " + Html.postButton("/syncs/resume-all", "Resume all", "secondary") else "") +
+            " " + Html.postButton("/syncs/stop-all", "Stop all", "secondary")
+    }
+
+    /**
+     * "Copy the cover" on a sync's form, where the target takes a cover ([com.xlollx.songport.Features.coversOn]); elsewhere, for a sync that
+     * is there already, a line that says so, with the source's picture to save (#32).
+     */
     internal fun coverField(job: SyncJob?, dst: MusicProvider?): String =
-        if (dst == null || !com.xlollx.songport.Features.coversOn(dst)) "" else
+        if (dst == null) "" else if (!com.xlollx.songport.Features.coversOn(dst)) pictureToSave(job, dst) else
             """<input type="hidden" name="cover" value="1"><label class="check"><input type="checkbox" name="copyCover"${if (job?.copyCover != false) " checked" else ""}> Copy the cover <span class="muted">(the source's picture goes to the target)</span></label>"""
+
+    private fun pictureToSave(job: SyncJob?, dst: MusicProvider): String {
+        val list = job?.source?.playlistId?.takeIf { it.isNotEmpty() && !MusicProvider.isLibrary(it) } ?: return ""
+        val src = Providers.byId(job.source.provider)?.takeIf { !it.linkOnly && (!it.requiresAuth || it.isConnected(env)) } ?: return ""
+        if (dst.canSetCover || dst.serviceId == com.xlollx.songport.providers.LocalFilesProvider.serviceId || job.target.playlistId?.let(MusicProvider::isLibrary) == true) return ""
+        return """<p class="muted">Trackhop cannot put the playlist's picture on ${h(dst.label(env))}. <a href="/playlists/${q(src.id)}/${q(list)}/picture.jpg">Save the picture</a> and add it there yourself, if ${h(dst.label(env))} lets you.</p>"""
+    }
 
     internal fun withCover(job: SyncJob, r: Req): SyncJob =
         if (r.form["cover"] == "1") job.copy(copyCover = r.form["copyCover"] == "on") else job
@@ -1185,7 +1218,7 @@ $removals"""
                 // A sign-in that failed, or one that ended: the form as it was, without the secrets.
                 val again = signInDrafts.take(r.query["again"], p.id)
                 // Plex: "Sign in with Plex" first, the pasted token (and the address) below, for those who prefer it.
-                if (p is PlexProvider) body.append(plexSignInCard(p)).append("""<details class="card"${if (again.url.isEmpty()) "" else " open"}><summary>${h(env.text("plex_token_instead"))}</summary>""")
+                if (p is PlexProvider) body.append(plexSignInCard(p, again)).append("""<details class="card"${if (again.url.isEmpty()) "" else " open"}><summary>${h(env.text("plex_token_instead"))}</summary>""")
                 body.append("""<form method="post" action="/connectors/${q(p.id)}/connect" class="card">""")
                 body.append("""<p class="muted">${h(env.text(f.hintName))}</p>""")
                 if (f.needsUrl) body.append("""<label>${h(env.text("login_url"))}</label><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="${h(again.url)}" name="url" required>""")
@@ -1521,6 +1554,8 @@ if (location.hash.length > 1) {
                 redirect(r.ex, "/")
             }
             rest == listOf("stop-all") -> { if (r.method == "POST") runner.stopAll(); redirect(r.ex, "/") }
+            rest == listOf("pause-all") -> { if (r.method == "POST") runner.pauseAll(); redirect(r.ex, "/") }
+            rest == listOf("resume-all") -> { if (r.method == "POST") runner.resumeAll(); redirect(r.ex, "/") }
             // The home page's Select: several syncs run, turned on or off, or deleted at once (BulkSyncs.kt).
             rest == listOf("bulk") -> if (r.method == "POST") bulkSyncs(r) else redirect(r.ex, "/?select=1")
             rest.isEmpty() && r.method == "POST" -> createSync(r)
@@ -1673,21 +1708,32 @@ if (location.hash.length > 1) {
 <div class="card err"><p><b>${h(env.text("synology_write_warning_title"))}</b></p><p>${h(env.text("synology_write_warning_body"))}</p>
 <label class="check"><input type="checkbox" name="synologyAck"${if (optional) "" else " required"}${if (acked) " checked" else ""}> ${h(env.text("synology_write_understand"))}</label></div>"""
 
-    private fun newSync(r: Req) {
+    /** A new sync's form that was refused: shown again as it was sent, with why, so nothing has to be chosen twice. */
+    private class Refused(val form: Map<String, String>, val why: String)
+
+    /** What the [refused] form asked for, as a sync: for the fields that show a sync's choices. Never saved. */
+    private fun asked(r: Req, src: MusicProvider, dst: MusicProvider): SyncJob = SyncJob(
+        id = "", name = r.form["name"].orEmpty(),
+        source = PlaylistRef(src.id, r.form["srcPlaylist"].orEmpty(), ""), target = PlaylistRef(dst.id, r.form["dstPlaylist"].orEmpty().ifBlank { null }, ""),
+        schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
+    ).let { withMatching(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r.form) }
+
+    private fun newSync(r: Req, refused: Refused? = null) {
         val connected = Providers.connectors().filter(::usable).filter { !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) || env.may(Permissions.RADIO) }
-        val src = r.query["src"]?.let { Providers.byId(it) }
+        val sent = refused?.form.orEmpty()
+        val src = (sent["src"] ?: r.query["src"])?.let { Providers.byId(it) }
         // Link-only sources need nothing added or connected: they are always offered as a source, and so
         // are the File playlists (Tools › File playlists works without adding File to the services: #138)
         // and the source a page sent here with ("Send to a service").
         val list = (connected + Providers.services().filter { it.opensPublicLinks || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered())
             .distinctBy { it.id }
-        val dst = r.query["dst"]?.let { Providers.byId(it) }
+        val dst = (sent["dst"] ?: r.query["dst"])?.let { Providers.byId(it) }
         // A radio station or Shazam as the source: their own page, with the station or Shazam's playlist chosen.
         if (src != null && dst != null && com.xlollx.songport.sync.RadioConnectors.isRadio(src.id)) return redirect(r.ex, "/syncs/radio?connector=${q(src.id)}&dst=${q(dst.id)}")
         if (src != null && dst != null && src.id == com.xlollx.songport.sync.RadioConnectors.SHAZAM) return redirect(r.ex, "/syncs/shazam?dst=${q(dst.id)}")
         // "Send to a service" from a File playlist: that file is the source, chosen beforehand.
-        val srcPlaylist = r.query["srcPlaylist"].orEmpty()
-        val body = StringBuilder(notice(r))
+        val srcPlaylist = sent["srcPlaylist"] ?: r.query["srcPlaylist"].orEmpty()
+        val body = StringBuilder(refused?.let { """<div class="card err">${h(it.why)}</div>""" } ?: notice(r))
         // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
         val targets = list.filter { it.canWrite && usable(it) && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
         // Playlists that came from a file are a source of their own, with nothing connected too.
@@ -1723,47 +1769,49 @@ ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == Schedule.DAILY) " selected" else ""}>${h(scheduleName(it))}</option>""" }
         // A web plugin that opens links takes one pasted here too, and so does SoundCloud beside the account's own.
         val alsoLinks = src.opensPublicLinks || Providers.plugins()?.readsLinks(src.id) == true
+        val was = refused?.let { asked(r, src, dst) }
         body.append(
             """<form method="post" action="/syncs" class="card">
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
-${if (onlyLinks) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}">"""
-            else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist"${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink">""" else ""}"""}
-<label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
-<label>Name of the sync (optional)</label><input type="text" name="name">
-${timingFields(null)}
-${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${pairFields(null)}${matchingFields(null)}
+${if (onlyLinks) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}" value="${h(sent["srcLink"].orEmpty())}">"""
+            else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist"${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink" value="${h(sent["srcLink"].orEmpty())}">""" else ""}"""}
+<label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()), sent["dstPlaylist"].orEmpty())}</select>${synologyField(dst, acked = sent["synologyAck"] == "on")}
+<label>Name of the sync (optional)</label><input type="text" name="name" value="${h(sent["name"].orEmpty())}">
+${timingFields(was)}
+${changesFields(was)}${coverField(was, dst)}${ratingsField(was, src, dst)}${pairFields(null, refused?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") })}${matchingFields(was)}
 <p><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></form>""",
         )
-        send(r.ex, 200, page("New sync", body.toString()))
+        send(r.ex, if (refused != null) 400 else 200, page("New sync", body.toString()))
     }
 
     private fun createSync(r: Req) {
         val src = Providers.byId(r.form["src"].orEmpty()) ?: return redirect(r.ex, "/syncs/new?err=${q("Pick a source.")}")
         val dst = Providers.byId(r.form["dst"].orEmpty()) ?: return redirect(r.ex, "/syncs/new?err=${q("Pick a destination.")}")
-        val back = "/syncs/new?src=${q(src.id)}&dst=${q(dst.id)}"
-        if (writesToSynology(dst) && r.form["synologyAck"] != "on") return redirect(r.ex, "$back&err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
+        // Refused: the form again, as it was sent, with why.
+        fun again(why: String) = newSync(r, Refused(r.form, why))
+        if (writesToSynology(dst) && r.form["synologyAck"] != "on") return again(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")
         // A link-only source (SoundCloud, NetEase, QQ Music): the pasted link, short links followed,
         // is the playlist, and reading its name now says at once whether it is public.
         val linked = if (src.linkOnly || src.opensPublicLinks && !usable(src) || (src.opensPublicLinks || PluginSources.isPlugin(src.id)) && !r.form["srcLink"].isNullOrBlank()) {
-            val path = runCatching { runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
-                ?: return redirect(r.ex, "$back&err=${q(wrongSourceHint(src, r.form["srcLink"].orEmpty()) ?: "Not a link to a public playlist on ${src.label(env)}.")}")
-            runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
+            val path = runCatching { runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) } }.getOrElse { return again(it.message ?: "Error") }
+                ?: return again(wrongSourceHint(src, r.form["srcLink"].orEmpty()) ?: "Not a link to a public playlist on ${src.label(env)}.")
+            runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return again(it.message ?: "Error") }
         } else null
-        val srcId = linked?.id ?: r.form["srcPlaylist"].orEmpty().ifBlank { return redirect(r.ex, "$back&err=${q("Pick a playlist.")}") }
+        val srcId = linked?.id ?: r.form["srcPlaylist"].orEmpty().ifBlank { return again("Pick a playlist.") }
         val dstId = r.form["dstPlaylist"].orEmpty().ifBlank { null }
         // Only playlists the services list, as the form offered them: an id is also a path or a URL
         // part for some connectors (a CSV file name), never something typed in.
         val srcName = linked?.name ?: runCatching { runBlocking { (src.libraryEntries(env, false) + src.playlists(env)).firstOrNull { it.id == srcId }?.name } }
-            .getOrElse { return redirect(r.ex, "$back&err=${q("${src.label(env)}: ${it.message}")}") }
-            ?: return redirect(r.ex, "$back&err=${q("Pick a playlist.")}")
-        if (dstId == null && !dst.canCreatePlaylists) return redirect(r.ex, "$back&err=${q("Pick a playlist.")}")
+            .getOrElse { return again("${src.label(env)}: ${it.message}") }
+            ?: return again("Pick a playlist.")
+        if (dstId == null && !dst.canCreatePlaylists) return again("Pick a playlist.")
         // As in the app: two playlists of one account are fine (an archive of Discover Weekly), and so
         // are two accounts of one service (two Jellyfin servers); one playlist onto itself is not.
-        if (src.id == dst.id && dstId == srcId) return redirect(r.ex, "$back&err=${q(env.text("error_same_playlist"))}")
+        if (src.id == dst.id && dstId == srcId) return again(env.text("error_same_playlist"))
         val dstName = dstId?.let { id ->
             runCatching { runBlocking { (dst.libraryEntries(env, true) + dst.playlists(env).filter { it.ownedByMe }).firstOrNull { it.id == id }?.name } }
-                .getOrElse { return redirect(r.ex, "$back&err=${q("${dst.label(env)}: ${it.message}")}") }
-                ?: return redirect(r.ex, "$back&err=${q("Pick a playlist.")}")
+                .getOrElse { return again("${dst.label(env)}: ${it.message}") }
+                ?: return again("Pick a playlist.")
         } ?: srcName
         val job = SyncJob(
             id = UUID.randomUUID().toString(),
@@ -1772,7 +1820,7 @@ ${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${p
             target = PlaylistRef(dst.id, dstId, dstName),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
         ).let { withAutoFollows(withMatching(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r.form), r.form) }
-            .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") } }
+            .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return again(it.message ?: "Error") } }
         val warning = conflictWarning(job)
         env.store.upsertJob(job)
         env.store.job(job.id)?.let { settlePair(null, it) }

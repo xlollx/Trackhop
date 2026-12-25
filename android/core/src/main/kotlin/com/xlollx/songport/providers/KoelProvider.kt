@@ -23,6 +23,8 @@ class KoelProvider(slot: String = "") : SubsonicProvider(slot) {
     override val lyricsSupport: LyricsSupport get() = LyricsSupport.REPORT_ONLY
     // Koel has favourites, not star ratings.
     override val takesRatings: Boolean get() = false
+    // Koel reads its files with a command on the server, not through this API.
+    override val canStartScan: Boolean get() = false
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
         try {

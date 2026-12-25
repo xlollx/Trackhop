@@ -96,9 +96,11 @@ object SyncState {
     private val bySchedule = MutableStateFlow<Set<String>>(emptySet())
     /** True while [jobId] runs and its schedule started it. */
     fun startedBySchedule(jobId: String) = jobId in bySchedule.value && jobId in _running.value
-    fun progress(jobId: String, p: Progress) { _running.update { it + (jobId to p) } }
+    /** Where [jobId] stands. Only while it runs: a step that comes after its end (a run given up on, that answers late) would show it as running for good. */
+    fun progress(jobId: String, p: Progress) { _running.update { if (jobId in it) it + (jobId to p) else it } }
+    /** As [progress]: nothing is kept of a sync that is not running. */
     fun item(jobId: String, item: LiveItem) {
-        _items.update { all -> all + (jobId to (listOf(item) + all[jobId].orEmpty()).take(MAX_ITEMS)) }
+        _items.update { all -> if (jobId in all) all + (jobId to (listOf(item) + all[jobId].orEmpty()).take(MAX_ITEMS)) else all }
     }
     /** The run is over; asked again, or of a sync that never ran, it changes nothing. */
     fun finish(jobId: String) = synchronized(marks) {

@@ -26,6 +26,17 @@ class OnboardingFlowTest : FlowTest() {
     // Once plugins are switched on, the GitHub and F-Droid builds have one more page, before the last one.
     private val pages = if (com.xlollx.songport.ui.PluginsOnboarding.shown) 5 else 4
 
+    /** Who changes phone finds the set-up's file from the first page, not only in Settings. */
+    @Test
+    fun whoComesFromAnotherPhoneGoesToTheSetUpFile() {
+        launch()
+        waitText(s(R.string.onboarding_title))
+        click(s(R.string.onboarding_other_phone))
+        waitText(s(R.string.backup_config_section))
+        assertTrue(exists(s(R.string.backup_config_restore)))
+        assertTrue("the welcome does not come back", store.data.settings.onboardingDone)
+    }
+
     @Test
     fun pagerWalksThroughThreePagesAndOpensTheChoiceOfTheFirstService() {
         launch()

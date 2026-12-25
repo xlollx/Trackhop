@@ -75,8 +75,8 @@ internal object Updater {
     fun state(): State = store()?.let { State(it["url"].orEmpty(), !it["token"].isNullOrEmpty()) } ?: State("", false)
 
     /**
-     * Keeps the address and, when one is given, the token (none: the one saved stays). Returns why
-     * not, in words for the person, or null once kept.
+     * Keeps the address and, when one is given, the token (none: the one saved stays, while the address
+     * is the one it was given for). Returns why not, in words for the person, or null once kept.
      */
     fun save(rawUrl: String, rawToken: String?): String? {
         val kv = store() ?: return UpdaterTexts.NOT_HERE
@@ -84,6 +84,8 @@ internal object Updater {
         val token = rawToken?.trim().orEmpty()
         if (token.isNotEmpty()) tokenProblem(token)?.let { return it }
         else if (kv["token"].isNullOrEmpty()) return UpdaterTexts.TOKEN_MISSING
+        // Never sent to another server than its own because somebody changed the address: asked for again.
+        else if (!sameServer(kv["url"].orEmpty(), url)) return UpdaterTexts.TOKEN_AGAIN
         // The token first: a stop between the two leaves an address with its token, never the other way round.
         if (token.isNotEmpty()) kv["token"] = token
         kv["url"] = url
@@ -192,4 +194,11 @@ internal object Updater {
     private fun reason(body: String): String? =
         runCatching { Json.parseToJsonElement(body).jsonObject["error"]?.jsonPrimitive?.contentOrNull }.getOrNull()
             ?.filter { !it.isISOControl() }?.trim()?.take(200)?.takeIf { it.isNotEmpty() }
+}
+
+/** Two addresses of one server: what was given for one may go to the other ([Http.sameOrigin]). False for what is not an address. */
+internal fun sameServer(from: String, to: String): Boolean {
+    val a = from.trim().toHttpUrlOrNull() ?: return false
+    val b = to.trim().toHttpUrlOrNull() ?: return false
+    return com.xlollx.songport.net.Http.sameOrigin(a, b)
 }

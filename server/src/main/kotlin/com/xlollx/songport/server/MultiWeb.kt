@@ -302,11 +302,12 @@ private fun Web.route(members: List<Nway.Member>): String {
 
 private const val ROUTE_MAX = 6
 
-/** The run state in words: "Syncing Deezer, TIDAL · 2 of 4", or the last run's failure, or nothing. */
-private fun Web.runLine(run: NwayRun.State?): String? {
+/** The run state in words: "Syncing Deezer, TIDAL · 2 of 4", "Paused · 2 of 4 services", or the last run's failure, or nothing. */
+private fun Web.runLine(run: NwayRun.State?, groupId: String): String? {
     run ?: return null
     val now = run.atWork.joinToString(", ") { memberName(it.member) }.ifEmpty { null }
     return when {
+        runner.isGroupPaused(groupId) -> if (run.place > 0) "Paused · ${run.place} of ${run.total} services" else "Paused"
         now != null && run.place > 0 -> "Syncing ${h(now)} · ${run.place} of ${run.total}"
         now != null -> "Syncing ${h(now)}"
         run.place > 0 -> "Syncing · ${run.place} of ${run.total} services"
@@ -333,7 +334,7 @@ internal fun Web.multiCard(group: SharedGroup): String {
         """<a class="badge" href="/multi/$id/removed" title="Songs removed from its playlists">−${last.removed} removed</a> """ +
         """<span class="badge">${last.unmatched.size} not found</span> """ +
         """<span class="badge">${last.sourceCount} songs</span></div>"""
-    val status = runLine(run)?.let { """<span>$it</span>""" + (run?.fraction?.let { f -> """<progress max="100" value="${(f * 100).toInt()}"></progress>""" } ?: "") }
+    val status = runLine(run, group.id)?.let { """<span>$it</span>""" + (run?.fraction?.let { f -> """<progress max="100" value="${(f * 100).toInt()}"></progress>""" } ?: "") }
         ?: when {
             last == null -> """<span class="muted">Never run</span>"""
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
@@ -344,7 +345,7 @@ internal fun Web.multiCard(group: SharedGroup): String {
     val paused = members.isNotEmpty() && members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
     val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · next ${Html.date(it)}" } ?: ""
     val lastRun = members.flatMap { listOfNotNull(it.down, it.up) }.maxOfOrNull { it.lastRunEpoch } ?: 0
-    val button = if (run != null) """<span class="muted">Running…</span>""" else Html.postButton("/multi/$id/run", "Sync now")
+    val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) "Paused" else "Running…"}</span>""" else Html.postButton("/multi/$id/run", "Sync now")
     return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><div class="row"><div class="who"><div><a href="/multi/$id">${if (anchor?.favorite == true) """<span title="Favourite" aria-label="Favourite">★</span> """ else ""}<b>${h(group.name)}</b> <span class="muted">· multi sync</span></a><br>
 <span class="muted">${h(multiLine(members))}</span></div></div></div>
 ${route(members)}
@@ -465,6 +466,11 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
         "stop" -> {
             if (r.method != "POST") return redirect(r.ex, back)
             runner.stopGroup(group)
+            redirect(r.ex, back)
+        }
+        "pause", "resume" -> {
+            if (r.method != "POST") return redirect(r.ex, back)
+            if (rest[1] == "pause") runner.pauseGroup(group) else runner.resumeGroup(group)
             redirect(r.ex, back)
         }
         "continue" -> {
@@ -656,7 +662,10 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val src = members.firstOrNull()?.takeIf { it.main }
     body.append(if (src != null) multiCard(group) else multiCardWithoutSource(group))
     val busy = run != null
-    if (busy) body.append("""<div class="card actions">${Html.postButton("$back/stop", "Stop", "secondary")}</div>""")
+    if (busy) {
+        val waits = runner.isGroupPaused(group.id)
+        body.append("""<div class="card actions">${if (waits) Html.postButton("$back/resume", "Resume", "secondary") else Html.postButton("$back/pause", "Pause", "secondary")} ${Html.postButton("$back/stop", "Stop", "secondary")}${if (waits) """ <span class="muted">Paused: what is written stays, and Resume goes on from here.</span>""" else ""}</div>""")
+    }
     val (up, down) = members.partition { it.main }
     val kind = NwayKind.of(members)
     val equal = kind != NwayKind.FROM_ONE

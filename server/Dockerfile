@@ -4,7 +4,7 @@
 
 # The build stage runs on the builder's own platform: its output is JVM bytecode, the same for every
 # architecture, so a multi-platform image (amd64, arm64 for a NAS or a Raspberry Pi) compiles once.
-FROM --platform=$BUILDPLATFORM gradle:8.14.3-jdk17 AS build
+FROM --platform=$BUILDPLATFORM gradle:8.14.3-jdk17@sha256:ce50078d456e497bc86b76d386503e84aa45416d85069ad66bc072bf07566b25 AS build
 WORKDIR /src
 # Only what the server build reads: the engine, the YouTube Music client, the Yandex Music
 # connector, the Spotify and Deezer web clients (server/build.gradle picks them out of :bridge's
@@ -31,8 +31,9 @@ COPY --chmod=755 server/docker-cli.sh /usr/local/bin/trackhop
 # Trackhop's own page (docs/desktop-webengine.md). As one container it is the whole server; started with
 # the command `browser` it is only the browser, for a second container next to the plain image.
 # Debian: its Chromium is a package with quick security updates, on amd64 and arm64 (Ubuntu's is a Snap).
-FROM eclipse-temurin:17-jre AS java
-FROM debian:trixie-slim AS browser
+FROM eclipse-temurin:17-jre@sha256:7b3f930567d8ba7b2abb76dda6a57a4ee8d626e561358e59913dd10a86284acf AS java
+# By digest like the others; its packages are brought up to date below each time it is made, Chromium with them.
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS browser
 LABEL org.opencontainers.image.title="Trackhop server with a browser" \
       org.opencontainers.image.description="Trackhop server, and the browser its web connectors sign in with" \
       org.opencontainers.image.source="https://github.com/xlollx/Trackhop" \
@@ -60,7 +61,8 @@ HEALTHCHECK --interval=60s --timeout=5s --start-period=60s --retries=3 \
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/trackhop-entrypoint"]
 
 # The server's own image, the one built when no target is named.
-FROM eclipse-temurin:17-jre
+# By digest, so that an image is only made of what was tried: Dependabot proposes the newer one each week, with its security fixes.
+FROM eclipse-temurin:17-jre@sha256:7b3f930567d8ba7b2abb76dda6a57a4ee8d626e561358e59913dd10a86284acf
 LABEL org.opencontainers.image.title="Trackhop server" \
       org.opencontainers.image.description="Keeps playlists in sync between music services, on your own server" \
       org.opencontainers.image.source="https://github.com/xlollx/Trackhop" \

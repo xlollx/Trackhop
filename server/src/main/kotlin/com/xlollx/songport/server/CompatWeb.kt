@@ -101,7 +101,7 @@ internal fun Web.compatPage(r: Web.Req) {
 private fun Web.compatHtml(d: Compat.Done): String = buildString {
     val res = d.result
     append("""<div class="card"><div class="stats"><p class="stat"><b>${res.score}%</b><span class="muted">compatible</span></p><p class="stat"><b>${res.common.size}</b><span class="muted">songs in common (${res.commonPercent}%)</span></p><p class="stat"><b>${res.sharedArtists.size}</b><span class="muted">artists in common</span></p></div>""")
-    append("""<p class="muted">${h(d.a.name)} (${res.sizeA}) and ${h(d.b.name)} (${res.sizeB}).</p>""")
+    append("""<p class="muted">${h(d.a.name)} on ${h(d.a.provider.label(env))} (${res.sizeA}) and ${h(d.b.name)} on ${h(d.b.provider.label(env))} (${res.sizeB}).</p>""")
     if (res.sharedArtists.isNotEmpty()) append("""<p>Artists in common: ${h(res.sharedArtists.take(20).joinToString(", "))}</p>""")
     if (res.forA.isNotEmpty()) append("""<h3>For you, from theirs</h3><ul>${songs(res.forA)}</ul>""")
     if (res.forB.isNotEmpty()) append("""<h3>For them, from yours</h3><ul>${songs(res.forB)}</ul>""")

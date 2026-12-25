@@ -41,6 +41,8 @@ object Backups {
         }
         val copied = runCatching { copyToFolder(env) }
         copied.getOrNull()?.let { if (it > 0) sb.append("""<p class="muted">Copied $it new files to ${h(env.store.data.settings.backupFolder)}.</p>""") }
+        // Only after a copy that went well: a folder that cannot be written to loses nothing.
+        if (copied.isSuccess) runCatching { deleteOld(env) }.getOrNull()?.takeIf { it > 0 }?.let { sb.append("""<p class="muted">${h(env.plural("backup_keep_deleted", it, it))}</p>""") }
         copied.exceptionOrNull()?.let { sb.append("""<div class="card err">Copy to the folder: ${h(it.message)}</div>""") }
         env.kv()["last"] = System.currentTimeMillis().toString()
         env.log("backup", "${providers.size} services backed up, $failures failures")
@@ -64,6 +66,19 @@ object Backups {
         // The set-up of the day: restoring the folder gives the syncs back, not only the playlists.
         val config = File(dir, com.xlollx.songport.data.ConfigBackup.fileName())
         if (!config.exists()) { com.xlollx.songport.data.AtomicFiles.write(config) { com.xlollx.songport.data.ConfigBackup.write(env, it, "Trackhop (scheduled backup)") }; n++ }
+        return n
+    }
+
+    /** The copies in the backup folder past the days asked for (Settings.backupKeepDays; never by default): only Trackhop's own files ([OldBackups]). Returns how many went. */
+    fun deleteOld(env: ServerEnv, now: Long = System.currentTimeMillis()): Int {
+        val s = env.store.data.settings
+        val folder = s.backupFolder.trim()
+        if (s.backupKeepDays <= 0 || folder.isEmpty() || !env.may(Permissions.FOLDERS)) return 0
+        val here = LocalFilesProvider.dir(env)
+        // Its own data folder given as the copies' folder: those are the playlists themselves.
+        if (File(folder).canonicalFile == here.canonicalFile) return 0
+        val n = com.xlollx.songport.data.OldBackups.delete(File(folder), s.backupKeepDays, here.list().orEmpty().toSet(), now)
+        if (n > 0) env.log("backup", "$n copies older than ${s.backupKeepDays} days deleted from the folder")
         return n
     }
 

@@ -149,7 +149,7 @@
     <string name="always_available">Siempre disponible</string>
 
     <string name="provider_note_spotify">Requiere una cuenta de Spotify. Playlists y canciones que te gustan.</string>
-    <string name="provider_note_ytm">Playlists y «Me gusta» de YouTube Music a través de la propia interfaz del reproductor web, integrada en esta versión: inicia sesión con tu cuenta de Google, sin proyecto de Google Cloud y sin cuota. No es una API oficial de Google: lee el aviso que aparece antes de iniciar sesión.</string>
+    <string name="provider_note_ytm">Playlists y «Me gusta» de YouTube Music a través de la propia interfaz del reproductor web, integrada en esta versión: inicia sesión con tu cuenta de Google, sin proyecto de Google Cloud y sin cuota. No es una API oficial de Google: lee el aviso que aparece antes de iniciar sesión. Sus playlists también aparecen en la app de YouTube: son las mismas.</string>
     <string name="ytm_not_installed_hint">Instala la app complementaria \"Trackhop Bridge\" desde GitHub, luego vuelve aquí y pulsa Conectar. ¿Prefieres la vía oficial? Usa la tarjeta \"YouTube Music (Google API)\" de abajo.</string>
     <string name="ytm_not_installed">Trackhop Bridge no está instalado.</string>
     <string name="ytm_install">Descargar el Bridge</string>
@@ -2767,7 +2767,7 @@
     <string name="shared_link_hint">Pega el enlace que te enviaron o ábrelo desde el mensaje.</string>
     <string name="shared_code_label">Código del grupo</string>
     <string name="jiosaavn_label">JioSaavn (enlaces públicos, no oficial)</string>
-    <string name="provider_note_jiosaavn">Playlists, álbumes y canciones públicas de JioSaavn, solo lectura y sin iniciar sesión: pega el enlace (jiosaavn.com/featured/…, /album/…, /song/…) como origen de una sync. No es una interfaz oficial: puede dejar de funcionar si la web cambia.</string>
+    <string name="provider_note_jiosaavn">Playlists, álbumes y canciones públicas de JioSaavn, solo lectura y sin iniciar sesión: pega el enlace (jiosaavn.com/featured/…, /album/…, /song/…) como origen de una sync. No es una interfaz oficial y va contra los términos de JioSaavn: puede dejar de funcionar si la web cambia.</string>
     <string name="jiosaavn_not_public">Este enlace de JioSaavn es privado o no existe: solo funcionan los enlaces públicos</string>
     <string name="jiosaavn_changed">JioSaavn ha cambiado su web; Trackhop necesita una actualización</string>
     <string name="gaana_label">Gaana (enlaces públicos, no oficial)</string>
@@ -4549,6 +4549,7 @@
     <string name="web_updater_url_bad">Esa no es una dirección que Trackhop pueda usar: escríbela como http://trackhop-updater:8080.</string>
     <string name="web_updater_url_userinfo">No pongas el token en la dirección: tiene su propio campo.</string>
     <string name="web_updater_token_missing">Escribe el token con el que se inició el actualizador.</string>
+    <string name="web_updater_token_again">El token guardado solo va a la dirección para la que se dio: escríbelo de nuevo con la nueva.</string>
     <string name="web_updater_token_long">Ese token es demasiado largo.</string>
     <string name="web_updater_token_bad">Un token solo contiene letras, dígitos y símbolos, sin espacios.</string>
     <string name="web_updater_saved">Actualizador guardado.</string>
@@ -5196,6 +5197,24 @@
     <string name="backup_file_newer">Este archivo viene de un Trackhop más reciente. Actualiza primero este y luego restáuralo.</string>
     <string name="backup_file_too_large">Este archivo es demasiado grande para la memoria de este teléfono. Lo que más pesa son las listas de Archivo: donde se guardó, borra las copias que no necesites y guárdalo de nuevo.</string>
     <string name="restore_missing_unknown">un servicio desconocido</string>
+    <string name="apple_signin_refused">%1$s: Apple rechazó tu inicio de sesión (403: %2$s). Puede que haya caducado o que se haya revocado: vuelve a iniciar sesión desde Cuentas. Si Apple lo rechaza otra vez, comprueba que este Apple ID tenga una suscripción activa a Apple Music: la biblioteca la necesita.</string>
+    <string name="store_unsaved_title">Tus cambios no se están guardando</string>
+    <string name="store_unsaved_text">Trackhop no ha podido guardar en este teléfono: seguramente no queda espacio. Lo que cambies ahora, y lo que acaban de hacer tus sincronizaciones, se olvida al cerrarse la app. Libera algo de espacio y Trackhop guarda solo.</string>
+    <string name="store_unsaved_free">Liberar espacio</string>
+    <string name="card_compat_from">De artistas que están en las dos, sacadas de “%1$s”.</string>
+    <string name="note_likes_not_songs">Vídeos con «Me gusta» que se han dejado fuera porque no son canciones: %1$d.</string>
+    <string name="settings_unopened">¿Meses sin abrir Trackhop?</string>
+    <string name="settings_unopened_summary">Android la pausa y las sincronizaciones programadas se detienen. En la página que se abre, desactiva la pausa de las aplicaciones sin usar.</string>
+    <string name="settings_unopened_desc">Android pausa una aplicación que no se abre en unos meses, y con ella se detienen las sincronizaciones programadas. Abre Trackhop de vez en cuando o desactiva la pausa en Ajustes › ¿Meses sin abrir Trackhop?</string>
+    <string name="unopened_title">Abre Trackhop para que tus sincronizaciones sigan</string>
+    <string name="unopened_text">Llevas dos meses sin abrirla. Android pausa las aplicaciones que nadie abre y tus sincronizaciones programadas se detendrían. Basta con tocar aquí.</string>
+    <string name="editor_cover_by_hand">Trackhop no puede poner la imagen de la playlist en %1$s. Guárdala aquí y añádela allí tú, si %1$s lo permite.</string>
+    <string name="editor_cover_save">Guardar la imagen</string>
+    <string name="editor_cover_none">Esta playlist no tiene una imagen que se pueda guardar.</string>
+    <string name="used_from">Copia desde esta playlist</string>
+    <string name="used_into">Escribe en esta playlist</string>
+    <string name="used_both">Copia de ella y escribe en ella</string>
+    <string name="onboarding_other_phone">¿Vienes de otro teléfono? Trae tu configuración</string>
     <string name="error_list_not_whole">%1$s no ha dado la lista completa de la playlist. Se ha dejado como está, para no perder ninguna canción.</string>
     <string name="note_multi_hidden">No quitadas: %1$d. %2$s ha mostrado %3$d de las %4$d canciones que cuenta, así que puede que estas las oculte el servicio y no las hayas quitado tú. Se quedan en tus otras playlists. Si las quitaste tú, abre la vista previa y confirma.</string>
     <string name="note_multi_hidden_gone">No quitadas: %1$d. %2$s ya ocultaba estas canciones, y ahora ya no están en esa playlist. Se quedan en tus otras playlists. Para quitarlas también de ahí, abre la vista previa y confirma.</string>
@@ -5229,4 +5248,34 @@
     <string name="backup_history_desc">Las ejecuciones pasadas y los Wrapped que guardaste.</string>
     <string name="again_language">En el dispositivo del que viene el archivo, Trackhop estaba en %1$s.</string>
     <string name="again_language_use">Usar %1$s</string>
+    <string name="wanted_rescan_button">Volver a leer mi biblioteca y completar las playlists</string>
+    <string name="wanted_rescan_desc">Para las canciones que has marcado: tu servidor vuelve a leer sus archivos y luego se ejecutan las sincronizaciones a las que les faltan.</string>
+    <string name="wanted_rescan_working">%1$s está volviendo a leer sus archivos. Puede tardar unos minutos.</string>
+    <string name="wanted_rescan_done">%1$s ha vuelto a leer sus archivos.</string>
+    <string name="wanted_rescan_slow">%1$s sigue leyendo sus archivos. Las canciones a las que aún no ha llegado entrarán con la próxima sincronización.</string>
+    <string name="wanted_rescan_admin">%1$s solo se lo permite a su administrador: inicia el escaneo allí. Las sincronizaciones se ejecutan con lo que tiene ahora.</string>
+    <string name="wanted_rescan_failed">No se pudo pedir a %1$s que volviera a leer sus archivos: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d sincronización iniciada.</item>
+        <item quantity="other">%1$d sincronizaciones iniciadas.</item>
+    </plurals>
+    <string name="backup_keep_title">Cuánto tiempo guardar las copias en esa carpeta</string>
+    <string name="backup_keep_ever">Para siempre</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <string name="backup_keep_desc">Las copias más antiguas se borran de esa carpeta después de cada copia de seguridad: solo archivos que Trackhop escribió allí, nunca la copia más reciente de una playlist o de la configuración, y nada más de la carpeta.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">%d copia antigua borrada de la carpeta.</item>
+        <item quantity="other">%d copias antiguas borradas de la carpeta.</item>
+    </plurals>
+    <string name="diary_file_button">Añadir conciertos desde un archivo CSV</string>
+    <string name="diary_file_hint">También vale tu propia lista, sin cuenta de setlist.fm: un concierto por fila, con una columna para la fecha y otra para el artista; recinto, ciudad, país y gira si los tienes.</string>
+    <string name="diary_file_done">Conciertos añadidos: %1$d. Ya en el diario: %2$d. Filas omitidas, sin fecha o artista: %3$d.</string>
+    <string name="diary_file_columns">Ese archivo no tiene una columna para la fecha o para el artista. La primera fila debe nombrar las columnas, por ejemplo: date, artist, venue, city.</string>
+    <string name="diary_file_remove">Quitar los conciertos de archivos</string>
+    <string name="mb_add">Añadirla a MusicBrainz</string>
+    <string name="mb_add_hint">%1$s solo acepta canciones que MusicBrainz conoce. Si esta falta de verdad, cualquiera con una cuenta gratuita puede añadirla: la página se abre con el título, el artista y la duración ya escritos.</string>
+    <string name="lifetime_how_apple">Apple Music · Información de los servicios multimedia de Apple</string>
 </resources>

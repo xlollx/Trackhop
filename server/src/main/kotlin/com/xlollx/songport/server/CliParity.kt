@@ -110,7 +110,7 @@ internal class CliParity(private val c: CliCommands) {
                 listOf("wantlist", "search", "add", "bought", "remove")),
             Cli.Cmd("venues", "Discover", listOf("venues [--nights]", "venues find <name> [--country IT]", "venues follow <id> <name>", "venues unfollow <id>"), "the venues you follow and their coming nights",
                 "find gives each venue's id; follow and unfollow take it.", listOf("find", "follow", "unfollow")),
-            Cli.Cmd("diary", "Discover", listOf("diary [--setlistfm-user NAME] [--refresh]"), "your concert diary from setlist.fm: the concerts you went to"),
+            Cli.Cmd("diary", "Discover", listOf("diary [--setlistfm-user NAME] [--refresh]", "diary import <file.csv>"), "your concert diary: the concerts you went to, from setlist.fm and from a CSV file of yours (columns date and artist; venue, city, country, tour if there)", subs = listOf("import")),
             Cli.Cmd("shared", "Shared playlists", listOf("shared", "shared join <link> <service> [--name NAME]", "shared leave <group>"), "shared playlists this Trackhop is in as a member",
                 "join takes the invite link a member sent (an encrypted ntfy channel's or a Trackhop server's mailbox; a shared folder's\n" +
                     "needs the phone) and keeps the group in a new playlist on <service>.", listOf("join", "leave")),
@@ -175,7 +175,7 @@ internal class CliParity(private val c: CliCommands) {
         "listened" -> listened(p, o)
         "my-records" -> myRecords(p, o)
         "venues" -> venues(p, o)
-        "diary" -> diary(o)
+        "diary" -> if (p.firstOrNull() == "import") diaryImport(p.drop(1).joinToString(" ")) else diary(o)
         "shared" -> shared(p, o)
         else -> null
     }
@@ -710,10 +710,19 @@ internal class CliParity(private val c: CliCommands) {
         return 0
     }
 
+    private fun diaryImport(file: String): Int {
+        if (file.isEmpty()) throw Cli.Failure(2, "usage: trackhop diary import <file.csv>")
+        val bytes = runCatching { java.io.File(file).readBytes() }.getOrElse { throw Cli.Failure(1, "cannot read $file") }
+        val r = api.post("diary", buildJsonObject { put("csv", com.xlollx.songport.sync.PlaylistFiles.decode(bytes)) }).jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        out.println("${r.n("added")} concerts added, ${r.n("known")} already there, ${r.n("skipped")} rows without a date or an artist left out.")
+        return 0
+    }
+
     private fun diary(o: Cli.Opts): Int {
         val r = api.get("diary?" + listOfNotNull(o.value("setlistfm-user")?.let { "user=${enc(it)}" }, "refresh=true".takeIf { o.has("refresh") }).joinToString("&")).jsonObject
         if (c.asJson) return print(r).let { 0 }
-        out.println("${r.s("user")}: ${r.n("concerts")} concerts, ${r.n("artists")} artists, ${r.n("venues")} venues")
+        out.println("${r.s("user").ifEmpty { "Your file" }}: ${r.n("concerts")} concerts, ${r.n("artists")} artists, ${r.n("venues")} venues")
         r.list("setlists").forEach { out.println("  ${it.s("date")}  ${it.s("artist")}  ${it.s("venue")}, ${it.s("city")}") }
         return 0
     }

@@ -104,6 +104,30 @@ class InterruptedWritesTest {
         assertEquals(listOf("a", "b"), FileStore(d).data.jobs.map { it.id })
     }
 
+    /** A full phone: said while it lasts, and once there is room everything is written although nothing changes any more. */
+    @Test fun whatCouldNotBeWrittenIsTriedAgainByItself() {
+        val d = dir()
+        val store = FileStore(d).apply { retryMs = 40 }
+        store.failWrites = true
+        store.upsertJob(sync("a"))
+        store.flush()
+        assertNotNull(store.unsaved.value)
+        Thread.sleep(200)
+        assertNotNull("still said while the disk is full", store.unsaved.value)
+        store.failWrites = false
+        val until = System.currentTimeMillis() + 10_000
+        while (store.unsaved.value != null && System.currentTimeMillis() < until) Thread.sleep(20)
+        assertNull(store.unsaved.value)
+        assertEquals(listOf("a"), FileStore(d).data.jobs.map { it.id })
+        // Closed while a try is waiting: none comes after.
+        store.failWrites = true
+        store.upsertJob(sync("b"))
+        store.close()
+        store.failWrites = false
+        Thread.sleep(200)
+        assertEquals(listOf("a"), FileStore(d).data.jobs.map { it.id })
+    }
+
     @Test fun aRestoreStoppedWhileWritingAFileLeavesNoHalfFileAndBringsNothingIn() {
         val from = ContractEnv()
         LocalFilesProvider.dir(from).mkdirs()

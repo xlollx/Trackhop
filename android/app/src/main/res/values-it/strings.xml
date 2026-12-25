@@ -149,7 +149,7 @@
     <string name="always_available">Sempre disponibile</string>
 
     <string name="provider_note_spotify">Richiede un account Spotify. Playlist e Brani preferiti.</string>
-    <string name="provider_note_ytm">Playlist e preferiti di YouTube Music tramite l\'interfaccia del player web, integrata in questa versione: accedi con il tuo account Google, senza progetto Google Cloud e senza quota. Non è un\'API ufficiale di Google: leggi l\'avviso mostrato prima dell\'accesso.</string>
+    <string name="provider_note_ytm">Playlist e preferiti di YouTube Music tramite l\'interfaccia del player web, integrata in questa versione: accedi con il tuo account Google, senza progetto Google Cloud e senza quota. Non è un\'API ufficiale di Google: leggi l\'avviso mostrato prima dell\'accesso. Le sue playlist compaiono anche nell\'app YouTube: sono le stesse.</string>
     <string name="ytm_not_installed_hint">Installa l\'app compagna "Trackhop Bridge" da GitHub, poi torna qui e premi Collega. Preferisci la strada ufficiale? Usa la scheda "YouTube Music (Google API)" qui sotto.</string>
     <string name="ytm_not_installed">Trackhop Bridge non è installato.</string>
     <string name="ytm_install">Scarica il Bridge</string>
@@ -2759,7 +2759,7 @@
     <string name="shared_link_hint">Incolla il link che ti hanno mandato, o aprilo dal messaggio.</string>
     <string name="shared_code_label">Codice del gruppo</string>
     <string name="jiosaavn_label">JioSaavn (link pubblici, non ufficiale)</string>
-    <string name="provider_note_jiosaavn">Playlist, album e brani pubblici di JioSaavn, in sola lettura e senza accesso: incolla il link (jiosaavn.com/featured/…, /album/…, /song/…) come sorgente di una sync. Non è un\'interfaccia ufficiale: può smettere di funzionare se il sito cambia.</string>
+    <string name="provider_note_jiosaavn">Playlist, album e brani pubblici di JioSaavn, in sola lettura e senza accesso: incolla il link (jiosaavn.com/featured/…, /album/…, /song/…) come sorgente di una sync. Non è un\'interfaccia ufficiale ed è contro i termini di JioSaavn: può smettere di funzionare se il sito cambia.</string>
     <string name="jiosaavn_not_public">Questo link di JioSaavn è privato o non esiste: funzionano solo i link pubblici</string>
     <string name="jiosaavn_changed">JioSaavn ha cambiato il sito; Trackhop va aggiornato</string>
     <string name="gaana_label">Gaana (link pubblici, non ufficiale)</string>
@@ -4541,6 +4541,7 @@
     <string name="web_updater_url_bad">Non è un indirizzo che Trackhop può usare: scrivilo come http://trackhop-updater:8080.</string>
     <string name="web_updater_url_userinfo">Non mettere il token nell\'indirizzo: ha un campo suo.</string>
     <string name="web_updater_token_missing">Scrivi il token con cui è stato avviato l\'updater.</string>
+    <string name="web_updater_token_again">Il token salvato va solo all\'indirizzo per cui è stato dato: scrivilo di nuovo con quello nuovo.</string>
     <string name="web_updater_token_long">Quel token è troppo lungo.</string>
     <string name="web_updater_token_bad">Un token contiene solo lettere, cifre e simboli, senza spazi.</string>
     <string name="web_updater_saved">Updater salvato.</string>
@@ -5190,6 +5191,24 @@
     <string name="backup_file_newer">Questo file viene da un Trackhop più recente. Prima aggiorna questo, poi ripristinalo.</string>
     <string name="backup_file_too_large">Questo file è troppo grande per la memoria di questo telefono. A pesare di più sono le playlist File: dove è stato salvato, cancella le copie che non ti servono e salvalo di nuovo.</string>
     <string name="restore_missing_unknown">un servizio sconosciuto</string>
+    <string name="apple_signin_refused">%1$s: Apple ha rifiutato il tuo accesso (403: %2$s). Forse è scaduto o è stato revocato: accedi di nuovo da Account. Se Apple rifiuta ancora, controlla che questo Apple ID abbia un abbonamento Apple Music attivo: la libreria lo richiede.</string>
+    <string name="store_unsaved_title">Le modifiche non vengono salvate</string>
+    <string name="store_unsaved_text">Trackhop non è riuscito a salvare su questo telefono: probabilmente la memoria è piena. Quello che cambi adesso, e quello che le sync hanno appena fatto, si perde quando l\'app si chiude. Libera un po\' di spazio e Trackhop salva da solo.</string>
+    <string name="store_unsaved_free">Libera spazio</string>
+    <string name="card_compat_from">Di artisti presenti in entrambe, da “%1$s”.</string>
+    <string name="note_likes_not_songs">Video con «Mi piace» lasciati fuori perché non sono canzoni: %1$d.</string>
+    <string name="settings_unopened">Non apri Trackhop da mesi?</string>
+    <string name="settings_unopened_summary">Android la mette in pausa e le sync programmate si fermano. Nella pagina che si apre, disattiva la pausa per le app non usate.</string>
+    <string name="settings_unopened_desc">Android mette in pausa un\'app che non viene aperta per qualche mese, e con lei si fermano le sync programmate. Apri Trackhop ogni tanto, oppure disattiva la pausa da Impostazioni › Non apri Trackhop da mesi?</string>
+    <string name="unopened_title">Apri Trackhop per non fermare le tue sync</string>
+    <string name="unopened_text">Non la apri da due mesi. Android mette in pausa le app che nessuno apre, e le tue sync programmate si fermerebbero. Basta un tocco qui.</string>
+    <string name="editor_cover_by_hand">Trackhop non può mettere l\'immagine della playlist su %1$s. Salvala qui e aggiungila lì tu, se %1$s lo permette.</string>
+    <string name="editor_cover_save">Salva l\'immagine</string>
+    <string name="editor_cover_none">Questa playlist non ha un\'immagine che si possa salvare.</string>
+    <string name="used_from">Copia da questa playlist</string>
+    <string name="used_into">Scrive in questa playlist</string>
+    <string name="used_both">Copia da qui e scrive qui</string>
+    <string name="onboarding_other_phone">Vieni da un altro telefono? Porta la tua configurazione</string>
     <string name="error_list_not_whole">%1$s non ha dato l’elenco completo della playlist. È rimasta com’è, così non si perde nessun brano.</string>
     <string name="note_multi_hidden">Non tolti: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere brani che nasconde, non brani che hai tolto tu. Restano nelle altre playlist. Se li hai tolti tu, apri l\'anteprima e conferma.</string>
     <string name="note_multi_hidden_gone">Non tolti: %1$d. %2$s nascondeva già questi brani, e ora non sono più in quella playlist. Restano nelle altre playlist. Per toglierli anche da lì, apri l\'anteprima e conferma.</string>
@@ -5223,4 +5242,34 @@
     <string name="backup_history_desc">Le esecuzioni passate e i Wrapped salvati.</string>
     <string name="again_language">Dove è stato salvato il file, Trackhop era in %1$s.</string>
     <string name="again_language_use">Usa %1$s</string>
+    <string name="wanted_rescan_button">Rileggi la mia libreria e completa le playlist</string>
+    <string name="wanted_rescan_desc">Per i brani che hai spuntato: il tuo server rilegge i suoi file, poi partono le sync a cui mancano.</string>
+    <string name="wanted_rescan_working">%1$s sta rileggendo i suoi file. Può richiedere qualche minuto.</string>
+    <string name="wanted_rescan_done">%1$s ha riletto i suoi file.</string>
+    <string name="wanted_rescan_slow">%1$s sta ancora leggendo i suoi file. I brani a cui non è ancora arrivato entrano con la prossima sync.</string>
+    <string name="wanted_rescan_admin">%1$s lo permette solo al suo amministratore: avvia la scansione da lì. Le sync partono con quello che ha adesso.</string>
+    <string name="wanted_rescan_failed">Non è stato possibile chiedere a %1$s di rileggere i suoi file: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d sync avviata.</item>
+        <item quantity="other">%1$d sync avviate.</item>
+    </plurals>
+    <string name="backup_keep_title">Per quanto tenere le copie in quella cartella</string>
+    <string name="backup_keep_ever">Per sempre</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <string name="backup_keep_desc">Le copie più vecchie vengono cancellate da quella cartella dopo ogni backup: solo i file scritti lì da Trackhop, mai la copia più recente di una playlist o della configurazione, e nient\'altro nella cartella.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">%d vecchia copia cancellata dalla cartella.</item>
+        <item quantity="other">%d vecchie copie cancellate dalla cartella.</item>
+    </plurals>
+    <string name="diary_file_button">Aggiungi concerti da un file CSV</string>
+    <string name="diary_file_hint">Va bene anche un tuo elenco, senza account setlist.fm: un concerto per riga, con una colonna per la data e una per l\'artista; luogo, città, paese e tour se li hai.</string>
+    <string name="diary_file_done">Concerti aggiunti: %1$d. Già nel diario: %2$d. Righe saltate, senza data o artista: %3$d.</string>
+    <string name="diary_file_columns">Quel file non ha una colonna per la data, o per l\'artista. La prima riga deve avere i nomi delle colonne, per esempio: data, artista, luogo, città.</string>
+    <string name="diary_file_remove">Togli i concerti presi dai file</string>
+    <string name="mb_add">Aggiungilo a MusicBrainz</string>
+    <string name="mb_add_hint">%1$s accetta solo i brani che MusicBrainz conosce. Se questo manca davvero, chiunque abbia un account gratuito può aggiungerlo: la pagina si apre con titolo, artista e durata già scritti.</string>
+    <string name="lifetime_how_apple">Apple Music · Informazioni sui servizi multimediali Apple</string>
 </resources>

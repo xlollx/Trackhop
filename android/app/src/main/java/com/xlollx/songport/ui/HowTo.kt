@@ -96,7 +96,7 @@ enum class HowTo(@StringRes val title: Int, @StringRes val summary: Int, val ico
             // The battery note is the long text Settings already has for its row.
             // Coordinate with my server: the same syncs on this phone and on a Trackhop server.
             // (1.18's, with the release switch: com.xlollx.songport.Features.)
-            SCHEDULES -> listOf(R.string.howto_schedules_body, R.string.settings_battery_desc, R.string.howto_schedules_body2, R.string.howto_schedules_channels) +
+            SCHEDULES -> listOf(R.string.howto_schedules_body, R.string.settings_battery_desc, R.string.settings_unopened_desc, R.string.howto_schedules_body2, R.string.howto_schedules_channels) +
                 (if (com.xlollx.songport.Features.v2) listOf(R.string.server_locks_title, R.string.help_server_locks_body) else emptyList())
             PREVIEW -> listOf(R.string.howto_preview_body)
             REVIEW -> listOf(R.string.howto_review_body)

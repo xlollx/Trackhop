@@ -192,7 +192,7 @@ internal fun Web.oauthAuthorize(r: Web.Req) {
 private fun Web.whatItCan(p: OAuth.Pending): String {
     val host = OAuth.hostOf(p.redirect)
     return """<p class="asks"><b>${h(p.client.name)}</b> wants to use Trackhop as <b>${h(p.user)}</b>.</p>
-<p>After you answer, you go back to <span class="host">${h(host)}</span>. If that is not the assistant you were setting up, cancel.</p>
+<p>After you answer, you go back to <span class="host">${h(host)}</span>.${if (OAuth.opensAnApp(p.redirect)) " That is not a website: it opens the Cursor app on the computer you are at." else ""} If that is not the assistant you were setting up, cancel.</p>
 <p class="muted">The name above is the one the assistant gave itself; the address is the one it registered.</p>"""
 }
 

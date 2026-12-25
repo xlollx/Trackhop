@@ -66,6 +66,8 @@ data class Settings(
     val onboardingDone: Boolean = false,
     /** Cartella (URI ad albero del selettore di sistema) dove copiare i backup; vuoto = nessuna. */
     val backupFolder: String = "",
+    /** Desktop and Docker: the copies in [backupFolder] older than this many days are deleted ([OldBackups]); 0, the default, keeps them all. */
+    val backupKeepDays: Int = 0,
     /**
      * "Missing on my server" saved to a folder after every sync (sync/WantedFolder): the folder (the
      * system picker's tree URI on the phone, a path on the server); blank = off.
@@ -454,9 +456,11 @@ open class FileStore(val dir: File) {
     var readLenientlyCopy: File? = null
         private set
 
-    /** Why the last write of the state failed (a full disk, a folder that went away); null once one succeeds. */
-    @Volatile var writeError: String? = null
-        private set
+    private val _unsaved = MutableStateFlow<String?>(null)
+    /** Why the last write of the state failed (a full disk, a folder that went away), for whoever shows it; null once one succeeds. */
+    val unsaved: StateFlow<String?> get() = _unsaved
+    /** [unsaved] now. */
+    val writeError: String? get() = _unsaved.value
     private val writer = Executors.newSingleThreadScheduledExecutor()
     private var pendingWrite: java.util.concurrent.ScheduledFuture<*>? = null
     private val lock = Any()
@@ -647,10 +651,20 @@ open class FileStore(val dir: File) {
         }
     }
 
-    private fun writeNow() { write() }
+    private fun writeNow() { if (!write()) tryAgainLater() }
+
+    /** What could not be written is tried again by itself, also when nothing changes any more: the disk may have room by then. A write already waiting comes first. */
+    private fun tryAgainLater() {
+        synchronized(lock) {
+            if (writer.isShutdown || (pendingWrite?.getDelay(TimeUnit.MILLISECONDS) ?: 0) > 0) return
+            pendingWrite = writer.schedule({ writeNow() }, retryMs, TimeUnit.MILLISECONDS)
+        }
+    }
 
     /** Lets a test make the disk fail: what [commit] does then. */
-    internal var failWrites = false
+    @Volatile internal var failWrites = false
+    /** How long after a failed write the next try is; a test shortens it. */
+    internal var retryMs = RETRY_MS
     private val writeLock = Any()
 
     /**
@@ -668,11 +682,11 @@ open class FileStore(val dir: File) {
             if (failWrites) throw java.io.IOException("write failed")
             val text = json.encodeToString(snapshot)
             AtomicFiles.write(file, text)
-            writeError = null
+            _unsaved.value = null
             keepGoodCopy(text)
             true
         } catch (e: Exception) {
-            writeError = e.message ?: e.javaClass.simpleName
+            _unsaved.value = e.message ?: e.javaClass.simpleName
             false
         }
     }
@@ -1112,6 +1126,8 @@ open class FileStore(val dir: File) {
         /** How long a track a service said it holds, though unlisted, counts as present without asking again. */
         private const val PRESENT_TTL_MS = 30L * 24 * 3_600_000
         private const val WRITE_DELAY_MS = 500L
+        /** A state that could not be written is tried again after this long. */
+        private const val RETRY_MS = 30_000L
         /** The bound of the misses and of the other memories of tracks (not of the matches: [MAX_MATCHES]). */
         private const val MAX_CACHE = 20_000
         /**

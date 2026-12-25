@@ -19,7 +19,7 @@ import java.net.URLEncoder
 /**
  * The commands of the next release's features (Features.v2), as the others ([CliCommands]): calls
  * to the API, plain text for people, the API's JSON with --json (and for the MCP tools).
- * `hopback` (once `wrapped`), `poster`, `followed`, `follow`, `unfollow`.
+ * `hopback`, `poster`, `followed`, `follow`, `unfollow`.
  */
 internal class CliV2(private val c: CliCommands) {
     companion object {
@@ -64,9 +64,6 @@ internal class CliV2(private val c: CliCommands) {
                         "use the page (Tools, Synced lyrics): you see what was found before anything is written."),
             )
 
-        /** Old names still understood, left out of the help's list: `wrapped` is `hopback`'s old name (deprecated, kept one release). */
-        val aliases: Map<String, String> get() = if (!Features.v2) emptyMap() else mapOf("wrapped" to "hopback")
-
         /** Their options that take a value. */
         val valued: Set<String> get() = setOf("source", "period", "layout", "kinds")
 
@@ -87,7 +84,7 @@ internal class CliV2(private val c: CliCommands) {
     fun run(command: String, p: List<String>, o: Cli.Opts): Int? {
         if (!Features.v2) return null
         return when (command) {
-            "hopback", "wrapped" -> hopback(p, o)
+            "hopback" -> hopback(p, o)
             "poster" -> {
                 if (p.size < 2) throw Cli.Failure(2, "usage: trackhop poster <service> <playlist> [--layout classic|minimal|bold]")
                 poster(p[0], p.drop(1).joinToString(" "), o)

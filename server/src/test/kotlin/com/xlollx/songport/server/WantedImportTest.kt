@@ -113,4 +113,39 @@ class WantedImportTest {
         assertEquals(413, call("/api/v1/wanted/import", "POST", """{"tracks":[$many]}""").statusCode())
         assertFalse(env.store.data.wantedImports.isNotEmpty())
     }
+
+    /** "I've got them": the server is asked (this one refuses, as Navidrome does to an account that is no administrator), said so, and the sync runs all the same. */
+    @Test fun theTickedSongsServerReadsItsFilesAgainAndTheSyncRuns() {
+        val asked = java.util.concurrent.ConcurrentLinkedQueue<String>()
+        val navidrome = HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        navidrome.createContext("/") { ex ->
+            asked += ex.requestURI.path.substringAfterLast('/')
+            val body = """{"subsonic-response":{"status":"failed","version":"1.16.1","type":"navidrome","error":{"code":50,"message":"not authorized"}}}""".toByteArray()
+            ex.responseHeaders.add("Content-Type", "application/json"); ex.sendResponseHeaders(200, body.size.toLong()); ex.responseBody.use { it.write(body) }
+        }
+        navidrome.start()
+        try {
+            env.tokens.set("subsonic", com.xlollx.songport.data.Tokens(accessToken = "p", userName = "me", extra = mapOf("url" to "http://127.0.0.1:${navidrome.address.port}")))
+            env.store.update { d ->
+                d.copy(
+                    jobs = listOf(SyncJob("a", "Home", PlaylistRef("csv", "p", "P"), PlaylistRef("subsonic", "t", "T"))),
+                    reports = listOf(SyncReport("r", "a", "Home", 1_780_000_000_000L, 1000, sourceCount = 3, unmatched = listOf("x"), unmatchedTracks = listOf(Track("sp1", "First Song", listOf("Band"))))),
+                )
+            }
+            fun page() = client.send(HttpRequest.newBuilder(URI("$base/tools/wanted")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString()).body()
+            // Nothing ticked: nothing to ask for.
+            assertFalse(page().contains("value=\"rescan\""))
+            assertEquals(400, call("/api/v1/wanted/rescan", "POST", "{}").statusCode())
+            Wanted.mark(env.store, Wanted.list(env.store.data).map { it.id }, got = true)
+            assertTrue(page().contains("value=\"rescan\""))
+            val r = call("/api/v1/wanted/rescan", "POST", "{}")
+            assertEquals(r.body(), 202, r.statusCode())
+            val id = Regex("\"task\":\\s*\"([^\"]+)").find(r.body())!!.groupValues[1]
+            val until = System.currentTimeMillis() + 20_000
+            while (Tasks.get(id)?.done != true && System.currentTimeMillis() < until) Thread.sleep(50)
+            val html = Tasks.get(id)!!.resultHtml.orEmpty()
+            assertTrue(html, html.contains("wanted_rescan_admin") && html.contains("1 sync started."))
+            assertEquals("startScan", asked.first())
+        } finally { navidrome.stop(0) }
+    }
 }

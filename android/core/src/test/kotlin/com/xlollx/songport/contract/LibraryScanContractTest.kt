@@ -61,4 +61,46 @@ class LibraryScanContractTest : ContractTest() {
         assertEquals(1_764_200_000_000L, PlexProvider().lastScan(env))
         assertEquals("/library/sections", next().pathOnly())
     }
+
+    @Test fun navidromeIsAskedToReadItsFilesAgain() = runBlocking {
+        connect("subsonic")
+        json("""{"subsonic-response":{"status":"ok","version":"1.16.1","type":"navidrome","scanStatus":{"scanning":true,"count":0}}}""")
+        json("""{"subsonic-response":{"status":"ok","version":"1.16.1","type":"navidrome","scanStatus":{"scanning":true,"count":12}}}""")
+        json("""{"subsonic-response":{"status":"failed","version":"1.16.1","type":"navidrome","error":{"code":50,"message":"User is not authorized"}}}""")
+        assertEquals(true, SubsonicProvider().startScan(env))
+        assertEquals(true, SubsonicProvider().scanRunning(env))
+        // An account that is no administrator.
+        assertEquals(false, SubsonicProvider().startScan(env))
+        assertEquals(listOf("/rest/startScan", "/rest/getScanStatus", "/rest/startScan"), List(3) { next().pathOnly() })
+    }
+
+    @Test fun jellyfinIsAskedToReadItsFilesAgain() = runBlocking {
+        connect("jellyfin")
+        text("", 204, "text/plain")
+        json("""[{"Key":"DeleteCacheFiles","State":"Idle"},{"Key":"RefreshLibrary","State":"Running"}]""")
+        json("""[{"Key":"RefreshLibrary","State":"Idle"}]""")
+        text("", 403, "text/plain")
+        val p = JellyfinProvider()
+        assertEquals(true, p.startScan(env))
+        assertEquals(true, p.scanRunning(env))
+        assertEquals(false, p.scanRunning(env))
+        assertEquals(false, p.startScan(env))
+        val asked = next()
+        assertEquals("POST", asked.method)
+        assertEquals("/Library/Refresh", asked.pathOnly())
+    }
+
+    @Test fun plexIsAskedToReadItsMusicLibrariesAgain() = runBlocking {
+        env.tokens.set("plex", Tokens("OWNER", userName = "plex.lan:32400", extra = mapOf("url" to "https://plex.lan:32400", "machine" to "MACH")))
+        json("""{"MediaContainer":{"Directory":[{"key":"3","type":"artist"},{"key":"4","type":"movie"}]}}""")
+        text("", 200, "text/plain")
+        json("""{"MediaContainer":{"Directory":[{"key":"3","type":"artist","refreshing":true},{"key":"4","type":"movie","refreshing":false}]}}""")
+        json("""{"MediaContainer":{"Directory":[{"key":"3","type":"artist","refreshing":false},{"key":"4","type":"movie","refreshing":true}]}}""")
+        val p = PlexProvider()
+        assertEquals(true, p.startScan(env))
+        assertEquals(true, p.scanRunning(env))
+        // Films being read are not its music.
+        assertEquals(false, p.scanRunning(env))
+        assertEquals(listOf("/library/sections", "/library/sections/3/refresh"), List(2) { next().pathOnly() })
+    }
 }
