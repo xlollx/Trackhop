@@ -188,8 +188,13 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   for good is so read twice on every run.
 - **The target of a sync from one playlist to another** (2.6.0, `TargetSongs`, by job): the same question the other way round,
   as what is not listed would be added a second time. Known songs are those its runs listed or added there, and at first the
-  time machine's newest version. `HiddenSongs` marks the missing ones; none waits longer than 6 hours. Not remembered for
-  servers whose ids change, likes, files, pairs with a common state and one-way members of a multi sync.
+  time machine's newest version. `HiddenSongs` marks the missing ones. One waits as long as the
+  service counts it and is added once the count has no room for it; the hours (6) decide only without a count, and at the first
+  runs, while no listing has had all the known songs (`TargetSongs.unsure`): there the known ones are the time machine's or the
+  source's saved matches. Price: a song the user took out waits while as many others are hidden. Exact copies of a multi sync
+  are remembered too. Not remembered: servers whose ids change, likes, files, pairs and members with a common state.
+- **A question that failed** (`GoneSongs.Word.FAILED`): a limit, an outage, or one song's own error. Nothing is removed for
+  that song, the run says so (`note_gone_not_asked`), the next one asks again. A service without a lookup goes on as before.
 - **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): whatever makes a playlist that exists an
   exact copy, unless it says that the user agreed (`NwayEdit.Item.asked = true`: `confirm`, `--yes`, a yes on the
   page or in the app). What only it has waits until one of those, the preview, or a run that finds nothing of its

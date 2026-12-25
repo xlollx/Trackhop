@@ -5672,7 +5672,7 @@
         <item quantity="other">%1$s músicas deixadas de fora por uma escolha anterior</item>
     </plurals>
     <string name="adds_waiting">%1$d em espera</string>
-    <string name="note_adds_wait_listing">Não adicionadas de novo por enquanto: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas ainda podem estar na playlist. Se ainda faltarem 6 horas depois da primeira vez, a sincronização seguinte as adiciona.</string>
+    <string name="note_adds_wait_listing">Não adicionadas de novo por enquanto: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas ainda podem estar na playlist. Elas esperam até que %2$s deixe de contá-las ou volte a listar todas; as que ainda faltarem então são adicionadas por uma sincronização posterior.</string>
     <string name="note_adds_wait_uncounted">Não adicionadas de novo por enquanto: %1$d. Elas estavam na playlist e %2$s não as listou desta vez, então podem estar faltando só na resposta. Se ainda faltarem 6 horas depois da primeira vez, a sincronização seguinte as adiciona.</string>
     <string name="note_gone_not_asked">Não removidas por enquanto: %1$d. Não foi possível perguntar a %2$s se ainda tem estas músicas, então talvez não tenha sido você quem as tirou. A próxima sincronização pergunta de novo.</string>
 </resources>

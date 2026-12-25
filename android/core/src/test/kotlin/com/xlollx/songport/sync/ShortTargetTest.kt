@@ -19,8 +19,8 @@ import org.junit.Test
 
 /**
  * A sync of one playlist into another whose target lists fewer songs than it holds, on a service that takes a
- * song twice: what was there before and is not listed now is not added a second time until it has been missing
- * for hours ([TargetSongs]), and one that is really gone is back in the end.
+ * song twice: what was there before and is not listed now is not added a second time while its service
+ * counts it ([TargetSongs]), and one that is really gone is back in the end.
  */
 class ShortTargetTest {
     /** A target that holds more than it says. */
@@ -180,6 +180,16 @@ class ShortTargetTest {
         assertEquals(listOf("d75"), lacks())
     }
 
+    /** A stated limit: listing and count both of before the block for two readings running. Nothing the service says tells them from a block that was refused whole. */
+    @Test fun aBlockThatFailsWhileTheServiceIsBehindForLong() {
+        fresh(80)
+        dst.breaksAt = "d75"; dst.lateAfterFailure = 2
+        run()
+        assertEquals(24, doubles()); assertEquals(listOf("d75"), lacks())
+        later(24 * 60); run()
+        assertEquals("and no more", 24, doubles())
+    }
+
     /** The same with a count that is right: the block waits for a listing that has it, and what did not go in is added then. */
     @Test fun aBlockThatFailsWhileOnlyTheListingIsBehind() {
         fresh(80)
@@ -202,7 +212,7 @@ class ShortTargetTest {
         dst.oneCopy = true
         hide(50)
         repeat(4) { run(); assertEquals(200, there().size); later(4 * 60) }
-        gone(3)
+        gone(3); dst.hidden.clear()
         repeat(3) { run(); later(7 * 60) }
         assertEquals(emptyList<String>(), lacks()); assertEquals(0, doubles())
     }
@@ -230,19 +240,98 @@ class ShortTargetTest {
         assertEquals(emptyList<String>(), lacks()); assertEquals(0, doubles())
     }
 
-    /** The service goes on counting them for hours: they are taken for gone, once. */
-    @Test fun aGapThatLastsIsBelievedOnce() {
-        for (countless in listOf(false, true)) {
+    /** A page missing at one daily run after the other, and the service counts its songs all the while: they wait, and none goes in twice. */
+    @Test fun aPageMissingForDaysThatIsStillCounted() {
+        for (n in listOf(5, 50)) {
             settled()
-            dst.countless = countless
-            hide(5)
+            hide(n)
+            repeat(5) {
+                val r = run()
+                assertEquals("$n not listed, day $it", 0, r.added); assertEquals(n, r.addsWaiting)
+                assertEquals(listOf("note_adds_wait_listing($n,std,${200 - n},200)"), waits(r))
+                later(24 * 60)
+            }
+            dst.hidden.clear()
+            val r = run()
+            assertEquals(0, r.added); assertEquals(0, r.addsWaiting); assertEquals(0, doubles())
+            later(24 * 60)
             assertEquals(0, run().added)
-            later(5 * 60 + 59)
-            assertEquals(0, run().added)
-            later(1)
-            assertEquals("no count: $countless", 5, run().added)
-            repeat(6) { later(7 * 60); assertEquals(0, run().added) }
         }
+    }
+
+    /** And once the service no longer counts them, they are gone: added again, however long the page was missing. */
+    @Test fun aPageMissingForDaysThatLeavesTheCount() {
+        for (days in listOf(0, 1, 5)) {
+            settled()
+            hide(5)
+            repeat(days + 1) { assertEquals(0, run().added); later(24 * 60) }
+            gone(60, 61, 62, 63, 64); dst.hidden.clear()
+            repeat(3) { run(); later(7 * 60) }
+            assertEquals("after $days days", emptyList<String>(), lacks()); assertEquals(0, doubles())
+        }
+    }
+
+    /** Without a count only time can tell: six hours, once. */
+    @Test fun withoutACountAGapThatLastsIsBelievedOnce() {
+        settled()
+        dst.countless = true
+        hide(5)
+        assertEquals(0, run().added)
+        later(5 * 60 + 59)
+        assertEquals(0, run().added)
+        later(1)
+        assertEquals(5, run().added)
+        repeat(6) { later(7 * 60); assertEquals(0, run().added) }
+    }
+
+    /** The price: a song the person took out is not put back while others are hidden. It is when those are listed again. */
+    @Test fun aSongTakenOutWhileOthersAreHiddenWaitsForThem() {
+        settled()
+        hide(50); run(); later(24 * 60)
+        gone(3)
+        repeat(3) { assertEquals(0, run().added); later(24 * 60) }
+        dst.hidden.clear()
+        repeat(2) { run(); later(7 * 60) }
+        assertEquals(emptyList<String>(), lacks()); assertEquals(0, doubles())
+    }
+
+    // ------------------------------------------------------------ a sync of before 2.6.0
+
+    /** Months of runs, and nothing remembered of the target. */
+    private fun ofBefore() {
+        settled()
+        env.store.update { it.copy(targetSongs = emptyMap()) }
+        PlaylistHistory.settle(); PlaylistHistory.delete(env, "std", "t")
+    }
+
+    /** Its first run here finds a short listing: its saved matches say what was there, and that gap is not taken for how the playlist is. */
+    @Test fun theFirstRunAfterTheUpdate() {
+        ofBefore()
+        hide(5)
+        assertEquals(0, run().added)
+        dst.hidden.clear(); later(60)
+        hide(5, from = 100)
+        assertEquals("5 other songs at the next run", 0, run().added)
+        dst.hidden.clear(); later(60)
+        assertEquals(0, run().added); assertEquals(0, doubles())
+    }
+
+    /** A match may come from another sync: a song that was never there waits a few hours at most, also where the playlist always counts some more. */
+    @Test fun aSavedMatchIsNoProofForLong() {
+        ofBefore()
+        dst.lists.getValue("t") += (301..302).map { song("d", it) }; hide(2, from = 301)
+        gone(3)
+        assertEquals(0, run().added)
+        later(24 * 60)
+        assertEquals(1, run().added)
+        assertEquals(emptyList<String>(), lacks()); assertEquals(0, doubles())
+    }
+
+    /** Whole listing, whole count: nothing waits. */
+    @Test fun theFirstRunAfterTheUpdateOnAWholeListing() {
+        ofBefore()
+        gone(3, 70)
+        assertEquals(2, run().added); assertEquals(0, doubles())
     }
 
     // ------------------------------------------------------------ the first runs
@@ -297,9 +386,9 @@ class ShortTargetTest {
     // ------------------------------------------------------------ everything at once
 
     /**
-     * Pages lost for some hours, songs taken out by the user, songs new in the source, listings and counts of
-     * before the last run, runs without a count, drawn by lot: no song twice while none is away for the six hours
-     * that make it believed, and in the end none is missing. Only songs that a run has listed are taken out: one
+     * Pages lost for hours or days, songs taken out by the user, songs new in the source, listings and counts of
+     * before the last run, runs without a count, drawn by lot: no song twice, and in the end
+     * none is missing. Only songs that a run has listed are taken out: one
      * never listed after it was added is left alone for a month, as before.
      */
     @Test fun thousandsOfRuns() {
@@ -316,10 +405,11 @@ class ShortTargetTest {
                 var calm = dst.hidden.isEmpty() && oldUntil == 0L
                 if (now >= pageUntil) dst.hidden.clear()
                 if (now >= oldUntil) { dst.thaw(); oldUntil = 0 }
-                dst.countless = lot.nextInt(6) == 0
+                // Without a count only the hours can tell: never two such runs with a page missing.
+                dst.countless = !dst.countless && lot.nextInt(6) == 0
                 if (dst.countless) done += "$n:no count"
                 when (lot.nextInt(6)) {
-                    0 -> if (calm) { hide(1 + lot.nextInt(12), 1 + lot.nextInt(20)); pageUntil = now + 5 * 3_600_000L; done += "$n:hidden ${dst.hidden}" }
+                    0 -> if (calm) { hide(1 + lot.nextInt(12), 1 + lot.nextInt(20)); pageUntil = now + (1 + lot.nextInt(60)) * 3_600_000L; done += "$n:hidden ${dst.hidden}" }
                     1 -> if (calm) seen[lot.nextInt(seen.size)].let { gone(it.drop(1).toInt()); done += "$n:out $it" }
                     2 -> repeat(1 + lot.nextInt(5)) { src.lists.getValue("p") += song("s", next++); done += "$n:new ${next - 1}" }
                     3 -> before?.takeIf { calm }?.let { dst.freeze(it); oldUntil = now + 2 * 3_600_000L; done += "$n:of before" }
@@ -329,7 +419,7 @@ class ShortTargetTest {
                 calm = dst.hidden.isEmpty() && oldUntil == 0L
                 if (calm) seen = was.map { it.id }
                 before = if (there().size > was.size) was else null
-                later(20 + lot.nextInt(100))
+                later(20 + lot.nextInt(if (oldUntil == 0L && !dst.countless) 600 else 100))
                 if (doubles() > 0) { wrong += "lot $seed, twice ${doubles()}: $done"; break }
             }
             dst.hidden.clear(); dst.thaw(); dst.countless = false

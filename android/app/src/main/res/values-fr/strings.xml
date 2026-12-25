@@ -5672,7 +5672,7 @@
         <item quantity="other">%1$s titres laissés de côté par un choix précédent</item>
     </plurals>
     <string name="adds_waiting">%1$d en attente</string>
-    <string name="note_adds_wait_listing">Non rajoutés pour l\'instant : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci sont peut-être encore dans la playlist. S\'ils manquent encore 6 heures après la première fois, la synchro suivante les ajoute.</string>
+    <string name="note_adds_wait_listing">Non rajoutés pour l\'instant : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci sont peut-être encore dans la playlist. Ils attendent que %2$s ne les compte plus ou les liste à nouveau tous ; ceux qui manquent encore à ce moment-là sont ajoutés par une synchro suivante.</string>
     <string name="note_adds_wait_uncounted">Non rajoutés pour l\'instant : %1$d. Ils étaient dans la playlist et %2$s ne les a pas listés cette fois : ils manquent peut-être seulement dans sa réponse. S\'ils manquent encore 6 heures après la première fois, la synchro suivante les ajoute.</string>
     <string name="note_gone_not_asked">Non retirés pour l\'instant : %1$d. Impossible de demander à %2$s s\'il a encore ces titres, donc ce n\'est peut-être pas toi qui les as retirés. La prochaine synchro redemande.</string>
 </resources>
