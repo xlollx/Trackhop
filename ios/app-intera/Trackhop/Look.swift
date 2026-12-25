@@ -70,5 +70,5 @@ struct BottomSheet<Inside: View>: View {
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, close)
     }
-    private struct High: PreferenceKey { static let defaultValue: CGFloat = 0; static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) } }
 }
+private struct High: PreferenceKey { static let defaultValue: CGFloat = 0; static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) } }
