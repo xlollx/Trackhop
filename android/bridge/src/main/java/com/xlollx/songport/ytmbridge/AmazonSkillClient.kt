@@ -222,11 +222,12 @@ class AmazonSkillClient(private val at: AmazonHost) {
         } catch (e: BridgeException) {
             // The answer was lost on the way: the playlist may be there. Looked for, never asked for a second time.
             if (existing == null || !lostAnswer(e)) throw e
-            return runCatching { libraryPlaylists() }.getOrNull()?.firstOrNull { it.name == name && it.id !in existing }?.let { PlaylistDto(it.id, name, 0) } ?: throw e
+            return runCatching { libraryPlaylists() }.getOrNull()?.filter { it.name == name && it.id !in existing }?.singleOrNull()?.let { PlaylistDto(it.id, name, 0) } ?: throw e
         }
         topLevelError(j)?.let { throw BridgeException("Amazon Music did not create the playlist: $it") }
         createdId(j)?.let { return PlaylistDto(it, name, 0) }
-        val again = libraryPlaylists().firstOrNull { it.name == name && (existing == null || it.id !in existing) }
+        // Without knowing what was there before, one of that name may be the person's own: not taken.
+        val again = existing?.let { libraryPlaylists().filter { it.name == name && it.id !in existing }.singleOrNull() }
             ?: throw BridgeException("Amazon Music: playlist not created")
         return PlaylistDto(again.id, name, 0)
     }

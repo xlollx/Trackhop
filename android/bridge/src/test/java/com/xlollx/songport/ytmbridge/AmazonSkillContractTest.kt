@@ -227,6 +227,17 @@ class AmazonSkillContractTest {
         assertEquals(once + once, BridgeMock.calls.map { it.requestUrl!!.encodedPath })
     }
 
+    /** The playlists from before could not be read and the answer names none: one of that name may be the person's own. */
+    @Test fun withoutTheListFromBeforeNoPlaylistIsGuessed() {
+        playerSeenOnSkill()
+        playerPage()
+        BridgeMock.answer("{}")
+        BridgeMock.answer("{}")
+        BridgeMock.answer(resource("library-playlists.json"))
+        val b = BridgeCore.call(app, "amazon.create", null, Bundle().apply { putString("name", "Test") })
+        assertTrue(b.getString("error"), "not created" in b.getString("error").orEmpty())
+    }
+
     @Test fun aSkillFailureOfAPlayerNeverSeenOnGraphQlIsSaidAsItIs() {
         playerSeenOnSkill()
         BridgeMock.answer("<html>Internal Server Error</html>", 500)
