@@ -18,7 +18,8 @@ class DialogGalleryPicturesTest : FlowTest() {
     @Test fun pictures() {
         val a = launch()
         val shown = mutableStateOf(0)
-        val all = DialogGallery.forms + DialogGallery.others
+        // The colour picker upright ends the emulator itself (its software GPU), old look and new alike.
+        val all = (DialogGallery.forms + DialogGallery.others).filter { it.first != "custom-colour" }
         a.runOnUiThread {
             a.setContent {
                 AppTheme(ThemeMode.LIGHT) {
