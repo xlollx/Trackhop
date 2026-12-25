@@ -5548,4 +5548,7 @@
     <string name="unopened_text">Nie otwierasz go od dwóch miesięcy. Android wstrzymuje aplikacje, których nikt nie otwiera, więc zaplanowane synchronizacje by się zatrzymały. Wystarczy jedno dotknięcie tutaj.</string>
     <string name="security_lock_no_screenshots">Po włączeniu nie można też robić zrzutów ekranu Trackhop: ta wersja Androida ukrywa ekrany tylko w ten sposób.</string>
     <string name="tools_make_not_listed">%1$s potwierdził, ale go nie pokazuje</string>
+    <string name="whats_new_holidays">Miłego świątecznego czasu życzy Trackhop</string>
+    <string name="whats_new_25_kept_title">Bezpieczniej, gdy playlisty mają być takie same</string>
+    <string name="whats_new_25_kept_body">Gdy twój serwer albo serwis, który potrafi to powiedzieć, nie ma już utworu, Trackhop nie usuwa go z twoich innych playlist: synchronizacja o tym informuje, a ty decydujesz w jej podglądzie. Zmianę zrobioną tuż po synchronizacji widzi następna. Do tego wiele poprawek: blokada aplikacji pyta ponownie po pięciu minutach nieobecności, a nieudane logowanie mówi, co zrobić.</string>
 </resources>

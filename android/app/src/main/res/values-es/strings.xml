@@ -5227,4 +5227,7 @@
     <string name="unopened_text">Llevas dos meses sin abrirla. Android pausa las aplicaciones que nadie abre y tus sincronizaciones programadas se detendrían. Basta con tocar aquí.</string>
     <string name="security_lock_no_screenshots">Con esto tampoco se pueden hacer capturas de Trackhop: esta versión de Android solo oculta las páginas así.</string>
     <string name="tools_make_not_listed">%1$s dijo que sí, pero no la muestra</string>
+    <string name="whats_new_holidays">Felices fiestas de parte de Trackhop</string>
+    <string name="whats_new_25_kept_title">Más seguridad al mantener iguales las playlists</string>
+    <string name="whats_new_25_kept_body">Cuando tu servidor, o un servicio que sabe decirlo, ya no tiene una canción, Trackhop ya no la quita de tus otras playlists: la sincronización lo dice y tú decides en su vista previa. Un cambio hecho justo después de una sincronización lo ve la siguiente. Y muchas correcciones: el bloqueo de la app vuelve a preguntar tras cinco minutos fuera, y un inicio de sesión que falla dice qué hacer.</string>
 </resources>

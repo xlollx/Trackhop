@@ -5218,4 +5218,7 @@
     <string name="unopened_text">Du hast die App seit zwei Monaten nicht geöffnet. Android pausiert Apps, die niemand öffnet, und deine geplanten Syncs würden aufhören. Einmal hier tippen genügt.</string>
     <string name="security_lock_no_screenshots">Damit sind auch Screenshots von Trackhop aus: Diese Android-Version kann Seiten nur so verbergen.</string>
     <string name="tools_make_not_listed">%1$s hat zugestimmt, führt ihn aber nicht auf</string>
+    <string name="whats_new_holidays">Frohe Feiertage wünscht Trackhop</string>
+    <string name="whats_new_25_kept_title">Mehr Sicherheit, wenn Playlists gleich bleiben</string>
+    <string name="whats_new_25_kept_body">Hat dein eigener Server oder ein Dienst, der es sagen kann, einen Titel nicht mehr, entfernt Trackhop ihn nicht mehr aus deinen anderen Playlists: Der Sync sagt es, und du entscheidest in der Vorschau. Eine Änderung direkt nach einem Sync sieht der nächste. Dazu viele Korrekturen: Die App-Sperre fragt nach fünf Minuten Abwesenheit erneut, und eine fehlgeschlagene Anmeldung sagt, was zu tun ist.</string>
 </resources>

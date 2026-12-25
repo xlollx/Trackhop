@@ -5060,4 +5060,7 @@
     <string name="unopened_text">你已经两个月没有打开它了。Android 会暂停没人打开的应用，你的定时同步就会停止。在这里点一下就行。</string>
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
     <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
+    <string name="whats_new_holidays">Trackhop 祝你节日快乐</string>
+    <string name="whats_new_25_kept_title">让歌单保持一致时更安全</string>
+    <string name="whats_new_25_kept_body">当你自己的服务器，或能够确认这一点的服务，不再有某首歌曲时，Trackhop 不再把它从你的其他歌单中移除：同步会告诉你，由你在预览中决定。同步刚结束时所做的更改，下一次同步就能看到。还有许多修复：离开五分钟后，应用锁会再次要求验证；登录失败时会说明该怎么做。</string>
 </resources>

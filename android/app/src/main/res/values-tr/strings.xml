@@ -5216,4 +5216,7 @@
     <string name="unopened_text">İki aydır açmadın. Android kimsenin açmadığı uygulamaları duraklatır ve zamanlanmış eşitlemelerin durur. Buraya bir kez dokunman yeterli.</string>
     <string name="security_lock_no_screenshots">Bu açıkken Trackhop\'un ekran görüntüsü de alınamaz: bu Android sürümü sayfaları yalnızca böyle gizler.</string>
     <string name="tools_make_not_listed">%1$s kabul etti ama listelemiyor</string>
+    <string name="whats_new_holidays">Trackhop\'tan iyi tatiller</string>
+    <string name="whats_new_25_kept_title">Listeler aynı tutulurken daha güvenli</string>
+    <string name="whats_new_25_kept_body">Kendi sunucunda ya da bunu bildirebilen bir serviste artık olmayan bir şarkıyı Trackhop diğer çalma listelerinden kaldırmaz: senkronizasyon bunu söyler, sen de önizlemesinde karar verirsin. Senkronizasyondan hemen sonra yaptığın değişikliği bir sonraki görür. Ayrıca birçok düzeltme: uygulama kilidi beş dakika uzak kalınca yeniden sorar, başarısız bir giriş ne yapman gerektiğini söyler.</string>
 </resources>

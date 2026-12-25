@@ -5230,4 +5230,7 @@
     <string name="unopened_text">You have not opened it for two months. Android pauses apps nobody opens, and your scheduled syncs would stop. One tap here is enough.</string>
     <string name="security_lock_no_screenshots">With this on, screenshots of Trackhop are off too: this Android version hides pages only that way.</string>
     <string name="tools_make_not_listed">%1$s said yes, but does not list it</string>
+    <string name="whats_new_holidays">Happy holidays from Trackhop</string>
+    <string name="whats_new_25_kept_title">Safer when playlists are kept equal</string>
+    <string name="whats_new_25_kept_body">When your own server, or a service that can tell, no longer has a song, Trackhop no longer takes it off your other playlists: the sync says so, and you decide in its preview. A change you make right after a sync is seen by the next one. And many fixes: the app lock asks again after five minutes away, and a sign-in that fails says what to do.</string>
 </resources>
