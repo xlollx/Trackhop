@@ -118,6 +118,12 @@ final class PhoneUITests: XCTestCase {
         let last = Self.server?.lastSearch.timeIntervalSince(left) ?? -1
         print("PHONE: off the screen the app went on asking the server for \(Int(last)) seconds")
         print("PHONE: a notification says it paused: \(told)")
+        if !told {
+            // A phone that keeps its banners quiet has it in the list all the same: pulled down from the top.
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.005)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
+            print("PHONE: it is in the list of notifications: \(paused.waitForExistence(timeout: 8))")
+            shot("11-the-list")
+        }
         app.activate()
         XCTAssert(strip.waitForExistence(timeout: 30), "the sync is not there any more")
         let back = number(strip.label)
@@ -166,7 +172,8 @@ final class PhoneUITests: XCTestCase {
     /// The list just saved to a new playlist of the server.
     private func send(_ name: String) {
         // Its own row's: the page of a list says "Send to a service" once for each.
-        let row = web.staticTexts.matching(NSPredicate(format: "label == %@", name)).firstMatch
+        // iOS 27 reads the name and the count beside it as one text.
+        let row = web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
         XCTAssert(row.waitForExistence(timeout: 20))
         let sends = web.links.matching(NSPredicate(format: "label == 'Send to a service'")).allElementsBoundByIndex
         let own = sends.first { $0.frame.minY >= row.frame.minY } ?? sends.first

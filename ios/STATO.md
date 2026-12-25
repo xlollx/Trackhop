@@ -192,21 +192,24 @@ restringimento: Jellyfin passa dalla stessa rete. Fermarsi non è giustificato d
   registri.
 - **Che cosa BrowserStack non può dire**: la firma di SideStore, il rinnovo dopo 7 giorni, Face ID, la rete di casa.
 
-### L'app intera sugli iPhone veri (25/12, corsa 51722507853, letta con 51747832292)
+### L'app intera sugli iPhone veri (25/12, seconda corsa 51785521293; la prima: 51722507853)
 
 | Prova | SE 2022, 15.4 | 16, 18.5 | 17, 26.5 | 18 Pro, 27.2 |
 |---|---|---|---|---|
 | Si apre e mostra le sync | Sì | Sì | Sì | Sì |
-| Accesso a un server, password sbagliata detta | Sì | Non finita (1) | Sì | Non finita (1) |
-| Portachiavi: chiusa e riaperta, l'accesso resta | Sì | – | Sì | – |
-| Una lista incollata arriva sul server | Non finita (1) | – | Sì | – |
-| Mezzo minuto fuori dallo schermo, poi riprende | – | – | **No** (2) | – |
-| Blocco dell'app, su un telefono senza codice | Resta aperta, giusto | – | Resta aperta, giusto | Resta aperta, giusto |
+| Accesso a un server, password sbagliata detta | Sì | Sì | Sì | Sì |
+| Portachiavi: chiusa e riaperta, l'accesso resta | Sì | Sì | Sì | Sì |
+| Una lista incollata arriva sul server | Sì | Sì | Sì | Non finita (1) |
+| Mezzo minuto fuori dallo schermo, poi riprende | **No** (2) | **No** (2) | **No** (2) | – |
+| Blocco dell'app, su un telefono senza codice | Resta aperta, giusto | Resta aperta, giusto | Resta aperta, giusto | Resta aperta, giusto |
 
-1. Colpa della prova, non dell'app: la tastiera restava aperta sopra il campo dopo; su iOS 15 un campo si chiama con il testo d'esempio e non
-   con la sua etichetta (vale anche per VoiceOver). Le prove sono corrette, da rifare.
-2. **Difetto dell'app.** iOS l'ha lasciata lavorare 30 secondi. Riaperta dopo 75: "13 of 120, paused", e dopo pochi secondi "The service didn't
-   answer in time". Una domanda al server era ancora aperta quando iOS ha fermato l'app. Il simulatore non può mostrarlo: non ferma nessuno.
+1. Colpa della prova: iOS 27 legge il nome della lista e il numero accanto come un testo solo. Corretta, da rifare.
+2. **Difetto dell'app, lo stesso su tre telefoni.** iOS l'ha lasciata lavorare 28–30 secondi. Riaperta dopo 75 mostra "paused" e subito dopo "The
+   service didn't answer in time". Causa provata dal registro dell'iPhone 17: quattro domande al server erano aperte quando iOS ha fermato l'app,
+   e al risveglio il loro tempo (40 secondi) era passato dormendo. Correzione su `ios-whole` (36059b167), da provare qui. Il simulatore non può
+   mostrarlo: non ferma nessuno.
+
+La notifica della pausa: l'app la dà a iOS dopo 19 secondi e iOS la accetta; sul simulatore si vede, sui telefoni di BrowserStack no.
 
 **Mai provato su un iPhone vero**: SideStore; un telefono con il codice e Face ID; la rete di casa e la domanda di iOS; un server https; la pagina
 d'accesso di un servizio; un file scelto dall'app File; migliaia di brani; VoiceOver con una persona.
