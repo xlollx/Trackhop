@@ -261,6 +261,8 @@ class MoreServersE2E(private val case: Case) : LiveServersIT.Harness() {
         keep(p, target)
         val held = ids(target)
         println("E2E: $server: a source with a song twice: added ${first.added}, the playlist holds ${held.size}")
+        // Written once on every server, also on one whose playlists may hold a song twice: a sync takes the two as one song.
+        assertSongs("$server: ${first.notes}", listOf("$LANTERN – Seven Kettles", "$ELAN – Doorbell"), names(p.tracks(ctx, target)))
         val again = engine.run(ctx.store.job(j.id)!!)
         assertEquals("$server: second run: ${again.notes} ${again.error}", 0, again.added + again.removed)
         assertEquals(held, ids(target))
