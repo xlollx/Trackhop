@@ -47,10 +47,11 @@ class ServerProvidersTest {
 
     @Test fun koelTakesNoRatings() {
         assertNotNull(RatingWriter.of(SubsonicProvider()))
-        assertNull(RatingWriter.of(KoelProvider()))
+        assertNotNull(RatingWriter.of(KoelProvider()))
+        assertNull(RatingWriter.of(FunkwhaleProvider()))
         assertTrue(RatingWriter.offered(LocalFilesProvider, SubsonicProvider()))
         assertFalse(RatingWriter.offered(SubsonicProvider(), SubsonicProvider()))
-        assertFalse(RatingWriter.offered(LocalFilesProvider, KoelProvider()))
+        assertTrue(RatingWriter.offered(LocalFilesProvider, KoelProvider()))
     }
 
     @Test fun jellyfinPutsTheSearchedArtistFirst() {

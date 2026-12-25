@@ -9,7 +9,7 @@ import com.xlollx.songport.platform.Env
  * current one comes with its listing ([com.xlollx.songport.model.Track.rating]), an album's is asked.
  */
 interface RatingWriter {
-    /** False where the connector shares the code but its server has no ratings (Koel). */
+    /** False where the connector shares the code but its server has no ratings (Funkwhale). */
     val takesRatings: Boolean get() = true
 
     /** Sets the rating of the song [songId] to [stars] (1..5). */
