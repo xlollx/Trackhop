@@ -72,7 +72,7 @@ class RemovalSafetyTest {
             Providers.testDoubles = all
             val group = com.xlollx.songport.shared.Nway.create(env, "Mix", all.map { PlaylistRef(it.id, "mix", "mix") to true })
             fun sync(after: Long) {
-                all.forEach { it.now += after }
+                all.forEach { it.listingClock += after }
                 runBlocking { com.xlollx.songport.shared.Nway.run(env, engine, group) }.forEach { assertTrue("${it.jobName}: ${it.error}", it.ok) }
             }
             fun songs() = all.map { s -> s.lists["mix"]!!.map { it.title.removePrefix("Song ").toInt() }.sorted() }
@@ -365,15 +365,15 @@ open class MemoryService(override val serviceId: String) : MusicProvider {
      */
     var keepsListings = false
     val kept = HashMap<String, List<Track>>()
-    /** How long after its fetch (by [now]) a listing kept still serves a read that starts; for ever, unless a test says. */
+    /** How long after its fetch (by [listingClock]) a listing kept still serves a read that starts; for ever, unless a test says. */
     var servesFor = Long.MAX_VALUE
-    var now = 0L
+    var listingClock = 0L
     private val keptAt = HashMap<String, Long>()
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         failure?.let { throw it }
-        if (keepsListings && !MusicProvider.readsFresh()) kept[playlistId]?.takeIf { now - (keptAt[playlistId] ?: now) < servesFor }?.let { return it }
+        if (keepsListings && !MusicProvider.readsFresh()) kept[playlistId]?.takeIf { listingClock - (keptAt[playlistId] ?: listingClock) < servesFor }?.let { return it }
         val all = lists[playlistId]?.toList() ?: throw ProviderException("$serviceId: no playlist $playlistId")
-        return (shortReads.removeFirstOrNull()?.let { all.take(it) } ?: all).also { if (keepsListings) { kept[playlistId] = it; keptAt[playlistId] = now } }
+        return (shortReads.removeFirstOrNull()?.let { all.take(it) } ?: all).also { if (keepsListings) { kept[playlistId] = it; keptAt[playlistId] = listingClock } }
     }
     /** When set, every search fails with this message (a service asking for a pause, say). */
     var searchError: String? = null
