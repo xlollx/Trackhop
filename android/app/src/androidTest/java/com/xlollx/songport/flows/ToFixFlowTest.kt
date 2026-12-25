@@ -8,6 +8,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -20,6 +21,7 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.ui.TO_FIX_FIND_TAG
 import com.xlollx.songport.ui.TO_FIX_ROW_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -110,6 +112,24 @@ class ToFixFlowTest : FlowTest() {
     /** The tab as a screen reader says it: its name and its count, one node. */
     private fun waitTab(count: Int) = waitFor("the To fix tab with $count") {
         compose.onAllNodes(hasText(s(R.string.to_fix_tab)) and hasText(count.toString())).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** A long list has a search and filters: a word leaves its songs alone, a reason too, and both are kept when the activity is made anew. */
+    @Test
+    fun aLongListIsSearchedAndFiltered() {
+        seed()
+        val many = (20..29).map { Track("long$it", "Example Tune $it", listOf("Example Band")) }
+        store.update { d -> d.copy(reports = d.reports.map { r -> if (r.id == "r-road") r.copy(unmatchedTracks = r.unmatchedTracks + many, unmatched = r.unmatched + many.map { it.toString() }) else r }) }
+        openSavedMatches()
+        compose.onNode(hasTestTag(TO_FIX_FIND_TAG)).performScrollTo().performTextInput("tune 27")
+        waitFor("only the song looked for") { compose.onAllNodes(hasTestTag(TO_FIX_ROW_TAG + key(many[7]))).fetchSemanticsNodes().size == 1 && compose.onAllNodes(hasTestTag(TO_FIX_ROW_TAG + key(shared))).fetchSemanticsNodes().isEmpty() }
+        snapshot("tofix-4-search")
+        remade()
+        waitFor("the search kept") { compose.onAllNodes(hasTestTag(TO_FIX_ROW_TAG + key(many[7]))).fetchSemanticsNodes().size == 1 && compose.onAllNodes(hasTestTag(TO_FIX_ROW_TAG + key(many[6]))).fetchSemanticsNodes().isEmpty() }
+        click(s(R.string.to_fix_why_check), substring = true)
+        waitText(s(R.string.to_fix_none_match))
+        click(s(R.string.to_fix_clear))
+        waitText(s(R.string.to_fix_returned_nothing, "Deezer"))
     }
 
     @Test

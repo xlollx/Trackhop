@@ -32,6 +32,7 @@ the Docker image carried the app's version.
 - **An exported CSV can bring the very same songs back**: it now has the service, each song's exact id there, the day it was added and, on Spotify, who added it. Upload it and sync it to the same service and those songs are taken as they are, without a search. Files exported before work as they did. Playlists read through Spotify's official access now have the day each song was added.
 - **All-time stats read Apple Music's file too**: *Play Activity*, in what Apple sends when you ask for your data at privacy.apple.com (Apple Media Services information).
 - **A pause a service asks for as a date is respected**: Trackhop read only a number of seconds, and tried again too soon.
+- **To fix: a search and filters.** From eight songs on, find them by title or artist and see only those with a suggestion, not found, uncertain or refused, of one sync or one service; *Select all* ticks what is shown. An action brings you back to the same songs. `q`, `why`, `sync` and `on` in `GET /api/v1/tofix`.
 - **Pages: every field's name is tied to its field**, for screen readers.
 - **The Docker image is built on base images fixed by their digest**, and the tools the releases are made with are fixed by their hash.
 

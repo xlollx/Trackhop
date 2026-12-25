@@ -5251,4 +5251,12 @@
     <string name="mb_add">MusicBrainz\'e ekle</string>
     <string name="mb_add_hint">%1$s yalnızca MusicBrainz\'in bildiği şarkıları alır. Bu şarkı orada gerçekten yoksa, ücretsiz hesabı olan herkes ekleyebilir: sayfa başlık, sanatçı ve süre yazılmış olarak açılır.</string>
     <string name="lifetime_how_apple">Apple Music · Apple Medya Hizmetleri bilgileri</string>
+    <string name="to_fix_find">Başlık ya da sanatçı bul</string>
+    <string name="to_fix_why_suggested">Önerisi olan</string>
+    <string name="to_fix_why_nothing">Bulunamayan</string>
+    <string name="to_fix_why_check">Emin olunmayan eşleşme</string>
+    <string name="to_fix_why_refused">Reddedilen ya da kullanılamayan</string>
+    <string name="to_fix_all_services">Tüm hizmetler</string>
+    <string name="to_fix_none_match">Aramaya ve filtrelere uyan şarkı yok.</string>
+    <string name="to_fix_clear">Aramayı ve filtreleri temizle</string>
 </resources>

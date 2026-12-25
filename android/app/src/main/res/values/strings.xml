@@ -5265,4 +5265,12 @@
     <string name="mb_add">Add it to MusicBrainz</string>
     <string name="mb_add_hint">%1$s takes only songs that MusicBrainz knows. If this one is really missing there, anyone with a free account can add it: the page opens with the title, the artist and the length filled in.</string>
     <string name="lifetime_how_apple">Apple Music · Apple Media Services information</string>
+    <string name="to_fix_find">Find a title or an artist</string>
+    <string name="to_fix_why_suggested">With a suggestion</string>
+    <string name="to_fix_why_nothing">Nothing found</string>
+    <string name="to_fix_why_check">Uncertain match</string>
+    <string name="to_fix_why_refused">Refused or not available</string>
+    <string name="to_fix_all_services">All services</string>
+    <string name="to_fix_none_match">No track here matches your search and filters.</string>
+    <string name="to_fix_clear">Clear search and filters</string>
 </resources>

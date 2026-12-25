@@ -5589,4 +5589,12 @@
     <string name="mb_add">Dodaj do MusicBrainz</string>
     <string name="mb_add_hint">%1$s przyjmuje tylko utwory znane MusicBrainz. Jeśli tego naprawdę tam nie ma, może go dodać każdy z darmowym kontem: strona otworzy się z wpisanym tytułem, wykonawcą i długością.</string>
     <string name="lifetime_how_apple">Apple Music · Informacje o usługach multimedialnych Apple</string>
+    <string name="to_fix_find">Szukaj tytułu lub wykonawcy</string>
+    <string name="to_fix_why_suggested">Z propozycją</string>
+    <string name="to_fix_why_nothing">Nic nie znaleziono</string>
+    <string name="to_fix_why_check">Niepewne dopasowanie</string>
+    <string name="to_fix_why_refused">Odrzucone lub niedostępne</string>
+    <string name="to_fix_all_services">Wszystkie serwisy</string>
+    <string name="to_fix_none_match">Żaden utwór nie pasuje do wyszukiwania i filtrów.</string>
+    <string name="to_fix_clear">Wyczyść wyszukiwanie i filtry</string>
 </resources>

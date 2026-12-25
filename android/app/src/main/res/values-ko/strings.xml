@@ -5091,4 +5091,12 @@
     <string name="mb_add">MusicBrainz에 추가</string>
     <string name="mb_add_hint">%1$s에는 MusicBrainz에 등록된 곡만 넣을 수 있습니다. 이 곡이 정말 없다면 무료 계정만 있으면 누구나 추가할 수 있습니다. 제목, 아티스트, 길이가 채워진 페이지가 열립니다.</string>
     <string name="lifetime_how_apple">Apple Music · Apple 미디어 서비스 정보</string>
+    <string name="to_fix_find">제목이나 아티스트 찾기</string>
+    <string name="to_fix_why_suggested">제안 있음</string>
+    <string name="to_fix_why_nothing">찾지 못함</string>
+    <string name="to_fix_why_check">불확실한 매칭</string>
+    <string name="to_fix_why_refused">거부됨 또는 이용 불가</string>
+    <string name="to_fix_all_services">모든 서비스</string>
+    <string name="to_fix_none_match">검색과 필터에 맞는 곡이 없습니다.</string>
+    <string name="to_fix_clear">검색 및 필터 지우기</string>
 </resources>

@@ -74,12 +74,22 @@ internal fun Web.toFixApply(action: String, keys: Set<String>?, choice: JsonElem
     return ToFixActions.Done(done, syncs, failed.distinct(), ToFix.count(env.store.data), rows.filter { action != "use" || it.suggestion != null }.map { it.track })
 }
 
-internal fun Web.toFixJson(by: String?): JsonObject {
+/** The rows [query] asks for: q (words of the title, artist or album), why ([ToFix.Why]), sync (its id) and on (a service). */
+private fun Web.toFixRows(all: List<ToFix.Item>, query: Map<String, String>): List<ToFix.Item> =
+    ToFix.matching(all, query["q"].orEmpty(), whyOf(query["why"]), query["sync"], query["on"])
+
+private fun whyOf(s: String?): ToFix.Why? = s?.takeIf { it.isNotBlank() }?.let { w ->
+    ToFix.Why.entries.firstOrNull { it.name.equals(w, ignoreCase = true) } ?: throw IllegalArgumentException("\"why\" is one of ${ToFix.Why.entries.joinToString(", ") { it.name.lowercase() }}.")
+}
+
+internal fun Web.toFixJson(by: String?, query: Map<String, String> = emptyMap()): JsonObject {
     val d = env.store.data
-    val items = ToFix.items(d)
-    val later = ToFix.items(d, withLater = true).filter { a -> items.none { it.key == a.key } }
+    val listed = ToFix.items(d)
+    val items = toFixRows(listed, query)
+    val later = ToFix.items(d, withLater = true).filter { a -> listed.none { it.key == a.key } }
     fun item(i: ToFix.Item) = buildJsonObject {
         put("key", i.key)
+        put("why", ToFix.why(i).name.lowercase())
         put("kind", if (i.kind == ToFix.Kind.NOT_FOUND) "not_found" else "to_check")
         put("track", trackRef(i.track))
         put("suggestion", i.suggestion?.let { trackRef(it) } ?: JsonNull)
@@ -105,7 +115,7 @@ internal fun Web.apiToFix(method: String, rest: List<String>, query: Map<String,
     when (method) {
         "GET" -> {
             if (query["by"] != null && query["by"] !in setOf("sync", "service")) return true.also { error(400, "by= is sync or service.") }
-            json(200, toFixJson(query["by"]))
+            json(200, runCatching { toFixJson(query["by"], query) }.getOrElse { return true.also { _ -> error(400, it.message ?: "Wrong request.") } })
         }
         "POST" -> {
             val b = body() ?: return true.also { error(400, "Send JSON: {\"action\": \"use\", \"keys\": [\"<key>\"]}.") }
@@ -133,11 +143,17 @@ internal fun Web.apiToFix(method: String, rest: List<String>, query: Map<String,
 
 private const val FORM = "tofix"
 
+/** What the page shows is in its address: how the rows are grouped, the words, why they wait, the sync or service. */
+private val TOFIX_STATE = listOf("by", "q", "why", "only")
+
+private fun Web.toFixAddress(from: Map<String, String>, vararg more: Pair<String, String>): String =
+    "/tofix" + (TOFIX_STATE.mapNotNull { k -> from[k]?.takeIf { it.isNotBlank() }?.let { k to it } } + more).joinToString("&") { (k, v) -> "$k=${q(v)}" }.let { if (it.isEmpty()) "" else "?$it" }
+
 internal fun Web.toFixPage(r: Web.Req) {
     if (r.method == "POST") {
         val action = r.form["action"].orEmpty()
         val keys = r.rawForm.filter { it.first == "key" }.map { it.second }.toSet()
-        val back = "/tofix" + (r.form["by"]?.takeIf { it == "service" }?.let { "?by=service" } ?: "")
+        val back = toFixAddress(r.form)
         val sep = if ('?' in back) "&" else "?"
         if (keys.isEmpty()) return redirect(r.ex, "$back${sep}err=${q("Tick at least one song.")}")
         val choice = r.form["choice"]?.trim()?.takeIf { it.isNotEmpty() }?.let { JsonPrimitive(it) }
@@ -153,25 +169,43 @@ internal fun Web.toFixPage(r: Web.Req) {
     }
     val byService = r.query["by"] == "service"
     val d = env.store.data
-    val items = ToFix.items(d)
-    val later = ToFix.items(d, withLater = true).filter { a -> items.none { it.key == a.key } }
+    val all = ToFix.items(d)
+    val only = r.query["only"]?.takeIf { it.isNotBlank() }
+    val asked = r.query["q"].orEmpty().isNotBlank() || !r.query["why"].isNullOrBlank() || only != null
+    val why = runCatching { whyOf(r.query["why"]) }.getOrNull()
+    val items = ToFix.matching(all, r.query["q"].orEmpty(), why, sync = only.takeIf { !byService }, service = only.takeIf { byService })
+    val later = ToFix.items(d, withLater = true).filter { a -> all.none { it.key == a.key } }
     val body = StringBuilder(notice(r))
     body.append("""<p class="muted">The songs the last run of your syncs could not find, or matched loosely. A choice here holds for every sync between the same two services, and goes into their playlists now. <a href="/tools/matches">Saved matches</a></p>""")
-    if (items.isEmpty() && later.isEmpty()) {
+    if (all.isEmpty() && later.isEmpty()) {
         body.append("""<div class="card ok">Nothing to fix: every song of your syncs was found.</div>""")
         return send(r.ex, 200, page("To fix", body.toString()))
     }
     fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>$text</a>"""
     body.append("""<p class="chips">${chip("By sync", !byService, "/tofix")}${chip("By service", byService, "/tofix?by=service")}</p>""")
-    val by = if (byService) """<input type="hidden" name="by" value="service">""" else ""
+    // What the page shows now, carried by every button, so an action comes back to the same rows.
+    val state = TOFIX_STATE.mapNotNull { k -> r.query[k]?.takeIf { it.isNotBlank() }?.let { k to it } }.toMap()
+    val by = state.entries.joinToString("") { (k, v) -> """<input type="hidden" name="$k" value="${h(v)}">""" }
+    val tickAll = r.query["tick"] == "all"
+    if (all.size >= ToFix.SEARCH_FROM || asked) {
+        fun option(v: String, text: String, on: Boolean) = """<option value="${h(v)}"${if (on) " selected" else ""}>${h(text)}</option>"""
+        val counts = all.groupingBy { ToFix.why(it) }.eachCount()
+        val names = mapOf(ToFix.Why.SUGGESTED to "to_fix_why_suggested", ToFix.Why.NOTHING to "to_fix_why_nothing", ToFix.Why.UNCERTAIN to "to_fix_why_check", ToFix.Why.REFUSED to "to_fix_why_refused")
+        val places = if (byService) ToFix.byService(all) { familyName(it) }.map { it.id to it.name } else all.flatMap { it.places }.distinctBy { it.jobId }.map { it.jobId to it.jobName }
+        body.append("""<form method="get" action="/tofix" class="card">${if (byService) """<input type="hidden" name="by" value="service">""" else ""}<label for="tofix-q">${h(Texts.t("to_fix_find"))}</label><input type="search" id="tofix-q" name="q" value="${h(r.query["q"].orEmpty())}">
+<div class="row"><select name="why" aria-label="Why">${option("", "All (${all.size})", why == null)}${counts.entries.sortedBy { it.key }.joinToString("") { (w, n) -> option(w.name.lowercase(), "${Texts.t(names.getValue(w))} ($n)", w == why) }}</select>
+<select name="only" aria-label="${if (byService) "Service" else "Sync"}">${option("", Texts.t(if (byService) "to_fix_all_services" else "tools_wanted_all_syncs"), only == null)}${places.joinToString("") { (id, name) -> option(id, name, id == only) }}</select>
+<button class="secondary">Show</button></div>${if (asked) """<p><a href="/tofix${if (byService) "?by=service" else ""}">${h(Texts.t("to_fix_clear"))}</a></p>""" else ""}</form>""")
+        if (items.isEmpty() && asked) body.append("""<div class="card">${h(Texts.t("to_fix_none_match"))}</div>""")
+    }
     if (items.isNotEmpty()) {
-        body.append("""<form id="$FORM" method="post" action="/tofix" class="card">$by<p class="muted">Ticked songs:</p><div class="actions"><button name="action" value="use">Use the suggestions</button> <button class="secondary" name="action" value="later">Later</button> <button class="danger" name="action" value="ignore">Ignore</button></div></form>""")
+        body.append("""<form id="$FORM" method="post" action="/tofix" class="card">$by<p class="muted">Ticked songs: <a href="${h(toFixAddress(r.query, "tick" to "all"))}">Select all</a> · <a href="${h(toFixAddress(r.query))}">None</a></p><div class="actions"><button name="action" value="use">Use the suggestions</button> <button class="secondary" name="action" value="later">Later</button> <button class="danger" name="action" value="ignore">Ignore</button></div></form>""")
     }
     val groups = if (byService) ToFix.byService(items) { familyName(it) } else ToFix.bySync(items)
     for (g in groups) {
         val sub = if (byService) "Missing on ${h(g.name)}" else env.store.job(g.id)?.let { j -> "${h(label(j.source.provider))} → ${h(label(j.target.provider))}" }.orEmpty()
         body.append("""<h2>${h(if (byService) g.name else g.name)} <span class="muted">${if (byService) "" else sub}</span></h2>""")
-        for (i in g.items) body.append(toFixRow(i, by))
+        for (i in g.items) body.append(toFixRow(i, by, state, tickAll))
     }
     if (later.isNotEmpty()) {
         body.append("""<h2>Later (${later.size})</h2><p class="muted">Set aside until their sync runs again.</p>""")
@@ -180,7 +214,7 @@ internal fun Web.toFixPage(r: Web.Req) {
     send(r.ex, 200, page("To fix", body.toString()))
 }
 
-private fun Web.toFixRow(i: ToFix.Item, by: String): String {
+private fun Web.toFixRow(i: ToFix.Item, by: String, state: Map<String, String>, ticked: Boolean): String {
     val what = when {
         i.suggestion != null -> """Suggested: ${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%"""
         i.rejected != null -> Texts.t("web_tofix_rejected", h(familyName(i.targetService)), h(i.rejected.orEmpty()))
@@ -189,9 +223,9 @@ private fun Web.toFixRow(i: ToFix.Item, by: String): String {
         else -> "Not found on ${h(familyName(i.targetService))}"
     }
     val syncs = i.places.joinToString(", ") { it.jobName }
-    val key = mapOf("key" to i.key) + (if (by.isNotEmpty()) mapOf("by" to "service") else emptyMap())
+    val key = state + ("key" to i.key)
     val use = if (i.suggestion != null) Html.postButton("/tofix", "Use", "", key + ("action" to "use")) + " " else ""
-    return """<div class="card"><div class="row"><label class="check" style="margin:0;align-items:flex-start"><input type="checkbox" name="key" value="${h(i.key)}" form="$FORM" aria-label="Select ${h(i.track.title)}"> <span><b>${h(i.track.artistLine)} – ${h(i.track.title)}</b><br><span class="muted">$what</span><br><span class="muted">${if (i.places.size > 1) "In ${i.places.size} syncs: " else ""}${h(syncs)}</span></span></label>
+    return """<div class="card"><div class="row"><label class="check" style="margin:0;align-items:flex-start"><input type="checkbox" name="key" value="${h(i.key)}" form="$FORM"${if (ticked) " checked" else ""} aria-label="Select ${h(i.track.title)}"> <span><b>${h(i.track.artistLine)} – ${h(i.track.title)}</b><br><span class="muted">$what</span><br><span class="muted">${if (i.places.size > 1) "In ${i.places.size} syncs: " else ""}${h(syncs)}</span></span></label>
 <div class="actions">$use${Html.postButton("/tofix", "Later", "secondary", key + ("action" to "later"))} ${Html.postButton("/tofix", "Ignore", "danger", key + ("action" to "ignore"))}</div></div>
 <details><summary>Choose another song…</summary><form method="post" action="/tofix" class="finder">$by<input type="hidden" name="action" value="pick"><input type="hidden" name="key" value="${h(i.key)}"><input type="search" name="choice" placeholder="A link from any service, or Artist - Title" aria-label="The song to use" required> <button class="secondary">Use this</button></form></details></div>"""
 }

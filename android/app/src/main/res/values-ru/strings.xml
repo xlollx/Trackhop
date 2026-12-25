@@ -5587,4 +5587,12 @@
     <string name="mb_add">Добавить в MusicBrainz</string>
     <string name="mb_add_hint">%1$s принимает только песни, которые есть в MusicBrainz. Если этой там действительно нет, её может добавить любой, у кого есть бесплатный аккаунт: страница откроется с уже заполненными названием, исполнителем и длительностью.</string>
     <string name="lifetime_how_apple">Apple Music · Сведения о медиасервисах Apple</string>
+    <string name="to_fix_find">Найти название или исполнителя</string>
+    <string name="to_fix_why_suggested">С вариантом</string>
+    <string name="to_fix_why_nothing">Ничего не найдено</string>
+    <string name="to_fix_why_check">Неточное совпадение</string>
+    <string name="to_fix_why_refused">Отклонены или недоступны</string>
+    <string name="to_fix_all_services">Все сервисы</string>
+    <string name="to_fix_none_match">Ни одна песня не подходит под поиск и фильтры.</string>
+    <string name="to_fix_clear">Сбросить поиск и фильтры</string>
 </resources>

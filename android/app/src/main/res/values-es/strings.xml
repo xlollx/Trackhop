@@ -5262,4 +5262,12 @@
     <string name="mb_add">Añadirla a MusicBrainz</string>
     <string name="mb_add_hint">%1$s solo acepta canciones que MusicBrainz conoce. Si esta falta de verdad, cualquiera con una cuenta gratuita puede añadirla: la página se abre con el título, el artista y la duración ya escritos.</string>
     <string name="lifetime_how_apple">Apple Music · Información de los servicios multimedia de Apple</string>
+    <string name="to_fix_find">Buscar un título o un artista</string>
+    <string name="to_fix_why_suggested">Con una sugerencia</string>
+    <string name="to_fix_why_nothing">Sin resultados</string>
+    <string name="to_fix_why_check">Coincidencia dudosa</string>
+    <string name="to_fix_why_refused">Rechazadas o no disponibles</string>
+    <string name="to_fix_all_services">Todos los servicios</string>
+    <string name="to_fix_none_match">Ninguna canción coincide con la búsqueda y los filtros.</string>
+    <string name="to_fix_clear">Borrar búsqueda y filtros</string>
 </resources>
