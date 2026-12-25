@@ -1149,7 +1149,7 @@ class MultiSyncWebTest {
         fun to(text: String): Shown = Shown(press(text))
         fun press(text: String): String {
             val b = Regex("<button formaction=\"([^\"]*)\" formmethod=\"get\" formnovalidate name=\"from\" value=\"([^\"]*)\">(?:<span[^>]*>.</span> )?$text</button>").find(form) ?: throw AssertionError("no button $text: $form")
-            return get(b.groupValues[1] + "?" + body(listOf("from" to b.groupValues[2]))).also { assertEquals(it.body(), 200, it.statusCode()) }.body()
+            return this@MultiSyncWebTest.get(b.groupValues[1] + "?" + body(listOf("from" to b.groupValues[2]))).also { assertEquals(it.body(), 200, it.statusCode()) }.body()
         }
         fun send(to: String) = post(to, body())
     }

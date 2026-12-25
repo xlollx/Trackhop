@@ -1740,7 +1740,7 @@ if (location.hash.length > 1) {
     ).let { withMatching(withOwnFiles(withCover(withRatings(withChanges(withTiming(it, r), r), r), r), r), r.form) }
 
     private fun newSync(r: Req, refused: Refused? = null) {
-        val connected = Providers.connectors().filter(::usable).filter { !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) || env.may(Permissions.RADIO) }
+        val connected = multiConnectors().filter(::usable).filter { !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) || env.may(Permissions.RADIO) }
         // From the switch of a multi sync's form: its two first playlists are the source and the destination here (NewSyncForm).
         val moved = if (refused != null) NewSyncForm(r.rawForm) else NewSyncForm(parsePairs(r.ex.requestURI.rawQuery.orEmpty()))
         val typed = if (refused != null) moved else moved.arrived(NewSyncForm.Kind.CLASSIC, writableServices().map { it.id }.toSet())

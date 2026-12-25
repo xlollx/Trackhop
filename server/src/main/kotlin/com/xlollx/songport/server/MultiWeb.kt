@@ -241,7 +241,7 @@ internal fun Web.setCopyFrom(group: SharedGroup, downId: String) {
 internal suspend fun Web.targetLists(p: MusicProvider): List<Playlist> = p.libraryEntries(env, true) + p.playlists(env).filter { it.ownedByMe }
 
 /** The services added here (and a test's own, which only tests have). */
-private fun multiConnectors(): List<MusicProvider> = (Providers.testDoubles + Providers.connectors()).distinctBy { it.id }
+internal fun multiConnectors(): List<MusicProvider> = (Providers.testDoubles + Providers.connectors()).distinctBy { it.id }
 
 /** The services with a list a multi sync can write to here ([serviceRole]). */
 internal fun Web.writableServices(): List<MusicProvider> = multiConnectors().filter { usable(it) && serviceRole(env, it).receives }
