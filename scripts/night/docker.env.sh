@@ -2,7 +2,7 @@
 # published port) and "music" (the made-up servers); the cut takes "music" away. "front" comes first
 # in the alphabet, so the container's way out and its published port do not move with the cut.
 export BASE=http://127.0.0.1:8080 DATA="$PWD/data" PASSWORD=night-test-only MAX_MB=700
-export SEEN_A=http://fake-a:4701 SEEN_B=http://fake-b:4702 CTL_A=http://127.0.0.1:4701 CTL_B=http://127.0.0.1:4702
+export SEEN_A=http://fake-a:4701 SEEN_B=http://fake-b:4702 SEEN_C=http://fake-c:4703 CTL_A=http://127.0.0.1:4701 CTL_B=http://127.0.0.1:4702 CTL_C=http://127.0.0.1:4703
 export CMD_START='docker start trackhop'
 export CMD_STOP='docker stop -t 10 trackhop && [ "$(docker inspect -f "{{.State.ExitCode}}" trackhop)" != 137 ]'
 export CMD_KILL='docker kill trackhop'

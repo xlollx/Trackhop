@@ -1,11 +1,12 @@
 """The night test's driver: sets Trackhop up between two made-up servers, disturbs it, and says at the end what did not hold."""
 import base64, http.cookiejar, json, os, random, re, statistics as st, subprocess, sys, threading, time, urllib.error, urllib.parse as U, urllib.request as R
 from datetime import datetime, timedelta, timezone
+from multi import Multis
 
 E = os.environ
 T = float(E.get("MINUTES", "120")) * 60
 BASE, PW, DATA = E["BASE"], E.get("PASSWORD", ""), E.get("DATA", "")
-SEEN = {"a": E["SEEN_A"], "b": E["SEEN_B"]}; CTL = {"a": E["CTL_A"], "b": E["CTL_B"]}
+SEEN = {x: E["SEEN_" + x.upper()] for x in "abc"}; CTL = {x: E["CTL_" + x.upper()] for x in "abc"}
 N = int(E.get("SYNCS", "10")); LONG = T >= 110 * 60
 bad, notes, samples, runs, beats, quiet = [], [], [], {}, [], []
 T0 = time.time()
@@ -62,8 +63,8 @@ def wait_up(what, limit=60):
     fail(f"{what}: no answer after {limit} s"); return limit
 
 def connect(service, letter):
-    http("POST", "/connectors/add", form={"service": service + ("@new" if letter == "b" else "")})
-    cid = service + ("@2" if letter == "b" else "")
+    http("POST", "/connectors/add", form={"service": service + ("" if letter == "a" else "@new")})
+    cid = service + {"a": "", "b": "@2", "c": "@3"}[letter]
     _, _, h = http("POST", f"/connectors/{U.quote(cid)}/connect", form={"url": SEEN[letter], "user": "night", "secret": "night"})
     if "ok=" not in (h.get("Location") or ""): sys.exit(f"sign-in to the made-up server {letter} failed: {U.unquote_plus(h.get('Location') or '?')}")
     return cid
@@ -78,7 +79,8 @@ def intact(when):
 
 # ---- set up
 wait_up("start"); api("PATCH", "/settings", {"isrcLookup": False})    # no question about made-up songs: MusicBrainz is blocked too, and what still asks it is counted at the end
-A, B = connect("subsonic", "a"), connect("subsonic", "b")
+A, B, C = (connect("subsonic", x) for x in "abc")
+multi = Multis(api, fake, fail, RND, {"a": A, "b": B, "c": C})
 nxt = {}
 def make(i):
     base = i * 30
@@ -110,7 +112,9 @@ beat()
 fake("a", "new", pl="new-src", n=[390, 391, 392]); fake("b", "new", pl="new-dst"); newDue, when = clock(4)
 api("POST", "/syncs", {"id": "night-new", "name": "night new", "source": {"service": A, "playlist": "new-src"}, "target": {"service": B, "playlist": "new-dst"}, "changes": "add", **when})
 
-# Four syncs run by hand at every look of the first, undisturbed life: the work that would show a leak.
+multi.set_up()
+
+# Four syncs, and a multi sync, run by hand at every look of the first, undisturbed life: the work that would show a leak.
 busyOn = False
 def busy_make():
     global busyOn
@@ -123,20 +127,36 @@ def busy():
     for k in range(4):
         fake("a", "add", pl=f"busy-a{k}", n=RND.randrange(400)); fake("a", "drop", pl=f"busy-a{k}")
         api("POST", f"/syncs/busy-{k}/run")
+    multi.load()
 
 # ---- killed again and again
-KILLS = int(E.get("KILLS", "12")); storms = {"in a sync": 0, "in its writes": 0, "in a file": 0}; halves = set()
+KILLS = int(E.get("KILLS", "12")); MKILLS = int(E.get("MKILLS", "6")); storms = dict.fromkeys(("kills", "in a sync", "in its writes", "in a multi sync", "in the writes of one", "in a file"), 0); halves, known = set(), set()
 def wait_idle(limit=120):
     t = time.time()
     while time.time() - t < limit:
         if not api("GET", "/status").get("running"): return
         time.sleep(1)
     fail(f"a sync is still running after {limit} s")
-def ended(): log = sh("CMD_LOG", check=False); return [log.count(f"Interrupted by a restart: storm {k} ") for k in range(3)]
+def interrupted(name): return sh("CMD_LOG", check=False).count(f"Interrupted by a restart: {name}")
+def strike(what, then=lambda: None):
+    """The power cut, now, and a start: every file must open, and every sync be there still."""
+    global life
+    sh("CMD_KILL"); then()
+    half = set(sh("CMD_HALF", check=False).splitlines())    # what a write leaves beside the file until it takes its name
+    storms["in a file"] += bool(half - halves); halves.update(half); storms["kills"] += 1
+    intact(f"after {what}"); sh("CMD_START"); wait_up(f"start after {what}"); life += 1
+    lost = known - {s["id"] for s in api("GET", "/syncs")}
+    if lost: fail(f"after {what}: syncs lost: {sorted(lost)[:5]}")
+def moment(n, writes, limit=15):
+    """When to strike: each second time right after the first change on a server, else at any moment."""
+    if n % 2 == 0: return time.sleep(RND.uniform(0.1, 4))
+    before, end = writes(), time.time() + limit
+    while writes() == before and time.time() < end: time.sleep(0.02)
+    time.sleep(RND.uniform(0, 0.3))
 def storm():
     """The power cut, KILLS times at random moments: three syncs at work on slow servers, and the data folder written
     without a pause (a refused review answer saves everything). Every file must open each time, and the server start."""
-    global life
+    global known
     # Of 150 songs 20 change each time, out of 35: so never more than 15 are to be removed, however many runs were
     # cut before. With many more Trackhop holds the removals back, as it should, and the lists would differ.
     songs = lambda: list(range(130)) + RND.sample(range(130, 165), 20)
@@ -145,12 +165,12 @@ def storm():
         fake("a", "new", pl=f"storm-a{k}", n=songs()); fake("b", "new", pl=f"storm-b{k}")
         api("POST", "/syncs", {"id": f"storm-{k}", "name": f"storm {k}", "source": {"service": A, "playlist": f"storm-a{k}"}, "target": {"service": B, "playlist": f"storm-b{k}"}, "schedule": "manual", "changes": "mirror"})
         api("POST", f"/syncs/storm-{k}/run")
-    wait_idle(); collect(); run = next((r["id"] for r in runs.values() if r["syncId"] == "storm-0"), None)
+    wait_idle(); collect(); run = next((r["id"] for r in runs.values() if r["syncId"] == "storm-0"), None); known = {s["id"] for s in api("GET", "/syncs")}
     if not run: return fail("the storm's first run was not written down")
-    for s in "ab": fake(s, "slow", by="0.1")
+    multi.slow(0.1)
     for n in range(KILLS):
         for k in range(3): fake("a", "new", pl=f"storm-a{k}", n=songs())
-        was = fake("b", "dump"); before = was["stats"]["writes"]; told = ended()
+        was = fake("b", "dump")["playlists"]; told = [interrupted(f"storm {k} ") for k in range(3)]
         for k in range(3): api("POST", f"/syncs/storm-{k}/run")
         over = threading.Event()
         def save():
@@ -159,31 +179,41 @@ def storm():
                 except Exception: pass    # killed under it: that is the point
         hands = [threading.Thread(target=save, daemon=True) for _ in range(2)]
         for h in hands: h.start()
-        if n % 2:    # each second time right after the target's first change, else at any moment
-            end = time.time() + 15
-            while fake("b", "dump")["stats"]["writes"] == before and time.time() < end: time.sleep(0.02)
-            time.sleep(RND.uniform(0, 0.3))
-        else: time.sleep(RND.uniform(0.1, 4))
-        sh("CMD_KILL"); over.set(); [h.join(10) for h in hands]
-        now = fake("b", "dump")["playlists"]
-        half = set(sh("CMD_HALF", check=False).splitlines())    # what a write leaves beside the file until it takes its name
-        storms["in a file"] += bool(half - halves); halves.update(half)
-        intact(f"after kill {n + 1}"); sh("CMD_START"); wait_up(f"start after kill {n + 1}"); life += 1
-        cut = [k for k, x in enumerate(ended()) if x > told[k]]    # the runs that Trackhop itself says were cut
-        storms["in a sync"] += bool(cut); storms["in its writes"] += any(now[f"storm-b{k}"] != was["playlists"][f"storm-b{k}"] for k in cut)
-        have = {s["id"] for s in api("GET", "/syncs")}
-        if not {f"night-{i}" for i in range(N)} | {"night-beat", "night-new", "storm-0", "storm-1", "storm-2"} <= have: fail(f"after kill {n + 1}: syncs lost, {len(have)} left")
-    for s in "ab": fake(s, "slow", by="0")
+        moment(n, lambda: fake("b", "dump")["stats"]["writes"])
+        strike(f"kill {n + 1}", lambda: (over.set(), [h.join(10) for h in hands]))
+        now = fake("b", "dump")["playlists"]; cut = [k for k in range(3) if interrupted(f"storm {k} ") > told[k]]    # the runs that Trackhop itself says were cut
+        storms["in a sync"] += bool(cut); storms["in its writes"] += any(now[f"storm-b{k}"] != was[f"storm-b{k}"] for k in cut)
+    multi.slow(0)
     for k in range(3): api("POST", f"/syncs/storm-{k}/run")
     time.sleep(2); wait_idle(); d = {"a": fake("a", "dump")["playlists"], "b": fake("b", "dump")["playlists"]}
     for k in range(3):
         x, y = d["a"][f"storm-a{k}"], d["b"][f"storm-b{k}"]
         if sorted(x) != sorted(y): fail(f"storm {k}: after the kills and one good run the target is not the source ({len(x)} and {len(y)} songs; missing {len(set(x) - set(y))}, too many {len(set(y) - set(x))}, twice {len(y) - len(set(y))})")
-    intact("after the last kill"); quiet.append((a0, time.time(), 100))
-    if time.time() < at(1) - 300: beat()
-    notes.append(f"kills: {KILLS}, of which {storms['in a sync']} during a sync, {storms['in its writes']} of these after it had begun to write, and {storms['in a file']} while a file was being saved (seed {SEED})")
     if KILLS >= 10 and storms["in its writes"] < 3: fail(f"only {storms['in its writes']} kills fell on a sync that had begun to write: the test proved little")
     if KILLS >= 10 and storms["in a file"] < 1: fail("no kill fell while a file was being saved: the test proved little")
+    intact("after the last kill"); quiet.append((a0, time.time(), 100))
+def storm_multi():
+    """The same for the multi syncs: MKILLS kills of "equal" and "copy" at work, a change before each, then a good run; and one
+    kill in the first run of each of three that take over the choices of an older sync."""
+    global known
+    say(f"{MKILLS} kills of the multi syncs, and 3 of new ones that take over earlier choices"); a0 = time.time(); multi.idle(); multi.slow(0.1)
+    for n in range(MKILLS + 3):
+        k = n - MKILLS; name = f"choice{k}" if k >= 0 else "equal"
+        if k >= 0: multi.join(k); known = {s["id"] for s in api("GET", "/syncs")}
+        else: multi.change("equal"); multi.change("copy")
+        was, told, settled = multi.writes(), interrupted("multi "), sh("CMD_LOG", check=False).count("settled before for the same songs")
+        multi.start(*([name] if k >= 0 else ["equal", "copy"]))
+        if k == 0:    # in the moment the choices are taken over
+            end = time.time() + 30
+            while sh("CMD_LOG", check=False).count("settled before for the same songs") == settled and time.time() < end: time.sleep(0.02)
+        else: moment(n, multi.writes)
+        strike(f"kill {n + 1} of the multi syncs")
+        if interrupted("multi ") > told: storms["in a multi sync"] += 1; storms["in the writes of one"] += multi.writes() > was
+    multi.slow(0); multi.good_run("after the kills", "equal", "copy", "choice0", "choice1", "choice2"); multi.good_run("one more run after the kills", "equal", "copy", "choice0", "choice1", "choice2")
+    intact("after the last kill of the multi syncs"); quiet.append((a0, time.time(), 100))
+    if time.time() < at(1) - 300: beat()
+    if storms["in the writes of one"] < 2: fail(f"only {storms['in the writes of one']} kills fell on a multi sync that had begun to write: the test proved little")
+    notes.append(f"kills: {storms['kills']} (seed {SEED}), of which {storms['in a sync']} during a sync, {storms['in its writes']} of these after it had begun to write, {storms['in a multi sync']} during a multi sync, {storms['in the writes of one']} of these after it had begun to write, and {storms['in a file']} while a file was being saved")
 
 # ---- memory: what is still held after a full collection
 heaps = []
@@ -198,18 +228,26 @@ def heap():
 
 # ---- the two hours: (when, what), then every 20 s a look
 def restart():
-    a = time.time(); say("clean restart"); stop = time.time(); sh("CMD_STOP"); stop = time.time() - stop
+    a = time.time(); say("clean restart, a multi sync at work"); multi.idle(); multi.change("equal"); multi.slow(0.1); multi.start("equal"); time.sleep(1.5); stop = time.time(); sh("CMD_STOP"); stop = time.time() - stop
     if stop > 10: fail(f"the clean stop took {stop:.0f} s (10 at most)")
     intact("after the clean stop"); sh("CMD_START"); up = wait_up("clean restart"); quiet.append((a, time.time(), 100)); notes.append(f"stop {stop:.1f} s, up again in {up:.0f} s")
+    multi.slow(0); multi.good_run("after the restart", "equal")
 def kill():
     a = time.time(); say("killed, as in a power cut"); sh("CMD_KILL"); sh("CMD_START"); wait_up("start after the kill"); quiet.append((a, time.time(), 100)); intact("after the kill")
 cuts = []
 def cut():
-    beat(2); say("network cut"); sh("CMD_CUT")    # one start at least falls in the cut
+    multi.idle(); multi.change("equal"); multi.slow(0.1); beat(2); say("network cut, a multi sync at work"); multi.start("equal"); time.sleep(1.5); sh("CMD_CUT"); multi.slow(0)    # one start at least falls in the cut
     quiet.append((time.time(), at(9), 0)); cuts.append(time.time())
+def healed(): multi.good_run("after the network cut", "equal")
+def hourly():
+    """What changed on the source of "copy" long ago: in the long test a run of its own schedule has brought it by now."""
+    global hourlyTo
+    hourlyTo = time.time(); multi.idle(); multi.check("copy", "after its hourly run") if LONG else multi.good_run("changed by hand", "copy")
+hourlyTo = 0
 def mend(): sh("CMD_MEND"); cuts.append(time.time()); quiet[-1] = (quiet[-1][0], time.time(), 17 * 60); say("network back")
 plan = [(at(0.01 + 0.24 * i / N), lambda i=i: make(i)) for i in range(N)] + [(at(0.27 + 0.18 * i / N), lambda i=i: change(i)) for i in range(N)]
-plan += [(at(0.50), restart), (at(0.58), cut), (at(0.67), mend), (at(0.84), kill), (at(0.87), storm), (at(0.005), busy_make)]
+plan += [(at(0.50), restart), (at(0.58), cut), (at(0.67), mend), (at(0.84), kill), (at(0.87), storm), (at(0.87), storm_multi), (at(0.005), busy_make)]
+plan += [(at(0.10), multi.turn), (at(0.30), lambda: multi.change("copy", own=True)), (at(0.55), hourly), (at(0.78), healed)]
 FIRST = at(0.5) - 60    # the end of the first life: from its 25th minute the history is full and the pages all seen, so what is held must stay
 plan += [(T0 + m * 60, heap) for m in (range(25, int((FIRST - T0) / 60) - 5, 30) if LONG else [int(T / 300)])] + [(FIRST, heap)]
 plan.sort(key=lambda p: p[0]); PAGES = ["/", "/connectors", "/syncs/night-beat", "/tools", "/syncs/new", "/connectors/add"]
@@ -251,6 +289,13 @@ for i in range(N):
         for x, y in zip(good, good[1:]):
             if y - x < 55 * 60: fail(f"night {i}: ran twice, {(y - x) / 60:.0f} minutes apart")
             if y - x > 62.5 * 60 and not any(p < y and q + tail > x + 55 * 60 for p, q, tail in quiet): fail(f"night {i}: {(y - x) / 60:.0f} minutes between runs, 60 expected")
+for name in multi.want: multi.check(name, "at the end")
+if len({frozenset(v) for v in multi.lists("load").values()}) > 1: fail("multi load: the three playlists are not equal at the end")
+for sync in multi.syncs["copy"] if LONG else []:    # until it is run by hand
+    began = [r["started"] / 1000 for r in of(sync) if r["started"] / 1000 < hourlyTo]
+    if len(began) < 2: fail(f"multi copy: {len(began)} runs of its schedule, 2 expected at least")
+    for x, y in zip(began, began[1:]):
+        if not 55 * 60 <= y - x <= 62.5 * 60 and not any(p < y and q + tail > x + 55 * 60 for p, q, tail in quiet): fail(f"multi copy: {(y - x) / 60:.0f} minutes between runs, 60 expected")
 if not any(-1 <= r["started"] / 1000 - newDue <= 80 for r in of("night-new")): fail(f"a new sync with a time of day did not start at its time ({time.strftime('%H:%M', time.gmtime(newDue))} UTC): {len(of('night-new'))} runs")
 late, br = [], [r["started"] / 1000 for r in of("night-beat")]
 for n, due in enumerate(beats):
@@ -269,7 +314,7 @@ cutruns = [r for r in runs.values() if not r["ok"]]
 inside = [r for r in runs.values() if cuts[0] - 2 <= r["started"] / 1000 <= cuts[1] - 1]
 if not inside: fail("no run started during the cut: the scheduler waited, or the run was not written down")
 for r in inside:    # one that waited for the network and then ended well is right; one that ended well without it is not
-    if r["ok"] and (r["started"] + r["durationMs"]) / 1000 < cuts[1] - 2: fail(f"{r['syncName']}: a run with no network was said to be fine")
+    if r["ok"] and cuts[0] + 1 < (r["started"] + r["durationMs"]) / 1000 < cuts[1] - 2: fail(f"{r['syncName']}: a run with no network was said to be fine")
 notes.append(f"runs begun in the cut: {len(inside)}, of which failed {sum(not r['ok'] for r in inside)}: " + "; ".join(sorted({str(r["error"])[:120] for r in inside if not r["ok"]})))
 if any(re.search(r"Exception|java\.|null", str(r["error"])) for r in cutruns): fail("a run's error during the cut is not in plain words: " + str(next(r["error"] for r in cutruns if re.search(r"Exception|java\.|null", str(r["error"]))))[:160])
 for l in range(life + 1):
