@@ -512,12 +512,12 @@ class Web(
 <div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) "Syncing…" else "Sync all now") else ""}${allButtons()} ${PhoneLook.homeLinks(find.startsWith("<form"), if (jobs.isEmpty() || r.query["select"] == "1") null else homeLink(filter).let { it + (if (it == "/") "?" else "&") + "select=1" })}<a class="hero-link" href="/tools/stats">Your numbers ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">To fix ($it) ›</a>""" } ?: ""}</div></div>""",
         )
         if (connected.size < 1) {
-            body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
+            body.append("""<div class="card${if (jobs.isEmpty()) " wd" else ""}">Connect a service first: <a href="/connectors">Services</a>.</div>""")
         }
         val side = homeSide()
         body.append("""<div class="dash${if (side.isEmpty()) " no-side" else if (HomeSide.place(env) == HomeSide.RIGHT) " side-right" else ""}"><div class="dash-main">""")
         body.append("""<p class="actions new-syncs"><a class="button" href="/syncs/new">New sync</a> ${if (env.may(Permissions.RADIO)) """<a class="button secondary" href="/syncs/radio">$RADIO_ICON New radio sync</a> """ else ""}<a class="button secondary" href="/syncs/shazam">$SHAZAM_ICON New Shazam sync</a></p>${PhoneLook.newSync(env.may(Permissions.RADIO)) { env.text(it) }}""")
-        if (jobs.isEmpty()) body.append("""<p class="muted">No syncs yet.</p>""")
+        if (jobs.isEmpty()) body.append("""<p class="muted wd">No syncs yet.</p>${PhoneLook.empty(connected.isEmpty()) { env.text(it) }}""")
         // Many syncs reaching one service at once (issue #56): said once, until the group changes.
         body.append(crowdCard())
         body.append(sessionEndedCards())

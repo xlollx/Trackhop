@@ -140,6 +140,10 @@ internal object PhoneLook {
         return """<div class="card rows ph">${rows.joinToString("")}</div>"""
     }
 
+    /** The Syncs page with nothing on it yet: what the app shows there. */
+    fun empty(connect: Boolean, text: (String) -> String): String =
+        """<div class="empty ph"><span class="ei">${icon("sync")}</span><b>${h(text("empty_syncs_title"))}</b><p>${h(text(if (connect) "empty_syncs_body" else "empty_syncs_body_connected"))}</p>${if (connect) """<a class="button" href="/connectors/add">${h(text("empty_syncs_cta_accounts"))}</a>""" else ""}</div>"""
+
     /** What the app says at the top of its accounts. */
     fun note(text: String): String = """<div class="note ph">${icon("lock")}<span>${h(text)}</span></div>"""
 
@@ -309,6 +313,8 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .day>input[type=checkbox]:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 §§ .day>span{position:relative;pointer-events:none;padding:7px 14px;font-size:14px;font-weight:500;line-height:20px}
 §§ .adds .card .who .ok{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:12px;background:var(--good);color:var(--good-ink);font-size:13px;font-weight:600}
+§§ .empty{padding:12vh 16px 24px;text-align:center}§§ .empty b{display:block;margin:16px 0 4px;font-size:20px}§§ .empty p{margin:0 0 20px;color:var(--ink-3)}
+§§ .ei{display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;background:var(--disc);color:var(--disc-ink)}§§ .ei .mi{width:40px;height:40px}
 §§ .note{display:flex;gap:14px;align-items:center;margin:0 0 12px;padding:14px 16px;border-radius:20px;background:var(--disc);color:var(--disc-ink);font-size:14px;line-height:1.45}
 §§ main>.nway-block.out{margin-top:52px}§§ main>.nway-block.out>h3{position:absolute;top:-34px;left:0;right:0;font-size:16px;font-weight:600;color:var(--sec)}
 §§ main>.nway-block.out>h3::before{content:"";display:inline-block;width:4px;height:16px;margin-inline-end:10px;border-radius:2px;background:currentColor;vertical-align:-2px}§§ main>.nway-needs>h3{color:var(--sec4)}
@@ -368,7 +374,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 """
 
     /** The Discover page is a phone's place, but opens at any width: its own look, in no media query. */
-    private const val DISCOVER_CSS = """.hop{margin:0 0 12px;padding:20px;border-radius:26px;color:#fff;background:linear-gradient(115deg,#5b3fd9,#c2185b 52%,#e0562f)}
+    internal const val DISCOVER_CSS = """.hop{margin:0 0 12px;padding:20px;border-radius:26px;color:#fff;background:linear-gradient(115deg,#5b3fd9,#c2185b 52%,#e0562f)}
 .hop h2,.hop p{margin:0 0 6px;color:#fff}.hop p+p{margin-bottom:16px}.hop .button.button{background:#fff;color:#2a1d6b;box-shadow:none}
 .disc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .disc li{margin:0;display:flex;min-width:0}.disc .card{flex:1;margin:0;padding:14px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:4px}

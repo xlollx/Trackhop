@@ -99,7 +99,9 @@ class PhoneLookTest {
     @Test fun aWideWindowReadsNoneOfIt() {
         val css = Html.CSS.substringAfter("/* phones */").trim()
         assertTrue(css.startsWith(".ph{display:none}"))
-        var rest = css.removePrefix(".ph{display:none}").trim()
+        // The Discover page is new, for every width: its own two names, and nothing else.
+        assertTrue(PhoneLook.DISCOVER_CSS.lines().filter { it.isNotBlank() }.all { it.startsWith(".hop") || it.startsWith(".disc") } && PhoneLook.DISCOVER_CSS.trim() in css)
+        var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").trim()
         while (rest.isNotEmpty()) {
             val query = rest.substringBefore('{')
             assertTrue(query, query.startsWith("@media ") && query.removePrefix("@media ").split(',').all { "max-width:599px" in it || ("max-width:960px" in it && "max-height:480px" in it && "pointer:coarse" in it) })
