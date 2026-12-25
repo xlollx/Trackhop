@@ -34,7 +34,8 @@ abstract class FramesFlowTest : FlowTest() {
     fun animationsAsTheyWere() { shell("settings put global animator_duration_scale ${if (scale == "null") "1" else scale}") }
 
     private fun nodes(v: View, merged: Boolean, out: MutableList<SemanticsNode> = ArrayList()): List<SemanticsNode> {
-        if (v is RootForTest) out += v.semanticsOwner.getAllSemanticsNodes(mergingEnabled = merged)
+        // Not what is kept ready out of sight: nobody sees it, and nothing reads it.
+        if (v is RootForTest) out += v.semanticsOwner.getAllSemanticsNodes(mergingEnabled = merged).filter { n -> generateSequence(n) { it.parent }.none { it.config.getOrNull(SemanticsProperties.TestTag) == com.xlollx.songport.ui.NEW_SYNC_HIDDEN_TAG } }
         if (v is ViewGroup) for (i in 0 until v.childCount) nodes(v.getChildAt(i), merged, out)
         return out
     }

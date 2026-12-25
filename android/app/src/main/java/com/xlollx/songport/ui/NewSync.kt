@@ -1,6 +1,7 @@
 package com.xlollx.songport.ui
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -20,13 +21,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.testTag
 import com.xlollx.songport.R
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
@@ -37,6 +41,9 @@ import kotlinx.coroutines.flow.first
 /** For the UI tests: the two halves of the switch at the top of a new sync. */
 const val EDITOR_CLASSIC_TAG = "editor-classic"
 const val EDITOR_MULTI_TAG = "editor-multi"
+
+/** For the UI tests: the kind that is not shown. What is under it is on nobody's screen. */
+const val NEW_SYNC_HIDDEN_TAG = "new-sync-hidden"
 
 private val LeftSaver = Saver<NewSyncShared.Left?, String>(save = { it?.let(NewSyncShared::encodeLeft) }, restore = { NewSyncShared.decodeLeft(it) })
 
@@ -75,7 +82,12 @@ fun NewSyncScreen(startMulti: Boolean, onClose: () -> Unit, onDone: () -> Unit, 
 private const val FIRST_REST_MS = 350L
 private const val STEP_REST_MS = 24L
 
-/** One kind's place: built when it is shown, or its turn has come; measured always, on the screen only when shown. Hidden, it hears no Back and nothing reads it. */
+/**
+ * One kind's place: built when it is shown, or its turn has come. The one not shown is measured and drawn too, on
+ * a layer of its own far beside the screen, so that a switch only moves two layers: nothing is measured, and
+ * nothing drawn anew. Out there it hears no Back and no key, and nothing reads it.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun KindSlot(kind: NewSyncKind, content: @Composable () -> Unit) {
     if (!kind.ready(1)) return
@@ -83,9 +95,9 @@ private fun KindSlot(kind: NewSyncKind, content: @Composable () -> Unit) {
     WithBack(heard = shown) {
         Box(
             Modifier.fillMaxSize()
-                // Read where it is placed: a switch measures nothing again.
-                .layout { m, c -> m.measure(c).let { p -> layout(p.width, p.height) { if (kind.shown) p.place(0, 0) } } }
-                .then(if (shown) Modifier else Modifier.clearAndSetSemantics { }),
+                .graphicsLayer { translationX = if (kind.shown) 0f else 4 * size.width }
+                .focusProperties { onEnter = { if (!kind.shown) cancelFocusChange() } }.focusGroup()
+                .then(if (shown) Modifier else Modifier.clearAndSetSemantics { testTag = NEW_SYNC_HIDDEN_TAG }),
         ) { content() }
     }
 }

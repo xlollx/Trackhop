@@ -289,8 +289,11 @@ abstract class FlowTest {
 
     protected fun plural(id: Int, n: Int, vararg args: Any): String = (resumed() ?: app).resources.getQuantityString(id, n, *args)
 
+    /** Not in the kind of a new sync that is kept ready out of sight: the unmerged tree has it all the same. */
+    private val onScreen = !androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.NEW_SYNC_HIDDEN_TAG))
+
     protected fun waitText(text: String, ms: Long = 15_000, substring: Boolean = false) =
-        waitFor("text \"$text\"", ms) { compose.onAllNodesWithText(text, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        waitFor("text \"$text\"", ms) { compose.onAllNodes(hasText(text, substring = substring) and onScreen, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
     /**
      * [text] in a list that may hold it below the fold (a lazy list makes only what shows, and notices
@@ -399,10 +402,10 @@ abstract class FlowTest {
     }
 
     protected fun waitGone(text: String, ms: Long = 15_000, substring: Boolean = false) =
-        waitFor("no text \"$text\"", ms) { compose.onAllNodesWithText(text, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        waitFor("no text \"$text\"", ms) { compose.onAllNodes(hasText(text, substring = substring) and onScreen, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
 
     protected fun waitNode(what: String, matcher: SemanticsMatcher, ms: Long = 15_000) =
-        waitFor(what, ms) { compose.onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        waitFor(what, ms) { compose.onAllNodes(matcher and onScreen, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
     protected fun waitFor(what: String, ms: Long = 15_000, condition: () -> Boolean) {
         try {
@@ -414,12 +417,12 @@ abstract class FlowTest {
 
     /** Every text on screen now, in all windows (for the log). */
     protected fun screenTexts(): List<String> = runCatching {
-        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) and onScreen, useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
             .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") }
     }.getOrDefault(emptyList())
 
     protected fun exists(text: String, substring: Boolean = false): Boolean =
-        compose.onAllNodesWithText(text, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        compose.onAllNodes(hasText(text, substring = substring) and onScreen, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
 
     /** The first clickable node showing or named [text] (a button, a row, a menu entry), scrolled into view and tapped. */
     protected fun click(text: String, substring: Boolean = false) =
