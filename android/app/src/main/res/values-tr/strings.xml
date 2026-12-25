@@ -5630,7 +5630,7 @@
     <string name="to_fix_clear">Aramayı ve filtreleri temizle</string>
     <string name="security_lock_no_screenshots">Bu açıkken Trackhop\'un ekran görüntüsü de alınamaz: bu Android sürümü sayfaları yalnızca böyle gizler.</string>
     <string name="tools_make_not_listed">%1$s kabul etti ama listelemiyor</string>
-    <string name="adds_waiting">Bekleyen şarkılar: %1$d</string>
+    <string name="adds_waiting">%1$d bekliyor</string>
     <string name="note_adds_wait_listing">Şimdilik yeniden eklenmedi: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar hâlâ çalma listesinde olabilir. İlk fark edilmesinden 6 saat sonra da eksiklerse sonraki senkronizasyon onları ekler.</string>
     <string name="note_adds_wait_uncounted">Şimdilik yeniden eklenmedi: %1$d. Çalma listesindeydiler ve %2$s bu kez onları listelemedi; yalnızca yanıtında eksik olabilirler. İlk fark edilmesinden 6 saat sonra da eksiklerse sonraki senkronizasyon onları ekler.</string>
 </resources>

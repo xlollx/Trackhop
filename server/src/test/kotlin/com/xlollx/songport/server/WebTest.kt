@@ -1223,7 +1223,7 @@ class WebTest {
     @Test fun songsThatWaitToBeAddedAgainAreSaid() {
         val why = Strings.english.text("note_adds_wait_listing", 50, "Deezer", 150, 200)
         assertTrue(why, why.startsWith("Not added again for now: 50. Deezer listed 150 of the 200 songs it counts"))
-        assertEquals("Songs waiting: 50", Strings.english.text("adds_waiting", 50))
+        assertEquals("50 waiting", Strings.english.text("adds_waiting", 50))
         env.store.upsertJob(com.xlollx.songport.model.SyncJob("w", "Waits", com.xlollx.songport.model.PlaylistRef("csv", "One", "One"), com.xlollx.songport.model.PlaylistRef("csv", "Two", "Two")))
         env.store.addReport(com.xlollx.songport.model.SyncReport("w-r", "w", "Waits", 1, 1, sourceCount = 200, targetCount = 150, addsWaiting = 50, notes = listOf(why)))
         // This server has no texts: the page shows their names.

@@ -5984,7 +5984,7 @@
     <string name="to_fix_clear">Wyczyść wyszukiwanie i filtry</string>
     <string name="security_lock_no_screenshots">Po włączeniu nie można też robić zrzutów ekranu Trackhop: ta wersja Androida ukrywa ekrany tylko w ten sposób.</string>
     <string name="tools_make_not_listed">%1$s potwierdził, ale go nie pokazuje</string>
-    <string name="adds_waiting">Utwory czekające: %1$d</string>
+    <string name="adds_waiting">Czeka: %1$d</string>
     <string name="note_adds_wait_listing">Na razie nie dodano ponownie: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc mogą one nadal być na playliście. Jeśli 6 godzin po pierwszym zauważeniu nadal ich nie będzie, doda je następna synchronizacja.</string>
     <string name="note_adds_wait_uncounted">Na razie nie dodano ponownie: %1$d. Były na playliście, a %2$s tym razem ich nie podaje, więc może ich brakować tylko w odpowiedzi. Jeśli 6 godzin po pierwszym zauważeniu nadal ich nie będzie, doda je następna synchronizacja.</string>
 </resources>

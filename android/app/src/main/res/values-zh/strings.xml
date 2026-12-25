@@ -5471,7 +5471,7 @@
     <string name="to_fix_clear">清除搜索和筛选</string>
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
     <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
-    <string name="adds_waiting">等待中的歌曲：%1$d</string>
+    <string name="adds_waiting">%1$d 首等待中</string>
     <string name="note_adds_wait_listing">暂未重新添加：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些歌可能仍在播放列表中。如果首次发现 6 小时后仍然没有，下次同步就会添加。</string>
     <string name="note_adds_wait_uncounted">暂未重新添加：%1$d 首。这些歌原本在播放列表中，但 %2$s 这次没有列出，所以可能只是没有出现在这次的结果里。如果首次发现 6 小时后仍然没有，下次同步就会添加。</string>
 </resources>
