@@ -24,8 +24,8 @@ jobs:
           mkdir -p apks
           b() { (cd android && gradle assembleFullMeasure assembleFullMeasureAndroidTest --no-daemon --parallel --stacktrace) && cp $(find android/app/build/outputs/apk -name "*measure.apk" | grep -v androidTest | head -1) apks/$1-app.apk && cp $(find android/app/build/outputs/apk/androidTest -name "*.apk" | head -1) apks/$1-test.apk; }
           b b
-          git checkout f02a229c6 -- android/app/src/main
-          git diff --name-only --diff-filter=A f02a229c6 HEAD -- android/app/src/main | xargs -r git rm -qf --ignore-unmatch || true
+          git checkout 9b1b8c90015e38359d6e12764cadf5230ef3681b -- android/app/src/main
+          git diff --name-only --diff-filter=A 9b1b8c90015e38359d6e12764cadf5230ef3681b HEAD -- android/app/src/main | xargs -r git rm -qf --ignore-unmatch || true
           rm -f android/app/src/androidTest/java/com/xlollx/songport/flows/PagesDrawnOnceFlowTest.kt
           b a
           ls -la apks

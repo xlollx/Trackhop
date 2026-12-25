@@ -14,11 +14,9 @@ for turn in 1 2 3; do for v in a b; do
   adb install -t apks/$v-app.apk; adb install -t apks/$v-test.apk
   adb shell cmd package compile -m verify -f $P
   one "$v-installed-$turn" no
-  if [ $turn = 1 ]; then one "$v-traced" yes; adb pull /sdcard/$v-traced.trace out/; fi
   adb shell am start -W -n $P/.MainActivity; sleep 3
   adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE -n $P/androidx.profileinstaller.ProfileInstallReceiver
-  adb shell cmd package compile -m speed-profile -f $P; adb shell dumpsys package dexopt | grep -A6 "\[$P\]" | tee -a out/dexopt.txt
-  one "$v-profile-$turn" no
+  # adb shell cmd package compile -m speed-profile -f $P; adb shell dumpsys package dexopt | grep -A6 "\[$P\]" | tee -a out/dexopt.txt
   adb shell cmd package compile -m speed -f $P
   one "$v-compiled-$turn" no
 done; done
