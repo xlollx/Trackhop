@@ -95,7 +95,8 @@ fun ImeBackHandler() {
  * [page] is the screen [key] names now. While one screen fades out and the next fades in, each is drawn as
  * itself: the one going keeps the last [page] it was given under its own key. So [page] must hold what
  * it shows (values, not a choice made again inside it): with the choice inside, the screen going was drawn
- * with the new one's content, and the new one was made twice in one frame and seen twice.
+ * with the new one's content, and the new one was made twice in one frame and seen twice. It is made under
+ * [androidx.compose.runtime.key] with the screen's [key], or Compose gives two screens written in one place one lambda.
  *
  * Back is the screen's that stays: the one going hears none of it.
  */

@@ -1235,7 +1235,9 @@ private fun MainScreen(
         val groupEdited = nwayEdit
         val groupEditedAt = nwayAt
         val groupOpen = nwayOpen
-        val page: @Composable () -> Unit = when {
+        // Under the page's own name: Compose keeps one object for a lambda written in one place and changes it, so that two
+        // pages of a kind (a review, then another's) would be one, and the one going out be drawn as the one coming in.
+        val page: @Composable () -> Unit = androidx.compose.runtime.key(overlay) { when {
                 top == com.xlollx.songport.ui.Page.PREVIEW && preview != null -> ({ PreviewScreen(preview, onClose = { previewJob = null }) { j -> Scheduler.runNow(ctx, j.id); previewJob = null } })
                 top == com.xlollx.songport.ui.Page.MATCHES && matchesOf != null -> ({ com.xlollx.songport.ui.MatchViewScreen(matchesOf, onClose = { matchesJob = null }) })
                 top == com.xlollx.songport.ui.Page.TARGET && targetOf != null && targetProvider != null && targetId != null -> ({ com.xlollx.songport.ui.PlaylistTracksScreen(
@@ -1326,9 +1328,10 @@ private fun MainScreen(
                     com.xlollx.songport.ui.KeptForTrip(tabStates, EditorReturn.holderKey(current), { editorTrip != null || ways.any { it.pages.editing?.id == current.id } }, editor)
                 })
                 else -> ({})
-        }
+        } }
         // Left by a link, a page keeps where it was scrolled to and what was open in it for Back.
-        ReadableWidth { BackAwareScreen(overlay) { com.xlollx.songport.ui.KeptForTrip(tabStates, PAGE_STATE + overlay, { ways.any { it.top == overlay } }, page) } }
+        val kept: @Composable () -> Unit = androidx.compose.runtime.key(overlay) { { com.xlollx.songport.ui.KeptForTrip(tabStates, PAGE_STATE + overlay, { ways.any { it.top == overlay } }, page) } }
+        ReadableWidth { BackAwareScreen(overlay, kept) }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
         }
         return

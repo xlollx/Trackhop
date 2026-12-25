@@ -89,10 +89,14 @@ class PagesDrawnOnceFlowTest : FramesFlowTest() {
         move("Edit > multi sync's page (Back)", pressBack, groupPage, tagged(NWAY_ADD_TAG))
         waitText(s(R.string.nway_delete))
         move("multi sync's page > Review", tapOn(tagged(groupNeedTag("review", "deezer"))), review, groupPage)
+        // Another review over this one, as a notice asks for it: a page of the same kind is another page.
+        val title = s(R.string.review_title, "Old songs")
+        val here = review
+        move("Review > another review", { com.xlollx.songport.ui.ReviewFocus.request.value = "r-old" }, saying(title), { here(it) && !saying(title)(it) })
         move("Review > multi sync's page (Back)", pressBack, groupPage, review)
         waitText(s(R.string.nway_delete))
         move("multi sync's page > the list (Back)", pressBack, saying("Trip mix"))
-        check("multi sync's page > Edit", "Edit > multi sync's page (Back)", "multi sync's page > Review", "Review > multi sync's page (Back)")
+        check("multi sync's page > Edit", "Edit > multi sync's page (Back)", "multi sync's page > Review", "Review > another review", "Review > multi sync's page (Back)")
     }
 
     /** Opens the menu of "Old songs", the first card. */
@@ -189,10 +193,10 @@ class PagesDrawnOnceFlowTest : FramesFlowTest() {
             a.setContent {
                 // As MainActivity gives them: a page holds what it shows.
                 val now = at.value
-                val page: @Composable () -> Unit = when (now) {
+                val page: @Composable () -> Unit = androidx.compose.runtime.key(now) { when (now) {
                     "a" -> ({ remember { made += "a" }; ScreenBackHandler { backs += "a" }; Text("page a") })
                     else -> ({ remember { made += now }; ScreenBackHandler { backs += now }; Text("page $now") })
-                }
+                } }
                 BackAwareScreen(now, page)
             }
         }
