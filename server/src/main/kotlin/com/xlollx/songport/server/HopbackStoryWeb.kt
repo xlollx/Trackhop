@@ -140,6 +140,18 @@ see_all=web_story_see_all story=card_format_story save=card_save share=hopback_c
 making=web_story_making failed=web_story_failed hold=web_story_hold close=hopback_card_close download=bell_update_download video=hopback_card_video
 video_making=hopback_card_video_making cancel=cancel video_webm=web_story_webm video_failed=web_story_video_failed video_hold=web_story_video_hold"""
 
+    /** The words of the form that makes a Hopback, for its script (hopback-make.js); nothing in English, whose are its own. */
+    fun makeWords(): String = if (Language.tag == "en") "" else buildJsonObject {
+        for ((name, key) in listOf(
+            "all" to "web_make_all", "none" to "web_make_none", "of" to "web_hits_of", "onlyLiked" to "hopback_from_liked_only", "liked" to "web_make_liked", "ended" to "web_make_ended",
+            "duplicates" to "web_make_duplicates", "close" to "hopback_card_close", "title" to "hopback_filter_title", "reading" to "web_make_reading", "noCount" to "hopback_filter_no_count",
+            "once" to "hopback_filter_once", "search" to "hopback_filter_search", "allButton" to "hopback_filter_all", "noneButton" to "hopback_filter_none", "favourites" to "hopback_filter_favourites",
+            "likedSongs" to "liked_songs", "yours" to "hopback_filter_yours", "own" to "hopback_filter_own_only", "done" to "hopback_filter_done",
+        )) put(name, tx(key))
+        for ((name, key) in listOf("songs" to "hopback_card_n_songs", "services" to "sched_services", "count" to "hopback_filter_count", "upTo" to "hopback_filter_up_to", "upToLiked" to "hopback_filter_up_to_liked"))
+            put(name, buildJsonObject { Texts.page(key, true).forms(key).forEach { (form, text) -> put(form, text) } })
+    }.let { """<script type="application/json" id="hb-make-words">${scriptJson(it)}</script>""" }
+
     /** The story's words in the page's language; null in English, whose are the script's own. */
     private fun strings(): JsonObject? {
         if (Language.tag == "en") return null

@@ -2015,8 +2015,8 @@
     <string name="web_take_the_ticked_out_of">Take the ticked tracks out of %1$s?</string>
     <string name="web_out_of_reach">Trackhop is out of reach</string>
     <string name="web_out_of_reach_text">The server does not answer: check that it is running and that this device is on its network, then try again.</string>
-    <string name="web_find_among">Find among %s playlists</string>
-    <string name="web_hits_of">%s of %s</string>
+    <string name="web_find_among">Find among %1$s playlists</string>
+    <string name="web_hits_of">%1$s of %2$s</string>
     <string name="web_no_playlist_has_these_words">No playlist has these words.</string>
     <string name="web_patterns_help_1">Used when “Your own patterns” is chosen above. One per line, tried in order; a line none of them reads is read as usual.</string>
     <string name="web_patterns_help_2">Read: &lt;code>{artist}&lt;/code>, &lt;code>{album}&lt;/code>, &lt;code>{title}&lt;/code> (needed), &lt;code>{albumartist}&lt;/code>, &lt;code>{composer}&lt;/code>, &lt;code>{genre}&lt;/code>, &lt;code>{year}&lt;/code>. Skipped: any other &lt;code>{name}&lt;/code>, such as &lt;code>{track}&lt;/code> or &lt;code>{disc}&lt;/code>; &lt;code>*&lt;/code> is any text, &lt;code>**/&lt;/code> any folders.</string>
@@ -2116,4 +2116,10 @@
     <string name="web_story_video_hold">Share sends the video to an app; Download keeps it.</string>
     <plurals name="web_story_lead"><item quantity="one">%1$s, pressed onto one record. Tap through.</item><item quantity="other">%1$s, pressed onto %2$s records. Tap through, one side at a time.</item></plurals>
     <plurals name="web_story_day"><item quantity="one">That is about 1 play a day.</item><item quantity="other">That is about %1$s plays a day.</item></plurals>
+    <string name="web_make_all">all</string>
+    <string name="web_make_none">none</string>
+    <string name="web_make_liked">liked songs</string>
+    <string name="web_make_ended">Your sign-in has ended: open this page again to sign in.</string>
+    <string name="web_make_duplicates">duplicate songs count once</string>
+    <string name="web_make_reading">Reading your playlists…</string>
 </resources>

@@ -38,6 +38,9 @@ class Strings(
 
     fun hasPlural(name: String) = name in plurals
 
+    /** Every form of a plural, by CLDR's names, for a script that picks among them itself. */
+    internal fun forms(name: String): Map<String, String> = plurals[name].orEmpty()
+
     fun array(name: String): List<String> = arrays[name].orEmpty()
 
     /** The plural form of [name] for [count], by the language's own rule, as Android picks it. */

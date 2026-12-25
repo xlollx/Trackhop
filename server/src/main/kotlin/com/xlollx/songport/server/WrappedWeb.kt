@@ -477,6 +477,7 @@ internal object ServerWrapped {
             }
             append("""<div class="hb-foot"><p class="muted" id="hb-summary" aria-live="polite"></p><button id="hb-go">${th("hopback_src_make")}</button></div></form>""")
             append("""<dialog id="hb-filter" aria-labelledby="hb-filter-title"></dialog>""")
+            append(HopbackStory.makeWords())
             append("""<script type="module" src="/hopback/hopback-make.js"></script>""")
         }
     }
