@@ -5669,4 +5669,8 @@
     <string name="note_adds_wait_listing">Non riaggiunti per ora: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere ancora nella playlist. Aspettano che %2$s non li conti più o torni a elencarli tutti; quelli che a quel punto mancano ancora li aggiunge una sync successiva.</string>
     <string name="note_adds_wait_uncounted">Non riaggiunti per ora: %1$d. Erano nella playlist e questa volta %2$s non li ha elencati, quindi potrebbero mancare solo dalla sua risposta. Se mancano ancora 6 ore dopo la prima volta, la sync successiva li aggiunge.</string>
     <string name="note_gone_not_asked">Non tolti per ora: %1$d. Non è stato possibile chiedere a %2$s se ha ancora questi brani, quindi forse non li hai tolti tu. La prossima sync lo chiede di nuovo.</string>
+    <string name="kept_out_from">Ignorata nella sync da %1$s</string>
+    <string name="kept_out_let_in">Riammetti</string>
+    <string name="kept_out_done">Riammesso: la prossima sync lo cerca</string>
+    <string name="kept_out_note">Un brano riammesso viene cercato su %1$s dalla prossima sync e aggiunto se c\'è. Vale anche per le altre tue sync tra gli stessi due servizi.</string>
 </resources>
