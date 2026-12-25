@@ -189,7 +189,6 @@
     <string name="web_two_way">beidseitig</string>
     <string name="web_waits_for_a_plugin">wartet auf ein Plugin</string>
     <string name="web_pausing_after_this_step">(pausiert nach diesem Schritt…)</string>
-    <string name="web_not_found">%1$s nicht gefunden</string>
     <string name="web_connected">Verbunden.</string>
     <string name="web_connected_2">verbunden</string>
     <string name="web_not_connected">nicht verbunden</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">Das lässt sich nicht rückgängig machen. Behalte die gespeicherte Datei: Sie bringt deine Syncs zurück (Werkzeuge › Sichern und Wiederherstellen), aber nicht deine Anmeldungen.</string>
     <string name="web_chat_placeholder">123456789 oder @channel</string>
     <string name="web_listening">hört zu…</string>
+    <string name="web_cookie_and_when_listed">%1$s (und %2$s, %3$s, falls aufgeführt)</string>
 </resources>

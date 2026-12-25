@@ -189,7 +189,6 @@
     <string name="web_two_way">양방향</string>
     <string name="web_waits_for_a_plugin">플러그인을 기다리는 중</string>
     <string name="web_pausing_after_this_step">(이 단계 후 일시정지하는 중…)</string>
-    <string name="web_not_found">%1$s곡 찾지 못함</string>
     <string name="web_connected">연결됨.</string>
     <string name="web_connected_2">연결됨</string>
     <string name="web_not_connected">연결 안 됨</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">되돌릴 수 없습니다. 저장한 파일을 보관하세요. 동기화는 되살릴 수 있지만(도구 › 백업 및 복원) 로그인은 안 됩니다.</string>
     <string name="web_chat_placeholder">123456789 또는 @channel</string>
     <string name="web_listening">듣는 중…</string>
+    <string name="web_cookie_and_when_listed">%1$s(목록에 있으면 %2$s, %3$s도)</string>
 </resources>

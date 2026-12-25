@@ -189,7 +189,6 @@
     <string name="web_two_way">двусторонняя</string>
     <string name="web_waits_for_a_plugin">ждёт плагин</string>
     <string name="web_pausing_after_this_step">(пауза после этого шага…)</string>
-    <string name="web_not_found">Не найдено: %1$s</string>
     <string name="web_connected">Подключено.</string>
     <string name="web_connected_2">подключено</string>
     <string name="web_not_connected">не подключено</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">Отменить нельзя. Сохраните файл: он вернёт синхронизации (Инструменты › Копия и восстановление), но не входы.</string>
     <string name="web_chat_placeholder">123456789 или @channel</string>
     <string name="web_listening">слушает…</string>
+    <string name="web_cookie_and_when_listed">%1$s (и %2$s, %3$s, если они есть в списке)</string>
 </resources>

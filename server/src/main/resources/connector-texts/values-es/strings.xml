@@ -189,7 +189,6 @@
     <string name="web_two_way">bidireccional</string>
     <string name="web_waits_for_a_plugin">espera un plugin</string>
     <string name="web_pausing_after_this_step">(pausando tras este paso…)</string>
-    <string name="web_not_found">%1$s no encontradas</string>
     <string name="web_connected">Conectado.</string>
     <string name="web_connected_2">conectado</string>
     <string name="web_not_connected">no conectado</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">No se puede deshacer. Conserva el archivo guardado: recupera tus sincronizaciones (Herramientas › Copia y restauración), pero no tus accesos.</string>
     <string name="web_chat_placeholder">123456789 o @channel</string>
     <string name="web_listening">escuchando…</string>
+    <string name="web_cookie_and_when_listed">%1$s (y %2$s, %3$s si aparecen)</string>
 </resources>

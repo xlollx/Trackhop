@@ -819,7 +819,7 @@ $removals"""
      * server, on that sync (what the run could not find is that list's content); plain text otherwise.
      */
     internal fun notFoundLabel(job: SyncJob, n: Int): String =
-        if (com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) """<a href="/tools/wanted?sync=${q(job.id)}">${th("web_not_found", n)}</a>""" else th("web_not_found", n)
+        if (com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) """<a href="/tools/wanted?sync=${q(job.id)}">${thp("group_not_found_count", n, n)}</a>""" else thp("group_not_found_count", n, n)
 
     /** A run's ratings set, after its added and removed figures; nothing when none. */
     internal fun ratingsSet(n: Int): String = if (n > 0) """ <span class="muted">· ★ ${thp("web_ratings_set", n, n)}</span>""" else ""
@@ -1398,7 +1398,7 @@ $removals"""
             val cookie = when (p) {
                 is AppleWebServerProvider -> "<code>media-user-token</code>"
                 is SoundCloudWebServerProvider -> "<code>oauth_token</code>"
-                is SpotifyWebServerProvider -> "<code>sp_dc</code> (and <code>sp_key</code>, <code>sp_t</code> when listed)"
+                is SpotifyWebServerProvider -> th("web_cookie_and_when_listed", "<code>sp_dc</code>", "<code>sp_key</code>", "<code>sp_t</code>")
                 else -> "<code>arl</code>"
             }
             """<p class="muted">${th("web_in_a_desktop_browser_signed_in", h(p.cookieSite), cookie, """<a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">""")}</p>"""
@@ -1916,7 +1916,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
             val refused = rep.unmatchedTracks.filter { it.id in rep.rejected }
             if (rep.hasReview()) {
                 val what = listOfNotNull(
-                    (rep.unmatchedTracks.size - refused.size).takeIf { it > 0 }?.let { tx("web_not_found", it) },
+                    (rep.unmatchedTracks.size - refused.size).takeIf { it > 0 }?.let { tp("group_not_found_count", it, it) },
                     refused.size.takeIf { it > 0 }?.let { tx("web_rejected", it) },
                     rep.reviewTracks.size.takeIf { it > 0 }?.let { tx("web_to_check_2", it) },
                     rep.removedTracks.size.takeIf { it > 0 }?.let { tx("web_removed_2", it) },
@@ -1924,7 +1924,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
                 body.append("""<div class="actions"><a class="button" href="/syncs/${q(job.id)}/review/${q(rep.id)}">${th("web_review", h(what), retryNotFoundButton(job, rep, running))}</div>""")
             }
             if (rep.unmatched.isNotEmpty()) {
-                body.append("""<details><summary>${th("web_not_found", rep.unmatched.size)}</summary>""")
+                body.append("""<details><summary>${thp("group_not_found_count", rep.unmatched.size, rep.unmatched.size)}</summary>""")
                 if (com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) body.append("""<p><a href="/tools/wanted?sync=${q(job.id)}">${th("web_open_them_in_missing_on_my")}</a></p>""")
                 body.append("<ul>")
                 rep.unmatchedTracks.forEach { t -> if (t.id !in rep.rejected) body.append("<li>${h(t.artistLine)} — ${h(t.title)}</li>") }

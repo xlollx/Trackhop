@@ -189,7 +189,6 @@
     <string name="web_two_way">双方向</string>
     <string name="web_waits_for_a_plugin">プラグイン待ち</string>
     <string name="web_pausing_after_this_step">（この手順の後に一時停止します…）</string>
-    <string name="web_not_found">%1$s 曲が見つかりません</string>
     <string name="web_connected">接続済み。</string>
     <string name="web_connected_2">接続済み</string>
     <string name="web_not_connected">未接続</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">元に戻せません。保存したファイルは残しておいてください。同期は戻せます（ツール › バックアップと復元）が、ログインは戻りません。</string>
     <string name="web_chat_placeholder">123456789 または @channel</string>
     <string name="web_listening">聴いています…</string>
+    <string name="web_cookie_and_when_listed">%1$s（一覧にあれば %2$s、%3$s も）</string>
 </resources>

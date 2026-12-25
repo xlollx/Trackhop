@@ -189,7 +189,6 @@
     <string name="web_two_way">bidirectionnelle</string>
     <string name="web_waits_for_a_plugin">attend un plugin</string>
     <string name="web_pausing_after_this_step">(mise en pause après cette étape…)</string>
-    <string name="web_not_found">%1$s introuvables</string>
     <string name="web_connected">Connecté.</string>
     <string name="web_connected_2">connecté</string>
     <string name="web_not_connected">non connecté</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">C\'est irréversible. Gardez le fichier enregistré : il ramène vos synchros (Outils › Sauvegarde et restauration), mais pas vos connexions.</string>
     <string name="web_chat_placeholder">123456789 ou @channel</string>
     <string name="web_listening">écoute…</string>
+    <string name="web_cookie_and_when_listed">%1$s (et %2$s, %3$s s\'ils sont listés)</string>
 </resources>

@@ -189,7 +189,6 @@
     <string name="web_two_way">双向</string>
     <string name="web_waits_for_a_plugin">等待插件</string>
     <string name="web_pausing_after_this_step">（将在此步骤完成后暂停…）</string>
-    <string name="web_not_found">%1$s 首未找到</string>
     <string name="web_connected">已连接。</string>
     <string name="web_connected_2">已连接</string>
     <string name="web_not_connected">未连接</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">无法撤销。请保留已保存的文件：它可恢复你的同步（工具 › 备份与恢复），但不含登录信息。</string>
     <string name="web_chat_placeholder">123456789 或 @channel</string>
     <string name="web_listening">正在收听…</string>
+    <string name="web_cookie_and_when_listed">%1$s（如果列出，还有 %2$s、%3$s）</string>
 </resources>

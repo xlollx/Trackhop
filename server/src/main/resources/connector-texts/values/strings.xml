@@ -245,7 +245,6 @@
     <string name="web_the_sources_picture_goes_to_the">(the source\'s picture goes to the target)</string>
     <string name="web_trackhop_cannot_put_the_playlists">Trackhop cannot put the playlist\'s picture on %1$s. %2$sSave the picture&lt;/a> and add it there yourself, if %1$s lets you.</string>
     <plurals name="web_search_again_the_not_found"><item quantity="one">Search again the %1$s not found</item><item quantity="other">Search again the %1$s not found</item></plurals>
-    <string name="web_not_found">%1$s not found</string>
     <plurals name="web_ratings_set"><item quantity="one">%1$s rating set</item><item quantity="other">%1$s ratings set</item></plurals>
     <string name="web_every_6_h">every 6 h</string>
     <string name="web_unknown_service">Unknown service.</string>
@@ -2179,4 +2178,5 @@
     <string name="web_recipe_reset_warning">This cannot be undone. Keep the saved file: it brings your syncs back (Tools › Backup &amp; restore), but not your sign-ins.</string>
     <string name="web_chat_placeholder">123456789 or @channel</string>
     <string name="web_listening">listening…</string>
+    <string name="web_cookie_and_when_listed">%1$s (and %2$s, %3$s when listed)</string>
 </resources>

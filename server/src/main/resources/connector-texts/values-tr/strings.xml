@@ -189,7 +189,6 @@
     <string name="web_two_way">çift yönlü</string>
     <string name="web_waits_for_a_plugin">bir eklenti bekliyor</string>
     <string name="web_pausing_after_this_step">(bu adımdan sonra duraklatılıyor…)</string>
-    <string name="web_not_found">%1$s bulunamadı</string>
     <string name="web_connected">Bağlı.</string>
     <string name="web_connected_2">bağlı</string>
     <string name="web_not_connected">bağlı değil</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">Geri alınamaz. Kaydedilen dosyayı saklayın: senkronizasyonlarınızı geri getirir (Araçlar › Yedekle ve geri yükle), oturumlarınızı değil.</string>
     <string name="web_chat_placeholder">123456789 veya @channel</string>
     <string name="web_listening">dinliyor…</string>
+    <string name="web_cookie_and_when_listed">%1$s (ve listede varsa %2$s, %3$s)</string>
 </resources>

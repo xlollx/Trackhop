@@ -189,7 +189,6 @@
     <string name="web_two_way">dwukierunkowa</string>
     <string name="web_waits_for_a_plugin">czeka na wtyczkę</string>
     <string name="web_pausing_after_this_step">(wstrzymywanie po tym kroku…)</string>
-    <string name="web_not_found">Nie znaleziono: %1$s</string>
     <string name="web_connected">Połączono.</string>
     <string name="web_connected_2">połączono</string>
     <string name="web_not_connected">nie połączono</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">Tego nie da się cofnąć. Zachowaj zapisany plik: przywróci synchronizacje (Narzędzia › Kopia i przywracanie), ale nie logowania.</string>
     <string name="web_chat_placeholder">123456789 lub @channel</string>
     <string name="web_listening">słucha…</string>
+    <string name="web_cookie_and_when_listed">%1$s (oraz %2$s, %3$s, jeśli są na liście)</string>
 </resources>

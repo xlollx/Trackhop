@@ -64,7 +64,7 @@ private fun counts(s: Lyrics.Summary): String = buildString {
     append("<li>${th("web_lyrics_saved_synced_plain", s.saved, s.synced, s.plain)}</li>")
     if (s.had > 0) append("<li>${th("web_had_lyrics_already", s.had)}</li>")
     if (s.instrumental > 0) append("<li>${th("web_instrumentals", s.instrumental)}</li>")
-    append("<li>${th("web_not_found", s.missing)}</li>")
+    append("<li>${thp("group_not_found_count", s.missing, s.missing)}</li>")
     if (s.unreadable > 0) append("<li>${th("web_without_artist_and_title_tags_or", s.unreadable)}</li>")
     append("</ul>")
 }

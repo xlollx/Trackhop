@@ -189,7 +189,6 @@
     <string name="web_two_way">bidirezionale</string>
     <string name="web_waits_for_a_plugin">aspetta un plugin</string>
     <string name="web_pausing_after_this_step">(in pausa al termine di questo passo…)</string>
-    <string name="web_not_found">%1$s non trovati</string>
     <string name="web_connected">Collegato.</string>
     <string name="web_connected_2">collegato</string>
     <string name="web_not_connected">non connesso</string>
@@ -2180,4 +2179,5 @@
     <string name="web_recipe_reset_warning">Non si può annullare. Conserva il file salvato: riporta le tue sync (Strumenti › Backup e ripristino), ma non gli accessi.</string>
     <string name="web_chat_placeholder">123456789 o @channel</string>
     <string name="web_listening">in ascolto…</string>
+    <string name="web_cookie_and_when_listed">%1$s (e %2$s, %3$s se ci sono)</string>
 </resources>
