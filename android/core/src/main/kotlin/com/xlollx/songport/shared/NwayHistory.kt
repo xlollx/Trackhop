@@ -89,10 +89,12 @@ object NwayHistory {
         /** Removals on hold, here or towards the others, and why. */
         val held: Int get() = both.sumOf { it.heldBack }
         val heldWhy: List<String> get() = both.flatMap { it.heldWhy }.distinct()
+        /** What else the run had to say here, whatever it is. */
+        val notes: List<String> get() = both.flatMap { it.notes }.distinct() - heldWhy.toSet()
         /** The one that failed, if one did (no internet only when nothing else went wrong). */
         val failed: SyncReport? get() = both.firstOrNull { !it.ok && !it.offline } ?: both.firstOrNull { !it.ok }
         /** Nothing to list: no song moved, none missing, nothing waits, nothing went wrong. */
-        val quiet: Boolean get() = !changed && notFound.isEmpty() && refused.isEmpty() && waiting.isEmpty() && held == 0 && failed == null
+        val quiet: Boolean get() = !changed && notFound.isEmpty() && refused.isEmpty() && waiting.isEmpty() && held == 0 && heldWhy.isEmpty() && failed == null
     }
 
     /** How many runs back the group's page goes, the last one among them. */

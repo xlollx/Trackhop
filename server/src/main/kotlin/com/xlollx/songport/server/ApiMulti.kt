@@ -5,6 +5,7 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayChanges
 import com.xlollx.songport.shared.NwayEdit
+import com.xlollx.songport.shared.NwayHistory
 import com.xlollx.songport.shared.SharedGroup
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
@@ -27,6 +28,7 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
     val members = multiMembers(group)
     val d = env.store.data
     val run = multiRun(group, members)
+    val batches = NwayHistory.batches(d.reports, members)
     fun member(m: Nway.Member, source: Boolean) = buildJsonObject {
         put("syncId", m.down.id)
         put("twinId", m.up?.id?.let { JsonPrimitive(it) } ?: JsonNull)
@@ -39,6 +41,14 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
         if (!source) put("unconfirmed", m.down.unconfirmedExact)
         put("count", NwayChanges.targetSize(m.down.lastReportId?.let { id -> d.reports.firstOrNull { it.id == id } })?.let { JsonPrimitive(it) } ?: JsonNull)
         put("enabled", m.down.enabled)
+        // What the last run did on this playlist; its songs are in GET /runs/{runId} (addedTracks, removedTracks…).
+        put("lastResult", NwayHistory.parts(batches, m, 1).firstOrNull()?.let { p ->
+            buildJsonObject {
+                put("runId", p.id); put("started", p.at); put("ok", p.failed == null); put("added", p.added); put("removed", p.removed)
+                put("notFound", p.notFound.size); put("rejected", p.refused.size); put("notAdded", p.waiting.size); put("heldRemovals", p.held)
+                put("error", p.failed?.error?.let { JsonPrimitive(it) } ?: JsonNull)
+            }
+        } ?: JsonNull)
         run?.services?.firstOrNull { it.member.down.id == m.down.id }?.let { s ->
             put("phase", s.phase.name.lowercase())
             s.result?.let { r -> put("result", buildJsonObject { put("ok", r.ok); put("added", r.added); put("removed", r.removed); put("error", r.error?.let { JsonPrimitive(it) } ?: JsonNull) }) }
@@ -71,6 +81,10 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
                 put("started", r.startedEpoch); put("ok", r.ok); put("added", r.added); put("removed", r.removed)
                 put("notFound", r.unmatched.size); put("sourceCount", r.sourceCount); put("error", r.error?.let { JsonPrimitive(it) } ?: JsonNull)
                 put("stopped", r.stopped)
+                // Each song counted once, and on how many services: "added" counts a song once for every playlist it was put on.
+                val added = NwayHistory.spread(d, batches.last(), members, NwayChanges.Kind.ADDED)
+                val removed = NwayHistory.spread(d, batches.last(), members, NwayChanges.Kind.REMOVED)
+                put("songsAdded", added.songs); put("servicesAdded", added.services); put("songsRemoved", removed.songs); put("servicesRemoved", removed.services)
             }
         } ?: JsonNull)
     }

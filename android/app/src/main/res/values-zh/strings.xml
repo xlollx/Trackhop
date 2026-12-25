@@ -2967,8 +2967,6 @@
     <string name="nway_first_unknown">现在无法读取：首次同步后即可看到</string>
     <string name="nway_first_tip">完全一致的副本会失去多出的歌曲。某个服务没有的歌曲会留在其他服务上，你可以在该服务的检查中找到它们。</string>
     <string name="nway_create_sync">创建并同步</string>
-    <string name="nway_held">%1$d 项移除等待确认 › 预览</string>
-    <string name="nway_not_found_review">%1$d 首未找到 › 检查</string>
     <string name="nway_remove_member_note">歌单保持不变，只是不再与群组同步。</string>
     <string name="nway_pause">暂停</string>
     <string name="nway_pause_desc">关闭此项之前，群组不会同步。</string>
@@ -5128,7 +5126,7 @@
     <string name="note_multi_exact_unconfirmed">%2$s 上有而多目标同步中没有的歌曲（尚未移除）：%1$d 首。这个播放列表现在设为“完全一致”，这些歌会被移除：请打开预览查看并确认。</string>
     <string name="unplayable_to_do">还剩 %1$d 项。%2$s</string>
     <string name="nway_to_confirm">待确认</string>
-    <string name="nway_to_confirm_note">只存在于此歌单中的歌曲会保留，直到你同意移除。点按该歌单即可查看并确认。</string>
+    <string name="nway_to_confirm_note">只存在于此歌单中的歌曲会保留，直到你同意移除。</string>
     <string name="login_no_https">%1$s 不支持 https 访问。如果你的服务器只有 http，请在地址前加上 http://：这样登录信息会不加密传输。</string>
     <string name="web_spotify_needs_premium_here">没有 Premium 时，目前无法在 Desktop 和 Docker 上连接 Spotify。</string>
     <string name="web_headers_again">之前设置的额外标头：%1$s。它们的值不会保存在这里：请重新输入。</string>
@@ -5471,4 +5469,25 @@
     <string name="to_fix_clear">清除搜索和筛选</string>
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
     <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
+    <string name="nway_last_title">上次同步在这里做了什么</string>
+    <string name="nway_last_nothing">这里没有变化：已经是最新。</string>
+    <string name="nway_last_before">更早的运行</string>
+    <string name="nway_last_no_changes">没有变化</string>
+    <string name="nway_needs_you">需要你处理</string>
+    <string name="nway_last_runs">最近的运行</string>
+    <plurals name="songs_added_n">
+        <item quantity="other">已添加 %1$s 首歌</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="other">已移除 %1$s 首歌</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="other">未找到 %1$s 首歌</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="other">（%1$d 个服务）</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="other">（%1$d 个服务）</item>
+    </plurals>
 </resources>

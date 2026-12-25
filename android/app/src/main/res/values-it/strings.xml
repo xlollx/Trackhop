@@ -3034,8 +3034,6 @@
     <string name="nway_first_unknown">non letta adesso: lo vedrai dopo la prima sync</string>
     <string name="nway_first_tip">Una copia esatta perde i brani in più. Le canzoni che un servizio non ha restano sulle altre playlist e le trovi nella sua revisione.</string>
     <string name="nway_create_sync">Crea e sincronizza</string>
-    <string name="nway_held">%1$d rimozioni ti aspettano › Anteprima</string>
-    <string name="nway_not_found_review">%1$d non trovate › Rivedi</string>
     <string name="nway_remove_member_note">La playlist resta com\'è; smette solo di essere sincronizzata con il gruppo.</string>
     <string name="nway_pause">Pausa</string>
     <string name="nway_pause_desc">Il gruppo non si sincronizza finché non la togli.</string>
@@ -5289,7 +5287,7 @@
     <string name="note_multi_exact_unconfirmed">Non ancora tolti, brani su %2$s che la sync multipla non ha: %1$d. Questa playlist è ora una copia esatta, quindi verrebbero tolti: apri l\'anteprima per vederli e conferma.</string>
     <string name="unplayable_to_do">Ancora da fare: %1$d. %2$s</string>
     <string name="nway_to_confirm">Da confermare</string>
-    <string name="nway_to_confirm_note">I brani che sono solo in questa playlist restano qui finché non dici di sì. Tocca la playlist per vedere e confermare.</string>
+    <string name="nway_to_confirm_note">I brani che sono solo in questa playlist restano qui finché non dici di sì.</string>
     <string name="login_no_https">%1$s non risponde in https. Se il tuo server ha solo http, scrivi http:// davanti all’indirizzo: i dati di accesso viaggiano allora senza cifratura.</string>
     <string name="web_spotify_needs_premium_here">Senza Premium, per ora Spotify non si può collegare su Desktop e Docker.</string>
     <string name="web_headers_again">Header aggiuntivi che avevi: %1$s. I loro valori non restano qui: scrivili di nuovo.</string>
@@ -5635,4 +5633,30 @@
     <string name="to_fix_clear">Azzera ricerca e filtri</string>
     <string name="security_lock_no_screenshots">Con questa opzione non si possono fare screenshot di Trackhop: questa versione di Android nasconde le pagine solo così.</string>
     <string name="tools_make_not_listed">%1$s ha detto di sì, ma non lo elenca</string>
+    <string name="nway_last_title">Cosa ha fatto qui l\'ultima sync</string>
+    <string name="nway_last_nothing">Qui non è cambiato nulla: era già aggiornata.</string>
+    <string name="nway_last_before">Le esecuzioni precedenti</string>
+    <string name="nway_last_no_changes">Nessuna modifica</string>
+    <string name="nway_needs_you">Serve il tuo intervento</string>
+    <string name="nway_last_runs">Ultime esecuzioni</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s brano aggiunto</item>
+        <item quantity="other">%1$s brani aggiunti</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s brano rimosso</item>
+        <item quantity="other">%1$s brani rimossi</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s brano non trovato</item>
+        <item quantity="other">%1$s brani non trovati</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">su %1$d servizio</item>
+        <item quantity="other">su %1$d servizi</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">da %1$d servizio</item>
+        <item quantity="other">da %1$d servizi</item>
+    </plurals>
 </resources>

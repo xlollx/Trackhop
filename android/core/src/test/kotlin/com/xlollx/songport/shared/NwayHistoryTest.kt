@@ -92,4 +92,50 @@ class NwayHistoryTest {
         assertEquals(323, run.added)
         assertEquals(0, run.unmatched.size)
     }
+
+    private fun song(id: String, title: String = id) = com.xlollx.songport.model.Track(id, title, listOf("Band"))
+
+    /** One song put on three playlists is one song on three services, whatever each calls it; different songs are told apart by name. */
+    @Test fun aSongOnSeveralServicesIsCountedOnce() {
+        val add = NwayChanges.Kind.ADDED
+        val same = listOf("d-spotify", "d-tidal", "d-deezer").mapIndexed { i, j -> r("r$i", j, i * 1_000L, added = 1).copy(addedTracks = listOf(song("$j-1", "Slow Tram"))) }
+        assertEquals(NwayHistory.Spread(1, 3), NwayHistory.spread(StoreData(), same, members, add))
+        val others = listOf(same[0], same[1].copy(addedTracks = listOf(song("t2", "Blue Kettle"))))
+        assertEquals("the figures alone cannot tell", NwayHistory.Spread(1, 2), NwayHistory.quickSpread(others, members, add))
+        assertEquals(NwayHistory.Spread(2, 2), NwayHistory.spread(StoreData(), others, members, add))
+        // A run from before the lists were kept: its numbers.
+        assertEquals(NwayHistory.Spread(4, 2), NwayHistory.spread(StoreData(), listOf(r("a", "d-tidal", 0, added = 4), r("b", "d-deezer", 1, added = 2)), members, add))
+        // What went into the group's own list is nobody's playlist.
+        assertEquals(NwayHistory.Spread(0, 0), NwayHistory.spread(StoreData(), listOf(r("u", "u-spotify", 0, added = 9)), members, add))
+        val lost = listOf("d-tidal", "d-deezer").map { r(it, it, 0, notFound = 1).copy(unmatched = listOf("Band – Harbour"), unmatchedTracks = listOf(song("hub-1", "Harbour"))) }
+        assertEquals(NwayHistory.Spread(1, 2), NwayHistory.notFound(lost, members))
+    }
+
+    /** A service's own part of each run, the last first, five at most: what was stopped before its turn is not a run there. */
+    @Test fun whatEachRunDidOnOneService() {
+        val spotify = members.first { it.playlist.provider == "spotify" }
+        val runs = (0 until 7).flatMap { i ->
+            val at = i * 60 * min
+            listOf(r("u$i", "u-spotify", at, added = 3).copy(heldBack = if (i == 6) 2 else 0, heldWhy = if (i == 6) listOf("why") else emptyList()), r("d$i", "d-spotify", at + 2_000, added = i, removed = 1))
+        }
+        val parts = NwayHistory.parts(NwayHistory.batches(runs, members), spotify)
+        assertEquals(listOf("d6", "d5", "d4", "d3", "d2"), parts.map { it.id })
+        assertEquals("what it sent to the others is not its own", listOf(6, 5, 4, 3, 2), parts.map { it.added })
+        assertEquals(2, parts.first().held); assertEquals(listOf("why"), parts.first().heldWhy)
+        val stopped = runs + r("s", "d-spotify", 8 * 60 * min).copy(stopped = true)
+        assertEquals("d6", NwayHistory.parts(NwayHistory.batches(stopped, members), spotify).first().id)
+        val tidal = members.first { it.playlist.provider == "tidal" }
+        assertTrue(NwayHistory.parts(NwayHistory.batches(runs, members), tidal).isEmpty())
+    }
+
+    /** Any reason a run gives for songs that wait leads to its preview, also one that holds no removal back by number. */
+    @Test fun aReasonToWaitIsShownWhateverItIs() {
+        fun data(r: SyncReport) = StoreData(jobs = jobs.map { if (it.id == r.jobId) it.copy(lastReportId = r.id) else it }, reports = listOf(r))
+        fun at(d: StoreData, p: String) = Nway.waitsAt(d, Nway.members(d.jobs, "g1").first { it.playlist.provider == p })?.id
+        val why = data(r("x", "u-spotify", 0).copy(heldWhy = listOf("Something new")))
+        assertEquals("u-spotify", at(why, "spotify"))
+        assertEquals(null, at(why, "tidal"))
+        assertEquals("d-tidal", at(data(r("x", "d-tidal", 0).copy(heldBack = 4)), "tidal"))
+        assertEquals(null, at(data(r("x", "d-tidal", 0, added = 1)), "tidal"))
+    }
 }

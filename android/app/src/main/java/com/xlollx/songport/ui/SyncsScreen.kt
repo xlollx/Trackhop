@@ -1461,6 +1461,9 @@ private fun JobCard(
     val groupLists = if (group == null) null else remember(data.reports, group.members) {
         NwayHistory.batches(data.reports, group.members).lastOrNull()?.let { GroupRunLists(it, group.members) }
     }
+    // Its songs, each counted once ("1 song added on 6 services"); and, on the cards with no figures, what the last run changed.
+    val spreads = groupLists?.let { rememberSpreads(it.batch, it.members) }
+    val change = if (large || run != null || handed != null) null else lastChange(report, groupLists?.batch, groupLists?.members)
     val onAdded = { listOpen = StatList(StatList.Kind.ADDED, shown!!, groupLists) }
     val onRemoved = { listOpen = StatList(StatList.Kind.REMOVED, shown!!, groupLists) }
     // A multi sync's not found and its playlist: its page, where each service leads to its own.
@@ -1526,15 +1529,18 @@ private fun JobCard(
             val coverage = if (have != null && of != null && coveragePct != null) stringResource(R.string.coverage_matched, coveragePct, have, of) else null
             val runFraction: Float? = if (run != null) group?.run?.fraction ?: pct?.let { it / 100f } else null
             val logo = when (size) { CardSize.LARGE -> 36.dp; CardSize.MEDIUM -> 34.dp; CardSize.SMALL -> 32.dp }
-            val stateLine: @Composable (Modifier) -> Unit = { m ->
+            val stateStyle = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
+            val stateLine: @Composable (Modifier) -> Unit = { mod -> Row(mod, verticalAlignment = Alignment.CenterVertically) {
+                val m = Modifier.weight(1f, fill = false)
                 Text(
                     status.text, m.then(if (status.onClick != null) Modifier.clickable(onClick = status.onClick) else Modifier),
-                    style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+                    style = stateStyle,
                     // What a multi sync asks of the user, with its service, is read whole: on a second line with large text.
                     // Never at the usual size, nor on a small card: a multi sync's card is as tall as a classic one's.
                     color = stateInk, maxLines = if (group != null && status.onClick != null && !small && LocalDensity.current.fontScale > 1.3f) 2 else 1, overflow = TextOverflow.Ellipsis,
                 )
-            }
+                change?.let { LastChangeText(it, ink ?: MaterialTheme.colorScheme.primary, stateStyle) }
+            } }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The badge hangs off the logos' corner: the room it takes is reserved.
                 val overhang = if (statusOnLogos) 6.dp else 0.dp
@@ -1593,6 +1599,8 @@ private fun JobCard(
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     if (small && !statusOnLogos) stateLine(Modifier)
+                    // The state is on the logos: what the last run changed still has its words.
+                    else if (statusOnLogos) change?.let { LastChangeText(it, ink ?: MaterialTheme.colorScheme.primary, stateStyle, after = false) }
                     // Its label's name and its tags: what the search and the filters go by. Not on a small card.
                     val groups = remember(job.label, job.tags, data.settings.labels) {
                         (listOf(com.xlollx.songport.sync.Labels.name(job, data.settings.labels)) + job.tags.map { tagText(it.key, it.value) }).filter { it.isNotEmpty() }.joinToString(" · ")
@@ -1685,7 +1693,7 @@ private fun JobCard(
                 // A large card: the last run's figures, each opening what it counts, then the last runs.
                 if (large && statsShown) {
                     Spacer(Modifier.height(12.dp))
-                    RunFigures(shown!!, ink, onAdded, onRemoved, onNotFound, onTracks, have, ofGroup = group != null)
+                    RunFigures(shown!!, ink, onAdded, onRemoved, onNotFound, onTracks, have, ofGroup = group != null, spreads = spreads)
                     val history = groupRuns ?: data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10)
                     if (history.size >= 2) {
                         Spacer(Modifier.height(12.dp))
@@ -1893,6 +1901,8 @@ private fun StatusMark(info: CardStatusInfo, tint: Color, chevron: Boolean) {
 private fun RunFigures(
     r: SyncReport, ink: Color?, onAdded: () -> Unit, onRemoved: () -> Unit, onNotFound: () -> Unit, onTracks: (() -> Unit)?,
     size: Int?, ofGroup: Boolean,
+    /** A multi sync: its songs and on how many services, rather than one song counted once for each. */
+    spreads: RunSpreads? = null,
 ) {
     @Composable
     fun Figure(value: String, label: String, tint: Color, onClick: (() -> Unit)?) {
@@ -1905,11 +1915,19 @@ private fun RunFigures(
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+    @Composable
+    fun Spread(text: androidx.compose.ui.text.AnnotatedString, onClick: () -> Unit) = Text(
+        text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 3.dp, vertical = 4.dp),
+    )
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        Figure(if (r.added > 0) "+${r.added}" else "0", stringResource(R.string.stat_added), ink ?: MaterialTheme.colorScheme.primary, onAdded.takeIf { r.added > 0 })
-        Figure(if (r.removed > 0) "−${r.removed}" else "0", stringResource(R.string.stat_removed), muted, onRemoved.takeIf { r.removed > 0 })
-        Figure("${r.unmatched.size}", stringResource(R.string.stat_not_found), if (r.unmatched.isNotEmpty()) MaterialTheme.colorScheme.error else muted, onNotFound.takeIf { r.unmatched.isNotEmpty() })
+        if (spreads != null && spreads.added.songs > 0) Spread(addedSpread(spreads.added, ink ?: MaterialTheme.colorScheme.primary), onAdded)
+        else Figure(if (r.added > 0) "+${r.added}" else "0", stringResource(R.string.stat_added), ink ?: MaterialTheme.colorScheme.primary, onAdded.takeIf { r.added > 0 })
+        if (spreads != null && spreads.removed.songs > 0) Spread(removedSpread(spreads.removed, removedTint()), onRemoved)
+        else Figure(if (r.removed > 0) "−${r.removed}" else "0", stringResource(R.string.stat_removed), muted, onRemoved.takeIf { r.removed > 0 })
+        if (spreads != null && spreads.notFound.songs > 0) Spread(notFoundSpread(spreads.notFound, MaterialTheme.colorScheme.error), onNotFound)
+        else Figure("${r.unmatched.size}", stringResource(R.string.stat_not_found), if (r.unmatched.isNotEmpty()) MaterialTheme.colorScheme.error else muted, onNotFound.takeIf { r.unmatched.isNotEmpty() })
         if (size != null) Figure("$size", stringResource(if (ofGroup) R.string.stat_tracks else R.string.stat_in_playlist), muted, onTracks)
     }
 }
@@ -2091,6 +2109,9 @@ private fun JobTile(
     val ink = jobInk(job.color)
     val controls = jobControlBrush(job.color)
     val haptic = rememberConfirmHaptic()
+    // What the last run changed, until the next one: this phone's run, not a server's.
+    val lastBatch = if (group == null) null else remember(data.reports, group.members) { NwayHistory.batches(data.reports, group.members).lastOrNull() }
+    val change = if (isRunning || data.handedOver[job.id] != null) null else lastChange(report.takeIf { group == null }, lastBatch, group?.members)
     val name = group?.group?.name ?: job.name.ifBlank { job.source.playlistName }
     val openLabel = stringResource(R.string.tile_open)
     val moreLabel = stringResource(R.string.more_actions)
@@ -2172,6 +2193,7 @@ private fun JobTile(
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                     )
+                    change?.let { LastChangeText(it, ink ?: addedTint(), MaterialTheme.typography.labelMedium) }
                 }
                 // When it runs next, in short: only for a sync that runs by itself.
                 // Already due (late, about to start): nothing to say.

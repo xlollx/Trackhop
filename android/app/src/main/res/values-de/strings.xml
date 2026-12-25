@@ -3034,8 +3034,6 @@
     <string name="nway_first_unknown">jetzt nicht gelesen: du siehst es nach dem ersten Sync</string>
     <string name="nway_first_tip">Eine genaue Kopie verliert ihre zusätzlichen Titel. Titel, die ein Dienst nicht hat, bleiben auf den anderen, und du findest sie in seiner Überprüfung.</string>
     <string name="nway_create_sync">Erstellen und synchronisieren</string>
-    <string name="nway_held">%1$d Entfernungen warten auf dich › Vorschau</string>
-    <string name="nway_not_found_review">%1$d nicht gefunden › Überprüfen</string>
     <string name="nway_remove_member_note">Die Playlist bleibt, wie sie ist; sie wird nur nicht mehr mit der Gruppe synchronisiert.</string>
     <string name="nway_pause">Pause</string>
     <string name="nway_pause_desc">Die Gruppe synchronisiert nicht, bis du das ausschaltest.</string>
@@ -5286,7 +5284,7 @@
     <string name="note_multi_exact_unconfirmed">Noch nicht entfernt, Songs auf %2$s, die die Multi-Sync nicht hat: %1$d. Diese Playlist ist jetzt eine genaue Kopie, sie würden also entfernt: Öffne die Vorschau, um sie zu sehen, und bestätige.</string>
     <string name="unplayable_to_do">Noch offen: %1$d. %2$s</string>
     <string name="nway_to_confirm">Zu bestätigen</string>
-    <string name="nway_to_confirm_note">Die Titel, die nur in dieser Playlist sind, bleiben hier, bis du zustimmst. Tippe auf die Playlist, um es zu sehen und zu bestätigen.</string>
+    <string name="nway_to_confirm_note">Die Titel, die nur in dieser Playlist sind, bleiben hier, bis du zustimmst.</string>
     <string name="login_no_https">%1$s antwortet nicht über https. Wenn dein Server nur http kann, schreib http:// vor die Adresse: Deine Anmeldung wird dann unverschlüsselt übertragen.</string>
     <string name="web_spotify_needs_premium_here">Ohne Premium lässt sich Spotify auf Desktop und Docker im Moment nicht verbinden.</string>
     <string name="web_headers_again">Zusätzliche Header, die du hattest: %1$s. Ihre Werte werden hier nicht aufbewahrt: Gib sie noch einmal ein.</string>
@@ -5632,4 +5630,30 @@
     <string name="to_fix_clear">Suche und Filter löschen</string>
     <string name="security_lock_no_screenshots">Damit sind auch Screenshots von Trackhop aus: Diese Android-Version kann Seiten nur so verbergen.</string>
     <string name="tools_make_not_listed">%1$s hat zugestimmt, führt ihn aber nicht auf</string>
+    <string name="nway_last_title">Was die letzte Synchronisierung hier getan hat</string>
+    <string name="nway_last_nothing">Hier hat sich nichts geändert: Alles war schon aktuell.</string>
+    <string name="nway_last_before">Die Läufe davor</string>
+    <string name="nway_last_no_changes">Keine Änderungen</string>
+    <string name="nway_needs_you">Hier wirst du gebraucht</string>
+    <string name="nway_last_runs">Letzte Läufe</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s Song hinzugefügt</item>
+        <item quantity="other">%1$s Songs hinzugefügt</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s Song entfernt</item>
+        <item quantity="other">%1$s Songs entfernt</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s Song nicht gefunden</item>
+        <item quantity="other">%1$s Songs nicht gefunden</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">auf %1$d Dienst</item>
+        <item quantity="other">auf %1$d Diensten</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">von %1$d Dienst</item>
+        <item quantity="other">von %1$d Diensten</item>
+    </plurals>
 </resources>

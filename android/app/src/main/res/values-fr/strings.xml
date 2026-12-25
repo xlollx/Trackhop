@@ -3042,8 +3042,6 @@
     <string name="nway_first_unknown">non lue pour l\'instant : tu le verras après la première sync</string>
     <string name="nway_first_tip">Une copie exacte perd ses titres en plus. Les titres qu’un service n’a pas restent sur les autres, et tu les trouves dans sa révision.</string>
     <string name="nway_create_sync">Créer et synchroniser</string>
-    <string name="nway_held">%1$d suppressions t\'attendent › Aperçu</string>
-    <string name="nway_not_found_review">%1$d introuvables › Réviser</string>
     <string name="nway_remove_member_note">La playlist reste telle quelle ; elle n\'est simplement plus synchronisée avec le groupe.</string>
     <string name="nway_pause">Pause</string>
     <string name="nway_pause_desc">Le groupe ne se synchronise pas tant que tu ne l\'enlèves pas.</string>
@@ -5295,7 +5293,7 @@
     <string name="note_multi_exact_unconfirmed">Pas encore retirés, titres sur %2$s que la synchro multiple n\'a pas : %1$d. Cette playlist est maintenant une copie exacte, ils seraient donc retirés : ouvre l\'aperçu pour les voir et confirme.</string>
     <string name="unplayable_to_do">Reste à faire : %1$d. %2$s</string>
     <string name="nway_to_confirm">À confirmer</string>
-    <string name="nway_to_confirm_note">Les titres présents seulement dans cette playlist y restent tant que tu n\'as pas dit oui. Touche la playlist pour voir et confirmer.</string>
+    <string name="nway_to_confirm_note">Les titres présents seulement dans cette playlist y restent tant que tu n\'as pas dit oui.</string>
     <string name="login_no_https">%1$s ne répond pas en https. Si ton serveur n’a que http, écris http:// devant l’adresse : tes identifiants circulent alors sans chiffrement.</string>
     <string name="web_spotify_needs_premium_here">Sans Premium, Spotify ne peut pas être connecté sur Desktop et Docker pour le moment.</string>
     <string name="web_headers_again">En-têtes supplémentaires que tu avais : %1$s. Leurs valeurs ne sont pas gardées ici : saisis-les à nouveau.</string>
@@ -5641,4 +5639,30 @@
     <string name="to_fix_clear">Effacer la recherche et les filtres</string>
     <string name="security_lock_no_screenshots">Avec cette option, les captures d\'écran de Trackhop sont aussi bloquées : cette version d\'Android ne masque les pages qu\'ainsi.</string>
     <string name="tools_make_not_listed">%1$s a accepté, mais ne l\'affiche pas</string>
+    <string name="nway_last_title">Ce que la dernière synchro a fait ici</string>
+    <string name="nway_last_nothing">Rien n\'a changé ici : tout était déjà à jour.</string>
+    <string name="nway_last_before">Les passages précédents</string>
+    <string name="nway_last_no_changes">Aucun changement</string>
+    <string name="nway_needs_you">À toi de jouer</string>
+    <string name="nway_last_runs">Derniers passages</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s titre ajouté</item>
+        <item quantity="other">%1$s titres ajoutés</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s titre retiré</item>
+        <item quantity="other">%1$s titres retirés</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s titre introuvable</item>
+        <item quantity="other">%1$s titres introuvables</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">sur %1$d service</item>
+        <item quantity="other">sur %1$d services</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">de %1$d service</item>
+        <item quantity="other">de %1$d services</item>
+    </plurals>
 </resources>

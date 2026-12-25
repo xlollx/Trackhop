@@ -106,7 +106,7 @@ internal class CliMulti(private val c: CliCommands) {
         for (t in m.list("targets")) {
             val count = (t["count"] as? JsonPrimitive)?.intOrNull?.let { ", $it songs" }.orEmpty()
             val phase = t.s("phase").takeIf { it.isNotEmpty() }?.let { ", $it" }.orEmpty()
-            out.println("  ${t.s("serviceName")}: ${t.s("playlist")}  [${t.s("way")}${if (t.b("unconfirmed")) ", to confirm" else ""}$count$phase]  ${t.s("syncId")}")
+            out.println("  ${t.s("serviceName")}: ${t.s("playlist")}  [${t.s("way")}${if (t.b("unconfirmed")) ", to confirm" else ""}$count$phase]${(t["lastResult"] as? JsonObject)?.takeIf { it.n("added") + it.n("removed") > 0 }?.let { "  last +${it.n("added")} -${it.n("removed")}" }.orEmpty()}  ${t.s("syncId")}")
         }
     }
 

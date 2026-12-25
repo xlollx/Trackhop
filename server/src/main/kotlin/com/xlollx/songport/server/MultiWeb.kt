@@ -278,9 +278,9 @@ internal fun Web.multiCardWithoutSource(group: SharedGroup): String {
  */
 private fun Web.waiting(group: SharedGroup, m: Nway.Member): Pair<String, String>? {
     if (m.toConfirm) return env.text("nway_to_confirm") to confirmAt(group, m)
-    val held = listOfNotNull(m.down, m.up).firstOrNull { j -> (j.lastReportId?.let { env.store.report(it) }?.heldBack ?: 0) > 0 }
-        ?: return m.up?.takeIf { Nway.inDoubt(env.store.data, m) > 0 }?.let { env.text("nway_to_confirm") to "/syncs/${q(it.id)}/removals" }
-    return env.text("pill_held_back") to "/syncs/${q(held.id)}/removals"
+    val held = Nway.waitsAt(env.store.data, m) ?: return null
+    val counted = listOfNotNull(m.down, m.up).any { j -> (j.lastReportId?.let { env.store.report(it) }?.heldBack ?: 0) > 0 }
+    return env.text(if (!counted && Nway.inDoubt(env.store.data, m) > 0) "nway_to_confirm" else "pill_held_back") to "/syncs/${q(held.id)}/removals"
 }
 
 /** On the card, a line for each of [members] that waits for the user ([waiting]), with the reason its last run gave. */
@@ -315,6 +315,30 @@ private fun Web.runLine(run: NwayRun.State?, groupId: String): String? {
     }
 }
 
+/** The reports of the last run of [members] ([NwayHistory.batches]). */
+private fun Web.lastBatch(members: List<Nway.Member>): List<SyncReport> = NwayHistory.batches(env.store.data.reports, members).lastOrNull().orEmpty()
+
+/** "+1 song added on 6 services", "−2 songs removed from 1 service": what [batch] did, each song counted once; null for nothing. */
+private fun Web.spread(batch: List<SyncReport>, members: List<Nway.Member>, kind: NwayChanges.Kind): String? {
+    val s = NwayHistory.spread(env.store.data, batch, members, kind)
+    if (s.songs == 0) return null
+    return if (kind == NwayChanges.Kind.ADDED) env.plural("songs_added_n", s.songs, "+${s.songs}") + " " + env.plural("on_services_n", s.services, s.services)
+    else env.plural("songs_removed_n", s.songs, "−${s.songs}") + " " + env.plural("from_services_n", s.services, s.services)
+}
+
+private fun Web.notFoundSpread(batch: List<SyncReport>, members: List<Nway.Member>): String? =
+    NwayHistory.notFound(batch, members).takeIf { it.songs > 0 }?.let { env.plural("songs_not_found_n", it.songs, "${it.songs}") + " " + env.plural("on_services_n", it.services, it.services) }
+
+/** One run in a sentence: what it added, removed and did not find, or that nothing changed. */
+private fun Web.runWords(batch: List<SyncReport>, members: List<Nway.Member>): String =
+    listOfNotNull(spread(batch, members, NwayChanges.Kind.ADDED), spread(batch, members, NwayChanges.Kind.REMOVED), notFoundSpread(batch, members)).joinToString(" · ").ifEmpty { env.text("nway_last_no_changes") }
+
+/** What one run did on one service: "+1 song added · −2 songs removed"; null when it changed nothing there. */
+private fun Web.partWords(p: NwayHistory.Part?): String? = if (p?.changed != true) null else listOfNotNull(
+    if (p.added > 0) env.plural("songs_added_n", p.added, "+${p.added}") else null,
+    if (p.removed > 0) env.plural("songs_removed_n", p.removed, "−${p.removed}") else null,
+).joinToString(" · ")
+
 /** The last run of [members] as one report ([NwayHistory]): the syncs into the group's own list not counted in added and removed. */
 internal fun Web.lastMultiRun(members: List<Nway.Member>): SyncReport? = NwayHistory.runs(env.store.data.reports, members, 1).lastOrNull()
 
@@ -329,17 +353,19 @@ internal fun Web.multiCard(group: SharedGroup): String {
     val run = multiRun(group, members)
     val last = lastMultiRun(members)
     val id = q(group.id)
+    // Its songs, each counted once ("1 song added on 6 services"), as the app's card says them.
+    val batch = lastBatch(members)
     val tiles = if (last == null) "" else """<div class="actions">""" +
-        """<a class="badge" href="/multi/$id/added" title="Songs added on all its playlists">+${last.added} added</a> """ +
-        """<a class="badge" href="/multi/$id/removed" title="Songs removed from its playlists">−${last.removed} removed</a> """ +
-        """<span class="badge">${last.unmatched.size} not found</span> """ +
+        """<a class="badge" href="/multi/$id/added" title="Songs added on all its playlists">${h(spread(batch, members, NwayChanges.Kind.ADDED) ?: "0 added")}</a> """ +
+        """<a class="badge" href="/multi/$id/removed" title="Songs removed from its playlists">${h(spread(batch, members, NwayChanges.Kind.REMOVED) ?: "0 removed")}</a> """ +
+        """<span class="badge">${h(notFoundSpread(batch, members) ?: "0 not found")}</span> """ +
         """<span class="badge">${last.sourceCount} songs</span></div>"""
     val status = runLine(run, group.id)?.let { """<span>$it</span>""" + (run?.fraction?.let { f -> """<progress max="100" value="${(f * 100).toInt()}"></progress>""" } ?: "") }
         ?: when {
             last == null -> """<span class="muted">Never run</span>"""
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
             last.error != null -> """<span class="err">${h(last.error)}</span>"""
-            else -> """<span class="ok">+${last.added} −${last.removed}</span>"""
+            else -> """<span class="ok">${h(env.text("pill_ok"))}</span>"""
         }
     val timing = anchor?.let { Timing.describe(it) }.orEmpty()
     val paused = members.isNotEmpty() && members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
@@ -369,6 +395,10 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
     when (rest.getOrNull(1)) {
         null -> multiPage(r, group)
         "added", "removed" -> multiChanges(r, group, rest[1] == "added")
+        // What the last sync did on one of its playlists, and the runs before it; one run of the whole.
+        "last" -> multiMembers(group).firstOrNull { it.down.id == member }?.let { memberLastPage(r, group, it) } ?: redirect(r.ex, "$back?err=${q(NOT_THERE)}")
+        "runs" -> NwayHistory.batches(env.store.data.reports, multiMembers(group)).firstOrNull { b -> b.any { it.id == rest.getOrNull(2) } }?.let { multiRunPage(r, group, it) }
+            ?: send(r.ex, 404, page("Unknown run", """<p>This run is no longer in the history.</p><p><a href="$back">Back</a></p>"""))
         "add" -> if (r.method == "POST") {
             val way = wayOf(r.form["way"]) ?: NwayEdit.Mode.KEEP
             val service = r.form["service"].orEmpty()
@@ -660,7 +690,8 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val body = StringBuilder(notice(r))
     // Without one that gives, every playlist left only receives, and only choosing where it starts (or deleting it all) helps.
     val src = members.firstOrNull()?.takeIf { it.main }
-    body.append(if (src != null) multiCard(group) else multiCardWithoutSource(group))
+    val batches = NwayHistory.batches(d.reports, members)
+    body.append(if (src != null) multiHead(group, members, run, batches) else multiCardWithoutSource(group))
     val busy = run != null
     if (busy) {
         val waits = runner.isGroupPaused(group.id)
@@ -670,14 +701,20 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val kind = NwayKind.of(members)
     val equal = kind != NwayKind.FROM_ONE
     if (src != null && !busy) body.append(choice(equal, "$back/choice?to=${if (equal) "one" else "equal"}"))
+    if (src != null) body.append(needs(group, members, run))
     // A group saved before the rule keeps what it is; what a playlist of it cannot do is said, with the reason.
     val misfits = NwayEdit.misfits(env, NwayEdit.draftOf(group, members)).associateBy { it.item.downId }
     fun row(m: Nway.Member): String {
         val way = NwayEdit.modeOf(m)
         val start = m.main && !equal
         val count = if (start) null else NwayChanges.targetSize(report(m.down))
-        val b = StringBuilder("""<div class="nway-row" id="target-${h(m.down.id)}"><div class="who">${logo(m.playlist.provider, 32)}<div><b>${h(m.playlist.playlistName)}</b><br>
-<span class="muted">${h(memberName(m))}${if (m.main) "" else " · " + h(wayName(way))}${count?.let { " · $it songs" } ?: ""}</span>${if (busy) "" else waiting(group, m)?.let { (words, to) -> """ <a class="badge" href="$to">${h(words)}</a>""" }.orEmpty()}${phaseLine(run, m)}</div></div>${misfits[m.down.id]?.let { """<p class="warn">${h(it.text(env))}</p>""" } ?: ""}""")
+        val part = NwayHistory.parts(batches, m, 1).firstOrNull()
+        // The playlist's name where it is another than the multi sync's; then one mark and how it stands, leading to what the last run did there.
+        val name = m.playlist.playlistName.takeIf { it.isNotBlank() && !it.trim().equals(group.name.trim(), ignoreCase = true) }
+        val (mark, words) = standing(group, m, part)
+        val songs = count?.let { " · " + env.plural("setlists_songs", it, it) }.orEmpty()
+        val state = if (busy) "" else """<br><span class="nway-state"><span class="nway-mark $mark" aria-hidden="true">${MARKS[mark]}</span> ${if (part != null) """<a href="$back/last?member=${q(m.down.id)}" title="${h(env.text("nway_last_title"))}">${h(words)}</a>""" else h(words)}${h(songs)}</span>"""
+        val b = StringBuilder("""<div class="nway-row" id="target-${h(m.down.id)}"><div class="who">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b>${if (m.main) "" else """ <span class="muted">· ${h(wayName(way))}</span>"""}${name?.let { """<br><span class="muted">${h(it)}</span>""" } ?: ""}$state${phaseLine(run, m)}</div></div>${misfits[m.down.id]?.let { """<p class="warn">${h(it.text(env))}</p>""" } ?: ""}""")
         if (busy) return b.append("</div>").toString()
         if (src == null) {
             if (members.size > 1 && NwayEdit.canBeSource(m.playlist.provider, m.playlist.playlistId, env, equal = false)) b.append(Html.postButton("$back/source", env.text("nway_starts_here"), "secondary", mapOf("member" to m.down.id)))
@@ -698,6 +735,13 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
         body.append(block("nway_update_each_other", up, size, edge = true, count = true) + add + "</section>")
         if (down.isNotEmpty()) body.append(between + block("nway_only_receive", down, count = true) + "</section>")
     }
+    // Its last runs, each opening its songs.
+    val shown = batches.takeLast(NwayHistory.PARTS).reversed()
+    if (shown.isNotEmpty()) body.append("""<h2>${h(env.text("nway_last_runs"))}</h2><div class="nway-runs">""" + shown.joinToString("") { b ->
+        val sum = NwayHistory.sum(b)
+        val words = when { sum.error != null -> env.text(if (sum.offline) "pill_stopped_offline" else "pill_error"); sum.stopped -> env.text("sync_stopped"); else -> runWords(b, members) }
+        """<a href="$back/runs/${q(b.first().id)}"><b class="${if (sum.ok) "" else if (sum.offline) "net" else "err"}">${h(words)}</b><span class="muted">${Html.date(sum.startedEpoch)}</span></a>"""
+    } + "</div>")
     val anchor = src?.down
     if (anchor != null && !busy) {
         val paused = members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
@@ -707,22 +751,132 @@ ${timingFields(anchor)}
 <p><button class="secondary">Save</button></p></form>""")
         body.append("""<p class="actions"><a class="button danger" href="$back/delete">Delete multi sync</a></p>""")
     }
-    // Its last runs, each its syncs' reports added up as the app's history shows them.
-    val runs = NwayHistory.runs(d.reports, members).reversed()
-    if (runs.isNotEmpty()) body.append("<h2>Last runs</h2>")
-    for (rep in runs) {
-        body.append("""<div class="card"><div class="row"><b>${Html.date(rep.startedEpoch)}</b><span class="muted">${rep.durationMs / 1000} s · ${rep.sourceCount} songs</span></div>""")
-        // The error of a target stopped at work says so already.
-        if (rep.stopped && rep.error == null) body.append("""<p class="muted">Stopped by you</p>""")
-        body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.unmatched.isNotEmpty()) " · ${rep.unmatched.size} not found" else ""}</p>""")
-        body.append("</div>")
-    }
-    // A playlist's review (not found, to check) is its own sync's, as in the app.
-    val reviews = members.mapNotNull { m -> report(m.down)?.takeIf { it.hasReview() }?.let { m to it } }
-    if (reviews.isNotEmpty()) body.append("<h2>Review</h2><div class=\"card\"><ul>" + reviews.joinToString("") { (m, rep) ->
-        """<li><a href="/syncs/${q(m.down.id)}/review/${q(rep.id)}">${h(memberName(m))}</a>: ${rep.unmatchedTracks.size} not found, ${rep.reviewTracks.size} to check</li>"""
-    } + "</ul></div>")
     send(r.ex, 200, page(group.name, body.toString(), refresh = if (busy) 5 else null))
+}
+
+private val MARKS = mapOf("ok" to "✓", "new" to "+", "wait" to "!", "bad" to "✕", "none" to "–")
+
+/** How [m] stands at rest: its mark's class, and the words after it, what its last run changed among them ([part]). */
+private fun Web.standing(group: SharedGroup, m: Nway.Member, part: NwayHistory.Part?): Pair<String, String> {
+    val changes = partWords(part)
+    val failed = part?.failed
+    val held = waiting(group, m)?.first
+    val (mark, state) = when {
+        failed != null -> if (failed.offline) "none" to env.text("pill_stopped_offline") else "bad" to env.text("pill_error")
+        held != null -> "wait" to held
+        part == null -> "none" to env.text("last_run_never")
+        part.waiting.isNotEmpty() -> "wait" to env.text("pill_not_added", part.waiting.size)
+        part.notFound.isNotEmpty() || part.refused.isNotEmpty() -> "wait" to missingWords(part.notFound.size, part.refused.size)
+        // "Up to date" is what its mark says already, where there are changes to say.
+        changes != null -> return "new" to changes
+        else -> "ok" to env.text("pill_ok")
+    }
+    return mark to listOfNotNull(state, changes).joinToString(" · ")
+}
+
+private fun Web.missingWords(notFound: Int, refused: Int): String = listOfNotNull(
+    if (notFound > 0) env.plural("songs_not_found_n", notFound, "$notFound") else null,
+    if (refused > 0) env.text("pill_refused_count", refused) else null,
+).joinToString(" · ")
+
+/** The top of a multi sync's page: what it is, its last run in songs, when it runs next, and Sync now. */
+private fun Web.multiHead(group: SharedGroup, members: List<Nway.Member>, run: NwayRun.State?, batches: List<List<SyncReport>>): String {
+    val id = q(group.id)
+    val anchor = members.firstOrNull()?.down
+    val jobs = members.flatMap { listOfNotNull(it.down, it.up) }
+    val batch = batches.lastOrNull()
+    val status = runLine(run, group.id)?.let { """<span>$it</span>""" + (run?.fraction?.let { f -> """ <progress max="100" value="${(f * 100).toInt()}"></progress>""" } ?: "") }
+        ?: if (batch == null) """<span class="muted">${h(env.text("last_run_never"))}</span>""" else {
+            val last = NwayHistory.sum(batch)
+            val words = when {
+                last.error == null -> h(runWords(batch, members)) + if (last.stopped) " · " + h(env.text("sync_stopped")) else ""
+                else -> """<span class="${if (last.netError != null) "net" else "err"}">${h(last.error)}</span>""" + if (last.added + last.removed > 0) " · " + h(runWords(batch, members)) else ""
+            }
+            """<a href="/multi/$id/runs/${q(batch.first().id)}"><b>${Html.date(last.startedEpoch)}</b> · $words</a>"""
+        }
+    val paused = jobs.isNotEmpty() && jobs.none { it.enabled }
+    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · next ${Html.date(it)}" } ?: ""
+    val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) "Paused" else "Running…"}</span>""" else Html.postButton("/multi/$id/run", "Sync now")
+    return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><h2 class="nway-what"><span aria-hidden="true">${if (NwayKind.of(members) == NwayKind.FROM_ONE) "→" else "⇄"}</span> ${h(multiLine(members))}</h2>
+<p>$status</p><p class="muted">${h(anchor?.let { Timing.describe(it) }.orEmpty())}${if (paused) " <span class=\"badge\">paused</span>" else ""}$next</p>${if (run == null) continuesLine(jobs, "/multi/$id/continue") else ""}
+<div class="actions">$button</div></div>"""
+}
+
+/** What waits for the person, above the playlists: a line and a button for each, and nothing when nothing does. */
+private fun Web.needs(group: SharedGroup, members: List<Nway.Member>, run: NwayRun.State?): String {
+    val d = env.store.data
+    fun report(j: SyncJob?) = j?.lastReportId?.let { rid -> d.reports.firstOrNull { it.id == rid } }
+    fun line(m: Nway.Member, words: String, tone: String, notes: List<String>, to: String, button: String) =
+        """<div class="nway-need"><div class="who">${logo(m.playlist.provider, 28)}<div><b>${h(memberName(m))}</b> · <span class="$tone">${h(words)}</span>${notes.joinToString("") { """<br><span class="muted">${h(it)}</span>""" }}</div></div><a class="button secondary" href="$to">${h(button)}</a></div>"""
+    val lines = members.flatMap { m ->
+        val failed = if (run != null) run.services.firstOrNull { it.member.down.id == m.down.id && it.phase == NwayRun.Phase.FAILED }?.result?.error
+            else listOfNotNull(report(m.down), report(m.up)).firstOrNull { !it.ok && !it.offline }?.error
+        val out = Providers.byId(m.playlist.provider)?.let { !usable(it) } == true
+        listOfNotNull(
+            failed?.let { line(m, it, "err", emptyList(), if (out) "/connectors" else "/log", env.text(if (out) "sign_in_again" else "settings_log")) },
+            if (run != null) null else waiting(group, m)?.let { (words, to) ->
+                line(m, words, "wait", Nway.waitsWhy(d, m).ifEmpty { if (m.toConfirm) listOf(env.text("nway_to_confirm_note")) else emptyList() }, to, env.text("preview"))
+            },
+            if (run != null) null else report(m.down)?.takeIf { it.hasReview() }?.let { rep ->
+                val words = listOf(missingWords(rep.notFoundTracks.size, rep.refusedTracks.size), if (rep.reviewTracks.isEmpty()) "" else env.plural("widget_to_check", rep.reviewTracks.size, rep.reviewTracks.size)).filter { it.isNotEmpty() }.joinToString(" · ")
+                line(m, words, "wait", emptyList(), "/syncs/${q(m.down.id)}/review/${q(rep.id)}", env.text("review_open"))
+            },
+        )
+    }
+    return if (lines.isEmpty()) "" else """<section class="card nway-block nway-needs"><h3>${h(env.text("nway_needs_you"))}</h3>${lines.joinToString("")}</section>"""
+}
+
+/** What one run did on one playlist, as lists of songs: added, removed, not found, refused, to add next time, and removals on hold with why. */
+private fun Web.partLists(p: NwayHistory.Part): String {
+    val sb = StringBuilder()
+    fun list(title: String, tone: String, songs: List<String>, total: Int, notes: List<String> = emptyList()) {
+        sb.append("""<h3 class="$tone">${h(title)}</h3>""")
+        if (songs.isNotEmpty()) sb.append("<ul>" + songs.joinToString("") { "<li>${h(it)}</li>" } + "</ul>")
+        if (total > songs.size) sb.append("""<p class="muted">${h(if (songs.isEmpty()) env.text("stat_list_unavailable") else env.text("stat_list_more", total - songs.size))}</p>""")
+        notes.forEach { sb.append("""<p class="muted">${h(it)}</p>""") }
+    }
+    p.failed?.let { sb.append("""<p class="${if (it.netError != null) "net" else "err"}">${h(it.error)}</p>""") }
+    if (p.quiet) sb.append("<p>${h(env.text("nway_last_nothing"))}</p>")
+    if (p.added > 0) list(env.plural("songs_added_n", p.added, "+${p.added}"), "ok", p.addedTracks.map { "$it" }, p.added)
+    if (p.removed > 0) list(env.plural("songs_removed_n", p.removed, "−${p.removed}"), "wait", p.removedTracks.map { "$it" }, p.removed)
+    if (p.notFound.isNotEmpty()) list(env.plural("songs_not_found_n", p.notFound.size, "${p.notFound.size}"), "", p.notFound, p.notFound.size)
+    if (p.refused.isNotEmpty()) list(env.text("pill_refused_count", p.refused.size), "", p.refused.map { (t, why) -> if (why.isBlank()) "$t" else "$t: $why" }, p.refused.size)
+    if (p.waiting.isNotEmpty()) list(env.text("pill_not_added", p.waiting.size), "", p.waiting, p.waiting.size)
+    if (p.held > 0 || p.heldWhy.isNotEmpty()) list(env.text("pill_held_back") + if (p.held > 0) ": ${p.held}" else "", "", emptyList(), 0, p.heldWhy)
+    if (p.notes.isNotEmpty()) list(env.text("log_notes_title"), "", emptyList(), 0, p.notes)
+    return sb.toString()
+}
+
+/** "What the last sync did here": [m]'s playlist after the last run, then the runs before it, each opening the same way (the app's sheet). */
+private fun Web.memberLastPage(r: Web.Req, group: SharedGroup, m: Nway.Member) {
+    val parts = NwayHistory.parts(NwayHistory.batches(env.store.data.reports, multiMembers(group)), m)
+    val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p><div class="who">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b><br><span class="muted">${h(m.playlist.playlistName)}</span></div></div>""")
+    val last = parts.firstOrNull()
+    if (last == null) body.append("<p>${h(env.text("last_run_never"))}</p>")
+    else body.append("""<div class="card"><p class="muted">${Html.date(last.at)}</p>${partLists(last)}</div>""")
+    if (parts.size > 1) body.append("<h2>${h(env.text("nway_last_before"))}</h2>")
+    for (p in parts.drop(1)) {
+        val words = p.failed?.let { env.text(if (it.offline) "pill_stopped_offline" else "pill_error") } ?: partWords(p) ?: env.text("nway_last_no_changes")
+        body.append("""<details class="card"><summary><b>${Html.date(p.at)}</b> · ${h(words)}</summary>${partLists(p)}</details>""")
+    }
+    send(r.ex, 200, page(env.text("nway_last_title"), body.toString()))
+}
+
+/** One run of the whole multi sync: its songs, each once with the playlists it changed on, those not found, and what failed where. */
+private fun Web.multiRunPage(r: Web.Req, group: SharedGroup, batch: List<SyncReport>) {
+    val members = multiMembers(group)
+    val sum = NwayHistory.sum(batch)
+    val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p><p class="muted">${sum.durationMs / 1000} s · ${h(env.plural("setlists_songs", sum.sourceCount, sum.sourceCount))}${if (sum.stopped) " · " + h(env.text("sync_stopped")) else ""}</p>""")
+    val parts = members.mapNotNull { m -> NwayHistory.parts(listOf(batch), m).firstOrNull()?.let { m to it } }
+    for ((m, p) in parts) p.failed?.let { body.append("""<p class="${if (it.netError != null) "net" else "err"}"><b>${h(memberName(m))}</b>: ${h(it.error)}</p>""") }
+    if (sum.error == null && sum.added + sum.removed == 0 && sum.unmatched.isEmpty()) body.append("<p>${h(env.text("nway_last_no_changes"))}</p>")
+    for (kind in NwayChanges.Kind.entries) spread(batch, members, kind)?.let { body.append("<h2>${h(it)}</h2>").append(songCards(batch, members, kind).ifEmpty { """<p class="muted">${h(env.text("stat_list_unavailable"))}</p>""" }) }
+    notFoundSpread(batch, members)?.let { words ->
+        val where = parts.flatMap { (m, p) -> p.notFound.map { it to memberName(m) } }.groupBy({ it.first }, { it.second })
+        body.append("<h2>${h(words)}</h2>")
+        where.forEach { (song, on) -> body.append("""<div class="card song"><b>${h(song)}</b><br><span class="muted">${h(on.joinToString(", "))}</span></div>""") }
+    }
+    send(r.ex, 200, page("${group.name}: ${Html.date(sum.startedEpoch)}", body.toString()))
 }
 
 /** While it runs, where [m] stands: Waiting, Syncing, Done +a −r, Failed (the app's NwayRun phases). */
@@ -804,12 +958,21 @@ private fun Web.multiChanges(r: Web.Req, group: SharedGroup, added: Boolean) {
     val batch = NwayHistory.batches(d.reports, members).lastOrNull().orEmpty()
     val kind = if (added) NwayChanges.Kind.ADDED else NwayChanges.Kind.REMOVED
     val songs = NwayChanges.group(NwayChanges.changes(d, batch, members, kind), members.map { it.down.id })
-    val byId = members.associateBy { it.down.id }
-    val targets = members.drop(1).map { it.down.id }
     val title = "${group.name}: ${if (added) "added" else "removed"}"
     val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p>""")
     if (songs.isEmpty()) body.append("""<p class="muted">Nothing ${if (added) "added" else "removed"} at the last run.</p>""")
     else body.append("""<p class="muted">${songs.size} ${if (songs.size == 1) "song" else "songs"}, ${songs.sumOf { it.changes.size }} ${if (added) "additions" else "removals"} at the last run (${Html.date(batch.first().startedEpoch)}).</p>""")
+    body.append(songCards(batch, members, kind))
+    send(r.ex, 200, page(title, body.toString()))
+}
+
+/** The songs [batch] added or removed ([kind]), a card each: the playlists it changed on, and what each service calls it. */
+private fun Web.songCards(batch: List<SyncReport>, members: List<Nway.Member>, kind: NwayChanges.Kind): String {
+    val added = kind == NwayChanges.Kind.ADDED
+    val songs = NwayChanges.group(NwayChanges.changes(env.store.data, batch, members, kind), members.map { it.down.id })
+    val byId = members.associateBy { it.down.id }
+    val targets = members.drop(1).map { it.down.id }
+    val body = StringBuilder()
     for (song in songs) {
         val n = song.members.size
         val summary = if (NwayChanges.everyTarget(song, targets)) "${if (added) "added to" else "removed from"} all $n"
@@ -822,7 +985,7 @@ private fun Web.multiChanges(r: Web.Req, group: SharedGroup, added: Boolean) {
         }
         body.append("</ul></details></div>")
     }
-    send(r.ex, 200, page(title, body.toString()))
+    return body.toString()
 }
 
 // ------------------------------------------------------------------ making one

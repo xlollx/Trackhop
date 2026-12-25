@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -248,6 +249,8 @@ internal fun NwayAnswers(provider: String, playlistId: String?, selected: NwayEd
 internal fun NwayPlaylistSheet(
     provider: String, playlistId: String?, title: String, mode: NwayEdit.Mode, owned: Boolean? = null, onDismiss: () -> Unit,
     onMode: (NwayEdit.Mode) -> Unit, onChange: (() -> Unit)?, onRemove: (() -> Unit)?,
+    /** On the group's page: what the last sync did on this playlist. */
+    onLast: (() -> Unit)? = null,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
@@ -257,7 +260,8 @@ internal fun NwayPlaylistSheet(
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp),
             )
             NwayAnswers(provider, playlistId, mode, owned, onMode)
-            if (onChange != null || onRemove != null) HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+            if (onChange != null || onRemove != null || onLast != null) HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+            if (onLast != null) PrefRow(Icons.Filled.History, stringResource(R.string.nway_last_title), null, onClick = onLast)
             if (onChange != null) PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.nway_change_playlist), null, Modifier.testTag(NWAY_CHANGE_TAG), onClick = onChange)
             if (onRemove != null) PrefRow(Icons.Filled.Delete, stringResource(R.string.nway_remove_target), null, Modifier.testTag(NWAY_REMOVE_TAG), danger = true, chevron = false, onClick = onRemove)
         }
