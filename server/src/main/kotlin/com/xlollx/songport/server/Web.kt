@@ -324,6 +324,7 @@ class Web(
             path.size == 2 && path[0] == "files" && method == "GET" -> download(r, path[1])
             path.size == 2 && path[0] == "files" && method == "POST" -> fileAction(r, path[1])
             path == listOf("files") && method == "POST" -> upload(r)
+            path == listOf("discover") -> discoverPage(r)
             path[0] == "tools" -> tools(r, path.drop(1))
             path == listOf("settings") -> settingsPage(r)
             path == listOf("settings", "reset") && edition == Html.Edition.DESKTOP -> resetPage(r)
@@ -437,8 +438,8 @@ class Web(
     /** "Trackhop server" or "Trackhop Desktop". */
     internal val productName: String get() = edition.product
 
-    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null) =
-        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading)
+    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null, buttons: String = "") =
+        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading, buttons = buttons)
 
     /** A change that did not come from these pages ([sameOrigin]): refused, and a browser is told why. */
     private fun otherOrigin(ex: HttpExchange) {
@@ -499,29 +500,30 @@ class Web(
         val running = SyncState.running.value
         val connected = Providers.connectors().filter { it.isConnected(env) || !it.requiresAuth }
         val body = StringBuilder(notice(r))
+        // Find and filter as in the app: a search (genre:metal asks for exactly that tag) and chips for
+        // the favourites, the labels and the tags. The starred syncs come first.
+        val filter = homeFilter(r.query).pruned(jobs)
+        val find = finder(jobs, filter)
         val lastRun = jobs.maxOfOrNull { it.lastRunEpoch } ?: 0
         // As the app counts them: a multi sync is one.
         val listedCount = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).size
         body.append(
-            """<div class="hero"><h2>Your playlists, everywhere</h2><p class="muted">${listedCount} ${if (listedCount == 1) "sync" else "syncs"} · ${connected.size} ${if (connected.size == 1) "service" else "services"}${if (lastRun > 0) " · last sync ${Html.date(lastRun)}" else ""}</p>
-<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) "Syncing…" else "Sync all now") else ""}${allButtons()} <a class="hero-link" href="/tools/stats">Your numbers ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">To fix ($it) ›</a>""" } ?: ""}</div></div>""",
+            """<div class="hero"><h2>Your playlists, everywhere</h2><p class="muted">${listedCount} ${if (listedCount == 1) "sync" else "syncs"}<span class="more"> · ${connected.size} ${if (connected.size == 1) "service" else "services"}${if (lastRun > 0) " · last sync ${Html.date(lastRun)}" else ""}</span></p>
+<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) "Syncing…" else "Sync all now") else ""}${allButtons()} ${PhoneLook.homeLinks(find.startsWith("<form"), if (jobs.isEmpty() || r.query["select"] == "1") null else homeLink(filter).let { it + (if (it == "/") "?" else "&") + "select=1" })}<a class="hero-link" href="/tools/stats">Your numbers ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">To fix ($it) ›</a>""" } ?: ""}</div></div>""",
         )
         if (connected.size < 1) {
-            body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
+            body.append("""<div class="card${if (jobs.isEmpty()) " wd" else ""}">Connect a service first: <a href="/connectors">Services</a>.</div>""")
         }
         val side = homeSide()
         body.append("""<div class="dash${if (side.isEmpty()) " no-side" else if (HomeSide.place(env) == HomeSide.RIGHT) " side-right" else ""}"><div class="dash-main">""")
-        body.append("""<p class="actions"><a class="button" href="/syncs/new">New sync</a> ${if (env.may(Permissions.RADIO)) """<a class="button secondary" href="/syncs/radio">$RADIO_ICON New radio sync</a> """ else ""}<a class="button secondary" href="/syncs/shazam">$SHAZAM_ICON New Shazam sync</a></p>""")
-        if (jobs.isEmpty()) body.append("""<p class="muted">No syncs yet.</p>""")
+        body.append("""<p class="actions new-syncs"><a class="button" href="/syncs/new">New sync</a> ${if (env.may(Permissions.RADIO)) """<a class="button secondary" href="/syncs/radio">$RADIO_ICON New radio sync</a> """ else ""}<a class="button secondary" href="/syncs/shazam">$SHAZAM_ICON New Shazam sync</a></p>${PhoneLook.newSync(env.may(Permissions.RADIO)) { env.text(it) }}""")
+        if (jobs.isEmpty()) body.append("""<p class="muted wd">No syncs yet.</p>${PhoneLook.empty(connected.isEmpty()) { env.text(it) }}""")
         // Many syncs reaching one service at once (issue #56): said once, until the group changes.
         body.append(crowdCard())
         body.append(sessionEndedCards())
         body.append(playlistCheckOffer())
         body.append(interruptedCards("/"))
-        // Find and filter as in the app: a search (genre:metal asks for exactly that tag) and chips for
-        // the favourites, the labels and the tags. The starred syncs come first.
-        val filter = homeFilter(r.query).pruned(jobs)
-        body.append(finder(jobs, filter))
+        body.append(find)
         // A multi sync is one card, standing on its source's sync; its other syncs are behind it (as the app's list).
         val anchors = com.xlollx.songport.shared.Nway.anchors(env.store.data)
         val listedIds = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).mapTo(HashSet()) { it.id }
@@ -537,7 +539,11 @@ class Web(
         val tickAll = selecting && r.query["all"] == "1"
         for (job in shown) body.append(anchors[job.id]?.let { multiCard(it) } ?: jobCard(job, running.containsKey(job.id), if (selecting) bulkSyncTick(job, tickAll) else ""))
         body.append("</div>").append(side).append("</div>")
-        send(r.ex, 200, page("Syncs", body.toString(), refresh = if (running.isNotEmpty()) 5 else null, wide = side.isNotEmpty()))
+        val buttons = PhoneLook.homeButtons(
+            jobs.any { it.enabled }, running.isNotEmpty(), com.xlollx.songport.notify.NotifyHistory.let { it.unread(it.of(env).entries.value) },
+            Html.supportMenu("""<span class="sr">Support</span>${PhoneLook.icon("cup")}"""),
+        )
+        send(r.ex, 200, page("Syncs", body.toString(), refresh = if (running.isNotEmpty()) 5 else null, wide = side.isNotEmpty(), buttons = buttons))
     }
 
     internal fun label(id: String): String = Providers.byId(id)?.label(env) ?: id
@@ -593,7 +599,7 @@ class Web(
             "tag" to f.tags.flatMap { (k, vs) -> if (vs.isEmpty()) listOf(k) else vs.map { "$k:$it" } }.joinToString(","),
             "ids" to f.ids.joinToString(","),
         ).filter { !it.second.isNullOrEmpty() }.joinToString("") { (n, v) -> """<input type="hidden" name="$n" value="${h(v!!)}">""" }
-        return """<form method="get" action="/" class="finder" role="search">$kept<input type="search" name="q" value="${h(f.query)}" placeholder="Find a sync (genre:metal for a tag)" aria-label="Find a sync"> <button class="secondary">Find</button>${if (f.isActive) """ <a href="/">Clear</a>""" else ""}</form>""" +
+        return """<form method="get" action="/" class="finder${if (f.isActive) " on" else ""}" id="find" role="search">$kept<input type="search" name="q" value="${h(f.query)}" placeholder="Find a sync (genre:metal for a tag)" aria-label="Find a sync"> <button class="secondary">Find</button>${if (f.isActive) """ <a href="/">Clear</a>""" else ""}</form>""" +
             (if (chips.isNotEmpty()) """<p class="chips">$chips</p>""" else "")
     }
 
@@ -689,7 +695,7 @@ class Web(
         // A weekly sync from before days could be chosen shows the day it last ran on.
         val ticked = job?.days?.ifEmpty { listOfNotNull(job.let(::weeklyDay)) }.orEmpty()
         val days = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").mapIndexed { i, d ->
-            """<label class="check" style="display:inline-flex;margin-right:10px"><input type="checkbox" name="day" value="${i + 1}"${if ((i + 1) in ticked) " checked" else ""}> $d</label>"""
+            """<label class="check day" style="display:inline-flex;margin-right:10px"><input type="checkbox" name="day" value="${i + 1}"${if ((i + 1) in ticked) " checked" else ""}> <span>$d</span></label>"""
         }.joinToString("")
         return """<label>Runs</label><select name="every">$steps</select>
 <label>At (for daily or longer, or on the days below)</label><input type="time" name="at" value="${h(job?.at ?: "09:00")}"><p class="muted">${serverClock()}</p>
@@ -1101,6 +1107,7 @@ $removals"""
         // Find and filter as the app's Accounts: a search and one chip at a time (ServicesFilter).
         val chip = ServicesFilter.chip(r.query["kind"]) ?: ServicesFilter.Chip.ALL
         val find = r.query["q"].orEmpty()
+        body.append(PhoneLook.note(env.text("accounts_intro")))
         body.append(servicesFinder(find, chip, added.size))
         val shown = ServicesFilter.shown(env, added, find, chip)
         if (added.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No service matches. <a href="/connectors">Show them all</a></p>""")
@@ -1116,7 +1123,7 @@ $removals"""
         }
         if (find.isEmpty() && chip == ServicesFilter.Chip.ALL) body.append(diyList())
         // Adding one: "Which service?", with search and categories, as in the app (ServiceChooserWeb).
-        body.append("""<p><a class="button" href="/connectors/add">${h(env.text("connector_add"))}</a></p>""")
+        body.append("""<p><a class="button fab" href="/connectors/add">${h(env.text("connector_add"))}</a></p>""")
         body.append(diyRow())
         send(r.ex, 200, page("Services", body.toString()))
     }
@@ -1776,7 +1783,7 @@ if (location.hash.length > 1) {
                 .joinToString("") { """<option value="${h(it.id)}"${if (it.id == (if (writable) dst else src)?.id) " selected" else ""}>${h(it.label(env))}</option>""" }
             body.append(
                 """<form method="get" action="/syncs/new">${NewSyncForm.ENTER}${newSyncKinds("classic:" + listOf("src", "dst").filterNot { typed.chosen(it) }.joinToString(","))}<div class="card">${typed.hidden { it == "src" || it == "dst" || it == NewSyncForm.OPEN }}<label>From</label><select name="src">${options(false)}</select>
-<label>To</label><select name="dst">${options(true)}</select><p><button>Next</button></p></div></form>""",
+<label>To</label><select name="dst">${options(true)}</select><p class="pin"><button>Next</button>${PhoneLook.cancel("/")}</p></div></form>""",
             )
             return send(r.ex, 200, page("New sync", body.toString()))
         }
@@ -1804,7 +1811,7 @@ ${if (onlyLinks) """<label>Public link on ${h(src.label(env))}</label><input typ
 <label>Name of the sync (optional)</label><input type="text" name="name" value="${h(sent["name"].orEmpty())}">
 ${timingFields(typedTiming(typed), every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
 ${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${coverField(was, dst)}${ratingsField(was, src, dst)}${ownFilesField(was, src, dst, new = true)}${pairFields(null, sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") })}${matchingFields(was)}
-<p><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></div></form>""",
+<p class="pin"><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></div></form>""",
         )
         send(r.ex, if (refused != null) 400 else 200, page("New sync", body.toString()))
     }
@@ -1891,7 +1898,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
 <label for="labelName">Label name</label><input type="text" id="labelName" name="labelName" maxlength="${Labels.MAX_NAME}" value="${h(Labels.name(job, labels))}"><p class="muted">Optional. Every sync with this colour shares the name: you can then search and filter by it. Your own colour with a name is kept among the ready colours.</p>
 <label for="tags">Tags</label><input type="text" id="tags" name="tags" value="${h(job.tags.entries.joinToString(", ") { (k, v) -> if (v.isEmpty()) k else "$k=$v" })}" placeholder="genre=metal, mood=gym, kids"><p class="muted">Separated by commas; the value after = is optional.${usedTags(job)}</p>
 <label><input type="checkbox" name="favorite"${if (job.favorite) " checked" else ""}> Favourite (shown first)</label>
-<p><button class="secondary">Save</button></p></form>""",
+<p class="pin"><button class="secondary save">Save</button>${PhoneLook.cancel("/")}</p></form>""",
         )
         val reports = env.store.data.reports.filter { it.jobId == job.id }.take(10)
         if (reports.isNotEmpty()) body.append("<h2>Last runs</h2>")

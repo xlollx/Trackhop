@@ -10,7 +10,7 @@ internal object LookCss {
     private fun root(style: String?) = if (style == null) "html[data-style][data-style]" else "html[data-style=$style][data-style]"
 
     /** [selector] (after the <html> part, may be "") with the light tokens, then the dark ones in both of the base's ways. */
-    private fun themed(style: String?, rest: String, tokens: Map<String, String>): String {
+    internal fun themed(style: String?, rest: String, tokens: Map<String, String>): String {
         fun decl(i: Int) = tokens.filterValues { i == 0 || '|' in it }.entries.joinToString(";") { (k, v) ->
             val parts = v.split('|'); "--$k:${if (i < parts.size) parts[i] else parts[0]}"
         }
@@ -185,10 +185,13 @@ internal object LookCss {
     /** The user's colour as the style wears it, per mode: "--ja"/"--ji" light, "--jad"/"--jid" dark (Html.jobStyle). */
     private const val DARK_JOB = """[style*="--ja"]{--a:var(--jad);--i:var(--jid)}"""
 
+    /** [css] with its shorthands ("§§", "§vinyl") written out. */
+    internal fun names(css: String): String = css.replace(Regex("§§|§(\\w+)")) { m -> if (m.groupValues[1].isEmpty()) root(null) else root(m.groupValues[1]) }
+
     val CSS: String by lazy {
         val dark = "@media (prefers-color-scheme:dark){html[data-style][data-style]:not([data-theme=light]) .card$DARK_JOB}" +
             "html[data-style][data-style][data-theme=dark] .card$DARK_JOB"
-        val body = (SHARED + EACH).replace(Regex("§§|§(\\w+)")) { m -> if (m.groupValues[1].isEmpty()) root(null) else root(m.groupValues[1]) }
+        val body = names(SHARED + EACH)
         "\n/* styles */\n" + listOf(CLASSIC, SATIN, VINYL, WALNUT).joinToString("\n") + "\n" + body.lines().filter { it.isNotBlank() }.joinToString("\n") + "\n" + dark + "\n"
     }
 }
