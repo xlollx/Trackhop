@@ -57,7 +57,8 @@ abstract class FramesFlowTest : FlowTest() {
      * [from], one only the page that goes has. What was on screen before does not count as made.
      */
     protected inner class Seen(val name: String, act: () -> Unit, to: (SemanticsNode) -> Boolean, from: (SemanticsNode) -> Boolean = { false }) {
-        private val ids = LinkedHashSet<Int>()
+        /** The pieces of the page that came. */
+        val ids = LinkedHashSet<Int>()
         private val again = LinkedHashSet<Int>()
         /** How many of the page that comes were made, and the most there were in one frame. */
         val made get() = ids.size

@@ -16,6 +16,7 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.platform.env
+import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.ui.BackAwareScreen
@@ -23,6 +24,7 @@ import com.xlollx.songport.ui.EDITOR_CLASSIC_TAG
 import com.xlollx.songport.ui.NWAY_ADD_TAG
 import com.xlollx.songport.ui.ScreenBackHandler
 import com.xlollx.songport.ui.groupNeedTag
+import com.xlollx.songport.sync.Timing
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,7 +61,8 @@ class PagesDrawnOnceFlowTest : FramesFlowTest() {
         instr.runOnMainSync {
             store.update { d ->
                 d.copy(
-                    jobs = (listOf(old) + d.jobs + more).map { if (it.id == "old") it.copy(lastReportId = "r-old") else if (it.id == down.id) it.copy(lastReportId = "r-down") else it },
+                    // With a timing as the editor saves it: opened and left as it is, nothing is changed.
+                    jobs = (listOf(old) + d.jobs.map { Timing.apply(it, 60, "09:00", emptyList()) } + more).map { if (it.id == "old") it.copy(lastReportId = "r-old") else if (it.id == down.id) it.copy(lastReportId = "r-down") else it },
                     reports = listOf(report("r-old", old), report("r-down", down)),
                 )
             }
@@ -138,6 +141,9 @@ class PagesDrawnOnceFlowTest : FramesFlowTest() {
         // A full page's own arrow: the tabs have none.
         val arrow = s(R.string.nav_back)
         val log: (SemanticsNode) -> Boolean = { n -> n.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(arrow) == true }
+        // The tabs' own bar, once on the screen.
+        val tab = s(R.string.tab_tools)
+        val bar: (SemanticsNode) -> Boolean = saying(tab)
         move("Settings > Log", tapOn(saying(s(R.string.settings_log))), log)
         waitListed(s(R.string.review_open))
         Thread.sleep(500)
@@ -147,12 +153,13 @@ class PagesDrawnOnceFlowTest : FramesFlowTest() {
         waitListed(s(R.string.backup_title))
         Thread.sleep(500)
         move("Settings > Backup", tapOn(saying(s(R.string.backup_title))), saying(s(R.string.backup_now)))
-        move("Backup > Settings (Back)", pressBack, saying(s(R.string.tab_settings)))
+        move("Backup > Settings (Back)", pressBack, bar)
         waitListed(s(R.string.howto_title))
         Thread.sleep(500)
         move("Settings > How to", tapOn(saying(s(R.string.howto_title))), log)
-        move("How to > Settings (Back)", pressBack, saying(s(R.string.tab_settings)))
+        move("How to > Settings (Back)", pressBack, bar)
 
+        LocalFilesProvider.importTracks(app.env, "Tape", FakeWorld.songs("spotify", 0 until 3))
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
         waitListed(s(R.string.files_manage))
         Thread.sleep(500)

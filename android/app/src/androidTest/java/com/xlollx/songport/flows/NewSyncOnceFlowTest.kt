@@ -40,7 +40,9 @@ class NewSyncOnceFlowTest : FramesFlowTest() {
             Thread.sleep(500)
             out += Seen("Multi > Classic", tapOn(tagged(EDITOR_CLASSIC_TAG)), tagged(EDITOR_MULTI_TAG))
         }
-        val wrong = out.mapNotNull { it.wrong }
+        // Both kinds stay built: every tap shows the very same pieces, nothing is made for it.
+        val rebuilt = out.groupBy { it.name }.filter { (_, l) -> l.flatMap { it.ids }.toSet().size != 1 }.keys.map { "$it: made anew at a tap" }
+        val wrong = out.mapNotNull { it.wrong } + rebuilt
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 }

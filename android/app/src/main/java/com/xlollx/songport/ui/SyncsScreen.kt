@@ -2655,7 +2655,7 @@ fun SyncEditorScreen(
     /** Back from that trip: the service signed in meanwhile, to pick up once ([onArrivalTaken] says it was). */
     arrival: EditorReturn.Arrival? = null, onArrivalTaken: () -> Unit = {},
     /** The page of a new sync, with the switch to a multi sync at its top ([NewSyncScreen]); null: this kind alone. */
-    kinds: NewSyncKinds? = null,
+    kind: NewSyncKind? = null,
     onSave: (SyncJob, SyncJob?) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -2666,7 +2666,7 @@ fun SyncEditorScreen(
     // usati dal job che si sta modificando restano nell'elenco per non cambiarlo di nascosto.
     // Who is signed in, from the answers read in the background (Connections), asked once for a new sync's
     // page: its switch asks no connector again. Kept with the list, so the count below needs no call.
-    val signedIn = kinds?.signedIn ?: remember { Connections.connected(ctx.env) }
+    val signedIn = kind?.signedIn ?: remember { Connections.connected(ctx.env) }
     val available = remember(signedIn) {
         (signedIn + listOfNotNull(Providers.byId(job.source.provider), Providers.byId(job.target.provider))).distinctBy { it.id }
     }
@@ -2778,7 +2778,7 @@ fun SyncEditorScreen(
     var proposed by rememberSaveable { mutableStateOf("") }
     fun ends() = srcPlaylist?.id.orEmpty() + "\u0001" + dstProvider
     // The two ends as a multi sync would have them. A link, Shazam, a radio or a file has no place there: held here.
-    val byItself = createNew && dstProvider == onlyTarget && job.target.provider.isEmpty()
+    fun byItself() = createNew && dstProvider == onlyTarget && job.target.provider.isEmpty()
     fun shared(): NewSyncShared {
         val from = srcPlaylist?.takeIf { p ->
             !linkMode && !shazamMode && !radioMode && !aiSource && p.id.isNotBlank() && srcProvider != LocalFilesProvider.id && signedIn.any { it.id == srcProvider } &&
@@ -2786,17 +2786,17 @@ fun SyncEditorScreen(
         }?.let { NewSyncShared.End(srcProvider, it.id, it.name.ifBlank { if (NwayEdit.isLiked(it.id)) ctx.getString(R.string.liked_songs) else "" }, it.trackCount, if (it.ownedByMe) null else false) }
         val writes = dstProvider.isNotEmpty() && dstProvider != LocalFilesProvider.id && signedIn.any { it.id == dstProvider }
         val to = when {
-            !writes || byItself -> null
+            !writes || byItself() -> null
             createNew -> NewSyncShared.End(dstProvider, null, owned = true).takeIf { Providers.byId(dstProvider)?.canCreatePlaylists == true }
             else -> dstPlaylist?.let { NewSyncShared.End(dstProvider, it.id, it.name.ifBlank { if (NwayEdit.isLiked(it.id)) ctx.getString(R.string.liked_songs) else "" }, it.trackCount) }
         }?.takeIf { NwayEdit.Mode.KEEP in NwayEdit.modes(it.item, ctx.env) }
         return NewSyncShared(
             name, color, tagDraft.carried(), NewSyncShared.Timing(everyM, atStr, daysCsv, scheduleId, scheduleSaved), wifiOnly, from, to,
             sourceHeld = from == null && (srcPlaylist != null || linkMode || shazamMode || radioMode || pickByName),
-            targetHeld = to == null && (dstPlaylist != null || (createNew && dstProvider.isNotEmpty() && !byItself)),
+            targetHeld = to == null && (dstPlaylist != null || (createNew && dstProvider.isNotEmpty() && !byItself())),
         ).let { s -> if (!radioMode) s else s.copy(timing = NewSyncShared.Timing(saved = s.timing.saved), wifiOnly = false) }
     }
-    val shownWith = takenOver(kinds, NewSyncShared(timing = NewSyncShared.Timing(saved = Store.get(ctx).data.settings.savedSchedules.isNotEmpty())), ::shared) { s ->
+    KindForm(kind, NewSyncShared(timing = NewSyncShared.Timing(saved = Store.get(ctx).data.settings.savedSchedules.isNotEmpty())), ::shared, take = { s ->
         val mine = shared()
         name = s.name; color = s.color; tagDraft = tagDraftOf(s.tags)
         if (s.wifiOnly != mine.wifiOnly) wifiOnly = s.wifiOnly
@@ -2813,10 +2813,10 @@ fun SyncEditorScreen(
         }
         // Both ends chosen by the user: no other target is proposed for them.
         if (dstProvider.isNotEmpty()) proposed = ends()
-    }
+    }, unsaved = { shape() != opened || kind?.unsaved == true })
     /** Runs [fill] (the editor filling something in) without counting it as the user's change. */
     fun filling(fill: () -> Unit) { val clean = shape() == opened; fill(); if (clean) opened = shape() }
-    val leave = rememberDiscardGuard(shape() != opened || kinds?.unsaved == true, onClose = onCancel)
+    val leave = rememberDiscardGuard(shape() != opened, also = { kind?.unsaved == true }, onClose = onCancel)
     ScreenBackHandler(leave)
 
     var srcLists by remember { mutableStateOf<Loaded>(Loaded.Loading) }
@@ -2835,17 +2835,19 @@ fun SyncEditorScreen(
         if ((dstLists as? Loaded.Failed)?.network == true) dstReload++
     }
     LaunchedEffect(srcProvider, srcReload) {
+        kind?.whenShown()
         srcLists = Loaded.Loading
         srcLists = loadPlaylists(ctx, srcProvider, forTarget = false)
     }
     LaunchedEffect(dstProvider, dstReload) {
+        kind?.whenShown()
         dstLists = Loaded.Loading
         dstLists = loadPlaylists(ctx, dstProvider, forTarget = true)
     }
     // Synology Audio Station as the target is experimental (an undocumented interface): said once, confirmed, before it is written to.
     var synologyAck by remember { mutableStateOf(Store.get(ctx).data.settings.synologyWriteAck) }
     val dstIsSynology = Providers.byId(dstProvider)?.serviceId == com.xlollx.songport.providers.SynologyProvider.SERVICE
-    if (dstIsSynology && !synologyAck) {
+    if (dstIsSynology && !synologyAck && kind?.shown != false) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = {},
             title = { Text(stringResource(R.string.synology_write_warning_title)) },
@@ -2991,6 +2993,7 @@ fun SyncEditorScreen(
     // Looks for Shazam's playlist on every connected Spotify and Apple Music account, the source's own first.
     LaunchedEffect(shazamMode, shazamTry) {
         if (!shazamMode) return@LaunchedEffect
+        kind?.whenShown()
         shazamLookup = ShazamLookup.Looking
         // Off the main thread: an account with no fresh answer is asked now (the connectors app, the encrypted store).
         val hosts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -3145,7 +3148,7 @@ fun SyncEditorScreen(
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(kinds?.scroll ?: rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(padding).verticalScroll(kind?.scroll ?: rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Opened from the "↔" card: its settings follow this sync, so this is where they change.
             if (twinName != null) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
@@ -3156,14 +3159,14 @@ fun SyncEditorScreen(
                 }
             }
             // The other kind of sync, one tap away and back: also once it was shown, whatever is connected.
-            if (isNew && kinds != null && (loginServices >= 2 || kinds.left != null)) KindChoice(multi = false) { kinds.change(shared(), shownWith(), shape() != opened || kinds.unsaved) }
+            if (isNew && kind != null && (loginServices >= 2 || kind.switched)) KindChoice(multi = false) { kind.other() }
             // Nothing to sync from yet, or only one service to sync between: say so, with the way to connect one.
             if (loginServices == 0) {
                 ConnectServiceCard(stringResource(R.string.no_connected_providers), { onConnectService(null) })
             } else if (loginServices == 1) {
                 ConnectServiceCard(stringResource(R.string.editor_one_service_hint), { onConnectService(null) }, help = Helps.oneService)
             }
-            EditorStep(1, stringResource(R.string.editor_source), Modifier.tourTarget(TourTarget.EDITOR_SOURCE), help = { HelpButton(Helps.library, Helps.link, label = stringResource(R.string.editor_source)) }) {
+            Built(kind, 2) { EditorStep(1, stringResource(R.string.editor_source), Modifier.tourTarget(TourTarget.EDITOR_SOURCE), help = { HelpButton(Helps.library, Helps.link, label = stringResource(R.string.editor_source)) }) {
                 if (aiSource) {
                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
@@ -3306,9 +3309,9 @@ fun SyncEditorScreen(
                         }
                     }
                 }
-            }
+            } }
 
-            EditorStep(2, stringResource(R.string.editor_target), Modifier.tourTarget(TourTarget.EDITOR_TARGET), help = { HelpButton(Helps.target, Helps.liked, label = stringResource(R.string.editor_target)) }) {
+            Built(kind, 3) { EditorStep(2, stringResource(R.string.editor_target), Modifier.tourTarget(TourTarget.EDITOR_TARGET), help = { HelpButton(Helps.target, Helps.liked, label = stringResource(R.string.editor_target)) }) {
                 val dstObj = Providers.byId(dstProvider)
                 val canCreate = dstObj?.canCreatePlaylists != false
                 if (!canCreate && createNew) createNew = false
@@ -3356,15 +3359,16 @@ fun SyncEditorScreen(
                 } else {
                     (dstLists as? Loaded.Failed)?.let { Text(it.message, color = MaterialTheme.colorScheme.error) }
                 }
-            }
+            } }
 
-            EditorStep(3, stringResource(R.string.editor_step_options)) {
+            Built(kind, 4) { EditorStep(3, stringResource(R.string.editor_step_options)) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.editor_name)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text(radioName ?: srcPlaylist?.let { playlistDisplayName(it.id, it.name) } ?: "") })
                 Text(stringResource(R.string.job_color), style = MaterialTheme.typography.labelLarge)
                 JobColorPicker(color, storeNow.settings.labels) { color = it }
                 TagsEditor(tagDraft, storeNow.syncs) { tagDraft = it }
+                Built(kind, 5) {
                 // A radio sync runs by its window: days and hours instead of a schedule, and no
                 // removals, two-way or reordering (its source only grows).
                 if (radioMode) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -3400,6 +3404,8 @@ fun SyncEditorScreen(
                 }
                 // Two-way and Mirror removals don't go together: a track added on the target could be
                 // removed by this sync before the reverse one copies it back.
+                }
+                Built(kind, 6) {
                 if (!radioMode) {
                     if (bidirectional && mirror) mirror = false
                     SwitchRow(
@@ -3514,6 +3520,8 @@ fun SyncEditorScreen(
                     ) { twoWayRemovals = it }
                 }
                 SwitchRow(stringResource(R.string.editor_wifi_only), stringResource(if (radioMode) R.string.radio_wifi_desc else R.string.editor_wifi_only_desc), wifiOnly) { wifiOnly = it }
+                }
+                Built(kind, 7) {
                 SwitchRow(stringResource(R.string.editor_enabled), null, enabled, help = { HelpButton(Helps.enabled) }) { enabled = it }
 
                 // How candidates are chosen: folded, because the defaults suit most syncs.
@@ -3579,7 +3587,8 @@ fun SyncEditorScreen(
                     stringResource(if (settingsNow.settings.skipAiArtists) R.string.filter_follow_ai_on else R.string.filter_follow_ai_off),
                 ) { aiFilterMode = it }
                 if (aiFilterMode == FilterMode.ON) LaunchedEffect(Unit) { runCatching { com.xlollx.songport.sync.AiArtists.ensure(Store.get(ctx)) } }
-            }
+                }
+            } }
             Spacer(Modifier.height(8.dp))
         }
     }
