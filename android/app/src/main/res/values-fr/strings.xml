@@ -5675,4 +5675,8 @@
     <string name="note_adds_wait_listing">Non rajoutés pour l\'instant : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci sont peut-être encore dans la playlist. Ils attendent que %2$s ne les compte plus ou les liste à nouveau tous ; ceux qui manquent encore à ce moment-là sont ajoutés par une synchro suivante.</string>
     <string name="note_adds_wait_uncounted">Non rajoutés pour l\'instant : %1$d. Ils étaient dans la playlist et %2$s ne les a pas listés cette fois : ils manquent peut-être seulement dans sa réponse. S\'ils manquent encore 6 heures après la première fois, la synchro suivante les ajoute.</string>
     <string name="note_gone_not_asked">Non retirés pour l\'instant : %1$d. Impossible de demander à %2$s s\'il a encore ces titres, donc ce n\'est peut-être pas toi qui les as retirés. La prochaine synchro redemande.</string>
+    <string name="kept_out_from">Ignorée dans la synchro depuis %1$s</string>
+    <string name="kept_out_let_in">Réadmettre</string>
+    <string name="kept_out_done">Réadmis : la prochaine synchro le cherche</string>
+    <string name="kept_out_note">Un titre réadmis est cherché sur %1$s à la prochaine synchro, et ajouté s\'il y est. C\'est aussi valable pour tes autres synchros entre les deux mêmes services.</string>
 </resources>

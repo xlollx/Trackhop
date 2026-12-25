@@ -5499,4 +5499,8 @@
     <string name="note_adds_wait_listing">今回は再追加しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、まだプレイリストにあるかもしれません。%2$s がこれらを数えなくなるか、すべてを再び返すまで待ちます。その時点でまだない曲は、以降の同期で追加します。</string>
     <string name="note_adds_wait_uncounted">今回は再追加しなかった曲：%1$d 曲。プレイリストにあった曲ですが、今回 %2$s が返さなかったため、応答に含まれていないだけかもしれません。最初に気づいてから 6 時間たってもなければ、次の同期で追加します。</string>
     <string name="note_gone_not_asked">今回は削除しなかった曲：%1$d 曲。これらの曲がまだあるかどうかを %2$s に確認できなかったため、あなたが削除したのではない可能性があります。次の同期でもう一度確認します。</string>
+    <string name="kept_out_from">%1$s からの同期で無視</string>
+    <string name="kept_out_let_in">除外を解除</string>
+    <string name="kept_out_done">解除しました。次の同期で検索します</string>
+    <string name="kept_out_note">除外を解除した曲は、次の同期で %1$s を検索し、見つかれば追加します。同じ 2 つのサービス間のほかの同期にも適用されます。</string>
 </resources>

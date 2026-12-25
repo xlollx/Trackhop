@@ -796,6 +796,35 @@ class MultiSyncWebTest {
         assertTrue(get("/multi/${g.id}/added").body().contains("Nothing added at the last run."))
     }
 
+    /** The songs an earlier choice keeps out are listed by name, twenty at first, each with the way back. */
+    @Test fun theSongsKeptOutAreListedAndLetInAgain() {
+        val g = createFromForm()
+        val down = members().first { it.playlist.provider == "fb" }.down
+        synchronized(fb.lists) { fb.lists["Mix"]!!.removeAll { it.title == "Song 2" } }
+        val song = env.store.report(env.store.job(members().first { it.playlist.provider == "fa" }.up!!.id)!!.lastReportId!!)!!.addedTracks.first { it.title == "Song 2" }
+        env.store.putIgnored(SharedProvider.ID, song.id, "fb")
+        env.store.update { d -> d.copy(matchCache = d.matchCache.filterKeys { SharedProvider.ID + ":" + song.id + ">fb" != it }) }
+        post("/multi/${g.id}/run", ""); waitRun(g.id)
+        val last = "/multi/${g.id}/last?member=${enc(down.id)}"
+        val page = get(last).body()
+        val list = page.substringAfter("id=\"kept-out\">")
+        assertTrue(page, list.startsWith("1 song kept out by an earlier choice</h3>") && list.contains("Band – Song 2<br><span class=\"muted\">Ignored</span>") && list.contains(">Let in again<"))
+        val run = env.store.job(down.id)!!.lastReportId!!
+        assertEquals("Song 2", api("GET", "runs/$run").obj()["keptOutTracks"]!!.jsonArray.single().jsonObject["track"]!!.jsonObject["title"]!!.jsonPrimitive.content)
+        assertEquals("a link lets nothing in", 303, get("/multi/${g.id}/let-in?member=${enc(down.id)}&song=${enc(song.id)}").statusCode())
+        assertTrue(env.store.isIgnored(SharedProvider.ID, song.id, "fb"))
+        assertTrue(post("/multi/${g.id}/let-in", "member=${enc(down.id)}&song=${enc(song.id)}").location().endsWith("#kept-out"))
+        assertFalse(env.store.isIgnored(SharedProvider.ID, song.id, "fb"))
+        assertTrue(get(last).body().let { it.contains("the next sync looks for it</span>") && !it.contains(">Let in again<") })
+        post("/multi/${g.id}/run", ""); waitRun(g.id)
+        assertTrue(2 in fb.titles("Mix"))
+        // A long list: twenty, then the rest.
+        env.store.updateReport(env.store.job(down.id)!!.lastReportId!!) { r -> r.copy(ignored = 42, keptOut = (1..42).map { com.xlollx.songport.model.KeptOutSong(Track("k$it", "Kept $it", listOf("Band")), "fc") }) }
+        val long = get(last).body().substringAfter("id=\"kept-out\">")
+        assertTrue(long, long.contains("Show all 42</summary>") && "Kept 20<" in long.substringBefore("<details>") && "Kept 21<" !in long.substringBefore("<details>") && "Kept 42<" in long)
+        assertTrue(long, long.contains("Ignored in the sync from FC"))
+    }
+
     /** What a run left for the person is above the playlists, each with its button, whatever the run's reason is. */
     @Test fun whatNeedsThePersonIsOnTopOfThePage() {
         val g = createFromForm()

@@ -21,20 +21,20 @@ internal object HubChoices {
     private class Known(val from: String, val track: String?, val decision: ReviewDecision?)
 
     /** What one playlist of the group knows of a song: a match, or (null) that it is to be left out. */
-    private class Answer(val match: Known?)
+    private class Answer(val match: Known?, val service: String)
 
     /**
      * Before [job], from a multi sync's list, matches [tracks] to its service ([dstKey]): the matches
      * chosen or saved for the same songs of the group's other playlists are written under the list's
-     * ids, where everything after looks for them. Answers the ids of the songs ignored there. Those are
+     * ids, where everything after looks for them. Answers the ids of the songs ignored there, each with the service of the playlist it was ignored from. Those are
      * not written: one the target has already stays, and taking the ignore back where it was made is enough.
      *
      * The order is the one of any sync: the member's own choice, a choice of the user elsewhere, the
      * member's saved match, one saved elsewhere, a search. A song the member already has a match for is never left out.
      */
-    fun take(env: Env, job: SyncJob, tracks: List<Track>, dstKey: String): Set<String> {
-        if (!Nway.isHub(env, job.source)) return emptySet()
-        val group = SharedGroups.group(env, job.source.playlistId.orEmpty()) ?: return emptySet()
+    fun take(env: Env, job: SyncJob, tracks: List<Track>, dstKey: String): Map<String, String> {
+        if (!Nway.isHub(env, job.source)) return emptyMap()
+        val group = SharedGroups.group(env, job.source.playlistId.orEmpty()) ?: return emptyMap()
         val store = env.store
         val d = store.data
         val all = Nway.members(d.jobs, group.id)
@@ -42,7 +42,7 @@ internal object HubChoices {
         // The playlist the others copy from first: the sync that the member had was most likely from there.
         val others = all.filter { it.down.id != job.id }.sortedBy { if (it === source) 0 else 1 }.map { it.playlist.provider to idsOn(d, it) }
         val own = { t: Track -> FileStore.cacheKey(SharedProvider.ID, t.id, dstKey) }
-        val left = HashSet<String>()
+        val left = LinkedHashMap<String, String>()
         val taken = LinkedHashMap<String, Known>()
         for (t in tracks) {
             val key = own(t)
@@ -53,7 +53,7 @@ internal object HubChoices {
             val best = answers.firstOrNull { it.match == null || it.match.decision != null } ?: answers.firstOrNull() ?: continue
             val match = best.match
             when {
-                match == null -> if (mine == null) left += t.id
+                match == null -> if (mine == null) left[t.id] = best.service
                 mine == null || (match.decision != null && match.track != null) ->
                     taken[key] = Known(match.from, match.track, match.decision?.let { c -> c.copy(source = Named.of(t) ?: c.source) })
             }
@@ -74,7 +74,15 @@ internal object HubChoices {
             if (track == null && choice == null) null else Known(key, track, choice)
         }
         val match = known.filter { it.decision != null }.maxByOrNull { it.decision!!.at } ?: known.firstOrNull()
-        return if (match != null) Answer(match) else if (ignored.isNotEmpty()) Answer(null) else null
+        return if (match != null) Answer(match, service) else if (ignored.isNotEmpty()) Answer(null, service) else null
+    }
+
+    /** By the list's id, the same song on the group's playlists other than [m]'s: (service, id there). */
+    fun elsewhere(d: StoreData, m: Nway.Member): Map<String, List<Pair<String, String>>> {
+        val out = HashMap<String, MutableList<Pair<String, String>>>()
+        for (o in Nway.members(d.jobs, m.down.source.playlistId.orEmpty())) if (o.down.id != m.down.id)
+            idsOn(d, o).forEach { (id, there) -> out.getOrPut(id) { ArrayList() } += there.map { o.playlist.provider to it } }
+        return out
     }
 
     /**
