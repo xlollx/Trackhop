@@ -227,30 +227,44 @@ def report(api, build_id, answer, phones):
 
 
 def bring(phone, tests):
-    """The video and the logs in the folder OUT. The API gives them for each test; with one run for all they are the same."""
-    if not os.environ.get("OUT"):
+    """The video and the logs in the folder OUT. Android gives the same ones for every test of a run, the iPhones a log for each."""
+    if not os.environ.get("OUT") or not tests:
         return
     folder = os.path.join(os.environ["OUT"], re.sub(r"\W+", "-", phone))
     os.makedirs(folder, exist_ok=True)
-    first = next((t for t in tests if t.get("status") not in ("passed", "skipped")), tests[0] if tests else {})
-    kept = ["the video"] if fetch(first.get("video"), os.path.join(folder, "video.mp4")) else []
-    # The tests' own log, and what the phone wrote of our app meanwhile (its last part).
-    for key, name, most in (("instrumentation_log", "log.txt", 5_000_000), ("device_log", "device.txt", 2_000_000)):
+    wrong = [t for t in tests if t.get("status") not in ("passed", "skipped")]
+    kept, told, seen = [], [], set()
+
+    def log(test, key, name, most):
+        """True: there is one, and it is not the same as another."""
         file = os.path.join(folder, name)
-        if not fetch(first.get(key), file):
-            continue
+        if not fetch(test.get(key), file):
+            return False
         with open(file, errors="replace") as f:
             text = re.sub(r"https?://(?!127\.0\.0\.1)\S+|\b[0-9a-f]{32,}\b|\b[0-9A-F]{8}-[0-9A-F]{16}\b", "…", f.read()[-most:])
         # GitHub hides the secrets in the run's log, not in an artifact.
         for secret in ("BROWSERSTACK_USERNAME", "BROWSERSTACK_ACCESS_KEY"):
             text = text.replace(os.environ[secret].strip(), "…")
+        os.remove(file)
+        if text in seen:
+            return False
         with open(file, "w") as f:
             f.write(text)
+        seen.add(text)
         kept.append(name)
         # What only a real phone can tell (PhoneUITests).
-        if name == "log.txt":
-            for said in dict.fromkeys(re.findall(r"PHONE: .*", text)):
-                print(f"{phone}: {said[7:300]}")
+        told.extend(re.findall(r"PHONE: (.*)", text))
+        return True
+
+    if fetch((wrong or tests)[0].get("video"), os.path.join(folder, "video.mp4")):
+        kept.append("the video")
+    log((wrong or tests)[0], "device_log", "device.txt", 2_000_000)
+    # The failed ones first; the second that is the same as another says that they all are.
+    for test in (wrong + [t for t in tests if t not in wrong])[:12]:
+        if not log(test, "instrumentation_log", re.sub(r"\W+", "-", str(test.get("name"))) + ".txt", 5_000_000):
+            break
+    for said in dict.fromkeys(told):
+        print(f"{phone}: {said[:300]}")
     print(f"{phone}: kept {', '.join(kept) or 'nothing'}", flush=True)
 
 

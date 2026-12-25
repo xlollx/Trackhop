@@ -154,10 +154,11 @@ final class PhoneUITests: XCTestCase {
     private func paste(_ name: String, _ songs: [String]) {
         link("Tools")
         link("File playlists", part: true)
-        let title = web.textFields["Name"].firstMatch
-        tap(title, "the list's name"); title.typeText(name)
-        let text = web.textViews.matching(NSPredicate(format: "label BEGINSWITH 'One song per line'")).firstMatch
-        tap(text, "the songs"); text.typeText(songs.joined(separator: "\n"))
+        // iOS 15 calls a field by its example, not by its label.
+        let title = web.textFields.matching(NSPredicate(format: "label == 'Name' OR placeholderValue == 'From the radio'")).firstMatch
+        tap(title, "the list's name"); title.typeText(name); closeKeyboard()
+        let text = web.textViews.matching(NSPredicate(format: "label BEGINSWITH 'One song per line' OR placeholderValue BEGINSWITH 'Moderat'")).firstMatch
+        tap(text, "the songs"); text.typeText(songs.joined(separator: "\n")); closeKeyboard()
         press("Save as a File playlist")
         XCTAssert(words("Saved \(name)").waitForExistence(timeout: 30), "the list was not saved")
     }
@@ -194,6 +195,12 @@ final class PhoneUITests: XCTestCase {
         let it = (secret ? web.secureTextFields : web.textFields).element(boundBy: n)
         tap(it, "the field \(n)")
         it.typeText(what)
+        closeKeyboard()
+    }
+    /// On a real phone it stays, over the next field and the button; and while a cursor blinks in a page, iOS 18 makes each step wait a minute.
+    private func closeKeyboard() {
+        let done = app.toolbars.buttons["Done"].firstMatch
+        if done.waitForExistence(timeout: 3) { done.tap(); sleep(1) }
     }
     private func tap(_ e: XCUIElement, _ name: String) {
         XCTAssert(e.waitForExistence(timeout: 20), "no \(name) on the page")

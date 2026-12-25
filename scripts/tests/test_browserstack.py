@@ -108,7 +108,7 @@ class BrowserStack(unittest.TestCase):
     def test_the_log_is_kept_without_the_login(self):
         self.api.result, self.api.log = "failed", self.api.home + "/v/log"
         self.assertIn("Google Pixel 11, 17.0: a code is set: false", self.script("android", self.file, self.file, "ChromeFlowTest")[1])
-        with open(os.path.join(self.dir.name, "out", "Google-Pixel-11-17-0", "log.txt")) as f:
+        with open(os.path.join(self.dir.name, "out", "Google-Pixel-11-17-0", "one.txt")) as f:
             self.assertEqual('"… … … java.lang.AssertionError PHONE: a code is set: false"', f.read())
 
     def test_android_phones_and_a_failure(self):
