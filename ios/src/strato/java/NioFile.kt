@@ -70,6 +70,7 @@ object Files {
     }
     /** An iPhone's app has its own folder, that no other app sees: there is nobody else to keep out. */
     fun setPosixFilePermissions(p: Path, who: Any?): Path = p
+    fun isSymbolicLink(p: Path): Boolean = link(p)
     private fun link(p: Path): Boolean { val b = ByteArray(1024); return kotlinx.cinterop.memScoped { platform.posix.readlink(p.file.path, b.refTo(0), 1024u.convert()) } >= 0 }
     fun walkFileTree(root: Path, v: SimpleFileVisitor<Path>): Path {
         fun go(d: Path) {

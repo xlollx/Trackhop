@@ -14,8 +14,8 @@ internal fun Web.v2Tool(r: Web.Req, rest: List<String>): Boolean {
     if (!Features.v2) return false
     when (rest.firstOrNull()) {
         "hopback" -> wrappedPage(r, rest.drop(1))
-        // Hopback's old address (Tools › Wrapped), kept one release: moved for good, a form sent there still made.
-        "wrapped" -> if (r.method == "POST") wrappedPage(r, rest.drop(1)) else redirect(r.ex, hopbackAddress(r.ex.requestURI.rawPath, rest.size - 1, r.ex.requestURI.rawQuery), 301)
+        // Hopback's old address (Tools › Wrapped), in people's bookmarks: moved for good.
+        "wrapped" -> redirect(r.ex, hopbackAddress(r.ex.requestURI.rawPath, rest.size - 1, r.ex.requestURI.rawQuery), 301)
         "poster" -> if (rest.size == 1) posterPage(r) else return false
         "alerts" -> if (rest.size == 1) alertsPage(r) else return false
         "nolyrics" -> if (rest.size == 1) syncedLyricsPage(r) else return false
@@ -68,11 +68,6 @@ internal val V2_CALLS: List<ApiDocs.Call>
         ApiDocs.Call("POST", "/hopback", "Discover", "Make a Hopback from what you played on a listening service (Last.fm, ListenBrainz, a personal server's play counts, Spotify official or web, Deezer, TIDAL, YouTube Music), or from the playlists and liked songs of any other music service connected (source=qobuz, its service or connector id: that service alone), over a period (month, half_year, year; the nearest one the service can tell); the best service connected when source is left out. Kept in your history; can take a minute (the years and covers are looked up).", body = "{\"source\"?: \"lastfm\", \"period\"?: \"month\" | \"half_year\" | \"year\"}"),
         ApiDocs.Call("GET", "/hopback/{hopback}", "Discover", "One Hopback, by its id or latest."),
         ApiDocs.Call("GET", "/hopback/{hopback}/card", "Discover", "A Hopback's card as a PNG image (a plainer card than the app's, the same figures); a refusal where the system cannot draw it."),
-        // Hopback's calls under their old name: deprecated, kept one release for the clients written then.
-        ApiDocs.Call("GET", "/wrapped", "Discover", "Deprecated: GET /hopback under its old name (its list also comes as wrapped there). Kept for one release.", deprecated = true),
-        ApiDocs.Call("POST", "/wrapped", "Discover", "Deprecated: POST /hopback under its old name. Kept for one release.", body = "{\"source\"?: \"lastfm\", \"period\"?: \"month\" | \"half_year\" | \"year\"}", deprecated = true),
-        ApiDocs.Call("GET", "/wrapped/{wrapped}", "Discover", "Deprecated: GET /hopback/{hopback} under its old name. Kept for one release.", deprecated = true),
-        ApiDocs.Call("GET", "/wrapped/{wrapped}/card", "Discover", "Deprecated: GET /hopback/{hopback}/card under its old name. Kept for one release.", deprecated = true),
         ApiDocs.Call("GET", "/poster", "Discover", "The playlist poster's data: service= and playlist= (its id or name), layout= classic, minimal or bold. The songs it lists (those you play most first, from the playlist's own server or the first listening service connected; fromPlays marks them), the lineup of its most present artists, the palette from its cover (ground, groundEnd, ink, accent), the header (title, songs, length), a note on where the plays came from and the words for an image AI (coverPrompt). Draw it yourself, or open Tools › Playlist poster.", listOf("service", "playlist", "layout", "fresh")),
         ApiDocs.Call("GET", "/followed", "Discover", "The artists you follow, what each is checked for (releases, concerts, merch, records) and whether muted; whether the look runs on a schedule (enabled, every day or week), the concerts' country, how many notification channels take the news, and the latest news."),
         ApiDocs.Call("PATCH", "/followed", "Discover", "Turn the scheduled look on or off, every day or week.", body = "{\"enabled\"?: true, \"every\"?: \"day\" | \"week\"}"),

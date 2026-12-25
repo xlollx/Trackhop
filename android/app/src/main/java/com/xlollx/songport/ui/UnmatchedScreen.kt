@@ -359,6 +359,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         search = { q -> searchFor(track, q) },
                         // The run's own policy on this target: the explanation scores as the sync does.
                         policy = engine.matchPolicy(job),
+                        addToMusicBrainz = com.xlollx.songport.sync.MusicBrainz.neededBy(job.target.provider),
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track),
                         onPick = { c -> engine.resolveManually(job, reportId, track, c) },
                         onIgnore = { engine.ignore(job, reportId, track) },
@@ -530,6 +531,17 @@ fun ReviewRow(
     }
 }
 
+/** For a song a service does not find because MusicBrainz lacks it: MusicBrainz's own page to add it, filled in, in the browser. */
+@Composable
+internal fun AddToMusicBrainz(track: Track, dstName: String) {
+    val ctx = LocalContext.current
+    Text(
+        stringResource(R.string.mb_add_hint, dstName), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp),
+    )
+    TextButton(onClick = { openUrl(ctx, com.xlollx.songport.sync.MusicBrainz.addLink(track)) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.mb_add)) }
+}
+
 @Composable
 private fun UnmatchedRow(
     track: Track,
@@ -552,6 +564,8 @@ private fun UnmatchedRow(
     selected: Boolean? = null,
     onLongPress: (() -> Unit)? = null,
     policy: com.xlollx.songport.model.MatchPolicy = com.xlollx.songport.model.MatchPolicy(),
+    /** The target takes only what MusicBrainz knows: the song may be missing there. */
+    addToMusicBrainz: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     var accepting by remember { mutableStateOf(false) }
@@ -615,6 +629,7 @@ private fun UnmatchedRow(
                 TextButton(enabled = !busy, onClick = onIgnore) { Text(stringResource(R.string.unmatched_ignore)) }
             },
         )
+        if (addToMusicBrainz) AddToMusicBrainz(track, dstName)
         why?.let { list ->
             WhyNotMatched(list, policy.acceptThreshold, busy = accepting) { c ->
                 accepting = true

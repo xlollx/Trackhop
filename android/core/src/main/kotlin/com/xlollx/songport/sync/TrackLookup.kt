@@ -54,6 +54,21 @@ object TrackLookup {
     }
 
     /**
+     * Whether a YouTube video's oEmbed answer names a song: "Artist - Title", or an artist's own channel
+     * ("Artist - Topic", "ArtistVEVO"). Any other may be any video.
+     */
+    fun namesSong(json: String): Boolean {
+        val j = runCatching { parseJson(json) }.getOrNull() ?: return false
+        val author = j["author_name"].str?.trim().orEmpty()
+        return author.endsWith(" - Topic") || author.endsWith("VEVO") || PlaylistFiles.splitArtistTitle(j["title"].str.orEmpty()).first.isNotEmpty()
+    }
+
+    /** A YouTube video by its public page's answer, and whether it names a song ([namesSong]); null when it does not answer. */
+    suspend fun video(id: String): Pair<Track, Boolean>? = try {
+        getText("https://www.youtube.com/oembed?format=json&url=" + Http.enc("https://www.youtube.com/watch?v=$id"))?.let { j -> parseOEmbed(j, id, "youtube")?.let { it to namesSong(j) } }
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
+
+    /**
      * The `og:title` and `og:description` of a track page. Spotify's description reads
      * "Artist · Song · 2024", TIDAL's "Listen to Title by Artist on TIDAL", Amazon's "Artist · Song".
      */

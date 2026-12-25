@@ -358,4 +358,32 @@ class MultiSyncFlowTest : FlowTest() {
             SyncState.batchEnd("batch-test")
         }
     }
+
+    /** By its schedule each sync of a multi sync has its own work: one woken after the pause waits with the others, and Resume on the card reaches it. */
+    @Test
+    fun oneWokenLaterByTheScheduleWaitsToo() {
+        seed(minimal = false, style = "satin")
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        val (first, second) = members().map { it.down.id }
+        val wm = androidx.work.WorkManager.getInstance(app)
+        val wake = androidx.work.OneTimeWorkRequestBuilder<com.xlollx.songport.sync.SyncWorker>()
+            .setInputData(androidx.work.workDataOf(com.xlollx.songport.sync.SyncWorker.KEY_JOB to second, com.xlollx.songport.sync.SyncWorker.KEY_SCHEDULED to true)).build()
+        try {
+            SyncState.start(first, scheduled = true); SyncState.progress(first, Progress(Progress.Step.MATCHING, 1, 8))
+            waitFor("one ringed") { tagged(groupLogoTag(NwayRun.Phase.NOW, "spotify")) }
+            clickDesc(s(R.string.sync_pause))
+            waitFor("asked to pause") { SyncState.isPaused(first) }
+            wm.enqueue(wake)
+            waitFor("the next one woken, and held", 60_000) { SyncState.run(second) == SyncState.Run.PAUSED }
+            clickDesc(s(R.string.sync_resume))
+            waitFor("both go on") { !SyncState.isPaused(first) && !SyncState.isPaused(second) }
+            waitFor("the woken one through", 60_000) { second !in SyncState.running.value }
+        } finally {
+            wm.cancelWorkById(wake.id)
+            SyncState.finish(first)
+            SyncState.stop(second)
+            runCatching { waitFor("syncs finished", 60_000) { SyncState.running.value.isEmpty() } }
+        }
+    }
 }

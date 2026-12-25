@@ -72,6 +72,8 @@ internal object DataReset {
     /** The data folder is emptied and the process stops: the next start is a first start. */
     fun reset(env: ServerEnv, runner: Runner): Int {
         runner.stop()
+        // The browser's profiles, which may be elsewhere (the browser container, a browser that is a Snap): each is a session too.
+        env.tokens.ids().forEach { id -> BrowserEngine.forget(env.dataDir, id); env.tokens.get(id)?.let { t -> BrowserRecipeTransport.profileOf(env, t) }?.let { BrowserEngine.forgetProfile(it, "custom") } }
         val n = wipe(env.dataDir)
         // The iPhone's Keychain is not in the folder: its sign-ins go too.
         if (JsonTokenVault.elsewhere != null) env.tokens.ids().forEach { env.tokens.clear(it) }

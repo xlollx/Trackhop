@@ -24,3 +24,7 @@ fun <T> Json.decodeToSequence(input: java.io.InputStream, kind: DeserializationS
         if (b == ','.code) b = next()
     }
 }
+
+/** On the JVM a piece at a time; here the whole text is in memory for as long as it takes. */
+fun <T> Json.decodeFromStream(kind: DeserializationStrategy<T>, input: java.io.InputStream): T = decodeFromString(kind, input.readBytes().decodeToString())
+fun <T> Json.encodeToStream(kind: kotlinx.serialization.SerializationStrategy<T>, value: T, to: java.io.OutputStream) = to.write(encodeToString(kind, value).encodeToByteArray())

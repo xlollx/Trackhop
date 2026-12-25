@@ -103,12 +103,12 @@ class PluginReportsTest {
 
     private fun signedBy(): SigningInfo = org.robolectric.shadow.api.Shadow.newInstanceOf(SigningInfo::class.java).also { shadowOf(it).setSignatures(arrayOf(Signature(byteArrayOf(1, 2, 3, 4)))) }
 
-    private fun install(providerOf: String = BRIDGE) {
+    private fun install(providerOf: String = BRIDGE, version: Pair<String, Long> = "1.15.6" to 72L) {
         val authority = "$BRIDGE.provider"
         val pm = shadowOf(ctx.packageManager)
         val screen = ActivityInfo().apply { packageName = BRIDGE; name = "$BRIDGE.MainActivity"; exported = true; metaData = Bundle().apply { putString("com.xlollx.songport.connector.authority", authority) } }
         pm.installPackage(PackageInfo().apply {
-            packageName = BRIDGE; versionName = "1.15.6"; longVersionCode = 11506; signingInfo = signedBy()
+            packageName = BRIDGE; versionName = version.first; longVersionCode = version.second; signingInfo = signedBy()
             applicationInfo = ApplicationInfo().apply { packageName = BRIDGE; name = BRIDGE; flags = ApplicationInfo.FLAG_INSTALLED }
         })
         pm.addOrUpdateActivity(screen)
@@ -140,7 +140,7 @@ class PluginReportsTest {
         install(); start()
         val t = exported()
         // A store build's text: the app is an "add-on", never by its name or package (as in "Report a problem").
-        assertTrue(t, "\nPlugin: add-on 1.15.6 (11506), API 71, answers\n" in t)
+        assertTrue(t, "\nPlugin: add-on 1.15.6 (72), API 71, answers\n" in t)
         assertFalse(t, t.contains("ytmbridge") || t.contains("Bridge"))
         assertTrue(t, "\nPlugin log:\n  $at [ytm] addTracks 200 in 812 ms for " in t)
         assertFalse(t, "bianchi" in t)
@@ -153,7 +153,7 @@ class PluginReportsTest {
         Bridge.api = 34
         assertTrue(exported(), "API 34, OLDER than this Trackhop expects (${BridgePlugin.SITES_VERSION}), answers\n" in exported())
         Bridge.api = 0
-        assertTrue(exported(), "\nPlugin: add-on 1.15.6 (11506), does not answer\n" in exported())
+        assertTrue(exported(), "\nPlugin: add-on 1.15.6 (72), does not answer\n" in exported())
     }
 
     @Test fun aPluginThatHangsHoldsNoReport() {
@@ -169,7 +169,7 @@ class PluginReportsTest {
         assumeFalse(BridgePlugin.builtIn)
         install(); start()
         val t = reported()
-        assertTrue(t, "\nPlugins:\n  add-on 1.15.6 (11506), API 71, answers\n" in t)
+        assertTrue(t, "\nPlugins:\n  add-on 1.15.6 (72), API 71, answers\n" in t)
         assertTrue(t, "\n\nLog of the add-on:\n$at [ytm] addTracks 200 in 812 ms for [user]" in t)
         assertFalse(t, t.contains("bridge", ignoreCase = true) || "bianchi" in t)
     }
@@ -184,6 +184,15 @@ class PluginReportsTest {
         forgetProcess()
         install(providerOf = "org.example.other")
         assertTrue(reported(), reported().endsWith("\n  (not asked: its address is another app's)"))
+    }
+
+    /** Nobody read what the versions before 1.15.6 write: their log is not asked for, and the report says so. */
+    @Test fun theLogOfAnOldPluginAppStaysOut() {
+        assumeFalse(BridgePlugin.builtIn)
+        install(version = "1.15.5" to 71L); start()
+        val t = reported()
+        assertTrue(t, "\n  add-on 1.15.5 (71), API 71, answers\n" in t)
+        assertTrue(t, t.endsWith("\n\nLog of the add-on:\n  (not included: update the add-on)"))
     }
 
     @Test fun theBuildsWithTheConnectorsInsideNameNoPluginApp() {

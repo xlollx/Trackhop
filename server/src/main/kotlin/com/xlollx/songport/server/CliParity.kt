@@ -10,6 +10,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
@@ -22,10 +23,16 @@ import java.net.URLEncoder
 internal class CliParity(private val c: CliCommands) {
     companion object {
         val commands: List<Cli.Cmd> = listOf(
-            Cli.Cmd("unplayable", "Tools", listOf("unplayable weekly [on|off|now] [--wait]"), "the weekly look for tracks a service no longer plays",
-                "On, every service that can tell them apart is asked each week; when some are found, your notification channels that\n" +
-                    "take \"Tracks to review\" are told. Nothing is changed: Tools, Unplayable tracks on the page replaces them. now looks at once.",
+            Cli.Cmd("unplayable", "Tools", listOf("unplayable weekly [on|off|now] [--wait]"), "the weekly look for tracks a service no longer plays, or swapped",
+                "On, your playlists on every service that can tell are looked at each week, a big library in turns. What is found is in\n" +
+                    "trackhop news, and your notification channels that take \"News about your playlists\" are told, once a day at most.\n" +
+                    "Nothing is changed by itself. now looks at every playlist at once.",
                 listOf("weekly")),
+            Cli.Cmd("news", "Services and playlists", listOf("news", "news fine <notice> [<song>]", "news mine <notice> <song>"),
+                "what came, went or was swapped in your playlists, without you",
+                "Songs swapped by a service show yours and the one there now. mine: yours goes back in its place, if the service still has it.\n" +
+                    "fine: it stays as it is and is not brought up again; without a song, the whole notice. <song> is the id in brackets, or its title.",
+                listOf("fine", "mine")),
             Cli.Cmd("tofix", "Runs and review", listOf(
                 "tofix [--by sync|service]",
                 "tofix use|ignore|later <n>...|all [--list CODE]",
@@ -72,18 +79,78 @@ internal class CliParity(private val c: CliCommands) {
                     "adds: missing liked songs, albums and artists back, playlists gone or changed made again as private copies. Nothing is removed.\n" +
                     "keep: copies kept for each service (0: none).",
                 listOf("keep", "show", "restore", "rm")),
+            Cli.Cmd("timemachine", "Services and playlists", listOf(
+                "timemachine",
+                "timemachine keep 0|30|90|365",
+                "timemachine show <service> <playlist> [<version> [--compare now|<version>]]",
+                "timemachine restore <service> <playlist> <version> missing|copy|exact [--wait]",
+                "timemachine forget <service> <playlist>",
+            ), "how playlists were at earlier dates, and the way back",
+                "Versions are noted as syncs, copies and backups read the playlists; nothing is asked of the services for it. show without a\n" +
+                    "version lists them; with one, its songs, or with --compare what left and came since. restore: missing adds the songs that left,\n" +
+                    "copy makes a new private playlist as it was, exact makes the playlist itself what it was. keep: days (0: off, deletes them).",
+                listOf("keep", "show", "restore", "forget")),
+            Cli.Cmd("rules", "Services and playlists", listOf(
+                "rules",
+                "rules show <rules>",
+                "rules set <name> --from SERVICE:PLAYLIST... [--minus SERVICE:PLAYLIST]... [--in any|all] [--artist A]... [--not-artist A]... [--genre G]... [--year 1990-1999] [--added-days N] [--explicit only|none|any] [--unjudged leave|keep] [--order KEY] [--limit N]",
+                "rules rm <rules>",
+                "rules recipes",
+                "rules make <recipe> [SERVICE:PLAYLIST...] [--name NAME]",
+            ), "playlists made by rules from the lists you have: the source of a sync",
+                "set makes one, or changes the one with that name (only what is given; none empties a list: --artist none). Its songs are those of\n" +
+                    "the --from lists less those of the --minus lists that pass every rule; show says what it gives now and names the songs that could\n" +
+                    "not be judged. --order: listed, added_new, added_old, year_new, year_old, artist, title. In a sync its service is \"rules\".\n" +
+                    "recipes: ready-made ones, by what is connected (Discover Weekly less what you have, several playlists in one, the last months'\n" +
+                    "likes...); make fills one in with the playlists it asks for, and show then says what it gives.",
+                listOf("show", "set", "rm", "recipes", "make")),
+            Cli.Cmd("where", "Services and playlists", listOf(
+                "where <title, artist>",
+                "where <title, artist> --take-from SERVICE:PLAYLIST [--yes]",
+                "where <title, artist> --add-to SERVICE:PLAYLIST [--yes]",
+                "where --read-again [<service>] [--wait]",
+            ), "where is this song: in which of your playlists, on every service; take it out, or add it where it is missing",
+                "It looks in what Trackhop has read already, and says when; --read-again reads your playlists again (on YouTube at most a fifth of the day's\n" +
+                    "quota). --take-from and --add-to take the first song found, read the playlist as it is now and say what would happen;\n" +
+                    "with --yes it is done."),
+            Cli.Cmd("watch", "Services and playlists", listOf(
+                "watch",
+                "watch add <service> <playlist>",
+                "watch add <link>",
+                "watch rm <playlist>",
+                "watch look [--wait]",
+            ), "keep an eye on playlists, yours or anybody's: once a day, what came and what went",
+                "At most ${com.xlollx.songport.sync.WatchedPlaylists.MAX}. The news are on the page News about your playlists and go to the notification channels that take them, one message\n" +
+                    "a day for all of them. Lists that renew themselves (daylist, Release Radar) are refused, with the reason.",
+                listOf("add", "rm", "look")),
             Cli.Cmd("extend", "Tools", listOf("extend <service> <playlist> [--count N] [--describe TEXT] [--into-new NAME] [--wait]"),
                 "more songs in a playlist's spirit from your own AI, added at its end (or into a new playlist)",
                 "Your AI is the one set up on the page (Tools, Playlist generator). The names of the songs already there go to it with --describe;\n" +
                     "what it proposes is searched on the service and only the songs found are added. --into-new makes a new playlist instead."),
-            Cli.Cmd("newfrom", "Services and playlists", listOf("newfrom <service> <playlist> copy|merge|split|sort|group|shuffle [--with PLAYLIST] [--size N] [--part \"NAME=artist:A;album:B;song:C\"]... [--rest] [--by KEY] [--then KEY] [--name NAME] [--preview] [--wait]"),
+            Cli.Cmd("chats", "Services and playlists", listOf(
+                "chats",
+                "chats show <chat>",
+                "chats find --channel <notification channel>",
+                "chats add <chat id> --channel <notification channel> [--topic ID] [--name NAME]",
+                "chats set <chat> [--listen on|off] [--commands on|off] [--diary SERVICE:PLAYLIST]... [--no-diary]",
+                "chats rm <chat>",
+            ), "your own Telegram chat used for music: songs written there go to your playlists, new songs are written there",
+                "The bot is yours: add it first as a Telegram notification channel (trackhop notify), or set the chat up on the page, Tools, Telegram chat.\n" +
+                    "find lists the chats that wrote to it lately, with their ids. A sync from service \"chat\" takes the songs: trackhop new chat <chat> <service>.\n" +
+                    "--diary: the playlists whose new songs the bot writes in the chat (all of them: the ones left out go); --no-diary: none.\n" +
+                    "rm forgets the chat's list of songs; the messages in Telegram and your playlists stay.",
+                listOf("show", "find", "add", "set", "rm")),
+            Cli.Cmd("newfrom", "Services and playlists", listOf("newfrom <service> <playlist> copy|merge|split|sort|group|shuffle [--with PLAYLIST] [--size N] [--part \"NAME=artist:A;album:B;song:C\"]... [--rest] [--by KEY] [--then KEY] [--name NAME] [--preview] [--wait]",
+                    "newfrom <service> <playlist> merge --with PLAYLIST... --keep now|all [--schedule daily|weekly] [--every MINUTES] [--at HH:MM] [--days mon,fri] [--name NAME]"),
                 "a new playlist on the same service from one: a copy, merged with others, split into parts, sorted, grouped or shuffled",
                 "The original never changes, and nothing is searched: the songs are the service's own. --with (merge) can be given more than once.\n" +
                     "split: --size N (every N songs) or 2 to 5 named parts, one --part each: \"Rock=artist:Queen;album:Jazz;song:Bohemian Rhapsody\" (song: its title or id).\n" +
                     "A song goes in one part only (its song pick first, then its album, then its artist); --rest makes the songs in no part one more part.\n" +
                     "sort: --by artist|title|album|year|added|duration|reverse, --then a second key (songs equal on both keep their order).\n" +
                     "group: --by artist|album brings the songs of one artist or album together where the first one is, in their order.\n" +
-                    "--preview prints the list as it is and the result, and makes nothing."),
+                    "--preview prints the list as it is and the result, and makes nothing.\n" +
+                    "merge --keep: made again by itself, every day unless you say otherwise, for playlists that change (Release Radar, Discover Weekly).\n" +
+                    "now: only the songs they have at that moment; all: every song stays, and the new ones go at the end."),
             Cli.Cmd("scan", "Services and playlists", listOf("scan <service>"), "a service's whole library: songs in several of your playlists, liked songs in none",
                 "Read only. It reads every playlist once (on YouTube, as much quota as a full backup)."),
             Cli.Cmd("twins", "Services and playlists", listOf("twins <service>", "twins <service> keep <group> <copy> [--no-add]"),
@@ -96,6 +163,14 @@ internal class CliParity(private val c: CliCommands) {
                 "Three calls, one after the other, each with what the service answered: the first thing to look at when a sync stops.\nExit code 1 when one failed."),
             Cli.Cmd("roast", "Tools", listOf("roast <service> <playlist> [--level gentle|spicy|savage] [--explicit-words]"), "your own AI teases a playlist",
                 "Your AI is the one set up on the page (Tools, Playlist generator). Only the playlist's name and a summary of its songs go to it."),
+            Cli.Cmd("songs", "Tools", listOf("songs <file>|- [--ask-ai] [--save-as NAME [--all]] [--json]"), "the songs named in a text, or in a chat you exported",
+                "Reads links to a song, \"Artist - Title\" and \"Title\" by Artist, each once; - reads the text from standard input. A line that may be no song\n" +
+                    "is marked with ?. --save-as keeps the others as a File playlist (--all: every one). --ask-ai: your own AI looks too: the text goes to its provider, other people's words included, up to 96,000 characters.\n" +
+                    "No page is opened for its text: copy the words yourself. <file> can also be a chat's export: Telegram Desktop's result.json (format JSON) or WhatsApp's .txt or .zip.\n" +
+                    "Then its audio files, links and names are listed in the order of the chat; people's names and other messages are neither kept nor shown, and no AI is asked."),
+            Cli.Cmd("newpipe", "Tools", listOf("newpipe <backup.zip> <service> <playlist>... [--save-as FILE]"), "playlists added to a copy of your NewPipe backup",
+                "The backup is the .zip of NewPipe's Export database: it is only read. The copy (<backup>-Trackhop.zip, or --save-as) goes back with Import database;\n" +
+                    "what you do in NewPipe between the two is lost. Songs are looked for on YouTube (a connected account); the ones not found are listed."),
             Cli.Cmd("vanished", "Services and playlists", listOf("vanished"), "the songs that left your playlists (from your backups and mirror syncs)"),
             Cli.Cmd("link", "Services and playlists", listOf("link <service> <playlist>"), "a playlist as a link that opens it on any service",
                 "The songs travel in the link itself (trackhop.org/open), nothing is uploaded; a long playlist takes several links."),
@@ -110,7 +185,7 @@ internal class CliParity(private val c: CliCommands) {
                 listOf("wantlist", "search", "add", "bought", "remove")),
             Cli.Cmd("venues", "Discover", listOf("venues [--nights]", "venues find <name> [--country IT]", "venues follow <id> <name>", "venues unfollow <id>"), "the venues you follow and their coming nights",
                 "find gives each venue's id; follow and unfollow take it.", listOf("find", "follow", "unfollow")),
-            Cli.Cmd("diary", "Discover", listOf("diary [--setlistfm-user NAME] [--refresh]"), "your concert diary from setlist.fm: the concerts you went to"),
+            Cli.Cmd("diary", "Discover", listOf("diary [--setlistfm-user NAME] [--refresh]", "diary import <file.csv>"), "your concert diary: the concerts you went to, from setlist.fm and from a CSV file of yours (columns date and artist; venue, city, country, tour if there)", subs = listOf("import")),
             Cli.Cmd("shared", "Shared playlists", listOf("shared", "shared join <link> <service> [--name NAME]", "shared leave <group>"), "shared playlists this Trackhop is in as a member",
                 "join takes the invite link a member sent (an encrypted ntfy channel's or a Trackhop server's mailbox; a shared folder's\n" +
                     "needs the phone) and keeps the group in a new playlist on <service>.", listOf("join", "leave")),
@@ -125,8 +200,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to")
+        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again")
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -155,19 +230,27 @@ internal class CliParity(private val c: CliCommands) {
     /** The exit code, or null for a command that is not one of these. */
     fun run(command: String, p: List<String>, o: Cli.Opts): Int? = when (command) {
         "unplayable" -> unplayable(p, o)
+        "news" -> news(p)
         "tofix" -> toFix(p, o)
         "export-matches" -> exportMatches(p, o)
         "schedules" -> schedules(p, o)
         "edit-many" -> editMany(p, o)
         "transfers" -> transfers(p)
         "copies" -> copies(p, o)
+        "timemachine" -> timeMachine(p, o)
+        "rules" -> rules(p, o)
+        "where" -> where(p, o)
+        "watch" -> watch(p, o)
         "extend" -> extend(p, o)
         "newfrom" -> newFrom(p, o)
+        "chats" -> chats(p, o)
         "scan" -> scan(p)
         "twins" -> twins(p, o)
         "add-link" -> addLink(p)
         "test" -> testService(p)
         "roast" -> roastCmd(p, o)
+        "songs" -> songsInText(p, o)
+        "newpipe" -> if (NewPipeWeb.here) newPipe(p, o) else null
         "vanished" -> vanished()
         "link" -> shareLink(p)
         "overlap" -> overlap(p)
@@ -175,7 +258,7 @@ internal class CliParity(private val c: CliCommands) {
         "listened" -> listened(p, o)
         "my-records" -> myRecords(p, o)
         "venues" -> venues(p, o)
-        "diary" -> diary(o)
+        "diary" -> if (p.firstOrNull() == "import") diaryImport(p.drop(1).joinToString(" ")) else diary(o)
         "shared" -> shared(p, o)
         else -> null
     }
@@ -200,8 +283,8 @@ internal class CliParity(private val c: CliCommands) {
             "on", "off" -> api.send("PATCH", "tools/unplayable/weekly", buildJsonObject { put("enabled", p[1] == "on") })
             "now" -> {
                 val task = api.post("tools/unplayable/weekly/run").jsonObject.s("task")
-                if (o.has("wait")) return waitTask(task, "Looking for unplayable tracks")
-                if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Looking for unplayable tracks: trackhop task $task")
+                if (o.has("wait")) return waitTask(task, "Looking at your playlists")
+                if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Looking at your playlists: trackhop task $task")
                 return 0
             }
             null -> {}
@@ -209,11 +292,46 @@ internal class CliParity(private val c: CliCommands) {
         }
         val r = api.get("tools/unplayable/weekly").jsonObject
         if (c.asJson) return print(r).let { 0 }
-        out.println("Weekly look for unplayable tracks: ${if (r.b("enabled")) "on" else "off"}")
+        out.println("Weekly look at your playlists: ${if (r.b("enabled")) "on" else "off"}")
         out.println("Services asked: ${(r["services"] as? JsonArray).orEmpty().joinToString(", ") { it.str().orEmpty() }.ifEmpty { "none connected that can tell" }}")
-        out.println("Channels told: ${r.n("channels")}${if (r.n("channels") == 0) " (none takes \"Tracks to review\": trackhop notify)" else ""}")
+        out.println("Channels told: ${r.n("channels")}${if (r.n("channels") == 0) " (none takes \"News about your playlists\": trackhop notify)" else ""}")
         (r["last"] as? JsonObject)?.let { out.println("Last look: ${date(it.l("at"))}: ${it.s("summary")}") }
         return 0
+    }
+
+    // ------------------------------------------------------------------ news
+
+    private fun news(p: List<String>): Int {
+        fun usage(): Nothing = throw Cli.Failure(2, "usage: trackhop news [fine <notice> [<song>] | mine <notice> <song>]")
+        val all = api.get("playlist-notices").jsonObject
+        val notices = all.list("notices")
+        if (p.isEmpty()) {
+            if (c.asJson) return print(all).let { 0 }
+            if (notices.isEmpty()) out.println("Nothing to tell about your playlists.")
+            fun one(t: JsonObject) = "${t.s("artist")} - ${t.s("title")}" + (t.s("album")?.let { " ($it)" } ?: "")
+            notices.forEach { n ->
+                out.println("${n.s("id")}  ${n.s("name")} (${n.s("service")}), ${date(n.l("at"))}: ${n.s("summary")}")
+                n.list("came").forEach { out.println("  + ${one(it)}") }
+                n.list("went").forEach { out.println("  - ${one(it)}  [${it.s("id")}]") }
+                n.list("swapped").forEach { s ->
+                    val was = s["was"]!!.jsonObject
+                    out.println("  yours: ${one(was)}  [${was.s("id")}]")
+                    out.println("    now: ${one(s["now"]!!.jsonObject)}" + if (s.s("why") == com.xlollx.songport.sync.PlaylistNotices.UNSURE) "  (maybe you changed it yourself)" else "")
+                }
+            }
+            return 0
+        }
+        if (p[0] !in setOf("fine", "mine") || p.size !in 2..3 || (p[0] == "mine" && p.size == 2)) usage()
+        val n = notices.firstOrNull { it.s("id") == p[1] } ?: throw Cli.Failure(1, "no such notice: see trackhop news")
+        val r = if (p.size == 2) api.send("DELETE", "playlist-notices/${enc(p[1])}").jsonObject else {
+            val songs = n.list("went") + n.list("swapped").map { it["was"]!!.jsonObject }
+            val song = songs.firstOrNull { it.s("id") == p[2] } ?: songs.filter { it.s("title").equals(p[2], ignoreCase = true) }.let {
+                if (it.size > 1) throw Cli.Failure(1, "more than one song there is called \"${p[2]}\": use its id") else it.firstOrNull()
+            } ?: throw Cli.Failure(1, "no such song in this notice: see trackhop news")
+            api.post("playlist-notices/${enc(p[1])}/answer", buildJsonObject { put("answer", p[0]); put("song", song.s("id")) }).jsonObject
+        }
+        if (c.asJson) print(r) else out.println(r.s("summary") ?: "Noted: it is not brought up again.")
+        return if (r.s("outcome") == "not_there") 1 else 0
     }
 
     // ------------------------------------------------------------------ tofix
@@ -372,6 +490,224 @@ internal class CliParity(private val c: CliCommands) {
         return 0
     }
 
+    // ------------------------------------------------------------------ the time machine
+
+    private fun timeMachine(p: List<String>, o: Cli.Opts): Int {
+        fun usage(): Nothing = throw Cli.Failure(2, "usage: trackhop timemachine [keep|show|restore|forget] (trackhop help timemachine)")
+        /** The playlist by name or id among those with versions: it may be gone from its service. */
+        fun path(): String {
+            if (p.size < 3) usage()
+            val s = c.service(p[1]).s("id")
+            val list = api.get("timemachine").jsonObject.list("playlists").filter { it.s("service") == s }
+            val one = list.firstOrNull { it.s("playlist") == p[2] } ?: list.filter { it.s("name").equals(p[2], ignoreCase = true) }.let {
+                if (it.size > 1) throw Cli.Failure(1, "more than one playlist is called \"${p[2]}\": use its id (trackhop timemachine --json)") else it.firstOrNull()
+            } ?: throw Cli.Failure(1, "no versions of \"${p[2]}\". See: trackhop timemachine")
+            return "timemachine/${enc(s)}/${enc(one.s("playlist"))}"
+        }
+        fun songs(title: String, list: List<JsonObject>) { if (list.isNotEmpty()) { out.println("$title:"); list.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") } } }
+        when (p.firstOrNull()) {
+            null, "keep" -> {
+                val r = (if (p.isEmpty()) api.get("timemachine") else api.send("PATCH", "timemachine", buildJsonObject { put("days", p.getOrNull(1)?.toIntOrNull() ?: usage()) })).jsonObject
+                if (c.asJson) return print(r).let { 0 }
+                out.println("Versions kept for: ${r.n("days").takeIf { it > 0 }?.let { "$it days" } ?: "off"} (${"%.1f".format(java.util.Locale.ROOT, r.l("bytes") / 1e6)} MB)")
+                val all = r.list("playlists")
+                fun names(k: String) = (r[k] as? JsonArray).orEmpty().joinToString(", ") { it.str().orEmpty() }
+                if (names("shortened").isNotEmpty()) out.println("No more room (${r.l("room") / (1024 * 1024)} MB): older versions dropped for ${names("shortened")}")
+                if (names("notFollowed").isNotEmpty()) out.println("No more room (${r.l("room") / (1024 * 1024)} MB): not followed: ${names("notFollowed")}")
+                if (all.isEmpty()) out.println("No versions yet: they are noted as syncs and backups read the playlists.")
+                all.forEach { out.println("${it.s("name")}  (${it.s("serviceName")}): ${it.n("versions")} versions, last change ${date(it.l("changed"))}, ${it.n("tracks")} tracks") }
+            }
+            "show" -> {
+                val path = path()
+                val version = p.getOrNull(3)
+                val with = o.value("compare")
+                val r = api.get(path + (version?.let { "/${enc(it)}" } ?: "") + (with?.takeIf { version != null }?.let { "?with=${enc(it)}" } ?: "")).jsonObject
+                if (c.asJson) return print(r).let { 0 }
+                if (version == null) r.list("versions").forEach { v ->
+                    out.println("${v.s("id")}  ${date(v.l("at"))}  ${v.n("tracks")} tracks" + (if (v.n("came") + v.n("left") > 0) ", came ${v.n("came")}, left ${v.n("left")}" else "") + "  (${v.s("from")})")
+                } else {
+                    out.println("${date(r.l("at"))}: ${r.n("tracks")} tracks")
+                    if (with == null) r.list("songs").forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") }
+                    songs("Left since", r.list("leftSince"))
+                    songs("Came since", r.list("cameSince"))
+                    val problem = r["problem"]?.str()
+                    if (problem != null) out.println(problem)
+                    if (with != null && problem == null && r.list("leftSince").isEmpty() && r.list("cameSince").isEmpty()) out.println("The same songs.")
+                    if (r.b("gone")) out.println("The playlist is no longer on its service: restore it as a copy.")
+                    (r["undoneBy"] as? JsonArray).orEmpty().forEach { out.println("The sync \"${it.str()}\" removes songs there and would undo a restore.") }
+                    (r["alsoUsedBy"] as? JsonArray).orEmpty().forEach { out.println("The sync \"${it.str()}\" uses this playlist too: after \"exact\" it may bring songs back, or take the change elsewhere.") }
+                }
+            }
+            "restore" -> {
+                if (p.size < 5) throw Cli.Failure(2, "usage: trackhop timemachine restore <service> <playlist> <version> missing|copy|exact")
+                val r = api.post("${path()}/${enc(p[3])}/restore", buildJsonObject { put("how", p[4]) }).jsonObject
+                if (o.has("wait")) return waitTask(r.s("task"), "Going back")
+                if (c.asJson) print(r) else out.println("Going back: trackhop task ${r.s("task")} shows how it went.")
+            }
+            "forget" -> { val r = api.send("DELETE", path()); if (c.asJson) print(r) else out.println("Forgotten.") }
+            else -> usage()
+        }
+        return 0
+    }
+
+    /** SERVICE:PLAYLIST, by names or ids, as the API's {"service", "playlist"}. */
+    private fun listNamed(a: String): JsonObject {
+        if (':' !in a) throw Cli.Failure(2, "write it as SERVICE:PLAYLIST, not \"$a\"")
+        val s = c.service(a.substringBefore(':')).s("id")
+        return buildJsonObject { put("service", s); put("playlist", c.playlist(s, a.substringAfter(':')).s("id")) }
+    }
+
+    // ------------------------------------------------------------------ where is this song
+
+    private fun where(p: List<String>, o: Cli.Opts): Int {
+        if (o.has("read-again")) {
+            val task = api.post("where/refresh", buildJsonObject { if (p.isNotEmpty()) put("service", c.service(p.joinToString(" ")).s("id")) }).jsonObject.s("task")
+            if (o.has("wait")) return waitTask(task, "Reading your playlists")
+            if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Reading your playlists: trackhop task $task")
+            return 0
+        }
+        val r = api.get("where?q=${enc(p.joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop where <title, artist> (trackhop help where)") })}").jsonObject
+        val takeFrom = o.value("take-from"); val addTo = o.value("add-to")
+        if (takeFrom != null || addTo != null) {
+            if (takeFrom != null && addTo != null) throw Cli.Failure(2, "--take-from or --add-to, one at a time")
+            val at = listNamed(takeFrom ?: addTo!!)
+            val song = r.list("songs").firstOrNull() ?: throw Cli.Failure(1, "no such song in the playlists read so far: trackhop where --read-again")
+            val places = song.list("places")
+            val x = if (addTo != null) places.first() else places.firstOrNull { it.s("service") == at.s("service") && it.s("playlist") == at.s("playlist") }
+                ?: throw Cli.Failure(1, "${song.s("artist")} - ${song.s("title")} is not in that playlist, as it was last read")
+            val track = x["track"]!!.jsonObject.s("id")
+            val done = api.post(if (addTo != null) "where/add" else "where/remove", buildJsonObject {
+                at.forEach { (k, v) -> put(k, v) }
+                if (addTo != null) put("from", buildJsonObject { put("service", x.s("service")); put("playlist", x.s("playlist")); put("track", track) })
+                else { put("track", track); put("position", x.n("position")) }
+                put("confirm", o.has("yes"))
+            }).jsonObject
+            if (c.asJson) print(done) else out.println(done.s("says") + if (done.b("done") || o.has("yes")) "" else "\nNothing was changed: add --yes to do it.")
+            return 0
+        }
+        if (c.asJson) return print(r).let { 0 }
+        if (r.n("playlists") == 0) out.println("No playlist has been read yet: trackhop where --read-again")
+        else if (r.list("songs").isEmpty()) out.println("No song with these words in the ${r.n("playlists")} playlists read so far.")
+        r.list("songs").forEach { s ->
+            out.println("${s.s("artist")} - ${s.s("title")}  (in ${s.n("in")} of ${r.n("playlists")} playlists)")
+            s.list("places").forEach { x -> out.println("  ${x.s("name")} [${x.s("service")}], song ${x.n("position")}, read ${date(x.l("readAt"))}" + (x["otherVersion"].str()?.let { "  (another version: $it)" } ?: "")) }
+            s.list("missing").forEach { x -> out.println("  not in ${x.s("name")} [${x.s("service")}], read ${date(x.l("readAt"))}") }
+        }
+        (r["notes"] as? JsonArray).orEmpty().forEach { out.println(it.str()) }
+        return 0
+    }
+
+    // ------------------------------------------------------------------ playlists kept an eye on
+
+    private fun watch(p: List<String>, o: Cli.Opts): Int {
+        fun all() = api.get("watched").jsonObject
+        when (p.firstOrNull()) {
+            null -> {
+                val r = all()
+                if (c.asJson) return print(r).let { 0 }
+                if (r.list("playlists").isEmpty()) out.println("You keep an eye on no playlist yet: trackhop help watch")
+                r.list("playlists").forEach { w -> out.println("${w.s("name")} [${w.s("service")}], last look ${date(w.l("lastLook"))}" + if (w.l("failingSince") > 0) "\n    can't be read since ${date(w.l("failingSince"))}: ${w.s("why")}" else "") }
+            }
+            "add" -> {
+                if (p.size < 2) throw Cli.Failure(2, "usage: trackhop watch add <service> <playlist> | <link>")
+                val r = api.post("watched", if (p.size == 2) buildJsonObject { put("link", p[1]) } else { val s = c.service(p[1]).s("id"); buildJsonObject { put("service", s); put("playlist", c.playlist(s, p.drop(2).joinToString(" ")).s("id")) } }).jsonObject
+                if (c.asJson) print(r) else out.println("From now on: what changes in ${r.s("name")}.")
+            }
+            "rm", "delete" -> {
+                val ask = p.drop(1).joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop watch rm <playlist>") }
+                val w = all().list("playlists").let { l -> l.firstOrNull { it.s("playlist") == ask } ?: l.filter { it.s("name").equals(ask, ignoreCase = true) }.singleOrNull() } ?: throw Cli.Failure(1, "not one of the playlists you keep an eye on: trackhop watch")
+                val r = api.send("DELETE", "watched/${enc(w.s("service"))}/${enc(w.s("playlist"))}")
+                if (c.asJson) print(r) else out.println("No longer: ${w.s("name")}.")
+            }
+            "look" -> {
+                val task = api.post("watched/look").jsonObject.s("task")
+                if (o.has("wait")) return waitTask(task, "Looking at the playlists")
+                if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Looking at the playlists: trackhop task $task")
+            }
+            else -> throw Cli.Failure(2, "usage: trackhop watch [add|rm|look] (trackhop help watch)")
+        }
+        return 0
+    }
+
+    // ------------------------------------------------------------------ playlists by rules
+
+    private fun rules(p: List<String>, o: Cli.Opts): Int {
+        fun find(ask: String): JsonObject? = api.get("rules").jsonArray.map { it.jsonObject }.let { all -> all.firstOrNull { it.s("id") == ask } ?: all.firstOrNull { it.s("name").equals(ask, ignoreCase = true) } }
+        fun need(): JsonObject = p.getOrNull(1)?.let { a -> find(a) ?: throw Cli.Failure(1, "no playlist by rules \"$a\". See: trackhop rules") } ?: throw Cli.Failure(2, "usage: trackhop rules ${p[0]} <rules>")
+        fun line(l: JsonObject): String {
+            fun names(k: String) = l.list(k).joinToString(", ") { it.s("name") }
+            return "${l.s("name")}: ${names("from")}${names("minus").let { if (it.isEmpty()) "" else ", less $it" }}  (${l.s("id")})"
+        }
+        when (p.firstOrNull()) {
+            null -> {
+                val r = api.get("rules").jsonArray
+                if (c.asJson) return print(r).let { 0 }
+                if (r.isEmpty()) out.println("No playlist by rules yet: trackhop help rules")
+                r.forEach { out.println(line(it.jsonObject)) }
+            }
+            "show" -> {
+                val l = need()
+                val r = api.get("rules/${enc(l.s("id"))}/tracks").jsonObject
+                if (c.asJson) return print(buildJsonObject { put("rules", l); r.forEach { (k, v) -> put(k, v) } }).let { 0 }
+                out.println(line(l))
+                r.list("tracks").forEachIndexed { i, t -> out.println("${i + 1}. ${t.s("artist")} - ${t.s("title")}") }
+                val open = r.list("unjudged")
+                if (open.isNotEmpty()) {
+                    out.println("Could not be judged (${if (l.s("unjudged") == "keep") "kept" else "left out"}):")
+                    open.forEach { u -> val t = u["track"]!!.jsonObject; out.println("  ${t.s("artist")} - ${t.s("title")}  (no ${(u["missing"] as? JsonArray).orEmpty().joinToString(", ") { it.str().orEmpty() }})") }
+                }
+                (r["notes"] as? JsonArray).orEmpty().forEach { out.println(it.str()) }
+            }
+            "set" -> {
+                val name = p.drop(1).joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop rules set <name> --from SERVICE:PLAYLIST...") }
+                val old = find(name)
+                val body = buildJsonObject {
+                    if (old == null) put("name", name)
+                    fun lists(option: String) = o.all(option).takeIf { it.isNotEmpty() }?.let { asked ->
+                        put(option, JsonArray(asked.filter { it != "none" }.map { a ->
+                            if (':' !in a) throw Cli.Failure(2, "--$option takes SERVICE:PLAYLIST, not \"$a\"")
+                            val s = c.service(a.substringBefore(':')).s("id")
+                            buildJsonObject { put("service", s); put("playlist", c.playlist(s, a.substringAfter(':')).s("id")) }
+                        }))
+                    }
+                    fun words(option: String, key: String) = o.all(option).takeIf { it.isNotEmpty() }?.let { a -> put(key, JsonArray(a.filter { it != "none" }.map { JsonPrimitive(it) })) }
+                    fun number(option: String, key: String) = o.value(option)?.let { put(key, it.toIntOrNull() ?: throw Cli.Failure(2, "--$option takes a number")) }
+                    lists("from"); lists("minus")
+                    words("artist", "artists"); words("not-artist", "notArtists"); words("genre", "genres")
+                    o.value("in")?.let { put("in", it) }
+                    o.value("year")?.let { y ->
+                        val m = Regex("""(\d{4})?(-)?(\d{4})?""").matchEntire(y)?.takeIf { y.isNotEmpty() } ?: if (y == "none") null else throw Cli.Failure(2, "--year takes 1994, 1990-1999, 1990- or -1999")
+                        val from = m?.groupValues?.get(1).orEmpty(); val to = m?.groupValues?.get(3).orEmpty()
+                        put("yearFrom", from.toIntOrNull() ?: 0); put("yearTo", to.toIntOrNull() ?: if (m != null && m.groupValues[2].isEmpty()) from.toIntOrNull() ?: 0 else 0)
+                    }
+                    number("added-days", "addedDays"); number("limit", "limit")
+                    o.value("explicit")?.let { put("explicit", when (it) { "only" -> JsonPrimitive(true); "none" -> JsonPrimitive(false); "any" -> JsonNull; else -> throw Cli.Failure(2, "--explicit is only, none or any") }) }
+                    o.value("unjudged")?.let { put("unjudged", it) }
+                    o.value("order")?.let { put("order", it) }
+                }
+                val r = (if (old == null) api.post("rules", body) else api.send("PATCH", "rules/${enc(old.s("id"))}", body)).jsonObject
+                if (c.asJson) print(r) else out.println((if (old == null) "Made: " else "Changed: ") + line(r))
+            }
+            "recipes" -> {
+                val r = api.get("rules/recipes").jsonArray
+                if (c.asJson) return print(r).let { 0 }
+                if (r.isEmpty()) out.println("Connect a service first.")
+                r.map { it.jsonObject }.forEach { x -> out.println("${x.s("id")}: ${x.s("name")}\n    ${x.s("about")}" + if (!x.b("usable") || x.s("lists") == "none") "" else "\n    Playlists ${x.s("lists")}: ${x.n("least").let { n -> if (n == 0) "as many as you like" else "at least $n" }}") }
+            }
+            "make" -> {
+                val id = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop rules make <recipe> [SERVICE:PLAYLIST...] (trackhop rules recipes)")
+                val r = api.post("rules", buildJsonObject {
+                    put("recipe", id); o.value("name")?.let { put("name", it) }
+                    put("lists", JsonArray(p.drop(2).map(::listNamed)))
+                }).jsonObject
+                if (c.asJson) print(r) else out.println("Made: ${line(r)}\nWhat it gives now: trackhop rules show \"${r.s("name")}\"")
+            }
+            "rm", "delete" -> { val r = api.send("DELETE", "rules/${enc(need().s("id"))}"); if (c.asJson) print(r) else out.println("Deleted.") }
+            else -> throw Cli.Failure(2, "usage: trackhop rules [show|set|rm|recipes|make] (trackhop help rules)")
+        }
+        return 0
+    }
+
     // ------------------------------------------------------------------ transfers
 
     private fun transfers(p: List<String>): Int {
@@ -419,6 +755,65 @@ internal class CliParity(private val c: CliCommands) {
         return 0
     }
 
+    // ------------------------------------------------------------------ the music chats
+
+    private fun chats(p: List<String>, o: Cli.Opts): Int {
+        fun one(ask: String?): JsonObject = api.get("chats").jsonArray.map { it.jsonObject }.let { all ->
+            val a = ask ?: throw Cli.Failure(2, "say which chat: trackhop chats")
+            all.firstOrNull { it.s("id") == a } ?: all.firstOrNull { it.s("name").equals(a, ignoreCase = true) } ?: throw Cli.Failure(1, "no chat \"$a\". See: trackhop chats")
+        }
+        fun kotlinx.serialization.json.JsonObjectBuilder.channel() = put("channel", o.value("channel") ?: throw Cli.Failure(2, "--channel names the Telegram notification channel that has your bot (trackhop notify)"))
+        fun switch(key: String) = o.value(key)?.let { v -> when (v.lowercase()) { "on" -> true; "off" -> false; else -> throw Cli.Failure(2, "--$key is on or off") } }
+        fun say(x: JsonObject) {
+            out.println("${x.s("name")}  [${x.s("id")}]  ${x.n("songs")} songs${if (x.b("listen")) "" else ", not read"}")
+            (x["problem"] as? JsonObject)?.let { out.println("  ${it.s("says")}") }
+            x.list("syncs").forEach { out.println("  to ${it.s("name")}") }
+            x.list("diary").forEach { d -> out.println("  from ${d.s("service")}:${d.s("name")}${d.s("error").let { e -> if (e.isEmpty()) "" else " ($e)" }}") }
+        }
+        when (p.firstOrNull()) {
+            null, "list", "ls" -> {
+                val all = api.get("chats").jsonArray
+                if (c.asJson) print(all) else if (all.isEmpty()) out.println("No chat is used for music: trackhop help chats") else all.forEach { say(it.jsonObject) }
+            }
+            "show" -> {
+                val x = one(p.drop(1).joinToString(" ").ifBlank { null })
+                val songs = api.get("chats/${enc(x.s("id"))}/songs").jsonArray
+                if (c.asJson) print(buildJsonObject { x.forEach { (k, v) -> put(k, if (k == "songs") songs else v) } })
+                else { say(x); songs.forEachIndexed { i, s -> val t = s.jsonObject; out.println("${i + 1}. ${t.s("artist")} - ${t.s("title")}") } }
+            }
+            "find" -> {
+                val all = api.post("chats/find", buildJsonObject { channel() }).jsonArray
+                if (c.asJson) print(all) else if (all.isEmpty()) out.println("Nobody wrote to the bot lately: write something in the chat, then ask again.")
+                else all.forEach { e -> val x = e.jsonObject; out.println("${x.s("id")}  ${x.s("name")}  (${x.s("type")}${if (x.s("topic").isEmpty()) "" else ", topic ${x.s("topic")}"})") }
+            }
+            "add" -> {
+                val id = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop chats add <chat id> --channel <notification channel>")
+                val x = api.post("chats", buildJsonObject { channel(); put("chat", id); o.value("topic")?.let { put("topic", it) }; o.value("name")?.let { put("name", it) } }).jsonObject
+                if (c.asJson) print(x) else say(x)
+            }
+            "set" -> {
+                val x = one(p.drop(1).joinToString(" ").ifBlank { null })
+                if (o.has("no-diary") && o.all("diary").isNotEmpty()) throw Cli.Failure(2, "--diary or --no-diary, not both")
+                val r = api.send("PATCH", "chats/${enc(x.s("id"))}", buildJsonObject {
+                    switch("listen")?.let { put("listen", it) }
+                    switch("commands")?.let { put("commands", it) }
+                    if (o.has("no-diary")) put("diary", JsonArray(emptyList()))
+                    o.all("diary").takeIf { it.isNotEmpty() }?.let { l ->
+                        put("diary", JsonArray(l.map { spec ->
+                            if (':' !in spec) throw Cli.Failure(2, "--diary takes SERVICE:PLAYLIST")
+                            val s = c.service(spec.substringBefore(':')).s("id")
+                            buildJsonObject { put("service", s); put("playlist", c.playlist(s, spec.substringAfter(':')).s("id")) }
+                        }))
+                    }
+                }).jsonObject
+                if (c.asJson) print(r) else say(r)
+            }
+            "rm", "delete" -> { val r = api.send("DELETE", "chats/${enc(one(p.drop(1).joinToString(" ").ifBlank { null }).s("id"))}"); if (c.asJson) print(r) else out.println("Stopped using it.") }
+            else -> throw Cli.Failure(2, "usage: trackhop chats [show|find|add|set|rm] (trackhop help chats)")
+        }
+        return 0
+    }
+
     // ------------------------------------------------------------------ newfrom
 
     private fun newFrom(p: List<String>, o: Cli.Opts): Int {
@@ -448,6 +843,19 @@ internal class CliParity(private val c: CliCommands) {
             if (parts.isNotEmpty()) put("parts", JsonArray(parts))
             if (o.has("rest")) put("rest", "part")
             if (o.has("preview")) put("preview", true)
+        }
+        o.value("keep")?.let { songs ->
+            if (p.last() != "merge" || o.has("preview")) throw Cli.Failure(2, "--keep goes with merge, without --preview")
+            val r = api.post("rules/merge", buildJsonObject {
+                put("service", s); put("songs", songs)
+                put("playlists", JsonArray((listOf(pl) + o.all("with").map { c.playlist(s, it).s("id") }).map { JsonPrimitive(it) }))
+                with(c) { timingFields(o) }
+                o.value("name")?.let { put("name", it) }
+            }).jsonObject
+            // The first run makes the playlist; a token that may not run syncs leaves it to its time.
+            val started = runCatching { api.post("syncs/${enc((r["sync"] as JsonObject).s("id"))}/run", buildJsonObject { }) }.isSuccess
+            if (c.asJson) print(r) else out.println(r.s("says") + if (started) "" else "\nNot started now: it starts at its time.")
+            return 0
         }
         if (o.has("preview")) {
             val r = api.post("services/${enc(s)}/playlists/${enc(pl)}/new", body).jsonObject
@@ -549,6 +957,81 @@ internal class CliParity(private val c: CliCommands) {
         val r = api.post("tools/roast", buildJsonObject { put("service", s); put("playlist", pl); o.value("level")?.let { put("level", it) }; if (o.has("explicit-words")) put("explicit", true) }).jsonObject
         if (c.asJson) print(r) else out.println(r.s("roast"))
         return 0
+    }
+
+    // ------------------------------------------------------------------ songs in a text
+
+    private fun songsInText(p: List<String>, o: Cli.Opts): Int {
+        val path = p.singleOrNull() ?: throw Cli.Failure(2, "usage: trackhop songs <file>|- [--ask-ai] [--save-as NAME [--all]]")
+        val name = o.value("save-as"); val all = o.has("all")
+        val file = if (path == "-") null else java.io.File(path).takeIf { it.isFile } ?: throw Cli.Failure(2, "no file at $path")
+        if (file != null && exportedChat(file)) {
+            if (o.has("ask-ai")) throw Cli.Failure(2, "${file.name} is an exported chat: Trackhop reads it itself, it is never sent to an AI. Leave --ask-ai out.")
+            return chat(file, name, all)
+        }
+        val text = file?.let { com.xlollx.songport.sync.PlaylistFiles.decode(it.readBytes()) } ?: System.`in`.readBytes().toString(Charsets.UTF_8)
+        val r = api.post(if (name != null) "files/songs" else "tools/songs", buildJsonObject {
+            put("text", text)
+            if (o.has("ask-ai")) put("ai", true)
+            if (name != null) { put("name", name); if (all) put("all", true) }
+        }).jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        printSongs(r)
+        if (r.list("songs").isEmpty()) out.println("No songs found: names are read as Artist - Title, one or more on a line.")
+        if (r.n("unreadLinks") > 0) out.println("Links that could not be read: ${r.n("unreadLinks")}")
+        if (r.n("readChars") > 0) out.println("The text is very long: only its first ${r.n("readChars")} characters were read.")
+        if (r.n("aiReadChars") > 0) out.println("Your AI read only the first ${r.n("aiReadChars")} characters.")
+        r["aiError"].str()?.let { out.println("Your AI did not answer: $it") }
+        if (name != null) out.println("Saved ${r.s("name")}: ${r.n("tracks")} songs")
+        return 0
+    }
+
+    private fun printSongs(r: JsonObject) = r.list("songs").forEach { t ->
+        val who = t.s("artist").let { if (it.isEmpty()) "" else "$it - " }
+        out.println("${if (t.b("sure")) " " else "?"} $who${t.s("title")}${if (t.n("times") > 1) "  x${t.n("times")}" else ""}")
+    }
+
+    /** A chat's export by how it begins, or the .zip one comes in (no text to look for songs in is a .zip). */
+    private fun exportedChat(f: java.io.File): Boolean = f.inputStream().use { it.readNBytes(16 * 1024) }
+        .let { b -> String(b, Charsets.UTF_8).let { it.startsWith("PK\u0003\u0004") || com.xlollx.songport.sync.ChatExport.looksLike(it) } }
+
+    private fun chat(file: java.io.File, name: String?, all: Boolean): Int {
+        val r = Json.parseToJsonElement(api.rawFile("POST", if (name != null) "files/chat?name=${enc(name)}${if (all) "&all=true" else ""}" else "tools/chat", file)).jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        printSongs(r)
+        r["read"]?.jsonObject?.let { n ->
+            out.println("Messages read: ${n.n("messages")}. Audio files: ${n.n("audio")}, links to a song: ${n.n("links")}, names: ${n.n("names")}.")
+            if (n.n("chats") > 1) out.println("Songs of all the ${n.n("chats")} chats in the file: for one alone, export only that chat.")
+        }
+        if (r.list("songs").isEmpty()) out.println("No songs found in this chat.")
+        if (r.n("unreadLinks") > 0) out.println("Links that could not be read: ${r.n("unreadLinks")}")
+        if (r.b("more")) out.println("The chat names more songs than these: only the first ${com.xlollx.songport.sync.ChatExport.MAX_SONGS} are taken.")
+        if (name != null) out.println("Saved ${r.s("name")}: ${r.n("tracks")} songs")
+        return 0
+    }
+
+    // ------------------------------------------------------------------ NewPipe
+
+    private fun newPipe(p: List<String>, o: Cli.Opts): Int {
+        if (p.size < 3) throw Cli.Failure(2, "usage: trackhop newpipe <backup.zip> <service> <playlist>... [--save-as FILE]")
+        val from = java.io.File(p[0]).takeIf { it.isFile } ?: throw Cli.Failure(2, "no file at ${p[0]}")
+        val to = java.io.File(o.value("save-as") ?: "${from.path.removeSuffix(".zip")}-Trackhop.zip")
+        // The user's own files are never written over, the backup least of all.
+        if (to.exists()) throw Cli.Failure(2, "${to.path} is already there: choose another name with --save-as")
+        val s = c.service(p[1]).s("id")
+        val lists = p.drop(2).map { c.playlist(s, it).s("id") }
+        val answer = api.rawFile("POST", "tools/newpipe?service=${enc(s)}" + lists.joinToString("") { "&playlist=${enc(it)}" } + "&keep=true", from)
+        val r = Json.parseToJsonElement(answer).jsonObject
+        // As a file of its own, not inside the answer: this program has little memory. From a server of before, inside.
+        val made = r["file"].str()?.let { api.bytes("GET", "tools/newpipe/$it") } ?: r["backup"].str()?.let { java.util.Base64.getDecoder().decode(it) }
+        if (made != null) CliFiles.save(to.path, made)
+        if (c.asJson) return print(buildJsonObject { r.forEach { (k, v) -> if (k != "backup" && k != "file") put(k, v) }; if (made != null) put("saved", to.path) }).let { if (made == null) 1 else 0 }
+        r.list("added").forEach { out.println("${it.s("name")}: ${it.n("songs")} songs") }
+        r.list("leftOut").let { l -> if (l.isNotEmpty()) { out.println("Left out, not found on YouTube: ${l.size}"); l.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") } } }
+        r["stopped"].str()?.let { out.println("YouTube stopped answering ($it): the songs not looked for yet are left out too.") }
+        out.println(if (made == null) "None of these songs was found on YouTube: no file was made." else "Saved ${to.path}. In NewPipe: Import database, this file.")
+        if (made != null) out.println("Keep ${from.path}: if anything is not as you expected, import it again and NewPipe is as it was.")
+        return if (made == null) 1 else 0
     }
 
     // ------------------------------------------------------------------ vanished
@@ -710,10 +1193,19 @@ internal class CliParity(private val c: CliCommands) {
         return 0
     }
 
+    private fun diaryImport(file: String): Int {
+        if (file.isEmpty()) throw Cli.Failure(2, "usage: trackhop diary import <file.csv>")
+        val bytes = runCatching { java.io.File(file).readBytes() }.getOrElse { throw Cli.Failure(1, "cannot read $file") }
+        val r = api.post("diary", buildJsonObject { put("csv", com.xlollx.songport.sync.PlaylistFiles.decode(bytes)) }).jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        out.println("${r.n("added")} concerts added, ${r.n("known")} already there, ${r.n("skipped")} rows without a date or an artist left out.")
+        return 0
+    }
+
     private fun diary(o: Cli.Opts): Int {
         val r = api.get("diary?" + listOfNotNull(o.value("setlistfm-user")?.let { "user=${enc(it)}" }, "refresh=true".takeIf { o.has("refresh") }).joinToString("&")).jsonObject
         if (c.asJson) return print(r).let { 0 }
-        out.println("${r.s("user")}: ${r.n("concerts")} concerts, ${r.n("artists")} artists, ${r.n("venues")} venues")
+        out.println("${r.s("user").ifEmpty { "Your file" }}: ${r.n("concerts")} concerts, ${r.n("artists")} artists, ${r.n("venues")} venues")
         r.list("setlists").forEach { out.println("  ${it.s("date")}  ${it.s("artist")}  ${it.s("venue")}, ${it.s("city")}") }
         return 0
     }

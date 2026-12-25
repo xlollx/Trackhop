@@ -41,6 +41,8 @@ object BuiltIn {
         LastFmWeb.pageReader = com.xlollx.songport.ui.LastFmHiddenPage.reader(app)
         LastFmWeb.pageWriter = com.xlollx.songport.ui.LastFmHiddenPage.writer(app)
         AmazonCaptureActivity.forgetOld(app)
+        // The do-it-yourself services: asked for only while their switch is on (DiySwitch).
+        com.xlollx.songport.diy.AppDiy.install(app)
     }
 
     /**

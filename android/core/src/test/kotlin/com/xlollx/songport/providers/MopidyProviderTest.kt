@@ -44,6 +44,8 @@ class MopidyProviderTest {
     private val calls = mutableListOf<Call>()
     private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         createContext("/mopidy/rpc") { ex ->
+            // A proxy with a password in front of it, once asked for.
+            if (proxyWants != null && ex.requestHeaders.getFirst("Authorization") != proxyWants) { ex.sendResponseHeaders(401, -1); ex.close(); return@createContext }
             val req = parseJson(ex.requestBody.readBytes().toString(Charsets.UTF_8))
             assertEquals("2.0", req["jsonrpc"].str)
             val call = Call(req["method"].str ?: "", req["params"])
@@ -65,6 +67,8 @@ class MopidyProviderTest {
 
     @After fun stop() = server.stop(0)
 
+    /** What the proxy in front of Mopidy wants in Authorization. */
+    @Volatile private var proxyWants: String? = null
     /** The next listing lacks its last track. */
     private var shortOnce = false
     private fun playlistJson(uri: String): String {
@@ -115,6 +119,16 @@ class MopidyProviderTest {
         assertEquals(url.removePrefix("http://"), p.accountName(ctx))
         assertEquals(listOf("m3u:Funky%20Beats.m3u8" to "Funky Beats", "m3u:SUPER.m3u8" to "SUPER"), p.playlists(ctx).map { it.id to it.name })
         assertEquals("Funky Beats" to 4, p.playlistInfo(ctx, "m3u:Funky%20Beats.m3u8").let { it.name to it.trackCount })
+    }
+
+    /** Mopidy has no password: one that is asked for is the proxy's, said so, and passed with the extra headers. */
+    @Test fun behindAProxyWithAPasswordItSaysSoAndTakesTheHeaders() = runBlocking {
+        proxyWants = "Basic bWU6cHc="
+        val e = runCatching { p.loginWithAddresses(ctx, url, null, "", "") }.exceptionOrNull()
+        assertEquals("error_proxy_refused(Mopidy)", e?.message)
+        assertFalse(p.isConnected(ctx))
+        p.loginWithAddresses(ctx, url, null, "", "", headers = "Authorization: Basic bWU6cHc=")
+        assertEquals(2, p.playlists(ctx).size)
     }
 
     @Test fun readsAPlaylistAndAsksTheLibraryForTheRest() = runBlocking {

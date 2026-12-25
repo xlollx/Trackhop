@@ -35,7 +35,7 @@ Teks dibaca di halaman dan tidak diunggah.
 
 ## Di aplikasi, ke sebuah layanan
 
-Aplikasi melakukan langkah terakhir untuk Anda. Bagikan teks ke Trackhop, atau buka *Accounts › File › Paste a list*: baris "Artis - Judul" menjadi **File playlist**, dan *Send to a service* membuatnya menjadi playlist di layanan yang sudah Anda hubungkan (Spotify, YouTube Music, Apple Music, TIDAL, Deezer, dan lainnya), dengan setiap lagu dicari dengan cara yang sama seperti sinkronisasi mencari lagu. Selengkapnya tentang file dan daftar ada di [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (dalam bahasa Inggris).
+Aplikasi melakukan langkah terakhir untuk Anda. Bagikan teks ke Trackhop, atau buka *Accounts › File › Paste a list*: baris "Artis - Judul" menjadi **File playlist**, dan *Send to a service* membuatnya menjadi playlist di layanan yang sudah Anda hubungkan (Spotify, YouTube Music, Apple Music, TIDAL, Deezer, dan lainnya), dengan setiap lagu dicari dengan cara yang sama seperti sinkronisasi mencari lagu. Selengkapnya tentang file dan daftar ada di [Mengekspor playlist ke CSV atau M3U](ekspor-playlist-csv#and-back-in).
 
 ## Sudah punya file?
 

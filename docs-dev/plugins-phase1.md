@@ -9,8 +9,8 @@ the registry skeleton in `plugins-registry/` (to become the repository `xlollx/t
 
 - Everything people could see is behind one constant, `PluginsSwitch.ON` (core), **off**: no page, row,
   onboarding page, card, address, API call or command in any build, nothing downloaded, no file
-  written. Even when on, it stays hidden until `PluginRegistry.KEYS` holds a key. Merging the branch
-  changes nothing for anyone.
+  written. The registry's public key is in `PluginRegistry.KEYS`, so the switch alone decides. Merging
+  the branch changes nothing for anyone.
 - The Bridge keeps its own path (`BridgePlugin`, `PluginSigning`, `PluginRelay`, the
   `*BridgeProvider`s): phase 1 touches none of those files, no account or sync moves, no stored id
   changes. Web plugins only add.
@@ -55,8 +55,7 @@ cannot say (repeated keys, hosts, urlPattern wildcards) with the same rules as t
 - Published on Pages: `index.json` (everything) and `index-play.json` (official web plugins with
   `play: true` only), each
   with a detached Ed25519 signature `<file>.sig` made in the publishing workflow (secret
-  `REGISTRY_SIGNING_KEY`). The apps pin the public key (`PluginRegistry.KEYS`, a placeholder until the
-  key exists: until then no catalog is used).
+  `REGISTRY_SIGNING_KEY`). The apps pin the public key (`PluginRegistry.KEYS`).
 - The app caches the last good files, refreshes them once a day, and works offline from the cache. A
   file older than the last one accepted is refused, even when the cached copy got damaged (no rollback). Each file names its
   `channel`, so one list never passes for the other; one written more than 30 days ago still works and is said to be old
@@ -116,7 +115,10 @@ the GET part (a plugin can be a folder of JSON files on GitHub Pages).
 
 What the runtime enforces: https only (a self-hosted address on the home network may use http); for a
 fixed address, names that resolve to private, loopback or link-local addresses are refused (IPv4 ones
-carried inside NAT64, 6to4 and mapped IPv6 addresses too); no
+carried inside NAT64, 6to4 and mapped IPv6 addresses too), and it is called over IPv4 only: a device of the
+home has a global IPv6 address like any other server's (`PluginNet.outsideHome`), so a plugin whose host has
+IPv6 alone is refused with those words. Two IPv6 forms are kept, which only carry a public IPv4 address:
+mapped, and NAT64's `64:ff9b::/96`; no
 redirects, no cookies, no extra headers; 10 s to connect, 30 s per call; answers capped while reading;
 at most 4 calls at once per plugin; 5 failures in a row pause it for 5 minutes; nothing is asked for a
 capability the user did not allow; the link sent for `links` must match `urlPatterns`; addresses in
@@ -149,9 +151,12 @@ switched off by the list (`off`).
   installed. No new format number: 2.4.5 and before skip it.
 - Encrypted full backup: also `secrets.pluginKeys`, each key with the address it was given for. Not in `vault`, where an
   older version would take it for a service's sign-in.
-- Restoring: what is installed stays. One "of the list" is off until the signed list has it, and then is the list's copy; it
-  comes on by itself only if that is what was agreed to. One added by its address or on the user's server comes in turned
-  off. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
+- Restoring: what is installed stays. Whatever comes in is off (`InstalledPlugin.restored`), of the list or not: a file is no
+  consent. The page names those that were in use where the backup was made (`wasOn`) and offers each one: its first
+  switch-on is the consent sheet, with what was allowed there ticked (never "change playlists") and its key kept. One "of the
+  list" waits until the signed list has it, and then is the list's copy. A backup made before the consent still says which
+  were in use. An id the signed list has is the list's plugin, whatever the file says: from another address it does not come in, and
+  the consent sheet shows the list's copy. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
 
 ## What a backup and a report know of the plugins
 
@@ -178,9 +183,9 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 |---|---|---|---|
 | Plain and automatic backup | `pluginsUsed`: id, name, version, the syncs and the accounts that need it | as before, and `pluginsUsed` | `pluginsUsed`: that it was on; no consent, no key |
 | Encrypted backup | the same, and its sessions as before | the same, and its key as before | the same; its delete keys stay out |
-| Another device, restoring | "Missing here" lists the services that need it, how many syncs, and what to do; those syncs wait | the same for one not here, off, or without its key | said, never added |
+| Another device, restoring | "Missing here" lists the services that need it, how many syncs, and what to do; those syncs wait | the same for one not here, off, or without its key. One the file brings is off until the person allows it, one of the list too: named the same way | said, never added |
 | Hand-over to the server | as before | as before | not a sync |
-| Export the log, Report on GitHub, log sent to the server | version, code, id, API level (an old one pointed out), whether it answers; its counts and log as before | a line each: one of the list by id and version, one's own only as "a plugin of the user"; its id, name and address out of every line | version, on or off, whether reports are open |
+| Export the log, Report on GitHub, log sent to the server | version, code, id, API level (an old one pointed out), whether it answers; its counts and log as before | a line each: one of the list by id and version, one's own only as "a plugin of the user"; its id, name and address out of every line (`AddedPlugins`) | version, on or off, whether reports are open |
 | Server diagnostics | none there | the same line | the same line |
 | Report a problem | "add-on", version, API level, whether it answers; its own log, cleaned | the same line | the same line |
 
@@ -205,12 +210,12 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 | c | Web plugin runtime (contract above), install store (consent, key, own folder), installer (catalog, pasted address, self-hosted, the build's rules); demo plugin and conformance check | `core/.../plugins/{WebPlugin,PluginStore,PluginInstaller}.kt`; `plugins-registry/examples/demo-source/server.py`, `tools/conformance.py` |
 | d | Android: Settings › Web plugins (all builds), consent sheet, on/off, what it may do, remove, pending updates; welcome page (non-store builds) | `app/.../plugins/AppPlugins.kt`, `app/.../ui/PluginsScreen.kt`, `OnboardingScreen.kt`, `build.gradle` (`PLUGINS_ANY_WEB_URL`) |
 | e | Desktop and Docker: /settings/plugins, the API's /plugins, `trackhop plugins`; admin only on a shared server; Microsoft Store package = store rules | `server/.../PluginsWeb.kt` (+ hooks in Web, ApiParity, ApiDocs, Cli, CliCommands, SettingsWeb, Main) |
-| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list): drafts, not published | `plugins-registry/site/` |
+| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list): drafts, not published | `docs-dev/plugins-site/` |
 
 **Before switching on**
 
-1. (Owner) Creates the registry key (secret `REGISTRY_SIGNING_KEY`, public half in
-   `PluginRegistry.KEYS`), the repository `xlollx/trackhop-plugins`, and publishes the list.
+1. (Owner) Publishes the list: the repository `xlollx/trackhop-plugins` made public, with Pages. Its key is
+   made (secret `REGISTRY_SIGNING_KEY` there, public half in `PluginRegistry.KEYS`).
 2. `PluginsSwitch.ON = true`, the site pages and the user guide.
 
 Not used by any sync yet: `search` and `write` (a plugin is a source only). The consent sheet asks for them

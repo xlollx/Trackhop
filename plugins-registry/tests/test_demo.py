@@ -62,8 +62,8 @@ class Demo(unittest.TestCase):
         self.assertEqual([], validate.problems(local))
         self.assertEqual('org.example.demo', json.loads(local)['id'])
         published = demo.manifest('https://demo.trackhop.org/plugin/v1')
-        with open(demo.REGISTRY_MANIFEST, encoding='utf-8') as f:
-            self.assertEqual(json.load(f), published, 'at its address it serves the registry copy as it is')
+        with open(demo.PUBLISHED_MANIFEST, encoding='utf-8') as f:
+            self.assertEqual(json.load(f), published, 'at its address it serves its published manifest as it is')
 
     def test_pages_and_links(self):
         with Running(demo.make_server(port=0)) as base:

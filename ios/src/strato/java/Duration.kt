@@ -10,6 +10,7 @@ class Duration private constructor(private val ms: Long) : Comparable<Duration> 
     override fun compareTo(other: Duration): Int = ms.compareTo(other.ms)
     companion object {
         fun ofMillis(n: Long) = Duration(n); fun ofSeconds(n: Long) = Duration(n * 1000); fun ofMinutes(n: Long) = Duration(n * 60_000); fun ofHours(n: Long) = Duration(n * 3_600_000); fun ofDays(n: Long) = Duration(n * 86_400_000)
+        fun parse(s: CharSequence): Duration = Duration((kotlin.time.Duration.parseIsoStringOrNull(s.toString()) ?: throw DateTimeException("not a duration: $s")).inWholeMilliseconds)
         fun between(a: Instant, b: Instant) = Duration(b.toEpochMilli() - a.toEpochMilli())
     }
 }

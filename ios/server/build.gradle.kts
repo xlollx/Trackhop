@@ -21,8 +21,10 @@ val prelude = tasks.register("preludio") {
 val pages = file("../../server/src/main/kotlin/com/xlollx/songport/server")
 val bridge = file("../../android/bridge/src/main/java")
 
+/** The web players' clients that import nothing of Android: the very list Desktop and Docker are built with, so a new one is in by itself. */
+val clients = Regex("'([^']+\\.kt)'").findAll(Regex("bridgeClients = \\[(.*?)]", RegexOption.DOT_MATCHES_ALL).find(file("../../server/build.gradle").readText())!!.groupValues[1]).map { it.groupValues[1] }.toSet()
 val shared = listOf(pages, file("../../android/ytm/src/main/kotlin"), file("../../android/yandex/src/main/kotlin"), bridge)
-fun taken(f: File): Boolean = when { f.startsWith(pages) -> f.name !in listed("server-fuori"); f.startsWith(bridge) -> f.name in listed("client-web"); else -> true }
+fun taken(f: File): Boolean = when { f.startsWith(pages) -> f.name !in listed("server-fuori"); f.startsWith(bridge) -> f.name in clients; else -> true }
 val locked = tasks.register<SharedFiles>("serrature") { for (d in shared) from.from(fileTree(d) { include("**/*.kt") }.filter { taken(it) }); into = layout.buildDirectory.dir("serrature") }
 
 kotlin {
@@ -32,7 +34,6 @@ kotlin {
     sourceSets {
         for (set in listOf(iosMain.get(), linuxX64Main.get())) {
             for (d in shared) set.kotlin.srcDir(d)
-            // The web players' clients that import nothing of Android: the same list as server/build.gradle.
             set.kotlin.exclude { e -> !e.isDirectory && shared.any { e.file.startsWith(it) } && (!taken(e.file) || SharedFiles.locked(e.file)) }
             set.kotlin.srcDir(locked)
             set.kotlin.srcDir(prelude)

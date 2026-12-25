@@ -32,7 +32,7 @@ Auf demselben Bildschirm kannst du auch
 [Playlist neu ordnen](/de/reorder) arbeitet mit einer Datei, ohne Dienst und ohne Anmeldung:
 
 1. **Hole dir die Playlist als Datei.** Trackhop exportiert jede Playlist des Dienstes
-   ([Export a playlist to CSV or M3U](export-playlist-csv), auf Englisch); ein Exportify-CSV, eine
+   ([Eine Playlist als CSV oder M3U exportieren](playlist-als-csv-exportieren)); ein Exportify-CSV, eine
    M3U- oder XSPF-Datei, eine iTunes- oder Apple-Music-Mediathek und ein rekordbox-Export lassen sich
    ebenfalls öffnen.
 2. **Ziehe die Datei** auf die Seite.
@@ -73,4 +73,4 @@ Behalten.
 Eine Playlist-Datei kann die **Quelle** eines Syncs sein: *Werkzeuge → Datei-Playlists → Datei
 importieren*, dann macht *An einen Dienst senden* daraus eine Playlist bei jedem Dienst, auf den
 Trackhop schreiben kann. Schritt für Schritt in
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (auf Englisch).
+[Eine Playlist als CSV oder M3U exportieren](playlist-als-csv-exportieren#and-back-in).

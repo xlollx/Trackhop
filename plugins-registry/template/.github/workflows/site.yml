@@ -1,0 +1,33 @@
+# Builds the plugin and puts it on GitHub Pages at every push. In the repository: Settings, Pages, Source: GitHub Actions.
+name: Site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Songs that change by themselves? Build every day:
+  # schedule:
+  #   - cron: '37 5 * * *'
+permissions: {}
+concurrency:
+  group: pages
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write # puts the files on GitHub Pages
+      id-token: write # proves to Pages which workflow this is
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 build.py
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

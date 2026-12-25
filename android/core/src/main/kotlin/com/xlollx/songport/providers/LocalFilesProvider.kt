@@ -227,6 +227,14 @@ object LocalFilesProvider : MusicProvider {
         return candidate
     }
 
+    /** The same for [tracks] of [library], whose songs may come with their video on YouTube: kept as a sync keeps what it found. */
+    fun importTracks(ctx: Env, name: String, library: com.xlollx.songport.sync.ItunesLibrary, tracks: List<Track>): String {
+        val file = importTracks(ctx, name, tracks)
+        val known = library.videos
+        if (known.isNotEmpty()) ctx.store.putMatches(tracks.mapNotNull { t -> known[t.id]?.let { com.xlollx.songport.data.FileStore.cacheKey(serviceId, t.id, "youtube") to it } }.toMap(), auto = true)
+        return file
+    }
+
     enum class Export(val mime: String, val extension: String) {
         CSV("text/csv", "csv"),
         M3U("audio/x-mpegurl", "m3u8"),
@@ -245,10 +253,11 @@ object LocalFilesProvider : MusicProvider {
         /**
          * Il testo del file in questo formato; [name] serve ai formati che hanno un titolo. [link] is each
          * track's page on its service (#150), written by CSV, JSPF, XSPF and Soundiiz JSON so songs with the
-         * same title and artist can be told apart; without it the text is as before.
+         * same title and artist can be told apart; without it the text is as before. [from]: the service the tracks are
+         * read from, for the exact ids of the CSV ([CsvCodec.encode]).
          */
-        fun encode(name: String, tracks: List<Track>, link: (Track) -> String? = { null }): String = when (this) {
-            CSV -> CsvCodec.encode(tracks, link)
+        fun encode(name: String, tracks: List<Track>, link: (Track) -> String? = { null }, from: String? = null): String = when (this) {
+            CSV -> CsvCodec.encode(tracks, link, from)
             M3U -> PlaylistFiles.toM3u(tracks)
             JSPF -> PlaylistFiles.toJspf(name, tracks, link)
             XSPF -> PlaylistFiles.toXspf(name, tracks, link)
@@ -275,13 +284,13 @@ object LocalFilesProvider : MusicProvider {
     /**
      * The text of [tracks] as [format], with the feeds an OPML file needs looked up first (see
      * [com.xlollx.songport.sync.Podcasts.withFeeds]); [onProgress] gets the lookups done and to do.
-     * Answers the text and how many shows are written without a feed. [link] as in [Export.encode].
+     * Answers the text and how many shows are written without a feed. [link] and [from] as in [Export.encode].
      */
     suspend fun encodeLooked(
         ctx: Env, format: Export, name: String, tracks: List<Track>,
-        link: (Track) -> String? = { null }, onProgress: (Int, Int) -> Unit = { _, _ -> },
+        link: (Track) -> String? = { null }, from: String? = null, onProgress: (Int, Int) -> Unit = { _, _ -> },
     ): Pair<String, Int> {
-        if (format != Export.OPML) return format.encode(name, tracks, link) to 0
+        if (format != Export.OPML) return format.encode(name, tracks, link, from) to 0
         val shows = com.xlollx.songport.sync.Podcasts.withFeeds(ctx, tracks, onProgress)
         return format.encode(name, shows) to shows.count { it.feedUrl.isNullOrBlank() }
     }
@@ -316,6 +325,9 @@ object LocalFilesProvider : MusicProvider {
     /** The stamp, and the number a second version written in the same minute takes ("… (2026-11-11 19.41) (2)"). */
     private val STAMP_TAIL = Regex(""" \((\d{4}-\d{2}-\d{2} \d{2}\.\d{2})\)(?: \((\d+)\))?$""")
     private val COPY_TAIL = Regex(""" \(\d+\)$""")
+
+    /** The playlist [id] is a dated backup, not a list the user keeps. */
+    fun isBackup(id: String): Boolean = STAMP_TAIL.containsMatchIn(id)
 
     fun entries(ctx: Env): List<Entry> =
         dir(ctx).listFiles { f -> f.extension == "csv" }.orEmpty().map { f ->
@@ -356,6 +368,17 @@ object LocalFilesProvider : MusicProvider {
         write(file(ctx, id), text)
         versions.drop(KEEP_VERSIONS - 1).filter { it.id !in protectedIds }.forEach { file(ctx, it.id).delete() }
         return BackupOutcome.WRITTEN
+    }
+
+    /** The dated backups of one service playlist, by the name [writeBackup] gave them, with their songs. Reads only its own files. */
+    fun versionsOf(ctx: Env, service: String, playlistName: String): List<Pair<Long, List<Track>>> {
+        val base = CsvCodec.safeName("$service - $playlistName")
+        return dir(ctx).listFiles { f -> f.extension == "csv" && f.name.startsWith(base) }.orEmpty().mapNotNull { f ->
+            val tail = STAMP_TAIL.find(f.nameWithoutExtension) ?: return@mapNotNull null
+            if (STAMP_TAIL.replace(f.nameWithoutExtension, "") != base) return@mapNotNull null
+            val at = runCatching { stamp().parse(tail.groupValues[1])?.time }.getOrNull() ?: return@mapNotNull null
+            at + (tail.groupValues[2].toIntOrNull() ?: 1) - 1 to CsvCodec.parse(read(f))
+        }
     }
 
     /** Ids of the file playlists some sync reads or writes: retention leaves them alone. */

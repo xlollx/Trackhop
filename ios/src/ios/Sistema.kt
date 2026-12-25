@@ -15,7 +15,10 @@ import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.languageCode
 import platform.Foundation.timeIntervalSince1970
 
-internal fun phoneLocale(): java.util.Locale = NSLocale.currentLocale.let { java.util.Locale(it.languageCode, it.countryCode.orEmpty()) }
+/** "iOS", its version ("26.5"), the kind of processor. */
+internal fun device(): Triple<String, String, String> =
+    Triple("iOS", platform.Foundation.NSProcessInfo.processInfo.operatingSystemVersionString.removePrefix("Version ").substringBefore(' '), "arm64")
+internal fun phoneLocale(): java.util.Locale = NSLocale.currentLocale.let { java.util.Locale(it.languageCode, it.countryCode.orEmpty(), it.objectForKey(platform.Foundation.NSLocaleScriptCode) as? String ?: "") }
 
 /** When a file changed last, in ms; 0 when there is none. */
 internal fun changedAt(path: String): Long =

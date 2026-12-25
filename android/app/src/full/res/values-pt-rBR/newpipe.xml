@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="newpipe_title">Playlists para o NewPipe</string>
+    <string name="newpipe_row">Adicionadas a uma cópia do seu backup do NewPipe</string>
+    <string name="newpipe_intro">O NewPipe só recebe playlists de um backup, e importá-lo substitui tudo o que ele tem. Por isso o Trackhop adiciona as suas a uma cópia do seu próprio backup: inscrições, histórico e playlists continuam nele. O arquivo escolhido é apenas lido.</string>
+    <string name="newpipe_steps">1. No NewPipe: Configurações, Backup e restauração, Exportar banco de dados.\n2. Aqui: escolha esse arquivo e as playlists e salve o novo arquivo.\n3. No NewPipe: Importar banco de dados, com o novo arquivo. Não é preciso importar as configurações.\nO que você fizer no NewPipe entre 1 e 3 se perde.</string>
+    <string name="newpipe_choose">Escolher o backup (.zip)</string>
+    <string name="newpipe_has">Playlists no seu backup: %1$d</string>
+    <string name="newpipe_playlists">Playlists para adicionar</string>
+    <string name="newpipe_no_youtube">O NewPipe toca do YouTube e nenhuma conta do YouTube está conectada: só entram as músicas que o Trackhop já encontrou lá. Conecte uma para procurar as outras.</string>
+    <string name="newpipe_make">Criar o novo arquivo</string>
+    <string name="newpipe_progress">%1$s: %2$d de %3$d</string>
+    <string name="newpipe_added">%1$s, músicas: %2$d</string>
+    <string name="newpipe_left">De fora, não encontradas no YouTube: %1$d</string>
+    <string name="newpipe_stopped">O YouTube parou de responder (%1$s). As músicas ainda não procuradas também ficaram de fora.</string>
+    <string name="newpipe_none">Nenhuma destas músicas foi encontrada no YouTube, então não há arquivo para salvar.</string>
+    <string name="newpipe_save">Salvar o novo arquivo</string>
+    <string name="newpipe_saved">Salvo. No NewPipe: Importar banco de dados e este arquivo.</string>
+    <string name="newpipe_same">Esse é o seu próprio backup, que nunca é sobrescrito. Escolha outro nome.</string>
+    <string name="newpipe_error_not_backup">Isto não é um backup do NewPipe. Escolha o .zip criado por Exportar banco de dados.</string>
+    <string name="newpipe_error_damaged">Este backup está danificado ou incompleto. Exporte-o de novo do NewPipe.</string>
+    <string name="newpipe_error_large">Este backup é grande demais para este dispositivo.</string>
+    <string name="newpipe_error_version">O Trackhop ainda não conhece esta versão do backup do NewPipe e não criou nenhum arquivo.</string>
+    <string name="newpipe_keep">Guarde o seu próprio backup. Se algo não ficar como esperado, importe-o de novo e o NewPipe volta a ser como era.</string>
+    <string name="newpipe_backups">Vindo de outro app? O backup dele também funciona aqui: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic e NewPipe. Você escolhe as playlists; o arquivo só é lido.</string>
+</resources>

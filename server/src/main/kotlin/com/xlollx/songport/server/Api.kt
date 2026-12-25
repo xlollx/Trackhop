@@ -118,6 +118,32 @@ object Api {
         if (events != null) env.keyValues(KV)["events"] = EVENTS.filter { it in events }.joinToString(",")
     }
 
+    // ------------------------------------------------------------------ in the encrypted backup
+
+    /** The webhook and, with [token], the token: hashed as it is kept, so nobody reads it in the file, and whoever has it goes on using it. */
+    fun forBackup(env: ServerEnv, token: Boolean): Map<String, String>? {
+        val kv = env.keyValues(KV)
+        val names = (if (webhook(env).isEmpty()) emptyList() else WEBHOOK) + (if (token && enabled(env)) TOKEN else emptyList())
+        return names.mapNotNull { k -> kv[k]?.let { k to it } }.toMap().ifEmpty { null }
+    }
+
+    private val WEBHOOK = listOf("webhook", "secret", "events")
+    private val TOKEN = listOf("token", "scopes")
+
+    /** What of [s] is here with another value, as people read it. */
+    fun conflicts(env: ServerEnv, s: Map<String, String>?): List<String> = parts(s).filter { (keys, _) -> held(env, keys) && env.keyValues(KV)[keys[0]] != s!![keys[0]] }.map { it.second }
+
+    /** Puts [s] in, what is here already only when [replace]; [refused] says no to a webhook. How many came in, and the names of those kept. */
+    fun restore(env: ServerEnv, s: Map<String, String>?, replace: Boolean, refused: (String) -> Boolean): Pair<Int, List<String>> {
+        val kept = conflicts(env, s).filter { !replace }
+        val taken = parts(s).filter { (keys, name) -> name !in kept && !(keys === WEBHOOK && refused(s!!.getValue("webhook"))) }
+        taken.forEach { (keys, _) -> keys.forEach { k -> env.keyValues(KV)[k] = s!![k] ?: if (k == "events") DEFAULT_EVENTS.joinToString(",") else "" } }
+        return taken.size to kept
+    }
+
+    private fun held(env: ServerEnv, keys: List<String>) = !env.keyValues(KV)[keys[0]].isNullOrEmpty()
+    private fun parts(s: Map<String, String>?) = listOf(WEBHOOK to "Webhook", TOKEN to "API token").filter { (keys, _) -> !s?.get(keys[0]).isNullOrEmpty() }
+
     fun hasSecret(env: ServerEnv) = !env.keyValues(KV)["secret"].isNullOrEmpty()
 
     /** What the webhook is told about: every event a receiver can ask for, and the two it gets unless it asks otherwise. */
@@ -163,6 +189,8 @@ object Api {
         put("archive", j.archive)
         // Copies the source's star ratings (an iTunes library's, kept in a playlist file) to the target.
         put("copyCover", j.copyCover)
+        // The user's own files in a Spotify playlist are looked for on the other service too (a pair's first half says it for both).
+        put("ownFiles", com.xlollx.songport.sync.OwnFiles.on(env.store, j))
         put("copyRatings", j.copyRatings)
         // With copyRatings: a song nobody rated takes the stars iTunes derived from its album (#80).
         put("copyComputedRatings", j.copyComputedRatings)
@@ -525,6 +553,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     when {
         rest == listOf("status") && method == "GET" -> json(200, buildJsonObject {
             put("version", version)
+            // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles).
+            put("features", buildJsonArray { add("ownFiles") })
             put("syncs", jobs.size)
             put("running", buildJsonArray { running.keys.forEach { add(it) } })
             put("lastRun", jobs.maxOfOrNull { it.lastRunEpoch } ?: 0)
@@ -581,7 +611,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         rest == listOf("metrics") && method == "GET" -> send(ex, 200, Api.metrics(env, running.keys), "text/plain; version=0.0.4")
         rest == listOf("config") && method == "GET" -> {
             ex.responseHeaders.add("Content-Disposition", "attachment; filename=\"${com.xlollx.songport.data.ConfigBackup.fileName()}\"")
-            send(ex, 200, Notify.intoBackup(env, com.xlollx.songport.data.ConfigBackup.export(env, "$productName $version (API)", history = query["history"] == "true")), "application/json")
+            sendFile(ex, SetUpFile.plain(env, "$productName $version (API)", history = query["history"] == "true"), "application/json; charset=utf-8")
         }
         rest == listOf("backup") && method == "GET" -> json(200, buildJsonObject {
             put("running", Tasks.running(Backups.TITLE))
@@ -611,6 +641,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
             json(202, buildJsonObject { put("started", started.size) })
         }
         rest == listOf("syncs", "stop-all") && method == "POST" -> json(200, buildJsonObject { put("stopped", runner.stopAll()) })
+        rest == listOf("syncs", "pause-all") && method == "POST" -> json(200, buildJsonObject { put("paused", runner.pauseAll()) })
+        rest == listOf("syncs", "resume-all") && method == "POST" -> json(200, buildJsonObject { put("resumed", runner.resumeAll()) })
         rest.size >= 2 && rest[0] == "syncs" -> {
             val job = env.store.job(rest[1]) ?: return error(404, "No sync with that id.")
             when {
@@ -618,6 +650,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     // ?fresh=check looks the source up now; otherwise a check starts in the background.
                     if (query["fresh"] == "check" && FreshnessServer.worthChecking(job)) kotlinx.coroutines.runBlocking { FreshnessServer.checkNow(env, job) } else FreshnessServer.refresh(env, listOf(job))
                     Api.job(env, job, job.id in running).forEach { (k, v) -> put(k, v) }
+                    // The target's songs it holds for the user's own files: a phone that takes the sync back holds them too.
+                    com.xlollx.songport.sync.OwnFiles.held(env.store, job.id).takeIf { it.isNotEmpty() }?.let { ids -> put("ownFilesHeld", buildJsonArray { ids.forEach { add(it) } }) }
                     put("runs", JsonArray(env.store.data.reports.filter { it.jobId == job.id }.take(20).map { Api.run(it, tracks = false) }))
                 })
                 rest.size == 3 && (rest[2] == "enable" || rest[2] == "disable") && method == "POST" -> {
@@ -690,7 +724,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     .getOrElse { return error(400, "The file did not arrive whole: try again.") }
                 if (copied > budget) return error(413, "This file is too big for the space left here.")
                 if (LibraryUploads.isLibrary(tmp)) {
-                    val lib = runCatching { LibraryUploads.readLibrary(tmp) }.getOrElse { return error(400, it.message ?: "Could not read the library.") }
+                    val lib = runCatching { LibraryUploads.readLibrary(tmp, env.text("liked_songs")) }.getOrElse { return error(400, it.message ?: "Could not read the library.") }
                     // ?playlists=A,B picks by name; ?whole=true adds the library as one file; neither: all of the person's own playlists.
                     // ?genre=…&year=1990-1999&rating=4&mostPlayed=100&playedAtLeast=10&addedMonths=12&artist=…&bpm=120-130 (#92) make one playlist
                     // of the songs that pass (&name= names it, &preview=true only counts): given alone, they add that playlist and no other.

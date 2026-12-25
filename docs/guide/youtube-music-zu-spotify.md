@@ -10,7 +10,7 @@ questions:
   - q: "Brauche ich Spotify Premium?"
     a: "In der Android-App nicht: Von GitHub oder F-Droid funktioniert sie ohne Weiteres mit einem kostenlosen Konto, von Google Play oder AppGallery zusammen mit der kostenlosen App Trackhop Bridge. Desktop und Docker brauchen einen eigenen Spotify-Entwicklerschlüssel, den Spotify nur Premium-Konten gibt."
   - q: "Werden meine „Mag ich“-Songs von YouTube Music zu Lieblingssongs bei Spotify?"
-    a: "Ja, die Songs, die du bei YouTube Music mit „Mag ich“ markiert hast, kommen zu deinen Lieblingssongs bei Spotify. Videos, die du auf YouTube mit „Mag ich“ markiert hast und die nicht in dieser Liste stehen, werden nicht kopiert."
+    a: "Ja, wenn Lieblingssongs sowohl Quelle als auch Ziel ist: Die Songs, die du bei YouTube Music mit „Mag ich“ markiert hast, kommen zu deinen Lieblingssongs bei Spotify. In der Android-App wählt „Viele Playlists übertragen“ dieses Ziel von selbst, außer du hast dafür schon einen Sync zu Spotify: Der behält sein Ziel. Videos, die du auf YouTube mit „Mag ich“ markiert hast und die nicht in dieser Liste stehen, werden nicht kopiert."
   - q: "Warum sind manche Songs nicht bei Spotify angekommen?"
     a: "Meist, weil Spotify sie nicht hat: Ein Konzertmitschnitt, ein Cover, ein Remix oder ein Fan-Upload existiert oft nur auf YouTube. Trackhop listet sie nach dem Lauf auf, mit Vorschlägen, wenn es welche hat. Hat Spotify nur eine andere Version eines Songs, kann Trackhop diese hinzufügen. Treffer, bei denen Trackhop nicht sicher ist, stehen unter „Prüfen“."
 ---
@@ -47,15 +47,22 @@ Mit einem Google-Schlüssel liest Trackhop deine **Playlists und Lieblingssongs*
 3. Öffne *Werkzeuge → Viele Playlists übertragen*, mit YouTube Music auf der einen und Spotify auf der anderen Seite.
    Hake die gewünschten Playlists an und oben in der Liste *Lieblingssongs*, *Gespeicherte Alben* und *Gefolgte
    Künstler*.
-4. Starte. Die Playlists werden nacheinander kopiert, jede in eine neue Spotify-Playlist mit demselben Namen. Gibt es für eine Playlist schon einen Sync zwischen den beiden Diensten, läuft dieser noch einmal, mit seinen Einstellungen.
-   Lieblingssongs, Alben und Künstler kommen an ihren Platz in deiner Spotify-Bibliothek.
-5. Tippe danach auf **Prüfen**: Dort stehen, mit Vorschlägen, die Songs, die Spotify nicht hat oder bei denen Trackhop
-   nicht sicher war. Deine Wahl wird gemerkt.
+4. Starte. Die Playlists werden nacheinander kopiert, jede in eine neue Spotify-Playlist mit demselben Namen.
+   Lieblingssongs, Alben und Künstler kommen an ihren Platz in deiner Spotify-Bibliothek. Gibt es für etwas
+   schon einen Sync zu Spotify, läuft dieser noch einmal, mit seinen Einstellungen und seinem Ziel: Gehen deine
+   Lieblingssongs schon in eine gewöhnliche Playlist, bleibt es dabei.
+5. Öffne die **Prüfung** (tippe auf der Karte des Syncs auf den Status, zum Beispiel *Nicht gefunden: 3*, in
+   Desktop und Docker auf den Link *Review*). Dort stehen, mit Vorschlägen, die Songs, die Spotify nicht hat
+   oder bei denen Trackhop nicht sicher war. Deine Wahl wird gemerkt.
 
-*Viele Playlists übertragen* gibt es in der Android-App. In Desktop und Docker, deren Oberfläche englisch ist, öffnest du
-YouTube Music unter *Playlists*, hakst die Playlists an, wählst bei *Copy the ticked playlists to* Spotify aus und klickst auf *Copy*; Lieblingssongs, Alben und
-Künstler brauchen je einen eigenen Sync. Auch für eine einzelne Playlist legst du einen Sync an: *Neuer Sync*, YouTube Music als Quelle, Spotify als Ziel und eine neue Playlist. Die **Vorschau** zeigt, was
-hinzugefügt wird, bevor etwas geschrieben wird.
+*Viele Playlists übertragen* gibt es in der Android-App. In Desktop und Docker, deren Oberfläche englisch ist,
+öffnest du YouTube Music unter *Playlists*, hakst die Playlists an, wählst bei *Copy the ticked playlists to*
+Spotify, hakst *Keep them in sync (daily)* an, wenn es weiterlaufen soll, und klickst auf *Copy*: Die Kopie
+startet sofort, ohne Vorschau. Lieblingssongs, Alben und Künstler brauchen dort je einen eigenen Sync: Wähle in
+*New sync* auf beiden Seiten denselben Eintrag (*Liked songs*, *Saved albums* oder *Followed artists*), denn das
+Formular schlägt eine neue Playlist vor. Auch für eine einzelne Playlist legst du einen Sync an: *Neuer Sync*
+(in Desktop und Docker *New sync*), YouTube Music als Quelle, Spotify als Ziel und eine neue Playlist. Die
+**Vorschau** zeigt, was hinzugefügt wird, bevor etwas geschrieben wird.
 
 Hat dir jemand den Link zu einer YouTube-Playlist geschickt, musst du sie nicht erst speichern: siehe
 [YouTube to Spotify](youtube-to-spotify) (auf Englisch).

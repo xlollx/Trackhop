@@ -137,9 +137,11 @@ class WebTest {
         File(data, "csv/mine.csv").writeText("title,artist\nSong,Someone\n")
         // A playlist id that walks out of the CSV folder, on either side.
         val out = post("/syncs", "src=csv&dst=csv&srcPlaylist=mine&dstPlaylist=..%2F..%2Fescape&schedule=MANUAL", *origin)
-        assertTrue(out.headers().firstValue("Location").orElse(""), out.headers().firstValue("Location").orElse("").contains("err="))
+        assertEquals(400, out.statusCode())
+        assertTrue(out.body(), out.body().contains("Pick a playlist.") && !out.body().contains("escape") && out.body().contains("""value="mine" selected"""))
         val inside = post("/syncs", "src=csv&dst=csv&srcPlaylist=..%2Fsecret&schedule=MANUAL", *origin)
-        assertTrue(inside.headers().firstValue("Location").orElse("").contains("err="))
+        assertEquals(400, inside.statusCode())
+        assertTrue(inside.body(), inside.body().contains("Pick a playlist.") && !inside.body().contains("secret"))
         assertTrue(get("/").body().contains("No syncs yet."))
         // The listed one, to a new playlist: created.
         val ok = post("/syncs", "src=csv&dst=csv&srcPlaylist=mine&dstPlaylist=&name=Mine&schedule=MANUAL", *origin)
@@ -738,7 +740,8 @@ class WebTest {
         val form = get("/syncs/new?src=csv&srcPlaylist=Road+trip").body()
         assertTrue(form, form.contains("""<option value="csv" selected>"""))
         assertTrue(form, form.contains("""name="srcPlaylist" value="Road trip""""))
-        assertTrue(form, !Regex("""<select name="dst">.*?value="csv"""", RegexOption.DOT_MATCHES_ALL).containsMatchIn(form.substringAfter("""<select name="dst">""").substringBefore("</select>").let { """<select name="dst">$it""" }))
+        val into = Regex("""<select [^>]*name="dst"[^>]*>(.*?)</select>""", RegexOption.DOT_MATCHES_ALL).find(form)!!.groupValues[1]
+        assertFalse(into, "value=\"csv\"" in into)
     }
 
     // #138: File playlists imported from Tools work without File added to the services, so the new-sync
@@ -811,6 +814,15 @@ class WebTest {
         assertEquals(com.xlollx.songport.model.Schedule.WEEKLY, env.store.data.settings.backupSchedule)
         assertEquals("the file and the set-up", 2, Backups.copyToFolder(env))
         assertTrue(File(folder, "Dup.csv").exists())
+        // The old copies there: kept for ever until asked otherwise, then only Trackhop's own, but for the newest of each playlist.
+        val song = "title,artist,album,duration_ms,isrc\r\nA,B,,,\r\n"
+        for (day in listOf("2020-01-01", "2020-01-02")) File(folder, "Navidrome - Rock ($day 08.00).csv").writeText(song)
+        File(folder, "Mine (2020-01-01 08.00).csv").writeText(song)
+        assertTrue(get("/tools/backup").body().contains("<option value=\"0\" selected>"))
+        assertEquals(0, Backups.deleteOld(env))
+        assertEquals(303, post("/tools/backup", "action=settings&schedule=WEEKLY&keep=90&folder=${java.net.URLEncoder.encode(folder.path, "UTF-8")}", *origin).statusCode())
+        assertEquals(1, Backups.deleteOld(env))
+        assertEquals(listOf("Mine (2020-01-01 08.00).csv", "Navidrome - Rock (2020-01-02 08.00).csv"), folder.list()!!.filter { "2020" in it }.sorted())
         assertEquals(200, get("/tools/unplayable").statusCode())
         // MusicBrainz tags: listed among the tools; without a personal server connected it says so.
         assertTrue(get("/tools").body().contains("/tools/mbtags"))
@@ -1129,9 +1141,18 @@ class WebTest {
         val form = get("/syncs/new?src=csv&dst=csv").body()
         assertTrue(form, form.contains("name=\"twoWay\"") && form.contains("name=\"twoWayRemovals\""))
         // Not towards a playlist still to be made.
-        val refused = post("/syncs", "src=csv&dst=csv&srcPlaylist=One&dstPlaylist=&every=1440&changes=add&twoWay=on", *origin)
-        assertTrue(refused.headers().firstValue("Location").orElse("").contains("err="))
+        val refused = post("/syncs", "src=csv&dst=csv&srcPlaylist=Two&dstPlaylist=&name=A+%3Cb%3E+pair&every=60&at=07%3A30&day=2&day=5&changes=mirror&follows=on&twoWay=on&twoWayRemovals=on", *origin)
+        assertEquals(400, refused.statusCode())
         assertTrue(env.store.data.jobs.isEmpty())
+        // Refused, and the form comes back as it was sent: nothing has to be chosen twice.
+        val again = refused.body()
+        assertTrue(again, again.contains("""<div class="card err">"""))
+        for (kept in listOf("""value="Two" selected""", """name="name" value="A &lt;b&gt; pair"""", """<option value="60" selected>""", """name="at" value="07:30"""",
+            """name="day" value="2" checked""", """name="day" value="5" checked""", """value="mirror" checked""", """name="follows" checked""", """name="twoWay" checked""", """name="twoWayRemovals" checked"""))
+            assertTrue("$kept\n$again", again.contains(kept))
+        assertFalse(again, again.contains("""name="day" value="3" checked""") || again.contains("""value="One" selected"""))
+        // The page asked for by itself is as empty as before.
+        assertFalse(get("/syncs/new?src=csv&dst=csv").body().let { it.contains("""name="twoWay" checked""") || it.contains("card err") })
         val made = post("/syncs", "src=csv&dst=csv&srcPlaylist=One&dstPlaylist=Two&name=Pair&every=1440&at=07%3A30&changes=add&twoWay=on&twoWayRemovals=on", *origin)
         assertEquals(303, made.statusCode())
         val main = env.store.data.jobs.first { it.name == "Pair" }

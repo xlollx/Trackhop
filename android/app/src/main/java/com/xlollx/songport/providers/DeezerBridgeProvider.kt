@@ -115,9 +115,11 @@ class DeezerBridgeProvider(override val slot: String = "") : MusicProvider, WebA
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = withContext(Dispatchers.IO) {
         val out = ArrayList<Track>()
+        val same = BridgePlugin.OneListing()
         var offset: Int? = 0
         while (offset != null) {
-            val b = call(ctx, "deezer.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh()))
+            val b = call(ctx, "deezer.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh() && !same.restarted))
+            if (same.changed(offset!!, b)) { out.clear(); offset = 0; continue }
             if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = BridgePlugin.likedCount(b)
             out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
             offset = if (b.containsKey("next")) b.getInt("next") else null
@@ -188,6 +190,7 @@ class DeezerBridgeProvider(override val slot: String = "") : MusicProvider, WebA
 
     /** Entries go by a lasting id (or the track's own): one read a few minutes ago names the same entry, or none. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     /** By track id, like the official route: every copy of a track leaves the playlist. */
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {

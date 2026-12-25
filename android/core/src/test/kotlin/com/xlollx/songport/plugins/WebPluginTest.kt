@@ -203,6 +203,9 @@ class WebPluginTest {
         val r = p.resolve("http://music.example.org/p/9#x")
         assertEquals("9", (r as PluginResolved.OfTrack).track.id)
         assertEquals("""{"url":"https://music.example.org/p/9"}""", requests.single().body.readUtf8())
+        // What follows the "?" goes too, whoever shared the link in it: the consent sheet says "each one whole" (plugins24_cap_links).
+        p.resolve("https://music.example.org/p/9?si=9f8e7d&utm_source=mario")
+        assertEquals("""{"url":"https://music.example.org/p/9?si=9f8e7d&utm_source=mario"}""", requests.last().body.readUtf8())
         answers["resolve"] = json("""{"playlist": {"id": "p", "name": "P"}, "tracks": [{"id": "1", "title": "t", "artists": []}]}""")
         assertEquals(1, (p.resolve("https://music.example.org/p/1") as PluginResolved.OfPlaylist).page.tracks.size)
     }

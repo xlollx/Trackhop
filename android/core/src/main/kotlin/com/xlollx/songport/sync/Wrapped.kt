@@ -111,6 +111,8 @@ object Wrapped {
          * [services]; "" = made from the playlists (every Wrapped made before listening was read).
          */
         val period: String = "",
+        /** The day the plays are counted from, where they are the difference between two copies of a server's counts ([Listening.Report.since]); "" otherwise. */
+        val since: String = "",
         /** The plays in the period, when the service counts them (0: not said). */
         val plays: Int = 0,
         /** The songs played most, up to [TOP_TRACKS], in a Wrapped of listening. */
@@ -363,7 +365,7 @@ object Wrapped {
             oldest = dated.minByOrNull { it.track.year }?.let(::song),
             services = listOf(source),
             covers = covers(plays.map { it.cover }),
-            period = period.key, plays = r.totalPlays, playsExact = r.playsExact && r.totalPlays > 0, countsExact = r.countsExact,
+            period = period.key, since = r.since, plays = r.totalPlays, playsExact = r.playsExact && r.totalPlays > 0, countsExact = r.countsExact,
             topTracks = plays.take(TOP_TRACKS).map(::song),
             discovery = Listening.discovery(r),
             discoveries = Listening.discoveries(r),

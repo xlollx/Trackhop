@@ -286,8 +286,16 @@ class AppleMusicContractTest : ContractTest() {
     }
 
     @Test fun noSubscriptionIsSaidPlainly() = runBlocking {
-        json("""{"errors":[{"id":"X","title":"Forbidden","detail":"Forbidden","status":"403","code":"40300"}]}""", 403)
-        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_subscription_needed(Apple Music,Forbidden)", e.message) }
+        val detail = "User's subscription tier does not have access to privilege: CloudLibrary"
+        json("""{"errors":[{"id":"X","title":"Bad Request","detail":"$detail","status":"400","code":"40000"}]}""", 400)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_subscription_needed(Apple Music,$detail)", e.message) }
+    }
+
+    /** Apple's 403 is about the user's token, expired or revoked: signing in again comes first, the subscription after. */
+    @Test fun aRefusedUserTokenIsNotAMissingSubscription() = runBlocking {
+        json("""{"errors":[{"id":"X","title":"Forbidden","detail":"Invalid authentication","status":"403","code":"40300"}]}""", 403)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_signin_refused(Apple Music,Invalid authentication)", e.message) }
+        assertTrue(am.isConnected(env))
     }
 
     /** Regression: a non-JSON error page ends as a clear Apple Music error, not a JSON parser crash. */

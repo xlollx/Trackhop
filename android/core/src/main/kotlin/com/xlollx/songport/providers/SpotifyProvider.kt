@@ -22,6 +22,8 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.OwnFile
+import com.xlollx.songport.sync.OwnFiles
 import kotlinx.serialization.json.JsonElement
 
 /**
@@ -102,7 +104,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
      * exactly that long instead of giving up.
      */
     protected fun rateLimited(ctx: Env, resp: HttpResponse): String {
-        val secs = resp.header("Retry-After")?.trim()?.toLongOrNull()
+        val secs = resp.retryAfterSeconds()
         val human = when {
             secs == null -> ctx.text("in_a_few_minutes")
             secs < 90 -> "$secs s"
@@ -200,9 +202,11 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         // Liked songs: the total Spotify counts, and the entries left out as unreadable (see likedCount).
         var total: Int? = null
         val skipped = ArrayList<Track>()
+        val files = ArrayList<OwnFile>()
         var url: String? = if (liked) "$API/me/tracks?limit=50" else itemsUrl(playlistId, 0)
         while (url != null) {
             val j = itemsPage(ctx, url)
+            files += ownFilesOf(j, out.size)
             out += entriesOf(j)
             if (liked) {
                 if (total == null) total = j["total"].int
@@ -211,7 +215,27 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
             url = j["next"].str
         }
         if (liked) likedRead = total?.let { LikedCount(it, skipped) }
+        ownFiles[playlistId] = files
         return out
+    }
+
+    /** The user's own files of each playlist, as its last listing gave them ([tracks]). */
+    private val ownFiles = java.util.concurrent.ConcurrentHashMap<String, List<OwnFile>>()
+
+    override fun ownFiles(playlistId: String): List<OwnFile> = ownFiles[playlistId].orEmpty()
+
+    /** The user's own files on a page (`is_local`), after the [listed] tracks of the pages before it. */
+    private fun ownFilesOf(j: JsonElement, listed: Int): List<OwnFile> {
+        var before = listed
+        return j["items"].arr.mapNotNull { item ->
+            val t = item["item"].takeUnless { it.isNullish } ?: item["track"]
+            if (t.isNullish) return@mapNotNull null
+            if (t["is_local"].bool != true) { if (t["id"].str != null) before++; return@mapNotNull null }
+            OwnFiles.track(
+                t["uri"].str.orEmpty(), t["name"].str, t["artists"].arr.mapNotNull { it["name"].str }, t["album"]["name"].str,
+                t["duration_ms"].long ?: 0, Durations.parseInstant(item["added_at"].str),
+            )?.let { OwnFile(it, before) }
+        }
     }
 
     /** What the last listing of Liked songs counted ([tracks]); null before one, or when Spotify gave no total. */
@@ -231,7 +255,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         // Migrazione Spotify di febbraio/marzo 2026: /tracks e' stato tolto alle app in Development Mode
         // (risponde 403) e sostituito da /items, con "track" rinominato in "item" nella risposta.
         "$API/playlists/$playlistId/items?limit=100" + (if (offset > 0) "&offset=$offset" else "") + "&fields=" +
-            Http.enc("next,total,items(item(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name))," +
+            Http.enc("next,total,items(added_at,added_by(id),item(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name))," +
                 "track(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name)))")
 
     /**
@@ -269,7 +293,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     private fun entriesOf(j: JsonElement): List<Track> = j["items"].arr.mapNotNull { item ->
         val t = item["item"].takeUnless { it.isNullish } ?: item["track"]
         if (t.isNullish || t["is_local"].bool == true || t["id"].str == null) null
-        else toTrack(t).copy(addedAt = Durations.parseInstant(item["added_at"].str))
+        else toTrack(t).copy(addedAt = Durations.parseInstant(item["added_at"].str), addedBy = item["added_by"]["id"].str.orEmpty())
     }
 
     /** A playlist's entries by offset, the last pages first: the tracks a sync just added are there. */
@@ -283,8 +307,10 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
 
     /** Removal goes by uri: an entry read a while ago names the track, whichever copy. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     override val detectsUnplayable: Boolean get() = true
+    override fun listsUnplayable(playlistId: String): Boolean = false
 
     /**
      * Read with the user's market: Spotify then says of each entry whether it plays (`is_playable`,
@@ -608,6 +634,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         val ids = tracks.map { it.id }
         when (playlistId) {
             MusicProvider.LIKED_ID -> return library(ctx, "PUT", "track", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/tracks", jsonObj("ids" to it)) } }
@@ -628,6 +655,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     private fun uriOf(t: Track): String? = t.uri ?: t.id.takeIf { SPOTIFY_ID.matches(it) }?.let { "spotify:track:$it" }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         val ids = tracks.map { it.id }
         when (playlistId) {
             MusicProvider.LIKED_ID -> return library(ctx, "DELETE", "track", ids) { ids.chunked(50).forEach { api(ctx, "DELETE", "$API/me/tracks", jsonObj("ids" to it)) } }

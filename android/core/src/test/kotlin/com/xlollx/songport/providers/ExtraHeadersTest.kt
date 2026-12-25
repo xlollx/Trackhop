@@ -65,6 +65,22 @@ class ExtraHeadersTest {
         assertTrue(SubsonicProvider().offersExtraHeaders && JellyfinProvider().offersExtraHeaders && EmbyProvider().offersExtraHeaders && PlexProvider().offersExtraHeaders)
     }
 
+    @Test fun plexsOwnSignInTakesThemFromTheFirstRequest() = runBlocking {
+        val env = ContractEnv()
+        val p = PlexProvider()
+        val picked = PlexSignIn.Server("Home", "m1", true, "tok", listOf(PlexSignIn.Connection(base, true, false)))
+        repeat(3) { server.enqueue(MockResponse().setBody("""{"MediaContainer":{"machineIdentifier":"m1"}}""").setHeader("Content-Type", "application/json")) }
+        p.loginWithServer(env, picked, "account", cf)
+        val first = server.takeRequest()
+        assertEquals("abc123.access", first.getHeader("CF-Access-Client-Id"))
+        assertEquals("tok", first.getHeader("X-Plex-Token"))
+        assertEquals(listOf("CF-Access-Client-Id", "CF-Access-Client-Secret"), p.extraHeaderNames(env))
+        // Signed in to again without a word about them: the account keeps them.
+        while (server.takeRequest(50, java.util.concurrent.TimeUnit.MILLISECONDS) != null) Unit
+        p.loginWithServer(env, picked, "account")
+        assertEquals("s3cr3t-value-0042", server.takeRequest().getHeader("CF-Access-Client-Secret"))
+    }
+
     @Test fun theHeadersGoWithEveryRequestToThatServerOnly() = runBlocking {
         val env = ContractEnv()
         val p = SubsonicProvider()

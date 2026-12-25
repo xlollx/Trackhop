@@ -92,6 +92,7 @@ import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.sync.SearchText
 
 // The playlist picker: one field on the page (the playlist's picture, its name, where it lives and
 // how long it is, "Change") that opens a sheet with the services as a strip of marks and the
@@ -326,6 +327,8 @@ internal fun ColumnScope.PlaylistRows(
     var query by rememberSaveable(provider?.id) { mutableStateOf("") }
     val shown = if (showLibrary) library else playlists
     val q = query.trim()
+    // Accents, width and the two kana do not count (SearchText).
+    val found = remember(items, showLibrary, q) { SearchText.filter(shown, q) { it.name } }
     // The search has its place while the list loads too, so the rows do not start lower once it is there.
     val showSearch = other == null && error == null && (items == null || items.size > 6)
     // The choice keeps its place while another service's list loads, if the one before had it.
@@ -410,7 +413,6 @@ internal fun ColumnScope.PlaylistRows(
             }
             items == null -> items(8, key = { "skeleton:$it" }) { SkeletonPlaylistRow() }
             else -> {
-                val found = if (q.isEmpty()) shown else shown.filter { it.name.contains(q, ignoreCase = true) }
                 val recent = if (q.isEmpty() && !showLibrary && shown.size >= 8) recentIds.mapNotNull { id -> shown.firstOrNull { it.id == id } }.distinctBy { it.id }.take(3) else emptyList()
                 if (recent.isNotEmpty()) {
                     item("recent-title") { PickerSectionTitle(stringResource(R.string.picker_recent), Modifier.animateItem(fadeInSpec = fade, placementSpec = null, fadeOutSpec = null)) }

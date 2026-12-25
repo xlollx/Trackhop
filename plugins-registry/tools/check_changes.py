@@ -8,6 +8,8 @@
   (--owner, set by the workflow).
 - What a plugin's users agreed to (its address, its key's header, that it is official, the links it is
   sent) is printed old and new when it changes, and only the owner may change it: the apps ask each user again.
+- A pull request of anybody else that adds or changes a plugin changes nothing but plugins/ and README.md: what
+  checks it would come from it too.
 - off.json (plugins built into Trackhop that are switched off) is the owner's.
 - A plugin that gains "play": true is printed for the maintainer, who decides on each.
 
@@ -62,11 +64,21 @@ def changes(base):
     return out
 
 
-def check(base, owner, read_old=None, read_new=None, listed=None):
+def besides(base):
+    """What the last commit changes since [base] that a plugin's pull request has no reason to change."""
+    return [p for p in git('diff', '--name-only', '--no-renames', '-z', base, 'HEAD').split('\0')
+            if p and p != 'README.md' and not p.startswith('plugins/')]
+
+
+def check(base, owner, read_old=None, read_new=None, listed=None, others=None):
     read_old = read_old or (lambda p: git('show', '%s:%s' % (base, p)))
     read_new = read_new or (lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read())
     problems, notes = [], []
-    for status, path in (listed if listed is not None else changes(base)):
+    if listed is None:
+        listed, others = changes(base), besides(base)
+    if others and not owner and any(path.startswith('plugins/') for _, path in listed):
+        problems.append('a pull request with a plugin changes only plugins/ and README.md. Another one for: %s' % ', '.join(others[:20]))
+    for status, path in listed:
         if path == 'off.json':
             (notes if owner else problems).append('off.json: switches off plugins built into Trackhop, for the repository owner only')
             continue

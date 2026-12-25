@@ -32,7 +32,7 @@ Android 8.0 oder neuer.
 
 Für eigene Server (Navidrome/Subsonic, Jellyfin, Emby, Plex) brauchst du nur die Serveradresse und deine Anmeldedaten.
 Bei **Jellyfin** kannst du dich auch mit **Quick Connect** anmelden: Gib die Serveradresse ein und bestätige den Code dann auf einem Gerät, auf dem du bereits angemeldet bist (kein Passwort nötig, funktioniert daher auch mit Single Sign-On).
-Wenn **Ampache** als Subsonic-Server verbunden ist, ist das Passwort nicht dein Kontopasswort: siehe [Fehlerbehebung](troubleshooting#personal-servers).
+Wenn **Ampache** als Subsonic-Server verbunden ist, ist das Passwort nicht dein Kontopasswort: siehe [Fehlerbehebung](fehlerbehebung#personal-servers).
 Für Dateien brauchst du nichts weiter.
 
 Nach dem Verbinden prüft *⋮ → Verbindung testen* beim Konto die Anmeldung, Playlists und Suche in einem Durchgang.
@@ -68,7 +68,7 @@ Trackhop ist auch mit nur einem Dienst nützlich. Ist einer verbunden, zeigt der
 
 Ein Sync zwischen zwei Playlists desselben Kontos übernimmt die Titel der Quelle direkt, ohne Suche. Eine kleine Karte *Ideen* bleibt im Tab „Syncs“ sichtbar, solange du nur einen Dienst und wenige Syncs hast; schließe sie mit ×.
 
-Spotify erlaubt der offiziellen Verbindung (deinem eigenen Entwicklerschlüssel) nicht, die Playlists zu lesen, die Spotify selbst erstellt (Dein Mix der Woche, Release Radar, Daylist): Sie wirken leer oder fehlen. Das ist eine Regel von Spotify, kein Fehler; der schnelle Weg liest sie. Siehe [Fehlerbehebung](troubleshooting#spotify).
+Spotify erlaubt der offiziellen Verbindung (deinem eigenen Entwicklerschlüssel) nicht, die Playlists zu lesen, die Spotify selbst erstellt (Dein Mix der Woche, Release Radar, Daylist): Sie wirken leer oder fehlen. Das ist eine Regel von Spotify, kein Fehler; der schnelle Weg liest sie. Siehe [Fehlerbehebung](fehlerbehebung#spotify).
 
 [Alle Anleitungen](./)
 

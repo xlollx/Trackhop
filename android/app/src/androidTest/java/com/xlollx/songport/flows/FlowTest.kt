@@ -99,10 +99,18 @@ abstract class FlowTest {
         FakeWorld.install()
         File(app.filesDir, "csv").deleteRecursively()
         com.xlollx.songport.ai.AiClient.clear(app)
+        // The support sheet's state lives in the process too: a test that opened it and ended would leave it over the next one.
+        instr.runOnMainSync { com.xlollx.songport.ui.SupportChooser.open = false }
         // The poster's choices (QR, layout, art) start from their defaults in every test.
         app.getSharedPreferences("poster", Context.MODE_PRIVATE).edit().clear().commit()
         // A key begun in the test before and never saved.
         com.xlollx.songport.ui.KeyProgressStore.of(app).let { kept -> kept.state.value.keys.toList().forEach(kept::clear) }
+        // Nor what an earlier test left to say about its playlists; the offer to be told is answered, but where GoneSongsFlowTest asks for it.
+        com.xlollx.songport.platform.AndroidEnv.of(app).let { env ->
+            com.xlollx.songport.sync.PlaylistNotices.entries(env).forEach { com.xlollx.songport.sync.PlaylistNotices.remove(env, it.id) }
+            env.keyValues("song_answers").clear()
+            com.xlollx.songport.sync.PlaylistCheck.decline(env)
+        }
         store.update { StoreData(settings = baseSettings()) }
         store.flush()
     }

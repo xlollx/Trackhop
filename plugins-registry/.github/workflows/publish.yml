@@ -1,66 +1,136 @@
-# Publishes index.json, index-play.json and their signatures on GitHub Pages.
-# Needs the repository secret REGISTRY_SIGNING_KEY (an Ed25519 private key, PEM; see README) and
-# Pages set to "GitHub Actions" in the repository settings.
+# Publishes the plugin list on GitHub Pages (index.json, index-play.json and their signatures) and the files of
+# the plugins hosted here.
+# While the repository is private or Pages is off, only the first job runs: nothing is built, signed or red.
 name: Publish
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Signed again every week, with nothing changed too: the apps say so when their list is over 30 days old.
-  # (GitHub stops the schedule after 60 days without a commit here, and writes to the owner.)
+  # Signed again every week, with nothing changed too: Trackhop says so when its list is over 30 days old.
+  # (GitHub stops the schedule after 60 days without activity here, and writes to the owner.)
   schedule:
     - cron: '23 4 * * 1'
-permissions:
-  contents: read
+permissions: {}
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      pages: ${{ steps.look.outputs.pages }}
+    steps:
+      - name: Is there a public site to publish to?
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pages=$(gh api "repos/$GITHUB_REPOSITORY" --jq '(.private | not) and .has_pages')
+          echo "pages=$pages" >> "$GITHUB_OUTPUT"
+          [ "$pages" = true ] || echo "The repository is private or Pages is off: nothing published." >> "$GITHUB_STEP_SUMMARY"
+
   build:
+    needs: ready
+    if: needs.ready.outputs.pages == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install "jsonschema>=4.18,<5"
-      - name: Build
-        # "generated" is the time of this run: the apps refuse a file older than the one they have, or
-        # dated more than a day ahead, and say when it is old.
-        run: python -I tools/build_index.py --out dist
+      - name: Tools
+        run: pip install --require-hashes -r tools/requirements.txt
+      # What the Data workflow made: a branch nothing protects, so hosted.py trusts nothing in it. Without it, that
+      # step says what is missing.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        continue-on-error: true
+        with:
+          ref: data
+          path: data
+          persist-credentials: false
+      - name: Plugins hosted here
+        run: python -I tools/hosted.py --data data --out dist
+      # Last, and only to stop here when a manifest is wrong: the lists that get signed are made in the job "sign".
+      - name: Every manifest, checked
+        run: python -I tools/build_index.py --out lists
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hosted
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  # The only job that sees the key. It signs only the two lists it makes itself from this commit of main, with
+  # Python's standard library: nothing is installed here, and nothing from the job before is signed. The key is in the
+  # environment of one step, which runs openssl alone.
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    # In the repository's settings: only main may use it (docs/security-model.md).
+    environment: signing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: hosted
+          path: hosted
+      - name: The files of the plugins hosted here, in their own folder
+        run: |
+          rm -rf dist
+          mkdir dist
+          cp -R --no-dereference hosted/data dist/data
+      - name: The lists
+        # "generated" is the time of this run: Trackhop refuses a file older than the one it has, or dated more
+        # than a day ahead, and says when it is old.
+        run: python3 -I tools/build_index.py --checked --out dist
       - name: Sign
         env:
           REGISTRY_SIGNING_KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
+          # The public half, as Trackhop has it (PluginRegistry.KEYS). A list signed with another key would be refused by every Trackhop.
+          REGISTRY_PUBLIC_KEY: oa+cvRqAV0bToaNAhpnTjxnErga1DcXZXoH3yBBi2EQ=
         run: |
           set -euo pipefail
           umask 077
           key="$RUNNER_TEMP/registry-key.pem"
           trap 'rm -f "$key" "$RUNNER_TEMP/registry-pub.pem" "$RUNNER_TEMP/sig.bin"' EXIT
-          [ -n "$REGISTRY_SIGNING_KEY" ] || { echo "The secret REGISTRY_SIGNING_KEY is missing"; exit 1; }
+          [ -n "$REGISTRY_SIGNING_KEY" ] || { echo "::error::The secret REGISTRY_SIGNING_KEY is missing"; exit 1; }
           printf '%s\n' "$REGISTRY_SIGNING_KEY" > "$key"
           openssl pkey -in "$key" -pubout -out "$RUNNER_TEMP/registry-pub.pem"
+          public=$(openssl pkey -pubin -in "$RUNNER_TEMP/registry-pub.pem" -outform DER | tail -c 32 | base64)
+          [ "$public" = "$REGISTRY_PUBLIC_KEY" ] || { echo "::error::REGISTRY_SIGNING_KEY is not the key Trackhop knows"; exit 1; }
           for f in index.json index-play.json; do
             openssl pkeyutl -sign -inkey "$key" -rawin -in "dist/$f" | base64 -w0 > "dist/$f.sig"
             base64 -d "dist/$f.sig" > "$RUNNER_TEMP/sig.bin"
             openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/registry-pub.pem" -rawin -in "dist/$f" -sigfile "$RUNNER_TEMP/sig.bin"
           done
-          echo "Public key (must be in PluginRegistry.KEYS):"
-          openssl pkey -pubin -in "$RUNNER_TEMP/registry-pub.pem" -outform DER | tail -c 32 | base64
-      - uses: actions/upload-pages-artifact@v4
+          chmod -R a+rX dist
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
+
   deploy:
-    needs: build
+    needs: sign
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      pages: write
-      id-token: write
+      pages: write # puts the files on GitHub Pages
+      id-token: write # proves to Pages which workflow this is
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

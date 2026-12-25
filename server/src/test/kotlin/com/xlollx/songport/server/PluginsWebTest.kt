@@ -51,6 +51,7 @@ class PluginsWebTest {
 
     @Before fun start() {
         showPlugins(true)
+        noPluginList()
         val data = tmp.newFolder("data")
         installServerConnectors()
         env = ServerEnv(data, Strings(emptyMap()), "https://songport.example.org")
@@ -230,7 +231,10 @@ class PluginsWebTest {
         assertEquals("never more than it declares", listOf("playlists", "write"), off["allowed"]!!.jsonArray.map { it.jsonPrimitive.content })
         assertEquals(200, api("DELETE", "plugins/org.example.home").first)
         assertTrue(api("GET", "plugins").second["installed"]!!.jsonArray.isEmpty())
-        assertFalse(File(env.dataDir, "plugins/installed.json").readText().contains("org.example.home"))
+        // Its id, name and address stay (of the last 50 removed), for the log still says them: a report sent from now on hides them (AddedPlugins).
+        val kept = Json.parseToJsonElement(File(env.dataDir, "plugins/installed.json").readText()).jsonObject
+        assertTrue(kept.toString(), kept["plugins"]!!.jsonArray.isEmpty())
+        assertEquals(kept.toString(), setOf("id", "name", "base"), kept["gone"]!!.jsonArray.single().jsonObject.keys)
         assertEquals(404, api("DELETE", "plugins/org.example.home").first)
     }
 
@@ -272,6 +276,8 @@ class PluginsWebTest {
             val until = System.currentTimeMillis() + 20_000
             while (looked.get() == 0 && System.currentTimeMillis() < until) Thread.sleep(50)
             assertTrue("this test would not notice it", looked.get() > 0)
+            while ("xlollx.github.io" !in asked && System.currentTimeMillis() < until) Thread.sleep(50)
+            assertTrue("nor a request to the list", "xlollx.github.io" in asked)
         } finally { Http.onRequest = before; web.stop(0) }
     }
 
@@ -303,6 +309,70 @@ class PluginsWebTest {
         assertTrue("the syncs' page still opens", page("/").contains("At home"))
     }
 
+    /** What a report on GitHub, the API's and Trackhop Community's say of a plugin added by its address: that it is one. The log itself, the admin's, says which. */
+    @Test fun noReportNamesAPluginAddedByItsAddress() {
+        Log.reset()
+        val own = manifest.replace("org.example.home", "com.mariorossi.lists").replace("Home music", "Mario's lists").replace("""{"selfHosted": true}""", """{"base": "https://plugin.mariorossi.it/v1"}""")
+        val m = (com.xlollx.songport.plugins.PluginManifests.parse(own) as com.xlollx.songport.plugins.PluginManifests.Parsed.Ok).manifest
+        ServerPlugins.store(env).install(com.xlollx.songport.plugins.PluginInstaller.Candidate(m, m.web.base, false), setOf(com.xlollx.songport.plugins.Capability.PLAYLISTS), "k3y")
+        val said = "Mario's lists: not on the internet: plugin.mariorossi.it resolves to a private or local address"
+        env.log("Plugins", "plugin com.mariorossi.lists playlist failed (ADDRESS) 3 ms")
+        env.log("engine", "Jazz: $said")
+        env.store.update { d ->
+            d.copy(
+                jobs = listOf(com.xlollx.songport.model.SyncJob("j", "Lists", com.xlollx.songport.model.PlaylistRef("plugin.com.mariorossi.lists", "a", "A"), com.xlollx.songport.model.PlaylistRef("csv", "b", "B"))),
+                reports = listOf(com.xlollx.songport.model.SyncReport("r", "j", "Lists", System.currentTimeMillis() - 1000, 10, error = said)),
+            )
+        }
+        val github = Issues.github
+        // Nothing is searched on GitHub: nobody answers there.
+        Issues.github = "http://127.0.0.1:9"
+        try {
+            val texts = listOf(false, true).flatMap { names ->
+                listOf(api("GET", "diagnostics?names=$names").second.toString(), api("POST", "report", """{"names": $names}""").second.toString())
+            } + listOf(false, true).map { com.xlollx.songport.community.ReportText.Choice(hideNames = it) }.map { c ->
+                com.xlollx.songport.community.ReportText.build(env, com.xlollx.songport.community.ReportText.Source("2.6.0", "Trackhop 2.6.0", "docker", "Linux", { Log.recent() }), c).text
+            } + java.net.URLDecoder.decode(Web(env, Runner(env), Auth(env), "sekret", "test").issueUrl(), "UTF-8")
+            texts.forEach { t ->
+                assertTrue(t, "playlist failed (ADDRESS) 3 ms" in t)
+                assertFalse(t, t.contains("mario", ignoreCase = true))
+            }
+        } finally { Issues.github = github }
+        assertTrue("the log says which", Log.recent().any { "com.mariorossi.lists" in it })
+    }
+
+    /**
+     * The log as it is, which names the plugins, is the admin's page and call alone: no file the server gives, and no other code of it,
+     * has its lines but through what cleans them. A new reader of the log stops here, to be looked at.
+     */
+    @Test fun theRawLogIsInNoFileAndNoReport() {
+        Log.reset()
+        val lines = listOf("plugin com.mariorossi.lists playlist failed (ADDRESS) 3 ms", "Jazz: Mario's lists: HTTP 500")
+        lines.forEach { env.log("engine", it) }
+        // As it is with the plugin here: what was removed since is known too.
+        val own = manifest.replace("org.example.home", "com.mariorossi.lists").replace("Home music", "Mario's lists").replace("""{"selfHosted": true}""", """{"base": "https://plugin.mariorossi.it/v1"}""")
+        val m = (com.xlollx.songport.plugins.PluginManifests.parse(own) as com.xlollx.songport.plugins.PluginManifests.Parsed.Ok).manifest
+        ServerPlugins.store(env).run { install(com.xlollx.songport.plugins.PluginInstaller.Candidate(m, m.web.base, false), setOf(com.xlollx.songport.plugins.Capability.PLAYLISTS), "k3y"); remove(m.id) }
+        assertTrue("the admin's", lines.all { l -> Log.recent().any { l in it } && l in text("log") })
+        DeviceLogs.save(env, "phone-1", "Pixel", "manual", "a line of a phone's log")
+        val files = listOf("tools/config?download=1", "tools/config?download=1&history=1").associateWith { client.send(HttpRequest.newBuilder(URI("$base/$it")).header("Authorization", basic).build(), HttpResponse.BodyHandlers.ofString()).body() } +
+            listOf("config", "config?history=true", "status", "stats", "device-logs", "diagnostics?names=true", "diagnostics").associateWith(::text) +
+            mapOf("encrypted" to com.xlollx.songport.data.EncryptedBackup.unwrap(FullBackupServer.export(env, "test", true, "a password".toCharArray()).first.readText(), "a password".toCharArray()).plain)
+        files.forEach { (which, text) ->
+            assertTrue(which, text.length > 1)
+            assertFalse("$which\n$text", text.contains("mario", ignoreCase = true) || "HTTP 500" in text && "diagnostics" !in which)
+        }
+        val read = Regex("""\bLog\.(?:recent|since)\(|songport\.log""")
+        val pages = File("src/main/kotlin/com/xlollx/songport/server")
+        val readers = pages.listFiles { f -> f.extension == "kt" }!!.filter { f -> f.name != "Log.kt" && f.readLines().any { l -> read.containsMatchIn(l) } }
+        // Diagnostics and CommunityWeb clean; Web has the page and issueUrl, which cleans; ApiMore the admin's call; DataReset knows only the file's name.
+        assertEquals(setOf("ApiMore.kt", "CommunityWeb.kt", "DataReset.kt", "Diagnostics.kt", "Web.kt"), readers.map { it.name }.toSet())
+        assertEquals("the page and the GitHub report", 2, Regex("""\bLog\.recent\(""").findAll(File(pages, "Web.kt").readText()).count())
+    }
+
+    private fun text(path: String): String =
+        client.send(HttpRequest.newBuilder(URI("$base/api/v1/$path")).header("Authorization", "Bearer $token").build(), HttpResponse.BodyHandlers.ofString()).let { assertEquals(path, 200, it.statusCode()); it.body() }
+
     /** The set-up's file through the API: the plugin without its key; brought in where it is not, turned off as one added by its address is. */
     @Test fun aSetUpFileCarriesThePlugins() {
         val t = api("POST", "plugins/find", """{"address": "$pluginBase/manifest.json"}""").second.s("token")!!
@@ -318,6 +388,28 @@ class PluginsWebTest {
         assertEquals("false", p.s("enabled"))
         assertEquals("true", p.s("keyMissing"))
         assertEquals(pluginBase, p.s("address"))
+        // On only after its sheet, by the API, the page and the command line.
+        assertEquals("true true", "${p.s("restored")} ${p.s("wasOn")}")
+        val (no, why) = api("POST", "plugins/org.example.home", """{"enabled": true, "allow": ["playlists", "write"]}""")
+        assertEquals(409, no)
+        assertTrue(why.toString(), why.toString().contains("POST /plugins/find"))
+        assertEquals("nothing else changed either", setOf("playlists"), ServerPlugins.store(env).get("org.example.home")!!.granted)
+        fun page(path: String, form: String? = null) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", basic).header("Origin", base).header("Content-Type", "application/x-www-form-urlencoded")
+            .method(if (form == null) "GET" else "POST", form?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString())
+        val offered = page("/settings/plugins").body()
+        assertTrue(offered, offered.substringAfter("From your backup").substringBefore("</ul>").let { "in use where the backup was made" in it && "Home music" in it && "See what it may do" in it })
+        page("/settings/plugins", "action=toggle&id=org.example.home&on=1")
+        assertFalse(ServerPlugins.store(env).get("org.example.home")!!.enabled)
+        val sheet = page("/settings/plugins", "action=find&address=org.example.home").headers().firstValue("Location").get()
+        val shown = page(sheet).body()
+        assertTrue(shown, "Allow Home music?" in shown && """value="playlists" checked""" in shown && """value="search" checked""" !in shown && """value="write" checked""" !in shown)
+        val out = ByteArrayOutputStream()
+        assertEquals(0, Cli.run(listOf("--url", base, "--token", token, "plugins"), emptyMap(), PrintStream(out), PrintStream(out)) { tmp.root })
+        assertTrue(out.toString(), out.toString().contains("from a backup, in use there: trackhop plugins add org.example.home"))
+        page("/settings/plugins", "action=allow&token=${sheet.substringAfter("consent=")}&cap=playlists&key=k3y")
+        val on = api("GET", "plugins").second["installed"]!!.jsonArray.single().jsonObject
+        assertEquals("true false false", "${on.s("enabled")} ${on.s("restored")} ${on.s("keyMissing")}")
+        assertFalse(page("/settings/plugins").body().contains("From your backup"))
     }
 
     /** An update that moves a plugin: old and new address on the page, in the API and on the command line, and the key stays behind. */
@@ -412,7 +504,7 @@ class PluginsWebTest {
         assertTrue(sheet.contains("Allow Home music?"))
         assertTrue("unlisted is said", sheet.contains("Not in the Trackhop plugin list"))
         assertTrue("unofficial is said", sheet.contains("Made for the tests."))
-        assertTrue("whose links it is sent", sheet.contains("Open links of: open.example.com, *.example.org (only those are sent to it)"))
+        assertTrue("whose links it is sent", sheet.contains("Open links of: open.example.com, *.example.org (only those are sent to it, each one whole, as you paste it)"))
         assertTrue("all that a search sends", sheet.contains("length and ISRC code"))
         val t = consent.substringAfter("consent=")
         val done = post("action" to "allow", "token" to t, "cap" to "playlists", "key" to "k3y")

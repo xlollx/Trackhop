@@ -40,8 +40,8 @@ account, in Europa, sul suo player precedente: con quelli album salvati e artist
    appartiene il tuo account e accedi sulla pagina di Amazon.
 2. *Strumenti → Trasferisci molte playlist*: Spotify da una parte, Amazon Music dall'altra. Spunta le playlist e,
    se li vuoi, *Album salvati* e *Artisti seguiti*.
-3. Avvia, poi apri la **revisione**: lì trovi, con dei suggerimenti, quello che Amazon Music non ha e quello su
-   cui Trackhop non era sicuro.
+3. Avvia, poi apri la **revisione** (tocca lo stato sulla scheda della sync, per esempio *Non trovati: 3*): lì
+   trovi, con dei suggerimenti, quello che Amazon Music non ha e quello su cui Trackhop non era sicuro.
 
 ## Copiare i brani preferiti
 
@@ -70,6 +70,6 @@ Spotify arriva da solo su Amazon Music.
 ## Al contrario
 
 Tutto questo funziona anche da Amazon Music a Spotify: vedi
-[Amazon Music to Spotify](amazon-music-to-spotify) (in inglese).
+[Da Amazon Music a Spotify](trasferire-playlist-amazon-music-spotify).
 
 [Trasferire playlist tra tutti i servizi](trasferire-playlist) · [Primi passi](iniziare) · [Tutte le pagine della guida](./)

@@ -38,14 +38,34 @@ class HttpClient private constructor(private val b: Builder) {
         internal var connect: Duration? = null; internal var redirects = false
         fun connectTimeout(d: Duration): Builder { connect = d; return this }
         fun followRedirects(r: Redirect): Builder { redirects = r != Redirect.NEVER; return this }
+        fun proxy(p: java.net.Proxy): Builder = this
         fun build() = HttpClient(this)
+        companion object { val NO_PROXY = java.net.Proxy.NO_PROXY }
     }
     fun <T> send(r: HttpRequest, how: HttpResponse.BodyHandler<T>): HttpResponse<T> {
         val ms = java.util.concurrent.TimeUnit.MILLISECONDS
         val c = okhttp3.OkHttpClient.Builder().followRedirects(b.redirects).followSslRedirects(b.redirects).connectTimeout(b.connect?.toMillis() ?: 10_000, ms).readTimeout(r.wait?.toMillis() ?: 30_000, ms).callTimeout(r.wait?.toMillis() ?: 0, ms).build()
         return c.newCall(r.whole).execute().use { a -> HttpResponse(a.code, how.of(a.body?.bytes() ?: ByteArray(0)), HttpHeaders(a.headers)) }
     }
+    /** Only for a browser on the same computer, which an iPhone has not. */
+    fun newWebSocketBuilder() = WebSocket.Builder()
     /** On a thread of its own; nobody here waits for the answer. */
     fun <T> sendAsync(r: HttpRequest, how: HttpResponse.BodyHandler<T>) = java.util.concurrent.CompletableFuture.supplyAsync { send(r, how) }
     companion object { fun newBuilder() = Builder(); fun newHttpClient() = Builder().build() }
+}
+interface WebSocket {
+    fun request(n: Long)
+    fun sendText(text: CharSequence, last: Boolean): java.util.concurrent.CompletableFuture<WebSocket>
+    fun sendClose(code: Int, why: String): java.util.concurrent.CompletableFuture<WebSocket>
+    fun abort()
+    interface Listener {
+        fun onText(ws: WebSocket, data: CharSequence, last: Boolean): java.util.concurrent.CompletionStage<*>?
+        fun onClose(ws: WebSocket, statusCode: Int, reason: String): java.util.concurrent.CompletionStage<*>?
+        fun onError(ws: WebSocket, error: Throwable)
+    }
+    class Builder internal constructor() {
+        fun connectTimeout(d: Duration): Builder = this
+        fun buildAsync(to: URI, listener: Listener): java.util.concurrent.CompletableFuture<WebSocket> = throw java.io.IOException("no web sockets on an iPhone")
+    }
+    companion object { const val NORMAL_CLOSURE = 1000 }
 }

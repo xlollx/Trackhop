@@ -1,0 +1,8 @@
+// The virtual display's keyboard (BrowserAgent): an American one without the hundred multimedia keys of the
+// usual set, whose places are for the letters it has not: the display gives each a key when it is first typed.
+xkb_keymap {
+  xkb_keycodes { include "evdev+aliases(qwerty)" };
+  xkb_types { include "complete" };
+  xkb_compat { include "complete" };
+  xkb_symbols { include "pc+us" };
+};

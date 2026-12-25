@@ -25,6 +25,9 @@ import java.util.concurrent.TimeUnit
 class HttpResponse(val code: Int, val body: String, val headers: Headers, val url: String? = null) {
     val ok: Boolean get() = code in 200..299
     fun header(name: String): String? = headers[name]
+
+    /** The pause the service asks for in Retry-After, in seconds: it may be a number or the date it ends. Null when it says none. */
+    fun retryAfterSeconds(now: Long = System.currentTimeMillis()): Long? = ShopPacer.retryAfterMs(header("Retry-After"), now)?.let { (it + 999) / 1000 }
 }
 
 /** Client HTTP condiviso. Gestisce da solo i 429 (rate limit) con attesa e ripetizione. */
@@ -317,7 +320,7 @@ object Http {
                 // caller gets the 429 at once, with Retry-After, and says so instead of showing a
                 // spinner for minutes; the sync engine waits on its own terms, visibly.
                 // Retry-After, or the window's reset of services that pace by window (ListenBrainz).
-                val asked = (out.header("Retry-After") ?: out.header("X-RateLimit-Reset-In"))?.trim()?.toLongOrNull()
+                val asked = out.retryAfterSeconds() ?: out.header("X-RateLimit-Reset-In")?.trim()?.toLongOrNull()
                 if (asked != null && asked > MAX_SILENT_WAIT_S) return out
                 pause((asked?.coerceAtLeast(1) ?: (2L * (attempt + 1))) * 1000)
                 continue

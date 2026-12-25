@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews the pull requests into main. Its word helps the maintainer; it does not approve anything.
+language: en-US
+early_access: false
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches: [main]
+  path_filters:
+    - "!tests/fixtures/signed/**"
+    - "!tools/requirements.txt"
+    - "!**/*.svg"
+    - "!**/*.png"
+    - "!LICENSE"
+  path_instructions:
+    - path: "plugins/*.json"
+      instructions: >-
+        A plugin's manifest, shown to users before they allow it. Check that the name, the description and the
+        notice say plainly what the plugin does and promise nothing else; that "official": true is only for a service's
+        official, documented interface or public data whose terms allow it; that the address, the source
+        and the home page belong to the same author; that a changed file has a higher version. Point
+        out any change of web.base, auth, official, play or urlPatterns: only the owner merges those. The demo
+        and the fixtures are not real plugins.
+    - path: "generators/**"
+      instructions: >-
+        Scripts that build a plugin's JSON files from an outside source, run by a scheduled workflow. Standard library only. Flag: a source that fails,
+        or answers less than usual, leading to an empty or shorter playlist instead of the last good files staying; ids that change from one run to the next; requests
+        without a timeout, a size limit, a pause or a user agent; data from a source used as a path; a source or
+        field whose terms are not in docs/sources.md.
+    - path: "tools/**"
+      instructions: >-
+        The checks decide what gets signed and published to every Trackhop. The rules of validate.py are also in the app
+        and must not drift: flag a rule loosened, or one added without a fixture in tests/fixtures. What a plugin answers is
+        untrusted wherever it is printed or written.
+    - path: ".github/workflows/**"
+      instructions: >-
+        Flag: permissions wider than needed or not set on each job; pull_request_target; a secret in a job that checks out
+        code or runs on a pull request; a ${{ }} expression with outside text (title, branch, author, issue) inside a run
+        script; an action not made by GitHub or not pinned to a full commit with its version in a comment; a missing timeout;
+        checkout without persist-credentials: false.
+    - path: "**/*.md"
+      instructions: >-
+        Plain, short English for readers who may not be native speakers. Flag a promise the tools or
+        Trackhop do not keep.
+chat:
+  auto_reply: true

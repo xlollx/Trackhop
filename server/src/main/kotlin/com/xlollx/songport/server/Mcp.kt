@@ -117,6 +117,7 @@ object Mcp {
         Param("artist_names_differ", "boolean", "true: the artists' names can be written differently.", required = false),
         Param("keep_order", "boolean", "true: the destination keeps the source's order.", required = false),
         Param("copy_cover", "boolean", "false: the source's cover does not go to the destination.", required = false),
+        Param("own_files", "boolean", "true: the user's own audio files in a Spotify playlist (local files) are looked for on the other service too, by title, artist and album (false, the default: left out).", required = false),
         Param("copy_ratings", "boolean", "true: copy the source's star ratings, to a destination that takes them.", required = false),
         Param("copy_computed_ratings", "boolean", "true: also the stars iTunes derived from the album.", required = false),
         Param("blocklist", "string", "This sync and the blocklist: follow (as the settings say), always or never.", required = false),
@@ -219,6 +220,12 @@ object Mcp {
             listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false) { a -> Call("multi", listOf("stop", a.text("multi"))) },
         Tool("pause_sync", "Pause a running sync", "Pauses a sync that is running now.", listOf(SYNC), readOnly = false) { a -> Call("pause", listOf(a.text("sync"))) },
         Tool("resume_sync", "Resume a paused sync", "Resumes a paused sync.", listOf(SYNC), readOnly = false) { a -> Call("resume", listOf(a.text("sync"))) },
+        Tool("pause_multi_sync", "Pause a running multi sync", "Pauses the whole run of a multi sync: the playlists at work wait at their next step, and the ones that come after start paused.",
+            listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false) { a -> Call("multi", listOf("pause", a.text("multi"))) },
+        Tool("resume_multi_sync", "Resume a paused multi sync", "Lets a paused multi sync go on, whole.",
+            listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false) { a -> Call("multi", listOf("resume", a.text("multi"))) },
+        Tool("pause_all_syncs", "Pause all syncs", "Pauses every sync that is running or waiting for its place. A sync its schedule starts later is not held.", emptyList(), readOnly = false) { Call("pause", all = true) },
+        Tool("resume_all_syncs", "Resume all syncs", "Lets every paused sync go on.", emptyList(), readOnly = false) { Call("resume", all = true) },
         Tool("preview_sync", "Preview a sync", "What a run of the sync would add, remove, not find and want checked now, without changing anything.",
             listOf(SYNC), readOnly = true) { a -> Call("preview", listOf(a.text("sync"))) },
         Tool("list_runs", "List runs", "The runs, newest first: every sync's, or one's.",
@@ -281,6 +288,8 @@ object Mcp {
             ), readOnly = false) { a ->
             Call("wanted", listOf("lidarr-send"), values = a.values("sync"), flags = setOfNotNull("dry-run".takeIf { a.flag("dryRun") || a.flag("dry_run") }, "research".takeIf { a.flag("research") }))
         },
+        Tool("rescan_my_server", "Read my server's library again", "For the songs the user ticked as got in Missing on my server: their own server (Navidrome and the other Subsonic servers, Jellyfin, Emby, Plex) is asked to read its files again, then the syncs that missed those songs run and complete their playlists. Runs in the background; nothing is downloaded.",
+            emptyList(), readOnly = false) { _ -> Call("wanted", listOf("rescan")) },
         Tool("find_concerts", "Concerts of a playlist's artists", "The upcoming concerts of the artists of a playlist in one country: date, city, venue and a link, from Ticketmaster and MusicBrainz, plus search links for the artists with no date found. Looked up only now (cached a day); can take a minute. Show the attribution line with the dates.",
             listOf(SERVICE, PLAYLIST, Param("country", "string", "Two-letter country code, e.g. IT or US (default: the server's).", required = false)), readOnly = true) { a ->
             Call("concerts", listOf(a.text("service"), a.text("playlist")), values = a.values("country"))
@@ -321,7 +330,7 @@ object Mcp {
                 SYNC.copy(required = false, description = "Only this sync (its name or id)."),
             ), readOnly = true) { a -> Call("statistics", values = a.values("days", "sync")) },
         Tool("get_settings", "Read the settings", "The settings Trackhop's page offers.", emptyList(), readOnly = true) { Call("settings") },
-        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), updatesCheck (true, false), lidarrUrl (the address of the user's own Lidarr; changing it removes the saved API key), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key saved on the page).",
+        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, backupKeepDays (days the copies there are kept; 0 for ever), wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), updatesCheck (true, false), lidarrUrl (the address of the user's own Lidarr; changing it removes the saved API key), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key saved on the page).",
             listOf(Param("key", "string", "The setting's name."), Param("value", "string", "Its new value.")), readOnly = false) { a ->
             // Lidarr's API key is a secret the user types on the page (or the command line): it never goes through an assistant.
             if (a.text("key").equals("lidarrApiKey", ignoreCase = true)) throw Cli.Failure(2, "The Lidarr API key is not set through an assistant: the user saves it on the Trackhop page (Tools > Missing on my server > Send to Lidarr) or with \"trackhop settings set lidarrApiKey ...\".")
@@ -357,7 +366,7 @@ object Mcp {
     ) + SWITCHES.mapNotNull { k -> (this[k] as? JsonPrimitive)?.booleanOrNull?.let { on -> (if (on) "" else "no-") + k.replace('_', '-') } }
 
     /** The yes/no arguments of a sync that the command line has as --name and --no-name. */
-    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "copy_ratings", "copy_computed_ratings")
+    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "own_files", "copy_ratings", "copy_computed_ratings")
 
     private fun JsonObject.syncMulti() = listOfNotNull(
         opt("tags")?.parts()?.takeIf { it.isNotEmpty() }?.let { "tag" to it },
@@ -456,7 +465,7 @@ object Mcp {
             "tools/list" -> reply(id, toolList(scopes))
             "tools/call" -> {
                 val name = (params["name"] as? JsonPrimitive)?.contentOrNull ?: return error(id, -32602, "Missing tool name")
-                val tool = TOOLS.firstOrNull { it.name == (McpV2.aliases[name] ?: name) } ?: return error(id, -32602, "Unknown tool: $name")
+                val tool = TOOLS.firstOrNull { it.name == name } ?: return error(id, -32602, "Unknown tool: $name")
                 if (!Scopes.allowsTool(scopes, tool.name)) return reply(id, result(false, Scopes.toolRefusal(tool.name)))
                 val args = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
                 // Whatever an argument holds, the answer is a result the assistant can read and correct: never the end of the server.

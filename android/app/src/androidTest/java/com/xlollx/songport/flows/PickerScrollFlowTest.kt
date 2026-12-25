@@ -3,8 +3,12 @@ package com.xlollx.songport.flows
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -71,6 +75,20 @@ class PickerScrollFlowTest : FlowTest() {
     private fun assertSheetStill(was: Rect, whenWhat: String) {
         val now = runCatching { title() }.getOrNull() ?: throw AssertionError("the sheet closed $whenWhat")
         assertEquals("the sheet moved $whenWhat", was, now)
+    }
+
+    /** What is typed on a keyboard without the accents, or in capitals, finds the name that has them (SearchText); the other playlists go. */
+    @Test
+    fun aNameIsFoundWithoutItsAccents() {
+        FakeWorld.playlists.getValue("spotify") += FakeWorld.FakePlaylist("amelie", "Amélie (2001)", FakeWorld.songs("spotify", 0 until 3))
+        openLongList()
+        compose.mainClock.autoAdvance = true
+        compose.onNode(hasSetTextAction() and hasText(s(R.string.unmatched_search))).performTextReplacement("AMELIE")
+        waitText("Amélie (2001)")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Mixtape 000").fetchSemanticsNodes().isEmpty() }
+        click("Amélie (2001)")
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(PICKER_LIST_TAG), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        waitText("Amélie (2001)")
     }
 
     @Test

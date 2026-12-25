@@ -6,6 +6,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.get
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.BuildDefaults
+import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.YouTubeProvider
 import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.QuotaMeter
@@ -173,7 +174,7 @@ class YouTubeContractTest : ContractTest() {
 
     @Test fun removeByPlaylistItemId() = runBlocking {
         server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(204))
-        yt.removeTracks(env, "PL1", listOf(Track(vid(0), "a", itemId = "PLI0dup"), Track(vid(1), "b")))
+        assertEquals(setOf(vid(1)), yt.removeTracksReportingKept(env, "PL1", listOf(Track(vid(0), "a", itemId = "PLI0dup"), Track(vid(1), "b"))))
         val r = next()
         assertCall(r, "DELETE", api, "/youtube/v3/playlists".replace("playlists", "playlistItems"))
         assertEquals("PLI0dup", r.query("id"))
@@ -232,6 +233,17 @@ class YouTubeContractTest : ContractTest() {
         val r = next()
         assertCall(r, "DELETE", api, "/youtube/v3/playlists")
         assertEquals("PL1", r.query("id"))
+    }
+
+    /** Liked videos that are not songs are left out, and how many is known: a list shorter than the one on YouTube is not a fault. */
+    @Test fun likedVideosThatAreNotSongsAreCounted() = runBlocking {
+        fun v(id: String, title: String, category: String, length: String) = """{"id":"$id","snippet":{"title":"$title","channelTitle":"Band - Topic","categoryId":"$category"},"contentDetails":{"duration":"$length"}}"""
+        json("""{"items":[${v("a", "Song A", "10", "PT3M")},${v("b", "How to bake bread", "26", "PT12M")}],"nextPageToken":"P2"}""")
+        json("""{"items":[${v("c", "Song C", "10", "PT4M")},${v("d", "Interview with the band", "10", "PT5M")},${v("e", "Clip", "10", "PT15S")}]}""")
+        assertEquals("nothing read yet", 0, yt.notSongs(env, MusicProvider.LIKED_ID))
+        assertEquals(listOf("a", "c"), yt.tracks(env, MusicProvider.LIKED_ID).map { it.id })
+        assertEquals(3, yt.notSongs(env, MusicProvider.LIKED_ID))
+        assertEquals("a playlist keeps no such things", 0, yt.notSongs(env, "PL1"))
     }
 
     @Test fun quotaExceededIsSaidPlainly() = runBlocking {

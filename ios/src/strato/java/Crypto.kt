@@ -7,12 +7,17 @@ class AEADBadTagException : java.security.GeneralSecurityException("bad tag")
 class NoSuchAlgorithmException(name: String) : java.security.GeneralSecurityException("$name not available")
 interface SecretKey : java.security.Key { val encoded: ByteArray }
 
-/** AES-GCM (NIST SP 800-38D), the only cipher of the engine: the blocks are the system's AES, the rest is here. The tag is 16 bytes. */
-class Cipher private constructor() {
+/**
+ * AES-GCM (NIST SP 800-38D): the blocks are the system's AES, the rest is here. The tag is 16 bytes. And the counter mode it
+ * is made of by itself ([plain]), a piece at a time.
+ */
+class Cipher private constructor(private val plain: Boolean) {
+    private var count = ByteArray(16); private var stream = ByteArray(0); private var used = 0
     private var seals = true
     private var key = ByteArray(0); private var first = ByteArray(16); private var about = ByteArray(0)
     private var h0 = 0L; private var h1 = 0L
     fun init(mode: Int, key: java.security.Key, spec: javax.crypto.spec.AlgorithmParameterSpec) {
+        if (plain) { count = (spec as javax.crypto.spec.IvParameterSpec).iv.copyOf(); this.key = (key as SecretKey).encoded; stream = ByteArray(0); used = 0; return }
         val s = spec as javax.crypto.spec.GCMParameterSpec
         if (s.bits != 128 || s.iv.size != 12) throw java.security.GeneralSecurityException("a nonce of 12 bytes and a tag of 16")
         seals = mode == ENCRYPT_MODE; this.key = (key as SecretKey).encoded; about = ByteArray(0)
@@ -20,8 +25,27 @@ class Cipher private constructor() {
         first = s.iv + byteArrayOf(0, 0, 0, 1)
     }
     fun updateAAD(b: ByteArray) { about += b }
+    /** Only the counter mode gives anything before its end; null for nothing, as Java. */
+    fun update(b: ByteArray, at: Int = 0, length: Int = b.size): ByteArray? {
+        check(plain) { "this cipher gives its text at the end" }
+        if (length == 0) return null
+        val out = ByteArray(length); var done = 0
+        while (done < length) {
+            if (used == stream.size) {
+                val blocks = ByteArray(((length - done + 15) / 16).coerceAtMost(4096) * 16)
+                for (i in blocks.indices step 16) { count.copyInto(blocks, i); for (k in 15 downTo 0) { count[k]++; if (count[k] != 0.toByte()) break } }
+                stream = aesBlocks(key, blocks); used = 0
+            }
+            val n = minOf(length - done, stream.size - used)
+            for (i in 0 until n) out[done + i] = (b[at + done + i].toInt() xor stream[used + i].toInt()).toByte()
+            done += n; used += n
+        }
+        return out
+    }
+    fun doFinal(): ByteArray = if (plain) ByteArray(0) else doFinal(ByteArray(0))
     fun doFinal(b: ByteArray): ByteArray = doFinal(b, 0, b.size)
     fun doFinal(b: ByteArray, at: Int, length: Int): ByteArray {
+        if (plain) return update(b, at, length) ?: ByteArray(0)
         if (seals) { val out = mixed(b, at, length); return out + tag(out, out.size) }
         if (length < 16) throw AEADBadTagException()
         val sealed = b.copyOfRange(at, at + length - 16)
@@ -66,8 +90,25 @@ class Cipher private constructor() {
         const val ENCRYPT_MODE = 1; const val DECRYPT_MODE = 2
         private const val R = -0x1f00000000000000L // 0xE1 at the top.
         private val REDUCED = LongArray(16) { n -> var z = 0L; for (b in 0..3) if (n and (1 shl b) != 0) z = z xor ((0xE1L shl 56) ushr (3 - b)); z }
-        fun getInstance(name: String): Cipher = if (name == "AES/GCM/NoPadding") Cipher() else throw NoSuchAlgorithmException(name)
+        fun getInstance(name: String): Cipher = if (name == "AES/GCM/NoPadding") Cipher(false) else if (name == "AES/CTR/NoPadding") Cipher(true) else throw NoSuchAlgorithmException(name)
     }
+}
+
+/** What [c] makes of [input], as it is read. */
+class CipherInputStream(private val input: java.io.InputStream, private val c: Cipher) : java.io.InputStream() {
+    private val raw = ByteArray(8192); private var made = ByteArray(0); private var at = 0; private var ended = false
+    override fun read(): Int { val b = ByteArray(1); return if (read(b, 0, 1) < 0) -1 else b[0].toInt() and 0xFF }
+    override fun read(into: ByteArray, at: Int, length: Int): Int {
+        if (length == 0) return 0
+        while (this.at == made.size) {
+            if (ended) return -1
+            val n = input.read(raw, 0, raw.size)
+            if (n < 0) ended = true
+            made = (if (n < 0) c.doFinal() else c.update(raw, 0, n)) ?: ByteArray(0); this.at = 0
+        }
+        val n = minOf(length, made.size - this.at); made.copyInto(into, at, this.at, this.at + n); this.at += n; return n
+    }
+    override fun close() = input.close()
 }
 
 /** HMAC (RFC 2104) on the system's digests. */

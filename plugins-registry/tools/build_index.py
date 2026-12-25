@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the files Trackhop reads from plugins/*.json.
 
-    python3 tools/build_index.py --out dist [--generated 2026-12-15T10:00:00Z]
+    python3 tools/build_index.py --out dist [--generated 2026-12-15T10:00:00Z] [--checked]
 
 Writes, in --out:
   index.json       every plugin                                   {"index": 1, "channel": "full", "generated", "plugins": [...], "off"?: [...]}
@@ -15,6 +15,8 @@ for the other in an app that asks for one of them.
 "off" is off.json, when there is one: ids of plugins built into Trackhop that every Trackhop is to
 switch off. It is all the registry can do to those: a manifest here with one of their ids is not used.
 Nothing is written when a manifest has a problem (exit code 1).
+--checked is for the job that signs: the manifests of this very commit passed every check in the job before, so they are
+only read strictly here, and Python's standard library is enough: no package is installed where the key is.
 """
 import argparse
 import datetime
@@ -45,7 +47,16 @@ def generated_now(arg):
     return when.strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
-def load(plugins_dir):
+def named(text, name):
+    """The problems of a manifest that was checked before: strict JSON, an object, in the file of its id."""
+    try:
+        m = validate.load_strict(text)
+    except ValueError as e:
+        return ['not valid JSON: %s' % e]
+    return [] if isinstance(m, dict) and '%s.json' % m.get('id') == name else ['not the manifest of this id']
+
+
+def load(plugins_dir, checked=False):
     """(manifests sorted by id, problems)."""
     manifests, problems, ids = [], [], {}
     for name in sorted(os.listdir(plugins_dir)):
@@ -53,11 +64,14 @@ def load(plugins_dir):
             continue
         with open(os.path.join(plugins_dir, name), encoding='utf-8') as f:
             text = f.read()
-        found = validate.problems(text, name)
+        found = named(text, name) if checked else validate.problems(text, name)
         if found:
             problems += ['%s: %s' % (name, p) for p in found]
             continue
         m = validate.load_strict(text)
+        if validate.store_words(m):
+            problems += ['%s: %s' % (name, p) for p in validate.store_words(m)]
+            continue
         if m['id'] in ids:
             problems.append('%s: the id is also used by %s' % (name, ids[m['id']]))
             continue
@@ -102,8 +116,9 @@ def main(argv):
     ap.add_argument('--plugins', default=os.path.join(os.path.dirname(HERE), 'plugins'))
     ap.add_argument('--out', required=True)
     ap.add_argument('--generated', help='UTC time as 2026-12-15T10:00:00Z (default: SOURCE_DATE_EPOCH or now)')
+    ap.add_argument('--checked', action='store_true', help='the manifests passed the checks before: no schema needed')
     args = ap.parse_args(argv[1:])
-    manifests, problems = load(args.plugins)
+    manifests, problems = load(args.plugins, args.checked)
     if problems:
         for p in problems:
             print(p)

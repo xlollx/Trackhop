@@ -91,6 +91,28 @@ class ServerSyncsTest {
         assertEquals("v1.2", ServerSyncs.safeId("v1.2"))
     }
 
+    /** A server that does not know the user's own files would take off the songs they brought: it is asked first, and gets the songs held. */
+    @Test fun aSyncWithTheUsersOwnFilesGoesOnlyToAServerThatKnowsThem() = runBlocking {
+        // As 2.4.6 and 2.5.0 answer, then this version, then something else altogether.
+        for ((said, knows) in listOf("""{"version":"2.5.0","syncs":1,"running":[]}""" to false, """{"version":"2.6.0","features":["ownFiles"],"syncs":1}""" to true, """{"features":"ownFiles"}""" to false, "[]" to false)) {
+            answer = { MockResponse().setBody(said) }
+            assertEquals(said, knows, api().knowsOwnFiles())
+        }
+        val d = com.xlollx.songport.data.StoreData(jobs = listOf(job))
+        val held = d.copy(ownFiles = mapOf(job.id to setOf("t1")))
+        assertFalse(HandOver.needsOwnFiles(d, job))
+        assertTrue("it takes them", HandOver.needsOwnFiles(d, job.copy(ownFiles = true, mirrorRemovals = false)))
+        assertTrue("turned off, it still holds a song", HandOver.needsOwnFiles(held, job))
+        assertFalse("and never removes one", HandOver.needsOwnFiles(held, job.copy(mirrorRemovals = false)))
+        val body = HandOver.body(job.copy(ownFiles = true), HandOver.Plan.Ready("spotify", "tidal@2"), held = setOf("t1", "t2")).toString()
+        assertTrue(body, body.contains(""""ownFiles":true""") && body.contains(""""ownFilesHeld":["t1","t2"]"""))
+        assertFalse(HandOver.body(job, HandOver.Plan.Ready("spotify", "tidal@2")).toString().contains("ownFiles"))
+        answer = { MockResponse().setBody("""{"id":"x","ownFilesHeld":["t1",3,""]}""") }
+        assertEquals(setOf("t1"), api().ownFilesHeld("x"))
+        answer = { MockResponse().setBody("""{"id":"x"}""") }
+        assertEquals(emptySet<String>(), api().ownFilesHeld("x"))
+    }
+
     @Test fun aHandOverWhoseAnswerIsLostAsksForTheSameSyncAgain() = runBlocking {
         // The server makes the sync, but its answer never reaches the phone.
         answer = { MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST) }

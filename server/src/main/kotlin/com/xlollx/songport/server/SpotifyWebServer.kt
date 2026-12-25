@@ -12,9 +12,12 @@ import com.xlollx.songport.providers.LikedCount
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.OwnFile
+import com.xlollx.songport.sync.OwnFiles
 import com.xlollx.songport.sync.Reorder
 import com.xlollx.songport.sync.SpotifyConcerts
 import com.xlollx.songport.ytmbridge.BridgeException
+import com.xlollx.songport.ytmbridge.OwnFileDto
 import com.xlollx.songport.ytmbridge.PlaylistDto
 import com.xlollx.songport.ytmbridge.RemoveItem
 import com.xlollx.songport.ytmbridge.SpotifyWebClient
@@ -29,8 +32,9 @@ import java.net.URLEncoder
  * open.spotify.com. Everything goes through the web player's backend, as in the app.
  *
  * The bearer is read from the player page fetched with the cookies (its `session` block), the
- * first of the app's ways to get it; the others need the app's hidden browser, which a server does
- * not have. A page that answers as a visitor means the cookies have ended. Unofficial, like the
+ * first of the app's ways to get it; since the page stopped carrying it, from the web player itself
+ * run in the browser (BrowserEngine: Desktop's own browser, or a Chromium next to Docker),
+ * where there is one. A page that answers as a visitor means the cookies have ended. Unofficial, like the
  * app's connector: Spotify's terms do not allow it and it can stop working when the player changes.
  *
  * Same service id and the same mapping as the app's connector (SpotifyBridgeProvider and the
@@ -70,11 +74,11 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the page must hand out a signed-in bearer, and the account page names who it is. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = pastedCookies(pasted, DOMAINS, "sp_dc") ?: throw ProviderException(
             "These cookies hold no signed-in Spotify session (no sp_dc cookie). Copy them from a browser where you are signed in to open.spotify.com.",
         )
-        val probe = Tokens(accessToken = cookies, extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap())
+        val probe = Tokens(accessToken = cookies, extra = browser?.extra().orEmpty())
         val kv = cache(ctx)
         val (userId, name) = withContext(Dispatchers.IO) {
             // A new session: what the last one left (the page, the account id, the client token) goes.
@@ -98,6 +102,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         forget(ctx, cache(ctx))
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx) { c -> c.libraryPlaylists().map { toPlaylist(it) } }.logged(ctx, this, "playlists")
@@ -108,11 +113,23 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = io(ctx) { c ->
         when (playlistId) {
-            MusicProvider.LIKED_ID -> c.liked().also { l -> likedRead = l.total?.let { LikedCount(it, l.skipped.map { s -> toTrack(s) }) } }.tracks
+            MusicProvider.LIKED_ID -> c.liked().also { l ->
+                likedRead = l.total?.let { LikedCount(it, l.skipped.map { s -> toTrack(s) }) }
+                ownFiles[playlistId] = files(l.files)
+            }.tracks
             MusicProvider.ALBUMS_ID -> c.libraryItems("album")
             MusicProvider.ARTISTS_ID -> c.libraryItems("artist")
-            else -> c.playlistTracks(playlistId)
+            else -> c.playlist(playlistId).also { p -> ownFiles[playlistId] = files(p.files) }.tracks
         }.map { toTrack(it) }
+    }
+
+    /** The user's own files of each playlist, as its last listing gave them ([tracks]). */
+    private val ownFiles = java.util.concurrent.ConcurrentHashMap<String, List<OwnFile>>()
+
+    override fun ownFiles(playlistId: String): List<OwnFile> = ownFiles[playlistId].orEmpty()
+
+    private fun files(read: List<OwnFileDto>): List<OwnFile> = read.mapNotNull { f ->
+        OwnFiles.track(f.uri, f.title, f.artists, f.album, f.durationMs, f.addedAt ?: 0)?.let { OwnFile(it, f.before) }
     }
 
     /** What the last listing of Liked songs counted ([tracks]): the service's total and the entries it listed that could not be read; null before one, or when it gave no total. */
@@ -193,6 +210,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override fun addSpacingMs(playlistId: String): Long = if (playlistId == MusicProvider.LIKED_ID) likedSpacingMs else 0
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         if (tracks.isEmpty()) return
         // Liked songs: one per call, a second apart, oldest first, or Spotify shuffles those saved in
         // the same second (issue #34). Only when the job keeps the order.
@@ -211,8 +229,10 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
 
     /** Entries go by a lasting id (or the track's own): one read a few minutes ago names the same entry, or none. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         if (tracks.isEmpty()) return
         io(ctx) { c ->
             // Library entries go by uri; playlist entries by their uid, which the client looks up when missing.
@@ -283,15 +303,51 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
                 page = client.page()
             }
             if (page.isAnonymous) throw BridgeException(EXPIRED)
-            // The page no longer carries it (Spotify's change, 11/2026): said plainly, with the way that works meanwhile.
-            return page.accessToken ?: throw ProviderException(env.text(UNAVAILABLE), BridgeException(NO_TOKEN))
+            page.accessToken?.let { return it }
+            // The page no longer carries it (Spotify's change, 11/2026): the web player, run in the hidden
+            // browser where there is one (BrowserEngine), hands it out as in the app.
+            engineBearer()?.let { return it }
+            // Said plainly, with the way that works meanwhile.
+            throw ProviderException(env.text(UNAVAILABLE), BridgeException(NO_TOKEN))
         }
 
-        override fun bearerRefused() = SpotifyWebClient.dropPage(cacheScope)
+        /** The player's token from the browser, kept until a minute and a half before its end; null without the engine. */
+        private fun engineBearer(): String? {
+            if (!EngineSessions.maySeed(env, id)) return null
+            // One player at a time per account: parallel searches wait for the first one's token.
+            synchronized(engineTurn.computeIfAbsent(cacheScope) { Any() }) {
+                val now = System.currentTimeMillis()
+                get(ENGINE_TOKEN)?.let { t -> if ((get(ENGINE_TOKEN_END)?.toLongOrNull() ?: 0) - 90_000 > now) return t }
+                // A player that gave nothing is left alone for a while, longer each time: 1, 5, then 30 minutes.
+                engineFailed[cacheScope]?.let { (at, times) -> if (now - at < PAUSES[minOf(times, PAUSES.size) - 1]) return null }
+                val cookies = cookies() ?: return null
+                val seen = SpotifyPlayerToken.capture(env, id, cookies) ?: return null
+                if (seen.anonymous) throw BridgeException(EXPIRED)
+                seen.clientToken?.let { SpotifyWebClient(this).rememberClientToken(it, now + 13L * 24 * 3600_000) }
+                seen.appVersion?.let { put("appVersion", it) }
+                val t = seen.token ?: run { engineFailed.compute(cacheScope) { _, was -> now to (was?.second ?: 0) + 1 }; return null }
+                engineFailed.remove(cacheScope)
+                put(ENGINE_TOKEN, t.value)
+                put(ENGINE_TOKEN_END, t.expiresAt.toString())
+                return t.value
+            }
+        }
+
+        override fun bearerRefused() {
+            SpotifyWebClient.dropPage(cacheScope)
+            put(ENGINE_TOKEN, null)
+        }
     }
 
     companion object {
         const val SERVICE = "spotify_bridge"
+        /** The hidden player's token and its end, in the account's kv. */
+        private const val ENGINE_TOKEN = "engineBearer"
+        private const val ENGINE_TOKEN_END = "engineBearerEnd"
+        /** When the player last gave nothing, and how many times in a row. */
+        private val engineFailed = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Int>>()
+        private val PAUSES = longArrayOf(60_000, 5 * 60_000, 30 * 60_000)
+        private val engineTurn = java.util.concurrent.ConcurrentHashMap<String, Any>()
         private val DOMAINS = listOf("spotify.com")
         private val LIBRARY = setOf(MusicProvider.LIKED_ID, MusicProvider.ALBUMS_ID, MusicProvider.ARTISTS_ID)
         const val EXPIRED = "the cookies have expired (open.spotify.com answers as a signed-out visitor): paste fresh ones in Services, Spotify (web)"

@@ -269,6 +269,7 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
 
     /** Removal goes by track id: an entry read a while ago names the track, whichever copy. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     private fun toAlbum(a: JsonElement?): Track? {
         val id = a["id"].long?.toString() ?: return null

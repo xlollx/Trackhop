@@ -18,6 +18,8 @@ interface CookieConnector : MusicProvider {
     val cookieSite: String
     /** The cookies that matter, as the form's placeholder shows them. */
     val cookieExample: String
+    /** Its session can be copied from another browser; false where it lives in the browser here and nowhere else. */
+    val pastes: Boolean get() = true
     /** The form's label for what is pasted. */
     val pasteLabel: String get() = "Cookies of $cookieSite"
     /** How to copy it, as HTML, when it is not the site's cookies; null for the cookies' own steps. */
@@ -26,16 +28,17 @@ interface CookieConnector : MusicProvider {
     /**
      * Stores the pasted cookies (a `Cookie` header, cookies.txt or a JSON export) once one call has
      * shown they are signed in; a [com.xlollx.songport.model.ProviderException] says what is wrong.
+     * [browser] is the browser they come from, when it is known: the session's calls say the same.
      */
-    suspend fun connect(ctx: Env, pasted: String, userAgent: String?)
+    suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?)
 }
+
+/** A session pasted with the user agent of its browser typed beside it, or none. */
+internal suspend fun CookieConnector.connect(ctx: Env, pasted: String, userAgent: String) = connect(ctx, pasted, BrowserIdentity.pasted(userAgent))
 
 /** [pasted] as the `Cookie` header of [domains]; null when it does not hold the [required] cookie. */
 internal fun pastedCookies(pasted: String, domains: List<String>, required: String): String? =
     YtmCookies.header(pasted, domains)?.takeIf { WebHost.cookieValue(it, required) != null }
-
-/** The browser's user agent given with the cookies, when it looks like one. */
-internal fun pastedUserAgent(userAgent: String?): String? = userAgent?.trim()?.takeIf { it.startsWith("Mozilla/") }
 
 /**
  * The server's side of the web clients compiled from the app's :bridge (SpotifyWebClient,
@@ -56,6 +59,7 @@ internal open class ServerWebHost(
     // KeyValues holds no null: an empty value is a forgotten one.
     override fun put(key: String, value: String?) { kv[key] = value.orEmpty() }
     override val userAgent: String get() = tokens?.extra?.get(UA) ?: USER_AGENT
+    override val identity: Map<String, String> get() = BrowserIdentity.headers(tokens?.extra)
     /** The account's slot, as its id names it ("spotify_bridge@2" is slot "2"). */
     override val slot: String get() = slotOf(id)
     /** This person's data folder and this account: the clients' caches never serve another. */

@@ -7,7 +7,8 @@
 The JSON Schema (schema/manifest.schema.json) says most of it; this adds what a schema cannot:
 repeated keys, characters nobody sees in a text, the host of every address (a domain, never an IP or a home-network name), the
 wildcards of urlPatterns, the file name, ids used twice. The app runs the same rules
-(android/core/.../plugins/PluginManifest.kt) and both run tests/fixtures.
+(android/core/.../plugins/PluginManifest.kt) and both run tests/fixtures. One rule is this list's alone: the words
+that a plugin for the store versions does not use (store_words).
 
 Exit code 0: every file is valid; 1: at least one problem (each printed as "file: problem").
 """
@@ -221,6 +222,19 @@ def problems(text, file_name=None):
     return out
 
 
+# What the texts of the store versions never say (StoreTextsTest in the app): another way to get Trackhop, an app to
+# install, a service they do not have. Those versions show a "play": true plugin's texts as they are.
+STORE_WORDS = re.compile(r'\b(bridge|apk|sideload\w*|github|f-?droid|obtainium|unofficial(ly)?|amazon|anghami|audiomack|gaana|liveone|qobuz|soundcloud|youtube)\b', re.I)
+
+
+def store_words(m):
+    """The words of STORE_WORDS in a manifest that asks for a place in the store versions. This list's rule, not the app's."""
+    if m.get('play') is not True:
+        return []
+    return ['%s: the store versions of Trackhop do not say "%s" ("play": true)' % (field, found.group(0))
+            for field in ('name', 'description', 'notice', 'author') for found in [STORE_WORDS.search(str(m.get(field) or ''))] if found]
+
+
 def main(argv):
     files = argv[1:] or sorted(os.path.join(ROOT, 'plugins', f) for f in os.listdir(os.path.join(ROOT, 'plugins')) if f.endswith('.json'))
     bad = 0
@@ -228,9 +242,13 @@ def main(argv):
     for path in files:
         with open(path, encoding='utf-8') as f:
             text = f.read()
-        found = problems(text, os.path.basename(path))
+        # A manifest somewhere else, a plugin.json being written, may have any name.
+        listed = os.path.dirname(os.path.abspath(path)) == os.path.join(ROOT, 'plugins')
+        found = problems(text, os.path.basename(path) if listed else None)
         try:
-            pid = load_strict(text).get('id')
+            m = load_strict(text)
+            pid = m.get('id')
+            found += store_words(m)
         except Exception:
             pid = None
         if isinstance(pid, str):

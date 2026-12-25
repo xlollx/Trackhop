@@ -215,7 +215,7 @@ final class WholeUITests: XCTestCase {
         shot("44-paused")
         sleep(20)
         app.activate()
-        let strip = app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9.,]+ of 600'")).firstMatch
+        let strip = app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9.,]+ of 900'")).firstMatch
         XCTAssert(strip.waitForExistence(timeout: 30))
         let back = number(strip.label)
         sleep(12)
@@ -230,6 +230,19 @@ final class WholeUITests: XCTestCase {
         XCTAssert(strip.waitForExistence(timeout: 60), "it does not go on after the end of the app")
         XCTAssertGreaterThanOrEqual(number(strip.label), back, "it began again from the start")
         shot("47-goes-on-again")
+        // Stopped by iOS with questions open, for longer than a service is waited for: on a real iPhone 17 the sync ended there.
+        let then = number(strip.label)
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        XCTAssertEqual(nap(seconds: 50), 1, "the app was not stopped")
+        app.activate()
+        XCTAssert(strip.waitForExistence(timeout: 30), "the sync is not there after the sleep")
+        shot("47b-awake")
+        let awake = number(strip.label)
+        XCTAssertGreaterThanOrEqual(awake, then)
+        sleep(15)
+        XCTAssertGreaterThan(number(strip.label), awake, "it does not go on after the sleep")
+        shot("47c-goes-on-after-the-sleep")
         // A battery nearly empty: the screen is no longer kept on, and the person reads why. Then a phone that is warm: it waits.
         for (what, words, name) in [("LOW_BATTERY", "Battery under 20%", "48-battery"), ("WARM", "Your iPhone is warm", "49-warm")] {
             app.terminate()
@@ -244,6 +257,17 @@ final class WholeUITests: XCTestCase {
         let held = number(strip.label)
         sleep(10)
         XCTAssertEqual(number(strip.label), held, "warm, and still searching")
+    }
+    /// Asks the made-up service, which runs on the Mac, to stop the app's program for a while (prove/tidal-finto.py); how many it stopped.
+    private func nap(seconds: Int) -> Int {
+        var ask = URLRequest(url: URL(string: environment["PRETEND"]! + "/nap?s=\(seconds)")!); ask.timeoutInterval = 120
+        var stopped = -1; let done = DispatchSemaphore(value: 0)
+        URLSession.shared.dataTask(with: ask) { d, _, _ in
+            stopped = d.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Int] }?["stopped"] ?? -1
+            done.signal()
+        }.resume()
+        done.wait()
+        return stopped
     }
     /// Settings › This iPhone › "Require unlock to open": closed at the next start, open again with the face the simulator pretends to see.
     func testZLock() {

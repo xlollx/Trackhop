@@ -18,7 +18,7 @@ class AmazonLikesTest {
         // A playlist of the user's own, one of the catalogue, the purchased music, none.
         assertFalse(amazon.isLikes("0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9"))
         assertFalse(amazon.isLikes("B0ASIN0001"))
-        assertFalse(amazon.isLikes(AmazonBridgeProvider.PURCHASED_ID))
+        assertFalse(amazon.isLikes(AmazonAccountProvider.PURCHASED_ID))
         assertFalse(amazon.isLikes(null))
     }
 
@@ -28,18 +28,18 @@ class AmazonLikesTest {
 
     @Test fun whatAmazonRefusedOrLimitedIsNotCountedAsLiked() {
         // All liked, some there already.
-        assertEquals(setOf("B0ASIN0002"), amazon.inBlocks(songs) { AmazonBridgeProvider.Added(present = listOf("B0ASIN0002")) })
+        assertEquals(setOf("B0ASIN0002"), amazon.inBlocks(songs) { AmazonAccountProvider.Added(present = listOf("B0ASIN0002")) })
         // One refused: every block is still asked, and only that song is reported, with its reason.
         var blocks = 0
         val refused = assertThrows(TracksRefused::class.java) {
-            amazon.inBlocks(songs) { b -> blocks++; AmazonBridgeProvider.Added(refused = b.filter { it.id == "B0ASIN0003" }.associate { it.id to "why" }) }
+            amazon.inBlocks(songs) { b -> blocks++; AmazonAccountProvider.Added(refused = b.filter { it.id == "B0ASIN0003" }.associate { it.id to "why" }) }
         }
         assertEquals(mapOf("B0ASIN0003" to "why"), refused.refused)
         assertEquals(3, blocks)
         // A limit in the second block: the third is not asked, and what was liked before it is kept.
         blocks = 0
         val limited = assertThrows(AddsLimited::class.java) {
-            amazon.inBlocks(songs) { b -> if (++blocks == 1) AmazonBridgeProvider.Added() else AmazonBridgeProvider.Added(left = b.drop(5).map { it.id }, why = "too many") }
+            amazon.inBlocks(songs) { b -> if (++blocks == 1) AmazonAccountProvider.Added() else AmazonAccountProvider.Added(left = b.drop(5).map { it.id }, why = "too many") }
         }
         assertEquals(2, blocks)
         assertEquals(songs.drop(30).map { it.id }.toSet(), limited.notAdded)

@@ -168,7 +168,8 @@ class AccountsTest {
 
         // One playlist onto itself: refused, as in the app.
         val same = post("/syncs", mapOf("src" to "jellyfin", "dst" to "jellyfin", "srcPlaylist" to "pl-friend", "dstPlaylist" to "pl-friend"))
-        assertTrue(same.location(), same.location().contains("err=") && same.location().contains("error_same_playlist"))
+        assertEquals(400, same.statusCode())
+        assertTrue(same.body(), same.body().contains("error_same_playlist") && same.body().contains("""value="pl-friend" selected"""))
         // The same account, another playlist (its favourites): fine, as it always was.
         val liked = post("/syncs", mapOf("src" to "jellyfin", "dst" to "jellyfin", "srcPlaylist" to "pl-friend", "dstPlaylist" to "__liked__"))
         assertFalse(liked.location(), liked.location().contains("err="))
@@ -347,9 +348,10 @@ class AccountsTest {
         ).take(servers)
     }
 
-    private fun plexServer(): Pair<HttpServer, String> {
+    private fun plexServer(asked: MutableList<com.sun.net.httpserver.Headers>? = null): Pair<HttpServer, String> {
         val http = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
             createContext("/") { ex ->
+                asked?.add(ex.requestHeaders)
                 val bytes = """{"MediaContainer":{"machineIdentifier":"m1"}}""".toByteArray()
                 ex.responseHeaders.add("Content-Type", "application/json")
                 ex.sendResponseHeaders(200, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) }
@@ -405,6 +407,48 @@ class AccountsTest {
             val r = parseJson(post("/connectors/plex/plexsignin/poll", mapOf("t" to t), "Accept", "application/json").body())
             assertEquals("done", r["state"].str)
             assertEquals("srv-token", env.tokens.get("plex")?.accessToken)
+        } finally { com.xlollx.songport.providers.PlexSignIn.api = real; pms.stop(0) }
+    }
+
+    /** `trackhop plex signin`: the same sign-in through the API, for who has only a terminal. */
+    @Test fun signInWithPlexFromTheCommandLine() {
+        val (pms, pmsUrl) = plexServer()
+        val real = com.xlollx.songport.providers.PlexSignIn.api
+        com.xlollx.songport.providers.PlexSignIn.api = FakePlexTv(pmsUrl).also { it.approved = true }
+        fun cli(vararg args: String): Pair<Int, String> {
+            val out = java.io.ByteArrayOutputStream(); val to = java.io.PrintStream(out, true, "UTF-8")
+            return Cli.run(args.toList(), emptyMap(), to, to) { env.dataDir } to out.toString("UTF-8")
+        }
+        LocalKey.write(env.dataDir, server.address.port)
+        try {
+            val wrong = cli("plex", "signin", "--pick", "Nowhere")
+            assertTrue(wrong.second, wrong.first == 1 && "Home PMS, Other" in wrong.second)
+            assertNull(env.tokens.get("plex"))
+            val done = cli("plex", "signin", "--pick", "home pms")
+            assertEquals(done.second, 0, done.first)
+            assertTrue(done.second, "https://app.plex.tv/auth#?clientID=trackhop-" in done.second && "Connected: Home PMS." in done.second)
+            assertFalse("no token is ever printed", "acct-token" in done.second || "srv-token" in done.second)
+            assertEquals("srv-token", env.tokens.get("plex")?.accessToken)
+            assertTrue("plex" in env.store.data.settings.connectors)
+        } finally { LocalKey.reset(); com.xlollx.songport.providers.PlexSignIn.api = real; pms.stop(0) }
+    }
+
+    /** A Plex behind an authenticating proxy (#135): the code's sign-in takes the extra headers too, checked before the approval. */
+    @Test fun signInWithPlexSendsTheExtraHeadersOfAServerBehindAProxy() {
+        val asked = java.util.Collections.synchronizedList(ArrayList<com.sun.net.httpserver.Headers>())
+        val (pms, pmsUrl) = plexServer(asked)
+        val real = com.xlollx.songport.providers.PlexSignIn.api
+        com.xlollx.songport.providers.PlexSignIn.api = FakePlexTv(pmsUrl, servers = 1).also { it.approved = true }
+        try {
+            val card = get("/connectors/plex").body().substringAfter("action=\"/connectors/plex/plexsignin\"").substringBefore("</form>")
+            assertTrue(card, "name=\"headers\"" in card)
+            val wrong = post("/connectors/plex/plexsignin", mapOf("headers" to "X-One: 1\nnot a header")).location()
+            assertTrue(wrong, "login_headers_invalid" in wrong)
+            val t = post("/connectors/plex/plexsignin", mapOf("headers" to "CF-Access-Client-Id: me")).location().substringAfter("t=")
+            assertFalse("never on the page", "me" in get("/connectors/plex/plexsignin?t=$t").body().substringAfter("id=\"ps\"").substringBefore("<script>").split(Regex("\\W")))
+            assertEquals("done", parseJson(post("/connectors/plex/plexsignin/poll", mapOf("t" to t), "Accept", "application/json").body())["state"].str)
+            assertTrue(asked.isNotEmpty() && asked.all { it.getFirst("CF-Access-Client-Id") == "me" })
+            assertTrue("CF-Access-Client-Id" in get("/connectors/plex").body())
         } finally { com.xlollx.songport.providers.PlexSignIn.api = real; pms.stop(0) }
     }
 
@@ -577,6 +621,7 @@ class AccountsTest {
         // The pasted-cookie connectors too: each account has its own cookies, kv file and caches.
         val cookies = Providers.services().filter { it is CookieConnector }
         assertTrue(cookies.size >= 6)
-        cookies.forEach { assertTrue(it.id, Accounts.allowsAnother(it)) }
+        // Amazon Music and SoundCloud's account are one, as in the app.
+        cookies.forEach { assertEquals(it.id, it.serviceId !in setOf("amazon", "soundcloud"), Accounts.allowsAnother(it)) }
     }
 }

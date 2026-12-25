@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,10 +85,11 @@ private sealed class Decision {
  * Tracks a service lists but can no longer play, playlist by playlist, each with a playable
  * version proposed by the sync's own matching: accept it, search another, remove the entry or
  * skip it, then apply everything in one go. The originals are kept, so the change can be undone.
+ * With [playlistId] (from the news about the playlists) that one is looked through at once.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
+fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -141,6 +143,13 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
                 }
             }
         }
+    }
+
+    // Once: back from another app or turned, the page stays as it was left.
+    var started by rememberSaveable(provider.id, playlistId) { mutableStateOf(false) }
+    LaunchedEffect(lists) {
+        val one = lists?.firstOrNull { it.id == playlistId } ?: return@LaunchedEffect
+        if (!started) { started = true; chosen = one; runScan() }
     }
 
     suspend fun undo(fix: UnplayableFix) {

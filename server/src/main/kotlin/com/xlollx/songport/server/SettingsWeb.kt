@@ -94,9 +94,22 @@ internal fun Web.settingsPage(r: Web.Req) {
                 env.store.updateSettings { it.copy(descriptionSignature = r.form["signature"] == "on") }
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}#signature")
             }
+            // The monthly copies of the servers' play counts (PlayHistoryWeb.kt).
+            "play-history" -> {
+                env.store.updateSettings { it.copy(playHistory = r.form["playHistory"] == "on") }
+                return redirect(r.ex, "/settings?ok=${q("Saved.")}#play-history")
+            }
+            "play-history-delete" -> {
+                com.xlollx.songport.sync.PlayHistory.deleteAll(env)
+                return redirect(r.ex, "/settings?ok=${q(env.text("play_history_deleted"))}#play-history")
+            }
             "signature-remove" -> {
                 val task = SignatureServer.startRemoval(env) ?: return redirect(r.ex, "/settings?err=${q("The line is already being taken off.")}#signature")
                 return redirect(r.ex, "/tools/task/${q(task.id)}")
+            }
+            "browser" -> {
+                BrowserEngine.turn(env, r.form["browser"] == "on")
+                return redirect(r.ex, "/settings?ok=${q("Saved.")}#browser")
             }
             "ticketmaster" -> {
                 saveTicketmasterKey(r.form)
@@ -156,8 +169,15 @@ internal fun Web.settingsPage(r: Web.Req) {
     body.append("""<form method="post" action="/settings" class="card" id="isrc"><input type="hidden" name="action" value="isrc"><h3>${h(env.text("settings_isrc"))}</h3>
 <label class="check"><input type="checkbox" name="isrc"${if (env.store.data.settings.isrcLookup) " checked" else ""}> ${h(env.text("settings_isrc_summary"))}</label>
 <p class="muted">${h(env.text("settings_isrc_desc"))}</p><p><button>Save</button></p></form>""")
+    // Signing in to the web connectors with the browser (BrowserWeb.kt): there where there is one, turned off here.
+    BrowserEngine.place?.let { place ->
+        body.append("""<form method="post" action="/settings" class="card" id="browser"><input type="hidden" name="action" value="browser"><h3>${h(env.text("browser_signin_button"))}</h3>
+<label class="check"><input type="checkbox" name="browser"${if (BrowserEngine.offFor(env)) "" else " checked"}> ${h(env.text("browser_setting", place.name))}</label>
+<p class="muted">${h(env.text("browser_setting_desc"))}</p><p><button>Save</button></p></form>""")
+    }
     // "Synced with Trackhop" at the end of the descriptions Trackhop writes (SignatureWeb.kt).
     body.append(signatureCard())
+    body.append(playHistoryCard())
     // Saved schedules (SchedulesWeb.kt): a timing kept once for many syncs.
     env.store.data.settings.savedSchedules.size.let { n ->
         body.append("""<div class="card"><h3><a href="/settings/schedules">Schedules</a></h3><p class="muted">A timing kept once, with a name, for many syncs: change it and they all follow. ${if (n == 0) "None saved." else "$n saved."}</p></div>""")
@@ -166,6 +186,7 @@ internal fun Web.settingsPage(r: Web.Req) {
     body.append(blocklistCard())
     // Web plugins: the plugin list, adding by address, consent, on/off (PluginsWeb.kt).
     body.append(pluginsCard())
+    body.append(diyCard())
     if (env.may(Permissions.API)) {
         val n = Notify.channels(env).count { it.enabled }
         body.append("""<div class="card"><h3><a href="/settings/notifications">Notifications</a></h3><p class="muted">Telegram, ntfy, Gotify, Discord, Slack, Matrix, Pushover or Apprise, when a sync changes something, fails or waits for you. ${if (n == 0) "None set up." else "$n ${if (n == 1) "channel" else "channels"} on."}</p></div>""")

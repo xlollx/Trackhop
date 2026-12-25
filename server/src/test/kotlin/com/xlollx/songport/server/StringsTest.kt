@@ -1,5 +1,7 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.diy.DiyServices
+import com.xlollx.songport.diy.RecipeException
 import com.xlollx.songport.providers.Why
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -69,6 +71,18 @@ class StringsTest {
             assertTrue("$w", en.has("role_why_" + w.name.lowercase()))
             val own = text(Strings.load(tag), w)
             assertTrue("$tag $w: $own", own != text(en, w) && own.contains("Deezer") == text(en, w).contains("Deezer") && !own.contains("%"))
+        }
+    }
+
+    /** What the engine says of a do-it-yourself service: its texts are in the folder of the app's GitHub and F-Droid builds, and Desktop and Docker have them all the same. */
+    @Test fun theEnginesTextsOfADoItYourselfService() {
+        val names = RecipeException.Kind.entries.map(DiyServices::said).toSet() + listOf("diy_playlist_gone", "diy_newer", "diy_note", "diy_note_removals_wait", "diy_note_left_out")
+        val en = Strings.load(null)
+        fun text(s: Strings, name: String) = if ("note_" in name) s.text(name, 3, "Musica Blu") else s.text(name, "Musica Blu")
+        for (tag in listOf("it", "de", "es", "fr", "pt-BR", "pl", "ru", "tr", "ja", "ko", "zh")) for (name in names) {
+            assertTrue(name, en.has(name))
+            val own = text(Strings.load(tag), name)
+            assertTrue("$tag $name: $own", own != text(en, name) && own.contains("Musica Blu") == text(en, name).contains("Musica Blu") && !own.contains("%"))
         }
     }
 

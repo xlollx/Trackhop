@@ -18,6 +18,8 @@ object BridgeCore {
     /** Reported as "version" by the status calls: the built-in connectors have every feature. */
     const val VERSION = 1000
     const val PAGE = 400
+    /** The user's own files a page of a Spotify listing carries at most, beside its tracks. */
+    private const val FILES = 200
     /** The extra of the `setCover` methods: the playlist's picture, a JPEG. */
     const val COVER = "jpeg"
     /** Trackhop's ids for the library objects, the same on every connector. */
@@ -27,22 +29,7 @@ object BridgeCore {
     const val RECENT = "__recent__"
     /** Followed podcasts on YouTube Music: read, followed and unfollowed (a like on the show's playlist). */
     const val PODCASTS = "__podcasts__"
-    /** Saved albums and followed artists on the older skill API: none mapped. */
-    private const val AMAZON_NO_PURCHASED = "Amazon Music: purchased music is not available for this account's player (the older skill API)"
-    private const val AMAZON_NO_LIBRARY = "Amazon Music: saved albums and followed artists are not available for this account's player (the older skill API)"
-
-    private const val AMAZON_OWN_LIST = "Amazon Music keeps this playlist for your liked songs: it cannot be renamed, deleted or shared"
-
-    /**
-     * Saves or removes Amazon Music albums ([ALBUMS]), follows or unfollows artists ([ARTISTS]), one at
-     * a time as the player does; returns the ids Amazon did not confirm.
-     */
-    private fun amazonLibrary(ctx: Context, kind: String, ids: Array<String>, on: Boolean): List<String> =
-        AmazonRoute.run(ctx, { c ->
-            ids.filterNot { id ->
-                (if (kind == ALBUMS) c.setAlbumSaved(id, saved = on) else c.setArtistFollowed(id, follow = on)).also { Thread.sleep(150) }
-            }
-        }, { throw BridgeException(AMAZON_NO_LIBRARY) })
+    private fun amazon(ctx: Context) = AmazonCalls(AppAmazon(ctx))
 
     /** The services whose extra accounts ([Slots]) this answers; the others serve one account. */
     private val SLOT_SERVICES = setOf("", "spotify", "apple", "deezer", "anghami", "qobuz", "gaana", "audiomack", "liveone")
@@ -73,8 +60,9 @@ object BridgeCore {
         if (method == SessionTransfer.EXPORT || method == SessionTransfer.IMPORT) return SessionTransfer.call(ctx, method, extras)
         // "Start over": the disconnect, then the sites' stored data too (see [WebReset]).
         if (method.endsWith(".reset")) return runCatching { reset(ctx, method, arg, extras, slot) }.getOrElse { err(it.message ?: it.javaClass.simpleName) }
-        // A listing asked for fresh (the poster made again from scratch): the one kept for it goes first.
-        if (arg != null && extras?.getBoolean("fresh") == true && extras.getInt("offset") == 0) dropListing(method, arg, slot)
+        // A read of a listing begins: the one kept for it goes first when it is asked for fresh (the poster
+        // made again from scratch), and when it is not of a moment ago ([ListCache.startRead]).
+        if (arg != null && (extras?.getInt("offset") ?: 0) == 0) listings(method)?.let { if (extras?.getBoolean("fresh") == true) it.invalidate(ck(slot, arg)) else it.startRead(ck(slot, arg)) }
         return try {
             val client = YtmClient(ctx, slot)
             val ytm = Session.forSlot(slot)
@@ -127,7 +115,7 @@ object BridgeCore {
                         putString("json", json.encodeToString(page))
                         putInt("total", all.size)
                         if (offset + PAGE < all.size) putInt("next", offset + PAGE)
-                    }
+                    }.withListing(all)
                 }
                 // The entries holding some tracks (a removal needs their set ids): from the listing read a
                 // moment ago when there is one, otherwise read only until they have all turned up.
@@ -217,118 +205,48 @@ object BridgeCore {
                     putBoolean("slots", slotsFor(method))
                 }
                 "amazon.disconnect" -> { AmazonSession.clear(ctx); Bundle() }
-                // GraphQL for most accounts; the older skill API for the players still on it (issue #35).
-                // Albums (kind "album", for saved albums) from the albums search, artists (kind "artist", for
-                // followed artists) from the artists search; the skill API has neither mapped: nothing rather
-                // than songs that share their name.
-                "amazon.search" -> ok(json.encodeToString(
-                    when (extras?.getString("kind")) {
-                        "album" -> AmazonRoute.run(ctx, { it.searchAlbums(arg ?: "") }, { emptyList() })
-                        "artist" -> AmazonRoute.run(ctx, { it.searchArtists(arg ?: "") }, { emptyList() })
-                        else -> AmazonRoute.run(ctx, { it.searchTracks(arg ?: "") }, { it.searchTracks(arg ?: "") })
-                    },
-                ))
-                "amazon.tracks" -> {
-                    val id = arg ?: return err("missing playlist id")
-                    // ALBUMS, ARTISTS: the saved albums, the followed artists (GraphQL only; Trackhop asks from Bridge 1.11.0 on).
-                    if (id == ALBUMS) return ok(json.encodeToString(AmazonRoute.run(ctx, { it.savedAlbums() }, { throw BridgeException(AMAZON_NO_LIBRARY) })))
-                    if (id == ARTISTS) return ok(json.encodeToString(AmazonRoute.run(ctx, { it.followedArtists() }, { throw BridgeException(AMAZON_NO_LIBRARY) })))
-                    // PURCHASED: the purchased music, read only (GraphQL only; Trackhop lists it where "amazon.purchased" answers).
-                    if (id == PURCHASED) return ok(json.encodeToString(AmazonRoute.run(ctx, { it.purchasedTracks() }, { throw BridgeException(AMAZON_NO_PURCHASED) })))
-                    ok(json.encodeToString(AmazonRoute.run(ctx, { it.playlistTracks(id) }, { it.playlistTracks(id) })))
-                }
-                "amazon.playlists" -> ok(json.encodeToString(AmazonRoute.run(ctx, { it.libraryPlaylists() }, { it.libraryPlaylists() })))
-                "amazon.create" -> {
-                    val name = extras?.getString("name") ?: "Playlist"
-                    ok(json.encodeToString(AmazonRoute.run(ctx, { it.createPlaylist(name) }, { it.createPlaylist(name) })))
-                }
+                // GraphQL for most accounts; the older skill API for the players still on it (issue #35): [AmazonCalls].
+                "amazon.search" -> ok(json.encodeToString(amazon(ctx).search(arg ?: "", extras?.getString("kind"))))
+                // ALBUMS, ARTISTS: Trackhop asks for them from Bridge 1.11.0 on; PURCHASED where "amazon.purchased" answers.
+                "amazon.tracks" -> ok(json.encodeToString(amazon(ctx).tracks(arg ?: return err("missing playlist id"))))
+                "amazon.playlists" -> ok(json.encodeToString(amazon(ctx).playlists()))
+                "amazon.create" -> ok(json.encodeToString(amazon(ctx).create(extras?.getString("name") ?: "Playlist")))
                 "amazon.add" -> {
                     val pid = arg ?: return err("missing playlist id")
-                    val ids = extras?.getStringArray("ids") ?: emptyArray()
-                    val titles = extras?.getStringArray("titles") ?: emptyArray()
-                    // ALBUMS, ARTISTS: each album saved ("liked"), each artist followed; one Amazon does not
-                    // confirm fails the call, so it is never counted as added.
-                    if (pid == ALBUMS || pid == ARTISTS) {
-                        val refused = amazonLibrary(ctx, pid, ids, on = true)
-                        val what = if (pid == ALBUMS) "save ${refused.size} of ${ids.size} albums" else "follow ${refused.size} of ${ids.size} artists"
-                        if (refused.isNotEmpty()) return err("Amazon Music did not $what (${refused.take(5).joinToString()})")
-                        return Bundle().apply { putStringArray("duplicates", emptyArray()) }
-                    }
-                    // Amazon's own playlist of liked songs takes a song by its heart only. An app that asks for it
-                    // ("partial") gets the songs refused ("refused", "refusedWhy") and those left once Amazon limited
-                    // the requests ("notAdded", "notAddedWhy"); an older one gets the first of either as an error.
-                    if (AmazonClient.isMyLikes(pid)) {
-                        val likes = AmazonRoute.run(ctx, { it.likeTracks(pid, ids.toList(), on = true, titles = titles.toList()) },
-                            { c -> AmazonClient.Likes(present = ids.filterIndexed { i, id -> !c.addTrack(pid, id, titles.getOrNull(i) ?: "").also { Thread.sleep(150) } }) })
-                        if (extras?.getBoolean("partial") != true) (likes.why ?: likes.refused.values.firstOrNull())?.let { return err(it) }
-                        return Bundle().apply {
-                            putStringArray("duplicates", likes.present.toTypedArray())
-                            putStringArray("refused", likes.refused.keys.toTypedArray())
-                            putStringArray("refusedWhy", likes.refused.values.toTypedArray())
-                            putStringArray("notAdded", likes.left.toTypedArray())
-                            putString("notAddedWhy", likes.why)
+                    val done = amazon(ctx).add(pid, extras?.getStringArray("ids").orEmpty().toList(), extras?.getStringArray("titles").orEmpty().toList())
+                    // Liked songs: an app that asks for it ("partial") gets the songs refused ("refused", "refusedWhy")
+                    // and those left once Amazon limited the requests ("notAdded", "notAddedWhy"); an older one gets
+                    // the first of either as an error.
+                    if (extras?.getBoolean("partial") != true) (done.why ?: done.refused.values.firstOrNull())?.let { return err(it) }
+                    Bundle().apply {
+                        // Tracks Amazon refused as already in the playlist: Trackhop counts them as present, not added.
+                        putStringArray("duplicates", done.present.toTypedArray())
+                        if (AmazonClient.isMyLikes(pid)) {
+                            putStringArray("refused", done.refused.keys.toTypedArray())
+                            putStringArray("refusedWhy", done.refused.values.toTypedArray())
+                            putStringArray("notAdded", done.left.toTypedArray())
+                            putString("notAddedWhy", done.why)
                         }
                     }
-                    // Tracks Amazon refused as already in the playlist: Trackhop counts them as present, not added.
-                    val duplicates = AmazonRoute.run(ctx,
-                        { c -> ids.filterIndexed { i, id -> !c.addTrack(pid, id, titles.getOrNull(i) ?: "").also { Thread.sleep(150) } } },
-                        { c -> ids.filterIndexed { i, id -> !c.addTrack(pid, id, titles.getOrNull(i) ?: "").also { Thread.sleep(150) } } },
-                    )
-                    Bundle().apply { putStringArray("duplicates", duplicates.toTypedArray()) }
                 }
                 // Whether the purchased music can be read here: "count", the tracks on its first page (0: nothing bought).
-                "amazon.purchased" -> Bundle().apply {
-                    putInt("count", AmazonRoute.run(ctx, { it.purchasedFirstPage() }, { throw BridgeException(AMAZON_NO_PURCHASED) }))
-                }
-                // The skill API's rename where the account is on it, as before; on GraphQL (and where the skill API
-                // fails and GraphQL was seen) the GraphQL player's updatePlaylistDetails.
-                "amazon.rename" -> {
-                    val id = arg ?: return err("missing playlist id")
-                    if (AmazonClient.isMyLikes(id)) return err(AMAZON_OWN_LIST)
-                    val name = extras?.getString("name") ?: ""
-                    AmazonRoute.run(ctx, { it.renamePlaylist(id, name) }, { it.renamePlaylist(id, name) }); Bundle()
-                }
-                "amazon.delete" -> {
-                    val id = arg ?: return err("missing playlist id")
-                    if (AmazonClient.isMyLikes(id)) return err(AMAZON_OWN_LIST)
-                    AmazonRoute.run(ctx, { it.removePlaylist(id) }, { it.removePlaylist(id) }); Bundle()
-                }
-                "amazon.visibility" -> {
-                    val id = arg ?: return err("missing playlist id")
-                    if (AmazonClient.isMyLikes(id)) return err(AMAZON_OWN_LIST)
-                    if (AmazonSession.api(ctx) != AmazonRoute.SKILL) return err("Amazon Music: visibility cannot be changed from the current web player")
-                    AmazonSkillClient(ctx).setVisibility(id, extras?.getBoolean("public") ?: false); Bundle()
-                }
+                "amazon.purchased" -> Bundle().apply { putInt("count", amazon(ctx).purchasedCount()) }
+                "amazon.rename" -> { amazon(ctx).rename(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
+                "amazon.delete" -> { amazon(ctx).delete(arg ?: return err("missing playlist id")); Bundle() }
+                "amazon.visibility" -> { amazon(ctx).setPublic(arg ?: return err("missing playlist id"), extras?.getBoolean("public") ?: false); Bundle() }
                 "amazon.remove" -> {
                     val pid = arg ?: return err("missing playlist id")
-                    val ids = extras?.getStringArray("ids") ?: emptyArray()
-                    val entries = extras?.getStringArray("entryIds") ?: emptyArray()
-                    // ALBUMS, ARTISTS: each album un-liked, each artist unfollowed; the ones Amazon did not confirm go back as "kept".
-                    if (pid == ALBUMS || pid == ARTISTS) {
-                        return Bundle().apply { putStringArray("kept", amazonLibrary(ctx, pid, ids, on = false).toTypedArray()) }
-                    }
-                    // Liked songs: the heart taken off each; what Amazon refused goes back as "kept". What a limit
-                    // left was never refused: "left" and "leftWhy" for an app that asks ("partial"), else an error.
-                    if (AmazonClient.isMyLikes(pid)) {
-                        val likes = AmazonRoute.run(ctx,
-                            { it.likeTracks(pid, ids.toList(), on = false) },
-                            { c -> AmazonClient.Likes(refused = c.removeEntries(pid, ids.toList(), entries.toList()).associateWith { "" }) },
-                        )
-                        if (extras?.getBoolean("partial") != true) likes.why?.let { return err(it) }
-                        return Bundle().apply {
-                            putStringArray("kept", likes.refused.keys.toTypedArray())
-                            putStringArray("left", likes.left.toTypedArray())
-                            putString("leftWhy", likes.why)
+                    val done = amazon(ctx).remove(pid, extras?.getStringArray("ids").orEmpty().toList(), extras?.getStringArray("entryIds").orEmpty().toList())
+                    // What a limit left was never refused: "left" and "leftWhy" for an app that asks ("partial"), else an error.
+                    if (extras?.getBoolean("partial") != true) done.why?.let { return err(it) }
+                    Bundle().apply {
+                        // Still listed by Amazon: Trackhop counts them as not removed.
+                        putStringArray("kept", done.refused.keys.toTypedArray())
+                        if (AmazonClient.isMyLikes(pid)) {
+                            putStringArray("left", done.left.toTypedArray())
+                            putString("leftWhy", done.why)
                         }
                     }
-                    // Checked against the playlist afterwards: the entries Amazon still lists go back
-                    // as "kept", and Trackhop counts them as not removed. GraphQL removes by cursor,
-                    // highest index first; the skill API by trackEntryId.
-                    val kept = AmazonRoute.run(ctx,
-                        { it.removeEntries(pid, ids.toList(), entries.toList()) },
-                        { it.removeEntries(pid, ids.toList(), entries.toList()) },
-                    )
-                    Bundle().apply { putStringArray("kept", kept.toTypedArray()) }
                 }
                 // ---- Spotify web session: Trackhop gets a short-lived Web API token, never the cookies.
                 "spotify.status" -> Bundle().apply {
@@ -351,7 +269,7 @@ object BridgeCore {
                         putString("json", json.encodeToString(page))
                         putInt("total", all.size)
                         if (offset + PAGE < all.size) putInt("next", offset + PAGE)
-                    }.withCount(all, offset)
+                    }.withListing(all).withCount(all, offset)
                 }
                 "spotify.find" -> {
                     val id = arg ?: return err("missing playlist id")
@@ -497,7 +415,7 @@ object BridgeCore {
                 "deezer.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = deezerCache.get(ck(slot, id)) { val c = DeezerWebClient(ctx, slot); if (id == LIKED) counted(c.liked()) else c.playlistTracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
                 }
                 "deezer.search" -> ok(json.encodeToString(DeezerWebClient(ctx, slot).search(arg ?: "", extras?.getString("isrc"))))
                 "deezer.track" -> ok(json.encodeToString(DeezerWebClient(ctx, slot).track(arg ?: return err("missing track id"))))
@@ -550,7 +468,7 @@ object BridgeCore {
                 "anghami.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = anghamiCache.get(ck(slot, id)) { val c = AnghamiWebClient(ctx, slot); if (id == LIKED) counted(c.likedCounted()) else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
                 }
                 "anghami.search" -> ok(json.encodeToString(AnghamiWebClient(ctx, slot).search(arg ?: "")))
                 "anghami.create" -> ok(json.encodeToString(AnghamiWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist")))
@@ -581,7 +499,7 @@ object BridgeCore {
                     val id = arg ?: return err("missing playlist id")
                     val offset = extras?.getInt("offset") ?: 0
                     val all = qobuzCache.get(ck(slot, id)) { val c = QobuzWebClient(ctx, slot); if (id == LIKED) c.favourites().let { Counted(it.tracks, it.total, it.skipped) } else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(offset).take(PAGE)), all.size, offset).withCount(all, offset)
+                    paged(json.encodeToString(all.drop(offset).take(PAGE)), all, offset).withCount(all, offset)
                 }
                 // A favourite gone from the list, looked up by id (track/get): "offer" is "playable",
                 // "unavailable" or "unknown"; a failure says Qobuz's HTTP status as "status" where it has one.
@@ -636,7 +554,7 @@ object BridgeCore {
                 "tunefind.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = tunefindCache.get(ck(slot, id)) { val c = TunefindWebClient(ctx, slot); if (id == "following") c.newSongs() else c.favourites() }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0)
                 }
                 // ---- Gaana web session: the site's API with its user token; the favourite songs as "__liked__".
                 "gaana.status" -> Bundle().apply {
@@ -650,7 +568,7 @@ object BridgeCore {
                 "gaana.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = gaanaCache.get(ck(slot, id)) { val c = GaanaWebClient(ctx, slot); if (id == LIKED) c.liked() else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0)
                 }
                 "gaana.search" -> ok(json.encodeToString(GaanaWebClient(ctx, slot).search(arg ?: "", extras?.getString("isrc"))))
                 "gaana.create" -> ok(json.encodeToString(GaanaWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist", extras?.getBoolean("public") ?: false)))
@@ -680,7 +598,7 @@ object BridgeCore {
                 "audiomack.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
                     val all = audiomackCache.get(ck(slot, id)) { val c = AudiomackWebClient(ctx, slot); if (id == LIKED) c.liked() else c.tracks(id) }
-                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all.size, extras?.getInt("offset") ?: 0)
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0)
                 }
                 "audiomack.search" -> ok(json.encodeToString(AudiomackWebClient(ctx, slot).search(arg ?: "")))
                 "audiomack.create" -> ok(json.encodeToString(AudiomackWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist", extras?.getBoolean("public") ?: false)))
@@ -741,7 +659,7 @@ object BridgeCore {
                 }
                 "amazon.keepAlive" -> keepAlive("amazon", slot, { AmazonSession.isConnected(ctx) }) {
                     // On the account's own regional site (the saved domain), the player's page renewed on a refusal.
-                    AmazonRoute.run(ctx, { it.libraryPlaylists() }, { it.libraryPlaylists() })
+                    amazon(ctx).playlists()
                 }
                 // ---- SoundCloud web session: api-v2 with the web app's client id and the account's OAuth token.
                 // Tracks travel as SoundCloud's own track objects, trimmed: Trackhop parses them like its public links.
@@ -766,7 +684,7 @@ object BridgeCore {
                     val id = arg ?: return err("missing playlist id")
                     val offset = extras?.getInt("offset") ?: 0
                     val all = soundCloudCache.get(id) { val c = SoundCloudWebClient(ctx); if (id == LIKED) c.likedCounted().let { Counted(it.tracks, it.total, it.skipped) } else c.tracks(id) }
-                    paged(kotlinx.serialization.json.JsonArray(all.drop(offset).take(PAGE)).toString(), all.size, offset).withCount(all, offset)
+                    paged(kotlinx.serialization.json.JsonArray(all.drop(offset).take(PAGE)).toString(), all, offset).withCount(all, offset)
                 }
                 "soundcloud.search" -> ok(kotlinx.serialization.json.JsonArray(SoundCloudWebClient(ctx).search(arg ?: "")).toString())
                 "soundcloud.create" -> ok(json.encodeToString(SoundCloudWebClient(ctx).createPlaylist(extras?.getString("name") ?: "Playlist", extras?.getString("description") ?: "")))
@@ -831,7 +749,7 @@ object BridgeCore {
                 "__liked__" -> counted(c.liked())
                 "__albums__" -> c.libraryItems("album")
                 "__artists__" -> c.libraryItems("artist")
-                else -> c.playlistTracks(id)
+                else -> c.playlist(id).let { Counted(it.tracks, null, emptyList(), it.files) }
             }
         }
     }
@@ -841,19 +759,18 @@ object BridgeCore {
 
     private const val LIKED = "__liked__"
 
-    /** Drops the listing kept for [id] by [method]'s connector (a `tracks` read), so the next page 0 reads it again. */
-    private fun dropListing(method: String, id: String, slot: String) {
-        when (method) {
-            "tracks" -> invalidate(id, slot)
-            "spotify.tracks" -> invalidateSpotify(id, slot)
-            "deezer.tracks" -> deezerCache.invalidate(ck(slot, id))
-            "anghami.tracks" -> anghamiCache.invalidate(ck(slot, id))
-            "qobuz.tracks" -> qobuzCache.invalidate(ck(slot, id))
-            "gaana.tracks" -> gaanaCache.invalidate(ck(slot, id))
-            "audiomack.tracks" -> audiomackCache.invalidate(ck(slot, id))
-            "tunefind.tracks" -> tunefindCache.invalidate(ck(slot, id))
-            "soundcloud.tracks" -> soundCloudCache.invalidate(id)
-        }
+    /** The listings kept by [method]'s connector, when it is a `tracks` read; null for any other method. */
+    private fun listings(method: String): ListCache<*>? = when (method) {
+        "tracks" -> ytmCache
+        "spotify.tracks" -> spotifyCache
+        "deezer.tracks" -> deezerCache
+        "anghami.tracks" -> anghamiCache
+        "qobuz.tracks" -> qobuzCache
+        "gaana.tracks" -> gaanaCache
+        "audiomack.tracks" -> audiomackCache
+        "tunefind.tracks" -> tunefindCache
+        "soundcloud.tracks" -> soundCloudCache
+        else -> null
     }
 
     private val deezerCache = ListCache<TrackDto>()
@@ -870,29 +787,46 @@ object BridgeCore {
      * first page of the `tracks` method gives ([withCount]): a page served later never pairs one
      * listing with another's count.
      */
-    private class Counted<T>(list: List<T>, val total: Int?, val skipped: List<TrackDto>) : List<T> by list
+    private class Counted<T>(list: List<T>, val total: Int?, val skipped: List<TrackDto>, val files: List<OwnFileDto> = emptyList()) : List<T> by list
 
-    private fun counted(read: LikedRead) = Counted(read.tracks, read.total, read.skipped)
+    private fun counted(read: LikedRead) = Counted(read.tracks, read.total, read.skipped, read.files)
 
     /**
      * The liked songs as the service counts them, with the first page of their listing, for a two-way
      * pair's Liked songs: its total (`likedTotal`) and the entries it gave that cannot be read
      * (`likedSkipped`). In keys of their own ("total" stays the entries listed): an older Trackhop
-     * ignores them. Trackhop removes nothing on a listing short of the total.
+     * ignores them. Trackhop removes nothing on a listing short of the total. A Spotify playlist's
+     * own files (`ownFiles`, [OwnFileDto]) come beside the tracks, [FILES] with each page; where they
+     * are more than the pages of tracks hold, empty pages follow, which an older Trackhop reads as such.
      */
     private fun Bundle.withCount(all: List<*>, offset: Int): Bundle = apply {
         val read = all as? Counted<*> ?: return@apply
+        // As many of the user's files a page as keep it well under the megabyte Android carries between two apps.
+        val from = offset / PAGE * FILES
+        if (from < read.files.size) putString("ownFiles", json.encodeToString(read.files.drop(from).take(FILES)))
+        if (from + FILES < read.files.size) putInt("next", offset + PAGE)
         if (offset != 0) return@apply
         read.total?.let { putInt("likedTotal", it) }
         if (read.skipped.isNotEmpty()) putString("likedSkipped", json.encodeToString(read.skipped))
     }
 
+    /** One page of a Spotify playlist's [tracks] and own [files], for the test of its size. */
+    internal fun pageOf(tracks: List<TrackDto>, files: List<OwnFileDto>, offset: Int): Bundle =
+        paged(json.encodeToString(tracks.drop(offset).take(PAGE)), tracks, offset).withCount(Counted(tracks, null, emptyList(), files), offset)
+
     /** One page of a listing, as the `tracks` methods answer: the page, the total, and where the next one starts. */
-    private fun paged(pageJson: String, total: Int, offset: Int) = Bundle().apply {
+    private fun paged(pageJson: String, all: List<*>, offset: Int) = Bundle().apply {
         putString("json", pageJson)
-        putInt("total", total)
-        if (offset + PAGE < total) putInt("next", offset + PAGE)
-    }
+        putInt("total", all.size)
+        if (offset + PAGE < all.size) putInt("next", offset + PAGE)
+    }.withListing(all)
+
+    /**
+     * Which fetch the page is of (`listing`, the same number on every page of one): another read may
+     * have fetched the playlist again between two pages, and Trackhop then starts its read again rather
+     * than put two listings together. An older Trackhop ignores it.
+     */
+    private fun Bundle.withListing(all: List<*>): Bundle = apply { putInt("listing", System.identityHashCode(all)) }
 
     /**
      * One keep-alive ([service] the log tag): not [connected], nothing is done; otherwise [probe],

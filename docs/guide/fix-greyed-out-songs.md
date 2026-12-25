@@ -101,10 +101,11 @@ key and on Apple Music it goes to the end. In liked songs the replacement is sim
 
 ## Get told when it happens
 
-In *Settings*, turn on **Weekly check for unplayable tracks**. Once a week Trackhop looks through your playlists
-and sends a notification when something no longer plays. It changes nothing on its own: you open the tool and
-decide. On Desktop and Docker the switch is on the tool's own page, and the news comes through a
-[notification channel](notification-channels) that takes *Tracks to review*: add one first.
+In *Settings*, turn on **Tell me when a song disappears or is swapped**. Once a week Trackhop looks through your
+playlists and sends one notice when something no longer plays, or when the service put
+[another version in its place](swapped-songs). It changes nothing on its own: you decide. On Desktop and Docker the
+switch is under *Tools › News about your playlists*, and the news comes through a
+[notification channel](notification-channels) that takes *News about your playlists*.
 
 ## Find the songs that vanished
 

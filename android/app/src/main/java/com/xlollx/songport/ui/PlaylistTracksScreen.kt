@@ -129,6 +129,8 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
         )
     }
 
+    PutBackResults(snackbar) { version++ }
+
     ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -190,6 +192,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                 error != null -> Text(error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(24.dp))
                 all.isEmpty() -> Text(stringResource(if (library) R.string.library_none else R.string.tracks_none), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
                 else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+                    if (query.isBlank()) item(key = "own-notices") { Column(Modifier.fillMaxWidth()) { PlaylistOwnNotices(provider, playlist, snackbar) } }
                     itemsIndexed(shown, key = { _, i -> rowKeys.getOrElse(i) { "$i" } }) { _, i ->
                         val t = all[i]
                         val checked = i in selected

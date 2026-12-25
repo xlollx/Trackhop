@@ -5,13 +5,18 @@ that changes on one side and not the other fails one of the two.
 
     python3 -m unittest discover -s tests
 """
+import contextlib
+import io
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 
+import build_index  # noqa: E402
 import validate  # noqa: E402
 
 
@@ -36,6 +41,25 @@ class Fixtures(unittest.TestCase):
         for name, text in fixtures('invalid'):
             with self.subTest(name):
                 self.assertTrue(validate.problems(text), name + ' should be refused')
+
+    def test_words_the_store_versions_do_not_say(self):
+        """A rule of this list alone: the app does not have it (its own tests forbid the same words in its texts)."""
+        self.assertGreater(len(fixtures('invalid-in-stores')), 3)
+        for name, text in fixtures('invalid-in-stores'):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                self.assertEqual([], validate.problems(text), 'only the words are wrong')
+                m = json.loads(text)
+                for play in (True, False):
+                    path = os.path.join(d, m['id'] + '.json')
+                    with open(path, 'w', encoding='utf-8') as f:
+                        json.dump(dict(m, play=play), f)
+                    said = io.StringIO()
+                    with contextlib.redirect_stdout(said), contextlib.redirect_stderr(io.StringIO()):
+                        code = validate.main(['x', path])
+                    self.assertEqual((play, play), (code == 1, bool(build_index.load(d)[1])), said.getvalue())
+        for name, text in fixtures('valid'):
+            self.assertEqual([], validate.store_words(json.loads(text)), name)
+        self.assertEqual([], validate.store_words({'play': True, 'name': 'Pineapple bridges', 'description': 'The bridged amazons'}), 'whole words')
 
     def test_strict_json(self):
         for text in ('{"a": 1, "a": 2}', '{"a": 1,}', '{"a": NaN}', '{"a": Infinity}', '{"a": hello}', '{"a": 01}'):

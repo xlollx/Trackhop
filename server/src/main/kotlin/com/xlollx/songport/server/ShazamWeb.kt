@@ -72,7 +72,7 @@ ${if (found.hosts.isEmpty()) """<p>Then connect the same Spotify account here: <
     body.append(
         """<form method="post" action="/syncs/shazam" class="card">
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="srcPlaylist" value="${h(shazam.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
-<label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) """<option value="">A new playlist: “${h(shazam.name)}”</option>""" else ""}${opts(lists.getOrDefault(emptyList()))}</select>
+<label>To ${h(dst.label(env))}</label><select name="dstPlaylist" data-find>${if (dst.canCreatePlaylists) """<option value="">A new playlist: “${h(shazam.name)}”</option>""" else ""}${opts(lists.getOrDefault(emptyList()))}</select>
 ${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name" placeholder="${h(shazam.name)}">
 <label>Schedule</label><select name="schedule">$schedules</select>

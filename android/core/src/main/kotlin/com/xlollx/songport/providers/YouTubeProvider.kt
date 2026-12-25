@@ -46,8 +46,11 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     // costs 50 quota units, as a playlist write does.
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
-    // A liked video that does not look like a song (category, title) is left out of that list.
+    // A liked video that does not look like a song (category, title) is left out of that list, and counted.
     override val listsEveryLike = false
+    /** The liked videos the last whole reading left out, by whose they are (a server has several people). */
+    private val likesLeftOut = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, Int>())
+    override fun notSongs(ctx: Env, playlistId: String): Int = if (playlistId == MusicProvider.LIKED_ID) likesLeftOut[ctx.store] ?: 0 else 0
 
     override val setupGuide = SetupGuide(
         // Google's "Personal mode" (28/11/2026): project and Desktop client in one page, nothing to verify,
@@ -274,8 +277,10 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = if (MusicProvider.isLibrary(playlistId)) MusicProvider.EntryProof.NONE else MusicProvider.EntryProof.ENTRY_ID
 
     override val detectsUnplayable: Boolean get() = true
+    override fun listsUnplayable(playlistId: String): Boolean = false
 
     /**
      * Entries YouTube shows as "Private video" or "Deleted video", and videos the API no longer
@@ -485,13 +490,16 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
      */
     private suspend fun likedTracks(ctx: Env): List<Track> {
         val out = ArrayList<Track>()
+        var liked = 0
         var page: String? = null
         do {
             val j = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/videos?part=snippet,contentDetails&myRating=like&maxResults=50" +
                 (page?.let { "&pageToken=$it" } ?: "")) }
             out += likedFrom(j)
+            liked += j["items"].arr.size
             page = j["nextPageToken"].str
         } while (page != null)
+        likesLeftOut[ctx.store] = liked - out.size
         return out
     }
 
@@ -506,6 +514,13 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
             val itemId = t.itemId ?: continue
             counted(ctx, QuotaMeter.COST_WRITE) { api(ctx, "DELETE", "$API/playlistItems?id=$itemId") }
         }
+    }
+
+    /** An entry is taken off by its own id: one listed without it cannot be, and is said to be still there. */
+    override suspend fun removeTracksReportingKept(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> {
+        removeTracks(ctx, playlistId, tracks)
+        if (MusicProvider.isLibrary(playlistId)) return emptySet()
+        return tracks.filter { it.itemId == null }.mapTo(LinkedHashSet()) { it.id }
     }
 
     /**

@@ -192,12 +192,10 @@ internal class XmlTokens(private val src: CharSource) {
 
 /**
  * A picked file's bytes as text, decoded as they are read: UTF-8 (a BOM is dropped), UTF-16 with a
- * BOM, and otherwise Windows-1252 from the first byte that is not UTF-8 on: what Windows players
- * write in a plain .m3u (where "Beyoncé" is not valid UTF-8). What [PlaylistFiles.decode] does for
- * a file held whole.
+ * BOM, and otherwise the encoding of a Windows of some country, which [OldEncodings] tells from the
+ * text: what its players write in a plain .m3u (where "Beyoncé" is not valid UTF-8).
  */
-internal class DecodingReader(input: InputStream) : Reader() {
-    private val input = if (input.markSupported()) input else java.io.BufferedInputStream(input)
+internal class DecodingReader(private val input: InputStream) : Reader() {
     private val bytes = ByteBuffer.allocate(64 * 1024).also { it.limit(0) }
     private var decoder: CharsetDecoder
     private var fallback = false
@@ -206,24 +204,32 @@ internal class DecodingReader(input: InputStream) : Reader() {
     private var pending = -1
 
     init {
-        this.input.mark(3)
-        val b = ByteArray(3)
-        var n = 0
-        while (n < 3) { val r = this.input.read(b, n, 3 - n); if (r < 0) break; n += r }
-        fun starts(vararg v: Int) = n >= v.size && v.indices.all { b[it] == v[it].toByte() }
-        this.input.reset()
+        fill()
+        fun starts(vararg v: Int) = bytes.limit() >= v.size && v.indices.all { bytes.get(it) == v[it].toByte() }
         val (skip, charset) = when {
             starts(0xEF, 0xBB, 0xBF) -> 3 to Charsets.UTF_8
             starts(0xFF, 0xFE) -> 2 to Charsets.UTF_16LE
             starts(0xFE, 0xFF) -> 2 to Charsets.UTF_16BE
+            // Some of it can read as UTF-8 by chance: all there is so far is looked at. A character cut at the end of the file is no sign of another encoding.
+            Charsets.UTF_8.newDecoder().decode(bytes.duplicate(), CharBuffer.allocate(bytes.capacity()), false).isError -> 0 to OldEncodings.guess(bytes)
             else -> 0 to null
         }
-        repeat(skip) { this.input.read() }
+        bytes.position(skip)
         // With a BOM the file says what it is; without one, UTF-8 until a byte says otherwise.
         fallback = charset != null
-        decoder = (charset ?: Charsets.UTF_8).newDecoder()
-            .onMalformedInput(if (charset != null) CodingErrorAction.REPLACE else CodingErrorAction.REPORT)
-            .onUnmappableCharacter(if (charset != null) CodingErrorAction.REPLACE else CodingErrorAction.REPORT)
+        decoder = if (charset != null) lenient(charset) else Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+    }
+
+    private fun lenient(c: java.nio.charset.Charset) = c.newDecoder().onMalformedInput(CodingErrorAction.REPLACE).onUnmappableCharacter(CodingErrorAction.REPLACE)
+
+    /** What the decoder left (the start of a character) in front, then as much of the file as there is room for. */
+    private fun fill() {
+        bytes.compact()
+        while (!ended && bytes.hasRemaining()) {
+            val n = input.read(bytes.array(), bytes.position(), bytes.remaining())
+            if (n < 0) ended = true else bytes.position(bytes.position() + n)
+        }
+        bytes.flip()
     }
 
     override fun read(cbuf: CharArray, off: Int, len: Int): Int {
@@ -234,8 +240,8 @@ internal class DecodingReader(input: InputStream) : Reader() {
             val r = decoder.decode(bytes, out, ended)
             if (r.isError && !fallback) {
                 fallback = true
-                decoder = charset("windows-1252").newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPLACE).onUnmappableCharacter(CodingErrorAction.REPLACE)
+                fill()
+                decoder = lenient(OldEncodings.guess(bytes))
                 continue
             }
             if (out.position() > off) return out.position() - off
@@ -247,11 +253,7 @@ internal class DecodingReader(input: InputStream) : Reader() {
                 return 1
             }
             if (ended) return -1
-            // The decoder wants more bytes: what it left (the start of a character) stays in front.
-            bytes.compact()
-            val n = input.read(bytes.array(), bytes.position(), bytes.remaining())
-            if (n < 0) ended = true else bytes.position(bytes.position() + n)
-            bytes.flip()
+            fill()
         }
     }
 

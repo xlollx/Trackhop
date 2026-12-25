@@ -82,13 +82,12 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
      * Stores the pasted cookies (a `Cookie` header, cookies.txt or a JSON export) and checks them with
      * one call. Fresh cookies also end a Google block: the user was told to pass Google's check first.
      */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = YtmCookies.parse(pasted) ?: throw ProviderException(
             "These cookies hold no signed-in YouTube session (no SAPISID cookie). Copy them from a browser where you are signed in to music.youtube.com.",
         )
-        val ua = userAgent?.trim()?.takeIf { it.startsWith("Mozilla/") }
         YtmClient.Verification.passed(verification(ctx))
-        val probe = Tokens(accessToken = cookies, extra = ua?.let { mapOf(UA to it) } ?: emptyMap())
+        val probe = Tokens(accessToken = cookies, extra = browser?.extra().orEmpty())
         // Checked before saving: the account name needs a signed-in call, a dead copy fails here.
         val name = withContext(Dispatchers.IO) {
             val client = YtmClient(ServerYtmHost(ctx, fixed = probe))
@@ -102,7 +101,10 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
     override suspend fun keepAlive(ctx: Env): com.xlollx.songport.providers.KeepAlive =
         com.xlollx.songport.providers.KeepAlive.probe(ctx, this) { io(ctx) { it.playlists() } }
 
-    override fun disconnect(ctx: Env) { ctx.tokens.clear(id) }
+    override fun disconnect(ctx: Env) {
+        ctx.tokens.clear(id)
+        BrowserEngine.forget(ctx.dataDir, id)
+    }
 
     /** The brand account's page id this account's calls are made as; null (the default) is its own channel. */
     fun channel(ctx: Env): String? = ctx.tokens.get(id)?.extra?.get(CHANNEL)?.takeIf { it.isNotBlank() }
@@ -224,6 +226,7 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
 
     /** Entries go by a lasting id (or the track's own): one read a few minutes ago names the same entry, or none. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = if (MusicProvider.isLibrary(playlistId)) MusicProvider.EntryProof.NONE else MusicProvider.EntryProof.ENTRY_ID
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         if (tracks.isEmpty()) return
@@ -276,11 +279,12 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
         fun verification(ctx: Env): YtmVerificationStore = KeyValuesVerification(ctx.keyValues("ytm_verification"))
     }
 
-    /** The server's side of the client: the pasted cookies, no browser engine, plain HTTP. */
+    /** The server's side of the client: the pasted (or browser-captured) cookies, plain HTTP; renewed in the browser where there is one. */
     private inner class ServerYtmHost(private val ctx: Env, private val fixed: Tokens? = null) : YtmHost {
         private val tokens get() = fixed ?: session(ctx)
         override fun cookies(): String? = tokens?.accessToken
         override val userAgent: String get() = tokens?.extra?.get(UA) ?: YtmClient.USER_AGENT
+        override val identity: Map<String, String> get() = BrowserIdentity.headers(tokens?.extra)
         // None on a server (the connections hook stays null); the tests put a stub behind it.
         override val interceptor: okhttp3.Interceptor? get() = com.xlollx.songport.ytmbridge.BridgeNet.interceptor
         override val web: YtmWebTransport? = null
@@ -291,6 +295,17 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
         override val signInAgain = "paste fresh cookies in Services, YouTube Music"
         override val blockedHint =
             "Open music.youtube.com in a browser on the same network as this server, pass Google's check, then paste fresh cookies in Services, YouTube Music"
+        /** The browser (BrowserEngine) renews the session by opening music.youtube.com, as the app's does. */
+        override val canRenew: Boolean get() = fixed == null && EngineSessions.maySeed(ctx, id)
+        override fun renewSession(refused: String): String? {
+            val t = session(ctx) ?: return null
+            val fresh = EngineSessions.renewCookies(ctx, id, WebSites.YTM, t.accessToken) ?: return null
+            if (fresh == t.accessToken || com.xlollx.songport.ytmbridge.YtmAuth.sapisid(fresh) == null) return null
+            // Read again: the renewal wrote down who the browser says it is.
+            ctx.tokens.set(id, (session(ctx) ?: t).copy(accessToken = fresh))
+            Log.add("browser", "$id: session renewed in the browser")
+            return fresh
+        }
     }
 }
 

@@ -43,7 +43,7 @@ import java.util.concurrent.TimeUnit
  */
 class GaanaWebClient(private val host: WebHost) {
 
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).addInterceptor(BrowserHeaders { host.identity }).withHook().build()
 
     private fun token(): String = host.get(TOKEN)?.takeIf { it.isNotBlank() } ?: throw BridgeException("not connected")
 

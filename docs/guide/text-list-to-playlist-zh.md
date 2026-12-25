@@ -35,7 +35,7 @@ i18n: text-list
 
 ## 在应用中，发送到服务
 
-最后一步由应用替你完成。把文本分享给 Trackhop，或打开 *账号 › File › 粘贴列表*：“艺人 - 标题”这样的行会变成一个**文件歌单**，再用 *发送到服务* 就能在你已连接的服务（Spotify、YouTube Music、Apple Music、TIDAL、Deezer 等）上生成歌单，每首歌都按同步查找歌曲的方式来匹配。关于文件和列表的更多内容，见 [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in)（英文）。
+最后一步由应用替你完成。把文本分享给 Trackhop，或打开 *账号 › File › 粘贴列表*：“艺人 - 标题”这样的行会变成一个**文件歌单**，再用 *发送到服务* 就能在你已连接的服务（Spotify、YouTube Music、Apple Music、TIDAL、Deezer 等）上生成歌单，每首歌都按同步查找歌曲的方式来匹配。关于文件和列表的更多内容，见 [把歌单导出为 CSV 或 M3U](export-playlist-csv-zh#and-back-in)。
 
 ## 已经有文件了？
 

@@ -79,6 +79,20 @@ class StoreTextsTest {
         }
     }
 
+    /** Playlists for NewPipe is a tool of the other builds: its texts are in src/full, whole in every language, and none is in a store build. */
+    @Test fun theNewPipeToolIsNotInAStoreBuild() {
+        val place = Regex("""%\d\$[sd]""")
+        val english = strings(File("src/full/res/values/newpipe.xml"))
+        assertTrue(english.size > 15)
+        for (language in languages) {
+            for ((name, text) in store(language)) assertFalse("$language $name", text.contains("NewPipe") || name.startsWith("newpipe_"))
+            val texts = strings(File("src/full/res/$language/newpipe.xml"))
+            assertEquals(language, english.keys, texts.keys)
+            for ((name, text) in texts) assertEquals("$language $name", place.findAll(english.getValue(name)).map { it.value }.toList(), place.findAll(text).map { it.value }.toList())
+        }
+        assertTrue(File("src/storeCommon/java/com/xlollx/songport/ui/NewPipeTool.kt").readText().contains("const val here = false"))
+    }
+
     @Test fun noTextOfAStoreBuildNamesTheBridge() {
         for (language in languages) for ((name, text) in store(language)) assertFalse("$language $name", text.contains("Bridge"))
         File("src/storeCommon/java").walk().filter { it.extension == "kt" }.forEach { f ->

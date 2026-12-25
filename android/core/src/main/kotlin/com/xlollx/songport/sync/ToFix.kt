@@ -45,6 +45,32 @@ object ToFix {
         val targetService: String get() = target.substringBefore('#')
     }
 
+    /** Why a row waits, for the filter: each has one. [REFUSED]: the service has it and would not take it, or not in the account's country. */
+    enum class Why { SUGGESTED, NOTHING, UNCERTAIN, REFUSED }
+
+    fun why(i: Item): Why = when {
+        i.kind == Kind.UNCERTAIN -> Why.UNCERTAIN
+        i.rejected != null || i.unavailable -> Why.REFUSED
+        i.suggestion != null -> Why.SUGGESTED
+        else -> Why.NOTHING
+    }
+
+    /** From this many rows on, the list has a search and filters. */
+    const val SEARCH_FROM = 8
+
+    /**
+     * The rows of [items] with every word of [words] in the title, the artists or the album (as every search compares them, [SearchText]),
+     * waiting for [why], of the sync [sync] and missing on the service [service] (null or blank: any). A row that several
+     * syncs list stands under the one asked for.
+     */
+    fun matching(items: List<Item>, words: String = "", why: Why? = null, sync: String? = null, service: String? = null): List<Item> {
+        val wanted = SearchText.fold(words).split(' ').filter { it.isNotEmpty() }
+        return items.filter { i ->
+            (why == null || why(i) == why) && (service.isNullOrBlank() || i.targetService == service) && (sync.isNullOrBlank() || i.places.any { it.jobId == sync }) &&
+                (wanted.isEmpty() || SearchText.fold("${i.track.title} ${i.track.artistLine} ${i.track.album}").let { t -> wanted.all { it in t } })
+        }.map { i -> if (sync.isNullOrBlank() || i.places.first().jobId == sync) i else i.copy(places = i.places.sortedBy { it.jobId != sync }) }
+    }
+
     /** What applying a choice did: the syncs it reached, and those whose playlist could not be written now. */
     data class Outcome(val syncs: List<String>, val failed: List<String>)
 

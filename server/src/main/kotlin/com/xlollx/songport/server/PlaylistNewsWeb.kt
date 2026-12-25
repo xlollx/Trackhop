@@ -1,0 +1,174 @@
+package com.xlollx.songport.server
+
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.notify.NotifTarget
+import com.xlollx.songport.notify.Notify
+import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.LibraryTools
+import com.xlollx.songport.sync.PlaylistNotices
+import com.xlollx.songport.sync.PlaylistNotices.Entry
+import com.xlollx.songport.sync.PlaylistNotices.Kind
+import com.xlollx.songport.sync.SongSwaps
+import kotlinx.coroutines.runBlocking
+import com.xlollx.songport.sync.WatchedPlaylists
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import java.time.Instant
+import java.time.ZoneId
+
+/**
+ * News about the playlists (the app's Tools › News about your playlists, [PlaylistNotices]): the page,
+ * the day's one message to the notification channels, and /api/v1/playlist-notices. What a card shows
+ * and offers is its kind's own: NewsWatchedWeb.kt, NewsSwappedWeb.kt, NewsGoneWeb.kt.
+ */
+internal object PlaylistNews {
+    const val PATH = "/playlists/news"
+    private const val KV = "playlist_news"
+
+    private fun day(now: Long) = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+
+    /** Once a day, from [PlaylistNotices.HOUR] on and not at night. */
+    fun isDue(env: ServerEnv, now: Long): Boolean =
+        Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).hour >= PlaylistNotices.HOUR && !PlaylistNotices.night(now) && env.keyValues(KV)["day"] != day(now)
+
+    /** The day's look: what is not told yet, told. */
+    suspend fun run(env: ServerEnv, now: Long) {
+        env.keyValues(KV)["day"] = day(now)
+        // The playlists kept an eye on first: what they have new is in the same message.
+        WatchedPlaylists.look(env, now)
+        tell(env, now)
+    }
+
+    /** The channels that take the playlists' news, enabled and ready. */
+    fun channels(env: ServerEnv): List<Notify.Channel> =
+        runCatching { Notify.channels(env) }.getOrDefault(emptyList()).filter { it.enabled && it.missing().isEmpty() && Notify.Event.PLAYLISTS in it.events }
+
+    fun tell(env: ServerEnv, now: Long = System.currentTimeMillis()) {
+        val n = PlaylistNotices.notice(env, now) ?: return
+        val m = Notify.Message(n.title, n.text + "\n" + env.baseUrl.trimEnd('/') + PATH)
+        val to = channels(env)
+        // Without a channel it is on the Notifications page all the same.
+        if (to.isEmpty()) Notify.remember(env, "playlists", Notify.Message(n.title, n.text), NotifTarget.PlaylistNews, emptyList())
+        else Notify.sendAll(env, to, m, "playlists", NotifTarget.PlaylistNews)
+        PlaylistNotices.markTold(env, n.ids)
+    }
+
+    /** Off the list. What lasts until something is done is fine as it is then, or the next look would bring it back. */
+    fun remove(env: ServerEnv, e: Entry) = if (e.kind.state) SongSwaps.acceptAll(env, e) else PlaylistNotices.remove(env, e.id)
+
+    fun json(env: ServerEnv, e: Entry): JsonObject = buildJsonObject {
+        put("id", e.id); put("kind", e.kind.key); put("service", e.provider); put("playlist", e.playlistId); put("name", e.name)
+        put("at", e.at); put("seen", e.seen); put("summary", PlaylistNotices.words(env, e.kind, e.counts).joinToString(", "))
+        put("counts", buildJsonObject { put("came", e.counts.came); put("went", e.counts.went); put("swapped", e.counts.pairs) })
+        put("came", JsonArray(e.came.map { trackRef(it) })); put("went", JsonArray(e.went.map { trackRef(it) }))
+        put("swapped", JsonArray(e.pairs.map { p -> buildJsonObject { put("was", trackRef(p.was)); put("now", trackRef(p.now)); if (p.index >= 0) put("position", p.index + 1); if (p.why.isNotEmpty()) put("why", p.why) } }))
+    }
+
+    fun title(kind: Kind): String = when (kind) {
+        Kind.WATCHED -> "notices_kind_watched"
+        Kind.SWAPPED -> "notices_kind_swapped"
+        Kind.GONE -> "notices_kind_gone"
+    }
+
+    /** Songs of a card, and how many more there are. [then]: what follows a song on its line. */
+    fun songs(env: ServerEnv, title: String?, songs: List<Track>, more: Int, then: (Track) -> String = { "" }): String {
+        if (songs.isEmpty() && more == 0) return ""
+        return (title?.let { "<p><b>${h(it)}</b></p>" }.orEmpty()) + "<ul>" + songs.joinToString("") { "<li>${h(it.artistLine)} – ${h(it.title)}${then(it)}</li>" } +
+            (if (more > 0) """<li class="muted">${h(env.text("notices_more", more))}</li>""" else "") + "</ul>"
+    }
+}
+
+/** GET/POST /playlists/news. */
+internal fun Web.playlistNewsPage(r: Web.Req) {
+    val all = PlaylistNotices.entries(env)
+    if (r.method == "POST") {
+        if (watchPost(r)) return
+        when (r.form["action"]) {
+            "weekly" -> {
+                // From a playlist's own page, back to it.
+                val from = r.form["service"]?.let { s -> r.form["playlist"]?.let { "/playlists/${q(s)}/${q(it)}" } }
+                return playlistCheckAction(r, from ?: PlaylistNews.PATH)
+            }
+            "offer" -> return playlistCheckOfferAction(r)
+        }
+        val e = r.form["id"]?.let { id -> all.firstOrNull { it.id == id } } ?: return redirect(r.ex, PlaylistNews.PATH)
+        if (r.form["action"] == "remove") { PlaylistNews.remove(env, e); return redirect(r.ex, PlaylistNews.PATH) }
+        return when (e.kind) {
+            Kind.WATCHED -> watchedAction(r, e)
+            Kind.SWAPPED -> swappedAction(r, e)
+            Kind.GONE -> goneAction(r, e)
+        }
+    }
+    val body = StringBuilder(notice(r))
+    // What was put back can be undone, here and later on Tools › Unplayable tracks.
+    r.query["undo"]?.let { Providers.byId(it) }?.let { p -> r.query["playlist"]?.let { LibraryTools.lastUnplayableFix(env, p, it) } }?.let { fix ->
+        body.append("<p>" + Html.postButton("/tools/unplayable", env.text("unplayable_undo"), "secondary", mapOf("service" to fix.provider, "action" to "undo", "playlist" to fix.playlistId)) + "</p>")
+    }
+    for (kind in Kind.entries) {
+        val of = all.filter { it.kind == kind }
+        if (of.isEmpty()) continue
+        body.append("<h2>${h(env.text(PlaylistNews.title(kind)))}</h2>")
+        for (e in of) {
+            val service = Providers.byId(e.provider)?.label(env) ?: e.provider
+            val what = PlaylistNotices.words(env, kind, e.counts).joinToString(", ")
+            val rows = when (kind) {
+                Kind.WATCHED -> watchedRows(e)
+                Kind.SWAPPED -> swappedRows(e)
+                Kind.GONE -> goneRows(e)
+            }
+            body.append("""<div class="card" id="n-${h(e.id)}"><div class="who">${logo(e.provider, 40)}<div><b>${h(e.name)}</b>${if (e.seen) "" else " <span class=\"badge\">•</span>"}<br><span class="muted">${h(service)} · ${h(Html.date(e.at))} · ${h(what)}</span></div></div>$rows""")
+            body.append("""<div class="actions">${Html.postButton(PlaylistNews.PATH, env.text("notices_remove"), "secondary", mapOf("action" to "remove", "id" to e.id))}</div></div>""")
+        }
+    }
+    body.append(playlistCheckCard(PlaylistNews.PATH))
+    body.append("""<p class="muted">${h(if (all.isEmpty()) env.text("notices_none") else env.text("notices_about", PlaylistNotices.KEEP_DAYS))}</p>""")
+    body.append(watchCard(r))
+    // On the page, they need no message any more.
+    PlaylistNotices.markSeen(env, all.map { it.id })
+    send(r.ex, 200, page(env.text("notices_title"), body.toString()))
+}
+
+/** GET /playlist-notices, POST /playlist-notices/seen, POST /playlist-notices/{notice}/answer, DELETE /playlist-notices/{notice}. False for any other call. */
+internal fun Web.apiPlaylistNotices(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
+    if (rest.firstOrNull() != "playlist-notices") return false
+    when {
+        rest.size == 1 && method == "GET" -> json(200, buildJsonObject { put("notices", JsonArray(PlaylistNotices.entries(env).map { PlaylistNews.json(env, it) })) })
+        rest.size == 2 && rest[1] == "seen" && method == "POST" -> {
+            // Not JSON is an error, never "all"; an empty body is all of them.
+            val b = body() ?: return true.also { error(400, "Send JSON: {\"id\": \"<notice id>\"}, or an empty body for all of them.") }
+            PlaylistNotices.markSeen(env, b.text("id")?.let { listOf(it) })
+            json(200, buildJsonObject { put("unseen", PlaylistNotices.entries(env).count { !it.seen }) })
+        }
+        rest.size == 2 && method == "DELETE" -> {
+            PlaylistNews.remove(env, PlaylistNotices.entry(env, rest[1]) ?: return true.also { error(404, "No such notice: see GET /api/v1/playlist-notices.") })
+            json(200, buildJsonObject { put("deleted", rest[1]) })
+        }
+        rest.size == 3 && rest[2] == "answer" && method == "POST" -> {
+            val e = PlaylistNotices.entry(env, rest[1])?.takeIf { it.kind.state } ?: return true.also { error(404, "No such notice of songs swapped or gone: see GET /api/v1/playlist-notices.") }
+            val how = "Send JSON: {\"answer\": \"fine\" | \"mine\", \"song\": \"<the id of the song that was>\"}; \"mine\" is for songs that were swapped."
+            val b = body() ?: return true.also { error(400, how) }
+            val song = b.text("song")
+            val pair = e.pairs.firstOrNull { it.was.id == song }
+            if (pair == null && e.went.none { it.id == song }) return true.also { error(if (song == null) 400 else 404, if (song == null) how else "No such song in this notice.") }
+            val said = when (b.text("answer")) {
+                "fine" -> {
+                    if (pair != null) SongSwaps.accept(env, e.provider, e.playlistId, pair) else SongSwaps.acceptGone(env, e.provider, e.playlistId, song!!)
+                    buildJsonObject { put("outcome", "fine") }
+                }
+                "mine" -> {
+                    if (pair == null) return true.also { error(400, how) }
+                    val r = runCatching { runBlocking { putBack(e, pair) } }.getOrElse { x -> return true.also { error(502, x.message ?: "Error") } }
+                    buildJsonObject { put("outcome", r.outcome.name.lowercase()); put("summary", backWords(e, pair, r)); r.song?.let { put("song", trackRef(it)) } }
+                }
+                else -> return true.also { error(400, how) }
+            }
+            json(200, said)
+        }
+        else -> error(404, "Unknown call.")
+    }
+    return true
+}

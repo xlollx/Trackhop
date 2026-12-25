@@ -36,7 +36,7 @@ internal object Compat {
     suspend fun side(env: ServerEnv, service: String?, playlist: String?, link: String?): Side {
         if (!link.isNullOrBlank()) {
             val ref = PlaylistLinks.parse(link) ?: throw IllegalArgumentException("Not a link to a playlist.")
-            val p = Providers.byId(ref.providerId)?.takeIf { it.linkOnly || !it.requiresAuth || it.isConnected(env) }
+            val p = Providers.byId(ref.providerId)?.takeIf { it.opensPublicLinks || !it.requiresAuth || it.isConnected(env) }
                 ?: throw IllegalArgumentException("${Providers.byId(ref.providerId)?.label(env) ?: ref.providerId} is not connected here: connect it to read that link.")
             val info = runCatching { p.playlistInfo(env, ref.playlistId) }.getOrNull()
             return Side(p, info?.id ?: ref.playlistId, info?.name ?: "Their playlist")
@@ -91,8 +91,8 @@ internal fun Web.compatPage(r: Web.Req) {
     }
     fun lists(p: MusicProvider) = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrDefault(emptyList()).joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
     body.append("""<form method="post" action="/tools/compat" class="card"><input type="hidden" name="a" value="${h(a.id)}"><input type="hidden" name="b" value="${h(b!!.id)}">
-<label>Yours, on ${h(a.label(env))}</label><select name="pa">${lists(a)}</select>
-<label>Theirs, on ${h(b.label(env))}</label><select name="pb">${lists(b)}</select>
+<label>Yours, on ${h(a.label(env))}</label><select name="pa" data-find>${lists(a)}</select>
+<label>Theirs, on ${h(b.label(env))}</label><select name="pb" data-find>${lists(b)}</select>
 <label for="clink">Or their playlist's public link</label><input type="url" id="clink" name="link" placeholder="https://open.spotify.com/playlist/…">
 <p><button>Compare</button> <a href="/tools/compat">Other services</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
@@ -101,7 +101,7 @@ internal fun Web.compatPage(r: Web.Req) {
 private fun Web.compatHtml(d: Compat.Done): String = buildString {
     val res = d.result
     append("""<div class="card"><div class="stats"><p class="stat"><b>${res.score}%</b><span class="muted">compatible</span></p><p class="stat"><b>${res.common.size}</b><span class="muted">songs in common (${res.commonPercent}%)</span></p><p class="stat"><b>${res.sharedArtists.size}</b><span class="muted">artists in common</span></p></div>""")
-    append("""<p class="muted">${h(d.a.name)} (${res.sizeA}) and ${h(d.b.name)} (${res.sizeB}).</p>""")
+    append("""<p class="muted">${h(d.a.name)} on ${h(d.a.provider.label(env))} (${res.sizeA}) and ${h(d.b.name)} on ${h(d.b.provider.label(env))} (${res.sizeB}).</p>""")
     if (res.sharedArtists.isNotEmpty()) append("""<p>Artists in common: ${h(res.sharedArtists.take(20).joinToString(", "))}</p>""")
     if (res.forA.isNotEmpty()) append("""<h3>For you, from theirs</h3><ul>${songs(res.forA)}</ul>""")
     if (res.forB.isNotEmpty()) append("""<h3>For them, from yours</h3><ul>${songs(res.forB)}</ul>""")

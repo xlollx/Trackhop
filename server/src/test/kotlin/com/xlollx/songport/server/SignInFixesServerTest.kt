@@ -71,8 +71,9 @@ class SignInFixesServerTest {
             val page = get("/callback", "sekret").body()
             assertTrue(page.contains("f.method = 'post'") && !page.contains("'/callback?'"))
             // Behind a reverse proxy (this test's loopback): the client it names counts, not the proxy.
-            repeat(10) { assertEquals(401, get("/", "wrong$it", from = "203.0.113.7").statusCode()) }
-            assertEquals("the guessing client waits, even with the right password", 401, get("/", "sekret", from = "203.0.113.7").statusCode())
+            repeat(LoginLimit.FREE) { assertEquals(401, get("/", "wrong$it", from = "203.0.113.7").statusCode()) }
+            repeat(5) { assertTrue(get("/", "more$it", from = "203.0.113.7").statusCode() in listOf(401, 429)) }
+            assertEquals("the guessing client waits, even with the right password", 429, get("/", "sekret", from = "203.0.113.7").statusCode())
             assertEquals("the owner elsewhere is not locked out", 200, get("/", "sekret", from = "198.51.100.2").statusCode())
             // The same stale password again and again (a monitor, an old bookmark) is one guess, never a lock-out.
             repeat(20) { assertEquals(401, get("/", "old-password", from = "192.0.2.50").statusCode()) }

@@ -101,6 +101,7 @@ internal object HopbackStory {
 
     /** "The last 12 months of your plays on Last.fm": what the Hopback is made of, as the first card says it. */
     fun what(w: Wrapped.Saved): String {
+        playedSince(w)?.let { return "Your plays on ${w.services.firstOrNull()?.name ?: "your services"} $it" }
         val name = w.services.firstOrNull()?.name ?: "your services"
         if (!w.listening) return if (w.services.size > 1 || w.libraries.isNotEmpty()) ServerWrapped.sourceLine(w) else "Your playlists and liked songs on $name"
         return when (Listening.Period.of(w.period)) {
@@ -132,7 +133,7 @@ internal object HopbackStory {
             put("what", what(w))
             // Several libraries, or some playlists only: each named, as the app's first card says it ("Spotify · 4 playlists + YouTube Music").
             val libraries = !w.listening && (w.services.size > 1 || w.libraries.isNotEmpty())
-            put("from", if (w.listening) "From your listening on ${service?.name ?: "your services"}" else if (libraries) ServerWrapped.sourceLine(w) else "From your library on ${service?.name ?: "your services"}")
+            put("from", if (w.listening) ServerWrapped.sourceLine(w) else if (libraries) ServerWrapped.sourceLine(w) else "From your library on ${service?.name ?: "your services"}")
             put("periodLine", if (libraries) ServerWrapped.sourceLine(w) else listOfNotNull(service?.name, if (w.listening) periodPhrase(w) else "playlists and liked songs").joinToString(" · "))
             put("source", buildJsonObject {
                 put("name", service?.name ?: "")

@@ -64,6 +64,7 @@ object Notify {
         REMOVALS("removals", "Removals waiting for your confirmation"),
         RELEASES("releases", "New releases of your artists (a weekly New releases sync found some)"),
         NO_COPY("no_copy", "A scheduled sync went ahead without a copy of its destination (it could not be made)"),
+        PLAYLISTS("playlists", "News about your playlists (songs no longer there or swapped by the service, what is new in the ones you keep an eye on)"),
         ;
 
         companion object {
@@ -259,12 +260,16 @@ object Notify {
 
     private enum class Secrets { KEEP, MASK, DROP }
 
+    /** 2: the channel was saved by a Trackhop that has [Event.PLAYLISTS], so its absence is the user's choice. */
+    private const val CHANNEL_VERSION = 2
+
     private fun toJson(c: Channel, secrets: Secrets): JsonObject = buildJsonObject {
         put("id", c.id)
         put("kind", c.kind.id)
         put("name", c.name)
         put("enabled", c.enabled)
         put("events", buildJsonArray { Event.entries.filter { it in c.events }.forEach { add(it.key) } })
+        if (secrets != Secrets.MASK) put("v", CHANNEL_VERSION)
         put("settings", buildJsonObject {
             for (f in c.kind.fields) {
                 val v = c.value(f.key)
@@ -285,7 +290,9 @@ object Notify {
         val settings = o["settings"] as? JsonObject ?: JsonObject(emptyMap())
         val values = kind.fields.filter { withSecrets || !it.secret }
             .associate { f -> f.key to ((settings[f.key] as? JsonPrimitive)?.contentOrNull ?: "") }
-        val events = (o["events"] as? JsonArray)?.mapNotNull { Event.of((it as? JsonPrimitive)?.contentOrNull) }?.toSet() ?: Event.entries.toSet()
+        val said = (o["events"] as? JsonArray)?.mapNotNull { Event.of((it as? JsonPrimitive)?.contentOrNull) }?.toSet() ?: Event.entries.toSet()
+        // Before 2.6 the weekly look for songs that no longer play went to who takes "Tracks to review": they keep getting it.
+        val events = if (((o["v"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 1) < 2 && Event.REVIEW in said) said + Event.PLAYLISTS else said
         return Channel(id, kind, s("name") ?: kind.label, (o["enabled"] as? JsonPrimitive)?.booleanOrNull ?: true, events, values)
     }
 
@@ -310,18 +317,23 @@ object Notify {
     /**
      * The configuration file ([ConfigBackup]'s text) with this person's channels in it, without their
      * secrets, under "notifications": the app, which does not know that key, reads the file as before.
+     * For a short one: [com.xlollx.songport.data.ConfigBackup.write] puts them in as it writes.
      */
     fun intoBackup(env: Env, text: String): String {
-        val list = channels(env).ifEmpty { return text }
+        val list = forBackup(env) ?: return text
         val o = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrElse { return text }
-        val out = JsonObject(o + ("notifications" to JsonArray(list.map { toJson(it, Secrets.DROP) })))
-        return pretty.encodeToString(JsonElement.serializer(), out)
+        return pretty.encodeToString(JsonElement.serializer(), JsonObject(o + ("notifications" to list)))
     }
+
+    /** What [intoBackup] puts under "notifications"; null without channels. */
+    internal fun forBackup(env: Env): JsonArray? = channels(env).ifEmpty { null }?.let { l -> JsonArray(l.map { toJson(it, Secrets.DROP) }) }
 
     /** The channels a configuration file holds (without secrets), or none. */
     fun inBackup(text: String): List<Channel> = runCatching {
-        Json.parseToJsonElement(text.removePrefix("﻿")).jsonObject["notifications"]?.jsonArray?.mapNotNull { fromJson(it, withSecrets = false) }
-    }.getOrNull().orEmpty()
+        fromBackup(Json.parseToJsonElement(text.removePrefix("﻿")).jsonObject["notifications"])
+    }.getOrDefault(emptyList())
+
+    internal fun fromBackup(notifications: JsonElement?): List<Channel> = runCatching { notifications?.jsonArray?.mapNotNull { fromJson(it, withSecrets = false) } }.getOrNull().orEmpty()
 
     /**
      * Brings [incoming] in, as the syncs are: the same id replaces the channel but keeps the secrets
@@ -736,19 +748,21 @@ object Notify {
             val body = res.body?.string().orEmpty()
             if (!res.isSuccessful) throw IllegalStateException("HTTP ${res.code}" + (reason(body)?.let { ": $it" } ?: ""))
             val updates = (Json.parseToJsonElement(body).jsonObject["result"] as? JsonArray).orEmpty()
-            updates.reversed().mapNotNull { u ->
-                val o = u.jsonObject
-                val msg = listOf("message", "channel_post", "my_chat_member", "edited_message").firstNotNullOfOrNull { o[it] as? JsonObject }
-                val chat = msg?.get("chat") as? JsonObject ?: return@mapNotNull null
-                fun str(k: String) = (chat[k] as? JsonPrimitive)?.contentOrNull
-                val id = str("id") ?: return@mapNotNull null
-                val name = str("title") ?: listOfNotNull(str("first_name"), str("last_name")).joinToString(" ").ifEmpty { str("username")?.let { "@$it" } ?: id }
-                // In a topic: its id, and its name from the topic's first message (which the others answer).
-                val topic = if ((msg["is_topic_message"] as? JsonPrimitive)?.booleanOrNull == true) (msg["message_thread_id"] as? JsonPrimitive)?.contentOrNull.orEmpty() else ""
-                val created = (msg["forum_topic_created"] ?: (msg["reply_to_message"] as? JsonObject)?.get("forum_topic_created")) as? JsonObject
-                val topicName = (created?.get("name") as? JsonPrimitive)?.contentOrNull ?: "#$topic"
-                TelegramChat(id, if (topic.isEmpty()) name else "$name › $topicName", str("type").orEmpty(), topic)
-            }.distinctBy { it.id to it.topic }
+            chatsOf(updates.map { it.jsonObject })
         }
     }.recoverCatching { throw IllegalStateException((it.message ?: it.javaClass.simpleName).replace(token.trim(), "…")) }
+
+    /** The chats [updates] (getUpdates's) came from, the newest first, each once. */
+    internal fun chatsOf(updates: List<JsonObject>): List<TelegramChat> = updates.reversed().mapNotNull { o ->
+        val msg = listOf("message", "channel_post", "my_chat_member", "edited_message").firstNotNullOfOrNull { o[it] as? JsonObject }
+        val chat = msg?.get("chat") as? JsonObject ?: return@mapNotNull null
+        fun str(k: String) = (chat[k] as? JsonPrimitive)?.contentOrNull
+        val id = str("id") ?: return@mapNotNull null
+        val name = str("title") ?: listOfNotNull(str("first_name"), str("last_name")).joinToString(" ").ifEmpty { str("username")?.let { "@$it" } ?: id }
+        // In a topic: its id, and its name from the topic's first message (which the others answer).
+        val topic = if ((msg["is_topic_message"] as? JsonPrimitive)?.booleanOrNull == true) (msg["message_thread_id"] as? JsonPrimitive)?.contentOrNull.orEmpty() else ""
+        val created = (msg["forum_topic_created"] ?: (msg["reply_to_message"] as? JsonObject)?.get("forum_topic_created")) as? JsonObject
+        val topicName = (created?.get("name") as? JsonPrimitive)?.contentOrNull ?: "#$topic"
+        TelegramChat(id, if (topic.isEmpty()) name else "$name › $topicName", str("type").orEmpty(), topic)
+    }.distinctBy { it.id to it.topic }
 }

@@ -8,6 +8,11 @@ class ByteBuffer private constructor(private val bytes: ByteArray, private var p
     private fun number(at: Int, n: Int): Long { var v = 0L; for (i in 0 until n) v = (v shl 8) or (bytes[if (little) at + n - 1 - i else at + i].toLong() and 0xFF); return v }
     private fun write(at: Int, n: Int, v: Long): ByteBuffer { for (i in 0 until n) bytes[if (little) at + i else at + n - 1 - i] = (v shr (8 * i)).toByte(); return this }
     fun get(): Byte = bytes[pos++]
+    /** From the start of the array, wherever the position is, as Java's. */
+    fun get(at: Int): Byte = bytes[at]
+    /** The same bytes, with a place of its own in them. */
+    fun duplicate(): ByteBuffer = ByteBuffer(bytes, pos, lim)
+    fun capacity(): Int = bytes.size
     fun get(into: ByteArray): ByteBuffer { bytes.copyInto(into, 0, pos, pos + into.size); pos += into.size; return this }
     val short: Short get() = number(pos, 2).toShort().also { pos += 2 }
     val int: Int get() = number(pos, 4).toInt().also { pos += 4 }
@@ -40,6 +45,8 @@ class CharBuffer private constructor(private val chars: CharArray, private var p
     fun position(): Int = pos
     fun position(at: Int): CharBuffer { pos = at; return this }
     fun remaining(): Int = lim - pos
+    fun hasRemaining(): Boolean = pos < lim
+    internal val room: CharArray get() = chars
     fun flip(): CharBuffer { lim = pos; pos = 0; return this }
     /** From the start of the array, wherever the position is, as Java's. */
     fun get(at: Int): Char = chars[at]

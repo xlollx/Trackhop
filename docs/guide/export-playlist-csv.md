@@ -1,6 +1,7 @@
 ---
 title: Export a Spotify or YouTube Music playlist to CSV or M3U
 description: Save any playlist from Spotify, YouTube Music, Apple Music, TIDAL or Deezer as CSV, M3U, XSPF or JSON, and back up all your playlists on a schedule. Free and open source.
+i18n: export-playlist-csv
 ---
 
 # Export a playlist to CSV or M3U
@@ -34,7 +35,7 @@ The same page saves your whole Trackhop set-up (syncs, settings, the matches you
 ## And back in
 
 A CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON or plain-text list can also be the **source** of a sync:
-*Tools → File playlists → Import*, then sync it to any service. That is how you move a playlist
+*Tools → File playlists → Import file*, then sync it to any service. That is how you move a playlist
 from a service Trackhop cannot reach, or restore one from a backup.
 
 Personal exports are recognised by their content, whatever the file is called: the **Shazam** CSV
@@ -45,6 +46,12 @@ uses; length and ISRC are read too). JSPF is also an export format.
 A file of any size works: a big Apple Music/iTunes library or playlist file is read a piece at a time,
 with its progress, and a library (or a rekordbox collection) then lists its playlists for you to tick,
 each becoming a list of its own. A file cut short is refused, never half read.
+
+**From another Android app** (since 2.6): the backup that InnerTune, OuterTune, Metrolist, ViMusic,
+RiMusic or NewPipe makes of itself opens in the same place. Make it in that app (*Settings › Backup and
+restore* or the like), choose the file as it is, and tick the playlists to take, the liked songs too.
+Each becomes a list of its own, and a sync to YouTube Music uses the very same videos. The backup is
+only read; what you listened to or searched for is not looked at.
 
 Once imported, *Send to a service* turns a list into the source of a new sync, with the first
 service that can make playlists as the target: it is offered right after an import or a pasted list,

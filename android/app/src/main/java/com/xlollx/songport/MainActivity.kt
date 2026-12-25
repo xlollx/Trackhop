@@ -138,6 +138,8 @@ import com.xlollx.songport.ui.ToolsScreen
 import com.xlollx.songport.ui.UnmatchedScreen
 import com.xlollx.songport.ui.FilesScreen
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
@@ -171,7 +173,7 @@ class MainActivity : ComponentActivity() {
 
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
-    /** Blocco con impronta/PIN: una volta per processo, cosi' non si ripete a ogni rotazione. */
+    /** The lock with fingerprint or PIN: at the first opening, and again after a time away ([com.xlollx.songport.auth.AppLock]); never for a turn of the phone. */
     private val locked = MutableStateFlow(false)
     private val lockLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) {
@@ -219,8 +221,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Back after a time away: locked again, before anything shows. At the first opening [begin] does it. */
+    override fun onStart() {
+        super.onStart()
+        if (begun.value && !locked.value && Store.get(this).data.settings.appLock && !unlockedThisProcess) {
+            locked.value = true
+            requestUnlock()
+        }
+    }
+
     /** What an opening does with the saved state, once it is read: what was asked, the lock, then the app. */
     private fun begin() {
+        com.xlollx.songport.auth.AppLock.hide(this)
         // Recreated (after Android closed the process, or reopened from the recent apps): the intent is the
         // one the task began with, whose notice was opened already. Not opened again, unless the activity
         // before this one was gone too soon to open it.
@@ -272,7 +284,9 @@ class MainActivity : ComponentActivity() {
             // The window's shape (phone, phone on its side, tablet), worked out here once for every screen.
             val config = androidx.compose.ui.platform.LocalConfiguration.current
             val layout = remember(config.screenWidthDp, config.screenHeightDp) { WindowLayout.of(config.screenWidthDp, config.screenHeightDp) }
-            if (isLocked) LockScreen { requestUnlock() } else CompositionLocalProvider(LocalWindowLayout provides layout, com.xlollx.songport.ui.LocalHelpButtons provides settings.settings.helpButtons, com.xlollx.songport.ui.LocalAccountColors provides settings.settings.connectorColors) {
+            // Locked again half way through something: the pages come back as they were left.
+            val pages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            if (isLocked) LockScreen { requestUnlock() } else pages.SaveableStateProvider("app") { CompositionLocalProvider(LocalWindowLayout provides layout, com.xlollx.songport.ui.LocalHelpButtons provides settings.settings.helpButtons, com.xlollx.songport.ui.LocalAccountColors provides settings.settings.connectorColors) {
                 // On its side the camera cutout and the three-button bar are at the left and right: the
                 // app stays between them, on its own background (nothing to keep clear of when upright).
                 Box(
@@ -290,7 +304,7 @@ class MainActivity : ComponentActivity() {
                         RunConfirm(cmd, onRun = { confirmRequests.value = null; runCommand(cmd) }, onDismiss = { confirmRequests.value = null })
                     }
                 }
-            }
+            } }
         }
     }
 
@@ -313,6 +327,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.xlollx.songport.auth.AuthFlow.onAppResumed(this)
+        com.xlollx.songport.sync.Unopened.opened(this)
         if (begun.value) listenToRadios()
         // Which services are signed in, read once in the background for the editors (a sign-in may have just happened elsewhere).
         com.xlollx.songport.ui.Connections.refreshAsync(com.xlollx.songport.platform.AndroidEnv.of(this)) { slow ->
@@ -511,7 +526,10 @@ class MainActivity : ComponentActivity() {
         /** Discover: in the middle of the bar, but a new number, so the older ones keep meaning what they did. */
         const val TAB_DISCOVER = 5
 
-        @Volatile var unlockedThisProcess = false
+        /** The app lock's answer ([AppLock.unlocked]): it lasts until the app has been away for a while. */
+        var unlockedThisProcess: Boolean
+            get() = com.xlollx.songport.auth.AppLock.unlocked
+            set(v) { com.xlollx.songport.auth.AppLock.unlocked = v }
         /** An activity gone before it had [begun], and what it had been asked. */
         private const val STATE_NOT_BEGUN = "not_begun"
         private const val STATE_ASKED = "asked"
@@ -597,6 +615,8 @@ private fun MainScreen(
     val online = com.xlollx.songport.ui.rememberOnline()
     var wasOffline by remember { mutableStateOf(false) }
     LaunchedEffect(online) {
+        // Opened, or back online: what was written meanwhile in the music chats.
+        if (online) com.xlollx.songport.sync.MusicChatWorker.now(ctx.applicationContext)
         if (!online) wasOffline = true
         else if (wasOffline) {
             wasOffline = false
@@ -673,6 +693,8 @@ private fun MainScreen(
     var manageProvider by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
     var scanProvider by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
     var unplayableProvider by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
+    // The playlist to look through at once, when it was opened from the news about the playlists.
+    var unplayablePlaylist by rememberSaveable { mutableStateOf<String?>(null) }
     // The alerts' notification: Discover › Followed artists opens, once.
     var followedAsked by rememberSaveable { mutableStateOf(false) }
     // A notification asked for a tool: the first connected service the tool works with.
@@ -798,6 +820,10 @@ private fun MainScreen(
     var matchesAsked by rememberSaveable { mutableStateOf(false) }
     // Tools › Missing on my server asked for: "" = the whole list, else one sync's id.
     var wantedAsked by rememberSaveable { mutableStateOf<String?>(null) }
+    var newsAsked by rememberSaveable { mutableStateOf(false) }
+    // A ready-made playlist by rules to open filled in ("" = the page with all of them), and a song to look for in the playlists.
+    var recipeAsked by rememberSaveable { mutableStateOf<String?>(null) }
+    var songAsked by remember { mutableStateOf<com.xlollx.songport.model.Track?>(null) }
     var aiSetupAsked by rememberSaveable { mutableStateOf(false) }
     // Import file / Paste a list asked from the Accounts File card: done in Tools › File playlists (#85).
     var filesAsked by rememberSaveable { mutableStateOf<com.xlollx.songport.ui.FilesStart?>(null) }
@@ -807,6 +833,10 @@ private fun MainScreen(
             com.xlollx.songport.ui.IdeaKind.BACKUP -> backupOpen = true
             com.xlollx.songport.ui.IdeaKind.DEDUPE -> { dedupeFor = idea.providerId; tab = MainActivity.TAB_TOOLS }
             com.xlollx.songport.ui.IdeaKind.WRAPPED -> { wrappedAsked = true; tab = MainActivity.TAB_DISCOVER }
+            // One tap: on, and the page where what it finds will be.
+            com.xlollx.songport.ui.IdeaKind.GONE -> { com.xlollx.songport.ui.setPlaylistCheck(ctx, true); newsAsked = true; tab = MainActivity.TAB_TOOLS }
+            com.xlollx.songport.ui.IdeaKind.RECIPE -> if (idea.needsQuickRoute) { tab = MainActivity.TAB_ACCOUNTS; addConnector = true }
+                else { recipeAsked = idea.recipe?.id.orEmpty(); tab = MainActivity.TAB_TOOLS }
             // Discover Weekly with the official Spotify: Spotify's rule keeps it out, the quick route reads it.
             com.xlollx.songport.ui.IdeaKind.WEEKLY -> if (idea.needsQuickRoute) { tab = MainActivity.TAB_ACCOUNTS; addConnector = true }
                 else com.xlollx.songport.ui.ServiceIdeas.job(ctx, idea)?.let { tab = MainActivity.TAB_SYNCS; editing = it }
@@ -857,13 +887,23 @@ private fun MainScreen(
     val shared by sharedText.collectAsState()
     val shareScope = rememberCoroutineScope()
     LaunchedEffect(shared) {
-        val text = shared ?: return@LaunchedEffect
+        val sent = shared ?: return@LaunchedEffect
         sharedText.value = null
         // Handled in the screen's own scope: clearing the text changes this effect's key, which would
         // cancel it at its first suspension (the "link received" note, a setlist download).
         shareScope.launch {
+            // Any app can share any text: its runs of spaces are cut before anything here looks for names in it, off this thread.
+            val text = withContext(Dispatchers.Default) { com.xlollx.songport.sync.SongsInText.tidy(sent, Int.MAX_VALUE).text }
             val links = Regex("""https?://\S+|spotify:playlist:\S+""").findAll(text).map { it.value }.filter { PlaylistLinks.parse(it) != null }.distinct().toList()
             if (links.size >= 2) { compareLinks = links[0] to links[1]; tab = MainActivity.TAB_DISCOVER; return@launch }
+            // A discussion, several songs' links or a text that names songs here and there: the page that lists them to go through.
+            // One link with a title may be a playlist a web plugin opens: asked first, as its name reads like a song.
+            val kept = com.xlollx.songport.ui.SongsInTextKept
+            val plugin = if (links.isEmpty() && kept.oneLink(text) && com.xlollx.songport.sync.TrackLinks.parse(text) == null) com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text) else null
+            if (withContext(Dispatchers.Default) { kept.takes(text, playlist = links.isNotEmpty() || plugin != null) }) {
+                com.xlollx.songport.ui.SongsInTextKept.open(text); tab = MainActivity.TAB_TOOLS
+                return@launch
+            }
             // A service this build cannot read (SoundCloud on Google Play, unless a plugin serves it) is
             // no link it can use; a SoundCloud short link is followed to its set first.
             val soundCloud = com.xlollx.songport.sync.SoundCloudPublic
@@ -874,7 +914,7 @@ private fun MainScreen(
             val trackRef = if (ref == null && setlist == null) com.xlollx.songport.sync.TrackLinks.parse(text) else null
             // Several "Artist - Title" lines shared as text become a file playlist, like a setlist.
             val lines = if (ref == null && setlist == null && trackRef == null && text.lines().count { it.isNotBlank() } >= 2)
-                com.xlollx.songport.sync.PlaylistFiles.parseText(text) else emptyList()
+                withContext(Dispatchers.Default) { com.xlollx.songport.sync.PlaylistFiles.parseText(text) } else emptyList()
             if (trackRef != null) {
                 sharedLink = text to trackRef
             } else if (lines.size >= 2) {
@@ -899,7 +939,7 @@ private fun MainScreen(
                     snackbar.showSnackbar(e.userMessage(ctx))
                 }
             } else if (ref == null) {
-                val byPlugin = com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text)
+                val byPlugin = plugin ?: com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text)
                 if (byPlugin == null) snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
                 else {
                     tab = MainActivity.TAB_SYNCS
@@ -975,6 +1015,7 @@ private fun MainScreen(
         if (r.unplayable) unplayableProvider = r.unplayableProvider?.let { Providers.byId(it) }?.takeIf { it.detectsUnplayable && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it) }
             ?: Providers.connectors().firstOrNull { it.detectsUnplayable && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it) }
         r.wanted?.let { wantedAsked = it }
+        if (r.playlistNews) newsAsked = true
         if (r.followed) followedAsked = true
         r.connector?.let { com.xlollx.songport.ui.ConnectorFocus.request.value = it }
         if (r.log) logOpen = true
@@ -998,6 +1039,7 @@ private fun MainScreen(
             onTour = { store.updateSettings { it.copy(onboardingDone = true, whatsNewSeen = newest) }; com.xlollx.songport.ui.Tour.start() },
             // The welcome ends on the choice of the first service, the sheet "New sync" opens with nothing connected.
             onConnect = { store.updateSettings { it.copy(onboardingDone = true, whatsNewSeen = newest) }; tab = MainActivity.TAB_SYNCS; firstSheet = true },
+            onRestore = { store.updateSettings { it.copy(onboardingDone = true, whatsNewSeen = newest) }; tab = MainActivity.TAB_SETTINGS; backupOpen = true },
         )
         return
     }
@@ -1012,6 +1054,7 @@ private fun MainScreen(
             onMessage = { messages.value = it },
             // "Sync my Shazams": the editor opens on Shazam as the source.
             onNewSync = { sharedLink = null; tab = MainActivity.TAB_SYNCS; editing = newJob().copy(shazam = true) },
+            onWhere = { t -> sharedLink = null; songAsked = t; tab = MainActivity.TAB_TOOLS },
         )
     }
     /** A service that needs no sign-in, added to Accounts if it is not there yet. */
@@ -1206,7 +1249,7 @@ private fun MainScreen(
                 }
                 manage != null -> PlaylistsScreen(manage) { manageProvider = null }
                 scan != null -> LibraryScanScreen(scan) { scanProvider = null }
-                unplayable != null -> UnplayableScreen(unplayable) { unplayableProvider = null }
+                unplayable != null -> UnplayableScreen(unplayable, unplayablePlaylist) { unplayableProvider = null; unplayablePlaylist = null }
                 transferOpen -> TransferScreen(onClose = { transferOpen = false }, onDone = { transferOpen = false; tab = MainActivity.TAB_SYNCS })
                 statsOpen -> com.xlollx.songport.ui.StatsScreen(data, onClose = { statsOpen = false })
                 backupOpen -> com.xlollx.songport.ui.BackupScreen(onClose = { backupOpen = false })
@@ -1518,7 +1561,8 @@ private fun MainScreen(
                     },
                     onReview = { unmatchedReport = it },
                 )
-                MainActivity.TAB_TOOLS -> ToolsScreen(snackbar, onManageFiles = { filesOpen = true }, onSendTo = sendToService, onTransfer = { transferOpen = true }, onSyncStarted = { tab = MainActivity.TAB_SYNCS }, onManage = { manageProvider = it }, onScan = { scanProvider = it }, onUnplayable = { unplayableProvider = it }, onSubpage = { toolSubpage = it }, onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onStats = { statsOpen = true }, onBackup = { backupOpen = true }, openDedupe = dedupeFor, onDedupeOpened = { dedupeFor = null }, openAiSetup = aiSetupAsked, onAiSetupOpened = { aiSetupAsked = false }, onReview = { unmatchedReport = it }, openMatches = matchesAsked, onMatchesOpened = { matchesAsked = false }, openFiles = filesAsked, onFilesOpened = { filesAsked = null }, openWanted = wantedAsked, onWantedOpened = { wantedAsked = null })
+                MainActivity.TAB_TOOLS -> ToolsScreen(snackbar, onManageFiles = { filesOpen = true }, onSendTo = sendToService, onTransfer = { transferOpen = true }, onSyncStarted = { tab = MainActivity.TAB_SYNCS }, onManage = { manageProvider = it }, onScan = { scanProvider = it }, onUnplayable = { unplayablePlaylist = null; unplayableProvider = it }, openRecipe = recipeAsked, onRecipeOpened = { recipeAsked = null }, openFinder = songAsked, onFinderOpened = { songAsked = null }, onReplaceGone = { p, id -> unplayablePlaylist = id; unplayableProvider = p }, onSubpage = { toolSubpage = it }, onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onStats = { statsOpen = true }, onBackup = { backupOpen = true }, openDedupe = dedupeFor, onDedupeOpened = { dedupeFor = null }, openAiSetup = aiSetupAsked, onAiSetupOpened = { aiSetupAsked = false }, onReview = { unmatchedReport = it }, openMatches = matchesAsked, onMatchesOpened = { matchesAsked = false }, openFiles = filesAsked, onFilesOpened = { filesAsked = null }, openWanted = wantedAsked, onWantedOpened = { wantedAsked = null }, openNews = newsAsked, onNewsOpened = { newsAsked = false },
+                    onNewSync = { setUp -> tab = MainActivity.TAB_SYNCS; editing = newJob().setUp() })
                 else -> SettingsScreen(data, store, snackbar, onSetup = { openKeyPage(it) }, onOpenLog = { logOpen = true }, onHowTo = { howToOpen = true }, onBackup = { backupOpen = true }, onConnections = { connectionsOpen = true }, onWhatsNew = { whatsNewAsked = true },
                     onTips = { tipsOpen = true }, focusAutomation = focusAutomation, onAutomationFocused = { focusAutomation = false })
             } } } }

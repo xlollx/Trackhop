@@ -75,7 +75,20 @@ class Inflater(nowrap: Boolean) {
     fun end() { platform.zlib.inflateEnd(z.ptr); nativeHeap.free(z.ptr) }
 }
 
-class ZipEntry(val name: String) { val isDirectory: Boolean get() = name.endsWith("/"); var size: Long = -1; internal set }
+class ZipEntry(val name: String) {
+    val isDirectory: Boolean get() = name.endsWith("/")
+    var size: Long = -1; internal set
+    /** In ms, -1 when nobody said. A zip keeps it to two seconds, by the clock on the wall. */
+    var time: Long = -1
+    internal var clock: Pair<Int, Int>
+        get() = if (time < 0) 0 to 0x21 else java.time.Instant.ofEpochMilli(time).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime().let { t ->
+            if (t.year < 1980) 0 to 0x21 else ((t.hour shl 11) or (t.minute shl 5) or (t.second / 2)) to (((t.year - 1980) shl 9) or (t.monthValue shl 5) or t.dayOfMonth)
+        }
+        set(v) {
+            val (h, d) = v
+            time = runCatching { java.time.LocalDateTime.of((d shr 9) + 1980, (d shr 5) and 15, d and 31, h shr 11, (h shr 5) and 63).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() + (h and 31) * 2000L }.getOrDefault(-1)
+        }
+}
 
 /** An archive read from its start to its end, one file after the other. */
 open class ZipInputStream(private val input: InputStream) : InputStream() {
@@ -105,7 +118,7 @@ open class ZipInputStream(private val input: InputStream) : InputStream() {
         sizesFollow = flags and 8 != 0
         val name = exactly(h.n16(22))?.decodeToString().orEmpty(); if (h.n16(24) > 0) exactly(h.n16(24))
         when (how) { 8 -> unpack = Inflater(true); 0 -> if (sizesFollow && left == 0L) throw ZipException("only DEFLATED entries can have EXT descriptor"); else -> throw ZipException("unsupported compression method") }
-        return ZipEntry(name).also { if (!sizesFollow) it.size = h.n32(18) }
+        return ZipEntry(name).also { it.clock = h.n16(6) to h.n16(8); if (!sizesFollow) it.size = h.n32(18) }
     }
     override fun read(): Int { val b = ByteArray(1); return if (read(b, 0, 1) < 0) -1 else b[0].toInt() and 0xFF }
     override fun read(into: ByteArray, at: Int, length: Int): Int {
@@ -133,11 +146,11 @@ open class ZipInputStream(private val input: InputStream) : InputStream() {
 }
 
 class ZipOutputStream(private val out: OutputStream) : OutputStream() {
-    private class Done(val name: ByteArray, val crc: Long, val packed: Int, val size: Int, val at: Long)
+    private class Done(val name: ByteArray, val clock: Pair<Int, Int>, val crc: Long, val packed: Int, val size: Int, val at: Long)
     private val all = ArrayList<Done>(); private var n = 0L
-    private var name: String? = null; private var held = ByteArrayOutputStream(); private var note = ByteArray(0)
+    private var name: String? = null; private var clock = 0 to 0x21; private var held = ByteArrayOutputStream(); private var note = ByteArray(0)
     fun setComment(c: String?) { note = c.orEmpty().encodeToByteArray() }
-    fun putNextEntry(e: ZipEntry) { closeEntry(); name = e.name; held = ByteArrayOutputStream() }
+    fun putNextEntry(e: ZipEntry) { closeEntry(); name = e.name; clock = e.clock; held = ByteArrayOutputStream() }
     override fun write(b: Int) = held.write(b)
     override fun write(bytes: ByteArray, at: Int, length: Int) = held.write(bytes, at, length)
     private fun put(b: ByteArray) { out.write(b); n += b.size }
@@ -146,13 +159,13 @@ class ZipOutputStream(private val out: OutputStream) : OutputStream() {
         val title = (name ?: return).encodeToByteArray(); name = null
         val whole = held.toByteArray(); val crc = CRC32().also { it.update(whole) }.value
         val packed = ByteArrayOutputStream().also { o -> val d = Deflater(Deflater.DEFAULT_COMPRESSION, true); d.setInput(whole); val b = ByteArray(16 * 1024); while (!d.finished()) o.write(b, 0, d.deflate(b)); d.end() }.toByteArray()
-        all += Done(title, crc, packed.size, whole.size, n)
-        // 0x0800: the name is UTF-8. The date is ZIP's first one, 1 January 1980.
-        put(le(0x04034B50L to 4, 20L to 2, 0x0800L to 2, 8L to 2, 0L to 2, 0x21L to 2, crc to 4, packed.size.toLong() to 4, whole.size.toLong() to 4, title.size.toLong() to 2, 0L to 2)); put(title); put(packed)
+        all += Done(title, clock, crc, packed.size, whole.size, n)
+        // 0x0800: the name is UTF-8. Without a date, ZIP's first one: 1 January 1980.
+        put(le(0x04034B50L to 4, 20L to 2, 0x0800L to 2, 8L to 2, clock.first.toLong() to 2, clock.second.toLong() to 2, crc to 4, packed.size.toLong() to 4, whole.size.toLong() to 4, title.size.toLong() to 2, 0L to 2)); put(title); put(packed)
     }
     fun finish() {
         closeEntry(); val from = n
-        for (d in all) { put(le(0x02014B50L to 4, 20L to 2, 20L to 2, 0x0800L to 2, 8L to 2, 0L to 2, 0x21L to 2, d.crc to 4, d.packed.toLong() to 4, d.size.toLong() to 4, d.name.size.toLong() to 2, 0L to 2, 0L to 2, 0L to 2, 0L to 2, 0L to 4, d.at to 4)); put(d.name) }
+        for (d in all) { put(le(0x02014B50L to 4, 20L to 2, 20L to 2, 0x0800L to 2, 8L to 2, d.clock.first.toLong() to 2, d.clock.second.toLong() to 2, d.crc to 4, d.packed.toLong() to 4, d.size.toLong() to 4, d.name.size.toLong() to 2, 0L to 2, 0L to 2, 0L to 2, 0L to 2, 0L to 4, d.at to 4)); put(d.name) }
         put(le(0x06054B50L to 4, 0L to 2, 0L to 2, all.size.toLong() to 2, all.size.toLong() to 2, (n - from) to 4, from to 4, note.size.toLong() to 2)); put(note)
     }
     private var open = true

@@ -13,10 +13,15 @@ object System {
     val err: java.io.PrintStream = out
     fun currentTimeMillis(): Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
     fun nanoTime(): Long = start.elapsedNow().inWholeNanoseconds
-    private val properties = java.util.concurrent.ConcurrentHashMap<String, String>()
+    /** What a report of a problem says of the device; "java.version" as the texts put it: "Java …". */
+    private val properties = java.util.concurrent.ConcurrentHashMap(com.xlollx.songport.ios.device().let { (name, version, kind) ->
+        mapOf("os.name" to name, "os.version" to version, "os.arch" to kind, "java.version" to "none (Kotlin/Native)", "java.vendor" to "")
+    })
     fun getProperty(name: String): String? = properties[name]
     fun getenv(): Map<String, String> = emptyMap()
     fun getenv(name: String): String? = null
+    @OptIn(kotlin.native.runtime.NativeRuntimeApi::class)
+    fun gc() = kotlin.native.runtime.GC.collect()
     fun setProperty(name: String, value: String): String? = properties.put(name, value)
     fun clearProperty(name: String): String? = properties.remove(name)
     fun arraycopy(from: Any, at: Int, to: Any, toAt: Int, length: Int): Unit = when (from) {
@@ -36,6 +41,8 @@ object System {
 class Thread(val body: () -> Unit, val name: String) {
     constructor(body: () -> Unit) : this(body, "")
     var isDaemon: Boolean = false
+    /** A wish that nothing here grants: the threads of Kotlin/Native are all alike. */
+    var priority: Int = 5
     private var done: kotlin.native.concurrent.Future<Unit>? = null
     val isAlive: Boolean get() = done?.let { it.state == kotlin.native.concurrent.FutureState.SCHEDULED } ?: false
     fun run() = body()
@@ -49,6 +56,7 @@ class Thread(val body: () -> Unit, val name: String) {
     /** Of the thread itself (`Thread.currentThread().interrupt()`): remembered for [interrupted]. Of another one: nothing. */
     fun interrupt() { if (done == null) told = true }
     companion object {
+        const val MIN_PRIORITY = 1
         fun sleep(ms: Long) { platform.posix.usleep((ms * 1000).toUInt()) }
         fun currentThread(): Thread = Thread {}
         /** Whether this thread was told to stop by [interrupt] on itself, the only way there is here; asking clears it, as on Java. */
@@ -64,6 +72,29 @@ class ThreadLocal<T> {
     fun remove() { ofThisThread.remove(this) }
 }
 
+/** Another program: an iPhone starts none. */
+abstract class Process {
+    abstract val inputStream: java.io.InputStream; abstract val outputStream: java.io.OutputStream
+    abstract val isAlive: Boolean
+    abstract fun pid(): Long
+    abstract fun waitFor(n: Long, unit: java.util.concurrent.TimeUnit): Boolean
+    abstract fun destroyForcibly(): Process
+    fun descendants(): List<Process> = emptyList()
+}
+class ProcessBuilder(private val command: List<String>) {
+    constructor(vararg command: String) : this(command.toList())
+    /** A property, so that `ProcessBuilder.Redirect.PIPE` is still written the same through an alias. */
+    companion object { val Redirect get() = Redirects }
+    object Redirects { val DISCARD = 0; val PIPE = 1 }
+    private val around = HashMap<String, String>()
+    fun environment(): MutableMap<String, String> = around
+    fun redirectErrorStream(on: Boolean) = this
+    fun redirectOutput(to: Int) = this
+    fun redirectInput(from: Int) = this
+    fun redirectError(to: Int) = this
+    fun start(): Process = throw java.io.IOException("an iPhone starts no other program: ${command.firstOrNull()}")
+}
+
 /** What runs when the process ends: on a phone the system ends an app without telling it, so the app calls [atRest] when it leaves the screen. */
 class Runtime private constructor() {
     private val hooks = ArrayList<Thread>()
@@ -73,6 +104,10 @@ class Runtime private constructor() {
     fun halt(code: Int): Nothing = kotlin.system.exitProcess(code)
     /** What an app may use before iOS ends it is not told; the engine only sizes its uploads by it. */
     fun maxMemory(): Long = 512L shl 20
+    /** Of those, what is in use after the last time it was looked over. */
+    fun totalMemory(): Long = maxMemory()
+    @OptIn(kotlin.native.runtime.NativeRuntimeApi::class, kotlin.ExperimentalStdlibApi::class)
+    fun freeMemory(): Long = (maxMemory() - (kotlin.native.runtime.GC.lastGCInfo?.memoryUsageAfter?.values?.sumOf { it.totalObjectsSizeBytes } ?: 0L)).coerceAtLeast(0)
     fun availableProcessors(): Int = @OptIn(kotlin.experimental.ExperimentalNativeApi::class) Platform.getAvailableProcessors()
     companion object { private val one = Runtime(); fun getRuntime(): Runtime = one }
 }
@@ -110,6 +145,7 @@ object Math {
 
 object Integer {
     fun toHexString(v: Int): String = v.toUInt().toString(16)
+    fun bitCount(v: Int): Int = v.countOneBits()
 }
 
 object Character {
@@ -119,6 +155,9 @@ object Character {
     fun isLowSurrogate(c: Char): Boolean = c.isLowSurrogate()
     fun isSurrogate(c: Char): Boolean = c.isSurrogate()
     fun isLetterOrDigit(c: Char): Boolean = c.isLetterOrDigit()
+    fun isLetterOrDigit(cp: Int): Boolean = isLetter(cp) || getType(cp) == 9
+    fun digit(cp: Int, base: Int): Int = if (cp in 0..0xFFFF) cp.toChar().digitToIntOrNull(base) ?: -1 else -1
+    fun digit(c: Char, base: Int): Int = c.digitToIntOrNull(base) ?: -1
     /** The kind of a character, with Java's own numbers. Past the first plane only what the engine tells apart: "format" (tags, music signs). */
     fun getType(cp: Int): Int = when {
         cp <= 0xFFFF -> getType(cp.toChar())
@@ -172,5 +211,6 @@ object Scripts {
 
 /** All that is asked of it here: a file packed with the app, by its name. */
 object ClassLoader {
-    fun getResources(path: String): List<java.net.URL> = listOfNotNull(com.xlollx.songport.ios.resource(path)?.takeIf { it.isFile }?.let { java.net.URL(it) })
+    /** The app's own files, and those of a second module under the same name ("more/", ios/pagine/build.gradle.kts). */
+    fun getResources(path: String): List<java.net.URL> = listOf(path, "more/$path").mapNotNull { p -> com.xlollx.songport.ios.resource(p)?.takeIf { it.isFile }?.let { java.net.URL(it) } }
 }

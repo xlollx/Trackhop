@@ -266,7 +266,10 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
     val providers = remember(data.settings.connectors, data.settings.extraAccounts, data.settings.connectorNames) {
         data.settings.connectors.mapNotNull { Providers.byId(it) }
     }
-    if (providers.isEmpty()) {
+    val ownVersion by DiyChanges.version.collectAsState()
+    // Services the user made: beside the accounts, never among them.
+    val own = remember(ownVersion, refresh) { DiyEntries.any() }
+    if (providers.isEmpty() && !own) {
         EmptyState(Icons.Filled.AccountCircle, stringResource(R.string.connectors_empty_title), stringResource(R.string.connectors_empty_body))
         return
     }
@@ -306,6 +309,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         if (shown.none { it.id == id }) { query = ""; chipName = AccountChip.ALL.name }
         val index = providers.indexOfFirst { it.id == id }
         // Before the cards: the intro, the keystore's banner when shown, the search.
+        if (index < 0 && com.xlollx.songport.diy.DiyServices.isDiy(id)) runCatching { listState.animateScrollToItem((listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) }
         if (index >= 0) runCatching { listState.animateScrollToItem(index + 2 + (if (keystoreTrouble) 1 else 0) + (if (oldWebView) 1 else 0)) }
         ConnectorFocus.request.value = null
     }
@@ -321,7 +325,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
                 chips = AccountsFilter.chips(storeBuild, bridgeInstalled), chip = chip, onChip = { chipName = it.name },
             )
         }
-        if (shown.isEmpty() && !discogs) item(key = "no-match") {
+        if (shown.isEmpty() && !discogs && !own) item(key = "no-match") {
             Text(
                 stringResource(R.string.accounts_no_match), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
@@ -358,6 +362,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         }
         // 1.18: Discogs is not a place playlists go to, but its token is an account: set here too.
         if (discogs) item(key = "discogs-account") { DiscogsAccountCard() }
+        if (own && (chip == AccountChip.ALL || chip == AccountChip.WEB)) DiyEntries.accounts(this, query)
     }
 }
 
@@ -1005,6 +1010,7 @@ internal fun FilesCard(
             }
             Spacer(Modifier.height(6.dp))
             Text(stringResource(LocalFilesProvider.noteRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (NewPipeTool.here) Text(stringResource(NewPipeTool.backups), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // The how-to only while there is nothing yet: once files exist, the list speaks for itself.
             if (lists.isEmpty()) {
                 Spacer(Modifier.height(6.dp))
@@ -1179,7 +1185,7 @@ private fun GamesFolderSection() {
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            store.updateSettings { it.copy(gamesFolder = uri.toString()) }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = uri.toString()) } }
         }
     }
     val lost = remember(folder) { com.xlollx.songport.sync.WantedFolderExport.problem(ctx, folder) }
@@ -1195,7 +1201,7 @@ private fun GamesFolderSection() {
     }
     Text(stringResource(R.string.games_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(gamesFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
 /** Kodi's playlists/music folder, where the playlists made here are written as .m3u, picked once with the system's picker and kept across restarts. */
@@ -1207,7 +1213,7 @@ private fun KodiFolderSection() {
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            store.updateSettings { it.copy(kodiFolder = uri.toString()) }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = uri.toString()) } }
         }
     }
     val lost = remember(folder) { com.xlollx.songport.sync.WantedFolderExport.problem(ctx, folder) }
@@ -1223,7 +1229,7 @@ private fun KodiFolderSection() {
     }
     Text(stringResource(R.string.kodi_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(kodiFolder = "") } }) { Text(stringResource(R.string.kodi_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = "") } } }) { Text(stringResource(R.string.kodi_folder_stop)) }
 }
 
 /** On the Clone Hero card: the chosen folder's name with Change folder, or Choose folder while none is set. */
@@ -1251,7 +1257,7 @@ internal fun rememberCloneHeroFolderPicker(onPicked: () -> Unit = {}): () -> Uni
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            store.updateSettings { it.copy(cloneHeroFolder = uri.toString()) }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(cloneHeroFolder = uri.toString()) } }
             onPicked()
         }
     }
@@ -1276,7 +1282,7 @@ private fun CloneHeroFolderSection() {
         TextButton(onClick = pick) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.clonehero_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(cloneHeroFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(cloneHeroFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
 /** The stations of the radio connectors as live_streams.sii for Euro Truck Simulator 2 and American Truck Simulator, into the games folder. */

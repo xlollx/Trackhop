@@ -2,7 +2,10 @@ package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.json
+import com.xlollx.songport.plugins.PluginRegistry
+import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.providers.Providers
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -61,9 +64,9 @@ class InvisiblePluginsTest {
         "kkbox", "radio", "csv", "charts", "shazam", "playlisturl",
     )
     private val all = listOf(
-        "spotify", "spotify_bridge", "youtube", "ytm", "tidal", "ibroadcast", "deezer", "deezer_bridge", "jamendo", "audius", "liveone_web",
-        "anghami_web", "qobuz_web", "gaana_web", "audiomack_web", "tunefind_web",
-    ) + official.dropWhile { it != "subsonic" }.flatMap { if (it == "radio") listOf(it, "yandex_music") else listOf(it) } + listOf("soundcloud", "netease", "anghami", "qqmusic", "jiosaavn", "gaana", "tunefind")
+        "spotify", "spotify_bridge", "apple_bridge", "youtube", "ytm", "tidal", "ibroadcast", "deezer", "deezer_bridge", "jamendo", "audius", "liveone_web",
+        "anghami_web", "qobuz_web", "gaana_web", "audiomack_web", "amazon", "soundcloud", "tunefind_web",
+    ) + official.dropWhile { it != "subsonic" }.flatMap { if (it == "radio") listOf(it, "yandex_music") else listOf(it) } + listOf("netease", "anghami", "qqmusic", "jiosaavn", "gaana", "tunefind")
 
     @Test fun everyPackageOffersTheSameServicesAsBefore() {
         assertEquals("Desktop and Docker", all, Providers.services().map { it.serviceId })
@@ -85,6 +88,27 @@ class InvisiblePluginsTest {
         assertEquals(before.jobs, after.jobs)
         assertEquals(before.settings, after.settings)
         assertFalse("nothing made for plugins", File(env.dataDir, "plugins").exists() || File(env.dataDir, "plugin-registry").exists())
+    }
+
+    /** The registry's key is in this build: pages, API and scheduler still turn to no list, with a plugin file left there too. */
+    @Test fun theListIsNeverAskedFor() {
+        assertEquals(1, PluginRegistry.keys().size)
+        assertFalse(PluginsSwitch.shown)
+        val installed = File(env.dataDir, "plugins/installed.json").also { it.parentFile.mkdirs() }
+        val text = """{"plugins":[{"id":"org.trackhop.community","enabled":true}]}"""
+        installed.writeText(text)
+        val asked = java.util.Collections.synchronizedList(ArrayList<String>())
+        val before = Http.onRequest
+        Http.onRequest = { asked += it; throw java.io.IOException("no network in this test") }
+        try {
+            for (path in listOf("/", "/settings", "/settings/plugins", "/log", "/syncs/new")) get(path)
+            get("/api/v1/plugins", "Bearer ${Api.newToken(env)}")
+            kotlinx.coroutines.runBlocking { Runner(env).tick(System.currentTimeMillis(), {}, {}) }
+            Thread.sleep(1_000)
+        } finally { Http.onRequest = before }
+        assertEquals(emptyList<String>(), asked.filter { it.endsWith("github.io") || it.contains("trackhop") || it.contains("supabase") })
+        assertEquals(text, installed.readText())
+        assertFalse(File(env.dataDir, "plugin-registry").exists())
     }
 
     /** A token that may only read gets the same "not found" as anywhere else, not a refusal that says there is something. */

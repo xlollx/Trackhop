@@ -35,7 +35,7 @@ internal fun Web.twoWayProblem(job: SyncJob, listed: Boolean = true): String? {
     val dst = Providers.byId(job.target.provider) ?: return unavailable
     val srcId = job.source.playlistId
     if (job.target.playlistId == null || srcId == null) return unavailable
-    if (src.linkOnly || job.source.link != null) return notOwned
+    if (src.linkOnly || job.source.link != null || src.opensPublicLinks && com.xlollx.songport.providers.SoundCloudAccountProvider.isPage(srcId)) return notOwned
     if (!src.canWrite || !usable(src) || !src.supportsLibrary(srcId, asTarget = true) || !dst.supportsLibrary(job.target.playlistId, asTarget = false)) return unavailable
     if (!listed) return null
     val mine = runCatching { runBlocking { (src.libraryEntries(env, true) + src.playlists(env).filter { it.ownedByMe }).any { it.id == srcId } } }

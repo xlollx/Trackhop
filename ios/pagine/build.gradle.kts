@@ -8,7 +8,8 @@ val pageFiles = tasks.register<Sync>("pageFiles") {
     from("../../android/app/src/main/res") { include("values*/strings.xml"); exclude("values-night/**"); into("res") }
     from("../../server/src/main/resources") { exclude("desktop/**") }
     from("../../android/core/src/main/resources")
-    from("../../android/yandex/src/texts") { into("connector-texts") }
+    // On the JVM a file of the same name in another jar; here in a folder of its own, where getResources looks too.
+    from("../../android/yandex/src/texts") { into("more/connector-texts") }
     val version = file("../../server/VERSION").readText().trim()
     val engine = Regex("versionName\\s+\"([^\"]+)\"").find(file("../../android/app/build.gradle").readText())!!.groupValues[1]
     inputs.property("versions", "$version $engine")

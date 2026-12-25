@@ -115,7 +115,7 @@ private fun Web.backupTool(r: Web.Req) {
                 val schedule = Schedule.entries.firstOrNull { it.name == r.form["schedule"] && it in BACKUP_SCHEDULES } ?: Schedule.MANUAL
                 val folder = r.form["folder"].orEmpty().trim()
                 if (folder.isNotEmpty()) backupFolderProblem(folder)?.let { return redirect(r.ex, "/tools/backup?err=${q(it)}") }
-                env.store.updateSettings { it.copy(backupSchedule = schedule, backupFolder = folder) }
+                env.store.updateSettings { it.copy(backupSchedule = schedule, backupFolder = folder, backupKeepDays = r.form["keep"]?.toIntOrNull()?.takeIf { d -> d in 0..BACKUP_KEEP_MOST } ?: it.backupKeepDays) }
                 return redirect(r.ex, "/tools/backup?ok=${q("Saved.")}")
             }
             else -> {
@@ -147,11 +147,16 @@ private fun Web.backupTool(r: Web.Req) {
 <p class="muted">On the schedule, every connected service is backed up. With a folder, the new files and the set-up of the day are copied there too.</p>
 <label>Back up every connected service</label><select name="schedule">$schedules</select>
 ${if (env.may(Permissions.FOLDERS)) """<label>Also copy the backups and the set-up to this folder (optional)</label><input type="text" name="folder" value="${h(settings.backupFolder)}" placeholder="/backups">""" else """<input type="hidden" name="folder" value=""><p class="muted">Copies to a folder of the server are not turned on for you: download the backups from File playlists instead.</p>"""}
-${if (env.may(Permissions.FOLDERS)) """<p class="muted">A folder this ${if (env.dataDir.path.startsWith("/data")) "container" else "computer"} can write to: with Docker, mount one (for example <code>-v /mnt/nas/trackhop:/backups</code>)${account?.takeIf { sharedRoot != null }?.let { ". The server is shared: use a folder of your own, such as <code>/backups/${h(it.name)}</code>" } ?: ""}. Only files the folder does not have yet are copied, so it keeps every version.</p>""" else ""}
+${if (env.may(Permissions.FOLDERS)) """<p class="muted">A folder this ${if (env.dataDir.path.startsWith("/data")) "container" else "computer"} can write to: with Docker, mount one (for example <code>-v /mnt/nas/trackhop:/backups</code>)${account?.takeIf { sharedRoot != null }?.let { ". The server is shared: use a folder of your own, such as <code>/backups/${h(it.name)}</code>" } ?: ""}. Only files the folder does not have yet are copied, so it keeps every version unless you choose a time below.</p>""" else ""}
+${if (env.may(Permissions.FOLDERS)) """<label for="backup-keep">${h(env.text("backup_keep_title"))}</label><select id="backup-keep" name="keep">${(BACKUP_KEEP + settings.backupKeepDays).distinct().sorted().joinToString("") { d -> """<option value="$d"${if (d == settings.backupKeepDays) " selected" else ""}>${h(if (d == 0) env.text("backup_keep_ever") else env.plural("backup_keep_days", d, d))}</option>""" }}</select><p class="muted">${h(env.text("backup_keep_desc"))}</p>""" else ""}
 <p><button class="secondary">Save</button></p></form>""",
     )
     send(r.ex, 200, page("Backup & restore", body.toString()))
 }
+
+/** The days the page offers for the copies in the folder; 0 keeps them all. The API takes any number up to [BACKUP_KEEP_MOST]. */
+private val BACKUP_KEEP = listOf(0, 30, 90, 180, 365)
+internal const val BACKUP_KEEP_MOST = 3650
 
 private val BACKUP_SCHEDULES = listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY)
 
@@ -174,7 +179,7 @@ private fun Web.dedupeTool(r: Web.Req) {
     if (playlist == null) {
         val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
         return send(r.ex, 200, page("Duplicates", notice(r) + """<form method="get" action="/tools/dedupe" class="card"><input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist">$opts</select><p><button>Look for duplicates</button> <a class="button secondary" href="/tools/dedupe">Back</a></p></form>"""))
+<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select><p><button>Look for duplicates</button> <a class="button secondary" href="/tools/dedupe">Back</a></p></form>"""))
     }
     val back = "/tools/dedupe?service=${q(service.id)}&playlist=${q(playlist.id)}"
     if (r.method == "POST") {
@@ -230,30 +235,23 @@ private val findings = ConcurrentHashMap<String, UnplayableFindings>()
 
 private fun Web.unplayableTool(r: Web.Req) {
     val candidates = readable().filter { it.detectsUnplayable }
-    // The weekly look (UnplayableWeekly): turned on or off, or run now, from the card on the first page.
+    // The weekly look (UnplayableWeekly.kt): turned on or off, or run now, from the card on the first page.
     if (r.method == "POST" && r.form["action"] == "weekly") {
-        if (r.form["now"] == "1") {
-            if (Tasks.running(UnplayableWeekly.TITLE)) return redirect(r.ex, "/tools/unplayable?err=${q("The check is already running.")}")
-            val t = Tasks.start(UnplayableWeekly.TITLE, "/tools/unplayable", { env.log("unplayable", it) }, env.owner, env.marks) { t ->
-                """<div class="card">${h(UnplayableWeekly.run(env) { t.progress = it })}</div>"""
-            }
-            return redirect(r.ex, "/tools/task/${q(t.id)}")
-        }
-        UnplayableWeekly.set(env, r.form["weekly"] == "on")
-        return redirect(r.ex, "/tools/unplayable?ok=${q(if (UnplayableWeekly.on(env)) "The weekly check is on." else "The weekly check is off.")}")
+        return playlistCheckAction(r, "/tools/unplayable")
     }
     val params = if (r.method == "POST") r.form else r.query
     val service = params["service"]?.let { id -> candidates.firstOrNull { it.id == id } }
         ?: return send(
             r.ex, 200,
-            page("Unplayable tracks", notice(r) + unplayableWeeklyCard(candidates.isNotEmpty()) + serviceForm("/tools/unplayable", candidates, "The tracks a service still lists but can no longer play (greyed out: pulled from the catalogue, not licensed in your country). Trackhop finds them and proposes a playable version.")),
+            page("Unplayable tracks", notice(r) + serviceForm("/tools/unplayable", candidates, "The tracks a service still lists but can no longer play (greyed out: pulled from the catalogue, not licensed in your country). Trackhop finds them and proposes a playable version.") + (if (candidates.isEmpty()) "" else playlistCheckCard("/tools/unplayable"))),
         )
     val back = "/tools/unplayable?service=${q(service.id)}"
     if (r.method == "POST") {
         when (r.form["action"]) {
             "scan" -> {
                 val task = Tasks.start("Unplayable tracks", back, { env.log("unplayable", it) }, env.owner, env.marks) { t ->
-                    val targets = LibraryTools.unplayableTargets(env, service)
+                    // One playlist only, from the news about it.
+                    val targets = LibraryTools.unplayableTargets(env, service).filter { r.form["playlist"].isNullOrEmpty() || it.id == r.form["playlist"] }
                     val scan = LibraryTools.scanUnplayable(env, service, targets) { t.progress = "Reading $it…" }
                     val withProposals = scan.found.map { u ->
                         t.progress = "Looking for replacements in ${u.playlist.name}…"
@@ -398,17 +396,4 @@ private fun Web.mbTagsResult(service: MusicProvider, tags: LibraryTools.MbidTags
     sb.append("</ul>")
     if (tags.untagged.size > MBTAGS_SHOWN) sb.append("""<p class="muted">…and ${tags.untagged.size - MBTAGS_SHOWN} more.</p>""")
     return sb.append("</div>").toString()
-}
-
-/** The weekly look's card (UnplayableWeekly): its switch, what the last look found, a look now. */
-private fun Web.unplayableWeeklyCard(any: Boolean): String {
-    if (!any) return ""
-    val last = UnplayableWeekly.last(env)
-    val channels = UnplayableWeekly.channels(env).size
-    val told = if (channels == 0) """No notification channel takes "Tracks to review" yet: <a href="/settings/notifications">add or change one</a>, or the look finds them without telling anyone."""
-        else "Told on $channels notification ${if (channels == 1) "channel" else "channels"} (those that take \"Tracks to review\")."
-    return """<form method="post" action="/tools/unplayable" class="card"><input type="hidden" name="action" value="weekly"><h3>Every week</h3>
-<label class="check"><input type="checkbox" name="weekly"${if (UnplayableWeekly.on(env)) " checked" else ""}> Check my playlists every week for tracks that no longer play, and tell me</label>
-<p class="muted">$told Nothing is changed by itself: you replace them here.${last?.let { " Last check: ${Html.date(it.at)}: ${h(UnplayableWeekly.summary(it))}" } ?: ""}</p>
-<div class="actions"><button class="secondary">Save</button> <button class="secondary" name="now" value="1">Check now</button></div></form>"""
 }

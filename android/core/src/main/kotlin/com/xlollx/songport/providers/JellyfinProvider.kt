@@ -246,6 +246,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
             durationMs = (i["RunTimeTicks"].long ?: 0) / 10_000,
             itemId = i["PlaylistItemId"].str,
             year = i["ProductionYear"].int ?: 0,
+            genre = i["Genres"].arr.mapNotNull { it.str?.trim()?.ifEmpty { null } }.joinToString("; "),
             addedAt = com.xlollx.songport.sync.Durations.parseInstant(i["DateCreated"].str),
             // Jellyfin 10.9+ keeps the file's recording id in MusicBrainzRecording; MusicBrainzTrack is
             // the track of one release there, and the recording on Emby and older servers. Either one
@@ -534,6 +535,20 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         return maxOf(task, newest).takeIf { it > 0 }
     }
 
+    override val canStartScan: Boolean get() = true
+
+    /** `POST /Library/Refresh`, the "Scan all libraries" of its dashboard: administrators only (403). The same on Emby. */
+    override suspend fun startScan(ctx: Env): Boolean = try {
+        api(ctx, "POST", "/Library/Refresh")
+        true
+    } catch (e: ProviderException) {
+        if (e.code == 403) false else throw e
+    }
+
+    /** The state of the "Scan media library" task (Idle, Running, Cancelling). */
+    override suspend fun scanRunning(ctx: Env): Boolean? =
+        api(ctx, "GET", "/ScheduledTasks?isHidden=false").arr.firstOrNull { it["Key"].str == "RefreshLibrary" }["State"].str?.let { it != "Idle" }
+
     /** The items the server still lists among [ids], asked in one call: the others are gone. An answer without its list, or with a part of it, says nothing. */
     override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()
@@ -627,7 +642,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         /** The most songs of one artist read when a title search found nothing close. */
         private const val ARTIST_SONGS = 2000
         /** What a song is read with: its MusicBrainz ids and its file's path (#103). */
-        private const val SONG_FIELDS = "ProviderIds,Path"
+        private const val SONG_FIELDS = "ProviderIds,Path,Genres"
         private const val LIBRARY_PAGE = 500
         /** The favourites read per page (what a single read took before). */
         internal var favouritesPage = 5000

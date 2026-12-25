@@ -171,7 +171,7 @@ internal fun Web.concertsPage(r: Web.Req) {
         .joinToString("") { (c, n) -> """<option value="$c"${if (c == chosen) " selected" else ""}>${h(n)}</option>""" }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     body.append("""<form method="post" action="/tools/concerts" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist">$opts</select>
+<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
 <label>Country</label><select name="country">$countries</select>
 ${artistPickFields(r, service, playlist?.id)}
 <p><button>Find concerts</button> <a class="button secondary" href="/tools/concerts">Another service</a></p></form>""")

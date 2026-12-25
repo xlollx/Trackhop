@@ -49,6 +49,8 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     // Notifications (NotifyTest): a stand-in for each channel's server.
     testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    // SQLite itself, to make and read the databases of the NewPipe backups in the tests; not in the server.
+    testImplementation 'org.xerial:sqlite-jdbc:3.46.1.3'
 }
 
 // The Spotify and Deezer web clients of the app's :bridge module (the web players' own backends, no
@@ -56,7 +58,7 @@ dependencies {
 // Trackhop Bridge repository copies it whole, so the files stay there. Only the files listed, which
 // import nothing from Android (the module's other files are left out); the rest comes from :ytm.
 def bridgeDir = file('../android/bridge/src/main/java')
-def bridgeClients = ['BridgeNet.kt', 'WebHost.kt', 'SpotifyWebClient.kt', 'DeezerWebClient.kt', 'LiveOneWebClient.kt', 'AnghamiWebClient.kt', 'QobuzWebClient.kt', 'GaanaWebClient.kt', 'AudiomackWebClient.kt', 'TunefindWebClient.kt']
+def bridgeClients = ['BridgeNet.kt', 'WebHost.kt', 'SpotifyWebClient.kt', 'DeezerWebClient.kt', 'LiveOneWebClient.kt', 'AnghamiWebClient.kt', 'QobuzWebClient.kt', 'GaanaWebClient.kt', 'AudiomackWebClient.kt', 'TunefindWebClient.kt', 'AppleWebClient.kt', 'DataDome.kt', 'SessionTurn.kt', 'SoundCloudBridge.kt', 'SoundCloudRenewal.kt', 'SoundCloudWebClient.kt', 'AmazonHost.kt', 'AmazonScripts.kt', 'AmazonQueries.kt', 'AmazonClient.kt', 'AmazonSkillClient.kt', 'AmazonCalls.kt']
 sourceSets.main.kotlin {
     srcDir(bridgeDir)
     exclude { e -> !e.directory && e.file.toPath().startsWith(bridgeDir.toPath()) && !(e.name in bridgeClients) }
@@ -71,8 +73,17 @@ def cliScripts = tasks.register('cliStartScripts', CreateStartScripts) {
     classpath = tasks.named('startScripts').get().classpath
     defaultJvmOpts = ['-XX:TieredStopAtLevel=1', '-XX:+UseSerialGC', '-Xmx128m']
 }
+// `trackhop-browser`, the browser container's own program (BrowserAgent.kt, the `browser` image).
+def browserScripts = tasks.register('browserStartScripts', CreateStartScripts) {
+    mainClass = 'com.xlollx.songport.server.BrowserAgent'
+    applicationName = 'trackhop-browser'
+    outputDir = layout.buildDirectory.dir('browser-scripts').get().asFile
+    classpath = tasks.named('startScripts').get().classpath
+    defaultJvmOpts = ['-XX:TieredStopAtLevel=1', '-XX:+UseSerialGC', '-Xmx96m']
+}
 distributions.main.contents {
     into('bin') { from(cliScripts) }
+    into('bin') { from(browserScripts) }
 }
 
 tasks.register('desktopLibs', Copy) {
@@ -89,10 +100,18 @@ def appStrings = tasks.register('appStrings', Copy) {
         include 'values*/strings.xml'
         exclude 'values-night/**'
     }
+    // A tool the store builds do not have keeps its texts in the full build's own folder.
+    from(file('../android/app/src/full/res')) { include 'values*/newpipe.xml' }
     into(layout.buildDirectory.dir('generated/appStrings/res'))
 }
+// The do-it-yourself connector's texts, which only the app's GitHub and F-Droid build has (Strings.FULL).
+def appFullStrings = tasks.register('appFullStrings', Copy) {
+    from(file('../android/app/src/full/res')) { include 'values*/strings.xml' }
+    into(layout.buildDirectory.dir('generated/appFullStrings/full/res'))
+}
+sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/appFullStrings'))
 sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/appStrings'))
-tasks.named('processResources') { dependsOn appStrings }
+tasks.named('processResources') { dependsOn appStrings, appFullStrings }
 
 // Two versions: the server's own (server/VERSION: Docker and Desktop, released on their own as
 // server-v<version>), shown in the page footer and used as the image tag; and the app's, whose engine

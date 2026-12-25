@@ -119,10 +119,37 @@ class KoelProviderTest {
         p.renamePlaylist(ctx, made.id, "From Spotify 2")
         p.deletePlaylist(ctx, made.id)
         val updates = requests.filter { it.path.endsWith("/updatePlaylist") }
-        assertEquals(listOf("a1", "b2"), updates[0].query["songIdToAdd"])
-        assertEquals(listOf("00"), updates[1].query["songIndexToRemove"])
-        assertEquals(listOf("From Spotify 2"), updates[2].query["name"])
+        // One song a call: Koel 10 adds the songs of one call in its database's order, not the one they were sent in.
+        assertEquals(listOf(listOf("a1"), listOf("b2")), updates.take(2).map { it.query["songIdToAdd"] })
+        // "0", not the "00" that Ampache needs: Koel 10 checks for a whole number and refuses the call.
+        assertEquals(listOf("0"), updates[2].query["songIndexToRemove"])
+        assertEquals(listOf("From Spotify 2"), updates[3].query["name"])
         assertEquals(listOf(made.id), requests.single { it.path.endsWith("/deletePlaylist") }.query["id"])
+    }
+
+    /** Seen on a real Koel 10.0.0 for a song; for an album as its source has it (SetRatingController): the stars set with `setRating` come back as `userRating`. */
+    @Test fun keepsStarRatings() = runBlocking {
+        val koel = KoelProvider()
+        koel.login(ctx, url, email, key)
+        val stars = HashMap<String, String>()
+        val before = answer
+        answer = { r ->
+            val id = r.query["id"]?.singleOrNull().orEmpty()
+            when {
+                !signedIn(r) -> before(r)
+                r.path.endsWith("/setRating") -> { stars[id] = r.query["rating"]!!.single(); ok() }
+                r.path.endsWith("/getSong") -> ok(""","song":{"id":"$id","isDir":false,"title":"First Example","artist":"Band","userRating":${stars[id] ?: 0}}""")
+                r.path.endsWith("/getAlbum") -> ok(""","album":{"id":"$id","name":"Record"${stars[id]?.let { ",\"userRating\":$it" } ?: ""},"song":[]}""")
+                else -> before(r)
+            }
+        }
+        val writer = RatingWriter.of(koel)!!
+        assertEquals(0, writer.song(ctx, "s1")?.rating)
+        writer.setSongRating(ctx, "s1", 4)
+        assertEquals(4, writer.song(ctx, "s1")?.rating)
+        assertEquals(0, writer.albumRating(ctx, "al1"))
+        writer.setAlbumRating(ctx, "al1", 5)
+        assertEquals(5, writer.albumRating(ctx, "al1"))
     }
 
     @Test fun whatKoelDoesNotOffer() = runBlocking {

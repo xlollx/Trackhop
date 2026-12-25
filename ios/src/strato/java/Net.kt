@@ -19,14 +19,15 @@ class URI(private val text: String) {
         if (BAD_PERCENT.containsMatchIn(text)) throw URISyntaxException(text, "bad percent")
     }
     val scheme: String? = m.groups[1]?.value
-    private val authority: String? = m.groups[2]?.value
+    private val place: String? = m.groups[2]?.value
     /** As Java's, that is null for an address without one: who asks for it takes it as there, or looks inside a try. */
-    val rawAuthority: String get() = authority ?: throw NullPointerException("no authority in the address")
-    val rawUserInfo: String? = authority?.takeIf { '@' in it }?.substringBeforeLast('@')
+    val rawAuthority: String get() = place ?: throw NullPointerException("no authority in the address")
+    val authority: String get() = rawAuthority
+    val rawUserInfo: String? = place?.takeIf { '@' in it }?.substringBeforeLast('@')
     val rawPath: String? = m.groups[3]?.value
     val rawQuery: String? = m.groups[4]?.value
     val rawFragment: String? = m.groups[5]?.value
-    private val hostPort = authority?.substringAfterLast('@')
+    private val hostPort = place?.substringAfterLast('@')
     val port: Int = hostPort?.let { PORT.find(it)?.groupValues?.get(1)?.toIntOrNull() } ?: -1
     val host: String? = hostPort?.replace(PORT, "")?.takeIf { it.isNotEmpty() && '_' !in it }
     val path: String? get() = rawPath?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
@@ -37,9 +38,9 @@ class URI(private val text: String) {
         if (r.scheme != null) return r
         val head = scheme?.let { "$it:" }.orEmpty()
         val tail = r.rawQuery?.let { "?$it" }.orEmpty() + r.rawFragment?.let { "#$it" }.orEmpty()
-        if (r.authority != null) return URI(head + to)
+        if (r.place != null) return URI(head + to)
         val p = r.rawPath.orEmpty()
-        val at = head + authority?.let { "//$it" }.orEmpty()
+        val at = head + place?.let { "//$it" }.orEmpty()
         if (p.isEmpty()) return URI(at + rawPath.orEmpty() + (if (r.rawQuery != null) tail else rawQuery?.let { "?$it" }.orEmpty() + tail))
         val whole = if (p.startsWith('/')) p else rawPath.orEmpty().substringBeforeLast('/', "") + "/" + p
         val out = ArrayList<String>(); val steps = whole.split('/')
@@ -88,8 +89,10 @@ class Proxy private constructor() { companion object { val NO_PROXY = Proxy() } 
 class MalformedURLException(message: String? = null) : IOException(message)
 
 /** A connection of its own, without TLS: the radios that still stream over http, and "does this host answer at all". */
-class Socket : AutoCloseable {
+class Socket(through: Proxy = Proxy.NO_PROXY) : AutoCloseable {
     private var fd = -1
+    var tcpNoDelay = false
+    fun shutdownOutput() { if (fd >= 0) platform.posix.shutdown(fd, platform.posix.SHUT_WR) }
     var soTimeout: Int = 0
     fun connect(to: InetSocketAddress, ms: Int) { fd = com.xlollx.songport.ios.Sockets.connect(to.hostName, to.port, ms.toLong()) }
     fun getOutputStream(): java.io.OutputStream = object : java.io.OutputStream() {
@@ -107,6 +110,14 @@ class Socket : AutoCloseable {
         }
     }
     override fun close() { if (fd >= 0) { com.xlollx.songport.ios.Sockets.close(fd); fd = -1 } }
+}
+
+/** Only the app's own server listens on an iPhone (com.sun.net.httpserver), on its own terms. */
+class ServerSocket(port: Int, waiting: Int, at: InetAddress) : AutoCloseable {
+    init { throw BindException("nothing else listens on an iPhone") }
+    val localPort: Int = port
+    fun accept(): Socket = throw BindException("closed")
+    override fun close() {}
 }
 
 open class InetAddress(val address: ByteArray) {
