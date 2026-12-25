@@ -10,9 +10,7 @@ faq: transfer
 
 Du steigst von Apple Music um oder nutzt beide Dienste? Trackhop überträgt deine Apple-Music-Playlists zu
 Spotify und **hält sie anschließend auf Wunsch synchron**. Die App läuft auf einem Android-Smartphone: kein Mac,
-kein iPhone und kein kostenpflichtiger Übertragungsdienst nötig. (Die Anmeldung bei Apple Music erfolgt über eine
-Webseite innerhalb der App, daher funktioniert dies nur auf dem Smartphone: Trackhop Desktop und Docker haben
-keinen Zugriff auf Apple Music.)
+kein iPhone und kein kostenpflichtiger Übertragungsdienst nötig. Am Computer melden sich Trackhop Desktop und Docker [über einen Browser](desktop#sign-in-with-the-browser) bei Apple Music an, als Vorschau.
 
 ## Das brauchst du
 

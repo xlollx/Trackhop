@@ -10,8 +10,7 @@ faq: transfer
 
 Apple Music을 그만두거나 두 서비스를 함께 사용하시나요? Trackhop은 Apple Music 플레이리스트를 Spotify로 옮기고, 원하면
 이후에도 **계속 동기화**해 줍니다. Android 휴대폰에서 실행되므로 Mac, iPhone, 유료 전송 서비스가 필요 없습니다.
-(Apple Music은 앱 안의 웹 페이지에서 로그인하므로 이 기능은 휴대폰에서만 사용할 수 있습니다. Trackhop Desktop과
-Docker에서는 Apple Music에 연결할 수 없습니다.)
+컴퓨터에서는 Trackhop Desktop과 Docker가 [브라우저를 통해](desktop#sign-in-with-the-browser) Apple Music에 로그인합니다(미리보기).
 
 ## 준비할 것
 

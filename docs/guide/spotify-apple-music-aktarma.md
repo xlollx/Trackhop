@@ -36,7 +36,7 @@ Apple Music'e mi geçiyorsunuz, yoksa ikisini birden mi kullanıyorsunuz? Trackh
 - Apple Kimliği ile oturum açıldığında, Apple Music'e yapılan senkronizasyon, Spotify çalma listesinden çıkarılan şarkıları da kaldırır.
   Geliştirici belirteciyle bu yapılamaz: Apple'ın API'si uygulamaların çalma listesine parça eklemesine izin verir, ancak listeden parça
   kaldırmasına izin vermez. Bu nedenle senkronizasyon yeni şarkıları ekler ve bir şarkı Spotify listesinden çıkarıldığında bunu raporunda belirtir.
-- Apple Music'e yalnızca telefondan erişilebilir: [Trackhop Desktop](desktop) ve [Docker](docker) Apple Music'te oturum açamaz.
+- Bilgisayarda [Trackhop Desktop](desktop) ve [Docker](docker), Apple Music'e [bir tarayıcı üzerinden](desktop#sign-in-with-the-browser) oturum açar (önizleme).
 
 [Başlarken](getting-started) · [Apple Music'ten Spotify'a](apple-music-to-spotify) · [Tüm rehber sayfaları](./)
 

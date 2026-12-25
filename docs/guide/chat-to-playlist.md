@@ -11,20 +11,21 @@ chat's export and makes a playlist of it, in the order of the chat.
 
 ## 1. Export the chat
 
-**Telegram**, with Telegram Desktop on a computer (the phone app cannot export):
+**Telegram**, with [Telegram Desktop](https://telegram.org/blog/export-and-more) on a computer:
 
-1. Open the chat, then **⋮ › Export chat history**.
-2. Untick photos, videos, files and everything else: the music itself is not needed, only its names.
-3. Next to *Format*, choose **Machine-readable JSON**, not HTML.
+1. Open the chat, then its menu and **Export chat history**.
+2. Leave out photos, videos and files: the music itself is not needed, only its names.
+3. As the format, choose **JSON**, not HTML.
 4. Export. The file to use is **`result.json`**.
 
-*Settings › Advanced › Export Telegram data* works too, and exports all your chats at once: Trackhop
+*Export Telegram data*, in Telegram Desktop's settings, exports all your chats at once: Trackhop
 then lists the songs of all of them together. For one chat, export only that one.
 
-**WhatsApp**, on the phone:
+**WhatsApp**, on the phone ([WhatsApp's own page](https://faq.whatsapp.com/1180414079177245/)):
 
-1. Open the chat, then its menu: **More › Export chat** (on iPhone, the chat's name › *Export chat*).
-2. Choose **without media**.
+1. On Android, open the chat, then **⋮ › More › Export chat**. On iPhone, open the chat, tap the
+   contact's or the group's name, then **Export chat**.
+2. Choose **Without media**.
 3. Save the file: a **`.txt`**, or a **`.zip`** with the text in it. Trackhop takes both.
 
 ## 2. Open it in Trackhop

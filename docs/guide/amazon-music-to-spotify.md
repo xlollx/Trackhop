@@ -29,7 +29,7 @@ source, on Android.
 
 - Amazon Music is reached through its web player's own interface, not an official one: it works
   today, and may need an update when Amazon changes its player.
-- It is phone-only: [Trackhop Desktop](desktop) and [Docker](docker) do not sign in to Amazon Music.
+- On Desktop and Docker, Amazon Music is in preview, [through a browser](desktop#sign-in-with-the-browser); on Linux and in Docker it works only after you accept a notice.
 - Amazon Music gives no ISRC (the code of the recording), so tracks are matched mostly by title, artist
   and duration. A doubtful match may be added, and is then listed in the review.
 - Going to Amazon Music, liked songs, saved albums and followed artists too: see

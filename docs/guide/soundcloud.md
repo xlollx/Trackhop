@@ -14,8 +14,10 @@ site. The Google Play and AppGallery builds read them through the
 Store build does not have them.
 
 In the app you can also sign in with your SoundCloud account (preview, *Accounts › Add connector*):
-then your own sets and liked tracks are sources and destinations too. The rest of this page is about
-public links.
+then your own sets and liked tracks are sources and destinations too. On [Desktop](desktop) and
+[Docker](docker) your account works too, signed in
+[through a browser](desktop#sign-in-with-the-browser) (preview, unofficial). The rest of this page is
+about public links.
 
 ## Use a link
 

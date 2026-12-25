@@ -40,8 +40,7 @@ aberto, não exige uma conta no Trackhop nem impõe limite ao número de faixas.
   Spotify. Com um token de desenvolvedor, isso não é possível: a API da Apple permite que apps adicionem músicas a uma
   playlist, mas não as removam. Assim, a sincronização adiciona as novas músicas e informa no relatório quando alguma
   música saiu.
-- O acesso ao Apple Music é feito apenas pelo celular: o [Trackhop Desktop](desktop) e o [Docker](docker) não fazem login
-  no serviço.
+- No computador, o [Trackhop Desktop](desktop) e o [Docker](docker) fazem login no Apple Music [com um navegador](desktop#sign-in-with-the-browser), em prévia.
 
 [Primeiros passos](primeiros-passos) · [Do Apple Music para o Spotify](transferir-apple-music-spotify) · [Todas as páginas do guia](./)
 

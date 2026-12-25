@@ -440,8 +440,8 @@ Music**, and without copying cookies **YouTube Music**, **Spotify (web)**, **Dee
 **Audiomack**, **LiveOne**, **Tunefind**, **Gaana**, **Qobuz** and **Anghami**. The browser also opens
 by itself, unseen, when one of them needs its session renewed.
 
-**Two containers** (the better way, wherever you have a compose file). The second one has no way to the
-internet but through Trackhop, and cannot see Trackhop's data:
+**Two containers** (the better way, wherever you have a compose file). The second one runs the image with
+the browser. It has no way to the internet but through Trackhop, and cannot see Trackhop's data:
 
 ```yaml
 services:
@@ -461,7 +461,7 @@ services:
     networks: [default, browser]
 
   trackhop-browser:
-    image: ghcr.io/xlollx/trackhop:browser
+    image: the-image-with-the-browser
     container_name: trackhop-browser
     command: browser
     restart: unless-stopped
@@ -490,8 +490,8 @@ nothing else; signing out of a service in Trackhop deletes that service's profil
 protected**. The browser is in the same container as Trackhop, with the container's own network: a page
 that broke out of Chromium would be next to the server and could reach your home network, past the
 limits below. Use two containers wherever you can. Otherwise change the image
-from `ghcr.io/xlollx/trackhop:latest` to **`ghcr.io/xlollx/trackhop:browser`** and keep the rest: same
-volume, same settings. It is the same Trackhop with the browser inside; go back by changing the tag
+from `ghcr.io/xlollx/trackhop:latest` to **the image with the browser** and keep the rest: same
+volume, same settings. It is the same Trackhop with the browser inside; go back by changing the image
 again.
 
 - **CapRover**: the app's *Deployment* tab, *Deploy via ImageName*.
@@ -501,11 +501,10 @@ again.
   needs the second container, which our Umbrel app does not have yet.
 
 **What it takes.** The browser starts only for a sign-in or a renewal, one at a time, and closes by
-itself: give the server 1 GB of free memory for those moments. `ghcr.io/xlollx/trackhop:browser` is about
+itself: give the server 1 GB of free memory for those moments. The image with the browser is about
 480 MB to download (the plain image is 130) and 1.1 GB on disk. It is made again every week with
 Chromium's security updates, also when Trackhop has no new version: pull it now and then, as you do for
-the other one. `:<version>-browser` stays on one version of Trackhop, and gets no more updates of its
-browser once a newer version is out.
+the other one.
 
 **Does it work here?** `docker exec trackhop-browser trackhop-entrypoint browser check` (in one
 container, `docker exec trackhop …`) opens a window on an empty page and says so.

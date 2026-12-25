@@ -61,9 +61,10 @@ Przewodniki krok po kroku: [Z Spotify do YouTube Music](spotify-to-youtube-music
 planów i limitu utworów. Żadna wersja aplikacji nie wyświetla reklam.
 
 **Czy działa na iPhonie?** Nie ma aplikacji na iPhone’a. Na komputerze [Trackhop Desktop](desktop) robi to
-samo co aplikacja na telefon, z wyjątkiem obsługi Apple Music i Amazon Music; na domowym serwerze
+samo co aplikacja na telefon; na domowym serwerze
 [Docker](docker) wykonuje synchronizacje przez całą dobę, a stronę aplikacji można dodać do ekranu głównego iPhone’a.
 W Desktop i Dockerze Spotify wymaga własnego klucza, który daje tylko kontom Premium.
+Apple Music i Amazon Music są tam w wersji próbnej, [przez przeglądarkę](desktop#sign-in-with-the-browser); na Linuksie i w Dockerze Amazon Music działa dopiero po zaakceptowaniu ostrzeżenia.
 
 **Czy przenosi też polubione utwory i albumy?** Polubione utwory, zapisane albumy i obserwowani artyści mogą
 być źródłem synchronizacji, podobnie jak playlisty.

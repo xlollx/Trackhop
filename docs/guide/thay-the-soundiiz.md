@@ -65,10 +65,11 @@ Hướng dẫn từng bước: [Chuyển Spotify sang YouTube Music](spotify-to-
 gói trả phí và không có tính năng nào bị khóa sau tường phí. Không phiên bản nào có quảng cáo.
 
 **Trackhop có hoạt động trên iPhone không?** Không có ứng dụng dành cho iPhone. Trên máy tính,
-[Trackhop Desktop](desktop) có các chức năng của ứng dụng điện thoại, ngoại trừ Apple Music và Amazon Music;
+[Trackhop Desktop](desktop) có các chức năng của ứng dụng điện thoại;
 trên máy chủ tại nhà, [Docker](docker) giúp các lượt đồng bộ của bạn chạy suốt ngày đêm và trang của
 ứng dụng có thể được thêm vào màn hình chính của iPhone.
 Trên Desktop và Docker, Spotify cần khóa của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium.
+Ở đó, Apple Music và Amazon Music đang ở bản xem trước, [qua trình duyệt](desktop#sign-in-with-the-browser); trên Linux và Docker, Amazon Music chỉ hoạt động sau khi bạn chấp nhận một thông báo.
 
 **Tôi có thể tiếp tục dùng Soundiiz không?** Tất nhiên: Trackhop làm việc trực tiếp với chính các danh
 sách phát, bất kể chúng được chuyển đến đó bằng cách nào.

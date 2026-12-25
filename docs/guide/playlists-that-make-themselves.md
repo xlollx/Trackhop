@@ -5,7 +5,7 @@ description: "Ready-made smart playlists: Discover Weekly with only new songs, s
 
 # Playlists that make themselves
 
-A playlist by rules takes the songs of the lists you choose, keeps the ones that pass the rules, and a
+A [playlist by rules](playlists-by-rules) takes the songs of the lists you choose, keeps the ones that pass the rules, and a
 sync keeps the result up to date. Five of them come ready: **Tools › Playlists by rules › Playlists
 that make themselves**.
 

@@ -31,6 +31,7 @@ is which services they can reach, and how.
 | Browse setlist.fm without a key (Discover › Setlists) | yes | through an optional connector plugin |
 | Concerts in Italy: Vivaticket's and TicketOne's dates (unofficial; Discover › Concerts) | yes | through an optional connector plugin |
 | Gemini Nano (AI on the phone, no key) | GitHub: yes · F-Droid: no (no Google libraries there) | Play: yes · AppGallery: no |
+| Playlists for NewPipe (added to a copy of your NewPipe backup) | yes | no |
 | Ads | none | none |
 | Updates | GitHub APK: installs its own updates with one tap, or by itself if you turn it on · F-Droid and Obtainium: by those apps | the store |
 
@@ -42,9 +43,24 @@ developer app unless you register your own (the app guides you, and Spotify requ
 it), YouTube's daily quota is shared by everyone using the same key, Apple Music needs a
 developer token and cannot remove tracks that way (the Apple ID sign-in can), Amazon Music has no open API at all.
 
-## What's new in 2.5
+## What's new in 2.6
 
 *In the app and in Desktop and Docker. Every release is on [What's new](../whats-new).*
+
+- **Songs a service swapped or took out**: the two versions side by side, and *Put mine back*, if the service still has yours. A swap that keeps the title, the length and the code cannot be seen ([guide](swapped-songs)).
+- **Playlists that make themselves**: several in one, your likes of the last 90 days, without some artists or without explicit songs ([guide](playlists-that-make-themselves)). You can write the rules yourself too ([guide](playlists-by-rules)), and a merge can be kept up to date ([guide](merge-playlists-remove-duplicates#merge-playlists-every-week-by-itself)).
+- **Where is this song?** In which of your playlists it is, on every service, and where it is missing ([guide](where-is-this-song)).
+- **Keep an eye on a playlist**: once a day, what came and what went ([guide](watch-a-playlist)).
+- **Playlist time machine**: how a playlist was at earlier dates, and the way back ([guide](playlist-time-machine)).
+- **A chat becomes a playlist**: the songs of an exported Telegram or WhatsApp chat ([guide](chat-to-playlist)). Your own Telegram chat can fill a playlist too, with a bot of your own ([guide](notification-channels#music-in-your-telegram-chat)).
+- **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).
+- **Desktop and Docker: sign in with the browser**, in preview, tried by us on made-up pages only. Apple Music without a key, SoundCloud with your account and Amazon Music, all unofficial, can be used there too. On Docker and Linux, Amazon Music works only after you accept a notice ([Desktop](desktop#sign-in-with-the-browser), [Docker](docker#sign-in-with-the-browser)).
+- **Lighter backups that keep more**. On Desktop and Docker, old copies in the backup folder can be deleted by themselves, if you choose for how long to keep them.
+- **Smaller things**: a search and filters in *To fix*, star ratings on Koel, and on the phone an app lock that asks again after five minutes away.
+
+## What's new in 2.5
+
+*Out since 29 December 2026, in the app and in Desktop and Docker.*
 
 - **Multi syncs in plain words**: copy from one playlist, or keep them all equal, up to three services at a time ([on Desktop and Docker](docker#multi-syncs)). The multi syncs you have stay as they are.
 - **Syncs at a time of day**: a new one starts by itself at its first time. Before, it waited until you ran it once by hand; those still waiting start at their next set time after the update.

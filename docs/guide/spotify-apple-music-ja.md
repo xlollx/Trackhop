@@ -33,8 +33,7 @@ Trackhop アカウントも曲数制限もありません。
 - Apple ID でサインインした場合、Apple Music への同期では、Spotify のプレイリストから削除された曲も Apple Music 側から削除されます。
   デベロッパートークンの場合は削除できません。Apple の API では、アプリからプレイリストへの曲の追加はできても削除はできないため、
   同期では新しい曲を追加するだけで、Spotify 側から曲が削除されると、その旨がレポートに記載されます。
-- Apple Music への接続はスマートフォンからのみ行えます。[Trackhop Desktop](desktop) と [Docker](docker) では
-  サインインできません。
+- パソコンでは、[Trackhop Desktop](desktop) と [Docker](docker) が[ブラウザ経由](desktop#sign-in-with-the-browser)で Apple Music にサインインします（プレビュー）。
 
 [はじめに](getting-started) · [Apple Music から Spotify へ](apple-music-to-spotify) · [すべてのガイド](./)
 

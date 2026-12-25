@@ -83,7 +83,7 @@ which songs are replaced and which removed, and nothing changes until you confir
 | YouTube Music | Greyed-out entries | In the Android app: from GitHub or F-Droid, or from the stores with the free [Trackhop Bridge](google-play-version) |
 | YouTube Music with your own Google key | Private and deleted videos, not among the liked songs | YouTube no longer gives their name, so there is usually nothing to search for: you can remove them |
 | TIDAL | Songs no longer available, liked songs included | The replacement takes the old entry's place |
-| Apple Music | Songs in your library's playlists | Android only. With the Apple ID sign-in the grey one is replaced; with a developer token the playable one is added and the grey one stays |
+| Apple Music | Songs in your library's playlists | In the Android app. With the Apple ID sign-in the grey one is replaced; with a developer token the playable one is added and the grey one stays |
 | Deezer | Songs no longer available | Only with a Deezer developer app you already have. The ordinary Deezer sign-in can't check |
 
 In a Spotify, YouTube Music, TIDAL or Deezer playlist the replacement takes the place of the old entry. With a Google

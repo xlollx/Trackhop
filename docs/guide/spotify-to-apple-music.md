@@ -37,8 +37,7 @@ source, no Trackhop account and no limit on the number of tracks.
 - With the Apple ID sign-in, a sync towards Apple Music also removes the songs that left the Spotify
   playlist. With a developer token it cannot: Apple's API lets apps add to a playlist but not remove
   from it, so the sync adds new songs and says so in its report when a song left.
-- Apple Music is reached from the phone only: [Trackhop Desktop](desktop) and [Docker](docker) do
-  not sign in to it.
+- On a computer, [Trackhop Desktop](desktop) and [Docker](docker) sign in to Apple Music [through a browser](desktop#sign-in-with-the-browser), in preview.
 
 [Getting started](getting-started) · [Apple Music to Spotify](apple-music-to-spotify) · [All guide pages](./)
 

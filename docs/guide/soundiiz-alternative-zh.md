@@ -53,8 +53,9 @@ i18n: soundiiz
 
 **Trackhop 真的免费吗？** 是的：它是采用 AGPL-3.0 许可证的自由软件，没有付费方案，也没有任何需要付费解锁的功能。所有版本都不显示广告。
 
-**可以在 iPhone 上使用吗？** 没有 iPhone 版应用。在电脑上，[Trackhop Desktop](desktop) 的功能与手机应用相同，但不支持 Apple Music 和 Amazon Music；在家庭服务器上，[Docker](docker) 可全天候运行同步，其页面还可以添加到 iPhone 的主屏幕。
+**可以在 iPhone 上使用吗？** 没有 iPhone 版应用。在电脑上，[Trackhop Desktop](desktop) 的功能与手机应用相同；在家庭服务器上，[Docker](docker) 可全天候运行同步，其页面还可以添加到 iPhone 的主屏幕。
 在 Desktop 和 Docker 上，连接 Spotify 需要你自己的密钥，而 Spotify 只向 Premium 账号提供密钥。
+在那里，Apple Music 和 Amazon Music 是[通过浏览器](desktop#sign-in-with-the-browser)提供的预览功能；在 Linux 和 Docker 上，只有接受一份提示后才能使用 Amazon Music。
 
 **我还能继续使用 Soundiiz 吗？** 当然可以：Trackhop 直接处理歌单本身，无论这些歌单是用什么方式转移过来的。
 

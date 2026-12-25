@@ -36,7 +36,7 @@ again** brings all of them up to date. On YouTube this takes a part of the day's
 said first and never goes past a fifth of it: what is left waits for the next time.
 
 These copies stay on your phone or on your server. They are not in the backups, and turning off the
-[time machine](docker) deletes them.
+[time machine](playlist-time-machine) deletes them.
 
 On [Desktop and Docker](docker) it is the same page, under Tools; from a script, `trackhop where`
 ([command line](cli)).

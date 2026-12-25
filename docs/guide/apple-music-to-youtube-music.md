@@ -33,7 +33,8 @@ them in sync**. It runs on an Android phone: free, open source, no account and n
   match may be added, and is then listed in the review for you to check.
 - YouTube Music playlists **also show up in the YouTube app**. That is normal: it is the same playlist, so
   deleting it there deletes it on YouTube Music too. Only you can see the ones Trackhop creates.
-- Apple Music is reached from the phone only.
+- On a computer, [Trackhop Desktop](desktop) and [Docker](docker) sign in to Apple Music
+  [through a browser](desktop#sign-in-with-the-browser), in preview.
 
 [Keep playlists in sync](sync-playlists) · [All guide pages](./)
 

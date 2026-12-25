@@ -62,10 +62,10 @@ Guides pas à pas : [De Spotify à YouTube Music](transferer-spotify-youtube-mus
 formule payante ni limite de titres. Aucune version n’affiche de publicités.
 
 **Fonctionne-t-il sur iPhone ?** Il n’existe pas d’application iPhone. Sur un ordinateur,
-[Trackhop Desktop](desktop) reprend les fonctions de l’application pour téléphone, sauf pour Apple
-Music et Amazon Music ; sur un serveur domestique, [Docker](docker) exécute vos syncs en continu
+[Trackhop Desktop](desktop) reprend les fonctions de l’application pour téléphone ; sur un serveur domestique, [Docker](docker) exécute vos syncs en continu
 et sa page peut être ajoutée à l’écran d’accueil d’un iPhone.
 Sur Desktop et Docker, Spotify demande votre propre clé, qu’il ne donne qu’aux comptes Premium.
+Apple Music et Amazon Music y sont en aperçu, [avec un navigateur](desktop#sign-in-with-the-browser) ; sur Linux et dans Docker, Amazon Music ne fonctionne qu’après acceptation d’un avertissement.
 
 **Transfère-t-il aussi les titres likés et les albums ?** Les titres likés, les albums enregistrés
 et les artistes suivis peuvent être la source d’une sync, tout comme les playlists.

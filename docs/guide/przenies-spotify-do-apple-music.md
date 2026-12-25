@@ -42,8 +42,7 @@ narzuca limitu liczby utworów.
   zniknęły z playlisty Spotify. Nie jest to możliwe przy użyciu tokena deweloperskiego: API Apple
   pozwala aplikacjom dodawać utwory do playlisty, ale nie usuwać ich z niej. Synchronizacja dodaje
   więc nowe utwory, a informację o każdym usuniętym utworze zamieszcza w raporcie.
-- Dostęp do Apple Music jest możliwy tylko z telefonu: [Trackhop Desktop](desktop) i [Docker](docker)
-  nie obsługują logowania do tego serwisu.
+- Na komputerze [Trackhop Desktop](desktop) i [Docker](docker) logują się do Apple Music [przez przeglądarkę](desktop#sign-in-with-the-browser), w wersji próbnej.
 
 [Pierwsze kroki](getting-started) · [Z Apple Music do Spotify](apple-music-to-spotify) · [Wszystkie strony przewodnika](./)
 
