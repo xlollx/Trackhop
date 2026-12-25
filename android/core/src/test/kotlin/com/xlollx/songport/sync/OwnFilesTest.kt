@@ -434,6 +434,23 @@ class OwnFilesTest {
         assertEquals(emptyList<String>(), a.added)
     }
 
+    /** Only the way back has met the file, and another playlist matched the same song to a track of the catalogue: this pair's own link still says that it is the file's. */
+    @Test fun inAPairAFileOnlyTheWayBackHasMetTakesNothingEither() = runBlocking {
+        for (looksUp in listOf(false, true)) {
+            setUp()
+            a.looksUp = looksUp
+            pair(removals = true)
+            run("ab"); run("ba")
+            env.store.putMatches(mapOf(com.xlollx.songport.data.FileStore.cacheKey("spotify", "a-loop", "mb") to "b-loop"))
+            filesA += file("loop"); listB += tb("loop")
+            run("ba")
+            filesA.clear()
+            assertEquals("looksUp=$looksUp", 0, run("ab").removed)
+            assertTrue("looksUp=$looksUp", listB.any { it.id == "b-loop" })
+            assertEquals(emptyList<String>(), a.added)
+        }
+    }
+
     @Test fun inAPairASongRemovedElsewhereLeavesTheFileAndIsNotAddedAgain() = runBlocking {
         filesA += file("demo")
         pair(removals = true)

@@ -812,7 +812,7 @@ object BridgeCore {
 
     /** One page of a Spotify playlist's [tracks] and own [files], for the test of its size. */
     internal fun pageOf(tracks: List<TrackDto>, files: List<OwnFileDto>, offset: Int): Bundle =
-        paged(json.encodeToString(tracks.drop(offset).take(PAGE)), tracks.size, offset).withCount(Counted(tracks, null, emptyList(), files), offset)
+        paged(json.encodeToString(tracks.drop(offset).take(PAGE)), tracks, offset).withCount(Counted(tracks, null, emptyList(), files), offset)
 
     /** One page of a listing, as the `tracks` methods answer: the page, the total, and where the next one starts. */
     private fun paged(pageJson: String, all: List<*>, offset: Int) = Bundle().apply {
