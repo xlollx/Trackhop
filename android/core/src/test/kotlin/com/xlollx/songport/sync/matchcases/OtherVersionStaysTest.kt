@@ -142,6 +142,22 @@ class OtherVersionStaysTest {
         }
     }
 
+    /**
+     * The search now takes another track by a rule that forgives, while the playlist holds the one the
+     * matching before preferred: it stays, and is asked about.
+     */
+    @Test fun aTrackTakenByForgivingDoesNotTakeAnothersPlace() {
+        val s = song("Il sarto contro la nebbia", "Veltro", "Forbice Mixtape", "2:58")
+        val held = song("Il sarto contro la nebbia", "Veltro", "Altre Storie", "3:15"); val forgiven = song("Il sarto contro la nebbia", "Various Artists", "Forbice Mixtape", "2:58")
+        b.catalogue += listOf(on(b, held), on(b, forgiven)); a.catalogue += on(a, s)
+        a.lists["p"] = mutableListOf(on(a, s)); b.lists["p"] = mutableListOf(on(b, held))
+        one(mirror = true)
+        val r = run("j").single()
+        assertEquals(listOf(held.artists.first()), b.lists["p"]!!.map { it.artists.first() })
+        assertEquals(1, r.reviewTracks.size)
+        assertEquals(0, r.added + r.removed)
+    }
+
     // ------------------------------------------------------------------ the answers
 
     /** "Looks right": one song from now on, never asked again, whichever half of the pair asked. */

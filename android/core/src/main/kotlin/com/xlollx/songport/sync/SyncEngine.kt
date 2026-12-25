@@ -1472,7 +1472,7 @@ class SyncEngine(
             if (contest && !direct && (found == null || found.id !in dstById)) standing.instead(s, found) { it in matchedDstIds }?.let { d ->
                 relinked += s to d
                 take(s, d, null, alike = false)
-                if (presentLinks[s.id] == d.id && !chosen(s)) standing.question(s, d)?.let {
+                if (presentLinks[s.id] == d.id && !chosen(s)) standing.question(s, d, instead = true)?.let {
                     uncertain += it
                     if (interactive) unsure += FileStore.cacheKey(src.id, s.id, dstKey)
                 }

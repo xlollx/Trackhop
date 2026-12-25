@@ -35,19 +35,27 @@ internal class StandingPairs(
 
     /**
      * The entry [s] was one song with before the rules, where the search now brings [found] (null: nothing)
-     * that is not on the playlist: only one that scored at least as well. [taken]: already another song's.
+     * that is not on the playlist: only one that scored at least as well, and only where a rule reads one of
+     * the two otherwise than the names alone. [taken]: already another song's.
      */
     fun instead(s: Track, found: Track?, taken: (String) -> Boolean): Track? {
         if (s.kind.isNotEmpty() || s.title.isBlank()) return null
         val skip = { d: Track -> taken(d.id) || two(s, d) }
         val bar = maxOf(policy.acceptThreshold, found?.let { Matcher.before(s, it, policy) } ?: 0.0)
-        return index.before(s, bar, policy, skip) ?: found?.takeIf { index.best(it) == null }?.let { index.before(it, policy = MatchPolicy(), skip = skip) }
+        fun ruled(t: Track) = Matcher.score(s, t, policy) < Matcher.before(s, t, policy)
+        return index.before(s, bar, policy, skip)?.takeIf { ruled(it) || (found != null && lifted(s, found)) } ?: found?.takeIf { index.best(it) == null }?.let { index.before(it, policy = MatchPolicy(), skip = skip) }
     }
 
-    /** What to ask about [s] and [d], one song by the names alone; null when the rules agree, or the pair's other half asks. */
-    fun question(s: Track, d: Track): MatchReview? {
+    /** The search took [found] by a rule that forgives (its length told by the whole album too): the names alone would not have. */
+    private fun lifted(s: Track, found: Track) = Matcher.verdict(s, found, policy, listOf(found)).score > Matcher.before(s, found, policy)
+
+    /**
+     * What to ask about [s] and [d], one song by the names alone; null when the rules agree, or the pair's
+     * other half asks. [instead]: [d] was held in place of another song the search brought, asked about whenever it is not sure.
+     */
+    fun question(s: Track, d: Track, instead: Boolean = false): MatchReview? {
         val score = Matcher.score(s, d, policy)
-        if (score >= policy.reviewThreshold || score >= Matcher.before(s, d, policy)) return null
+        if (score >= policy.reviewThreshold || !instead && score >= Matcher.before(s, d, policy)) return null
         if (store.cachedMatch(dstId, d.id, FileStore.matchTarget(srcId, job.source.playlistId)) == s.id) return null
         open[FileStore.cacheKey(srcId, s.id, dstKey)] = d.id
         asked(s, d)
