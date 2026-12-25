@@ -5471,4 +5471,20 @@
     <string name="to_fix_clear">清除搜索和筛选</string>
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
     <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
+    <string name="whats_new_26_swapped_title">当服务换掉你的歌曲</string>
+    <string name="whats_new_26_swapped_body">服务可能把你的歌曲换成另一个版本，或者把它移除，却什么也不说。Trackhop 可以每周查看一次并告诉你：两个版本并排显示，如果服务上还有你的版本，可以点“换回我的版本”。如果歌名、时长和编码都没变，就无法看出替换。在 工具 › 歌单动态 中开启。</string>
+    <string name="whats_new_26_rules_title">自动生成的歌单</string>
+    <string name="whats_new_26_rules_body">把多个歌单合成一个、最近 90 天喜欢的歌曲、去掉某些艺人或露骨歌曲的歌单：选择列表，看看结果，保存。也可以自己写规则：艺人、年份、流派、添加日期。发送到服务后，同步会让它保持更新。合并歌单时也可以勾选“保持更新”。位于 工具 › 规则歌单。</string>
+    <string name="whats_new_26_finder_title">这首歌在哪里？</string>
+    <string name="whats_new_26_finder_body">输入歌名，就能看到它在各个服务的哪些歌单里，以及哪里没有。可以直接在那里添加或移除。搜索只查看 Trackhop 已经读取的内容，不会向你的服务发出任何请求。位于 工具。</string>
+    <string name="whats_new_26_watch_title">关注一个歌单</string>
+    <string name="whats_new_26_watch_body">你自己的、朋友的，或通过链接打开的：每天最多一条通知，告诉你多了什么、少了什么。使用你自己的 Spotify 密钥时，只能读取你自己的歌单，这是 Spotify 的规定。朋友用的是其他服务？歌单菜单中的“发给使用其他服务的人”会生成一个链接，在对方的服务上查找这些歌曲。</string>
+    <string name="whats_new_26_time_title">歌单时光机</string>
+    <string name="whats_new_26_time_body">查看歌单在过去某天的样子、多了什么、少了什么，并且可以恢复：放回离开的歌曲，或按当时的样子创建副本。同步、复制或备份读取歌单时会记录下来，所以从现在开始计算。位于 工具。</string>
+    <string name="whats_new_26_chat_title">把聊天变成歌单</string>
+    <string name="whats_new_26_chat_body">打开从 Telegram Desktop 或 WhatsApp 导出的聊天，或粘贴一段文字：Trackhop 会列出找到的歌曲，取消勾选不要的，把其余的保存为歌单。聊天只在你的手机上读取，不会保留。位于 工具 › 从文本中找歌曲。</string>
+    <string name="whats_new_26_telegram_title">在你自己的 Telegram 聊天里收歌</string>
+    <string name="whats_new_26_telegram_body">在聊天里写“艺人 - 歌名”，或发送歌曲链接或音频文件，它就会进入你选择的歌单。机器人是你自己的，用 @BotFather 创建，也可以把歌单里的新歌写到聊天里。手机大约每小时读取一次聊天，前提是 Android 允许。位于 工具 › Telegram 聊天。</string>
+    <string name="whats_new_26_small_title">其他小变化</string>
+    <string name="whats_new_26_small_body">“待修正”有了搜索和筛选。离开五分钟后，应用锁会再次验证。Koel 支持星级评分。搜索歌单时可以不输入重音符号。备份保留的内容比以前更多，保存和恢复大型配置所需的内存更少。</string>
 </resources>

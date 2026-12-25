@@ -31,5 +31,6 @@ class StoreConnectorsTest {
     @Test fun whatsNewDoesNotNameIt() {
         for (r in com.xlollx.songport.ui.WhatsNew.releases) assertEquals(r.version, emptyList<Any>(), com.xlollx.songport.ui.ownWhatsNew(r.version))
         assertEquals(emptyList<Any>(), com.xlollx.songport.ui.ownWhatsNew("2.5"))
+        assertEquals(emptyList<Any>(), com.xlollx.songport.ui.ownWhatsNew("2.6"))
     }
 }

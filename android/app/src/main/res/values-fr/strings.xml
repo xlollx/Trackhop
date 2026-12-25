@@ -5641,4 +5641,20 @@
     <string name="to_fix_clear">Effacer la recherche et les filtres</string>
     <string name="security_lock_no_screenshots">Avec cette option, les captures d\'écran de Trackhop sont aussi bloquées : cette version d\'Android ne masque les pages qu\'ainsi.</string>
     <string name="tools_make_not_listed">%1$s a accepté, mais ne l\'affiche pas</string>
+    <string name="whats_new_26_swapped_title">Quand un service échange ton titre</string>
+    <string name="whats_new_26_swapped_body">Un service peut mettre une autre version à la place de ton titre, ou en retirer un, sans rien dire. Trackhop peut regarder une fois par semaine et te prévenir, avec les deux versions côte à côte et « Remettre la mienne », si le service a encore la tienne. Il ne peut pas voir un échange quand le titre, la durée et le code restent les mêmes. À activer dans Outils › Du nouveau dans tes playlists.</string>
+    <string name="whats_new_26_rules_title">Playlists qui se font toutes seules</string>
+    <string name="whats_new_26_rules_body">Plusieurs playlists en une, tes titres likés des 90 derniers jours, une playlist sans certains artistes ou sans titres explicites : choisis les listes, regarde ce qui en sort, enregistre. Ou écris tes règles : artiste, année, genre, date d\'ajout. Envoie-la vers un service et une sync la garde à jour. La fusion le peut aussi : coche « La garder à jour ». Dans Outils › Playlists par règles.</string>
+    <string name="whats_new_26_finder_title">Où est ce titre ?</string>
+    <string name="whats_new_26_finder_body">Tape un titre et vois dans lesquelles de tes playlists il est, sur chaque service, et où il manque. De là, tu l\'ajoutes ou tu l\'enlèves. La recherche regarde dans ce que Trackhop a déjà lu : elle ne demande rien à tes services. Dans Outils.</string>
+    <string name="whats_new_26_watch_title">Garde une playlist à l\'œil</string>
+    <string name="whats_new_26_watch_body">La tienne, celle d\'un ami ou une par lien : une notification par jour au plus dit ce qui est arrivé et ce qui est parti. Avec ta propre clé Spotify, seules tes playlists peuvent être lues : c\'est la règle de Spotify. Pour un ami sur un autre service, « L\'envoyer à quelqu\'un sur un autre service », dans le menu d\'une playlist, crée un lien qui cherche les titres sur le sien.</string>
+    <string name="whats_new_26_time_title">Machine à remonter le temps</string>
+    <string name="whats_new_26_time_body">Comment était une playlist à des dates passées, ce qui est arrivé et ce qui est parti, et le retour en arrière : remets les titres partis, ou crée une copie comme elle était. Une playlist est notée quand une sync, une copie ou une sauvegarde la lit : ça commence donc maintenant. Dans Outils.</string>
+    <string name="whats_new_26_chat_title">Une discussion devient une playlist</string>
+    <string name="whats_new_26_chat_body">Ouvre une discussion exportée de Telegram Desktop ou de WhatsApp, ou colle un texte : Trackhop liste les titres trouvés, tu décoches ceux que tu ne veux pas et tu enregistres le reste comme playlist. La discussion est lue sur ton téléphone et n\'est pas gardée. Dans Outils › Chansons d\'un texte.</string>
+    <string name="whats_new_26_telegram_title">De la musique dans ta discussion Telegram</string>
+    <string name="whats_new_26_telegram_body">Écris-y un titre sous la forme Artiste - Titre, ou envoie son lien ou son fichier audio, et il va dans la playlist que tu choisis. Le bot est à toi, créé avec @BotFather, et peut aussi y écrire les nouveaux titres de tes playlists. Le téléphone lit la discussion environ une fois par heure, quand Android le permet. Dans Outils › Discussion Telegram.</string>
+    <string name="whats_new_26_small_title">Et aussi</string>
+    <string name="whats_new_26_small_body">« À corriger » a une recherche et des filtres. Le verrouillage redemande après cinq minutes d\'absence. Koel accepte les étoiles. Une recherche trouve une playlist même sans les accents. Une sauvegarde garde plus de choses qu\'avant, et une grosse configuration demande moins de mémoire à enregistrer et à restaurer.</string>
 </resources>

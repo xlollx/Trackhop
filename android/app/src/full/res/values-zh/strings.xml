@@ -159,4 +159,8 @@
     <string name="diy_note_removals_wait">暂未移除：%1$d 首。%2$s 是你自行添加的服务，所以 Trackhop 在移除之前会先询问。要移除，请打开预览并确认。</string>
     <string name="diy_restore_missing">%1$s 需要你重新登录。需要它的同步：%2$d 个。它们会保留，定时会等到你登录。</string>
     <string name="diy_note_left_out">未包含：%1$d 首。%2$s 把这些歌曲计入总数，但没有说明是哪些歌曲。</string>
+    <string name="whats_new_26_apps_title">从其他音乐应用转过来？</string>
+    <string name="whats_new_26_apps_body">InnerTune、OuterTune、Metrolist、ViMusic、RiMusic 或 NewPipe 的备份，可以在打开歌单文件的地方直接打开：选择要导入的歌单，文件只会被读取。反过来也行：工具 中的“给 NewPipe 的歌单”会把你的歌单添加到 NewPipe 备份的副本里。</string>
+    <string name="whats_new_26_browser_title">Desktop 和 Docker：用浏览器登录</string>
+    <string name="whats_new_26_browser_body">无需密钥的 Apple Music、使用你账号的 SoundCloud，以及 Amazon Music，现在也可以在那里通过真正的浏览器使用。这些是非官方的预览功能，我们只在虚构的页面上试过。在 Docker 和 Linux 上，Amazon Music 会先显示一份提示，只有你接受后才能使用。</string>
 </resources>

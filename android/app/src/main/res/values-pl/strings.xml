@@ -5984,4 +5984,20 @@
     <string name="to_fix_clear">Wyczyść wyszukiwanie i filtry</string>
     <string name="security_lock_no_screenshots">Po włączeniu nie można też robić zrzutów ekranu Trackhop: ta wersja Androida ukrywa ekrany tylko w ten sposób.</string>
     <string name="tools_make_not_listed">%1$s potwierdził, ale go nie pokazuje</string>
+    <string name="whats_new_26_swapped_title">Gdy serwis podmieni twój utwór</string>
+    <string name="whats_new_26_swapped_body">Serwis może wstawić inną wersję w miejsce twojego utworu albo go usunąć i nic nie powiedzieć. Trackhop może zaglądać raz w tygodniu i dać ci znać: obie wersje obok siebie i „Przywróć moją”, jeśli serwis nadal ma twoją. Nie widzi podmiany, gdy tytuł, długość i kod zostają te same. Włączysz to w Narzędzia › Nowości o twoich playlistach.</string>
+    <string name="whats_new_26_rules_title">Playlisty, które robią się same</string>
+    <string name="whats_new_26_rules_body">Kilka playlist w jednej, polubione z ostatnich 90 dni, playlista bez wybranych wykonawców albo bez wulgarnych utworów: wybierz listy, zobacz, co wychodzi, zapisz. Albo napisz własne reguły: wykonawca, rok, gatunek, data dodania. Wyślij ją do serwisu, a synchronizacja będzie ją aktualizować. Przy łączeniu playlist też: zaznacz „Utrzymuj aktualną”. W Narzędzia › Playlisty według reguł.</string>
+    <string name="whats_new_26_finder_title">Gdzie jest ten utwór?</string>
+    <string name="whats_new_26_finder_body">Wpisz tytuł i zobacz, na których twoich playlistach jest, w każdym serwisie, i gdzie go brakuje. Stamtąd go dodasz lub usuniesz. Wyszukiwanie zagląda w to, co Trackhop już odczytał, więc o nic nie pyta twoich serwisów. W Narzędziach.</string>
+    <string name="whats_new_26_watch_title">Miej playlistę na oku</string>
+    <string name="whats_new_26_watch_body">Twoją, znajomego albo z linku: najwyżej jedno powiadomienie dziennie mówi, co przybyło i czego ubyło. Z własnym kluczem Spotify można czytać tylko swoje playlisty: to zasada Spotify. Dla kogoś z innego serwisu: „Wyślij komuś z innego serwisu” w menu playlisty tworzy link, który szuka utworów u niego.</string>
+    <string name="whats_new_26_time_title">Wehikuł czasu playlist</string>
+    <string name="whats_new_26_time_body">Jaka była playlista w dawnych dniach, co przybyło i czego ubyło, i droga powrotna: przywróć utwory, których ubyło, albo utwórz kopię z tamtego dnia. Playlista jest zapisywana, gdy czyta ją synchronizacja, kopiowanie lub kopia zapasowa, więc zaczyna się od teraz. W Narzędziach.</string>
+    <string name="whats_new_26_chat_title">Czat staje się playlistą</string>
+    <string name="whats_new_26_chat_body">Otwórz czat wyeksportowany z Telegram Desktop lub WhatsAppa albo wklej tekst: Trackhop wypisze znalezione utwory, odznaczysz te, których nie chcesz, a resztę zapiszesz jako playlistę. Czat jest czytany na twoim telefonie i nie jest zachowywany. W Narzędzia › Utwory z tekstu.</string>
+    <string name="whats_new_26_telegram_title">Muzyka w twoim własnym czacie Telegram</string>
+    <string name="whats_new_26_telegram_body">Napisz tam utwór jako Wykonawca - Tytuł albo wyślij link lub plik audio, a trafi do wybranej playlisty. Bot jest twój, zrobiony z @BotFather, i może też pisać tam o nowych utworach z twoich playlist. Telefon czyta czat mniej więcej raz na godzinę, gdy Android na to pozwala. W Narzędzia › Czat w Telegramie.</string>
+    <string name="whats_new_26_small_title">Mniejsze rzeczy</string>
+    <string name="whats_new_26_small_body">Do poprawy ma wyszukiwanie i filtry. Blokada aplikacji pyta ponownie po pięciu minutach nieobecności. Koel przyjmuje gwiazdki. Wyszukiwanie znajdzie playlistę także bez polskich znaków. Kopia zapasowa zachowuje więcej niż dotąd, a duża konfiguracja potrzebuje mniej pamięci przy zapisie i przywracaniu.</string>
 </resources>

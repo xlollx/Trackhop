@@ -177,4 +177,8 @@
     <string name="diy_note_removals_wait">Пока не удалено: %1$d. Вы добавили %2$s сами, поэтому Trackhop спрашивает, прежде чем что-то для него удалить. Чтобы удалить эти треки, откройте предпросмотр и подтвердите.</string>
     <string name="diy_restore_missing">В %1$s нужно войти ещё раз. Синхронизаций, которым это нужно: %2$d. Они сохранены, а их расписания ждут.</string>
     <string name="diy_note_left_out">Пропущено: %1$d. %2$s учитывает эти треки, но не сообщает, какие это.</string>
+    <string name="whats_new_26_apps_title">Переходите из другого приложения?</string>
+    <string name="whats_new_26_apps_body">Резервная копия InnerTune, OuterTune, Metrolist, ViMusic, RiMusic или NewPipe открывается там же, где файлы плейлистов: выберите плейлисты, файл только читается. И обратно: «Плейлисты для NewPipe» в «Инструментах» добавляет ваши плейлисты в копию вашего файла NewPipe.</string>
+    <string name="whats_new_26_browser_title">Desktop и Docker: вход через браузер</string>
+    <string name="whats_new_26_browser_body">Apple Music без ключа, SoundCloud с вашим аккаунтом и Amazon Music теперь доступны и там, через настоящий браузер. Это неофициально и пока предварительно: мы проверяли только на вымышленных страницах. В Docker и на Linux Amazon Music сначала показывает предупреждение и работает, только если вы его примете.</string>
 </resources>

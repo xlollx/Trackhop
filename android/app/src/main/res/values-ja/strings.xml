@@ -5471,4 +5471,20 @@
     <string name="to_fix_clear">検索とフィルターを解除</string>
     <string name="security_lock_no_screenshots">オンにすると、Trackhopのスクリーンショットも撮れなくなります。このAndroidバージョンではこの方法でしか画面を隠せません。</string>
     <string name="tools_make_not_listed">%1$sは受け付けましたが、一覧にありません</string>
+    <string name="whats_new_26_swapped_title">サービスに曲を差し替えられたら</string>
+    <string name="whats_new_26_swapped_body">サービスは、あなたの曲を別のバージョンに差し替えたり削除したりしても、何も知らせません。Trackhop は週に一度確認して知らせることができます。2 つのバージョンを並べて表示し、サービスに元の曲がまだあれば「元に戻す」で戻せます。タイトル、長さ、コードが同じままの差し替えはわかりません。ツール › プレイリストのお知らせ でオンにできます。</string>
+    <string name="whats_new_26_rules_title">自動で作られるプレイリスト</string>
+    <string name="whats_new_26_rules_body">複数のプレイリストを 1 つに、過去 90 日間のお気に入り、特定のアーティストや露骨な表現の曲を除いたプレイリスト。リストを選び、結果を見て、保存します。アーティスト、年、ジャンル、追加日で自分のルールも作れます。サービスに送ると、同期が最新に保ちます。結合でも「最新の状態に保つ」を選べます。ツール › ルールで作るプレイリスト。</string>
+    <string name="whats_new_26_finder_title">この曲はどこ？</string>
+    <string name="whats_new_26_finder_body">タイトルを入力すると、各サービスのどのプレイリストにその曲があり、どこにないかがわかります。そこから追加や削除もできます。Trackhop がすでに読み込んだ内容を探すので、サービスへの問い合わせはありません。ツールにあります。</string>
+    <string name="whats_new_26_watch_title">プレイリストを見守る</string>
+    <string name="whats_new_26_watch_body">自分のもの、友だちのもの、リンクで開いたもの。増えた曲と消えた曲を、多くても 1 日 1 回お知らせします。自分の Spotify キーでは自分のプレイリストしか読めません（Spotify の決まりです）。別のサービスを使う友だちには、プレイリストのメニューの「別のサービスを使う人に送る」で、相手のサービスで曲を探すリンクを作れます。</string>
+    <string name="whats_new_26_time_title">プレイリストのタイムマシン</string>
+    <string name="whats_new_26_time_body">以前の日付のプレイリスト、増えた曲と消えた曲を確認し、消えた曲を戻すか、当時の内容でコピーを作れます。同期、コピー、バックアップがプレイリストを読むときに記録するので、記録はこれから始まります。ツールにあります。</string>
+    <string name="whats_new_26_chat_title">チャットがプレイリストに</string>
+    <string name="whats_new_26_chat_body">Telegram Desktop や WhatsApp から書き出したチャットを開くか、テキストを貼り付けると、見つかった曲が一覧になります。不要な曲のチェックを外し、残りをプレイリストとして保存します。チャットはスマートフォンの中で読み、保存しません。ツール › テキストから曲を探す。</string>
+    <string name="whats_new_26_telegram_title">自分の Telegram チャットで音楽を</string>
+    <string name="whats_new_26_telegram_body">チャットに「アーティスト - タイトル」と書くか、リンクや音声ファイルを送ると、選んだプレイリストに入ります。ボットは @BotFather で作るあなた専用のもので、プレイリストの新しい曲をチャットに書くこともできます。スマートフォンは、Android が許すときに約 1 時間ごとにチャットを読みます。ツール › Telegram のチャット。</string>
+    <string name="whats_new_26_small_title">そのほか</string>
+    <string name="whats_new_26_small_body">「要修正」に検索と絞り込みが付きました。アプリのロックは、5 分離れるともう一度確認します。Koel で星の評価が使えます。アクセント記号なしでもプレイリストが見つかります。バックアップに残る内容が増え、大きな設定の保存と復元に使うメモリが減りました。</string>
 </resources>

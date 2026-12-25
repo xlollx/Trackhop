@@ -159,4 +159,8 @@
     <string name="diy_note_removals_wait">今回は削除しなかった曲：%1$d 曲。%2$s は自分で追加したサービスのため、Trackhop は削除の前に確認します。削除するには、プレビューを開いて確認してください。</string>
     <string name="diy_restore_missing">%1$s にもう一度ログインする必要があります。必要とする同期：%2$d 件。同期は残り、ログインするまでスケジュールは待ちます。</string>
     <string name="diy_note_left_out">対象外の曲：%1$d 曲。%2$s の曲数には含まれていますが、どの曲かは示されませんでした。</string>
+    <string name="whats_new_26_apps_title">ほかの音楽アプリから</string>
+    <string name="whats_new_26_apps_body">InnerTune、OuterTune、Metrolist、ViMusic、RiMusic、NewPipe のバックアップを、プレイリストのファイルと同じ場所で開けます。取り込むプレイリストを選ぶだけで、ファイルは読むだけです。逆も可能です。ツールの「NewPipe用プレイリスト」で、NewPipe のバックアップのコピーに自分のプレイリストを追加できます。</string>
+    <string name="whats_new_26_browser_title">Desktop と Docker：ブラウザでログイン</string>
+    <string name="whats_new_26_browser_body">キーなしの Apple Music、自分のアカウントの SoundCloud、そして Amazon Music が、本物のブラウザを通して Desktop と Docker でも使えるようになりました。非公式のプレビューで、試したのは架空のページだけです。Docker と Linux の Amazon Music は、最初に注意書きを表示し、同意した場合だけ動きます。</string>
 </resources>

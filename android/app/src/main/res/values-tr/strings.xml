@@ -5630,4 +5630,20 @@
     <string name="to_fix_clear">Aramayı ve filtreleri temizle</string>
     <string name="security_lock_no_screenshots">Bu açıkken Trackhop\'un ekran görüntüsü de alınamaz: bu Android sürümü sayfaları yalnızca böyle gizler.</string>
     <string name="tools_make_not_listed">%1$s kabul etti ama listelemiyor</string>
+    <string name="whats_new_26_swapped_title">Servis şarkını değiştirirse</string>
+    <string name="whats_new_26_swapped_body">Bir servis, şarkının yerine başka bir sürüm koyabilir ya da şarkıyı çıkarabilir ve hiçbir şey söylemez. Trackhop haftada bir bakıp haber verebilir: iki sürüm yan yana ve servis seninkini hâlâ tutuyorsa “Benimkini geri koy”. Ad, süre ve kod aynı kalırsa değişikliği göremez. Araçlar › Çalma listelerinden haberler bölümünden aç.</string>
+    <string name="whats_new_26_rules_title">Kendi kendini yapan listeler</string>
+    <string name="whats_new_26_rules_body">Birkaç liste tek listede, son 90 günün beğenilenleri, bazı sanatçılar ya da müstehcen parçalar olmadan bir liste: listeleri seç, ne çıktığına bak, kaydet. Ya da kendi kurallarını yaz: sanatçı, yıl, tür, eklenme tarihi. Bir hizmete gönder, bir senkronizasyon onu güncel tutsun. Birleştirirken de olur: “Güncel tut”u işaretle. Araçlar › Kurallı çalma listeleri.</string>
+    <string name="whats_new_26_finder_title">Bu parça nerede?</string>
+    <string name="whats_new_26_finder_body">Bir ad yaz; her serviste hangi listelerinde olduğunu ve nerede eksik olduğunu gör. Oradan ekle ya da çıkar. Arama, Trackhop\'un zaten okuduklarına bakar, yani servislerine hiçbir şey sormaz. Araçlar bölümünde.</string>
+    <string name="whats_new_26_watch_title">Bir listeye göz kulak ol</string>
+    <string name="whats_new_26_watch_body">Seninki, bir arkadaşınki ya da bir bağlantıdan: günde en fazla bir bildirim ne geldiğini ve ne gittiğini söyler. Kendi Spotify anahtarınla yalnızca kendi listelerin okunabilir: bu Spotify\'ın kuralı. Başka servisteki bir arkadaşın için, listenin menüsündeki “Başka servis kullanan birine gönder”, şarkıları onun servisinde arayan bir bağlantı oluşturur.</string>
+    <string name="whats_new_26_time_title">Çalma listesi zaman makinesi</string>
+    <string name="whats_new_26_time_body">Bir listenin eski tarihlerde nasıl olduğu, ne geldiği, ne gittiği ve geri dönüş yolu: giden şarkıları geri koy ya da o günkü hâliyle bir kopya oluştur. Bir listeyi bir senkronizasyon, kopya ya da yedekleme okuduğunda not eder, yani şimdiden başlar. Araçlar bölümünde.</string>
+    <string name="whats_new_26_chat_title">Bir sohbet çalma listesi olur</string>
+    <string name="whats_new_26_chat_body">Telegram Desktop\'tan veya WhatsApp\'tan dışa aktarılmış bir sohbeti aç ya da bir metin yapıştır: Trackhop bulduğu şarkıları listeler, istemediklerinin işaretini kaldırır, kalanını liste olarak kaydedersin. Sohbet telefonunda okunur ve saklanmaz. Araçlar › Bir metindeki şarkılar.</string>
+    <string name="whats_new_26_telegram_title">Kendi Telegram sohbetinde müzik</string>
+    <string name="whats_new_26_telegram_body">Oraya bir şarkıyı Sanatçı - Şarkı diye yaz ya da bağlantısını veya ses dosyasını gönder, seçtiğin listeye gitsin. Bot senindir, @BotFather ile yapılır ve listelerindeki yeni şarkıları da oraya yazabilir. Telefon sohbeti, Android izin verdikçe, yaklaşık saatte bir okur. Araçlar › Telegram sohbeti.</string>
+    <string name="whats_new_26_small_title">Küçük şeyler</string>
+    <string name="whats_new_26_small_body">Düzeltilecekler\'de arama ve filtreler var. Uygulama kilidi beş dakika uzak kalınca yeniden sorar. Koel yıldızları alıyor. Arama, bir listeyi aksan işaretleri olmadan da bulur. Yedek eskisinden fazlasını saklar; büyük bir kurulumu kaydetmek ve geri getirmek daha az bellek ister.</string>
 </resources>

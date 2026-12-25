@@ -5635,4 +5635,20 @@
     <string name="to_fix_clear">Azzera ricerca e filtri</string>
     <string name="security_lock_no_screenshots">Con questa opzione non si possono fare screenshot di Trackhop: questa versione di Android nasconde le pagine solo così.</string>
     <string name="tools_make_not_listed">%1$s ha detto di sì, ma non lo elenca</string>
+    <string name="whats_new_26_swapped_title">Quando un servizio ti cambia un brano</string>
+    <string name="whats_new_26_swapped_body">Un servizio può mettere un\'altra versione al posto del tuo brano, o toglierne uno, senza dire niente. Trackhop può guardare una volta a settimana e dirtelo, con le due versioni una accanto all\'altra e “Rimetti la mia”, se il servizio ha ancora la tua. Non può vedere un cambio quando titolo, durata e codice restano uguali. Si attiva in Strumenti › Novità sulle tue playlist.</string>
+    <string name="whats_new_26_rules_title">Playlist che si fanno da sole</string>
+    <string name="whats_new_26_rules_body">Più playlist in una, i Mi piace degli ultimi 90 giorni, una playlist senza certi artisti o senza brani espliciti: scegli le liste, guarda che cosa ne esce, salva. Oppure scrivi tu le regole: artista, anno, genere, data di aggiunta. Inviala a un servizio e una sync la tiene aggiornata. Può farlo anche Unisci: spunta “Tienila aggiornata”. In Strumenti › Playlist con regole.</string>
+    <string name="whats_new_26_finder_title">Dov\'è questa canzone?</string>
+    <string name="whats_new_26_finder_body">Scrivi un titolo e vedi in quali tue playlist c\'è, su ogni servizio, e dove manca. Da lì la aggiungi o la togli. La ricerca guarda in quello che Trackhop ha già letto, quindi non chiede niente ai tuoi servizi. In Strumenti.</string>
+    <string name="whats_new_26_watch_title">Tieni d\'occhio una playlist</string>
+    <string name="whats_new_26_watch_body">Tua, di un amico o da un link: al massimo un avviso al giorno dice che cosa è arrivato e che cosa è uscito. Con la tua chiave Spotify si possono leggere solo le tue playlist: è una regola di Spotify. Per un amico su un altro servizio, “Mandala a chi usa un altro servizio”, nel menu di una playlist, crea un link che cerca i brani sul suo.</string>
+    <string name="whats_new_26_time_title">Macchina del tempo delle playlist</string>
+    <string name="whats_new_26_time_body">Com\'era una playlist nelle date passate, che cosa è arrivato e che cosa è uscito, e la via del ritorno: rimetti i brani usciti, o crea una copia com\'era. Annota una playlist quando la legge una sync, una copia o un backup, quindi parte da adesso. In Strumenti.</string>
+    <string name="whats_new_26_chat_title">Una chat diventa una playlist</string>
+    <string name="whats_new_26_chat_body">Apri una chat esportata da Telegram Desktop o da WhatsApp, o incolla un testo: Trackhop elenca i brani che trova, tu togli la spunta a quelli che non vuoi e salvi gli altri come playlist. La chat viene letta sul telefono e non viene conservata. In Strumenti › Brani da un testo.</string>
+    <string name="whats_new_26_telegram_title">Musica nella tua chat di Telegram</string>
+    <string name="whats_new_26_telegram_body">Scrivi lì un brano come Artista - Titolo, o manda il suo link o il suo file audio, e finisce nella playlist che scegli. Il bot è tuo, creato con @BotFather, e può anche scrivere lì i brani nuovi delle tue playlist. Il telefono legge la chat circa una volta all\'ora, quando Android lo permette. In Strumenti › Chat di Telegram.</string>
+    <string name="whats_new_26_small_title">Cose più piccole</string>
+    <string name="whats_new_26_small_body">Da sistemare ha una ricerca e dei filtri. Il blocco dell\'app chiede di nuovo dopo cinque minuti di assenza. Koel accetta le stelle. Una ricerca trova una playlist anche senza gli accenti. Un backup conserva più cose di prima, e una configurazione grande richiede meno memoria per salvarla e riportarla.</string>
 </resources>

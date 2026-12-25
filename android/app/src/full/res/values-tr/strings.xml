@@ -165,4 +165,8 @@
     <string name="diy_note_removals_wait">Şimdilik kaldırılmadı: %1$d. %2$s hizmetini kendiniz eklediniz, bu yüzden Trackhop onun için bir şey kaldırmadan önce sorar. Kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="diy_restore_missing">%1$s için yeniden oturum açmanız gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve zamanlamaları bunu bekler.</string>
     <string name="diy_note_left_out">Dışarıda bırakılan: %1$d. %2$s bu şarkıları sayıyor ama hangileri olduğunu söylemedi.</string>
+    <string name="whats_new_26_apps_title">Başka bir müzik uygulamasından mı geliyorsun?</string>
+    <string name="whats_new_26_apps_body">InnerTune, OuterTune, Metrolist, ViMusic, RiMusic veya NewPipe yedeği, liste dosyalarının açıldığı yerde açılır: alınacak listeleri seç, dosya yalnızca okunur. Tersi de olur: Araçlar\'daki NewPipe için çalma listeleri, seninkileri NewPipe yedeğinin bir kopyasına ekler.</string>
+    <string name="whats_new_26_browser_title">Desktop ve Docker: tarayıcıyla oturum aç</string>
+    <string name="whats_new_26_browser_body">Anahtarsız Apple Music, kendi hesabınla SoundCloud ve Amazon Music artık orada da, gerçek bir tarayıcıyla kullanılabilir. Resmî değiller ve önizleme aşamasındalar: yalnızca uydurma sayfalarda denedik. Docker\'da ve Linux\'ta Amazon Music önce bir uyarı gösterir ve yalnızca kabul edersen çalışır.</string>
 </resources>

@@ -23,6 +23,9 @@ import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.FastRewind
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.material.icons.filled.Star
@@ -143,6 +146,22 @@ object WhatsNew {
      */
     val releases: List<Release> by lazy {
         listOf(
+            // 2.6: songs a service swaps, playlists by rules, the search in every playlist, playlists kept an eye on, the time
+            // machine, songs from an exported chat and from one's own Telegram chat. All in every build; Discover Weekly is not
+            // named, since the official connection cannot read it. Other apps' backups and Desktop's sign-in are in [ownWhatsNew].
+            Release(
+                "2.6",
+                listOf(
+                    Item(Icons.Filled.SwapHoriz, JobColor.RED, R.string.whats_new_26_swapped_title, R.string.whats_new_26_swapped_body),
+                    Item(Icons.Filled.FilterList, JobColor.TEAL, R.string.whats_new_26_rules_title, R.string.whats_new_26_rules_body),
+                    Item(Icons.Filled.Search, JobColor.BLUE, R.string.whats_new_26_finder_title, R.string.whats_new_26_finder_body),
+                    Item(Icons.Filled.Visibility, JobColor.PURPLE, R.string.whats_new_26_watch_title, R.string.whats_new_26_watch_body),
+                    Item(Icons.Filled.History, JobColor.GREEN, R.string.whats_new_26_time_title, R.string.whats_new_26_time_body),
+                    Item(Icons.AutoMirrored.Filled.ManageSearch, JobColor.ORANGE, R.string.whats_new_26_chat_title, R.string.whats_new_26_chat_body),
+                    Item(Icons.AutoMirrored.Filled.Chat, JobColor.PINK, R.string.whats_new_26_telegram_title, R.string.whats_new_26_telegram_body),
+                    Item(Icons.Filled.Checklist, JobColor.BLUE, R.string.whats_new_26_small_title, R.string.whats_new_26_small_body),
+                ),
+            ),
             // 2.5: the multi sync said by what happens to its playlists, syncs that start and go on by themselves, songs found on
             // the user's own server, backups that join. All in every build.
             Release(
