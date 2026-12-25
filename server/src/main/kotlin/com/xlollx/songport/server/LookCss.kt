@@ -131,6 +131,7 @@ internal object LookCss {
 §§ button.secondary,§§ .button.secondary{background:var(--btn2-tex);color:var(--accent-2-ink);box-shadow:var(--btn2-sh)}
 §§ button.danger{background:transparent;color:var(--err);box-shadow:inset 0 0 0 1px var(--line)}
 §§ button.link{background:none;box-shadow:none;color:var(--link);border-radius:0}
+§§ .nway-choice button{background:none;box-shadow:none;color:var(--ink);border-radius:0}§§ .nway-choice button:hover{background:var(--surface-2)}
 §§ .back{background:var(--btn2-tex);color:var(--accent-2-ink);box-shadow:var(--btn2-sh);border-radius:var(--chip-r)}
 §§ .chip{background:var(--chip-tex);border:1px solid var(--chip-bd);box-shadow:var(--chip-sh);border-radius:var(--chip-r);color:var(--ink)}
 §§ .chip.on{background:var(--sel-tex);color:var(--sel-ink);box-shadow:var(--sel-sh);border-color:transparent}

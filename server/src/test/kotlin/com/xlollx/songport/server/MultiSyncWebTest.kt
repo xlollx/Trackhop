@@ -1124,4 +1124,134 @@ class MultiSyncWebTest {
         assertEquals("/?ok=Mix deleted. Its playlists stay as they are.", post("/multi/${g.id}/delete", "").location())
         assertNull(env.store.data.groups.firstOrNull())
     }
+
+    // ---- the two kinds of a new sync: one form, both ways (2.6.0)
+
+    /** A form as a browser shows it: its fields with what they hold, to fill in, and its buttons to press. */
+    private inner class Shown(val html: String) {
+        private val form = Regex("<form method=\"(?:post|get)\" action=\"/(?:multi|syncs|syncs/new)\">.*?</form>", RegexOption.DOT_MATCHES_ALL).find(html)?.value ?: throw AssertionError("no form: $html")
+        private fun attr(tag: String, name: String) = Regex(" $name=\"([^\"]*)\"").find(tag)?.groupValues?.get(1)?.replace("&amp;", "&")?.replace("&quot;", "\"")?.replace("&#39;", "'")
+        val fields: MutableList<Pair<String, String>> = Regex("<input[^>]*>|<select.*?</select>", RegexOption.DOT_MATCHES_ALL).findAll(form).mapNotNull { m ->
+            val tag = m.value; val name = attr(tag.substringBefore('>') + ">", "name") ?: return@mapNotNull null
+            if (tag.startsWith("<select")) {
+                val options = Regex("<option[^>]*>").findAll(tag).map { it.value }.toList()
+                return@mapNotNull (options.firstOrNull { " selected" in it } ?: options.firstOrNull())?.let { name to attr(it, "value").orEmpty() }
+            }
+            val ticks = Regex(" type=\"(checkbox|radio)\"").containsMatchIn(tag)
+            if (ticks && " checked" !in tag) null else name to (attr(tag, "value") ?: if (ticks) "on" else "")
+        }.toMutableList()
+        operator fun get(name: String) = fields.firstOrNull { it.first == name }?.second
+        fun all(name: String) = fields.filter { it.first == name }.map { it.second }
+        fun set(name: String, value: String): Shown { val i = fields.indexOfFirst { it.first == name }; if (i < 0) fields += name to value else fields[i] = name to value; return this }
+        fun tick(service: String): Shown { fields += "target" to service; return this }
+        private fun body(more: List<Pair<String, String>> = emptyList()) = (fields + more).joinToString("&") { enc(it.first) + "=" + enc(it.second) }
+        /** The switch's button called [text]: the page it leads to. */
+        fun to(text: String): Shown = Shown(press(text))
+        fun press(text: String): String {
+            val b = Regex("<button formaction=\"([^\"]*)\" formmethod=\"get\" formnovalidate name=\"from\" value=\"([^\"]*)\">(?:<span[^>]*>.</span> )?$text</button>").find(form) ?: throw AssertionError("no button $text: $form")
+            return this@MultiSyncWebTest.get(b.groupValues[1] + "?" + body(listOf("from" to b.groupValues[2]))).also { assertEquals(it.body(), 200, it.statusCode()) }.body()
+        }
+        fun send(to: String) = post(to, body())
+    }
+    private val classic = "Classic sync"; private val multi = "Multi sync"; private val one = "Copy from one"; private val equal = "Keep them equal"
+
+    @Test fun whatWasTypedGoesFromClassicToMultiAndBack() {
+        fa.lists["other"] = mutableListOf(fa.song(2))
+        val start = Shown(get("/syncs/new?src=fa&dst=fc").body())
+        // Enter in a field creates, as before: the form's first button is not the switch.
+        assertTrue(start.html, Regex("<form method=\"post\" action=\"/syncs\"><button class=\"sr\"").containsMatchIn(start.html))
+        start.set("srcPlaylist", "other").set("dstPlaylist", "cmix").set("name", "Trip \"&\" back").set("every", "360").set("changes", "mirror")
+        val m = start.to(multi)
+        assertTrue(m.html, m.html.contains("<b class=\"on\" aria-current=\"true\">Multi sync</b>") && m.html.contains("Copy from one</b>"))
+        assertEquals(listOf("fa", "other", "Trip \"&\" back", "360"), listOf(m["src"], m["srcPlaylist"], m["name"], m["every"]))
+        assertEquals(listOf("fc"), m.all("target"))
+        assertEquals("cmix", m["pl.fc"])
+
+        // One more that receives, then back: the first is the destination, the rest waits, and so does what only classic has.
+        val c = m.tick("fd").set("pl.fd", "dmix").to(classic)
+        assertEquals(listOf("fa", "other", "fc", "cmix", "Trip \"&\" back", "360", "mirror"), listOf("src", "srcPlaylist", "dst", "dstPlaylist", "name", "every", "changes").map { c[it] })
+        // Another destination: it takes the first one's place, and the other is still ticked.
+        val again = c.set("dst", "fb").set("dstPlaylist", "").to(multi)
+        assertEquals(listOf("fb", "fd"), again.all("target"))
+        assertEquals("dmix", again["pl.fd"])
+
+        // Among equals the source is one of them, first; and back it is the source again.
+        val e = again.to(equal)
+        assertEquals("equal", e["kind"])
+        assertEquals(listOf("fa", "fb", "fd"), e.all("target"))
+        assertEquals("other", e["pl.fa"])
+        assertEquals("two_way", e["way.fb"])
+        val back = e.to(classic)
+        assertEquals(listOf("fa", "other", "fb"), listOf(back["src"], back["srcPlaylist"], back["dst"]))
+        // The switch goes back to the kind of multi sync it was.
+        assertEquals(listOf("fa", "fb", "fd"), back.to(multi).all("target"))
+        val o = back.to(multi).to(one)
+        assertEquals("fa" to listOf("fb", "fd"), o["src"] to o.all("target"))
+        assertEquals("keep", o["way.fb"])
+
+        // Made from there, with nothing chosen twice.
+        val made = o.send("/multi").location()
+        assertTrue(made, made.contains("?ok="))
+        waitRun(group().id)
+        assertEquals("Trip \"&\" back", group().name)
+        assertEquals(setOf("fa", "fb", "fd"), ways().keys)
+        assertEquals(360, Timing.interval(members().first().down))
+    }
+
+    @Test fun aClassicSyncIsMadeAfterGoingThereAndBack() {
+        val c = Shown(get("/syncs/new?src=fa&dst=fc").body()).set("dstPlaylist", "cmix").to(multi).tick("fd").to(classic)
+        assertTrue(c.send("/syncs").location().contains("ok="))
+        val j = env.store.data.jobs.single()
+        assertEquals("fa:mix>fc:cmix", "${j.source.provider}:${j.source.playlistId}>${j.target.provider}:${j.target.playlistId}")
+        assertTrue(env.store.data.groups.isEmpty())
+    }
+
+    @Test fun servicesNobodyChoseAreNotTakenForAChoice() {
+        // The first step only shows the first of each list: the multi sync still asks where it starts.
+        val first = Shown(get("/syncs/new").body())
+        val page = first.set("src", "fd").set("dst", "fb").press(multi)
+        assertTrue(page, page.contains("class=\"nway-pick\"") && !page.contains("<form method=\"post\" action=\"/multi\""))
+        // Straight back: as it was.
+        fun link(html: String, text: String) = Regex("<a href=\"([^\"]*)\">(?:<span[^>]*>.</span> )?$text</a>").find(html)!!.groupValues[1].replace("&amp;", "&")
+        val back = Shown(get(link(page, classic)).body())
+        assertEquals("fd" to "fb", back["src"] to back["dst"])
+        assertTrue("still the first step", back.html.contains("<button>Next</button>"))
+        // A start chosen there is the source; the destination is asked for.
+        val pick = Regex("class=\"nway-pick\" href=\"([^\"]*src=fa)\"").find(page)!!.groupValues[1].replace("&amp;", "&")
+        val m = Shown(get(pick).body())
+        assertEquals(emptyList<String>(), m.all("target"))
+        assertTrue(m.to(classic).let { it["src"] == "fa" && it.html.contains("<button>Next</button>") })
+        assertTrue(m.tick("fc").to(classic).let { it["src"] == "fa" && it["dst"] == "fc" && it.html.contains("<button>Create</button>") })
+        // From that list to the other choice, too.
+        assertTrue(get(link(page, equal)).body().contains("Update each other"))
+    }
+
+    @Test fun aRefusedMultiSyncComesBackAsItWasSent() {
+        val f = Shown(get("/multi/new?src=fa").body()).set("name", "Mine").set("srcPlaylist", "mix")
+        val res = f.send("/multi").location()
+        assertTrue(res, res.contains("err=Choose at least one playlist") || res.contains("err="))
+        val again = Shown(get(f.send("/multi").headers().firstValue("Location").get()).body())
+        assertEquals(listOf("fa", "mix", "Mine"), listOf(again["src"], again["srcPlaylist"], again["name"]))
+    }
+
+    /** The places of the two ends, without a page: a destination that is no multi sync's, a start nobody writes to, a pasted link. */
+    @Test fun whatHasNoPlaceOnTheOtherSideComesBack() {
+        val writable = setOf("fa", "fb", "fc")
+        fun form(vararg f: Pair<String, String>) = NewSyncForm(f.toList())
+        fun NewSyncForm.goes(from: String, vararg more: Pair<String, String>) = NewSyncForm(fields.filter { f -> more.none { it.first == f.first } } + more + ("from" to from))
+        val kinds = NewSyncForm.Kind.entries
+        // File as the destination: nothing is ticked for it, and it is there again.
+        val file = form("src" to "fa", "srcPlaylist" to "mix", "dst" to "csv", "dstPlaylist" to "x").goes("classic").arrived(kinds[1], writable)
+        assertEquals(emptyList<String>(), file.targets)
+        assertEquals("csv" to "x", file.goes("one").arrived(kinds[0], writable).let { it["dst"] to it["dstPlaylist"] })
+        assertEquals("fb", file.goes("one", "target" to "fb").arrived(kinds[0], writable)["dst"])
+        // Someone else's start stays the start among equals, and is not one of them.
+        val chart = form("src" to "chart", "srcPlaylist" to "top", "target" to "fb", "pl.fb" to "l").goes("one-equal").arrived(kinds[2], writable)
+        assertEquals(listOf("fb"), chart.targets)
+        assertEquals("chart" to "fb", chart.goes("equal").arrived(kinds[0], writable).let { it["src"] to it["dst"] })
+        // A link belongs to its source: gone only if another one was chosen meanwhile.
+        val link = form("src" to "chart", "srcLink" to "https://music.invalid/1", "dst" to "fb").goes("classic").arrived(kinds[1], writable)
+        assertEquals("https://music.invalid/1", link.goes("one").arrived(kinds[0], writable)["srcLink"])
+        assertEquals("", link.goes("one", "src" to "fa").arrived(kinds[0], writable)["srcLink"])
+    }
 }

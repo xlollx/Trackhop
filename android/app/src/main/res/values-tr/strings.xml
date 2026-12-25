@@ -3019,8 +3019,6 @@
     <string name="plugins_source_title">GitHub’da Trackhop</string>
     <string name="plugins_source_desc">Bağlayıcı arayüzü, Trackhop’un kaynak koduyla belgelenmiştir</string>
     <string name="nway_title">Birden çok serviste</string>
-    <string name="nway_entry_title">Tek çalma listesi, birden çok serviste</string>
-    <string name="nway_entry_desc">Aynı çalma listesi 3 veya daha fazla serviste, zincirleme senkronizasyonların geri sekmeleri olmadan.</string>
     <string name="nway_exact_desc">Her zaman diğerleriyle aynı: buradaki fazladan şarkılar çıkarılır.</string>
     <string name="nway_add">Çalma listesi ekle</string>
     <string name="nway_first_title">İlk senkronizasyonda ne olur</string>
@@ -5087,7 +5085,6 @@
     <string name="nway_warn_stops">Artık yalnızca alan çalma listelerinde yaptığın değişiklikler diğerlerine ulaşmaz. Bu yüzden hiçbir şarkı çıkarılmaz.</string>
     <string name="nway_warn_removes">Sonraki senkronizasyonda yalnızca bu çalma listesinde olan şarkılar buradan çıkarılır.</string>
     <string name="nway_change_start">Senkronizasyon buradan başlar</string>
-    <string name="nway_to_classic">Bunun yerine klasik senkronizasyon yap: bir çalma listesinden diğerine</string>
     <string name="nway_first_merge_all">Şarkıları birleştirilir: %1$s</string>
     <string name="whats_new_25_equal_title">Çoklu senkronizasyon, sade haliyle</string>
     <string name="whats_new_25_equal_body">Bir çalma listesinden diğerlerine kopyala ya da hepsini aynı tut: seçim en üstte; bir çalma listesine dokunup değiştiğinde ne olacağını söylersin. Çoklu senkronizasyonların olduğu gibi kalır.</string>

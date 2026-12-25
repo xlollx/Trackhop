@@ -2954,8 +2954,6 @@
     <string name="plugins_source_title">GitHub 上的 Trackhop</string>
     <string name="plugins_source_desc">连接器接口及其说明，就在 Trackhop 的源代码中</string>
     <string name="nway_title">在多个服务上</string>
-    <string name="nway_entry_title">一个歌单，多个服务</string>
-    <string name="nway_entry_desc">同一个歌单在 3 个或更多服务上保持一致，不会像串联同步那样来回反弹。</string>
     <string name="nway_exact_desc">始终与其他歌单一致：这里多出的歌曲会被移除。</string>
     <string name="nway_add">添加歌单</string>
     <string name="nway_first_title">首次同步会发生什么</string>
@@ -4935,7 +4933,6 @@
     <string name="nway_warn_stops">现在仅接收的歌单里的改动不再同步到其他歌单。不会因此移除任何歌曲。</string>
     <string name="nway_warn_removes">下次同步时，只存在于此歌单中的歌曲会被移除。</string>
     <string name="nway_change_start">同步从这里开始</string>
-    <string name="nway_to_classic">改为普通同步：从一个歌单到另一个</string>
     <string name="nway_first_merge_all">歌曲会合并：%1$s</string>
     <string name="whats_new_25_equal_title">多目标同步，更直白</string>
     <string name="whats_new_25_equal_body">从一个歌单复制到其他歌单，或让它们全部保持一致：在顶部选择，点按某个歌单即可决定它改动后会怎样。你现有的多目标同步保持不变。</string>

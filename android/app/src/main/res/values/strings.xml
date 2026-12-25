@@ -3043,8 +3043,6 @@
     <string name="plugins_source_title">Trackhop on GitHub</string>
     <string name="plugins_source_desc">The connector interface, documented with Trackhop’s source code</string>
     <string name="nway_title">On several services</string>
-    <string name="nway_entry_title">One playlist on several services</string>
-    <string name="nway_entry_desc">The same playlist on 3 or more services, without the bounces of chained syncs.</string>
     <string name="nway_exact_desc">Always the same as the others: extra songs here are removed.</string>
     <string name="nway_add">Add a playlist</string>
     <string name="nway_first_title">What happens at the first sync</string>
@@ -5101,7 +5099,6 @@
     <string name="nway_warn_stops">What you change in the playlists that now only receive no longer reaches the others. No song is removed because of this.</string>
     <string name="nway_warn_removes">At the next sync, the songs that are only in this playlist are removed from it.</string>
     <string name="nway_change_start">The sync starts here</string>
-    <string name="nway_to_classic">Make a classic sync instead: one playlist to another</string>
     <string name="nway_first_merge_all">Their songs are merged: %1$s</string>
     <string name="whats_new_25_equal_title">Multi syncs in plain words</string>
     <string name="whats_new_25_equal_body">Copy from one playlist to the others, or keep them all equal: you choose at the top, and tap a playlist to say what happens when you change it. Your multi syncs stay as they are.</string>
