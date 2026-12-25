@@ -17,8 +17,10 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.ui.EDITOR_TWO_WAY_TAG
-import com.xlollx.songport.ui.NEW_SYNC_MULTI_TAG
-import com.xlollx.songport.ui.NWAY_SOURCE_ROW_TAG
+import com.xlollx.songport.ui.NWAY_ADD_TAG
+import com.xlollx.songport.ui.NWAY_START_TAG
+import com.xlollx.songport.ui.nwayRowTag
+import com.xlollx.songport.ui.nwayServiceTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,58 +34,49 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MultiSyncLikedFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
+
     override val preview2: Boolean = true
     override val connectedAtStart: List<String> = listOf("spotify", "deezer", "ytm")
 
     private fun label(id: String) = Providers.byId(id)!!.label(app.env)
     private fun tagged(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
     private fun tapTag(tag: String) { waitFor(tag) { tagged(tag) }; tap(compose.onAllNodes(hasTestTag(tag)).onFirst(), tag) }
-    private fun service(id: String) { waitText(s(R.string.shared_service)); click(s(R.string.shared_service)); click(label(id)) }
 
     @Test
     fun likedSongsIsTheSourceOrATargetWhereItLosesNothing() {
         FakeWorld.useLikes()
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(s(R.string.empty_syncs_title))
-        click(s(R.string.new_sync))
-        tapTag(NEW_SYNC_MULTI_TAG)
-        waitText(s(R.string.nway_editor_new))
+        newMultiSync()
 
-        // The source: YouTube Music's Liked songs is there, not offered, and says why.
-        tapTag(NWAY_SOURCE_ROW_TAG)
-        service("ytm")
-        click(s(R.string.shared_playlist))
-        waitText(s(R.string.nway_liked_target_only, label("ytm")))
-        snapshot("multi-liked-1-source-not-here")
-        // Back closes the list. Its popup belongs to the dialog, which has lost focus to it, so Espresso
-        // finds no root to press Back on: the key goes to the focused window instead.
-        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        waitGone(s(R.string.nway_liked_target_only, label("ytm")))
-        // Spotify's, first, as the classic editor lists it.
-        service("spotify")
-        click(s(R.string.shared_playlist))
-        click(s(R.string.liked_songs))
-        click(s(R.string.ok))
+        // Where it starts: YouTube Music's Liked songs is there, off, and says why.
+        tapTag(NWAY_START_TAG)
+        tapTag(nwayServiceTag("ytm"))
+        waitText(s(R.string.nway_cant_here))
+        waitText(s(R.string.role_why_likes_not_all_listed, label("ytm")))
+        snapshot("multi-liked-1-start-not-here")
+        // Back: the services again. Spotify's can.
+        clickDesc(s(R.string.nav_back))
+        nwayPick("spotify", s(R.string.liked_songs))
         waitText("♥ " + s(R.string.liked_songs))
 
-        // A target: YouTube Music's Liked songs keeps its additions, the only way it can follow.
-        click(s(R.string.nway_add_target))
-        service("ytm")
-        click(s(R.string.shared_playlist))
-        click(s(R.string.liked_songs))
+        // YouTube Music's Liked songs keeps its additions, the only way it can follow: its sheet says why of the others.
+        tapTag(NWAY_ADD_TAG)
+        nwayPick("ytm", s(R.string.liked_songs))
+        waitText(label("ytm") + " · " + s(R.string.nway_way_keep))
+        tapTag(nwayRowTag(1))
         waitText(s(R.string.nway_liked_keep_desc))
-        waitText(s(R.string.nway_liked_no_exact))
-        waitText(s(R.string.nway_liked_target_only, label("ytm")))
-        snapshot("multi-liked-2-target-ways")
-        click(s(R.string.ok))
-        waitText(label("ytm") + " · " + s(R.string.shared_mode_keep))
+        waitText(s(R.string.role_why_likes_would_go, label("ytm")))
+        waitText(s(R.string.role_why_likes_not_all_listed, label("ytm")))
+        snapshot("multi-liked-2-answers")
+        androidx.test.espresso.Espresso.pressBack()
+        waitGone(s(R.string.nway_question))
         // And a playlist.
-        click(s(R.string.nway_add_target))
-        service("deezer")
-        click(s(R.string.shared_playlist))
-        click("Workout")
-        click(s(R.string.ok))
-        waitText(label("deezer") + " · " + s(R.string.shared_mode_keep))
+        tapTag(NWAY_ADD_TAG)
+        nwayPick("deezer", "Workout")
+        waitText(label("deezer") + " · " + s(R.string.nway_way_keep))
 
         click(s(R.string.preview))
         waitText(s(R.string.nway_first_title))
@@ -95,9 +88,10 @@ class MultiSyncLikedFlowTest : FlowTest() {
         assertEquals(listOf(Triple("ytm", MusicProvider.LIKED_ID, NwayEdit.Mode.KEEP), Triple("deezer", FakeWorld.DEEZER_WORKOUT, NwayEdit.Mode.KEEP)),
             draft.targets.map { Triple(it.provider, it.playlistId, it.mode) })
         // The card names it.
-        waitText(label("spotify") + " · ♥ " + s(R.string.liked_songs), substring = true)
+        waitText(plural(R.plurals.nway_line_from, 2, 2, label("spotify") + " · ♥ " + s(R.string.liked_songs)))
+        // Its first run starts a moment after the group is there: waited for, as "nothing running" is true before it too.
+        waitFor("the songs of the group liked on YouTube Music") { FakeWorld.playlists.getValue("ytm").first { it.id == MusicProvider.LIKED_ID }.tracks.size >= 4 }
         waitFor("nothing running") { com.xlollx.songport.sync.SyncState.running.value.isEmpty() && com.xlollx.songport.sync.SyncState.batches.value.isEmpty() }
-        assertTrue("the songs of the group liked on YouTube Music", FakeWorld.playlists.getValue("ytm").first { it.id == MusicProvider.LIKED_ID }.tracks.size >= 4)
     }
 
     /** The classic editor of the one sync on Syncs, from its card's menu. */

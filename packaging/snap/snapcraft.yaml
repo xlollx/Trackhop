@@ -9,7 +9,7 @@ name: trackhop
 title: Trackhop
 summary: Keeps your playlists in sync between music services
 description: |
-  Trackhop keeps playlists in sync between Spotify, YouTube Music, TIDAL, Deezer, Apple Music,
+  Trackhop keeps playlists in sync between Spotify, YouTube Music, TIDAL, Deezer,
   Navidrome, Jellyfin, Plex and more: copy a playlist once, or keep two in step on a schedule. It
   runs in the background with an icon next to the clock and opens its pages in its own window, and
   in any browser on this computer at 127.0.0.1, port 8642. Nothing outside the computer can reach
@@ -21,6 +21,8 @@ base: core24
 grade: stable
 confinement: strict
 license: AGPL-3.0-only
+# snap.yml puts docs/store/icon512.png there. Without this line the Snap Store's page has no icon.
+icon: snap/gui/icon.png
 website: https://trackhop.org
 source-code: https://github.com/xlollx/Trackhop
 issues: https://github.com/xlollx/Trackhop/issues

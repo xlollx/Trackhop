@@ -162,9 +162,13 @@ class UpdaterTest {
         assertTrue(file.readText().contains(token))
         runCatching { assertEquals("rw-------", java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(file.toPath()))) }
 
-        // A new address with no token keeps the token; a new token replaces it.
-        assertNull(Updater.save("http://other:8080", ""))
-        assertEquals("http://other:8080", Updater.state().url)
+        // The same server at another path (or with https now) keeps the token; another server asks for it again, and nothing changes meanwhile.
+        assertNull(Updater.save("$url/behind", ""))
+        assertNull(Updater.save(url, null))
+        assertTrue(file.readText().contains(token))
+        assertEquals(UpdaterTexts.TOKEN_AGAIN, Updater.save("http://other:8080", ""))
+        assertEquals(UpdaterTexts.TOKEN_AGAIN, Updater.save(url.substringBeforeLast(':') + ":1", null))
+        assertEquals(url, Updater.state().url)
         assertTrue(file.readText().contains(token))
         assertNull(Updater.save("http://other:8080", "second" + "token"))
         assertTrue(file.readText().contains("secondtoken") && !file.readText().contains(token))
@@ -402,8 +406,12 @@ class UpdaterTest {
         assertEquals("/settings?ok=${UpdaterTexts.SAVED}#updates", saved.location())
         assertEquals("http://trackhop-updater:8080", Updater.state().url)
         assertTrue(Updater.state().tokenSet)
-        // Left empty, the token stays.
-        form(base, "action=updater&url=" + java.net.URLEncoder.encode("http://trackhop-updater:9090", "UTF-8") + "&token=")
+        // Left empty, the token stays, for its own address only: another one asks for it again, and nothing changes meanwhile.
+        fun moved(token: String) = form(base, "action=updater&url=" + java.net.URLEncoder.encode("http://trackhop-updater:9090", "UTF-8") + "&token=$token")
+        assertEquals("/settings?ok=${UpdaterTexts.SAVED}#updates", form(base, "action=updater&url=" + java.net.URLEncoder.encode("http://trackhop-updater:8080", "UTF-8") + "&token=").location())
+        assertEquals("/settings?err=${UpdaterTexts.TOKEN_AGAIN}#updates", moved("").location())
+        assertEquals("http://trackhop-updater:8080", Updater.state().url)
+        assertEquals("/settings?ok=${UpdaterTexts.SAVED}#updates", moved(token).location())
         assertEquals("http://trackhop-updater:9090", Updater.state().url)
         assertTrue(Updater.state().tokenSet)
         // A token in the address is refused, with its reason, and nothing changes.
@@ -522,8 +530,13 @@ class UpdaterTest {
         assertEquals("http://trackhop-updater:8080", put.json()["updater"]!!.jsonObject["url"]!!.jsonPrimitive.content)
         assertEquals("true", put.json()["updater"]!!.jsonObject["tokenSet"]!!.jsonPrimitive.content)
         assertFalse(put.body().contains(token))
-        // A token left out keeps the one saved; a bad body or address is a 400 and changes nothing.
-        assertEquals(200, api(base, t, "PUT", "updates/updater", """{"url":"http://other:8080"}""").statusCode())
+        // A token left out keeps the one saved for that address, and never follows to another; a bad body or address is a 400 and changes nothing.
+        assertEquals(200, api(base, t, "PUT", "updates/updater", """{"url":"http://trackhop-updater:8080"}""").statusCode())
+        val elsewhere = api(base, t, "PUT", "updates/updater", """{"url":"http://other:8080"}""")
+        assertEquals(400, elsewhere.statusCode())
+        assertTrue(elsewhere.body().contains(UpdaterTexts.TOKEN_AGAIN))
+        assertEquals("http://trackhop-updater:8080", Updater.state().url)
+        assertEquals(200, api(base, t, "PUT", "updates/updater", """{"url":"http://other:8080","token":"$token"}""").statusCode())
         assertEquals("http://other:8080", Updater.state().url)
         assertTrue(Updater.state().tokenSet)
         assertEquals(400, api(base, t, "PUT", "updates/updater", """{"url":"ftp://other"}""").statusCode())

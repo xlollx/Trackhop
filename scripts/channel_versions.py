@@ -2,14 +2,14 @@
 """
 Moves the self-hosted channels' files to a Trackhop server version.
 
-The Umbrel store, the Dokploy and CapRover templates and the Pi-Apps entry each name the version
+The Umbrel store, the Dokploy and CapRover templates, the Pi-Apps entry and the Grafana kit each name the version
 (the image tag, a version field, the .deb's version): packaging/README.md, "Self-hosted app stores".
 This rewrites those places, and only those, to the version given.
 
   python3 scripts/channel_versions.py X.Y.Z [PATH ...] [--check]
 
 PATH is a folder or a file (default: packaging/umbrel, packaging/dokploy, packaging/caprover,
-packaging/pi-apps); a clone of xlollx/umbrel-apps or an upstream file works the same. A version
+packaging/pi-apps, packaging/grafana/docker-compose.yml); a clone of xlollx/umbrel-apps or an upstream file works the same. A version
 newer than X.Y.Z is left as it is (never a step back). --check writes nothing and exits 1 when a
 file is behind. A file whose version place is not found (its format changed) is an error, exit 2:
 nothing can be said of it. Run by the Channels workflow (.github/workflows/channels.yml) after each release.
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT = ["packaging/umbrel", "packaging/dokploy", "packaging/caprover", "packaging/pi-apps"]
+DEFAULT = ["packaging/umbrel", "packaging/dokploy", "packaging/caprover", "packaging/pi-apps", "packaging/grafana/docker-compose.yml"]
 V = r"\d+\.\d+\.\d+"
 IMAGE = (re.compile(rf"((?:ghcr\.io/|docker\.io/)?xlollx/trackhop:)({V})\b"), None)
 # file name -> the places that hold the version (group 2 is the version, groups 1 and 3 stay)

@@ -120,7 +120,9 @@ class AppleMusicContractTest : ContractTest() {
             json("""{"data":[${lib(1)},${lib(2)}]}""")                      // listed there
             empty()                                                          // PUT of the first alone
             json("""{"data":[${lib(1)}]}""")                                // replaced
-            json("""{"data":[${lib(1)},${lib(2)},${lib(3, catalog = false)},${lib(1)}]}""") // the user's playlist now
+            json("""{"data":[${lib(1)},${lib(2)}]}""")                      // the user's playlist, a page short
+            json("""{"data":[${lib(1)},${lib(2)},${lib(3, catalog = false)},${lib(1)}]}""") // and now, twice the same
+            json("""{"data":[${lib(1)},${lib(2)},${lib(3, catalog = false)},${lib(1)}]}""")
             empty()                                                          // PUT without song 1
             val kept = am.removeTracksReportingKept(env, "p.X", listOf(Track("617000001", "Song 1")))
             assertEquals(emptySet<String>(), kept)
@@ -132,7 +134,7 @@ class AppleMusicContractTest : ContractTest() {
             assertCall(check, "PUT", api, "/v1/me/library/playlists/p.CHK/tracks")
             assertEquals(listOf("617000001"), check.jsonBody()["data"].arr.map { it["id"].str })
             assertCall(next(), "GET", api, "/v1/me/library/playlists/p.CHK/tracks")
-            assertCall(next(), "GET", api, "/v1/me/library/playlists/p.X/tracks")
+            repeat(3) { assertCall(next(), "GET", api, "/v1/me/library/playlists/p.X/tracks") }
             val put = next()
             assertCall(put, "PUT", api, "/v1/me/library/playlists/p.X/tracks")
             assertEquals(listOf("617000002" to "songs", "i.lib3" to "library-songs"), put.jsonBody()["data"].arr.map { it["id"].str to it["type"].str })
@@ -284,8 +286,16 @@ class AppleMusicContractTest : ContractTest() {
     }
 
     @Test fun noSubscriptionIsSaidPlainly() = runBlocking {
-        json("""{"errors":[{"id":"X","title":"Forbidden","detail":"Forbidden","status":"403","code":"40300"}]}""", 403)
-        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_subscription_needed(Apple Music,Forbidden)", e.message) }
+        val detail = "User's subscription tier does not have access to privilege: CloudLibrary"
+        json("""{"errors":[{"id":"X","title":"Bad Request","detail":"$detail","status":"400","code":"40000"}]}""", 400)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_subscription_needed(Apple Music,$detail)", e.message) }
+    }
+
+    /** Apple's 403 is about the user's token, expired or revoked: signing in again comes first, the subscription after. */
+    @Test fun aRefusedUserTokenIsNotAMissingSubscription() = runBlocking {
+        json("""{"errors":[{"id":"X","title":"Forbidden","detail":"Invalid authentication","status":"403","code":"40300"}]}""", 403)
+        try { am.playlists(env); fail() } catch (e: ProviderException) { assertEquals("apple_signin_refused(Apple Music,Invalid authentication)", e.message) }
+        assertTrue(am.isConnected(env))
     }
 
     /** Regression: a non-JSON error page ends as a clear Apple Music error, not a JSON parser crash. */

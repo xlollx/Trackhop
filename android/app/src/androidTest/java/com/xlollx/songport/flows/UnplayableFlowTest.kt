@@ -44,6 +44,8 @@ class UnplayableFlowTest : FlowTest() {
 
         click(s(R.string.unplayable_apply, 2))
         waitText(s(R.string.unplayable_confirm_title))
+        // The same two counts as the result: two replaced, none removed.
+        waitText(s(R.string.unplayable_confirm_body, 2, 0))
         // The dialog's own button (the last of the two with that label).
         val buttons = compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_apply, 2)))
         buttons[buttons.fetchSemanticsNodes().size - 1].performClick()
@@ -58,6 +60,8 @@ class UnplayableFlowTest : FlowTest() {
         waitText(s(R.string.unplayable_undone, 2), ms = 20_000)
         val back = FakeWorld.playlist("spotify", "Old Favourites")!!.tracks
         assertEquals(2, back.count { it.available == false })
+        // Where they were, not at the end.
+        assertEquals((13 until 18).map { Demo.SONGS[it].title }, back.map { it.title })
     }
 
     @Test
@@ -75,5 +79,35 @@ class UnplayableFlowTest : FlowTest() {
     fun theNotificationOpensTheToolOnTheFirstServiceThatCanTell() {
         launch(mainIntent().putExtra(MainActivity.EXTRA_TOOL, MainActivity.TOOL_UNPLAYABLE))
         waitText(s(R.string.unplayable_title, "Spotify"))
+    }
+
+    /** The service stops after the first replacement: it is said, the second waits on the page, and applied again nothing is there twice. */
+    @Test
+    fun aLimitPartWayLeavesTheRestToApplyAgain() {
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.tools_unplayable_title))
+        click(s(R.string.tools_unplayable_title))
+        waitText(s(R.string.unplayable_all_playlists))
+        click(s(R.string.unplayable_scan))
+        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
+        FakeWorld.addsLeft = 1
+        fun apply(n: Int) {
+            click(s(R.string.unplayable_apply, n))
+            waitText(s(R.string.unplayable_confirm_title))
+            val buttons = compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_apply, n)))
+            buttons[buttons.fetchSemanticsNodes().size - 1].performClick()
+        }
+        apply(2)
+        waitText(s(R.string.unplayable_done, 1, 0) + ". " + s(R.string.unplayable_to_do, 1, "Spotify: too many requests"), ms = 20_000, substring = true)
+        val titles = (13 until 18).map { Demo.SONGS[it].title }
+        FakeWorld.playlist("spotify", "Old Favourites")!!.tracks.let { now ->
+            assertEquals(titles, now.map { it.title })
+            assertEquals(1, now.count { it.available == false })
+        }
+        FakeWorld.addsLeft = Int.MAX_VALUE
+        waitText(s(R.string.unplayable_apply, 1), ms = 20_000)
+        apply(1)
+        waitFor("no unplayable entry left", 20_000) { FakeWorld.playlist("spotify", "Old Favourites")!!.tracks.none { it.available == false } }
+        waitFor("each in its place, once") { FakeWorld.playlist("spotify", "Old Favourites")!!.tracks.map { it.title } == titles }
     }
 }

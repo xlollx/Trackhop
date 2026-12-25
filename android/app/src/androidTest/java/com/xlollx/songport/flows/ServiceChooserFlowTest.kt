@@ -133,10 +133,9 @@ class ServiceChooserFlowTest : EditorConnectFlowTest() {
         // Opened for the target: what the choice is for.
         assertTrue(exists(s(R.string.chooser_for_target)))
         pickService(s(R.string.services_group_servers), "Jellyfin")
-        // Accounts takes it from there: its name, then the connector.
-        waitText(s(R.string.connector_name_label))
-        click(s(R.string.ok))
-        waitFor("Jellyfin added") { "jellyfin" in store.data.settings.connectors }
+        // Straight to its sign-in, as from Accounts' own "+": a first account is not asked for a name.
+        waitText(s(R.string.connect_title, "Jellyfin"))
+        assertFalse(exists(s(R.string.connector_name_label)))
         assertEquals(listOf("spotify", "jellyfin"), store.data.settings.connectors)
     }
 
@@ -168,11 +167,8 @@ class ServiceChooserFlowTest : EditorConnectFlowTest() {
         clickTile(s(R.string.connect))
         waitChooser()
         pickService(s(R.string.services_group_streaming), "Deezer")
-        // Accounts takes it from there: its name, the connector, then its card signs in.
-        waitText(s(R.string.connector_name_label))
-        click(s(R.string.ok))
-        waitFor("Deezer added") { "deezer" in store.data.settings.connectors }
-        click(s(R.string.connect))
+        // Straight to its sign-in: no name, no card to find in Accounts.
+        waitText(s(R.string.connect_title, "Deezer"))
         click(s(R.string.connect_continue_browser))
         waitFor("Deezer signed in") { "deezer" in FakeWorld.connected }
 

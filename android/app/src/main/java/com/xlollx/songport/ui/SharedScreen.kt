@@ -97,6 +97,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
+import com.xlollx.songport.data.PickedFolders
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
@@ -154,17 +155,6 @@ internal fun rememberFolderPicker(onPicked: (Uri, String) -> Unit) = LocalContex
             onPicked(uri, SafFolder.displayName(ctx, uri).ifBlank { uri.lastPathSegment.orEmpty() })
         }
     }
-}
-
-/**
- * Gives back the lasting access to a group's former folder once nothing in Trackhop uses it (no
- * other group, not the backup folder): Android keeps a limited number of them per app.
- */
-private fun releaseFolder(ctx: android.content.Context, ref: String) {
-    if (!ref.startsWith("content://")) return
-    val d = ctx.env.store.data
-    if (d.groups.any { it.folder == ref } || d.settings.backupFolder == ref) return
-    runCatching { ctx.contentResolver.releasePersistableUriPermission(Uri.parse(ref), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
 }
 
 /**
@@ -814,9 +804,7 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
     val names = members.associate { it.id to it.name.ifBlank { ctx.getString(R.string.shared_someone) } }
     val curator = SharedGroups.role(group, state) == SharedGroups.Role.CURATOR
     val changeFolder = rememberFolderPicker { uri, n ->
-        val before = group.folder
-        env.store.update { d -> d.copy(groups = d.groups.map { if (it.id == group.id) it.copy(folder = uri.toString(), folderName = n) else it }) }
-        releaseFolder(ctx, before)
+        PickedFolders.changing(ctx) { env.store.update { d -> d.copy(groups = d.groups.map { if (it.id == group.id) it.copy(folder = uri.toString(), folderName = n) else it }) } }
     }
 
     problem?.let {
@@ -975,7 +963,7 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
                         .onFailure { android.widget.Toast.makeText(ctx, it.userMessage(ctx), android.widget.Toast.LENGTH_LONG).show() }
                         .getOrNull() ?: return@launch
                     ids.forEach { Scheduler.cancel(ctx, it) }
-                    releaseFolder(ctx, group.folder)
+                    PickedFolders.giveBack(ctx, setOf(group.folder))
                     onLeft()
                 }
             }) { Text(stringResource(R.string.shared_leave), color = MaterialTheme.colorScheme.error) }

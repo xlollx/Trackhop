@@ -5,12 +5,12 @@ import com.xlollx.songport.model.SyncReport
 /**
  * A multi sync's runs, as its card's figures and its run history show them (as a sync's own card
  * shows its reports): its services' reports put together run by run. A "Sync now" on the group runs
- * its syncs one after the other, so the reports of one run follow each other closely; a sync seen
- * twice, or a long pause, starts the next run. A service run alone by its schedule is a run of its own.
+ * its syncs one after the other or side by side, so the reports of one run follow each other closely; a sync seen
+ * twice, or a long pause with none of them at work, starts the next run. A service run alone by its schedule is a run of its own.
  * Kotlin puro: coperto dai test.
  */
 object NwayHistory {
-    /** Longer than this between the end of one sync and the start of the next: another run. */
+    /** Longer than this between the end of the syncs so far and the start of the next: another run. */
     const val GAP_MS = 10 * 60_000L
 
     /** The group's runs, oldest first, each the reports of its syncs in the order they ran (none still running). */
@@ -19,12 +19,14 @@ object NwayHistory {
         val mine = reports.filter { it.jobId in ids && !it.partial }.sortedBy { it.startedEpoch }
         val out = ArrayList<List<SyncReport>>()
         var now = ArrayList<SyncReport>()
+        // When the last of this run's syncs ended: with several side by side, not always the last one started.
+        var end = 0L
         for (r in mine) {
-            val prev = now.lastOrNull()
-            if (prev != null && (now.any { it.jobId == r.jobId } || r.startedEpoch - (prev.startedEpoch + prev.durationMs) > GAP_MS)) {
-                out += now; now = ArrayList()
+            if (now.isNotEmpty() && (now.any { it.jobId == r.jobId } || r.startedEpoch - end > GAP_MS)) {
+                out += now; now = ArrayList(); end = 0
             }
             now += r
+            end = maxOf(end, r.startedEpoch + r.durationMs)
         }
         if (now.isNotEmpty()) out += now
         return out
@@ -54,6 +56,8 @@ object NwayHistory {
             notAdded = batch.flatMap { it.notAdded },
             rejected = batch.fold(emptyMap<String, String>()) { all, r -> all + r.rejected },
             error = failed?.error, netError = failed?.netError,
+            // Stopped whole: also when what ran before the stop went well.
+            stopped = batch.any { it.stopped },
         )
     }
 

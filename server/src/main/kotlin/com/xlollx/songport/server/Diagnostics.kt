@@ -1,7 +1,7 @@
 package com.xlollx.songport.server
 
 import com.xlollx.songport.data.PrivateData
-import com.xlollx.songport.data.Redact
+import com.xlollx.songport.data.ReportNames
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.Timing
 import java.security.MessageDigest
@@ -28,62 +28,20 @@ object Diagnostics {
         return n * when (m.groupValues[2]) { "m" -> 60_000L; "d" -> 86_400_000L; "w" -> 604_800_000L; else -> 3_600_000L }
     }
 
-    /**
-     * The names a report leaves out unless asked: each sync's (as "[sync N]", N its place in the list,
-     * so lines about the same sync still read as one), its playlists', and the tracks, artists and
-     * albums of the last runs, and on a shared server the people's user names (as "[user]": the
-     * admin's log names them). Whole words only, and never a service's own name.
-     */
+    /** The names a report leaves out unless asked ([ReportNames]), with the user names of a shared server's people: the admin's log names them. */
     class Names(env: ServerEnv) {
-        private val map = LinkedHashMap<String, String>()
-        private val needles: Redact.Needles
-
-        init {
-            val d = env.store.data
-            val services = Providers.all().flatMap { listOf(it.id, it.displayName, it.label(env)) }.map { it.lowercase() }.toSet()
-            fun add(name: String?, placeholder: String) {
-                val n = name?.trim().orEmpty()
-                if (n.length >= 3 && n.lowercase() !in services && n.lowercase() !in map) map[n.lowercase()] = placeholder
-            }
-            d.jobs.forEachIndexed { i, j -> add(j.name, "[sync ${i + 1}]") }
-            d.jobs.forEach { j -> add(j.source.playlistName, "[a playlist]"); add(j.target.playlistName, "[a playlist]") }
-            d.reports.take(50).forEach { r ->
-                add(r.jobName, "[sync]")
-                (r.unmatchedTracks + r.addedTracks + r.removedTracks + r.reviewTracks.flatMap { listOf(it.source, it.chosen) }).forEach { t ->
-                    add(t.title, "[track]"); t.artists.forEach { add(it, "[artist]") }; add(t.artistLine, "[artist]"); add(t.album, "[album]")
-                }
-            }
-            // Shared playlists and collections, with what a collection holds.
-            d.groups.forEach { add(it.name, "[a playlist]") }
-            d.collections.forEach { c -> add(c.list.name, "[a collection]") }
-            // The people of a shared server: those the log named since the start, those with a folder
-            // here, and those removed whose data is kept (<name>-<date>-<time>). Their names are short.
-            val folders = listOf(MultiUser.USERS_DIR to false, MultiUser.REMOVED_DIR to true).flatMap { (dir, stamped) ->
-                runCatching { java.io.File(env.owner, dir).list()?.map { if (stamped) it.replace(REMOVED_STAMP, "") else it } }.getOrNull().orEmpty()
-            }
-            (Log.people + folders).forEach { p ->
-                val n = p.trim().lowercase()
-                if (n.length >= 2 && n !in services && n !in map) map[n] = "[user]"
-            }
-            needles = Redact.Needles(map.map { (n, placeholder) -> Redact.Needle(n, placeholder, whole = true) })
-        }
-
-        fun hide(text: String): String =
-            SAID.fold(needles.hide(text)) { t, (said, with) -> said.replace(t) { m -> m.groupValues[1] + with } }
+        private val names = ReportNames(env, people(env))
+        fun hide(text: String): String = names.hide(text)
     }
 
     /**
-     * Names in the engine's own words that the store may not hold (any more): a playlist renamed, one
-     * taken out of a collection, the songs of an older run, a radio station.
+     * The people of a shared server: those the log named since the start, those with a folder
+     * here, and those removed whose data is kept (<name>-<date>-<time>).
      */
-    private val SAID = listOf(
-        Regex("""( is now called )"[^"\n]*"""") to "\"[a playlist]\"",
-        Regex("""((?m)^.{20,}?\[shared] [^"\n]*: )"[^"\n]*"""") to "\"[a playlist]\"",
-        Regex("""( listening to )[^\n:]+""") to "[a station]",
-        Regex("""( only in the other version on [^:\n]{1,60}: )[^\n]+""") to "[track]",
-        Regex("""()"[^"\n]{1,120} – [^"\n]{1,160}"""") to "\"[track]\"",
-        Regex("""((?:: |; ))[^:;"\n]{1,120} – [^;"\n]{1,160}(?=;|\n|$)""") to "[track]",
-    )
+    internal fun people(env: ServerEnv): List<String> =
+        Log.people.toList() + listOf(MultiUser.USERS_DIR to false, MultiUser.REMOVED_DIR to true).flatMap { (dir, stamped) ->
+            runCatching { java.io.File(env.owner, dir).list()?.map { if (stamped) it.replace(REMOVED_STAMP, "") else it } }.getOrNull().orEmpty()
+        }
 
     private val REMOVED_STAMP = Regex("""-\d{8}-\d{6}$""")
 
@@ -107,6 +65,7 @@ object Diagnostics {
         if (connectors.isEmpty()) sb.appendLine("  (none)")
         connectors.forEach { p -> sb.appendLine("  ${p.id}: ${if (runCatching { p.isConnected(env) }.getOrDefault(false)) "connected" else "no"}") }
         sb.appendLine()
+        ServerPlugins.reportLines(env).takeIf { it.isNotEmpty() }?.let { l -> sb.appendLine("Plugins:"); l.forEach { sb.appendLine("  $it") }; sb.appendLine() }
         sb.appendLine("Syncs: ${d.jobs.size}")
         d.jobs.forEach { j ->
             sb.appendLine("  ${j.name}: ${j.source.provider} -> ${j.target.provider}, ${Timing.describe(j)}, mirror=${j.mirrorRemovals}, on=${j.enabled}")

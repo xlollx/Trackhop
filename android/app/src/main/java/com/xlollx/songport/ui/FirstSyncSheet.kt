@@ -91,6 +91,13 @@ internal object FirstServices {
      */
     fun nothingYet(signedIn: Boolean, keylessAdded: Boolean, filePlaylists: Boolean, syncs: Boolean): Boolean =
         !signedIn && !keylessAdded && !filePlaylists && !syncs
+
+    /**
+     * "New sync" asks which kind (classic, several targets, Alexa) only of who has a sync already, and only where there
+     * is another kind to choose: the first sync is a classic one, whose editor leads to several targets too.
+     */
+    fun asksKind(button: Boolean, touring: Boolean, syncs: Boolean, otherKinds: () -> Boolean): Boolean =
+        button && !touring && syncs && otherKinds()
 }
 
 /**

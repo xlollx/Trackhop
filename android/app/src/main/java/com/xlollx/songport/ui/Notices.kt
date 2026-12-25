@@ -1,5 +1,9 @@
 package com.xlollx.songport.ui
 
+import android.content.Context
+import android.content.Intent
+import android.os.storage.StorageManager
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,6 +73,32 @@ internal fun NoticeBox(title: String?, text: String, error: Boolean, buttons: @C
 }
 
 /**
+ * The state could not be written (a full phone): what is on the screen is kept only until the app closes. On the Syncs
+ * tab and at the top of Settings until a write succeeds; the store tries again by itself (FileStore).
+ */
+@Composable
+fun UnsavedNotice(store: Store) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val unsaved by store.unsaved.collectAsState()
+    var busy by remember { mutableStateOf(false) }
+    if (unsaved == null) return
+    NoticeBox(title = stringResource(R.string.store_unsaved_title), text = stringResource(R.string.store_unsaved_text), error = true) {
+        Button(onClick = { freeUpSpace(ctx) }) { Text(stringResource(R.string.store_unsaved_free)) }
+        TextButton(enabled = !busy, onClick = {
+            busy = true
+            scope.launch { withContext(Dispatchers.IO) { store.flush() }; busy = false }
+        }) { Text(stringResource(R.string.net_try_again)) }
+    }
+}
+
+/** The phone's own page to free space, or its storage settings where there is none. */
+private fun freeUpSpace(ctx: Context) {
+    listOf(StorageManager.ACTION_MANAGE_STORAGE, Settings.ACTION_INTERNAL_STORAGE_SETTINGS)
+        .any { page -> runCatching { ctx.startActivity(Intent(page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess }
+}
+
+/**
  * At the top of Settings (where the notification about it opens the app): the saved syncs and
  * settings could not be read and the app started empty, with the last good copy to go back to when
  * there is one. Restoring happens only on the person's tap, after a confirmation: a sync deleted
@@ -82,6 +112,7 @@ fun StateNotices(store: Store, snackbar: SnackbarHostState) {
     val notice by store.notice.collectAsState()
     var confirm by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    UnsavedNotice(store)
     notice?.let { n ->
         val at = n.goodCopyAt?.let { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it)) }
         NoticeBox(

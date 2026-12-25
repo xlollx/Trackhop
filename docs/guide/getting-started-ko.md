@@ -32,7 +32,7 @@ Android 8.0 이상이 필요합니다.
 
 개인 서버(Navidrome/Subsonic, Jellyfin, Emby, Plex)는 서버 주소와 로그인 정보만 있으면 됩니다.
 **Jellyfin**에서는 **Quick Connect**로도 로그인할 수 있습니다. 서버 주소를 입력한 다음, 이미 로그인된 기기에서 코드를 승인하세요(비밀번호가 필요 없어 통합 로그인도 사용할 수 있습니다).
-**Ampache**를 Subsonic 서버로 연결할 때는 계정 비밀번호가 아닌 별도 비밀번호를 입력해야 합니다. 자세한 내용은 [문제 해결](troubleshooting#personal-servers)을 참고하세요.
+**Ampache**를 Subsonic 서버로 연결할 때는 계정 비밀번호가 아닌 별도 비밀번호를 입력해야 합니다. 자세한 내용은 [문제 해결](troubleshooting-ko#personal-servers)을 참고하세요.
 파일은 바로 사용할 수 있습니다.
 
 연결한 뒤 계정의 *⋮ → 연결 테스트*를 실행하면 로그인, 플레이리스트, 검색을 한 번에 확인할 수 있습니다.
@@ -68,7 +68,7 @@ Trackhop은 서비스 하나만으로도 유용합니다. 서비스를 하나만
 
 같은 계정에 있는 두 플레이리스트 간 동기화는 검색 없이 원본의 곡을 그대로 추가합니다. 서비스가 하나뿐이고 동기화가 몇 개 없을 때는 *아이디어* 카드가 동기화 탭에 남아 있습니다. ×를 눌러 닫을 수 있습니다.
 
-공식 연결(본인의 개발자 키)로는 Spotify가 직접 만든 플레이리스트(Discover Weekly, Release Radar, daylist)를 읽을 수 없습니다. 비어 있거나 없는 것처럼 보입니다. 오류가 아니라 Spotify의 규칙이며, 간편 경로에서는 읽을 수 있습니다. [문제 해결](troubleshooting#spotify)을 참고하세요.
+공식 연결(본인의 개발자 키)로는 Spotify가 직접 만든 플레이리스트(Discover Weekly, Release Radar, daylist)를 읽을 수 없습니다. 비어 있거나 없는 것처럼 보입니다. 오류가 아니라 Spotify의 규칙이며, 간편 경로에서는 읽을 수 있습니다. [문제 해결](troubleshooting-ko#spotify)을 참고하세요.
 
 [모든 가이드 페이지](./)
 

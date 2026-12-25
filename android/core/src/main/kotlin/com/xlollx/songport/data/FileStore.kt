@@ -293,6 +293,8 @@ data class StoreData(
     val wrapped: List<Wrapped.Saved> = emptyList(),
     /** What the two sides of a two-way pair with removals both held after its last complete run, by [FileStore.pairKey]. */
     val pairStates: Map<String, PairState> = emptyMap(),
+    /** What each sync's source counted and did not list, by job id: a removal is made only on a gap that lasts. */
+    val listingGaps: Map<String, com.xlollx.songport.sync.ListingGap> = emptyMap(),
     /** The "Missing on my server" list's memory, by entry id (see sync/Wanted): when each was first seen, and the ones ticked. */
     val wanted: Map<String, WantedMark> = emptyMap(),
     /** When that list was first worked out (0 = never yet): what it held then is not news for the webhook. */
@@ -329,6 +331,13 @@ data class StoreData(
      */
     val toFixLater: Map<String, Set<String>> = emptyMap(),
     /**
+     * Syncs a restore brought here without the plugin they need: their scheduled runs wait until it is
+     * here ([com.xlollx.songport.plugins.PluginNeeds.waits]). Stays on the device; not written while there is none.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val pluginWaits: Set<String> = emptySet(),
+    /**
      * When the saved matches to each account of a server whose ids can change were last found good
      * (see sync/LostMatches), by connector id: checked again a day later, not on every run.
      */
@@ -341,6 +350,8 @@ data class StoreData(
     val scheduleOffer: String? = null,
     /** The syncs that were offered that, by job id: each is asked once, never twice. Stays on the device too. */
     val scheduleOffered: Set<String> = emptySet(),
+    /** The syncs a quota of the day stopped, by job id, and when each goes on by itself (sync/DailyResume). Stays on the device too. */
+    val dailyResume: Map<String, com.xlollx.songport.sync.DailyResume.Plan> = emptyMap(),
     /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
     val serverKeys: Int = 0,
 ) {
@@ -384,6 +395,27 @@ data class PairState(
     val links: Map<String, String> = emptyMap(),
     /** When it was written: a track a service says was added after it is new, whatever the links say. */
     val at: Long = 0,
+    /**
+     * Tracks that only the playlist of a multi sync's member holds and that it does not pass on to the
+     * others, by their id there ([com.xlollx.songport.shared.NwayRestart]): its service never removes a
+     * song, so they may well be ones removed elsewhere. Read by 2.5.0 and up; 2.4.6 leaves it out.
+     */
+    val held: Map<String, com.xlollx.songport.sync.Named> = emptyMap(),
+    /**
+     * By side (as [a] and [b]), the tracks of [links] that Trackhop put there and no listing has shown
+     * yet: a service that answers "added" and lists the song hours later, or never. Not listed is not
+     * removed for these, until they have been listed once. A side that is not in the map is not known:
+     * the state is of a version before 2.5.0.
+     */
+    val unseen: Map<String, Set<String>> = emptyMap(),
+    /** Of a multi sync: the songs of [links] that the member's playlist counts and no longer lists. No state was written with any before 2.5.0. */
+    val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
+    /**
+     * By side, the tracks of [links] that left its playlist because its service no longer has them
+     * ([com.xlollx.songport.sync.GoneSongs]): removed by nobody, also once the service has them again,
+     * until they are back in the playlist or the user lets them go. Each with whether a run has said it.
+     */
+    val lost: Map<String, Map<String, Boolean>> = emptyMap(),
 )
 
 /**
@@ -422,9 +454,11 @@ open class FileStore(val dir: File) {
     var readLenientlyCopy: File? = null
         private set
 
-    /** Why the last write of the state failed (a full disk, a folder that went away); null once one succeeds. */
-    @Volatile var writeError: String? = null
-        private set
+    private val _unsaved = MutableStateFlow<String?>(null)
+    /** Why the last write of the state failed (a full disk, a folder that went away), for whoever shows it; null once one succeeds. */
+    val unsaved: StateFlow<String?> get() = _unsaved
+    /** [unsaved] now. */
+    val writeError: String? get() = _unsaved.value
     private val writer = Executors.newSingleThreadScheduledExecutor()
     private var pendingWrite: java.util.concurrent.ScheduledFuture<*>? = null
     private val lock = Any()
@@ -439,6 +473,14 @@ open class FileStore(val dir: File) {
     private val goodCopy = File(dir, GOOD_COPY)
     private val goodCopyOffer = File(dir, "$GOOD_COPY.offer")
     @Volatile private var goodCopyAt = 0L
+
+    /**
+     * What this start read well, until it is the last good copy: written a moment after the start
+     * ([START_COPY_DELAY_MS]), so nobody waits for it, and always before anything is written over
+     * the state ([write]). A start cut short in between leaves the state as it was read, and the
+     * next start makes the copy.
+     */
+    private var startCopy: String? = null
 
     private val _state = MutableStateFlow(load().also { Providers.configure(it.settings.extraAccounts, it.settings.connectorNames, it.settings.connectors) })
     val state: StateFlow<StoreData> get() = _state
@@ -463,6 +505,7 @@ open class FileStore(val dir: File) {
      * beside it (`store.json.before-restore`). False, and nothing changed, when the copy cannot be read or saved.
      */
     fun restoreGoodCopy(): Boolean {
+        keepStartCopy()
         val restored = runCatching { read(json.decodeFromString<StoreData>(goodCopy.readText())) }.getOrNull() ?: return false
         flush()
         runCatching { if (file.exists()) AtomicFiles.copy(file, File(file.parentFile, BEFORE_RESTORE)) }
@@ -508,7 +551,7 @@ open class FileStore(val dir: File) {
         return try {
             text = file.readText()
             // Radio and Shazam syncs from before their connectors are brought to them (sync/RadioConnectors).
-            read(json.decodeFromString<StoreData>(text)).also { keepGoodCopy(text) }
+            read(json.decodeFromString<StoreData>(text)).also { startCopy = text }
         } catch (e: Exception) {
             // Fallback, after the usual read: a newer version's state (the person went back a version)
             // read with what this one does not know left at its defaults, rather than an empty start.
@@ -534,6 +577,19 @@ open class FileStore(val dir: File) {
         }
     }
 
+    /** The time as [update] notes it; a test sets its own. */
+    var clock: () -> Long = System::currentTimeMillis
+
+    /**
+     * The syncs at a time of day that never ran and do not say since when that time counts (saved by a
+     * version that did not note it, or noted by a clock since set back) count from now. Asked by whoever starts
+     * the scheduled runs, before it looks for the ones due; nothing is written when there is none.
+     */
+    fun armTimed() {
+        val jobs = data.jobs
+        if (com.xlollx.songport.sync.Timing.armed(jobs, jobs, clock()) !== jobs) update { it.copy(jobs = it.jobs.toList()) }
+    }
+
     fun update(fn: (StoreData) -> StoreData) {
         val next: StoreData
         synchronized(lock) {
@@ -547,8 +603,10 @@ open class FileStore(val dir: File) {
             // And a radio or Shazam sync is on its connector, however it was written (a configuration
             // file, a backup, an older form of the API): sync/RadioConnectors.
             val radio = if (scheduled.jobs !== before.jobs || scheduled.settings.radioStations !== before.settings.radioStations) com.xlollx.songport.sync.RadioConnectors.normalized(scheduled) else scheduled
+            // And a sync at a time of day that never ran says since when its time counts (sync/Timing).
+            val armed = if (radio.jobs !== before.jobs) com.xlollx.songport.sync.Timing.armed(before.jobs, radio.jobs, clock()).let { if (it === radio.jobs) radio else radio.copy(jobs = it) } else radio
             // And the style keys are this version's, whatever wrote them (a backup from before Vinyl was the default): Looks.
-            next = if (radio.settings !== before.settings) Looks.normalized(radio) else radio
+            next = if (armed.settings !== before.settings) Looks.normalized(armed) else armed
             _state.value = next
             // Nothing changed (given an equal state, the flow keeps the one it had): nothing to write, as
             // when a run puts again the matches it used the same day. A write that failed is tried again.
@@ -591,10 +649,20 @@ open class FileStore(val dir: File) {
         }
     }
 
-    private fun writeNow() { write() }
+    private fun writeNow() { if (!write()) tryAgainLater() }
+
+    /** What could not be written is tried again by itself, also when nothing changes any more: the disk may have room by then. A write already waiting comes first. */
+    private fun tryAgainLater() {
+        synchronized(lock) {
+            if (writer.isShutdown || (pendingWrite?.getDelay(TimeUnit.MILLISECONDS) ?: 0) > 0) return
+            pendingWrite = writer.schedule({ writeNow() }, retryMs, TimeUnit.MILLISECONDS)
+        }
+    }
 
     /** Lets a test make the disk fail: what [commit] does then. */
-    internal var failWrites = false
+    @Volatile internal var failWrites = false
+    /** How long after a failed write the next try is; a test shortens it. */
+    internal var retryMs = RETRY_MS
     private val writeLock = Any()
 
     /**
@@ -604,19 +672,27 @@ open class FileStore(val dir: File) {
     private fun write(): Boolean = synchronized(writeLock) {
         // Closed: the file is another store's now, and nothing here is written over it.
         if (closed) return false
+        // What the start read is safe in its copy before the first write over it.
+        keepStartCopy()
         val snapshot = _state.value
         // Whole or not at all (AtomicFiles): a write cut short leaves the last state saved in place.
         try {
             if (failWrites) throw java.io.IOException("write failed")
             val text = json.encodeToString(snapshot)
             AtomicFiles.write(file, text)
-            writeError = null
+            _unsaved.value = null
             keepGoodCopy(text)
             true
         } catch (e: Exception) {
-            writeError = e.message ?: e.javaClass.simpleName
+            _unsaved.value = e.message ?: e.javaClass.simpleName
             false
         }
+    }
+
+    /** What the start read well becomes the last good copy, once. */
+    private fun keepStartCopy() = synchronized(writeLock) {
+        startCopy?.let { startCopy = null; keepGoodCopy(it) }
+        Unit
     }
 
     /** Scrive subito (es. prima che il processo venga fermato). */
@@ -627,6 +703,9 @@ open class FileStore(val dir: File) {
 
     @Volatile private var closed = false
 
+    // Here, with everything the copy needs made already.
+    private val startCopyTask = if (startCopy == null) null else writer.schedule({ keepStartCopy() }, START_COPY_DELAY_MS, TimeUnit.MILLISECONDS)
+
     /**
      * The last state to the file, then nothing more, for good: no write waiting, no thread left, and
      * whatever still changes this store afterwards (a sync winding down) changes it in memory only,
@@ -636,7 +715,7 @@ open class FileStore(val dir: File) {
      * day it stopped. The app never closes its store, nor does a server for one person.
      */
     fun close() {
-        synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null; writer.shutdown() }
+        synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null; startCopyTask?.cancel(false); writer.shutdown() }
         // Under the lock every write holds: one under way ends first, and none starts after this one.
         synchronized(writeLock) { write(); closed = true }
     }
@@ -648,9 +727,16 @@ open class FileStore(val dir: File) {
     fun upsertJob(job: SyncJob) = update { d ->
         // Turned on here: from now on this is the device that schedules it.
         val saved = if (job.enabled && job.scheduledOn != null) job.copy(scheduledOn = null) else job
-        if (d.jobs.any { it.id == saved.id }) d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it })
+        val old = d.jobs.firstOrNull { it.id == saved.id }
+        if (old != null) d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it }, listingGaps = gapsAfter(d, old, saved))
         else d.copy(jobs = d.jobs + saved)
     }
+
+    /** The gaps of [d] with [old] changed to [now]: of another source nothing is known yet, although the sync has already run. */
+    private fun gapsAfter(d: StoreData, old: SyncJob, now: SyncJob) =
+        if (sideOf(old) == sideOf(now) || (now.id !in d.listingGaps && old.lastRunEpoch == 0L)) d.listingGaps
+        else d.listingGaps + (now.id to com.xlollx.songport.sync.ListingGap(sideOf(now)))
+    private fun sideOf(job: SyncJob) = sideKey(job.source.provider, job.source.playlistId)
 
     /**
      * [change] made to the sync [id] as it is stored at this very moment, in one step: what a copy
@@ -663,7 +749,7 @@ open class FileStore(val dir: File) {
             val old = d.jobs.firstOrNull { it.id == id } ?: return@update d
             found = true
             val now = change(old).let { if (it.enabled && it.scheduledOn != null) it.copy(scheduledOn = null) else it }
-            if (now == old) d else d.copy(jobs = d.jobs.map { if (it.id == id) now else it })
+            if (now == old) d else d.copy(jobs = d.jobs.map { if (it.id == id) now else it }, listingGaps = gapsAfter(d, old, now))
         }
         return found
     }
@@ -699,11 +785,7 @@ open class FileStore(val dir: File) {
      * A sync with no other half keeps one under its own id alone: a follower of an N-way group that
      * keeps its additions (shared/Nway) remembers this way what the group gave it.
      */
-    fun pairState(job: SyncJob): PairState? {
-        val state = data.pairStates[pairKey(job.id, job.linkedJobId ?: job.id)] ?: return null
-        val sides = setOf(sideKey(job.source.provider, job.source.playlistId), sideKey(job.target.provider, job.target.playlistId))
-        return state.takeIf { sides.size == 2 && setOf(it.a, it.b) == sides }
-    }
+    fun pairState(job: SyncJob): PairState? = pairState(data, job)
 
     /** Writes the pair's common state; states of pairs that no longer exist go. */
     fun putPairState(job: SyncJob, state: PairState) {
@@ -712,6 +794,14 @@ open class FileStore(val dir: File) {
             val jobs = d.jobs.map { it.id }.toHashSet()
             d.copy(pairStates = d.pairStates.filterKeys { k -> k.split('|').all { it in jobs } } + (key to state))
         }
+    }
+
+    fun listingGap(jobId: String): com.xlollx.songport.sync.ListingGap? = data.listingGaps[jobId]
+
+    /** Writes what [jobId]'s source counted and did not list; those of syncs that no longer exist go. */
+    fun putListingGap(jobId: String, gap: com.xlollx.songport.sync.ListingGap) = update { d ->
+        val jobs = d.jobs.map { it.id }.toHashSet()
+        d.copy(listingGaps = (d.listingGaps + (jobId to gap)).filterKeys { it in jobs })
     }
 
     /** Forgets the pair's state (the option was turned off): turned on again, it starts from a new one. */
@@ -748,15 +838,22 @@ open class FileStore(val dir: File) {
         val replaced = d.reports.any { it.id == report.id }
         // A skipped run right after another skipped run of the same sync takes its place: a day of
         // hourly "unchanged" runs never pushes the runs that listed something out of the history.
-        val before = if (!replaced && report.skipped) d.reports.firstOrNull { it.jobId == report.jobId }?.takeIf { it.skipped }
+        val before = if (!replaced && report.skipped) d.reports.firstOrNull { it.jobId == report.jobId }?.takeIf { it.skipped && it.stopped == report.stopped }
             ?.let { prev -> d.reports.filter { it.id != prev.id } } ?: d.reports else d.reports
         val all = if (replaced) d.reports.map { if (it.id == report.id) report else it } else listOf(report) + before
         val reports = if (replaced) all else all.take(MAX_REPORTS)
         d.copy(
             reports = reports,
             droppedAdded = d.droppedAdded + all.drop(reports.size).filter { !it.partial }.sumOf { it.added },
-            jobs = d.jobs.map { if (it.id == report.jobId) it.copy(lastRunEpoch = report.startedEpoch, lastReportId = report.id) else it },
-        )
+            jobs = d.jobs.map { if (it.id == report.jobId) it.copy(
+                lastRunEpoch = report.startedEpoch,
+                // Stopped before its turn: that turn has passed, and what its last real run left still stands.
+                lastReportId = if (report.stopped) it.lastReportId else report.id,
+            ) else it },
+            // Its first run, also one that failed: from here on it is no sync of before 2.5.0, which has no such line ([com.xlollx.songport.sync.ListingGap]).
+            listingGaps = d.jobs.firstOrNull { it.id == report.jobId && it.lastRunEpoch == 0L && it.id !in d.listingGaps }
+                ?.let { d.listingGaps + (it.id to com.xlollx.songport.sync.ListingGap(sideOf(it))) } ?: d.listingGaps,
+        ).let { n -> n.copy(dailyResume = com.xlollx.songport.sync.DailyResume.after(n, report)) }
     }
 
     fun report(id: String): SyncReport? = data.reports.firstOrNull { it.id == id }
@@ -766,7 +863,7 @@ open class FileStore(val dir: File) {
         val next = d.copy(reports = d.reports.map { if (it.id == id) fn(it) else it })
         val after = next.reports.firstOrNull { it.id == id }
         // A one-off transfer whose review is done (nothing left to review) goes: its report stays in the log.
-        if (before != null && after != null && com.xlollx.songport.sync.OneOffs.reviewed(before, after) && next.jobs.any { it.id == after.jobId && it.oneOff }) withoutJob(next, after.jobId)
+        if (before != null && after != null && com.xlollx.songport.sync.OneOffs.reviewed(before, after) && !after.unfinished && next.jobs.any { it.id == after.jobId && it.oneOff }) withoutJob(next, after.jobId)
         else next
     }
 
@@ -828,6 +925,22 @@ open class FileStore(val dir: File) {
             // Un abbinamento trovato (o scelto a mano) cancella il ricordo della ricerca fallita.
             d.copy(matchCache = cache, autoMatches = autos, matchUsed = used, missCache = d.missCache - entries.keys)
         }
+    }
+
+    /** A match and a choice kept for a song under another key: [auto] as [StoreData.autoMatches] has it there. */
+    class TakenOver(val track: String?, val auto: String?, val decision: com.xlollx.songport.sync.ReviewDecision?)
+
+    /** Matches and choices of the same songs under other keys, now kept under these too, each what it was: the user's, or found by the engine. */
+    fun takeOver(entries: Map<String, TakenOver>, now: Long = System.currentTimeMillis()) = update { d ->
+        val matches = entries.mapNotNull { (k, e) -> e.track?.let { k to it } }.toMap()
+        val merged = d.matchCache + matches
+        val (cache, used) = leastUsedOut(merged, markedUsed(d.matchUsed, matches.keys, day(now)))
+        val autos = d.autoMatches - matches.keys + entries.mapNotNull { (k, e) -> e.auto?.takeIf { e.track != null }?.let { k to it } }
+        d.copy(
+            matchCache = cache, matchUsed = used, autoMatches = if (cache !== merged) autos.filterKeys { it in cache } else autos,
+            missCache = d.missCache - matches.keys,
+            reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(d.reviewDecisions + entries.mapNotNull { (k, e) -> e.decision?.let { k to it } }),
+        )
     }
 
     /**
@@ -918,6 +1031,13 @@ open class FileStore(val dir: File) {
             if (m.size > MAX_CACHE) m = m.entries.drop(m.size - MAX_CACHE).associate { it.key to it.value }
             d.copy(presentUnlisted = m)
         }
+    }
+
+    /** [playlistId] lists [trackIds] now: gone from there later, they were removed, and may be added again. */
+    fun shownListed(dstProvider: String, playlistId: String, trackIds: Collection<String>) {
+        if (data.presentUnlisted.isEmpty()) return
+        val shown = trackIds.mapNotNullTo(HashSet()) { id -> presentKey(dstProvider, playlistId, id).takeIf { it in data.presentUnlisted } }
+        if (shown.isNotEmpty()) update { d -> d.copy(presentUnlisted = d.presentUnlisted - shown) }
     }
 
     /**
@@ -1014,10 +1134,14 @@ open class FileStore(val dir: File) {
         const val BEFORE_RESTORE = "store.json.before-restore"
         /** How often at most the last good copy is renewed after a save (a start always renews it). */
         internal var GOOD_COPY_EVERY_MS = 60 * 60_000L
+        /** How long after a start the state it read is copied: past the first screen. */
+        internal var START_COPY_DELAY_MS = 3_000L
         private const val MAX_DAMAGED = 3
         /** How long a track a service said it holds, though unlisted, counts as present without asking again. */
         private const val PRESENT_TTL_MS = 30L * 24 * 3_600_000
         private const val WRITE_DELAY_MS = 500L
+        /** A state that could not be written is tried again after this long. */
+        private const val RETRY_MS = 30_000L
         /** The bound of the misses and of the other memories of tracks (not of the matches: [MAX_MATCHES]). */
         private const val MAX_CACHE = 20_000
         /**
@@ -1103,13 +1227,22 @@ open class FileStore(val dir: File) {
             d.copy(
                 jobs = d.jobs.filter { it.id != id }, removalConfirmations = d.removalConfirmations - id, shrinkConfirmations = d.shrinkConfirmations - id,
                 pairStates = d.pairStates.filterKeys { id !in it.split('|') },
+                listingGaps = d.listingGaps - id,
                 // Handed over: the card goes, the sync stays on the server (deleted there on its page).
                 handedOver = d.handedOver - id,
                 serverPairs = d.serverPairs - id,
                 // The offer to schedule it goes with it, open or answered.
                 scheduleOffer = d.scheduleOffer?.takeIf { r -> d.reports.firstOrNull { it.id == r }?.jobId != id },
                 scheduleOffered = d.scheduleOffered - id,
+                dailyResume = d.dailyResume - id,
             )
+
+        /** [FileStore.pairState] in [d]. */
+        fun pairState(d: StoreData, job: SyncJob): PairState? {
+            val state = d.pairStates[pairKey(job.id, job.linkedJobId ?: job.id)] ?: return null
+            val sides = setOf(sideKey(job.source.provider, job.source.playlistId), sideKey(job.target.provider, job.target.playlistId))
+            return state.takeIf { sides.size == 2 && setOf(it.a, it.b) == sides }
+        }
 
         /** Key of [StoreData.pairStates]: the two halves' ids, the same whichever half asks. */
         fun pairKey(jobId: String, otherId: String) = listOf(jobId, otherId).sorted().joinToString("|")

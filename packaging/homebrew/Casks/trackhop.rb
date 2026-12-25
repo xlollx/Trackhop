@@ -1,3 +1,5 @@
+# A template: the version and the checksum here stay old. The current ones are in 
+# https://github.com/xlollx/homebrew-tap (its own workflow updates them).
 cask "trackhop" do
   arch arm: "arm64", intel: "x64"
 

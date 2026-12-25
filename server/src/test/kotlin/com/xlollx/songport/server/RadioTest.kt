@@ -129,6 +129,38 @@ class RadioTest {
         assertEquals("songs still arriving after the stop", then, CsvCodec.parse(heard.readText()).size)
     }
 
+    /** Turned off while it listens (it was adding the wrong songs): no last run, and nothing more is noted. */
+    @Test fun aRadioSyncTurnedOffWhileItListensDoesNotRunAgain() {
+        startStation(listOf("Band A - Song One"))
+        val job = radioJob("http://127.0.0.1:${station.address.port}/stream")
+        val runner = Runner(env)
+        runner.radio.tick(LocalDateTime.now())
+        waitFor("the first run") { env.store.job(job.id)!!.lastRunEpoch > 0 && !runner.isRunning(job.id) }
+        val ran = env.store.job(job.id)!!
+        env.store.upsertJob(ran.copy(enabled = false))
+        runner.radio.tick(LocalDateTime.now())
+        assertFalse(runner.radio.isListening(job.id))
+        Thread.sleep(1_500)
+        assertFalse(runner.isRunning(job.id))
+        assertEquals("it ran after being turned off", ran.lastReportId, env.store.job(job.id)!!.lastReportId)
+    }
+
+    /** The window's end, with the sync still on, has its last run. */
+    @Test fun aRadioSyncRunsOnceMoreWhenItsWindowCloses() {
+        startStation(listOf("Band A - Song One"))
+        val job = radioJob("http://127.0.0.1:${station.address.port}/stream")
+        val runner = Runner(env)
+        runner.radio.tick(LocalDateTime.now())
+        waitFor("the first run") { env.store.job(job.id)!!.lastRunEpoch > 0 && !runner.isRunning(job.id) }
+        val ran = env.store.job(job.id)!!
+        val now = LocalDateTime.now()
+        // A window that is not now: from two hours ago to one hour ago (over midnight too).
+        env.store.upsertJob(ran.copy(radio = ran.radio!!.copy(startMinute = (now.hour * 60 + 1440 - 120) % 1440, endMinute = (now.hour * 60 + 1440 - 60) % 1440)))
+        runner.radio.tick(now)
+        assertFalse(runner.radio.isListening(job.id))
+        waitFor("the last run") { env.store.job(job.id)!!.lastReportId != ran.lastReportId }
+    }
+
     @Test fun aStreamWithoutTitlesSaysSo() {
         startStation(listOf("Band A - Song One"), icy = false)
         val job = radioJob("http://127.0.0.1:${station.address.port}/stream")

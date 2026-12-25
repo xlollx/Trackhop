@@ -27,7 +27,7 @@ Trackhop ย้ายเพลย์ลิสต์และเพลงที�
 3. **หนึ่งเพลย์ลิสต์:** *Syncs → New sync* เลือกต้นทางเป็น *YouTube Music* และเพลย์ลิสต์ (หรือ *Liked songs*)
    เลือกปลายทางเป็น *Spotify* และ *create a new playlist* **หลายเพลย์ลิสต์พร้อมกัน:** *Tools → Transfer many
    playlists*
-   ตัวเลือกนี้อยู่ในแอป Android ส่วนใน Desktop และ Docker ให้เปิดบริการใน *Playlists* ทำเครื่องหมายเพลย์ลิสต์ที่ต้องการ เลือก Spotify ใน *Copy the ticked playlists to* แล้วกด *Copy*
+   ตัวเลือกนี้อยู่ในแอป Android ส่วนใน Desktop และ Docker ให้เปิดบริการใน *Playlists* ทำเครื่องหมายเพลย์ลิสต์ที่ต้องการ เลือก Spotify ใน *Copy the ticked playlists to* หากต้องการให้ซิงก์ต่อไป ให้เลือก *Keep them in sync (daily)* ด้วย แล้วกด *Copy* การคัดลอกจะเริ่มทันทีโดยไม่มีตัวอย่าง
    เพลงที่ถูกใจ อัลบั้ม และศิลปิน: สร้าง *New sync* แยกกันทีละอย่าง เมื่อใช้คีย์ Google ของคุณเอง Trackhop จะอ่านได้เฉพาะเพลย์ลิสต์และเพลงที่ถูกใจ
    *Transfer many playlists* จะใช้ซิงก์ที่เพลย์ลิสต์มีอยู่แล้วระหว่างสองบริการนี้ ส่วน *New sync* จะสร้างซิงก์ใหม่อีกอัน
 4. ดู **Preview** แล้วเริ่มซิงก์ จากนั้นตรวจสอบ **review** เพื่อหารายการที่ Spotify ไม่มี

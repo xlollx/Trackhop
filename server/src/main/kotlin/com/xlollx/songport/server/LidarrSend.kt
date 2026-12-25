@@ -449,6 +449,10 @@ object LidarrSend {
     private const val POSITIVE_TTL = 180L * 24 * 3_600_000
     private const val NEGATIVE_TTL = 30L * 24 * 3_600_000
     private const val MAX_CACHE = 20_000
+    /** What is kept of a full memory, the newest answers: room for the next ones before it is full again. */
+    private const val KEEP_CACHE = 15_000
+    /** New answers are written this many at a time (one a second at most): the file is written whole, and can be some MB. */
+    private const val WRITE_EVERY = 25
 
     /** Spotify's routes (its API, its web sign-in, the Bridge), as a sync names its source (provider id, maybe "@2"). */
     private val SPOTIFY = setOf("spotify", "spotify_web", "spotify_bridge")
@@ -541,7 +545,34 @@ object LidarrSend {
         put("secondaryTypes", buildJsonArray { group.secondaryTypes.forEach { add(JsonPrimitive(it)) } })
     }
 
-    private fun readCached(cache: KeyValues, key: String, now: Long): Cached? {
+    /** MusicBrainz's answers as one [plan] reads and adds to them: the new ones reach the disk in groups ([flush]). */
+    private class PlanCache(private val env: Env) {
+        private val kv = env.keyValues(CACHE)
+        private val fresh = LinkedHashMap<String, String>()
+
+        operator fun get(key: String): String? = fresh[key] ?: kv[key]
+
+        operator fun set(key: String, value: String) {
+            fresh[key] = value
+            if (fresh.size >= WRITE_EVERY) flush()
+        }
+
+        /** Not written (a full disk): the log says it, and those songs are looked up again another time. */
+        fun flush() {
+            if (fresh.isEmpty()) return
+            runCatching {
+                (kv as? JsonKeyValues)?.update { trimmed(it + fresh) } ?: fresh.forEach { (k, v) -> kv[k] = v }
+            }.onFailure { env.log("lidarr", "MusicBrainz's answers could not be saved: ${it.message ?: it.javaClass.simpleName}") }
+            fresh.clear()
+        }
+    }
+
+    /** [all], or its [KEEP_CACHE] newest answers when they are more than [MAX_CACHE]. */
+    private fun trimmed(all: Map<String, String>): Map<String, String> = if (all.size <= MAX_CACHE) all else
+        all.entries.map { e -> e to (runCatching { parseJson(e.value)["at"].long }.getOrNull() ?: 0L) }
+            .sortedByDescending { it.second }.take(KEEP_CACHE).associate { it.first.key to it.first.value }
+
+    private fun readCached(cache: PlanCache, key: String, now: Long): Cached? {
         val saved = cache[key] ?: return null
         val json = runCatching { parseJson(saved) }.getOrNull() ?: return null
         val at = json["at"].long ?: return null
@@ -552,8 +583,7 @@ object LidarrSend {
         return Cached(artist, candidates)
     }
 
-    private fun writeCached(cache: KeyValues, key: String, at: Long, match: SongPlan?) {
-        if (cache.size >= MAX_CACHE) cache.clear()
+    private fun writeCached(cache: PlanCache, key: String, at: Long, match: SongPlan?) {
         cache[key] = buildJsonObject {
             put("at", at)
             if (match != null) {
@@ -575,37 +605,42 @@ object LidarrSend {
         now: () -> Long = { System.currentTimeMillis() },
         lookup: suspend (Wanted.Want) -> List<Recording> = MusicBrainzReleaseLookup()::lookup,
     ): Plan {
-        val cache = env.keyValues(CACHE)
+        val cache = PlanCache(env)
         val until = now() + budgetMs.coerceAtLeast(0)
         val songs = ArrayList<SongPlan>()
         val unmatched = ArrayList<Wanted.Want>()
         val deferred = ArrayList<Wanted.Want>()
         val errors = ArrayList<Issue>()
         var failures = 0
-        for (want in wants) {
-            val key = cacheKey(want)
-            val cached = readCached(cache, key, now())
-            if (cached != null) {
-                if (cached.candidates.isEmpty() || cached.artist == null) unmatched += want
-                else songs += SongPlan(want, cached.artist, cached.candidates)
-                continue
+        try {
+            for (want in wants) {
+                val key = cacheKey(want)
+                val cached = readCached(cache, key, now())
+                if (cached != null) {
+                    if (cached.candidates.isEmpty() || cached.artist == null) unmatched += want
+                    else songs += SongPlan(want, cached.artist, cached.candidates)
+                    continue
+                }
+                if (failures >= MAX_FAILURES || now() >= until) {
+                    deferred += want
+                    continue
+                }
+                try {
+                    val match = chooseRelease(want, lookup(want))
+                    failures = 0
+                    writeCached(cache, key, now(), match)
+                    if (match == null) unmatched += want else songs += match
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failures++
+                    deferred += want
+                    errors += Issue(want.toString(), e.message ?: Texts.t("web_lidarr_mb_failed"))
+                }
             }
-            if (failures >= MAX_FAILURES || now() >= until) {
-                deferred += want
-                continue
-            }
-            try {
-                val match = chooseRelease(want, lookup(want))
-                failures = 0
-                writeCached(cache, key, now(), match)
-                if (match == null) unmatched += want else songs += match
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                failures++
-                deferred += want
-                errors += Issue(want.toString(), e.message ?: Texts.t("web_lidarr_mb_failed"))
-            }
+        } finally {
+            // Stopped half way too: what was found is not looked up again.
+            cache.flush()
         }
         if (deferred.isNotEmpty()) {
             errors += Issue("musicbrainz", Texts.t("web_lidarr_not_looked_up", deferred.size))

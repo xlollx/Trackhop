@@ -71,8 +71,8 @@ sincronización: por el código de la grabación (ISRC) cuando el servicio lo da
 directo, de karaoke y aceleradas quedan al final cuando la original no lo era.
 
 En Desktop y Docker, que están en inglés, la herramienta se llama *Unplayable tracks* y el botón es *Scan*. Las opciones son
-*Replace with* (sustituir), *Remove it* (quitar) y *Leave it* (dejar), y puede que una ya esté marcada: mira cada canción antes de pulsar
-*Apply to*.
+*Replace with* (sustituir), *Remove it* (quitar) y *Leave it* (dejar). Una sustituta segura ya está marcada; si no la hay, lo está
+*Leave it*. *Apply to* muestra primero qué canciones se sustituyen y cuáles se quitan, y nada cambia hasta que confirmas.
 
 ## Qué puede ver en cada servicio
 
@@ -81,11 +81,11 @@ En Desktop y Docker, que están en inglés, la herramienta se llama *Unplayable 
 | Spotify | Las canciones que no puedes reproducir, también entre las que te gustan | Con tu propia clave de Spotify muestra además el motivo (país, plan, filtro de explícitas) y la edición que Spotify ya reproduce en su lugar. El inicio de sesión sin clave solo dice que no suena |
 | YouTube Music | Las entradas en gris | En la app de Android: la de GitHub o F-Droid, o la de las tiendas con [Trackhop Bridge](google-play-version), que es gratis |
 | YouTube Music con tu propia clave de Google | Los vídeos privados y eliminados, no entre las canciones que te gustan | YouTube ya no dice cómo se llamaban, así que casi nunca hay nada que buscar: puedes quitarlos |
-| TIDAL | Las canciones que ya no están disponibles, también entre las que te gustan | La sustituta va al final de la playlist |
+| TIDAL | Las canciones que ya no están disponibles, también entre las que te gustan | La sustituta ocupa el lugar de la entrada antigua |
 | Apple Music | Las canciones de las playlists de tu biblioteca | Solo Android. Con el inicio de sesión con el Apple ID, la canción en gris se sustituye; con un token de desarrollador se añade la que suena y la gris se queda |
 | Deezer | Las canciones que ya no están disponibles | Solo con una app de desarrollador de Deezer que ya tengas. El inicio de sesión normal de Deezer no puede comprobarlo |
 
-En una playlist de Spotify, YouTube Music o Deezer, la sustituta ocupa el lugar de la entrada antigua. Con una clave de Google, en TIDAL y en
+En una playlist de Spotify, YouTube Music, TIDAL o Deezer, la sustituta ocupa el lugar de la entrada antigua. Con una clave de Google y en
 Apple Music va al final. En las canciones que te gustan, la sustituta es simplemente un «me gusta» nuevo.
 
 ## Lo que Trackhop no hace
@@ -95,8 +95,8 @@ Apple Music va al final. En las canciones que te gustan, la sustituta es simplem
 - **No puede comprobar** Amazon Music, Qobuz ni un servidor propio como Navidrome, Jellyfin y Plex: ahí no tiene forma de preguntar qué
   canciones ya no suenan.
 - Mira **tus propias playlists**, no las de otras personas que sigues.
-- **Deshacer la última corrección** devuelve las entradas quitadas y saca las sustitutas, pero las antiguas pueden acabar al final de la
-  playlist, no en su sitio de antes.
+- **Deshacer la última corrección** devuelve las entradas quitadas y saca las sustitutas, pero con una clave de Google y en Apple Music las
+  antiguas van al final de la playlist, no a su sitio de antes.
 
 ## Recibir un aviso cuando pase
 

@@ -20,6 +20,9 @@ import com.xlollx.songport.ytmbridge.pending
 object BuiltIn {
     const val available = true
 
+    /** Connectors in a Gradle module of their own ([ConnectorModule]), which only this build depends on. */
+    fun ownConnectors(): List<Providers.Factory> = listOf(com.xlollx.songport.yandex.YandexModule()).connectors()
+
     /** The web connectors' own HTTP clients join the app's connections log. */
     fun onAppStart(ctx: Context, interceptor: okhttp3.Interceptor) {
         val app = ctx.applicationContext
@@ -46,6 +49,9 @@ object BuiltIn {
      */
     fun setlistSite(ctx: Context, artist: String?, link: String? = null): Pair<String, Intent>? =
         ctx.getString(com.xlollx.songport.R.string.setlists_browse) to com.xlollx.songport.ui.SetlistSiteActivity.intent(ctx, artist, link)
+
+    /** The app is in the background with nothing to do: the web players' hidden pages no call needs are closed. */
+    fun releaseIdle() = BridgeCore.releaseIdle()
 
     fun call(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle =
         BridgeCore.call(ctx.applicationContext, method, arg, extras)

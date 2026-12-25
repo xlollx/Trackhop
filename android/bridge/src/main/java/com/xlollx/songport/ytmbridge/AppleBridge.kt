@@ -231,6 +231,7 @@ object AppleBridge {
     /** Storefront of the signed-in account (it, de, us...), fetched once. */
     fun storefront(ctx: Context, slot: String = Slots.PRIMARY): String? {
         val session = session(slot)
+        val turn = session.turn.now
         session.get(ctx, "storefront")?.let { return it }
         val user = userToken(session.cookies(ctx)) ?: return null
         val req = Request.Builder().url("$AMP/v1/me/storefront")
@@ -244,7 +245,7 @@ object AppleBridge {
         http.newCall(req).execute().use { resp ->
             val j = parseJson(resp.body?.string() ?: "") as? JsonObject ?: return null
             val sf = j["data"][0]["id"].str ?: return null
-            session.put(ctx, "storefront", sf)
+            session.turn.during(turn) { session.put(ctx, "storefront", sf) }
             return sf
         }
     }

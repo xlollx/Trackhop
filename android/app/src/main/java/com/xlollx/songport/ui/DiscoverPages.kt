@@ -127,35 +127,36 @@ import java.util.Locale
  */
 internal object LibraryReader {
     private const val KEEP_MS = 15 * 60_000L
-    private val shelves = HashMap<String, Pair<Long, HopbackLibrary.Shelf>>()
-    /** Each list read, by connector and list id. */
-    private val lists = HashMap<Pair<String, String>, Pair<Long, List<Track>>>()
+    private val shelves = KeptReads<HopbackLibrary.Shelf>(KEEP_MS)
+    /** Each list read, by connector, account and list id. */
+    private val lists = KeptReads<List<Track>>(KEEP_MS)
+
+    /** [connector] was signed out: nothing of that account is shown again, nor kept. */
+    fun forget(connector: String) { shelves.forget(connector); lists.forget(connector) }
+
+    /** What nobody may use any more leaves the memory. */
+    fun dropOld() { shelves.dropOld(); lists.dropOld() }
+
+    /** Who is signed in now, off the main thread (another process may have to answer); null when the service does not say. */
+    private suspend fun account(ctx: Context, p: MusicProvider): String? = withContext(Dispatchers.IO) { runCatching { p.accountName(ctx.env) }.getOrNull() }
 
     /** The connected music services (not the scrobblers, not files). */
     fun services(ctx: Context): List<MusicProvider> =
         Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING })
 
-    private fun fresh(at: Long) = System.currentTimeMillis() - at < KEEP_MS
-
     /** What [p] offers a Hopback: its liked songs and the playlists the user made there ([HopbackLibrary.shelf]). */
-    suspend fun shelf(ctx: Context, p: MusicProvider): HopbackLibrary.Shelf {
-        synchronized(shelves) { shelves[p.id]?.takeIf { fresh(it.first) }?.let { return it.second } }
-        val got = HopbackLibrary.shelf(ctx.env, p)
-        synchronized(shelves) { shelves[p.id] = System.currentTimeMillis() to got }
-        return got
-    }
+    suspend fun shelf(ctx: Context, p: MusicProvider): HopbackLibrary.Shelf =
+        shelves.get(p.id, account(ctx, p), "") { HopbackLibrary.shelf(ctx.env, p) }
 
     /**
      * The songs of [p]'s lists that [pick] reads (all of them when null: liked songs and every playlist made,
      * at most [HopbackLibrary.MAX_PLAYLISTS]). [onProgress] gets (lists read, lists to read). A list that cannot
      * be read is counted ([HopbackLibrary.Read.unread]); asking again reads only those, the others are kept.
      */
-    suspend fun read(ctx: Context, p: MusicProvider, pick: Wrapped.LibraryPick? = null, onProgress: (Int, Int) -> Unit = { _, _ -> }): HopbackLibrary.Read =
-        HopbackLibrary.read(HopbackLibrary.toRead(shelf(ctx, p), pick), onProgress) { pl ->
-            val key = p.id to pl.id
-            synchronized(lists) { lists[key]?.takeIf { fresh(it.first) }?.second }
-                ?: p.tracks(ctx, pl.id).also { got -> synchronized(lists) { lists[key] = System.currentTimeMillis() to got } }
-        }
+    suspend fun read(ctx: Context, p: MusicProvider, pick: Wrapped.LibraryPick? = null, onProgress: (Int, Int) -> Unit = { _, _ -> }): HopbackLibrary.Read {
+        val who = account(ctx, p)
+        return HopbackLibrary.read(HopbackLibrary.toRead(shelf(ctx, p), pick), onProgress) { pl -> lists.get(p.id, who, pl.id) { p.tracks(ctx, pl.id) } }
+    }
 }
 
 /** Some lists could not be read, so their songs are missing from what is shown; [onRetry] reads them again. */

@@ -60,7 +60,7 @@ internal object ServiceChooser {
                         put("service", m.serviceId); put("name", m.displayName)
                         put("route", m.route?.name?.lowercase()?.let { JsonPrimitive(it) } ?: JsonNull)
                         put("canWrite", m.canWrite)
-                        put("unofficial", m is CookieConnector)
+                        put("unofficial", m is CookieConnector || m.unofficial)
                         put("add", addValue(m)?.let { JsonPrimitive(it) } ?: JsonNull)
                     }
                 }))
@@ -147,7 +147,7 @@ private fun Web.row(f: ServiceCatalog.Family, searching: Boolean): String {
             m.route?.let { env.text(if (it == MusicProvider.Route.EASY) "route_easy" else "route_official") }
         }.joinToString(" · ").ifEmpty { if (!f.lead.canWrite) env.text("read_only") else "" }
     }
-    val unofficial = if (f.members.all { it is CookieConnector }) """ <span class="badge">unofficial</span>""" else ""
+    val unofficial = if (f.members.all { it is CookieConnector || it.unofficial }) """ <span class="badge">unofficial</span>""" else ""
     val tag = f.tag?.let { """ <span class="badge">${h(it)}</span>""" }.orEmpty()
     val name = h(f.name)
     val href = "/connectors/add?service=${q(f.lead.id)}"
@@ -159,16 +159,17 @@ private fun Web.row(f: ServiceCatalog.Family, searching: Boolean): String {
 private fun Web.routesPage(f: ServiceCatalog.Family): String {
     val sb = StringBuilder("""<p><a href="/connectors/add">‹ ${h(env.text("connector_pick_title"))}</a></p>""")
     if (f.members.size > 1) sb.append("""<p class="muted">${h(env.text("connector_pick_hint"))}</p>""")
-    f.members.sortedBy { if (it.route == MusicProvider.Route.EASY) 0 else 1 }.forEach { m ->
+    val notHere = { m: MusicProvider -> m.serviceId == SpotifyWebServerProvider.SERVICE && !SpotifyWebServerProvider.worksHere }
+    f.members.sortedBy { if (it.route == MusicProvider.Route.EASY && !notHere(it)) 0 else 1 }.forEach { m ->
         val title = m.route?.let { env.text(if (it == MusicProvider.Route.EASY) "route_easy" else "route_official") } ?: m.displayName
-        val badges = (if (m is CookieConnector) """ <span class="badge">unofficial</span>""" else "") +
+        val badges = (if (m is CookieConnector || m.unofficial) """ <span class="badge">unofficial</span>""" else "") +
             (if (m.experimental) """ <span class="badge">experimental</span>""" else if (m.alpha) """ <span class="alpha">experimental</span>""" else if (m.beta) """ <span class="badge">preview</span>""" else "") +
             (if (!m.canWrite) """ <span class="badge">${h(env.text("read_only"))}</span>""" else "")
         sb.append("""<div class="card"><div class="who">${Html.logo(m.serviceId, m.brandColor, m.displayName, 40)}<div><b>${h(title)}</b>$badges""")
         m.routeNoteName?.let { sb.append("""<br><span class="muted">${h(env.text(it))}</span>""") }
         sb.append("</div></div>")
         // Spotify (web) cannot get its token here for now: said before it is added.
-        if (m.serviceId == SpotifyWebServerProvider.SERVICE) sb.append("""<p class="err">${h(env.text(SpotifyWebServerProvider.UNAVAILABLE))}</p>""")
+        if (notHere(m)) sb.append("""<p class="err">${h(env.text(SpotifyWebServerProvider.UNAVAILABLE))}</p>""")
         val value = ServiceChooser.addValue(m)
         if (value == null) {
             val added = Providers.connectors().first { it.serviceId == m.serviceId }

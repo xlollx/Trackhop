@@ -42,6 +42,7 @@ internal object UpdaterTexts {
     val URL_BAD get() = t("url_bad")
     val URL_USERINFO get() = t("url_userinfo")
     val TOKEN_MISSING get() = t("token_missing")
+    val TOKEN_AGAIN get() = t("token_again")
     val TOKEN_LONG get() = t("token_long")
     val TOKEN_BAD get() = t("token_bad")
     val SAVED get() = t("saved")
@@ -196,7 +197,7 @@ internal fun Web.apiUpdater(ex: HttpExchange, method: String, rest: List<String>
 /** Their lines in the API's description (ApiDocs). */
 internal val UPDATER_CALLS: List<ApiDocs.Call> = listOf(
     ApiDocs.Call("GET", "/updates", "Updates", "Whether a new version is out and how to install it (admin only): version, docker (this server runs in Docker), check (the twice-a-day check is on), checkedAt, latest and url (null when there is none), updatedBy (a store that updates Trackhop), and updater: url, whether a token is set (the token is never given back), ready (one click can update) and askedAt (when the updater last took a request)."),
-    ApiDocs.Call("PUT", "/updates/updater", "Updates", "Set the updater you run beside Trackhop (Docker only, admin only): its address and the token it was started with. A token left out keeps the one saved. Answers as GET /updates.", body = "{\"url\": \"http://trackhop-updater:8080\", \"token\"?}"),
+    ApiDocs.Call("PUT", "/updates/updater", "Updates", "Set the updater you run beside Trackhop (Docker only, admin only): its address and the token it was started with. A token left out keeps the one saved, for the same address only: another address wants the token again (400). Answers as GET /updates.", body = "{\"url\": \"http://trackhop-updater:8080\", \"token\"?}"),
     ApiDocs.Call("DELETE", "/updates/updater", "Updates", "Forget the updater's address and token (admin only). Answers as GET /updates."),
     ApiDocs.Call("POST", "/updates/now", "Updates", "Ask the updater to update Trackhop now (Docker only, admin only): answered 202 as soon as the updater has taken it, and Trackhop restarts in a moment. 409 when this is not Docker, no updater is set up or it is busy; 502 when the updater cannot be reached, refuses the token or has no update call; 504 when it does not answer in time."),
 )

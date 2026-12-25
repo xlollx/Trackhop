@@ -10,6 +10,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.ui.ALEXA_CREATE_TAG
 import com.xlollx.songport.ui.ALEXA_NAME_TAG
 import com.xlollx.songport.ui.ALEXA_NEXT_TAG
@@ -32,6 +34,9 @@ class AlexaShortcutFlowTest : FlowTest() {
 
     @Before fun aMetalMixWithAnEmoji() {
         FakeWorld.playlists.getValue("ytm").first().name = "🎸 Metal Mix"
+        // A sync already there: "New sync" asks which kind, Alexa among them, from the second one on.
+        val had = SyncJob("had", "Already here", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("ytm", null, "Road Trip"))
+        instr.runOnMainSync { store.update { it.copy(jobs = listOf(had)) }; store.flush() }
     }
 
     private fun field(label: String) = hasClickAction() and hasText(label)
@@ -64,11 +69,11 @@ class AlexaShortcutFlowTest : FlowTest() {
         tap(compose.onAllNodes(hasTestTag(ALEXA_NEXT_TAG)).onFirst(), "Preview")
         waitNode("the phrase", hasTestTag(ALEXA_PHRASE_TAG) and hasText(s(R.string.alexa_phrase, "Metal Mix", "Spotify"), substring = true))
         // Nothing made yet.
-        assertEquals(0, store.data.jobs.size)
+        assertEquals(listOf("had"), store.data.jobs.map { it.id })
         snapshot("alexa-shortcut")
         tap(compose.onAllNodes(hasTestTag(ALEXA_CREATE_TAG)).onFirst(), "Create")
         waitText(s(R.string.alexa_done_started, "Metal Mix"))
-        val job = store.data.jobs.single()
+        val job = store.data.jobs.single { it.id != "had" }
         assertEquals("Metal Mix", job.name)
         assertEquals("ytm", job.source.provider)
         assertEquals("spotify", job.target.provider)

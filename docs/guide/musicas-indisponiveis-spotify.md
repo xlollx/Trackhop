@@ -61,8 +61,8 @@ Para três músicas, isso basta. Numa biblioteca de anos, o demorado é encontr�
 O Trackhop pergunta ao serviço quais itens não tocam mais: nada é adivinhado pelos títulos. A cópia que toca é procurada como numa sincronização: pelo código da gravação (ISRC) quando o serviço o
 fornece, depois por título, artistas e duração. Versões ao vivo, de karaokê e aceleradas vão para o fim da lista quando a original não é uma delas.
 
-No Desktop e no Docker, que são em inglês, a ferramenta se chama *Unplayable tracks* e o botão é *Scan*. As opções são *Replace with* (substituir), *Remove it* (tirar) e *Leave it* (deixar), e
-uma delas pode já estar marcada: olhe cada música antes de clicar em *Apply to*.
+No Desktop e no Docker, que são em inglês, a ferramenta se chama *Unplayable tracks* e o botão é *Scan*. As opções são *Replace with* (substituir), *Remove it* (tirar) e *Leave it* (deixar).
+Uma substituta certeira já vem marcada; sem ela, a marcada é *Leave it*. *Apply to* mostra primeiro quais músicas são trocadas e quais são removidas, e nada muda até você confirmar.
 
 ## O que ele consegue ver em cada serviço
 
@@ -71,11 +71,11 @@ uma delas pode já estar marcada: olhe cada música antes de clicar em *Apply to
 | Spotify | Músicas que você não consegue tocar, inclusive entre as curtidas | Com uma chave sua do Spotify, mostra também o motivo (país, plano, filtro de explícitas) e a edição que o Spotify já toca no lugar. O login sem chave só diz que a música não toca |
 | YouTube Music | Itens em cinza | No app Android: o do GitHub ou do F-Droid, ou o das lojas com o [Trackhop Bridge](google-play-version), gratuito |
 | YouTube Music com uma chave sua do Google | Vídeos privados e excluídos, não entre as músicas curtidas | O YouTube não informa mais o nome deles, então quase nunca há o que procurar: você pode removê-los |
-| TIDAL | Músicas que não estão mais disponíveis, inclusive entre as curtidas | A substituta vai para o fim da playlist |
+| TIDAL | Músicas que não estão mais disponíveis, inclusive entre as curtidas | A substituta fica no lugar do item antigo |
 | Apple Music | Músicas das playlists da sua biblioteca | Só no Android. Com o login pelo ID Apple, a música em cinza é trocada; com um token de desenvolvedor, a que toca é adicionada e a em cinza fica |
 | Deezer | Músicas que não estão mais disponíveis | Só com um app de desenvolvedor do Deezer que você já tenha. O login normal do Deezer não consegue verificar |
 
-Numa playlist do Spotify, do YouTube Music ou do Deezer, a substituta fica no lugar do item antigo. Com uma chave do Google, no TIDAL e no Apple Music, ela vai para o fim. Nas músicas curtidas, a
+Numa playlist do Spotify, do YouTube Music, do TIDAL ou do Deezer, a substituta fica no lugar do item antigo. Com uma chave do Google e no Apple Music, ela vai para o fim. Nas músicas curtidas, a
 substituta é simplesmente uma nova curtida.
 
 ## O que o Trackhop não faz
@@ -83,7 +83,7 @@ substituta é simplesmente uma nova curtida.
 - Ele **não traz de volta** uma música que o serviço não tem mais, nem contorna os limites de país. Quando não existe uma versão convincente, ele avisa, e a escolha é sua.
 - Ele **não consegue verificar** o Amazon Music, o Qobuz nem um servidor próprio como Navidrome, Jellyfin e Plex: ali não há como perguntar quais músicas não tocam mais.
 - Ele olha **as suas próprias playlists**, não as de outras pessoas que você segue.
-- **Desfazer última correção** devolve os itens removidos e tira as substitutas, mas os itens antigos podem parar no fim da playlist, e não no lugar de antes.
+- **Desfazer última correção** devolve os itens removidos e tira as substitutas, mas com uma chave do Google e no Apple Music os itens antigos vão para o fim da playlist, e não para o lugar de antes.
 
 ## Ser avisado quando acontecer
 

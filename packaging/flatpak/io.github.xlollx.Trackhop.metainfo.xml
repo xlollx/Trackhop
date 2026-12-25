@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Trackhop Desktop's AppStream metadata, for Flathub and the Linux software centres
-     (packaging/flatpak, packaging/README.md). Add a <release> for each server-v version. -->
+     (packaging/flatpak, packaging/README.md). scripts/flatpak_release.py adds the <release> of each server-v version. -->
 <component type="desktop-application">
   <id>io.github.xlollx.Trackhop</id>
   <name>Trackhop</name>
@@ -95,6 +95,12 @@
   </requires>
 
   <releases>
+    <release version="2.5.0" date="2026-12-25">
+      <url type="details">https://github.com/xlollx/Trackhop/releases/tag/server-v2.5.0</url>
+    </release>
+    <release version="2.4.5" date="2026-12-19">
+      <url type="details">https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.5</url>
+    </release>
     <release version="1.1.0" date="2026-11-03">
       <url type="details">https://github.com/xlollx/Trackhop/releases/tag/server-v1.1.0</url>
       <description>

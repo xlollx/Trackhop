@@ -28,7 +28,7 @@ Trackhop 同样能完成这种转移，还能在此之后按计划**让歌单保
 ## 什么时候 TuneMyMusic 更合适
 
 - 想**通过浏览器快速转移**，且不想安装任何软件。
-- 需要使用 Trackhop 不支持的服务，例如 Yandex Music、KKBOX 或 Pandora。
+- 需要使用 Trackhop 不支持的服务，例如 KKBOX 或 Pandora。
 
 ## 什么时候 Trackhop 更合适
 

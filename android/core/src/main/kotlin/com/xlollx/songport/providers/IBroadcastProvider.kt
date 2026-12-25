@@ -175,30 +175,31 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         return Library(tracks, playlists)
     }
 
-    private suspend fun library(ctx: Env): Library {
+    /** The library kept when it was read less than [maxAge] ago, else read again: a listing wants it as it is now, a search does not. */
+    private suspend fun library(ctx: Env, maxAge: Long = CACHE_MS): Library {
         val key = ctx.dataDir.absolutePath + "|" + id
-        if (!MusicProvider.readsFresh()) cache[key]?.takeIf { System.currentTimeMillis() - it.first < CACHE_MS }?.let { return it.second }
+        if (!MusicProvider.readsFresh()) cache[key]?.takeIf { clock() - it.first < maxAge }?.let { return it.second }
         val lib = parseLibrary(call(ctx, LIBRARY, "library"))
-        cache[key] = System.currentTimeMillis() to lib
+        cache[key] = clock() to lib
         return lib
     }
 
     private fun forget(ctx: Env) { cache.remove(ctx.dataDir.absolutePath + "|" + id) }
 
     override suspend fun playlists(ctx: Env): List<Playlist> =
-        library(ctx).playlists.values.map {
+        library(ctx, LISTING_MS).playlists.values.map {
             // The ones iBroadcast makes itself (thumbs up, recently played…) can be read, not written.
             Playlist(it.id, it.name, it.trackIds.size, ownedByMe = !it.system, description = it.description, isPublic = it.publicId != null)
         }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-        val lib = library(ctx)
+        val lib = library(ctx, LISTING_MS)
         val p = lib.playlists[playlistId] ?: throw ProviderException("$displayName: playlist not found", code = 404)
         return p.trackIds.mapNotNull { lib.tracks[it] }
     }
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist =
-        library(ctx).playlists[playlistId]?.let { Playlist(it.id, it.name, it.trackIds.size, ownedByMe = !it.system, description = it.description, isPublic = it.publicId != null) }
+        library(ctx, LISTING_MS).playlists[playlistId]?.let { Playlist(it.id, it.name, it.trackIds.size, ownedByMe = !it.system, description = it.description, isPublic = it.publicId != null) }
             ?: Playlist(playlistId, playlistId)
 
     /** No search call exists: the locker's own library, by title, then the artist and the matcher decide. */
@@ -210,6 +211,9 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         if (found.isEmpty()) return emptyList()
         return Matcher.byArtist(track, found.values.toList()).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
+
+    /** Of the library already in memory: no request. */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> = library(ctx).tracks.values.filter { Matcher.isBy(names, it) }
 
     // ---- writing ----
 
@@ -262,9 +266,14 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         forget(ctx)
     }
 
+    /** The songs of a playlist that are not in the library now are not listed; the order is written with them after the others. */
+    override fun orderDropsUnlisted(current: List<Track>): Boolean = false
+
     /** `playlistorder` sets the playlist's track listing to the given order. */
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
-        call(ctx, API, "playlistorder", mapOf("playlist_id" to playlistId.toLongOrNull(), "tracks" to jsonArr(ids(ordered))))
+        val given = ordered.mapTo(HashSet()) { it.id }
+        val unlisted = library(ctx).playlists[playlistId]?.trackIds.orEmpty().filter { it !in given }.mapNotNull { it.toLongOrNull() }
+        call(ctx, API, "playlistorder", mapOf("playlist_id" to playlistId.toLongOrNull(), "tracks" to jsonArr(ids(ordered) + unlisted)))
         forget(ctx)
     }
 
@@ -283,8 +292,13 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         private const val DEVICE = "Trackhop"
         private const val USER_AGENT = "Trackhop/1.0 (+https://trackhop.org)"
         private const val CACHE_MS = 60_000L
+        /** How old a library may be for a playlist's tracks and count: a change made since the last sync is seen. */
+        private const val LISTING_MS = 15_000L
         private const val ADD_CHUNK = 200
         private val cache = ConcurrentHashMap<String, Pair<Long, Library>>()
+
+        /** For tests: the time the age of a kept library is told by. */
+        internal var clock: () -> Long = System::currentTimeMillis
 
         /** For tests: forget every kept library. */
         internal fun clearCaches() = cache.clear()

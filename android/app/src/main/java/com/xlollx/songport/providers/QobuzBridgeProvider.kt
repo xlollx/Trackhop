@@ -43,6 +43,7 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
     override val noteName = "provider_note_qobuz_web"
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     /** Another account: where the WebView keeps profiles apart and the connectors take a slot (see [WebAccounts]). */
     override val supportsMultipleAccounts: Boolean get() = WebAccounts.allowed(STATUS)
     override val statusMethod: String get() = STATUS
@@ -114,9 +115,11 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         val liked = playlistId == MusicProvider.LIKED_ID
         val id = if (liked) LIKED else playlistId
         val out = ArrayList<Track>()
+        val same = BridgePlugin.OneListing()
         var offset: Int? = 0
         while (offset != null) {
-            val a = call(ctx, "qobuz.tracks", id, BridgePlugin.pageValues(offset!!, MusicProvider.readsFresh()))
+            val a = call(ctx, "qobuz.tracks", id, BridgePlugin.pageValues(offset!!, MusicProvider.readsFresh() && !same.restarted))
+            if (same.changed(offset!!, a.int(BridgePlugin.LISTING))) { out.clear(); offset = 0; continue }
             // Each listing of the favourites says anew what Qobuz counts: nothing, from a Bridge before the count.
             if (liked && offset == 0) likedRead = countIn(ctx, a)
             out += parseJson(a.string("json") ?: "[]").arr.mapNotNull { toTrack(it) }
@@ -180,7 +183,7 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         var said = ""
         var own: String? = null
         val albums = known(ctx, EDITIONS, q, mapOf("track" to lostId), { a -> said = a.string("said").orEmpty(); own = a.string("own") }) { j -> j.arr.mapNotNull { toAlbum(it) } }
-            ?: return OtherEditions.Found(emptyList(), "the connectors cannot list editions (an older Bridge)")
+            ?: return OtherEditions.Found(emptyList(), "the connectors cannot list editions (an older plugin)")
         return OtherEditions.songs(source, albums, said, own) { id -> albumTracks(ctx, id) }
     }
 

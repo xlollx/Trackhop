@@ -1,9 +1,13 @@
 package com.xlollx.songport.server
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -35,14 +39,19 @@ object Tasks {
      * [marks]: where a run started by hand is written down while it lasts, so a restart of the server
      * can say it was interrupted ([RunMarks]); null for the ones a schedule starts again by itself.
      */
+    @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
     fun start(title: String, back: String, log: (String) -> Unit, owner: String = "", marks: RunMarks? = null, block: suspend (Task) -> String): Task {
         val now = System.currentTimeMillis()
         tasks.values.removeIf { it.done && now - it.finishedAt > KEEP_MS }
         val task = Task(UUID.randomUUID().toString(), title, back, owner)
         tasks[task.id] = task
         marks?.begin(RunMarks.TASK, task.id, title, back)
-        task.job = scope.launch {
+        // ATOMIC: a task stopped before a thread took it still goes through the finally below. Started the usual
+        // way it never ran at all, and stayed "running" for ever.
+        task.job = scope.launch(start = CoroutineStart.ATOMIC) {
             try {
+                // Stopped already: nothing of it runs.
+                ensureActive()
                 task.resultHtml = block(task)
             } catch (e: Throwable) {
                 // An Error too (out of memory): the task says it failed instead of running for ever.

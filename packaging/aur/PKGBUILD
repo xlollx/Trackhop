@@ -1,6 +1,7 @@
 # Maintainer: xlollx <72248161+xlollx@users.noreply.github.com>
 # Trackhop Desktop from its GitHub release (server-v<version>), with its own Java runtime.
-# stores.yml updates pkgver and the checksum, writes .SRCINFO and pushes to the AUR at each release.
+# stores.yml updates pkgver and the checksum, writes .SRCINFO and pushes to the AUR at each release;
+# in the Trackhop repository (packaging/aur) they are a template and stay old.
 pkgname=trackhop-bin
 pkgver=2.1.2
 pkgrel=1

@@ -74,8 +74,9 @@ Without a password, Trackhop will not let an agent in: anyone who reached the pa
 Point the tunnel (or `tailscale serve`, or Funnel) at Trackhop's own address on your computer,
 shown on **Tools › API**. Then write the public address under **Tools › API**, *Public address*.
 At that address only the agents' sign-in and `/mcp` answer: the rest of Trackhop stays on your
-computer. When an agent asks to sign in, its page shows a short code, and you allow it in
-Trackhop's own window, under **Tools › API**, *Waiting for you*.
+computer. From then on its pages open only in Trackhop's own window, or in the browser that Trackhop
+opens (*Open Trackhop* in the tray). When an agent asks to sign in, its page shows a short code: type it in Trackhop's own
+window, under **Tools › API**, *An assistant shows you a code?*, then allow the request it opens.
 
 ## Connect
 
@@ -86,8 +87,9 @@ Trackhop's own window, under **Tools › API**, *Waiting for you*.
    `https://your-server/mcp`.
 3. In the agent, add a custom connector with that address. Each agent's page says where.
 4. The agent opens Trackhop's sign-in page. Sign in as usual, then check the page:
-   - the agent's name, and the address you go back to afterwards (for example `claude.ai`). If
-     that is not the agent you were setting up, press *Cancel*;
+   - the agent's name, and the address you go back to afterwards (for example `claude.ai`; for
+     Cursor, `cursor://anysphere…`, which opens the Cursor app on your computer). If that is not
+     the agent you were setting up, press *Cancel*;
    - **What it may do**: *Read only*, *Run syncs* or *Everything*, or *Custom* to tick them one by
      one.
 5. Press *Allow*. You are sent back to the agent, and it can use Trackhop.
@@ -150,6 +152,8 @@ at that same address, so the phone or computer you use for the sign-in has to be
 - **Tools › API shows a warning about the address.** Trackhop thinks it lives at an address the
   agent cannot reach (`localhost`, or plain `http`). Fix `SONGPORT_URL` (or the *Public address* on
   Trackhop Desktop) and restart.
+- **Trackhop is under a sub-path** (`https://host/trackhop`). Some agents look for the sign-in at the
+  root of the address: [two more addresses](docker#under-a-sub-path) for your reverse proxy to send to Trackhop.
 - **The sign-in page says you cannot allow assistants.** The API is off, sign-in is turned off, the
   server has no password, or your account lacks the *API* permission. The page says which.
 - **The agent stopped working after a while.** It may have been revoked, or the API turned off.

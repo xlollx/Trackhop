@@ -361,9 +361,10 @@ class DeezerWebClient(private val host: WebHost) {
             received += data.size
             if (received >= total || ++rounds >= 50) break
         }
-        // Newest first, as the sync expects: the gateway lists them oldest first and leaves DATE_ADD out
-        // (seen 2026-11), so reversed; then by DATE_ADD when every one has it, the same second's kept reversed.
-        val favs = ids.mapNotNull { f -> f["SNG_ID"].str?.let { it to f["DATE_ADD"].num } }.asReversed()
+        // Newest first, as the sync expects: the gateway lists them oldest first, so reversed; then by the
+        // date of the like when every one has it, the same second's kept reversed. In this list the date is
+        // DATE_FAVORITE (seen 2026-11), not the DATE_ADD of a playlist's songs.
+        val favs = ids.mapNotNull { f -> f["SNG_ID"].str?.let { it to (f["DATE_FAVORITE"].num ?: f["DATE_ADD"].num) } }.asReversed()
             .let { l -> if (l.all { it.second != null }) l.sortedByDescending { it.second } else l }
         if (favs.isEmpty()) {
             if (total > 0 || r == null) unexpected("song.getFavoriteIds", r)

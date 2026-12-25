@@ -71,6 +71,20 @@ class ParityWebTest {
 
     private fun sync(id: String = "s1") = SyncJob(id, "Mine", PlaylistRef("csv", "In", "In"), PlaylistRef("csv", "Out", "Out")).also { env.store.upsertJob(it) }
 
+    @Test fun aSyncStoppedByTheDaysLimitSaysItGoesOnAndCanBeToldNotTo() {
+        sync("s1")
+        assertFalse(get("/syncs/s1").body().contains("/syncs/s1/continue"))
+        val now = System.currentTimeMillis()
+        env.store.addReport(com.xlollx.songport.model.SyncReport("r1", "s1", "Mine", now - 1000, 10, sourceCount = 250, added = 100, searchInterrupted = true,
+            dailyStop = com.xlollx.songport.model.DailyStop("youtube", now + 3_600_000)))
+        for (page in listOf("/", "/syncs/s1")) assertTrue(page, get(page).body().contains("resume_stop"))
+        assertEquals(303, post("/syncs/s1/continue", "on" to "false").statusCode())
+        assertTrue(env.store.data.dailyResume["s1"]!!.off)
+        assertTrue(get("/syncs/s1").body().let { it.contains("resume_off_line") && it.contains("resume_on") })
+        post("/syncs/s1/continue", "on" to "true")
+        assertFalse(env.store.data.dailyResume["s1"]!!.off)
+    }
+
     @Test fun aSyncsPageSetsItsMatchingAndKeepsTheOrder() {
         sync()
         val page = get("/syncs/s1").body()
@@ -96,8 +110,9 @@ class ParityWebTest {
         assertTrue(form, form.contains("synology_write_warning_title") && form.contains("name=\"synologyAck\" required"))
         assertTrue(get("/syncs/new?src=csv&dst=csv").body().let { !it.contains("synologyAck") })
         val refused = post("/syncs", "src" to "csv", "dst" to "synology", "srcPlaylist" to "In", "dstPlaylist" to "Mine", "every" to "1440")
-        assertEquals(303, refused.statusCode())
-        assertTrue(location(refused), location(refused).contains("err="))
+        // Refused with the form as it was sent, so only the box is left to tick.
+        assertEquals(400, refused.statusCode())
+        assertTrue(refused.body(), refused.body().contains("synology_write_warning_body") && refused.body().contains("""value="In" selected"""))
         assertTrue(env.store.data.jobs.isEmpty())
         // Edit: the same on a sync that writes to Synology; its changes are not saved until it is ticked.
         env.store.upsertJob(SyncJob("syn", "Old", PlaylistRef("csv", "In", "In"), PlaylistRef("synology", "pl1", "Mine")))
@@ -229,6 +244,19 @@ class ParityWebTest {
         assertTrue(location(made).startsWith("/tools/task/"))
         taskPage(location(made))
         assertTrue(File(data, "csv/Mixed.csv").isFile)
+    }
+
+    @Test fun aLongPlaylistDrawsTheSplitBySongsOnlyWhenAskedFor() {
+        env.store.updateSettings { it.copy(connectors = listOf("csv")) }
+        File(data, "csv/Long.csv").writeText("title,artist\n" + (1..500).joinToString("") { "Song $it,Band ${it % 7}\n" })
+        val plain = get("/playlists/csv/Long").body()
+        assertFalse(plain.contains("<table class=\"mk-grid\"") || plain.contains("name=\"song0\""))
+        assertTrue(plain.contains("/playlists/csv/Long?split=songs#make") && plain.contains("Show all 500"))
+        // Asked for: all of them, the card open and "Split" by "songs" already chosen.
+        val asked = get("/playlists/csv/Long?split=songs").body()
+        assertTrue(asked.contains("name=\"song499\" value=\"5\"") && asked.contains("id=\"make\" open"))
+        assertTrue(asked.contains("name=\"op\" value=\"split\" checked") && asked.contains("name=\"splitby\" value=\"songs\" checked"))
+        assertFalse(asked.contains("name=\"op\" value=\"copy\" checked"))
     }
 
     @Test fun splitByPartsWithAPreviewOnThePlaylistPage() {

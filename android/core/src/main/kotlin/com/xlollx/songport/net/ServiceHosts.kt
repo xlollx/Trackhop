@@ -27,7 +27,7 @@ object ServiceHosts {
             // Assistants, notifications, search, the project's own pages.
             "anthropic.com openai.com openrouter.ai groq.com chatgpt.com api.cloudflare.com developers.cloudflare.com discord.com " +
             "discordapp.com slack.com telegram.org pushover.net ntfy.sh matrix.org duckduckgo.com github.com githubusercontent.com " +
-            "readthedocs.io trackhop.org ko-fi.com simpleicons.org tiktok.com captcha-delivery.com androidplatform.net apache.org w3.org x.org xml.org " +
+            "readthedocs.io trackhop.org xlollx.github.io ko-fi.com simpleicons.org tiktok.com captcha-delivery.com androidplatform.net apache.org w3.org x.org xml.org " +
             // Amazon Music's sites, one per country.
             "amazon.co.uk amazon.de amazon.fr amazon.it amazon.es amazon.ca amazon.com.au amazon.co.jp amazon.com.br amazon.com.mx amazon.in " +
             "amazon.nl amazon.se amazon.pl amazon.dev a2z.com " +
@@ -38,12 +38,15 @@ object ServiceHosts {
             "schema.org claude.ai ghcr.io microsoft.com android.com"
         ).split(' ').toSet()
 
-    /** [host] (any case, with or without its final dot) is one of [DOMAINS] or a name under one. */
+    /** The domains of connectors in modules of their own, which a build without them must not name (ConnectorModule). */
+    @Volatile var added: Set<String> = emptySet()
+
+    /** [host] (any case, with or without its final dot) is one of [DOMAINS] or [added], or a name under one. */
     fun known(host: String): Boolean {
         if (host.length > 253) return false
         var h = host.lowercase().trimEnd('.')
         while (true) {
-            if (h in DOMAINS) return true
+            if (h in DOMAINS || h in added) return true
             val dot = h.indexOf('.')
             if (dot < 0) return false
             h = h.substring(dot + 1)

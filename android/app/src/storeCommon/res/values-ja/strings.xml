@@ -27,4 +27,23 @@
         <item>トークンの有効期限は最長6か月です。ログインできなくなったら、新しいトークンを生成して再度貼り付けてください。</item>
     </string-array>
     <string name="provider_note_files">ローカルファイル：任意のサービスからエクスポートしたプレイリスト（CSV、M3U、Apple Music/iTunes XML、JSON、またはテキストのリスト）をインポートし、どこへでも同期できます。</string>
+    <string name="plugins24_note_badge">ご注意</string>
+    <string name="plugins24_unchecked">プラグイン自身の説明を Trackhop は確認していません。</string>
+    <string name="onboarding_plugins_title">ウェブプラグイン</string>
+    <string name="onboarding_plugins_text">ウェブ上のソースからのプレイリスト、リンク、検索。どれも動作する前に確認します。</string>
+    <string name="soundcloud_label">SoundCloud（公開リンク）</string>
+    <string name="netease_label">NetEase Cloud Music（公開リンク）</string>
+    <string name="qqmusic_label">QQ Music（公開リンク）</string>
+    <string name="anghami_label">Anghami（公開リンク）</string>
+    <string name="jiosaavn_label">JioSaavn（公開リンク）</string>
+    <string name="gaana_label">Gaana（公開リンク）</string>
+    <string name="tunefind_label">Tunefind（ドラマ・映画・ゲームの曲）</string>
+    <string name="concerts_on_vivaticket">Vivaticket でチケット</string>
+    <string name="concerts_on_ticketone">TicketOne でチケット</string>
+    <string name="concerts_on_spotify">Spotify 経由でチケット</string>
+    <string name="concerts_sources_unofficial">Vivaticket の公演情報はサイトから読み取っています。いつでも使えなくなる可能性があります。</string>
+    <string name="concerts_sources_ticketone">TicketOne の公演情報は、この端末で裏側で開いたサイトから読み取っています。いつでも使えなくなる可能性があります。</string>
+    <string name="concerts_sources_spotify">Spotify の公演情報は、Trackhop での Spotify のログインを使ってアーティストページから読み取っています。いつでも使えなくなる可能性があります。</string>
+    <string name="howto_alexa_body">AlexaにはYouTube Musicのスキルがなく、YouTube MusicもAlexaに道を開いていません。これは両社の間の問題で、Trackhopでは変えられません。使える方法は次のとおりです。\n# おすすめ：Alexaが再生できるサービスに同じプレイリストを置く\n• AlexaはSpotifyとAmazon Music、一部の国ではApple MusicとDeezerも再生します。Echoの国によって異なり、Alexaアプリの［設定］›［ミュージックとポッドキャスト］に一覧があります。\n• Trackhopで：［同期］›［新しい同期］›［Alexaで聴く］。プレイリスト（または高評価した曲）、サービス、言いやすい名前を選びます。最初にプレビューが出ます。\n• Alexaアプリでそのサービスを一度連携し、必要ならデフォルトの音楽サービスにします。\n• あとはこう話しかけます：「アレクサ、Spotifyで&lt;名前&gt;のプレイリストを再生して」\n# 別のサービスなしで：Bluetooth\n• 「アレクサ、Bluetoothをペアリングして」と言い、スマホのBluetooth一覧でEchoを選びます。次回から：「アレクサ、スマホを接続して」\n• YouTube Musicアプリで再生します。スマホがプレーヤー、Echoがスピーカーになります。Alexaにできるのはほぼ音量の調整だけで、再生する曲はスマホで選びます。\n• 必要なら、Alexaのルーティンでペアリングの開始や音量の設定もできます。\n# 避けたほうがよいもの\nYouTubeから音声をダウンロード・抽出するツールや、YouTubeの再生のためにGoogleのログインを求めるAlexaスキルはYouTubeの規約に反し、アカウントを危険にさらすことがあります。Trackhopはこれらを使いません。</string>
+    <string name="route_note_web">サービス自身のページでブラウザーと同じようにログインします。Trackhop はパスワードを一切見ず、セッションだけをこのスマートフォンに暗号化して保存します。作成するものはありません。公式のインターフェースではないため、サイトの変更で動かなくなることがあります。</string>
 </resources>

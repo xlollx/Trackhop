@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.SongSearch
@@ -84,22 +85,27 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
     val busy = run != null && !run.finished
     androidx.compose.runtime.DisposableEffect(removalKey) { Removals.watch(removalKey, 1); onDispose { Removals.watch(removalKey, -1) } }
     val scope = rememberCoroutineScope()
+    // Likes just taken off: Amazon Music may go on listing them for some seconds, and here they are gone.
+    var unliked by remember { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(run?.finished) {
         if (run?.finished != true) return@LaunchedEffect
         val said = run.error?.let { ctx.getString(R.string.removal_not_done, run.failed, it) } ?: ctx.getString(R.string.tracks_removed, run.done)
         // Shown from the screen's scope: clearing the run restarts this effect, which would take the message with it.
         scope.launch { snackbar.showSnackbar(said) }
+        if (provider.likesArePlaylist && provider.isLikes(playlist.id)) unliked = unliked + run.gone
         Removals.clear(removalKey)
         onChanged(); version++
     }
     // Saved albums, followed artists, podcasts: "items", not tracks.
     val library = MusicProvider.isLibrary(playlist.id)
+    // The likes a service keeps as a playlist (Amazon Music): a song goes out by its heart.
+    val likes = !library && provider.isLikes(playlist.id)
     val removable = provider.canRemoveTracks && provider.canWrite
     ScreenBackHandler(onClose)
 
     LaunchedEffect(version) {
         tracks = null; error = null; selected = emptySet()
-        tracks = try { provider.tracks(ctx, playlist.id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); emptyList() }
+        tracks = try { provider.tracks(ctx, playlist.id).filter { it.id !in unliked } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); emptyList() }
     }
 
     val all = tracks.orEmpty()
@@ -111,7 +117,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
         FitDialog(
             onDismissRequest = { confirming = false },
             title = { Text(if (library) stringResource(R.string.library_remove_n, n) else pluralStringResource(R.plurals.tracks_remove_n, n, n)) },
-            text = { Text(stringResource(if (library) R.string.library_remove_confirm else R.string.tracks_remove_confirm, n, playlist.name, provider.label(ctx))) },
+            text = { Text(if (likes) stringResource(R.string.likes_remove_confirm, n, provider.label(ctx), playlist.name) else stringResource(if (library) R.string.library_remove_confirm else R.string.tracks_remove_confirm, n, playlist.name, provider.label(ctx))) },
             confirmButton = {
                 TextButton(onClick = {
                     confirming = false
@@ -127,7 +133,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             ThemedTopAppBar(
-                title = { Text(playlist.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(if (likes) "\u2665 ${playlist.name}" else playlist.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                 actions = {
                     if (busy) CircularProgressIndicator(Modifier.padding(end = 16.dp).width(20.dp))
@@ -158,6 +164,9 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                         Text(stringResource(if (allShownSelected) R.string.tracks_unselect_shown else R.string.tracks_select_shown))
                     }
                 }
+            }
+            likesNote(provider, playlist.id, playlist.name)?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
             }
             // On YouTube Music an artist followed is a channel subscribed: said before removing one.
             if (removable && playlist.id == MusicProvider.ARTISTS_ID && provider is YouTubeBridgeProvider) Text(
@@ -236,7 +245,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
  * so the share done can be shown; a playlist goes in one call, as before.
  */
 object Removals {
-    data class Run(val done: Int, val total: Int, val stepped: Boolean, val failed: Int = 0, val error: String? = null, val finished: Boolean = false)
+    data class Run(val done: Int, val total: Int, val stepped: Boolean, val failed: Int = 0, val error: String? = null, val finished: Boolean = false, /** At the end: the ids that went. */ val gone: Set<String> = emptySet())
 
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     private val watchers = java.util.concurrent.ConcurrentHashMap<String, Int>()
@@ -247,27 +256,56 @@ object Removals {
     fun clear(key: String) = state.update { it - key }
     private fun set(key: String, run: Run) = state.update { it + (key to run) }
 
+    /**
+     * [items] taken out [step] at a time with [remove], which answers the ids that stayed. Only what
+     * went is counted as removed. Once the service asks to slow down nothing more is asked of it.
+     */
+    internal suspend fun steps(items: List<Track>, step: Int, words: (Exception) -> String, stillListed: () -> String, onStep: (Run) -> Unit, remove: suspend (List<Track>) -> Set<String>): Run {
+        var done = 0; var failed = 0; var error: String? = null
+        val gone = HashSet<String>()
+        for (chunk in items.chunked(step)) {
+            var limited = false
+            try {
+                val kept = remove(chunk)
+                chunk.mapNotNullTo(gone) { t -> t.id.takeIf { it !in kept } }
+                if (kept.isNotEmpty()) { failed += chunk.count { it.id in kept }; error = stillListed() }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: com.xlollx.songport.model.RemovalsLimited) {
+                limited = true
+                val stay = e.left + e.kept
+                chunk.mapNotNullTo(gone) { t -> t.id.takeIf { it !in stay } }
+                failed += chunk.count { it.id in stay } + (items.size - done - chunk.size)
+                error = e.why
+            } catch (e: Exception) {
+                failed += chunk.size; error = words(e)
+            }
+            if (limited) break
+            done += chunk.size
+            onStep(Run(done, items.size, step < items.size, failed))
+        }
+        return Run(items.size - failed, items.size, step < items.size, failed, error, finished = true, gone = gone)
+    }
+
     fun start(app: android.content.Context, p: MusicProvider, list: Playlist, items: List<Track>) {
         val key = key(p, list.id)
         if (items.isEmpty() || state.value[key]?.finished == false) return
         // At most about fifty calls: one item each for a short list, a few each for a long one.
-        val step = if (MusicProvider.isLibrary(list.id)) maxOf(1, items.size / 50) else items.size
+        // The likes a service keeps as a playlist take one request a song: ten at a time.
+        val step = when {
+            MusicProvider.isLibrary(list.id) -> maxOf(1, items.size / 50)
+            p.isLikes(list.id) -> 10
+            else -> items.size
+        }
         set(key, Run(0, items.size, stepped = step < items.size))
         scope.launch {
-            var done = 0; var failed = 0; var error: String? = null
-            for (chunk in items.chunked(step)) {
-                try { p.removeTracks(app, list.id, chunk) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-                    failed += chunk.size; error = e.userMessage(app)
-                }
-                done += chunk.size
-                set(key, Run(done, items.size, step < items.size, failed))
+            val end = steps(items, step, { it.userMessage(app) }, { app.getString(R.string.removal_still_listed, p.label(app)) }, { set(key, it) }) { chunk ->
+                // What the service still lists after the removal was not removed (Amazon Music says it).
+                if (p.likesArePlaylist) p.removeTracksReportingKept(app.env, list.id, chunk) else { p.removeTracks(app, list.id, chunk); emptySet() }
             }
-            val end = Run(done - failed, items.size, step < items.size, failed, error, finished = true)
             if ((watchers[key] ?: 0) > 0) { set(key, end); return@launch }
             // Nobody on the screen: said once, and nothing left to show.
             clear(key)
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                val text = list.name + ": " + (error?.let { app.getString(R.string.removal_not_done, failed, it) } ?: app.getString(R.string.tracks_removed, end.done))
+                val text = list.name + ": " + (end.error?.let { app.getString(R.string.removal_not_done, end.failed, it) } ?: app.getString(R.string.tracks_removed, end.done))
                 android.widget.Toast.makeText(app, text, android.widget.Toast.LENGTH_LONG).show()
             }
         }

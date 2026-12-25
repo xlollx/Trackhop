@@ -48,6 +48,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     // My Collection › Tracks (userCollectionTracks), with the scopes the albums already need (collection.read, collection.write).
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     /** Liked tracks, moves and covers came with Trackhop 1.18: offered then ([com.xlollx.songport.Features]). */
     override fun libraryIsV2(playlistId: String, asTarget: Boolean): Boolean = playlistId == MusicProvider.LIKED_ID
     override val reorderIsV2: Boolean get() = true
@@ -311,6 +312,9 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         }
         asking?.let { included += it.await() }
         val names = artistNames(ctx, included.values.flatMap { r -> r["relationships"]["artists"]["data"].arr.mapNotNull { it["id"].str } })
+        // Listed with an id and nothing else, not even asked for again: no title to go by. Said, as the list is shorter for it.
+        val bareOnes = order.count { it.first !in included }
+        if (bareOnes > 0) ctx.log("tidal", "$bareOnes of the playlist's ${order.size} tracks came without their details: left out")
         order.mapNotNull { (tid, itemId) -> included[tid]?.let { trackFrom(it, names, itemId) } }
     }
 
@@ -663,6 +667,13 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
             api(ctx, "DELETE", "$API/playlists/$playlistId/relationships/items",
                 jsonObj("data" to jsonArr(chunk.map { mapOf("type" to "tracks", "id" to it.id, "meta" to mapOf("itemId" to it.itemId)) })))
         }
+    }
+
+    /** An entry is taken off by its own id: one listed without it cannot be, and is said to be still there. */
+    override suspend fun removeTracksReportingKept(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> {
+        removeTracks(ctx, playlistId, tracks)
+        if (MusicProvider.isLibrary(playlistId)) return emptySet()
+        return tracks.filter { it.itemId == null }.mapTo(LinkedHashSet()) { it.id }
     }
 
     // ---- listening: "My activity", the top artists of a month with their streams

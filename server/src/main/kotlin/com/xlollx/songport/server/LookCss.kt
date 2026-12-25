@@ -150,7 +150,7 @@ internal object LookCss {
 §§ .swatches input:checked+.dot,§§ .swatches input:checked+input[type=color]{outline-color:var(--ink)}
 §§ .card[style*="--ja"]{--a:var(--ja);--i:var(--ji)}
 §§ .card[style*="--ja"] .who a{color:var(--i)}
-§§[data-fill=on] .card[style*="--ja"]{--fillc:linear-gradient(color-mix(in srgb,var(--a) var(--fp),transparent),color-mix(in srgb,var(--a) var(--fp),transparent))}
+@supports (background:color-mix(in srgb,red 50%,blue)){§§[data-fill=on] .card[style*="--ja"]{--fillc:linear-gradient(color-mix(in srgb,var(--a) var(--fp),transparent),color-mix(in srgb,var(--a) var(--fp),transparent))}}
 §§[data-material=off]{--page-tex:var(--bg);--card-tex:var(--surface);--btn-tex:var(--accent);--btn2-tex:var(--accent-2);--chip-tex:var(--surface-2);--sel-tex:var(--sel-flat);--nav-on:var(--sel-flat);--nav-on-ink:var(--sel-ink);--top-tex:var(--surface);--bar:var(--surface);--flank-l:none;--flank-r:none;--track:var(--track-flat,var(--surface-2));--track-sh:0 0 0 0 transparent}
 @media (max-width:560px){§§ h1{font-size:calc(var(--ttl-size) - 6px)}§§ .top{border-radius:var(--top-r)}}
 """
@@ -159,7 +159,8 @@ internal object LookCss {
     private const val EACH = """
 §classic .card[style*="--ja"]{box-shadow:inset 3px 0 0 var(--a)}
 §satin .card[style*="--ja"]{padding-left:32px}
-§satin .card[style*="--ja"]::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:5px;border-radius:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--a) 70%,white),var(--a) 45%,color-mix(in srgb,var(--a) 82%,black));box-shadow:inset -1px 0 0 rgba(0,0,0,.15)}
+§satin .card[style*="--ja"]::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:5px;border-radius:3px;background:var(--a);box-shadow:inset -1px 0 0 rgba(0,0,0,.15)}
+@supports (background:color-mix(in srgb,red 50%,blue)){§satin .card[style*="--ja"]::before{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 70%,white),var(--a) 45%,color-mix(in srgb,var(--a) 82%,black))}}
 §vinyl .card[id^="sync-"],§vinyl .card[id^="multi-"]{padding-right:76px}
 §vinyl .card[id^="sync-"]::after,§vinyl .card[id^="multi-"]::after{content:"";position:absolute;right:16px;top:16px;width:46px;height:46px;border-radius:50%;box-shadow:var(--discEdge);
  background:conic-gradient(from 28deg,transparent 0deg,var(--discSheen) 16deg,transparent 40deg,transparent 180deg,var(--discSheen) 196deg,transparent 220deg),radial-gradient(circle,var(--paper) 0 2px,var(--a,var(--ink-3)) 2.5px 12px,var(--labelRing) 12.5px 13.5px,var(--discCol) 14px 15px,transparent 15.5px),repeating-radial-gradient(circle,var(--discCol) 0 1px,var(--grooveCol) 1px 1.6px)}
@@ -172,7 +173,8 @@ internal object LookCss {
 §§ .tools-find input[type=search]{border-radius:var(--field-r)}
 §§ .card.tool .ti{border-radius:calc(var(--chip-r) * .6)}
 §walnut .card[id^="sync-"],§walnut .card[id^="multi-"]{padding-right:44px}
-§walnut .card[id^="sync-"]::after,§walnut .card[id^="multi-"]::after{content:"";position:absolute;right:26px;top:18px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--a,var(--line)) 55%,white),var(--a,var(--line)) 60%);box-shadow:0 0 0 3px color-mix(in srgb,var(--a,var(--line)) 20%,transparent),0 0 6px color-mix(in srgb,var(--a,var(--line)) 40%,transparent)}
+§walnut .card[id^="sync-"]::after,§walnut .card[id^="multi-"]::after{content:"";position:absolute;right:26px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--a,var(--line))}
+@supports (background:color-mix(in srgb,red 50%,blue)){§walnut .card[id^="sync-"]::after,§walnut .card[id^="multi-"]::after{background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--a,var(--line)) 55%,white),var(--a,var(--line)) 60%);box-shadow:0 0 0 3px color-mix(in srgb,var(--a,var(--line)) 20%,transparent),0 0 6px color-mix(in srgb,var(--a,var(--line)) 40%,transparent)}}
 §walnut .stat{background:linear-gradient(180deg,var(--disp1),var(--disp2));box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 0 1px var(--edge2);color:var(--dispFg)}
 §walnut .stat .muted{color:var(--dispFg2)}
 §walnut .stat b{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}

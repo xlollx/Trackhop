@@ -143,14 +143,15 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
         if (plex != null && !plexToken) {
             // "Sign in with Plex" first; the pasted token is the way for those who prefer it.
             Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                PlexSignInPanel(plex, onUseToken = { plexToken = true }, onDone = onDone)
+                PlexSignInPanel(plex, onUseToken = { plexToken = true }, onDone = onDone, headers = extraHeaders, onHeaders = { extraHeaders = it })
             }
             return@Scaffold
         }
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (plex != null) androidx.compose.material3.TextButton(onClick = { plexToken = false; error = null }) { Text(stringResource(R.string.plex_signin_instead)) }
             Text(stringResource(form.hintRes), style = MaterialTheme.typography.bodyMedium)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Not a server of the user's (a pasted token): the hint above says where that one stays and goes.
+            if (!provider.unofficial) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.login_trust_server), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -189,12 +190,7 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(),
             )
-            if (offersHeaders) OutlinedTextField(
-                value = extraHeaders, onValueChange = { extraHeaders = it; error = null }, enabled = !busy, minLines = 2,
-                label = { Text(stringResource(R.string.login_headers)) }, placeholder = { Text("CF-Access-Client-Id: …") },
-                supportingText = { Text(stringResource(R.string.login_headers_hint)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii), modifier = Modifier.fillMaxWidth(),
-            )
+            if (offersHeaders) ExtraHeadersField(extraHeaders, { extraHeaders = it; error = null }, enabled = !busy)
             if (askKey) com.xlollx.songport.ui.LastFmKeyCard(lfKey, { lfKey = it; error = null }, lfSecret, { lfSecret = it; error = null }, enabled = !busy)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Button(
@@ -298,3 +294,12 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
         )
     }
 }
+
+/** The extra headers of a server behind an authenticating proxy (#135), one per line. */
+@Composable
+internal fun ExtraHeadersField(value: String, onChange: (String) -> Unit, enabled: Boolean) = OutlinedTextField(
+    value = value, onValueChange = onChange, enabled = enabled, minLines = 2,
+    label = { Text(stringResource(R.string.login_headers)) }, placeholder = { Text("CF-Access-Client-Id: …") },
+    supportingText = { Text(stringResource(R.string.login_headers_hint)) },
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii), modifier = Modifier.fillMaxWidth(),
+)

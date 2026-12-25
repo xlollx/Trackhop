@@ -75,8 +75,9 @@ so gesucht wie bei einem Sync: mit dem Code der Aufnahme (ISRC), wo der Dienst i
 Länge. Live-, Karaoke- und beschleunigte Versionen rutschen nach unten, wenn das Original keine war.
 
 In Desktop und Docker, deren Oberfläche englisch ist, heißt das Werkzeug *Unplayable tracks* und der Knopf *Scan*.
-Zur Wahl stehen *Replace with* (ersetzen), *Remove it* (entfernen) und *Leave it* (so lassen), und eines davon kann schon
-ausgewählt sein: Sieh dir jeden Song an, bevor du auf *Apply to* klickst.
+Zur Wahl stehen *Replace with* (ersetzen), *Remove it* (entfernen) und *Leave it* (so lassen). Ein sicherer Ersatz ist
+schon ausgewählt; gibt es keinen, ist es *Leave it*. *Apply to* zeigt zuerst, welche Songs ersetzt und welche entfernt
+werden, und es ändert sich nichts, bis du bestätigst.
 
 ## Was Trackhop bei welchem Dienst sieht
 
@@ -85,12 +86,12 @@ ausgewählt sein: Sieh dir jeden Song an, bevor du auf *Apply to* klickst.
 | Spotify | Songs, die du nicht abspielen kannst, auch unter den Lieblingssongs | Mit einem eigenen Spotify-Schlüssel zeigt es auch den Grund (Land, Abo, Filter für explizite Inhalte) und die Ausgabe, die Spotify stattdessen schon spielt. Die Anmeldung ohne Schlüssel sagt nur, dass der Song nicht spielt |
 | YouTube Music | Ausgegraute Einträge | In der Android-App: von GitHub oder F-Droid, oder aus den Stores mit der kostenlosen [Trackhop Bridge](google-play-version) |
 | YouTube Music mit eigenem Google-Schlüssel | Private und gelöschte Videos, nicht unter den Lieblingssongs | YouTube nennt ihren Namen nicht mehr, deshalb gibt es meist nichts zu suchen: Du kannst sie entfernen |
-| TIDAL | Songs, die nicht mehr verfügbar sind, auch unter den Lieblingssongs | Der Ersatz kommt ans Ende der Playlist |
+| TIDAL | Songs, die nicht mehr verfügbar sind, auch unter den Lieblingssongs | Der Ersatz nimmt den Platz des alten Eintrags ein |
 | Apple Music | Songs in den Playlists deiner Mediathek | Nur Android. Mit der Anmeldung per Apple-ID wird der graue Song ersetzt; mit einem Developer-Token kommt der spielbare dazu, und der graue bleibt |
 | Deezer | Songs, die nicht mehr verfügbar sind | Nur mit einer Deezer-Entwickler-App, die du schon hast. Die gewöhnliche Deezer-Anmeldung kann nicht prüfen |
 
-In einer Playlist von Spotify, YouTube Music oder Deezer nimmt der Ersatz den Platz des alten Eintrags ein. Mit einem
-Google-Schlüssel, bei TIDAL und bei Apple Music kommt er ans Ende. Bei den Lieblingssongs ist der Ersatz einfach ein neuer
+In einer Playlist von Spotify, YouTube Music, TIDAL oder Deezer nimmt der Ersatz den Platz des alten Eintrags ein. Mit
+einem Google-Schlüssel und bei Apple Music kommt er ans Ende. Bei den Lieblingssongs ist der Ersatz einfach ein neuer
 Lieblingssong.
 
 ## Was Trackhop nicht kann
@@ -100,8 +101,8 @@ Lieblingssong.
 - Es **kann nicht prüfen**, was bei Amazon Music, Qobuz oder auf einem eigenen Server wie Navidrome, Jellyfin und Plex nicht
   mehr spielt: Dort lässt sich das nicht abfragen.
 - Es sieht **deine eigenen Playlists** durch, nicht die von anderen, denen du folgst.
-- **Letzte Korrektur rückgängig** holt die entfernten Einträge zurück und nimmt den Ersatz heraus. Die alten Einträge
-  können dabei am Ende der Playlist landen statt an ihrem alten Platz.
+- **Letzte Korrektur rückgängig** holt die entfernten Einträge zurück und nimmt den Ersatz heraus. Mit einem
+  Google-Schlüssel und bei Apple Music landen die alten Einträge dabei am Ende der Playlist statt an ihrem alten Platz.
 
 ## Bescheid bekommen, wenn es wieder passiert
 

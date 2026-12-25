@@ -13,24 +13,28 @@ on:
       - 'server/**'
       - 'android/core/**'
       - 'android/ytm/**'
+      - 'android/yandex/**'
       - 'android/bridge/src/main/java/**'
       - 'android/app/src/main/res/**'
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
       - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
+      - '.github/scripts/pinned-jdk.sh'
   pull_request:
     branches: [ main ]
     paths:
       - 'server/**'
       - 'android/core/**'
       - 'android/ytm/**'
+      - 'android/yandex/**'
       - 'android/bridge/src/main/java/**'
       - 'android/app/src/main/res/**'
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
       - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
+      - '.github/scripts/pinned-jdk.sh'
   workflow_dispatch:
 
 permissions:
@@ -90,11 +94,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: JDK 21, the file we know
+        # Every package carries this Java: .github/scripts/pinned-jdk.sh.
+        id: jdk
+        run: .github/scripts/pinned-jdk.sh 21
+
       - name: Setup JDK 21 (jpackage)
         uses: actions/setup-java@v6
         with:
-          distribution: temurin
-          java-version: '21'
+          distribution: jdkfile
+          jdk-file: ${{ steps.jdk.outputs.file }}
+          java-version: '21.0.13'
+          force-download: true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6

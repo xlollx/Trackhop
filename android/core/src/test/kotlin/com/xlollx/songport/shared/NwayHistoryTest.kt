@@ -63,6 +63,17 @@ class NwayHistoryTest {
         assertEquals((4 until 14).map { "group:m$it" }, NwayHistory.runs(many, members).map { it.id })
     }
 
+    /** Side by side: a target that starts when a long one ends is of the same run, though the last one started ended long before. */
+    @Test fun aLongTargetBesideShortOnesKeepsTheRunWhole() {
+        val reports = listOf(
+            r("a", "d-tidal", 0).copy(durationMs = 40 * min), r("b", "d-deezer", 10),
+            r("c", "d-spotify", 40 * min + 5),
+            // Ten minutes after the last of them ended: another run.
+            r("d", "d-deezer", 52 * min),
+        )
+        assertEquals(listOf(listOf("a", "b", "c"), listOf("d")), NwayHistory.batches(reports, members).map { b -> b.map { it.id } })
+    }
+
     /** The search ("Search N syncs") and the filter's line ("1 of N syncs") count the same syncs: a multi sync once. */
     @Test fun theListCountsAMultiSyncOnce() {
         val group = com.xlollx.songport.shared.SharedGroup("g1", "Mix", "k", "k", "", transport = com.xlollx.songport.shared.Invite.LOCAL, jobId = "d-spotify", twinId = "u-spotify")

@@ -14,11 +14,12 @@ import java.util.concurrent.ConcurrentHashMap
  * "Sign in with Plex" on the web page (2.3): a link to Plex's page where Trackhop is approved, a wait that
  * asks plex.tv every few seconds, then the account's servers to pick from. The account's token stays in
  * memory (a few minutes) until a server is picked, then goes where Plex's tokens are kept; it is never written to the log.
+ * So do the extra headers of a server behind an authenticating proxy (#135).
  */
 
 /** PINs waiting for their approval, in memory. */
 internal class PlexSignIns {
-    class Pending(val providerId: String, val pin: PlexSignIn.Pin, val clientId: String, val at: Long) {
+    class Pending(val providerId: String, val pin: PlexSignIn.Pin, val clientId: String, val headers: String?, val at: Long) {
         val lock = Any()
         @Volatile var token: String? = null
         @Volatile var servers: List<PlexSignIn.Server>? = null
@@ -26,9 +27,9 @@ internal class PlexSignIns {
 
     private val waiting = ConcurrentHashMap<String, Pending>()
 
-    fun put(providerId: String, pin: PlexSignIn.Pin, clientId: String, now: Long = System.currentTimeMillis()): String {
+    fun put(providerId: String, pin: PlexSignIn.Pin, clientId: String, headers: String? = null, now: Long = System.currentTimeMillis()): String {
         waiting.entries.removeIf { now - it.value.at > it.value.pin.expiresInMs }
-        return UUID.randomUUID().toString().also { waiting[it] = Pending(providerId, pin, clientId, now) }
+        return UUID.randomUUID().toString().also { waiting[it] = Pending(providerId, pin, clientId, headers, now) }
     }
 
     fun get(token: String, providerId: String, now: Long = System.currentTimeMillis()): Pending? {
@@ -42,9 +43,10 @@ internal class PlexSignIns {
 }
 
 /** The card above Plex's token form. */
-internal fun Web.plexSignInCard(p: PlexProvider): String =
+internal fun Web.plexSignInCard(p: PlexProvider, again: SignInDraft = SignInDraft.NONE): String =
     """<form method="post" action="/connectors/${q(p.id)}/plexsignin" class="card"><h3>${h(env.text("plex_signin_button"))}</h3>
 <p class="muted">${h(env.text("plex_signin_hint"))}</p>
+<details${if (again.headerNames.isEmpty()) "" else " open"}><summary>${h(env.text("login_headers"))}</summary>${headersField(p, again = again)}</details>
 <p><button>${h(env.text("plex_signin_button"))}</button></p></form>"""
 
 private fun plexOf(p: MusicProvider): PlexProvider? = p as? PlexProvider
@@ -52,10 +54,12 @@ private fun plexOf(p: MusicProvider): PlexProvider? = p as? PlexProvider
 /** Makes the PIN and goes to the page that waits for it. */
 internal fun Web.plexSignInStart(r: Web.Req, p: MusicProvider) {
     val back = "/connectors/${q(p.id)}"
-    plexOf(p) ?: return send(r.ex, 404, errorPage(404))
-    val made = runCatching { runBlocking { val id = PlexSignIn.clientId(env); id to PlexSignIn.api.createPin(id) } }
-        .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
-    val t = plexSignIns.put(p.id, made.second, made.first)
+    val plex = plexOf(p) ?: return send(r.ex, 404, errorPage(404))
+    val headers = r.form["headers"]?.takeIf { it.isNotBlank() }
+    // A header written wrong is said now, not after the approval.
+    val made = runCatching { plex.parseHeaders(env, headers); runBlocking { val id = PlexSignIn.clientId(env); id to PlexSignIn.api.createPin(id) } }
+        .getOrElse { return signInAgain(r.ex, plex, it.message ?: it.javaClass.simpleName, SignInDraft.of(mapOf("headers" to headers.orEmpty()))) }
+    val t = plexSignIns.put(p.id, made.second, made.first, headers)
     redirect(r.ex, "$back/plexsignin?t=${q(t)}")
 }
 
@@ -133,7 +137,7 @@ internal fun Web.plexSignInPoll(r: Web.Req, p: MusicProvider) {
 private fun Web.signInToPicked(pending: PlexSignIns.Pending, t: String, plex: PlexProvider, machine: String, back: String): String? {
     val server = pending.servers?.firstOrNull { it.machineId == machine } ?: return "$back?err=${q(env.text("plex_signin_expired"))}"
     val token = pending.token ?: return "$back?err=${q(env.text("plex_signin_expired"))}"
-    runCatching { runBlocking { plex.loginWithServer(env, server, token) } }.exceptionOrNull()?.let { return "$back?err=${q(it.message ?: it.javaClass.simpleName)}" }
+    runCatching { runBlocking { plex.loginWithServer(env, server, token, pending.headers) } }.exceptionOrNull()?.let { return "$back?err=${q(it.message ?: it.javaClass.simpleName)}" }
     plexSignIns.remove(t)
     env.log("auth", "${plex.id} connected (Sign in with Plex)")
     return null

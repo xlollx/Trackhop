@@ -46,6 +46,7 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.BatteryAlert
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Code
@@ -138,7 +139,7 @@ internal const val ATTRIBUTION = "Trackhop by xlollx · AGPL-3.0 · github.com/x
 
 /** The little arrow of a row that leaves the app (browser, system settings). */
 @Composable
-private fun ExternalMark() = Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+internal fun ExternalMark() = Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
 
 /** The arrow of a row that opens in place. */
 @Composable
@@ -357,6 +358,19 @@ fun SettingsScreen(
                 // Apre l'elenco di sistema (nessun permesso speciale): l'utente sceglie Trackhop e lo esclude.
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
             }
+            // An app nobody opens for months is paused, its syncs with it (sync/Unopened): the phone's page that turns that off, while it is on.
+            var pausable by remember { mutableStateOf(false) }
+            androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                pausable = false
+                com.xlollx.songport.sync.Unopened.whenPausable(ctx) { pausable = true }
+                onPauseOrDispose { }
+            }
+            if (pausable) PrefRow(
+                Icons.Filled.Bedtime, stringResource(R.string.settings_unopened), stringResource(R.string.settings_unopened_summary),
+                trailing = { ExternalMark() },
+            ) {
+                runCatching { ctx.startActivity(androidx.core.content.IntentCompat.createManageUnusedAppRestrictionsIntent(ctx, ctx.packageName)) }
+            }
         }
 
         // ---------------------------------------------------------------- Notifications
@@ -467,11 +481,15 @@ fun SettingsScreen(
             accent = JobColor.TEAL,
             footer = stringResource(R.string.settings_free_note),
         ) {
-            PrefSwitch(Icons.Filled.Lock, stringResource(R.string.security_lock), stringResource(R.string.security_lock_desc), settings.appLock) { v ->
+            val lockText = stringResource(R.string.security_lock_desc) + if (com.xlollx.songport.auth.AppLock.stopsScreenshots) " " + stringResource(R.string.security_lock_no_screenshots) else ""
+            PrefSwitch(Icons.Filled.Lock, stringResource(R.string.security_lock), lockText, settings.appLock) { v ->
                 if (v && !LockActivity.available(ctx)) {
                     scope.launch { snackbar.showSnackbar(ctx.getString(R.string.security_lock_unavailable)) }
                 } else {
                     store.updateSettings { it.copy(appLock = v) }
+                    // Who turns it on is here already: asked from the next time away.
+                    if (v) com.xlollx.songport.auth.AppLock.unlocked = true
+                    (ctx as? android.app.Activity)?.let { com.xlollx.songport.auth.AppLock.hide(it) }
                 }
             }
             var factsOpen by rememberSaveable { mutableStateOf(false) }
@@ -492,6 +510,16 @@ fun SettingsScreen(
                 },
                 confirmButton = { TextButton(onClick = { factsOpen = false }) { Text(stringResource(R.string.ok)) } },
             )
+        }
+
+        // ---------------------------------------------------------------- Web plugins (2.4)
+        // Every build: web plugins are data only (Trackhop reads their answers, never runs their code).
+        // The store builds list only their own list's (official, listed for them): see AppPlugins.
+        // Not there at all until plugins are switched on.
+        if (com.xlollx.songport.plugins.PluginsSwitch.shown) PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_section_desc)) {
+            var webPluginsOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(Icons.Filled.Extension, stringResource(R.string.plugins24_open), stringResource(R.string.plugins24_open_desc)) { webPluginsOpen = true }
+            if (webPluginsOpen) PluginsDialog { webPluginsOpen = false }
         }
 
         // ---------------------------------------------------------------- Plugins

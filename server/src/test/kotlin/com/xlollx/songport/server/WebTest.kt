@@ -137,9 +137,11 @@ class WebTest {
         File(data, "csv/mine.csv").writeText("title,artist\nSong,Someone\n")
         // A playlist id that walks out of the CSV folder, on either side.
         val out = post("/syncs", "src=csv&dst=csv&srcPlaylist=mine&dstPlaylist=..%2F..%2Fescape&schedule=MANUAL", *origin)
-        assertTrue(out.headers().firstValue("Location").orElse(""), out.headers().firstValue("Location").orElse("").contains("err="))
+        assertEquals(400, out.statusCode())
+        assertTrue(out.body(), out.body().contains("Pick a playlist.") && !out.body().contains("escape") && out.body().contains("""value="mine" selected"""))
         val inside = post("/syncs", "src=csv&dst=csv&srcPlaylist=..%2Fsecret&schedule=MANUAL", *origin)
-        assertTrue(inside.headers().firstValue("Location").orElse("").contains("err="))
+        assertEquals(400, inside.statusCode())
+        assertTrue(inside.body(), inside.body().contains("Pick a playlist.") && !inside.body().contains("secret"))
         assertTrue(get("/").body().contains("No syncs yet."))
         // The listed one, to a new playlist: created.
         val ok = post("/syncs", "src=csv&dst=csv&srcPlaylist=mine&dstPlaylist=&name=Mine&schedule=MANUAL", *origin)
@@ -338,6 +340,33 @@ class WebTest {
         assertEquals(listOf(null, null), listOf("two", "three").map { env.store.job(it)!!.label })
         assertTrue(env.store.job("two")!!.tags.isEmpty())
         assertFalse(env.store.job("two")!!.favorite)
+    }
+
+    /** #220: "Find the right track" on a home server whose search gives others' songs: the wanted artist's first, the song itself on top. */
+    @Test fun findTheRightTrackListsTheArtistsOwnSongsFirst() {
+        fun song(id: String, title: String, artist: String, seconds: Int) =
+            com.xlollx.songport.model.Track(id = id, title = title, artists = listOf(artist), album = "Album $id", durationMs = seconds * 1000L)
+        val plex = object : com.xlollx.songport.providers.MusicProvider by com.xlollx.songport.providers.PlexProvider() {
+            override fun isConnected(ctx: com.xlollx.songport.platform.Env) = true
+            override fun label(ctx: com.xlollx.songport.platform.Env) = "Plex"
+            override suspend fun search(ctx: com.xlollx.songport.platform.Env, track: com.xlollx.songport.model.Track) = (1..5).map { song("o$it", "Everybody $it", "Other $it", 200) }
+            override suspend fun searchFor(ctx: com.xlollx.songport.platform.Env, track: com.xlollx.songport.model.Track, playlistId: String?) = search(ctx, track)
+            override suspend fun artistSongs(ctx: com.xlollx.songport.platform.Env, names: List<String>) =
+                (1..10).map { song("b$it", "Tune $it", names.first(), 200) } + song("right", "Everybody (Backstreet’s Back) (extended version)", names.first(), 288)
+        }
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(plex)
+        try {
+            env.store.upsertJob(com.xlollx.songport.model.SyncJob("jp", "Mix", com.xlollx.songport.model.PlaylistRef("csv", "In", "In"), com.xlollx.songport.model.PlaylistRef("plex", "77", "Mix")))
+            val wanted = song("w", "Everybody (Backstreet's Back) - Extended Version", "Backstreet Boys", 288)
+            env.store.addReport(com.xlollx.songport.model.SyncReport(id = "rp", jobId = "jp", jobName = "Mix", startedEpoch = 1, durationMs = 1, unmatched = listOf(wanted.toString()), unmatchedTracks = listOf(wanted)))
+            for (typed in listOf("Everybody (Backstreet's Back)", "Everybody", "Backstreet's", "Everybody (Backstreet’s Back) (extended version)")) {
+                val body = get("/syncs/jp/review/rp/search?track=w&mode=resolve&q=" + java.net.URLEncoder.encode(typed, "UTF-8")).body()
+                val order = Regex("<div class=\"card\"><div class=\"row\"><div><b>([^<]*)</b>").findAll(body).map { it.groupValues[1] }.toList()
+                assertEquals(typed, "Everybody (Backstreet’s Back) (extended version)", order.first())
+                assertEquals(typed, 16, order.size)
+                assertTrue(typed, order.subList(1, 11).all { it.startsWith("Tune") } && order.subList(11, 16).all { it.startsWith("Everybody") })
+            }
+        } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
     }
 
     @Test fun reviewPicksIgnoresAndConfirms() {
@@ -726,6 +755,23 @@ class WebTest {
         assertTrue(sent, sent.contains("""<option value="csv" selected>"""))
     }
 
+    // The same with nothing connected at all: the playlists from files are enough to go on.
+    @Test fun aNewSyncGoesOnWithFilePlaylistsAndNoServiceConnected() {
+        val first = "Connect a service first"
+        assertTrue(get("/syncs/new").body().contains(first))
+        File(data, "csv").mkdirs()
+        File(data, "csv/Queue.csv").writeText("title,artist\nSong,Band\n")
+        val form = get("/syncs/new").body()
+        assertFalse(form, form.contains(first))
+        assertTrue(form, form.substringAfter("""<select name="src">""").substringBefore("</select>").contains("""<option value="csv""""))
+        assertTrue(form, form.contains("connect the service first"))
+        val next = get("/syncs/new?src=csv&dst=csv").body()
+        assertFalse(next, next.contains(first))
+        assertTrue(next, next.contains("""<option value="Queue""""))
+        // Sending that file needs a service to send it to.
+        assertTrue(get("/syncs/new?src=csv&srcPlaylist=Queue").body().contains(first))
+    }
+
     @Test fun tickedFilesDownloadAsAZipAndDeleteAtOnce() {
         File(data, "csv").mkdirs()
         listOf("One", "Two", "Three").forEach { File(data, "csv/$it.csv").writeText("title,artist\n$it,Band\n") }
@@ -1085,9 +1131,18 @@ class WebTest {
         val form = get("/syncs/new?src=csv&dst=csv").body()
         assertTrue(form, form.contains("name=\"twoWay\"") && form.contains("name=\"twoWayRemovals\""))
         // Not towards a playlist still to be made.
-        val refused = post("/syncs", "src=csv&dst=csv&srcPlaylist=One&dstPlaylist=&every=1440&changes=add&twoWay=on", *origin)
-        assertTrue(refused.headers().firstValue("Location").orElse("").contains("err="))
+        val refused = post("/syncs", "src=csv&dst=csv&srcPlaylist=Two&dstPlaylist=&name=A+%3Cb%3E+pair&every=60&at=07%3A30&day=2&day=5&changes=mirror&follows=on&twoWay=on&twoWayRemovals=on", *origin)
+        assertEquals(400, refused.statusCode())
         assertTrue(env.store.data.jobs.isEmpty())
+        // Refused, and the form comes back as it was sent: nothing has to be chosen twice.
+        val again = refused.body()
+        assertTrue(again, again.contains("""<div class="card err">"""))
+        for (kept in listOf("""value="Two" selected""", """name="name" value="A &lt;b&gt; pair"""", """<option value="60" selected>""", """name="at" value="07:30"""",
+            """name="day" value="2" checked""", """name="day" value="5" checked""", """value="mirror" checked""", """name="follows" checked""", """name="twoWay" checked""", """name="twoWayRemovals" checked"""))
+            assertTrue("$kept\n$again", again.contains(kept))
+        assertFalse(again, again.contains("""name="day" value="3" checked""") || again.contains("""value="One" selected"""))
+        // The page asked for by itself is as empty as before.
+        assertFalse(get("/syncs/new?src=csv&dst=csv").body().let { it.contains("""name="twoWay" checked""") || it.contains("card err") })
         val made = post("/syncs", "src=csv&dst=csv&srcPlaylist=One&dstPlaylist=Two&name=Pair&every=1440&at=07%3A30&changes=add&twoWay=on&twoWayRemovals=on", *origin)
         assertEquals(303, made.statusCode())
         val main = env.store.data.jobs.first { it.name == "Pair" }

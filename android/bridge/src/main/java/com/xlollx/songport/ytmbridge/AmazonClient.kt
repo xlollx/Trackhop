@@ -2,6 +2,7 @@ package com.xlollx.songport.ytmbridge
 
 import android.content.Context
 import android.webkit.CookieManager
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -84,11 +85,12 @@ class AmazonClient(private val ctx: Context) {
      * saved copy follows it.
      */
     private fun cookies(): String {
+        val turn = AmazonSession.turn.now
         val stored = AmazonSession.cookies(ctx) ?: throw BridgeException("not connected")
         val domain = domain()
         val live = runCatching { CookieManager.getInstance().getCookie("https://$domain") }.getOrNull()
         if (live.isNullOrBlank() || !AmazonSession.looksSignedIn(live)) return stored
-        if (live != stored) AmazonSession.save(ctx, live, domain, null)
+        if (live != stored) AmazonSession.turn.during(turn) { AmazonSession.save(ctx, live, domain, null) }
         return live
     }
 
@@ -169,19 +171,20 @@ class AmazonClient(private val ctx: Context) {
     /**
      * One HTTP exchange, retried on transport errors. A phone switching between Wi-Fi and mobile data
      * fails a lookup or a connection for a moment ("Unable to resolve host"): that is not Amazon
-     * answering, so the call is repeated after a short pause before giving up.
+     * answering, so the call is repeated after a short pause before giving up. One that must not arrive
+     * twice ([once]) is repeated only when it never left.
      */
-    private fun send(req: Request): Pair<Int, String> {
+    private fun send(req: Request, once: Boolean = false): Pair<Int, String> {
         var attempt = 0
         while (true) {
             try {
-                http.newCall(req).execute().use { resp ->
+                http.newCall(if (once) req.once() else req).execute().use { resp ->
                     val text = resp.body?.string() ?: ""
                     if (resp.code == 401 || resp.code == 403) logRefusal(req, resp, text)
                     return resp.code to text
                 }
             } catch (e: java.io.IOException) {
-                if (attempt >= 2) throw BridgeException("Amazon Music unreachable: ${NetWords.of(e)}", e)
+                if (attempt >= 2 || once && !neverSent(e)) throw BridgeException("Amazon Music unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(if (attempt == 0) 2_000 else 5_000)
                 attempt++
             }
@@ -206,7 +209,8 @@ class AmazonClient(private val ctx: Context) {
     /**
      * What Amazon said when it refused a request, for the diagnostics log: its error type and
      * message, and the names (never the values) of the headers that went with the request, so a
-     * missing or extra one shows. Anything that looks like a token is cut out of the body.
+     * missing or extra one shows. Anything that looks like a token is cut out of the body; a page or a text,
+     * where the person's name and town can be, is only its kind and its length.
      */
     private fun logRefusal(req: Request, resp: okhttp3.Response, body: String) {
         val type = listOf("x-amzn-errortype", "x-amzn-error-type", "www-authenticate", "x-amzn-requestid")
@@ -215,7 +219,7 @@ class AmazonClient(private val ctx: Context) {
         noteInvalidCustomer(body + " " + type.joinToString())
         BridgeNet.log("amazon", "${resp.code} from ${req.url.host}${req.url.encodedPath}: ${type.joinToString().ifBlank { "no error header" }}; " +
             "territory sent ${req.header("music-territory") ?: "none"}, player's ${playerHeader("music-territory").ifBlank { "unseen" }}; " +
-            "body: ${redact(body).take(500).ifBlank { "empty" }}; sent: ${sent.joinToString(",")}")
+            "body: ${refusalBody(body, resp.header("content-type"))}; sent: ${sent.joinToString(",")}")
     }
 
     /** One answer: its data, and the error codes GraphQL returned next to it (DUPLICATE_TRACK...). */
@@ -443,7 +447,7 @@ class AmazonClient(private val ctx: Context) {
             .header("User-Agent", AmazonBridge.storedUserAgent(ctx) ?: BridgeUa.desktop(ctx))
             .header("Accept", "application/graphql-response+json, application/json")
         headers.forEach { (k, v) -> b.header(k, v) }
-        val (code, text) = send(b.build())
+        val (code, text) = send(b.build(), once = operation == CREATE)
         return parse(code, text, operation)
     }
 
@@ -474,12 +478,19 @@ class AmazonClient(private val ctx: Context) {
         return data
     }
 
+    /**
+     * The entries of [list], the one asked for as [what]. An answer without it (the page changed, a part
+     * of it failed) is an error, never an empty list: a sync would take everything on it for removed.
+     */
+    private fun Answer.listed(list: JsonElement?, what: String): List<JsonElement> = (list["edges"] as? JsonArray)
+        ?: throw BridgeException("Amazon Music: no $what in the answer" + (codes + messages).joinToString("; ").take(160).let { if (it.isBlank()) "" else " ($it)" })
+
     // ------------------------------------------------------------------ library
 
     /** The user's own playlists, as the "add to playlist" dialog lists them. */
     fun libraryPlaylists(): List<PlaylistDto> {
-        val d = gql("AddToPlaylistModalUserPlaylists", jsonObj("firstLimit" to PLAYLISTS_LIMIT)).orThrow("playlists")
-        val out = d["user"]["playlists"]["edges"].arr.mapNotNull { e ->
+        val a = gql("AddToPlaylistModalUserPlaylists", jsonObj("firstLimit" to PLAYLISTS_LIMIT))
+        val out = a.listed(a.orThrow("playlists")["user"]["playlists"], "playlists").mapNotNull { e ->
             val n = e["node"]
             val id = n["id"].str ?: return@mapNotNull null
             PlaylistDto(id, n["title"].str ?: id, n["trackCount"].long?.toInt() ?: -1, image = imageOf(n))
@@ -528,7 +539,7 @@ class AmazonClient(private val ctx: Context) {
             errors += a.codes.ifEmpty { a.messages.map { it.take(60) } }
             if (declared == null) declared = p["trackCount"].long?.toInt()
             val tracks = p["tracks"]
-            val edges = tracks["edges"].arr
+            val edges = a.listed(tracks, "tracks of the playlist")
             for (e in edges) {
                 val t = entryOf(e["node"], e["cursor"].str)
                 when {
@@ -636,8 +647,9 @@ class AmazonClient(private val ctx: Context) {
         var empty = 0
         while (true) {
             val vars = jsonObj("firstLimit" to ALBUMS_PAGE, "isAuthenticated" to true, "afterCursor" to after)
-            val liked = gql(LIKED_ALBUMS, vars).orThrow("saved albums")["user"]["likedAlbums"]
-            val edges = liked["edges"].arr
+            val answer = gql(LIKED_ALBUMS, vars)
+            val liked = answer.orThrow("saved albums")["user"]["likedAlbums"]
+            val edges = answer.listed(liked, "saved albums")
             var fresh = 0
             for (e in edges) {
                 val n = e["node"] as? JsonObject
@@ -695,8 +707,9 @@ class AmazonClient(private val ctx: Context) {
         var dropped = 0
         while (true) {
             val vars = jsonObj("firstLimit" to ALBUMS_PAGE, "isAuthenticated" to true, "afterCursor" to after)
-            val liked = gql(FOLLOWED_ARTISTS, vars).orThrow("followed artists")["user"]["likedArtists"]
-            val edges = liked["edges"].arr
+            val answer = gql(FOLLOWED_ARTISTS, vars)
+            val liked = answer.orThrow("followed artists")["user"]["likedArtists"]
+            val edges = answer.listed(liked, "followed artists")
             var fresh = 0
             for (e in edges) {
                 val n = e["node"] as? JsonObject
@@ -754,7 +767,14 @@ class AmazonClient(private val ctx: Context) {
 
     /** New playlists are private, as on every other service. */
     fun createPlaylist(name: String): PlaylistDto {
-        val d = gql("CreatePlaylist", jsonObj("title" to name, "visibility" to "PRIVATE")).orThrow("create playlist")
+        val d = try {
+            gql(CREATE, jsonObj("title" to name, "visibility" to "PRIVATE")).orThrow("create playlist")
+        } catch (e: BridgeException) {
+            // The answer was lost on the way: the playlist may be there. Looked for (an empty one of that
+            // name), never asked for a second time.
+            if (!lostAnswer(e)) throw e
+            return runCatching { libraryPlaylists() }.getOrNull()?.firstOrNull { it.name == name && it.count == 0 } ?: throw e
+        }
         val p = d["createPlaylist"]
         val id = p["id"].str ?: throw BridgeException("Amazon Music: playlist not created")
         return PlaylistDto(id, p["title"].str ?: name, 0)
@@ -984,9 +1004,9 @@ class AmazonClient(private val ctx: Context) {
      * purchased is left out.
      */
     private fun purchasedPage(after: String?): Triple<List<TrackDto>, String?, Int> {
-        val p = gql(PURCHASED, jsonObj("firstLimit" to PURCHASED_PAGE, "isAuthenticated" to true, "afterCursor" to after)).orThrow("purchased music")["user"]["purchased"]
-        if (p !is JsonObject) throw BridgeException("Amazon Music: no purchased music in the answer")
-        val edges = p["edges"].arr
+        val a = gql(PURCHASED, jsonObj("firstLimit" to PURCHASED_PAGE, "isAuthenticated" to true, "afterCursor" to after))
+        val p = a.orThrow("purchased music")["user"]["purchased"]
+        val edges = a.listed(p, "purchased music")
         val tracks = edges.mapNotNull { e -> e["node"].takeIf { it["purchaseContext"]["isPurchased"].bool != false }?.let { trackOf(it, null) } }
         val info = p["pageInfo"]
         val more = info["hasNextPage"].bool ?: (edges.size >= PURCHASED_PAGE)
@@ -1115,6 +1135,7 @@ class AmazonClient(private val ctx: Context) {
         /** Mirrored headers the request sets itself. */
         private val SKIPPED_HEADERS = setOf("cookie", "content-length", "host", "origin", "referer", "user-agent", "accept", "content-type")
 
+        private const val CREATE = "CreatePlaylist"
         private const val SEARCH = "searchTracksResult"
         private const val SEARCH_ALBUMS = "searchAlbumsResult"
         /** The search page's other route, asked when searchTracksResult is not taken (see [searchTracks]). */
@@ -1169,7 +1190,7 @@ class AmazonClient(private val ctx: Context) {
             PLAYLIST_DETAIL to "c655c8354f1862435df24a91a656d6a61e017b9f553b82b0290abb09027646f5",
             SEARCH to AmazonQueries.SEARCH_TRACKS_RESULT_HASH,
             SEARCH_ALBUMS to AmazonQueries.SEARCH_ALBUMS_RESULT_HASH,
-            "CreatePlaylist" to "5d91097d90465b2ca7b9ba52a96449ff1993750b76373a470663ce210ee1f829",
+            CREATE to "5d91097d90465b2ca7b9ba52a96449ff1993750b76373a470663ce210ee1f829",
             // The player's addTrackToPlaylist of 12/2026; November's is the fallback ([FALLBACK_HASHES]).
             "addTrackToPlaylist" to "1f2b0def904f912511300532b46fca690940b31361144de8e85a2cccbc22c2c6",
             REMOVE to AmazonQueries.REMOVE_TRACKS_HASH,
@@ -1356,6 +1377,13 @@ private fun JsonElement?.asText(): String = when (this) {
     is JsonPrimitive -> content
     null -> ""
     else -> toString()
+}
+
+/** What a refusal's line says of the answer: some JSON as it is without its tokens; a page or a text, its length and kind. */
+internal fun refusalBody(body: String, type: String?): String = when {
+    body.isBlank() -> "empty"
+    body.trimStart().let { it.startsWith("{") || it.startsWith("[") } -> redact(body).take(500)
+    else -> "[${body.length} characters, ${type?.substringBefore(';')?.trim()?.take(40)?.ifEmpty { null } ?: "no type"}]"
 }
 
 /** Tokens, JWTs and long opaque values cut out of a text that goes to the diagnostics log. */

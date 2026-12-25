@@ -1,0 +1,38 @@
+# Checks every pull request: the manifests, what changed, the index, and the web plugins it adds or changes.
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install "jsonschema>=4.18,<5"
+      - name: Tests of the checks
+        run: python -I -m unittest discover -s tests
+      - name: Manifests
+        run: python -I tools/validate.py
+      - name: Index
+        run: python -I tools/build_index.py --out dist
+      - name: Changes (version, reserved ids)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          OWNER: ${{ github.event.pull_request.user.login == github.repository_owner }}
+        run: python -I tools/check_changes.py "$BASE" $([ "$OWNER" = true ] && echo --owner)
+      - name: Web plugins added or changed answer the contract
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python -I tools/conformance.py --changed "$BASE"

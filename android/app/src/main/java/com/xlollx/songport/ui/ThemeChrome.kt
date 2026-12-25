@@ -115,7 +115,8 @@ fun ThemedTabBar(
                 val on = tab == index
                 val ink = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 androidx.compose.foundation.layout.Column(
-                    tabModifier(index).weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp))
+                    // A long name ("Senkronizasyonlar") takes a little from the short ones.
+                    tabModifier(index).weight((name.length / 12f).coerceIn(1f, 1.25f)).height(52.dp).clip(RoundedCornerShape(16.dp))
                         .then(if (bigText && !on) Modifier.semantics { text = androidx.compose.ui.text.AnnotatedString(name) } else Modifier)
                         .selectable(selected = on, role = Role.Tab, onClick = { onTab(index) }),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
@@ -139,14 +140,14 @@ fun ThemedTabBar(
                         // Named in words where the name is not shown, so TalkBack (and a tap by name) still finds it.
                         .then(if (on) Modifier else Modifier.semantics { text = androidx.compose.ui.text.AnnotatedString(name) })
                         .selectable(selected = on, role = Role.Tab, onClick = { onTab(index) })
-                        .padding(horizontal = 8.dp),
+                        .padding(horizontal = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     CompositionLocalProvider(LocalContentColor provides ink) {
                         Icon(icon, contentDescription = null)
                         if (on) {
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(4.dp))
                             Box(Modifier.weight(1f, fill = false)) { com.xlollx.songport.TabLabel(name) }
                         }
                     }

@@ -72,7 +72,8 @@ is looked for the way a sync matches songs: the recording's code (ISRC) where th
 artists and length. Live, karaoke and sped-up versions are pushed down when the original is not one.
 
 On Desktop and Docker the tool has the same name, with *Scan* instead of *Check*, and the choices are *Replace with*,
-*Remove it* and *Leave it*. One of them may already be selected: look at every song before you press *Apply to*.
+*Remove it* and *Leave it*. A sure replacement is already selected; without one, *Leave it* is. *Apply to* first shows
+which songs are replaced and which removed, and nothing changes until you confirm.
 
 ## What it can see on each service
 
@@ -81,12 +82,12 @@ On Desktop and Docker the tool has the same name, with *Scan* instead of *Check*
 | Spotify | Songs you can't play, liked songs included | With a Spotify key of your own it also shows the reason (country, plan, explicit filter) and the edition Spotify already plays in its place. The sign-in without a key says only that it doesn't play |
 | YouTube Music | Greyed-out entries | In the Android app: from GitHub or F-Droid, or from the stores with the free [Trackhop Bridge](google-play-version) |
 | YouTube Music with your own Google key | Private and deleted videos, not among the liked songs | YouTube no longer gives their name, so there is usually nothing to search for: you can remove them |
-| TIDAL | Songs no longer available, liked songs included | The replacement goes to the end of the playlist |
+| TIDAL | Songs no longer available, liked songs included | The replacement takes the old entry's place |
 | Apple Music | Songs in your library's playlists | Android only. With the Apple ID sign-in the grey one is replaced; with a developer token the playable one is added and the grey one stays |
 | Deezer | Songs no longer available | Only with a Deezer developer app you already have. The ordinary Deezer sign-in can't check |
 
-In a Spotify, YouTube Music or Deezer playlist the replacement takes the place of the old entry. With a Google key,
-on TIDAL and on Apple Music it goes to the end. In liked songs the replacement is simply a new like.
+In a Spotify, YouTube Music, TIDAL or Deezer playlist the replacement takes the place of the old entry. With a Google
+key and on Apple Music it goes to the end. In liked songs the replacement is simply a new like.
 
 ## What Trackhop doesn't do
 
@@ -95,8 +96,8 @@ on TIDAL and on Apple Music it goes to the end. In liked songs the replacement i
 - It **can't check** Amazon Music, Qobuz or a personal server such as Navidrome, Jellyfin and Plex: there
   it has no way to ask which songs no longer play.
 - It looks at **your own playlists**, not at those of others that you follow.
-- **Undo last fix** puts the removed entries back and takes the replacements out, but the old entries can end up
-  at the end of the playlist, not in their old place.
+- **Undo last fix** puts the removed entries back and takes the replacements out, but with a Google key and on
+  Apple Music the old entries go to the end of the playlist, not to their old place.
 
 ## Get told when it happens
 

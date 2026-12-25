@@ -29,7 +29,7 @@ di ponsel atau komputer Anda sendiri, sehingga akses ke akun musik Anda tetap be
 ## Kapan TuneMyMusic menjadi pilihan yang lebih baik
 
 - **Transfer cepat dari browser**, tanpa perlu memasang apa pun.
-- Layanan yang tidak didukung Trackhop, seperti Yandex Music, KKBOX, atau Pandora.
+- Layanan yang tidak didukung Trackhop, seperti KKBOX atau Pandora.
 
 ## Kapan Trackhop lebih cocok
 

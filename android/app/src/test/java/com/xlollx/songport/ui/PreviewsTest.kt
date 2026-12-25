@@ -19,4 +19,16 @@ class PreviewsTest {
         // One still being read is not a plan yet: it goes on.
         assertNotNull(Previews.of(Previews.Run(job, at = 1_000), job.copy(lastRunEpoch = 2_000)))
     }
+
+    /** Every preview holds two whole playlists: the ones nobody can be shown any more were kept until the app closed. */
+    @Test fun previewsTooOldToBeShownLeaveTheMemory() {
+        val now = 100 * 60_000L
+        val runs = mapOf(
+            "old" to Previews.Run(job, plan = plan, at = now - 31 * 60_000L),
+            "failed" to Previews.Run(job, error = "e", at = now - 31 * 60_000L),
+            "recent" to Previews.Run(job, plan = plan, at = now - 29 * 60_000L),
+            "working" to Previews.Run(job, at = now - 60 * 60_000L),
+        )
+        org.junit.Assert.assertEquals(setOf("recent", "working"), Previews.recent(runs, now).keys)
+    }
 }

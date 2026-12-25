@@ -2,6 +2,9 @@ package com.xlollx.songport.flows
 
 import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.xlollx.songport.R
 import com.xlollx.songport.auth.PlexSignInUi
 import com.xlollx.songport.auth.ServerLoginActivity
@@ -92,6 +95,33 @@ class PlexSignInFlowTest : FlowTest() {
         clickInDialog(s(android.R.string.cancel))
         waitGone(s(R.string.plex_pick_title))
         waitText(s(R.string.plex_signin_button))
+    }
+
+    /** A server behind an authenticating proxy: its extra headers are a tap away, and a line written wrong is said before the browser opens. */
+    @Test
+    fun theExtraHeadersAreOneTapAwayAndCheckedBeforeTheBrowserOpens() {
+        PlexSignIn.api = fake
+        PlexSignInUi.open = { _, url -> opened += url }
+        openLogin()
+        waitText(s(R.string.login_headers))
+        assertFalse(exists(s(R.string.login_headers_hint)))
+        click(s(R.string.login_headers))
+        waitText(s(R.string.login_headers_hint))
+        compose.onNode(hasSetTextAction()).performTextInput("not a header")
+        click(s(R.string.plex_signin_button))
+        waitText(s(R.string.login_headers_invalid, 1))
+        assertEquals(0, opened.size)
+        // Typed once, they are there in the token's form too.
+        compose.onNode(hasSetTextAction()).performTextReplacement("CF-Access-Client-Id: me")
+        waitGone(s(R.string.login_headers_invalid, 1))
+        click(s(R.string.plex_signin_button))
+        waitText(s(R.string.plex_signin_waiting))
+        assertEquals(1, opened.size)
+        clickInDialog(s(android.R.string.cancel))
+        waitGone(s(R.string.plex_signin_waiting))
+        click(s(R.string.plex_token_instead))
+        waitText(s(R.string.login_url))
+        waitText("CF-Access-Client-Id: me")
     }
 
     @Test

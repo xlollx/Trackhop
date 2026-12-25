@@ -41,10 +41,16 @@ object ScheduleOffer {
             // A file kept here only changes when the user imports it again: nothing to keep up to date.
             job.source.provider != LocalFilesProvider.serviceId
 
-    /** A run that did what it was asked, whole: no error, nothing held back or left for later. Songs not found are normal. */
+    /**
+     * A run that did what it was asked, whole: no error, nothing held back or left for later. Songs not found are normal.
+     * Or as much of it as the day's limit allowed ([DailyResume]): the rest goes on by itself.
+     */
     fun wentWell(r: SyncReport): Boolean =
         r.ok && !r.partial && !r.skipped && !r.sourceEmpty && r.netError == null && r.targetShrunkFrom == 0 &&
-            !r.copyFailed && r.copyWarning == null && r.heldBack == 0 && !r.searchInterrupted && r.notAdded.isEmpty()
+            !r.copyFailed && r.copyWarning == null && r.heldBack == 0 && (!r.unfinished || r.dailyStop != null && r.added > 0)
+
+    /** Runs that count towards the review prompt's: a copy that takes days is one, however many it takes. */
+    private fun counted(d: StoreData) = d.reports.filter { !it.partial && !it.unfinished }
 
     /**
      * [d] after the run [report] ended: the offer open when it is due, one that can no longer be shown closed.
@@ -52,6 +58,10 @@ object ScheduleOffer {
      * its schedule, "Sync all" or a batch. Answers [d] itself when nothing changes.
      */
     fun after(d: StoreData, report: SyncReport, byHand: Boolean): StoreData {
+        // Not answered yet when the copy goes on the next day: the card stays, now after this run.
+        val open = d.scheduleOffer?.let { r -> d.reports.firstOrNull { it.id == r } }
+        if (open?.dailyStop != null && open.jobId == report.jobId && open.id != report.id && wentWell(report))
+            return d.copy(scheduleOffer = report.id).let { if (open(it) != null) it else close(it) }
         val kept = if (d.scheduleOffer != null && open(d) == null) close(d) else d
         val job = kept.jobs.firstOrNull { it.id == report.jobId } ?: return kept
         if (!due(kept, job, report, byHand)) return kept
@@ -62,7 +72,7 @@ object ScheduleOffer {
     private fun due(d: StoreData, job: SyncJob, report: SyncReport, byHand: Boolean): Boolean =
         byHand && wentWell(report) && eligible(d, job) && job.id !in d.scheduleOffered &&
             // Fewer runs on record than the review prompt waits for, this one counted in.
-            d.reports.count { !it.partial && it.id != report.id } + 1 < ReviewPolicy.GOOD_RUNS &&
+            counted(d).count { it.id != report.id } + 1 < ReviewPolicy.GOOD_RUNS &&
             // The first run of this sync that went well (a failure, then a good run, is that run).
             d.reports.none { it.id != report.id && it.jobId == job.id && wentWell(it) }
 
@@ -78,7 +88,7 @@ object ScheduleOffer {
         return job.takeIf {
             // Right after that run still: the sync's next run, of any kind, ends it.
             it.lastReportId == report.id && it.id !in d.scheduleOffered && eligible(d, it) &&
-                d.reports.count { r -> !r.partial } < ReviewPolicy.GOOD_RUNS
+                counted(d).size < ReviewPolicy.GOOD_RUNS
         }
     }
 

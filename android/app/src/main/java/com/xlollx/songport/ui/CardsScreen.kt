@@ -239,10 +239,11 @@ internal fun PlaylistArt(pick: CardPick, size: androidx.compose.ui.unit.Dp, modi
 @Composable
 internal fun CardActions(bitmaps: Map<Cards.Format, Bitmap>?, name: String, busy: Boolean, onRender: (() -> Unit)?, renderLabel: String, previewDescription: String? = null, formats: List<Cards.Format> = Cards.Format.entries, enabled: Boolean = true, matte: androidx.compose.ui.graphics.Color? = null) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     var format by remember { mutableStateOf(formats.first()) }
     val bmp = bitmaps?.get(format)
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        if (uri != null && bmp != null) Cards.save(ctx, bmp, uri)
+        if (uri != null && bmp != null) scope.launch { Cards.save(ctx, bmp, uri) }
     }
     if (onRender != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (busy) CircularProgressIndicator(Modifier.size(18.dp))
@@ -265,7 +266,7 @@ internal fun CardActions(bitmaps: Map<Cards.Format, Bitmap>?, name: String, busy
         val hidden = if (bmp == null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier
         androidx.compose.foundation.layout.FlowRow(hidden, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val tall = Modifier.heightIn(min = 48.dp)
-            Button(enabled = bmp != null, onClick = { bmp?.let { Cards.share(ctx, it, name) } }, modifier = tall) {
+            Button(enabled = bmp != null, onClick = { bmp?.let { scope.launch { Cards.share(ctx, it, name) } } }, modifier = tall) {
                 Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.card_share))
             }
@@ -378,9 +379,15 @@ fun CompatibilityCard(snackbar: SnackbarHostState, initialLinks: Pair<String, St
     val nameB = b?.playlist?.name.orEmpty().ifBlank { stringResource(R.string.card_unnamed_playlist) }
     val serviceA = a?.provider?.serviceId.orEmpty()
     val serviceB = b?.provider?.serviceId.orEmpty()
+    // Two playlists of one name (the usual copy on another service): told apart by their service, or by their place here.
+    val alike = nameA.equals(nameB, ignoreCase = true)
+    val labelA = a?.provider?.label(ctx).orEmpty()
+    val labelB = b?.provider?.label(ctx).orEmpty()
+    val shownA = if (!alike) nameA else "$nameA · " + if (labelA != labelB) labelA else stringResource(R.string.card_compat_first)
+    val shownB = if (!alike) nameB else "$nameB · " + if (labelA != labelB) labelB else stringResource(R.string.card_compat_second)
     val subtitle = stringResource(R.string.card_compat_subtitle, r.common.size, r.sharedArtists.size)
     // The answer first: the two playlists facing each other with the score between them.
-    CompatHero(nameA, nameB, tracksA, tracksB, serviceA, serviceB, r.score, subtitle, stringResource(R.string.card_compat_common_pct, r.commonPercent))
+    CompatHero(shownA, shownB, a?.playlist, b?.playlist, tracksA, tracksB, serviceA, serviceB, r.score, subtitle, stringResource(R.string.card_compat_common_pct, r.commonPercent))
     ToolSplit(
         start = {
             if (r.sharedArtists.isNotEmpty()) ToolSection(stringResource(R.string.card_compat_artists), trailing = { CountPill(r.sharedArtists.size) }) {
@@ -424,16 +431,16 @@ fun CompatibilityCard(snackbar: SnackbarHostState, initialLinks: Pair<String, St
                 }
             }
             // What each could take from the other: the songs come from the other's playlist.
-            Suggestions(stringResource(R.string.card_compat_for, nameA), r.forA, serviceB)
-            Suggestions(stringResource(R.string.card_compat_for, nameB), r.forB, serviceA)
+            Suggestions(stringResource(R.string.card_compat_for, shownA), stringResource(R.string.card_compat_from, shownB), r.forA, serviceB)
+            Suggestions(stringResource(R.string.card_compat_for, shownB), stringResource(R.string.card_compat_from, shownA), r.forB, serviceA)
         },
     )
     pairSlot(pair)
 }
 
-/** The two playlists facing each other, each as four of its covers, with the score between them. */
+/** The two playlists facing each other, each with its picture, with the score between them. */
 @Composable
-private fun CompatHero(nameA: String, nameB: String, tracksA: List<Track>, tracksB: List<Track>, serviceA: String, serviceB: String, score: Int, subtitle: String, detail: String) {
+private fun CompatHero(nameA: String, nameB: String, listA: Playlist?, listB: Playlist?, tracksA: List<Track>, tracksB: List<Track>, serviceA: String, serviceB: String, score: Int, subtitle: String, detail: String) {
     val id = LocalToolIdentity.current
     val glow = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(id.accent.copy(alpha = 0.38f), id.second().copy(alpha = 0.10f)))
     androidx.compose.foundation.layout.BoxWithConstraints(
@@ -444,7 +451,7 @@ private fun CompatHero(nameA: String, nameB: String, tracksA: List<Track>, track
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CoverMosaic(tracksA, serviceA, cover, Modifier.graphicsLayer { rotationZ = -4f })
+                    PlaylistPicture(listA, tracksA, serviceA, cover, Modifier.graphicsLayer { rotationZ = -4f })
                     Text(nameA, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 Text(
@@ -452,7 +459,7 @@ private fun CompatHero(nameA: String, nameB: String, tracksA: List<Track>, track
                     modifier = Modifier.padding(horizontal = 6.dp).padding(bottom = 28.dp),
                 )
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CoverMosaic(tracksB, serviceB, cover, Modifier.graphicsLayer { rotationZ = 4f })
+                    PlaylistPicture(listB, tracksB, serviceB, cover, Modifier.graphicsLayer { rotationZ = 4f })
                     Text(nameB, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
@@ -486,9 +493,12 @@ internal fun ArtistChip(name: String) {
 }
 
 @Composable
-private fun Suggestions(title: String, tracks: List<Track>, serviceId: String) {
+private fun Suggestions(title: String, from: String, tracks: List<Track>, serviceId: String) {
     if (tracks.isEmpty()) return
-    ToolSection(title) { ToolTrackList(tracks.take(5), first = 5, serviceId = serviceId) }
+    ToolSection(title) {
+        Text(from, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ToolTrackList(tracks.take(5), first = 5, serviceId = serviceId)
+    }
 }
 
 /** Covers the user's AI drew in this session, by playlist: "make the card again" does not pay twice. */
@@ -496,6 +506,9 @@ private val aiCovers = HashMap<String, Bitmap>()
 
 /** Track covers picked for a playlist in this session (playlist, variant, how many): changing style does not look them up again. */
 private val pickedCovers = LinkedHashMap<String, List<Bitmap>>()
+
+/** Drops those covers: up to eight playlists' worth, looked up again by the next poster. */
+internal fun forgetPickedCovers() = synchronized(pickedCovers) { pickedCovers.clear() }
 
 /**
  * What the user played most, read from a listening service for the poster, kept per service and
@@ -683,7 +696,7 @@ fun PosterCard(snackbar: SnackbarHostState) {
     var error by remember { mutableStateOf<String?>(null) }
     val saveCover = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         val b = drawn
-        if (uri != null && b != null) Cards.save(ctx, b, uri)
+        if (uri != null && b != null) scope.launch { Cards.save(ctx, b, uri) }
     }
 
     suspend fun draw(card: Cards.PosterCard): Map<Cards.Format, Bitmap> {

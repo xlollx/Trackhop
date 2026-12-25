@@ -20,6 +20,7 @@ import com.xlollx.songport.providers.YouTubeProvider
 import androidx.compose.material3.OutlinedTextField
 import com.xlollx.songport.data.Store
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
@@ -81,6 +82,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -107,7 +109,7 @@ import kotlinx.coroutines.withContext
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Boolean) -> Unit, onSetup: (MusicProvider) -> Unit, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onFilesInTools: (FilesStart) -> Unit = {}, pendingAdd: String? = null, onPendingAddTaken: () -> Unit = {}, addKind: com.xlollx.songport.providers.ServiceCatalog.Category? = null) {
+fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Boolean) -> Unit, onSetup: (MusicProvider) -> Unit, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onFilesInTools: (FilesStart) -> Unit = {}, pendingAdd: String? = null, onPendingAddTaken: () -> Unit = {}, onPendingAddLeft: () -> Unit = {}, addKind: com.xlollx.songport.providers.ServiceCatalog.Category? = null) {
     val ctx = LocalContext.current
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
@@ -122,12 +124,35 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
     val authVersion by AuthEvents.version.collectAsState()
     LaunchedEffect(authVersion) { refresh++ }
 
-    var connectFor by remember { mutableStateOf<MusicProvider?>(null) }
+    // The way to a service the sync editor asked for (pendingAdd) is open here: a dialog of it closed without
+    // going on is said to the caller, which takes the user back to the editor.
+    var forEditor by rememberSaveable { mutableStateOf(false) }
+    fun leftForEditor() { if (forEditor) { forEditor = false; onPendingAddLeft() } }
+
+    var connectFor by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
     connectFor?.let { p ->
-        ConnectDialog(p, onDismiss = { connectFor = null }, onOwnKey = { connectFor = null; onSetup(p) }) {
+        ConnectDialog(p, onDismiss = { connectFor = null; leftForEditor() }, onOwnKey = { connectFor = null; forEditor = false; onSetup(p) }) {
             connectFor = null
+            forEditor = false
             AuthFlow.start(ctx, p)
         }
+    }
+    // An account just added, or added before and never signed in: straight to its key page or its sign-in (ConnectPath).
+    fun goOn(p: MusicProvider) {
+        scope.launch {
+            val (connected, configured) = withContext(Dispatchers.IO) { p.isConnected(ctx) to p.isConfigured(ctx) }
+            when (ConnectPath.next(p.requiresAuth, connected, configured, app = p.installUrl != null, guide = p.setupGuide != null)) {
+                ConnectPath.Next.NOTHING -> forEditor = false
+                ConnectPath.Next.APP -> { forEditor = false; runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.installUrl))) } }
+                ConnectPath.Next.KEY -> { forEditor = false; onSetup(p) }
+                ConnectPath.Next.SIGN_IN -> connectFor = p
+            }
+        }
+    }
+    fun addFirst(service: MusicProvider) {
+        val p = Providers.byId(addConnector(store, service, service.displayName)) ?: service
+        com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
+        goOn(p)
     }
 
     // "+": pick a service, then name the connector.
@@ -139,8 +164,9 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         com.xlollx.songport.sync.RadioConnectors.SHAZAM -> { store.updateSettings { com.xlollx.songport.sync.RadioConnectors.addShazam(it) }; true }
         else -> false
     }
-    if (radioAdding) RadioAddDialog(onDismiss = { radioAdding = false }) { station, name, color ->
+    if (radioAdding) RadioAddDialog(onDismiss = { radioAdding = false; leftForEditor() }) { station, name, color ->
         radioAdding = false
+        forEditor = false
         store.updateSettings { com.xlollx.songport.sync.RadioConnectors.add(it, station, name, color).first }
     }
     if (showAdd) ServiceChooserDialog(
@@ -158,36 +184,43 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
             if (addSpecial(service)) return@ServiceChooserDialog
             // The first account of a service needs no name of its own (the service's, renamable from
             // ⋮): straight to its sign-in, as the first-sync sheet does. A second one is named first.
-            if (data.settings.connectors.none { Providers.byId(it)?.serviceId == service.serviceId }) {
-                val p = Providers.byId(addConnector(store, service, service.displayName)) ?: service
-                com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
-                if (p.requiresAuth) scope.launch {
-                    val (connected, configured) = withContext(Dispatchers.IO) { p.isConnected(ctx) to p.isConfigured(ctx) }
-                    when {
-                        connected -> {}
-                        !configured && p.installUrl != null -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.installUrl))) }
-                        !configured && p.setupGuide != null -> onSetup(p)
-                        else -> connectFor = p
-                    }
-                }
-            } else naming = service
+            if (data.settings.connectors.none { Providers.byId(it)?.serviceId == service.serviceId }) addFirst(service) else naming = service
         },
     )
-    // A service picked in the sync editor's chooser: straight to its name.
+    // A service picked in the sync editor's chooser (or the account it asks to sign in): the same way as the "+" here,
+    // and an account of it still waiting for its key or its sign-in is gone on with. In the screen's own scope:
+    // taking the request changes this effect's key, which would cancel it.
     LaunchedEffect(pendingAdd) {
-        Providers.services().firstOrNull { it.id == pendingAdd }?.let { if (!addSpecial(it)) naming = it }
-        if (pendingAdd != null) onPendingAddTaken()
+        val id = pendingAdd ?: return@LaunchedEffect
+        onPendingAddTaken()
+        val service = Providers.services().firstOrNull { it.id == id } ?: Providers.byId(id) ?: return@LaunchedEffect
+        forEditor = true
+        // The radio's dialog can still be closed without a station; Shazam is simply there.
+        if (addSpecial(service)) { forEditor = radioAdding; return@LaunchedEffect }
+        scope.launch {
+            val accounts = withContext(Dispatchers.IO) {
+                store.data.settings.connectors.mapNotNull { Providers.byId(it) }.filter { it.serviceId == service.serviceId }
+                    .map { ConnectPath.Account(it.id, it.serviceId, ready = !it.requiresAuth || it.isConnected(ctx)) }
+            }
+            when (val start = ConnectPath.start(id, service.serviceId, accounts)) {
+                is ConnectPath.Start.GoOn -> Providers.byId(start.id)?.let { goOn(it) }
+                ConnectPath.Start.AddFirst -> addFirst(service)
+                ConnectPath.Start.NameFirst -> naming = service
+            }
+        }
     }
     naming?.let { service ->
         val n = data.settings.connectors.count { Providers.byId(it)?.serviceId == service.serviceId } + 1
         NameDialog(
             title = stringResource(R.string.connector_add),
             initial = if (n == 1) service.displayName else "${service.displayName} $n",
-            onDismiss = { naming = null },
+            onDismiss = { naming = null; leftForEditor() },
         ) { name ->
             naming = null
-            addConnector(store, service, name)
+            val id = addConnector(store, service, name)
             com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
+            // Wanted by the sync editor: on to its sign-in too, not left as a card to find.
+            if (forEditor) Providers.byId(id)?.let { goOn(it) }
         }
     }
     var renaming by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
@@ -251,7 +284,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
             val connected = p.requiresAuth && runCatching { p.isConnected(ctx) }.getOrDefault(false)
             AccountEntry(
                 p.id, p.displayName, com.xlollx.songport.providers.Providers.customName(p.id),
-                if (connected) runCatching { p.accountName(ctx) }.getOrNull() else null, p.pluginBased, connected,
+                if (connected) runCatching { p.accountName(ctx) }.getOrNull() else null, p.pluginBased || p.unofficial, connected,
             )
         }
     }
@@ -534,6 +567,13 @@ private fun ProviderCard(
     val configured = remember(p.id) { p.isConfigured(ctx) }
     val connected = remember(p.id) { p.isConnected(ctx) }
     val account = remember(p.id) { p.accountName(ctx) }
+    // The phone's secure storage did not open: what was signed in to meanwhile is kept without encryption, and the card says so.
+    // A web service answers from its own app, which may have to start first: asked off the main thread, null meanwhile.
+    val known = remember(p.id) { if (!connected) false else if (p.pluginBased) null else com.xlollx.songport.data.TokenStore.unavailable(ctx) != null }
+    val told by androidx.compose.runtime.produceState<Boolean?>(null, p.id) {
+        if (known == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.xlollx.songport.providers.BridgePlugin.keptPlain(ctx, p) }
+    }
+    val plain = known ?: told
     // A web session gone for good (SoundCloud): connected on paper, but only a new sign-in brings it back.
     val expired = remember(p.id) { connected && p is SoundCloudBridgeProvider && p.sessionExpired(ctx.env) }
     // A card of the page, as a section of Tools or Settings: the pill says the state, a session gone wears the error's line.
@@ -557,10 +597,11 @@ private fun ProviderCard(
             else if (!configured) StatusPill(stringResource(R.string.not_configured), Tone.Neutral)
         }
         val encrypted: @Composable (Modifier) -> Unit = { m ->
-            Row(m, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+            // Its room is there from the start; the words come with the answer.
+            Row(m.alpha(if (plain == null) 0f else 1f), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (plain == true) Icons.Filled.LockOpen else Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.account_encrypted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (plain == true) R.string.account_plain else R.string.account_encrypted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Column(Modifier.padding(16.dp)) {
@@ -663,7 +704,7 @@ private fun ProviderCard(
             // Detto una volta, dove si sceglie di usarlo: meglio qui che come sorpresa a sync finita.
             if (p.experimental || p.alpha || p.beta) {
                 Spacer(Modifier.height(8.dp))
-                PageNote(stringResource(if (p.experimental) R.string.experimental_note else if (p.alpha) R.string.alpha_note else R.string.beta_note))
+                PageNote(stringResource(if (p.experimental) p.experimentalNoteRes else if (p.alpha) R.string.alpha_note else R.string.beta_note))
             }
             if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroFolderSection()
             else if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()
@@ -1123,7 +1164,7 @@ private fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) ->
 internal fun lastRunTrouble(data: com.xlollx.songport.data.StoreData, p: MusicProvider): Boolean {
     val jobs = data.syncs.filter { it.source.provider == p.id || it.target.provider == p.id }.map { it.id }.toSet()
     if (jobs.isEmpty()) return false
-    val last = data.reports.filter { it.jobId in jobs }.maxByOrNull { it.startedEpoch } ?: return false
+    val last = data.reports.filter { it.jobId in jobs && !it.stopped }.maxByOrNull { it.startedEpoch } ?: return false
     if (System.currentTimeMillis() - last.startedEpoch > 3 * 24 * 3600_000L) return false
     val err = last.error ?: return false
     return err.contains(p.displayName, ignoreCase = true)
@@ -1138,7 +1179,7 @@ private fun GamesFolderSection() {
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            store.updateSettings { it.copy(gamesFolder = uri.toString()) }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = uri.toString()) } }
         }
     }
     val lost = remember(folder) { com.xlollx.songport.sync.WantedFolderExport.problem(ctx, folder) }
@@ -1154,7 +1195,7 @@ private fun GamesFolderSection() {
     }
     Text(stringResource(R.string.games_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(gamesFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
 /** Kodi's playlists/music folder, where the playlists made here are written as .m3u, picked once with the system's picker and kept across restarts. */
@@ -1166,7 +1207,7 @@ private fun KodiFolderSection() {
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-            store.updateSettings { it.copy(kodiFolder = uri.toString()) }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = uri.toString()) } }
         }
     }
     val lost = remember(folder) { com.xlollx.songport.sync.WantedFolderExport.problem(ctx, folder) }
@@ -1182,7 +1223,7 @@ private fun KodiFolderSection() {
     }
     Text(stringResource(R.string.kodi_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(kodiFolder = "") } }) { Text(stringResource(R.string.kodi_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = "") } } }) { Text(stringResource(R.string.kodi_folder_stop)) }
 }
 
 /** On the Clone Hero card: the chosen folder's name with Change folder, or Choose folder while none is set. */
@@ -1210,7 +1251,7 @@ internal fun rememberCloneHeroFolderPicker(onPicked: () -> Unit = {}): () -> Uni
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            store.updateSettings { it.copy(cloneHeroFolder = uri.toString()) }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(cloneHeroFolder = uri.toString()) } }
             onPicked()
         }
     }
@@ -1235,7 +1276,7 @@ private fun CloneHeroFolderSection() {
         TextButton(onClick = pick) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.clonehero_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(cloneHeroFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(cloneHeroFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
 /** The stations of the radio connectors as live_streams.sii for Euro Truck Simulator 2 and American Truck Simulator, into the games folder. */

@@ -19,18 +19,20 @@ Send a *broadcast intent* (in Tasker: Task › System › Send Intent, target *B
 |---|---|---|
 | `com.xlollx.songport.action.RUN_ALL` | none | Runs every sync |
 | `com.xlollx.songport.action.RUN` | `sync` = the sync's name (any case) or its id | Runs that sync |
-| `com.xlollx.songport.action.RUN` | `group` = the name (any case) or id of a multi sync | Runs that multi sync: its syncs that are turned on, one after the other, as one run. A name that is no sync's but a multi sync's works in `sync` too |
+| `com.xlollx.songport.action.RUN` | `group` = the name (any case) or id of a multi sync | Runs that multi sync: its syncs that are turned on, as one run. A name that is no sync's but a multi sync's works in `sync` too |
 | `com.xlollx.songport.action.RUN` | `tag` = `genre=metal` (or a key alone, `gym`) and/or `label` = a label's name | Runs the syncs with that tag or label that are turned on |
 
-A command sent while automation is off is ignored, and the log says so (Settings › Advanced › Sync log › Export log).
+A command sent while automation is off is ignored, and the log says so (Settings › Advanced › Log › Export log).
 
 ## The end of a sync
 
 When a sync ends, Trackhop sends the broadcast `com.xlollx.songport.event.SYNC_FINISHED` with
 these extras: `sync` (name), `id`, `added`, `removed`, `notFound`, `toReview` (numbers), `ok`
-(true/false) and `error` (the first part of the error, when it failed). In Tasker: Event › System ›
+(true/false) and `error` (the first part of the error, when it failed, without the addresses of
+your own servers and your accounts' names). In Tasker: Event › System ›
 Intent Received, action `com.xlollx.songport.event.SYNC_FINISHED`; the extras are local variables
-(`%added`, `%ok`…). Nothing about your tracks or accounts is sent.
+(`%added`, `%ok`…). Nothing about your tracks or accounts is sent; any
+app on the phone can read the event, the sync's name included, while automation is on.
 
 ### When a multi sync ends
 

@@ -14,7 +14,7 @@ Thanks for helping. Issues and pull requests are welcome, from anyone.
 Requirements: JDK 17, Android SDK with platform 36. From `android/`:
 
 ```bash
-./gradlew :core:test :ytm:test testFullDebugUnitTest :bridge:testDebugUnitTest   # what CI runs
+./gradlew :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest   # what CI runs
 ./gradlew assembleFullDebug                                                      # GitHub build
 ```
 
