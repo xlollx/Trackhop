@@ -4,6 +4,7 @@ package okhttp3
 
 import com.xlollx.songport.ios.Sockets
 import com.xlollx.songport.ios.failure
+import com.xlollx.songport.ios.strict
 import com.xlollx.songport.ios.toBytes
 import com.xlollx.songport.ios.toData
 import platform.Foundation.NSData
@@ -53,7 +54,7 @@ internal val wire: Wire = object : Wire {
         val url = request.url
         // Only where the engine asks for a short wait: elsewhere the session's own time will do.
         if (limits.connect in 1..8_000) Sockets.probe(url.host, url.port, limits.connect)
-        val r = NSMutableURLRequest.requestWithURL(NSURL.URLWithString(url.toString()) ?: throw java.io.IOException("the system does not take this address"))
+        val r = NSMutableURLRequest.requestWithURL(NSURL.URLWithString(strict(url.toString())) ?: throw java.io.IOException("the system does not take this address"))
         r.setHTTPMethod(request.method)
         r.setTimeoutInterval(if (limits.read == 0L) 7.0 * 24 * 3600 else limits.read / 1000.0) // Between one piece and the next.
         for ((k, v) in request.headers) r.addValue(v, forHTTPHeaderField = k)

@@ -9,7 +9,9 @@ import kotlin.time.measureTime
 
 /** How long the engine's own work takes here, printed (lines "SPEED"): Kotlin/Native reads patterns and makes objects slower than the JVM. */
 class SpeedTest {
-    private fun songs(n: Int) = (1..n).map { Track("t$it", "Song number $it (feat. Guest ${it % 700}) - Remastered 2011", listOf("The Band ${it % 300}", "Guest ${it % 700}"), "Album ${it % 500} (Deluxe Edition)", 200_000) }
+    private fun songs(n: Int) = (1..n).map { Track("t$it", "${word(it)} ${word(it * 31 + 7)} (feat. Guest ${it % 700}) - Remastered 2011", listOf("The Band ${it % 300}", "Guest ${it % 700}"), "Album ${it % 500} (Deluxe Edition)", 200_000) }
+    /** Words of their own, as titles have: in a list where every title is "Song number …" each song is held against all the others. */
+    private fun word(n: Int): String = buildString { var x = n % 1_700 + 50; while (x > 0) { append("bdfgklmnprstvz"[x % 14]).append("aeiou"[x % 5]); x /= 14 } }
     private fun said(what: String, n: Int, block: () -> Unit) {
         val took = measureTime(block)
         println("SPEED $what: $n in ${took.inWholeMilliseconds} ms, ${took.inWholeMicroseconds / n} us each")

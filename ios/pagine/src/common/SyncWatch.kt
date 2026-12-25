@@ -15,12 +15,17 @@ class SyncLook(val work: SyncWork?, val ended: List<String>, val failed: Boolean
  * on for that long, and what ended while nobody looked. The time is measured, not looked up: the pace of the last minute,
  * whatever the service, the line and the songs already known make of it.
  */
-internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long = java.lang.System::currentTimeMillis) {
+internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long = java.lang.System::currentTimeMillis, private val again: (com.xlollx.songport.model.SyncJob) -> Unit) {
     private class Sample(val at: Long, val done: Int)
     private class Counting(val step: Progress.Step, var done: Int, var total: Int) { val samples = ArrayDeque<Sample>() }
     private val counting = HashMap<String, Counting>()
     private var running = emptyMap<String, String?>()
     private var pausedByHand: Set<String>? = null
+    /** The syncs at work when the app was stopped, each with the report it had before; [awake]: until when they are looked after. */
+    private var asleep = emptyMap<String, String?>()
+    private var awake = 0L
+    /** Begun again by [brokenBySleep], each with the report of the time that broke: the last songs can take less than the time between two looks. */
+    private var begun = emptyMap<String, String?>()
 
     fun look(): SyncLook {
         val at = SyncState.running.value
@@ -34,14 +39,32 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
         }
         counting.keys.retainAll(at.keys)
         // Ended since the last look: each with the report it left, unless it left none (stopped before it began).
-        val over = running.filterKeys { it !in at }.mapNotNull { (id, before) ->
+        val over = (running + begun).filterKeys { it !in at }.mapNotNull { (id, before) ->
             val job = env.store.job(id) ?: return@mapNotNull null
             job.lastReportId?.takeIf { it != before }?.let { r -> env.store.report(r) }
         }.filter { !it.stopped && it.error != env.text("sync_stopped") } // The person stopped it: no news to them.
+        begun = begun.filter { (id, before) -> id !in at && env.store.job(id)?.lastReportId == before }
+        val broken = brokenBySleep(at.keys)
         running = at.keys.associateWith { id -> if (id in running) running[id] else env.store.job(id)?.lastReportId }
-        return SyncLook(work(), over.map { r ->
+        val told = over.filter { it.jobId !in broken }
+        return SyncLook(work(), told.map { r ->
             r.jobName + ": " + (r.error ?: ("${songs(r.added)} added" + if (r.unmatched.isEmpty()) "" else ", ${number(r.unmatched.size)} not found"))
-        }, over.any { it.error != null })
+        }, told.any { it.error != null })
+    }
+
+    /**
+     * A sync that the sleep broke: a question open meanwhile failed, and could not simply be asked again. It is begun again,
+     * once, with everything it had found; the person asked for it, and nothing is wrong with the service.
+     */
+    private fun brokenBySleep(at: Set<String>): Set<String> {
+        if (awake == 0L) return emptySet()
+        if (now() > awake) { awake = 0; asleep = emptyMap(); return emptySet() }
+        val over = asleep.keys.filter { it !in at }.mapNotNull { id -> env.store.job(id) }.filter { it.lastReportId != asleep[it.id] }
+        asleep = asleep - over.map { it.id }.toSet()
+        val broken = over.filter { j -> j.lastReportId?.let { env.store.report(it) }?.let { it.netError != null || com.xlollx.songport.sync.isTransientNetwork(it.error) } == true }
+        for (j in broken) { env.log("sync", "${j.name}: the iPhone slept with a question open; begun again from where it was"); again(j) }
+        begun = begun + broken.associate { it.id to it.lastReportId }
+        return broken.map { it.id }.toSet()
     }
 
     private fun work(): SyncWork? {
@@ -69,10 +92,15 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
     fun sleep() {
         if (pausedByHand != null) return
         pausedByHand = SyncState.paused.value
+        asleep = atWork()
         SyncState.pauseAll()
     }
+    private fun atWork() = (SyncState.running.value.keys - SyncState.paused.value).associateWith { env.store.job(it)?.lastReportId }
 
     fun goOn() {
+        // Never told to wait, stopped all the same: what is at work now was at work then.
+        if (asleep.isEmpty()) asleep = atWork()
+        awake = now() + AFTER_MS
         val before = pausedByHand ?: return
         pausedByHand = null
         // The pace before the sleep says nothing of the pace after it.
@@ -83,5 +111,5 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
 
     private fun number(n: Int) = n.toString().reversed().chunked(3).joinToString(",").reversed()
     private fun songs(n: Int) = if (n == 1) "1 song" else "${number(n)} songs"
-    private companion object { const val WINDOW_MS = 60_000L; const val RECENT_MS = 12_000L }
+    private companion object { const val WINDOW_MS = 60_000L; const val RECENT_MS = 12_000L; const val AFTER_MS = 120_000L }
 }

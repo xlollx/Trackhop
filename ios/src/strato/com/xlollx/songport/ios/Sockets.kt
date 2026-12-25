@@ -165,6 +165,20 @@ object Sockets {
 }
 
 /**
+ * [url] with nothing in it that Apple's URL does not take: given one such letter ("filter[query]=a%20b" has two) it writes the
+ * whole address again, and what was written already twice ("a%2520b"): TIDAL was asked for songs nobody has.
+ */
+fun strict(url: String): String {
+    val path = url.indexOf('/', url.indexOf("://") + 3).let { if (it < 0) url.length else it }
+    return url.substring(0, path) + buildString {
+        for ((i, c) in url.substring(path).withIndex()) {
+            val hex = c == '%' && url.length >= path + i + 3 && url.substring(path + i + 1, path + i + 3).all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+            if (c in "[]{}|\\^`\"<> " || c == '%' && !hex) append('%').append(c.code.toString(16).uppercase()) else append(c)
+        }
+    }
+}
+
+/**
  * An error of NSURLSession (NSURLErrorDomain) on [host] as the exception OkHttp has for it, with OkHttp's own words: the
  * engine reads them too ([com.xlollx.songport.net.NetError]), and the system's are in the phone's language. Here, not in
  * src/ios, so that Linux can test it.

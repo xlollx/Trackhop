@@ -2,7 +2,7 @@
 """The app's pages without the app: the Linux build of the same code (pagine), a made-up TIDAL, and every page opened.
 pagine.py <program> <packed files> <out>. Says how many pages opened and how fast, what a program without the window's cookie gets, a
 sign-in, a playlist, a repeated song taken away, and what the "store" edition still names. Ends with 1 when something is wrong."""
-import http.client, json, os, queue, random, re, socket, subprocess, sys, tempfile, threading, time, urllib.parse as u
+import http.client, json, os, queue, random, re, signal, socket, subprocess, sys, tempfile, threading, time, urllib.parse as u
 
 PROGRAM, FILES, OUT = sys.argv[1:4]
 HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True)
@@ -109,6 +109,7 @@ def ended_by_the_phone(songs=600, times=40):
     tell(p, "goon", "GOON"); t = time.time(); looks = [one]
     while time.time() - t < 400 and " ENDED Slow" not in looks[-1]: time.sleep(2); looks.append(tell(p, "look", "LOOK"))
     print("asleep at:", one, "- then, every ten seconds:", *looks[1::5], "- at the end:", looks[-1], sep="\n  ")
+    asleep_with_a_question_open(p, w, tell)
     t = time.time(); w.ask("POST", run, {}, follow=False); time.sleep(0.3)
     while " ENDED Slow" not in tell(p, "look", "LOOK") and time.time() - t < 200: time.sleep(0.3)
     print("the same sync again, with nothing left to do: %.1f s for %d songs" % (time.time() - t, songs))
@@ -116,6 +117,24 @@ def ended_by_the_phone(songs=600, times=40):
     print("on the service at the end: %d songs, %d different" % (len(there), len(set(there))))
     if len(there) != songs or len(set(there)) != songs: wrong.append("the playlist has %d songs, %d different, not %d" % (len(there), len(set(there)), songs))
     p.terminate()
+
+
+def asleep_with_a_question_open(p, w, tell):
+    """iOS stops the whole program while a service is thinking, and the service hangs up meanwhile (seen on a real iPhone 17). Asleep
+    for long, the question is asked again; for an instant, too short to notice, the sync that failed for it is begun again by itself."""
+    def fake(path): c = http.client.HTTPConnection("127.0.0.1", FAKE); c.request("GET", path); return c.getresponse().read()
+    # Songs of their own: those of the big list are known by now, and nobody would be asked.
+    for name, nap, first in (("Long nap", 8, 601), ("Short nap", 1, 631)):
+        w.ask("POST", "/files/text", {"name": name, "text": "\n".join("Slow band - Slow song %d" % i for i in range(first, first + 30))})
+        made = w.ask("POST", "/syncs", {"src": "csv", "dst": "tidal", "srcPlaylist": name, "dstPlaylist": "", "name": name}, follow=False)
+        at = "/syncs/" + re.search(r"/syncs/([\w-]+)", made[3]).group(1)
+        fake("/pace?s=2"); w.ask("POST", at + "/run", {}, follow=False); time.sleep(5)
+        tell(p, "look", "LOOK"); tell(p, "sleep", "SLEEP"); p.send_signal(signal.SIGSTOP); time.sleep(nap / 2); fake("/hang-up"); time.sleep(nap / 2); p.send_signal(signal.SIGCONT)
+        time.sleep(1); tell(p, "goon", "GOON"); fake("/pace?s=0.1"); said = []; t = time.time()
+        while time.time() - t < 90 and " ENDED " + name not in (said[-1] if said else ""): time.sleep(1); said.append(tell(p, "look", "LOOK"))
+        print("asleep %d s with a question open: %s" % (nap, said[-1]))
+        if not said[-1].endswith(name + ": 30 songs added"): wrong.append("the nap broke the sync for good: %s" % said[-1])
+    fake("/pace?s=0.4")
 
 
 def secrets_apart():

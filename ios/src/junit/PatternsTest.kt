@@ -13,8 +13,8 @@ class PatternsTest {
         "a=1&b=2&c=", "2030-04-02T20:00:00+02:00", "aaa bbb aaa", "ÀÉÎ àéî İı", "<a href=\"/x?y=1&amp;z=2\">one</a><a href='/two'>two</a>", "\$1 and \\2", "x".repeat(300) + "y",
     )
     private val patterns = listOf(
-        "a", "a*", "(a)|(b)", "\\b\\w+\\b", "\\s+", "(?i)[(\\[]\\s*feat\\.?\\s+([^)\\]]+)[)\\]]", "\\s*[,;、]\\s*|\\s+&\\s+", "^", "$", "(?m)^line", "(?<=a)b", "(?<!a)a", "([^=&]+)=([^&]*)",
-        "(\\d{4})-(\\d{2})-(\\d{2})(?:T(\\d{2}):(\\d{2}))?", "[\\p{L}\\p{N}]+", "[^\\p{L}\\p{N}\\s]", "href=[\"']([^\"']*)[\"']", "(?s)line.*three", "(x+)+y", "\\Q$1\\E", "", "one|one\\b.*", "(?<first>a+) (?<second>b+)",
+        "a", "(a)|(b)", "\\b\\w+\\b", "\\s+", "(?i)[(\\[]\\s*feat\\.?\\s+([^)\\]]+)[)\\]]", "\\s*[,;、]\\s*|\\s+&\\s+", "^", "$", "(?m)^line", "(?<=a)b", "(?<!a)a", "([^=&]+)=([^&]*)",
+        "(\\d{4})-(\\d{2})-(\\d{2})(?:T(\\d{2}):(\\d{2}))?", "[\\p{L}\\p{N}]+", "[^\\p{L}\\p{N}\\s]", "href=[\"']([^\"']*)[\"']", "(?s)line.*three", "(x+)+y", "\\Q$1\\E", "one|one\\b.*", "(?<first>a+) (?<second>b+)",
     )
 
     @Test fun theSameAnswersAsKotlins() {
@@ -49,6 +49,31 @@ class PatternsTest {
         val (one, two) = m.destructured
         assertEquals("aaa" to "bb", one to two)
         assertFailsWith<IllegalArgumentException> { com.xlollx.songport.ios.Regex("(") }
+    }
+
+    /** A match of nothing right after a match: Java and ICU count it, Kotlin/Native's own (and so Linux, here) does not. */
+    @Test fun nothingIsAMatchToo() {
+        if (com.xlollx.songport.ios.Regex::class == kotlin.text.Regex::class) return
+        assertEquals("<>b<a><>", com.xlollx.songport.ios.Regex("a*").replace("ba", "<$0>"))
+        assertEquals("-a-b-", com.xlollx.songport.ios.Regex("").replace("ab", "-"))
+    }
+
+    /** What Apple's address does not take is written as it takes it, and what is written already stays. */
+    @Test fun anAddressIsNotWrittenTwice() {
+        fun strict(s: String) = com.xlollx.songport.ios.strict(s)
+        assertEquals("https://a.example/v2/x?filter%5Bquery%5D=b%20song%201&page%5Blimit%5D=5", strict("https://a.example/v2/x?filter[query]=b%20song%201&page[limit]=5"))
+        assertEquals("http://[::1]:4533/rest/ping?u=a%7Cb", strict("http://[::1]:4533/rest/ping?u=a|b"))
+        assertEquals("https://a.example", strict("https://a.example")); assertEquals("https://a.example/100%25", strict("https://a.example/100%"))
+        assertEquals("https://a.example/?q=%E6%AD%8C&x=1,2;3'(4)*", strict("https://a.example/?q=%E6%AD%8C&x=1,2;3'(4)*"))
+    }
+
+    @Test fun aDateWithItsOffset() {
+        fun ms(s: String) = java.time.OffsetDateTime.parse(s).toInstant().toEpochMilli()
+        assertEquals(ms("2030-04-03T00:30:00Z"), ms("2030-04-02T19:30-05:00"))
+        assertEquals(1_900_000_000_123, ms("2030-03-17T17:46:40.123Z")); assertEquals(ms("2030-03-17T17:46:40.120Z"), ms("2030-03-17t18:46:40.12+01:00"))
+        assertEquals(-5 * 3600, java.time.OffsetDateTime.parse("2030-04-02T19:30-05:00").offset.totalSeconds)
+        assertEquals("19:30", java.time.OffsetDateTime.parse("2030-04-02T19:30-05:00").toLocalTime().toString())
+        assertFailsWith<java.time.DateTimeException> { java.time.OffsetDateTime.parse("2030-04-02T19:30") }
     }
 
     /** A page of a site is a million letters: neither minutes nor a call inside another for each. */

@@ -106,8 +106,8 @@ final class Home: NSObject, ObservableObject {
         long.tickAway(server)
         let left = min(UIApplication.shared.backgroundTimeRemaining, given.map { $0 - Date().timeIntervalSince(since) } ?? .infinity)
         if !server.busy { return endBackground() }
-        // Not at the last instant: the song at hand is answered first, and nothing is cut in the middle of a question to a service.
-        if left < 12, !waits { waits = true; long.pause(server) }
+        // Not at the last instant: the song at hand is answered first, and it may take several questions to a slow service.
+        if left < 16, !waits { waits = true; long.pause(server) }
         if waits, server.still || left < 4 { server.away(); endBackground() }
     }
 
