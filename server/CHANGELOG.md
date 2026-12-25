@@ -66,6 +66,8 @@ the Docker image carried the app's version.
 - **Hopback's old name is gone from the API, the command line and MCP**, as announced in 2.4: `GET` and `POST /api/v1/wrapped` answer 410 with the new address, `/api/v1/hopback`; `trackhop wrapped`, `get_wrapped` and `make_wrapped` are no longer there. The page's old address still opens Hopback.
 - **Pages: every field's name is tied to its field**, for screen readers.
 - **The Docker image is built on base images fixed by their digest**, and the tools the releases are made with are fixed by their hash.
+- **When the destination lists fewer songs than it holds, a sync waits before it adds them again.** Some services now and then list fewer songs than they count, and a sync from one playlist to another then added the missing ones again. Now it reads the playlist once more and leaves out what was there before: the sync says how many songs wait and why. A song still missing after 6 hours is added, so none is lost; one that has left the count too is added at once. The first sync into a playlist that Trackhop has never read cannot tell.
+- **Multi syncs and two-way syncs that follow removals** read a playlist once more in the same run when its count and its list of songs do not agree, so a song you have just put back is seen sooner.
 
 ## 2.5.0
 

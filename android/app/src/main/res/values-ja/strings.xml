@@ -5471,4 +5471,7 @@
     <string name="to_fix_clear">検索とフィルターを解除</string>
     <string name="security_lock_no_screenshots">オンにすると、Trackhopのスクリーンショットも撮れなくなります。このAndroidバージョンではこの方法でしか画面を隠せません。</string>
     <string name="tools_make_not_listed">%1$sは受け付けましたが、一覧にありません</string>
+    <string name="adds_waiting">待機中の曲：%1$d</string>
+    <string name="note_adds_wait_listing">今回は再追加しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、まだプレイリストにあるかもしれません。最初に気づいてから 6 時間たってもなければ、次の同期で追加します。</string>
+    <string name="note_adds_wait_uncounted">今回は再追加しなかった曲：%1$d 曲。プレイリストにあった曲ですが、今回 %2$s が返さなかったため、応答に含まれていないだけかもしれません。最初に気づいてから 6 時間たってもなければ、次の同期で追加します。</string>
 </resources>

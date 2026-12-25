@@ -5632,4 +5632,7 @@
     <string name="to_fix_clear">Suche und Filter löschen</string>
     <string name="security_lock_no_screenshots">Damit sind auch Screenshots von Trackhop aus: Diese Android-Version kann Seiten nur so verbergen.</string>
     <string name="tools_make_not_listed">%1$s hat zugestimmt, führt ihn aber nicht auf</string>
+    <string name="adds_waiting">Wartende Songs: %1$d</string>
+    <string name="note_adds_wait_listing">Vorerst nicht erneut hinzugefügt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese sind also vielleicht noch in der Playlist. Fehlen sie 6 Stunden, nachdem das zum ersten Mal auffiel, immer noch, fügt die nächste Synchronisierung sie hinzu.</string>
+    <string name="note_adds_wait_uncounted">Vorerst nicht erneut hinzugefügt: %1$d. Sie waren in der Playlist und %2$s hat sie diesmal nicht aufgelistet; sie fehlen also vielleicht nur in der Antwort. Fehlen sie 6 Stunden, nachdem das zum ersten Mal auffiel, immer noch, fügt die nächste Synchronisierung sie hinzu.</string>
 </resources>

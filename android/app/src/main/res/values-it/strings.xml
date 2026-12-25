@@ -5635,4 +5635,7 @@
     <string name="to_fix_clear">Azzera ricerca e filtri</string>
     <string name="security_lock_no_screenshots">Con questa opzione non si possono fare screenshot di Trackhop: questa versione di Android nasconde le pagine solo così.</string>
     <string name="tools_make_not_listed">%1$s ha detto di sì, ma non lo elenca</string>
+    <string name="adds_waiting">Brani in attesa: %1$d</string>
+    <string name="note_adds_wait_listing">Non riaggiunti per ora: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere ancora nella playlist. Se mancano ancora 6 ore dopo la prima volta, la sync successiva li aggiunge.</string>
+    <string name="note_adds_wait_uncounted">Non riaggiunti per ora: %1$d. Erano nella playlist e questa volta %2$s non li ha elencati, quindi potrebbero mancare solo dalla sua risposta. Se mancano ancora 6 ore dopo la prima volta, la sync successiva li aggiunge.</string>
 </resources>

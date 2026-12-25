@@ -943,6 +943,8 @@ fun SyncsScreen(
 /** What a sync card's pill says. */
 internal enum class CardStatus {
     RUNNING, PAUSING, PAUSED, DISABLED, NEVER, ERROR, HELD_BACK, INCOMPLETE, NOT_ADDED, NOT_FOUND, TO_CHECK, EMPTY_SOURCE, OK, OFFLINE, GOES_ON,
+    /** Songs that the target did not list this time are not added again yet ([SyncReport.addsWaiting]): nothing to do for the user. */
+    ADDS_WAIT,
     /** Only a multi sync's: one of its exact copies waits for the user's yes before it loses the songs only it has ([NwayStatus]). */
     TO_CONFIRM,
 }
@@ -972,6 +974,7 @@ internal fun cardStatus(isRunning: Boolean, enabled: Boolean, report: SyncReport
     report.unmatchedTracks.isNotEmpty() -> CardStatus.NOT_FOUND
     // Matches to double-check: something left to fix, as the header counts it (SyncFilter.needsFix), not "Up to date".
     report.reviewTracks.isNotEmpty() -> CardStatus.TO_CHECK
+    report.addsWaiting > 0 -> CardStatus.ADDS_WAIT
     // The source listed nothing at all (no loved tracks yet, an emptied playlist): said, not a silent "+0".
     // A radio sync with nothing new on air is normal.
     !radio && report.sourceEmpty -> CardStatus.EMPTY_SOURCE
@@ -1396,6 +1399,7 @@ private fun statusInfo(
         // The songs not found, and apart from them those the target found and refused when added.
         CardStatus.NOT_FOUND -> CardStatusInfo(toFixText(report!!.unmatchedTracks.size, report.refusedTracks.size, nwayService(job.target.provider)), Tone.Warning, Icons.Filled.Warning) { onReview(report.id) }
         CardStatus.TO_CHECK -> CardStatusInfo(toCheckText(report!!.reviewTracks.size), Tone.Warning, Icons.Filled.Warning) { onReview(report.id) }
+        CardStatus.ADDS_WAIT -> CardStatusInfo(stringResource(R.string.adds_waiting, report!!.addsWaiting), Tone.Neutral, Icons.Filled.Schedule, onClick = onOpenLog)
         CardStatus.EMPTY_SOURCE -> CardStatusInfo(stringResource(R.string.pill_source_empty), Tone.Warning, Icons.Filled.Info)
         // Up to date only once checked: the source seen unchanged since the last run. Changed:
         // a tap runs it. Not checkable (no version from the service, offline) or not checked

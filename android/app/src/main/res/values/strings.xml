@@ -5646,4 +5646,7 @@
     <string name="to_fix_clear">Clear search and filters</string>
     <string name="security_lock_no_screenshots">With this on, screenshots of Trackhop are off too: this Android version hides pages only that way.</string>
     <string name="tools_make_not_listed">%1$s said yes, but does not list it</string>
+    <string name="adds_waiting">Songs waiting: %1$d</string>
+    <string name="note_adds_wait_listing">Not added again for now: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may still be in the playlist. If they are still missing 6 hours after that was first seen, the next sync adds them.</string>
+    <string name="note_adds_wait_uncounted">Not added again for now: %1$d. They were in the playlist, and %2$s did not list them this time, so they may only be missing from its answer. If they are still missing 6 hours after that was first seen, the next sync adds them.</string>
 </resources>

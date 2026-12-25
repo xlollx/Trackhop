@@ -5641,4 +5641,7 @@
     <string name="to_fix_clear">Limpar busca e filtros</string>
     <string name="security_lock_no_screenshots">Com isso ligado, também não é possível capturar telas do Trackhop: esta versão do Android só esconde as páginas assim.</string>
     <string name="tools_make_not_listed">%1$s aceitou, mas não a mostra</string>
+    <string name="adds_waiting">Músicas em espera: %1$d</string>
+    <string name="note_adds_wait_listing">Não adicionadas de novo por enquanto: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas ainda podem estar na playlist. Se ainda faltarem 6 horas depois da primeira vez, a sincronização seguinte as adiciona.</string>
+    <string name="note_adds_wait_uncounted">Não adicionadas de novo por enquanto: %1$d. Elas estavam na playlist e %2$s não as listou desta vez, então podem estar faltando só na resposta. Se ainda faltarem 6 horas depois da primeira vez, a sincronização seguinte as adiciona.</string>
 </resources>

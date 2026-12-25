@@ -298,39 +298,45 @@ class ShortTargetTest {
 
     /**
      * Pages lost for some hours, songs taken out by the user, songs new in the source, listings and counts of
-     * before the last run, runs without a count, drawn by lot: no song twice while a page is never away for the
-     * six hours that make it believed, and in the end none is missing.
+     * before the last run, runs without a count, drawn by lot: no song twice while none is away for the six hours
+     * that make it believed, and in the end none is missing. Only songs that a run has listed are taken out: one
+     * never listed after it was added is left alone for a month, as before.
      */
     @Test fun thousandsOfRuns() {
-        var runs = 0; var twice = 0; var lost = 0
+        var runs = 0; val wrong = ArrayList<String>()
         for (seed in 1..150) {
             val lot = java.util.Random(seed.toLong())
             settled(40 + lot.nextInt(60), mirror = seed % 2 == 0)
             var next = src.lists.getValue("p").size + 1
             var pageUntil = 0L; var oldUntil = 0L
-            var before = dst.lists.getValue("t").toList()
-            repeat(24) {
+            /** What the last run listed; the playlist before the last run, when that added to it. */
+            var seen = there(); var before: List<Track>? = null
+            val done = ArrayList<String>()
+            for (n in 1..24) {
+                var calm = dst.hidden.isEmpty() && oldUntil == 0L
                 if (now >= pageUntil) dst.hidden.clear()
-                if (now >= oldUntil) dst.thaw()
-                val calm = dst.hidden.isEmpty() && oldUntil <= now
+                if (now >= oldUntil) { dst.thaw(); oldUntil = 0 }
                 dst.countless = lot.nextInt(6) == 0
+                if (dst.countless) done += "$n:no count"
                 when (lot.nextInt(6)) {
-                    0 -> if (calm) { hide(1 + lot.nextInt(12), 1 + lot.nextInt(20)); pageUntil = now + 5 * 3_600_000L }
-                    1 -> if (calm) gone(1 + lot.nextInt(next - 1))
-                    2 -> repeat(1 + lot.nextInt(5)) { src.lists.getValue("p") += song("s", next++) }
-                    // Behind by what the last run put there, and nothing else.
-                    3 -> if (calm && before.size < there().size && before.map { t -> t.id } == there().take(before.size)) { dst.freeze(before); oldUntil = now + 2 * 3_600_000L }
+                    0 -> if (calm) { hide(1 + lot.nextInt(12), 1 + lot.nextInt(20)); pageUntil = now + 5 * 3_600_000L; done += "$n:hidden ${dst.hidden}" }
+                    1 -> if (calm) seen[lot.nextInt(seen.size)].let { gone(it.drop(1).toInt()); done += "$n:out $it" }
+                    2 -> repeat(1 + lot.nextInt(5)) { src.lists.getValue("p") += song("s", next++); done += "$n:new ${next - 1}" }
+                    3 -> before?.takeIf { calm }?.let { dst.freeze(it); oldUntil = now + 2 * 3_600_000L; done += "$n:of before" }
                 }
-                val held = dst.lists.getValue("t").toList()
+                val was = dst.lists.getValue("t").toList()
                 run(); runs++
-                if (there().size > held.size) before = held
+                calm = dst.hidden.isEmpty() && oldUntil == 0L
+                if (calm) seen = was.map { it.id }
+                before = if (there().size > was.size) was else null
                 later(20 + lot.nextInt(100))
+                if (doubles() > 0) { wrong += "lot $seed, twice ${doubles()}: $done"; break }
             }
-            twice += doubles()
             dst.hidden.clear(); dst.thaw(); dst.countless = false
             repeat(3) { run(); later(7 * 60) }
-            lost += lacks().size
+            if (lacks().isNotEmpty()) wrong += "lot $seed, lost ${lacks()}: $done"
         }
-        assertEquals("of $runs runs", "0 lost, 0 twice", "$lost lost, $twice twice")
+        assertTrue("$runs", runs > 3_000 || wrong.isNotEmpty())
+        assertEquals("of $runs runs", "", wrong.joinToString("\n"))
     }
 }

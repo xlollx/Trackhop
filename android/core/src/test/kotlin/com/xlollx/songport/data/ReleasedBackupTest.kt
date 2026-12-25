@@ -98,6 +98,8 @@ class ReleasedBackupTest {
         "data.StoreData.listingGaps", "data.PairState.held", "data.PairState.unseen",
         // The songs a multi sync's playlist counts and hides (2.5.0), in the same memory: 2.4.6 removes nothing while there are any.
         "data.PairState.hidden",
+        // The songs a sync's target is known to hold, and how many of them wait to be added again (2.6.0), in the same memory: 2.4.6 adds at once what is not listed, as it did.
+        "data.StoreData.targetSongs", "model.SyncReport.addsWaiting",
         // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
         "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
         // The songs ticked "got it", the sentences written, the total of added songs, the app's language, a server's look (2.6.0): 2.4.6 asks for them again, as it did.
@@ -121,7 +123,7 @@ class ReleasedBackupTest {
         "data.ConfigBackup.Snapshot.diy",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
-    private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
+    private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
         "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull")
 

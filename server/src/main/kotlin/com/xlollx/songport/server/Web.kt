@@ -614,6 +614,8 @@ class Web(
             last.error != null -> """<span class="err">${h(last.error)}</span> """ + communityButton(job.id)
             else -> """<span class="ok">+${last.added} −${last.removed}</span>""" + ratingsSet(last.ratingsSet) + FreshnessServer.badge(env, job) +
                 (if (last.unmatched.isNotEmpty()) """ <span class="muted">· ${notFoundLabel(job, last.unmatched.size)}</span>""" else "") +
+                // Songs the target did not list this time, not added again yet: why is on the sync's page.
+                (if (last.addsWaiting > 0) """ <span class="muted">· ${h(env.text("adds_waiting", last.addsWaiting))}</span>""" else "") +
                 (if (last.sourceEmpty && job.radio == null) """ <span class="err">· the source is empty</span>""" else "") +
                 (if (last.hasReview()) """ · <a href="/syncs/${q(job.id)}/review/${q(last.id)}">Review</a>""" else "") +
                 // Removals the last run held back: seen and confirmed on their own page, for one run.

@@ -94,6 +94,7 @@ class KeptDataTest {
         "keptOnRemoval" to AGAIN, "lastWrites" to AGAIN, "quota" to AGAIN, "idChecks" to AGAIN,
         "pairStates" to AGAIN, // the first run of a two-way pair notes the state and removes nothing
         "listingGaps" to AGAIN, // each run counts its source again; the restore only marks the syncs that had run, so their first run here removes nothing on a gap it has not seen before
+        "targetSongs" to AGAIN, // the first run on another device notes what the target holds
         "removalConfirmations" to DEVICE, "shrinkConfirmations" to DEVICE, // a yes to one run
         // The songs a sync holds for the user's own files: without them the next device could take one off once its file is gone.
         "ownFiles" to JOINED,
@@ -110,6 +111,7 @@ class KeptDataTest {
         quota = mapOf("youtube" to QuotaDay("2026-12-23", 1)), removalConfirmations = mapOf("j" to RemovalConfirmation(setOf("x"), 1)), shrinkConfirmations = mapOf("j" to 1L),
         wrapped = listOf(Wrapped.Saved("w", 1, 2026, 10)), pairStates = mapOf("p" to PairState("a", "b")),
         listingGaps = mapOf("j" to com.xlollx.songport.sync.ListingGap("csv|a", gap = 2)),
+        targetSongs = mapOf("j" to com.xlollx.songport.sync.TargetSongs("csv|b", setOf("x"))),
         wanted = mapOf("w" to WantedMark(1, got = true)), wantedSince = 1, wantedImports = listOf(WantedImport("app", "A song")),
         reviewDecisions = mapOf("a:3>b" to ReviewDecision(DecisionKind.IGNORE, null, 1)), handedOver = mapOf("j" to HandedOver("s", 1, true)), serverPairs = mapOf("j" to "s"),
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),

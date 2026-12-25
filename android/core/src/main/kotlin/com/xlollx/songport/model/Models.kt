@@ -515,6 +515,8 @@ data class SyncReport(
      * counted among the not found ([unmatched]); the next run adds them.
      */
     val notAdded: List<String> = emptyList(),
+    /** Songs that the target held and did not list this time: not added a second time while that may still be so (sync/TargetSongs). [notes] says why. */
+    val addsWaiting: Int = 0,
     /** Star ratings this run set on the target's songs and albums ([SyncJob.copyRatings]). */
     val ratingsSet: Int = 0,
     /** Source tracks this run did not add because they are on the blocklist (sync/Blocklist). */
@@ -590,12 +592,17 @@ data class SyncPlan(
     val targetCount: Int = 0,
     /** The ids it listed: none of them may be missing when this run writes the target's whole list. */
     val targetListed: Set<String> = emptySet(),
+    /** What it listed, and how many songs more it counted: what a listing read after a failed addition is held against ([com.xlollx.songport.sync.WholeList.toAddTo]). Empty where that is not asked. */
+    val targetTracks: List<Track> = emptyList(),
+    val targetHides: Int = 0,
     /** A preview plan whose removals a normal run would hold back: they need the user's confirmation. */
     val removalsNeedConfirmation: Boolean = false,
     /** Removals held back by the safety cap in this (non-preview) plan. */
     val heldBackRemovals: Int = 0,
     /** [SyncReport.heldWhy]. */
     val heldWhy: List<String> = emptyList(),
+    /** The target's songs that wait to be added again ([SyncReport.addsWaiting]), by their id there. */
+    val addsWaiting: Set<String> = emptySet(),
     /** The search stopped before the end. */
     val searchInterrupted: Boolean = false,
     /**
