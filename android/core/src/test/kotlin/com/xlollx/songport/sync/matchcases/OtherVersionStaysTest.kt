@@ -27,7 +27,7 @@ import org.junit.Test
  * A playlist that holds a song in another version than the source's, with no saved match between the
  * two: the matching before took them for one song, the one of now does not. No sync takes the song off
  * for that, nor adds the other version beside it, whatever way it removes: the review asks, once.
- * The catalogues have both versions. Invented songs.
+ * Where not said otherwise the catalogues have both versions. Invented songs.
  */
 class OtherVersionStaysTest {
     /** A service whose search brings every song that shares a word of the title. */
