@@ -78,6 +78,18 @@ internal fun Web.toolsIndex(r: Web.Req) {
     env.startNote?.let { body.append("""<div class="card" role="status"><p>${h(it)}</p></div>""") }
     body.append(halfMadeCards())
 
+    val groups = toolGroups()
+    // The most used go to the top, once.
+    val all = groups.values.flatten()
+    val pinned = MOST_USED.mapNotNull { href -> all.firstOrNull { it.href == href } }
+    groups.values.forEach { it.removeAll(pinned) }
+
+    body.append(toolsPage(pinned, groups.filterValues { it.isNotEmpty() }))
+    send(r.ex, 200, page("Tools", body.toString(), wide = true))
+}
+
+/** Every tool of these pages, by its group. */
+private fun Web.toolGroups(): LinkedHashMap<String, MutableList<Tool>> {
     val groups = linkedMapOf<String, MutableList<Tool>>()
     fun group(name: String) = groups.getOrPut(name) { mutableListOf() }
 
@@ -169,14 +181,16 @@ internal fun Web.toolsIndex(r: Web.Req) {
         add(Tool("/tools/devicelogs", "Device logs", "Logs your Trackhop app sent to this server",
             "The logs your Trackhop app sent to this server (Log › Send to my server), per phone, kept for a few days: read, download or delete them.", "phone"))
     }
+    return groups
+}
 
-    // The most used go to the top, once.
-    val all = groups.values.flatten()
-    val pinned = MOST_USED.mapNotNull { href -> all.firstOrNull { it.href == href } }
-    groups.values.forEach { it.removeAll(pinned) }
-
-    body.append(toolsPage(pinned, groups.filterValues { it.isNotEmpty() }))
-    send(r.ex, 200, page("Tools", body.toString(), wide = true))
+/**
+ * GET /discover: the app's Discover tab, a place of its own on a phone's bar ([PhoneLook]). The same tools the
+ * Tools page has, those the app keeps there and in its order; nothing is only here.
+ */
+internal fun Web.discoverPage(r: Web.Req) {
+    val all = toolGroups().values.flatten()
+    send(r.ex, 200, page("Discover", notice(r) + """<p class="muted">Play with your music and share it.</p>""" + tiles(PhoneLook.DISCOVER.mapNotNull { href -> all.firstOrNull { it.href == href } }), wide = true))
 }
 
 private fun tile(t: Tool) =

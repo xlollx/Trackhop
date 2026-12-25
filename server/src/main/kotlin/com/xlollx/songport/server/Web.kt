@@ -324,6 +324,7 @@ class Web(
             path.size == 2 && path[0] == "files" && method == "GET" -> download(r, path[1])
             path.size == 2 && path[0] == "files" && method == "POST" -> fileAction(r, path[1])
             path == listOf("files") && method == "POST" -> upload(r)
+            path == listOf("discover") -> discoverPage(r)
             path[0] == "tools" -> tools(r, path.drop(1))
             path == listOf("settings") -> settingsPage(r)
             path == listOf("settings", "reset") && edition == Html.Edition.DESKTOP -> resetPage(r)
@@ -437,8 +438,8 @@ class Web(
     /** "Trackhop server" or "Trackhop Desktop". */
     internal val productName: String get() = edition.product
 
-    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null) =
-        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading)
+    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null, buttons: String = "") =
+        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading, buttons = buttons)
 
     /** A change that did not come from these pages ([sameOrigin]): refused, and a browser is told why. */
     private fun otherOrigin(ex: HttpExchange) {
@@ -511,7 +512,7 @@ class Web(
         }
         val side = homeSide()
         body.append("""<div class="dash${if (side.isEmpty()) " no-side" else if (HomeSide.place(env) == HomeSide.RIGHT) " side-right" else ""}"><div class="dash-main">""")
-        body.append("""<p class="actions"><a class="button" href="/syncs/new">New sync</a> ${if (env.may(Permissions.RADIO)) """<a class="button secondary" href="/syncs/radio">$RADIO_ICON New radio sync</a> """ else ""}<a class="button secondary" href="/syncs/shazam">$SHAZAM_ICON New Shazam sync</a></p>""")
+        body.append("""<p class="actions new-syncs"><a class="button fab" href="/syncs/new">New sync</a> ${if (env.may(Permissions.RADIO)) """<a class="button secondary" href="/syncs/radio">$RADIO_ICON New radio sync</a> """ else ""}<a class="button secondary" href="/syncs/shazam">$SHAZAM_ICON New Shazam sync</a></p>""")
         if (jobs.isEmpty()) body.append("""<p class="muted">No syncs yet.</p>""")
         // Many syncs reaching one service at once (issue #56): said once, until the group changes.
         body.append(crowdCard())
@@ -537,7 +538,11 @@ class Web(
         val tickAll = selecting && r.query["all"] == "1"
         for (job in shown) body.append(anchors[job.id]?.let { multiCard(it) } ?: jobCard(job, running.containsKey(job.id), if (selecting) bulkSyncTick(job, tickAll) else ""))
         body.append("</div>").append(side).append("</div>")
-        send(r.ex, 200, page("Syncs", body.toString(), refresh = if (running.isNotEmpty()) 5 else null, wide = side.isNotEmpty()))
+        val buttons = PhoneLook.homeButtons(
+            jobs.any { it.enabled }, running.isNotEmpty(), com.xlollx.songport.notify.NotifyHistory.let { it.unread(it.of(env).entries.value) },
+            Html.supportMenu("""<span class="sr">Support</span>${PhoneLook.icon("cup")}"""),
+        )
+        send(r.ex, 200, page("Syncs", body.toString(), refresh = if (running.isNotEmpty()) 5 else null, wide = side.isNotEmpty(), buttons = buttons))
     }
 
     internal fun label(id: String): String = Providers.byId(id)?.label(env) ?: id
@@ -1762,6 +1767,8 @@ if (location.hash.length > 1) {
         // "Send to a service" from a File playlist: that file is the source, chosen beforehand.
         val srcPlaylist = sent["srcPlaylist"].orEmpty()
         val body = StringBuilder(refused?.let { """<div class="card err">${h(it.why)}</div>""" } ?: notice(r))
+        // On a phone the list has one "New sync", as the app: the other two kinds are chosen here.
+        body.append("""<p class="chips ph">${if (env.may(Permissions.RADIO)) """<a class="chip" href="/syncs/radio">$RADIO_ICON New radio sync</a>""" else ""}<a class="chip" href="/syncs/shazam">$SHAZAM_ICON New Shazam sync</a></p>""")
         // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
         val targets = list.filter { it.canWrite && usable(it) && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
         // Playlists that came from a file are a source of their own, with nothing connected too.
