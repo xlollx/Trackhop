@@ -201,7 +201,8 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .pin>.save{background:var(--btn-tex);color:var(--accent-ink);box-shadow:var(--btn-sh)}
 §§.typing .pin{position:static}
 §§ .link-note{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content}
-§§ .sel{display:none}§§ .finder:not(:target):not(.on){display:none}
+§§ .dash{grid-template-columns:minmax(0,1fr)}
+§§ .sel{display:none}§§ #find:not(:target):not(.on){display:none}
 §§ .new-syncs{margin:0}§§ .new-syncs>.secondary{display:none}
 §§ .hero{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0 0 12px;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible}
 §§ .hero h2,§§ .hero form[action$="/syncs/all"]{display:none}
@@ -229,6 +230,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §vinyl .card[id^="sync-"] .who,§vinyl .card[id^="multi-"] .who{padding-inline-end:60px}§walnut .card[id^="sync-"] .who,§walnut .card[id^="multi-"] .who{padding-inline-end:24px}
 §walnut .card:not(.tool):not(.rows){padding:16px 24px}§satin .card[style*="--ja"]:not(.tool){padding-left:28px}
 §§ .card[id^="sync-"] .who a,§§ .card[id^="multi-"] .who a{color:var(--ink);font-size:16px;font-weight:600}
+§§ .card .who a>b{color:var(--ink)}
 §§ .row>label.inline+*{flex:1 1 60%}
 §§ .card[id]>div>.row>.actions:last-child{margin-inline-start:auto;justify-content:flex-end}
 §§ h2{font-size:16px;line-height:1.4;margin:24px 0 10px;color:var(--sec);font-weight:600}
@@ -237,6 +239,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .card:not(.tool)>p:first-child,§§ .card>form:first-child>p:first-child{margin-top:0}§§ .card>p:last-child{margin-bottom:0}
 §§ .card>.row>div[style="flex:1"]{flex:1 1 60%!important}
 §§ input:not([type]),§§ input[type=text],§§ input[type=password],§§ input[type=url],§§ input[type=search],§§ input[type=number],§§ input[type=email],§§ input[type=date],§§ input[type=month],§§ input[type=time],§§ input[type=datetime-local],§§ select{min-height:48px;max-width:100%;padding:10px 14px;border:1px solid var(--ring);border-radius:var(--field-r);background-color:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+§§ .tools-find input[type=search]{padding-inline-start:42px}
 §§ input[type=number]{width:7em}
 §§ textarea,§§ input[type=file]{border:1px solid var(--ring);border-radius:var(--field-r);padding:12px 14px}
 §§ select{-webkit-appearance:none;appearance:none;padding-inline-end:40px;text-overflow:ellipsis;background-image:$DOWN;background-repeat:no-repeat;background-position:right 10px center;background-size:24px}
@@ -244,6 +247,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .card>table.lines,§§ .lines tbody,§§ .lines td{display:block}§§ .lines thead{display:none}
 §§ .lines tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}§§ .lines tr:first-child{border-top:0}
 §§ .lines td{padding:0;min-width:0}§§ .lines td.main{flex:1 0 100%;order:-1}§§ .lines td.main.to::before{content:"→ ";color:var(--ink-3)}§§ .lines td:empty{display:none}
+§§ label>input[type=text],§§ label>input:not([type]){width:100%}
 §§ .card[style*="overflow-x"]>table{min-width:640px}
 §§ .card>h2:first-child{margin-top:0}§§ .nway-of>form>button{width:100%}
 §§ .nway-choice{border-color:var(--ring);margin-top:12px}§§ .nway-choice>*+*{border-color:var(--ring)}
@@ -251,13 +255,16 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .chip{min-height:36px;padding:6px 14px;font-size:14px}
 §§ input,§§ select,§§ textarea{accent-color:var(--accent)}
 §§ input[type=checkbox],§§ input[type=radio]{flex:none;width:20px;height:20px}
-§§ label.sw>input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;order:9;width:52px;height:32px;margin:0;border:2px solid var(--ring);border-radius:16px;cursor:pointer;background:radial-gradient(circle at 14px 50%,var(--ring) 0 7.5px,transparent 8.5px) var(--surface-2);background-origin:border-box;background-clip:border-box}
+§§ label.sw>input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:32px;margin:0;border:2px solid var(--ring);border-radius:16px;cursor:pointer;background:radial-gradient(circle at 14px 50%,var(--ring) 0 7.5px,transparent 8.5px) var(--surface-2);background-origin:border-box;background-clip:border-box}
 §§ label.sw>input[type=checkbox]:checked{border-color:transparent;background:radial-gradient(circle at 36px 50%,var(--sw-dot) 0 11.5px,transparent 12.5px) var(--sw);background-origin:border-box;background-clip:border-box}
 §§ label.sw>input[type=checkbox]:disabled{opacity:.45}
 §§ label.sw>input[type=checkbox]:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-§§ label.sw{display:block;position:relative;padding-top:11px;padding-bottom:11px;padding-inline-end:64px}
-§§ label.sw>input[type=checkbox]{position:absolute;top:50%;right:0;margin-top:-16px}
-§§ label.check{gap:12px;min-height:44px;margin:0;font-size:15px}
+§§ label.check{display:block;position:relative;min-height:44px;margin-top:0;margin-bottom:0;padding:10px 0 10px 32px;font-size:15px}
+§§ label.check.inline{display:inline-block}
+§§ li>label.check{display:inline-block!important}§§ label.check>.logo{vertical-align:middle;margin-inline-end:10px}
+§§ label.check>input{position:absolute;top:12px;left:0;margin:0}
+§§ label.sw{padding:11px 64px 11px 0}
+§§ label.sw>input[type=checkbox]{position:absolute;top:50%;right:0;left:auto;margin-top:-16px}
 §§ .support[open]>summary::before{content:"";position:fixed;z-index:59;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.5);cursor:default}
 §§ .top .support .pop,§§ .acts .support .pop,§§ footer .support .pop{position:fixed;z-index:60;top:auto;right:0;bottom:0;left:0;width:auto;max-width:640px;max-height:80vh;margin:0 auto;overflow:auto;border:0;border-radius:28px 28px 0 0;padding:36px 16px calc(24px + env(safe-area-inset-bottom))}
 §§ .support .pop::before{content:"";position:absolute;top:16px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--ink-3)}
