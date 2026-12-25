@@ -21,12 +21,12 @@ import java.util.concurrent.atomic.AtomicInteger
  * is sent by the page ([call]). Nothing is played. Left open a short while for the calls that follow.
  */
 internal class AmazonPage(
-    private val place: BrowserPlace, private val profile: String,
+    place: BrowserPlace, profile: String,
     /** The player's address, on the account's own store. */
     private val address: String,
     private val start: Start,
     private val seen: AmazonCapture,
-) : BrowserLocks.Held {
+) : HeldPage(place, profile, start.signedIn) {
     /** What a page needs to start, and whom to tell. */
     class Start(
         /**
@@ -46,61 +46,23 @@ internal class AmazonPage(
 
     private val results = ConcurrentHashMap<String, CompletableFuture<Pair<Int, String>>>()
     private val ids = AtomicInteger()
-    @Volatile private var browser: BrowserSession? = null
-    @Volatile private var tab: String? = null
-    @Volatile private var usedAt = System.currentTimeMillis()
-    @Volatile private var asked = false
-    private val over = java.util.concurrent.CountDownLatch(1)
-    /** Why the browser itself did not open. */
-    @Volatile var problem: BrowserException? = null
-        private set
     /** Amazon asks whether a person is there: nobody is, in this page. */
     @Volatile var asksPerson = false
         private set
-    val open: Boolean get() = tab != null && !asked && over.count > 0
 
-    /** The profile's lock belongs to a thread, so one thread has the page from its opening to its end. */
-    fun start(): AmazonPage = apply { Thread({ work() }, "browser-amazon").apply { isDaemon = true }.start() }
+    fun start(): AmazonPage = apply { run("browser-amazon") }
 
-    /** Asked to close; the browser is gone a moment later, or at once when [leave] is waited for. */
-    override fun leave(now: Boolean) { if (now || (results.isEmpty() && seen.done)) asked = true }
-    fun close() { asked = true; over.await(20, TimeUnit.SECONDS) }
-
-    private fun work() {
-        val lock = BrowserLocks.of(profile)
-        if (!lock.tryLock(60, TimeUnit.SECONDS)) { problem = BrowserException("browser_error_busy", "the profile is in use"); seen.failed("busy", over = true); over.countDown(); return }
-        try {
-            place.startPage(null).use { first ->
-                place.driven(profile, BrowserIdentity.unseen(place, start.signedIn, "about:blank")).use { b ->
-                    BrowserLocks.held[profile] = this
-                    browser = b
-                    val page = b.page()
-                    b.navigate(page, first.url)
-                    val identity = first.identity(10_000)
-                    identity?.let { start.who(it.copy(version = place.version())) }
-                    val host = java.net.URI(address).host
-                    if (start.stored != null && !AmazonCapture.looksSignedIn(cookies(address))) b.setCookies(WebCookieJar.seed(start.stored, host, host.removePrefix("music.")))
-                    prepare(b, page, identity)
-                    tab = page
-                    open(b, page)
-                    watch(b, page)
-                    cookies(address)?.takeIf { AmazonCapture.looksSignedIn(it) }?.let(start.left)
-                }
-            }
-        } catch (e: Exception) {
-            if (e is BrowserException) problem = e
-            seen.failed(e.message ?: e.javaClass.simpleName, over = true)
-        } finally {
-            tab = null
-            browser = null
-            BrowserLocks.held.remove(profile, this)
-            results.values.forEach { it.complete(-1 to "the player's page is closed") }
-            lock.unlock()
-            over.countDown()
-        }
+    override val idle: Boolean get() = results.isEmpty() && seen.done
+    override fun leaving() { cookies(address)?.takeIf { AmazonCapture.looksSignedIn(it) }?.let(start.left) }
+    override fun gone(e: Exception?) {
+        if (e != null) seen.failed(e.message ?: e.javaClass.simpleName, over = true)
+        results.values.forEach { it.complete(-1 to "the player's page is closed") }
     }
 
-    private fun prepare(b: BrowserSession, page: String, identity: BrowserIdentity?) {
+    override fun prepare(b: BrowserSession, page: String, identity: BrowserIdentity?) {
+        identity?.let(start.who)
+        val host = java.net.URI(address).host
+        if (start.stored != null && !AmazonCapture.looksSignedIn(cookies(address))) b.setCookies(WebCookieJar.seed(start.stored, host, host.removePrefix("music.")))
         // Without it the binding is accepted and never there (tried with Chromium 158).
         b.cdp.call("Runtime.enable", session = page)
         b.cdp.call("Runtime.addBinding", jsonOf("name" to BINDING), page)
@@ -108,26 +70,18 @@ internal class AmazonPage(
         if (start.asWindows) windows(b, identity)?.let { b.cdp.call("Emulation.setUserAgentOverride", it, page) }
     }
 
-    private fun open(b: BrowserSession, page: String) {
+    override fun visit(b: BrowserSession, page: String) {
         val error = b.cdp.call("Page.navigate", jsonOf("url" to address), page, timeoutMs = 60_000).text("errorText") ?: return
         val host = java.net.URI(address).host
         if (NetWords.isNetworkPageError(0, error)) seen.network(NetWords.pageLoad("the Amazon Music player", host, 0, error)) else seen.failed("page error $error")
     }
 
-    /** What the page says, until somebody wants the browser or nobody has used the page for a while. */
-    private fun watch(b: BrowserSession, page: String) {
-        val idle = if (place.shown) SHOWN_IDLE_MS else IDLE_MS
-        while (!asked) {
-            val e = b.cdp.events.poll(300, TimeUnit.MILLISECONDS)
-            if (e == null) { if (results.isEmpty() && System.currentTimeMillis() - usedAt > idle && seen.done) return; continue }
-            if (e.method == Cdp.GONE) return
-            if (e.session != page) continue
-            when (e.method) {
-                "Runtime.bindingCalled" -> if (e.params.text("name") == BINDING) runCatching { said(e.params.text("payload").orEmpty()) }
-                "Page.frameNavigated" -> e.params.obj("frame")?.takeIf { it.text("parentId") == null }?.text("url")?.let { at ->
-                    if (PERSON.containsMatchIn(at)) { asksPerson = true; seen.failed("Amazon asks to confirm that you are a person", over = true) }
-                    seen.at(at)
-                }
+    override fun event(b: BrowserSession, page: String, e: Cdp.Event) {
+        when (e.method) {
+            "Runtime.bindingCalled" -> if (e.params.text("name") == BINDING) runCatching { said(e.params.text("payload").orEmpty()) }
+            "Page.frameNavigated" -> e.params.obj("frame")?.takeIf { it.text("parentId") == null }?.text("url")?.let { at ->
+                if (PERSON.containsMatchIn(at)) { asksPerson = true; seen.failed("Amazon asks to confirm that you are a person", over = true) }
+                seen.at(at)
             }
         }
     }
@@ -166,17 +120,7 @@ internal class AmazonPage(
         } finally { results.remove(id); usedAt = System.currentTimeMillis() }
     }
 
-    /** The cookies the browser would send to [url] now; null when it is not open. */
-    fun cookies(url: String): String? {
-        val b = browser ?: return null
-        val host = runCatching { java.net.URI(url).host }.getOrNull() ?: return null
-        return runCatching { WebCookieJar.sentTo(host, b.cookies()) }.getOrNull()
-    }
-
     companion object {
-        private const val IDLE_MS = 3 * 60_000L
-        /** The browser container has one browser for everybody. */
-        private const val SHOWN_IDLE_MS = 15_000L
         private const val BINDING = "trackhopAmazon"
         private val PERSON = Regex("/errors/validateCaptcha|/ap/cvf/")
 

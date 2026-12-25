@@ -223,6 +223,41 @@ notice. The rule above holds for every other connector, and for Amazon on Window
 - **Not consistent, and known**: service workers keep saying Linux (the protocol's override does not
   reach them), and the account's sign-in was made by a browser that said Linux.
 
+## The do-it-yourself connector
+
+Its engine (`com.xlollx.songport.diy`) is the same on every platform; what it needs of a browser is here,
+in two parts. No page of Trackhop uses them yet: they are behind `DiySwitch`.
+
+- **The guide** (`SiteGuide`, `SiteCapture`). The user signs in to the site in an ordinary window with
+  nothing attached, and none of it is captured. After "I have signed in" the same profile is opened again
+  on the site, now read by Trackhop, and the user opens their playlists: on Desktop in a window, on Docker
+  in Trackhop's page. Each call the site's page makes becomes a `Captured`, in the order they left: method,
+  address, the names of its headers, bodies as text up to 5 MB, and the page itself. Only what pages of
+  the site opened by the user ask, no pictures, no scripts. In memory only. That second window is a driven
+  one, and says so (`navigator.webdriver`): a site that refuses it cannot be read this way.
+- **A password is never typed in a window that Trackhop reads.** Four times a second, and before anything
+  with a body is kept, every page and frame is asked whether a field for a password, a code, a user name
+  or a card is in sight (`SecretFields`): by the field's kind, by what the page marks it for
+  (`autocomplete`) and by whether it hides what is typed, not by what the site calls it. If one is, what
+  was under way is dropped, that window closes and the first kind opens again; after three times the guide
+  gives up. A list of words for "password" is only the second net. Not seen: a field in a closed shadow
+  tree, or one that does not hide what is typed and is not marked.
+- **The calls** (`SitePage`, `BrowserRecipeTransport`). A recipe's calls are made by the site's own page,
+  open out of sight in that profile, from a world of its own that the page's script does not see: with the
+  site's cookies and with the values its script last sent for the headers the recipe names, taken from the
+  network and kept in memory only, for at most 60 hosts and 80 headers each. No redirect is followed, an
+  answer over the limit is dropped, nothing of an answer runs. The page stays open 3 minutes on Desktop and
+  15 seconds on Docker after the last call.
+- **Addresses at home.** On Docker the gate refuses them. On Desktop there is no gate: the host is looked up
+  before the call, and refused when it is this computer, the home network, or an IPv6 address that begins
+  as this computer's own. What is left: a name that changes between that look and the browser's own, or
+  that only a proxy knows. Then the answer is refused, but the request has arrived.
+
+In the vault there is only a random name, from which the profile is worked out together with the person's
+own data folder: a vault that came with somebody's file can name no profile of another person's on the
+same server. The sign-in never leaves the browser: a trial that becomes a service moves by its name, and
+taking a service away deletes its profile.
+
 ## Security
 
 What is protected: the password while it is typed, the session afterwards, the home network, and one

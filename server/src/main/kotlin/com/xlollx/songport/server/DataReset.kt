@@ -73,7 +73,7 @@ internal object DataReset {
     fun reset(env: ServerEnv, runner: Runner): Int {
         runner.stop()
         // The browser's profiles, which may be elsewhere (the browser container, a browser that is a Snap): each is a session too.
-        env.tokens.ids().forEach { BrowserEngine.forget(env.dataDir, it) }
+        env.tokens.ids().forEach { id -> BrowserEngine.forget(env.dataDir, id); env.tokens.get(id)?.let { t -> BrowserRecipeTransport.profileOf(env, t) }?.let { BrowserEngine.forgetProfile(it, "custom") } }
         val n = wipe(env.dataDir)
         // After the answer has left. Whatever was still being written in the meantime goes too, then it stops.
         Thread {

@@ -4,6 +4,12 @@ import com.sun.net.httpserver.HttpHandler
 import com.sun.net.httpserver.HttpServer
 import com.sun.net.httpserver.HttpsConfigurator
 import com.sun.net.httpserver.HttpsServer
+import com.xlollx.songport.diy.Captured
+import com.xlollx.songport.diy.DiyServices
+import com.xlollx.songport.diy.GuideStep
+import com.xlollx.songport.diy.HttpRecipeTransport
+import com.xlollx.songport.diy.RecipeCall
+import com.xlollx.songport.diy.RecipeException
 import com.xlollx.songport.net.Http
 import com.xlollx.songport.ytmbridge.AmazonClient
 import com.xlollx.songport.ytmbridge.BridgeNet
@@ -79,6 +85,7 @@ class BrowserRealTest {
     private val mark = """{const m='ran_'+(navigator.webdriver?'driven':'plain')+(/Headless/.test(navigator.userAgent)?'_headless':'');document.cookie=m+'=1; path=/; max-age=86400';localStorage.setItem(m,'1')}
         if(MARKS&&navigator.serviceWorker)navigator.serviceWorker.register('/sw.js').catch(()=>0);"""
     private var worker = false
+    @Volatile private var asksAgain = false
     private val inside = """<!doctype html><title>Player</title><script src="/assets/index-1a2b.js"></script><script>$tell
         $mark
         (async()=>{const w=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=n;setTimeout(()=>r(0),4000)});
@@ -167,6 +174,17 @@ class BrowserRealTest {
                     else body = """{"data":[{"id":"p.made-up","type":"library-playlists","attributes":{"name":"Mine","canEdit":true}}]}"""
                 }
                 h.path.startsWith("/v1/") -> { type = "application/json"; body = """{"data":[]}""" }
+                // The site of the do-it-yourself connector: its page asks for a list with a token of its own, page after page.
+                h.path == "/diy" -> body = if (!signedIn) login else """<!doctype html><title>Library</title><body><input type="search"><script>let n=0;
+                    setInterval(()=>fetch('/api/list?offset='+(50*n++),{method:n%2?'GET':'POST',body:n%2?undefined:'{"page":'+n+'}',headers:{'X-Site-Token':'only-the-page-knows'}}).then(r=>{if(r.status===401&&!document.querySelector('form'))again();return r.json()}),700);
+                    // The site wants its user again, in the middle: in words of its own, and with a field for it.
+                    const again=()=>{document.body.innerHTML='<form><input type="password" name="geheim" style="position:fixed;left:0;top:0;width:100vw;height:85vh"></form>';
+                    document.querySelector('form').onsubmit=e=>{e.preventDefault();fetch('/api/enter',{method:'POST',body:JSON.stringify({geheim:e.target.geheim.value,driven:navigator.webdriver===true})}).then(()=>location.reload())}};new Image().src='/picture.png'</script>"""
+                h.path == "/api/enter" -> { type = "application/json"; body = "{}"; asksAgain = false }
+                h.path == "/api/list" -> { type = "application/json"; if (asksAgain || !signedIn || h.headers["x-site-token"] != "only-the-page-knows") { code = 401; body = "{}" } else body = """{"items":[{"id":"1","name":"Estate ☀"}]}""" }
+                h.path == "/api/big" -> { type = "application/json"; body = "\"" + "x".repeat(300_000) + "\"" }
+                h.path == "/api/away" -> { ex.responseHeaders.add("Location", "http://elsewhere.example/api/list"); code = 302 }
+                h.path == "/api/guard" -> { ex.responseHeaders.add("cf-mitigated", "challenge"); code = 403; body = "<title>Just a moment</title>" }
                 h.path == "/story" || h.path == "/api/me" -> { type = "application/json"; body = "{}" }
                 else -> code = 404
             }
@@ -188,7 +206,7 @@ class BrowserRealTest {
     @After fun stop() {
         if (chromium == null || display == null) return
         BridgeNet.interceptor = null; rewrite(null)
-        BrowserEngine.place = null; WebSites.forTests.clear(); EngineSessions.RENEW_MS = 12_000
+        BrowserEngine.place = null; WebSites.forTests.clear(); BrowserRecipeTransport.TESTS.clear(); EngineSessions.RENEW_MS = 12_000
         open.asReversed().forEach { runCatching { it.close() } }
         site.stop(0); tls.stop(0)
     }
@@ -486,17 +504,21 @@ class BrowserRealTest {
 
     // ------------------------------------------------------------------ Docker
 
-    @Test fun `on Docker the window is shown in Trackhop's page, used from it, and nothing of the network around is reached`() {
-        val env = env()
-        val home = tmp.newFolder("container")
+    private fun container(home: File, gates: MutableList<BrowserGate>): RemoteBrowser {
         val agent = BrowserAgent(BrowserLauncher(chromium!!, File(home, "profiles"), extra = extra + "--ignore-certificate-errors", environment = mapOf("HOME" to home.path)), home, listOf(display!!), log = {}).start(InetAddress.getLoopbackAddress(), 0)
         open += agent
         // The internet of this test: service.example is outside and is the made-up service, Trackhop's own name is outside too, and there is nothing else.
         fun outside(n: Int) = listOf(InetAddress.getByAddress(byteArrayOf(93, -72, -40, n.toByte())))
-        val gates = Collections.synchronizedList(ArrayList<BrowserGate>())
-        BrowserEngine.place = RemoteBrowser("127.0.0.1:${agent.port}", RemoteBrowser.keyIn(tmp.root, null)) { first ->
+        return RemoteBrowser("127.0.0.1:${agent.port}", RemoteBrowser.keyIn(tmp.root, null)) { first ->
             BrowserGate(setOf("trackhop.example"), first, resolve = { n -> when { n == "service.example" -> outside(34); n == "trackhop.example" -> outside(35); n.all { it.isDigit() || it == '.' } -> InetAddress.getAllByName(n).toList(); else -> emptyList() } }, connect = { a -> Socket(InetAddress.getLoopbackAddress(), if (a.port == 443) tls.address.port else port) }).also { gates += it }
         }
+    }
+
+    @Test fun `on Docker the window is shown in Trackhop's page, used from it, and nothing of the network around is reached`() {
+        val env = env()
+        val home = tmp.newFolder("container")
+        val gates = Collections.synchronizedList(ArrayList<BrowserGate>())
+        BrowserEngine.place = container(home, gates)
         WebSites.forTests[AppleWebServerProvider.SERVICE] = service("https://service.example")
         installServerConnectors()
         val web = Web(env, Runner(env), Auth(env), "sekret", "test").start(0).also { s -> open += AutoCloseable { s.stop(0) } }
@@ -558,6 +580,95 @@ class BrowserRealTest {
         // The container's folder holds the profile and nothing that says whose it is.
         assertTrue(File(home, "profiles").listFiles().orEmpty().single().name == BrowserEngine.profile(env.dataDir, p.id))
         p.disconnect(env)
+        assertTrue(File(home, "profiles").listFiles().orEmpty().isEmpty())
+    }
+
+    // ------------------------------------------------------------------ the do-it-yourself connector
+
+    /** The whole of the browser's part: sign in unseen, look around while Trackhop reads, then a recipe's calls from the site's own page. */
+    private fun doItYourself(place: BrowserPlace, at: String, type: (SiteGuide, String) -> Unit) = runBlocking {
+        BrowserEngine.place = place
+        val env = env()
+        val host = URI(at).host
+        BrowserRecipeTransport.TESTS += host
+        val seen = Collections.synchronizedList(ArrayList<Pair<GuideStep, Captured>>())
+        fun so() = synchronized(seen) { seen.toList() }
+        val g = SiteGuide(env, place, "$at/diy", if (place.shown) WindowStart("", 1100, 760, 1, "it-IT", "Asia/Tokyo") else WindowStart("")) { step, c -> seen += step to c }.begin()
+        until("the window") { hits.any { it.path == "/diy" } }
+        until("signed in") { type(g, "someone\n"); Thread.sleep(700); hits.any { it.path == "/login" } }
+        until("inside") { hits.any { it.path == "/story" } }
+        assertEquals("the sign-in is nobody's business", 0, seen.size)
+        g.signedIn()
+        until("lists") { so().count { "/api/list" in it.second.url } >= 3 }
+        assertEquals("the picture is there to look at", place.shown, g.display != null)
+        g.show(GuideStep.PLAYLIST)
+        until("the next step's") { so().any { it.first == GuideStep.PLAYLIST } }
+        val calls = so().map { it.second }
+        assertEquals("the page itself first", "$at/diy", calls.first().url)
+        assertTrue("Library" in calls.first().answer!! && calls.first().contentType!!.startsWith("text/html"))
+        val lists = calls.filter { "/api/list" in it.url }
+        val order = lists.map { it.url.substringAfter("offset=").toInt() }
+        assertEquals("in the order they left", order.sorted(), order)
+        assertEquals("GET" to null, lists[0].method to lists[0].body)
+        assertEquals("POST" to """{"page":2}""", lists[1].method to lists[1].body)
+        assertEquals("""{"items":[{"id":"1","name":"Estate ☀"}]}""", lists[0].answer)
+        assertTrue("${lists[0].headerNames}", "x-site-token" in lists[0].headerNames && "cookie" in lists[0].headerNames)
+        assertFalse("no value goes on", calls.any { c -> "only-the-page-knows" in c.headerNames.joinToString() + c.toString() })
+        assertFalse("nor pictures", calls.any { "picture" in it.url })
+        assertEquals("$at/diy", lists[0].page)
+        // The site asks for the password in the middle of the guide: it is typed in a window with nothing attached, as the first time, and is nobody's.
+        asksAgain = true
+        until("back to a window of its user's own") { g.step == SiteGuide.Step.SIGN_IN }
+        until("entered again") { type(g, "wort-geheim\n"); Thread.sleep(900); hits.any { it.path == "/api/enter" } }
+        val entered = hits.filter { it.path == "/api/enter" }
+        assertTrue(entered.toString(), entered.all { """"driven":false""" in it.body } && entered.any { "wort-geheim" in it.body })
+        g.signedIn()
+        val before = seen.size
+        until("reading again") { g.step == SiteGuide.Step.WATCHING && so().drop(before).any { "/api/list" in it.second.url && it.second.status == 200 } }
+        assertFalse("nothing of it was kept", so().any { (_, c) -> "wort" in c.body.orEmpty() || "geheim" in c.body.orEmpty() || "/api/enter" in c.url })
+        g.finish(true)
+        until("closed") { !g.running }
+        assertNull(g.problem)
+
+        // The trial's sign-in becomes the service's; what is kept of it says nothing.
+        val t = BrowserRecipeTransport(env, HttpRecipeTransport(env.tokens))
+        assertTrue(t.signedIn(DiyServices.TRIAL))
+        assertFalse(env.dataDir.walk().filter { it.isFile }.any { f -> f.readText(Charsets.ISO_8859_1).let { "only-the-page-knows" in it || "session=ok" in it } })
+        t.move(DiyServices.TRIAL, "custom.1")
+        assertEquals(false to true, t.signedIn(DiyServices.TRIAL) to t.signedIn("custom.1"))
+
+        suspend fun send(path: String, method: String = "GET", body: String? = null, headers: List<String> = listOf("X-Site-Token"), hosts: Set<String> = setOf(host), max: Long = 200_000, ms: Long = 30_000) =
+            t.send(RecipeCall("custom.1", hosts, method, "$at$path", body, "application/json", headers = headers, maxBytes = max, timeoutMs = ms))
+        val sent = hits.size
+        send("/api/list?offset=5000").let { a -> assertEquals(200, a.code); assertEquals("""{"items":[{"id":"1","name":"Estate ☀"}]}""", a.text); assertFalse(a.checks) }
+        assertEquals(200, send("/api/list?offset=6000", "POST", """{"q":1}""").code)
+        val like = hits.last { it.path == "/diy" }.headers
+        val made = hits.drop(sent).filter { it.path == "/api/list" && it.body == """{"q":1}""" }
+        assertTrue(made.size == 1 && made.all { it.headers["user-agent"] == like["user-agent"] && it.headers["accept-language"] == like["accept-language"] && "session=ok" in it.headers["cookie"].orEmpty() })
+        assertEquals("one page for all of them", 1, hits.drop(sent).count { it.path == "/diy" })
+        assertEquals(302, send("/api/away").code)
+        assertFalse("nobody went there", hits.any { "elsewhere" in it.host })
+        assertTrue(send("/api/guard").let { it.code == 403 && it.checks })
+        suspend fun refused(call: suspend () -> Unit): RecipeException.Kind = try { call(); throw AssertionError("it went") } catch (e: RecipeException) { assertFalse(e.message!!, host in e.message!! || "x-never" in e.message!!); e.kind }
+        assertEquals(RecipeException.Kind.TOO_LONG, refused { send("/api/big") })
+        assertEquals(RecipeException.Kind.SIGN_IN, refused { send("/api/list", headers = listOf("x-never-sent"), ms = 2_000) })
+        assertEquals(RecipeException.Kind.ADDRESS, refused { send("/api/list", hosts = setOf("other.example")) })
+        assertEquals("and it still works", 200, send("/api/list?offset=7000").code)
+        t.forget("custom.1")
+        assertFalse(t.signedIn("custom.1"))
+        assertNull(env.tokens.get("custom.1"))
+    }
+
+    @Test fun `a site shown by hand is read on Desktop, and a recipe's calls go out from its own page`() {
+        val profiles = tmp.newFolder("profiles")
+        val place = LocalBrowser(BrowserLauncher(chromium!!, profiles, extra = direct, environment = screen()))
+        doItYourself(place, "http://127.0.0.1:$port") { _, text -> Rfb0(File(tmp.root, "screen")).use { it.tapAndType(700, 500, text.trim()) } }
+        assertTrue("its profile goes with it", profiles.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun `a site shown by hand is read on Docker too, in Trackhop's page`() {
+        val home = tmp.newFolder("container")
+        doItYourself(container(home, ArrayList()), "https://service.example") { g, text -> g.display?.let { d -> d.pointer(500, 400, 0); d.pointer(500, 400, 1); d.pointer(500, 400, 0); Thread.sleep(300); d.type(text) } }
         assertTrue(File(home, "profiles").listFiles().orEmpty().isEmpty())
     }
 

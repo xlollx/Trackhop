@@ -195,16 +195,42 @@ class BrowserSignInApiTest {
         assertTrue(Regex("[0-9a-f]{24}").matches(profile.name))
     }
 
+    @Test fun `a recipe's calls open no profile but their own person's, and none for an address at home`() {
+        val driven = java.util.Collections.synchronizedList(ArrayList<String>())
+        BrowserEngine.place = object : BrowserPlace by Pretend(shown = false) {
+            override fun driven(profile: String, start: WindowStart): BrowserSession { driven += profile; throw BrowserException("browser_error_start", "pretend") }
+        }
+        val another = BrowserEngine.profile(File("/data/users/anna"), "deezer_bridge")
+        env.tokens.set("custom.1", Tokens(accessToken = "", extra = mapOf("siteProfile" to another, "siteStart" to "https://music.example/")))
+        val t = BrowserRecipeTransport(env, com.xlollx.songport.diy.HttpRecipeTransport(env.tokens))
+        fun send(url: String, host: String) = kotlinx.coroutines.runBlocking { t.send(com.xlollx.songport.diy.RecipeCall("custom.1", setOf(host), "GET", url, timeoutMs = 3_000)) }
+        runCatching { send("https://music.example/api", "music.example") }
+        assertFalse(driven.toString(), another in driven)
+        driven.clear()
+        // Refused before anything is asked of anybody: by number, and by a name that leads home.
+        for (host in listOf("192.168.1.1", "127.0.0.1", "localhost")) {
+            val e = runCatching { send("https://$host/admin", host) }.exceptionOrNull()
+            assertEquals(host, com.xlollx.songport.diy.RecipeException.Kind.ADDRESS, (e as? com.xlollx.songport.diy.RecipeException)?.kind)
+        }
+        assertEquals(emptyList<String>(), driven.toList())
+    }
+
     @Test fun `starting from scratch takes the profiles too, wherever they are`() {
         val b = Pretend(shown = true).also { BrowserEngine.place = it }
         env.tokens.set("deezer_bridge", Tokens(accessToken = "arl=made-up"))
+        // What the vault says is this person's own data, a backup's perhaps: it can name no profile but theirs.
+        val another = BrowserEngine.profile(File("/data/users/anna"), "deezer_bridge")
+        env.tokens.set("custom.2", Tokens(accessToken = "", extra = mapOf("siteProfile" to another, "siteStart" to "https://music.example/")))
+        val site = BrowserRecipeTransport.newProfile()
+        env.tokens.set("custom.1", BrowserRecipeTransport.tokens(site, "https://music.example/", BrowserIdentity("Mozilla/5.0 made up")))
         RemoteBrowser.keyIn(env.dataDir, null)
         val before = DataReset.exit
         val ended = java.util.concurrent.CountDownLatch(1)
         DataReset.exit = { ended.countDown() }
         try {
             DataReset.reset(env, Runner(env))
-            assertEquals(listOf(BrowserEngine.profile(env.dataDir, "deezer_bridge")), b.forgotten.toList())
+            assertTrue(b.forgotten.toString(), b.forgotten.containsAll(listOf(BrowserEngine.profile(env.dataDir, "deezer_bridge"), BrowserEngine.profile(env.dataDir, "custom:$site"))))
+            assertFalse("somebody else's profile", another in b.forgotten)
             assertFalse(File(env.dataDir, "browser.key").exists())
             assertTrue(ended.await(10, java.util.concurrent.TimeUnit.SECONDS))
         } finally { DataReset.exit = before }

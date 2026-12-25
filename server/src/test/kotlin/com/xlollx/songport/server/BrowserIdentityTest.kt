@@ -54,6 +54,11 @@ class BrowserIdentityTest {
         AudiomackWebServerProvider() to "${com.xlollx.songport.ytmbridge.AudiomackWebClient.TOKEN_COOKIE}=${"a".repeat(32)}; ${com.xlollx.songport.ytmbridge.AudiomackWebClient.SECRET_COOKIE}=${"b".repeat(32)}",
     )
 
+    @Test fun `an address with a line's end in it starts nothing`() {
+        for (bad in listOf("https://music.example/\r\nSet-Cookie: a=b", "https://music.example/\n", "https://music.example/a b")) assertTrue(bad, runCatching { StartPage(bad) }.isFailure)
+        StartPage("https://music.example/?a=%20b#c").close()
+    }
+
     @Test fun `every connector's calls say what the browser of the session said`() {
         for ((p, session) in sessions) {
             seen.clear()
