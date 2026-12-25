@@ -192,7 +192,7 @@ internal fun Web.toFixPage(r: Web.Req) {
         val counts = all.groupingBy { ToFix.why(it) }.eachCount()
         val names = mapOf(ToFix.Why.SUGGESTED to "to_fix_why_suggested", ToFix.Why.NOTHING to "to_fix_why_nothing", ToFix.Why.UNCERTAIN to "to_fix_why_check", ToFix.Why.REFUSED to "to_fix_why_refused")
         val places = if (byService) ToFix.byService(all) { familyName(it) }.map { it.id to it.name } else all.flatMap { it.places }.distinctBy { it.jobId }.map { it.jobId to it.jobName }
-        body.append("""<form method="get" action="/tofix" class="card">${if (byService) """<input type="hidden" name="by" value="service">""" else ""}<label for="tofix-q">${h(Texts.t("to_fix_find"))}</label><input type="search" id="tofix-q" name="q" value="${h(r.query["q"].orEmpty())}">
+        body.append("""<form method="get" action="/tofix" class="card">${if (byService) """<input type="hidden" name="by" value="service">""" else ""}<label for="tofix-q">${h(Texts.t("to_fix_find"))}</label><input type="text" id="tofix-q" name="q" value="${h(r.query["q"].orEmpty())}">
 <div class="row"><select name="why" aria-label="Why">${option("", "All (${all.size})", why == null)}${counts.entries.sortedBy { it.key }.joinToString("") { (w, n) -> option(w.name.lowercase(), "${Texts.t(names.getValue(w))} ($n)", w == why) }}</select>
 <select name="only" aria-label="${if (byService) "Service" else "Sync"}">${option("", Texts.t(if (byService) "to_fix_all_services" else "tools_wanted_all_syncs"), only == null)}${places.joinToString("") { (id, name) -> option(id, name, id == only) }}</select>
 <button class="secondary">Show</button></div>${if (asked) """<p><a href="/tofix${if (byService) "?by=service" else ""}">${h(Texts.t("to_fix_clear"))}</a></p>""" else ""}</form>""")
