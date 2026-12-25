@@ -266,7 +266,7 @@ object MatchRules {
      * [weighed] with the caps and the lifts. [among]: every candidate the search brought, for the album's
      * only track of a title; null where they are not known, and the length is then never forgiven.
      */
-    internal fun decide(s: Norm, c: Norm, policy: MatchPolicy, weighed: Double, among: List<Norm>?): Verdict {
+    internal fun decide(s: Norm, c: Norm, policy: MatchPolicy, weighed: Double, among: Lazy<List<Norm>>?): Verdict {
         // Shows, albums and artists are told by other things than a song is.
         if (s.track.kind.isNotEmpty() || c.track.kind.isNotEmpty()) return Verdict(weighed, null)
         Matcher.withoutPlaceholders(s, c)?.let { (s2, c2) -> return decide(s2, c2, policy, weighed, among) }
@@ -292,7 +292,7 @@ object MatchRules {
         val artist = artistAgrees(s, c)
         val forgiven = when {
             lengthAgrees(s, c) && (artist || namesNobody(c)) -> Rule.ARTIST_FORGIVEN
-            artist && lengthsKnown(s, c) && !lengthAgrees(s, c) && policy.fileNames && among != null && onlyOneOnItsAlbum(s, c, among) -> Rule.LENGTH_FORGIVEN
+            artist && lengthsKnown(s, c) && !lengthAgrees(s, c) && policy.fileNames && among != null && onlyOneOnItsAlbum(s, c, among.value) -> Rule.LENGTH_FORGIVEN
             else -> return Verdict(score, rule)
         }
         return Verdict(max(score, policy.reviewThreshold), forgiven)

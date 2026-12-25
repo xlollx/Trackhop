@@ -801,10 +801,10 @@ object Matcher {
 
     /**
      * How sure [c] is [s], with the rule that had the last word: the weighed score ([weigh]), then
-     * [MatchRules]. [among]: every candidate the search brought, where they are known; without them
+     * [MatchRules]. [among]: every candidate the search brought, where they are known (read only when a length may be forgiven); without them
      * nothing says that an album holds one track of a title, and another length is not forgiven.
      */
-    internal fun verdict(s: Norm, c: Norm, policy: MatchPolicy = MatchPolicy(), among: List<Norm>? = null): MatchRules.Verdict =
+    internal fun verdict(s: Norm, c: Norm, policy: MatchPolicy = MatchPolicy(), among: Lazy<List<Norm>>? = null): MatchRules.Verdict =
         MatchRules.decide(s.read, c.read, policy, weighRead(s, c, policy), among)
 
     /** [weigh] with spaced letters read as words ([Norm.read]): that may make two titles one, never two different ones closer than they were. */
@@ -815,7 +815,7 @@ object Matcher {
 
     /** [verdict] of two tracks, for the screens and the log. */
     fun verdict(src: Track, cand: Track, policy: MatchPolicy = MatchPolicy(), among: List<Track>? = null): MatchRules.Verdict =
-        verdict(norm(src), norm(cand), policy, among?.map(::norm))
+        verdict(norm(src), norm(cand), policy, among?.let { all -> lazy { all.map(::norm) } })
 
     /**
      * The score a saved match the engine made by itself is to be asked about with, or null when there is
@@ -1115,7 +1115,7 @@ object Matcher {
         if (candidates.isEmpty()) return null
         val s = norm(src)
         val all = candidates.map { norm(it) }
-        val seen = if (among === candidates) all else among.map { norm(it) }
+        val seen = lazy { if (among === candidates) all else among.map { norm(it) } }
         return bestOf(s, all) { c -> verdict(s, c, policy, seen).let { Scored(c.track, it.score, it.rule) } }.takeIf { it.score >= threshold }
     }
 

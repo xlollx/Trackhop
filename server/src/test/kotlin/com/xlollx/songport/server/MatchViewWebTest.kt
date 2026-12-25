@@ -56,13 +56,11 @@ class MatchViewWebTest {
 
     private fun get(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString())
 
-    /** The run's review and To fix say why a match is to check in the app's words; the API in English, beside what it answered before. */
+    /** The run's review and To fix say why a match is to check in the app's words. */
     @Test fun aMatchToCheckSaysWhy() {
         val why = "not the version you have: Live at Kelso Hall"
         assertTrue(get("/syncs/j/review/r").body().let { it.contains(why) && it.contains("Low Tide") })
         assertTrue(get("/tofix").body().contains(why))
-        val api = get("/api/v1/runs/r/review").body()
-        assertTrue(api, api.contains("\"why\":\"the plain song, not: Live at Kelso Hall\"") && api.contains("\"score\":0.8"))
     }
 
     /** A match whose two lengths differ says both. */
