@@ -3029,8 +3029,6 @@
     <string name="plugins_source_title">Trackhop en GitHub</string>
     <string name="plugins_source_desc">La interfaz de conectores, documentada con el código de Trackhop</string>
     <string name="nway_title">En varios servicios</string>
-    <string name="nway_entry_title">Una playlist en varios servicios</string>
-    <string name="nway_entry_desc">La misma playlist en 3 o más servicios, sin los rebotes de las sincronizaciones encadenadas.</string>
     <string name="nway_exact_desc">Siempre igual que las demás: las canciones de más aquí se quitan.</string>
     <string name="nway_add">Añadir una playlist</string>
     <string name="nway_first_title">Qué pasa en la primera sincronización</string>
@@ -5098,7 +5096,6 @@
     <string name="nway_warn_stops">Lo que cambias en las playlists que ahora solo reciben ya no llega a las demás. No se quita ninguna canción por esto.</string>
     <string name="nway_warn_removes">En la próxima sincronización se quitan de esta playlist las canciones que solo están en ella.</string>
     <string name="nway_change_start">La sincronización empieza aquí</string>
-    <string name="nway_to_classic">Hacer una sincronización clásica: de una playlist a otra</string>
     <string name="nway_first_merge_all">Sus canciones se juntan: %1$s</string>
     <string name="whats_new_25_equal_title">Sincronizaciones múltiples, claras</string>
     <string name="whats_new_25_equal_body">Copia de una playlist a las demás o mantenlas todas iguales: lo eliges arriba y, al tocar una playlist, dices qué pasa cuando la cambias. Tus sincronizaciones múltiples siguen como están.</string>

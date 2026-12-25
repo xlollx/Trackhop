@@ -3029,8 +3029,6 @@
     <string name="plugins_source_title">Trackhop sur GitHub</string>
     <string name="plugins_source_desc">L’interface des connecteurs, documentée avec le code source de Trackhop</string>
     <string name="nway_title">Sur plusieurs services</string>
-    <string name="nway_entry_title">Une playlist sur plusieurs services</string>
-    <string name="nway_entry_desc">La même playlist sur 3 services ou plus, sans les rebonds des syncs en chaîne.</string>
     <string name="nway_exact_desc">Toujours identique aux autres : les titres en plus ici sont retirés.</string>
     <string name="nway_add">Ajouter une playlist</string>
     <string name="nway_first_title">Ce qui se passe à la première sync</string>
@@ -5098,7 +5096,6 @@
     <string name="nway_warn_stops">Ce que tu changes dans les playlists qui reçoivent seulement n’arrive plus aux autres. Aucun titre n’est retiré pour autant.</string>
     <string name="nway_warn_removes">À la prochaine sync, les titres présents seulement dans cette playlist en sont retirés.</string>
     <string name="nway_change_start">La sync part d’ici</string>
-    <string name="nway_to_classic">Faire plutôt une sync classique : d’une playlist à une autre</string>
     <string name="nway_first_merge_all">Leurs titres sont réunis : %1$s</string>
     <string name="whats_new_25_equal_title">Les syncs multiples en clair</string>
     <string name="whats_new_25_equal_body">Copie d’une playlist vers les autres, ou garde-les toutes identiques : tu choisis en haut, et tu touches une playlist pour dire ce qui se passe quand tu la changes. Tes syncs multiples restent telles quelles.</string>

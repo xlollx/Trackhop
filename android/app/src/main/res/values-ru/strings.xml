@@ -3157,8 +3157,6 @@
     <string name="plugins_source_title">Trackhop на GitHub</string>
     <string name="plugins_source_desc">Интерфейс коннекторов с документацией в исходном коде Trackhop</string>
     <string name="nway_title">На нескольких сервисах</string>
-    <string name="nway_entry_title">Один плейлист на нескольких сервисах</string>
-    <string name="nway_entry_desc">Один и тот же плейлист на 3 и более сервисах, без «эха» от цепочки синхронизаций.</string>
     <string name="nway_exact_desc">Всегда как остальные: лишние треки здесь удаляются.</string>
     <string name="nway_add">Добавить плейлист</string>
     <string name="nway_first_title">Что произойдёт при первой синхронизации</string>
@@ -5407,7 +5405,6 @@
     <string name="nway_warn_stops">Изменения в плейлистах, которые теперь только получают, больше не попадают в остальные. Ни один трек из-за этого не удаляется.</string>
     <string name="nway_warn_removes">При следующей синхронизации треки, которые есть только в этом плейлисте, будут из него удалены.</string>
     <string name="nway_change_start">Синхронизация начинается здесь</string>
-    <string name="nway_to_classic">Сделать обычную синхронизацию: из одного плейлиста в другой</string>
     <string name="nway_first_merge_all">Их треки объединяются: %1$s</string>
     <string name="whats_new_25_equal_title">Мультисинхронизации простыми словами</string>
     <string name="whats_new_25_equal_body">Копируйте из одного плейлиста в остальные или держите все одинаковыми: выбор вверху, а нажав на плейлист, вы решаете, что будет при его изменении. Ваши мультисинхронизации остаются как есть.</string>

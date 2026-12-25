@@ -6,6 +6,8 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import com.xlollx.songport.shared.NewSyncShared
+import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.shared.NwayKind
 import com.xlollx.songport.shared.NwayHistory
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -2624,12 +2626,8 @@ fun SyncEditorScreen(
     onAddService: (MusicProvider, EditorReturn.Side) -> Unit = { _, side -> onConnectService(side) },
     /** Back from that trip: the service signed in meanwhile, to pick up once ([onArrivalTaken] says it was). */
     arrival: EditorReturn.Arrival? = null, onArrivalTaken: () -> Unit = {},
-    /**
-     * New sync › Multi sync (one playlist on several services, 1.18): set when it is offered. From
-     * 2.1.1 "New sync" asks which kind first; here it stays as a second way, with the source chosen
-     * so far, which the multi-sync editor takes over.
-     */
-    onSeveral: ((PlaylistRef?) -> Unit)? = null,
+    /** The page of a new sync, with the switch to a multi sync at its top ([NewSyncScreen]); null: this kind alone. */
+    kinds: NewSyncKinds? = null,
     onSave: (SyncJob, SyncJob?) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -2638,9 +2636,9 @@ fun SyncEditorScreen(
     // Solo i connettori aggiunti nella scheda Account: uno tolto di li' non deve piu' essere
     // scegliibile, anche se il token o la sessione nell'app plugin sono ancora validi. I servizi gia'
     // usati dal job che si sta modificando restano nell'elenco per non cambiarlo di nascosto.
-    // Who is signed in, from the answers read in the background (Connections): swapping to "Several
-    // targets" and back asks no connector again. Kept with the list, so the count below needs no call.
-    val signedIn = remember { Connections.connected(ctx.env) }
+    // Who is signed in, from the answers read in the background (Connections), asked once for a new sync's
+    // page: its switch asks no connector again. Kept with the list, so the count below needs no call.
+    val signedIn = kinds?.signedIn ?: remember { Connections.connected(ctx.env) }
     val available = remember(signedIn) {
         (signedIn + listOfNotNull(Providers.byId(job.source.provider), Providers.byId(job.target.provider))).distinctBy { it.id }
     }
@@ -2746,10 +2744,51 @@ fun SyncEditorScreen(
         radioStart, radioEnd, dstProvider, createNew, dstPlaylist?.id, newName, schedule, everyM, atStr, daysCsv, scheduleId.takeIf { scheduleSaved }, mirror, keepOrder, follows,
         archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, blocklistMode, aiFilterMode,
     ).joinToString("\u0001")
-    var opened by rememberSaveable { mutableStateOf(shape()) }
+    // Read without being observed: what the other kind left is written just below, and must not make the page be composed twice.
+    var opened by rememberSaveable { mutableStateOf(androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { shape() }) }
+    // What the editor proposed for the source and target it says: once, not again each time the page is shown.
+    var proposed by rememberSaveable { mutableStateOf("") }
+    fun ends() = srcPlaylist?.id.orEmpty() + "\u0001" + dstProvider
+    // The two ends as a multi sync would have them. A link, Shazam, a radio or a file has no place there: held here.
+    val byItself = createNew && dstProvider == onlyTarget && job.target.provider.isEmpty()
+    fun shared(): NewSyncShared {
+        val from = srcPlaylist?.takeIf { p ->
+            !linkMode && !shazamMode && !radioMode && !aiSource && p.id.isNotBlank() && srcProvider != LocalFilesProvider.id && signedIn.any { it.id == srcProvider } &&
+                NwayEdit.canBeSource(srcProvider, p.id, ctx.env, equal = false)
+        }?.let { NewSyncShared.End(srcProvider, it.id, it.name.ifBlank { if (NwayEdit.isLiked(it.id)) ctx.getString(R.string.liked_songs) else "" }, it.trackCount, if (it.ownedByMe) null else false) }
+        val writes = dstProvider.isNotEmpty() && dstProvider != LocalFilesProvider.id && signedIn.any { it.id == dstProvider }
+        val to = when {
+            !writes || byItself -> null
+            createNew -> NewSyncShared.End(dstProvider, null, owned = true).takeIf { Providers.byId(dstProvider)?.canCreatePlaylists == true }
+            else -> dstPlaylist?.let { NewSyncShared.End(dstProvider, it.id, it.name.ifBlank { if (NwayEdit.isLiked(it.id)) ctx.getString(R.string.liked_songs) else "" }, it.trackCount) }
+        }?.takeIf { NwayEdit.Mode.KEEP in NwayEdit.modes(it.item, ctx.env) }
+        return NewSyncShared(
+            name, color, tagDraft.carried(), NewSyncShared.Timing(everyM, atStr, daysCsv, scheduleId, scheduleSaved), wifiOnly, from, to,
+            sourceHeld = from == null && (srcPlaylist != null || linkMode || shazamMode || radioMode || pickByName),
+            targetHeld = to == null && (dstPlaylist != null || (createNew && dstProvider.isNotEmpty() && !byItself)),
+        ).let { s -> if (!radioMode) s else s.copy(timing = NewSyncShared.Timing(saved = s.timing.saved), wifiOnly = false) }
+    }
+    val shownWith = takenOver(kinds, NewSyncShared(timing = NewSyncShared.Timing(saved = Store.get(ctx).data.settings.savedSchedules.isNotEmpty())), ::shared) { s ->
+        val mine = shared()
+        name = s.name; color = s.color; tagDraft = tagDraftOf(s.tags)
+        if (s.wifiOnly != mine.wifiOnly) wifiOnly = s.wifiOnly
+        if (s.timing != mine.timing) s.timing.let {
+            everyM = it.every; schedule = com.xlollx.songport.sync.Timing.legacy(it.every); atStr = it.at; daysCsv = it.days; scheduleId = it.scheduleId; scheduleSaved = it.saved
+        }
+        s.source?.takeIf { !it.same(mine.source) }?.let {
+            srcProvider = it.provider; srcPlaylist = Playlist(it.playlistId.orEmpty(), it.name, it.count, ownedByMe = it.owned != false)
+            linkMode = false; shazamMode = false; radioMode = false; pickByName = false
+        }
+        s.target?.takeIf { !it.same(mine.target) }?.let {
+            dstProvider = it.provider; createNew = it.playlistId == null
+            dstPlaylist = it.playlistId?.let { id -> Playlist(id, it.name, it.count) }
+        }
+        // Both ends chosen by the user: no other target is proposed for them.
+        if (dstProvider.isNotEmpty()) proposed = ends()
+    }
     /** Runs [fill] (the editor filling something in) without counting it as the user's change. */
     fun filling(fill: () -> Unit) { val clean = shape() == opened; fill(); if (clean) opened = shape() }
-    val leave = rememberDiscardGuard(shape() != opened, onClose = onCancel)
+    val leave = rememberDiscardGuard(shape() != opened || kinds?.unsaved == true, onClose = onCancel)
     ScreenBackHandler(leave)
 
     var srcLists by remember { mutableStateOf<Loaded>(Loaded.Loading) }
@@ -2803,8 +2842,11 @@ fun SyncEditorScreen(
     // Not on the same account: liked songs into the same liked songs would be one list synced onto itself.
     // A Spotify-made source (daylist, Blend, Discover Weekly…) or a chart: a new sync that mirrors it starts with "The source renews itself" on.
     val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.autoFollows(Providers.byId(srcProvider)?.serviceId, it.id) || com.xlollx.songport.sync.RuleRecipes.renews(ctx.env, PlaylistRef(srcProvider, it.id)) } == true
-    LaunchedEffect(srcPlaylist?.id) { if (isNew && mirror && !archive && !bidirectional && srcRenews) follows = true }
+    var renewed by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(srcPlaylist?.id) { if (renewed != srcPlaylist?.id) { renewed = srcPlaylist?.id; if (isNew && mirror && !archive && !bidirectional && srcRenews) follows = true } }
     LaunchedEffect(srcPlaylist?.id, dstProvider) {
+        if (proposed == ends()) return@LaunchedEffect
+        proposed = ends()
         val dstObj = Providers.byId(dstProvider)
         val sid = srcPlaylist?.id
         if (MusicProvider.isLibrary(sid) && dstProvider != srcProvider && dstObj?.supportsLibrary(sid, asTarget = true) == true && dstPlaylist == null) filling {
@@ -3075,7 +3117,7 @@ fun SyncEditorScreen(
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(padding).verticalScroll(kinds?.scroll ?: rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Opened from the "↔" card: its settings follow this sync, so this is where they change.
             if (twinName != null) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
@@ -3085,13 +3127,8 @@ fun SyncEditorScreen(
                     )
                 }
             }
-            if (isNew && onSeveral != null && loginServices >= 2) {
-                // The source as chosen so far, when it is a playlist of a service (not a link, Shazam or a radio).
-                val chosen = { srcPlaylist?.takeIf { !linkMode && !shazamMode && !radioMode }?.let { PlaylistRef(srcProvider, it.id, it.name) } }
-                // A shortcut to the other kind of sync, by its name in "New sync".
-                TwoChoices(stringResource(R.string.new_sync_classic), stringResource(R.string.new_sync_multi), secondChosen = false, onChoose = { if (it) onSeveral(chosen()) }, secondModifier = Modifier.testTag(EDITOR_MULTI_TAG))
-                NwayEntryCard { onSeveral(chosen()) }
-            }
+            // The other kind of sync, one tap away and back: also once it was shown, whatever is connected.
+            if (isNew && kinds != null && (loginServices >= 2 || kinds.left != null)) KindChoice(multi = false) { kinds.change(shared(), shownWith(), shape() != opened || kinds.unsaved) }
             // Nothing to sync from yet, or only one service to sync between: say so, with the way to connect one.
             if (loginServices == 0) {
                 ConnectServiceCard(stringResource(R.string.no_connected_providers), { onConnectService(null) })
@@ -3217,7 +3254,8 @@ fun SyncEditorScreen(
                         (srcLists as? Loaded.Failed)?.let { Text(it.message, color = MaterialTheme.colorScheme.error) }
                         // A Spotify chart renews itself daily or weekly, as the chart's recurrence says: a new sync follows it.
                         val chartSchedule = com.xlollx.songport.providers.SpotifyCharts.scheduleFor(srcPlaylist?.id)
-                        if (chartSchedule != null) LaunchedEffect(srcPlaylist?.id) { if (isNew) { schedule = chartSchedule; everyM = chartSchedule.minutes.toInt() } }
+                        var charted by rememberSaveable { mutableStateOf<String?>(null) }
+                        if (chartSchedule != null) LaunchedEffect(srcPlaylist?.id) { if (isNew && charted != srcPlaylist?.id) { charted = srcPlaylist?.id; schedule = chartSchedule; everyM = chartSchedule.minutes.toInt() } }
                         // A playlist that changes by itself (Discover Weekly, a daylist, a chart): replace or keep everything, said here.
                         val changing = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.isSelfChanging(Providers.byId(srcProvider)?.serviceId, it.name) } == true
                         if (changing) ChangesChoice(

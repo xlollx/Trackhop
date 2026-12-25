@@ -113,9 +113,6 @@ import kotlinx.coroutines.withContext
  * group's other syncs never show as cards: they run and are changed through it.
  */
 object NwayUi {
-    /** What MainActivity keeps as the group in the editor: this for a new one, else a group's id. */
-    const val NEW = ""
-
     fun groups(d: StoreData): List<SharedGroup> = d.groups.filter { Nway.isGroup(it) }
 
     /**
@@ -760,20 +757,4 @@ fun NwayGroupScreen(
         },
         dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
     )
-}
-
-/** In the sync editor of a new sync: the way to a group instead. */
-@Composable
-internal fun NwayEntryCard(onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Hub, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.nway_entry_title), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.nway_entry_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Spacer(Modifier.height(1.dp))
-        }
-    }
 }

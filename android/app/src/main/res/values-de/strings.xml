@@ -3021,8 +3021,6 @@
     <string name="plugins_source_title">Trackhop auf GitHub</string>
     <string name="plugins_source_desc">Die Connector-Schnittstelle, dokumentiert mit dem Quellcode von Trackhop</string>
     <string name="nway_title">Auf mehreren Diensten</string>
-    <string name="nway_entry_title">Eine Playlist auf mehreren Diensten</string>
-    <string name="nway_entry_desc">Dieselbe Playlist auf 3 oder mehr Diensten, ohne das Hin und Her verketteter Syncs.</string>
     <string name="nway_exact_desc">Immer gleich wie die anderen: zusätzliche Titel hier werden entfernt.</string>
     <string name="nway_add">Playlist hinzufügen</string>
     <string name="nway_first_title">Was beim ersten Sync passiert</string>
@@ -5089,7 +5087,6 @@
     <string name="nway_warn_stops">Was du in den Playlists änderst, die jetzt nur empfangen, kommt nicht mehr bei den anderen an. Dadurch wird kein Titel entfernt.</string>
     <string name="nway_warn_removes">Beim nächsten Sync werden Titel, die nur in dieser Playlist sind, daraus entfernt.</string>
     <string name="nway_change_start">Der Sync beginnt hier</string>
-    <string name="nway_to_classic">Stattdessen einen klassischen Sync anlegen: von einer Playlist zur anderen</string>
     <string name="nway_first_merge_all">Ihre Titel werden zusammengeführt: %1$s</string>
     <string name="whats_new_25_equal_title">Multi-Syncs in einfachen Worten</string>
     <string name="whats_new_25_equal_body">Von einer Playlist in die anderen kopieren oder alle gleich halten: Du wählst es oben und tippst auf eine Playlist, um zu sagen, was bei Änderungen passiert. Deine Multi-Syncs bleiben, wie sie sind.</string>

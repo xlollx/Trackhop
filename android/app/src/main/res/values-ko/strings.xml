@@ -2953,8 +2953,6 @@
     <string name="plugins_source_title">GitHub의 Trackhop</string>
     <string name="plugins_source_desc">커넥터 인터페이스와 그 설명이 있는 Trackhop 소스 코드</string>
     <string name="nway_title">여러 서비스에서</string>
-    <string name="nway_entry_title">하나의 플레이리스트를 여러 서비스에서</string>
-    <string name="nway_entry_desc">같은 플레이리스트를 3개 이상의 서비스에서 똑같이 유지해요. 이어 붙인 동기화처럼 왔다 갔다 하지 않아요.</string>
     <string name="nway_exact_desc">항상 나머지와 같아요: 여기에 더 있는 곡은 삭제돼요.</string>
     <string name="nway_add">플레이리스트 추가</string>
     <string name="nway_first_title">첫 동기화에서 일어나는 일</string>
@@ -4934,7 +4932,6 @@
     <string name="nway_warn_stops">이제 받기만 하는 플레이리스트에서 바꾼 내용은 나머지에 전달되지 않아요. 이 때문에 삭제되는 곡은 없어요.</string>
     <string name="nway_warn_removes">다음 동기화 때 이 플레이리스트에만 있는 곡은 삭제돼요.</string>
     <string name="nway_change_start">동기화가 여기서 시작돼요</string>
-    <string name="nway_to_classic">대신 기본 동기화 만들기: 한 플레이리스트에서 다른 플레이리스트로</string>
     <string name="nway_first_merge_all">곡이 합쳐져요: %1$s</string>
     <string name="whats_new_25_equal_title">더 쉬워진 멀티 동기화</string>
     <string name="whats_new_25_equal_body">한 플레이리스트에서 나머지로 복사하거나 모두 똑같이 유지하세요. 맨 위에서 고르고, 플레이리스트를 눌러 바꿨을 때 어떻게 될지 정하면 돼요. 기존 멀티 동기화는 그대로예요.</string>

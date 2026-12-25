@@ -2954,8 +2954,6 @@
     <string name="plugins_source_title">GitHub の Trackhop</string>
     <string name="plugins_source_desc">コネクタのインターフェースと、その説明がある Trackhop のソースコード</string>
     <string name="nway_title">複数のサービスで</string>
-    <string name="nway_entry_title">1 つのプレイリストを複数のサービスで</string>
-    <string name="nway_entry_desc">同じプレイリストを 3 つ以上のサービスで同じ内容に。連鎖した同期のような行ったり来たりは起きません。</string>
     <string name="nway_exact_desc">常にほかと同じ内容：ここにある余分な曲は削除されます。</string>
     <string name="nway_add">プレイリストを追加</string>
     <string name="nway_first_title">最初の同期で起こること</string>
@@ -4935,7 +4933,6 @@
     <string name="nway_warn_stops">受け取るだけになったプレイリストでの変更は、ほかに届かなくなります。これで削除される曲はありません。</string>
     <string name="nway_warn_removes">次の同期で、このプレイリストにしかない曲は削除されます。</string>
     <string name="nway_change_start">同期はここから始まります</string>
-    <string name="nway_to_classic">通常の同期にする：1 つのプレイリストから別の 1 つへ</string>
     <string name="nway_first_merge_all">曲がまとめられます：%1$s</string>
     <string name="whats_new_25_equal_title">マルチ同期がわかりやすく</string>
     <string name="whats_new_25_equal_body">1 つのプレイリストからほかへコピーするか、すべてを同じに保つか、上で選べます。プレイリストをタップすると、変更したときの動きを決められます。今あるマルチ同期はそのままです。</string>

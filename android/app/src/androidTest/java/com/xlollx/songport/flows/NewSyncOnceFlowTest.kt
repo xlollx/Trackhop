@@ -20,6 +20,7 @@ import com.xlollx.songport.R
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.ui.EDITOR_CLASSIC_TAG
 import com.xlollx.songport.ui.EDITOR_MULTI_TAG
 import com.xlollx.songport.ui.NWAY_START_TAG
 import org.junit.After
@@ -121,7 +122,7 @@ class NewSyncOnceFlowTest : FlowTest() {
             out += Seen(EDITOR_MULTI_TAG, NWAY_START_TAG, trace)
             if (trace != null) shell("cp $trace /sdcard/ui-test-failures/switch.trace")
             Thread.sleep(500)
-            out += Seen(BACK, EDITOR_MULTI_TAG)
+            out += Seen(EDITOR_CLASSIC_TAG, EDITOR_MULTI_TAG)
         }
         for (s in out) {
             assertEquals("never two pages at once", 1, s.most)
@@ -130,6 +131,4 @@ class NewSyncOnceFlowTest : FlowTest() {
         }
         assertTrue(out.isNotEmpty())
     }
-
-    private companion object { const val BACK = "nway-to-classic" }
 }

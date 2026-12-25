@@ -3021,8 +3021,6 @@
     <string name="plugins_source_title">Trackhop su GitHub</string>
     <string name="plugins_source_desc">L’interfaccia dei connettori, documentata con il codice di Trackhop</string>
     <string name="nway_title">Su più servizi</string>
-    <string name="nway_entry_title">Una playlist su più servizi</string>
-    <string name="nway_entry_desc">La stessa playlist uguale su 3 o più servizi, senza i rimbalzi delle sync a catena.</string>
     <string name="nway_exact_desc">Sempre uguale alle altre: i brani in più qui vengono tolti.</string>
     <string name="nway_add">Aggiungi una playlist</string>
     <string name="nway_first_title">Cosa succede alla prima sync</string>
@@ -5092,7 +5090,6 @@
     <string name="nway_warn_stops">Quello che cambi nelle playlist che ora ricevono soltanto non arriva più alle altre. Per questo non si toglie nessun brano.</string>
     <string name="nway_warn_removes">Alla prossima sync i brani che sono solo in questa playlist vengono tolti da qui.</string>
     <string name="nway_change_start">La sync parte da qui</string>
-    <string name="nway_to_classic">Fai invece una sync classica: da una playlist a un’altra</string>
     <string name="nway_first_merge_all">I loro brani si uniscono: %1$s</string>
     <string name="whats_new_25_equal_title">Sync multiple in parole semplici</string>
     <string name="whats_new_25_equal_body">Copia da una playlist alle altre, oppure tienile tutte uguali: lo scegli in alto, e toccando una playlist dici che cosa succede quando la cambi. Le tue sync multiple restano come sono.</string>

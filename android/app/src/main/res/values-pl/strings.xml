@@ -3159,8 +3159,6 @@
     <string name="plugins_source_title">Trackhop na GitHubie</string>
     <string name="plugins_source_desc">Interfejs łączników, opisany razem z kodem źródłowym Trackhop</string>
     <string name="nway_title">W kilku serwisach</string>
-    <string name="nway_entry_title">Jedna playlista w kilku serwisach</string>
-    <string name="nway_entry_desc">Ta sama playlista w 3 lub więcej serwisach, bez odbić znanych z łańcucha synchronizacji.</string>
     <string name="nway_exact_desc">Zawsze taka sama jak pozostałe: dodatkowe utwory są stąd usuwane.</string>
     <string name="nway_add">Dodaj playlistę</string>
     <string name="nway_first_title">Co się stanie przy pierwszej synchronizacji</string>
@@ -5409,7 +5407,6 @@
     <string name="nway_warn_stops">To, co zmienisz w playlistach, które teraz tylko otrzymują, nie trafia już do pozostałych. Żaden utwór nie jest przez to usuwany.</string>
     <string name="nway_warn_removes">Przy następnej synchronizacji utwory, które są tylko w tej playliście, zostaną z niej usunięte.</string>
     <string name="nway_change_start">Synchronizacja zaczyna się tutaj</string>
-    <string name="nway_to_classic">Zrób klasyczną synchronizację: z jednej playlisty do drugiej</string>
     <string name="nway_first_merge_all">Ich utwory są łączone: %1$s</string>
     <string name="whats_new_25_equal_title">Synchronizacje wielokrotne po prostu</string>
     <string name="whats_new_25_equal_body">Kopiuj z jednej playlisty do pozostałych albo utrzymuj wszystkie takie same: wybierasz to u góry, a dotykając playlisty, mówisz, co się dzieje, gdy ją zmienisz. Twoje synchronizacje wielokrotne zostają bez zmian.</string>
