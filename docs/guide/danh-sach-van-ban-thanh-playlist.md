@@ -35,7 +35,7 @@ Văn bản được đọc ngay trên trang và không được tải lên.
 
 ## Trong ứng dụng, đưa lên một dịch vụ
 
-Ứng dụng làm bước cuối cho bạn. Chia sẻ văn bản tới Trackhop, hoặc mở *Accounts › File › Paste a list*: các dòng "Nghệ sĩ - Tên bài hát" trở thành một **File playlist**, và *Send to a service* biến nó thành danh sách phát trên dịch vụ bạn đã kết nối (Spotify, YouTube Music, Apple Music, TIDAL, Deezer và các dịch vụ khác), mỗi bài hát được tìm theo cách một lần đồng bộ tìm bài hát. Xem thêm về tệp và danh sách trong [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (bằng tiếng Anh).
+Ứng dụng làm bước cuối cho bạn. Chia sẻ văn bản tới Trackhop, hoặc mở *Accounts › File › Paste a list*: các dòng "Nghệ sĩ - Tên bài hát" trở thành một **File playlist**, và *Send to a service* biến nó thành danh sách phát trên dịch vụ bạn đã kết nối (Spotify, YouTube Music, Apple Music, TIDAL, Deezer và các dịch vụ khác), mỗi bài hát được tìm theo cách một lần đồng bộ tìm bài hát. Xem thêm về tệp và danh sách trong [Xuất danh sách phát ra CSV hoặc M3U](xuat-danh-sach-phat-csv#and-back-in).
 
 ## Đã có sẵn một tệp?
 

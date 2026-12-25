@@ -9,7 +9,7 @@ questions:
   - q: "Do I need Spotify Premium?"
     a: "Not in the Android app: from GitHub or F-Droid it works with a free account as it is, from Google Play or AppGallery with the free Trackhop Bridge app added. Desktop and Docker need a Spotify developer key of your own, which Spotify gives only to Premium accounts."
   - q: "Do my YouTube Music likes become Spotify liked songs?"
-    a: "Yes, the songs in your Liked music go to Liked Songs on Spotify. Videos you liked on YouTube that are not in that list are not copied."
+    a: "Yes, when Liked songs is both the source and the target: the songs in your Liked music go to Liked Songs on Spotify. In the Android app, Transfer many playlists picks that target by itself, unless you already have a sync for them to Spotify: that one keeps its own target. Videos you liked on YouTube that are not in that list are not copied."
   - q: "Why did some songs not arrive on Spotify?"
     a: "Usually because Spotify doesn't have them: a live clip, a cover, a remix or a fan upload often exists only on YouTube. Trackhop lists them after the run, with suggestions where it has any. When Spotify has only another version of a song, Trackhop may add that one. The matches it isn't sure of are listed in the review for you to check."
 ---
@@ -45,15 +45,21 @@ albums and the artists you follow**.
 2. **Connect Spotify** the same way.
 3. Open *Tools → Transfer many playlists*, with YouTube Music on one side and Spotify on the other. Tick the
    playlists you want and, at the top of the list, *Liked songs*, *Saved albums* and *Followed artists*.
-4. Start. The playlists are copied one after the other, each to a new Spotify playlist of the same name. A playlist you already sync there uses that sync again, with its own settings.
-   Likes, albums and artists go to the same places in your Spotify library.
-5. Open the **review**: the songs Spotify doesn't have, or that Trackhop wasn't sure about, are there with
+4. Start. The playlists are copied one after the other, each to a new Spotify playlist of the same name. Likes,
+   albums and artists go to the same places in your Spotify library. Anything you already sync to Spotify uses
+   that sync again, with its own settings and target: if your likes already go to an ordinary playlist there,
+   they keep going to it.
+5. Open the **review** (tap the status on the sync's card, such as *Not found: 3*, or the *Review* link on
+   Desktop and Docker). The songs Spotify doesn't have, or that Trackhop wasn't sure about, are there with
    suggestions. Your choice is remembered.
 
 *Transfer many playlists* is in the Android app. On Desktop and Docker, open YouTube Music in *Playlists*, tick
-the playlists, choose Spotify in *Copy the ticked playlists to* and press *Copy*; liked songs, albums and artists need a sync each. For a single playlist, too, make
-a sync: *New sync*, YouTube Music as the source, Spotify as the target, and a new playlist. The **preview** shows
-what will be added before anything is written.
+the playlists, choose Spotify in *Copy the ticked playlists to*, tick *Keep them in sync (daily)* if you want it
+to go on, and press *Copy*: the copy starts at once, without a preview. Liked songs, albums and artists need a
+sync each there: in *New sync* choose the same entry on both sides (*Liked songs*, *Saved albums* or *Followed
+artists*), because the form proposes a new playlist. For a single playlist, too, make a sync: *New sync*,
+YouTube Music as the source, Spotify as the target, and a new playlist. The **preview** shows what will be added
+before anything is written.
 
 If somebody sent you a link to a YouTube playlist, you don't need to save it first: see
 [YouTube to Spotify](youtube-to-spotify).

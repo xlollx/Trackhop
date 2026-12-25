@@ -41,7 +41,7 @@ Android 8.0 以降。
 **Jellyfin** では **Quick Connect** でサインインすることもできます。サーバーアドレスを入力し、表示されるコードを、
 すでにサインインしている端末で承認してください（パスワードが不要なので、シングルサインオンでも使えます）。
 Subsonic サーバーとして接続する **Ampache** では、アカウントのパスワードは使いません。詳しくは
-[トラブルシューティング](troubleshooting#personal-servers)を参照してください。
+[トラブルシューティング](troubleshooting-ja#personal-servers)を参照してください。
 ファイルには何も必要ありません。
 
 接続後、アカウントの *⋮ → 接続をテスト* で、ログイン・プレイリスト・検索をまとめて確認できます。
@@ -110,7 +110,7 @@ Trackhop は 1 つのサービスだけでも便利に使えます。サービ�
 
 Spotify では、公式接続（自分の開発者キー）で Spotify 自身が作成するプレイリスト（Discover Weekly、Release Radar、daylist）を読み込めません。
 空に見えたり、見つからなかったりします。これはエラーではなく Spotify のルールです。かんたんな方法なら読み込めます。
-[トラブルシューティング](troubleshooting#spotify)を参照してください。
+[トラブルシューティング](troubleshooting-ja#spotify)を参照してください。
 
 [ガイド一覧](./)
 

@@ -1,6 +1,7 @@
 ---
 title: Export a Spotify or YouTube Music playlist to CSV or M3U
 description: Save any playlist from Spotify, YouTube Music, Apple Music, TIDAL or Deezer as CSV, M3U, XSPF or JSON, and back up all your playlists on a schedule. Free and open source.
+i18n: export-playlist-csv
 ---
 
 # Export a playlist to CSV or M3U
@@ -34,7 +35,7 @@ The same page saves your whole Trackhop set-up (syncs, settings, the matches you
 ## And back in
 
 A CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON or plain-text list can also be the **source** of a sync:
-*Tools → File playlists → Import*, then sync it to any service. That is how you move a playlist
+*Tools → File playlists → Import file*, then sync it to any service. That is how you move a playlist
 from a service Trackhop cannot reach, or restore one from a backup.
 
 Personal exports are recognised by their content, whatever the file is called: the **Shazam** CSV

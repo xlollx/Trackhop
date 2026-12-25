@@ -8,7 +8,7 @@ questions:
   - q: "Posso portare la mia libreria da Spotify a TIDAL senza un piano a pagamento?"
     a: "Con Trackhop sì: non c'è un piano a pagamento e non c'è un limite di brani. Servono un account su tutti e due i servizi e una chiave sviluppatore TIDAL gratuita, che l'app ti aiuta a creare."
   - q: "I Brani preferiti di Spotify diventano preferiti anche su TIDAL?"
-    a: "Sì. Vanno tra i brani della tua raccolta TIDAL, non in una playlist qualsiasi. Anche album salvati e artisti seguiti vanno al loro posto nella raccolta."
+    a: "Sì, se Brani preferiti è sia l'origine sia la destinazione: vanno tra i brani della tua raccolta TIDAL, non in una playlist qualsiasi. Anche album salvati e artisti seguiti hanno il loro posto nella raccolta. Nell'app Android, Trasferisci molte playlist sceglie da sé queste destinazioni, a meno che tu abbia già una sync per loro verso TIDAL: quella mantiene la sua destinazione."
   - q: "Funziona con un account Spotify gratuito?"
     a: "Nell'app Android sì: da GitHub o F-Droid così com'è, da Google Play o AppGallery aggiungendo l'app gratuita Trackhop Bridge. Desktop e Docker usano una tua chiave sviluppatore Spotify, che Spotify dà solo agli account Premium."
 ---
@@ -46,14 +46,22 @@ funzionare quando Spotify cambia il player. TIDAL si raggiunge dalla sua interfa
    una chiave nuova TIDAL li lascia spenti, e senza di loro rifiuta le playlist o la raccolta.
 3. Apri *Strumenti → Trasferisci molte playlist*, con Spotify da una parte e TIDAL dall'altra. Spunta le
    playlist che vuoi e, in cima all'elenco, *Brani preferiti*, *Album salvati* e *Artisti seguiti*.
-4. Avvia. Le playlist vengono copiate una dopo l'altra, ciascuna in una nuova playlist TIDAL con lo stesso nome. Se una playlist ha già una sync tra i due servizi, si riusa quella, con le sue impostazioni. Brani preferiti, album e artisti vanno al loro posto nella tua raccolta TIDAL.
-5. Apri la **revisione**: lì trovi, con dei suggerimenti, i brani che TIDAL non ha e quelli su cui Trackhop
-   non era sicuro. La tua scelta viene ricordata.
+4. Avvia. Le playlist vengono copiate una dopo l'altra, ciascuna in una nuova playlist TIDAL con lo stesso nome.
+   Brani preferiti, album e artisti vanno al loro posto nella tua raccolta TIDAL. Ciò che ha già una sync verso
+   TIDAL riusa quella, con le sue impostazioni e la sua destinazione: se i brani preferiti vanno già in una
+   normale playlist, continuano ad andare lì.
+5. Apri la **revisione** (tocca lo stato sulla scheda della sync, per esempio *Non trovati: 3*, o il link
+   *Review* su Desktop e Docker). Lì trovi, con dei suggerimenti, i brani che TIDAL non ha e quelli su cui
+   Trackhop non era sicuro. La tua scelta viene ricordata.
 
-*Trasferisci molte playlist* è nell'app Android. Su Desktop e Docker apri Spotify in *Playlists*, spunta le
-playlist, scegli TIDAL in *Copy the ticked playlists to* e premi *Copy*; per brani preferiti, album e artisti serve una sync ciascuno. Anche per una sola playlist
-crea una sync: *Nuova sync*, Spotify come origine, TIDAL come destinazione e una nuova playlist. L'**anteprima** mostra
-che cosa verrà aggiunto prima di scrivere qualsiasi cosa.
+*Trasferisci molte playlist* è nell'app Android. Su Desktop e Docker, che sono in inglese, apri Spotify in
+*Playlists*, spunta le playlist, scegli TIDAL in *Copy the ticked playlists to*, spunta *Keep them in sync
+(daily)* se vuoi che continui, e premi *Copy*: la copia parte subito, senza anteprima. Lì brani preferiti, album
+e artisti vogliono una sync ciascuno: in *New sync* scegli la stessa voce da tutte e due le parti (*Liked
+songs*, *Saved albums* o *Followed artists*), perché il modulo propone una playlist nuova. Anche per una sola
+playlist crea una sync: *Nuova sync* (*New sync* su Desktop e Docker), Spotify come origine, TIDAL come
+destinazione e una nuova playlist. L'**anteprima** mostra che cosa verrà aggiunto prima di scrivere qualsiasi
+cosa.
 
 ## Tenere Spotify e TIDAL al passo
 
