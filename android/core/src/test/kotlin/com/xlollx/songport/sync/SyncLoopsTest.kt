@@ -186,6 +186,33 @@ class SyncLoopsTest {
         assertTrue(env.logs.none { it.contains("removing does not take away") })
     }
 
+    /**
+     * Night test of 25 December: a song removed by the last finished run, put in again by a run killed
+     * before it could write that down, then gone from the source once more. The service took it away when
+     * asked: it is to be removed, not left there for a month as one that "removing does not take away".
+     */
+    @Test fun aSongPutInAgainByARunThatWasKilledIsNotTakenForOneTheServiceKeeps() = runBlocking {
+        metal()
+        dst.sticky.clear()
+        src.lists["p"]!! += t("s", "Stuck", "Gone Band")
+        dst.catalogue += t("B0STUCK", "Stuck", "Gone Band")
+        val j = job("Metal & More", "t")
+        engine.run(j)
+        src.lists["p"]!!.removeAll { it.id == "s" }
+        assertEquals(1, rerun(j).removed)
+        // The song is back on the source, and the run that adds it is killed: nothing of it was saved.
+        src.lists["p"]!! += t("s", "Stuck", "Gone Band")
+        val saved = env.store.data
+        assertEquals(1, rerun(j).added)
+        env.store.update { saved }
+        assertEquals(3, dst.lists["t"]!!.size)
+        // Taken off the source again before another run could end.
+        src.lists["p"]!!.removeAll { it.id == "s" }
+        val r = rerun(j)
+        assertEquals("notes=${r.notes} log=${env.logs.takeLast(3)}", 1, r.removed)
+        assertEquals(listOf("B0A", "B0B"), dst.lists["t"]!!.map { it.id })
+    }
+
     @Test fun aTrackTheUserPutBackFromAReportIsNotTakenForOneTheServiceKeeps() = runBlocking {
         metal()
         dst.sticky.clear()
