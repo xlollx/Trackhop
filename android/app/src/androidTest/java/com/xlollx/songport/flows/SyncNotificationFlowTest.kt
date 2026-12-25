@@ -325,7 +325,12 @@ class SyncNotificationFlowTest : FlowTest() {
     }
 
     /** Android takes some seconds to say that a phone plugged in again charges: unplugged before that, nothing changes for it, and it stops no work. */
-    private fun waitForCharging() = waitFor("a phone that charges", 60_000) { app.getSystemService(android.os.BatteryManager::class.java).isCharging }
+    private fun waitForCharging() {
+        val waited = runCatching { waitFor("a phone that charges", 60_000) { app.getSystemService(android.os.BatteryManager::class.java).isCharging } }
+        // A real phone of a test farm hangs on its charger with a full battery, and Android does not call that charging: nothing to try there.
+        if (android.os.Build.HARDWARE != "ranchu") org.junit.Assume.assumeTrue("this phone does not charge", waited.isSuccess)
+        waited.getOrThrow()
+    }
 
     /**
      * A sync paused for longer than Android lets its work last (ten minutes for a scheduled one): the work is stopped,

@@ -70,7 +70,7 @@ class BrowserStack(unittest.TestCase):
 
     def script(self, *args, key="the-key"):
         env = {"PATH": os.environ["PATH"], "RUNNER_TEMP": self.dir.name, "BROWSERSTACK_API": self.api.home, "OUT": os.path.join(self.dir.name, "out"),
-               "BROWSERSTACK_EVERY": "0", "BROWSERSTACK_USERNAME": "the-user", "BROWSERSTACK_ACCESS_KEY": key, "no_proxy": "127.0.0.1"}
+               "BROWSERSTACK_EVERY": "0", "BROWSERSTACK_WAITS": "0", "BROWSERSTACK_USERNAME": "the-user", "BROWSERSTACK_ACCESS_KEY": key, "no_proxy": "127.0.0.1"}
         done = subprocess.run([sys.executable, SCRIPT, *args], env=env, capture_output=True, text=True)
         said = done.stdout + done.stderr
         self.assertIsNone(re.search(r"the-user|the-key|\w+://", said), said)

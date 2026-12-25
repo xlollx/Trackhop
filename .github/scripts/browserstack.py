@@ -23,6 +23,8 @@ API = os.environ.get("BROWSERSTACK_API", "https://api-cloud.browserstack.com/app
 NOTES = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "browserstack.json")
 EVERY = float(os.environ.get("BROWSERSTACK_EVERY", "30"))
 LONGEST = 80 * 60
+# A video is ready a little after the run has ended: asked for again, every 15 seconds.
+WAITS = os.environ.get("BROWSERSTACK_WAITS", "8")
 FLOWS = "com.xlollx.songport.flows."
 
 
@@ -50,7 +52,7 @@ def fetch(url, file):
     """A video or a log of a session, only from BrowserStack's own API: the login goes with the request."""
     if not url or not url.startswith((API + "/", "https://api.browserstack.com/", "https://api-cloud.browserstack.com/")):
         return False
-    done = subprocess.run(["curl", "--silent", "--location", "--fail", "--config", "-", "--max-time", "300", "--retry", "3", "--output", file, url.split("#")[0]],
+    done = subprocess.run(["curl", "--silent", "--location", "--fail", "--config", "-", "--max-time", "300", "--retry", WAITS, "--retry-delay", "15", "--retry-all-errors", "--output", file, url.split("#")[0]],
                           input=login(), capture_output=True, text=True)
     return done.returncode == 0 and os.path.exists(file) and os.path.getsize(file) > 0
 
