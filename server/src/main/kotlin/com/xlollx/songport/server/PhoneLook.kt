@@ -5,7 +5,7 @@ import com.xlollx.songport.server.Html.h
 /**
  * The pages on a phone wear the app's look and move about as it does: the title large at the top left with the
  * round buttons beside it (or the way back and the title in a bar, on the inner pages), the app's five places in
- * a floating bar at the bottom, "New sync" floating over the list. On a phone on its side the places stand on a
+ * a floating bar at the bottom, "New sync" floating over the list, a form's buttons pinned at the foot. On a phone on its side the places stand on a
  * rail at the left, as the app's. Everything here is plain links and a style sheet: the two small scripts at the
  * end only take the bar away while someone types and make "New sync" round while the page scrolls.
  *
@@ -31,6 +31,8 @@ internal object PhoneLook {
         "cup" to "M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.9 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM2 21h18v-2H2v2z",
         "history" to "M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",
         "list" to "M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z",
+        "search" to "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+        "select" to "M22 7h-9v2h9V7zm0 8h-9v2h9v-2zM5.54 11L2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 11zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 19z",
         "people" to "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
     )
 
@@ -87,12 +89,13 @@ internal object PhoneLook {
      */
     fun switches(body: String): String = if ("class=\"check\"" in body) SWITCH.replace(body) { """<label class="check sw"${it.groupValues[1]}""" } else body
 
-    /** The bar at the bottom: the current place a pill with its name, the others their icon, named for a screen reader. */
+    /** The bar at the bottom of the five places, and only there: an inner page has Back, a form its own buttons, as in the app. The current place a pill with its name, the others their icon, named for a screen reader. */
     fun tabs(path: String): String {
+        if (PLACES.none { it.href == "/$path" }) return ""
         val here = placeOf(path)
         return PLACES.joinToString("", """<nav class="tabs ph" aria-label="Trackhop">""", "</nav>") { p ->
             val on = p.href == here
-            """<a href="${p.href}"${if (on) """ class="on" aria-current="${if (p.href == "/$path") "page" else "true"}"""" else ""}>${icon(p.icon)}<span>${p.name}</span></a>"""
+            """<a href="${p.href}"${if (on) """ class="on" aria-current="page"""" else ""}>${icon(p.icon)}<span>${p.name}</span></a>"""
         }
     }
 
@@ -100,6 +103,14 @@ internal object PhoneLook {
     fun homeButtons(syncAll: Boolean, running: Boolean, unread: Int, support: String): String =
         (if (syncAll) """<form method="post" action="/syncs/all"><button class="rb go${if (running) " busy" else ""}" aria-label="${if (running) "Syncing…" else "Sync all now"}">${icon("sync")}</button></form>""" else "") +
             """<a class="rb bell" href="/notifications" aria-label="Notifications${if (unread > 0) ", $unread not read" else ""}">${icon("bell")}${com.xlollx.songport.notify.NotifyHistory.badge(unread, false)?.let { """<b aria-hidden="true">$it</b>""" } ?: ""}</a>""" + support
+
+    /** On the line of the count, as the app: the magnifier that opens the search, and the way to pick several syncs ([select], its address). */
+    fun homeLinks(find: Boolean, select: String?): String =
+        (if (find) """<a class="ib ph" href="#find" aria-label="Find a sync">${icon("search")}</a>""" else "") +
+            (select?.let { """<a class="ib ph" href="${h(it)}" aria-label="Select syncs">${icon("select")}</a>""" } ?: "")
+
+    /** Cancel beside a form's button, on a phone, where the wide page has none (there, Back and the menu are in sight). */
+    fun cancel(href: String): String = """ <a class="button secondary ph" href="$href">Cancel</a>"""
 
     /** The pages the app keeps behind another one: Playlists behind the services; the log, the server's people and one's own account in Settings. */
     fun rows(path: String, account: Html.Account?): String {
@@ -150,7 +161,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§{scroll-padding:76px 0 110px}
 §§ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 §§ body.adds{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
-§§ body.bare{padding-bottom:env(safe-area-inset-bottom)}
+§§ body.bare{padding-bottom:env(safe-area-inset-bottom)}§§ body.in{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 §§ body:not(.bare)>.top{display:none}
 §§ body.in>footer,§§ body.tab:not(.about)>footer{display:none}
 §§ main{padding:0 16px 8px}
@@ -178,17 +189,27 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .tabs{position:fixed;z-index:30;display:flex;background:var(--top-tex);color:var(--idle);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 §§ .tabs a{display:flex;align-items:center;justify-content:center;min-width:0;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 §§ .tabs a.on{background:var(--nav-on);color:var(--nav-on-ink);box-shadow:var(--nav-on-sh)}
-§§ .tabs a:focus-visible,§§ .rb:focus-visible,§§ .back:focus-visible,§§ summary:focus-visible,§§ .rows a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+§§ .tabs a:focus-visible,§§ .rb:focus-visible,§§ .back:focus-visible,§§ summary:focus-visible,§§ .rows a:focus-visible,§§ .ib:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 §§.typing .tabs,§§.typing .fab{visibility:hidden}
 §§ .fab{position:fixed;z-index:29;display:flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 16px;border-radius:28px;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.28)}
 §§ .fab::before{content:"";flex:none;width:24px;height:24px;background:currentColor;-webkit-mask:$PLUS center/24px no-repeat;mask:$PLUS center/24px no-repeat}
+§§ .pin{position:sticky;z-index:20;bottom:0;display:flex;flex-wrap:nowrap;gap:8px;margin:16px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+§§ .card .pin,§§ .card.pin{margin-bottom:-16px;border-radius:0 0 var(--card-r) var(--card-r);background:var(--surface)}
+§walnut .card .pin{margin-left:-14px;margin-right:-14px}
+§§ .pin>*{flex:1 1 0;min-width:0;min-height:48px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center}
+§§ .pin>.secondary:not(.save){order:-1;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ring)}
+§§ .pin>.save{background:var(--btn-tex);color:var(--accent-ink);box-shadow:var(--btn-sh)}
+§§.typing .pin{position:static}
 §§ .link-note{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content}
+§§ .sel{display:none}§§ .finder:not(:target):not(.on){display:none}
 §§ .new-syncs{margin:0}§§ .new-syncs>.secondary{display:none}
 §§ .hero{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0 0 12px;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible}
 §§ .hero h2,§§ .hero form[action$="/syncs/all"]{display:none}
 §§ .hero .more{display:none}
 §§ .hero .muted{flex:1 1 auto;margin:8px 0;font-size:14px;font-weight:600;color:var(--ink)}
-§§ .hero .actions{gap:8px 12px}
+§§ .hero .actions{display:contents}
+§§ .ib{display:flex;align-items:center;justify-content:center;order:5;width:44px;height:44px;margin:0 -8px;color:var(--ink-2)}
+§§ .hero-link[href$="/tofix"]{order:9}
 §§ .hero-link{margin:0;padding:12px 0;color:var(--link)}
 §§ .card.rows{padding:4px 0;margin-bottom:12px}
 §§ .rows a{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 16px;color:var(--ink);text-decoration:none}
@@ -197,6 +218,14 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .rows a::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:$CHEVRON center/24px no-repeat;mask:$CHEVRON center/24px no-repeat}
 §§ .chips.ph{display:flex}
 §§ .card:not(.tool):not(.rows){padding:16px;margin-bottom:12px}
+§§ .adds .card[id^="sync-"]::after,§§ .adds .card[id^="multi-"]::after{display:none}
+§§ .adds .card[id^="sync-"] .who,§§ .adds .card[id^="multi-"] .who{padding-inline-end:52px}
+§§ .adds .card[id^="sync-"] .who .muted{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}§§ .adds .card[id^="sync-"] .who>div{min-width:0}
+§§ .adds .card[id] form[action$="/run"],§§ .adds .card[id] form[action$="/stop"]{position:absolute;top:14px;right:14px}
+§§ .adds .card[id] form[action$="/run"] button,§§ .adds .card[id] form[action$="/stop"] button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;background:var(--surface-2);color:var(--ink);box-shadow:none;font-size:0}
+§§ .adds .card[id] form[action$="/run"] button::before,§§ .adds .card[id] form[action$="/stop"] button::before{content:"";width:0;height:0;margin-left:3px;border:7px solid transparent;border-left:11px solid currentColor;border-right:0}
+§§ .adds .card[id] form[action$="/stop"] button::before{width:12px;height:12px;margin:0;border:0;background:currentColor}
+§§ .adds .card[id] form[action$="/move"],§§ .adds .card[id^="multi-"]:not(.err) .actions>a.button.secondary[href*="/multi/"]{display:none}
 §vinyl .card[id^="sync-"] .who,§vinyl .card[id^="multi-"] .who{padding-inline-end:60px}§walnut .card[id^="sync-"] .who,§walnut .card[id^="multi-"] .who{padding-inline-end:24px}
 §walnut .card:not(.tool):not(.rows){padding:16px 24px}§satin .card[style*="--ja"]:not(.tool){padding-left:28px}
 §§ .card[id^="sync-"] .who a,§§ .card[id^="multi-"] .who a{color:var(--ink);font-size:16px;font-weight:600}
@@ -251,7 +280,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
     private const val ON_SIDE = """
 §classic .tabs{background:var(--surface)}
 §§ body{padding:0 env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) calc(80px + env(safe-area-inset-left))}
-§§ body.adds{padding-bottom:calc(24px + env(safe-area-inset-bottom))}§§ body.bare{padding-left:env(safe-area-inset-left)}
+§§ body.adds{padding-bottom:calc(24px + env(safe-area-inset-bottom))}§§ body.bare,§§ body.in{padding-left:env(safe-area-inset-left)}§§ body.in{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 §§ .tabs{top:0;bottom:0;left:0;width:calc(80px + env(safe-area-inset-left));padding:4px 0 4px env(safe-area-inset-left);flex-direction:column;justify-content:center;overflow-y:auto;border-right:1px solid var(--line)}
 §§ body.adds .tabs{justify-content:flex-start;padding-top:72px}
 §§ .tabs a{flex:0 0 auto;flex-direction:column;height:48px;margin:0 6px;border-radius:16px}

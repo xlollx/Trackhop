@@ -275,7 +275,7 @@ private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList,
     body.append(select("unjudged", env.text("rules_unjudged"), if (l.keepUnjudged) "keep" else "leave", listOf("leave" to env.text("rules_unjudged_leave"), "keep" to env.text("rules_unjudged_keep"))))
     body.append("</div><div class=\"card\">")
     body.append(select("order", env.text("rules_order"), l.order.name, RuleList.Order.entries.map { it.name to env.text("rules_order_" + it.name.lowercase()) }) + number("limit", env.text("rules_limit"), l.limit))
-    body.append("""</div><p class="actions"><button name="do" value="save">${h(env.text("save"))}</button> <button class="secondary" name="do" value="preview">${h(env.text("preview"))}</button></p>${if (ready) "</details>" else ""}</form>""")
+    body.append("""</div><p class="actions pin"><button name="do" value="save">${h(env.text("save"))}</button> <button class="secondary" name="do" value="preview">${h(env.text("preview"))}</button></p>${if (ready) "</details>" else ""}</form>""")
     if (!ready) body.append(preview)
     if (saved != null) {
         body.append("""<p class="actions"><a class="button secondary" href="/syncs/new?src=${RulesProvider.SERVICE}&amp;srcPlaylist=${q(saved.id)}">${h(env.text("rules_sync"))}</a> ${Html.postButton("$home/${q(saved.id)}", env.text("delete"), "danger", mapOf("do" to "delete"), confirm = env.text("rules_delete_ask", saved.name))}</p><p class="muted">${h(env.text("rules_send_note"))}</p>""")
@@ -352,6 +352,6 @@ private fun Web.recipePage(r: Web.Req, id: String) {
         val on = chosen.any { it.provider == service && it.playlistId == pl.id }
         body.append("""<div class="row"><label class="check"><input type="${if (single) "radio" else "checkbox"}" name="p" value="${h(pl.id)}"${if (on) " checked" else ""}> <b>${h(pl.name)}</b>${if (pl.trackCount >= 0) """ <span class="muted">· ${h(env.text("tracks_count", pl.trackCount))}</span>""" else ""}</label></div>""")
     }
-    body.append("""</div></div><p class="actions"><button name="do" value="show">${h(env.text("recipe_show"))}</button> <a class="button secondary" href="$home">${h(env.text("cancel"))}</a></p></form>""")
+    body.append("""</div></div><p class="actions pin"><button name="do" value="show">${h(env.text("recipe_show"))}</button> <a class="button secondary" href="$home">${h(env.text("cancel"))}</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }

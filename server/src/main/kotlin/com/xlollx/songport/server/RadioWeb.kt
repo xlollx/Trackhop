@@ -95,7 +95,7 @@ internal fun Web.radioNew(r: Web.Req) {
 <label>Playlist on ${h(dst.label(env))}</label><select name="dstPlaylist" data-find>${if (dst.canCreatePlaylists) """<option value="">A new playlist: "$station radio"</option>""" else ""}${opts(lists.getOrDefault(emptyList()))}</select>
 ${synologyField(dst)}
 ${radioWindowFields(null)}
-<p><button>Start listening</button> <a class="button secondary" href="/syncs/radio">Back</a></p></form>""",
+<p class="pin"><button>Start listening</button> <a class="button secondary" href="/syncs/radio">Back</a></p></form>""",
     )
     send(r.ex, 200, page("New radio sync", body.toString()))
 }
@@ -198,7 +198,7 @@ internal fun Web.radioConnectorAdd(r: Web.Req) {
 <input type="hidden" name="station" value="${h(station)}"><input type="hidden" name="stream" value="${h(stream)}"><input type="hidden" name="homepage" value="${h(r.query["homepage"].orEmpty())}"><input type="hidden" name="country" value="${h(r.query["country"].orEmpty())}">
 <label>Name</label><input type="text" name="name" value="${h(station)}">
 <label>Colour</label><div class="swatches"><label title="None"><input type="radio" name="color" value="" checked aria-label="None"><span class="dot none"></span></label>$colors</div>
-<p><button>Add</button> <a class="button secondary" href="/connectors/station">Another station</a></p></form>""",
+<p class="pin"><button>Add</button> <a class="button secondary" href="/connectors/station">Another station</a></p></form>""",
     )
     send(r.ex, 200, page("Add a radio", body.toString()))
 }
