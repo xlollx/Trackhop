@@ -138,7 +138,7 @@ if(tab){const r=t.getBoundingClientRect();if(!r.height||r.left<0||r.right>W||r.b
  for(const a of t.querySelectorAll('a')){const b=a.getBoundingClientRect();if(b.width<36||b.height<44)out.push('small in the bar: '+a.textContent+' '+b.width+'x'+b.height)}}
 else{const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length)}
 if(document.querySelector('.top').getBoundingClientRect().height)out.push('the wide header shows');
-scrollTo(0,document.documentElement.scrollHeight);const over=document.querySelector(tab?'.tabs':'.none');
+scrollTo(0,document.documentElement.scrollHeight);const over=tab?t:null;
 if(over&&!$side){const top=over.getBoundingClientRect().top;for(const e of document.querySelectorAll('main button,main a.button:not(.fab),main input:not([type=hidden]),main select')){if(e.closest('details:not([open])')||e.matches('.sr'))continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>top)out.push('under the bar at the end: '+(e.textContent||e.name))}}
 return out})()"""
 
