@@ -201,12 +201,26 @@ class MatchCardFlowTest : FlowTest() {
         snapshot("card-5-two-it")
         click(s(R.string.review_two_songs))
         // An exact copy: said first that the other one goes.
-        waitText(s(R.string.review_two_songs_body, names[0], names[0] + " (Revisited)", "Jellyfin"))
+        waitText(s(R.string.review_two_songs_body, names[0], names[0] + " (Revisited)", "Night Drive"))
         snapshot("card-5-two-ask-it")
         clickInDialog(s(R.string.review_two_songs))
         waitText(s(R.string.unmatched_none))
         assertEquals("nothing is written by the answer", listOf(names[0] + " (Revisited)"), there())
         runBlocking { SyncEngine(app).run(store.job("cards")!!) }
         assertEquals(listOf(names[0]), there())
+    }
+
+    /** Said in a sync that only adds, the answer reaches the exact copies between the two services: named first. */
+    @Test
+    fun anotherSyncsExactCopyIsNamedFirst() {
+        val r = revisited(1, exact = false)
+        store.upsertJob(SyncJob("exact", "Morning Copy", PlaylistRef("spotify", "cards", "Night Drive"), PlaylistRef("jellyfin", "other", "Other"), mirrorRemovals = true))
+        openReview(r)
+        click(names[0])
+        click(s(R.string.review_two_songs))
+        waitText(s(R.string.review_two_songs_body, names[0], names[0] + " (Revisited)", "Morning Copy"))
+        snapshot("card-6-named-en")
+        clickInDialog(s(R.string.cancel))
+        assertEquals("nothing said", 1, store.data.reports.first { it.id == r.id }.reviewTracks.size)
     }
 }

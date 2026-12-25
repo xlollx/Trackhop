@@ -114,7 +114,7 @@ class KeptDataTest {
         listingGaps = mapOf("j" to com.xlollx.songport.sync.ListingGap("csv|a", gap = 2)),
         targetSongs = mapOf("j" to com.xlollx.songport.sync.TargetSongs("csv|b", setOf("x"))),
         wanted = mapOf("w" to WantedMark(1, got = true)), wantedSince = 1, wantedImports = listOf(WantedImport("app", "A song")),
-        twoSongs = setOf("a:4 | b:5"),
+        twoSongs = mapOf("a:4 | b:5" to 1L),
         reviewDecisions = mapOf("a:3>b" to ReviewDecision(DecisionKind.IGNORE, null, 1)), handedOver = mapOf("j" to HandedOver("s", 1, true)), serverPairs = mapOf("j" to "s"),
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),

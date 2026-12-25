@@ -30,7 +30,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Review probes on whole runs, two services in memory, invented songs. A playlist as 2.5.0 left it is
+ * Whole runs an independent review tried, two services in memory, invented songs. A playlist as 2.5.0 left it is
  * made here by letting a run link the pairs and then writing its saved matches back to revision 4 with
  * nothing to review ([asLeftBy250]): the matches of 2.5.0 were made by the names alone, which is what a
  * run of now still holds a pair by.
@@ -240,7 +240,7 @@ class ReviewedRunsTest {
         assertEquals(after, titles(b))
     }
 
-    // ------------------------------------------------------------------ 2. a wrong song made sure, on a whole run
+    // ------------------------------------------------------------------ another recording on a home server
 
     private fun homeServer() = object : Shop("jellyfin") {
         override val searchesTitleOnly: Boolean get() = true
@@ -248,8 +248,8 @@ class ReviewedRunsTest {
         override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> = catalogue.filter { Matcher.isBy(names, it) }
     }
 
-    /** WRONG: a personal server that has only the live album gets the live take for the studio song, without a question, on a first run. */
-    @Test fun aLiveAlbumsTakeIsAddedWithoutAQuestion() {
+    /** A personal server that has only the live album, or a 12" version, does not get that take for the studio song. */
+    @Test fun aLiveAlbumsTakeIsNotAddedForTheStudioSong() {
         val server = homeServer(); server.lists["t"] = ArrayList()
         Providers.testDoubles = listOf(a, server)
         val studio = song("Kestrels", "Ash Of A Crown", "Salinity Blue", "3:55", "s1"); val twelve = song("Paper Tide", "Marrowbrook", "Thin Weather", "3:20", "s2")
@@ -257,8 +257,8 @@ class ReviewedRunsTest {
         a.lists["p"] = mutableListOf(studio, twelve)
         env.store.upsertJob(SyncJob("j", "Home", ref(a), PlaylistRef("jellyfin", "t", "t"), mirrorRemovals = true))
         val r = run("j").single()
-        assertEquals(setOf("live", "twelve"), server.lists["t"]!!.map { it.id }.toSet())
-        assertEquals("no question about either", 0, r.reviewTracks.size)
+        assertEquals(emptyList<String>(), server.lists["t"]!!.map { it.id })
+        assertEquals(setOf("s1", "s2"), r.unmatchedTracks.map { it.id }.toSet())
         // The matching before took neither.
         assertEquals(null, com.xlollx.songport.sync.RuleChanges.before(studio, server.catalogue, Matcher.SERVER_POLICY))
         assertEquals(null, com.xlollx.songport.sync.RuleChanges.before(twelve, server.catalogue, Matcher.SERVER_POLICY))
@@ -266,10 +266,11 @@ class ReviewedRunsTest {
 
     // ------------------------------------------------------------------ 4. the answers
 
-    private fun askedOnce(): SyncReport { fill(); one(mirror = false); return run("j").single().also { assertEquals(pairs.size, it.reviewTracks.size) } }
+    /** Every pair is asked about but the one that differs by a file's number alone: that is the song. */
+    private fun askedOnce(): SyncReport { fill(); one(mirror = false); return run("j").single().also { assertEquals(pairs.keys - "file", pairs.filterValues { p -> it.reviewTracks.any { r -> r.source.title == p.first.title } }.keys) } }
 
-    /** LOST: a configuration file older than the answer, brought in after it, makes the two one song again; the review asks the same question again. */
-    @Test fun anOlderFileUndoesTwoSongs() {
+    /** A configuration file older than the answer, brought in after it, does not make the two one song again; a newer choice does. */
+    @Test fun anOlderFileDoesNotUndoTwoSongs() {
         val r = askedOnce()
         val file = ConfigBackup.export(env, "test")
         val told = r.reviewTracks.first()
@@ -277,17 +278,20 @@ class ReviewedRunsTest {
         assertEquals(null, env.store.cachedMatch("ova", told.source.id, "ovb"))
         ConfigBackup.import(env, ConfigBackup.read(file))
         assertTrue("the answer is still in the store", env.store.areTwoSongs("ova", told.source.id, "ovb", told.chosen.id))
-        assertEquals("and so is the match it took away", told.chosen.id, env.store.cachedMatch("ova", told.source.id, "ovb"))
+        assertEquals("the match it took away stays away", null, env.store.cachedMatch("ova", told.source.id, "ovb"))
         val reports = (1..2).map { run("j").single() }
-        // The saved match wins: the source's own song is not looked for, nothing is added.
-        assertEquals(0, reports.sumOf { it.added })
-        assertFalse(on(b, told.source).id in b.lists["p"]!!.map { it.id })
-        // It is asked about again: the answer is lost, not the song.
-        assertTrue(reports.all { r -> r.reviewTracks.any { it.source.id == told.source.id && it.chosen.id == told.chosen.id } })
+        assertEquals("the source's own song is added", 1, reports.sumOf { it.added })
+        assertTrue(on(b, told.source).id in b.lists["p"]!!.map { it.id })
+        assertTrue(reports.all { r -> r.reviewTracks.none { it.source.id == told.source.id } })
+        // "Looks right" said since is the newer word.
+        env.store.recordDecisions(mapOf(FileStore.cacheKey("ova", told.source.id, "ovb") to ReviewDecision(DecisionKind.KEEP, told.chosen.id, System.currentTimeMillis() + 60_000)))
+        assertFalse(env.store.areTwoSongs("ova", told.source.id, "ovb", told.chosen.id))
+        ConfigBackup.import(env, ConfigBackup.read(ConfigBackup.export(env, "test")))
+        assertEquals("the older answer goes", 0, env.store.data.twoSongs.size)
     }
 
-    /** LOST: "Looks right" said earlier on one's own server comes back in the exchange and undoes "Two different songs" said on the phone. */
-    @Test fun anOlderLooksRightFromTheServerUndoesTwoSongs() {
+    /** "Looks right" said earlier on one's own server comes back in the exchange and does not undo "Two different songs" said since on the phone. */
+    @Test fun anOlderLooksRightFromTheServerDoesNotUndoTwoSongs() {
         val r = askedOnce()
         val told = r.reviewTracks.first()
         val key = FileStore.cacheKey("ova", told.source.id, "ovb")
@@ -296,25 +300,34 @@ class ReviewedRunsTest {
         assertFalse(told.source.id in ReviewDecisions.ofSync(env.store.data, env.store.job("j")!!))
         // What the server holds for the same sync, said there a day before.
         val taken = ReviewDecisions.apply(env.store, "j", mapOf(told.source.id to ReviewDecision(DecisionKind.KEEP, told.chosen.id, System.currentTimeMillis() - 86_400_000)))
-        assertEquals(1, taken)
-        assertEquals(told.chosen.id, env.store.data.matchCache[key])
+        assertEquals(0, taken)
+        assertEquals(null, env.store.data.matchCache[key])
         assertTrue(env.store.areTwoSongs("ova", told.source.id, "ovb", told.chosen.id))
         val reports = (1..2).map { run("j").single() }
-        assertEquals(0, reports.sumOf { it.added })
-        assertFalse("the source's own song is not looked for", on(b, told.source).id in b.lists["p"]!!.map { it.id })
-        assertTrue("one song again, the person's own choice now: never asked", reports.all { r -> r.reviewTracks.none { it.source.id == told.source.id } })
+        assertEquals("the source's own song is added", 1, reports.sumOf { it.added })
+        assertTrue(on(b, told.source).id in b.lists["p"]!!.map { it.id })
+        // Said there after it, it is the newer word and is taken.
+        assertEquals(1, ReviewDecisions.apply(env.store, "j", mapOf(told.source.id to ReviewDecision(DecisionKind.KEEP, told.chosen.id, System.currentTimeMillis() + 60_000))))
+        assertFalse(env.store.areTwoSongs("ova", told.source.id, "ovb", told.chosen.id))
+        assertTrue("not asked again", reports.all { r -> r.reviewTracks.none { it.source.id == told.source.id } })
     }
 
     /**
-     * BEYOND ITS TEXT: said in the review of a sync that only adds (where no warning is shown), it takes the
-     * song off another playlist of the same two services that a Mirror fills, and that sync's own question goes with it.
+     * The answer is for the two services: said in the review of a sync that only adds, it reaches the playlist that a
+     * Mirror fills too. That one is named before it is given ([SyncEngine.copiesBetween]), whichever sync is reviewed.
      */
-    @Test fun twoSongsSaidInOneSyncRemovesInAnother() {
+    @Test fun anExactCopyTheAnswerReachesIsNamedBeforeIt() {
         fill(); fill(list = "q")
         one(mirror = false, id = "adds", list = "p"); one(mirror = true, id = "mirror", list = "q")
         val m = run("mirror").single(); val r = run("adds").single()
         val told = r.reviewTracks.first { it.source.title == "Slow Antidote" }
         assertTrue("the Mirror asked about it too", m.reviewTracks.any { it.source.id == told.source.id })
+        fun named() = SyncEngine(env).copiesBetween(env.store.job("adds")!!).map { it.id }.toSet()
+        assertEquals(setOf("mirror"), named())
+        // The other way round between the two services too; not one that keeps everything, nor one between other services.
+        env.store.upsertJob(SyncJob("back", "Back", ref(b, "z"), ref(a, "z"), mirrorRemovals = true)); env.store.upsertJob(SyncJob("old", "Old", ref(a, "y"), ref(b, "y"), mirrorRemovals = true, archive = true))
+        env.store.upsertJob(SyncJob("else", "Else", ref(a, "x"), PlaylistRef("csv", "x", "x"), mirrorRemovals = true))
+        assertEquals(setOf("mirror", "back"), named())
         SyncEngine(env).twoSongs(env.store.job("adds")!!, listOf(told))
         assertTrue("its question is gone, unanswered there", env.store.report(m.id)!!.reviewTracks.none { it.source.id == told.source.id })
         val removed = (1..2).sumOf { run("mirror").single().removed }
@@ -335,8 +348,8 @@ class ReviewedRunsTest {
         assertEquals(r.reviewTracks.size - gathered.size, run("j").single().reviewTracks.size)
     }
 
-    /** LOST: the review names the song the search brought, the playlist holds the same song under another id: "Two different songs" changes nothing, and the question is gone. */
-    @Test fun twoSongsSaidOfAnotherIdOfTheSongIsLost() {
+    /** The playlist holds the song the search brought under another id: the review names the entry held, and the answer is about it. */
+    @Test fun twoSongsIsSaidOfTheEntryThePlaylistHolds() {
         a.catalogue.clear(); b.catalogue.clear()
         val s = on(a, song("Brine", "Ash Of A Crown", "Salinity", "3:30"))
         val held = song("Brine (Over Gravel)", "Ash Of A Crown", "Salinity", "3:44", "album-edition"); val single = song("Brine (Over Gravel)", "Ash Of A Crown", "Salinity", "3:44", "single-edition")
@@ -346,12 +359,13 @@ class ReviewedRunsTest {
         val r = run("j").single()
         println("RUNS|another id|asked about ${r.reviewTracks.map { it.chosen.id }} saved ${env.store.cachedMatch("ova", s.id, "ovb")}")
         val told = r.reviewTracks.single()
-        assertEquals("single-edition", told.chosen.id)
+        assertEquals("album-edition", told.chosen.id)
         assertEquals("album-edition", env.store.cachedMatch("ova", s.id, "ovb"))
         SyncEngine(env).twoSongs(env.store.job("j")!!, listOf(told))
         val later = (1..2).map { run("j").single() }
-        assertEquals("still one song with the entry of the playlist", "album-edition", env.store.cachedMatch("ova", s.id, "ovb"))
-        assertEquals(listOf("album-edition"), b.lists["p"]!!.map { it.id })
+        assertEquals("not one song any more", null, env.store.cachedMatch("ova", s.id, "ovb"))
+        assertEquals("nor by its other id: the exact copy lets it go", emptyList<String>(), b.lists["p"]!!.map { it.id })
+        assertEquals(listOf(s.id), later.last().unmatchedTracks.map { it.id })
         assertEquals("and no question left", 0, later.sumOf { it.reviewTracks.size })
     }
 
@@ -364,18 +378,19 @@ class ReviewedRunsTest {
             for (r in env.store.data.reports.filter { it.reviewTracks.isNotEmpty() }) SyncEngine(env).twoSongs(env.store.job(r.jobId)!!, r.reviewTracks)
             repeat(3) { run(*ids) }
             val sides = titles(a) to titles(b)
-            env.store.update { it.copy(twoSongs = emptySet()) }
+            env.store.update { it.copy(twoSongs = emptyMap()) }
             val reports = (1..2).flatMap { run(*ids) }
             assertEquals("$mode: nothing moves", sides, titles(a) to titles(b))
             println("RUNS|answer forgotten, $mode|questions ${reports.sumOf { it.reviewTracks.size }} target ${titles(b).size} songs")
         }
     }
 
-    /** An id that holds the key's own separator: the answer keeps the two apart on the playlist, but the search is not told. */
+    /** An id that holds the key's own separator: the search is told all the same. */
     @Test fun anIdWithTheSeparatorInIt() {
         env.store.putTwoSongs("ova", "ovb", listOf("x | 1" to "y"))
         assertTrue(env.store.areTwoSongs("ova", "x | 1", "ovb", "y"))
-        assertEquals(emptySet<String>(), env.store.notTheSong("ova", "x | 1", "ovb"))
+        assertEquals(setOf("y"), env.store.notTheSong("ova", "x | 1", "ovb"))
+        assertEquals(setOf("x | 1"), env.store.notTheSong("ovb", "y", "ova"))
         env.store.putTwoSongs("ova", "ovb", listOf("x1" to "y1"))
         assertEquals(setOf("y1"), env.store.notTheSong("ova", "x1", "ovb"))
     }

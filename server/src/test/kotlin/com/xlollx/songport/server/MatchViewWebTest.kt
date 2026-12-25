@@ -26,13 +26,15 @@ class MatchViewWebTest {
     private lateinit var server: HttpServer
     private lateinit var base: String
     private lateinit var env: ServerEnv
+    private lateinit var web: Web
     private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
     private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 
     @Before fun start() {
         installServerConnectors()
         env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "http://127.0.0.1")
-        server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
+        web = Web(env, Runner(env), Auth(env), "sekret", "test")
+        server = web.start(0)
         base = "http://127.0.0.1:${server.address.port}"
         val job = SyncJob("j", "Road Trip", PlaylistRef("spotify", "p", "Road Trip"), PlaylistRef("deezer", "d", "Road Trip"), lastReportId = "r")
         val lost = Track(id = "s1", title = "Paper Lanterns", artists = listOf("The Velvet Orchard"))
@@ -68,7 +70,8 @@ class MatchViewWebTest {
         fun t(id: String, title: String) = Track(id = id, title = title, artists = listOf("Marrowbrook"), album = "Thin Weather", durationMs = 200_000)
         val rows = listOf("Antidote", "Lantern", "Undertow", "Brine", "Paper Tide").map { MatchReview(t("a$it", it), t("b$it", "$it (Revisited)"), 0.69) }
         env.store.update { d ->
-            d.copy(jobs = d.jobs + SyncJob("m", "Many", PlaylistRef("spotify", "m", "m"), PlaylistRef("deezer", "m", "m"), lastReportId = "m-r", mirrorRemovals = true),
+            d.copy(jobs = d.jobs + SyncJob("m", "Many", PlaylistRef("spotify", "m", "m"), PlaylistRef("deezer", "m", "m"), lastReportId = "m-r") +
+                    SyncJob("x", "Exact one", PlaylistRef("spotify", "x", "x"), PlaylistRef("deezer", "x", "x"), mirrorRemovals = true),
                 reports = d.reports + SyncReport(id = "m-r", jobId = "m", jobName = "Many", startedEpoch = 2, durationMs = 1, reviewTracks = rows),
                 matchCache = d.matchCache + rows.associate { "spotify:${it.source.id}>deezer" to it.chosen.id })
         }
@@ -76,11 +79,14 @@ class MatchViewWebTest {
         for ((n, page) in listOf(5 to get("/syncs/m/review/m-r").body(), 6 to get("/tofix").body())) {
             assertTrue(page, page.contains("Maybe another version: $n") && page.contains("Keep them all") && page.contains("Two different songs"))
         }
-        // An exact copy: asked first, as the other song then goes.
-        assertTrue(get("/syncs/m/review/m-r").body().contains("This sync makes an exact copy"))
+        // This sync only adds; another one between the two services makes an exact copy, and is named before the answer.
+        assertTrue(get("/syncs/m/review/m-r").body().contains("may then leave the playlist of Exact one"))
+        assertTrue(get("/tofix").body().contains("may then leave the playlist of Exact one"))
         fun post(path: String, form: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).header("Origin", base).header("Content-Type", "application/x-www-form-urlencoded")
             .POST(HttpRequest.BodyPublishers.ofString(form)).build(), HttpResponse.BodyHandlers.ofString()).statusCode()
         assertEquals(303, post("/syncs/m/review/m-r/two", "track=aBrine"))
+        assertEquals("the exact copies are said in the answer too", " Exact copies keep only what their source has: the next run of these may take one of the two off: Exact one.",
+            web.exactCopiesLine(listOf(env.store.job("m")!!)))
         assertTrue(env.store.areTwoSongs("spotify", "aBrine", "deezer", "bBrine"))
         assertEquals(null, env.store.data.matchCache["spotify:aBrine>deezer"])
         assertEquals(303, post("/syncs/m/review/m-r/keep-many", rows.dropLast(2).joinToString("&") { "pick=" + it.source.id }))
