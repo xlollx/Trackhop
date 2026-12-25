@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -148,7 +147,7 @@ internal fun WatchList(snackbar: SnackbarHostState) {
 
 /** A link, or a service and one of its lists: the user's and the ones they follow. What cannot be watched says why in its row. */
 @Composable
-private fun WatchDialog(onClose: () -> Unit) {
+internal fun WatchDialog(onClose: () -> Unit) {
     val ctx = LocalContext.current
     val services = remember { Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx.env) && !it.linkOnly && !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) && it.id != com.xlollx.songport.sync.RadioConnectors.SHAZAM } }
     var link by rememberSaveable { mutableStateOf("") }
@@ -160,12 +159,12 @@ private fun WatchDialog(onClose: () -> Unit) {
         try { lists = withContext(Dispatchers.IO) { p.playlists(ctx.env) }.sortedBy { it.ownedByMe } }
         catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx) }
     }
-    FitDialog(
-        onDismissRequest = onClose, modifier = Modifier.testTag("watch_dialog"),
+    SheetDialog(
+        onDismissRequest = onClose, changed = link.isNotBlank(), modifier = Modifier.testTag("watch_dialog"),
         title = { Text(stringResource(R.string.watch_one)) },
+        intro = stringResource(R.string.watch_desc),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.watch_desc))
                 OutlinedTextField(link, { link = it }, Modifier.fillMaxWidth().testTag("watch_link"), label = { Text(stringResource(R.string.watch_link)) }, singleLine = true)
                 if (link.isBlank() && services.isNotEmpty()) {
                     ServicePicker(services, service, { service = it })
@@ -183,7 +182,7 @@ private fun WatchDialog(onClose: () -> Unit) {
                 }
             }
         },
-        confirmButton = { if (link.isNotBlank()) TextButton(onClick = { WatchRun.addLink(ctx, link); onClose() }) { Text(stringResource(R.string.watch_title)) } },
-        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { if (link.isNotBlank()) MainButton(onClick = { WatchRun.addLink(ctx, link); onClose() }) { Text(stringResource(R.string.watch_title)) } },
+        dismissButton = { QuietButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }

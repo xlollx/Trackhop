@@ -269,7 +269,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                     }
                 },
                 confirmButton = {
-                    TextButton(enabled = !busy, onClick = {
+                    MainButton(enabled = !busy, onClick = {
                         busy = true
                         scope.launch {
                             val n = try {
@@ -282,7 +282,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         }
                     }) { Text(stringResource(R.string.review_discard)) }
                 },
-                dismissButton = { TextButton(enabled = !busy, onClick = { discarding = null }) { Text(stringResource(R.string.cancel)) } },
+                dismissButton = { QuietButton(enabled = !busy, onClick = { discarding = null }) { Text(stringResource(R.string.cancel)) } },
             )
         }
 

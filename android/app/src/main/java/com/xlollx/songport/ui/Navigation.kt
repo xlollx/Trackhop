@@ -25,7 +25,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
 import com.xlollx.songport.R
 import androidx.compose.ui.Modifier
@@ -164,8 +163,8 @@ fun rememberDiscardGuard(changed: Boolean, onKeep: () -> Unit = {}, onClose: () 
         onDismissRequest = { asking = false; keep() },
         title = { Text(stringResource(R.string.discard_changes_title)) },
         text = { Text(stringResource(R.string.discard_changes_body)) },
-        confirmButton = { TextButton(onClick = { asking = false; close() }) { Text(stringResource(R.string.discard_changes_discard)) } },
-        dismissButton = { TextButton(onClick = { asking = false; keep() }) { Text(stringResource(R.string.discard_changes_keep)) } },
+        confirmButton = { MainButton(onClick = { asking = false; close() }) { Text(stringResource(R.string.discard_changes_discard)) } },
+        dismissButton = { QuietButton(onClick = { asking = false; keep() }) { Text(stringResource(R.string.discard_changes_keep)) } },
     )
     // Only a Back, a Cancel or a tap beside it, with the app on screen: a request that comes while the
     // app is going away or just coming back (Home, recent apps, another app) changes nothing.

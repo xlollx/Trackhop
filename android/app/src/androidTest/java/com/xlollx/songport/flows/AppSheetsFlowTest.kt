@@ -55,6 +55,8 @@ class AppSheetsFlowTest : FlowTest() {
 
     private fun button(id: Int): SemanticsNodeInteraction = compose.onNode(hasClickAction() and hasText(s(id)))
     private fun field(id: Int): SemanticsNodeInteraction = compose.onNode(hasSetTextAction() and hasText(s(id)))
+    /** Scrolled to where it scrolls: a sheet's buttons do only with the keyboard up in a low window. */
+    private fun SemanticsNodeInteraction.reached(): SemanticsNodeInteraction = scrollTo(this)
     private fun whole(n: SemanticsNode) = n.boundsInRoot.height >= n.size.height - 1 && n.boundsInRoot.width >= n.size.width - 1
     private fun assertWhole(what: String, n: SemanticsNodeInteraction) {
         n.assertIsDisplayed()
@@ -83,8 +85,8 @@ class AppSheetsFlowTest : FlowTest() {
         show(a) { ConnectDialog(BeatSaberProvider(), onDismiss = { closed = true }, onContinue = {}) }
         waitText(s(R.string.connect_player))
         for (t in listOf(R.string.connect_where_server, R.string.connect_token)) assertFalse(exists(s(t)))
-        assertWhole("Continue", button(R.string.connect_continue).performScrollTo())
-        assertWhole("Cancel", button(R.string.cancel).performScrollTo())
+        assertWhole("Continue", button(R.string.connect_continue).reached())
+        assertWhole("Cancel", button(R.string.cancel).reached())
         // Room for both: one beside the other.
         assertEquals(button(R.string.connect_continue).fetchSemanticsNode().boundsInRoot.top, button(R.string.cancel).fetchSemanticsNode().boundsInRoot.top, 1f)
         button(R.string.cancel).performClick()
@@ -133,15 +135,15 @@ class AppSheetsFlowTest : FlowTest() {
         show(a) { RadioAddDialog(onDismiss = {}) { station, name, color -> added = station; named = name; colour = color } }
         waitText(s(R.string.radio_add_title))
         field(R.string.radio_stream_address).performScrollTo().performTextInput("https://stream.example/live.mp3")
-        button(R.string.radio_use_stream).performScrollTo().performClick()
+        button(R.string.radio_use_stream).reached().performClick()
         waitText(s(R.string.radio_stream_invalid))
         field(R.string.radio_station_name).performScrollTo().performTextInput("Radio Example")
-        button(R.string.radio_use_stream).performScrollTo().performClick()
+        button(R.string.radio_use_stream).reached().performClick()
         // The second step: its name and colour, and the way back to the first.
         waitText(s(R.string.connector_name_label))
         snapshot("sheets-radio-name-side")
-        assertWhole("Back", button(R.string.nav_back).performScrollTo())
-        button(R.string.radio_add).performScrollTo().performClick()
+        assertWhole("Back", button(R.string.nav_back).reached())
+        button(R.string.radio_add).reached().performClick()
         waitFor("the station added") { added != null }
         assertEquals("https://stream.example/live.mp3", added!!.stream)
         assertEquals("Radio Example", named)

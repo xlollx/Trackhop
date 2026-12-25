@@ -364,11 +364,11 @@ fun CollectionScreen(id: String, onClose: () -> Unit, onOpenPlaylist: (String) -
         title = { Text(stringResource(if (c.chosen) R.string.collection_leave else R.string.collection_not_join)) },
         text = { Text(stringResource(if (c.chosen) R.string.collection_leave_confirm else R.string.collection_not_join_note)) },
         confirmButton = {
-            TextButton(onClick = { confirmLeave = false; CollectionUi.leave(ctx, id) }) {
-                Text(stringResource(if (c.chosen) R.string.collection_leave else R.string.collection_not_join), color = MaterialTheme.colorScheme.error)
+            MainButton(danger = true, onClick = { confirmLeave = false; CollectionUi.leave(ctx, id) }) {
+                Text(stringResource(if (c.chosen) R.string.collection_leave else R.string.collection_not_join))
             }
         },
-        dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -632,11 +632,11 @@ private fun CollectionPage(
             title = { Text(stringResource(R.string.collection_remove_playlist)) },
             text = { Text(stringResource(R.string.collection_remove_playlist_confirm)) },
             confirmButton = {
-                TextButton(onClick = { removing = null; CollectionUi.run(ctx, c.id) { Collections.remove(env, c.id, gid) } }) {
-                    Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error)
+                MainButton(danger = true, onClick = { removing = null; CollectionUi.run(ctx, c.id) { Collections.remove(env, c.id, gid) } }) {
+                    Text(stringResource(R.string.remove))
                 }
             },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     if (adding) AddPlaylistsDialog(c, data, onDismiss = { adding = false }) { lists ->
@@ -656,7 +656,7 @@ private fun AddPlaylistsDialog(c: SharedCollection, data: StoreData, onDismiss: 
         value = withContext(Dispatchers.IO) { runCatching { Providers.byId(c.services.first())!!.playlists(env).filter { it.ownedByMe && !MusicProvider.isLibrary(it.id) } }.getOrDefault(emptyList()) }
     }
     val free = lists?.filter { it.id !in shared }
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.collection_add_playlists)) },
         text = {
@@ -688,9 +688,9 @@ private fun AddPlaylistsDialog(c: SharedCollection, data: StoreData, onDismiss: 
             }
         },
         confirmButton = {
-            TextButton(enabled = picked.isNotEmpty(), onClick = { onAdd(free.orEmpty().filter { it.id in picked }) }) { Text(stringResource(R.string.collection_add)) }
+            MainButton(enabled = picked.isNotEmpty(), onClick = { onAdd(free.orEmpty().filter { it.id in picked }) }) { Text(stringResource(R.string.collection_add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -836,7 +836,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
 /** "Create": one playlist as ever, or several together. */
 @Composable
 internal fun CreateKindDialog(onDismiss: () -> Unit, onOne: () -> Unit, onSeveral: () -> Unit) {
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.shared_create)) },
         text = {
@@ -846,6 +846,6 @@ internal fun CreateKindDialog(onDismiss: () -> Unit, onOne: () -> Unit, onSevera
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

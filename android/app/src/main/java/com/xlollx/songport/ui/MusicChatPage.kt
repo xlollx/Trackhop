@@ -184,11 +184,11 @@ private fun OneChat(c: MusicChat, read: Int, syncs: List<SyncJob>, snackbar: Sna
     if (stopping) FitDialog(
         onDismissRequest = { stopping = false },
         text = { Text(stringResource(R.string.chat_stop_ask)) },
-        confirmButton = { TextButton(onClick = {
+        confirmButton = { MainButton(danger = true, onClick = {
             stopping = false
             runCatching { MusicChats.remove(ctx.env, c.channel) }.onSuccess { MusicChatWorker.apply(ctx.applicationContext); onClose() }.onFailure { e -> scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
-        }) { Text(stringResource(R.string.chat_stop), color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { stopping = false }) { Text(stringResource(R.string.cancel)) } },
+        }) { Text(stringResource(R.string.chat_stop)) } },
+        dismissButton = { QuietButton(onClick = { stopping = false }) { Text(stringResource(R.string.cancel)) } },
     )
 
     state.problem?.let { p ->

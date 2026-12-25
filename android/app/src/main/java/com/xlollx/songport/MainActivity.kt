@@ -1,5 +1,8 @@
 package com.xlollx.songport
 
+import com.xlollx.songport.ui.QuietButton
+import com.xlollx.songport.ui.MainButton
+import com.xlollx.songport.ui.SheetDialog
 import com.xlollx.songport.ui.userMessage
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.FloatingActionButton
@@ -1096,25 +1099,25 @@ private fun MainScreen(
     }
     firstSyncReady?.let { id ->
         val p = Providers.byId(id)
-        FitDialog(
+        SheetDialog(
             onDismissRequest = { firstSyncReady = null },
-            title = { Text(stringResource(R.string.first_sync_ready_title)) },
+            title = { Text(stringResource(R.string.first_sync_ready_title)) }, card = false,
+            intro = stringResource(R.string.first_sync_ready_body, p?.label(ctx) ?: id),
             text = {
                 // The first service, alone: what it can do by itself, before a sync between two.
                 val alone = p?.takeIf { com.xlollx.songport.ui.ServiceIdeas.connected(ctx).singleOrNull()?.id == it.id }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.first_sync_ready_body, p?.label(ctx) ?: id))
                     if (alone != null) com.xlollx.songport.ui.ServiceIdeasCard(alone) { firstSyncReady = null; openIdea(it) }
                 }
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
+                MainButton(onClick = {
                     firstSyncReady = null
                     tab = MainActivity.TAB_SYNCS
                     editing = newJob().copy(source = PlaylistRef(provider = id))
                 }) { Text(stringResource(R.string.first_sync_create)) }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { firstSyncReady = null }) { Text(stringResource(R.string.support_prompt_later)) } },
+            dismissButton = { QuietButton(onClick = { firstSyncReady = null }) { Text(stringResource(R.string.support_prompt_later)) } },
         )
     }
     // One screen on top of the tabs at a time, in this order of precedence. The key names which
@@ -1189,15 +1192,15 @@ private fun MainScreen(
         kotlinx.coroutines.delay(com.xlollx.songport.notify.NotificationAskRules.SETTLE_MS)
         if (NotificationAsk.afterRunDue(ctx, store.data)) notifyAsked = true
     }
-    if (notifyAsked) FitDialog(
+    if (notifyAsked) SheetDialog(
         onDismissRequest = { notifyAsked = false; NotificationAsk.afterRunAnswered(ctx, yes = false) },
         title = { Text(stringResource(R.string.settings_section_notifications)) },
         text = { Text(stringResource(R.string.notif_ask_why)) },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = { notifyAsked = false; NotificationAsk.afterRunAnswered(ctx, yes = true) }) { Text(stringResource(R.string.bell_turn_on)) }
+            MainButton(onClick = { notifyAsked = false; NotificationAsk.afterRunAnswered(ctx, yes = true) }) { Text(stringResource(R.string.bell_turn_on)) }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = { notifyAsked = false; NotificationAsk.afterRunAnswered(ctx, yes = false) }) { Text(stringResource(R.string.support_prompt_later)) }
+            QuietButton(onClick = { notifyAsked = false; NotificationAsk.afterRunAnswered(ctx, yes = false) }) { Text(stringResource(R.string.support_prompt_later)) }
         },
     )
     val reviewCalmNow = androidx.compose.runtime.rememberUpdatedState(reviewCalm)
@@ -1630,16 +1633,16 @@ private fun RunConfirm(cmd: String, onRun: () -> Unit, onDismiss: () -> Unit) {
         else -> Automation.findGroup(data, cmd.removePrefix(Automation.Command.GROUP))?.name
     }?.let { if (cmd == Automation.Command.ALL) it else androidx.compose.ui.res.stringResource(R.string.automation_shortcut_run, it) }
     if (title == null) { androidx.compose.runtime.LaunchedEffect(cmd) { onDismiss() }; return }
-    androidx.compose.material3.AlertDialog(
+    FitDialog(
         onDismissRequest = onDismiss,
         title = { androidx.compose.material3.Text(title) },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = onRun) {
+            MainButton(onClick = onRun) {
                 androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(if (cmd == Automation.Command.ALL) R.string.sync_all else R.string.run_now))
             }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.cancel)) }
+            QuietButton(onClick = onDismiss) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.cancel)) }
         },
     )
 }

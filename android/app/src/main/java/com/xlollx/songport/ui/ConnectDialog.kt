@@ -24,7 +24,6 @@ import com.xlollx.songport.providers.MusicProvider
  * dove finisce (cifrato nel telefono, nessun server) e come tornare indietro.
  */
 @Composable
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() -> Unit)? = null, onContinue: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // Spotify with the build's key: Spotify lets that key sign in only a few accounts, so a key of
@@ -35,7 +34,7 @@ fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() 
     var site by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(AmazonSites.forDevice(ctx)) }
     val goOn = { if (isAmazon) AmazonSites.chosen = site; onContinue() }
     AppSheet(
-        title = stringResource(R.string.connect_title, provider.displayName), onDismiss = onDismiss,
+        title = { Text(stringResource(R.string.connect_title, provider.displayName)) }, onDismiss = onDismiss,
         mark = { ServiceLogo(provider, 40.dp) },
         actions = {
             val cancel = stringResource(R.string.cancel)

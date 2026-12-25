@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalConfiguration
@@ -57,7 +56,7 @@ internal fun RestoreMissingDialog(after: AfterRestore, settings: Settings, onSch
     val here = AppLocale.choice(LocalConfiguration.current.locales[0])
     val language = again.language.takeIf { it in AppLocale.CHOICES && it.isNotEmpty() && it != here }
     if (after.missing.isEmpty() && !again.any && language == null) return
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(if (again.any || language != null) R.string.again_title else R.string.restore_missing_title)) },
         text = {
@@ -73,7 +72,7 @@ internal fun RestoreMissingDialog(after: AfterRestore, settings: Settings, onSch
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { MainButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
     )
 }
 

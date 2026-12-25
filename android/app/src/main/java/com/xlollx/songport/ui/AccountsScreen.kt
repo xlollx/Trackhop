@@ -413,7 +413,7 @@ private fun AccountColorDialog(selected: String?, onDismiss: () -> Unit, onSelec
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -508,7 +508,7 @@ internal fun DeezerWhyRow(official: Boolean) {
 }
 
 @Composable
-private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+internal fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial) }
     val close = rememberDiscardGuard(name != initial, onClose = onDismiss)
     FitDialog(
@@ -521,8 +521,8 @@ private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, on
                 supportingText = { Text(stringResource(R.string.help_connector_name)) },
             )
         },
-        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onConfirm(name.trim()) }) { Text(stringResource(R.string.ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(enabled = name.isNotBlank(), onClick = { onConfirm(name.trim()) }) { Text(stringResource(R.string.ok)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -763,7 +763,7 @@ private fun ProviderCard(
                     title = { Text(stringResource(R.string.start_over_title, p.label(ctx))) },
                     text = { Text(stringResource(R.string.start_over_body, p.displayName)) },
                     confirmButton = {
-                        TextButton(onClick = {
+                        MainButton(onClick = {
                             startingOver = false
                             cardScope.launch {
                                 kotlinx.coroutines.withContext(Dispatchers.IO) { p.startOver(ctx.env) }
@@ -772,7 +772,7 @@ private fun ProviderCard(
                             }
                         }) { Text(stringResource(R.string.start_over)) }
                     },
-                    dismissButton = { TextButton(onClick = { startingOver = false }) { Text(stringResource(R.string.cancel)) } },
+                    dismissButton = { QuietButton(onClick = { startingOver = false }) { Text(stringResource(R.string.cancel)) } },
                 )
                 val actions = listOfNotNull(
                     if (connected) MenuAction(stringResource(R.string.account_test), { testing = true }) else null,
@@ -1125,12 +1125,12 @@ private fun SpotifyChartsOptions() {
             }
         }
     }
-    if (asking) androidx.compose.material3.AlertDialog(
+    if (asking) SheetDialog(
         onDismissRequest = { asking = false },
         title = { Text(stringResource(R.string.charts_spotify_terms_title)) },
         text = { Text(stringResource(R.string.charts_spotify_terms_body)) },
-        confirmButton = { TextButton(onClick = { sc.acceptTerms(env); on = true; asking = false }) { Text(stringResource(R.string.charts_spotify_terms_accept)) } },
-        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.charts_spotify_terms_decline)) } },
+        confirmButton = { MainButton(onClick = { sc.acceptTerms(env); on = true; asking = false }) { Text(stringResource(R.string.charts_spotify_terms_accept)) } },
+        dismissButton = { QuietButton(onClick = { asking = false }) { Text(stringResource(R.string.charts_spotify_terms_decline)) } },
     )
 }
 
@@ -1143,23 +1143,22 @@ internal fun displayName(ctx: android.content.Context, uri: Uri): String {
 
 /** Un blocco di testo "Artista - Titolo" per riga diventa una playlist da file. */
 @Composable
-private fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) -> Unit) {
+internal fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var text by rememberSaveable { mutableStateOf("") }
     val close = rememberDiscardGuard(name.isNotBlank() || text.isNotBlank(), onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.paste_list)) },
+        intro = stringResource(R.string.paste_list_hint),
         text = {
             Column {
-                Text(stringResource(R.string.paste_list_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text(stringResource(R.string.paste_list_name)) }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = text, onValueChange = { text = it }, minLines = 5, maxLines = 10, label = { Text(stringResource(R.string.paste_list_text)) }, modifier = Modifier.fillMaxWidth())
             }
         },
-        confirmButton = { TextButton(enabled = text.isNotBlank(), onClick = { onImport(name.ifBlank { "playlist" }, text) }) { Text(stringResource(R.string.import_action)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(enabled = text.isNotBlank(), onClick = { onImport(name.ifBlank { "playlist" }, text) }) { Text(stringResource(R.string.import_action)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

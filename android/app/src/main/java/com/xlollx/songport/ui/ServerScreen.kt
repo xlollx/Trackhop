@@ -273,8 +273,8 @@ fun HandOverDialog(job: SyncJob, back: Boolean, onDismiss: () -> Unit) {
     val serverOff = remember { back && !ServerLink.isOn(ctx) }
     var offerHere by remember { mutableStateOf(serverOff) }
     val here = offerHere && answer?.ok != true
-    FitDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
+    SheetDialog(
+        onDismissRequest = onDismiss, closable = !busy,
         title = { Text(stringResource(if (back) R.string.server_bring_back_title else R.string.server_handover_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -285,15 +285,15 @@ fun HandOverDialog(job: SyncJob, back: Boolean, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            if (answer?.ok == true) TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
-            else if (here) TextButton(enabled = !busy, onClick = {
+            if (answer?.ok == true) MainButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
+            else if (here) MainButton(enabled = !busy, onClick = {
                 busy = true; answer = null
                 scope.launch {
                     answer = ServerLink.bringBackHere(ctx, job)
                     busy = false
                 }
             }) { Text(stringResource(R.string.server_bring_back_here)) }
-            else TextButton(enabled = !busy, onClick = {
+            else MainButton(enabled = !busy, onClick = {
                 busy = true; answer = null
                 scope.launch {
                     answer = if (back) ServerLink.bringBack(ctx, job) else ServerLink.handOver(ctx, job)
@@ -302,6 +302,6 @@ fun HandOverDialog(job: SyncJob, back: Boolean, onDismiss: () -> Unit) {
                 }
             }) { Text(stringResource(if (back) R.string.server_bring_back else R.string.server_handover)) }
         },
-        dismissButton = { if (answer?.ok != true) TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { if (answer?.ok != true) QuietButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

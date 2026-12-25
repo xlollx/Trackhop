@@ -306,8 +306,8 @@ private fun RemoveDialog(items: List<Discogs.Item>, fromCollection: Boolean, onD
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onConfirm, modifier = Modifier.testTag(RECORD_REMOVE_CONFIRM_TAG)) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(danger = true, onClick = onConfirm, modifier = Modifier.testTag(RECORD_REMOVE_CONFIRM_TAG)) { Text(stringResource(R.string.remove)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -496,7 +496,7 @@ private fun WantAlertDialog(item: Discogs.Item, current: Discogs.WantAlert?, cur
     val ctx = LocalContext.current
     var newCopy by rememberSaveable(item.id) { mutableStateOf(current?.newCopy == true) }
     var below by rememberSaveable(item.id) { mutableStateOf(current?.below?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }.orEmpty()) }
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.myrecords_alert_title) + " · " + item.title) },
         text = {
@@ -515,7 +515,7 @@ private fun WantAlertDialog(item: Discogs.Item, current: Discogs.WantAlert?, cur
                 TextButton(onClick = { openUrl(ctx, item.sellUrl) }) { Text(stringResource(R.string.myrecords_open)) }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(Discogs.WantAlert(newCopy, below.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 })) }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(onClick = { onSave(Discogs.WantAlert(newCopy, below.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 })) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

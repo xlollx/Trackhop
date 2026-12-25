@@ -36,7 +36,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -294,8 +293,8 @@ internal fun RadioTimeDialog(minute: Int, onDismiss: () -> Unit, onPicked: (Int)
     val state = rememberTimePickerState(initialHour = minute / 60, initialMinute = minute % 60, is24Hour = DateFormat.is24HourFormat(ctx))
     FitDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = { onPicked(state.hour * 60 + state.minute) }) { Text(stringResource(R.string.ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(onClick = { onPicked(state.hour * 60 + state.minute) }) { Text(stringResource(R.string.ok)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         text = { TimePicker(state) },
     )
 }
@@ -333,7 +332,7 @@ internal fun RadioAlarmHint() {
  * Accounts › Add › Radio (2.2): the station, found by name in the radio directory or from its
  * stream, then the connector's name and colour. [onAdd] gets the station, the name and the colour key.
  */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RadioAddDialog(onDismiss: () -> Unit, onAdd: (com.xlollx.songport.model.RadioStation, String, String?) -> Unit) {
     var picked by remember { mutableStateOf<RadioDirectory.Station?>(null) }
@@ -341,12 +340,10 @@ internal fun RadioAddDialog(onDismiss: () -> Unit, onAdd: (com.xlollx.songport.m
     var color by rememberSaveable { mutableStateOf<String?>(null) }
     var typed by remember { mutableStateOf(false) }
     val st = picked
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
     // A sheet can be swiped away by mistake: with something written it asks first, as the other forms do. Cancel closes at once.
-    val close = rememberDiscardGuard(typed || st != null, onKeep = { scope.launch { sheet.show() } }, onClose = onDismiss)
+    val close = rememberDiscardGuard(typed || st != null, onClose = onDismiss)
     AppSheet(
-        title = st?.name ?: stringResource(R.string.radio_add_title), onDismiss = close, state = sheet,
+        title = { Text(st?.name ?: stringResource(R.string.radio_add_title)) }, onDismiss = close,
         mark = { StatusMark(Icons.Filled.Radio, Tone.Accent) },
         actions = {
             if (st == null) SheetActions(stringResource(R.string.cancel), onDismiss)

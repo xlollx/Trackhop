@@ -1,12 +1,13 @@
 package com.xlollx.songport.auth
 
+import com.xlollx.songport.ui.QuietButton
+import com.xlollx.songport.ui.SheetDialog
 import com.xlollx.songport.ui.userMessage
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.xlollx.songport.providers.*
 import android.content.Intent
-import com.xlollx.songport.ui.FitDialog
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -272,8 +273,8 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
         }
     }
     qcCode?.let { code ->
-        FitDialog(
-            onDismissRequest = {},
+        SheetDialog(
+            onDismissRequest = {}, closable = false,
             title = { Text(stringResource(R.string.login_qc_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -291,7 +292,7 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
             },
             confirmButton = {},
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { qcJob?.cancel(); qcCode = null; busy = false }) {
+                QuietButton(onClick = { qcJob?.cancel(); qcCode = null; busy = false }) {
                     Text(stringResource(android.R.string.cancel))
                 }
             },

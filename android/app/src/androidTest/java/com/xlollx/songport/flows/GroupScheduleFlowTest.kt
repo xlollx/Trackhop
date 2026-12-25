@@ -1,15 +1,12 @@
 package com.xlollx.songport.flows
 
-import android.view.View
-import android.widget.TimePicker
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.test.espresso.Espresso
-import androidx.test.espresso.UiController
-import androidx.test.espresso.ViewAction
-import androidx.test.espresso.action.ViewActions
-import androidx.test.espresso.matcher.RootMatchers
-import androidx.test.espresso.matcher.ViewMatchers
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -36,7 +33,6 @@ import com.xlollx.songport.ui.SCHEDULE_ROW_TAG
 import com.xlollx.songport.ui.SCHEDULE_TAB_HAND
 import com.xlollx.songport.ui.SCHEDULE_TAB_SAVED
 import kotlinx.coroutines.runBlocking
-import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -89,17 +85,15 @@ class GroupScheduleFlowTest : FlowTest() {
         waitGone(s(R.string.nway_schedule_note))
     }
 
-    /** The time of day in the system's own picker (a View dialog): [h]:[m], then its OK. */
+    /** The time of day on the app's clock (the morning, as it opens): the hour, which leads to the minutes, then OK. */
     private fun pickTime(h: Int, m: Int) {
-        Espresso.onView(ViewMatchers.isAssignableFrom(TimePicker::class.java)).inRoot(RootMatchers.isDialog()).perform(object : ViewAction {
-            override fun getConstraints(): Matcher<View> = ViewMatchers.isAssignableFrom(TimePicker::class.java)
-            override fun getDescription() = "set the time to $h:$m"
-            override fun perform(uiController: UiController, view: View) {
-                (view as TimePicker).hour = h
-                view.minute = m
-            }
-        })
-        Espresso.onView(ViewMatchers.withId(android.R.id.button1)).inRoot(RootMatchers.isDialog()).perform(ViewActions.click())
+        for (told in listOf("$h o'clock", "$m minutes")) {
+            val mark = hasContentDescription(told) and hasClickAction()
+            waitNode(told, mark)
+            compose.onAllNodes(mark).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+            compose.waitForIdle()
+        }
+        clickInDialog(s(R.string.ok))
     }
 
     @Test
