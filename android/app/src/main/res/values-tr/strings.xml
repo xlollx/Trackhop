@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">En çok istek</string>
     <string name="connections_no_match">Eşleşen ana makine yok.</string>
     <string name="security_lock">Açmak için kilit açma iste</string>
-    <string name="security_lock_desc">Trackhop açılmadan önce parmak izi, yüz veya telefon PIN\'i.</string>
+    <string name="security_lock_desc">Trackhop açılmadan önce parmak izi, yüz ya da telefon PIN\'i ister; 5 dakika uzak kalınca yeniden ister. Son uygulamalarda sayfaları görünmez.</string>
     <string name="security_lock_unavailable">Bu telefonda ekran kilidi ayarlanmamış.</string>
     <string name="lock_title">Trackhop kilitli</string>
     <string name="lock_subtitle">Parmak izi, yüz veya PIN ile kilidi açın</string>
@@ -5214,4 +5214,5 @@
     <string name="settings_unopened_desc">Android, birkaç ay açılmayan bir uygulamayı duraklatır ve zamanlanmış eşitlemeler de onunla birlikte durur. Trackhop\'u ara sıra aç ya da Ayarlar › Trackhop\'u aylardır açmıyor musun? bölümünden duraklatmayı kapat.</string>
     <string name="unopened_title">Eşitlemelerin sürsün diye Trackhop\'u aç</string>
     <string name="unopened_text">İki aydır açmadın. Android kimsenin açmadığı uygulamaları duraklatır ve zamanlanmış eşitlemelerin durur. Buraya bir kez dokunman yeterli.</string>
+    <string name="security_lock_no_screenshots">Bu açıkken Trackhop\'un ekran görüntüsü de alınamaz: bu Android sürümü sayfaları yalnızca böyle gizler.</string>
 </resources>

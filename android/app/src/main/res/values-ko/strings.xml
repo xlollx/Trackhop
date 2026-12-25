@@ -766,7 +766,7 @@
     <string name="connections_sort_requests">요청 많은 순</string>
     <string name="connections_no_match">일치하는 호스트가 없습니다.</string>
     <string name="security_lock">열 때 잠금 해제 요구</string>
-    <string name="security_lock_desc">Trackhop을 열기 전에 지문, 얼굴 또는 휴대폰 PIN을 요구해요.</string>
+    <string name="security_lock_desc">Trackhop을 열기 전에 지문, 얼굴 또는 휴대전화 PIN을 요구하고, 5분 동안 떠나 있으면 다시 요구합니다. 최근 앱에는 화면이 보이지 않습니다.</string>
     <string name="security_lock_unavailable">이 휴대폰에 화면 잠금이 설정되어 있지 않아요.</string>
     <string name="lock_title">Trackhop이 잠겨 있어요</string>
     <string name="lock_subtitle">지문, 얼굴 또는 PIN으로 잠금 해제</string>
@@ -5057,4 +5057,5 @@
     <string name="settings_unopened_desc">몇 달 동안 열지 않은 앱은 Android가 일시중지하고, 예약된 동기화도 함께 멈춥니다. 가끔 Trackhop을 열거나 설정 › 몇 달 동안 Trackhop을 열지 않았나요?에서 일시중지를 끄세요.</string>
     <string name="unopened_title">동기화가 계속되도록 Trackhop을 열어 주세요</string>
     <string name="unopened_text">두 달 동안 열지 않았습니다. Android는 아무도 열지 않는 앱을 일시중지하므로 예약된 동기화가 멈추게 됩니다. 여기를 한 번 누르면 됩니다.</string>
+    <string name="security_lock_no_screenshots">이 옵션을 켜면 Trackhop 스크린샷도 찍을 수 없습니다. 이 Android 버전에서는 이 방법으로만 화면을 숨길 수 있습니다.</string>
 </resources>

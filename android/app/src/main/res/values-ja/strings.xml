@@ -767,7 +767,7 @@
     <string name="connections_sort_requests">リクエストが多い順</string>
     <string name="connections_no_match">一致するホストはありません。</string>
     <string name="security_lock">起動時にロック解除を要求</string>
-    <string name="security_lock_desc">Trackhop を開く前に、指紋、顔、または端末の PIN を要求します。</string>
+    <string name="security_lock_desc">Trackhopを開く前に指紋、顔、または端末のPINを求めます。5分離れたときも再度求めます。最近のアプリには画面が表示されません。</string>
     <string name="security_lock_unavailable">この端末には画面ロックが設定されていません。</string>
     <string name="lock_title">Trackhop はロックされています</string>
     <string name="lock_subtitle">指紋、顔、または PIN でロックを解除</string>
@@ -5058,4 +5058,5 @@
     <string name="settings_unopened_desc">数か月開いていないアプリは Android に一時停止され、予約した同期も止まります。ときどき Trackhop を開くか、設定 › 「Trackhop を何か月も開いていませんか？」から一時停止をオフにしてください。</string>
     <string name="unopened_title">同期を続けるには Trackhop を開いてください</string>
     <string name="unopened_text">2 か月間開かれていません。Android は開かれないアプリを一時停止するため、予約した同期が止まってしまいます。ここを一度タップするだけで大丈夫です。</string>
+    <string name="security_lock_no_screenshots">オンにすると、Trackhopのスクリーンショットも撮れなくなります。このAndroidバージョンではこの方法でしか画面を隠せません。</string>
 </resources>

@@ -802,7 +802,7 @@
     <string name="connections_sort_requests">Najwięcej żądań</string>
     <string name="connections_no_match">Żaden host nie pasuje.</string>
     <string name="security_lock">Wymagaj odblokowania przy otwarciu</string>
-    <string name="security_lock_desc">Odcisk palca, twarz lub PIN telefonu przed otwarciem Trackhop.</string>
+    <string name="security_lock_desc">Odcisk palca, twarz lub PIN telefonu przed otwarciem Trackhop i ponownie po 5 minutach poza aplikacją. Ostatnie aplikacje nie pokazują jej ekranów.</string>
     <string name="security_lock_unavailable">W tym telefonie nie skonfigurowano blokady ekranu.</string>
     <string name="lock_title">Trackhop jest zablokowany</string>
     <string name="lock_subtitle">Odblokuj odciskiem palca, twarzą lub kodem PIN</string>
@@ -5546,4 +5546,5 @@
     <string name="settings_unopened_desc">Android wstrzymuje aplikację, której nikt nie otwiera przez kilka miesięcy, a razem z nią zatrzymują się zaplanowane synchronizacje. Otwieraj Trackhopa od czasu do czasu albo wyłącz wstrzymywanie w Ustawienia › Nie otwierasz Trackhopa od miesięcy?</string>
     <string name="unopened_title">Otwórz Trackhopa, aby synchronizacje działały dalej</string>
     <string name="unopened_text">Nie otwierasz go od dwóch miesięcy. Android wstrzymuje aplikacje, których nikt nie otwiera, więc zaplanowane synchronizacje by się zatrzymały. Wystarczy jedno dotknięcie tutaj.</string>
+    <string name="security_lock_no_screenshots">Po włączeniu nie można też robić zrzutów ekranu Trackhop: ta wersja Androida ukrywa ekrany tylko w ten sposób.</string>
 </resources>

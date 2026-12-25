@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">Mais solicitações</string>
     <string name="connections_no_match">Nenhum host corresponde.</string>
     <string name="security_lock">Exigir desbloqueio para abrir</string>
-    <string name="security_lock_desc">Impressão digital, rosto ou PIN do celular antes de o Trackhop abrir.</string>
+    <string name="security_lock_desc">Impressão digital, rosto ou PIN do celular antes de abrir o Trackhop, e de novo após 5 minutos fora. Os apps recentes não mostram suas páginas.</string>
     <string name="security_lock_unavailable">Nenhum bloqueio de tela configurado neste celular.</string>
     <string name="lock_title">O Trackhop está bloqueado</string>
     <string name="lock_subtitle">Desbloqueie com impressão digital, rosto ou PIN</string>
@@ -5225,4 +5225,5 @@
     <string name="settings_unopened_desc">O Android pausa um app que passa alguns meses sem ser aberto, e as sincronizações agendadas param junto. Abra o Trackhop de vez em quando ou desative a pausa em Configurações › Há meses sem abrir o Trackhop?</string>
     <string name="unopened_title">Abra o Trackhop para manter suas sincronizações</string>
     <string name="unopened_text">Você não o abre há dois meses. O Android pausa apps que ninguém abre, e suas sincronizações agendadas parariam. Um toque aqui basta.</string>
+    <string name="security_lock_no_screenshots">Com isso ligado, também não é possível capturar telas do Trackhop: esta versão do Android só esconde as páginas assim.</string>
 </resources>

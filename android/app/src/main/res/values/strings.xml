@@ -794,7 +794,7 @@
     <string name="connections_sort_requests">Most requests</string>
     <string name="connections_no_match">No host matches.</string>
     <string name="security_lock">Require unlock to open</string>
-    <string name="security_lock_desc">Fingerprint, face or phone PIN before Trackhop opens.</string>
+    <string name="security_lock_desc">Fingerprint, face or phone PIN before Trackhop opens, and again after 5 minutes away. Recent apps don\'t show its pages.</string>
     <string name="security_lock_unavailable">No screen lock is set up on this phone.</string>
     <string name="lock_title">Trackhop is locked</string>
     <string name="lock_subtitle">Unlock with fingerprint, face or PIN</string>
@@ -5228,4 +5228,5 @@
     <string name="settings_unopened_desc">Android pauses an app that is not opened for a few months, and the scheduled syncs stop with it. Open Trackhop now and then, or turn the pause off from Settings › Not opening Trackhop for months?</string>
     <string name="unopened_title">Open Trackhop to keep your syncs going</string>
     <string name="unopened_text">You have not opened it for two months. Android pauses apps nobody opens, and your scheduled syncs would stop. One tap here is enough.</string>
+    <string name="security_lock_no_screenshots">With this on, screenshots of Trackhop are off too: this Android version hides pages only that way.</string>
 </resources>

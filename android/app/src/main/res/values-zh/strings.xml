@@ -767,7 +767,7 @@
     <string name="connections_sort_requests">请求最多</string>
     <string name="connections_no_match">没有匹配的主机。</string>
     <string name="security_lock">打开时需要解锁</string>
-    <string name="security_lock_desc">打开 Trackhop 前需验证指纹、面容或手机 PIN 码。</string>
+    <string name="security_lock_desc">打开 Trackhop 前需要指纹、面容或手机 PIN，离开 5 分钟后需再次验证。最近使用的应用中不会显示其页面。</string>
     <string name="security_lock_unavailable">这部手机未设置屏幕锁定。</string>
     <string name="lock_title">Trackhop 已锁定</string>
     <string name="lock_subtitle">使用指纹、面容或 PIN 码解锁</string>
@@ -5058,4 +5058,5 @@
     <string name="settings_unopened_desc">几个月没有打开的应用会被 Android 暂停，定时同步也会随之停止。请偶尔打开一下 Trackhop，或在“设置 › 好几个月没打开 Trackhop？”中关闭暂停。</string>
     <string name="unopened_title">打开 Trackhop，让同步继续</string>
     <string name="unopened_text">你已经两个月没有打开它了。Android 会暂停没人打开的应用，你的定时同步就会停止。在这里点一下就行。</string>
+    <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
 </resources>

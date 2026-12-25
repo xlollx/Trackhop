@@ -802,7 +802,7 @@
     <string name="connections_sort_requests">Больше запросов</string>
     <string name="connections_no_match">Нет подходящих хостов.</string>
     <string name="security_lock">Требовать разблокировку при открытии</string>
-    <string name="security_lock_desc">Отпечаток, лицо или PIN-код телефона перед открытием Trackhop.</string>
+    <string name="security_lock_desc">Отпечаток, лицо или PIN телефона перед открытием Trackhop и снова после 5 минут отсутствия. В списке недавних приложений его экраны не видны.</string>
     <string name="security_lock_unavailable">На этом телефоне не настроена блокировка экрана.</string>
     <string name="lock_title">Trackhop заблокирован</string>
     <string name="lock_subtitle">Разблокируйте отпечатком, лицом или PIN-кодом</string>
@@ -5544,4 +5544,5 @@
     <string name="settings_unopened_desc">Android приостанавливает приложение, которое не открывают несколько месяцев, и синхронизации по расписанию прекращаются вместе с ним. Открывайте Trackhop время от времени или отключите приостановку в разделе Настройки › Не открываете Trackhop месяцами?</string>
     <string name="unopened_title">Откройте Trackhop, чтобы синхронизации продолжались</string>
     <string name="unopened_text">Вы не открывали его два месяца. Android приостанавливает приложения, которые никто не открывает, и синхронизации по расписанию прекратились бы. Достаточно одного нажатия здесь.</string>
+    <string name="security_lock_no_screenshots">При включении нельзя делать и снимки экрана Trackhop: эта версия Android скрывает экраны только так.</string>
 </resources>

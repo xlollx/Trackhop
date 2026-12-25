@@ -778,7 +778,7 @@
     <string name="connections_sort_requests">Plus de requêtes</string>
     <string name="connections_no_match">Aucun hôte ne correspond.</string>
     <string name="security_lock">Exiger le déverrouillage à l\'ouverture</string>
-    <string name="security_lock_desc">Empreinte, visage ou code PIN du téléphone avant l\'ouverture de Trackhop.</string>
+    <string name="security_lock_desc">Empreinte, visage ou code PIN du téléphone avant l\'ouverture de Trackhop, et de nouveau après 5 minutes d\'absence. Les applis récentes ne montrent pas ses pages.</string>
     <string name="security_lock_unavailable">Aucun verrouillage d\'écran n\'est configuré sur ce téléphone.</string>
     <string name="lock_title">Trackhop est verrouillé</string>
     <string name="lock_subtitle">Déverrouille avec l\'empreinte, le visage ou le code PIN</string>
@@ -5225,4 +5225,5 @@
     <string name="settings_unopened_desc">Android met en pause une application qui n\'est pas ouverte pendant quelques mois, et les synchronisations programmées s\'arrêtent avec elle. Ouvre Trackhop de temps en temps, ou désactive cette pause dans Réglages › Trackhop pas ouvert depuis des mois ?</string>
     <string name="unopened_title">Ouvre Trackhop pour que tes synchronisations continuent</string>
     <string name="unopened_text">Tu ne l\'as pas ouvert depuis deux mois. Android met en pause les applications que personne n\'ouvre, et tes synchronisations programmées s\'arrêteraient. Il suffit de toucher ici.</string>
+    <string name="security_lock_no_screenshots">Avec cette option, les captures d\'écran de Trackhop sont aussi bloquées : cette version d\'Android ne masque les pages qu\'ainsi.</string>
 </resources>
