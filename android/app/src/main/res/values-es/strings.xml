@@ -5271,4 +5271,5 @@
     <string name="to_fix_none_match">Ninguna canción coincide con la búsqueda y los filtros.</string>
     <string name="to_fix_clear">Borrar búsqueda y filtros</string>
     <string name="security_lock_no_screenshots">Con esto tampoco se pueden hacer capturas de Trackhop: esta versión de Android solo oculta las páginas así.</string>
+    <string name="tools_make_not_listed">%1$s dijo que sí, pero no la muestra</string>
 </resources>

@@ -5274,4 +5274,5 @@
     <string name="to_fix_none_match">No track here matches your search and filters.</string>
     <string name="to_fix_clear">Clear search and filters</string>
     <string name="security_lock_no_screenshots">With this on, screenshots of Trackhop are off too: this Android version hides pages only that way.</string>
+    <string name="tools_make_not_listed">%1$s said yes, but does not list it</string>
 </resources>

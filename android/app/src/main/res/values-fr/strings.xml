@@ -5271,4 +5271,5 @@
     <string name="to_fix_none_match">Aucun titre ne correspond à la recherche et aux filtres.</string>
     <string name="to_fix_clear">Effacer la recherche et les filtres</string>
     <string name="security_lock_no_screenshots">Avec cette option, les captures d\'écran de Trackhop sont aussi bloquées : cette version d\'Android ne masque les pages qu\'ainsi.</string>
+    <string name="tools_make_not_listed">%1$s a accepté, mais ne l\'affiche pas</string>
 </resources>

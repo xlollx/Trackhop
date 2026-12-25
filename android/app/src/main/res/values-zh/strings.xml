@@ -5101,4 +5101,5 @@
     <string name="to_fix_none_match">没有符合搜索和筛选条件的歌曲。</string>
     <string name="to_fix_clear">清除搜索和筛选</string>
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
+    <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
 </resources>

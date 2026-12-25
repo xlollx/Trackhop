@@ -5596,4 +5596,5 @@
     <string name="to_fix_none_match">Ни одна песня не подходит под поиск и фильтры.</string>
     <string name="to_fix_clear">Сбросить поиск и фильтры</string>
     <string name="security_lock_no_screenshots">При включении нельзя делать и снимки экрана Trackhop: эта версия Android скрывает экраны только так.</string>
+    <string name="tools_make_not_listed">%1$s подтвердил, но не показывает её</string>
 </resources>

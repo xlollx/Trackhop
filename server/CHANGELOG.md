@@ -33,6 +33,7 @@ the Docker image carried the app's version.
 - **All-time stats read Apple Music's file too**: *Play Activity*, in what Apple sends when you ask for your data at privacy.apple.com (Apple Media Services information).
 - **A pause a service asks for as a date is respected**: Trackhop read only a number of seconds, and tried again too soon.
 - **To fix: a search and filters.** From eight songs on, find them by title or artist and see only those with a suggestion, not found, uncertain or refused, of one sync or one service; *Select all* ticks what is shown. An action brings you back to the same songs. `q`, `why`, `sync` and `on` in `GET /api/v1/tofix`.
+- **A playlist made by a tool is read back once**: some services answer "done" and leave a song out. Those are named, and *Continue* adds them; the list said they were all there.
 - **Songs that YouTube or TIDAL list without an entry id cannot be taken off, and the run says so**, instead of counting them as removed.
 - **Pages: every field's name is tied to its field**, for screen readers.
 - **The Docker image is built on base images fixed by their digest**, and the tools the releases are made with are fixed by their hash.
