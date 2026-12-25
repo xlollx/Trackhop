@@ -327,6 +327,60 @@ class ShortTargetTest {
         assertEquals(emptyList<String>(), lacks()); assertEquals(0, doubles())
     }
 
+    private fun readings(): Int { val before = dst.reads; assertEquals(0, run().added); later(60); return dst.reads - before }
+    private fun again() = env.logs.filter { "reading it again" in it }
+
+    /** Songs of the source kept out by a choice still have their match: they are not missing from the target, and it is read once. */
+    @Test fun aSongKeptOutIsNotLookedFor() {
+        ofBefore()
+        gone(3, 70)
+        env.store.update { it.copy(ignoredTracks = setOf("s3", "s70").mapTo(HashSet()) { s -> com.xlollx.songport.data.FileStore.cacheKey("sts", s, "std") }) }
+        repeat(4) { assertEquals("198 listed and 198 counted, run $it", 1, readings()) }
+        assertEquals(emptyList<String>(), again())
+    }
+
+    /** Two that it counts and never lists, and everything the source has is there: a second reading could change nothing. */
+    @Test fun aSmallGapThatLastsCostsNothing() {
+        ofBefore()
+        dst.lists.getValue("t") += (301..302).map { song("d", it) }; hide(2, from = 301)
+        repeat(4) { assertEquals("200 listed and 202 counted, run $it", 1, readings()) }
+        assertEquals(emptyList<String>(), again())
+        // A song new in the source goes in, and does not make it look again for those two.
+        src.lists.getValue("p") += song("s", 201)
+        val before = dst.reads
+        assertEquals(1, run().added); assertEquals(1, dst.reads - before)
+    }
+
+    /** Two songs of the source that the service took and never lists, known since then: the same. */
+    @Test fun songsKnownToBeThereAndNeverListed() {
+        ofBefore()
+        hide(2, from = 100)
+        env.store.putPresentUnlisted("std", "t", listOf("d100", "d101"))
+        repeat(4) { assertEquals(1, readings()) }
+        assertEquals(0, doubles())
+    }
+
+    /** The service gave some songs other ids: they are there, by their names. */
+    @Test fun songsListedUnderOtherIds() {
+        ofBefore()
+        dst.lists["t"] = there().mapTo(ArrayList()) { id -> song("d", id.drop(1).toInt()).let { if (it.id in setOf("d5", "d6")) it.copy(id = "new-" + it.id) else it } }
+        repeat(3) { assertEquals(1, readings()) }
+        assertEquals(200, there().size)
+    }
+
+    /** Where it can change what is added it is read again, and the log says for how many songs. */
+    @Test fun theLineSaysWhy() {
+        settled()
+        hide(5)
+        assertEquals(2, readings())
+        assertTrue("${again()}", again().single().endsWith("std lists 195 tracks and counts 200, without 5 tracks of the source that were there before: reading it again"))
+        // Out of the count too: the numbers agree, and the songs are what it is about.
+        settled()
+        gone(3)
+        run()
+        assertTrue("${again()}", again().single().endsWith("std lists 199 tracks and counts 199, without 1 track of the source that was there before: reading it again"))
+    }
+
     /** Whole listing, whole count: nothing waits. */
     @Test fun theFirstRunAfterTheUpdateOnAWholeListing() {
         ofBefore()
