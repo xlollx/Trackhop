@@ -7,7 +7,7 @@ questions:
   - q: "Can I move my Spotify library to TIDAL without a paid plan?"
     a: "With Trackhop, yes: there is no paid plan and no limit on the number of songs. What you need is an account on both services and a free TIDAL developer key, which the app helps you make."
   - q: "Do my Spotify liked songs become liked songs on TIDAL?"
-    a: "Yes. They go to My Collection › Tracks, not into an ordinary playlist. Saved albums and followed artists go to their own places in the collection too."
+    a: "Yes, when Liked songs is both the source and the target: they go to My Collection › Tracks, not into an ordinary playlist. Saved albums and followed artists have their own places in the collection too. In the Android app, Transfer many playlists picks these targets by itself, unless you already have a sync for them to TIDAL: that one keeps its own target."
   - q: "Does it work with a free Spotify account?"
     a: "In the Android app, yes: from GitHub or F-Droid as it is, from Google Play or AppGallery with the free Trackhop Bridge app added. Desktop and Docker need a Spotify developer key of your own, which Spotify gives only to Premium accounts."
 ---
@@ -45,15 +45,21 @@ working when Spotify changes the player. TIDAL is reached through its official i
    them off on a new key, and without them it refuses the playlists or the collection.
 3. Open *Tools → Transfer many playlists*, with Spotify on one side and TIDAL on the other. Tick the
    playlists you want, and *Liked songs*, *Saved albums* and *Followed artists* at the top of the list.
-4. Start. The playlists are copied one after the other, each to a new TIDAL playlist of the same name. A playlist you already sync there uses that sync again, with its own settings.
-   Liked songs, albums and artists go to the same places in your TIDAL collection.
-5. Open the **review**: the songs TIDAL doesn't have, or that Trackhop wasn't sure about, are there with
+4. Start. The playlists are copied one after the other, each to a new TIDAL playlist of the same name. Liked
+   songs, albums and artists go to the same places in your TIDAL collection. Anything you already sync to TIDAL
+   uses that sync again, with its own settings and target: if your liked songs already go to an ordinary
+   playlist there, they keep going to it.
+5. Open the **review** (tap the status on the sync's card, such as *Not found: 3*, or the *Review* link on
+   Desktop and Docker). The songs TIDAL doesn't have, or that Trackhop wasn't sure about, are there with
    suggestions. Your choice is remembered.
 
 *Transfer many playlists* is in the Android app. On Desktop and Docker, open Spotify in *Playlists*, tick the
-playlists, choose TIDAL in *Copy the ticked playlists to* and press *Copy*; liked songs, albums and artists need a sync each. For a single playlist, too, make a
-sync: *New sync*, Spotify as the source, TIDAL as the target, and a new playlist. The **preview** shows
-what will be added before anything is written.
+playlists, choose TIDAL in *Copy the ticked playlists to*, tick *Keep them in sync (daily)* if you want it to go
+on, and press *Copy*: the copy starts at once, without a preview. Liked songs, albums and artists need a sync
+each there: in *New sync* choose the same entry on both sides (*Liked songs*, *Saved albums* or *Followed
+artists*), because the form proposes a new playlist. For a single playlist, too, make a sync: *New sync*,
+Spotify as the source, TIDAL as the target, and a new playlist. The **preview** shows what will be added before
+anything is written.
 
 ## Keep Spotify and TIDAL in step
 

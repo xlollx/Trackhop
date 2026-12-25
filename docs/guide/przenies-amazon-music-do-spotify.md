@@ -20,14 +20,14 @@ Amazon Music nie daje innym aplikacjom publicznego sposobu na odczytanie Twoich 
 1. **Połącz Amazon Music** (*Konta → Dodaj konektor → Amazon Music*) i zaloguj się na stronie Amazon.
 2. **Połącz Spotify**.
 3. *Synchronizacje → Nowa synchronizacja*: źródło *Amazon Music* i playlista, cel *Spotify* i *Utwórz nową playlistę* (albo odwrotnie). Wiele playlist naraz: *Narzędzia → Przenieś wiele playlist*.
-4. Obejrzyj **podgląd**, uruchom i dotknij **Sprawdź**, aby zobaczyć, co wymaga wyboru.
+4. Obejrzyj **podgląd**, uruchom i otwórz **weryfikację** (dotknij stanu na karcie synchronizacji, na przykład *Nieznalezione: 3*), aby zobaczyć, co wymaga wyboru.
 
 ## Warto wiedzieć
 
 - Trackhop łączy się z Amazon Music przez interfejs jego odtwarzacza internetowego, który nie jest oficjalny: dziś działa, a po zmianach w odtwarzaczu może wymagać aktualizacji.
 - Działa tylko na telefonie: [Trackhop Desktop](desktop) i [Docker](docker) nie logują się do Amazon Music.
 - Amazon Music nie podaje ISRC (kodu nagrania), więc liczą się głównie tytuł, wykonawca i długość. Niepewne dopasowanie może zostać dodane i widać je potem na ekranie weryfikacji.
-- Do Amazon Music trafiają też polubione utwory, zapisane albumy i obserwowani wykonawcy: zobacz [Spotify do Amazon Music](spotify-to-amazon-music) (po angielsku).
+- Do Amazon Music trafiają też polubione utwory, zapisane albumy i obserwowani wykonawcy: zobacz [Spotify do Amazon Music](przenies-spotify-do-amazon-music).
 
 [Pierwsze kroki](pierwsze-kroki) · [Rozwiązywanie problemów](rozwiazywanie-problemow) · [Wszystkie strony przewodnika](./)
 

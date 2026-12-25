@@ -26,14 +26,14 @@ Trackhop membawa playlist TIDAL, lagu favorit, album tersimpan, dan artis yang A
 1. **Hubungkan TIDAL** (*Accounts → Add connector → TIDAL*): aplikasi menampilkan setiap langkahnya.
 2. **Hubungkan Spotify**.
 3. *Syncs → New sync*: sumber *TIDAL* dan sebuah playlist, tujuan *Spotify* dan *Create a new playlist*. Untuk lagu favorit, pilih *Liked songs* di kedua sisi; album tersimpan dan artis yang diikuti masing-masing punya sinkronisasi sendiri.
-4. Buka **Preview**, jalankan, lalu ketuk **Review** untuk melihat apa yang tidak ada di Spotify.
+4. Buka **Preview** lalu jalankan sinkronisasinya. Untuk melihat apa yang tidak ada di Spotify, ketuk status di kartu sinkronisasi, misalnya *Not found: 3*; di Desktop dan Docker, kartunya punya tautan *Review*.
 
 **Banyak playlist sekaligus**: di aplikasi Android, *Tools → Transfer many playlists*. Di Desktop dan Docker, buka TIDAL di *Playlists*, centang playlist-nya, pilih Spotify di *Copy the ticked playlists to*, centang *Keep them in sync (daily)* jika ingin terus berlanjut, lalu tekan *Copy*: penyalinan langsung dimulai, tanpa pratinjau.
 
 ## Perlu diketahui
 
 - Dengan kunci Spotify Anda sendiri, lagu dicari dengan ISRC, kode rekaman yang diberikan TIDAL: jika Spotify punya rekaman itu, rekaman itulah yang ditemukan. Login tanpa kunci tidak bisa mencari dengan kode ini, jadi judul, artis, dan durasi yang menentukan.
-- Arah sebaliknya: [Spotify ke TIDAL](spotify-to-tidal) (dalam bahasa Inggris).
+- Arah sebaliknya: [Spotify ke TIDAL](pindah-spotify-ke-tidal).
 
 [Memulai](memulai) · [Pemecahan masalah](pemecahan-masalah) · [Semua halaman panduan](./)
 

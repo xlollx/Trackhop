@@ -23,14 +23,14 @@ Trackhop은 TIDAL의 플레이리스트, 좋아하는 곡, 저장한 앨범, 팔
 1. **TIDAL 연결**(*계정 → 커넥터 추가 → TIDAL*): 앱이 단계를 하나씩 보여 줍니다.
 2. **Spotify 연결**을 선택하세요.
 3. *동기화 → 새 동기화*: 원본은 *TIDAL*과 플레이리스트, 대상은 *Spotify*와 *새 플레이리스트 만들기*로 고릅니다. 좋아하는 곡은 양쪽 모두 *좋아요 표시한 곡*을 고르세요. 저장한 앨범과 팔로우한 아티스트는 각각 별도의 동기화입니다.
-4. **미리보기**를 열고 실행한 뒤, **검토**를 눌러 Spotify에 없는 것을 확인하세요.
+4. **미리보기**를 열고 실행하세요. Spotify에 없는 것은 동기화 카드의 상태(예: *찾지 못함: 3*)를 누르면 볼 수 있습니다. 영어로 표시되는 Desktop과 Docker에서는 카드의 *Review* 링크를 여세요.
 
 **여러 플레이리스트를 한 번에**: Android 앱에서는 *도구 → 여러 플레이리스트 전송*. Desktop과 Docker에서는 *Playlists*에서 TIDAL을 열고 플레이리스트를 선택한 뒤, *Copy the ticked playlists to*에서 Spotify를 고르고, 계속 동기화하려면 *Keep them in sync (daily)*도 선택한 다음 *Copy*를 누르세요. 복사는 미리보기 없이 바로 시작됩니다.
 
 ## 알아 두면 좋은 점
 
 - 내 Spotify 키가 있으면 TIDAL이 제공하는 녹음 코드인 ISRC로 곡을 찾습니다. 같은 녹음이 Spotify에 있으면 바로 그 곡이 나옵니다. 키 없는 로그인은 이 코드로 검색할 수 없어 제목, 아티스트, 길이로 판단합니다.
-- 반대 방향: [Spotify에서 TIDAL로](spotify-to-tidal)(영어).
+- 반대 방향: [Spotify에서 TIDAL로](spotify-tidal-ko).
 
 [시작하기](getting-started-ko) · [문제 해결](troubleshooting-ko) · [모든 가이드 페이지](./)
 

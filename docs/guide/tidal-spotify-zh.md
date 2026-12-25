@@ -24,14 +24,14 @@ Trackhop 可以把你在 TIDAL 的歌单、喜欢的歌曲、收藏的专辑和�
 1. **连接 TIDAL**（*账号 → 添加连接器 → TIDAL*）：应用会显示每一步。
 2. **连接 Spotify**。
 3. *同步 → 新建同步*：来源选择 *TIDAL* 和一个歌单，目标选择 *Spotify* 和*新建歌单*。喜欢的歌曲请在两边都选*喜欢的歌曲*；收藏的专辑和关注的艺人各有自己的同步。
-4. 打开**预览**并运行，然后点**检查**，查看 Spotify 没有的内容。
+4. 打开**预览**并运行。要查看 Spotify 没有的内容，请点同步卡片上的状态，例如 *未找到：3*；Desktop 和 Docker 是英文界面，请打开卡片上的 *Review* 链接。
 
 **一次迁移多个歌单**：在 Android 应用中用*工具 → 批量转移歌单*。在 Desktop 和 Docker 上，请在 *Playlists* 中打开 TIDAL，勾选歌单，在 *Copy the ticked playlists to* 中选择 Spotify；如果希望之后继续同步，请勾选 *Keep them in sync (daily)*；然后点击 *Copy*：复制会立即开始，没有预览。
 
 ## 需要了解的事项
 
 - 使用自己的 Spotify 密钥时，会按 TIDAL 提供的 ISRC（录音编码）搜索：只要 Spotify 有同一录音，就能准确找到。无密钥登录无法按这个编码搜索，因此以歌名、艺人和时长为准。
-- 反方向：[从 Spotify 到 TIDAL](spotify-to-tidal)（英文）。
+- 反方向：[从 Spotify 到 TIDAL](spotify-tidal-zh)。
 
 [入门指南](getting-started-zh) · [故障排除](troubleshooting-zh) · [全部指南](./)
 

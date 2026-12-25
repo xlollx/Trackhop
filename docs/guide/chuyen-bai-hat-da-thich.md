@@ -13,15 +13,15 @@ Bài hát đã thích thường là "danh sách phát" dài nhất của mỗi n
 
 1. Kết nối cả hai dịch vụ (*Accounts → Add connector*).
 2. *Syncs → New sync*: chọn nguồn là **Liked songs** (hoặc *Saved albums*, *Followed artists*); chọn đích là **Liked songs** của dịch vụ kia, hoặc một danh sách phát mới nếu bạn muốn.
-3. Xem **bản xem trước**, chạy đồng bộ, rồi xem phần **review**.
+3. Xem **bản xem trước**, chạy đồng bộ, rồi mở **review** (chạm vào trạng thái trên thẻ đồng bộ, ví dụ *Not found: 3*, hoặc liên kết *Review* trên Desktop và Docker).
 
 ## Những điều cần biết
 
 - Hàng nghìn bài hát cũng không sao: việc tìm kiếm chạy nền và ứng dụng hiện tiến độ; phần review liệt kê những bài không tìm thấy.
 - Trên YouTube Music, danh sách bài đã thích có thể chứa cả video: chúng được đọc theo dạng "nghệ sĩ - tên bài".
-- Trên Amazon Music (từ 2.4.6), hãy chọn đích là danh sách có hình trái tim: bài hát đã thích nằm ở đó ([Từ Spotify sang Amazon Music, từng bước](spotify-to-amazon-music), bằng tiếng Anh).
-- Trên TIDAL, chúng vào bộ sưu tập của bạn, cả album và nghệ sĩ ([Từ Spotify sang TIDAL](spotify-to-tidal), bằng tiếng Anh).
+- Trên Amazon Music (từ 2.4.6), hãy chọn đích là danh sách có hình trái tim: bài hát đã thích nằm ở đó ([Từ Spotify sang Amazon Music, từng bước](chuyen-spotify-sang-amazon-music)).
+- Trên TIDAL, chúng vào bộ sưu tập của bạn, cả album và nghệ sĩ ([Từ Spotify sang TIDAL](chuyen-spotify-sang-tidal)).
 - Trên máy chủ của riêng bạn, chúng trở thành dấu sao trong Navidrome, mục yêu thích trong Jellyfin và năm sao trong Plex ([Spotify trên máy chủ của bạn](spotify-to-navidrome-jellyfin), bằng tiếng Anh).
-- Album đã lưu và nghệ sĩ theo dõi là những đồng bộ riêng, ở các dịch vụ có hỗ trợ (trừ số ít tài khoản Amazon Music vẫn dùng trình phát cũ).
+- Album đã lưu và nghệ sĩ theo dõi là những đồng bộ riêng, ở các dịch vụ có hỗ trợ (trừ số ít tài khoản Amazon Music vẫn dùng trình phát cũ). Trên Deezer, chúng chỉ hoạt động qua API chính thức của dịch vụ này.
 
 [Giữ các danh sách phát luôn đồng bộ](dong-bo-danh-sach-phat) · [Bắt đầu](bat-dau) · [Tất cả trang hướng dẫn](./)

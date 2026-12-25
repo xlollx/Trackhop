@@ -20,14 +20,14 @@ Amazon Music には、ほかのアプリがプレイリストを読むための�
 1. **Amazon Music を接続**（*アカウント → コネクタを追加 → Amazon Music*）し、Amazon のページでログインします。
 2. **Spotify を接続**します。
 3. *同期 → 新しい同期*：同期元に *Amazon Music* とプレイリスト、同期先に *Spotify* と*新しいプレイリストを作成*を選びます（逆も可能）。まとめて移行するには*ツール → 複数のプレイリストを転送*。
-4. **プレビュー**を見て実行し、選択が必要な曲を**確認**画面で確かめます。
+4. **プレビュー**を見て実行し、選択が必要な曲を**確認**画面（同期カードの状態表示、たとえば *見つからず：3* をタップ）で確かめます。
 
 ## 知っておくと便利なこと
 
 - Trackhop は Amazon Music にウェブプレーヤーの仕組みで接続します。公式のものではありません。今は動作しますが、Amazon がプレーヤーを変更すると更新が必要になることがあります。
 - スマートフォンでのみ使えます。[Trackhop Desktop](desktop) と [Docker](docker) は Amazon Music にログインしません。
 - Amazon Music は ISRC（録音のコード）を提供しないため、主に曲名、アーティスト、長さで照合します。不確かな一致が追加されることもあり、その曲はあとで確認画面に表示されます。
-- Amazon Music へは、お気に入りの曲、保存したアルバム、フォロー中のアーティストも移せます：[Spotify から Amazon Music へ](spotify-to-amazon-music)（英語）。
+- Amazon Music へは、お気に入りの曲、保存したアルバム、フォロー中のアーティストも移せます：[Spotify から Amazon Music へ](spotify-amazon-music-ja)。
 
 [はじめに](getting-started-ja) · [トラブルシューティング](troubleshooting-ja) · [ガイド一覧](./)
 

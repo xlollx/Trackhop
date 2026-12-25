@@ -26,14 +26,14 @@ Trackhop đưa danh sách phát TIDAL, bài hát yêu thích, album đã lưu v�
 1. **Kết nối TIDAL** (*Accounts → Add connector → TIDAL*): ứng dụng hướng dẫn từng bước.
 2. **Kết nối Spotify**.
 3. *Syncs → New sync*: nguồn là *TIDAL* và một danh sách phát, đích là *Spotify* và *Create a new playlist*. Với bài hát yêu thích, hãy chọn *Liked songs* ở cả hai bên; album đã lưu và nghệ sĩ theo dõi mỗi loại có đồng bộ riêng.
-4. Mở **Preview**, chạy đồng bộ, rồi chạm **Review** để xem những gì Spotify không có.
+4. Mở **Preview** rồi chạy đồng bộ. Để xem những gì Spotify không có, chạm vào trạng thái trên thẻ đồng bộ, ví dụ *Not found: 3*; trên Desktop và Docker, thẻ có liên kết *Review*.
 
 **Nhiều danh sách phát cùng lúc**: trong ứng dụng Android, *Tools → Transfer many playlists*. Trên Desktop và Docker, mở TIDAL trong *Playlists*, đánh dấu các danh sách phát, chọn Spotify ở *Copy the ticked playlists to*, đánh dấu *Keep them in sync (daily)* nếu bạn muốn tiếp tục đồng bộ, rồi nhấn *Copy*: việc sao chép bắt đầu ngay, không có bản xem trước.
 
 ## Những điều cần biết
 
 - Với khóa Spotify của riêng bạn, bài hát được tìm theo ISRC, mã của bản thu mà TIDAL cung cấp: nếu Spotify có đúng bản thu đó, nó sẽ được tìm thấy. Cách đăng nhập không cần khóa không tìm được theo mã này, nên tên bài, nghệ sĩ và thời lượng sẽ quyết định.
-- Chiều ngược lại: [Từ Spotify sang TIDAL](spotify-to-tidal) (bằng tiếng Anh).
+- Chiều ngược lại: [Từ Spotify sang TIDAL](chuyen-spotify-sang-tidal).
 
 [Bắt đầu](bat-dau) · [Khắc phục sự cố](khac-phuc-su-co) · [Tất cả trang hướng dẫn](./)
 

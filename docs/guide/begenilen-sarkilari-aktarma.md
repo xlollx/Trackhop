@@ -13,15 +13,15 @@ Beğenilen şarkılar çoğu zaman bir kişinin en uzun "çalma listesidir" ve a
 
 1. İki servisi de bağlayın (*Hesaplar → Bağlayıcı ekle*).
 2. *Senkronizasyonlar → Yeni senkronizasyon*: kaynak olarak **Beğenilen şarkılar**'ı (veya *Kaydedilen albümler*, *Takip edilen sanatçılar*) seçin; hedef olarak diğer servisin **Beğenilen şarkılar**'ını ya da isterseniz yeni bir listeyi seçin.
-3. **Önizlemeye** bakın, çalıştırın ve sonra **İncele**'ye dokunun.
+3. **Önizlemeye** bakın, çalıştırın ve **gözden geçirme** ekranını açın (senkronizasyon kartındaki duruma dokunun, örneğin *Bulunamadı: 3*; Desktop ve Docker'da *Review* bağlantısına).
 
 ## Bilmenizde fayda var
 
 - Binlerce şarkı sorun değil: arama arka planda sürer, uygulama ilerlemeyi gösterir; gözden geçirme ekranı bulunamayanları listeler.
 - YouTube Music'te beğenilenler arasında videolar da olabilir: "sanatçı - ad" olarak okunurlar.
-- Amazon Music'te (2.4.6'dan beri) hedef olarak kalpli listeyi seçin: beğenilen şarkılar oradadır ([Spotify'dan Amazon Music'e, adım adım](spotify-to-amazon-music), İngilizce).
-- TIDAL'da koleksiyonunuza giderler, albümler ve sanatçılar da ([Spotify'dan TIDAL'a](spotify-to-tidal), İngilizce).
+- Amazon Music'te (2.4.6'dan beri) hedef olarak kalpli listeyi seçin: beğenilen şarkılar oradadır ([Spotify'dan Amazon Music'e, adım adım](spotify-amazon-music-aktarma)).
+- TIDAL'da koleksiyonunuza giderler, albümler ve sanatçılar da ([Spotify'dan TIDAL'a](spotify-tidal-aktarma)).
 - Kendi sunucunuzda Navidrome'da yıldız, Jellyfin'de favori, Plex'te beş yıldız olurlar ([Spotify kendi sunucunuzda](spotify-to-navidrome-jellyfin), İngilizce).
-- Kayıtlı albümler ve takip edilen sanatçılar, bunları destekleyen servislerde ayrı senkronizasyonlardır (hâlâ eski oynatıcıyı kullanan az sayıdaki Amazon Music hesabında yoktur).
+- Kayıtlı albümler ve takip edilen sanatçılar, bunları destekleyen servislerde ayrı senkronizasyonlardır (hâlâ eski oynatıcıyı kullanan az sayıdaki Amazon Music hesabında yoktur). Deezer'da yalnızca resmî API'siyle çalışırlar.
 
 [Listeleri senkronize tutma](calma-listesi-senkronizasyonu) · [Başlarken](baslarken) · [Tüm rehber sayfaları](./)

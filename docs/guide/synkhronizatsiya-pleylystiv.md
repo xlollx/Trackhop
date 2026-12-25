@@ -24,9 +24,10 @@ i18n: sync-playlists
 
 - [Зі Spotify до YouTube Music](perenesennya-spotify-v-youtube-music) · [З YouTube Music до Spotify](perenesennya-youtube-music-v-spotify)
 - [Зі Spotify до Apple Music](perenesennya-spotify-v-apple-music) · [З Apple Music до Spotify](perenesennya-apple-music-v-spotify)
+- [Spotify і TIDAL](perenesennya-spotify-v-tidal) · [Spotify і Amazon Music](perenesennya-spotify-v-amazon-music)
 - [З Deezer до Spotify](perenesennya-deezer-v-spotify) · [З TIDAL до Spotify](perenesennya-tidal-v-spotify) · [З Amazon Music до Spotify](perenesennya-amazon-music-v-spotify)
 - [Перенесення вподобаних пісень](perenesennya-vpodobanykh-pisen)
-- Англійською: [Spotify і TIDAL](spotify-to-tidal) · [Spotify і Amazon Music](spotify-to-amazon-music) · [Spotify і Qobuz](spotify-qobuz) · [Apple Music і YouTube Music](apple-music-to-youtube-music) · [Spotify і ваш Navidrome, Jellyfin або Plex](spotify-to-navidrome-jellyfin)
+- Англійською: [Spotify і Qobuz](spotify-qobuz) · [Apple Music і YouTube Music](apple-music-to-youtube-music) · [Spotify і ваш Navidrome, Jellyfin або Plex](spotify-to-navidrome-jellyfin)
 
 Скільки це коштує (нічого) і що потрібно: [безплатна синхронізація плейлистів](bezkoshtovna-synkhronizatsiya-pleylystiv). Щось не так? [Усунення несправностей](usunennya-nespravnostey).
 

@@ -23,11 +23,15 @@ Free and open source, no Trackhop account, no limit on the number of tracks.
 
 1. **Connect Deezer** (*Accounts → Add connector → Deezer*) and sign in on Deezer's page. Trackhop has no Deezer app of its own, so the official Deezer sign-in is not offered to new users (*Why is there no Deezer?* in the app explains); this one is in the GitHub, F-Droid, Desktop and Docker versions, and in the store versions with the [Trackhop Bridge](google-play-version).
 2. **Connect Spotify**.
-3. *Syncs → New sync*: source *Deezer* and a playlist (or *Liked songs*, your favourite tracks), target *Spotify* and
-   *create a new playlist*. For many playlists at once: *Tools → Transfer many playlists*.
-   That is in the Android app; on Desktop and Docker, open the service in *Playlists*, tick the playlists, choose where to copy them
-   and press *Copy*.
-4. **Preview**, run, and check the **review** for the tracks that need a choice.
+3. *Syncs → New sync*: source *Deezer* and a playlist, target *Spotify* and *Create a new playlist*. For your
+   liked songs, choose *Liked songs* on both sides. Saved albums and followed artists come only through Deezer's
+   official API (see below), not with this sign-in.
+4. Open the **preview** and run. For what Spotify does not carry, tap the status on the sync's card, such as
+   *Not found: 3*; on Desktop and Docker the card has a *Review* link.
+
+**Many playlists at once**: in the Android app, *Tools → Transfer many playlists*. On Desktop and Docker, open Deezer in *Playlists*,
+tick the playlists, choose Spotify in *Copy the ticked playlists to*, tick *Keep them in sync (daily)* if you want it to go on, and
+press *Copy*: the copy starts at once, without a preview.
 
 ## Good to know
 
