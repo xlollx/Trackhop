@@ -32,6 +32,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToString
 import androidx.test.platform.app.InstrumentationRegistry
@@ -66,7 +67,7 @@ abstract class FlowTest {
     protected val app: Context = instr.targetContext.applicationContext
     protected val store: Store get() = Store.get(app)
 
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(compose).around(FailureAndCleanup())
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(compose).around(DrawnAsInTheApp()).around(FailureAndCleanup())
 
     /** Hosts the app tried to reach during the test: always refused, logged at the end. */
     protected val attemptedHosts: MutableSet<String> = Collections.synchronizedSet(LinkedHashSet())
@@ -144,17 +145,17 @@ abstract class FlowTest {
     protected fun shareIntent(text: String): Intent = mainIntent().setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
 
     /**
-     * [launch] draws the screen as in the app ([launchAsInTheApp]): on in the flows that open "Which service?",
-     * whose services are read off the main thread ("Search 0 services" stayed on screen once), and in those of
-     * the multi syncs, saved on a worker's thread and changed by the tests with their pages open. Not for a flow
-     * that drags or holds a finger down: those gestures count on the Compose rule's own clock.
+     * Every activity of the test is drawn as in the app ([launchAsInTheApp]), from its start to its end, those that
+     * Android makes anew by itself too (a language chosen on a page). On in the flows that open "Which service?",
+     * whose services are read off the main thread ("Search 0 services" stayed on screen once), in those of the multi
+     * syncs, saved on a worker's thread and changed by the tests with their pages open, and in those that write and
+     * read files. Not for a flow that drags: that gesture counts on the Compose rule's own clock. A finger held down
+     * goes through [holdUntil], which works either way.
      */
     protected open val drawnAsInTheApp: Boolean = false
 
     /** Starts [intent] and waits for a new MainActivity to be resumed and drawn. */
-    protected fun launch(intent: Intent = mainIntent()): MainActivity = if (drawnAsInTheApp) launchAsInTheApp(intent) else launchNow(intent)
-
-    private fun launchNow(intent: Intent): MainActivity {
+    protected fun launch(intent: Intent = mainIntent()): MainActivity {
         store.updateSettings { it.copy(appOpens = 0) }
         val before = resumed()
         val t0 = System.currentTimeMillis()
@@ -170,14 +171,22 @@ abstract class FlowTest {
      * [launch], with the screen drawn as in the app: what collects the state runs on the main thread, whoever
      * changed it. The Compose rule's own way resumes it on the thread that made the change (a sync's worker, the
      * test), and now and then the screen missed one until the next (4 of 432 made off the main thread, none of
-     * 216 on it; drawn as in the app, none of 648): for the tests of what appears while a screen is open.
+     * 216 on it; drawn as in the app, none of 648), or was drawn on that thread, which cannot open a dialog ("Can't
+     * create handler inside thread DefaultDispatcher-worker-5"): for the tests of what appears while a screen is open.
      */
-    protected fun launchAsInTheApp(intent: Intent): MainActivity = asInTheApp { launchNow(intent) }
+    protected fun launchAsInTheApp(intent: Intent): MainActivity = asInTheApp { launch(intent) }
 
     /** The activities that come up in [block] are drawn as in the app ([launchAsInTheApp]). */
     @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
     private fun <T> asInTheApp(block: () -> T): T =
         androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { block() }
+
+    /** [drawnAsInTheApp], for the whole test: inside the Compose rule, which sets its own way first. */
+    private inner class DrawnAsInTheApp : TestRule {
+        override fun apply(base: Statement, description: Description): Statement = object : Statement() {
+            override fun evaluate() = if (drawnAsInTheApp) asInTheApp { base.evaluate() } else base.evaluate()
+        }
+    }
 
     protected fun waitForNewMain(before: Activity?, ms: Long = 30_000): MainActivity {
         val end = System.currentTimeMillis() + ms
@@ -197,10 +206,8 @@ abstract class FlowTest {
 
     protected fun main(): MainActivity = resumed() as? MainActivity ?: throw AssertionError("MainActivity is not on screen")
 
-    /** What Android does to an app left in the background: the activity made anew from its saved state, and drawn as [launch] drew it. */
-    protected fun remade() = if (drawnAsInTheApp) asInTheApp { remadeNow() } else remadeNow()
-
-    private fun remadeNow() {
+    /** What Android does to an app left in the background: the activity made anew from its saved state, and drawn as [drawnAsInTheApp] says. */
+    protected fun remade() {
         val before = main()
         instr.runOnMainSync { before.recreate() }
         val end = System.currentTimeMillis() + 15_000
@@ -431,6 +438,17 @@ abstract class FlowTest {
 
     /** Discover is open: Hopback, on top, is a wordmark (a picture that says its name), not a text. */
     protected fun waitDiscover() = waitNode("Hopback on Discover", hasContentDescription(s(com.xlollx.songport.R.string.hopback_name)))
+
+    /**
+     * Holds a finger on [n] until [done], as a person does, then lifts it. longClick() counts on the Compose rule's
+     * clock: in a screen drawn as in the app no time passes in it, and it is a tap.
+     */
+    protected fun holdUntil(n: SemanticsNodeInteraction, what: String, done: () -> Boolean) {
+        n.performTouchInput { down(center) }
+        waitFor(what, condition = done)
+        n.performTouchInput { up() }
+        compose.waitForIdle()
+    }
 
     /** "Which service?" is open and its services have come (it opens with its title alone while they are read). */
     protected fun waitChooser() {
