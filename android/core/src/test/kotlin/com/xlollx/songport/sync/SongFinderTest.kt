@@ -295,21 +295,65 @@ class SongFinderTest {
 
     // ------------------------------------------------------------------ large libraries
 
+    /** Playlists of songs made up of a few words; one song in fifty has a word near "river", another one near "number". */
+    private fun library(lists: Int, songs: Int): ContractEnv {
+        val e = ContractEnv()
+        connected(e, one, two)
+        fun near(n: Int, word: String) = if (n % 50 == 0) " " + word.replace('*', 'a' + n / 50 % 24) else ""
+        for (l in 0 until lists) SongFinder.note(e, if (l % 2 == 0) "one" else "two", "p$l", "Playlist $l", (0 until songs).map {
+            val n = (l * 7_919 + it * 61) % 60_000 + 1
+            Track(id = "id$n", title = "Song of ${WORDS[n % WORDS.size]} number $n", artists = listOf("Band ${WORDS[n % 7]} ${n % 900}"), album = "Album ${n % 3_000}${near(n, "riv*r")}${near(n + 7, "numb*r")}", durationMs = 200_000, isrc = "ITAAA%07d".format(n))
+        }, true, now)
+        return e
+    }
+
+    private val asked = listOf("one song" to "river number 4321", "common words" to "song band", "a letter wrong" to "rivwr number 4321", "two wrong" to "riv1r numb1r 4321", "nothing" to "qwertyuiop")
+
     /**
-     * 200 playlists of 1,000 songs. Told in milliseconds, for the report; here only that it is far from the second a
-     * phone has: the phone's own measure is SongFinderSpeedTest, on a device.
+     * 200 playlists of 1,000 songs: how many times a search goes through them, counted and not timed. As typed once, and
+     * once more for a letter wrong, however many of the library's words are near it (some twenty here); the lines that
+     * have the longest word are looked at again for each word. The phone's own time is in SongFinderSpeedTest's log.
      */
-    @Test fun aLargeLibraryAnswersAtOnce() {
-        val pool = (1..60_000).map { Track(id = "id$it", title = "Song of ${WORDS[it % WORDS.size]} number $it", artists = listOf("Band ${WORDS[it % 7]} ${it % 900}"), album = "Album ${it % 3_000}", durationMs = 200_000, isrc = "ITAAA%07d".format(it)) }
-        val t0 = System.nanoTime()
-        for (l in 0 until 200) SongFinder.note(env, if (l % 2 == 0) "one" else "two", "p$l", "Playlist $l", (0 until 1_000).map { pool[(l * 7_919 + it * 61) % pool.size] }, true, now)
-        val t1 = System.nanoTime()
-        fun ms(f: () -> Unit): Long { val s = System.nanoTime(); f(); return (System.nanoTime() - s) / 1_000_000 }
-        val times = listOf("one song" to "river number 4321", "common words" to "song band", "a letter wrong" to "rivwr number 4321", "nothing" to "qwertyuiop").map { (what, q) -> what to ms { search(q) } }
-        val size = SongFinder.dir(env).listFiles()!!.sumOf { it.length() }
-        println("SongFinder: 200 x 1,000 songs: written in ${(t1 - t0) / 1_000_000} ms, ${size / 1024 / 1024} MB; searches: " + times.joinToString { "${it.first} ${it.second} ms" })
-        assertEquals(200, search("river number 4321").lists)
-        assertTrue("$times", times.all { it.second < 1_000 })
+    @Test fun aLargeLibraryIsGoneThroughOnceOrTwice() {
+        val e = library(200, 1_000)
+        val size = SongFinder.dir(e).listFiles()!!.sumOf { SongFile.head(it)!!.words.toLong() }
+        val times = asked.associate { (what, q) ->
+            val before = SongFile.looked.get(); val t = System.nanoTime()
+            val a = SongFinder.search(e, q, now)
+            println("SongFinder: 200 x 1,000 songs, $what: ${a.songs.size} songs in ${(System.nanoTime() - t) / 1_000_000} ms")
+            assertEquals(200, a.lists)
+            what to (SongFile.looked.get() - before).toDouble() / size
+        }
+        println("SongFinder: the library gone through so many times: $times")
+        assertTrue("$times", times.getValue("nothing") <= 2 && times.values.all { it <= 5 })
+    }
+
+    /**
+     * Eight times the playlists, or playlists eight times as long, are some eight times the work, and sixty-four where a
+     * search goes through them all again for each. The processor's time of this thread alone, the least of several goes:
+     * another program can only add to it, so a busy machine is asked again and a search gone wrong never passes.
+     */
+    @Test fun theWorkGrowsWithTheLibraryAndNoFaster() {
+        val cpu = java.lang.management.ManagementFactory.getThreadMXBean()
+        val large = library(200, 1_000)
+        for ((what, small) in listOf("playlists" to library(25, 1_000), "songs in each" to library(200, 125))) for ((which, q) in asked) {
+            fun time(e: ContractEnv): Long { val s = cpu.currentThreadCpuTime; repeat(3) { SongFinder.search(e, q, now) }; return cpu.currentThreadCpuTime - s }
+            var few = Long.MAX_VALUE; var many = Long.MAX_VALUE; var goes = 0
+            do { few = minOf(few, time(small)); many = minOf(many, time(large)) } while (++goes < 15 && (goes < 3 || many > 24 * few))
+            println("SongFinder: 8 times the $what, $which: ${"%.1f".format(many.toDouble() / few)} times the work ($goes goes)")
+            assertTrue("8 times the $what, $which: $few ns, then $many", many <= 24 * few)
+        }
+    }
+
+    /** Every song with a word near the one typed, not those of the first twenty words found. */
+    @Test fun howeverManyWordsAreNearAllTheirSongsAreFound() {
+        note(one, "p", *('a'..'z').filter { it != 'x' }.map { t("$it", "Riv${it}r Song", "Band $it") }.toTypedArray())
+        assertEquals(25, search("rivxr song").songs.size)
+        // Of three long words one may be wrong; of two, both.
+        note(one, "q", t("1", "Yellow Morning Letters", "Someone"))
+        assertEquals("1", search("yelow morning letters").songs.single().track.id)
+        assertTrue(search("yelow mornimg letters").songs.isEmpty())
+        assertEquals("1", search("yelow mornimg").songs.single().track.id)
     }
 
     private companion object { val WORDS = listOf("river", "night", "summer", "heart", "city", "rain", "fire", "ocean", "train", "winter", "light", "dream") }
