@@ -184,8 +184,9 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   knows it could not read (`leftOut`), and a member that holds songs back (`PairState.held`).
 - **Count and listing that disagree** (2.6.0, `SyncEngine.readAgain`): in a pair that follows removals and in a multi sync,
   either side is read once more in the same run, inside `FreshRead`, by any difference that the connector does not
-  explain (`leftOut`, `unlisted`, the likes skipped). Whatever is decided is decided on that reading. A playlist with a gap
-  for good is so read twice on every run.
+  explain (`leftOut`, `unlisted`, the likes skipped). Whatever is decided is decided on that reading. A gap that
+  is still there at the second reading is remembered (`known_gaps`, by playlist) and not looked at again until it changes.
+  The target of a sync with `TargetSongs` is read again only when a song of the source would be added by what is listed.
 - **The target of a sync from one playlist to another** (2.6.0, `TargetSongs`, by job): the same question the other way round,
   as what is not listed would be added a second time. Known songs are those its runs listed or added there, and at first the
   time machine's newest version. `HiddenSongs` marks the missing ones. One waits as long as the

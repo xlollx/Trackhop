@@ -94,8 +94,8 @@ private fun decode(s: String): NwayEdit.Item? = s.split(FS).takeIf { it.size >= 
     NwayEdit.Item(f[0], f[1].ifEmpty { null }, f[2], f[3].toIntOrNull() ?: -1, runCatching { NwayEdit.Mode.valueOf(f[4]) }.getOrDefault(NwayEdit.Mode.KEEP), f[5].ifEmpty { null }, f.getOrNull(6)?.toBooleanStrictOrNull())
 }
 
-/** This draft without whose its playlists are: a fact found out, not a change of the user's. */
-private fun NwayEdit.Draft.unasked() = copy(source = source?.copy(owned = null), targets = targets.map { it.copy(owned = null) })
+/** This draft without what is no change of the user's: whose its playlists are, found out meanwhile, and that the source is only read, which the group knows and the form does not. */
+private fun NwayEdit.Draft.unasked() = copy(copyOnly = false, source = source?.copy(owned = null), targets = targets.map { it.copy(owned = null) })
 
 private val ItemsSaver = listSaver<List<NwayEdit.Item>, String>(save = { it.map(::encode) }, restore = { it.mapNotNull(::decode) })
 
@@ -181,7 +181,7 @@ fun NwayEditorScreen(
     // Only what was touched is written: a group opened and saved as it is stays the very same.
     val timingTouched = card == null || timed(card).let { Schedules.specOf(it) != Schedules.specOf(card) || it.scheduleId != card.scheduleId || it.wifiOnly != card.wifiOnly }
     val lookTouched = card == null || (card.label ?: card.color) != color || card.tags != tagDraft.all
-    val changed = if (opened == null) items.isNotEmpty() || name.isNotBlank() || kinds?.unsaved == true else draft.unasked() != opened.second || timingTouched || lookTouched
+    val changed = if (opened == null) items.isNotEmpty() || name.isNotBlank() || kinds?.unsaved == true else draft.unasked() != opened.second.unasked() || timingTouched || lookTouched
 
     // Whose a playlist of a saved sync is, asked as soon as it is given a place that depends on it: said here, not after Save.
     androidx.compose.runtime.LaunchedEffect(items, equal, picking == NwayOpen.START) {

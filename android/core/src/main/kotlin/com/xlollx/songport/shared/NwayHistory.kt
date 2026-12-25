@@ -1,6 +1,7 @@
 package com.xlollx.songport.shared
 
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.model.KeptOutSong
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
 
@@ -91,6 +92,7 @@ object NwayHistory {
         val heldWhy: List<String> get() = both.flatMap { it.heldWhy }.distinct()
         /** Songs left out because the person ignored them before, here or on another playlist of the group. */
         val keptOut: Int get() = down?.ignored ?: 0
+        val keptOutSongs: List<KeptOutSong> get() = down?.keptOut.orEmpty()
         /** What else the run had to say here, whatever it is. */
         val notes: List<String> get() = both.flatMap { it.notes }.distinct() - heldWhy.toSet()
         /** The one that failed, if one did (no internet only when nothing else went wrong). */

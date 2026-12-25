@@ -127,7 +127,18 @@ class AddedAgainTest {
         val whole = reads()
         b.lists.getValue("mix") += song(b, 7)
         b.late += song(b, 7).id
-        // Its two syncs, each once.
-        assertEquals(whole + 2, reads())
+        assertEquals("once, for its two syncs", whole + 1, reads())
+        // Off by as many at the second reading too: that is how the playlist is, and it costs nothing more.
+        repeat(5) { assertEquals(whole, reads()) }
+        // By another number, something has changed.
+        b.lists.getValue("mix") += song(b, 30)
+        b.late += song(b, 30).id
+        assertEquals(whole + 1, reads()); assertEquals(whole, reads())
+        // Whole again, and then short again: not known any more.
+        b.late.clear()
+        repeat(2) { assertEquals(whole, reads()) }
+        assertEquals((1..23).toList() + 30, hub())
+        b.late += song(b, 7).id
+        assertEquals(whole + 1, reads())
     }
 }

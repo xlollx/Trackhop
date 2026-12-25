@@ -325,13 +325,13 @@ private suspend fun firstRunOf(env: Env, members: List<NwayDraft>): FirstRun? = 
         }.toMap()
         val group = ArrayList<Track>()
         members.forEachIndexed { i, m ->
-            if (m.main) { val have = Matcher.TrackIndex(group.toList()); group += read[i].orEmpty().filter { have.best(it) == null } }
+            if (m.main) { val have = Matcher.TrackIndex(group.toList()); group += read[i].orEmpty().filter { have.either(it) == null } }
         }
         val all = Matcher.TrackIndex(group)
         FirstRun(
             group.size,
-            members.indices.filter { members[it].main }.associateWith { i -> Matcher.TrackIndex(read[i].orEmpty()).let { own -> group.count { own.best(it) == null } } },
-            members.indices.filter { !members[it].main && read[it] != null }.associateWith { i -> read[i].orEmpty().count { all.best(it) == null } },
+            members.indices.filter { members[it].main }.associateWith { i -> Matcher.TrackIndex(read[i].orEmpty()).let { own -> group.count { own.either(it) == null } } },
+            members.indices.filter { !members[it].main && read[it] != null }.associateWith { i -> read[i].orEmpty().count { all.either(it) == null } },
         )
     }.getOrNull()
 }
@@ -532,6 +532,8 @@ fun NwayGroupScreen(
     // The runs as the history keeps them, and the sheets that open them: a service's (by its sync), a whole run's (by its first report).
     val history = remember(data.reports, members) { NwayHistory.batches(data.reports, members) }
     var lastOf by rememberSaveable { mutableStateOf<String?>(null) }
+    // Opened from "songs kept out": their list first.
+    var lastKept by rememberSaveable { mutableStateOf(false) }
     var runOpen by rememberSaveable { mutableStateOf<String?>(null) }
     /** A change to the group's syncs, then their schedules brought in line (those gone are cancelled). */
     fun change(block: suspend () -> List<String>) {
@@ -705,7 +707,7 @@ fun NwayGroupScreen(
                     GroupNeed(m, what, false, emptyList(), stringResource(R.string.review_open), Modifier.testTag(groupNeedTag("review", provider))) { onReview(rep.id) }
                 } }
                 NwayHistory.keptOutNow(NwayHistory.parts(history, m, 2)).takeIf { it > 0 }?.let { n -> needs += {
-                    GroupNeed(m, keptOutWords(n), false, emptyList(), stringResource(R.string.show_details), Modifier.testTag(groupNeedTag("kept-out", provider))) { lastOf = m.down.id }
+                    GroupNeed(m, keptOutWords(n), false, emptyList(), stringResource(R.string.show_details), Modifier.testTag(groupNeedTag("kept-out", provider))) { lastKept = true; lastOf = m.down.id }
                 } }
             }
             if (needs.isNotEmpty()) PrefSection(stringResource(R.string.nway_needs_you), accent = JobColor.ORANGE) { needs.forEach { it() } }
@@ -739,7 +741,7 @@ fun NwayGroupScreen(
             }
         }
     }
-    members.firstOrNull { it.down.id == lastOf }?.let { m -> remember(history, m) { NwayHistory.parts(history, m) }.takeIf { it.isNotEmpty() }?.let { NwayLastSheet(m, it) { lastOf = null } } }
+    members.firstOrNull { it.down.id == lastOf }?.let { m -> remember(history, m) { NwayHistory.parts(history, m) }.takeIf { it.isNotEmpty() }?.let { NwayLastSheet(m, it, keptOutFirst = lastKept) { lastOf = null; lastKept = false } } }
     history.firstOrNull { b -> b.any { it.id == runOpen } }?.let { b -> GroupRunSheet(b, ordered) { runOpen = null } }
     // One service's run, live, as a sync's card shows its own.
     members.flatMap { listOfNotNull(it.up, it.down) }.firstOrNull { it.id == live }?.let { j -> LiveSheet(j, onReview) { live = null } }
