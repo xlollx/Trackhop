@@ -154,7 +154,8 @@ object MatchRules {
     internal fun sameTitle(s: Norm, c: Norm): Boolean = when {
         s.title.isEmpty() || c.title.isEmpty() -> false
         s.title == c.title -> true
-        else -> Matcher.titleSimilarity(s.track.title, c.track.title) >= 1.0 || sameButForAnd(words(s.title), words(c.title))
+        // On the names as [Norm] keeps them: this is asked of every two songs of an album.
+        else -> Matcher.spacedSame(s.title, c.title) || sameButForAnd(words(s.title), words(c.title))
     }
 
     /** The same title by the same artist once the versions they name are left out: what the review lists before every other title. */
@@ -235,7 +236,7 @@ object MatchRules {
         val a = s.album; val b = c.album
         if (s.track.album.isBlank() || c.track.album.isBlank() || a.isEmpty() || b.isEmpty()) return false
         // A live album is not the studio one it is named after, whatever is left of the name.
-        if (Matcher.albumIsLive(s.track.album) != Matcher.albumIsLive(c.track.album)) return false
+        if (s.liveAlbum != c.liveAlbum) return false
         val (short, long) = if (a.length <= b.length) a to b else b to a
         if (a != b && !(short.contains(' ') && long.startsWith("$short "))) return false
         return !COLLECTION.containsMatchIn(a) && !COLLECTION.containsMatchIn(b) && a != s.title && b != c.title
@@ -352,7 +353,7 @@ object MatchRules {
         val check = policy.reviewThreshold - 0.01
         val refuse = policy.acceptThreshold - 0.01
         // An index scores a list's every song against another's: most pairs end here, neither capped nor lifted.
-        val mayLift = weighed < policy.reviewThreshold && policy.strictness <= 0 && weighed > 0 && albumAgrees(s, c) && sameTitle(s, c)
+        val mayLift = weighed < policy.reviewThreshold && policy.strictness <= 0 && weighed > 0 && sameTitle(s, c) && albumAgrees(s, c)
         if ((weighed <= refuse && !mayLift) || sameRecording(s, c)) return Verdict(weighed, null)
 
         var score = weighed

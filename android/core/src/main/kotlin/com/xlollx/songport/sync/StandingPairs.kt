@@ -28,7 +28,7 @@ internal class StandingPairs(
     fun two(s: Track, d: Track): Boolean = store.areTwoSongs(srcId, s.id, dstId, d.id)
 
     /** The entry of the playlist that is [s]. */
-    fun present(s: Track): Track? = index.best(s, policy = policy) { two(s, it) } ?: index.before(s, policy = policy) { two(s, it) }
+    fun present(s: Track): Track? = index.either(s, policy = policy) { two(s, it) }
 
     /**
      * What the search brought for [s], unsure of it ([score]), is the song of an entry the person said is another

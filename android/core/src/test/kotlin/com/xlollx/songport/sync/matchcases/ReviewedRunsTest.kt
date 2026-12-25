@@ -458,8 +458,8 @@ class ReviewedRunsTest {
         val wanted = (0 until n).map { Track("a$it", title(it + 13), listOf("Band ${(it + 5) % 97}"), "Album ${it % 211}", 181_000L + it * 7_000L) }
         val index = Matcher.TrackIndex(there)
         fun time(f: (Track) -> Any?): Long { val t = System.nanoTime(); wanted.take(1000).forEach { f(it) }; return (System.nanoTime() - t) / 1_000_000 }
-        time { index.before(it) }; time { index.best(it) }
-        val old = time { index.before(it) }; val now = time { index.best(it) ?: index.before(it) }
+        time { index.before(it) }; time { index.either(it) }
+        val old = time { index.before(it) }; val now = time { index.either(it) }
         println("RUNS|cost|index, 1,000 of 5,000 songs, none of them on a playlist of 5,000 that shares their words: by the names alone $old ms, as a run asks now $now ms")
     }
 }

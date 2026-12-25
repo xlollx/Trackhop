@@ -367,7 +367,7 @@ object Matcher {
     }
 
     /** Two normalised titles that are one written in spaced letters and the other joined ("p a r a d 0 x 1 c", "parad0x1c"). */
-    private fun spacedSame(a: String, b: String): Boolean {
+    internal fun spacedSame(a: String, b: String): Boolean {
         fun spaced(t: String) = t.split(' ').count { it.length == 1 } >= SPACED_MIN
         return (spaced(a) || spaced(b)) && a.replace(" ", "") == b.replace(" ", "")
     }
@@ -653,6 +653,9 @@ object Matcher {
         internal val more: Set<String> by lazy { MatchRules.moreMarkers(MatchRules.proper(track)) }
         internal val loose: Set<String> by lazy { MatchRules.looseMarkers(MatchRules.proper(track)) }
         internal val album: String by lazy { normalizeAlbum(track.album) }
+        internal val liveAlbum: Boolean by lazy { albumIsLive(track.album) }
+        /** A remaster, a clean or explicit edition, by its title or its album ([looseLength]). */
+        internal val edition: Boolean by lazy { EDITION_WORDS.containsMatchIn(track.title) || EDITION_WORDS.containsMatchIn(track.album) }
         /** The same track with a title and an album in spaced letters read as words ([joinSpaced]): what is compared. */
         internal val read: Norm by lazy {
             val title = joinSpaced(track.title); val album = joinSpaced(track.album)
@@ -904,8 +907,10 @@ object Matcher {
         // A tribute or karaoke act is never the artist it imitates, however much of the name it holds.
         val imitation = if (s.imitator != c.imitator && artistKnown) 0.3 else 1.0
         val version = versionFactorN(s.markers, c.markers)
-        val clean = numberFactor * partFactor * version * remix * imitation * liveAlbumFactor(s.track.album, c.track.album, policy)
-        var score = base * duration * clean * albumFactor(s.track.album, c.track.album, policy) * policyFactor(s.track, c.track, policy)
+        val clean = numberFactor * partFactor * version * remix * imitation * (if (c.liveAlbum) liveAlbumFactor(s.track.album, c.track.album, policy) else 1.0)
+        // One album under one name, the usual case of an index's pairs, is told by the names as kept.
+        val album = if (s.album == c.album || s.track.album.isBlank() || c.track.album.isBlank()) 1.0 else albumFactor(s.track.album, c.track.album, policy)
+        var score = base * duration * clean * album * policyFactor(s.track, c.track, policy)
         if (artistKnown && artist < 0.9 && clean >= 1.0) score = otherNames(s, c, title, score, policy)
         // Both name guests, and none is the same: another version, most likely. Never refused for it: checked.
         if (guestsDiffer(s, c)) score = minOf(score, policy.reviewThreshold - 0.01)
@@ -986,8 +991,7 @@ object Matcher {
 
     private fun looseLength(s: Norm, c: Norm): Boolean =
         "remaster" in s.versions || "remaster" in c.versions ||
-            EDITION_WORDS.containsMatchIn(s.track.title) || EDITION_WORDS.containsMatchIn(c.track.title) ||
-            EDITION_WORDS.containsMatchIn(s.track.album) || EDITION_WORDS.containsMatchIn(c.track.album) ||
+            s.edition || c.edition ||
             (s.track.explicit != null && c.track.explicit != null && s.track.explicit != c.track.explicit)
 
     /**
@@ -1189,15 +1193,33 @@ object Matcher {
         )
 
         /** The entry that is [src] by the names alone ([Matcher.before]), for what is on a playlist already. */
-        fun before(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy(), skip: (Track) -> Boolean = { false }): Track? =
-            closest(norm(src), threshold, skip) { s, c -> weigh(s, c, policy) }
-
-        /** [best], or [before] where the rules take none for it: for asking whether a list has a song at all. */
-        fun either(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy()): Track? = best(src, threshold, policy) ?: before(src, threshold, policy)
+        fun before(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy(), skip: (Track) -> Boolean = { false }): Track? {
+            val s = norm(src)
+            return Closest(threshold, skip).also { c -> candidates(s).forEach { c.offer(it, weigh(s, it, policy)) } }.track
+        }
 
         /** The entry that is [src]; one [skip] tells is passed over. */
         fun best(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy(), skip: (Track) -> Boolean = { false }): Track? {
             val s = norm(src)
+            return byItself(s, skip) ?: Closest(threshold, skip).also { c -> candidates(s).forEach { c.offer(it, scoreN(s, it, policy)) } }.track
+        }
+
+        /** [best], or [before] where the rules take none for it: for asking whether a list has a song at all. The list is gone through once. */
+        fun either(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy(), skip: (Track) -> Boolean = { false }): Track? {
+            val s = norm(src)
+            byItself(s, skip)?.let { return it }
+            val ruled = Closest(threshold, skip); val named = Closest(threshold, skip)
+            for (c in candidates(s)) {
+                val weighed = weigh(s, c, policy)
+                named.offer(c, weighed)
+                ruled.offer(c, if (s.read === s && c.read === c) MatchRules.decide(s, c, policy, weighed, null).score else scoreN(s, c, policy))
+            }
+            return ruled.track ?: named.track
+        }
+
+        /** The entry told by what it is, not by its names: an identical ISRC, a show's address, a file. */
+        private fun byItself(s: Norm, skip: (Track) -> Boolean): Track? {
+            val src = s.track
             // An identical ISRC already in the target is the same recording, whatever the policy says.
             s.isrc?.let { isrc -> byIsrc[isrc]?.let { if (idTrusted(src, items[it].track) && !skip(items[it].track)) return items[it].track } }
             showKeys(src).firstNotNullOfOrNull { byShow[it] }?.let { return items[it].track }
@@ -1207,19 +1229,21 @@ object Matcher {
                 // Its name alone, as [byFileName] allows it: the only one of the list by that name.
                 named?.let { byFileName(s, it.map { i -> items[i] }) }?.let { return it.track }
             }
-            return closest(s, threshold, skip) { a, b -> scoreN(a, b, policy) }
+            return null
         }
 
-        private fun closest(s: Norm, threshold: Double, skip: (Track) -> Boolean, scored: (Norm, Norm) -> Double): Track? {
+        private fun candidates(s: Norm): List<Norm> {
             val candIdx = LinkedHashSet<Int>()
             tokens(s).forEach { tok -> byToken[tok]?.let { candIdx.addAll(it) } }
-            var bestScore = 0.0
-            var best: Track? = null
-            for (i in candIdx) {
-                val sc = scored(s, items[i])
-                if (sc > bestScore && !(sc >= threshold && skip(items[i].track))) { bestScore = sc; best = items[i].track }
-            }
-            return if (bestScore >= threshold) best else null
+            return candIdx.map { items[it] }
+        }
+
+        /** The best entry offered, from [threshold] on. */
+        private class Closest(private val threshold: Double, private val skip: (Track) -> Boolean) {
+            private var score = 0.0
+            var track: Track? = null
+                private set
+            fun offer(c: Norm, sc: Double) { if (sc >= threshold && sc > score && !skip(c.track)) { score = sc; track = c.track } }
         }
     }
 }
