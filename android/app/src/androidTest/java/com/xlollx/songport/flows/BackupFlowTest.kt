@@ -57,6 +57,9 @@ import java.io.File
  */
 @RunWith(AndroidJUnit4::class)
 class BackupFlowTest : FlowTest() {
+    /** What a chosen file turned out to be is said after it was read, off the main thread: the Compose rule's own way misses such a change now and then (UI tests 51747796519). */
+    override val drawnAsInTheApp = true
+
     private val exported by lazy { File(app.cacheDir, "ui-test-export.csv") }
     private val toImport by lazy { File(app.cacheDir, "ui-test-import.txt") }
 
