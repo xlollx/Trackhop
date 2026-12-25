@@ -508,7 +508,7 @@ internal fun DeezerWhyRow(official: Boolean) {
 }
 
 @Composable
-private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+internal fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial) }
     val close = rememberDiscardGuard(name != initial, onClose = onDismiss)
     FitDialog(
@@ -1143,7 +1143,7 @@ internal fun displayName(ctx: android.content.Context, uri: Uri): String {
 
 /** Un blocco di testo "Artista - Titolo" per riga diventa una playlist da file. */
 @Composable
-private fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) -> Unit) {
+internal fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var text by rememberSaveable { mutableStateOf("") }
     val close = rememberDiscardGuard(name.isNotBlank() || text.isNotBlank(), onClose = onDismiss)

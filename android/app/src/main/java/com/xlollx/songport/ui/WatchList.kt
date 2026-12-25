@@ -148,7 +148,7 @@ internal fun WatchList(snackbar: SnackbarHostState) {
 
 /** A link, or a service and one of its lists: the user's and the ones they follow. What cannot be watched says why in its row. */
 @Composable
-private fun WatchDialog(onClose: () -> Unit) {
+internal fun WatchDialog(onClose: () -> Unit) {
     val ctx = LocalContext.current
     val services = remember { Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx.env) && !it.linkOnly && !com.xlollx.songport.sync.RadioConnectors.isRadio(it.id) && it.id != com.xlollx.songport.sync.RadioConnectors.SHAZAM } }
     var link by rememberSaveable { mutableStateOf("") }

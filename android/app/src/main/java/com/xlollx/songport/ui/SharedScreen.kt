@@ -507,7 +507,7 @@ private fun MissingNote(missing: List<String>) {
 
 /** A new group: its name, the user's playlist it starts from (or a new one), their name, how it meets. */
 @Composable
-private fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> Unit, onDone: (SharedGroup) -> Unit) {
+internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> Unit, onDone: (SharedGroup) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val services = remember { writableServices(ctx, needsCreate = false) }
@@ -615,7 +615,7 @@ private fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> U
  * the member's name and service (a new playlist there), the shared folder, a sign-in.
  */
 @Composable
-private fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection: (String) -> Unit, onRekeyed: (SharedGroup, Int) -> Unit, onDone: (SharedGroup, Boolean) -> Unit) {
+internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection: (String) -> Unit, onRekeyed: (SharedGroup, Int) -> Unit, onDone: (SharedGroup, Boolean) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
