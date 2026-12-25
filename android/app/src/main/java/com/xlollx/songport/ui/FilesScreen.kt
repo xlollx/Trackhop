@@ -138,7 +138,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
             title = { Text(pluralStringResource(R.plurals.files_delete_n, n, n)) },
             text = { Text(stringResource(R.string.files_delete_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(danger = true, onClick = {
                     confirmDelete = false
                     val ids = selected
                     scope.launch {
@@ -146,9 +146,9 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
                         selected = emptySet(); version++
                         snackbar.showSnackbar(ctx.resources.getQuantityString(R.plurals.files_deleted_n, ids.size, ids.size))
                     }
-                }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.delete)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 

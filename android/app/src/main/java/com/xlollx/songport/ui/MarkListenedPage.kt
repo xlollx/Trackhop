@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -312,12 +313,16 @@ fun MarkListenedPage(connected: List<MusicProvider>, snackbar: SnackbarHostState
         DatePickerDialog(
             onDismissRequest = { pickingDate = false },
             confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { time = withDay(time, it) }
-                    pickingDate = false; pickingTime = true
-                }) { Text(stringResource(R.string.ok)) }
+                Box(Modifier.padding(start = 18.dp, end = 12.dp, bottom = 8.dp)) {
+                    ActionButtons {
+                        QuietButton(onClick = { pickingDate = false }) { Text(stringResource(R.string.cancel)) }
+                        MainButton(onClick = {
+                            state.selectedDateMillis?.let { time = withDay(time, it) }
+                            pickingDate = false; pickingTime = true
+                        }) { Text(stringResource(R.string.ok)) }
+                    }
+                }
             },
-            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text(stringResource(R.string.cancel)) } },
         ) { DatePicker(state) }
     }
     if (pickingTime) {

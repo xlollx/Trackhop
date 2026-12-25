@@ -1200,12 +1200,12 @@ private fun JobMenuHost(
                 }
             },
             confirmButton = {
-                TextButton(enabled = wanted != null && wanted != now, onClick = {
+                MainButton(enabled = wanted != null && wanted != now, onClick = {
                     moveToOpen = false
                     onMove(job, wanted!! - 1, true)
                 }) { Text(stringResource(R.string.ok)) }
             },
-            dismissButton = { TextButton(onClick = { moveToOpen = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { moveToOpen = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     // A two-way sync is one sync to the user: both halves take the colour, its style and the star.
@@ -1280,8 +1280,8 @@ private fun JobMenuHost(
             title = { Text(stringResource(R.string.delete_confirm_title)) },
             // A multi sync goes with all its services' syncs; the playlists stay.
             text = { Text(stringResource(if (group != null) R.string.nway_delete_confirm else R.string.delete_confirm_text)) },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete(job) }) { Text(stringResource(R.string.yes)) } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.no)) } },
+            confirmButton = { MainButton(onClick = { confirmDelete = false; onDelete(job) }) { Text(stringResource(R.string.yes)) } },
+            dismissButton = { QuietButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.no)) } },
         )
     }
 }
@@ -1331,7 +1331,7 @@ private fun groupStatusInfo(g: GroupCard, run: SyncState.Run?, onPreview: (SyncJ
 @Composable
 private fun NotFoundBreakdown(members: List<NwayStatus.Member>, onDismiss: () -> Unit, onReview: (String) -> Unit) {
     val ctx = LocalContext.current
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(toFixText(members.sumOf { it.notFound }, members.sumOf { it.refused }, null)) },
         text = {
@@ -1348,7 +1348,7 @@ private fun NotFoundBreakdown(members: List<NwayStatus.Member>, onDismiss: () ->
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { MainButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )
 }
 
@@ -2846,19 +2846,19 @@ fun SyncEditorScreen(
     var synologyAck by remember { mutableStateOf(Store.get(ctx).data.settings.synologyWriteAck) }
     val dstIsSynology = Providers.byId(dstProvider)?.serviceId == com.xlollx.songport.providers.SynologyProvider.SERVICE
     if (dstIsSynology && !synologyAck) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = {},
+        SheetDialog(
+            onDismissRequest = {}, closable = false,
             title = { Text(stringResource(R.string.synology_write_warning_title)) },
             text = { Text(stringResource(R.string.synology_write_warning_body)) },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(onClick = {
                     Store.get(ctx).updateSettings { it.copy(synologyWriteAck = true) }
                     synologyAck = true
                 }) { Text(stringResource(R.string.synology_write_understand)) }
             },
             dismissButton = {
                 // A target just chosen is let go; an existing sync keeps its own, and is asked again next time.
-                TextButton(onClick = { if (job.target.provider != dstProvider) { dstProvider = ""; dstPlaylist = null } else onCancel() }) { Text(stringResource(android.R.string.cancel)) }
+                QuietButton(onClick = { if (job.target.provider != dstProvider) { dstProvider = ""; dstPlaylist = null } else onCancel() }) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }
@@ -3653,11 +3653,8 @@ internal fun EditorStep(
     number: Int, title: String, modifier: Modifier = Modifier, help: (@Composable () -> Unit)? = null,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    androidx.compose.material3.Card(
-        modifier.fillMaxWidth(),
-        shape = ToolCardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
+    // The multi form's card ([NwayBlock]): the two are a tap apart on "New sync".
+    PageCard(modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(24.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
@@ -3967,7 +3964,7 @@ private fun SpreadDialog(jobs: List<com.xlollx.songport.model.SyncJob>, crowd: c
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            MainButton(onClick = {
                 val store = Store.get(ctx)
                 jobs.filter { it.id in times }.forEach { j ->
                     val moved = j.copy(at = times.getValue(j.id))
@@ -3977,7 +3974,7 @@ private fun SpreadDialog(jobs: List<com.xlollx.songport.model.SyncJob>, crowd: c
                 onDismiss()
             }) { Text(stringResource(R.string.spread_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

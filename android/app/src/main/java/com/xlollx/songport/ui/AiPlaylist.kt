@@ -187,13 +187,13 @@ fun AiPlaylistCard(snackbar: SnackbarHostState, onSyncStarted: () -> Unit) {
 
     LaunchedEffect(d.setupAsked) { if (d.setupAsked) { d.keyless = false; setupOpen = true; d.setupAsked = false } }
     d.done?.let { text ->
-        FitDialog(
+        SheetDialog(
             onDismissRequest = { d.done = null },
             icon = { Icon(Icons.Filled.CheckCircle, null, tint = Tones.onSuccessContainer()) },
             title = { Text(stringResource(R.string.ai_done_title)) },
             text = { Text(text) },
-            confirmButton = { TextButton(onClick = { d.done = null; onSyncStarted() }) { Text(stringResource(R.string.ai_done_open)) } },
-            dismissButton = { TextButton(onClick = { d.done = null }) { Text(stringResource(R.string.ai_done_close)) } },
+            confirmButton = { MainButton(onClick = { d.done = null; onSyncStarted() }) { Text(stringResource(R.string.ai_done_open)) } },
+            dismissButton = { QuietButton(onClick = { d.done = null }) { Text(stringResource(R.string.ai_done_close)) } },
         )
     }
     if (setupOpen) AiSetupDialog(config, onDismiss = { setupOpen = false }) { config = it; d.models = emptyList(); setupOpen = false }
@@ -558,131 +558,123 @@ fun AiSetupDialog(initial: AiClient.Config?, onDismiss: () -> Unit, onSaved: (Ai
         cfAccount.trim() != cfSaved?.accountId.orEmpty() || cfToken.trim() != cfSaved?.token.orEmpty()
     val close = rememberDiscardGuard(changed, onClose = cancel)
 
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
-        title = { Text(stringResource(R.string.ai_setup_title)) },
+        title = { Text(stringResource(R.string.ai_setup_title)) }, card = false,
         text = {
-            Column {
-                Text(stringResource(R.string.ai_vendor), style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(4.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    AiClient.Vendor.entries.forEach { v ->
-                        FilterChip(selected = vendor == v, onClick = { vendor = v; models = emptyList(); checkResult = null }, label = { Text(v.label) })
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.ai_free_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (vendor == AiClient.Vendor.CUSTOM) {
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = baseUrl, onValueChange = { baseUrl = it }, singleLine = true,
-                        label = { Text(stringResource(R.string.ai_base_url)) }, placeholder = { Text(stringResource(R.string.ai_base_url_hint)) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = key, onValueChange = { key = it; models = emptyList(); checkResult = null }, singleLine = true,
-                    label = { Text(stringResource(R.string.ai_key)) }, visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.ai_key_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    if (vendor.keyUrl.isNotEmpty()) TextButton(onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(vendor.keyUrl))) } }) { Text(stringResource(R.string.ai_key_get)) }
-                }
-                // The plain answer to "where does my key go?", with the one host it goes to, spelled out.
-                var trustOpen by rememberSaveable { mutableStateOf(false) }
-                TextButton(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp), onClick = { trustOpen = !trustOpen }) {
-                    Icon(Icons.Filled.Lock, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.ai_trust_title), style = MaterialTheme.typography.labelLarge)
-                }
-                if (trustOpen) {
-                    val host = current().host.ifBlank { "…" }
-                    listOf(stringResource(R.string.ai_trust_1), stringResource(R.string.ai_trust_2, host), stringResource(R.string.ai_trust_3)).forEach {
-                        Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (vendor.limitsUrl.isNotEmpty()) TextButton(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp), onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(vendor.limitsUrl))) } }) { Text(stringResource(R.string.ai_limits)) }
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = model, onValueChange = { model = it }, singleLine = true,
-                    label = { Text(stringResource(R.string.ai_model)) }, modifier = Modifier.fillMaxWidth(),
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (loading) { CircularProgressIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(8.dp)) }
-                    androidx.compose.foundation.layout.Box {
-                        OutlinedButton(enabled = !loading && (key.isNotBlank() || vendor == AiClient.Vendor.CUSTOM), onClick = {
-                            loading = true; error = null
-                            scope.launch {
-                                try {
-                                    models = AiClient.models(current())
-                                    if (models.isEmpty()) error = ctx.getString(R.string.ai_models_none) else modelsOpen = true
-                                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx) }
-                                loading = false
-                            }
-                        }) { Text(stringResource(R.string.ai_models_load)) }
-                        var all by remember { mutableStateOf(false) }
-                        val shown = if (all) models else AiClient.curated(vendor, models)
-                        DropdownMenu(expanded = modelsOpen, onDismissRequest = { modelsOpen = false; all = false }) {
-                            shown.forEach { m -> DropdownMenuItem(text = { Text(m) }, onClick = { model = m; modelsOpen = false; all = false; checkResult = null }) }
-                            if (!all && shown.size < models.size) DropdownMenuItem(
-                                text = { Text(stringResource(R.string.ai_models_all), color = MaterialTheme.colorScheme.primary) },
-                                onClick = { all = true },
-                            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SheetCard {
+                    Text(stringResource(R.string.ai_vendor), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        AiClient.Vendor.entries.forEach { v ->
+                            FilterChip(selected = vendor == v, onClick = { vendor = v; models = emptyList(); checkResult = null }, label = { Text(v.label) })
                         }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    OutlinedButton(enabled = !loading && current().complete, onClick = {
-                        loading = true; error = null; checkResult = null
-                        scope.launch { checkResult = AiClient.check(current()) ?: ""; loading = false }
-                    }) { Text(stringResource(R.string.ai_check)) }
-                }
-                if (vendor == AiClient.Vendor.CUSTOM) {
-                    // Optional: the model the server draws with, for the poster's AI cover.
-                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.ai_free_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (vendor == AiClient.Vendor.CUSTOM) {
+                        OutlinedTextField(
+                            value = baseUrl, onValueChange = { baseUrl = it }, singleLine = true,
+                            label = { Text(stringResource(R.string.ai_base_url)) }, placeholder = { Text(stringResource(R.string.ai_base_url_hint)) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     OutlinedTextField(
-                        value = imageModel, onValueChange = { imageModel = it }, singleLine = true,
-                        label = { Text(stringResource(R.string.ai_image_model)) }, placeholder = { Text(stringResource(R.string.ai_image_model_hint)) },
+                        value = key, onValueChange = { key = it; models = emptyList(); checkResult = null }, singleLine = true,
+                        label = { Text(stringResource(R.string.ai_key)) }, visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.ai_key_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        if (vendor.keyUrl.isNotEmpty()) TextButton(onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(vendor.keyUrl))) } }) { Text(stringResource(R.string.ai_key_get)) }
+                    }
+                    // The plain answer to "where does my key go?", with the one host it goes to, spelled out.
+                    var trustOpen by rememberSaveable { mutableStateOf(false) }
+                    TextButton(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp), onClick = { trustOpen = !trustOpen }) {
+                        Icon(Icons.Filled.Lock, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.ai_trust_title), style = MaterialTheme.typography.labelLarge)
+                    }
+                    if (trustOpen) {
+                        val host = current().host.ifBlank { "…" }
+                        listOf(stringResource(R.string.ai_trust_1), stringResource(R.string.ai_trust_2, host), stringResource(R.string.ai_trust_3)).forEach {
+                            Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (vendor.limitsUrl.isNotEmpty()) TextButton(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp), onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(vendor.limitsUrl))) } }) { Text(stringResource(R.string.ai_limits)) }
+                    }
+                    OutlinedTextField(
+                        value = model, onValueChange = { model = it }, singleLine = true,
+                        label = { Text(stringResource(R.string.ai_model)) }, modifier = Modifier.fillMaxWidth(),
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                        if (loading) CircularProgressIndicator(Modifier.size(16.dp))
+                        androidx.compose.foundation.layout.Box {
+                            OutlinedButton(enabled = !loading && (key.isNotBlank() || vendor == AiClient.Vendor.CUSTOM), onClick = {
+                                loading = true; error = null
+                                scope.launch {
+                                    try {
+                                        models = AiClient.models(current())
+                                        if (models.isEmpty()) error = ctx.getString(R.string.ai_models_none) else modelsOpen = true
+                                    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx) }
+                                    loading = false
+                                }
+                            }) { Text(stringResource(R.string.ai_models_load)) }
+                            var all by remember { mutableStateOf(false) }
+                            val shown = if (all) models else AiClient.curated(vendor, models)
+                            DropdownMenu(expanded = modelsOpen, onDismissRequest = { modelsOpen = false; all = false }) {
+                                shown.forEach { m -> DropdownMenuItem(text = { Text(m) }, onClick = { model = m; modelsOpen = false; all = false; checkResult = null }) }
+                                if (!all && shown.size < models.size) DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.ai_models_all), color = MaterialTheme.colorScheme.primary) },
+                                    onClick = { all = true },
+                                )
+                            }
+                        }
+                        OutlinedButton(enabled = !loading && current().complete, onClick = {
+                            loading = true; error = null; checkResult = null
+                            scope.launch { checkResult = AiClient.check(current()) ?: ""; loading = false }
+                        }) { Text(stringResource(R.string.ai_check)) }
+                    }
+                    if (vendor == AiClient.Vendor.CUSTOM) {
+                        // Optional: the model the server draws with, for the poster's AI cover.
+                        OutlinedTextField(
+                            value = imageModel, onValueChange = { imageModel = it }, singleLine = true,
+                            label = { Text(stringResource(R.string.ai_image_model)) }, placeholder = { Text(stringResource(R.string.ai_image_model_hint)) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
                 // Covers: what this provider needs to draw them, said before anyone meets a 429.
-                Spacer(Modifier.height(8.dp))
-                androidx.compose.material3.Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(R.string.ai_images_title), style = MaterialTheme.typography.labelLarge)
-                        Text(
-                            when (vendor) {
-                                AiClient.Vendor.OPENAI -> stringResource(R.string.ai_images_openai)
-                                AiClient.Vendor.GEMINI -> stringResource(R.string.ai_images_gemini)
-                                AiClient.Vendor.CUSTOM -> stringResource(R.string.ai_images_custom)
-                                else -> stringResource(R.string.ai_images_none, vendor.label)
-                            },
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (vendor == AiClient.Vendor.OPENAI || vendor == AiClient.Vendor.GEMINI)
-                            Text(stringResource(R.string.ai_images_model_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (Features.v2) {
-                            // Free covers whatever the AI above: drawn first by Cloudflare, by the AI above when that fails.
-                            Spacer(Modifier.height(4.dp))
-                            Text(stringResource(R.string.ai_cf_title), style = MaterialTheme.typography.labelLarge)
-                            Text(stringResource(R.string.ai_cf_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            val uri = androidx.compose.ui.platform.LocalUriHandler.current
-                            TextButton(onClick = { runCatching { uri.openUri("https://developers.cloudflare.com/workers-ai/get-started/rest-api/") } }, contentPadding = PaddingValues(0.dp)) {
-                                Text(stringResource(R.string.ai_cf_how))
-                            }
-                            OutlinedTextField(
-                                value = cfAccount, onValueChange = { cfAccount = it }, singleLine = true,
-                                label = { Text(stringResource(R.string.ai_cf_account)) },
-                                supportingText = { Text(stringResource(R.string.ai_cf_account_hint)) }, modifier = Modifier.fillMaxWidth(),
-                            )
-                            OutlinedTextField(
-                                value = cfToken, onValueChange = { cfToken = it }, singleLine = true,
-                                label = { Text(stringResource(R.string.ai_cf_token)) },
-                                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                SheetCard {
+                    Text(stringResource(R.string.ai_images_title), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        when (vendor) {
+                            AiClient.Vendor.OPENAI -> stringResource(R.string.ai_images_openai)
+                            AiClient.Vendor.GEMINI -> stringResource(R.string.ai_images_gemini)
+                            AiClient.Vendor.CUSTOM -> stringResource(R.string.ai_images_custom)
+                            else -> stringResource(R.string.ai_images_none, vendor.label)
+                        },
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (vendor == AiClient.Vendor.OPENAI || vendor == AiClient.Vendor.GEMINI)
+                        Text(stringResource(R.string.ai_images_model_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (Features.v2) {
+                        // Free covers whatever the AI above: drawn first by Cloudflare, by the AI above when that fails.
+                        Spacer(Modifier.height(4.dp))
+                        Text(stringResource(R.string.ai_cf_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.ai_cf_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                        TextButton(onClick = { runCatching { uri.openUri("https://developers.cloudflare.com/workers-ai/get-started/rest-api/") } }, contentPadding = PaddingValues(0.dp)) {
+                            Text(stringResource(R.string.ai_cf_how))
                         }
+                        OutlinedTextField(
+                            value = cfAccount, onValueChange = { cfAccount = it }, singleLine = true,
+                            label = { Text(stringResource(R.string.ai_cf_account)) },
+                            supportingText = { Text(stringResource(R.string.ai_cf_account_hint)) }, modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = cfToken, onValueChange = { cfToken = it }, singleLine = true,
+                            label = { Text(stringResource(R.string.ai_cf_token)) },
+                            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
                 checkResult?.let { r ->
@@ -693,13 +685,11 @@ fun AiSetupDialog(initial: AiClient.Config?, onDismiss: () -> Unit, onSaved: (Ai
             }
         },
         confirmButton = {
-            TextButton(enabled = current().complete, onClick = { AiClient.save(ctx, current()); saveCf(); AiDraft.models = emptyList(); AiSetupDraft.closing = true; AiSetupDraft.key = null; onSaved(current()) }) { Text(stringResource(R.string.save)) }
+            MainButton(enabled = current().complete, onClick = { AiClient.save(ctx, current()); saveCf(); AiDraft.models = emptyList(); AiSetupDraft.closing = true; AiSetupDraft.key = null; onSaved(current()) }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
-            Row {
-                if (initial != null) TextButton(onClick = { AiClient.clear(ctx); if (Features.v2) AiClient.saveImageKey(ctx.env, null); AiDraft.models = emptyList(); AiSetupDraft.closing = true; AiSetupDraft.key = null; onSaved(null) }) { Text(stringResource(R.string.ai_forget), color = MaterialTheme.colorScheme.error) }
-                TextButton(onClick = cancel) { Text(stringResource(R.string.cancel)) }
-            }
+            if (initial != null) QuietButton(danger = true, onClick = { AiClient.clear(ctx); if (Features.v2) AiClient.saveImageKey(ctx.env, null); AiDraft.models = emptyList(); AiSetupDraft.closing = true; AiSetupDraft.key = null; onSaved(null) }) { Text(stringResource(R.string.ai_forget)) }
+            QuietButton(onClick = cancel) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -708,15 +698,14 @@ fun AiSetupDialog(initial: AiClient.Config?, onDismiss: () -> Unit, onSaved: (Ai
 @Composable
 private fun AiReviewDialog(tracks: List<Track>, targetLabel: String, onDismiss: () -> Unit, onConfirm: (List<Track>) -> Unit) {
     var kept by remember { mutableStateOf(tracks) }
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ai_review_title)) },
         // A list of its own: it scrolls, under the line above it.
         scroll = false,
+        intro = stringResource(R.string.ai_review_hint, targetLabel),
         text = {
             Column {
-                Text(stringResource(R.string.ai_review_hint, targetLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
                 LazyColumn(Modifier.heightIn(max = 380.dp)) {
                     items(kept, key = { it.id }) { t ->
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -734,9 +723,9 @@ private fun AiReviewDialog(tracks: List<Track>, targetLabel: String, onDismiss: 
             }
         },
         confirmButton = {
-            TextButton(enabled = kept.isNotEmpty(), onClick = { onConfirm(kept) }) { Text(pluralStringResource(R.plurals.ai_review_confirm, kept.size, kept.size)) }
+            MainButton(enabled = kept.isNotEmpty(), onClick = { onConfirm(kept) }) { Text(pluralStringResource(R.plurals.ai_review_confirm, kept.size, kept.size)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -782,44 +771,43 @@ fun AiExtendDialog(job: SyncJob, onClose: () -> Unit) {
         }
         return
     }
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.ai_extend_title)) },
+        intro = stringResource(R.string.ai_extend_hint),
         text = {
             Column {
-                Text(stringResource(R.string.ai_extend_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
                 Text(job.aiPrompt.orEmpty(), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 if (c.local) NanoStatus()
                 AiCountField(count.toInt()) { count = it.toFloat() }
+                if (busy) Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
+                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (busy) { CircularProgressIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(8.dp)) }
-                TextButton(enabled = !busy && ready && fileId != null, onClick = {
-                    busy = true; error = null
-                    d.scope.launch {
-                        val outcome = runCatching {
-                            val existing = if (fileId != null) LocalFilesProvider.tracks(app, fileId) else emptyList()
-                            val language = java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ENGLISH)
-                            val names = existing.map { it.toString() }.take(300)
-                            val request = AiClient.Prompt(job.aiPrompt.orEmpty(), count.toInt(), emptyList(), language, names)
-                            // Checked on the destination first: the review shows only what it has.
-                            if (target != null && target.id != LocalFilesProvider.id) AiMatch.available(app, c, target, request, existing).found
-                            else AiMatch.fresh(AiClient.generateAll(c, request), existing)
-                        }
-                        busy = false
-                        outcome.onFailure { e -> error = e.userMessage(app) }
-                        val tracks = outcome.getOrNull() ?: return@launch
-                        if (tracks.isEmpty()) error = app.getString(R.string.ai_empty) else proposed = tracks
+            MainButton(enabled = !busy && ready && fileId != null, onClick = {
+                busy = true; error = null
+                d.scope.launch {
+                    val outcome = runCatching {
+                        val existing = if (fileId != null) LocalFilesProvider.tracks(app, fileId) else emptyList()
+                        val language = java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ENGLISH)
+                        val names = existing.map { it.toString() }.take(300)
+                        val request = AiClient.Prompt(job.aiPrompt.orEmpty(), count.toInt(), emptyList(), language, names)
+                        // Checked on the destination first: the review shows only what it has.
+                        if (target != null && target.id != LocalFilesProvider.id) AiMatch.available(app, c, target, request, existing).found
+                        else AiMatch.fresh(AiClient.generateAll(c, request), existing)
                     }
-                }) { Text(stringResource(R.string.ai_generate)) }
-            }
+                    busy = false
+                    outcome.onFailure { e -> error = e.userMessage(app) }
+                    val tracks = outcome.getOrNull() ?: return@launch
+                    if (tracks.isEmpty()) error = app.getString(R.string.ai_empty) else proposed = tracks
+                }
+            }) { Text(stringResource(R.string.ai_generate)) }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -872,13 +860,12 @@ fun AiExpandPlaylistDialog(provider: MusicProvider, playlist: Playlist, onClose:
         return
     }
     val close = rememberDiscardGuard(prompt.isNotBlank(), onClose = onClose)
-    FitDialog(
-        onDismissRequest = { if (!busy) close() },
+    SheetDialog(
+        onDismissRequest = close, closable = !busy,
         title = { Text(stringResource(R.string.ai_extend_title)) },
+        intro = stringResource(R.string.ai_expand_hint, provider.label(ctx)),
         text = {
             Column {
-                Text(stringResource(R.string.ai_expand_hint, provider.label(ctx)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = prompt, onValueChange = { prompt = it }, minLines = 2, maxLines = 4,
                     label = { Text(stringResource(R.string.ai_prompt)) }, placeholder = { Text(stringResource(R.string.ai_expand_placeholder)) },
@@ -887,30 +874,30 @@ fun AiExpandPlaylistDialog(provider: MusicProvider, playlist: Playlist, onClose:
                 Spacer(Modifier.height(8.dp))
                 if (c.local) NanoStatus()
                 AiCountField(count.toInt()) { count = it.toFloat() }
+                if (busy) Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text(step.ifEmpty { stringResource(R.string.loading) }, style = MaterialTheme.typography.bodySmall)
+                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (busy) { CircularProgressIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(step, style = MaterialTheme.typography.bodySmall); Spacer(Modifier.width(8.dp)) }
-                TextButton(enabled = !busy && ready, onClick = {
-                    busy = true; error = null; step = ""
-                    d.scope.launch {
-                        val outcome = runCatching {
-                            existing = provider.tracks(app, playlist.id)
-                            val language = java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ENGLISH)
-                            val names = existing.map { it.toString() }.take(300)
-                            AiMatch.available(app, c, provider, AiClient.Prompt(prompt, count.toInt(), emptyList(), language, names), existing) { found, want -> step = "$found/$want" }.found
-                        }
-                        busy = false
-                        outcome.onFailure { e -> error = e.userMessage(app) }
-                        val tracks = outcome.getOrNull() ?: return@launch
-                        if (tracks.isEmpty()) error = app.getString(R.string.ai_empty) else proposed = tracks
+            MainButton(enabled = !busy && ready, onClick = {
+                busy = true; error = null; step = ""
+                d.scope.launch {
+                    val outcome = runCatching {
+                        existing = provider.tracks(app, playlist.id)
+                        val language = java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ENGLISH)
+                        val names = existing.map { it.toString() }.take(300)
+                        AiMatch.available(app, c, provider, AiClient.Prompt(prompt, count.toInt(), emptyList(), language, names), existing) { found, want -> step = "$found/$want" }.found
                     }
-                }) { Text(stringResource(R.string.ai_generate)) }
-            }
+                    busy = false
+                    outcome.onFailure { e -> error = e.userMessage(app) }
+                    val tracks = outcome.getOrNull() ?: return@launch
+                    if (tracks.isEmpty()) error = app.getString(R.string.ai_empty) else proposed = tracks
+                }
+            }) { Text(stringResource(R.string.ai_generate)) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(enabled = !busy, onClick = onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

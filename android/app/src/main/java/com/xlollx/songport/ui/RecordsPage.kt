@@ -439,12 +439,12 @@ internal fun DiscogsTokenDialog(onDismiss: () -> Unit) {
     val saved = Records.token(ctx.env) != null
     var token by remember { mutableStateOf("") }
     val close = rememberDiscardGuard(token.isNotBlank(), onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.records_token_title)) },
+        intro = stringResource(R.string.records_token_body),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.records_token_body), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.records_token_steps), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(discogsTokenState(ctx)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = { openUrl(ctx, Records.TOKEN_URL) }) { Text(stringResource(R.string.records_token_get)) }
@@ -462,12 +462,10 @@ internal fun DiscogsTokenDialog(onDismiss: () -> Unit) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { if (token.isNotBlank()) Records.saveToken(ctx.env, token); onDismiss() }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { MainButton(onClick = { if (token.isNotBlank()) Records.saveToken(ctx.env, token); onDismiss() }) { Text(stringResource(R.string.save)) } },
         dismissButton = {
-            Row {
-                if (saved) TextButton(onClick = { Records.saveToken(ctx.env, ""); onDismiss() }) { Text(stringResource(R.string.remove)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
+            if (saved) QuietButton(onClick = { Records.saveToken(ctx.env, ""); onDismiss() }) { Text(stringResource(R.string.remove)) }
+            QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

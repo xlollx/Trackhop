@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.RateReview
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -196,11 +195,11 @@ private fun NotificationSheet(
             }
         }
     }
-    if (confirmClear) AlertDialog(
+    if (confirmClear) FitDialog(
         onDismissRequest = { confirmClear = false },
         text = { Text(stringResource(R.string.bell_clear_confirm)) },
-        confirmButton = { TextButton(onClick = { confirmClear = false; history.clear() }) { Text(stringResource(R.string.bell_clear)) } },
-        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(onClick = { confirmClear = false; history.clear() }) { Text(stringResource(R.string.bell_clear)) } },
+        dismissButton = { QuietButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

@@ -56,7 +56,7 @@ fun ExportMenuItem(onClick: () -> Unit) {
 /** The format chooser: one row per format, tapping one exports. */
 @Composable
 fun ExportFormatDialog(onDismiss: () -> Unit, formats: List<LocalFilesProvider.Export> = LocalFilesProvider.Export.forShows(false), onPick: (LocalFilesProvider.Export) -> Unit) {
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.export_choose)) },
         text = {
@@ -72,6 +72,6 @@ fun ExportFormatDialog(onDismiss: () -> Unit, formats: List<LocalFilesProvider.E
             }
         },
         confirmButton = {},
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

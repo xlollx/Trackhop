@@ -33,7 +33,7 @@ object GaanaBridge {
     fun keep(ctx: Context, pasted: String, deviceId: String? = null, country: String? = null, account: String? = null, slot: String = Slots.PRIMARY, fromPage: Boolean = false): String? {
         val seen = GaanaWebClient.sessionIn(pasted) ?: return "no Gaana session in it"
         val sess = session(slot)
-        if (fromPage) sess.forgetStored(ctx) else sess.clear(ctx)
+        if (fromPage) sess.forgetStored(ctx) else sess.makeRoom(ctx)
         renewal.forget(sess.slot)
         sess.put(ctx, GaanaWebClient.TOKEN, seen.token)
         (deviceId ?: seen.deviceId)?.let { sess.put(ctx, GaanaWebClient.DEVICE_ID, it) }

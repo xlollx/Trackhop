@@ -176,7 +176,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
                         val reused = chosen.count { it.id in existing }
                         val fresh = chosen.size - reused
                         var startNow by remember { mutableStateOf(true) }
-                        FitDialog(
+                        SheetDialog(
                             onDismissRequest = { confirm = false },
                             title = { Text(stringResource(R.string.transfer_confirm_title)) },
                             text = {
@@ -195,7 +195,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
                                 }
                             },
                             confirmButton = {
-                                TextButton(enabled = startNow || fresh > 0, onClick = {
+                                MainButton(enabled = startNow || fresh > 0, onClick = {
                                     confirm = false
                                     busy = true
                                     val run = startNow
@@ -222,7 +222,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
                                     }
                                 }) { Text(stringResource(if (startNow) R.string.transfer_confirm_create_start else R.string.transfer_confirm_create)) }
                             },
-                            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+                            dismissButton = { QuietButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
                         )
                     }
                 }

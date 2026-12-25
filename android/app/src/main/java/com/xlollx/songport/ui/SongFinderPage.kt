@@ -217,8 +217,8 @@ private fun FinderQuestion(q: FinderAsk, onClose: () -> Unit) {
             }
         },
         confirmButton = {
-            if (!ready) TextButton(onClick = onClose) { Text(stringResource(if (why == null) R.string.cancel else R.string.ok)) }
-            else TextButton(onClick = {
+            if (!ready) MainButton(onClick = onClose) { Text(stringResource(if (why == null) R.string.cancel else R.string.ok)) }
+            else MainButton(onClick = {
                 FinderRun.change.start {
                     if (r != null) app.getString(if (SongFinder.remove(app.env, q.provider, q.playlistId, r.entry!!, r.position)) R.string.finder_removed else R.string.finder_not_there, r.list.name)
                     else app.getString(if (SongFinder.add(app.env, q.provider, q.playlistId, a!!.track!!)) R.string.share_track_added else R.string.finder_already, a.list.name)
@@ -226,7 +226,7 @@ private fun FinderQuestion(q: FinderAsk, onClose: () -> Unit) {
                 onClose()
             }) { Text(stringResource(if (r != null) R.string.remove else R.string.watch_add_song), color = if (r != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) }
         },
-        dismissButton = if (!ready) null else ({ TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }),
+        dismissButton = if (!ready) null else ({ QuietButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }),
     )
 }
 

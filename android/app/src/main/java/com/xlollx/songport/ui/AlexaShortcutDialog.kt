@@ -16,7 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -122,8 +121,8 @@ fun AlexaShortcutDialog(onDismiss: () -> Unit) {
     val spoken = name.trim()
     val phrase = stringResource(R.string.alexa_phrase, spoken, dst?.label(ctx.env) ?: "")
 
-    FitDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
+    SheetDialog(
+        onDismissRequest = onDismiss, closable = !busy, changed = edited && step != AlexaStep.DONE,
         title = { Text(stringResource(R.string.alexa_title), Modifier.semantics { heading() }) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -174,9 +173,9 @@ fun AlexaShortcutDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             when (step) {
-                AlexaStep.SETUP -> TextButton(enabled = ready, onClick = { name = name.trim(); step = AlexaStep.PREVIEW }, modifier = Modifier.testTag(ALEXA_NEXT_TAG)) { Text(stringResource(R.string.alexa_preview)) }
-                AlexaStep.PREVIEW -> TextButton(enabled = ready && !busy, modifier = Modifier.testTag(ALEXA_CREATE_TAG), onClick = {
-                    val s = src ?: return@TextButton; val d = dst ?: return@TextButton; val pl = playlist ?: return@TextButton
+                AlexaStep.SETUP -> MainButton(enabled = ready, onClick = { name = name.trim(); step = AlexaStep.PREVIEW }, modifier = Modifier.testTag(ALEXA_NEXT_TAG)) { Text(stringResource(R.string.alexa_preview)) }
+                AlexaStep.PREVIEW -> MainButton(enabled = ready && !busy, modifier = Modifier.testTag(ALEXA_CREATE_TAG), onClick = {
+                    val s = src ?: return@MainButton; val d = dst ?: return@MainButton; val pl = playlist ?: return@MainButton
                     busy = true
                     scope.launch {
                         val job = SyncJob(
@@ -193,12 +192,12 @@ fun AlexaShortcutDialog(onDismiss: () -> Unit) {
                         step = AlexaStep.DONE
                     }
                 }) { Text(stringResource(R.string.alexa_create)) }
-                AlexaStep.DONE -> TextButton(onClick = onDismiss) { Text(stringResource(R.string.alexa_close)) }
+                AlexaStep.DONE -> MainButton(onClick = onDismiss) { Text(stringResource(R.string.alexa_close)) }
             }
         },
         dismissButton = when (step) {
-            AlexaStep.SETUP -> ({ TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } })
-            AlexaStep.PREVIEW -> ({ TextButton(enabled = !busy, onClick = { step = AlexaStep.SETUP }) { Text(stringResource(R.string.nav_back)) } })
+            AlexaStep.SETUP -> ({ QuietButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } })
+            AlexaStep.PREVIEW -> ({ QuietButton(enabled = !busy, onClick = { step = AlexaStep.SETUP }) { Text(stringResource(R.string.nav_back)) } })
             AlexaStep.DONE -> null
         },
     )

@@ -35,6 +35,14 @@ internal object PlainFallback {
         }
     }
 
+    /**
+     * The person signed out of the session [name]. Kept unencrypted now, it may have an older one behind it, in
+     * the encrypted file that did not open: that goes too, or it would come back at the next start that opens it.
+     */
+    fun signedOut(ctx: Context, name: String, tag: String) {
+        if (inUse(name) && !ctx.deleteSharedPreferences(name)) BridgeNet.log(tag, "signed out, but the older encrypted session could not be deleted")
+    }
+
     private fun plainFile(ctx: Context, name: String): SharedPreferences = ctx.getSharedPreferences("${name}_plain", Context.MODE_PRIVATE)
 
     private class NotMoved(why: String) : java.io.IOException(why)

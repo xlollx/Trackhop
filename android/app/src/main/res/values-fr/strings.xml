@@ -5679,4 +5679,16 @@
     <string name="kept_out_let_in">Réadmettre</string>
     <string name="kept_out_done">Réadmis : la prochaine synchro le cherche</string>
     <string name="kept_out_note">Un titre réadmis est cherché sur %1$s à la prochaine synchro, et ajouté s\'il y est. C\'est aussi valable pour tes autres synchros entre les deux mêmes services.</string>
+    <string name="connect_where_page">Tu te connecteras sur la page de %1$s, affichée dans l\'application. Trackhop ne voit jamais ton mot de passe.</string>
+    <string name="connect_session">Trackhop conserve cette session, chiffrée sur ce téléphone (Android Keystore). Ce n\'est pas une autorisation limitée : elle permet tout ce que tu peux faire sur le site.</string>
+    <string name="connect_forget">Tu peux arrêter à tout moment : Déconnecter efface de ce téléphone ce qui est enregistré ici.</string>
+    <string name="connect_where_plex">Les détails de ton serveur restent chiffrés sur ce téléphone. Trackhop communique avec ton serveur, et avec plex.tv quand tu te connectes avec Plex.</string>
+    <string name="connect_player">Ni compte ni mot de passe : à l\'écran suivant, tu donnes le lien du profil ou l\'identifiant d\'un joueur. Seuls ses scores publics sont lus.</string>
+    <string name="connect_files">Les playlists créées ici sont écrites sous forme de fichiers dans le dossier que tu choisis.</string>
+    <string name="connect_project">Ni compte ni mot de passe : à l\'écran suivant, tu donnes le nom d\'un projet. Seule sa page publique est lue.</string>
+    <string name="connect_own_app">Tu ne te connectes pas : à l\'écran suivant, tu donnes un nom d\'utilisateur %1$s et la clé d\'une application à toi, conservée chiffrée sur ce téléphone. Seules des données publiques sont lues.</string>
+    <string name="connect_optional_password">À l\'écran suivant, tu donnes ton nom d\'utilisateur %1$s. Le mot de passe est facultatif, pour aimer des titres à ta place : il sert une seule fois, à obtenir une session, et n\'est pas conservé.</string>
+    <string name="connect_optional_token">À l\'écran suivant, tu donnes ton nom d\'utilisateur %1$s. Le jeton utilisateur est facultatif, pour écrire tes playlists et tes titres aimés : il reste chiffré sur ce téléphone.</string>
+    <string name="connect_catalogue">Ni compte ni mot de passe : Trackhop lit le catalogue public de %1$s avec la clé que tu as configurée, et n\'écrit rien.</string>
+    <string name="connect_key_stays">Tu peux arrêter à tout moment avec Déconnecter. La clé que tu as configurée reste sur ce téléphone jusqu\'à ce que tu la supprimes.</string>
 </resources>
