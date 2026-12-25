@@ -5499,4 +5499,8 @@
     <string name="note_adds_wait_listing">暂未重新添加：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些歌可能仍在播放列表中。它们会等到 %2$s 不再统计它们，或重新列出全部歌曲；到那时仍然缺少的，会由之后的同步添加。</string>
     <string name="note_adds_wait_uncounted">暂未重新添加：%1$d 首。这些歌原本在播放列表中，但 %2$s 这次没有列出，所以可能只是没有出现在这次的结果里。如果首次发现 6 小时后仍然没有，下次同步就会添加。</string>
     <string name="note_gone_not_asked">暂未移除：%1$d 首。无法向 %2$s 确认是否还有这些歌，所以可能不是你移除的。下次同步会再次询问。</string>
+    <string name="kept_out_from">在来自 %1$s 的同步中已忽略</string>
+    <string name="kept_out_let_in">重新允许</string>
+    <string name="kept_out_done">已重新允许：下次同步会查找</string>
+    <string name="kept_out_note">重新允许的歌曲会在下次同步时在 %1$s 上查找，找到就添加。相同两个服务之间的其他同步也一样。</string>
 </resources>

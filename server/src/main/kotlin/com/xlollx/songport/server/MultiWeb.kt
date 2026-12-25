@@ -9,6 +9,7 @@ import com.xlollx.songport.providers.Why
 import com.xlollx.songport.providers.roleOf
 import com.xlollx.songport.providers.serviceRole
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.shared.KeptOut
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayChanges
 import com.xlollx.songport.shared.NwayEdit
@@ -397,6 +398,14 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
         "added", "removed" -> multiChanges(r, group, rest[1] == "added")
         // What the last sync did on one of its playlists, and the runs before it; one run of the whole.
         "last" -> multiMembers(group).firstOrNull { it.down.id == member }?.let { memberLastPage(r, group, it) } ?: redirect(r.ex, "$back?err=${q(NOT_THERE)}")
+        // A song an earlier choice kept off one of its playlists, let in again: the next sync looks for it.
+        "let-in" -> {
+            val m = multiMembers(group).firstOrNull { it.down.id == member } ?: return redirect(r.ex, "$back?err=${q(NOT_THERE)}")
+            val page = "$back/last?member=${q(m.down.id)}"
+            if (r.method != "POST") return redirect(r.ex, page)
+            val done = KeptOut.letIn(env, m, r.form["song"].orEmpty())
+            redirect(r.ex, page + (if (done) "&ok=${q(env.text("kept_out_done"))}" else "") + "#kept-out")
+        }
         "runs" -> NwayHistory.batches(env.store.data.reports, multiMembers(group)).firstOrNull { b -> b.any { it.id == rest.getOrNull(2) } }?.let { multiRunPage(r, group, it) }
             ?: send(r.ex, 404, page("Unknown run", """<p>This run is no longer in the history.</p><p><a href="$back">Back</a></p>"""))
         "add" -> if (r.method == "POST") {
@@ -691,7 +700,7 @@ internal fun Web.newSyncKinds(from: String, link: NewSyncForm? = null): String {
         else """<button formaction="$to" formmethod="get" formnovalidate name="${NewSyncForm.FROM}" value="${h(says)}">$it</button>"""
     }
     val multi = !from.startsWith("classic")
-    val kinds = """<nav class="nway-choice" aria-label="${h(env.text("new_sync"))}">${one("new_sync_classic", "", !multi, "/syncs/new", from)}${one("new_sync_multi", "", multi, "/multi/new", from)}</nav>"""
+    val kinds = """<nav class="nway-choice kind" aria-label="${h(env.text("new_sync"))}">${one("new_sync_classic", "", !multi, "/syncs/new", from)}${one("new_sync_multi", "", multi, "/multi/new", from)}</nav>"""
     if (!multi) return kinds
     val equal = from == "equal"
     return kinds + """<nav class="nway-choice" aria-label="${h(env.text("new_sync_multi"))}">${one("nway_copy_one", "→", !equal, "/multi/new", "equal-one")}${one("nway_keep_equal", "⇄", equal, "/multi/new", "one-equal")}</nav>
@@ -742,7 +751,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
 <p class="actions"><a class="button secondary" href="$back/change?member=${q(m.down.id)}">${h(env.text("nway_change_playlist"))}</a> <a class="button danger" href="$back/remove?member=${q(m.down.id)}">${h(env.text("nway_remove_target"))}</a></p></details>""")
         return b.append("</div>").toString()
     }
-    fun block(title: String, list: List<Nway.Member>, more: String = "", edge: Boolean = false, count: Boolean = false) = """<section class="card nway-block${if (edge) " edge" else ""}"><h3>${h(env.text(title))}${if (count) """ <span class="badge">${list.size}</span>""" else ""}$more</h3>${list.joinToString("") { row(it) }}"""
+    fun block(title: String, list: List<Nway.Member>, more: String = "", edge: Boolean = false, count: Boolean = false) = """<section class="card nway-block out${if (edge) " edge" else ""}"><h3>${h(env.text(title))}${if (count) """ <span class="badge">${list.size}</span>""" else ""}$more</h3>${list.joinToString("") { row(it) }}"""
     val add = if (busy || src == null) "" else """<p class="actions"><a class="button" href="$back/add">+ ${h(env.text("nway_add"))}</a></p>"""
     // The songs of the sync as the last run read them, as the app's page says them.
     val size = lastMultiRun(members)?.sourceCount?.takeIf { it > 0 }?.let { """ <span class="muted">· $it songs</span>""" } ?: ""
@@ -841,19 +850,27 @@ private fun Web.needs(group: SharedGroup, members: List<Nway.Member>, run: NwayR
                 line(m, words, "wait", emptyList(), "/syncs/${q(m.down.id)}/review/${q(rep.id)}", env.text("review_open"))
             },
             if (run != null) null else NwayHistory.keptOutNow(NwayHistory.parts(batches, m, 2)).takeIf { it > 0 }?.let { n ->
-                line(m, env.plural("songs_kept_out_n", n, "$n"), "wait", emptyList(), "/multi/${q(group.id)}/last?member=${q(m.down.id)}", env.text("show_details"))
+                line(m, env.plural("songs_kept_out_n", n, "$n"), "wait", emptyList(), "/multi/${q(group.id)}/last?member=${q(m.down.id)}#kept-out", env.text("show_details"))
             },
         )
     }
-    return if (lines.isEmpty()) "" else """<section class="card nway-block nway-needs"><h3>${h(env.text("nway_needs_you"))}</h3>${lines.joinToString("")}</section>"""
+    return if (lines.isEmpty()) "" else """<section class="card nway-block out nway-needs"><h3>${h(env.text("nway_needs_you"))}</h3>${lines.joinToString("")}</section>"""
 }
 
+/** [rows] (HTML) as a list: the first twenty, and the rest behind "Show all". */
+private fun Web.longList(rows: List<String>): String {
+    fun ul(l: List<String>) = "<ul>" + l.joinToString("") { "<li>$it</li>" } + "</ul>"
+    return if (rows.size <= LIST_FIRST) ul(rows) else ul(rows.take(LIST_FIRST)) + "<details><summary>${h(env.text("chooser_show_all", rows.size))}</summary>${ul(rows.drop(LIST_FIRST))}</details>"
+}
+
+private const val LIST_FIRST = 20
+
 /** What one run did on one playlist, as lists of songs: added, removed, not found, refused, to add next time, and removals on hold with why. */
-private fun Web.partLists(p: NwayHistory.Part): String {
+private fun Web.partLists(p: NwayHistory.Part, back: (Pair<SharedGroup, Nway.Member>)? = null): String {
     val sb = StringBuilder()
     fun list(title: String, tone: String, songs: List<String>, total: Int, notes: List<String> = emptyList()) {
         sb.append("""<h3 class="$tone">${h(title)}</h3>""")
-        if (songs.isNotEmpty()) sb.append("<ul>" + songs.joinToString("") { "<li>${h(it)}</li>" } + "</ul>")
+        if (songs.isNotEmpty()) sb.append(longList(songs.map { h(it) }))
         if (total > songs.size) sb.append("""<p class="muted">${h(if (songs.isEmpty()) env.text("stat_list_unavailable") else env.text("stat_list_more", total - songs.size))}</p>""")
         notes.forEach { sb.append("""<p class="muted">${h(it)}</p>""") }
     }
@@ -865,7 +882,19 @@ private fun Web.partLists(p: NwayHistory.Part): String {
     if (p.refused.isNotEmpty()) list(env.text("pill_refused_count", p.refused.size), "", p.refused.map { (t, why) -> if (why.isBlank()) "$t" else "$t: $why" }, p.refused.size)
     if (p.waiting.isNotEmpty()) list(env.text("pill_not_added", p.waiting.size), "", p.waiting, p.waiting.size)
     if (p.held > 0 || p.heldWhy.isNotEmpty()) list(env.text("pill_held_back") + if (p.held > 0) ": ${p.held}" else "", "", emptyList(), 0, p.heldWhy)
-    if (p.keptOut > 0) list(env.plural("songs_kept_out_n", p.keptOut, "${p.keptOut}"), "", emptyList(), 0)
+    if (p.keptOut > 0) {
+        // Each with the choice that keeps it out and, for the last run, the way back while that choice stands.
+        val still = back?.let { (_, m) -> KeptOut.still(env, m, p.keptOutSongs.map { it.track.id }) }
+        sb.append("""<h3${if (back != null) " id=\"kept-out\"" else ""}>${h(env.plural("songs_kept_out_n", p.keptOut, "${p.keptOut}"))}</h3>""")
+        if (back != null && p.keptOutSongs.isNotEmpty()) sb.append("""<p class="muted">${h(env.text("kept_out_note", memberName(back.second)))}</p>""")
+        if (p.keptOutSongs.isNotEmpty()) sb.append(longList(p.keptOutSongs.map { k ->
+            val out = still?.let { k.track.id in it }
+            val why = if (out == false) env.text("kept_out_done") else k.service?.let { env.text("kept_out_from", memberName(it, null)) } ?: env.text("saved_matches_tag_ignored")
+            """${h("${k.track}")}<br><span class="${if (out == false) "ok" else "muted"}">${h(why)}</span>""" +
+                if (out == true) " " + Html.postButton("/multi/${q(back!!.first.id)}/let-in", env.text("kept_out_let_in"), "secondary", mapOf("member" to back.second.down.id, "song" to k.track.id)) else ""
+        }))
+        if (p.keptOut > p.keptOutSongs.size) sb.append("""<p class="muted">${h(if (p.keptOutSongs.isEmpty()) env.text("stat_list_unavailable") else env.text("stat_list_more", p.keptOut - p.keptOutSongs.size))}</p>""")
+    }
     if (p.notes.isNotEmpty()) list(env.text("log_notes_title"), "", emptyList(), 0, p.notes)
     return sb.toString()
 }
@@ -873,10 +902,10 @@ private fun Web.partLists(p: NwayHistory.Part): String {
 /** "What the last sync did here": [m]'s playlist after the last run, then the runs before it, each opening the same way (the app's sheet). */
 private fun Web.memberLastPage(r: Web.Req, group: SharedGroup, m: Nway.Member) {
     val parts = NwayHistory.parts(NwayHistory.batches(env.store.data.reports, multiMembers(group)), m)
-    val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p><div class="who nway-of">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b><br><span class="muted">${h(m.playlist.playlistName)}</span></div></div>""")
+    val body = StringBuilder(notice(r) + """<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p><div class="who nway-of">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b><br><span class="muted">${h(m.playlist.playlistName)}</span></div></div>""")
     val last = parts.firstOrNull()
     if (last == null) body.append("<p>${h(env.text("last_run_never"))}</p>")
-    else body.append("""<div class="card"><p class="muted">${Html.date(last.at)}</p>${partLists(last)}${last.down?.takeIf { it.hasReview() }?.let { """<p><a href="/syncs/${q(m.down.id)}/review/${q(it.id)}">${h(env.text("review_open"))}</a></p>""" } ?: ""}</div>""")
+    else body.append("""<div class="card"><p class="muted">${Html.date(last.at)}</p>${partLists(last, group to m)}${last.down?.takeIf { it.hasReview() }?.let { """<p><a href="/syncs/${q(m.down.id)}/review/${q(it.id)}">${h(env.text("review_open"))}</a></p>""" } ?: ""}</div>""")
     if (parts.size > 1) body.append("<h2>${h(env.text("nway_last_before"))}</h2>")
     for (p in parts.drop(1)) {
         val words = p.failed?.let { env.text(if (it.offline) "pill_stopped_offline" else "pill_error") } ?: partWords(p) ?: env.text("nway_last_no_changes")
@@ -967,7 +996,7 @@ private fun Web.multiAddPage(r: Web.Req, group: SharedGroup, instead: NwayEdit.I
 ${if (instead == null) answers(service.id, null, if (equal && NwayEdit.Mode.TWO_WAY in waysOf(service)) NwayEdit.Mode.TWO_WAY else NwayEdit.Mode.KEEP) else ""}
 ${if (instead == null && equal) """<p class="muted">${h(env.text("nway_first_note", env.text("nway_first_time")))}</p>""" else ""}
 ${if (starts) "" else synologyField(service)}
-<p><button>${h(env.text(if (instead == null) "nway_add" else "save"))}</button> <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></form>""")
+<p class="pin"><button>${h(env.text(if (instead == null) "nway_add" else "save"))}</button> <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }
 
@@ -1064,7 +1093,7 @@ ${answers(p.id, null, wayOf(typed["way.${p.id}"]) ?: start, "way.$k")}${synology
     } else sb.append("""<section class="card nway-block"><h3>${h(env.text("nway_receive"))}</h3>${services(spots.map { it.provider }, NwayEdit.Mode.KEEP)}</section>""")
     sb.append("""<section class="card nway-block"><h3>${h(env.text("editor_step_options"))}</h3><label for="nway-name">${h(env.text("editor_name"))}</label><input type="text" id="nway-name" name="name" maxlength="${com.xlollx.songport.shared.Invite.MAX_NAME}" value="${h(typed["name"])}">
 ${timingFields(typedTiming(typed))}</section>
-<p><button>${h(env.text("nway_create_sync"))}</button> <a class="button secondary" href="${if (equal) "/" else "/multi/new"}">${h(env.text("cancel"))}</a></p></form>""")
+<p class="pin"><button>${h(env.text("nway_create_sync"))}</button> <a class="button secondary" href="${if (equal) "/" else "/multi/new"}">${h(env.text("cancel"))}</a></p></form>""")
     body.append(sb)
     send(r.ex, 200, page(title, body.toString()))
 }

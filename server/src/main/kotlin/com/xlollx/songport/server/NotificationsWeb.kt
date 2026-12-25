@@ -85,7 +85,7 @@ internal fun Web.notificationHistoryPage(r: Web.Req) {
         body.append("""<p class="muted">Nothing yet. What Trackhop sends to your channels shows up here.</p>""")
         return send(r.ex, 200, page("Notifications", body.toString()))
     }
-    body.append("""<div class="card"><table><thead><tr><th>When</th><th>What</th><th>Sent to</th><th></th></tr></thead><tbody>""")
+    body.append("""<div class="card"><table class="lines"><thead><tr><th>When</th><th>What</th><th>Sent to</th><th></th></tr></thead><tbody>""")
     for (e in list) {
         val sent = e.sent.joinToString(" · ") { s -> h(s.channel) + if (s.error == null) " ✓" else """ <span class="err">✗ ${h(s.error)}</span>""" }
         val link = NotifyPages.url(e.target)?.let { u ->
@@ -95,7 +95,7 @@ internal fun Web.notificationHistoryPage(r: Web.Req) {
         val mark = if (e.read) "" else " " + Html.postButton("/notifications", "Mark read", "secondary", mapOf("action" to "read", "id" to e.id))
         val title = if (e.read) h(e.title) else "<b>${h(e.title)}</b>"
         body.append(
-            """<tr${if (e.read) "" else " class=\"unread\""}><td>${h(NotifyPages.time(e.at))}</td><td>$title${if (e.text.isNotBlank()) "<br><span class=\"muted\">${h(e.text).replace("\n", "<br>")}</span>" else ""}</td><td>$sent</td><td>$link$mark</td></tr>""",
+            """<tr${if (e.read) "" else " class=\"unread\""}><td>${h(NotifyPages.time(e.at))}</td><td class="main">$title${if (e.text.isNotBlank()) "<br><span class=\"muted\">${h(e.text).replace("\n", "<br>")}</span>" else ""}</td><td>$sent</td><td>$link$mark</td></tr>""",
         )
     }
     body.append("</tbody></table></div>")

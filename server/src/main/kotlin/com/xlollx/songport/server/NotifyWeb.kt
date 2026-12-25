@@ -111,5 +111,5 @@ private fun channelForm(c: Notify.Channel?, kind: Notify.Kind): String = buildSt
         append("""<label class="check"><input type="checkbox" name="event" value="${e.key}"${if (on) " checked" else ""}> ${h(e.label)}</label>""")
     }
     append("""<label class="check"><input type="checkbox" name="enabled"${if (c?.enabled != false) " checked" else ""}> On</label>""")
-    append("""<p><button>Save</button> <a class="button secondary" href="/settings/notifications">Cancel</a></p></form>""")
+    append("""<p class="pin"><button>Save</button> <a class="button secondary" href="/settings/notifications">Cancel</a></p></form>""")
 }
