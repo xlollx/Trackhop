@@ -324,7 +324,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .nway-row>.nway-more>summary::before{content:"⋮";display:block;font-size:24px;line-height:44px;text-align:center}
 §§ .nway-block>.actions>.button[href$="/add"]{width:100%;padding:12px 4px;background:none;color:var(--ink);box-shadow:none;font-size:16px;font-weight:500}
 §§ .card[id^="multi-"]>.actions:last-child>form{flex:1}§§ .in .card[id^="multi-"]>.actions:last-child>form>button:not(.secondary){width:100%}
-§§ .sheet{display:none}§§ .sheet:target{display:block}§§ .shade{position:fixed;z-index:59;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.5)}
+§§ .sheet{display:none}§§ .sheet:target{display:block;position:fixed;z-index:59;top:0;left:0}§§ .shade{position:fixed;z-index:59;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.5)}
 §§ .over{position:fixed;z-index:60;right:0;bottom:0;left:0;max-width:640px;max-height:85vh;margin:0 auto;overflow:auto;padding:40px 0 calc(24px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--surface)}
 §§ .over::before{content:"";position:absolute;top:16px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--ink-3)}
 §§ .over .t{margin:0;padding:0 16px 8px;font-size:22px;font-weight:600;color:var(--ink)}
