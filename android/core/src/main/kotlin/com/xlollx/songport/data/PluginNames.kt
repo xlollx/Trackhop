@@ -31,8 +31,8 @@ internal class PluginNames(own: List<Pair<String, String>>, private val publishe
 
     companion object {
         const val HIDDEN = "[a plugin]"
-        /** Where Trackhop writes a plugin's id: a source ("plugin.<id>"), a key ("plugin:<id>"), a line of the log. */
-        private val PLACE = Regex("""(?<![\w./-])(plugin[.: ])([a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)""")
+        /** Where Trackhop writes a plugin's id: a source ("plugin.<id>"), a key ("plugin:<id>"), a line of the log. "++": without it a word of a thousand pieces ends the stack. */
+        private val PLACE = Regex("""(?<![\w./-])(plugin[.: ])([a-z][a-z0-9-]*(?:\.[a-z0-9-]++)++)""")
 
         /** The plugins of [env], and the addresses of those that are the person's own. */
         fun of(env: Env): Pair<PluginNames, List<String>> {
