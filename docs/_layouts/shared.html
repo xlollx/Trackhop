@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+{%- comment %} The pages people reach from a link someone sent, or on their way back from a sign-in: /open, /join and the
+     return pages. The site's bar, colours and record, without the menu of every page: they stay light, on a phone, inside a
+     chat app's browser. Not for search engines, and no address leaves in a Referer. {% endcomment %}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>{{ page.title }}</title>
+{%- if page.og_title %}
+<meta property="og:title" content="{{ page.og_title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:image" content="{{ '/store/icon512.png' | absolute_url }}">
+{%- endif %}
+<link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="48x48">
+{% include theme-head.html %}
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+</head>
+<body class="shared">
+  <header class="top">
+    <a class="brand" data-home href="{{ '/' | relative_url }}"><img src="{{ '/assets/logo-icon.svg' | relative_url }}" alt="" width="32" height="32"><span class="wordmark" role="img" aria-label="Trackhop"></span></a>
+    <nav>
+      {% include theme-button.html label=site.data.menu.en.theme %}
+      <a class="coffee" href="https://ko-fi.com/xlollx" target="_blank" rel="noopener noreferrer" aria-label="{{ site.data.menu.en.support }}: Trackhop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg><span class="long">{{ site.data.menu.en.support }}</span></a>
+    </nav>
+  </header>
+  <main>
+{{ content }}
+  </main>
+  <footer class="foot">
+    <p id="privacy"></p>
+    <div><a data-home href="{{ '/' | relative_url }}">trackhop.org</a> <a href="https://github.com/xlollx/Trackhop">GitHub</a></div>
+  </footer>
+{% include bar-words.html %}
+</body>
+</html>

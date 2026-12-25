@@ -1,0 +1,35 @@
+<meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<script>
+/* Light or dark, before anything is drawn: the choice made with the button in the bar (_includes/theme-button.html), kept
+   in this browser only (localStorage "theme"), else the device's setting. Without script site.css follows the device. */
+(function () {
+  var root = document.documentElement, device = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null, now = "";
+  function kept() {
+    try { now = localStorage.getItem("theme") || now; } catch (e) {}
+    return now === "dark" || now === "light" ? now : device && device.matches ? "dark" : "light";
+  }
+  function show(theme) {
+    var i, dark = theme === "dark", bars = document.querySelectorAll('meta[name="theme-color"]'), buttons = document.querySelectorAll(".theme");
+    root.setAttribute("data-theme", theme);
+    for (i = 0; i < bars.length; i++) bars[i].content = dark ? "#16171a" : "#eceef1";
+    for (i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-checked", dark);
+  }
+  function again() { show(kept()); }
+  again();
+  document.addEventListener("DOMContentLoaded", again);
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".theme")) return;
+    now = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", now); } catch (e2) {}
+    show(now);
+  });
+  if (device && device.addEventListener) device.addEventListener("change", again);
+  // Chosen in another tab, or on a page opened after this one and left with "back".
+  addEventListener("storage", again);
+  addEventListener("pageshow", again);
+  // On paper always dark text: a browser prints no backgrounds.
+  addEventListener("beforeprint", function () { show("light"); });
+  addEventListener("afterprint", again);
+})();
+</script>

@@ -1,0 +1,14 @@
+{%- comment -%} The pages that choose their language in the browser (404, /open, /join): once they have set it on <html>, the
+bar's buttons are named in it too, and [data-home] leads to that language's home page. {%- endcomment -%}
+<script>
+(function () {
+  var lang = document.documentElement.lang, w = { {%- for m in site.data.menu %}{{ m[0] }}: [{{ m[1].theme | jsonify }}, {{ m[1].support | jsonify }}]{% unless forloop.last %}, {% endunless %}{% endfor -%} }[lang];
+  if (!w) return;
+  function name(sel, text) { var e = document.querySelector(sel); if (e) { e.setAttribute("aria-label", text); if (e.title) e.title = text; } }
+  name(".theme", w[0]);
+  name(".coffee", w[1] + ": Trackhop");
+  var long = document.querySelector(".coffee .long"), homes = document.querySelectorAll("[data-home]");
+  if (long) long.textContent = w[1];
+  for (var i = 0; i < homes.length; i++) homes[i].href = lang === "en" ? "/" : "/" + lang + "/";
+})();
+</script>
