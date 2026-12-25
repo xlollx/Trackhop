@@ -5652,4 +5652,17 @@
     <string name="whats_new_25_kept_title">Safer when playlists are kept equal</string>
     <string name="whats_new_25_kept_body">When your own server, or a service that can tell, no longer has a song, Trackhop no longer takes it off your other playlists: the sync says so, and you decide in its preview. A change you make right after a sync is seen by the next one. And many fixes: the app lock asks again after five minutes away, and a sign-in that fails says what to do.</string>
     <string name="note_gone_from_service">Not removed: %1$d. %2$s no longer has these songs, or can\'t say whether it does, so you may not have taken them out. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
+    <!-- Why a result is not the song, or was taken all the same: short, beside the song in the review. %1$s: the song's own words. -->
+    <string name="why_reason_version_named">another version: %1$s</string>
+    <string name="why_reason_plain_song">not the version you have: %1$s</string>
+    <string name="why_reason_artist_named">another artist: %1$s</string>
+    <string name="why_reason_other_piece">a number in one title only: %1$s</string>
+    <string name="why_reason_more_words">words in one title only: %1$s</string>
+    <string name="why_reason_one_word">one word of the title differs: %1$s</string>
+    <string name="why_reason_held_for">already in this playlist for: %1$s</string>
+    <string name="why_reason_held">already in this playlist for another song</string>
+    <string name="why_reason_length_forgiven">title, artist and album agree</string>
+    <string name="why_reason_artist_forgiven">title, album and length agree</string>
+    <string name="search_closest">Closest results</string>
+    <string name="match_view_lengths">%1$s here, %2$s there</string>
 </resources>

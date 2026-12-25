@@ -5989,4 +5989,16 @@
     <string name="whats_new_25_kept_title">Bezpieczniej, gdy playlisty mają być takie same</string>
     <string name="whats_new_25_kept_body">Gdy twój serwer albo serwis, który potrafi to powiedzieć, nie ma już utworu, Trackhop nie usuwa go z twoich innych playlist: synchronizacja o tym informuje, a ty decydujesz w jej podglądzie. Zmianę zrobioną tuż po synchronizacji widzi następna. Do tego wiele poprawek: blokada aplikacji pyta ponownie po pięciu minutach nieobecności, a nieudane logowanie mówi, co zrobić.</string>
     <string name="note_gone_from_service">Nie usunięto: %1$d. Tych utworów nie ma już w %2$s albo nie da się tego sprawdzić, więc być może nie zostały usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
+    <string name="why_reason_version_named">inna wersja: %1$s</string>
+    <string name="why_reason_plain_song">nie ta wersja, którą masz: %1$s</string>
+    <string name="why_reason_artist_named">inny wykonawca: %1$s</string>
+    <string name="why_reason_other_piece">liczba tylko w jednym tytule: %1$s</string>
+    <string name="why_reason_more_words">słowa tylko w jednym tytule: %1$s</string>
+    <string name="why_reason_one_word">jedno słowo tytułu jest inne: %1$s</string>
+    <string name="why_reason_held_for">już na tej playliście dla: %1$s</string>
+    <string name="why_reason_held">już na tej playliście dla innego utworu</string>
+    <string name="why_reason_length_forgiven">tytuł, wykonawca i album się zgadzają</string>
+    <string name="why_reason_artist_forgiven">tytuł, album i długość się zgadzają</string>
+    <string name="search_closest">Najbliższe wyniki</string>
+    <string name="match_view_lengths">%1$s tutaj, %2$s tam</string>
 </resources>

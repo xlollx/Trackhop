@@ -5476,4 +5476,16 @@
     <string name="whats_new_25_kept_title">让歌单保持一致时更安全</string>
     <string name="whats_new_25_kept_body">当你自己的服务器，或能够确认这一点的服务，不再有某首歌曲时，Trackhop 不再把它从你的其他歌单中移除：同步会告诉你，由你在预览中决定。同步刚结束时所做的更改，下一次同步就能看到。还有许多修复：离开五分钟后，应用锁会再次要求验证；登录失败时会说明该怎么做。</string>
     <string name="note_gone_from_service">未移除：%1$d 首。%2$s 已经没有这些歌，或者无法确认是否还有，所以可能不是你移除的。它们会留在你的其他播放列表里。要在那里也移除，请打开预览并确认。</string>
+    <string name="why_reason_version_named">不同版本：%1$s</string>
+    <string name="why_reason_plain_song">不是你的那个版本：%1$s</string>
+    <string name="why_reason_artist_named">不同艺人：%1$s</string>
+    <string name="why_reason_other_piece">只有一个标题含有的数字：%1$s</string>
+    <string name="why_reason_more_words">只有一个标题含有的词：%1$s</string>
+    <string name="why_reason_one_word">标题中有一个词不同：%1$s</string>
+    <string name="why_reason_held_for">已在此歌单中，对应：%1$s</string>
+    <string name="why_reason_held">已在此歌单中，对应另一首歌</string>
+    <string name="why_reason_length_forgiven">标题、艺人和专辑一致</string>
+    <string name="why_reason_artist_forgiven">标题、专辑和时长一致</string>
+    <string name="search_closest">最接近的结果</string>
+    <string name="match_view_lengths">这边 %1$s，那边 %2$s</string>
 </resources>

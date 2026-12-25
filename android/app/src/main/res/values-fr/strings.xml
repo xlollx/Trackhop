@@ -5646,4 +5646,16 @@
     <string name="whats_new_25_kept_title">Plus sûr quand tes playlists restent identiques</string>
     <string name="whats_new_25_kept_body">Quand ton serveur, ou un service qui sait le dire, n\'a plus un titre, Trackhop ne le retire plus de tes autres playlists : la sync le dit, et tu décides dans son aperçu. Une modification faite juste après une sync est vue par la suivante. Et beaucoup de corrections : le verrouillage de l\'app redemande après cinq minutes d\'absence, et une connexion qui échoue dit quoi faire.</string>
     <string name="note_gone_from_service">Non retirés : %1$d. %2$s n\'a plus ces titres, ou ne peut pas dire s\'il les a, donc ce n\'est peut-être pas toi qui les as retirés. Ils restent dans tes autres playlists. Pour les retirer là aussi, ouvre l\'aperçu et confirme.</string>
+    <string name="why_reason_version_named">autre version : %1$s</string>
+    <string name="why_reason_plain_song">pas la version que tu as : %1$s</string>
+    <string name="why_reason_artist_named">autre artiste : %1$s</string>
+    <string name="why_reason_other_piece">un nombre dans un seul des titres : %1$s</string>
+    <string name="why_reason_more_words">des mots dans un seul des titres : %1$s</string>
+    <string name="why_reason_one_word">un mot du titre est différent : %1$s</string>
+    <string name="why_reason_held_for">déjà dans cette playlist pour : %1$s</string>
+    <string name="why_reason_held">déjà dans cette playlist pour un autre titre</string>
+    <string name="why_reason_length_forgiven">titre, artiste et album concordent</string>
+    <string name="why_reason_artist_forgiven">titre, album et durée concordent</string>
+    <string name="search_closest">Résultats les plus proches</string>
+    <string name="match_view_lengths">%1$s ici, %2$s là-bas</string>
 </resources>

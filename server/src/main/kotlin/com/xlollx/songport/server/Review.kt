@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.model.SyncReport
@@ -18,6 +19,16 @@ import kotlinx.serialization.json.Json
  * rows are kept, removed or ignored together (issue #26).
  */
 private val json = Json { ignoreUnknownKeys = true }
+
+/** The reasons of a result or a match in the app's own words, one after the other; "" when there is none. */
+internal fun reasons(notes: List<MatchExplain.Note>): String = notes.joinToString(" · ") { n -> MatchExplain.text(n).let { (name, words) -> Texts.t(name, *words.toTypedArray()) } }
+
+/** Why [m], or a track only proposed, is to check ([MatchExplain.ofReview]). */
+internal fun Web.reviewReasons(job: SyncJob, m: MatchReview): String =
+    reasons(MatchExplain.ofReview(env.store.data, job, m, SyncEngine(env).matchPolicy(job)))
+
+/** A line under a song with [text]; nothing for none. */
+private fun reasonLine(text: String): String = if (text.isEmpty()) "" else "<br><span class=\"muted\">${h(text)}</span>"
 
 private fun encode(t: Track) = json.encodeToString(Track.serializer(), t)
 
@@ -128,7 +139,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
             // Listed by the service, not offered in the account's country on any edition of its album.
             if (t.id in report.unavailable) body.append("""<br><span class="muted">Not available in your country on ${h(label(job.target.provider))}: it lists the song, but not for your country, on any edition of the album. Ignore it, or leave it: the next sync tries again.</span>""")
             report.rejected[t.id]?.let { body.append("""<br><span class="muted">Rejected by ${h(label(job.target.provider))} when added: ${h(it)}</span>""") }
-            if (sug != null) body.append("""<br>Closest: ${h(sug.artistLine)} — ${h(sug.title)}""")
+            if (sug != null) body.append("""<br>Closest: ${h(sug.artistLine)} — ${h(sug.title)}${reasonLine(reviewReasons(job, MatchReview(t, sug, 0.0)))}""")
             body.append("</div><div class=\"actions\">")
             if (canWrite && sug != null) body.append(Html.postButton("$base/resolve", "Use it", fields = mapOf("track" to t.id, "chosen" to encode(sug))))
             if (canWrite) body.append(""" <a class="button secondary" href="$base/search?track=${q(t.id)}&mode=resolve">Search</a> """)
@@ -159,7 +170,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
         for (m in report.reviewTracks) {
             body.append(
                 """<div class="card"><div class="row">${tick("bulk-r", m.source.id, report.reviewTracks.size)}<div style="flex:1">${h(m.source.artistLine)} — <b>${h(m.source.title)}</b><br>
-<span class="muted">became</span> ${h(m.chosen.artistLine)} — ${h(m.chosen.title)} <span class="badge">${(m.score * 100).toInt()}%</span></div><div class="actions">""",
+<span class="muted">became</span> ${h(m.chosen.artistLine)} — ${h(m.chosen.title)} <span class="badge">${(m.score * 100).toInt()}%</span>${reasonLine(reviewReasons(job, m))}</div><div class="actions">""",
             )
             body.append(Html.postButton("$base/confirm", "Right", fields = mapOf("track" to m.source.id)))
             if (canWrite) body.append(""" <a class="button secondary" href="$base/search?track=${q(m.source.id)}&mode=replace">Change</a> """)
@@ -199,7 +210,7 @@ private fun Web.whyPage(r: Web.Req, job: SyncJob, report: SyncReport, base: Stri
             body.append("""<div class="card" style="overflow-x:auto"><table><tr><th>Candidate</th><th>Score</th><th>Title</th><th>Artist</th><th>Length</th><th>Version</th><th>Album</th><th></th></tr>""")
             for (e in rows) {
                 val t = e.track
-                body.append("""<tr><td>${h(t.title)} — ${h(t.artistLine)}${duration(t.durationMs)}<br><span class="muted">${h(MatchExplain.reasonsLine(e))}</span></td>""")
+                body.append("""<tr><td>${h(t.title)} — ${h(t.artistLine)}${duration(t.durationMs)}<br><span class="muted">${h(reasons(e.notes))}</span></td>""")
                 body.append("""<td><b>${pct(e.score)}%</b></td><td>${pct(e.title)}%</td><td>${e.artist?.let { "${pct(it)}%" } ?: "–"}</td>""")
                 body.append("""<td>×${"%.2f".format(e.length)}</td><td>×${"%.2f".format(e.version)}</td><td>×${"%.2f".format(e.album)}</td><td>""")
                 if (canWrite) body.append(Html.postButton("$base/resolve", "Use this", "secondary", fields = mapOf("track" to srcId, "chosen" to encode(t))))
@@ -218,7 +229,7 @@ internal suspend fun Web.whyRows(job: SyncJob, source: Track): List<MatchExplain
     val engine = SyncEngine(env)
     val found = engine.searchOnTarget(job, query, source)
     // Scored as the sync's runs score on this target (a personal server's file names), never otherwise.
-    return MatchExplain.explainAll(source, found.hits.map { it.track }, engine.matchPolicy(job))
+    return MatchExplain.explained(found, source, engine.matchPolicy(job))
 }
 
 private fun pct(v: Double) = Math.round(v.coerceIn(0.0, 1.0) * 100)
@@ -255,8 +266,8 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
             }
             body.append(
                 """<div class="card"><div class="row"><div><b>${h(hit.track.title)}</b><br><span class="muted">${h(hit.track.artistLine)}${if (hit.track.album.isNotBlank()) " · " + h(hit.track.album) else ""}${duration(hit.track.durationMs)}</span>
-${where?.let { """<span class="badge">$it</span> """ } ?: ""}<span class="badge">${(hit.score * 100).toInt()}%</span></div><div class="actions">""" +
-                    Html.postButton("$base/${if (replace) "replace" else "resolve"}", "Pick", fields = mapOf("track" to srcId, "chosen" to encode(hit.track))) +
+${where?.let { """<span class="badge">$it</span> """ } ?: ""}<span class="badge">${(hit.score * 100).toInt()}%</span>${reasonLine(reasons(hit.why?.label.orEmpty()))}</div><div class="actions">""" +
+                    Html.postButton("$base/${if (replace) "replace" else "resolve"}", "Pick", if (hit.why?.likely == false) "secondary" else "", fields = mapOf("track" to srcId, "chosen" to encode(hit.track))) +
                     "</div></div></div>",
             )
         }

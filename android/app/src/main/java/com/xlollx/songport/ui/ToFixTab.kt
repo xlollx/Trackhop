@@ -94,6 +94,8 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.trackUrl
 import com.xlollx.songport.providers.webSearch
 import com.xlollx.songport.sync.SyncEngine
+import com.xlollx.songport.model.MatchReview
+import com.xlollx.songport.sync.MatchExplain
 import com.xlollx.songport.sync.ToFix
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -406,6 +408,10 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
             androidx.compose.runtime.key(item.key) {
                 ToFixRow(
                     item = item, sourceProvider = sourceOf(item), targetName = nameOf(item.targetService), showSyncs = byService,
+                    why = remember(item) {
+                        val job = data.jobs.firstOrNull { it.id == item.places.first().jobId }
+                        item.suggestion?.let { s -> job?.let { MatchExplain.ofReview(data, it, MatchReview(item.track, s, item.score), engine.matchPolicy(it)) } }.orEmpty()
+                    },
                     selected = (item.key in selection).takeIf { selection.isNotEmpty() },
                     onTick = { picked = if (item.key in selection) selection - item.key else selection + item.key },
                     onAccept = { item.suggestion?.let { fix(item, it) } }, onLater = { later(item) }, onSearch = { searching = item.key },
@@ -481,6 +487,8 @@ private fun ToFixRow(
     /** Ticked or not while rows are being selected (no swipe, no buttons: a tap ticks it); null when they are not. */
     selected: Boolean?, onTick: () -> Unit,
     onAccept: () -> Unit, onLater: () -> Unit, onSearch: () -> Unit, onIgnore: () -> Unit,
+    /** Why the song proposed is to check, under it. */
+    why: List<MatchExplain.Note> = emptyList(),
 ) {
     val suggestion = item.suggestion
     val right by rememberUpdatedState(if (suggestion != null) onAccept else onSearch)
@@ -581,6 +589,7 @@ private fun ToFixRow(
                                     listOfNotNull(suggestion.artistLine.ifBlank { null }, suggestion.album.ifBlank { null }).joinToString(" · "),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
+                                reasonsText(why)?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary) }
                             }
                             Spacer(Modifier.width(8.dp))
                             StatusPill(stringResource(R.string.review_score, (item.score * 100).toInt()), Tone.Warning)

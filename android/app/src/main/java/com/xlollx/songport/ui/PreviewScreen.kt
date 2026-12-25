@@ -363,6 +363,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                                     ).also { Previews.settled(job.id, it) }
                                 },
                                 onError = { m -> scope.launch { snackbar.showSnackbar(m.ifBlank { ctx.getString(R.string.error_generic) }) } },
+                                why = remember(review) { com.xlollx.songport.sync.MatchExplain.ofReview(store.data, job, review, engine.matchPolicy(job)) },
                             )
                             BlacklistMenu(menu, { menu = false }, review.source) { artistOnly -> blacklist(review.source, artistOnly) }
                             }

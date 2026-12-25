@@ -5646,4 +5646,16 @@
     <string name="whats_new_25_kept_title">Más seguridad al mantener iguales las playlists</string>
     <string name="whats_new_25_kept_body">Cuando tu servidor, o un servicio que sabe decirlo, ya no tiene una canción, Trackhop ya no la quita de tus otras playlists: la sincronización lo dice y tú decides en su vista previa. Un cambio hecho justo después de una sincronización lo ve la siguiente. Y muchas correcciones: el bloqueo de la app vuelve a preguntar tras cinco minutos fuera, y un inicio de sesión que falla dice qué hacer.</string>
     <string name="note_gone_from_service">No quitadas: %1$d. %2$s ya no tiene estas canciones, o no puede decir si las tiene, así que quizá no las quitaste tú. Se quedan en tus otras playlists. Para quitarlas también de ahí, abre la vista previa y confirma.</string>
+    <string name="why_reason_version_named">otra versión: %1$s</string>
+    <string name="why_reason_plain_song">no es la versión que tienes: %1$s</string>
+    <string name="why_reason_artist_named">otro artista: %1$s</string>
+    <string name="why_reason_other_piece">un número solo en uno de los títulos: %1$s</string>
+    <string name="why_reason_more_words">palabras solo en uno de los títulos: %1$s</string>
+    <string name="why_reason_one_word">una palabra del título es distinta: %1$s</string>
+    <string name="why_reason_held_for">ya está en esta playlist por: %1$s</string>
+    <string name="why_reason_held">ya está en esta playlist por otra canción</string>
+    <string name="why_reason_length_forgiven">título, artista y álbum coinciden</string>
+    <string name="why_reason_artist_forgiven">título, álbum y duración coinciden</string>
+    <string name="search_closest">Resultados más cercanos</string>
+    <string name="match_view_lengths">%1$s aquí, %2$s allí</string>
 </resources>

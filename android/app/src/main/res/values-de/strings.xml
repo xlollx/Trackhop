@@ -5637,4 +5637,16 @@
     <string name="whats_new_25_kept_title">Mehr Sicherheit, wenn Playlists gleich bleiben</string>
     <string name="whats_new_25_kept_body">Hat dein eigener Server oder ein Dienst, der es sagen kann, einen Titel nicht mehr, entfernt Trackhop ihn nicht mehr aus deinen anderen Playlists: Der Sync sagt es, und du entscheidest in der Vorschau. Eine Änderung direkt nach einem Sync sieht der nächste. Dazu viele Korrekturen: Die App-Sperre fragt nach fünf Minuten Abwesenheit erneut, und eine fehlgeschlagene Anmeldung sagt, was zu tun ist.</string>
     <string name="note_gone_from_service">Nicht entfernt: %1$d. %2$s hat diese Songs nicht mehr oder kann nicht sagen, ob sie noch da sind; vielleicht hast du sie also nicht selbst entfernt. Sie bleiben in deinen anderen Playlists. Um sie auch dort zu entfernen, öffne die Vorschau und bestätige.</string>
+    <string name="why_reason_version_named">andere Version: %1$s</string>
+    <string name="why_reason_plain_song">nicht die Version, die du hast: %1$s</string>
+    <string name="why_reason_artist_named">anderer Künstler: %1$s</string>
+    <string name="why_reason_other_piece">eine Zahl nur in einem Titel: %1$s</string>
+    <string name="why_reason_more_words">Wörter nur in einem Titel: %1$s</string>
+    <string name="why_reason_one_word">ein Wort im Titel ist anders: %1$s</string>
+    <string name="why_reason_held_for">schon in dieser Playlist für: %1$s</string>
+    <string name="why_reason_held">schon in dieser Playlist für einen anderen Song</string>
+    <string name="why_reason_length_forgiven">Titel, Künstler und Album stimmen überein</string>
+    <string name="why_reason_artist_forgiven">Titel, Album und Länge stimmen überein</string>
+    <string name="search_closest">Ähnlichste Treffer</string>
+    <string name="match_view_lengths">%1$s hier, %2$s dort</string>
 </resources>

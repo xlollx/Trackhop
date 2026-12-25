@@ -12,6 +12,7 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.Labels
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.ReviewDecisions
+import com.xlollx.songport.sync.MatchExplain
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
@@ -338,6 +339,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                             put("title", e.title); put("artist", e.artist?.let { JsonPrimitive(it) } ?: JsonNull)
                             put("length", e.length); put("lengthDiffMs", e.lengthDiffMs); put("version", e.version); put("album", e.album)
                             put("reasons", JsonArray(e.reasons.map { JsonPrimitive(it.name.lowercase()) }))
+                            put("why", MatchExplain.reasonsLine(e))
                         } }))
                     })
                 }
@@ -472,7 +474,8 @@ private fun Web.reviewOf(r: SyncReport, job: SyncJob) = buildJsonObject {
     // when they were added, each with the service's answer, and the service that refused them.
     put("rejectedTracks", buildJsonArray { r.refusedTracks.forEach { t -> add(buildJsonObject { put("track", trackRef(t)); put("reason", r.rejected[t.id].orEmpty()) }) } })
     put("rejectedBy", label(job.target.provider))
-    put("toCheck", buildJsonArray { r.reviewTracks.forEach { add(review(it)) } })
+    // Each with why it is to check, in English words.
+    put("toCheck", buildJsonArray { r.reviewTracks.forEach { m -> add(JsonObject(review(m) + ("why" to JsonPrimitive(MatchExplain.reasonsLine(MatchExplain.ofReview(env.store.data, job, m, SyncEngine(env).matchPolicy(job))))))) } })
     put("removed", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
 }
 

@@ -5987,4 +5987,16 @@
     <string name="whats_new_25_kept_title">Надёжнее, когда плейлисты остаются одинаковыми</string>
     <string name="whats_new_25_kept_body">Если на вашем сервере или в сервисе, который умеет об этом сообщить, трека больше нет, Trackhop больше не удаляет его из других ваших плейлистов: синхронизация скажет об этом, а решите вы в её предпросмотре. Изменение, сделанное сразу после синхронизации, увидит следующая. И много исправлений: блокировка приложения спрашивает снова после пяти минут отсутствия, а неудавшийся вход подсказывает, что делать.</string>
     <string name="note_gone_from_service">Не удалено: %1$d. Этих треков больше нет в %2$s, или узнать это не удаётся, поэтому, возможно, их убрали не вы. Они остаются в других ваших плейлистах. Чтобы удалить их и оттуда, откройте предпросмотр и подтвердите.</string>
+    <string name="why_reason_version_named">другая версия: %1$s</string>
+    <string name="why_reason_plain_song">не та версия, что у вас: %1$s</string>
+    <string name="why_reason_artist_named">другой исполнитель: %1$s</string>
+    <string name="why_reason_other_piece">число только в одном названии: %1$s</string>
+    <string name="why_reason_more_words">слова только в одном названии: %1$s</string>
+    <string name="why_reason_one_word">одно слово в названии другое: %1$s</string>
+    <string name="why_reason_held_for">уже в этом плейлисте для: %1$s</string>
+    <string name="why_reason_held">уже в этом плейлисте для другой песни</string>
+    <string name="why_reason_length_forgiven">название, исполнитель и альбом совпадают</string>
+    <string name="why_reason_artist_forgiven">название, альбом и длина совпадают</string>
+    <string name="search_closest">Самые близкие результаты</string>
+    <string name="match_view_lengths">%1$s здесь, %2$s там</string>
 </resources>

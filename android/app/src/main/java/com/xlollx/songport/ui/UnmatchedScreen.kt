@@ -342,6 +342,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(review.source),
                         onReplace = { chosen -> engine.replaceMatch(job, reportId, review, chosen) },
                         onError = ::fail,
+                        why = remember(review) { com.xlollx.songport.sync.MatchExplain.ofReview(data, job, review, engine.matchPolicy(job)) },
                     )
                 }
             }
@@ -486,6 +487,8 @@ fun ReviewRow(
     onDiscard: (() -> Unit)? = null,
     selected: Boolean? = null,
     onLongPress: (() -> Unit)? = null,
+    /** Why it is to check, under the two songs. */
+    why: List<com.xlollx.songport.sync.MatchExplain.Note> = emptyList(),
 ) {
     var changing by remember { mutableStateOf(false) }
     val score = stringResource(R.string.review_score, (review.score * 100).toInt())
@@ -510,7 +513,7 @@ fun ReviewRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(10.dp))
-                TrackLine(review.chosen, Modifier.weight(1f))
+                TrackLine(review.chosen, Modifier.weight(1f), note = reasonsText(why))
             }
         }
         if (!changing) {
@@ -579,15 +582,19 @@ private fun UnmatchedRow(
             InsetTrack(Modifier.padding(top = 8.dp)) {
                 Text(stringResource(R.string.search_suggested), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = sectionTitleColor(JobColor.PINK))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TrackLine(suggestion, Modifier.weight(1f))
+                    val read = remember(track, suggestion, policy) { com.xlollx.songport.sync.MatchExplain.explain(track, suggestion, policy) }
+                    TrackLine(suggestion, Modifier.weight(1f), note = reasonsText(read.label))
                     Spacer(Modifier.width(8.dp))
-                    FilledTonalButton(enabled = !accepting, modifier = Modifier.heightIn(min = 48.dp), onClick = {
+                    val add: () -> Unit = {
                         accepting = true
                         scope.launch {
                             try { onPick(suggestion) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { onError(e.message ?: "") }
                             accepting = false
                         }
-                    }) { Text(stringResource(R.string.unmatched_add)) }
+                    }
+                    // Another version or another artist's: offered, with no button that stands out.
+                    if (read.likely) FilledTonalButton(enabled = !accepting, modifier = Modifier.heightIn(min = 48.dp), onClick = add) { Text(stringResource(R.string.unmatched_add)) }
+                    else TextButton(enabled = !accepting, modifier = Modifier.heightIn(min = 48.dp), onClick = add) { Text(stringResource(R.string.unmatched_add)) }
                 }
             }
         }
@@ -621,7 +628,7 @@ private fun UnmatchedRow(
                     whyBusy = true
                     scope.launch {
                         try {
-                            why = com.xlollx.songport.sync.MatchExplain.explainAll(track, search(query).hits.map { it.track }, policy)
+                            why = com.xlollx.songport.sync.MatchExplain.explained(search(query), track, policy)
                         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { onError(e.message ?: "") }
                         whyBusy = false
                     }

@@ -5635,4 +5635,16 @@
     <string name="whats_new_25_kept_title">Listeler aynı tutulurken daha güvenli</string>
     <string name="whats_new_25_kept_body">Kendi sunucunda ya da bunu bildirebilen bir serviste artık olmayan bir şarkıyı Trackhop diğer çalma listelerinden kaldırmaz: senkronizasyon bunu söyler, sen de önizlemesinde karar verirsin. Senkronizasyondan hemen sonra yaptığın değişikliği bir sonraki görür. Ayrıca birçok düzeltme: uygulama kilidi beş dakika uzak kalınca yeniden sorar, başarısız bir giriş ne yapman gerektiğini söyler.</string>
     <string name="note_gone_from_service">Kaldırılmadı: %1$d. Bu şarkılar artık %2$s üzerinde yok ya da olup olmadıkları öğrenilemiyor, yani onları siz kaldırmamış olabilirsiniz. Diğer çalma listelerinizde kalırlar. Onları oradan da kaldırmak için önizlemeyi açıp onaylayın.</string>
+    <string name="why_reason_version_named">başka bir sürüm: %1$s</string>
+    <string name="why_reason_plain_song">sendeki sürüm değil: %1$s</string>
+    <string name="why_reason_artist_named">başka bir sanatçı: %1$s</string>
+    <string name="why_reason_other_piece">yalnızca bir başlıkta olan sayı: %1$s</string>
+    <string name="why_reason_more_words">yalnızca bir başlıkta olan sözcükler: %1$s</string>
+    <string name="why_reason_one_word">başlıkta bir sözcük farklı: %1$s</string>
+    <string name="why_reason_held_for">bu çalma listesinde zaten şunun için var: %1$s</string>
+    <string name="why_reason_held">bu çalma listesinde zaten başka bir şarkı için var</string>
+    <string name="why_reason_length_forgiven">başlık, sanatçı ve albüm aynı</string>
+    <string name="why_reason_artist_forgiven">başlık, albüm ve süre aynı</string>
+    <string name="search_closest">En yakın sonuçlar</string>
+    <string name="match_view_lengths">burada %1$s, orada %2$s</string>
 </resources>

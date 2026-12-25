@@ -5,6 +5,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.MatchView
 import com.xlollx.songport.sync.SavedMatches
 
@@ -30,6 +31,8 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
         val artists = if (t.artists.isEmpty()) "" else "<br><span class=\"muted\">${h(t.artistLine)}</span>"
         return h(t.title) + artists
     }
+    fun lengths(row: MatchView.Row): String =
+        row.lengths?.let { (a, b) -> "<br><span class=\"muted\">${h(Texts.t("match_view_lengths", Durations.format(a), Durations.format(b)))}</span>" }.orEmpty()
     val body = StringBuilder()
     body.append("""<p><a href="/syncs/${q(job.id)}">← ${h(job.name)}</a></p>""")
     body.append("""<div class="card"><p class="muted">Every song remembered between $src and $dst, with the song matched to it and how: the same ISRC, the same file, the same words, or how close they read. Songs to look at come first. Nothing is asked of either service here. To change a match use <a href="/tofix">To fix</a>, <a href="/tools/matches">Saved matches</a> or the run's review.</p>""")
@@ -59,7 +62,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
                 row.how == MatchView.How.FUZZY -> "${row.percent ?: 0}%"
                 else -> ""
             }
-            body.append("<tr><td>${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td>$target</td><td><span class=\"badge\">${h(how)}</span></td></tr>")
+            body.append("<tr><td>${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td>$target</td><td><span class=\"badge\">${h(how)}</span>${lengths(row)}</td></tr>")
         }
         body.append("</tbody></table>")
         if (list.size > SHOWN) body.append("""<p class="muted">…and ${list.size - SHOWN} more: search to find them.</p>""")

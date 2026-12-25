@@ -682,7 +682,8 @@ data class TargetSearch(
 ) {
     /** Where a result came from: the song catalogue, the source track's album, or a wider catalogue (YouTube videos). */
     enum class Kind { SONG, ALBUM, VIDEO }
-    data class Hit(val track: Track, val score: Double, val kind: Kind)
+    /** [why]: what the matcher read in it against the song looked for; null for a search without one. */
+    data class Hit(val track: Track, val score: Double, val kind: Kind, val why: com.xlollx.songport.sync.MatchExplain.Explained? = null)
     fun of(kind: Kind): List<Hit> = hits.filter { it.kind == kind }
 }
 

@@ -121,6 +121,8 @@ fun isTransientNetwork(msg: String?): Boolean {
 
 /** Below the match threshold but close enough to be worth proposing in the review. */
 private const val HINT_THRESHOLD = 0.45
+/** [SyncEngine.savedDoubt]: a saved match with nothing to ask about it. */
+private const val NOTHING_TO_ASK = -1.0
 /** Artists whose songs on a home server a run keeps at once. */
 private const val ARTISTS_KEPT = 64
 /** The songs of the wanted artist a search by hand lists, and what a title like the typed one counts among them. */
@@ -160,6 +162,9 @@ class SyncEngine(
     /** Another engine like this one: what a run remembers is its own, so runs side by side take one each. */
     internal fun another() = SyncEngine(env, clock, texts)
     private fun str(name: String, vararg args: Any): String = texts(name, args)
+
+    /** Where the matching says something else than the one before it, for the log ([RuleChanges]). */
+    private val ruleChanges = RuleChanges { env.log("matching", it) }
 
     /** Best candidate under the threshold per source track searched in this run: the review's proposals. */
     private val hints = java.util.concurrent.ConcurrentHashMap<String, Track>()
@@ -1367,10 +1372,8 @@ class SyncEngine(
                 if (cachedId == found.id && !store.hasDecision(src.id, s.id, dstKey)) {
                     // Found by an older matching: the current one checks it. One it no longer finds sure is
                     // asked about in the review, never removed by itself; the user's own choices are never asked.
-                    val stale = store.autoRevision(key)?.let { it < Matcher.REVISION } == true
-                    val score = if (stale || Matcher.liveInPlaceOf(s, found)) Matcher.score(s, found, matchPolicy) else null
-                    if (score != null && (Matcher.liveInPlaceOf(s, found) || score < job.policy.reviewThreshold)) liveSuspects += MatchReview(s, found, score)
-                    else if (stale) checked[key] = found.id
+                    val score = savedDoubt(job, key, s, found, matchPolicy)
+                    if (score == null) checked[key] = found.id else if (score >= 0) liveSuspects += MatchReview(s, found, score)
                 }
             } else if (linked != null) {
                 matchedDstIds += linked
@@ -2429,7 +2432,7 @@ class SyncEngine(
         val scannedAt = if (!direct && Wanted.isServer(dst.id) && toSearch.any { store.cachedMiss(src.id, it.id, dstKey) }) scanned ?: lastScan(dst) else 0L
         // How each track found its match, for one line of the log when the search ends or stops.
         val tally = MatchTally()
-        fun logTally() { tally.line()?.let { env.log("engine", "${dst.displayName}: $it") } }
+        fun logTally() { tally.line()?.let { env.log("engine", "${dst.displayName}: $it") }; ruleChanges.close(dst.displayName) }
         // The service said not to ask again ([com.xlollx.songport.model.NoRetry], #2311): no more searches
         // in this run, but the songs matched before (saved matches, the same account) still go on, and
         // the ones left unsearched wait for the next run (never "not found").
@@ -2694,6 +2697,18 @@ class SyncEngine(
     /** [this] for matching on [dst]: a personal server's titles may be its files' names ([MatchPolicy.fileNames]). */
     private fun MatchPolicy.on(dst: MusicProvider): MatchPolicy = if (Wanted.isServer(dst.id)) copy(fileNames = true) else this
 
+    /**
+     * What the matching now says of [found], saved under [key] as [s]'s match and not the user's choice: the score
+     * to ask about it with ([Matcher.asksAgain]), null for one made under an older revision and good
+     * under this one (to be noted so), [NOTHING_TO_ASK] for any other.
+     */
+    private fun savedDoubt(job: SyncJob, key: String, s: Track, found: Track, policy: MatchPolicy): Double? {
+        val revision = store.autoRevision(key)
+        val score = Matcher.asksAgain(s, found, policy, revision) ?: return if (revision != null && revision < Matcher.REVISION) null else NOTHING_TO_ASK
+        if (revision != null && revision < Matcher.REVISION && !Matcher.liveInPlaceOf(s, found)) ruleChanges.saved(job.name, s, found, policy)
+        return score
+    }
+
     /** The destination's own track for a link of [s] to its service (exact id: score 1.0), or null. */
     private suspend fun byLink(dst: MusicProvider, s: Track): Matcher.Scored? {
         if (s.links.isEmpty() || s.kind.isNotEmpty()) return null
@@ -2734,7 +2749,12 @@ class SyncEngine(
         var runnerUp: Matcher.Scored? = null
         var sawCandidates = false
         var sawTags = false
+        // All the searches brought so far, songs another track holds included: whether an album holds one track of a title is told by all of it.
+        val seen = LinkedHashMap<String, Track>()
+        val asked = RuleChanges.Asked(s, policy).takeIf { exclude.isEmpty() }
         fun consider(all: List<Track>, against: Track = s): Matcher.Scored? {
+            all.forEach { seen.putIfAbsent(it.id, it) }
+            asked?.read(all)
             // Songs another track of the source took already (#94): the next best one, if any.
             val found = if (exclude.isEmpty()) all else all.filter { it.id !in exclude }
             if (found.isNotEmpty()) sawCandidates = true
@@ -2743,8 +2763,11 @@ class SyncEngine(
                 versionLooked += dst.id
                 if (found.any { Matcher.explicitOf(it) != null }) versionMarked += dst.id
             }
-            val best = Matcher.bestScored(against, found, 0.0, policy)
-            if (best != null && best.score >= policy.acceptThreshold) return best.also { otherVersionOnly.remove(versionKey(dst, s)) }
+            val best = Matcher.bestScored(against, found, 0.0, policy, seen.values.toList())
+            if (best != null && best.score >= policy.acceptThreshold) return best.also {
+                otherVersionOnly.remove(versionKey(dst, s))
+                asked?.let { a -> ruleChanges.compare(dst.displayName, s, a.before, best, policy, seen.values.toList()) }
+            }
             // "Only clean" / "Only explicit": the song is there, in the other version only. Not a miss, and not taken.
             if (policy.versionOnly) Matcher.bestScored(against, found, policy.acceptThreshold, policy.copy(explicitOnly = false))
                 ?.takeIf { Matcher.otherVersion(it.track, policy) }?.let { otherVersionOnly[versionKey(dst, s)] = it.track }
@@ -2836,6 +2859,7 @@ class SyncEngine(
             }
             // Last resort, where the service has one: a wider catalogue (YouTube videos for YouTube Music).
             if (s.kind.isEmpty()) consider(dst.searchWide(env, s))?.let { return it }
+            asked?.let { ruleChanges.compare(dst.displayName, s, it.before, null, policy, seen.values.toList()) }
             return null
         } finally {
             // Not found, but something came close: the review offers it as a one-tap proposal.
@@ -4224,6 +4248,7 @@ class SyncEngine(
     private suspend fun searchOnTargetHere(job: SyncJob, query: String, source: Track?, reportId: String?): TargetSearch {
         val (_, dst) = providers(job)
         val found = searchOn(dst, job.target.playlistId, job.policy, query, source)
+            .let { heldSaid(job, dst, it, source) }
         if (reportId != null && found.fromAlbumLink) {
             val added = resolveFromAlbum(job, reportId, found.hits.map { it.track })
             if (added.isNotEmpty()) return found.copy(added = added.map { it.first.toString() })
@@ -4239,13 +4264,51 @@ class SyncEngine(
         return found
     }
 
+    /** [found] with the results [job]'s target playlist has already for another song said so ([HeldSongs]). */
+    private suspend fun heldSaid(job: SyncJob, dst: MusicProvider, found: TargetSearch, source: Track?): TargetSearch {
+        if (source == null || source.kind.isNotEmpty() || job.target.playlistId == null) return found
+        val others = HeldSongs.others(store.data, job, found.hits.mapTo(HashSet()) { it.track.id }, source)
+        val listed = if (others.isEmpty()) return found else playlistIds(job, dst) ?: return found
+        return found.copy(hits = found.hits.map { h ->
+            // Another song without a name, and a result that is surely this one: the same song under another id, most likely.
+            val held = others[h.track.id]?.takeIf { h.track.id in listed && (it.isNotEmpty() || h.score < matchPolicy(job).reviewThreshold) }
+            if (held == null || h.why == null) h else h.copy(why = h.why.copy(notes = listOf(MatchExplain.Note(MatchExplain.Reason.HELD, held)) + h.why.notes))
+        })
+    }
+
+    /**
+     * The ids on [job]'s target playlist, as they are known: the listing kept for the review, or the
+     * two-way pair's links. Only a personal server is asked when neither says; null when it is not known.
+     */
+    private suspend fun playlistIds(job: SyncJob, dst: MusicProvider): Set<String>? {
+        val targetId = job.target.playlistId ?: return null
+        TargetEntries.get(entriesKey(dst, targetId))?.let { (kept, _) -> return kept.mapTo(HashSet()) { it.id } }
+        store.pairState(job)?.let { st ->
+            val sourceFirst = st.a == FileStore.sideKey(job.source.provider, job.source.playlistId)
+            return st.links.flatMapTo(HashSet()) { (a, b) -> listOf(if (sourceFirst) b else a) }
+        }
+        if (!Wanted.isServer(dst.id)) return null
+        return try {
+            dst.tracks(env, targetId).also { keepEntries(dst, targetId, it) }.mapTo(HashSet()) { it.id }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+            env.log("engine", "${job.name}: the playlist on ${dst.displayName} not read for the search: ${e.message?.take(120)}")
+            null
+        }
+    }
+
     /**
      * The same search on any service [dst], for a playlist [playlistId] (its kind decides what is
      * searched) under [given], scored as a run scores on [dst] (a personal server's file names).
      */
     suspend fun searchOn(dst: MusicProvider, playlistId: String?, given: MatchPolicy, query: String, source: Track? = null): TargetSearch {
         val policy = given.on(dst)
-        fun hit(t: Track, kind: TargetSearch.Kind) = TargetSearch.Hit(t, if (source != null) Matcher.score(source, t, policy) else 0.0, kind)
+        // All the search brought, repeated editions included: an album's only track of a title is told by all of it.
+        val seenSongs = LinkedHashMap<String, Track>()
+        fun hit(t: Track, kind: TargetSearch.Kind): TargetSearch.Hit {
+            if (source == null || source.kind.isNotEmpty()) return TargetSearch.Hit(t, if (source != null) Matcher.score(source, t, policy) else 0.0, kind)
+            val why = MatchExplain.explain(source, t, policy, seenSongs.values.toList().ifEmpty { null })
+            return TargetSearch.Hit(t, why.score, kind, why)
+        }
         // A Shazam share names the song but lives on no service: search for what it names.
         if (ShazamShare.isShazam(query)) ShazamShare.track(query)?.let { return searchOn(dst, playlistId, policy, ShazamShare.query(it), source) }
         // A TikTok video: the song its page names. The creator's own sound names none.
@@ -4263,6 +4326,7 @@ class SyncEngine(
         if (kind.isEmpty()) dst.albumLink(query)?.let { albumId ->
             val songs = dst.albumTracks(env, albumId).filter { it.kind.isEmpty() }
             if (songs.isEmpty()) throw ProviderException(str("link_album_empty", dst.label(env)))
+            songs.forEach { seenSongs.putIfAbsent(it.id, it) }
             val hits = songs.map { hit(it, TargetSearch.Kind.ALBUM) }
             return TargetSearch(if (source != null) hits.sortedByDescending { it.score } else hits, songs.firstNotNullOfOrNull { it.album.ifBlank { null } }, true, fromAlbumLink = true)
         }
@@ -4310,6 +4374,7 @@ class SyncEngine(
             }.distinctBy { it.id }
         // The likeliest of them, by the song looked for or by what was typed.
         songs = (songs + own.sortedByDescending { maxOf(Matcher.score(source!!, it, policy), Matcher.titleSimilarity(title, it.title) * TYPED_WEIGHT) }.take(ARTIST_HITS)).distinctBy { it.id }
+        (songs + own).forEach { seenSongs.putIfAbsent(it.id, it) }
         val hits = ArrayList<TargetSearch.Hit>()
         val seen = HashSet<String>()
         // Of the editions of one song, the one closest to the song looked for is the one shown.
@@ -4321,6 +4386,7 @@ class SyncEngine(
                 // The artist's songs, where read, say it better than a search for songs named like the album.
                 val byAlbum = own.ifEmpty { runCatching { dst.searchFor(env, Track(id = "", title = name, artists = source.artists.take(1)), playlistId) }.getOrDefault(emptyList()) }
                 // Un servizio che non riporta l'album nei risultati non permette di dire se il disco c'e'.
+                byAlbum.forEach { seenSongs.putIfAbsent(it.id, it) }
                 if ((byAlbum + songs).any { it.album.isNotBlank() }) {
                     val wanted = Matcher.normalizeTitle(name)
                     val ofAlbum = (byAlbum + songs).filter {
@@ -4339,11 +4405,14 @@ class SyncEngine(
             add(wide, TargetSearch.Kind.VIDEO)
         }
         if (source == null) return TargetSearch(hits, album, albumFound)
-        // A match first, then the wanted artist's songs, then the others': each group the closest first.
+        // A match first, then the same title by the same artist in another version or length, then the
+        // wanted artist's other songs, then the others': each group the closest first.
         fun group(h: TargetSearch.Hit) = when {
             h.score >= policy.acceptThreshold -> 0
-            h.kind != TargetSearch.Kind.VIDEO && source.artists.isNotEmpty() && Matcher.isBy(source.artists, h.track) -> 1
-            else -> 2
+            h.kind == TargetSearch.Kind.VIDEO || source.artists.isEmpty() -> 3
+            h.why?.sameSong == true -> 1
+            Matcher.isBy(source.artists, h.track) -> 2
+            else -> 3
         }
         return TargetSearch(hits.sortedWith(compareBy<TargetSearch.Hit> { group(it) }.thenByDescending { it.score }), album, albumFound)
     }

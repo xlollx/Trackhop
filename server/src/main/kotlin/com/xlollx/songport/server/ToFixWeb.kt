@@ -1,6 +1,7 @@
 package com.xlollx.songport.server
 
 import com.xlollx.songport.data.FileStore
+import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
@@ -214,9 +215,15 @@ internal fun Web.toFixPage(r: Web.Req) {
     send(r.ex, 200, page("To fix", body.toString()))
 }
 
+/** Why the song proposed for [i] is to check, as its sync's review says it; "" for a row with none. */
+private fun Web.toFixReasons(i: ToFix.Item): String {
+    val job = env.store.job(i.places.first().jobId) ?: return ""
+    return i.suggestion?.let { reviewReasons(job, MatchReview(i.track, it, i.score)) }.orEmpty()
+}
+
 private fun Web.toFixRow(i: ToFix.Item, by: String, state: Map<String, String>, ticked: Boolean): String {
     val what = when {
-        i.suggestion != null -> """Suggested: ${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%"""
+        i.suggestion != null -> """Suggested: ${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%${toFixReasons(i).let { if (it.isEmpty()) "" else "<br>${h(it)}" }}"""
         i.rejected != null -> Texts.t("web_tofix_rejected", h(familyName(i.targetService)), h(i.rejected.orEmpty()))
         i.unavailable -> "Not available in your country on ${h(familyName(i.targetService))}"
         i.absent -> "${h(familyName(i.targetService))} returned nothing"

@@ -26,8 +26,10 @@ object Matcher {
      * 3 with the 1.18 switch, where names are compared across scripts too; 1.17 keeps its misses.
      * 4 with 2.2: traditional and simplified Chinese as one, artists' other names from MusicBrainz,
      * title and album when the artists are written in two scripts, version words in more languages.
+     * 5 with [MatchRules]: another version, another piece and another act are never taken unasked, and
+     * one thing that disagrees is forgiven where everything else agrees.
      */
-    val REVISION: Int get() = if (Features.v2) 4 else 2
+    val REVISION: Int get() = if (Features.v2) 5 else 2
 
     /**
      * Like [REVISION], for the misses remembered on a personal server only (the other services keep
@@ -39,8 +41,9 @@ object Matcher {
      *   and scored as one word: a song a server missed so is searched once more.
      * 5 with the title asked with its apostrophes written the other way ([otherApostrophes], #220).
      * 6 with the artist's own songs looked through when the title brings nothing close ([wouldFind], #220).
+     * 7 with the length forgiven where the album holds one track of that title ([MatchRules]).
      */
-    const val SERVER_REVISION = 6
+    const val SERVER_REVISION = 7
 
     /**
      * The same file found by its name alone ([byFileName]): sure, though a little under the very path
@@ -179,10 +182,12 @@ object Matcher {
      * versione live sulla destinazione e' comunque un'approssimazione accettabile.
      * "remaster/mono/stereo" sono neutri: e' lo stesso brano.
      */
-    fun versionFactor(srcTitle: String, candTitle: String): Double =
-        versionFactorN(versionMarkers(srcTitle) - NEUTRAL_VERSIONS, versionMarkers(candTitle) - NEUTRAL_VERSIONS)
+    fun versionFactor(srcTitle: String, candTitle: String): Double = versionFactorN(allMarkers(srcTitle), allMarkers(candTitle))
 
-    private fun versionFactorN(a: Set<String>, b: Set<String>): Double {
+    /** The other versions [title] names: [versionMarkers] without the neutral ones, and those only its subtitle tells ([MatchRules.moreMarkers]). */
+    internal fun allMarkers(title: String): Set<String> = versionMarkers(title) - NEUTRAL_VERSIONS + MatchRules.moreMarkers(title)
+
+    internal fun versionFactorN(a: Set<String>, b: Set<String>): Double {
         return when {
             a == b -> 1.0
             (b - a).isNotEmpty() -> 0.55
@@ -213,7 +218,7 @@ object Matcher {
     private val PART = Regex("""\b(?:pts?|parts?|parte|partie|teil)\s+(\d+|[ivxlc]+)\b""")
 
     /** A Roman numeral's value ("iv" → 4), or null when it is not one written the usual way. */
-    private fun roman(s: String): Int? {
+    internal fun roman(s: String): Int? {
         val v = mapOf('i' to 1, 'v' to 5, 'x' to 10, 'l' to 50, 'c' to 100)
         var total = 0
         for (i in s.indices) {
@@ -341,6 +346,26 @@ object Matcher {
 
     private const val SPACED_MIN = 4
 
+    private val ONE_SIGN = Regex("""[\p{L}\p{N}]""")
+
+    /**
+     * [text] with every run of [SPACED_MIN] or more single letters and digits written as the word it is:
+     * "p a r a d 0 x 1 c (Live)" is "parad0x1c (Live)". Compared with their spaces, two such titles look
+     * half alike for the spaces alone.
+     */
+    fun joinSpaced(text: String): String {
+        val words = text.split(' ')
+        if (words.count { it.length == 1 } < SPACED_MIN) return text
+        val out = ArrayList<String>()
+        var i = 0
+        while (i < words.size) {
+            var j = i
+            while (j < words.size && words[j].length == 1 && ONE_SIGN.matches(words[j])) j++
+            if (j - i >= SPACED_MIN) { out += words.subList(i, j).joinToString(""); i = j } else out += words[i++]
+        }
+        return out.joinToString(" ")
+    }
+
     /** Two normalised titles that are one written in spaced letters and the other joined ("p a r a d 0 x 1 c", "parad0x1c"). */
     private fun spacedSame(a: String, b: String): Boolean {
         fun spaced(t: String) = t.split(' ').count { it.length == 1 } >= SPACED_MIN
@@ -349,7 +374,7 @@ object Matcher {
 
     /** How alike two titles are as the matcher reads them: [similarity] of the normalised ones, spaced letters as one word. */
     fun titleSimilarity(a: String, b: String): Double {
-        val na = normalizeTitle(a); val nb = normalizeTitle(b)
+        val na = normalizeTitle(joinSpaced(a)); val nb = normalizeTitle(joinSpaced(b))
         return if (na.isNotEmpty() && na != nb && spacedSame(na, nb)) 1.0 else similarity(na, nb)
     }
 
@@ -410,7 +435,7 @@ object Matcher {
     }
 
     /** The numbers in a normalised title, as words: two titles with different ones are different pieces. */
-    private fun numbers(t: String): Set<String> = t.split(' ').filter { w -> w.isNotEmpty() && w.all { it.isDigit() } }.toSet()
+    internal fun numbers(t: String): Set<String> = t.split(' ').filter { w -> w.isNotEmpty() && w.all { it.isDigit() } }.toSet()
 
     fun normalizeArtist(s: String): String {
         var a = stripDiacritics(s).lowercase()
@@ -522,8 +547,11 @@ object Matcher {
         return maxOf(lev, jaccard, containment)
     }
 
-    fun artistScore(a: List<String>, b: List<String>): Double =
-        artistScoreN(a.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() }, b.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() })
+    fun artistScore(a: List<String>, b: List<String>): Double {
+        val s = artistScoreN(a.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() }, b.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() })
+        // "Qu?nto", "Quinto" and "Qunto": the sign stands for a letter, or for nothing.
+        return if (s < 1.0 && a.any { x -> b.any { y -> MatchRules.signedSame(x, y) } }) 1.0 else s
+    }
 
     /**
      * Another artist for sure: only when it can be told. Both sides known (a name left once
@@ -619,6 +647,15 @@ object Matcher {
         internal val imitator: Boolean by lazy { track.artists.any { IMITATOR.containsMatchIn(stripDiacritics(it).lowercase()) } }
         /** The end of its file's path, folded ([PathMatch.tail]); empty where the service gives none. */
         internal val pathTail: List<String> by lazy { PathMatch.tail(track.path) }
+        /** What only the title's subtitle tells of its version ([MatchRules.moreMarkers], [MatchRules.looseMarkers]). */
+        internal val more: Set<String> by lazy { MatchRules.moreMarkers(track.title) }
+        internal val loose: Set<String> by lazy { MatchRules.looseMarkers(track.title) }
+        internal val album: String by lazy { normalizeAlbum(track.album) }
+        /** The same track with a title and an album in spaced letters read as words ([joinSpaced]): what is compared. */
+        internal val read: Norm by lazy {
+            val title = joinSpaced(track.title); val album = joinSpaced(track.album)
+            if (title == track.title && album == track.album) this else norm(track.copy(title = title, album = album))
+        }
     }
 
     /** A track's names folded for comparing: the normalised forms, traditional Chinese as simplified (#81). */
@@ -628,7 +665,7 @@ object Matcher {
     )
 
     /** Versions that are the same recording: "remaster", "mono", "stereo". */
-    private val NEUTRAL_VERSIONS = setOf("remaster", "mono", "stereo")
+    internal val NEUTRAL_VERSIONS = setOf("remaster", "mono", "stereo")
 
     // ------------------------------------------------------------------ who else sings (feat.)
 
@@ -705,7 +742,7 @@ object Matcher {
      * name on one side and as two on the other). One side naming no guest says nothing: services put
      * them in different places, or leave them out.
      */
-    private fun guestsDiffer(s: Norm, c: Norm): Boolean {
+    internal fun guestsDiffer(s: Norm, c: Norm): Boolean {
         val ps = s.people; val pc = c.people
         if (ps.size < 2 || pc.size < 2) return false
         val mains = listOfNotNull(ps.first(), pc.first(), s.artists.firstOrNull(), c.artists.firstOrNull())
@@ -758,14 +795,48 @@ object Matcher {
 
     fun score(src: Track, cand: Track, policy: MatchPolicy = MatchPolicy()): Double = scoreN(norm(src), norm(cand), policy)
 
-    fun scoreN(s: Norm, c: Norm, policy: MatchPolicy = MatchPolicy()): Double {
+    fun scoreN(s: Norm, c: Norm, policy: MatchPolicy = MatchPolicy()): Double = verdict(s, c, policy).score
+
+    /**
+     * How sure [c] is [s], with the rule that had the last word: the weighed score ([weigh]), then
+     * [MatchRules]. [among]: every candidate the search brought, where they are known; without them
+     * nothing says that an album holds one track of a title, and another length is not forgiven.
+     */
+    internal fun verdict(s: Norm, c: Norm, policy: MatchPolicy = MatchPolicy(), among: List<Norm>? = null): MatchRules.Verdict =
+        MatchRules.decide(s.read, c.read, policy, weigh(s.read, c.read, policy), among)
+
+    /** [verdict] of two tracks, for the screens and the log. */
+    fun verdict(src: Track, cand: Track, policy: MatchPolicy = MatchPolicy(), among: List<Track>? = null): MatchRules.Verdict =
+        verdict(norm(src), norm(cand), policy, among?.map(::norm))
+
+    /**
+     * The score a saved match the engine made by itself is to be asked about with, or null when there is
+     * nothing to ask. [revision]: the one it was made under. A live take in place of the studio one is
+     * asked about whenever it was made. One made under an older [REVISION] is asked about when the rules
+     * now doubt a match that was sure; one that was already unsure then was asked about then.
+     */
+    fun asksAgain(src: Track, found: Track, policy: MatchPolicy, revision: Int?): Double? {
+        val live = liveInPlaceOf(src, found)
+        if (!live && (revision == null || revision >= REVISION)) return null
+        val s = norm(src).read; val c = norm(found).read
+        val weighed = weigh(s, c, policy)
+        val score = MatchRules.decide(s, c, policy, weighed, null).score
+        val asked = revision == RULES_BEFORE && weighed < policy.reviewThreshold
+        return score.takeIf { live || (it < policy.reviewThreshold && !asked) }
+    }
+
+    /** The [REVISION] whose matches were already sent to the review by [weigh] alone. */
+    private const val RULES_BEFORE = 4
+
+    /** The score by weight: the title and the artists, times the length, the version, the album and what else tells two songs apart. */
+    internal fun weigh(s: Norm, c: Norm, policy: MatchPolicy): Double {
         // A show with a known feed or Apple id (an OPML file, Apple's directory) is told by them, then by
         // title and publisher (see Podcasts). Shows with neither are scored as they always were.
         if ((s.track.kind == Track.KIND_PODCAST || c.track.kind == Track.KIND_PODCAST) && Podcasts.knowsMore(s.track, c.track)) return Podcasts.score(s.track, c.track)
         // The very file on both sides (a library's file on the server that holds it, #103): the song, whatever its tags say.
         if (s.track.path != null && c.track.path != null && PathMatch.same(s.pathTail, c.pathTail)) return 1.0
         // "x" for an artist or an album nobody filled in (iTunes): an empty field, unless both sides say it.
-        withoutPlaceholders(s, c)?.let { (s2, c2) -> return scoreN(s2, c2, policy) }
+        withoutPlaceholders(s, c)?.let { (s2, c2) -> return weigh(s2, c2, policy) }
         if (s.isrc != null && c.isrc != null && s.isrc == c.isrc && idTrusted(s.track, c.track)) return 1.0 * policyFactor(s.track, c.track, policy)
         // The same MusicBrainz recording (a tagged file on a personal server): exact, whatever the title says.
         if (s.track.mbids.isNotEmpty() && c.track.mbids.any { it in s.track.mbids } && idTrusted(s.track, c.track)) return 1.0 * policyFactor(s.track, c.track, policy)
@@ -828,7 +899,7 @@ object Matcher {
         if (policy.fileNames && score < 1.0) fileTitles(c.track.title, s.track.title).takeIf { it.isNotEmpty() && fileNameSafe(s, c) }?.let { titles ->
             val plain = policy.copy(fileNames = false)
             // Only a title that is then the source's own: "7 Rings" never becomes "Rings" for a song called so.
-            for (t in titles) norm(c.track.copy(title = t)).takeIf { asPart(it.title, s.title) == asPart(s.title, it.title) }?.let { score = max(score, scoreN(s, it, plain)) }
+            for (t in titles) norm(c.track.copy(title = t)).takeIf { asPart(it.title, s.title) == asPart(s.title, it.title) }?.let { score = max(score, weigh(s, it, plain)) }
         }
         // "Only clean" / "Only explicit": nothing above lifts the other version back (policyFactor made it 0).
         if (policy.versionOnly && otherVersion(c.track, policy)) return 0.0
@@ -842,7 +913,7 @@ object Matcher {
      * [s] and [c] with an artist or album that is only a [placeholder] taken as empty, so it does not
      * pull the score down; where both sides say it (the band X), it stays. Null when nothing changes.
      */
-    private fun withoutPlaceholders(s: Norm, c: Norm): Pair<Norm, Norm>? {
+    internal fun withoutPlaceholders(s: Norm, c: Norm): Pair<Norm, Norm>? {
         fun xs(t: Track) = t.artists.any(::placeholder)
         fun xa(t: Track) = placeholder(t.album)
         val artists = xs(s.track) != xs(c.track)
@@ -1025,16 +1096,25 @@ object Matcher {
     fun best(src: Track, candidates: List<Track>, threshold: Double = DEFAULT_THRESHOLD, policy: MatchPolicy = MatchPolicy()): Track? =
         bestScored(src, candidates, threshold, policy)?.track
 
-    data class Scored(val track: Track, val score: Double)
+    /** [rule]: the one of [MatchRules] that decided, null when the weighed score stood. */
+    data class Scored(val track: Track, val score: Double, val rule: MatchRules.Rule? = null)
 
-    /** Come best(), ma con il punteggio: sotto REVIEW_THRESHOLD l'abbinamento va mostrato per conferma. */
-    fun bestScored(src: Track, candidates: List<Track>, threshold: Double = DEFAULT_THRESHOLD, policy: MatchPolicy = MatchPolicy()): Scored? {
+    /**
+     * Come best(), ma con il punteggio: sotto REVIEW_THRESHOLD l'abbinamento va mostrato per conferma.
+     * [among]: all the search brought, when [candidates] leaves some of it out (songs taken by another one, earlier answers).
+     */
+    fun bestScored(src: Track, candidates: List<Track>, threshold: Double = DEFAULT_THRESHOLD, policy: MatchPolicy = MatchPolicy(), among: List<Track> = candidates): Scored? {
         if (candidates.isEmpty()) return null
         val s = norm(src)
         val all = candidates.map { norm(it) }
-        var best = all.map { Scored(it.track, scoreN(s, it, policy)) }.maxByOrNull { it.score } ?: return null
-        if (best.score < FILE_NAME_SCORE) byFileName(s, all)?.let { best = Scored(it.track, FILE_NAME_SCORE) }
-        return best.takeIf { it.score >= threshold }
+        val seen = if (among === candidates) all else among.map { norm(it) }
+        return bestOf(s, all) { c -> verdict(s, c, policy, seen).let { Scored(c.track, it.score, it.rule) } }.takeIf { it.score >= threshold }
+    }
+
+    /** The best of [all] by [scored], or [s]'s own file among them ([byFileName]) where nothing is surer. */
+    internal fun bestOf(s: Norm, all: List<Norm>, scored: (Norm) -> Scored): Scored {
+        val best = all.map(scored).maxBy { it.score }
+        return if (best.score < FILE_NAME_SCORE) byFileName(s, all)?.let { Scored(it.track, FILE_NAME_SCORE) } ?: best else best
     }
 
     /**
@@ -1085,7 +1165,7 @@ object Matcher {
 
         /** The words of a title, and in Latin letters too for one in another script: "Группа крови" meets "Gruppa krovi". */
         private fun tokens(n: Norm): Set<String> {
-            val own = n.title.split(' ').filter { it.isNotEmpty() }.toSet()
+            val own = n.read.title.split(' ').filter { it.isNotEmpty() }.toSet()
             if (!Translit.foreign(n.track.title) || !Features.v2) return own
             return own + normalizeTitle(Translit.latin(n.track.title) ?: return own).split(' ').filter { it.isNotEmpty() }
         }
