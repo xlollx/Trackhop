@@ -700,8 +700,8 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val (up, down) = members.partition { it.main }
     val kind = NwayKind.of(members)
     val equal = kind != NwayKind.FROM_ONE
-    if (src != null && !busy) body.append(choice(equal, "$back/choice?to=${if (equal) "one" else "equal"}"))
     if (src != null) body.append(needs(group, members, run, batches))
+    if (src != null && !busy) body.append(choice(equal, "$back/choice?to=${if (equal) "one" else "equal"}"))
     // A group saved before the rule keeps what it is; what a playlist of it cannot do is said, with the reason.
     val misfits = NwayEdit.misfits(env, NwayEdit.draftOf(group, members)).associateBy { it.item.downId }
     fun row(m: Nway.Member): String {
@@ -854,7 +854,7 @@ private fun Web.partLists(p: NwayHistory.Part): String {
 /** "What the last sync did here": [m]'s playlist after the last run, then the runs before it, each opening the same way (the app's sheet). */
 private fun Web.memberLastPage(r: Web.Req, group: SharedGroup, m: Nway.Member) {
     val parts = NwayHistory.parts(NwayHistory.batches(env.store.data.reports, multiMembers(group)), m)
-    val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p><div class="who">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b><br><span class="muted">${h(m.playlist.playlistName)}</span></div></div>""")
+    val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p><div class="who nway-of">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b><br><span class="muted">${h(m.playlist.playlistName)}</span></div></div>""")
     val last = parts.firstOrNull()
     if (last == null) body.append("<p>${h(env.text("last_run_never"))}</p>")
     else body.append("""<div class="card"><p class="muted">${Html.date(last.at)}</p>${partLists(last)}${last.down?.takeIf { it.hasReview() }?.let { """<p><a href="/syncs/${q(m.down.id)}/review/${q(it.id)}">${h(env.text("review_open"))}</a></p>""" } ?: ""}</div>""")

@@ -418,7 +418,7 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 .nway-row{padding:10px 0;border-top:1px solid var(--line)}.nway-block>h3+.nway-row{border-top:0}
 .nway-row>.button,.nway-row>form,.nway-row>details{margin:8px 0 0 44px}
 .nway-more>summary{color:var(--link);font-weight:600;font-size:14px;padding:4px 0}
-.nway-what{font-size:18px;margin:0 0 6px}.nway-state{font-size:14px;color:var(--ink-2)}.nway-mark{display:inline-block;width:18px;height:18px;line-height:18px;border-radius:50%;text-align:center;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--ink-2)}
+.nway-of{margin:0 0 12px}.nway-what{font-size:18px;margin:0 0 6px}.nway-state{font-size:14px;color:var(--ink-2)}.nway-mark{display:inline-block;width:18px;height:18px;line-height:18px;border-radius:50%;text-align:center;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--ink-2)}
 .nway-mark.ok{background:var(--ok);color:var(--surface)}.nway-mark.new{background:var(--accent);color:var(--accent-ink)}.nway-mark.bad{background:var(--err);color:var(--surface)}.nway-mark.wait{background:#fff4d6;color:#6b4e00}.wait{color:#8a5a00}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .wait{color:#f3d78a}:root:not([data-theme=light]) .nway-mark.wait{background:#3b3015}}
 :root[data-theme=dark] .wait{color:#f3d78a}:root[data-theme=dark] .nway-mark.wait{background:#3b3015}
