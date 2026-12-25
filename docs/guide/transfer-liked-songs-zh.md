@@ -19,8 +19,8 @@ i18n: transfer-liked-songs
 
 - 几千首歌也没问题：搜索在后台进行，应用会显示进度，检查中会列出没有找到的歌曲。
 - YouTube Music 里标记喜欢的歌曲可能包含视频：会按“艺人 - 歌名”读取。
-- 在 Amazon Music（2.4.6 起）上，请选择带爱心的歌单作为目标：喜欢的歌曲就在那里（[从 Spotify 到 Amazon Music，分步说明](spotify-to-amazon-music)，英文）。
-- 在 TIDAL 上，它们会进入你的收藏，专辑和艺人也一样（[从 Spotify 到 TIDAL](spotify-to-tidal)，英文）。
+- 在 Amazon Music（2.4.6 起）上，请选择带爱心的歌单作为目标：喜欢的歌曲就在那里（[从 Spotify 到 Amazon Music，分步说明](spotify-amazon-music-zh)）。
+- 在 TIDAL 上，它们会进入你的收藏，专辑和艺人也一样（[从 Spotify 到 TIDAL](spotify-tidal-zh)）。
 - 在你自己的服务器上，它们会变成 Navidrome 的星标、Jellyfin 的收藏和 Plex 的五星（[把 Spotify 带到你的服务器](spotify-to-navidrome-jellyfin)，英文）。
 - 收藏的专辑和关注的艺人是单独的同步，适用于支持它们的服务（少数仍在使用旧版播放器的 Amazon Music 账号除外）。
 

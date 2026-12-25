@@ -19,8 +19,8 @@ Lagu yang disukai sering kali menjadi "playlist" terpanjang yang dimiliki seseor
 
 - Ribuan lagu tidak masalah: pencarian berjalan di latar belakang dan aplikasi menampilkan kemajuannya; review mencantumkan yang tidak ditemukan.
 - Di YouTube Music, lagu yang Anda sukai bisa berisi video: video dibaca sebagai "artis - judul".
-- Di Amazon Music (sejak 2.4.6), pilih playlist bergambar hati sebagai tujuan: di sanalah lagu yang disukai berada ([Spotify ke Amazon Music, langkah demi langkah](spotify-to-amazon-music), dalam bahasa Inggris).
-- Di TIDAL, lagu masuk ke koleksi Anda, begitu juga album dan artis ([Spotify ke TIDAL](spotify-to-tidal), dalam bahasa Inggris).
+- Di Amazon Music (sejak 2.4.6), pilih playlist bergambar hati sebagai tujuan: di sanalah lagu yang disukai berada ([Spotify ke Amazon Music, langkah demi langkah](pindah-spotify-ke-amazon-music)).
+- Di TIDAL, lagu masuk ke koleksi Anda, begitu juga album dan artis ([Spotify ke TIDAL](pindah-spotify-ke-tidal)).
 - Di server Anda sendiri, lagu menjadi bintang di Navidrome, favorit di Jellyfin, dan lima bintang di Plex ([Spotify di server Anda](spotify-to-navidrome-jellyfin), dalam bahasa Inggris).
 - Album tersimpan dan artis yang diikuti adalah sinkronisasi terpisah, di layanan yang memilikinya (tidak di sedikit akun Amazon Music yang masih memakai pemutar lama).
 

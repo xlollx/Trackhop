@@ -24,9 +24,10 @@ Menyalin playlist sekali itu mudah; menjaga dua salinan tetap sama itulah bagian
 
 - [Spotify ke YouTube Music](pindah-spotify-ke-youtube-music) · [YouTube Music ke Spotify](pindah-youtube-music-ke-spotify)
 - [Spotify ke Apple Music](pindah-spotify-ke-apple-music) · [Apple Music ke Spotify](pindah-apple-music-ke-spotify)
+- [Spotify dan TIDAL](pindah-spotify-ke-tidal) · [Spotify dan Amazon Music](pindah-spotify-ke-amazon-music)
 - [Deezer ke Spotify](pindah-deezer-ke-spotify) · [TIDAL ke Spotify](pindah-tidal-ke-spotify) · [Amazon Music ke Spotify](pindah-amazon-music-ke-spotify)
 - [Memindahkan lagu yang Anda sukai](pindah-lagu-yang-disukai)
-- Dalam bahasa Inggris: [Spotify dan TIDAL](spotify-to-tidal) · [Spotify dan Amazon Music](spotify-to-amazon-music) · [Spotify dan Qobuz](spotify-qobuz) · [Apple Music dan YouTube Music](apple-music-to-youtube-music) · [Spotify dan Navidrome, Jellyfin, atau Plex Anda](spotify-to-navidrome-jellyfin)
+- Dalam bahasa Inggris: [Spotify dan Qobuz](spotify-qobuz) · [Apple Music dan YouTube Music](apple-music-to-youtube-music) · [Spotify dan Navidrome, Jellyfin, atau Plex Anda](spotify-to-navidrome-jellyfin)
 
 Berapa biayanya (gratis) dan apa yang dibutuhkan: [sinkronisasi playlist gratis](sinkron-playlist-gratis). Ada yang tidak beres? [Pemecahan masalah](pemecahan-masalah).
 
