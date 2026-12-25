@@ -208,6 +208,28 @@ class Site(unittest.TestCase):
                 bad.append(u)
         self.none(bad)
 
+    def test_the_band_at_the_top_changes_with_the_theme(self):
+        """The switch turned the bar alone: .hero was dark, its text white, in both themes."""
+        css = re.sub(r"/\*.*?\*/", "", (Path(SITE) / "assets/site.css").read_text(encoding="utf-8"), flags=re.S)
+        blocks = lambda start: " ".join(re.findall(re.escape(start) + r"\s*{([^}]*)}", css))
+        light, device, chosen = (dict(re.findall(r"(--[\w-]+):\s*([^;]+);", blocks(x)))
+                                 for x in (":root", ':root:not([data-theme="light"])', ':root[data-theme="dark"]'))
+        self.assertEqual(device, chosen, "the device's dark and the chosen dark are not the same")
+        for name in ("--hero-bg", "--hero-ink", "--hero-ink-2", "--hero-veil", "--hero-tab", "--hero-tab-ink"):
+            self.assertIn(name, light)
+            self.assertNotEqual(light[name], chosen.get(name, light[name]), name)
+        lum = lambda h: sum(k * (c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4)
+                            for k, c in zip((.2126, .7152, .0722), (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))))
+        for theme, v in (("light", light), ("dark", {**light, **chosen})):
+            for ink, ground in (("--hero-ink", "--hero-bg"), ("--hero-ink-2", "--hero-bg"), ("--hero-tab-ink", "--hero-tab")):
+                a, b = sorted((lum(v[ink]), lum(v[ground])), reverse=True)
+                self.assertGreater((a + .05) / (b + .05), 4.5, f"{theme}: {ink} on {ground}")
+        # What stands on the band takes its colours from there: no white or grey of its own.
+        fixed = [r for r in re.findall(r"[^{}]*{[^{}]*}", css)
+                 if re.search(r"\.(hero|get|platforms|panel|iphone-note|playnote|trust|downloads)\b(?!:?:(?:before|after))[^{]*{", r)
+                 and re.search(r"(?<!-)\b(background(?:-color)?|color|border(?:-color)?):[^;]*(#[0-9a-fA-F]{3,8}\b|(?:rgb|hsl)a?\(\d|(?<![\w-])(?:white|black)\b)", r)]
+        self.none(fixed)
+
     def test_a_shared_link_asks_nothing_of_another_site(self):
         for u in ("/open", "/join"):
             text = self.text_of(u)
