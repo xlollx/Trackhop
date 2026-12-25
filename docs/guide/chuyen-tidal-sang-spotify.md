@@ -33,7 +33,7 @@ Trackhop đưa danh sách phát TIDAL, bài hát yêu thích, album đã lưu v�
 ## Những điều cần biết
 
 - Với khóa Spotify của riêng bạn, bài hát được tìm theo ISRC, mã của bản thu mà TIDAL cung cấp: nếu Spotify có đúng bản thu đó, nó sẽ được tìm thấy. Cách đăng nhập không cần khóa không tìm được theo mã này, nên tên bài, nghệ sĩ và thời lượng sẽ quyết định.
-- Chiều ngược lại: [Từ Spotify sang TIDAL](spotify-to-tidal) (bằng tiếng Anh).
+- Chiều ngược lại: [Từ Spotify sang TIDAL](chuyen-spotify-sang-tidal).
 
 [Bắt đầu](bat-dau) · [Khắc phục sự cố](khac-phuc-su-co) · [Tất cả trang hướng dẫn](./)
 

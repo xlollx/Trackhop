@@ -27,7 +27,7 @@ Amazon Music tidak menyediakan cara publik bagi aplikasi lain untuk membaca play
 - Trackhop menjangkau Amazon Music lewat antarmuka pemutar webnya, yang tidak resmi: saat ini berfungsi, dan mungkin perlu pembaruan ketika Amazon mengubah pemutarnya.
 - Hanya bisa di ponsel: [Trackhop Desktop](desktop) dan [Docker](docker) tidak login ke Amazon Music.
 - Amazon Music tidak memberikan ISRC (kode rekaman), jadi yang paling menentukan adalah judul, artis, dan durasi. Kecocokan yang meragukan bisa ditambahkan, dan setelah itu tercantum di review.
-- Ke Amazon Music, lagu yang disukai, album tersimpan, dan artis yang diikuti juga bisa dibawa: lihat [Spotify ke Amazon Music](spotify-to-amazon-music) (dalam bahasa Inggris).
+- Ke Amazon Music, lagu yang disukai, album tersimpan, dan artis yang diikuti juga bisa dibawa: lihat [Spotify ke Amazon Music](pindah-spotify-ke-amazon-music).
 
 [Memulai](memulai) · [Pemecahan masalah](pemecahan-masalah) · [Semua halaman panduan](./)
 

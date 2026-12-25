@@ -30,7 +30,7 @@ Trackhop은 TIDAL의 플레이리스트, 좋아하는 곡, 저장한 앨범, 팔
 ## 알아 두면 좋은 점
 
 - 내 Spotify 키가 있으면 TIDAL이 제공하는 녹음 코드인 ISRC로 곡을 찾습니다. 같은 녹음이 Spotify에 있으면 바로 그 곡이 나옵니다. 키 없는 로그인은 이 코드로 검색할 수 없어 제목, 아티스트, 길이로 판단합니다.
-- 반대 방향: [Spotify에서 TIDAL로](spotify-to-tidal)(영어).
+- 반대 방향: [Spotify에서 TIDAL로](spotify-tidal-ko).
 
 [시작하기](getting-started-ko) · [문제 해결](troubleshooting-ko) · [모든 가이드 페이지](./)
 

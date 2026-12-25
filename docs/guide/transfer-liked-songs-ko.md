@@ -19,8 +19,8 @@ i18n: transfer-liked-songs
 
 - 수천 곡도 괜찮습니다. 검색은 백그라운드에서 진행되고 앱이 진행 상황을 보여 주며, 찾지 못한 곡은 검토에 나옵니다.
 - YouTube Music에서 좋아요 표시한 곡에는 동영상이 섞여 있을 수 있습니다. "아티스트 - 제목"으로 읽습니다.
-- Amazon Music(2.4.6부터)에서는 하트가 있는 플레이리스트를 대상으로 고르세요. 좋아요 표시한 곡이 거기에 있습니다([Spotify에서 Amazon Music으로, 단계별 안내](spotify-to-amazon-music), 영어).
-- TIDAL에서는 앨범, 아티스트와 함께 내 컬렉션으로 들어갑니다([Spotify에서 TIDAL로](spotify-to-tidal), 영어).
+- Amazon Music(2.4.6부터)에서는 하트가 있는 플레이리스트를 대상으로 고르세요. 좋아요 표시한 곡이 거기에 있습니다([Spotify에서 Amazon Music으로, 단계별 안내](spotify-amazon-music-ko)).
+- TIDAL에서는 앨범, 아티스트와 함께 내 컬렉션으로 들어갑니다([Spotify에서 TIDAL로](spotify-tidal-ko)).
 - 내 서버에서는 Navidrome의 별표, Jellyfin의 즐겨찾기, Plex의 별 다섯 개가 됩니다([내 서버의 Spotify](spotify-to-navidrome-jellyfin), 영어).
 - 저장한 앨범과 팔로우한 아티스트는 이를 지원하는 서비스에서 각각 별도의 동기화입니다(아직 예전 플레이어를 쓰는 소수의 Amazon Music 계정 제외).
 

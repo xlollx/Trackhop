@@ -33,7 +33,7 @@ Trackhop, TIDAL çalma listelerinizi, beğendiğiniz şarkıları, kayıtlı alb
 ## Bilmenizde fayda var
 
 - Kendi Spotify anahtarınızla şarkılar, TIDAL'ın verdiği kayıt kodu olan ISRC ile aranır: Spotify'da o kayıt varsa tam olarak o bulunur. Anahtarsız giriş bu kodla arama yapamaz; o zaman ad, sanatçı ve süre belirler.
-- Ters yönde: [Spotify'dan TIDAL'a](spotify-to-tidal) (İngilizce).
+- Ters yönde: [Spotify'dan TIDAL'a](spotify-tidal-aktarma).
 
 [Başlarken](baslarken) · [Sorun giderme](sorun-giderme) · [Tüm rehber sayfaları](./)
 

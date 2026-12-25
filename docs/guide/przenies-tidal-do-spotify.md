@@ -33,7 +33,7 @@ Trackhop przenosi do Spotify Twoje playlisty z TIDAL, polubione utwory, zapisane
 ## Warto wiedzieć
 
 - Z własnym kluczem Spotify utwory są wyszukiwane po ISRC, kodzie nagrania, który podaje TIDAL: jeśli Spotify ma to nagranie, znajdzie się właśnie ono. Logowanie bez klucza nie umie szukać po tym kodzie, więc decydują tytuł, wykonawca i długość.
-- W drugą stronę: [Spotify do TIDAL](spotify-to-tidal) (po angielsku).
+- W drugą stronę: [Spotify do TIDAL](przenies-spotify-do-tidal).
 
 [Pierwsze kroki](pierwsze-kroki) · [Rozwiązywanie problemów](rozwiazywanie-problemow) · [Wszystkie strony przewodnika](./)
 

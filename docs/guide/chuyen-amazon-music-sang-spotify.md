@@ -27,7 +27,7 @@ Amazon Music không có cách công khai nào để ứng dụng khác đọc da
 - Trackhop truy cập Amazon Music qua giao diện của trình phát web, không phải giao diện chính thức: hiện nay vẫn chạy tốt, và có thể cần cập nhật khi Amazon thay đổi trình phát.
 - Chỉ dùng được trên điện thoại: [Trackhop Desktop](desktop) và [Docker](docker) không đăng nhập Amazon Music.
 - Amazon Music không cung cấp ISRC (mã của bản thu), nên việc ghép bài chủ yếu dựa vào tên, nghệ sĩ và thời lượng. Kết quả chưa chắc chắn có thể được thêm, và sau đó nằm trong phần review.
-- Sang Amazon Music, bạn cũng chuyển được bài hát đã thích, album đã lưu và nghệ sĩ theo dõi: xem [Từ Spotify sang Amazon Music](spotify-to-amazon-music) (bằng tiếng Anh).
+- Sang Amazon Music, bạn cũng chuyển được bài hát đã thích, album đã lưu và nghệ sĩ theo dõi: xem [Từ Spotify sang Amazon Music](chuyen-spotify-sang-amazon-music).
 
 [Bắt đầu](bat-dau) · [Khắc phục sự cố](khac-phuc-su-co) · [Tất cả trang hướng dẫn](./)
 
