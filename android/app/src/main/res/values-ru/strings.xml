@@ -5545,4 +5545,5 @@
     <string name="unopened_title">Откройте Trackhop, чтобы синхронизации продолжались</string>
     <string name="unopened_text">Вы не открывали его два месяца. Android приостанавливает приложения, которые никто не открывает, и синхронизации по расписанию прекратились бы. Достаточно одного нажатия здесь.</string>
     <string name="security_lock_no_screenshots">При включении нельзя делать и снимки экрана Trackhop: эта версия Android скрывает экраны только так.</string>
+    <string name="tools_make_not_listed">%1$s подтвердил, но не показывает её</string>
 </resources>

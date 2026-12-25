@@ -5220,4 +5220,5 @@
     <string name="unopened_title">Apri Trackhop per non fermare le tue sync</string>
     <string name="unopened_text">Non la apri da due mesi. Android mette in pausa le app che nessuno apre, e le tue sync programmate si fermerebbero. Basta un tocco qui.</string>
     <string name="security_lock_no_screenshots">Con questa opzione non si possono fare screenshot di Trackhop: questa versione di Android nasconde le pagine solo così.</string>
+    <string name="tools_make_not_listed">%1$s ha detto di sì, ma non lo elenca</string>
 </resources>

@@ -7,6 +7,7 @@ the Docker image carried the app's version.
 
 ## 2.6.0
 
+- **A playlist made by a tool is read back once**: some services answer "done" and leave a song out. Those are named, and *Continue* adds them; the list said they were all there.
 - **Songs that YouTube or TIDAL list without an entry id cannot be taken off, and the run says so**, instead of counting them as removed.
 - **A pause a service asks for as a date is respected**: Trackhop read only a number of seconds, and tried again too soon.
 - **Playlist files in other alphabets**: a playlist file that an old player wrote in the encoding of its country (Russian, Ukrainian, Greek, Hebrew, Arabic, Thai, Japanese, Korean, Chinese) is read with the right letters; it came out as rows of signs. Trackhop tells the encoding from the text itself. Central European, Turkish and Baltic files, whose accents the text alone does not tell apart, are read right on a computer set to one of those languages (Polish is told from the text too). A UTF-8 file with a name cut in the middle of a character loses that character only, not all that follows.

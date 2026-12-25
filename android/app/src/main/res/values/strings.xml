@@ -5229,4 +5229,5 @@
     <string name="unopened_title">Open Trackhop to keep your syncs going</string>
     <string name="unopened_text">You have not opened it for two months. Android pauses apps nobody opens, and your scheduled syncs would stop. One tap here is enough.</string>
     <string name="security_lock_no_screenshots">With this on, screenshots of Trackhop are off too: this Android version hides pages only that way.</string>
+    <string name="tools_make_not_listed">%1$s said yes, but does not list it</string>
 </resources>

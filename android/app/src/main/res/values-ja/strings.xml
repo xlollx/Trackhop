@@ -5059,4 +5059,5 @@
     <string name="unopened_title">同期を続けるには Trackhop を開いてください</string>
     <string name="unopened_text">2 か月間開かれていません。Android は開かれないアプリを一時停止するため、予約した同期が止まってしまいます。ここを一度タップするだけで大丈夫です。</string>
     <string name="security_lock_no_screenshots">オンにすると、Trackhopのスクリーンショットも撮れなくなります。このAndroidバージョンではこの方法でしか画面を隠せません。</string>
+    <string name="tools_make_not_listed">%1$sは受け付けましたが、一覧にありません</string>
 </resources>

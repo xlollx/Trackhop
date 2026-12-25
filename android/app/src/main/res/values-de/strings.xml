@@ -5217,4 +5217,5 @@
     <string name="unopened_title">Öffne Trackhop, damit deine Syncs weiterlaufen</string>
     <string name="unopened_text">Du hast die App seit zwei Monaten nicht geöffnet. Android pausiert Apps, die niemand öffnet, und deine geplanten Syncs würden aufhören. Einmal hier tippen genügt.</string>
     <string name="security_lock_no_screenshots">Damit sind auch Screenshots von Trackhop aus: Diese Android-Version kann Seiten nur so verbergen.</string>
+    <string name="tools_make_not_listed">%1$s hat zugestimmt, führt ihn aber nicht auf</string>
 </resources>

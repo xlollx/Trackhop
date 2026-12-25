@@ -5226,4 +5226,5 @@
     <string name="unopened_title">Abra o Trackhop para manter suas sincronizações</string>
     <string name="unopened_text">Você não o abre há dois meses. O Android pausa apps que ninguém abre, e suas sincronizações agendadas parariam. Um toque aqui basta.</string>
     <string name="security_lock_no_screenshots">Com isso ligado, também não é possível capturar telas do Trackhop: esta versão do Android só esconde as páginas assim.</string>
+    <string name="tools_make_not_listed">%1$s aceitou, mas não a mostra</string>
 </resources>

@@ -5547,4 +5547,5 @@
     <string name="unopened_title">Otwórz Trackhopa, aby synchronizacje działały dalej</string>
     <string name="unopened_text">Nie otwierasz go od dwóch miesięcy. Android wstrzymuje aplikacje, których nikt nie otwiera, więc zaplanowane synchronizacje by się zatrzymały. Wystarczy jedno dotknięcie tutaj.</string>
     <string name="security_lock_no_screenshots">Po włączeniu nie można też robić zrzutów ekranu Trackhop: ta wersja Androida ukrywa ekrany tylko w ten sposób.</string>
+    <string name="tools_make_not_listed">%1$s potwierdził, ale go nie pokazuje</string>
 </resources>

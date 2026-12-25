@@ -5215,4 +5215,5 @@
     <string name="unopened_title">Eşitlemelerin sürsün diye Trackhop\'u aç</string>
     <string name="unopened_text">İki aydır açmadın. Android kimsenin açmadığı uygulamaları duraklatır ve zamanlanmış eşitlemelerin durur. Buraya bir kez dokunman yeterli.</string>
     <string name="security_lock_no_screenshots">Bu açıkken Trackhop\'un ekran görüntüsü de alınamaz: bu Android sürümü sayfaları yalnızca böyle gizler.</string>
+    <string name="tools_make_not_listed">%1$s kabul etti ama listelemiyor</string>
 </resources>

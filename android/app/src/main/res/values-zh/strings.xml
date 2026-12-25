@@ -5059,4 +5059,5 @@
     <string name="unopened_title">打开 Trackhop，让同步继续</string>
     <string name="unopened_text">你已经两个月没有打开它了。Android 会暂停没人打开的应用，你的定时同步就会停止。在这里点一下就行。</string>
     <string name="security_lock_no_screenshots">开启后也无法对 Trackhop 截屏：此 Android 版本只能以这种方式隐藏页面。</string>
+    <string name="tools_make_not_listed">%1$s 已接受，但列表中没有显示</string>
 </resources>
