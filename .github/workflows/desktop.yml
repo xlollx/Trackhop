@@ -21,6 +21,7 @@ on:
       - 'packaging/msix/**'
       - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
+      - '.github/scripts/pinned-jdk.sh'
   pull_request:
     branches: [ main ]
     paths:
@@ -35,6 +36,7 @@ on:
       - 'packaging/msix/**'
       - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
+      - '.github/scripts/pinned-jdk.sh'
   workflow_dispatch:
 
 permissions:
@@ -94,11 +96,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: JDK 21, the file we know
+        # Every package carries this Java: .github/scripts/pinned-jdk.sh.
+        id: jdk
+        run: .github/scripts/pinned-jdk.sh 21
+
       - name: Setup JDK 21 (jpackage)
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: '21'
+          distribution: jdkfile
+          jdk-file: ${{ steps.jdk.outputs.file }}
+          java-version: '21.0.13'
+          force-download: true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
