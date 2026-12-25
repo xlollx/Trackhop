@@ -1429,36 +1429,7 @@ class SyncEngine(
         val lostSaved = HashSet<String>()
         // The server's last scan of its library, when read here: searchMissing asks no second time.
         var scanned: Long? = null
-        if (!direct && dst.losesIds) {
-            val saved = toSearch.mapNotNull { s -> store.cachedMatch(src.id, s.id, dstKey)?.let { s to it } }
-            // Of those looked for again ([lookAgain]) it is known already which ids are gone.
-            val knownLost = saved.filter { (s, id) -> s.id in lookAgain && id in dstLost && goneNow[id] == GoneSongs.Word.LOST }.mapTo(HashSet()) { it.second }
-            val scans = if (saved.isEmpty()) null else runCatching { env.keyValues(LIBRARY_SCANS) }.getOrNull()
-            val scanKey = "${job.id}>$dstKey"
-            val seen = scans?.get(scanKey)?.toLongOrNull() ?: 0L
-            val scan = if (scans == null) 0L else lastScan(dst).also { scanned = it }
-            val found = if (scan > 0 && seen > 0 && scan != seen) {
-                env.log("engine", "${job.name}: ${dst.displayName} scanned its library since this sync last looked: the ${saved.size} saved " +
-                    "${if (saved.size == 1) "match" else "matches"} about to be added checked one by one")
-                LostMatches.lostAmong(env, dst, saved.map { it.second })?.let { lost ->
-                    if (lost.isEmpty()) store.putIdCheck(dst.id)
-                    LostMatches.Found(lost, false, minOf(saved.size, LostMatches.MAX_CHECKED))
-                }.also { if (it != null) scans?.set(scanKey, scan.toString()) }
-            } else {
-                // The first look at this server's scans: noted, the next scan then counts.
-                if (scan > 0 && seen == 0L) scans?.set(scanKey, scan.toString())
-                LostMatches.check(env, dst, saved.map { it.second } - knownLost, force = unlisted > 0)
-            }.let { f -> if (knownLost.isEmpty() || f?.reimported == true) f else LostMatches.Found(f?.lost.orEmpty() + knownLost, false, (f?.checked ?: 0) + knownLost.size) }
-            if (found != null && found.lost.isNotEmpty()) {
-                val gone = saved.filter { found.reimported || it.second in found.lost }
-                // The user's choices in the review for those songs, read before they are forgotten with
-                // them: each follows its song to the id the server gives it now ([carryChoices]).
-                val choices = gone.mapNotNull { (s, id) -> choiceFor(job, src, dst, s)?.let { Triple(s, it, id) } }
-                LostMatches.forget(env, dst, found)
-                gone.mapTo(lostSaved) { it.first.id }
-                carryChoices(job, src, dst, targetId, choices, dstTracks, found.lost, matchPolicy)
-            }
-        }
+        if (!direct && dst.losesIds) scanned = lostSavedMatches(job, src, dst, dstKey, targetId, toSearch, lookAgain, dstLost, goneNow, unlisted, dstTracks, matchPolicy, lostSaved)
         if (lostSaved.isNotEmpty()) notes += str("note_lost_matches", dst.displayName, lostSaved.size)
         var refound = 0
 
@@ -2056,6 +2027,46 @@ class SyncEngine(
             blocked = blocked,
             noVersion = noVersion.values.toList(),
         )
+    }
+
+    /**
+     * #95, before the search: of the saved matches of [toSearch] about to be added on [dst], a personal server, the ones it no longer has are
+     * forgotten, their source ids go into [lostSaved], and the review's choices for them follow their songs. The server's last scan when it was read here, or null.
+     */
+    private suspend fun lostSavedMatches(
+        job: SyncJob, src: MusicProvider, dst: MusicProvider, dstKey: String, targetId: String, toSearch: List<Track>, lookAgain: Set<String>,
+        dstLost: Map<String, Boolean>, goneNow: Map<String, GoneSongs.Word>, unlisted: Int, dstTracks: List<Track>, matchPolicy: MatchPolicy, lostSaved: MutableSet<String>,
+    ): Long? {
+        var scanned: Long? = null
+        val saved = toSearch.mapNotNull { s -> store.cachedMatch(src.id, s.id, dstKey)?.let { s to it } }
+        // Of those looked for again ([lookAgain]) it is known already which ids are gone.
+        val knownLost = saved.filter { (s, id) -> s.id in lookAgain && id in dstLost && goneNow[id] == GoneSongs.Word.LOST }.mapTo(HashSet()) { it.second }
+        val scans = if (saved.isEmpty()) null else runCatching { env.keyValues(LIBRARY_SCANS) }.getOrNull()
+        val scanKey = "${job.id}>$dstKey"
+        val seen = scans?.get(scanKey)?.toLongOrNull() ?: 0L
+        val scan = if (scans == null) 0L else lastScan(dst).also { scanned = it }
+        val found = if (scan > 0 && seen > 0 && scan != seen) {
+            env.log("engine", "${job.name}: ${dst.displayName} scanned its library since this sync last looked: the ${saved.size} saved " +
+                "${if (saved.size == 1) "match" else "matches"} about to be added checked one by one")
+            LostMatches.lostAmong(env, dst, saved.map { it.second })?.let { lost ->
+                if (lost.isEmpty()) store.putIdCheck(dst.id)
+                LostMatches.Found(lost, false, minOf(saved.size, LostMatches.MAX_CHECKED))
+            }.also { if (it != null) scans?.set(scanKey, scan.toString()) }
+        } else {
+            // The first look at this server's scans: noted, the next scan then counts.
+            if (scan > 0 && seen == 0L) scans?.set(scanKey, scan.toString())
+            LostMatches.check(env, dst, saved.map { it.second } - knownLost, force = unlisted > 0)
+        }.let { f -> if (knownLost.isEmpty() || f?.reimported == true) f else LostMatches.Found(f?.lost.orEmpty() + knownLost, false, (f?.checked ?: 0) + knownLost.size) }
+        if (found != null && found.lost.isNotEmpty()) {
+            val gone = saved.filter { found.reimported || it.second in found.lost }
+            // The user's choices in the review for those songs, read before they are forgotten with
+            // them: each follows its song to the id the server gives it now ([carryChoices]).
+            val choices = gone.mapNotNull { (s, id) -> choiceFor(job, src, dst, s)?.let { Triple(s, it, id) } }
+            LostMatches.forget(env, dst, found)
+            gone.mapTo(lostSaved) { it.first.id }
+            carryChoices(job, src, dst, targetId, choices, dstTracks, found.lost, matchPolicy)
+        }
+        return scanned
     }
 
     /** Makes the playlist [job] is to write to, which has none yet, with the source's name, text and cover: its id. */
