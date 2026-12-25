@@ -183,13 +183,43 @@ $banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edi
 <main${if (wide) " class=\"wide\"" else ""}>
 ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ Back</a>""" } ?: ""}
 <h1>${heading ?: h(title)}</h1>
-$body
+${named(body)}
 </main>
 <footer>${supportMenu().let { if (it.isEmpty()) "" else "$it<br>" }}
 ${h(if (Auth.appRedirect == null) edition.product else "Trackhop")} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">Guide</a> · <a href="$GUIDES">Search the guides</a> · <a href="https://github.com/xlollx/Trackhop" title="Free software under the AGPL-3.0: this is its source code">Source code</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP && Auth.appRedirect == null) " · " + postButton("/quit", "Quit Trackhop", "link", confirm = "Stop Trackhop? Scheduled syncs run only while it is running.") else ""}</footer>
-${linkWatch(refreshSeconds)}
-$FIELD_NAMES
+${linkWatch(refreshSeconds)}${MenuFind.of(body)}$FIELD_NAMES
 </body></html>"""
+
+    /**
+     * Every name written right before its field (`<label>Name</label><input …>`) tied to it: a screen reader says it
+     * on the field, and a tap on the name goes there. A name that already says its field (for=) stays as it is.
+     */
+    internal fun named(body: String): String {
+        var at = body.indexOf(NAME)
+        if (at < 0) return body
+        val out = StringBuilder(body.length + 1024)
+        var written = 0
+        var n = 0
+        while (at >= 0) {
+            val end = body.indexOf(NAME_END, at)
+            if (end < 0) break
+            var tag = end + NAME_END.length
+            while (tag < body.length && body[tag].isWhitespace()) tag++
+            val field = FIELDS.firstOrNull { body.startsWith(it, tag) }
+            if (field != null) {
+                val id = Regex("""\sid="([^"]+)"""").find(body.substring(tag, body.indexOf('>', tag).takeIf { it > 0 } ?: body.length))?.groupValues?.get(1)
+                val name = id ?: "field-${++n}"
+                out.append(body, written, at).append("<label for=\"").append(name).append("\">").append(body, at + NAME.length, tag + field.length)
+                if (id == null) out.append("id=\"").append(name).append("\" ")
+                written = tag + field.length
+            }
+            at = body.indexOf(NAME, maxOf(written, end))
+        }
+        return out.append(body, written, body.length).toString()
+    }
+    private const val NAME = "<label>"
+    private const val NAME_END = "</label>"
+    private val FIELDS = listOf("<input ", "<select ", "<textarea ")
 
     /**
      * The page keeps an eye on the server it came from: when the browser can no longer reach it (the
@@ -233,6 +263,7 @@ setTimeout(watch,30000)})()</script>"""
      * chips and "Back" answering a little outside their edge. With a mouse the pages stay as they are.
      */
     private const val BASE_CSS = """
+[hidden]{display:none!important}
 :root{--bar:#000;--bg:#fbf8ff;--surface:#f6f2fc;--surface-2:#eae6f1;--line:#cbc4d1;--ink:#1c1b22;--ink-2:#49454f;--ink-3:#6e6878;--accent:#5b3fd9;--accent-ink:#fff;--accent-2:#e6deff;--accent-2-ink:#1b0062;--link:#4c32c4;--ok:#1b7f4b;--err:#b3261e;--radius:20px;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141218;--surface:#1d1b20;--surface-2:#2b2930;--line:#49454f;--ink:#e6e1ea;--ink-2:#cac4d0;--ink-3:#948f99;--accent:#c8bfff;--accent-ink:#2b0a9a;--accent-2:#4327c0;--accent-2-ink:#e6deff;--link:#c8bfff;--ok:#7dd8a3;--err:#ffb4ab;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#141218;--surface:#1d1b20;--surface-2:#2b2930;--line:#49454f;--ink:#e6e1ea;--ink-2:#cac4d0;--ink-3:#948f99;--accent:#c8bfff;--accent-ink:#2b0a9a;--accent-2:#4327c0;--accent-2-ink:#e6deff;--link:#c8bfff;--ok:#7dd8a3;--err:#ffb4ab;color-scheme:dark}
@@ -296,7 +327,8 @@ button.danger{background:transparent;color:var(--err);box-shadow:inset 0 0 0 1px
 form.inline{display:inline}
 button.link{background:none;padding:0;border-radius:0;color:var(--link);text-decoration:underline;font-weight:400;font-size:inherit}
 label{display:block;margin:12px 0 6px;font-weight:600;font-size:14px}
-input[type=text],input[type=password],input[type=url],input[type=file],select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text],input[type=password],input[type=url],input[type=file],input.find-in,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.find-in{margin-bottom:8px}.find-n{margin:0 0 8px;flex-basis:100%}
 .check{display:flex;gap:8px;align-items:center;font-weight:400}
 .check.inline{display:inline-flex;margin-right:10px}
 svg.kind{vertical-align:-3px;color:var(--accent)}
@@ -307,6 +339,8 @@ details summary{cursor:pointer}
 footer{max-width:920px;margin:24px auto;padding:0 16px 24px;color:var(--ink-3);font-size:13px;line-height:2}
 .support{position:relative;display:inline-block}.support>summary{list-style:none;cursor:pointer;display:inline-block;padding:5px 14px;border-radius:999px;font-weight:600;font-size:14px;background:var(--surface-2);color:var(--ink)}.support>summary::-webkit-details-marker{display:none}.top .support>summary{background:#ffe2a8;color:#4a2c00}.support .pop{position:absolute;z-index:20;line-height:1.4;width:300px;max-width:calc(100vw - 32px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px;text-align:left;font-weight:400}.top .support .pop{right:0;top:calc(100% + 8px)}footer .support .pop{left:0;bottom:calc(100% + 8px)}.support .pop p{margin:0 0 4px;font-size:13px;color:var(--ink-3)}.support .pop a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--ink);background:var(--surface-2);margin-top:8px}.support .pop a:hover{background:var(--accent-2);color:var(--accent-2-ink)}.support .pop b{display:block;font-size:15px}.support .pop small{display:block;color:var(--ink-3);font-size:12px}.support .pop span.i{font-size:22px}
 .actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.swap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.swap>.muted{grid-column:1/-1;margin:0}.who+.swap{margin-top:10px}.swap.one{grid-template-columns:minmax(0,1fr) auto;padding:6px 0}
+@media (max-width:700px){.swap:not(.one){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.swap:not(.one)>.actions{grid-column:1/-1}}
 .finder{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.finder input[type=search]{flex:1;min-width:12em;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
@@ -324,6 +358,9 @@ footer{max-width:920px;margin:24px auto;padding:0 16px 24px;color:var(--ink-3);f
 .swatches input:checked+input[type=color]{outline:3px solid var(--ink);outline-offset:2px}
 a b,.card a{text-decoration:none}
 progress{width:100%;accent-color:var(--accent)}
+.diy-steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}.diy-steps li{display:flex;gap:16px;align-items:flex-start}.diy-steps svg{flex:none;color:var(--accent)}
+.diy-scroll{overflow-x:auto;overflow-wrap:normal}.diy-songs{border-collapse:collapse;width:100%;font-size:14px}.diy-songs th,.diy-songs td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.diy-songs summary{white-space:nowrap;cursor:pointer;color:var(--link)}
+@media (max-width:480px){.diy-steps li{flex-direction:column;gap:6px}}
 main.wide{max-width:1240px}
 .dash{display:grid;gap:0 20px}
 @media (min-width:1000px){.dash{grid-template-columns:320px minmax(0,1fr)}.dash-side{order:-1;position:sticky;top:12px;align-self:start}.dash.side-right{grid-template-columns:minmax(0,1fr) 320px}.dash.side-right .dash-side{order:1}.dash.no-side{grid-template-columns:minmax(0,1fr)}}

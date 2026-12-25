@@ -57,10 +57,10 @@ object Redact {
     /** Longer than any line the log writes: past it some expressions take seconds. Cut between two words, so that no secret is left in half. */
     private const val MAX_LINE = 8_000
 
-    private fun cut(line: String): String {
-        if (line.length <= MAX_LINE) return line
-        val space = line.lastIndexOf(' ', MAX_LINE)
-        val at = if (space > MAX_LINE / 2) space else MAX_LINE
+    internal fun cut(line: String, most: Int = MAX_LINE): String {
+        if (line.length <= most) return line
+        val space = line.lastIndexOf(' ', most)
+        val at = if (space > most / 2) space else most
         return line.substring(0, at) + " (${line.length - at} characters left out here)"
     }
 

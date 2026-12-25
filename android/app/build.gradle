@@ -144,7 +144,7 @@ android {
             res.srcDirs += ['src/selfupdate/res', '../yandex/src/texts']
         }
         // The security review's lines (ReportTextTest), cleaned once more with a phone's own regular expressions: CommunityFlowTest.
-        androidTest { assets.srcDirs += ['../core/src/test/resources/community'] }
+        androidTest { assets.srcDirs += ['../core/src/test/resources/community', '../core/src/test/resources/newpipe'] }
         // A flavor has one manifest (fdroid shares full's): the permissions come with the full variants'.
         fullDebug { manifest.srcFile 'src/selfupdate/AndroidManifest.xml' }
         fullPreview { manifest.srcFile 'src/selfupdate/AndroidManifest.xml' }

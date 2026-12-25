@@ -207,10 +207,14 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
                 }
                 null -> {}
             }
-            // An Apple ID without an Apple Music subscription: 403 from the public API, or a 400 saying
-            // "User's subscription tier does not have access to privilege: CloudLibrary" from the player's.
-            if (needsUser && (resp.code == 403 || detail.contains("subscription tier", ignoreCase = true) || detail.contains("CloudLibrary")))
+            // An Apple ID without an Apple Music subscription: said in so many words ("User's subscription tier
+            // does not have access to privilege: CloudLibrary", a 400 from the player's own API).
+            if (needsUser && (detail.contains("subscription", ignoreCase = true) || detail.contains("CloudLibrary")))
                 throw ProviderException(ctx.text("apple_subscription_needed", displayName, detail))
+            // Any other 403 is "an issue with the media user token" (Apple's own words for it): a sign-in that
+            // expired or was revoked, more often than an account without the subscription. Kept until signed in again.
+            if (needsUser && resp.code == 403)
+                throw ProviderException(ctx.text("apple_signin_refused", displayName, detail), code = 403)
             throw ProviderException("$displayName API ${resp.code}: $detail")
         }
         if (resp.body.isBlank()) return kotlinx.serialization.json.JsonNull
@@ -323,11 +327,15 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
             addedAt = Durations.parseInstant(a["dateAdded"].str),
             // A library song Apple can still play carries playParams; one pulled from the catalogue has none.
             available = !a["playParams"].isNullish,
+            genre = genres(a),
         )
     }
 
+    /** The library song an entry is ([libraryTrack]): Apple may give it another song of the catalogue, a person puts in another library song. */
+    override fun entryProof(playlistId: String) = if (MusicProvider.isLibrary(playlistId)) MusicProvider.EntryProof.NONE else MusicProvider.EntryProof.ENTRY_ID
     /** Only the library says what it can play; a catalogue playlist is read as the catalogue lists it. */
     override val detectsUnplayable: Boolean get() = true
+    override fun listsUnplayable(playlistId: String): Boolean = playlistId != MusicProvider.LIKED_ID
 
     private fun catalogAlbum(d: JsonElement?): Track? {
         val id = d["id"].str ?: return null
@@ -347,8 +355,13 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
             isrc = a["isrc"].str,
             explicit = a["contentRating"].str?.let { it == "explicit" },
             year = Durations.year(a["releaseDate"].str),
+            genre = genres(a),
         )
     }
+
+    /** Every song is also filed under "Music", in English whatever the storefront: it says nothing. */
+    private fun genres(attributes: JsonElement?): String =
+        attributes["genreNames"].arr.mapNotNull { it.str?.trim() }.filter { it.isNotEmpty() && it != "Music" }.joinToString("; ")
 
     /** Apple restituisce un unico campo "artistName" tipo "Daft Punk & Pharrell Williams". */
     private fun splitArtists(s: String?): List<String> =

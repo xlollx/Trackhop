@@ -3,6 +3,7 @@ package com.xlollx.songport.server
 import com.sun.net.httpserver.HttpExchange
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.LibraryRescan
 import com.xlollx.songport.sync.Wanted
 import com.xlollx.songport.sync.WantedBuy
 import com.xlollx.songport.sync.WantedFolder
@@ -45,11 +46,26 @@ internal fun Web.wantedFolderProblem(folder: String): String? {
     return WantedFolderServer.wantedProblem(folder, env.dataDir, docker = WantedFolderServer.dockerCheck()) ?: sharedRootProblem(folder)
 }
 
+/**
+ * "Read my library again and complete the playlists" ([LibraryRescan]), as a background task: the servers of the
+ * ticked songs read their files again, then the syncs that missed those songs run. Null while one is under way.
+ */
+internal fun Web.startRescan(): Tasks.Task? {
+    val plan = LibraryRescan.plan(env.store.data) ?: throw IllegalArgumentException("Tick the songs you got first: of those, none is missing on a server that can be asked to read its files again (Navidrome and the other Subsonic servers, Jellyfin, Emby, Plex).")
+    fun label(id: String) = Providers.byId(id)?.label(env) ?: id
+    return Tasks.startOnce(Texts.t("wanted_rescan_button"), "/tools/wanted", { env.log("wanted", it) }, env.owner, env.marks) { task ->
+        val done = LibraryRescan.run(env, plan.servers) { task.progress = Texts.t("wanted_rescan_working", label(it)) }
+        val n = runner.startAll(LibraryRescan.ready(env, plan))
+        done.joinToString("") { """<div class="card${if (it.result == LibraryRescan.Result.FAILED) " err" else ""}">${h(it.text(env, label(it.server)))}</div>""" } +
+            """<div class="card ok">${h(Texts.plural("wanted_rescan_syncs", n, n))} <a href="/">${h(Texts.t("tab_syncs"))}</a></div>"""
+    }
+}
+
 /** [format]'s file now: Lidarr's list answers at once with the artists known, the rest being looked up in the background. */
 private fun Web.exportNow(format: Wanted.Format, list: List<Wanted.Want>): Wanted.Export =
     if (format == Wanted.Format.LIDARR) WantedFolderServer.lidarrNow(env, list) else kotlinx.coroutines.runBlocking { format.export(env, list) }
 
-/** GET /api/v1/wanted (the list, in a format) and POST /api/v1/wanted/got (tick or untick entries). */
+/** GET /api/v1/wanted (the list, in a format), POST /api/v1/wanted/got (tick or untick entries) and /wanted/rescan ([startRescan]). */
 internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     when {
         rest == listOf("wanted") && method == "GET" -> {
@@ -98,6 +114,11 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
         }
         // Send the missing songs' albums to the person's own Lidarr (LidarrWeb.kt): off until its address and key are saved.
         rest.take(2) == listOf("wanted", "lidarr") -> return apiLidarr(ex, method, rest, json, error)
+        rest == listOf("wanted", "rescan") && method == "POST" -> {
+            val task = runCatching { startRescan() }.getOrElse { return true.also { _ -> error(400, it.message ?: "Wrong request.") } }
+                ?: return true.also { error(409, "Your server is already being asked: wait for that run to end.") }
+            json(202, buildJsonObject { put("task", task.id) })
+        }
         rest == listOf("wanted", "got") && method == "POST" -> {
             val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"ids\": [...], \"got\": true}.") }
             val ids = (b["ids"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: return true.also { error(400, "\"ids\" is the list of entry ids (GET /api/v1/wanted).") }
@@ -117,6 +138,10 @@ internal fun Web.wantedPage(r: Web.Req) {
     val title = "Missing on my server"
     if (r.method == "POST" && r.form["action"] == "folder") return wantedFolderSave(r)
     if (r.method == "POST" && r.form["action"]?.startsWith("lidarr-") == true) return lidarrAction(r)
+    if (r.method == "POST" && r.form["action"] == "rescan") {
+        val task = runCatching { startRescan() }.getOrElse { return redirect(r.ex, "/tools/wanted?err=${q(it.message ?: "Error")}") }
+        return redirect(r.ex, if (task == null) "/tools/wanted?err=${q("Your server is already being asked: wait for that run to end.")}" else "/tools/task/${q(task.id)}")
+    }
     if (r.method == "POST") {
         val ids = r.rawForm.filter { it.first == "id" }.map { it.second }
         val got = r.form["action"] != "untick"
@@ -167,6 +192,7 @@ internal fun Web.wantedPage(r: Web.Req) {
         body.append("""<p class="muted">Lidarr: Settings › Import Lists › Custom List, List URL <code>${h(env.baseUrl.trimEnd('/'))}/api/v1/wanted?format=lidarr&amp;key=$key</code> (this key opens this list only; a new API token changes it). Lidarr adds the artists whose MusicBrainz id is known (by the tracks' ISRCs, or found by their exact name).</p>""")
     }
     body.append("</div>")
+    if (LibraryRescan.plan(env.store.data) != null) body.append("""<form method="post" action="/tools/wanted" class="card"><p>${h(Texts.t("wanted_rescan_desc"))}</p><p><button name="action" value="rescan">${h(Texts.t("wanted_rescan_button"))}</button></p></form>""")
     body.append(wantedFolderCard())
     body.append(lidarrCard(sync))
     body.append("""<p class="muted">The songs not found on every service, not only your server: <a href="/tools/notfound">Songs not found</a>.</p>""")

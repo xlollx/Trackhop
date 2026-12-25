@@ -29,7 +29,7 @@ jobs:
       BUCKET: ${{ vars.PLAY_REPORTS_BUCKET || 'gs://pubsite_prod_8032636398523049686' }}
       PACKAGE: com.xlollx.songport
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The figures published so far
         run: |
           git fetch -q --depth=1 origin badges

@@ -16,6 +16,9 @@ interface Canvas {
     fun written(format: String, quality: Float): ByteArray?
 }
 
+/** No screen that a program draws windows on by itself. */
+object GraphicsEnvironment { fun isHeadless(): Boolean = true }
+
 interface Paint
 class Color(val red: Int, val green: Int, val blue: Int, val alpha: Int = 255) : Paint {
     constructor(rgb: Int) : this((rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF)

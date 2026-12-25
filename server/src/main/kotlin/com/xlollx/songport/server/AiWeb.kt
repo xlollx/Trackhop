@@ -24,13 +24,16 @@ internal fun Web.aiTool(r: Web.Req) {
         when (r.form["action"]) {
             "settings" -> {
                 val vendor = AiClient.Vendor.entries.firstOrNull { it.name == r.form["vendor"] } ?: AiClient.Vendor.OPENROUTER
-                // An empty key field keeps the saved one: the page never shows it back.
-                val key = r.form["key"].orEmpty().trim().ifEmpty { config?.takeIf { it.vendor == vendor }?.apiKey.orEmpty() }
-                val c = AiClient.Config(vendor, key, r.form["model"].orEmpty().trim(), r.form["base"].orEmpty().trim())
+                val typed = AiClient.Config(vendor, r.form["key"].orEmpty().trim(), r.form["model"].orEmpty().trim(), r.form["base"].orEmpty().trim())
+                // An empty key field keeps the saved one (the page never shows it back), for the server it was given for.
+                val moved = config != null && config.vendor == vendor && !sameServer(config.base, typed.base)
+                val key = typed.apiKey.ifEmpty { config?.takeIf { it.vendor == vendor && !moved }?.apiKey.orEmpty() }
+                val c = typed.copy(apiKey = key)
                 AiClient.save(env, c)
                 val problem = if (c.model.isBlank()) null else runCatching { runBlocking { AiClient.check(c) } }.getOrElse { it.message }
                 // A key goes to its own service only: with another one chosen it is gone, and that is said.
-                val gone = config?.takeIf { it.vendor != vendor && it.apiKey.isNotBlank() && key.isEmpty() }?.let { " The key saved for ${it.vendor.label} was not kept: it is only for that service." }.orEmpty()
+                val gone = config?.takeIf { it.vendor != vendor && it.apiKey.isNotBlank() && key.isEmpty() }?.let { " The key saved for ${it.vendor.label} was not kept: it is only for that service." }.orEmpty() +
+                    if (moved && config?.apiKey?.isNotBlank() == true && key.isEmpty()) " The address changed, so the saved key was not kept: enter it again if it needs one." else ""
                 return redirect(r.ex, "/tools/ai?" + if (problem != null) "err=${q(problem + gone)}" else "ok=${q("Saved.$gone")}")
             }
             "forget" -> { AiClient.clear(env); return redirect(r.ex, "/tools/ai?ok=${q("Forgotten.")}") }
@@ -121,7 +124,7 @@ private fun Web.mixForm(r: Web.Req, body: StringBuilder) {
     if (from != null) {
         val opts = playlists?.getOrNull().orEmpty().joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
         body.append("""<input type="hidden" name="service" value="${h(from.id)}">
-<label>${h(env.text("lb_seed_from_playlist"))}: ${h(from.label(env))}</label><select name="playlist" required>$opts</select>
+<label>${h(env.text("lb_seed_from_playlist"))}: ${h(from.label(env))}</label><select name="playlist" data-find required>$opts</select>
 <p class="muted">${h(env.text("lb_playlist_hint"))} <a href="/tools/ai">${h(env.text("lb_seed_from_artists"))}</a></p>""")
     } else {
         body.append("""<label>${h(env.text("lb_seed_artists"))}</label><textarea name="artists" rows="2" required placeholder="Radiohead, Björk, Massive Attack"></textarea>

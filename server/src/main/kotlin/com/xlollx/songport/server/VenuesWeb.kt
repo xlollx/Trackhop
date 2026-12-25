@@ -69,6 +69,12 @@ internal fun Web.diaryPage(r: Web.Req) {
     val back = "/tools/diary"
     if (r.method == "POST") {
         when (r.form["action"]) {
+            "file" -> {
+                val f = r.files["file"]?.bytes?.takeIf { it.isNotEmpty() } ?: return redirect(r.ex, "$back?err=${q("Choose a file.")}")
+                val done = runCatching { importDiary(f) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+                return redirect(r.ex, "$back?ok=${q(env.text("diary_file_done", done.added, done.known, done.skipped))}")
+            }
+            "forget-file" -> { ConcertDiary.forgetImported(env); return redirect(r.ex, back) }
             "user" -> { ConcertDiary.saveUser(env, r.form["user"].orEmpty()); return redirect(r.ex, back) }
             "playlist" -> {
                 val d = ConcertDiary.kept(env) ?: return redirect(r.ex, back)
@@ -94,6 +100,9 @@ internal fun Web.diaryPage(r: Web.Req) {
     body.append("""<p class="muted">The concerts you went to, as setlist.fm lists them for your user name (mark them "I was there" on setlist.fm). Each night's songs can become a playlist. <a href="/tools/venues">Venues</a></p>""")
     if (Setlists.key(env) == null) body.append("""<div class="card">Needs a setlist.fm key: <a href="/settings#setlistfm">add a free key</a>.</div>""")
     body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="user"><label for="duser">Your setlist.fm user name</label><input type="text" id="duser" name="user" value="${h(ConcertDiary.user(env).orEmpty())}"><p><button class="secondary">Save</button></p></form>""")
+    val ownFile = ConcertDiary.imported(env).isNotEmpty()
+    body.append("""<form method="post" action="$back" enctype="multipart/form-data" class="card"><input type="hidden" name="action" value="file"><label for="dfile">${h(env.text("diary_file_button"))}</label><p class="muted">${h(env.text("diary_file_hint"))}</p><input type="file" id="dfile" name="file" accept=".csv,.tsv,.txt,text/csv"><p><button class="secondary">${h(env.text("diary_file_button"))}</button></p></form>""")
+    if (ownFile) body.append("""<p>${Html.postButton(back, env.text("diary_file_remove"), "link", mapOf("action" to "forget-file"), confirm = env.text("diary_file_remove") + "?")}</p>""")
     val d = ConcertDiary.kept(env)
     if (ConcertDiary.user(env) != null) {
         body.append("""<p>${Html.postButton(back, if (d == null) "Read my diary" else "Read it again", "", mapOf("action" to "read"))}</p>""")
@@ -111,7 +120,14 @@ internal fun Web.diaryPage(r: Web.Req) {
     send(r.ex, 200, page("Concert diary", body.toString()))
 }
 
-/** GET/POST/DELETE /venues, GET /diary */
+/** The concerts of a CSV file added to the diary; a file without the two columns it needs says so in words. */
+private fun Web.importDiary(bytes: ByteArray): ConcertDiary.Imported = try {
+    ConcertDiary.importCsv(env, com.xlollx.songport.sync.PlaylistFiles.decode(bytes))
+} catch (e: com.xlollx.songport.sync.ConcertCsv.NoColumns) {
+    throw IllegalArgumentException(env.text("diary_file_columns"))
+}
+
+/** GET/POST/DELETE /venues, GET/POST /diary */
 internal fun Web.apiVenues(method: String, rest: List<String>, query: Map<String, String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     fun venue(v: Venues.Venue) = buildJsonObject { put("id", v.id); put("name", v.name); put("city", v.city); put("country", v.country) }
     when {
@@ -138,9 +154,15 @@ internal fun Web.apiVenues(method: String, rest: List<String>, query: Map<String
             env.store.updateSettings { it.copy(followedVenues = it.followedVenues.filter { v -> v.id != rest[1] }) }
             json(200, buildJsonObject { put("unfollowed", rest[1]) })
         }
+        rest == listOf("diary") && method == "POST" -> {
+            val csv = body()?.text("csv") ?: return true.also { error(400, "Send JSON: {\"csv\": \"date,artist,venue,city\\n2025-06-08,Band,Hall,Rome\"}.") }
+            val done = runCatching { importDiary(csv.toByteArray()) }.getOrElse { return true.also { _ -> error(400, it.message ?: "Error") } }
+            json(200, buildJsonObject { put("added", done.added); put("known", done.known); put("skipped", done.skipped) })
+        }
+        rest == listOf("diary") && method == "DELETE" -> { ConcertDiary.forgetImported(env); json(200, buildJsonObject { put("removed", true) }) }
         rest == listOf("diary") && method == "GET" -> {
             query["user"]?.let { ConcertDiary.saveUser(env, it) }
-            if (ConcertDiary.user(env) == null) return true.also { error(400, "user= your setlist.fm user name (kept for the next calls).") }
+            if (ConcertDiary.user(env) == null && ConcertDiary.imported(env).isEmpty()) return true.also { error(400, "user= your setlist.fm user name (kept for the next calls).") }
             val d = runCatching { runBlocking { ConcertDiary.read(env, refresh = query["refresh"] == "true") } }.getOrElse { return true.also { _ -> error(if (it is ConcertDiary.NoUser) 400 else 502, it.message ?: "Error") } }
             val st = ConcertDiary.stats(d.concerts)
             json(200, buildJsonObject {

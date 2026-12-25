@@ -60,6 +60,9 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     /** Radio syncs listen to their station while their window is open (see RadioListener). */
     val radio by lazy { RadioListener(env, this) }
 
+    /** The user's own Telegram chats used for music, read while the server runs (see ChatListener). */
+    internal val chats by lazy { ChatListener(env, this) }
+
     fun isRunning(jobId: String) = jobId in SyncState.running.value
 
     /** Starts [job] now unless it is already running (checked and marked at once: posts come in parallel). */
@@ -80,7 +83,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             try {
                 // Stopped already: nothing of it runs.
                 ensureActive()
-                slots.withPermit { began = true; ParallelRuns.noted(job) { run(job, scheduled, confirmRemovals && !scheduled) } }
+                slots.withPermit { began = true; ParallelRuns.noted(job, env) { run(job, scheduled, confirmRemovals && !scheduled) } }
             } finally {
                 // Cancelled while it waited for its turn (the person's engine stopped): not a restart's doing, and it runs no more.
                 if (!began) { env.marks.end(RunMarks.SYNC, job.id); SyncState.finish(job.id) }
@@ -139,6 +142,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             LidarrAuto.afterSync(env, engine.wantedAdded)
             // The channels the person set up (core's Notify): in the background, never failing the run.
             val told = env.may(Permissions.API) && Notify.afterRun(env, job, report)
+            chats.afterRun(job, report)
             // A scheduled run that went ahead without the copy of its destination (it could not be made):
             // on the Notifications page even when no channel was told.
             report.copyWarning?.takeIf { !told }?.let { line ->
@@ -198,7 +202,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 // One slot for the whole run, however many of its syncs are at work: the others join only while
                 // few run in all (ParallelRuns), and never keep another sync or group waiting for its slot.
                 slots.withPermit {
-                    ParallelRuns.run(order) { j ->
+                    ParallelRuns.run(order, env = env) { j ->
                         // Read again: an earlier sync of this run may have written to it (its pair's other half); one deleted meanwhile is skipped.
                         val job = env.store.job(j.id)
                         // Checked and marked under the lock [start] holds: a sync started on its own meanwhile is not run twice at once.
@@ -272,6 +276,58 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     }
 
     /**
+     * Pauses the run of the multi sync [group] whole, as the app does: its syncs at work wait at their next step, and
+     * the ones that come after start paused. Answers false when it does not run.
+     */
+    @Synchronized
+    fun pauseGroup(group: SharedGroup): Boolean {
+        if (!isGroupRunning(group.id)) return false
+        SyncState.pauseGroup(group.id, Nway.jobsOf(env.store.data, group.id).map { it.id })
+        env.log("sync", "paused by the person: ${group.name}, all its playlists")
+        return true
+    }
+
+    /** Lets a run paused whole ([pauseGroup]), or playlist by playlist, go on. Answers false when it does not run. */
+    @Synchronized
+    fun resumeGroup(group: SharedGroup): Boolean {
+        if (!isGroupRunning(group.id)) return false
+        SyncState.resumeGroup(group.id, Nway.jobsOf(env.store.data, group.id).map { it.id })
+        env.log("sync", "resumed by the person: ${group.name}, all its playlists")
+        return true
+    }
+
+    /** True while the run of the multi sync [groupId] waits: paused whole, or each of its syncs at work paused by itself. */
+    fun isGroupPaused(groupId: String): Boolean {
+        if (groupBatch(groupId)?.paused == true) return true
+        val atWork = Nway.jobsOf(env.store.data, groupId).filter { isRunning(it.id) }
+        return atWork.isNotEmpty() && atWork.all { SyncState.isPaused(it.id) }
+    }
+
+    /** "Pause all": every sync at work or waiting for its place, and the turns of the multi syncs that run. Answers how many syncs. */
+    @Synchronized
+    fun pauseAll(): Int {
+        val all = underWay()
+        SyncState.pauseAll()
+        if (all.isNotEmpty()) env.log("sync", "paused by the person: all, ${all.size}")
+        return all.size
+    }
+
+    /** "Resume all": every sync paused, however it was. Answers how many go on. */
+    @Synchronized
+    fun resumeAll(): Int {
+        val n = pausedNow()
+        SyncState.resumeAll()
+        if (n > 0) env.log("sync", "resumed by the person: all, $n")
+        return n
+    }
+
+    /** How many of the syncs under way are paused, the ones that will start paused with their multi sync counted too. */
+    fun pausedNow(): Int {
+        val waiting = Nway.groups(env).mapNotNull { groupBatch(it.id) }.filter { it.paused }.flatMap { it.left }
+        return (SyncState.running.value.keys.filter { SyncState.isPaused(it) } + waiting).toSet().size
+    }
+
+    /**
      * Starts [jobs] by hand ("Sync all", a tag): the classic syncs each on its own, and each multi sync
      * one of them belongs to as one batch of its own ([startGroup]), as the app's Sync all does.
      * Answers how many syncs and multi syncs were started.
@@ -316,6 +372,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     /** Stops the scheduler, the radio listeners and the runs under way (a user removed from a shared server); [ended] waits for them. */
     fun stop() {
         radio.stop()
+        chats.stop()
         scope.cancel()
     }
 
@@ -333,7 +390,10 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     @Volatile private var pluginsLookAt = 0L
     @Volatile private var groupNewsAt = 0L
     @Volatile private var groupNews: kotlinx.coroutines.Job? = null
+    @Volatile private var playlistNews: kotlinx.coroutines.Job? = null
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
+    @Volatile private var playHistoryAt = 0L
+    @Volatile internal var playHistory: kotlinx.coroutines.Job? = null
     @Volatile private var updateCheck: kotlinx.coroutines.Job? = null
     private val startedAt = System.currentTimeMillis()
 
@@ -421,15 +481,21 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 groupNews = scope.launch { guarded("shared playlists") { com.xlollx.songport.shared.GroupNews.due(env).forEach { job -> if (!isRunning(job.id)) begin(job) } } }
             }
         }
+        // The music chats: each bot's reader kept going, and the song diary looked at (Tools › Telegram chat).
+        guarded("telegram chat") { chats.tick() }
         // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped).
         if (wantedFolderAtStart.compareAndSet(false, true)) guarded("wanted folder") { WantedFolderServer.run(env) }
         // The backup schedule (Tools › Full backup), as the app's BackupWorker.
         guarded("backup") {
             if (Backups.isDue(env, now)) Tasks.start(Backups.TITLE, "/tools/backup", { env.log("backup", it) }, env.owner) { t -> Backups.run(env) { t.progress = it } }
         }
-        // The weekly look for unplayable tracks (Tools › Unplayable tracks), as the app's UnplayableWorker.
+        // The weekly look at the playlists (PlaylistCheck), as the app's UnplayableWorker.
         guarded("unplayable") {
-            if (UnplayableWeekly.isDue(env, now)) Tasks.start(UnplayableWeekly.TITLE, "/tools/unplayable", { env.log("unplayable", it) }, env.owner) { t -> """<div class="card">${Html.h(UnplayableWeekly.run(env) { t.progress = it })}</div>""" }
+            if (UnplayableWeekly.isDue(env, now)) UnplayableWeekly.start(env, all = false)
+        }
+        // The day's one message about the playlists (PlaylistNotices), as the app's PlaylistNoticesWorker.
+        guarded("playlist news") {
+            if (PlaylistNews.isDue(env, now) && playlistNews?.isActive != true) playlistNews = scope.launch { guarded("playlist news") { PlaylistNews.run(env, now) } }
         }
         // Lyrics for the files added to the library this week (Tools › Lyrics, Docker only).
         guarded("lyrics") {
@@ -447,6 +513,15 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             if (PluginsSwitch.shown && now >= pluginsLookAt && env.may(Permissions.ADMIN)) {
                 pluginsLookAt = now + PLUGINS_LOOK_MS
                 if (ServerPlugins.store(env).all().isNotEmpty()) scope.launch { guarded("plugin list") { ServerPlugins.refresh(env, edition); ServerCommunity.of(env).refreshStatus() } }
+            }
+        }
+        // A dated copy of the personal servers' play counts, once a month (the app's PlayHistoryWorker), in the background.
+        // Looked at every hour, so that a server signed in to today has its first copy today; each is asked once a day.
+        guarded("play counts") {
+            if (now >= playHistoryAt && playHistory?.isActive != true) {
+                playHistoryAt = now + PLAY_HISTORY_LOOK_MS
+                val today = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                playHistory = scope.launch { guarded("play counts") { com.xlollx.songport.sync.PlayHistory.look(env, today) } }
             }
         }
         guarded("long runs") { warnLongRuns(now) }
@@ -489,6 +564,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         private const val MAX_PARALLEL = 2
         /** How often the scheduler looks whether the plugin list is a day old. */
         private const val PLUGINS_LOOK_MS = 3_600_000L
+        private const val PLAY_HISTORY_LOOK_MS = 3_600_000L
         internal const val LONG_RUN_MS = 6 * 3_600_000L
         internal const val STILL_MS = 30 * 60_000L
         private const val TICK_MS = 60_000L

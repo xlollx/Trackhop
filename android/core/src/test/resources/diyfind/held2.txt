@@ -1,0 +1,29 @@
+# The second measure: pages the rules were not written on, grouped before the first run by one criterion.
+# main: the page of one playlist, chart or collection with an address of its own, on a music service, whose answer is JSON.
+main deezerembed
+main applembed
+main jamendoplaylist
+main aria
+main linemusic
+main tanuki
+main dch
+main qobuzembed
+# other: songs in JSON that are no playlist a user would connect: what radios played, a site's whole catalogue, levels of a game.
+other poolsuite
+other beatsaver
+other kutx
+other wxpn
+other wers
+other npo2
+other absolute
+other radiobob
+other wmot
+other incompetech
+# page: songs written in the page itself.
+page streetvoice
+page kugou
+page openwhyd
+# nothing: no list of songs on the page; whatever is accepted is wrong.
+nothing splice
+nothing nugs
+nothing live365

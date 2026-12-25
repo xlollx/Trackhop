@@ -73,6 +73,7 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.brand
 import com.xlollx.songport.sync.HopbackLibrary
 import com.xlollx.songport.sync.Listening
+import com.xlollx.songport.sync.SearchText
 import com.xlollx.songport.sync.Wrapped
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -111,7 +112,7 @@ internal data class HopbackSelection(val source: Listening.Source? = null, val l
      * kept while a listening source is chosen: ticking libraries again brings them back as they were.
      */
     fun saved(st: Settings, period: Listening.Period?): Settings =
-        if (source != null) st.copy(wrappedSource = source.serviceId, wrappedPeriod = period?.takeIf { it in source.periods }?.key ?: st.wrappedPeriod)
+        if (source != null) st.copy(wrappedSource = source.serviceId, wrappedPeriod = period?.takeIf { it in source.periods || source.server }?.key ?: st.wrappedPeriod)
         else st.copy(wrappedSource = WRAPPED_FROM_LIBRARIES, hopbackLibraries = libraries)
 }
 
@@ -266,6 +267,8 @@ internal fun HopbackSourceSheet(
     initial: HopbackSelection,
     period: Listening.Period,
     shelf: suspend (MusicProvider) -> HopbackLibrary.Shelf,
+    /** What each listening source can tell ([periodsOffered]). */
+    offered: Map<Listening.Source, List<Listening.Period>> = emptyMap(),
     onMake: (HopbackSelection, Listening.Period) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -286,7 +289,10 @@ internal fun HopbackSourceSheet(
             }
         }
     }
-    val periods = listening.flatMap { it.first.periods }.filter { it.days > 0 }.distinct().sortedBy { it.days }
+    fun told(s: Listening.Source) = Listening.period(s, chosen, offered[s] ?: s.periods)
+    val periods = listening.flatMap { offered[it.first] ?: it.first.periods }.filter { it.days > 0 }.distinct().sortedBy { it.days } +
+        // All time is a choice too, once a server can tell more than that.
+        listOfNotNull(Listening.Period.ALL.takeIf { offered.any { (s, l) -> s.server && l.size > 1 } })
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val accent = MaterialTheme.colorScheme.primary
     val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -314,12 +320,14 @@ internal fun HopbackSourceSheet(
                                 Spacer(Modifier.width(14.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(p.brand, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(periodLabel(ctx, Listening.period(s, chosen)), style = MaterialTheme.typography.bodySmall, color = muted)
+                                    Text(periodLabel(ctx, told(s)), style = MaterialTheme.typography.bodySmall, color = muted)
                                 }
                                 RadioButton(selected = on, onClick = null)
                             }
                         }
                     }
+                    // A personal server keeps a total only: its monthly copies are switched on and off here.
+                    if (listening.any { it.first.server }) PlayHistoryChoice()
                     if (libraries.isNotEmpty()) {
                         ToolNote(stringResource(R.string.hopback_src_no_mix), Modifier.padding(top = 4.dp, bottom = 12.dp))
                         HorizontalDivider()
@@ -372,14 +380,14 @@ internal fun HopbackSourceSheet(
             HorizontalDivider()
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val summary = when {
-                    sel.source != null -> listening.firstOrNull { it.first == sel.source }?.second?.brand.orEmpty() + " · " + periodLabel(ctx, Listening.period(sel.source!!, chosen))
+                    sel.source != null -> listening.firstOrNull { it.first == sel.source }?.second?.brand.orEmpty() + " · " + periodLabel(ctx, told(sel.source!!))
                     sel.libraries.isNotEmpty() -> pluralStringResource(R.plurals.hopback_src_summary, sel.libraries.size, sel.libraries.size)
                     else -> null
                 }
                 if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium, color = muted)
                 ToolPrimaryButton(
                     stringResource(R.string.hopback_src_make), enabled = !sel.isEmpty,
-                    onClick = { onMake(sel, sel.source?.let { Listening.period(it, chosen) } ?: chosen) },
+                    onClick = { onMake(sel, sel.source?.let(::told) ?: chosen) },
                 )
             }
         }
@@ -476,8 +484,8 @@ private fun PlaylistFilter(
                             TextButton(onClick = { all = true; ids = emptySet() }) { Text(stringResource(R.string.hopback_filter_all)) }
                             TextButton(onClick = { all = false; ids = emptySet() }) { Text(stringResource(R.string.hopback_filter_none)) }
                         }
-                        val q = query.trim().lowercase()
-                        val shown = if (q.isEmpty()) lists else lists.filter { it.name.lowercase().contains(q) }
+                        val q = query.trim()
+                        val shown = SearchText.filter(lists, q) { it.name }
                         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                             shelf.liked?.takeIf { q.isEmpty() }?.let { l ->
                                 item("liked-head") { FilterHeading(stringResource(R.string.hopback_filter_favourites), null) }

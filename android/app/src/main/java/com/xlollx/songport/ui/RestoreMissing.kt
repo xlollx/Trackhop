@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,6 +8,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
@@ -28,6 +32,7 @@ internal fun missingLines(ctx: Context, missing: List<PluginNeeds.Missing>, webS
         PluginNeeds.Kind.KEY -> R.string.restore_missing_key
         PluginNeeds.Kind.SERVICE -> R.string.restore_missing_service
         PluginNeeds.Kind.BUILT_IN -> R.string.restore_missing_community
+        PluginNeeds.Kind.SIGN_IN -> DiyEntries.missingText ?: return@flatMap emptyList()
         // The plugin list confirms it by itself, in a moment or at the next connection.
         PluginNeeds.Kind.LIST -> return@flatMap emptyList()
     }
@@ -38,6 +43,9 @@ internal fun missingLines(ctx: Context, missing: List<PluginNeeds.Missing>, webS
 /** What is left to do after a restore: what is [missing] here ([missingLines]) and what is to be chosen [again]. */
 internal class AfterRestore(val missing: List<String> = emptyList(), val again: ConfigBackup.Again = ConfigBackup.Again())
 
+/** Kept out of the screen, which a change of language makes anew. */
+internal val afterRestore = mutableStateOf(AfterRestore())
+
 /**
  * [after] a restore, until it is read; nothing when there is nothing to do. What gets chosen from its
  * buttons ([onSchedule], [onFolder]) leaves the list, and with the last one the window closes.
@@ -45,10 +53,13 @@ internal class AfterRestore(val missing: List<String> = emptyList(), val again: 
 @Composable
 internal fun RestoreMissingDialog(after: AfterRestore, settings: Settings, onSchedule: () -> Unit, onFolder: () -> Unit, onClose: () -> Unit) {
     val again = after.again.left(settings)
-    if (after.missing.isEmpty() && !again.any) return
+    val activity = LocalContext.current as? Activity
+    val here = AppLocale.choice(LocalConfiguration.current.locales[0])
+    val language = again.language.takeIf { it in AppLocale.CHOICES && it.isNotEmpty() && it != here }
+    if (after.missing.isEmpty() && !again.any && language == null) return
     FitDialog(
         onDismissRequest = onClose,
-        title = { Text(stringResource(if (again.any) R.string.again_title else R.string.restore_missing_title)) },
+        title = { Text(stringResource(if (again.any || language != null) R.string.again_title else R.string.restore_missing_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 after.missing.forEach { Text(it) }
@@ -57,6 +68,9 @@ internal fun RestoreMissingDialog(after: AfterRestore, settings: Settings, onSch
                 val others = again.folders.mapNotNull { folderPage(it) }
                 if (others.isNotEmpty()) Text(stringResource(R.string.again_folders, others.joinToString(", ")))
                 if (again.shared > 0) Text(stringResource(R.string.again_shared, again.shared))
+                if (language != null && activity != null) AppLocale.label(activity, language).let { name ->
+                    AgainRow(stringResource(R.string.again_language, name), stringResource(R.string.again_language_use, name)) { AppLocale.set(activity, language) }
+                }
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },

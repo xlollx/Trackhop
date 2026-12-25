@@ -1,0 +1,32 @@
+name: A plugin does not work
+description: Its playlists do not open, are empty, or have the wrong songs. Italiano va benissimo.
+labels: [plugin problem]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Which plugin
+      placeholder: Its name or its id
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: Which playlist, what you expected, what you see, since when. The words of the error help most.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Trackhop version, and where you run it
+      placeholder: "2.6.0, Android (F-Droid)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send
+      options:
+        - label: There is no key, password or personal data in this text. This page is public.
+          required: true

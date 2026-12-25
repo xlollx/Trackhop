@@ -47,10 +47,11 @@ class ServerProvidersTest {
 
     @Test fun koelTakesNoRatings() {
         assertNotNull(RatingWriter.of(SubsonicProvider()))
-        assertNull(RatingWriter.of(KoelProvider()))
+        assertNotNull(RatingWriter.of(KoelProvider()))
+        assertNull(RatingWriter.of(FunkwhaleProvider()))
         assertTrue(RatingWriter.offered(LocalFilesProvider, SubsonicProvider()))
         assertFalse(RatingWriter.offered(SubsonicProvider(), SubsonicProvider()))
-        assertFalse(RatingWriter.offered(LocalFilesProvider, KoelProvider()))
+        assertTrue(RatingWriter.offered(LocalFilesProvider, KoelProvider()))
     }
 
     @Test fun jellyfinPutsTheSearchedArtistFirst() {
@@ -1118,7 +1119,7 @@ class FakeServerProvidersTest {
         assertEquals(1.0, Matcher.score(wanted, found.first()), 0.0)
         assertTrue(Matcher.score(wanted, found[1]) < 1.0)
         // The ids are asked for with the search.
-        assertTrue(requests.filter { it.path == "/Items" }.all { it.query["Fields"] == listOf("ProviderIds,Path") })
+        assertTrue(requests.filter { it.path == "/Items" }.all { it.query["Fields"] == listOf("ProviderIds,Path,Genres") })
         // Without the id, the same search cannot tell the parts apart: none of them is exact.
         assertTrue(p.search(ctx, wanted.copy(mbids = emptyList())).none { Matcher.score(wanted.copy(mbids = emptyList()), it) >= 1.0 })
     }
@@ -1455,6 +1456,8 @@ class FakeServerProvidersTest {
         assertEquals(SubsonicProvider.TOP_ALBUMS * 2, cut.tracks.size)
         assertFalse(cut.countsExact)
         assertEquals(0, cut.totalPlays)
+        // A dated copy (PlayHistory.MAX_SONGS) goes further: every album of these.
+        assertTrue(p.topPlays(ctx, 20_000).let { it.all && it.plays.size == 1800 })
         // A server that takes no offset: nothing says that the first page was all.
         albums = 300; offsets = false
         assertFalse(p.topPlays(ctx).all)

@@ -59,7 +59,7 @@ internal fun Web.roastPage(r: Web.Req) {
     val opts = lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
     val levels = AiRoast.Level.entries.joinToString("") { l -> """<option value="${l.name}"${if (l == AiRoast.Level.DEFAULT) " selected" else ""}>${h(AiRoast.badge(l.label, l))}</option>""" }
     body.append("""<form method="post" action="/tools/roast" class="card"><input type="hidden" name="service" value="${h(p.id)}">
-<label>Playlist on ${h(p.label(env))}</label><select name="playlist">$opts</select>
+<label>Playlist on ${h(p.label(env))}</label><select name="playlist" data-find>$opts</select>
 <label>How hard</label><select name="level">$levels</select>
 <label class="check"><input type="checkbox" name="explicit"> Swear words allowed</label>
 <p><button>Roast it</button> <a href="/tools/roast">Another service</a></p></form>""")

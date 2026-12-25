@@ -52,6 +52,7 @@ open class ZoneId internal constructor(internal val zone: kotlinx.datetime.TimeZ
     override fun toString(): String = id
     companion object {
         fun of(id: String): ZoneId = try { ZoneId(kotlinx.datetime.TimeZone.of(id)) } catch (e: IllegalArgumentException) { throw DateTimeException("not a time zone: $id") }
+        fun getAvailableZoneIds(): Set<String> = kotlinx.datetime.TimeZone.availableZoneIds
         fun systemDefault(): ZoneId = ZoneId(kotlinx.datetime.TimeZone.currentSystemDefault())
     }
 }
@@ -234,4 +235,11 @@ class OffsetDateTime private constructor(private val local: LocalDateTime, val o
             return OffsetDateTime(LocalDateTime.parse(at), ZoneOffset.seconds(if (sign == "-") -away else away), part.padEnd(3, '0').take(3).toLongOrNull() ?: 0)
         }
     }
+}
+class YearMonth private constructor(val year: Int, val monthValue: Int) : Comparable<YearMonth> {
+    override fun compareTo(other: YearMonth): Int = compareValuesBy(this, other, { it.year }, { it.monthValue })
+    override fun equals(other: Any?): Boolean = other is YearMonth && compareTo(other) == 0
+    override fun hashCode(): Int = year * 12 + monthValue
+    override fun toString(): String = "${year.toString().padStart(4, '0')}-${monthValue.toString().padStart(2, '0')}"
+    companion object { fun of(y: Int, m: Int) = YearMonth(y, m); fun from(d: LocalDate) = YearMonth(d.year, d.monthValue) }
 }

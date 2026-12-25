@@ -48,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.platform.env
+import com.xlollx.songport.sync.SearchText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,9 +86,10 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
     var query by rememberSaveable { mutableStateOf("") }
     var openVersions by remember { mutableStateOf<Set<String>>(emptySet()) }
     // File ids ticked; not empty = selection mode (back clears it before leaving the screen).
-    var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // Kept, with the format chosen, when Android closes the app behind the system's folder picker.
+    var selected by rememberSaveable(stateSaver = listSaver({ ArrayList(it) }, { it.toSet() })) { mutableStateOf<Set<String>>(emptySet()) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var folderFormat by remember { mutableStateOf<LocalFilesProvider.Export?>(null) }
+    var folderFormat by rememberSaveable { mutableStateOf<LocalFilesProvider.Export?>(null) }
     var choosingFolderFormat by remember { mutableStateOf(false) }
     // "Copy stars for the whole library" (#102): open across a rotation, as every dialog.
     var starsOpen by rememberSaveable { mutableStateOf(false) }
@@ -150,7 +153,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
     }
 
     // One launcher per format: CreateDocument fixes the MIME type when it is built.
-    var exporting by remember { mutableStateOf<String?>(null) }
+    var exporting by rememberSaveable { mutableStateOf<String?>(null) }
     fun writeExport(uri: Uri?, format: LocalFilesProvider.Export) {
         val id = exporting
         exporting = null
@@ -172,7 +175,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
     }
     val export = rememberPlaylistExporter { uri, format -> writeExport(uri, format) }
 
-    val filtered = lists.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
+    val filtered = SearchText.filter(lists, query) { it.name }
     // Backups group under their service, then by playlist: the newest version is the row, the
     // older ones fold under it. Imports and other files sit under a plain heading.
     val groups = filtered.groupBy { it.service ?: "" }

@@ -25,7 +25,7 @@ Trackhop 可以将你的 YouTube Music 歌单和喜欢的歌曲转移到 Spotify
 2. **连接 Spotify**。
 3. **单个歌单：** *同步 → 新建同步*，来源选择 *YouTube Music* 和相应歌单（或 *喜欢的歌曲*），
    目标选择 *Spotify* 和 *新建歌单*。**一次转移多个歌单：** *工具 → 批量转移歌单*。
-   此功能在 Android 应用中；在 Desktop 和 Docker 上，请在 *Playlists* 中打开服务，勾选歌单，在 *Copy the ticked playlists to* 中选择 Spotify，然后点击 *Copy*。
+   此功能在 Android 应用中；在 Desktop 和 Docker 上，请在 *Playlists* 中打开服务，勾选歌单，在 *Copy the ticked playlists to* 中选择 Spotify；如果希望之后继续同步，请勾选 *Keep them in sync (daily)*；然后点击 *Copy*：复制会立即开始，没有预览。
    喜欢的歌曲、专辑和艺人需要分别新建同步。使用自己的 Google 密钥时，Trackhop 只能读取歌单和喜欢的歌曲。
    *批量转移歌单* 会再次使用歌单在这两个服务之间已有的同步；*新建同步* 则会再建一个。
 4. 完成**预览**并运行，再在**检查**中查看 Spotify 上找不到的歌曲。

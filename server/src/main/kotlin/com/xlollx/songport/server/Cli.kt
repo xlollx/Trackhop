@@ -69,7 +69,7 @@ object Cli {
     class Cmd(val name: String, val group: String, val usage: List<String>, val summary: String, val more: String = "", val subs: List<String> = emptyList())
 
     /** Every command: these, and the next release's (Features.v2, CliV2.kt). */
-    val COMMANDS: List<Cmd> get() = BASE_COMMANDS.filter { Features.v2 || it.name !in Features.V2_TOOLS } + CliConn.commands + CliRadio.commands + CliV2.commands + CliParity.commands + CliNotifications.commands + CliBlocklist.commands + CliUpdater.commands + CliAssistants.commands + CliPlugins.commands + CliCommunity.commands
+    val COMMANDS: List<Cmd> get() = BASE_COMMANDS.filter { Features.v2 || it.name !in Features.V2_TOOLS } + CliConn.commands + CliRadio.commands + CliV2.commands + CliParity.commands.filter { it.name != "newpipe" || NewPipeWeb.here } + CliNotifications.commands + CliBlocklist.commands + CliUpdater.commands + CliAssistants.commands + CliPlugins.commands + CliCommunity.commands + CliDiy.commands
 
     private val BASE_COMMANDS = listOf(
         Cmd("syncs", "Syncs", listOf("syncs [--tag KEY=VALUE] [--label NAME] [--favorite]", "list [...]"), "list the syncs, with their last result",
@@ -78,7 +78,7 @@ object Cli {
         Cmd("run", "Syncs", listOf("run <sync>... | --all | --tag KEY=VALUE [--wait] [--anyway] [--confirm-removals] [--retry-not-found]"), "start syncs (--wait: until they end, with the result)",
             "--tag genre=metal, --label NAME and --favorite start a group: the syncs with that tag, wearing that label, or starred (those turned on).\n--anyway runs a sync that stopped because its destination looked much smaller than it was: you say the smaller one is right.\n--confirm-removals (with syncs you name) makes the removals a run held back, this once: see them first with trackhop preview <sync>.\n--retry-not-found (with syncs you name) searches again the tracks the last run did not find, which are otherwise not searched again for a month: after your server rescanned its library."),
         Cmd("new", "Syncs", listOf("new <service> <playlist> <service> [<playlist>] [options]", "new <radio or shazam> <service> [<playlist>] [--days mon,fri --from HH:MM --to HH:MM]"), "make a sync: from a playlist (or a link) to a playlist, a new one when left out",
-            "A radio station listens on --days from --from to --to (every day 08:00 to 10:00 when not given); Shazam brings every song you Shazam, every hour.\nOptions: --name NAME, --schedule manual|hourly|every_6h|daily|weekly or --every MINUTES, --at HH:MM, --days mon,fri (or 1,5),\n--changes add|mirror|archive (mirror also removes what leaves the source; archive keeps every track ever seen), --follows, --color NAME|#RRGGBB,\n--label NAME (a label's name or id: the card takes its colour), --tag KEY=VALUE (or --tag KEY; as many as wanted), --favorite,\n--two-way (also makes the reverse sync, marked <->, between two existing playlists of yours), --two-way-removals (with it: a track removed on one side is removed on the other).\nMatching: --strictness lenient|normal|strict, --explicit clean|either|explicit (--explicit-only: only that version, never the other;\n--no-explicit-only), --same-album (or --any-album), --studio-only (never a live,\nremix or acoustic version; --any-version undoes it), --keep-order (the destination keeps the source's order; --no-keep-order).\nFilters: --blocklist follow|always|never and --ai-filter follow|always|never (follow, the default, is as Settings has them).\nCover: the source's cover goes to the target where it takes one (--copy-cover, the default; --no-copy-cover).\nStars (a playlist file towards a server that takes them): --copy-ratings copies the stars set in iTunes (--no-copy-ratings),\n--copy-computed-ratings those iTunes derived from the album too, for songs never rated (--no-copy-computed-ratings).\n--use-schedule NAME follows a saved schedule (trackhop schedules; none: the sync's own timing again)."),
+            "A radio station listens on --days from --from to --to (every day 08:00 to 10:00 when not given); Shazam brings every song you Shazam, every hour.\nOptions: --name NAME, --schedule manual|hourly|every_6h|daily|weekly or --every MINUTES, --at HH:MM, --days mon,fri (or 1,5),\n--changes add|mirror|archive (mirror also removes what leaves the source; archive keeps every track ever seen), --follows, --color NAME|#RRGGBB,\n--label NAME (a label's name or id: the card takes its colour), --tag KEY=VALUE (or --tag KEY; as many as wanted), --favorite,\n--two-way (also makes the reverse sync, marked <->, between two existing playlists of yours), --two-way-removals (with it: a track removed on one side is removed on the other).\nMatching: --strictness lenient|normal|strict, --explicit clean|either|explicit (--explicit-only: only that version, never the other;\n--no-explicit-only), --same-album (or --any-album), --studio-only (never a live,\nremix or acoustic version; --any-version undoes it), --keep-order (the destination keeps the source's order; --no-keep-order).\nFilters: --blocklist follow|always|never and --ai-filter follow|always|never (follow, the default, is as Settings has them).\nCover: the source's cover goes to the target where it takes one (--copy-cover, the default; --no-copy-cover).\nYour own files in a Spotify playlist (local files): --own-files looks for those songs on the other service, by title, artist and album (--no-own-files, the default).\nStars (a playlist file towards a server that takes them): --copy-ratings copies the stars set in iTunes (--no-copy-ratings),\n--copy-computed-ratings those iTunes derived from the album too, for songs never rated (--no-copy-computed-ratings).\n--use-schedule NAME follows a saved schedule (trackhop schedules; none: the sync's own timing again)."),
         Cmd("edit", "Syncs", listOf("edit <sync> [options]"), "change a sync: the same options as new", "Only what you name changes. --color none takes the colour off, --label none the label; --tag KEY=VALUE adds or changes a tag,\n--untag KEY takes one off; --favorite stars the sync, --unfavorite takes the star off.\n--two-way makes the reverse sync, --one-way deletes it (the playlists stay); --two-way-removals and --no-two-way-removals say whether a pair's removals travel too."),
         Cmd("enable", "Syncs", listOf("enable <sync> | disable <sync>"), "turn a sync's schedule on or off"),
         Cmd("disable", "Syncs", listOf("disable <sync>"), "turn a sync's schedule off"),
@@ -86,10 +86,11 @@ object Cli {
             "On from the start: a long copy to YouTube goes on every day, a few minutes after the limit renews, until it is done."),
         Cmd("delete", "Syncs", listOf("delete <sync>"), "delete a sync (its playlists stay as they are)", "Give its whole name, or its id: a piece of a name deletes nothing and says what to type (--yes: delete the one it finds)."),
         Cmd("move", "Syncs", listOf("move <sync> <position|up|down|top|bottom>"), "move a sync in the list (the order of Run all and of the widgets)"),
-        Cmd("stop", "Syncs", listOf("stop <sync> | pause <sync> | resume <sync>", "stop --all"), "stop, pause or resume a running sync",
-            "stop --all stops every sync: the ones at work, and the ones that wait for their place, which do not start."),
-        Cmd("pause", "Syncs", listOf("pause <sync>"), "pause a running sync"),
-        Cmd("resume", "Syncs", listOf("resume <sync>"), "resume a paused sync"),
+        Cmd("stop", "Syncs", listOf("stop <sync> | pause <sync> | resume <sync>", "stop | pause | resume --all"), "stop, pause or resume a running sync",
+            "stop --all stops every sync: the ones at work, and the ones that wait for their place, which do not start.\n" +
+                "pause --all holds them where they are, resume --all lets them go on. A sync its schedule starts later is not held."),
+        Cmd("pause", "Syncs", listOf("pause <sync>", "pause --all"), "pause a running sync"),
+        Cmd("resume", "Syncs", listOf("resume <sync>", "resume --all"), "resume a paused sync"),
         Cmd("preview", "Syncs", listOf("preview <sync>"), "what a run would do now, changing nothing"),
         Cmd("crowded", "Syncs", listOf("crowded"), "whether many syncs reach one service at about the same time",
             "A service can take many syncs at once for unusual traffic and turn some away. trackhop spread gives them new times."),
@@ -112,7 +113,7 @@ object Cli {
                 "pick: the track to add for one not found; replace: the right one for a match to check; restore: put back what the run removed.\n" +
                 "A <track> is \"Artist - Title\", a link from any service, or its id on the sync's destination.",
             listOf("ignore", "keep", "discard", "pick", "replace", "restore")),
-        Cmd("services", "Services and playlists", listOf("services [<words>] [--kind official|web|connected]", "services profile <service> [<profile>]", "services add radio <station> | --stream <url> --station <name> [--name NAME] [--color COLOR]", "services add shazam", "services remove <radio or shazam>"), "the services and whether they are connected; a Deezer Family account's profile (shown, or chosen by id or name); a radio station or Shazam added or taken away",
+        Cmd("services", "Services and playlists", listOf("services [<words>] [--kind official|web|connected]", "services profile <service> [<profile>]", "services signin <service> [--store music.amazon.com]", "services add radio <station> | --stream <url> --station <name> [--name NAME] [--color COLOR]", "services add shazam", "services remove <radio or shazam>"), "the services and whether they are connected; a Deezer Family account's profile (shown, or chosen by id or name); a sign-in in a window of this computer's browser; a radio station or Shazam added or taken away",
             "<words> finds a service by its name or the account it is connected as; --kind keeps the official ones, the unofficial (web) ones or the connected ones.\nA radio is one station: add as many as you like (trackhop stations <words> finds them); a sync from one: trackhop new radio@2 <service>."),
         Cmd("catalog", "Services and playlists", listOf("catalog [<words>] [--category streaming|server|radio|listening|regional|files]"), "every service that can be added, by category; words also match other names (Navidrome finds Subsonic)"),
         Cmd("playlists", "Services and playlists", listOf("playlists <service>"), "a service's playlists"),
@@ -145,6 +146,7 @@ object Cli {
             "wanted [--format json|csv|simple|m3u|text|lidarr] [--albums] [--all] [--sync S] [--service S] [--since 7d]",
             "wanted --everywhere [--missing-on SERVICE] [--format F] [--save-as NAME]",
             "wanted lidarr-send [--dry-run] [--research] [--sync S]",
+            "wanted rescan [--wait]",
         ),
             "the tracks of your playlists missing on your own server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy), each once",
             "What your syncs to your own server could not find, without doubles. --format prints the list as a file (to save with > file);\n" +
@@ -156,8 +158,9 @@ object Cli {
                 "Tools > Missing on my server > Send to Lidarr, or with \"settings set lidarrUrl ...\" and lidarrApiKey) to look for the single or album that\n" +
                 "holds each missing song, and nothing else: --dry-run only lists what would be sent (nothing changes, Lidarr is not called), --research\n" +
                 "searches again the albums already monitored and the songs sent before, --sync narrows it to one sync.\n" +
-                "A run asks MusicBrainz for about 45 seconds at most: what is left says so, and the same command again goes on.",
-            subs = listOf("lidarr-send")),
+                "A run asks MusicBrainz for about 45 seconds at most: what is left says so, and the same command again goes on.\n" +
+                "rescan is for the songs you ticked as got on the page: your server reads its files again, then the syncs that missed them run.",
+            subs = listOf("lidarr-send", "rescan")),
         Cmd("export", "Services and playlists", listOf("export <service> <playlist> [<file>] [--format csv|m3u|xspf|jspf|wpl|zpl|txt|json|opml]"), "a playlist as a file (to stdout without <file>)"),
         Cmd("files", "Files and backups", listOf(
             "files",
@@ -165,7 +168,7 @@ object Cli {
             "files rm <name>...",
             "files zip <file.zip> [<name>...] [--format F]",
         ), "the playlist files (File service): list, download, delete, several in a .zip", subs = listOf("get", "rm", "zip")),
-        Cmd("import", "Files and backups", listOf("import <file> [--playlists \"A,B\"] [--whole]", "import <library> --genre G --year 1990-1999 --rating 4 [--name N] [--preview]"), "a playlist file into the File service (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, text); an Apple Music/iTunes library or a rekordbox collection (XML): each of your playlists, or the ones named, or --whole; or one playlist made of the songs that pass filters: --genre A,B --year 1990-1999 --rating 4 (stars at least) --most-played 100 --played-at-least 10 --added-months 12 --artist TEXT (artist or composer) --bpm 120-130, named with --name, counted only with --preview"),
+        Cmd("import", "Files and backups", listOf("import <file> [--playlists \"A,B\"] [--whole]", "import <library> --genre G --year 1990-1999 --rating 4 [--name N] [--preview]"), "a playlist file into the File service (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, text); an Apple Music/iTunes library or a rekordbox collection (XML), or the backup another music app for Android made of itself: each of your playlists, or the ones named, or --whole; or one playlist made of the songs that pass filters: --genre A,B --year 1990-1999 --rating 4 (stars at least) --most-played 100 --played-at-least 10 --added-months 12 --artist TEXT (artist or composer) --bpm 120-130, named with --name, counted only with --preview"),
         Cmd("patterns", "Files and backups", listOf(
             "patterns",
             "patterns layout auto|artist_title|artist_album_title|custom",
@@ -176,7 +179,7 @@ object Cli {
             "A pattern such as {artist}/{album}/{track} {title}, or a regular expression after re: (see the guide: Playlist files).",
             listOf("layout", "set", "clear", "try")),
         Cmd("backup", "Files and backups", listOf("backup [--wait]"), "back up every playlist now"),
-        Cmd("config", "Files and backups", listOf("config [<file>]", "config import <file> [--dry-run]"), "the whole set-up as one file (to stdout without <file>), or brought back in",
+        Cmd("config", "Files and backups", listOf("config [<file>] [--history]", "config import <file> [--dry-run]"), "the whole set-up as one file (to stdout without <file>), or brought back in",
             "import replaces the syncs with the same id and adds the others; --dry-run only says what the file holds. Sign-ins are not in the file.", listOf("import")),
         Cmd("reset", "Files and backups", listOf("reset [--backup <file>] --yes"), "delete everything Trackhop keeps on this computer and start from scratch",
             "Deletes the syncs, their history, the settings, every sign-in, saved matches, files and the log in Trackhop's data folder, then Trackhop stops: start it again for an empty one. Nothing else is touched (the playlists on the services, your backup folder, the program). Without --yes it only says this. --backup <file> saves the set-up first (the sign-ins are not in it). From this computer only, on a Trackhop for one person.", emptyList()),
@@ -191,7 +194,7 @@ object Cli {
             listOf("kinds", "add", "edit", "on", "off", "rm", "test")),
         Cmd("webhook", "Notifications", listOf("webhook", "webhook set <url> [--secret S] [--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished]", "webhook off"),
             "the address Trackhop POSTs its events to", subs = listOf("set", "off")),
-        Cmd("settings", "Other", listOf("settings", "settings set <key> <value>"), "the settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, gamesFolder, updatesCheck, lidarrUrl, lidarrApiKey (never shown again: lidarrApiKeySet tells whether it is saved), lidarrQualityProfile, lidarrMetadataProfile, lidarrRootFolder, lidarrAutoSend", subs = listOf("set")),
+        Cmd("settings", "Other", listOf("settings", "settings set <key> <value>"), "the settings: theme, backupSchedule, backupFolder, backupKeepDays (the copies there older than this many days are deleted; 0, the default, keeps them all), wantedFolder, wantedFolderFormats, wantedFolderPerSync, gamesFolder, updatesCheck, lidarrUrl, lidarrApiKey (never shown again: lidarrApiKeySet tells whether it is saved), lidarrQualityProfile, lidarrMetadataProfile, lidarrRootFolder, lidarrAutoSend", subs = listOf("set")),
         Cmd("stats", "Other", listOf("stats"), "your numbers: tracks moved, time saved, busiest route, top artists"),
         Cmd("statistics", "Other", listOf("statistics [--days N] [--sync S]", "statistics runs [<sync>] [--since 7d] [--limit N] [--offset N]"),
             "your syncs over time: runs that ended well or failed, tracks added and removed, not found, the last backup",
@@ -201,6 +204,11 @@ object Cli {
         Cmd("log", "Other", listOf("log [--lines N]"), "the server's last log lines (the admin's)"),
         Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without the keys and addresses it recognizes (read it before you post it)",
             "--since: how far back (90m, 24h, 7d, 2w). Names of syncs, playlists and tracks are left out unless --names. The admin's."),
+        Cmd("play-counts", "Other", listOf("play-counts", "play-counts on|off", "play-counts delete --yes"),
+            "the monthly copies of your personal servers' play counts, for Hopback's month and year: whether they are kept, turn it on or off, delete them",
+            "On unless turned off (the same as settings set playHistory true|false): Navidrome, Jellyfin, Emby, Plex and Lyrion only keep a total,\n" +
+                "so Trackhop keeps a copy a month here. Off, those kept stay; delete takes them away, and they cannot be made again.",
+            listOf("on", "off", "delete")),
         Cmd("signature", "Other", listOf("signature", "signature on|off", "signature remove [--wait]"),
             "the line \"Synced with Trackhop\" at the end of the descriptions of the playlists Trackhop writes to: whether it is on, turn it on or off, take it off",
             "On unless turned off (the same as settings set descriptionSignature true|false). It goes after the text already there, once, and is left out where it would not fit.\n" +
@@ -216,8 +224,8 @@ object Cli {
 
     /** The switches with no value, and the options that take one (--name NAME or --name=NAME). */
     private val FLAGS: Set<String> get() = BASE_FLAGS + CliCommunity.flags
-    private val BASE_FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "no-follows", "json", "wait", "all", "albums", "anyway", "dry-run", "research", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-cover", "no-copy-cover", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "preview", "yes", "explicit-only", "no-explicit-only") + CliParity.flags + CliUpdater.flags
-    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "genre", "year", "rating", "most-played", "played-at-least", "added-months", "artist", "bpm", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup", "blocklist", "ai-filter") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
+    private val BASE_FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "no-follows", "json", "wait", "all", "albums", "anyway", "dry-run", "research", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-cover", "no-copy-cover", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "preview", "yes", "explicit-only", "no-explicit-only", "own-files", "no-own-files") + CliParity.flags + CliUpdater.flags
+    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "genre", "year", "rating", "most-played", "played-at-least", "added-months", "artist", "bpm", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup", "blocklist", "ai-filter", "store") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
     val OPTIONS: List<String> get() = (FLAGS + VALUED).sorted().map { "--$it" }
 
     /** The options a command was given: switches and values (a value given twice is a list: --set). */
@@ -252,14 +260,14 @@ object Cli {
     }
 
     private fun helpFor(name: String): String? {
-        val c = COMMANDS.firstOrNull { it.name == (CliV2.aliases[name] ?: name) } ?: return null
+        val c = COMMANDS.firstOrNull { it.name == name } ?: return null
         return buildString {
             c.usage.forEach { append("trackhop ").append(it).append('\n') }
             append('\n').append(c.summary.replaceFirstChar { it.uppercase() }).append(".\n")
             if (c.more.isNotEmpty()) append('\n').append(c.more).append('\n')
             // 1.18 (Features.v2): the encrypted set-up, with the sign-ins.
             if (name == "config" && Features.v2) append(
-                "\ntrackhop config --encrypted [<file>]\ntrackhop config import <file> [--dry-run] [--replaces-device] [--replace-sign-ins]\n" +
+                "\ntrackhop config --encrypted [<file>] [--history] [--api-token]\ntrackhop config import <file> [--dry-run] [--replaces-device] [--replace-sign-ins]\n" +
                     "--encrypted saves the set-up with its sign-ins (tokens, client secrets, pasted web cookies), locked with a password of at least\n" +
                     "10 characters (asked twice, or TRACKHOP_BACKUP_PASSWORD). Lost, nobody can open the file. An encrypted file asks its password on import;\n" +
                     "--replaces-device keeps its scheduled syncs on (then turn the other device off), --replace-sign-ins replaces the sign-ins already here.\n",

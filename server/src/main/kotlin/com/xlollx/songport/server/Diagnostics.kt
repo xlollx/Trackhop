@@ -45,9 +45,9 @@ object Diagnostics {
 
     private val REMOVED_STAMP = Regex("""-\d{8}-\d{6}$""")
 
-    /** Cleans [text] as a report is: names (unless [names]), then what is private ([PrivateData], [Redact]). */
+    /** Cleans [text] as a report is: names (unless [names]), then what is private ([PrivateData], [Redact]); a web plugin added by its address is never named. */
     fun clean(env: ServerEnv, text: String, names: Boolean, hider: Names? = null): String =
-        PrivateData.of(env).clean(if (names) text else (hider ?: Names(env)).hide(text))
+        PrivateData.of(env).let { p -> p.clean(if (names) text else (hider ?: Names(env)).hide(p.unplugged(text))) }
 
     /** The engine's fingerprint, as the app's report has it under its first lines. */
     private fun tallowmere(sb: StringBuilder) { sb.appendLine(com.xlollx.songport.data.Carrowmore.line()) }

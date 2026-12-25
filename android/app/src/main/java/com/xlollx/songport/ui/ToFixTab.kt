@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.Info
@@ -110,6 +111,51 @@ const val TO_FIX_ROW_TAG = "to-fix-row:"
  */
 private val toFixWrites = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+/** The test tag of the To fix list's search. */
+const val TO_FIX_FIND_TAG = "to-fix-find"
+
+/** The search and the filters of a long To fix list: the words, why a row waits (with how many), one sync or service. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ToFixFilters(
+    words: String, onWords: (String) -> Unit, why: ToFix.Why?, onWhy: (ToFix.Why?) -> Unit, only: String?, onOnly: (String?) -> Unit,
+    counts: Map<ToFix.Why, Int>, groups: List<Pair<String, String>>, everything: String,
+) {
+    androidx.compose.material3.OutlinedTextField(
+        value = words, onValueChange = onWords, singleLine = true, label = { Text(stringResource(R.string.to_fix_find)) },
+        modifier = Modifier.fillMaxWidth().testTag(TO_FIX_FIND_TAG),
+    )
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // One sync or service alone has nothing to choose.
+        if (groups.size > 1) {
+            var open by remember { mutableStateOf(false) }
+            androidx.compose.foundation.layout.Box {
+                androidx.compose.material3.FilterChip(
+                    selected = only != null, onClick = { open = true },
+                    label = { Text(groups.firstOrNull { it.first == only }?.second ?: everything, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    trailingIcon = { Icon(Icons.Filled.ArrowDropDown, null, Modifier.size(18.dp)) },
+                )
+                androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    (listOf<Pair<String?, String>>(null to everything) + groups).forEach { (id, name) ->
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(name) }, onClick = { open = false; onOnly(id) })
+                    }
+                }
+            }
+        }
+        for (w in ToFix.Why.entries) {
+            val n = counts[w] ?: 0
+            if (n > 0 || w == why) androidx.compose.material3.FilterChip(selected = w == why, onClick = { onWhy(w.takeIf { it != why }) }, label = { Text("${stringResource(whyName(w))} ($n)") })
+        }
+    }
+}
+
+private fun whyName(w: ToFix.Why): Int = when (w) {
+    ToFix.Why.SUGGESTED -> R.string.to_fix_why_suggested
+    ToFix.Why.NOTHING -> R.string.to_fix_why_nothing
+    ToFix.Why.UNCERTAIN -> R.string.to_fix_why_check
+    ToFix.Why.REFUSED -> R.string.to_fix_why_refused
+}
+
 /**
  * Saved matches › To fix (2.1, issue #69): every track not found or matched loosely, from all the
  * syncs, in one list ([ToFix]), grouped by sync or by service. Accept, Later and Search by hand are
@@ -118,7 +164,7 @@ private val toFixWrites = CoroutineScope(SupervisorJob() + Dispatchers.IO)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ToFixTab(items: List<ToFix.Item>, snackbar: SnackbarHostState, onOpenFiles: (() -> Unit)? = null, onSeeSaved: () -> Unit) {
+internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpenFiles: (() -> Unit)? = null, onSeeSaved: () -> Unit) {
     val ctx = LocalContext.current
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
@@ -126,6 +172,14 @@ internal fun ToFixTab(items: List<ToFix.Item>, snackbar: SnackbarHostState, onOp
     val scope = rememberCoroutineScope()
     var byService by rememberSaveable { mutableStateOf(false) }
     var shown by rememberSaveable { mutableIntStateOf(TO_FIX_PAGE) }
+    // The search and the filters, on a long list: what is chosen, ticked and counted below is what they leave.
+    var words by rememberSaveable { mutableStateOf("") }
+    var why by rememberSaveable { mutableStateOf<ToFix.Why?>(null) }
+    var only by rememberSaveable { mutableStateOf<String?>(null) }
+    val asked = words.isNotBlank() || why != null || only != null
+    val items = remember(all, words, why, only, byService) {
+        if (!asked) all else ToFix.matching(all, words, why, sync = only.takeIf { !byService }, service = only.takeIf { byService })
+    }
     var searching by rememberSaveable { mutableStateOf<String?>(null) }
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
     // "Export the songs not found" (#73): composed even when closed, for the file pickers' answers.
@@ -224,7 +278,7 @@ internal fun ToFixTab(items: List<ToFix.Item>, snackbar: SnackbarHostState, onOp
         )
     }
 
-    if (items.isEmpty()) {
+    if (all.isEmpty()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StatusMark(Icons.Filled.Check, Tone.Ok, size = 88.dp)
             Spacer(Modifier.height(4.dp))
@@ -289,16 +343,28 @@ internal fun ToFixTab(items: List<ToFix.Item>, snackbar: SnackbarHostState, onOp
     val choiceStyle = MaterialTheme.typography.labelLarge
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val words: @Composable () -> Unit = { Text(group, style = groupStyle, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-    val choices: @Composable (Modifier) -> Unit = { m -> TwoChoices(bySync, byServiceName, secondChosen = byService, onChoose = { byService = it; shown = TO_FIX_PAGE }, modifier = m) }
+    val groupedBy: @Composable () -> Unit = { Text(group, style = groupStyle, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    val choices: @Composable (Modifier) -> Unit = { m -> TwoChoices(bySync, byServiceName, secondChosen = byService, onChoose = { byService = it; only = null; shown = TO_FIX_PAGE }, modifier = m) }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Beside its words only where both choices then read whole on one line; else under them, on the whole width.
         val beside = remember(maxWidth, group, bySync, byServiceName, groupStyle, choiceStyle, density) {
             val left = maxWidth - with(density) { measurer.measure(group, groupStyle).size.width.toDp() } - 10.dp
             left > 0.dp && measurer.fitChoices(listOf(bySync, byServiceName), left, choiceStyle, density).whole
         }
-        if (beside) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { words(); choices(Modifier.weight(1f)) }
-        else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) { words(); choices(Modifier) }
+        if (beside) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { groupedBy(); choices(Modifier.weight(1f)) }
+        else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) { groupedBy(); choices(Modifier) }
+    }
+
+    if (all.size >= ToFix.SEARCH_FROM || asked) ToFixFilters(
+        words, { words = it; shown = TO_FIX_PAGE }, why, { why = it; shown = TO_FIX_PAGE }, only, { only = it; shown = TO_FIX_PAGE },
+        counts = remember(all) { all.groupingBy { ToFix.why(it) }.eachCount() },
+        groups = remember(all, byService) { if (byService) ToFix.byService(all, ::nameOf).map { it.id to it.name } else all.flatMap { it.places }.distinctBy { it.jobId }.map { it.jobId to it.jobName } },
+        everything = stringResource(if (byService) R.string.to_fix_all_services else R.string.tools_wanted_all_syncs),
+    )
+    if (items.isEmpty()) {
+        Text(stringResource(R.string.to_fix_none_match), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = { words = ""; why = null; only = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.to_fix_clear)) }
+        return
     }
 
     val notFound = remember(data.jobs, data.reports) { notFoundCount(data) }
@@ -380,6 +446,7 @@ internal fun ToFixTab(items: List<ToFix.Item>, snackbar: SnackbarHostState, onOp
                         TextButton(onClick = { searching = null }) { Text(stringResource(R.string.cancel)) }
                     },
                 )
+                if (job != null && dst != null && item.kind == ToFix.Kind.NOT_FOUND && com.xlollx.songport.sync.MusicBrainz.neededBy(job.target.provider)) AddToMusicBrainz(item.track, dstName)
             }
         }
     }

@@ -140,9 +140,8 @@ class InvisibleUpdateTest {
     private fun signedBy(cert: ByteArray): SigningInfo = org.robolectric.shadow.api.Shadow.newInstanceOf(SigningInfo::class.java)
         .also { shadowOf(it).setSignatures(arrayOf(Signature(cert))) }
 
-    private fun install(age: Age, pkg: String = BRIDGE, cert: ByteArray = OURS) {
+    private fun install(age: Age, pkg: String = BRIDGE, cert: ByteArray = OURS, authority: String = "$pkg.provider") {
         FakeBridge.age = age
-        val authority = "$pkg.provider"
         val screen = ActivityInfo().apply {
             packageName = pkg; name = "$pkg.MainActivity"; exported = true
             metaData = Bundle().apply { putString("com.xlollx.songport.connector.authority", authority) }
@@ -154,6 +153,8 @@ class InvisibleUpdateTest {
         })
         pm.addOrUpdateActivity(screen)
         pm.addIntentFilterForActivity(ComponentName(pkg, screen.name), IntentFilter(BridgePlugin.ACTION).apply { addCategory(Intent.CATEGORY_DEFAULT) })
+        // The system knows whose the address is, as it does of a real app's.
+        pm.addOrUpdateProvider(android.content.pm.ProviderInfo().apply { packageName = pkg; name = "$pkg.Provider"; this.authority = authority; exported = true })
         Robolectric.buildContentProvider(FakeBridge::class.java).create(authority)
     }
 
@@ -273,7 +274,43 @@ class InvisibleUpdateTest {
         }
     }
 
+    /** All of the above as it will be with plugins on (2.6.0), nothing added yet: whichever the version before, whichever the Bridge. */
+    @Test fun withPluginsOnNothingIsDifferent() = withPluginsOnAfter("2.4.6")
+    @Test fun withPluginsOnNothingIsDifferentFor245() = withPluginsOnAfter("2.4.5")
+
+    private fun withPluginsOnAfter(from: String) {
+        val force = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }
+        try {
+            force.set(null, true)
+            assertTrue(PluginsSwitch.shown)
+            for ((age, expected) in listOf(null to everyAccount.mapValues { "-" }, Age.OLD to firstAccountsOnly, Age.CURRENT to everyAccount, Age.NEWER to everyAccount)) {
+                val which = "$from, Bridge $age"
+                forgetProcess()
+                FakeBridge.calls.clear()
+                saved = released(from)
+                File(ctx.filesDir, "store.json").writeText(saved)
+                if (age != null) install(age)
+                val store = start()
+                if (!BridgePlugin.builtIn) assertEquals(which, expected, signIns())
+                assertNothingChanged(store)
+                assertAskedOnlyWhatTodayAsks()
+                assertTrue("$which: no source from a plugin", Providers.pluginSourcesOffered().isEmpty())
+                assertTrue("$which: no sync waits for a plugin", store.data.jobs.none { PluginNeeds.waits(env, it) })
+                assertTrue("$which: nothing installed", AppPlugins.store(ctx).all().isEmpty())
+                if (!BridgePlugin.builtIn && age?.slots == true) runBlocking {
+                    val job = store.data.jobs.first { it.id == "j-apple2" }
+                    assertEquals(which, listOf("Song"), Providers.byId(job.target.provider)!!.tracks(env, job.target.playlistId!!).map { it.title })
+                }
+            }
+        } finally {
+            force.set(null, null)
+            AppPlugins::class.java.declaredFields.filter { it.name in setOf("store", "web", "sources", "community") }.forEach { it.isAccessible = true; it.set(null, null) }
+        }
+    }
+
     @Test fun startingWritesAndAsksNothingForPlugins() {
+        assertEquals("the registry's key is in this build, and nothing uses it", 1, PluginRegistry.keys().size)
+        assertFalse(PluginsSwitch.shown)
         install(Age.CURRENT)
         val asked = java.util.Collections.synchronizedList(ArrayList<String>())
         val before = com.xlollx.songport.net.Http.onRequest
@@ -309,6 +346,35 @@ class InvisibleUpdateTest {
         assertTrue(ctx.filesDir.walk().none { it.name.contains("community") })
     }
 
+    /** A backup with web plugins, brought in once they are on: they wait for their sheet, and the Bridge's accounts and syncs are as they were. */
+    @Test fun aBackupWithWebPluginsLeavesTheBridgeAsItIs() {
+        val force = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }
+        try {
+            force.set(null, true)
+            install(Age.CURRENT)
+            val store = start()
+            // As at the start, without the work that asks for the list right after (no WorkManager here).
+            Providers.pluginSources = PluginSources(AppPlugins.store(ctx), AppPlugins.web(ctx), AppPlugins.policy).let { p -> { p } }
+            val manifest = """{"manifest": 1, "id": "org.example.music", "kind": "web", "name": "Music", "version": "1.0.0", "description": "Test plugin.",
+                "author": "Tests", "license": "MIT", "source": "https://github.com/example/music", "official": true, "play": true,
+                "minAppVersion": {"android": "2.4.0", "desktop": "2.4.0", "docker": "2.4.0"}, "capabilities": {"playlists": true},
+                "auth": {"type": "none"}, "web": {"base": "https://music.example.org/v1"}}"""
+            val file = com.xlollx.songport.data.ConfigBackup.read(com.xlollx.songport.data.ConfigBackup.export(env, "test"))
+            val s = com.xlollx.songport.data.ConfigBackup.import(env, file.copy(plugins = listOf(SavedPlugin("org.example.music", manifest, "https://music.example.org/v1", listed = true, granted = setOf("playlists")))))
+            assertEquals(1, s.plugins)
+            val p = AppPlugins.store(ctx).get("org.example.music")!!
+            assertTrue(p.restored && p.wasOn && !p.enabled)
+            assertTrue(Providers.pluginSourcesOffered().isEmpty())
+            if (!BridgePlugin.builtIn) assertEquals(everyAccount, signIns())
+            val before = json.decodeFromString<StoreData>(saved)
+            assertEquals(before.settings.connectors, Providers.connectors().map { it.id })
+            assertEquals(before.jobs.map { it.id to it.enabled }.toSet(), store.data.jobs.map { it.id to it.enabled }.toSet())
+        } finally {
+            force.set(null, null)
+            AppPlugins::class.java.declaredFields.filter { it.name in setOf("store", "web", "sources", "community") }.forEach { it.isAccessible = true; it.set(null, null) }
+        }
+    }
+
     @Test fun anotherAppDeclaringItselfAPluginNeverTakesTheBridgesPlace() {
         assumeFalse(BridgePlugin.builtIn)
         install(Age.CURRENT, pkg = "org.example.aaa", cert = STRANGER)
@@ -320,6 +386,25 @@ class InvisibleUpdateTest {
         start()
         assertEquals(BRIDGE, BridgePlugin.packageName(ctx))
         assertEquals(everyAccount, signIns())
+    }
+
+    /** The Bridge's own address held by an app of somebody else: no call goes there, with no Bridge installed and with one. */
+    @Test fun theBridgesAddressInAnotherAppsHandsIsNeverAsked() {
+        assumeFalse(BridgePlugin.builtIn)
+        install(Age.CURRENT, pkg = "org.example.aaa", cert = STRANGER, authority = "$BRIDGE.provider")
+        start()
+        assertNull(BridgePlugin.call(ctx, "net.status"))
+        assertEquals(everyAccount.mapValues { "-" }, signIns())
+        assertEquals("asked of the wrong app", emptyList<String>(), FakeBridge.calls.toList())
+        // A Bridge that says that address is its own while the system gives it to the other app.
+        forgetProcess()
+        val pm = shadowOf(ctx.packageManager)
+        install(Age.CURRENT)
+        pm.addOrUpdateProvider(android.content.pm.ProviderInfo().apply { packageName = "org.example.aaa"; name = "org.example.aaa.Provider"; authority = "$BRIDGE.provider"; exported = true })
+        pm.removeProvider(ComponentName(BRIDGE, "$BRIDGE.Provider"))
+        assertEquals(BRIDGE, BridgePlugin.packageName(ctx))
+        assertNull(BridgePlugin.call(ctx, "net.status"))
+        assertEquals("asked of the wrong app", emptyList<String>(), FakeBridge.calls.toList())
     }
 
     /** GitHub and F-Droid: everything is inside the app, and a Bridge left installed is not asked. */

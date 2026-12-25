@@ -4,6 +4,7 @@ import com.xlollx.songport.data.AtomicFiles
 import com.xlollx.songport.data.TokenVault
 import com.xlollx.songport.data.Tokens
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -35,6 +36,10 @@ data class InstalledPlugin(
     val installedAt: Long = 0,
     /** Brought by a backup as one of the list ([delisted] meanwhile): it works once the signed list says it is, with that copy. */
     val unconfirmed: Boolean = false,
+    /** Brought by a backup and not looked at here yet: off until the user reads what it may do and allows it ([PluginStore.restored], [PluginStore.install]). */
+    val restored: Boolean = false,
+    /** With [restored]: it was in use where the backup was made. */
+    val wasOn: Boolean = false,
 ) {
     /** The manifest, read again (null only if this file was edited by hand into something invalid); a built-in plugin's is the app's own. */
     val parsed: PluginManifest? by lazy { BuiltInPlugins.all[id] ?: (PluginManifests.parse(manifest) as? PluginManifests.Parsed.Ok)?.manifest }
@@ -56,7 +61,8 @@ data class InstalledPlugin(
 /**
  * The web plugins installed here, each with its own state: an entry in `installed.json`, its key
  * (when it needs one) in the token vault under `plugin:<id>`, and whatever is in its own folder
- * `<dir>/<id>/`. Removing a plugin wipes the three.
+ * `<dir>/<id>/`. Removing a plugin wipes the three; of one added by its address the file keeps the name,
+ * so that no report says it from the log's older lines ([named]).
  *
  * Nothing here is shared between plugins, and nothing a plugin answers decides what it may do: the
  * granted capabilities, the address and the key are set only by the user (and the list, for updates
@@ -68,13 +74,23 @@ class PluginStore(
     private val builtIn: Map<String, PluginManifest> = BuiltInPlugins.all,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    /** The file's [plugins], and the entries this version cannot read (a newer one's), kept as they are at every save. */
-    private class Loaded(val plugins: List<InstalledPlugin>, val unread: List<JsonElement>)
+    /** The file's [plugins], the entries this version cannot read (a newer one's), kept as they are at every save, and what [gone] holds. */
+    private class Loaded(val plugins: List<InstalledPlugin>, val unread: List<JsonElement>, val gone: List<AddedPlugins.Named> = emptyList())
 
     private val file = File(dir, "installed.json")
     private val lock = Any()
 
     fun all(): List<InstalledPlugin> = synchronized(lock) { load() }
+
+    /** What a report may name and what not: the plugins added here and not of the list, with those removed or changed since. */
+    fun named(): AddedPlugins = synchronized(lock) {
+        val (own, listed) = load().partition { it.added }
+        AddedPlugins(listed.map { it.named }, own.map { it.named } + read()?.gone.orEmpty())
+    }
+
+    /** Not of the list, as far as is known. */
+    private val InstalledPlugin.added: Boolean get() = !listed || unconfirmed
+    private val InstalledPlugin.named: AddedPlugins.Named get() = AddedPlugins.Named(id, parsed?.name.orEmpty(), base)
 
     fun get(id: String): InstalledPlugin? = all().firstOrNull { it.id == id }
 
@@ -83,6 +99,7 @@ class PluginStore(
      * declares) and, for a plugin that needs one, the user's [key]. An earlier install of the same
      * id is wiped first: a new install starts clean. One built into Trackhop that is here already stays
      * as it is (only what is allowed changes): adding it twice must not lose the reports it sent.
+     * One a backup brought ([restored]) keeps the key that came with it, when none is typed and the server is the same.
      */
     fun install(candidate: PluginInstaller.Candidate, granted: Set<Capability>, key: String? = null): InstalledPlugin {
         val m = candidate.manifest
@@ -90,8 +107,10 @@ class PluginStore(
         builtIn[m.id]?.let { require(m == it) { "this plugin is built into Trackhop" } }
         require(granted.all { m.has(it) }) { "a capability the plugin does not declare" }
         require(granted.isNotEmpty()) { "at least one capability" }
-        if (m.auth is PluginAuth.Key) require(key != null && validKey(key)) { "the plugin needs its key" }
         synchronized(lock) {
+            val kept = load().firstOrNull { it.id == m.id && it.restored && origin(it.base) == origin(base) }?.let { key(m.id) }
+            val use = key?.takeIf { it.isNotBlank() } ?: kept
+            if (m.auth is PluginAuth.Key) require(use != null && validKey(use)) { "the plugin needs its key" }
             require(candidate.listed || load().none { it.id == m.id && it.listed }) { "a plugin of the list with this id is installed" }
             if (m.id in builtIn) load().firstOrNull { it.id == m.id }?.let { here ->
                 val again = here.copy(granted = granted.map { it.key }.toSet(), enabled = true)
@@ -101,12 +120,24 @@ class PluginStore(
             wipe(m.id)
             val p = InstalledPlugin(m.id, m.toJson(), base, candidate.listed, granted.map { it.key }.toSet(), installedAt = clock())
             save(load().filter { it.id != m.id } + p)
-            if (m.auth is PluginAuth.Key) vault.set(vaultId(m.id), Tokens(accessToken = key!!.trim()))
+            if (m.auth is PluginAuth.Key) vault.set(vaultId(m.id), Tokens(accessToken = use!!.trim()))
             return p
         }
     }
 
-    fun setEnabled(id: String, enabled: Boolean) = update(id) { it.copy(enabled = enabled) }
+    /** One a backup brought does not come on here: only [install] does that, after the consent sheet. */
+    fun setEnabled(id: String, enabled: Boolean) = update(id) {
+        require(!enabled || !it.restored) { "restored from a backup: what it may do has to be allowed first" }
+        it.copy(enabled = enabled)
+    }
+
+    /**
+     * The plugin [id] a backup brought, for the consent sheet: what was allowed there (never to change playlists: that is ticked
+     * by hand), and whether its key came too. Null when it is none, and while the list has not confirmed it.
+     */
+    fun restored(id: String): PluginInstaller.Candidate? = get(id)?.takeIf { it.restored && !it.delisted }?.let { p ->
+        p.parsed?.let { PluginInstaller.Candidate(it, p.base, p.listed, before = p.grantedCapabilities() - Capability.WRITE, keyKept = it.auth is PluginAuth.Key && hasKey(id)) }
+    }
 
     /** The user changed what the plugin may do; never more than it declares. */
     fun setGranted(id: String, granted: Set<Capability>) = update(id) { p ->
@@ -171,10 +202,10 @@ class PluginStore(
                     !p.unconfirmed && entry.manifest.toJson() == p.manifest -> p.copy(delisted = false, pending = null)
                     // From an address of its own to the user's server: another plugin in fact, to be added anew.
                     entry.manifest.web.selfHosted && p.parsed?.web?.selfHosted == false -> p.copy(delisted = true, pending = null)
-                    // From a backup: the list's copy, never what the file says; off when that is not what was agreed to there.
-                    p.unconfirmed -> applied(p, entry.manifest).let { n ->
+                    // From a backup: the list's copy, never what the file says. Off: nobody allowed it here yet, so there is no update to ask about either.
+                    p.unconfirmed || p.restored -> applied(p, entry.manifest).let { n ->
                         if (origin(n.base) != origin(p.base)) vault.clear(vaultId(p.id))
-                        n.copy(delisted = false, unconfirmed = false, pending = null, enabled = p.enabled && PluginChange.of(p, entry.manifest).isEmpty())
+                        n.copy(delisted = false, unconfirmed = false, pending = null, enabled = false, restored = true)
                     }
                     PluginChange.of(p, entry.manifest).isNotEmpty() -> p.copy(delisted = false, pending = entry.manifest.toJson())
                     else -> applied(p, entry.manifest).copy(delisted = false, pending = null)
@@ -188,24 +219,28 @@ class PluginStore(
     }
 
     /** What a backup keeps of the plugins installed here: not those built into Trackhop, which each device's person adds there. */
-    fun saved(): List<SavedPlugin> = all().filter { it.id !in builtIn }.map { SavedPlugin(it.id, it.manifest, it.base, it.listed, it.granted, it.enabled) }
+    fun saved(): List<SavedPlugin> = all().filter { it.id !in builtIn }.map { SavedPlugin(it.id, it.manifest, it.base, it.listed, it.granted, it.enabled || it.restored && it.wasOn) }
 
     /**
      * Brings in the plugins of a backup ([list]) this build would add ([policy]) and that are not here:
-     * one already installed stays as it is. The file is not trusted for more than the user can see: one of
-     * the list works only once the signed list has it, as the list has it ([InstalledPlugin.unconfirmed]);
-     * one added by its address, or on a server of the user's, comes in turned off, its address in sight.
+     * one already installed stays as it is. The file is not trusted for more than the user can see: every one
+     * comes in turned off, and comes on only after the consent sheet ([InstalledPlugin.restored]); one of
+     * the list, once the signed list has it, as the list has it ([InstalledPlugin.unconfirmed]). An id that is in the list
+     * as it is here ([snapshot]) is the list's plugin, whatever the file says, and at another address it does not come in.
      * Returns the ids brought in.
      */
-    fun restore(list: List<SavedPlugin>, policy: PluginPolicy): Set<String> = synchronized(lock) {
+    fun restore(list: List<SavedPlugin>, policy: PluginPolicy, snapshot: PluginCatalog.Snapshot? = null): Set<String> = synchronized(lock) {
         val here = load()
         val new = list.distinctBy { it.id }.filter { s -> here.none { it.id == s.id } }.mapNotNull { s ->
             val m = (PluginManifests.parse(s.manifest) as? PluginManifests.Parsed.Ok)?.manifest?.takeIf { it.id == s.id && it.runsOn(policy.platform) } ?: return@mapNotNull null
             val base = m.web.base ?: PluginInstaller.selfHostedBase(s.base.removeSuffix(m.web.path), m.web.path)?.takeIf { it == s.base } ?: return@mapNotNull null
             if (m.id in builtIn || !s.listed && m.id.startsWith(PluginInstaller.OWN)) return@mapNotNull null
+            val web = snapshot?.byId(s.id)?.manifest?.web
+            if (web != null && !s.listed && !(if (web.selfHosted) m.web.selfHosted else web.base == base)) return@mapNotNull null
+            val listed = s.listed || web != null
             InstalledPlugin(
-                m.id, m.toJson(), base, s.listed, s.granted.filter { k -> Capability.of(k)?.let(m::has) == true }.toSet(),
-                enabled = s.enabled && s.listed && !m.web.selfHosted, delisted = s.listed, unconfirmed = s.listed, installedAt = clock(),
+                m.id, m.toJson(), base, listed, s.granted.filter { k -> Capability.of(k)?.let(m::has) == true }.toSet(),
+                enabled = false, delisted = listed, unconfirmed = listed, installedAt = clock(), restored = true, wasOn = s.enabled,
             ).takeIf { it.granted.isNotEmpty() && policy.allows(it) }
         }
         if (new.isNotEmpty()) { new.forEach { wipe(it.id) }; save(here + new) }
@@ -238,14 +273,16 @@ class PluginStore(
     /** Null when the file is there and is not the list at all. */
     private fun read(): Loaded? {
         if (!file.isFile) return Loaded(emptyList(), emptyList())
-        val list = runCatching { (json.parseToJsonElement(file.readText()) as JsonObject)["plugins"] as JsonArray }.getOrNull() ?: return null
+        val o = runCatching { json.parseToJsonElement(file.readText()) as JsonObject }.getOrNull()
+        val list = o?.get("plugins") as? JsonArray ?: return null
+        val gone = runCatching { json.decodeFromJsonElement(ListSerializer(AddedPlugins.Named.serializer()), o.getValue("gone")) }.getOrDefault(emptyList())
         val plugins = ArrayList<InstalledPlugin>()
         val unread = ArrayList<JsonElement>()
         for (e in list) {
             val p = runCatching { json.decodeFromJsonElement(InstalledPlugin.serializer(), e) }.getOrNull()
             if (p != null && PluginManifests.validId(p.id) && p.parsed?.id == p.id) plugins += p.asBuiltIn() else unread += e
         }
-        return Loaded(plugins, unread)
+        return Loaded(plugins, unread, gone)
     }
 
     /** A plugin built into Trackhop is what this Trackhop says it is, whatever the file does. */
@@ -261,8 +298,13 @@ class PluginStore(
         val ids = list.map { it.id }.toSet()
         val entries = list.sortedBy { it.id }.map { json.encodeToJsonElement(InstalledPlugin.serializer(), it) } +
             now?.unread.orEmpty().filter { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content !in ids }
+        // The log keeps the lines of a plugin that is no longer here: its names are kept as long, for the reports to leave them out.
+        val names = list.map { it.named }.toSet()
+        val gone = (now?.gone.orEmpty() + now?.plugins.orEmpty().filter { it.added }.map { it.named }.filter { it !in names }).distinct().takeLast(MAX_GONE)
         kept = null
-        AtomicFiles.write(file, json.encodeToString(JsonObject.serializer(), JsonObject(mapOf("format" to JsonPrimitive(1), "plugins" to JsonArray(entries)))))
+        val all = mapOf("format" to JsonPrimitive(1), "plugins" to JsonArray(entries)) +
+            if (gone.isEmpty()) emptyMap() else mapOf("gone" to json.encodeToJsonElement(ListSerializer(AddedPlugins.Named.serializer()), gone))
+        AtomicFiles.write(file, json.encodeToString(JsonObject.serializer(), JsonObject(all)))
     }
 
     private fun wipe(id: String) {
@@ -273,6 +315,7 @@ class PluginStore(
     }
 
     companion object {
+        private const val MAX_GONE = 50
         private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
         /** Whether [p] is one Trackhop publishes or its signed list has: anybody may know its id. A backup's word is not enough. */

@@ -23,8 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.ManageSearch
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CleaningServices
@@ -34,13 +37,16 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.FilterNone
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Insights
@@ -116,7 +122,12 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     TRANSFER(Icons.Filled.SwapHoriz, R.string.tools_transfer_title, R.string.tools_row_transfer, true),
     BACKUP(Icons.Filled.Backup, R.string.backup_title, R.string.backup_row_desc, false),
     DEDUPE(Icons.Filled.CleaningServices, R.string.tools_dedupe_title, R.string.tools_row_dedupe, true),
+    TIMEMACHINE(Icons.Filled.History, R.string.time_machine_title, R.string.time_machine_line, false),
+    NEWS(Icons.Filled.NotificationsNone, R.string.notices_title, R.string.notices_row, false),
+    RULES(Icons.Filled.FilterList, R.string.rules_label, R.string.rules_line, false),
+    CHAT(Icons.AutoMirrored.Filled.Chat, R.string.chat_label, R.string.chat_line, false),
     SCAN(Icons.Filled.ContentCopy, R.string.tools_scan_title, R.string.tools_row_scan, true),
+    FINDER(Icons.Filled.Search, R.string.finder_label, R.string.finder_line, false),
     STATS(Icons.Filled.Insights, R.string.stats_title, R.string.stats_row_desc, false),
     UNPLAYABLE(Icons.Filled.MusicOff, R.string.tools_unplayable_title, R.string.tools_row_unplayable, true),
     MBTAGS(Icons.Filled.Sell, R.string.tools_mbtags_title, R.string.tools_row_mbtags, true),
@@ -130,7 +141,11 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     // 1.18 (Features.v2): offered only with the release switch on.
     MATCHES(Icons.Filled.Link, R.string.saved_matches_title, R.string.tools_row_saved_matches, false),
     TWINS(Icons.Filled.FilterNone, R.string.twins_title, R.string.tools_row_twins, true),
-    LISTENED(Icons.Filled.Headphones, R.string.listened_title, R.string.tools_row_listened, false);
+    LISTENED(Icons.Filled.Headphones, R.string.listened_title, R.string.tools_row_listened, false),
+    /** The songs a discussion or any text names ([com.xlollx.songport.sync.SongsInText]), as a File playlist. */
+    TEXT(Icons.AutoMirrored.Filled.ManageSearch, R.string.songs_text_title, R.string.songs_text_row, false),
+    /** Not in the store builds ([NewPipeTool.here]). */
+    NEWPIPE(Icons.Filled.Archive, NewPipeTool.title, NewPipeTool.row, false);
 
     /** Works on the service chosen at the top of the list (Transfer picks its own two). */
     val usesSelectedService: Boolean get() = needsService && this != TRANSFER
@@ -153,7 +168,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}) {
+fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, openRecipe: String? = null, onRecipeOpened: () -> Unit = {}, openFinder: Track? = null, onFinderOpened: () -> Unit = {}, onReplaceGone: (MusicProvider, playlistId: String) -> Unit = { _, _ -> }, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}, openNews: Boolean = false, onNewsOpened: () -> Unit = {}, onNewSync: (com.xlollx.songport.model.SyncJob.() -> com.xlollx.songport.model.SyncJob) -> Unit = {}) {
     val ctx = LocalContext.current
     val storeData = remember { com.xlollx.songport.data.Store.get(ctx) }.state.collectAsState().value
     // Not at every recomposition: asking each connector reads the Keystore (or calls the plugin, on the stores' builds).
@@ -183,11 +198,32 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
         wantedSync = id.ifEmpty { null }; open = Tool.WANTED
         onWantedOpened()
     }
+    // News about your playlists, from its notice or the bell.
+    LaunchedEffect(openNews) {
+        if (!openNews) return@LaunchedEffect
+        open = Tool.NEWS
+        onNewsOpened()
+    }
+    // A ready-made playlist by rules, from an idea; "" = the page with all of them.
+    LaunchedEffect(openRecipe) {
+        if (openRecipe == null) return@LaunchedEffect
+        open = Tool.RULES
+        if (openRecipe.isEmpty()) onRecipeOpened()
+    }
+    // Where is this song?, from a song shared to the app.
+    LaunchedEffect(openFinder) { if (openFinder != null) open = Tool.FINDER }
     // "All tracks to fix" from a sync's review: Saved matches, on its To fix tab.
     LaunchedEffect(openMatches) {
         if (!openMatches) return@LaunchedEffect
         open = Tool.MATCHES
         onMatchesOpened()
+    }
+    // A text shared from another app that names songs: the page that lists them.
+    val textAsked by SongsInTextKept.request.collectAsState()
+    LaunchedEffect(textAsked) {
+        if (!textAsked) return@LaunchedEffect
+        SongsInTextKept.request.value = false
+        open = Tool.TEXT
     }
     val hasOneOffs = storeData.jobs.any { it.oneOff }
     val hasServerSync = storeData.syncs.any { com.xlollx.songport.sync.Wanted.isServer(it.target.provider) }
@@ -217,7 +253,10 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
         val local = remember { SnackbarHostState() }
         // Rows ticked on the tool's page: its selection bar stands in for the tool's own.
         val selection = remember(current) { mutableStateOf<ToolSelection?>(null) }
-        BackHandler { close() }
+        // A playlist or a form open inside the tool's page: Back leaves that first.
+        val inner = remember(current) { mutableStateOf<ToolInner?>(null) }
+        fun leave() { inner.value?.back?.invoke() ?: close() }
+        BackHandler { leave() }
         // Nested in the tab, which keeps the status-bar inset (no second gap); the end of the page
         // clears the glass bottom bar.
         ThemedScaffold(
@@ -228,8 +267,8 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
                 val picked = selection.value
                 if (picked != null) SelectionTopBar(picked, windowInsets = WindowInsets(0, 0, 0, 0))
                 else ThemedTopAppBar(
-                    title = { Text(stringResource(current.titleRes)) },
-                    navigationIcon = { IconButton(onClick = { close() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
+                    title = { Text(inner.value?.title ?: stringResource(current.titleRes)) },
+                    navigationIcon = { IconButton(onClick = { leave() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     // Saved matches: what changing, accepting a proposal and ignoring do, as in a sync's review.
                     actions = { if (current == Tool.MATCHES) HelpButton(Helps.change, Helps.proposal, Helps.ignore, label = stringResource(R.string.help_review_title)) },
                     windowInsets = WindowInsets(0, 0, 0, 0),
@@ -238,7 +277,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
             // What the ticked rows can be given, above the glass bottom bar the page runs under.
             bottomBar = { selection.value?.bottom?.let { bar -> Box(Modifier.padding(bottom = LocalBottomBarInset.current)) { bar() } } },
         ) { padding ->
-            androidx.compose.runtime.CompositionLocalProvider(LocalToolSelection provides selection) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalToolSelection provides selection, LocalToolInner provides inner) {
                 Column(
                     Modifier.padding(padding).verticalScroll(rememberScrollState())
                         .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalBottomBarInset.current),
@@ -251,7 +290,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
                         Tool.FILES -> FilesCard(local, onManage = onManageFiles, onSendTo = onSendTo, start = openFiles, onStarted = onFilesOpened)
                         Tool.AI -> AiPlaylistCard(local, onSyncStarted)
                         Tool.EXPORT -> provider?.let { ExportCard(it, local) }
-                        Tool.MAKE -> provider?.let { MakePlaylistCard(it, local) }
+                        Tool.MAKE -> provider?.let { MakePlaylistCard(it, local, onSyncStarted, onGoToAccounts) }
                         Tool.BACKUP -> Unit
                         Tool.DEDUPE -> provider?.let { DedupeCard(it, local) }
                         Tool.MBTAGS -> provider?.let { MbTagsCard(it, local) }
@@ -260,8 +299,15 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
                         Tool.SERVER -> ServerSyncsPage(local)
                         Tool.RECENT -> RecentTransfersPage(onReview)
                         Tool.MATCHES -> SavedMatchesPage(local) { open = Tool.FILES }
+                        Tool.TIMEMACHINE -> TimeMachinePage(local)
+                        Tool.NEWS -> PlaylistNoticesPage(local) { e -> Providers.byId(e.provider)?.let { onReplaceGone(it, e.playlistId) } }
+                        Tool.RULES -> RulesPage(local, onNewSync, openRecipe?.ifEmpty { null }, onRecipeOpened)
+                        Tool.FINDER -> SongFinderPage(local, openFinder, onFinderOpened)
+                        Tool.CHAT -> MusicChatPage(local, onNewSync, onSyncStarted)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
+                        Tool.TEXT -> SongsInTextPage(local, onSendTo)
+                        Tool.NEWPIPE -> NewPipeTool.Page(connected, local)
                         else -> {}
                     }
                 }
@@ -298,6 +344,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
         }
 
         PrefSection(stringResource(R.string.tools_section_music), accent = JobColor.BLUE, description = stringResource(R.string.tools_section_music_desc)) {
+            ToolRow(Tool.FINDER, provider) { open = Tool.FINDER }
             ToolRow(Tool.STATS, provider) { onStats() }
             ToolRow(Tool.MANAGE, provider) { onManage(it!!) }
             ToolRow(Tool.SCAN, provider) { onScan(it!!) }
@@ -316,7 +363,11 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
             ToolRow(Tool.TRANSFER, provider) { onTransfer() }
             ToolRow(Tool.EXPORT, provider) { open = Tool.EXPORT }
             ToolRow(Tool.MAKE, provider) { open = Tool.MAKE }
+            ToolRow(Tool.RULES, provider) { open = Tool.RULES }
+            ToolRow(Tool.CHAT, provider) { open = Tool.CHAT }
             ToolRow(Tool.FILES, provider) { open = Tool.FILES }
+            ToolRow(Tool.TEXT, provider) { open = Tool.TEXT }
+            if (NewPipeTool.here) ToolRow(Tool.NEWPIPE, provider) { open = Tool.NEWPIPE }
             // The one-off transfers (a setlist to a playlist): not syncs, kept a week for their review.
             if (hasOneOffs) ToolRow(Tool.RECENT, provider) { open = Tool.RECENT }
             // 1.18 (Features): what Trackhop remembers across all syncs, fixed once for all of them.
@@ -341,6 +392,8 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
 
         PrefSection(stringResource(R.string.tools_section_safety), accent = JobColor.GREEN, description = stringResource(R.string.tools_section_safety_desc)) {
             ToolRow(Tool.BACKUP, provider) { onBackup() }
+            ToolRow(Tool.TIMEMACHINE, provider) { open = Tool.TIMEMACHINE }
+            ToolRow(Tool.NEWS, provider) { open = Tool.NEWS }
         }
     }
 }
@@ -407,7 +460,7 @@ private fun ExportCard(provider: MusicProvider, snackbar: SnackbarHostState) {
         scope.launch {
             try {
                 val tracks = provider.tracks(ctx, pl.id)
-                val (text, noFeed) = LocalFilesProvider.encodeLooked(ctx.env, fmt, pl.name, tracks, link = { provider.trackUrl(ctx.env, it.id) }) { done, total -> lookups = done to total }
+                val (text, noFeed) = LocalFilesProvider.encodeLooked(ctx.env, fmt, pl.name, tracks, link = { provider.trackUrl(ctx.env, it.id) }, from = com.xlollx.songport.data.FileStore.family(provider.id)) { done, total -> lookups = done to total }
                 withContext(Dispatchers.IO) {
                     com.xlollx.songport.data.DocumentWrite.text(ctx, uri, text)
                 }

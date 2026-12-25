@@ -14,6 +14,12 @@ class HttpUrl internal constructor(
     private val asked: List<String?>?,
     val encodedFragment: String?,
 ) {
+    /** The part of the name somebody registers: the last two pieces, three under "co.uk" and the like. OkHttp has the whole list of those endings; here only the usual ones. */
+    fun topPrivateDomain(): String? {
+        val l = host.split('.')
+        if (l.size < 2 || ':' in host || l.last().all(Char::isDigit)) return null
+        return l.takeLast(if (l.size > 2 && l.last().length == 2 && l[l.size - 2] in SECOND) 3 else 2).joinToString(".")
+    }
     val isHttps: Boolean get() = scheme == "https"
     val username: String get() = decoded(encodedUsername)
     val password: String get() = decoded(encodedPassword)
@@ -247,3 +253,5 @@ class HttpUrl internal constructor(
         }
     }
 }
+
+private val SECOND = setOf("co", "com", "org", "net", "gov", "edu", "ac", "or", "ne", "go", "gob", "nom")

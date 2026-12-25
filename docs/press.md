@@ -54,7 +54,7 @@ for Docker.
 |---|---|
 | Developer | xlollx, independent Italian developer |
 | First release | September 2026 |
-| Latest version | 2.4.0 (December 2026) |
+| Latest version | {% include app-version.html %} ([what's new](/whats-new)) |
 | Price | Free, no in-app purchases, no ads |
 | License | AGPL-3.0-only |
 | Platforms | Android 8.0+, Windows, macOS, Linux, Docker |

@@ -158,6 +158,7 @@ class ParityApiTest {
         assertEquals(400, call("POST", "tofix", """{"action":"use","keys":["nope"]}""").code)
         assertEquals(400, call("POST", "tofix", """{"action":"frob","keys":"all"}""").code)
         assertEquals(400, call("GET", "tofix?by=year").code)
+        assertEquals(400, call("GET", "tofix?why=bored").code)
     }
 
     @Test fun savedSchedulesAndBulkEditThroughTheApi() {
@@ -327,6 +328,22 @@ class ParityApiTest {
         assertEquals(400, call("POST", "files/text", """{"text":"   "}""").code)
     }
 
+    @Test fun theSongsATextNames() {
+        val text = "What do you play?\\nVelmora - A Slow Ferry. Always.\\nTolvane - Meridda\\ntolvane - meridda\\nThis one - so good"
+        val seen = call("POST", "tools/songs", """{"text":"$text"}""").also { assertEquals(it.text, 200, it.code) }.obj
+        assertEquals(listOf("A Slow Ferry", "Meridda", "so good"), seen["songs"]!!.jsonArray.map { it.jsonObject.s("title") })
+        assertEquals(listOf("true", "true", "false"), seen["songs"]!!.jsonArray.map { it.jsonObject.s("sure") })
+        assertEquals("2", seen["songs"]!!.jsonArray[1].jsonObject.s("times"))
+        assertFalse("looking saves nothing", File(data, "csv/Never skipped.csv").exists())
+        val r = call("POST", "files/songs", """{"text":"$text","name":"Never skipped"}""").also { assertEquals(it.text, 201, it.code) }.obj
+        assertEquals("Never skipped.csv", r.s("name")); assertEquals("only the sure ones", "2", r.s("tracks"))
+        assertFalse(File(data, "csv/Never skipped.csv").readText().contains("so good"))
+        assertEquals("3", call("POST", "files/songs", """{"text":"$text","all":true}""").obj.s("tracks"))
+        assertTrue(call("POST", "tools/songs", """{"text":"https://www.reddit.com/r/Music/comments/abc/x/"}""").let { it.code == 400 && it.text.contains("send its text") })
+        assertEquals(400, call("POST", "tools/songs", """{"text":"$text","ai":true}""").code)
+        assertEquals(400, call("POST", "files/songs", """{"text":"no song here"}""").code)
+    }
+
     @Test fun aSongLinkNeedsALinkAndAService() {
         env.store.updateSettings { it.copy(connectors = listOf("csv")) }
         assertEquals(400, call("POST", "tracks/link", """{"service":"csv"}""").code)
@@ -411,6 +428,13 @@ class ParityApiTest {
         assertEquals(200, call("DELETE", "venues/mb:123").code)
         assertEquals(0, env.store.data.settings.followedVenues.size)
         assertEquals(400, call("POST", "venues", "{}").code)
+        assertEquals(400, call("GET", "diary").code)
+        // A list of one's own needs neither the user nor a key.
+        assertEquals(400, call("POST", "diary", """{"csv":"title,artist\nA,B"}""").code)
+        val added = call("POST", "diary", """{"csv":"date,artist,venue,city\n2001-05-06,First Band,Old Hall,Turin\nsoon,Later Band,,"}""").obj
+        assertEquals(listOf("1", "0", "1"), listOf("added", "known", "skipped").map { added.s(it) })
+        assertEquals("1", call("GET", "diary").obj.s("concerts"))
+        assertEquals(200, call("DELETE", "diary").code)
         assertEquals(400, call("GET", "diary").code)
         assertEquals(409, call("GET", "records/mine").code)
     }

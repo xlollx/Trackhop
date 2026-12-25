@@ -84,6 +84,8 @@ class FullBackupWebTest {
 
     private fun location(r: HttpResponse<String>) = URLDecoder.decode(r.headers().firstValue("Location").orElse(""), Charsets.UTF_8)
 
+    private fun opened(env: ServerEnv, text: String) = EncryptedBackup.locked(text.byteInputStream(), null)!!.use { FullBackupServer.open(env, it, password.toCharArray()) }
+
     private fun sealed(): String {
         Features.v2 = true
         return post("/tools/config", "action=encrypted&password=$password&password2=$password").body()
@@ -199,7 +201,7 @@ class FullBackupWebTest {
     @Test fun anotherServerTakesThemAndTheOtherDeviceItReplaces() {
         val text = sealed()
         val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
-        val o = FullBackupServer.open(other, text, password.toCharArray())
+        val o = opened(other, text)
         val kept = FullBackupServer.import(other, o, replacesDevice = false, replaceSignIns = false, channels = true)
         assertEquals(1, kept.summary.paused)
         assertFalse(other.store.job("daily")!!.enabled)
@@ -208,7 +210,7 @@ class FullBackupWebTest {
         assertEquals("secret-a", other.store.data.settings.clientSecrets["youtube"])
 
         val third = ServerEnv(tmp.newFolder("third"), Strings(emptyMap()), "http://127.0.0.1")
-        val replaced = FullBackupServer.import(third, FullBackupServer.open(third, text, password.toCharArray()), replacesDevice = true, replaceSignIns = false, channels = true)
+        val replaced = FullBackupServer.import(third, opened(third, text), replacesDevice = true, replaceSignIns = false, channels = true)
         assertEquals(0, replaced.summary.paused)
         assertTrue(third.store.job("daily")!!.enabled)
         assertTrue(FullBackupServer.notes(third, replaced, replacesDevice = true).contains("turn off or uninstall"))
@@ -220,7 +222,7 @@ class FullBackupWebTest {
             password.toCharArray(),
         )
         val fourth = ServerEnv(tmp.newFolder("fourth"), Strings(emptyMap()), "http://127.0.0.1")
-        val fromPhone = FullBackupServer.import(fourth, FullBackupServer.open(fourth, phone, password.toCharArray()), replacesDevice = false, replaceSignIns = false, channels = true)
+        val fromPhone = FullBackupServer.import(fourth, opened(fourth, phone), replacesDevice = false, replaceSignIns = false, channels = true)
         assertTrue(fromPhone.restored.webSkipped)
         assertEquals("token-c", fourth.tokens.get("spotify")?.accessToken)
     }
@@ -230,7 +232,7 @@ class FullBackupWebTest {
         val text = sealed()
         val limited = ServerEnv(tmp.newFolder("limited"), Strings(emptyMap()), "http://127.0.0.1", Permissions.DEFAULT - Permissions.UNOFFICIAL)
         assertNull(FullBackupServer.webHere(limited))
-        val done = FullBackupServer.import(limited, FullBackupServer.open(limited, text, password.toCharArray()), replacesDevice = false, replaceSignIns = true, channels = true)
+        val done = FullBackupServer.import(limited, opened(limited, text), replacesDevice = false, replaceSignIns = true, channels = true)
         assertTrue(done.restored.webSkipped)
         assertNull(limited.tokens.get("ytm"))
         assertEquals("token-a", limited.tokens.get("lastfm")?.accessToken)
@@ -270,8 +272,8 @@ class FullBackupWebTest {
     }
 
     @Test fun theLargestSetUpFollowsTheMemory() {
-        assertEquals("never less than before", 20_000_000, SetUpFile.limit(64L shl 20))
-        assertEquals(32 shl 20, SetUpFile.limit(512L shl 20))
+        assertEquals("never less than before", 24_000_000, SetUpFile.limit(64L shl 20))
+        assertEquals(64 shl 20, SetUpFile.limit(512L shl 20))
         assertEquals(256_000_000, SetUpFile.limit(64L shl 30))
     }
 
@@ -279,8 +281,66 @@ class FullBackupWebTest {
     @Test fun theEncryptedFileCarriesTheChannelsSecrets() {
         Notify.put(env, Notify.Channel("t1", Notify.Kind.TELEGRAM, "Chat", true, setOf(Notify.Event.FAILED), mapOf("token" to "1:BOTSECRET", "chat" to "7")))
         val other = ServerEnv(tmp.newFolder("channels"), Strings(emptyMap()), "http://127.0.0.1")
-        FullBackupServer.import(other, FullBackupServer.open(other, sealed(), password.toCharArray()), replacesDevice = true, replaceSignIns = false, channels = true)
+        FullBackupServer.import(other, opened(other, sealed()), replacesDevice = true, replaceSignIns = false, channels = true)
         assertEquals("1:BOTSECRET", Notify.channel(other, "t1")!!.value("token"))
+    }
+
+    /** The webhook, whose address is a secret, travels in the encrypted file only; the API token only with its own tick, and never as it is typed. */
+    @Test fun theWebhookAndTheApiTokenOnlyInTheEncryptedFile() {
+        Features.v2 = true
+        val hook = "https://hooks.example.org/a-secret-path"
+        Api.setWebhook(env, hook, "signing-of-the-test", Api.EVENTS.toSet())
+        val signing = env.keyValues("api")["secret"].orEmpty()
+        env.keyValues("ui")["style"] = "walnut"
+        val plain = get("/tools/config?download=1").body()
+        assertFalse(listOf(hook, signing, token, env.keyValues("api")["token"]!!).any { it.isNotEmpty() && it in plain })
+
+        // Another server, from the plain file: its look, and what is to be made again.
+        fun server(name: String, permissions: Set<String>? = null) = ServerEnv(tmp.newFolder(name), Strings(emptyMap()), "http://127.0.0.1", permissions)
+        val fromPlain = server("plain").also { e -> val r = ConfigBackup.import(e, ConfigBackup.read(plain)); val said = FullBackupServer.againLines(e, r.again)
+            assertTrue("$said", said.any { it.startsWith("A webhook was set") } && said.any { it.startsWith("Scripts or apps used an API token") }) }
+        assertEquals("walnut", fromPlain.keyValues("ui")["style"])
+
+        assertTrue(get("/tools/backup").body().contains("name=\"apiToken\"> Also the API token"))
+        val without = opened(server("a"), sealed()).secrets.server!!
+        assertEquals(hook to null, without["webhook"] to without["token"])
+        val text = post("/tools/config", "action=encrypted&password=$password&password2=$password&apiToken=on").body()
+        val here = server("b")
+        val o = opened(here, text)
+        assertFalse("the token itself is not in it", token in o.secrets.toString())
+        FullBackupServer.import(here, o, replacesDevice = false, replaceSignIns = false, channels = true)
+        assertTrue(Api.authorized(here, "Bearer $token"))
+        assertEquals(Api.scopes(env), Api.scopes(here))
+        assertEquals(listOf(hook, signing), listOf("webhook", "secret").map { here.keyValues("api")[it] })
+        assertEquals(Api.events(env), Api.events(here))
+
+        // What a server has of its own stays, unless it is to be replaced.
+        val own = server("c"); val mine = Api.newToken(own); Api.setWebhook(own, "https://mine.example.org/x", null)
+        val asked = opened(own, text)
+        assertTrue("${asked.conflicts}", asked.conflicts.containsAll(listOf("Webhook", "API token")))
+        val kept = FullBackupServer.import(own, asked, replacesDevice = false, replaceSignIns = false, channels = true)
+        assertTrue(kept.restored.kept.containsAll(listOf("Webhook", "API token")))
+        assertTrue(Api.authorized(own, "Bearer $mine") && !Api.authorized(own, "Bearer $token"))
+        FullBackupServer.import(own, opened(own, text), replacesDevice = false, replaceSignIns = true, channels = true)
+        assertTrue(Api.authorized(own, "Bearer $token") && !Api.authorized(own, "Bearer $mine"))
+        assertEquals(hook, Api.webhook(own))
+
+        // Not for a person who may not use the API, and a webhook the server may not call is left out.
+        val limited = server("d", Permissions.DEFAULT - Permissions.API)
+        FullBackupServer.import(limited, opened(limited, text), replacesDevice = false, replaceSignIns = true, channels = limited.may(Permissions.API))
+        assertFalse(Api.enabled(limited))
+        val refusing = server("e")
+        FullBackupServer.import(refusing, opened(refusing, text), replacesDevice = false, replaceSignIns = true, channels = true) { it == hook }
+        assertEquals("" to true, Api.webhook(refusing) to Api.enabled(refusing))
+    }
+
+    @Test fun theApiAndTheCommandLineAskForTheTokenByName() {
+        Features.v2 = true
+        fun has(body: String) = opened(ServerEnv(tmp.newFolder(), Strings(emptyMap()), "http://127.0.0.1"), api("POST", "config/encrypted", body).body()).secrets.server?.containsKey("token") == true
+        assertFalse(has("""{"password":"$password"}"""))
+        assertTrue(has("""{"password":"$password","apiToken":true}"""))
+        val dry = api("POST", "config?dryRun=true", api("POST", "config/encrypted", """{"password":"$password","apiToken":true}""").body(), "X-Backup-Password", password).body()
+        assertEquals(dry, true, Json.parseToJsonElement(dry).jsonObject["apiToken"]?.jsonPrimitive?.content.toBoolean())
     }
 
     /** A server with no password that the network reaches hands out no file with the sign-ins; Desktop (this computer only) still does. */

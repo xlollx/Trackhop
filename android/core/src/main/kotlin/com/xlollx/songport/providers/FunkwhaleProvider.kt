@@ -96,6 +96,7 @@ class FunkwhaleProvider(slot: String = "") : SubsonicProvider(slot) {
     }
 
     override suspend fun lastScan(ctx: Env): Long? = null
+    override val canStartScan: Boolean get() = false
     override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit): Listening.Counted = Listening.Counted(emptyList(), all = true)
     override suspend fun playlistPlays(ctx: Env, playlistId: String): List<Listening.Play> = emptyList()
 

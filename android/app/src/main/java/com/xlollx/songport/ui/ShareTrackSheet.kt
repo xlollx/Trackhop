@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -28,12 +30,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -43,7 +47,9 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.TargetSearch
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.SongFinder
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.TrackLinks
 import com.xlollx.songport.sync.ShazamShare
@@ -73,6 +79,10 @@ fun ShareTrackSheet(
     onAdd: (MusicProvider, Track) -> Unit,
     onMessage: (String) -> Unit,
     onNewSync: (() -> Unit)? = null,
+    /** A song already known, not shared from another app: its connector, and the song as that has it. */
+    known: Pair<String, Track>? = null,
+    /** "Where is this song?" on what was shared. */
+    onWhere: ((Track) -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     val app = ctx.applicationContext
@@ -95,7 +105,7 @@ fun ShareTrackSheet(
     // Why a TikTok names no song: its creator's own sound, or a page that did not say.
     var sourceNote by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(ref) {
-        source = when (ref.service) {
+        source = known?.second ?: when (ref.service) {
             // A Shazam share names its song in the text: nothing to ask anyone.
             ShazamShare.SERVICE -> ShazamShare.track(text)
             // A TikTok video: the song its public page names.
@@ -133,7 +143,7 @@ fun ShareTrackSheet(
         val found: Lookup? = try {
             withContext(Dispatchers.IO) {
                 withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
-                    val e = exactOn(app, dst, ref, link)
+                    val e = known?.takeIf { it.first == dst.id }?.second ?: exactOn(app, dst, ref, link)
                     trace("exact: ${e?.id}")
                     if (e != null || src.title.isBlank()) Lookup(e, null)
                     else {
@@ -170,7 +180,7 @@ fun ShareTrackSheet(
     ModalBottomSheet(onDismissRequest = onClose) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState())) {
             Text(stringResource(R.string.share_sheet_title), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.share_sheet_from, fromName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (known == null) Text(stringResource(R.string.share_sheet_from, fromName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             when {
                 src == null -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -181,13 +191,14 @@ fun ShareTrackSheet(
                     TrackLine(src, emphasis = true)
                     // Heard in the video's audio rather than named by its page: said, it may be wrong.
                     sourceNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    onWhere?.let { InMyPlaylists(src, it) }
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TrackLinks.url(ref.service, ref.trackId)?.let { url ->
                     TextButton(onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }) { Text(stringResource(R.string.share_sheet_open, fromName)) }
                 }
-                TextButton(onClick = { clipboard.setText(AnnotatedString(link)); onMessage(ctx.getString(R.string.share_sheet_copied)) }) { Text(stringResource(R.string.share_sheet_copy)) }
+                if (known == null || link.startsWith("http")) TextButton(onClick = { clipboard.setText(AnnotatedString(link)); onMessage(ctx.getString(R.string.share_sheet_copied)) }) { Text(stringResource(R.string.share_sheet_copy)) }
             }
             // From Shazam, and no sync of the Shazam playlist yet: the way to have every Shazam everywhere.
             if (ref.service == ShazamShare.SERVICE && onNewSync != null &&
@@ -247,6 +258,22 @@ fun ShareTrackSheet(
     }
 }
 
+/** Before the service of a song that is on a server of the user's: its ids mean nothing elsewhere, not even on another such server. */
+internal const val OWN = "own:"
+
+/** Whether the song is already in the user's playlists, by what was read of them (nobody is asked): a tap says which. */
+@Composable
+private fun InMyPlaylists(t: Track, onWhere: (Track) -> Unit) {
+    val ctx = LocalContext.current
+    val found by produceState<Pair<Int, Int>?>(null, t) {
+        value = withContext(Dispatchers.IO) { runCatching { SongFinder.seed(ctx.env); SongFinder.where(ctx.env, t) }.getOrNull() }?.let { a -> (a.songs.firstOrNull()?.takeIf { SongFinder.same(it.track, t) }?.lists ?: 0) to a.lists }
+    }
+    PrefRow(
+        Icons.Filled.Search, stringResource(R.string.finder_share),
+        found?.takeIf { it.second > 0 }?.let { stringResource(R.string.finder_in, it.first, it.second) }, Modifier.testTag("share_where"),
+    ) { onWhere(t) }
+}
+
 private const val SEARCH_TIMEOUT_MS = 30_000L
 
 /** What the lookup found on the target: the very recording, or the best of a search. */
@@ -297,7 +324,7 @@ private suspend fun describe(app: android.content.Context, ref: TrackLinks.Ref, 
 /** The very recording on [dst], when its id is known there: the link's own service, or song.link's word. */
 private suspend fun exactOn(app: android.content.Context, dst: MusicProvider, ref: TrackLinks.Ref, link: String): Track? {
     // Shazam's ids are its own: the song is found by searching what it is called.
-    if (ref.service == ShazamShare.SERVICE || ref.service == TikTokShare.SERVICE) return null
+    if (ref.service == ShazamShare.SERVICE || ref.service == TikTokShare.SERVICE || ref.service.startsWith(OWN)) return null
     val id = if (TrackLinks.matches(ref.service, dst.serviceId)) ref.trackId
         else attempt { TrackLinks.viaOdesli(link, dst.serviceId) }?.trackId ?: return null
     return attempt { dst.track(app, id) }?.takeIf { it.title.isNotBlank() }

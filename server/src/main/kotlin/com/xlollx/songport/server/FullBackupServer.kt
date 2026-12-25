@@ -5,6 +5,7 @@ import com.xlollx.songport.data.EncryptedBackup
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.plugins.PluginNeeds
 import com.xlollx.songport.providers.Providers
+import java.io.File
 
 /**
  * The server's side of the encrypted full backup ([EncryptedBackup], 1.18 behind [Features.v2]):
@@ -31,29 +32,32 @@ internal object FullBackupServer {
     /** The web sign-ins this person may bring in: only with the unofficial connectors allowed (Permissions). */
     fun webHere(env: ServerEnv): String? = if (env.may(Permissions.UNOFFICIAL)) EncryptedBackup.WEB_SERVER else null
 
-    /** The file's text and how many sign-ins went in. [password] is cleared here. */
-    fun export(env: ServerEnv, writtenBy: String, history: Boolean, password: CharArray): Pair<String, Int> {
+    /** The file, whole on disk before any of it is sent (the caller deletes it), and how many sign-ins went in. [apiToken]: the API's goes in too. [password] is cleared here. */
+    fun export(env: ServerEnv, writtenBy: String, history: Boolean, password: CharArray, apiToken: Boolean = false): Pair<File, Int> {
+        val file = SetUpFile.temporary(env)
+        var done = false
         try {
-            val plain = Notify.intoBackup(env, ConfigBackup.export(env, writtenBy, history = history))
             val web = EncryptedBackup.serverWeb(env, ::isWeb, ::name)
-            val secrets = EncryptedBackup.collect(env, web, ::isWeb)
+            val secrets = EncryptedBackup.collect(env, web, ::isWeb).let { if (env.may(Permissions.API)) it.copy(server = Api.forBackup(env, apiToken)) else it }
             val count = secrets.count + (web?.accounts?.size ?: 0)
-            val text = EncryptedBackup.wrap(plain, secrets, password)
+            file.outputStream().buffered().use { EncryptedBackup.write(env, it, writtenBy, secrets, password, history) }
             env.log("config", "encrypted set-up written: $count sign-ins")
-            return text to count
+            done = true
+            return file to count
         } finally {
             password.fill('\u0000')
+            if (!done) file.delete()
         }
     }
 
     /** What the person reads before the import, and what [import] needs. */
     class Opened(val snapshot: ConfigBackup.Snapshot, val channels: List<Notify.Channel>, val secrets: EncryptedBackup.Secrets, val conflicts: List<String>)
 
-    /** [text] opened with [password] (cleared here); throws as [EncryptedBackup.unwrap] does. */
-    fun open(env: ServerEnv, text: String, password: CharArray): Opened {
+    /** [locked] opened with [password] (cleared here); throws as [EncryptedBackup.Locked.open] does. */
+    fun open(env: ServerEnv, locked: EncryptedBackup.Locked, password: CharArray): Opened {
         try {
-            val o = EncryptedBackup.unwrap(text, password)
-            return Opened(ConfigBackup.read(o.plain), Notify.inBackup(o.plain), o.secrets, EncryptedBackup.conflicts(env, o.secrets, webHere(env)).map(::name))
+            val o = locked.contents(password)
+            return Opened(o.snapshot, o.channels, o.secrets, EncryptedBackup.conflicts(env, o.secrets, webHere(env)).map(::name) + (if (env.may(Permissions.API)) Api.conflicts(env, o.secrets.server) else emptyList()))
         } finally {
             password.fill('\u0000')
         }
@@ -64,11 +68,12 @@ internal object FullBackupServer {
 
     class Imported(val summary: ConfigBackup.Summary, val restored: EncryptedBackup.Restored)
 
-    /** Brings [o] in: the set-up as a plain file is, the channels when [channels], then the secrets. */
-    fun import(env: ServerEnv, o: Opened, replacesDevice: Boolean, replaceSignIns: Boolean, channels: Boolean): Imported {
+    /** Brings [o] in: the set-up as a plain file is, the channels, the webhook (unless [refused]) and the API's token when [channels], then the secrets. */
+    fun import(env: ServerEnv, o: Opened, replacesDevice: Boolean, replaceSignIns: Boolean, channels: Boolean, refused: (String) -> Boolean = { false }): Imported {
         val s = ConfigBackup.import(env, o.snapshot, replacesOther = replacesDevice)
         if (channels) Notify.restore(env, o.channels)
-        val r = EncryptedBackup.restore(env, o.secrets, replaceSignIns, webHere(env))
+        val api = if (channels) Api.restore(env, o.secrets.server, replaceSignIns, refused) else 0 to emptyList()
+        val r = EncryptedBackup.restore(env, o.secrets, replaceSignIns, webHere(env)).let { EncryptedBackup.Restored(it.signIns, it.kept + api.second, it.webSkipped, it.web) }
         env.log("config", "imported ${s.syncs} syncs, ${s.files} files and ${r.signIns} sign-ins from ${s.writtenBy} (encrypted)${if (r.kept.isNotEmpty()) ", ${r.kept.size} sign-ins kept as they were" else ""}")
         // Looked at again: the web plugins' keys are back by now.
         return Imported(s.copy(missing = com.xlollx.songport.plugins.PluginNeeds.missing(env, o.snapshot)), r)
@@ -96,6 +101,7 @@ internal object FullBackupServer {
             PluginNeeds.Kind.KEY -> "The web plugin $what needs its key again. $wait until you type it in Settings › Web plugins."
             PluginNeeds.Kind.SERVICE -> "This Trackhop does not have: $what. Syncs that need it: ${m.syncs}. They are kept, but cannot run here."
             PluginNeeds.Kind.BUILT_IN -> "$what was in use where the file was saved. A backup never adds it: if you want it here too, add it in Settings › Web plugins."
+            PluginNeeds.Kind.SIGN_IN -> "$what needs you to sign in again. $wait for it."
             // The plugin list confirms it by itself.
             PluginNeeds.Kind.LIST -> null
         }
@@ -107,7 +113,7 @@ internal object FullBackupServer {
 
     /** The web plugins a file brought in: those that wait for the user; then what is missing here. */
     fun pluginsNote(s: ConfigBackup.Summary): String =
-        (if (s.plugins == 0) "" else " Web plugins restored: ${s.plugins}. Those added by their address, or on a server of yours, are off: turn them on in Settings › Web plugins.") + missingLines(s.missing).joinToString("") { " $it" }
+        (if (s.plugins == 0) "" else " Web plugins restored: ${s.plugins}. They are off until you read what each one may do: Settings › Web plugins.") + missingLines(s.missing).joinToString("") { " $it" }
 
     /** What was in use where the file comes from and is to be chosen again here, a sentence each with where; as the app's window after a restore. */
     fun againLines(env: ServerEnv, a: ConfigBackup.Again): List<String> = buildList {
@@ -124,6 +130,10 @@ internal object FullBackupServer {
             }
         }
         if (others.isNotEmpty() && mayFolders) add("Other folders to choose again, each on its own page: ${others.joinToString(", ")}.")
+        if (env.may(Permissions.API)) {
+            if ("webhook" in a.server && Api.webhook(env).isEmpty()) add("A webhook was set where the file comes from. Its address is only in an encrypted backup: enter it again in Tools › API.")
+            if ("token" in a.server && !Api.enabled(env)) add("Scripts or apps used an API token there. Make a new one here in Tools › API and give it to them.")
+        }
         if (a.shared > 0) add("Playlists shared with other people that stayed on the other device: ${a.shared}. Join them again here with an invite.")
     }
 

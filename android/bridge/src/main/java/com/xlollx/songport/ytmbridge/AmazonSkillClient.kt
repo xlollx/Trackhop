@@ -1,6 +1,5 @@
 package com.xlollx.songport.ytmbridge
 
-import android.content.Context
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -26,25 +25,25 @@ import java.util.concurrent.TimeUnit
  * player: every call is a POST of a JSON object whose fields are all strings, sorted by name, the
  * method's arguments next to `userHash` (`{"level":"HD_MEMBER"}`, the player's own) and `headers`
  * (the `x-amzn-*` set, a JSON string: access token, CSRF, device and session). Those headers come
- * from the player's own calls, mirrored by [AmazonBridge]. Answers are UI templates; the URLs they
+ * from the player's own calls, mirrored by [AmazonCapture]. Answers are UI templates; the URLs they
  * hand back (next page, "add to this playlist") name another host (zaz.mesk.skill...) and their
  * arguments in the query string: the player sends them to its own skill host with the query as the
  * body, and so does this client.
  */
-class AmazonSkillClient(private val ctx: Context) {
+class AmazonSkillClient(private val at: AmazonHost) {
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
         .withHook().build()
 
-    private fun domain(): String = AmazonSession.domain(ctx) ?: throw BridgeException("not connected")
+    private fun domain(): String = at.domain() ?: throw BridgeException("not connected")
 
     /** The host the player sends its skill calls to (eu. for the Dutch account), else the domain's region. */
-    private fun host(domain: String): String = AmazonSession.skillHost(ctx)
+    private fun host(domain: String): String = at.skillHost()
         ?: "${(AmazonClient.DOMAINS[domain]?.region ?: "EU").lowercase()}.web.skill.music.a2z.com"
 
-    private fun userHash(): String = AmazonSession.skillUserHash(ctx) ?: DEFAULT_USER_HASH
+    private fun userHash(): String = at.skillUserHash() ?: DEFAULT_USER_HASH
 
     /**
      * The `x-amzn-*` set for one call: the player's own, mirrored from its traffic, with the values
@@ -55,7 +54,7 @@ class AmazonSkillClient(private val ctx: Context) {
     private fun apiHeaders(domain: String, pageUrl: String, renew: Boolean): Map<String, String> {
         val own = if (renew) null else storedHeaders()
         val headers = own ?: run {
-            runCatching { AmazonBridge.skillPlayer(ctx, domain) }
+            runCatching { at.skillPlayer(domain) }
                 .onFailure { BridgeNet.log("amazon", "skill API: the player did not run (${it.message?.take(120)})") }
             storedHeaders() ?: fromConfig(domain, pageUrl)
         }
@@ -67,13 +66,13 @@ class AmazonSkillClient(private val ctx: Context) {
     }
 
     private fun storedHeaders(): Map<String, String>? {
-        if (System.currentTimeMillis() - AmazonSession.skillHeadersAt(ctx) > TTL_MS) return null
-        return headersOf(AmazonSession.skillHeaders(ctx) ?: return null)
+        if (System.currentTimeMillis() - at.skillHeadersAt() > TTL_MS) return null
+        return headersOf(at.skillHeaders() ?: return null)
     }
 
     /** The set the player builds, from its configuration: only when the configuration carries a token. */
     private fun fromConfig(domain: String, pageUrl: String): Map<String, String> {
-        val c = AmazonClient(ctx).config(domain)
+        val c = AmazonClient(at).config(domain)
         if (c.accessToken.isBlank()) throw BridgeException(
             "Amazon Music: the player's credentials were not seen (its skill API calls carry them). " +
                 "Accounts, Amazon Music: connect again and let the player load, then try again.",
@@ -100,7 +99,7 @@ class AmazonSkillClient(private val ctx: Context) {
         )
     }
 
-    private fun userAgent(): String = AmazonSession.skillUserAgent(ctx) ?: AmazonBridge.storedUserAgent(ctx) ?: BridgeUa.desktop(ctx)
+    private fun userAgent(): String = at.skillUserAgent() ?: at.headersUserAgent() ?: at.userAgent
 
     /** One call to `/api/<method>` on the player's skill host; [params] are the method's arguments. */
     fun call(method: String, params: Map<String, String>, pageUrl: String = ""): JsonElement {
@@ -133,8 +132,9 @@ class AmazonSkillClient(private val ctx: Context) {
                 .header("User-Agent", userAgent())
                 .header("Accept", "*/*")
                 .header("Accept-Language", "en-US,en;q=0.9")
+                .saying(at.identity)
                 .build()
-            val (code, text) = exchange(req)
+            val (code, text) = exchange(req, once = method == CREATE)
             if (code == 401 || code == 403) {
                 BridgeNet.log("amazon", "skill API: $code on $method (sent ${headers.keys.sorted().joinToString(",")}); " +
                     if (renew) "again with the player's fresh credentials" else "running the player for fresh credentials")
@@ -146,14 +146,14 @@ class AmazonSkillClient(private val ctx: Context) {
         }
     }
 
-    /** One HTTP exchange, retried on transport errors (a phone switching networks). */
-    private fun exchange(req: Request): Pair<Int, String> {
+    /** One HTTP exchange, retried on transport errors (a phone switching networks); one that must not arrive twice ([once]) only when it never left. */
+    private fun exchange(req: Request, once: Boolean): Pair<Int, String> {
         var attempt = 0
         while (true) {
             try {
-                http.newCall(req).execute().use { resp -> return resp.code to (resp.body?.string() ?: "") }
+                http.newCall(if (once) req.once() else req).execute().use { resp -> return resp.code to (resp.body?.string() ?: "") }
             } catch (e: java.io.IOException) {
-                if (attempt >= 2) throw BridgeException("Amazon Music unreachable: ${NetWords.of(e)}", e)
+                if (attempt >= 2 || once && !neverSent(e)) throw BridgeException("Amazon Music unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(if (attempt == 0) 2_000 else 5_000)
                 attempt++
             }
@@ -217,7 +217,13 @@ class AmazonSkillClient(private val ctx: Context) {
      */
     fun createPlaylist(name: String): PlaylistDto {
         val existing = runCatching { libraryPlaylists().map { it.id }.toSet() }.getOrNull()
-        val j = call("createPlaylist", mapOf("playlistInfo" to playlistInfo(name, "/my/playlists")), "https://${domain()}/my/playlists")
+        val j = try {
+            call(CREATE, mapOf("playlistInfo" to playlistInfo(name, "/my/playlists")), "https://${domain()}/my/playlists")
+        } catch (e: BridgeException) {
+            // The answer was lost on the way: the playlist may be there. Looked for, never asked for a second time.
+            if (existing == null || !lostAnswer(e)) throw e
+            return runCatching { libraryPlaylists() }.getOrNull()?.firstOrNull { it.name == name && it.id !in existing }?.let { PlaylistDto(it.id, name, 0) } ?: throw e
+        }
         topLevelError(j)?.let { throw BridgeException("Amazon Music did not create the playlist: $it") }
         createdId(j)?.let { return PlaylistDto(it, name, 0) }
         val again = libraryPlaylists().firstOrNull { it.name == name && (existing == null || it.id !in existing) }
@@ -306,6 +312,8 @@ class AmazonSkillClient(private val ctx: Context) {
     }
 
     companion object {
+        private const val CREATE = "createPlaylist"
+
         /** The player's skill hosts: one per Amazon region (the Dutch account's player uses eu.). */
         val SKILL_HOST = Regex("""^(na|eu|fe)\.web\.skill\.music\.a2z\.com$""")
         fun isSkillHost(host: String?): Boolean = host != null && SKILL_HOST.matches(host.lowercase())
@@ -532,7 +540,7 @@ class AmazonSkillClient(private val ctx: Context) {
 
 /**
  * Which API an account's player uses: GraphQL (most accounts, [AmazonClient]) or the skill API
- * ([AmazonSkillClient], some "Rest of Europe" accounts). The choice is kept in [AmazonSession].
+ * ([AmazonSkillClient], some "Rest of Europe" accounts). The choice is kept with the session.
  *
  * The skill API is chosen when the player itself was seen using it for its library or catalogue and
  * no GraphQL call came from the same page, or when GraphQL refused the account as AUTH_INVALID_CUSTOMER_ID
@@ -555,18 +563,20 @@ object AmazonRoute {
     fun fallbackToSkill(invalidCustomer: Boolean, skillKnown: Boolean): Boolean = invalidCustomer && skillKnown
 
     /** Runs one operation on the account's API (see the object's comment). */
-    fun <T> run(ctx: Context, gql: (AmazonClient) -> T, skill: (AmazonSkillClient) -> T): T {
-        if (AmazonSession.api(ctx) == SKILL) {
+    fun <T> run(host: AmazonHost, gql: (AmazonClient) -> T, skill: (AmazonSkillClient) -> T): T {
+        if (host.api() == SKILL) {
             try {
-                return skill(AmazonSkillClient(ctx))
+                return skill(AmazonSkillClient(host))
             } catch (e: BridgeException) {
+                // The network's failure, not this API's: what was asked may be done, and is not asked again on the other.
+                if (lostAnswer(e)) throw e
                 // Running the player again showed it on GraphQL: the account moved, so does the call.
-                if (AmazonSession.api(ctx) != SKILL) return gql(AmazonClient(ctx))
+                if (host.api() != SKILL) return gql(AmazonClient(host))
                 // A player once seen on GraphQL too: GraphQL is tried, and kept if it answers.
-                if (!AmazonSession.gqlSeen(ctx)) throw e
-                val r = runCatching { gql(AmazonClient(ctx)) }
+                if (!host.gqlSeen()) throw e
+                val r = runCatching { gql(AmazonClient(host)) }
                 r.onSuccess {
-                    AmazonSession.setApi(ctx, GQL)
+                    host.setApi(GQL)
                     return it
                 }
                 throw e
@@ -574,14 +584,14 @@ object AmazonRoute {
         }
         val since = System.currentTimeMillis()
         try {
-            return gql(AmazonClient(ctx))
+            return gql(AmazonClient(host))
         } catch (e: BridgeException) {
             // Renewing the session ran the player, which may have shown it on the skill API only.
-            val seen = AmazonSession.api(ctx) == SKILL
-            if (!seen && !fallbackToSkill(AmazonClient.invalidCustomerSince(since), AmazonSession.skillKnown(ctx))) throw e
-            val r = runCatching { skill(AmazonSkillClient(ctx)) }
+            val seen = host.api() == SKILL
+            if (!seen && !fallbackToSkill(AmazonClient.invalidCustomerSince(since), host.skillKnown())) throw e
+            val r = runCatching { skill(AmazonSkillClient(host)) }
             r.onSuccess {
-                if (!seen) AmazonSession.setApi(ctx, SKILL)
+                if (!seen) host.setApi(SKILL)
                 return it
             }
             BridgeNet.log("amazon", "GraphQL refused the account and the skill API failed too: ${r.exceptionOrNull()?.message?.take(160)}")

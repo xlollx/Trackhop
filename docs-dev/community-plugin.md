@@ -22,6 +22,17 @@ There is no other list.
   a number or one or two letters is hidden where the log writes names, and pointed at anywhere else: hidden everywhere,
   "error" would take the report's own words with it. Private data is cleaned between two reads of the names, so that "Rossi"
   does not cut `music.rossi.it` in two before it is known for the user's server.
+- A web plugin added by its address is never named (`AddedPlugins`): its id, its name and its address say who runs it or uses it. That
+  holds for every report, names shown or not: this one, the GitHub issue of the app and of the server, `GET /diagnostics`. One of
+  the list is public and stays. "Export log" and "Send to my server" too: the server gives that log as a file. Only an automation of the person's own phone is told, and the server's own page of its log, for its admin. A new log line of the
+  plugins' code goes into `AddedPluginsTest`, which fails until it is there.
+- With the same switch on, a playlist's id goes too: those of the syncs, shared playlists and collections, and whatever follows "playlist" or looks like
+  one of YouTube's `PL…`. An unlisted playlist opens with its id alone. Those a service publishes (`37i9dQZ…`, `OLAK5uy_…`) stay.
+- What a service answered is in the text only as the fields error, message, code, status and reason of some JSON; a page or a text is its length.
+- `ReportShapes` takes out what no other log of Trackhop loses, by its shape. Its lines are in `core/src/test/resources/community/shapes.tsv`: a new
+  leak is a new line there first, and those that stay are there too, with their kind.
+- The plugin app's log is asked from the version whose every line was read on (`PluginReports.FIRST_READ`, its version code). When a later one
+  writes new lines, they are read before it is released.
 - The note leaves as `Note: ` and what was typed (`ReportText.noteSent`), with the label in view: nothing stored starts
   like a formula, and the database refuses what does.
 - A Desktop or Docker page about reports takes no word and no number from its address, and opening one asks the database
@@ -125,6 +136,19 @@ After the third review (23/12/2026):
 | A damaged list of reports was written over | `CommunityHistory.write` | C `aDamagedListIsKeptAside` |
 | Five a day from one installation | `CommunityDay` | C `fiveADayFromHere`, `theCountIsNotSent`, `aClockMovedOrADamagedCountBlocksNobody`; W `fiveADayWhicheverWayTheyAreSent`; U `afterFiveInADay…` |
 
+After the fourth review (V2, 23/12/2026; S `ReportShapesTest`, a line each in `shapes.tsv`):
+
+| Finding | Enforced in | Tested by |
+|---|---|---|
+| C-1 a page or a text after "body:" | `ReportText.texts`; the plugin app writes only its kind and length (`refusalBody`) | S `aPageOrATextIsItsLength`; `AmazonRefusalBodyTest` |
+| C-2 the log of plugin apps nobody read | `PluginReports.FIRST_READ` (1.15.6) | `PluginReportsTest` `theLogOfAnOldPluginAppStaysOut` |
+| C-3 ids of playlists that are in no sync | `ReportShapes.playlists`, `ReportText.build` (shared playlists, collections) | S `aPlaylistsIdIsThePersons` |
+| C-4 to C-6 secrets in pieces, servers at home, people | `ReportShapes` | S `nothingOfTheReviewsLinesLeaves`, `aServerAtHomeWithoutAnAddress` |
+| C-7 the plugin app's name | `ReportShapes.noBridge` | S `thePluginAppIsNotNamedInAnyForm` |
+| A very long line ended the report with an error (found while closing these) | `ReportText.MAX_READ`; no group repeats without a bound | S `aVeryLongLineNeitherFailsNorHangs`, `aLongLineIsCutBetweenTwoWords` |
+
+A phone's regular expressions are not the JVM's: `CommunityFlowTest` runs the same lines, and very long ones, on an emulator.
+
 ## To test on the real project, after the owner's steps
 
 1. `select community._acl_ok();` gives true; the answer of step 16; `show log_statement; show log_min_duration_statement; show pgaudit.log;`:
@@ -151,6 +175,8 @@ A new `schema.sql` or `remove_old_kit.sql` needs a new permalink in the steps, i
   A name of ordinary words only is pointed at, unless the log writes it as a name or with its own capitals ("Summer Hits").
 - A plugin's name like `Track hop` or `Tr4ckhop` passes the name rule.
 - An account's name of one or two letters is pointed at, not hidden, in free text.
+- Pointed at, not hidden: a person's name Trackhop does not know, a phone number without `+`, a known name in lookalike letters. Neither: a phone number
+  or an e-mail in full-width characters, a short key after the word "Bearer" in lookalike letters. No code of ours writes them (the rows `seen` and `stays` of `shapes.tsv`).
 
 - A send whose answer never arrived has a name of its device alone (it starts with U, which is in no code). Until it is found that
   name means nothing to the developer. If the same text is sent again meanwhile, two reports arrive.

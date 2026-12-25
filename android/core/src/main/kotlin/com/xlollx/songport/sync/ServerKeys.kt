@@ -50,6 +50,17 @@ object ServerKeys {
         return s.copy(matchCache = plan.keys(s.matchCache), autoMatches = plan.keys(s.autoMatches), ignoredTracks = plan.ignored(s.ignoredTracks), reviewDecisions = plan.decisions(s.reviewDecisions), serverKeys = REVISION)
     }
 
+    /** [s] with the sources of [moved] under their new ids, in its syncs, its names for them and every key (a do-it-yourself service whose number is another's here). */
+    fun renamed(s: ConfigBackup.Snapshot, moved: Map<String, String>): ConfigBackup.Snapshot {
+        if (moved.isEmpty()) return s
+        val plan = Plan(moved, emptyMap())
+        return s.copy(
+            jobs = s.jobs.map { j -> moved[j.source.provider]?.let { j.copy(source = j.source.copy(provider = it)) } ?: j },
+            matchCache = plan.keys(s.matchCache), autoMatches = plan.keys(s.autoMatches), ignoredTracks = plan.ignored(s.ignoredTracks), reviewDecisions = plan.keys(s.reviewDecisions),
+            settings = s.settings.copy(connectorNames = s.settings.connectorNames.mapKeys { moved[it.key] ?: it.key }, connectorColors = s.settings.connectorColors.mapKeys { moved[it.key] ?: it.key }),
+        )
+    }
+
     /**
      * What to do per kind of server: [moved], the only account in use, a further one, takes the old
      * keys; [copied], the further accounts next to others, get what was ignored.

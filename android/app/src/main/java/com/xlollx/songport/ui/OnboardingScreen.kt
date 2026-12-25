@@ -91,10 +91,11 @@ private val PAGES: Int get() = if (PluginsOnboarding.shown) 5 else 4
  * First start, in three pages: what Trackhop does (the services it joins), the three moves, and how
  * logins are kept and why the app is free. Skip goes straight to the app; the last page offers the
  * guided first sync, and its main button the choice of the first service to connect ([onConnect]).
+ * Who comes from another phone goes from the first page to the set-up's file ([onRestore]).
  * Discover shows itself in its tab; the site and the code are in Settings › About.
  */
 @Composable
-fun OnboardingScreen(onDone: () -> Unit, onTour: () -> Unit = onDone, onConnect: () -> Unit = onDone) {
+fun OnboardingScreen(onDone: () -> Unit, onTour: () -> Unit = onDone, onConnect: () -> Unit = onDone, onRestore: () -> Unit = onDone) {
     val pager = rememberPagerState { PAGES }
     val scope = rememberCoroutineScope()
     val last = pager.currentPage == PAGES - 1
@@ -102,7 +103,7 @@ fun OnboardingScreen(onDone: () -> Unit, onTour: () -> Unit = onDone, onConnect:
         Column(Modifier.fillMaxSize().themePage()) {
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
                 when (page) {
-                    0 -> WelcomePage()
+                    0 -> WelcomePage(onRestore)
                     1 -> StylePage()
                     2 -> StepsPage()
                     3 -> if (PluginsOnboarding.shown) PluginsPage() else TrustPage()
@@ -169,7 +170,7 @@ private fun Hero(content: @Composable ColumnScope.() -> Unit) {
 /** Page 1: the mark among the services it joins, and what the app is for. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun WelcomePage() {
+private fun WelcomePage(onRestore: () -> Unit) {
     val ctx = LocalContext.current
     val logos = remember {
         // Amazon Music only where the build carries its connector: the Play build reaches it through
@@ -201,6 +202,9 @@ private fun WelcomePage() {
             Text(stringResource(R.string.onboarding_intro), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // Store builds without a connector plugin: which services this version reaches, and where the others are explained.
             OfficialOnlyNotice(stringResource(R.string.official_only_intro), Modifier.padding(top = 6.dp))
+            TextButton(onClick = onRestore, modifier = Modifier.heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)) {
+                Text(stringResource(R.string.onboarding_other_phone))
+            }
         }
     }
 }

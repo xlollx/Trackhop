@@ -44,11 +44,11 @@ class TunefindWebServerProvider(override val slot: String = "") : CookieConnecto
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the site must say the cookies are signed in. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = YtmCookies.header(pasted, listOf("tunefind.com"))?.takeIf { it.isNotBlank() } ?: throw ProviderException(
             "These hold no Tunefind cookies. Copy them from a browser where you are signed in to tunefind.com.",
         )
-        val extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap()
+        val extra = browser?.extra().orEmpty()
         val kv = cache(ctx)
         kv.clear()
         val account = withContext(Dispatchers.IO) {
@@ -64,6 +64,7 @@ class TunefindWebServerProvider(override val slot: String = "") : CookieConnecto
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         cache(ctx).clear()
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = listOf(

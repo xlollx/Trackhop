@@ -50,7 +50,17 @@ class PluginInstaller(
         BuiltInPlugins.all[Community.ID]?.takeIf { Community.offered && Community.ID !in snapshot.off }?.let { Candidate(it, it.web.base, listed = true) }
 
     /** A web plugin the user may allow: [base] is null while a self-hosted one waits for its address. */
-    class Candidate(val manifest: PluginManifest, val base: String?, val listed: Boolean) {
+    class Candidate(
+        val manifest: PluginManifest,
+        val base: String?,
+        val listed: Boolean,
+        /** Of a backup ([PluginStore.restored]): what was allowed there, ticked to start with; null for a new one. */
+        val before: Set<Capability>? = null,
+        /** Its key came with the backup: typing one is not needed. */
+        val keyKept: Boolean = false,
+    ) {
+        /** What the consent sheet ticks to start with: reading, never changing the user's playlists. */
+        val ticked: Set<Capability> get() = before ?: (manifest.capabilities - Capability.WRITE)
         val needsAddress: Boolean get() = base == null
         /** Where it answers, for the consent sheet. */
         val host: String? get() = base?.toHttpUrlOrNull()?.host
@@ -98,9 +108,20 @@ class PluginInstaller(
         }
     }
 
+    /**
+     * The plugin [id] a backup brought in, which waits for the user to read what it may do; null when none did. An id the list has
+     * is the list's plugin: a copy the file says was added by its address never stands in for it.
+     */
+    fun fromBackup(id: String, snapshot: PluginCatalog.Snapshot, store: PluginStore): Found? {
+        val c = store.restored(id)?.takeIf { policy.allows(store.get(id)!!) } ?: return null
+        val listed = snapshot.byId(id)
+        return if (listed != null && !c.listed) fromCatalog(listed) else Found.Web(c)
+    }
+
     /** What the user pasted: an id, a trackhop.org/plugins link, or a plugin's address; [store]: what is installed already. */
     suspend fun find(input: String, snapshot: PluginCatalog.Snapshot, catalog: PluginCatalog, store: PluginStore? = null): Found {
         if (PluginCatalog.namedBy(input) == Community.ID) return community(snapshot)?.let { Found.Web(it) } ?: Found.Refused(Reason.NOT_LISTED)
+        store?.let { fromBackup(input.trim(), snapshot, it) }?.let { return it }
         catalog.find(snapshot, input)?.let { return fromCatalog(it) }
         val base = PluginCatalog.webBaseOf(input) ?: return Found.Refused(if (PluginManifests.validId(input.trim())) Reason.NOT_LISTED else Reason.NOT_AN_ADDRESS)
         val m = when (val r = fetchManifest(base)) {

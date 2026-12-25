@@ -41,6 +41,11 @@ class AndroidEnv private constructor(val context: Context) : Env {
         return if (args.isEmpty()) res.getString(id) else res.getString(id, *args)
     }
 
+    override fun plural(name: String, count: Int, vararg args: Any): String {
+        val id = Res.id(context, name, "plurals")
+        return if (id == 0) name else localized.resources.getQuantityString(id, count, *args)
+    }
+
     override fun log(tag: String, message: String) = Diagnostics.log(context, tag, message)
 
     /** Settings › Advanced › Coordinate with my server: this phone takes turns with the user's Trackhop server, as its model's name. */

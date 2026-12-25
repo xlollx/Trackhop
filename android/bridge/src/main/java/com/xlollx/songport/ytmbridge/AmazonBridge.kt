@@ -15,10 +15,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * The credentials of the Amazon Music web player, taken from the player itself.
@@ -36,71 +34,24 @@ import java.util.concurrent.atomic.AtomicReference
  */
 object AmazonBridge {
 
-    /** What the player uses: its API headers (preferred) or, failing that, its configuration object. */
-    class Player(
-        val headers: Map<String, String>, val config: JsonObject?, val userAgent: String?, val at: Long,
-        /** Calls the offscreen player made without a token: it ran, but as a signed-out visitor. */
-        val anonymousCalls: Int = 0,
-        /** Where its other requests went (host and path), for the error when no API call was seen. */
-        val otherRequests: List<String> = emptyList(),
-    ) {
-        /** The GraphQL player authenticates with its cookies and a CSRF triple: a mirrored set carries it. */
-        val signedIn: Boolean get() = headers["csrf-token"]?.isNotBlank() == true
-    }
-
-    /** An access token lasts about an hour; well before that the headers are captured again. */
-    private const val TTL_MS = 30 * 60_000L
-
-    @Volatile private var cached: Player? = null
+    @Volatile private var cached: AmazonPlayer? = null
 
     fun forget() { cached = null }
 
     /** True if usable credentials are already at hand, without starting anything. */
-    fun ready(ctx: Context): Boolean = stored(ctx) != null
+    fun ready(ctx: Context): Boolean = AmazonCapture.stored(AppAmazon(ctx)) != null
 
-    /**
-     * One of the player's calls to its skill API (`<region>.web.skill.music.a2z.com/api/<method>`),
-     * reported by [HOOK]: its host, its `x-amzn-*` headers (from the request body) and userHash are
-     * kept, and the account's API is updated (see [AmazonRoute]). True when it carried usable
-     * credentials. Only names and lengths reach the log, never a value.
-     */
-    fun rememberSkill(ctx: Context, host: String, method: String, headersJson: String, userHash: String, userAgent: String?, pageSawGql: Boolean): Boolean {
-        if (!AmazonSkillClient.isSkillHost(host)) return false
-        val app = ctx.applicationContext
-        val evidence = AmazonSkillClient.isEvidence(method)
-        val headers = headersJson.takeIf { it.isNotBlank() }?.let { AmazonSkillClient.headersOf(it) }
-        val hash = userHash.takeIf { runCatching { parseJson(it) is JsonObject }.getOrDefault(false) }
-        // showHome goes to na. even for the Dutch player, whose library calls go to eu.: the host is
-        // taken from library and catalogue calls only.
-        AmazonSession.saveSkill(app, if (evidence) host else null, headers?.let { headersJson }, hash, userAgent)
-        AmazonRoute.afterPlayerCall(AmazonSession.api(app), skill = true, method = method, pageSawGql = pageSawGql)?.let { AmazonSession.setApi(app, it) }
-        val key = "$host/$method/${headers != null}"
-        val now = System.currentTimeMillis()
-        if (now - (skillLogged[key] ?: 0L) > 600_000) {
-            skillLogged[key] = now
-            BridgeNet.log("amazon", "the player's skill call $method on $host: " +
-                (headers?.entries?.sortedBy { it.key }?.joinToString(",") { "${it.key}(${it.value.length})" }
-                    ?: if (headersJson.isBlank()) "no headers" else "headers without credentials") +
-                (if (pageSawGql) "; the page also called GraphQL" else ""))
-        }
-        return headers != null
-    }
-
-    private val skillLogged = ConcurrentHashMap<String, Long>()
-
-    /** A GraphQL call of the player: an account it had on the skill API is back on GraphQL. */
-    private fun sawGql(app: Context) {
-        AmazonRoute.afterPlayerCall(AmazonSession.api(app), skill = false, method = "", pageSawGql = true)?.let { AmazonSession.setApi(app, it) }
-    }
+    fun rememberSkill(ctx: Context, host: String, method: String, headersJson: String, userHash: String, userAgent: String?, pageSawGql: Boolean): Boolean =
+        AmazonCapture.rememberSkill(AppAmazon(ctx), host, method, headersJson, userHash, userAgent, pageSawGql)
 
     /**
      * Stores headers seen in a visible WebView (sign-in, traffic capture). Called from JavaScript,
      * so it accepts whatever arrives and simply ignores anything without a token.
      */
     fun remember(ctx: Context, headersJson: String, userAgent: String?, host: String?) {
-        val map = headersOf(headersJson) ?: return
+        val map = AmazonCapture.headersOf(headersJson) ?: return
         AmazonSession.saveHeaders(ctx.applicationContext, headersJson, userAgent, host)
-        cached = Player(map, null, userAgent, System.currentTimeMillis())
+        cached = AmazonPlayer(map, null, userAgent, System.currentTimeMillis())
     }
 
     /**
@@ -117,7 +68,7 @@ object AmazonBridge {
             fun headers(json: String, ua: String?, host: String?) { remember(app, json, ua, host) }
             /** The host the player's API calls go to (an EU-side one for a "Rest of Europe" account). */
             @JavascriptInterface
-            fun gqlHost(host: String) { AmazonSession.saveGqlHost(app, host); sawGql(app) }
+            fun gqlHost(host: String) { AppAmazon(app).let { it.saveGqlHost(host); AmazonCapture.sawGql(it) } }
             /** One of the player's skill API calls (an account left on the older API, issue #35). */
             @JavascriptInterface
             fun skill(host: String, method: String, headers: String, userHash: String, ua: String?, sawGql: Boolean) {
@@ -125,7 +76,7 @@ object AmazonBridge {
             }
             /** Status of one of the player's own API calls, for the diagnostics log. */
             @JavascriptInterface
-            fun status(op: String, code: Int) { playerStatus(op, code) }
+            fun status(op: String, code: Int) { AmazonCapture.playerStatus(op, code) }
             /** The configuration: the display name shown on the status screen, and the account's store for the sign-in ([onConfig]). */
             @JavascriptInterface
             fun config(json: String, ua: String?) {
@@ -144,10 +95,10 @@ object AmazonBridge {
      * which also renews the session cookies in the WebView's jar. Blocking; never on the main thread.
      */
     @Synchronized
-    fun player(ctx: Context, domain: String, refresh: Boolean = false): Player {
+    fun player(ctx: Context, domain: String, refresh: Boolean = false): AmazonPlayer {
         if (!refresh) {
-            cached?.takeIf { fresh(it.at) && it.signedIn }?.let { return it }
-            stored(ctx)?.let { cached = it; return it }
+            cached?.takeIf { AmazonCapture.fresh(it.at) && it.signedIn }?.let { return it }
+            AmazonCapture.stored(AppAmazon(ctx))?.let { cached = it; return it }
         }
         val p = capture(ctx.applicationContext, domain, keep = refresh)
         cached = p
@@ -202,17 +153,6 @@ object AmazonBridge {
         }
     }
 
-    private val statusLogged = ConcurrentHashMap<String, Long>()
-
-    /** Logs how Amazon answered one of the player's own calls: each operation and status once in ten minutes. */
-    private fun playerStatus(op: String, code: Int) {
-        val key = "$op:$code"
-        val now = System.currentTimeMillis()
-        if (now - (statusLogged[key] ?: 0L) < 600_000) return
-        statusLogged[key] = now
-        BridgeNet.log("amazon", "the player's own ${op.ifBlank { "call" }}: $code")
-    }
-
     /** Called from the page with the answer to [gqlInPage]. */
     private fun answer(id: String, status: Int, text: String) { results[id]?.complete(status to text) }
 
@@ -233,89 +173,27 @@ object AmazonBridge {
         }
     }
 
-    private fun fresh(at: Long) = System.currentTimeMillis() - at < TTL_MS
-
-    /** The headers kept with the session, while they are young enough to still carry a live token. */
-    private fun stored(ctx: Context): Player? {
-        val app = ctx.applicationContext
-        val at = AmazonSession.headersAt(app)
-        if (!fresh(at)) return null
-        val map = headersOf(AmazonSession.headers(app) ?: return null) ?: return null
-        return Player(map, null, AmazonSession.headersUserAgent(app), at)
-    }
-
-    /** Parses a mirrored set of the player's GraphQL headers, keeping it only when it carries the CSRF token. */
-    private fun headersOf(json: String): Map<String, String>? {
-        val j = parseJson(json) as? JsonObject ?: return null
-        val map = j.mapNotNull { (k, v) -> v.str?.let { k.lowercase() to it } }.toMap()
-        return if (map["csrf-token"].isNullOrBlank()) null else map
-    }
-
-    /** The user agent the player ran with when its headers were mirrored. */
-    fun storedUserAgent(ctx: Context): String? = AmazonSession.headersUserAgent(ctx.applicationContext)
-
     @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
-    private fun capture(app: Context, domain: String, keep: Boolean = false, skill: Boolean = false): Player {
-        val latch = CountDownLatch(1)
-        // The player stays open a while: what it shows after a sign-out is not kept.
-        val turn = AmazonSession.turn.now
-        // Written from the WebView thread, read here: atomic holders, not plain locals.
-        val headers = AtomicReference<Map<String, String>?>(null)
-        val config = AtomicReference<JsonObject?>(null)
-        val userAgent = AtomicReference<String?>(null)
-        val lastUrl = AtomicReference("")
-        val problem = AtomicReference<String?>(null)
-        val calls = AtomicInteger(0)
-        val anonymous = AtomicInteger(0)
-        val skillSeen = java.util.concurrent.atomic.AtomicBoolean(false)
-        val others = java.util.Collections.synchronizedSet(LinkedHashSet<String>())
+    private fun capture(app: Context, domain: String, keep: Boolean = false, skill: Boolean = false): AmazonPlayer {
+        val seen = AmazonCapture(AppAmazon(app), skill)
         var web: WebView? = null
         val main = Handler(Looper.getMainLooper())
 
         val sink = object {
             @JavascriptInterface
-            fun headers(json: String, ua: String?, host: String?) {
-                calls.incrementAndGet()
-                val map = headersOf(json) ?: run { anonymous.incrementAndGet(); return }
-                if (!AmazonSession.turn.during(turn) { AmazonSession.saveHeaders(app, json, ua, host) }) return
-                headers.set(map)
-                userAgent.set(ua)
-                latch.countDown()
-            }
-
-            /** `window.amznMusic.appConfig`, used only when no call of the player was seen. */
+            fun headers(json: String, ua: String?, host: String?) = seen.headers(json, ua, host)
             @JavascriptInterface
-            fun config(json: String, ua: String?) {
-                config.compareAndSet(null, parseJson(json) as? JsonObject ?: return)
-                userAgent.compareAndSet(null, ua)
-            }
-
-            /** Host and path of a request that is not an API call we know. */
+            fun config(json: String, ua: String?) = seen.config(json, ua)
             @JavascriptInterface
-            fun other(where: String) { if (others.size < 40) others.add(where.take(80)) }
-
+            fun other(where: String) = seen.other(where)
             @JavascriptInterface
-            fun gqlHost(host: String) { AmazonSession.saveGqlHost(app, host); sawGql(app) }
-
-            /**
-             * One of the player's skill API calls: kept like in [install]. It ends the wait only when
-             * the skill API asked for this run ([skillPlayer]); a GraphQL run keeps waiting for GraphQL.
-             */
+            fun gqlHost(host: String) = seen.gqlHost(host)
             @JavascriptInterface
-            fun skill(host: String, method: String, headers: String, userHash: String, ua: String?, sawGql: Boolean) {
-                if (rememberSkill(app, host, method, headers, userHash, ua, sawGql) && AmazonSkillClient.isEvidence(method)) {
-                    skillSeen.set(true)
-                    if (skill) latch.countDown()
-                }
-            }
-
-            /** The player showed a page instead of starting ("update your browser", "get the app"). */
+            fun skill(host: String, method: String, headers: String, userHash: String, ua: String?, sawGql: Boolean) = seen.skill(host, method, headers, userHash, ua, sawGql)
             @JavascriptInterface
-            fun page(text: String) { problem.compareAndSet(null, "page says: " + text.take(120)) }
-
+            fun page(text: String) = seen.page(text)
             @JavascriptInterface
-            fun status(op: String, code: Int) { playerStatus(op, code) }
-
+            fun status(op: String, code: Int) = seen.status(op, code)
             /** The answer to a call made with [gqlInPage]. */
             @JavascriptInterface
             fun result(id: String, status: Int, text: String) { answer(id, status, text) }
@@ -342,23 +220,19 @@ object AmazonBridge {
                 if (early) WebViewCompat.addDocumentStartJavaScript(w, HOOK, setOf("*"))
                 w.webViewClient = object : SafeWebViewClient() {
                     override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
-                        lastUrl.set(url ?: "")
                         if (!early) view.evaluateJavascript(HOOK, null)
-                        // Sent to the sign-in page: the cookies no longer open the player. No point waiting.
-                        if (url != null && url.contains("/ap/signin")) { problem.compareAndSet(null, SIGN_IN_AGAIN); latch.countDown() }
+                        seen.at(url ?: "")
                     }
                     override fun onPageFinished(view: WebView, url: String) {
-                        lastUrl.set(url)
+                        seen.at(url)
                         if (!early) view.evaluateJavascript(HOOK, null)
                         view.evaluateJavascript(CONFIG, null)
                     }
                     override fun onReceivedError(view: WebView, req: android.webkit.WebResourceRequest, err: android.webkit.WebResourceError) {
                         if (!req.isForMainFrame) return
                         val d = err.description?.toString()
-                        // The connection: said in its words, and no use waiting the rest of the 50 s.
-                        if (NetWords.isNetworkPageError(err.errorCode, d) && headers.get() == null) {
-                            if (problem.compareAndSet(null, NETWORK + NetWords.pageLoad("the Amazon Music player", req.url.host ?: domain, err.errorCode, d))) latch.countDown()
-                        } else problem.compareAndSet(null, "page error ${err.errorCode}")
+                        if (NetWords.isNetworkPageError(err.errorCode, d) && !seen.usable) seen.network(NetWords.pageLoad("the Amazon Music player", req.url.host ?: domain, err.errorCode, d))
+                        else seen.failed("page error ${err.errorCode}")
                     }
                 }
                 w.loadUrl("https://${AmazonSession.headersHost(app) ?: domain}/")
@@ -367,12 +241,11 @@ object AmazonBridge {
                     main.postDelayed({ runCatching { web?.evaluateJavascript(CONFIG, null) } }, at)
                 }
             } catch (e: Exception) {
-                problem.compareAndSet(null, e.message ?: e.javaClass.simpleName)
-                latch.countDown()
+                seen.failed(e.message ?: e.javaClass.simpleName, over = true)
             }
         }
-        latch.await(50, TimeUnit.SECONDS)
-        val usable = headers.get() != null
+        seen.await(50)
+        val usable = seen.usable
         main.post {
             if (keep && usable && web != null) {
                 page = web
@@ -381,164 +254,13 @@ object AmazonBridge {
             } else runCatching { web?.stopLoading(); web?.destroy() }
         }
 
-        val h = headers.get()
-        val c = config.get()
-        if (h == null && c == null && !(skill && skillSeen.get()) && problem.get()?.startsWith(NETWORK) == true) throw BridgeException(problem.get()!!.removePrefix(NETWORK))
-        if (h == null && problem.get() == SIGN_IN_AGAIN) throw BridgeException(
-            "the Amazon session no longer opens the player (it asked to sign in again). Sign out of Amazon Music and sign in again.",
-        )
-        if (h == null && problem.get()?.startsWith("page says") == true) throw BridgeException(
-            "the Amazon Music player did not start [${problem.get()}, url: ${lastUrl.get().take(80)}].",
-        )
-        if (h == null && c == null && !(skill && skillSeen.get())) throw BridgeException(
-            "the Amazon Music player did not hand over its credentials in time" +
-                " [url: ${lastUrl.get().take(80).ifBlank { "none" }}" +
-                ", calls seen: ${calls.get()}" +
-                (problem.get()?.let { ", $it" } ?: "") + "]." +
-                " Run Capture traffic for Amazon Music once and let the player load, then try again.",
-        )
-        val seen = synchronized(others) { others.filterNot { it.startsWith("m.media-amazon") || it.contains("/images") }.take(12) }
-        return Player(h ?: emptyMap(), c, userAgent.get(), System.currentTimeMillis(), anonymous.get(), seen)
+        return seen.player()
     }
 
     private const val VIEW_W = 1280
     private const val VIEW_H = 2000
-    private const val SIGN_IN_AGAIN = "sign-in page"
-    /** The mark of a [capture] problem that is the connection's (the rest is in the network's words). */
-    private const val NETWORK = "network:"
 
-    /**
-     * Mirrors the HTTP headers of the player's own GraphQL calls (CSRF triple, device and session
-     * ids), and the body headers of its skill API calls for the accounts still on it (issue #35), and
-     * meets the desktop player's browser checks so that it starts at all.
-     */
-    val HOOK = """
-        (function(){
-          if (window.__amzHdr) return; window.__amzHdr = 1;
-          // What the desktop player checks before it starts (taken from its own code, see the traffic
-          // capture): not Linux, no touch, FLAC in MP4 through MSE and Widevine, a window.chrome.
-          // Nothing is ever played here, so the codec answers are given.
-          try { Object.defineProperty(Navigator.prototype, 'platform', { get: function(){ return 'Win32'; }, configurable: true }); } catch(e){}
-          try { Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: function(){ return 0; }, configurable: true }); } catch(e){}
-          try {
-            var isType = MediaSource.isTypeSupported.bind(MediaSource);
-            MediaSource.isTypeSupported = function(t){ return /audio\/mp4/.test(String(t)) ? true : isType(t); };
-          } catch(e){}
-          try {
-            var realEme = navigator.requestMediaKeySystemAccess.bind(navigator);
-            var stub = function(ks, cfgs){
-              var cfg = (cfgs && cfgs[0]) || {};
-              return { keySystem: ks, getConfiguration: function(){ return cfg; },
-                createMediaKeys: function(){ return Promise.resolve({
-                  createSession: function(){ return { addEventListener: function(){}, removeEventListener: function(){}, generateRequest: function(){ return Promise.resolve(); }, update: function(){ return Promise.resolve(); }, close: function(){ return Promise.resolve(); }, closed: Promise.resolve() }; },
-                  setServerCertificate: function(){ return Promise.resolve(true); } }); } };
-            };
-            navigator.requestMediaKeySystemAccess = function(ks, cfgs){ return realEme(ks, cfgs).catch(function(){ return stub(ks, cfgs); }); };
-          } catch(e){}
-          try { if (!window.chrome) window.chrome = { runtime: {}, app: { isInstalled: false }, loadTimes: function(){ return {}; }, csi: function(){ return {}; } }; } catch(e){}
-          // A page in place of the player: said, so the error names it instead of a silent timeout.
-          var probe = function(){
-            try {
-              var t = String(document.body && document.body.innerText || '');
-              var m = t.match(/[^\n]*(Update Chrome|Aggiornare Chrome|no longer supported|non è più supportat|Get the app|Scarica l.app|Open the app|Apri l.app)[^\n]*/i);
-              if (m && AmzBridge.page) AmzBridge.page(m[0]);
-            } catch(e){}
-          };
-          setTimeout(probe, 8000); setTimeout(probe, 20000);
-          // The GraphQL endpoint the player has used since October 2026: its HTTP headers (CSRF triple,
-          // device and session ids) are what a request needs besides the cookies.
-          // Also an EU-side host for the "Rest of Europe" accounts served on music.amazon.com
-          // (gql-eu…, eu.gql…): whatever host carries "gql" under music.amazon.
-          var gqlHostOf = function(u){ try { var h = new URL(String(u||''), location.href).host; return /^[a-z0-9-]*gql[a-z0-9.-]*\.music\.amazon\./.test(h) ? h : null; } catch(e) { return null; } };
-          var isGql = function(u){ return gqlHostOf(u) != null; };
-          // The older skill API (issue #35): some "Rest of Europe" accounts' players call only
-          // <region>.web.skill.music.a2z.com/api/<method>, with the x-amzn-* headers inside the JSON
-          // body (a JSON string under "headers") next to the userHash. Host, method, those headers and
-          // the userHash go to the Bridge, with whether this page has called GraphQL too.
-          var skillOf = function(u){ try { var x = new URL(String(u||''), location.href); return /^(na|eu|fe)\.web\.skill\.music\.a2z\.com$/.test(x.host) && /^\/api\//.test(x.pathname) ? x : null; } catch(e) { return null; } };
-          var skill = function(x, b){
-            try {
-              if (!AmzBridge.skill) return;
-              var h = '', uh = '';
-              try {
-                var j = (typeof b === 'string') ? JSON.parse(b) : null;
-                if (j && j.headers != null) h = (typeof j.headers === 'string') ? j.headers : JSON.stringify(j.headers);
-                if (j && j.userHash != null) uh = String(j.userHash);
-              } catch(e){}
-              AmzBridge.skill(x.host, x.pathname.split('/').pop(), h, uh, navigator.userAgent, !!window.__amzSawGql);
-            } catch(e){}
-          };
-          var plain = function(h){
-            var out = {};
-            try {
-              if (!h) return out;
-              if (typeof h.forEach === 'function' && !(h instanceof Array)) h.forEach(function(v, k){ out[k] = String(v); });
-              else if (h instanceof Array) h.forEach(function(p){ out[p[0]] = String(p[1]); });
-              else Object.keys(h).forEach(function(k){ out[k] = String(h[k]); });
-            } catch(e){}
-            return out;
-          };
-          var grab = function(h, u){
-            try {
-              var gh = gqlHostOf(u); if (gh) { window.__amzGqlHost = gh; if (AmzBridge.gqlHost) AmzBridge.gqlHost(gh); }
-              var o = plain(h); if (o['csrf-token']) { window.__amzLast = o; AmzBridge.headers(JSON.stringify(o), navigator.userAgent, location.host); }
-            } catch(e){}
-          };
-          // A call Trackhop asks for, sent by the page itself with the headers the player last used.
-          window.__amzCall = function(id, body){
-            var done = function(st, t){ try { AmzBridge.result(id, st, String(t)); } catch(e){} };
-            try {
-              var h = {}, last = window.__amzLast || {};
-              Object.keys(last).forEach(function(k){ h[k] = last[k]; });
-              h['content-type'] = 'application/json';
-              h['accept'] = 'application/graphql-response+json, application/json';
-              if (h['x-amzn-trace-start']) h['x-amzn-trace-start'] = String(Date.now());
-              window.fetch('https://' + (window.__amzGqlHost || ('gql.' + location.host)) + '/', { method: 'POST', headers: h, body: body, credentials: 'include' })
-                .then(function(r){ return r.text().then(function(t){ done(r.status, t); }); })
-                .catch(function(e){ done(-1, e); });
-            } catch(e) { done(-1, e); }
-          };
-          // Where the player's other requests go (host and path only): if Amazon moves its API again,
-          // the error says where to, instead of "no calls".
-          var other = function(u){ try { if (!AmzBridge.other) return; var x = new URL(String(u), location.href); AmzBridge.other(x.host + x.pathname.split('/').slice(0, 3).join('/')); } catch(e){} };
-          var of = window.fetch;
-          if (of) window.fetch = function(input, init){
-            var url = (typeof input === 'string') ? input : (input && input.url) || '';
-            if (isGql(url)) { window.__amzSawGql = 1; grab((init && init.headers) || (input && input.headers), url); }
-            else { var sk = skillOf(url); if (sk) skill(sk, init && init.body); other(url); }
-            var p = of.apply(this, arguments);
-            // How Amazon answers the player's own calls: tells "the session is refused" from "our
-            // copy of the player's request is refused".
-            if (isGql(url) && AmzBridge.status) try {
-              var op = ''; try { op = JSON.parse(String((init && init.body) || '{}')).operationName || ''; } catch(e){}
-              p.then(function(r){ try { AmzBridge.status(op, r.status); } catch(e){} }, function(){});
-            } catch(e){}
-            return p;
-          };
-          var oo = XMLHttpRequest.prototype.open, os = XMLHttpRequest.prototype.send, osh = XMLHttpRequest.prototype.setRequestHeader;
-          XMLHttpRequest.prototype.setRequestHeader = function(k, v){ (this.__h = this.__h || []).push([k, v]); return osh.apply(this, arguments); };
-          XMLHttpRequest.prototype.open = function(m, u){ this.__u = u; return oo.apply(this, arguments); };
-          XMLHttpRequest.prototype.send = function(b){
-            if (isGql(this.__u)) { window.__amzSawGql = 1; grab(this.__h, this.__u); }
-            else { var sk = skillOf(this.__u); if (sk) skill(sk, b); other(this.__u); }
-            return os.apply(this, arguments);
-          };
-        })();
-    """.trimIndent()
-
-    /** The configuration object, retried while the single page application boots. */
-    val CONFIG = """
-        (function(){
-          if (window.__amzCfg) return; window.__amzCfg = 1;
-          var tries = 0;
-          var look = function(){
-            try {
-              var c = window.amznMusic && window.amznMusic.appConfig;
-              if (c) { AmzBridge.config(JSON.stringify(c), navigator.userAgent); return; }
-            } catch(e){}
-            if (++tries < 30) setTimeout(look, 1000);
-          };
-          look();
-        })();
-    """.trimIndent()
+    /** What runs in the player's page, shared with Desktop and Docker. */
+    val HOOK: String get() = AmazonScripts.HOOK
+    val CONFIG: String get() = AmazonScripts.CONFIG
 }

@@ -1,6 +1,9 @@
 package com.xlollx.songport.community
 
 import com.xlollx.songport.data.PrivateData
+import com.xlollx.songport.data.Redact
+import com.xlollx.songport.diy.DiyNames
+import com.xlollx.songport.diy.DiyServices
 import com.xlollx.songport.data.ReportNames
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
@@ -62,6 +65,10 @@ object ReportText {
     const val SINCE_MS = 24 * 3_600_000L
     const val MAX_LINES = 300
     const val MAX_LINE = 300
+    /** What is read of a line, which then is cut to [MAX_LINE]: a service can answer anything, and some of the rules take longer than a line's length. */
+    private const val MAX_READ = 4_000
+    /** Of the answers' bodies in a line, each one looked into. */
+    private const val MAX_BODIES = 20
     /** Of the plugin app's log: beside the text's own limit, so that Trackhop's lines always have their place. */
     const val MAX_ADD_ON_LINES = 80
     const val MAX_CHARS = 58_000
@@ -79,17 +86,21 @@ object ReportText {
         val names = if (choice.hideNames) ReportNames(env, source.people(), songs = false, own = false) else null
         val own = if (choice.hideNames) HiddenNames(env, private.people + source.people(), private.servers) else null
         val d = env.store.data
-        val ids = if (choice.hideNames) d.jobs.flatMap { listOfNotNull(it.source.playlistId, it.target.playlistId) }.filter { it.length >= 6 }.distinct() else emptyList()
+        // Of the syncs (a multi sync's are syncs), the shared playlists and the collections: whoever has the id of an unlisted one can open it.
+        val ids = if (choice.hideNames) (d.jobs.flatMap { listOfNotNull(it.source.playlistId, it.target.playlistId) } + d.groups.map { it.id } +
+            d.collections.flatMap { c -> listOfNotNull(c.id, c.list.id) + c.seen + c.on + c.known + c.todo.mapNotNull { it.playlist.playlistId } }).filter { it.length >= 6 }.distinct().sortedByDescending { it.length } else emptyList()
         // Whole blocks: some of the rules read more than one line, and a needle is looked for once.
         fun clean(said: List<String>): List<String> {
             if (said.isEmpty()) return said
-            val raw = said.map(HiddenNames::nfc)
+            val raw = said.map { HiddenNames.nfc(Redact.cut(it, MAX_READ)) }
             fun once(l: List<String>): List<String> {
                 // Names in what each line says: its time and its area are the log's own. Before the private data those that stand
                 // by themselves, after it the rest: a name inside an address would cut it in two, and nothing would know it.
                 fun named(one: String, first: Boolean): String = own?.let { val at = START.find(one)?.value?.length ?: 0; one.substring(0, at) + it.hide(one.substring(at), first) } ?: one
-                var t = l.joinToString("\n") { named(it, first = true) }
-                ids.forEach { t = t.replace(it, "[a playlist id]") }
+                // The plugins first: a sync called by a word of a plugin's name would cut it in two.
+                var t = l.joinToString("\n") { named(private.unplugged(it), first = true) }
+                ids.forEach { t = t.replace(it, ReportShapes.PLAYLIST_ID) }
+                if (choice.hideNames) t = ReportShapes.playlists(t)
                 val out = private.clean(names?.hide(t) ?: t).split('\n')
                 // A rule that joined two lines would shift every one after it: then each is cleaned by itself.
                 val clean = if (out.size == l.size) out else t.split('\n').map { one -> private.clean(names?.hide(one) ?: one).replace('\n', ' ') }
@@ -168,7 +179,7 @@ object ReportText {
     /** The areas of the log whose lines may be in a report, besides the services' ids. A new one is added here on purpose, or its lines stay out. */
     internal val TAGS = setOf(
         "engine", "shared", "sync", "syncs", "backup", "server", "radio", "concerts", "api", "setlists", "notify", "lyrics", "auth", "files", "automation", "alerts",
-        "unplayable", "releases", "records", "hopback", "dedupe", "web", "wanted-folder", "wanted", "services", "oauth", "link", "lidarr", "keepalive", "groups", "config",
+        "unplayable", "releases", "records", "hopback", "dedupe", "web", "wanted-folder", "wanted", "services", "oauth", "link", "lidarr", "diy", "keepalive", "groups", "config",
         "ai", "Plugins", "musicbrainz", "mbtags", "matches", "isrc", "history", "twins", "transfer", "tokens", "playlists", "mix", "copies", "compat", "updates", "update",
         "tools", "store", "storage", "scheduler", "schedule", "scan", "preview", "podcasts", "overlap", "net", "log", "lifetime", "exit", "diary", "covers", "crash", "desktop",
         // The services' names where the line does not carry the connector's own id.
@@ -176,7 +187,7 @@ object ReportText {
     )
     private val LINE = Regex("""^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[([^\]]{1,40})] .*""", RegexOption.DOT_MATCHES_ALL)
     /** The start of a log line: its time and its area. */
-    private val START = Regex("""^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[[^\]]{1,40}] """)
+    private val START = Regex("""^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[([^\]]{1,40})] """)
     /** The start of a run's line, up to its error. */
     private val RUN = Regex("""^  \d\d:\d\d (?:Sync \d+|A sync): \+\d+ -\d+, not found \d+ ERROR: """)
     private val AGAIN = Regex("""^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \(the line above came \d+ more times\)$""")
@@ -195,30 +206,34 @@ object ReportText {
 
     /** One line, its names and secrets already out: error bodies and addresses reduced, hidden characters made visible, cut. */
     internal fun line(s: String): String {
+        val at = START.find(s)
         val places = DASHED.replace(DISK.replace(FOLDER.replace(JOINED.replace(s, "[user]"), "[user]")) { it.groupValues[1] + "[disk]" }, "[host]")
-        return cut(visible(parameters(bodies(places))).replace(ADD_ON, "add-on").replace(WEB_ID, "_web"), MAX_LINE)
+        return cut(ReportShapes.noBridge(visible(parameters(ReportShapes.clean(bodies(places), at?.value?.length ?: 0, at?.groupValues?.get(1))))), MAX_LINE)
     }
 
     /** A folder with a person's name in it goes whole: an account called "mario" hid only half of `C:\Users\Mario Rossi\`. */
     private val FOLDER = Regex("""(?<=[\\/])[^\\/:"\n]*\[user][^\\/:"\n]*(?=[\\/])""")
 
     /** What is joined to a name that was hidden: "mario" hides only half of "mario.rossi". */
-    private val JOINED = Regex("""[\w.-]*\[user][\w-]*(?:\.[\w-]+)*""")
+    private val JOINED = Regex("""(?:(?<![\w.-])[\w.-]+)?\[user][\w-]*(?:\.[\w-]+)*+""")
 
     /** A disk's own name, after the person's in `/media/<user>/<disk>/`. */
     private val DISK = Regex("""(/media/\[user]/)[^/"\n]+(?=/)""")
 
-    /** An address of four numbers written with dashes, as Plex names the user's own server. */
-    private val DASHED = Regex("""(?<![\w-])\d{1,3}(?:-\d{1,3}){3}(?=\.)""")
+    /** An address of four numbers written with dashes, as Plex names the user's own server, or with underscores. */
+    private val DASHED = Regex("""(?<![\w-])\d{1,3}(?:-\d{1,3}){3}(?=\.)|(?<![\d_])\d{1,3}(?:_\d{1,3}){3}(?![\d_])""")
 
     private val JSON_START = Regex("""\{\s*\\*"|\[\s*\{|\{\s*\}""")
-    private val FIELD = Regex("""\\*"(error|message|code|status|reason)\\*"\s*:\s*(?:\\*"((?:[^"\\]|\\[^"])*)|(-?\d+|true|false|null))""")
-    private val NOT_JSON = Regex("""(\b(?:API|HTTP) \d{3}: )(?![\{\[(])(.+?)(?=( @ [\w.$]+:\d+( < [\w.$]+:\d+)*)?$)""")
-    private val WHERE = Regex(""" @ [\w.$]+:\d+( < [\w.$]+:\d+)*$""")
+    private val FIELD = Regex("""(?<!\\)\\*"(error|message|code|status|reason)\\*"\s*:\s*(?:\\*"((?:[^"\\]++|\\[^"])*+)|(-?\d+|true|false|null))""")
+    /** Before an answer's body: of the app's own errors, and of the plugin app's lines about a refusal. */
+    private val ANSWER = Regex("""\b(?:(?:API|HTTP) \d{3}|(body)): (?!empty(?:;|$)|\[\d+ characters)""")
+    private val WHERE = Regex(""" @ [\w.$]+:\d+(?: < [\w.$]+:\d+)*+$""")
 
     /** An answer's body in an error becomes its fields error, message, code, status and reason; one that is not JSON, its length. */
-    internal fun bodies(s: String): String {
-        val at = JSON_START.find(s) ?: return NOT_JSON.replace(s) { m -> m.groupValues[1] + "[${m.groupValues[2].length} characters]" }
+    internal fun bodies(said: String, most: Int = MAX_BODIES): String {
+        if (most == 0) return "[${said.length} characters]"
+        val s = texts(said)
+        val at = JSON_START.find(s) ?: return s
         val where = WHERE.find(s)?.takeIf { it.range.first > at.range.first }?.value.orEmpty()
         val body = s.substring(at.range.first, s.length - where.length)
         val end = end(body)
@@ -226,7 +241,20 @@ object ReportText {
             m.groupValues[1] + ": " + m.groupValues[3].ifEmpty { "\"" + cut(m.groupValues[2].trimEnd('\\'), 160) + "\"" }
         }
         val rest = body.substring(end)
-        return s.substring(0, at.range.first) + "{" + fields.ifEmpty { "$end characters" } + "}" + (if (rest.isEmpty()) "" else bodies(rest)) + where
+        return s.substring(0, at.range.first) + "{" + fields.ifEmpty { "$end characters" } + "}" + (if (rest.isEmpty()) "" else bodies(rest, most - 1)) + where
+    }
+
+    /** The first body in [s] that is a page or a text: its length. A page may hold JSON too, and goes whole; of a text before some JSON, only that text. */
+    private fun texts(s: String): String {
+        val m = ANSWER.find(s) ?: return s
+        val from = m.range.last + 1
+        val ours = m.groupValues[1].isNotEmpty()
+        if (from >= s.length || !ours && s[from] in "{[(") return s
+        val json = JSON_START.find(s, from)?.range?.first
+        if (json == from) return s
+        val stop = s.lastIndexOf("; sent: ").takeIf { ours && it >= from } ?: WHERE.find(s, from)?.range?.first ?: s.length
+        val to = if (s[from] == '<' || ours || json == null) stop else minOf(json, stop)
+        return if (to <= from) s else s.substring(0, from) + "[${to - from} characters]" + s.substring(to)
     }
 
     /** Where the JSON value that starts [s] ends; its whole length when it was cut short. */
@@ -260,12 +288,11 @@ object ReportText {
         "?" + (kept + if (kept.size < all.size) listOf("…") else emptyList()).joinToString("&")
     }) { m -> m.groupValues[1] + "#…" }
 
-    private val ADD_ON = Regex("""\b[Bb]ridge\b""")
     private val WEB_ID = Regex("""_bridge\b""")
     private const val PLUGIN = "plugin."
 
     /** A service's id as the report says it. One of a web plugin carries its author's name or a server's: only that it is one. */
-    private fun service(id: String): String = if (id.startsWith(PLUGIN) || Providers.all().none { it.id == id }) "web plugin" else WEB_ID.replace(id, "_web")
+    private fun service(id: String): String = DiyServices.numberOf(id)?.let(DiyNames::said) ?: if (id.startsWith(PLUGIN) || Providers.all().none { it.id == id }) "web plugin" else WEB_ID.replace(id, "_web")
 
     // ------------------------------------------------------------------ characters
 
@@ -354,6 +381,8 @@ object ReportText {
         Regex("""(?<![\w.])(\p{Lu}[\p{L}'’]+(?: \p{Lu}[\p{L}'’]+)+)(?![\w.:])"""),
         Regex("""(\S*@[\w.-]+\S*)"""),
         Regex("""(?<![\w-])(\+?\d(?:[ ]?\d){6,})(?![\w-])"""),
+        // A phone number in parts.
+        Regex("""(?<![\w.-])(\(?\d{2,4}\)?[ .-]\d{2,4}[ .-]\d{3,4})(?![\w-])"""),
     )
     private const val MAX_POINTS = 20
 

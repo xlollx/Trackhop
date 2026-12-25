@@ -32,6 +32,14 @@ class ReportNames(env: Env, people: Collection<String> = emptyList(), private va
         // Shared playlists and collections, with what a collection holds.
         if (own) d.groups.forEach { add(it.name, "[a playlist]") }
         if (own) d.collections.forEach { c -> add(c.list.name, "[a collection]") }
+        // The playlists the user keeps an eye on, others' too, and what changed in the user's own.
+        if (own) d.settings.watched.forEach { add(it.name, "[a playlist]") }
+        if (own) runCatching { com.xlollx.songport.sync.PlaylistNotices.entries(env) }.getOrDefault(emptyList()).forEach { e ->
+            add(e.name, "[a playlist]")
+            if (songs) (e.came + e.went + e.pairs.flatMap { listOf(it.was, it.now) }).forEach { t ->
+                add(t.title, "[track]"); t.artists.forEach { add(it, "[artist]") }; add(t.artistLine, "[artist]"); add(t.album, "[album]")
+            }
+        }
         people.forEach { p ->
             val n = p.trim().lowercase()
             if (n.length >= 2 && n !in services && n !in map) map[n] = "[user]"

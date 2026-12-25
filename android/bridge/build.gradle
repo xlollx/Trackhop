@@ -21,10 +21,15 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    // The player of the do-it-yourself connector's cases, one for the tests of the three modules with connectors.
+    sourceSets.test.java.srcDir '../core/src/test/diyfind/shared'
+
     testOptions {
         // The screens' own texts, for the tests that open one (AmazonSignInAgainTest).
         unitTests.includeAndroidResources = true
         unitTests.all { test ->
+            // The cases it plays are read from :core's folder: a changed one runs these tests again.
+            test.inputs.dir('../core/src/test/resources/diyfind/cases')
             // Robolectric downloads its Android jar on first use. Maven Central answers 429 to CI runners
             // at times (26/11: two Build runs failed before any test ran); Google's mirror of Central serves
             // the same files. Overridable with -Drobolectric.dependency.repo.url.

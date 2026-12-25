@@ -4,25 +4,28 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.filled.Close
@@ -328,11 +331,12 @@ internal fun ToolSegmented(options: List<String>, selected: Int, modifier: Modif
     val id = LocalToolIdentity.current
     val fill = if (quiet) id.container() else id.accent
     val onFill = if (quiet) id.tint() else id.onAccent
-    Row(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).selectableGroup()) {
+    // All as tall as the tallest: with one label on two lines, the chosen one's colour fills the pill all the same.
+    Row(modifier.height(IntrinsicSize.Min).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).selectableGroup()) {
         options.forEachIndexed { i, label ->
             val on = i == selected
             Box(
-                Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape)
+                Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).clip(CircleShape)
                     .selectable(selected = on, enabled = enabled, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { onSelect(i) })
                     .padding(4.dp).clip(CircleShape).background(if (on) fill else Color.Transparent).padding(horizontal = 10.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
@@ -463,6 +467,19 @@ internal fun TrackCover(t: com.xlollx.songport.model.Track, serviceId: String?, 
         ) else Icon(Icons.Filled.MusicNote, null, tint = Color.White.copy(alpha = 0.75f), modifier = Modifier.size(size * 0.42f))
         if (gone) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface.copy(alpha = if (b != null) 0.22f else 0.5f)))
     }
+}
+
+/** A playlist as its service shows it: its own picture, or [CoverMosaic] when it has none or it does not load. */
+@Composable
+internal fun PlaylistPicture(playlist: com.xlollx.songport.model.Playlist?, tracks: List<com.xlollx.songport.model.Track>, serviceId: String?, size: Dp, modifier: Modifier = Modifier, corner: Dp = 16.dp) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val url = playlist?.imageUrl?.takeIf { it.isNotBlank() && !com.xlollx.songport.providers.MusicProvider.isLibrary(playlist.id) }
+    var bmp by androidx.compose.runtime.remember(url) { androidx.compose.runtime.mutableStateOf<android.graphics.Bitmap?>(null) }
+    androidx.compose.runtime.LaunchedEffect(url) { if (url != null && discoverImagesOn(ctx)) bmp = Cards.bitmap(url, 400) }
+    val own = bmp ?: return CoverMosaic(tracks, serviceId, size, modifier, corner)
+    androidx.compose.foundation.Image(
+        own.asImageBitmap(), null, modifier.size(size).clip(RoundedCornerShape(corner)).clearAndSetSemantics {}, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+    )
 }
 
 /** A playlist as a picture: four covers of different albums in a square, or one when it has fewer. */

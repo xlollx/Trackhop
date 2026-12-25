@@ -66,6 +66,8 @@ data class Settings(
     val onboardingDone: Boolean = false,
     /** Cartella (URI ad albero del selettore di sistema) dove copiare i backup; vuoto = nessuna. */
     val backupFolder: String = "",
+    /** Desktop and Docker: the copies in [backupFolder] older than this many days are deleted ([OldBackups]); 0, the default, keeps them all. */
+    val backupKeepDays: Int = 0,
     /**
      * "Missing on my server" saved to a folder after every sync (sync/WantedFolder): the folder (the
      * system picker's tree URI on the phone, a path on the server); blank = off.
@@ -92,6 +94,12 @@ data class Settings(
      * service's playlists and library saved before a run that changes much of it. 0: no copies.
      */
     val destinationCopies: Int = com.xlollx.songport.sync.DestinationCopies.DEFAULT_KEEP,
+    /** How many days back the playlists' versions go (sync/PlaylistHistory, the time machine); 0: none are kept. */
+    val historyDays: Int = com.xlollx.songport.sync.PlaylistHistory.DEFAULT_DAYS,
+    /** The playlists by rules (sync/RuleList), the sources of syncs that keep themselves up to date. */
+    val ruleLists: List<com.xlollx.songport.sync.RuleList> = emptyList(),
+    /** The Telegram chats used for music (chat/MusicChats), each by its notification channel: no token, chat id or name. */
+    val musicChats: List<com.xlollx.songport.chat.MusicChat> = emptyList(),
     /** Ogni quanto copiare i backup nella cartella; MANUAL = solo a richiesta. */
     val backupSchedule: com.xlollx.songport.model.Schedule = com.xlollx.songport.model.Schedule.MANUAL,
     /** How imported M3U, PLS and text files read "A - B - C" names: a PlaylistFiles.NameLayout name (#49). */
@@ -100,6 +108,10 @@ data class Settings(
     val fileNamePatterns: List<String> = emptyList(),
     /** Once a week, look through the playlists for tracks the services no longer play, and say so; never change anything. */
     val unplayableCheck: Boolean = false,
+    /** Once a day, say what came and went in the playlists kept an eye on (sync/PlaylistNotices). */
+    val watchNotices: Boolean = true,
+    /** The playlists the user keeps an eye on (sync/WatchedPlaylists), theirs or somebody else's. */
+    val watched: List<com.xlollx.songport.sync.WatchedPlaylist> = emptyList(),
     /** Sync che ha fatto scattare la richiesta di contributo, finche' l'utente non risponde. */
     val supportPromptReport: String? = null,
     /** Richiesta di contributo gia' mostrata e chiusa: non torna piu'. */
@@ -230,6 +242,8 @@ data class Settings(
     val aiListAt: Long = 0,
     /** The warning that writing to Synology Audio Station is experimental, confirmed once in the sync editor. */
     val synologyWriteAck: Boolean = false,
+    /** A copy a month of the play counts of the personal servers, kept here (sync/PlayHistory). */
+    val playHistory: Boolean = true,
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */
@@ -352,6 +366,14 @@ data class StoreData(
     val scheduleOffered: Set<String> = emptySet(),
     /** The syncs a quota of the day stopped, by job id, and when each goes on by itself (sync/DailyResume). Stays on the device too. */
     val dailyResume: Map<String, com.xlollx.songport.sync.DailyResume.Plan> = emptyMap(),
+    /** The target songs each sync holds for the user's own files, by job id (sync/OwnFiles): never removed for a file gone. */
+    val ownFiles: Map<String, Set<String>> = emptyMap(),
+    /** The syncs that said, once, that they leave the user's own files out, by job id. */
+    val ownFilesTold: Set<String> = emptySet(),
+    /** Only in the file, never here: the removals of the syncs it holds as adding only, for a version before 2.6.0 ([com.xlollx.songport.sync.OwnFiles.forOlder]). Not written while there are none. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
     /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
     val serverKeys: Int = 0,
 ) {
@@ -373,11 +395,15 @@ data class WantedImport(
 
 /**
  * One entry of the "Missing on my server" list as this device remembers it: when it first showed up,
- * and whether the user ticked it (got it: hidden). Like [LastWrites] it stays on the device: a
- * configuration file leaves it out.
+ * and whether the user ticked it (got it: hidden). A backup carries the ticked ones ([ConfigBackup.Snapshot.got]).
  */
 @Serializable
-data class WantedMark(val firstSeen: Long, val got: Boolean = false)
+data class WantedMark(
+    val firstSeen: Long,
+    val got: Boolean = false,
+    /** For one a backup brought: kept until then though no run here has found its song missing yet; 0 for the others. */
+    val until: Long = 0,
+)
 
 /**
  * The common state of a two-way pair: the tracks both playlists held after the last complete run
@@ -410,6 +436,12 @@ data class PairState(
     val unseen: Map<String, Set<String>> = emptyMap(),
     /** Of a multi sync: the songs of [links] that the member's playlist counts and no longer lists. No state was written with any before 2.5.0. */
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
+    /**
+     * By side, the tracks of [links] that left its playlist because its service no longer has them
+     * ([com.xlollx.songport.sync.GoneSongs]): removed by nobody, also once the service has them again,
+     * until they are back in the playlist or the user lets them go. Each with whether a run has said it.
+     */
+    val lost: Map<String, Map<String, Boolean>> = emptyMap(),
 )
 
 /**
@@ -448,9 +480,11 @@ open class FileStore(val dir: File) {
     var readLenientlyCopy: File? = null
         private set
 
-    /** Why the last write of the state failed (a full disk, a folder that went away); null once one succeeds. */
-    @Volatile var writeError: String? = null
-        private set
+    private val _unsaved = MutableStateFlow<String?>(null)
+    /** Why the last write of the state failed (a full disk, a folder that went away), for whoever shows it; null once one succeeds. */
+    val unsaved: StateFlow<String?> get() = _unsaved
+    /** [unsaved] now. */
+    val writeError: String? get() = _unsaved.value
     private val writer = Executors.newSingleThreadScheduledExecutor()
     private var pendingWrite: java.util.concurrent.ScheduledFuture<*>? = null
     private val lock = Any()
@@ -535,7 +569,10 @@ open class FileStore(val dir: File) {
      * schedules and styles tidy, and the caches' keys per server of one's own (sync/ServerKeys).
      */
     private fun read(d: StoreData): StoreData =
-        Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(com.xlollx.songport.sync.ServerKeys.normalized(d)))))
+        Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(com.xlollx.songport.sync.ServerKeys.normalized(chosen(d))))))
+
+    private fun chosen(d: StoreData) =
+        if (d.ownFilesRemovals.isEmpty()) d else d.copy(jobs = com.xlollx.songport.sync.OwnFiles.asChosen(d.jobs, d.ownFilesRemovals), ownFilesRemovals = emptyMap())
 
     private fun load(): StoreData {
         if (!file.exists()) return read(StoreData())
@@ -641,10 +678,20 @@ open class FileStore(val dir: File) {
         }
     }
 
-    private fun writeNow() { write() }
+    private fun writeNow() { if (!write()) tryAgainLater() }
+
+    /** What could not be written is tried again by itself, also when nothing changes any more: the disk may have room by then. A write already waiting comes first. */
+    private fun tryAgainLater() {
+        synchronized(lock) {
+            if (writer.isShutdown || (pendingWrite?.getDelay(TimeUnit.MILLISECONDS) ?: 0) > 0) return
+            pendingWrite = writer.schedule({ writeNow() }, retryMs, TimeUnit.MILLISECONDS)
+        }
+    }
 
     /** Lets a test make the disk fail: what [commit] does then. */
-    internal var failWrites = false
+    @Volatile internal var failWrites = false
+    /** How long after a failed write the next try is; a test shortens it. */
+    internal var retryMs = RETRY_MS
     private val writeLock = Any()
 
     /**
@@ -660,13 +707,14 @@ open class FileStore(val dir: File) {
         // Whole or not at all (AtomicFiles): a write cut short leaves the last state saved in place.
         try {
             if (failWrites) throw java.io.IOException("write failed")
-            val text = json.encodeToString(snapshot)
+            val (jobs, removals) = com.xlollx.songport.sync.OwnFiles.forOlder(snapshot.jobs, snapshot.ownFiles)
+            val text = json.encodeToString(if (removals.isEmpty()) snapshot else snapshot.copy(jobs = jobs, ownFilesRemovals = removals))
             AtomicFiles.write(file, text)
-            writeError = null
+            _unsaved.value = null
             keepGoodCopy(text)
             true
         } catch (e: Exception) {
-            writeError = e.message ?: e.javaClass.simpleName
+            _unsaved.value = e.message ?: e.javaClass.simpleName
             false
         }
     }
@@ -912,6 +960,22 @@ open class FileStore(val dir: File) {
         }
     }
 
+    /** A match and a choice kept for a song under another key: [auto] as [StoreData.autoMatches] has it there. */
+    class TakenOver(val track: String?, val auto: String?, val decision: com.xlollx.songport.sync.ReviewDecision?)
+
+    /** Matches and choices of the same songs under other keys, now kept under these too, each what it was: the user's, or found by the engine. */
+    fun takeOver(entries: Map<String, TakenOver>, now: Long = System.currentTimeMillis()) = update { d ->
+        val matches = entries.mapNotNull { (k, e) -> e.track?.let { k to it } }.toMap()
+        val merged = d.matchCache + matches
+        val (cache, used) = leastUsedOut(merged, markedUsed(d.matchUsed, matches.keys, day(now)))
+        val autos = d.autoMatches - matches.keys + entries.mapNotNull { (k, e) -> e.auto?.takeIf { e.track != null }?.let { k to it } }
+        d.copy(
+            matchCache = cache, matchUsed = used, autoMatches = if (cache !== merged) autos.filterKeys { it in cache } else autos,
+            missCache = d.missCache - matches.keys,
+            reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(d.reviewDecisions + entries.mapNotNull { (k, e) -> e.decision?.let { k to it } }),
+        )
+    }
+
     /**
      * The [Matcher.REVISION] the engine found the match under [key] with, or null for one chosen by
      * the user, one saved before revisions were noted, or one changed by hand since.
@@ -1109,6 +1173,8 @@ open class FileStore(val dir: File) {
         /** How long a track a service said it holds, though unlisted, counts as present without asking again. */
         private const val PRESENT_TTL_MS = 30L * 24 * 3_600_000
         private const val WRITE_DELAY_MS = 500L
+        /** A state that could not be written is tried again after this long. */
+        private const val RETRY_MS = 30_000L
         /** The bound of the misses and of the other memories of tracks (not of the matches: [MAX_MATCHES]). */
         private const val MAX_CACHE = 20_000
         /**
@@ -1202,6 +1268,7 @@ open class FileStore(val dir: File) {
                 scheduleOffer = d.scheduleOffer?.takeIf { r -> d.reports.firstOrNull { it.id == r }?.jobId != id },
                 scheduleOffered = d.scheduleOffered - id,
                 dailyResume = d.dailyResume - id,
+                ownFiles = d.ownFiles - id, ownFilesTold = d.ownFilesTold - id,
             )
 
         /** [FileStore.pairState] in [d]. */

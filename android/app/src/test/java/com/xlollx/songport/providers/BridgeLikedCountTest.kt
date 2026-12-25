@@ -24,4 +24,12 @@ class BridgeLikedCountTest {
         assertFalse(c.whole(200))
         assertTrue(c.whole(250))
     }
+
+    @Test fun theOwnFilesComeAsSongsToLookFor() {
+        val f = BridgePlugin.ownFiles("""[{"uri":"spotify:local:Me:Demos:My+demo:180","before":4},{"uri":"spotify:track:x","title":"no"}]""").single()
+        assertEquals(4, f.before)
+        assertEquals("My demo", f.track.title)
+        assertEquals("Me", f.track.artistLine)
+        assertTrue("a Bridge from before says nothing of them", BridgePlugin.ownFiles(null).isEmpty())
+    }
 }

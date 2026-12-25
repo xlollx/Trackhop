@@ -127,6 +127,15 @@ class MalojaContractTest : ContractTest() {
         assertFalse(m.isConnected(env))
     }
 
+    /** Maloja has no password: one that is asked for is the proxy's, and its headers can be given. */
+    @Test fun aPasswordAskedForIsTheProxys() = runBlocking {
+        text("", 401, "text/plain")
+        try { m.login(env, "http://maloja.lan:42010", "", ""); fail() } catch (e: ProviderException) { assertEquals("error_proxy_refused(Maloja)", e.message) }
+        text("<!DOCTYPE html><title>Access denied</title>", 403, "text/html")
+        try { m.login(env, "http://maloja.lan:42010", "", ""); fail() } catch (e: ProviderException) { assertEquals("error_proxy_refused(Maloja)", e.message) }
+        assertTrue(m.offersExtraHeaders)
+    }
+
     @Test fun noServerThereSaysSo() = runBlocking {
         text("<html>nginx</html>", 502, "text/html"); text("<html>nginx</html>", 502, "text/html")
         try { m.login(env, "http://maloja.lan:42010", "", ""); fail() } catch (e: ProviderException) { assertEquals("error_maloja_not_found", e.message) }

@@ -28,10 +28,26 @@ class AddInOrderTest {
     }
 
     @Before fun noPause() { shrinkRereadMs = 0 }
-    @After fun pause() { shrinkRereadMs = 3_000 }
+    @After fun pause() { shrinkRereadMs = 3_000; com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
 
     private fun songs(n: IntRange) = n.map { Track("s$it", "Song $it", listOf("Band")) }
     private fun make(n: Int) = runBlocking { LibraryTools.createWith(ContractEnv(), service, "New", "", songs(1..n)) }
+
+    /** A service that says yes and leaves a song out: read back, it is named and the playlist can be continued; one that lists late is waited for. */
+    @Test fun aSongTakenAndNotListedIsNamed() {
+        take = { l -> inside += l.map { it.id }.filter { it != "s4" } }
+        val env = ContractEnv()
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(service)
+        val made = runBlocking { LibraryTools.createWith(env, service, "New", "", songs(1..5)) }
+        assertEquals(4, made.added)
+        assertEquals(1, made.failed.size)
+        assertTrue(made.failed.single(), "Song 4" in made.failed.single() && "tools_make_not_listed(mem)" in made.failed.single())
+        take = { l -> inside += l.map { it.id } }
+        val again = runBlocking { LibraryTools.continueHalfMade(env, LibraryTools.halfMade(env).single()) }
+        assertEquals(1, again.added)
+        assertEquals(listOf("s1", "s2", "s3", "s5", "s4"), inside)
+        assertTrue(LibraryTools.halfMade(env).isEmpty())
+    }
 
     @Test fun twoSongsRefusedAndTheOthersGoInOnce() {
         val no = mapOf("s7" to "not in your country", "s9" to "gone")
@@ -68,6 +84,28 @@ class AddInOrderTest {
         val limited = make(5)
         assertEquals(2, limited.added)
         assertEquals(2, limited.failed.size)
+    }
+
+    /** The answer lost and the playlist not to be read: nothing more is added, and what is missing stays on offer. */
+    @Test fun whatNobodyKnowsIsLeftForContinue() = runBlocking {
+        val env = ContractEnv()
+        var down = true
+        val lossy = object : MemoryService("lossy") {
+            override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { if (down) throw java.io.IOException("timeout"); super.addTracks(ctx, playlistId, tracks) }
+            override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = if (down) throw java.io.IOException("timeout") else super.tracks(ctx, playlistId)
+        }
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(lossy)
+        try {
+            val made = LibraryTools.createWith(env, lossy, "New", "", songs(1..120))
+            assertEquals(0 to 120, made.added to made.failed.size)
+            val entry = LibraryTools.halfMade(env).single()
+            assertTrue("still down: it stays on offer", runCatching { LibraryTools.continueHalfMade(env, entry) }.isFailure)
+            assertEquals(1, LibraryTools.halfMade(env).size)
+            down = false
+            assertEquals(120, LibraryTools.continueHalfMade(env, LibraryTools.halfMade(env).single()).added)
+            assertEquals(songs(1..120).map { it.id }, lossy.lists["New"]!!.map { it.id })
+            assertTrue(LibraryTools.halfMade(env).isEmpty())
+        } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
     }
 
     @Test fun aBlockRefusedWholeIsStillTriedSongBySongAndALimitStopsThatToo() {

@@ -43,13 +43,15 @@ import kotlin.math.roundToInt
  * - Google Takeout's YouTube watch history as JSON (header, title, subtitles, time): the YouTube
  *   Music entries only, which say no duration, so those count plays, not hours;
  * - Deezer's "my data" workbook (.xlsx): the sheet whose first row names a song title and an artist
- *   (read by its headers, [Xlsx]).
+ *   (read by its headers, [Xlsx]);
+ * - Apple Music's "Play Activity" (privacy.apple.com): a CSV in an archive inside the archive, the song, how long it
+ *   played and when; some of its versions name no artist.
  *
  * The file is read as a stream, one listen at a time ([read]); [Builder] adds them up into [Stats].
  */
 object ListeningExport {
     enum class Source(val label: String, val site: String) {
-        SPOTIFY("Spotify", "spotify.com"), YOUTUBE("YouTube Music", "music.youtube.com"), DEEZER("Deezer", "deezer.com"),
+        SPOTIFY("Spotify", "spotify.com"), YOUTUBE("YouTube Music", "music.youtube.com"), DEEZER("Deezer", "deezer.com"), APPLE("Apple Music", "music.apple.com"),
     }
 
     /** One listen: [at] epoch millis (0 not known), [ms] how long it played (0 where the export does not say). */
@@ -76,7 +78,7 @@ object ListeningExport {
         input.mark(4)
         val head = ByteArray(2).also { input.read(it) }
         input.reset()
-        if (!(head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte())) return readJson(input, each)
+        if (!(head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte())) return if (looksJson(input)) readJson(input, each) else readApple(input, each)
         var n = 0
         val workbook = HashMap<String, ByteArray>()
         val whole = ZipEnd(input)
@@ -89,6 +91,8 @@ object ListeningExport {
             when {
                 e.isDirectory -> {}
                 name.endsWith(".json") -> n += readJson(zip, each)
+                APPLE_FILE.containsMatchIn(name) -> n += readApple(zip, each)
+                APPLE_ZIP.containsMatchIn(name) && depth == 0 -> n += readAny(BufferedInputStream(unclosed(zip)), each, 1)
                 // A workbook inside the archive, or this archive is the workbook.
                 name.endsWith(".xlsx") && depth == 0 -> n += readAny(BufferedInputStream(ByteArrayInputStream(bytes(zip))), each, 1)
                 name == "xl/sharedstrings.xml" || (name.startsWith("xl/worksheets/") && name.endsWith(".xml")) -> workbook[name] = bytes(zip)
@@ -161,13 +165,70 @@ object ListeningExport {
         return out.toByteArray()
     }
 
+    /** The archive's stream goes on to the next file: whoever reads one must not close it. */
+    private fun unclosed(input: InputStream) = object : FilterInputStream(input) { override fun close() {} }
+
+    /** The first thing in [input], blanks and a BOM aside, opens a JSON list or object. */
+    private fun looksJson(input: BufferedInputStream): Boolean {
+        input.mark(64)
+        val head = ByteArray(32).let { b -> val n = input.read(b); String(b, 0, maxOf(n, 0), Charsets.UTF_8) }
+        input.reset()
+        return head.trimStart('\uFEFF', ' ', '\t', '\r', '\n').let { it.startsWith("[") || it.startsWith("{") }
+    }
+
+    // ---------------------------------------------------------------- CSV (Apple Music)
+
+    // The daily summary beside it ("Play History Daily Tracks") tells the same plays again: not read.
+    private val APPLE_FILE = Regex("""(?:^|/)[^/]*play activity[^/]*\.csv$""")
+    private val APPLE_ZIP = Regex("""(?:^|/)apple[ _]media[ _]services[^/]*\.zip$""")
+
+    /**
+     * Apple Music's "Play Activity", as the site's page reads it (docs/assets/tools/listening.js): the song in Song Name or
+     * Content Name, the artist where the export has one, and the instant the play began, ended or was received. Rows that
+     * are not the end of a play (its start, lyrics shown) and videos are passed over. Any other CSV gives none.
+     */
+    private fun readApple(input: InputStream, each: (Play) -> Unit): Int {
+        var n = 0
+        var cols: List<List<Int>>? = null
+        var other = false
+        CsvCodec.rows(java.io.InputStreamReader(unclosed(input), Charsets.UTF_8)) { row ->
+            val c = cols
+            when {
+                other -> {}
+                c == null -> {
+                    val names = row.map { h -> h.lowercase().filter { it in 'a'..'z' || it in '0'..'9' } }
+                    val found = APPLE_COLUMNS.map { list -> list.map { names.indexOf(it) }.filter { it >= 0 } }
+                    // A song, how long it played and when: without them it is another table.
+                    if ((0..2).any { found[it].isEmpty() }) other = true else cols = found
+                }
+                else -> {
+                    fun cell(i: Int) = c[i].firstNotNullOfOrNull { row.getOrNull(it)?.trim()?.takeIf { v -> v.isNotEmpty() } }.orEmpty()
+                    val title = cell(0)
+                    val ms = cell(1).toDoubleOrNull()?.toLong() ?: 0
+                    val at = runCatching { Instant.parse(cell(2)).toEpochMilli() }.getOrNull()
+                    val ended = cell(4).let { it.isEmpty() || it.equals("PLAY_END", ignoreCase = true) }
+                    if (title.isNotEmpty() && ms > 0 && at != null && ended && !cell(5).equals("VIDEO", ignoreCase = true)) {
+                        each(Play(at, ms, title, cell(3), cell(6), source = Source.APPLE)); n++
+                    }
+                }
+            }
+        }
+        return n
+    }
+
+    /** Song, length, instant, artist, kind of event, kind of media, album: the names each column has had, the best first. */
+    private val APPLE_COLUMNS = listOf(
+        listOf("songname", "contentname", "trackname"), listOf("playdurationmilliseconds"),
+        listOf("eventstarttimestamp", "eventendtimestamp", "eventreceivedtimestamp", "eventtimestamp"),
+        listOf("artistname", "containerartistname"), listOf("eventtype"), listOf("mediatype"), listOf("albumname", "containeralbumname"),
+    )
+
     // ---------------------------------------------------------------- JSON (Spotify, YouTube)
 
     /** A JSON array of objects, read one object at a time; anything else is not ours and gives none. */
     @OptIn(ExperimentalSerializationApi::class)
     private fun readJson(input: InputStream, each: (Play) -> Unit): Int {
-        // The archive's stream goes on to the next file: the JSON reader must not close it.
-        val open = object : FilterInputStream(input) { override fun close() {} }
+        val open = unclosed(input)
         var n = 0
         var first = true
         try {
@@ -330,7 +391,7 @@ object ListeningExport {
             val tk = ak + "|" + Matcher.normalizeTitle(p.title).ifEmpty { p.title.lowercase() }
             plays++; ms += p.ms; if (p.ms == 0L) untimed++
             sources += p.source
-            artists.getOrPut(ak) { A(p.artist) }.let { it.ms += p.ms; it.plays++ }
+            if (ak.isNotEmpty()) artists.getOrPut(ak) { A(p.artist) }.let { it.ms += p.ms; it.plays++ }
             tracks.getOrPut(tk) { T(p.title, p.artist, p.album, p.isrc) }.let { it.ms += p.ms; it.plays++ }
             if (p.at <= 0) return
             if (p.at < from) from = p.at
@@ -340,7 +401,7 @@ object ListeningExport {
             val y = years.getOrPut(t.year) { Y() }
             y.ms += p.ms; y.plays++
             y.tracks.getOrPut(tk) { LongArray(2) }.let { it[0] += p.ms; it[1]++ }
-            y.artists.getOrPut(ak) { LongArray(2) }.let { it[0] += p.ms; it[1]++ }
+            if (ak.isNotEmpty()) y.artists.getOrPut(ak) { LongArray(2) }.let { it[0] += p.ms; it[1]++ }
         }
 
         val count: Int get() = plays
@@ -364,7 +425,7 @@ object ListeningExport {
 
     /** The songs played most of all time, the most played first, as the tracks of a playlist. */
     fun topTracks(stats: Stats, max: Int = 100): List<Track> = stats.topTracks.take(max).map {
-        CsvCodec.withStableId(Track(id = "", title = it.title, artists = listOf(it.artist), album = it.album, isrc = it.isrc))
+        CsvCodec.withStableId(Track(id = "", title = it.title, artists = listOfNotNull(it.artist.takeIf(String::isNotBlank)), album = it.album, isrc = it.isrc))
     }
 
     // ---------------------------------------------------------------- kept
@@ -423,11 +484,11 @@ object ListeningExport {
     /** ListenBrainz takes 1000 listens a request at most; fewer keeps a request small. */
     const val BATCH = 500
 
-    /** A batch as ListenBrainz's "import" listens; a listen with no time cannot be sent and is left out. */
+    /** A batch as ListenBrainz's "import" listens; a listen with no time or no artist cannot be sent and is left out. */
     fun listenPayload(plays: List<Play>): String = buildJsonObject {
         put("listen_type", "import")
         put("payload", buildJsonArray {
-            for (p in plays) if (p.at > 0) add(buildJsonObject {
+            for (p in plays) if (p.at > 0 && p.artist.isNotBlank()) add(buildJsonObject {
                 put("listened_at", p.at / 1000)
                 putJsonObject("track_metadata") {
                     put("artist_name", p.artist); put("track_name", p.title)
@@ -449,7 +510,7 @@ object ListeningExport {
      * drops a listen it already has, so sending the same file twice adds nothing.
      */
     suspend fun submit(token: String, plays: List<Play>, progress: (Int, Int) -> Unit = { _, _ -> }): Int {
-        val real = plays.filter { it.at > 0 && (it.ms == 0L || it.ms >= MIN_MS) }
+        val real = plays.filter { it.at > 0 && it.artist.isNotBlank() && (it.ms == 0L || it.ms >= MIN_MS) }
         var sent = 0
         for (batch in real.chunked(BATCH)) {
             progress(sent, real.size)

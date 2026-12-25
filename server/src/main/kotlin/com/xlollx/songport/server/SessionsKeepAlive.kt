@@ -64,6 +64,8 @@ object SessionsKeepAlive {
             if (!runCatching { p.isConnected(env) }.getOrDefault(false)) continue
             if (!first) pause()
             first = false
+            // The browser that signed in was updated: from now on the session's calls say so too.
+            if (p is CookieConnector) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { EngineSessions.refreshIdentity(env, p.id) }
             val k = try { p.keepAlive(env) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { KeepAlive.failed(e) } ?: continue
             val line = when (k.state) {
                 KeepAlive.State.RENEWED -> { kv[told(p.id)] = ""; works(env, p.id); "renewed" }

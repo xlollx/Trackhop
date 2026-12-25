@@ -29,8 +29,8 @@ internal enum class ExportFormat(val label: String, val ext: String, val mime: S
     ;
 
     /** [link]: each track's page on its service (#150), for a service's playlist; File playlists have none. */
-    fun encode(name: String, tracks: List<Track>, link: (Track) -> String? = { null }): String = when (this) {
-        CSV -> CsvCodec.encode(tracks, link)
+    fun encode(name: String, tracks: List<Track>, link: (Track) -> String? = { null }, from: String? = null): String = when (this) {
+        CSV -> CsvCodec.encode(tracks, link, from)
         M3U -> PlaylistFiles.toM3u(tracks)
         XSPF -> PlaylistFiles.toXspf(name, tracks, link)
         JSPF -> PlaylistFiles.toJspf(name, tracks, link)
@@ -42,8 +42,8 @@ internal enum class ExportFormat(val label: String, val ext: String, val mime: S
     }
 
     /** [tracks] in this format; for OPML the feeds the shows lack are looked up first (Apple's directory, paced). */
-    fun render(env: com.xlollx.songport.platform.Env, name: String, tracks: List<Track>, link: (Track) -> String? = { null }): String =
-        if (this == OPML) runBlocking { encode(name, com.xlollx.songport.sync.Podcasts.withFeeds(env, tracks)) } else encode(name, tracks, link)
+    fun render(env: com.xlollx.songport.platform.Env, name: String, tracks: List<Track>, link: (Track) -> String? = { null }, from: String? = null): String =
+        if (this == OPML) runBlocking { encode(name, com.xlollx.songport.sync.Podcasts.withFeeds(env, tracks)) } else encode(name, tracks, link, from)
 
     companion object {
         /** The formats offered: OPML (podcasts) is 1.18's (Features). */
@@ -84,7 +84,7 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
     sb.append(
         """<p class="muted">Playlists saved inside Trackhop. A sync whose target is File writes its playlist here; a file uploaded here can be the source of a sync to any service.</p></div>
 <form method="post" action="/files" enctype="multipart/form-data" class="card"><label>Add a playlist file: CSV, M3U, PLS, XSPF, JSPF or JSON, WPL or ZPL, iTunes XML, rekordbox XML, OPML, or a text list of “Artist - Title”</label>
-<p class="muted">A file can be as big as it is: it is read a piece at a time. From a whole Apple Music/iTunes library (File › Library › Export Library) you then pick the playlists.</p>
+<p class="muted">A file can be as big as it is: it is read a piece at a time. From a whole Apple Music/iTunes library (File › Library › Export Library) you then pick the playlists.${if (NewPipeWeb.here) " " + h(env.text("newpipe_backups")) else ""}</p>
 <input type="file" name="file" required>
 <label>Names like “A - B - C” in M3U, PLS and text files</label><select name="names">${nameLayoutOptions()}</select>
 <p class="muted">Automatic reads them as Artist - Album - Title when most lines have three parts. A file already added is not changed: upload it again.</p>
@@ -158,9 +158,19 @@ internal fun Web.download(r: Web.Req, name: String) {
 }
 
 internal fun Web.attachment(r: Web.Req, fileName: String, text: String, mime: String) {
+    named(r, fileName)
+    send(r.ex, 200, text, mime)
+}
+
+/** The same with a text made on disk ([file], deleted once sent). */
+internal fun Web.attachment(r: Web.Req, fileName: String, file: java.io.File, mime: String) {
+    named(r, fileName)
+    sendFile(r.ex, file, "$mime; charset=utf-8")
+}
+
+private fun Web.named(r: Web.Req, fileName: String) {
     val ascii = fileName.replace(Regex("[^A-Za-z0-9._ ()-]"), "_")
     r.ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"$ascii\"; filename*=UTF-8''${q(fileName).replace("+", "%20")}")
-    send(r.ex, 200, text, mime)
 }
 
 /** The ticked files of the list: deleted, or downloaded together as a .zip in one format. */
@@ -288,9 +298,15 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "records" -> if (Features.v2) recordsPage(r) else notFound(r)
         "transfers" -> transfersPage(r)
         "copies" -> destinationCopiesPage(r, rest.drop(1))
+        "timemachine" -> timeMachinePage(r)
+        "rules" -> rulesPage(r, rest.drop(1))
+        "telegram" -> chatPage(r, rest.drop(1))
+        "where" -> songFinderPage(r)
         "scan" -> scanPage(r)
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)
+        "songs" -> songsInTextPage(r)
+        "newpipe" -> if (NewPipeWeb.here) newPipePage(r) else notFound(r)
         "roast" -> roastPage(r)
         "vanished" -> vanishedPage(r)
         "overlap" -> overlapPage(r)
@@ -335,13 +351,13 @@ private fun Web.exportTool(r: Web.Req) {
             return redirect(r.ex, "/connectors/csv?ok=${q("Saved ${playlist.name} into File as $id (${tracks.size} tracks).")}")
         }
         val format = ExportFormat.of(params["format"])
-        return attachment(r, "${playlist.name}.${format.ext}", format.render(env, playlist.name, tracks) { service.trackUrl(env, it.id) }, format.mime)
+        return attachment(r, "${playlist.name}.${format.ext}", format.render(env, playlist.name, tracks, { service.trackUrl(env, it.id) }, com.xlollx.songport.data.FileStore.family(service.id)), format.mime)
     }
     val opts = lists.getOrDefault(emptyList()).joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     val formats = ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${h(it.label)}</option>""" }
     body.append(
         """<form method="get" action="/tools/export" class="card"><input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist" required>$opts</select>
+<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find required>$opts</select>
 <label>Format</label><select name="format">$formats</select>
 <p><button>Download</button> <button class="secondary" name="to" value="file" formmethod="post">Save into File</button> <a class="button secondary" href="/tools/export">Back</a></p></form>""",
     )

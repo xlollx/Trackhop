@@ -30,6 +30,7 @@ class AtomicLong(v: Long = 0) {
     fun get(): Long = a.load()
     fun set(v: Long) = a.store(v)
     fun addAndGet(n: Long): Long = a.addAndFetch(n)
+    fun compareAndSet(from: Long, to: Long): Boolean = a.compareAndSet(from, to)
     fun incrementAndGet(): Long = a.addAndFetch(1)
 }
 class LongAdder { private val a = AtomicLong(); fun add(n: Long) { a.addAndGet(n) }; fun increment() = add(1); fun sum(): Long = a.get(); fun reset() = a.set(0); override fun toString() = sum().toString() }

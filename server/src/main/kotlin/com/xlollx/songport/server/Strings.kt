@@ -46,6 +46,9 @@ class Strings(
 
         /** Where the copied resources are on the classpath. */
         private const val ROOT = "/res"
+        /** The texts of the app's GitHub and F-Droid build that the server shows too: those whose names start with [OF_FULL]. */
+        private const val FULL = "/full/res"
+        private const val OF_FULL = "diy_"
         /** Where a connector's own module keeps its texts, the same way ([com.xlollx.songport.providers.ConnectorModule]). */
         private const val MODULES = "connector-texts"
 
@@ -54,14 +57,25 @@ class Strings(
          * folders are tried first ("values-pt-rBR"), then the language alone ("values-zh").
          */
         fun load(tag: String?): Strings {
-            val base = parse(Strings::class.java.getResourceAsStream("$ROOT/values/strings.xml") ?: return Strings(emptyMap()))
+            val base = folder("values") ?: return Strings(emptyMap())
             val locale = tag?.trim()?.replace('_', '-')?.takeIf { it.isNotEmpty() }?.let { Locale.forLanguageTag(it) } ?: Locale.ENGLISH
-            val overlay = folders(locale).firstNotNullOfOrNull { f ->
-                Strings::class.java.getResourceAsStream("$ROOT/$f/strings.xml")?.let { parse(it) }
-            }
+            val overlay = folders(locale).firstNotNullOfOrNull { folder(it) }
             val modules = modules("values") + (folders(locale).firstNotNullOfOrNull { f -> modules(f).takeIf { it.isNotEmpty() } } ?: emptyMap())
-            return if (overlay == null) Strings(modules + base.strings, base.arrays, base.plurals, locale)
-            else Strings(modules + base.strings + overlay.strings, base.arrays + overlay.arrays, base.plurals + overlay.plurals, locale)
+            val full = listOf(full("values")) + listOfNotNull(folders(locale).firstNotNullOfOrNull { f -> full(f).takeIf { it.strings.isNotEmpty() } })
+            val strings = full.fold(modules + base.strings) { all, s -> all + s.strings } + overlay?.strings.orEmpty()
+            return Strings(strings, base.arrays + overlay?.arrays.orEmpty(), full.fold(base.plurals) { all, s -> all + s.plurals } + overlay?.plurals.orEmpty(), locale)
+        }
+
+        private fun full(folder: String): Strings {
+            val s = parse(Strings::class.java.getResourceAsStream("$FULL/$folder/strings.xml") ?: return Strings(emptyMap()))
+            return Strings(s.strings.filterKeys { it.startsWith(OF_FULL) }, plurals = s.plurals.filterKeys { it.startsWith(OF_FULL) })
+        }
+
+        /** The texts of one language: the app's, and those of the tools its store builds do not have. */
+        private fun folder(name: String): Strings? {
+            val main = parse(Strings::class.java.getResourceAsStream("$ROOT/$name/strings.xml") ?: return null)
+            val more = Strings::class.java.getResourceAsStream("$ROOT/$name/newpipe.xml")?.let { parse(it) } ?: return main
+            return Strings(main.strings + more.strings, main.arrays, main.plurals)
         }
 
         /** The texts of every connector module on the class path, from its [folder]. */

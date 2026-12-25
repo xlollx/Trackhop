@@ -168,7 +168,12 @@ fun interface Interceptor {
     interface Chain { fun request(): Request; fun proceed(request: Request): Response; fun connection(): Connection? = null }
 }
 class CallTimeout internal constructor() { internal var ms = 0L; fun timeout(n: Long, u: TimeUnit): CallTimeout { ms = u.toMillis(n); return this } }
-interface Call { fun execute(): Response; fun request(): Request; fun timeout(): CallTimeout; fun cancel() }
+interface Call {
+    fun execute(): Response; fun request(): Request; fun timeout(): CallTimeout; fun cancel()
+    /** On a thread of its own. */
+    fun enqueue(answer: Callback) { java.lang.Thread({ val r = try { execute() } catch (e: java.io.IOException) { null.also { answer.onFailure(this, e) } }; if (r != null) answer.onResponse(this, r) }).start() }
+}
+interface Callback { fun onFailure(call: Call, e: java.io.IOException); fun onResponse(call: Call, response: Response) }
 
 /** How long each part of a call may take, in ms; 0: no limit. [read]: between one piece of the answer and the next. */
 class Limits(val connect: Long, val read: Long, val write: Long, val call: Long)

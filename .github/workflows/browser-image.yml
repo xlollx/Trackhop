@@ -1,0 +1,179 @@
+name: Browser image
+
+# ghcr.io/xlollx/trackhop:browser and :<version>-browser: the published server image of the last version,
+# unchanged, beside Debian's Chromium (server/Dockerfile, target `browser`; docs/desktop-webengine.md).
+# Made after every release, and again every week: a browser needs its security updates also in the weeks
+# when Trackhop has none. The plain image is never touched here. server.yml tries it on every branch.
+on:
+  workflow_run:
+    workflows: [ Server ]
+    types: [ completed ]
+    branches: [ main ]
+  schedule:
+    - cron: '23 3 * * 2'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Off - only build and try the image, on both platforms
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-image
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/xlollx/trackhop
+
+jobs:
+  version:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      todo: ${{ steps.version.outputs.todo }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Which version
+        # server/VERSION once it is out. Nothing to do for one from before the browser, and after a push
+        # that released nothing (the week's own run takes care of the updates).
+        id: version
+        run: |
+          version=$(tr -d '[:space:]' < server/VERSION)
+          todo=true
+          if ! docker pull -q "$IMAGE:$version"; then echo "::notice::$version is not out yet"; todo=false
+          elif ! docker run --rm --entrypoint test "$IMAGE:$version" -x /opt/songport/bin/trackhop-browser; then echo "::notice::$version has no browser program"; todo=false
+          elif [ "$GITHUB_EVENT_NAME" = workflow_run ] && docker buildx imagetools inspect "$IMAGE:$version-browser" > /dev/null 2>&1; then echo "::notice::$version-browser is out"; todo=false
+          fi
+          { echo "name=$version"; echo "todo=$todo"; } >> "$GITHUB_OUTPUT"
+
+  build:
+    # Each platform on a machine of its own kind: what is started and tried here is what goes out, by its
+    # digest and without a name until both are good.
+    needs: version
+    if: ${{ needs.version.outputs.todo == 'true' }}
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write   # the image on ghcr.io
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Image to try
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: server/Dockerfile
+          target: browser
+          platforms: linux/${{ matrix.arch }}
+          build-contexts: files=docker-image://${{ env.IMAGE }}:${{ needs.version.outputs.name }}
+          pull: true
+          no-cache: true
+          provenance: false
+          load: true
+          tags: trackhop:ci-browser
+
+      - name: It works, as one container and as two
+        run: scripts/try_browser_image.sh trackhop:ci-browser
+
+      - name: Login to GHCR
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: The image just tried, by its digest
+        # From the builder's cache: nothing is built again.
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: server/Dockerfile
+          target: browser
+          platforms: linux/${{ matrix.arch }}
+          build-contexts: files=docker-image://${{ env.IMAGE }}:${{ needs.version.outputs.name }}
+          provenance: false
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+
+      - name: Its digest for the next job
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest"; exit 1; }
+          mkdir -p digests && echo "$DIGEST" > "digests/${{ matrix.arch }}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        with:
+          name: digest-${{ matrix.arch }}
+          path: digests/${{ matrix.arch }}
+          retention-days: 1
+
+  publish:
+    needs: [ version, build ]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write   # the image on ghcr.io
+    env:
+      DOCKERHUB: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+      DOCKERHUB_REPOSITORY: ${{ vars.DOCKERHUB_REPOSITORY || 'xlollx/trackhop' }}
+      VERSION: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digest-*
+          merge-multiple: true
+          path: digests
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Login to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Both platforms under one name
+        run: |
+          images="$IMAGE"
+          if [ "$DOCKERHUB" = true ]; then images="$images docker.io/$DOCKERHUB_REPOSITORY"; fi
+          for image in $images; do
+            docker buildx imagetools create -t "$image:browser" -t "$image:$VERSION-browser" \
+              "$IMAGE@$(cat digests/amd64)" "$IMAGE@$(cat digests/arm64)"
+            for tag in browser "$VERSION-browser"; do
+              docker buildx imagetools inspect "$image:$tag" | tee inspect.txt
+              grep -q linux/amd64 inspect.txt && grep -q linux/arm64 inspect.txt || { echo "::error::$image:$tag does not have both platforms"; exit 1; }
+            done
+          done

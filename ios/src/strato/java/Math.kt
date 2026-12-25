@@ -10,10 +10,24 @@ class BigDecimal(private val v: Double) {
 class BigInteger private constructor(private val sign: Int, private val d: IntArray) : Comparable<BigInteger> {
     constructor(text: String) : this(read(text))
     constructor(sign: Int, bytes: ByteArray) : this(sign, IntArray((bytes.size + 3) / 4) { i -> var v = 0; for (k in 0..3) { val at = bytes.size - 1 - 4 * i - k; if (at >= 0) v = v or ((bytes[at].toInt() and 0xFF) shl (8 * k)) }; v }, 0)
+    /** Any number of that many bits, drawn. */
+    constructor(bits: Int, drawn: java.security.SecureRandom) : this(1, ByteArray((bits + 7) / 8).also { drawn.nextBytes(it); if (bits % 8 != 0) it[0] = (it[0].toInt() and ((1 shl (bits % 8)) - 1)).toByte() })
     private constructor(o: BigInteger) : this(o.sign, o.d)
     private constructor(sign: Int, digits: IntArray, unused: Int) : this(make(sign, digits))
 
     fun signum(): Int = sign
+    override fun toString(): String = toString(10)
+    fun toString(base: Int): String {
+        if (sign == 0) return "0"
+        val left = d.copyOf(); var top = left.size; val out = StringBuilder()
+        while (top > 0) {
+            var over = 0L
+            for (i in top - 1 downTo 0) { val v = (over shl 32) or (left[i].toLong() and 0xFFFFFFFFL); left[i] = (v / base).toInt(); over = v % base }
+            out.append(over.toInt().digitToChar(base))
+            while (top > 0 && left[top - 1] == 0) top--
+        }
+        return (if (sign < 0) "-" else "") + out.reverse().toString().trimStart('0').ifEmpty { "0" }
+    }
     fun negate(): BigInteger = BigInteger(-sign, d)
     fun add(o: BigInteger): BigInteger = when {
         sign == 0 -> o

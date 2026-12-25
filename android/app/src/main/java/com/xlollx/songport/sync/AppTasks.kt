@@ -36,6 +36,28 @@ object AppTasks {
         }
     }
 
+    /** "Read my library again and complete the playlists" ([LibraryRescan]): what each server answered, in words, and how many syncs started. */
+    val rescan = AppRun<String>()
+    /** The server being asked now, in words. */
+    val rescanning = MutableStateFlow("")
+
+    /** Asks the servers of the songs ticked as got, then runs the syncs that missed them: the classic ones together, each multi sync whole. */
+    fun rescan(ctx: Context, plan: LibraryRescan.Plan): Boolean {
+        val app = ctx.applicationContext
+        fun label(id: String) = com.xlollx.songport.providers.Providers.byId(id)?.label(app.env) ?: id
+        return rescan.start {
+            val done = LibraryRescan.run(app.env, plan.servers) { rescanning.value = app.getString(R.string.wanted_rescan_working, label(it)) }
+            val jobs = LibraryRescan.ready(app.env, plan)
+            val groups = com.xlollx.songport.shared.Nway.groups(app.env).associateBy { it.id }
+            val (multi, classic) = jobs.partition { groups.containsKey(com.xlollx.songport.shared.SharedGroups.sharedSide(it)) }
+            if (classic.isNotEmpty()) Scheduler.runTogether(app, classic.map { it.id })
+            val whole = multi.mapNotNull { com.xlollx.songport.shared.SharedGroups.sharedSide(it) }.distinct()
+            whole.forEach { g -> com.xlollx.songport.ui.NwayUi.run(app, groups.getValue(g)) }
+            val n = classic.size + whole.size
+            (done.map { it.text(app.env, label(it.server)) } + app.resources.getQuantityString(R.plurals.wanted_rescan_syncs, n, n)).joinToString(" ")
+        }
+    }
+
     /** An encrypted backup opened: what it holds, and the two questions asked before it comes in. */
     class Encrypted(
         val snapshot: ConfigBackup.Snapshot,
@@ -70,6 +92,7 @@ object AppTasks {
         Scheduler.applyArtistAlerts(app)
         Scheduler.applyUnplayable(app)
         Scheduler.applyKeepAlive(app)
+        Scheduler.applyPlayHistory(app)
     }
 
     /** What [resumePutBacks] put back at this start, for the card in Settings; null once read. */

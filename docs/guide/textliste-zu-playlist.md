@@ -56,7 +56,7 @@ Die App erledigt den letzten Schritt für dich. Teile den Text mit Trackhop oder
 Dienst senden* macht daraus eine Playlist bei einem Dienst, den du verbunden hast (Spotify, YouTube
 Music, Apple Music, TIDAL, Deezer und die anderen), wobei jeder Song so gesucht wird, wie ein Sync
 Songs sucht. Mehr zu Dateien und Listen in
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (auf Englisch).
+[Eine Playlist als CSV oder M3U exportieren](playlist-als-csv-exportieren#and-back-in).
 
 ## Du hast schon eine Datei?
 

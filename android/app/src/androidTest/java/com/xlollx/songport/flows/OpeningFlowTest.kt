@@ -88,4 +88,23 @@ class OpeningFlowTest : FlowTest() {
         waitFor("the lock") { !opening() }
         assertFalse(exists(job.name))
     }
+
+    /** Away for long enough (here: said so), the app is locked again on the way back, and its pages come back only with the unlock. */
+    @Test fun theLockIsOnAgainAfterATimeAway() {
+        store.updateSettings { it.copy(appLock = true) }
+        disk.countDown()
+        launch()
+        waitFor("the lock at the opening") { !opening() }
+        assertFalse(exists(job.name))
+        // Unlocked, as the phone's own page would do.
+        MainActivity.unlockedThisProcess = true
+        remade()
+        waitText(job.name)
+        // Left for a moment: still open.
+        homeAndBack()
+        waitText(job.name)
+        MainActivity.unlockedThisProcess = false
+        homeAndBack()
+        waitGone(job.name)
+    }
 }

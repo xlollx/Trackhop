@@ -10,7 +10,7 @@ questions:
   - q: "Faut-il Spotify Premium ?"
     a: "Pas dans l’application Android : celle de GitHub ou de F-Droid marche telle quelle avec un compte gratuit, celle de Google Play ou d’AppGallery en ajoutant l’application gratuite Trackhop Bridge. Desktop et Docker demandent ta propre clé développeur Spotify, que Spotify ne donne qu’aux comptes Premium."
   - q: "Mes « J’aime » de YouTube Music deviennent-ils des titres likés sur Spotify ?"
-    a: "Oui, les titres que tu aimes sur YouTube Music vont dans les Titres likés de Spotify. Les vidéos que tu as aimées sur YouTube et qui ne sont pas dans cette liste ne sont pas copiées."
+    a: "Oui, si Titres likés est à la fois la source et la cible : les titres que tu aimes sur YouTube Music vont dans les Titres likés de Spotify. Dans l’application Android, Transférer plusieurs playlists choisit cette cible tout seul, sauf si tu as déjà une sync pour eux vers Spotify : celle-là garde sa cible. Les vidéos que tu as aimées sur YouTube et qui ne sont pas dans cette liste ne sont pas copiées."
   - q: "Pourquoi certains titres ne sont-ils pas arrivés sur Spotify ?"
     a: "Le plus souvent parce que Spotify ne les a pas : un extrait de concert, une reprise, un remix ou une vidéo de fan n’existe souvent que sur YouTube. Trackhop les liste après le passage, avec des suggestions quand il en a. Si Spotify n’a qu’une autre version d’un titre, Trackhop peut ajouter celle-là. Les correspondances dont il n’est pas sûr sont dans Vérifier, pour que tu les contrôles."
 ---
@@ -46,14 +46,22 @@ suis**.
 2. **Connecte Spotify** de la même façon.
 3. Ouvre *Outils → Transférer plusieurs playlists*, avec YouTube Music d’un côté et Spotify de l’autre. Coche les playlists voulues et, en haut de la
    liste, *Titres likés*, *Albums enregistrés* et *Artistes suivis*.
-4. Lance le transfert. Les playlists sont copiées l’une après l’autre, chacune dans une nouvelle playlist Spotify du même nom. Si une playlist a déjà une sync entre les deux services, c’est elle qui sert, avec ses réglages. Les likes, les albums et les
-   artistes vont à leur place dans ta bibliothèque Spotify.
-5. Ouvre **Vérifier** : tu y trouves, avec des suggestions, les titres que Spotify n’a pas et ceux dont Trackhop n’était pas sûr. Ton choix est retenu.
+4. Lance le transfert. Les playlists sont copiées l’une après l’autre, chacune dans une nouvelle playlist
+   Spotify du même nom. Les likes, les albums et les artistes vont à leur place dans ta bibliothèque Spotify. Ce
+   qui a déjà une sync vers Spotify se sert de celle-là, avec ses réglages et sa cible : si tes likes vont déjà
+   dans une playlist ordinaire, ils continuent d’y aller.
+5. Ouvre la **vérification** (touche l’état sur la carte de la sync, par exemple *Introuvables : 3*, ou le lien
+   *Review* sur Desktop et Docker). Tu y trouves, avec des suggestions, les titres que Spotify n’a pas et ceux
+   dont Trackhop n’était pas sûr. Ton choix est retenu.
 
-*Transférer plusieurs playlists* se trouve dans l’application Android. Sur Desktop et Docker, qui sont en anglais, ouvre YouTube Music dans *Playlists*,
-coche les playlists, choisis Spotify dans *Copy the ticked playlists to* et clique sur *Copy* ; les titres likés, les albums et les artistes demandent une sync chacun. Pour une seule playlist, crée aussi une
-sync : *Nouvelle sync*, YouTube Music comme source, Spotify comme cible, et
-une nouvelle playlist. L’**aperçu** montre ce qui sera ajouté avant que quoi que ce soit ne soit écrit.
+*Transférer plusieurs playlists* se trouve dans l’application Android. Sur Desktop et Docker, qui sont en
+anglais, ouvre YouTube Music dans *Playlists*, coche les playlists, choisis Spotify dans *Copy the ticked
+playlists to*, coche *Keep them in sync (daily)* si tu veux qu’elle continue, puis clique sur *Copy* : la copie
+démarre tout de suite, sans aperçu. Là, les titres likés, les albums et les artistes demandent une sync chacun :
+dans *New sync*, choisis la même entrée des deux côtés (*Liked songs*, *Saved albums* ou *Followed artists*),
+car le formulaire propose une nouvelle playlist. Pour une seule playlist, crée aussi une sync : *Nouvelle sync*
+(*New sync* sur Desktop et Docker), YouTube Music comme source, Spotify comme cible, et une nouvelle playlist.
+L’**aperçu** montre ce qui sera ajouté avant que quoi que ce soit ne soit écrit.
 
 Si quelqu’un t’a envoyé le lien d’une playlist YouTube, pas besoin de l’enregistrer d’abord : voir [YouTube to Spotify](youtube-to-spotify) (en anglais).
 

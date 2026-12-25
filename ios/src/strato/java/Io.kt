@@ -54,13 +54,14 @@ abstract class InputStream : AutoCloseable {
     open fun skip(n: Long): Long { val b = ByteArray(minOf(n, 8192L).toInt().coerceAtLeast(1)); return read(b, 0, b.size).coerceAtLeast(0).toLong() }
     open fun available(): Int = 0
     fun readAllBytes(): ByteArray = readBytes()
+    fun transferTo(out: OutputStream): Long = copyTo(out)
     fun readNBytes(most: Int): ByteArray { val o = ByteArrayOutputStream(); val b = ByteArray(8192); while (o.size() < most) { val n = read(b, 0, minOf(b.size, most - o.size())); if (n < 0) break; o.write(b, 0, n) }; return o.toByteArray() }
     fun buffered(size: Int = 8192): InputStream = this
     fun bufferedReader(charset: Charset = Charsets.UTF_8): BufferedReader = reader(charset).buffered()
     fun reader(charset: Charset = Charsets.UTF_8): Reader = InputStreamReader(this, charset)
     fun readBytes(): ByteArray = ByteArrayOutputStream().also { copyTo(it) }.toByteArray()
-    fun copyTo(out: OutputStream): Long {
-        val buf = ByteArray(8192); var all = 0L
+    fun copyTo(out: OutputStream, bufferSize: Int = 8192): Long {
+        val buf = ByteArray(bufferSize); var all = 0L
         while (true) { val n = read(buf); if (n < 0) return all; out.write(buf, 0, n); all += n }
     }
 }
@@ -71,8 +72,22 @@ open class FilterInputStream(protected val input: InputStream) : InputStream() {
     override fun skip(n: Long): Long = input.skip(n)
     override fun close() = input.close()
 }
+open class FilterOutputStream(protected val out: OutputStream) : OutputStream() {
+    override fun write(b: Int) = out.write(b)
+    override fun flush() = out.flush()
+    override fun close() { try { flush() } finally { out.close() } }
+}
+/** One after the other. */
+class SequenceInputStream(first: InputStream, private val second: InputStream) : InputStream() {
+    private var now: InputStream? = first
+    private var last = false
+    private fun next() { now?.close(); if (last) now = null else { now = second; last = true } }
+    override fun read(): Int { while (true) { val b = (now ?: return -1).read(); if (b >= 0) return b; next() } }
+    override fun read(into: ByteArray, at: Int, length: Int): Int { if (length == 0) return 0; while (true) { val n = (now ?: return -1).read(into, at, length); if (n >= 0) return n; next() } }
+    override fun close() { while (now != null) next() }
+}
 interface Serializable
-class BufferedOutputStream(private val out: OutputStream, size: Int = 8192) : OutputStream() {
+open class BufferedOutputStream(private val out: OutputStream, size: Int = 8192) : OutputStream() {
     private val held = ByteArray(size); private var n = 0
     private fun push() { if (n > 0) { out.write(held, 0, n); n = 0 } }
     override fun write(b: Int) { if (n == held.size) push(); held[n++] = b.toByte() }
@@ -111,6 +126,7 @@ class BufferedInputStream(private val input: InputStream, size: Int = 8192) : In
 }
 
 abstract class OutputStream : AutoCloseable {
+    companion object { fun nullOutputStream(): OutputStream = object : OutputStream() { override fun write(b: Int) = Unit; override fun write(bytes: ByteArray, at: Int, length: Int) = Unit } }
     abstract fun write(b: Int)
     open fun write(bytes: ByteArray) = write(bytes, 0, bytes.size)
     open fun write(bytes: ByteArray, at: Int, length: Int) { for (i in at until at + length) write(bytes[i].toInt()) }
@@ -173,10 +189,31 @@ abstract class Reader : AutoCloseable {
     fun readText(): String = buildString { val b = CharArray(8192); while (true) { val n = read(b); if (n < 0) break; append(b.concatToString(0, n)) } }
 }
 
-/** The text of a stream, decoded when it is first asked for. */
-class InputStreamReader(private val input: InputStream, private val charset: Charset = Charsets.UTF_8) : Reader() {
-    private val whole by lazy { StringReader(charset.decode(input.readBytes())) }
-    override fun read(into: CharArray, at: Int, length: Int): Int = whole.read(into, at, length)
+/** The text of a stream, decoded as it is asked for. */
+class InputStreamReader(private val input: InputStream, charset: Charset = Charsets.UTF_8) : Reader() {
+    private val decoder = charset.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPLACE)
+    private val raw = java.nio.ByteBuffer.allocate(8192).limit(0)
+    private val held = CharArray(8192); private var from = 0; private var to = 0
+    private var ended = false
+    private fun more(): Boolean {
+        while (from == to) {
+            if (ended && !raw.hasRemaining()) return false
+            if (!ended) {
+                raw.compact()
+                val n = input.read(raw.array(), raw.position(), raw.remaining())
+                if (n < 0) ended = true else raw.position(raw.position() + n)
+                raw.flip()
+            }
+            val out = java.nio.CharBuffer.wrap(held, 0, held.size)
+            decoder.decode(raw, out, ended); from = 0; to = out.position()
+        }
+        return true
+    }
+    override fun read(into: CharArray, at: Int, length: Int): Int {
+        if (length == 0) return 0
+        if (!more()) return -1
+        val n = minOf(length, to - from); held.copyInto(into, at, from, from + n); from += n; return n
+    }
     override fun close() = input.close()
 }
 class BufferedReader(private val from: Reader, size: Int = 8192) : Reader() {
@@ -281,6 +318,7 @@ class File(path: String) : Comparable<File> {
     fun resolve(child: String): File = if (child.startsWith("/")) File(child) else File(this, child)
     fun walkBottomUp(): Sequence<File> = sequence { if (isDirectory) listFiles()?.forEach { yieldAll(it.walkBottomUp()) }; yield(this@File) }
     fun copyRecursively(to: File, overwrite: Boolean = false): Boolean { if (isDirectory) { to.mkdirs(); listFiles().orEmpty().forEach { it.copyRecursively(File(to, it.name), overwrite) } } else copyTo(to, overwrite); return true }
+    fun reader(charset: Charset = Charsets.UTF_8): Reader = inputStream().reader(charset)
     fun bufferedReader(charset: Charset = Charsets.UTF_8): BufferedReader = inputStream().bufferedReader(charset)
     fun bufferedWriter(charset: Charset = Charsets.UTF_8): Writer = outputStream().bufferedWriter(charset)
     inline fun <T> useLines(charset: Charset = Charsets.UTF_8, block: (Sequence<String>) -> T): T = bufferedReader(charset).useLines(block)

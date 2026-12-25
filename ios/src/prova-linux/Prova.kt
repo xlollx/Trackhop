@@ -9,6 +9,7 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.toKString
 
+internal fun device(): Triple<String, String, String> = Triple("iOS", "0 (tried on Linux)", "x64")
 internal fun phoneLocale(): java.util.Locale = java.util.Locale.US
 internal fun changedAt(path: String): Long = memScoped {
     val s = alloc<platform.posix.stat>()

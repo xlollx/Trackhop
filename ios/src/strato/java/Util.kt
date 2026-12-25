@@ -19,8 +19,42 @@ object Base64 {
     class Encoder(private val b: kotlin.io.encoding.Base64) {
         fun encodeToString(bytes: ByteArray): String = b.encode(bytes)
         fun withoutPadding(): Encoder = Encoder(b.withPadding(kotlin.io.encoding.Base64.PaddingOption.ABSENT))
+        /** Three bytes make four letters: what is over waits for the next piece, or for the end. */
+        fun wrap(out: java.io.OutputStream): java.io.OutputStream = object : java.io.OutputStream() {
+            private val held = ByteArray(3 * 4096); private var n = 0; private var open = true
+            private fun push() { if (n > 0) { out.write(b.encode(held, 0, n).encodeToByteArray()); n = 0 } }
+            override fun write(b: Int) { held[n++] = b.toByte(); if (n == held.size) push() }
+            override fun write(bytes: ByteArray, at: Int, length: Int) { var i = at; while (i < at + length) { val k = minOf(at + length - i, held.size - n); bytes.copyInto(held, n, i, i + k); n += k; i += k; if (n == held.size) push() } }
+            override fun flush() = out.flush()
+            override fun close() { if (open) { open = false; push(); out.close() } }
+        }
     }
-    class Decoder(private val b: kotlin.io.encoding.Base64) { fun decode(text: String): ByteArray = b.decode(text) }
+    class Decoder(private val b: kotlin.io.encoding.Base64) {
+        fun decode(text: String): ByteArray = b.decode(text)
+        /** A letter at a time from [input], no further than the padding, as Java's: what comes after it is still there to read. */
+        fun wrap(input: java.io.InputStream): java.io.InputStream = object : java.io.InputStream() {
+            private var bits = 0; private var letters = 0; private val made = ByteArray(3); private var at = 0; private var to = 0; private var ended = false
+            private fun give(n: Int) { val v = bits shl (6 * (4 - letters)); for (i in 0 until n) made[i] = (v shr (16 - 8 * i)).toByte(); at = 0; to = n; bits = 0; letters = 0 }
+            private fun more(): Boolean {
+                while (at == to) {
+                    if (ended) return false
+                    val c = input.read()
+                    if (c < 0 || c == '='.code) {
+                        ended = true
+                        if (letters == 1 || c >= 0 && (letters == 0 || letters == 2 && input.read() != '='.code)) throw java.io.IOException("Illegal base64 ending sequence: $letters")
+                        give((letters - 1).coerceAtLeast(0)); continue
+                    }
+                    val v = LETTERS.indexOf(c.toChar()); if (v < 0) throw java.io.IOException("Illegal base64 character ${c.toString(16)}")
+                    bits = (bits shl 6) or v; if (++letters == 4) give(3)
+                }
+                return true
+            }
+            override fun read(): Int = if (more()) made[at++].toInt() and 0xFF else -1
+            override fun read(into: ByteArray, at: Int, length: Int): Int { var n = 0; while (n < length && more()) into[at + n++] = made[this.at++]; return if (n == 0 && length > 0) -1 else n }
+            override fun close() = input.close()
+        }
+    }
+    private const val LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
     private val opt = kotlin.io.encoding.Base64.PaddingOption.PRESENT_OPTIONAL
     fun getEncoder() = Encoder(kotlin.io.encoding.Base64.Default)
     fun getUrlEncoder() = Encoder(kotlin.io.encoding.Base64.UrlSafe)
@@ -31,6 +65,7 @@ object Base64 {
     fun getUrlDecoder() = Decoder(kotlin.io.encoding.Base64.UrlSafe.withPadding(opt))
 }
 
+class TimeZone private constructor(val id: String) { companion object { fun getDefault() = TimeZone(java.time.ZoneId.systemDefault().id) } }
 class Date(val time: Long = java.lang.System.currentTimeMillis())
 class Random(seed: Long = java.lang.System.nanoTime()) {
     // Java's own numbers for the same seed: what is drawn from one (Hopback's cards) is the same on every device.
@@ -48,16 +83,16 @@ class Random(seed: Long = java.lang.System.nanoTime()) {
     fun nextBytes(b: ByteArray) { var i = 0; while (i < b.size) { var r = nextInt(); repeat(4) { if (i < b.size) { b[i++] = r.toByte(); r = r shr 8 } } } }
 }
 
-class Locale(val language: String, val country: String = "") {
+class Locale(val language: String, val country: String = "", val script: String = "") {
     val displayCountry: String get() = getDisplayCountry(getDefault())
     val isO3Country: String get() = com.xlollx.songport.ios.threeLetters(country)
     fun getDisplayCountry(inLanguage: Locale): String = com.xlollx.songport.ios.countryName(country, inLanguage.toLanguageTag())
     fun getDisplayLanguage(inLanguage: Locale): String = com.xlollx.songport.ios.languageName(language, inLanguage.toLanguageTag())
     val displayLanguage: String get() = getDisplayLanguage(getDefault())
     fun getDisplayName(inLanguage: Locale): String = getDisplayLanguage(inLanguage) + if (country.isEmpty()) "" else " (${getDisplayCountry(inLanguage)})"
-    override fun equals(other: Any?): Boolean = other is Locale && other.language == language && other.country == country
+    override fun equals(other: Any?): Boolean = other is Locale && other.language == language && other.country == country && other.script == script
     override fun hashCode(): Int = language.hashCode() * 31 + country.hashCode()
-    fun toLanguageTag(): String = if (language.isEmpty()) "und" else if (country.isEmpty()) language else "$language-$country"
+    fun toLanguageTag(): String = listOf(language.ifEmpty { "und" }, script, country).filter { it.isNotEmpty() }.joinToString("-")
     override fun toString(): String = if (country.isEmpty()) language else "${language}_$country"
     companion object {
         val ROOT = Locale("")
@@ -66,7 +101,11 @@ class Locale(val language: String, val country: String = "") {
         @kotlin.concurrent.Volatile private var set: Locale? = null
         fun getDefault(): Locale = set ?: com.xlollx.songport.ios.phoneLocale()
         fun setDefault(to: Locale) { set = to }
-        fun forLanguageTag(tag: String): Locale = Locale(tag.substringBefore('-'), tag.substringAfter('-', ""))
+        /** "zh-Hant-TW": the writing has four letters, the country two (or three figures). */
+        fun forLanguageTag(tag: String): Locale = tag.split('-', '_').let { p ->
+            Locale(p[0].lowercase().let { if (it == "und") "" else it }, p.drop(1).firstOrNull { it.length == 2 || it.length == 3 && it.all(Char::isDigit) }.orEmpty().uppercase(),
+                p.getOrNull(1)?.takeIf { it.length == 4 && it.all(Char::isLetter) }?.lowercase()?.replaceFirstChar { it.uppercase() }.orEmpty())
+        }
         fun getAvailableLocales(): Array<Locale> = com.xlollx.songport.ios.languages().map { forLanguageTag(it) }.toTypedArray()
         fun getISOCountries(): Array<String> = com.xlollx.songport.ios.countries().toTypedArray()
     }
@@ -81,6 +120,23 @@ class Calendar private constructor() {
 }
 
 private fun Any.identityHash(): Int = this.identityHashCode()
+
+object AbstractMap { class SimpleImmutableEntry<K, V>(override val key: K, override val value: V) : Map.Entry<K, V> }
+
+/** In order, and each once. For the few hundred that the engine puts in one. */
+class TreeSet<T : Comparable<T>> : AbstractMutableSet<T>() {
+    private val all = ArrayList<T>()
+    override val size: Int get() = all.size
+    override fun contains(element: T): Boolean = all.binarySearch(element) >= 0
+    override fun add(element: T): Boolean { val i = all.binarySearch(element); if (i >= 0) return false; all.add(-i - 1, element); return true }
+    override fun iterator(): MutableIterator<T> = all.iterator()
+}
+
+class BitSet {
+    private var words = LongArray(4)
+    fun set(n: Int) { if (n / 64 >= words.size) words = words.copyOf(maxOf(words.size * 2, n / 64 + 1)); words[n / 64] = words[n / 64] or (1L shl (n % 64)) }
+    fun get(n: Int): Boolean = n / 64 < words.size && words[n / 64] ushr (n % 64) and 1L != 0L
+}
 
 /** Keys compared by being the same object, not by their content. */
 class IdentityHashMap<K : Any, V>(size: Int = 16) : AbstractMutableMap<K, V>() {
@@ -127,6 +183,7 @@ open class LinkedHashMap<K, V>(size: Int = 16, load: Float = 0.75f, private val 
     protected open fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean = false
     /** Java has one of these two; Kotlin lets who writes it for Java say either. */
     protected open fun removeEldestEntry(eldest: Map.Entry<K, V>?): Boolean = false
+    protected open fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>): Boolean = false
     override val size: Int get() = map.size
     override fun containsKey(key: K): Boolean = map.containsKey(key)
     override fun get(key: K): V? {
@@ -138,7 +195,7 @@ open class LinkedHashMap<K, V>(size: Int = 16, load: Float = 0.75f, private val 
         val new = !map.containsKey(key)
         val old = if (byUse) map.remove(key) else null
         val was = map.put(key, value) ?: old
-        if (new) { val eldest = map.entries.first(); if (removeEldestEntry(eldest) || removeEldestEntry(eldest as Map.Entry<K, V>)) map.remove(eldest.key) }
+        if (new) { val eldest = map.entries.first(); if (removeEldestEntry(eldest) || removeEldestEntry(eldest as MutableMap.MutableEntry<K, V>?) || removeEldestEntry(eldest as Map.Entry<K, V>?)) map.remove(eldest.key) }
         return was
     }
     override fun remove(key: K): V? = map.remove(key)
@@ -149,6 +206,8 @@ open class LinkedHashMap<K, V>(size: Int = 16, load: Float = 0.75f, private val 
 interface SortedMap<K, V> : MutableMap<K, V>
 
 /** Kept in order at each write: small maps only, as the engine's are. */
+/** In the keys' own order. */
+fun <K : Comparable<K>, V> TreeMap(from: Map<K, V>): TreeMap<K, V> = TreeMap<K, V>(naturalOrder<K>()).also { it.putAll(from) }
 class TreeMap<K, V>(private val order: Comparator<in K>) : AbstractMutableMap<K, V>(), SortedMap<K, V> {
     private val keysInOrder = ArrayList<K>()
     private val vals = ArrayList<V>()

@@ -287,7 +287,11 @@ internal fun WrappedPage(
     val labels = remember(libraries) { Wrapped.chipLabels(libraries.map(::connector)) }
     val selection = hopbackSelection(data.settings, listeners.map { it.first }, libraries.map { it.id })
     val source = selection.source
-    val period = source?.let { Listening.period(it, Listening.Period.of(data.settings.wrappedPeriod)) }
+    // Opened, perhaps at home where the server answers: a copy of its counts, when one is due.
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { com.xlollx.songport.sync.Scheduler.playHistoryNow(ctx.applicationContext) } } }
+    val periods = periodsOffered(listeners)
+    fun told(s: Listening.Source, wanted: Listening.Period?) = Listening.period(s, wanted, periods[s] ?: s.periods)
+    val period = source?.let { told(it, Listening.Period.of(data.settings.wrappedPeriod)) }
     // A new sign-in (to give Spotify's permission) clears the note that asked for it.
     val authVersion by com.xlollx.songport.auth.AuthEvents.version.collectAsState()
     LaunchedEffect(authVersion) { if (!WrappedRun.busy) WrappedRun.missingScope = null }
@@ -363,7 +367,7 @@ internal fun WrappedPage(
     fun start(sel: HopbackSelection, p: Listening.Period) {
         asking = false
         store.updateSettings { st -> sel.saved(st, p) }
-        run(sel, sel.source?.let { Listening.period(it, p) })
+        run(sel, sel.source?.let { told(it, p) })
         scope.launch { toolScroll?.animateScrollTo(0) }
     }
     val offered = listeners.isNotEmpty() || libraries.isNotEmpty()
@@ -377,7 +381,7 @@ internal fun WrappedPage(
     }
     if (asking) HopbackSourceSheet(
         listeners, libraries, labels, selection, period ?: Listening.Period.of(data.settings.wrappedPeriod) ?: Listening.Period.HALF_YEAR,
-        shelf = { LibraryReader.shelf(ctx, it) },
+        shelf = { LibraryReader.shelf(ctx, it) }, offered = periods,
         onMake = { sel, p -> start(sel, p) }, onDismiss = { asking = false },
     )
 
@@ -426,6 +430,7 @@ internal fun WrappedPage(
                     if (marks.isNotEmpty()) Spacer(Modifier.width(10.dp))
                     Text(line, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                 }
+                if (source?.server == true) listeners.firstOrNull { it.first == source }?.let { PlayHistorySince(it.second) }
             }
             ToolPrimaryButton(
                 stringResource(if (history.isEmpty()) R.string.discover_wrapped_button else R.string.discover_wrapped_new),

@@ -82,4 +82,36 @@ class ListCacheTest {
         c.read("p1")
         assertEquals(listOf("p1"), fetched)
     }
+
+    /** A read of [id] page by page, as BridgeCore does: its first page begins it, the later ones do not. */
+    private fun ListCache<Int>.first(id: String): List<Int> { startRead(id); return read(id) }
+
+    @Test fun aReadThatStartsTakesAListingOfAMomentAgoOnly() {
+        val c = cache()
+        val one = c.first("p1")
+        now += ListCache.FIRST_PAGE_MS - 1
+        assertSame("two reads that start together share the fetch", one, c.first("p1"))
+        now += 1
+        assertSame("a later page comes from the listing kept, as before", one, c.read("p1"))
+        assertEquals(listOf("p1"), fetched)
+        val two = c.first("p1")
+        assertEquals("a read that starts later fetches it again", listOf("p1", "p1"), fetched)
+        // Its later pages, for two minutes, come from that second fetch.
+        now += ListCache.TTL_MS - 1
+        assertSame(two, c.read("p1"))
+        assertEquals(2, fetched.size)
+    }
+
+    @Test fun aReadThatStartsLeavesTheOtherListingsAndTheBounds() {
+        val c = cache(lists = 2)
+        c.first("p1"); c.first("p2")
+        now += ListCache.FIRST_PAGE_MS
+        c.first("p1")
+        assertEquals("the other playlist's listing stays", listOf("p2", "p1"), c.ids())
+        c.first("p3")
+        assertEquals(listOf("p1", "p3"), c.ids())
+        c.invalidate("p1")
+        c.first("p1")
+        assertEquals("a write drops it at once", listOf("p1", "p2", "p1", "p3", "p1"), fetched)
+    }
 }

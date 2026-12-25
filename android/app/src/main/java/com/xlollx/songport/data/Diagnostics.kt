@@ -116,7 +116,10 @@ object Diagnostics {
         return "WebView (provider in use): ${wv?.let(::one) ?: "unknown"}\nChrome: ${chrome?.let(::one) ?: "not installed or not visible"}"
     }
 
-    /** Rapporto leggibile: versione, dispositivo, servizi collegati, ultime sync, ultime righe di log. */
+    /**
+     * Rapporto leggibile: versione, dispositivo, servizi collegati, ultime sync, ultime righe di log. Whoever it is for, their own
+     * server too, which gives it as a file: the web plugins added by their address are never named ([PrivateData]).
+     */
     fun report(ctx: Context, logLines: Int = REPORT_LINES, sinceMs: Long? = null): String {
         val data = Store.get(ctx).data
         val sb = StringBuilder()

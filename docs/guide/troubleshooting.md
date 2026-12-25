@@ -1,10 +1,11 @@
 ---
 title: "Troubleshooting: Spotify, Apple Music and sync errors"
-description: "Fixes for the errors Trackhop shows in its sync log, by service: Spotify, Apple Music and others, with the steps to get a sync working again."
+description: "Fixes for the errors Trackhop shows in its log, by service: Spotify, Apple Music and others, with the steps to get a sync working again."
+i18n: troubleshooting
 ---
 # Troubleshooting
 
-Every error shown in the app is also in *Settings → Advanced → Sync log*. If what you see is not here, see
+Every error shown in the app is also in *Settings → Advanced → Log*. If what you see is not here, see
 [Reporting a problem](reporting-a-problem).
 
 ## Spotify
@@ -22,7 +23,7 @@ route (*Spotify (web)*), which reads any playlist the account can open.
 
 ## Apple Music
 
-**"The library requires an active Apple Music subscription" (CloudLibrary).** Apple only lets
+**"The library needs an active Apple Music subscription".** Apple only lets
 subscribers read and edit a library. Without a subscription Apple Music cannot be a source or a target.
 
 **Tracks are not removed from Apple Music.** With a developer token, Trackhop uses Apple's API,
@@ -37,8 +38,8 @@ Music → Disconnect*, then connect again. If the sign-in screen does not close 
 **"Amazon Music updated its web player (… is no longer known)".** Amazon changed its player; the
 connector needs an update. See [Amazon Music capture](amazon-music-capture) and open an issue.
 
-**Renaming and visibility are missing for Amazon playlists.** Not available since Amazon's October
-2026 player: their calls have not been seen yet.
+**An Amazon playlist cannot be made public or private from Trackhop.** Change that in Amazon Music.
+Renaming works: with the GitHub and F-Droid app, or with Trackhop Bridge 1.11.0 or newer.
 
 ## YouTube Music
 
@@ -55,7 +56,7 @@ Google error (redirect_uri_mismatch, invalid_client, signed out every week…), 
 **Official route: "quota exceeded".** The YouTube Data API allows about 100 searches a day per key.
 Use the quick route for big playlists.
 
-## Personal servers
+## Personal servers {#personal-servers}
 
 **Ampache: "Ampache refused the password".** Trackhop connects to Ampache through its Subsonic
 API, with *Subsonic / Navidrome*. Ampache checks those sign-ins against a separate **Subsonic
@@ -72,24 +73,27 @@ The quick routes sign in on the service's own page. If the page remembers an old
 signed in with Google) and the connector stays not connected, use *⋮ → Start over* on the connector:
 it signs out and forgets what Trackhop kept of that site, then connect again. Your account on the
 service is not touched. If it still does not connect, [report it](reporting-a-problem) from
-*Settings → Advanced → Sync log*: the report says how far the sign-in got.
+*Settings → Advanced → Log*: the report says how far the sign-in got.
 
 ## Scheduled syncs do not run
 
-Some phones (Samsung, Xiaomi, Huawei, Oppo) stop background apps. *Settings → Scheduled syncs not
-running? → Open battery settings* and exclude Trackhop from battery optimisation. A scheduled run the system interrupts resumes by itself
-("paused by the system … will resume" in the log is normal).
+Some phones (Samsung, Xiaomi, Huawei, Oppo) stop background apps. Open *Settings → Syncing → Scheduled
+syncs not running? → Open battery settings* and exclude Trackhop from battery optimisation. A scheduled run the system
+interrupts resumes by itself ("paused by the system … will resume" in the log is normal).
 
 ## A sync wants to remove many tracks
 
-With *mirror removals* on, a run that would remove more than 10 tracks and a quarter of the target
-or more is held back ("Removals held back"; the sync's status reads "Removals on hold"). Tap the
-status to open the **preview**: if the source really lost those tracks, tick *Remove these tracks*
+With *mirror removals* on, when a run would remove more than 10 tracks, and more than a quarter of the
+target, those removals are held back and new songs are still added (the sync's status reads "Removals on hold"). In a
+*Two-way* sync, two are enough when they are a quarter of the songs the two sides share. Tap the
+status to open the **preview**: if the source really lost those tracks, tick *Remove these … tracks from the target*
+(for liked songs, *Unlike these … songs*)
 and run it from there; if not, the service listed the source incompletely and nothing should be
-removed. Scheduled runs never remove that many on their own. Duplicates in the
-target (the same song twice, in two versions) also show up here.
+removed. Only a one-way sync with *The source renews itself* on removes that many without asking. Duplicates in the
+target (the same song twice, in two versions) also show up here. When the service itself counts more songs than it
+gave, the run may stop without changing anything, and says so.
 
-A sync set to **Keep every track (archive)** never removes anything, so it is never held back: its
+A sync set to **Keep every track (archive)** never removes anything, so no removal ever waits there: its
 target only grows.
 
 ## A pasted link is not recognised

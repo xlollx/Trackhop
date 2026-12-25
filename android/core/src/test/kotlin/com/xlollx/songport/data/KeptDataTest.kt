@@ -13,6 +13,8 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.notify.Notify
+import com.xlollx.songport.diy.FakeSite
+import com.xlollx.songport.diy.SavedDiy
 import com.xlollx.songport.plugins.SavedKey
 import com.xlollx.songport.plugins.SavedPlugin
 import com.xlollx.songport.plugins.UsedPlugin
@@ -39,6 +41,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -81,17 +84,21 @@ class KeptDataTest {
         "reviewDecisions" to JOINED, "settings" to FILE, "wrapped" to HISTORY, "serverKeys" to FILE,
         // The user's own multi syncs; a playlist shared with other people stays with this device's key.
         "groups" to JOINED, "collections" to MISSED,
-        "droppedAdded" to MISSED, // the songs counted by runs no longer in the history
+        "droppedAdded" to JOINED, // the songs counted by runs no longer in the history: the larger of the two totals
         "handedOver" to MISSED, // the syncs arrive turned off, without the word that the server runs them
         "serverPairs" to MISSED,
-        "wanted" to MISSED, "wantedSince" to AGAIN, "wantedImports" to AGAIN, // ticked "got it" comes back unticked
-        "signed" to MISSED, // a sentence taken away by hand is added once more
+        "wanted" to JOINED, "wantedSince" to AGAIN, "wantedImports" to AGAIN, // only those ticked "got it"
+        "signed" to JOINED, // a sentence taken away by hand is not added once more
         "pluginWaits" to AGAIN, // the restore writes down again which syncs wait for a plugin; the file says which plugins were in use
         "matchUsed" to AGAIN, "missCache" to AGAIN, "missRevision" to AGAIN, "serverMissRevision" to AGAIN, "presentUnlisted" to AGAIN,
         "keptOnRemoval" to AGAIN, "lastWrites" to AGAIN, "quota" to AGAIN, "idChecks" to AGAIN,
         "pairStates" to AGAIN, // the first run of a two-way pair notes the state and removes nothing
         "listingGaps" to AGAIN, // each run counts its source again; the restore only marks the syncs that had run, so their first run here removes nothing on a gap it has not seen before
         "removalConfirmations" to DEVICE, "shrinkConfirmations" to DEVICE, // a yes to one run
+        // The songs a sync holds for the user's own files: without them the next device could take one off once its file is gone.
+        "ownFiles" to JOINED,
+        "ownFilesRemovals" to AGAIN, // never in the state itself: each file's own, beside its syncs (OwnFilesTest)
+        "ownFilesTold" to AGAIN, // that a sync leaves the files out is said once more on the new device
         "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
     )
 
@@ -110,6 +117,7 @@ class KeptDataTest {
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
         signed = mapOf("s" to 1L), toFixLater = mapOf("r" to setOf("x")), idChecks = mapOf("plex" to 1L), scheduleOffer = "r", scheduleOffered = setOf("j"),
         dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
+        ownFiles = mapOf("j" to setOf("x")), ownFilesTold = setOf("j"), ownFilesRemovals = mapOf("j" to com.xlollx.songport.sync.OwnFiles.Removes(mirror = true)),
     )
 
     @Test fun everyFieldOfTheStateIsDecided() = decided("StoreData (FileStore.kt)", state.keys, StoreData.serializer().descriptor.elementNames.toSet())
@@ -125,6 +133,7 @@ class KeptDataTest {
             val after = fields(to.store.data); val sent = fields(from.store.data)
             for ((name, how) in state - "settings") when {
                 // This device takes a key of its own in it.
+                name == "wanted" -> assertEquals(listOf("w"), to.store.data.wanted.filterValues { it.got && it.firstSeen == 1L }.keys.toList())
                 name == "groups" -> assertEquals(listOf("0123456789abcdef"), to.store.data.groups.map { it.id })
                 how == FILE || how == JOINED || (how == HISTORY && history) -> assertEquals("$name does not come with the file", sent[name], after[name])
                 else -> assertEquals("$name is said to stay on the device", before[name], after[name])
@@ -143,9 +152,13 @@ class KeptDataTest {
         "connectors" to JOINED, "connectorNames" to JOINED, "connectorColors" to JOINED, "radioStations" to JOINED, "extraAccounts" to JOINED, "clientIds" to JOINED,
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
+        "playHistory" to FILE,
+        "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
+        "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
+        "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
-        "backupFolder" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
+        "backupFolder" to DEVICE, "backupKeepDays" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
         "gamesFolder" to DEVICE, "cloneHeroFolder" to DEVICE, "kodiFolder" to DEVICE,
         // Only with this phone linked to the user's server (its address and token are sign-ins).
         "wantedSendToServer" to DEVICE, "logsToServer" to DEVICE,
@@ -167,6 +180,9 @@ class KeptDataTest {
         "discogsWantAlerts" to ("""{"1":{"newCopy":true}}""" to """{"2":{"newCopy":true}}"""),
         "vanishedHiddenSyncs" to ("""["a"]""" to """["b"]"""), "aiNotAi" to ("""["a"]""" to """["b"]"""), "fileNamePatterns" to ("""["%a"]""" to """["%t"]"""),
         "hopbackLibraries" to ("""[{"connector":"spotify"}]""" to """[{"connector":"tidal"}]"""),
+        "ruleLists" to ("""[{"id":"r1","name":"A"}]""" to """[{"id":"r2","name":"B"}]"""),
+        "musicChats" to ("""[{"channel":"c1"}]""" to """[{"channel":"c2"}]"""),
+        "watched" to ("""[{"provider":"deezer","playlistId":"1","name":"A"}]""" to """[{"provider":"deezer","playlistId":"2","name":"B"}]"""),
         "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
         "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
         "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
@@ -248,6 +264,7 @@ class KeptDataTest {
         val written = ConfigBackup.read(ConfigBackup.export(from, "Trackhop test", history = true, deviceName = "Test")).copy(
             plugins = listOf(SavedPlugin("org.example.p", "{}", "https://p.example.org", listed = false, granted = setOf("read"), enabled = true)),
             pluginsUsed = listOf(UsedPlugin("web", "org.example.p", "P", "1.0", listOf("j"))),
+            diy = listOf(SavedDiy(1, Json.parseToJsonElement(FakeSite.RECIPE))),
         )
         val plain = Notify.intoBackup(from, json.encodeToString(ConfigBackup.Snapshot.serializer(), written))
         val secrets = EncryptedBackup.collect(from).copy(pluginKeys = mapOf("org.example.p" to SavedKey("https://p.example.org", "key-of-the-test")))
@@ -256,10 +273,25 @@ class KeptDataTest {
         val dir = File(root, "android/core/build/backup-now").apply { mkdirs() }
         File(dir, "setup.trackhop").writeText(plain)
         File(dir, "setup-encrypted.trackhop").writeText(sealed)
+        // And as the app and the server write it, a piece at a time.
+        val whole = File(dir, "setup-encrypted-whole.trackhop")
+        whole.outputStream().use { EncryptedBackup.write(from, it, "Trackhop test", secrets, password.toCharArray(), history = true, deviceName = "Test", language = "it") }
+        val open = File(dir, "setup-whole.trackhop")
+        open.outputStream().use { ConfigBackup.write(from, it, "Trackhop test", history = true, deviceName = "Test", language = "it") }
         File(from.dataDir, "store.json").copyTo(File(dir, "store.json"), overwrite = true)
 
         val opened = EncryptedBackup.unwrap(sealed, password.toCharArray())
         assertEquals(secrets, opened.secrets)
+        (EncryptedBackup.read(whole, dir) as EncryptedBackup.Locked).use { it.contents(password.toCharArray()) }.let { c ->
+            // Neither web plugins nor do-it-yourself services on this device: put in by hand above, and read below.
+            assertEquals(written.copy(writtenAt = c.snapshot.writtenAt, plugins = null, pluginsUsed = null, diy = null, language = "it"), c.snapshot)
+            assertEquals(secrets, c.secrets)
+            assertEquals(listOf("t1"), c.channels.map { it.id })
+            val p = EncryptedBackup.read(open, dir) as EncryptedBackup.Plain
+            assertEquals(c.snapshot.copy(writtenAt = p.snapshot.writtenAt), p.snapshot)
+            assertEquals(listOf("t1"), p.channels.map { it.id })
+            assertFalse("no secret in it", listOf("OF-THE-TEST", "token-of-the-test").any { it in open.readText() })
+        }
         for (text in listOf(plain, opened.plain)) {
             assertEquals(written, ConfigBackup.read(text))
             assertEquals(listOf("t1"), Notify.inBackup(text).map { it.id })
@@ -275,28 +307,37 @@ class KeptDataTest {
         // The web connectors' sessions, by the Bridge itself; a server's are in its Env.tokens.
         "<fileName>" to ENCRYPTED, "amazon_session" to ENCRYPTED, "\${name}_plain" to ENCRYPTED, "<plainName>" to ENCRYPTED,
 
-        "api" to MISSED, // the API's token and what it may do, the webhook's address, secret and events
-        "ui" to MISSED, // the look of the server's pages, the country of its concerts
+        "api" to ENCRYPTED, // the webhook's address, secret and events; the token's hash and what it may do only when asked for
+        "amazon_notice" to DEVICE, // the user's yes to Amazon Music on Linux: another computer asks again
+        "ui" to FILE, // the look of the server's pages, the country of its concerts
+        "app_locale" to FILE, // the app's language: offered after a restore, not taken by itself
         "lyrics_folders" to MISSED, "lyrics_state" to MISSED, "lidarr_send_later" to MISSED, "lidarr_sent_albums" to MISSED, // the server's lyrics and Lidarr
         "concert_diary" to MISSED, "lifetime" to MISSED, "discogs" to MISSED, // setlist.fm's diary, the listening export, the collection and wantlist read: to read again
         "concerts_state" to MISSED, "spotify_charts" to MISSED, // the country and the range chosen
         "unplayable_fixes" to MISSED, // the way back from the last replacement in each playlist
-        "app_locale" to MISSED, "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // the app's language, what was typed or picked on a page
+        "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // what was typed or picked on a page
 
         "oauth" to DEVICE, // the assistants allowed on this server: they ask again
         "automation" to DEVICE, "ytm_profiles" to DEVICE, "amazon_region" to DEVICE, "bridge_consent" to DEVICE, "ytm_verification" to DEVICE,
         "backup_state" to DEVICE, "wanted_folder" to DEVICE, "wanted_folder_state" to DEVICE, "games_\$service" to DEVICE, // what was written in this device's folders
         "destination_copy_ok" to DEVICE, "subsonic_rewrites" to DEVICE, "running" to DEVICE, "offline_queue" to DEVICE, "auth_pending" to DEVICE, "key_steps" to DEVICE, "plex_signin" to DEVICE, // under way
-        "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "radio" to DEVICE, // when, and what was told
+        "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "playlist_news" to DEVICE, "radio" to DEVICE, "opened" to DEVICE, // when, and what was told
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
+        "play_history" to DEVICE, // the day a server was last asked in vain for its play counts
         "crash_log" to DEVICE, "host_log" to DEVICE,
         "phone" to DEVICE, // the iPhone app's own: what a long sync does with the screen
+        "song_answers" to MISSED, // the songs gone or swapped that are fine as they are: asked about once more
+        "playlist_looks" to DEVICE, // when each playlist was last looked at for them
+        "diy_state" to DEVICE, // the last errors and the pause of each do-it-yourself service
+        "diy_web" to DEVICE, // which of the browser's profiles holds each one's sign-in
 
         "artist_alerts" to AGAIN, "concert_alerts" to AGAIN, // what was seen: the first look says nothing
         "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "freshness" to AGAIN,
         "artist_ids" to AGAIN, "artist_suggest" to AGAIN, "concerts" to AGAIN, "discogs_tracks" to AGAIN, "isrc_oracle" to AGAIN, "itunes_podcasts" to AGAIN, "lastfm-web" to AGAIN,
         "lidarr_musicbrainz_release_plans" to AGAIN, "musicbrainz_artist_aliases" to AGAIN, "musicbrainz_artist_names" to AGAIN, "musicbrainz_artist_releases" to AGAIN,
         "musicbrainz_isrc" to AGAIN, "musicbrainz_isrc_artists" to AGAIN, "musicbrainz_isrc_titles" to AGAIN, "musicbrainz_places" to AGAIN, "new_releases" to AGAIN,
+        "rule_list_sizes" to AGAIN, // how many songs each list behind the rules had: counted by the first run here
+        "chat_bots" to AGAIN, "chat_problems" to AGAIN, "chat_alone" to AGAIN, "chat_seen" to AGAIN, "chat_tried" to AGAIN, // what is known of the music chats' bots: asked of Telegram again
         "setlists" to AGAIN, "setlists_state" to AGAIN, "spotify_concerts" to AGAIN, "venues_top" to AGAIN,
         "<ServerWebHost.kvName>" to AGAIN, // each web connector's own
         "<name>" to AGAIN, // the platforms' own way in: any of the above
@@ -312,13 +353,21 @@ class KeptDataTest {
     private val files = mapOf(
         "store.json" to FILE, // the state above
         "csv" to JOINED, "plugins" to JOINED, // the File playlists; the web plugins, their keys in the encrypted backup
+        "play-history" to JOINED, // the servers' play counts month by month: the first copy of each year and the latest, 2 MB at most (sync/PlayHistory)
+        "diy" to JOINED, // the do-it-yourself services' recipes; their sign-ins are made again
         "run-history.json" to HISTORY, // the server's longer one: the file has the runs of the state
         "tokens.json" to ENCRYPTED, "kv" to MISSED, "shared_prefs" to MISSED, // the stores above, one by one
         "destination-copies" to MISSED, "shared" to MISSED, // the copies from before a big sync; the shared playlists and their history
+        "playlist-history" to MISSED, // the time machine's versions
+        "chats" to MISSED, // the songs taken from the music chats, and what their diaries wrote: the playlists have them
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
+        "playlist-notices.json" to DEVICE, // what this device found in the playlists, and what it told
         "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
+        "browser" to DEVICE, "browser.key" to DEVICE, // the profiles the web connectors sign in with; what the browser container knows this server by
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
+        "song-finder" to AGAIN, "watched" to AGAIN, // the copies Where is this song? looks in, and the last look at each playlist kept an eye on: read again here, the first look tells nothing
+        "rule-dates" to AGAIN, // when a playlist by rules saw each song first: counted from the restore
     )
 
     /** The files each source names right under the data folder. Those deeper down belong to one of these. */

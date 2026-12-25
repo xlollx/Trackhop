@@ -25,9 +25,11 @@ open class Buffer : BufferedSink, BufferedSource {
         held = if (i < 0) ByteArray(0) else held.copyOfRange(i + 1, held.size)
         return line
     }
+    fun snapshot(n: Int = held.size): ByteString = ByteString(held.copyOf(n))
     fun clone(): Buffer = Buffer().also { it.held = held }
     override fun close() {}
 }
+class ByteString internal constructor(private val b: ByteArray) { fun utf8(): String = b.decodeToString(); fun toByteArray(): ByteArray = b.copyOf() }
 interface BufferedSink { fun write(b: ByteArray): BufferedSink }
 interface BufferedSource : AutoCloseable {
     val buffer: Buffer

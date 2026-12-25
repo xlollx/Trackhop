@@ -50,8 +50,7 @@ O app faz a última etapa para você. Compartilhe o texto com o Trackhop ou abra
 uma lista*: as linhas "Artista - Título" viram uma **playlist de arquivo**, e *Enviar para um
 serviço* cria uma playlist com ela em um serviço que você conectou (Spotify, YouTube Music, Apple
 Music, TIDAL, Deezer e os outros), com cada música procurada do jeito que uma sincronização procura.
-Mais sobre arquivos e listas em [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in)
-(em inglês).
+Mais sobre arquivos e listas em [Exportar uma playlist para CSV ou M3U](exportar-playlist-csv-m3u#and-back-in).
 
 ## Já tem um arquivo?
 

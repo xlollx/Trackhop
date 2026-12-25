@@ -327,13 +327,14 @@ fun SyncsScreen(
     val keys by remember { KeyProgressStore.of(ctx).state }.collectAsState()
     val begun = KeySteps.toContinue(keys.values) { !data.settings.clientIds[it].isNullOrBlank() }
     if (data.syncs.isEmpty() && nwayGroups.isEmpty() && collections.isEmpty()) {
-        // The saved syncs could not be read and the app began empty: said here too, wherever the app opens.
+        // The saved syncs could not be read and the app began empty, or nothing can be saved: said here too, wherever the app opens.
         val store = remember { Store.get(ctx) }
         val damaged by store.notice.collectAsState()
+        val unsaved by store.unsaved.collectAsState()
         // No sync left to select (the last ones deleted): selecting is over, and "New sync" is back.
         LaunchedEffect(Unit) { selectModeState.value = false; selectionState.value = emptySet() }
         Column(Modifier.fillMaxSize()) {
-            if (damaged != null && snackbar != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if ((damaged != null || unsaved != null) && snackbar != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StateNotices(store, snackbar)
             }
             Box(Modifier.weight(1f)) { EmptySyncs(ctx, onIdea, onTour, onGoToAccounts, begun, onContinueKey) }
@@ -443,6 +444,9 @@ fun SyncsScreen(
     // After a sync's first good run by hand: "Keep it up to date on its own?" (ScheduleOffer). One card of this kind at a
     // time, so the contribution cards wait until it is answered: the first of them is armed in the store and comes right after.
     val offer = ScheduleOffer.open(data)
+    // Songs that disappear: offered once a sync went well, until answered.
+    var checkAnswered by remember { mutableStateOf(false) }
+    val checkOffer = remember(data.settings.unplayableCheck, data.reports.size, checkAnswered) { !checkAnswered && com.xlollx.songport.sync.PlaylistCheck.offered(ctx.env) }
     val support = if (offer != null) null else SupportPrompt.pending(Store.get(ctx))
     // One open in ten: a small card that goes away by itself at the next open.
     val nudge = offer == null && support == null && data.settings.appOpens > 0 && SupportPrompt.nudge(Store.get(ctx))
@@ -541,7 +545,7 @@ fun SyncsScreen(
             val firstShown = shown.indexOfFirst { running.containsKey(it.id) }
             val firstAll = data.syncs.indexOfFirst { running.containsKey(it.id) }
             when {
-                headerTally.allPaused -> SyncState.resumeAll()
+                headerTally.allPaused -> com.xlollx.songport.shared.NwayPause.resumeAll()
                 firstShown >= 0 -> scope.launch { listState.animateScrollToItem(firstCard + firstShown) }
                 // Running, but hidden by the filter: show every card again, then go to it.
                 firstAll >= 0 -> {
@@ -603,6 +607,7 @@ fun SyncsScreen(
                 }
                 val counts = remember(data.syncs, data.reports, runningIds, standsFor) { SyncFilter.counts(data.syncs, data.reports, runningIds, standsFor) }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    UnsavedNotice(Store.get(ctx))
                     // Groups alone, no sync of its own to count. The line, then the magnifier and the list's menu
                     // (what the cards show, select syncs, cards or tiles), as the previews' subtitle row.
                     if (n > 0) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -664,6 +669,7 @@ fun SyncsScreen(
             if (filterLine) item(key = "filterline", span = wholeRow) { SyncFinderSummary(listedCount, shown.size) { filter = SyncFilter() } }
             // Una volta sola, dopo la prima sync grande: il momento in cui si vede quanto tempo ha fatto risparmiare.
             if (offer != null) item(key = "schedule-offer", span = wholeRow) { ScheduleOfferCard(offer, onMessage) }
+            else if (checkOffer) item(key = "gone-offer", span = wholeRow) { PlaylistCheckOffer(onAnswered = { checkAnswered = true }, onMessage) }
             else if (support != null) item(key = "support", span = wholeRow) { SupportCard(support) }
             else if (nudge) item(key = "nudge", span = wholeRow) { CoffeeCard() }
             // Many syncs reaching one service at once (issue #56): said once, until the group changes.
@@ -1642,9 +1648,8 @@ private fun JobCard(
                     )
                     IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = {
                         // A multi sync: the whole of its run, whichever of its syncs is at work by now.
-                        if (group != null) com.xlollx.songport.shared.Nway.jobsOf(Store.get(ctx).data, group.group.id).map { it.id }.let { ids ->
-                            if (paused) SyncState.resumeGroup(group.group.id, ids) else SyncState.pauseGroup(group.group.id, ids)
-                        } else runIds.forEach { if (paused) SyncState.resume(it) else SyncState.pause(it) }
+                        if (group != null) com.xlollx.songport.shared.NwayPause.run { if (paused) resume(ctx.env, group.group.id) else pause(ctx.env, group.group.id) }
+                        else runIds.forEach { if (paused) SyncState.resume(it) else SyncState.pause(it) }
                     }) {
                         Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, stringResource(if (paused) R.string.sync_resume else R.string.sync_pause))
                     }
@@ -2721,6 +2726,8 @@ fun SyncEditorScreen(
     var copyRatings by rememberSaveable { mutableStateOf(job.copyRatings) }
     // The source's cover goes to the target, where the target takes one.
     var copyCover by rememberSaveable { mutableStateOf(job.copyCover) }
+    // The user's own files in a Spotify playlist: looked for on the other service, when asked.
+    var ownFiles by rememberSaveable { mutableStateOf(job.ownFiles) }
     // With it: a song never rated takes the stars iTunes derived from its album (#80).
     var copyComputed by rememberSaveable { mutableStateOf(job.copyComputedRatings) }
     var policy by rememberSaveable(stateSaver = PolicySaver) { mutableStateOf(job.policy) }
@@ -2737,7 +2744,7 @@ fun SyncEditorScreen(
     fun shape() = listOf(
         name, srcProvider, srcPlaylist?.id, linkMode, linkText, shazamMode, radioMode, radioStation, radioStream, radioHome, radioDays,
         radioStart, radioEnd, dstProvider, createNew, dstPlaylist?.id, newName, schedule, everyM, atStr, daysCsv, scheduleId.takeIf { scheduleSaved }, mirror, keepOrder, follows,
-        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, blocklistMode, aiFilterMode,
+        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, blocklistMode, aiFilterMode,
     ).joinToString("\u0001")
     var opened by rememberSaveable { mutableStateOf(shape()) }
     /** Runs [fill] (the editor filling something in) without counting it as the user's change. */
@@ -2795,7 +2802,7 @@ fun SyncEditorScreen(
     // Liked songs to a service that can like: propose "liked songs" as the target instead of a new playlist.
     // Not on the same account: liked songs into the same liked songs would be one list synced onto itself.
     // A Spotify-made source (daylist, Blend, Discover Weekly…) or a chart: a new sync that mirrors it starts with "The source renews itself" on.
-    val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.autoFollows(Providers.byId(srcProvider)?.serviceId, it.id) } == true
+    val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.autoFollows(Providers.byId(srcProvider)?.serviceId, it.id) || com.xlollx.songport.sync.RuleRecipes.renews(ctx.env, PlaylistRef(srcProvider, it.id)) } == true
     LaunchedEffect(srcPlaylist?.id) { if (isNew && mirror && !archive && !bidirectional && srcRenews) follows = true }
     LaunchedEffect(srcPlaylist?.id, dstProvider) {
         val dstObj = Providers.byId(dstProvider)
@@ -2854,6 +2861,7 @@ fun SyncEditorScreen(
             else -> { srcProvider = id; srcPlaylist = null; linkMode = false; shazamMode = false; radioMode = false; if (sheet) srcSheet = true }
         }
     }
+    val ownSite = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { srcReload++ }
     // A service of this sync that asks to sign in: straight to it when it is not signed in. One whose session the service
     // refused is still among those signed in, and only its card can sign it in again: the services, as before.
     fun signInTo(p: MusicProvider?, side: EditorReturn.Side) =
@@ -3006,7 +3014,7 @@ fun SyncEditorScreen(
             keepOrder = keepOrder && !archive, color = pickedColor(color, storeNow.settings.labels), label = pickedLabel(color), tags = tagDraft.all, accentStyle = accentStyle, followsChanges = mirror && follows && !archive,
             blocklistMode = blocklistMode, aiFilterMode = aiFilterMode,
             archive = archive, shazam = shazamMode && !linkMode,
-            copyCover = copyCover,
+            copyCover = copyCover, ownFiles = ownFiles && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew),
             copyRatings = copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             copyComputedRatings = copyComputed && copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             // "Copy stars for the whole library" (#102) stays stars-only while it writes no playlist.
@@ -3112,7 +3120,8 @@ fun SyncEditorScreen(
                     // lista da cui leggere, e l'app lo promette ("importa un file, poi usalo come
                     // origine della sync"). Senza questo non si poteva scegliere "File" come origine.
                     // The web plugins last: a source only, never among the accounts or the targets.
-                    val fromPlugins = remember { Providers.pluginSourcesOffered() }
+                    val ownVersion by DiyChanges.version.collectAsState()
+                    val fromPlugins = remember(ownVersion) { Providers.pluginSourcesOffered() + Providers.diySourcesOffered() }
                     val srcProviders = (available + listOfNotNull(Providers.byId(srcProvider), Providers.byId(LocalFilesProvider.id)) + fromPlugins).distinctBy { it.id }
                     val srcObj = Providers.byId(srcProvider)
                     // One field: what the sync reads. Its sheet has the services, the link, Shazam and the radio.
@@ -3167,7 +3176,10 @@ fun SyncEditorScreen(
                             onPick = { srcPlaylist = it; srcSheet = false },
                             recentIds = remember(srcProvider) { recentPlaylistIds(ctx, srcProvider) },
                             onRetry = { srcReload++ },
-                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }).takeUnless { com.xlollx.songport.plugins.PluginSources.isPlugin(srcProvider) },
+                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() })
+                            // One the user made: its own site, then the list again.
+                            else if (com.xlollx.songport.diy.DiyServices.isDiy(srcProvider)) DiyEntries.signIn(ctx, srcProvider)?.let { site -> { ownSite.launch(site) } }
+                            else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }).takeUnless { com.xlollx.songport.plugins.PluginSources.isPlugin(srcProvider) },
                             signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
                             // A link of another service typed in the search: pick that service as the source (#163), the link in the link's field.
@@ -3379,6 +3391,12 @@ fun SyncEditorScreen(
                     if (dstProviderObj != null && com.xlollx.songport.Features.coversOn(dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_cover), stringResource(R.string.editor_copy_cover_desc, dstProviderObj.label(ctx)), copyCover,
                     ) { copyCover = it }
+                    else if (dstProviderObj != null) PictureToSave(Providers.byId(srcProvider), srcPlaylist, dstProviderObj, if (createNew) null else dstPlaylist?.id)
+                    // Which side the files are on: their songs are looked for on the other.
+                    if (dstProviderObj != null && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew)) SwitchRow(
+                        stringResource(R.string.editor_own_files),
+                        stringResource(R.string.editor_own_files_desc, (if (com.xlollx.songport.data.FileStore.service(srcProvider) == "spotify") dstProviderObj else Providers.byId(srcProvider) ?: dstProviderObj).label(ctx)), ownFiles,
+                    ) { ownFiles = it }
                     // Stars set in iTunes, kept in the playlist file: copied to a server that takes ratings.
                     if (!linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_ratings), stringResource(R.string.editor_copy_ratings_desc, dstProviderObj!!.label(ctx)), copyRatings,
@@ -3537,7 +3555,7 @@ private fun ChangesChoice(replace: Boolean, archive: Boolean, onReplace: () -> U
  * Spotify by the quick route, the way there.
  */
 @Composable
-private fun SpotifyOwnPlaylistNote(quickRoute: Boolean, onConnect: () -> Unit) {
+internal fun SpotifyOwnPlaylistNote(quickRoute: Boolean, onConnect: () -> Unit) {
     Card(Modifier.fillMaxWidth().testTag("spotify_own_note"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.spotify_own_playlists_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)

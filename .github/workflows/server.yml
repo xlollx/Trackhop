@@ -18,10 +18,12 @@ on:
       - 'android/yandex/**'
       - 'android/bridge/src/main/java/**'
       - 'android/app/src/main/res/**'
+      - 'android/app/src/full/res/**'
       - 'android/app/build.gradle'
       - '.dockerignore'
       - 'packaging/dockerhub/**'
       - 'scripts/image_release.sh'
+      - 'scripts/try_browser_image.sh'
       - 'scripts/channel_versions.py'
       - 'scripts/flatpak_release.py'
       - 'scripts/tests/**'
@@ -36,10 +38,12 @@ on:
       - 'android/yandex/**'
       - 'android/bridge/src/main/java/**'
       - 'android/app/src/main/res/**'
+      - 'android/app/src/full/res/**'
       - 'android/app/build.gradle'
       - '.dockerignore'
       - 'packaging/dockerhub/**'
       - 'scripts/image_release.sh'
+      - 'scripts/try_browser_image.sh'
       - 'scripts/channel_versions.py'
       - 'scripts/flatpak_release.py'
       - 'scripts/tests/**'
@@ -64,16 +68,16 @@ jobs:
     timeout-minutes: 35   # a healthy run takes ~16 min; a hung one must not hold the runner for 6 h
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: '8.14.3'
 
@@ -84,14 +88,14 @@ jobs:
         run: gradle -p server -I ../.github/gradle/tests.init.gradle test installDist --no-daemon --stacktrace
 
       - name: Setup QEMU
-        uses: docker/setup-qemu-action@v4
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Setup Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Image to try
         # amd64 only, into this runner's Docker: started below, before any image is pushed.
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: server/Dockerfile
@@ -131,12 +135,76 @@ jobs:
       - name: Image for every platform
         # Built and not pushed: proves the Dockerfile on arm64 too. On main the publish job builds it.
         if: github.event_name != 'push'
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: server/Dockerfile
           platforms: linux/amd64,linux/arm64
           cache-from: type=gha
+
+  browser:
+    # The browser of Desktop and Docker (docs/desktop-webengine.md): its tests with a real Chrome, on sites
+    # made up here. Its image is the next job; nothing of it is published here (browser-image.yml does),
+    # and a release does not wait for it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '8.14.3'
+
+      - name: A virtual display
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends tigervnc-standalone-server
+
+      - name: Tests with a real browser
+        env:
+          TRACKHOP_BROWSER_TEST: /usr/bin/google-chrome
+          TRACKHOP_BROWSER_TEST_DISPLAY: /usr/bin/Xtigervnc
+        run: |
+          "$TRACKHOP_BROWSER_TEST" --version
+          gradle -p server :test --tests '*BrowserRealTest' --no-daemon --stacktrace
+
+  browser-image:
+    # The `browser` image built, started, tried and measured on each platform's own kind of machine.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Image with the browser
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: server/Dockerfile
+          target: browser
+          platforms: linux/${{ matrix.arch }}
+          load: true
+          tags: trackhop:ci-browser
+          cache-from: type=gha,scope=browser-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=browser-${{ matrix.arch }}
+
+      - name: It works, as one container and as two
+        run: scripts/try_browser_image.sh trackhop:ci-browser
 
   publish:
     # Only on main, and only once the tests passed and the image started: the one job with the registries'
@@ -156,7 +224,7 @@ jobs:
       DOCKERHUB_REPOSITORY: ${{ vars.DOCKERHUB_REPOSITORY || 'xlollx/trackhop' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Version
         id: version
@@ -164,13 +232,13 @@ jobs:
         run: echo "name=$(tr -d '[:space:]' < server/VERSION)" >> "$GITHUB_OUTPUT"
 
       - name: Setup QEMU
-        uses: docker/setup-qemu-action@v4
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Setup Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Login to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -178,7 +246,7 @@ jobs:
 
       - name: Login to Docker Hub
         if: env.DOCKERHUB == 'true'
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -211,7 +279,7 @@ jobs:
           echo "new=$new" >> "$GITHUB_OUTPUT"
 
       - name: Image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: server/Dockerfile

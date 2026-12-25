@@ -37,13 +37,18 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
         // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
         val all = r.query["all"] == "1"
         if (lists.size > 1) body.append("""<p class="muted"><a href="$base?all=1">Select all</a> · <a href="$base">None</a></p>""")
-        body.append("</div>")
+        body.append("</div><div data-find-rows>")
+        val data = env.store.data
         for (p in lists) {
+            // The syncs that use it, each a link to its page: known before it is renamed, emptied or deleted.
+            val uses = com.xlollx.songport.sync.PlaylistTwins.usesOf(data, service.id, p.id)
+            val usedBy = if (uses.isEmpty()) "" else """<span class="muted">used by ${uses.joinToString(", ") { """<a href="/syncs/${q(it.jobId)}">${h(it.name)}</a>""" }}</span>"""
             body.append(
                 """<div class="card row"><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(p.id)}"${if (all) " checked" else ""}> <a href="$base/${q(p.id)}"><b>${h(p.name)}</b></a></label>""" +
-                    """<span class="muted">${if (p.trackCount >= 0) "${p.trackCount} tracks" else ""}${if (!p.ownedByMe) " · followed" else ""}</span></div>""",
+                    """<span class="muted">${if (p.trackCount >= 0) "${p.trackCount} tracks" else ""}${if (!p.ownedByMe) " · followed" else ""}</span>$usedBy</div>""",
             )
         }
+        body.append("</div>")
         if (targets.isNotEmpty()) {
             val opts = targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
             body.append("""<div class="card"><label>Copy the ticked playlists to</label><select name="to">$opts</select>
@@ -56,6 +61,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     if (r.method == "POST" && r.form["action"] == "make") return makePost(r, service, playlist, back)
     // The cover (CoversWeb.kt): drawn ones to pick from, their pictures, and putting one on the playlist.
     if (rest.getOrNull(2) == "cover.png" && r.method == "GET") return coverPng(r, service, playlist)
+    if (rest.getOrNull(2) == "picture.jpg" && r.method == "GET") return savePicture(r, service, playlist, back)
     if (rest.getOrNull(2) == "cover" && r.method == "GET") return coverChoices(r, service, playlist, back)
     if (r.method == "POST" && (r.form["action"] == "cover" || r.form["action"] == "coverimage")) {
         val res = runCatching { setCover(service, playlist, r.form["variant"]?.toIntOrNull(), r.files["image"]?.bytes) }
@@ -88,8 +94,10 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     val body = StringBuilder(notice(r))
     body.append("""<p class="muted"><a href="$base">${h(service.label(env))}</a> · ${tracks.size} tracks · <a href="/tools/export?service=${q(service.id)}&playlist=${q(playlist.id)}">Export</a> · <a href="/syncs/new?src=${q(service.id)}&amp;srcPlaylist=${q(playlist.id)}">Sync it to another service</a>${if (service is com.xlollx.songport.providers.PlexProvider && !com.xlollx.songport.providers.MusicProvider.isLibrary(playlist.id)) """ · <a href="/tools/plex?account=${q(service.id)}&amp;copy=${q(playlist.id)}#copy">Copy to a Plex Home user</a>""" else ""}</p>""")
     val owned = playlist.ownedByMe && !MusicProvider.isLibrary(playlist.id)
-    body.append(makeCard(service, playlist, back, tracks))
+    body.append(playlistOwnNews(service, playlist))
+    body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs"))
     body.append(shareLinkCard(service, playlist, tracks))
+    if (service.requiresAuth) body.append("""<div class="card row"><div><b>${h(env.text("watch_title"))}</b><br><span class="muted">${h(env.text("watch_desc"))}</span></div>${watchButton(service, playlist, back)}</div>""")
     body.append(coverCard(service, playlist, back))
     if (owned && service.canRenamePlaylists) {
         body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="rename"><label>Name</label><input type="text" name="name" value="${h(playlist.name)}"><p><button class="secondary">Rename</button></p></form>""")

@@ -1,6 +1,7 @@
 ---
 title: "Keep playlists in sync on a schedule: how it works"
 description: "How a scheduled playlist sync works in Trackhop: source and target, how often it runs, what is added and what is removed, and the most used pairs."
+i18n: sync-playlists
 ---
 
 # Keep playlists in sync, automatically
@@ -11,13 +12,14 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
 
 ## What a sync does
 
-- **Source and target**: any of Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer,
+- **Source and target**: any of Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz,
   Navidrome/Subsonic, Jellyfin, Emby, Plex, Lyrion, Mopidy; liked songs and saved albums too.
-- **Schedule**: every few hours, daily, weekly on the day you pick, or on chosen days. On the phone, on [Trackhop Desktop](desktop)
+- **Schedule**: every hour, every 6 hours, daily, weekly on the day you pick, or on chosen days. On the phone, on [Trackhop Desktop](desktop)
   (while the computer is on) or on a [Docker server](docker) that is always on. A sync made on the
   phone can be [handed over to your server](phone-and-server).
-- **Safe by default**: a preview before the first run; big removals wait for your confirmation; a
-  run that could not read everything never removes anything.
+- **Safe by default**: the preview shows what would change before anything is written; big removals wait for
+  your confirmation, unless the sync has *The source renews itself* on; a run that could not read everything
+  never removes anything.
 - **When the source changes**: only add new songs (the default), **copy the latest version**
   (mirror removals), or **keep every track** (an archive: nothing is ever removed, new songs are
   added at the end). The archive is made for playlists that change by themselves, such as Discover
@@ -26,7 +28,8 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
 - **One service is enough**: source and target can be two playlists of the same account (Discover
   Weekly into a playlist of your own on the same Spotify), and the app suggests ready-made ideas
   when you have only one service. See [With one service](getting-started#with-one-service).
-- **Order**: optionally keeps the source's order on the target (not for an archive).
+- **Order**: optionally keeps the source's order on the target, on Spotify, TIDAL, YouTube Music, Deezer,
+  Jellyfin and Navidrome (not for an archive).
 - **Two-way**: one switch adds the reverse sync, so what you add on either side reaches the other;
   with **Removals too**, what you remove on one side goes from the other as well. See
   [two-way playlist sync](two-way-sync).
@@ -42,6 +45,7 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
 - [Spotify and Amazon Music](spotify-to-amazon-music) · [Spotify and Qobuz](spotify-qobuz)
 - [Apple Music and YouTube Music](apple-music-to-youtube-music)
 - [Spotify and your Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin)
+- [Transfer your liked songs](transfer-liked-songs)
 
 Changes on both sides, not only on one: [two-way sync](two-way-sync). What it costs (nothing) and what it needs:
 [free playlist sync](free-playlist-sync).

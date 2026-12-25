@@ -77,7 +77,27 @@ data class TrackDto(
  * id where they had one: liked all the same). A whole listing is the tracks and the skipped entries
  * together; Trackhop takes a shorter one for a page left out and removes nothing on it.
  */
-class LikedRead(val tracks: List<TrackDto>, val total: Int?, val skipped: List<TrackDto> = emptyList())
+class LikedRead(val tracks: List<TrackDto>, val total: Int?, val skipped: List<TrackDto> = emptyList(), val files: List<OwnFileDto> = emptyList())
+
+/**
+ * One of the account owner's own audio files in a Spotify playlist, as the player lists it: its address
+ * (spotify:local:artist:album:title:seconds), what the page says of it, and how many of the listed
+ * tracks come [before] it. Beside the tracks, never among them: Trackhop looks for the song elsewhere
+ * and never writes one.
+ */
+@Serializable
+data class OwnFileDto(
+    val uri: String,
+    val title: String = "",
+    val artists: List<String> = emptyList(),
+    val album: String = "",
+    val durationMs: Long = 0,
+    val addedAt: Long? = null,
+    val before: Int = 0,
+)
+
+/** A Spotify playlist as the web client read it: its [tracks], and the owner's own [files] beside them. */
+class PlaylistRead(val tracks: List<TrackDto>, val files: List<OwnFileDto>)
 
 /**
  * Whether a listing stopped before its end, against the entries its service counts for it: the one

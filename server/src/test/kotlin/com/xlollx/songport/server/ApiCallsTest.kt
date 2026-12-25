@@ -621,6 +621,25 @@ class ApiCallsTest {
         assertFalse(env.store.job(id)!!.copyCover)
     }
 
+    /** Off unless asked, where the sync has it, and a pair's first half says it for both. */
+    @Test fun ownFilesOnlyWhenAskedAndWhereASyncHasThem() {
+        env.store.upsertJob(SyncJob("of", "Mine", PlaylistRef("spotify", "p", "p"), PlaylistRef("deezer", "d", "d")))
+        assertEquals("false", call("GET", "syncs/of").obj.s("ownFiles"))
+        assertEquals("true", call("PATCH", "syncs/of", """{"ownFiles":true}""").obj.s("ownFiles"))
+        assertTrue(env.store.job("of")!!.ownFiles)
+        assertEquals("true", call("PATCH", "syncs/of", """{"name":"Mine 2"}""").obj.s("ownFiles"))
+        env.store.upsertJob(SyncJob("back", "Back", PlaylistRef("deezer", "d", "d"), PlaylistRef("spotify", "p", "p")))
+        assertEquals(400, call("PATCH", "syncs/back", """{"ownFiles":true}""").code)
+        assertFalse(env.store.job("back")!!.ownFiles)
+        // The "↔" half.
+        env.store.upsertJob(env.store.job("of")!!.copy(linkedJobId = "back"))
+        env.store.upsertJob(env.store.job("back")!!.copy(linkedJobId = "of", twin = true))
+        assertEquals("true", call("GET", "syncs/back").obj.s("ownFiles"))
+        assertEquals(400, call("PATCH", "syncs/back", """{"ownFiles":false}""").code)
+        assertEquals("false", call("PATCH", "syncs/of", """{"ownFiles":false}""").obj.s("ownFiles"))
+        assertEquals("false", call("GET", "syncs/back").obj.s("ownFiles"))
+    }
+
     // #103: the last run's not found searched again on the next run, as the app's "Retry the N".
     @Test fun aRunCanSearchTheLastNotFoundAgain() {
         env.store.upsertJob(SyncJob("nf", "Not found", PlaylistRef("csv", "In", "In"), PlaylistRef("subsonic", "p", "p")))

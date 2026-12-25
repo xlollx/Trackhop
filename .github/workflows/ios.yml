@@ -56,14 +56,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The machine has one of its own: a download that is refused (24/12) must not stop the run.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         continue-on-error: true
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - working-directory: ios
         env:
           TASKS: ${{ inputs.linux_tasks }}
@@ -91,20 +91,20 @@ jobs:
           sudo apt-get install -y -q "linux-tools-$(uname -r)" > /dev/null 2>&1 || echo "no perf: the slow tests are only named"
           sudo sysctl -q kernel.perf_event_paranoid=-1 kernel.kptr_restrict=0 || true
           python3 prove/motore.py build/bin/linuxX64/debugTest/test.kexe "$RUNNER_TEMP/motore"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: engine-tests-on-linux
           path: ${{ runner.temp }}/motore
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: gradle-log
           path: |
             ${{ runner.temp }}/gradle.log
             ${{ runner.temp }}/jvm.log
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: pages-on-linux
@@ -116,15 +116,15 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
       # The machine has one of its own: a download that is refused (24/12) must not stop the run.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         continue-on-error: true
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - working-directory: ios
         run: ./gradlew :pagine:linkReleaseFrameworkIosSimulatorArm64 :pagine:pageFiles
       - working-directory: ios
@@ -139,7 +139,7 @@ jobs:
           xcrun strip -S -x build/ipa/Payload/Trackhop.app/Trackhop
           (cd build/ipa && zip -qry "$RUNNER_TEMP/out/Trackhop-whole-unsigned.ipa" Payload)
           { ls -l "$RUNNER_TEMP/out/Trackhop-whole-unsigned.ipa"; ls -l build/ipa/Payload/Trackhop.app/Trackhop; du -sh build/ipa/Payload/Trackhop.app; } | tee "$RUNNER_TEMP/out/size.txt"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: ios-whole
@@ -167,7 +167,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The Xcode Kotlin 2.4.20-2.4.21 is made for (kotlinlang.org, multiplatform compatibility guide).
       - name: Xcode
         run: |
@@ -175,12 +175,12 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
       # The machine has one of its own: a download that is refused (24/12) must not stop the run.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         continue-on-error: true
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: The app's library for the simulator
         if: ${{ inputs.app }}
         working-directory: ios
@@ -201,7 +201,7 @@ jobs:
         run: |
           ./gradlew :facade:linkReleaseFrameworkIosArm64
           prove/ipa.sh "$RUNNER_TEMP/ipa"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && inputs.app }}
         with:
           name: ios-screens
@@ -209,7 +209,7 @@ jobs:
             ${{ runner.temp }}/out
             !${{ runner.temp }}/out/*.xcresult
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.app.outcome == 'success' }}
         with:
           name: Trackhop-alpha-unsigned-ipa
@@ -225,7 +225,7 @@ jobs:
           xcrun simctl boot "$PHONE" || true
           xcrun simctl bootstatus "$PHONE" -b > /dev/null
           python3 prove/motore.py build/bin/iosSimulatorArm64/debugTest/test.kexe "$RUNNER_TEMP/motore" xcrun simctl spawn "$PHONE"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && inputs.engine }}
         with:
           name: ios-tests

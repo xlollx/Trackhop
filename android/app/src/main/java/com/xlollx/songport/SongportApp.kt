@@ -24,6 +24,8 @@ class SongportApp : Application() {
         super.onCreate()
         // Why the app last closed, in the diagnostics log (Settings › Help): the first thing a report needs.
         com.xlollx.songport.data.CrashLog.install(this)
+        // The app lock asks again after a time away, and keeps the pages out of the recent apps.
+        com.xlollx.songport.auth.AppLock.install(this)
         // The release switch: the 1.18 features in a 1.18 build, or on this device with Preview upcoming features on.
         com.xlollx.songport.Features.build = BuildConfig.V2
         // Apple Music removals by writing the whole list (undocumented): GitHub and F-Droid only, not the stores' builds.
@@ -42,6 +44,8 @@ class SongportApp : Application() {
         com.xlollx.songport.sync.SafFolder.install(this)
         // Notification channels: their secrets with the sign-ins, encrypted with the Keystore (TokenStore).
         com.xlollx.songport.notify.Notify.secretsInVault = true
+        // News about the user's playlists, whoever finds it: the day's notice sees to it (from the thread that found it).
+        com.xlollx.songport.sync.PlaylistNotices.onPut = { com.xlollx.songport.sync.PlaylistNoticesWorker.apply(this) }
         // Gemini Nano, where the phone has it: an AI without a key for the Roast and the generator.
         com.xlollx.songport.ai.NanoAi.init()
         // TikTok's pages: read here by the full build; on Google Play only through a connector plugin (BuiltIn.onAppStart).

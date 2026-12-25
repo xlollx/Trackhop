@@ -13,14 +13,15 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.io.ByteArrayOutputStream
+import java.io.Closeable
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
 import java.security.SecureRandom
 import java.util.Base64
-import javax.crypto.AEADBadTagException
-import javax.crypto.Cipher
 import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
-import javax.crypto.spec.SecretKeySpec
 
 /**
  * The encrypted full backup (Trackhop 1.18, behind the release switch): the `.trackhop` file of
@@ -45,7 +46,6 @@ object EncryptedBackup {
     private const val SALT_BYTES = 16
     private const val NONCE_BYTES = 12
     private const val KEY_BITS = 256
-    private const val TAG_BITS = 128
     /** A file asking for more rounds than this (or fewer than the floor) is refused: it would only hang the import. */
     private const val MAX_ITERATIONS = 2_000_000
     private const val MIN_ITERATIONS = 100_000
@@ -85,6 +85,8 @@ object EncryptedBackup {
         val web: WebSessions? = null,
         /** The web plugins' keys, beside the vault: an older version would take an entry of the vault for a sign-in. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val pluginKeys: Map<String, com.xlollx.songport.plugins.SavedKey>? = null,
+        /** A server's webhook (its address is a secret too) and, when asked for, its API token, hashed as it is kept: a phone has neither. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val server: Map<String, String>? = null,
     ) {
         /** How many sign-ins it holds, the web ones apart. */
         val count: Int get() = vault.size + clientSecrets.size + pluginKeys.orEmpty().size
@@ -93,10 +95,10 @@ object EncryptedBackup {
     /** The file opened: [plain] reads as a plain `.trackhop` file ([ConfigBackup.read], the channels...). */
     class Opened(val plain: String, val secrets: Secrets)
 
-    /** The password is not the file's, or the file was changed: nothing was read. */
     /** A file this Trackhop is too old to open: the app says so in the person's language. */
     class Newer(message: String) : IllegalArgumentException(message)
 
+    /** The password is not the file's, or the file was changed: nothing was read. */
     class WrongPassword : IllegalArgumentException("Wrong password, or the file was changed: nothing was imported.")
 
     /** An encrypted file where only a plain one is read (the release switch off, an older path). */
@@ -126,60 +128,108 @@ object EncryptedBackup {
 
     // ------------------------------------------------------------------ the envelope
 
-    /** [plain] sealed with [password]. The caller clears [password] afterwards. */
-    fun seal(plain: String, password: CharArray, random: SecureRandom = SecureRandom()): String {
+    /** What [plain] writes, sealed with [password], to [out], a piece at a time ([EncryptedPieces]). The caller clears [password] afterwards. */
+    fun seal(out: OutputStream, password: CharArray, random: SecureRandom = SecureRandom(), plain: (OutputStream) -> Unit) {
         require(password.size >= MIN_PASSWORD) { "The password needs at least $MIN_PASSWORD characters." }
         val salt = ByteArray(SALT_BYTES).also { random.nextBytes(it) }
         val nonce = ByteArray(NONCE_BYTES).also { random.nextBytes(it) }
         val kdf = Kdf()
+        val b64 = Base64.getEncoder()
+        // The envelope with nothing in it, its last field: what goes in is written between its two quotes.
+        val envelope = pretty.encodeToString(Envelope.serializer(), Envelope(kdf = kdf, salt = b64.encodeToString(salt), nonce = b64.encodeToString(nonce), ciphertext = ""))
+        val at = envelope.lastIndexOf('"')
         val key = derive(password, salt, kdf.iterations)
-        val sealed = try {
-            Cipher.getInstance("AES/GCM/NoPadding").run {
-                init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
-                updateAAD(aad(VERSION, kdf))
-                doFinal(plain.toByteArray(Charsets.UTF_8))
-            }
+        try {
+            out.write(envelope.substring(0, at).toByteArray(Charsets.UTF_8))
+            EncryptedPieces.seal(out, key, nonce, aad(VERSION, kdf), plain)
+            out.write(envelope.substring(at).toByteArray(Charsets.UTF_8))
+            out.flush()
         } finally {
             key.fill(0)
         }
-        val b64 = Base64.getEncoder()
-        return pretty.encodeToString(Envelope.serializer(), Envelope(kdf = kdf, salt = b64.encodeToString(salt), nonce = b64.encodeToString(nonce), ciphertext = b64.encodeToString(sealed)))
+    }
+
+    /** [plain] sealed with [password], for a short text. */
+    fun seal(plain: String, password: CharArray): String = ByteArrayOutputStream().also { out -> seal(out, password) { it.write(plain.toByteArray(Charsets.UTF_8)) } }.toString("UTF-8")
+
+    /** What a .trackhop file turned out to be: [Plain], or [Locked]. */
+    sealed interface Read
+
+    class Plain(val snapshot: ConfigBackup.Snapshot, val channels: List<Notify.Channel>) : Read
+
+    /** The .trackhop file [file], which is no longer needed afterwards; the sealed bytes of an encrypted one go to [dir]. Throws as [ConfigBackup.read] does. */
+    fun read(file: File, dir: File): Read = file.inputStream().use { locked(it, dir) } ?: ConfigBackup.read(file).let { (s, channels) -> Plain(s, channels) }
+
+    /** An encrypted file whose password is awaited: its sealed bytes wait on disk until [close]. */
+    class Locked internal constructor(private val envelope: Envelope, private val sealed: EncryptedPieces.Bytes) : Read, Closeable {
+        /**
+         * What [read] makes of the text inside, which it can go through more than once. Throws [WrongPassword]
+         * when the password is not the file's (or the file was changed), before [read] sees anything.
+         */
+        fun <T> open(password: CharArray, read: (() -> InputStream) -> T): T = opened(envelope, sealed, password, read)
+
+        /** The set-up inside with its channels and secrets. */
+        fun contents(password: CharArray): Contents = open(password) { plain ->
+            val snapshot = plain().use { ConfigBackup.readWhole(it) }
+            val beside = plain().use { ConfigBackup.beside(it) }
+            Contents(snapshot, beside.channels(), beside.secrets?.let { s -> runCatching { json.decodeFromJsonElement(Secrets.serializer(), s) }.getOrNull() } ?: Secrets())
+        }
+
+        override fun close() = sealed.close()
+    }
+
+    /** An encrypted file opened: the set-up, as a plain file has it, and the rest. */
+    class Contents(val snapshot: ConfigBackup.Snapshot, val channels: List<Notify.Channel>, val secrets: Secrets)
+
+    /**
+     * The encrypted file [input] gives, its sealed bytes put in [dir] (in memory without one) and not yet opened;
+     * null when it is another kind of file, a plain set-up too. One cut short throws [ConfigBackup.Unreadable].
+     */
+    fun locked(input: InputStream, dir: File?): Locked? {
+        val sealed = EncryptedPieces.Bytes(dir)
+        var kept = false
+        try {
+            var head: String? = null
+            sealed.write { out -> head = EncryptedPieces.split(input, "ciphertext", out) { name, text -> name == "format" && text != FORMAT } }
+            val text = head?.takeIf { isEncrypted(it) } ?: return null
+            // Whole, and ours: what is missing or odd in it is of a later version.
+            val e = runCatching { json.decodeFromString(Envelope.serializer(), text.removePrefix("\uFEFF")) }.getOrElse { throw ConfigBackup.Unreadable(ConfigBackup.Unread.NEWER) }
+            return Locked(e, sealed).also { kept = true }
+        } catch (e: EncryptedPieces.NotWhole) {
+            throw ConfigBackup.Unreadable(if (FORMAT in e.head) ConfigBackup.Unread.NOT_WHOLE else ConfigBackup.Unread.NOT_OURS)
+        } finally {
+            if (!kept) sealed.close()
+        }
     }
 
     /**
      * The text sealed in [text]. Throws [WrongPassword] when the password is not its own (or the file
      * was changed), and an [IllegalArgumentException] with a readable message when it is not one.
      */
-    fun open(text: String, password: CharArray): String {
-        val e = runCatching { json.decodeFromString(Envelope.serializer(), text.removePrefix("﻿")) }.getOrElse { throw ConfigBackup.unreadable(text, it) }
-        if (e.format != FORMAT) throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_OURS)
+    fun open(text: String, password: CharArray): String =
+        (locked(text.byteInputStream(), null) ?: throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_OURS)).open(password) { plain -> plain().use { String(it.readBytes(), Charsets.UTF_8) } }
+
+    private fun <T> opened(e: Envelope, bytes: EncryptedPieces.Bytes, password: CharArray, read: (() -> InputStream) -> T): T {
         if (e.version > VERSION) throw Newer("This file comes from a newer Trackhop: update this one first.")
         if (!(e.cipher == CIPHER && e.kdf.name == KDF && e.kdf.keyBits == KEY_BITS && e.kdf.iterations in MIN_ITERATIONS..MAX_ITERATIONS)) throw Newer("This encrypted file uses settings this Trackhop does not know.")
         val b64 = Base64.getDecoder()
         val salt: ByteArray
         val nonce: ByteArray
-        val sealed: ByteArray
         try {
-            salt = b64.decode(e.salt); nonce = b64.decode(e.nonce); sealed = b64.decode(e.ciphertext)
+            salt = b64.decode(e.salt); nonce = b64.decode(e.nonce)
         } catch (x: IllegalArgumentException) {
             throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_WHOLE)
         }
-        if (!(salt.size >= SALT_BYTES && nonce.size == NONCE_BYTES && sealed.size > TAG_BITS / 8)) throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_WHOLE)
+        if (!(salt.size >= SALT_BYTES && nonce.size == NONCE_BYTES && bytes.size > EncryptedPieces.TAG_BYTES)) throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_WHOLE)
         val key = derive(password, salt, e.kdf.iterations)
-        val plain = try {
-            Cipher.getInstance("AES/GCM/NoPadding").run {
-                init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
-                updateAAD(aad(e.version, e.kdf))
-                doFinal(sealed)
-            }
-        } catch (x: AEADBadTagException) {
-            throw WrongPassword()
-        } catch (x: java.security.GeneralSecurityException) {
-            throw WrongPassword()
+        try {
+            if (!EncryptedPieces.matches(bytes::open, bytes.size, key, nonce, aad(e.version, e.kdf))) throw WrongPassword()
+            return read { EncryptedPieces.text(bytes::open, bytes.size, key, nonce) }
+        } catch (x: OutOfMemoryError) {
+            throw ConfigBackup.Unreadable(ConfigBackup.Unread.TOO_LARGE)
         } finally {
             key.fill(0)
         }
-        return try { String(plain, Charsets.UTF_8) } finally { plain.fill(0) }
     }
 
     /** The envelope's own settings are authenticated with the text: changing one makes the file unreadable. */
@@ -196,7 +246,14 @@ object EncryptedBackup {
 
     // ------------------------------------------------------------------ the file
 
-    /** [plain] (a plain backup's text, channels and all) with [secrets], sealed with [password]. */
+    /** This Trackhop's set-up with its channels and [secrets], sealed with [password], to [out]: each File playlist is read when its turn comes. */
+    fun write(env: Env, out: OutputStream, writtenBy: String, secrets: Secrets, password: CharArray, history: Boolean = false, deviceName: String = "", language: String = "") =
+        seal(out, password) { plain ->
+            val beside = listOfNotNull(Notify.forBackup(env)?.let { "notifications" to it }, "secrets" to json.encodeToJsonElement(Secrets.serializer(), secrets))
+            ConfigBackup.write(env, plain, writtenBy, history, deviceName, language, beside.toMap())
+        }
+
+    /** [plain] (a plain backup's text, channels and all) with [secrets], sealed with [password]; for a short one. */
     fun wrap(plain: String, secrets: Secrets, password: CharArray): String {
         val o = runCatching { Json.parseToJsonElement(plain.removePrefix("﻿")).jsonObject }
             .getOrElse { throw IllegalArgumentException("Not a Trackhop configuration file.") }
@@ -204,10 +261,9 @@ object EncryptedBackup {
         return seal(inner.toString(), password)
     }
 
-    /** [text] opened with [password]: the plain backup and its secrets. Throws as [open] does. */
-    fun unwrap(text: String, password: CharArray): Opened = try { opened(open(text, password)) } catch (e: OutOfMemoryError) { throw ConfigBackup.unreadable("", e) }
-
-    private fun opened(inner: String): Opened {
+    /** [text] opened with [password]: the plain backup and its secrets, for a short one. Throws as [open] does. */
+    fun unwrap(text: String, password: CharArray): Opened {
+        val inner = open(text, password)
         val o = runCatching { Json.parseToJsonElement(inner).jsonObject }.getOrElse { throw ConfigBackup.unreadable(inner, it) }
         val secrets = o["secrets"]?.let { runCatching { json.decodeFromJsonElement(Secrets.serializer(), it) }.getOrNull() } ?: Secrets()
         return Opened(JsonObject(o - "secrets").toString(), secrets)
@@ -220,10 +276,10 @@ object EncryptedBackup {
 
     /**
      * Vault entries that never travel: a shared playlist's key is this device's own (its group stays
-     * here too), and a web plugin's key goes with its address ([Secrets.pluginKeys]).
+     * here too), a web plugin's key goes with its address ([Secrets.pluginKeys]), and the sign-in of a do-it-yourself service is made again.
      */
     private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey("")) ||
-        id.startsWith(com.xlollx.songport.plugins.PluginStore.vaultId(""))
+        id.startsWith(com.xlollx.songport.plugins.PluginStore.vaultId("")) || id.startsWith(com.xlollx.songport.diy.DiyServices.PREFIX)
 
     /**
      * This Trackhop's secrets: the vault (without what [isWeb] says is a web sign-in, and without the

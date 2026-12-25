@@ -67,6 +67,14 @@ data class Track(
      */
     @kotlinx.serialization.Transient val albumId: String? = null,
     /**
+     * In a playlist file exported from a service: that service and the song's exact id there, "spotify:4uLU6hMC…"
+     * (the columns `service` and `track_id`), so the file brought back to it gives the very same songs. Kept in
+     * Trackhop's own CSV; never in JSON.
+     */
+    @kotlinx.serialization.Transient val idOn: String? = null,
+    /** Who added it to the playlist, as the service names them (Spotify's user id); for an export only. */
+    @kotlinx.serialization.Transient val addedBy: String = "",
+    /**
      * Where the song's file is, where the service says (#103): a library file's `Location` (iTunes,
      * rekordbox), an M3U/PLS/WPL entry, a personal server's own path (Subsonic `path`, Jellyfin/Emby
      * `Path`, Plex `Media.Part.file`). The same file on both sides is the same song, whatever its tags
@@ -276,6 +284,12 @@ data class SyncJob(
     val sourceCover: String? = null,
     /** The source's cover goes to the target, at creation and when the source changes it, where the target takes one. On by default. */
     val copyCover: Boolean = true,
+    /**
+     * The user's own files in a Spotify playlist (local files) are looked for on the other service too
+     * (sync/OwnFiles). Off unless asked for: a sync made before it goes on as it did. In a two-way pair
+     * the first half's word counts for both ([com.xlollx.songport.sync.OwnFiles.on]).
+     */
+    val ownFiles: Boolean = false,
     /**
      * When the source last took a new name: renamed again within days, it is one that names itself
      * (a Spotify daylist, several titles a day), and the sync keeps its own name from then on.
@@ -649,6 +663,8 @@ data class TwoWayPlan(
     val givesShort: Boolean = false,
     /** For the state ([com.xlollx.songport.data.PairState.hidden]). */
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
+    /** For the state ([com.xlollx.songport.data.PairState.lost]). */
+    val lost: Map<String, Map<String, Boolean>> = emptyMap(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */

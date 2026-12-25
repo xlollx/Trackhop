@@ -65,6 +65,9 @@ internal val <T : Any> T.javaClass: JvmClass<T> get() = JvmClass(this::class)
 internal val <T : Any> kotlin.reflect.KClass<T>.java: JvmClass<T> get() = JvmClass(this)
 
 internal fun <K, V> MutableMap<K, V>.putIfAbsent(key: K, value: V): V? = this[key] ?: run { this[key] = value; null }
+internal fun <K, V> MutableMap<K, V>.remove(key: K, value: V): Boolean = (containsKey(key) && this[key] == value).also { if (it) remove(key) }
+internal typealias Process = java.lang.Process
+internal typealias ProcessBuilder = java.lang.ProcessBuilder
 internal fun <K, V> MutableMap<K, V>.computeIfAbsent(key: K, make: (K) -> V): V = getOrPut(key) { make(key) }
 internal fun <K, V : Any> MutableMap<K, V>.merge(key: K, value: V, join: (V, V) -> V?): V? {
     val now = this[key]?.let { join(it, value) } ?: if (this[key] == null) value else null

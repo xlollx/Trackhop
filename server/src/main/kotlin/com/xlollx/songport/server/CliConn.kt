@@ -27,14 +27,15 @@ internal class CliConn(private val c: CliCommands) {
                 "Sent with every request to the server (Cloudflare Access, Pangolin, Authelia…). One header per argument; they replace the ones before. Without any it shows their names, never their values."),
             Cli.Cmd("why", "Syncs", listOf("why <sync> \"Artist - Title\""), "why a track was not matched: the closest candidates, their score and its parts"),
             Cli.Cmd("plex", "Discover", listOf(
+                "plex signin [--pick \"<server>\"] [--service plex@2] [--header \"Name: value\"]",
                 "plex sounds-like \"<song>\" [--service plex@2] [--limit 25]",
                 "plex adventure \"<from song>\" \"<to song>\" [--service plex@2]",
                 "plex users [--service plex@2]",
                 "plex copy \"<playlist>\" --to <user> [--service plex@2]",
-            ), "Plex: songs that sound alike, a sonic adventure, a playlist copied to a user of the server",
-                "Sounds like and Sonic adventure need a Plex Pass server that analysed its music.", listOf("sounds-like", "adventure", "users", "copy")),
+            ), "Plex: sign in; songs that sound alike, a sonic adventure, a playlist copied to a user of the server",
+                "signin prints a link to open on any device and waits until you approve Trackhop there. With several servers it asks which one, or takes the one named by --pick.\nSounds like and Sonic adventure need a Plex Pass server that analysed its music.", listOf("signin", "sounds-like", "adventure", "users", "copy")),
         )
-        val valued: Set<String> = setOf("to")
+        val valued: Set<String> = setOf("to", "pick", "header")
         private val pretty = Json { prettyPrint = true }
     }
 
@@ -113,8 +114,38 @@ internal class CliConn(private val c: CliCommands) {
         return 0
     }
 
+    /** "plex signin": the link, the wait for the approval, then the server; everything of the account stays on the server's side. */
+    private fun plexSignIn(o: Cli.Opts): Int {
+        val account = "plex/${enc(o.value("service") ?: "plex")}/signin"
+        val started = api.post(account, buildJsonObject { o.value("header")?.let { put("headers", it) } }).jsonObject
+        // With --json too: on stderr, so what is printed stays JSON.
+        val say = if (c.asJson) System.err else out
+        say.println("Open this link on any device and approve Trackhop:\n${started.s("url")}\nWaiting...")
+        val here = "$account/${enc(started.s("signin"))}"
+        while (true) {
+            var r = api.post(here).jsonObject
+            if (r.s("state") == "waiting") { Thread.sleep(2000); continue }
+            if (r.s("state") == "pick") {
+                val servers = r["servers"]!!.jsonArray.map { it.jsonObject }
+                r = api.post(here, buildJsonObject { put("machine", pickServer(servers, o.value("pick"), say).s("machine")) }).jsonObject
+            }
+            if (c.asJson) print(r) else out.println("Connected: ${r.s("server")}.")
+            return 0
+        }
+    }
+
+    private fun pickServer(servers: List<JsonObject>, asked: String?, say: java.io.PrintStream): JsonObject {
+        fun named(n: String) = servers.firstOrNull { it.s("name").equals(n.trim(), ignoreCase = true) || it.s("machine") == n.trim() }
+        if (asked != null) return named(asked) ?: throw Cli.Failure(1, "no server \"$asked\" in this Plex account: ${servers.joinToString(", ") { it.s("name") }}")
+        servers.forEachIndexed { i, s -> say.println("${i + 1}. ${s.s("name")}${if (s.s("owned") == "true") "" else " (shared with you)"}") }
+        say.println("Which one? Its number:")
+        val line = readlnOrNull() ?: throw Cli.Failure(1, "this account has several servers: run it again with --pick \"<server>\"")
+        return line.trim().toIntOrNull()?.let { servers.getOrNull(it - 1) } ?: named(line) ?: throw Cli.Failure(1, "no server \"${line.trim()}\"")
+    }
+
     private fun plex(p: List<String>, o: Cli.Opts): Int {
-        val usage = "usage: trackhop plex sounds-like \"<song>\" | adventure \"<from>\" \"<to>\" | users | copy \"<playlist>\" --to <user>"
+        val usage = "usage: trackhop plex signin | sounds-like \"<song>\" | adventure \"<from>\" \"<to>\" | users | copy \"<playlist>\" --to <user>"
+        if (p.firstOrNull() == "signin") return plexSignIn(o)
         val account = plexAccount(o)
         return when (p.firstOrNull()) {
             "sounds-like" -> {

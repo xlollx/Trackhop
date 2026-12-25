@@ -9,7 +9,8 @@ import kotlin.native.concurrent.Worker
 typealias CancellationException = kotlin.coroutines.cancellation.CancellationException
 
 /** A lock for every access; the views (keys, values, entries) are copies for reading, as a walk through them must not see a change. */
-class ConcurrentHashMap<K : Any, V : Any> : AbstractMutableMap<K, V>() {
+class ConcurrentHashMap<K : Any, V : Any>() : AbstractMutableMap<K, V>() {
+    constructor(from: Map<K, V>) : this() { putAll(from) }
     private val map = LinkedHashMap<K, V>()
     private val lock = newLock()
     override val size: Int get() = lock.alone { map.size }
@@ -19,6 +20,8 @@ class ConcurrentHashMap<K : Any, V : Any> : AbstractMutableMap<K, V>() {
     override fun put(key: K, value: V): V? = lock.alone { map.put(key, value) }
     override fun remove(key: K): V? = lock.alone { map.remove(key) }
     override fun clear() = lock.alone { map.clear() }
+    fun remove(key: K, value: V): Boolean = lock.alone { (map[key] == value).also { if (it) map.remove(key) } }
+    fun compute(key: K, make: (K, V?) -> V?): V? = lock.alone { make(key, map[key]).also { if (it == null) map.remove(key) else map[key] = it } }
     fun putIfAbsent(key: K, value: V): V? = lock.alone { map[key] ?: run { map[key] = value; null } }
     fun getOrPut(key: K, make: () -> V): V = get(key) ?: make().let { putIfAbsent(key, it) ?: it }
     fun computeIfAbsent(key: K, make: (K) -> V): V = lock.alone { map.getOrPut(key) { make(key) } }
@@ -64,7 +67,7 @@ enum class TimeUnit(private val ms: Long) {
 fun interface Runnable { fun run() }
 fun interface ThreadFactory { fun newThread(work: () -> Unit): java.lang.Thread }
 interface Future<T> { fun get(): T = get(1, TimeUnit.DAYS); fun get(n: Long, unit: TimeUnit): T; fun cancel(running: Boolean): Boolean }
-interface ScheduledFuture<T> : Future<T>
+interface ScheduledFuture<T> : Future<T> { fun getDelay(unit: TimeUnit): Long }
 interface ExecutorService {
     fun execute(work: () -> Unit)
     fun <T> submit(work: () -> T): Future<T>
@@ -94,13 +97,14 @@ private class Threads(n: Int) : ScheduledExecutorService {
     override fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> = later(work, n, unit)
     private fun <T> later(work: () -> T, n: Long, unit: TimeUnit): ScheduledFuture<T> {
         if (isShutdown) throw RejectedExecutionException("shut down")
-        val job = Job(work)
+        val job = Job(java.lang.System.currentTimeMillis() + unit.toMillis(n), work)
         val i = lock.alone { val i = load.indices.minBy { load[it] }; load[i]++; i }
         val w = lock.alone { all[i] ?: Worker.start().also { all[i] = it } }
         w.executeAfter(unit.toMillis(n) * 1000) { try { job.run() } finally { lock.alone { load[i]-- } } }
         return job
     }
-    private class Job<T>(private val work: () -> T) : ScheduledFuture<T> {
+    private class Job<T>(private val at: Long, private val work: () -> T) : ScheduledFuture<T> {
+        override fun getDelay(unit: TimeUnit): Long = (at - java.lang.System.currentTimeMillis()).let { if (it <= 0) it else unit.toMillis(1).let { one -> (it + one - 1) / one } }
         /** 0 waiting, 1 started, 2 done, 3 called off. */
         private val state = java.util.concurrent.atomic.AtomicInteger(0)
         private var made: Result<T>? = null
@@ -119,7 +123,25 @@ private class Threads(n: Int) : ScheduledExecutorService {
     }
 }
 
-class LinkedBlockingQueue
+/** First in, first out, up to [most]: [offer] says whether there was room. */
+class LinkedBlockingQueue<T : Any>(private val most: Int = Int.MAX_VALUE) {
+    private val all = ArrayDeque<T>()
+    private val lock = newLock()
+    val size: Int get() = lock.alone { all.size }
+    fun offer(one: T): Boolean = lock.alone { (all.size < most).also { if (it) all.addLast(one) } }
+    fun add(one: T): Boolean = offer(one).also { check(it) { "Queue full" } }
+    fun poll(): T? = lock.alone { all.removeFirstOrNull() }
+    fun poll(n: Long, unit: TimeUnit): T? { val end = java.lang.System.currentTimeMillis() + unit.toMillis(n); while (true) { poll()?.let { return it }; if (java.lang.System.currentTimeMillis() >= end) return null; java.lang.Thread.sleep(2) } }
+    fun clear() = lock.alone { all.clear() }
+}
+class ConcurrentLinkedDeque<T : Any> {
+    private val all = ArrayDeque<T>()
+    private val lock = newLock()
+    val size: Int get() = lock.alone { all.size }
+    operator fun contains(one: T): Boolean = lock.alone { one in all }
+    fun addFirst(one: T) = lock.alone { all.addFirst(one) }
+    fun pollLast(): T? = lock.alone { all.removeLastOrNull() }
+}
 class TimeoutException(message: String? = null) : Exception(message)
 class ExecutionException(cause: Throwable) : Exception(cause.message, cause)
 /** A copy at each change: a walk through it never sees one. */
@@ -133,22 +155,38 @@ class CopyOnWriteArrayList<T> : AbstractMutableList<T>() {
     override fun removeAt(index: Int): T = lock.alone { val old = all[index]; all = all.toMutableList().also { it.removeAt(index) }; old }
     override fun iterator(): MutableIterator<T> { val now = lock.alone { all }; var i = 0; return object : MutableIterator<T> { override fun hasNext() = i < now.size; override fun next() = now[i++]; override fun remove() = throw UnsupportedOperationException() } }
 }
-/** A piece of work on a thread of its own, waited for up to a limit. */
-class CompletableFuture<T> private constructor(work: () -> T) {
-    private val done = java.util.concurrent.atomic.AtomicBoolean(); private var result: Result<T>? = null
-    init { java.lang.Thread({ result = runCatching(work); done.set(true) }).start() }
+interface CompletionStage<T>
+/** An answer that somebody gives later ([complete]), or a piece of work on a thread of its own ([supplyAsync]); waited for up to a limit. */
+class CompletableFuture<T> : CompletionStage<T> {
+    private val said = java.util.concurrent.atomic.AtomicReference<Result<T>?>(null)
+    val isDone: Boolean get() = said.get() != null
+    fun complete(v: T): Boolean = said.compareAndSet(null, Result.success(v))
+    fun completeExceptionally(e: Throwable): Boolean = said.compareAndSet(null, Result.failure(e))
     fun get(n: Long, unit: TimeUnit): T {
         val end = java.lang.System.currentTimeMillis() + unit.toMillis(n)
-        while (!done.get()) { if (java.lang.System.currentTimeMillis() > end) throw TimeoutException(); java.lang.Thread.sleep(5) }
-        return result!!.getOrElse { throw ExecutionException(it) }
+        while (true) {
+            said.get()?.let { r -> return r.getOrElse { throw ExecutionException(it) } }
+            if (java.lang.System.currentTimeMillis() > end) throw TimeoutException()
+            java.lang.Thread.sleep(5)
+        }
     }
-    companion object { fun <T> supplyAsync(work: () -> T) = CompletableFuture(work) }
+    companion object {
+        fun <T> supplyAsync(work: () -> T): CompletableFuture<T> = CompletableFuture<T>().also { f -> java.lang.Thread({ try { f.complete(work()) } catch (e: Throwable) { f.completeExceptionally(e) } }).start() }
+    }
 }
 /** As many threads as [max]; they stay: a few idle ones cost little, and an app has one engine. */
 class ThreadPoolExecutor private constructor(threads: ExecutorService) : ExecutorService by threads {
-    constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue, make: ThreadFactory) : this(Threads(max))
-    constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue) : this(Threads(max))
+    constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue<Runnable>, make: ThreadFactory) : this(Threads(max))
+    constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue<Runnable>) : this(Threads(max))
     fun allowCoreThreadTimeOut(on: Boolean) = Unit
+}
+class Semaphore(n: Int) {
+    private var free = n
+    private val lock = newLock()
+    fun tryAcquire(): Boolean = lock.alone { (free > 0).also { if (it) free-- } }
+    fun tryAcquire(n: Long, unit: TimeUnit): Boolean { val end = java.lang.System.currentTimeMillis() + unit.toMillis(n); while (!tryAcquire()) { if (java.lang.System.currentTimeMillis() >= end) return false; java.lang.Thread.sleep(2) }; return true }
+    fun acquire() { while (!tryAcquire()) java.lang.Thread.sleep(2) }
+    fun release() = lock.alone { free++; Unit }
 }
 /** A door that opens once [n] have counted. */
 class CountDownLatch(n: Int) {
