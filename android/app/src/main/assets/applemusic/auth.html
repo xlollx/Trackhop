@@ -37,7 +37,9 @@
   go.onclick = function () { location.reload(); };
 
   function fail(e) {
-    err.textContent = words.failed.replace('%', function () { return String((e && e.message) || e || 'MusicKit'); });
+    // The first % of the app's sentence is where the reason goes.
+    var parts = words.failed.split('%');
+    err.textContent = parts.shift() + String((e && e.message) || e || 'MusicKit') + parts.join('%');
     msg.textContent = '';
     go.hidden = false;
     if (window.Bridge && Bridge.onError) Bridge.onError(err.textContent);
