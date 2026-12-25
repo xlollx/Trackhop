@@ -79,7 +79,7 @@ private fun Web.twinsHtml(p: MusicProvider, groups: List<PlaylistTwins.Group>): 
             append("""<label class="check"><input type="radio" name="keep" value="${h(c.playlist.id)}"${if (i == g.keep) " checked" else ""}> ${h(c.playlist.name)} <span class="muted">· ${h(notes)}</span></label>""")
         }
         append("""<label class="check"><input type="checkbox" name="add" checked> ${th("web_first_add_to_the_one_kept")}</label>""")
-        append("""<p><button class="danger" onclick="return confirm('Delete the other copies? Each is saved in Files first.')">${th("web_keep_the_ticked_one_delete_the")}</button></p></form>""")
+        append("""<p><button class="danger" onclick="return confirm('${h(Html.js(tx("web_delete_other_copies")))}')">${th("web_keep_the_ticked_one_delete_the")}</button></p></form>""")
     }
 }
 

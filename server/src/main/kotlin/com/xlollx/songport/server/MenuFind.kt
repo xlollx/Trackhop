@@ -28,12 +28,12 @@ a=a.normalize('NFC');o='';for(i=0;i<a.length;i++){k=a.charCodeAt(i);o+=k>=0x30a1
 return o.replace(/\s+/g,' ').trim()}"""
     }
 
-    internal val SCRIPT: String = """<script>(function(){if(!''.normalize)return;
+    internal val SCRIPT: String get() = """<script>(function(){if(!''.normalize)return;
 $FOLD
 function field(total,id,draw){var i=document.createElement('input'),n=document.createElement('p');i.type='search';i.className='find-in';i.autocomplete='off';
-i.placeholder='Find among '+total+' playlists';i.setAttribute('aria-label',i.placeholder);i.setAttribute('aria-controls',id);
+i.placeholder='${Html.js(tx("web_find_among"))}'.replace('%s',total);i.setAttribute('aria-label',i.placeholder);i.setAttribute('aria-controls',id);
 n.className='muted find-n';n.setAttribute('role','status');n.hidden=true;
-i.addEventListener('input',function(){var q=fold(i.value),hit=draw(q);n.hidden=!q;n.textContent=hit?hit+' of '+total:'No playlist has these words.'});
+i.addEventListener('input',function(){var q=fold(i.value),hit=draw(q);n.hidden=!q;n.textContent=hit?'${Html.js(tx("web_hits_of"))}'.replace('%s',hit).replace('%s',total):'${Html.js(tx("web_no_playlist_has_these_words"))}'});
 return [i,n]}
 [].forEach.call(document.querySelectorAll('select[data-find]'),function(s,k){
 var all=[].slice.call(s.options),total=all.filter(function(o){return o.value!==''}).length;if(total<$FROM)return;
@@ -45,7 +45,7 @@ all.forEach(function(o,j){var found=o.value!==''&&names[j].indexOf(q)>=0;
 if(found){hit++;if(first===null)first=o.value}
 if(found||o.value===''||on[j]){s.appendChild(o);if(many)o.selected=on[j]}
 if(o.value===picked&&(found||!q))there=true});
-if(!many){s.value=there?picked:first===null?'':first;s.setCustomValidity(s.options.length?'':'No playlist has these words.')}
+if(!many){s.value=there?picked:first===null?'':first;s.setCustomValidity(s.options.length?'':'${Html.js(tx("web_no_playlist_has_these_words"))}')}
 return hit});
 s.parentNode.insertBefore(f[0],s);s.parentNode.insertBefore(f[1],s);s.size=8;s.style.width='100%';if(!many)s.value=picked;
 f[0].addEventListener('keydown',function(e){if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();s.focus()}})});

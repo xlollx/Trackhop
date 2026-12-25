@@ -307,7 +307,7 @@ private fun Web.wantedFolderCard(): String {
     val problem = WantedFolderServer.problem(env)
     return buildString {
         append("""<form method="post" action="/tools/wanted" class="card" id="folder"><input type="hidden" name="action" value="folder"><h3>${th("wanted_folder_title")}</h3>""")
-        append("""<p class="muted">After every sync that changes the list (and when Trackhop starts), the list is written to this folder of the server, to import it more easily: <code>trackhop-missing.csv</code>, <code>trackhop-missing-simple.csv</code>, <code>.m3u</code>, <code>.txt</code>, <code>.json</code> and <code>trackhop-missing-lidarr.json</code>. A file Trackhop did not make is never overwritten. ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, the easiest is Trackhop's data folder (button above): nothing to add. Or mount a volume for it (<code>- /srv/music-lists:/lists</code> under the trackhop service's volumes, then <code>docker compose up -d</code>) and write <code>/lists</code> here. "}Leave it empty to stop.</p>""")
+        append("""<p class="muted">${th("web_wanted_folder_1")} ${if (edition == Html.Edition.DESKTOP) "" else th("web_wanted_folder_2") + " "}${th("web_leave_it_empty_to_stop")}</p>""")
         if (problem != null) append("""<p class="err" role="alert">${h(problem)}</p>""")
         val own = WantedFolderServer.dataFolder(env.dataDir).path
         append("""<p><button name="usedata" value="1" formaction="/tools/wanted" formnovalidate>${th("web_use_trackhops_data_folder")}</button> <span class="muted">${th("web_on_the_host_inside_your_trackhop", h(own))}</span></p>""")

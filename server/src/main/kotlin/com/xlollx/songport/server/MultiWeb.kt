@@ -367,7 +367,7 @@ internal fun Web.multiCard(group: SharedGroup): String {
             last.error != null -> """<span class="err">${h(last.error)}</span>"""
             else -> """<span class="ok">${h(env.text("pill_ok"))}</span>"""
         }
-    val timing = anchor?.let { Timing.describe(it) }.orEmpty()
+    val timing = anchor?.let { timingSaid(it) }.orEmpty()
     val paused = members.isNotEmpty() && members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
     val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · ${tx("web_next", Html.date(it))}" } ?: ""
     val lastRun = members.flatMap { listOfNotNull(it.down, it.up) }.maxOfOrNull { it.lastRunEpoch } ?: 0
@@ -825,7 +825,7 @@ private fun Web.multiHead(group: SharedGroup, members: List<Nway.Member>, run: N
     val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · ${tx("web_next", Html.date(it))}" } ?: ""
     val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) th("sync_paused") else th("widget_running")}</span>""" else Html.postButton("/multi/$id/run", tx("shared_sync_now"))
     return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><h2 class="nway-what"><span aria-hidden="true">${if (NwayKind.of(members) == NwayKind.FROM_ONE) "→" else "⇄"}</span> ${h(multiLine(members))}</h2>
-<p>$status</p><p class="muted">${h(anchor?.let { Timing.describe(it) }.orEmpty())}${if (paused) " <span class=\"badge\">paused</span>" else ""}$next</p>${if (run == null) continuesLine(jobs, "/multi/$id/continue") else ""}
+<p>$status</p><p class="muted">${h(anchor?.let { timingSaid(it) }.orEmpty())}${if (paused) " <span class=\"badge\">${th("web_paused")}</span>" else ""}$next</p>${if (run == null) continuesLine(jobs, "/multi/$id/continue") else ""}
 <div class="actions">$button</div></div>"""
 }
 
@@ -1009,7 +1009,7 @@ private fun Web.multiChanges(r: Web.Req, group: SharedGroup, added: Boolean) {
     val batch = NwayHistory.batches(d.reports, members).lastOrNull().orEmpty()
     val kind = if (added) NwayChanges.Kind.ADDED else NwayChanges.Kind.REMOVED
     val songs = NwayChanges.group(NwayChanges.changes(d, batch, members, kind), members.map { it.down.id })
-    val title = "${group.name}: ${if (added) "added" else "removed"}"
+    val title = if (added) tx("web_name_added", group.name) else tx("web_name_removed", group.name)
     val body = StringBuilder("""<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p>""")
     if (songs.isEmpty()) body.append("""<p class="muted">${if (added) th("web_nothing_added_at_the_last_run") else th("web_nothing_removed_at_the_last_run")}</p>""")
     else body.append("""<p class="muted">${songs.sumOf { it.changes.size }.let { all -> if (added) thp("web_songs_additions_at_the_last_run", songs.size, songs.size, all, Html.date(batch.first().startedEpoch)) else thp("web_songs_removals_at_the_last_run", songs.size, songs.size, all, Html.date(batch.first().startedEpoch)) }}</p>""")

@@ -45,7 +45,7 @@ internal object NotifyPages {
         is NotifTarget.Update -> t.url ?: Updates.RELEASES
     }
 
-    private val TIME = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", java.util.Locale.ENGLISH)
+    private val TIME get() = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Language.locale)
 
     fun time(at: Long): String = TIME.format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
 

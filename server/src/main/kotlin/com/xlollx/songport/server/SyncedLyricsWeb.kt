@@ -241,7 +241,7 @@ private fun Web.previewHtml(service: MusicProvider, found: List<SyncedLyrics.Pro
 
 /** The tile under Tools › Clean up; none while the release switch is off. */
 internal fun v2CleanUpTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
-    Tool("/tools/nolyrics", "Synced lyrics", tx("web_find_and_add_lyrics_on_your"),
+    Tool("/tools/nolyrics", tx("web_task_synced_lyrics"), tx("web_find_and_add_lyrics_on_your"),
         tx("web_the_songs_on_your_navidrome_2"), "synced"),
 )
 

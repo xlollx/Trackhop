@@ -113,7 +113,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     }
     if (tracks.size > 1000) body.append("<li class=\"muted\">… ${th("web_more", tracks.size - 1000)}</li>")
     body.append("</ol>")
-    if (removable && tracks.isNotEmpty()) body.append("""<p><button class="danger" onclick="return confirm('Take the ticked tracks out of ${h(Html.js(playlist.name))}?')">${th("web_take_out_the_ticked_tracks")}</button></p>""")
+    if (removable && tracks.isNotEmpty()) body.append("""<p><button class="danger" onclick="return confirm('${h(Html.js(tx("web_take_the_ticked_out_of", playlist.name)))}')">${th("web_take_out_the_ticked_tracks")}</button></p>""")
     body.append("</form>")
     if (owned && service.canDeletePlaylists) {
         body.append("<p>" + Html.postButton(back, tx("web_delete_this_playlist"), "danger", fields = mapOf("action" to "delete"), confirm = tx("web_delete_on_this_cannot_be_undone", playlist.name, service.label(env))) + "</p>")

@@ -74,7 +74,7 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
         )
     }
     if (files.size > 1) sb.append(
-        """<form id="bulk" method="post" action="/files/bulk" onsubmit="return event.submitter.value != 'delete' || confirm('Delete the ticked files? Syncs that use them stop finding them.')">""" +
+        """<form id="bulk" method="post" action="/files/bulk" onsubmit="return event.submitter.value != 'delete' || confirm('${h(Html.js(tx("web_delete_ticked_files")))}')">""" +
             """<p class="muted">${th("web_with_the_ticked_files")} <select name="format" aria-label="${th("web_format")}">""" +
             ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${it.label}</option>""" } +
             """</select> <button class="secondary" name="action" value="zip">${th("web_download_as_zip")}</button> """ +
@@ -88,11 +88,11 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
 <label>${th("web_names_like_a_b_c_in")}</label><select name="names">${nameLayoutOptions()}</select>
 <p class="muted">${th("web_automatic_reads_them_as_artist")}</p>
 <details${if (env.store.data.settings.fileNameLayout == "CUSTOM") " open" else ""}><summary>${th("web_your_own_patterns")}</summary>
-<p class="muted">Used when “Your own patterns” is chosen above. One per line, tried in order; a line none of them reads is read as usual.
-Read: <code>{artist}</code>, <code>{album}</code>, <code>{title}</code> (needed), <code>{albumartist}</code>, <code>{composer}</code>, <code>{genre}</code>, <code>{year}</code>. Skipped: any other <code>{name}</code>, such as <code>{track}</code> or <code>{disc}</code>; <code>*</code> is any text, <code>**/</code> any folders.
-<code>[ ]</code> marks an optional part (<code>\[ \]</code> are brackets), <code>/</code> goes between folders; spaces, dashes and capitals are loose; the pattern is matched against the end of the path.
-Examples: <code>{artist}/{album}/{track} {title}</code> · <code>Music/{artist}/**/{year} - {album}/[Disc {disc}/]{track} {title}</code> · <code>{artist} - {album} - {track} {title}</code> · <code>{genre}/{composer}/{album}/{track} {title}</code> · <code>{title} ({artist})</code>.
-Or a regular expression after <code>re:</code> with named groups, such as <code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.+)$</code>.</p>
+<p class="muted">${th("web_patterns_help_1")}
+${th("web_patterns_help_2")}
+${th("web_patterns_help_3")}
+${th("web_patterns_help_4")} <code>{artist}/{album}/{track} {title}</code> · <code>Music/{artist}/**/{year} - {album}/[Disc {disc}/]{track} {title}</code> · <code>{artist} - {album} - {track} {title}</code> · <code>{genre}/{composer}/{album}/{track} {title}</code> · <code>{title} ({artist})</code>.
+${th("web_patterns_help_5", """<code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.+)$</code>""")}</p>
 <textarea name="patterns" rows="4" spellcheck="false" style="font-family:monospace">${h(env.store.data.settings.fileNamePatterns.joinToString("\n"))}</textarea>
 <label>${th("files_patterns_try")}</label><input name="sample" value="${h(sample)}" spellcheck="false">
 <p><button class="secondary" formaction="/files/try" formenctype="application/x-www-form-urlencoded" formnovalidate>${th("web_try_the_patterns")}</button></p></details>
@@ -263,7 +263,7 @@ internal fun Web.importUploaded(fileName: String, input: java.io.InputStream): S
     val name = fileName.substringAfterLast('/').substringAfterLast('\\')
     var leftOut = com.xlollx.songport.sync.ItunesLibrary.LeftOut()
     val n = runCatching { LocalFilesProvider.importStream(env, name, PlaylistFiles.reader(input), onLeftOut = { leftOut = it }).trackCount }
-        .getOrElse { return "/connectors/csv?err=${q("Nothing was added from $name: ${it.message ?: tx("web_could_not_read_the_file")}")}" }
+        .getOrElse { return "/connectors/csv?err=${q(tx("web_nothing_added_from", name, it.message ?: tx("web_could_not_read_the_file")))}" }
     if (n == 0) return "/connectors/csv?err=${q(tx("web_no_tracks_found_in", name))}"
     env.log("files", "imported $name: $n tracks")
     val skipped = leftOut.text()?.let { " $it" } ?: ""

@@ -132,7 +132,7 @@ internal fun Web.radioCreate(r: Web.Req) {
     env.store.upsertJob(job)
     runner.radio.tick(java.time.LocalDateTime.now())
     env.log("radio", "new radio sync: $station → ${dst.label(env)}: $dstName (${RadioTitles.describe(radio)})")
-    redirect(r.ex, "/syncs/${q(job.id)}?ok=${q(tx("web_created_trackhop_listens_and_adds", RadioTitles.describe(radio), dstName))}")
+    redirect(r.ex, "/syncs/${q(job.id)}?ok=${q(tx("web_created_trackhop_listens_and_adds", timingSaid(radio), dstName))}")
 }
 
 /** On a radio sync's page: what it hears now, and its days and hours. */
@@ -140,7 +140,7 @@ internal fun Web.radioPanel(job: SyncJob): String {
     val radio = job.radio ?: return ""
     val st = runner.radio.status[job.id]
     val now = when {
-        st == null -> """<p class="muted">${th("web_not_listening_now_next_in_its", h(RadioTitles.describe(radio)))}</p>"""
+        st == null -> """<p class="muted">${th("web_not_listening_now_next_in_its", h(timingSaid(radio)))}</p>"""
         st.error != null -> """<p class="err">${h(radio.station)}: ${h(st.error)}</p>"""
         else -> """<p class="ok">${th("web_on_air")} ${h(st.lastTitle ?: tx("web_waiting_for_the_first_title"))}</p><p class="muted">${th("web_new_songs_since_they_reach_the", st.songs, Html.date(st.since), RadioListener.RUN_EVERY_MS / 60_000)}</p>"""
     }
@@ -190,7 +190,7 @@ internal fun Web.radioConnectorAdd(r: Web.Req) {
         return send(r.ex, 200, page(tx("radio_add_title"), body.toString()))
     }
     val colors = com.xlollx.songport.data.AccountColors.ALL.joinToString("") { (k, hex) ->
-        """<label title="${h(k)}"><input type="radio" name="color" value="${h(k)}" aria-label="${h(k)}"><span class="dot" style="background:$hex"></span></label>"""
+        """<label title="${h(colourSaid(k))}"><input type="radio" name="color" value="${h(k)}" aria-label="${h(colourSaid(k))}"><span class="dot" style="background:$hex"></span></label>"""
     }
     body.append(
         """<form method="post" action="/connectors/station" class="card"><p>$RADIO_ICON <b>${h(station)}</b><br><span class="muted">${h(stream)}</span></p>
@@ -206,7 +206,7 @@ internal fun Web.radioConnectorAdd(r: Web.Req) {
 internal fun Web.radioConnectorCard(p: com.xlollx.songport.providers.RadioProvider): String {
     val st = p.station(env) ?: return """<div class="card muted">${th("web_this_radio_has_no_station_remove")}</div>"""
     val syncs = com.xlollx.songport.sync.RadioConnectors.syncsOf(env.store.data.jobs, p.id)
-    val list = syncs.joinToString("") { """<li><a href="/syncs/${q(it.id)}">${h(it.name)}</a> <span class="muted">${h(it.radio?.let { r -> RadioTitles.describe(r) }.orEmpty())}</span></li>""" }
+    val list = syncs.joinToString("") { """<li><a href="/syncs/${q(it.id)}">${h(it.name)}</a> <span class="muted">${h(it.radio?.let { r -> timingSaid(r) }.orEmpty())}</span></li>""" }
     return """<div class="card">$RADIO_ICON <b>${h(st.station)}</b>${st.country.takeIf { it.isNotBlank() }?.let { " · " + h(it) } ?: ""}${radioSiteLink(st.homepage)}<br><span class="muted">${h(st.stream)}</span>
 ${if (syncs.isEmpty()) """<p class="muted">${th("web_no_sync_listens_to_it_yet")}</p>""" else "<ul>$list</ul>"}
 ${if (env.may(Permissions.RADIO)) """<p><a class="button" href="/syncs/radio?connector=${q(p.id)}">${th("web_new_sync_from_this_station", RADIO_ICON)}</a></p>""" else ""}</div>"""

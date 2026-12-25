@@ -61,7 +61,7 @@ internal fun activityCard(runs: List<Pair<Long, Int>>, now: Long, zone: ZoneId, 
     val total = perDay.sum()
     val max = perDay.maxOrNull()?.coerceAtLeast(1) ?: 1
     val w = 280.0; val top = 6.0; val base = 88.0; val step = w / days; val bar = step - 4
-    fun day(d: LocalDate) = d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " " + d.dayOfMonth
+    fun day(d: LocalDate) = d.dayOfWeek.getDisplayName(TextStyle.SHORT, Language.locale) + " " + d.dayOfMonth
     val bars = StringBuilder()
     perDay.forEachIndexed { i, n ->
         val x = i * step + 2

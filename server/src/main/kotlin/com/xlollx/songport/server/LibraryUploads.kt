@@ -129,7 +129,7 @@ internal fun Web.uploadToDisk(ex: HttpExchange, type: String) {
 /** An uploaded Apple Music/iTunes library: added whole when small, else kept to pick from. @return the page to go to. */
 private fun Web.addLibrary(file: MultipartToDisk.DiskFile): String {
     val lib = runCatching { LibraryUploads.readLibrary(file.file, env.text("liked_songs")) }
-        .getOrElse { return "/connectors/csv?err=${q("Nothing was added from ${file.name}: ${it.message ?: tx("web_it_could_not_be_read")}")}" }
+        .getOrElse { return "/connectors/csv?err=${q(tx("web_nothing_added_from", file.name, it.message ?: tx("web_it_could_not_be_read")))}" }
     if (!lib.worthPicking) {
         val added = LibraryUploads.add(env, lib, file.name, emptyList(), whole = true)
         val n = added.sumOf { it.second }

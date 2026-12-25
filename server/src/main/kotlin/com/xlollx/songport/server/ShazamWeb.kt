@@ -71,7 +71,7 @@ ${if (found.hosts.isEmpty()) """<p>${th("web_then_connect_the_same_spotify", """
     body.append(
         """<form method="post" action="/syncs/shazam" class="card">
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="srcPlaylist" value="${h(shazam.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
-<label>${th("radio_to", h(dst.label(env)))}</label><select name="dstPlaylist" data-find>${if (dst.canCreatePlaylists) """<option value="">${th("web_a_new_playlist_2", h(shazam.name))}</option>""" else ""}${opts(lists.getOrDefault(emptyList()))}</select>
+<label>${th("web_to_service", h(dst.label(env)))}</label><select name="dstPlaylist" data-find>${if (dst.canCreatePlaylists) """<option value="">${th("web_a_new_playlist_2", h(shazam.name))}</option>""" else ""}${opts(lists.getOrDefault(emptyList()))}</select>
 ${synologyField(dst)}
 <label>${th("web_name_of_the_sync_optional")}</label><input type="text" name="name" placeholder="${h(shazam.name)}">
 <label>${th("bulk_schedule")}</label><select name="schedule">$schedules</select>

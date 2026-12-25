@@ -61,12 +61,12 @@ class ServerEnv(
      * last write failed (a full disk), so what is on the screen is not saved yet.
      */
     fun storageTrouble(): String? = when {
-        store.damagedCopy != null -> "Trackhop could not read its saved syncs and settings, so it started empty. Nothing was deleted: the unreadable file is kept as ${store.damagedCopy?.name} in the data folder. Restore a backup from Tools › Backup & restore."
-        (tokens as? JsonTokenVault)?.damaged == true -> "Trackhop could not read its saved sign-ins, so the services have to be connected again. The unreadable file is kept beside tokens.json in the data folder."
+        store.damagedCopy != null -> tx("web_trackhop_could_not_read_its_saved", store.damagedCopy?.name)
+        (tokens as? JsonTokenVault)?.damaged == true -> tx("web_trackhop_could_not_read_its_saved_2")
         com.xlollx.songport.shared.SharedGroups.unreadable.keys.any { id -> store.data.groups.any { it.id == id } } ->
-            "Trackhop could not read the saved state of a shared playlist (${store.data.groups.filter { it.id in com.xlollx.songport.shared.SharedGroups.unreadable.keys }.joinToString(", ") { it.name }}). Nothing was deleted: the unreadable file is kept aside in the data folder, and the state is read again from the group at the next sync."
-        store.writeError != null && notWritable() != null -> "Trackhop cannot save its changes: ${notWritable()} What you see is kept only until Trackhop stops."
-        store.writeError != null -> "Trackhop cannot save its changes (${store.writeError}): the disk may be full. What you see is kept only until Trackhop stops; free some space and it is saved by itself."
+            tx("web_trackhop_could_not_read_the_saved", store.data.groups.filter { it.id in com.xlollx.songport.shared.SharedGroups.unreadable.keys }.joinToString(", ") { it.name })
+        store.writeError != null && notWritable() != null -> tx("web_trackhop_cannot_save_its_changes", notWritable())
+        store.writeError != null -> tx("web_trackhop_cannot_save_its_changes_2", store.writeError)
         else -> null
     }
     /**
@@ -78,8 +78,8 @@ class ServerEnv(
         if (ok) return null
         val user = System.getProperty("user.name").orEmpty()
         val uid = runCatching { File("/proc/self/status").readLines().firstOrNull { it.startsWith("Uid:") }?.split(Regex("\\s+"))?.getOrNull(1) }.getOrNull()
-        return "the data folder ${dataDir.absolutePath} cannot be written by the user Trackhop runs as ($user${uid?.let { ", uid $it" } ?: ""})." +
-            if (uid != null) " In Docker, set PUID and PGID to the folder's owner, or give the folder to that user." else " Give that user the right to write there."
+        return tx("web_folder_not_writable", dataDir.absolutePath, user + (uid?.let { ", ${tx("web_uid", it)}" } ?: "")) + " " +
+            if (uid != null) tx("web_in_docker_set_puid_and_pgid") else tx("web_give_that_user_the_right_to")
     }
 
     override val redirectUri: String get() = "$baseUrl/callback"

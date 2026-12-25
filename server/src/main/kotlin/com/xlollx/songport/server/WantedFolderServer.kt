@@ -66,7 +66,7 @@ internal object WantedFolderServer {
     private fun dockerHelp(folder: String) =
         "${tx("web_is_not_a_folder_from_your", folder)} " +
             "${tx("web_add_this_line_under_the_trackhop", folder)} " +
-            "then run: docker compose up -d. Or use Trackhop's data folder, which needs none of this."
+            tx("web_then_run_compose")
 
     /**
      * Why [folder] cannot take the list's files, or null. In Docker, a folder outside [dataDir] must be a mounted

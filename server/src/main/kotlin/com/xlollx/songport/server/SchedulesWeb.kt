@@ -121,11 +121,11 @@ internal fun Web.bulkEditPage(r: Web.Req, ticked: List<SyncJob>) {
     if (jobs.isEmpty()) return redirect(r.ex, "/?select=1&err=${q(tx("web_these_syncs_are_changed_from_their"))}")
     val n = tp("status_syncs", jobs.size, jobs.size)
     val hidden = jobs.joinToString("") { """<input type="hidden" name="job" value="${h(it.id)}">""" }
-    val common = BulkEdit.common(jobs) { Timing.describe(it) }
+    val common = BulkEdit.common(jobs) { timingSaid(it) }
     val schedules = d.settings.savedSchedules.joinToString("") { s -> """<option value="saved:${h(s.id)}">${h(Schedules.title(s))} (${h(Schedules.describe(s))})</option>""" }
-    val steps = Timing.STEPS.joinToString("") { m -> """<option value="every:$m">${h(Timing.stepName(m))}</option>""" }
+    val steps = Timing.STEPS.joinToString("") { m -> """<option value="every:$m">${h(stepSaid(m))}</option>""" }
     val labels = d.settings.labels
-    val colours = Html.JOB_COLORS.keys.joinToString("") { k -> """<option value="$k">${h(labels.firstOrNull { it.id == k }?.name?.takeIf { it.isNotEmpty() } ?: k)}</option>""" } +
+    val colours = Html.JOB_COLORS.keys.joinToString("") { k -> """<option value="$k">${h(labels.firstOrNull { it.id == k }?.name?.takeIf { it.isNotEmpty() } ?: colourSaid(k))}</option>""" } +
         labels.filter { !Labels.isBase(it.id) }.joinToString("") { l -> """<option value="${h(l.id)}">${h(l.name)}</option>""" }
     val removable = jobs.count { BulkEdit.takesRemovals(it) }
     val rateable = jobs.count { BulkEdit.takesRatings(it) }

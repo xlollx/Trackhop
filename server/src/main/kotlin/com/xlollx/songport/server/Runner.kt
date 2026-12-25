@@ -527,7 +527,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             val moved = runMoved[id] ?: began
             if (now - began < LONG_RUN_MS || now - moved < STILL_MS || !warnedRuns.add(id)) continue
             val name = env.store.data.jobs.firstOrNull { it.id == id }?.name ?: id
-            val text = "Running for ${(now - began) / 3_600_000} hours, nothing new for ${(now - moved) / 60_000} minutes: it may be stuck, and other scheduled syncs wait behind it. Open it to stop it if so."
+            val text = tx("web_running_for_hours_nothing_new_for", (now - began) / 3_600_000, (now - moved) / 60_000)
             env.log("sync", "$name: $text")
             runCatching { com.xlollx.songport.notify.NotifyHistory.of(env).addOnce("notice", "⚠️ $name", text, com.xlollx.songport.notify.NotifTarget.Sync(id)) }
         }

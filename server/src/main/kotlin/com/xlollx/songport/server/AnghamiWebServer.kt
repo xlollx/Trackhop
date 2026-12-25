@@ -40,8 +40,8 @@ class AnghamiWebServerProvider(override val slot: String = "") : CookieConnector
     override val searchParallelism = 2
     override val cookieSite = "play.anghami.com"
     override val cookieExample = "https://coussa.anghami.com/gateway.php?type=GETplaylists&…&fingerprint=…&sid=…"
-    override val pasteLabel = "Anghami's session (a request address, or its sid)"
-    override val pasteHelp = """<p class="muted">In a desktop browser signed in to <code>play.anghami.com</code>, open the developer tools (F12), then <b>Network</b>, type <code>gateway</code> in the filter and open your library. Right-click one of the <code>gateway.php</code> requests › <b>Copy</b> › <b>Copy URL</b>, and paste it here: its <code>sid</code> is the session (as good as your password, it lasts until you sign out of Anghami in that browser). <a href="https://trackhop.org/guide/docker#anghami-unofficial">How to copy it</a></p>"""
+    override val pasteLabel get() = tx("web_anghamis_session_a_request_address")
+    override val pasteHelp get() = """<p class="muted">${th("web_in_a_desktop_browser_signed_in_2", """<a href="https://trackhop.org/guide/docker#anghami-unofficial">""")}</p>"""
 
     override fun isConfigured(ctx: Env): Boolean = true
     override fun isConnected(ctx: Env): Boolean = ctx.tokens.get(id)?.accessToken?.isNotBlank() == true
@@ -53,7 +53,7 @@ class AnghamiWebServerProvider(override val slot: String = "") : CookieConnector
     /** Checked before saving: the session must read the account's playlists. */
     override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val (sid, fingerprint) = AnghamiWebClient.sessionIn(pasted) ?: throw ProviderException(
-            "This holds no Anghami session: copy the address of a gateway.php request of play.anghami.com (it has sid=…).",
+            tx("web_this_holds_no_anghami_session_copy"),
         )
         val kv = cache(ctx)
         kv.clear()

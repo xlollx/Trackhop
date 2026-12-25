@@ -164,7 +164,7 @@ internal fun Web.concertsPage(r: Web.Req) {
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    val here = Locale.ENGLISH
+    val here = Language.locale
     val chosen = startCountry()
     val countries = Locale.getISOCountries().map { it to Locale("", it).getDisplayCountry(here) }.sortedBy { it.second }
         .joinToString("") { (c, n) -> """<option value="$c"${if (c == chosen) " selected" else ""}>${h(n)}</option>""" }
@@ -185,7 +185,7 @@ private fun Web.keyLine(): String = when {
 
 /** The result of a search, as the task's page shows it. */
 private fun concertsHtml(playlist: String, r: Concerts.Result): String = buildString {
-    append("""<p class="muted">${h(playlist)} · ${h(Locale("", r.country).getDisplayCountry(Locale.ENGLISH))}</p>""")
+    append("""<p class="muted">${h(playlist)} · ${h(Locale("", r.country).getDisplayCountry(Language.locale))}</p>""")
     append("""<div class="card">""")
     ConcertTexts.notes(r).forEach { append("""<p class="muted">${h(it)}</p>""") }
     if (r.quotaHit || r.keyRefused || !r.ticketmaster || r.total > r.artists.size) append("""<p><a href="/settings#ticketmaster">${th("concerts_key_title")}</a></p>""")

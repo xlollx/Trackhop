@@ -246,7 +246,7 @@ internal fun Web.howToUpdate(version: String): String =
         """<p>${th("web_pull_the_new_image_and_start")}</p>
 <p class="muted">${th("web_with_docker_compose_in_the_folder")}</p>
 <pre>docker compose pull &amp;&amp; docker compose up -d</pre>
-<p class="muted">With <code>docker run</code>:</p>
+<p class="muted">${th("web_with_docker_run")}</p>
 <pre>docker pull ghcr.io/xlollx/trackhop:latest
 docker stop trackhop &amp;&amp; docker rm trackhop
 docker run … ghcr.io/xlollx/trackhop:latest   # the same command as the first time</pre>

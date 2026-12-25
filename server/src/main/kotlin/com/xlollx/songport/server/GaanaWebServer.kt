@@ -41,8 +41,8 @@ class GaanaWebServerProvider(override val slot: String = "") : CookieConnector {
     override val searchParallelism = 2
     override val cookieSite = "gaana.com"
     override val cookieExample = "curl 'https://api.gaana.com/user.php?type=myplaylists&subtype=myplaylists&token=…' -H 'deviceId: …'"
-    override val pasteLabel = "Gaana's session (a request copied as cURL, or its token)"
-    override val pasteHelp = """<p class="muted">In a desktop browser signed in to <code>gaana.com</code>, open the developer tools (F12), then <b>Network</b>, type <code>token=</code> in the filter and open your library. Right-click one of the requests to <code>api.gaana.com</code> › <b>Copy</b> › <b>Copy as cURL</b>, and paste it here: the <code>token</code> in its address is the session (as good as your password, it lasts until you sign out of Gaana in that browser). The same token is the <code>uToken</code> entry under <b>Application</b> › <b>Local storage</b>.</p>"""
+    override val pasteLabel get() = tx("web_gaanas_session_a_request_copied_as")
+    override val pasteHelp get() = """<p class="muted">${th("web_in_a_desktop_browser_signed_in_4")}</p>"""
 
     override fun isConfigured(ctx: Env): Boolean = true
     override fun isConnected(ctx: Env): Boolean = ctx.tokens.get(id)?.accessToken?.isNotBlank() == true
@@ -54,7 +54,7 @@ class GaanaWebServerProvider(override val slot: String = "") : CookieConnector {
     /** Checked before saving: the session must read the account's playlists. */
     override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val seen = GaanaWebClient.sessionIn(pasted) ?: throw ProviderException(
-            "This holds no Gaana session: copy a request to api.gaana.com of gaana.com as cURL (its address has token=).",
+            tx("web_this_holds_no_gaana_session_copy"),
         )
         val kv = cache(ctx)
         kv.clear()

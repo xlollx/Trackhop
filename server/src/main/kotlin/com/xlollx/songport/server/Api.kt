@@ -142,7 +142,7 @@ object Api {
     }
 
     private fun held(env: ServerEnv, keys: List<String>) = !env.keyValues(KV)[keys[0]].isNullOrEmpty()
-    private fun parts(s: Map<String, String>?) = listOf(WEBHOOK to "Webhook", TOKEN to "API token").filter { (keys, _) -> !s?.get(keys[0]).isNullOrEmpty() }
+    private fun parts(s: Map<String, String>?) = listOf(WEBHOOK to tx("web_webhook"), TOKEN to tx("server_locks_token")).filter { (keys, _) -> !s?.get(keys[0]).isNullOrEmpty() }
 
     fun hasSecret(env: ServerEnv) = !env.keyValues(KV)["secret"].isNullOrEmpty()
 
@@ -811,9 +811,9 @@ private fun lockJson(l: TargetLocks.Lease) = buildJsonObject {
     put("id", l.id); put("target", l.target); put("holder", l.holder); put("until", l.until)
 }
 
-private val WEBHOOK_EVENT_NAMES = mapOf(
-    "sync.started" to "A sync starts", "sync.finished" to "A sync ends", "sync.failed" to "A sync fails", "backup.finished" to "A full backup ends",
-    "wanted.added" to "New tracks are missing on your server", "multi.finished" to "A multi sync's run ends (its totals)",
+private val WEBHOOK_EVENT_NAMES get() = mapOf(
+    "sync.started" to tx("web_a_sync_starts"), "sync.finished" to tx("web_a_sync_ends"), "sync.failed" to tx("web_a_sync_fails"), "backup.finished" to tx("web_a_full_backup_ends"),
+    "wanted.added" to tx("web_new_tracks_are_missing_on_your"), "multi.finished" to tx("web_a_multi_syncs_run_ends_its"),
 )
 
 /** Tools › API: the token (made, shown once, revoked) and the webhook. */
@@ -831,48 +831,48 @@ internal fun Web.apiPage(r: Web.Req) {
             "token-scopes" -> {
                 if (!ownerHere(r)) return redirect(r.ex, "/tools/api?err=${q(LocalOwner.NEEDED)}")
                 Api.setScopes(env, chosenScopes(r.form, r.rawForm))
-                return redirect(r.ex, "/tools/api?ok=${q("Saved: the token may now do ${Scopes.format(Api.scopes(env)).replace(" ", ", ")}.")}")
+                return redirect(r.ex, "/tools/api?ok=${q(tx("web_saved_the_token_may_now_do", Scopes.format(Api.scopes(env)).replace(" ", ", ")))}")
             }
             "revoke" -> {
                 Api.revoke(env)
                 // The assistants signed in reach Trackhop through the API: they go with it.
                 oauth.revokeAll()
-                return redirect(r.ex, "/tools/api?ok=${q("The API is off.")}")
+                return redirect(r.ex, "/tools/api?ok=${q(tx("web_the_api_is_off"))}")
             }
             "webhook" -> {
                 val url = r.form["url"].orEmpty().trim()
-                if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return redirect(r.ex, "/tools/api?err=${q("The address starts with http:// or https://.")}")
+                if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return redirect(r.ex, "/tools/api?err=${q(tx("web_lidarr_url_scheme"))}")
                 internalAddressProblem(url)?.let { return redirect(r.ex, "/tools/api?err=${q(it)}") }
                 // The events' boxes are on the form only from this version: an older form leaves them as they were.
                 val events = if (r.form["ev"] == "1") r.rawForm.filter { it.first == "event" }.map { it.second }.toSet() else null
                 Api.setWebhook(env, url, r.form["secret"]?.trim().orEmpty().ifEmpty { if (r.form["clearsecret"] != null) "" else null }, events)
-                return redirect(r.ex, "/tools/api?ok=${q("Saved.")}")
+                return redirect(r.ex, "/tools/api?ok=${q(tx("web_lidarr_saved"))}")
             }
         }
     }
     val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p>Other tools (Home Assistant, n8n, Node-RED, a script) can do what this page does, from the syncs and their runs to playlists, files and notifications, through a JSON API at <code>${h(env.baseUrl)}/api/v1</code>. <a href="https://trackhop.org/guide/docker#api">The calls</a> · <a href="/api/v1/openapi.json">OpenAPI description</a> · <a href="/tools/api/recipes">Recipes: scripts to copy</a></p>""")
+    body.append("""<div class="card"><p>${th("web_other_tools_home_assistant_n8n_node", h(env.baseUrl), """<a href="https://trackhop.org/guide/docker#api">""")} · <a href="/api/v1/openapi.json">${th("web_openapi_description")}</a> · <a href="/tools/api/recipes">${th("web_recipes_scripts_to_copy")}</a></p>""")
     if (shown != null) {
-        body.append("""<div class="card ok"><b>Your token</b>: copy it now, it is not shown again.<pre>${h(shown)}</pre><span class="muted">Send it as <code>Authorization: Bearer …</code></span></div>""")
+        body.append("""<div class="card ok">${th("web_your_token_copy_it_now_it")}<pre>${h(shown)}</pre><span class="muted">${th("web_send_it_as_authorization_bearer")}</span></div>""")
     }
-    body.append(if (Api.enabled(env)) """<p class="ok">The API is on. The token may: ${h(if (Scopes.full(Api.scopes(env))) "everything" else Scopes.format(Api.scopes(env)).replace(" ", ", "))}.</p>""" else """<p class="muted">The API is off until you make a token.</p>""")
+    body.append(if (Api.enabled(env)) """<p class="ok">${th("web_the_api_is_on_the_token")} ${h(if (Scopes.full(Api.scopes(env))) "everything" else Scopes.format(Api.scopes(env)).replace(" ", ", "))}.</p>""" else """<p class="muted">${th("web_the_api_is_off_until_you")}</p>""")
     val enabled = Api.enabled(env)
-    body.append("""<form method="post" action="/tools/api"${if (enabled) " onsubmit=\"return confirm('The current token stops working. Make a new one?')\"" else ""}><input type="hidden" name="action" value="token">""" +
-        scopeChooser(Scopes.EVERYTHING, Scopes.EVERYTHING, "t") + """<div class="actions"><button>${if (enabled) "Make a new token" else "Make a token"}</button></div></form>""")
+    body.append("""<form method="post" action="/tools/api"${if (enabled) " onsubmit=\"return confirm('${h(Html.js(tx("web_token_stops_make_new")))}')\"" else ""}><input type="hidden" name="action" value="token">""" +
+        scopeChooser(Scopes.EVERYTHING, Scopes.EVERYTHING, "t") + """<div class="actions"><button>${if (enabled) th("web_make_a_new_token") else th("web_make_a_token")}</button></div></form>""")
     if (enabled) {
-        body.append("""<details><summary>Change what the current token may do</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="token-scopes">""" +
-            scopeChooser(Scopes.EVERYTHING, Api.scopes(env), "c") + """<p><button class="secondary">Save</button></p></form></details>""")
-        body.append("<div class=\"actions\">" + Html.postButton("/tools/api", "Turn the API off", "danger", fields = mapOf("action" to "revoke"), confirm = "Turn the API off? The token and every connected assistant stop working.") + "</div>")
+        body.append("""<details><summary>${th("web_change_what_the_current_token_may")}</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="token-scopes">""" +
+            scopeChooser(Scopes.EVERYTHING, Api.scopes(env), "c") + """<p><button class="secondary">${th("web_lidarr_save")}</button></p></form></details>""")
+        body.append("<div class=\"actions\">" + Html.postButton("/tools/api", tx("web_turn_the_api_off"), "danger", fields = mapOf("action" to "revoke"), confirm = tx("web_turn_the_api_off_the_token")) + "</div>")
     }
     body.append("</div>")
     body.append(oauthCard(r))
     body.append(
-        """<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="webhook"><h3>Webhook</h3>
-<p class="muted">When something below happens, Trackhop POSTs it as JSON (<code>"event":"sync.finished"</code>) to this address. With a secret, the header <code>X-Trackhop-Signature: sha256=…</code> is the HMAC-SHA256 of the body.</p>
-<label>Address</label><input type="text" name="url" value="${h(Api.webhook(env))}" placeholder="https://homeassistant.local:8123/api/webhook/trackhop">
-${savedSecretField("Secret", "Secret (optional)", "secret", Api.hasSecret(env), "off")}
-<input type="hidden" name="ev" value="1"><fieldset><legend>Tell it when</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> ${WEBHOOK_EVENT_NAMES[e]} <code>$e</code></label>""" }}</fieldset>
-<p><button class="secondary">Save</button></p></form>""",
+        """<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="webhook"><h3>${th("web_webhook")}</h3>
+<p class="muted">${th("web_when_something_below_happens")}</p>
+<label>${th("capture_site_address")}</label><input type="text" name="url" value="${h(Api.webhook(env))}" placeholder="https://homeassistant.local:8123/api/webhook/trackhop">
+${savedSecretField(tx("web_secret"), tx("web_secret_optional"), "secret", Api.hasSecret(env), "off")}
+<input type="hidden" name="ev" value="1"><fieldset><legend>${th("web_tell_it_when")}</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> ${WEBHOOK_EVENT_NAMES[e]} <code>$e</code></label>""" }}</fieldset>
+<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""",
     )
     send(r.ex, 200, page("API", body.toString()))
 }

@@ -86,11 +86,11 @@ internal object HopbackStory {
     private fun hex(c: Long): String? = if (c == 0L) null else "#%06X".format(c and 0xFFFFFF)
 
     private fun periodPhrase(w: Wrapped.Saved): String? = when (Listening.Period.of(w.period)) {
-        Listening.Period.MONTH -> "last month"
-        Listening.Period.HALF_YEAR -> "last six months"
-        Listening.Period.YEAR -> "last 12 months"
-        Listening.Period.RECENT -> "latest plays"
-        Listening.Period.ALL -> "all time"
+        Listening.Period.MONTH -> tx("web_last_month")
+        Listening.Period.HALF_YEAR -> tx("web_last_six_months")
+        Listening.Period.YEAR -> tx("web_last_12_months")
+        Listening.Period.RECENT -> tx("web_latest_plays")
+        Listening.Period.ALL -> tx("web_all_time")
         null -> null
     }
 
@@ -101,16 +101,62 @@ internal object HopbackStory {
 
     /** "The last 12 months of your plays on Last.fm": what the Hopback is made of, as the first card says it. */
     fun what(w: Wrapped.Saved): String {
-        playedSince(w)?.let { return "Your plays on ${w.services.firstOrNull()?.name ?: "your services"} $it" }
-        val name = w.services.firstOrNull()?.name ?: "your services"
-        if (!w.listening) return if (w.services.size > 1 || w.libraries.isNotEmpty()) ServerWrapped.sourceLine(w) else "Your playlists and liked songs on $name"
+        playedSince(w)?.let { return tx("web_your_plays_on", w.services.firstOrNull()?.name ?: tx("web_your_services"), it) }
+        val name = w.services.firstOrNull()?.name ?: tx("web_your_services")
+        if (!w.listening) return if (w.services.size > 1 || w.libraries.isNotEmpty()) ServerWrapped.sourceLine(w) else tx("web_your_playlists_and_liked_songs_on", name)
         return when (Listening.Period.of(w.period)) {
-            Listening.Period.MONTH -> "The last month of your plays on $name"
-            Listening.Period.HALF_YEAR -> "The last six months of your plays on $name"
-            Listening.Period.YEAR -> "The last 12 months of your plays on $name"
-            Listening.Period.RECENT -> "Your latest plays on $name"
-            Listening.Period.ALL -> "All your plays on $name"
-            null -> "Your plays on $name"
+            Listening.Period.MONTH -> tx("web_the_last_month_of_your_plays", name)
+            Listening.Period.HALF_YEAR -> tx("web_the_last_six_months_of_your", name)
+            Listening.Period.YEAR -> tx("web_the_last_12_months_of_your", name)
+            Listening.Period.RECENT -> tx("web_your_latest_plays_on", name)
+            Listening.Period.ALL -> tx("web_all_your_plays_on", name)
+            null -> tx("web_your_plays_on_2", name)
+        }
+    }
+
+    /**
+     * The story's words (EN in hopback-cards.js) by the name of the text that says the same, most of them the app's own
+     * cards'; after "|" the names its arguments have in the script. [strings] hands them over in the page's language.
+     */
+    private const val WORDS = """subtitle=hopback_subtitle tap=hopback_card_rewind_next needle_eb=hopback_card_needle_eyebrow needle_t=hopback_card_needle_title
+needle_sub=hopback_card_needle_sub_listening needle_sub_lib=hopback_card_needle_sub_library needle_hint=hopback_card_needle_hint
+needle_right=hopback_card_needle_right|name needle_right_rank=hopback_card_needle_right|name needle_wrong=hopback_card_needle_wrong|name needle_wrong_rank=hopback_card_needle_wrong|name
+heavy_eb=hopback_card_rotation_eyebrow heavy_share=hopback_card_rotation_one_in|count,n heavy_most=web_story_most|count heavy_rank=hopback_card_rotation_ranked|service
+heavy_no1=hopback_card_no1 heavy_song=hopback_card_rotation_song songs_t=hopback_card_top_songs_title songs_sub=hopback_card_top_songs_sub
+artists_t=hopback_card_top_artists_played artists_sub=hopback_card_top_artists_played_sub present_t=hopback_card_top_artists_present present_sub=hopback_card_top_artists_present_sub
+counter_t=hopback_card_counter_title counter_sub=hopback_card_counter_sub counter_sub_lib=hopback_card_counter_sub_library
+c_songs=lifetime_songs c_artists=diary_stat_artists c_hours=lifetime_hours c_hours_small=hopback_card_counter_hours_note
+grooves_eb=hopback_card_grooves_eyebrow grooves_t=hopback_card_grooves_title grooves_sub=hopback_card_grooves_sub grooves_sub_lib=hopback_card_grooves_sub_library
+grooves_other=hopback_card_grooves_other|p grooves_now=hopback_card_grooves_now grooves_now_lib=hopback_card_grooves_now_library
+grooves_mostly=hopback_card_grooves_mostly|d grooves_mostly_lib=hopback_card_grooves_mostly_library|d decade=discover_wrapped_decade_label|d
+speed_eb=hopback_card_speed_eyebrow speed_t=hopback_card_speed_title speed_age=hopback_card_speed_age|age speed_born=hopback_card_speed_born|year speed_decade=hopback_card_speed_decade|p
+speed_no_age=discover_wrapped_no_age speed_78=hopback_card_speed_78 speed_45=hopback_card_speed_45 speed_33=hopback_card_speed_33
+side_a=hopback_card_sides_a side_a_sub=hopback_card_sides_a_sub side_a_lib=hopback_card_sides_a_sub_library side_b=hopback_card_sides_b side_b_sub=hopback_card_sides_b_new
+side_b_lib=hopback_card_sides_b_ends side_b_played=hopback_card_sides_b_played discovery=hopback_card_sides_discovery added_last=hopback_card_sides_added_last released=hopback_card_sides_released|year
+label_age=hopback_card_speed_age|age label_dark=hopback_card_label_dark label_light=hopback_card_label_light label_ink=hopback_card_label_colour|i,n label_inks=web_story_inks
+pick_label=hopback_card_pick_label pick_artists=hopback_card_pick_artists pick_songs=hopback_card_pick_songs tape_styles=hopback_card_tape_styles
+tape_cassette=hopback_card_tape_cassette tape_case=hopback_card_tape_case tape_player=hopback_card_tape_player tape_alt=web_story_tape_alt|text label_alt=web_story_label_alt|text
+see_all=web_story_see_all story=card_format_story save=card_save share=hopback_card_share prev=web_story_prev next=web_story_next pos=hopback_card_progress|i,n
+making=web_story_making failed=web_story_failed hold=web_story_hold close=hopback_card_close download=bell_update_download video=hopback_card_video
+video_making=hopback_card_video_making cancel=cancel video_webm=web_story_webm video_failed=web_story_video_failed video_hold=web_story_video_hold"""
+
+    /** The story's words in the page's language; null in English, whose are the script's own. */
+    private fun strings(): JsonObject? {
+        if (Language.tag == "en") return null
+        fun named(raw: String, names: List<String>) = Regex("%(?:(\\d)\\$)?[sd]|%%").replace(raw) { m ->
+            if (m.value == "%%") "%" else names.getOrNull((m.groupValues[1].toIntOrNull() ?: 1) - 1)?.let { "{$it}" }.orEmpty()
+        }
+        fun text(name: String, vararg names: String) = named(tx(name), names.toList())
+        fun both(name: String, vararg names: String) = JsonArray(listOf(1, 5).map { JsonPrimitive(named(tp(name, it), names.toList())) })
+        return buildJsonObject {
+            WORDS.split(' ', '\n').forEach { w ->
+                put(w.substringBefore('='), text(w.substringAfter('=').substringBefore('|'), *w.substringAfter('|', "").split(',').toTypedArray()))
+            }
+            put("lead", both("web_story_lead", "what", "n")); put("day_plays", both("web_story_day", "n"))
+            put("c_plays", tp("hopback_card_unit_plays", 5))
+            put("label_decade", tx("hopback_card_label_decade", text("discover_wrapped_decade_label", "d")))
+            put("save_story", tx("card_save") + " 9:16"); put("save_square", tx("card_save") + " 1:1")
+            put("units", buildJsonObject { for (u in listOf("plays", "songs")) put(u, both("hopback_card_unit_$u")) })
         }
     }
 
@@ -124,6 +170,7 @@ internal object HopbackStory {
         val norm = { s: String -> Matcher.normalizeArtist(s) }
         return buildJsonObject {
             put("id", w.id)
+            strings()?.let { put("strings", it) }
             put("year", w.year)
             // Printed where the year would be, as on the app's label.
             if (HopbackDeck.allTime(w)) put("span", allTime)
@@ -133,8 +180,8 @@ internal object HopbackStory {
             put("what", what(w))
             // Several libraries, or some playlists only: each named, as the app's first card says it ("Spotify · 4 playlists + YouTube Music").
             val libraries = !w.listening && (w.services.size > 1 || w.libraries.isNotEmpty())
-            put("from", if (w.listening) ServerWrapped.sourceLine(w) else if (libraries) ServerWrapped.sourceLine(w) else "From your library on ${service?.name ?: "your services"}")
-            put("periodLine", if (libraries) ServerWrapped.sourceLine(w) else listOfNotNull(service?.name, if (w.listening) periodPhrase(w) else "playlists and liked songs").joinToString(" · "))
+            put("from", if (w.listening) ServerWrapped.sourceLine(w) else if (libraries) ServerWrapped.sourceLine(w) else tx("web_from_your_library_on", service?.name ?: tx("web_your_services")))
+            put("periodLine", if (libraries) ServerWrapped.sourceLine(w) else listOfNotNull(service?.name, if (w.listening) periodPhrase(w) else tx("web_playlists_and_liked_songs")).joinToString(" · "))
             put("source", buildJsonObject {
                 put("name", service?.name ?: "")
                 put("mark", (service?.name ?: "?").take(1).uppercase())
@@ -187,7 +234,7 @@ internal object HopbackStory {
         val id = java.net.URLEncoder.encode(w.id, Charsets.UTF_8).replace("+", "%20")
         append("""<link rel="stylesheet" href="/hopback/hopback-story.css">""")
         append("""<style>.hb-pin{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 0;margin:-6px 0 10px;background:var(--page-tex,var(--bg,transparent));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.hb-pin .button,.hb-pin button{margin:0}.hb-js #hb-list{display:none}#hb-story:empty{display:none}#hb-story{margin:4px 0 24px}@media (pointer:coarse){.hb.hb button.hb-btn{min-height:44px}}</style>""")
-        append("""<div class="hb-pin"><a class="button" href="/tools/hopback#make">Make a new one</a> <a class="button secondary" href="/tools/hopback">All your Hopbacks</a></div>""")
+        append("""<div class="hb-pin"><a class="button" href="/tools/hopback#make">${th("discover_wrapped_new")}</a> <a class="button secondary" href="/tools/hopback">${th("web_all_your_hopbacks")}</a></div>""")
         append("""<a id="hb-base" href="/tools/hopback/$id/" hidden></a>""")
         append("""<div id="hb-story" aria-label="${h(subtitle)}"></div>""")
         append("""<div id="hb-list">$list</div>""")

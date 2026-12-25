@@ -41,15 +41,15 @@ internal object Pwa {
     // Network only: Trackhop's pages are live (runs, results), so nothing is cached. A page that
     // cannot load because the server is off or out of reach gets a short page instead of the
     // browser's own error.
-    private const val WORKER = """self.addEventListener('install', function () { self.skipWaiting() });
+    private val WORKER get() = """self.addEventListener('install', function () { self.skipWaiting() });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()) });
 self.addEventListener('fetch', function (e) {
   if (e.request.mode !== 'navigate') return;
   e.respondWith(fetch(e.request).catch(function () {
     return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trackhop</title>' +
       '<body style="font-family:system-ui,sans-serif;background:#09090A;color:#EEEBE5;padding:24px">' +
-      '<h1>Trackhop is out of reach</h1><p>The server does not answer: check that it is running and that this device is on its network, then try again.</p>' +
-      '<p><a href="/" style="color:#E9C27A">Try again</a></p></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      '<h1>${Html.js(th("web_out_of_reach"))}</h1><p>${Html.js(th("web_out_of_reach_text"))}</p>' +
+      '<p><a href="/" style="color:#E9C27A">${Html.js(th("net_try_again"))}</a></p></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }));
 });
 """

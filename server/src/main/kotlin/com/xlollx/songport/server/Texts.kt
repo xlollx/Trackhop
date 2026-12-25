@@ -1,7 +1,13 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.model.RadioSource
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.sync.RadioTitles
+import com.xlollx.songport.sync.Timing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asContextElement
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.CoroutineContext
@@ -60,6 +66,46 @@ private val BARE_TAG = Regex("&lt;(/?(?:b|strong|em|i|code|small|u|kbd|s)|/a)&gt
 private fun markup(s: String): String =
     if (s.none { it == '&' || it == '<' || it == '>' || it == '"' }) s
     else s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace(BARE_TAG, "<$1>")
+
+/** [Timing.stepName] in the page's language; in English word for word the same. */
+internal fun stepSaid(minutes: Int): String = when {
+    Language.tag == "en" -> Timing.stepName(minutes)
+    minutes <= 0 -> tx("schedule_manual")
+    minutes == 60 -> tx("schedule_hourly")
+    minutes < 1440 -> tx("timing_every_hours", minutes / 60)
+    minutes == 1440 -> tx("schedule_daily")
+    minutes < 10080 -> tx("timing_every_days", minutes / 1440)
+    else -> tx("schedule_weekly")
+}
+
+/** A colour's name, by its key ("red"). */
+internal fun colourSaid(key: String): String = if (Language.tag == "en" || !Strings.english.has("color_$key")) key else tx("color_$key")
+
+/** When a sync runs ([Timing.describe], [RadioTitles.describe]) in the page's language; in English word for word the same. */
+internal fun timingSaid(job: SyncJob): String {
+    val days = job.days.map { DayOfWeek.of(it.coerceIn(1, 7)) }
+    return when {
+        Language.tag == "en" -> Timing.describe(job)
+        days.size == 1 -> tx("timing_weekly_on", days[0].getDisplayName(TextStyle.FULL, Language.locale), job.at ?: "09:00")
+        days.isNotEmpty() -> tx("timing_at", days.joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Language.locale) }, job.at ?: "09:00")
+        Timing.timed(job) && job.at != null -> tx("timing_at", stepSaid(Timing.interval(job)), job.at)
+        else -> stepSaid(Timing.interval(job))
+    }
+}
+
+internal fun timingSaid(radio: RadioSource): String {
+    if (Language.tag == "en") return RadioTitles.describe(radio)
+    val days = radio.days.sorted()
+    val said = when (days) {
+        listOf(1, 2, 3, 4, 5, 6, 7) -> tx("radio_every_day")
+        listOf(1, 2, 3, 4, 5) -> tx("radio_weekdays")
+        listOf(6, 7) -> tx("radio_weekends")
+        emptyList<Int>() -> tx("web_no_day")
+        else -> days.joinToString(", ") { DayOfWeek.of(it).getDisplayName(TextStyle.SHORT, Language.locale) }
+    }
+    fun at(minute: Int) = "%02d:%02d".format(minute / 60, minute % 60)
+    return if (radio.startMinute == radio.endMinute) tx("radio_all_day", said) else "$said ${at(radio.startMinute)}–${at(radio.endMinute)}"
+}
 
 /** kotlinx's own, with the page's language going along to whatever thread the work moves to. */
 internal fun <T> runBlocking(block: suspend CoroutineScope.() -> T): T = kotlinx.coroutines.runBlocking(Texts.going(), block)

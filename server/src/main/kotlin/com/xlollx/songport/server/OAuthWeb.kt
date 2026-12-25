@@ -126,7 +126,7 @@ internal fun scopeChooser(requested: Set<String>, chosen: Set<String> = requeste
     val boxes = Scopes.ALL.joinToString("") { (name, text) ->
         val asked = name in requested
         val always = name == Scopes.READ
-        """<label class="check scope-box"><input type="checkbox" name="scope" value="$name" id="$idPrefix-${name.replace('.', '-')}"${if (name in chosen || always) " checked" else ""}${if (!asked || always) " disabled" else ""}> <span><code>${h(name)}</code> ${h(text)}${if (!asked) " <span class=\"muted\">(not asked for)</span>" else if (always) " <span class=\"muted\">(always)</span>" else ""}</span></label>"""
+        """<label class="check scope-box"><input type="checkbox" name="scope" value="$name" id="$idPrefix-${name.replace('.', '-')}"${if (name in chosen || always) " checked" else ""}${if (!asked || always) " disabled" else ""}> <span><code>${h(name)}</code> ${h(text)}${if (!asked) " <span class=\"muted\">(not asked for)</span>" else if (always) " <span class=\"muted\">(${th("web_word_always")})</span>" else ""}</span></label>"""
     }
     return """<fieldset class="scopes"><legend>${th("plugins24_manage")}</legend>$presets<details class="scope-custom"${if (preset == "custom") " open" else ""}><summary>${th("web_custom_one_by_one")}</summary>$boxes</details></fieldset>
 <script>(function(){var f=document.currentScript.parentNode;var sets=${Scopes.PRESETS.joinToString(",", "{", "}") { "\"${it.first}\":[${it.third.joinToString(",") { s -> "\"$s\"" }}]" }};

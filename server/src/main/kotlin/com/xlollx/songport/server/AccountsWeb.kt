@@ -37,7 +37,7 @@ internal fun Web.colorForm(p: MusicProvider): String {
     val current = com.xlollx.songport.data.AccountColors.of(env.store.data.settings, p.id)
     fun choice(value: String, name: String, hex: String?) =
         """<label title="$name"><input type="radio" name="color" value="$value"${if ((current ?: "none") == value) " checked" else ""} aria-label="$name"><span class="dot${if (hex == null) " none" else ""}"${hex?.let { " style=\"background:$it\"" }.orEmpty()}></span></label>"""
-    val choices = choice("none", tx("sched_none"), null) + com.xlollx.songport.data.AccountColors.ALL.joinToString("") { (k, hex) -> choice(k, k.replaceFirstChar { it.uppercase() }, hex) }
+    val choices = choice("none", tx("sched_none"), null) + com.xlollx.songport.data.AccountColors.ALL.joinToString("") { (k, hex) -> choice(k, colourSaid(k).replaceFirstChar { it.uppercase() }, hex) }
     return """<form method="post" action="/connectors/${q(p.id)}/color" class="card"><label>${th("job_color")}</label>
 <p class="muted">${th("web_a_ring_round_this_accounts_logo")}</p>
 <div class="swatches">$choices</div>

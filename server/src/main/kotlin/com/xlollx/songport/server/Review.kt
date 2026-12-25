@@ -150,7 +150,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
                     "bulk-r", "$base/keep-many",
                     listOf(
                         """<button>${th("web_keep_the_ticked")}</button>""",
-                        if (canWrite) """<button class="secondary" formaction="$base/discard-many" onclick="return confirm('${h(ask.replace("'", "\\'"))}')">${th("web_remove_the_ticked")}</button>""" else "",
+                        if (canWrite) """<button class="secondary" formaction="$base/discard-many" onclick="return confirm('${h(Html.js(ask))}')">${th("web_remove_the_ticked")}</button>""" else "",
                     ),
                 ),
             )
@@ -207,7 +207,7 @@ private fun Web.whyPage(r: Web.Req, job: SyncJob, report: SyncReport, base: Stri
             body.append("</table></div>")
         }
     }
-    body.append("""<p class="muted">A match needs ${pct(job.policy.acceptThreshold)}% (this sync's strictness). Only the closest results are shown. API: GET /api/v1/syncs/{sync}/why?track=… · CLI: trackhop why &lt;sync&gt; "Artist - Title"</p>""")
+    body.append("""<p class="muted">${th("web_a_match_needs", pct(job.policy.acceptThreshold))} API: GET /api/v1/syncs/{sync}/why?track=… · CLI: trackhop why &lt;sync&gt; "Artist - Title"</p>""")
     send(r.ex, 200, page(env.text("why_not_matched"), body.toString()))
 }
 

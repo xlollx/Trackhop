@@ -138,7 +138,7 @@ internal fun Web.resetPage(r: Web.Req) {
         body.append("""<form method="post" action="/settings/reset" class="card"><h3>${th("web_2_delete_it_all")}</h3>
 <label class="check"><input type="checkbox" name="understood"> ${th("web_i_understand_that_everything_above")}</label>
 <label>${th("reset_type", DataReset.WORD)}</label><input name="confirm" autocomplete="off" required>
-<p class="actions"><button class="danger" onclick="return confirm('Delete everything Trackhop keeps on this computer?')">${th("reset_final_confirm")}</button> <a href="/settings">${th("cancel")}</a></p></form>""")
+<p class="actions"><button class="danger" onclick="return confirm('${h(Html.js(tx("web_reset_confirm")))}')">${th("reset_final_confirm")}</button> <a href="/settings">${th("cancel")}</a></p></form>""")
     }
     send(r.ex, 200, page(tx("reset_title"), body.toString()))
 }

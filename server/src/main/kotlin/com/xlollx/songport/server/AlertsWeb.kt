@@ -200,11 +200,11 @@ internal fun Web.alertsPage(r: Web.Req) {
     }
     val s = env.store.data.settings
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_the_artists_you_follow_are_looked", h(Locale("", ServerAlerts.country(env)).getDisplayCountry(Locale.ENGLISH)), """<a href="/settings/notifications">""")}</p>""")
+    body.append("""<p class="muted">${th("web_the_artists_you_follow_are_looked", h(Locale("", ServerAlerts.country(env)).getDisplayCountry(Language.locale)), """<a href="/settings/notifications">""")}</p>""")
     if (ServerAlerts.channels(env).isEmpty()) body.append("""<div class="card">${th("web_no_notification_channel_takes_this", """<a href="/settings/notifications">""")}</div>""")
     fun boxes(k: ArtistAlerts.Kinds) = ArtistAlerts.Kind.entries.joinToString(" ") { kind ->
         val w = ServerAlerts.word(kind)
-        """<label class="check"><input type="checkbox" name="$w"${if (k[kind]) " checked" else ""}> ${w.replaceFirstChar { it.uppercase() }}</label>"""
+        """<label class="check"><input type="checkbox" name="$w"${if (k[kind]) " checked" else ""}> ${th("alerts_chip_$w")}</label>"""
     }
     body.append("""<form method="post" action="/tools/alerts" class="card"><input type="hidden" name="action" value="follow"><label>${th("web_follow_an_artist")}</label><input name="artist" placeholder="${th("web_artists_name")}" required>
 <p>${boxes(s.artistAlertKinds)}</p><p><button>${th("alerts_add")}</button></p></form>""")

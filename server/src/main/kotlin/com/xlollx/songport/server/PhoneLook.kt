@@ -122,7 +122,7 @@ internal object PhoneLook {
             (select?.let { """<a class="ib ph" href="${h(it)}" aria-label="${th("bulk_select_syncs")}">${icon("select")}</a>""" } ?: "")
 
     /** Cancel beside a form's button, on a phone, where the wide page has none (there, Back and the menu are in sight). */
-    fun cancel(href: String): String = """ <a class="button secondary ph" href="$href">Cancel</a>"""
+    fun cancel(href: String): String = """ <a class="button secondary ph" href="$href">${th("cancel")}</a>"""
 
     /** The pages the app keeps behind another one: Playlists behind the services; the log, the server's people and one's own account in Settings. */
     fun rows(path: String, account: Html.Account?): String {

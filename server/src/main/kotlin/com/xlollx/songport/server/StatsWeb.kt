@@ -18,7 +18,7 @@ internal fun Web.statsPage(r: Web.Req) {
     body.append("""<div class="hero"><h2>${th("web_tracks_moved", s.added)}</h2><p class="muted">${th("web_in_runs_since", s.runs, Html.date(s.sinceEpoch).substringBefore(' '))}${if (s.historyCapped) " ${th("web_older_runs_are_no_longer_counted")}" else ""}</p></div><div class="stats">""")
     body.append(tile("${s.addedThisMonth}", tx("web_added_this_month")))
     body.append(tile(if (hours > 0) tx("web_h_min", hours, minutes) else tx("stats_minutes_short", minutes), tx("web_saved_at_s_a_track_by", UsageStats.SECONDS_PER_TRACK)))
-    body.append(tile("${s.syncs}", if (s.syncs == 1) "sync" else "syncs"))
+    body.append(tile("${s.syncs}", tp("web_word_syncs", s.syncs)))
     s.matchPercent?.let { body.append(tile("$it%", tx("web_of_the_tracks_found_of_latest", s.matchFound, s.matchSearched))) }
     body.append("</div>")
     s.route?.let { rt ->
