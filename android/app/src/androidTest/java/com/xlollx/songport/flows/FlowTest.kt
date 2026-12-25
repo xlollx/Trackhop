@@ -62,7 +62,13 @@ import java.util.Collections
  * screenshots do (ActivityScenario does not see a singleTask activity come up).
  */
 abstract class FlowTest {
-    protected val compose: ComposeTestRule = createEmptyComposeRule()
+    /**
+     * The rule goes on with a page's coroutines where its clock goes on, on the main thread, as the app does. By itself it
+     * goes on at once on whatever thread had the answer: a change told from there while the page is being drawn is lost
+     * now and then, and a window drawn there falls ([ChangeWhileDrawnFlowTest]).
+     */
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    protected val compose: ComposeTestRule = createEmptyComposeRule(kotlinx.coroutines.test.StandardTestDispatcher())
     protected val instr = InstrumentationRegistry.getInstrumentation()
     protected val app: Context = instr.targetContext.applicationContext
     protected val store: Store get() = Store.get(app)
