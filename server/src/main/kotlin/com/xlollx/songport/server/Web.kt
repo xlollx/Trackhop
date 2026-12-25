@@ -504,7 +504,7 @@ class Web(
         // As the app counts them: a multi sync is one.
         val listedCount = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).size
         body.append(
-            """<div class="hero"><h2>Your playlists, everywhere</h2><p class="muted">${listedCount} ${if (listedCount == 1) "sync" else "syncs"} · ${connected.size} ${if (connected.size == 1) "service" else "services"}${if (lastRun > 0) " · last sync ${Html.date(lastRun)}" else ""}</p>
+            """<div class="hero"><h2>Your playlists, everywhere</h2><p class="muted">${listedCount} ${if (listedCount == 1) "sync" else "syncs"}<span class="more"> · ${connected.size} ${if (connected.size == 1) "service" else "services"}${if (lastRun > 0) " · last sync ${Html.date(lastRun)}" else ""}</span></p>
 <div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) "Syncing…" else "Sync all now") else ""}${allButtons()} <a class="hero-link" href="/tools/stats">Your numbers ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">To fix ($it) ›</a>""" } ?: ""}</div></div>""",
         )
         if (connected.size < 1) {
@@ -1121,7 +1121,7 @@ $removals"""
         }
         if (find.isEmpty() && chip == ServicesFilter.Chip.ALL) body.append(diyList())
         // Adding one: "Which service?", with search and categories, as in the app (ServiceChooserWeb).
-        body.append("""<p><a class="button" href="/connectors/add">${h(env.text("connector_add"))}</a></p>""")
+        body.append("""<p><a class="button fab" href="/connectors/add">${h(env.text("connector_add"))}</a></p>""")
         body.append(diyRow())
         send(r.ex, 200, page("Services", body.toString()))
     }

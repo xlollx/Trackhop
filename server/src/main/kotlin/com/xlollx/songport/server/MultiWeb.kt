@@ -691,7 +691,7 @@ internal fun Web.newSyncKinds(from: String, link: NewSyncForm? = null): String {
         else """<button formaction="$to" formmethod="get" formnovalidate name="${NewSyncForm.FROM}" value="${h(says)}">$it</button>"""
     }
     val multi = !from.startsWith("classic")
-    val kinds = """<nav class="nway-choice" aria-label="${h(env.text("new_sync"))}">${one("new_sync_classic", "", !multi, "/syncs/new", from)}${one("new_sync_multi", "", multi, "/multi/new", from)}</nav>"""
+    val kinds = """<nav class="nway-choice kind" aria-label="${h(env.text("new_sync"))}">${one("new_sync_classic", "", !multi, "/syncs/new", from)}${one("new_sync_multi", "", multi, "/multi/new", from)}</nav>"""
     if (!multi) return kinds
     val equal = from == "equal"
     return kinds + """<nav class="nway-choice" aria-label="${h(env.text("new_sync_multi"))}">${one("nway_copy_one", "→", !equal, "/multi/new", "equal-one")}${one("nway_keep_equal", "⇄", equal, "/multi/new", "one-equal")}</nav>

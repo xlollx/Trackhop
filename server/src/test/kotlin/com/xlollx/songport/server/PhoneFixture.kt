@@ -92,7 +92,7 @@ internal class PhoneFixture(data: File, port: Int = 0) : AutoCloseable {
         runner = Runner(env)
         server = Web(env, runner, Auth(env), null, "test").start(port)
         base = "http://127.0.0.1:${server.address.port}"
-        post("/connectors/add", "service=csv")
+        for (id in services.map { it.id } + "csv") post("/connectors/add", "service=$id")
         File(data, "csv").mkdirs()
         File(data, "csv/Sunday picnic.csv").writeText("title,artist\n" + songs.joinToString("\n") { "\"${it.first}\",\"${it.second}\"" } + "\n")
         post("/multi", "src=spotify&srcPlaylist=Rainy+evening&name=Rainy+evening&target=deezer&pl.deezer=Rainy+evening&way.deezer=two_way&target=tidal&pl.tidal=Rainy+evening&way.tidal=two_way&every=1440&at=09%3A00&exactOk=yes")

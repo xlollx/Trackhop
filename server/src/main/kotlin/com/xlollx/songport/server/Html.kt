@@ -169,7 +169,7 @@ $banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edi
 <div class="head">${if (showNav) PhoneLook.backTo(path)?.let { """<a class="back ph" href="${h(it)}">‹ Back</a>""" } ?: "" else ""}
 ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ Back</a>""" } ?: ""}
 <h1>${heading ?: h(title)}</h1>${if (buttons.isEmpty()) "" else """<div class="acts ph">$buttons</div>"""}</div>
-${if (showNav) PhoneLook.rows(path, account) else ""}${named(body)}
+${if (showNav) PhoneLook.rows(path, account) else ""}${PhoneLook.switches(named(body))}
 </main>
 <footer>${supportMenu()}<br>
 ${h(edition.product)} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">Guide</a> · <a href="$GUIDES">Search the guides</a> · <a href="https://github.com/xlollx/Trackhop" title="Free software under the AGPL-3.0: this is its source code">Source code</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP) " · " + postButton("/quit", "Quit Trackhop", "link", confirm = "Stop Trackhop? Scheduled syncs run only while it is running.") else ""}</footer>

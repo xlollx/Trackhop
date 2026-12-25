@@ -75,9 +75,17 @@ internal object PhoneLook {
     /** What the <body> says of the page: one of the five places ("tab"), a page behind one ("in"), or one with nowhere to go yet ("bare"). */
     fun bodyClass(path: String, showNav: Boolean): String = when {
         !showNav -> "bare"
-        PLACES.any { it.href == "/$path" } -> "tab" + if (path == "settings") " about" else if (path.isEmpty()) " home" else ""
+        PLACES.any { it.href == "/$path" } -> "tab" + if (path == "settings") " about" else if (path.isEmpty() || path == "connectors") " adds" else ""
         else -> "in"
     }
+
+    private val SWITCH = Regex("""<label class="check"(><input type="checkbox"(?![^>]* (?:form=|value="(?!on")))[^>]*>)""")
+
+    /**
+     * What is on or off by itself (a box without a value of its own) has the class "sw": a switch at the end of its line
+     * on a phone, as the app's. A box that picks something out of a list stays a box, as there.
+     */
+    fun switches(body: String): String = if ("class=\"check\"" in body) SWITCH.replace(body) { """<label class="check sw"${it.groupValues[1]}""" } else body
 
     /** The bar at the bottom: the current place a pill with its name, the others their icon, named for a screen reader. */
     fun tabs(path: String): String {
@@ -117,7 +125,7 @@ internal object PhoneLook {
 function typed(n){return n&&(n.tagName==='TEXTAREA'||n.tagName==='INPUT'&&!/^(checkbox|radio|file|button|submit|color|range|hidden|reset)$/.test(n.type))}
 document.addEventListener('focusin',function(e){if(touch&&touch.matches&&typed(e.target)){clearTimeout(t);d.add('typing')}});
 document.addEventListener('focusout',function(){clearTimeout(t);t=setTimeout(function(){d.remove('typing')},250)});
-if(document.body.classList.contains('home'))window.addEventListener('scroll',function(){d[window.pageYOffset>24?'add':'remove']('down')},{passive:true})})()</script>"""
+if(document.body.classList.contains('adds'))window.addEventListener('scroll',function(){d[window.pageYOffset>24?'add':'remove']('down')},{passive:true})})()</script>"""
 
     /** The colours the app has and the pages did not: the bell's disc, the cup's, a switch, the names of a page's parts. */
     private fun tokens(): String {
@@ -134,20 +142,22 @@ if(document.body.classList.contains('home'))window.addEventListener('scroll',fun
     private const val PLUS = """url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'/%3E%3C/svg%3E")"""
     private const val CHEVRON = """url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/%3E%3C/svg%3E")"""
 
+    private const val DOWN = """url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%238a867f' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E")"""
+
     /** Upright and on its side. "§§" is the <html> of any style, as in [LookCss]. */
     private const val BOTH = """
 §§ .ph{display:revert}§§ .wd{display:none}
 §§{scroll-padding:76px 0 110px}
 §§ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-§§ body.home{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+§§ body.adds{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
 §§ body.bare{padding-bottom:env(safe-area-inset-bottom)}
 §§ body:not(.bare)>.top{display:none}
 §§ body.in>footer,§§ body.tab:not(.about)>footer{display:none}
 §§ main{padding:0 16px 8px}
 §§ .head{display:flex;align-items:center}
 §§ .head h1{flex:1;min-width:0;margin:0}
-§§ body.tab .head{min-height:64px;padding:calc(8px + env(safe-area-inset-top)) 0 8px;margin:0 0 4px}
-§§ body.tab .head h1{font-size:var(--ttl-size);line-height:1.18}
+§§ body.tab .head{flex-wrap:wrap;min-height:64px;padding:calc(8px + env(safe-area-inset-top)) 0 8px;margin:0 0 4px}
+§§ body.tab .head h1{flex:1 0 auto;max-width:100%;font-size:var(--ttl-size);line-height:1.18}
 §§ body.bare .head{padding:20px 0 12px}
 §§ body.in .head{gap:4px;min-height:64px;margin:0 -16px 16px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 4px;background:var(--top-tex);color:var(--top-ink)}
 §§ body.in .head h1{font-size:22px;line-height:1.27;font-weight:600;letter-spacing:-.15px}
@@ -176,26 +186,49 @@ if(document.body.classList.contains('home'))window.addEventListener('scroll',fun
 §§ .new-syncs{margin:0}§§ .new-syncs>.secondary{display:none}
 §§ .hero{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0 0 12px;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible}
 §§ .hero h2,§§ .hero form[action$="/syncs/all"]{display:none}
-§§ .hero .muted{flex:1 1 auto;margin:8px 0;font-size:14px;color:var(--ink-2)}
+§§ .hero .more{display:none}
+§§ .hero .muted{flex:1 1 auto;margin:8px 0;font-size:14px;font-weight:600;color:var(--ink)}
 §§ .hero .actions{gap:8px 12px}
 §§ .hero-link{margin:0;padding:12px 0;color:var(--link)}
-§§ .rows{padding:4px 0}
+§§ .card.rows{padding:4px 0;margin-bottom:12px}
 §§ .rows a{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 16px;color:var(--ink);text-decoration:none}
 §§ .rows a>.mi{color:var(--ink-3)}
 §§ .rows a>span{flex:1;min-width:0}§§ .rows b{display:block;font-weight:500;font-size:16px}§§ .rows small{display:block;font-size:13px;color:var(--ink-3)}
 §§ .rows a::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:$CHEVRON center/24px no-repeat;mask:$CHEVRON center/24px no-repeat}
 §§ .chips.ph{display:flex}
-§§ .card{padding:16px;margin-bottom:12px}
+§§ .card:not(.tool):not(.rows){padding:16px;margin-bottom:12px}
+§vinyl .card[id^="sync-"] .who,§vinyl .card[id^="multi-"] .who{padding-inline-end:60px}§walnut .card[id^="sync-"] .who,§walnut .card[id^="multi-"] .who{padding-inline-end:24px}
+§walnut .card:not(.tool):not(.rows){padding:16px 24px}§satin .card[style*="--ja"]:not(.tool){padding-left:28px}
+§§ .card[id^="sync-"] .who a,§§ .card[id^="multi-"] .who a{color:var(--ink);font-size:16px;font-weight:600}
+§§ .row>label.inline+*{flex:1 1 60%}
+§§ .card[id]>div>.row>.actions:last-child{margin-inline-start:auto;justify-content:flex-end}
 §§ h2{font-size:16px;line-height:1.4;margin:24px 0 10px;color:var(--sec);font-weight:600}
-§§ main>h2::before,§§ .dash-main>h2::before{content:"";display:inline-block;width:4px;height:16px;margin-inline-end:10px;border-radius:2px;background:currentColor;vertical-align:-2px}
+§§ main>h2:not([class])::before,§§ .dash-main>h2:not([class])::before{content:"";display:inline-block;width:4px;height:16px;margin-inline-end:10px;border-radius:2px;background:currentColor;vertical-align:-2px}
+§§ .finder{margin:4px 0 8px}§§ .finder input[type=search]{min-width:min(12em,100%)}
+§§ .card:not(.tool)>p:first-child,§§ .card>form:first-child>p:first-child{margin-top:0}§§ .card>p:last-child{margin-bottom:0}
+§§ .card>.row>div[style="flex:1"]{flex:1 1 60%!important}
+§§ input:not([type]),§§ input[type=text],§§ input[type=password],§§ input[type=url],§§ input[type=search],§§ input[type=number],§§ input[type=email],§§ input[type=date],§§ input[type=month],§§ input[type=time],§§ input[type=datetime-local],§§ select{min-height:48px;max-width:100%;padding:10px 14px;border:1px solid var(--ring);border-radius:var(--field-r);background-color:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+§§ input[type=number]{width:7em}
+§§ textarea,§§ input[type=file]{border:1px solid var(--ring);border-radius:var(--field-r);padding:12px 14px}
+§§ select{-webkit-appearance:none;appearance:none;padding-inline-end:40px;text-overflow:ellipsis;background-image:$DOWN;background-repeat:no-repeat;background-position:right 10px center;background-size:24px}
+§§ input::file-selector-button{margin-inline-end:12px;padding:8px 14px;border:0;border-radius:18px;background:var(--accent-2);color:var(--accent-2-ink);font:inherit;font-weight:600}
+§§ .card>table.lines,§§ .lines tbody,§§ .lines td{display:block}§§ .lines thead{display:none}
+§§ .lines tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}§§ .lines tr:first-child{border-top:0}
+§§ .lines td{padding:0;min-width:0}§§ .lines td.main{flex:1 0 100%;order:-1}§§ .lines td.main.to::before{content:"→ ";color:var(--ink-3)}§§ .lines td:empty{display:none}
+§§ .card[style*="overflow-x"]>table{min-width:640px}
+§§ .card>h2:first-child{margin-top:0}§§ .nway-of>form>button{width:100%}
+§§ .nway-choice{border-color:var(--ring);margin-top:12px}§§ .nway-choice>*+*{border-color:var(--ring)}
+§§ .nway-choice.kind .on{background:var(--accent-2);color:var(--accent-2-ink)}§§ .nway-choice.kind .on::before{content:"✓"}
 §§ .chip{min-height:36px;padding:6px 14px;font-size:14px}
 §§ input,§§ select,§§ textarea{accent-color:var(--accent)}
-§§ input[type=checkbox]:not([value]){-webkit-appearance:none;appearance:none;flex:none;order:9;width:52px;height:32px;margin:0;border:2px solid var(--ring);border-radius:16px;cursor:pointer;background:radial-gradient(circle at 14px 50%,var(--ring) 0 7.5px,transparent 8.5px) var(--surface-2);background-origin:border-box;background-clip:border-box}
-§§ input[type=checkbox]:not([value]):checked{border-color:transparent;background:radial-gradient(circle at 36px 50%,var(--sw-dot) 0 11.5px,transparent 12.5px) var(--sw);background-origin:border-box;background-clip:border-box}
-§§ input[type=checkbox]:not([value]):disabled{opacity:.45}
-§§ input[type=checkbox]:not([value]):focus-visible{outline:3px solid var(--link);outline-offset:2px}
-§§ input[type=checkbox][value],§§ input[type=radio]{flex:none;width:20px;height:20px}
-§§ label.check{gap:12px;min-height:44px;margin:4px 0;font-size:15px}
+§§ input[type=checkbox],§§ input[type=radio]{flex:none;width:20px;height:20px}
+§§ label.sw>input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;order:9;width:52px;height:32px;margin:0;border:2px solid var(--ring);border-radius:16px;cursor:pointer;background:radial-gradient(circle at 14px 50%,var(--ring) 0 7.5px,transparent 8.5px) var(--surface-2);background-origin:border-box;background-clip:border-box}
+§§ label.sw>input[type=checkbox]:checked{border-color:transparent;background:radial-gradient(circle at 36px 50%,var(--sw-dot) 0 11.5px,transparent 12.5px) var(--sw);background-origin:border-box;background-clip:border-box}
+§§ label.sw>input[type=checkbox]:disabled{opacity:.45}
+§§ label.sw>input[type=checkbox]:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+§§ label.sw{display:block;position:relative;padding-top:11px;padding-bottom:11px;padding-inline-end:64px}
+§§ label.sw>input[type=checkbox]{position:absolute;top:50%;right:0;margin-top:-16px}
+§§ label.check{gap:12px;min-height:44px;margin:0;font-size:15px}
 §§ .support[open]>summary::before{content:"";position:fixed;z-index:59;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.5);cursor:default}
 §§ .top .support .pop,§§ .acts .support .pop,§§ footer .support .pop{position:fixed;z-index:60;top:auto;right:0;bottom:0;left:0;width:auto;max-width:640px;max-height:80vh;margin:0 auto;overflow:auto;border:0;border-radius:28px 28px 0 0;padding:36px 16px calc(24px + env(safe-area-inset-bottom))}
 §§ .support .pop::before{content:"";position:absolute;top:16px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--ink-3)}
@@ -208,7 +241,7 @@ if(document.body.classList.contains('home'))window.addEventListener('scroll',fun
 §§ .tabs a.on{flex-grow:2.3;gap:4px}
 §§ .tabs a>span{font-size:14px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 §§ .tabs a:not(.on)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-§classic .tabs a{flex:1 1 0;flex-direction:column;gap:0;padding:0 2px;border-radius:16px}§classic .tabs a.on{flex:1 1 0;gap:0;background:none;color:var(--accent)}
+§classic .tabs{background:var(--surface)}§classic .tabs a{flex:1 1 0;flex-direction:column;gap:0;padding:0 2px;border-radius:16px}§classic .tabs a.on{flex:1 1 0;gap:0;background:none;color:var(--accent)}
 §classic .tabs a>span,§classic .tabs a:not(.on)>span{position:static;width:auto;height:auto;max-width:100%;clip:auto;font-size:11px;line-height:16px}
 §§ .fab{right:calc(16px + env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 80px)}
 §§.down .fab{gap:0;width:56px;padding:0 16px;font-size:0}
@@ -216,10 +249,11 @@ if(document.body.classList.contains('home'))window.addEventListener('scroll',fun
 """
 
     private const val ON_SIDE = """
+§classic .tabs{background:var(--surface)}
 §§ body{padding:0 env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) calc(80px + env(safe-area-inset-left))}
-§§ body.home{padding-bottom:calc(24px + env(safe-area-inset-bottom))}§§ body.bare{padding-left:env(safe-area-inset-left)}
+§§ body.adds{padding-bottom:calc(24px + env(safe-area-inset-bottom))}§§ body.bare{padding-left:env(safe-area-inset-left)}
 §§ .tabs{top:0;bottom:0;left:0;width:calc(80px + env(safe-area-inset-left));padding:4px 0 4px env(safe-area-inset-left);flex-direction:column;justify-content:center;overflow-y:auto;border-right:1px solid var(--line)}
-§§ body.home .tabs{justify-content:flex-start;padding-top:72px}
+§§ body.adds .tabs{justify-content:flex-start;padding-top:72px}
 §§ .tabs a{flex:0 0 auto;flex-direction:column;height:48px;margin:0 6px;border-radius:16px}
 §§ .tabs a>span{font-size:11px;line-height:14px}
 §§ .fab{left:calc(12px + env(safe-area-inset-left));top:8px;z-index:31;gap:0;width:56px;padding:0 16px;font-size:0;border-radius:16px}
