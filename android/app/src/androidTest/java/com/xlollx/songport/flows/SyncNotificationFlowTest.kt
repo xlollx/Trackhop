@@ -341,6 +341,7 @@ class SyncNotificationFlowTest : FlowTest() {
      */
     @Test
     fun aPausedRunThatAndroidStoppedGoesOnWhenResumed() {
+        waitForCharging()
         val job = SyncJob("job-long-pause", "Paused for long", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "long-pause", "Paused for long"))
         synchronized(FakeWorld) { FakeWorld.playlists.getValue("deezer").add(FakeWorld.FakePlaylist("long-pause", job.name, mutableListOf())) }
         instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
@@ -383,6 +384,7 @@ class SyncNotificationFlowTest : FlowTest() {
     /** The same of three syncs in one work ("Pause all" on a batch between the same two accounts): the two that wait do not start under the pause, and all three get there on Resume. */
     @Test
     fun aPausedBatchThatAndroidStoppedGoesOnWhenResumed() {
+        waitForCharging()
         val jobs = (1..3).map { i ->
             SyncJob("batch-pause-$i", "Batch paused $i", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "batch-pause-$i", "Batch paused $i"))
         }
