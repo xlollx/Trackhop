@@ -27,6 +27,8 @@ class Api(BaseHTTPRequestHandler):
         code, out = 200, {"success": True}
         if self.path == "/devices.json":
             out = [{"os": o, "device": d, "os_version": v} for o, d, v in PHONES]
+        elif "/builds?" in self.path:
+            out = [{"id": "b1"}]
         elif self.path.endswith("/app"):
             out = {"app_url": "bs://a1"}
         elif self.path.endswith("/test-suite"):
@@ -42,7 +44,7 @@ class Api(BaseHTTPRequestHandler):
             out = "a video"
         elif self.command == "GET":
             phones = [d.rsplit("-", 1) for d in s.build["devices"]]
-            out = {"status": s.result, "devices": [{"device": d, "os_version": v, "sessions": [{"id": "s1", "status": s.result}]} for d, v in phones]}
+            out = {"status": "running" if s.running else s.result, "devices": [{"device": d, "os_version": v, "sessions": [{"id": "s1", "status": s.result}]} for d, v in phones]}
         text = json.dumps(out).encode()
         self.send_response(code)
         self.send_header("Content-Length", str(len(text)))
@@ -55,7 +57,7 @@ class Api(BaseHTTPRequestHandler):
 class BrowserStack(unittest.TestCase):
     def setUp(self):
         self.api = HTTPServer(("127.0.0.1", 0), Api)
-        self.api.calls, self.api.result, self.api.build = [], "passed", None
+        self.api.calls, self.api.result, self.api.build, self.api.running = [], "passed", None, False
         threading.Thread(target=self.api.serve_forever, daemon=True).start()
         self.api.log = "https://elsewhere/log"
         self.api.home = f"http://127.0.0.1:{self.api.server_port}"
@@ -68,9 +70,9 @@ class BrowserStack(unittest.TestCase):
         self.api.server_close()
         self.dir.cleanup()
 
-    def script(self, *args, key="the-key"):
+    def script(self, *args, key="the-key", **more):
         env = {"PATH": os.environ["PATH"], "RUNNER_TEMP": self.dir.name, "BROWSERSTACK_API": self.api.home, "OUT": os.path.join(self.dir.name, "out"),
-               "BROWSERSTACK_EVERY": "0", "BROWSERSTACK_WAITS": "0", "BROWSERSTACK_USERNAME": "the-user", "BROWSERSTACK_ACCESS_KEY": key, "no_proxy": "127.0.0.1"}
+               "BROWSERSTACK_EVERY": "0", "BROWSERSTACK_WAITS": "0", "BROWSERSTACK_USERNAME": "the-user", "BROWSERSTACK_ACCESS_KEY": key, "no_proxy": "127.0.0.1", **more}
         done = subprocess.run([sys.executable, SCRIPT, *args], env=env, capture_output=True, text=True)
         said = done.stdout + done.stderr
         self.assertIsNone(re.search(r"the-user|the-key|\w+://", said), said)
@@ -88,6 +90,20 @@ class BrowserStack(unittest.TestCase):
         self.assertEqual(["PhoneUITests/testOne", "PhoneUITests/testTwo"], self.api.build["only-testing"])
         self.script("clean")
         self.assertEqual({"DELETE /xcuitest/v2/apps/a1", "DELETE /xcuitest/v2/test-suites/t1"}, set(self.api.calls[-2:]))
+
+    def test_the_newest_run_is_read_again_without_starting_one(self):
+        self.api.build = {"devices": ["iPhone 16-18"]}
+        code, said = self.script("iphone", self.file, self.file, "PhoneUITests", DEVICES="last")
+        self.assertEqual(0, code)
+        self.assertIn("| iPhone 16, 18 | Flow.one | passed |", said)
+        self.assertEqual([], [c for c in self.api.calls if c.startswith("POST")])
+
+    def test_a_run_too_long_is_stopped_and_told(self):
+        self.api.running = True
+        code, said = self.script("iphone", self.file, self.file, "PhoneUITests", BROWSERSTACK_LONGEST="1", BROWSERSTACK_EVERY="0.2")
+        self.assertEqual(1, code)
+        self.assertIn("POST /xcuitest/v2/builds/b1/stop", self.api.calls)
+        self.assertIn("| iPhone SE 2022, 15 | Flow.one | passed |", said)
 
     def test_the_log_is_kept_without_the_login(self):
         self.api.result, self.api.log = "failed", self.api.home + "/v/log"

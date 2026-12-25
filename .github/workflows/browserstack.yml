@@ -16,7 +16,7 @@ on:
         options: [both, iphone, android]
         default: both
       devices:
-        description: Other phones than the usual ones, as in "iPhone 13-15, iPhone 17-26" (one kind at a time)
+        description: Other phones than the usual ones, as in "iPhone 13-15, iPhone 17-26" (one kind at a time); "last" reads the newest run again
         type: string
         default: ""
       from_run:

@@ -10,7 +10,7 @@ Only curl and the documented REST API (browserstack.com/docs/app-automate/api-re
 phones, test names and results are printed, never an answer of the API as it is, nor an id or a link of a session. The
 username and the access key come from the environment and reach curl through its standard input, not its arguments.
 With OUT, a folder: each phone's video, the tests' log and the phone's own, without links and ids. They show our app on made-up services.
-DEVICES ("iPhone 17-26, iPhone 13-15") replaces the choice of phones.
+DEVICES ("iPhone 17-26, iPhone 13-15") replaces the choice of phones; "last" starts nothing and reads the newest run again.
 """
 import json
 import os
@@ -22,7 +22,7 @@ import time
 API = os.environ.get("BROWSERSTACK_API", "https://api-cloud.browserstack.com/app-automate")
 NOTES = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "browserstack.json")
 EVERY = float(os.environ.get("BROWSERSTACK_EVERY", "30"))
-LONGEST = 80 * 60
+LONGEST = float(os.environ.get("BROWSERSTACK_LONGEST", 80 * 60))
 # A video is ready a little after the run has ended: asked for again, every 15 seconds.
 WAITS = os.environ.get("BROWSERSTACK_WAITS", "8")
 FLOWS = "com.xlollx.songport.flows."
@@ -157,6 +157,12 @@ def choose(kind, phones):
 def run(kind, app, tests, extra):
     api = "xcuitest/v2" if kind == "iphone" else "espresso/v2"
     asked = [d.strip() for d in os.environ.get("DEVICES", "").split(",") if d.strip()]
+    if asked == ["last"]:
+        # Nothing is started: the results of the newest run again.
+        newest = next(iter(call("GET", f"{api}/builds?limit=1&project=Trackhop")), None) or stop("BrowserStack has no run of ours.")
+        answer = call("GET", f"{api}/builds/{newest['id']}")
+        print(f"The run of {answer.get('start_time')}, {answer.get('duration')} seconds")
+        sys.exit(0 if report(api, newest["id"], answer, len(answer.get("devices", []))) else 1)
     devices = asked or choose(kind, call("GET", "devices.json"))
     app_url = upload(f"{api}/app", app, "app_url", f"{api}/apps")
     tests_url = upload(f"{api}/test-suite", tests, "test_suite_url", f"{api}/test-suites")
@@ -186,7 +192,11 @@ def run(kind, app, tests, extra):
         if answer.get("status") not in (None, "running", "queued"):
             break
     else:
-        stop("Not finished in time: the run is being stopped.")
+        # What the other phones did is worth having.
+        print("::error::Not finished in time: the run is stopped, and this is what there is.", flush=True)
+        call("POST", f"{api}/builds/{build_id}/stop", needed=False)
+        time.sleep(EVERY)
+        answer = call("GET", f"{api}/builds/{build_id}", needed=False) or answer
     note(build=None)
     sys.exit(0 if report(api, build_id, answer, len(devices)) else 1)
 

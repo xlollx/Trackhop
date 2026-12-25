@@ -47,7 +47,7 @@ on:
         type: string
         default: ""
       devices:
-        description: Real phones other than the usual ones, as in "iPhone 13-15, iPhone 17-26"
+        description: Real phones other than the usual ones, as in "iPhone 13-15, iPhone 17-26"; "last" reads their newest run again
         type: string
         default: ""
 
