@@ -1012,15 +1012,8 @@
     <string name="unplayable_reason_private">비공개 동영상</string>
     <string name="unplayable_reason_deleted">삭제됨</string>
     <string name="unplayable_reason_unknown">재생 불가</string>
-    <string name="settings_unplayable">재생할 수 없는 곡 주간 확인</string>
-    <string name="settings_unplayable_desc">일주일에 한 번 Trackhop이 플레이리스트를 살펴보고 더 이상 재생할 수 없는 곡이 있으면 알려 줍니다. 스스로 아무것도 바꾸지 않습니다.</string>
-    <string name="notif_unplayable_title">재생할 수 없는 곡</string>
     <string name="notif_signin_again_title">%1$s: 동기화를 계속하려면 다시 로그인하세요</string>
     <string name="notif_signin_again_text">세션이 만료되었습니다. 탭하여 계정을 여세요.</string>
-    <plurals name="notif_unplayable_text">
-        <item quantity="one">플레이리스트의 곡 %1$d개를 더 이상 재생할 수 없습니다. 탭하여 교체하세요.</item>
-        <item quantity="other">플레이리스트의 곡 %1$d개를 더 이상 재생할 수 없습니다. 탭하여 교체하세요.</item>
-    </plurals>
     <string name="notif_wanted_title">내 서버에 없는 새 곡이 있어요</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">%2$s에 없는 새 곡이 %1$d곡 있어요. 눌러서 확인하세요.</item>
@@ -1208,7 +1201,6 @@
         <item quantity="other">플레이리스트 %1$d개는 바꾸지 못했어요</item>
     </plurals>
     <string name="settings_music_links_summary">음악 링크를 Trackhop에서 열어 곡을 플레이리스트에 추가합니다.</string>
-    <string name="settings_unplayable_summary">재생되지 않게 된 곡을 알려 줍니다. 아무것도 바꾸지 않습니다.</string>
     <string name="settings_notifications_system">시스템 알림 설정</string>
     <string name="settings_notifications_system_desc">소리, 진동, Android가 표시하는 알림.</string>
     <string name="settings_security_summary">이 휴대폰에 암호화되고 취소 가능한 로그인만 저장; Trackhop 서버는 없습니다.</string>
@@ -5307,4 +5299,70 @@
     <string name="library_backup_unknown">이 파일은 데이터베이스 또는 zip이지만 재생목록이 없습니다. 아무것도 추가되지 않았습니다.</string>
     <string name="library_backup_damaged">이 백업은 손상되었거나 불완전하여 아무것도 추가되지 않았습니다. 다시 내보내세요.</string>
     <string name="library_backup_large">이 백업은 이 기기에 너무 큽니다. 아무것도 추가되지 않았습니다.</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">플레이리스트 소식</string>
+    <string name="notices_row">나도 모르게 추가되거나 사라지거나 바뀐 곡</string>
+    <string name="notices_about">여기 있는 모든 내용을 하루에 최대 한 번만 알려 줍니다. 항목은 %1$d일 동안 남습니다.</string>
+    <string name="notices_none">소식이 없습니다. 플레이리스트가 나도 모르게 바뀌면 여기에 표시됩니다.</string>
+    <string name="notices_kind_watched">지켜보는 플레이리스트</string>
+    <string name="notices_kind_swapped">서비스가 바꾼 곡</string>
+    <string name="notices_kind_gone">사라진 곡</string>
+    <string name="notices_came_list">새 곡</string>
+    <string name="notices_went_list">빠진 곡</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">외 %1$d개</string>
+    <string name="notices_remove">이 목록에서 제거</string>
+    <string name="notices_channel_desc">모든 플레이리스트를 하루에 최대 한 번만 알려 줍니다.</string>
+    <string name="notify_event_playlists">플레이리스트 소식 (사라진 곡, 바뀐 곡, 새 곡)</string>
+    <plurals name="notices_new">
+        <item quantity="one">새 곡 %1$d개</item>
+        <item quantity="other">새 곡 %1$d개</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">빠진 곡 %1$d개</item>
+        <item quantity="other">빠진 곡 %1$d개</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">곡 %1$d개가 고른 것과 다릅니다</item>
+        <item quantity="other">곡 %1$d개가 고른 것과 다릅니다</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">곡 %1$d개가 사라졌습니다</item>
+        <item quantity="other">곡 %1$d개가 사라졌습니다</item>
+    </plurals>
+    <!-- Songs gone or swapped (sync/SongSwaps, PlaylistCheck) -->
+    <string name="notices_switch">곡이 사라지거나 바뀌면 알려 주기</string>
+    <string name="notices_switch_desc">Trackhop이 일주일에 한 번 플레이리스트를 살펴봅니다. 알림은 모두 합쳐 하나이며, 저절로 바뀌는 것은 없습니다.</string>
+    <string name="notices_watch_switch">지켜보는 플레이리스트 소식 알려 주기</string>
+    <string name="notices_check_now">지금 확인</string>
+    <string name="notices_checking">확인 중: %1$s</string>
+    <string name="notices_last">마지막 확인: %1$s</string>
+    <string name="notices_offer_title">곡이 사라지면 알려 드릴까요?</string>
+    <string name="notices_offer_body">가끔 서비스가 아무 말 없이 플레이리스트에서 곡을 빼거나 다른 버전으로 바꿉니다. Trackhop이 일주일에 한 번 살펴보고 알려 드릴 수 있습니다.</string>
+    <string name="notices_offer_yes">네, 알려 주세요</string>
+    <string name="notices_offer_no">아니요</string>
+    <string name="notices_offer_on">완료했습니다. 첫 확인을 지금 시작합니다. 결과는 %1$s에 있습니다.</string>
+    <string name="idea_gone_title">곡이 사라지면 알기</string>
+    <string name="idea_gone_desc">Trackhop이 일주일에 한 번 %1$s의 플레이리스트를 살펴보고 사라지거나 바뀐 곡을 알려 드립니다.</string>
+    <string name="notices_yours">내 버전</string>
+    <string name="notices_today">지금</string>
+    <string name="notices_put_back">내 버전 되돌리기</string>
+    <string name="notices_fine">이대로 괜찮음</string>
+    <string name="notices_unsure">직접 바꾸셨을 수도 있습니다. %1$s에서는 알 수 없습니다.</string>
+    <string name="notices_back_done">“%1$s”을(를) 제자리에 되돌렸습니다.</string>
+    <string name="notices_back_end">“%1$s”을(를) 플레이리스트 끝에 되돌렸습니다.</string>
+    <string name="notices_back_added">“%1$s”을(를) 되돌렸습니다. 다른 버전은 그대로 둡니다. 플레이리스트에 여러 번 있어서 하나를 빼면 모두 빠지기 때문입니다.</string>
+    <string name="notices_back_nothing">이미 제대로 되어 있어 바꾼 것이 없습니다.</string>
+    <string name="notices_back_not_there">%1$s에 해당 버전이 더 이상 없습니다. 바꾼 것이 없습니다.</string>
+    <string name="notices_replace">바꾸기</string>
+    <string name="notices_explicit">노골적 버전</string>
+    <string name="notices_clean">클린 버전</string>
+    <plurals name="notices_later">
+        <item quantity="one">플레이리스트 %1$d개는 다음에 확인합니다. 큰 보관함은 차례로 살펴봅니다.</item>
+        <item quantity="other">플레이리스트 %1$d개는 다음에 확인합니다. 큰 보관함은 차례로 살펴봅니다.</item>
+    </plurals>
+    <plurals name="notices_not_read">
+        <item quantity="one">플레이리스트 %1$d개를 읽지 못했습니다.</item>
+        <item quantity="other">플레이리스트 %1$d개를 읽지 못했습니다.</item>
+    </plurals>
 </resources>

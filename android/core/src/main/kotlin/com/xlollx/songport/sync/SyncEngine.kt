@@ -557,6 +557,9 @@ class SyncEngine(
         else -> NetError.textName(kind, env.onServer)?.let { str(it) }
     }
 
+    /** Whether the playlists read in this run are the person's own, as their service listed them ([checkStillThere]), by [FileStore.sideKey]; not here: nobody said. */
+    private val ownLists = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
     /**
      * The playlist is still in the user's library. Library slots (liked, albums…) and files always
      * are; a source that is not listed may be someone else's public playlist, so it passes when the
@@ -567,7 +570,7 @@ class SyncEngine(
         if (MusicProvider.isLibrary(playlistId) || !p.requiresAuth) return -1
         val lists = runCatching { p.playlists(env) }.getOrNull() ?: return -1
         val side = FileStore.sideKey(p.id, playlistId)
-        lists.firstOrNull { it.id == playlistId }?.let { if (it.ownedByMe) notMine -= side else notMine += side; byLink -= side; return it.trackCount }
+        lists.firstOrNull { it.id == playlistId }?.let { ownLists[side] = it.ownedByMe; if (it.ownedByMe) notMine -= side else notMine += side; byLink -= side; return it.trackCount }
         if (isSource) runCatching { p.playlistInfo(env, playlistId) }.getOrNull()?.let { notMine += side; byLink += side; return it.trackCount }
         throw ProviderException(str(if (isSource) "error_source_gone" else "error_target_gone", name.ifBlank { playlistId }, p.label(env)))
     }
@@ -960,7 +963,7 @@ class SyncEngine(
         notes += src.readNotes(env, given)
         // How the playlist is now, for the time machine: a listing known to be short is not.
         if (!interactive && sourceShortOf == 0 && src.leftOut(srcPlaylistId) == 0 && !answeredShort(srcDeclared - src.unlisted(srcPlaylistId), allSource.count { !OwnFiles.isOwn(it.id) })) {
-            PlaylistHistory.record(env, src, srcPlaylistId, job.source.playlistName, allSource)
+            PlaylistHistory.record(env, src, srcPlaylistId, job.source.playlistName, allSource, own = ownLists[FileStore.sideKey(src.id, srcPlaylistId)])
         }
         var gap = if (srcCounted < 0) -1 else (srcCounted - listedNow()).coerceAtLeast(0)
         // Ignored in this sync, or declared absent from this destination service by any sync.
@@ -1035,7 +1038,7 @@ class SyncEngine(
         val dstTracks = if (targetCreated) emptyList() else listing(job, dst, interactive, onWait) { readTarget(job, dst, targetId, onProgress, unattended, interactive, notes, dstDeclared, check) }
         if (!targetCreated) keepEntries(dst, targetId, dstTracks)
         if (!targetCreated && !interactive && dst.leftOut(targetId) == 0 && !answeredShort(dstDeclared - dst.unlisted(targetId), dstTracks.size)) {
-            PlaylistHistory.record(env, dst, targetId, job.target.playlistName, dstTracks)
+            PlaylistHistory.record(env, dst, targetId, job.target.playlistName, dstTracks, own = ownLists[FileStore.sideKey(dst.id, targetId)])
         }
         val targetReadAt = if (targetCreated) 0L else System.currentTimeMillis()
         // Not where the server counts the entries it no longer lists (#95): those are repaired, not a page left out.

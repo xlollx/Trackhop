@@ -245,7 +245,7 @@ object RulesProvider : MusicProvider {
             val all = got.tracks
             // A File playlist is on this device: what it holds is what it holds.
             if (p !is LocalFilesProvider) believed(ctx, input, all.size, minus, now, keep).let { had -> if (had > 0) short(input, all.size, had) }
-            if (keep) PlaylistHistory.record(ctx, p, input.playlistId, name, all, now)
+            if (keep) PlaylistHistory.record(ctx, p, input.playlistId, name, all, now, own = got.entry?.ownedByMe)
             val songs = all.filter { it.kind.isEmpty() }
             // No dates from the service: the day Trackhop first saw each song there; or, already there at
             // the first look, that day at the latest, which only answers a rule whose days begin after it.

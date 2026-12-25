@@ -38,6 +38,7 @@ internal object NotifyPages {
         NotifTarget.Followed -> "/tools/alerts"
         is NotifTarget.Link -> t.url
         is NotifTarget.Account -> "/connectors/${q(t.connectorId)}"
+        NotifTarget.PlaylistNews -> PlaylistNews.PATH
         NotifTarget.Settings -> "/settings"
         NotifTarget.Log -> "/log"
         NotifTarget.Tools -> "/tools"

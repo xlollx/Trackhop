@@ -1028,15 +1028,8 @@
     <string name="unplayable_reason_private">Privates Video</string>
     <string name="unplayable_reason_deleted">Gelöscht</string>
     <string name="unplayable_reason_unknown">Nicht abspielbar</string>
-    <string name="settings_unplayable">Wöchentliche Prüfung auf nicht abspielbare Titel</string>
-    <string name="settings_unplayable_desc">Einmal pro Woche geht Trackhop deine Playlists durch und meldet, wenn ein Titel nicht mehr abgespielt werden kann. Von selbst wird nichts geändert.</string>
-    <string name="notif_unplayable_title">Nicht abspielbare Titel</string>
     <string name="notif_signin_again_title">%1$s: Melde dich erneut an, damit deine Syncs weiterlaufen</string>
     <string name="notif_signin_again_text">Die Sitzung ist abgelaufen. Tippe, um Konten zu öffnen.</string>
-    <plurals name="notif_unplayable_text">
-        <item quantity="one">%1$d Titel in deinen Playlists kann nicht mehr abgespielt werden. Tippen zum Ersetzen.</item>
-        <item quantity="other">%1$d Titel in deinen Playlists können nicht mehr abgespielt werden. Tippen zum Ersetzen.</item>
-    </plurals>
     <string name="notif_wanted_title">Neue Titel fehlen auf deinem Server</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">%1$d neuer Titel fehlt auf %2$s. Tippe, um ihn zu sehen.</item>
@@ -1242,7 +1235,6 @@
         <item quantity="other">%1$d Playlists konnten nicht geändert werden</item>
     </plurals>
     <string name="settings_music_links_summary">Musiklinks in Trackhop öffnen, um den Song zu einer Playlist hinzuzufügen.</string>
-    <string name="settings_unplayable_summary">Meldet Songs, die nicht mehr abspielbar sind. Ändert nichts.</string>
     <string name="settings_notifications_system">Benachrichtigungseinstellungen des Systems</string>
     <string name="settings_notifications_system_desc">Ton, Vibration und welche Benachrichtigungen Android zeigt.</string>
     <string name="settings_security_summary">Verschlüsselte, widerrufbare Anmeldungen auf diesem Handy; kein Trackhop-Server.</string>
@@ -5469,4 +5461,70 @@
     <string name="library_backup_unknown">Diese Datei ist eine Datenbank oder ein Zip, aber Trackhop findet darin keine Playlists. Es wurde nichts hinzugefügt.</string>
     <string name="library_backup_damaged">Diese Sicherung ist beschädigt oder unvollständig, daher wurde nichts hinzugefügt. Exportiere sie erneut.</string>
     <string name="library_backup_large">Diese Sicherung ist zu groß für dieses Gerät. Es wurde nichts hinzugefügt.</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">Neues zu deinen Playlists</string>
+    <string name="notices_row">Was ohne dich dazukam, verschwand oder getauscht wurde</string>
+    <string name="notices_about">Höchstens eine Mitteilung am Tag für alles, was hier steht. Ein Eintrag bleibt %1$d Tage.</string>
+    <string name="notices_none">Nichts Neues. Wenn sich in einer Playlist ohne dich etwas ändert, findest du es hier.</string>
+    <string name="notices_kind_watched">Playlists, die du im Auge behältst</string>
+    <string name="notices_kind_swapped">Vom Dienst getauschte Titel</string>
+    <string name="notices_kind_gone">Titel, die nicht mehr da sind</string>
+    <string name="notices_came_list">Neu</string>
+    <string name="notices_went_list">Entfernt</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">und %1$d mehr</string>
+    <string name="notices_remove">Aus dieser Liste entfernen</string>
+    <string name="notices_channel_desc">Höchstens eine Mitteilung am Tag für alle deine Playlists.</string>
+    <string name="notify_event_playlists">Neues zu deinen Playlists (verschwundene, getauschte, neue Titel)</string>
+    <plurals name="notices_new">
+        <item quantity="one">%1$d neu</item>
+        <item quantity="other">%1$d neu</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">%1$d entfernt</item>
+        <item quantity="other">%1$d entfernt</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d Titel ist nicht der, den du gewählt hast</item>
+        <item quantity="other">%1$d Titel sind nicht die, die du gewählt hast</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d Titel ist nicht mehr da</item>
+        <item quantity="other">%1$d Titel sind nicht mehr da</item>
+    </plurals>
+    <!-- Songs gone or swapped (sync/SongSwaps, PlaylistCheck) -->
+    <string name="notices_switch">Sag mir, wenn ein Titel verschwindet oder ausgetauscht wird</string>
+    <string name="notices_switch_desc">Einmal pro Woche sieht Trackhop deine Playlists durch. Eine Mitteilung für alle, und nichts wird von selbst geändert.</string>
+    <string name="notices_watch_switch">Sag mir, was sich in den Playlists tut, die ich im Blick behalte</string>
+    <string name="notices_check_now">Jetzt prüfen</string>
+    <string name="notices_checking">%1$s wird geprüft</string>
+    <string name="notices_last">Letzte Prüfung: %1$s</string>
+    <string name="notices_offer_title">Soll ich dir sagen, wenn ein Titel verschwindet?</string>
+    <string name="notices_offer_body">Ab und zu nimmt ein Dienst einen Titel aus deinen Playlists oder setzt eine andere Version ein und sagt nichts. Trackhop kann einmal pro Woche nachsehen und dir Bescheid geben.</string>
+    <string name="notices_offer_yes">Ja, sag Bescheid</string>
+    <string name="notices_offer_no">Nein, danke</string>
+    <string name="notices_offer_on">Fertig. Die erste Prüfung beginnt jetzt. Was sie findet, steht unter %1$s.</string>
+    <string name="idea_gone_title">Wissen, wenn ein Titel verschwindet</string>
+    <string name="idea_gone_desc">Einmal pro Woche sieht Trackhop deine Playlists auf %1$s durch und sagt dir, welche Titel weg sind oder ausgetauscht wurden.</string>
+    <string name="notices_yours">Deine</string>
+    <string name="notices_today">Jetzt</string>
+    <string name="notices_put_back">Meine zurückholen</string>
+    <string name="notices_fine">So passt es</string>
+    <string name="notices_unsure">Vielleicht hast du es selbst geändert: %1$s sagt es nicht.</string>
+    <string name="notices_back_done">„%1$s“ ist wieder an seinem Platz.</string>
+    <string name="notices_back_end">„%1$s“ ist wieder da, am Ende der Playlist.</string>
+    <string name="notices_back_added">„%1$s“ ist wieder da. Die andere Version bleibt: Sie steht mehrmals in der Playlist, und eine zu entfernen würde alle entfernen.</string>
+    <string name="notices_back_nothing">Es war schon in Ordnung: Nichts wurde geändert.</string>
+    <string name="notices_back_not_there">%1$s hat deine Version nicht mehr. Nichts wurde geändert.</string>
+    <string name="notices_replace">Ersetzen</string>
+    <string name="notices_explicit">explizit</string>
+    <string name="notices_clean">clean</string>
+    <plurals name="notices_later">
+        <item quantity="one">%1$d Playlist wartet auf die nächste Prüfung: Eine große Bibliothek wird nach und nach geprüft.</item>
+        <item quantity="other">%1$d Playlists warten auf die nächste Prüfung: Eine große Bibliothek wird nach und nach geprüft.</item>
+    </plurals>
+    <plurals name="notices_not_read">
+        <item quantity="one">%1$d Playlist konnte nicht gelesen werden.</item>
+        <item quantity="other">%1$d Playlists konnten nicht gelesen werden.</item>
+    </plurals>
 </resources>

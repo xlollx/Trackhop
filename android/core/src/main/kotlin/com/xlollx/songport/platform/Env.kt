@@ -26,6 +26,9 @@ interface Env {
     /** A user-facing text, by its name in strings.xml, in the user's language. */
     fun text(name: String, vararg args: Any): String
 
+    /** The form of the user-facing plural [name] for [count], in the user's language; [args] fill it as in [text]. */
+    fun plural(name: String, count: Int, vararg args: Any): String = text(name, *args)
+
     /** One line in the diagnostic log. */
     fun log(tag: String, message: String)
 

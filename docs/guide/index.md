@@ -35,6 +35,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Help add a service from your country](help-add-a-service): VK Music, NetEase, Pandora and other services the developer cannot sign in to; how to record the website safely and what to send ([Русский](help-add-a-service-ru), [中文](help-add-a-service-zh)).
 - [Cards](cards): "how compatible are we?" between two playlists, and the playlist poster with a QR code.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
+- [Songs swapped or gone](swapped-songs): Trackhop tells you when a service puts another version in the place of your song, and can put yours back.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.
 - [Trackhop on a server (Docker)](docker). Scheduled syncs on a home server or a NAS, with a web page.
 - [Trackhop on iPhone and iPad](iphone): no App Store app; your own Trackhop server on the home screen, like an app ([Italiano](trackhop-su-iphone)).

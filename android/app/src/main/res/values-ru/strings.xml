@@ -1058,17 +1058,8 @@
     <string name="unplayable_reason_private">Приватное видео</string>
     <string name="unplayable_reason_deleted">Удалено</string>
     <string name="unplayable_reason_unknown">Не воспроизводится</string>
-    <string name="settings_unplayable">Еженедельная проверка недоступных треков</string>
-    <string name="settings_unplayable_desc">Раз в неделю Trackhop просматривает ваши плейлисты и сообщает, если трек больше нельзя воспроизвести. Сам ничего не меняет.</string>
-    <string name="notif_unplayable_title">Недоступные треки</string>
     <string name="notif_signin_again_title">%1$s: войдите снова, чтобы синхронизации продолжали работать</string>
     <string name="notif_signin_again_text">Сеанс истёк. Нажмите, чтобы открыть «Аккаунты».</string>
-    <plurals name="notif_unplayable_text">
-        <item quantity="one">%1$d трек в ваших плейлистах больше не воспроизводится. Нажмите, чтобы заменить.</item>
-        <item quantity="few">%1$d трека в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
-        <item quantity="many">%1$d треков в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
-        <item quantity="other">%1$d треков в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
-    </plurals>
     <string name="notif_wanted_title">На вашем сервере появились недостающие треки</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">На %2$s не хватает %1$d нового трека. Нажмите, чтобы посмотреть.</item>
@@ -1312,7 +1303,6 @@
         <item quantity="other">Не удалось изменить %1$d плейлиста</item>
     </plurals>
     <string name="settings_music_links_summary">Открывайте музыкальные ссылки в Trackhop, чтобы добавить трек в плейлист.</string>
-    <string name="settings_unplayable_summary">Сообщает о треках, которые перестали играть. Ничего не меняет.</string>
     <string name="settings_notifications_system">Системные настройки уведомлений</string>
     <string name="settings_notifications_system_desc">Звук, вибрация и какие уведомления показывает Android.</string>
     <string name="settings_security_summary">Зашифрованные, отзываемые входы на этом телефоне; никакого сервера Trackhop.</string>
@@ -5803,4 +5793,82 @@
     <string name="library_backup_unknown">Этот файл — база данных или zip, но Trackhop не находит в нём плейлистов. Ничего не добавлено.</string>
     <string name="library_backup_damaged">Эта резервная копия повреждена или неполная, поэтому ничего не добавлено. Экспортируйте её ещё раз.</string>
     <string name="library_backup_large">Эта резервная копия слишком велика для этого устройства. Ничего не добавлено.</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">Новости ваших плейлистов</string>
+    <string name="notices_row">Что добавилось, пропало или подменено без вас</string>
+    <string name="notices_about">Не больше одного уведомления в день обо всём, что здесь есть. Запись хранится %1$d дн.</string>
+    <string name="notices_none">Новостей нет. Когда в плейлисте что-то изменится без вас, это появится здесь.</string>
+    <string name="notices_kind_watched">Плейлисты, за которыми вы следите</string>
+    <string name="notices_kind_swapped">Треки, подменённые сервисом</string>
+    <string name="notices_kind_gone">Треки, которых больше нет</string>
+    <string name="notices_came_list">Новые</string>
+    <string name="notices_went_list">Удалённые</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">и ещё %1$d</string>
+    <string name="notices_remove">Убрать из этого списка</string>
+    <string name="notices_channel_desc">Не больше одного уведомления в день обо всех плейлистах.</string>
+    <string name="notify_event_playlists">Новости плейлистов (пропавшие, подменённые, новые треки)</string>
+    <plurals name="notices_new">
+        <item quantity="one">%1$d новый</item>
+        <item quantity="few">%1$d новых</item>
+        <item quantity="many">%1$d новых</item>
+        <item quantity="other">%1$d новых</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">%1$d удалён</item>
+        <item quantity="few">%1$d удалено</item>
+        <item quantity="many">%1$d удалено</item>
+        <item quantity="other">%1$d удалено</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d трек не тот, что вы выбрали</item>
+        <item quantity="few">%1$d трека не те, что вы выбрали</item>
+        <item quantity="many">%1$d треков не те, что вы выбрали</item>
+        <item quantity="other">%1$d треков не те, что вы выбрали</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d трека больше нет</item>
+        <item quantity="few">%1$d треков больше нет</item>
+        <item quantity="many">%1$d треков больше нет</item>
+        <item quantity="other">%1$d треков больше нет</item>
+    </plurals>
+    <!-- Songs gone or swapped (sync/SongSwaps, PlaylistCheck) -->
+    <string name="notices_switch">Сообщать, когда трек пропал или его подменили</string>
+    <string name="notices_switch_desc">Раз в неделю Trackhop просматривает ваши плейлисты. Одно уведомление на все, и ничего не меняется само.</string>
+    <string name="notices_watch_switch">Сообщать о плейлистах, за которыми я слежу</string>
+    <string name="notices_check_now">Проверить сейчас</string>
+    <string name="notices_checking">Проверяется: %1$s</string>
+    <string name="notices_last">Последняя проверка: %1$s</string>
+    <string name="notices_offer_title">Сообщать вам, когда трек пропадёт?</string>
+    <string name="notices_offer_body">Иногда сервис убирает трек из ваших плейлистов или ставит на его место другую версию и ничего не говорит. Trackhop может проверять раз в неделю и сообщать вам.</string>
+    <string name="notices_offer_yes">Да, сообщать</string>
+    <string name="notices_offer_no">Нет, спасибо</string>
+    <string name="notices_offer_on">Готово. Первая проверка начинается сейчас. Всё, что она найдёт, будет здесь: %1$s.</string>
+    <string name="idea_gone_title">Знать, когда трек пропал</string>
+    <string name="idea_gone_desc">Раз в неделю Trackhop просматривает ваши плейлисты в %1$s и говорит, какие треки пропали или были подменены.</string>
+    <string name="notices_yours">Ваша</string>
+    <string name="notices_today">Сейчас</string>
+    <string name="notices_put_back">Вернуть мою</string>
+    <string name="notices_fine">Пусть будет так</string>
+    <string name="notices_unsure">Возможно, вы изменили это сами: %1$s этого не сообщает.</string>
+    <string name="notices_back_done">«%1$s» снова на своём месте.</string>
+    <string name="notices_back_end">«%1$s» снова в плейлисте, в конце.</string>
+    <string name="notices_back_added">«%1$s» снова в плейлисте. Другая версия остаётся: она там не один раз, и удаление одной убрало бы все.</string>
+    <string name="notices_back_nothing">Всё уже было в порядке: ничего не изменено.</string>
+    <string name="notices_back_not_there">В %1$s больше нет вашей версии. Ничего не изменено.</string>
+    <string name="notices_replace">Заменить</string>
+    <string name="notices_explicit">Explicit</string>
+    <string name="notices_clean">без пометки</string>
+    <plurals name="notices_later">
+        <item quantity="one">%1$d плейлист ждёт следующей проверки: большая библиотека просматривается по частям.</item>
+        <item quantity="few">%1$d плейлиста ждут следующей проверки: большая библиотека просматривается по частям.</item>
+        <item quantity="many">%1$d плейлистов ждут следующей проверки: большая библиотека просматривается по частям.</item>
+        <item quantity="other">%1$d плейлиста ждут следующей проверки: большая библиотека просматривается по частям.</item>
+    </plurals>
+    <plurals name="notices_not_read">
+        <item quantity="one">Не удалось прочитать %1$d плейлист.</item>
+        <item quantity="few">Не удалось прочитать %1$d плейлиста.</item>
+        <item quantity="many">Не удалось прочитать %1$d плейлистов.</item>
+        <item quantity="other">Не удалось прочитать %1$d плейлиста.</item>
+    </plurals>
 </resources>

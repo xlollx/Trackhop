@@ -513,26 +513,29 @@ object Notifications {
         ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, b)
     }
 
+    private const val NEWS_CHANNEL_ID = "playlist_news"
+    private const val NEWS_ID = 4248
+
     /**
-     * "N tracks can no longer be played": opens the Unplayable tracks tool, on [providerId] (the
-     * service with the most of them) when known.
+     * The day's one notice about the user's playlists ([com.xlollx.songport.sync.PlaylistNotices]), on a
+     * channel of its own: always the same notification, so a day not looked at yet is replaced, never doubled.
      */
-    fun unplayable(context: Context, id: Int, count: Int, providerId: String? = null) {
-        val target = NotifTarget.Unplayable(providerId)
-        val text = context.resources.getQuantityString(R.plurals.notif_unplayable_text, count, count)
-        val title = context.getString(R.string.notif_unplayable_title)
-        val entry = remember(context, "unplayable", title, text, target)
+    fun playlistNews(context: Context, news: com.xlollx.songport.sync.PlaylistNotices.Notice) {
+        val target = NotifTarget.PlaylistNews
+        val entry = remember(context, "playlists", news.title, news.text, target)
         if (!canPost(context)) return
-        val pi = open(context, id, target, entry)
-        val n = NotificationCompat.Builder(context, CHANNEL_ID)
+        val mgr = context.getSystemService(NotificationManager::class.java)
+        mgr.createNotificationChannel(
+            NotificationChannel(NEWS_CHANNEL_ID, context.getString(R.string.notices_title), NotificationManager.IMPORTANCE_DEFAULT)
+                .apply { description = context.getString(R.string.notices_channel_desc) }
+        )
+        val n = NotificationCompat.Builder(context, NEWS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(pi)
-            .setAutoCancel(true)
+            .setContentTitle(news.title).setContentText(news.lines.first())
+            .setStyle(NotificationCompat.BigTextStyle().bigText(news.text))
+            .setContentIntent(open(context, NEWS_ID, target, entry)).setAutoCancel(true)
             .build()
-        ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, n)
+        mgr.notify(NEWS_ID, n)
     }
 
     /**

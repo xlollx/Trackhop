@@ -175,6 +175,20 @@ interface MusicProvider {
     suspend fun unplayable(ctx: Env, playlistId: String): List<UnplayableEntry> =
         tracks(ctx, playlistId).withIndex().filter { it.value.available == false }.map { UnplayableEntry(it.value, it.index) }
 
+    /** [tracks] itself marks the songs of [playlistId] that no longer play: whoever reads it knows, and [unplayable] has nothing to ask. */
+    fun listsUnplayable(playlistId: String): Boolean = detectsUnplayable
+
+    /** What a listing says that tells a song the service changed inside an entry from one a person took out and put in (sync/SongSwaps). */
+    enum class EntryProof {
+        /** [Track.itemId] is the entry's own, and stays when the song in it changes. */
+        ENTRY_ID,
+        /** [Track.addedAt] is when the song was put in this playlist, and Trackhop itself never writes an older one. */
+        ADDED_DATE,
+        /** Neither: nobody can tell. */
+        NONE,
+    }
+    fun entryProof(playlistId: String): EntryProof = EntryProof.NONE
+
     /** Putting a playlist's tracks in a given order, where the API has a move: Spotify, YouTube Music, Deezer. */
     val canReorder: Boolean get() = false
     /** The moves came with Trackhop 1.18 (TIDAL, YouTube): offered only with [com.xlollx.songport.Features.v2]. */

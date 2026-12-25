@@ -51,10 +51,11 @@ included where the service has them) and tap **Check**. On Desktop and Docker th
 
 ## The weekly check
 
-Settings → **Weekly check for unplayable tracks**. Once a week Trackhop looks through your
-playlists and sends a notification when something can no longer be played. It never changes
-anything by itself: the notification opens the tool, and you decide.
-On Desktop and Docker the switch is on the tool's own page, and the news comes through a
-[notification channel](notification-channels) that takes *Tracks to review*: add one first.
+Settings → **Tell me when a song disappears or is swapped**. Once a week Trackhop looks through your
+playlists and tells you when a song can no longer be played, or when the service put
+[another version in its place](swapped-songs). It never changes anything by itself: the notice opens
+**Tools › News about your playlists**, and you decide.
+On Desktop and Docker the switch is on that same page, and the news comes through a
+[notification channel](notification-channels) that takes *News about your playlists*.
 
 [Greyed-out or missing songs: why, and what to do by hand](fix-greyed-out-songs) · [Back to the guide](./)

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Lyrics
@@ -121,6 +122,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     BACKUP(Icons.Filled.Backup, R.string.backup_title, R.string.backup_row_desc, false),
     DEDUPE(Icons.Filled.CleaningServices, R.string.tools_dedupe_title, R.string.tools_row_dedupe, true),
     TIMEMACHINE(Icons.Filled.History, R.string.time_machine_title, R.string.time_machine_line, false),
+    NEWS(Icons.Filled.NotificationsNone, R.string.notices_title, R.string.notices_row, false),
     RULES(Icons.Filled.FilterList, R.string.rules_label, R.string.rules_line, false),
     CHAT(Icons.AutoMirrored.Filled.Chat, R.string.chat_label, R.string.chat_line, false),
     SCAN(Icons.Filled.ContentCopy, R.string.tools_scan_title, R.string.tools_row_scan, true),
@@ -164,7 +166,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}, onNewSync: (com.xlollx.songport.model.SyncJob.() -> com.xlollx.songport.model.SyncJob) -> Unit = {}) {
+fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, onReplaceGone: (MusicProvider, playlistId: String) -> Unit = { _, _ -> }, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}, openNews: Boolean = false, onNewsOpened: () -> Unit = {}, onNewSync: (com.xlollx.songport.model.SyncJob.() -> com.xlollx.songport.model.SyncJob) -> Unit = {}) {
     val ctx = LocalContext.current
     val storeData = remember { com.xlollx.songport.data.Store.get(ctx) }.state.collectAsState().value
     // Not at every recomposition: asking each connector reads the Keystore (or calls the plugin, on the stores' builds).
@@ -193,6 +195,12 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
         val id = openWanted ?: return@LaunchedEffect
         wantedSync = id.ifEmpty { null }; open = Tool.WANTED
         onWantedOpened()
+    }
+    // News about your playlists, from its notice or the bell.
+    LaunchedEffect(openNews) {
+        if (!openNews) return@LaunchedEffect
+        open = Tool.NEWS
+        onNewsOpened()
     }
     // "All tracks to fix" from a sync's review: Saved matches, on its To fix tab.
     LaunchedEffect(openMatches) {
@@ -282,6 +290,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
                         Tool.RECENT -> RecentTransfersPage(onReview)
                         Tool.MATCHES -> SavedMatchesPage(local) { open = Tool.FILES }
                         Tool.TIMEMACHINE -> TimeMachinePage(local)
+                        Tool.NEWS -> PlaylistNoticesPage(local) { e -> Providers.byId(e.provider)?.let { onReplaceGone(it, e.playlistId) } }
                         Tool.RULES -> RulesPage(local, onNewSync)
                         Tool.CHAT -> MusicChatPage(local, onNewSync, onSyncStarted)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
@@ -372,6 +381,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
         PrefSection(stringResource(R.string.tools_section_safety), accent = JobColor.GREEN, description = stringResource(R.string.tools_section_safety_desc)) {
             ToolRow(Tool.BACKUP, provider) { onBackup() }
             ToolRow(Tool.TIMEMACHINE, provider) { open = Tool.TIMEMACHINE }
+            ToolRow(Tool.NEWS, provider) { open = Tool.NEWS }
         }
     }
 }

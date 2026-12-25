@@ -376,6 +376,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     @Volatile private var pluginsLookAt = 0L
     @Volatile private var groupNewsAt = 0L
     @Volatile private var groupNews: kotlinx.coroutines.Job? = null
+    @Volatile private var playlistNews: kotlinx.coroutines.Job? = null
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
     @Volatile private var playHistoryAt = 0L
     @Volatile internal var playHistory: kotlinx.coroutines.Job? = null
@@ -474,9 +475,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         guarded("backup") {
             if (Backups.isDue(env, now)) Tasks.start(Backups.TITLE, "/tools/backup", { env.log("backup", it) }, env.owner) { t -> Backups.run(env) { t.progress = it } }
         }
-        // The weekly look for unplayable tracks (Tools › Unplayable tracks), as the app's UnplayableWorker.
+        // The weekly look at the playlists (PlaylistCheck), as the app's UnplayableWorker.
         guarded("unplayable") {
-            if (UnplayableWeekly.isDue(env, now)) Tasks.start(UnplayableWeekly.TITLE, "/tools/unplayable", { env.log("unplayable", it) }, env.owner) { t -> """<div class="card">${Html.h(UnplayableWeekly.run(env) { t.progress = it })}</div>""" }
+            if (UnplayableWeekly.isDue(env, now)) UnplayableWeekly.start(env, all = false)
+        }
+        // The day's one message about the playlists (PlaylistNotices), as the app's PlaylistNoticesWorker.
+        guarded("playlist news") {
+            if (PlaylistNews.isDue(env, now) && playlistNews?.isActive != true) playlistNews = scope.launch { guarded("playlist news") { PlaylistNews.run(env, now) } }
         }
         // Lyrics for the files added to the library this week (Tools › Lyrics, Docker only).
         guarded("lyrics") {

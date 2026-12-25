@@ -108,6 +108,8 @@ data class Settings(
     val fileNamePatterns: List<String> = emptyList(),
     /** Once a week, look through the playlists for tracks the services no longer play, and say so; never change anything. */
     val unplayableCheck: Boolean = false,
+    /** Once a day, say what came and went in the playlists kept an eye on (sync/PlaylistNotices). */
+    val watchNotices: Boolean = true,
     /** Sync che ha fatto scattare la richiesta di contributo, finche' l'utente non risponde. */
     val supportPromptReport: String? = null,
     /** Richiesta di contributo gia' mostrata e chiusa: non torna piu'. */

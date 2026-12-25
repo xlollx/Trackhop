@@ -481,6 +481,8 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     override val keepsEntryIds: Boolean get() = true
+    /** A like keeps the date it had on the source ([like]), so its date says nothing. */
+    override fun entryProof(playlistId: String) = if (MusicProvider.isLibrary(playlistId)) MusicProvider.EntryProof.NONE else MusicProvider.EntryProof.ENTRY_ID
 
     override suspend fun track(ctx: Env, trackId: String): Track? {
         val j = api(ctx, "GET", "$API/tracks/$trackId?countryCode=${cc(ctx)}&include=artists")

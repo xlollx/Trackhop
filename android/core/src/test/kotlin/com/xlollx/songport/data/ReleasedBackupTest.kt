@@ -115,6 +115,8 @@ class ReleasedBackupTest {
         "data.Settings.historyDays", "data.Settings.ruleLists",
         // The Telegram chats used for music (2.6.0): the same for a sync from one of them.
         "data.Settings.musicChats",
+        // Whether the news about the playlists are told (2.6.0): 2.4.6 tells none.
+        "data.Settings.watchNotices",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",

@@ -85,6 +85,10 @@ class NotifRoutesTest {
         assertEquals(NotifRoute(MainActivity.TAB_SETTINGS, log = true), tap(NotifTarget.Log))
     }
 
+    @Test fun newsAboutThePlaylistsOpensTheirPage() {
+        assertEquals(NotifRoute(MainActivity.TAB_TOOLS, playlistNews = true), tap(NotifTarget.PlaylistNews))
+    }
+
     @Test fun artistAlertsOpenFollowedArtists() {
         assertEquals(NotifRoute(MainActivity.TAB_DISCOVER, followed = true), tap(NotifTarget.Followed))
         assertEquals(NotifRoute(MainActivity.TAB_DISCOVER, followed = true), tap(MainActivity.legacyTarget(MainActivity.TOOL_FOLLOWED)!!))

@@ -71,6 +71,7 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
         d.reports.forEach { add(it.jobName, "[sync]") }
         d.groups.forEach { add(it.name, "[a playlist]") }
         d.collections.forEach { c -> add(c.list.name, "[a collection]") }
+        runCatching { com.xlollx.songport.sync.PlaylistNotices.entries(env) }.getOrDefault(emptyList()).forEach { add(it.name, "[a playlist]") }
         val (listed, own) = runCatching { PluginStore(File(env.dataDir, "plugins"), env.tokens).all() }.getOrDefault(emptyList()).partition(PluginStore::published)
         published += listed.map { it.id }
         own.forEach { add(it.id, "[a plugin]", asWritten = true); add(it.parsed?.name, "[a plugin]") }

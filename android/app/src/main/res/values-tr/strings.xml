@@ -1026,15 +1026,8 @@
     <string name="unplayable_reason_private">Özel video</string>
     <string name="unplayable_reason_deleted">Silinmiş</string>
     <string name="unplayable_reason_unknown">Çalınamıyor</string>
-    <string name="settings_unplayable">Çalınamayan parçalar için haftalık kontrol</string>
-    <string name="settings_unplayable_desc">Trackhop haftada bir çalma listelerini tarar ve bir parça artık çalınamadığında haber verir. Kendi başına hiçbir şeyi değiştirmez.</string>
-    <string name="notif_unplayable_title">Çalınamayan parçalar</string>
     <string name="notif_signin_again_title">%1$s: senkronizasyonların çalışmaya devam etmesi için yeniden giriş yap</string>
     <string name="notif_signin_again_text">Oturumun süresi doldu. Hesaplar\'ı açmak için dokun.</string>
-    <plurals name="notif_unplayable_text">
-        <item quantity="one">Çalma listelerindeki %1$d parça artık çalınamıyor. Değiştirmek için dokun.</item>
-        <item quantity="other">Çalma listelerindeki %1$d parça artık çalınamıyor. Değiştirmek için dokun.</item>
-    </plurals>
     <string name="notif_wanted_title">Sunucunda eksik yeni parçalar var</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">%2$s üzerinde %1$d yeni parça eksik. Görmek için dokun.</item>
@@ -1240,7 +1233,6 @@
         <item quantity="other">%1$d çalma listesi değiştirilemedi</item>
     </plurals>
     <string name="settings_music_links_summary">Şarkıyı bir çalma listesine eklemek için müzik bağlantılarını Trackhop\'ta aç.</string>
-    <string name="settings_unplayable_summary">Çalmayı bırakan şarkıları bildirir. Hiçbir şeyi değiştirmez.</string>
     <string name="settings_notifications_system">Sistem bildirim ayarları</string>
     <string name="settings_notifications_system_desc">Ses, titreşim ve Android\'in hangi bildirimleri gösterdiği.</string>
     <string name="settings_security_summary">Bu telefonda şifreli, iptal edilebilir oturumlar; Trackhop sunucusu yok.</string>
@@ -5467,4 +5459,70 @@
     <string name="library_backup_unknown">Bu dosya bir veritabanı veya zip, ancak Trackhop içinde çalma listesi bulamadı. Hiçbir şey eklenmedi.</string>
     <string name="library_backup_damaged">Bu yedek bozuk veya eksik, bu yüzden hiçbir şey eklenmedi. Yeniden dışa aktarın.</string>
     <string name="library_backup_large">Bu yedek bu cihaz için çok büyük. Hiçbir şey eklenmedi.</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">Çalma listelerinden haberler</string>
+    <string name="notices_row">Sensiz eklenen, giden veya değiştirilen şarkılar</string>
+    <string name="notices_about">Buradaki her şey için günde en fazla bir bildirim. Bir kayıt %1$d gün kalır.</string>
+    <string name="notices_none">Haber yok. Bir çalma listesinde sensiz bir şey değişince burada görürsün.</string>
+    <string name="notices_kind_watched">Göz kulak olduğun çalma listeleri</string>
+    <string name="notices_kind_swapped">Servisin değiştirdiği parçalar</string>
+    <string name="notices_kind_gone">Artık olmayan parçalar</string>
+    <string name="notices_came_list">Yeni</string>
+    <string name="notices_went_list">Çıkarılan</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">ve %1$d tane daha</string>
+    <string name="notices_remove">Bu listeden kaldır</string>
+    <string name="notices_channel_desc">Tüm çalma listelerin için günde en fazla bir bildirim.</string>
+    <string name="notify_event_playlists">Çalma listelerinden haberler (giden, değişen, yeni parçalar)</string>
+    <plurals name="notices_new">
+        <item quantity="one">%1$d yeni</item>
+        <item quantity="other">%1$d yeni</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">%1$d çıkarıldı</item>
+        <item quantity="other">%1$d çıkarıldı</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d parça senin seçtiğin değil</item>
+        <item quantity="other">%1$d parça senin seçtiğin değil</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d parça artık yok</item>
+        <item quantity="other">%1$d parça artık yok</item>
+    </plurals>
+    <!-- Songs gone or swapped (sync/SongSwaps, PlaylistCheck) -->
+    <string name="notices_switch">Bir şarkı kaybolunca veya değiştirilince haber ver</string>
+    <string name="notices_switch_desc">Trackhop haftada bir çalma listelerine bakar. Hepsi için tek bildirim gelir ve hiçbir şey kendiliğinden değişmez.</string>
+    <string name="notices_watch_switch">Göz kulak olduğum çalma listelerini haber ver</string>
+    <string name="notices_check_now">Şimdi denetle</string>
+    <string name="notices_checking">Bakılıyor: %1$s</string>
+    <string name="notices_last">Son denetim: %1$s</string>
+    <string name="notices_offer_title">Bir şarkı kaybolunca haber vereyim mi?</string>
+    <string name="notices_offer_body">Arada bir hizmet, çalma listelerinden bir şarkıyı çıkarır veya yerine başka bir sürüm koyar ve hiçbir şey söylemez. Trackhop haftada bir bakıp sana haber verebilir.</string>
+    <string name="notices_offer_yes">Evet, haber ver</string>
+    <string name="notices_offer_no">Hayır, teşekkürler</string>
+    <string name="notices_offer_on">Tamam. İlk denetim şimdi başlıyor. Bulduklarını burada görürsün: %1$s.</string>
+    <string name="idea_gone_title">Bir şarkının kaybolduğunu bil</string>
+    <string name="idea_gone_desc">Trackhop haftada bir %1$s üzerindeki çalma listelerine bakar ve hangi şarkıların kaybolduğunu veya değiştirildiğini söyler.</string>
+    <string name="notices_yours">Seninki</string>
+    <string name="notices_today">Şimdi</string>
+    <string name="notices_put_back">Benimkini geri koy</string>
+    <string name="notices_fine">Böyle iyi</string>
+    <string name="notices_unsure">Belki sen değiştirdin: %1$s bunu söylemiyor.</string>
+    <string name="notices_back_done">“%1$s” yine yerinde.</string>
+    <string name="notices_back_end">“%1$s” yine çalma listesinde, en sonda.</string>
+    <string name="notices_back_added">“%1$s” yine çalma listesinde. Öteki sürüm kalıyor: listede birden çok kez var ve birini çıkarmak hepsini çıkarırdı.</string>
+    <string name="notices_back_nothing">Zaten yolundaydı: hiçbir şey değişmedi.</string>
+    <string name="notices_back_not_there">%1$s senin sürümüne artık sahip değil. Hiçbir şey değişmedi.</string>
+    <string name="notices_replace">Değiştir</string>
+    <string name="notices_explicit">müstehcen</string>
+    <string name="notices_clean">temiz</string>
+    <plurals name="notices_later">
+        <item quantity="one">%1$d çalma listesi sonraki denetimi bekliyor: büyük bir arşive sırayla bakılır.</item>
+        <item quantity="other">%1$d çalma listesi sonraki denetimi bekliyor: büyük bir arşive sırayla bakılır.</item>
+    </plurals>
+    <plurals name="notices_not_read">
+        <item quantity="one">%1$d çalma listesi okunamadı.</item>
+        <item quantity="other">%1$d çalma listesi okunamadı.</item>
+    </plurals>
 </resources>

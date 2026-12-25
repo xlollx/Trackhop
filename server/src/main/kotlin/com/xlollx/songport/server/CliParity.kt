@@ -23,10 +23,16 @@ import java.net.URLEncoder
 internal class CliParity(private val c: CliCommands) {
     companion object {
         val commands: List<Cli.Cmd> = listOf(
-            Cli.Cmd("unplayable", "Tools", listOf("unplayable weekly [on|off|now] [--wait]"), "the weekly look for tracks a service no longer plays",
-                "On, every service that can tell them apart is asked each week; when some are found, your notification channels that\n" +
-                    "take \"Tracks to review\" are told. Nothing is changed: Tools, Unplayable tracks on the page replaces them. now looks at once.",
+            Cli.Cmd("unplayable", "Tools", listOf("unplayable weekly [on|off|now] [--wait]"), "the weekly look for tracks a service no longer plays, or swapped",
+                "On, your playlists on every service that can tell are looked at each week, a big library in turns. What is found is in\n" +
+                    "trackhop news, and your notification channels that take \"News about your playlists\" are told, once a day at most.\n" +
+                    "Nothing is changed by itself. now looks at every playlist at once.",
                 listOf("weekly")),
+            Cli.Cmd("news", "Services and playlists", listOf("news", "news fine <notice> [<song>]", "news mine <notice> <song>"),
+                "what came, went or was swapped in your playlists, without you",
+                "Songs swapped by a service show yours and the one there now. mine: yours goes back in its place, if the service still has it.\n" +
+                    "fine: it stays as it is and is not brought up again; without a song, the whole notice. <song> is the id in brackets, or its title.",
+                listOf("fine", "mine")),
             Cli.Cmd("tofix", "Runs and review", listOf(
                 "tofix [--by sync|service]",
                 "tofix use|ignore|later <n>...|all [--list CODE]",
@@ -201,6 +207,7 @@ internal class CliParity(private val c: CliCommands) {
     /** The exit code, or null for a command that is not one of these. */
     fun run(command: String, p: List<String>, o: Cli.Opts): Int? = when (command) {
         "unplayable" -> unplayable(p, o)
+        "news" -> news(p)
         "tofix" -> toFix(p, o)
         "export-matches" -> exportMatches(p, o)
         "schedules" -> schedules(p, o)
@@ -251,8 +258,8 @@ internal class CliParity(private val c: CliCommands) {
             "on", "off" -> api.send("PATCH", "tools/unplayable/weekly", buildJsonObject { put("enabled", p[1] == "on") })
             "now" -> {
                 val task = api.post("tools/unplayable/weekly/run").jsonObject.s("task")
-                if (o.has("wait")) return waitTask(task, "Looking for unplayable tracks")
-                if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Looking for unplayable tracks: trackhop task $task")
+                if (o.has("wait")) return waitTask(task, "Looking at your playlists")
+                if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Looking at your playlists: trackhop task $task")
                 return 0
             }
             null -> {}
@@ -260,11 +267,46 @@ internal class CliParity(private val c: CliCommands) {
         }
         val r = api.get("tools/unplayable/weekly").jsonObject
         if (c.asJson) return print(r).let { 0 }
-        out.println("Weekly look for unplayable tracks: ${if (r.b("enabled")) "on" else "off"}")
+        out.println("Weekly look at your playlists: ${if (r.b("enabled")) "on" else "off"}")
         out.println("Services asked: ${(r["services"] as? JsonArray).orEmpty().joinToString(", ") { it.str().orEmpty() }.ifEmpty { "none connected that can tell" }}")
-        out.println("Channels told: ${r.n("channels")}${if (r.n("channels") == 0) " (none takes \"Tracks to review\": trackhop notify)" else ""}")
+        out.println("Channels told: ${r.n("channels")}${if (r.n("channels") == 0) " (none takes \"News about your playlists\": trackhop notify)" else ""}")
         (r["last"] as? JsonObject)?.let { out.println("Last look: ${date(it.l("at"))}: ${it.s("summary")}") }
         return 0
+    }
+
+    // ------------------------------------------------------------------ news
+
+    private fun news(p: List<String>): Int {
+        fun usage(): Nothing = throw Cli.Failure(2, "usage: trackhop news [fine <notice> [<song>] | mine <notice> <song>]")
+        val all = api.get("playlist-notices").jsonObject
+        val notices = all.list("notices")
+        if (p.isEmpty()) {
+            if (c.asJson) return print(all).let { 0 }
+            if (notices.isEmpty()) out.println("Nothing to tell about your playlists.")
+            fun one(t: JsonObject) = "${t.s("artist")} - ${t.s("title")}" + (t.s("album")?.let { " ($it)" } ?: "")
+            notices.forEach { n ->
+                out.println("${n.s("id")}  ${n.s("name")} (${n.s("service")}), ${date(n.l("at"))}: ${n.s("summary")}")
+                n.list("came").forEach { out.println("  + ${one(it)}") }
+                n.list("went").forEach { out.println("  - ${one(it)}  [${it.s("id")}]") }
+                n.list("swapped").forEach { s ->
+                    val was = s["was"]!!.jsonObject
+                    out.println("  yours: ${one(was)}  [${was.s("id")}]")
+                    out.println("    now: ${one(s["now"]!!.jsonObject)}" + if (s.s("why") == com.xlollx.songport.sync.PlaylistNotices.UNSURE) "  (maybe you changed it yourself)" else "")
+                }
+            }
+            return 0
+        }
+        if (p[0] !in setOf("fine", "mine") || p.size !in 2..3 || (p[0] == "mine" && p.size == 2)) usage()
+        val n = notices.firstOrNull { it.s("id") == p[1] } ?: throw Cli.Failure(1, "no such notice: see trackhop news")
+        val r = if (p.size == 2) api.send("DELETE", "playlist-notices/${enc(p[1])}").jsonObject else {
+            val songs = n.list("went") + n.list("swapped").map { it["was"]!!.jsonObject }
+            val song = songs.firstOrNull { it.s("id") == p[2] } ?: songs.filter { it.s("title").equals(p[2], ignoreCase = true) }.let {
+                if (it.size > 1) throw Cli.Failure(1, "more than one song there is called \"${p[2]}\": use its id") else it.firstOrNull()
+            } ?: throw Cli.Failure(1, "no such song in this notice: see trackhop news")
+            api.post("playlist-notices/${enc(p[1])}/answer", buildJsonObject { put("answer", p[0]); put("song", song.s("id")) }).jsonObject
+        }
+        if (c.asJson) print(r) else out.println(r.s("summary") ?: "Noted: it is not brought up again.")
+        return if (r.s("outcome") == "not_there") 1 else 0
     }
 
     // ------------------------------------------------------------------ tofix

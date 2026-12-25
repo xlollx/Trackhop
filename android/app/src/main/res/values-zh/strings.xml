@@ -1013,15 +1013,8 @@
     <string name="unplayable_reason_private">私享视频</string>
     <string name="unplayable_reason_deleted">已删除</string>
     <string name="unplayable_reason_unknown">无法播放</string>
-    <string name="settings_unplayable">每周检查无法播放的曲目</string>
-    <string name="settings_unplayable_desc">Trackhop 每周查看一次你的播放列表，当有曲目无法再播放时通知你。它不会自行更改任何内容。</string>
-    <string name="notif_unplayable_title">无法播放的曲目</string>
     <string name="notif_signin_again_title">%1$s：请重新登录以继续同步</string>
     <string name="notif_signin_again_text">会话已过期。点按打开账号。</string>
-    <plurals name="notif_unplayable_text">
-        <item quantity="one">你的播放列表中有 %1$d 首曲目已无法播放。点按即可替换。</item>
-        <item quantity="other">你的播放列表中有 %1$d 首曲目已无法播放。点按即可替换。</item>
-    </plurals>
     <string name="notif_wanted_title">你的服务器缺少新歌曲</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">%2$s 缺少 %1$d 首新歌曲。点按查看。</item>
@@ -1209,7 +1202,6 @@
         <item quantity="other">有 %1$d 个歌单无法修改</item>
     </plurals>
     <string name="settings_music_links_summary">在 Trackhop 中打开音乐链接，把歌曲加入歌单。</string>
-    <string name="settings_unplayable_summary">提醒你哪些歌曲已无法播放。不会改动任何内容。</string>
     <string name="settings_notifications_system">系统通知设置</string>
     <string name="settings_notifications_system_desc">声音、振动以及 Android 显示哪些通知。</string>
     <string name="settings_security_summary">加密且可撤销的登录信息只保存在本机；Trackhop 没有服务器。</string>
@@ -5308,4 +5300,70 @@
     <string name="library_backup_unknown">此文件是数据库或 zip，但 Trackhop 在其中找不到播放列表。未添加任何内容。</string>
     <string name="library_backup_damaged">此备份已损坏或不完整，因此未添加任何内容。请重新导出。</string>
     <string name="library_backup_large">此备份对这台设备来说太大。未添加任何内容。</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">歌单动态</string>
+    <string name="notices_row">在你不知情时新增、消失或被替换的歌曲</string>
+    <string name="notices_about">这里的所有内容每天最多通知一次。每条记录保留 %1$d 天。</string>
+    <string name="notices_none">暂无动态。歌单在你不知情时有变化，会显示在这里。</string>
+    <string name="notices_kind_watched">你关注的歌单</string>
+    <string name="notices_kind_swapped">被服务替换的歌曲</string>
+    <string name="notices_kind_gone">已消失的歌曲</string>
+    <string name="notices_came_list">新增</string>
+    <string name="notices_went_list">移除</string>
+    <string name="notices_line">%1$s：%2$s</string>
+    <string name="notices_more">还有 %1$d 个</string>
+    <string name="notices_remove">从此列表移除</string>
+    <string name="notices_channel_desc">所有歌单每天最多通知一次。</string>
+    <string name="notify_event_playlists">歌单动态（消失、被替换、新增的歌曲）</string>
+    <plurals name="notices_new">
+        <item quantity="one">新增 %1$d 首</item>
+        <item quantity="other">新增 %1$d 首</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">移除 %1$d 首</item>
+        <item quantity="other">移除 %1$d 首</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d 首不是你选的</item>
+        <item quantity="other">%1$d 首不是你选的</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d 首已不在</item>
+        <item quantity="other">%1$d 首已不在</item>
+    </plurals>
+    <!-- Songs gone or swapped (sync/SongSwaps, PlaylistCheck) -->
+    <string name="notices_switch">歌曲消失或被替换时告诉我</string>
+    <string name="notices_switch_desc">Trackhop 每周查看一次你的歌单。所有歌单只发一条通知，不会自行更改任何内容。</string>
+    <string name="notices_watch_switch">告诉我所关注歌单的动态</string>
+    <string name="notices_check_now">立即检查</string>
+    <string name="notices_checking">正在查看 %1$s</string>
+    <string name="notices_last">上次检查：%1$s</string>
+    <string name="notices_offer_title">歌曲消失时要告诉你吗？</string>
+    <string name="notices_offer_body">有时服务会从你的歌单里移除一首歌，或换成另一个版本，却什么也不说。Trackhop 可以每周查看一次并告诉你。</string>
+    <string name="notices_offer_yes">好，告诉我</string>
+    <string name="notices_offer_no">不用了</string>
+    <string name="notices_offer_on">已开启。第一次检查现在开始，结果在“%1$s”中。</string>
+    <string name="idea_gone_title">歌曲消失时知道</string>
+    <string name="idea_gone_desc">Trackhop 每周查看一次你在 %1$s 上的歌单，并告诉你哪些歌曲消失或被替换。</string>
+    <string name="notices_yours">你的版本</string>
+    <string name="notices_today">现在</string>
+    <string name="notices_put_back">换回我的版本</string>
+    <string name="notices_fine">就这样</string>
+    <string name="notices_unsure">可能是你自己改的：%1$s 没有说明。</string>
+    <string name="notices_back_done">“%1$s”已回到原位。</string>
+    <string name="notices_back_end">“%1$s”已回到歌单，位于末尾。</string>
+    <string name="notices_back_added">“%1$s”已回到歌单。另一个版本会保留：它在歌单中不止一次，移除一个会全部移除。</string>
+    <string name="notices_back_nothing">原本就没问题：未做任何更改。</string>
+    <string name="notices_back_not_there">%1$s 已没有你的版本。未做任何更改。</string>
+    <string name="notices_replace">替换</string>
+    <string name="notices_explicit">显式版</string>
+    <string name="notices_clean">洁净版</string>
+    <plurals name="notices_later">
+        <item quantity="one">%1$d 个歌单留待下次检查：大型曲库会分批查看。</item>
+        <item quantity="other">%1$d 个歌单留待下次检查：大型曲库会分批查看。</item>
+    </plurals>
+    <plurals name="notices_not_read">
+        <item quantity="one">有 %1$d 个歌单无法读取。</item>
+        <item quantity="other">有 %1$d 个歌单无法读取。</item>
+    </plurals>
 </resources>

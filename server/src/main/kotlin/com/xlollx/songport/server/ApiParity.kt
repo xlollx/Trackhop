@@ -1,6 +1,7 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpExchange
+import com.xlollx.songport.sync.PlaylistCheck
 import com.xlollx.songport.server.Html.h
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -25,6 +26,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiCommunity(method, rest, ::body, json, error)) return true
     if (apiTransfers(method, rest, ::body, json, error)) return true
     if (apiCopies(method, rest, ::body, json, error)) return true
+    if (apiPlaylistNotices(method, rest, ::body, json, error)) return true
     if (apiTimeMachine(method, rest, query, ::body, json, error)) return true
     if (apiRules(method, rest, ::body, json, error)) return true
     if (apiChats(method, rest, ::body, json, error)) return true
@@ -60,14 +62,12 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
         rest == listOf("tools", "unplayable", "weekly") && (method == "PATCH" || method == "PUT") -> {
             val b = body() ?: return true.also { error(400, "Send JSON: {\"enabled\": true}.") }
             val on = b.flag("enabled") ?: return true.also { error(400, "Send JSON: {\"enabled\": true}.") }
-            UnplayableWeekly.set(env, on)
+            PlaylistCheck.set(env, on)
             json(200, unplayableWeeklyJson())
         }
         rest == listOf("tools", "unplayable", "weekly", "run") && method == "POST" -> {
             if (Tasks.running(UnplayableWeekly.TITLE)) return true.also { error(409, "The check is already running.") }
-            val t = Tasks.start(UnplayableWeekly.TITLE, "/tools/unplayable", { env.log("unplayable", it) }, env.owner, env.marks) { t ->
-                """<div class="card">${h(UnplayableWeekly.run(env) { t.progress = it })}</div>"""
-            }
+            val t = UnplayableWeekly.start(env, all = true)
             json(202, buildJsonObject { put("task", t.id) })
         }
         else -> return false
@@ -76,16 +76,17 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
 }
 
 private fun Web.unplayableWeeklyJson() = buildJsonObject {
-    put("enabled", UnplayableWeekly.on(env))
-    put("services", buildJsonArray { UnplayableWeekly.services(env).forEach { add(JsonPrimitive(it.id)) } })
-    put("channels", UnplayableWeekly.channels(env).size)
-    put("last", UnplayableWeekly.last(env)?.let { l ->
+    val last = PlaylistCheck.last(env)
+    put("enabled", PlaylistCheck.on(env))
+    put("services", buildJsonArray { PlaylistCheck.services(env).forEach { add(JsonPrimitive(it.id)) } })
+    put("channels", PlaylistNews.channels(env).size)
+    put("last", last?.let { l ->
         buildJsonObject {
-            put("at", l.at); put("unplayable", l.count); put("playlists", l.playlists); put("services", l.services); put("notRead", l.failed)
+            put("at", l.at); put("unplayable", l.gone); put("swapped", l.swapped); put("playlists", l.playlists); put("services", l.services); put("notRead", l.failed); put("later", l.later)
             put("summary", UnplayableWeekly.summary(l))
         }
     } ?: JsonNull)
-    put("next", if (UnplayableWeekly.on(env)) JsonPrimitive((UnplayableWeekly.last(env)?.at ?: System.currentTimeMillis()) + UnplayableWeekly.EVERY_MS) else JsonNull)
+    put("next", if (PlaylistCheck.on(env)) JsonPrimitive((last?.at ?: System.currentTimeMillis()) + UnplayableWeekly.EVERY_MS) else JsonNull)
 }
 
 /** Their lines in the API's description (ApiDocs), and so in openapi.json and the guide's test. */
@@ -140,6 +141,10 @@ internal val PARITY_CALLS: List<ApiDocs.Call> = listOf(
     ApiDocs.Call("DELETE", "/timemachine/{service}/{playlist}", "Playlists", "Forget a playlist's versions; copies before big syncs and backup files stay."),
     ApiDocs.Call("GET", "/timemachine/{service}/{playlist}/{version}", "Playlists", "One version: its songs. with=<another version's id> adds what differs between the two (leftSince, cameSince); with=now reads the playlist on its service and adds the same against it, the ways back that make sense (missing, copy, exact), undoneBy (the syncs with removals that write this playlist and would undo it), alsoUsedBy (the other syncs of this playlist, which may bring back what exact takes out or carry the change to other playlists), gone (no longer on the service), seen (says which songs exact would remove: send it with restore) and problem (why it cannot be touched now, as when the service does not give it whole: only a copy is possible).", listOf("with")),
     ApiDocs.Call("POST", "/timemachine/{service}/{playlist}/{version}/restore", "Playlists", "Go back (a background task: GET /tasks/{task}). missing: the songs that left are added again, nothing removed; copy: a new private playlist as it was, this one untouched; exact: the playlist itself as it was, songs that came since removed, unless most of the old ones could not be put back. The playlist is read again right before it is written; not read whole, nothing is. With exact, seen (as with=now gave it) refuses with 409 when other songs than those would be removed.", body = "{\"how\": \"missing\" | \"copy\" | \"exact\", \"seen\": \"…\"}"),
+    ApiDocs.Call("GET", "/playlist-notices", "Playlists", "News about your playlists, newest first: id, kind (watched: a playlist you keep an eye on; swapped: songs your service put in the place of yours; gone: songs no longer there), service, playlist, name, at, seen, summary, counts, and the songs (came, went, swapped with was and now). At most ${com.xlollx.songport.sync.PlaylistNotices.MAX_SONGS} songs of each are listed; counts has them all. Kept for ${com.xlollx.songport.sync.PlaylistNotices.KEEP_DAYS} days."),
+    ApiDocs.Call("POST", "/playlist-notices/seen", "Playlists", "Mark one as seen, or all of them with an empty body: what is seen is not sent to the channels.", body = "{\"id\"?: \"<notice id>\"}"),
+    ApiDocs.Call("DELETE", "/playlist-notices/{notice}", "Playlists", "Take one off the list. Nothing changes in the playlist; songs swapped or gone count as fine as they are, and are not brought up again."),
+    ApiDocs.Call("POST", "/playlist-notices/{notice}/answer", "Playlists", "Answer about one song of a notice of songs swapped or gone. song: the id of the song that was (swapped[].was.id, or went[].id). fine: today's version stays and is not brought up again, unless it changes once more. mine (swapped only): the version you had goes back in its place, if the service still has it. outcome: fine; done; added (yours is back, the other one stays, for removing it would remove every copy of it); nothing (it was in order already); not_there (the service no longer has yours, nothing was changed). Tools › Unplayable tracks on the page can undo it.", body = "{\"answer\": \"fine\" | \"mine\", \"song\": \"<song id>\"}"),
     ApiDocs.Call("GET", "/rules", "Playlists", "The playlists by rules: lists put together (from) less others (minus), and what a song must be to stay. Each is a source of syncs: POST /syncs with source {\"service\": \"rules\", \"playlist\": \"<id>\"}. id, name, from and minus (service, playlist, name), in (any or all of the from lists), artists, notArtists, genres, yearFrom, yearTo, addedDays, explicit (true, false, null: either), unjudged, limit (0: all), order (listed, added_new, added_old, year_new, year_old, artist, title), usedBy."),
     ApiDocs.Call("POST", "/rules", "Playlists", "Make a playlist by rules. unjudged says what happens to a song whose service does not say what a rule asks (no year, no genre): leave it out, or keep it; it is named either way in the sync's report.", body = "{\"name\", \"from\": [{\"service\", \"playlist\"}], \"in\"?: \"any\" | \"all\", \"minus\"?: [{\"service\", \"playlist\"}], \"artists\"?: [], \"notArtists\"?: [], \"genres\"?: [], \"yearFrom\"?, \"yearTo\"?, \"addedDays\"?, \"explicit\"?, \"unjudged\"?: \"leave\" | \"keep\", \"limit\"?, \"order\"?}"),
     ApiDocs.Call("GET", "/rules/{rules}", "Playlists", "One playlist by rules."),
@@ -164,7 +169,7 @@ internal val PARITY_CALLS: List<ApiDocs.Call> = listOf(
     ApiDocs.Call("POST", "/syncs/bulk", "Syncs", "Change several syncs at once, as the page's Select › Edit: schedule (a saved schedule's id or name) or every (minutes) and at, label (a label or colour; null takes it off), changes (add or mirror; two-way syncs and archives keep their own), ratings (off, own or all: no star ratings copied, those set by hand, or those and the ones iTunes derived from the album; for playlist files towards a server that takes them), keepOrder (the source's order, for targets that can move tracks), renews (the source renews itself, for syncs that mirror removals), the matching rules strictness (loose, normal, strict), explicit (either, explicit, clean), sameAlbum, studioOnly and artistsDiffer, enabled. An option a sync does not offer leaves that sync as it is. Both halves of a two-way pair and all of a multi sync follow.", body = "{\"syncs\": [\"<id>\"], \"schedule\"? | \"every\"?, \"at\"?, \"label\"?, \"changes\"?, \"ratings\"?, \"keepOrder\"?, \"renews\"?, \"strictness\"?, \"explicit\"?, \"sameAlbum\"?, \"studioOnly\"?, \"artistsDiffer\"?, \"enabled\"?}"),
     ApiDocs.Call("GET", "/tofix", "Runs", "To fix: every song the last run of every sync left not found or matched loosely (to check), once per pair of services: key, kind (not_found or to_check), track, suggestion with its score (%), on (the service it is missing on), syncs. Grouped by sync, or by service with by=service; later lists those set aside until their sync runs again.", listOf("by")),
     ApiDocs.Call("POST", "/tofix", "Runs", "Fix songs of To fix, for every sync between the same two services, in their playlists at once: action use (the suggestion), ignore (not searched for again), later, back (a song set aside returns), pick (one song, choice: a link, \"Artist - Title\" or its id there). keys: the rows' keys, or \"all\". Answers done, syncs (playlists written), failed (written by their next run), left, tracks (the songs it was about).", body = "{\"action\": \"use\" | \"ignore\" | \"later\" | \"back\" | \"pick\", \"keys\": [\"<key>\"] | \"all\", \"choice\"?}"),
-    ApiDocs.Call("GET", "/tools/unplayable/weekly", "Tools", "The weekly look for unplayable tracks: whether it is on, the services it asks, how many notification channels take its news (those with \"Tracks to review\"), the last look (unplayable, playlists, notRead, summary) and the next."),
-    ApiDocs.Call("PATCH", "/tools/unplayable/weekly", "Tools", "Turn the weekly look for unplayable tracks on or off. Nothing is ever changed by it: your channels are told, and Tools › Unplayable tracks fixes them.", body = "{\"enabled\": true}"),
-    ApiDocs.Call("POST", "/tools/unplayable/weekly/run", "Tools", "Look for unplayable tracks now (a background task, as GET /tasks/{task} follows), telling the channels as the weekly look does."),
+    ApiDocs.Call("GET", "/tools/unplayable/weekly", "Tools", "The weekly look at your playlists: whether it is on, the services it asks, how many notification channels take its news (those with \"News about your playlists\"), the last look (unplayable, swapped by the service, playlists, notRead, later: playlists left for the next look, summary) and the next."),
+    ApiDocs.Call("PATCH", "/tools/unplayable/weekly", "Tools", "Turn the weekly look at your playlists on or off. Nothing is ever changed by it: what it finds is in GET /playlist-notices, told to your channels once a day at most.", body = "{\"enabled\": true}"),
+    ApiDocs.Call("POST", "/tools/unplayable/weekly/run", "Tools", "Look at every playlist now (a background task, as GET /tasks/{task} follows); what is found is told as after the weekly look."),
 )

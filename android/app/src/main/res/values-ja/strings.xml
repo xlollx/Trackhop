@@ -1013,15 +1013,8 @@
     <string name="unplayable_reason_private">非公開動画</string>
     <string name="unplayable_reason_deleted">削除済み</string>
     <string name="unplayable_reason_unknown">再生不可</string>
-    <string name="settings_unplayable">再生できない曲の週次チェック</string>
-    <string name="settings_unplayable_desc">週に一度、Trackhop がプレイリストを確認し、再生できなくなった曲があればお知らせします。勝手に変更することはありません。</string>
-    <string name="notif_unplayable_title">再生できない曲</string>
     <string name="notif_signin_again_title">%1$s：同期を続けるには再度ログインしてください</string>
     <string name="notif_signin_again_text">セッションの有効期限が切れました。タップしてアカウントを開きます。</string>
-    <plurals name="notif_unplayable_text">
-        <item quantity="one">プレイリスト内の %1$d 曲が再生できなくなりました。タップして置き換えます。</item>
-        <item quantity="other">プレイリスト内の %1$d 曲が再生できなくなりました。タップして置き換えます。</item>
-    </plurals>
     <string name="notif_wanted_title">サーバーにない新しい曲があります</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">%2$s に新しい曲が %1$d 曲ありません。タップして確認します。</item>
@@ -1209,7 +1202,6 @@
         <item quantity="other">%1$d 件のプレイリストは変更できませんでした</item>
     </plurals>
     <string name="settings_music_links_summary">音楽リンクを Trackhop で開き、曲をプレイリストに追加します。</string>
-    <string name="settings_unplayable_summary">再生できなくなった曲をお知らせします。何も変更しません。</string>
     <string name="settings_notifications_system">システムの通知設定</string>
     <string name="settings_notifications_system_desc">音、バイブレーション、Android が表示する通知。</string>
     <string name="settings_security_summary">暗号化され、取り消せるログインをこの端末に保存。Trackhop のサーバーはありません。</string>
@@ -5308,4 +5300,70 @@
     <string name="library_backup_unknown">このファイルはデータベースまたは zip ですが、プレイリストが見つかりません。何も追加されていません。</string>
     <string name="library_backup_damaged">このバックアップは壊れているか途中で切れているため、何も追加されていません。もう一度書き出してください。</string>
     <string name="library_backup_large">このバックアップはこの端末には大きすぎます。何も追加されていません。</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">プレイリストのお知らせ</string>
+    <string name="notices_row">知らないうちに増えた曲、消えた曲、入れ替わった曲</string>
+    <string name="notices_about">ここにある内容すべてで、通知は1日1回までです。項目は%1$d日間残ります。</string>
+    <string name="notices_none">お知らせはありません。プレイリストが知らないうちに変わると、ここに表示されます。</string>
+    <string name="notices_kind_watched">見守っているプレイリスト</string>
+    <string name="notices_kind_swapped">サービスが入れ替えた曲</string>
+    <string name="notices_kind_gone">なくなった曲</string>
+    <string name="notices_came_list">新しい曲</string>
+    <string name="notices_went_list">削除された曲</string>
+    <string name="notices_line">%1$s：%2$s</string>
+    <string name="notices_more">ほか %1$d 件</string>
+    <string name="notices_remove">この一覧から削除</string>
+    <string name="notices_channel_desc">すべてのプレイリストについて、通知は1日1回までです。</string>
+    <string name="notify_event_playlists">プレイリストのお知らせ（消えた曲、入れ替わった曲、新しい曲）</string>
+    <plurals name="notices_new">
+        <item quantity="one">新規 %1$d 曲</item>
+        <item quantity="other">新規 %1$d 曲</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">削除 %1$d 曲</item>
+        <item quantity="other">削除 %1$d 曲</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d 曲が選んだものと違います</item>
+        <item quantity="other">%1$d 曲が選んだものと違います</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d 曲がなくなりました</item>
+        <item quantity="other">%1$d 曲がなくなりました</item>
+    </plurals>
+    <!-- Songs gone or swapped (sync/SongSwaps, PlaylistCheck) -->
+    <string name="notices_switch">曲が消えたり差し替えられたりしたら知らせる</string>
+    <string name="notices_switch_desc">Trackhopが週に1回プレイリストを確認します。通知はまとめて1件だけで、勝手に変更することはありません。</string>
+    <string name="notices_watch_switch">見守っているプレイリストについて知らせる</string>
+    <string name="notices_check_now">今すぐ確認</string>
+    <string name="notices_checking">確認中: %1$s</string>
+    <string name="notices_last">前回の確認: %1$s</string>
+    <string name="notices_offer_title">曲が消えたらお知らせしますか？</string>
+    <string name="notices_offer_body">サービスが何も言わずにプレイリストから曲を外したり、別のバージョンに差し替えたりすることがあります。Trackhopが週に1回確認してお知らせできます。</string>
+    <string name="notices_offer_yes">はい、知らせて</string>
+    <string name="notices_offer_no">いいえ</string>
+    <string name="notices_offer_on">設定しました。最初の確認を今から始めます。結果は「%1$s」に表示されます。</string>
+    <string name="idea_gone_title">曲が消えたら知る</string>
+    <string name="idea_gone_desc">Trackhopが週に1回%1$sのプレイリストを確認し、消えた曲や差し替えられた曲をお知らせします。</string>
+    <string name="notices_yours">選んだ曲</string>
+    <string name="notices_today">現在</string>
+    <string name="notices_put_back">元に戻す</string>
+    <string name="notices_fine">このままでよい</string>
+    <string name="notices_unsure">ご自身で変更したのかもしれません。%1$sからは分かりません。</string>
+    <string name="notices_back_done">「%1$s」を元の位置に戻しました。</string>
+    <string name="notices_back_end">「%1$s」をプレイリストの最後に戻しました。</string>
+    <string name="notices_back_added">「%1$s」を戻しました。もう一方は残ります。プレイリストに複数あり、1つ外すとすべて外れてしまうためです。</string>
+    <string name="notices_back_nothing">すでに元どおりでした。何も変更していません。</string>
+    <string name="notices_back_not_there">%1$sにはもうそのバージョンがありません。何も変更していません。</string>
+    <string name="notices_replace">置き換える</string>
+    <string name="notices_explicit">Explicit</string>
+    <string name="notices_clean">クリーン版</string>
+    <plurals name="notices_later">
+        <item quantity="one">%1$d件のプレイリストは次回確認します。大きなライブラリは順番に確認します。</item>
+        <item quantity="other">%1$d件のプレイリストは次回確認します。大きなライブラリは順番に確認します。</item>
+    </plurals>
+    <plurals name="notices_not_read">
+        <item quantity="one">%1$d件のプレイリストを読み込めませんでした。</item>
+        <item quantity="other">%1$d件のプレイリストを読み込めませんでした。</item>
+    </plurals>
 </resources>

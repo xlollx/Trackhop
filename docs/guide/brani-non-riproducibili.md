@@ -104,10 +104,10 @@ chiave Google e su Apple Music va in fondo. Tra i preferiti il sostituto è semp
 
 ## Farsi avvisare quando succede
 
-In *Opzioni* accendi **Controllo settimanale dei brani non riproducibili**. Una volta a settimana Trackhop guarda
-le tue playlist e ti manda una notifica quando qualcosa non si ascolta più. Non cambia niente da solo: apri lo
-strumento e decidi tu. Su Desktop e Docker l'interruttore è nella pagina dello strumento, e l'avviso arriva da un
-[canale di notifica](notification-channels) (in inglese) che riceve *Tracks to review*: aggiungine prima uno.
+In *Opzioni* accendi **Avvisami quando un brano sparisce o viene cambiato**. Una volta a settimana Trackhop guarda
+le tue playlist e ti avvisa quando qualcosa non si ascolta più, o quando il servizio ha messo un'altra versione al
+suo posto. Non cambia niente da solo: decidi tu. Su Desktop e Docker l'interruttore è in *Tools › News about your
+playlists*, e l'avviso arriva dai [canali di notifica](notification-channels) (in inglese) che lo ricevono.
 
 ## Trovare i brani spariti
 

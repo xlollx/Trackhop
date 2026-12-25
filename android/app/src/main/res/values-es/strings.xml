@@ -1028,15 +1028,8 @@
     <string name="unplayable_reason_private">Vídeo privado</string>
     <string name="unplayable_reason_deleted">Eliminado</string>
     <string name="unplayable_reason_unknown">No reproducible</string>
-    <string name="settings_unplayable">Comprobación semanal de canciones no reproducibles</string>
-    <string name="settings_unplayable_desc">Una vez a la semana Trackhop revisa tus listas y te avisa cuando una canción ya no se puede reproducir. No cambia nada por sí solo.</string>
-    <string name="notif_unplayable_title">Canciones no reproducibles</string>
     <string name="notif_signin_again_title">%1$s: vuelve a iniciar sesión para que tus sincronizaciones sigan funcionando</string>
     <string name="notif_signin_again_text">La sesión ha caducado. Toca para abrir Cuentas.</string>
-    <plurals name="notif_unplayable_text">
-        <item quantity="one">%1$d canción de tus listas ya no se puede reproducir. Toca para sustituirla.</item>
-        <item quantity="other">%1$d canciones de tus listas ya no se pueden reproducir. Toca para sustituirlas.</item>
-    </plurals>
     <string name="notif_wanted_title">Canciones nuevas que faltan en tu servidor</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">Falta %1$d canción nueva en %2$s. Toca para verla.</item>
@@ -1249,7 +1242,6 @@
         <item quantity="other">No se pudieron cambiar %1$d listas</item>
     </plurals>
     <string name="settings_music_links_summary">Abre enlaces de música en Trackhop para añadir la canción a una playlist.</string>
-    <string name="settings_unplayable_summary">Te avisa de las canciones que dejan de reproducirse. No cambia nada.</string>
     <string name="settings_notifications_system">Ajustes de notificaciones del sistema</string>
     <string name="settings_notifications_system_desc">Sonido, vibración y qué notificaciones muestra Android.</string>
     <string name="settings_security_summary">Inicios de sesión cifrados y revocables en este teléfono; sin servidor de Trackhop.</string>
@@ -5478,4 +5470,70 @@
     <string name="library_backup_unknown">Este archivo es una base de datos o un zip, pero Trackhop no encuentra playlists en él. No se ha añadido nada.</string>
     <string name="library_backup_damaged">Esta copia de seguridad está dañada o incompleta, así que no se ha añadido nada. Expórtala de nuevo.</string>
     <string name="library_backup_large">Esta copia de seguridad es demasiado grande para este dispositivo. No se ha añadido nada.</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">Novedades de tus playlists</string>
+    <string name="notices_row">Lo que entró, salió o cambió sin ti</string>
+    <string name="notices_about">Un aviso al día como mucho, para todo lo que hay aquí. Una entrada se queda %1$d días.</string>
+    <string name="notices_none">Nada que contar. Cuando algo cambie en una playlist sin ti, lo verás aquí.</string>
+    <string name="notices_kind_watched">Playlists que vigilas</string>
+    <string name="notices_kind_swapped">Canciones que tu servicio cambió</string>
+    <string name="notices_kind_gone">Canciones que ya no están</string>
+    <string name="notices_came_list">Nuevas</string>
+    <string name="notices_went_list">Quitadas</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">y %1$d más</string>
+    <string name="notices_remove">Quitar de esta lista</string>
+    <string name="notices_channel_desc">Un aviso al día como mucho, para todas tus playlists.</string>
+    <string name="notify_event_playlists">Novedades de tus playlists (canciones que ya no están, cambiadas o nuevas)</string>
+    <plurals name="notices_new">
+        <item quantity="one">%1$d nueva</item>
+        <item quantity="other">%1$d nuevas</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">%1$d quitada</item>
+        <item quantity="other">%1$d quitadas</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d canción no es la que elegiste</item>
+        <item quantity="other">%1$d canciones no son las que elegiste</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d canción ya no está</item>
+        <item quantity="other">%1$d canciones ya no están</item>
+    </plurals>
+    <!-- Songs gone or swapped (sync/SongSwaps, PlaylistCheck) -->
+    <string name="notices_switch">Avísame cuando una canción desaparezca o la cambien</string>
+    <string name="notices_switch_desc">Una vez a la semana Trackhop revisa tus playlists. Un solo aviso para todas, y nada se cambia por sí solo.</string>
+    <string name="notices_watch_switch">Avísame de las playlists que sigo de cerca</string>
+    <string name="notices_check_now">Comprobar ahora</string>
+    <string name="notices_checking">Revisando %1$s</string>
+    <string name="notices_last">Última comprobación: %1$s</string>
+    <string name="notices_offer_title">¿Te aviso cuando desaparezca una canción?</string>
+    <string name="notices_offer_body">De vez en cuando un servicio quita una canción de tus playlists, o pone otra versión en su lugar, y no dice nada. Trackhop puede mirar una vez a la semana y avisarte.</string>
+    <string name="notices_offer_yes">Sí, avísame</string>
+    <string name="notices_offer_no">No, gracias</string>
+    <string name="notices_offer_on">Hecho. La primera comprobación empieza ahora. Lo que encuentre está en %1$s.</string>
+    <string name="idea_gone_title">Saber cuándo desaparece una canción</string>
+    <string name="idea_gone_desc">Una vez a la semana Trackhop revisa tus playlists en %1$s y te dice qué canciones han desaparecido o han cambiado.</string>
+    <string name="notices_yours">La tuya</string>
+    <string name="notices_today">Ahora</string>
+    <string name="notices_put_back">Recuperar la mía</string>
+    <string name="notices_fine">Está bien así</string>
+    <string name="notices_unsure">Quizá la cambiaste tú: %1$s no lo dice.</string>
+    <string name="notices_back_done">«%1$s» vuelve a estar en su sitio.</string>
+    <string name="notices_back_end">«%1$s» vuelve a estar en la playlist, al final.</string>
+    <string name="notices_back_added">«%1$s» vuelve a estar en la playlist. La otra versión se queda: está más de una vez, y quitar una las quitaría todas.</string>
+    <string name="notices_back_nothing">Ya estaba en orden: no se ha cambiado nada.</string>
+    <string name="notices_back_not_there">%1$s ya no tiene tu versión. No se ha cambiado nada.</string>
+    <string name="notices_replace">Sustituir</string>
+    <string name="notices_explicit">explícita</string>
+    <string name="notices_clean">limpia</string>
+    <plurals name="notices_later">
+        <item quantity="one">%1$d playlist espera a la próxima comprobación: una biblioteca grande se revisa por turnos.</item>
+        <item quantity="other">%1$d playlists esperan a la próxima comprobación: una biblioteca grande se revisa por turnos.</item>
+    </plurals>
+    <plurals name="notices_not_read">
+        <item quantity="one">No se pudo leer %1$d playlist.</item>
+        <item quantity="other">No se pudieron leer %1$d playlists.</item>
+    </plurals>
 </resources>

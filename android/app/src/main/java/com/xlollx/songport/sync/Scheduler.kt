@@ -296,31 +296,27 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     }
 }
 
-/** The weekly look for entries the services no longer play (see the Unplayable tracks tool): a notice, never a change. */
-private const val UNPLAYABLE_NOTICE_ID = 4243
-
+/**
+ * The weekly look at the user's playlists ([PlaylistCheck]), or one asked for now ([ASKED]): what it finds
+ * goes in the list of the playlists' news, whose one notice tells it. Cut short by Android, it goes on
+ * from the playlist it had come to.
+ */
 class UnplayableWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val ctx = applicationContext
-        var count = 0
-        var services = 0
-        val failed = ArrayList<String>()
-        // The service with the most: the notification opens the tool on it.
-        var most: Pair<String, Int>? = null
-        for (p in Providers.connectors().filter { it.detectsUnplayable && it.isConnected(ctx) }) {
-            try {
-                val scan = Tools.scanUnplayable(ctx, p, Tools.unplayableTargets(ctx, p))
-                count += scan.count
-                if (scan.count > (most?.second ?: 0)) most = p.id to scan.count
-                services++
-                failed += scan.failed.map { it.reason }
-            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-                failed += e.message ?: e.javaClass.simpleName
-            }
+        val asked = inputData.getLong(ASKED, 0)
+        val r = try {
+            PlaylistCheck.run(ctx.env, all = asked > 0, now = if (asked > 0) asked else System.currentTimeMillis()) { p, name -> progress.value = if (name.isEmpty()) p.label(ctx.env) else name }
+        } finally {
+            progress.value = null
         }
-        Diagnostics.log(ctx, "unplayable", "weekly check: $count unplayable in $services services" + (if (failed.isEmpty()) "" else "; ${failed.size} playlists not read"))
-        if (count > 0) Notifications.unplayable(ctx, UNPLAYABLE_NOTICE_ID, count, most?.first)
-        return if (services == 0 && failed.isNotEmpty() && failed.all { isTransientNetwork(it) }) Result.retry() else Result.success()
+        return if (r.nothingRead && r.failed.all { isTransientNetwork(it) }) Result.retry() else Result.success()
+    }
+
+    companion object {
+        internal const val ASKED = "asked"
+        /** The playlist being looked at, for a page that is open; null: no look is going on. */
+        val progress = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     }
 }
 
@@ -560,6 +556,16 @@ object Scheduler {
         wm.enqueueUniquePeriodicWork(UNPLAYABLE_WORK, ExistingPeriodicWorkPolicy.UPDATE, req)
     }
 
+    /** The same look, asked for now: every playlist, also those read lately. */
+    fun checkPlaylistsNow(ctx: Context) {
+        val req = OneTimeWorkRequestBuilder<UnplayableWorker>()
+            .setInputData(androidx.work.workDataOf(UnplayableWorker.ASKED to System.currentTimeMillis()))
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
+            .build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("$UNPLAYABLE_WORK-now", ExistingWorkPolicy.KEEP, req)
+    }
+
     /** Allinea il lavoro periodico di copia dei backup alle impostazioni. */
     fun applyBackup(ctx: Context): Unit = synchronized(lock) {
         val s = Store.get(ctx).data.settings
@@ -743,6 +749,8 @@ object Scheduler {
         applyKeepAlive(ctx)
         GroupNewsWorker.apply(ctx)
         MusicChatWorker.apply(ctx)
+        // Reads the notices' file: beside the start, never in it.
+        Thread { runCatching { PlaylistNoticesWorker.apply(ctx) } }.apply { isDaemon = true }.start()
         // At every start of the process, in the background too: the radio's alarm armed, no listening started from here.
         RadioPlan.refresh(ctx, start = false)
     }
