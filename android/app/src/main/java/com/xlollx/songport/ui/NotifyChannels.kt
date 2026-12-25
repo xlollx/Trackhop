@@ -239,12 +239,11 @@ private fun ChannelEditor(
 
     val typed = remember { c.kind.fields.associate { f -> f.key to if (f.secret) "" else c.value(f.key) } }
     val close = rememberDiscardGuard(name != c.name || enabled != c.enabled || events != c.events || values != typed, onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
-        title = { Text(c.kind.label) },
+        title = { Text(c.kind.label) }, intro = helpText(ctx, c.kind),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { // FitDialog scrolls it
-                Text(helpText(ctx, c.kind), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.notify_channel_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 c.kind.fields.forEach { f ->
                     val saved = f.secret && old?.value(f.key)?.isNotEmpty() == true
@@ -279,8 +278,8 @@ private fun ChannelEditor(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { built()?.let(onSave) }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(onClick = { built()?.let(onSave) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

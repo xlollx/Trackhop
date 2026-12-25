@@ -55,13 +55,12 @@ class AmazonLoginActivity : ComponentActivity() {
 
     /** Signed in already: a new sign-in replaces the session kept here, so only the person starts it. */
     private fun askFirst() {
-        AlertDialog.Builder(this)
+        SheetLook.show(AlertDialog.Builder(this)
             .setTitle(R.string.bridge_amazon_title)
             .setMessage(R.string.bridge_amazon_again)
             .setCancelable(false)
             .setPositiveButton(R.string.bridge_amazon_again_yes) { _, _ -> setup() }
-            .setNegativeButton(android.R.string.cancel) { _, _ -> setResult(RESULT_CANCELED); finish() }
-            .show()
+            .setNegativeButton(android.R.string.cancel) { _, _ -> setResult(RESULT_CANCELED); finish() })
             // A tap through another app's window does not count as the person's answer.
             .getButton(AlertDialog.BUTTON_POSITIVE).filterTouchesWhenObscured = true
     }

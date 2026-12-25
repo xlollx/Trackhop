@@ -388,12 +388,12 @@ internal fun SetlistFmKeyDialog(onDismiss: () -> Unit) {
     val saved = remember { Setlists.ownKey(ctx.env).orEmpty() }
     var key by remember { mutableStateOf(saved) }
     val close = rememberDiscardGuard(key != saved, onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.setlists_key_title)) },
+        intro = stringResource(R.string.setlists_key_body),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.setlists_key_body), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(setlistFmKeyState(ctx)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // How to get a key, step by step: an account, an "application" on the API page, its key.
                 Text(stringResource(R.string.setlists_key_step1), style = MaterialTheme.typography.bodySmall)
@@ -422,12 +422,10 @@ internal fun SetlistFmKeyDialog(onDismiss: () -> Unit) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { Setlists.saveKey(ctx.env, key); if (key != saved) SetlistsKept.keyChanged(); onDismiss() }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { MainButton(onClick = { Setlists.saveKey(ctx.env, key); if (key != saved) SetlistsKept.keyChanged(); onDismiss() }) { Text(stringResource(R.string.save)) } },
         dismissButton = {
-            Row {
-                if (Setlists.ownKey(ctx.env) != null) TextButton(onClick = { Setlists.saveKey(ctx.env, ""); SetlistsKept.keyChanged(); onDismiss() }) { Text(stringResource(R.string.remove)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
+            if (Setlists.ownKey(ctx.env) != null) QuietButton(onClick = { Setlists.saveKey(ctx.env, ""); SetlistsKept.keyChanged(); onDismiss() }) { Text(stringResource(R.string.remove)) }
+            QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

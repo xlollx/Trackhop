@@ -159,14 +159,14 @@ fun BackupScreen(onClose: () -> Unit) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(onClick = {
                     pending = null
                     // In the app's own scope (AppTasks): leaving this screen right away neither loses the
                     // outcome nor leaves the imported syncs without their schedules until the next start.
                     AppTasks.restore(ctx, snap, pendingChannels)
                 }) { Text(stringResource(R.string.backup_config_restore_action)) }
             },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { pending = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -316,12 +316,12 @@ private fun FullBackupSaveRow(snackbar: SnackbarHostState) {
     PrefRow(Icons.Filled.Lock, stringResource(R.string.backup_full_save), stringResource(R.string.backup_full_save_desc), chevron = false) { first = ""; again = ""; asking = true }
     if (asking) {
         val problem = EncryptedBackup.passwordProblem(first.toCharArray(), again.toCharArray())
-        FitDialog(
-            onDismissRequest = { asking = false; first = ""; again = "" },
+        SheetDialog(
+            onDismissRequest = { asking = false; first = ""; again = "" }, changed = first.isNotEmpty() || again.isNotEmpty(),
             title = { Text(stringResource(R.string.backup_full_password_title)) },
+            intro = stringResource(R.string.backup_full_password_warning, EncryptedBackup.MIN_PASSWORD),
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.backup_full_password_warning, EncryptedBackup.MIN_PASSWORD), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.backup_full_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     PasswordField(first, { first = it }, stringResource(R.string.backup_full_password))
                     PasswordField(again, { again = it }, stringResource(R.string.backup_full_password_again))
@@ -342,14 +342,14 @@ private fun FullBackupSaveRow(snackbar: SnackbarHostState) {
                 }
             },
             confirmButton = {
-                TextButton(enabled = problem == null, onClick = {
+                MainButton(enabled = problem == null, onClick = {
                     chosen?.fill('\u0000')
                     chosen = first.toCharArray()
                     first = ""; again = ""; asking = false
                     saveFull.launch(ConfigBackup.fileName())
                 }) { Text(stringResource(R.string.backup_full_continue)) }
             },
-            dismissButton = { TextButton(onClick = { asking = false; first = ""; again = "" }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { asking = false; first = ""; again = "" }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -413,7 +413,7 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: EncryptedBack
                 }
             },
             confirmButton = {
-                TextButton(enabled = password.isNotEmpty() && !opening, onClick = {
+                MainButton(enabled = password.isNotEmpty() && !opening, onClick = {
                     val pw = password.toCharArray()
                     password = ""
                     opening = true
@@ -439,7 +439,7 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: EncryptedBack
                     }
                 }) { Text(stringResource(R.string.backup_full_unlock)) }
             },
-            dismissButton = { TextButton(onClick = { password = ""; wrong = false; onLockedDone() }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { password = ""; wrong = false; onLockedDone() }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     full?.let { f ->
@@ -447,7 +447,7 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: EncryptedBack
         var replacesDevice by remember(f) { mutableStateOf(false) }
         var replaceSignIns by remember(f) { mutableStateOf(false) }
         val webCount = f.secrets.web?.accounts?.size ?: 0
-        FitDialog(
+        SheetDialog(
             onDismissRequest = { full = null },
             title = { Text(stringResource(R.string.backup_config_confirm_title)) },
             text = {
@@ -470,13 +470,13 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: EncryptedBack
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(onClick = {
                     full = null
                     // As the plain file's: in the app's own scope, whatever becomes of this screen.
                     AppTasks.restoreEncrypted(ctx, f, replacesDevice, replaceSignIns)
                 }) { Text(stringResource(R.string.backup_config_restore_action)) }
             },
-            dismissButton = { TextButton(onClick = { full = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { full = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

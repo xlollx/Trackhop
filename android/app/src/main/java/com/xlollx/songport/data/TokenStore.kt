@@ -69,15 +69,21 @@ class TokenStore(context: Context) : TokenVault {
             runCatching { Diagnostics.log(context, "tokens", "the secure storage opens again: $n sign-ins kept unencrypted meanwhile moved into it, the plain file deleted") }
         }
 
-        /** Copies the string values of [from] into [into] (overwriting) and empties [from]; how many. */
+        /** Copies the string values of [from] into [into] (overwriting; a [SIGNED_OUT] takes its own away) and empties [from]; how many. */
         internal fun moveStrings(from: SharedPreferences, into: SharedPreferences): Int {
             val values = from.all.filterValues { it is String }
-            if (values.isNotEmpty()) into.edit().apply { values.forEach { (k, v) -> putString(k, v as String) } }.commit()
+            if (values.isNotEmpty()) into.edit().apply { values.forEach { (k, v) -> if (v == SIGNED_OUT) remove(k) else putString(k, v as String) } }.commit()
             from.edit().clear().commit()
             return values.size
         }
 
         private const val PLAIN = "tokens_plain"
+
+        /** Kept in the plain file in place of a sign-in taken away: an older one may be in the encrypted store that did not open. */
+        private const val SIGNED_OUT = ""
+
+        /** The sign-in of [providerId] taken away from [sp]; in the [plain] file, noted, so that [moveStrings] takes the older one away too. */
+        internal fun signOut(sp: SharedPreferences, providerId: String, plain: Boolean) = write(sp, providerId, if (plain) SIGNED_OUT else null)
 
         /**
          * [value] saved under [providerId] (null: taken away), on the disk before this returns
@@ -112,8 +118,8 @@ class TokenStore(context: Context) : TokenVault {
 
     override fun set(providerId: String, tokens: Tokens) = write(sp, providerId, json.encodeToString(tokens))
 
-    override fun clear(providerId: String) = write(sp, providerId, null)
+    override fun clear(providerId: String) = signOut(sp, providerId, plain = unavailable != null)
 
     /** The ids kept, for the encrypted full backup (the library's own keyset entries left out). */
-    override fun ids(): Set<String> = runCatching { sp.all.keys.filterNot { it.startsWith("__androidx_security_crypto") }.toSet() }.getOrDefault(emptySet())
+    override fun ids(): Set<String> = runCatching { sp.all.filterNot { (k, v) -> k.startsWith("__androidx_security_crypto") || v == SIGNED_OUT }.keys }.getOrDefault(emptySet())
 }

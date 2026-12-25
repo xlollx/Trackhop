@@ -29,14 +29,12 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -86,7 +84,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -105,7 +102,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -196,7 +192,7 @@ fun SettingsScreen(
             var styleOpen by rememberSaveable { mutableStateOf(false) }
             var styleAsked by rememberSaveable { mutableStateOf<String?>(null) }
             PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), styleName(style)) { styleOpen = true }
-            if (styleOpen) FitDialog(
+            if (styleOpen) SheetDialog(
                 onDismissRequest = { styleOpen = false },
                 title = { Text(stringResource(R.string.settings_theme_style)) },
                 text = {
@@ -205,7 +201,7 @@ fun SettingsScreen(
                         styleAsked = k
                     })
                 },
-                confirmButton = { TextButton(onClick = { styleOpen = false }) { Text(stringResource(R.string.cancel)) } },
+                confirmButton = { QuietButton(onClick = { styleOpen = false }) { Text(stringResource(R.string.cancel)) } },
             )
             // "Use Walnut?": where it goes, the app and the widgets (each can keep its own).
             styleAsked?.let { k ->
@@ -316,12 +312,12 @@ fun SettingsScreen(
                 signatureRemoving?.let { (done, total) -> stringResource(R.string.settings_signature_removing, done, total) } ?: stringResource(R.string.settings_signature_remove_summary),
                 enabled = signatureRemoving == null,
             ) { signatureRemoveOpen = true }
-            if (signatureRemoveOpen) AlertDialog(
+            if (signatureRemoveOpen) FitDialog(
                 onDismissRequest = { signatureRemoveOpen = false },
                 title = { Text(stringResource(R.string.settings_signature_remove)) },
                 text = { Text(stringResource(R.string.settings_signature_remove_confirm)) },
                 confirmButton = {
-                    TextButton(onClick = {
+                    MainButton(onClick = {
                         signatureRemoveOpen = false
                         signatureRemoving = 0 to 0
                         scope.launch {
@@ -336,7 +332,7 @@ fun SettingsScreen(
                         }
                     }) { Text(stringResource(R.string.remove)) }
                 },
-                dismissButton = { TextButton(onClick = { signatureRemoveOpen = false }) { Text(stringResource(R.string.cancel)) } },
+                dismissButton = { QuietButton(onClick = { signatureRemoveOpen = false }) { Text(stringResource(R.string.cancel)) } },
             )
             // The link alias lives in the package manager, not in the store: read it from there.
             var musicLinks by remember { mutableStateOf(MusicLinks.enabled(ctx)) }
@@ -491,21 +487,13 @@ fun SettingsScreen(
             }
             var factsOpen by rememberSaveable { mutableStateOf(false) }
             PrefRow(Icons.Filled.Security, stringResource(R.string.security_title), stringResource(R.string.settings_security_summary)) { factsOpen = true }
-            if (factsOpen) FitDialog(
+            if (factsOpen) SheetDialog(
                 onDismissRequest = { factsOpen = false },
-                title = { Text(stringResource(R.string.security_title)) },
+                title = { Text(stringResource(R.string.security_title)) }, card = false,
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        listOf(R.string.security_fact_1, R.string.security_fact_2, R.string.security_fact_3, R.string.security_fact_4).forEach {
-                            Row(verticalAlignment = Alignment.Top) {
-                                Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp).size(18.dp))
-                                Spacer(Modifier.width(10.dp))
-                                Text(stringResource(it), style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
-                    }
+                    SheetPoints(listOf(R.string.security_fact_1, R.string.security_fact_2, R.string.security_fact_3, R.string.security_fact_4).map { Icons.Filled.Lock to stringResource(it) })
                 },
-                confirmButton = { TextButton(onClick = { factsOpen = false }) { Text(stringResource(R.string.ok)) } },
+                confirmButton = { MainButton(onClick = { factsOpen = false }) { Text(stringResource(R.string.ok)) } },
             )
         }
 
@@ -640,12 +628,12 @@ fun SettingsScreen(
                         title = { Text(stringResource(R.string.capture_site_title)) },
                         text = { OutlinedTextField(address, { address = it.trim() }, singleLine = true, label = { Text(stringResource(R.string.capture_site_address)) }) },
                         confirmButton = {
-                            TextButton(enabled = address.startsWith("https://") && address.length > 10, onClick = {
+                            MainButton(enabled = address.startsWith("https://") && address.length > 10, onClick = {
                                 captureOpen = false
                                 com.xlollx.songport.providers.BuiltIn.captureIntent(ctx, address)?.let { runCatching { ctx.startActivity(it) } }
                             }) { Text(stringResource(R.string.capture_site_open)) }
                         },
-                        dismissButton = { TextButton(onClick = { captureOpen = false }) { Text(stringResource(android.R.string.cancel)) } },
+                        dismissButton = { QuietButton(onClick = { captureOpen = false }) { Text(stringResource(android.R.string.cancel)) } },
                     )
                 }
             }

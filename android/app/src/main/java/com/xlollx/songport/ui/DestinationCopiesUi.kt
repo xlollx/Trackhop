@@ -153,12 +153,12 @@ fun DestinationRestoreDialog(summary: DestinationCopies.Summary, onDismiss: () -
     }
     val todo = loaded?.second?.filter { it.action != DestinationCopies.Action.SAME }.orEmpty()
     val chosen = todo.map { it.id }.filter { it !in off }.toSet()
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dest_restore_title, summary.service)) },
+        intro = stringResource(R.string.dest_restore_intro, formatDate(summary.takenAt)),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.dest_restore_intro, formatDate(summary.takenAt)), style = MaterialTheme.typography.bodyMedium)
                 val l = loaded
                 when {
                     error != null -> Text(error.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -195,14 +195,14 @@ fun DestinationRestoreDialog(summary: DestinationCopies.Summary, onDismiss: () -
             }
         },
         confirmButton = {
-            TextButton(enabled = loaded != null && chosen.isNotEmpty() && !running, onClick = {
-                val (copy, items) = loaded ?: return@TextButton
-                val provider = Providers.byId(summary.provider) ?: return@TextButton
+            MainButton(enabled = loaded != null && chosen.isNotEmpty() && !running, onClick = {
+                val (copy, items) = loaded ?: return@MainButton
+                val provider = Providers.byId(summary.provider) ?: return@MainButton
                 val app = ctx.applicationContext
                 DestinationRestore.run.start { DestinationCopies.restore(app.env, provider, copy, items, chosen) }
                 onDismiss()
             }) { Text(stringResource(R.string.dest_restore_action)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

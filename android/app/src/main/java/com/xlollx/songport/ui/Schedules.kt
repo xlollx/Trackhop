@@ -350,12 +350,12 @@ fun ScheduleEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            MainButton(danger = true, onClick = {
                 confirmDelete = false
                 if (ManyChange.applyOrSay(ctx) { Schedules.delete(it, schedule.id) }) onClose()
-            }) { Text(stringResource(R.string.sched_delete), color = MaterialTheme.colorScheme.error) }
+            }) { Text(stringResource(R.string.sched_delete)) }
         },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

@@ -90,6 +90,7 @@ open class YtmSessionStore(val slot: String) {
         YtmWeb.reset(slot)
         YtmRenewal.forget(slot)
         turn.next { prefs(ctx).edit().clear().apply() }
+        PlainFallback.signedOut(ctx, fileName, "ytm")
         clearCookies()
     }
 

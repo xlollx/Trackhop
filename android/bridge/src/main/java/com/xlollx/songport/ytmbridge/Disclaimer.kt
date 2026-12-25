@@ -27,12 +27,11 @@ object Disclaimer {
     /** Runs [onAccepted] at once if [version] (or a later one) was accepted, otherwise after the user accepts; cancelling finishes the activity. */
     fun require(activity: Activity, version: Int = 1, onAccepted: () -> Unit) {
         if (accepted(activity, version)) { onAccepted(); return }
-        AlertDialog.Builder(activity)
+        SheetLook.show(AlertDialog.Builder(activity)
             .setTitle(R.string.bridge_disclaimer_title)
             .setMessage(R.string.bridge_disclaimer_body)
             .setCancelable(false)
             .setPositiveButton(R.string.bridge_disclaimer_accept) { _, _ -> accept(activity); onAccepted() }
-            .setNegativeButton(android.R.string.cancel) { _, _ -> activity.setResult(Activity.RESULT_CANCELED); activity.finish() }
-            .show()
+            .setNegativeButton(android.R.string.cancel) { _, _ -> activity.setResult(Activity.RESULT_CANCELED); activity.finish() })
     }
 }

@@ -299,11 +299,11 @@ internal fun ServiceChooserDialog(
         else FamilyRow(f, role, ::taken, explained(f), showCategory, accountsOf(f), word, opensRoutes(f)) { open(f) }
     }
 
-    if (truckRadio) androidx.compose.material3.AlertDialog(
+    if (truckRadio) SheetDialog(
         onDismissRequest = { truckRadio = false },
         title = { Text(stringResource(R.string.chooser_truck_radio)) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) { TruckRadioSection() } },
-        confirmButton = { TextButton(onClick = { truckRadio = false }) { Text(stringResource(R.string.ok)) } },
+        text = { TruckRadioSection() },
+        confirmButton = { MainButton(onClick = { truckRadio = false }) { Text(stringResource(R.string.ok)) } },
     )
     // A page over the screen. Back goes up a step at once; a dismissal from outside only once it is sure it was not the Home gesture.
     Dialog(onDismissRequest = rememberStayingDismiss(onDismiss), properties = DialogProperties(usePlatformDefaultWidth = false)) {

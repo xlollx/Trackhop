@@ -33,10 +33,10 @@ class QobuzBridgeLikedTest {
 
         override fun installed(ctx: Env) = true
 
-        override fun call(ctx: Env, method: String, arg: String?, extras: Map<String, Any>, slot: String): QobuzBridgeProvider.Answer {
+        override fun call(ctx: Env, method: String, arg: String?, extras: Map<String, Any>, slot: String): BridgePlugin.Answer {
             calls += Call(method, arg, extras)
             val m = answers[method]?.invoke(arg, extras) ?: mapOf("error" to "unknown method $method")
-            return object : QobuzBridgeProvider.Answer {
+            return object : BridgePlugin.Answer {
                 override fun has(key: String) = key in m
                 override fun string(key: String) = m[key] as? String
                 override fun int(key: String) = m[key] as? Int

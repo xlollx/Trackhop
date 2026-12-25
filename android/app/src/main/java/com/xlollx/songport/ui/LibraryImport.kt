@@ -254,8 +254,8 @@ fun LibraryImportHost(snackbar: SnackbarHostState, onSendTo: (id: String, name: 
     val state by LibraryImport.state.collectAsState()
     when (val s = state) {
         is LibraryImport.State.Reading -> ReadingDialog(s)
-        is LibraryImport.State.Adding -> FitDialog(
-            onDismissRequest = {},
+        is LibraryImport.State.Adding -> SheetDialog(
+            onDismissRequest = {}, closable = false,
             confirmButton = {},
             title = { Text(stringResource(R.string.library_adding)) },
             text = { LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp)) },
@@ -290,10 +290,10 @@ private fun ReadingDialog(s: LibraryImport.State.Reading) {
     // Hidden, not stopped: the reading goes on and the playlists show when it ends.
     var hidden by rememberSaveable(s.name) { mutableStateOf(false) }
     if (hidden) return
-    FitDialog(
+    SheetDialog(
         onDismissRequest = { hidden = true },
-        confirmButton = { TextButton(onClick = { hidden = true }) { Text(stringResource(R.string.library_hide)) } },
-        dismissButton = { TextButton(onClick = { LibraryImport.stop() }) { Text(stringResource(android.R.string.cancel)) } },
+        confirmButton = { MainButton(onClick = { hidden = true }) { Text(stringResource(R.string.library_hide)) } },
+        dismissButton = { QuietButton(onClick = { LibraryImport.stop() }) { Text(stringResource(android.R.string.cancel)) } },
         title = { Text(stringResource(if (s.library) R.string.library_reading else R.string.file_reading)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
