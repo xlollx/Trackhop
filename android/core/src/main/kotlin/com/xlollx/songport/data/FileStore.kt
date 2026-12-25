@@ -370,7 +370,9 @@ data class StoreData(
     val ownFiles: Map<String, Set<String>> = emptyMap(),
     /** The syncs that said, once, that they leave the user's own files out, by job id. */
     val ownFilesTold: Set<String> = emptySet(),
-    /** Only in the file, never here: the removals of the syncs it holds as adding only, for a version before 2.6.0 ([com.xlollx.songport.sync.OwnFiles.forOlder]). */
+    /** Only in the file, never here: the removals of the syncs it holds as adding only, for a version before 2.6.0 ([com.xlollx.songport.sync.OwnFiles.forOlder]). Not written while there are none. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
     /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
     val serverKeys: Int = 0,
