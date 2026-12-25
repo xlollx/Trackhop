@@ -82,6 +82,7 @@ internal object NwayStatus {
             CardStatus.NOT_FOUND -> r?.unmatchedTracks?.size ?: 0
             // Matches to double-check, as a card counts them (SyncFilter's "to fix" counts them too).
             CardStatus.TO_CHECK -> r?.reviewTracks?.size ?: 0
+            CardStatus.ADDS_WAIT -> r?.addsWaiting ?: 0
             else -> 0
         }
         // Counted as the card counts them: the structured list, else the names (older or plain reports).

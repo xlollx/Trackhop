@@ -7,12 +7,14 @@ import http.client, json, os, queue, random, re, signal, socket, subprocess, sys
 PROGRAM, FILES, OUT = sys.argv[1:4]
 HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True)
 wrong = []
-FAKE = 18080
+with socket.socket() as free: free.bind(("127.0.0.1", 0)); FAKE = free.getsockname()[1]
 fake = subprocess.Popen([sys.executable, HERE + "/tidal-finto.py", str(FAKE), OUT + "/tidal.log"])
 # Services and tools a store does not carry: none of their names may be on a page of that edition.
 # "YouTube Music (Google API)" is the official connector's own name, on Play too.
 NOT_IN_STORE = ["YouTube Music (web)", "Amazon Music", "SoundCloud", "Qobuz", "Anghami", "Gaana", "LiveOne", "Audiomack", "Tunefind", "NetEase", "QQ Music", "JioSaavn",
                 "TikTok", "Vivaticket", "TicketOne", "Yandex", "Bridge", "unofficial", "(web)", "cookies", "plugin", "Ko-fi", "github.com/sponsors"]
+
+NAMES = {n for d in ("app/src/main/res/values", "app/src/full/res/values", "yandex/src/texts/values") for f in os.listdir(HERE + "/../../android/" + d) if f.endswith(".xml") for n in re.findall(r'<(?:string|plurals)[^>]* name="([^"]+)"', open(HERE + "/../../android/" + d + "/" + f).read())}
 
 
 class Window:
@@ -191,6 +193,9 @@ def every_page(w, name, most=400):
         if status >= 500 or status == 404 and path in ("/", "/connectors", "/playlists", "/tools", "/settings"): wrong.append("%s: %s answered %d %s" % (name, path, status, re.sub(rb"<[^>]+>|\s+", b" ", body)[:160]))
         if "html" not in kind: continue
         texts[path] = body.decode("utf-8", "replace")
+        # The name of a text in place of the text: its file is not packed with the app.
+        bare = set(re.findall(r"\b[a-z]+(?:_[a-z0-9]+)+\b", plain(texts[path]))) & NAMES
+        if bare: wrong.append("%s: %s shows the name of a text: %s" % (name, path, ", ".join(sorted(bare))))
         for h in re.findall(r'href="(/[^"#]*)', texts[path]):
             h = h.replace("&amp;", "&")
             if h not in seen and h not in todo: todo.append(h)

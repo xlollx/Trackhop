@@ -17,6 +17,7 @@ import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.ui.NEW_SYNC_CLASSIC_TAG
 import com.xlollx.songport.ui.NEW_SYNC_MULTI_TAG
+import com.xlollx.songport.ui.EDITOR_CLASSIC_TAG
 import com.xlollx.songport.ui.EDITOR_MULTI_TAG
 import com.xlollx.songport.ui.NWAY_ADD_TAG
 import com.xlollx.songport.ui.NWAY_CHANGE_TAG
@@ -25,7 +26,6 @@ import com.xlollx.songport.ui.NWAY_EXACT_OK_TAG
 import com.xlollx.songport.ui.NWAY_KEEP_EQUAL_TAG
 import com.xlollx.songport.ui.NWAY_REMOVE_TAG
 import com.xlollx.songport.ui.NWAY_START_TAG
-import com.xlollx.songport.ui.NWAY_TO_CLASSIC_TAG
 import com.xlollx.songport.ui.NWAY_WARNING_TAG
 import com.xlollx.songport.ui.nwayModeTag
 import com.xlollx.songport.ui.nwayInSyncTag
@@ -89,8 +89,8 @@ class MultiSyncEditorFlowTest : FlowTest() {
         waitText(s(R.string.editor_source))
         tapTag(EDITOR_MULTI_TAG)
         waitText(s(R.string.nway_editor_new))
-        // And back, from the foot of the multi sync's.
-        tapTag(NWAY_TO_CLASSIC_TAG)
+        // And back, from the same place.
+        tapTag(EDITOR_CLASSIC_TAG)
         waitText(s(R.string.editor_title_new))
         back()
 
@@ -318,7 +318,7 @@ class MultiSyncEditorFlowTest : FlowTest() {
         edit()
         waitText(s(R.string.nway_starts_here))
         waitText(way("deezer", R.string.nway_way_keep))
-        assertFalse("a classic sync instead: for a new one only", tagged(NWAY_TO_CLASSIC_TAG))
+        assertFalse("the switch to the other kind: for a new one only", tagged(EDITOR_CLASSIC_TAG) || tagged(EDITOR_MULTI_TAG))
         assertFalse("nothing to warn about", tagged(NWAY_WARNING_TAG))
 
         // Saved as it is: nothing changes, and the sheet says so.

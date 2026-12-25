@@ -314,7 +314,7 @@ class MultiSyncWebTest {
         assertTrue(home.contains("Mix</b> <span class=\"muted\">· multi sync</span>"))
         assertTrue(home, home.contains("2 equal playlists, 1 that receives") && home.contains("⇄") && home.contains("→"))
         // Added on the playlists only: fb got 11, fc 10, fa fc's one song back = 22; the 11 into the group's own list are not counted.
-        assertTrue(home, home.contains(">+22 added<") && home.contains(">−0 removed<") && home.contains(">0 not found<") && home.contains(">11 songs<"))
+        assertTrue(home, home.contains(">+11 songs added on 3 services<") && home.contains(">0 removed<") && home.contains(">0 not found<") && home.contains(">11 songs<"))
         assertTrue(home.contains("href=\"/multi/${g.id}/added\"") && home.contains("action=\"/multi/${g.id}/run\"") && home.contains(">Sync now<") && home.contains(">Open<"))
         // A member's own page leads to the group's.
         assertEquals("/multi/${g.id}", get("/syncs/${members()[1].down.id}").location())
@@ -324,7 +324,7 @@ class MultiSyncWebTest {
         val g = createFromForm()
         val page = get("/multi/${g.id}").body()
         assertTrue(page, page.contains("<h3>Update each other <span class=\"badge\">2</span> <span class=\"muted\">· 11 songs</span></h3>") && page.contains("<h3>Only receive"))
-        assertTrue(page, page.contains("<b>Mix</b><br>\n<span class=\"muted\">FB · exact copy · 11 songs") && page.contains("<b>cmix</b>"))
+        assertTrue(page, page.contains("<b>FB</b> <span class=\"muted\">· exact copy</span><br><span class=\"nway-state\">") && page.contains("· 11 songs</span>") && page.contains("<b>FC</b><br><span class=\"muted\">cmix</span>"))
         assertTrue(page.contains("If you change something in this playlist?") && page.contains("It reaches all the others") && page.contains("It stays only here") && page.contains("It goes back like the others"))
         assertTrue(page.contains(">+ Add a playlist<") && page.contains(">Change playlist<") && page.contains(">Remove from this sync<"))
         assertFalse("no word of the classic sync", Regex("(?i)\\b(source|targets?)\\b").containsMatchIn(page.substringAfter("<main").substringBefore("</main>").replace(Regex("<[^>]*>"), "")))
@@ -432,7 +432,7 @@ class MultiSyncWebTest {
         repeat(2) {
             run()
             assertEquals("nothing is held on its count any more", 0, env.store.report(env.store.job(up)!!.lastReportId!!)!!.heldBack)
-            for (page in pages()) assertTrue("run $it: $page", page.contains("<a href=\"$to\"><b>To confirm</b>") && page.contains("so these may be songs that it hides"))
+            for (page in pages()) assertTrue("run $it: $page", page.contains("href=\"$to\"") && page.contains(">To confirm<") && page.contains("so these may be songs that it hides"))
         }
         assertEquals("still everywhere", (1..11).toList(), fc.titles("cmix"))
         val list = get(to).body()
@@ -465,7 +465,7 @@ class MultiSyncWebTest {
         way("exact"); assertTrue(unconfirmed())
         way("exact"); assertTrue(unconfirmed())
         val to = "/syncs/$down/removals"
-        for (page in listOf(get("/").body(), get("/multi/${g.id}").body())) assertTrue(page, page.contains("<a href=\"$to\"><b>To confirm</b>") && page.contains("stay here until you say they may go"))
+        for (page in listOf(get("/").body(), get("/multi/${g.id}").body())) assertTrue(page, page.contains("href=\"$to\"") && page.contains(">To confirm<") && page.contains("stay here until you say they may go"))
         assertEquals(to, get("/multi/${g.id}/way?member=${enc(down)}&way=exact").location())
         // A run holds them, and the card gives its reason, with the way to the songs.
         post("/multi/${g.id}/run", ""); waitRun(g.id)
@@ -771,8 +771,48 @@ class MultiSyncWebTest {
         assertTrue(removed, removed.contains("removed from all 2"))
         assertTrue(removed.contains("<li>FB: Band — Song 2</li>") && removed.contains("<li>FC: Band — Song 2</li>"))
         // The card's tile counts the targets' playlists: one song from each, not the group's own list.
-        assertTrue(get("/").body().contains(">−2 removed<"))
+        assertTrue(get("/").body().contains(">−1 song removed from 2 services<"))
+        // Its page: the last run on top, what it did on each service, and the songs behind it.
+        val page = get("/multi/${g.id}").body()
+        assertTrue(page, page.contains("· −1 song removed from 2 services</a>") && !page.contains("Needs you"))
+        val fcDown = members().first { it.playlist.provider == "fc" }.down.id
+        val last = "/multi/${g.id}/last?member=${enc(fcDown)}"
+        assertTrue(page, page.contains("href=\"$last\" title=\"What the last sync did here\">−1 song removed</a>") && page.contains(">Up to date</a>"))
+        val here = get(last).body()
+        assertTrue(here, here.substringBefore("The runs before it").let { it.contains("<li>Band – Song 2</li>") && !it.contains("Song 3") })
+        assertTrue("the first run opens the same way", here.substringAfter("The runs before it").let { it.contains("+10 songs added</summary>") && it.contains("<li>Band – Song 3</li>") })
+        val runs = Regex("href=\"(/multi/${g.id}/runs/[^\"]+)\"").findAll(page.substringAfter("Last runs")).map { it.groupValues[1] }.toList()
+        assertEquals(2, runs.size)
+        assertTrue(get(runs[0]).body().let { it.contains("Song 2</b>") && it.contains("removed from all 2") })
+        assertTrue(get(runs[1]).body().contains("+11 songs added on 3 services"))
+        assertEquals(404, get("/multi/${g.id}/runs/none").statusCode())
+        // The API says the same, and leads to the songs.
+        val o = api("GET", "multi/${g.id}").obj()
+        val whole = o["lastResult"]!!.jsonObject
+        assertEquals("2 1 2 0", listOf("removed", "songsRemoved", "servicesRemoved", "songsAdded").joinToString(" ") { whole[it]!!.jsonPrimitive.content })
+        val mine = o["targets"]!!.jsonArray.map { it.jsonObject }.single { it["syncId"]!!.jsonPrimitive.content == fcDown }["lastResult"]!!.jsonObject
+        assertEquals("0 1 true", listOf("added", "removed", "ok").joinToString(" ") { mine[it]!!.jsonPrimitive.content })
+        assertEquals("Song 2", api("GET", "runs/${mine["runId"]!!.jsonPrimitive.content}").obj()["removedTracks"]!!.jsonArray.single().jsonObject["title"]!!.jsonPrimitive.content)
         assertTrue(get("/multi/${g.id}/added").body().contains("Nothing added at the last run."))
+    }
+
+    /** What a run left for the person is above the playlists, each with its button, whatever the run's reason is. */
+    @Test fun whatNeedsThePersonIsOnTopOfThePage() {
+        val g = createFromForm()
+        fun last(service: String, up: Boolean = false, change: (com.xlollx.songport.model.SyncReport) -> com.xlollx.songport.model.SyncReport): String {
+            val j = members().first { it.playlist.provider == service }.let { if (up) it.up!! else it.down }
+            env.store.updateReport(j.lastReportId!!, change)
+            return j.id
+        }
+        val fa = last("fa", up = true) { it.copy(heldWhy = listOf("Not removed: 2. A reason made up here.")) }
+        val fb = last("fb") { it.copy(unmatched = listOf("Band – Song 9"), unmatchedTracks = listOf(fb.song(9))) }
+        last("fc") { it.copy(error = "FC is on fire", ignored = 3) }
+        val page = get("/multi/${g.id}").body()
+        val needs = page.substringAfter("Needs you</h3>").substringBefore("</section>")
+        assertTrue(needs, needs.contains("Not removed: 2. A reason made up here.") && needs.contains("href=\"/syncs/$fa/removals\">Preview<"))
+        assertTrue(needs, needs.contains("1 song not found") && needs.contains("href=\"/syncs/$fb/review/") && needs.contains(">Review<"))
+        assertTrue(needs, needs.contains("FC is on fire") && needs.contains("3 songs kept out by an earlier choice"))
+        assertTrue("above the playlists", page.indexOf("Needs you") < page.indexOf("Update each other"))
     }
 
     @Test fun theSchedulerRunsAGroupAsOneBatchNeverItsSyncsAlone() = kotlinx.coroutines.runBlocking<Unit> {
@@ -1069,7 +1109,7 @@ class MultiSyncWebTest {
         assertEquals(2, shown["targets"]!!.jsonArray.size)
         assertTrue(cli("multi").second.contains("no source left"))
         val page = get("/multi/${g.id}").body()
-        assertTrue(page, page.contains("with no playlist to start from") && page.contains(">Starts here<") && page.contains("<b>Mix</b>") && page.contains("<b>cmix</b>"))
+        assertTrue(page, page.contains("with no playlist to start from") && page.contains(">Starts here<") && page.contains("<b>Mix</b>") && page.contains(">cmix</span>"))
         assertFalse(page, page.contains(">+ Add a playlist<") || page.contains(">Remove from this sync<"))
         // Mended from its page.
         assertTrue(post("/multi/${g.id}/source", "member=${enc(twoWay.down.id)}").location().contains("?ok="))
@@ -1123,5 +1163,135 @@ class MultiSyncWebTest {
         assertEquals(1, env.store.data.groups.size)
         assertEquals("/?ok=Mix deleted. Its playlists stay as they are.", post("/multi/${g.id}/delete", "").location())
         assertNull(env.store.data.groups.firstOrNull())
+    }
+
+    // ---- the two kinds of a new sync: one form, both ways (2.6.0)
+
+    /** A form as a browser shows it: its fields with what they hold, to fill in, and its buttons to press. */
+    private inner class Shown(val html: String) {
+        private val form = Regex("<form method=\"(?:post|get)\" action=\"/(?:multi|syncs|syncs/new)\">.*?</form>", RegexOption.DOT_MATCHES_ALL).find(html)?.value ?: throw AssertionError("no form: $html")
+        private fun attr(tag: String, name: String) = Regex(" $name=\"([^\"]*)\"").find(tag)?.groupValues?.get(1)?.replace("&amp;", "&")?.replace("&quot;", "\"")?.replace("&#39;", "'")
+        val fields: MutableList<Pair<String, String>> = Regex("<input[^>]*>|<select.*?</select>", RegexOption.DOT_MATCHES_ALL).findAll(form).mapNotNull { m ->
+            val tag = m.value; val name = attr(tag.substringBefore('>') + ">", "name") ?: return@mapNotNull null
+            if (tag.startsWith("<select")) {
+                val options = Regex("<option[^>]*>").findAll(tag).map { it.value }.toList()
+                return@mapNotNull (options.firstOrNull { " selected" in it } ?: options.firstOrNull())?.let { name to attr(it, "value").orEmpty() }
+            }
+            val ticks = Regex(" type=\"(checkbox|radio)\"").containsMatchIn(tag)
+            if (ticks && " checked" !in tag) null else name to (attr(tag, "value") ?: if (ticks) "on" else "")
+        }.toMutableList()
+        operator fun get(name: String) = fields.firstOrNull { it.first == name }?.second
+        fun all(name: String) = fields.filter { it.first == name }.map { it.second }
+        fun set(name: String, value: String): Shown { val i = fields.indexOfFirst { it.first == name }; if (i < 0) fields += name to value else fields[i] = name to value; return this }
+        fun tick(service: String): Shown { fields += "target" to service; return this }
+        private fun body(more: List<Pair<String, String>> = emptyList()) = (fields + more).joinToString("&") { enc(it.first) + "=" + enc(it.second) }
+        /** The switch's button called [text]: the page it leads to. */
+        fun to(text: String): Shown = Shown(press(text))
+        fun press(text: String): String {
+            val b = Regex("<button formaction=\"([^\"]*)\" formmethod=\"get\" formnovalidate name=\"from\" value=\"([^\"]*)\">(?:<span[^>]*>.</span> )?$text</button>").find(form) ?: throw AssertionError("no button $text: $form")
+            return this@MultiSyncWebTest.get(b.groupValues[1] + "?" + body(listOf("from" to b.groupValues[2]))).also { assertEquals(it.body(), 200, it.statusCode()) }.body()
+        }
+        fun send(to: String) = post(to, body())
+    }
+    private val classic = "Classic sync"; private val multi = "Multi sync"; private val one = "Copy from one"; private val equal = "Keep them equal"
+
+    @Test fun whatWasTypedGoesFromClassicToMultiAndBack() {
+        fa.lists["other"] = mutableListOf(fa.song(2))
+        val start = Shown(get("/syncs/new?src=fa&dst=fc").body())
+        // Enter in a field creates, as before: the form's first button is not the switch.
+        assertTrue(start.html, Regex("<form method=\"post\" action=\"/syncs\"><button class=\"sr\"").containsMatchIn(start.html))
+        start.set("srcPlaylist", "other").set("dstPlaylist", "cmix").set("name", "Trip \"&\" back").set("every", "360").set("changes", "mirror")
+        val m = start.to(multi)
+        assertTrue(m.html, m.html.contains("<b class=\"on\" aria-current=\"true\">Multi sync</b>") && m.html.contains("Copy from one</b>"))
+        assertEquals(listOf("fa", "other", "Trip \"&\" back", "360"), listOf(m["src"], m["srcPlaylist"], m["name"], m["every"]))
+        assertEquals(listOf("fc"), m.all("target"))
+        assertEquals("cmix", m["pl.fc"])
+
+        // One more that receives, then back: the first is the destination, the rest waits, and so does what only classic has.
+        val c = m.tick("fd").set("pl.fd", "dmix").to(classic)
+        assertEquals(listOf("fa", "other", "fc", "cmix", "Trip \"&\" back", "360", "mirror"), listOf("src", "srcPlaylist", "dst", "dstPlaylist", "name", "every", "changes").map { c[it] })
+        // Another destination: it takes the first one's place, and the other is still ticked.
+        val again = c.set("dst", "fb").set("dstPlaylist", "").to(multi)
+        assertEquals(listOf("fb", "fd"), again.all("target"))
+        assertEquals("dmix", again["pl.fd"])
+
+        // Among equals the source is one of them, first; and back it is the source again.
+        val e = again.to(equal)
+        assertEquals("equal", e["kind"])
+        assertEquals(listOf("fa", "fb", "fd"), e.all("target"))
+        assertEquals("other", e["pl.fa"])
+        assertEquals("two_way", e["way.fb"])
+        val back = e.to(classic)
+        assertEquals(listOf("fa", "other", "fb"), listOf(back["src"], back["srcPlaylist"], back["dst"]))
+        // The switch goes back to the kind of multi sync it was.
+        assertEquals(listOf("fa", "fb", "fd"), back.to(multi).all("target"))
+        val o = back.to(multi).to(one)
+        assertEquals("fa" to listOf("fb", "fd"), o["src"] to o.all("target"))
+        assertEquals("keep", o["way.fb"])
+
+        // Made from there, with nothing chosen twice.
+        val made = o.send("/multi").location()
+        assertTrue(made, made.contains("?ok="))
+        waitRun(group().id)
+        assertEquals("Trip \"&\" back", group().name)
+        assertEquals(setOf("fa", "fb", "fd"), ways().keys)
+        assertEquals(360, Timing.interval(members().first().down))
+    }
+
+    @Test fun aClassicSyncIsMadeAfterGoingThereAndBack() {
+        val c = Shown(get("/syncs/new?src=fa&dst=fc").body()).set("dstPlaylist", "cmix").to(multi).tick("fd").to(classic)
+        assertTrue(c.send("/syncs").location().contains("ok="))
+        val j = env.store.data.jobs.single()
+        assertEquals("fa:mix>fc:cmix", "${j.source.provider}:${j.source.playlistId}>${j.target.provider}:${j.target.playlistId}")
+        assertTrue(env.store.data.groups.isEmpty())
+    }
+
+    @Test fun servicesNobodyChoseAreNotTakenForAChoice() {
+        // The first step only shows the first of each list: the multi sync still asks where it starts.
+        val first = Shown(get("/syncs/new").body())
+        val page = first.set("src", "fd").set("dst", "fb").press(multi)
+        assertTrue(page, page.contains("class=\"nway-pick\"") && !page.contains("<form method=\"post\" action=\"/multi\""))
+        // Straight back: as it was.
+        fun link(html: String, text: String) = Regex("<a href=\"([^\"]*)\">(?:<span[^>]*>.</span> )?$text</a>").find(html)!!.groupValues[1].replace("&amp;", "&")
+        val back = Shown(get(link(page, classic)).body())
+        assertEquals("fd" to "fb", back["src"] to back["dst"])
+        assertTrue("still the first step", back.html.contains("<button>Next</button>"))
+        // A start chosen there is the source; the destination is asked for.
+        val pick = Regex("class=\"nway-pick\" href=\"([^\"]*src=fa)\"").find(page)!!.groupValues[1].replace("&amp;", "&")
+        val m = Shown(get(pick).body())
+        assertEquals(emptyList<String>(), m.all("target"))
+        assertTrue(m.to(classic).let { it["src"] == "fa" && it.html.contains("<button>Next</button>") })
+        assertTrue(m.tick("fc").to(classic).let { it["src"] == "fa" && it["dst"] == "fc" && it.html.contains("<button>Create</button>") })
+        // From that list to the other choice, too.
+        assertTrue(get(link(page, equal)).body().contains("Update each other"))
+    }
+
+    @Test fun aRefusedMultiSyncComesBackAsItWasSent() {
+        val f = Shown(get("/multi/new?src=fa").body()).set("name", "Mine").set("srcPlaylist", "mix")
+        val res = f.send("/multi").location()
+        assertTrue(res, res.contains("err=Choose at least one playlist") || res.contains("err="))
+        val again = Shown(get(f.send("/multi").headers().firstValue("Location").get()).body())
+        assertEquals(listOf("fa", "mix", "Mine"), listOf(again["src"], again["srcPlaylist"], again["name"]))
+    }
+
+    /** The places of the two ends, without a page: a destination that is no multi sync's, a start nobody writes to, a pasted link. */
+    @Test fun whatHasNoPlaceOnTheOtherSideComesBack() {
+        val writable = setOf("fa", "fb", "fc")
+        fun form(vararg f: Pair<String, String>) = NewSyncForm(f.toList())
+        fun NewSyncForm.goes(from: String, vararg more: Pair<String, String>) = NewSyncForm(fields.filter { f -> more.none { it.first == f.first } } + more + ("from" to from))
+        val kinds = NewSyncForm.Kind.entries
+        // File as the destination: nothing is ticked for it, and it is there again.
+        val file = form("src" to "fa", "srcPlaylist" to "mix", "dst" to "csv", "dstPlaylist" to "x").goes("classic").arrived(kinds[1], writable)
+        assertEquals(emptyList<String>(), file.targets)
+        assertEquals("csv" to "x", file.goes("one").arrived(kinds[0], writable).let { it["dst"] to it["dstPlaylist"] })
+        assertEquals("fb", file.goes("one", "target" to "fb").arrived(kinds[0], writable)["dst"])
+        // Someone else's start stays the start among equals, and is not one of them.
+        val chart = form("src" to "chart", "srcPlaylist" to "top", "target" to "fb", "pl.fb" to "l").goes("one-equal").arrived(kinds[2], writable)
+        assertEquals(listOf("fb"), chart.targets)
+        assertEquals("chart" to "fb", chart.goes("equal").arrived(kinds[0], writable).let { it["src"] to it["dst"] })
+        // A link belongs to its source: gone only if another one was chosen meanwhile.
+        val link = form("src" to "chart", "srcLink" to "https://music.invalid/1", "dst" to "fb").goes("classic").arrived(kinds[1], writable)
+        assertEquals("https://music.invalid/1", link.goes("one").arrived(kinds[0], writable)["srcLink"])
+        assertEquals("", link.goes("one", "src" to "fa").arrived(kinds[0], writable)["srcLink"])
     }
 }

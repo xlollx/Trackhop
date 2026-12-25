@@ -844,12 +844,17 @@ how many songs, and how to pass one on.
 
 **Create and sync** makes it and runs it a first time. A multi sync is one card on the home page,
 with a plain line (*From Spotify to 2 playlists*, *3 playlists always equal*, *2 equal playlists, 1
-that receives*), its services' logos with → or ⇄ between them, what its last run added and removed
-(each opens the list, one row per song: *removed from 2: Deezer, TIDAL* or *removed from all 3*,
+that receives*), its services' logos with → or ⇄ between them, what its last run added and removed,
+each song counted once (*1 song added on 6 services*; it opens the list, one row per song: *removed from 2: Deezer, TIDAL* or *removed from all 3*,
 and the name each service used), the songs not found, its schedule, last run and state, **Sync now**
 and **Open**.
 
-Its page (**Open**) has the same choice at the top and lists its playlists by what happens to them.
+Its page (**Open**) starts with what it is, its last run in songs, when it runs next and **Sync now**.
+*Needs you* comes next, only when something does: removals on hold with the reason, songs not found
+or to check, a service that failed, each with its button. Then the same choice, and the playlists by
+what happens to them: each says how it stands and what the last run added and removed there, and
+opens *What the last sync did here*, the songs of that run and of the four before it. The last five
+runs are under them, each opening its songs. The names come from the run history kept on this server.
 Under **More** a playlist has its question, **Change playlist** and **Remove from this sync** (the
 playlist stays as it is). **+ Add a playlist** shows first the services that can be kept equal, then
 those that only receive. Changing the choice or an answer first says what the next sync does because
@@ -1429,7 +1434,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/multi` | The multi syncs: each with its `source` (the playlist it starts from, or the first of those kept equal), its `targets` (the others: `syncId`, `service`, `playlist`, `count` after the last run, and `way`, what happens when you change something in it: `two_way`, it reaches all the others; `keep`, it stays only there; `exact`, it goes back like the others; while it runs, `phase`: `waiting`, `now`, `done`, `failed`), its timing, `running`, `paused` (that run, held by a pause; its schedule is `enabled`), and `lastResult` added up (the targets' playlists only). `copyOnly`: the playlist it starts from is only read, never written. |
+| `GET /api/v1/multi` | The multi syncs: each with its `source` (the playlist it starts from, or the first of those kept equal), its `targets` (the others: `syncId`, `service`, `playlist`, `count` after the last run, and `way`, what happens when you change something in it: `two_way`, it reaches all the others; `keep`, it stays only there; `exact`, it goes back like the others; while it runs, `phase`: `waiting`, `now`, `done`, `failed`), its timing, `running`, `paused` (that run, held by a pause; its schedule is `enabled`), and `lastResult` added up (the targets' playlists only; `songsAdded` on `servicesAdded` services and `songsRemoved` from `servicesRemoved` count each song once). Each playlist has its own `lastResult`: `added`, `removed`, `notFound`, `rejected`, `notAdded`, `keptOut` (songs you ignored before), `heldRemovals`, `ok`, `error` and `runId`, whose songs are in `GET /api/v1/runs/{run}`. `copyOnly`: the playlist it starts from is only read, never written. |
 | `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?, "confirm"?}`. With every `way` `two_way` the playlists are kept equal; with none the others copy from the source, which is only read, so it may be someone else's playlist. `two_way` on a playlist that cannot be kept equal (not yours, a service that never removes…), or with such a source, is a 400 with the reason. With `"confirm": true` the songs that only a playlist made an exact copy has may be removed; without it they are kept, and that target says `"unconfirmed": true`. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
 | `GET /api/v1/multi/{multi}` | One multi sync, as in the list. |
 | `DELETE /api/v1/multi/{multi}` | Delete a multi sync and its syncs; every playlist stays as it is. |

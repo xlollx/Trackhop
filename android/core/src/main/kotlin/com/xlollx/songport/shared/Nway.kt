@@ -80,6 +80,20 @@ object Nway {
     }
 
     /**
+     * The sync of [m] with something for the person to say yes to, whose preview settles it; null for none. An exact copy
+     * nobody agreed to, removals held back, songs [inDoubt], and any other reason its last run gave ([SyncReport.heldWhy]):
+     * whatever the reason is, but songs that were in doubt and are settled since do not come back with the run's words.
+     */
+    fun waitsAt(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): SyncJob? {
+        fun last(j: SyncJob?) = j?.let { d.reports.firstOrNull { r -> r.id == it.lastReportId } }
+        if (m.toConfirm || (last(m.down)?.heldBack ?: 0) > 0) return m.down
+        val up = m.up
+        if (up != null && ((last(up)?.heldBack ?: 0) > 0 || inDoubt(d, m, now) > 0)) return up
+        val settled = up?.let { FileStore.pairState(d, it) }?.hidden?.songs?.isNotEmpty() == true
+        return listOfNotNull(up, m.down).firstOrNull { last(it)?.heldWhy?.isNotEmpty() == true }?.takeIf { !settled }
+    }
+
+    /**
      * How many songs the playlist of the exact copy [job] counts, where its service [listed] fewer and does not name the others: some may be
      * its own. No run can take that copy for confirmed ([SyncJob.unconfirmedExact]), so where the preview has no song to list, the user says it there.
      * Null where every song is listed, or the count is not known.

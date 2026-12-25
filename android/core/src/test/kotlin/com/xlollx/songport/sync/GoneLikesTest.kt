@@ -212,8 +212,8 @@ class GoneLikesTest {
 
     @Test fun aLikedListShorterThanItsCountRemovesNothing() = runBlocking {
         pair()
-        // Y sends 7 of the 8 liked songs it counts: song 8 looks unliked.
-        y.shortReads += 7
+        // Y sends 7 of the 8 liked songs it counts, and 7 again when it is read once more: song 8 looks unliked.
+        y.shortReads += listOf(7, 7)
         val ba = run("ba")
         assertEquals(0, ba.removed)
         assertTrue(ba.notes.toString(), ba.notes.any { it == "note_two_way_listed_short(my,7,8)" })
