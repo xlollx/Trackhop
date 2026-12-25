@@ -49,7 +49,8 @@ abstract class FramesFlowTest : FlowTest() {
         n.config[SemanticsActions.OnClick].action!!.invoke()
     }
 
-    protected val pressBack: () -> Unit = { main().onBackPressedDispatcher.onBackPressed() }
+    /** Back, pressed on the main thread. Asked for on the test's own, where the activity on screen is looked up. */
+    protected val pressBack: () -> Unit get() { val a = main(); return { a.onBackPressedDispatcher.onBackPressed() } }
 
     /**
      * The second and a half after [act] (run on the main thread): [to], a piece only the page that comes has, and
@@ -87,17 +88,22 @@ abstract class FramesFlowTest : FlowTest() {
                 val had = start.filter(to).map { it.id }.toSet()
                 val hadFrom = start.filter(from).map { it.id }.toSet()
                 val t0 = System.nanoTime()
+                val main = Handler(android.os.Looper.getMainLooper())
+                fun look() {
+                    val all = nodes(root, false)
+                    val here = all.filter(to).map { it.id }.filter { it !in had }
+                    val leaving = all.filter(from).map { it.id }
+                    ids += here
+                    again += leaving.filter { it !in hadFrom }
+                    most = maxOf(most, here.size)
+                    if (here.isNotEmpty() && leaving.isNotEmpty()) both++
+                    if (here.isNotEmpty() && firstMs < 0) firstMs = (System.nanoTime() - t0) / 1_000_000
+                    if (here.isEmpty() && firstMs >= 0) gone++
+                }
                 val each = object : Choreographer.FrameCallback {
                     override fun doFrame(now: Long) {
-                        val all = nodes(root, false)
-                        val here = all.filter(to).map { it.id }.filter { it !in had }
-                        val leaving = all.filter(from).map { it.id }
-                        ids += here
-                        again += leaving.filter { it !in hadFrom }
-                        most = maxOf(most, here.size)
-                        if (here.isNotEmpty() && leaving.isNotEmpty()) both++
-                        if (here.isNotEmpty() && firstMs < 0) firstMs = (System.nanoTime() - t0) / 1_000_000
-                        if (here.isEmpty() && firstMs >= 0) gone++
+                        // Once this frame is drawn, before anything else runs: a slow frame can be the only one that has both pages.
+                        main.postAtFrontOfQueue { look() }
                         if (System.nanoTime() - t0 < 1_500_000_000L) Choreographer.getInstance().postFrameCallback(this) else done = true
                     }
                 }

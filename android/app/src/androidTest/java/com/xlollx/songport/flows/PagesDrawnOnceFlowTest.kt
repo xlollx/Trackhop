@@ -135,7 +135,9 @@ class PagesDrawnOnceFlowTest : FramesFlowTest() {
         launch(tabIntent(MainActivity.TAB_SETTINGS))
         waitListed(s(R.string.settings_log))
         Thread.sleep(500)
-        val log: (SemanticsNode) -> Boolean = { n -> n.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(s(R.string.nav_back)) == true }
+        // A full page's own arrow: the tabs have none.
+        val arrow = s(R.string.nav_back)
+        val log: (SemanticsNode) -> Boolean = { n -> n.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(arrow) == true }
         move("Settings > Log", tapOn(saying(s(R.string.settings_log))), log)
         waitListed(s(R.string.review_open))
         Thread.sleep(500)
@@ -199,15 +201,16 @@ class PagesDrawnOnceFlowTest : FramesFlowTest() {
             instr.runOnMainSync { Choreographer.getInstance().postFrameCallback { Choreographer.getInstance().postFrameCallback { then(); done = true } } }
             waitFor("two frames") { done }
         }
+        val back = pressBack
         instr.runOnMainSync { at.value = "c" }
-        soon { pressBack() }
+        soon(back)
         waitFor("Back in the middle of the fade") { backs.isNotEmpty() }
         assertEquals("the page that comes hears it", listOf("c"), backs)
         Thread.sleep(500)
         backs.clear()
         instr.runOnMainSync { at.value = "a" }
         soon { at.value = "c" }
-        soon { pressBack() }
+        soon(back)
         waitFor("Back, the page that was going is back") { backs.isNotEmpty() }
         assertEquals("c", backs.single())
     }
