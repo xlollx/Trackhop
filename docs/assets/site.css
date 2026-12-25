@@ -12,7 +12,10 @@
   --accent-ink: #ffffff;
   --link: #8f2036;
   --yes: #2a6b47;
-  --hero-bg: #17181b;
+  /* The band at the top (.hero), a white sleeve in light and a dark one in dark: its text, its quieter text, the colour
+     its fills and edges are a veil of, the chosen tab, the strength of its shadows. */
+  --hero-bg: #f8f9fa; --hero-ink: #15171b; --hero-ink-2: #454a52; --hero-veil: 21, 23, 27;
+  --hero-tab: #17181b; --hero-tab-ink: #f8f9fa; --hero-shade: .22;
   /* The brand beam (the icon's background, scripts/store_graphics.sh) now lives in the icon and the
      turntable only; the Hopback tool's hero still draws it. */
   --beam-angle: 12deg;
@@ -39,7 +42,8 @@
     --accent-ink: #16171a;
     --link: #f0a0ad;
     --yes: #8cc7a5;
-    --hero-bg: #101113;
+    --hero-bg: #101113; --hero-ink: #f2f3f5; --hero-ink-2: #b6bac2; --hero-veil: 255, 255, 255;
+    --hero-tab: #eceef1; --hero-tab-ink: #15171b; --hero-shade: .4;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .2);
     color-scheme: dark;
   }
@@ -47,7 +51,9 @@
 :root[data-theme="dark"] {
   --bg: #16171a; --surface: #1e2024; --surface-2: #272a30; --line: #353840;
   --ink: #e8eaed; --ink-2: #c3c7cd; --ink-3: #959aa3;
-  --accent: #e8788b; --accent-ink: #16171a; --link: #f0a0ad; --yes: #8cc7a5; --hero-bg: #101113;
+  --accent: #e8788b; --accent-ink: #16171a; --link: #f0a0ad; --yes: #8cc7a5;
+  --hero-bg: #101113; --hero-ink: #f2f3f5; --hero-ink-2: #b6bac2; --hero-veil: 255, 255, 255;
+  --hero-tab: #eceef1; --hero-tab-ink: #15171b; --hero-shade: .4;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .2); color-scheme: dark;
 }
 
@@ -179,32 +185,32 @@ body.drawer-open { overflow: hidden; }
 /* Landing page */
 .home { padding: 0; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-.hero { background: var(--hero-bg); color: #f2f3f5; border-bottom: 1px solid var(--line); }
+.hero { background: var(--hero-bg); color: var(--hero-ink); border-bottom: 1px solid var(--line); }
 .hero .wrap { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
 .hero h1 { font-size: clamp(36px, 7vw, 56px); line-height: 1.08; font-weight: 600; margin: 0 0 16px; letter-spacing: -.02em; text-wrap: balance; }
 .hero p.lead { font-size: clamp(17px, 2.4vw, 20px); line-height: 1.5; margin: 0 0 8px; }
-.hero p.sub { margin: 0 0 24px; color: #b6bac2; }
+.hero p.sub { margin: 0 0 24px; color: var(--hero-ink-2); }
 /* The rename notice may land on the bright part of the beam on a phone: a dark panel keeps it readable anywhere. */
-.hero .renamed { display: block; width: fit-content; max-width: 52ch; margin: 0 0 22px; padding: 10px 14px; font-size: 14px; line-height: 1.45; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r-ctl); }
+.hero .renamed { display: block; width: fit-content; max-width: 52ch; margin: 0 0 22px; padding: 10px 14px; font-size: 14px; line-height: 1.45; background: rgba(var(--hero-veil), .06); border: 1px solid rgba(var(--hero-veil), .14); border-radius: var(--r-ctl); }
 /* The icon's glass tile: white at 18 % with a faint lighter inner edge, corners at 0.24 of the side, the mark at 0.8. */
-.hero .tile { width: 72px; height: 72px; border-radius: 17px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); display: grid; place-items: center; margin-bottom: 16px; }
+.hero .tile { width: 72px; height: 72px; border-radius: 17px; background: rgba(var(--hero-veil), .12); box-shadow: inset 0 0 0 1px rgba(var(--hero-veil), .2); display: grid; place-items: center; margin-bottom: 16px; }
 .hero .tile img { width: 58px; height: 58px; display: block; }
-.hero .deck { display: block; width: min(260px, 62vw); height: auto; margin: 0 0 24px; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .45)); }
+.hero .deck { display: block; width: min(260px, 62vw); height: auto; margin: 0 0 24px; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, calc(var(--hero-shade) + .05))); }
 .get { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .get img { height: 58px; width: auto; display: block; }
 .get .apk {
   display: inline-flex; align-items: center; height: 44px; padding: 0 16px; margin-left: 4px;
-  border: 1px solid rgba(255,255,255,.4); border-radius: var(--r-ctl); color: #fff; text-decoration: none; font-weight: 500;
+  border: 1px solid rgba(var(--hero-veil), .4); border-radius: var(--r-ctl); color: rgb(var(--hero-veil)); text-decoration: none; font-weight: 500;
   transition: background-color .15s var(--ease), border-color .15s var(--ease);
 }
-.get .apk:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.65); }
+.get .apk:hover { background: rgba(var(--hero-veil), .1); border-color: rgba(var(--hero-veil), .65); }
 .get .apk.plugin { border-style: dashed; }
-.playnote { margin-top: 16px; font-size: .95rem; color: #b6bac2; }
+.playnote { margin-top: 16px; font-size: .95rem; color: var(--hero-ink-2); }
 .get.also { margin-top: 12px; }
 .playnote a { color: inherit; text-decoration: underline; }
 .phone {
   justify-self: center; width: 250px; padding: 10px; border-radius: 34px;
-  background: #0b0c0e; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 16px 40px rgba(0,0,0,.4);
+  background: #0b0c0e; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 16px 40px rgba(0, 0, 0, var(--hero-shade));
 }
 .phone img { display: block; width: 100%; border-radius: 24px; }
 
@@ -275,30 +281,30 @@ a.card.link .go { margin-top: 12px; color: var(--link); font-weight: 500; font-s
 .vt-scroll table { margin-top: 8px; }
 .vt-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; background: var(--surface-2); color: var(--ink-2); }
 .vt-pill.ok { background: #dcefe3; color: #1d5a3a; }
-.trust { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 4px 12px; border-radius: 8px; font-size: .9rem; font-weight: 500; text-decoration: none; background: rgba(255,255,255,.08); color: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
-.trust:hover { background: rgba(255,255,255,.14); }
+.trust { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 4px 12px; border-radius: 8px; font-size: .9rem; font-weight: 500; text-decoration: none; background: rgba(var(--hero-veil), .08); color: inherit; box-shadow: inset 0 0 0 1px rgba(var(--hero-veil), .16); }
+.trust:hover { background: rgba(var(--hero-veil), .14); }
 .proof { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .proof .trust { margin-top: 0; }
-.downloads { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 4px 12px; border-radius: 8px; font-size: .9rem; font-weight: 500; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); cursor: help; }
+.downloads { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 4px 12px; border-radius: 8px; font-size: .9rem; font-weight: 500; background: rgba(var(--hero-veil), .08); box-shadow: inset 0 0 0 1px rgba(var(--hero-veil), .16); cursor: help; }
 .downloads[hidden] { display: none; }
 .downloads span { font-variant-numeric: tabular-nums; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vt-pill.ok { background: #1f3a2b; color: #9fd6b5; } }
 :root[data-theme="dark"] .vt-pill.ok { background: #1f3a2b; color: #9fd6b5; }
 
 /* Install: one tab per platform (phone, computer, server); without JavaScript every panel shows. */
-.platforms { display: none; gap: 4px; padding: 4px; margin-top: 24px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); width: fit-content; }
+.platforms { display: none; gap: 4px; padding: 4px; margin-top: 24px; border-radius: 12px; background: rgba(var(--hero-veil), .06); border: 1px solid rgba(var(--hero-veil), .14); width: fit-content; }
 .platforms.on { display: flex; }
-.platforms button { font: inherit; font-size: .95rem; font-weight: 500; color: #b6bac2; background: none; border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
-.platforms button:hover { color: #fff; }
-.platforms button[aria-selected="true"] { background: #eceef1; color: #15171b; }
-.platforms button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.platforms button { font: inherit; font-size: .95rem; font-weight: 500; color: var(--hero-ink-2); background: none; border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+.platforms button:hover { color: rgb(var(--hero-veil)); }
+.platforms button[aria-selected="true"] { background: var(--hero-tab); color: var(--hero-tab-ink); }
+.platforms button:focus-visible { outline: 2px solid rgb(var(--hero-veil)); outline-offset: 2px; }
 .panel { margin-top: 14px; }
-.panel .more { margin-top: 12px; font-size: .92rem; color: #b6bac2; }
+.panel .more { margin-top: 12px; font-size: .92rem; color: var(--hero-ink-2); }
 .panel .more a { color: inherit; text-decoration: underline; }
-.iphone-note { margin: 12px 0 0; font-size: .92rem; line-height: 1.45; color: #b6bac2; max-width: 52ch; }
-.iphone-note strong { color: #f2f3f5; font-weight: 500; }
+.iphone-note { margin: 12px 0 0; font-size: .92rem; line-height: 1.45; color: var(--hero-ink-2); max-width: 52ch; }
+.iphone-note strong { color: var(--hero-ink); font-weight: 500; }
 .iphone-note a { color: inherit; text-decoration: underline; }
-.iphone-note.first { margin: 0; padding: 12px 14px; font-size: 1rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r-ctl); }
+.iphone-note.first { margin: 0; padding: 12px 14px; font-size: 1rem; background: rgba(var(--hero-veil), .06); border: 1px solid rgba(var(--hero-veil), .14); border-radius: var(--r-ctl); }
 
 /* Menu language: only the pages in the chosen language (English pages one tap away). */
 .drawer-head select.lang { margin-left: 12px; margin-right: 10px; flex: 0 1 auto; min-width: 0; font: inherit; font-size: 14px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
@@ -340,9 +346,9 @@ ul.press .press-kind.article { background: #3a3d44; }
 
 /* Under the Play and AppGallery badges: those builds need the Bridge for the web connectors. */
 .get .store-bridge { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px;
-  border: 1px solid rgba(255,255,255,.14); border-radius: var(--r-ctl); background: rgba(255,255,255,.05);
+  border: 1px solid rgba(var(--hero-veil), .14); border-radius: var(--r-ctl); background: rgba(var(--hero-veil), .05);
   color: inherit; text-decoration: none; font-size: .82rem; line-height: 1.35; opacity: .95; }
-.get .store-bridge:hover { background: rgba(255,255,255,.12); }
+.get .store-bridge:hover { background: rgba(var(--hero-veil), .12); }
 .get .store-bridge img { height: 26px; width: 26px; border-radius: 6px; flex: none; }
 .get .store-bridge span { flex: 1; }
 .get .store-bridge .arrow { flex: none; font-size: 1.2rem; opacity: .7; }
@@ -453,9 +459,12 @@ ul.press .press-kind.article { background: #3a3d44; }
 /* A vinyl in the background, very faint: concentric grooves around an off-centre point, a soft two-lobed
    sheen and a printed centre label (an SVG). The record turns with the scroll while its light stays put,
    as on a turntable. It fades out well before the text. */
-:root { --groove: rgba(21, 23, 27, .05); --sheen: rgba(255, 255, 255, .55); --label-img: url("vinyl-label-light.svg"); --disc: rgba(120, 126, 136, .1); --hole-bg: var(--bg); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; } }
-:root[data-theme="dark"] { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; }
+:root { --groove: rgba(21, 23, 27, .05); --sheen: rgba(255, 255, 255, .55); --label-img: url("vinyl-label-light.svg"); --disc: rgba(120, 126, 136, .1); --hole-bg: var(--bg);
+  /* The hero's record. In light a black one, whole, its size --rec and its label's --lab (below); in dark, on the dark
+     band, only its grooves show, open in the middle and fading out: --rec-in, --rec-from, --rec-to, --rec-end. */
+  --rec-groove: rgba(255, 255, 255, .09); --rec-sheen: rgba(255, 255, 255, .2); --rec-disc: #17181b; --rec-hole: #17181b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; --rec-groove: rgba(255, 255, 255, .055); --rec-sheen: rgba(255, 255, 255, .06); --rec-disc: transparent; --rec-hole: var(--hero-bg); --rec-in: 109.5px; --rec-from: 110px; --rec-to: 300px; --rec-end: 560px; --lab-dark: 220px; } }
+:root[data-theme="dark"] { --groove: rgba(255, 255, 255, .035); --sheen: rgba(255, 255, 255, .05); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; --rec-groove: rgba(255, 255, 255, .055); --rec-sheen: rgba(255, 255, 255, .06); --rec-disc: transparent; --rec-hole: var(--hero-bg); --rec-in: 109.5px; --rec-from: 110px; --rec-to: 300px; --rec-end: 560px; --lab-dark: 220px; }
 body { position: relative; }
 body::before, body::after, .hero::before, .hero::after {
   content: ""; position: absolute; z-index: 0; pointer-events: none; --cx: 88%; --cy: 220px;
@@ -482,10 +491,25 @@ body::after, .hero::after {
 }
 /* On pages without the hero the record stays fixed behind the page and turns as you scroll. */
 body::before, body::after { position: fixed; z-index: -1; }
-.hero { position: relative; overflow: hidden; --groove: rgba(255, 255, 255, .055); --sheen: rgba(255, 255, 255, .06); --label-img: url("vinyl-label-dark.svg"); --disc: transparent; --hole-bg: var(--hero-bg); }
+.hero { position: relative; overflow: hidden; --rec: 230px; --lab: var(--lab-dark, 170px);
+  --groove: var(--rec-groove); --sheen: var(--rec-sheen); --label-img: url("vinyl-label-dark.svg"); --disc: var(--rec-disc); --hole-bg: var(--rec-hole); }
+.hero::before {
+  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0 var(--rec-in, 0px), #000 var(--rec-from, 0px) var(--rec-to, var(--rec)), transparent var(--rec-end, calc(var(--rec) + .7px)));
+  mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 0 var(--rec-in, 0px), #000 var(--rec-from, 0px) var(--rec-to, var(--rec)), transparent var(--rec-end, calc(var(--rec) + .7px)));
+}
+.hero::after {
+  left: calc(var(--cx) - var(--lab) / 2); top: calc(var(--cy) - var(--lab) / 2); width: var(--lab); height: var(--lab);
+  background:
+    var(--label-img) center / calc(var(--lab) * 10 / 11) calc(var(--lab) * 10 / 11) no-repeat,
+    radial-gradient(circle, transparent 0 calc(var(--lab) / 2 - 6px), var(--groove) calc(var(--lab) / 2 - 6px) calc(var(--lab) / 2 - 5px), transparent calc(var(--lab) / 2 - 5px)),
+    linear-gradient(var(--disc), var(--disc)) var(--hole-bg);
+}
 .hero::before, .hero::after { --cx: 92%; --cy: 25%; }
 .hero .wrap { position: relative; z-index: 1; }
 @media (max-width: 860px) { body::before, body::after, .hero::before, .hero::after { --cx: 100%; --cy: 120px; } }
+/* On a phone the black record is small enough to end above the headline, which starts under the turntable. */
+@media (max-width: 860px) { .hero { --rec: 116px; --lab: var(--lab-dark, 108px); } }
+@media (max-width: 374px) { .hero { --rec: 90px; --lab: var(--lab-dark, 86px); } }
 /* 320 px wide phones: the two columns of badges share the width there is. */
 @media (max-width: 359px) { .panel[data-panel] .get.cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .panel .get.cols img { max-width: 100%; } .platforms { flex-wrap: wrap; } }
 /* Long commands wrap instead of being cut at the edge. */
@@ -525,11 +549,11 @@ body::before, body::after { position: fixed; z-index: -1; }
 /* The pages reached from a link someone sent (_layouts/shared.html): a short dark band with the record, then a column. */
 .shared::before, .shared::after { display: none; }
 .shared .wrap { max-width: 672px; }
-.shared .hero { margin-bottom: 16px; }
+.shared .hero { margin-bottom: 16px; --rec: 116px; --lab: var(--lab-dark, 108px); }
 .shared .hero::before, .shared .hero::after { --cy: 50%; }
 .shared .hero .wrap { display: block; padding-top: 28px; padding-bottom: 28px; }
 .shared .hero .wrap > * { max-width: calc(100% - 104px); }
-.shared .hero .kicker { margin: 0 0 6px; font-size: 13px; color: #b6bac2; }
+.shared .hero .kicker { margin: 0 0 6px; font-size: 13px; color: var(--hero-ink-2); }
 .shared .hero h1 { margin: 0; font-size: clamp(26px, 7vw, 34px); line-height: 1.15; overflow-wrap: anywhere; }
 .shared .hero p.sub { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
 .shared .hero p.sub:empty { display: none; }
