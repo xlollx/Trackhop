@@ -5989,4 +5989,7 @@
     <string name="whats_new_25_kept_title">Bezpieczniej, gdy playlisty mają być takie same</string>
     <string name="whats_new_25_kept_body">Gdy twój serwer albo serwis, który potrafi to powiedzieć, nie ma już utworu, Trackhop nie usuwa go z twoich innych playlist: synchronizacja o tym informuje, a ty decydujesz w jej podglądzie. Zmianę zrobioną tuż po synchronizacji widzi następna. Do tego wiele poprawek: blokada aplikacji pyta ponownie po pięciu minutach nieobecności, a nieudane logowanie mówi, co zrobić.</string>
     <string name="note_gone_from_service">Nie usunięto: %1$d. Tych utworów nie ma już w %2$s albo nie da się tego sprawdzić, więc być może nie zostały usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
+    <string name="adds_waiting">Czeka: %1$d</string>
+    <string name="note_adds_wait_listing">Na razie nie dodano ponownie: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc mogą one nadal być na playliście. Jeśli 6 godzin po pierwszym zauważeniu nadal ich nie będzie, doda je następna synchronizacja.</string>
+    <string name="note_adds_wait_uncounted">Na razie nie dodano ponownie: %1$d. Były na playliście, a %2$s tym razem ich nie podaje, więc może ich brakować tylko w odpowiedzi. Jeśli 6 godzin po pierwszym zauważeniu nadal ich nie będzie, doda je następna synchronizacja.</string>
 </resources>

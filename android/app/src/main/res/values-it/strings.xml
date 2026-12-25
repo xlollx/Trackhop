@@ -5640,4 +5640,7 @@
     <string name="whats_new_25_kept_title">Più sicurezza quando tieni uguali le playlist</string>
     <string name="whats_new_25_kept_body">Quando il tuo server, o un servizio che sa dirlo, non ha più un brano, Trackhop non lo toglie più dalle altre playlist: la sync lo dice, e decidi tu nella sua anteprima. Una modifica fatta subito dopo una sync viene vista dalla successiva. E tante correzioni: il blocco dell\'app chiede di nuovo dopo cinque minuti di assenza, e un accesso che non riesce dice che cosa fare.</string>
     <string name="note_gone_from_service">Non tolti: %1$d. %2$s non ha più questi brani, o non sa dire se li ha, quindi forse non li hai tolti tu. Restano nelle altre playlist. Per toglierli anche da lì, apri l\'anteprima e conferma.</string>
+    <string name="adds_waiting">%1$d in attesa</string>
+    <string name="note_adds_wait_listing">Non riaggiunti per ora: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere ancora nella playlist. Se mancano ancora 6 ore dopo la prima volta, la sync successiva li aggiunge.</string>
+    <string name="note_adds_wait_uncounted">Non riaggiunti per ora: %1$d. Erano nella playlist e questa volta %2$s non li ha elencati, quindi potrebbero mancare solo dalla sua risposta. Se mancano ancora 6 ore dopo la prima volta, la sync successiva li aggiunge.</string>
 </resources>

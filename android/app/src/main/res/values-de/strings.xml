@@ -5637,4 +5637,7 @@
     <string name="whats_new_25_kept_title">Mehr Sicherheit, wenn Playlists gleich bleiben</string>
     <string name="whats_new_25_kept_body">Hat dein eigener Server oder ein Dienst, der es sagen kann, einen Titel nicht mehr, entfernt Trackhop ihn nicht mehr aus deinen anderen Playlists: Der Sync sagt es, und du entscheidest in der Vorschau. Eine Änderung direkt nach einem Sync sieht der nächste. Dazu viele Korrekturen: Die App-Sperre fragt nach fünf Minuten Abwesenheit erneut, und eine fehlgeschlagene Anmeldung sagt, was zu tun ist.</string>
     <string name="note_gone_from_service">Nicht entfernt: %1$d. %2$s hat diese Songs nicht mehr oder kann nicht sagen, ob sie noch da sind; vielleicht hast du sie also nicht selbst entfernt. Sie bleiben in deinen anderen Playlists. Um sie auch dort zu entfernen, öffne die Vorschau und bestätige.</string>
+    <string name="adds_waiting">%1$d warten</string>
+    <string name="note_adds_wait_listing">Vorerst nicht erneut hinzugefügt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese sind also vielleicht noch in der Playlist. Fehlen sie 6 Stunden, nachdem das zum ersten Mal auffiel, immer noch, fügt die nächste Synchronisierung sie hinzu.</string>
+    <string name="note_adds_wait_uncounted">Vorerst nicht erneut hinzugefügt: %1$d. Sie waren in der Playlist und %2$s hat sie diesmal nicht aufgelistet; sie fehlen also vielleicht nur in der Antwort. Fehlen sie 6 Stunden, nachdem das zum ersten Mal auffiel, immer noch, fügt die nächste Synchronisierung sie hinzu.</string>
 </resources>

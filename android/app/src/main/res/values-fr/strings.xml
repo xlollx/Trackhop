@@ -5646,4 +5646,7 @@
     <string name="whats_new_25_kept_title">Plus sûr quand tes playlists restent identiques</string>
     <string name="whats_new_25_kept_body">Quand ton serveur, ou un service qui sait le dire, n\'a plus un titre, Trackhop ne le retire plus de tes autres playlists : la sync le dit, et tu décides dans son aperçu. Une modification faite juste après une sync est vue par la suivante. Et beaucoup de corrections : le verrouillage de l\'app redemande après cinq minutes d\'absence, et une connexion qui échoue dit quoi faire.</string>
     <string name="note_gone_from_service">Non retirés : %1$d. %2$s n\'a plus ces titres, ou ne peut pas dire s\'il les a, donc ce n\'est peut-être pas toi qui les as retirés. Ils restent dans tes autres playlists. Pour les retirer là aussi, ouvre l\'aperçu et confirme.</string>
+    <string name="adds_waiting">%1$d en attente</string>
+    <string name="note_adds_wait_listing">Non rajoutés pour l\'instant : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci sont peut-être encore dans la playlist. S\'ils manquent encore 6 heures après la première fois, la synchro suivante les ajoute.</string>
+    <string name="note_adds_wait_uncounted">Non rajoutés pour l\'instant : %1$d. Ils étaient dans la playlist et %2$s ne les a pas listés cette fois : ils manquent peut-être seulement dans sa réponse. S\'ils manquent encore 6 heures après la première fois, la synchro suivante les ajoute.</string>
 </resources>

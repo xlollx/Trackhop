@@ -301,6 +301,7 @@ object Notifications {
         val parts = ArrayList<Pair<Int, List<Int>>>()
         if (r.added > 0 || r.removed > 0) parts += R.string.result_added_removed to listOf(r.added, r.removed)
         if (r.notAdded.isNotEmpty()) parts += R.string.result_not_added to listOf(r.notAdded.size)
+        if (r.addsWaiting > 0) parts += R.string.adds_waiting to listOf(r.addsWaiting)
         if (r.unmatched.isNotEmpty()) parts += R.string.result_unmatched to listOf(r.unmatched.size)
         // Found, and refused by the target when added: never among the not found (the server's history says them so too).
         if (r.refusedTracks.isNotEmpty()) parts += R.string.result_refused to listOf(r.refusedTracks.size)
