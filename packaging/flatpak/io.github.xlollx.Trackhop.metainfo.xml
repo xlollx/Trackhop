@@ -95,6 +95,9 @@
   </requires>
 
   <releases>
+    <release version="2.5.0" date="2026-12-25">
+      <url type="details">https://github.com/xlollx/Trackhop/releases/tag/server-v2.5.0</url>
+    </release>
     <release version="2.4.5" date="2026-12-19">
       <url type="details">https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.5</url>
     </release>
