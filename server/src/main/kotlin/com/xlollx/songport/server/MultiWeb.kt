@@ -742,7 +742,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
 <p class="actions"><a class="button secondary" href="$back/change?member=${q(m.down.id)}">${h(env.text("nway_change_playlist"))}</a> <a class="button danger" href="$back/remove?member=${q(m.down.id)}">${h(env.text("nway_remove_target"))}</a></p></details>""")
         return b.append("</div>").toString()
     }
-    fun block(title: String, list: List<Nway.Member>, more: String = "", edge: Boolean = false, count: Boolean = false) = """<section class="card nway-block${if (edge) " edge" else ""}"><h3>${h(env.text(title))}${if (count) """ <span class="badge">${list.size}</span>""" else ""}$more</h3>${list.joinToString("") { row(it) }}"""
+    fun block(title: String, list: List<Nway.Member>, more: String = "", edge: Boolean = false, count: Boolean = false) = """<section class="card nway-block out${if (edge) " edge" else ""}"><h3>${h(env.text(title))}${if (count) """ <span class="badge">${list.size}</span>""" else ""}$more</h3>${list.joinToString("") { row(it) }}"""
     val add = if (busy || src == null) "" else """<p class="actions"><a class="button" href="$back/add">+ ${h(env.text("nway_add"))}</a></p>"""
     // The songs of the sync as the last run read them, as the app's page says them.
     val size = lastMultiRun(members)?.sourceCount?.takeIf { it > 0 }?.let { """ <span class="muted">· $it songs</span>""" } ?: ""
@@ -845,7 +845,7 @@ private fun Web.needs(group: SharedGroup, members: List<Nway.Member>, run: NwayR
             },
         )
     }
-    return if (lines.isEmpty()) "" else """<section class="card nway-block nway-needs"><h3>${h(env.text("nway_needs_you"))}</h3>${lines.joinToString("")}</section>"""
+    return if (lines.isEmpty()) "" else """<section class="card nway-block out nway-needs"><h3>${h(env.text("nway_needs_you"))}</h3>${lines.joinToString("")}</section>"""
 }
 
 /** What one run did on one playlist, as lists of songs: added, removed, not found, refused, to add next time, and removals on hold with why. */

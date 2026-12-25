@@ -37,12 +37,13 @@ class PhoneLookTest {
             val body = f.get(at).body()
             assertTrue("$at: no room for the phone's edges", "viewport-fit=cover" in body)
             val bar = tabs(body)
+            val bared = PhoneLook.hasBar(at.substringBefore('?').trim('/'))
+            assertEquals("$at: the bar", bared, bar.isNotEmpty())
             if (at.substringBefore('?') in places) {
                 assertEquals(at, places, Regex("href=\"([^\"]+)\"").findAll(bar).map { it.groupValues[1] }.toList())
                 assertEquals("$at: the current place", at.substringBefore('?'), Regex("href=\"([^\"]+)\" class=\"on\" aria-current=\"page\"").findAll(bar).single().groupValues[1])
                 assertFalse("$at: a place has no Back", "class=\"back" in body)
             } else {
-                assertEquals("$at: the bar is for the five places", "", bar)
                 assertTrue("$at: no way back", "class=\"back" in body)
             }
         }
@@ -61,12 +62,19 @@ class PhoneLookTest {
         val shared = PhoneLook.rows("settings", Html.Account("Someone", true))
         assertTrue("/users" in shared && "/account" in shared)
         assertFalse("/users" in PhoneLook.rows("settings", Html.Account("Someone", false)))
-        // New radio sync and New Shazam sync are chosen from New sync.
-        assertTrue(f.get("/syncs/new").body().substringAfter("chips ph").substringBefore("</p>").let { "/syncs/radio" in it && "/syncs/shazam" in it })
+        // Every kind of new sync is in the sheet that "New sync" opens.
+        val sheet = home.substringAfter("id=\"new-sync\"").substringBefore("</div></div>")
+        for (href in listOf("/syncs/new", "/multi/new", "/syncs/radio", "/syncs/shazam")) assertTrue(href, "href=\"$href\"" in sheet)
+    }
+
+    /** As in the app: the bar stays inside Tools and Discover, and leaves the screen to a sync, a form, a review. */
+    @Test fun theBarStaysWhereTheAppKeepsIt() {
+        for (path in listOf("", "connectors", "discover", "tools", "settings", "tools/rules/new", "tools/timemachine", "tools/hopback", "tofix", "playlists/news", "tools/matches")) assertTrue(path, PhoneLook.hasBar(path))
+        for (path in listOf("syncs/x", "syncs/new", "multi/new", "multi/x", "syncs/x/review/y", "syncs/x/matches", "log", "notifications", "settings/schedules", "tools/backup", "tools/stats", "tools/unplayable", "playlists", "files/x", "no-such-page")) assertFalse(path, PhoneLook.hasBar(path))
     }
 
     @Test fun eachPageKnowsItsPlace() {
-        for ((path, place) in mapOf("" to "/", "syncs/x/review/y" to "/", "multi/new" to "/", "notifications" to "/", "tofix" to "/", "playlists/csv" to "/connectors", "files/try" to "/connectors",
+        for ((path, place) in mapOf("" to "/", "syncs/x/review/y" to "/", "multi/new" to "/", "notifications" to "/", "tofix" to "/tools", "playlists/csv" to "/connectors", "files/try" to "/connectors",
             "tools/backup" to "/tools", "tools/hopback" to "/discover", "tools/concerts/x" to "/discover", "settings/plugins" to "/settings", "log" to "/settings", "users" to "/settings", "account" to "/settings")) {
             assertEquals(path, place, PhoneLook.placeOf(path))
         }
@@ -132,13 +140,13 @@ class PhoneLookTest {
     }
 
     /** What is wrong with the page in the window, in words; [width]: the screen's, since a page that is too wide widens its own window. */
-    private fun remarks(width: Int, side: Boolean) = """(()=>{const W=$width,H=innerHeight,out=[],tab=document.body.classList.contains('tab'),t=document.querySelector('.tabs');
+    private fun remarks(width: Int, side: Boolean) = """(()=>{const W=$width,H=innerHeight,out=[],tab=document.body.classList.contains('tab'),bar=tab||document.body.classList.contains('bar'),t=document.querySelector('.tabs');
 if(document.documentElement.scrollWidth>W)out.push('scrolls sideways: '+document.documentElement.scrollWidth);
-if(tab){const r=t.getBoundingClientRect();if(!r.height||r.left<0||r.right>W||r.bottom>H||(${side}?r.width>100:r.top<H-120))out.push('the bar is not in its place: '+[r.left,r.top,r.right,r.bottom]);
+if(bar){const r=t.getBoundingClientRect();if(!r.height||r.left<0||r.right>W||r.bottom>H||(${side}?r.width>100:r.top<H-120))out.push('the bar is not in its place: '+[r.left,r.top,r.right,r.bottom]);
  for(const a of t.querySelectorAll('a')){const b=a.getBoundingClientRect();if(b.width<36||b.height<44)out.push('small in the bar: '+a.textContent+' '+b.width+'x'+b.height)}}
-else{const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length)}
+if(!tab){const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length)}
 if(document.querySelector('.top').getBoundingClientRect().height)out.push('the wide header shows');
-scrollTo(0,document.documentElement.scrollHeight);const over=tab?t:null;
+scrollTo(0,document.documentElement.scrollHeight);const over=bar?t:null;
 if(over&&!$side){const top=over.getBoundingClientRect().top;for(const e of document.querySelectorAll('main button,main a.button:not(.fab),main input:not([type=hidden]),main select')){if(e.closest('details:not([open])')||e.matches('.sr'))continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>top)out.push('under the bar at the end: '+(e.textContent||e.name))}}
 return out})()"""
 

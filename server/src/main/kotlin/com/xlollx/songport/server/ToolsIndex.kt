@@ -190,7 +190,8 @@ private fun Web.toolGroups(): LinkedHashMap<String, MutableList<Tool>> {
  */
 internal fun Web.discoverPage(r: Web.Req) {
     val all = toolGroups().values.flatten()
-    send(r.ex, 200, page("Discover", notice(r) + """<p class="muted">Play with your music and share it.</p>""" + tiles(PhoneLook.DISCOVER.mapNotNull { href -> all.firstOrNull { it.href == href } }), wide = true))
+    val here = PhoneLook.DISCOVER.mapNotNull { href -> all.firstOrNull { it.href == href } }
+    send(r.ex, 200, page("Discover", notice(r) + """<p class="muted">Play with your music and share it.</p>""" + PhoneLook.discover(here) { env.text(it) }, wide = true))
 }
 
 private fun tile(t: Tool) =

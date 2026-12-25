@@ -33,6 +33,9 @@ internal object PhoneLook {
         "list" to "M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z",
         "search" to "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
         "select" to "M22 7h-9v2h9V7zm0 8h-9v2h9v-2zM5.54 11L2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 11zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 19z",
+        "lock" to "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
+        "hub" to "M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 1.5a2.5 2.5 0 0 0-.75 4.88V8.6h1.5V6.38A2.5 2.5 0 0 0 12 1.5zM4 7.5a2.5 2.5 0 1 0 2.02 3.97l2.2.8.5-1.42-2.2-.8A2.5 2.5 0 0 0 4 7.5zm16 0a2.5 2.5 0 0 0-2.52 2.55l-2.2.8.5 1.42 2.2-.8A2.5 2.5 0 1 0 20 7.5zM9.3 14.2l-1.5 2.03a2.5 2.5 0 1 0 1.2.9l1.5-2.04-1.2-.89zm5.4 0-1.2.89 1.5 2.03a2.5 2.5 0 1 0 1.2-.89l-1.5-2.03z",
+        "radio" to "M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.11 0 2-.9 2-2V8c0-1.11-.89-2-2-2H8.3l8.26-3.34L15.88 1 3.24 6.15zM7 20c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-8h-2v-2h-2v2H4V8h16v4z",
         "people" to "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
     )
 
@@ -54,8 +57,10 @@ internal object PhoneLook {
 
     /** The place [path] (no leading slash) belongs to, or null (a page that does not exist). */
     internal fun placeOf(path: String): String? = when (path.substringBefore('/')) {
-        "", "syncs", "multi", "notifications", "tofix" -> "/"
-        "connectors", "playlists", "files" -> "/connectors"
+        "", "syncs", "multi", "notifications" -> "/"
+        "tofix" -> "/tools"
+        "playlists" -> if (path == "playlists/news") "/tools" else "/connectors"
+        "connectors", "files" -> "/connectors"
         "discover" -> "/discover"
         "tools" -> if (("/" + path.split('/').take(2).joinToString("/")) in DISCOVER) "/discover" else "/tools"
         "settings", "log", "users", "account" -> "/settings"
@@ -68,17 +73,24 @@ internal object PhoneLook {
         val wide = Html.backTo(path)
         return when {
             PLACES.any { it.href == "/$path" } -> null
-            wide == "/tools" && place == "/discover" -> place
+            wide == "/tools" && place == "/discover" || path == "playlists/news" -> place
             wide != null -> null
             else -> place ?: "/"
         }
     }
 
+    /** The tools the app opens over the whole screen, without its bar. */
+    private val WHOLE = setOf("backup", "copies", "stats", "scan", "unplayable", "shared", "transfers")
+
+    /** As in the app, the bar is on the five places and stays on the pages opened inside Tools and Discover; everything else has the screen for itself. */
+    internal fun hasBar(path: String): Boolean = PLACES.any { it.href == "/$path" } ||
+        placeOf(path) in setOf("/tools", "/discover") && path.split('/').getOrNull(1) !in WHOLE
+
     /** What the <body> says of the page: one of the five places ("tab"), a page behind one ("in"), or one with nowhere to go yet ("bare"). */
     fun bodyClass(path: String, showNav: Boolean): String = when {
         !showNav -> "bare"
         PLACES.any { it.href == "/$path" } -> "tab" + if (path == "settings") " about" else if (path.isEmpty() || path == "connectors") " adds" else ""
-        else -> "in"
+        else -> if (hasBar(path)) "in bar" else "in"
     }
 
     private val SWITCH = Regex("""<label class="check"(><input type="checkbox"(?![^>]* (?:form=|value="(?!on")))[^>]*>)""")
@@ -89,13 +101,13 @@ internal object PhoneLook {
      */
     fun switches(body: String): String = if ("class=\"check\"" in body) SWITCH.replace(body) { """<label class="check sw"${it.groupValues[1]}""" } else body
 
-    /** The bar at the bottom of the five places, and only there: an inner page has Back, a form its own buttons, as in the app. The current place a pill with its name, the others their icon, named for a screen reader. */
+    /** The bar at the bottom ([hasBar]). The current place a pill with its name, the others their icon, named for a screen reader. */
     fun tabs(path: String): String {
-        if (PLACES.none { it.href == "/$path" }) return ""
+        if (!hasBar(path)) return ""
         val here = placeOf(path)
         return PLACES.joinToString("", """<nav class="tabs ph" aria-label="Trackhop">""", "</nav>") { p ->
             val on = p.href == here
-            """<a href="${p.href}"${if (on) """ class="on" aria-current="page"""" else ""}>${icon(p.icon)}<span>${p.name}</span></a>"""
+            """<a href="${p.href}"${if (on) """ class="on" aria-current="${if (p.href == "/$path") "page" else "true"}"""" else ""}>${icon(p.icon)}<span>${p.name}</span></a>"""
         }
     }
 
@@ -128,6 +140,36 @@ internal object PhoneLook {
         return """<div class="card rows ph">${rows.joinToString("")}</div>"""
     }
 
+    /** What the app says at the top of its accounts. */
+    fun note(text: String): String = """<div class="note ph">${icon("lock")}<span>${h(text)}</span></div>"""
+
+    /**
+     * "New sync" on a phone: the app's button, which asks which kind in a sheet from the bottom. The sheet is this page's own
+     * (":target", no script): a tap beside it, or Back, closes it. [text] gives the app's words; [radio]: whether this person may have one.
+     */
+    fun newSync(radio: Boolean, text: (String) -> String): String {
+        fun row(href: String, name: String, about: String, icon: String) = """<a href="$href">${icon(icon)}<span><b>${h(name)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span></a>"""
+        return """<a class="button fab ph" href="#new-sync">New sync</a><div class="sheet ph" id="new-sync"><a class="shade" href="#closed" aria-label="Close"></a><div class="over rows" role="dialog" aria-labelledby="new-sync-t"><h2 id="new-sync-t" class="t">New sync</h2>""" +
+            row("/syncs/new", text("new_sync_classic"), text("new_sync_classic_desc"), "list") + row("/multi/new", text("new_sync_multi"), text("new_sync_multi_desc"), "hub") +
+            (if (radio) row("/syncs/radio", "Radio sync", "What a radio plays, as a playlist", "radio") else "") + row("/syncs/shazam", "Shazam sync", "Every song you Shazam, on any service", "search") + "</div></div>"
+    }
+
+    /** The colours of the app's Discover tiles (ui/DiscoverScreen.kt). */
+    private val TINTS = mapOf(
+        "/tools/releases" to "#8E24AA", "/tools/compat" to "#C2185B", "/tools/roast" to "#D84315", "/tools/vanished" to "#607D8B", "/tools/overlap" to "#2E7D32", "/tools/poster" to "#F9A825",
+        "/tools/concerts" to "#AD1457", "/tools/venues" to "#AD1457", "/tools/diary" to "#AD1457", "/tools/setlists" to "#3949AB", "/tools/records" to "#4E342E", "/tools/alerts" to "#00695C",
+        "/tools/myrecords" to "#37474F", "/tools/lifetime" to "#1565C0", "/tools/plex" to "#E5A00D",
+    )
+
+    /** The Discover page: Hopback's card, then the tiles two by two, as the app's tab. */
+    fun discover(tools: List<Tool>, text: (String) -> String): String {
+        val hopback = tools.firstOrNull { it.href == "/tools/hopback" }
+        return (if (hopback == null) "" else """<div class="hop"><h2 class="t">${HopbackMark.svg()}</h2><p><b>${h(text("hopback_subtitle"))}</b></p><p>${h(text("discover_wrapped_desc"))}</p><a class="button" href="${hopback.href}">${h(text("discover_wrapped_button"))}</a></div>""") +
+            tools.filter { it !== hopback }.joinToString("", """<ul class="disc">""", "</ul>") { t ->
+                """<li><a class="card" href="${h(t.href)}"><span class="di" style="--t:${TINTS[t.href] ?: "#6B4BD8"}">${ToolIcons.svg(t.icon)}</span><b>${h(t.name)}</b><small>${h(t.line)}</small></a></li>"""
+            }
+    }
+
     /**
      * While someone types, the bar goes (it would sit on the keyboard, over the field); it comes back a moment after,
      * so a tap on a button under it lands on the button. And "New sync" is round while the list scrolls, as in the app.
@@ -140,9 +182,9 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 
     /** The colours the app has and the pages did not: the bell's disc, the cup's, a switch, the names of a page's parts. */
     private fun tokens(): String {
-        val sec = "sec" to "#0A6ABF|#63B3FF"
+        val secs = arrayOf("sec" to "#0A6ABF|#63B3FF", "sec2" to "#0E7668|#3DD6C3", "sec3" to "#7A3FA8|#C9A0F5", "sec4" to "#B04A0C|#FF9A5C", "good" to "#DDF5E3|#1F4D2E", "good-ink" to "#0F5132|#B9EDC6")
         val cup = arrayOf("cup" to "#FFE2A8|#4A3410", "cup-ink" to "#4A2C00|#FFDF9E")
-        fun t(style: String, vararg t: Pair<String, String>) = LookCss.themed(style, "", linkedMapOf(sec, *cup, *t))
+        fun t(style: String, vararg t: Pair<String, String>) = LookCss.themed(style, "", linkedMapOf(*secs, *cup, *t))
         return t("vinyl", "disc" to "#EDE6D6|#3D2F12", "disc-ink" to "#2A1D05|#F6E2B8", "sw" to "#141416|#E9C27A", "sw-dot" to "#FFFFFF|#0A0A0B", "idle" to "#55524C|#A6A39D", "err-ink" to "#FFFFFF|#690005", "ring" to "#7E7A73|#807D78") +
             t("classic", "disc" to "#DCEBFF|#0B3A75", "disc-ink" to "#001D3D|#D6E8FF", "sw" to "#248A3D|#30D158", "sw-dot" to "#FFFFFF|#FFFFFF", "idle" to "#636366|#AEAEB2", "err-ink" to "#FFFFFF|#000000", "ring" to "#8E8E93|#8E8E93") +
             t("satin", "disc" to "#D7E3F6|#23477F", "disc-ink" to "#0B2350|#D7E3F6", "sw" to "#1F2125|#A9C5F5", "sw-dot" to "#E6E8EB|#1A1C20", "idle" to "#454A52|#AEB3BA", "err-ink" to "#FFFFFF|#601410", "ring" to "#6E747D|#8A9099") +
@@ -161,7 +203,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§{scroll-padding:76px 0 110px}
 §§ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 §§ body.adds{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
-§§ body.bare{padding-bottom:env(safe-area-inset-bottom)}§§ body.in{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+§§ body.bare{padding-bottom:env(safe-area-inset-bottom)}§§ body.in{padding-bottom:calc(16px + env(safe-area-inset-bottom))}§§ body.in.bar{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 §§ body:not(.bare)>.top{display:none}
 §§ body.in>footer,§§ body.tab:not(.about)>footer{display:none}
 §§ main{padding:0 16px 8px}
@@ -171,7 +213,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ body.tab .head h1{flex:1 0 auto;max-width:100%;font-size:var(--ttl-size);line-height:1.18}
 §§ body.bare .head{padding:20px 0 12px}
 §§ body.in .head{gap:4px;min-height:64px;margin:0 -16px 16px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 4px;background:var(--top-tex);color:var(--top-ink)}
-§§ body.in .head h1{font-size:22px;line-height:1.27;font-weight:600;letter-spacing:-.15px}
+§§ body.in .head h1{font-size:22px;line-height:1.27;font-weight:700;letter-spacing:-.25px}
 §§ .back.ph~.back:not(.ph){display:none}
 §§ .back{flex:none;display:block;position:relative;width:48px;height:48px;margin:0;padding:0;overflow:hidden;white-space:nowrap;text-indent:60px;background:none;box-shadow:none;border-radius:50%;color:inherit}
 §§ .back:hover{background:none;color:inherit}
@@ -192,6 +234,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .tabs a:focus-visible,§§ .rb:focus-visible,§§ .back:focus-visible,§§ summary:focus-visible,§§ .rows a:focus-visible,§§ .ib:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 §§.typing .tabs,§§.typing .fab{visibility:hidden}
 §§ .fab{position:fixed;z-index:29;display:flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 16px;border-radius:28px;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+§§ .fab[href="/connectors/add"]{background:var(--disc);color:var(--disc-ink)}
 §§ .fab::before{content:"";flex:none;width:24px;height:24px;background:currentColor;-webkit-mask:$PLUS center/24px no-repeat;mask:$PLUS center/24px no-repeat}
 §§ .pin{position:sticky;z-index:20;bottom:0;display:flex;flex-wrap:nowrap;gap:8px;margin:16px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
 §§ .card .pin,§§ .card.pin{margin-bottom:-16px;border-radius:0 0 var(--card-r) var(--card-r);background:var(--surface)}
@@ -200,10 +243,11 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .pin>.secondary:not(.save){order:-1;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ring)}
 §§ .pin>.save{background:var(--btn-tex);color:var(--accent-ink);box-shadow:var(--btn-sh)}
 §§.typing .pin{position:static}
+§§ .bar .pin{position:static;padding-bottom:10px}
 §§ .link-note{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content}
 §§ .dash{grid-template-columns:minmax(0,1fr)}
 §§ .sel{display:none}§§ #find:not(:target):not(.on){display:none}
-§§ .new-syncs{margin:0}§§ .new-syncs>.secondary{display:none}
+§§ .new-syncs{margin:0}§§ .new-syncs>.button:not(.ph){display:none}
 §§ .hero{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0 0 12px;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible}
 §§ .hero h2,§§ .hero form[action$="/syncs/all"]{display:none}
 §§ .hero .more{display:none}
@@ -214,7 +258,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .hero-link{margin:0;padding:12px 0;color:var(--link)}
 §§ .card.rows{padding:4px 0;margin-bottom:12px}
 §§ .rows a{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 16px;color:var(--ink);text-decoration:none}
-§§ .rows a>.mi{color:var(--ink-3)}
+§§ .rows a>.mi{width:40px;height:40px;padding:10px;border-radius:50%;background:var(--sel-flat);color:var(--sel-ink)}
 §§ .rows a>span{flex:1;min-width:0}§§ .rows b{display:block;font-weight:500;font-size:16px}§§ .rows small{display:block;font-size:13px;color:var(--ink-3)}
 §§ .rows a::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:$CHEVRON center/24px no-repeat;mask:$CHEVRON center/24px no-repeat}
 §§ .chips.ph{display:flex}
@@ -234,14 +278,15 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .row>label.inline+*{flex:1 1 60%}
 §§ .card[id]>div>.row>.actions:last-child{margin-inline-start:auto;justify-content:flex-end}
 §§ h2{font-size:16px;line-height:1.4;margin:24px 0 10px;color:var(--sec);font-weight:600}
+§§ main>h2:nth-of-type(4n+2){color:var(--sec2)}§§ main>h2:nth-of-type(4n+3){color:var(--sec3)}§§ main>h2:nth-of-type(4n){color:var(--sec4)}
 §§ main>h2:not([class])::before,§§ .dash-main>h2:not([class])::before{content:"";display:inline-block;width:4px;height:16px;margin-inline-end:10px;border-radius:2px;background:currentColor;vertical-align:-2px}
 §§ .finder{margin:4px 0 8px}§§ .finder input[type=search]{min-width:min(12em,100%)}
 §§ .card:not(.tool)>p:first-child,§§ .card>form:first-child>p:first-child{margin-top:0}§§ .card>p:last-child{margin-bottom:0}
 §§ .card>.row>div[style="flex:1"]{flex:1 1 60%!important}
-§§ input:not([type]),§§ input[type=text],§§ input[type=password],§§ input[type=url],§§ input[type=search],§§ input[type=number],§§ input[type=email],§§ input[type=date],§§ input[type=month],§§ input[type=time],§§ input[type=datetime-local],§§ select{min-height:48px;max-width:100%;padding:10px 14px;border:1px solid var(--ring);border-radius:var(--field-r);background-color:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+§§ input:not([type]),§§ input[type=text],§§ input[type=password],§§ input[type=url],§§ input[type=search],§§ input[type=number],§§ input[type=email],§§ input[type=date],§§ input[type=month],§§ input[type=time],§§ input[type=datetime-local],§§ select{min-height:48px;max-width:100%;padding:10px 14px;border:1px solid var(--ring);border-radius:min(var(--field-r),8px);background-color:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 §§ .tools-find input[type=search]{padding-inline-start:42px}
 §§ input[type=number]{width:7em}
-§§ textarea,§§ input[type=file]{border:1px solid var(--ring);border-radius:var(--field-r);padding:12px 14px}
+§§ textarea,§§ input[type=file]{border:1px solid var(--ring);border-radius:min(var(--field-r),8px);padding:12px 14px}
 §§ select{-webkit-appearance:none;appearance:none;padding-inline-end:40px;text-overflow:ellipsis;background-image:$DOWN;background-repeat:no-repeat;background-position:right 10px center;background-size:24px}
 §§ input::file-selector-button{margin-inline-end:12px;padding:8px 14px;border:0;border-radius:18px;background:var(--accent-2);color:var(--accent-2-ink);font:inherit;font-weight:600}
 §§ .card>table.lines,§§ .lines tbody,§§ .lines td{display:block}§§ .lines thead{display:none}
@@ -252,7 +297,31 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .card>h2:first-child{margin-top:0}§§ .nway-of>form>button{width:100%}
 §§ .nway-choice{border-color:var(--ring);margin-top:12px}§§ .nway-choice>*+*{border-color:var(--ring)}
 §§ .nway-choice.kind .on{background:var(--accent-2);color:var(--accent-2-ink)}§§ .nway-choice.kind .on::before{content:"✓"}
-§§ .chip{min-height:36px;padding:6px 14px;font-size:14px}
+§§ .about .card>h3{margin-bottom:8px;color:var(--sec)}§§ .about .card>h3::before{content:"";display:inline-block;width:4px;height:16px;margin-inline-end:10px;border-radius:2px;background:currentColor;vertical-align:-2px}
+§§ .hop h2{color:#fff;margin:0 0 6px}§§ .hop .button{background:#fff;color:#2a1d6b;box-shadow:none}§§ .disc .card{margin:0!important;padding:14px!important}
+§§ .card>ul{list-style:none;margin:0;padding:0}§§ .card>ul>li{padding:6px 0;margin:0}
+§§ a.nway-pick::after{content:"";flex:none;width:24px;height:24px;margin-inline-start:auto;background:var(--ink-3);-webkit-mask:$CHEVRON center/24px no-repeat;mask:$CHEVRON center/24px no-repeat}
+§§ .chips{gap:8px}§§ .chip{min-height:36px;padding:6px 14px;font-size:14px;font-weight:500;border-radius:18px}
+§§ .chip:not(.on){background:none;border-color:var(--ring);box-shadow:none}
+§§ .day{position:relative;margin:0 6px 8px 0!important;padding:0!important;min-height:0!important;display:inline-flex!important}
+§§ .day>input[type=checkbox]{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;-webkit-appearance:none;appearance:none;margin:0;border:1px solid var(--ring);border-radius:18px;cursor:pointer}
+§§ .day>input[type=checkbox]:checked{background:var(--accent-2);border-color:transparent;box-shadow:0 0 0 1px var(--ink)}
+§§ .day>input[type=checkbox]:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+§§ .day>span{position:relative;pointer-events:none;padding:7px 14px;font-size:14px;font-weight:500;line-height:20px}
+§§ .adds .card .who .ok{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:12px;background:var(--good);color:var(--good-ink);font-size:13px;font-weight:600}
+§§ .note{display:flex;gap:14px;align-items:center;margin:0 0 12px;padding:14px 16px;border-radius:20px;background:var(--disc);color:var(--disc-ink);font-size:14px;line-height:1.45}
+§§ main>.nway-block.out{margin-top:52px}§§ main>.nway-block.out>h3{position:absolute;top:-34px;left:0;right:0;font-size:16px;font-weight:600;color:var(--sec)}
+§§ main>.nway-block.out>h3::before{content:"";display:inline-block;width:4px;height:16px;margin-inline-end:10px;border-radius:2px;background:currentColor;vertical-align:-2px}§§ main>.nway-needs>h3{color:var(--sec4)}
+§§ .nway-block.edge{box-shadow:var(--card-sh)}§§ form .nway-block.edge{box-shadow:inset 4px 0 0 var(--accent),var(--card-sh)}
+§§ main>.nway-block.out>.nway-row{position:relative;padding:10px 40px 10px 0;border-top:0}§§ .nway-row>.nway-more{margin:0}§§ .nway-row>.nway-more[open]{margin:8px -40px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+§§ .nway-row>.nway-more>summary{position:absolute;top:6px;right:-10px;width:44px;height:44px;padding:0;overflow:hidden;font-size:0;list-style:none;color:var(--ink-2)}§§ .nway-row>.nway-more>summary::-webkit-details-marker{display:none}
+§§ .nway-row>.nway-more>summary::before{content:"⋮";display:block;font-size:24px;line-height:44px;text-align:center}
+§§ .nway-block>.actions>.button[href$="/add"]{width:100%;padding:12px 4px;background:none;color:var(--ink);box-shadow:none;font-size:16px;font-weight:500}
+§§ .card[id^="multi-"]>.actions:last-child>form{flex:1}§§ .in .card[id^="multi-"]>.actions:last-child>form>button:not(.secondary){width:100%}
+§§ .sheet{display:none}§§ .sheet:target{display:block}§§ .shade{position:fixed;z-index:59;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.5)}
+§§ .over{position:fixed;z-index:60;right:0;bottom:0;left:0;max-width:640px;max-height:85vh;margin:0 auto;overflow:auto;padding:40px 0 calc(24px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--surface)}
+§§ .over::before{content:"";position:absolute;top:16px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--ink-3)}
+§§ .over .t{margin:0;padding:0 16px 8px;font-size:22px;font-weight:600;color:var(--ink)}
 §§ input,§§ select,§§ textarea{accent-color:var(--accent)}
 §§ input[type=checkbox],§§ input[type=radio]{flex:none;width:20px;height:20px}
 §§ label.sw>input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:32px;margin:0;border:2px solid var(--ring);border-radius:16px;cursor:pointer;background:radial-gradient(circle at 14px 50%,var(--ring) 0 7.5px,transparent 8.5px) var(--surface-2);background-origin:border-box;background-clip:border-box}
@@ -261,7 +330,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ label.sw>input[type=checkbox]:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 §§ label.check{display:block;position:relative;min-height:44px;margin-top:0;margin-bottom:0;padding:10px 0 10px 32px;font-size:15px}
 §§ label.check.inline{display:inline-block}
-§§ li>label.check{display:inline-block!important}§§ label.check>.logo{vertical-align:middle;margin-inline-end:10px}
+§§ li>label.check{display:inline-block!important;vertical-align:top}§§ ol>li{padding-top:2px}§§ label.check>.logo{vertical-align:middle;margin-inline-end:10px}
 §§ label.check>input{position:absolute;top:12px;left:0;margin:0}
 §§ label.sw{padding:11px 64px 11px 0}
 §§ label.sw>input[type=checkbox]{position:absolute;top:50%;right:0;left:auto;margin-top:-16px}
@@ -287,18 +356,28 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
     private const val ON_SIDE = """
 §classic .tabs{background:var(--surface)}
 §§ body{padding:0 env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) calc(80px + env(safe-area-inset-left))}
-§§ body.adds{padding-bottom:calc(24px + env(safe-area-inset-bottom))}§§ body.bare,§§ body.in{padding-left:env(safe-area-inset-left)}§§ body.in{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+§§ body.adds{padding-bottom:calc(24px + env(safe-area-inset-bottom))}§§ body.bare,§§ body.in:not(.bar){padding-left:env(safe-area-inset-left)}§§ body.in{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 §§ .tabs{top:0;bottom:0;left:0;width:calc(80px + env(safe-area-inset-left));padding:4px 0 4px env(safe-area-inset-left);flex-direction:column;justify-content:center;overflow-y:auto;border-right:1px solid var(--line)}
 §§ body.adds .tabs{justify-content:flex-start;padding-top:72px}
 §§ .tabs a{flex:0 0 auto;flex-direction:column;height:48px;margin:0 6px;border-radius:16px}
 §§ .tabs a>span{font-size:11px;line-height:14px}
 §§ .fab{left:calc(12px + env(safe-area-inset-left));top:8px;z-index:31;gap:0;width:56px;padding:0 16px;font-size:0;border-radius:16px}
+§§ body.in.bar{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 §§ .link-note{bottom:16px}
 §§.typing .tabs{visibility:visible}
 """
 
+    /** The Discover page is a phone's place, but opens at any width: its own look, in no media query. */
+    private const val DISCOVER_CSS = """.hop{margin:0 0 12px;padding:20px;border-radius:26px;color:#fff;background:linear-gradient(115deg,#5b3fd9,#c2185b 52%,#e0562f)}
+.hop h2,.hop p{margin:0 0 6px;color:#fff}.hop p+p{margin-bottom:16px}.hop .button.button{background:#fff;color:#2a1d6b;box-shadow:none}
+.disc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.disc li{margin:0;display:flex;min-width:0}.disc .card{flex:1;margin:0;padding:14px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:4px}
+.disc .di{position:relative;width:40px;height:40px;margin-bottom:6px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}.disc .di::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:var(--t);opacity:.2}
+.disc .ti{position:relative;width:22px;height:22px;color:var(--ink-2)}.disc b{font-size:15px;line-height:1.3}.disc small{font-size:13px;line-height:1.4;color:var(--ink-3)}
+"""
+
     val CSS: String by lazy {
-        val css = "\n/* phones */\n.ph{display:none}\n" + "@media $PHONE{" + tokens() + BOTH + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE}\n"
+        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS" + "@media $PHONE{" + tokens() + BOTH + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE}\n"
         LookCss.names(css).lines().filter { it.isNotBlank() }.joinToString("\n") + "\n"
     }
 }

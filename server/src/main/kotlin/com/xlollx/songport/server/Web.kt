@@ -516,7 +516,7 @@ class Web(
         }
         val side = homeSide()
         body.append("""<div class="dash${if (side.isEmpty()) " no-side" else if (HomeSide.place(env) == HomeSide.RIGHT) " side-right" else ""}"><div class="dash-main">""")
-        body.append("""<p class="actions new-syncs"><a class="button fab" href="/syncs/new">New sync</a> ${if (env.may(Permissions.RADIO)) """<a class="button secondary" href="/syncs/radio">$RADIO_ICON New radio sync</a> """ else ""}<a class="button secondary" href="/syncs/shazam">$SHAZAM_ICON New Shazam sync</a></p>""")
+        body.append("""<p class="actions new-syncs"><a class="button" href="/syncs/new">New sync</a> ${if (env.may(Permissions.RADIO)) """<a class="button secondary" href="/syncs/radio">$RADIO_ICON New radio sync</a> """ else ""}<a class="button secondary" href="/syncs/shazam">$SHAZAM_ICON New Shazam sync</a></p>${PhoneLook.newSync(env.may(Permissions.RADIO)) { env.text(it) }}""")
         if (jobs.isEmpty()) body.append("""<p class="muted">No syncs yet.</p>""")
         // Many syncs reaching one service at once (issue #56): said once, until the group changes.
         body.append(crowdCard())
@@ -695,7 +695,7 @@ class Web(
         // A weekly sync from before days could be chosen shows the day it last ran on.
         val ticked = job?.days?.ifEmpty { listOfNotNull(job.let(::weeklyDay)) }.orEmpty()
         val days = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").mapIndexed { i, d ->
-            """<label class="check" style="display:inline-flex;margin-right:10px"><input type="checkbox" name="day" value="${i + 1}"${if ((i + 1) in ticked) " checked" else ""}> $d</label>"""
+            """<label class="check day" style="display:inline-flex;margin-right:10px"><input type="checkbox" name="day" value="${i + 1}"${if ((i + 1) in ticked) " checked" else ""}> <span>$d</span></label>"""
         }.joinToString("")
         return """<label>Runs</label><select name="every">$steps</select>
 <label>At (for daily or longer, or on the days below)</label><input type="time" name="at" value="${h(job?.at ?: "09:00")}"><p class="muted">${serverClock()}</p>
@@ -1107,6 +1107,7 @@ $removals"""
         // Find and filter as the app's Accounts: a search and one chip at a time (ServicesFilter).
         val chip = ServicesFilter.chip(r.query["kind"]) ?: ServicesFilter.Chip.ALL
         val find = r.query["q"].orEmpty()
+        body.append(PhoneLook.note(env.text("accounts_intro")))
         body.append(servicesFinder(find, chip, added.size))
         val shown = ServicesFilter.shown(env, added, find, chip)
         if (added.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No service matches. <a href="/connectors">Show them all</a></p>""")
@@ -1768,8 +1769,6 @@ if (location.hash.length > 1) {
         // "Send to a service" from a File playlist: that file is the source, chosen beforehand.
         val srcPlaylist = sent["srcPlaylist"].orEmpty()
         val body = StringBuilder(refused?.let { """<div class="card err">${h(it.why)}</div>""" } ?: notice(r))
-        // On a phone the list has one "New sync", as the app: the other two kinds are chosen here.
-        body.append("""<p class="chips ph">${if (env.may(Permissions.RADIO)) """<a class="chip" href="/syncs/radio">$RADIO_ICON New radio sync</a>""" else ""}<a class="chip" href="/syncs/shazam">$SHAZAM_ICON New Shazam sync</a></p>""")
         // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
         val targets = list.filter { it.canWrite && usable(it) && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
         // Playlists that came from a file are a source of their own, with nothing connected too.
