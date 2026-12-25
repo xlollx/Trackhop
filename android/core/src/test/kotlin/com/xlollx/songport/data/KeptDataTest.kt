@@ -97,6 +97,7 @@ class KeptDataTest {
         "removalConfirmations" to DEVICE, "shrinkConfirmations" to DEVICE, // a yes to one run
         // The songs a sync holds for the user's own files: without them the next device could take one off once its file is gone.
         "ownFiles" to JOINED,
+        "ownFilesRemovals" to AGAIN, // never in the state itself: each file's own, beside its syncs (OwnFilesTest)
         "ownFilesTold" to AGAIN, // that a sync leaves the files out is said once more on the new device
         "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
     )
@@ -116,7 +117,7 @@ class KeptDataTest {
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
         signed = mapOf("s" to 1L), toFixLater = mapOf("r" to setOf("x")), idChecks = mapOf("plex" to 1L), scheduleOffer = "r", scheduleOffered = setOf("j"),
         dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
-        ownFiles = mapOf("j" to setOf("x")), ownFilesTold = setOf("j"),
+        ownFiles = mapOf("j" to setOf("x")), ownFilesTold = setOf("j"), ownFilesRemovals = mapOf("j" to com.xlollx.songport.sync.OwnFiles.Removes(mirror = true)),
     )
 
     @Test fun everyFieldOfTheStateIsDecided() = decided("StoreData (FileStore.kt)", state.keys, StoreData.serializer().descriptor.elementNames.toSet())

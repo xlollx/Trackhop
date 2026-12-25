@@ -370,6 +370,8 @@ data class StoreData(
     val ownFiles: Map<String, Set<String>> = emptyMap(),
     /** The syncs that said, once, that they leave the user's own files out, by job id. */
     val ownFilesTold: Set<String> = emptySet(),
+    /** Only in the file, never here: the removals of the syncs it holds as adding only, for a version before 2.6.0 ([com.xlollx.songport.sync.OwnFiles.forOlder]). */
+    val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
     /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
     val serverKeys: Int = 0,
 ) {
@@ -559,7 +561,10 @@ open class FileStore(val dir: File) {
      * schedules and styles tidy, and the caches' keys per server of one's own (sync/ServerKeys).
      */
     private fun read(d: StoreData): StoreData =
-        Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(com.xlollx.songport.sync.ServerKeys.normalized(d)))))
+        Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(com.xlollx.songport.sync.ServerKeys.normalized(chosen(d))))))
+
+    private fun chosen(d: StoreData) =
+        if (d.ownFilesRemovals.isEmpty()) d else d.copy(jobs = com.xlollx.songport.sync.OwnFiles.asChosen(d.jobs, d.ownFilesRemovals), ownFilesRemovals = emptyMap())
 
     private fun load(): StoreData {
         if (!file.exists()) return read(StoreData())
@@ -694,7 +699,8 @@ open class FileStore(val dir: File) {
         // Whole or not at all (AtomicFiles): a write cut short leaves the last state saved in place.
         try {
             if (failWrites) throw java.io.IOException("write failed")
-            val text = json.encodeToString(snapshot)
+            val (jobs, removals) = com.xlollx.songport.sync.OwnFiles.forOlder(snapshot.jobs, snapshot.ownFiles)
+            val text = json.encodeToString(if (removals.isEmpty()) snapshot else snapshot.copy(jobs = jobs, ownFilesRemovals = removals))
             AtomicFiles.write(file, text)
             _unsaved.value = null
             keepGoodCopy(text)

@@ -5,6 +5,7 @@ import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.shared.SharedProvider
+import kotlinx.serialization.Serializable
 
 /** One of the account owner's own audio files in a playlist: the song it says it is, and how many of the listed tracks come [before] it. */
 data class OwnFile(val track: Track, val before: Int)
@@ -91,4 +92,34 @@ object OwnFiles {
     fun hold(store: FileStore, jobId: String, ids: Set<String>) {
         if (ids != held(store, jobId)) store.update { d -> d.copy(ownFiles = if (ids.isEmpty()) d.ownFiles - jobId else d.ownFiles + (jobId to ids)) }
     }
+
+    /** Whether [job], or the other half of its pair among [jobs], takes the files or still holds songs for them ([held], by sync id). */
+    fun concerns(job: SyncJob, jobs: List<SyncJob>, held: Map<String, Set<String>>): Boolean =
+        listOfNotNull(job, job.linkedJobId?.let { id -> jobs.firstOrNull { it.id == id } }).any { it.ownFiles || held[it.id].orEmpty().isNotEmpty() }
+
+    // ---- what 2.5.0 and older read
+
+    /** The removals a sync makes, written beside it where [forOlder] writes it as one that makes none. */
+    @Serializable
+    data class Removes(val mirror: Boolean = false, val twoWay: Boolean = false)
+
+    /**
+     * [jobs] as they are written down (the state, a set-up's file), and what goes beside them. 2.5.0 and older know
+     * nothing of the files: a song that one brought is to them a song the source does not have, and a sync that removes
+     * would take it off. So a sync that the files concern is written as one that only adds, and its real removals go
+     * where only 2.6.0 and later look: [asChosen] puts them back. An older version thus removes nothing for it,
+     * and its page says so.
+     */
+    fun forOlder(jobs: List<SyncJob>, held: Map<String, Set<String>>): Pair<List<SyncJob>, Map<String, Removes>> {
+        val beside = LinkedHashMap<String, Removes>()
+        if (held.isEmpty() && jobs.none { it.ownFiles }) return jobs to beside
+        return jobs.map { j ->
+            if (j.archive || !(j.mirrorRemovals || j.twoWayRemovals) || !concerns(j, jobs, held)) j
+            else j.copy(mirrorRemovals = false, twoWayRemovals = false).also { beside[j.id] = Removes(j.mirrorRemovals, j.twoWayRemovals) }
+        } to beside
+    }
+
+    /** [jobs], just read, with the removals [forOlder] put [beside] them. */
+    fun asChosen(jobs: List<SyncJob>, beside: Map<String, Removes>): List<SyncJob> =
+        if (beside.isEmpty()) jobs else jobs.map { j -> beside[j.id]?.let { j.copy(mirrorRemovals = it.mirror, twoWayRemovals = it.twoWay) } ?: j }
 }

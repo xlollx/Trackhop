@@ -10,6 +10,12 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -211,6 +217,73 @@ class OwnFilesTest {
         assertEquals(setOf("b-demo"), OwnFiles.held(env.store, "ab"))
         env.store.deleteJob("ab")
         assertTrue(env.store.data.ownFiles.isEmpty() && env.store.data.ownFilesTold.isEmpty())
+    }
+
+    // ---- a version before 2.6.0 reads it
+
+    /** [text] as 2.5.0 and older read it: what they do not know is not there, and a file's address is no song of theirs. */
+    private fun asOlder(text: String): String {
+        fun JsonObject.without(vararg k: String) = JsonObject(this - k.toSet())
+        val o = Json.parseToJsonElement(text).jsonObject.without("ownFiles", "ownFilesTold", "ownFilesRemovals")
+        return JsonObject(o + mapOf(
+            "jobs" to JsonArray(o.getValue("jobs").jsonArray.map { it.jsonObject.without("ownFiles") }),
+            "matchCache" to JsonObject(o.getValue("matchCache").jsonObject.filterKeys { "spotify:local:" !in it }),
+        )).toString()
+    }
+
+    /** Runs, days apart, of a Trackhop that has [e]'s syncs: nothing it does not know may go. */
+    private suspend fun runOlder(e: ContractEnv, vararg ids: String) {
+        env = e; engine = SyncEngine(env, clock = { now })
+        repeat(4) { ids.forEach { run(it) }; now += 24 * 3_600_000L }
+    }
+
+    /** The set-up's file, and the state itself after going back a version: with the files listed, then gone, and with the option turned off since. */
+    @Test fun anOlderVersionTakesNothingOffThatAFileBrought() = runBlocking {
+        val lost = ArrayList<String>()
+        for (way in listOf("file", "state")) for (pair in listOf(false, true)) for (case in listOf("listed", "gone", "off")) {
+            setUp()
+            filesA += file("demo")
+            if (pair) pair(removals = true) else oneWay(mirror = true)
+            val ids = if (pair) arrayOf("ab", "ba") else arrayOf("ab")
+            ids.forEach { run(it) }
+            if (case == "off") { if (pair) pair(removals = true, files = false) else oneWay(mirror = true, files = false); ids.forEach { run(it) } }
+            if (case == "gone") filesA.clear()
+            val what = "$way, ${if (pair) "pair" else "one way"}, $case"
+            assertTrue(what, listB.any { it.id == "b-demo" })
+            val here = env.store.data.jobs
+            val older = ContractEnv()
+            if (way == "file") {
+                com.xlollx.songport.data.ConfigBackup.import(older, com.xlollx.songport.data.ConfigBackup.read(asOlder(com.xlollx.songport.data.ConfigBackup.export(env, "test"))), replacesOther = true)
+            } else {
+                env.store.flush()
+                assertEquals(what, here, com.xlollx.songport.data.FileStore(env.dataDir).data.jobs)
+                val dir = java.nio.file.Files.createTempDirectory(older.dataDir.toPath(), "older").toFile()
+                java.io.File(dir, "store.json").writeText(asOlder(java.io.File(env.dataDir, "store.json").readText()))
+                com.xlollx.songport.data.FileStore(dir).data.let { d -> older.store.update { d } }
+            }
+            val read = older.store.data.jobs
+            runOlder(older, *ids)
+            if (listB.none { it.id == "b-demo" }) lost += what
+            else if (lost.isEmpty()) assertTrue("$what: $read", read.isNotEmpty() && read.none { it.mirrorRemovals || it.twoWayRemovals })
+        }
+        assertEquals("taken off by an older version", emptyList<String>(), lost)
+    }
+
+    /** What 2.6.0 writes for itself comes back as it was: the removals are the sync's own choice still. */
+    @Test fun theSameVersionReadsItsRemovalsBack() = runBlocking {
+        filesA += file("demo")
+        pair(removals = true)
+        env.store.upsertJob(SyncJob(id = "one", name = "one", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb"), mirrorRemovals = true, followsChanges = true, ownFiles = true))
+        env.store.upsertJob(SyncJob(id = "plain", name = "plain", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb"), mirrorRemovals = true))
+        env.store.upsertJob(SyncJob(id = "archive", name = "archive", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb"), archive = true, ownFiles = true))
+        val text = com.xlollx.songport.data.ConfigBackup.export(env, "test")
+        val jobs = Json.parseToJsonElement(text).jsonObject.getValue("jobs").jsonArray.associate { it.jsonObject.getValue("id").jsonPrimitive.content to it.jsonObject }
+        assertEquals("a sync with no file in it is written as ever", "true", jobs.getValue("plain")["mirrorRemovals"]!!.jsonPrimitive.content)
+        assertEquals(listOf("false", "false", "false"), listOf(jobs.getValue("one")["mirrorRemovals"], jobs.getValue("ab")["twoWayRemovals"], jobs.getValue("ba")["twoWayRemovals"]).map { it!!.jsonPrimitive.content })
+        val next = ContractEnv()
+        com.xlollx.songport.data.ConfigBackup.import(next, com.xlollx.songport.data.ConfigBackup.read(text), replacesOther = true)
+        assertEquals(env.store.data.jobs, next.store.data.jobs)
+        assertTrue("only beside what is written, never in the state", next.store.data.ownFilesRemovals.isEmpty() && env.store.data.ownFilesRemovals.isEmpty())
     }
 
     /** The next phone, with the set-up's file and the matches since forgotten: the song is still held for the file that is gone. */

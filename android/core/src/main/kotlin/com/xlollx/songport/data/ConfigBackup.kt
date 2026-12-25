@@ -106,6 +106,8 @@ object ConfigBackup {
          * device could take such a song off, once its file is gone. Left out when there are none (2.5.0 and older read past it).
          */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFiles: Map<String, Set<String>> = emptyMap(),
+        /** As [StoreData.ownFilesRemovals]: what the syncs that [jobs] says only add remove as well, for 2.6.0 and later. Left out when there are none. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
     )
 
     /** The entries of a server's key-value store "ui" that travel. */
@@ -241,8 +243,10 @@ object ConfigBackup {
         val ownIds = own.mapTo(HashSet()) { it.id }
         // A shared playlist's syncs stay: the group's key is this device's, and does not travel.
         val syncs = d.syncs.filter { com.xlollx.songport.shared.SharedGroups.sharedSide(it).let { g -> g == null || g in ownIds } }.let { jobs -> if (history) jobs else jobs.map { it.copy(lastReportId = null) } }
+        // An older version that brings the file in removes nothing for the syncs that take the user's own files.
+        val (jobs, removals) = com.xlollx.songport.sync.OwnFiles.forOlder(syncs, d.ownFiles)
         return Snapshot(
-            writtenBy = writtenBy, writtenAt = now, groups = own, jobs = syncs,
+            writtenBy = writtenBy, writtenAt = now, groups = own, jobs = jobs, ownFilesRemovals = removals,
             reports = if (history) d.reports else emptyList(),
             matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
             settings = portable(d.settings), files = files,
@@ -324,7 +328,7 @@ object ConfigBackup {
         // Its do-it-yourself services first: one may get another number here, and its syncs and matches follow it.
         val s = com.xlollx.songport.sync.ServerKeys.normalized(snapshot).let { f ->
             com.xlollx.songport.sync.ServerKeys.renamed(f, f.diy?.let { Providers.diy()?.restore(it) }.orEmpty())
-        }
+        }.let { it.copy(jobs = com.xlollx.songport.sync.OwnFiles.asChosen(it.jobs, it.ownFilesRemovals)) }
         val foreign = s.device != deviceId(env) && !replacesOther
         val from = s.deviceName.ifBlank { s.writtenBy }
         var paused = 0
