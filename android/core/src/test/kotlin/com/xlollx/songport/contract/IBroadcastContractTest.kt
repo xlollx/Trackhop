@@ -116,6 +116,27 @@ class IBroadcastContractTest : ContractTest() {
         noMoreRequests()
     }
 
+    /** A song added on iBroadcast between two syncs less than a minute apart: the second lists it; the searches still share the library. */
+    @Test fun aPlaylistIsReadAgainAfterAMomentWhileSearchesUseTheLibraryKept() = runBlocking {
+        var now = 1_000_000L
+        IBroadcastProvider.clock = { now }
+        try {
+            json(library)
+            val id = ib.playlists(env).first().id
+            now += 14_000
+            val before = ib.tracks(env, id).size
+            next(); noMoreRequests()
+            now += 30_000
+            ib.search(env, Track("x", "Pop Up", listOf("Zoe.LeelA")))
+            noMoreRequests()
+            json(library)
+            assertEquals(before, ib.tracks(env, id).size)
+            next(); noMoreRequests()
+        } finally {
+            IBroadcastProvider.clock = System::currentTimeMillis
+        }
+    }
+
     @Test fun libraryCanAlsoComeWrappedInALibraryKey() = runBlocking {
         json("""{"result":true,"library":$library}""")
         assertEquals(2, ib.playlists(env).size)

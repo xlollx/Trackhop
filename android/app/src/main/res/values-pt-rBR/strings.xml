@@ -5230,4 +5230,5 @@
     <string name="whats_new_holidays">Boas festas do Trackhop</string>
     <string name="whats_new_25_kept_title">Mais segurança ao manter playlists iguais</string>
     <string name="whats_new_25_kept_body">Quando o seu servidor, ou um serviço que sabe dizer isso, não tem mais uma música, o Trackhop não a remove mais das suas outras playlists: a sincronização avisa, e você decide na prévia. Uma mudança feita logo depois de uma sincronização é vista pela seguinte. E muitas correções: o bloqueio do app pergunta de novo depois de cinco minutos fora, e um login que falha diz o que fazer.</string>
+    <string name="note_gone_from_service">Não removidas: %1$d. %2$s não tem mais estas músicas, ou não consegue dizer se tem, então talvez não tenha sido você quem as tirou. Elas ficam nas suas outras playlists. Para removê-las de lá também, abra a prévia e confirme.</string>
 </resources>

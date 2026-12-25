@@ -70,9 +70,11 @@ class AnghamiBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = withContext(Dispatchers.IO) {
         val id = if (playlistId == MusicProvider.LIKED_ID) LIKED else playlistId
         val out = ArrayList<Track>()
+        val same = BridgePlugin.OneListing()
         var offset: Int? = 0
         while (offset != null) {
-            val b = call(ctx, "anghami.tracks", id, BridgePlugin.page(offset!!, MusicProvider.readsFresh()))
+            val b = call(ctx, "anghami.tracks", id, BridgePlugin.page(offset!!, MusicProvider.readsFresh() && !same.restarted))
+            if (same.changed(offset!!, b)) { out.clear(); offset = 0; continue }
             if (id == LIKED && offset == 0) likedRead = BridgePlugin.likedCount(b)
             out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
             offset = if (b.containsKey("next")) b.getInt("next") else null

@@ -64,13 +64,13 @@ object Nway {
     }
 
     /**
-     * The songs that left the listing of [m]'s playlist and may have been removed by nobody ([com.xlollx.songport.sync.HiddenSongs.waiting]):
+     * The songs that left the listing of [m]'s playlist and may have been removed by nobody ([com.xlollx.songport.sync.HiddenSongs.waiting]), or that its service no longer has ([com.xlollx.songport.data.PairState.lost]):
      * they stay on the others, and the preview of its sync towards the group ([Member.up]) is where the user lets them go.
      */
     fun inDoubt(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): Int {
         val state = m.up?.let { FileStore.pairState(d, it) } ?: return 0
         // One let go in the preview has left the common state, and its mark goes with the next run.
-        return state.hidden.waiting(now).takeIf { it.isNotEmpty() }?.let { ids -> state.links.entries.flatMapTo(HashSet()) { listOf(it.key, it.value) }.count { it in ids } } ?: 0
+        return (state.hidden.waiting(now) + state.lost[FileStore.sideKey(m.playlist.provider, m.playlist.playlistId)].orEmpty().filterValues { it }.keys).takeIf { it.isNotEmpty() }?.let { ids -> state.links.entries.flatMapTo(HashSet()) { listOf(it.key, it.value) }.count { it in ids } } ?: 0
     }
 
     /** Why songs of [m] wait ([SyncReport.heldWhy]): as its last runs said it, or the last one that read the playlist while songs of it are [inDoubt]. */

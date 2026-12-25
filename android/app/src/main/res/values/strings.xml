@@ -5233,4 +5233,5 @@
     <string name="whats_new_holidays">Happy holidays from Trackhop</string>
     <string name="whats_new_25_kept_title">Safer when playlists are kept equal</string>
     <string name="whats_new_25_kept_body">When your own server, or a service that can tell, no longer has a song, Trackhop no longer takes it off your other playlists: the sync says so, and you decide in its preview. A change you make right after a sync is seen by the next one. And many fixes: the app lock asks again after five minutes away, and a sign-in that fails says what to do.</string>
+    <string name="note_gone_from_service">Not removed: %1$d. %2$s no longer has these songs, or can\'t say whether it does, so you may not have taken them out. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
 </resources>
