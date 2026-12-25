@@ -46,7 +46,7 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 
 *In the app and in Desktop and Docker. Every release is on [What's new](../whats-new).*
 
-- **Multi syncs in plain words**: copy from one playlist, or keep them all equal, up to three services at a time ([on Desktop and Docker](docker#multi-syncs)). The multi syncs you have stay as they are.
+- **Multi syncs in plain words**: copy from one playlist, or keep them all equal ([on Desktop and Docker](docker#multi-syncs)). They are quicker too: however many playlists they have, up to three are updated at the same time. The multi syncs you have stay as they are.
 - **Syncs at a time of day**: a new one starts by itself at its first time. Before, it waited until you ran it once by hand; those still waiting start at their next set time after the update.
 - **YouTube's daily limit**: a copy it stops goes on by itself, every day after the limit renews, until it is done. You can turn that off.
 - **Songs your own server's search misses** are looked for among the artist's songs, and a search by hand shows more results ([guide](self-hosted-playlist-sync)).

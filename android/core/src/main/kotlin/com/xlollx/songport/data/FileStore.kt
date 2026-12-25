@@ -927,6 +927,22 @@ open class FileStore(val dir: File) {
         }
     }
 
+    /** A match and a choice kept for a song under another key: [auto] as [StoreData.autoMatches] has it there. */
+    class TakenOver(val track: String?, val auto: String?, val decision: com.xlollx.songport.sync.ReviewDecision?)
+
+    /** Matches and choices of the same songs under other keys, now kept under these too, each what it was: the user's, or found by the engine. */
+    fun takeOver(entries: Map<String, TakenOver>, now: Long = System.currentTimeMillis()) = update { d ->
+        val matches = entries.mapNotNull { (k, e) -> e.track?.let { k to it } }.toMap()
+        val merged = d.matchCache + matches
+        val (cache, used) = leastUsedOut(merged, markedUsed(d.matchUsed, matches.keys, day(now)))
+        val autos = d.autoMatches - matches.keys + entries.mapNotNull { (k, e) -> e.auto?.takeIf { e.track != null }?.let { k to it } }
+        d.copy(
+            matchCache = cache, matchUsed = used, autoMatches = if (cache !== merged) autos.filterKeys { it in cache } else autos,
+            missCache = d.missCache - matches.keys,
+            reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(d.reviewDecisions + entries.mapNotNull { (k, e) -> e.decision?.let { k to it } }),
+        )
+    }
+
     /**
      * The [Matcher.REVISION] the engine found the match under [key] with, or null for one chosen by
      * the user, one saved before revisions were noted, or one changed by hand since.
