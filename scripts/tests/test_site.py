@@ -194,6 +194,27 @@ class Site(unittest.TestCase):
             bad += [f"{u}: {v}" for v in (w["guide"], w["support"], w["pages"], w["hb"], w["items"]["merge"][0], w["f_issue"], w["f_legal"]) if v not in text]
         self.none(bad)
 
+    def test_every_page_people_see_has_the_theme_switch_and_picks_the_theme_before_it_is_drawn(self):
+        words = json.loads((Path(SITE) / "assets/menu.json").read_text(encoding="utf-8"))
+        self.none(lang for lang, w in words.items() if not w.get("theme"))
+        bad = []
+        for u, p in self.pages.items():
+            text = self.text_of(u)
+            if 'http-equiv="refresh"' in text or u.startswith("/google"):  # sent on at once; Google's own file
+                continue
+            head, _, body = text.partition("<body")
+            choice, style = head.find('localStorage.getItem("theme")'), head.find('rel="stylesheet"')
+            if not 0 < choice < style or f'class="theme" type="button" role="switch" aria-checked="false" aria-label="{words[p.lang[:2]]["theme"]}"' not in body:
+                bad.append(u)
+        self.none(bad)
+
+    def test_a_shared_link_asks_nothing_of_another_site(self):
+        for u in ("/open", "/join"):
+            text = self.text_of(u)
+            self.none(f"{u}: {x}" for x in re.findall(r'<(?:script|img|iframe|link)[^>]*(?:src|href)="((?:https?:)?//[^"]*)"', text))
+            self.assertNotIn("url(http", text)
+            self.assertIn('<meta name="referrer" content="no-referrer">', text)
+
     def test_a_command_to_copy_has_no_hidden_character(self):
         for u in (u for u, p in self.indexed.items() if u == "/" or re.fullmatch(r"/[a-z]{2}/", u)):
             text = self.text_of(u)

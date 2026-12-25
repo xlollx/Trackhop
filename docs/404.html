@@ -6,18 +6,40 @@ sitemap: false
 ---
 <!-- GitHub Pages serves this for any address the site does not have, with the 404 status. Its texts
      follow the visitor's language (the twelve of the site); English without script. -->
-<main class="wrap notfound" style="text-align:center; padding:72px 16px 96px; max-width:640px">
-  <img src="{{ '/store/icon512.png' | relative_url }}" alt="" width="72" height="72" style="border-radius:17px">
-  <p style="font-size:clamp(56px,14vw,96px); font-weight:800; line-height:1; margin:18px 0 6px; letter-spacing:-.03em">404</p>
-  <h1 id="nf-title" style="margin:0 0 10px">This page is not here</h1>
-  <p id="nf-text" style="margin:0 0 28px">The link may be old, or the address mistyped. Nothing is broken: everything else is a click away.</p>
-  <p style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:0 0 22px">
+<style>
+/* The page is the record. */
+body::before, body::after { display: none; }
+.notfound { text-align: center; }
+.notfound .lost { position: relative; display: grid; place-items: center; width: min(260px, 72vw); aspect-ratio: 1; margin: 0 auto 28px; border-radius: 50%; box-shadow: var(--shadow);
+  background: radial-gradient(circle, transparent 0 32%, rgba(255, 255, 255, .1) 32% 32.6%, transparent 32.6%), conic-gradient(from 25deg, transparent 0 6%, rgba(255, 255, 255, .16) 12%, transparent 19% 50%, rgba(255, 255, 255, .16) 62%, transparent 69%), repeating-radial-gradient(circle, rgba(255, 255, 255, .09) 0 1px, transparent 1px 5px), #17181b; }
+.lost svg { width: 56%; height: auto; }
+/* One turn as the page opens, then it rests with the 404 on top. */
+@media (prefers-reduced-motion: no-preference) { .lost svg { animation: lost-turn 4.5s cubic-bezier(.2, .5, .2, 1) both; } }
+@keyframes lost-turn { from { transform: rotate(-360deg); } }
+.nf-code { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.notfound .nf-go { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 0 22px; }
+</style>
+<div class="notfound">
+  <div class="lost" aria-hidden="true"><svg viewBox="0 0 200 200" width="146" height="146">
+    <defs><path id="lost-top" d="M42 100a58 58 0 0 1 116 0"/><path id="lost-foot" d="M15 100a85 85 0 0 0 170 0"/></defs>
+    <circle cx="100" cy="100" r="99" fill="#8f2036"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".45"><circle cx="100" cy="100" r="95"/><circle cx="100" cy="100" r="28"/></g>
+    <g fill="#fff" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle">
+      <text font-size="42" letter-spacing="7"><textPath href="#lost-top" startOffset="52%">404</textPath></text>
+      <text font-size="13" letter-spacing="2.4"><textPath href="#lost-foot" startOffset="50.5%">PAGE NOT FOUND</textPath></text>
+      <text font-size="8" letter-spacing="1"><tspan x="52" y="96">SIDE</tspan><tspan x="52" y="111" font-size="13">B</tspan><tspan x="148" y="96">33⅓</tspan><tspan x="148" y="108">RPM</tspan></text>
+    </g>
+    <circle cx="100" cy="100" r="5" style="fill:var(--bg)"/>
+  </svg></div>
+  <h1><span class="nf-code">404, </span><span id="nf-title">This page is not here</span></h1>
+  <p id="nf-text">The link may be old, or the address mistyped. Nothing is broken: everything else is a click away.</p>
+  <p class="nf-go">
     <a class="button-dl" id="nf-home" href="{{ '/' | relative_url }}">Home page</a>
-    <a class="button-dl" id="nf-dl" href="{{ '/' | relative_url }}#docker">Downloads</a>
-    <a class="button-dl" id="nf-guide" href="{{ '/guide/' | relative_url }}">Guide</a>
+    <a class="button-dl ghost" id="nf-dl" href="{{ '/' | relative_url }}#docker">Downloads</a>
+    <a class="button-dl ghost" id="nf-guide" href="{{ '/guide/' | relative_url }}">Guide</a>
   </p>
-  <p style="margin:0"><a id="nf-report" href="https://github.com/xlollx/Trackhop/issues/new?title=Broken%20link%20on%20trackhop.org">Tell us about the broken link</a></p>
-</main>
+  <p><a id="nf-report" href="https://github.com/xlollx/Trackhop/issues/new?title=Broken%20link%20on%20trackhop.org">Tell us about the broken link</a></p>
+</div>
 <script>
 (function () {
   var t = {

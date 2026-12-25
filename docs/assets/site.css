@@ -7,7 +7,7 @@
   --line: #cfd3d9;
   --ink: #15171b;
   --ink-2: #454a52;
-  --ink-3: #626871;
+  --ink-3: #60666f;
   --accent: #a3263f;
   --accent-ink: #ffffff;
   --link: #8f2036;
@@ -85,10 +85,16 @@ button, summary { transition: background-color .15s var(--ease), border-color .1
 .top nav a:hover { color: var(--ink); }
 .top nav { align-items: center; }
 /* The support link: a quiet control with a line cup, visible without shouting; on a phone only the cup. */
-.top nav .coffee { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; font-size: 14px; }
+.top nav .coffee { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; font-size: 14px; }
 .top nav .coffee:hover { background: var(--surface-2); }
 .coffee svg, .support-menu .i svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 480px) { .top nav .coffee .long { display: none; } }
+@media (max-width: 600px) { .top nav .coffee .long { display: none; } }
+/* Light or dark: a sun or a moon, the one that is on. Without script there is nothing to choose, so no button. */
+.top .theme { display: none; place-items: center; width: 36px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+:root[data-theme] .top .theme { display: grid; }
+.top .theme:hover { border-color: var(--ink-3); }
+.theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="light"] .theme .moon, :root[data-theme="dark"] .theme .sun { display: none; }
 /* The menu button (three bars) and the drawer with every page, from the right. */
 .top .menu { display: inline-flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; width: 36px; height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
 .top .menu span { display: block; height: 1.5px; border-radius: 2px; background: var(--ink); }
@@ -105,7 +111,7 @@ button, summary { transition: background-color .15s var(--ease), border-color .1
 body.drawer-open { overflow: hidden; }
 /* Where the longest words (German, Polish) do not fit, the bar keeps one row: the text links live in the drawer, the cup
    and the menu stay. The support menu hangs from the bar, or its left side is cut on a 320 px phone. */
-@media (max-width: 720px) { .top nav { flex-wrap: nowrap; } .top nav > a { display: none; } .top .support-menu { position: static; } .top .support-menu .pop { right: 16px; } }
+@media (max-width: 800px) { .top nav { flex-wrap: nowrap; } .top nav > a { display: none; } .top .support-menu { position: static; } .top .support-menu .pop { right: 16px; } }
 /* The rename notice, once at the top of the hero, now a quiet note at the end of Get started. */
 /* Supporters on the home page: names only, a few at a time rolling upwards (all of them, still,
    with reduced motion). */
@@ -239,6 +245,7 @@ a.card.link .go { margin-top: 12px; color: var(--link); font-weight: 500; font-s
 .data p:last-child { margin: 0; }
 .button-dl { display: inline-block; padding: 12px 20px; border-radius: var(--r-ctl); background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; transition: filter .15s var(--ease); }
 .button-dl:hover { filter: brightness(1.08); }
+.button-dl.ghost { background: var(--surface-2); color: var(--ink); }
 .server .get { gap: 16px; margin: 0; }
 .server pre { margin: 0 0 16px; padding: 16px; border-radius: var(--r-ctl); background: var(--surface-2); color: var(--ink); overflow-x: auto; font-size: .9rem; }
 
@@ -315,8 +322,11 @@ a.card.link .go { margin-top: 12px; color: var(--link); font-weight: 500; font-s
 /* "Translate this page" for visitors in another language (Google Translate link, no script). */
 .top nav a.xlate { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 500; font-size: 13px; }
 .top nav a.xlate[hidden] { display: none; }
-/* "Übersetzen" made a 320 px page scroll sideways: there the globe is enough, its name is in the label. */
-@media (max-width: 420px) { .top nav a.xlate .verb { display: none; } }
+/* "Übersetzen" made a phone's page scroll sideways: there the globe is enough, its name is in the label. */
+@media (max-width: 600px) { .top nav a.xlate .verb { display: none; } }
+/* On a phone: logo, language, theme, cup and menu on one row. */
+@media (max-width: 420px) { .top { gap: 8px; } .brand { gap: 8px; } .top .wordmark { height: 22px; } .top nav { gap: 6px; } .top nav .coffee { padding: 4px 9px; } }
+@media (max-width: 350px) { .top .wordmark { height: 20px; } .top nav { gap: 4px; } .top nav a.xlate span { display: none; } }
 .top nav a.xlate:hover { color: var(--ink); border-color: var(--ink-2); }
 
 /* "They talk about Trackhop": videos and articles. */
@@ -423,6 +433,7 @@ ul.press .press-kind.article { background: #3a3d44; }
   .svc-table tr.more { margin-top: -8px; border-top-style: dashed; }
   .svc-table td, .svc-table tbody tr:last-child td { border: 0; padding: 4px 0; text-align: left; }
   .svc-table tbody tr:hover td { background: none; }
+  .svc-extra { overflow-wrap: anywhere; }
   .svc-table td.c { display: inline-block; margin-right: 16px; }
   .svc-table td[data-l]:not(:first-child)::before { content: attr(data-l) ": "; color: var(--ink-3); font-size: 13px; }
 }
@@ -507,6 +518,26 @@ body::before, body::after { position: fixed; z-index: -1; }
 
 /* Buttons inside prose keep their own text colour (the prose link colour must not win). */
 .prose a:is(.tool-btn, .press-dl, .button-dl) { color: var(--accent-ink); text-decoration: none; }
-.prose a.tool-btn.ghost { color: var(--ink); }
+.prose a:is(.tool-btn, .button-dl).ghost { color: var(--ink); }
 .prose a.tool-btn:hover, .prose a.press-dl:hover { color: var(--accent-ink); }
 .prose a.tool-btn.ghost:hover { color: var(--ink); }
+
+/* The pages reached from a link someone sent (_layouts/shared.html): a short dark band with the record, then a column. */
+.shared::before, .shared::after { display: none; }
+.shared .wrap { max-width: 672px; }
+.shared .hero { margin-bottom: 16px; }
+.shared .hero::before, .shared .hero::after { --cy: 50%; }
+.shared .hero .wrap { display: block; padding-top: 28px; padding-bottom: 28px; }
+.shared .hero .wrap > * { max-width: calc(100% - 104px); }
+.shared .hero .kicker { margin: 0 0 6px; font-size: 13px; color: #b6bac2; }
+.shared .hero h1 { margin: 0; font-size: clamp(26px, 7vw, 34px); line-height: 1.15; overflow-wrap: anywhere; }
+.shared .hero p.sub { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
+.shared .hero p.sub:empty { display: none; }
+.shared .card p + p { margin-top: 10px; }
+.shared .code strong { font-family: var(--mono); color: var(--ink); }
+.shared .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.shared .actions:empty { display: none; }
+.shared .button-dl { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.shared .note { margin: 14px 0 0; font-size: 14px; color: var(--ink-3); }
+.shared .foot { margin-top: 40px; padding-top: 24px; }
+.shared .foot p { margin-bottom: 10px; }
