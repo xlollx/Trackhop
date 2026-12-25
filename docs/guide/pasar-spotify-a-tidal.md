@@ -8,7 +8,7 @@ questions:
   - q: "¿Puedo pasar mis playlists de Spotify a TIDAL gratis?"
     a: "Con Trackhop, sí: no hay plan de pago ni límite de canciones. Necesitas una cuenta en los dos servicios y una clave de desarrollador de TIDAL, que es gratuita y que la app te ayuda a crear."
   - q: "¿Las canciones que me gustan en Spotify quedan como favoritas en TIDAL?"
-    a: "Sí. Van a las canciones de tu colección de TIDAL, no a una playlist cualquiera. Los álbumes guardados y los artistas seguidos también van a su sitio en la colección."
+    a: "Sí, si Canciones que te gustan es a la vez el origen y el destino: van a las canciones de tu colección de TIDAL, no a una playlist cualquiera. Los álbumes guardados y los artistas seguidos también tienen su sitio en la colección. En la app de Android, Transferir muchas playlists elige estos destinos por sí sola, salvo que ya tengas una sincronización para ellos con TIDAL: esa mantiene su destino."
   - q: "¿Funciona con una cuenta gratuita de Spotify?"
     a: "En la app de Android, sí: la de GitHub o F-Droid tal cual, la de Google Play o AppGallery añadiendo la app gratuita Trackhop Bridge. Desktop y Docker necesitan tu propia clave de desarrollador de Spotify, que Spotify solo da a cuentas Premium."
 ---
@@ -45,15 +45,22 @@ cuando Spotify cambie el reproductor. A TIDAL se llega por su interfaz oficial e
    TIDAL los deja desactivados, y sin ellos rechaza las playlists o la colección.
 3. Abre *Herramientas → Transferir muchas playlists*, con Spotify a un lado y TIDAL al otro. Marca las playlists que quieras
    y, al principio de la lista, *Canciones que te gustan*, *Álbumes guardados* y *Artistas seguidos*.
-4. Empieza. Las playlists se copian una tras otra, cada una en una playlist nueva de TIDAL con el mismo nombre. Si una playlist ya tiene una sincronización entre los dos servicios, se usa esa, con sus ajustes. Las canciones
-   que te gustan, los álbumes y los artistas van a su sitio en tu colección de TIDAL.
-5. Abre **Revisar**: ahí están, con sugerencias, las canciones que TIDAL no tiene y aquellas de las que Trackhop no estaba
-   seguro. Tu elección se recuerda.
+4. Empieza. Las playlists se copian una tras otra, cada una en una playlist nueva de TIDAL con el mismo nombre.
+   Las canciones que te gustan, los álbumes y los artistas van a su sitio en tu colección de TIDAL. Lo que ya
+   tiene una sincronización con TIDAL usa esa, con sus ajustes y su destino: si las canciones que te gustan ya
+   van a una playlist normal, seguirán yendo allí.
+5. Abre la **revisión** (toca el estado en la tarjeta de la sincronización, por ejemplo *No encontradas: 3*, o
+   el enlace *Review* en Desktop y Docker). Ahí están, con sugerencias, las canciones que TIDAL no tiene y
+   aquellas de las que Trackhop no estaba seguro. Tu elección se recuerda.
 
-*Transferir muchas playlists* está en la app de Android. En Desktop y Docker, que están en inglés, abre Spotify en
-*Playlists*, marca las playlists, elige TIDAL en *Copy the ticked playlists to* y pulsa *Copy*; las canciones que te gustan, los álbumes y los artistas necesitan una
-sincronización cada uno. Para una sola playlist crea también una sincronización: *Nueva sincronización*, Spotify como origen,
-TIDAL como destino y una playlist nueva. La **vista previa** enseña lo que se va a añadir antes de escribir nada.
+*Transferir muchas playlists* está en la app de Android. En Desktop y Docker, que están en inglés, abre Spotify
+en *Playlists*, marca las playlists, elige TIDAL en *Copy the ticked playlists to*, marca *Keep them in sync
+(daily)* si quieres que continúe y pulsa *Copy*: la copia empieza al momento, sin vista previa. Allí las
+canciones que te gustan, los álbumes y los artistas necesitan una sincronización cada uno: en *New sync* elige
+la misma entrada en los dos lados (*Liked songs*, *Saved albums* o *Followed artists*), porque el formulario
+propone una playlist nueva. Para una sola playlist crea también una sincronización: *Nueva sincronización* (*New
+sync* en Desktop y Docker), Spotify como origen, TIDAL como destino y una playlist nueva. La **vista previa**
+enseña lo que se va a añadir antes de escribir nada.
 
 ## Mantener Spotify y TIDAL sincronizados
 
@@ -82,4 +89,4 @@ TIDAL tiene su propia página para esto, `tidal.com/transfer-music`, hecha con T
 menos trabajo que crear una clave; allí verás qué límites tiene en este momento. Trackhop tiene sentido con una biblioteca más
 grande, o cuando los dos servicios tienen que seguir a la par.
 
-[Transferir playlists entre todos los servicios](transferir-playlists) · [De Spotify a YouTube Music](pasar-playlist-spotify-youtube-music) · [De Spotify a Apple Music](pasar-spotify-a-apple-music) · [De Spotify a Amazon Music](pasar-spotify-a-amazon-music) · [Primeros pasos](primeros-pasos) · [De TIDAL a Spotify (en inglés)](tidal-to-spotify) · [Todas las páginas de la guía](./)
+[Transferir playlists entre todos los servicios](transferir-playlists) · [De Spotify a YouTube Music](pasar-playlist-spotify-youtube-music) · [De Spotify a Apple Music](pasar-spotify-a-apple-music) · [De Spotify a Amazon Music](pasar-spotify-a-amazon-music) · [Primeros pasos](primeros-pasos) · [De TIDAL a Spotify](pasar-tidal-a-spotify) · [Todas las páginas de la guía](./)

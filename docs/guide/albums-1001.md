@@ -1,7 +1,7 @@
 ---
 bridge: false
 title: 1001 Albums Generator sync
-description: Copy the albums 1001 Albums Generator has given you so far to your saved albums on Spotify, TIDAL, Deezer or your own server, with Trackhop. Free and open source, no account.
+description: Copy the albums 1001 Albums Generator has given you so far to your saved albums on Spotify, TIDAL, Apple Music or your own server, with Trackhop. Free and open source, no account.
 ---
 
 # 1001 Albums Generator (preview)
@@ -24,8 +24,8 @@ written to your project.
 
 - The source is **Albums so far**: the albums you were given, oldest first, each once. Today's
   album is not in it until the project moves on.
-- As a target pick a service that has saved albums (Spotify, TIDAL, Deezer, Apple Music, Navidrome,
-  Jellyfin), choosing its **Saved albums**.
+- As a target pick a service that has saved albums (Spotify, TIDAL, Apple Music, Navidrome, Jellyfin;
+  Deezer only through its official API), choosing its **Saved albums**.
 - A project is public by design: anyone who knows its name can read the same list.
 
 [Back to the guide](./)

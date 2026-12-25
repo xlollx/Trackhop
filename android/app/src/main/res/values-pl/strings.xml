@@ -3159,8 +3159,6 @@
     <string name="plugins_source_title">Trackhop na GitHubie</string>
     <string name="plugins_source_desc">Interfejs łączników, opisany razem z kodem źródłowym Trackhop</string>
     <string name="nway_title">W kilku serwisach</string>
-    <string name="nway_entry_title">Jedna playlista w kilku serwisach</string>
-    <string name="nway_entry_desc">Ta sama playlista w 3 lub więcej serwisach, bez odbić znanych z łańcucha synchronizacji.</string>
     <string name="nway_exact_desc">Zawsze taka sama jak pozostałe: dodatkowe utwory są stąd usuwane.</string>
     <string name="nway_add">Dodaj playlistę</string>
     <string name="nway_first_title">Co się stanie przy pierwszej synchronizacji</string>
@@ -3172,8 +3170,6 @@
     <string name="nway_first_unknown">nie odczytano teraz: zobaczysz to po pierwszej synchronizacji</string>
     <string name="nway_first_tip">Dokładna kopia traci dodatkowe utwory. Utwory, których serwis nie ma, zostają w pozostałych i znajdziesz je w jego przeglądzie.</string>
     <string name="nway_create_sync">Utwórz i synchronizuj</string>
-    <string name="nway_held">Usunięcia czekające na ciebie: %1$d › Podgląd</string>
-    <string name="nway_not_found_review">Nie znaleziono: %1$d › Przejrzyj</string>
     <string name="nway_remove_member_note">Playlista zostaje bez zmian; przestaje tylko być synchronizowana z grupą.</string>
     <string name="nway_pause">Pauza</string>
     <string name="nway_pause_desc">Grupa nie synchronizuje się, dopóki tego nie wyłączysz.</string>
@@ -5409,7 +5405,6 @@
     <string name="nway_warn_stops">To, co zmienisz w playlistach, które teraz tylko otrzymują, nie trafia już do pozostałych. Żaden utwór nie jest przez to usuwany.</string>
     <string name="nway_warn_removes">Przy następnej synchronizacji utwory, które są tylko w tej playliście, zostaną z niej usunięte.</string>
     <string name="nway_change_start">Synchronizacja zaczyna się tutaj</string>
-    <string name="nway_to_classic">Zrób klasyczną synchronizację: z jednej playlisty do drugiej</string>
     <string name="nway_first_merge_all">Ich utwory są łączone: %1$s</string>
     <string name="whats_new_25_equal_title">Synchronizacje wielokrotne po prostu</string>
     <string name="whats_new_25_equal_body">Kopiuj z jednej playlisty do pozostałych albo utrzymuj wszystkie takie same: wybierasz to u góry, a dotykając playlisty, mówisz, co się dzieje, gdy ją zmienisz. Twoje synchronizacje wielokrotne zostają bez zmian.</string>
@@ -5614,7 +5609,7 @@
     <string name="note_multi_exact_unconfirmed">Jeszcze nie usunięto, utwory w %2$s, których nie ma w synchronizacji wielokrotnej: %1$d. Ta playlista jest teraz dokładną kopią, więc zostałyby usunięte: otwórz podgląd, aby je zobaczyć, i potwierdź.</string>
     <string name="unplayable_to_do">Pozostało do zrobienia: %1$d. %2$s</string>
     <string name="nway_to_confirm">Do potwierdzenia</string>
-    <string name="nway_to_confirm_note">Utwory, które są tylko w tej playliście, zostają tu, dopóki się nie zgodzisz. Dotknij playlisty, aby zobaczyć i potwierdzić.</string>
+    <string name="nway_to_confirm_note">Utwory, które są tylko w tej playliście, zostają tu, dopóki się nie zgodzisz.</string>
     <string name="login_no_https">%1$s nie odpowiada przez https. Jeśli twój serwer ma tylko http, wpisz http:// przed adresem: dane logowania są wtedy przesyłane bez szyfrowania.</string>
     <string name="web_spotify_needs_premium_here">Bez Premium nie można teraz połączyć Spotify na Desktop i Docker.</string>
     <string name="web_headers_again">Dodatkowe nagłówki, które były ustawione: %1$s. Ich wartości nie są tu przechowywane: wpisz je ponownie.</string>
@@ -5984,6 +5979,53 @@
     <string name="to_fix_clear">Wyczyść wyszukiwanie i filtry</string>
     <string name="security_lock_no_screenshots">Po włączeniu nie można też robić zrzutów ekranu Trackhop: ta wersja Androida ukrywa ekrany tylko w ten sposób.</string>
     <string name="tools_make_not_listed">%1$s potwierdził, ale go nie pokazuje</string>
+    <string name="nway_last_title">Co zrobiła tu ostatnia synchronizacja</string>
+    <string name="nway_last_nothing">Nic się tu nie zmieniło: wszystko było aktualne.</string>
+    <string name="nway_last_before">Wcześniejsze uruchomienia</string>
+    <string name="nway_last_no_changes">Bez zmian</string>
+    <string name="nway_needs_you">Wymaga twojej uwagi</string>
+    <string name="nway_last_runs">Ostatnie uruchomienia</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s utwór dodany</item>
+        <item quantity="few">%1$s utwory dodane</item>
+        <item quantity="many">%1$s utworów dodanych</item>
+        <item quantity="other">%1$s utworu dodanego</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s utwór usunięty</item>
+        <item quantity="few">%1$s utwory usunięte</item>
+        <item quantity="many">%1$s utworów usuniętych</item>
+        <item quantity="other">%1$s utworu usuniętego</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s utwór nieznaleziony</item>
+        <item quantity="few">%1$s utwory nieznalezione</item>
+        <item quantity="many">%1$s utworów nieznalezionych</item>
+        <item quantity="other">%1$s utworu nieznalezionego</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">w %1$d serwisie</item>
+        <item quantity="few">w %1$d serwisach</item>
+        <item quantity="many">w %1$d serwisach</item>
+        <item quantity="other">w %1$d serwisu</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">z %1$d serwisu</item>
+        <item quantity="few">z %1$d serwisów</item>
+        <item quantity="many">z %1$d serwisów</item>
+        <item quantity="other">z %1$d serwisu</item>
+    </plurals>
+    <string name="server_handover_own_files">Ta synchronizacja bierze też twoje własne pliki, a twój serwer Trackhop jest starszy niż 2.6.0: usunąłby z %1$s utwory, które z nich pochodzą. Dlatego synchronizacja zostaje na tym telefonie. Zaktualizuj serwer, a potem przekaż ją ponownie.</string>
+    <string name="whats_new_holidays">Miłego świątecznego czasu życzy Trackhop</string>
+    <string name="whats_new_25_kept_title">Bezpieczniej, gdy playlisty mają być takie same</string>
+    <string name="whats_new_25_kept_body">Gdy twój serwer albo serwis, który potrafi to powiedzieć, nie ma już utworu, Trackhop nie usuwa go z twoich innych playlist: synchronizacja o tym informuje, a ty decydujesz w jej podglądzie. Zmianę zrobioną tuż po synchronizacji widzi następna. Do tego wiele poprawek: blokada aplikacji pyta ponownie po pięciu minutach nieobecności, a nieudane logowanie mówi, co zrobić.</string>
+    <string name="note_gone_from_service">Nie usunięto: %1$d. Tych utworów nie ma już w %2$s albo nie da się tego sprawdzić, więc być może nie zostały usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s utwór pominięty przez wcześniejszy wybór</item>
+        <item quantity="few">%1$s utwory pominięte przez wcześniejszy wybór</item>
+        <item quantity="many">%1$s utworów pominiętych przez wcześniejszy wybór</item>
+        <item quantity="other">%1$s utworu pominiętego przez wcześniejszy wybór</item>
+    </plurals>
     <string name="adds_waiting">Czeka: %1$d</string>
     <string name="note_adds_wait_listing">Na razie nie dodano ponownie: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc mogą one nadal być na playliście. Jeśli 6 godzin po pierwszym zauważeniu nadal ich nie będzie, doda je następna synchronizacja.</string>
     <string name="note_adds_wait_uncounted">Na razie nie dodano ponownie: %1$d. Były na playliście, a %2$s tym razem ich nie podaje, więc może ich brakować tylko w odpowiedzi. Jeśli 6 godzin po pierwszym zauważeniu nadal ich nie będzie, doda je następna synchronizacja.</string>

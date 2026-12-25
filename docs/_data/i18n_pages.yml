@@ -473,6 +473,17 @@ spotify-tidal:
   pt-BR: /guide/transferir-spotify-tidal
   fr: /guide/transferer-spotify-tidal
   de: /guide/spotify-zu-tidal
+  pl: /guide/przenies-spotify-do-tidal
+  ru: /guide/perenos-spotify-v-tidal
+  tr: /guide/spotify-tidal-aktarma
+  ja: /guide/spotify-tidal-ja
+  ko: /guide/spotify-tidal-ko
+  zh: /guide/spotify-tidal-zh
+  id: /guide/pindah-spotify-ke-tidal
+  hi: /guide/spotify-se-tidal
+  vi: /guide/chuyen-spotify-sang-tidal
+  uk: /guide/perenesennya-spotify-v-tidal
+  th: /guide/yai-spotify-pai-tidal
 spotify-server:
   en: /guide/spotify-to-navidrome-jellyfin
   it: /guide/playlist-spotify-navidrome-jellyfin-plex
@@ -487,9 +498,164 @@ spotify-amazon:
   pt-BR: /guide/transferir-spotify-amazon-music
   fr: /guide/transferer-spotify-amazon-music
   de: /guide/spotify-zu-amazon-music
+  pl: /guide/przenies-spotify-do-amazon-music
+  ru: /guide/perenos-spotify-v-amazon-music
+  tr: /guide/spotify-amazon-music-aktarma
+  ja: /guide/spotify-amazon-music-ja
+  ko: /guide/spotify-amazon-music-ko
+  zh: /guide/spotify-amazon-music-zh
+  id: /guide/pindah-spotify-ke-amazon-music
+  hi: /guide/spotify-se-amazon-music
+  vi: /guide/chuyen-spotify-sang-amazon-music
+  uk: /guide/perenesennya-spotify-v-amazon-music
+  th: /guide/yai-spotify-pai-amazon-music
 netease-qq:
   en: /guide/netease-qq-music
   zh: /guide/netease-qq-music-zh
 without-a-paid-service:
   en: /guide/without-a-paid-service
   it: /guide/senza-abbonamento
+troubleshooting:
+  en: /guide/troubleshooting
+  it: /guide/risoluzione-problemi
+  es: /guide/solucion-de-problemas
+  pt-BR: /guide/solucao-de-problemas
+  fr: /guide/depannage
+  de: /guide/fehlerbehebung
+  pl: /guide/rozwiazywanie-problemow
+  ru: /guide/reshenie-problem
+  tr: /guide/sorun-giderme
+  ja: /guide/troubleshooting-ja
+  ko: /guide/troubleshooting-ko
+  zh: /guide/troubleshooting-zh
+  id: /guide/pemecahan-masalah
+  hi: /guide/samasya-nivaran
+  vi: /guide/khac-phuc-su-co
+  uk: /guide/usunennya-nespravnostey
+  th: /guide/kan-kaekhai-panha
+sync-playlists:
+  en: /guide/sync-playlists
+  it: /guide/playlist-sincronizzate
+  es: /guide/mantener-playlists-sincronizadas
+  pt-BR: /guide/manter-playlists-sincronizadas
+  fr: /guide/garder-playlists-synchronisees
+  de: /guide/playlists-synchron-halten
+  pl: /guide/synchronizacja-playlist
+  ru: /guide/sinkhronizatsiya-pleylistov
+  tr: /guide/calma-listesi-senkronizasyonu
+  ja: /guide/sync-playlists-ja
+  ko: /guide/sync-playlists-ko
+  zh: /guide/sync-playlists-zh
+  id: /guide/sinkronisasi-playlist
+  hi: /guide/playlist-sync-mein-rakhein
+  vi: /guide/dong-bo-danh-sach-phat
+  uk: /guide/synkhronizatsiya-pleylystiv
+  th: /guide/sing-playlist-attanomat
+google-play-version:
+  en: /guide/google-play-version
+  it: /guide/trackhop-da-google-play
+  es: /guide/trackhop-de-google-play
+  pt-BR: /guide/trackhop-do-google-play
+  fr: /guide/trackhop-depuis-google-play
+  de: /guide/trackhop-aus-google-play
+  pl: /guide/trackhop-z-google-play
+  ru: /guide/trackhop-iz-google-play
+  tr: /guide/google-play-surumu
+  ja: /guide/google-play-version-ja
+  ko: /guide/google-play-version-ko
+  zh: /guide/google-play-version-zh
+  id: /guide/versi-google-play
+  hi: /guide/google-play-version-hi
+  vi: /guide/phien-ban-google-play
+  uk: /guide/versiya-z-google-play
+  th: /guide/google-play-version-th
+tidal-to-spotify:
+  en: /guide/tidal-to-spotify
+  it: /guide/trasferire-playlist-tidal-spotify
+  es: /guide/pasar-tidal-a-spotify
+  pt-BR: /guide/transferir-tidal-spotify
+  fr: /guide/transferer-tidal-spotify
+  de: /guide/tidal-zu-spotify
+  pl: /guide/przenies-tidal-do-spotify
+  ru: /guide/perenos-tidal-v-spotify
+  tr: /guide/tidal-spotify-aktarma
+  ja: /guide/tidal-spotify-ja
+  ko: /guide/tidal-spotify-ko
+  zh: /guide/tidal-spotify-zh
+  id: /guide/pindah-tidal-ke-spotify
+  hi: /guide/tidal-se-spotify
+  vi: /guide/chuyen-tidal-sang-spotify
+  uk: /guide/perenesennya-tidal-v-spotify
+  th: /guide/yai-tidal-pai-spotify
+amazon-music-to-spotify:
+  en: /guide/amazon-music-to-spotify
+  it: /guide/trasferire-playlist-amazon-music-spotify
+  es: /guide/pasar-amazon-music-a-spotify
+  pt-BR: /guide/transferir-amazon-music-spotify
+  fr: /guide/transferer-amazon-music-spotify
+  de: /guide/amazon-music-zu-spotify
+  pl: /guide/przenies-amazon-music-do-spotify
+  ru: /guide/perenos-amazon-music-v-spotify
+  tr: /guide/amazon-music-spotify-aktarma
+  ja: /guide/amazon-music-spotify-ja
+  ko: /guide/amazon-music-spotify-ko
+  zh: /guide/amazon-music-spotify-zh
+  id: /guide/pindah-amazon-music-ke-spotify
+  hi: /guide/amazon-music-se-spotify
+  vi: /guide/chuyen-amazon-music-sang-spotify
+  uk: /guide/perenesennya-amazon-music-v-spotify
+  th: /guide/yai-amazon-music-pai-spotify
+reporting-a-problem:
+  en: /guide/reporting-a-problem
+  it: /guide/segnalare-un-problema
+  es: /guide/informar-de-un-problema
+  pt-BR: /guide/relatar-um-problema
+  fr: /guide/signaler-un-probleme
+  de: /guide/problem-melden
+  pl: /guide/zglaszanie-problemu
+  ru: /guide/soobshchit-o-probleme
+  tr: /guide/sorun-bildirme
+  ja: /guide/reporting-a-problem-ja
+  ko: /guide/reporting-a-problem-ko
+  zh: /guide/reporting-a-problem-zh
+  id: /guide/melaporkan-masalah
+  hi: /guide/samasya-ki-report
+  vi: /guide/bao-cao-su-co
+  uk: /guide/povidomyty-pro-problemu
+  th: /guide/raingan-panha
+transfer-liked-songs:
+  en: /guide/transfer-liked-songs
+  it: /guide/trasferire-brani-preferiti
+  es: /guide/transferir-canciones-favoritas
+  pt-BR: /guide/transferir-musicas-curtidas
+  fr: /guide/transferer-titres-likes
+  de: /guide/lieblingssongs-uebertragen
+  pl: /guide/przenies-polubione-utwory
+  ru: /guide/perenos-lyubimykh-trekov
+  tr: /guide/begenilen-sarkilari-aktarma
+  ja: /guide/transfer-liked-songs-ja
+  ko: /guide/transfer-liked-songs-ko
+  zh: /guide/transfer-liked-songs-zh
+  id: /guide/pindah-lagu-yang-disukai
+  hi: /guide/pasandida-gaane-transfer
+  vi: /guide/chuyen-bai-hat-da-thich
+  uk: /guide/perenesennya-vpodobanykh-pisen
+  th: /guide/yai-phleng-thi-thukchai
+export-playlist-csv:
+  en: /guide/export-playlist-csv
+  it: /guide/esportare-playlist-csv
+  es: /guide/exportar-playlist-csv
+  pt-BR: /guide/exportar-playlist-csv-m3u
+  fr: /guide/exporter-playlist-csv
+  de: /guide/playlist-als-csv-exportieren
+  pl: /guide/eksport-playlisty-csv
+  ru: /guide/eksport-pleylista-csv
+  tr: /guide/calma-listesi-csv-aktarma
+  ja: /guide/export-playlist-csv-ja
+  ko: /guide/export-playlist-csv-ko
+  zh: /guide/export-playlist-csv-zh
+  id: /guide/ekspor-playlist-csv
+  hi: /guide/playlist-csv-export-hi
+  vi: /guide/xuat-danh-sach-phat-csv
+  uk: /guide/eksport-pleylysta-csv
+  th: /guide/song-ok-playlist-csv

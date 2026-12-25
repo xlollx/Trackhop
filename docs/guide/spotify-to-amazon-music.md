@@ -39,8 +39,8 @@ few accounts, in Europe, on its older player: with those, saved albums and follo
    account belongs to and sign in on Amazon's page.
 2. *Tools → Transfer many playlists*: Spotify on one side, Amazon Music on the other. Tick the playlists,
    and *Saved albums* and *Followed artists* if you want them.
-3. Start, then open the **review**: what Amazon Music doesn't have, or Trackhop wasn't sure about, is
-   there with suggestions.
+3. Start, then open the **review** (tap the status on the sync's card, such as *Not found: 3*): what Amazon
+   Music doesn't have, or Trackhop wasn't sure about, is there with suggestions.
 
 ## Copy your liked songs
 

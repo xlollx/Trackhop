@@ -56,6 +56,22 @@ class PlaylistHistoryTest {
         assertEquals(2, PlaylistHistory.head(env, "svc", "p")!!.versions[2].went)
     }
 
+    /** A liked list counts videos deleted since, and lists the others: read whole all the same. The user's own files are not in its count. */
+    @Test fun likedSongsOfWhichSomeAreDeletedAreKeptToo() = runBlocking {
+        for ((deleted, files) in listOf(3 to 0, 0 to 3)) {
+            val liked = object : MemoryService("liked") {
+                override fun libraryEntries(ctx: Env, asTarget: Boolean): List<Playlist> = listOf(Playlist(MusicProvider.LIKED_ID, "Liked songs", 13))
+                override suspend fun playlists(ctx: Env): List<Playlist> = emptyList()
+                override fun stillCounted(playlistId: String): List<String> = List(deleted) { "gone$it" }
+                override fun ownFiles(playlistId: String): List<OwnFile> = List(files) { OwnFile(OwnFiles.track("spotify:local:Band::Demo+$it:60", null, emptyList(), null, 0)!!, 0) }
+            }
+            liked.lists[MusicProvider.LIKED_ID] = (1..10).map { t(it) }.toMutableList()
+            env = ContractEnv()
+            LibraryTools.backupAll(env, liked)
+            assertEquals("$deleted deleted, $files files", if (deleted > 0) 1 else 0, PlaylistHistory.versions(env, "liked", MusicProvider.LIKED_ID).size)
+        }
+    }
+
     @Test fun anUnchangedPlaylistWritesNothing() {
         note(now, 1, 2, 3)
         PlaylistHistory.settle()

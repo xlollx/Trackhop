@@ -10,7 +10,7 @@ questions:
   - q: "Preciso do Spotify Premium?"
     a: "No app Android, não: o do GitHub ou do F-Droid funciona como está com uma conta gratuita, o do Google Play ou da AppGallery com o app gratuito Trackhop Bridge. O Desktop e o Docker precisam de uma chave de desenvolvedor do Spotify sua, que o Spotify só dá a contas Premium."
   - q: "As curtidas do YouTube Music viram músicas curtidas no Spotify?"
-    a: "Sim, as músicas que você curtiu no YouTube Music vão para as Músicas curtidas do Spotify. Os vídeos que você curtiu no YouTube e que não estão nessa lista não são copiados."
+    a: "Sim, se Músicas curtidas for a origem e também o destino: as músicas que você curtiu no YouTube Music vão para as Músicas curtidas do Spotify. No app Android, Transferir várias playlists escolhe esse destino sozinho, a não ser que você já tenha uma sincronização para elas com o Spotify: essa mantém o destino dela. Os vídeos que você curtiu no YouTube e que não estão nessa lista não são copiados."
   - q: "Por que algumas músicas não chegaram ao Spotify?"
     a: "Quase sempre porque o Spotify não tem: um trecho ao vivo, um cover, um remix ou um vídeo enviado por um fã muitas vezes só existe no YouTube. O Trackhop lista essas músicas depois da execução, com sugestões quando tem alguma. Se o Spotify só tem outra versão de uma música, o Trackhop pode adicionar essa. As correspondências de que ele não tem certeza ficam em Revisar para você conferir."
 ---
@@ -43,13 +43,22 @@ Com uma chave do Google, o Trackhop lê suas **playlists e músicas curtidas**. 
 2. **Conecte o Spotify** do mesmo jeito.
 3. Abra *Ferramentas → Transferir várias playlists*, com o YouTube Music de um lado e o Spotify do outro. Marque as playlists que quiser e, no topo da lista, *Músicas curtidas*, *Álbuns
    salvos* e *Artistas seguidos*.
-4. Comece. As playlists são copiadas uma após a outra, cada uma para uma playlist nova do Spotify com o mesmo nome. Se uma playlist já tem uma sincronização entre os dois serviços, é ela que roda, com as configurações dela. Curtidas, álbuns e artistas vão para o lugar deles na sua biblioteca do
-   Spotify.
-5. Abra **Revisar**: ali estão, com sugestões, as músicas que o Spotify não tem e aquelas de que o Trackhop não tinha certeza. Sua escolha fica guardada.
+4. Comece. As playlists são copiadas uma após a outra, cada uma para uma playlist nova do Spotify com o mesmo
+   nome. Curtidas, álbuns e artistas vão para o lugar deles na sua biblioteca do Spotify. O que já tem uma
+   sincronização com o Spotify usa essa mesma, com as configurações e o destino dela: se as curtidas já vão para
+   uma playlist comum, continuam indo para lá.
+5. Abra a **revisão** (toque no status no cartão da sincronização, por exemplo *Não encontradas: 3*, ou no link
+   *Review* no Desktop e no Docker). Ali estão, com sugestões, as músicas que o Spotify não tem e aquelas de que
+   o Trackhop não tinha certeza. Sua escolha fica guardada.
 
-*Transferir várias playlists* fica no app Android. No Desktop e no Docker, que são em inglês, abra o YouTube Music em *Playlists*, marque as playlists, escolha o Spotify em *Copy the ticked playlists to* e clique em *Copy*; músicas curtidas, álbuns e
-artistas precisam de uma sincronização cada. Para uma playlist só, crie também uma sincronização: *Nova sincronização*, YouTube Music como origem, Spotify como destino e uma playlist nova. A **prévia** mostra o que vai ser adicionado antes de qualquer coisa ser
-gravada.
+*Transferir várias playlists* fica no app Android. No Desktop e no Docker, que são em inglês, abra o YouTube
+Music em *Playlists*, marque as playlists, escolha o Spotify em *Copy the ticked playlists to*, marque *Keep
+them in sync (daily)* se quiser que continue e clique em *Copy*: a cópia começa na hora, sem prévia. Ali,
+músicas curtidas, álbuns e artistas precisam de uma sincronização cada: em *New sync*, escolha o mesmo item dos
+dois lados (*Liked songs*, *Saved albums* ou *Followed artists*), porque o formulário propõe uma playlist nova.
+Para uma playlist só, crie também uma sincronização: *Nova sincronização* (*New sync* no Desktop e no Docker),
+YouTube Music como origem, Spotify como destino e uma playlist nova. A **prévia** mostra o que vai ser
+adicionado antes de qualquer coisa ser gravada.
 
 Se alguém mandou para você o link de uma playlist do YouTube, não é preciso salvá-la antes: veja [YouTube to Spotify](youtube-to-spotify) (em inglês).
 

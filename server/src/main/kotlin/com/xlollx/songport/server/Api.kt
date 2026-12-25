@@ -553,6 +553,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     when {
         rest == listOf("status") && method == "GET" -> json(200, buildJsonObject {
             put("version", version)
+            // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles).
+            put("features", buildJsonArray { add("ownFiles") })
             put("syncs", jobs.size)
             put("running", buildJsonArray { running.keys.forEach { add(it) } })
             put("lastRun", jobs.maxOfOrNull { it.lastRunEpoch } ?: 0)
@@ -648,6 +650,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     // ?fresh=check looks the source up now; otherwise a check starts in the background.
                     if (query["fresh"] == "check" && FreshnessServer.worthChecking(job)) kotlinx.coroutines.runBlocking { FreshnessServer.checkNow(env, job) } else FreshnessServer.refresh(env, listOf(job))
                     Api.job(env, job, job.id in running).forEach { (k, v) -> put(k, v) }
+                    // The target's songs it holds for the user's own files: a phone that takes the sync back holds them too.
+                    com.xlollx.songport.sync.OwnFiles.held(env.store, job.id).takeIf { it.isNotEmpty() }?.let { ids -> put("ownFilesHeld", buildJsonArray { ids.forEach { add(it) } }) }
                     put("runs", JsonArray(env.store.data.reports.filter { it.jobId == job.id }.take(20).map { Api.run(it, tracks = false) }))
                 })
                 rest.size == 3 && (rest[2] == "enable" || rest[2] == "disable") && method == "POST" -> {

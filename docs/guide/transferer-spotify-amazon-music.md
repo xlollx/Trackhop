@@ -40,7 +40,9 @@ lecteur : avec ceux-là, les albums enregistrés et les artistes suivis ne fonc
    et connecte-toi sur la page d’Amazon.
 2. *Outils → Transférer plusieurs playlists* : Spotify d’un côté, Amazon Music de l’autre. Coche les playlists et, si tu les veux, *Albums
    enregistrés* et *Artistes suivis*.
-3. Lance le transfert, puis ouvre **Vérifier** : tu y trouves, avec des suggestions, ce qu’Amazon Music n’a pas et ce dont Trackhop n’était pas sûr.
+3. Lance le transfert, puis ouvre la **vérification** (touche l’état sur la carte de la sync, par exemple
+   *Introuvables : 3*) : tu y trouves, avec des suggestions, ce qu’Amazon Music n’a pas et ce dont Trackhop
+   n’était pas sûr.
 
 ## Transférer tes titres likés
 
@@ -65,6 +67,6 @@ arrive tout seul sur Amazon Music.
 
 ## Dans l’autre sens : d’Amazon Music vers Spotify
 
-Tout cela marche aussi d’Amazon Music vers Spotify : voir [Amazon Music to Spotify](amazon-music-to-spotify) (en anglais).
+Tout cela marche aussi d’Amazon Music vers Spotify : voir [Amazon Music vers Spotify](transferer-amazon-music-spotify).
 
 [Transférer des playlists entre tous les services](transferer-playlists) · [Spotify vers TIDAL](transferer-spotify-tidal) · [Spotify vers YouTube Music](transferer-spotify-youtube-music) · [Premiers pas](premiers-pas) · [Toutes les pages du guide](./)

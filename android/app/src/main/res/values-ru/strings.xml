@@ -3157,8 +3157,6 @@
     <string name="plugins_source_title">Trackhop на GitHub</string>
     <string name="plugins_source_desc">Интерфейс коннекторов с документацией в исходном коде Trackhop</string>
     <string name="nway_title">На нескольких сервисах</string>
-    <string name="nway_entry_title">Один плейлист на нескольких сервисах</string>
-    <string name="nway_entry_desc">Один и тот же плейлист на 3 и более сервисах, без «эха» от цепочки синхронизаций.</string>
     <string name="nway_exact_desc">Всегда как остальные: лишние треки здесь удаляются.</string>
     <string name="nway_add">Добавить плейлист</string>
     <string name="nway_first_title">Что произойдёт при первой синхронизации</string>
@@ -3170,8 +3168,6 @@
     <string name="nway_first_unknown">сейчас не прочитан: вы увидите это после первой синхронизации</string>
     <string name="nway_first_tip">Точная копия теряет лишние треки. Треки, которых нет на сервисе, остаются на остальных, и вы найдёте их в его проверке.</string>
     <string name="nway_create_sync">Создать и синхронизировать</string>
-    <string name="nway_held">Удалений ждёт подтверждения: %1$d › Предпросмотр</string>
-    <string name="nway_not_found_review">Не найдено: %1$d › Проверить</string>
     <string name="nway_remove_member_note">Плейлист остаётся как есть; он просто перестаёт синхронизироваться с группой.</string>
     <string name="nway_pause">Пауза</string>
     <string name="nway_pause_desc">Группа не синхронизируется, пока вы это не выключите.</string>
@@ -5407,7 +5403,6 @@
     <string name="nway_warn_stops">Изменения в плейлистах, которые теперь только получают, больше не попадают в остальные. Ни один трек из-за этого не удаляется.</string>
     <string name="nway_warn_removes">При следующей синхронизации треки, которые есть только в этом плейлисте, будут из него удалены.</string>
     <string name="nway_change_start">Синхронизация начинается здесь</string>
-    <string name="nway_to_classic">Сделать обычную синхронизацию: из одного плейлиста в другой</string>
     <string name="nway_first_merge_all">Их треки объединяются: %1$s</string>
     <string name="whats_new_25_equal_title">Мультисинхронизации простыми словами</string>
     <string name="whats_new_25_equal_body">Копируйте из одного плейлиста в остальные или держите все одинаковыми: выбор вверху, а нажав на плейлист, вы решаете, что будет при его изменении. Ваши мультисинхронизации остаются как есть.</string>
@@ -5612,7 +5607,7 @@
     <string name="note_multi_exact_unconfirmed">Пока не удалены треки в %2$s, которых нет в мультисинхронизации: %1$d. Этот плейлист теперь точная копия, поэтому они были бы удалены: откройте предпросмотр, чтобы увидеть их, и подтвердите.</string>
     <string name="unplayable_to_do">Осталось сделать: %1$d. %2$s</string>
     <string name="nway_to_confirm">Нужно подтвердить</string>
-    <string name="nway_to_confirm_note">Треки, которые есть только в этом плейлисте, остаются здесь, пока вы не согласитесь. Нажмите на плейлист, чтобы посмотреть и подтвердить.</string>
+    <string name="nway_to_confirm_note">Треки, которые есть только в этом плейлисте, остаются здесь, пока вы не согласитесь.</string>
     <string name="login_no_https">%1$s не отвечает по https. Если у вашего сервера только http, напишите http:// перед адресом: данные для входа тогда передаются без шифрования.</string>
     <string name="web_spotify_needs_premium_here">Без Premium подключить Spotify на Desktop и Docker сейчас нельзя.</string>
     <string name="web_headers_again">Дополнительные заголовки, которые были: %1$s. Их значения здесь не хранятся: введите их снова.</string>
@@ -5982,6 +5977,53 @@
     <string name="to_fix_clear">Сбросить поиск и фильтры</string>
     <string name="security_lock_no_screenshots">При включении нельзя делать и снимки экрана Trackhop: эта версия Android скрывает экраны только так.</string>
     <string name="tools_make_not_listed">%1$s подтвердил, но не показывает её</string>
+    <string name="nway_last_title">Что здесь сделала последняя синхронизация</string>
+    <string name="nway_last_nothing">Здесь ничего не изменилось: всё уже было актуально.</string>
+    <string name="nway_last_before">Предыдущие запуски</string>
+    <string name="nway_last_no_changes">Без изменений</string>
+    <string name="nway_needs_you">Требует внимания</string>
+    <string name="nway_last_runs">Последние запуски</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s песня добавлена</item>
+        <item quantity="few">%1$s песни добавлены</item>
+        <item quantity="many">%1$s песен добавлено</item>
+        <item quantity="other">%1$s песни добавлено</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s песня удалена</item>
+        <item quantity="few">%1$s песни удалены</item>
+        <item quantity="many">%1$s песен удалено</item>
+        <item quantity="other">%1$s песни удалено</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s песня не найдена</item>
+        <item quantity="few">%1$s песни не найдены</item>
+        <item quantity="many">%1$s песен не найдено</item>
+        <item quantity="other">%1$s песни не найдено</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">в %1$d сервисе</item>
+        <item quantity="few">в %1$d сервисах</item>
+        <item quantity="many">в %1$d сервисах</item>
+        <item quantity="other">в %1$d сервиса</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">из %1$d сервиса</item>
+        <item quantity="few">из %1$d сервисов</item>
+        <item quantity="many">из %1$d сервисов</item>
+        <item quantity="other">из %1$d сервиса</item>
+    </plurals>
+    <string name="server_handover_own_files">Эта синхронизация берёт и ваши собственные файлы, а ваш сервер Trackhop старше версии 2.6.0: он убрал бы из %1$s песни, которые появились из них. Поэтому синхронизация остаётся на этом телефоне. Обновите сервер и передайте её снова.</string>
+    <string name="whats_new_holidays">Trackhop поздравляет вас с праздниками</string>
+    <string name="whats_new_25_kept_title">Надёжнее, когда плейлисты остаются одинаковыми</string>
+    <string name="whats_new_25_kept_body">Если на вашем сервере или в сервисе, который умеет об этом сообщить, трека больше нет, Trackhop больше не удаляет его из других ваших плейлистов: синхронизация скажет об этом, а решите вы в её предпросмотре. Изменение, сделанное сразу после синхронизации, увидит следующая. И много исправлений: блокировка приложения спрашивает снова после пяти минут отсутствия, а неудавшийся вход подсказывает, что делать.</string>
+    <string name="note_gone_from_service">Не удалено: %1$d. Этих треков больше нет в %2$s, или узнать это не удаётся, поэтому, возможно, их убрали не вы. Они остаются в других ваших плейлистах. Чтобы удалить их и оттуда, откройте предпросмотр и подтвердите.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s песня не добавлена по вашему прежнему выбору</item>
+        <item quantity="few">%1$s песни не добавлены по вашему прежнему выбору</item>
+        <item quantity="many">%1$s песен не добавлено по вашему прежнему выбору</item>
+        <item quantity="other">%1$s песни не добавлено по вашему прежнему выбору</item>
+    </plurals>
     <string name="adds_waiting">Ждут: %1$d</string>
     <string name="note_adds_wait_listing">Пока не добавлено снова: %1$d. %2$s показывает %3$d из %4$d треков, которые насчитывает, поэтому эти треки могут по-прежнему быть в плейлисте. Если их не будет и через 6 часов после первого раза, их добавит следующая синхронизация.</string>
     <string name="note_adds_wait_uncounted">Пока не добавлено снова: %1$d. Они были в плейлисте, а %2$s в этот раз их не показывает, поэтому они могли пропасть только из ответа. Если их не будет и через 6 часов после первого раза, их добавит следующая синхронизация.</string>

@@ -27,7 +27,7 @@ Trackhop으로 YouTube Music 플레이리스트와 좋아요 표시한 곡을 Sp
 3. **플레이리스트가 하나일 때:** *동기화 → 새 동기화*에서 원본으로 *YouTube Music*과 플레이리스트(또는
    *좋아요 표시한 곡*)를, 대상으로 *Spotify*와 *새 플레이리스트 만들기*를 선택하세요.
    **여러 개를 한 번에 옮길 때:** *도구 → 여러 플레이리스트 전송*을 사용하세요.
-   이 기능은 Android 앱에 있습니다. Desktop과 Docker에서는 *Playlists*에서 서비스를 열어 플레이리스트를 선택하고, *Copy the ticked playlists to*에서 Spotify를 고른 뒤 *Copy*를 누르세요.
+   이 기능은 Android 앱에 있습니다. Desktop과 Docker에서는 *Playlists*에서 서비스를 열어 플레이리스트를 선택하고, *Copy the ticked playlists to*에서 Spotify를 고르고, 계속 동기화하려면 *Keep them in sync (daily)*도 선택한 다음 *Copy*를 누르세요. 복사는 미리보기 없이 바로 시작됩니다.
    좋아요 표시한 곡, 앨범, 아티스트는 각각 따로 동기화를 만드세요. 본인의 Google 키를 사용하면 Trackhop은 플레이리스트와 좋아요 표시한 곡만 읽을 수 있습니다.
    *여러 플레이리스트 전송*은 플레이리스트에 이미 있는 두 서비스 사이의 동기화를 다시 사용하고, *새 동기화*는 동기화를 하나 더 만듭니다.
 4. **미리보기**로 확인하고 실행한 뒤, Spotify에 없는 곡이 있는지 **검토**에서 확인하세요.
