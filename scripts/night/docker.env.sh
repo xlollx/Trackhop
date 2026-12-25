@@ -13,5 +13,8 @@ export CMD_FILES='sudo python3 files.py "$DATA"'
 export CMD_HALF='sudo find "$DATA" -name "*.tmp" -printf "%f %T@\n"'
 # The runner's own JDK asks the server in the container (it has none): a full collection, then the classes.
 export CMD_HEAP='sudo "$JAVA_HOME_17_X64/bin/jcmd" "$(docker inspect -f "{{.State.Pid}}" trackhop)" GC.class_histogram'
+# Before that, the same process as it is: Java's count by part, where its heap lies, and every mapping's resident pages.
+export CMD_NATIVE='p=$(docker inspect -f "{{.State.Pid}}" trackhop); for c in "VM.native_memory summary scale=KB" GC.heap_info; do sudo "$JAVA_HOME_17_X64/bin/jcmd" $p $c; done; sudo cat /proc/$p/smaps'
+export CMD_OUT='docker logs trackhop 2>&1'
 export CMD_LOG='sudo cat "$DATA/songport.log.1" "$DATA/songport.log" 2>/dev/null'
 export CMD_EXTRA='h=$(docker inspect -f "{{.State.Health.Status}} {{.State.OOMKilled}}" trackhop); [ "$h" = "healthy false" ] || echo "the container ended as: $h (healthy, out of memory)"'

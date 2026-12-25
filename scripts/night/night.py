@@ -41,7 +41,6 @@ def token():
     if PW:
         if TOKEN: return
         TOKEN = re.search(r"th_[\w-]+", http("POST", "/tools/api", form={"action": "token"})[1]).group()
-        print(f"::add-mask::{TOKEN}", flush=True)
     else: TOKEN = json.load(open(os.path.join(DATA, "cli.json")))["key"]
 def api(method, path, body=None):
     c, t, _ = http(method, "/api/v1" + path, body=body, auth="Bearer " + TOKEN)
@@ -189,7 +188,9 @@ def storm():
 # ---- memory: what is still held after a full collection
 heaps = []
 def heap():
-    """Live memory after a full collection, with the classes that hold it."""
+    """Live memory after a full collection, with the classes that hold it. Before it, the process as it is: Java's own
+    count of its memory by part, and the pages by part (heap, code, malloc, files), to say what resident memory is."""
+    open(f"native-{len(heaps) + 1}.txt", "w").write(sh("CMD_NATIVE", check=False))
     t = sh("CMD_HEAP", check=False); m = re.search(r"^Total\s+(\d+)\s+(\d+)", t, re.M)
     if not m: return fail("no answer to the question about memory: " + t[:200])
     rows = {c: int(b) for b, c in re.findall(r"^\s*\d+:\s+\d+\s+(\d+)\s+(\S+)", t, re.M)}
@@ -212,7 +213,7 @@ plan += [(at(0.50), restart), (at(0.58), cut), (at(0.67), mend), (at(0.84), kill
 FIRST = at(0.5) - 60    # the end of the first life: from its 25th minute the history is full and the pages all seen, so what is held must stay
 plan += [(T0 + m * 60, heap) for m in (range(25, int((FIRST - T0) / 60) - 5, 30) if LONG else [int(T / 300)])] + [(FIRST, heap)]
 plan.sort(key=lambda p: p[0]); PAGES = ["/", "/connectors", "/syncs/night-beat", "/tools", "/syncs/new", "/connectors/add"]
-turn = life = misses = 0
+turn = life = misses = 0; table = open("samples.csv", "w"); table.write("time,life,memory_mb,open_files,threads,health_s\n")
 while time.time() < at(1):
     while plan and plan[0][0] <= time.time():
         f = plan.pop(0)[1]
@@ -223,7 +224,9 @@ while time.time() < at(1):
     misses = 0 if ok else misses + 1
     if misses == 2: fail(f"/health twice in a row: {said}")
     p = sh("CMD_PROBE", check=False).split()
-    if len(p) >= 3: samples.append((time.time(), life, int(p[0]) // 1024, int(p[1]), int(p[2]), took))
+    if len(p) >= 3:
+        samples.append((time.time(), life, int(p[0]) // 1024, int(p[1]), int(p[2]), took))
+        table.write(",".join(str(round(v, 3)) for v in samples[-1]) + "\n"); table.flush()
     try:
         for x in (PAGES[turn % len(PAGES)], "/api/v1/status"):
             c = http("GET", x, auth=("Bearer " + TOKEN) if x.startswith("/api") else None)[0]
@@ -295,6 +298,5 @@ extra = sh("CMD_EXTRA", check=False)
 if extra: fail(extra)
 out = [f"### Night test, {E.get('WHAT', '')}: {'**' + str(len(bad)) + ' things did not hold**' if bad else 'all held'}", f"{T / 60:.0f} minutes, {len(runs)} runs ({len(cutruns)} failed), {len(beats)} timed starts, latest {max(late, default=0):.0f} s after its time; fakes answered {a['stats']['calls']} and {b['stats']['calls']} calls", *notes, *("- " + x for x in bad)]
 print("\n".join(out))
-if E.get("GITHUB_STEP_SUMMARY"): open(E["GITHUB_STEP_SUMMARY"], "a").write("\n\n".join(out) + "\n")
-with open("samples.csv", "w") as f: f.write("time,life,memory_mb,open_files,threads,health_s\n" + "\n".join(",".join(str(round(v, 3)) for v in q) for q in samples))
+open("summary.md", "w").write("\n\n".join(out) + "\n")
 sys.exit(1 if bad else 0)
