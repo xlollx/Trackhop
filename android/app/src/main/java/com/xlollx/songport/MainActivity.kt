@@ -1274,7 +1274,7 @@ private fun MainScreen(
                     tipsOpen = false; tab = MainActivity.TAB_SETTINGS; focusAutomation = true
                 }) })
                 current != null -> ({
-                    val classic: @Composable (com.xlollx.songport.ui.NewSyncKind?) -> Unit = { kind ->
+                    val classic: @Composable (com.xlollx.songport.ui.NewSyncKinds?) -> Unit = { kinds ->
                         SyncEditorScreen(
                             job = current,
                             onCancel = { editing = null },
@@ -1284,7 +1284,7 @@ private fun MainScreen(
                             onAddService = { service, side -> leaveForAccounts(current, side, service.id) },
                             arrival = editorArrival, onArrivalTaken = { editorArrival = null },
                             twinName = editingTwinId?.let { store.job(it) }?.takeIf { it.linkedJobId == current.id }?.name,
-                            kind = kind,
+                            kinds = kinds,
                             onSave = { job, reverse ->
                                 val previous = store.job(job.id)
                                 saveJob(job)

@@ -106,7 +106,7 @@ private val ItemsSaver = listSaver<List<NwayEdit.Item>, String>(save = { it.map(
  * does. Nothing is changed until then, and then all of it is, as one change.
  *
  * [groupId] null: a new one. [open]: what the group's page asked for, open at once: [NwayOpen.ADD],
- * [NwayOpen.START] or another playlist for one of its own ([NwayOpen.change]). [kind]: the page of a
+ * [NwayOpen.START] or another playlist for one of its own ([NwayOpen.change]). [kinds]: the page of a
  * new sync, with the switch to the classic kind at its top ([NewSyncScreen]); null for a saved one,
  * which stays the kind it is.
  */
@@ -115,7 +115,7 @@ private val ItemsSaver = listSaver<List<NwayEdit.Item>, String>(save = { it.map(
 fun NwayEditorScreen(
     groupId: String?, open: String? = null,
     onClose: () -> Unit, onDone: () -> Unit,
-    kind: NewSyncKind? = null,
+    kinds: NewSyncKinds? = null,
 ) {
     val ctx = LocalContext.current
     val env = ctx.env
@@ -151,12 +151,12 @@ fun NwayEditorScreen(
     fun shared() = NwayForm(items, equal).pair().let { (from, to) ->
         NewSyncShared(name, color, tagDraft.carried(), NewSyncShared.Timing(everyM, atStr, daysCsv, scheduleId, scheduleSaved), wifi, from?.let(NewSyncShared::of), to?.let(NewSyncShared::of))
     }
-    KindForm(kind, NewSyncShared(timing = NewSyncShared.Timing(every = 60, saved = store.data.settings.savedSchedules.isNotEmpty())), ::shared, take = { s ->
+    val shownWith = takenOver(kinds, NewSyncShared(timing = NewSyncShared.Timing(every = 60, saved = store.data.settings.savedSchedules.isNotEmpty())), ::shared) { s ->
         name = s.name.take(Invite.MAX_NAME); color = s.color; tagDraft = tagDraftOf(s.tags); wifi = s.wifiOnly
         s.timing.let { everyM = it.every; atStr = it.at; daysCsv = it.days; scheduleId = it.scheduleId; scheduleSaved = it.saved }
         val now = NwayForm(items, equal)
         now.withPair(s.source?.item, s.target?.item, env).let { if (it !== now) set(it) }
-    }, unsaved = { items.isNotEmpty() || name.isNotBlank() || kind?.unsaved == true })
+    }
     val form = NwayForm(items, equal)
     fun choose(to: Boolean) {
         if (to == equal) return
@@ -181,7 +181,7 @@ fun NwayEditorScreen(
     // Only what was touched is written: a group opened and saved as it is stays the very same.
     val timingTouched = card == null || timed(card).let { Schedules.specOf(it) != Schedules.specOf(card) || it.scheduleId != card.scheduleId || it.wifiOnly != card.wifiOnly }
     val lookTouched = card == null || (card.label ?: card.color) != color || card.tags != tagDraft.all
-    val changed = if (opened == null) items.isNotEmpty() || name.isNotBlank() else draft.unasked() != opened.second.unasked() || timingTouched || lookTouched
+    val changed = if (opened == null) items.isNotEmpty() || name.isNotBlank() || kinds?.unsaved == true else draft.unasked() != opened.second.unasked() || timingTouched || lookTouched
 
     // Whose a playlist of a saved sync is, asked as soon as it is given a place that depends on it: said here, not after Save.
     androidx.compose.runtime.LaunchedEffect(items, equal, picking == NwayOpen.START) {
@@ -192,7 +192,7 @@ fun NwayEditorScreen(
             items = items.map { i -> if (i.owned != null) i else known.firstOrNull { it.owned != null && it.same(i) }?.let { i.copy(owned = it.owned) } ?: i }
     }
 
-    val close = rememberDiscardGuard(changed, also = { kind?.unsaved == true }, onClose = onClose)
+    val close = rememberDiscardGuard(changed, onClose = onClose)
     ScreenBackHandler { close() }
     // The group deleted meanwhile (a file brought in): nothing to edit.
     if (!isNew && group == null) { androidx.compose.runtime.LaunchedEffect(Unit) { onClose() }; return }
@@ -280,8 +280,8 @@ fun NwayEditorScreen(
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(kind?.scroll ?: rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (kind != null) KindChoice(multi = true) { kind.other() }
+        Column(Modifier.padding(padding).verticalScroll(kinds?.scroll ?: rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (kinds != null) KindChoice(multi = true) { kinds.change(shared(), shownWith(), changed) }
             NwayChoice(equal) { choose(it) }
             // A multi sync that exists: what the change brings, before Preview and not only in it.
             if (changes.isNotEmpty() && missing == null) nwayWarnings(NwayForm.consequences(changes)).forEach { NwayNote(it, Modifier.testTag(NWAY_WARNING_TAG)) }
@@ -293,7 +293,7 @@ fun NwayEditorScreen(
                 ItemRow(t, songs[t.downId], if (t.mode == NwayEdit.Mode.TWO_WAY) null else nwayWay(t.mode), Modifier.testTag(nwayRowTag(i)), more = true) { sheetFor = i }
             }
             @Composable fun add() = PrefRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.nway_add), null, Modifier.testTag(NWAY_ADD_TAG), chevron = false) { picking = NwayOpen.ADD }
-            Built(kind, 2) { if (!equal) {
+            if (!equal) {
                 NwayBlock(stringResource(R.string.nway_starts_here)) {
                     val s = up.firstOrNull()
                     if (s == null) PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.nway_choose_start), null, Modifier.testTag(NWAY_START_TAG)) { picking = NwayOpen.START }
@@ -308,17 +308,16 @@ fun NwayEditorScreen(
                     NwayBlock(stringResource(R.string.nway_only_receive), count = down.size) { rows(down) }
                 }
                 if (group == null) NwayFirstNote()
-            } }
-            Built(kind, 3) { NwayBlock(stringResource(R.string.editor_step_options)) {
+            }
+            NwayBlock(stringResource(R.string.editor_step_options)) {
                 Column(Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name, onValueChange = { name = it.take(Invite.MAX_NAME) }, label = { Text(stringResource(R.string.editor_name)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Text(named) },
                 )
                 Text(stringResource(R.string.job_color), style = MaterialTheme.typography.labelLarge)
-                Built(kind, 4) { JobColorPicker(color, data.settings.labels) { color = it } }
-                Built(kind, 5) { TagsEditor(tagDraft, data.syncs) { tagDraft = it } }
-                Built(kind, 6) {
+                JobColorPicker(color, data.settings.labels) { color = it }
+                TagsEditor(tagDraft, data.syncs) { tagDraft = it }
                 Text(stringResource(R.string.editor_schedule), style = MaterialTheme.typography.labelLarge)
                 // A saved schedule picked from the library (every sync of the group is linked to it), or the timing set by hand.
                 SchedulePicker(
@@ -330,8 +329,7 @@ fun NwayEditorScreen(
                 }
                 SwitchRow(stringResource(R.string.editor_wifi_only), stringResource(R.string.editor_wifi_only_desc), wifi, modifier = Modifier.testTag(NWAY_WIFI_TAG)) { wifi = it }
                 }
-                }
-            } }
+            }
         }
     }
 

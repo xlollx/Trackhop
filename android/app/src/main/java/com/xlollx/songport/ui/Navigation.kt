@@ -113,6 +113,8 @@ fun BackAwareScreen(key: Any?, page: @Composable () -> Unit) {
         val own = remember { arrayOf(page) }
         val stays = shown == key
         if (stays) own[0] = page
+        val back = LocalOnBackPressedDispatcherOwner.current
+        val deaf = remember(back) { back?.let { DeafToBack(it) } }
         val p = if (stays) progress.value else 0f
         Box(
             Modifier.fillMaxSize().graphicsLayer {
@@ -122,21 +124,13 @@ fun BackAwareScreen(key: Any?, page: @Composable () -> Unit) {
                 translationX = (if (progress.edge == 0) 1f else -1f) * p * size.width * 0.08f
             },
         ) {
-            CompositionLocalProvider(LocalBackProgress provides progress) { WithBack(heard = stays) { own[0]() } }
+            val provided = if (stays || deaf == null) arrayOf(LocalBackProgress provides progress) else arrayOf(LocalBackProgress provides progress, LocalOnBackPressedDispatcherOwner provides deaf)
+            CompositionLocalProvider(*provided) { own[0]() }
         }
     }
 }
 
-/** [content], whose Back is pressed only while it is [heard]: not for a screen going away, nor for one kept ready out of sight. */
-@Composable
-internal fun WithBack(heard: Boolean, content: @Composable () -> Unit) {
-    val back = LocalOnBackPressedDispatcherOwner.current
-    val deaf = remember(back) { back?.let { DeafToBack(it) } }
-    val now = if (heard) back else deaf
-    if (now == null) content() else CompositionLocalProvider(LocalOnBackPressedDispatcherOwner provides now) { content() }
-}
-
-/** What a screen whose Back is not heard registers it with: nobody presses it. */
+/** What a screen that is going away registers its Back with: nobody presses it. */
 private class DeafToBack(of: OnBackPressedDispatcherOwner) : OnBackPressedDispatcherOwner, androidx.lifecycle.LifecycleOwner by of {
     override val onBackPressedDispatcher = OnBackPressedDispatcher {}
 }
@@ -176,14 +170,13 @@ val ProviderSaver = androidx.compose.runtime.saveable.Saver<com.xlollx.songport.
  * tap beside the dialog or the top bar's arrow asks "Discard changes?" (Discard / Keep editing)
  * instead of dropping it; with nothing [changed] it closes at once. Returns that close: for the
  * dialog's onDismissRequest, the arrow and, on a full-screen editor, [ScreenBackHandler]. An
- * explicit Cancel button keeps closing at once. [also]: something changed elsewhere, asked for at that moment. [onKeep]: "Keep editing" chosen (a sheet swiped
+ * explicit Cancel button keeps closing at once. [onKeep]: "Keep editing" chosen (a sheet swiped
  * away shows itself again).
  */
 @Composable
-fun rememberDiscardGuard(changed: Boolean, onKeep: () -> Unit = {}, also: () -> Boolean = { false }, onClose: () -> Unit): () -> Unit {
+fun rememberDiscardGuard(changed: Boolean, onKeep: () -> Unit = {}, onClose: () -> Unit): () -> Unit {
     var asking by rememberSaveable { mutableStateOf(false) }
     val nowChanged by rememberUpdatedState(changed)
-    val alsoNow by rememberUpdatedState(also)
     val close by rememberUpdatedState(onClose)
     val keep by rememberUpdatedState(onKeep)
     if (asking) FitDialog(
@@ -211,7 +204,7 @@ fun rememberDiscardGuard(changed: Boolean, onKeep: () -> Unit = {}, also: () -> 
         {
             val onScreen = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) &&
                 android.os.SystemClock.uptimeMillis() - resumedAt[0] > RESUME_SETTLE_MS
-            if (onScreen) { if (nowChanged || alsoNow()) asking = true else close() }
+            if (onScreen) { if (nowChanged) asking = true else close() }
         }
     }
 }

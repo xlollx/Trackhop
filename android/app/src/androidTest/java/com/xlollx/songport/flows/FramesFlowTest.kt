@@ -34,8 +34,7 @@ abstract class FramesFlowTest : FlowTest() {
     fun animationsAsTheyWere() { shell("settings put global animator_duration_scale ${if (scale == "null") "1" else scale}") }
 
     private fun nodes(v: View, merged: Boolean, out: MutableList<SemanticsNode> = ArrayList()): List<SemanticsNode> {
-        // Not what is kept ready out of sight: nobody sees it, and nothing reads it.
-        if (v is RootForTest) out += v.semanticsOwner.getAllSemanticsNodes(mergingEnabled = merged).filter { n -> generateSequence(n) { it.parent }.none { it.config.getOrNull(SemanticsProperties.TestTag) == com.xlollx.songport.ui.NEW_SYNC_HIDDEN_TAG } }
+        if (v is RootForTest) out += v.semanticsOwner.getAllSemanticsNodes(mergingEnabled = merged)
         if (v is ViewGroup) for (i in 0 until v.childCount) nodes(v.getChildAt(i), merged, out)
         return out
     }
@@ -58,8 +57,7 @@ abstract class FramesFlowTest : FlowTest() {
      * [from], one only the page that goes has. What was on screen before does not count as made.
      */
     protected inner class Seen(val name: String, act: () -> Unit, to: (SemanticsNode) -> Boolean, from: (SemanticsNode) -> Boolean = { false }) {
-        /** The pieces of the page that came. */
-        val ids = LinkedHashSet<Int>()
+        private val ids = LinkedHashSet<Int>()
         private val again = LinkedHashSet<Int>()
         /** How many of the page that comes were made, and the most there were in one frame. */
         val made get() = ids.size
