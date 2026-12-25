@@ -806,6 +806,9 @@ private fun MainScreen(
     // Tools › Missing on my server asked for: "" = the whole list, else one sync's id.
     var wantedAsked by rememberSaveable { mutableStateOf<String?>(null) }
     var newsAsked by rememberSaveable { mutableStateOf(false) }
+    // A ready-made playlist by rules to open filled in ("" = the page with all of them), and a song to look for in the playlists.
+    var recipeAsked by rememberSaveable { mutableStateOf<String?>(null) }
+    var songAsked by remember { mutableStateOf<com.xlollx.songport.model.Track?>(null) }
     var aiSetupAsked by rememberSaveable { mutableStateOf(false) }
     // Import file / Paste a list asked from the Accounts File card: done in Tools › File playlists (#85).
     var filesAsked by rememberSaveable { mutableStateOf<com.xlollx.songport.ui.FilesStart?>(null) }
@@ -817,6 +820,8 @@ private fun MainScreen(
             com.xlollx.songport.ui.IdeaKind.WRAPPED -> { wrappedAsked = true; tab = MainActivity.TAB_DISCOVER }
             // One tap: on, and the page where what it finds will be.
             com.xlollx.songport.ui.IdeaKind.GONE -> { com.xlollx.songport.ui.setPlaylistCheck(ctx, true); newsAsked = true; tab = MainActivity.TAB_TOOLS }
+            com.xlollx.songport.ui.IdeaKind.RECIPE -> if (idea.needsQuickRoute) { tab = MainActivity.TAB_ACCOUNTS; addConnector = true }
+                else { recipeAsked = idea.recipe?.id.orEmpty(); tab = MainActivity.TAB_TOOLS }
             // Discover Weekly with the official Spotify: Spotify's rule keeps it out, the quick route reads it.
             com.xlollx.songport.ui.IdeaKind.WEEKLY -> if (idea.needsQuickRoute) { tab = MainActivity.TAB_ACCOUNTS; addConnector = true }
                 else com.xlollx.songport.ui.ServiceIdeas.job(ctx, idea)?.let { tab = MainActivity.TAB_SYNCS; editing = it }
@@ -1034,6 +1039,7 @@ private fun MainScreen(
             onMessage = { messages.value = it },
             // "Sync my Shazams": the editor opens on Shazam as the source.
             onNewSync = { sharedLink = null; tab = MainActivity.TAB_SYNCS; editing = newJob().copy(shazam = true) },
+            onWhere = { t -> sharedLink = null; songAsked = t; tab = MainActivity.TAB_TOOLS },
         )
     }
     /** A service that needs no sign-in, added to Accounts if it is not there yet. */
@@ -1540,7 +1546,7 @@ private fun MainScreen(
                     },
                     onReview = { unmatchedReport = it },
                 )
-                MainActivity.TAB_TOOLS -> ToolsScreen(snackbar, onManageFiles = { filesOpen = true }, onSendTo = sendToService, onTransfer = { transferOpen = true }, onSyncStarted = { tab = MainActivity.TAB_SYNCS }, onManage = { manageProvider = it }, onScan = { scanProvider = it }, onUnplayable = { unplayablePlaylist = null; unplayableProvider = it }, onReplaceGone = { p, id -> unplayablePlaylist = id; unplayableProvider = p }, onSubpage = { toolSubpage = it }, onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onStats = { statsOpen = true }, onBackup = { backupOpen = true }, openDedupe = dedupeFor, onDedupeOpened = { dedupeFor = null }, openAiSetup = aiSetupAsked, onAiSetupOpened = { aiSetupAsked = false }, onReview = { unmatchedReport = it }, openMatches = matchesAsked, onMatchesOpened = { matchesAsked = false }, openFiles = filesAsked, onFilesOpened = { filesAsked = null }, openWanted = wantedAsked, onWantedOpened = { wantedAsked = null }, openNews = newsAsked, onNewsOpened = { newsAsked = false },
+                MainActivity.TAB_TOOLS -> ToolsScreen(snackbar, onManageFiles = { filesOpen = true }, onSendTo = sendToService, onTransfer = { transferOpen = true }, onSyncStarted = { tab = MainActivity.TAB_SYNCS }, onManage = { manageProvider = it }, onScan = { scanProvider = it }, onUnplayable = { unplayablePlaylist = null; unplayableProvider = it }, openRecipe = recipeAsked, onRecipeOpened = { recipeAsked = null }, openFinder = songAsked, onFinderOpened = { songAsked = null }, onReplaceGone = { p, id -> unplayablePlaylist = id; unplayableProvider = p }, onSubpage = { toolSubpage = it }, onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onStats = { statsOpen = true }, onBackup = { backupOpen = true }, openDedupe = dedupeFor, onDedupeOpened = { dedupeFor = null }, openAiSetup = aiSetupAsked, onAiSetupOpened = { aiSetupAsked = false }, onReview = { unmatchedReport = it }, openMatches = matchesAsked, onMatchesOpened = { matchesAsked = false }, openFiles = filesAsked, onFilesOpened = { filesAsked = null }, openWanted = wantedAsked, onWantedOpened = { wantedAsked = null }, openNews = newsAsked, onNewsOpened = { newsAsked = false },
                     onNewSync = { setUp -> tab = MainActivity.TAB_SYNCS; editing = newJob().setUp() })
                 else -> SettingsScreen(data, store, snackbar, onSetup = { openKeyPage(it) }, onOpenLog = { logOpen = true }, onHowTo = { howToOpen = true }, onBackup = { backupOpen = true }, onConnections = { connectionsOpen = true }, onWhatsNew = { whatsNewAsked = true },
                     onTips = { tipsOpen = true }, focusAutomation = focusAutomation, onAutomationFocused = { focusAutomation = false })

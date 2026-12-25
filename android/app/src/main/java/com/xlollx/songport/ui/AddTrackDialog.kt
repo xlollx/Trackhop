@@ -32,7 +32,12 @@ import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.platform.env
+import com.xlollx.songport.sync.SongFinder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * A single track shared into the app (a link from the service's own app): pick one of your
@@ -78,6 +83,8 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
                                     scope.launch {
                                         try {
                                             provider.addTracks(ctx.applicationContext, pl.id, listOf(track))
+                                            // "Where is this song?" knows it at once.
+                                            withContext(NonCancellable + Dispatchers.IO) { SongFinder.added(ctx.env, provider.id, pl.id, track) }
                                             onDone(ctx.getString(R.string.share_track_added, name))
                                             onClose()
                                         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {

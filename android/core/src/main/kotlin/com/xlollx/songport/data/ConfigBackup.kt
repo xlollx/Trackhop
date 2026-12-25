@@ -473,6 +473,8 @@ object ConfigBackup {
         ruleLists = incoming.ruleLists + current.ruleLists.filter { c -> incoming.ruleLists.none { it.id == c.id } },
         // The music chats of both, by their notification channel, which comes with the file too (off until its token is given).
         musicChats = incoming.musicChats + current.musicChats.filter { c -> incoming.musicChats.none { it.channel == c.channel } },
+        // The watched playlists of both; past the most there can be, this device's are the ones left out.
+        watched = (incoming.watched + current.watched).distinctBy { it.ref }.take(com.xlollx.songport.sync.WatchedPlaylists.MAX),
         deviceId = current.deviceId,
     )
 

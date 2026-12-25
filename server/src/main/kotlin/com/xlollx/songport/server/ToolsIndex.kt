@@ -88,6 +88,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "Any playlist of a connected service as CSV, M3U, XSPF, JSPF, WPL/ZPL or plain text${if (Features.v2) ", followed podcasts as OPML" else ""}, or saved into File.", "export"))
         if (env.may(Permissions.API)) add(Tool("/tools/telegram", env.text("chat_label"), env.text("chat_line"), env.text("chat_about"), "chat"))
         add(Tool("/tools/rules", env.text("rules_label"), env.text("rules_line"), env.text("rules_about"), "rules"))
+        add(Tool(SongFinderServer.PATH, env.text("finder_label"), env.text("finder_line"), env.text("finder_about"), "search"))
         add(Tool("/tools/addlink", "Add a song from a link", "Paste any music link into one of your playlists",
             "A song's link from any music app (a friend's Spotify link, a YouTube video) into one of your playlists on any service.", "link"))
         add(Tool("/connectors/csv", "File playlists", "Upload a playlist file, or download saved ones",

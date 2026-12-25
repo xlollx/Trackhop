@@ -97,6 +97,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     body.append(playlistOwnNews(service, playlist))
     body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs"))
     body.append(shareLinkCard(service, playlist, tracks))
+    if (service.requiresAuth) body.append("""<div class="card row"><div><b>${h(env.text("watch_title"))}</b><br><span class="muted">${h(env.text("watch_desc"))}</span></div>${watchButton(service, playlist, back)}</div>""")
     body.append(coverCard(service, playlist, back))
     if (owned && service.canRenamePlaylists) {
         body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="rename"><label>Name</label><input type="text" name="name" value="${h(playlist.name)}"><p><button class="secondary">Rename</button></p></form>""")

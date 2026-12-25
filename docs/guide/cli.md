@@ -147,6 +147,12 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop chats find --channel <channel>`, `chats add <chat id> --channel <channel>` | A new one, with the bot of a Telegram notification channel you have: the chats that wrote to it, then the one to use. The songs go on with `trackhop new chat <chat> <service>`. |
 | `trackhop rules` | Your playlists by rules; `rules show <name>` says what one gives now and names the songs that could not be judged; `rules rm <name>` deletes it. |
 | `trackhop rules set <name> --from <service>:<playlist>… [--minus <service>:<playlist>]…` | Makes one, or changes it: `--in any\|all`, `--artist`, `--not-artist`, `--genre`, `--year 1980-1989`, `--added-days 30`, `--explicit only\|none\|any`, `--unjudged leave\|keep`, `--order added_new`, `--limit 100`. In a sync its service is `rules`. |
+| `trackhop rules recipes` | Ready-made ones for the services you have connected (Discover Weekly less what you have, several playlists in one, the last months' likes…), each with its id and the playlists it asks for; one that cannot be used says why. |
+| `trackhop rules make <recipe> [<service>:<playlist>…] [--name <name>]` | Makes one of them. `rules show` then says what it gives. |
+| `trackhop where <title, artist>` | Where is this song: in which of your playlists, on every service, with its place in each, other versions told apart, and the playlists that lack it. It looks in what Trackhop has read already and says when. |
+| `trackhop where <title, artist> --take-from\|--add-to <service>:<playlist> [--yes]` | Takes it out of that playlist, or adds it: the playlist is read as it is now and what would happen is said; with `--yes` it is done. |
+| `trackhop where --read-again [<service>]` | Reads your playlists again for these searches (`--wait` to wait for the end). On YouTube at most a fifth of the day's quota. |
+| `trackhop watch` | The playlists you keep an eye on, and the last look at each. `watch add <service> <playlist>` or `watch add <link>`; `watch rm <playlist>`; `watch look` looks now. |
 | `trackhop newfrom <service> <playlist> merge --with <playlist>… --keep now\|all` | Merges playlists into a new one and keeps it up to date, every day unless `--schedule weekly`, `--every`, `--at` or `--days` say otherwise. `now`: only the songs they have at that moment; `all`: every song stays. |
 | `trackhop nolyrics [<service>]` | The songs on your Navidrome, Jellyfin, Emby, Plex or Lyrion server without lyrics. Nothing is changed; to add lyrics from LRCLIB, use Tools › Synced lyrics on the page. |
 | `trackhop plex signin [--pick "<server>"] [--service plex@2] [--header "Name: value"]` | Signs in to Plex without the web page: it prints a link to open on any device, waits until you approve Trackhop there, and connects your server. With several servers it asks which; `--pick` names it beforehand (needed in a script, or in `docker exec` without `-it`). |
@@ -301,6 +307,10 @@ tools allow:
 | `search_tracks`, `convert_tracks` | Look for a track on a service; find tracks on another service |
 | `list_music_chats`, `set_music_chat` | Your Telegram chats used for music, and what each does; a new one is set up on the page |
 | `merge_playlists` | Two or more playlists of one service merged into a new one that is made again by itself, every day unless told otherwise |
+| `list_playlist_recipes`, `make_playlist_from_recipe` | Ready-made playlists that make themselves ("Discover Weekly without what I already have"), filled in with your playlists |
+| `where_is_song` | In which of your playlists a song is, on every service, and which ones lack it |
+| `remove_song_from_playlist`, `add_song_where_missing` | Takes that song out of one playlist, or adds it to one; first it says what would happen, then does it when you confirm |
+| `list_watched_playlists`, `watch_playlist`, `stop_watching_playlist` | The playlists you keep an eye on: what came and went, once a day |
 | `create_playlist`, `add_tracks` | A new playlist; tracks found and added ("Artist - Title", a link, an id) |
 | `find_duplicates`, `find_untagged_songs`, `export_playlist` | A playlist's duplicates; the songs on your own server without MusicBrainz tags; a playlist as a file's text |
 | `find_new_releases` | The new albums, EPs and singles of a playlist's artists (7, 30 or 90 days, and what is announced) |

@@ -42,7 +42,7 @@ internal fun PlaylistNoticesPage(snackbar: SnackbarHostState, onReplace: (Playli
     LaunchedEffect(all) { withContext(Dispatchers.IO) { PlaylistNotices.markSeen(ctx.env, all.filter { !it.seen || !it.told }.map { it.id }) } }
     PutBackResults(snackbar)
     val settings = @Composable { PrefSection(stringResource(R.string.settings_section_notifications), Modifier.testTag("notices_settings")) { PlaylistNoticeSettings() } }
-    if (all.isEmpty()) settings()
+    if (all.isEmpty()) { WatchList(snackbar); settings() }
     if (all.isEmpty()) return ToolEmpty(stringResource(R.string.notices_title), body = stringResource(R.string.notices_none), icon = Icons.Filled.NotificationsNone)
     for (kind in PlaylistNotices.Kind.entries) {
         val of = all.filter { it.kind == kind }
@@ -51,6 +51,7 @@ internal fun PlaylistNoticesPage(snackbar: SnackbarHostState, onReplace: (Playli
             of.forEach { NoticeCard(it, snackbar, onReplace) }
         }
     }
+    WatchList(snackbar)
     settings()
     ToolNote(stringResource(R.string.notices_about, PlaylistNotices.KEEP_DAYS))
 }

@@ -41,7 +41,7 @@ internal fun Web.shareLinkCard(p: MusicProvider, playlist: Playlist, tracks: Lis
         val qr = ShareLink.qrSvg(b.url)
         """<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">${if (parts.size > 1) """<p class="muted">Part ${b.part} of ${b.parts}: songs ${b.first}–${b.last}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="The link" onclick="this.select()"><p><a href="${h(b.url)}" target="_blank" rel="noopener">Open it</a></p></div>${qr ?: ""}</div>"""
     }
-    return """<details class="card"><summary><b>Share as a link</b></summary><p class="muted">A link that opens ${h(playlist.name)} on any service: the songs travel in the link itself, nothing is uploaded.${if (parts.first().total > parts.sumOf { it.included }) " Up to ${UniversalLink.MAX_TRACKS} songs in each." else ""}</p>$rows</details>"""
+    return """<details class="card" id="send"><summary><b>${h(env.text("send_title"))}</b></summary><p class="muted">${h(env.text("send_desc"))} The songs travel in the link itself, nothing is uploaded.${if (parts.first().total > parts.sumOf { it.included }) " Up to ${UniversalLink.MAX_TRACKS} songs in each." else ""}</p>$rows</details>"""
 }
 
 /** GET /services/{service}/playlists/{playlist}/link */

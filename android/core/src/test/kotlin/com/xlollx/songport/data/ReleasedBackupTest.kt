@@ -115,12 +115,12 @@ class ReleasedBackupTest {
         "data.Settings.historyDays", "data.Settings.ruleLists",
         // The Telegram chats used for music (2.6.0): the same for a sync from one of them.
         "data.Settings.musicChats",
-        // Whether the news about the playlists are told (2.6.0): 2.4.6 tells none.
-        "data.Settings.watchNotices",
+        // Whether the news about the playlists are told, and the playlists kept an eye on (2.6.0): 2.4.6 tells none.
+        "data.Settings.watchNotices", "data.Settings.watched",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
-        "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat")
+        "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

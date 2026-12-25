@@ -64,3 +64,12 @@ Tests: `RuleListTest`, `RulesSyncTest`.
 
 A random order (every run would rewrite the target), nested conditions (or/and groups: a playlist by
 rules can read another), and asking other catalogues for a missing year or genre (requests).
+
+## Ready-made ones
+
+`sync/RuleRecipes.kt` fills in a `RuleList` from the playlists the user chooses; it reads and judges nothing,
+and what it makes is an ordinary list of rules. Which ones are offered depends on what is connected. The
+weekly playlist (Discover Weekly and the like) is offered first only where the connection can read it
+(`ChangingPlaylists.weekly`); Spotify's official connection cannot, by Spotify's rule: there the card is the last
+and says why, and opens nothing. A sync made from one with a weekly list has "The source renews itself" on
+(`RuleRecipes.renews`), as most of its songs go every week.

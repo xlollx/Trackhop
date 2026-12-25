@@ -326,6 +326,9 @@ object LocalFilesProvider : MusicProvider {
     private val STAMP_TAIL = Regex(""" \((\d{4}-\d{2}-\d{2} \d{2}\.\d{2})\)(?: \((\d+)\))?$""")
     private val COPY_TAIL = Regex(""" \(\d+\)$""")
 
+    /** The playlist [id] is a dated backup, not a list the user keeps. */
+    fun isBackup(id: String): Boolean = STAMP_TAIL.containsMatchIn(id)
+
     fun entries(ctx: Env): List<Entry> =
         dir(ctx).listFiles { f -> f.extension == "csv" }.orEmpty().map { f ->
             val name = f.nameWithoutExtension

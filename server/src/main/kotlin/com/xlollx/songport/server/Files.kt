@@ -301,6 +301,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "timemachine" -> timeMachinePage(r)
         "rules" -> rulesPage(r, rest.drop(1))
         "telegram" -> chatPage(r, rest.drop(1))
+        "where" -> songFinderPage(r)
         "scan" -> scanPage(r)
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)

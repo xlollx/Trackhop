@@ -821,7 +821,7 @@ $removals"""
      */
     internal fun withAutoFollows(job: SyncJob, form: Map<String, String> = emptyMap()): SyncJob =
         if ("follows" !in form && job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null &&
-            com.xlollx.songport.sync.ChangingPlaylists.autoFollows(job.source.provider.substringBefore('@'), job.source.playlistId)) job.copy(followsChanges = true) else job
+            (com.xlollx.songport.sync.ChangingPlaylists.autoFollows(job.source.provider.substringBefore('@'), job.source.playlistId) || com.xlollx.songport.sync.RuleRecipes.renews(env, job.source))) job.copy(followsChanges = true) else job
 
     internal fun sourceRenews(job: SyncJob): Boolean =
         com.xlollx.songport.sync.ChangingPlaylists.renewsItself(job.source.provider.substringBefore('@'), job.source.playlistId, job.source.playlistName)

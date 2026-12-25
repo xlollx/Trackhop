@@ -153,7 +153,7 @@ object PlaylistHistory {
             try {
                 writer.execute {
                     try {
-                        synchronized(lock(env)) { if (days(env) > 0) write(env, provider.id, service, account, playlistId, name, songs, now, reading) }
+                        synchronized(lock(env)) { if (days(env) > 0) write(env, provider.id, service, account, playlistId, name, songs, now, reading, own) }
                     } catch (e: Exception) {
                         failed(e)
                     } finally {
@@ -175,7 +175,9 @@ object PlaylistHistory {
         runCatching { writer.submit {}.get(30, TimeUnit.SECONDS) }
     }
 
-    private fun write(env: Env, provider: String, service: String, account: String, playlistId: String, name: String, tracks: List<Track>, now: Long, reading: SongSwaps.Reading?) {
+    private fun write(env: Env, provider: String, service: String, account: String, playlistId: String, name: String, tracks: List<Track>, now: Long, reading: SongSwaps.Reading?, own: Boolean?) {
+        // The copy "Where is this song?" looks in, with the day it was read.
+        if (tracks.isNotEmpty()) SongFinder.note(env, provider, playlistId, name, tracks, own = own, now = now)
         val key = key(provider, playlistId)
         val head = readHead(headFile(env, key))
         val songs = tracks.filter(::listed).map(::kept)
@@ -436,6 +438,7 @@ object PlaylistHistory {
     fun clear(env: Env) {
         settle()
         synchronized(lock(env)) { dir(env).deleteRecursively() }
+        SongFinder.clear(env)
     }
 
     fun bytes(env: Env): Long { settle(); return dir(env).listFiles().orEmpty().sumOf { it.length() } }

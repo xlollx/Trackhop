@@ -44,15 +44,22 @@ internal object TrackLink {
         return TrackLookup.describe(ref, link)
     }
 
+    /** A song by its name alone ("Artist - Title"), from a service whose songs have no public link: looked for on [dst]. */
+    suspend fun named(env: Env, song: String, dst: MusicProvider): Found {
+        val t = Track(id = "", title = song.substringAfter(" - "), artists = listOfNotNull(song.substringBefore(" - ", "").takeIf { it.isNotBlank() }))
+        return Found(t, null, scored(env, t, dst))
+    }
+
+    private suspend fun scored(env: Env, source: Track, dst: MusicProvider): List<Pair<Track, Double>> =
+        withTimeoutOrNull(30_000) { attempt { dst.search(env, source) } }.orEmpty().map { it to Matcher.score(source, it) }.sortedByDescending { it.second }.take(5)
+
     suspend fun find(env: Env, link: String, dst: MusicProvider): Found {
         val ref = TrackLinks.parse(link) ?: throw IllegalArgumentException("Not a link to a song.")
         val source = describe(env, ref, link)
         val exact = if (TrackLinks.matches(ref.service, dst.serviceId)) attempt { dst.track(env, ref.trackId) }
             else attempt { TrackLinks.viaOdesli(link, dst.serviceId) }?.let { r -> attempt { dst.track(env, r.trackId) } }
         if (exact != null || source == null || source.title.isBlank()) return Found(source, exact, emptyList())
-        val hits = withTimeoutOrNull(30_000) { attempt { dst.search(env, source) } }.orEmpty()
-        val scored = hits.map { it to Matcher.score(source, it) }.sortedByDescending { it.second }.take(5)
-        return Found(source, null, scored)
+        return Found(source, null, scored(env, source, dst))
     }
 }
 
@@ -79,6 +86,8 @@ internal fun Web.addLinkPage(r: Web.Req) {
     }
     val body = StringBuilder(notice(r))
     val link = r.query["link"].orEmpty().trim()
+    // From "Where is this song?" and the playlists' news: a song of a service without public links comes by its name.
+    val song = r.query["song"].orEmpty().trim().take(300)
     val p = targets.firstOrNull { it.id == r.query["service"] }
     val opts = targets.joinToString("") { """<option value="${h(it.id)}"${if (it === p) " selected" else ""}>${h(it.label(env))}</option>""" }
     body.append("""<p class="muted">A song's link from any music app (a friend's Spotify link, a YouTube video) into one of your playlists on any service.</p>""")
@@ -86,9 +95,9 @@ internal fun Web.addLinkPage(r: Web.Req) {
         body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
-    body.append("""<form method="get" action="/tools/addlink" class="card"><label for="al">Link</label><input type="url" id="al" name="link" value="${h(link)}" placeholder="https://open.spotify.com/track/…" required><label>On</label><select name="service">$opts</select><p><button>Find it</button></p></form>""")
-    if (link.isNotEmpty() && p != null) {
-        val found = runCatching { runBlocking { TrackLink.find(env, link, p) } }.getOrElse { e ->
+    body.append("""<form method="get" action="/tools/addlink" class="card">${if (song.isEmpty()) """<label for="al">Link</label><input type="url" id="al" name="link" value="${h(link)}" placeholder="https://open.spotify.com/track/…" required>""" else """<label for="al">Song</label><input type="text" id="al" name="song" value="${h(song)}" required>"""}<label>On</label><select name="service">$opts</select><p><button>Find it</button></p></form>""")
+    if ((link.isNotEmpty() || song.isNotEmpty()) && p != null) {
+        val found = runCatching { runBlocking { if (song.isNotEmpty()) TrackLink.named(env, song, p) else TrackLink.find(env, link, p) } }.getOrElse { e ->
             body.append("""<div class="card err">${h(e.message)}</div>""")
             return send(r.ex, 200, page(title, body.toString()))
         }

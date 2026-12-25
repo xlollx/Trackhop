@@ -96,6 +96,34 @@ internal object McpParity {
             Mcp.Call("chats", listOf("set", a.need("chat")), values = listOf("listen", "commands").mapNotNull { k -> a.opt(k)?.let { k to it } }.toMap(),
                 flags = setOfNotNull("no-diary".takeIf { diary != null && diary.isEmpty() }), multi = if (diary.isNullOrEmpty()) emptyMap() else mapOf("diary" to diary))
         },
+        Mcp.Tool("list_playlist_recipes", "List the ready-made playlists by rules", "Playlists that make themselves, for the services connected now: Discover Weekly without what the user has, several playlists in one, the likes of the last months, a playlist without some artists or without explicit songs. Each with its id and what playlists it asks for; one that cannot be used says why.",
+            emptyList(), readOnly = true) { Mcp.Call("rules", listOf("recipes")) },
+        Mcp.Tool("make_playlist_from_recipe", "Make a ready-made playlist by rules", "Fills in one of list_playlist_recipes with the user's playlists and saves the rules. It writes nothing on a service: preview_playlist_rules shows what it gives, create_sync with the source service \"rules\" keeps a playlist filled with it.",
+            listOf(
+                Mcp.Param("recipe", "string", "Its id from list_playlist_recipes."),
+                Mcp.Param("lists", "array", "The playlists it asks for, each \"service:playlist\" (names or ids).", required = false),
+                Mcp.Param("name", "string", "A name for it.", required = false),
+            ), readOnly = false) { a ->
+            Mcp.Call("rules", listOf("make", a.need("recipe")) + (a["lists"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(), values = listOfNotNull(a.opt("name")?.let { "name" to it }).toMap())
+        },
+        Mcp.Tool("where_is_song", "Where is this song?", "In which of the user's playlists a song is, on every connected service, with its place in each, other versions told apart, and the matching playlists that lack it. It looks in what Trackhop has read already (each place says when) and asks no service.",
+            listOf(Mcp.Param("song", "string", "Title and artist, or some of their words.")), readOnly = true) { a -> Mcp.Call("where", listOf(a.need("song"))) },
+        Mcp.Tool("remove_song_from_playlist", "Take a song out of one playlist", "Takes the first song where_is_song finds out of one playlist, read again first. Without confirm nothing changes and it says what would happen, with the syncs that may put it back or take it out elsewhere: tell the user, then call it again with confirm.",
+            listOf(Mcp.Param("song", "string", "Title and artist."), Mcp.Param("from", "string", "\"service:playlist\", names or ids."), Mcp.Param("confirm", "boolean", "true: do it.", required = false)), readOnly = false, destructive = true) { a ->
+            Mcp.Call("where", listOf(a.need("song")), flags = if (a.opt("confirm") == "true") setOf("yes") else emptySet(), values = mapOf("take-from" to a.need("from")))
+        },
+        Mcp.Tool("add_song_where_missing", "Add a song to a playlist that lacks it", "Adds the first song where_is_song finds to a playlist of any service, looked for there. Without confirm nothing changes and it says which song it would be.",
+            listOf(Mcp.Param("song", "string", "Title and artist."), Mcp.Param("to", "string", "\"service:playlist\", names or ids."), Mcp.Param("confirm", "boolean", "true: do it.", required = false)), readOnly = false) { a ->
+            Mcp.Call("where", listOf(a.need("song")), flags = if (a.opt("confirm") == "true") setOf("yes") else emptySet(), values = mapOf("add-to" to a.need("to")))
+        },
+        Mcp.Tool("list_watched_playlists", "List the playlists kept an eye on", "The playlists, the user's or anybody's, whose changes Trackhop tells once a day, with the last look at each and why one cannot be read.",
+            emptyList(), readOnly = true) { Mcp.Call("watch") },
+        Mcp.Tool("watch_playlist", "Keep an eye on a playlist", "From now on what comes and goes in this playlist is told once a day. A link, or a service and playlist. Lists that renew themselves are refused.",
+            listOf(Mcp.Param("link", "string", "A link to the playlist.", required = false), SERVICE.copy(required = false), PLAYLIST.copy(required = false)), readOnly = false) { a ->
+            Mcp.Call("watch", listOf("add") + (a.opt("link")?.let { listOf(it) } ?: listOf(a.need("service"), a.need("playlist"))))
+        },
+        Mcp.Tool("stop_watching_playlist", "Stop keeping an eye on a playlist", "Its changes are not told any more.",
+            listOf(Mcp.Param("playlist", "string", "Its name or id, as list_watched_playlists shows it.")), readOnly = false) { a -> Mcp.Call("watch", listOf("rm", a.need("playlist"))) },
         Mcp.Tool("merge_playlists", "Merge playlists and keep the result up to date", "Merges two or more playlists of one service into a new one there, and makes it again by itself, every day unless told otherwise: for lists that change by themselves (Release Radar, Discover Weekly, daily mixes). The playlists merged are not touched. Makes a playlist by rules and a sync, changed later with save_playlist_rules and edit_sync.",
             listOf(
                 SERVICE, Mcp.Param("playlists", "array", "The playlists to merge, as list_playlists shows them: two or more, in the order their songs go."),
