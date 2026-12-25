@@ -5497,4 +5497,5 @@
     <string name="adds_waiting">대기 중 %1$d곡</string>
     <string name="note_adds_wait_listing">지금은 다시 추가하지 않은 곡: %1$d곡. %2$s에서 집계한 %4$d곡 중 %3$d곡만 보내 왔으므로 아직 플레이리스트에 있을 수 있어요. 처음 확인된 뒤 6시간이 지나도 없으면 다음 동기화에서 추가돼요.</string>
     <string name="note_adds_wait_uncounted">지금은 다시 추가하지 않은 곡: %1$d곡. 플레이리스트에 있던 곡인데 이번에 %2$s에서 보내 오지 않아 응답에서만 빠졌을 수 있어요. 처음 확인된 뒤 6시간이 지나도 없으면 다음 동기화에서 추가돼요.</string>
+    <string name="note_gone_not_asked">지금은 삭제하지 않은 곡: %1$d곡. %2$s에 이 곡들이 아직 있는지 물어볼 수 없어서, 직접 삭제한 것이 아닐 수 있어요. 다음 동기화에서 다시 물어봐요.</string>
 </resources>

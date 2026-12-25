@@ -5680,4 +5680,5 @@
     <string name="adds_waiting">%1$d waiting</string>
     <string name="note_adds_wait_listing">Not added again for now: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may still be in the playlist. If they are still missing 6 hours after that was first seen, the next sync adds them.</string>
     <string name="note_adds_wait_uncounted">Not added again for now: %1$d. They were in the playlist, and %2$s did not list them this time, so they may only be missing from its answer. If they are still missing 6 hours after that was first seen, the next sync adds them.</string>
+    <string name="note_gone_not_asked">Not removed for now: %1$d. %2$s could not be asked whether it still has these songs, so you may not have taken them out. The next sync asks again.</string>
 </resources>

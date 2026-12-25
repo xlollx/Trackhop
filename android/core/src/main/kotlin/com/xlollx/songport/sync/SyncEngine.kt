@@ -1816,6 +1816,7 @@ class SyncEngine(
             var goneWhy: String? = null
             if (goneThere.isNotEmpty()) {
                 noteLost()
+            if (told.notAsked > 0) notes += str("note_gone_not_asked", told.notAsked, src.displayName)
                 waits = waits + goneThere.map { it.id }
                 // Said by the run that finds them, in every preview, and where the page shows what waits.
                 goneWhy = str("note_gone_from_service", goneThere.size, src.displayName)
@@ -2176,11 +2177,12 @@ class SyncEngine(
      * What a pair's run learnt of the target's songs that left the source: the ones still to remove or to ask about ([extra]), of
      * those the ones the source's service no longer has ([gone]; [before], how many of them an earlier run told of), and how many are not confirmed.
      */
-    private class GoneTold(val extra: List<Track>, val gone: List<Track>, val before: Int, val unconfirmed: Int)
+    private class GoneTold(val extra: List<Track>, val gone: List<Track>, val before: Int, val unconfirmed: Int, val notAsked: Int = 0)
 
     /** Asks [src] about the songs of [all] that left it ([asSongs]: the source ids of each; those of [waits] wait already). The ones it no longer has go into [srcLost]. */
     private suspend fun goneFromService(
         job: SyncJob, src: MusicProvider, dst: MusicProvider, listedId: String, all: List<Track>, waits: Set<String>, asSongs: (Track) -> List<String>, allSourceIds: Set<String>,
+     * [notAsked]: left where they are, as the question failed.
         lostBefore: (Track) -> Boolean, srcLost: MutableMap<String, Boolean>, srcLikes: com.xlollx.songport.providers.LikedCount?, srcSkipped: Set<String>,
     ): GoneTold {
         var extra = all
@@ -2193,6 +2195,7 @@ class SyncEngine(
             goneTold = before.count { d -> asSongs(d).all { srcLost[it] == true } }
             fun left(d: Track) = asSongs(d).filter { it !in allSourceIds }
             // A streaming service's likes are looked up below, each by itself.
+        var notAsked = 0
             val words = if (others.isEmpty() || likes && !GoneSongs.isServer(src)) emptyMap() else GoneSongs.ask(env, src, others.flatMap(::left), ::endsLookups)
             val word = if (words.isEmpty()) emptyMap() else others.associate { it.id to GoneSongs.of(left(it), words) }
             val lost = others.filter { word[it.id] == GoneSongs.Word.LOST }
@@ -2210,12 +2213,18 @@ class SyncEngine(
             // An entry counted with no id could be any of the gone songs: then none is confirmed.
             val counted = srcLikes != null && srcLikes.skipped.none { it.id.isBlank() }
             val checked = goneLikes(job, src, dst, listedId, extra - goneThere.toSet(), { d -> asSongs(d).filter { it !in allSourceIds } }, srcSkipped, counted)
+            val silentNow = others.filter { word[it.id] == GoneSongs.Word.FAILED }
+            if (silentNow.isNotEmpty()) {
+                notAsked = silentNow.size
+                extra = extra - silentNow.toSet()
+                env.log("engine", "${job.name}: ${silentNow.size} ${tracksWord(silentNow.size)} gone from ${src.displayName}'s playlist, and the question whether it still has them failed: not removed from ${dst.displayName}, asked again by the next run: ${named(silentNow)}")
+            }
             checked.third.flatMap { d -> asSongs(d).filter { it !in allSourceIds } }.associateWithTo(srcLost) { true }
             goneThere = goneThere + checked.third
             extra = checked.first + goneThere
             unconfirmed = checked.second
         }
-        return GoneTold(extra, goneThere, goneTold, unconfirmed)
+        return GoneTold(extra, goneThere, goneTold, unconfirmed, notAsked)
     }
 
     /**

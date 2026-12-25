@@ -10,8 +10,8 @@ import com.xlollx.songport.providers.Offer
  * withdrew it)? Only the first is a removal, so the service is asked for the song itself.
  */
 internal object GoneSongs {
-    /** [HAS]: still there, the person took it out. [LOST]: no longer there. [UNSAID]: no answer. [LATER]: not asked in this run, too many are. */
-    enum class Word { HAS, LOST, UNSAID, LATER }
+    /** [HAS]: still there, the person took it out. [LOST]: no longer there. [UNSAID]: no answer. [LATER]: not asked in this run, too many are. [FAILED]: the question failed, which is no answer: asked again by the next run. */
+    enum class Word { HAS, LOST, UNSAID, LATER, FAILED }
 
     /** The most songs a streaming service, asked one by one, is asked about in a run. */
     const val ASKED_PER_RUN = 50
@@ -25,7 +25,12 @@ internal object GoneSongs {
         val out = LinkedHashMap<String, Word>()
         fun failed(e: Exception) = env.log("engine", "${p.displayName}: songs that left the playlist not looked up: ${e.message?.take(160)}")
         suspend fun together(some: List<String>): Boolean {
-            val lost = try { p.lostIds(env, some) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { failed(e); null } ?: return false
+            val lost = try { p.lostIds(env, some) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                failed(e)
+                // A server's silence is told and kept as such; it asks for all its songs at once.
+                if (!isServer(p)) some.associateWithTo(out) { Word.FAILED }
+                null
+            } ?: return false
             some.associateWithTo(out) { if (it in lost) Word.LOST else Word.HAS }
             return true
         }
@@ -39,7 +44,9 @@ internal object GoneSongs {
             if (i > 0 && p.searchSpacingMs > 0) kotlinx.coroutines.delay(p.searchSpacingMs)
             val said = try { p.offer(env, id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                 failed(e)
-                if (ends(e)) break else continue
+                if (ends(e)) { asked.drop(i).associateWithTo(out) { Word.FAILED }; break }
+                out[id] = Word.FAILED
+                continue
             }
             // No lookup of one song: the service may still tell of several at once.
             if (said == null) { together(asked.drop(i).take(ASKED_PER_RUN)); break }
@@ -54,6 +61,7 @@ internal object GoneSongs {
         return when {
             Word.HAS in said -> Word.HAS
             said.isNotEmpty() && said.all { it == Word.LOST } -> Word.LOST
+            Word.FAILED in said -> Word.FAILED
             Word.LATER in said -> Word.LATER
             else -> Word.UNSAID
         }

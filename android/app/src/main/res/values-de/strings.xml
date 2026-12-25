@@ -5665,4 +5665,5 @@
     <string name="adds_waiting">%1$d warten</string>
     <string name="note_adds_wait_listing">Vorerst nicht erneut hinzugefügt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese sind also vielleicht noch in der Playlist. Fehlen sie 6 Stunden, nachdem das zum ersten Mal auffiel, immer noch, fügt die nächste Synchronisierung sie hinzu.</string>
     <string name="note_adds_wait_uncounted">Vorerst nicht erneut hinzugefügt: %1$d. Sie waren in der Playlist und %2$s hat sie diesmal nicht aufgelistet; sie fehlen also vielleicht nur in der Antwort. Fehlen sie 6 Stunden, nachdem das zum ersten Mal auffiel, immer noch, fügt die nächste Synchronisierung sie hinzu.</string>
+    <string name="note_gone_not_asked">Vorerst nicht entfernt: %1$d. %2$s konnte nicht gefragt werden, ob es diese Songs noch hat; vielleicht hast du sie also nicht selbst entfernt. Die nächste Synchronisierung fragt noch einmal.</string>
 </resources>

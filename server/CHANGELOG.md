@@ -53,6 +53,7 @@ the Docker image carried the app's version.
 - **The tools the releases are made with are fixed by their hash**, and so is every image the Docker ones are built on, the browser's too.
 - **When the destination lists fewer songs than it holds, a sync waits before it adds them again.** Some services now and then list fewer songs than they count, and a sync from one playlist to another then added the missing ones again. Now it reads the playlist once more and leaves out what was there before: the sync says how many songs wait and why. A song still missing after 6 hours is added, so none is lost; one that has left the count too is added at once. The first sync into a playlist that Trackhop has never read cannot tell.
 - **Multi syncs and two-way syncs that follow removals** read a playlist once more in the same run when its count and its list of songs do not agree, so a song you have just put back is seen sooner.
+- **Playlists kept equal: a service that could not be asked removes nothing.** When a song leaves a playlist, Trackhop asks TIDAL, Deezer or Qobuz whether they still have it. When that question failed (too many requests, the service down), the song was taken off your other playlists all the same. Now it stays, the sync says so, and the next one asks again.
 
 ## 2.5.0
 
