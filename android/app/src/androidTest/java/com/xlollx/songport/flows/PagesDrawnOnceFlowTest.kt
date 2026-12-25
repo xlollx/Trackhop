@@ -1,5 +1,11 @@
 package com.xlollx.songport.flows
 
+import android.view.Choreographer
+import androidx.activity.compose.setContent
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -12,9 +18,12 @@ import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.ui.BackAwareScreen
 import com.xlollx.songport.ui.EDITOR_CLASSIC_TAG
 import com.xlollx.songport.ui.NWAY_ADD_TAG
+import com.xlollx.songport.ui.ScreenBackHandler
 import com.xlollx.songport.ui.groupNeedTag
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -154,5 +163,52 @@ class PagesDrawnOnceFlowTest : FramesFlowTest() {
         move("Tools > Transfer", tapOn(saying(s(R.string.tools_transfer_title))), saying(s(R.string.transfer_title)))
         move("Transfer > Tools (Back)", pressBack, saying(s(R.string.tools_manage_title)))
         check("Log > Review", "Review > Log (Back)")
+    }
+
+    /**
+     * The frame itself (BackAwareScreen), with pages of two words: whatever page is added to the app, the one that goes
+     * stays itself and is not made again, the one that comes is made once, and Back pressed in the middle of the fade
+     * is the coming page's, also when that is a page that was just going.
+     */
+    @Test
+    fun theFrameDrawsEachPageAsItselfAndBackIsTheOneThatStays() {
+        val a = launch(tabIntent(MainActivity.TAB_SYNCS))
+        val at = mutableStateOf("a")
+        val made = ArrayList<String>()
+        val backs = ArrayList<String>()
+        instr.runOnMainSync {
+            a.setContent {
+                // As MainActivity gives them: a page holds what it shows.
+                val now = at.value
+                val page: @Composable () -> Unit = when (now) {
+                    "a" -> ({ remember { made += "a" }; ScreenBackHandler { backs += "a" }; Text("page a") })
+                    else -> ({ remember { made += now }; ScreenBackHandler { backs += now }; Text("page $now") })
+                }
+                BackAwareScreen(now, page)
+            }
+        }
+        waitText("page a")
+        Thread.sleep(500)
+        made.clear()
+        move("a page > another", { at.value = "b" }, saying("page b"), saying("page a"))
+        check("a page > another")
+        assertEquals(listOf("b"), made)
+        // Two frames into a fade.
+        fun soon(then: () -> Unit) {
+            var done = false
+            instr.runOnMainSync { Choreographer.getInstance().postFrameCallback { Choreographer.getInstance().postFrameCallback { then(); done = true } } }
+            waitFor("two frames") { done }
+        }
+        instr.runOnMainSync { at.value = "c" }
+        soon { pressBack() }
+        waitFor("Back in the middle of the fade") { backs.isNotEmpty() }
+        assertEquals("the page that comes hears it", listOf("c"), backs)
+        Thread.sleep(500)
+        backs.clear()
+        instr.runOnMainSync { at.value = "a" }
+        soon { at.value = "c" }
+        soon { pressBack() }
+        waitFor("Back, the page that was going is back") { backs.isNotEmpty() }
+        assertEquals("c", backs.single())
     }
 }
