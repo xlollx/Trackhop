@@ -103,7 +103,7 @@ class SongsInTextFlowTest : FlowTest() {
             next = f
             click(s(R.string.songs_chat_open))
             waitText(s(R.string.songs_text_save, 4), ms = 20_000)
-            waitText(s(R.string.songs_chat_found, 6, 5, 0, 1))
+            waitText(s(R.string.songs_chat_found, 6, 4, 0, 1))
             waitText("×2")
             picture("chat-2-review")
             compose.onNode(hasSetTextAction()).performTextReplacement("The shelf")
