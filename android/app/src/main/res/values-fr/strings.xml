@@ -5671,6 +5671,10 @@
         <item quantity="one">%1$s titre laissé de côté par un choix précédent</item>
         <item quantity="other">%1$s titres laissés de côté par un choix précédent</item>
     </plurals>
+    <string name="adds_waiting">%1$d en attente</string>
+    <string name="note_adds_wait_listing">Non rajoutés pour l\'instant : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci sont peut-être encore dans la playlist. Ils attendent que %2$s ne les compte plus ou les liste à nouveau tous ; ceux qui manquent encore à ce moment-là sont ajoutés par une synchro suivante.</string>
+    <string name="note_adds_wait_uncounted">Non rajoutés pour l\'instant : %1$d. Ils étaient dans la playlist et %2$s ne les a pas listés cette fois : ils manquent peut-être seulement dans sa réponse. S\'ils manquent encore 6 heures après la première fois, la synchro suivante les ajoute.</string>
+    <string name="note_gone_not_asked">Non retirés pour l\'instant : %1$d. Impossible de demander à %2$s s\'il a encore ces titres, donc ce n\'est peut-être pas toi qui les as retirés. La prochaine synchro redemande.</string>
     <string name="connect_where_page">Tu te connecteras sur la page de %1$s, affichée dans l\'application. Trackhop ne voit jamais ton mot de passe.</string>
     <string name="connect_session">Trackhop conserve cette session, chiffrée sur ce téléphone (Android Keystore). Ce n\'est pas une autorisation limitée : elle permet tout ce que tu peux faire sur le site.</string>
     <string name="connect_forget">Tu peux arrêter à tout moment : Déconnecter efface de ce téléphone ce qui est enregistré ici.</string>

@@ -5495,6 +5495,10 @@
     <plurals name="songs_kept_out_n">
         <item quantity="other">以前の選択により %1$s 曲を除外</item>
     </plurals>
+    <string name="adds_waiting">待機中 %1$d 曲</string>
+    <string name="note_adds_wait_listing">今回は再追加しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、まだプレイリストにあるかもしれません。%2$s がこれらを数えなくなるか、すべてを再び返すまで待ちます。その時点でまだない曲は、以降の同期で追加します。</string>
+    <string name="note_adds_wait_uncounted">今回は再追加しなかった曲：%1$d 曲。プレイリストにあった曲ですが、今回 %2$s が返さなかったため、応答に含まれていないだけかもしれません。最初に気づいてから 6 時間たってもなければ、次の同期で追加します。</string>
+    <string name="note_gone_not_asked">今回は削除しなかった曲：%1$d 曲。これらの曲がまだあるかどうかを %2$s に確認できなかったため、あなたが削除したのではない可能性があります。次の同期でもう一度確認します。</string>
     <string name="connect_where_page">%1$s のページがアプリ内に表示され、そこでサインインします。Trackhop がパスワードを見ることはありません。</string>
     <string name="connect_session">Trackhop はそのセッションをこの端末上で暗号化して保存します（Android Keystore）。限定的な権限ではなく、サイトであなたができることはすべてできます。</string>
     <string name="connect_forget">いつでもやめられます：「接続解除」すると、ここに保存された情報がこの端末から削除されます。</string>

@@ -624,6 +624,7 @@ fun NwayGroupScreen(
                     CardStatus.NOT_ADDED -> stringResource(R.string.pill_not_added, st.count)
                     CardStatus.NOT_FOUND -> toFixText(st.count, st.refusedCount, nwayService(m.playlist.provider))
                     CardStatus.TO_CHECK -> toCheckText(st.count)
+                    CardStatus.ADDS_WAIT -> stringResource(R.string.adds_waiting, st.count)
                     CardStatus.NEVER -> stringResource(R.string.last_run_never)
                     else -> stringResource(if (held != null) R.string.pill_held_back else R.string.pill_ok)
                 } + (if (st.notFound > 0 && st.status in setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)) " · " + toFixText(st.notFound, st.refused, nwayService(m.playlist.provider)) else "")

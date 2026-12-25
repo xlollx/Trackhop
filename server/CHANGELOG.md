@@ -51,6 +51,9 @@ the Docker image carried the app's version.
 - **Hopback's old name is gone from the API, the command line and MCP**, as announced in 2.4: `GET` and `POST /api/v1/wrapped` answer 410 with the new address, `/api/v1/hopback`; `trackhop wrapped`, `get_wrapped` and `make_wrapped` are no longer there. The page's old address still opens Hopback.
 - **Pages: every field's name is tied to its field**, for screen readers.
 - **The tools the releases are made with are fixed by their hash**, and so is every image the Docker ones are built on, the browser's too.
+- **When the destination lists fewer songs than it holds, a sync waits before it adds them again.** Some services now and then list fewer songs than they count, and a sync from one playlist to another then added the missing ones again. Now it reads the playlist once more and leaves out what was there before: the sync says how many songs wait and why. A song that has left the service's count too is added at once; one that is still counted waits, for days if need be, as adding it would put it there twice. So a song you took out of the destination comes back only once the service lists and counts the others again. Exact copies of a multi sync do the same. The first sync into a playlist that Trackhop has never read cannot tell.
+- **Multi syncs and two-way syncs that follow removals** read a playlist once more in the same run when its count and its list of songs do not agree, so a song you have just put back is seen sooner.
+- **Playlists kept equal: a service that could not be asked removes nothing.** When a song leaves a playlist, Trackhop asks TIDAL, Deezer or Qobuz whether they still have it. When that question failed (too many requests, the service down), the song was taken off your other playlists all the same. Now it stays, the sync says so, and the next one asks again.
 
 ## 2.5.0
 

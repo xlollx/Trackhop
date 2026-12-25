@@ -5671,6 +5671,10 @@
         <item quantity="one">%1$s canción excluida por una decisión anterior</item>
         <item quantity="other">%1$s canciones excluidas por una decisión anterior</item>
     </plurals>
+    <string name="adds_waiting">%1$d en espera</string>
+    <string name="note_adds_wait_listing">No añadidas de nuevo por ahora: %1$d. %2$s ha mostrado %3$d de las %4$d canciones que cuenta, así que puede que estas sigan en la playlist. Esperan hasta que %2$s deje de contarlas o vuelva a mostrarlas todas; las que falten entonces las añade una sincronización posterior.</string>
+    <string name="note_adds_wait_uncounted">No añadidas de nuevo por ahora: %1$d. Estaban en la playlist y %2$s no las ha mostrado esta vez, así que puede que solo falten en su respuesta. Si siguen faltando 6 horas después de notarlo por primera vez, la siguiente sincronización las añade.</string>
+    <string name="note_gone_not_asked">No quitadas por ahora: %1$d. No se ha podido preguntar a %2$s si aún tiene estas canciones, así que quizá no las quitaste tú. La próxima sincronización vuelve a preguntar.</string>
     <string name="connect_where_page">Iniciarás sesión en la página de %1$s, mostrada dentro de la app. Trackhop nunca ve tu contraseña.</string>
     <string name="connect_session">Trackhop conserva esa sesión, cifrada en este teléfono (Android Keystore). No es un permiso limitado: puede hacer lo que tú puedes hacer en el sitio.</string>
     <string name="connect_forget">Puedes dejarlo cuando quieras: Desconectar borra de este teléfono lo que se guarda aquí.</string>

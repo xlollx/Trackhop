@@ -177,6 +177,6 @@ class NwayReleasedTest {
         assertTrue("asked long ago", env.store.data.jobs.none { it.unconfirmedExact })
         assertTrue("never turned on by an update", env.store.data.jobs.none { com.xlollx.songport.sync.OwnFiles.on(env.store, it) })
         assertTrue("run before", env.store.data.jobs.none { it.timedFrom != 0L && it.lastRunEpoch > 0 })
-        assertEquals(setOf("listingGaps", "dailyResume", "ownFiles", "ownFilesTold"), now.keys - then.keys)
+        assertEquals(setOf("listingGaps", "dailyResume", "ownFiles", "ownFilesTold", "targetSongs"), now.keys - then.keys)
     }
 }
