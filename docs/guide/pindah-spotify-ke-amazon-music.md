@@ -33,7 +33,7 @@ Anda juga memerlukan akun Spotify dan akun Amazon Music (Prime atau Unlimited). 
 
 1. **Hubungkan Spotify**, lalu **Amazon Music**: *Accounts → Add connector*. Untuk Amazon, pilih toko tempat akun Anda terdaftar dan login di halaman Amazon.
 2. *Tools → Transfer many playlists*: Spotify di satu sisi, Amazon Music di sisi lain. Centang playlist-nya, serta *Saved albums* dan *Followed artists* jika mau.
-3. Mulai, lalu buka **review**: yang tidak ada di Amazon Music, atau yang membuat Trackhop ragu, ada di sana beserta saran.
+3. Mulai, lalu buka **review** (ketuk status di kartu sinkronisasi, misalnya *Not found: 3*): yang tidak ada di Amazon Music, atau yang membuat Trackhop ragu, ada di sana beserta saran.
 
 ## Salin lagu yang Anda sukai
 

@@ -8,7 +8,7 @@ questions:
   - q: "Bisakah saya memindahkan koleksi Spotify ke TIDAL tanpa paket berbayar?"
     a: "Dengan Trackhop, bisa: tidak ada paket berbayar dan tidak ada batas jumlah lagu. Yang Anda butuhkan adalah akun di kedua layanan dan kunci developer TIDAL gratis, yang pembuatannya dibantu oleh aplikasi."
   - q: "Apakah lagu yang disukai di Spotify menjadi lagu yang disukai di TIDAL?"
-    a: "Ya. Lagu masuk ke My Collection › Tracks, bukan ke playlist biasa. Album tersimpan dan artis yang diikuti juga masuk ke tempatnya masing-masing di koleksi."
+    a: "Ya, jika Liked songs menjadi sumber sekaligus tujuan: lagu masuk ke My Collection › Tracks, bukan ke playlist biasa. Album tersimpan dan artis yang diikuti juga punya tempatnya sendiri di koleksi. Di aplikasi Android, Transfer many playlists memilih tujuan ini sendiri, kecuali jika Anda sudah punya sinkronisasi untuknya ke TIDAL: sinkronisasi itu tetap memakai tujuannya."
   - q: "Apakah bisa dengan akun Spotify gratis?"
     a: "Di aplikasi Android bisa: versi GitHub atau F-Droid langsung, versi Google Play atau AppGallery dengan tambahan aplikasi gratis Trackhop Bridge. Desktop dan Docker memerlukan kunci developer Spotify Anda sendiri, yang hanya diberikan Spotify kepada akun Premium."
 ---
@@ -38,10 +38,10 @@ Login tanpa kunci berjalan lewat pemutar web Spotify, bukan antarmuka resminya: 
 1. **Hubungkan Spotify**: *Accounts → Add connector → Spotify*.
 2. **Hubungkan TIDAL** dan ikuti langkah pembuatan kunci. Centang semua izin (scopes) yang disebutkan aplikasi: di kunci baru TIDAL mematikannya, dan tanpanya TIDAL menolak akses ke playlist atau koleksi.
 3. Buka *Tools → Transfer many playlists*, dengan Spotify di satu sisi dan TIDAL di sisi lain. Centang playlist yang Anda inginkan, serta *Liked songs*, *Saved albums*, dan *Followed artists* di bagian atas daftar.
-4. Mulai. Playlist disalin satu per satu, masing-masing ke playlist TIDAL baru dengan nama yang sama. Playlist yang sudah Anda sinkronkan ke sana memakai kembali sinkronisasi itu, dengan setelannya sendiri.
-5. Buka **review**: lagu yang tidak ada di TIDAL, atau yang membuat Trackhop ragu, ada di sana beserta saran. Pilihan Anda diingat.
+4. Mulai. Playlist disalin satu per satu, masing-masing ke playlist TIDAL baru dengan nama yang sama. Lagu yang disukai, album, dan artis masuk ke tempatnya masing-masing di koleksi TIDAL Anda. Yang sudah Anda sinkronkan ke TIDAL memakai kembali sinkronisasi itu, dengan setelan dan tujuannya sendiri: jika lagu yang disukai sudah masuk ke playlist biasa di sana, lagu itu tetap masuk ke sana.
+5. Buka **review** (ketuk status di kartu sinkronisasi, misalnya *Not found: 3*, atau tautan *Review* di Desktop dan Docker). Lagu yang tidak ada di TIDAL, atau yang membuat Trackhop ragu, ada di sana beserta saran. Pilihan Anda diingat.
 
-*Transfer many playlists* ada di aplikasi Android. Di Desktop dan Docker, buka Spotify di *Playlists*, centang playlist-nya, pilih TIDAL di *Copy the ticked playlists to*, lalu tekan *Copy*; lagu yang disukai, album, dan artis masing-masing perlu satu sinkronisasi. Untuk satu playlist pun, buat sinkronisasi: *New sync*, Spotify sebagai sumber, TIDAL sebagai tujuan, dan playlist baru. **Pratinjau** menunjukkan apa yang akan ditambahkan sebelum ada yang ditulis.
+*Transfer many playlists* ada di aplikasi Android. Di Desktop dan Docker, buka Spotify di *Playlists*, centang playlist-nya, pilih TIDAL di *Copy the ticked playlists to*, centang *Keep them in sync (daily)* jika ingin terus berlanjut, lalu tekan *Copy*: penyalinan langsung dimulai, tanpa pratinjau. Di sana, lagu yang disukai, album, dan artis masing-masing perlu satu sinkronisasi: di *New sync*, pilih entri yang sama di kedua sisi (*Liked songs*, *Saved albums*, atau *Followed artists*), karena formulirnya menawarkan playlist baru. Untuk satu playlist pun, buat sinkronisasi: *New sync*, Spotify sebagai sumber, TIDAL sebagai tujuan, dan playlist baru. **Pratinjau** menunjukkan apa yang akan ditambahkan sebelum ada yang ditulis.
 
 ## Menjaga Spotify dan TIDAL tetap sama
 

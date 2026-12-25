@@ -8,7 +8,7 @@ questions:
   - q: "Tôi có thể chuyển thư viện Spotify sang TIDAL mà không cần gói trả phí không?"
     a: "Với Trackhop thì được: không có gói trả phí và không giới hạn số bài hát. Bạn cần tài khoản ở cả hai dịch vụ và một khóa nhà phát triển TIDAL miễn phí, ứng dụng sẽ giúp bạn tạo."
   - q: "Bài hát đã thích trên Spotify có thành bài hát đã thích trên TIDAL không?"
-    a: "Có. Chúng vào My Collection › Tracks, không phải một danh sách phát thông thường. Album đã lưu và nghệ sĩ theo dõi cũng vào đúng chỗ của mình trong bộ sưu tập."
+    a: "Có, nếu Liked songs vừa là nguồn vừa là đích: chúng vào My Collection › Tracks, không phải một danh sách phát thông thường. Album đã lưu và nghệ sĩ theo dõi cũng có chỗ riêng trong bộ sưu tập. Trong ứng dụng Android, Transfer many playlists tự chọn các đích này, trừ khi bạn đã có đồng bộ cho chúng sang TIDAL: đồng bộ đó giữ nguyên đích của nó."
   - q: "Có dùng được với tài khoản Spotify miễn phí không?"
     a: "Trên ứng dụng Android thì được: bản GitHub hoặc F-Droid dùng ngay, bản Google Play hoặc AppGallery cần thêm ứng dụng miễn phí Trackhop Bridge. Desktop và Docker cần khóa nhà phát triển Spotify của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium."
 ---
@@ -38,10 +38,10 @@ Với khóa của riêng bạn, Spotify chỉ cho Trackhop thấy những danh s
 1. **Kết nối Spotify**: *Accounts → Add connector → Spotify*.
 2. **Kết nối TIDAL** và làm theo các bước tạo khóa. Hãy đánh dấu mọi quyền (scopes) mà ứng dụng liệt kê: TIDAL để tắt chúng trong khóa mới, và thiếu chúng thì TIDAL từ chối danh sách phát hoặc bộ sưu tập.
 3. Mở *Tools → Transfer many playlists*, một bên là Spotify, bên kia là TIDAL. Đánh dấu các danh sách phát bạn muốn, cùng *Liked songs*, *Saved albums* và *Followed artists* ở đầu danh sách.
-4. Bắt đầu. Các danh sách phát được sao chép lần lượt, mỗi danh sách vào một danh sách TIDAL mới cùng tên. Danh sách nào đã được đồng bộ sang đó sẽ dùng lại đồng bộ ấy, với cài đặt riêng của nó.
-5. Mở **review**: những bài TIDAL không có, hoặc Trackhop chưa chắc chắn, nằm ở đó kèm gợi ý. Lựa chọn của bạn được ghi nhớ.
+4. Bắt đầu. Các danh sách phát được sao chép lần lượt, mỗi danh sách vào một danh sách TIDAL mới cùng tên. Bài hát đã thích, album và nghệ sĩ vào đúng chỗ của mình trong bộ sưu tập TIDAL. Những gì đã được đồng bộ sang TIDAL sẽ dùng lại đồng bộ ấy, với cài đặt và đích riêng của nó: nếu bài hát đã thích vốn đi vào một danh sách phát thông thường ở đó, chúng vẫn tiếp tục vào đấy.
+5. Mở **review** (chạm vào trạng thái trên thẻ đồng bộ, ví dụ *Not found: 3*, hoặc liên kết *Review* trên Desktop và Docker). Những bài TIDAL không có, hoặc Trackhop chưa chắc chắn, nằm ở đó kèm gợi ý. Lựa chọn của bạn được ghi nhớ.
 
-*Transfer many playlists* có trong ứng dụng Android. Trên Desktop và Docker, mở Spotify trong *Playlists*, đánh dấu các danh sách phát, chọn TIDAL ở *Copy the ticked playlists to* rồi nhấn *Copy*; bài hát đã thích, album và nghệ sĩ mỗi loại cần một đồng bộ riêng. Với một danh sách phát duy nhất, bạn cũng tạo một đồng bộ: *New sync*, nguồn là Spotify, đích là TIDAL và một danh sách phát mới. **Bản xem trước** cho thấy những gì sẽ được thêm trước khi ghi bất cứ thứ gì.
+*Transfer many playlists* có trong ứng dụng Android. Trên Desktop và Docker, mở Spotify trong *Playlists*, đánh dấu các danh sách phát, chọn TIDAL ở *Copy the ticked playlists to*, đánh dấu *Keep them in sync (daily)* nếu bạn muốn tiếp tục đồng bộ, rồi nhấn *Copy*: việc sao chép bắt đầu ngay, không có bản xem trước. Ở đó, bài hát đã thích, album và nghệ sĩ mỗi loại cần một đồng bộ riêng: trong *New sync*, chọn cùng một mục ở cả hai bên (*Liked songs*, *Saved albums* hoặc *Followed artists*), vì biểu mẫu đề xuất một danh sách phát mới. Với một danh sách phát duy nhất, bạn cũng tạo một đồng bộ: *New sync*, nguồn là Spotify, đích là TIDAL và một danh sách phát mới. **Bản xem trước** cho thấy những gì sẽ được thêm trước khi ghi bất cứ thứ gì.
 
 ## Giữ Spotify và TIDAL giống nhau
 

@@ -8,7 +8,7 @@ questions:
   - q: "Spotify kitaplığımı ücretli bir plan olmadan TIDAL'a taşıyabilir miyim?"
     a: "Trackhop ile evet: ücretli plan ve şarkı sınırı yok. Gerekenler, iki serviste de hesap ve uygulamanın oluşturmanıza yardım ettiği ücretsiz bir TIDAL geliştirici anahtarı."
   - q: "Spotify'da beğendiğim şarkılar TIDAL'da da beğenilen şarkılar olur mu?"
-    a: "Evet. Sıradan bir listeye değil, My Collection › Tracks bölümüne giderler. Kayıtlı albümler ve takip edilen sanatçılar da koleksiyondaki kendi yerlerine gider."
+    a: "Evet, hem kaynak hem hedef Beğenilen şarkılar ise: sıradan bir listeye değil, My Collection › Tracks bölümüne giderler. Kayıtlı albümlerin ve takip edilen sanatçıların da koleksiyonda kendi yerleri vardır. Android uygulamasında Birden çok çalma listesi aktar bu hedefleri kendisi seçer; ancak bunlar için TIDAL'a zaten bir senkronizasyonunuz varsa o kendi hedefini korur."
   - q: "Ücretsiz Spotify hesabıyla çalışır mı?"
     a: "Android uygulamasında evet: GitHub veya F-Droid sürümü doğrudan, Google Play veya AppGallery sürümü ücretsiz Trackhop Bridge uygulaması eklenince. Desktop ve Docker için kendi Spotify geliştirici anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir."
 ---
@@ -38,10 +38,10 @@ Anahtarsız giriş, Spotify'ın resmi arayüzünden değil web oynatıcısından
 1. **Spotify'ı bağlayın**: *Hesaplar → Bağlayıcı ekle → Spotify*.
 2. **TIDAL'ı bağlayın** ve anahtar adımlarını izleyin. Uygulamanın saydığı tüm izinleri (scopes) işaretleyin: yeni bir anahtarda TIDAL bunları kapalı bırakır; onlar olmadan listeleri veya koleksiyonu vermez.
 3. *Araçlar → Birden çok çalma listesi aktar*'ı açın; bir tarafta Spotify, diğerinde TIDAL. İstediğiniz listeleri ve listenin başındaki *Beğenilen şarkılar*, *Kaydedilen albümler* ve *Takip edilen sanatçılar*'ı işaretleyin.
-4. Başlatın. Listeler sırayla, her biri TIDAL'da aynı adlı yeni bir listeye kopyalanır. Oraya zaten senkronize ettiğiniz bir liste, kendi ayarlarıyla o senkronizasyonu yeniden kullanır.
-5. **Gözden geçirme** ekranını açın: TIDAL'da olmayan veya Trackhop'un emin olamadığı şarkılar önerilerle birlikte oradadır. Seçiminiz hatırlanır.
+4. Başlatın. Listeler sırayla, her biri TIDAL'da aynı adlı yeni bir listeye kopyalanır. Beğenilen şarkılar, albümler ve sanatçılar TIDAL koleksiyonunuzdaki kendi yerlerine gider. TIDAL'a zaten senkronize ettikleriniz, kendi ayarları ve hedefiyle aynı senkronizasyonu yeniden kullanır: beğenilen şarkılarınız orada zaten sıradan bir listeye gidiyorsa yine oraya gider.
+5. **Gözden geçirme** ekranını açın (senkronizasyon kartındaki duruma dokunun, örneğin *Bulunamadı: 3*; Desktop ve Docker'da *Review* bağlantısına). TIDAL'da olmayan veya Trackhop'un emin olamadığı şarkılar önerilerle birlikte oradadır. Seçiminiz hatırlanır.
 
-*Birden çok çalma listesi aktar* Android uygulamasındadır. Desktop ve Docker'da *Playlists* bölümünde Spotify'ı açın, listeleri işaretleyin, *Copy the ticked playlists to* kısmında TIDAL'ı seçip *Copy*'ye basın; beğenilen şarkılar, albümler ve sanatçılar için ayrı birer senkronizasyon gerekir. Tek bir liste için de senkronizasyon oluşturun: *Yeni senkronizasyon*, kaynak Spotify, hedef TIDAL ve yeni bir liste. **Önizleme**, bir şey yazılmadan önce neyin ekleneceğini gösterir.
+*Birden çok çalma listesi aktar* Android uygulamasındadır. Desktop ve Docker'da *Playlists* bölümünde Spotify'ı açın, listeleri işaretleyin, *Copy the ticked playlists to* kısmında TIDAL'ı seçin, devam etmesini istiyorsanız *Keep them in sync (daily)* kutusunu işaretleyin ve *Copy*'ye basın: kopyalama önizleme olmadan hemen başlar. Orada beğenilen şarkılar, albümler ve sanatçılar için ayrı birer senkronizasyon gerekir: *New sync* formu yeni bir liste önerdiği için iki tarafta da aynı öğeyi seçin (*Liked songs*, *Saved albums* veya *Followed artists*). Tek bir liste için de senkronizasyon oluşturun: *Yeni senkronizasyon* (Desktop ve Docker'da *New sync*), kaynak Spotify, hedef TIDAL ve yeni bir liste. **Önizleme**, bir şey yazılmadan önce neyin ekleneceğini gösterir.
 
 ## Spotify ve TIDAL'ı uyumlu tutma
 

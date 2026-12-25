@@ -8,7 +8,7 @@ questions:
   - q: "不买付费方案，能把 Spotify 资料库迁移到 TIDAL 吗？"
     a: "用 Trackhop 可以：没有付费方案，也没有歌曲数量限制。你需要两个服务的账号，以及一个免费的 TIDAL 开发者密钥，应用会帮你创建。"
   - q: "Spotify 里喜欢的歌曲会变成 TIDAL 里喜欢的歌曲吗？"
-    a: "会。它们会进入 My Collection › Tracks，而不是普通歌单。收藏的专辑和关注的艺人也会进入收藏中各自的位置。"
+    a: "会，前提是来源和目标都选“喜欢的歌曲”：它们会进入 My Collection › Tracks，而不是普通歌单。已保存的专辑和关注的艺人在收藏中也有各自的位置。在 Android 应用中，“批量转移歌单”会自动选择这些目标；但如果它们已经有到 TIDAL 的同步，则沿用那个同步原来的目标。"
   - q: "免费的 Spotify 账号可以用吗？"
     a: "在 Android 应用中可以：GitHub 和 F-Droid 版可直接使用，Google Play 和 AppGallery 版需加装免费的 Trackhop Bridge 应用。Desktop 和 Docker 需要你自己的 Spotify 开发者密钥，而 Spotify 只向 Premium 账号提供。"
 ---
@@ -38,10 +38,10 @@ Trackhop 会把你在 Spotify 的**歌单、喜欢的歌曲、收藏的专辑和
 1. **连接 Spotify**：*账号 → 添加连接器 → Spotify*。
 2. **连接 TIDAL**，按步骤创建密钥。请勾选应用列出的所有权限（scopes）：新密钥默认关闭这些权限，没有它们，TIDAL 会拒绝访问歌单或收藏。
 3. 打开*工具 → 批量转移歌单*，一边选 Spotify，另一边选 TIDAL。勾选想要的歌单，以及列表顶部的*喜欢的歌曲*、*已保存的专辑*和*关注的艺人*。
-4. 开始。歌单会逐个复制，每个都进入 TIDAL 上同名的新歌单。如果某个歌单已经在向那里同步，就会按它自己的设置再次运行那个同步。
-5. 打开**检查**：TIDAL 没有的歌，或 Trackhop 不确定的歌，都在那里并附有建议。你的选择会被记住。
+4. 开始。歌单会逐个复制，每个都进入 TIDAL 上同名的新歌单。喜欢的歌曲、专辑和艺人会进入 TIDAL 收藏中各自的位置。已经在向 TIDAL 同步的内容会再次使用原来的同步，设置和目标都不变：如果喜欢的歌曲原本同步到一个普通歌单，它们仍会进入那个歌单。
+5. 打开**检查**页面（点同步卡片上的状态，例如 *未找到：3*；在 Desktop 和 Docker 上点 *Review* 链接）。TIDAL 没有的歌，或 Trackhop 不确定的歌，都在那里并附有建议。你的选择会被记住。
 
-*批量转移歌单*在 Android 应用中。在 Desktop 和 Docker 上，请在 *Playlists* 中打开 Spotify，勾选歌单，在 *Copy the ticked playlists to* 中选择 TIDAL，然后点击 *Copy*；喜欢的歌曲、专辑和艺人需要各自建一个同步。只迁移一个歌单时也请新建同步：*新建同步*，来源选 Spotify，目标选 TIDAL 和一个新歌单。**预览**会在写入任何内容之前显示将要添加的歌曲。
+*批量转移歌单*在 Android 应用中。在 Desktop 和 Docker 上，请在 *Playlists* 中打开 Spotify，勾选歌单，在 *Copy the ticked playlists to* 中选择 TIDAL；如果希望之后继续同步，请勾选 *Keep them in sync (daily)*；然后点击 *Copy*：复制会立即开始，没有预览。在那里，喜欢的歌曲、专辑和艺人需要各自建一个同步：*New sync* 默认选的是新歌单，所以请在两边都选同一项（*Liked songs*、*Saved albums* 或 *Followed artists*）。只迁移一个歌单时也请新建同步：*新建同步*（在 Desktop 和 Docker 上是 *New sync*），来源选 Spotify，目标选 TIDAL 和一个新歌单。**预览**会在写入任何内容之前显示将要添加的歌曲。
 
 ## 让 Spotify 和 TIDAL 保持一致
 

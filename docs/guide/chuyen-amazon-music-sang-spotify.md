@@ -20,7 +20,7 @@ Amazon Music không có cách công khai nào để ứng dụng khác đọc da
 1. **Kết nối Amazon Music** (*Accounts → Add connector → Amazon Music*) và đăng nhập trên trang của Amazon.
 2. **Kết nối Spotify**.
 3. *Syncs → New sync*: nguồn là *Amazon Music* và danh sách phát, đích là *Spotify* và *create a new playlist* (hoặc ngược lại). Nhiều danh sách cùng lúc: *Tools → Transfer many playlists*.
-4. Xem **bản xem trước**, chạy đồng bộ, rồi kiểm tra trong phần **review** những gì cần bạn chọn.
+4. Xem **bản xem trước**, chạy đồng bộ, rồi mở **review** (chạm vào trạng thái trên thẻ đồng bộ, ví dụ *Not found: 3*) để xem những gì cần bạn chọn.
 
 ## Những điều cần biết
 

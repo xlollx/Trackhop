@@ -26,7 +26,8 @@ then **keep them in sync**. It is free and open source, with no Trackhop account
 2. **Connect Spotify**.
 3. *Syncs → New sync*: source *TIDAL* and a playlist, target *Spotify* and *Create a new playlist*. For your liked songs, choose
    *Liked songs* on both sides; saved albums and followed artists have a sync each.
-4. Open the **preview**, run, then open **Review** for anything Spotify does not carry.
+4. Open the **preview** and run. For what Spotify does not carry, tap the status on the sync's card, such as
+   *Not found: 3*; on Desktop and Docker the card has a *Review* link.
 
 **Many playlists at once**: in the Android app, *Tools → Transfer many playlists*. On Desktop and Docker, open TIDAL in *Playlists*,
 tick the playlists, choose Spotify in *Copy the ticked playlists to*, tick *Keep them in sync (daily)* if you want it to go on, and

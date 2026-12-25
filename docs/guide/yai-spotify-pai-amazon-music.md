@@ -33,7 +33,7 @@ Amazon ไม่มีช่องทางเปิดสำหรับแอ�
 
 1. **เชื่อมต่อ Spotify** แล้ว**เชื่อมต่อ Amazon Music**: *Accounts → Add connector* สำหรับ Amazon ให้เลือกร้านค้าที่บัญชีของคุณสังกัด แล้วลงชื่อเข้าใช้บนหน้าของ Amazon
 2. *Tools → Transfer many playlists*: ฝั่งหนึ่งเป็น Spotify อีกฝั่งเป็น Amazon Music เลือกเพลย์ลิสต์ และเลือก *Saved albums* กับ *Followed artists* ด้วยหากต้องการ
-3. เริ่ม แล้วเปิด **review**: สิ่งที่ Amazon Music ไม่มี หรือที่ Trackhop ไม่แน่ใจ อยู่ที่นั่นพร้อมคำแนะนำ
+3. เริ่ม แล้วเปิด **review** (แตะสถานะบนการ์ดของการซิงก์ เช่น *Not found: 3*): สิ่งที่ Amazon Music ไม่มี หรือที่ Trackhop ไม่แน่ใจ อยู่ที่นั่นพร้อมคำแนะนำ
 
 ## คัดลอกเพลงที่ถูกใจ
 

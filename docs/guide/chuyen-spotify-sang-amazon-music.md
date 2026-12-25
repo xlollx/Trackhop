@@ -33,7 +33,7 @@ Bạn cũng cần tài khoản Spotify và tài khoản Amazon Music (Prime ho�
 
 1. **Kết nối Spotify**, rồi **Amazon Music**: *Accounts → Add connector*. Với Amazon, chọn cửa hàng mà tài khoản của bạn thuộc về và đăng nhập trên trang của Amazon.
 2. *Tools → Transfer many playlists*: một bên là Spotify, bên kia là Amazon Music. Đánh dấu các danh sách phát, và cả *Saved albums*, *Followed artists* nếu muốn.
-3. Bắt đầu, rồi mở **review**: những gì Amazon Music không có, hoặc Trackhop chưa chắc chắn, nằm ở đó kèm gợi ý.
+3. Bắt đầu, rồi mở **review** (chạm vào trạng thái trên thẻ đồng bộ, ví dụ *Not found: 3*): những gì Amazon Music không có, hoặc Trackhop chưa chắc chắn, nằm ở đó kèm gợi ý.
 
 ## Sao chép bài hát đã thích
 

@@ -24,7 +24,7 @@ Trackhop ย้ายเพลย์ลิสต์ TIDAL เพลงโปร�
 1. **เชื่อมต่อ TIDAL** (*Accounts → Add connector → TIDAL*): แอปจะแสดงทุกขั้นตอน
 2. **เชื่อมต่อ Spotify**
 3. *Syncs → New sync*: ต้นทางเป็น *TIDAL* และเพลย์ลิสต์ ปลายทางเป็น *Spotify* และ *Create a new playlist* สำหรับเพลงโปรด ให้เลือก *Liked songs* ทั้งสองฝั่ง ส่วนอัลบั้มที่บันทึกไว้และศิลปินที่ติดตามมีการซิงก์แยกของแต่ละอย่าง
-4. เปิด **Preview** เริ่มซิงก์ แล้วแตะ **Review** เพื่อดูสิ่งที่ Spotify ไม่มี
+4. เปิด **Preview** แล้วเริ่มซิงก์ หากต้องการดูสิ่งที่ Spotify ไม่มี ให้แตะสถานะบนการ์ดของการซิงก์ เช่น *Not found: 3* ส่วนบน Desktop และ Docker การ์ดมีลิงก์ *Review*
 
 **หลายเพลย์ลิสต์พร้อมกัน**: ในแอป Android ใช้ *Tools → Transfer many playlists* ส่วนบน Desktop และ Docker ให้เปิด TIDAL ใน *Playlists* เลือกเพลย์ลิสต์ เลือก Spotify ใน *Copy the ticked playlists to* หากต้องการให้ซิงก์ต่อไป ให้เลือก *Keep them in sync (daily)* ด้วย แล้วกด *Copy* การคัดลอกจะเริ่มทันทีโดยไม่มีตัวอย่าง
 

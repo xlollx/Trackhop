@@ -25,8 +25,8 @@ Aplikacja jest darmowa i otwartoźródłowa, nie wymaga konta Trackhop ani nie n
 
 1. **Połącz Deezer** (*Konta → Dodaj konektor → Deezer*) i zaloguj się na stronie Deezera. Trackhop nie ma własnej aplikacji Deezer, dlatego nowi użytkownicy nie mogą skorzystać z oficjalnego logowania Deezer (wyjaśnia to sekcja *Dlaczego nie ma Deezera?* w aplikacji); to logowanie jest dostępne w wersjach z GitHuba, F-Droid, na komputery i Docker.
 2. **Połącz Spotify**.
-3. *Synchronizacje → Nowa synchronizacja*: źródło *Deezer* i playlista, cel *Spotify* i *Utwórz nową playlistę*. Dla ulubionych utworów wybierz *Polubione utwory* po obu stronach; zapisane albumy i obserwowani wykonawcy mają osobne synchronizacje.
-4. Otwórz **Podgląd**, uruchom, a potem dotknij **Sprawdź**, aby zobaczyć, czego Spotify nie ma.
+3. *Synchronizacje → Nowa synchronizacja*: źródło *Deezer* i playlista, cel *Spotify* i *Utwórz nową playlistę*. Dla ulubionych utworów wybierz *Polubione utwory* po obu stronach. Zapisane albumy i obserwowani wykonawcy przechodzą tylko przez oficjalne API Deezera (patrz niżej), nie przy tym logowaniu.
+4. Otwórz **Podgląd** i uruchom synchronizację. Aby zobaczyć, czego Spotify nie ma, dotknij stanu na karcie synchronizacji, na przykład *Nieznalezione: 3*; w Desktop i Docker, które są po angielsku, karta ma link *Review*.
 
 **Wiele playlist naraz**: w aplikacji na Androida *Narzędzia → Przenieś wiele playlist*. W Desktop i Docker otwórz Deezer w *Playlists*, zaznacz playlisty, w *Copy the ticked playlists to* wybierz Spotify, zaznacz *Keep them in sync (daily)*, jeśli ma trwać dalej, i naciśnij *Copy*: kopiowanie zaczyna się od razu, bez podglądu.
 

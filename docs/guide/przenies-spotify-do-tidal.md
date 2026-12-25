@@ -8,7 +8,7 @@ questions:
   - q: "Czy mogę przenieść bibliotekę Spotify do TIDAL bez płatnego planu?"
     a: "Z Trackhop tak: nie ma płatnego planu ani limitu utworów. Potrzebujesz konta w obu serwisach i darmowego klucza dewelopera TIDAL, w którego utworzeniu pomaga aplikacja."
   - q: "Czy polubione utwory ze Spotify staną się polubionymi w TIDAL?"
-    a: "Tak. Trafiają do My Collection › Tracks, a nie do zwykłej playlisty. Zapisane albumy i obserwowani wykonawcy też trafiają na swoje miejsca w kolekcji."
+    a: "Tak, jeśli Polubione utwory są i źródłem, i celem: trafiają do My Collection › Tracks, a nie do zwykłej playlisty. Zapisane albumy i obserwowani wykonawcy też mają swoje miejsca w kolekcji. W aplikacji na Androida Przenieś wiele playlist wybiera te cele samo, chyba że masz już dla nich synchronizację z TIDAL: ta zachowuje swój cel."
   - q: "Czy działa to z darmowym kontem Spotify?"
     a: "W aplikacji na Androida tak: z GitHuba lub F-Droid od razu, z Google Play lub AppGallery po dodaniu darmowej aplikacji Trackhop Bridge. Desktop i Docker wymagają własnego klucza dewelopera Spotify, który Spotify daje tylko kontom Premium."
 ---
@@ -38,10 +38,10 @@ Logowanie bez klucza działa przez odtwarzacz internetowy Spotify, a nie przez o
 1. **Połącz Spotify**: *Konta → Dodaj konektor → Spotify*.
 2. **Połącz TIDAL** i wykonaj kroki dotyczące klucza. Zaznacz wszystkie zakresy (scopes) wymienione przez aplikację: w nowym kluczu TIDAL są wyłączone, a bez nich TIDAL odmawia dostępu do playlist lub kolekcji.
 3. Otwórz *Narzędzia → Przenieś wiele playlist*, ze Spotify po jednej stronie i TIDAL po drugiej. Zaznacz playlisty, a na górze listy *Polubione utwory*, *Zapisane albumy* i *Obserwowani wykonawcy*.
-4. Uruchom. Playlisty są kopiowane jedna po drugiej, każda do nowej playlisty TIDAL o tej samej nazwie. Playlista, którą już tam synchronizujesz, użyje swojej synchronizacji, z jej ustawieniami.
-5. Otwórz **weryfikację**: są tam, z podpowiedziami, utwory, których TIDAL nie ma lub których Trackhop nie był pewien. Twój wybór zostaje zapamiętany.
+4. Uruchom. Playlisty są kopiowane jedna po drugiej, każda do nowej playlisty TIDAL o tej samej nazwie. Polubione utwory, albumy i wykonawcy trafiają na swoje miejsca w kolekcji TIDAL. To, co już synchronizujesz z TIDAL, użyje tej samej synchronizacji, z jej ustawieniami i celem: jeśli polubione utwory trafiają tam do zwykłej playlisty, nadal będą do niej trafiać.
+5. Otwórz **weryfikację** (dotknij stanu na karcie synchronizacji, na przykład *Nieznalezione: 3*, a w Desktop i Docker linku *Review*). Są tam, z podpowiedziami, utwory, których TIDAL nie ma lub których Trackhop nie był pewien. Twój wybór zostaje zapamiętany.
 
-*Przenieś wiele playlist* jest w aplikacji na Androida. W Desktop i Docker otwórz Spotify w *Playlists*, zaznacz playlisty, w *Copy the ticked playlists to* wybierz TIDAL i naciśnij *Copy*; polubione utwory, albumy i wykonawcy wymagają osobnych synchronizacji. Dla jednej playlisty też utwórz synchronizację: *Nowa synchronizacja*, Spotify jako źródło, TIDAL jako cel i nowa playlista. **Podgląd** pokazuje, co zostanie dodane, zanim cokolwiek zostanie zapisane.
+*Przenieś wiele playlist* jest w aplikacji na Androida. W Desktop i Docker otwórz Spotify w *Playlists*, zaznacz playlisty, w *Copy the ticked playlists to* wybierz TIDAL, zaznacz *Keep them in sync (daily)*, jeśli ma trwać dalej, i naciśnij *Copy*: kopiowanie zaczyna się od razu, bez podglądu. Polubione utwory, albumy i wykonawcy wymagają tam osobnych synchronizacji: w *New sync* wybierz po obu stronach tę samą pozycję (*Liked songs*, *Saved albums* lub *Followed artists*), bo formularz proponuje nową playlistę. Dla jednej playlisty też utwórz synchronizację: *Nowa synchronizacja* (w Desktop i Docker *New sync*), Spotify jako źródło, TIDAL jako cel i nowa playlista. **Podgląd** pokazuje, co zostanie dodane, zanim cokolwiek zostanie zapisane.
 
 ## Utrzymuj Spotify i TIDAL w zgodzie
 

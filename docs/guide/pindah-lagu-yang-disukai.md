@@ -13,7 +13,7 @@ Lagu yang disukai sering kali menjadi "playlist" terpanjang yang dimiliki seseor
 
 1. Hubungkan kedua layanan (*Accounts → Add connector*).
 2. *Syncs → New sync*: sebagai sumber pilih **Liked songs** (atau *Saved albums*, *Followed artists*); sebagai tujuan pilih **Liked songs** di layanan lain, atau playlist baru jika Anda mau.
-3. Lihat **pratinjau**, jalankan, lalu periksa **review**.
+3. Lihat **pratinjau**, jalankan, lalu buka **review** (ketuk status di kartu sinkronisasi, misalnya *Not found: 3*, atau tautan *Review* di Desktop dan Docker).
 
 ## Perlu diketahui
 
@@ -22,6 +22,6 @@ Lagu yang disukai sering kali menjadi "playlist" terpanjang yang dimiliki seseor
 - Di Amazon Music (sejak 2.4.6), pilih playlist bergambar hati sebagai tujuan: di sanalah lagu yang disukai berada ([Spotify ke Amazon Music, langkah demi langkah](pindah-spotify-ke-amazon-music)).
 - Di TIDAL, lagu masuk ke koleksi Anda, begitu juga album dan artis ([Spotify ke TIDAL](pindah-spotify-ke-tidal)).
 - Di server Anda sendiri, lagu menjadi bintang di Navidrome, favorit di Jellyfin, dan lima bintang di Plex ([Spotify di server Anda](spotify-to-navidrome-jellyfin), dalam bahasa Inggris).
-- Album tersimpan dan artis yang diikuti adalah sinkronisasi terpisah, di layanan yang memilikinya (tidak di sedikit akun Amazon Music yang masih memakai pemutar lama).
+- Album tersimpan dan artis yang diikuti adalah sinkronisasi terpisah, di layanan yang memilikinya (tidak di sedikit akun Amazon Music yang masih memakai pemutar lama). Di Deezer, keduanya hanya bisa lewat API resminya.
 
 [Menjaga playlist tetap tersinkronisasi](sinkronisasi-playlist) · [Memulai](memulai) · [Semua halaman panduan](./)

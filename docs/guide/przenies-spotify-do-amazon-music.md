@@ -33,7 +33,7 @@ Potrzebujesz też konta Spotify i konta Amazon Music (Prime lub Unlimited). Niel
 
 1. **Połącz Spotify**, potem **Amazon Music**: *Konta → Dodaj konektor*. Dla Amazon wybierz sklep, do którego należy Twoje konto, i zaloguj się na stronie Amazon.
 2. *Narzędzia → Przenieś wiele playlist*: Spotify po jednej stronie, Amazon Music po drugiej. Zaznacz playlisty, a jeśli chcesz, także *Zapisane albumy* i *Obserwowani wykonawcy*.
-3. Uruchom, a potem otwórz **weryfikację**: jest tam, z podpowiedziami, to, czego Amazon Music nie ma lub czego Trackhop nie był pewien.
+3. Uruchom, a potem otwórz **weryfikację** (dotknij stanu na karcie synchronizacji, na przykład *Nieznalezione: 3*): jest tam, z podpowiedziami, to, czego Amazon Music nie ma lub czego Trackhop nie był pewien.
 
 ## Skopiuj polubione utwory
 

@@ -33,7 +33,7 @@ Spotify hesabınız ve bir Amazon Music hesabı (Prime veya Unlimited) da gereki
 
 1. Önce **Spotify'ı**, sonra **Amazon Music'i bağlayın**: *Hesaplar → Bağlayıcı ekle*. Amazon için hesabınızın ait olduğu mağazayı seçin ve Amazon'un sayfasında giriş yapın.
 2. *Araçlar → Birden çok çalma listesi aktar*: bir tarafta Spotify, diğerinde Amazon Music. Listeleri, isterseniz *Kaydedilen albümler* ve *Takip edilen sanatçılar*'ı da işaretleyin.
-3. Başlatın, sonra **gözden geçirme** ekranını açın: Amazon Music'te olmayanlar veya Trackhop'un emin olamadıkları önerilerle birlikte oradadır.
+3. Başlatın, sonra **gözden geçirme** ekranını açın (senkronizasyon kartındaki duruma dokunun, örneğin *Bulunamadı: 3*): Amazon Music'te olmayanlar veya Trackhop'un emin olamadıkları önerilerle birlikte oradadır.
 
 ## Beğenilen şarkılarınızı kopyalayın
 

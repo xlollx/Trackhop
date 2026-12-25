@@ -26,7 +26,7 @@ Trackhop आपकी TIDAL प्लेलिस्ट, पसंदीदा �
 1. **TIDAL कनेक्ट करें** (*Accounts → Add connector → TIDAL*): ऐप हर चरण दिखाता है।
 2. **Spotify कनेक्ट करें**।
 3. *Syncs → New sync*: सोर्स में *TIDAL* और एक प्लेलिस्ट, टारगेट में *Spotify* और *Create a new playlist*। पसंदीदा गानों के लिए दोनों तरफ़ *Liked songs* चुनें; सेव किए गए ऐल्बम और फ़ॉलो किए गए कलाकारों का अपना-अपना सिंक होता है।
-4. **Preview** खोलें, चलाएँ, फिर **Review** पर टैप करके देखें कि Spotify पर क्या नहीं है।
+4. **Preview** खोलें और सिंक चलाएँ। Spotify पर क्या नहीं है, यह देखने के लिए सिंक के कार्ड पर लिखी स्थिति पर टैप करें, जैसे *Not found: 3*; Desktop और Docker पर कार्ड में *Review* लिंक है।
 
 **एक साथ कई प्लेलिस्ट**: Android ऐप में *Tools → Transfer many playlists*। Desktop और Docker पर *Playlists* में TIDAL खोलें, प्लेलिस्ट पर टिक करें, *Copy the ticked playlists to* में Spotify चुनें, आगे भी सिंक चलता रहे इसके लिए *Keep them in sync (daily)* पर टिक करें, और *Copy* दबाएँ: कॉपी बिना प्रीव्यू के तुरंत शुरू हो जाती है।
 

@@ -20,7 +20,7 @@ Amazon Music, başka uygulamalara çalma listelerinizi okumanın açık bir yolu
 1. **Amazon Music'i bağlayın** (*Hesaplar → Bağlayıcı ekle → Amazon Music*) ve Amazon'un sayfasında giriş yapın.
 2. **Spotify'ı bağlayın**.
 3. *Senkronizasyonlar → Yeni senkronizasyon*: kaynak *Amazon Music* ve liste, hedef *Spotify* ve *Yeni çalma listesi oluştur* (veya tersi). Birçok liste için: *Araçlar → Birden çok çalma listesi aktar*.
-4. **Önizlemeye** bakın, çalıştırın, sonra seçim isteyenler için **İncele**'ye dokunun.
+4. **Önizlemeye** bakın, çalıştırın, sonra seçim isteyenler için **gözden geçirme** ekranını açın (senkronizasyon kartındaki duruma dokunun, örneğin *Bulunamadı: 3*).
 
 ## Bilmenizde fayda var
 

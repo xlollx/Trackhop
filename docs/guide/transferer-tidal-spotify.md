@@ -26,7 +26,8 @@ Trackhop emmène vers Spotify tes playlists TIDAL, tes titres favoris, tes album
 1. **Connecte TIDAL** (*Comptes → Ajouter un connecteur → TIDAL*) : l’app montre chaque étape.
 2. **Connecte Spotify**.
 3. *Syncs → Nouvelle sync* : *TIDAL* et une playlist comme source, *Spotify* et *Créer une nouvelle playlist* comme cible. Pour tes titres favoris, choisis *Titres likés* des deux côtés ; les albums enregistrés et les artistes suivis ont chacun leur sync.
-4. Ouvre l’**Aperçu**, lance la sync, puis touche **Vérifier** pour ce que Spotify n’a pas.
+4. Ouvre l’**Aperçu** et lance la sync. Pour ce que Spotify n’a pas, touche l’état sur la carte de la sync, par
+   exemple *Introuvables : 3* ; sur Desktop et Docker, qui sont en anglais, la carte a un lien *Review*.
 
 **Plusieurs playlists à la fois** : dans l’app Android, *Outils → Transférer plusieurs playlists*. Sur Desktop et Docker, ouvre TIDAL dans *Playlists*, coche les playlists, choisis Spotify dans *Copy the ticked playlists to*, coche *Keep them in sync (daily)* si tu veux qu’elle continue, puis clique sur *Copy* : la copie démarre tout de suite, sans aperçu.
 

@@ -25,7 +25,8 @@ source, on Android.
 2. **Connect Spotify**.
 3. *Syncs → New sync*: source *Amazon Music* and the playlist, target *Spotify* and *create a new
    playlist* (or the reverse). For many playlists at once: *Tools → Transfer many playlists*.
-4. **Preview**, run, and check the **review** for anything that needs a choice.
+4. **Preview**, run, and open the **review** (tap the status on the sync's card, such as *Not found: 3*) for
+   anything that needs a choice.
 
 ## Good to know
 

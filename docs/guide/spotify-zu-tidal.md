@@ -8,7 +8,7 @@ questions:
   - q: "Kann ich meine Spotify-Playlists kostenlos zu TIDAL übertragen?"
     a: "Mit Trackhop ja: Es gibt keine Bezahlversion und keine Obergrenze für die Zahl der Songs. Du brauchst ein Konto bei beiden Diensten und einen kostenlosen TIDAL-Entwicklerschlüssel, bei dem dir die App hilft."
   - q: "Landen meine Spotify-Lieblingssongs auch bei TIDAL unter den Favoriten?"
-    a: "Ja. Sie kommen zu den Titeln in deiner TIDAL-Sammlung, nicht in eine gewöhnliche Playlist. Auch gespeicherte Alben und gefolgte Künstler landen an ihrem Platz in der Sammlung."
+    a: "Ja, wenn Lieblingssongs sowohl Quelle als auch Ziel ist: Sie kommen zu den Titeln in deiner TIDAL-Sammlung, nicht in eine gewöhnliche Playlist. Auch gespeicherte Alben und gefolgte Künstler haben ihren Platz in der Sammlung. In der Android-App wählt „Viele Playlists übertragen“ diese Ziele von selbst, außer du hast dafür schon einen Sync zu TIDAL: Der behält sein Ziel."
   - q: "Geht das mit einem kostenlosen Spotify-Konto?"
     a: "In der Android-App ja: von GitHub oder F-Droid ohne Weiteres, von Google Play oder AppGallery zusammen mit der kostenlosen App Trackhop Bridge. Desktop und Docker brauchen einen eigenen Spotify-Entwicklerschlüssel, den Spotify nur Premium-Konten gibt."
 ---
@@ -47,16 +47,22 @@ Spotify den Player, kann sie ausfallen. TIDAL wird in jeder Version über die of
    Playlists oder Sammlung.
 3. Öffne *Werkzeuge → Viele Playlists übertragen*, mit Spotify auf der einen und TIDAL auf der anderen Seite. Hake
    die gewünschten Playlists an und oben in der Liste *Lieblingssongs*, *Gespeicherte Alben* und *Gefolgte Künstler*.
-4. Starte. Die Playlists werden nacheinander kopiert, jede in eine neue TIDAL-Playlist mit demselben Namen. Gibt es für eine Playlist schon einen Sync zwischen den beiden Diensten, läuft dieser noch einmal, mit seinen Einstellungen.
-   Lieblingssongs, Alben und Künstler kommen an ihren Platz in deiner TIDAL-Sammlung.
-5. Tippe danach auf **Prüfen**: Dort stehen, mit Vorschlägen, die Songs, die TIDAL nicht hat oder bei denen
-   Trackhop nicht sicher war. Deine Wahl wird gemerkt.
+4. Starte. Die Playlists werden nacheinander kopiert, jede in eine neue TIDAL-Playlist mit demselben Namen.
+   Lieblingssongs, Alben und Künstler kommen an ihren Platz in deiner TIDAL-Sammlung. Gibt es für etwas schon
+   einen Sync zu TIDAL, läuft dieser noch einmal, mit seinen Einstellungen und seinem Ziel: Gehen deine
+   Lieblingssongs schon in eine gewöhnliche Playlist, bleibt es dabei.
+5. Öffne die **Prüfung** (tippe auf der Karte des Syncs auf den Status, zum Beispiel *Nicht gefunden: 3*, in
+   Desktop und Docker auf den Link *Review*). Dort stehen, mit Vorschlägen, die Songs, die TIDAL nicht hat oder
+   bei denen Trackhop nicht sicher war. Deine Wahl wird gemerkt.
 
-*Viele Playlists übertragen* gibt es in der Android-App. In Desktop und Docker, deren Oberfläche englisch ist, öffnest
-du Spotify unter *Playlists*, hakst die Playlists an, wählst bei *Copy the ticked playlists to* TIDAL aus und klickst auf *Copy*; Lieblingssongs, Alben und Künstler
-brauchen je einen eigenen Sync. Auch für eine einzelne Playlist legst du einen Sync an: *Neuer Sync*, Spotify als
-Quelle, TIDAL als Ziel und eine neue Playlist. Die **Vorschau** zeigt, was hinzugefügt wird, bevor etwas geschrieben
-wird.
+*Viele Playlists übertragen* gibt es in der Android-App. In Desktop und Docker, deren Oberfläche englisch ist,
+öffnest du Spotify unter *Playlists*, hakst die Playlists an, wählst bei *Copy the ticked playlists to* TIDAL,
+hakst *Keep them in sync (daily)* an, wenn es weiterlaufen soll, und klickst auf *Copy*: Die Kopie startet
+sofort, ohne Vorschau. Lieblingssongs, Alben und Künstler brauchen dort je einen eigenen Sync: Wähle in *New
+sync* auf beiden Seiten denselben Eintrag (*Liked songs*, *Saved albums* oder *Followed artists*), denn das
+Formular schlägt eine neue Playlist vor. Auch für eine einzelne Playlist legst du einen Sync an: *Neuer Sync*
+(in Desktop und Docker *New sync*), Spotify als Quelle, TIDAL als Ziel und eine neue Playlist. Die **Vorschau**
+zeigt, was hinzugefügt wird, bevor etwas geschrieben wird.
 
 ## Spotify und TIDAL synchron halten
 

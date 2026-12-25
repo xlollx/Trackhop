@@ -20,7 +20,7 @@ Amazon Music tidak menyediakan cara publik bagi aplikasi lain untuk membaca play
 1. **Hubungkan Amazon Music** (*Accounts → Add connector → Amazon Music*) dan login di halaman Amazon.
 2. **Hubungkan Spotify**.
 3. *Syncs → New sync*: sumber *Amazon Music* dan playlist-nya, tujuan *Spotify* dan *create a new playlist* (atau sebaliknya). Banyak playlist sekaligus: *Tools → Transfer many playlists*.
-4. Lihat **pratinjau**, jalankan, lalu periksa di **review** apa yang perlu Anda pilih.
+4. Lihat **pratinjau**, jalankan, lalu buka **review** (ketuk status di kartu sinkronisasi, misalnya *Not found: 3*) untuk melihat apa yang perlu Anda pilih.
 
 ## Perlu diketahui
 

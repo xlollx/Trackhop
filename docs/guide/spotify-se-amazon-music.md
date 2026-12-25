@@ -33,7 +33,7 @@ Amazon के पास ऐसे ऐप के लिए कोई खुला
 
 1. पहले **Spotify**, फिर **Amazon Music कनेक्ट करें**: *Accounts → Add connector*। Amazon के लिए वह स्टोर चुनें जिसका आपका अकाउंट है, और Amazon के पेज पर साइन इन करें।
 2. *Tools → Transfer many playlists*: एक तरफ़ Spotify, दूसरी तरफ़ Amazon Music। प्लेलिस्ट पर टिक करें, और चाहें तो *Saved albums* और *Followed artists* पर भी।
-3. शुरू करें, फिर **review** खोलें: जो Amazon Music में नहीं है, या जिसके बारे में Trackhop पक्का नहीं था, वह सुझावों के साथ वहीं है।
+3. शुरू करें, फिर **review** खोलें (सिंक के कार्ड पर लिखी स्थिति पर टैप करें, जैसे *Not found: 3*): जो Amazon Music में नहीं है, या जिसके बारे में Trackhop पक्का नहीं था, वह सुझावों के साथ वहीं है।
 
 ## अपने पसंद किए गए गाने कॉपी करें
 

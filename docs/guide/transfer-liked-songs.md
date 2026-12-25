@@ -15,7 +15,8 @@ another service, with no track limit, and can **keep them in sync**.
 1. Connect both services (*Accounts → Add connector*).
 2. *Syncs → New sync*: as the source pick **Liked songs** (or *Saved albums*, *Followed artists*); as the
    target pick the other service's **Liked songs**, or a new playlist if you prefer.
-3. **Preview**, run, and check the **review**.
+3. **Preview**, run, and open the **review** (tap the status on the sync's card, such as *Not found: 3*, or the
+   *Review* link on Desktop and Docker).
 
 ## Good to know
 
@@ -28,6 +29,6 @@ another service, with no track limit, and can **keep them in sync**.
 - On your own server they become stars on Navidrome, favourites on Jellyfin and five stars on Plex
   ([Spotify on your server](spotify-to-navidrome-jellyfin)).
 - Saved albums and followed artists are syncs of their own, on the services that have them (not on the few
-  Amazon Music accounts still on Amazon's older player).
+  Amazon Music accounts still on Amazon's older player). On Deezer they work only through its official API.
 
 [Keep playlists in sync](sync-playlists) · [All guide pages](./)
