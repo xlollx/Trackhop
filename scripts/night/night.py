@@ -103,7 +103,7 @@ def beat(ahead=3):
     due, when = clock(ahead)
     api("PATCH", "/syncs/night-beat", when); beats.append(due)
 beatN = 0
-fake("a", "new", pl="beat-src", n=list(range(330, 340))); fake("b", "new", pl="beat-dst")
+fake("a", "new", pl="beat-src", n=list(range(390, 400))); fake("b", "new", pl="beat-dst")
 api("POST", "/syncs", {"id": "night-beat", "name": "night beat", "source": {"service": A, "playlist": "beat-src"}, "target": {"service": B, "playlist": "beat-dst"}, "changes": "add", "schedule": "manual"})
 api("POST", "/syncs/night-beat/run"); time.sleep(5); collect()    # once by hand: the next ones are its clock's
 beat()
