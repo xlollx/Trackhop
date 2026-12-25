@@ -57,9 +57,6 @@ import java.io.File
  */
 @RunWith(AndroidJUnit4::class)
 class BackupFlowTest : FlowTest() {
-    /** What a chosen file turned out to be is said after it was read, off the main thread: the Compose rule's own way misses such a change now and then (UI tests 51747796519). */
-    override val drawnAsInTheApp = true
-
     private val exported by lazy { File(app.cacheDir, "ui-test-export.csv") }
     private val toImport by lazy { File(app.cacheDir, "ui-test-import.txt") }
 
@@ -229,7 +226,11 @@ class BackupFlowTest : FlowTest() {
     @Test
     fun aFileCutShortIsSaidSo() {
         setLocale("it")
-        openTool(R.string.backup_title)
+        // What the file is comes from another thread, which the Compose rule's own way misses now and then (UI tests 51747796519). Not the
+        // whole class: a finger held down counts on the rule's clock.
+        launchAsInTheApp(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.backup_title))
+        click(s(R.string.backup_title))
         toImport.writeText(ConfigBackup.export(app.env, "test").dropLast(100))
         click(s(R.string.backup_config_restore))
         waitText(s(R.string.backup_file_not_whole))

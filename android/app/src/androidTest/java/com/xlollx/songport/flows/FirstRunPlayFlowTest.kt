@@ -150,7 +150,7 @@ class FirstRunPlayFlowTest : FlowTest() {
         // Apple Music, with its price at the first step: among all the services, not on the sheet.
         assertFalse("Apple Music is not on the sheet", exists("Apple Music"))
         press(s(R.string.first_sync_see_all))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         taps++; clickInDialog(s(R.string.services_group_streaming))
         waitListed("Apple Music")
         taps++; openServiceRow("Apple Music")
@@ -187,7 +187,7 @@ class FirstRunPlayFlowTest : FlowTest() {
         launch()
         walkTheWelcome()
         press(s(R.string.first_sync_see_all))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         shot(walk, "all-services")
         taps++; clickInDialog(s(R.string.services_group_servers))
         waitListed(SubsonicProvider().familyName)
@@ -209,7 +209,7 @@ class FirstRunPlayFlowTest : FlowTest() {
 
         // A file: added with nothing to sign in to.
         press(s(R.string.connector_add))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         taps++; clickInDialog(s(R.string.chooser_cat_files))
         shot(walk, "files-kinds")
         taps++; openServiceRow(LocalFilesProvider.familyName)
@@ -246,7 +246,7 @@ class FirstRunPlayFlowTest : FlowTest() {
         launch()
         walkTheWelcome()
         press(s(R.string.first_sync_see_all))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         taps++; clickInDialog(s(R.string.services_group_servers))
         taps++; openServiceRow("Jellyfin")
         waitText(s(R.string.connect_title, "Jellyfin"))
