@@ -215,7 +215,7 @@ private fun Web.chatBody(r: Web.Req, c: MusicChat, home: String, here: String, s
     body.append("""<label for="service">${t("tools_make_add_playlist")}</label><select id="service" name="service">${ChatServer.services(this).joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">Next</button>""")
     if (service.isNotEmpty()) runCatching { RulesServer.lists(this, service) }.fold({ l ->
         val left = l.filter { p -> c.diary.none { TargetLocks.key(it) == TargetLocks.key(PlaylistRef(service, p.id)) } }
-        body.append("""<p><select name="playlist" aria-label="${t("tools_make_add_playlist")}">${left.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select> <button name="do" value="add">${t("unmatched_add")}</button></p>""")
+        body.append("""<p><select name="playlist" data-find aria-label="${t("tools_make_add_playlist")}">${left.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select> <button name="do" value="add">${t("unmatched_add")}</button></p>""")
     }, { body.append("""<p class="err">${h(it.message)}</p>""") })
     body.append("</form></div>")
     body.append(Html.postButton(here, env.text("chat_stop"), "danger", mapOf("do" to "stop"), confirm = env.text("chat_stop_ask")))
