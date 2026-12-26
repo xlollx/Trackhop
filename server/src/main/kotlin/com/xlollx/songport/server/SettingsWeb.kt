@@ -60,11 +60,11 @@ internal fun Web.settingsPage(r: Web.Req) {
         when (r.form["action"]) {
             "theme" -> {
                 Theme.set(env, r.form["theme"].orEmpty())
-                return redirect(r.ex, "/settings")
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
             }
             "style" -> {
                 Look.set(env, r.form["style"].orEmpty().ifEmpty { Look.style(env) }, r.form["texture"] == "on", r.form["fill"] == "on")
-                return redirect(r.ex, "/settings")
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
             }
             "language" -> {
                 Language.choose(env, r.form["language"].orEmpty())
@@ -155,7 +155,7 @@ internal fun Web.settingsPage(r: Web.Req) {
 <p><button>${th("web_lidarr_save")}</button></p></form>""")
     val place = HomeSide.place(env)
     val cards = HomeSide.cards(env)
-    body.append("""<form method="post" action="/settings" class="card"><input type="hidden" name="action" value="home"><h3>${th("web_home_page")}</h3>
+    body.append("""<form method="post" action="/settings" class="card wd"><input type="hidden" name="action" value="home"><h3>${th("web_home_page")}</h3>
 <p class="muted">${th("web_a_column_next_to_the_syncs")}</p><label>${th("web_column")}</label>""")
     HomeSide.PLACES.forEach { (key, label) ->
         body.append("""<label class="check inline"><input type="radio" name="side" value="$key"${if (key == place) " checked" else ""}> ${h(label)}</label>""")
