@@ -97,6 +97,7 @@ abstract class FlowTest {
         resumed()?.let { a -> instr.runOnMainSync { a.finish() } }
         setRotation(UiAutomation.ROTATION_FREEZE_0)
         setLocale("")
+        endSyncs()
         FakeWorld.reset()
         FakeWorld.connected += connectedAtStart
         FakeWorld.install()
@@ -116,6 +117,23 @@ abstract class FlowTest {
         }
         store.update { StoreData(settings = baseSettings()) }
         store.flush()
+    }
+
+    /**
+     * A sync the test before started and did not wait for ends here: going on, it wrote its songs into this test's
+     * playlists (MultiSyncFlowTest after MultiSyncEditorFlowTest, UI tests 51869158005: 8 songs, then 11).
+     */
+    private fun endSyncs() {
+        androidx.work.WorkManager.getInstance(app).cancelAllWorkByTag("sync").result.get(30, java.util.concurrent.TimeUnit.SECONDS)
+        // One held at a read or waiting at a pause is let go.
+        FakeWorld.hold?.complete(Unit); FakeWorld.holdStart?.complete(Unit)
+        val syncs = com.xlollx.songport.sync.SyncState
+        syncs.running.value.keys.forEach { syncs.stop(it) }
+        val end = System.currentTimeMillis() + 30_000
+        while (syncs.running.value.isNotEmpty() || syncs.batches.value.isNotEmpty()) {
+            if (System.currentTimeMillis() > end) throw AssertionError("A sync of the test before never ended: ${syncs.running.value.keys} ${syncs.batches.value.keys}")
+            Thread.sleep(50)
+        }
     }
 
     /**
@@ -691,6 +709,16 @@ abstract class FlowTest {
      * queued and no layout under way.
      */
     private fun restoreAndSettle() {
+        // A page of its own over the app (a sign-in) is closed first: the app under it is stopped, a change of language
+        // asks it to lay itself out, which a stopped window never does, and the wait for it to be idle never ends.
+        if (localeChanged || rotatedAway) runCatching {
+            val over = resumed()
+            if (over != null && over !is MainActivity) {
+                instr.runOnMainSync { over.finish() }
+                val end = System.currentTimeMillis() + 10_000
+                while (System.currentTimeMillis() < end && resumed() !is MainActivity) Thread.sleep(50)
+            }
+        }
         val recreates = rotatedAway || (localeChanged && Build.VERSION.SDK_INT >= 33)
         val before = if (recreates) runCatching { resumed() }.getOrNull() else null
         val was = configOf(before)
