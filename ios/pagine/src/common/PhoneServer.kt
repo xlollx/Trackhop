@@ -1,5 +1,6 @@
 package com.xlollx.songport.phone
 
+import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.server.Auth
 import com.xlollx.songport.server.Config
 import com.xlollx.songport.server.Html
@@ -30,6 +31,11 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         if (!store) java.util.ServiceLoader.add("com.xlollx.songport.providers.ConnectorModule", com.xlollx.songport.yandex.YandexModule())
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
         PhoneSettings.speakAll(app.env)
+        // The secrets of the notification channels go in the Keychain with the sign-ins, as on Android in its Keystore; those a
+        // build before this one left with the channels are moved.
+        val left = Notify.channels(app.env).filter { c -> c.kind.fields.any { it.secret && !c.values[it.key].isNullOrEmpty() } }
+        Notify.secretsInVault = true
+        left.forEach { Notify.put(app.env, it) }
         door = app.web.start(config.port, loopbackOnly = true)
         app.started(warnNoPassword = false)
         com.xlollx.songport.ios.Naps.watch()
