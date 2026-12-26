@@ -181,6 +181,18 @@ class MetadataEnrichmentTest {
         assertFalse(e.isrcDerived)
     }
 
+    /** The catalogue has another song of the album, one word away, or the plain song of a version: its ISRC is not the wanted one's, and would make it sure. */
+    @Test fun aSongTheRulesWouldAskAboutLendsNoIsrc() = runBlocking {
+        fun catalogue(title: String) { deezer = { path, _ -> if (path == "/search") 200 to """{"data":[{"id":1,"title":"$title","duration":194,"artist":{"name":"Capoverso"},"album":{"title":"Il sarto"}}]}""" else 200 to """{"isrc":"ZZXX12500001"}""" } }
+        fun wanted(title: String) = Track(id = title, title = title, artists = listOf("Capoverso"), album = "Il sarto", durationMs = 193_000)
+        catalogue("Ultima Lettera Dal Fronte")
+        assertEquals(null, IsrcOracle.enrich(env, wanted("Prima Lettera Dal Fronte")).isrc)
+        catalogue("Nightjar")
+        assertEquals(null, IsrcOracle.enrich(env, wanted("Nightjar: Synthwave Edition")).isrc)
+        catalogue("Quarta Lettera Dal Fronte")
+        assertEquals("ZZXX12500001", IsrcOracle.enrich(env, wanted("Quarta lettera dal fronte")).isrc)
+    }
+
     @Test fun aDerivedIsrcProvesAMatchOnlyWithTheSameLength() {
         val src = song.copy(isrc = "FRZ121100001", isrcDerived = true)
         val sameLength = Track(id = "d1", title = "Something Else", artists = listOf("Other"), durationMs = 245_000, isrc = "FRZ121100001")
