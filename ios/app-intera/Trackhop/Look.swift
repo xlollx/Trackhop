@@ -20,6 +20,8 @@ struct Look: Equatable {
     var onSoft: Color { of("accent-2-ink", .label) }
     var disc: Color { of("sel-flat", .secondarySystemFill) }
     var onDisc: Color { of("sel-ink", .label) }
+    /// For what UIKit draws: the ink, which every style reads well on iOS's own bars.
+    var tint: UIColor { all["ink"] ?? .label }
     var on: Color { of("sw", .systemGreen) }
 }
 private struct LookKey: EnvironmentKey { static let defaultValue = Look() }

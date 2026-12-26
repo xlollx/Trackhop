@@ -263,6 +263,7 @@ extension Home {
         }
         let shown = UINavigationController(rootViewController: window)
         shown.isModalInPresentation = true
+        shown.navigationBar.tintColor = look.tint
         top.present(shown, animated: true)
     }
 }
