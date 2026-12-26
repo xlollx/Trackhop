@@ -5,6 +5,20 @@
 # The build stage runs on the builder's own platform: its output is JVM bytecode, the same for every
 # architecture, so a multi-platform image (amd64, arm64 for a NAS or a Raspberry Pi) compiles once.
 FROM --platform=$BUILDPLATFORM gradle:8.14.3-jdk17@sha256:ce50078d456e497bc86b76d386503e84aa45416d85069ad66bc072bf07566b25 AS build
+# The libraries first, some 130 files, in a layer that a change of code or of version does not make again: the same build
+# from the build files alone, on one empty class for each module. Maven Central refuses for a while an address that asks
+# too much (429 "Too Many Requests", GitHub's machines at times): asked again after 1, 3 and 5 minutes.
+WORKDIR /libraries
+COPY server/build.gradle server/settings.gradle server/gradle.properties server/
+COPY android/core/build.gradle android/core/
+COPY android/ytm/build.gradle android/ytm/
+COPY android/yandex/build.gradle android/yandex/
+RUN mkdir -p android/app && touch android/app/build.gradle && echo 0 > server/VERSION \
+    && for module in server android/core android/ytm android/yandex; do \
+         mkdir -p $module/src/main/kotlin && echo 'class Empty' > $module/src/main/kotlin/Empty.kt; done
+RUN for wait in 60 180 300; do gradle -p server installDist --no-daemon --quiet && exit; sleep $wait; done; \
+    gradle -p server installDist --no-daemon --quiet
+
 WORKDIR /src
 # Only what the server build reads: the engine, the YouTube Music client, the Yandex Music
 # connector, the Spotify and Deezer web clients (server/build.gradle picks them out of :bridge's
