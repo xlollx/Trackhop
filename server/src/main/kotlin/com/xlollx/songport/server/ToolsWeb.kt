@@ -55,7 +55,7 @@ internal fun Web.interruptedCard(m: RunMarks.Mark, back: String = "/tools"): Str
     val retry = if (sync) Html.postButton("/syncs/${q(m.id)}/run", tx("web_retry"))
         else """<a class="button" href="${h(m.back.ifEmpty { "/tools" })}">${th("web_retry")}</a>"""
     return """<div class="card err" role="alert"><p><b>${th("web_interrupted")}</b>: ${h(Tasks.shown(m.title))}${if (m.at > 0) """ <span class="muted">${th("web_started", h(Html.date(m.at)))}</span>""" else ""}</p>
-<p class="muted">${if (sync) th("web_trackhop_was_stopped_or_restarted") else th("web_trackhop_was_stopped_or_restarted_2")}</p>
+<p class="muted">${if (sync) th("web_trackhop_was_stopped_or_restarted") + (if (m.total <= 0) "" else " " + th("web_it_had_got_to_song", "%,d".format(Language.locale, m.done), "%,d".format(Language.locale, m.total))) else th("web_trackhop_was_stopped_or_restarted_2")}</p>
 <div class="actions">$retry ${Html.postButton("/tools/interrupted", tx("notice_dismiss"), "secondary", mapOf("kind" to m.kind, "id" to m.id, "back" to back))}</div></div>"""
 }
 

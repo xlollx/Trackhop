@@ -112,6 +112,24 @@ class RunMarksTest {
         }
     }
 
+    /** How far it had got is written while it runs, and said after. */
+    @Test fun anInterruptedSyncSaysHowFarItHadGot() {
+        env().let { before ->
+            job(before)
+            before.marks.begin(RunMarks.SYNC, "j1", "Road trip", "/syncs/j1")
+            before.marks.progress(RunMarks.SYNC, "j1", 1240, 5000)
+            before.marks.progress(RunMarks.SYNC, "by its schedule", 1, 2)
+        }
+        val env = restarted()
+        assertEquals("1,240 of 5,000", env.marks.interrupted().single().reached)
+        // Seen at work no more: what is written after does not change it.
+        env.marks.progress(RunMarks.SYNC, "j1", 1, 2)
+        assertEquals(1240, env.marks.interrupted().single().done)
+        assertTrue(env.store.data.reports.single().error!!, env.store.data.reports.single().error!!.startsWith("Interrupted by a restart of Trackhop at 1,240 of 5,000 songs"))
+        val home = get("/").body()
+        assertTrue(home, home.contains("It had got to song 1,240 of 5,000") && home.contains(">Retry</button>"))
+    }
+
     @Test fun startingATaskAgainClearsItsOlderInterruptedMarks() {
         val marks = env().marks
         marks.begin(RunMarks.TASK, "t1", "Full backup", "/tools/backup", now = 1)

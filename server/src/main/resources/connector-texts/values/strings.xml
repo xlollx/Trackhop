@@ -2178,4 +2178,5 @@
     <string name="web_told_apart">%1$s told apart: the next run looks for each song on its own</string>
     <string name="web_two_songs_from_now_on">Two songs from now on: the next run looks for each on its own.</string>
     <string name="web_exact_copies_keep_only">Exact copies keep only what their source has: the next run of these may take one of the two off: %1$s.</string>
+    <string name="web_it_had_got_to_song">It had got to song %1$s of %2$s: what it found until then is kept, not searched again.</string>
 </resources>

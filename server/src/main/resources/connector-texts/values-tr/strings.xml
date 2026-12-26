@@ -2179,4 +2179,5 @@
     <string name="web_told_apart">%1$s ayrıldı: sonraki eşitleme her şarkıyı ayrı arar</string>
     <string name="web_two_songs_from_now_on">Artık iki ayrı şarkı: sonraki eşitleme her birini ayrı arar.</string>
     <string name="web_exact_copies_keep_only">Birebir kopyalar yalnızca kaynaklarında olanı tutar: bunların sonraki çalışması ikisinden birini kaldırabilir: %1$s.</string>
+    <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
 </resources>

@@ -2179,4 +2179,5 @@
     <string name="web_told_apart">%1$s séparés : la prochaine synchro cherche chaque titre à part</string>
     <string name="web_two_songs_from_now_on">Deux titres désormais : la prochaine synchro cherche chacun à part.</string>
     <string name="web_exact_copies_keep_only">Les copies exactes ne gardent que ce que contient leur source : la prochaine synchro de celles-ci peut retirer l’un des deux : %1$s.</string>
+    <string name="web_it_had_got_to_song">Elle en était au morceau %1$s sur %2$s : ce qu\'elle avait trouvé est gardé et ne sera pas recherché à nouveau.</string>
 </resources>

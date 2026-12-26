@@ -2179,4 +2179,5 @@
     <string name="web_told_apart">%1$s separati: la prossima sync cerca ogni brano per conto suo</string>
     <string name="web_two_songs_from_now_on">Da ora sono due brani: la prossima sync li cerca uno per uno.</string>
     <string name="web_exact_copies_keep_only">Le copie esatte tengono solo quello che ha la loro origine: la prossima sync di queste può togliere uno dei due: %1$s.</string>
+    <string name="web_it_had_got_to_song">Era arrivata al brano %1$s di %2$s: quello che aveva trovato resta e non si cerca di nuovo.</string>
 </resources>
