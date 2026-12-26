@@ -238,11 +238,14 @@ def report(api, build_id, answer, phones, wanted=()):
 
 
 def pictures(phone, url):
-    """The tests' pictures out of Xcode's result bundle, in the order they were taken; the rest of it (the phone's ids, logs) stays out."""
+    """The pictures our tests took, out of Xcode's result bundle, under the names their logs give; the rest of it (the phone's ids, each step's own picture) stays out."""
     if not os.environ.get("OUT"):
         return
-    folder, found = os.path.join(os.environ["OUT"], re.sub(r"\W+", "-", phone)), []
+    folder, names, found = os.path.join(os.environ["OUT"], re.sub(r"\W+", "-", phone)), {}, 0
     os.makedirs(folder, exist_ok=True)
+    for log in [f for f in os.listdir(folder) if f.endswith(".txt")]:
+        with open(os.path.join(folder, log), errors="replace") as f:
+            names.update({int(size): name for name, size in re.findall(r"SHOT: ([\w-]+) (\d+)", f.read())})
     with tempfile.TemporaryDirectory() as tmp:
         if not fetch(url, os.path.join(tmp, "bundle.zip")) or not zipfile.is_zipfile(os.path.join(tmp, "bundle.zip")):
             print(f"{phone}: no pictures of the tests")
@@ -252,13 +255,11 @@ def pictures(phone, url):
                 data = z.read(entry) if "/Data/data." in "/" + entry.filename else b""
                 if data[:4] == b"\x28\xb5\x2f\xfd":
                     data = subprocess.run(["zstd", "-dcq"], input=data, capture_output=True).stdout
-                kind = "png" if data[:4] == b"\x89PNG" else "jpg" if data[:3] == b"\xff\xd8\xff" else "heic" if data[4:8] == b"ftyp" and data[8:12] in (b"heic", b"mif1") else None
-                if kind:
-                    found.append((entry.date_time, len(found), kind, data))
-    for n, (_, _, kind, data) in enumerate(sorted(found, key=lambda f: f[:2]), 1):
-        with open(os.path.join(folder, f"picture-{n:02}.{kind}"), "wb") as f:
-            f.write(data)
-    print(f"{phone}: {len(found)} pictures of the tests")
+                if data[:4] == b"\x89PNG":
+                    found += 1
+                    with open(os.path.join(folder, names.get(len(data), f"picture-{found:02}") + ".png"), "wb") as f:
+                        f.write(data)
+    print(f"{phone}: {found} pictures of the tests")
 
 
 def bring(phone, tests):

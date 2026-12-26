@@ -282,6 +282,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.xlollx.trackhop.whole.uitests;
 				PRODUCT_NAME = TrackhopUITests;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				TEST_TARGET_NAME = Trackhop;
 			};
 			name = Release;

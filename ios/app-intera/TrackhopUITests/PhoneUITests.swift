@@ -241,7 +241,11 @@ final class PhoneUITests: XCTestCase {
         let there = web.links[name].firstMatch
         XCTAssert(there.exists, "no \(name) in the bar")
         // It floats over the page: always in reach, whatever iOS says of what is under it. Each place has its name as its title.
-        for _ in 0..<3 { middle(there); if web.otherElements[name].firstMatch.waitForExistence(timeout: 8) { return } }
+        for _ in 0..<3 {
+            // iOS 15 says that an icon is where its hidden name would be written: the icon's middle is where the name begins.
+            if ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 16 { there.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap(); sleep(1) } else { middle(there) }
+            if web.otherElements[name].firstMatch.waitForExistence(timeout: 8) { return }
+        }
         XCTFail("the bar did not lead to \(name)")
     }
     private func middle(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1) }
@@ -295,11 +299,13 @@ final class PhoneUITests: XCTestCase {
         sleep(1)
     }
     private func shot(_ name: String) {
-        let picture = XCUIScreen.main.screenshot()
-        let kept = XCTAttachment(screenshot: picture)
+        let picture = XCUIScreen.main.screenshot().pngRepresentation
+        let kept = XCTAttachment(data: picture, uniformTypeIdentifier: "public.png")
         kept.name = name; kept.lifetime = .keepAlways
         add(kept)
+        // A picture comes back from BrowserStack without its name: known again by its size (browserstack.py).
+        print("SHOT: \(name) \(picture.count)")
         guard let folder = ProcessInfo.processInfo.environment["SHOTS"] else { return }
-        try? picture.pngRepresentation.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + ".png"))
+        try? picture.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + ".png"))
     }
 }

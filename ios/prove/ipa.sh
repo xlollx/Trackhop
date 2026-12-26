@@ -20,6 +20,15 @@ else ID=com.xlollx.trackhop.whole IPA="$OUT/Trackhop-iphone-$VERSION.ipa" NEEDS=
 # on iOS 15 (lib_TestingInterop.dylib, run 51666709006). Taken from Xcode, until nothing asks for one more.
 RUNNER="$BUILT/TrackhopUITests-Runner.app"; DEV="$(xcode-select -p)/Platforms/iPhoneOS.platform/Developer"
 [ "$(lipo -archs "$RUNNER/PlugIns/TrackhopUITests.xctest/TrackhopUITests")" = arm64 ]
+# BrowserStack finds a test by its plain Swift symbol, which the optimiser may take away: it then leaves the test out and says
+# nothing (run 51890227007). Hence SWIFT_OPTIMIZATION_LEVEL -Onone on the tests' target, and this.
+if [ "$KIND" != app ]; then
+  nm "$RUNNER/PlugIns/TrackhopUITests.xctest/TrackhopUITests" > build/symbols.txt
+  sed -nE 's/^ *func (test[A-Za-z0-9]+)\(\).*/\1/p' "$KIND/TrackhopUITests/PhoneUITests.swift" | while read -r t; do
+    # A word used before in the symbol is written short: the beginning is enough.
+    grep -qE "[0-9]${t:0:12}[A-Za-z0-9]*yyF$" build/symbols.txt || { echo "$t has no symbol of its own: BrowserStack would leave it out"; exit 1; }
+  done
+fi
 MORE=1
 while [ "$MORE" = 1 ]; do
   MORE=0
