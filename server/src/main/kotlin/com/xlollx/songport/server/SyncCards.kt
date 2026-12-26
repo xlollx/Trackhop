@@ -182,7 +182,7 @@ private fun Web.jobMenu(job: SyncJob, home: String): String {
         if (job.enabled) post("toggle", tx("sync_menu_disable"), "pause") else post("toggle", tx("sync_menu_enable"), "play"),
         post("favorite", tx(if (job.favorite) "sync_menu_unfavorite" else "sync_menu_favorite"), "star"),
         menuLink("$page#colour", tx("job_style"), "palette"),
-        menuLink("$page#pos", tx("sync_menu_move_to"), "numbers").takeIf { env.store.data.jobs.size >= 2 },
+        menuLink("$page#pos", tx("sync_menu_move_to"), "numbers").takeIf { shownOrder(env.store.data).size >= 2 },
         post("delete", tx("delete"), "bin", "bad", tx("delete_confirm_title") + " " + tx("delete_confirm_text")),
     ).joinToString("")
 }

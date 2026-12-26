@@ -102,4 +102,64 @@ class SyncCardsWebTest {
         assertEquals(listOf("old"), Regex("name=\"job\" value=\"([^\"]+)\"[^>]* checked").findAll(page).map { it.groupValues[1] }.toList())
         assertEquals("one box a sync", 4, Regex("name=\"job\" value=").findAll(page).count())
     }
+
+    /** A wide window's card has them beside "Run now", a phone's has Preview there and Edit in its menu. */
+    @Test fun previewAndEditFromACard() {
+        val road = card("sync-road")
+        assertEquals(3, Regex("action=\"/syncs/road/preview\"").findAll(road).count())
+        assertTrue("""<a class="button secondary" href="/syncs/road#edit">Edit</a>""" in road.substringBefore("class=\"cf\""))
+        assertTrue("the form Edit leads to", """action="/syncs/road/schedule" class="card" id="edit"""" in f.get("/syncs/road").body())
+        // The sync's own page has them already, and no menu of the list.
+        assertFalse("class=\"menu\"" in f.get("/syncs/road").body().substringBefore("id=\"edit\""))
+        assertEquals(303, f.post("/syncs/road/preview", "home=/").statusCode())
+    }
+
+    private val group get() = f.env.store.data.groups.single().id
+    private fun first() = f.env.store.data.let { d -> d.jobs.first { it.id == com.xlollx.songport.shared.Nway.anchors(d).keys.single() } }
+
+    @Test fun aMultiSyncHasAColourAndAStar() {
+        val page = f.get("/multi/$group").body()
+        assertTrue("id=\"colour\"" in page && "action=\"/multi/$group/style\"" in page)
+        assertEquals(303, f.post("/multi/$group/style", "color=teal&labelName=Evenings&favorite=on").statusCode())
+        assertEquals(Triple("teal", "teal", true), first().let { Triple(it.color, it.label, it.favorite) })
+        assertEquals("Evenings", f.env.store.data.settings.labels.single { it.id == "teal" }.name)
+        val home = f.get("/").body()
+        assertTrue("--job:#12A594" in card("multi-$group", home) && "★" in card("multi-$group", home))
+        // Starred, it comes first; and its label is a chip that finds it.
+        assertTrue(home.indexOf("id=\"multi-") < home.indexOf("id=\"sync-road\""))
+        assertTrue("id=\"multi-$group\"" in f.get("/?label=teal").body() && "id=\"sync-road\"" !in f.get("/?label=teal").body())
+        // A colour of one's own, and none.
+        f.post("/multi/$group/style", "color=custom&customColor=%23abcdef")
+        assertEquals(Triple("#ABCDEF", null, false), first().let { Triple(it.color, it.label, it.favorite) })
+        f.post("/multi/$group/style", "color=")
+        assertNull(first().color)
+        f.post("/multi/$group/style", "color=%22%3E%3Cb%3E"); assertNull("only what the swatches hold", first().color)
+    }
+
+    @Test fun aMultiSyncsMenuActsOnAllOfIt() {
+        val menu = card("multi-$group").substringAfter("class=\"menu\"")
+        for (s in listOf("Open group", "Edit", "Disable", "Add to favourites", "Style", "Move to position…", "Delete")) assertTrue("$s\n$menu", ">$s</span>" in menu)
+        assertEquals("/#multi-$group", f.post("/multi/$group/favorite", "home=/").headers().firstValue("Location").get())
+        assertTrue(first().favorite)
+        val mine = { com.xlollx.songport.shared.Nway.jobsOf(f.env.store.data, group) }
+        f.post("/multi/$group/toggle", "home=/"); assertTrue(mine().size > 1 && mine().none { it.enabled })
+        assertTrue(">Disabled<" in card("multi-$group"))
+        f.post("/multi/$group/toggle", "home=/"); assertTrue(mine().all { it.enabled })
+        // A star changes how it looks, never what it does.
+        f.post("/multi/$group/favorite", "home=/")
+        assertEquals(303, f.get("/multi/$group/style").statusCode())
+    }
+
+    /** Places are counted as the list shows them: a multi sync is one, whatever syncs it holds. */
+    @Test fun placesAreThoseOfTheList() {
+        fun order() = Regex("id=\"(?:sync-([a-z]+)|(multi)-)").findAll(f.get("/").body()).map { it.groupValues[1] + it.groupValues[2] }.toList()
+        assertEquals(listOf("road", "old", "week", "fresh", "multi"), order())
+        assertTrue("now 5 of 5" in f.get("/multi/$group").body())
+        assertEquals("/#multi-$group", f.post("/syncs/${first().id}/move", "to=2").headers().firstValue("Location").get())
+        assertEquals(listOf("road", "multi", "old", "week", "fresh"), order())
+        f.post("/syncs/road/move", "to=99")
+        assertEquals(listOf("multi", "old", "week", "fresh", "road"), order())
+        f.post("/syncs/week/move", "to=up")
+        assertEquals(listOf("multi", "week", "old", "fresh", "road"), order())
+    }
 }

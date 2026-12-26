@@ -135,7 +135,7 @@ class ShazamWebTest {
         // The card wears Shazam's mark, the API says it is a Shazam sync.
         // On the home page: once on "New Shazam sync", once on the card.
         val home = get("/").body()
-        assertEquals(2, Regex("aria-label=\"Shazam sync\"").findAll(home).count())
+        assertEquals("the button, and the card of a wide window and of a phone", 3, Regex("aria-label=\"Shazam sync\"").findAll(home).count())
         assertTrue(get("/syncs/${URLEncoder.encode(job.id, "UTF-8")}").body().contains("aria-label=\"Shazam sync\""))
         val json = Api.job(env, job, running = false).toString()
         assertTrue(json, json.contains("\"shazam\":true"))
