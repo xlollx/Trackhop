@@ -151,6 +151,17 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
         return fields.joinToString("&") { (k, v) -> "$k=${java.net.URLEncoder.encode(v, "UTF-8")}" }
     }
 
+    /** Waits for the first run of the multi sync, started as it was made, to be over: until then the pages change by themselves. */
+    fun settled(): PhoneFixture {
+        val end = System.currentTimeMillis() + 60_000
+        val group = env.store.data.groups.single().id
+        while (com.xlollx.songport.shared.Nway.jobsOf(env.store.data, group).any { it.lastReportId == null } || runner.isGroupRunning(group) || com.xlollx.songport.sync.SyncState.running.value.isNotEmpty()) {
+            check(System.currentTimeMillis() < end) { "the multi sync's first run does not end" }
+            Thread.sleep(50)
+        }
+        return this
+    }
+
     /** Every name it made up: what a page shows of them is nobody's sentence. */
     val invented: List<String> get() = (songs.flatMap { listOf(it.first, it.second) } + names + told + LONG_NAME + "Sunday picnic").sortedByDescending { it.length }
 

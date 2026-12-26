@@ -17,9 +17,7 @@ class SyncCardsWebTest {
     private lateinit var f: PhoneFixture
 
     @Before fun start() {
-        f = PhoneFixture(tmp.newFolder("data"))
-        val end = System.currentTimeMillis() + 30_000
-        while ("content=\"5\"" in f.get("/").body() && System.currentTimeMillis() < end) Thread.sleep(100)
+        f = PhoneFixture(tmp.newFolder("data")).settled()
     }
     @After fun stop() = f.close()
 
