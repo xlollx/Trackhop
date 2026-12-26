@@ -13,6 +13,10 @@ final class Home: NSObject, ObservableObject {
     /// The colours of the page, at its foot and at its head: the strips of the screen it does not reach wear them too.
     @Published private(set) var ground = UIColor.systemBackground
     @Published private(set) var sky = UIColor.systemBackground
+    @Published private(set) var shaded = false
+    private var address: NSKeyValueObservation?
+    /// The style the pages wear, for the app's own pieces.
+    @Published private(set) var look = Look()
     /// The theme chosen in the pages' settings; nil: the phone's own.
     @Published private(set) var theme: ColorScheme?
     let web: WKWebView
@@ -67,8 +71,10 @@ final class Home: NSObject, ObservableObject {
         web.isOpaque = false
         web.backgroundColor = .systemBackground
         web.scrollView.backgroundColor = .systemBackground
-        // Not there at all while the door is shut: the page's own process answers VoiceOver whatever is said of its window.
-        lock.told = { [weak web] shut in web?.isHidden = shut }
+        // A sheet of the page is a place in its address ("#new-sync"): its shade goes on over the head of the screen too.
+        address = web.observe(\.url) { [weak self] w, _ in
+            w.evaluateJavaScript("!!document.querySelector('.sheet:target')") { is_, _ in self?.shaded = is_ as? Bool ?? false }
+        }
         web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
         start()
     }
@@ -127,8 +133,17 @@ final class Home: NSObject, ObservableObject {
             }
         case .active:
             endBackground()
-            if slept { slept = false; lock.arrived(on: server.locked, first: false); reach { _ in }; long.back(server) }
+            if slept { slept = false; lock.arrived(on: server.locked, first: false); reach { _ in }; long.back(server); refresh() }
         default: break
+        }
+    }
+
+    /// The page drawn while the syncs waited still says "paused", and offers to go on, when they are at work again.
+    private func refresh() {
+        guard server?.busy == true else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+            guard let self, self.server?.busy == true, self.server?.still == false else { return }
+            self.web.evaluateJavaScript("if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName) && (location.pathname == '/' || document.querySelector('form[action$=\"/resume\"]'))) location.reload()")
         }
     }
 
@@ -140,11 +155,26 @@ final class Home: NSObject, ObservableObject {
             const c = e => { for (; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && b !== 'transparent' && !/[,/] *0\\)$/.test(b)) return b } return '' };
             // A style painted with a picture (Vinyl's grooves) ends in the last colour of its picture.
             const last = (getComputedStyle(document.body).backgroundImage.match(/(rgba?|color)\\([^)]*\\)/g) || []).pop() || '';
-            return [c(document.body) || last, c(document.querySelector('.top') || document.body) || last]
-            """, arguments: [:], in: nil, in: .page) { [weak self] answer in
-            guard let self, let said = (try? answer.get()) as? [String], said.count == 2 else { return }
-            if let c = Home.colour(said[0]) { self.ground = c; self.web.backgroundColor = c; self.web.scrollView.backgroundColor = c }
-            if let c = Home.colour(said[1]) { self.sky = c }
+            const probe = document.createElement('i'); document.body.appendChild(probe);
+            const v = n => { probe.style.color = ''; probe.style.color = 'var(--' + n + ')'; return probe.style.color && getComputedStyle(document.documentElement).getPropertyValue('--' + n) ? getComputedStyle(probe).color : '' };
+            const all = {}; for (const n of names) all[n] = v(n);
+            probe.remove();
+            const px = n => { const p = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--' + n)); return isNaN(p) ? '22' : String(p) };
+            // At the head of the screen: the bar of an inner page (or of a wide window), else the page itself, whose title stands on nothing.
+            const has = s => { const e = document.querySelector(s); return e && getComputedStyle(e).display !== 'none' };
+            const barred = has('.top') || document.body.classList.contains('in') && has('.head');
+            const ground = c(document.body) || last;
+            all[':ground'] = ground; all[':sky'] = barred ? all.bar || c(document.querySelector('.head')) || ground : ground;
+            all[':card'] = px('card-r'); all[':button'] = px('btn-r');
+            return all
+            """, arguments: ["names": Look.names], in: nil, in: .page) { [weak self] answer in
+            guard let self, let said = (try? answer.get()) as? [String: String] else { return }
+            var colours: [String: UIColor] = [:]
+            for n in Look.names { colours[n] = said[n].flatMap(Home.colour) }
+            let look = Look(colours: colours, card: said[":card"].flatMap(Double.init).map { CGFloat($0) } ?? 22, button: said[":button"].flatMap(Double.init).map { CGFloat($0) } ?? 22)
+            if look != self.look { self.look = look }
+            if let c = Home.colour(said[":ground"] ?? "") { self.ground = c; self.web.backgroundColor = c; self.web.scrollView.backgroundColor = c }
+            if let c = Home.colour(said[":sky"] ?? "") { self.sky = c }
         }
     }
     /// "rgb(250, 247, 240)", "rgba(…, 0.9)" or "color(srgb 0.98 0.97 0.94)", as WebKit writes a colour.

@@ -14,7 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,13 +56,13 @@ fun LibraryStarsDialog(onDismiss: () -> Unit, onStarted: () -> Unit) {
     // Asked again for the same server: its sync keeps the album-derived choice it had.
     LaunchedEffect(chosen?.id) { chosen?.let { p -> Store.get(ctx).job(LibraryStars.jobId(p.id))?.let { computed = it.copyComputedRatings } } }
 
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.StarOutline, null) },
         title = { Text(stringResource(R.string.library_stars_title)) },
+        intro = stringResource(R.string.library_stars_body),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.library_stars_body))
                 when {
                     list == null -> Unit
                     list.isEmpty() -> Text(stringResource(R.string.library_stars_none), color = MaterialTheme.colorScheme.error)
@@ -86,8 +85,8 @@ fun LibraryStarsDialog(onDismiss: () -> Unit, onStarted: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(enabled = chosen != null, onClick = {
-                val target = chosen ?: return@TextButton
+            MainButton(enabled = chosen != null, onClick = {
+                val target = chosen ?: return@MainButton
                 val store = Store.get(ctx)
                 val job = LibraryStars.job(
                     store.job(LibraryStars.jobId(target.id)), target, computed,
@@ -100,6 +99,6 @@ fun LibraryStarsDialog(onDismiss: () -> Unit, onStarted: () -> Unit) {
                 onStarted()
             }) { Text(stringResource(R.string.library_stars_go)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

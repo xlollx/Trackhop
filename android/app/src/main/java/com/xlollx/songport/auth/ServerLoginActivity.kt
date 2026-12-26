@@ -1,12 +1,13 @@
 package com.xlollx.songport.auth
 
+import com.xlollx.songport.ui.QuietButton
+import com.xlollx.songport.ui.SheetDialog
 import com.xlollx.songport.ui.userMessage
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.xlollx.songport.providers.*
 import android.content.Intent
-import com.xlollx.songport.ui.FitDialog
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -154,8 +155,8 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (plex != null) androidx.compose.material3.TextButton(onClick = { plexToken = false; error = null }) { Text(stringResource(R.string.plex_signin_instead)) }
             Text(stringResource(form.hintRes), style = MaterialTheme.typography.bodyMedium)
-            // Not a server of the user's (a pasted token): the hint above says where that one stays and goes.
-            if (!provider.unofficial) Row(verticalAlignment = Alignment.CenterVertically) {
+            // Only where an address is asked for: with no server of the user's (a name, a token, a key) there is none to talk to.
+            if (form.needsUrl) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.login_trust_server), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -272,8 +273,8 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
         }
     }
     qcCode?.let { code ->
-        FitDialog(
-            onDismissRequest = {},
+        SheetDialog(
+            onDismissRequest = {}, closable = false,
             title = { Text(stringResource(R.string.login_qc_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -291,7 +292,7 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
             },
             confirmButton = {},
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { qcJob?.cancel(); qcCode = null; busy = false }) {
+                QuietButton(onClick = { qcJob?.cancel(); qcCode = null; busy = false }) {
                     Text(stringResource(android.R.string.cancel))
                 }
             },

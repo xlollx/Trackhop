@@ -5499,4 +5499,20 @@
     <string name="note_adds_wait_listing">暂未重新添加：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些歌可能仍在播放列表中。它们会等到 %2$s 不再统计它们，或重新列出全部歌曲；到那时仍然缺少的，会由之后的同步添加。</string>
     <string name="note_adds_wait_uncounted">暂未重新添加：%1$d 首。这些歌原本在播放列表中，但 %2$s 这次没有列出，所以可能只是没有出现在这次的结果里。如果首次发现 6 小时后仍然没有，下次同步就会添加。</string>
     <string name="note_gone_not_asked">暂未移除：%1$d 首。无法向 %2$s 确认是否还有这些歌，所以可能不是你移除的。下次同步会再次询问。</string>
+    <string name="kept_out_from">在来自 %1$s 的同步中已忽略</string>
+    <string name="kept_out_let_in">重新允许</string>
+    <string name="kept_out_done">已重新允许：下次同步会查找</string>
+    <string name="kept_out_note">重新允许的歌曲会在下次同步时在 %1$s 上查找，找到就添加。相同两个服务之间的其他同步也一样。</string>
+    <string name="connect_where_page">你将在应用内显示的 %1$s 页面上登录。Trackhop 永远看不到你的密码。</string>
+    <string name="connect_session">Trackhop 会把该会话加密保存在这部手机上（Android Keystore）。它不是有限的权限：你在网站上能做的事，它都能做。</string>
+    <string name="connect_forget">你可以随时停止：点按“断开连接”会从这部手机上删除这里保存的内容。</string>
+    <string name="connect_where_plex">你的服务器信息会加密保存在这部手机上。Trackhop 与你的服务器通信，使用 Plex 登录时还会与 plex.tv 通信。</string>
+    <string name="connect_player">无需账号和密码：在下一个界面填写玩家的个人主页链接或 ID。只读取其公开成绩。</string>
+    <string name="connect_files">在这里创建的播放列表会以文件形式写入你选择的文件夹。</string>
+    <string name="connect_project">无需账号和密码：在下一个界面填写项目名称。只读取其公开页面。</string>
+    <string name="connect_own_app">无需登录：在下一个界面填写 %1$s 用户名和你自己应用的密钥，密钥会加密保存在这部手机上。只读取公开数据。</string>
+    <string name="connect_optional_password">在下一个界面填写你的 %1$s 用户名。密码可选，用于替你标记喜爱的曲目：仅用一次来获取会话，不会保存。</string>
+    <string name="connect_optional_token">在下一个界面填写你的 %1$s 用户名。用户令牌可选，用于写入你的播放列表和喜爱的曲目：它会加密保存在这部手机上。</string>
+    <string name="connect_catalogue">无需账号和密码：Trackhop 使用你设置的密钥读取 %1$s 的公开曲库，不写入任何内容。</string>
+    <string name="connect_key_stays">你可以随时点按“断开连接”停止。你设置的密钥会留在这部手机上，直到你将其移除。</string>
 </resources>

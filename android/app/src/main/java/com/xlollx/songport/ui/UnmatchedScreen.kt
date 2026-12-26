@@ -74,6 +74,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -114,7 +115,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
     val engine = remember { SyncEngine(ctx) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var expanded by remember { mutableStateOf<String?>(null) }
+    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     // Rows picked to act on together ("r-" uncertain match, "u-" not found): a long press starts it.
     var picked by remember { mutableStateOf(setOf<String>()) }
     // What the remove dialog is about to take off the target.
@@ -269,7 +270,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                     }
                 },
                 confirmButton = {
-                    TextButton(enabled = !busy, onClick = {
+                    MainButton(enabled = !busy, onClick = {
                         busy = true
                         scope.launch {
                             val n = try {
@@ -282,7 +283,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         }
                     }) { Text(stringResource(R.string.review_discard)) }
                 },
-                dismissButton = { TextButton(enabled = !busy, onClick = { discarding = null }) { Text(stringResource(R.string.cancel)) } },
+                dismissButton = { QuietButton(enabled = !busy, onClick = { discarding = null }) { Text(stringResource(R.string.cancel)) } },
             )
         }
 

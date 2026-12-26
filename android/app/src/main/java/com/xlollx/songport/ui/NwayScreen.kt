@@ -201,11 +201,11 @@ internal fun NwayExactConfirm(playlists: List<String>, onDismiss: () -> Unit, on
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.testTag(NWAY_EXACT_OK_TAG)) {
-                Text(stringResource(R.string.shared_mode_exact), color = MaterialTheme.colorScheme.error)
+            MainButton(danger = true, onClick = onConfirm, modifier = Modifier.testTag(NWAY_EXACT_OK_TAG)) {
+                Text(stringResource(R.string.shared_mode_exact))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -532,6 +532,8 @@ fun NwayGroupScreen(
     // The runs as the history keeps them, and the sheets that open them: a service's (by its sync), a whole run's (by its first report).
     val history = remember(data.reports, members) { NwayHistory.batches(data.reports, members) }
     var lastOf by rememberSaveable { mutableStateOf<String?>(null) }
+    // Opened from "songs kept out": their list first.
+    var lastKept by rememberSaveable { mutableStateOf(false) }
     var runOpen by rememberSaveable { mutableStateOf<String?>(null) }
     /** A change to the group's syncs, then their schedules brought in line (those gone are cancelled). */
     fun change(block: suspend () -> List<String>) {
@@ -705,7 +707,7 @@ fun NwayGroupScreen(
                     GroupNeed(m, what, false, emptyList(), stringResource(R.string.review_open), Modifier.testTag(groupNeedTag("review", provider))) { onReview(rep.id) }
                 } }
                 NwayHistory.keptOutNow(NwayHistory.parts(history, m, 2)).takeIf { it > 0 }?.let { n -> needs += {
-                    GroupNeed(m, keptOutWords(n), false, emptyList(), stringResource(R.string.show_details), Modifier.testTag(groupNeedTag("kept-out", provider))) { lastOf = m.down.id }
+                    GroupNeed(m, keptOutWords(n), false, emptyList(), stringResource(R.string.show_details), Modifier.testTag(groupNeedTag("kept-out", provider))) { lastKept = true; lastOf = m.down.id }
                 } }
             }
             if (needs.isNotEmpty()) PrefSection(stringResource(R.string.nway_needs_you), accent = JobColor.ORANGE) { needs.forEach { it() } }
@@ -739,7 +741,7 @@ fun NwayGroupScreen(
             }
         }
     }
-    members.firstOrNull { it.down.id == lastOf }?.let { m -> remember(history, m) { NwayHistory.parts(history, m) }.takeIf { it.isNotEmpty() }?.let { NwayLastSheet(m, it) { lastOf = null } } }
+    members.firstOrNull { it.down.id == lastOf }?.let { m -> remember(history, m) { NwayHistory.parts(history, m) }.takeIf { it.isNotEmpty() }?.let { NwayLastSheet(m, it, keptOutFirst = lastKept) { lastOf = null; lastKept = false } } }
     history.firstOrNull { b -> b.any { it.id == runOpen } }?.let { b -> GroupRunSheet(b, ordered) { runOpen = null } }
     // One service's run, live, as a sync's card shows its own.
     members.flatMap { listOfNotNull(it.up, it.down) }.firstOrNull { it.id == live }?.let { j -> LiveSheet(j, onReview) { live = null } }
@@ -780,8 +782,8 @@ fun NwayGroupScreen(
             onDismissRequest = { equalFor = null },
             title = { Text(nwayService(m.playlist.provider) + " · " + stringResource(R.string.nway_answer_all)) },
             text = { Text(stringResource(R.string.nway_warn_merges)) },
-            confirmButton = { TextButton(onClick = { equalFor = null; setMode(m.down.id, NwayEdit.Mode.TWO_WAY) }, modifier = Modifier.testTag(NWAY_EQUAL_OK_TAG)) { Text(stringResource(R.string.ok)) } },
-            dismissButton = { TextButton(onClick = { equalFor = null }) { Text(stringResource(R.string.cancel)) } },
+            confirmButton = { MainButton(onClick = { equalFor = null; setMode(m.down.id, NwayEdit.Mode.TWO_WAY) }, modifier = Modifier.testTag(NWAY_EQUAL_OK_TAG)) { Text(stringResource(R.string.ok)) } },
+            dismissButton = { QuietButton(onClick = { equalFor = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     member(removing)?.let { m ->
@@ -790,9 +792,9 @@ fun NwayGroupScreen(
             title = { Text(stringResource(R.string.nway_remove_target)) },
             text = { Text(stringResource(R.string.nway_remove_member_note)) },
             confirmButton = {
-                TextButton(onClick = { removing = null; change { Nway.remove(env, group, m) } }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
+                MainButton(danger = true, onClick = { removing = null; change { Nway.remove(env, group, m) } }) { Text(stringResource(R.string.remove)) }
             },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     if (confirmDelete) FitDialog(
@@ -800,7 +802,7 @@ fun NwayGroupScreen(
         title = { Text(stringResource(R.string.nway_delete)) },
         text = { Text(stringResource(R.string.nway_delete_confirm)) },
         confirmButton = {
-            TextButton(onClick = {
+            MainButton(danger = true, onClick = {
                 confirmDelete = false
                 scope.launch {
                     // Not saved: the group stays whole, with its key and its list, and the page says so.
@@ -808,8 +810,8 @@ fun NwayGroupScreen(
                         .onSuccess { ids -> ids.forEach { Scheduler.cancel(ctx, it) }; onClose() }
                         .onFailure { error = it.userMessage(ctx) }
                 }
-            }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            }) { Text(stringResource(R.string.delete)) }
         },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }

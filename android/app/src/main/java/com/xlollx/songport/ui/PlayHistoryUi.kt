@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -109,12 +108,12 @@ internal fun PlayHistoryChoice() {
         }
         if (kept > 0) TextButton(onClick = { asking = true }) { Text(stringResource(R.string.play_history_delete)) }
     }
-    if (asking) AlertDialog(
+    if (asking) FitDialog(
         onDismissRequest = { asking = false },
         title = { Text(stringResource(R.string.play_history_delete)) },
         text = { Text(stringResource(R.string.play_history_delete_confirm)) },
         confirmButton = {
-            TextButton(onClick = {
+            MainButton(onClick = {
                 asking = false
                 scope.launch {
                     withContext(Dispatchers.IO) { PlayHistory.deleteAll(ctx.env) }
@@ -123,6 +122,6 @@ internal fun PlayHistoryChoice() {
                 }
             }) { Text(stringResource(R.string.delete)) }
         },
-        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }

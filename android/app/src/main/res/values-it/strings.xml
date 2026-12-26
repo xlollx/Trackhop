@@ -5669,4 +5669,20 @@
     <string name="note_adds_wait_listing">Non riaggiunti per ora: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere ancora nella playlist. Aspettano che %2$s non li conti più o torni a elencarli tutti; quelli che a quel punto mancano ancora li aggiunge una sync successiva.</string>
     <string name="note_adds_wait_uncounted">Non riaggiunti per ora: %1$d. Erano nella playlist e questa volta %2$s non li ha elencati, quindi potrebbero mancare solo dalla sua risposta. Se mancano ancora 6 ore dopo la prima volta, la sync successiva li aggiunge.</string>
     <string name="note_gone_not_asked">Non tolti per ora: %1$d. Non è stato possibile chiedere a %2$s se ha ancora questi brani, quindi forse non li hai tolti tu. La prossima sync lo chiede di nuovo.</string>
+    <string name="kept_out_from">Ignorata nella sync da %1$s</string>
+    <string name="kept_out_let_in">Riammetti</string>
+    <string name="kept_out_done">Riammesso: la prossima sync lo cerca</string>
+    <string name="kept_out_note">Un brano riammesso viene cercato su %1$s dalla prossima sync e aggiunto se c\'è. Vale anche per le altre tue sync tra gli stessi due servizi.</string>
+    <string name="connect_where_page">Accederai sulla pagina di %1$s, mostrata dentro l\'app. Trackhop non vede mai la tua password.</string>
+    <string name="connect_session">Trackhop conserva quella sessione, cifrata su questo telefono (Android Keystore). Non è un permesso limitato: può fare quello che puoi fare tu sul sito.</string>
+    <string name="connect_forget">Puoi smettere quando vuoi: Scollega cancella da questo telefono quello che è salvato qui.</string>
+    <string name="connect_where_plex">I dati del server restano cifrati su questo telefono. Trackhop parla con il tuo server, e con plex.tv quando accedi con Plex.</string>
+    <string name="connect_player">Nessun account e nessuna password: nella prossima schermata dai il link del profilo o l\'id di un giocatore. Si leggono solo i suoi punteggi pubblici.</string>
+    <string name="connect_files">Le playlist create qui vengono scritte come file nella cartella che scegli.</string>
+    <string name="connect_project">Nessun account e nessuna password: nella prossima schermata dai il nome di un progetto. Si legge solo la sua pagina pubblica.</string>
+    <string name="connect_own_app">Non devi accedere: nella prossima schermata dai un nome utente %1$s e la chiave di una tua app, conservata cifrata su questo telefono. Si leggono solo dati pubblici.</string>
+    <string name="connect_optional_password">Nella prossima schermata dai il tuo nome utente %1$s. La password è facoltativa, per aggiungere brani ai preferiti al posto tuo: si usa una volta, per ottenere una sessione, e non viene conservata.</string>
+    <string name="connect_optional_token">Nella prossima schermata dai il tuo nome utente %1$s. Il token utente è facoltativo, per scrivere le tue playlist e i brani preferiti: resta cifrato su questo telefono.</string>
+    <string name="connect_catalogue">Nessun account e nessuna password: Trackhop legge il catalogo pubblico di %1$s con la chiave che hai impostato, e non scrive nulla.</string>
+    <string name="connect_key_stays">Puoi smettere quando vuoi con Scollega. La chiave che hai impostato resta su questo telefono finché non la togli.</string>
 </resources>

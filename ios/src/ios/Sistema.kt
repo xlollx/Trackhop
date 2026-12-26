@@ -22,7 +22,7 @@ internal fun phoneLocale(): java.util.Locale = NSLocale.currentLocale.let { java
 
 /** When a file changed last, in ms; 0 when there is none. */
 internal fun changedAt(path: String): Long =
-    ((NSFileManager.defaultManager.attributesOfItemAtPath(path, null)?.get(NSFileModificationDate) as? NSDate)?.timeIntervalSince1970?.times(1000))?.toLong() ?: 0
+    ((NSFileManager.defaultManager.attributesOfItemAtPath(path, null)?.get(NSFileModificationDate) as? NSDate)?.timeIntervalSince1970?.times(1000))?.let { kotlin.math.round(it).toLong() } ?: 0
 
 /** A file packed with the app. */
 fun resource(name: String): java.io.File? = NSBundle.mainBundle.resourcePath?.let { java.io.File("$it/$name") }

@@ -49,7 +49,7 @@ class JvmClass<out T>(private val k: KClass<*>) {
     fun isInstance(x: Any?): Boolean = k.isInstance(x)
     val name: String get() = k.qualifiedName.orEmpty()
     val classLoader: java.lang.ClassLoader get() = java.lang.ClassLoader
-    fun getResource(path: String): java.io.File? = resource(path.trimStart('/'))?.takeIf { it.isFile }
+    fun getResource(path: String): java.io.File? = resource(path.trimStart('/'))?.takeIf { it.exists() }
     fun getResourceAsStream(path: String): java.io.InputStream? = resource(path.trimStart('/'))?.takeIf { it.isFile }?.inputStream()
 }
 

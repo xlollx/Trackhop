@@ -6030,4 +6030,20 @@
     <string name="note_adds_wait_listing">Na razie nie dodano ponownie: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc mogą one nadal być na playliście. Czekają, aż %2$s przestanie je liczyć albo znów poda wszystkie; te, których wtedy nadal zabraknie, doda późniejsza synchronizacja.</string>
     <string name="note_adds_wait_uncounted">Na razie nie dodano ponownie: %1$d. Były na playliście, a %2$s tym razem ich nie podaje, więc może ich brakować tylko w odpowiedzi. Jeśli 6 godzin po pierwszym zauważeniu nadal ich nie będzie, doda je następna synchronizacja.</string>
     <string name="note_gone_not_asked">Na razie nie usunięto: %1$d. Nie udało się zapytać %2$s, czy nadal ma te utwory, więc być może nie zostały usunięte przez Ciebie. Następna synchronizacja zapyta ponownie.</string>
+    <string name="kept_out_from">Ignorowana w synchronizacji z %1$s</string>
+    <string name="kept_out_let_in">Dopuść ponownie</string>
+    <string name="kept_out_done">Dopuszczony ponownie: następna synchronizacja go poszuka</string>
+    <string name="kept_out_note">Dopuszczonego ponownie utworu następna synchronizacja poszuka w %1$s i doda go, jeśli tam jest. Dotyczy to też innych twoich synchronizacji między tymi samymi dwoma serwisami.</string>
+    <string name="connect_where_page">Zalogujesz się na własnej stronie %1$s, wyświetlonej w aplikacji. Trackhop nigdy nie widzi twojego hasła.</string>
+    <string name="connect_session">Trackhop przechowuje tę sesję w tym telefonie w postaci zaszyfrowanej (Android Keystore). To nie jest ograniczone uprawnienie: pozwala na wszystko, co ty możesz zrobić w serwisie.</string>
+    <string name="connect_forget">Możesz zrezygnować w każdej chwili: Rozłącz usuwa z tego telefonu to, co jest tu zapisane.</string>
+    <string name="connect_where_plex">Dane twojego serwera pozostają zaszyfrowane w tym telefonie. Trackhop łączy się z twoim serwerem, a gdy logujesz się przez Plex, także z plex.tv.</string>
+    <string name="connect_player">Bez konta i bez hasła: na następnym ekranie podajesz link do profilu lub id gracza. Odczytywane są tylko jego publiczne wyniki.</string>
+    <string name="connect_files">Playlisty utworzone tutaj są zapisywane jako pliki w wybranym przez ciebie folderze.</string>
+    <string name="connect_project">Bez konta i bez hasła: na następnym ekranie podajesz nazwę projektu. Odczytywana jest tylko jego publiczna strona.</string>
+    <string name="connect_own_app">Nie logujesz się: na następnym ekranie podajesz nazwę użytkownika %1$s i klucz własnej aplikacji, przechowywany w tym telefonie w postaci zaszyfrowanej. Odczytywane są tylko dane publiczne.</string>
+    <string name="connect_optional_password">Na następnym ekranie podajesz swoją nazwę użytkownika %1$s. Hasło jest opcjonalne i pozwala dodawać utwory do ulubionych za ciebie: służy raz, do uzyskania sesji, i nie jest zapisywane.</string>
+    <string name="connect_optional_token">Na następnym ekranie podajesz swoją nazwę użytkownika %1$s. Token użytkownika jest opcjonalny i pozwala zapisywać twoje playlisty i ulubione utwory: pozostaje zaszyfrowany w tym telefonie.</string>
+    <string name="connect_catalogue">Bez konta i bez hasła: Trackhop czyta publiczny katalog %1$s przy użyciu skonfigurowanego klucza i niczego nie zapisuje.</string>
+    <string name="connect_key_stays">Możesz zrezygnować w każdej chwili przyciskiem Rozłącz. Skonfigurowany klucz zostaje w tym telefonie, dopóki go nie usuniesz.</string>
 </resources>

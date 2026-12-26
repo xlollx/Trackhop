@@ -65,12 +65,12 @@ fun BlocklistDialog(store: Store, entries: List<Blocklist.Entry>, onDismiss: () 
         store.updateSettings { it.copy(blocklist = Blocklist.added(it.blocklist, typed)) }
         text = ""
     }
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.blocklist_title)) },
+        intro = stringResource(R.string.blocklist_desc),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(R.string.blocklist_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // "Skip known AI artists" (sync/AiArtists): off until turned on; a community list, not a guarantee.
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -125,6 +125,6 @@ fun BlocklistDialog(store: Store, entries: List<Blocklist.Entry>, onDismiss: () 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { MainButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )
 }

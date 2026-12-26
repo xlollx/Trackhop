@@ -18,7 +18,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -148,7 +147,7 @@ internal fun PlexCopyDialog(plex: PlexProvider, playlist: Playlist, onDismiss: (
     LaunchedEffect(plex.id) {
         try { users = plex.homeUsers(ctx.env) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.message ?: ""; users = emptyList() }
     }
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.plex_copy_title, playlist.name)) },
         text = {
@@ -171,8 +170,8 @@ internal fun PlexCopyDialog(plex: PlexProvider, playlist: Playlist, onDismiss: (
             }
         },
         confirmButton = {
-            TextButton(enabled = !busy && picked != null, onClick = {
-                val user = users?.firstOrNull { it.id == picked } ?: return@TextButton
+            MainButton(enabled = !busy && picked != null, onClick = {
+                val user = users?.firstOrNull { it.id == picked } ?: return@MainButton
                 busy = true
                 scope.launch {
                     try {
@@ -182,6 +181,6 @@ internal fun PlexCopyDialog(plex: PlexProvider, playlist: Playlist, onDismiss: (
                 }
             }) { Text(stringResource(R.string.plex_copy_button)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

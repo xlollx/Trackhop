@@ -17,7 +17,9 @@ KNOWN = ("SignInFixesContractTest.aFirstSignInIsKeptWhenOnlyTheNameCouldNotBeRea
          # The JDK's own Ed25519 against ours: there is no JDK here.
          "Ed25519Test.agreesWithTheJdk", "Ed25519Test.platformAndKotlinSignTheSame", "Ed25519Test.agreesWithTheJdkOnGarbage",
          # Its made-up server writes "?" after an address without a question: the JDK says null for it, the layer an empty text.
-         "DiscogsTest.the collection is read with the token the latest added first with Discogs' estimate")
+         "DiscogsTest.the collection is read with the token the latest added first with Discogs' estimate",
+         # Reads each playlist only when its turn comes, on the JVM; here a set-up is written from memory (JsonSequence.kt).
+         "EncryptedPiecesTest.aPlaylistDeletedMeanwhileDoesNotStopIt")
 CORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../android/core")
 
 

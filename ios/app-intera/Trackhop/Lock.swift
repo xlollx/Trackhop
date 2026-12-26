@@ -3,9 +3,7 @@ import SwiftUI
 
 /// "Lock the app", the same setting as Android's: Face ID, Touch ID or the phone's code at the start, and after a minute away.
 final class Lock: ObservableObject {
-    @Published private(set) var closed = false { didSet { told?(closed || covered) } }
-    /// For the pages' own view, which SwiftUI cannot hide from VoiceOver by itself: whether the door is shut.
-    var told: ((Bool) -> Void)?
+    @Published private(set) var closed = false
     private var since: Date?
     private var asking = false
 
@@ -18,7 +16,7 @@ final class Lock: ObservableObject {
     }
     /// Off the screen: covered already in the picture iOS shows of the open apps.
     func left(on: Bool) { since = since ?? Date(); if on { covered = true } }
-    @Published private(set) var covered = false { didSet { told?(closed || covered) } }
+    @Published private(set) var covered = false
 
     func ask() {
         guard !asking else { return }
@@ -41,16 +39,17 @@ final class Lock: ObservableObject {
 /// The door over the pages: nothing behind it is seen, nor read aloud by VoiceOver.
 struct Locked: ViewModifier {
     @ObservedObject var lock: Lock
+    @Environment(\.look) private var look
     private var shut: Bool { lock.closed || lock.covered }
     func body(content: Content) -> some View {
         content.accessibilityHidden(shut).overlay {
             if shut {
                 ZStack {
-                    Color(uiColor: .systemBackground).ignoresSafeArea()
+                    look.ground.ignoresSafeArea()
                     if lock.closed {
                         VStack(spacing: 16) {
-                            Image(systemName: "lock.fill").font(.largeTitle).accessibilityHidden(true)
-                            Button("Unlock Trackhop") { lock.ask() }.buttonStyle(.borderedProminent)
+                            Image(systemName: "lock.fill").font(.largeTitle).foregroundColor(look.ink).accessibilityHidden(true)
+                            Button("Unlock Trackhop") { lock.ask() }.buttonStyle(PageButton())
                         }
                     }
                 }

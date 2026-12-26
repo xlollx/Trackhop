@@ -1,6 +1,9 @@
 package com.xlollx.songport.ui
 
 import com.xlollx.songport.providers.*
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.animation.AnimatedContent
@@ -25,7 +28,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
 import com.xlollx.songport.R
 import androidx.compose.ui.Modifier
@@ -87,12 +89,18 @@ fun ImeBackHandler() {
 /**
  * The frame the overlay screens are drawn in: a soft enter (fade and a slight zoom), and the
  * predictive-back preview driven by [BackProgress]. [key] names the screen, so a change of
- * screen animates and a recomposition of the same screen does not. [content] is told which key it
- * is drawn for: while one screen fades out and the next fades in, it is composed twice (once for
- * each key), and only the one whose key is the current [key] is the screen that stays.
+ * screen animates and a recomposition of the same screen does not.
+ *
+ * [page] is the screen [key] names now. While one screen fades out and the next fades in, each is drawn as
+ * itself: the one going keeps the last [page] it was given under its own key. So [page] must hold what
+ * it shows (values, not a choice made again inside it): with the choice inside, the screen going was drawn
+ * with the new one's content, and the new one was made twice in one frame and seen twice. It is made under
+ * [androidx.compose.runtime.key] with the screen's [key], or Compose gives two screens written in one place one lambda.
+ *
+ * Back is the screen's that stays: the one going hears none of it.
  */
 @Composable
-fun BackAwareScreen(key: Any?, content: @Composable (shown: Any?) -> Unit) {
+fun BackAwareScreen(key: Any?, page: @Composable () -> Unit) {
     val progress = remember { BackProgress() }
     AnimatedContent(
         targetState = key,
@@ -102,7 +110,12 @@ fun BackAwareScreen(key: Any?, content: @Composable (shown: Any?) -> Unit) {
         },
         label = "screen",
     ) { shown ->
-        val p = progress.value
+        val own = remember { arrayOf(page) }
+        val stays = shown == key
+        if (stays) own[0] = page
+        val back = LocalOnBackPressedDispatcherOwner.current
+        val deaf = remember(back) { back?.let { DeafToBack(it) } }
+        val p = if (stays) progress.value else 0f
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 // Material's predictive back: shrink to 90% at most, slide towards the gesture's edge.
@@ -111,9 +124,15 @@ fun BackAwareScreen(key: Any?, content: @Composable (shown: Any?) -> Unit) {
                 translationX = (if (progress.edge == 0) 1f else -1f) * p * size.width * 0.08f
             },
         ) {
-            CompositionLocalProvider(LocalBackProgress provides progress) { content(shown) }
+            val provided = if (stays || deaf == null) arrayOf(LocalBackProgress provides progress) else arrayOf(LocalBackProgress provides progress, LocalOnBackPressedDispatcherOwner provides deaf)
+            CompositionLocalProvider(*provided) { own[0]() }
         }
     }
+}
+
+/** What a screen that is going away registers its Back with: nobody presses it. */
+private class DeafToBack(of: OnBackPressedDispatcherOwner) : OnBackPressedDispatcherOwner, androidx.lifecycle.LifecycleOwner by of {
+    override val onBackPressedDispatcher = OnBackPressedDispatcher {}
 }
 
 /**
@@ -164,8 +183,8 @@ fun rememberDiscardGuard(changed: Boolean, onKeep: () -> Unit = {}, onClose: () 
         onDismissRequest = { asking = false; keep() },
         title = { Text(stringResource(R.string.discard_changes_title)) },
         text = { Text(stringResource(R.string.discard_changes_body)) },
-        confirmButton = { TextButton(onClick = { asking = false; close() }) { Text(stringResource(R.string.discard_changes_discard)) } },
-        dismissButton = { TextButton(onClick = { asking = false; keep() }) { Text(stringResource(R.string.discard_changes_keep)) } },
+        confirmButton = { MainButton(onClick = { asking = false; close() }) { Text(stringResource(R.string.discard_changes_discard)) } },
+        dismissButton = { QuietButton(onClick = { asking = false; keep() }) { Text(stringResource(R.string.discard_changes_keep)) } },
     )
     // Only a Back, a Cancel or a tap beside it, with the app on screen: a request that comes while the
     // app is going away or just coming back (Home, recent apps, another app) changes nothing.

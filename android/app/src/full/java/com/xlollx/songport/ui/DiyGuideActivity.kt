@@ -53,7 +53,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -162,8 +161,8 @@ class DiyGuideActivity : ComponentActivity() {
             onDismissRequest = { leaving = false },
             title = { Text(stringResource(R.string.diy_leave_title)) },
             text = { Text(stringResource(R.string.diy_leave_text)) },
-            confirmButton = { TextButton(onClick = { leaving = false; over(null) }) { Text(stringResource(R.string.diy_leave)) } },
-            dismissButton = { TextButton(onClick = { leaving = false }) { Text(stringResource(R.string.diy_stay)) } },
+            confirmButton = { MainButton(onClick = { leaving = false; over(null) }) { Text(stringResource(R.string.diy_leave)) } },
+            dismissButton = { QuietButton(onClick = { leaving = false }) { Text(stringResource(R.string.diy_stay)) } },
         )
     }
 

@@ -5681,4 +5681,20 @@
     <string name="note_adds_wait_listing">Not added again for now: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may still be in the playlist. They wait until %2$s no longer counts them or lists them all again; any that are still missing then are added by a later sync.</string>
     <string name="note_adds_wait_uncounted">Not added again for now: %1$d. They were in the playlist, and %2$s did not list them this time, so they may only be missing from its answer. If they are still missing 6 hours after that was first seen, the next sync adds them.</string>
     <string name="note_gone_not_asked">Not removed for now: %1$d. %2$s could not be asked whether it still has these songs, so you may not have taken them out. The next sync asks again.</string>
+    <string name="kept_out_from">Ignored in the sync from %1$s</string>
+    <string name="kept_out_let_in">Let in again</string>
+    <string name="kept_out_done">Let in again: the next sync looks for it</string>
+    <string name="kept_out_note">A song you let in again is looked for on %1$s by the next sync, and added if it is there. The same goes for your other syncs between the same two services.</string>
+    <string name="connect_where_page">You will sign in on %1$s\'s own page, shown inside the app. Trackhop never sees your password.</string>
+    <string name="connect_session">Trackhop keeps that session, encrypted on this phone (Android Keystore). It is not a limited permission: it can do what you can do on the site.</string>
+    <string name="connect_forget">You can stop at any time: Disconnect deletes what is saved here from this phone.</string>
+    <string name="connect_where_plex">Your server details stay encrypted on this phone. Trackhop talks to your server, and to plex.tv when you sign in with Plex.</string>
+    <string name="connect_player">No account and no password: on the next screen you give a player\'s profile link or id. Only their public scores are read.</string>
+    <string name="connect_files">Playlists made here are written as files in the folder you choose.</string>
+    <string name="connect_project">No account and no password: on the next screen you give the name of a project. Only its public page is read.</string>
+    <string name="connect_own_app">You don\'t sign in: on the next screen you give an %1$s username and the key of an app of your own, kept encrypted on this phone. Only public data is read.</string>
+    <string name="connect_optional_password">On the next screen you give your %1$s username. The password is optional, to love tracks for you: it is used once, to get a session, and is not kept.</string>
+    <string name="connect_optional_token">On the next screen you give your %1$s username. The user token is optional, to write your playlists and loved tracks: it stays encrypted on this phone.</string>
+    <string name="connect_catalogue">No account and no password: Trackhop reads the public %1$s catalogue with the key you set up, and writes nothing.</string>
+    <string name="connect_key_stays">You can stop at any time with Disconnect. The key you set up stays on this phone until you remove it.</string>
 </resources>

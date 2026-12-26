@@ -5664,4 +5664,20 @@
     <string name="note_adds_wait_listing">Şimdilik yeniden eklenmedi: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar hâlâ çalma listesinde olabilir. %2$s onları saymayı bırakana ya da hepsini yeniden listeleyene kadar beklerler; o zaman hâlâ eksik olanları sonraki bir senkronizasyon ekler.</string>
     <string name="note_adds_wait_uncounted">Şimdilik yeniden eklenmedi: %1$d. Çalma listesindeydiler ve %2$s bu kez onları listelemedi; yalnızca yanıtında eksik olabilirler. İlk fark edilmesinden 6 saat sonra da eksiklerse sonraki senkronizasyon onları ekler.</string>
     <string name="note_gone_not_asked">Şimdilik kaldırılmadı: %1$d. %2$s hizmetine bu şarkıların hâlâ olup olmadığı sorulamadı, yani onları siz kaldırmamış olabilirsiniz. Sonraki senkronizasyon yeniden sorar.</string>
+    <string name="kept_out_from">%1$s kaynağından eşitlemede yoksayıldı</string>
+    <string name="kept_out_let_in">Yeniden al</string>
+    <string name="kept_out_done">Yeniden alındı: sonraki eşitleme onu arar</string>
+    <string name="kept_out_note">Yeniden aldığınız şarkı sonraki eşitlemede %1$s üzerinde aranır ve varsa eklenir. Aynı iki servis arasındaki diğer eşitlemeleriniz için de geçerlidir.</string>
+    <string name="connect_where_page">Uygulama içinde gösterilen %1$s sayfasında oturum açacaksınız. Trackhop şifrenizi asla görmez.</string>
+    <string name="connect_session">Trackhop bu oturumu bu telefonda şifreli olarak saklar (Android Keystore). Sınırlı bir izin değildir: sitede sizin yapabildiğiniz her şeyi yapabilir.</string>
+    <string name="connect_forget">İstediğiniz zaman bırakabilirsiniz: Bağlantıyı kes, burada kayıtlı olanları bu telefondan siler.</string>
+    <string name="connect_where_plex">Sunucu bilgileriniz bu telefonda şifreli olarak kalır. Trackhop sunucunuzla, Plex ile oturum açtığınızda ise plex.tv ile de konuşur.</string>
+    <string name="connect_player">Hesap da şifre de gerekmez: sonraki ekranda bir oyuncunun profil bağlantısını veya kimliğini girersiniz. Yalnızca herkese açık skorları okunur.</string>
+    <string name="connect_files">Burada oluşturulan çalma listeleri, seçtiğiniz klasöre dosya olarak yazılır.</string>
+    <string name="connect_project">Hesap da şifre de gerekmez: sonraki ekranda bir projenin adını girersiniz. Yalnızca herkese açık sayfası okunur.</string>
+    <string name="connect_own_app">Oturum açmazsınız: sonraki ekranda bir %1$s kullanıcı adı ve kendi uygulamanızın anahtarını girersiniz; anahtar bu telefonda şifreli olarak saklanır. Yalnızca herkese açık veriler okunur.</string>
+    <string name="connect_optional_password">Sonraki ekranda %1$s kullanıcı adınızı girersiniz. Şifre isteğe bağlıdır, parçaları sizin yerinize beğenmek içindir: oturum almak için bir kez kullanılır ve saklanmaz.</string>
+    <string name="connect_optional_token">Sonraki ekranda %1$s kullanıcı adınızı girersiniz. Kullanıcı jetonu isteğe bağlıdır, çalma listelerinizi ve beğendiğiniz parçaları yazmak içindir: bu telefonda şifreli olarak kalır.</string>
+    <string name="connect_catalogue">Hesap da şifre de gerekmez: Trackhop, ayarladığınız anahtarla herkese açık %1$s kataloğunu okur ve hiçbir şey yazmaz.</string>
+    <string name="connect_key_stays">Bağlantıyı kes ile istediğiniz zaman bırakabilirsiniz. Ayarladığınız anahtar, siz kaldırana kadar bu telefonda kalır.</string>
 </resources>

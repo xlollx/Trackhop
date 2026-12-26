@@ -129,8 +129,8 @@ internal object DiyEntries {
                 onDismissRequest = { removing = false },
                 title = { Text(stringResource(R.string.diy_remove_title, s.name)) },
                 text = { Text(stringResource(R.string.diy_remove_text)) },
-                confirmButton = { TextButton(onClick = { removing = false; onClose(); services.remove(s.number); DiyChanges.changed() }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) } },
-                dismissButton = { TextButton(onClick = { removing = false }) { Text(stringResource(R.string.cancel)) } },
+                confirmButton = { MainButton(danger = true, onClick = { removing = false; onClose(); services.remove(s.number); DiyChanges.changed() }) { Text(stringResource(R.string.remove)) } },
+                dismissButton = { QuietButton(onClick = { removing = false }) { Text(stringResource(R.string.cancel)) } },
             )
             return
         }
@@ -159,10 +159,10 @@ internal object DiyEntries {
             },
             confirmButton = {
                 // Allowed, it still needs its sign-in: the same window says so next.
-                if (s.state == State.RECEIVED) TextButton(onClick = { services.allow(s.number); DiyChanges.changed() }) { Text(stringResource(R.string.diy_allow)) }
-                else TextButton(onClick = onClose) { Text(stringResource(R.string.ai_done_close)) }
+                if (s.state == State.RECEIVED) MainButton(onClick = { services.allow(s.number); DiyChanges.changed() }) { Text(stringResource(R.string.diy_allow)) }
+                else QuietButton(onClick = onClose) { Text(stringResource(R.string.ai_done_close)) }
             },
-            dismissButton = { TextButton(onClick = { removing = true }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { QuietButton(danger = true, onClick = { removing = true }) { Text(stringResource(R.string.remove)) } },
         )
     }
 

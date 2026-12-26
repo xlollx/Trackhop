@@ -154,9 +154,19 @@ object Matcher {
      * album is unknown, a collection, live itself, or the same album.
      */
     fun liveAlbumFactor(srcAlbum: String, candAlbum: String, policy: MatchPolicy = MatchPolicy()): Double {
-        if (srcAlbum.isBlank() || !albumIsLive(candAlbum) || albumIsLive(srcAlbum) || COLLECTION.containsMatchIn(srcAlbum)) return 1.0
-        if (normalizeAlbum(srcAlbum) == normalizeAlbum(candAlbum)) return 1.0
+        return liveAlbumFactor(Album(srcAlbum), Album(candAlbum), policy)
+    }
+    private fun liveAlbumFactor(src: Album, cand: Album, policy: MatchPolicy): Double {
+        if (src.name.isBlank() || !cand.live || src.live || src.collection) return 1.0
+        if (src.text == cand.text) return 1.0
         return if (policy.studioOnly) 0.3 else 0.75
+    }
+
+    /** An album's name with what comparing reads of it, each read once however many albums it meets. */
+    internal class Album(val name: String) {
+        val text: String by lazy { normalizeAlbum(name) }
+        val live: Boolean by lazy { albumIsLive(name) }
+        val collection: Boolean by lazy { COLLECTION.containsMatchIn(name) }
     }
 
     /**
@@ -393,7 +403,8 @@ object Matcher {
      * title (#57). [t] as it is otherwise.
      */
     internal fun asPart(t: String, other: String): String {
-        if (PART_N.containsMatchIn(t)) return t
+        // The word itself first: nearly no title has it, and every pair of songs comes through here.
+        if (PART_WORD !in other || hasPart(t)) return t
         val p = PART_N.find(other) ?: return t
         val m = TRAILING_N.matchEntire(t) ?: return t
         if (m.groupValues[1] != other.substring(0, p.range.first).trim()) return t
@@ -401,7 +412,9 @@ object Matcher {
         return m.groupValues[1] + " part " + n
     }
 
-    private fun partOf(t: String): String? = PART_N.find(t)?.groupValues?.get(1)
+    private const val PART_WORD = "part "
+    private fun hasPart(t: String): Boolean = PART_WORD in t && PART_N.containsMatchIn(t)
+    private fun partOf(t: String): String? = if (PART_WORD !in t) null else PART_N.find(t)?.groupValues?.get(1)
 
     /** The part a title names ("Oxygene, Pt. 4", "Magnetic Fields III" → "4", "3"), or null when it names none. */
     fun partNumber(title: String): String? {
@@ -410,7 +423,7 @@ object Matcher {
     }
 
     /** The numbers in a normalised title, as words: two titles with different ones are different pieces. */
-    private fun numbers(t: String): Set<String> = t.split(' ').filter { w -> w.isNotEmpty() && w.all { it.isDigit() } }.toSet()
+    private fun numbers(t: String): Set<String> = if (t.none { it.isDigit() }) emptySet() else t.split(' ').filter { w -> w.isNotEmpty() && w.all { it.isDigit() } }.toSet()
 
     fun normalizeArtist(s: String): String {
         var a = stripDiacritics(s).lowercase()
@@ -564,6 +577,7 @@ object Matcher {
      * "Jay Z"), or the same with a channel's tail ("Adele - Topic", "AdeleVEVO", "Daft Punk Music").
      */
     internal fun sameName(a: String, b: String): Boolean {
+        if (a == b && a.length >= 2 && ' ' !in a) return true
         fun forms(n: String): Set<String> = setOf(n, CHANNEL_TAIL.replace(n, "")).map { it.replace(" ", "") }.filter { it.length >= 2 }.toSet()
         if (a.isEmpty() || b.isEmpty()) return false
         val fb = forms(b)
@@ -617,6 +631,9 @@ object Matcher {
         internal val remixers: Set<String> by lazy { remixers(track.title) }
         internal val people: List<String> by lazy { people(track) }
         internal val imitator: Boolean by lazy { track.artists.any { IMITATOR.containsMatchIn(stripDiacritics(it).lowercase()) } }
+        internal val album = Album(track.album)
+        /** Its title or its album says an edition, where the length may differ a little ([looseLength]). */
+        internal val edition: Boolean by lazy { EDITION_WORDS.containsMatchIn(track.title) || EDITION_WORDS.containsMatchIn(track.album) }
         /** The end of its file's path, folded ([PathMatch.tail]); empty where the service gives none. */
         internal val pathTail: List<String> by lazy { PathMatch.tail(track.path) }
     }
@@ -774,7 +791,7 @@ object Matcher {
         // Two numbered parts: "part 4" on both says nothing of the piece. "Chants Magnetiques, Pt. 4" is
         // not "Equinoxe, Part 4", not even as the closest one (#57, 14/11): the titles are compared without it.
         // A title that is nothing but its part ("Pt. 2", "Part II") has nothing left to compare: as it is.
-        val sb = PART_N.replace(st, " ").trim(); val cb = PART_N.replace(ct, " ").trim()
+        val sb = if (PART_WORD !in st) st.trim() else PART_N.replace(st, " ").trim(); val cb = if (PART_WORD !in ct) ct.trim() else PART_N.replace(ct, " ").trim()
         var title = if (partOf(st) != null && partOf(ct) != null && !(sb.isEmpty() && cb.isEmpty())) similarity(sb, cb).let { bare ->
             if (bare >= 1.0 && partOf(st) == partOf(ct)) similarity(st, ct) else minOf(similarity(st, ct), bare)
         } else similarity(st, ct)
@@ -819,8 +836,8 @@ object Matcher {
         // A tribute or karaoke act is never the artist it imitates, however much of the name it holds.
         val imitation = if (s.imitator != c.imitator && artistKnown) 0.3 else 1.0
         val version = versionFactorN(s.markers, c.markers)
-        val clean = numberFactor * partFactor * version * remix * imitation * liveAlbumFactor(s.track.album, c.track.album, policy)
-        var score = base * duration * clean * albumFactor(s.track.album, c.track.album, policy) * policyFactor(s.track, c.track, policy)
+        val clean = numberFactor * partFactor * version * remix * imitation * liveAlbumFactor(s.album, c.album, policy)
+        var score = base * duration * clean * albumFactor(s.album, c.album, policy) * policyFactor(s.track, c.track, policy)
         if (artistKnown && artist < 0.9 && clean >= 1.0) score = otherNames(s, c, title, score, policy)
         // Both name guests, and none is the same: another version, most likely. Never refused for it: checked.
         if (guestsDiffer(s, c)) score = minOf(score, policy.reviewThreshold - 0.01)
@@ -901,8 +918,7 @@ object Matcher {
 
     private fun looseLength(s: Norm, c: Norm): Boolean =
         "remaster" in s.versions || "remaster" in c.versions ||
-            EDITION_WORDS.containsMatchIn(s.track.title) || EDITION_WORDS.containsMatchIn(c.track.title) ||
-            EDITION_WORDS.containsMatchIn(s.track.album) || EDITION_WORDS.containsMatchIn(c.track.album) ||
+            s.edition || c.edition ||
             (s.track.explicit != null && c.track.explicit != null && s.track.explicit != c.track.explicit)
 
     /**
@@ -982,9 +998,12 @@ object Matcher {
      * dello stesso album quando ce n'e' uno, e manda al riesame gli abbinamenti gia' al limite.
      */
     fun albumFactor(srcAlbum: String, candAlbum: String, policy: MatchPolicy = MatchPolicy()): Double {
-        if (srcAlbum.isBlank() || candAlbum.isBlank()) return 1.0
-        if (normalizeAlbum(srcAlbum).isEmpty() || normalizeAlbum(candAlbum).isEmpty()) return 1.0
-        return if (sameAlbum(srcAlbum, candAlbum)) 1.0 else if (policy.sameAlbum) 0.8 else 0.97
+        return albumFactor(Album(srcAlbum), Album(candAlbum), policy)
+    }
+    private fun albumFactor(src: Album, cand: Album, policy: MatchPolicy): Double {
+        if (src.name.isBlank() || cand.name.isBlank() || src.name == cand.name) return 1.0
+        if (src.text.isEmpty() || cand.text.isEmpty()) return 1.0
+        return if (sameAlbum(src, cand)) 1.0 else if (policy.sameAlbum) 0.8 else 0.97
     }
 
     /** An edition of an album, in brackets or after a dash: "(Deluxe)", "[Expanded Edition]", "- 2011 Remaster", "(Super Deluxe)". */
@@ -1003,9 +1022,10 @@ object Matcher {
     }
 
     /** One album under either name, edition or of its names ("Les Chants Magnétiques / Magnetic Fields"). */
-    fun sameAlbum(srcAlbum: String, candAlbum: String): Boolean {
-        val a = normalizeAlbum(srcAlbum)
-        val b = normalizeAlbum(candAlbum)
+    fun sameAlbum(srcAlbum: String, candAlbum: String): Boolean = sameAlbum(Album(srcAlbum), Album(candAlbum))
+    private fun sameAlbum(src: Album, cand: Album): Boolean {
+        val a = src.text
+        val b = cand.text
         if (a.isEmpty() || b.isEmpty()) return false
         // "Les Chants Magnétiques / Magnetic Fields": one album under either of its names.
         // The whole names as before (one containing the other). The halves of an "A / B" name: whole words
@@ -1015,7 +1035,7 @@ object Matcher {
             return short.split(' ').size >= 2 && " $long ".contains(" $short ")
         }
         return a == b || a.contains(b) || b.contains(a) ||
-            albumNames(srcAlbum, a).any { x -> albumNames(candAlbum, b).any { y -> halves(x, y) } }
+            albumNames(src.name, a).any { x -> albumNames(cand.name, b).any { y -> halves(x, y) } }
     }
 
     /** An album's normalised name [n] and, for one written "A / B", each of its names. */

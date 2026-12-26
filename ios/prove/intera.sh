@@ -17,6 +17,8 @@ xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --b
 SLOW=1.5 NAPS=1 python3 prove/tidal-finto.py 18080 "$OUT/tidal.log" & FAKE=$!
 trap 'kill $FAKE 2>/dev/null || true; xcrun simctl delete "$PHONE" || true' EXIT
 XC=(-project app-intera/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" -derivedDataPath build/xcode-intera CODE_SIGN_IDENTITY=-)
+# Just made, Xcode may not know it yet (run 51822958740 stopped here).
+for i in 1 2 3 4 5 6; do xcodebuild -showdestinations -project app-intera/Trackhop.xcodeproj -scheme Trackhop 2>/dev/null | grep -q "$PHONE" && break; sleep 10; done
 xcodebuild build-for-testing "${XC[@]}" > "$OUT/build.log" 2>&1 || { grep -E "error:|\*\* " "$OUT/build.log" | sort -u | head -40; exit 1; }
 END=0
 # A list in the folder the app has in Files, where a person would put it.

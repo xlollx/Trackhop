@@ -6,6 +6,8 @@ import java.nio.charset.Charset
 import java.nio.charset.Charsets
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.allocArray
+import kotlinx.cinterop.get
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.pointed
 import kotlinx.cinterop.toKString
@@ -112,17 +114,32 @@ class ByteArrayInputStream(private val bytes: ByteArray, private var at: Int = 0
     override fun reset() { at = marked }
 }
 
-/** Reads through [input], and can go back as far as the mark set last. */
+/** Reads ahead, a piece at a time, and can go back as far as the mark set last. */
 class BufferedInputStream(private val input: InputStream, size: Int = 8192) : InputStream() {
-    private var kept: ByteArrayOutputStream? = null
-    private var again: ByteArrayInputStream? = null
-    override fun read(): Int {
-        again?.read()?.let { if (it >= 0) return it; again = null }
-        return input.read().also { if (it >= 0) kept?.write(it) }
+    private var held = ByteArray(size.coerceAtLeast(16)); private var at = 0; private var end = 0; private var marked = -1; private var most = 0
+    private fun more(): Boolean {
+        if (at < end) return true
+        if (marked >= 0 && end - marked > most) marked = -1 // Past what was asked to be kept.
+        if (marked < 0) { at = 0; end = 0 }
+        else if (end == held.size) {
+            if (marked > 0) { held.copyInto(held, 0, marked, end); at -= marked; end -= marked; marked = 0 } else held = held.copyOf(held.size * 2)
+        }
+        val n = input.read(held, end, held.size - end)
+        if (n > 0) end += n
+        return n > 0
     }
+    override fun read(): Int = if (more()) held[at++].toInt() and 0xFF else -1
+    override fun read(into: ByteArray, at: Int, length: Int): Int {
+        if (length == 0) return 0
+        // A large piece with nothing held goes straight to who asked.
+        if (this.at == end && marked < 0 && length >= held.size) return input.read(into, at, length)
+        if (!more()) return -1
+        val n = minOf(length, end - this.at); held.copyInto(into, at, this.at, this.at + n); this.at += n; return n
+    }
+    override fun available(): Int = end - at + input.available()
     override fun markSupported() = true
-    override fun mark(limit: Int) { kept = ByteArrayOutputStream() }
-    override fun reset() { again = ByteArrayInputStream(kept?.toByteArray() ?: ByteArray(0)); kept = null }
+    override fun mark(limit: Int) { marked = at; most = limit }
+    override fun reset() { if (marked < 0) throw IOException("Resetting to invalid mark"); at = marked }
     override fun close() = input.close()
 }
 
@@ -313,7 +330,11 @@ class File(path: String) : Comparable<File> {
     fun canWrite(): Boolean = access(path, platform.posix.W_OK) == 0
     fun canRead(): Boolean = access(path, platform.posix.R_OK) == 0
     fun mkdir(): Boolean = mkdir(path, 0b111_000_000.convert()) == 0
-    fun setLastModified(ms: Long): Boolean = false
+    fun setLastModified(ms: Long): Boolean = kotlinx.cinterop.memScoped {
+        val t = allocArray<platform.posix.timeval>(2)
+        for (i in 0..1) { t[i].tv_sec = (ms / 1000).convert(); t[i].tv_usec = (ms % 1000 * 1000).convert() }
+        platform.posix.utimes(path, t) == 0
+    }
     val parent: String? get() = if ('/' in path) path.substringBeforeLast('/').ifEmpty { "/" } else null
     val freeSpace: Long get() = Long.MAX_VALUE
     val usableSpace: Long get() = Long.MAX_VALUE

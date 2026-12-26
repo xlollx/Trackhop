@@ -913,13 +913,13 @@ internal fun RoastPage(snackbar: SnackbarHostState, ai: AiClient.Config?, onSetU
                 onDismissRequest = { askReport = false },
                 title = { Text(stringResource(R.string.discover_roast_report_title)) },
                 text = { Text(stringResource(R.string.discover_roast_report_body)) },
-                confirmButton = { TextButton(onClick = {
+                confirmButton = { MainButton(onClick = {
                     askReport = false
                     // The roast goes from the screen, and the prefilled report opens.
                     forget()
                     openUrl(ctx, roastReportUrl(ai))
                 }) { Text(stringResource(R.string.discover_roast_report_send)) } },
-                dismissButton = { TextButton(onClick = { askReport = false }) { Text(stringResource(R.string.cancel)) } },
+                dismissButton = { QuietButton(onClick = { askReport = false }) { Text(stringResource(R.string.cancel)) } },
             )
             // The card: its place is kept while it is drawn, it is not offered when drawing it failed.
             if (bitmaps != null || busy) {

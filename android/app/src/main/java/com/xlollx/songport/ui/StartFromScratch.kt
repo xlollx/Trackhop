@@ -4,13 +4,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,12 +49,12 @@ fun StartFromScratchDialog(snackbar: SnackbarHostState, onDismiss: () -> Unit) {
         }
     }
 
-    FitDialog(
-        onDismissRequest = { if (!working) onDismiss() },
+    SheetDialog(
+        onDismissRequest = onDismiss, closable = !working, changed = typed.isNotBlank(),
         title = { Text(stringResource(R.string.reset_title)) },
+        intro = stringResource(R.string.reset_intro),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.reset_intro), style = MaterialTheme.typography.bodyMedium)
                 listOf(R.string.reset_item_syncs, R.string.reset_item_signins, R.string.reset_item_matches).forEach {
                     Text("•  " + stringResource(it), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -71,26 +69,26 @@ fun StartFromScratchDialog(snackbar: SnackbarHostState, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(enabled = AppReset.confirms(typed) && !working, onClick = { finalAsk = true }) {
-                Text(stringResource(R.string.reset_continue), color = MaterialTheme.colorScheme.error)
+            MainButton(danger = true, enabled = AppReset.confirms(typed) && !working, onClick = { finalAsk = true }) {
+                Text(stringResource(R.string.reset_continue))
             }
         },
-        dismissButton = { TextButton(enabled = !working, onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { QuietButton(enabled = !working, onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
     )
 
-    if (finalAsk) AlertDialog(
+    if (finalAsk) FitDialog(
         onDismissRequest = { if (!working) finalAsk = false },
         title = { Text(stringResource(R.string.reset_final_title)) },
         text = { Text(stringResource(R.string.reset_final_text)) },
         confirmButton = {
-            TextButton(enabled = !working, onClick = {
+            MainButton(danger = true, enabled = !working, onClick = {
                 working = true
                 AppReset.resetAndRestart(ctx) { why ->
                     working = false; finalAsk = false
                     scope.launch { snackbar.showSnackbar(ctx.getString(R.string.reset_failed, why)) }
                 }
-            }) { Text(stringResource(R.string.reset_final_confirm), color = MaterialTheme.colorScheme.error) }
+            }) { Text(stringResource(R.string.reset_final_confirm)) }
         },
-        dismissButton = { TextButton(enabled = !working, onClick = { finalAsk = false }) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { QuietButton(enabled = !working, onClick = { finalAsk = false }) { Text(stringResource(android.R.string.cancel)) } },
     )
 }

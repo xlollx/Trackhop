@@ -502,7 +502,7 @@ private fun DeleteButton(code: String, onDeleted: (Int) -> Unit) {
         onDismissRequest = { ask = false },
         text = { Text(stringResource(R.string.community_delete_confirm)) },
         confirmButton = {
-            TextButton(onClick = {
+            MainButton(danger = true, onClick = {
                 ask = false; busy = true; failed = null
                 scope.launch {
                     val d = withContext(Dispatchers.IO) { AppPlugins.community(ctx).delete(code) }
@@ -518,9 +518,9 @@ private fun DeleteButton(code: String, onDeleted: (Int) -> Unit) {
                         }
                     }
                 }
-            }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            }) { Text(stringResource(R.string.delete)) }
         },
-        dismissButton = { TextButton(onClick = { ask = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = { ask = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -622,7 +622,7 @@ internal fun CommunitySection(version: Any?, offered: Boolean, onAdd: () -> Unit
 
 /** The yes, once: what adding it does and does not do. It only turns the button on. */
 @Composable
-internal fun CommunityConsent(onDismiss: () -> Unit, onAdd: () -> Unit) = FitDialog(
+internal fun CommunityConsent(onDismiss: () -> Unit, onAdd: () -> Unit) = SheetDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(R.string.community_sheet_title)) },
     text = {
@@ -635,8 +635,8 @@ internal fun CommunityConsent(onDismiss: () -> Unit, onAdd: () -> Unit) = FitDia
             Text(stringResource(R.string.community_sheet_where), style = MaterialTheme.typography.bodyMedium)
         }
     },
-    confirmButton = { Button(onClick = onAdd) { Text(stringResource(R.string.plugins24_add)) } },
-    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    confirmButton = { MainButton(onClick = onAdd) { Text(stringResource(R.string.plugins24_add)) } },
+    dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
 )
 
 /** Removing it: what happens to the reports sent is chosen first. One that could not be deleted keeps the plugin, so that it can still be. */
@@ -662,7 +662,7 @@ private fun RemoveDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(enabled = !busy, onClick = {
+            MainButton(danger = true, enabled = !busy, onClick = {
                 busy = true
                 scope.launch {
                     val kept = withContext(Dispatchers.IO) {
@@ -675,9 +675,9 @@ private fun RemoveDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
                         if (left == 0) { onDismiss(); onChanged() } else n = community.sent().size
                     }
                 }
-            }) { Text(stringResource(R.string.plugins24_remove), color = MaterialTheme.colorScheme.error) }
+            }) { Text(stringResource(R.string.plugins24_remove)) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

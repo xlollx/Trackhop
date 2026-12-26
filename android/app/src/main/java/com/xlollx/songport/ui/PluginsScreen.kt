@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -177,12 +176,12 @@ fun PluginsDialog(onClose: () -> Unit) {
 
     needsAddress?.let { c ->
         var typed by rememberSaveable { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { needsAddress = null },
+        SheetDialog(
+            onDismissRequest = { needsAddress = null }, changed = typed.isNotBlank(),
             title = { Text(c.manifest.name) },
+            intro = stringResource(R.string.plugins24_server_desc),
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.plugins24_server_desc))
                     OutlinedTextField(
                         typed, { typed = it }, singleLine = true, label = { Text(stringResource(R.string.plugins24_server_address)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -190,11 +189,11 @@ fun PluginsDialog(onClose: () -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(onClick = {
                     scope.launch { needsAddress = null; busy = true; handle(installer.withAddress(c, typed)); busy = false }
                 }, enabled = typed.isNotBlank()) { Text(stringResource(R.string.plugins24_continue)) }
             },
-            dismissButton = { TextButton(onClick = { needsAddress = null }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { needsAddress = null }) { Text(stringResource(android.R.string.cancel)) } },
         )
     }
 
@@ -227,12 +226,11 @@ fun PluginsDialog(onClose: () -> Unit) {
         val m = p?.parsed
         if (p == null || m == null) { details = null; return@let }
         var removeAsked by remember { mutableStateOf(false) }
-        AlertDialog(
+        SheetDialog(
             onDismissRequest = { details = null },
-            title = { Text(m.name) },
+            title = { Text(m.name) }, intro = m.description,
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(m.description)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.plugins24_consent_from, hostOf(p.base)), style = MaterialTheme.typography.bodySmall)
                     if (!p.listed) Text(stringResource(R.string.plugins24_unchecked), style = MaterialTheme.typography.bodySmall)
                     p.pendingParsed?.let { next ->
@@ -263,11 +261,11 @@ fun PluginsDialog(onClose: () -> Unit) {
                     if (removeAsked) Text(stringResource(R.string.plugins24_remove_confirm, m.name), color = MaterialTheme.colorScheme.error)
                 }
             },
-            confirmButton = { TextButton(onClick = { details = null }) { Text(stringResource(R.string.plugins24_done)) } },
+            confirmButton = { MainButton(onClick = { details = null }) { Text(stringResource(R.string.plugins24_done)) } },
             dismissButton = {
-                TextButton(onClick = {
+                QuietButton(danger = true, onClick = {
                     if (!removeAsked) removeAsked = true else { details = null; change { store.remove(id) } }
-                }) { Text(stringResource(R.string.plugins24_remove), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.plugins24_remove)) }
             },
         )
     }
@@ -295,12 +293,11 @@ private fun ConsentDialog(c: PluginInstaller.Candidate, onDismiss: () -> Unit, o
     var granted by remember { mutableStateOf(c.ticked) }
     var key by remember { mutableStateOf("") }
     val auth = m.auth as? PluginAuth.Key
-    AlertDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.plugins24_consent_title, m.name)) },
+        title = { Text(stringResource(R.string.plugins24_consent_title, m.name)) }, intro = m.description, changed = key.isNotBlank(),
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(m.description)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.plugins24_consent_by, m.author, m.version.toString()), style = MaterialTheme.typography.bodySmall)
                 c.host?.let { Text(stringResource(R.string.plugins24_consent_from, it), style = MaterialTheme.typography.bodySmall) }
                 if (!c.listed) Text(stringResource(R.string.plugins24_unchecked), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -322,11 +319,11 @@ private fun ConsentDialog(c: PluginInstaller.Candidate, onDismiss: () -> Unit, o
             }
         },
         confirmButton = {
-            TextButton(onClick = { onAllow(granted, key.takeIf { auth != null && it.isNotBlank() }) }, enabled = granted.isNotEmpty() && (auth == null || PluginStore.validKey(key) || c.keyKept && key.isBlank())) {
+            MainButton(onClick = { onAllow(granted, key.takeIf { auth != null && it.isNotBlank() }) }, enabled = granted.isNotEmpty() && (auth == null || PluginStore.validKey(key) || c.keyKept && key.isBlank())) {
                 Text(stringResource(R.string.plugins24_allow))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
     )
 }
 

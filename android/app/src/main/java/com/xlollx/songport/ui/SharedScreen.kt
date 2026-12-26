@@ -507,7 +507,7 @@ private fun MissingNote(missing: List<String>) {
 
 /** A new group: its name, the user's playlist it starts from (or a new one), their name, how it meets. */
 @Composable
-private fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> Unit, onDone: (SharedGroup) -> Unit) {
+internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> Unit, onDone: (SharedGroup) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val services = remember { writableServices(ctx, needsCreate = false) }
@@ -559,8 +559,8 @@ private fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> U
             transport != Invite.FOLDER || server != DEFAULT_NTFY_SERVER || signIn.typed,
         onClose = onDismiss,
     )
-    FitDialog(
-        onDismissRequest = { if (!busy) close() },
+    SheetDialog(
+        onDismissRequest = close, closable = !busy,
         title = { Text(stringResource(R.string.shared_create)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -580,12 +580,12 @@ private fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> U
             }
         },
         confirmButton = {
-            TextButton(
+            MainButton(
                 enabled = !busy && missing.isEmpty() && (transport != Invite.SERVER || myServer != null),
                 onClick = {
-                    val p = service ?: return@TextButton
+                    val p = service ?: return@MainButton
                     val pl = playlist
-                    if (pl == null && !makeNew) return@TextButton
+                    if (pl == null && !makeNew) return@MainButton
                     busy = true; error = null
                     scope.launch {
                         val made = withContext(Dispatchers.IO) {
@@ -605,7 +605,7 @@ private fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> U
                 },
             ) { Text(stringResource(R.string.shared_create)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -615,7 +615,7 @@ private fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> U
  * the member's name and service (a new playlist there), the shared folder, a sign-in.
  */
 @Composable
-private fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection: (String) -> Unit, onRekeyed: (SharedGroup, Int) -> Unit, onDone: (SharedGroup, Boolean) -> Unit) {
+internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection: (String) -> Unit, onRekeyed: (SharedGroup, Int) -> Unit, onDone: (SharedGroup, Boolean) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -658,8 +658,8 @@ private fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection
         )
     }
     val close = rememberDiscardGuard(link != initial || myName.isNotBlank() || folder != null || signIn.typed, onClose = onDismiss)
-    FitDialog(
-        onDismissRequest = { if (!busy) close() },
+    SheetDialog(
+        onDismissRequest = close, closable = !busy,
         title = { Text(stringResource(R.string.shared_join)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -707,11 +707,11 @@ private fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection
             }
         },
         confirmButton = {
-            TextButton(
+            MainButton(
                 enabled = !busy && invite != null && missing.isEmpty(),
                 onClick = {
-                    val inv = invite ?: return@TextButton
-                    inCollection?.let { onCollection(it.id); return@TextButton }
+                    val inv = invite ?: return@MainButton
+                    inCollection?.let { onCollection(it.id); return@MainButton }
                     if (inv.collection) {
                         busy = true; error = null
                         scope.launch {
@@ -721,7 +721,7 @@ private fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection
                             busy = false
                             joined.onSuccess { onCollection(it.id) }.onFailure { error = it.userMessage(ctx) }
                         }
-                        return@TextButton
+                        return@MainButton
                     }
                     rekey?.let { g ->
                         busy = true; error = null
@@ -730,7 +730,7 @@ private fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection
                             busy = false
                             taken.onSuccess { onRekeyed(it, R.string.shared_key_updated) }.onFailure { error = it.userMessage(ctx) }
                         }
-                        return@TextButton
+                        return@MainButton
                     }
                     move?.let { g ->
                         busy = true; error = null
@@ -739,9 +739,9 @@ private fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection
                             busy = false
                             taken.onSuccess { onRekeyed(it, R.string.shared_server_updated) }.onFailure { error = it.userMessage(ctx) }
                         }
-                        return@TextButton
+                        return@MainButton
                     }
-                    val p = service ?: return@TextButton
+                    val p = service ?: return@MainButton
                     busy = true; error = null
                     scope.launch {
                         val joined = withContext(Dispatchers.IO) {
@@ -758,7 +758,7 @@ private fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollection
                 },
             ) { Text(stringResource(R.string.shared_join)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -944,18 +944,18 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
         title = { Text(stringResource(R.string.shared_new_key)) },
         text = { Text(stringResource(R.string.shared_new_key_confirm)) },
         confirmButton = {
-            TextButton(onClick = { confirmKey = false; act { SharedGroups.newKey(env, group) } }) {
-                Text(stringResource(R.string.shared_new_key), color = MaterialTheme.colorScheme.error)
+            MainButton(danger = true, onClick = { confirmKey = false; act { SharedGroups.newKey(env, group) } }) {
+                Text(stringResource(R.string.shared_new_key))
             }
         },
-        dismissButton = { TextButton(onClick = { confirmKey = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = { confirmKey = false }) { Text(stringResource(R.string.cancel)) } },
     )
     if (confirmLeave) FitDialog(
         onDismissRequest = { confirmLeave = false },
         title = { Text(stringResource(R.string.shared_leave)) },
         text = { Text(stringResource(R.string.shared_leave_confirm)) },
         confirmButton = {
-            TextButton(onClick = {
+            MainButton(danger = true, onClick = {
                 confirmLeave = false
                 scope.launch {
                     // Not saved: still in the group, with its key; said, not a crash.
@@ -966,9 +966,9 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
                     PickedFolders.giveBack(ctx, setOf(group.folder))
                     onLeft()
                 }
-            }) { Text(stringResource(R.string.shared_leave), color = MaterialTheme.colorScheme.error) }
+            }) { Text(stringResource(R.string.shared_leave)) }
         },
-        dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -1007,8 +1007,8 @@ private fun NtfySignInDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val close = rememberDiscardGuard(signIn.typed, onClose = onDismiss)
-    FitDialog(
-        onDismissRequest = { if (!busy) close() },
+    SheetDialog(
+        onDismissRequest = close, closable = !busy,
         title = { Text(stringResource(R.string.shared_ntfy_signin_change)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1017,7 +1017,7 @@ private fun NtfySignInDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
             }
         },
         confirmButton = {
-            TextButton(enabled = !busy && signIn.ready, onClick = {
+            MainButton(enabled = !busy && signIn.ready, onClick = {
                 busy = true; error = null
                 scope.launch {
                     val r = withContext(Dispatchers.IO) { runCatching { SharedGroups.setNtfyAuth(ctx.env, group, signIn.auth) } }
@@ -1026,7 +1026,7 @@ private fun NtfySignInDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
                 }
             }) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -1040,12 +1040,12 @@ private fun MoveServerDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val close = rememberDiscardGuard(server.isNotBlank() || signIn.typed, onClose = onDismiss)
-    FitDialog(
-        onDismissRequest = { if (!busy) close() },
+    SheetDialog(
+        onDismissRequest = close, closable = !busy,
         title = { Text(stringResource(R.string.shared_change_server)) },
+        intro = stringResource(R.string.shared_change_server_desc),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.shared_change_server_desc), style = MaterialTheme.typography.bodyMedium)
                 val bad = server.isNotBlank() && !NtfyServer.valid(server)
                 OutlinedTextField(
                     server, { server = it.trim().take(200) }, label = { Text(stringResource(R.string.shared_ntfy_server)) }, singleLine = true,
@@ -1058,7 +1058,7 @@ private fun MoveServerDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
             }
         },
         confirmButton = {
-            TextButton(enabled = !busy && NtfyServer.valid(server) && signIn.ready, onClick = {
+            MainButton(enabled = !busy && NtfyServer.valid(server) && signIn.ready, onClick = {
                 busy = true; error = null
                 scope.launch {
                     val r = withContext(Dispatchers.IO) { runCatching { SharedGroups.moveNtfy(ctx.env, group, server, signIn.auth) } }
@@ -1067,7 +1067,7 @@ private fun MoveServerDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
                 }
             }) { Text(stringResource(R.string.shared_change_server)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
