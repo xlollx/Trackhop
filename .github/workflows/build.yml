@@ -208,9 +208,14 @@ jobs:
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      # From what release-direct keeps (its libraries and lint are the same ones): this job runs only for a release, too
+      # rarely for a cache of its own to be still there.
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: release-direct
         with:
           gradle-version: '8.14.3'
+          cache-read-only: true
       - name: Decodifica keystore di upload
         run: echo "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
       - name: Build AAB (Play) e APK (AppGallery) firmati
