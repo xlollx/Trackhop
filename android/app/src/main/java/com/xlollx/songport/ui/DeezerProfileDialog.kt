@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,7 +17,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -77,13 +75,12 @@ fun DeezerProfileDialog(
         }
     }
     val holder = profiles?.firstOrNull { it.holder }
-    FitDialog(
-        onDismissRequest = { if (!saving) onDismiss() },
+    SheetDialog(
+        onDismissRequest = onDismiss, closable = !saving,
         title = { Text(stringResource(R.string.deezer_profile_title)) },
+        intro = stringResource(R.string.deezer_profile_hint),
         text = {
             Column {
-                Text(stringResource(R.string.deezer_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
                 error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 6.dp)) }
                 val list = profiles
                 if (list == null && error == null) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -108,12 +105,12 @@ fun DeezerProfileDialog(
         },
         confirmButton = {
             val choice = profiles?.firstOrNull { it.id == picked }
-            if (profiles != null) TextButton(enabled = !saving && choice != null, onClick = { choice?.let { keep(it, quiet = false) } }) {
+            if (profiles != null) MainButton(enabled = !saving && choice != null, onClick = { choice?.let { keep(it, quiet = false) } }) {
                 if (saving) CircularProgressIndicator(Modifier.size(16.dp)) else Text(stringResource(R.string.deezer_profile_use))
             }
         },
         dismissButton = {
-            TextButton(enabled = !saving, onClick = {
+            QuietButton(enabled = !saving, onClick = {
                 // Asked after the sign-in: "Later" keeps the holder's own profile, as before, and is not asked again.
                 if (firstTime && holder != null && error == null) keep(holder, quiet = true) else onDismiss()
             }) { Text(stringResource(if (firstTime) R.string.deezer_profile_later else R.string.cancel)) }

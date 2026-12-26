@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,12 +50,12 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
         } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx) }
     }
     val parts = links.orEmpty()
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onClose, modifier = Modifier.testTag("send_playlist"),
         title = { Text(stringResource(R.string.send_title)) },
+        intro = stringResource(R.string.send_desc),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.send_desc))
                 val e = error
                 when {
                     e != null -> ToolError(e, onRetry = { tries++ })
@@ -75,6 +74,6 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { MainButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
     )
 }

@@ -5679,4 +5679,16 @@
     <string name="kept_out_let_in">Readmitir</string>
     <string name="kept_out_done">Readmitida: a próxima sincronização procura por ela</string>
     <string name="kept_out_note">A próxima sincronização procura em %1$s as músicas que você readmitir e as adiciona se estiverem lá. Vale também para suas outras sincronizações entre os mesmos dois serviços.</string>
+    <string name="connect_where_page">Você vai entrar na página do próprio %1$s, mostrada dentro do app. O Trackhop nunca vê sua senha.</string>
+    <string name="connect_session">O Trackhop guarda essa sessão criptografada neste celular (Android Keystore). Não é uma permissão limitada: ela pode fazer o que você pode fazer no site.</string>
+    <string name="connect_forget">Você pode parar a qualquer momento: Desconectar apaga deste celular o que está salvo aqui.</string>
+    <string name="connect_where_plex">Os dados do seu servidor ficam criptografados neste celular. O Trackhop fala com o seu servidor e com o plex.tv quando você entra com o Plex.</string>
+    <string name="connect_player">Sem conta e sem senha: na próxima tela você informa o link do perfil ou o id de um jogador. Só as pontuações públicas são lidas.</string>
+    <string name="connect_files">As playlists criadas aqui são gravadas como arquivos na pasta que você escolher.</string>
+    <string name="connect_project">Sem conta e sem senha: na próxima tela você informa o nome de um projeto. Só a página pública dele é lida.</string>
+    <string name="connect_own_app">Você não faz login: na próxima tela você informa um nome de usuário do %1$s e a chave de um app seu, guardada criptografada neste celular. Só dados públicos são lidos.</string>
+    <string name="connect_optional_password">Na próxima tela você informa seu nome de usuário do %1$s. A senha é opcional, para amar músicas por você: é usada uma vez, para obter uma sessão, e não é guardada.</string>
+    <string name="connect_optional_token">Na próxima tela você informa seu nome de usuário do %1$s. O token de usuário é opcional, para gravar suas playlists e músicas amadas: fica criptografado neste celular.</string>
+    <string name="connect_catalogue">Sem conta e sem senha: o Trackhop lê o catálogo público do %1$s com a chave que você configurou e não grava nada.</string>
+    <string name="connect_key_stays">Você pode parar a qualquer momento com Desconectar. A chave que você configurou fica neste celular até você removê-la.</string>
 </resources>

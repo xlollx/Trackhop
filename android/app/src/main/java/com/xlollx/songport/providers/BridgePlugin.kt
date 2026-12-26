@@ -281,6 +281,24 @@ object BridgePlugin {
 
     private const val MAX_RESTARTS = 5
 
+    /** One answer of the connectors, read by key: their Bundle, or a test's. */
+    internal interface Answer {
+        fun has(key: String): Boolean
+        fun string(key: String): String?
+        /** Null when the answer has no [key]. */
+        fun int(key: String): Int?
+        /** Null when the answer has no [key]. */
+        fun bool(key: String): Boolean?
+    }
+
+    /** The connectors' Bundle [b], read by key. */
+    internal fun answer(b: Bundle): Answer = object : Answer {
+        override fun has(key: String) = b.containsKey(key)
+        override fun string(key: String): String? = b.getString(key)
+        override fun int(key: String): Int? = if (b.containsKey(key)) b.getInt(key) else null
+        override fun bool(key: String): Boolean? = if (b.containsKey(key)) b.getBoolean(key) else null
+    }
+
     /** [values] as the connectors read them in a call's extras: Int, Boolean, String and string array values. */
     fun bundleOf(values: Map<String, Any>): Bundle = Bundle().apply {
         for ((key, v) in values) when (v) {

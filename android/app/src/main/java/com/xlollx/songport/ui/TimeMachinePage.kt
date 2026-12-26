@@ -137,8 +137,8 @@ private fun AskDialog(title: String, text: String, action: String, onDismiss: ()
     onDismissRequest = onDismiss,
     title = { Text(title) },
     text = { Text(text) },
-    confirmButton = { TextButton(onClick = { onDismiss(); onYes() }) { Text(action) } },
-    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    confirmButton = { MainButton(onClick = { onDismiss(); onYes() }) { Text(action) } },
+    dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
 )
 
 private fun fromLabel(f: TimeMachine.From): Int = when (f) {

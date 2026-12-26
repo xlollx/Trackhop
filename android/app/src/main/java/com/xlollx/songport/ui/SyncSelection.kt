@@ -395,10 +395,12 @@ fun BulkScheduleSheet(data: StoreData, jobs: List<SyncJob>, onDismiss: () -> Uni
             val shownAt = draft.at ?: base?.at ?: times.joinToString(", ").ifEmpty { null }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (shownAt != null) Text(shownAt, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
-                OutlinedButton(onClick = {
+                var picking by rememberSaveable { mutableStateOf(false) }
+                OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.bulk_set_time)) }
+                if (picking) {
                     val t = Timing.parseAt(draft.at ?: base?.at ?: times.firstOrNull()) ?: java.time.LocalTime.of(9, 0)
-                    android.app.TimePickerDialog(ctx, { _, h, m -> draft = draft.copy(at = "%02d:%02d".format(h, m)) }, t.hour, t.minute, android.text.format.DateFormat.is24HourFormat(ctx)).show()
-                }) { Text(stringResource(R.string.bulk_set_time)) }
+                    RadioTimeDialog(t.hour * 60 + t.minute, onDismiss = { picking = false }) { m -> picking = false; draft = draft.copy(at = "%02d:%02d".format(m / 60, m % 60)) }
+                }
                 if (draft.at != null) TextButton(onClick = { draft = draft.copy(at = null) }) { Text(stringResource(R.string.bulk_undo)) }
             }
             if (picked != null) Note(stringResource(R.string.bulk_linked_note))
@@ -661,10 +663,10 @@ fun BulkDeleteDialog(names: List<String>, onDismiss: () -> Unit, onDelete: () ->
             }
         },
         confirmButton = {
-            TextButton(onClick = onDelete, modifier = Modifier.testTag("bulk_delete_ok")) {
-                Text(pluralStringResource(R.plurals.bulk_delete_n, names.size, names.size), color = MaterialTheme.colorScheme.error)
+            MainButton(danger = true, onClick = onDelete, modifier = Modifier.testTag("bulk_delete_ok")) {
+                Text(pluralStringResource(R.plurals.bulk_delete_n, names.size, names.size))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

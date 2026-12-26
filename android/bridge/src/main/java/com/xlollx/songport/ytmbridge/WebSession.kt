@@ -74,7 +74,7 @@ class WebSession private constructor(private val name: String, private val domai
      * was kept before it comes back; nothing of this when the account was signed out meanwhile.
      */
     internal fun takeBack(ctx: Context, tried: Int, before: Map<String, Any?>, cookiesToo: Boolean = false): Boolean =
-        turn.during(tried) { if (cookiesToo) clear(ctx) else forgetStored(ctx); putBack(ctx, before) }
+        turn.during(tried) { if (cookiesToo) makeRoom(ctx) else forgetStored(ctx); putBack(ctx, before) }
 
     /** The service this session is for, as its profile and file are named ("anghami", "spotify_web"…). */
     val serviceName: String get() = name
@@ -114,8 +114,14 @@ class WebSession private constructor(private val name: String, private val domai
     /** Forgets what was kept (the session's values), leaving the cookie jar as it is. */
     fun forgetStored(ctx: Context) { turn.next { prefs(ctx).edit().clear().apply() } }
 
-    /** Forgets the session here and the service's cookies in its WebView jar (other services keep theirs). */
+    /** The sign-out: forgets the session here and the service's cookies in its WebView jar (other services keep theirs). */
     fun clear(ctx: Context) {
+        makeRoom(ctx)
+        PlainFallback.signedOut(ctx, fileName, name)
+    }
+
+    /** What is kept and the cookies go, for another session to be tried in their place: not a sign-out, the one before may come back. */
+    internal fun makeRoom(ctx: Context) {
         forgetStored(ctx)
         clearCookies()
     }

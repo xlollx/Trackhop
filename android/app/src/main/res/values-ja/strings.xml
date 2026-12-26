@@ -5503,4 +5503,16 @@
     <string name="kept_out_let_in">除外を解除</string>
     <string name="kept_out_done">解除しました。次の同期で検索します</string>
     <string name="kept_out_note">除外を解除した曲は、次の同期で %1$s を検索し、見つかれば追加します。同じ 2 つのサービス間のほかの同期にも適用されます。</string>
+    <string name="connect_where_page">%1$s のページがアプリ内に表示され、そこでサインインします。Trackhop がパスワードを見ることはありません。</string>
+    <string name="connect_session">Trackhop はそのセッションをこの端末上で暗号化して保存します（Android Keystore）。限定的な権限ではなく、サイトであなたができることはすべてできます。</string>
+    <string name="connect_forget">いつでもやめられます：「接続解除」すると、ここに保存された情報がこの端末から削除されます。</string>
+    <string name="connect_where_plex">サーバーの情報はこの端末上で暗号化して保存されます。Trackhop はあなたのサーバーと通信し、Plex でサインインするときは plex.tv とも通信します。</string>
+    <string name="connect_player">アカウントもパスワードも不要です。次の画面でプレイヤーのプロフィールリンクか ID を入力します。読み取るのは公開スコアだけです。</string>
+    <string name="connect_files">ここで作成したプレイリストは、選んだフォルダーにファイルとして書き込まれます。</string>
+    <string name="connect_project">アカウントもパスワードも不要です。次の画面でプロジェクト名を入力します。読み取るのはその公開ページだけです。</string>
+    <string name="connect_own_app">サインインは不要です。次の画面で %1$s のユーザー名と、自分で作ったアプリのキーを入力します。キーはこの端末上で暗号化して保存されます。読み取るのは公開データだけです。</string>
+    <string name="connect_optional_password">次の画面で %1$s のユーザー名を入力します。パスワードは任意で、代わりに曲をお気に入りに登録するためのものです。セッションの取得に一度だけ使われ、保存されません。</string>
+    <string name="connect_optional_token">次の画面で %1$s のユーザー名を入力します。ユーザートークンは任意で、プレイリストとお気に入りの曲を書き込むためのものです。この端末上で暗号化して保存されます。</string>
+    <string name="connect_catalogue">アカウントもパスワードも不要です。Trackhop は設定したキーで %1$s の公開カタログを読み取り、何も書き込みません。</string>
+    <string name="connect_key_stays">「接続解除」でいつでもやめられます。設定したキーは、削除するまでこの端末に残ります。</string>
 </resources>

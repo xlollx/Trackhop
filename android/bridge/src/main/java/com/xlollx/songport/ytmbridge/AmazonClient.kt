@@ -771,13 +771,15 @@ class AmazonClient(private val host: AmazonHost) {
 
     /** New playlists are private, as on every other service. */
     fun createPlaylist(name: String): PlaylistDto {
+        val existing = runCatching { libraryPlaylists().mapTo(HashSet()) { it.id } }.getOrNull()
         val d = try {
             gql(CREATE, jsonObj("title" to name, "visibility" to "PRIVATE")).orThrow("create playlist")
         } catch (e: BridgeException) {
-            // The answer was lost on the way: the playlist may be there. Looked for (an empty one of that
-            // name), never asked for a second time.
-            if (!lostAnswer(e)) throw e
-            return runCatching { libraryPlaylists() }.getOrNull()?.firstOrNull { it.name == name && it.count == 0 } ?: throw e
+            // The answer was lost on the way: the playlist may be there. Looked for (the one
+            // empty playlist of that name that was not there before: an older one is the person's own), never
+            // asked for a second time.
+            if (existing == null || !lostAnswer(e)) throw e
+            return runCatching { libraryPlaylists() }.getOrNull()?.filter { it.name == name && it.count == 0 && it.id !in existing }?.singleOrNull() ?: throw e
         }
         val p = d["createPlaylist"]
         val id = p["id"].str ?: throw BridgeException("Amazon Music: playlist not created")

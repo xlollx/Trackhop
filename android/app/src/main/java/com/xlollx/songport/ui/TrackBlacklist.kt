@@ -1,14 +1,12 @@
 package com.xlollx.songport.ui
 
 import android.content.Context
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,12 +41,12 @@ fun BlacklistMenu(expanded: Boolean, onDismiss: () -> Unit, track: Track, onPick
     val uri = LocalUriHandler.current
     var reporting by remember { mutableStateOf(false) }
     val artist = track.artists.firstOrNull { it.isNotBlank() }
-    if (reporting && artist != null) AlertDialog(
+    if (reporting && artist != null) FitDialog(
         onDismissRequest = { reporting = false },
         title = { Text(stringResource(R.string.ai_report_title, artist)) },
         text = { Text(stringResource(R.string.ai_report_body, artist)) },
-        confirmButton = { TextButton(onClick = { reporting = false; runCatching { uri.openUri(AiArtists.reportUrl(artist, track.artistIds.firstOrNull())) } }) { Text(stringResource(R.string.ai_report_open)) } },
-        dismissButton = { TextButton(onClick = { reporting = false }) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(onClick = { reporting = false; runCatching { uri.openUri(AiArtists.reportUrl(artist, track.artistIds.firstOrNull())) } }) { Text(stringResource(R.string.ai_report_open)) } },
+        dismissButton = { QuietButton(onClick = { reporting = false }) { Text(stringResource(R.string.cancel)) } },
     )
     val settings = Store.get(ctx).state.collectAsState().value.settings
     val aiItem = if (settings.skipAiArtists) AiArtists.current.find(track, settings.aiNotAi.toSet()) else null

@@ -55,21 +55,11 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
     /** The connectors list one Qobuz playlist at a time. */
     override val readGate: String get() = SERVICE
 
-    /** One answer of the connectors, read by key: their Bundle, or a test's. */
-    internal interface Answer {
-        fun has(key: String): Boolean
-        fun string(key: String): String?
-        /** Null when the answer has no [key]. */
-        fun int(key: String): Int?
-        /** Null when the answer has no [key]. */
-        fun bool(key: String): Boolean?
-    }
-
     /** How this provider reaches the connectors: a call with plain values in (Int, Boolean, String, string array), its answer read by key. */
     internal interface Connectors {
         fun installed(ctx: Env): Boolean
         /** [method] for the account [slot]: its answer, null when none came. */
-        fun call(ctx: Env, method: String, arg: String?, extras: Map<String, Any>, slot: String): Answer?
+        fun call(ctx: Env, method: String, arg: String?, extras: Map<String, Any>, slot: String): BridgePlugin.Answer?
     }
 
     /**
@@ -79,16 +69,11 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
     internal var connectors: Connectors = object : Connectors {
         override fun installed(ctx: Env): Boolean = BridgePlugin.installed(ctx)
 
-        override fun call(ctx: Env, method: String, arg: String?, extras: Map<String, Any>, slot: String): Answer? {
+        override fun call(ctx: Env, method: String, arg: String?, extras: Map<String, Any>, slot: String): BridgePlugin.Answer? {
             val b = BridgePlugin.call(ctx, method, arg, if (extras.isEmpty()) null else BridgePlugin.bundleOf(extras), slot) ?: return null
             // A session gone for good is told once ("sign in again"); a signed-in listing that answers ends that.
             com.xlollx.songport.sync.SessionKeepAlive.noticeAnswer(ctx, id, familyName, method, b)
-            return object : Answer {
-                override fun has(key: String) = b.containsKey(key)
-                override fun string(key: String): String? = b.getString(key)
-                override fun int(key: String): Int? = if (b.containsKey(key)) b.getInt(key) else null
-                override fun bool(key: String): Boolean? = if (b.containsKey(key)) b.getBoolean(key) else null
-            }
+            return BridgePlugin.answer(b)
         }
     }
 
@@ -134,7 +119,7 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
      * the server's connector does. Null where the connectors give no total (a Bridge before the count,
      * or Qobuz did not say).
      */
-    private fun countIn(ctx: Env, a: Answer): LikedCount? {
+    private fun countIn(ctx: Env, a: BridgePlugin.Answer): LikedCount? {
         val skipped = parseJson(a.string("likedSkipped") ?: "[]").arr.map { unreadable(it) }
         if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} ${if (skipped.size == 1) "favourite" else "favourites"} not readable on Qobuz " +
             "(no id or no title), left out: " + skipped.take(10).joinToString("; ") { LikedCount.named(it) } + if (skipped.size > 10) "; …" else "")
@@ -194,7 +179,7 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
 
     /** [method]'s answer read by [map]; null when the connectors do not know the method (a Bridge from before it). */
     private suspend fun <T> known(
-        ctx: Env, method: String, arg: String?, extras: Map<String, Any> = emptyMap(), seen: (Answer) -> Unit = {}, map: (JsonElement?) -> T,
+        ctx: Env, method: String, arg: String?, extras: Map<String, Any> = emptyMap(), seen: (BridgePlugin.Answer) -> Unit = {}, map: (JsonElement?) -> T,
     ): T? = withContext(Dispatchers.IO) {
         if (!BridgePlugin.knows(method)) return@withContext null
         val a = answer(ctx, method, arg, extras)
@@ -316,11 +301,11 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         withContext(Dispatchers.IO) { map(parseJson(call(ctx, method, arg, extras).string("json") ?: "")) }
 
     /** [method]'s answer, its error thrown. */
-    private fun call(ctx: Env, method: String, arg: String? = null, extras: Map<String, Any> = emptyMap()): Answer =
+    private fun call(ctx: Env, method: String, arg: String? = null, extras: Map<String, Any> = emptyMap()): BridgePlugin.Answer =
         answer(ctx, method, arg, extras).also { a -> a.string("error")?.let { throw ProviderException("$displayName: $it") } }
 
     /** [method]'s answer as it came, an error in it included ([offer] reads that). */
-    private fun answer(ctx: Env, method: String, arg: String? = null, extras: Map<String, Any> = emptyMap()): Answer {
+    private fun answer(ctx: Env, method: String, arg: String? = null, extras: Map<String, Any> = emptyMap()): BridgePlugin.Answer {
         if (!connectors.installed(ctx)) throw ProviderException(ctx.text("error_not_connected", displayName))
         return try {
             connectors.call(ctx, method, arg, extras, slot)

@@ -16,7 +16,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,7 +63,7 @@ fun ConnectionTestDialog(provider: MusicProvider, onClose: () -> Unit) {
             .onFailure { set(2, false, netWords(ctx, it) ?: it.message ?: it.javaClass.simpleName) }
     }
 
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.test_title, provider.label(ctx))) },
         text = {
@@ -94,6 +93,6 @@ fun ConnectionTestDialog(provider: MusicProvider, onClose: () -> Unit) {
                 Text(stringResource(R.string.test_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { MainButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
     )
 }

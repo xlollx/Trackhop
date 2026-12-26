@@ -273,8 +273,8 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
             onDismissRequest = { removingPicked = null },
             title = { Text(stringResource(R.string.review_discard_title, dstName)) },
             text = { Text(stringResource(if (removes) R.string.review_discard_body else R.string.review_discard_body_kept, dstName)) },
-            confirmButton = { TextButton(onClick = { removingPicked = null; ignoreAll(rows) }) { Text(stringResource(R.string.review_discard)) } },
-            dismissButton = { TextButton(onClick = { removingPicked = null }) { Text(stringResource(R.string.cancel)) } },
+            confirmButton = { MainButton(onClick = { removingPicked = null; ignoreAll(rows) }) { Text(stringResource(R.string.review_discard)) } },
+            dismissButton = { QuietButton(onClick = { removingPicked = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -460,8 +460,8 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
             onDismissRequest = { removing = null },
             title = { Text(stringResource(R.string.review_discard_title, dstName)) },
             text = { Text(stringResource(if (removes) R.string.review_discard_body else R.string.review_discard_body_kept, dstName)) },
-            confirmButton = { TextButton(onClick = { removing = null; ignore(item) }) { Text(stringResource(R.string.review_discard)) } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
+            confirmButton = { MainButton(onClick = { removing = null; ignore(item) }) { Text(stringResource(R.string.review_discard)) } },
+            dismissButton = { QuietButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

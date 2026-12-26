@@ -209,6 +209,15 @@ ${linkWatch(refreshSeconds)}${MenuFind.of(body)}$FIELD_NAMES
             if (end < 0) break
             var tag = end + NAME_END.length
             while (tag < body.length && body[tag].isWhitespace()) tag++
+            // An explanation may stand between the name and its field ("Add a playlist file", what it takes, the field).
+            var after = tag
+            while (EXPLAINED.any { body.startsWith(it, after) }) {
+                val over = body.indexOf("</p>", after).takeIf { it > 0 } ?: break
+                if (body.substring(after, over).let { part -> OTHERS.any { it in part } }) break
+                after = over + 4
+                while (after < body.length && body[after].isWhitespace()) after++
+            }
+            if (after != tag && !CHOICE.containsMatchIn(body.substring(after, body.indexOf('>', after).takeIf { it > 0 } ?: body.length))) tag = after
             val field = FIELDS.firstOrNull { body.startsWith(it, tag) }
             if (field != null) {
                 val id = Regex("""\sid="([^"]+)"""").find(body.substring(tag, body.indexOf('>', tag).takeIf { it > 0 } ?: body.length))?.groupValues?.get(1)
@@ -224,6 +233,10 @@ ${linkWatch(refreshSeconds)}${MenuFind.of(body)}$FIELD_NAMES
     private const val NAME = "<label>"
     private const val NAME_END = "</label>"
     private val FIELDS = listOf("<input ", "<select ", "<textarea ")
+    private val EXPLAINED = listOf("<p>", "<p ")
+    /** What makes a paragraph more than an explanation. */
+    private val OTHERS = FIELDS + listOf("<label", "<button", "<form")
+    private val CHOICE = Regex("""type="(?:hidden|radio|checkbox|submit|button)"""")
 
     /**
      * The page keeps an eye on the server it came from: when the browser can no longer reach it (the

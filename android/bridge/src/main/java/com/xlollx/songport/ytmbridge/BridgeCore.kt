@@ -62,7 +62,7 @@ object BridgeCore {
         if (method.endsWith(".reset")) return runCatching { reset(ctx, method, arg, extras, slot) }.getOrElse { err(it.message ?: it.javaClass.simpleName) }
         // A read of a listing begins: the one kept for it goes first when it is asked for fresh (the poster
         // made again from scratch), and when it is not of a moment ago ([ListCache.startRead]).
-        if (arg != null && (extras?.getInt("offset") ?: 0) == 0) listings(method)?.let { if (extras?.getBoolean("fresh") == true) it.invalidate(ck(slot, arg)) else it.startRead(ck(slot, arg)) }
+        if (arg != null && (extras?.getInt("offset") ?: 0) == 0) listings(method)?.let { if (extras?.getBoolean("fresh") == true) it.invalidate(ck(slot, arg)) else if (knowsListings(ctx)) it.startRead(ck(slot, arg)) }
         return try {
             val client = YtmClient(ctx, slot)
             val ytm = Session.forSlot(slot)
@@ -758,6 +758,21 @@ object BridgeCore {
     private fun invalidateSpotify(id: String, slot: String) { spotifyCache.invalidate(ck(slot, id)) }
 
     private const val LIKED = "__liked__"
+
+    /**
+     * Whether the Trackhop that calls looks at `listing` ([withListing]), as every one from 2.5.0 does. For an
+     * older one a listing serves whole, for its two minutes, as before 1.15.7: fetched again under a read
+     * still paging, it would give that read pages of two fetches. Built in, Trackhop is this very app; one
+     * whose version cannot be read is taken for a current one.
+     */
+    private fun knowsListings(ctx: Context): Boolean = ctx.packageName == TRACKHOP || runCatching {
+        @Suppress("DEPRECATION")
+        ctx.packageManager.getPackageInfo(TRACKHOP, 0).versionCode >= LISTINGS_SINCE
+    }.getOrDefault(true)
+
+    private const val TRACKHOP = "com.xlollx.songport"
+    /** Trackhop 2.5.0. */
+    private const val LISTINGS_SINCE = 209
 
     /** The listings kept by [method]'s connector, when it is a `tracks` read; null for any other method. */
     private fun listings(method: String): ListCache<*>? = when (method) {
