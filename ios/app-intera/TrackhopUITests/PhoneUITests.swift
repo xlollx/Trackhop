@@ -138,6 +138,12 @@ final class PhoneUITests: XCTestCase {
         XCTAssertGreaterThan(number(strip.label), back, "it does not go on by itself")
         XCTAssertLessThan(last, 45, "it was not stopped")
         shot("12-goes-on")
+        // To its end, now that the server is quick again: the next tests find it finished.
+        Self.server?.wait = 0
+        let end = Date()
+        while strip.exists, Date().timeIntervalSince(end) < 150 { sleep(3) }
+        print("PHONE: \(strip.exists ? "not at its end" : "at its end") after \(Int(Date().timeIntervalSince(end))) seconds more")
+        shot("12-the-end")
     }
 
     /// The five places of the bar and a form, in the light theme and in the dark one: for who looks at them, beside Android's.
@@ -145,7 +151,8 @@ final class PhoneUITests: XCTestCase {
         for (theme, name) in [("Light", "20-light"), ("Dark", "30-dark")] {
             place("Settings")
             tap(words(theme, whole: true), theme)
-            save(under: words(theme, whole: true))
+            // The page's new colours are the answer.
+            save(under: words(theme, whole: true), says: nil)
             for (n, at) in ["Syncs", "Services", "Discover", "Tools", "Settings"].enumerated() {
                 place(at)
                 sleep(2)
@@ -193,9 +200,9 @@ final class PhoneUITests: XCTestCase {
         link("File playlists", part: true)
         // iOS 15 calls a field by its example, not by its label.
         let title = web.textFields.matching(NSPredicate(format: "label == 'Name' OR placeholderValue == 'From the radio'")).firstMatch
-        tap(title, "the list's name"); title.typeText(name); closeKeyboard()
+        tap(title, "the list's name"); write(name, in: title); closeKeyboard()
         let text = web.textViews.matching(NSPredicate(format: "label BEGINSWITH 'One song per line' OR placeholderValue BEGINSWITH 'Moderat'")).firstMatch
-        tap(text, "the songs"); text.typeText(songs.joined(separator: "\n")); closeKeyboard()
+        tap(text, "the songs"); write(songs.joined(separator: "\n"), in: text); closeKeyboard()
         press("Save as a File playlist")
         XCTAssert(words("Saved \(name)").waitForExistence(timeout: 30), "the list was not saved")
     }
@@ -239,11 +246,11 @@ final class PhoneUITests: XCTestCase {
     }
     private func middle(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1) }
     /// Every form of the settings has its own "Save": the first one under [e] is its.
-    private func save(under e: XCUIElement) {
+    private func save(under e: XCUIElement, says: String? = "Saved.") {
         let save = web.buttons.matching(identifier: "Save").allElementsBoundByIndex.filter { $0.frame.minY > e.frame.minY }.min { $0.frame.minY < $1.frame.minY }
         XCTAssertNotNil(save, "no button under it")
         tap(save!, "Save")
-        XCTAssert(words("Saved.").waitForExistence(timeout: 20))
+        if let says { XCTAssert(words(says).waitForExistence(timeout: 20)) } else { sleep(3) }
     }
     private func link(_ name: String, part: Bool = false) { tap(web.links.matching(NSPredicate(format: part ? "label CONTAINS %@" : "label == %@", name)).firstMatch, name) }
     private func press(_ name: String) {
@@ -254,8 +261,20 @@ final class PhoneUITests: XCTestCase {
     private func type(_ what: String, field n: Int, secret: Bool = false) {
         let it = (secret ? web.secureTextFields : web.textFields).element(boundBy: n)
         tap(it, "the field \(n)")
-        it.typeText(what)
+        write(what, in: it)
         closeKeyboard()
+    }
+    /// The first keyboard of a slow machine can take twenty seconds to come: what is typed before goes nowhere.
+    private func write(_ what: String, in e: XCUIElement) {
+        for _ in 0..<3 {
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 30)
+            e.typeText(what)
+            sleep(1)
+            let there = e.value as? String ?? ""
+            if !there.isEmpty && there != e.placeholderValue { return }
+            e.tap()
+        }
+        XCTFail("nothing can be typed")
     }
     /// On a real phone it stays, over the next field and the button; and while a cursor blinks in a page, iOS 18 makes each step wait a minute.
     private func closeKeyboard() {
