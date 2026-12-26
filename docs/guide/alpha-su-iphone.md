@@ -58,6 +58,9 @@ SideStore ha bisogno di una piccola app VPN per parlare con il tuo stesso iPhone
 
 - **L'avevi già**: scaricala di nuovo dai tuoi acquisti nell'App Store.
 - **Non l'hai mai avuta**: usa l'app gratuita **WireGuard** dell'App Store, preparata come al passo 4 *(da confermare)*.
+- **Oppure senza VPN**: [AltStore Classic](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows), da cui è
+  nato SideStore, installa le app allo stesso modo con un programma sul computer, AltServer. Per il rinnovo serve quel computer
+  acceso, con AltServer aperto, sulla stessa rete Wi-Fi *(da confermare: con Trackhop non l'abbiamo provato)*.
 
 ## Installa SideStore
 

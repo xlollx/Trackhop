@@ -57,6 +57,9 @@ but Apple has removed it from the App Store.
 
 - **You had it before**: download it again from your purchases in the App Store.
 - **You never had it**: use the free **WireGuard** app from the App Store, set up as in step 4 *(to be confirmed)*.
+- **Or without any VPN**: [AltStore Classic](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows), from
+  which SideStore was born, installs apps the same way with a program on your computer, AltServer. The renewal then needs that
+  computer on, with AltServer open, on the same Wi-Fi *(to be confirmed: we have not tried Trackhop with it)*.
 
 ## Install SideStore
 
