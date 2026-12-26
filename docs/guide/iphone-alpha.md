@@ -14,7 +14,7 @@ Use test playlists, not the ones you care about.
 
 ## What works, and what does not
 
-It is the same Trackhop as on Docker and Desktop, running on the iPhone itself. Nothing of yours goes through a server of
+It is Trackhop as on Android: the same five places at the bottom, the same tools, running on the iPhone itself. Nothing of yours goes through a server of
 ours.
 
 Works in our tests, on a simulated iPhone:
@@ -113,10 +113,10 @@ SideStore shows an **update** next to Trackhop when there is one. Do not delete 
 [issue](https://github.com/xlollx/Trackhop/issues/new/choose), in English or Italian. Write:
 
 - the iPhone model and the iOS version;
-- Trackhop's version, at the bottom of every page, and SideStore's;
+- Trackhop's version, at the bottom of **Settings**, and SideStore's;
 - which music services or server you use (for example Navidrome 0.58), and whether the iPhone was at home or away;
 - what you did, what you expected and what you saw. A picture helps;
-- the log: **Log** in Trackhop's menu, then **Report an issue on GitHub**, which fills it in for you.
+- the log: **Settings › Log**, then **Report an issue on GitHub**, which fills it in for you.
 
 **Never send passwords, your server's address or your Apple Account.** The log can hold the address of your server, your user
 name and the names of songs and playlists. Issues are public: read the log, and look at the picture, and take out what is
