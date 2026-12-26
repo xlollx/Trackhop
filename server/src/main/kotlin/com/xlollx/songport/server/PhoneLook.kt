@@ -219,7 +219,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ body.in .head{gap:4px;min-height:64px;margin:0 -16px 16px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 4px;background:var(--top-tex);color:var(--top-ink)}
 §§ body.in .head h1{font-size:22px;line-height:1.27;font-weight:700;letter-spacing:-.25px}
 §§ .back.ph~.back:not(.ph){display:none}
-§§ .back{flex:none;display:block;position:relative;width:48px;height:48px;margin:0;padding:0;overflow:hidden;white-space:nowrap;text-indent:60px;background:none;box-shadow:none;border-radius:50%;color:inherit}
+§§ .back{flex:none;display:block;position:relative;width:48px;height:48px;margin:0;padding:0;overflow:hidden;white-space:nowrap;line-height:48px;text-align:center;font-size:14px;-webkit-text-fill-color:transparent;background:none;box-shadow:none;border-radius:50%;color:inherit}
 §§ .back:hover{background:none;color:inherit}
 §§ .back::before{content:"";position:absolute;left:12px;top:12px;width:24px;height:24px;background:currentColor;-webkit-mask:$ARROW center/24px no-repeat;mask:$ARROW center/24px no-repeat}
 §§ .back::after{display:none}

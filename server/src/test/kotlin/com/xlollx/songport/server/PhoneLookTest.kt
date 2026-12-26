@@ -146,7 +146,8 @@ class PhoneLookTest {
 if(document.documentElement.scrollWidth>W)out.push('scrolls sideways: '+document.documentElement.scrollWidth);
 if(bar){const r=t.getBoundingClientRect();if(!r.height||r.left<0||r.right>W||r.bottom>H||(${side}?r.width>100:r.top<H-120))out.push('the bar is not in its place: '+[r.left,r.top,r.right,r.bottom]);
  for(const a of t.querySelectorAll('a')){const b=a.getBoundingClientRect();if(b.width<36||b.height<44)out.push('small in the bar: '+a.textContent+' '+b.width+'x'+b.height)}}
-if(!tab){const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length)}
+if(!tab){const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length);
+else{const r=document.createRange();r.selectNodeContents(b[0]);if(r.getBoundingClientRect().left>=b[0].getBoundingClientRect().right)out.push('a screen reader says Back beside its arrow')}}
 if(document.querySelector('.top').getBoundingClientRect().height)out.push('the wide header shows');
 scrollTo(0,document.documentElement.scrollHeight);const over=bar?t:null;
 if(over&&!$side){const top=over.getBoundingClientRect().top;for(const e of document.querySelectorAll('main button,main a.button:not(.fab),main input:not([type=hidden]),main select')){if(e.closest('details:not([open])')||e.matches('.sr'))continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>top)out.push('under the bar at the end: '+(e.textContent||e.name))}}
