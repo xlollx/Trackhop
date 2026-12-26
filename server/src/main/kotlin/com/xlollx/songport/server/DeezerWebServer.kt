@@ -59,7 +59,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
     /** Checked before saving: the gateway must name a signed-in user. */
     override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = pastedCookies(pasted, DOMAINS, "arl") ?: throw ProviderException(
-            "These cookies hold no signed-in Deezer session (no arl cookie). Copy them from a browser where you are signed in to deezer.com.",
+            tx("web_these_cookies_hold_no_signed_in_2"),
         )
         val probe = Tokens(accessToken = cookies, extra = browser?.extra().orEmpty())
         val kv = cache(ctx)
@@ -85,7 +85,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
                 forget(ctx, kv)
                 throw when {
                     e.message == DeezerWebClient.EXPIRED -> ProviderException(
-                        "These Deezer cookies are signed out (the gateway answers as a visitor). Copy fresh ones from a browser where you are signed in to deezer.com.", e,
+                        tx("web_these_deezer_cookies_are_signed_out"), e,
                     )
                     e is BridgeException -> ProviderException("$displayName: ${e.message}", e)
                     else -> e
@@ -111,7 +111,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
         val list = profiles(ctx)
         val wanted = profileId.trim()
         val p = list.firstOrNull { it.id == wanted } ?: list.firstOrNull { it.name.equals(wanted, ignoreCase = true) }
-            ?: throw ProviderException(if (list.isEmpty()) "$displayName: this is not a Deezer Family account" else "$displayName: no profile \"$wanted\" (${list.joinToString { it.name }})")
+            ?: throw ProviderException(if (list.isEmpty()) tx("web_this_is_not_a_deezer_family", displayName) else "$displayName: no profile \"$wanted\" (${list.joinToString { it.name }})")
         val user = io(ctx) { c -> c.setProfile(p.id) }
         ctx.tokens.set(id, t.copy(userId = user.id, userName = user.name ?: p.name))
         return p.copy(selected = true)

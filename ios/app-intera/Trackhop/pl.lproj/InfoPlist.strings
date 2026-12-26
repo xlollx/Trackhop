@@ -1,0 +1,4 @@
+"NSFaceIDUsageDescription" = "Aby otworzyć Trackhopa, gdy włączysz to w jego ustawieniach.";
+"NSCameraUsageDescription" = "Tylko gdy wybierzesz zrobienie zdjęcia na okładkę playlisty.";
+"NSMicrophoneUsageDescription" = "iOS pyta o to, gdy wybierzesz nagranie wideo. Trackhop nie potrzebuje dźwięku.";
+"NSLocalNetworkUsageDescription" = "Trackhop łączy się z dodanym serwerem muzyki, gdy jest on w sieci domowej.";

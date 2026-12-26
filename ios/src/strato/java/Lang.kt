@@ -72,7 +72,9 @@ class Thread(val body: () -> Unit, val name: String) {
 @kotlin.native.concurrent.ThreadLocal private var toldToStop = false
 @kotlin.native.concurrent.ThreadLocal private val ofThisThread = HashMap<Any, Any?>()
 class ThreadLocal<T> {
-    @Suppress("UNCHECKED_CAST") fun get(): T? = ofThisThread[this] as T?
+    /** What a thread that was told nothing gets: on a phone there is one person, whose language every thread speaks. */
+    @kotlin.concurrent.Volatile var elsewhere: () -> T? = { null }
+    @Suppress("UNCHECKED_CAST") fun get(): T? = ofThisThread[this] as T? ?: elsewhere()
     fun set(v: T?) { if (v == null) ofThisThread.remove(this) else ofThisThread[this] = v }
     fun remove() { ofThisThread.remove(this) }
 }
@@ -216,6 +218,6 @@ object Scripts {
 
 /** All that is asked of it here: a file packed with the app, by its name. */
 object ClassLoader {
-    /** The app's own files, and those of a second module under the same name ("more/", ios/pagine/build.gradle.kts). */
-    fun getResources(path: String): List<java.net.URL> = listOf(path, "more/$path").mapNotNull { p -> com.xlollx.songport.ios.resource(p)?.takeIf { it.isFile }?.let { java.net.URL(it) } }
+    /** The app's own files, and those of a second module under the same name, and the app's texts ("more/", "phone/", ios/pagine/build.gradle.kts). */
+    fun getResources(path: String): List<java.net.URL> = listOf(path, "more/$path", "phone/$path").mapNotNull { p -> com.xlollx.songport.ios.resource(p)?.takeIf { it.isFile }?.let { java.net.URL(it) } }
 }

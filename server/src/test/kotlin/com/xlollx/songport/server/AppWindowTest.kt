@@ -76,7 +76,24 @@ class AppWindowTest {
         assertTrue(web.timingFields(null).contains("only while Trackhop is open"))
         Auth.appRedirect = null
         assertTrue(web.timingFields(null).contains("""<option value="1440" selected>"""))
-        assertTrue(web.timingFields(null).contains("The server's time: "))
+        assertTrue(web.timingFields(null).let { "Trackhop is open" !in it && "time: " in it })
+    }
+
+    /** Every sentence of the app in each of the 12 languages, with the same places to fill; and none of them on a computer. */
+    @Test fun theAppSpeaksTheTwelveLanguages() {
+        fun texts(tag: String) = Strings.load(tag)
+        val names = java.io.File("src/phone/connector-texts/values/strings.xml").readText().let { t -> Regex("name=\"(ios_[^\"]+)\"").findAll(t).map { it.groupValues[1] }.toList() }
+        assertTrue(names.size > 50 && names.toSet().size == names.size)
+        fun places(s: String) = Regex("%[0-9][$]s").findAll(s).map { it.value }.toSet()
+        for (tag in Language.ALL.drop(1)) {
+            val folder = java.io.File("src/phone/connector-texts/values-" + tag.replace("-", "-r") + "/strings.xml").inputStream().use(Strings::parse)
+            for (n in names) assertTrue("$tag $n", folder.has(n) && places(folder.text(n)) == places(Strings.english.text(n)))
+        }
+        env.keyValues("ui")["language"] = "it"
+        val cookie = window()
+        assertTrue(get("/settings", cookie).body().let { "Questo iPhone" in it && "Tieni lo schermo acceso" in it && "questo computer" !in it })
+        Auth.appRedirect = null
+        assertTrue(get("/settings", cookie).body().let { "Questo iPhone" !in it && "questo computer" in it })
     }
 
     @Test fun whatOnlyAnotherDeviceCouldUseIsNotOffered() {

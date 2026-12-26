@@ -24,9 +24,9 @@ final class SiteSignIn: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         web.accessibilityIdentifier = "site"
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Cancel", primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: say("cancel"), primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
         // In words: iOS 26 draws its own "Done" as a tick, and the page before says to press Done.
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Done", primaryAction: UIAction { [weak self] _ in self?.take() })
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: say("ios_press_done"), primaryAction: UIAction { [weak self] _ in self?.take() })
         web.load(URLRequest(url: at))
     }
 

@@ -88,9 +88,10 @@ final class Home: NSObject, ObservableObject {
         let pretend = pretend
         DispatchQueue.global(qos: .userInitiated).async {
             let support = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]
+            PhoneServer.companion.speak(languages: Locale.preferredLanguages)
             if let pretend { PhoneServer.companion.pretend(at: pretend) }
             do {
-                let s = try PhoneServer.companion.start(folder: support + "/Trackhop", language: Locale.preferredLanguages.first ?? "en",
+                let s = try PhoneServer.companion.start(folder: support + "/Trackhop", languages: Locale.preferredLanguages,
                                                               store: Bundle.main.object(forInfoDictionaryKey: "TrackhopEdition") as? String == "store")
                 DispatchQueue.main.async { self.server = s; self.lock.arrived(on: s.locked, first: true); self.enter() }
             } catch {
@@ -325,7 +326,7 @@ extension Home: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     private func ask(_ m: String, cancel: Bool, then: @escaping (Bool) -> Void) {
         guard let top else { return then(false) }
         let a = UIAlertController(title: nil, message: m, preferredStyle: .alert)
-        if cancel { a.addAction(UIAlertAction(title: NSLocalizedString("Cancel", bundle: Bundle(for: UIApplication.self), comment: ""), style: .cancel) { _ in then(false) }) }
+        if cancel { a.addAction(UIAlertAction(title: say("cancel"), style: .cancel) { _ in then(false) }) }
         a.addAction(UIAlertAction(title: "OK", style: .default) { _ in then(true) })
         top.present(a, animated: true)
     }

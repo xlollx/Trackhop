@@ -1,0 +1,4 @@
+"NSFaceIDUsageDescription" = "当你在设置中启用后，用于打开 Trackhop。";
+"NSCameraUsageDescription" = "仅在你选择拍照作为歌单封面时使用。";
+"NSMicrophoneUsageDescription" = "选择录制视频时 iOS 会询问。Trackhop 不需要声音。";
+"NSLocalNetworkUsageDescription" = "当你添加的音乐服务器位于家庭网络时，Trackhop 会与它通信。";

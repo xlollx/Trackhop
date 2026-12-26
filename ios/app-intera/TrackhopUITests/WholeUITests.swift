@@ -79,8 +79,11 @@ final class WholeUITests: XCTestCase {
     func test4InItalianAndDark() {
         app.terminate()
         open(language: "it")
-        place("Syncs")
+        place("Sync")
         shot("12-italian")
+        place("Opzioni")
+        XCTAssert(text("Questo iPhone").waitForExistence(timeout: 20), "the phone is Italian, its settings are not")
+        shot("12b-italian-settings")
     }
 
     /// The door closed by iOS while the app sleeps is open again when it comes back.
@@ -334,14 +337,14 @@ final class WholeUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "it" ? "it_IT" : "en_US"] + more
         app.launch()
         // A page behind one of the five places may have no bar: the app opens where it was.
-        let there = web.links.matching(NSPredicate(format: "label IN {'Settings', '‹ Back'}")).firstMatch
+        let there = web.links.matching(NSPredicate(format: "label IN {'Settings', 'Opzioni', '‹ Back', '‹ Indietro'}")).firstMatch
         XCTAssert(there.waitForExistence(timeout: 60), "the pages did not open")
         sleep(2) // Known to iOS before it is drawn: a picture taken at once is white.
     }
     private func text(_ part: String) -> XCUIElement { web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
     /// One of the five places of the bar at the bottom; a page without the bar is left by its arrow, as a person would.
     private func place(_ name: String) {
-        for _ in 0..<5 where !web.links[name].firstMatch.waitForExistence(timeout: 3) { let back = web.links["‹ Back"].firstMatch; if back.exists { middle(back) } }
+        for _ in 0..<5 where !web.links[name].firstMatch.waitForExistence(timeout: 3) { let back = web.links.matching(NSPredicate(format: "label IN {'‹ Back', '‹ Indietro'}")).firstMatch; if back.exists { middle(back) } }
         let there = web.links[name].firstMatch
         XCTAssert(there.exists, "no \(name) in the bar")
         // It floats over the page: always in reach, whatever iOS says of what is under it. Each place has its name as its title.

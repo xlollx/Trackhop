@@ -176,8 +176,7 @@ private fun Web.choosePage(d: DiyDraft): String {
 internal fun Web.foundSoFar(d: DiyDraft): String {
     // The other reasons say no more than the trouble itself.
     val why = d.reason?.takeIf { it in setOf(NotFound.PAGES, NotFound.IN_PAGE, NotFound.TOO_BIG, NotFound.CODES_ONLY, NotFound.NO_CODES) }?.words
-    val seen = "I looked at ${d.calls} ${if (d.calls == 1) "request" else "requests"} of the site" +
-        (d.playlistsFound?.let { " and found " + diyCount("diy_n_playlists", it, it) } ?: "") + "."
+    val seen = d.playlistsFound?.let { tp("web_diy_looked_found", d.calls, d.calls, diyCount("diy_n_playlists", it, it)) } ?: tp("web_diy_looked", d.calls, d.calls)
     return listOfNotNull(why, seen, diyText("diy_server_nothing_saved")).joinToString(" ")
 }
 

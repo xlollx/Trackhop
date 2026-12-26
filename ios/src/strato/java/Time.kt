@@ -15,6 +15,7 @@ interface TemporalAccessor
 enum class DayOfWeek { MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY;
     val value: Int get() = ordinal + 1
     fun getDisplayName(s: java.time.format.TextStyle, l: java.util.Locale): String = com.xlollx.songport.ios.Dates.dayName(ordinal, s == java.time.format.TextStyle.SHORT, l.toLanguageTag())
+    companion object { fun of(n: Int): DayOfWeek = entries[n - 1] }
 }
 
 class Instant private constructor(private val t: kotlin.time.Instant) : Comparable<Instant>, TemporalAccessor {

@@ -5691,4 +5691,22 @@
     <string name="connect_optional_token">À l\'écran suivant, tu donnes ton nom d\'utilisateur %1$s. Le jeton utilisateur est facultatif, pour écrire tes playlists et tes titres aimés : il reste chiffré sur ce téléphone.</string>
     <string name="connect_catalogue">Ni compte ni mot de passe : Trackhop lit le catalogue public de %1$s avec la clé que tu as configurée, et n\'écrit rien.</string>
     <string name="connect_key_stays">Tu peux arrêter à tout moment avec Déconnecter. La clé que tu as configurée reste sur ce téléphone jusqu\'à ce que tu la supprimes.</string>
+    <string name="why_reason_version_named">autre version : %1$s</string>
+    <string name="why_reason_plain_song">pas la version que tu as : %1$s</string>
+    <string name="why_reason_artist_named">autre artiste : %1$s</string>
+    <string name="why_reason_other_piece">un nombre dans un seul des titres : %1$s</string>
+    <string name="why_reason_more_words">des mots dans un seul des titres : %1$s</string>
+    <string name="why_reason_one_word">un mot du titre est différent : %1$s</string>
+    <string name="why_reason_held_for">déjà dans cette playlist pour : %1$s</string>
+    <string name="why_reason_held">déjà dans cette playlist pour un autre titre</string>
+    <string name="why_reason_length_forgiven">titre, artiste et album concordent</string>
+    <string name="why_reason_artist_forgiven">titre, album et durée concordent</string>
+    <string name="search_closest">Résultats les plus proches</string>
+    <string name="match_view_lengths">%1$s ici, %2$s là-bas</string>
+    <string name="review_two_songs">Deux titres différents</string>
+    <string name="review_two_songs_body">Séparés, chaque titre est cherché à part. Les copies exactes ne gardent que ce que leur source contient : « %1$s » ou « %2$s » peut alors quitter la playlist de %3$s.</string>
+    <string name="review_maybe_title">Peut-être une autre version : %1$d</string>
+    <string name="review_maybe_body">Ces titres se ressemblent et sont peut-être une autre version, un autre morceau ou d\'un autre artiste. Ils restent tels quels jusqu\'à ta décision. Tout garder : chaque paire est un seul titre.</string>
+    <string name="review_keep_all">Tout garder</string>
+    <string name="review_look_each">Un par un</string>
 </resources>

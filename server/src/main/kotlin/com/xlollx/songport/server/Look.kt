@@ -16,7 +16,7 @@ internal object Look {
     const val DEFAULT = "vinyl"
     /** The old default style's key: still taken, as Vinyl, from older clients and scripts. */
     const val OLD_DEFAULT = "default"
-    val STYLES = listOf(DEFAULT to "Vinyl (default)", "classic" to "Classic", "satin" to "Satin aluminium", "walnut" to "Walnut")
+    val STYLES get() = listOf(DEFAULT to tx("web_vinyl_default"), "classic" to tx("card_layout_classic"), "satin" to tx("settings_theme_style_satin"), "walnut" to tx("settings_theme_style_walnut"))
 
     /** The attributes of a page drawn before anyone's look is known (sign-in, invitations): the default style's. */
     const val DEFAULT_ATTRS = " data-style=\"$DEFAULT\""

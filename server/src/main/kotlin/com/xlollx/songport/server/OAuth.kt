@@ -78,9 +78,9 @@ internal class OAuth(
         if (u.isEmpty()) { kv["publicUrl"] = ""; return null }
         val uri = runCatching { URI(u) }.getOrNull()
         if (uri == null || uri.scheme?.lowercase() != "https" || uri.host.isNullOrBlank() || uri.rawQuery != null || uri.rawFragment != null || uri.rawUserInfo != null) {
-            return "The public address starts with https:// and is only the address, such as https://trackhop.example.org."
+            return tx("web_the_public_address_starts_with")
         }
-        if (!uri.rawPath.isNullOrEmpty() && uri.rawPath != "/") return "Use the address alone, without a path: Trackhop Desktop answers at the root of it."
+        if (!uri.rawPath.isNullOrEmpty() && uri.rawPath != "/") return tx("web_use_the_address_alone_without_a")
         kv["publicUrl"] = "https://" + uri.rawAuthority.lowercase()
         return null
     }
@@ -99,10 +99,10 @@ internal class OAuth(
         val b = base()
         if (b.startsWith("https://")) return null
         if (loopback(runCatching { URI(b).host }.getOrNull())) {
-            return if (desktop) "Assistants in the cloud cannot reach $b: it is this computer's own address. Put an https address in front of Trackhop (a tunnel, or Tailscale) and write it below."
-            else "Assistants in the cloud cannot reach $b: it is this machine's own address. Set SONGPORT_URL to the https address assistants reach this server at, and restart it."
+            return if (desktop) tx("web_assistants_in_the_cloud_cannot", b)
+            else tx("web_assistants_in_the_cloud_cannot_2", b)
         }
-        return "This server's address, $b, is plain http: assistants in the cloud refuse it, unless one joins your own network (Tailscale). Set SONGPORT_URL to an https address (a reverse proxy, a tunnel, or tailscale serve) and restart Trackhop."
+        return tx("web_this_servers_address_is_plain_http", b)
     }
 
     /**
@@ -226,12 +226,12 @@ internal class OAuth(
     }
 
     fun check(q: Map<String, String>): Check {
-        val client = client(q["client_id"]) ?: return Check.Page("This assistant is not registered here (an unknown client_id). Remove the connector in the assistant and add it again.")
+        val client = client(q["client_id"]) ?: return Check.Page(tx("web_this_assistant_is_not_registered"))
         val asked = q["redirect_uri"]
         val redirect = when {
             asked == null && client.redirects.size == 1 -> client.redirects[0]
             asked != null && asked in client.redirects -> asked
-            else -> return Check.Page("The address to go back to (redirect_uri) is not the one this assistant registered.")
+            else -> return Check.Page(tx("web_the_address_to_go_back_to"))
         }
         val state = q["state"]
         fun back(error: String, description: String) = Check.Back(withQuery(redirect, listOfNotNull("error" to error, "error_description" to description, state?.let { "state" to it })), description)
@@ -619,7 +619,7 @@ internal class OAuth(
         /** A client's own name, as it may be shown: no control or invisible characters, not too long. */
         fun cleanName(name: String?): String {
             val n = name.orEmpty().filter { !it.isISOControl() && Character.getType(it) != Character.FORMAT.toInt() }.trim().replace(Regex("\\s+"), " ")
-            return (if (n.length > MAX_NAME) n.take(MAX_NAME - 1) + "…" else n).ifEmpty { "An unnamed assistant" }
+            return (if (n.length > MAX_NAME) n.take(MAX_NAME - 1) + "…" else n).ifEmpty { tx("web_an_unnamed_assistant") }
         }
 
         /** Where [uri] leads, for the person: its host, or "cursor://…" for [cursorLink], which is no website. */

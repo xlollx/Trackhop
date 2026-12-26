@@ -79,7 +79,7 @@ internal fun Web.inDocker(): Boolean = edition == Html.Edition.SERVER && WantedF
 internal fun Web.updateNow(): Updater.Outcome {
     if (!inDocker()) return Updater.Outcome(Updater.Kind.NOT_DOCKER, UpdaterTexts.NOT_DOCKER)
     val outcome = Updater.trigger()
-    val to = Updates.available()?.let { " to ${it.version}" }.orEmpty()
+    val to = Updates.available()?.let { " ${tx("web_to_2", it.version)}" }.orEmpty()
     env.log("updates", "update ${Updates.version}$to: asked the updater: ${outcome.kind.name.lowercase().replace('_', ' ')}")
     return outcome
 }

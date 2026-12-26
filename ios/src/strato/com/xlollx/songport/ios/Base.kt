@@ -61,7 +61,15 @@ object Formats {
         return sign + whole.reversed().chunked(3).joinToString(",").reversed() + n.removePrefix("-").removePrefix(whole)
     }
     private val SPEC = Regex("%(?:(\\d+)\\$)?([-0,+ ]*)(\\d+)?(?:\\.(\\d+))?([sdxXfc%])")
-    fun format(text: String, args: Array<out Any?>): String {
+    fun format(text: String, args: Array<out Any?>): String = format(text, args, null)
+    /** [locale]: whose separators the numbers have, as Java writes them; null for the English ones. */
+    fun format(text: String, args: Array<out Any?>, locale: java.util.Locale?): String {
+        fun own(s: String): String = when (locale?.language) {
+            "it", "de", "es", "pt", "tr" -> s.map { if (it == ',') '.' else if (it == '.') ',' else it }.joinToString("")
+            "fr" -> s.map { if (it == ',') '\u202F' else if (it == '.') ',' else it }.joinToString("")
+            "ru", "pl" -> s.map { if (it == ',') '\u00A0' else if (it == '.') ',' else it }.joinToString("")
+            else -> s
+        }
         var next = 0
         return SPEC.replace(text) { m ->
             val (at, flags, width, digits, kind) = m.destructured
@@ -77,7 +85,7 @@ object Formats {
                 }.let { if (kind == "X") it.uppercase() else it }
                 "f" -> decimals((v as Number).toDouble(), if (digits.isEmpty()) 6 else digits.toInt())
                 else -> v.toString()
-            }.let { if (',' in flags) thousands(it) else it }
+            }.let { if (',' in flags) thousands(it) else it }.let { if (kind == "d" && ',' in flags || kind == "f") own(it) else it }
             val w = if (width.isEmpty()) 0 else width.toInt()
             when {
                 '-' in flags -> s.padEnd(w)

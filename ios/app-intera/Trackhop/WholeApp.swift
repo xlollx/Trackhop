@@ -76,9 +76,9 @@ struct Waiting: View {
             look.ground.ignoresSafeArea()
             if case .failed(let why) = home.state {
                 VStack(spacing: 12) {
-                    Text("Trackhop could not start").font(.headline)
+                    Text(say("ios_failed")).font(.headline)
                     Text(why).font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
-                    Button("Try again") { home.again() }.buttonStyle(PageButton())
+                    Button(say("ios_again")) { home.again() }.buttonStyle(PageButton())
                 }.foregroundColor(look.ink).padding(32)
             } else { ProgressView() }
         }

@@ -147,12 +147,12 @@ class DesktopWindow(private val url: String) {
         val menu = Menu(Shell(display), SWT.POP_UP)
         fun entry(text: String, style: Int = SWT.PUSH, action: (MenuItem) -> Unit) =
             MenuItem(menu, style).apply { this.text = text; addListener(SWT.Selection) { action(this) } }
-        entry("Open Trackhop") { if (!show()) DesktopApp.openBrowser(LocalOwner.openUrl(url)) }
-        entry("Open in the browser") { DesktopApp.openBrowser(LocalOwner.openUrl(url)) }
-        if (Autostart.available) entry("Start with the computer", SWT.CHECK) { Autostart.set(it.selection) }.selection = Autostart.enabled()
-        if (CommandLinePath.available) entry("Use trackhop-cli in terminals", SWT.CHECK) { CommandLinePath.set(it.selection) }.selection = CommandLinePath.enabled()
+        entry(tx("web_open_trackhop")) { if (!show()) DesktopApp.openBrowser(LocalOwner.openUrl(url)) }
+        entry(tx("web_open_in_the_browser")) { DesktopApp.openBrowser(LocalOwner.openUrl(url)) }
+        if (Autostart.available) entry(tx("web_start_with_the_computer"), SWT.CHECK) { Autostart.set(it.selection) }.selection = Autostart.enabled()
+        if (CommandLinePath.available) entry(tx("web_use_trackhop_cli_in_terminals"), SWT.CHECK) { CommandLinePath.set(it.selection) }.selection = CommandLinePath.enabled()
         MenuItem(menu, SWT.SEPARATOR)
-        entry("Quit Trackhop") { quit() }
+        entry(tx("web_quit_trackhop")) { quit() }
         item.addListener(SWT.MenuDetect) { menu.isVisible = true }
         item.addListener(SWT.DefaultSelection) { if (!show()) DesktopApp.openBrowser(LocalOwner.openUrl(url)) }
         item.addListener(SWT.Selection) { if (!windows) if (!show()) DesktopApp.openBrowser(LocalOwner.openUrl(url)) }

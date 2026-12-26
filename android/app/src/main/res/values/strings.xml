@@ -5697,4 +5697,23 @@
     <string name="connect_optional_token">On the next screen you give your %1$s username. The user token is optional, to write your playlists and loved tracks: it stays encrypted on this phone.</string>
     <string name="connect_catalogue">No account and no password: Trackhop reads the public %1$s catalogue with the key you set up, and writes nothing.</string>
     <string name="connect_key_stays">You can stop at any time with Disconnect. The key you set up stays on this phone until you remove it.</string>
+    <!-- Why a result is not the song, or was taken all the same: short, beside the song in the review. %1$s: the song's own words. -->
+    <string name="why_reason_version_named">another version: %1$s</string>
+    <string name="why_reason_plain_song">not the version you have: %1$s</string>
+    <string name="why_reason_artist_named">another artist: %1$s</string>
+    <string name="why_reason_other_piece">a number in one title only: %1$s</string>
+    <string name="why_reason_more_words">words in one title only: %1$s</string>
+    <string name="why_reason_one_word">one word of the title differs: %1$s</string>
+    <string name="why_reason_held_for">already in this playlist for: %1$s</string>
+    <string name="why_reason_held">already in this playlist for another song</string>
+    <string name="why_reason_length_forgiven">title, artist and album agree</string>
+    <string name="why_reason_artist_forgiven">title, album and length agree</string>
+    <string name="search_closest">Closest results</string>
+    <string name="match_view_lengths">%1$s here, %2$s there</string>
+    <string name="review_two_songs">Two different songs</string>
+    <string name="review_two_songs_body">Told apart, each song is looked for on its own. Exact copies keep only what their source has: “%1$s” or “%2$s” may then leave the playlist of %3$s.</string>
+    <string name="review_maybe_title">Maybe another version: %1$d</string>
+    <string name="review_maybe_body">These songs read alike and may be another version, another piece, or another artist\'s. They stay as they are until you say. Keep them all: each pair is one song.</string>
+    <string name="review_keep_all">Keep them all</string>
+    <string name="review_look_each">One by one</string>
 </resources>

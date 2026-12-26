@@ -68,12 +68,12 @@ internal object ServerAlerts {
 
     /** A look now ([manual]: every artist, whatever when it was looked up last), as a task. */
     fun start(env: ServerEnv, manual: Boolean): Tasks.Task = Tasks.start(TITLE, "/tools/alerts", { env.log("alerts", it) }, env.owner, env.marks.takeIf { manual }) { t ->
-        t.progress = "Looking up the artists you follow"
+        t.progress = tx("web_looking_up_the_artists_you_follow")
         val out = check(env, manual)
         buildString {
             append("""<div class="card ${if (out.notify.isEmpty()) "" else "ok"}">""")
-            append(if (out.notify.isEmpty()) "Nothing new." else h(ArtistAlerts.summary(env, out.notify).replaceFirstChar { it.titlecase() }) + ".")
-            append(""" <span class="muted">${out.checked} looked up${if (out.remaining > 0) ", ${out.remaining} left for the next run" else ""}.</span></div>""")
+            append(if (out.notify.isEmpty()) tx("web_nothing_new") else h(ArtistAlerts.summary(env, out.notify).replaceFirstChar { it.titlecase() }) + ".")
+            append(""" <span class="muted">${th("web_looked_up", out.checked)}${if (out.remaining > 0) ", ${th("web_left_for_the_next_run", out.remaining)}" else ""}.</span></div>""")
         }
     }
 
@@ -112,7 +112,7 @@ internal object ServerAlerts {
         val lines = ArtistAlerts.group(news)
         val links = news.filter { it.url.isNotBlank() }.take(10).joinToString("") { "\n${ArtistAlerts.phrase(env, it)}: ${it.url}" }
         return Notify.Message(
-            if (lines.size == 1) "News of an artist you follow" else "News of the artists you follow",
+            if (lines.size == 1) tx("web_news_of_an_artist_you_follow") else tx("web_news_of_the_artists_you_follow"),
             ArtistAlerts.summary(env, news).replaceFirstChar { it.titlecase() } + "." + links,
         )
     }
@@ -174,24 +174,24 @@ internal fun Web.alertsPage(r: Web.Req) {
         val back = when (f["action"]) {
             "follow" -> {
                 val kinds = ArtistAlerts.Kind.entries.fold(ArtistAlerts.Kinds(false, false, false, false)) { k, kind -> k.with(kind, f[ServerAlerts.word(kind)] == "on") }
-                if (!kinds.any) "err=${q("Tick at least one thing to be told about.")}"
-                else if (ServerAlerts.follow(env, name, kinds)) "ok=${q("Following ${name.trim()}.")}"
-                else "err=${q(if (name.isBlank()) "Write an artist's name." else "${name.trim()} is followed already.")}"
+                if (!kinds.any) "err=${q(tx("web_tick_at_least_one_thing_to"))}"
+                else if (ServerAlerts.follow(env, name, kinds)) "ok=${q(tx("web_following", name.trim()))}"
+                else "err=${q(if (name.isBlank()) tx("web_write_an_artists_name") else tx("web_is_followed_already", name.trim()))}"
             }
-            "unfollow" -> if (ServerAlerts.unfollow(env, name)) "ok=${q("No longer following $name.")}" else ""
+            "unfollow" -> if (ServerAlerts.unfollow(env, name)) "ok=${q(tx("web_no_longer_following", name))}" else ""
             "mute" -> { ServerAlerts.setMuted(env, name, true); "" }
             "unmute" -> { ServerAlerts.setMuted(env, name, false); "" }
             "kinds" -> {
                 val kinds = ArtistAlerts.Kind.entries.fold(ArtistAlerts.Kinds(false, false, false, false)) { k, kind -> k.with(kind, f[ServerAlerts.word(kind)] == "on") }
-                ServerAlerts.setKinds(env, name, kinds); "ok=${q("Saved.")}"
+                ServerAlerts.setKinds(env, name, kinds); "ok=${q(tx("web_lidarr_saved"))}"
             }
             "settings" -> {
                 env.store.updateSettings { it.copy(artistAlerts = f["enabled"] == "on", artistAlertsWeekly = f["every"] == "week") }
-                "ok=${q("Saved.")}"
+                "ok=${q(tx("web_lidarr_saved"))}"
             }
-            "calendar-new" -> { ServerCalendar.rotate(env); "ok=${q("New calendar address: the old one no longer works.")}" }
+            "calendar-new" -> { ServerCalendar.rotate(env); "ok=${q(tx("web_new_calendar_address_the_old_one"))}" }
             "check" -> {
-                if (ServerAlerts.running(env)) "err=${q("A look is already under way.")}"
+                if (ServerAlerts.running(env)) "err=${q(tx("web_a_look_is_already_under_way"))}"
                 else return redirect(r.ex, "/tools/task/${q(ServerAlerts.start(env, manual = true).id)}")
             }
             else -> ""
@@ -200,49 +200,49 @@ internal fun Web.alertsPage(r: Web.Req) {
     }
     val s = env.store.data.settings
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">The artists you follow are looked up once a day (or a week): their new releases, their concerts in ${h(Locale("", ServerAlerts.country(env)).getDisplayCountry(Locale.ENGLISH))} (the country picked last in Concerts), their new merch and records. What is new is told through your notification channels that want news of your artists (the New releases event, <a href="/settings/notifications">Settings › Notifications</a>). The first look only takes note of what is there.</p>""")
-    if (ServerAlerts.channels(env).isEmpty()) body.append("""<div class="card">No notification channel takes this news yet: add one, or tick "New releases" on one, in <a href="/settings/notifications">Settings › Notifications</a>. The news is still listed here.</div>""")
+    body.append("""<p class="muted">${th("web_the_artists_you_follow_are_looked", h(Locale("", ServerAlerts.country(env)).getDisplayCountry(Language.locale)), """<a href="/settings/notifications">""")}</p>""")
+    if (ServerAlerts.channels(env).isEmpty()) body.append("""<div class="card">${th("web_no_notification_channel_takes_this", """<a href="/settings/notifications">""")}</div>""")
     fun boxes(k: ArtistAlerts.Kinds) = ArtistAlerts.Kind.entries.joinToString(" ") { kind ->
         val w = ServerAlerts.word(kind)
-        """<label class="check"><input type="checkbox" name="$w"${if (k[kind]) " checked" else ""}> ${w.replaceFirstChar { it.uppercase() }}</label>"""
+        """<label class="check"><input type="checkbox" name="$w"${if (k[kind]) " checked" else ""}> ${th("alerts_chip_$w")}</label>"""
     }
-    body.append("""<form method="post" action="/tools/alerts" class="card"><input type="hidden" name="action" value="follow"><label>Follow an artist</label><input name="artist" placeholder="Artist's name" required>
-<p>${boxes(s.artistAlertKinds)}</p><p><button>Follow</button></p></form>""")
+    body.append("""<form method="post" action="/tools/alerts" class="card"><input type="hidden" name="action" value="follow"><label>${th("web_follow_an_artist")}</label><input name="artist" placeholder="${th("web_artists_name")}" required>
+<p>${boxes(s.artistAlertKinds)}</p><p><button>${th("alerts_add")}</button></p></form>""")
     val list = ServerAlerts.followed(env)
-    if (list.isEmpty()) body.append("""<div class="card">You follow no artist yet.</div>""")
+    if (list.isEmpty()) body.append("""<div class="card">${th("web_you_follow_no_artist_yet")}</div>""")
     else {
-        body.append("""<h2>Followed (${list.size})</h2>""")
+        body.append("""<h2>${th("web_followed", list.size)}</h2>""")
         list.forEach { a ->
             val fields = mapOf("artist" to a.name)
-            body.append("""<div class="card"><h3>${h(a.name)}${if (a.muted) """ <span class="badge">muted</span>""" else ""}</h3>""")
-            body.append("""<form method="post" action="/tools/alerts" class="inline"><input type="hidden" name="action" value="kinds"><input type="hidden" name="artist" value="${h(a.name)}">${boxes(a.kinds)} <button class="secondary">Save</button></form>""")
+            body.append("""<div class="card"><h3>${h(a.name)}${if (a.muted) """ <span class="badge">${th("web_muted")}</span>""" else ""}</h3>""")
+            body.append("""<form method="post" action="/tools/alerts" class="inline"><input type="hidden" name="action" value="kinds"><input type="hidden" name="artist" value="${h(a.name)}">${boxes(a.kinds)} <button class="secondary">${th("web_lidarr_save")}</button></form>""")
             body.append("""<div class="actions">""")
-            body.append(Html.postButton("/tools/alerts", if (a.muted) "Turn alerts on" else "Mute", "secondary", fields + ("action" to if (a.muted) "unmute" else "mute")))
-            body.append(Html.postButton("/tools/alerts", "Unfollow", "secondary", fields + ("action" to "unfollow"), confirm = "Unfollow ${a.name}?"))
+            body.append(Html.postButton("/tools/alerts", if (a.muted) tx("web_turn_alerts_on") else tx("web_mute"), "secondary", fields + ("action" to if (a.muted) "unmute" else "mute")))
+            body.append(Html.postButton("/tools/alerts", tx("web_unfollow"), "secondary", fields + ("action" to "unfollow"), confirm = tx("web_unfollow_2", a.name)))
             body.append("</div></div>")
         }
-        body.append("""<div class="actions">${Html.postButton("/tools/alerts", if (ServerAlerts.running(env)) "Looking…" else "Look for news now", fields = mapOf("action" to "check"))}</div>""")
+        body.append("""<div class="actions">${Html.postButton("/tools/alerts", if (ServerAlerts.running(env)) tx("web_looking") else tx("web_look_for_news_now"), fields = mapOf("action" to "check"))}</div>""")
     }
     val latest = ArtistAlerts.latest(env)
     if (latest.isNotEmpty()) {
-        body.append("""<h2>Latest news</h2><div class="card"><ul>""")
+        body.append("""<h2>${th("web_latest_news")}</h2><div class="card"><ul>""")
         latest.forEach { n ->
             val what = h(ArtistAlerts.phrase(env, n).replaceFirstChar { it.titlecase() }) + (n.title.takeIf { it.isNotBlank() }?.let { ": " + h(it) } ?: "")
             body.append(if (n.url.isBlank()) "<li>$what</li>" else """<li><a href="${h(n.url)}" rel="noopener noreferrer" target="_blank">$what</a></li>""")
         }
         body.append("</ul></div>")
     }
-    body.append("""<form method="post" action="/tools/alerts" class="card"><input type="hidden" name="action" value="settings"><h3>When</h3>
-<label class="check"><input type="checkbox" name="enabled"${if (s.artistAlerts) " checked" else ""}> Look for news on a schedule</label>
-<label>How often</label><select name="every"><option value="day"${if (!s.artistAlertsWeekly) " selected" else ""}>Every day</option><option value="week"${if (s.artistAlertsWeekly) " selected" else ""}>Every week</option></select>
-<p><button class="secondary">Save</button></p></form>""")
+    body.append("""<form method="post" action="/tools/alerts" class="card"><input type="hidden" name="action" value="settings"><h3>${th("concerts_range")}</h3>
+<label class="check"><input type="checkbox" name="enabled"${if (s.artistAlerts) " checked" else ""}> ${th("web_look_for_news_on_a_schedule")}</label>
+<label>${th("bulk_how_often")}</label><select name="every"><option value="day"${if (!s.artistAlertsWeekly) " selected" else ""}>${th("web_stats_backup_daily")}</option><option value="week"${if (s.artistAlertsWeekly) " selected" else ""}>${th("web_stats_backup_weekly")}</option></select>
+<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
     // The calendar to subscribe to: its address holds the secret, shown to its owner only.
     val url = "${env.baseUrl.trimEnd('/')}/cal/${ServerCalendar.token(env)}.ics"
-    body.append("""<div class="card"><h3>Calendar</h3><p class="muted">Add this address to Google Calendar, Apple Calendar or Outlook ("Subscribe from URL"): the concerts of your artists and venues show up there and update by themselves, after each look.</p>
-<p><input id="cal-url" readonly value="${h(url)}" onclick="this.select()"> <button type="button" class="secondary" onclick="navigator.clipboard.writeText(document.getElementById('cal-url').value)">Copy</button></p>
-<p class="muted">The address holds a secret code: who does not have it sees nothing. "New address" makes the old one stop working.</p>
-<div class="actions">${Html.postButton("/tools/alerts", "New address", "secondary", mapOf("action" to "calendar-new"), confirm = "Make a new address? Calendars subscribed to the old one stop updating.")}</div></div>""")
-    send(r.ex, 200, page(title, body.toString()))
+    body.append("""<div class="card"><h3>${th("web_calendar")}</h3><p class="muted">${th("web_add_this_address_to_google_calendar")}</p>
+<p><input id="cal-url" readonly value="${h(url)}" onclick="this.select()"> <button type="button" class="secondary" onclick="navigator.clipboard.writeText(document.getElementById('cal-url').value)">${th("setup_copy")}</button></p>
+<p class="muted">${th("web_the_address_holds_a_secret_code")}</p>
+<div class="actions">${Html.postButton("/tools/alerts", tx("web_new_address"), "secondary", mapOf("action" to "calendar-new"), confirm = tx("web_make_a_new_address_calendars"))}</div></div>""")
+    send(r.ex, 200, page(Tasks.shown(title), body.toString()))
 }
 
 /**
@@ -278,7 +278,7 @@ internal object ServerCalendar {
     const val HEADER = "Calendar "
 
     fun ics(env: ServerEnv): String =
-        Ics.calendar(ConcertAlerts.calendar(env), "Trackhop: concerts", System.currentTimeMillis(), java.time.ZoneId.systemDefault())
+        Ics.calendar(ConcertAlerts.calendar(env), tx("web_trackhop_concerts"), System.currentTimeMillis(), java.time.ZoneId.systemDefault())
 }
 
 // ------------------------------------------------------------------ the API

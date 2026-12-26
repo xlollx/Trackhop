@@ -154,13 +154,15 @@ class MultiUser private constructor(
     // ------------------------------------------------------------------ requests
 
     private val handler = HttpHandler { ex ->
+        Texts.speaking.set(Language.visitor(admin.env, ex.requestHeaders.getFirst("Accept-Language")))
         try {
             route(ex)
         } catch (e: Throwable) {
             // An Error too (memory finished, a stack overflowed): Desktop goes on after it, so the page and the log say it.
             log("${ex.requestMethod} ${ex.requestURI.path}: ${e.javaClass.simpleName}: ${e.message}")
-            runCatching { send(ex, 500, page("Something went wrong", """<div class="card err">${h(e.message ?: e.javaClass.simpleName)}</div><p><a href="/">Back</a></p>""")) }
+            runCatching { send(ex, 500, page(tx("web_err_500_title"), """<div class="card err">${h(e.message ?: e.javaClass.simpleName)}</div><p><a href="/">${th("nav_back")}</a></p>""")) }
         } finally {
+            Texts.speaking.set(null)
             ex.close()
         }
     }
@@ -201,6 +203,8 @@ class MultiUser private constructor(
         if (path == "/login") return login(ex, method)
         if (parts.size == 2 && parts[0] == "invite") return acceptInvite(ex, method, parts[1])
         val name = signedIn(ex) ?: return askToSignIn(ex, method)
+        // The admin's own choice of a language; the others' is kept in their Trackhop, whose pages follow it.
+        if (name == adminName) Texts.speaking.set(Language.page(admin.env, ex.requestHeaders.getFirst("Accept-Language")))
         if (method == "POST" && !sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return otherOrigin(ex)
         when {
             path == "/logout" && method == "POST" -> logout(ex)
@@ -208,8 +212,8 @@ class MultiUser private constructor(
             path == "/users" && manages(name) -> usersPage(ex, method, name)
             else -> {
                 val engine = engineOf(name) ?: return send(ex, 503, page(
-                    "Your Trackhop did not start",
-                    """<div class="card err">${h(broken[name] ?: "It is starting: try again in a moment.")}</div><p class="muted">The admin finds the details in the log.</p>""",
+                    tx("web_your_trackhop_did_not_start"),
+                    """<div class="card err">${h(broken[name] ?: tx("web_it_is_starting_try_again_in"))}</div><p class="muted">${th("web_the_admin_finds_the_details_in")}</p>""",
                     Html.Account(name, manages(name)),
                 ))
                 delegate(engine, ex)
@@ -275,7 +279,7 @@ class MultiUser private constructor(
         if (name == adminName) MessageDigest.isEqual(password.toByteArray(), config.password!!.toByteArray()) else users.check(name, password)
 
     private fun askToSignIn(ex: HttpExchange, method: String) {
-        if (method != "GET") return admin.web.sendSignInEnded(ex, "Sign in first", "Your sign-in had ended, so this was not saved. Sign in, then do it again.", "/login", "Sign in")
+        if (method != "GET") return admin.web.sendSignInEnded(ex, tx("web_sign_in_first"), tx("web_your_sign_in_had_ended_so"), "/login", tx("diy_sign_in_now"))
         val wanted = subPath.strip(ex.requestURI.rawPath) + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
         redirect(ex, if (wanted == "/") "/login" else "/login?next=${enc(wanted)}")
     }
@@ -294,14 +298,14 @@ class MultiUser private constructor(
         val ip = KnownBrowser.client(ex, config.password!!, name)
         failures.waitMs(ip, name).takeIf { it > 0 }?.let { wait ->
             ex.responseHeaders.set("Retry-After", ((wait + 999) / 1000).toString())
-            return send(ex, 429, loginPage(next, "Too many wrong passwords from here: wait ${waitText(wait)} and try again."))
+            return send(ex, 429, loginPage(next, tx("web_too_many_wrong_passwords_from_here", waitText(wait))))
         }
         if (!verify(name, f["password"].orEmpty())) {
             failures.failed(ip, name, f["password"].orEmpty(), exists(name))
             // What was typed may be a password in the wrong box: only a possible user name reaches the log.
             val typed = name.take(32).takeIf { NAME.matches(it) }
             log("wrong password for ${typed?.let { "\"$it\"" } ?: "(not a user name)"} from ${ClientAddress.of(ex)}", *listOfNotNull(typed).toTypedArray())
-            return send(ex, 401, loginPage(safeNext(f["next"]), "Wrong user name or password."))
+            return send(ex, 401, loginPage(safeNext(f["next"]), tx("web_wrong_user_name_or_password")))
         }
         failures.succeeded(ip, name)
         val token = sessions.create(name, config.password!!)
@@ -323,8 +327,8 @@ class MultiUser private constructor(
     private fun acceptInvite(ex: HttpExchange, method: String, token: String) {
         val invite = invites.find(token)
         if (invite == null || users.has(invite.name)) return send(ex, 404, page(
-            "This invitation does not work",
-            """<div class="card err">The link was already used, has expired or was cancelled.</div><p class="muted">Ask whoever sent it for a new one. Already have an account? <a href="/login">Sign in</a>.</p>""",
+            tx("web_this_invitation_does_not_work"),
+            """<div class="card err">${th("web_the_link_was_already_used_has")}</div><p class="muted">${th("web_ask_whoever_sent_it_for_a", """<a href="/login">""")}</p>""",
         ))
         var error: String? = null
         if (method == "POST") {
@@ -332,9 +336,9 @@ class MultiUser private constructor(
             val f = form(String(ex.requestBody.readNBytes(MAX_FORM), StandardCharsets.UTF_8))
             val password = f["password"].orEmpty()
             when {
-                password.length < MIN_PASSWORD -> error = "Use at least $MIN_PASSWORD characters."
-                password != f["repeat"] -> error = "The two passwords are different."
-                invites.take(token) == null -> return send(ex, 404, page("This invitation does not work", """<div class="card err">The link was just used.</div><p><a href="/login">Sign in</a></p>"""))
+                password.length < MIN_PASSWORD -> error = tx("web_use_at_least_characters", MIN_PASSWORD)
+                password != f["repeat"] -> error = tx("web_the_two_passwords_are_different")
+                invites.take(token) == null -> return send(ex, 404, page(tx("web_this_invitation_does_not_work"), """<div class="card err">${th("web_the_link_was_just_used")}</div><p><a href="/login">${th("diy_sign_in_now")}</a></p>"""))
                 else -> {
                     users.add(invite.name, password, invite.permissions)
                     startEngine(invite.name)
@@ -346,26 +350,26 @@ class MultiUser private constructor(
             }
         }
         val body = """${error?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}<form method="post" class="card">
-<p>${h(invite.by)} invited you to this Trackhop: you get one of your own, with your services and syncs. Nobody else on this server sees them.</p>
-<label for="user">Your user name</label><input type="text" id="user" name="user" value="${h(invite.name)}" autocomplete="username" readonly>
-<label for="password">Choose a password</label><input type="password" id="password" name="password" autocomplete="new-password" minlength="$MIN_PASSWORD" required autofocus>
-<label for="repeat">Password again</label><input type="password" id="repeat" name="repeat" autocomplete="new-password" minlength="$MIN_PASSWORD" required>
-<p><button>Start</button></p></form>
-<p class="muted">You sign in with this name and password from now on; you can change the password under your name.</p>"""
-        send(ex, 200, Html.page("Welcome", body, admin.version, null, Html.Edition.SERVER, "invite", null, showNav = false))
+<p>${th("web_invited_you_to_this_trackhop_you", h(invite.by))}</p>
+<label for="user">${th("web_your_user_name")}</label><input type="text" id="user" name="user" value="${h(invite.name)}" autocomplete="username" readonly>
+<label for="password">${th("web_choose_a_password")}</label><input type="password" id="password" name="password" autocomplete="new-password" minlength="$MIN_PASSWORD" required autofocus>
+<label for="repeat">${th("backup_full_password_again")}</label><input type="password" id="repeat" name="repeat" autocomplete="new-password" minlength="$MIN_PASSWORD" required>
+<p><button>${th("web_start")}</button></p></form>
+<p class="muted">${th("web_you_sign_in_with_this_name")}</p>"""
+        send(ex, 200, Html.page(tx("web_welcome"), body, admin.version, null, Html.Edition.SERVER, "invite", null, showNav = false))
     }
 
     private fun cookieHeader(value: String, maxAge: Long): String =
         "$COOKIE=$value; Path=/; Max-Age=$maxAge; HttpOnly; SameSite=Lax" + if (config.baseUrl.startsWith("https://")) "; Secure" else ""
 
     private fun loginPage(next: String, error: String?): String = Html.page(
-        "Sign in",
+        tx("diy_sign_in_now"),
         """${error?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}<form method="post" action="/login" class="card">
 <input type="hidden" name="next" value="${h(next)}">
-<label for="user">User name</label><input type="text" id="user" name="user" autocomplete="username" autocapitalize="none" required autofocus>
-<label for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password" required>
-<p><button>Sign in</button></p></form>
-<p class="muted">Each person on this Trackhop has their own services and syncs. Forgot your password? Ask the admin: they set a new one on the Users page. The admin's own is <code>SONGPORT_PASSWORD</code> in the container's settings.</p>""",
+<label for="user">${th("web_user_name")}</label><input type="text" id="user" name="user" autocomplete="username" autocapitalize="none" required autofocus>
+<label for="password">${th("login_password")}</label><input type="password" id="password" name="password" autocomplete="current-password" required>
+<p><button>${th("diy_sign_in_now")}</button></p></form>
+<p class="muted">${th("web_each_person_on_this_trackhop_has")}</p>""",
         admin.version, null, Html.Edition.SERVER, "login", null, showNav = false,
     )
 
@@ -379,39 +383,39 @@ class MultiUser private constructor(
             val f = form(String(ex.requestBody.readNBytes(MAX_FORM), StandardCharsets.UTF_8))
             val fresh = f["new"].orEmpty()
             when {
-                !users.check(name, f["current"].orEmpty()) -> error = "Your current password is not that one."
-                fresh.length < MIN_PASSWORD -> error = "Use at least $MIN_PASSWORD characters."
-                fresh != f["repeat"] -> error = "The two new passwords are different."
+                !users.check(name, f["current"].orEmpty()) -> error = tx("web_your_current_password_is_not_that")
+                fresh.length < MIN_PASSWORD -> error = tx("web_use_at_least_characters", MIN_PASSWORD)
+                fresh != f["repeat"] -> error = tx("web_the_two_new_passwords_are_different")
                 else -> {
                     users.setPassword(name, fresh)
                     // Other browsers signed in as this person sign in again; this one stays.
                     sessions.removeUser(name, keep = cookie(ex, COOKIE))
                     basicCache.clear()
                     log("$name changed their password", name)
-                    message = "Password changed. Other devices signed in as you have to sign in again."
+                    message = tx("web_password_changed_other_devices")
                 }
             }
         }
         val passwordCard = if (name == adminName)
-            """<div class="card"><p>You are the admin: your password is <code>SONGPORT_PASSWORD</code> in the container's settings (the Compose file, or the container's environment in Portainer, Unraid, Synology…). To change it, or if you forgot it, read or set it there and restart the container.</p><p><a class="button secondary" href="/users">Users</a></p></div>"""
-        else """<form method="post" action="/account" class="card"><h2>Change your password</h2>
-<label for="current">Current password</label><input type="password" id="current" name="current" autocomplete="current-password" required>
-<label for="new">New password</label><input type="password" id="new" name="new" autocomplete="new-password" minlength="$MIN_PASSWORD" required>
-<label for="repeat">New password again</label><input type="password" id="repeat" name="repeat" autocomplete="new-password" minlength="$MIN_PASSWORD" required>
-<p><button>Change password</button></p></form>"""
+            """<div class="card"><p>${th("web_you_are_the_admin_your_password")}</p><p><a class="button secondary" href="/users">${th("web_users")}</a></p></div>"""
+        else """<form method="post" action="/account" class="card"><h2>${th("web_change_your_password")}</h2>
+<label for="current">${th("web_current_password")}</label><input type="password" id="current" name="current" autocomplete="current-password" required>
+<label for="new">${th("web_new_password")}</label><input type="password" id="new" name="new" autocomplete="new-password" minlength="$MIN_PASSWORD" required>
+<label for="repeat">${th("web_new_password_again")}</label><input type="password" id="repeat" name="repeat" autocomplete="new-password" minlength="$MIN_PASSWORD" required>
+<p><button>${th("web_change_password")}</button></p></form>"""
         val body = """${message?.let { """<div class="card ok">${h(it)}</div>""" } ?: ""}${error?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}
-<div class="card"><p>Signed in as <b>${h(name)}</b>.</p><p class="muted">Your services, syncs, files and backups are yours alone: the others on this server do not see them.</p>
+<div class="card"><p>${th("web_signed_in_as", h(name))}</p><p class="muted">${th("web_your_services_syncs_files_and")}</p>
 ${if (name == adminName) "" else {
             val mine = users.permissions(name)
             val (yes, no) = Permissions.ALL.partition { it.first in mine }
             fun list(ps: List<Triple<String, String, String>>) = ps.joinToString("") { "<li>${h(it.second)}</li>" }
-            (if (yes.isNotEmpty()) "<p>✓ Turned on for you:</p><ul>${list(yes)}</ul>" else "") +
-                (if (no.isNotEmpty()) "<p>✗ Not turned on for you:</p><ul>${list(no)}</ul>" else "") +
-                "<p class=\"muted\">The admin sets these on the Users page.</p>"
+            (if (yes.isNotEmpty()) "<p>✓ ${th("web_turned_on_for_you")}</p><ul>${list(yes)}</ul>" else "") +
+                (if (no.isNotEmpty()) "<p>${th("web_not_turned_on_for_you")}</p><ul>${list(no)}</ul>" else "") +
+                "<p class=\"muted\">${th("web_the_admin_sets_these_on_the")}</p>"
         }}
-${Html.postButton("/logout", "Sign out", "secondary")}</div>
+${Html.postButton("/logout", tx("web_sign_out"), "secondary")}</div>
 $passwordCard"""
-        send(ex, 200, page("Your account", body, me, "account"))
+        send(ex, 200, page(tx("web_your_account"), body, me, "account"))
     }
 
     private fun inviteLink(token: String) = "${config.baseUrl}/invite/$token"
@@ -429,49 +433,49 @@ $passwordCard"""
             val chosen = Permissions.parse(pairs.filter { it.first == "perm" }.joinToString(",") { it.second })
             when (f["action"]) {
                 "add" -> when {
-                    !NAME.matches(name) -> error = "A user name is 1 to 32 lowercase letters, digits, - or _, starting with a letter or a digit."
-                    name in RESERVED || name == adminName -> error = "\"$name\" is taken: choose another name."
-                    users.has(name) -> error = "There is already a user called $name."
+                    !NAME.matches(name) -> error = tx("web_a_user_name_is_1_to")
+                    name in RESERVED || name == adminName -> error = tx("web_is_taken_choose_another_name", name)
+                    users.has(name) -> error = tx("web_there_is_already_a_user_called", name)
                     // The page's own button says which; a script sending only a password adds as before.
                     f["how"] == "invite" || (f["how"] == null && password.isEmpty()) -> {
                         // Invited: the name is kept for them until they choose their password.
                         val token = invites.create(name, chosen, me)
-                        log("$me invited $name (${Permissions.format(chosen).ifEmpty { "no permissions" }})", me, name)
+                        log("$me invited $name (${Permissions.format(chosen).ifEmpty { tx("web_no_permissions") }})", me, name)
                         newLink = name to inviteLink(token)
                     }
-                    password.length < MIN_PASSWORD -> error = "Use at least $MIN_PASSWORD characters for the password."
+                    password.length < MIN_PASSWORD -> error = tx("web_use_at_least_characters_for_the", MIN_PASSWORD)
                     else -> {
                         users.add(name, password, chosen)
                         invites.cancel(name)
                         startEngine(name)
-                        log("$me added $name (${Permissions.format(chosen).ifEmpty { "no permissions" }})", me, name)
-                        message = "Added $name: they sign in with that name and password, and start with an empty Trackhop."
+                        log("$me added $name (${Permissions.format(chosen).ifEmpty { tx("web_no_permissions") }})", me, name)
+                        message = tx("web_added_they_sign_in_with_that", name)
                     }
                 }
                 "password" -> when {
-                    !users.has(name) -> error = "There is no user called $name."
-                    password.length < MIN_PASSWORD -> error = "Use at least $MIN_PASSWORD characters for the password."
+                    !users.has(name) -> error = tx("web_there_is_no_user_called", name)
+                    password.length < MIN_PASSWORD -> error = tx("web_use_at_least_characters_for_the", MIN_PASSWORD)
                     else -> {
                         users.setPassword(name, password)
                         sessions.removeUser(name)
                         basicCache.clear()
                         log("$me set a new password for $name", me, name)
-                        message = "New password for $name: tell them, they sign in again with it."
+                        message = tx("web_new_password_for_tell_them_they", name)
                     }
                 }
                 "permissions" -> when {
-                    !users.has(name) -> error = "There is no user called $name."
+                    !users.has(name) -> error = tx("web_there_is_no_user_called", name)
                     // Nobody takes their own co-admin away by mistake: another admin does it.
-                    name == me && Permissions.ADMIN !in chosen -> error = "You cannot take co-admin away from yourself: the admin or another co-admin can."
+                    name == me && Permissions.ADMIN !in chosen -> error = tx("web_you_cannot_take_co_admin_away")
                     else -> {
                         users.setPermissions(name, chosen)
                         restartEngine(name)
                         log("$me set $name's permissions: ${Permissions.format(chosen).ifEmpty { "none" }}", me, name)
-                        message = "Saved $name's permissions. Their Trackhop restarted with them: a sync that was running starts again at its next turn."
+                        message = tx("web_saved_s_permissions_their_trackhop", name)
                     }
                 }
                 "renew" -> when (val old = invites.pending().firstOrNull { it.name == name }) {
-                    null -> error = "There is no invitation for $name."
+                    null -> error = tx("web_there_is_no_invitation_for", name)
                     else -> {
                         newLink = name to inviteLink(invites.create(name, old.permissions, me))
                         log("$me made a new invitation link for $name", me, name)
@@ -480,11 +484,11 @@ $passwordCard"""
                 "cancel" -> {
                     invites.cancel(name)
                     log("$me cancelled the invitation for $name", me, name)
-                    message = "Cancelled the invitation for $name: the link no longer works."
+                    message = tx("web_cancelled_the_invitation_for_the", name)
                 }
                 "remove" -> when {
-                    !users.has(name) -> error = "There is no user called $name."
-                    name == me -> error = "You cannot remove yourself: the admin or another co-admin can."
+                    !users.has(name) -> error = tx("web_there_is_no_user_called", name)
+                    name == me -> error = tx("web_you_cannot_remove_yourself_the")
                     else -> {
                         stopEngine(name)
                         users.remove(name)
@@ -493,7 +497,7 @@ $passwordCard"""
                         broken.remove(name)
                         val kept = moveAway(name)
                         log("$me removed $name, data kept in ${kept?.path ?: "(nothing)"}", me, name)
-                        message = "Removed $name." + (kept?.let { " Their data is kept in ${it.path}: delete that folder when you no longer need it." } ?: "")
+                        message = tx("web_removed_6", name) + (kept?.let { " ${tx("web_their_data_is_kept_in_delete", it.path)}" } ?: "")
                     }
                 }
             }
@@ -502,35 +506,35 @@ $passwordCard"""
             """<label class="check"><input type="checkbox" name="perm" value="$k"${if (k in selected) " checked" else ""}> <span><b>${h(label)}</b><br><span class="muted">${h(help)}</span></span></label>"""
         }
         val pending = invites.pending().joinToString("") { inv ->
-            """<div class="card"><p><b>${h(inv.name)}</b> <span class="badge">invited</span> <span class="muted">by ${h(inv.by)}, link valid until ${Html.date(inv.until)}</span></p>
-<p class="row">${Html.postButton("/users", "New link", "secondary", mapOf("action" to "renew", "name" to inv.name))} ${Html.postButton("/users", "Cancel invitation", "secondary", mapOf("action" to "cancel", "name" to inv.name))}</p></div>"""
+            """<div class="card"><p><b>${h(inv.name)}</b> <span class="badge">${th("web_invited")}</span> <span class="muted">${th("web_by_link_valid_until", h(inv.by), h(Html.date(inv.until)))}</span></p>
+<p class="row">${Html.postButton("/users", tx("web_new_link"), "secondary", mapOf("action" to "renew", "name" to inv.name))} ${Html.postButton("/users", tx("web_cancel_invitation"), "secondary", mapOf("action" to "cancel", "name" to inv.name))}</p></div>"""
         }
         val rows = users.names().joinToString("") { n ->
-            val state = broken[n]?.let { """<span class="err">did not start: ${h(it)}</span>""" } ?: if (engines.containsKey(n)) "" else "starting…"
+            val state = broken[n]?.let { """<span class="err">${th("web_did_not_start", h(it))}</span>""" } ?: if (engines.containsKey(n)) "" else "starting…"
             val perms = users.permissions(n)
-            """<div class="card"><p><b>${h(n)}</b>${if (Permissions.ADMIN in perms) " <span class=\"badge\">co-admin</span>" else ""}${if (n == me) " <span class=\"badge\">you</span>" else ""} <span class="muted">since ${Html.date(users.created(n))}</span> $state</p>
-<details><summary>Permissions</summary><form method="post" action="/users"><input type="hidden" name="action" value="permissions"><input type="hidden" name="name" value="${h(n)}">${boxes(perms)}<p><button class="secondary">Save permissions</button></p></form></details>
-<details><summary>Forgot the password?</summary><form method="post" action="/users"><input type="hidden" name="action" value="password"><input type="hidden" name="name" value="${h(n)}"><label>New password for ${h(n)}</label><input type="password" name="password" autocomplete="new-password" minlength="$MIN_PASSWORD" required><p class="muted">They are signed out everywhere and sign in again with it; they can change it afterwards under their name.</p><p><button class="secondary">Set the new password</button></p></form></details>
-${if (n == me) "" else Html.postButton("/users", "Remove $n", "secondary", mapOf("action" to "remove", "name" to n), confirm = "Remove $n? Their Trackhop stops; their data is kept in a folder you can delete afterwards.")}</div>"""
-        }.ifEmpty { if (pending.isEmpty()) """<p class="muted">Nobody else yet.</p>""" else "" }
-        val linkCard = newLink?.let { (n, link) -> """<div class="card ok"><p><b>Invitation for ${h(n)}</b>: send them this link (a message, an email…). It works once, for ${Invites.DAYS} days: they open it, choose their password and are in.</p>
-<p class="row"><input type="text" id="invite-link" value="${h(link)}" readonly onfocus="this.select()"> <button type="button" class="secondary" onclick="var i=document.getElementById('invite-link');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='Copied'">Copy</button></p>
-<p class="muted">It is shown only now. Lost it? Make a new one below: the old one stops working.</p></div>""" } ?: ""
+            """<div class="card"><p><b>${h(n)}</b>${if (Permissions.ADMIN in perms) " <span class=\"badge\">${th("web_co_admin")}</span>" else ""}${if (n == me) " <span class=\"badge\">${th("web_you")}</span>" else ""} <span class="muted">${th("stats_card_since", h(Html.date(users.created(n))))}</span> $state</p>
+<details><summary>${th("web_permissions")}</summary><form method="post" action="/users"><input type="hidden" name="action" value="permissions"><input type="hidden" name="name" value="${h(n)}">${boxes(perms)}<p><button class="secondary">${th("web_save_permissions")}</button></p></form></details>
+<details><summary>${th("web_forgot_the_password")}</summary><form method="post" action="/users"><input type="hidden" name="action" value="password"><input type="hidden" name="name" value="${h(n)}"><label>${th("web_new_password_for", h(n))}</label><input type="password" name="password" autocomplete="new-password" minlength="$MIN_PASSWORD" required><p class="muted">${th("web_they_are_signed_out_everywhere_and")}</p><p><button class="secondary">${th("web_set_the_new_password")}</button></p></form></details>
+${if (n == me) "" else Html.postButton("/users", tx("tag_remove", n), "secondary", mapOf("action" to "remove", "name" to n), confirm = tx("web_remove_their_trackhop_stops_their", n))}</div>"""
+        }.ifEmpty { if (pending.isEmpty()) """<p class="muted">${th("web_nobody_else_yet")}</p>""" else "" }
+        val linkCard = newLink?.let { (n, link) -> """<div class="card ok"><p>${th("web_invitation_for_send_them_this_link", h(n), Invites.DAYS)}</p>
+<p class="row"><input type="text" id="invite-link" value="${h(link)}" readonly onfocus="this.select()"> <button type="button" class="secondary" onclick="var i=document.getElementById('invite-link');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${th("setup_copy")}</button></p>
+<p class="muted">${th("web_it_is_shown_only_now_lost")}</p></div>""" } ?: ""
         val body = """${users.trouble?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}${message?.let { """<div class="card ok">${h(it)}</div>""" } ?: ""}${error?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}$linkCard
-<p class="muted">Each person has a Trackhop of their own on this server: their own services, syncs, files, backups and log, in <code>${h(File(root, USERS_DIR).path)}/&lt;name&gt;</code>. Their scheduled syncs run whether or not they are signed in. <b>${h(adminName)}</b> keeps this server's own Trackhop and may do everything.</p>
-<form method="post" action="/users" class="card"><h2>Add someone</h2><input type="hidden" name="action" value="add">
-<label for="name">User name</label><input type="text" id="name" name="name" autocapitalize="none" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,31}" required>
-<p><b>They may use</b></p>${boxes(Permissions.DEFAULT)}
-<p><button name="how" value="invite">Create an invitation link</button></p>
-<p class="muted">They open the link, choose their own password and are in: you never need to know it.</p>
-<details><summary>Or choose their password yourself</summary>
-<label for="password">Password</label><input type="password" id="password" name="password" autocomplete="new-password" minlength="$MIN_PASSWORD">
-<p class="muted">Then tell them their name and this password.</p>
-<p><button name="how" value="password" class="secondary">Add with this password</button></p></details></form>
-<h2>People</h2>
+<p class="muted">${th("web_each_person_has_a_trackhop_of", h(File(root, USERS_DIR).path), h(adminName))}</p>
+<form method="post" action="/users" class="card"><h2>${th("web_add_someone")}</h2><input type="hidden" name="action" value="add">
+<label for="name">${th("web_user_name")}</label><input type="text" id="name" name="name" autocapitalize="none" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,31}" required>
+<p><b>${th("web_they_may_use")}</b></p>${boxes(Permissions.DEFAULT)}
+<p><button name="how" value="invite">${th("web_create_an_invitation_link")}</button></p>
+<p class="muted">${th("web_they_open_the_link_choose_their")}</p>
+<details><summary>${th("web_or_choose_their_password_yourself")}</summary>
+<label for="password">${th("login_password")}</label><input type="password" id="password" name="password" autocomplete="new-password" minlength="$MIN_PASSWORD">
+<p class="muted">${th("web_then_tell_them_their_name_and")}</p>
+<p><button name="how" value="password" class="secondary">${th("web_add_with_this_password")}</button></p></details></form>
+<h2>${th("web_people")}</h2>
 $pending$rows
-<div class="card"><p><b>The admin's password</b> is <code>SONGPORT_PASSWORD</code> in the container's settings (the Compose file, or the container's environment in Portainer, Unraid, Synology…). Forgot it? Read it there, or set a new one and restart the container: nothing else changes.</p></div>"""
-        send(ex, 200, page("Users", body, Html.Account(me, true), "users"))
+<div class="card"><p>${th("web_the_admins_password_is_songport")}</p></div>"""
+        send(ex, 200, page(tx("web_users"), body, Html.Account(me, true), "users"))
     }
 
     /** A removed person's folder, moved out of the way (`users-removed/<name>-<time>`), or null when there was none. */
@@ -599,10 +603,10 @@ $pending$rows
 
         /** "40 seconds", "3 minutes": how long a sign-in still waits. */
         internal fun waitText(ms: Long): String = when {
-            ms <= 1_000 -> "a second"
-            ms < 60_000 -> "${(ms + 999) / 1000} seconds"
-            ms <= 60_000 -> "a minute"
-            else -> "${(ms + 59_999) / 60_000} minutes"
+            ms <= 1_000 -> tx("web_a_second")
+            ms < 60_000 -> ((ms + 999) / 1000).toInt().let { tp("web_n_seconds", it, it) }
+            ms <= 60_000 -> tx("web_a_minute")
+            else -> ((ms + 59_999) / 60_000).toInt().let { tp("web_n_minutes", it, it) }
         }
         internal val NAME = Regex("[a-z0-9][a-z0-9_-]{0,31}")
         private val RESERVED = setOf(ADMIN, "root", "users", "api", "login", "logout")

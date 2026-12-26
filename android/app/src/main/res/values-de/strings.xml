@@ -5682,4 +5682,22 @@
     <string name="connect_optional_token">Im nächsten Schritt gibst du deinen %1$s-Nutzernamen an. Der Nutzer-Token ist optional, um deine Playlists und Lieblingstitel zu schreiben: Er bleibt verschlüsselt auf diesem Handy.</string>
     <string name="connect_catalogue">Kein Konto, kein Passwort: Trackhop liest den öffentlichen Katalog von %1$s mit dem Schlüssel, den du eingerichtet hast, und schreibt nichts.</string>
     <string name="connect_key_stays">Du kannst jederzeit mit Trennen aufhören. Der eingerichtete Schlüssel bleibt auf diesem Handy, bis du ihn entfernst.</string>
+    <string name="why_reason_version_named">andere Version: %1$s</string>
+    <string name="why_reason_plain_song">nicht die Version, die du hast: %1$s</string>
+    <string name="why_reason_artist_named">anderer Künstler: %1$s</string>
+    <string name="why_reason_other_piece">eine Zahl nur in einem Titel: %1$s</string>
+    <string name="why_reason_more_words">Wörter nur in einem Titel: %1$s</string>
+    <string name="why_reason_one_word">ein Wort im Titel ist anders: %1$s</string>
+    <string name="why_reason_held_for">schon in dieser Playlist für: %1$s</string>
+    <string name="why_reason_held">schon in dieser Playlist für einen anderen Song</string>
+    <string name="why_reason_length_forgiven">Titel, Künstler und Album stimmen überein</string>
+    <string name="why_reason_artist_forgiven">Titel, Album und Länge stimmen überein</string>
+    <string name="search_closest">Ähnlichste Treffer</string>
+    <string name="match_view_lengths">%1$s hier, %2$s dort</string>
+    <string name="review_two_songs">Zwei verschiedene Songs</string>
+    <string name="review_two_songs_body">Getrennt wird jeder Song für sich gesucht. Exakte Kopien behalten nur, was ihre Quelle hat: „%1$s“ oder „%2$s“ kann dann aus der Playlist von %3$s verschwinden.</string>
+    <string name="review_maybe_title">Vielleicht eine andere Version: %1$d</string>
+    <string name="review_maybe_body">Diese Songs ähneln sich und könnten eine andere Version, ein anderes Stück oder von einem anderen Künstler sein. Sie bleiben, wie sie sind, bis du entscheidest. Alle behalten: jedes Paar ist ein Song.</string>
+    <string name="review_keep_all">Alle behalten</string>
+    <string name="review_look_each">Einzeln ansehen</string>
 </resources>

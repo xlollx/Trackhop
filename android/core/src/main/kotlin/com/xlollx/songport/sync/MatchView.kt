@@ -43,6 +43,11 @@ object MatchView {
         val entry: SavedMatches.Entry,
     ) {
         val key: String get() = entry.key
+        /** The two songs' lengths where both are known and apart by more than one recording's are: said beside the match. */
+        val lengths: Pair<Long, Long>? get() {
+            val a = source.durationMs; val b = target?.durationMs ?: 0L
+            return if (state != State.MATCHED && state != State.TO_REVIEW || a <= 0 || b <= 0 || Matcher.durationFactor(a, b) >= 1.0) null else a to b
+        }
         val low: Boolean get() = state == State.TO_REVIEW || (state == State.MATCHED && how == How.FUZZY && (percent ?: 100) < Math.round(LOW_BELOW * 100).toInt())
     }
 
@@ -59,7 +64,9 @@ object MatchView {
     fun how(source: Track, target: Track, manual: Boolean, job: SyncJob): Pair<How, Int?>? {
         if (manual) return How.MANUAL to null
         if (source.title.isBlank() || target.title.isBlank()) return null
-        val s = Matcher.score(source, target, job.policy)
+        // As a run scores on this target, and as the run left it: a length it forgave, with the whole album before it, stays forgiven.
+        val policy = if (Wanted.isServer(job.target.provider)) job.policy.copy(fileNames = true) else job.policy
+        val s = Matcher.verdict(source, target, policy, listOf(target)).score
         val pct = Math.round(s.coerceIn(0.0, 1.0) * 100).toInt()
         val how = when {
             PathMatch.same(source.path, target.path) -> How.PATH

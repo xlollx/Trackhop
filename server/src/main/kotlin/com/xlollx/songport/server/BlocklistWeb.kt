@@ -27,7 +27,7 @@ private fun Web.blocklist(): List<Blocklist.Entry> = env.store.data.settings.blo
 internal fun Web.blockLines(lines: List<String>): Int {
     val now = System.currentTimeMillis()
     val typed = lines.flatMap { it.lines() }.mapNotNull { Blocklist.parse(it, now) }
-    if (typed.isEmpty()) throw IllegalArgumentException("Write an artist, or Artist - Title for one song.")
+    if (typed.isEmpty()) throw IllegalArgumentException(tx("web_write_an_artist_or_artist_title"))
     val before = blocklist().size
     env.store.updateSettings { it.copy(blocklist = Blocklist.added(it.blocklist, typed)) }
     return blocklist().size - before
@@ -77,12 +77,12 @@ internal fun Web.blocklistPage(r: Web.Req) {
                 return redirect(r.ex, back)
             }
             "remove" -> {
-                val gone = unblock(r.form["entry"].orEmpty()) ?: return redirect(r.ex, "$back?err=${q("No longer on the list.")}")
-                return redirect(r.ex, "$back?ok=${q("Taken off: $gone. Syncs add it again where the source has it.")}")
+                val gone = unblock(r.form["entry"].orEmpty()) ?: return redirect(r.ex, "$back?err=${q(tx("web_no_longer_on_the_list"))}")
+                return redirect(r.ex, "$back?ok=${q(tx("web_taken_off_syncs_add_it_again", gone))}")
             }
             else -> {
-                val n = runCatching { blockLines(listOf(r.form["lines"].orEmpty())) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
-                return redirect(r.ex, "$back?ok=${q(if (n == 0) "Already on the list." else "Added $n. Syncs no longer add ${if (n == 1) "it" else "them"}.")}")
+                val n = runCatching { blockLines(listOf(r.form["lines"].orEmpty())) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") }
+                return redirect(r.ex, "$back?ok=${q(if (n == 0) tx("web_already_on_the_list") else tp("web_added_syncs_no_longer_add_them", n, n))}")
             }
         }
     }
@@ -91,19 +91,19 @@ internal fun Web.blocklistPage(r: Web.Req) {
     val st = env.store.data.settings
     val ai = AiArtists.current
     body.append("""<div class="card" id="ai-skip"><form method="post" action="$back"><input type="hidden" name="action" value="ai">
-<input type="hidden" name="on" value="${if (st.skipAiArtists) "0" else "1"}"><h3>${h(env.text("ai_skip_title"))}: ${if (st.skipAiArtists) "on" else "off"}</h3>
+<input type="hidden" name="on" value="${if (st.skipAiArtists) "0" else "1"}"><h3>${h(env.text("ai_skip_title"))}: ${th(if (st.skipAiArtists) "web_word_on" else "web_word_off")}</h3>
 <p class="muted">${h(env.text("ai_skip_note", ai.size, ai.updated))} <a href="${AiArtists.SOURCES_URL}">${h(env.text("ai_sources"))}</a></p>
-<p><button class="secondary">${if (st.skipAiArtists) "Off" else "On"}</button></p></form>""")
+<p><button class="secondary">${if (st.skipAiArtists) th("bulk_off") else th("bulk_on")}</button></p></form>""")
     if (st.skipAiArtists) {
         body.append("""<form method="post" action="$back"><input type="hidden" name="action" value="notai"><label for="notai">${h(env.text("ai_not_ai_list"))}</label>
-<input id="notai" name="artist" placeholder="Artist"> <button class="secondary">${h(env.text("blocklist_add"))}</button></form>""")
+<input id="notai" name="artist" placeholder="${th("diy_col_artist")}"> <button class="secondary">${h(env.text("blocklist_add"))}</button></form>""")
         if (st.aiNotAi.isNotEmpty()) body.append("<ul>").also { st.aiNotAi.forEach { k -> body.append("<li>${h(k)} ").append(Html.postButton(back, env.text("remove"), "secondary", mapOf("action" to "notai-rm", "artist" to k))).append("</li>") } }.append("</ul>")
     }
     body.append("</div>")
     body.append("""<div class="card"><p class="muted">${h(env.text("blocklist_desc"))}</p>
 <form method="post" action="$back"><input type="hidden" name="action" value="add">
-<label for="lines">${h(env.text("blocklist_hint"))}</label><textarea id="lines" name="lines" rows="3" placeholder="Artist&#10;Artist - Title"></textarea>
-<p class="muted">One per line: an artist blocks all their songs (as a guest too); Artist - Title blocks one song.</p>
+<label for="lines">${h(env.text("blocklist_hint"))}</label><textarea id="lines" name="lines" rows="3" placeholder="${th("web_artist_artist_title")}"></textarea>
+<p class="muted">${th("web_one_per_line_an_artist_blocks")}</p>
 <p><button>${h(env.text("blocklist_add"))}</button></p></form></div>""")
     if (list.isEmpty()) body.append("""<div class="card">${h(env.text("blocklist_empty"))}</div>""")
     else {
@@ -178,7 +178,7 @@ internal class CliBlocklist(private val c: CliCommands) {
         fun show(r: JsonObject) {
             val entries = (r["entries"] as? JsonArray).orEmpty().map { it.jsonObject }
             if (entries.isEmpty()) out.println("Nothing blocked: trackhop blocklist add \"Artist\" (or \"Artist - Title\")")
-            entries.forEach { e -> out.println("${(e["n"] as? JsonPrimitive)?.contentOrNull}. ${(e["line"] as? JsonPrimitive)?.contentOrNull}${if ((e["kind"] as? JsonPrimitive)?.contentOrNull == "artist") "  (all their songs)" else ""}") }
+            entries.forEach { e -> out.println("${(e["n"] as? JsonPrimitive)?.contentOrNull}. ${(e["line"] as? JsonPrimitive)?.contentOrNull}${if ((e["kind"] as? JsonPrimitive)?.contentOrNull == "artist") "  ${tx("web_all_their_songs")}" else ""}") }
         }
         val r: JsonObject = when (p.firstOrNull()) {
             null, "list", "ls" -> c.api.get("blocklist").jsonObject

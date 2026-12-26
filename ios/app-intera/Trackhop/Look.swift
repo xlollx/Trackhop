@@ -1,4 +1,9 @@
 import SwiftUI
+import TrackhopPages
+
+/// A sentence of the app in the language of the pages: they are all with the pages' own (server/src/phone, 12 languages).
+func say(_ name: String, _ with: String...) -> String { PhoneServer.companion.say(name: name, with: with) }
+func said(_ n: Int) -> String { PhoneServer.companion.number(n: Int32(n)) }
 
 /// The colours and shapes of the page on the screen, for the few pieces the app draws by itself: the same names as in the pages'
 /// style sheet (server: LookCss.kt, PhoneLook.kt), which are the Android app's. Read again at each page ([Home.dress]).
@@ -56,7 +61,7 @@ struct BottomSheet<Inside: View>: View {
         GeometryReader { all in
             ZStack(alignment: .bottom) {
                 Color.black.opacity(0.5).ignoresSafeArea().onTapGesture(perform: close)
-                    .accessibilityLabel("Close").accessibilityAddTraits(.isButton).accessibilityAction { close() }
+                    .accessibilityLabel(say("ios_shut")).accessibilityAddTraits(.isButton).accessibilityAction { close() }
                 VStack(spacing: 0) {
                     Capsule().fill(look.faint).frame(width: 32, height: 4).padding(.vertical, 16).accessibilityHidden(true)
                     ScrollView {

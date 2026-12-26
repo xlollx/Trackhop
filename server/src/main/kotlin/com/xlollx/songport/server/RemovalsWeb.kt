@@ -7,7 +7,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.sync.SyncEngine
-import kotlinx.coroutines.runBlocking
 
 /**
  * Removals a run held back, under /syncs/<id>/removals: what the app's preview does with its tick.
@@ -18,27 +17,27 @@ import kotlinx.coroutines.runBlocking
  */
 internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
     val back = "/syncs/${q(job.id)}"
-    val title = "Removals held back"
+    val title = tx("web_removals_held_back_2")
     if (r.method == "POST" && r.form["follows"] == "on") {
         // One tap: this playlist renews itself, so its big removals need no confirmation any more.
         if (job.mirrorRemovals && !job.archive) env.store.upsertJob(job.copy(followsChanges = true))
-        return redirect(r.ex, "$back?ok=${q("Done: this sync now follows the source's new versions.")}")
+        return redirect(r.ex, "$back?ok=${q(tx("preview_follows_done"))}")
     }
     if (r.method == "POST") {
         val ids = r.rawForm.filter { it.first == "id" }.map { it.second }
-        if (r.form["confirm"] != "on" || ids.isEmpty()) return redirect(r.ex, "$back/removals?err=${q("Tick the box to confirm the removals.")}")
-        if (runner.isRunning(job.id)) return redirect(r.ex, "$back?err=${q("${job.name} is running: confirm when it has ended.")}")
+        if (r.form["confirm"] != "on" || ids.isEmpty()) return redirect(r.ex, "$back/removals?err=${q(tx("web_tick_the_box_to_confirm_the"))}")
+        if (runner.isRunning(job.id)) return redirect(r.ex, "$back?err=${q(tx("web_is_running_confirm_when_it_has", job.name))}")
         env.store.confirmRemovals(job.id, ids)
         runner.start(job)
-        return redirect(r.ex, "$back?ok=${q("Confirmed: this run removes them.")}")
+        return redirect(r.ex, "$back?ok=${q(tx("web_confirmed_this_run_removes_them"))}")
     }
     if (job.radio != null) return redirect(r.ex, back)
     val plan = runCatching { runBlocking { SyncEngine(env).plan(job, createTarget = false, interactive = true) } }
-        .getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(it.message ?: it.javaClass.simpleName)}</div><p><a href="$back">Back</a></p>""")) }
+        .getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(it.message ?: it.javaClass.simpleName)}</div><p><a href="$back">${th("nav_back")}</a></p>""")) }
     val body = StringBuilder(notice(r))
     val unlikes = job.target.playlistId == MusicProvider.LIKED_ID
     if (!plan.removalsNeedConfirmation || plan.toRemove.isEmpty()) {
-        body.append("""<div class="card ok">${h(job.name)}: nothing is held back now${if (plan.toRemove.isNotEmpty()) " (a run would remove ${plan.toRemove.size}, without asking)" else ""}.</div>""")
+        body.append("""<div class="card ok">${th("web_nothing_is_held_back_now", h(job.name))}${if (plan.toRemove.isNotEmpty()) " ${th("web_a_run_would_remove_without_asking", plan.toRemove.size)}" else ""}.</div>""")
         plan.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
         // "To confirm" led here, and what is its own is only out of this list for another reason: to review, or counted and not listed.
         // No run can confirm the second ([Nway.countsMore]), so the yes is given here, after what the multi sync's page says.
@@ -52,24 +51,24 @@ internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
                     Html.postButton("/multi/${q(gid)}/way", env.text("spread_confirm"), "danger", mapOf("member" to job.id, "way" to "exact", EXACT_OK to "yes")) + "</div>")
             }
         }
-        body.append("""<p><a class="button secondary" href="$back">Back</a></p>""")
+        body.append("""<p><a class="button secondary" href="$back">${th("nav_back")}</a></p>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
     val n = plan.toRemove.size
     // A source that renews itself (daylist, Blend, Discover Weekly): one tap, and these removals need no tick any more.
     if (job.mirrorRemovals && !job.archive && !job.followsChanges && job.linkedJobId == null && sourceRenews(job)) {
-        body.append("""<div class="card"><p>This playlist changes by itself (a daylist, a Blend, Discover Weekly…)? Then its big removals are not mistakes: turn it on, and next time the destination becomes the source's new version without asking.</p>""" +
-            Html.postButton("$back/removals", "This playlist changes by itself: turn it on", "secondary", fields = mapOf("follows" to "on")) + "</div>")
+        body.append("""<div class="card"><p>${th("web_this_playlist_changes_by_itself_a")}</p>""" +
+            Html.postButton("$back/removals", tx("preview_follows_offer"), "secondary", fields = mapOf("follows" to "on")) + "</div>")
     }
     body.append(
-        """<div class="card"><p>A run of <b>${h(job.name)}</b> would ${if (unlikes) "unlike" else "remove"} <b>$n</b> of the ${plan.targetCount} ${if (unlikes) "songs in Liked songs" else "tracks in the destination"}. ${if (job.unconfirmedExact) "This playlist is now an exact copy of its multi sync, and these are the songs that only it has." else "Check that the source really lists that few (${plan.sourceCount} now): a playlist the service listed only in part looks exactly like this."} Until you confirm, runs add tracks and keep these.</p>
+        """<div class="card"><p>${if (unlikes) th("web_a_run_of_would_unlike_of", h(job.name), n, plan.targetCount) else th("web_a_run_of_would_remove_of", h(job.name), n, plan.targetCount)} ${if (job.unconfirmedExact) th("web_this_playlist_is_now_an_exact") else th("web_check_that_the_source_really_lists", plan.sourceCount)} ${th("web_until_you_confirm_runs_add_tracks")}</p>
 <form method="post" action="$back/removals">""",
     )
     plan.toRemove.forEach { body.append("""<input type="hidden" name="id" value="${h(it.id)}">""") }
     body.append(
-        """<label class="check"><input type="checkbox" name="confirm" required> ${if (unlikes) "Unlike these $n songs" else "Remove these $n tracks from the destination"}</label>
-<p><button class="danger">Confirm and run now</button> <a class="button secondary" href="$back">Back</a></p>
-<p class="muted">Valid for one run started by hand, within 12 hours; a scheduled run never removes them.</p></form><ul>""",
+        """<label class="check"><input type="checkbox" name="confirm" required> ${if (unlikes) th("web_unlike_these_songs", n) else th("web_remove_these_tracks_from_the", n)}</label>
+<p><button class="danger">${th("web_confirm_and_run_now")}</button> <a class="button secondary" href="$back">${th("nav_back")}</a></p>
+<p class="muted">${th("web_valid_for_one_run_started_by")}</p></form><ul>""",
     )
     plan.toRemove.forEach { t -> body.append("<li>${h(t.artistLine)} — ${h(t.title)}</li>") }
     body.append("</ul></div>")

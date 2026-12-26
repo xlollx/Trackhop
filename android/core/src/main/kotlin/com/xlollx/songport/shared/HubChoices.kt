@@ -49,7 +49,7 @@ internal object HubChoices {
             val mine = store.cachedMatch(SharedProvider.ID, t.id, dstKey)
             // Chosen here, or a match with no mark of the engine: the member's own word.
             if (store.hasDecision(SharedProvider.ID, t.id, dstKey) || (mine != null && store.autoRevision(key) == null)) continue
-            val answers = others.mapNotNull { (service, ids) -> ids[t.id]?.let { answer(store, service, it, dstKey) } }
+            val answers = others.mapNotNull { (service, ids) -> ids[t.id]?.let { answer(store, service, it, dstKey, t.id) } }
             val best = answers.firstOrNull { it.match == null || it.match.decision != null } ?: answers.firstOrNull() ?: continue
             val match = best.match
             when {
@@ -65,12 +65,12 @@ internal object HubChoices {
     }
 
     /** What is known of a song that is [ids] on [service] (a playlist may hold it twice): a song matched under one of them is there, whatever was said of the other. */
-    private fun answer(store: FileStore, service: String, ids: Collection<String>, dstKey: String): Answer? {
+    private fun answer(store: FileStore, service: String, ids: Collection<String>, dstKey: String, listed: String): Answer? {
         val (ignored, open) = ids.partition { store.isIgnored(service, it, dstKey) }
         val known = open.mapNotNull { id ->
             val key = FileStore.cacheKey(service, id, dstKey)
             val choice = store.data.reviewDecisions[key]?.takeIf { it.kind != DecisionKind.IGNORE }
-            val track = store.cachedMatch(service, id, dstKey)
+            val track = store.cachedMatch(service, id, dstKey)?.takeUnless { store.areTwoSongs(SharedProvider.ID, listed, dstKey, it) }
             if (track == null && choice == null) null else Known(key, track, choice)
         }
         val match = known.filter { it.decision != null }.maxByOrNull { it.decision!!.at } ?: known.firstOrNull()

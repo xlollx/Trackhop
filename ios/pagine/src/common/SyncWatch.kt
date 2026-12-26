@@ -48,7 +48,7 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
         running = at.keys.associateWith { id -> if (id in running) running[id] else env.store.job(id)?.lastReportId }
         val told = over.filter { it.jobId !in broken }
         return SyncLook(work(), told.map { r ->
-            r.jobName + ": " + (r.error ?: ("${songs(r.added)} added" + if (r.unmatched.isEmpty()) "" else ", ${number(r.unmatched.size)} not found"))
+            r.jobName + ": " + (r.error ?: (say("ios_added", r.added) + if (r.unmatched.isEmpty()) "" else ", " + say("ios_not_found", r.unmatched.size)))
         }, told.any { it.error != null })
     }
 
@@ -82,7 +82,7 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
         val (id, c, pace) = all.maxBy { (_, c, pace) -> if (pace < 0) 0.0 else pace * (c.total - c.done) }
         val job = env.store.job(id)
         return SyncWork(
-            title = if (all.size > 1) "${all.size} syncs" else job?.name.orEmpty(),
+            title = if (all.size > 1) say("ios_several", all.size) else job?.name.orEmpty(),
             service = job?.target?.provider?.let { com.xlollx.songport.providers.Providers.byId(it) }?.displayName.orEmpty(),
             done = all.sumOf { it.second.done }, total = all.sumOf { it.second.total },
             secondsPerSong = pace, secondsLeft = if (pace < 0) -1 else (pace * (c.total - c.done)).toInt(),
@@ -109,7 +109,6 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
         before.forEach { if (it in SyncState.running.value) SyncState.pause(it) }
     }
 
-    private fun number(n: Int) = n.toString().reversed().chunked(3).joinToString(",").reversed()
-    private fun songs(n: Int) = if (n == 1) "1 song" else "${number(n)} songs"
+    private fun say(name: String, n: Int) = com.xlollx.songport.server.PhoneSettings.let { it.say(name, it.number(n)) }
     private companion object { const val WINDOW_MS = 60_000L; const val RECENT_MS = 12_000L; const val AFTER_MS = 120_000L }
 }
