@@ -101,13 +101,14 @@ internal object PhoneLook {
      */
     fun switches(body: String): String = if ("class=\"check\"" in body) SWITCH.replace(body) { """<label class="check sw"${it.groupValues[1]}""" } else body
 
-    /** The bar at the bottom ([hasBar]). The current place a pill with its name, the others their icon, named for a screen reader. */
+    /** The bar at the bottom ([hasBar]). The current place a pill with its name, the others their icon, named for a screen reader on the link itself: a name
+     * written and hidden has a place of its own, beside the icon, and that is where VoiceOver put its frame. */
     fun tabs(path: String): String {
         if (!hasBar(path)) return ""
         val here = placeOf(path)
         return PLACES.joinToString("", """<nav class="tabs ph" aria-label="Trackhop">""", "</nav>") { p ->
             val on = p.href == here
-            """<a href="${p.href}"${if (on) """ class="on" aria-current="${if (p.href == "/$path") "page" else "true"}"""" else ""}>${icon(p.icon)}<span${if (p.name.length > 10) " class=\"long\"" else ""}>${h(p.name)}</span></a>"""
+            """<a href="${p.href}"${if (on) """ class="on" aria-current="${if (p.href == "/$path") "page" else "true"}"""" else ""} aria-label="${h(p.name)}">${icon(p.icon)}<span${if (p.name.length > 10) " class=\"long\"" else ""}>${h(p.name)}</span></a>"""
         }
     }
 
@@ -352,9 +353,9 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .tabs a.on{flex-grow:2.3;gap:4px;min-width:max-content}§§ .tabs a:not(.on){min-width:36px}
 §§ .tabs a.on>span{max-width:calc(100vw - 236px)}@media (max-width:359px){§§ .tabs a>.long{font-size:10px}}
 §§ .tabs a>span{font-size:14px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-§§ .tabs a:not(.on)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+§§ .tabs a:not(.on)>span{display:none}
 §classic .tabs{background:var(--surface)}§classic .tabs a{flex:1 1 0;flex-direction:column;gap:0;padding:0 2px;border-radius:16px}§classic .tabs a.on{flex:1 1 0;gap:0;min-width:0;background:none;color:var(--accent)}
-§classic .tabs a>span,§classic .tabs a:not(.on)>span{position:static;width:auto;height:auto;max-width:100%;clip:auto;font-size:11px;line-height:16px}§classic .tabs a>.long{font-size:8px}
+§classic .tabs a>span,§classic .tabs a:not(.on)>span{display:block;position:static;width:auto;height:auto;max-width:100%;clip:auto;font-size:11px;line-height:16px}§classic .tabs a>.long{font-size:8px}
 §§ .fab{right:calc(16px + env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 80px)}
 §§.down .fab{gap:0;width:56px;padding:0 16px;font-size:0}
 @media (min-height:500px){§§ body.in .head{position:sticky;top:0;z-index:22}}
