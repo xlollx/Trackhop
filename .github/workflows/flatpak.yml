@@ -62,6 +62,8 @@ jobs:
           # A new name for the builder's cache: the one saved on 18/11 broke every runtime update
           # ("Invalid cross-device link", then a crash), so builds start from a clean state dir.
           cache-key: flatpak-builder-v2-${{ github.sha }}
+          # Nothing reads it but the same commit again, and it takes room from Gradle's caches (10 GB for all).
+          save-cache: false
 
       - name: The command line runs from the Flatpak
         # `flatpak run --command=trackhop-cli` (docs/guide/cli.md): the same jars, no window. Not

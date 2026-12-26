@@ -201,7 +201,9 @@ jobs:
           load: true
           tags: trackhop:ci-browser
           cache-from: type=gha,scope=browser-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=browser-${{ matrix.arch }}
+          # As above, only main's: some 1 GB for each machine. Every branch's put main's Gradle caches out of the 10 GB
+          # within hours, and the builds that found none asked Maven Central for everything (429).
+          cache-to: ${{ github.event_name == 'push' && format('type=gha,mode=max,scope=browser-{0}', matrix.arch) || '' }}
 
       - name: It works, as one container and as two
         run: scripts/try_browser_image.sh trackhop:ci-browser
