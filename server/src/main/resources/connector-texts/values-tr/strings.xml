@@ -215,10 +215,6 @@
     <string name="web_key_title">başlık</string>
     <string name="web_key_album">albüm</string>
     <string name="web_key_year">yıl</string>
-    <string name="web_task_synced_lyrics">Senkronize şarkı sözleri</string>
-    <string name="web_task_followed_artists">Takip edilen sanatçılar</string>
-    <string name="web_task_time_machine">Çalma listesi zaman makinesi</string>
-    <string name="web_task_extend">Yapay zeka ile genişlet</string>
     <string name="web_part">%1$s · bölüm %2$s</string>
     <string name="web_nothing_else">başka bir şey yok</string>
     <string name="web_then_by">sonra şuna göre</string>

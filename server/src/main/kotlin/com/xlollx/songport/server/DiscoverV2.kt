@@ -47,7 +47,7 @@ internal fun v2DiscoverTools(): List<Tool> = if (!Features.v2) emptyList() else 
         tx("web_your_top_artists_and_songs_your"), "gift"),
     Tool("/tools/poster", tx("tools_poster_title"), tx("web_a_printable_poster_in_its_covers"),
         tx("web_a_poster_of_a_playlist_its"), "poster"),
-    Tool("/tools/alerts", tx("web_task_followed_artists"), tx("web_releases_and_gigs_of_artists_you"),
+    Tool("/tools/alerts", tx("followed_artists"), tx("web_releases_and_gigs_of_artists_you"),
         tx("web_follow_artists_and_be_told_of"), "bell"),
 )
 

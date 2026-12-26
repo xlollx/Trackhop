@@ -215,10 +215,6 @@
     <string name="web_key_title">título</string>
     <string name="web_key_album">álbum</string>
     <string name="web_key_year">año</string>
-    <string name="web_task_synced_lyrics">Letras sincronizadas</string>
-    <string name="web_task_followed_artists">Artistas seguidos</string>
-    <string name="web_task_time_machine">Máquina del tiempo de playlists</string>
-    <string name="web_task_extend">Alargar con la IA</string>
     <string name="web_part">%1$s · parte %2$s</string>
     <string name="web_nothing_else">nada más</string>
     <string name="web_then_by">luego por</string>

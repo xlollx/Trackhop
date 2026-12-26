@@ -215,10 +215,6 @@
     <string name="web_key_title">제목</string>
     <string name="web_key_album">앨범</string>
     <string name="web_key_year">연도</string>
-    <string name="web_task_synced_lyrics">싱크 가사</string>
-    <string name="web_task_followed_artists">팔로우한 아티스트</string>
-    <string name="web_task_time_machine">플레이리스트 타임머신</string>
-    <string name="web_task_extend">AI로 확장</string>
     <string name="web_part">%1$s · %2$s부</string>
     <string name="web_nothing_else">없음</string>
     <string name="web_then_by">다음 기준</string>

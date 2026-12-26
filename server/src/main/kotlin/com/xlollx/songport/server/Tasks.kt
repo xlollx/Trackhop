@@ -99,12 +99,12 @@ object Tasks {
     internal fun shown(title: String): String = when (title) {
         Backups.TITLE -> tx("web_task_backup")
         Lyrics.TITLE -> tx("web_task_lyrics")
-        ServerLyrics.TITLE -> tx("web_task_synced_lyrics")
-        ServerAlerts.TITLE -> tx("web_task_followed_artists")
+        ServerLyrics.TITLE -> tx("tools_lyrics_title")
+        ServerAlerts.TITLE -> tx("followed_artists")
         DestinationCopiesServer.TITLE -> tx("web_restore_a_copy")
-        TimeMachineServer.TITLE -> tx("web_task_time_machine")
+        TimeMachineServer.TITLE -> tx("time_machine_title")
         UnplayableWeekly.TITLE -> tx("web_task_unplayable")
-        AiExtend.TITLE -> tx("web_task_extend")
+        AiExtend.TITLE -> tx("ai_expand")
         else -> title
     }
 

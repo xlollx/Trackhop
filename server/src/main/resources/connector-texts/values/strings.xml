@@ -628,11 +628,7 @@
     <string name="web_key_reverse">reverse</string>
     <string name="web_task_backup">Backup</string>
     <string name="web_task_lyrics">Lyrics</string>
-    <string name="web_task_synced_lyrics">Synced lyrics</string>
-    <string name="web_task_followed_artists">Followed artists</string>
-    <string name="web_task_time_machine">Playlist time machine</string>
     <string name="web_task_unplayable">Weekly unplayable check</string>
-    <string name="web_task_extend">Extend with AI</string>
     <string name="web_reverse_order_cannot_be_one_of">Reverse order cannot be one of two sort levels.</string>
     <string name="web_say_how_many_songs_in_each">Say how many songs in each part, or which artists, albums or songs go in each part.</string>
     <string name="web_between_2_and_5_parts_the">Between 2 and 5 parts, the rest\'s included.</string>
