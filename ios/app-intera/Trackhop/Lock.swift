@@ -3,9 +3,7 @@ import SwiftUI
 
 /// "Lock the app", the same setting as Android's: Face ID, Touch ID or the phone's code at the start, and after a minute away.
 final class Lock: ObservableObject {
-    @Published private(set) var closed = false { didSet { told?(closed || covered) } }
-    /// For the pages' own view, which SwiftUI cannot hide from VoiceOver by itself: whether the door is shut.
-    var told: ((Bool) -> Void)?
+    @Published private(set) var closed = false
     private var since: Date?
     private var asking = false
 
@@ -18,7 +16,7 @@ final class Lock: ObservableObject {
     }
     /// Off the screen: covered already in the picture iOS shows of the open apps.
     func left(on: Bool) { since = since ?? Date(); if on { covered = true } }
-    @Published private(set) var covered = false { didSet { told?(closed || covered) } }
+    @Published private(set) var covered = false
 
     func ask() {
         guard !asking else { return }

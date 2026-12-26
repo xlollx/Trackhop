@@ -13,6 +13,8 @@ final class Home: NSObject, ObservableObject {
     /// The colours of the page, at its foot and at its head: the strips of the screen it does not reach wear them too.
     @Published private(set) var ground = UIColor.systemBackground
     @Published private(set) var sky = UIColor.systemBackground
+    @Published private(set) var shaded = false
+    private var address: NSKeyValueObservation?
     /// The style the pages wear, for the app's own pieces.
     @Published private(set) var look = Look()
     /// The theme chosen in the pages' settings; nil: the phone's own.
@@ -69,8 +71,10 @@ final class Home: NSObject, ObservableObject {
         web.isOpaque = false
         web.backgroundColor = .systemBackground
         web.scrollView.backgroundColor = .systemBackground
-        // Not there at all while the door is shut: the page's own process answers VoiceOver whatever is said of its window.
-        lock.told = { [weak web] shut in web?.isHidden = shut }
+        // A sheet of the page is a place in its address ("#new-sync"): its shade goes on over the head of the screen too.
+        address = web.observe(\.url) { [weak self] w, _ in
+            w.evaluateJavaScript("!!document.querySelector('.sheet:target')") { is_, _ in self?.shaded = is_ as? Bool ?? false }
+        }
         web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
         start()
     }

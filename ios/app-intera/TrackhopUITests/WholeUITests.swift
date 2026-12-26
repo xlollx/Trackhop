@@ -341,9 +341,14 @@ final class WholeUITests: XCTestCase {
     private func text(_ part: String) -> XCUIElement { web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
     /// One of the five places of the bar at the bottom; a page without the bar is left by its arrow, as a person would.
     private func place(_ name: String) {
-        for _ in 0..<5 where !web.links[name].firstMatch.waitForExistence(timeout: 3) { let back = web.links["‹ Back"].firstMatch; if back.exists { back.tap(); sleep(1) } }
-        link(name)
+        for _ in 0..<5 where !web.links[name].firstMatch.waitForExistence(timeout: 3) { let back = web.links["‹ Back"].firstMatch; if back.exists { middle(back) } }
+        let there = web.links[name].firstMatch
+        XCTAssert(there.exists, "no \(name) in the bar")
+        // It floats over the page: always in reach, whatever iOS says of what is under it. Each place has its name as its title.
+        for _ in 0..<3 { middle(there); if web.otherElements[name].firstMatch.waitForExistence(timeout: 8) { return } }
+        XCTFail("the bar did not lead to \(name)")
     }
+    private func middle(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1) }
     private func link(_ name: String, part: Bool = false) { tap(web.links.matching(NSPredicate(format: part ? "label CONTAINS %@" : "label == %@", name)).firstMatch, name) }
     private func press(_ name: String) { tap(web.buttons[name].firstMatch, name) }
     private func tap(_ e: XCUIElement, _ name: String) {

@@ -12,8 +12,8 @@ struct WholeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Pages(home: home).modifier(Foot(long: home.long))
-                .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color(uiColor: home.sky)) }
+            Behind(home: home, lock: home.lock).modifier(Foot(long: home.long))
+                .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color(uiColor: home.sky).overlay(Color.black.opacity(home.shaded ? 0.5 : 0))) }
                 .background(Color(uiColor: home.ground).ignoresSafeArea())
                 .preferredColorScheme(home.theme)
                 .overlay { if home.state != .open { Waiting(home: home) } }
@@ -52,6 +52,13 @@ struct LongScreens: ViewModifier {
             .overlay { if long.dark { Dark(long: long) } }
             .statusBarHidden(long.dark)
     }
+}
+
+/// The pages, and nothing at all in their place while the door is shut: their own process answers VoiceOver, whatever is said of its window.
+struct Behind: View {
+    let home: Home
+    @ObservedObject var lock: Lock
+    var body: some View { if lock.closed || lock.covered { Color.clear } else { Pages(home: home) } }
 }
 
 struct Pages: UIViewRepresentable {
