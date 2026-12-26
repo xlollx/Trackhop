@@ -42,6 +42,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class SelectionSchedulesFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
     private val names = listOf("Road Trip", "Chill Evening", "Workout Mix", "Party Night")
     private val morning = SavedSchedule("m", "Morning refresh", 1440, "07:30")
 

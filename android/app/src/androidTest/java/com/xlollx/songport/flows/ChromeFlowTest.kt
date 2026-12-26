@@ -39,6 +39,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class ChromeFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
     private val tabs by lazy { listOf(R.string.tab_syncs, R.string.tab_accounts, R.string.tab_discover, R.string.tab_tools, R.string.tab_settings) }
 
     @After fun dayAgain() { night(false) }

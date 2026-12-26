@@ -62,13 +62,9 @@ import java.util.Collections
  * screenshots do (ActivityScenario does not see a singleTask activity come up).
  */
 abstract class FlowTest {
-    /**
-     * The rule goes on with a page's coroutines where its clock goes on, on the main thread, as the app does. By itself it
-     * goes on at once on whatever thread had the answer: now and then a change told from there is not
-     * drawn, and a window opened there falls ([PagesGoOnOnTheMainThreadFlowTest]).
-     */
-    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    protected val compose: ComposeTestRule = createEmptyComposeRule(kotlinx.coroutines.test.StandardTestDispatcher())
+    /** Made while the test is: an override can use nothing of its own class. */
+    protected open fun rule(): ComposeTestRule = createEmptyComposeRule()
+    protected val compose: ComposeTestRule = rule()
     protected val instr = InstrumentationRegistry.getInstrumentation()
     protected val app: Context = instr.targetContext.applicationContext
     protected val store: Store get() = Store.get(app)
@@ -152,13 +148,11 @@ abstract class FlowTest {
 
     /**
      * Every activity of the test is drawn as in the app ([launchAsInTheApp]), from its start to its end, those that
-     * Android makes anew by itself too (a language chosen on a page). On in the flows that open "Which service?",
-     * whose services are read off the main thread ("Search 0 services" stayed on screen once), in those of the multi
-     * syncs, saved on a worker's thread and changed by the tests with their pages open, and in those that write and
-     * read files. Not for a flow that drags: that gesture counts on the Compose rule's own clock. A finger held down
-     * goes through [holdUntil], which works either way.
+     * Android makes anew by itself too (a language chosen on a page). Off only in the flows that drag, or hold a finger
+     * down by the Compose rule's own clock: there what another thread tells the page is now and then not drawn. A
+     * finger held down with [holdUntil] works either way.
      */
-    protected open val drawnAsInTheApp: Boolean = false
+    protected open val drawnAsInTheApp: Boolean = true
 
     /** Starts [intent] and waits for a new MainActivity to be resumed and drawn. */
     protected fun launch(intent: Intent = mainIntent()): MainActivity {

@@ -19,10 +19,10 @@ import java.util.Collections
 /**
  * A page that had something read on another thread goes on on the main one, in the tests as in the app. The Compose rule
  * by itself goes on on that other thread: "File exported" was then told and never drawn 7 times of 2,659, none of 3,001
- * told on the main thread, and tests failed by chance (see the rule in [FlowTest]).
+ * told on the main thread, and tests failed by chance (see [FlowTest.drawnAsInTheApp]).
  */
 @RunWith(AndroidJUnit4::class)
-open class PagesGoOnOnTheMainThreadFlowTest : FlowTest() {
+class PagesGoOnOnTheMainThreadFlowTest : FlowTest() {
     @Test fun afterWhatAnotherThreadRead() {
         val wentOn = Collections.synchronizedList(ArrayList<String>())
         val a = launch()
@@ -42,10 +42,4 @@ open class PagesGoOnOnTheMainThreadFlowTest : FlowTest() {
         waitText("all read")
         assertEquals("went on on other threads", emptyList<String>(), wentOn.toList())
     }
-}
-
-/** The same drawn as in the app. */
-@RunWith(AndroidJUnit4::class)
-class PagesGoOnOnTheMainThreadAsInTheAppFlowTest : PagesGoOnOnTheMainThreadFlowTest() {
-    override val drawnAsInTheApp = true
 }
