@@ -341,7 +341,14 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                         PageSectionTitle(stringResource(R.string.review_section_uncertain, p.uncertain.size), accent = JobColor.PURPLE) { HelpButton(Helps.uncertain) }
                         var openReview by remember { mutableStateOf<String?>(null) }
                         val webSearch = remember(dst) { dst?.webSearch(ctx) }
-                        p.uncertain.forEach { review ->
+                        val whys = remember(p.uncertain) { p.uncertain.associateWith { com.xlollx.songport.sync.MatchExplain.ofReview(store.data, job, it, engine.matchPolicy(job)) } }
+                        val gathered = remember(whys) { com.xlollx.songport.sync.MatchExplain.gathered(whys) }
+                        var lookEach by remember { mutableStateOf(false) }
+                        if (gathered.isNotEmpty()) MaybeTwoCard(gathered.size, open = lookEach, onOpen = { lookEach = true }) {
+                            gathered.forEach { engine.rematchInPlan(job, it, it.chosen) }
+                            plan = p.copy(uncertain = p.uncertain - gathered).also { Previews.settled(job.id, it) }
+                        }
+                        p.uncertain.filter { lookEach || it !in gathered }.forEach { review ->
                             var menu by remember { mutableStateOf(false) }
                             Box {
                             ReviewRow(
@@ -363,6 +370,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                                     ).also { Previews.settled(job.id, it) }
                                 },
                                 onError = { m -> scope.launch { snackbar.showSnackbar(m.ifBlank { ctx.getString(R.string.error_generic) }) } },
+                                why = whys[review].orEmpty(),
                             )
                             BlacklistMenu(menu, { menu = false }, review.source) { artistOnly -> blacklist(review.source, artistOnly) }
                             }

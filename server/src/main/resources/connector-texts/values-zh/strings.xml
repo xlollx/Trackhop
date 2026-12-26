@@ -2176,4 +2176,7 @@
     <string name="web_chat_placeholder">123456789 或 @channel</string>
     <string name="web_listening">正在收听…</string>
     <string name="web_cookie_and_when_listed">%1$s（如果列出，还有 %2$s、%3$s）</string>
+    <string name="web_told_apart">已分开 %1$s 首：下次同步会分别查找每首歌</string>
+    <string name="web_two_songs_from_now_on">从现在起是两首歌：下次同步会分别查找。</string>
+    <string name="web_exact_copies_keep_only">完全复制只保留来源中有的歌曲：以下同步下次运行时可能会移除其中一首：%1$s。</string>
 </resources>

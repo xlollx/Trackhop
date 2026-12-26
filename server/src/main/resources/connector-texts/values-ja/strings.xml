@@ -2176,4 +2176,7 @@
     <string name="web_chat_placeholder">123456789 または @channel</string>
     <string name="web_listening">聴いています…</string>
     <string name="web_cookie_and_when_listed">%1$s（一覧にあれば %2$s、%3$s も）</string>
+    <string name="web_told_apart">%1$s 曲を別の曲にしました：次の同期でそれぞれ探します</string>
+    <string name="web_two_songs_from_now_on">これからは別々の 2 曲です。次の同期でそれぞれ探します。</string>
+    <string name="web_exact_copies_keep_only">完全コピーは元にある曲だけを残します。次の同期の実行で、どちらか一方が外れることがあります：%1$s。</string>
 </resources>

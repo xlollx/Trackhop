@@ -6046,4 +6046,22 @@
     <string name="connect_optional_token">Na następnym ekranie podajesz swoją nazwę użytkownika %1$s. Token użytkownika jest opcjonalny i pozwala zapisywać twoje playlisty i ulubione utwory: pozostaje zaszyfrowany w tym telefonie.</string>
     <string name="connect_catalogue">Bez konta i bez hasła: Trackhop czyta publiczny katalog %1$s przy użyciu skonfigurowanego klucza i niczego nie zapisuje.</string>
     <string name="connect_key_stays">Możesz zrezygnować w każdej chwili przyciskiem Rozłącz. Skonfigurowany klucz zostaje w tym telefonie, dopóki go nie usuniesz.</string>
+    <string name="why_reason_version_named">inna wersja: %1$s</string>
+    <string name="why_reason_plain_song">nie ta wersja, którą masz: %1$s</string>
+    <string name="why_reason_artist_named">inny wykonawca: %1$s</string>
+    <string name="why_reason_other_piece">liczba tylko w jednym tytule: %1$s</string>
+    <string name="why_reason_more_words">słowa tylko w jednym tytule: %1$s</string>
+    <string name="why_reason_one_word">jedno słowo tytułu jest inne: %1$s</string>
+    <string name="why_reason_held_for">już na tej playliście dla: %1$s</string>
+    <string name="why_reason_held">już na tej playliście dla innego utworu</string>
+    <string name="why_reason_length_forgiven">tytuł, wykonawca i album się zgadzają</string>
+    <string name="why_reason_artist_forgiven">tytuł, album i długość się zgadzają</string>
+    <string name="search_closest">Najbliższe wyniki</string>
+    <string name="match_view_lengths">%1$s tutaj, %2$s tam</string>
+    <string name="review_two_songs">To dwa różne utwory</string>
+    <string name="review_two_songs_body">Rozdzielone utwory są szukane osobno. Dokładne kopie zachowują tylko to, co jest w źródle: „%1$s” lub „%2$s” może wtedy zniknąć z playlisty: %3$s.</string>
+    <string name="review_maybe_title">Może inna wersja: %1$d</string>
+    <string name="review_maybe_body">Te utwory są podobne i mogą być inną wersją, innym utworem albo innego wykonawcy. Zostają bez zmian, dopóki nie zdecydujesz. Zachowaj wszystkie: każda para to jeden utwór.</string>
+    <string name="review_keep_all">Zachowaj wszystkie</string>
+    <string name="review_look_each">Po kolei</string>
 </resources>

@@ -63,18 +63,7 @@ fun WhyNotMatched(explained: List<MatchExplain.Explained>, threshold: Double, bu
             Axis(stringResource(R.string.why_axis_length), e.length, "×%.2f".format(e.length))
             Axis(stringResource(R.string.why_axis_version), e.version, "×%.2f".format(e.version))
             Axis(stringResource(R.string.why_axis_album), e.album, "×%.2f".format(e.album))
-            val reasons = e.reasons.map { r ->
-                when (r) {
-                    MatchExplain.Reason.SAME_ISRC -> stringResource(R.string.why_reason_same_isrc)
-                    MatchExplain.Reason.SAME_RECORDING -> stringResource(R.string.why_reason_same_recording)
-                    MatchExplain.Reason.OTHER_TITLE -> stringResource(R.string.why_reason_other_title)
-                    MatchExplain.Reason.OTHER_ARTIST -> stringResource(R.string.why_reason_other_artist)
-                    MatchExplain.Reason.LENGTH -> stringResource(R.string.why_reason_length, MatchExplain.signedLength(e.lengthDiffMs))
-                    MatchExplain.Reason.VERSION -> stringResource(R.string.why_reason_version)
-                    MatchExplain.Reason.ALBUM -> stringResource(R.string.why_reason_album)
-                }
-            }
-            if (reasons.isNotEmpty()) Text(reasons.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+            reasonsText(e.notes)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(enabled = !busy, onClick = { onUse(e.track) }) { Text(stringResource(R.string.why_use)) }
             }

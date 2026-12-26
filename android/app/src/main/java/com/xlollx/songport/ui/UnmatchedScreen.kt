@@ -80,6 +80,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -287,6 +288,13 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
             )
         }
 
+        // Why each match is to check; many that may be another version are one line, not a card each.
+        val whys = remember(reviews) { reviews.associate { it.source.id to com.xlollx.songport.sync.MatchExplain.ofReview(data, job, it, engine.matchPolicy(job)) } }
+        val gathered = remember(whys) { com.xlollx.songport.sync.MatchExplain.gathered(whys) }
+        var lookEach by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        var telling by remember { mutableStateOf<MatchReview?>(null) }
+        telling?.let { r -> TwoSongsAsk(r.source, r.chosen, engine.copiesBetween(job), { telling = null }) { telling = null; engine.twoSongs(job, listOf(r)) } }
+
         // A readable column, centred in a wide window (a tablet, a phone on its side).
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = WindowLayout.READABLE_CONTENT).fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -329,10 +337,14 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                 }
             }
             if (reviews.isNotEmpty()) {
+                val listed = if (lookEach || selecting) reviews else reviews.filter { it.source.id !in gathered }
                 item(key = "h-review") {
                     SectionTitle(stringResource(R.string.review_section_uncertain, reviews.size), JobColor.PURPLE, onSelectAll = { picked = selection + reviews.map { "r-" + it.source.id } }.takeIf { reviews.size > 1 })
                 }
-                items(reviews, key = { "r-" + it.source.id }) { review ->
+                if (gathered.isNotEmpty()) item(key = "maybe-two") {
+                    MaybeTwoCard(gathered.size, open = lookEach || selecting, onOpen = { lookEach = true }) { engine.confirmMatches(reportId, reviews.filter { it.source.id in gathered }) }
+                }
+                items(listed, key = { "r-" + it.source.id }) { review ->
                     ReviewRow(
                         review = review, dstName = dstName,
                         expanded = !selecting && expanded == "r-" + review.source.id, onToggle = { tap("r-" + review.source.id) },
@@ -343,6 +355,8 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(review.source),
                         onReplace = { chosen -> engine.replaceMatch(job, reportId, review, chosen) },
                         onError = ::fail,
+                        why = whys[review.source.id].orEmpty(),
+                        onTwoSongs = { if (engine.copiesBetween(job).isNotEmpty()) telling = review else engine.twoSongs(job, listOf(review)) }.takeIf { com.xlollx.songport.sync.MatchExplain.maybeTwo(whys[review.source.id].orEmpty()) },
                     )
                 }
             }
@@ -468,6 +482,34 @@ private fun InsetTrack(modifier: Modifier = Modifier, content: @Composable Colum
     )
 }
 
+/** The matches that may be another version, many of them ([com.xlollx.songport.sync.MatchExplain.gathered]), as one line: all kept with a tap, or looked at one by one. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MaybeTwoCard(count: Int, open: Boolean, onOpen: () -> Unit, onKeepAll: () -> Unit) {
+    PageCard(Modifier.testTag(MAYBE_TWO_TAG)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.review_maybe_title, count), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.review_maybe_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
+                if (!open) TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_look_each)) }
+                FilledTonalButton(onClick = onKeepAll, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_keep_all)) }
+            }
+        }
+    }
+}
+
+internal const val MAYBE_TWO_TAG = "maybe-two"
+
+/** Asks before two songs are told apart where a sync between the two services makes an exact copy ([copies]): one of the two may then go there. Done at once everywhere else. */
+@Composable
+internal fun TwoSongsAsk(source: Track, chosen: Track, copies: List<com.xlollx.songport.model.SyncJob>, onDismiss: () -> Unit, onYes: () -> Unit) = FitDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.review_two_songs)) },
+    text = { Text(stringResource(R.string.review_two_songs_body, source.title, chosen.title, copies.joinToString(", ") { it.name })) },
+    confirmButton = { TextButton(onClick = onYes) { Text(stringResource(R.string.review_two_songs)) } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+)
+
 /** Origine -> scelto, con il punteggio; aperta: "Va bene" o ricerca di un sostituto. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -487,6 +529,10 @@ fun ReviewRow(
     onDiscard: (() -> Unit)? = null,
     selected: Boolean? = null,
     onLongPress: (() -> Unit)? = null,
+    /** Why it is to check, under the two songs. */
+    why: List<com.xlollx.songport.sync.MatchExplain.Note> = emptyList(),
+    /** The two may be two songs: says that they are; null where it is not offered. */
+    onTwoSongs: (() -> Unit)? = null,
 ) {
     var changing by remember { mutableStateOf(false) }
     val score = stringResource(R.string.review_score, (review.score * 100).toInt())
@@ -511,12 +557,13 @@ fun ReviewRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(10.dp))
-                TrackLine(review.chosen, Modifier.weight(1f))
+                TrackLine(review.chosen, Modifier.weight(1f), note = reasonsText(why))
             }
         }
         if (!changing) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 if (onDiscard != null) TextButton(onClick = onDiscard, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_discard)) }
+                if (onTwoSongs != null) TextButton(onClick = onTwoSongs, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_two_songs)) }
                 TextButton(onClick = { changing = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_change)) }
                 FilledTonalButton(onClick = onKeep, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.review_keep)) }
             }
@@ -580,15 +627,19 @@ private fun UnmatchedRow(
             InsetTrack(Modifier.padding(top = 8.dp)) {
                 Text(stringResource(R.string.search_suggested), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = sectionTitleColor(JobColor.PINK))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TrackLine(suggestion, Modifier.weight(1f))
+                    val read = remember(track, suggestion, policy) { com.xlollx.songport.sync.MatchExplain.explain(track, suggestion, policy) }
+                    TrackLine(suggestion, Modifier.weight(1f), note = reasonsText(read.label))
                     Spacer(Modifier.width(8.dp))
-                    FilledTonalButton(enabled = !accepting, modifier = Modifier.heightIn(min = 48.dp), onClick = {
+                    val add: () -> Unit = {
                         accepting = true
                         scope.launch {
                             try { onPick(suggestion) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { onError(e.message ?: "") }
                             accepting = false
                         }
-                    }) { Text(stringResource(R.string.unmatched_add)) }
+                    }
+                    // Another version or another artist's: offered, with no button that stands out.
+                    if (read.likely) FilledTonalButton(enabled = !accepting, modifier = Modifier.heightIn(min = 48.dp), onClick = add) { Text(stringResource(R.string.unmatched_add)) }
+                    else TextButton(enabled = !accepting, modifier = Modifier.heightIn(min = 48.dp), onClick = add) { Text(stringResource(R.string.unmatched_add)) }
                 }
             }
         }
@@ -622,7 +673,7 @@ private fun UnmatchedRow(
                     whyBusy = true
                     scope.launch {
                         try {
-                            why = com.xlollx.songport.sync.MatchExplain.explainAll(track, search(query).hits.map { it.track }, policy)
+                            why = com.xlollx.songport.sync.MatchExplain.explained(search(query), track, policy)
                         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { onError(e.message ?: "") }
                         whyBusy = false
                     }
