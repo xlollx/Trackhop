@@ -123,12 +123,13 @@ class PagesLanguageTest {
     /** English asked for, no language said, and one Trackhop does not have: the same page. */
     @Test fun englishIsWhatItWasForWhoeverAsksForIt() {
         fun page(at: String, l: String?) = f.get(at, l).body()
-        val end = System.currentTimeMillis() + 30_000
-        while ("content=\"5\"" in page("/", null) && System.currentTimeMillis() < end) Thread.sleep(100) // the multi sync's first run
         for (at in listOf("/", "/connectors", "/discover", "/tools", "/settings", "/syncs/new", "/multi/new", "/syncs/road", "/syncs/road/review/r1", "/tofix", "/tools/api/recipes", "/no-such-page")) {
-            val plain = page(at, null)
-            assertEquals(at, plain, page(at, "en-GB,en;q=0.9"))
-            assertEquals(at, plain, page(at, "sv"))
+            // The multi sync's first run is still going on: the same page before and after, else once more.
+            val end = System.currentTimeMillis() + 30_000
+            var read: List<String>
+            do { read = listOf(null, "en-GB,en;q=0.9", "sv", null).map { page(at, it) } } while (read.first() != read.last() && System.currentTimeMillis() < end)
+            assertEquals(at, read[0], read[1])
+            assertEquals(at, read[0], read[2])
         }
         for (r in ApiRecipes.RECIPES) for ((said, key) in listOf(r.title to r.key, r.about to r.key + "_about", r.warning to r.key + "_warning")) {
             if (said != null) assertEquals("the guide and the page say the same", said, Strings.english.text(key))
