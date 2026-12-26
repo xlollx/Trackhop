@@ -414,10 +414,16 @@ object ConfigBackup {
     /** What only the app has a screen for: a server's file has it at its default, unless it came from an app before. */
     internal val APP_SETTINGS = setOf(
         "notifyOnSync", "notifyWanted", "developerOptions", "automation", "captureUnlocked", "discoverImages", "discoverImagesWifiOnly", "shareTarget",
-        "themeMode", "wallpaperAccents", "themeStyle", "themeTexture", "widgetStyle", "themeFillCards", "cardAccent", "runHistoryStyle", "cardStatusPlace",
-        "routeGlowMode", "newLook", "cardSize", "minimalSyncs", "favoritesOnTop", "helpButtons", "discoverOrder",
+        "themeMode", "wallpaperAccents", "themeStyle", "themeTexture", "widgetStyle", "themeFillCards", "cardAccent", "cardStatusPlace",
+        "routeGlowMode", "newLook", "favoritesOnTop", "helpButtons", "discoverOrder",
         "hopbackLabelDark", "hopbackLabelInk", "hopbackLabelSongs", "hopbackLabelTape", "artistAlertsWifiOnly", "concertAlerts", "synologyWriteAck",
     )
+
+    /**
+     * What a server has a screen for only since 2.6: the file of one from before holds the defaults, which nobody chose
+     * there. At its default such a setting still leaves what is here; any other value was chosen, and comes.
+     */
+    internal val NEW_ON_SERVER = setOf("cardSize", "minimalSyncs", "runHistoryStyle")
 
     /** What only the server has a screen for. */
     internal val SERVER_SETTINGS = setOf("deviceLogDays")
@@ -428,7 +434,7 @@ object ConfigBackup {
      * does not reset the app's look; one that carries the look an app gave it does bring it.
      */
     private fun chosen(current: Settings, incoming: Settings, writtenBy: String): Settings {
-        val unset = when { writtenBy.isBlank() -> return incoming; writtenBy.endsWith("(Android)") -> SERVER_SETTINGS; else -> APP_SETTINGS }
+        val unset = when { writtenBy.isBlank() -> return incoming; writtenBy.endsWith("(Android)") -> SERVER_SETTINGS; else -> APP_SETTINGS + NEW_ON_SERVER }
         fun fields(s: Settings) = json.encodeToJsonElement(Settings.serializer(), s).jsonObject
         val default = fields(Looks.migrated(Settings()))
         val here = fields(current)

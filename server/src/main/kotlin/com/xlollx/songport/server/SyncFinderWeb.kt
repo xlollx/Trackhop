@@ -158,7 +158,7 @@ internal fun Web.statusLine(jobs: List<SyncJob>, standsFor: (SyncJob) -> List<Sy
 }
 
 /** A moment as short as it can be said: today its time alone, any other day its date. */
-private fun shortWhen(epoch: Long): String {
+internal fun shortWhen(epoch: Long): String {
     val at = Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault())
     val style = if (at.toLocalDate() == LocalDate.now()) DateTimeFormatter.ofPattern("HH:mm") else DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     return at.format(style.withLocale(Language.locale))

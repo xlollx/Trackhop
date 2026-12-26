@@ -23,7 +23,7 @@ class SyncFilterWebTest {
     }
     @After fun stop() = f.close()
 
-    private fun cards(page: String) = Regex("class=\"card\" id=\"(sync-[^\"]+|multi-)").findAll(page).map { it.groupValues[1].removePrefix("sync-") }.toList()
+    private fun cards(page: String) = Regex("class=\"card[^\"]*\" id=\"(sync-[^\"]+|multi-)").findAll(page).map { it.groupValues[1].removePrefix("sync-") }.toList()
     private fun chips(page: String) = Regex("(?s)<a class=\"chip( on)?\" href=\"([^\"]*)\"[^>]*>(.*?)</a>").findAll(page)
         .map { Triple(it.groupValues[3].replace(Regex("(?s)<svg.*?</svg>|<[^>]*>"), "").trim(), it.groupValues[2].replace("&amp;", "&"), it.groupValues[1].isNotEmpty()) }.toList()
 

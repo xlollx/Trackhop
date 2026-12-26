@@ -517,7 +517,7 @@ class Web(
         val listedCount = listed.size
         body.append(
             """<div class="hero"><h2>${th("web_your_playlists_everywhere")}</h2>${if (listed.isEmpty()) "" else statusLine(listed, standsFor, running.keys, filter, lastRun)}<p class="muted${if (listed.isEmpty()) "" else " wd"}">${thp("stats_n_syncs", listedCount, listedCount)}<span class="more"> · ${thp("sched_services", connected.size, connected.size)}${if (lastRun > 0) " · ${th("status_last", h(Html.date(lastRun)))}" else ""}</span></p>
-<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) tx("running") else tx("sync_all")) else ""}${allButtons()} ${PhoneLook.homeLinks(find.startsWith("<form"), if (jobs.isEmpty() || r.query["select"] == "1") null else homeLink(filter).let { it + (if (it == "/") "?" else "&") + "select=1" })}<a class="hero-link" href="/tools/stats">${th("stats_hero_link")} ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">${th("web_to_fix", it)} ›</a>""" } ?: ""}</div></div>""",
+<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) tx("running") else tx("sync_all")) else ""}${allButtons()} ${PhoneLook.homeLinks(find.startsWith("<form"), if (jobs.isEmpty() || r.query["select"] == "1") "" else listMenu(homeLink(filter)))}<a class="hero-link" href="/tools/stats">${th("stats_hero_link")} ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">${th("web_to_fix", it)} ›</a>""" } ?: ""}</div></div>""",
         )
         if (connected.size < 1) {
             body.append("""<div class="card${if (jobs.isEmpty()) " wd" else ""}">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
@@ -544,7 +544,11 @@ class Web(
         if (filter.isActive && shown.isNotEmpty()) body.append("""<p class="muted ph shown">${h(tp("filter_shown", listed.size, shown.size, listed.size))} <a href="/">${th("filter_clear")}</a></p>""")
         if (shown.isNotEmpty()) body.append(bulkSyncsBar(homeLink(filter), shown.size, selecting))
         val tickAll = selecting && r.query["all"] == "1"
-        for (job in shown) body.append(anchors[job.id]?.let { multiCard(it) } ?: jobCard(job, running.containsKey(job.id), if (selecting) bulkSyncTick(job, tickAll) else ""))
+        val view = cardView(env)
+        val home = homeLink(filter)
+        if (view.tiles) body.append("""<div class="tiles">""")
+        for (job in shown) body.append(anchors[job.id]?.let { multiCard(it, view, home) } ?: jobCard(job, running.containsKey(job.id), view, home, if (selecting) bulkSyncTick(job, tickAll || r.query["pick"] == job.id) else ""))
+        if (view.tiles) body.append("</div>")
         body.append("</div>").append(side).append("</div>")
         val buttons = PhoneLook.homeButtons(
             jobs.any { it.enabled }, running.isNotEmpty(), com.xlollx.songport.notify.NotifyHistory.let { it.unread(it.of(env).entries.value) },
@@ -562,7 +566,7 @@ class Web(
         return if (used.isEmpty()) "" else " ${th("web_in_use", h(used))}"
     }
 
-    private fun jobCard(job: SyncJob, isRunning: Boolean, tick: String = ""): String {
+    private fun jobCard(job: SyncJob, isRunning: Boolean, view: CardView, home: String, tick: String = ""): String {
         val last = job.lastReportId?.let { env.store.report(it) }
         val status = when {
             isRunning -> progressText(job.id)
@@ -594,12 +598,21 @@ class Web(
             .joinToString("") { """ <span class="badge">${h(it)}</span>""" }
         val moves = (if (at > 0) " " + Html.postButton("/syncs/${q(job.id)}/move", "↑", "secondary", mapOf("to" to "up")) else "") +
             (if (at in 0 until all.size - 1) " " + Html.postButton("/syncs/${q(job.id)}/move", "↓", "secondary", mapOf("to" to "down")) else "")
-        return """<div class="card" id="sync-${h(job.id)}"${Html.jobStyle(job.color)}><div class="row"><div class="who">$tick<span class="pair">${logo(job.via ?: job.source.provider, 36)}${logo(job.target.provider, 36)}</span><div><a href="/syncs/${q(job.id)}">${if (radio != null) "$RADIO_ICON " else ""}${if (job.shazam) "$SHAZAM_ICON " else ""}${if (job.aiPrompt != null) "$AI_ICON " else ""}${if (job.favorite) """<span title="${th("favorite_badge_desc")}" aria-label="${th("favorite_badge_desc")}">★</span> """ else ""}<b>${h(job.name)}</b></a><br>
-<span class="muted">${if (radio != null) "${h(job.via?.let { label(it) }?.takeIf { it != radio.station } ?: tx("editor_source_radio"))}: ${h(radio.station)}" else "${h(label(job.source.provider))}: ${h(job.source.playlistName)}"} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { tx("web_new_playlist") })}</span></div></div></div>
+        val marks = """${if (radio != null) "$RADIO_ICON " else ""}${if (job.shazam) "$SHAZAM_ICON " else ""}${if (job.aiPrompt != null) "$AI_ICON " else ""}${if (job.favorite) """<span title="${th("favorite_badge_desc")}" aria-label="${th("favorite_badge_desc")}">★</span> """ else ""}"""
+        val route = (if (radio != null) "${job.via?.let { label(it) }?.takeIf { it != radio.station } ?: tx("editor_source_radio")}: ${radio.station}" else "${label(job.source.provider)}: ${job.source.playlistName}") +
+            " → ${label(job.target.provider)}: ${job.target.playlistName.ifBlank { tx("web_new_playlist") }}"
+        val continues = if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")
+        val anyway = (if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else "") +
+            (if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else "")
+        val face = cardFace(jobFace(job, home, if (isRunning) status else null, route, marks, onAir.removePrefix("<br>") + continues + anyway + (if (last?.error != null && last.netError == null && !isRunning) communityButton(job.id) else "") + download), view)
+        val history = if (view.size == CardSize.LARGE && !isRunning && last?.ok == true) runHistory(env.store.data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10), view.history) else ""
+        if (view.everywhere) return syncCard("sync-${job.id}", job.color, view, tick, "", face)
+        return syncCard("sync-${job.id}", job.color, view, tick, """<div class="row"><div class="who"><span class="pair">${logo(job.via ?: job.source.provider, 36)}${logo(job.target.provider, 36)}</span><div><a href="/syncs/${q(job.id)}">$marks<b>${h(job.name)}</b></a><br>
+<span class="muted">${h(route)}</span></div></div></div>
 <div>
 <span class="badge">${h(if (radio != null) timingSaid(radio) else timingSaid(job))}</span>${if (job.archive) " <span class=\"badge\">${th("job_archive_badge")}</span>" else if (job.mirrorRemovals) " <span class=\"badge\">${th("web_mirror")}</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">${th("web_two_way")}${if (job.twoWayRemovals) ", ${th("web_removals_too")}" else ""}</span>" else ""}${if (job.enabled && com.xlollx.songport.plugins.PluginNeeds.held(env, job)) " <span class=\"badge\">${th("web_waits_for_a_plugin")}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { th("web_off_scheduled_on", h(it)) } ?: "off"}</span>" else ""}$groups
-<span class="muted">${th("web_last_run", h(Html.date(job.lastRunEpoch)), next)}</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
-<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
+<span class="muted">${th("web_last_run", h(Html.date(job.lastRunEpoch)), next)}</span>$onAir$continues
+<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}$anyway$download$moves</div></div>$history</div>""", face)
     }
 
     /**
@@ -1557,19 +1570,25 @@ if (location.hash.length > 1) {
                 }
                 if (r.method != "POST") return syncPage(r, job)
                 when (rest.getOrNull(1)) {
-                    "run" -> { runner.start(job); redirect(r.ex, back) }
+                    // From a card of the list: back to it, as the list was.
+                    "run" -> { runner.start(job); redirect(r.ex, homeBack(r.form, "sync-${job.id}") ?: back) }
                     // "Search again the N not found" (#103): the last run's misses are forgotten, then it runs.
                     "retry-not-found" -> { if (!runner.isRunning(job.id)) { env.store.forgetLastMisses(job); runner.start(job) }; redirect(r.ex, back) }
                     "preview" -> startPreview(r, job)
                     // After a run stopped by the target's size check: the user says the smaller target is real.
                     // Or by a big change whose copy of the destination could not be made: the user goes ahead without it.
                     "run-anyway" -> { Api.confirmAnyway(env, job); runner.start(job); redirect(r.ex, back) }
-                    "stop" -> { SyncState.stop(job.id); redirect(r.ex, back) }
+                    "stop" -> { SyncState.stop(job.id); redirect(r.ex, homeBack(r.form, "sync-${job.id}") ?: back) }
                     "pause" -> { SyncState.pause(job.id); redirect(r.ex, back) }
                     "resume" -> { SyncState.resume(job.id); redirect(r.ex, back) }
                     // Stopped by the day's limit: whether it goes on by itself once that renews (DailyResume).
                     "continue" -> { setContinues(listOf(job), r.form["on"] == "true"); redirect(r.ex, back) }
-                    "toggle" -> { enablePair(job, !job.enabled); redirect(r.ex, back) }
+                    "toggle" -> { enablePair(job, !job.enabled); redirect(r.ex, homeBack(r.form, "sync-${job.id}") ?: back) }
+                    // The star, on both halves of a two-way sync, as the app's card menu.
+                    "favorite" -> {
+                        env.store.update { d -> d.copy(jobs = d.jobs.map { if (it.id == job.id || it.id == job.linkedJobId || it.linkedJobId == job.id) it.copy(favorite = !job.favorite) else it }) }
+                        redirect(r.ex, homeBack(r.form, "sync-${job.id}") ?: back)
+                    }
                     "schedule" -> {
                         if (job.radio == null && writesToSynology(Providers.byId(job.target.provider)) && r.form["synologyAck"] != "on")
                             return redirect(r.ex, "$back?err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
@@ -1621,7 +1640,7 @@ if (location.hash.length > 1) {
                         runner.radio.tick(java.time.LocalDateTime.now())
                         redirect(r.ex, "$back?ok=${q(tx("web_saved_2", timingSaid(radio)))}")
                     }
-                    "delete" -> { deletePair(job); redirect(r.ex, "/") }
+                    "delete" -> { deletePair(job); redirect(r.ex, homeBack(r.form, "syncs") ?: "/") }
                     // The order of the list, of Run all and of the app's widgets, as in the app's card menu.
                     "move" -> {
                         // Positions are those of the list as shown: the starred syncs first.
@@ -1822,7 +1841,7 @@ ${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mi
     private fun syncPage(r: Req, job: SyncJob) {
         val running = runner.isRunning(job.id)
         val body = StringBuilder(notice(r))
-        body.append(jobCard(job, running))
+        body.append(jobCard(job, running, CardView(CardSize.LARGE, false, cardView(env).history), home = ""))
         body.append(radioPanel(job))
         val id = q(job.id)
         body.append("""<div class="card actions">""")
@@ -1844,9 +1863,9 @@ ${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mi
         val labels = env.store.data.settings.labels
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == job.schedule) " selected" else ""}>${h(scheduleName(it))}</option>""" }
         body.append(
-            """<form method="post" action="/syncs/$id/schedule" class="card"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(job.name)}">${if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else """${savedScheduleField(job)}${timingFields(job)}
+            """<form method="post" action="/syncs/$id/schedule" class="card" id="edit"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(job.name)}">${if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else """${savedScheduleField(job)}${timingFields(job)}
 ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ownFilesField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
-<label>${th("job_color")}</label><div class="swatches"><label title="${th("account_color_none")}"><input type="radio" name="color" value=""${if (job.color == null) " checked" else ""} aria-label="${th("account_color_none")}"><span class="dot none"></span></label>${Html.JOB_COLORS.entries.joinToString("") { (k, v) -> val n = h(labels.firstOrNull { it.id == k }?.name?.takeIf { it.isNotEmpty() } ?: colourSaid(k)); """<label title="$n"><input type="radio" name="color" value="$k"${if (job.label == k) " checked" else ""} aria-label="$n"><span class="dot" style="background:${v.first}"></span></label>""" }}${labels.filter { !Labels.isBase(it.id) }.joinToString("") { l -> """<label title="${h(l.name)}"><input type="radio" name="color" value="label:${h(l.id)}"${if (job.label == l.id) " checked" else ""} aria-label="${h(l.name)}"><span class="dot" style="background:${h(l.color)}"></span></label>""" }}<label title="${th("job_color_custom")}"><input type="radio" name="color" value="custom"${if (job.label == null && Html.customColor(job.color) != null) " checked" else ""} aria-label="${th("job_color_custom")}"><input type="color" name="customColor" value="${h((Html.customColor(job.color) ?: "#0B84E8").lowercase())}" aria-label="${th("web_pick_your_own_colour")}" onchange="this.previousElementSibling.checked=true"></label></div>
+<label>${th("job_color")}</label><div class="swatches" id="colour"><label title="${th("account_color_none")}"><input type="radio" name="color" value=""${if (job.color == null) " checked" else ""} aria-label="${th("account_color_none")}"><span class="dot none"></span></label>${Html.JOB_COLORS.entries.joinToString("") { (k, v) -> val n = h(labels.firstOrNull { it.id == k }?.name?.takeIf { it.isNotEmpty() } ?: colourSaid(k)); """<label title="$n"><input type="radio" name="color" value="$k"${if (job.label == k) " checked" else ""} aria-label="$n"><span class="dot" style="background:${v.first}"></span></label>""" }}${labels.filter { !Labels.isBase(it.id) }.joinToString("") { l -> """<label title="${h(l.name)}"><input type="radio" name="color" value="label:${h(l.id)}"${if (job.label == l.id) " checked" else ""} aria-label="${h(l.name)}"><span class="dot" style="background:${h(l.color)}"></span></label>""" }}<label title="${th("job_color_custom")}"><input type="radio" name="color" value="custom"${if (job.label == null && Html.customColor(job.color) != null) " checked" else ""} aria-label="${th("job_color_custom")}"><input type="color" name="customColor" value="${h((Html.customColor(job.color) ?: "#0B84E8").lowercase())}" aria-label="${th("web_pick_your_own_colour")}" onchange="this.previousElementSibling.checked=true"></label></div>
 <input type="hidden" name="groups" value="1">
 <label for="labelName">${th("label_name")}</label><input type="text" id="labelName" name="labelName" maxlength="${Labels.MAX_NAME}" value="${h(Labels.name(job, labels))}"><p class="muted">${th("web_optional_every_sync_with_this")}</p>
 <label for="tags">${th("help_tags_title")}</label><input type="text" id="tags" name="tags" value="${h(job.tags.entries.joinToString(", ") { (k, v) -> if (v.isEmpty()) k else "$k=$v" })}" placeholder="genre=metal, mood=gym, kids"><p class="muted">${th("web_separated_by_commas_the_value_after", usedTags(job))}</p>
