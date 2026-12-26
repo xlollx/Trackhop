@@ -322,6 +322,11 @@ data class StoreData(
      * caches' key: what is shared with the user's own server (sync/ReviewDecisions), the newest one winning.
      */
     val reviewDecisions: Map<String, com.xlollx.songport.sync.ReviewDecision> = emptyMap(),
+    /**
+     * Pairs of songs of two services that read alike and are two, by the person's word ([FileStore.twoKey]), with when it was
+     * said (epoch ms): never matched to each other, either way, unless the person chose one for the other since.
+     */
+    val twoSongs: Map<String, Long> = emptyMap(),
     /** Syncs handed over to the user's own server, by job id (sync/ServerSyncs): this device no longer runs them. */
     val handedOver: Map<String, com.xlollx.songport.sync.HandedOver> = emptyMap(),
     /**
@@ -1007,6 +1012,49 @@ open class FileStore(val dir: File) {
         }
     }
 
+    /** Matches the engine keeps while the review asks about them ([entries]: each key with its target): checked again, and asked, until the person answers. */
+    fun markOpen(entries: Map<String, String>) {
+        if (entries.isEmpty()) return
+        update { d -> d.copy(autoMatches = d.autoMatches + entries.filter { (k, id) -> d.matchCache[k] == id }.mapValues { (_, id) -> "${Matcher.OPEN_REVISION}|$id" }) }
+    }
+
+    fun areTwoSongs(serviceA: String, idA: String, serviceB: String, idB: String): Boolean =
+        data.twoSongs.isNotEmpty() && twoKey(serviceA, idA, serviceB, idB).let { k -> data.twoSongs[k]?.let { said -> !chosenSince(data, k, said) } == true }
+
+    /** The songs of [dstProvider] the person said are not [srcTrackId]. */
+    fun notTheSong(srcProvider: String, srcTrackId: String, dstProvider: String): Set<String> {
+        val all = data.twoSongs.ifEmpty { return emptySet() }
+        val mine = "${family(srcProvider)}:$srcTrackId"
+        val theirs = "${family(dstProvider)}:"
+        return all.entries.mapNotNullTo(HashSet()) { (k, said) ->
+            val (a, b) = sidesOf(k) ?: return@mapNotNullTo null
+            (if (a == mine) b else if (b == mine) a else null)?.takeIf { it.startsWith(theirs) && !chosenSince(data, k, said) }?.removePrefix(theirs)
+        }
+    }
+
+    /**
+     * [pairs] (a song of [srcProvider], one of [dstProvider], by id) are two songs: said by the person. What
+     * made each pair one is forgotten both ways: the saved matches, the choices, the links of a two-way
+     * pair. The next run looks for each song on its own.
+     */
+    fun putTwoSongs(srcProvider: String, dstProvider: String, pairs: Collection<Pair<String, String>>, now: Long = System.currentTimeMillis()) {
+        if (pairs.isEmpty()) return
+        val sides = setOf(family(srcProvider), family(dstProvider))
+        update { d ->
+            val gone = pairs.flatMap { (s, t) -> listOf(cacheKey(srcProvider, s, dstProvider) to t, cacheKey(dstProvider, t, srcProvider) to s) }
+                .filter { (k, id) -> d.matchCache[k] == id || d.reviewDecisions[k]?.track == id }.mapTo(HashSet()) { it.first }
+            fun one(a: String, b: String) = pairs.any { (s, t) -> (a == s && b == t) || (a == t && b == s) }
+            d.copy(
+                twoSongs = bounded(d.twoSongs + pairs.map { (s, t) -> twoKey(srcProvider, s, dstProvider, t) to now }),
+                matchCache = d.matchCache - gone, autoMatches = d.autoMatches - gone, matchUsed = d.matchUsed - gone, reviewDecisions = d.reviewDecisions - gone,
+                pairStates = d.pairStates.mapValues { (_, st) ->
+                    if (setOf(family(st.a.substringBefore('|')), family(st.b.substringBefore('|'))) != sides) st else st.copy(links = st.links.filterNot { (a, b) -> one(a, b) })
+                },
+                reports = d.reports.map { r -> if (r.reviewTracks.none { one(it.source.id, it.chosen.id) }) r else r.copy(reviewTracks = r.reviewTracks.filterNot { one(it.source.id, it.chosen.id) }) },
+            )
+        }
+    }
+
     /**
      * True se questa ricerca e' fallita da poco: inutile ripeterla a ogni esecuzione o ripresa.
      * [scannedAt]: when the target, a personal server, last scanned its library (epoch ms, 0 when
@@ -1243,6 +1291,40 @@ open class FileStore(val dir: File) {
         const val MISS_TTL_MS = 30L * 24 * 3_600_000
         /** A removal confirmation not used within this time is dropped: it was meant for the run started then. */
         const val CONFIRMATION_TTL_MS = 12L * 3_600_000
+
+        private const val TWO = " | "
+        private const val MAX_TWO = 20_000
+
+        /** Key of [StoreData.twoSongs], the same whichever side comes first; a "|" of an id is written so that it is not the key's own. */
+        fun twoKey(serviceA: String, idA: String, serviceB: String, idB: String): String =
+            listOf("${family(serviceA)}:$idA", "${family(serviceB)}:$idB").map { it.replace("%", "%25").replace("|", "%7C") }.sorted().joinToString(TWO)
+
+        /** The two sides of a [twoKey], each "service:id". */
+        private fun sidesOf(key: String): Pair<String, String>? =
+            key.split(TWO).takeIf { it.size == 2 }?.map { it.replace("%7C", "|").replace("%25", "%") }?.let { (a, b) -> a to b }
+
+        /** The cache keys of the pair [key], each with the song that would make the two one. */
+        private fun asMatches(key: String): List<Pair<String, String>> {
+            val (a, b) = sidesOf(key) ?: return emptyList()
+            return listOf("$a>${b.substringBefore(':')}" to b.substringAfter(':'), "$b>${a.substringBefore(':')}" to a.substringAfter(':'))
+        }
+
+        private fun chosenSince(d: StoreData, key: String, said: Long): Boolean = asMatches(key).any { (k, id) -> d.reviewDecisions[k]?.let { it.track == id && it.at > said } == true }
+
+        private fun bounded(two: Map<String, Long>): Map<String, Long> = if (two.size <= MAX_TWO) two else two.entries.sortedBy { it.value }.takeLast(MAX_TWO).associate { it.key to it.value }
+
+        /**
+         * [d] once other matches and choices were brought into it (a configuration file, the user's own server),
+         * with [two] said there: of "two songs" and a choice of one for the other the newest stands, and a match
+         * the engine made never stands against the person's word.
+         */
+        fun settled(d: StoreData, two: Map<String, Long> = emptyMap()): StoreData {
+            val all = d.twoSongs + two.filter { (k, at) -> at > (d.twoSongs[k] ?: 0) }
+            if (all.isEmpty()) return d
+            val stands = all.filter { (k, said) -> !chosenSince(d, k, said) }
+            val gone = stands.keys.flatMap(::asMatches).filter { (k, id) -> d.matchCache[k] == id || d.reviewDecisions[k]?.track == id }.mapTo(HashSet()) { it.first }
+            return d.copy(twoSongs = bounded(stands), matchCache = d.matchCache - gone, autoMatches = d.autoMatches - gone, matchUsed = d.matchUsed - gone, reviewDecisions = d.reviewDecisions - gone)
+        }
 
         fun cacheKey(srcProvider: String, srcTrackId: String, dstProvider: String) = "${family(srcProvider)}:$srcTrackId>${family(dstProvider)}"
 

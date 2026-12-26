@@ -5,6 +5,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.MatchView
 import com.xlollx.songport.sync.SavedMatches
 
@@ -30,6 +31,8 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
         val artists = if (t.artists.isEmpty()) "" else "<br><span class=\"muted\">${h(t.artistLine)}</span>"
         return h(t.title) + artists
     }
+    fun lengths(row: MatchView.Row): String =
+        row.lengths?.let { (a, b) -> "<br><span class=\"muted\">${h(Texts.t("match_view_lengths", Durations.format(a), Durations.format(b)))}</span>" }.orEmpty()
     val body = StringBuilder()
     body.append("""<p><a href="/syncs/${q(job.id)}">← ${h(job.name)}</a></p>""")
     body.append("""<div class="card"><p class="muted">${th("web_every_song_remembered_between_and", src, dst, """<a href="/tofix">""", """<a href="/tools/matches">""")}</p>""")
@@ -59,7 +62,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
                 row.how == MatchView.How.FUZZY -> "${row.percent ?: 0}%"
                 else -> ""
             }
-            body.append("<tr><td class=\"main\">${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td class=\"main to\">$target</td><td><span class=\"badge\">${h(how)}</span></td></tr>")
+            body.append("<tr><td class=\"main\">${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td class=\"main to\">$target</td><td><span class=\"badge\">${h(how)}</span>${lengths(row)}</td></tr>")
         }
         body.append("</tbody></table>")
         if (list.size > SHOWN) body.append("""<p class="muted">…${th("web_and_more_search_to_find_them", list.size - SHOWN)}</p>""")

@@ -2175,4 +2175,7 @@
     <string name="web_chat_placeholder">123456789 or @channel</string>
     <string name="web_listening">listening…</string>
     <string name="web_cookie_and_when_listed">%1$s (and %2$s, %3$s when listed)</string>
+    <string name="web_told_apart">%1$s told apart: the next run looks for each song on its own</string>
+    <string name="web_two_songs_from_now_on">Two songs from now on: the next run looks for each on its own.</string>
+    <string name="web_exact_copies_keep_only">Exact copies keep only what their source has: the next run of these may take one of the two off: %1$s.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.model.SyncReport
@@ -17,6 +18,27 @@ import kotlinx.serialization.json.Json
  * rows are kept, removed or ignored together (issue #26).
  */
 private val json = Json { ignoreUnknownKeys = true }
+
+/** The reasons of a result or a match in the app's own words, one after the other; "" when there is none. */
+internal fun reasons(notes: List<MatchExplain.Note>): String = notes.joinToString(" · ") { n -> MatchExplain.text(n).let { (name, words) -> Texts.t(name, *words.toTypedArray()) } }
+
+/** Why [m], or a track only proposed, is to check ([MatchExplain.ofReview]). */
+internal fun Web.reviewReasons(job: SyncJob, m: MatchReview): String =
+    reasons(MatchExplain.ofReview(env.store.data, job, m, SyncEngine(env).matchPolicy(job)))
+
+/** The exact copies between the services of [jobs]: where two songs told apart may take one off ([SyncEngine.copiesBetween]). */
+private fun Web.exactCopies(jobs: List<SyncJob>): String = jobs.flatMap { SyncEngine(env).copiesBetween(it) }.distinctBy { it.id }.joinToString(", ") { it.name }
+
+/** What to ask before [source] and [chosen] are told apart; null where no exact copy takes one off for it. */
+internal fun Web.twoSongsWarning(jobs: List<SyncJob>, source: Track, chosen: Track): String? =
+    exactCopies(jobs).takeIf { it.isNotEmpty() }?.let { Texts.t("review_two_songs_body", source.title, chosen.title, it) }
+
+/** The same for the answers of the pages, the API and the command line: " …" or "". */
+internal fun Web.exactCopiesLine(jobs: List<SyncJob>): String =
+    exactCopies(jobs).takeIf { it.isNotEmpty() }?.let { " " + tx("web_exact_copies_keep_only", it) }.orEmpty()
+
+/** A line under a song with [text]; nothing for none. */
+private fun reasonLine(text: String): String = if (text.isEmpty()) "" else "<br><span class=\"muted\">${h(text)}</span>"
 
 private fun encode(t: Track) = json.encodeToString(Track.serializer(), t)
 
@@ -64,6 +86,11 @@ internal fun Web.review(r: Web.Req, job: SyncJob, rest: List<String>) {
                 if (tickedReviews.isEmpty()) error("Tick the matches first.")
                 engine.confirmMatches(report.id, tickedReviews)
                 tx("web_kept", tracks(tickedReviews.size))
+            }
+            // The two may be another version of each other, and the person says that they are two songs.
+            "two" -> {
+                engine.twoSongs(job, listOf(uncertain ?: error("That match is no longer in the list.")))
+                tx("web_two_songs_from_now_on") + exactCopiesLine(listOf(job))
             }
             "discard", "discard-many" -> {
                 val list = if (action == "discard") listOf(uncertain ?: error("That match is no longer in the list.")) else tickedReviews
@@ -127,7 +154,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
             // Listed by the service, not offered in the account's country on any edition of its album.
             if (t.id in report.unavailable) body.append("""<br><span class="muted">${th("web_not_available_in_your_country_on", h(label(job.target.provider)))}</span>""")
             report.rejected[t.id]?.let { body.append("""<br><span class="muted">${th("web_tofix_rejected", h(label(job.target.provider)), h(it))}</span>""") }
-            if (sug != null) body.append("""<br>${th("web_closest", h(sug.artistLine), h(sug.title))}""")
+            if (sug != null) body.append("""<br>${th("web_closest", h(sug.artistLine), h(sug.title))}${reasonLine(reviewReasons(job, MatchReview(t, sug, 0.0)))}""")
             body.append("</div><div class=\"actions\">")
             if (canWrite && sug != null) body.append(Html.postButton("$base/resolve", tx("web_use_it"), fields = mapOf("track" to t.id, "chosen" to encode(sug))))
             if (canWrite) body.append(""" <a class="button secondary" href="$base/search?track=${q(t.id)}&mode=resolve">${th("files_search")}</a> """)
@@ -155,16 +182,27 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
                 ),
             )
         }
-        for (m in report.reviewTracks) {
+        val whys = report.reviewTracks.associateWith { MatchExplain.ofReview(env.store.data, job, it, SyncEngine(env).matchPolicy(job)) }
+        val gathered = MatchExplain.gathered(whys)
+        if (gathered.isNotEmpty()) {
+            val picks = gathered.joinToString("") { """<input type="hidden" name="pick" value="${h(it.source.id)}">""" }
+            body.append("""<div class="card"><b>${h(Texts.t("review_maybe_title", gathered.size))}</b><p class="muted">${h(Texts.t("review_maybe_body"))}</p><form method="post" action="$base/keep-many">$picks<button>${h(Texts.t("review_keep_all"))}</button></form></div>
+<details><summary>${h(Texts.t("review_look_each"))}</summary>""")
+        }
+        for (m in report.reviewTracks.sortedBy { it !in gathered }) {
+            if (gathered.isNotEmpty() && m == report.reviewTracks.firstOrNull { it !in gathered }) body.append("</details>")
             body.append(
                 """<div class="card"><div class="row">${tick("bulk-r", m.source.id, report.reviewTracks.size)}<div style="flex:1">${h(m.source.artistLine)} — <b>${h(m.source.title)}</b><br>
-<span class="muted">${th("web_became")}</span> ${h(m.chosen.artistLine)} — ${h(m.chosen.title)} <span class="badge">${(m.score * 100).toInt()}%</span></div><div class="actions">""",
+<span class="muted">${th("web_became")}</span> ${h(m.chosen.artistLine)} — ${h(m.chosen.title)} <span class="badge">${(m.score * 100).toInt()}%</span>${reasonLine(reasons(whys.getValue(m)))}</div><div class="actions">""",
             )
             body.append(Html.postButton("$base/confirm", tx("web_right"), fields = mapOf("track" to m.source.id)))
+            if (MatchExplain.maybeTwo(whys.getValue(m))) body.append(" " + Html.postButton("$base/two", tx("review_two_songs"), "secondary", fields = mapOf("track" to m.source.id),
+                confirm = twoSongsWarning(listOf(job), m.source, m.chosen)))
             if (canWrite) body.append(""" <a class="button secondary" href="$base/search?track=${q(m.source.id)}&mode=replace">${th("review_change")}</a> """)
             if (canWrite) body.append(Html.postButton("$base/discard", tx("web_updater_remove"), "secondary", fields = mapOf("track" to m.source.id), confirm = if (removes) tx("web_take_this_match_out_of_this", dstName) else ask))
             body.append("</div></div></div>")
         }
+        if (gathered.size == report.reviewTracks.size) body.append("</details>")
     }
     if (report.removedTracks.isNotEmpty()) {
         body.append("""<h2>${th("web_removed_3", report.removedTracks.size)}</h2><div class="card"><p class="muted">${th("web_mirror_removals_took_these_out_of")}</p><ul>""")
@@ -198,7 +236,7 @@ private fun Web.whyPage(r: Web.Req, job: SyncJob, report: SyncReport, base: Stri
             body.append("""<div class="card" style="overflow-x:auto"><table><tr><th>${th("web_candidate")}</th><th>${th("web_score")}</th><th>${th("diy_col_title")}</th><th>${th("diy_col_artist")}</th><th>${th("lb_length")}</th><th>${th("why_axis_version")}</th><th>${th("diy_col_album")}</th><th></th></tr>""")
             for (e in rows) {
                 val t = e.track
-                body.append("""<tr><td>${h(t.title)} — ${h(t.artistLine)}${duration(t.durationMs)}<br><span class="muted">${h(MatchExplain.reasonsLine(e))}</span></td>""")
+                body.append("""<tr><td>${h(t.title)} — ${h(t.artistLine)}${duration(t.durationMs)}<br><span class="muted">${h(reasons(e.notes))}</span></td>""")
                 body.append("""<td><b>${pct(e.score)}%</b></td><td>${pct(e.title)}%</td><td>${e.artist?.let { "${pct(it)}%" } ?: "–"}</td>""")
                 body.append("""<td>×${"%.2f".format(e.length)}</td><td>×${"%.2f".format(e.version)}</td><td>×${"%.2f".format(e.album)}</td><td>""")
                 if (canWrite) body.append(Html.postButton("$base/resolve", tx("review_use_this"), "secondary", fields = mapOf("track" to srcId, "chosen" to encode(t))))
@@ -217,7 +255,7 @@ internal suspend fun Web.whyRows(job: SyncJob, source: Track): List<MatchExplain
     val engine = SyncEngine(env)
     val found = engine.searchOnTarget(job, query, source)
     // Scored as the sync's runs score on this target (a personal server's file names), never otherwise.
-    return MatchExplain.explainAll(source, found.hits.map { it.track }, engine.matchPolicy(job))
+    return MatchExplain.explained(found, source, engine.matchPolicy(job))
 }
 
 private fun pct(v: Double) = Math.round(v.coerceIn(0.0, 1.0) * 100)
@@ -254,8 +292,8 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
             }
             body.append(
                 """<div class="card"><div class="row"><div><b>${h(hit.track.title)}</b><br><span class="muted">${h(hit.track.artistLine)}${if (hit.track.album.isNotBlank()) " · " + h(hit.track.album) else ""}${duration(hit.track.durationMs)}</span>
-${where?.let { """<span class="badge">$it</span> """ } ?: ""}<span class="badge">${(hit.score * 100).toInt()}%</span></div><div class="actions">""" +
-                    Html.postButton("$base/${if (replace) "replace" else "resolve"}", tx("collection_pick"), fields = mapOf("track" to srcId, "chosen" to encode(hit.track))) +
+${where?.let { """<span class="badge">$it</span> """ } ?: ""}<span class="badge">${(hit.score * 100).toInt()}%</span>${reasonLine(reasons(hit.why?.label.orEmpty()))}</div><div class="actions">""" +
+                    Html.postButton("$base/${if (replace) "replace" else "resolve"}", tx("collection_pick"), if (hit.why?.likely == false) "secondary" else "", fields = mapOf("track" to srcId, "chosen" to encode(hit.track))) +
                     "</div></div></div>",
             )
         }

@@ -81,7 +81,7 @@ class KeptDataTest {
 
     private val state = mapOf(
         "jobs" to JOINED, "reports" to HISTORY, "matchCache" to JOINED, "autoMatches" to JOINED, "ignoredTracks" to JOINED,
-        "reviewDecisions" to JOINED, "settings" to FILE, "wrapped" to HISTORY, "serverKeys" to FILE,
+        "reviewDecisions" to JOINED, "twoSongs" to JOINED, "settings" to FILE, "wrapped" to HISTORY, "serverKeys" to FILE,
         // The user's own multi syncs; a playlist shared with other people stays with this device's key.
         "groups" to JOINED, "collections" to MISSED,
         "droppedAdded" to JOINED, // the songs counted by runs no longer in the history: the larger of the two totals
@@ -114,6 +114,7 @@ class KeptDataTest {
         listingGaps = mapOf("j" to com.xlollx.songport.sync.ListingGap("csv|a", gap = 2)),
         targetSongs = mapOf("j" to com.xlollx.songport.sync.TargetSongs("csv|b", setOf("x"))),
         wanted = mapOf("w" to WantedMark(1, got = true)), wantedSince = 1, wantedImports = listOf(WantedImport("app", "A song")),
+        twoSongs = mapOf("a:4 | b:5" to 1L),
         reviewDecisions = mapOf("a:3>b" to ReviewDecision(DecisionKind.IGNORE, null, 1)), handedOver = mapOf("j" to HandedOver("s", 1, true)), serverPairs = mapOf("j" to "s"),
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),

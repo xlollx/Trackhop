@@ -210,6 +210,9 @@ private fun MatchViewRow(
                 else -> row.target?.takeIf { it.title.isNotBlank() }?.let { listOfNotNull(it.title, it.artistLine.ifBlank { null }).joinToString(" · ") } ?: dstName
             }
             Text("→ $to", style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            row.lengths?.let { (here, there) ->
+                Text(stringResource(R.string.match_view_lengths, com.xlollx.songport.sync.Durations.format(here), com.xlollx.songport.sync.Durations.format(there)), style = MaterialTheme.typography.bodySmall, color = muted)
+            }
         }
         Spacer(Modifier.width(8.dp))
         val how = row.how
