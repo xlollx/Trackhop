@@ -64,7 +64,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
                 row.how == MatchView.How.FUZZY -> "${row.percent ?: 0}%"
                 else -> ""
             }
-            body.append("<tr><td class=\"main\">${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td class=\"main to\">$target</td><td><span class=\"badge${if (row.state == MatchView.State.NOT_FOUND || row.low) " warn" else ""}\">${h(how)}</span>${lengths(row)}</td><td class=\"act\">${matchRowMenu(job, row, r.query)}</td></tr>")
+            body.append("<tr><td class=\"main\">${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td class=\"main to\">$target</td><td>${if (how.isEmpty()) "" else "<span class=\"badge${if (row.state == MatchView.State.NOT_FOUND || row.low) " warn" else ""}\">${h(how)}</span>"}${lengths(row)}</td><td class=\"act\">${matchRowMenu(job, row, r.query)}</td></tr>")
         }
         body.append("</tbody></table>")
         if (list.size > SHOWN) body.append("""<p class="muted">…${th("web_and_more_search_to_find_them", list.size - SHOWN)}</p>""")

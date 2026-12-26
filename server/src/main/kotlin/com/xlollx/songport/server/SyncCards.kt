@@ -314,7 +314,7 @@ internal object SyncCardsCss {
 .cb button,.cb .pv,.cf>form button{display:flex;align-items:center;justify-content:center;gap:6px}.cb .mi{width:18px;height:18px}
 .mo{position:relative;margin:0}.mo>summary{list-style:none;display:flex;align-items:center;justify-content:center;width:40px;height:44px;cursor:pointer;color:var(--ink-2)}.mo>summary::-webkit-details-marker{display:none}.mo>summary .mi{width:24px;height:24px}
 .mo[open]>summary::before{content:"";position:fixed;z-index:59;top:0;right:0;bottom:0;left:0;cursor:default}
-.menu{position:absolute;z-index:60;right:0;top:100%;min-width:230px;padding:8px 0;border-radius:var(--card-r);background:var(--surface);box-shadow:var(--pop-sh)}.menu>.t{display:none}
+.menu{text-align:start;position:absolute;z-index:60;right:0;top:100%;min-width:230px;padding:8px 0;border-radius:var(--card-r);background:var(--surface);box-shadow:var(--pop-sh)}.menu>.t{display:none}
 .menu a,.menu button{display:flex!important;align-items:center;justify-content:flex-start!important;gap:14px;width:100%;min-height:44px;box-sizing:border-box;margin:0;padding:8px 18px;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:inherit;font-size:15px;font-weight:500;text-align:start;text-decoration:none;cursor:pointer}.menu a:hover,.menu button:hover{background:var(--surface-2)!important}
 .menu .mi{width:20px!important;height:20px!important;color:var(--ink-2)}.menu .bad{color:var(--err)!important}.menu .bad .mi{color:inherit}.only-small{display:none}
 .large .ci .ch{display:none}.large>.cf{grid-template:"d n s" "o o o" "i i i" "f f f" "h h h" "x x x" "c c c" "b b b"/auto minmax(0,1fr) auto}
