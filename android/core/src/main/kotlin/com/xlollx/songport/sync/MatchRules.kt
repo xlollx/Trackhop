@@ -246,7 +246,8 @@ object MatchRules {
     private fun whole(name: String, dropped: (List<String>) -> Boolean): List<String> =
         plain(PIECE.replace(name) { m -> if (dropped(plain(m.groupValues.drop(1).joinToString("")))) " " else m.value })
 
-    private fun plain(text: String): List<String> = words(Regex("[^\\p{L}\\p{N}]+").replace(fold(text).replace("&", " and ").replace("'", ""), " ").trim())
+    private val APART = Regex("[^\\p{L}\\p{N}]+")
+    private fun plain(text: String): List<String> = words(APART.replace(fold(text).replace("&", " and ").replace("'", ""), " ").trim())
 
     private fun aYear(w: String) = w.length == 4 && w.all(Char::isDigit)
     private fun ofRelease(piece: List<String>) = piece.isNotEmpty() && piece.all { it in RELEASE_EDITION || aYear(it) || it.endsWith("th") && it.first().isDigit() }
@@ -315,7 +316,7 @@ object MatchRules {
         if (w.all(Char::isDigit)) return listOf(s, c).none { n -> words(n.title).zipWithNext().any { (a, b) -> b == w && a in CATALOGUE } }
         if (w.length < 2 || w == "xl" || w == "xxl" || Matcher.roman(w) == null) return false
         return listOf(s, c).any { n ->
-            val raw = Regex("[^\\p{L}\\p{N}]+").split(n.track.title).filter { it.isNotEmpty() }
+            val raw = APART.split(n.track.title).filter { it.isNotEmpty() }
             // Where the whole title is in capitals only its last word is told by them.
             w.uppercase() in (if (n.track.title.any(Char::isLowerCase)) raw else raw.takeLast(1))
         }

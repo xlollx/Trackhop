@@ -420,7 +420,8 @@ object Matcher {
      * title (#57). [t] as it is otherwise.
      */
     internal fun asPart(t: String, other: String): String {
-        if (PART_N.containsMatchIn(t)) return t
+        // The word itself first: nearly no title has it, and every pair of songs comes through here.
+        if (NAMED !in other || hasPart(t)) return t
         val p = PART_N.find(other) ?: return t
         val m = TRAILING_N.matchEntire(t) ?: return t
         if (m.groupValues[1] != other.substring(0, p.range.first).trim()) return t
@@ -428,7 +429,9 @@ object Matcher {
         return m.groupValues[1] + " part " + n
     }
 
-    private fun partOf(t: String): String? = PART_N.find(t)?.groupValues?.get(1)
+    private const val NAMED = "part "
+    private fun hasPart(t: String): Boolean = NAMED in t && PART_N.containsMatchIn(t)
+    private fun partOf(t: String): String? = if (NAMED !in t) null else PART_N.find(t)?.groupValues?.get(1)
 
     /** The part a title names ("Oxygene, Pt. 4", "Magnetic Fields III" → "4", "3"), or null when it names none. */
     fun partNumber(title: String): String? {
@@ -437,7 +440,7 @@ object Matcher {
     }
 
     /** The numbers in a normalised title, as words: two titles with different ones are different pieces. */
-    internal fun numbers(t: String): Set<String> = t.split(' ').filter { w -> w.isNotEmpty() && w.all { it.isDigit() } }.toSet()
+    internal fun numbers(t: String): Set<String> = if (t.none { it.isDigit() }) emptySet() else t.split(' ').filter { w -> w.isNotEmpty() && w.all { it.isDigit() } }.toSet()
 
     fun normalizeArtist(s: String): String {
         var a = stripDiacritics(s).lowercase()
@@ -596,6 +599,7 @@ object Matcher {
     internal fun sameName(a: String, b: String): Boolean {
         fun forms(n: String): Set<String> = setOf(n, CHANNEL_TAIL.replace(n, "")).map { it.replace(" ", "") }.filter { it.length >= 2 }.toSet()
         if (a.isEmpty() || b.isEmpty()) return false
+        if (a == b && a.length >= 2 && ' ' !in a) return true
         val fb = forms(b)
         return forms(a).any { it in fb }
     }
@@ -862,7 +866,7 @@ object Matcher {
         // Two numbered parts: "part 4" on both says nothing of the piece. "Chants Magnetiques, Pt. 4" is
         // not "Equinoxe, Part 4", not even as the closest one (#57, 14/11): the titles are compared without it.
         // A title that is nothing but its part ("Pt. 2", "Part II") has nothing left to compare: as it is.
-        val sb = PART_N.replace(st, " ").trim(); val cb = PART_N.replace(ct, " ").trim()
+        val sb = (if (NAMED !in st) st else PART_N.replace(st, " ")).trim(); val cb = (if (NAMED !in ct) ct else PART_N.replace(ct, " ")).trim()
         var title = if (partOf(st) != null && partOf(ct) != null && !(sb.isEmpty() && cb.isEmpty())) similarity(sb, cb).let { bare ->
             if (bare >= 1.0 && partOf(st) == partOf(ct)) similarity(st, ct) else minOf(similarity(st, ct), bare)
         } else similarity(st, ct)
