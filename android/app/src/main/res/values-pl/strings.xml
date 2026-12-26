@@ -6064,4 +6064,5 @@
     <string name="review_maybe_body">Te utwory są podobne i mogą być inną wersją, innym utworem albo innego wykonawcy. Zostają bez zmian, dopóki nie zdecydujesz. Zachowaj wszystkie: każda para to jeden utwór.</string>
     <string name="review_keep_all">Zachowaj wszystkie</string>
     <string name="review_look_each">Po kolei</string>
+    <string name="why_reason_word_forgiven">wykonawca, album, długość i numer utworu się zgadzają</string>
 </resources>

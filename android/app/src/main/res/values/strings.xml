@@ -5716,4 +5716,5 @@
     <string name="review_maybe_body">These songs read alike and may be another version, another piece, or another artist\'s. They stay as they are until you say. Keep them all: each pair is one song.</string>
     <string name="review_keep_all">Keep them all</string>
     <string name="review_look_each">One by one</string>
+    <string name="why_reason_word_forgiven">artist, album, length and track number agree</string>
 </resources>

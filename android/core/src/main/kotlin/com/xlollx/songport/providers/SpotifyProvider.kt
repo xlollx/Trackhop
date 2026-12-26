@@ -255,8 +255,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         // Migrazione Spotify di febbraio/marzo 2026: /tracks e' stato tolto alle app in Development Mode
         // (risponde 403) e sostituito da /items, con "track" rinominato in "item" nella risposta.
         "$API/playlists/$playlistId/items?limit=100" + (if (offset > 0) "&offset=$offset" else "") + "&fields=" +
-            Http.enc("next,total,items(added_at,added_by(id),item(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name))," +
-                "track(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name)))")
+            Http.enc("next,total,items(added_at,added_by(id),item($SONG_FIELDS),track($SONG_FIELDS))")
 
     /**
      * One page from /items, the documented path. Which of the two paths an app may read has changed
@@ -401,6 +400,9 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
             uri = t["uri"].str ?: "spotify:track:$tid",
             explicit = t["explicit"].bool,
             year = Durations.year(t["album"]["release_date"].str),
+            trackNo = t["track_number"].int ?: 0,
+            discNo = t["disc_number"].int ?: 0,
+            albumArtist = t["album"]["artists"].arr.mapNotNull { it["name"].str }.joinToString(", "),
         )
     }
 
@@ -708,5 +710,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         /** How a path Spotify no longer serves to the app answers (Development Mode since 2026). */
         private val LEGACY_GONE = setOf(400, 403, 404, 405, 410)
         private const val API = "https://api.spotify.com/v1"
+        /** What a playlist's song is read with. The place on the album and whose album it is come in the same answer, for matching. */
+        private const val SONG_FIELDS = "id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),disc_number,track_number,album(name,artists(name))"
     }
 }

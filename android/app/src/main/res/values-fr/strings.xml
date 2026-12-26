@@ -5709,4 +5709,5 @@
     <string name="review_maybe_body">Ces titres se ressemblent et sont peut-être une autre version, un autre morceau ou d\'un autre artiste. Ils restent tels quels jusqu\'à ta décision. Tout garder : chaque paire est un seul titre.</string>
     <string name="review_keep_all">Tout garder</string>
     <string name="review_look_each">Un par un</string>
+    <string name="why_reason_word_forgiven">artiste, album, durée et numéro de piste concordent</string>
 </resources>

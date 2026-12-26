@@ -165,6 +165,20 @@ class LiveServersIT {
             println("$server: unaccented search -> ${names(noAccent)}")
         }
 
+        /** The track number and whose album it is come in the answers read anyway, in a search and in a playlist's listing. */
+        @Test fun placeOnTheAlbum() = runBlocking {
+            val found = song(p, "Daft Punk", "Digital Love")
+            val pl = newPlaylist(p, "IT $run place ${server.key}")
+            p.addTracks(ctx, pl.id, listOf(found))
+            val listed = p.tracks(ctx, pl.id).single()
+            for ((where, t) in listOf("search" to found, "playlist" to listed)) {
+                println("$server: $where: track ${t.trackNo}, disc ${t.discNo}, album by \"${t.albumArtist}\"")
+                assertEquals("$server: $where", 2, t.trackNo)
+                assertTrue("$server: $where: disc ${t.discNo}", t.discNo in 0..1)
+                assertTrue("$server: $where: album by ${t.albumArtist}", t.albumArtist in setOf("", "Daft Punk"))
+            }
+        }
+
         @Test fun playlists() = runBlocking {
             val name = "IT $run ${server.key}"
             val pl = newPlaylist(p, name)

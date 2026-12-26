@@ -30,6 +30,8 @@ object MatchExplain {
         HELD,
         /** Taken although the length, or the artist's name, differs: the rest agrees. */
         LENGTH_FORGIVEN, ARTIST_FORGIVEN,
+        /** Taken although a word of the title differs: artist, album, length and the place on the album agree. */
+        WORD_FORGIVEN,
     }
 
     /** A [reason] with the words it is told by, as the songs write them ("Extended Version", an artist's name), or "". */
@@ -90,10 +92,12 @@ object MatchExplain {
                 versionNote(src, cand)?.let(::add)
                 val apart = if (version < 1.0) null else MatchRules.difference(src, cand, policy)
                 val word = MatchRules.oneWordApart(src.title, cand.title)
+                val own = if (word == null && verdict.rule == MatchRules.Rule.OTHER_WORD) MatchRules.wordsOfTheirOwn(Matcher.normalizeTitle(src.title), Matcher.normalizeTitle(cand.title)) else null
                 when {
                     apart?.first == MatchRules.Rule.OTHER_PIECE -> add(Note(Reason.OTHER_PIECE, apart.second.joinToString(" ")))
                     apart?.first == MatchRules.Rule.MORE_WORDS -> add(Note(Reason.MORE_WORDS, MatchRules.versionWords(cand.title).ifEmpty { MatchRules.versionWords(src.title) }.ifEmpty { apart.second.joinToString(" ") }))
                     word != null -> add(Note(Reason.ONE_WORD, "${word.first} / ${word.second}"))
+                    own != null -> add(Note(if (own.first.size + own.second.size == 2) Reason.ONE_WORD else Reason.MORE_WORDS, own.toList().joinToString(" / ") { it.joinToString(" ") }))
                     title < 0.8 && !sameSong -> add(Note(Reason.OTHER_TITLE))
                 }
                 val forgiven = verdict.rule == MatchRules.Rule.ARTIST_FORGIVEN
@@ -102,6 +106,7 @@ object MatchExplain {
                 if (album < 1.0) add(Note(Reason.ALBUM))
                 if (forgiven) add(Note(Reason.ARTIST_FORGIVEN, cand.artistLine))
                 if (verdict.rule == MatchRules.Rule.LENGTH_FORGIVEN) add(Note(Reason.LENGTH_FORGIVEN))
+                if (verdict.rule == MatchRules.Rule.WORD_FORGIVEN) add(Note(Reason.WORD_FORGIVEN))
             }
         }
         return Explained(cand, verdict.score, policy.acceptThreshold, title, artist, length, diff, version, album, notes, sameSong)
@@ -138,7 +143,7 @@ object MatchExplain {
         return notes.ifEmpty { e.notes }
     }
 
-    private val MAYBE_TWO = setOf(Reason.VERSION, Reason.PLAIN_SONG, Reason.OTHER_PIECE, Reason.MORE_WORDS, Reason.OTHER_ARTIST)
+    private val MAYBE_TWO = setOf(Reason.VERSION, Reason.PLAIN_SONG, Reason.OTHER_PIECE, Reason.MORE_WORDS, Reason.ONE_WORD, Reason.OTHER_ARTIST)
 
     /** From this many on, the matches that may be two songs are one line of the review, kept with one tap. */
     const val GATHER_FROM = 5
@@ -173,6 +178,7 @@ object MatchExplain {
             Reason.HELD -> if (named) "why_reason_held_for" else "why_reason_held"
             Reason.LENGTH_FORGIVEN -> "why_reason_length_forgiven"
             Reason.ARTIST_FORGIVEN -> "why_reason_artist_forgiven"
+            Reason.WORD_FORGIVEN -> "why_reason_word_forgiven"
         } to listOf(note.words).filter { named && note.reason != Reason.ARTIST_FORGIVEN }
     }
 
@@ -195,6 +201,7 @@ object MatchExplain {
             Reason.HELD -> if (n.words.isEmpty()) "already in this playlist for another song" else "already in this playlist for: ${n.words}"
             Reason.LENGTH_FORGIVEN -> "taken all the same: title, artist and album agree"
             Reason.ARTIST_FORGIVEN -> "artist written another way, the rest agrees"
+            Reason.WORD_FORGIVEN -> "taken all the same: artist, album, length and track number agree"
         }
     }
 }

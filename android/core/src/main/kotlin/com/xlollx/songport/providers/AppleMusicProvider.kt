@@ -328,6 +328,8 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
             // A library song Apple can still play carries playParams; one pulled from the catalogue has none.
             available = !a["playParams"].isNullish,
             genre = genres(a),
+            trackNo = a["trackNumber"].int ?: 0,
+            discNo = a["discNumber"].int ?: 0,
         )
     }
 
@@ -356,6 +358,8 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
             explicit = a["contentRating"].str?.let { it == "explicit" },
             year = Durations.year(a["releaseDate"].str),
             genre = genres(a),
+            trackNo = a["trackNumber"].int ?: 0,
+            discNo = a["discNumber"].int ?: 0,
         )
     }
 

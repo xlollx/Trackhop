@@ -27,7 +27,7 @@ object Matcher {
      * 4 with 2.2: traditional and simplified Chinese as one, artists' other names from MusicBrainz,
      * title and album when the artists are written in two scripts, version words in more languages.
      * 5 with [MatchRules]: another version, another piece and another act are never taken unasked, and
-     * one thing that disagrees is forgiven where everything else agrees.
+     * one thing that disagrees is forgiven where everything else agrees (the place on the album is read too).
      */
     val REVISION: Int get() = if (Features.v2) 5 else 2
 
@@ -654,6 +654,7 @@ object Matcher {
         internal val loose: Set<String> by lazy { MatchRules.looseMarkers(MatchRules.proper(track)) }
         internal val album: String by lazy { normalizeAlbum(track.album) }
         internal val liveAlbum: Boolean by lazy { albumIsLive(track.album) }
+        internal val albumArtist: String by lazy { Hanzi.simplified(normalizeArtist(track.albumArtist)) }
         /** A remaster, a clean or explicit edition, by its title or its album ([looseLength]). */
         internal val edition: Boolean by lazy { EDITION_WORDS.containsMatchIn(track.title) || EDITION_WORDS.containsMatchIn(track.album) }
         /** The same track with a title and an album in spaced letters read as words ([joinSpaced]): what is compared. */

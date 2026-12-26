@@ -97,6 +97,10 @@ class MatchRulesTest {
         assertFalse(sure(s, MatchCases.hiddenTrack, server.copy(strictness = 1)))
         val comp = MatchCases.cases.first { it.id == "8-various-artists" }
         assertFalse(sure(comp.source, comp.candidates[0], server.copy(strictness = 1)))
+        for (id in listOf("8-one-word", "8-album-artist")) MatchCases.cases.first { it.id == id }.let { c ->
+            assertTrue(id, sure(c.source, c.candidates[0]))
+            assertFalse("$id, strict", sure(c.source, c.candidates[0], server.copy(strictness = 1)))
+        }
     }
 
     // ------------------------------------------------------------------ the words
@@ -116,6 +120,7 @@ class MatchRulesTest {
         assertEquals("length +2:16 · taken all the same: title, artist and album agree", MatchExplain.reasonsLine(hidden))
         assertTrue(hidden.matched)
         assertEquals("artist written another way, the rest agrees", MatchExplain.reasonsLine(why("8-various-artists")))
+        assertEquals("one word of the title differs: inabissata / perduta · taken all the same: artist, album, length and track number agree", MatchExplain.reasonsLine(why("8-one-word")))
         assertEquals("", MatchExplain.reasonsLine(why("8-feat-only")))
     }
 

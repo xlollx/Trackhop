@@ -5532,4 +5532,5 @@
     <string name="review_maybe_body">비슷한 곡이라 다른 버전, 다른 곡, 다른 아티스트의 곡일 수 있어요. 결정할 때까지 그대로 둬요. 모두 그대로 두기: 각 쌍을 같은 곡으로 봐요.</string>
     <string name="review_keep_all">모두 그대로 두기</string>
     <string name="review_look_each">하나씩 보기</string>
+    <string name="why_reason_word_forgiven">아티스트, 앨범, 길이, 트랙 번호가 일치</string>
 </resources>

@@ -268,7 +268,7 @@ class LyricsContractTest : ContractTest() {
         json("""{"result":{"count":2,"titles_loop":[{"id":1,"title":"Paper Lanterns","artist":"The Velvet Orchard","lyrics":"Light the way"},{"id":2,"title":"Glass Harbour","artist":"The Velvet Orchard"}]}}""")
         assertEquals(listOf(true, false), p.lyricsSongs(env).map { it.hasLyrics })
         val words = next().bodyText()
-        assertTrue(words, words.contains("\"titles\"") && words.contains("\"tags:aldyuw\""))
+        assertTrue(words, words.contains("\"titles\"") && words.contains("\"tags:aldyutiw\""))
         val r = runCatching { SyncedLyrics.save(env, p, listOf(SyncedLyrics.Proposal(LyricsSong(song, false), SyncedLyrics.Kind.PLAIN, "x"))) }
         assertTrue(r.isFailure)
     }

@@ -223,6 +223,10 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             // The file's path: the real one, or on Navidrome without "Report real path" one made of the
             // tags ("[Unknown Artist]/[Unknown Album]/file name.mp3" for an untagged file).
             path = s["path"].str?.takeIf { it.isNotBlank() },
+            trackNo = s["track"].int ?: 0,
+            discNo = s["discNumber"].int ?: 0,
+            // OpenSubsonic servers only (Navidrome; Gonic leaves it empty in a playlist's listing).
+            albumArtist = s["displayAlbumArtist"].str.orEmpty(),
         )
     }
 

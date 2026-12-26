@@ -5700,4 +5700,5 @@
     <string name="review_maybe_body">Diese Songs ähneln sich und könnten eine andere Version, ein anderes Stück oder von einem anderen Künstler sein. Sie bleiben, wie sie sind, bis du entscheidest. Alle behalten: jedes Paar ist ein Song.</string>
     <string name="review_keep_all">Alle behalten</string>
     <string name="review_look_each">Einzeln ansehen</string>
+    <string name="why_reason_word_forgiven">Künstler, Album, Länge und Titelnummer stimmen überein</string>
 </resources>

@@ -6062,4 +6062,5 @@
     <string name="review_maybe_body">Эти песни похожи и могут быть другой версией, другой вещью или песней другого исполнителя. Они остаются как есть, пока вы не решите. Оставить все: каждая пара — одна песня.</string>
     <string name="review_keep_all">Оставить все</string>
     <string name="review_look_each">По одной</string>
+    <string name="why_reason_word_forgiven">исполнитель, альбом, длина и номер трека совпадают</string>
 </resources>

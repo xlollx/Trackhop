@@ -59,6 +59,9 @@ class ReviewedRunsTest {
         "edition" to (song("Nightjar", "Hollow Meridian", "Glass Orchard", "3:41") to song("Nightjar: Synthwave Edition", "Hollow Meridian", "Glass Orchard", "3:41")),
         "number" to (song("Lantern", "Tin Sparrow Parade", "Northern Idiom", "3:10") to song("Lantern 2", "Tin Sparrow Parade", "Northern Idiom", "3:10")),
         "words" to (song("Brine", "Ash Of A Crown", "Salinity", "3:30") to song("Brine Over Gravel", "Ash Of A Crown", "Salinity", "3:36")),
+        // Another song of the album, told by a word and its place; the same where nothing gives the place.
+        "sibling" to (song("Prima Lettera Dal Fronte", "Capoverso", "Il sarto", "3:13").copy(trackNo = 2, discNo = 1) to song("Ultima Lettera Dal Fronte", "Capoverso", "Il sarto", "3:14").copy(trackNo = 11)),
+        "unplaced" to (song("Quiet Harbour Road", "Veltro", "Forbice Mixtape", "3:13") to song("Silent Harbour Road", "Veltro", "Forbice Mixtape", "3:14")),
         "file" to (song("06 Kestrel Road", "Ash Of A Crown", "Salinity", "3:30") to song("Kestrel Road", "Ash Of A Crown", "Salinity", "3:30")),
     )
 
