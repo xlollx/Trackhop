@@ -37,14 +37,14 @@ class TokenStoreFallbackTest {
     }
 
     /** Preferences that note how they were saved: on the disk before returning (commit) or in the background (apply). */
-    private class NotingPrefs : android.content.SharedPreferences {
+    private class NotingPrefs(private val keeps: Boolean = true) : android.content.SharedPreferences {
         val saved = HashMap<String, String>()
         val how = ArrayList<String>()
         override fun edit(): android.content.SharedPreferences.Editor = object : android.content.SharedPreferences.Editor {
             private val puts = HashMap<String, String?>()
             override fun putString(key: String, value: String?) = apply { puts[key] = value }
             override fun remove(key: String) = apply { puts[key] = null }
-            override fun commit(): Boolean { how += "commit"; write(); return true }
+            override fun commit(): Boolean { how += "commit"; write(); return keeps }
             override fun apply() { how += "apply"; write() }
             private fun write() = puts.forEach { (k, v) -> if (v == null) saved.remove(k) else saved[k] = v }
             override fun putStringSet(key: String, values: MutableSet<String>?) = this
@@ -52,7 +52,7 @@ class TokenStoreFallbackTest {
             override fun putLong(key: String, value: Long) = this
             override fun putFloat(key: String, value: Float) = this
             override fun putBoolean(key: String, value: Boolean) = this
-            override fun clear() = this
+            override fun clear() = apply { saved.keys.forEach { puts[it] = null } }
         }
         override fun getAll(): MutableMap<String, *> = saved
         override fun getString(key: String, defValue: String?): String? = saved[key] ?: defValue
@@ -90,5 +90,23 @@ class TokenStoreFallbackTest {
         TokenStore.signOut(plain, "spotify", plain = true)
         TokenStore.moveStrings(plain, encrypted)
         assertEquals(mapOf("tidal" to "kept", "deezer" to "new"), encrypted.saved)
+    }
+
+    /** The secure storage opens again but does not keep what is moved into it: the sign-ins stay where they are, not lost. */
+    @Test fun signInsThatCouldNotBeMovedAreNotLost() {
+        val plain = NotingPrefs()
+        TokenStore.write(plain, "deezer", "new")
+        runCatching { TokenStore.moveStrings(plain, NotingPrefs(keeps = false)) }
+        assertEquals(mapOf("deezer" to "new"), plain.saved)
+        // The plain file, which holds the newer ones, is the store in use, and why is said.
+        val broken = NotingPrefs(keeps = false)
+        val said = ArrayList<String>()
+        assertEquals(plain, TokenStore.openOr({ broken }, { plain }, { said += it }, move = { TokenStore.moveStrings(plain, it) }))
+        assertTrue("$said", said.single() == TokenStore.unavailable && "could not be moved" in said.single())
+        // The next start, with a storage that works.
+        val works = NotingPrefs()
+        assertEquals(1, TokenStore.moveStrings(plain, works))
+        assertEquals(mapOf("deezer" to "new"), works.saved)
+        assertTrue(plain.saved.isEmpty())
     }
 }

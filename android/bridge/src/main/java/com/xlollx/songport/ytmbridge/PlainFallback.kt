@@ -58,7 +58,8 @@ internal object PlainFallback {
         if (listOf("$plainName.xml", "$plainName.xml.bak").none { File(dir, it).exists() }) return 0
         val kept = ctx.getSharedPreferences(plainName, Context.MODE_PRIVATE)
         val values = kept.all
-        if (values.isNotEmpty() && !SessionTransfer.write(into, values)) throw NotMoved("not written")
+        // A sign-in made meanwhile is whole as it is, and may be another account's: nothing of the older one stays beside it.
+        if (values.isNotEmpty() && !SessionTransfer.write(into, values, replace = values["cookies"] != null)) throw NotMoved("not written")
         val emptied = kept.edit().clear().commit()
         val deleted = ctx.deleteSharedPreferences(plainName)
         if (!emptied && !deleted) throw NotMoved("the plain file was not deleted")

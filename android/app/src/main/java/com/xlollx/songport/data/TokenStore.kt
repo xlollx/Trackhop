@@ -50,29 +50,32 @@ class TokenStore(context: Context) : TokenVault {
                     context, "tokens", key,
                     EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                     EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-                ).also { enc -> runCatching { adoptPlain(context, enc) } }
+                )
             },
             plain = { context.getSharedPreferences(PLAIN, Context.MODE_PRIVATE) },
             said = { Diagnostics.log(context, "tokens", "the secure storage could not be opened ($it): the saved sign-ins cannot be read until the app is opened again, the services show as not connected") },
+            move = { adoptPlain(context, it) },
         )
 
         /**
          * A sign-in made while the Keystore did not answer went to the plain file: once the encrypted
          * store opens again, it is moved there (it is the newer one) and the plain file deleted, so no
-         * token stays on the phone unencrypted and unread.
+         * token stays on the phone unencrypted and unread. Fails when they could not be moved: the plain
+         * file is left as it is, and stays in use.
          */
         private fun adoptPlain(context: Context, into: SharedPreferences) {
             if (!java.io.File(java.io.File(context.applicationInfo.dataDir, "shared_prefs"), "$PLAIN.xml").exists()) return
             val plain = context.getSharedPreferences(PLAIN, Context.MODE_PRIVATE)
             val n = moveStrings(plain, into)
-            context.deleteSharedPreferences(PLAIN)
+            if (!context.deleteSharedPreferences(PLAIN) && context.getSharedPreferences(PLAIN, Context.MODE_PRIVATE).all.isNotEmpty()) throw java.io.IOException("the sign-ins kept unencrypted could not be deleted")
             runCatching { Diagnostics.log(context, "tokens", "the secure storage opens again: $n sign-ins kept unencrypted meanwhile moved into it, the plain file deleted") }
         }
 
-        /** Copies the string values of [from] into [into] (overwriting; a [SIGNED_OUT] takes its own away) and empties [from]; how many. */
+        /** Copies the string values of [from] into [into] (overwriting; a [SIGNED_OUT] takes its own away) and empties [from]; how many. Fails, [from] left as it is, when [into] did not keep them. */
         internal fun moveStrings(from: SharedPreferences, into: SharedPreferences): Int {
             val values = from.all.filterValues { it is String }
-            if (values.isNotEmpty()) into.edit().apply { values.forEach { (k, v) -> if (v == SIGNED_OUT) remove(k) else putString(k, v as String) } }.commit()
+            val kept = values.isEmpty() || into.edit().apply { values.forEach { (k, v) -> if (v == SIGNED_OUT) remove(k) else putString(k, v as String) } }.commit()
+            if (!kept) throw java.io.IOException("the sign-ins kept unencrypted could not be moved into it")
             from.edit().clear().commit()
             return values.size
         }
@@ -100,11 +103,11 @@ class TokenStore(context: Context) : TokenVault {
         }
 
         /**
-         * The [encrypted] store, or [plain] when it cannot be opened: the cause is kept in
+         * The [encrypted] store, or [plain] when it cannot be opened or what [plain] holds cannot be [move]d into it: the cause is kept in
          * [unavailable] and handed to [said], never swallowed.
          */
-        internal fun <T> openOr(encrypted: () -> T, plain: () -> T, said: (String) -> Unit): T = try {
-            encrypted().also { unavailable = null }
+        internal fun <T> openOr(encrypted: () -> T, plain: () -> T, said: (String) -> Unit, move: (T) -> Unit = {}): T = try {
+            encrypted().also { move(it); unavailable = null }
         } catch (e: Exception) {
             val cause = generateSequence<Throwable>(e) { it.cause }.take(3).joinToString(" <- ") { "${it.javaClass.simpleName}: ${it.message?.take(160)}" }
             unavailable = cause
