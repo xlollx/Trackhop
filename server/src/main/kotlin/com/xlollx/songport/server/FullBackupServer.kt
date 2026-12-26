@@ -23,8 +23,8 @@ internal object FullBackupServer {
 
     /** A vault id or a client secret ([EncryptedBackup.conflicts]) as people read it. */
     fun name(id: String): String = when {
-        id.startsWith(EncryptedBackup.CLIENT_SECRET) -> id.removePrefix(EncryptedBackup.CLIENT_SECRET).let { k -> (Providers.byId(k)?.displayName ?: k) + " (client secret)" }
-        id.startsWith("notify:") -> "Notifications"
+        id.startsWith(EncryptedBackup.CLIENT_SECRET) -> id.removePrefix(EncryptedBackup.CLIENT_SECRET).let { k -> (Providers.byId(k)?.displayName ?: k) + " ${tx("web_client_secret")}" }
+        id.startsWith("notify:") -> tx("bell_title")
         id == LidarrSettings.VAULT -> "Lidarr"
         else -> Providers.byId(id)?.displayName ?: id.trim('_')
     }
@@ -74,34 +74,34 @@ internal object FullBackupServer {
         if (channels) Notify.restore(env, o.channels)
         val api = if (channels) Api.restore(env, o.secrets.server, replaceSignIns, refused) else 0 to emptyList()
         val r = EncryptedBackup.restore(env, o.secrets, replaceSignIns, webHere(env)).let { EncryptedBackup.Restored(it.signIns, it.kept + api.second, it.webSkipped, it.web) }
-        env.log("config", "imported ${s.syncs} syncs, ${s.files} files and ${r.signIns} sign-ins from ${s.writtenBy} (encrypted)${if (r.kept.isNotEmpty()) ", ${r.kept.size} sign-ins kept as they were" else ""}")
+        env.log("config", "imported ${s.syncs} syncs, ${s.files} files and ${r.signIns} sign-ins from ${s.writtenBy} (encrypted)${if (r.kept.isNotEmpty()) ", ${tx("web_sign_ins_kept_as_they_were", r.kept.size)}" else ""}")
         // Looked at again: the web plugins' keys are back by now.
         return Imported(s.copy(missing = com.xlollx.songport.plugins.PluginNeeds.missing(env, o.snapshot)), r)
     }
 
     /** What to say after an import: the web sign-ins left out, the other device to turn off. */
     fun notes(env: ServerEnv, i: Imported, replacesDevice: Boolean): String = buildString {
-        append(" Sign-ins restored: ${i.restored.signIns}.")
-        if (i.restored.kept.isNotEmpty()) append(" This server's own sign-ins kept: ${i.restored.kept.size}.")
-        if (i.restored.webSkipped) append(" The web sign-ins in the file come from a phone's Trackhop Bridge (or are not allowed here) and were not used: paste those services' cookies again.")
+        append(" ${tx("web_sign_ins_restored", i.restored.signIns)}")
+        if (i.restored.kept.isNotEmpty()) append(" ${tx("web_this_servers_own_sign_ins_kept", i.restored.kept.size)}")
+        if (i.restored.webSkipped) append(" ${tx("web_the_web_sign_ins_in_the")}")
         append(pluginsNote(i.summary))
         append(againNote(env, i.summary.again))
-        if (replacesDevice) append(" Now turn off or uninstall Trackhop on the other device, or both will run the same syncs.")
-        append(" A service may still ask you to sign in again: some sessions do not move to another device.")
+        if (replacesDevice) append(" ${tx("backup_full_reminder")}")
+        append(" ${tx("backup_full_note")}")
     }
 
     /** What a set-up needs and is not here, a sentence each with what to do; as the app's missingLines. */
     fun missingLines(missing: List<PluginNeeds.Missing>): List<String> = missing.mapNotNull { m ->
-        val what = m.names.joinToString(", ") + if (m.more > 0) " and ${m.more} more" else ""
-        val wait = "Syncs that need it: ${m.syncs}. They are kept, and their schedules wait"
+        val what = m.names.joinToString(", ") + if (m.more > 0) " ${tx("web_and_more", m.more)}" else ""
+        val wait = m.syncs
         when (m.kind) {
-            PluginNeeds.Kind.APP -> "The connector plugin for $what is not installed here. $wait for it."
-            PluginNeeds.Kind.WEB -> "The web plugin $what is not here. $wait until you add it in Settings › Web plugins."
-            PluginNeeds.Kind.OFF -> "The web plugin $what is off. $wait until you turn it on in Settings › Web plugins."
-            PluginNeeds.Kind.KEY -> "The web plugin $what needs its key again. $wait until you type it in Settings › Web plugins."
-            PluginNeeds.Kind.SERVICE -> "This Trackhop does not have: $what. Syncs that need it: ${m.syncs}. They are kept, but cannot run here."
-            PluginNeeds.Kind.BUILT_IN -> "$what was in use where the file was saved. A backup never adds it: if you want it here too, add it in Settings › Web plugins."
-            PluginNeeds.Kind.SIGN_IN -> "$what needs you to sign in again. $wait for it."
+            PluginNeeds.Kind.APP -> tx("web_the_connector_plugin_for_is_not", what, wait)
+            PluginNeeds.Kind.WEB -> tx("web_the_web_plugin_is_not_here", what, wait)
+            PluginNeeds.Kind.OFF -> tx("web_the_web_plugin_is_off_syncs", what, wait)
+            PluginNeeds.Kind.KEY -> tx("web_the_web_plugin_needs_its_key", what, wait)
+            PluginNeeds.Kind.SERVICE -> tx("web_this_trackhop_does_not_have_syncs", what, m.syncs)
+            PluginNeeds.Kind.BUILT_IN -> tx("restore_missing_community", what)
+            PluginNeeds.Kind.SIGN_IN -> tx("web_needs_you_to_sign_in_again", what, wait)
             // The plugin list confirms it by itself.
             PluginNeeds.Kind.LIST -> null
         }
@@ -113,28 +113,28 @@ internal object FullBackupServer {
 
     /** The web plugins a file brought in: those that wait for the user; then what is missing here. */
     fun pluginsNote(s: ConfigBackup.Summary): String =
-        (if (s.plugins == 0) "" else " Web plugins restored: ${s.plugins}. They are off until you read what each one may do: Settings › Web plugins.") + missingLines(s.missing).joinToString("") { " $it" }
+        (if (s.plugins == 0) "" else " ${tx("web_web_plugins_restored_they_are_off", s.plugins)}") + missingLines(s.missing).joinToString("") { " $it" }
 
     /** What was in use where the file comes from and is to be chosen again here, a sentence each with where; as the app's window after a restore. */
     fun againLines(env: ServerEnv, a: ConfigBackup.Again): List<String> = buildList {
         val mayFolders = env.may(Permissions.FOLDERS)
-        a.backups?.let { add("Automatic backups were on where the file comes from (${it.name.lowercase()}). A file never turns them on: choose when they run here in Tools › Backup & restore.") }
-        if (ConfigBackup.Folder.BACKUPS in a.folders && mayFolders) add("There the backups were also copied to a folder: choose one here in Tools › Backup & restore.")
+        a.backups?.let { add(tx("web_automatic_backups_were_on_where_the", it.name.lowercase())) }
+        if (ConfigBackup.Folder.BACKUPS in a.folders && mayFolders) add(tx("web_there_the_backups_were_also_copied"))
         val others = a.folders.mapNotNull {
             when (it) {
                 ConfigBackup.Folder.BACKUPS -> null
-                ConfigBackup.Folder.MISSING_SONGS -> "Missing on my server"
+                ConfigBackup.Folder.MISSING_SONGS -> tx("web_lidarr_page_title")
                 ConfigBackup.Folder.GAMES -> "osu!, Beat Saber"
                 ConfigBackup.Folder.CLONE_HERO -> "Clone Hero"
                 ConfigBackup.Folder.KODI -> "Kodi"
             }
         }
-        if (others.isNotEmpty() && mayFolders) add("Other folders to choose again, each on its own page: ${others.joinToString(", ")}.")
+        if (others.isNotEmpty() && mayFolders) add(tx("again_folders", others.joinToString(", ")))
         if (env.may(Permissions.API)) {
-            if ("webhook" in a.server && Api.webhook(env).isEmpty()) add("A webhook was set where the file comes from. Its address is only in an encrypted backup: enter it again in Tools › API.")
-            if ("token" in a.server && !Api.enabled(env)) add("Scripts or apps used an API token there. Make a new one here in Tools › API and give it to them.")
+            if ("webhook" in a.server && Api.webhook(env).isEmpty()) add(tx("web_a_webhook_was_set_where_the"))
+            if ("token" in a.server && !Api.enabled(env)) add(tx("web_scripts_or_apps_used_an_api"))
         }
-        if (a.shared > 0) add("Playlists shared with other people that stayed on the other device: ${a.shared}. Join them again here with an invite.")
+        if (a.shared > 0) add(tx("web_playlists_shared_with_other_people_2", a.shared))
     }
 
     fun againNote(env: ServerEnv, a: ConfigBackup.Again): String = againLines(env, a).joinToString("") { "\n$it" }
@@ -143,5 +143,5 @@ internal object FullBackupServer {
     fun againJson(env: ServerEnv, a: ConfigBackup.Again): kotlinx.serialization.json.JsonArray? =
         againLines(env, a).takeIf { it.isNotEmpty() }?.let { l -> kotlinx.serialization.json.JsonArray(l.map { kotlinx.serialization.json.JsonPrimitive(it) }) }
 
-    const val NEWER = "This file is an encrypted backup with sign-ins, made by a newer Trackhop feature: this Trackhop cannot read it yet. Update it, or use a backup without sign-ins."
+    val NEWER get() = tx("web_this_file_is_an_encrypted_backup")
 }

@@ -5,7 +5,6 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.PlexProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -22,34 +21,34 @@ internal fun Web.plexAccounts(): List<PlexProvider> = Providers.connectors().fil
 
 /** The tool's tile under Discover, when a Plex server is connected. */
 internal fun Web.plexTool(): Tool? = if (plexAccounts().isEmpty()) null else
-    Tool("/tools/plex", "Sounds like (Plex)", "Sonic mixes and journeys from your Plex server",
-        "Songs that sound like one you pick, or a journey from one song to another, from your Plex server's sonic analysis. Also: copy a playlist to a user of the server.", "wave")
+    Tool("/tools/plex", tx("discover_sonic_title"), tx("web_sonic_mixes_and_journeys_from_your"),
+        tx("web_songs_that_sound_like_one_you"), "wave")
 
 private fun line(t: Track) = "${h(t.artistLine)} — ${h(t.title)}"
 
 /** GET /tools/plex: the form, then the songs; POST /tools/plex/save and /tools/plex/copy. */
 internal fun Web.plexPage(r: Web.Req, rest: List<String>) {
     val accounts = plexAccounts()
-    if (accounts.isEmpty()) return send(r.ex, 200, page("Sounds like (Plex)", """<div class="card muted">Connect a Plex server first (Services).</div>"""))
+    if (accounts.isEmpty()) return send(r.ex, 200, page(tx("discover_sonic_title"), """<div class="card muted">${th("web_connect_a_plex_server_first")}</div>"""))
     val asked = r.form["account"] ?: r.query["account"]
     // A link, save or copy that names its server: never another one in its place (the same ids are other
     // songs and playlists there, and the page's copy form would then send that other server).
     val plex = accounts.firstOrNull { it.id == asked }
-        ?: if (asked != null) return redirect(r.ex, "/tools/plex?err=${q("That Plex server is no longer connected.")}") else accounts.first()
+        ?: if (asked != null) return redirect(r.ex, "/tools/plex?err=${q(tx("web_that_plex_server_is_no_longer"))}") else accounts.first()
     when (rest.firstOrNull()) {
         "save" -> {
             val ids = r.form["ids"].orEmpty().split(',').filter { it.isNotBlank() }
-            val name = r.form["name"]?.trim().orEmpty().ifEmpty { "Sounds like" }
-            val made = runCatching { runBlocking { plex.createPlaylist(env, name, "Made by Trackhop from Plex's sonic analysis").also { p -> plex.addTracks(env, p.id, ids.map { Track(id = it, title = "") }) } } }
+            val name = r.form["name"]?.trim().orEmpty().ifEmpty { tx("sonic_like") }
+            val made = runCatching { runBlocking { plex.createPlaylist(env, name, tx("web_made_by_trackhop_from_plexs_sonic")).also { p -> plex.addTracks(env, p.id, ids.map { Track(id = it, title = "") }) } } }
             return made.fold(
-                { redirect(r.ex, "/tools/plex?account=${q(plex.id)}&ok=${q("Saved as \"$name\" on Plex (${ids.size} songs).")}") },
+                { redirect(r.ex, "/tools/plex?account=${q(plex.id)}&ok=${q(tx("web_saved_as_on_plex_songs", name, ids.size))}") },
                 { redirect(r.ex, "/tools/plex?account=${q(plex.id)}&err=${q(it.message ?: it.javaClass.simpleName)}") },
             )
         }
         "copy" -> {
             val made = runCatching { runBlocking { plex.copyToUser(env, r.form["playlist"].orEmpty(), r.form["user"].orEmpty()) } }
             return made.fold(
-                { redirect(r.ex, "/tools/plex?account=${q(plex.id)}&ok=${q("Copied: \"${it.name}\".")}") },
+                { redirect(r.ex, "/tools/plex?account=${q(plex.id)}&ok=${q(tx("web_copied", it.name))}") },
                 { redirect(r.ex, "/tools/plex?account=${q(plex.id)}&err=${q(it.message ?: it.javaClass.simpleName)}") },
             )
         }
@@ -62,24 +61,24 @@ internal fun Web.plexPage(r: Web.Req, rest: List<String>) {
     val body = StringBuilder()
     r.query["ok"]?.let { body.append("""<div class="card ok">${h(it)}</div>""") }
     r.query["err"]?.let { body.append("""<div class="card err">${h(it)}</div>""") }
-    val accountField = if (accounts.size > 1) """<label>Server</label><select name="account">${accounts.joinToString("") { """<option value="${h(it.id)}"${if (it.id == plex.id) " selected" else ""}>${h(it.label(env))}</option>""" }}</select>"""
+    val accountField = if (accounts.size > 1) """<label>${th("notify_field_ntfy_server")}</label><select name="account">${accounts.joinToString("") { """<option value="${h(it.id)}"${if (it.id == plex.id) " selected" else ""}>${h(it.label(env))}</option>""" }}</select>"""
         else """<input type="hidden" name="account" value="${h(plex.id)}">"""
     body.append(
         """<form method="get" action="/tools/plex" class="card">$accountField
-<label>Song</label><input type="text" name="song" value="${h(song)}" placeholder="Teardrop" required>
-<p><label><input type="radio" name="mode" value="like"${if (!adventure) " checked" else ""}> Sounds like</label>
-<label><input type="radio" name="mode" value="adventure"${if (adventure) " checked" else ""}> Sonic adventure to</label></p>
-<input type="text" name="to" value="${h(to)}" placeholder="Roads (Sonic adventure only)">
-<p><button>Find</button></p><p class="muted">Needs a Plex Pass server that analysed its music (sonic analysis).</p></form>""",
+<label>${th("web_song")}</label><input type="text" name="song" value="${h(song)}" placeholder="${th("web_teardrop")}" required>
+<p><label><input type="radio" name="mode" value="like"${if (!adventure) " checked" else ""}> ${th("sonic_like")}</label>
+<label><input type="radio" name="mode" value="adventure"${if (adventure) " checked" else ""}> ${th("web_sonic_adventure_to")}</label></p>
+<input type="text" name="to" value="${h(to)}" placeholder="${th("web_roads_sonic_adventure_only")}">
+<p><button>${th("sonic_find")}</button></p><p class="muted">${th("web_needs_a_plex_pass_server_that")}</p></form>""",
     )
     if (song.isNotEmpty()) {
         val result = runCatching {
             runBlocking {
                 val from = r.query["fromId"]?.let { id -> Track(id = id, title = song) } ?: plex.findSongs(env, song).firstOrNull()
-                    ?: throw IllegalStateException("No song called \"$song\" on ${plex.label(env)}.")
+                    ?: throw IllegalStateException(tx("web_no_song_called_on", song, plex.label(env)))
                 val list = if (adventure) {
-                    val end = plex.findSongs(env, to.ifEmpty { throw IllegalStateException("Say where the adventure ends.") }).firstOrNull()
-                        ?: throw IllegalStateException("No song called \"$to\" on ${plex.label(env)}.")
+                    val end = plex.findSongs(env, to.ifEmpty { throw IllegalStateException(tx("web_say_where_the_adventure_ends")) }).firstOrNull()
+                        ?: throw IllegalStateException(tx("web_no_song_called_on", to, plex.label(env)))
                     plex.sonicAdventure(env, from.id, end.id)
                 } else plex.soundsLike(env, from.id)
                 from to list
@@ -87,12 +86,12 @@ internal fun Web.plexPage(r: Web.Req, rest: List<String>) {
         }
         result.exceptionOrNull()?.let { body.append("""<div class="card err">${h(it.message ?: it.javaClass.simpleName)}</div>""") }
         result.getOrNull()?.let { (from, list) ->
-            body.append("""<div class="card"><h3>${if (adventure) "From " + line(from) else "Sounds like " + line(from)}</h3>""")
-            if (list.isEmpty()) body.append("""<p class="muted">Plex gave nothing: the server may not have analysed this song yet.</p>""")
+            body.append("""<div class="card"><h3>${if (adventure) "${th("transfer_from")} " + line(from) else "${th("sonic_like")} " + line(from)}</h3>""")
+            if (list.isEmpty()) body.append("""<p class="muted">${th("web_plex_gave_nothing_the_server_may")}</p>""")
             else body.append("<ol>" + list.joinToString("") { "<li>${line(it)}</li>" } + "</ol>")
             if (list.isNotEmpty()) body.append(
                 """<form method="post" action="/tools/plex/save"><input type="hidden" name="account" value="${h(plex.id)}"><input type="hidden" name="ids" value="${h(list.joinToString(",") { it.id })}">
-<label>Name</label><input type="text" name="name" value="${h(if (adventure) "${from.title} → $to" else "Sounds like ${from.title}")}"><p><button>Save as a Plex playlist</button></p></form>""",
+<label>${th("editor_name")}</label><input type="text" name="name" value="${h(if (adventure) "${from.title} → $to" else tx("sonic_name_like", from.title))}"><p><button>${th("web_save_as_a_plex_playlist")}</button></p></form>""",
             )
             body.append("</div>")
         }
@@ -100,19 +99,19 @@ internal fun Web.plexPage(r: Web.Req, rest: List<String>) {
     // Copy a playlist to a user of the server.
     val users = runCatching { runBlocking { plex.homeUsers(env) } }
     val playlists = runCatching { runBlocking { plex.playlists(env) } }.getOrDefault(emptyList())
-    body.append("""<h2 id="copy">Copy a playlist to a Plex Home user</h2>""")
+    body.append("""<h2 id="copy">${th("web_copy_a_playlist_to_a_plex")}</h2>""")
     users.exceptionOrNull()?.let { body.append("""<div class="card muted">${h(it.message ?: it.javaClass.simpleName)}</div>""") }
     users.getOrNull()?.let { list ->
-        if (list.isEmpty()) body.append("""<div class="card muted">This server is not shared with anyone yet.</div>""")
+        if (list.isEmpty()) body.append("""<div class="card muted">${th("plex_copy_nobody")}</div>""")
         else body.append(
             """<form method="post" action="/tools/plex/copy" class="card"><input type="hidden" name="account" value="${h(plex.id)}">
-<label>Playlist</label><select name="playlist" data-find>${playlists.joinToString("") { """<option value="${h(it.id)}"${if (it.id == r.query["copy"]) " selected" else ""}>${h(it.name)}</option>""" }}</select>
-<label>To</label><select name="user">${list.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select>
-<p><button>Copy</button></p><p class="muted">The copy goes in their library on this server, with the same songs.</p></form>""",
+<label>${th("editor_playlist")}</label><select name="playlist" data-find>${playlists.joinToString("") { """<option value="${h(it.id)}"${if (it.id == r.query["copy"]) " selected" else ""}>${h(it.name)}</option>""" }}</select>
+<label>${th("transfer_to")}</label><select name="user">${list.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select>
+<p><button>${th("setup_copy")}</button></p><p class="muted">${th("plex_copy_note")}</p></form>""",
         )
     }
     body.append("""<p class="muted">API: GET /api/v1/plex/{account}/sounds-like?track=…, /sonic-adventure?from=…&amp;to=…, /home-users; POST /plex/{account}/playlists/{id}/copy · CLI: trackhop plex</p>""")
-    send(r.ex, 200, page("Sounds like (Plex)", body.toString()))
+    send(r.ex, 200, page(tx("discover_sonic_title"), body.toString()))
 }
 
 /** The API: /plex/{account}/search|sounds-like|sonic-adventure|home-users, POST /plex/{account}/playlists/{id}/copy. */

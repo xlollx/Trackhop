@@ -32,38 +32,38 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
     }
     val body = StringBuilder()
     body.append("""<p><a href="/syncs/${q(job.id)}">← ${h(job.name)}</a></p>""")
-    body.append("""<div class="card"><p class="muted">Every song remembered between $src and $dst, with the song matched to it and how: the same ISRC, the same file, the same words, or how close they read. Songs to look at come first. Nothing is asked of either service here. To change a match use <a href="/tofix">To fix</a>, <a href="/tools/matches">Saved matches</a> or the run's review.</p>""")
-    body.append("""<form method="get" action="/syncs/${q(job.id)}/matches"><input type="search" name="q" value="${h(query)}" placeholder="Search a song or an artist"> <select name="filter">""")
-    listOf(MatchView.Filter.ALL to "All", MatchView.Filter.NOT_FOUND to "Not found", MatchView.Filter.TO_REVIEW to "To review", MatchView.Filter.LOW to "Low confidence").forEach { (f, label) ->
+    body.append("""<div class="card"><p class="muted">${th("web_every_song_remembered_between_and", src, dst, """<a href="/tofix">""", """<a href="/tools/matches">""")}</p>""")
+    body.append("""<form method="get" action="/syncs/${q(job.id)}/matches"><input type="search" name="q" value="${h(query)}" placeholder="${th("saved_matches_search")}"> <select name="filter">""")
+    listOf(MatchView.Filter.ALL to tx("accounts_filter_all"), MatchView.Filter.NOT_FOUND to tx("web_stats_chart_not_found"), MatchView.Filter.TO_REVIEW to tx("nf_review"), MatchView.Filter.LOW to tx("match_view_low")).forEach { (f, label) ->
         body.append("""<option value="${f.name.lowercase()}"${if (f == filter) " selected" else ""}>${h(label)} (${MatchView.count(rows, f)})</option>""")
     }
-    body.append("""</select> <button>Show</button></form></div>""")
-    if (rows.isEmpty()) body.append("""<div class="card">Nothing is known about this sync's songs yet: run it once.</div>""")
-    else if (list.isEmpty()) body.append("""<div class="card">Nothing matches these filters.</div>""")
+    body.append("""</select> <button>${th("web_stats_show")}</button></form></div>""")
+    if (rows.isEmpty()) body.append("""<div class="card">${th("match_view_empty")}</div>""")
+    else if (list.isEmpty()) body.append("""<div class="card">${th("saved_matches_no_results")}</div>""")
     else {
-        body.append("""<div class="card"><table class="lines"><thead><tr><th>$src</th><th>$dst</th><th>How</th></tr></thead><tbody>""")
+        body.append("""<div class="card"><table class="lines"><thead><tr><th>$src</th><th>$dst</th><th>${th("web_updater_how")}</th></tr></thead><tbody>""")
         list.take(SHOWN).forEach { row ->
             val target = when (row.state) {
-                MatchView.State.NOT_FOUND -> "not found"
-                MatchView.State.IGNORED -> "ignored"
-                MatchView.State.NOT_SEARCHED -> "not searched yet"
+                MatchView.State.NOT_FOUND -> th("stat_not_found")
+                MatchView.State.IGNORED -> th("saved_matches_ignored_line")
+                MatchView.State.NOT_SEARCHED -> th("match_view_not_searched")
                 else -> song(row.target, row.target?.id.orEmpty())
             }
             val how = when {
-                row.state == MatchView.State.NOT_FOUND -> "Not found"
-                row.state == MatchView.State.TO_REVIEW -> "To review" + (row.percent?.let { " $it%" } ?: "")
-                row.how == MatchView.How.MANUAL -> "By you"
+                row.state == MatchView.State.NOT_FOUND -> tx("web_stats_chart_not_found")
+                row.state == MatchView.State.TO_REVIEW -> tx("nf_review") + (row.percent?.let { " $it%" } ?: "")
+                row.how == MatchView.How.MANUAL -> tx("match_view_how_manual")
                 row.how == MatchView.How.ISRC -> "ISRC"
-                row.how == MatchView.How.PATH -> "File path"
-                row.how == MatchView.How.EXACT -> "Exact"
+                row.how == MatchView.How.PATH -> tx("match_view_how_path")
+                row.how == MatchView.How.EXACT -> tx("match_view_how_exact")
                 row.how == MatchView.How.FUZZY -> "${row.percent ?: 0}%"
                 else -> ""
             }
             body.append("<tr><td class=\"main\">${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td class=\"main to\">$target</td><td><span class=\"badge\">${h(how)}</span></td></tr>")
         }
         body.append("</tbody></table>")
-        if (list.size > SHOWN) body.append("""<p class="muted">…and ${list.size - SHOWN} more: search to find them.</p>""")
+        if (list.size > SHOWN) body.append("""<p class="muted">…${th("web_and_more_search_to_find_them", list.size - SHOWN)}</p>""")
         body.append("</div>")
     }
-    send(r.ex, 200, page("Matches · ${job.name}", body.toString()))
+    send(r.ex, 200, page(tx("web_matches", job.name), body.toString()))
 }

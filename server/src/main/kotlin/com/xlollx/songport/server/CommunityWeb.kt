@@ -8,7 +8,6 @@ import com.xlollx.songport.community.SentReport
 import com.xlollx.songport.plugins.PluginInstaller
 import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.server.Html.h
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -326,10 +325,10 @@ private fun Web.removePage(r: Web.Req) {
         val left = if (r.form["reports"] == "1") runBlocking { community.deleteAll() } else 0
         if (left > 0) return redirect(r.ex, "$COMMUNITY/what?done=partial")
         store.remove(Community.ID)
-        return redirect(r.ex, ServerPlugins.say(env, true, "Removed, with everything it kept here."))
+        return redirect(r.ex, ServerPlugins.say(env, true, tx("web_removed_with_everything_it_kept")))
     }
     val n = community.sent().size
-    send(r.ex, 200, page("Trackhop Community", """<form method="post" action="$COMMUNITY/remove" class="card">${
+    send(r.ex, 200, page(tx("web_trackhop_community"), """<form method="post" action="$COMMUNITY/remove" class="card">${
         if (n == 0) "" else """<label class="check"><input type="checkbox" name="reports" value="1" checked> ${h(t("remove_sent", n))}</label><p class="muted">${h(t("remove_keep"))}</p>"""
     }<p><button>${h(env.text("remove"))}</button> <a class="button secondary" href="/settings/plugins">${h(env.text("cancel"))}</a></p></form>"""))
 }
@@ -340,12 +339,12 @@ internal fun Web.communityCard(snapshot: com.xlollx.songport.plugins.PluginCatal
     val alone = ServerCommunity.alone(env)
     if (!Community.offered || installed == null && !alone || installed == null && PluginInstaller(ServerPlugins.policy(this)).community(snapshot) == null) return ""
     val what = """<a class="button secondary" href="$COMMUNITY/what">${h(t("what"))}</a>"""
-    val state = when { installed == null -> null; !alone -> h(sharedReason()); installed.delisted -> "taken out of the list: off"; !installed.enabled -> "off"; else -> null }
-    return """<div class="card" id="community"><h3>Trackhop Community <span class="badge">${h(t("official"))}</span></h3><p>${h(t("desc"))}</p>${state?.let { """<p class="muted">$it</p>""" } ?: ""}<p>""" +
+    val state = when { installed == null -> null; !alone -> h(sharedReason()); installed.delisted -> tx("web_taken_out_of_the_list_off"); !installed.enabled -> tx("web_word_off"); else -> null }
+    return """<div class="card" id="community"><h3>${th("web_trackhop_community")} <span class="badge">${h(t("official"))}</span></h3><p>${h(t("desc"))}</p>${state?.let { """<p class="muted">$it</p>""" } ?: ""}<p>""" +
         when {
             installed == null -> Html.postButton("/settings/plugins", env.text("plugins24_add"), "", mapOf("action" to "find", "address" to Community.ID)) + " " + what
             else -> (if (community.active) """<a class="button" href="$COMMUNITY">${h(t("report"))}</a> """ else "") + what + " " +
-                (if (installed.delisted || !alone) "" else Html.postButton("/settings/plugins", if (installed.enabled) "Turn off" else "Turn on", "secondary", mapOf("action" to "toggle", "id" to Community.ID, "on" to if (installed.enabled) "0" else "1"))) +
+                (if (installed.delisted || !alone) "" else Html.postButton("/settings/plugins", if (installed.enabled) tx("charts_spotify_off") else tx("bell_turn_on"), "secondary", mapOf("action" to "toggle", "id" to Community.ID, "on" to if (installed.enabled) "0" else "1"))) +
                 """ <a class="button secondary" href="$COMMUNITY/remove">${h(env.text("remove"))}</a>"""
         } + "</p></div>"
 }

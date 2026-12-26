@@ -22,9 +22,9 @@ internal object UnplayableWeekly {
 
     /** Looks every service up. [all]: asked for by the person, so also the playlists read lately. What there is to say, in words. */
     suspend fun run(env: ServerEnv, all: Boolean = false, progress: (String) -> Unit = {}): String {
-        val r = PlaylistCheck.run(env, all = all) { p, name -> progress(if (name.isEmpty()) "Reading ${p.label(env)}…" else "${p.label(env)}: $name") }
+        val r = PlaylistCheck.run(env, all = all) { p, name -> progress(if (name.isEmpty()) tx("scan_reading", p.label(env)) else "${p.label(env)}: $name") }
         env.keyValues("unplayable_weekly")["retry"] = (if (r.nothingRead) System.currentTimeMillis() + RETRY_MS else 0).toString()
-        if (r.nothingRead) return "Nothing could be read: ${r.failed.distinct().joinToString("; ")}"
+        if (r.nothingRead) return tx("web_nothing_could_be_read", r.failed.distinct().joinToString("; "))
         return PlaylistCheck.last(env)?.let { summary(it) }.orEmpty()
     }
 
@@ -34,16 +34,15 @@ internal object UnplayableWeekly {
     }
 
     fun summary(l: PlaylistCheck.Last): String {
-        if (l.services == 0) return "No connected service can tell unplayable tracks apart."
-        fun n(count: Int, one: String, more: String) = "$count ${if (count == 1) one else more}"
+        if (l.services == 0) return tx("web_no_connected_service_can_tell")
         val found = listOfNotNull(
-            if (l.gone > 0) n(l.gone, "unplayable track", "unplayable tracks") else null,
-            if (l.swapped > 0) n(l.swapped, "track swapped by its service", "tracks swapped by their service") else null,
+            if (l.gone > 0) tp("web_unplayable_n", l.gone, l.gone) else null,
+            if (l.swapped > 0) tp("web_swapped_n", l.swapped, l.swapped) else null,
         )
         return listOfNotNull(
-            if (found.isEmpty()) "Every track plays." else "${found.joinToString(" and ")} in ${n(l.playlists, "playlist", "playlists")}.",
-            if (l.failed > 0) "${l.failed} could not be read." else null,
-            if (l.later > 0) "${n(l.later, "playlist waits", "playlists wait")} for the next check: a big library is looked at in turns." else null,
+            if (found.isEmpty()) tx("web_every_track_plays") else tp("web_found_in_n", l.playlists, l.playlists, if (found.size == 2) tx("web_and", found[0], found[1]) else found[0]),
+            if (l.failed > 0) tx("web_could_not_be_read", l.failed) else null,
+            if (l.later > 0) tp("web_wait_n", l.later, l.later) else null,
         ).joinToString(" ")
     }
 }
@@ -55,26 +54,26 @@ internal object UnplayableWeekly {
 internal fun Web.playlistCheckCard(path: String): String {
     val last = PlaylistCheck.last(env)
     val channels = PlaylistNews.channels(env).size
-    val told = if (channels == 0) """No notification channel takes "News about your playlists" yet: <a href="/settings/notifications">add or change one</a>. Until then what is found is on this page and under Notifications."""
-        else "Told on $channels notification ${if (channels == 1) "channel" else "channels"} (those that take \"News about your playlists\"), once a day at most."
+    val told = if (channels == 0) """${th("web_no_notification_channel_takes_news", """<a href="/settings/notifications">""")}"""
+        else tp("web_told_on_notification_channels_those", channels, channels)
     val can = PlaylistCheck.services(env).map { it.label(env) }
     return """<form method="post" action="${h(path)}" class="card"><input type="hidden" name="action" value="weekly"><input type="hidden" name="both" value="1">
 <label class="check"><input type="checkbox" name="weekly"${if (PlaylistCheck.on(env)) " checked" else ""}> ${h(env.text("notices_switch"))}</label>
 <p class="muted">${h(env.text("notices_switch_desc"))}${if (can.isEmpty()) "" else " (${h(can.joinToString(", "))})"}</p>
 <label class="check"><input type="checkbox" name="watch"${if (env.store.data.settings.watchNotices) " checked" else ""}> ${h(env.text("notices_watch_switch"))}</label>
 <p class="muted">$told${last?.let { " ${h(env.text("notices_last", Html.date(it.at)))}: ${h(UnplayableWeekly.summary(it))}" } ?: ""}</p>
-<div class="actions"><button class="secondary">Save</button> <button class="secondary" name="now" value="1">${h(env.text("notices_check_now"))}</button></div></form>"""
+<div class="actions"><button class="secondary">${th("web_lidarr_save")}</button> <button class="secondary" name="now" value="1">${h(env.text("notices_check_now"))}</button></div></form>"""
 }
 
 /** What that form asked for: the switches saved, or a look now. */
 internal fun Web.playlistCheckAction(r: Web.Req, back: String) {
     if (r.form["now"] == "1") {
-        if (Tasks.running(UnplayableWeekly.TITLE)) return redirect(r.ex, "$back?err=${q("The check is already running.")}")
+        if (Tasks.running(UnplayableWeekly.TITLE)) return redirect(r.ex, "$back?err=${q(tx("web_the_check_is_already_running"))}")
         return redirect(r.ex, "/tools/task/${q(UnplayableWeekly.start(env, all = true).id)}")
     }
     PlaylistCheck.set(env, r.form["weekly"] == "on")
     if (r.form["both"] == "1") env.store.updateSettings { it.copy(watchNotices = r.form["watch"] == "on") }
-    redirect(r.ex, "$back?ok=${q(if (PlaylistCheck.on(env)) "The weekly check is on." else "The weekly check is off.")}")
+    redirect(r.ex, "$back?ok=${q(if (PlaylistCheck.on(env)) tx("web_the_weekly_check_is_on") else tx("web_the_weekly_check_is_off"))}")
 }
 
 /** On the home page, once a sync went well and until it is answered: shall Trackhop tell when a song disappears? */

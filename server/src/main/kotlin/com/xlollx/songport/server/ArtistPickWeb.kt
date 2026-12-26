@@ -5,7 +5,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.ArtistPick
 import com.xlollx.songport.sync.Concerts
-import kotlinx.coroutines.runBlocking
 
 /**
  * The artists a Discover search looks up (the app's ArtistChooser, [ArtistPick]): the playlist's,
@@ -38,15 +37,15 @@ internal fun Web.artistPickFields(r: Web.Req, p: MusicProvider, playlistId: Stri
     val params = if (r.method == "POST") r.form else r.query
     val picked = pickedArtists(r).orEmpty()
     if (params["pick"] != "1" || playlistId == null) {
-        return """<label for="artists">Only these artists (optional)</label><input type="text" id="artists" name="artists" value="${h(params["artists"].orEmpty())}" placeholder="All the playlist's (the ones it holds most), or names separated by commas">
-<p><button class="secondary" formmethod="get" name="pick" value="1" formnovalidate>Pick from the playlist's artists…</button></p>"""
+        return """<label for="artists">${th("web_only_these_artists_optional")}</label><input type="text" id="artists" name="artists" value="${h(params["artists"].orEmpty())}" placeholder="${th("web_all_the_playlists_the_ones_it")}">
+<p><button class="secondary" formmethod="get" name="pick" value="1" formnovalidate>${th("web_pick_from_the_playlists_artists")}</button></p>"""
     }
     val all = runCatching { runBlocking { Concerts.artistsOf(p.tracks(env, playlistId)) } }.getOrDefault(emptyList())
     val query = params["find"].orEmpty()
     val rows = ArtistPick.rows(all, picked, query)
     val boxes = rows.joinToString("") { a -> """<label class="check inline"><input type="checkbox" name="artist" value="${h(a)}"${if (a in picked) " checked" else ""}> ${h(a)}</label>""" }
-    val add = ArtistPick.addable(all, picked, query)?.let { n -> """<label class="check inline"><input type="checkbox" name="artist" value="${h(n)}" checked> Add “${h(n)}”</label>""" }.orEmpty()
-    return """<input type="hidden" name="pick" value="1"><fieldset style="border:0;padding:0;margin:12px 0 0"><legend style="font-weight:600;font-size:14px">Artists (${all.size} in the playlist): none ticked is all of them</legend>
-<div class="finder"><input type="search" name="find" value="${h(query)}" placeholder="Narrow, or type a name to add" aria-label="Find an artist"> <button class="secondary" formmethod="get" formnovalidate>Find</button></div>
-<div style="max-height:22em;overflow:auto">$boxes$add${if (rows.isEmpty() && add.isEmpty()) """<p class="muted">No artist matches.</p>""" else ""}</div></fieldset>"""
+    val add = ArtistPick.addable(all, picked, query)?.let { n -> """<label class="check inline"><input type="checkbox" name="artist" value="${h(n)}" checked> ${th("artists_add_free", h(n))}</label>""" }.orEmpty()
+    return """<input type="hidden" name="pick" value="1"><fieldset style="border:0;padding:0;margin:12px 0 0"><legend style="font-weight:600;font-size:14px">${th("web_artists_in_the_playlist_none_ticked", all.size)}</legend>
+<div class="finder"><input type="search" name="find" value="${h(query)}" placeholder="${th("web_narrow_or_type_a_name_to")}" aria-label="${th("web_find_an_artist")}"> <button class="secondary" formmethod="get" formnovalidate>${th("sonic_find")}</button></div>
+<div style="max-height:22em;overflow:auto">$boxes$add${if (rows.isEmpty() && add.isEmpty()) """<p class="muted">${th("web_no_artist_matches")}</p>""" else ""}</div></fieldset>"""
 }

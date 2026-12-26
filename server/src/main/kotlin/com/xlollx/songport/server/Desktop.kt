@@ -283,6 +283,8 @@ fun main(args: Array<String>) {
         exitProcess(1)
     }
     app.started(warnNoPassword = false)
+    // The menus of the tray speak the pages' language: the choice in Settings, else the computer's.
+    Texts.speaking.set(Language.unasked(app.env))
     // Its own window where the package carries SWT and the system has a web engine; else the browser.
     if (DesktopApp.swtAvailable && !GraphicsEnvironment.isHeadless()) {
         val w = runCatching { DesktopWindow(config.baseUrl) }.onFailure { Log.add("desktop", "no window: ${it.message}") }.getOrNull()
@@ -304,19 +306,19 @@ private fun installTray(url: String, quit: () -> Unit): TrayIcon? {
     return runCatching {
         val image = DesktopApp::class.java.getResourceAsStream("/desktop/tray.png")!!.use { ImageIO.read(it) }
         val menu = PopupMenu()
-        menu.add(MenuItem("Open Trackhop").apply { addActionListener { DesktopApp.openBrowser(LocalOwner.openUrl(url)) } })
+        menu.add(MenuItem(tx("web_open_trackhop")).apply { addActionListener { DesktopApp.openBrowser(LocalOwner.openUrl(url)) } })
         if (Autostart.available) {
-            menu.add(CheckboxMenuItem("Start with the computer", Autostart.enabled()).apply {
+            menu.add(CheckboxMenuItem(tx("web_start_with_the_computer"), Autostart.enabled()).apply {
                 addItemListener { Autostart.set(state) }
             })
         }
         if (CommandLinePath.available) {
-            menu.add(CheckboxMenuItem("Use trackhop-cli in terminals", CommandLinePath.enabled()).apply {
+            menu.add(CheckboxMenuItem(tx("web_use_trackhop_cli_in_terminals"), CommandLinePath.enabled()).apply {
                 addItemListener { CommandLinePath.set(state) }
             })
         }
         menu.addSeparator()
-        menu.add(MenuItem("Quit Trackhop").apply { addActionListener { quit() } })
+        menu.add(MenuItem(tx("web_quit_trackhop")).apply { addActionListener { quit() } })
         TrayIcon(image, "Trackhop", menu).apply {
             isImageAutoSize = true
             addActionListener { DesktopApp.openBrowser(LocalOwner.openUrl(url)) }

@@ -29,25 +29,25 @@ object Backups {
         for (p in providers) {
             progress("${p.label(env)}…")
             val r = runCatching {
-                LibraryTools.backupAll(env, p) { pr -> progress("${p.label(env)}: ${pr.done}/${pr.total} playlists") }
+                LibraryTools.backupAll(env, p) { pr -> progress(tx("web_playlists", p.label(env), pr.done, pr.total)) }
             }
             r.exceptionOrNull()?.let { failures++; sb.append("""<div class="card err"><b>${h(p.label(env))}</b>: ${h(it.message)}</div>""") }
             r.getOrNull()?.let { res ->
                 failures += res.failures.size
-                sb.append("""<div class="card ok"><b>${h(p.label(env))}</b>: ${res.playlists} playlists, ${res.tracks} tracks${if (res.unchanged > 0) " (${res.unchanged} unchanged since the last backup)" else ""}""")
-                if (res.failures.isNotEmpty()) sb.append("""<br><span class="err">Not read: ${h(res.failed.joinToString(", "))}</span>""")
+                sb.append("""<div class="card ok">${th("web_playlists_tracks", h(p.label(env)), res.playlists, res.tracks)}${if (res.unchanged > 0) " ${th("web_unchanged_since_the_last_backup", res.unchanged)}" else ""}""")
+                if (res.failures.isNotEmpty()) sb.append("""<br><span class="err">${th("finder_failed", h(res.failed.joinToString(", ")))}</span>""")
                 sb.append("</div>")
             }
         }
         val copied = runCatching { copyToFolder(env) }
-        copied.getOrNull()?.let { if (it > 0) sb.append("""<p class="muted">Copied $it new files to ${h(env.store.data.settings.backupFolder)}.</p>""") }
+        copied.getOrNull()?.let { if (it > 0) sb.append("""<p class="muted">${th("web_copied_new_files_to", it, h(env.store.data.settings.backupFolder))}</p>""") }
         // Only after a copy that went well: a folder that cannot be written to loses nothing.
         if (copied.isSuccess) runCatching { deleteOld(env) }.getOrNull()?.takeIf { it > 0 }?.let { sb.append("""<p class="muted">${h(env.plural("backup_keep_deleted", it, it))}</p>""") }
-        copied.exceptionOrNull()?.let { sb.append("""<div class="card err">Copy to the folder: ${h(it.message)}</div>""") }
+        copied.exceptionOrNull()?.let { sb.append("""<div class="card err">${th("web_copy_to_the_folder", h(it.message))}</div>""") }
         env.kv()["last"] = System.currentTimeMillis().toString()
         env.log("backup", "${providers.size} services backed up, $failures failures")
         Api.notifyBackup(env, providers.size, failures)
-        return sb.append("""<p><a href="/connectors/csv">See the files</a></p>""").toString()
+        return sb.append("""<p><a href="/connectors/csv">${th("web_see_the_files")}</a></p>""").toString()
     }
 
     /** Copies the File playlists the backup folder does not have yet. Returns how many. */
@@ -55,7 +55,7 @@ object Backups {
         if (!env.may(Permissions.FOLDERS)) return 0
         val folder = env.store.data.settings.backupFolder.trim().ifEmpty { return 0 }
         val dir = File(folder)
-        if (!dir.isDirectory || !dir.canWrite()) throw IllegalStateException("$folder is not a folder Trackhop can write to")
+        if (!dir.isDirectory || !dir.canWrite()) throw IllegalStateException(tx("web_is_not_a_folder_trackhop_can", folder))
         var n = 0
         LocalFilesProvider.dir(env).listFiles { f -> f.isFile && f.extension == "csv" }.orEmpty().forEach { f ->
             val out = File(dir, f.name)

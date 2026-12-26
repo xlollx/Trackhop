@@ -14,7 +14,6 @@ import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.plugins.RegistryProblem
 import com.xlollx.songport.plugins.WebPlugins
 import com.xlollx.songport.server.Html.h
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -240,28 +239,28 @@ internal fun Web.pluginsJson(catalog: PluginCatalog.Snapshot) = buildJsonObject 
 
 /** One change of an update, in words: the old and the new. */
 private fun changeText(c: PluginChange, notice: String?): String = when (c.what) {
-    PluginChange.What.ADDRESS -> "Its address changes: ${c.from} → ${c.to}"
-    PluginChange.What.KEY -> "How its key is sent changes: ${c.from.ifEmpty { "no key" }} → ${c.to.ifEmpty { "no key" }}"
-    PluginChange.What.LINKS -> "It would also be sent these links: ${c.to}"
-    PluginChange.What.UNOFFICIAL -> "It is no longer official: ${notice.orEmpty()}"
+    PluginChange.What.ADDRESS -> tx("web_its_address_changes", c.from, c.to)
+    PluginChange.What.KEY -> tx("web_key_sent_changes", c.from.ifEmpty { tx("web_no_key") }, c.to.ifEmpty { tx("web_no_key") })
+    PluginChange.What.LINKS -> tx("plugins24_change_links", c.to)
+    PluginChange.What.UNOFFICIAL -> tx("web_it_is_no_longer_official", notice.orEmpty())
 }
 
-private const val STALE_LIST = "This plugin list was written more than 30 days ago: what was taken out of it since is not known here."
-private const val LOOK_FIRST = "Restored from a backup: it comes on after you read what it may do and allow it. Find it by its id (Settings › Web plugins, POST /plugins/find, trackhop plugins add <id>)."
+private val STALE_LIST get() = tx("web_this_plugin_list_was_written_more")
+private val LOOK_FIRST get() = tx("web_restored_from_a_backup_it_comes")
 private const val KEY_AGAIN = "Its key was for the address of before: on another server it is deleted, and you give it again."
 
 private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reason) {
-    PluginInstaller.Reason.NOT_AN_ADDRESS -> "Not a plugin address (https://…) or the id of a plugin of the list."
-    PluginInstaller.Reason.NOT_LISTED -> r.detail ?: "Not in the Trackhop plugin list."
-    PluginInstaller.Reason.NOT_A_PLUGIN -> "This address does not answer like a Trackhop plugin" + (r.detail?.let { " ($it)" } ?: "") + "."
-    PluginInstaller.Reason.INVALID -> "This plugin's manifest is not valid: ${r.detail.orEmpty()}"
-    PluginInstaller.Reason.OTHER_PLATFORM -> "This plugin is not for Desktop and Docker."
-    PluginInstaller.Reason.NEEDS_NEWER_APP -> r.detail?.let { "This plugin needs Trackhop $it or newer." } ?: "This plugin needs a newer Trackhop."
-    PluginInstaller.Reason.WRONG_ADDRESS -> "This plugin answers at another address" + (r.detail?.let { ": $it" } ?: "") + "."
-    PluginInstaller.Reason.TAKEN -> "A plugin of the Trackhop plugin list with the same id is installed here: remove it first."
-    PluginInstaller.Reason.RESERVED -> "Plugins named org.trackhop.* come from the Trackhop plugin list only."
-    PluginInstaller.Reason.OLD_LIST -> "The plugin list here is more than 10 days old, so nothing is added from it: refresh it and try again."
-    PluginInstaller.Reason.UNREACHABLE -> "Could not reach it: ${r.detail.orEmpty()}"
+    PluginInstaller.Reason.NOT_AN_ADDRESS -> tx("web_not_a_plugin_address_https_or")
+    PluginInstaller.Reason.NOT_LISTED -> r.detail ?: tx("plugins24_err_not_listed")
+    PluginInstaller.Reason.NOT_A_PLUGIN -> tx("web_this_address_does_not_answer_like") + (r.detail?.let { " ($it)" } ?: "") + "."
+    PluginInstaller.Reason.INVALID -> tx("web_this_plugins_manifest_is_not_valid", r.detail.orEmpty())
+    PluginInstaller.Reason.OTHER_PLATFORM -> tx("web_this_plugin_is_not_for_desktop")
+    PluginInstaller.Reason.NEEDS_NEWER_APP -> r.detail?.let { tx("web_this_plugin_needs_trackhop_or_newer", it) } ?: tx("plugins24_err_newer")
+    PluginInstaller.Reason.WRONG_ADDRESS -> tx("web_this_plugin_answers_at_another") + (r.detail?.let { ": $it" } ?: "") + "."
+    PluginInstaller.Reason.TAKEN -> tx("web_a_plugin_of_the_trackhop_plugin")
+    PluginInstaller.Reason.RESERVED -> tx("web_plugins_named_org_trackhop_come")
+    PluginInstaller.Reason.OLD_LIST -> tx("web_the_plugin_list_here_is_more")
+    PluginInstaller.Reason.UNREACHABLE -> tx("plugins24_err_unreachable", r.detail.orEmpty())
 }
 
 /** Finds what [input] names (an id, an address, a trackhop.org/plugins link). */
@@ -278,7 +277,7 @@ private fun Web.serverAddress(token: String, address: String): PluginInstaller.F
 
 /** Installs the plugin waiting under [token] with what the user allowed. */
 private fun Web.allow(token: String, allowed: List<String>, key: String?): InstalledPlugin {
-    val c = ServerPlugins.held(env, token) ?: throw IllegalArgumentException("Nothing waits under this token (it lasts 15 minutes): find the plugin again.")
+    val c = ServerPlugins.held(env, token) ?: throw IllegalArgumentException(tx("web_nothing_waits_it_lasts_15_minutes"))
     if (c.manifest.id == Community.ID) require(ServerCommunity.alone(env)) { sharedReason() }
     val caps = allowed.map { Capability.of(it) ?: throw IllegalArgumentException("Unknown capability \"${it.take(20)}\": ${Capability.entries.joinToString { c -> c.key }}.") }.toSet()
     val p = ServerPlugins.store(env).install(c, caps, key?.takeIf { it.isNotBlank() })
@@ -294,14 +293,14 @@ private fun Web.refreshPlugins(): PluginCatalog.Snapshot = ServerPlugins.refresh
 
 internal fun Web.pluginsPage(r: Web.Req) {
     val back = "/settings/plugins"
-    if (!env.may(Permissions.ADMIN)) return send(r.ex, 403, page("Plugins", NOT_ALLOWED))
+    if (!env.may(Permissions.ADMIN)) return send(r.ex, 403, page(tx("plugins_title"), NOT_ALLOWED))
     val store = ServerPlugins.store(env)
     if (r.method == "POST") {
         val id = r.form["id"].orEmpty()
         fun done(ok: String) = redirect(r.ex, ServerPlugins.say(env, true, ok))
         fun fail(err: String) = redirect(r.ex, ServerPlugins.say(env, false, err))
         fun next(f: PluginInstaller.Found?) {
-            val o = f?.let { found(it) } ?: return fail("Nothing waits under this token: find the plugin again.")
+            val o = f?.let { found(it) } ?: return fail(tx("web_nothing_waits_find_the_plugin_again"))
             when ((o["found"] as JsonPrimitive).content) {
                 "web" -> redirect(r.ex, "$back?${if ((o["needsAddress"] as JsonPrimitive).content == "true") "address" else "consent"}=${(o["token"] as JsonPrimitive).content}")
                 else -> fail((o["message"] as JsonPrimitive).content)
@@ -311,17 +310,17 @@ internal fun Web.pluginsPage(r: Web.Req) {
             "find" -> next(find(r.form["address"].orEmpty()))
             "server" -> next(serverAddress(r.form["token"].orEmpty(), r.form["address"].orEmpty()))
             "allow" -> runCatching { allow(r.form["token"].orEmpty(), r.rawForm.filter { it.first == "cap" }.map { it.second }, r.form["key"]) }
-                .fold({ done("Added: ${it.parsed?.name ?: it.id}.") }, { fail(it.message ?: "Not added.") })
-            "toggle" -> if (r.form["on"] == "1" && store.get(id)?.restored == true) fail(LOOK_FIRST) else runCatching { store.setEnabled(id, r.form["on"] == "1") }.fold({ done("Saved.") }, { fail("Not installed.") })
-            "grant" -> runCatching { store.setGranted(id, r.rawForm.filter { it.first == "cap" }.mapNotNull { Capability.of(it.second) }.toSet()) }.fold({ done("Saved.") }, { fail("Not installed.") })
-            "approve" -> runCatching { store.approve(id, r.form["update"]) }.fold({ done("Update applied.") }, { fail("Another update waits now: look at it again.") })
-            "key" -> runCatching { store.setKey(id, r.form["key"].orEmpty()) }.fold({ done("Saved.") }, { fail("Not a usable key.") })
+                .fold({ done(tx("web_added_3", it.parsed?.name ?: it.id)) }, { fail(it.message ?: tx("web_not_added")) })
+            "toggle" -> if (r.form["on"] == "1" && store.get(id)?.restored == true) fail(LOOK_FIRST) else runCatching { store.setEnabled(id, r.form["on"] == "1") }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_installed")) })
+            "grant" -> runCatching { store.setGranted(id, r.rawForm.filter { it.first == "cap" }.mapNotNull { Capability.of(it.second) }.toSet()) }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_installed")) })
+            "approve" -> runCatching { store.approve(id, r.form["update"]) }.fold({ done(tx("web_update_applied")) }, { fail(tx("web_another_update_waits_now")) })
+            "key" -> runCatching { store.setKey(id, r.form["key"].orEmpty()) }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_a_usable_key")) })
             // What happens to the reports sent is asked first (CommunityWeb.kt).
-            "remove" -> if (id == Community.ID && ServerCommunity.of(env).sent().isNotEmpty()) redirect(r.ex, "/settings/plugins/community/remove") else { store.remove(id); done("Removed, with everything it kept here.") }
+            "remove" -> if (id == Community.ID && ServerCommunity.of(env).sent().isNotEmpty()) redirect(r.ex, "/settings/plugins/community/remove") else { store.remove(id); done(tx("web_removed_with_everything_it_kept")) }
             "refresh" -> when (val why = refreshPlugins().problem) {
-                null -> done("The plugin list is up to date.")
+                null -> done(tx("web_the_plugin_list_is_up_to"))
                 RegistryProblem.STALE -> fail(STALE_LIST)
-                else -> fail("The plugin list could not be updated (${why.name.lowercase()}).")
+                else -> fail(tx("web_the_plugin_list_could_not_be", why.name.lowercase()))
             }
             else -> fail("Unknown action.")
         }
@@ -333,115 +332,115 @@ internal fun Web.pluginsPage(r: Web.Req) {
         ServerPlugins.held(env, token)?.let { c ->
             body.append("""<div class="card"><h3>${h(c.manifest.name)}</h3><p class="muted">${h(c.manifest.description)}</p>
 <form method="post" action="$back"><input type="hidden" name="action" value="server"><input type="hidden" name="token" value="${h(token)}">
-<label for="srv">The address of your server</label><input id="srv" name="address" placeholder="http://192.168.1.10:8080" required>
-<p><button>Continue</button></p></form></div>""")
+<label for="srv">${th("web_the_address_of_your_server")}</label><input id="srv" name="address" placeholder="http://192.168.1.10:8080" required>
+<p><button>${th("connect_continue")}</button></p></form></div>""")
         }
     }
     // What a backup brought: which were in use there, each with the sheet that turns it on.
     val fromBackup = store.all().filter { it.restored && it.wasOn && ServerPlugins.policy(this).allows(it) }
     if (fromBackup.isNotEmpty()) {
-        body.append("""<div class="card" id="backup"><h3>From your backup</h3><p class="muted">These plugins were in use where the backup was made. Each one comes on after you read what it may do and allow it.</p><ul>""")
+        body.append("""<div class="card" id="backup"><h3>${th("plugins24_backup_title")}</h3><p class="muted">${th("plugins24_backup_desc")}</p><ul>""")
         fromBackup.forEach { p ->
             body.append("<li><b>${h(p.parsed?.name ?: p.id)}</b> ")
-            if (p.delisted) body.append("""<span class="muted">· ${if (p.unconfirmed) "waiting for the plugin list" else "taken out of the list"}</span>""")
-            else body.append(Html.postButton(back, "See what it may do", "secondary", mapOf("action" to "find", "address" to p.id)))
+            if (p.delisted) body.append("""<span class="muted">· ${if (p.unconfirmed) th("web_waiting_for_the_plugin_list") else th("web_taken_out_of_the_list")}</span>""")
+            else body.append(Html.postButton(back, tx("web_see_what_it_may_do"), "secondary", mapOf("action" to "find", "address" to p.id)))
             body.append("</li>")
         }
         body.append("</ul></div>")
     }
-    body.append("""<div class="card"><h3>Add a plugin</h3><p class="muted">Web plugins add playlists, links and search from other sources. Trackhop never runs their code: it reads their answers, and asks you what each one may do.</p>
-<form method="post" action="$back"><input type="hidden" name="action" value="find"><label for="addr">Its address or id</label>
-<input id="addr" name="address" placeholder="https://plugin.example.org/v1" required> <button>Find</button></form>${
-        if (!ServerPlugins.policy(this).anyWebByUrl) """<p class="muted">Plugins of the Trackhop plugin list.</p>""" else ""
+    body.append("""<div class="card"><h3>${th("web_add_a_plugin")}</h3><p class="muted">${th("web_web_plugins_add_playlists_links_and")}</p>
+<form method="post" action="$back"><input type="hidden" name="action" value="find"><label for="addr">${th("web_its_address_or_id")}</label>
+<input id="addr" name="address" placeholder="https://plugin.example.org/v1" required> <button>${th("sonic_find")}</button></form>${
+        if (!ServerPlugins.policy(this).anyWebByUrl) """<p class="muted">${th("web_plugins_of_the_trackhop_plugin_list")}</p>""" else ""
     }</div>""")
     body.append(communityCard(snapshot))
     // Trackhop Community has its own card.
     val installed = store.all().filter { it.id != Community.ID }
     val policy = ServerPlugins.policy(this)
     if (installed.isNotEmpty()) {
-        body.append("""<div class="card"><h3>Installed</h3><ul>""")
+        body.append("""<div class="card"><h3>${th("plugins24_installed")}</h3><ul>""")
         installed.forEach { p ->
             val m = p.parsed ?: return@forEach
             val state = listOfNotNull(
                 p.base.substringAfter("://").substringBefore('/'),
-                "not in the list".takeIf { !p.listed && policy.allows(p) },
+                tx("web_not_in_the_list").takeIf { !p.listed && policy.allows(p) },
                 when {
-                    p.unconfirmed -> "restored from a backup, waiting for the plugin list: off"
-                    p.delisted -> "taken out of the list: off"
-                    !policy.allows(p) -> "not in the plugin list: off"
-                    p.restored -> "restored from a backup: off until you allow it"
-                    !p.enabled -> "off"
+                    p.unconfirmed -> tx("web_restored_from_a_backup_waiting_for")
+                    p.delisted -> tx("web_taken_out_of_the_list_off")
+                    !policy.allows(p) -> tx("web_not_in_the_plugin_list_off")
+                    p.restored -> tx("web_restored_from_a_backup_off_until")
+                    !p.enabled -> tx("web_word_off")
                     else -> null
                 },
-                "an update waits for you".takeIf { p.pending != null },
-                "needs its key".takeIf { store.keyMissing(p) },
+                tx("web_an_update_waits_for_you").takeIf { p.pending != null },
+                tx("web_needs_its_key").takeIf { store.keyMissing(p) },
             ).joinToString(" · ")
             body.append("<li><b>${h(m.name)}</b> ${h(m.version.toString())} <span class=\"muted\">· ${h(state)}</span><br>")
             body.append("""<form method="post" action="$back" class="inline"><input type="hidden" name="action" value="grant"><input type="hidden" name="id" value="${h(p.id)}">""")
             m.capabilities.forEach { c -> body.append("""<label class="inline"><input type="checkbox" name="cap" value="${c.key}"${if (c.key in p.granted) " checked" else ""}> ${h(capabilityText(c, m))}</label> """) }
-            body.append("""<button class="secondary">Save</button></form> """)
-            if (!p.restored) body.append(Html.postButton(back, if (p.enabled) "Turn off" else "Turn on", "secondary", mapOf("action" to "toggle", "id" to p.id, "on" to if (p.enabled) "0" else "1")))
-            else if (!p.delisted && policy.allows(p)) body.append(Html.postButton(back, "Turn on", "secondary", mapOf("action" to "find", "address" to p.id)))
-            body.append(Html.postButton(back, env.text("remove"), "secondary", mapOf("action" to "remove", "id" to p.id), confirm = "Remove ${m.name} and everything it kept here?"))
+            body.append("""<button class="secondary">${th("web_lidarr_save")}</button></form> """)
+            if (!p.restored) body.append(Html.postButton(back, if (p.enabled) tx("charts_spotify_off") else tx("bell_turn_on"), "secondary", mapOf("action" to "toggle", "id" to p.id, "on" to if (p.enabled) "0" else "1")))
+            else if (!p.delisted && policy.allows(p)) body.append(Html.postButton(back, tx("bell_turn_on"), "secondary", mapOf("action" to "find", "address" to p.id)))
+            body.append(Html.postButton(back, env.text("remove"), "secondary", mapOf("action" to "remove", "id" to p.id), confirm = tx("web_remove_and_everything_it_kept_here", m.name)))
             p.pendingParsed?.let { next ->
-                body.append("""<div class="card"><p>Version ${h(next.version.toString())} changes what you agreed to:</p><ul>${p.changes.joinToString("") { "<li>${h(changeText(it, next.notice))}</li>" }}</ul>""")
+                body.append("""<div class="card"><p>${th("web_version_changes_what_you_agreed_to", h(next.version.toString()))}</p><ul>${p.changes.joinToString("") { "<li>${h(changeText(it, next.notice))}</li>" }}</ul>""")
                 if (store.hasKey(p.id) && p.changes.any { it.what == PluginChange.What.ADDRESS }) body.append("""<p class="muted">$KEY_AGAIN</p>""")
-                body.append(Html.postButton(back, "Apply the update", "secondary", mapOf("action" to "approve", "id" to p.id, "update" to p.pendingId.orEmpty()))).append("</div>")
+                body.append(Html.postButton(back, tx("web_apply_the_update"), "secondary", mapOf("action" to "approve", "id" to p.id, "update" to p.pendingId.orEmpty()))).append("</div>")
             }
             (m.auth as? PluginAuth.Key)?.takeIf { store.keyMissing(p) }?.let { auth ->
                 body.append("""<form method="post" action="$back"><input type="hidden" name="action" value="key"><input type="hidden" name="id" value="${h(p.id)}">
-<label>${h(auth.label)} (kept with your sign-ins, sent only to this plugin)<input name="key" type="password" autocomplete="off" required></label> <button>Save</button></form>""")
+<label>${th("web_kept_with_your_sign_ins_sent", h(auth.label))}<input name="key" type="password" autocomplete="off" required></label> <button>${th("web_lidarr_save")}</button></form>""")
             }
             body.append("</li>")
         }
         body.append("</ul></div>")
     }
-    body.append("""<div class="card"><h3>The Trackhop plugin list</h3>""")
+    body.append("""<div class="card"><h3>${th("plugins24_catalog")}</h3>""")
     val web = snapshot.entries
-    if (web.isEmpty()) body.append("""<p class="muted">The plugin list is not available yet.</p>""")
+    if (web.isEmpty()) body.append("""<p class="muted">${th("plugins24_catalog_empty")}</p>""")
     else {
         body.append("<ul>")
         web.forEach { e ->
             val m = e.manifest
-            body.append("<li><b>${h(m.name)}</b> <span class=\"muted\">· ${h(m.description)}${if (!m.official) " · unofficial" else ""}${e.needs?.let { " · needs Trackhop $it" } ?: ""}</span> ")
-            if (installed.none { it.id == m.id } && e.needs == null) body.append(Html.postButton(back, "Add", "secondary", mapOf("action" to "find", "address" to m.id)))
+            body.append("<li><b>${h(m.name)}</b> <span class=\"muted\">· ${h(m.description)}${if (!m.official) " · unofficial" else ""}${e.needs?.let { " · ${th("web_needs_trackhop", it)}" } ?: ""}</span> ")
+            if (installed.none { it.id == m.id } && e.needs == null) body.append(Html.postButton(back, tx("radio_add"), "secondary", mapOf("action" to "find", "address" to m.id)))
             body.append("</li>")
         }
         body.append("</ul>")
     }
     if (snapshot.problem == RegistryProblem.STALE) body.append("""<p class="muted">${h(STALE_LIST)}</p>""")
-    body.append(Html.postButton(back, "Check for new plugins", "secondary", mapOf("action" to "refresh"))).append("</div>")
-    send(r.ex, 200, page("Plugins", body.toString()))
+    body.append(Html.postButton(back, tx("plugins24_refresh"), "secondary", mapOf("action" to "refresh"))).append("</div>")
+    send(r.ex, 200, page(tx("plugins_title"), body.toString()))
 }
 
 private fun Web.consentCard(back: String, token: String, c: PluginInstaller.Candidate): String {
     val m = c.manifest
     val auth = m.auth as? PluginAuth.Key
     return buildString {
-        append("""<div class="card"><h3>Allow ${h(m.name)}?</h3><p>${h(m.description)}</p><p class="muted">By ${h(m.author)}, version ${h(m.version.toString())}${c.host?.let { " · answers from ${h(it)}" } ?: ""}</p>""")
-        if (!c.listed) append("""<p class="err">Not in the Trackhop plugin list: what it says about itself is not checked.</p>""")
-        if (!m.official) append("""<p class="err">Unofficial: ${h(m.notice.orEmpty())}</p>""")
+        append("""<div class="card"><h3>${th("plugins24_consent_title", h(m.name))}</h3><p>${h(m.description)}</p><p class="muted">${th("web_by_version", h(m.author), h(m.version.toString()))}${c.host?.let { " · ${th("web_answers_from", h(it))}" } ?: ""}</p>""")
+        if (!c.listed) append("""<p class="err">${th("web_not_in_the_trackhop_plugin_list")}</p>""")
+        if (!m.official) append("""<p class="err">${th("web_unofficial_2", h(m.notice.orEmpty()))}</p>""")
         append("""<form method="post" action="$back"><input type="hidden" name="action" value="allow"><input type="hidden" name="token" value="${h(token)}"><p>""")
         m.capabilities.forEach { cap -> append("""<label><input type="checkbox" name="cap" value="${cap.key}"${if (cap in c.ticked) " checked" else ""}> ${h(capabilityText(cap, m))}</label><br>""") }
         append("</p>")
-        if (auth != null) append("""<label for="key">${h(auth.label)} (kept with your sign-ins, sent only to this plugin)</label><input id="key" name="key" type="password" autocomplete="off"${if (c.keyKept) """ placeholder="The one of the backup is kept: type one only to change it"""" else " required"}>""")
-        append("""<p><button>Allow</button> <a href="$back">Cancel</a></p></form></div>""")
+        if (auth != null) append("""<label for="key">${th("web_kept_with_your_sign_ins_sent", h(auth.label))}</label><input id="key" name="key" type="password" autocomplete="off"${if (c.keyKept) """ placeholder="${th("web_the_one_of_the_backup_is")}"""" else " required"}>""")
+        append("""<p><button>${th("plugins24_allow")}</button> <a href="$back">${th("cancel")}</a></p></form></div>""")
     }
 }
 
 private fun capabilityText(c: Capability, m: com.xlollx.songport.plugins.PluginManifest) = when (c) {
-    Capability.PLAYLISTS -> "Read its playlists"
-    Capability.LINKS -> "Open links of: ${m.linkSites.joinToString(", ")} (only those are sent to it, each one whole, as you paste it)"
-    Capability.SEARCH -> "Search songs (a song's title, artists, album, length and ISRC code are sent to it)"
-    Capability.WRITE -> "Create playlists and add or remove songs there"
-    Capability.REPORT -> "Receive the problem reports you approve, one at a time, and show you the developer's answer"
+    Capability.PLAYLISTS -> tx("plugins24_cap_playlists")
+    Capability.LINKS -> tx("plugins24_cap_links", m.linkSites.joinToString(", "))
+    Capability.SEARCH -> tx("web_search_songs_a_songs_title_artists")
+    Capability.WRITE -> tx("plugins24_cap_write")
+    Capability.REPORT -> tx("web_receive_the_problem_reports_you")
 }
 
 /** The settings page's card that leads to the plugins. */
 internal fun Web.pluginsCard(): String {
     if (!PluginsSwitch.shown || !env.may(Permissions.ADMIN)) return ""
     val n = ServerPlugins.store(env).all().size
-    return """<div class="card" id="plugins"><h3><a href="/settings/plugins">Plugins</a></h3><p class="muted">Playlists, links and search from sources on the web. ${if (n == 0) "None installed." else "$n installed."}</p></div>"""
+    return """<div class="card" id="plugins"><h3><a href="/settings/plugins">${th("plugins_title")}</a></h3><p class="muted">${th("web_playlists_links_and_search_from")} ${if (n == 0) th("web_none_installed") else th("web_installed", n)}</p></div>"""
 }
 
 // ---------------------------------------------------------------------------------------- API
@@ -536,7 +535,7 @@ internal class CliPlugins(private val c: CliCommands) {
                 "web" -> {
                     val m = r["plugin"]?.jsonObject
                     val token = s(r, "token")
-                    out.println("${s(m, "name")} ${s(m, "version")} by ${s(m, "author")}${s(r, "host")?.let { " · answers from $it" } ?: ""}")
+                    out.println("${s(m, "name")} ${s(m, "version")} by ${s(m, "author")}${s(r, "host")?.let { " · ${tx("web_answers_from", it)}" } ?: ""}")
                     out.println(s(m, "description"))
                     if (s(r, "listed") != "true") out.println("Not in the Trackhop plugin list: what it says about itself is not checked.")
                     if (s(m, "official") != "true") out.println("Unofficial: ${s(m, "notice")}")
@@ -612,7 +611,7 @@ internal class CliPlugins(private val c: CliCommands) {
         val installed = r["installed"]?.jsonArray.orEmpty().map { it.jsonObject }
         if (installed.isEmpty()) out.println("No plugin installed: trackhop plugins add <address | id>")
         installed.forEach { p ->
-            val flags = listOfNotNull("from a backup${if (s(p, "wasOn") == "true") ", in use there" else ""}: trackhop plugins add ${s(p, "id")}".takeIf { s(p, "restored") == "true" }, "off".takeIf { s(p, "enabled") != "true" }, "waiting for the plugin list".takeIf { s(p, "unconfirmed") == "true" }, "taken out of the list".takeIf { s(p, "delisted") == "true" && s(p, "unconfirmed") != "true" }, "update waiting".takeIf { s(p, "updateWaiting") == "true" }, "needs its key".takeIf { s(p, "keyMissing") == "true" })
+            val flags = listOfNotNull("from a backup${if (s(p, "wasOn") == "true") ", in use there" else ""}: trackhop plugins add ${s(p, "id")}".takeIf { s(p, "restored") == "true" }, "off".takeIf { s(p, "enabled") != "true" }, tx("web_waiting_for_the_plugin_list").takeIf { s(p, "unconfirmed") == "true" }, tx("web_taken_out_of_the_list").takeIf { s(p, "delisted") == "true" && s(p, "unconfirmed") != "true" }, "update waiting".takeIf { s(p, "updateWaiting") == "true" }, tx("web_needs_its_key").takeIf { s(p, "keyMissing") == "true" })
             out.println("${s(p, "id")}  ${s(p, "name")} ${s(p, "version")}  allowed: ${p["allowed"]?.jsonArray?.joinToString(",") { (it as JsonPrimitive).content }}${if (flags.isEmpty()) "" else "  (" + flags.joinToString(", ") + ")"}")
         }
         val list = r["catalog"]?.jsonObject?.get("plugins")?.jsonArray.orEmpty().map { it.jsonObject }

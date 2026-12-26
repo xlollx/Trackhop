@@ -76,7 +76,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     /** Checked before saving: the page must hand out a signed-in bearer, and the account page names who it is. */
     override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = pastedCookies(pasted, DOMAINS, "sp_dc") ?: throw ProviderException(
-            "These cookies hold no signed-in Spotify session (no sp_dc cookie). Copy them from a browser where you are signed in to open.spotify.com.",
+            tx("web_these_cookies_hold_no_signed_in_3"),
         )
         val probe = Tokens(accessToken = cookies, extra = browser?.extra().orEmpty())
         val kv = cache(ctx)
@@ -153,7 +153,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
      * `spotify.top`): a ranking, no counts. For the Wrapped and the poster (Features.v2).
      */
     suspend fun listening(ctx: Env, period: Listening.Period): Listening.Report {
-        val range = Listening.spotifyWebRange(period) ?: throw ProviderException("$displayName: no top songs for ${period.key}")
+        val range = Listening.spotifyWebRange(period) ?: throw ProviderException(tx("web_no_top_songs_for", displayName, period.key))
         return io(ctx) { c ->
             val top = c.top(range)
             Listening.Report(tracks = top.tracks.map { Listening.Play(toTrack(it)) }, artists = top.artists.filter { it.isNotBlank() }.map { Listening.ArtistPlays(it) })

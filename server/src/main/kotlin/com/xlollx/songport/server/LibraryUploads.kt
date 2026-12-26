@@ -42,7 +42,7 @@ object LibraryUploads {
     }
 
     /** A library read from [file]: the file is deleted either way. */
-    fun readLibrary(file: File, liked: String = "Liked songs"): ItunesLibrary = try {
+    fun readLibrary(file: File, liked: String = tx("liked_songs")): ItunesLibrary = try {
         if (AppBackup.isOne { file.inputStream() }) AppBackup.read({ file.inputStream() }, liked)
         else file.inputStream().buffered().use { read(it) }
     } finally { file.delete() }
@@ -93,7 +93,7 @@ object LibraryUploads {
         return out
     }
 
-    fun baseName(fileName: String) = fileName.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').ifBlank { "Library" }
+    fun baseName(fileName: String) = fileName.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').ifBlank { tx("editor_section_library") }
 }
 
 /** POST /files with a multipart form: the file onto disk first (see [LibraryUploads]). */
@@ -101,22 +101,22 @@ internal fun Web.uploadToDisk(ex: HttpExchange, type: String) {
     val dir = LibraryUploads.dir(env)
     val budget = LibraryUploads.budget(dir)
     ex.requestHeaders.getFirst("Content-Length")?.toLongOrNull()?.let {
-        if (it > budget + MultipartToDisk.MAX_FIELD) return redirect(ex, "/connectors/csv?err=${q("This file is too big for the space left here.")}")
+        if (it > budget + MultipartToDisk.MAX_FIELD) return redirect(ex, "/connectors/csv?err=${q(tx("web_this_file_is_too_big_for"))}")
     }
     val parts = try {
         MultipartToDisk.read(type, ex.requestBody, dir, budget)
     } catch (e: MultipartToDisk.TooLarge) {
-        return redirect(ex, "/connectors/csv?err=${q("This file is too big for the space left here.")}")
+        return redirect(ex, "/connectors/csv?err=${q(tx("web_this_file_is_too_big_for"))}")
     } catch (e: Exception) {
         // Cut short (the browser closed, the network dropped): what arrived is deleted, nothing is added.
-        return runCatching { redirect(ex, "/connectors/csv?err=${q("The upload stopped before the end, so nothing was added: try again.")}") }.getOrElse { }
+        return runCatching { redirect(ex, "/connectors/csv?err=${q(tx("web_the_upload_stopped_before_the_end"))}") }.getOrElse { }
     }
     val file = parts.files["file"]
     // The answer is worked out first and sent only once the upload is off the disk: whoever reads it
     // (a browser, a script, a test) never finds the file still there. Sent from inside, the page could
     // arrive before the delete below, and on Windows a check of the folder found the file (2.1.1).
     val to = try {
-        if (file == null) "/connectors/csv?err=${q("Choose a file.")}"
+        if (file == null) "/connectors/csv?err=${q(tx("web_choose_a_file"))}"
         else nameChoiceRefused(parts.fields)
             ?: if (LibraryUploads.isLibrary(file.file)) addLibrary(file) else file.file.inputStream().use { importUploaded(file.name, it) }
     } finally {
@@ -129,13 +129,13 @@ internal fun Web.uploadToDisk(ex: HttpExchange, type: String) {
 /** An uploaded Apple Music/iTunes library: added whole when small, else kept to pick from. @return the page to go to. */
 private fun Web.addLibrary(file: MultipartToDisk.DiskFile): String {
     val lib = runCatching { LibraryUploads.readLibrary(file.file, env.text("liked_songs")) }
-        .getOrElse { return "/connectors/csv?err=${q("Nothing was added from ${file.name}: ${it.message ?: "it could not be read"}")}" }
+        .getOrElse { return "/connectors/csv?err=${q(tx("web_nothing_added_from", file.name, it.message ?: tx("web_it_could_not_be_read")))}" }
     if (!lib.worthPicking) {
         val added = LibraryUploads.add(env, lib, file.name, emptyList(), whole = true)
         val n = added.sumOf { it.second }
-        if (n == 0) return "/connectors/csv?err=${q("No tracks found in ${file.name}.")}"
+        if (n == 0) return "/connectors/csv?err=${q(tx("web_no_tracks_found_in", file.name))}"
         env.log("files", "imported ${file.name}: $n tracks")
-        return "/connectors/csv?ok=${q("Added ${file.name}: $n tracks.${lib.leftOutWhy.text()?.let { " $it" } ?: ""}")}"
+        return "/connectors/csv?ok=${q(tx("web_added_tracks", file.name, n, lib.leftOutWhy.text()?.let { " $it" } ?: ""))}"
     }
     val token = LibraryUploads.keep(LibraryUploads.Pending(env.owner, file.name, lib))
     return "/files/library?t=$token"
@@ -145,14 +145,14 @@ private fun Web.addLibrary(file: MultipartToDisk.DiskFile): String {
 internal fun Web.libraryPage(r: Web.Req) {
     val token = r.query["t"].orEmpty()
     val p = LibraryUploads.get(token, env.owner)
-        ?: return redirect(r.ex, "/connectors/csv?err=${q("That library is no longer here (an hour has passed): upload it again.")}")
+        ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_that_library_is_no_longer_here"))}")
     if (r.query["count"] == "1") return filterCount(r, p)
     val lib = p.library
     val sb = StringBuilder()
     sb.append(notice(r)).append("""<h1>${h(p.fileName)}</h1>
 ${lib.leftOutWhy.text()?.let { """<p class="muted">${h(it)}</p>""" } ?: ""}
-<p class="muted">${"%,d".format(lib.trackCount)} tracks · ${lib.choices.size} playlists. Tick the ones to add: each becomes a file of its own.
-${if (lib.choices.size > 1) """ <a href="/files/library?t=${q(token)}&amp;sel=all">Select all</a> · <a href="/files/library?t=${q(token)}&amp;sel=none">None</a>""" else ""}</p>
+<p class="muted">${th("web_tracks", "%,d".format(lib.trackCount))} · ${th("web_playlists_tick_the_ones_to_add", lib.choices.size)}
+${if (lib.choices.size > 1) """ <a href="/files/library?t=${q(token)}&amp;sel=all">${th("transfer_select_all")}</a> · <a href="/files/library?t=${q(token)}&amp;sel=none">${th("sched_none")}</a>""" else ""}</p>
 <form method="post" action="/files/library" class="card"><input type="hidden" name="t" value="${h(token)}">""")
     // Shown again by "Show matches" or after a playlist was queued: the ticks and the filter fields come back as they were.
     val params = rawParams(r)
@@ -167,20 +167,20 @@ ${if (lib.choices.size > 1) """ <a href="/files/library?t=${q(token)}&amp;sel=al
     val smart = choices.withIndex().filter { it.value.kind == ItunesLibrary.Kind.SMART }
     var folder: String? = null
     for ((i, pl) in own) {
-        if (pl.folder != folder) { folder = pl.folder; if (folder != null) sb.append("<p class=\"muted\"><b>Folder · ${h(folder)}</b></p>") }
+        if (pl.folder != folder) { folder = pl.folder; if (folder != null) sb.append("<p class=\"muted\"><b>${th("web_folder")} · ${h(folder)}</b></p>") }
         sb.append(row(i, pl, sel != "none"))
     }
     if (smart.isNotEmpty()) {
-        sb.append("<p class=\"muted\"><b>Smart</b></p>")
+        sb.append("<p class=\"muted\"><b>${th("library_smart")}</b></p>")
         smart.forEach { (i, pl) -> sb.append(row(i, pl, sel == "all")) }
     }
-    sb.append("""<p class="muted"><b>All at once</b></p>
-<label class="check"><input type="checkbox" name="whole" value="1"${if (again && params.any { it.first == "whole" }) " checked" else ""}> The whole library as one file <span class="muted">${"%,d".format(lib.trackCount)}</span></label>""")
+    sb.append("""<p class="muted"><b>${th("library_all_at_once")}</b></p>
+<label class="check"><input type="checkbox" name="whole" value="1"${if (again && params.any { it.first == "whole" }) " checked" else ""}> ${th("library_whole")} <span class="muted">${"%,d".format(lib.trackCount)}</span></label>""")
     sb.append(filterCard(token, p, params))
     val n = p.filters.size
-    sb.append("""<p><button>Add the ticked playlists${if (n > 0) " and the $n to add" else ""}</button> <a href="/connectors/csv">Cancel</a></p>
-<p class="muted">The library is kept here for an hour, then forgotten; the uploaded file itself is already deleted.</p></form>""")
-    send(r.ex, 200, page("Add playlists", sb.toString()))
+    sb.append("""<p><button>${th("web_add_the_ticked_playlists")}${if (n > 0) " ${th("web_and_the_to_add", n)}" else ""}</button> <a href="/connectors/csv">${th("cancel")}</a></p>
+<p class="muted">${th("web_the_library_is_kept_here_for")}</p></form>""")
+    send(r.ex, 200, page(tx("collection_add_playlists"), sb.toString()))
 }
 
 /** The query of the request as sent, with repeated names (the genres ticked). */
@@ -210,38 +210,38 @@ private fun Web.filterCard(token: String, p: LibraryUploads.Pending, params: Lis
     val (filter, problem) = filterOf(params)
     fun v(k: String) = h(params.lastOrNull { it.first == k }?.second.orEmpty())
     val chosen = filter.genres.map { it.lowercase() }.toSet()
-    val sb = StringBuilder("""<div class="card" id="filters"><h2 style="margin-top:0">Make playlists from your library</h2>
-<p class="muted">Choose what the songs must have. Each filter becomes a playlist you can sync anywhere.</p>""")
+    val sb = StringBuilder("""<div class="card" id="filters"><h2 style="margin-top:0">${th("library_filter_title")}</h2>
+<p class="muted">${th("library_filter_hint")}</p>""")
     val genres = lib.genres().take(40)
     if (genres.isNotEmpty()) {
-        sb.append("<label>Genre</label><p>")
+        sb.append("<label>${th("library_filter_genre")}</label><p>")
         genres.forEach { (g, n) -> sb.append("""<label class="check inline"><input type="checkbox" name="g" value="${h(g)}"${if (g.lowercase() in chosen) " checked" else ""}> ${h(g)} <span class="muted">${"%,d".format(n)}</span></label> """) }
         sb.append("</p>")
     }
     fun num(name: String, label: String) = """<div><label>$label</label><input type="text" inputmode="numeric" name="$name" value="${v(name)}"></div>"""
     sb.append("""<input type="hidden" name="f" value="1">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px">
-<div><label>Year</label><span class="pair"><input type="text" inputmode="numeric" name="yf" value="${v("yf")}" placeholder="from"> &nbsp;–&nbsp; <input type="text" inputmode="numeric" name="yt" value="${v("yt")}" placeholder="to"></span></div>
-<div><label>Rating at least</label><select name="stars">${(0..5).joinToString("") { n -> """<option value="${if (n == 0) "" else n}"${if (filter.minStars == n) " selected" else ""}>${if (n == 0) "Any" else "★".repeat(n) + " ($n)"}</option>""" }}</select></div>
-${num("top", "The most played (how many)")}${num("plays", "Played at least (times)")}${num("months", "Added in the last (months)")}
-<div><label>Artist or composer contains</label><input type="text" name="q" value="${v("q")}"></div>
-<div><label>BPM</label><span class="pair"><input type="text" inputmode="numeric" name="bf" value="${v("bf")}" placeholder="from"> &nbsp;–&nbsp; <input type="text" inputmode="numeric" name="bt" value="${v("bt")}" placeholder="to"></span></div>
+<div><label>${th("library_filter_year")}</label><span class="pair"><input type="text" inputmode="numeric" name="yf" value="${v("yf")}" placeholder="${th("web_from")}"> &nbsp;–&nbsp; <input type="text" inputmode="numeric" name="yt" value="${v("yt")}" placeholder="${th("web_to")}"></span></div>
+<div><label>${th("library_filter_rating")}</label><select name="stars">${(0..5).joinToString("") { n -> """<option value="${if (n == 0) "" else n}"${if (filter.minStars == n) " selected" else ""}>${if (n == 0) th("filter_tag_any") else "★".repeat(n) + " ($n)"}</option>""" }}</select></div>
+${num("top", tx("library_filter_most_played"))}${num("plays", tx("library_filter_min_plays"))}${num("months", tx("library_filter_added"))}
+<div><label>${th("library_filter_artist")}</label><input type="text" name="q" value="${v("q")}"></div>
+<div><label>${th("library_filter_bpm")}</label><span class="pair"><input type="text" inputmode="numeric" name="bf" value="${v("bf")}" placeholder="${th("web_from")}"> &nbsp;–&nbsp; <input type="text" inputmode="numeric" name="bt" value="${v("bt")}" placeholder="${th("web_to")}"></span></div>
 </div>""")
     val name = params.lastOrNull { it.first == "name" }?.second?.takeIf { it.isNotBlank() } ?: filter.suggestedName()
     val (count, examples) = if (filter.isEmpty || problem != null) 0 to emptyList() else lib.preview(filter, 3)
     sb.append("""<p class="count" id="fcount"><b>${when {
         problem != null -> h(problem)
-        filter.isEmpty -> "Set at least one filter to see the songs."
-        count == 0 -> "No song matches these filters."
-        else -> "${"%,d".format(count)} songs match"
-    }}</b></p><p class="muted" id="fex">${if (examples.isEmpty()) "" else "For example: " + examples.joinToString(", ") { h(it) }}</p>
-<label>Playlist name</label><input type="text" name="name" value="${h(name)}" id="fname">
-<p><button class="secondary" formaction="/files/library#filters" formmethod="get">Show how many match</button>
- <button class="secondary" formaction="/files/library/filter" formmethod="post">Add this playlist</button></p>""")
+        filter.isEmpty -> th("web_set_at_least_one_filter_to")
+        count == 0 -> th("web_no_song_matches_these_filters")
+        else -> th("web_songs_match", "%,d".format(count))
+    }}</b></p><p class="muted" id="fex">${if (examples.isEmpty()) "" else "${th("web_for_example")} " + examples.joinToString(", ") { h(it) }}</p>
+<label>${th("paste_list_name")}</label><input type="text" name="name" value="${h(name)}" id="fname">
+<p><button class="secondary" formaction="/files/library#filters" formmethod="get">${th("web_show_how_many_match")}</button>
+ <button class="secondary" formaction="/files/library/filter" formmethod="post">${th("library_filter_add")}</button></p>""")
     if (p.filters.isNotEmpty()) {
-        sb.append("""<p class="muted"><b>To add (${p.filters.size})</b></p>""")
+        sb.append("""<p class="muted"><b>${th("web_to_add", p.filters.size)}</b></p>""")
         p.filters.forEachIndexed { i, (n, f) ->
-            sb.append("""<div class="row"><span>${h(n)} <span class="muted">${"%,d".format(lib.preview(f, 0).first)} songs</span></span><button class="link" formaction="/files/library/filter?remove=$i" formmethod="post">Remove</button></div>""")
+            sb.append("""<div class="row"><span>${h(n)} <span class="muted">${th("web_songs", "%,d".format(lib.preview(f, 0).first))}</span></span><button class="link" formaction="/files/library/filter?remove=$i" formmethod="post">${th("web_updater_remove")}</button></div>""")
         }
     }
     // The count follows the fields as they are typed.
@@ -256,7 +256,7 @@ fetch('/files/library?'+q).then(function(r){return r.json()}).then(function(j){c
 internal fun Web.libraryFilter(r: Web.Req) {
     val token = r.form["t"].orEmpty()
     val p = LibraryUploads.get(token, env.owner)
-        ?: return redirect(r.ex, "/connectors/csv?err=${q("That library is no longer here (an hour has passed): upload it again.")}")
+        ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_that_library_is_no_longer_here"))}")
     val back = "/files/library?t=${q(token)}&f=1" + r.rawForm.filter { it.first == "p" || it.first == "whole" }.joinToString("") { "&${it.first}=${q(it.second)}" }
     val remove = r.query["remove"]?.toIntOrNull()
     if (remove != null) {
@@ -267,8 +267,8 @@ internal fun Web.libraryFilter(r: Web.Req) {
     val name = r.form["name"]?.trim().orEmpty().ifEmpty { filter.suggestedName() }
     val err = when {
         problem != null -> problem
-        filter.isEmpty -> "Set at least one filter first."
-        p.library.preview(filter, 0).first == 0 -> "No song matches these filters."
+        filter.isEmpty -> tx("web_set_at_least_one_filter_first")
+        p.library.preview(filter, 0).first == 0 -> tx("web_no_song_matches_these_filters")
         else -> null
     }
     if (err != null) return redirect(r.ex, "$back&err=${q(err)}#filters")
@@ -282,12 +282,12 @@ private fun Web.filterCount(r: Web.Req, p: LibraryUploads.Pending) {
     val (n, examples) = if (filter.isEmpty || problem != null) 0 to emptyList() else p.library.preview(filter, 3)
     val text = when {
         problem != null -> problem
-        filter.isEmpty -> "Set at least one filter to see the songs."
-        n == 0 -> "No song matches these filters."
-        else -> "${"%,d".format(n)} songs match"
+        filter.isEmpty -> tx("web_set_at_least_one_filter_to")
+        n == 0 -> tx("web_no_song_matches_these_filters")
+        else -> tx("web_songs_match", "%,d".format(n))
     }
     send(r.ex, 200, kotlinx.serialization.json.buildJsonObject {
-        put("text", text); put("name", filter.suggestedName()); put("examples", if (examples.isEmpty()) "" else "For example: " + examples.joinToString(", "))
+        put("text", text); put("name", filter.suggestedName()); put("examples", if (examples.isEmpty()) "" else "${tx("web_for_example")} " + examples.joinToString(", "))
     }.toString(), "application/json")
 }
 
@@ -295,19 +295,19 @@ private fun Web.filterCount(r: Web.Req, p: LibraryUploads.Pending) {
 internal fun Web.libraryAdd(r: Web.Req) {
     val token = r.form["t"].orEmpty()
     val p = LibraryUploads.get(token, env.owner)
-        ?: return redirect(r.ex, "/connectors/csv?err=${q("That library is no longer here (an hour has passed): upload it again.")}")
+        ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_that_library_is_no_longer_here"))}")
     val picked = r.rawForm.filter { it.first == "p" }.mapNotNull { it.second.toIntOrNull() }.distinct().mapNotNull { p.library.choices.getOrNull(it) }
     val whole = r.form["whole"] == "1"
-    if (picked.isEmpty() && !whole && p.filters.isEmpty()) return redirect(r.ex, "/files/library?t=${q(token)}&err=${q("Tick at least one playlist, or add one made from a filter.")}")
+    if (picked.isEmpty() && !whole && p.filters.isEmpty()) return redirect(r.ex, "/files/library?t=${q(token)}&err=${q(tx("web_tick_at_least_one_playlist_or"))}")
     // One adding at a time from this library: a double click does not save every playlist twice.
-    if (!LibraryUploads.claim(token)) return redirect(r.ex, "/connectors/csv?err=${q("Those playlists are already being added.")}")
+    if (!LibraryUploads.claim(token)) return redirect(r.ex, "/connectors/csv?err=${q(tx("web_those_playlists_are_already_being"))}")
     val added = ArrayList<Pair<String, Int>>()
     try {
         val failed = runCatching { LibraryUploads.add(env, p.library, p.fileName, picked, whole, added, p.filters.toList()) }.exceptionOrNull()
         if (failed != null) {
             // Kept for another try: the ones already added stay, the rest can be ticked again.
-            val done = if (added.isEmpty()) "Nothing was added" else "Added ${added.joinToString(", ") { it.first }}, then it stopped"
-            return redirect(r.ex, "/files/library?t=${q(token)}&err=${q("$done: ${failed.message ?: "could not write the file"}.")}")
+            val done = if (added.isEmpty()) tx("web_nothing_was_added") else tx("web_added_then_it_stopped", added.joinToString(", ") { it.first })
+            return redirect(r.ex, "/files/library?t=${q(token)}&err=${q("$done: ${failed.message ?: tx("web_could_not_write_the_file")}.")}")
         }
         LibraryUploads.drop(token)
     } finally {
@@ -315,5 +315,5 @@ internal fun Web.libraryAdd(r: Web.Req) {
     }
     env.log("files", "imported ${added.size} playlists from ${p.fileName}")
     val names = added.joinToString(", ") { it.first }
-    redirect(r.ex, "/connectors/csv?ok=${q(if (added.size == 1) "Added $names: ${added[0].second} tracks." else "Added ${added.size} playlists: $names.")}")
+    redirect(r.ex, "/connectors/csv?ok=${q(if (added.size == 1) tx("web_added_tracks_2", names, added[0].second) else tx("web_added_playlists", added.size, names))}")
 }

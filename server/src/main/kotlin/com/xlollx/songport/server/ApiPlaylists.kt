@@ -7,7 +7,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.Signature
 import com.xlollx.songport.sync.TrackLinks
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

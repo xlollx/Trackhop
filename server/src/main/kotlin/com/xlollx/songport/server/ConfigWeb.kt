@@ -17,8 +17,8 @@ internal object SetUpFile {
      */
     fun limit(memory: Long = Runtime.getRuntime().maxMemory()): Int = (memory / 8).coerceIn(24_000_000L, 256_000_000L).toInt()
 
-    fun tooLarge(limit: Int = limit()) = "This file is too large for the memory Trackhop has here, which reads files up to ${limit / 1_000_000} MB. " +
-        "Give Trackhop more memory, or make the file smaller: the File playlists weigh the most, so where it was saved delete the copies you do not need and save it again."
+    fun tooLarge(limit: Int = limit()) = "${tx("web_this_file_is_too_large_for", limit / 1_000_000)} " +
+        tx("web_give_trackhop_more_memory_or_make")
 
     /** Where a file waits while it is read or sent; what an earlier one left there goes. */
     fun dir(env: ServerEnv): File = LibraryUploads.dir(env).also { LibraryUploads.budget(it) }
@@ -59,11 +59,11 @@ internal fun Web.setUpUpload(ex: com.sun.net.httpserver.HttpExchange, type: Stri
     val parts = try {
         MultipartToDisk.read(type, ex.requestBody, dir, limit.toLong())
     } catch (e: MultipartToDisk.TooLarge) {
-        send(ex, 413, page("Too large", """<p>${SetUpFile.tooLarge(limit)}</p><p><a class="button secondary" href="/tools/backup">Backup &amp; restore</a></p>"""))
+        send(ex, 413, page(tx("web_too_large"), """<p>${SetUpFile.tooLarge(limit)}</p><p><a class="button secondary" href="/tools/backup">${th("backup_title")}</a></p>"""))
         return null
     } catch (e: Exception) {
         // Cut short (the browser closed, the network dropped): nothing of it is read.
-        runCatching { redirect(ex, "/tools/backup?err=${q("The upload stopped before the end, so nothing was read: try again.")}") }
+        runCatching { redirect(ex, "/tools/backup?err=${q(tx("web_the_upload_stopped_before_the_end_2"))}") }
         return null
     }
     try {
@@ -92,21 +92,21 @@ internal fun Web.configPage(r: Web.Req) {
                 if (!ownerHere(r)) return redirect(r.ex, "/tools/backup?err=${q(LocalOwner.NEEDED)}")
                 val password = r.form["password"].orEmpty()
                 val problem = EncryptedBackup.passwordProblem(password.toCharArray(), r.form["password2"].orEmpty().toCharArray())
-                if (problem != null) return redirect(r.ex, "/tools/backup?err=${q(if (problem == EncryptedBackup.PasswordProblem.SHORT) "The password needs at least ${EncryptedBackup.MIN_PASSWORD} characters." else "The two passwords are not the same.")}")
+                if (problem != null) return redirect(r.ex, "/tools/backup?err=${q(if (problem == EncryptedBackup.PasswordProblem.SHORT) tx("web_the_password_needs_at_least", EncryptedBackup.MIN_PASSWORD) else tx("backup_full_password_mismatch"))}")
                 val (file, _) = FullBackupServer.export(env, "$productName $version", history = r.form["history"] == "on", password = password.toCharArray(), apiToken = r.form["apiToken"] == "on")
                 return attachment(r, ConfigBackup.fileName(), file, "application/json")
             }
             "unlock" -> {
                 if (!Features.v2) return redirect(r.ex, "/tools/backup?err=${q(FullBackupServer.NEWER)}")
-                val (name, file) = Pending.takeLocked(r.form["pending"].orEmpty()) ?: return redirect(r.ex, "/tools/backup?err=${q("Choose the file again.")}")
+                val (name, file) = Pending.takeLocked(r.form["pending"].orEmpty()) ?: return redirect(r.ex, "/tools/backup?err=${q(tx("web_choose_the_file_again"))}")
                 var again = false
                 val opened = try {
                     FullBackupServer.open(env, file, r.form["password"].orEmpty().toCharArray())
                 } catch (e: EncryptedBackup.WrongPassword) {
                     again = true
-                    return send(r.ex, 200, page("Import a configuration", unlockForm(name, Pending.putLocked(name, file), wrong = true)))
+                    return send(r.ex, 200, page(tx("web_import_a_configuration"), unlockForm(name, Pending.putLocked(name, file), wrong = true)))
                 } catch (e: IllegalArgumentException) {
-                    return redirect(r.ex, "/tools/backup?err=${q(e.message ?: "Not a Trackhop configuration file.")}")
+                    return redirect(r.ex, "/tools/backup?err=${q(e.message ?: tx("web_not_a_trackhop_configuration_file"))}")
                 } finally {
                     if (!again) file.close()
                 }
@@ -115,38 +115,38 @@ internal fun Web.configPage(r: Web.Req) {
                 val web = opened.secrets.web
                 val webNote = when {
                     web == null -> ""
-                    web.platform != FullBackupServer.webHere(env) -> "<li>${web.accounts.size} web sign-ins that are not used here (they come from a phone's Trackhop Bridge, or the unofficial connectors are not allowed to you): paste those services' cookies again</li>"
-                    else -> "<li>${web.accounts.size} web sign-ins (${h(web.accounts.joinToString(", "))})</li>"
+                    web.platform != FullBackupServer.webHere(env) -> "<li>${th("web_web_sign_ins_that_are_not", web.accounts.size)}</li>"
+                    else -> "<li>${th("web_web_sign_ins", web.accounts.size, h(web.accounts.joinToString(", ")))}</li>"
                 }
-                val body = """<div class="card"><p><b>${h(name)}</b>${if (s.writtenBy.isNotBlank()) ", from ${h(s.writtenBy)}" else ""}${if (s.writtenAt > 0) " on ${Html.date(s.writtenAt)}" else ""}:</p>
-<ul><li>${s.syncs} syncs</li><li>${s.chosen} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (opened.channels.isNotEmpty()) "<li>${opened.channels.size} notification channels</li>" else ""}<li>${opened.secrets.vault.size + opened.secrets.clientSecrets.size} sign-ins and client secrets</li>${if (env.may(Permissions.API)) apiNote(opened.secrets.server) else ""}$webNote</ul>${missingCard(opened.snapshot)}
-<p class="muted">$HOW_IT_JOINS Sign-ins for services not connected here yet are added. A service may still ask you to sign in again: some sessions do not move to another device.</p>
+                val body = """<div class="card"><p><b>${h(name)}</b>${if (s.writtenBy.isNotBlank()) ", ${th("web_from_2", h(s.writtenBy))}" else ""}${if (s.writtenAt > 0) " ${th("web_on", h(Html.date(s.writtenAt)))}" else ""}:</p>
+<ul><li>${th("web_syncs", s.syncs)}</li><li>${th("web_matches_chosen_by_hand", s.chosen)}</li><li>${th("web_file_playlists", s.files)}</li>${if (s.runs > 0) "<li>${th("web_past_runs", s.runs)}</li>" else ""}${if (opened.channels.isNotEmpty()) "<li>${th("web_notification_channels", opened.channels.size)}</li>" else ""}<li>${th("web_sign_ins_and_client_secrets", opened.secrets.vault.size + opened.secrets.clientSecrets.size)}</li>${if (env.may(Permissions.API)) apiNote(opened.secrets.server) else ""}$webNote</ul>${missingCard(opened.snapshot)}
+<p class="muted">${th("web_sign_ins_for_services_not_connected", HOW_IT_JOINS)}</p>
 <form method="post" action="/tools/config"><input type="hidden" name="action" value="import"><input type="hidden" name="pending" value="${h(token)}">
-<label class="check"><input type="checkbox" name="replacesDevice"> This server replaces the other device</label>
-<p class="muted">Ticked: its scheduled syncs stay on here (then turn off or uninstall Trackhop on the other device). Not ticked: they arrive turned off, so they do not run on both.</p>
-${if (opened.conflicts.isEmpty()) "" else "<label class=\"check\"><input type=\"checkbox\" name=\"replaceSignIns\"> Replace the sign-ins already here: ${h(opened.conflicts.joinToString(", "))}</label><p class=\"muted\">Not ticked, they stay as they are.</p>"}
-<p><button>Import</button> <a class="button secondary" href="/tools/backup">Cancel</a></p></form></div>"""
-                return send(r.ex, 200, page("Import a configuration", body))
+<label class="check"><input type="checkbox" name="replacesDevice"> ${th("web_this_server_replaces_the_other")}</label>
+<p class="muted">${th("web_ticked_its_scheduled_syncs_stay_on")}</p>
+${if (opened.conflicts.isEmpty()) "" else "<label class=\"check\"><input type=\"checkbox\" name=\"replaceSignIns\"> ${th("web_replace_the_sign_ins_already_here", h(opened.conflicts.joinToString(", ")))}</label><p class=\"muted\">${th("web_not_ticked_they_stay_as_they")}</p>"}
+<p><button>${th("import_action")}</button> <a class="button secondary" href="/tools/backup">${th("cancel")}</a></p></form></div>"""
+                return send(r.ex, 200, page(tx("web_import_a_configuration"), body))
             }
             "read" -> {
                 val name = r.setUp?.name.orEmpty()
-                val read = (r.setUp?.file ?: return redirect(r.ex, "/tools/backup?err=${q("Choose a .trackhop file.")}"))
-                    .getOrElse { return redirect(r.ex, "/tools/backup?err=${q(it.message ?: "Not a Trackhop configuration file.")}") }
+                val read = (r.setUp?.file ?: return redirect(r.ex, "/tools/backup?err=${q(tx("web_choose_a_trackhop_file"))}"))
+                    .getOrElse { return redirect(r.ex, "/tools/backup?err=${q(it.message ?: tx("web_not_a_trackhop_configuration_file"))}") }
                 val (snapshot, channels) = when (read) {
                     is EncryptedBackup.Plain -> read.snapshot to read.channels
                     // An encrypted file: its password first (1.18); without the feature, a clear word.
                     is EncryptedBackup.Locked -> {
                         if (!Features.v2) { read.close(); return redirect(r.ex, "/tools/backup?err=${q(FullBackupServer.NEWER)}") }
-                        return send(r.ex, 200, page("Import a configuration", unlockForm(name, Pending.putLocked(name, read), wrong = false)))
+                        return send(r.ex, 200, page(tx("web_import_a_configuration"), unlockForm(name, Pending.putLocked(name, read), wrong = false)))
                     }
                 }
                 val s = ConfigBackup.summary(snapshot)
                 val token = Pending.put(snapshot, channels)
-                val body = """<div class="card"><p><b>${h(name)}</b>${if (s.writtenBy.isNotBlank()) ", from ${h(s.writtenBy)}" else ""}${if (s.writtenAt > 0) " on ${Html.date(s.writtenAt)}" else ""}:</p>
-<ul><li>${s.syncs} syncs</li><li>${s.chosen} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (channels.isNotEmpty()) "<li>${channels.size} notification channels (enter their tokens again)</li>" else ""}${if (s.plugins > 0) "<li>${s.plugins} web plugins (without their keys)</li>" else ""}</ul>${missingCard(snapshot)}
-<p class="muted">$HOW_IT_JOINS Sign-ins are not in the file: connect the services again afterwards.</p>
-${Html.postButton("/tools/config", "Import", fields = mapOf("action" to "import", "pending" to token))} <a class="button secondary" href="/tools/backup">Cancel</a></div>"""
-                return send(r.ex, 200, page("Import a configuration", body))
+                val body = """<div class="card"><p><b>${h(name)}</b>${if (s.writtenBy.isNotBlank()) ", ${th("web_from_2", h(s.writtenBy))}" else ""}${if (s.writtenAt > 0) " ${th("web_on", h(Html.date(s.writtenAt)))}" else ""}:</p>
+<ul><li>${th("web_syncs", s.syncs)}</li><li>${th("web_matches_chosen_by_hand", s.chosen)}</li><li>${th("web_file_playlists", s.files)}</li>${if (s.runs > 0) "<li>${th("web_past_runs", s.runs)}</li>" else ""}${if (channels.isNotEmpty()) "<li>${th("web_notification_channels_enter_their", channels.size)}</li>" else ""}${if (s.plugins > 0) "<li>${th("web_web_plugins_without_their_keys", s.plugins)}</li>" else ""}</ul>${missingCard(snapshot)}
+<p class="muted">${th("web_sign_ins_are_not_in_the", HOW_IT_JOINS)}</p>
+${Html.postButton("/tools/config", tx("import_action"), fields = mapOf("action" to "import", "pending" to token))} <a class="button secondary" href="/tools/backup">${th("cancel")}</a></div>"""
+                return send(r.ex, 200, page(tx("web_import_a_configuration"), body))
             }
             "import" -> {
                 val token = r.form["pending"].orEmpty()
@@ -154,16 +154,16 @@ ${Html.postButton("/tools/config", "Import", fields = mapOf("action" to "import"
                     val replacesDevice = r.form["replacesDevice"] == "on"
                     val done = FullBackupServer.import(env, opened, replacesDevice, replaceSignIns = r.form["replaceSignIns"] == "on", channels = env.may(Permissions.API)) { internalAddressProblem(it) != null }
                     val s = done.summary
-                    val paused = if (s.paused > 0) " ${s.paused} scheduled ${if (s.paused == 1) "sync was" else "syncs were"} turned off here: if ${if (s.paused == 1) "it still runs" else "they still run"} on ${s.from.ifBlank { "the other device" }}, leave ${if (s.paused == 1) "it" else "them"} off here, otherwise turn ${if (s.paused == 1) "it" else "them"} on." else ""
-                    return redirect(r.ex, "/?ok=${q("Imported ${s.syncs} syncs." + FullBackupServer.notes(env, done, replacesDevice) + paused)}${toChoose(s.again)}")
+                    val paused = if (s.paused > 0) " " + tp("web_scheduled_turned_off_here", s.paused, s.paused, s.from.ifBlank { tx("web_the_other_device") }) else ""
+                    return redirect(r.ex, "/?ok=${q(tx("web_imported_syncs", s.syncs) + FullBackupServer.notes(env, done, replacesDevice) + paused)}${toChoose(s.again)}")
                 }
-                val (snapshot, channels) = Pending.take(token) ?: return redirect(r.ex, "/tools/backup?err=${q("Choose the file again.")}")
+                val (snapshot, channels) = Pending.take(token) ?: return redirect(r.ex, "/tools/backup?err=${q(tx("web_choose_the_file_again"))}")
                 val s = ConfigBackup.import(env, snapshot)
                 if (env.may(Permissions.API)) Notify.restore(env, channels)
                 env.log("config", "imported ${s.syncs} syncs, ${s.files} files from ${s.writtenBy}")
                 // Scheduled syncs from another device arrive turned off, so they do not run here and there at once.
-                val paused = if (s.paused > 0) " ${s.paused} scheduled ${if (s.paused == 1) "sync was" else "syncs were"} turned off here: if ${if (s.paused == 1) "it still runs" else "they still run"} on ${s.from.ifBlank { "the other device" }}, leave ${if (s.paused == 1) "it" else "them"} off here, otherwise turn ${if (s.paused == 1) "it" else "them"} on." else ""
-                return redirect(r.ex, "/?ok=${q("Imported ${s.syncs} syncs. Connect the services again in Services: the syncs carry on from there.$paused${FullBackupServer.pluginsNote(s)}${FullBackupServer.againNote(env, s.again)}")}${toChoose(s.again)}")
+                val paused = if (s.paused > 0) " " + tp("web_scheduled_turned_off_here", s.paused, s.paused, s.from.ifBlank { tx("web_the_other_device") }) else ""
+                return redirect(r.ex, "/?ok=${q(tx("web_imported_syncs_connect_the_services", s.syncs, paused, FullBackupServer.pluginsNote(s), FullBackupServer.againNote(env, s.again)))}${toChoose(s.again)}")
             }
         }
     }
@@ -171,7 +171,7 @@ ${Html.postButton("/tools/config", "Import", fields = mapOf("action" to "import"
 }
 
 /** What an import does with what is here already, said before it. */
-private const val HOW_IT_JOINS = "Syncs with the same id are replaced, the others added; File playlists already here are kept. The settings become the file's; lists are joined with yours: blocklist, artists and venues you follow, services, labels."
+private val HOW_IT_JOINS get() = tx("web_syncs_with_the_same_id_are")
 
 /** The home page's button to the automatic backups ([Web.notice]), when they or their folder are to be chosen [again] here. */
 private fun Web.toChoose(again: ConfigBackup.Again): String =
@@ -182,40 +182,40 @@ private fun Web.missingCard(s: ConfigBackup.Snapshot): String =
     FullBackupServer.missingLines(com.xlollx.songport.plugins.PluginNeeds.missing(env, s, before = true)).joinToString("") { "<p>${h(it)}</p>" }
 
 /** The set-up's two cards, on the Backup & restore page (with the encrypted one's form from 1.18). */
-internal const val NEEDS_PASSWORD = "Set SONGPORT_PASSWORD first: this server has no password, so anyone who reaches it could take a file with every sign-in."
+internal val NEEDS_PASSWORD get() = tx("web_set_songport_password_first_this")
 
 internal fun Web.configCards(): String =
-    """<h2>Your set-up</h2><div class="card"><p class="muted">Everything Trackhop knows, in one .trackhop file: the syncs, the services added, the matches you chose, the tracks you ignored, the settings, the notification channels and the File playlists. Not your sign-ins, passwords or tokens. The app, Docker and Trackhop Desktop all read it. ${h(env.text("backup_play_counts"))}</p>${sharedStay()}
-<form method="get" action="/tools/config"><input type="hidden" name="download" value="1"><label class="check"><input type="checkbox" name="history"> Also the run history</label><p><button>Save the set-up to a file</button></p></form></div>
-${if (!Features.v2) "" else if (unprotected) """<div class="card"><p><b>Include sign-ins and schedules (encrypted)</b></p><p class="muted">$NEEDS_PASSWORD</p></div>""" else encryptedCard()}<form method="post" action="/tools/config" enctype="multipart/form-data" class="card"><input type="hidden" name="action" value="read">
-<p class="muted">Restore one, from this or another Trackhop, phone or computer: you see what is in it before anything changes.</p>
-<input type="file" name="file" accept=".trackhop,application/json" required><p><button class="secondary">Restore a set-up from a file</button></p></form>"""
+    """<h2>${th("backup_config_section")}</h2><div class="card"><p class="muted">${th("web_everything_trackhop_knows_in_one")} ${h(env.text("backup_play_counts"))}</p>${sharedStay()}
+<form method="get" action="/tools/config"><input type="hidden" name="download" value="1"><label class="check"><input type="checkbox" name="history"> ${th("backup_history")}</label><p><button>${th("backup_config_save")}</button></p></form></div>
+${if (!Features.v2) "" else if (unprotected) """<div class="card"><p><b>${th("backup_full_save")}</b></p><p class="muted">${h(NEEDS_PASSWORD)}</p></div>""" else encryptedCard()}<form method="post" action="/tools/config" enctype="multipart/form-data" class="card"><input type="hidden" name="action" value="read">
+<p class="muted">${th("web_restore_one_from_this_or_another")}</p>
+<input type="file" name="file" accept=".trackhop,application/json" required><p><button class="secondary">${th("backup_config_restore")}</button></p></form>"""
 
 /** The playlists shared with other people are in neither file: said before saving, when there are some. */
 private fun Web.sharedStay(): String = ConfigBackup.sharedLeft(env.store.data).takeIf { it > 0 }
-    ?.let { """<p class="muted">Playlists shared with other people that are not in the file: $it. Their keys stay here. On another device, join them again with an invite.</p>""" }.orEmpty()
+    ?.let { """<p class="muted">${th("web_playlists_shared_with_other_people", it)}</p>""" }.orEmpty()
 
 /** What an encrypted file has of a server's API. */
 private fun apiNote(s: Map<String, String>?): String =
-    (if (s?.get("webhook").isNullOrEmpty()) "" else "<li>the webhook, with its secret</li>") + (if (s?.get("token").isNullOrEmpty()) "" else "<li>the API token: scripts that use it go on here</li>")
+    (if (s?.get("webhook").isNullOrEmpty()) "" else "<li>${th("web_the_webhook_with_its_secret")}</li>") + (if (s?.get("token").isNullOrEmpty()) "" else "<li>${th("web_the_api_token_scripts_that_use")}</li>")
 
 /** "Include sign-ins and schedules (encrypted)": the password twice, and what losing it means. */
 private fun Web.encryptedCard(): String =
     """<form method="post" action="/tools/config" class="card"><input type="hidden" name="action" value="encrypted">
-<p><b>Include sign-ins and schedules (encrypted)</b></p>
-<p class="muted">The same file, plus the sign-ins, client secrets, pasted web cookies and the webhook, locked with a password of yours (at least ${EncryptedBackup.MIN_PASSWORD} characters). Keep the password safe: if you lose it, the file can never be opened, and nobody can recover it, not even Trackhop. Anyone with the file and the password can use your accounts. A service may still ask you to sign in again after a restore.</p>
-<p><input type="password" name="password" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="Password" required> <input type="password" name="password2" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="Password again" required></p>
-<label class="check"><input type="checkbox" name="history" checked> Also the run history</label>${if (!Api.enabled(env) || !env.may(Permissions.API)) "" else """<label class="check"><input type="checkbox" name="apiToken"> Also the API token</label>
-<p class="muted">Ticked: scripts and apps that use this server's token go on working where you restore the file. The token itself cannot be read in it.</p>"""}<p><button>Save the encrypted set-up to a file</button></p></form>
+<p><b>${th("backup_full_save")}</b></p>
+<p class="muted">${th("web_the_same_file_plus_the_sign", EncryptedBackup.MIN_PASSWORD)}</p>
+<p><input type="password" name="password" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="${th("login_password")}" required> <input type="password" name="password2" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="${th("backup_full_password_again")}" required></p>
+<label class="check"><input type="checkbox" name="history" checked> ${th("backup_history")}</label>${if (!Api.enabled(env) || !env.may(Permissions.API)) "" else """<label class="check"><input type="checkbox" name="apiToken"> ${th("web_also_the_api_token")}</label>
+<p class="muted">${th("web_ticked_scripts_and_apps_that_use")}</p>"""}<p><button>${th("web_save_the_encrypted_set_up_to")}</button></p></form>
 """
 
 /** The password of an encrypted file being restored. */
 private fun unlockForm(name: String, token: String, wrong: Boolean): String =
     """<form method="post" action="/tools/config" class="card"><input type="hidden" name="action" value="unlock"><input type="hidden" name="pending" value="${h(token)}">
-<p><b>${h(name)}</b> is an encrypted set-up: it holds sign-ins. Enter its password.</p>
-${if (wrong) "<p class=\"err\">Wrong password, or the file was changed. Nothing was imported.</p>" else ""}
-<p><input type="password" name="password" autocomplete="current-password" placeholder="Password" required autofocus></p>
-<p><button>Open</button> <a class="button secondary" href="/tools/backup">Cancel</a></p></form>"""
+<p>${th("web_is_an_encrypted_set_up_it", h(name))}</p>
+${if (wrong) "<p class=\"err\">${th("backup_full_wrong_password")}</p>" else ""}
+<p><input type="password" name="password" autocomplete="current-password" placeholder="${th("login_password")}" required autofocus></p>
+<p><button>${th("settings_open")}</button> <a class="button secondary" href="/tools/backup">${th("cancel")}</a></p></form>"""
 
 /** A read file waiting for its confirmation (in memory, a few minutes): a plain one, an encrypted one before or after its password. */
 internal object Pending {

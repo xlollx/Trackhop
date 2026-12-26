@@ -6,7 +6,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.Concerts
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -23,19 +22,19 @@ import java.util.Locale
  * TICKETMASTER_API_KEY; without one, MusicBrainz's dates alone.
  */
 internal object ConcertTexts {
-    const val QUOTA = "Today's Ticketmaster limit is reached: try again tomorrow. Some dates come from MusicBrainz only."
-    const val REFUSED = "Ticketmaster refused the key: check it in Settings › Ticketmaster key."
-    const val NO_KEY = "Ticketmaster needs your own free key: add it in Settings › Ticketmaster key to see its dates."
-    const val GAP_IT = "In Italy, concerts sold only on TicketOne are missing: use the search links for those."
-    const val GAP = "Not every concert is listed: check the artist's official site too."
-    const val UNOFFICIAL = "Vivaticket's dates are read from its website (unofficial): this may stop working at any time."
+    val QUOTA get() = tx("web_todays_ticketmaster_limit_is")
+    val REFUSED get() = tx("web_ticketmaster_refused_the_key_check")
+    val NO_KEY get() = tx("web_ticketmaster_needs_your_own_free")
+    val GAP_IT get() = tx("web_in_italy_concerts_sold_only_on")
+    val GAP get() = tx("concerts_coverage")
+    val UNOFFICIAL get() = tx("concerts_sources_unofficial")
 
     /** Where a date's tickets are, as its link says. */
     fun tickets(s: Concerts.Source, url: String = ""): String = when (s) {
-        Concerts.Source.TICKETMASTER -> "Tickets on Ticketmaster"
+        Concerts.Source.TICKETMASTER -> tx("concerts_on_ticketmaster")
         Concerts.Source.SITE -> Concerts.siteName(url).ifEmpty { s.label }
-        Concerts.Source.VIVATICKET -> "Tickets on Vivaticket (unofficial)"
-        Concerts.Source.SPOTIFY -> "On Spotify (unofficial)"
+        Concerts.Source.VIVATICKET -> tx("concerts_on_vivaticket")
+        Concerts.Source.SPOTIFY -> tx("web_on_spotify_unofficial")
         else -> s.label
     }
 
@@ -43,13 +42,13 @@ internal object ConcertTexts {
     fun unofficial(r: Concerts.Result) = r.artists.any { a -> a.events.any { e -> e.source.unofficialSite || e.alsoOn.any { it.source.unofficialSite } } }
 
     /** Spotify (web)'s dates, read with the user's own sign-in (Features.v2). */
-    const val SPOTIFY = "Spotify's dates are read with your Spotify (web) sign-in (unofficial): this may stop working at any time."
+    val SPOTIFY get() = tx("web_spotifys_dates_are_read_with_your")
 
     fun spotify(r: Concerts.Result) = r.artists.any { a -> a.events.any { e -> e.source == Concerts.Source.SPOTIFY || e.alsoOn.any { it.source == Concerts.Source.SPOTIFY } } }
 
     private val Concerts.Source.unofficialSite: Boolean get() = unofficial && this != Concerts.Source.SPOTIFY
 
-    fun limited(shown: Int, total: Int) = "Only the $shown artists the playlist holds most were looked up, of $total."
+    fun limited(shown: Int, total: Int) = tx("web_only_the_artists_the_playlist_holds", shown, total)
 
     /** The notes a result comes with, in the order they matter. */
     fun notes(r: Concerts.Result): List<String> = listOfNotNull(
@@ -104,11 +103,11 @@ internal fun concertsJson(r: Concerts.Result): JsonObject = buildJsonObject {
                 }
             }))
             put("searches", JsonArray(a.searches.map { l ->
-                buildJsonObject { put("site", l.site ?: "Official site"); put("url", l.url) }
+                buildJsonObject { put("site", l.site ?: tx("concerts_official_site")); put("url", l.url) }
             }))
         }
     }))
-    put("attribution", (if (r.ticketmaster) "Concert data from Ticketmaster and MusicBrainz." else "Concert data from MusicBrainz.") +
+    put("attribution", (if (r.ticketmaster) tx("web_concert_data_from_ticketmaster_and") else tx("web_concert_data_from_musicbrainz")) +
         (if (ConcertTexts.unofficial(r)) " " + ConcertTexts.UNOFFICIAL else "") + (if (ConcertTexts.spotify(r)) " " + ConcertTexts.SPOTIFY else ""))
 }
 
@@ -136,19 +135,19 @@ internal fun Web.apiConcerts(method: String, rest: List<String>, query: Map<Stri
 
 /** Tools › Concerts: a service, a playlist and a country, then the dates as a background task. */
 internal fun Web.concertsPage(r: Web.Req) {
-    val title = "Concerts"
+    val title = tx("alerts_chip_concerts")
     val params = if (r.method == "POST") r.form else r.query
     val body = StringBuilder(notice(r))
     val able = readableForConcerts()
     if (able.isEmpty()) {
-        body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
+        body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
-    val intro = """<p class="muted">The upcoming concerts of a playlist's artists in a country, from Ticketmaster and MusicBrainz. Only when you ask: nothing is checked on a schedule. ${keyLine()}</p>"""
+    val intro = """<p class="muted">${th("web_the_upcoming_concerts_of_a_2", keyLine())}</p>"""
     val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
     if (service == null) {
         val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/concerts" class="card">$intro<label>Service</label><select name="service">$opts</select><p><button>Next</button></p></form>""")
+        body.append("""<form method="get" action="/tools/concerts" class="card">$intro<label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
     val lists = runCatching { runBlocking { playlistsOf(service) } }
@@ -159,40 +158,40 @@ internal fun Web.concertsPage(r: Web.Req) {
         val country = Concerts.country(params["country"]) ?: startCountry()
         env.keyValues("ui")[UI_COUNTRY] = country
         val task = Tasks.start(title, "/tools/concerts?service=${q(service.id)}&playlist=${q(playlist.id)}", { env.log("concerts", it) }, env.owner, env.marks) { t ->
-            t.progress = "Reading the playlist"
-            val res = concertsOf(service, playlist.id, country, picked) { done, total -> t.progress = "Artist ${minOf(done + 1, total)} of $total" }
+            t.progress = tx("web_reading_the_playlist")
+            val res = concertsOf(service, playlist.id, country, picked) { done, total -> t.progress = tx("web_artist_of", minOf(done + 1, total), total) }
             concertsHtml(playlist.name, res)
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    val here = Locale.ENGLISH
+    val here = Language.locale
     val chosen = startCountry()
     val countries = Locale.getISOCountries().map { it to Locale("", it).getDisplayCountry(here) }.sortedBy { it.second }
         .joinToString("") { (c, n) -> """<option value="$c"${if (c == chosen) " selected" else ""}>${h(n)}</option>""" }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     body.append("""<form method="post" action="/tools/concerts" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
-<label>Country</label><select name="country">$countries</select>
+<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
+<label>${th("charts_spotify_country")}</label><select name="country">$countries</select>
 ${artistPickFields(r, service, playlist?.id)}
-<p><button>Find concerts</button> <a class="button secondary" href="/tools/concerts">Another service</a></p></form>""")
+<p><button>${th("concerts_find")}</button> <a class="button secondary" href="/tools/concerts">${th("web_another_service")}</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }
 
 private fun Web.keyLine(): String = when {
-    Concerts.ownKey(env) != null -> "Ticketmaster: your own key."
-    Concerts.key(env) != null -> "Ticketmaster: the key given to this server."
-    else -> """No Ticketmaster key: MusicBrainz dates only. <a href="/settings#ticketmaster">Add a free key</a>."""
+    Concerts.ownKey(env) != null -> tx("web_ticketmaster_your_own_key")
+    Concerts.key(env) != null -> tx("web_ticketmaster_the_key_given_to_this")
+    else -> """${th("web_no_ticketmaster_key_musicbrainz", """<a href="/settings#ticketmaster">""")}"""
 }
 
 /** The result of a search, as the task's page shows it. */
 private fun concertsHtml(playlist: String, r: Concerts.Result): String = buildString {
-    append("""<p class="muted">${h(playlist)} · ${h(Locale("", r.country).getDisplayCountry(Locale.ENGLISH))}</p>""")
+    append("""<p class="muted">${h(playlist)} · ${h(Locale("", r.country).getDisplayCountry(Language.locale))}</p>""")
     append("""<div class="card">""")
     ConcertTexts.notes(r).forEach { append("""<p class="muted">${h(it)}</p>""") }
-    if (r.quotaHit || r.keyRefused || !r.ticketmaster || r.total > r.artists.size) append("""<p><a href="/settings#ticketmaster">Ticketmaster key</a></p>""")
+    if (r.quotaHit || r.keyRefused || !r.ticketmaster || r.total > r.artists.size) append("""<p><a href="/settings#ticketmaster">${th("concerts_key_title")}</a></p>""")
     append("</div>")
     val (dated, without) = r.artists.partition { it.events.isNotEmpty() }
-    if (dated.isEmpty()) append("""<div class="card">No upcoming dates found for these artists.</div>""")
+    if (dated.isEmpty()) append("""<div class="card">${th("concerts_none_found")}</div>""")
     dated.forEach { a ->
         append("""<div class="card"><h3>${h(a.artist)}</h3><ul>""")
         a.events.forEach { e ->
@@ -205,15 +204,15 @@ private fun concertsHtml(playlist: String, r: Concerts.Result): String = buildSt
         append("</ul></div>")
     }
     if (without.isNotEmpty()) {
-        append("""<div class="card"><h3>${without.size} ${if (without.size == 1) "artist" else "artists"} without dates</h3><p class="muted">Search the ticket sites yourself: these links open the search.</p><ul>""")
+        append("""<div class="card"><h3>${thp("concerts_no_dates", without.size, without.size)}</h3><p class="muted">${th("web_search_the_ticket_sites_yourself")}</p><ul>""")
         without.forEach { a ->
             append("""<li>${h(a.artist)}: """)
-            append(a.searches.joinToString(" · ") { l -> """<a href="${h(l.url)}" rel="noopener noreferrer" target="_blank">${h(l.site ?: "Official site")}</a>""" })
+            append(a.searches.joinToString(" · ") { l -> """<a href="${h(l.url)}" rel="noopener noreferrer" target="_blank">${h(l.site ?: tx("concerts_official_site"))}</a>""" })
             append("</li>")
         }
         append("</ul></div>")
     }
-    append("""<p class="muted">${if (r.ticketmaster) "Concert data from Ticketmaster and MusicBrainz." else "Concert data from MusicBrainz."}</p>""")
+    append("""<p class="muted">${if (r.ticketmaster) th("web_concert_data_from_ticketmaster_and") else th("web_concert_data_from_musicbrainz")}</p>""")
     if (ConcertTexts.unofficial(r)) append("""<p class="muted">${h(ConcertTexts.UNOFFICIAL)}</p>""")
     if (ConcertTexts.spotify(r)) append("""<p class="muted">${h(ConcertTexts.SPOTIFY)}</p>""")
 }
@@ -222,14 +221,14 @@ private fun concertsHtml(playlist: String, r: Concerts.Result): String = buildSt
 internal fun Web.ticketmasterKeyCard(): String {
     val own = Concerts.ownKey(env) != null
     val state = when {
-        own -> "Your own key is saved."
-        Concerts.key(env) != null -> "Using the key given to this server (TICKETMASTER_API_KEY)."
-        else -> "No key: Concerts shows MusicBrainz dates only."
+        own -> tx("web_your_own_key_is_saved")
+        Concerts.key(env) != null -> tx("web_using_the_key_given_to_this")
+        else -> th("web_no_key_concerts_shows_musicbrainz")
     }
-    return """<form method="post" action="/settings" class="card" id="ticketmaster"><input type="hidden" name="action" value="ticketmaster"><h3>Ticketmaster key</h3>
-<p class="muted">For Tools › Concerts. Free: make an app on <a href="${Concerts.KEY_URL}" rel="noopener noreferrer" target="_blank">Ticketmaster's developer site</a> and paste its <strong>Consumer Key</strong> (never the Consumer Secret). Without a key, MusicBrainz's dates only. $state</p>
-<label>Consumer Key</label><input name="key" autocomplete="off" placeholder="${if (own) "saved: leave empty to keep it" else ""}">
-<p class="actions"><button>Save</button>${if (own) """ <button name="remove" value="1" class="secondary">Remove</button>""" else ""}</p></form>"""
+    return """<form method="post" action="/settings" class="card" id="ticketmaster"><input type="hidden" name="action" value="ticketmaster"><h3>${th("concerts_key_title")}</h3>
+<p class="muted">${th("web_for_tools_concerts_free_make_an", """<a href="${Concerts.KEY_URL}" rel="noopener noreferrer" target="_blank">""", state)}</p>
+<label>${th("concerts_key_field")}</label><input name="key" autocomplete="off" placeholder="${if (own) th("web_updater_token_kept") else ""}">
+<p class="actions"><button>${th("web_lidarr_save")}</button>${if (own) """ <button name="remove" value="1" class="secondary">${th("remove")}</button>""" else ""}</p></form>"""
 }
 
 internal fun Web.saveTicketmasterKey(form: Map<String, String>) {

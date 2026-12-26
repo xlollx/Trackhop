@@ -64,8 +64,8 @@ internal object FreshnessServer {
 
     /** The card's note: "✓ Up to date", or that the source changed; nothing when not known. */
     fun badge(env: ServerEnv, job: SyncJob): String = when (stateOf(env, job)) {
-        Freshness.State.CURRENT -> """ <span class="badge" title="Its source is as it was at the last run">✓ Up to date</span>"""
-        Freshness.State.CHANGED -> """ <span class="badge" title="A run would bring the changes">Source changed since the last run</span>"""
+        Freshness.State.CURRENT -> """ <span class="badge" title="${th("web_its_source_is_as_it_was")}">✓ ${th("pill_ok")}</span>"""
+        Freshness.State.CHANGED -> """ <span class="badge" title="${th("web_a_run_would_bring_the_changes")}">${th("web_source_changed_since_the_last_run")}</span>"""
         else -> ""
     }
 

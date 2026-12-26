@@ -7,7 +7,6 @@ import com.xlollx.songport.providers.AudioscrobblerProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
-import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
 /**
@@ -20,42 +19,42 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     val service = (rest.getOrNull(0) ?: r.query["service"] ?: r.form["service"])?.let { id -> services.firstOrNull { it.id == id } }
     if (service == null) {
         val body = StringBuilder()
-        if (services.isEmpty()) body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
+        if (services.isEmpty()) body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         services.forEach { p -> body.append("""<div class="card"><div class="who">${logo(p.id, 40)}<div><a href="/playlists/${q(p.id)}"><b>${h(p.label(env))}</b></a></div></div></div>""") }
-        return send(r.ex, 200, page("Playlists", body.toString()))
+        return send(r.ex, 200, page(tx("test_playlists"), body.toString()))
     }
     val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
         .getOrElse { return send(r.ex, 200, page(service.label(env), """<div class="card err">${h(it.message)}</div>""")) }
     val base = "/playlists/${q(service.id)}"
     if (rest.size >= 2 && rest[1] == "transfer" && r.method == "POST") return transfer(r, service, lists.map { it.id to it.name })
     val playlist = rest.getOrNull(1)?.let { id -> lists.firstOrNull { it.id == id } }
-    if (rest.size >= 2 && playlist == null) return redirect(r.ex, "$base?err=${q("No such playlist.")}")
+    if (rest.size >= 2 && playlist == null) return redirect(r.ex, "$base?err=${q(tx("web_no_such_playlist"))}")
     if (playlist == null) {
         val targets = services.filter { it.canWrite && it.id != service.id }
         val body = StringBuilder(notice(r))
-        body.append("""<form method="post" action="$base/transfer"><div class="card"><div class="who">${logo(service.id, 40)}<div><b>${h(service.label(env))}</b><br><span class="muted">${lists.size} playlists. Open one to see and change it, or tick several to copy them to another service.</span></div></div>""")
+        body.append("""<form method="post" action="$base/transfer"><div class="card"><div class="who">${logo(service.id, 40)}<div><b>${h(service.label(env))}</b><br><span class="muted">${th("web_playlists_open_one_to_see_and", lists.size)}</span></div></div>""")
         // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
         val all = r.query["all"] == "1"
-        if (lists.size > 1) body.append("""<p class="muted"><a href="$base?all=1">Select all</a> · <a href="$base">None</a></p>""")
+        if (lists.size > 1) body.append("""<p class="muted"><a href="$base?all=1">${th("transfer_select_all")}</a> · <a href="$base">${th("sched_none")}</a></p>""")
         body.append("</div><div data-find-rows>")
         val data = env.store.data
         for (p in lists) {
             // The syncs that use it, each a link to its page: known before it is renamed, emptied or deleted.
             val uses = com.xlollx.songport.sync.PlaylistTwins.usesOf(data, service.id, p.id)
-            val usedBy = if (uses.isEmpty()) "" else """<span class="muted">used by ${uses.joinToString(", ") { """<a href="/syncs/${q(it.jobId)}">${h(it.name)}</a>""" }}</span>"""
+            val usedBy = if (uses.isEmpty()) "" else """<span class="muted">${th("web_used_by")} ${uses.joinToString(", ") { """<a href="/syncs/${q(it.jobId)}">${h(it.name)}</a>""" }}</span>"""
             body.append(
                 """<div class="card row"><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(p.id)}"${if (all) " checked" else ""}> <a href="$base/${q(p.id)}"><b>${h(p.name)}</b></a></label>""" +
-                    """<span class="muted">${if (p.trackCount >= 0) "${p.trackCount} tracks" else ""}${if (!p.ownedByMe) " · followed" else ""}</span>$usedBy</div>""",
+                    """<span class="muted">${if (p.trackCount >= 0) th("web_tracks", p.trackCount) else ""}${if (!p.ownedByMe) " · followed" else ""}</span>$usedBy</div>""",
             )
         }
         body.append("</div>")
         if (targets.isNotEmpty()) {
             val opts = targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-            body.append("""<div class="card"><label>Copy the ticked playlists to</label><select name="to">$opts</select>
-<label class="check"><input type="checkbox" name="keep"> Keep them in sync (daily)</label><p><button>Copy</button></p></div>""")
+            body.append("""<div class="card"><label>${th("web_copy_the_ticked_playlists_to")}</label><select name="to">$opts</select>
+<label class="check"><input type="checkbox" name="keep"> ${th("web_keep_them_in_sync_daily")}</label><p><button>${th("setup_copy")}</button></p></div>""")
         }
         body.append("</form>")
-        return send(r.ex, 200, page("Playlists on ${service.label(env)}", body.toString()))
+        return send(r.ex, 200, page(tx("web_playlists_on", service.label(env)), body.toString()))
     }
     val back = "$base/${q(playlist.id)}"
     if (r.method == "POST" && r.form["action"] == "make") return makePost(r, service, playlist, back)
@@ -65,7 +64,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     if (rest.getOrNull(2) == "cover" && r.method == "GET") return coverChoices(r, service, playlist, back)
     if (r.method == "POST" && (r.form["action"] == "cover" || r.form["action"] == "coverimage")) {
         val res = runCatching { setCover(service, playlist, r.form["variant"]?.toIntOrNull(), r.files["image"]?.bytes) }
-        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: "Error")}" }))
+        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     if (r.method == "POST") {
         val result = runCatching {
@@ -73,26 +72,26 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
                 when (r.form["action"]) {
                     "rename" -> {
                         val name = r.form["name"].orEmpty().trim().ifEmpty { error("Give it a name.") }
-                        service.renamePlaylist(env, playlist.id, name); "Renamed to $name."
+                        service.renamePlaylist(env, playlist.id, name); tx("web_renamed_to", name)
                     }
-                    "delete" -> { service.deletePlaylist(env, playlist.id); "Deleted ${playlist.name}." }
+                    "delete" -> { service.deletePlaylist(env, playlist.id); tx("web_deleted_3", playlist.name) }
                     "remove" -> {
                         val ids = r.form.filterKeys { it.startsWith("t_") }.keys.map { it.removePrefix("t_") }.toSet()
                         if (ids.isEmpty()) error("Tick the tracks to take out.")
                         val chosen = service.tracks(env, playlist.id).filter { (it.itemId ?: it.id) in ids }
-                        service.removeTracks(env, playlist.id, chosen); "Took out ${chosen.size} tracks."
+                        service.removeTracks(env, playlist.id, chosen); tx("web_took_out_tracks", chosen.size)
                     }
                     else -> error("Unknown action.")
                 }
             }
         }
         val to = if (r.form["action"] == "delete" && result.isSuccess) base else back
-        return redirect(r.ex, "$to?" + result.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: "Error")}" }))
+        return redirect(r.ex, "$to?" + result.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val tracks = runCatching { runBlocking { service.tracks(env, playlist.id) } }
         .getOrElse { return send(r.ex, 200, page(playlist.name, """<div class="card err">${h(it.message)}</div>""")) }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted"><a href="$base">${h(service.label(env))}</a> · ${tracks.size} tracks · <a href="/tools/export?service=${q(service.id)}&playlist=${q(playlist.id)}">Export</a> · <a href="/syncs/new?src=${q(service.id)}&amp;srcPlaylist=${q(playlist.id)}">Sync it to another service</a>${if (service is com.xlollx.songport.providers.PlexProvider && !com.xlollx.songport.providers.MusicProvider.isLibrary(playlist.id)) """ · <a href="/tools/plex?account=${q(service.id)}&amp;copy=${q(playlist.id)}#copy">Copy to a Plex Home user</a>""" else ""}</p>""")
+    body.append("""<p class="muted"><a href="$base">${h(service.label(env))}</a> · ${th("web_tracks", tracks.size)} · <a href="/tools/export?service=${q(service.id)}&playlist=${q(playlist.id)}">${th("csv_export")}</a> · <a href="/syncs/new?src=${q(service.id)}&amp;srcPlaylist=${q(playlist.id)}">${th("web_sync_it_to_another_service")}</a>${if (service is com.xlollx.songport.providers.PlexProvider && !com.xlollx.songport.providers.MusicProvider.isLibrary(playlist.id)) """ · <a href="/tools/plex?account=${q(service.id)}&amp;copy=${q(playlist.id)}#copy">${th("web_copy_to_a_plex_home_user")}</a>""" else ""}</p>""")
     val owned = playlist.ownedByMe && !MusicProvider.isLibrary(playlist.id)
     body.append(playlistOwnNews(service, playlist))
     body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs"))
@@ -100,24 +99,24 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     if (service.requiresAuth) body.append("""<div class="card row"><div><b>${h(env.text("watch_title"))}</b><br><span class="muted">${h(env.text("watch_desc"))}</span></div>${watchButton(service, playlist, back)}</div>""")
     body.append(coverCard(service, playlist, back))
     if (owned && service.canRenamePlaylists) {
-        body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="rename"><label>Name</label><input type="text" name="name" value="${h(playlist.name)}"><p><button class="secondary">Rename</button></p></form>""")
+        body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="rename"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(playlist.name)}"><p><button class="secondary">${th("manage_rename")}</button></p></form>""")
     }
     val removable = playlist.ownedByMe && service.canWrite && service.canRemoveTracks
     body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="remove">""")
     // Select all / None: plain links (the page works without JavaScript), the tracks drawn again ticked or not.
     val all = removable && r.query["all"] == "1"
-    if (removable && tracks.size > 1) body.append("""<p class="muted"><a href="$back?all=1">Select all</a> · <a href="$back">None</a></p>""")
+    if (removable && tracks.size > 1) body.append("""<p class="muted"><a href="$back?all=1">${th("transfer_select_all")}</a> · <a href="$back">${th("sched_none")}</a></p>""")
     body.append("<ol>")
     tracks.take(1000).forEach { t ->
         val key = t.itemId ?: t.id
-        body.append("<li>${if (removable) """<label class="check" style="margin:0;display:inline-flex"><input type="checkbox" name="t_${h(key)}"${if (all) " checked" else ""}> """ else ""}${h(t.artistLine)} — <b>${h(t.title)}</b>${if (t.available == false) " <span class=\"badge\">unplayable</span>" else ""}${if (removable) "</label>" else ""}</li>")
+        body.append("<li>${if (removable) """<label class="check" style="margin:0;display:inline-flex"><input type="checkbox" name="t_${h(key)}"${if (all) " checked" else ""}> """ else ""}${h(t.artistLine)} — <b>${h(t.title)}</b>${if (t.available == false) " <span class=\"badge\">${th("web_unplayable")}</span>" else ""}${if (removable) "</label>" else ""}</li>")
     }
-    if (tracks.size > 1000) body.append("<li class=\"muted\">… ${tracks.size - 1000} more</li>")
+    if (tracks.size > 1000) body.append("<li class=\"muted\">… ${th("web_more", tracks.size - 1000)}</li>")
     body.append("</ol>")
-    if (removable && tracks.isNotEmpty()) body.append("""<p><button class="danger" onclick="return confirm('Take the ticked tracks out of ${h(Html.js(playlist.name))}?')">Take out the ticked tracks</button></p>""")
+    if (removable && tracks.isNotEmpty()) body.append("""<p><button class="danger" onclick="return confirm('${h(Html.js(tx("web_take_the_ticked_out_of", playlist.name)))}')">${th("web_take_out_the_ticked_tracks")}</button></p>""")
     body.append("</form>")
     if (owned && service.canDeletePlaylists) {
-        body.append("<p>" + Html.postButton(back, "Delete this playlist", "danger", fields = mapOf("action" to "delete"), confirm = "Delete ${playlist.name} on ${service.label(env)}? This cannot be undone here.") + "</p>")
+        body.append("<p>" + Html.postButton(back, tx("web_delete_this_playlist"), "danger", fields = mapOf("action" to "delete"), confirm = tx("web_delete_on_this_cannot_be_undone", playlist.name, service.label(env))) + "</p>")
     }
     send(r.ex, 200, page(playlist.name, body.toString()))
 }
@@ -135,14 +134,14 @@ private fun Web.transfer(r: Web.Req, from: MusicProvider, known: List<Pair<Strin
     val chosen = known.filter { it.first in ticked }
     val to = Providers.byId(r.form["to"].orEmpty())
         ?.takeIf { it.canWrite && (it.canCreatePlaylists || chosen.isNotEmpty() && chosen.all { (id, _) -> keptAsAList(id) }) && (!it.requiresAuth || it.isConnected(env)) }
-        ?: return redirect(r.ex, "/playlists/${q(from.id)}?err=${q("Pick a service that can create playlists.")}")
-    if (chosen.isEmpty()) return redirect(r.ex, "/playlists/${q(from.id)}?err=${q("Tick the playlists to copy.")}")
+        ?: return redirect(r.ex, "/playlists/${q(from.id)}?err=${q(tx("web_pick_a_service_that_can_create"))}")
+    if (chosen.isEmpty()) return redirect(r.ex, "/playlists/${q(from.id)}?err=${q(tx("web_tick_the_playlists_to_copy"))}")
     val keep = r.form["keep"] == "on"
     // The lists the sync editor offers there; Last.fm offers its loved tracks before it can write them.
     val lists = to.libraryEntries(env, asTarget = true).associateBy { it.id }
     val locked = (to as? AudioscrobblerProvider)?.canLove(env) == false
     val refused = chosen.filter { (id, _) -> keptAsAList(id) && (id !in lists || locked) }
-    if (refused.isNotEmpty()) return send(r.ex, 200, page("Copy to ${to.label(env)}", notCopied(from, to, refused, chosen - refused.toSet(), keep, if (locked) lists[MusicProvider.LIKED_ID]?.description else null)))
+    if (refused.isNotEmpty()) return send(r.ex, 200, page(tx("web_copy_to", to.label(env)), notCopied(from, to, refused, chosen - refused.toSet(), keep, if (locked) lists[MusicProvider.LIKED_ID]?.description else null)))
     for ((id, name) in chosen) {
         val there = lists[id]?.takeIf { keptAsAList(id) }
         val job = SyncJob(
@@ -154,16 +153,16 @@ private fun Web.transfer(r: Web.Req, from: MusicProvider, known: List<Pair<Strin
         runner.start(job)
     }
     env.log("transfer", "${chosen.size} playlists from ${from.label(env)} to ${to.label(env)}")
-    redirect(r.ex, "/?ok=${q("Copying ${chosen.size} playlists to ${to.label(env)}: each is a sync below.")}")
+    redirect(r.ex, "/?ok=${q(tx("web_copying_playlists_to_each_is_a", chosen.size, to.label(env)))}")
 }
 
 /** What [to] cannot take ([why], or it has no such list), before anything is copied, with a button for the [rest]. */
 private fun Web.notCopied(from: MusicProvider, to: MusicProvider, refused: List<Pair<String, String>>, rest: List<Pair<String, String>>, keep: Boolean, why: String?): String {
     val base = "/playlists/${q(from.id)}"
     val asSongs = if (why == null && to.canCreatePlaylists && refused.any { it.first == MusicProvider.LIKED_ID })
-        """<p class="muted">To have your liked songs there as an ordinary playlist, <a href="/syncs/new?src=${q(from.id)}&amp;srcPlaylist=${q(MusicProvider.LIKED_ID)}">make a sync</a>.</p>""" else ""
+        """<p class="muted">${th("web_to_have_your_liked_songs_there", """<a href="/syncs/new?src=${q(from.id)}&amp;srcPlaylist=${q(MusicProvider.LIKED_ID)}">""")}</p>""" else ""
     val hidden = rest.joinToString("") { (id, _) -> """<input type="hidden" name="p" value="${h(id)}">""" } +
         """<input type="hidden" name="to" value="${h(to.id)}">""" + if (keep) """<input type="hidden" name="keep" value="on">""" else ""
-    return """<div class="card"><p><b>Nothing was copied.</b> ${h(to.label(env))} cannot take:</p><ul>${refused.joinToString("") { "<li>${h(it.second)}</li>" }}</ul><p class="muted">${h(why ?: "It has no such list to copy them into.")}</p>$asSongs
-<form method="post" action="$base/transfer">$hidden<div class="actions">${if (rest.isNotEmpty()) "<button>Copy the rest (${rest.size})</button> " else ""}<a class="button secondary" href="$base">Back</a></div></form></div>"""
+    return """<div class="card"><p>${th("web_nothing_was_copied_cannot_take", h(to.label(env)))}</p><ul>${refused.joinToString("") { "<li>${h(it.second)}</li>" }}</ul><p class="muted">${h(why ?: tx("web_it_has_no_such_list_to"))}</p>$asSongs
+<form method="post" action="$base/transfer">$hidden<div class="actions">${if (rest.isNotEmpty()) "<button>${th("web_copy_the_rest", rest.size)}</button> " else ""}<a class="button secondary" href="$base">${th("nav_back")}</a></div></form></div>"""
 }

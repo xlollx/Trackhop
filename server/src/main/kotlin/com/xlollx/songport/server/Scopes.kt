@@ -22,21 +22,21 @@ internal object Scopes {
     const val FULL = "*"
 
     /** Every scope, in order, with what it allows in plain words. */
-    val ALL: List<Pair<String, String>> = listOf(
-        READ to "See your syncs, runs, services, playlists and settings, and look things up. Changes nothing.",
-        SYNCS_RUN to "Run, stop, pause and resume syncs, and act on what a run left for review.",
-        SYNCS_MANAGE to "Make, change, move, turn on or off and delete syncs; File playlists and how they are read.",
-        PLAYLISTS to "Make playlists, add and remove tracks, remove duplicates, back up playlists.",
-        SETTINGS to "Change settings and notifications, follow artists, send requests to Lidarr, make a Hopback, prepare a report.",
+    val ALL: List<Pair<String, String>> get() = listOf(
+        READ to tx("web_see_your_syncs_runs_services"),
+        SYNCS_RUN to tx("web_run_stop_pause_and_resume_syncs"),
+        SYNCS_MANAGE to tx("web_make_change_move_turn_on_or"),
+        PLAYLISTS to tx("web_make_playlists_add_and_remove"),
+        SETTINGS to tx("web_change_settings_and_notifications"),
     )
     val NAMES: List<String> = ALL.map { it.first }
     val EVERYTHING: Set<String> = NAMES.toSet()
 
     /** The consent page's and the token form's ready choices. */
-    val PRESETS: List<Triple<String, String, Set<String>>> = listOf(
-        Triple("read", "Read only", setOf(READ)),
-        Triple("run", "Run syncs", setOf(READ, SYNCS_RUN)),
-        Triple("all", "Everything", EVERYTHING),
+    val PRESETS: List<Triple<String, String, Set<String>>> get() = listOf(
+        Triple("read", tx("web_read_only"), setOf(READ)),
+        Triple("run", tx("web_run_syncs"), setOf(READ, SYNCS_RUN)),
+        Triple("all", tx("diag_range_all"), EVERYTHING),
     )
 
     fun describe(scope: String): String = ALL.firstOrNull { it.first == scope }?.second ?: scope

@@ -17,45 +17,45 @@ private const val FORM = "bulk-syncs"
 /** Starts [jobs] in this order; the runner's slots take them one after another. What Sync all does. */
 internal fun Web.startSyncs(jobs: List<SyncJob>) { runner.startAll(jobs) }
 
-private fun syncCount(n: Int) = if (n == 1) "1 sync" else "$n syncs"
+private fun syncCount(n: Int) = tp("status_syncs", n, n)
 
 /** [link] (the home page as filtered now, "/" or "/?…") with more of the address after it. */
 private fun homeWith(link: String, more: String) = if (link == "/") "/?$more" else "$link&$more"
 
 /** Above the cards: "N syncs · Select", or in select mode its links and the bar's buttons. */
 internal fun Web.bulkSyncsBar(home: String, shown: Int, selecting: Boolean): String {
-    if (!selecting) return """<p class="muted sel">${syncCount(shown)} · <a href="${h(homeWith(home, "select=1"))}">Select</a></p>"""
-    return """<p class="muted"><a href="${h(homeWith(home, "select=1&all=1"))}">Select all</a> · <a href="${h(homeWith(home, "select=1"))}">None</a> · <a href="${h(home)}">Done</a></p>""" +
+    if (!selecting) return """<p class="muted sel">${h(syncCount(shown))} · <a href="${h(homeWith(home, "select=1"))}">${th("files_select")}</a></p>"""
+    return """<p class="muted"><a href="${h(homeWith(home, "select=1&all=1"))}">${th("review_select_all")}</a> · <a href="${h(homeWith(home, "select=1"))}">${th("sched_none")}</a> · <a href="${h(home)}">${th("tour_done")}</a></p>""" +
         """<form id="$FORM" method="post" action="/syncs/bulk" class="card"><div class="actions">""" +
-        """<button name="action" value="run">Run now</button> <button class="secondary" name="action" value="on">Turn on</button> """ +
-        """<button class="secondary" name="action" value="off">Turn off</button> <button class="secondary" name="action" value="edit">Edit…</button> <button class="danger" name="action" value="delete">Delete…</button></div></form>"""
+        """<button name="action" value="run">${th("run_now")}</button> <button class="secondary" name="action" value="on">${th("bell_turn_on")}</button> """ +
+        """<button class="secondary" name="action" value="off">${th("charts_spotify_off")}</button> <button class="secondary" name="action" value="edit">${th("web_edit")}</button> <button class="danger" name="action" value="delete">${th("web_delete")}</button></div></form>"""
 }
 
 /** A card's box in select mode, ticked with Select all. */
 internal fun bulkSyncTick(job: SyncJob, on: Boolean): String =
-    """<input type="checkbox" name="job" value="${h(job.id)}" form="$FORM" aria-label="Select ${h(job.name)}"${if (on) " checked" else ""} style="margin-right:10px">"""
+    """<input type="checkbox" name="job" value="${h(job.id)}" form="$FORM" aria-label="${th("web_select", h(job.name))}"${if (on) " checked" else ""} style="margin-right:10px">"""
 
 /** POST /syncs/bulk: what the bar's buttons (and the delete confirmation) ask for the ticked syncs. */
 internal fun Web.bulkSyncs(r: Web.Req) {
     // Ids not in this person's store (another user's, or deleted since) are passed over.
     val ticked = r.rawForm.filter { it.first == "job" }.map { it.second }.distinct().mapNotNull { env.store.job(it) }
-    if (ticked.isEmpty()) return redirect(r.ex, "/?select=1&err=${q("Tick at least one sync.")}")
+    if (ticked.isEmpty()) return redirect(r.ex, "/?select=1&err=${q(tx("web_tick_at_least_one_sync"))}")
     // A sync of a multi sync goes with its group: its card has no box to tick, but a form can name it.
     if (r.form["action"].orEmpty().startsWith("delete")) ticked.firstNotNullOfOrNull { j -> multiOf(j)?.let { j to it } }?.let { (j, g) ->
-        return redirect(r.ex, "/multi/${q(g.id)}?err=${q("${j.name} is part of the multi sync ${g.name}: change it or delete it here.")}")
+        return redirect(r.ex, "/multi/${q(g.id)}?err=${q(tx("web_is_part_of_the_multi_sync", j.name, g.name))}")
     }
     when (r.form["action"]) {
         "run" -> {
             // In the list's order, as Sync all; off ones too, as a sync's own Run now.
             val ids = ticked.map { it.id }.toSet()
             startSyncs(env.store.data.jobs.filter { it.id in ids })
-            redirect(r.ex, "/?ok=${q("Running ${syncCount(ticked.size)}")}")
+            redirect(r.ex, "/?ok=${q(tx("web_running", syncCount(ticked.size)))}")
         }
         "on", "off" -> {
             val on = r.form["action"] == "on"
             // As each sync's own toggle: its two-way half with it; turned on, it is scheduled here.
             ticked.forEach { j -> env.store.job(j.id)?.let { enablePair(it, on) } }
-            redirect(r.ex, "/?ok=${q("${syncCount(ticked.size)} turned ${if (on) "on" else "off"}")}")
+            redirect(r.ex, "/?ok=${q(if (on) tx("web_turned_on", syncCount(ticked.size)) else tx("web_turned_off", syncCount(ticked.size)))}")
         }
         // Their schedule, colour or label, and removals, at once (SchedulesWeb.kt).
         "edit" -> bulkEditPage(r, ticked)
@@ -64,7 +64,7 @@ internal fun Web.bulkSyncs(r: Web.Req) {
         "delete-confirmed" -> {
             var gone = 0
             ticked.forEach { j -> env.store.job(j.id)?.let { job -> gone += halves(job).size; deletePair(job) } }
-            redirect(r.ex, "/?ok=${q("${syncCount(gone)} deleted")}")
+            redirect(r.ex, "/?ok=${q(tx("web_deleted", syncCount(gone)))}")
         }
         else -> redirect(r.ex, "/?select=1")
     }
@@ -80,9 +80,9 @@ private fun Web.confirmDelete(r: Web.Req, jobs: List<SyncJob>) {
     send(
         r.ex, 200,
         page(
-            "Delete $n?",
-            """<div class="card"><h2>Delete $n?</h2><ul>$names</ul><p class="muted">The playlists on the services stay as they are; only the syncs go.</p>
-<form method="post" action="/syncs/bulk">$hidden<input type="hidden" name="action" value="delete-confirmed"><div class="actions"><button class="danger">Delete $n</button> <a class="button secondary" href="/?select=1">Cancel</a></div></form></div>""",
+            tx("web_delete_2", n),
+            """<div class="card"><h2>${th("web_delete_2", n)}</h2><ul>$names</ul><p class="muted">${th("web_the_playlists_on_the_services_stay")}</p>
+<form method="post" action="/syncs/bulk">$hidden<input type="hidden" name="action" value="delete-confirmed"><div class="actions"><button class="danger">${th("web_delete_3", n)}</button> <a class="button secondary" href="/?select=1">${th("cancel")}</a></div></form></div>""",
         ),
     )
 }
