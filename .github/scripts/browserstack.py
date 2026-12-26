@@ -17,7 +17,9 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
+import zipfile
 
 API = os.environ.get("BROWSERSTACK_API", "https://api-cloud.browserstack.com/app-automate")
 NOTES = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "browserstack.json")
@@ -172,6 +174,9 @@ def run(kind, app, tests, extra):
     build = {"app": app_url, "testSuite": tests_url, "devices": devices, "project": "Trackhop",
              "customBuildName": f"{kind} {os.environ.get('GITHUB_SHA', 'local')[:9]}", "singleRunnerInvocation": "true", "deviceLogs": "true"}
     if kind == "iphone":
+        # The pictures the tests take, sharper than the video, are in it.
+        build["enableResultBundle"] = "true"
+    if kind == "iphone":
         # Not the file import: this plan puts no file of ours on a phone (HTTP 422, run 51665452593).
         build["only-testing"] = wanted
     else:
@@ -213,6 +218,8 @@ def report(api, build_id, answer, phones, wanted=()):
             cases = (call("GET", f"{api}/builds/{build_id}/sessions/{session['id']}", needed=False) or {}).get("testcases") or {}
             rows = [(g.get("class", ""), t) for g in cases.get("data") or [] for t in g.get("testcases", [])]
             bring(phone, [t for _, t in rows])
+            if api.startswith("xcuitest"):
+                pictures(phone, f"{API}/{api}/builds/{build_id}/sessions/{session['id']}/resultbundle")
             lines += [f"| {phone} | {c.split('.')[-1]}.{t.get('name')} | {t.get('status')} | {t.get('duration', '')} |" for c, t in rows]
             missing = [n for n in wanted if "/" in n and n.split("/")[-1] not in {str(t.get("name")) for _, t in rows}]
             lines += [f"| {phone} | {n.replace('/', '.')} | never ran | |" for n in missing]
@@ -228,6 +235,30 @@ def report(api, build_id, answer, phones, wanted=()):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write("\n".join(lines) + "\n")
     return passed
+
+
+def pictures(phone, url):
+    """The tests' pictures out of Xcode's result bundle, in the order they were taken; the rest of it (the phone's ids, logs) stays out."""
+    if not os.environ.get("OUT"):
+        return
+    folder, found = os.path.join(os.environ["OUT"], re.sub(r"\W+", "-", phone)), []
+    os.makedirs(folder, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        if not fetch(url, os.path.join(tmp, "bundle.zip")) or not zipfile.is_zipfile(os.path.join(tmp, "bundle.zip")):
+            print(f"{phone}: no pictures of the tests")
+            return
+        with zipfile.ZipFile(os.path.join(tmp, "bundle.zip")) as z:
+            for entry in z.infolist():
+                data = z.read(entry) if "/Data/data." in "/" + entry.filename else b""
+                if data[:4] == b"\x28\xb5\x2f\xfd":
+                    data = subprocess.run(["zstd", "-dcq"], input=data, capture_output=True).stdout
+                kind = "png" if data[:4] == b"\x89PNG" else "jpg" if data[:3] == b"\xff\xd8\xff" else "heic" if data[4:8] == b"ftyp" and data[8:12] in (b"heic", b"mif1") else None
+                if kind:
+                    found.append((entry.date_time, len(found), kind, data))
+    for n, (_, _, kind, data) in enumerate(sorted(found, key=lambda f: f[:2]), 1):
+        with open(os.path.join(folder, f"picture-{n:02}.{kind}"), "wb") as f:
+            f.write(data)
+    print(f"{phone}: {len(found)} pictures of the tests")
 
 
 def bring(phone, tests):

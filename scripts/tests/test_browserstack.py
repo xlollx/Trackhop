@@ -1,4 +1,5 @@
 """The BrowserStack script against a made-up API: which phones it takes, what it prints, what it deletes."""
+import io
 import json
 import os
 import re
@@ -7,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 SCRIPT = os.path.join(os.path.dirname(__file__), "../../.github/scripts/browserstack.py")
@@ -27,6 +29,12 @@ class Api(BaseHTTPRequestHandler):
         code, out = 200, {"success": True}
         if self.path == "/devices.json":
             out = [{"os": o, "device": d, "os_version": v} for o, d, v in PHONES]
+        elif self.path.endswith("/resultbundle"):
+            packed = io.BytesIO()
+            with zipfile.ZipFile(packed, "w") as z:
+                z.writestr("a.xcresult/Data/data.0~x", b"\x89PNG the picture")
+                z.writestr("a.xcresult/Data/data.0~y", b"the phone's id")
+            out = packed.getvalue()
         elif "/builds?" in self.path:
             out = [{"id": "b1"}]
         elif self.path.endswith("/app"):
@@ -45,7 +53,7 @@ class Api(BaseHTTPRequestHandler):
         elif self.command == "GET":
             phones = [d.rsplit("-", 1) for d in s.build["devices"]]
             out = {"status": "running" if s.running else s.result, "devices": [{"device": d, "os_version": v, "sessions": [{"id": "s1", "status": s.result}]} for d, v in phones]}
-        text = json.dumps(out).encode()
+        text = out if isinstance(out, bytes) else json.dumps(out).encode()
         self.send_response(code)
         self.send_header("Content-Length", str(len(text)))
         self.end_headers()
@@ -100,6 +108,8 @@ class BrowserStack(unittest.TestCase):
         code, said = self.script("iphone", self.file, self.file, "PhoneUITests", DEVICES="last")
         self.assertEqual(0, code)
         self.assertIn("| iPhone 16, 18 | Flow.one | passed |", said)
+        # Of Xcode's bundle only the pictures come out.
+        self.assertEqual(["picture-01.png", "video.mp4"], sorted(os.listdir(os.path.join(self.dir.name, "out", "iPhone-16-18"))))
         self.assertEqual([], [c for c in self.api.calls if c.startswith("POST")])
 
     def test_a_run_too_long_is_stopped_and_told(self):
