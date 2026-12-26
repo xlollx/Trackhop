@@ -507,13 +507,16 @@ class Web(
         val body = StringBuilder(notice(r))
         // Find and filter as in the app: a search (genre:metal asks for exactly that tag) and chips for
         // the favourites, the labels and the tags. The starred syncs come first.
-        val filter = homeFilter(r.query).pruned(jobs)
-        val find = finder(jobs, filter)
+        val listedIds = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).mapTo(HashSet()) { it.id }
+        val listed = jobs.filter { it.id in listedIds }
+        val standsFor = standsFor(env.store.data)
+        val filter = homeFilter(r.query).pruned(listed, standsFor)
+        val find = finder(listed, standsFor, running.keys, filter)
         val lastRun = jobs.maxOfOrNull { it.lastRunEpoch } ?: 0
         // As the app counts them: a multi sync is one.
-        val listedCount = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).size
+        val listedCount = listed.size
         body.append(
-            """<div class="hero"><h2>${th("web_your_playlists_everywhere")}</h2><p class="muted">${thp("stats_n_syncs", listedCount, listedCount)}<span class="more"> · ${thp("sched_services", connected.size, connected.size)}${if (lastRun > 0) " · ${th("status_last", h(Html.date(lastRun)))}" else ""}</span></p>
+            """<div class="hero"><h2>${th("web_your_playlists_everywhere")}</h2>${if (listed.isEmpty()) "" else statusLine(listed, standsFor, running.keys, filter, lastRun)}<p class="muted${if (listed.isEmpty()) "" else " wd"}">${thp("stats_n_syncs", listedCount, listedCount)}<span class="more"> · ${thp("sched_services", connected.size, connected.size)}${if (lastRun > 0) " · ${th("status_last", h(Html.date(lastRun)))}" else ""}</span></p>
 <div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) tx("running") else tx("sync_all")) else ""}${allButtons()} ${PhoneLook.homeLinks(find.startsWith("<form"), if (jobs.isEmpty() || r.query["select"] == "1") null else homeLink(filter).let { it + (if (it == "/") "?" else "&") + "select=1" })}<a class="hero-link" href="/tools/stats">${th("stats_hero_link")} ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">${th("web_to_fix", it)} ›</a>""" } ?: ""}</div></div>""",
         )
         if (connected.size < 1) {
@@ -531,15 +534,14 @@ class Web(
         body.append(find)
         // A multi sync is one card, standing on its source's sync; its other syncs are behind it (as the app's list).
         val anchors = com.xlollx.songport.shared.Nway.anchors(env.store.data)
-        val listedIds = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).mapTo(HashSet()) { it.id }
-        val listed = jobs.filter { it.id in listedIds }
-        val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels) { label(it) })
+        val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels, standsFor) { label(it) })
         // "Up to date", checked in the background: the next load (or the refresh while syncing) shows it.
         FreshnessServer.refresh(env, shown)
         multiWithoutSource().forEach { body.append(multiCardWithoutSource(it)) }
         if (listed.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">${th("web_no_sync_matches_show_them_all", """<a href="/">""")}</p>""")
         // Several syncs at once: "Select" ticks them (plain links and a form, no JavaScript needed).
         val selecting = r.query["select"] == "1"
+        if (filter.isActive && shown.isNotEmpty()) body.append("""<p class="muted ph shown">${h(tp("filter_shown", listed.size, shown.size, listed.size))} <a href="/">${th("filter_clear")}</a></p>""")
         if (shown.isNotEmpty()) body.append(bulkSyncsBar(homeLink(filter), shown.size, selecting))
         val tickAll = selecting && r.query["all"] == "1"
         for (job in shown) body.append(anchors[job.id]?.let { multiCard(it) } ?: jobCard(job, running.containsKey(job.id), if (selecting) bulkSyncTick(job, tickAll) else ""))
@@ -552,61 +554,6 @@ class Web(
     }
 
     internal fun label(id: String): String = Providers.byId(id)?.label(env) ?: id
-
-    /** The home page's filter, from its address: ?q=words&fav=1&label=id,id&tag=key:value,key. */
-    private fun homeFilter(query: Map<String, String>): SyncFilter {
-        val tags = LinkedHashMap<String, Set<String>>()
-        query["tag"].orEmpty().split(',').mapNotNull { Labels.parseTag(it) }.forEach { (k, v) -> tags[k] = tags[k].orEmpty() + listOfNotNull(v) }
-        return SyncFilter(
-            query = query["q"].orEmpty(), favorite = query["fav"] == "1",
-            labels = query["label"].orEmpty().split(',').filter { it.isNotBlank() }.toSet(), tags = tags,
-            // The crowded-schedule card's "Show them": those syncs only.
-            ids = query["ids"].orEmpty().split(',').filter { it.isNotBlank() }.toSet(),
-        )
-    }
-
-    private fun homeLink(f: SyncFilter): String {
-        val parts = listOfNotNull(
-            f.query.takeIf { it.isNotBlank() }?.let { "q=${q(it)}" },
-            "fav=1".takeIf { f.favorite },
-            f.labels.takeIf { it.isNotEmpty() }?.let { "label=${q(it.joinToString(","))}" },
-            f.tags.takeIf { it.isNotEmpty() }?.let { t -> "tag=" + q(t.flatMap { (k, vs) -> if (vs.isEmpty()) listOf(k) else vs.map { "$k:$it" } }.joinToString(",")) },
-            f.ids.takeIf { it.isNotEmpty() }?.let { "ids=${q(it.joinToString(","))}" },
-        )
-        return if (parts.isEmpty()) "/" else "/?" + parts.joinToString("&")
-    }
-
-    /** The search field and the chips; nothing until there is something to find or filter by. */
-    private fun finder(jobs: List<SyncJob>, f: SyncFilter): String {
-        val labels = env.store.data.settings.labels
-        fun chip(text: String, on: Boolean, to: SyncFilter, dot: String? = null) =
-            """<a class="chip${if (on) " on" else ""}" href="${h(homeLink(to))}"${if (on) " aria-current=\"true\"" else ""}>${dot?.let { """<span class="chip-dot" style="background:${h(it)}"></span>""" } ?: ""}${h(text)}</a>"""
-        val chips = StringBuilder()
-        if (jobs.any { it.favorite }) chips.append(chip("★ ${tx("filter_favorites")}", f.favorite, f.toggleFavorite()))
-        // A label with a name, worn by a sync: one chip each.
-        Labels.inUse(jobs).mapNotNull { Labels.find(labels, it) }.filter { it.name.isNotBlank() }.forEach { l ->
-            chips.append(chip(l.name, l.id in f.labels, f.toggleLabel(l.id), Html.JOB_COLORS[l.color]?.first ?: l.color))
-        }
-        // A tag key alone is one chip; with values, one per value.
-        Labels.keysInUse(jobs).forEach { k ->
-            val on = f.tags.keys.firstOrNull { Labels.fold(it) == Labels.fold(k) }
-            val values = Labels.valuesInUse(jobs, k)
-            if (values.isEmpty()) chips.append(chip(k, on != null, f.toggleTag(on ?: k)))
-            values.forEach { v ->
-                val chosen = on?.let { f.tags[it] }.orEmpty().firstOrNull { Labels.fold(it) == Labels.fold(v) }
-                chips.append(chip("$k: $v", chosen != null, f.toggleTag(on ?: k, chosen ?: v)))
-            }
-        }
-        if (jobs.size < 5 && chips.isEmpty() && !f.isActive) return ""
-        val kept = listOfNotNull(
-            "fav" to "1".takeIf { f.favorite },
-            "label" to f.labels.joinToString(","),
-            "tag" to f.tags.flatMap { (k, vs) -> if (vs.isEmpty()) listOf(k) else vs.map { "$k:$it" } }.joinToString(","),
-            "ids" to f.ids.joinToString(","),
-        ).filter { !it.second.isNullOrEmpty() }.joinToString("") { (n, v) -> """<input type="hidden" name="$n" value="${h(v!!)}">""" }
-        return """<form method="get" action="/" class="finder${if (f.isActive) " on" else ""}" id="find" role="search">$kept<input type="search" name="q" value="${h(f.query)}" placeholder="${th("web_find_a_sync_genre_metal_for")}" aria-label="${th("syncs_find_hint")}"> <button class="secondary">${th("sonic_find")}</button>${if (f.isActive) """ <a href="/">${th("transfer_select_none")}</a>""" else ""}</form>""" +
-            (if (chips.isNotEmpty()) """<p class="chips">$chips</p>""" else "")
-    }
 
     /** The tags other syncs use, as a hint under the editor's field. */
     private fun usedTags(job: SyncJob): String {

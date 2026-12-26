@@ -1,0 +1,83 @@
+package com.xlollx.songport.server
+
+import com.xlollx.songport.sync.SyncFilter
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+/** The filter chips over the list of syncs, as the app's: by how they stand, by service, by colour; plain links, no script. */
+class SyncFilterWebTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private lateinit var f: PhoneFixture
+
+    @Before fun start() {
+        f = PhoneFixture(tmp.newFolder("data"))
+        // The multi sync's first run, over.
+        val end = System.currentTimeMillis() + 30_000
+        while ("content=\"5\"" in f.get("/").body() && System.currentTimeMillis() < end) Thread.sleep(100)
+    }
+    @After fun stop() = f.close()
+
+    private fun cards(page: String) = Regex("class=\"card\" id=\"(sync-[^\"]+|multi-)").findAll(page).map { it.groupValues[1].removePrefix("sync-") }.toList()
+    private fun chips(page: String) = Regex("(?s)<a class=\"chip( on)?\" href=\"([^\"]*)\"[^>]*>(.*?)</a>").findAll(page)
+        .map { Triple(it.groupValues[3].replace(Regex("(?s)<svg.*?</svg>|<[^>]*>"), "").trim(), it.groupValues[2].replace("&amp;", "&"), it.groupValues[1].isNotEmpty()) }.toList()
+
+    @Test fun eachStatusHasItsChipWithItsCount() {
+        val home = f.get("/").body()
+        assertEquals(5, cards(home).size)
+        val words = chips(home).map { it.first }
+        // The app's order: all, the statuses some sync is in, the services.
+        assertEquals(listOf("All · 5", "Up to date · 2", "Errors · 1", "To fix · 1", "Never run · 1", "Spotify", "Deezer", "TIDAL", "Jellyfin"), words.filter { it.isNotEmpty() })
+        assertEquals("All · 5", chips(home).single { it.third }.first)
+        fun behind(chip: String) = cards(f.get(chips(home).first { it.first.startsWith(chip) }.second).body())
+        assertEquals(listOf("week"), behind("Errors"))
+        assertEquals(listOf("road"), behind("To fix"))
+        assertEquals(listOf("fresh"), behind("Never run"))
+        assertEquals(listOf("old", "multi-"), behind("Up to date"))
+        // A multi sync is found by each of its services, not only by its source.
+        assertEquals(listOf("road", "old", "multi-"), behind("Deezer"))
+    }
+
+    @Test fun chipsAddUpAndComeOffAgain() {
+        val two = f.get("/?status=error,needs_fix").body()
+        assertEquals(listOf("road", "week"), cards(two))
+        assertTrue("2 of 5 syncs" in two && """<a href="/">Clear filters</a>""" in two)
+        // A second tap takes a chip off; the search keeps the others.
+        assertEquals("/?status=needs_fix", chips(two).first { it.first.startsWith("Errors") }.second)
+        assertTrue("""<input type="hidden" name="status" value="error,needs_fix">""" in two)
+        assertEquals(listOf("road"), cards(f.get("/?status=error,needs_fix&on=spotify").body()))
+        assertEquals(listOf("week"), cards(f.get("/?status=error,needs_fix&q=week").body()))
+        // Selecting several goes on with the same syncs.
+        assertTrue("""href="/?status=error%2Cneeds_fix&amp;select=1"""" in two)
+        // What no sync has, or no version knows, hides nothing for good.
+        assertEquals(5, cards(f.get("/?status=nonsense&on=nowhere").body()).size)
+        assertTrue("No sync matches" in f.get("/?status=disabled").body())
+    }
+
+    @Test fun thePhonesLineSaysWhatIsWrongAndShowsIt() {
+        val line = Regex("(?s)<a class=\"ph stand bad\" href=\"([^\"]*)\"[^>]*>.*?<b>(.*?)</b>")
+        val home = line.find(f.get("/").body())!!
+        assertEquals("1 failed · 1 to fix", home.groupValues[2])
+        val there = home.groupValues[1].replace("&amp;", "&")
+        assertEquals(listOf("road", "week"), cards(f.get(there).body()))
+        assertEquals("/", line.find(f.get(there).body())!!.groupValues[1])
+    }
+
+    @Test fun fewSyncsNeedNoChips() {
+        listOf("fresh", "week").forEach { f.post("/syncs/$it/delete", "") }
+        assertEquals(3, cards(f.get("/").body()).size)
+        assertEquals(emptyList<String>(), chips(f.get("/").body()).map { it.first })
+    }
+
+    @Test fun theAddressSaysTheWholeFilter() {
+        val all = SyncFilter("a b", SyncFilter.Status.entries.toSet(), setOf("spotify@2"), setOf("blue"), true, mapOf("genre" to setOf("metal"), "gym" to emptySet()), setOf("x"))
+        val back = homeFilter(homeLink(all).substringAfter('?').split('&').associate { p -> p.substringBefore('=') to java.net.URLDecoder.decode(p.substringAfter('='), "UTF-8") })
+        assertEquals(all, back)
+        assertFalse("?" in homeLink(SyncFilter()))
+    }
+}
