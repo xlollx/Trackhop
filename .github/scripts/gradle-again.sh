@@ -6,8 +6,9 @@
 #   .github/scripts/gradle-again.sh gradle -p server test
 #
 # Not more tries inside Gradle (org.gradle.internal.repository.max.tentatives, 6 in gradle.properties, half a minute
-# for each file): every build also asks for four files that do not exist (the plugins' markers), one after the other,
-# and a refusal there fails nothing. With more tries a build that has all its libraries would wait half an hour for them.
+# for each file): once a day every build also asks for up to four files that do not exist (the plugins' markers), one
+# after the other, and a refusal there fails nothing. With more tries a build that has all its libraries would wait
+# half an hour for them.
 set -u
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
