@@ -52,7 +52,7 @@ internal class BrowserGate(
             return
         }
         val port = if (url.port > 0) url.port else 80
-        val to = open(url.host, port) ?: return refuse(output)
+        val to = open(url.host!!, port) ?: return refuse(output)
         to.use {
             // One request per connection: the next one is checked anew.
             val drop = setOf("connection", "proxy-connection", "proxy-authorization", "keep-alive", "host")

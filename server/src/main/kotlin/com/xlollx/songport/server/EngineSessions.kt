@@ -192,7 +192,7 @@ internal object EngineSessions {
 
     private fun seed(b: BrowserSession, site: WebSite, stored: String?) {
         val c = site.cookies ?: return
-        if (stored != null && site.session(b.cookies()) == null) b.setCookies(WebCookieJar.seed(stored, java.net.URI(site.homeUrl).host, c.domains.first()))
+        if (stored != null && site.session(b.cookies()) == null) b.setCookies(WebCookieJar.seed(stored, java.net.URI(site.homeUrl).host!!, c.domains.first()))
     }
 
     /** The site's cookies as the profile had them before its page was opened, and after. */

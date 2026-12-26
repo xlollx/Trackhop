@@ -61,7 +61,7 @@ internal class AmazonPage(
 
     override fun prepare(b: BrowserSession, page: String, identity: BrowserIdentity?) {
         identity?.let(start.who)
-        val host = java.net.URI(address).host
+        val host = java.net.URI(address).host!!
         if (start.stored != null && !AmazonCapture.looksSignedIn(cookies(address))) b.setCookies(WebCookieJar.seed(start.stored, host, host.removePrefix("music.")))
         // Without it the binding is accepted and never there (tried with Chromium 158).
         b.cdp.call("Runtime.enable", session = page)
@@ -72,7 +72,7 @@ internal class AmazonPage(
 
     override fun visit(b: BrowserSession, page: String) {
         val error = b.cdp.call("Page.navigate", jsonOf("url" to address), page, timeoutMs = 60_000).text("errorText") ?: return
-        val host = java.net.URI(address).host
+        val host = java.net.URI(address).host!!
         if (NetWords.isNetworkPageError(0, error)) seen.network(NetWords.pageLoad("the Amazon Music player", host, 0, error)) else seen.failed("page error $error")
     }
 

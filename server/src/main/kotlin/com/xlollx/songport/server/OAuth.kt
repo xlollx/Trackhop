@@ -545,7 +545,7 @@ internal class OAuth(
 
     private fun normal(u: String): String = runCatching {
         val uri = URI(u.trim())
-        "${uri.scheme.lowercase()}://${uri.rawAuthority.lowercase()}${uri.rawPath.orEmpty().trimEnd('/')}"
+        "${uri.scheme!!.lowercase()}://${uri.rawAuthority.lowercase()}${uri.rawPath.orEmpty().trimEnd('/')}"
     }.getOrDefault(u.trim())
 
     private fun bearer(header: String?): String? = header?.takeIf { it.startsWith("Bearer ") }?.substring(7)?.trim()
@@ -623,7 +623,7 @@ internal class OAuth(
         }
 
         /** Where [uri] leads, for the person: its host, or "cursor://…" for [cursorLink], which is no website. */
-        fun hostOf(uri: String): String = runCatching { URI(uri).let { u -> if (cursorLink(u)) "cursor://" + u.host.lowercase() else u.host?.lowercase() } }.getOrNull().orEmpty()
+        fun hostOf(uri: String): String = runCatching { URI(uri).let { u -> if (cursorLink(u)) "cursor://" + u.host!!.lowercase() else u.host?.lowercase() } }.getOrNull().orEmpty()
 
         /** A link that opens an app on the computer where the browser is, not a page. */
         fun opensAnApp(uri: String): Boolean = runCatching { cursorLink(URI(uri)) }.getOrDefault(false)
