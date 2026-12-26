@@ -292,6 +292,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.xlollx.trackhop.whole.uitests;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				PRODUCT_NAME = TrackhopUITests;
 				TEST_TARGET_NAME = Trackhop;
 			};

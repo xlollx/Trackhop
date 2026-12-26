@@ -147,7 +147,8 @@ class PhoneLookTest {
     private fun remarks(width: Int, side: Boolean) = """(()=>{const W=$width,H=innerHeight,out=[],tab=document.body.classList.contains('tab'),bar=tab||document.body.classList.contains('bar'),t=document.querySelector('.tabs');
 if(document.documentElement.scrollWidth>W)out.push('scrolls sideways: '+document.documentElement.scrollWidth);
 if(bar){const r=t.getBoundingClientRect();if(!r.height||r.left<0||r.right>W||r.bottom>H||(${side}?r.width>100:r.top<H-120))out.push('the bar is not in its place: '+[r.left,r.top,r.right,r.bottom]);
- for(const a of t.querySelectorAll('a')){const b=a.getBoundingClientRect();if(b.width<36||b.height<44)out.push('small in the bar: '+a.textContent+' '+b.width+'x'+b.height)}}
+ for(const a of t.querySelectorAll('a')){const b=a.getBoundingClientRect();if(b.width<36||b.height<44)out.push('small in the bar: '+a.textContent+' '+b.width+'x'+b.height);
+  const n=document.createRange();n.selectNodeContents(a);if(!a.getAttribute('aria-label')||n.getBoundingClientRect().right>b.right+1)out.push('a screen reader says '+a.textContent+' beside its icon')}}
 if(!tab){const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length);
 else{const r=document.createRange();r.selectNodeContents(b[0]);if(r.getBoundingClientRect().left>=b[0].getBoundingClientRect().right)out.push('a screen reader says Back beside its arrow')}}
 if(document.querySelector('.top').getBoundingClientRect().height)out.push('the wide header shows');
