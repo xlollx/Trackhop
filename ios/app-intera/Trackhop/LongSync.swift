@@ -175,7 +175,7 @@ struct SyncStrip: View {
                         if c.left > 0 { Text("about \(LongSync.about(c.left)) left").font(.footnote).foregroundColor(look.faint) }
                     }
                     Spacer()
-                    Button { long.asks = true } label: { Label(!long.keeps ? "Stops when I leave" : long.tired ? "Screen may turn off" : "Screen stays on", systemImage: !long.keeps ? "pause.circle" : long.tired ? "moon" : "sun.max").font(.footnote.weight(.semibold)) }.buttonStyle(PageButton(soft: true))
+                    Button { long.asks = true } label: { Label(!long.keeps ? "Stops when I leave" : long.tired ? "Screen may turn off" : "Screen stays on", systemImage: !long.keeps ? "pause.circle" : long.tired ? "moon" : "sun.max").font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75) }.buttonStyle(PageButton(soft: true))
                 }
                 GeometryReader { g in
                     Capsule().fill(look.line).overlay(alignment: .leading) { Capsule().fill(look.accent).frame(width: g.size.width * CGFloat(c.done) / CGFloat(max(c.total, 1))) }
