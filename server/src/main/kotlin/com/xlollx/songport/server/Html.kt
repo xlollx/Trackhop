@@ -55,6 +55,12 @@ object Html {
      */
     private const val DESKTOP_LINKS = """<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.host===location.host)return;e.preventDefault();location.href='trackhop-external:'+a.href})</script>"""
 
+    /**
+     * On an iPhone or an iPad the text follows the size chosen in Settings › Display (Safari gives it only to pages that
+     * ask, in the system's own body font: 17 px at the ordinary size). Nowhere else: a Mac has no such setting and no touch screen.
+     */
+    private const val TEXT_SIZE = """<script>(function(){if(!navigator.maxTouchPoints||!window.CSS||!CSS.supports('font','-apple-system-body'))return;var d=document.documentElement,s=document.createElement('span');s.style.font='-apple-system-body';d.appendChild(s);var k=parseFloat(getComputedStyle(s).fontSize)/17;d.removeChild(s);if(k>1.02||k<.98)d.style.webkitTextSizeAdjust=Math.round(Math.min(k,2)*100)+'%'})()</script>"""
+
     private val NAV get() = listOf("/" to th("tab_syncs"), "/playlists" to th("test_playlists"), "/connectors" to th("discover_wrapped_services"), "/tools" to th("tab_tools"), "/log" to th("tab_log"), "/notifications" to th("bell_title"), "/settings" to th("tab_settings"))
 
     /**
@@ -171,6 +177,7 @@ object Html {
 ${refreshSeconds?.let { """<noscript><meta http-equiv="refresh" content="$it"></noscript>""" } ?: ""}
 <title>${h(title)} · Trackhop</title>
 <link rel="stylesheet" href="/style.css">
+$TEXT_SIZE
 ${if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
 </head><body class="${PhoneLook.bodyClass(path, showNav)}">
 <header class="top"><a class="brand" href="/"><span class="tile">$MARK</span><span class="wmw" role="img" aria-label="Trackhop">$WORDMARK</span>${if (edition.stage.isNotEmpty()) """ <span class="${edition.stage}">${edition.stage}</span>""" else ""}</a>
