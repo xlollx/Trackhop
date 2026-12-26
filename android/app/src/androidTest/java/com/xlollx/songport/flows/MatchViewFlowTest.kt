@@ -29,6 +29,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MatchViewFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
     private val loose = FakeWorld.song("spotify", 0)
     private val chosenBy = FakeWorld.song("spotify", 1)
     private val absent = FakeWorld.song("spotify", 6)

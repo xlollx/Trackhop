@@ -21,6 +21,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class WhatsNewFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
     override fun baseSettings() = super.baseSettings().copy(onboardingDone = true, whatsNewSeen = "")
 
     private fun title() = s(R.string.whats_new_title, WhatsNew.newestVersion)
