@@ -16,3 +16,4 @@ contract/DiyCasesTest.kt      # empties a private field through Java's reflectio
 sync/AppBackupTest.kt      # makes its databases with SQLite's Java driver
 sync/NewPipeBackupTest.kt      # makes its databases with SQLite's Java driver
 sync/NewPipeMemoryTest.kt      # starts a JVM with little memory
+net/ClosedPort.kt      # holds a port with a socket bound and never listening; ours is ios/src/junit/ClosedPort.kt

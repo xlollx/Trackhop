@@ -32,6 +32,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToString
 import androidx.test.platform.app.InstrumentationRegistry
@@ -61,12 +62,14 @@ import java.util.Collections
  * screenshots do (ActivityScenario does not see a singleTask activity come up).
  */
 abstract class FlowTest {
-    protected val compose: ComposeTestRule = createEmptyComposeRule()
+    /** Made while the test is: an override can use nothing of its own class. */
+    protected open fun rule(): ComposeTestRule = createEmptyComposeRule()
+    protected val compose: ComposeTestRule = rule()
     protected val instr = InstrumentationRegistry.getInstrumentation()
     protected val app: Context = instr.targetContext.applicationContext
     protected val store: Store get() = Store.get(app)
 
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(compose).around(FailureAndCleanup())
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(compose).around(DrawnAsInTheApp()).around(FailureAndCleanup())
 
     /** Hosts the app tried to reach during the test: always refused, logged at the end. */
     protected val attemptedHosts: MutableSet<String> = Collections.synchronizedSet(LinkedHashSet())
@@ -94,6 +97,7 @@ abstract class FlowTest {
         resumed()?.let { a -> instr.runOnMainSync { a.finish() } }
         setRotation(UiAutomation.ROTATION_FREEZE_0)
         setLocale("")
+        endSyncs()
         FakeWorld.reset()
         FakeWorld.connected += connectedAtStart
         FakeWorld.install()
@@ -113,6 +117,23 @@ abstract class FlowTest {
         }
         store.update { StoreData(settings = baseSettings()) }
         store.flush()
+    }
+
+    /**
+     * A sync the test before started and did not wait for ends here: going on, it wrote its songs into this test's
+     * playlists (MultiSyncFlowTest after MultiSyncEditorFlowTest, UI tests 51869158005: 8 songs, then 11).
+     */
+    private fun endSyncs() {
+        androidx.work.WorkManager.getInstance(app).cancelAllWorkByTag("sync").result.get(30, java.util.concurrent.TimeUnit.SECONDS)
+        // One held at a read or waiting at a pause is let go.
+        FakeWorld.hold?.complete(Unit); FakeWorld.holdStart?.complete(Unit)
+        val syncs = com.xlollx.songport.sync.SyncState
+        syncs.running.value.keys.forEach { syncs.stop(it) }
+        val end = System.currentTimeMillis() + 30_000
+        while (syncs.running.value.isNotEmpty() || syncs.batches.value.isNotEmpty()) {
+            if (System.currentTimeMillis() > end) throw AssertionError("A sync of the test before never ended: ${syncs.running.value.keys} ${syncs.batches.value.keys}")
+            Thread.sleep(50)
+        }
     }
 
     /**
@@ -144,17 +165,15 @@ abstract class FlowTest {
     protected fun shareIntent(text: String): Intent = mainIntent().setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
 
     /**
-     * [launch] draws the screen as in the app ([launchAsInTheApp]): on in the flows that open "Which service?",
-     * whose services are read off the main thread ("Search 0 services" stayed on screen once), and in those of
-     * the multi syncs, saved on a worker's thread and changed by the tests with their pages open. Not for a flow
-     * that drags or holds a finger down: those gestures count on the Compose rule's own clock.
+     * Every activity of the test is drawn as in the app ([launchAsInTheApp]), from its start to its end, those that
+     * Android makes anew by itself too (a language chosen on a page). Off only in the flows that drag, or hold a finger
+     * down by the Compose rule's own clock: there what another thread tells the page is now and then not drawn. A
+     * finger held down with [holdUntil] works either way.
      */
-    protected open val drawnAsInTheApp: Boolean = false
+    protected open val drawnAsInTheApp: Boolean = true
 
     /** Starts [intent] and waits for a new MainActivity to be resumed and drawn. */
-    protected fun launch(intent: Intent = mainIntent()): MainActivity = if (drawnAsInTheApp) launchAsInTheApp(intent) else launchNow(intent)
-
-    private fun launchNow(intent: Intent): MainActivity {
+    protected fun launch(intent: Intent = mainIntent()): MainActivity {
         store.updateSettings { it.copy(appOpens = 0) }
         val before = resumed()
         val t0 = System.currentTimeMillis()
@@ -170,14 +189,22 @@ abstract class FlowTest {
      * [launch], with the screen drawn as in the app: what collects the state runs on the main thread, whoever
      * changed it. The Compose rule's own way resumes it on the thread that made the change (a sync's worker, the
      * test), and now and then the screen missed one until the next (4 of 432 made off the main thread, none of
-     * 216 on it; drawn as in the app, none of 648): for the tests of what appears while a screen is open.
+     * 216 on it; drawn as in the app, none of 648), or was drawn on that thread, which cannot open a dialog ("Can't
+     * create handler inside thread DefaultDispatcher-worker-5"): for the tests of what appears while a screen is open.
      */
-    protected fun launchAsInTheApp(intent: Intent): MainActivity = asInTheApp { launchNow(intent) }
+    protected fun launchAsInTheApp(intent: Intent): MainActivity = asInTheApp { launch(intent) }
 
     /** The activities that come up in [block] are drawn as in the app ([launchAsInTheApp]). */
     @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
     private fun <T> asInTheApp(block: () -> T): T =
         androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { block() }
+
+    /** [drawnAsInTheApp], for the whole test: inside the Compose rule, which sets its own way first. */
+    private inner class DrawnAsInTheApp : TestRule {
+        override fun apply(base: Statement, description: Description): Statement = object : Statement() {
+            override fun evaluate() = if (drawnAsInTheApp) asInTheApp { base.evaluate() } else base.evaluate()
+        }
+    }
 
     protected fun waitForNewMain(before: Activity?, ms: Long = 30_000): MainActivity {
         val end = System.currentTimeMillis() + ms
@@ -197,10 +224,8 @@ abstract class FlowTest {
 
     protected fun main(): MainActivity = resumed() as? MainActivity ?: throw AssertionError("MainActivity is not on screen")
 
-    /** What Android does to an app left in the background: the activity made anew from its saved state, and drawn as [launch] drew it. */
-    protected fun remade() = if (drawnAsInTheApp) asInTheApp { remadeNow() } else remadeNow()
-
-    private fun remadeNow() {
+    /** What Android does to an app left in the background: the activity made anew from its saved state, and drawn as [drawnAsInTheApp] says. */
+    protected fun remade() {
         val before = main()
         instr.runOnMainSync { before.recreate() }
         val end = System.currentTimeMillis() + 15_000
@@ -432,6 +457,17 @@ abstract class FlowTest {
     /** Discover is open: Hopback, on top, is a wordmark (a picture that says its name), not a text. */
     protected fun waitDiscover() = waitNode("Hopback on Discover", hasContentDescription(s(com.xlollx.songport.R.string.hopback_name)))
 
+    /**
+     * Holds a finger on [n] until [done], as a person does, then lifts it. longClick() counts on the Compose rule's
+     * clock: in a screen drawn as in the app no time passes in it, and it is a tap.
+     */
+    protected fun holdUntil(n: SemanticsNodeInteraction, what: String, done: () -> Boolean) {
+        n.performTouchInput { down(center) }
+        waitFor(what, condition = done)
+        n.performTouchInput { up() }
+        compose.waitForIdle()
+    }
+
     /** "Which service?" is open and its services have come (it opens with its title alone while they are read). */
     protected fun waitChooser() {
         waitText(s(com.xlollx.songport.R.string.connector_pick_title))
@@ -585,12 +621,13 @@ abstract class FlowTest {
         // On its side (and on a tablet) the tabs are a rail at the left: nothing lies over the end of the page.
         val barTop = tabs.takeIf { t -> t.map { it.boundsInRoot.top }.distinct().size == 1 }?.minOfOrNull { it.boundsInRoot.top }?.takeIf { box.bottom > it }
         // A floating button: something to tap outside the scroller, over the node down to its lower edge
-        // (not a sheet's scrim, which lies under the whole page; a button centred on the same line counts).
+        // (not a sheet's scrim, which lies under the whole page; a button centred on the same line counts), or over its
+        // middle, where the finger goes, though the node shows below it ("Import file" under Accounts' "Add connector").
         val page = scroller.boundsInRoot
         val floating = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { f ->
             val b = f.boundsInRoot
             topOf(f).id == root && f.id != node.id && !inside(f, scroller) && !inside(node, f) &&
-                b.overlaps(box) && b.bottom >= box.bottom && b.center.y >= box.center.y &&
+                b.overlaps(box) && (b.bottom >= box.bottom && b.center.y >= box.center.y || b.contains(box.center) && b.center.y > page.center.y) &&
                 !(b.left <= page.left && b.top <= page.top && b.right >= page.right && b.bottom >= page.bottom)
         }.map { it.boundsInRoot.top }
         val top = (listOfNotNull(barTop) + floating).minOrNull() ?: return false
@@ -672,6 +709,16 @@ abstract class FlowTest {
      * queued and no layout under way.
      */
     private fun restoreAndSettle() {
+        // A page of its own over the app (a sign-in) is closed first: the app under it is stopped, a change of language
+        // asks it to lay itself out, which a stopped window never does, and the wait for it to be idle never ends.
+        if (localeChanged || rotatedAway) runCatching {
+            val over = resumed()
+            if (over != null && over !is MainActivity) {
+                instr.runOnMainSync { over.finish() }
+                val end = System.currentTimeMillis() + 10_000
+                while (System.currentTimeMillis() < end && resumed() !is MainActivity) Thread.sleep(50)
+            }
+        }
         val recreates = rotatedAway || (localeChanged && Build.VERSION.SDK_INT >= 33)
         val before = if (recreates) runCatching { resumed() }.getOrNull() else null
         val was = configOf(before)

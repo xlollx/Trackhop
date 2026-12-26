@@ -357,6 +357,8 @@ final class WholeUITests: XCTestCase {
     private func tap(_ e: XCUIElement, _ name: String) {
         XCTAssert(e.waitForExistence(timeout: 20), "no \(name) on the page")
         for _ in 0..<8 where !e.isHittable { app.swipeUp() }
+        // Said to be in reach also under the bar that floats at the foot of the page: a tap there is the bar's.
+        for _ in 0..<4 where e.frame.midY > app.frame.maxY - 130 && web.links["Settings"].firstMatch.exists && e.frame.height < 60 { app.swipeUp() }
         e.tap()
         sleep(1)
     }
