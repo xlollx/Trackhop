@@ -89,7 +89,7 @@ jobs:
         working-directory: android
         run: |
           tasks=$(printf '%s\n' ${{ matrix.on34 }} ${{ matrix.on30 }} | sort -u | sed -E 's/(.*)/assemble\u\1Debug assemble\u\1DebugAndroidTest/')
-          gradle $tasks --no-daemon --parallel --stacktrace
+          ../.github/scripts/gradle-again.sh gradle $tasks --no-daemon --parallel --stacktrace
 
       - name: Enable KVM
         run: |

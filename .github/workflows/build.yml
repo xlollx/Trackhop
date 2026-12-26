@@ -77,7 +77,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30   # a healthy run takes ~8 min
+    timeout-minutes: 45   # a healthy run takes ~8 min; gradle-again.sh may wait for nine more
     defaults:
       run:
         working-directory: android
@@ -140,7 +140,7 @@ jobs:
         # The daemon stays up between the steps of this job: the next build starts warm.
         # InvisibleUpdateTest on the Play build too: the one that talks to a separate Bridge app. And what that build is made of and carries
         # (src/testPlay: StoreConnectorsTest, StoreListeningTest, StoreTextsTest).
-        run: gradle -I ../.github/gradle/tests.init.gradle :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest :app:testPlayDebugUnitTest --tests '*InvisibleUpdateTest' --tests '*Store*Test' --parallel --stacktrace
+        run: ../.github/scripts/gradle-again.sh gradle -I ../.github/gradle/tests.init.gradle :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest :app:testPlayDebugUnitTest --tests '*InvisibleUpdateTest' --tests '*Store*Test' --parallel --stacktrace
 
       - name: Chiave di debug fissa (se configurata)
         # Con il secret DEBUG_KEYSTORE_BASE64 la firma dell'APK debug resta uguale tra le build,
@@ -155,7 +155,7 @@ jobs:
         env:
           APPLE_DEVELOPER_TOKEN: ${{ secrets.APPLE_DEVELOPER_TOKEN }}
           LASTFM_SHARED_SECRET: ${{ secrets.LASTFM_SHARED_SECRET }}
-        run: gradle assembleFullDebug --stacktrace
+        run: ../.github/scripts/gradle-again.sh gradle assembleFullDebug --stacktrace
 
       - name: Carica l'APK come artifact
         # Se la quota artifact dell'account e' piena l'upload fallisce, ma la build e' comunque valida.
@@ -219,7 +219,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: gradle bundlePlayRelease assembleAppgalleryRelease --stacktrace
+        run: ../.github/scripts/gradle-again.sh gradle bundlePlayRelease assembleAppgalleryRelease --stacktrace
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-store
@@ -271,7 +271,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: gradle assembleFullRelease assembleFdroidRelease --stacktrace
+        run: ../.github/scripts/gradle-again.sh gradle assembleFullRelease assembleFdroidRelease --stacktrace
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-direct
@@ -316,7 +316,7 @@ jobs:
           sudo mkdir -p "$src" && sudo chown -R "$USER" /home/vagrant
           git archive HEAD | tar -x -C "$src"
           cd "$src" && rm -rf packaging server docs && cd android
-          taskset -c 0,1 ./gradlew assembleFdroidRelease --no-build-cache --stacktrace
+          ../.github/scripts/gradle-again.sh taskset -c 0,1 ./gradlew assembleFdroidRelease --no-build-cache --stacktrace
           cp app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk "$RUNNER_TEMP/rebuilt.apk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
