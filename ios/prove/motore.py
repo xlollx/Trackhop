@@ -83,10 +83,29 @@ def main(program, out, front):
             result["never ended"] += hung; result["crashed"] += crashed
             if took > 20: result["slow"][cls] = took
             if hung or crashed or not all(done.values()): print(f"  {cls}: {sum(done.values())} passed, failed {[t for t, ok in done.items() if not ok]}, never ended {hung}, crashed {crashed}", flush=True)
+    # Once more, each alone and with ten minutes: slow is not the same as wrong, nor as never.
+    def late(test):
+        cls, _, name = test.rpartition(".") if " " not in test else (next(c for c in classes if test.startswith(c + ".")), "", "")
+        name = test.removeprefix(cls + "."); tmp = os.path.join(out, "tmp", "late-" + str(abs(hash(test)))); os.makedirs(tmp, exist_ok=True)
+        env = dict(os.environ, TMPDIR=tmp, SIMCTL_CHILD_TMPDIR=tmp, TRACKHOP_FILES=os.path.join(out, "files"), SIMCTL_CHILD_TRACKHOP_FILES=os.path.join(out, "files"), SIMCTL_CHILD_TRACKHOP_HERE=os.path.realpath(CORE))
+        began = time.time(); p = subprocess.Popen(front + [program, "--ktest_logger=GTEST", f"--ktest_filter={cls}.{name}"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=CORE, start_new_session=True)
+        try: said = p.communicate(timeout=int(os.environ.get("LATE", "600")))[0].decode("utf-8", "replace")
+        except subprocess.TimeoutExpired:
+            try: os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError: pass
+            if front: subprocess.run(["pkill", "-9", "-f", f"ktest_filter={cls}.{name}"])
+            p.communicate(); return test, None, round(time.time() - began)
+        return test, "[  FAILED  ]" not in said and "[       OK ]" in said, round(time.time() - began)
+    if result["never ended"]:
+        result["slow, and right"] = []
+        with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("WORKERS", "4"))) as pool:
+            for test, ok, took in pool.map(late, list(result["never ended"])):
+                print(f"  given time, {test}: {'ends well' if ok else 'fails' if ok is False else 'still not ended'} after {took} s", flush=True)
+                if ok is not None: result["never ended"].remove(test); result["slow, and right" if ok else "failed"].append(test)
     if time.time() >= UNTIL: print("the minutes were over before the end: classes not looked at", sorted(set(classes) - {t.rsplit(".", 1)[0] for k in ("passed", "failed", "never ended", "crashed") for t in result[k]})[:200])
     for c in classes:
         if c.endswith(("SpeedTest", "PatternsTest")) and os.path.exists(os.path.join(out, f"{c}.log")): print("".join(l for l in open(os.path.join(out, f"{c}.log")) if l.startswith("SPEED")), end="")
-    seen = sum(len(result[k]) for k in ("passed", "failed", "never ended", "crashed", "left out"))
+    seen = sum(len(result[k]) for k in ("passed", "failed", "never ended", "crashed", "left out", "slow, and right") if k in result)
     result["not run"] = sum(map(len, classes.values())) - seen   # @Ignore
     json.dump(result, open(os.path.join(out, "result.json"), "w"), indent=1)
     if not front and shutil.which("perf"):

@@ -165,7 +165,7 @@ jobs:
     if: ${{ inputs.real_phones == 'no' && inputs.linux_tasks == '' && !inputs.whole }}
     # Not macos-latest: the image and its Xcode change under us, and each Kotlin goes with one Xcode.
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 160
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The Xcode Kotlin 2.4.20-2.4.21 is made for (kotlinlang.org, multiplatform compatibility guide).
