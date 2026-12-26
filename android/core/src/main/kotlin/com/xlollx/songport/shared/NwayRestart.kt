@@ -39,7 +39,7 @@ internal object NwayRestart {
             rebuilt > 0 && t.addedAt <= rebuilt -> true
             goneThere[t.id]?.let { t.addedAt <= it } == true -> true
             // As loosely as a search takes one song for another: that is how the two came to be the same one.
-            else -> index.best(t, threshold = Matcher.DEFAULT_THRESHOLD, policy = policy)?.let { t.addedAt <= it.addedAt } == true
+            else -> index.either(t, threshold = Matcher.DEFAULT_THRESHOLD, policy = policy)?.let { t.addedAt <= it.addedAt } == true
         }
     }
 
@@ -111,7 +111,8 @@ internal object NwayRestart {
         val gone = removed(group, SharedGroups.load(env, groupId)).associateBy { it.id }
         val kind = FileStore.matchTarget(on.provider, on.playlistId)
         val put = gone.values.groupBy { env.store.cachedMatch(SharedProvider.ID, it.id, kind) }
-        fun same(g: Track, t: Track) = Matcher.score(g, t, policy) >= policy.reviewThreshold
+        // By the names alone too: a rule that forgives is no reason to take a song off.
+        fun same(g: Track, t: Track) = minOf(Matcher.score(g, t, policy), Matcher.before(g, t, policy)) >= policy.reviewThreshold
         fun byHand(g: Track) = env.store.autoRevision(FileStore.cacheKey(SharedProvider.ID, g.id, kind)) == null
         return tracks.filter { t -> gone[SharedEvent.keyOf(t)]?.let { same(it, t) } == true || put[t.id].orEmpty().any { byHand(it) || same(it, t) } }
     }
@@ -127,7 +128,7 @@ internal object NwayRestart {
         val held = Nway.members(env, group).filter { it.main }.flatMap { m -> env.store.pairState(m.down)?.held.orEmpty().map { (id, named) -> named.track(id) } }
         if (held.isEmpty()) return held
         val gone = Matcher.TrackIndex(removed(group, list))
-        return held.filter { gone.best(it, policy = policy) == null }
+        return held.filter { gone.best(it, policy = policy) == null || gone.before(it, policy = policy) == null }
     }
 
     /** The states the members of the group [groupId] had in common with a list that is gone: each starts anew, and nothing it holds is taken for a song removed. */

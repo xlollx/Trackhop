@@ -35,6 +35,9 @@ import java.io.File
  */
 @RunWith(AndroidJUnit4::class)
 class AccountsFileImportFlowTest : FlowTest() {
+    // The file is read on another thread: added, its "Reading the file…" stayed on screen once (UI tests 51826862861).
+    override val drawnAsInTheApp = true
+
     /** The file the stubbed picker answers with. */
     @Volatile private var picked: File? = null
 

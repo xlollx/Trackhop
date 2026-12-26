@@ -17,6 +17,9 @@ import org.junit.runner.RunWith
 /** The Discover cards held and dragged: the order is saved, and "Reset order" brings the default back. */
 @RunWith(AndroidJUnit4::class)
 class DiscoverOrderFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
     private fun tile(title: Int) = compose.onAllNodes(hasTestTag(DISCOVER_TILE_TAG) and hasText(s(title))).onFirst()
 
     private fun at(title: Int): Offset = tile(title).fetchSemanticsNode().positionInRoot

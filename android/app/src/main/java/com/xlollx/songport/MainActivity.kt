@@ -1200,8 +1200,9 @@ private fun MainScreen(
         selecting = syncSelecting.value || syncSelection.value.isNotEmpty(),
     ))
     // The first run that went well is over: may Trackhop post notifications, and why. At a calm moment too, a little
-    // before the review prompt's, which waits while this is open.
-    LaunchedEffect(reviewCalm, resumes) {
+    // before the review prompt's, which waits while this is open. Looked at for each run's report too: a run with nothing
+    // to do can begin and end between two frames, and the screen never saw it running.
+    LaunchedEffect(reviewCalm, resumes, data.reports.firstOrNull()?.id) {
         if (!reviewCalm) return@LaunchedEffect
         kotlinx.coroutines.delay(com.xlollx.songport.notify.NotificationAskRules.SETTLE_MS)
         if (NotificationAsk.afterRunDue(ctx, store.data)) notifyAsked = true

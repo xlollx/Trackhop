@@ -325,13 +325,13 @@ private suspend fun firstRunOf(env: Env, members: List<NwayDraft>): FirstRun? = 
         }.toMap()
         val group = ArrayList<Track>()
         members.forEachIndexed { i, m ->
-            if (m.main) { val have = Matcher.TrackIndex(group.toList()); group += read[i].orEmpty().filter { have.best(it) == null } }
+            if (m.main) { val have = Matcher.TrackIndex(group.toList()); group += read[i].orEmpty().filter { have.either(it) == null } }
         }
         val all = Matcher.TrackIndex(group)
         FirstRun(
             group.size,
-            members.indices.filter { members[it].main }.associateWith { i -> Matcher.TrackIndex(read[i].orEmpty()).let { own -> group.count { own.best(it) == null } } },
-            members.indices.filter { !members[it].main && read[it] != null }.associateWith { i -> read[i].orEmpty().count { all.best(it) == null } },
+            members.indices.filter { members[it].main }.associateWith { i -> Matcher.TrackIndex(read[i].orEmpty()).let { own -> group.count { own.either(it) == null } } },
+            members.indices.filter { !members[it].main && read[it] != null }.associateWith { i -> read[i].orEmpty().count { all.either(it) == null } },
         )
     }.getOrNull()
 }

@@ -2176,4 +2176,7 @@
     <string name="web_chat_placeholder">123456789 o @channel</string>
     <string name="web_listening">in ascolto…</string>
     <string name="web_cookie_and_when_listed">%1$s (e %2$s, %3$s se ci sono)</string>
+    <string name="web_told_apart">%1$s separati: la prossima sync cerca ogni brano per conto suo</string>
+    <string name="web_two_songs_from_now_on">Da ora sono due brani: la prossima sync li cerca uno per uno.</string>
+    <string name="web_exact_copies_keep_only">Le copie esatte tengono solo quello che ha la loro origine: la prossima sync di queste può togliere uno dei due: %1$s.</string>
 </resources>

@@ -21,7 +21,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.PrintStream
 import java.net.InetSocketAddress
-import java.net.ServerSocket
 import java.net.URI
 import java.net.URLDecoder
 import java.net.http.HttpClient
@@ -38,6 +37,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  */
 class UpdaterTest {
     @get:Rule val tmp = TemporaryFolder()
+    @get:Rule val nobody = ClosedPort()
     private lateinit var github: HttpServer
     private lateinit var updater: HttpServer
     private lateinit var env: ServerEnv
@@ -281,7 +281,7 @@ class UpdaterTest {
         try {
             // A proxy that would take the call, and the token with it, if it were used: nothing listens on its port.
             System.setProperty("http.proxyHost", "127.0.0.1")
-            System.setProperty("http.proxyPort", ServerSocket(0).use { it.localPort }.toString())
+            System.setProperty("http.proxyPort", nobody.port.toString())
             System.setProperty("http.nonProxyHosts", "nothing.invalid")
             setUp("http://${own!!.hostAddress}:${standIn.address.port}")
             val o = Updater.trigger()
@@ -294,7 +294,7 @@ class UpdaterTest {
 
     @Test fun aNobodyThereIsSaidAsSuch() {
         // A port nothing listens on: refused at once.
-        val closed = ServerSocket(0).use { it.localPort }
+        val closed = nobody.port
         setUp("http://127.0.0.1:$closed")
         val o = Updater.trigger()
         assertEquals(o.message, Updater.Kind.UNREACHABLE, o.kind)
@@ -465,7 +465,7 @@ class UpdaterTest {
         assertTrue("it can be tried again", p.contains("""value="update-now""""))
         assertTrue(p.contains("refresh=0;"))
         // Unreachable, with the address that was tried.
-        val closed = ServerSocket(0).use { it.localPort }
+        val closed = nobody.port
         setUp("http://127.0.0.1:$closed")
         assertTrue(form(base, "action=update-now").location().contains("cannot reach the updater at http://127.0.0.1:$closed"))
     }
@@ -577,7 +577,7 @@ class UpdaterTest {
         assertEquals(502, now(Reply(500, """{"error":"boom"}""")).statusCode())
         Updater.answerTimeoutMs = 300
         assertEquals(504, now(Reply(202, delayMs = 1500)).statusCode())
-        val closed = ServerSocket(0).use { it.localPort }
+        val closed = nobody.port
         setUp("http://127.0.0.1:$closed")
         assertEquals(502, api(base, t, "POST", "updates/now").statusCode())
 

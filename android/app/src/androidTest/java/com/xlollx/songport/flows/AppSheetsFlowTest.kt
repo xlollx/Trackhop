@@ -41,6 +41,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class AppSheetsFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
     @After fun phoneBack() { shell("wm density reset"); shell("settings put system font_scale 1.0") }
 
     private fun largeText() {

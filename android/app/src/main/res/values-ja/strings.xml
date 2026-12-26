@@ -5515,4 +5515,22 @@
     <string name="connect_optional_token">次の画面で %1$s のユーザー名を入力します。ユーザートークンは任意で、プレイリストとお気に入りの曲を書き込むためのものです。この端末上で暗号化して保存されます。</string>
     <string name="connect_catalogue">アカウントもパスワードも不要です。Trackhop は設定したキーで %1$s の公開カタログを読み取り、何も書き込みません。</string>
     <string name="connect_key_stays">「接続解除」でいつでもやめられます。設定したキーは、削除するまでこの端末に残ります。</string>
+    <string name="why_reason_version_named">別のバージョン：%1$s</string>
+    <string name="why_reason_plain_song">お持ちのバージョンではありません：%1$s</string>
+    <string name="why_reason_artist_named">別のアーティスト：%1$s</string>
+    <string name="why_reason_other_piece">片方のタイトルだけにある数字：%1$s</string>
+    <string name="why_reason_more_words">片方のタイトルだけにある語：%1$s</string>
+    <string name="why_reason_one_word">タイトルの 1 語が違います：%1$s</string>
+    <string name="why_reason_held_for">このプレイリストで次の曲に使用済み：%1$s</string>
+    <string name="why_reason_held">このプレイリストで別の曲に使用済み</string>
+    <string name="why_reason_length_forgiven">タイトル、アーティスト、アルバムが一致</string>
+    <string name="why_reason_artist_forgiven">タイトル、アルバム、長さが一致</string>
+    <string name="search_closest">最も近い結果</string>
+    <string name="match_view_lengths">こちら %1$s、あちら %2$s</string>
+    <string name="review_two_songs">別々の 2 曲です</string>
+    <string name="review_two_songs_body">分けると、それぞれの曲を別々に探します。完全なコピーは元にある曲だけを残すため、「%1$s」か「%2$s」が次のプレイリストから外れることがあります：%3$s。</string>
+    <string name="review_maybe_title">別のバージョンかもしれない曲：%1$d</string>
+    <string name="review_maybe_body">よく似た曲で、別のバージョン、別の曲、別のアーティストの曲かもしれません。決めるまで、そのまま残ります。「すべてそのまま残す」は、どの組も同じ 1 曲とします。</string>
+    <string name="review_keep_all">すべてそのまま残す</string>
+    <string name="review_look_each">1 曲ずつ見る</string>
 </resources>
