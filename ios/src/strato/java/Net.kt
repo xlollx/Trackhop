@@ -121,6 +121,8 @@ class ServerSocket(port: Int, waiting: Int, at: InetAddress) : AutoCloseable {
 }
 
 open class InetAddress(val address: ByteArray) {
+    override fun equals(other: Any?): Boolean = other is InetAddress && other.address.contentEquals(address)
+    override fun hashCode(): Int = address.contentHashCode()
     private fun at(i: Int) = address[i].toInt() and 0xFF
     private val v4 get() = address.size == 4
     val hostAddress: String get() = if (v4) address.indices.joinToString(".") { at(it).toString() } else (0 until 16 step 2).joinToString(":") { (at(it) * 256 + at(it + 1)).toString(16) }
