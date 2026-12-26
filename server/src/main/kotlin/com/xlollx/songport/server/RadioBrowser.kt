@@ -47,5 +47,5 @@ object RadioBrowser {
         throw IllegalStateException(UNAVAILABLE)
     }
 
-    private const val UNAVAILABLE = "The station directory (radio-browser.info) is not answering right now. Try again in a while, or paste the station's stream address below."
+    private val UNAVAILABLE get() = tx("radio_search_failed")
 }

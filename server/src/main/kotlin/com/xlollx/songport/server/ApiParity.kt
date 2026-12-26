@@ -56,7 +56,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiShared(method, rest, ::body, json, error)) return true
     if (rest == listOf("files", "text") && method == "POST") {
         val b = body() ?: return true.also { error(400, "Send JSON: {\"name\"?, \"text\"}.") }
-        val (id, n) = runCatching { importText(b.text("name").orEmpty(), b.text("text").orEmpty()) }.getOrElse { return true.also { _ -> error(400, it.message ?: "Error") } }
+        val (id, n) = runCatching { importText(b.text("name").orEmpty(), b.text("text").orEmpty()) }.getOrElse { return true.also { _ -> error(400, it.message ?: tx("web_error")) } }
         json(201, buildJsonObject { put("name", "$id.csv"); put("tracks", n) })
         return true
     }

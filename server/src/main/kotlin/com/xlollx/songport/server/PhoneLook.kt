@@ -44,9 +44,9 @@ internal object PhoneLook {
     private class Place(val href: String, val name: String, val icon: String)
 
     /** The app's five places, in its order; what the app calls Accounts is Services on these pages. */
-    private val PLACES = listOf(
-        Place("/", "Syncs", "sync"), Place("/connectors", "Services", "account"), Place("/discover", "Discover", "discover"),
-        Place("/tools", "Tools", "tools"), Place("/settings", "Settings", "settings"),
+    private val PLACES get() = listOf(
+        Place("/", tx("tab_syncs"), "sync"), Place("/connectors", tx("discover_wrapped_services"), "account"), Place("/discover", tx("tab_discover"), "discover"),
+        Place("/tools", tx("tab_tools"), "tools"), Place("/settings", tx("tab_settings"), "settings"),
     )
 
     /** The tools the app keeps in Discover, in its order there; on a wide window they are among the Tools. */
@@ -107,33 +107,33 @@ internal object PhoneLook {
         val here = placeOf(path)
         return PLACES.joinToString("", """<nav class="tabs ph" aria-label="Trackhop">""", "</nav>") { p ->
             val on = p.href == here
-            """<a href="${p.href}"${if (on) """ class="on" aria-current="${if (p.href == "/$path") "page" else "true"}"""" else ""}>${icon(p.icon)}<span>${p.name}</span></a>"""
+            """<a href="${p.href}"${if (on) """ class="on" aria-current="${if (p.href == "/$path") "page" else "true"}"""" else ""}>${icon(p.icon)}<span${if (p.name.length > 10) " class=\"long\"" else ""}>${h(p.name)}</span></a>"""
         }
     }
 
     /** The round buttons beside "Syncs", as the app's: Sync all (with [syncAll]), the bell with the number of notices not read, the cup ([support]). */
     fun homeButtons(syncAll: Boolean, running: Boolean, unread: Int, support: String): String =
-        (if (syncAll) """<form method="post" action="/syncs/all"><button class="rb go${if (running) " busy" else ""}" aria-label="${if (running) "Syncing…" else "Sync all now"}">${icon("sync")}</button></form>""" else "") +
-            """<a class="rb bell" href="/notifications" aria-label="Notifications${if (unread > 0) ", $unread not read" else ""}">${icon("bell")}${com.xlollx.songport.notify.NotifyHistory.badge(unread, false)?.let { """<b aria-hidden="true">$it</b>""" } ?: ""}</a>""" + support
+        (if (syncAll) """<form method="post" action="/syncs/all"><button class="rb go${if (running) " busy" else ""}" aria-label="${if (running) th("running") else th("sync_all")}">${icon("sync")}</button></form>""" else "") +
+            """<a class="rb bell" href="/notifications" aria-label="${th("bell_title")}${if (unread > 0) ", ${th("web_not_read", unread)}" else ""}">${icon("bell")}${com.xlollx.songport.notify.NotifyHistory.badge(unread, false)?.let { """<b aria-hidden="true">$it</b>""" } ?: ""}</a>""" + support
 
     /** On the line of the count, as the app: the magnifier that opens the search, and the way to pick several syncs ([select], its address). */
     fun homeLinks(find: Boolean, select: String?): String =
-        (if (find) """<a class="ib ph" href="#find" aria-label="Find a sync">${icon("search")}</a>""" else "") +
-            (select?.let { """<a class="ib ph" href="${h(it)}" aria-label="Select syncs">${icon("select")}</a>""" } ?: "")
+        (if (find) """<a class="ib ph" href="#find" aria-label="${th("syncs_find_hint")}">${icon("search")}</a>""" else "") +
+            (select?.let { """<a class="ib ph" href="${h(it)}" aria-label="${th("bulk_select_syncs")}">${icon("select")}</a>""" } ?: "")
 
     /** Cancel beside a form's button, on a phone, where the wide page has none (there, Back and the menu are in sight). */
-    fun cancel(href: String): String = """ <a class="button secondary ph" href="$href">Cancel</a>"""
+    fun cancel(href: String): String = """ <a class="button secondary ph" href="$href">${th("cancel")}</a>"""
 
     /** The pages the app keeps behind another one: Playlists behind the services; the log, the server's people and one's own account in Settings. */
     fun rows(path: String, account: Html.Account?): String {
         fun row(href: String, name: String, about: String, icon: String) =
             """<a href="$href">${icon(icon)}<span><b>${h(name)}</b><small>${h(about)}</small></span></a>"""
         val rows = when (path) {
-            "connectors" -> listOf(row("/playlists", "Playlists", "Browse, edit and copy between services", "list"))
+            "connectors" -> listOf(row("/playlists", tx("test_playlists"), tx("web_browse_edit_and_copy_between"), "list"))
             "settings" -> listOfNotNull(
-                row("/log", "Log", "What Trackhop did, line by line", "history"),
-                row("/users", "Users", "Who has an account on this server", "people").takeIf { account?.admin == true },
-                account?.let { row("/account", it.name, "Your account on this server", "account") },
+                row("/log", tx("tab_log"), tx("web_what_trackhop_did_line_by_line"), "history"),
+                row("/users", tx("web_users"), tx("web_who_has_an_account_on_this"), "people").takeIf { account?.admin == true },
+                account?.let { row("/account", it.name, tx("web_your_account_on_this_server"), "account") },
             )
             else -> return ""
         }
@@ -153,9 +153,9 @@ internal object PhoneLook {
      */
     fun newSync(radio: Boolean, text: (String) -> String): String {
         fun row(href: String, name: String, about: String, icon: String) = """<a href="$href">${icon(icon)}<span><b>${h(name)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span></a>"""
-        return """<a class="button fab ph" href="#new-sync">New sync</a><div class="sheet ph" id="new-sync"><a class="shade" href="#closed" aria-label="Close"></a><div class="over rows" role="dialog" aria-labelledby="new-sync-t"><h2 id="new-sync-t" class="t">New sync</h2>""" +
+        return """<a class="button fab ph" href="#new-sync">${th("new_sync")}</a><div class="sheet ph" id="new-sync"><a class="shade" href="#closed" aria-label="${th("alexa_close")}"></a><div class="over rows" role="dialog" aria-labelledby="new-sync-t"><h2 id="new-sync-t" class="t">${th("new_sync")}</h2>""" +
             row("/syncs/new", text("new_sync_classic"), text("new_sync_classic_desc"), "list") + row("/multi/new", text("new_sync_multi"), text("new_sync_multi_desc"), "hub") +
-            (if (radio) row("/syncs/radio", "Radio sync", "What a radio plays, as a playlist", "radio") else "") + row("/syncs/shazam", "Shazam sync", "Every song you Shazam, on any service", "search") + "</div></div>"
+            (if (radio) row("/syncs/radio", tx("radio_badge_desc"), tx("web_what_a_radio_plays_as_a"), "radio") else "") + row("/syncs/shazam", tx("shazam_badge_desc"), tx("web_every_song_you_shazam_on_any"), "search") + "</div></div>"
     }
 
     /** The colours of the app's Discover tiles (ui/DiscoverScreen.kt). */
@@ -219,7 +219,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ body.in .head{gap:4px;min-height:64px;margin:0 -16px 16px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 4px;background:var(--top-tex);color:var(--top-ink)}
 §§ body.in .head h1{font-size:22px;line-height:1.27;font-weight:700;letter-spacing:-.25px}
 §§ .back.ph~.back:not(.ph){display:none}
-§§ .back{flex:none;display:block;position:relative;width:48px;height:48px;margin:0;padding:0;overflow:hidden;white-space:nowrap;text-indent:60px;background:none;box-shadow:none;border-radius:50%;color:inherit}
+§§ .back{flex:none;display:block;position:relative;width:48px;height:48px;margin:0;padding:0;overflow:hidden;white-space:nowrap;line-height:48px;text-align:center;font-size:14px;-webkit-text-fill-color:transparent;background:none;box-shadow:none;border-radius:50%;color:inherit}
 §§ .back:hover{background:none;color:inherit}
 §§ .back::before{content:"";position:absolute;left:12px;top:12px;width:24px;height:24px;background:currentColor;-webkit-mask:$ARROW center/24px no-repeat;mask:$ARROW center/24px no-repeat}
 §§ .back::after{display:none}
@@ -349,11 +349,12 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
     private const val UP = """
 §§ .tabs{left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));height:64px;gap:2px;padding:6px;border-radius:32px;box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.22)}
 §§ .tabs a{flex:1 1 0;height:52px;padding:0 6px;border-radius:26px}
-§§ .tabs a.on{flex-grow:2.3;gap:4px}
+§§ .tabs a.on{flex-grow:2.3;gap:4px;min-width:max-content}§§ .tabs a:not(.on){min-width:36px}
+§§ .tabs a.on>span{max-width:calc(100vw - 236px)}@media (max-width:359px){§§ .tabs a>.long{font-size:10px}}
 §§ .tabs a>span{font-size:14px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 §§ .tabs a:not(.on)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-§classic .tabs{background:var(--surface)}§classic .tabs a{flex:1 1 0;flex-direction:column;gap:0;padding:0 2px;border-radius:16px}§classic .tabs a.on{flex:1 1 0;gap:0;background:none;color:var(--accent)}
-§classic .tabs a>span,§classic .tabs a:not(.on)>span{position:static;width:auto;height:auto;max-width:100%;clip:auto;font-size:11px;line-height:16px}
+§classic .tabs{background:var(--surface)}§classic .tabs a{flex:1 1 0;flex-direction:column;gap:0;padding:0 2px;border-radius:16px}§classic .tabs a.on{flex:1 1 0;gap:0;min-width:0;background:none;color:var(--accent)}
+§classic .tabs a>span,§classic .tabs a:not(.on)>span{position:static;width:auto;height:auto;max-width:100%;clip:auto;font-size:11px;line-height:16px}§classic .tabs a>.long{font-size:8px}
 §§ .fab{right:calc(16px + env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 80px)}
 §§.down .fab{gap:0;width:56px;padding:0 16px;font-size:0}
 @media (min-height:500px){§§ body.in .head{position:sticky;top:0;z-index:22}}
@@ -366,7 +367,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .tabs{top:0;bottom:0;left:0;width:calc(80px + env(safe-area-inset-left));padding:4px 0 4px env(safe-area-inset-left);flex-direction:column;justify-content:center;overflow-y:auto;border-right:1px solid var(--line)}
 §§ body.adds .tabs{justify-content:flex-start;padding-top:72px}
 §§ .tabs a{flex:0 0 auto;flex-direction:column;height:48px;margin:0 6px;border-radius:16px}
-§§ .tabs a>span{font-size:11px;line-height:14px}
+§§ .tabs a.on{min-width:0}§§ .tabs a>span,§§ .tabs a.on>span{max-width:100%;font-size:11px;line-height:14px}§§ .tabs a>span.long{font-size:8px}
 §§ .fab{left:calc(12px + env(safe-area-inset-left));top:8px;z-index:31;gap:0;width:56px;padding:0 16px;font-size:0;border-radius:16px}
 §§ body.in.bar{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 §§ .link-note{bottom:16px}

@@ -38,17 +38,17 @@ internal fun hopbackAddress(rawPath: String, below: Int, rawQuery: String?): Str
 
 /** The Tools page's tiles for them; none when off: Saved matches (under Clean up), then Discover's. */
 internal fun v2MatchesTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
-    Tool("/tools/matches", "Saved matches", "Matches Trackhop remembers across syncs",
-        "Everything Trackhop remembers across your syncs: the song chosen for each one on the other service, the songs not found, the ones ignored. Forget one and the next sync searches it again.", "bookmark"),
+    Tool("/tools/matches", tx("saved_matches_title"), tx("web_matches_trackhop_remembers_across"),
+        tx("web_everything_trackhop_remembers"), "bookmark"),
 )
 
 internal fun v2DiscoverTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
-    Tool("/tools/hopback", "Hopback", "Your top artists and songs, from real plays",
-        "Your top artists and songs, your musical age and your decades, from what you really played on Last.fm, ListenBrainz, your own server, Spotify, Deezer, TIDAL or YouTube Music: any time, as a card to share.", "gift"),
-    Tool("/tools/poster", "Playlist poster", "A printable poster in its cover's colours",
-        "A poster of a playlist: its artists and the songs you play most, in its cover's colours, to print or save as PDF.", "poster"),
-    Tool("/tools/alerts", "Followed artists", "Releases and gigs of artists you follow",
-        "Follow artists and be told of their new releases, concerts, merch and records, through your notification channels.", "bell"),
+    Tool("/tools/hopback", "Hopback", tx("web_your_top_artists_and_songs_from"),
+        tx("web_your_top_artists_and_songs_your"), "gift"),
+    Tool("/tools/poster", tx("tools_poster_title"), tx("web_a_printable_poster_in_its_covers"),
+        tx("web_a_poster_of_a_playlist_its"), "poster"),
+    Tool("/tools/alerts", tx("followed_artists"), tx("web_releases_and_gigs_of_artists_you"),
+        tx("web_follow_artists_and_be_told_of"), "bell"),
 )
 
 /** The API calls; false when [rest] is none of them (or the features are off). */

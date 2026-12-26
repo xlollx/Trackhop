@@ -85,7 +85,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
     groups.values.forEach { it.removeAll(pinned) }
 
     body.append(toolsPage(pinned, groups.filterValues { it.isNotEmpty() }))
-    send(r.ex, 200, page("Tools", body.toString(), wide = true))
+    send(r.ex, 200, page(tx("tab_tools"), body.toString(), wide = true))
 }
 
 /** Every tool of these pages, by its group. */
@@ -93,93 +93,93 @@ private fun Web.toolGroups(): LinkedHashMap<String, MutableList<Tool>> {
     val groups = linkedMapOf<String, MutableList<Tool>>()
     fun group(name: String) = groups.getOrPut(name) { mutableListOf() }
 
-    group("Move").apply {
-        add(Tool("/playlists", "Playlists and transfer", "Browse, edit and copy between services",
-            "See a service's playlists and their tracks, rename, delete, take tracks out; or copy several to another service at once.", "playlists"))
-        add(Tool("/tools/export", "Export a playlist", "CSV, M3U, XSPF, JSPF and more, or into File",
-            "Any playlist of a connected service as CSV, M3U, XSPF, JSPF, WPL/ZPL or plain text${if (Features.v2) ", followed podcasts as OPML" else ""}, or saved into File.", "export"))
+    group(tx("web_move")).apply {
+        add(Tool("/playlists", tx("web_playlists_and_transfer"), tx("web_browse_edit_and_copy_between"),
+            tx("web_see_a_services_playlists_and_their"), "playlists"))
+        add(Tool("/tools/export", tx("tools_export_title"), tx("web_csv_m3u_xspf_jspf_and_more"),
+            (if (Features.v2) tx("web_any_playlist_of_a_connected_service") else tx("web_any_playlist_of_a_connected_service_2")), "export"))
         if (env.may(Permissions.API)) add(Tool("/tools/telegram", env.text("chat_label"), env.text("chat_line"), env.text("chat_about"), "chat"))
         add(Tool("/tools/rules", env.text("rules_label"), env.text("rules_line"), env.text("rules_about"), "rules"))
         add(Tool(SongFinderServer.PATH, env.text("finder_label"), env.text("finder_line"), env.text("finder_about"), "search"))
-        add(Tool("/tools/addlink", "Add a song from a link", "Paste any music link into one of your playlists",
-            "A song's link from any music app (a friend's Spotify link, a YouTube video) into one of your playlists on any service.", "link"))
-        add(Tool("/connectors/csv", "File playlists", "Upload a playlist file, or download saved ones",
-            "Upload a playlist file to sync it anywhere; download the ones Trackhop saved.", "file"))
+        add(Tool("/tools/addlink", tx("web_add_a_song_from_a_link"), tx("web_paste_any_music_link_into_one"),
+            tx("web_a_songs_link_from_any_music"), "link"))
+        add(Tool("/connectors/csv", tx("files_title"), tx("web_upload_a_playlist_file_or_download"),
+            tx("web_upload_a_playlist_file_to_sync"), "file"))
         add(Tool("/tools/songs", env.text("songs_text_title"), env.text("songs_text_row"), env.text("songs_text_intro"), "search"))
         if (NewPipeWeb.here) add(Tool(NewPipeWeb.PAGE, env.text("newpipe_title"), env.text("newpipe_row"), env.text("newpipe_intro"), "export"))
-        add(Tool("/tools/notfound", "Songs not found", "What syncs could not find, to download",
-            "The songs your syncs could not find, on every service, each once: download them (CSV, M3U, text, JSON, Lidarr) or save them as a File playlist to sync anywhere.", "notfound"))
-        add(Tool("/tools/wanted", "Missing on my server", "Playlist tracks your own server does not have",
-            "The tracks of your playlists that your Navidrome, Jellyfin, Emby, Plex, Lyrion or Mopidy server does not have, each once: by album, tick what you got, download the list (CSV, M3U, text, Lidarr), or send their albums to your own Lidarr (a preview, off until you connect it).", "server"))
-        if (env.store.data.jobs.any { it.oneOff }) add(Tool("/tools/transfers", "Recent transfers", "Playlists sent once, and the songs to review",
-            "The playlists sent once to a service (a setlist, a pasted list): what each did, and the songs to review.", "transfer"))
-        add(Tool("/tools/shared", "Shared playlists", "Join a playlist shared with friends",
-            "Join a playlist shared with friends from its invite link: songs added on either side reach the others.", "users"))
+        add(Tool("/tools/notfound", tx("web_songs_not_found"), tx("web_what_syncs_could_not_find_to"),
+            tx("web_the_songs_your_syncs_could_not"), "notfound"))
+        add(Tool("/tools/wanted", tx("web_lidarr_page_title"), tx("web_playlist_tracks_your_own_server"),
+            tx("web_the_tracks_of_your_playlists_that"), "server"))
+        if (env.store.data.jobs.any { it.oneOff }) add(Tool("/tools/transfers", tx("recent_transfers_title"), tx("web_playlists_sent_once_and_the_songs"),
+            tx("web_the_playlists_sent_once_to_a"), "transfer"))
+        add(Tool("/tools/shared", tx("shared_title"), tx("web_join_a_playlist_shared_with_friends"),
+            tx("web_join_a_playlist_shared_with_friends_2"), "users"))
     }
-    group("Discover").apply {
+    group(tx("tab_discover")).apply {
         addAll(v2DiscoverTools())
         plexTool()?.let(::add)
-        if (Features.v2) add(Tool("/tools/releases", "New releases", "New albums and singles of a playlist's artists",
-            "The new albums, EPs and singles of a playlist's artists (Deezer and MusicBrainz, no account): as a playlist on any service, now or every week.", "sparkle"))
-        add(Tool("/tools/roast", "Roast my playlist", "Your own AI teases one of your playlists",
-            "Your own AI teases one of your playlists: gently, spicy or savage.", "flame"))
-        add(Tool("/tools/ai", "Playlist generator", "A playlist from artists you like, or from your AI",
-            "From artists you like, with no key (MusicBrainz and ListenBrainz data); or describe a playlist and your own AI writes it (free tiers and local models work). Trackhop creates it on a service.", "wand"))
+        if (Features.v2) add(Tool("/tools/releases", tx("releases_label"), tx("web_new_albums_and_singles_of_a"),
+            tx("web_the_new_albums_eps_and_singles"), "sparkle"))
+        add(Tool("/tools/roast", tx("web_roast_my_playlist"), tx("web_your_own_ai_teases_one_of"),
+            tx("web_your_own_ai_teases_one_of_2"), "flame"))
+        add(Tool("/tools/ai", tx("ai_title"), tx("web_a_playlist_from_artists_you_like"),
+            tx("web_from_artists_you_like_with_no"), "wand"))
     }
-    group("Records & concerts").apply {
-        if (Features.v2) add(Tool("/tools/records", "Records and merch", "CDs, vinyl and merch of a playlist's artists",
-            "The CDs, vinyl and cassettes of a playlist's artists on Discogs, the merch in their own shops, their official sites and shops, and searches on shops: plain links.", "disc"))
-        add(Tool("/tools/myrecords", "My records", "Your Discogs collection and wantlist",
-            "Your Discogs collection, with what it is worth, and your wantlist, with the copies for sale; the collection's songs as a playlist.", "crate"))
-        if (Features.v2) add(Tool("/tools/concerts", "Concerts", "Upcoming concerts of a playlist's artists",
-            "The upcoming concerts of a playlist's artists in a country, from Ticketmaster and MusicBrainz, with links to the tickets.", "ticket"))
-        add(Tool("/tools/venues", "Venues", "Follow your clubs and halls, see what is on",
-            "Follow the clubs and halls you go to, and see their nights in the coming weeks and the concerts in your city.", "pin"))
-        add(Tool("/tools/diary", "Concert diary", "The concerts you went to, as playlists",
-            "The concerts you went to, from setlist.fm: what you heard each night, as a playlist.", "book"))
-        if (Features.v2) add(Tool("/tools/setlists", "Setlists", "Latest setlists of a playlist's artists",
-            "The latest setlists of a playlist's artists, from setlist.fm: pick a concert and make it a playlist on any service.", "setlist"))
+    group(tx("web_records_concerts")).apply {
+        if (Features.v2) add(Tool("/tools/records", tx("web_records_and_merch"), tx("discover_records_desc"),
+            tx("web_the_cds_vinyl_and_cassettes_of"), "disc"))
+        add(Tool("/tools/myrecords", tx("discover_myrecords_title"), tx("web_your_discogs_collection_and"),
+            tx("web_your_discogs_collection_with_what"), "crate"))
+        if (Features.v2) add(Tool("/tools/concerts", tx("alerts_chip_concerts"), tx("web_upcoming_concerts_of_a_playlists"),
+            tx("web_the_upcoming_concerts_of_a"), "ticket"))
+        add(Tool("/tools/venues", tx("venues_tab"), tx("web_follow_your_clubs_and_halls_see"),
+            tx("web_follow_the_clubs_and_halls_you"), "pin"))
+        add(Tool("/tools/diary", tx("web_concert_diary"), tx("web_the_concerts_you_went_to_as"),
+            tx("web_the_concerts_you_went_to_from"), "book"))
+        if (Features.v2) add(Tool("/tools/setlists", tx("discover_setlists_title"), tx("web_latest_setlists_of_a_playlists"),
+            tx("web_the_latest_setlists_of_a_playlists"), "setlist"))
     }
-    group("Stats").apply {
-        add(Tool("/tools/lifetime", "All-time stats", "Your whole listening history, added up",
-            "Your service's export of your listening history, added up: hours, songs, artists, year by year; sent to ListenBrainz if you like.", "calendar"))
-        add(Tool("/tools/stats", "Your numbers", "Tracks your syncs moved, time saved",
-            "What your syncs did: tracks moved, time saved, the busiest route, the most added artists.", "chart"))
+    group(tx("web_stats")).apply {
+        add(Tool("/tools/lifetime", tx("web_all_time_stats"), tx("web_your_whole_listening_history_added"),
+            tx("web_your_services_export_of_your"), "calendar"))
+        add(Tool("/tools/stats", tx("stats_hero_link"), tx("web_tracks_your_syncs_moved_time_saved"),
+            tx("web_what_your_syncs_did_tracks_moved"), "chart"))
         add(Tool("/tools/statistics", env.text("web_stats_title"), env.text("web_stats_tool_line"), env.text("web_stats_tool_about"), "chart"))
-        add(Tool("/tools/compat", "Compatibility", "Your playlist and a friend's, side by side",
-            "Your playlist and a friend's side by side: a score, the songs and artists in common, and what each would enjoy from the other.", "heart"))
-        add(Tool("/tools/overlap", "Two subscriptions", "Overlap and cost of two services",
-            "How much of your music on two services is on both, what they cost, and whether one would do.", "overlap"))
-        add(Tool("/tools/listened", "Mark as listened", "Scrobble what you played offline",
-            "An album, a playlist or a list you listened to away from your services, sent to Last.fm and ListenBrainz as listens.", "headphones"))
+        add(Tool("/tools/compat", tx("web_compatibility"), tx("web_your_playlist_and_a_friends_side"),
+            tx("web_your_playlist_and_a_friends_side_2"), "heart"))
+        add(Tool("/tools/overlap", tx("web_two_subscriptions"), tx("web_overlap_and_cost_of_two_services"),
+            tx("web_how_much_of_your_music_on"), "overlap"))
+        add(Tool("/tools/listened", tx("listened_title"), tx("web_scrobble_what_you_played_offline"),
+            tx("web_an_album_a_playlist_or_a"), "headphones"))
     }
-    group("Clean up").apply {
-        add(Tool("/tools/scan", "Library scan", "Songs in several playlists, liked songs in none",
-            "The songs that are in more than one of your playlists, and the liked songs in none: read only, each list can be saved as a File playlist.", "scan"))
-        add(Tool("/tools/twins", "Playlist twins", "Merge the copies of one playlist into one",
-            "The copies of one playlist on a service: keep one, add to it what the others have, delete the others (each saved in Files first).", "copy"))
-        add(Tool("/tools/dedupe", "Duplicates", "Remove the tracks a playlist has twice",
-            "The tracks a playlist has more than once, and the extra copies removed.", "dedupe"))
-        add(Tool("/tools/unplayable", "Unplayable tracks", "Replace the tracks a service no longer plays",
-            "The tracks a service still lists but no longer plays, replaced by a playable version.", "mute"))
-        add(Tool("/tools/mbtags", "MusicBrainz tags", "Your server's songs without MusicBrainz tags",
-            "The songs on your Navidrome, Jellyfin, Emby or Plex server without MusicBrainz tags: with them, a sync finds the exact recording.", "tag"))
-        add(Tool("/tools/vanished", "Vanished songs", "Songs that left your playlists, and when",
-            "The songs that left your playlists, from your backups' dated copies and what mirror syncs removed.", "vanished"))
+    group(tx("tools_section_clean")).apply {
+        add(Tool("/tools/scan", tx("web_library_scan"), tx("web_songs_in_several_playlists_liked"),
+            tx("web_the_songs_that_are_in_more"), "scan"))
+        add(Tool("/tools/twins", tx("web_playlist_twins"), tx("web_merge_the_copies_of_one_playlist"),
+            tx("web_the_copies_of_one_playlist_on"), "copy"))
+        add(Tool("/tools/dedupe", tx("web_duplicates"), tx("web_remove_the_tracks_a_playlist_has"),
+            tx("web_the_tracks_a_playlist_has_more"), "dedupe"))
+        add(Tool("/tools/unplayable", tx("tools_unplayable_title"), tx("web_replace_the_tracks_a_service_no"),
+            tx("web_the_tracks_a_service_still_lists_2"), "mute"))
+        add(Tool("/tools/mbtags", tx("tools_mbtags_title"), tx("web_your_servers_songs_without"),
+            tx("web_the_songs_on_your_navidrome"), "tag"))
+        add(Tool("/tools/vanished", tx("discover_vanished_title"), tx("web_songs_that_left_your_playlists_and"),
+            tx("web_the_songs_that_left_your_playlists"), "vanished"))
         addAll(v2MatchesTools())
         addAll(v2CleanUpTools())
-        if (edition == Html.Edition.SERVER && env.may(Permissions.ADMIN)) add(Tool("/tools/lyrics", "Lyrics", "Lyrics saved next to your server's music files",
-            "Lyrics for the music files of your server, saved next to them, where Navidrome, Jellyfin and Plex show them.", "mic"))
+        if (edition == Html.Edition.SERVER && env.may(Permissions.ADMIN)) add(Tool("/tools/lyrics", tx("web_task_lyrics"), tx("web_lyrics_saved_next_to_your_servers"),
+            tx("web_lyrics_for_the_music_files_of"), "mic"))
     }
-    group("Backup & automation").apply {
-        add(Tool("/tools/backup", "Backup & restore", "Set-up and playlists in a file",
-            "Your set-up (syncs, settings, chosen matches) in one file to keep or move between the app, Docker and Desktop; your playlists as dated files, now or on a schedule, copied to a folder.", "shield"))
+    group(tx("web_backup_automation")).apply {
+        add(Tool("/tools/backup", tx("backup_title"), tx("web_set_up_and_playlists_in_a"),
+            tx("web_your_set_up_syncs_settings_chosen"), "shield"))
         add(Tool("/tools/timemachine", env.text("time_machine_title"), env.text("time_machine_line"), env.text("time_machine_about"), "timemachine"))
         add(Tool(PlaylistNews.PATH, env.text("notices_title"), env.text("notices_row"), env.text("notices_none"), "bell"))
-        add(Tool("/tools/api", "API and webhook", "Start syncs from scripts; hear when runs end",
-            "Let Home Assistant, n8n or a script start syncs and read how they went; be told when a run ends.", "code"))
-        add(Tool("/tools/devicelogs", "Device logs", "Logs your Trackhop app sent to this server",
-            "The logs your Trackhop app sent to this server (Log › Send to my server), per phone, kept for a few days: read, download or delete them.", "phone"))
+        add(Tool("/tools/api", tx("web_api_and_webhook"), tx("web_start_syncs_from_scripts_hear_when"),
+            tx("web_let_home_assistant_n8n_or_a"), "code"))
+        add(Tool("/tools/devicelogs", tx("web_device_logs"), tx("web_logs_your_trackhop_app_sent_to"),
+            tx("web_the_logs_your_trackhop_app_sent"), "phone"))
     }
     return groups
 }
@@ -191,7 +191,7 @@ private fun Web.toolGroups(): LinkedHashMap<String, MutableList<Tool>> {
 internal fun Web.discoverPage(r: Web.Req) {
     val all = toolGroups().values.flatten()
     val here = PhoneLook.DISCOVER.mapNotNull { href -> all.firstOrNull { it.href == href } }
-    send(r.ex, 200, page("Discover", notice(r) + """<p class="muted">Play with your music and share it.</p>""" + PhoneLook.discover(here) { env.text(it) }, wide = true))
+    send(r.ex, 200, page(tx("tab_discover"), notice(r) + """<p class="muted">${th("web_play_with_your_music_and_share")}</p>""" + PhoneLook.discover(here) { env.text(it) }, wide = true))
 }
 
 private fun tile(t: Tool) =
@@ -202,18 +202,18 @@ private fun tiles(list: List<Tool>) = list.joinToString("", """<ul class="tools"
 private fun slug(name: String) = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
 
 internal fun toolsPage(pinned: List<Tool>, groups: Map<String, List<Tool>>): String = buildString {
-    append("""<div class="tools-find" hidden>${ToolIcons.svg("search", "ti-q")}<label for="tool-q" class="sr">Find a tool</label>""")
-    append("""<input type="search" id="tool-q" placeholder="Find a tool" autocomplete="off" aria-controls="tool-list"></div>""")
+    append("""<div class="tools-find" hidden>${ToolIcons.svg("search", "ti-q")}<label for="tool-q" class="sr">${th("web_find_a_tool")}</label>""")
+    append("""<input type="search" id="tool-q" placeholder="${th("web_find_a_tool")}" autocomplete="off" aria-controls="tool-list"></div>""")
     append("""<div id="tool-list">""")
-    if (pinned.isNotEmpty()) append("""<section class="tools-pin" aria-labelledby="tg-pinned"><h2 id="tg-pinned">Most used</h2>${tiles(pinned)}</section>""")
+    if (pinned.isNotEmpty()) append("""<section class="tools-pin" aria-labelledby="tg-pinned"><h2 id="tg-pinned">${th("web_most_used")}</h2>${tiles(pinned)}</section>""")
     for ((name, list) in groups) {
         val id = slug(name)
         // A heading with a button in it (not a summary): the button says whether its group is open
         // (aria-expanded). Without scripts every group stays open and the buttons do nothing.
         append("""<section class="tgroup" data-g="$id" aria-labelledby="tg-$id"><h2 id="tg-$id"><button type="button" class="tg-btn" aria-expanded="true" aria-controls="tgl-$id">""")
-        append("""${h(name)} <span class="count">${list.size}<span class="sr"> tools</span></span></button></h2><div class="tg-list" id="tgl-$id">${tiles(list)}</div></section>""")
+        append("""${h(name)} <span class="count">${list.size}<span class="sr"> ${th("web_tools")}</span></span></button></h2><div class="tg-list" id="tgl-$id">${tiles(list)}</div></section>""")
     }
-    append("""<p class="muted" id="tool-none" role="status" hidden>No tool matches.</p></div>""")
+    append("""<p class="muted" id="tool-none" role="status" hidden>${th("web_no_tool_matches")}</p></div>""")
     append(TOOLS_SCRIPT)
 }
 

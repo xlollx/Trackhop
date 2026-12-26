@@ -16,6 +16,15 @@ class FieldNamesTest {
         )
     }
 
+    /** "Add a playlist file", what it takes, then the field: without this a screen reader said only "choose a file". */
+    @Test fun anExplanationMayStandBetween() {
+        assertEquals("""<label for="field-1">A file</label><p class="muted">CSV or <b>M3U</b>.</p>
+<p>As big as it is.</p><input id="field-1" type="file" name="file">""", Html.named("""<label>A file</label><p class="muted">CSV or <b>M3U</b>.</p>
+<p>As big as it is.</p><input type="file" name="file">"""))
+        for (html in listOf("""<label>Days</label><p><label class="day"><input type="checkbox"></label></p><input name="q">""", """<label>One</label><p>Which</p><input type="radio" name="a">""", "<label>A</label><p>cut"))
+            assertEquals(html, Html.named(html))
+    }
+
     @Test fun aFieldKeepsItsOwnId() =
         assertEquals("""<label for="find">Find</label><input name="q" id="find">""", Html.named("""<label>Find</label><input name="q" id="find">"""))
 

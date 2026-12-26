@@ -8,7 +8,6 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.LibraryTools
-import kotlinx.coroutines.runBlocking
 
 /**
  * Tools › AI playlist, as the app's: the user's own AI writes a playlist from a description, and
@@ -32,32 +31,32 @@ internal fun Web.aiTool(r: Web.Req) {
                 AiClient.save(env, c)
                 val problem = if (c.model.isBlank()) null else runCatching { runBlocking { AiClient.check(c) } }.getOrElse { it.message }
                 // A key goes to its own service only: with another one chosen it is gone, and that is said.
-                val gone = config?.takeIf { it.vendor != vendor && it.apiKey.isNotBlank() && key.isEmpty() }?.let { " The key saved for ${it.vendor.label} was not kept: it is only for that service." }.orEmpty() +
-                    if (moved && config?.apiKey?.isNotBlank() == true && key.isEmpty()) " The address changed, so the saved key was not kept: enter it again if it needs one." else ""
+                val gone = config?.takeIf { it.vendor != vendor && it.apiKey.isNotBlank() && key.isEmpty() }?.let { " ${tx("web_the_key_saved_for_was_not", it.vendor.label)}" }.orEmpty() +
+                    if (moved && config?.apiKey?.isNotBlank() == true && key.isEmpty()) " ${tx("web_the_address_changed_so_the_saved_2")}" else ""
                 return redirect(r.ex, "/tools/ai?" + if (problem != null) "err=${q(problem + gone)}" else "ok=${q("Saved.$gone")}")
             }
-            "forget" -> { AiClient.clear(env); return redirect(r.ex, "/tools/ai?ok=${q("Forgotten.")}") }
+            "forget" -> { AiClient.clear(env); return redirect(r.ex, "/tools/ai?ok=${q(tx("web_forgotten"))}") }
             "mix" -> return mixGenerate(r)
             "extend" -> return aiExtendPost(r)
             "generate" -> {
-                val c = config?.takeIf { it.complete } ?: return redirect(r.ex, "/tools/ai?err=${q("Set up your AI first.")}")
-                val description = r.form["description"].orEmpty().trim().ifEmpty { return redirect(r.ex, "/tools/ai?err=${q("Describe the playlist.")}") }
+                val c = config?.takeIf { it.complete } ?: return redirect(r.ex, "/tools/ai?err=${q(tx("web_set_up_your_ai_first"))}")
+                val description = r.form["description"].orEmpty().trim().ifEmpty { return redirect(r.ex, "/tools/ai?err=${q(tx("web_describe_the_playlist"))}") }
                 val count = r.form["count"]?.toIntOrNull()?.coerceIn(5, 200) ?: 30
                 val name = r.form["name"].orEmpty().trim().ifEmpty { description.take(60) }
                 val target = Providers.byId(r.form["target"].orEmpty())?.takeIf { it in aiTargets() }
-                    ?: return redirect(r.ex, "/tools/ai?err=${q("Pick where to create it.")}")
+                    ?: return redirect(r.ex, "/tools/ai?err=${q(tx("web_pick_where_to_create_it"))}")
                 val prompt = AiClient.Prompt(description, count, emptyList(), "")
-                val task = Tasks.start("AI playlist", "/tools/ai", { env.log("ai", it) }, env.owner, env.marks) { t ->
-                    t.progress = "Asking ${c.vendor.label} (${c.model})…"
+                val task = Tasks.start(tx("web_ai_playlist"), "/tools/ai", { env.log("ai", it) }, env.owner, env.marks) { t ->
+                    t.progress = tx("web_asking_2", c.vendor.label, c.model)
                     val tracks = if (target is LocalFilesProvider) AiMatch.fresh(AiClient.generateAll(c, prompt), emptyList())
-                    else AiMatch.available(env, c, target, prompt, emptyList()) { found, want -> t.progress = "Found on ${target.label(env)}: $found of $want" }.found
+                    else AiMatch.available(env, c, target, prompt, emptyList()) { found, want -> t.progress = tx("web_found_on_of", target.label(env), found, want) }.found
                     if (tracks.isEmpty()) error("The AI gave nothing ${target.label(env)} has: try another description.")
-                    t.progress = "Creating “$name”…"
-                    val made = LibraryTools.createWith(env, target, name, description, tracks) { p -> t.progress = "Adding ${p.done}/${p.total}" }
+                    t.progress = tx("web_creating", name)
+                    val made = LibraryTools.createWith(env, target, name, description, tracks) { p -> t.progress = tx("web_adding_2", p.done, p.total) }
                     env.log("ai", "${target.label(env)}: ${made.playlist.name}, ${made.added} tracks")
                     buildString {
-                        append("""<div class="card ok"><b>${h(made.playlist.name)}</b> on ${h(target.label(env))}: ${made.added} tracks.</div>""")
-                        if (made.failed.isNotEmpty()) append("""<div class="card err">Not added: ${h(made.failed.take(20).joinToString(", "))}</div>""")
+                        append("""<div class="card ok">${th("web_on_tracks", h(made.playlist.name), h(target.label(env)), made.added)}</div>""")
+                        if (made.failed.isNotEmpty()) append("""<div class="card err">${th("live_add_failed", h(made.failed.take(20).joinToString(", ")))}</div>""")
                         append("<div class=\"card\"><ol>")
                         tracks.take(200).forEach { t ->
                 append("<li>${h(t.artistLine)} — ${h(t.title)}")
@@ -65,7 +64,7 @@ internal fun Web.aiTool(r: Web.Req) {
                 append("</li>")
             }
                         append("</ol></div>")
-                        if (target is LocalFilesProvider) append("""<p><a href="/connectors/csv">Download it, or sync it to a service</a></p>""")
+                        if (target is LocalFilesProvider) append("""<p><a href="/connectors/csv">${th("web_download_it_or_sync_it_to")}</a></p>""")
                     }
                 }
                 return redirect(r.ex, "/tools/task/${q(task.id)}")
@@ -79,29 +78,29 @@ internal fun Web.aiTool(r: Web.Req) {
         val targets = aiTargets().joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
         body.append(
             """<form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="generate">
-<label>Describe the playlist</label><textarea name="description" rows="3" required placeholder="Rainy Sunday morning, acoustic, nothing too sad"></textarea>
-<label>How many tracks</label><input type="text" name="count" value="30" inputmode="numeric">
-<label>Name (optional)</label><input type="text" name="name">
-<label>Create it on</label><select name="target">$targets</select>
-<p class="muted">Only your description goes to ${h(config.vendor.label)} (${h(config.host)}). Its answer is searched on the service like any sync, so a track it made up is simply not found.</p>
-<p><button>Write the playlist</button></p></form>""",
+<label>${th("web_describe_the_playlist_2")}</label><textarea name="description" rows="3" required placeholder="${th("web_rainy_sunday_morning_acoustic")}"></textarea>
+<label>${th("web_how_many_tracks")}</label><input type="text" name="count" value="30" inputmode="numeric">
+<label>${th("sched_name")}</label><input type="text" name="name">
+<label>${th("web_create_it_on")}</label><select name="target">$targets</select>
+<p class="muted">${th("web_only_your_description_goes_to_its", h(config.vendor.label), h(config.host))}</p>
+<p><button>${th("web_write_the_playlist")}</button></p></form>""",
         )
     }
     body.append(aiExtendCard(r, config))
     val vendors = AiClient.Vendor.entries.joinToString("") { v ->
-        """<option value="${v.name}"${if (v == (config?.vendor ?: AiClient.Vendor.OPENROUTER)) " selected" else ""}>${h(v.label)}${if (v.freeTier) " (free tier)" else ""}</option>"""
+        """<option value="${v.name}"${if (v == (config?.vendor ?: AiClient.Vendor.OPENROUTER)) " selected" else ""}>${h(v.label)}${if (v.freeTier) " ${th("web_free_tier")}" else ""}</option>"""
     }
     body.append(
-        """<h2>Your AI</h2><form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="settings">
-<p class="muted">Trackhop has no AI of its own: use yours. Free ways: an <a href="https://openrouter.ai/keys">OpenRouter</a> key with a <code>:free</code> model, a <a href="https://console.groq.com/keys">Groq</a> key, a <a href="https://aistudio.google.com/apikey">Gemini</a> key; or a model on your own machine (Ollama, LM Studio): choose <i>OpenAI-compatible</i> and its address, no key needed. <a href="https://trackhop.org/guide/docker#ai-playlists">More</a></p>
-<label>Service</label><select name="vendor">$vendors</select>
-<label>Key${if (config?.apiKey?.isNotBlank() == true) " (saved: leave empty to keep it)" else ""}</label><input type="password" name="key" autocomplete="off">
-<label>Model</label><input type="text" name="model" value="${h(config?.model)}" placeholder="for example meta-llama/llama-3.3-70b-instruct:free, llama-3.3-70b-versatile, gemini-2.0-flash, llama3.2">
-<label>Address (only for OpenAI-compatible)</label><input type="text" name="base" value="${h(config?.baseUrl)}" placeholder="http://ollama:11434/v1">
-<p><button class="secondary">Save and test</button></p></form>""",
+        """<h2>${th("ai_setup_title")}</h2><form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="settings">
+<p class="muted">${th("web_trackhop_has_no_ai_of_its", """<a href="https://openrouter.ai/keys">""", """<a href="https://console.groq.com/keys">""", """<a href="https://aistudio.google.com/apikey">""", """<a href="https://trackhop.org/guide/docker#ai-playlists">""")}</p>
+<label>${th("editor_provider")}</label><select name="vendor">$vendors</select>
+<label>${th("web_key")}${if (config?.apiKey?.isNotBlank() == true) " ${th("web_saved_leave_empty_to_keep_it_2")}" else ""}</label><input type="password" name="key" autocomplete="off">
+<label>${th("ai_model")}</label><input type="text" name="model" value="${h(config?.model)}" placeholder="${th("web_for_example", "meta-llama/llama-3.3-70b-instruct:free, llama-3.3-70b-versatile, gemini-2.0-flash, llama3.2")}">
+<label>${th("web_address_only_for_openai_compatible")}</label><input type="text" name="base" value="${h(config?.baseUrl)}" placeholder="http://ollama:11434/v1">
+<p><button class="secondary">${th("web_save_and_test")}</button></p></form>""",
     )
-    if (config != null) body.append("<p>" + Html.postButton("/tools/ai", "Forget my AI settings", "danger", fields = mapOf("action" to "forget")) + "</p>")
-    send(r.ex, 200, page("AI playlist", body.toString()))
+    if (config != null) body.append("<p>" + Html.postButton("/tools/ai", tx("web_forget_my_ai_settings"), "danger", fields = mapOf("action" to "forget")) + "</p>")
+    send(r.ex, 200, page(tx("web_ai_playlist"), body.toString()))
 }
 
 /** Playlists the keyless generator can start from: any service that lists playlists, File included. */
@@ -127,14 +126,14 @@ private fun Web.mixForm(r: Web.Req, body: StringBuilder) {
 <label>${h(env.text("lb_seed_from_playlist"))}: ${h(from.label(env))}</label><select name="playlist" data-find required>$opts</select>
 <p class="muted">${h(env.text("lb_playlist_hint"))} <a href="/tools/ai">${h(env.text("lb_seed_from_artists"))}</a></p>""")
     } else {
-        body.append("""<label>${h(env.text("lb_seed_artists"))}</label><textarea name="artists" rows="2" required placeholder="Radiohead, Björk, Massive Attack"></textarea>
+        body.append("""<label>${h(env.text("lb_seed_artists"))}</label><textarea name="artists" rows="2" required placeholder="${th("web_radiohead_bj_rk_massive_attack")}"></textarea>
 <p class="muted">${h(env.text("lb_seed_artists_hint"))}</p>""")
     }
     body.append("""<label>${h(env.text("lb_length"))}</label><select name="count">$lengths</select>
 <label>${h(env.text("lb_leaning"))}</label><select name="leaning">$leanings</select>
 <p class="muted">${h(env.text("lb_leaning_hint"))}</p>
-<label>Name (optional)</label><input type="text" name="name">
-<label>Create it on</label><select name="target">$targets</select>
+<label>${th("sched_name")}</label><input type="text" name="name">
+<label>${th("web_create_it_on")}</label><select name="target">$targets</select>
 <p><button>${h(env.text("ai_generate"))}</button></p></form>""")
     if (from == null && sources.isNotEmpty()) {
         val opts = sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
@@ -152,7 +151,7 @@ private fun Web.mixGenerate(r: Web.Req): Unit {
     val typed = ArtistMix.parseSeeds(r.form["artists"].orEmpty())
     if (playlistId.isEmpty() && typed.isEmpty()) return redirect(r.ex, "/tools/ai?err=${q(env.text("lb_seed_needed"))}")
     val target = Providers.byId(r.form["target"].orEmpty())?.takeIf { it in aiTargets() }
-        ?: return redirect(r.ex, "/tools/ai?err=${q("Pick where to create it.")}")
+        ?: return redirect(r.ex, "/tools/ai?err=${q(tx("web_pick_where_to_create_it"))}")
     val typedName = r.form["name"].orEmpty().trim()
     val task = Tasks.start(env.text("ai_title"), "/tools/ai", { env.log("mix", it) }, env.owner, env.marks) { t ->
         // Only a playlist the service lists: an id is never taken as typed.
@@ -172,19 +171,19 @@ private fun Web.mixGenerate(r: Web.Req): Unit {
         val label = mix.seeds.take(2).joinToString(", ") { it.name }
         val name = typedName.ifEmpty { env.text("lb_default_name", label) }
         val tracks = if (target is LocalFilesProvider) mix.tracks.take(count)
-        else ArtistMixSource.onService(env, target, mix.tracks, count, exclude) { found, want -> t.progress = "Found on ${target.label(env)}: $found of $want" }.found
+        else ArtistMixSource.onService(env, target, mix.tracks, count, exclude) { found, want -> t.progress = tx("web_found_on_of", target.label(env), found, want) }.found
         if (tracks.isEmpty()) error(env.text("lb_nothing"))
-        t.progress = "Creating “$name”…"
-        val made = LibraryTools.createWith(env, target, name, env.text("lb_default_name", mix.seeds.joinToString(", ") { it.name }), tracks) { p -> t.progress = "Adding ${p.done}/${p.total}" }
+        t.progress = tx("web_creating", name)
+        val made = LibraryTools.createWith(env, target, name, env.text("lb_default_name", mix.seeds.joinToString(", ") { it.name }), tracks) { p -> t.progress = tx("web_adding_2", p.done, p.total) }
         env.log("mix", "${target.label(env)}: ${made.playlist.name}, ${made.added} tracks")
         buildString {
-            append("""<div class="card ok"><b>${h(made.playlist.name)}</b> on ${h(target.label(env))}: ${made.added} tracks.</div>""")
+            append("""<div class="card ok">${th("web_on_tracks", h(made.playlist.name), h(target.label(env)), made.added)}</div>""")
             if (mix.unknown.isNotEmpty()) append("""<div class="card">${h(env.text("lb_unknown_some", mix.unknown.joinToString(", ")))}</div>""")
-            if (made.failed.isNotEmpty()) append("""<div class="card err">Not added: ${h(made.failed.take(20).joinToString(", "))}</div>""")
+            if (made.failed.isNotEmpty()) append("""<div class="card err">${th("live_add_failed", h(made.failed.take(20).joinToString(", ")))}</div>""")
             append("<div class=\"card\"><ol>")
             tracks.take(200).forEach { append("<li>${h(it.artistLine)} — ${h(it.title)}</li>") }
             append("</ol></div>")
-            if (target is LocalFilesProvider) append("""<p><a href="/connectors/csv">Download it, or sync it to a service</a></p>""")
+            if (target is LocalFilesProvider) append("""<p><a href="/connectors/csv">${th("web_download_it_or_sync_it_to")}</a></p>""")
         }
     }
     redirect(r.ex, "/tools/task/${q(task.id)}")

@@ -1,6 +1,10 @@
 package com.xlollx.songport.server
 
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Date
 
 /** Small pieces of HTML for the server's pages: no template engine, no script beyond what a page needs. */
@@ -14,7 +18,14 @@ object Html {
      */
     fun js(s: String): String = s.replace("\\", "\\\\").replace("'", "\\'").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "").replace("<", "\\x3c")
 
-    fun date(epoch: Long): String = if (epoch <= 0) "never" else SimpleDateFormat("yyyy-MM-dd HH:mm").format(Date(epoch))
+    /** A moment as the page's language writes it; in English, and outside a page, "2026-12-25 09:30". */
+    fun date(epoch: Long): String = when {
+        epoch <= 0 -> tx("web_never")
+        Language.tag == "en" -> SimpleDateFormat("yyyy-MM-dd HH:mm").format(Date(epoch))
+        else -> Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault()).let {
+            it.toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Language.locale)) + " " + it.format(DateTimeFormatter.ofPattern("HH:mm"))
+        }
+    }
 
     /** A button that posts to [action]: every change goes through POST, never a link. */
     fun postButton(action: String, label: String, style: String = "", fields: Map<String, String> = emptyMap(), confirm: String? = null): String =
@@ -44,7 +55,7 @@ object Html {
      */
     private const val DESKTOP_LINKS = """<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.host===location.host)return;e.preventDefault();location.href='trackhop-external:'+a.href})</script>"""
 
-    private val NAV = listOf("/" to "Syncs", "/playlists" to "Playlists", "/connectors" to "Services", "/tools" to "Tools", "/log" to "Log", "/notifications" to "Notifications", "/settings" to "Settings")
+    private val NAV get() = listOf("/" to th("tab_syncs"), "/playlists" to th("test_playlists"), "/connectors" to th("discover_wrapped_services"), "/tools" to th("tab_tools"), "/log" to th("tab_log"), "/notifications" to th("bell_title"), "/settings" to th("tab_settings"))
 
     /**
      * A service's mark as the app draws it: its glyph (ServiceMarks) white on a circle in its brand
@@ -127,7 +138,7 @@ object Html {
     /** The header's links: the pages, then (several people) the users' page for the admin and one's own account. */
     private fun nav(path: String, account: Account?): String {
         val links = NAV + listOfNotNull(
-            ("/users" to "Users").takeIf { account?.admin == true },
+            ("/users" to th("web_users")).takeIf { account?.admin == true },
             account?.let { "/account" to "👤 ${h(it.name)}" },
         )
         return links.joinToString("") { (href, label) ->
@@ -154,7 +165,7 @@ object Html {
         /** On a phone, the round buttons beside the title ([PhoneLook.homeButtons]), or "". */
         buttons: String = "",
     ): String = """<!doctype html>
-<html lang="en"${if (theme == "light" || theme == "dark") " data-theme=\"$theme\"" else ""}$look><head><meta charset="utf-8">
+<html lang="${Language.tag}"${if (theme == "light" || theme == "dark") " data-theme=\"$theme\"" else ""}$look><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090A">
 ${refreshSeconds?.let { """<noscript><meta http-equiv="refresh" content="$it"></noscript>""" } ?: ""}
@@ -164,15 +175,15 @@ ${if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
 </head><body class="${PhoneLook.bodyClass(path, showNav)}">
 <header class="top"><a class="brand" href="/"><span class="tile">$MARK</span><span class="wmw" role="img" aria-label="Trackhop">$WORDMARK</span>${if (edition.stage.isNotEmpty()) """ <span class="${edition.stage}">${edition.stage}</span>""" else ""}</a>
 ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</header>
-$banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edition.stage == "beta") "<strong>Beta.</strong> ${h(edition.product)} works for everyday use but is still young: things can change between releases." else "<strong>Alpha.</strong> ${h(edition.product)} is an early test version: things can break or change between releases."} Keep a copy of the data folder and <a href="https://trackhop.org/guide/reporting-a-problem">report what goes wrong</a>.</p>"""}
+$banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edition.stage == "beta") th("web_beta_note", h(edition.product)) else th("web_alpha_note", h(edition.product))} ${th("web_keep_a_copy_and_report", """<a href="https://trackhop.org/guide/reporting-a-problem">""")}</p>"""}
 <main${if (wide) " class=\"wide\"" else ""}>
-<div class="head">${if (showNav) PhoneLook.backTo(path)?.let { """<a class="back ph" href="${h(it)}">‹ Back</a>""" } ?: "" else ""}
-${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ Back</a>""" } ?: ""}
+<div class="head">${if (showNav) PhoneLook.backTo(path)?.let { """<a class="back ph" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: "" else ""}
+${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: ""}
 <h1>${heading ?: h(title)}</h1>${if (buttons.isEmpty()) "" else """<div class="acts ph">$buttons</div>"""}</div>
 ${if (showNav) PhoneLook.rows(path, account) else ""}${PhoneLook.switches(named(body))}
 </main>
 <footer>${supportMenu()}<br>
-${h(edition.product)} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">Guide</a> · <a href="$GUIDES">Search the guides</a> · <a href="https://github.com/xlollx/Trackhop" title="Free software under the AGPL-3.0: this is its source code">Source code</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP) " · " + postButton("/quit", "Quit Trackhop", "link", confirm = "Stop Trackhop? Scheduled syncs run only while it is running.") else ""}</footer>
+${h(edition.product)} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">${th("web_guide")}</a> · <a href="$GUIDES">${th("howto_search")}</a> · <a href="https://github.com/xlollx/Trackhop" title="${th("web_free_software_under_the_agpl_3")}">${th("web_source_code")}</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP) " · " + postButton("/quit", tx("web_quit_trackhop"), "link", confirm = tx("web_stop_trackhop_scheduled_syncs_run")) else ""}</footer>
 ${if (showNav) PhoneLook.tabs(path) + PhoneLook.SCRIPT else ""}
 ${linkWatch(refreshSeconds)}${MenuFind.of(body)}
 </body></html>"""
@@ -192,6 +203,15 @@ ${linkWatch(refreshSeconds)}${MenuFind.of(body)}
             if (end < 0) break
             var tag = end + NAME_END.length
             while (tag < body.length && body[tag].isWhitespace()) tag++
+            // An explanation may stand between the name and its field ("Add a playlist file", what it takes, the field).
+            var after = tag
+            while (EXPLAINED.any { body.startsWith(it, after) }) {
+                val over = body.indexOf("</p>", after).takeIf { it > 0 } ?: break
+                if (body.substring(after, over).let { part -> OTHERS.any { it in part } }) break
+                after = over + 4
+                while (after < body.length && body[after].isWhitespace()) after++
+            }
+            if (after != tag && !CHOICE.containsMatchIn(body.substring(after, body.indexOf('>', after).takeIf { it > 0 } ?: body.length))) tag = after
             val field = FIELDS.firstOrNull { body.startsWith(it, tag) }
             if (field != null) {
                 val id = Regex("""\sid="([^"]+)"""").find(body.substring(tag, body.indexOf('>', tag).takeIf { it > 0 } ?: body.length))?.groupValues?.get(1)
@@ -207,6 +227,10 @@ ${linkWatch(refreshSeconds)}${MenuFind.of(body)}
     private const val NAME = "<label>"
     private const val NAME_END = "</label>"
     private val FIELDS = listOf("<input ", "<select ", "<textarea ")
+    private val EXPLAINED = listOf("<p>", "<p ")
+    /** What makes a paragraph more than an explanation. */
+    private val OTHERS = FIELDS + listOf("<label", "<button", "<form")
+    private val CHOICE = Regex("""type="(?:hidden|radio|checkbox|submit|button)"""")
 
     /**
      * The page keeps an eye on the server it came from: when the browser can no longer reach it (the
@@ -215,7 +239,7 @@ ${linkWatch(refreshSeconds)}${MenuFind.of(body)}
      * sync runs ([refreshSeconds]) asks the server first, so it never lands on the browser's error
      * page; without scripts the plain refresh in the head does it as before.
      */
-    internal fun linkWatch(refreshSeconds: Int?): String = """<div id="link-note" class="link-note" role="status" aria-live="polite" hidden>Can't reach Trackhop right now · trying again…</div>
+    internal fun linkWatch(refreshSeconds: Int?): String = """<div id="link-note" class="link-note" role="status" aria-live="polite" hidden>${th("web_cant_reach_trackhop_right_now")} · ${th("web_trying_again")}</div>
 <script>(function(){var n=document.getElementById('link-note'),down=false,refresh=${refreshSeconds ?: 0};
 function show(d){down=d;n.hidden=!d}
 function ping(then){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},8000);
@@ -230,10 +254,10 @@ setTimeout(watch,30000)})()</script>"""
      * "Support Trackhop" at the top and in the footer: Ko-fi or GitHub Sponsors in a small menu
      * (no script). Optional and unlocks nothing.
      */
-    internal fun supportMenu(label: String = "☕ Support") = """<details class="support"><summary>$label</summary><div class="pop">""" +
-        """<p>Optional: nothing is unlocked, everything stays free. Thank you!</p>""" +
-        """<a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"><span class="i">☕</span><span><b>Ko-fi</b><small>One-off · card or PayPal · no account needed</small></span></a>""" +
-        """<a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"><span class="i">♥</span><span><b>GitHub Sponsors</b><small>Monthly or one-off · with a GitHub account</small></span></a>""" +
+    internal fun supportMenu(label: String = "☕ ${th("web_support")}") = """<details class="support"><summary>$label</summary><div class="pop">""" +
+        """<p>${th("web_optional_nothing_is_unlocked")}</p>""" +
+        """<a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"><span class="i">☕</span><span><b>Ko-fi</b><small>${th("web_one_off")} · ${th("web_card_or_paypal")} · ${th("web_no_account_needed")}</small></span></a>""" +
+        """<a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"><span class="i">♥</span><span><b>GitHub Sponsors</b><small>${th("web_monthly_or_one_off")} · ${th("web_with_a_github_account")}</small></span></a>""" +
         """</div></details>"""
 
     /**

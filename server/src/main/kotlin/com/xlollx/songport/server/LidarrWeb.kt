@@ -7,7 +7,6 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.server.Texts.plural
 import com.xlollx.songport.server.Texts.t
 import com.xlollx.songport.sync.Wanted
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -290,25 +289,25 @@ internal fun Web.lidarrCard(sync: String): String {
     if (!env.may(Permissions.API)) return ""
     val c = LidarrSettings.read(env)
     return buildString {
-        append("""<div class="card" id="lidarr"><h3>${t("web_lidarr_title")} <span class="badge">${t("web_lidarr_badge")}</span></h3>""")
-        append("""<p>${t("web_lidarr_new", """<a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener noreferrer">${t("web_lidarr_report")}</a>""")}</p>""")
-        append("""<p class="muted">${t("web_lidarr_intro")}</p>""")
+        append("""<div class="card" id="lidarr"><h3>${th("web_lidarr_title")} <span class="badge">${th("web_lidarr_badge")}</span></h3>""")
+        append("""<p>${th("web_lidarr_new", """<a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener noreferrer">${th("web_lidarr_report")}</a>""")}</p>""")
+        append("""<p class="muted">${th("web_lidarr_intro")}</p>""")
         append("""<form method="post" action="/tools/wanted">""")
-        append("""<label>${t("web_lidarr_address")}</label><input type="text" name="url" value="${h(c.url)}" placeholder="http://lidarr:8686" autocomplete="off">""")
-        append("""<label>${t("web_lidarr_key")}</label><input type="password" name="key" autocomplete="new-password" placeholder="${t(if (c.apiKey.isNotEmpty()) "web_lidarr_key_saved" else "web_lidarr_key_hint")}">""")
-        if (c.apiKey.isNotEmpty()) append("""<label class="check inline"><input type="checkbox" name="clearkey"> ${t("web_lidarr_key_remove")}</label>""")
-        append("""<p class="muted">${t("web_lidarr_key_note")}</p>""")
-        append("""<label>${t("web_lidarr_quality")} <span class="muted">${t("web_lidarr_profile_hint")}</span></label><input type="text" name="quality" value="${h(c.qualityProfile)}">""")
-        append("""<label>${t("web_lidarr_metadata")} <span class="muted">${t("web_lidarr_profile_hint")}</span></label><input type="text" name="metadata" value="${h(c.metadataProfile)}">""")
-        append("""<p class="muted">${t("web_lidarr_metadata_note")}</p>""")
-        append("""<label>${t("web_lidarr_root")} <span class="muted">${t("web_lidarr_root_hint")}</span></label><input type="text" name="root" value="${h(c.rootFolder)}">""")
-        append("""<label class="check"><input type="checkbox" name="auto"${if (c.auto) " checked" else ""}> <span>${t("web_lidarr_auto")}<br><span class="muted">${t("web_lidarr_auto_hint")}</span></span></label>""")
-        append("""<p><button name="action" value="lidarr-save">${t("web_lidarr_save")}</button> <button class="secondary" name="action" value="lidarr-test">${t("web_lidarr_save_test")}</button></p></form>""")
+        append("""<label>${th("web_lidarr_address")}</label><input type="text" name="url" value="${h(c.url)}" placeholder="http://lidarr:8686" autocomplete="off">""")
+        append("""<label>${th("web_lidarr_key")}</label><input type="password" name="key" autocomplete="new-password" placeholder="${th(if (c.apiKey.isNotEmpty()) "web_lidarr_key_saved" else "web_lidarr_key_hint")}">""")
+        if (c.apiKey.isNotEmpty()) append("""<label class="check inline"><input type="checkbox" name="clearkey"> ${th("web_lidarr_key_remove")}</label>""")
+        append("""<p class="muted">${th("web_lidarr_key_note")}</p>""")
+        append("""<label>${th("web_lidarr_quality")} <span class="muted">${th("web_lidarr_profile_hint")}</span></label><input type="text" name="quality" value="${h(c.qualityProfile)}">""")
+        append("""<label>${th("web_lidarr_metadata")} <span class="muted">${th("web_lidarr_profile_hint")}</span></label><input type="text" name="metadata" value="${h(c.metadataProfile)}">""")
+        append("""<p class="muted">${th("web_lidarr_metadata_note")}</p>""")
+        append("""<label>${th("web_lidarr_root")} <span class="muted">${th("web_lidarr_root_hint")}</span></label><input type="text" name="root" value="${h(c.rootFolder)}">""")
+        append("""<label class="check"><input type="checkbox" name="auto"${if (c.auto) " checked" else ""}> <span>${th("web_lidarr_auto")}<br><span class="muted">${th("web_lidarr_auto_hint")}</span></span></label>""")
+        append("""<p><button name="action" value="lidarr-save">${th("web_lidarr_save")}</button> <button class="secondary" name="action" value="lidarr-test">${th("web_lidarr_save_test")}</button></p></form>""")
         append("""<form method="post" action="/tools/wanted">""")
         if (sync.isNotEmpty()) append("""<input type="hidden" name="sync" value="${h(sync)}">""")
-        append("""<p>${t(if (sync.isNotEmpty()) "web_lidarr_help_sync" else "web_lidarr_help_list", "<b>${t("web_lidarr_preview")}</b>", "<b>${t("web_lidarr_send")}</b>")}</p>""")
-        append("""<label class="check"><input type="checkbox" name="research"> ${t("web_lidarr_research")}</label>""")
-        append("""<p><button class="secondary" name="action" value="lidarr-preview">${t("web_lidarr_preview")}</button> <button name="action" value="lidarr-send"${if (c.configured) "" else " disabled title=\"${t("web_lidarr_send_disabled")}\""}>${t("web_lidarr_send")}</button></p></form></div>""")
+        append("""<p>${th(if (sync.isNotEmpty()) "web_lidarr_help_sync" else "web_lidarr_help_list", "<b>${th("web_lidarr_preview")}</b>", "<b>${th("web_lidarr_send")}</b>")}</p>""")
+        append("""<label class="check"><input type="checkbox" name="research"> ${th("web_lidarr_research")}</label>""")
+        append("""<p><button class="secondary" name="action" value="lidarr-preview">${th("web_lidarr_preview")}</button> <button name="action" value="lidarr-send"${if (c.configured) "" else " disabled title=\"${th("web_lidarr_send_disabled")}\""}>${th("web_lidarr_send")}</button></p></form></div>""")
     }
 }
 

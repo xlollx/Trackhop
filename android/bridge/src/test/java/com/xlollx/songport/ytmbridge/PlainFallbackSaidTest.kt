@@ -113,5 +113,28 @@ class PlainFallbackSaidTest {
         assertEquals("older=1", PlainFallback.open(app, "refusedtry_session", "test", before).getString("cookies", null))
     }
 
+    /**
+     * The secure storage holds an account and does not open; the person signs in to another one (kept unencrypted).
+     * Once it opens again, only the other account is there: nothing of the older one beside it.
+     */
+    @Test fun nothingOfTheOlderAccountStaysBesideTheNewOne() {
+        val s = WebSession("otheraccount", listOf("example.com"))
+        val store = { app.getSharedPreferences("otheraccount_session", Context.MODE_PRIVATE) }
+        store().edit().putString("cookies", "older=1").putString("account", "Older").putString("x_userId", "older-id").commit()
+        s.signIn(app, "newer=1")
+        s.put(app, "country", "IT")
+        val inUse = s.snapshot(app).filterValues { it != null }
+        assertEquals(inUse, PlainFallback.open(app, "otheraccount_session", "test", store).all)
+    }
+
+    /** No sign-in in the plain file, only a value learned meanwhile: the session in the secure storage stays. */
+    @Test fun aValueLearnedMeanwhileDoesNotSignOut() {
+        val s = WebSession("learned", listOf("example.com"))
+        val store = { app.getSharedPreferences("learned_session", Context.MODE_PRIVATE) }
+        store().edit().putString("cookies", "older=1").putString("x_userId", "older-id").commit()
+        s.put(app, "clientId", "c1")
+        assertEquals(mapOf("cookies" to "older=1", "x_userId" to "older-id", "x_clientId" to "c1"), PlainFallback.open(app, "learned_session", "test", store).all)
+    }
+
     @Test fun otherCallsAreLeftAsTheyAre() = assertFalse(plain("net.status"))
 }

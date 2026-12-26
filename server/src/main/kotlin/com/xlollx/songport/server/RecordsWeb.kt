@@ -8,7 +8,6 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.Concerts
 import com.xlollx.songport.sync.Merch
 import com.xlollx.songport.sync.Records
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -25,15 +24,15 @@ import java.util.Locale
  * the sign-ins and never shown again.
  */
 internal object RecordTexts {
-    const val SLOWED = "Discogs asked to slow down: some artists have no records this time. Try again in a minute."
-    const val REFUSED = "Discogs refused the token: check it in Settings › Discogs token."
-    const val NO_TOKEN = "Add your own Discogs token (Settings) to see how many copies are for sale, and to look artists up faster."
-    const val ATTRIBUTION = "${Records.ATTRIBUTION} (records) and MusicBrainz (links); merch from the artists' own shops. Plain links, no affiliate tags."
-    const val NO_MERCH = "No merch found in their shops."
-    const val SHOPS_UNREAD = "Couldn't read their shop: try again later."
-    const val SAME_NAME = "Another artist may share this name: some of this could be theirs."
+    val SLOWED get() = tx("records_slowed")
+    val REFUSED get() = tx("web_discogs_refused_the_token_check_it")
+    val NO_TOKEN get() = tx("web_add_your_own_discogs_token_settings")
+    val ATTRIBUTION get() = tx("web_records_and_musicbrainz_links_merch", Records.ATTRIBUTION)
+    val NO_MERCH get() = tx("records_merch_none")
+    val SHOPS_UNREAD get() = tx("web_couldnt_read_their_shop_try_again")
+    val SAME_NAME get() = tx("records_same_name")
 
-    fun limited(shown: Int, total: Int) = "Only the $shown artists the playlist holds most were looked up, of $total."
+    fun limited(shown: Int, total: Int) = tx("web_only_the_artists_the_playlist_holds", shown, total)
 
     fun notes(r: Records.Result): List<String> = listOfNotNull(
         SLOWED.takeIf { r.slowedDown }, REFUSED.takeIf { r.tokenRefused }, NO_TOKEN.takeIf { !r.token && r.look.records },
@@ -41,21 +40,21 @@ internal object RecordTexts {
     )
 
     fun kindName(k: Records.Kind) = when (k) {
-        Records.Kind.OFFICIAL -> "Official site"
-        Records.Kind.SHOP -> "Official shop"
+        Records.Kind.OFFICIAL -> tx("concerts_official_site")
+        Records.Kind.SHOP -> tx("records_shop")
         Records.Kind.BANDCAMP -> "Bandcamp"
-        Records.Kind.DOWNLOAD -> "Download store"
-        Records.Kind.SOCIAL -> "Social"
+        Records.Kind.DOWNLOAD -> tx("web_download_store")
+        Records.Kind.SOCIAL -> tx("web_social")
         Records.Kind.DISCOGS -> "Discogs"
     }
 
     fun forSale(rec: Records.Record): String? {
         val n = rec.forSale ?: return null
-        if (n == 0 || rec.lowestPrice == null) return "None for sale right now"
-        return "$n for sale from ${String.format(Locale.ROOT, "%.2f", rec.lowestPrice)} ${rec.currency.orEmpty()}".trim()
+        if (n == 0 || rec.lowestPrice == null) return tx("records_not_for_sale")
+        return tx("web_for_sale_from", n, String.format(Locale.ROOT, "%.2f", rec.lowestPrice), rec.currency.orEmpty()).trim()
     }
 
-    fun sourceName(s: Merch.Source) = if (s == Merch.Source.BANDCAMP) "Bandcamp" else "Official shop"
+    fun sourceName(s: Merch.Source) = if (s == Merch.Source.BANDCAMP) "Bandcamp" else tx("records_shop")
 
     /** Where an item is sold: Bandcamp, the official shop, or the domain of the artist's own site's shop. */
     fun sourceName(i: Merch.Item) = i.shopName ?: sourceName(i.source)
@@ -118,7 +117,7 @@ internal fun recordsJson(r: Records.Result): JsonObject = buildJsonObject {
             } ?: JsonNull)
             put("discogsPage", a.discogsPage)
             put("links", JsonArray(a.links.map { l -> buildJsonObject { put("kind", RecordTexts.kindName(l.kind)); put("site", l.label); put("url", l.url) } }))
-            put("searches", JsonArray(a.searches.map { s -> buildJsonObject { put("site", s.site ?: "Web"); put("url", s.url) } }))
+            put("searches", JsonArray(a.searches.map { s -> buildJsonObject { put("site", s.site ?: tx("accounts_filter_web")); put("url", s.url) } }))
             put("shopRecords", a.shopRecords?.let { list -> JsonArray(list.map { shopItemJson(it) }) } ?: JsonNull)
             put("merch", a.merch?.let { list -> JsonArray(list.map { shopItemJson(it) }) } ?: JsonNull)
             put("shopsUnread", a.shopsUnread)
@@ -155,20 +154,20 @@ internal fun Web.apiRecords(method: String, rest: List<String>, query: Map<Strin
 
 /** Tools › Records and merch: a service and a playlist, then the records as a background task. */
 internal fun Web.recordsPage(r: Web.Req) {
-    val title = "Records and merch"
+    val title = tx("web_records_and_merch")
     val params = if (r.method == "POST") r.form else r.query
     val body = StringBuilder(notice(r))
     val able = readableForRecords()
     if (able.isEmpty()) {
-        body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
+        body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
-    val tokenLine = if (Records.token(env) != null) "Discogs: your own token." else """No Discogs token: records without prices. <a href="/settings#discogs">Add yours</a>."""
-    val intro = """<p class="muted">The CDs, vinyl and cassettes of a playlist's artists on Discogs, the records and merch in their own shops (official shop on Shopify, Bandcamp), their official sites and shops from MusicBrainz, and searches on shops. Only links, no affiliate tags: you buy on their sites. $tokenLine</p>"""
+    val tokenLine = if (Records.token(env) != null) tx("web_discogs_your_own_token") else """${th("web_no_discogs_token_records_without", """<a href="/settings#discogs">""")}"""
+    val intro = """<p class="muted">${th("web_the_cds_vinyl_and_cassettes_of_2", tokenLine)}</p>"""
     val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
     if (service == null) {
         val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/records" class="card">$intro<label>Service</label><select name="service">$opts</select><p><button>Next</button></p></form>""")
+        body.append("""<form method="get" action="/tools/records" class="card">$intro<label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
     val lists = runCatching { runBlocking { recordPlaylists(service) } }
@@ -178,18 +177,18 @@ internal fun Web.recordsPage(r: Web.Req) {
     if (r.method == "POST" && playlist != null) {
         val picked = pickedArtists(r)
         val task = Tasks.start(title, "/tools/records?service=${q(service.id)}&playlist=${q(playlist.id)}&kind=${RecordTexts.lookName(look)}", { env.log("records", it) }, env.owner, env.marks) { t ->
-            t.progress = "Reading the playlist"
-            val res = recordsOf(service, playlist.id, Records.currencyFor(), look, picked) { done, total -> t.progress = "Artist ${minOf(done + 1, total)} of $total" }
+            t.progress = tx("web_reading_the_playlist")
+            val res = recordsOf(service, playlist.id, Records.currencyFor(), look, picked) { done, total -> t.progress = tx("web_artist_of", minOf(done + 1, total), total) }
             recordsHtml(playlist.name, res)
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     body.append("""<form method="post" action="/tools/records" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
+<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
 ${artistPickFields(r, service, playlist?.id)}
-<label>Show</label><select name="kind">${Records.Look.entries.joinToString("") { l -> """<option value="${RecordTexts.lookName(l)}"${if (l == look) " selected" else ""}>${when (l) { Records.Look.ALL -> "All"; Records.Look.RECORDS -> "CD & vinyl"; Records.Look.MERCH -> "Merch" }}</option>""" }}</select>
-<p><button>Find records</button> <a class="button secondary" href="/tools/records">Another service</a></p></form>""")
+<label>${th("web_stats_show")}</label><select name="kind">${Records.Look.entries.joinToString("") { l -> """<option value="${RecordTexts.lookName(l)}"${if (l == look) " selected" else ""}>${when (l) { Records.Look.ALL -> th("accounts_filter_all"); Records.Look.RECORDS -> th("records_kind_records"); Records.Look.MERCH -> th("records_kind_merch") }}</option>""" }}</select>
+<p><button>${th("records_find")}</button> <a class="button secondary" href="/tools/records">${th("web_another_service")}</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }
 
@@ -202,7 +201,7 @@ private fun recordsHtml(playlist: String, r: Records.Result): String = buildStri
     if (notes.isNotEmpty()) {
         append("""<div class="card">""")
         notes.forEach { append("""<p class="muted">${h(it)}</p>""") }
-        if (r.look.records) append("""<p><a href="/settings#discogs">Discogs token</a></p>""")
+        if (r.look.records) append("""<p><a href="/settings#discogs">${th("records_token_title")}</a></p>""")
         append("</div>")
     }
     r.artists.forEach { ar ->
@@ -210,8 +209,8 @@ private fun recordsHtml(playlist: String, r: Records.Result): String = buildStri
         if (ar.sameName) append("""<p class="muted">${h(RecordTexts.SAME_NAME)}</p>""")
         val recs = ar.records
         if (r.look.records) when {
-            recs == null -> append("""<p class="muted">${if (r.slowedDown) "Not looked up this time: try again in a minute." else "Discogs didn't answer: try again later."}</p>""")
-            recs.isEmpty() -> append("""<p class="muted">Nothing on CD, vinyl or cassette on Discogs.</p>""")
+            recs == null -> append("""<p class="muted">${if (r.slowedDown) th("records_not_asked") else th("records_discogs_down")}</p>""")
+            recs.isEmpty() -> append("""<p class="muted">${th("records_none")}</p>""")
             else -> {
                 append("<ul>")
                 recs.forEach { rec ->
@@ -232,15 +231,15 @@ private fun recordsHtml(playlist: String, r: Records.Result): String = buildStri
             }
             append("</ul>")
         }
-        ar.shopRecords?.takeIf { it.isNotEmpty() }?.let { items -> append("<p>Records in their shops:</p>"); shopItems(items) }
+        ar.shopRecords?.takeIf { it.isNotEmpty() }?.let { items -> append("<p>${th("web_records_in_their_shops")}</p>"); shopItems(items) }
         ar.merch?.let { items ->
-            append("<p>Merch:</p>")
+            append("<p>${th("web_merch")}</p>")
             if (items.isEmpty()) append("""<p class="muted">${if (ar.shopsUnread) RecordTexts.SHOPS_UNREAD else RecordTexts.NO_MERCH}</p>""") else shopItems(items)
         }
-        if (ar.links.isNotEmpty()) append("<p>Official pages: ").append(Records.shownLinks(ar.links).joinToString(" · ") { l ->
-            a(l.url, l.label.ifEmpty { if (l.kind == Records.Kind.SHOP) "Official shop" else "Official site" })
+        if (ar.links.isNotEmpty()) append("<p>${th("web_official_pages")} ").append(Records.shownLinks(ar.links).joinToString(" · ") { l ->
+            a(l.url, l.label.ifEmpty { if (l.kind == Records.Kind.SHOP) tx("records_shop") else tx("concerts_official_site") })
         }).append("</p>")
-        append("<p>Search the shops: ").append(ar.searches.joinToString(" · ") { s -> a(s.url, s.site ?: "Web") }).append("</p></div>")
+        append("<p>${th("web_search_the_shops")} ").append(ar.searches.joinToString(" · ") { s -> a(s.url, s.site ?: tx("accounts_filter_web")) }).append("</p></div>")
     }
     append("""<p class="muted">${h(RecordTexts.ATTRIBUTION)}</p>""")
 }
@@ -248,10 +247,10 @@ private fun recordsHtml(playlist: String, r: Records.Result): String = buildStri
 /** Settings › Discogs token: the card, and its form's handling. */
 internal fun Web.discogsTokenCard(): String {
     val own = Records.token(env) != null
-    return """<form method="post" action="/settings" class="card" id="discogs"><input type="hidden" name="action" value="discogs"><h3>Discogs token</h3>
-<p class="muted">Optional, for Tools › Records and merch. A personal access token from <a href="${Records.TOKEN_URL}" rel="noopener noreferrer" target="_blank">your Discogs account (Settings › Developers)</a> shows how many copies are for sale and from what price, and looks up more artists (Discogs allows 60 requests a minute with it, 25 without). Trackhop only reads with it. ${if (own) "Your token is saved." else "None saved."}</p>
-<label>Personal access token</label><input name="token" autocomplete="off" placeholder="${if (own) "saved: leave empty to keep it" else ""}">
-<p class="actions"><button>Save</button>${if (own) """ <button name="remove" value="1" class="secondary">Remove</button>""" else ""}</p></form>"""
+    return """<form method="post" action="/settings" class="card" id="discogs"><input type="hidden" name="action" value="discogs"><h3>${th("records_token_title")}</h3>
+<p class="muted">${if (own) th("web_optional_for_tools_records_and", """<a href="${Records.TOKEN_URL}" rel="noopener noreferrer" target="_blank">""") else th("web_optional_for_tools_records_and_2", """<a href="${Records.TOKEN_URL}" rel="noopener noreferrer" target="_blank">""")}</p>
+<label>${th("records_token_field")}</label><input name="token" autocomplete="off" placeholder="${if (own) th("web_updater_token_kept") else ""}">
+<p class="actions"><button>${th("web_lidarr_save")}</button>${if (own) """ <button name="remove" value="1" class="secondary">${th("remove")}</button>""" else ""}</p></form>"""
 }
 
 internal fun Web.saveDiscogsToken(form: Map<String, String>) {
