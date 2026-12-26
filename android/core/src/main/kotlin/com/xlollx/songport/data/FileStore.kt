@@ -740,6 +740,9 @@ open class FileStore(val dir: File) {
 
     @Volatile private var closed = false
 
+    /** How many songs' searches this start found that a process ended half way had not saved ([SearchTrail]). */
+    val searchesFound: Int = SearchTrail.restore(this)
+
     // Here, with everything the copy needs made already.
     private val startCopyTask = if (startCopy == null) null else writer.schedule({ keepStartCopy() }, START_COPY_DELAY_MS, TimeUnit.MILLISECONDS)
 
