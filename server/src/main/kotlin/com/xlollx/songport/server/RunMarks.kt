@@ -115,10 +115,11 @@ class RunMarks(private val kv: KeyValues) {
         const val TASK = "task"
         const val TEXT = "Interrupted by a restart"
 
-        /** What an interrupted sync says in its history. */
+        /** What an interrupted sync says in its history. On an iPhone nobody restarts anything: iOS ends an app that is off the screen when it wants its memory. */
         internal fun said(m: Mark): String {
             val at = if (m.reached.isEmpty()) "" else " at ${m.reached} songs"
-            return "$TEXT of Trackhop$at: this run did not finish. What it had already added stays; nothing was removed by the stop. Run it again when you want."
+            return if (Auth.appRedirect != null) tx("ios_paused_run")
+            else "$TEXT of Trackhop$at: this run did not finish. What it had already added stays; nothing was removed by the stop. Run it again when you want."
         }
         private const val KEY = "marks"
         private const val MAX = 50

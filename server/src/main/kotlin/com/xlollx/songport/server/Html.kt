@@ -35,9 +35,12 @@ object Html {
 
     /** Where the engine runs: in a container ([SERVER]) or as an app on the user's computer ([DESKTOP]). */
     /** [stage]: Docker server was a beta from 0.4.0 and Trackhop Desktop from 0.4.1; both are out of it ("") since 0.8.1/2.3, keep the paths for a future "alpha"/"beta". */
-    enum class Edition(val product: String, val guide: String, val stage: String) {
+    enum class Edition(private val own: String, val guide: String, val stage: String) {
         SERVER("Trackhop server", "https://trackhop.org/guide/docker", ""),
         DESKTOP("Trackhop Desktop", "https://trackhop.org/guide/desktop", ""),
+        ;
+        /** The iPhone app is Desktop's own edition, in a window of its own. */
+        val product: String get() = if (Auth.appRedirect != null) "Trackhop for iPhone" else own
     }
 
     /** The index of every guide page, with a search box at its top: the footer's way to the help. */
@@ -185,7 +188,7 @@ ${refreshSeconds?.let { """<noscript><meta http-equiv="refresh" content="$it"></
 <title>${h(title)} · Trackhop</title>
 <link rel="stylesheet" href="/style.css">
 $TEXT_SIZE
-${if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
+${if (Auth.appRedirect != null) "" else if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
 </head><body class="${PhoneLook.bodyClass(path, showNav)}">
 <header class="top"><a class="brand" href="/"><span class="tile">$MARK</span><span class="wmw" role="img" aria-label="Trackhop">$WORDMARK</span>${if (edition.stage.isNotEmpty()) """ <span class="${edition.stage}">${edition.stage}</span>""" else ""}</a>
 ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</header>
@@ -196,8 +199,8 @@ ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ ${th("nav_back")}</
 <h1>${heading ?: h(title)}</h1>${if (buttons.isEmpty()) "" else """<div class="acts ph">$buttons</div>"""}</div>
 ${if (showNav) PhoneLook.rows(path, account) else ""}${PhoneLook.switches(named(body))}
 </main>
-<footer>${supportMenu()}<br>
-${h(edition.product)} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">${th("web_guide")}</a> · <a href="$GUIDES">${th("howto_search")}</a> · <a href="https://github.com/xlollx/Trackhop" title="${th("web_free_software_under_the_agpl_3")}">${th("web_source_code")}</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP) " · " + postButton("/quit", tx("web_quit_trackhop"), "link", confirm = tx("web_stop_trackhop_scheduled_syncs_run")) else ""}</footer>
+<footer>${supportMenu().let { if (it.isEmpty()) "" else "$it<br>" }}
+${h(if (Auth.appRedirect == null) edition.product else "Trackhop")} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">${th("web_guide")}</a> · <a href="$GUIDES">${th("howto_search")}</a> · <a href="https://github.com/xlollx/Trackhop" title="${th("web_free_software_under_the_agpl_3")}">${th("web_source_code")}</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP && Auth.appRedirect == null) " · " + postButton("/quit", tx("web_quit_trackhop"), "link", confirm = tx("web_stop_trackhop_scheduled_syncs_run")) else ""}</footer>
 ${if (showNav) PhoneLook.tabs(path) + PhoneLook.SCRIPT else ""}
 ${linkWatch(refreshSeconds)}${MenuFind.of(body)}$FIELD_NAMES
 </body></html>"""
@@ -266,9 +269,9 @@ setTimeout(watch,30000)})()</script>"""
 
     /**
      * "Support Trackhop" at the top and in the footer: Ko-fi or GitHub Sponsors in a small menu
-     * (no script). Optional and unlocks nothing.
+     * (no script). Optional and unlocks nothing. Not in an iPhone app of the App Store, which wants gifts paid through Apple.
      */
-    internal fun supportMenu(label: String = "☕ ${th("web_support")}") = """<details class="support"><summary>$label</summary><div class="pop">""" +
+    internal fun supportMenu(label: String = "☕ ${th("web_support")}") = if (Auth.appRedirect != null && ServerPlugins.storeRules) "" else """<details class="support"><summary>$label</summary><div class="pop">""" +
         """<p>${th("web_optional_nothing_is_unlocked")}</p>""" +
         """<a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"><span class="i">☕</span><span><b>Ko-fi</b><small>${th("web_one_off")} · ${th("web_card_or_paypal")} · ${th("web_no_account_needed")}</small></span></a>""" +
         """<a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"><span class="i">♥</span><span><b>GitHub Sponsors</b><small>${th("web_monthly_or_one_off")} · ${th("web_with_a_github_account")}</small></span></a>""" +

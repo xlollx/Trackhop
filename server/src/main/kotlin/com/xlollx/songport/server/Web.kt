@@ -238,6 +238,15 @@ class Web(
                     tx("web_use_its_icon_or_open_trackhop"), here, tx("browser_http_continue"), 403)
             }
         }
+        // Inside the iPhone app the pages are for its own window only: any other app of the phone could ask for them. A
+        // sign-in that came back in the system's browser goes on to the app, which opens /callback itself.
+        Auth.appRedirect?.let { app ->
+            if (path != listOf("unlock") && !LocalOwner.isOwner(ex.requestHeaders["Cookie"])) {
+                if (path != listOf("callback")) return send(ex, 403, "Trackhop's own window only", "text/plain")
+                ex.responseHeaders.set("Location", app + (ex.requestURI.rawQuery?.let { "?$it" } ?: ""))
+                return ex.sendResponseHeaders(302, -1)
+            }
+        }
         // "ok" as always; 503 only when the minute loop has stopped turning (Runner.lastTick): the
         // pages still answer, but nothing scheduled would run until a restart.
         if (path == listOf("health")) return if (runner.schedulerHealthy()) send(ex, 200, "ok", "text/plain")
@@ -617,8 +626,11 @@ class Web(
 
     private fun jobCard(job: SyncJob, isRunning: Boolean, tick: String = ""): String {
         val last = job.lastReportId?.let { env.store.report(it) }
+        val stopped = if (Auth.appRedirect == null) null else env.marks.interrupted(RunMarks.SYNC, job.id)
         val status = when {
             isRunning -> progressText(job.id)
+            // On an iPhone this is every day's business, not a failure.
+            stopped != null -> """<span><b>${th("ios_paused_since", h(Html.date(maxOf(stopped.seen, stopped.at))))}</b> · ${PhoneSettings.stopped(stopped)}</span>"""
             last == null -> """<span class="muted">${th("last_run_never")}</span>"""
             // The connection's failure in plain words, calmly: it runs again by itself.
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
@@ -652,7 +664,7 @@ class Web(
 <div>
 <span class="badge">${h(if (radio != null) timingSaid(radio) else timingSaid(job))}</span>${if (job.archive) " <span class=\"badge\">${th("job_archive_badge")}</span>" else if (job.mirrorRemovals) " <span class=\"badge\">${th("web_mirror")}</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">${th("web_two_way")}${if (job.twoWayRemovals) ", ${th("web_removals_too")}" else ""}</span>" else ""}${if (job.enabled && com.xlollx.songport.plugins.PluginNeeds.held(env, job)) " <span class=\"badge\">${th("web_waits_for_a_plugin")}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { th("web_off_scheduled_on", h(it)) } ?: "off"}</span>" else ""}$groups
 <span class="muted">${th("web_last_run", h(Html.date(job.lastRunEpoch)), next)}</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
-<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
+<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (stopped != null) tx("ios_go_on") else if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
     }
 
     /**
@@ -694,7 +706,7 @@ class Web(
 
     /** The timing fields of a sync's form: how often, at what time, on which days (sync/Timing). */
     internal fun timingFields(job: SyncJob?, manual: Boolean = true, every: Int = 1440): String {
-        val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: every
+        val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: if (Auth.appRedirect != null && manual) 0 else every
         val steps = com.xlollx.songport.sync.Timing.STEPS.filter { manual || it > 0 }.joinToString("") { m ->
             """<option value="$m"${if (m == current) " selected" else ""}>${h(stepSaid(m))}</option>"""
         }
@@ -1213,7 +1225,7 @@ $removals"""
         }
         if (p is CookieConnector) {
             // With a browser to sign in with, how to copy a session is said where one is pasted, further down.
-            body.append(webNote(p, steps = !offersBrowser(p))).append(amazonNotice(p))
+            body.append(webNote(p, steps = !offersBrowser(p) && Auth.appRedirect == null)).append(amazonNotice(p))
             if (p is AmazonWebServerProvider && p.isConnected(env)) p.stopped(env)?.let { body.append("""<div class="card err">${h(it)}</div>""") }
         }
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
@@ -1248,6 +1260,7 @@ $removals"""
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
             AmazonNotice.asks(env, p) -> Unit
+            p is CookieConnector && Auth.appRedirect != null -> body.append(siteCard(p))
             p is CookieConnector -> body.append(browserCard(p, r.ex.requestHeaders.getFirst("Accept-Language"))).append(if (p.pastes) cookieForm(p, folded = offersBrowser(p)) else "")
             p is CredentialsProvider -> {
                 val f = p.loginForm
@@ -1439,15 +1452,23 @@ $removals"""
     /** A phone's browser: the web players' desktop pages are not for it, and nobody copies cookies from one. */
     private fun phone(r: Req): Boolean = r.ex.requestHeaders.getFirst("User-Agent").orEmpty().contains("Mobi") || r.ex.requestHeaders.getFirst("sec-ch-ua-mobile") == "?1"
 
+    /**
+     * In the iPhone app: a window of its own for the service's site, which fills the form below by itself (SiteSignIn.swift).
+     * An iPhone has no developer tools to copy a session from, and no browser that a server can drive.
+     */
+    private fun siteCard(p: CookieConnector): String = if (!p.pastes) """<div class="card"><p class="muted">${th("ios_no_browser")}</p></div>"""
+        else """<div class="card"><p><a class="button" href="songport://web-signin?connector=${q(p.id)}&amp;site=${q(p.cookieSite)}">${th("ios_sign_in_on", h(p.cookieSite))}</a></p>
+<p class="muted">${th("ios_site_about")}</p></div>""" + cookieForm(p, folded = true)
+
     /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent; [folded] under the browser's sign-in. */
     private fun cookieForm(p: CookieConnector, folded: Boolean = false): String =
-        (if (folded) """<details class="card"><summary>${h(env.text("browser_paste_instead"))}</summary>""" + pasteSteps(p) else "") +
+        (if (folded) """<details class="card"><summary>${h(env.text("browser_paste_instead"))}</summary>""" + (if (Auth.appRedirect == null) pasteSteps(p) else "") else "") +
         """<form method="post" action="/connectors/${q(p.id)}/connect" class="card">
 <label>${h(p.pasteLabel)}</label>
 <textarea name="cookies" rows="6" required autocomplete="off" spellcheck="false" placeholder="${th("web_the_cookie_header_cookies_txt_or", h(p.cookieExample))}"></textarea>
 <label>${th("web_your_browsers_user_agent_optional")}</label>
 <input type="text" name="userAgent" autocomplete="off" placeholder="Mozilla/5.0 … Chrome/… Safari/537.36">
-<label class="check"><input type="checkbox" name="samebrowser" checked> ${h(env.text("browser_same"))}</label>
+${if (Auth.appRedirect != null) "" else """<label class="check"><input type="checkbox" name="samebrowser" checked> ${h(env.text("browser_same"))}</label>"""}
 <p class="muted">${th("web_stored_only_in_this_servers_data")}</p>
 <p><button>${th("connect")}</button></p></form>""" + (if (folded) "</details>" else "")
 
@@ -1506,9 +1527,10 @@ $removals"""
         val opened = Auth.callbackBase(host, env.baseUrl)
         val base = Auth.callbackBase(p, host, env.baseUrl)
         val relay = guide?.needsRedirectUrl != true && Auth.needsRelay(base)
-        val redirect = if (guide?.needsRedirectUrl == true) env.store.data.settings.deezerRedirectUrl.ifBlank { env.redirectUri } else Auth.redirectFor(base)
+        val inApp = Auth.appRedirect != null
+        val redirect = if (guide?.needsRedirectUrl == true) env.store.data.settings.deezerRedirectUrl.ifBlank { env.redirectUri } else if (inApp) guide?.redirectUri ?: env.redirectUri else Auth.redirectFor(base)
         sb.append("""<p>${th("web_redirect_address_for_this_server", h(redirect))}</p>""")
-        if (base != opened) {
+        if (inApp) Unit else if (base != opened) {
             // localhost, which Spotify refuses: its other name, where the sign-in comes back and so where it starts.
             sb.append("""<p class="warn">${h(env.text("web_spotify_localhost", base)).replace(h(base), """<a href="${h(base)}/connectors/${q(p.id)}" style="color:inherit;text-decoration:underline">${h(base)}</a>""")}</p>""")
         } else if (relay) {
@@ -1516,7 +1538,7 @@ $removals"""
         } else {
             sb.append("""<p class="muted">${th("web_this_address_comes_from_songport", h(env.baseUrl))}</p>""")
         }
-        if (base == opened && base != env.baseUrl.trimEnd('/')) {
+        if (!inApp && base == opened && base != env.baseUrl.trimEnd('/')) {
             sb.append("""<p class="muted">${th("web_you_opened_this_page_at_not", h(base), h(env.baseUrl))}</p>""")
         }
         val label = guide?.let { env.text(it.fieldLabelName) } ?: tx("setup_field_client_id")

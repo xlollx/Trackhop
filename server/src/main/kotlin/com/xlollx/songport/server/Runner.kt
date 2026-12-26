@@ -260,6 +260,9 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         return true
     }
 
+    /** How far every sync at work is, written now: the app goes off the screen, and may never be asked again. */
+    fun noteProgress() = SyncState.running.value.forEach { (id, p) -> p?.let { noteProgress(id, it) } }
+
     /** The syncs at work, and those that wait for their place or for their turn in a multi sync. */
     fun underWay(): Set<String> = SyncState.running.value.keys + Nway.groups(env).mapNotNull { groupBatch(it.id) }.flatMap { it.left }
 

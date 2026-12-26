@@ -47,7 +47,7 @@ class ServerEnv(
     val sees: String? get() = if (may(Permissions.ADMIN)) null else owner
 
     override val store: FileStore = FileStore(dataDir).also { FileStore.install(it) }
-    override val tokens: TokenVault = JsonTokenVault(File(dataDir, "tokens.json")) { SessionsKeepAlive.works(this, it) }
+    override val tokens: TokenVault = JsonTokenVault.of(File(dataDir, "tokens.json")) { SessionsKeepAlive.works(this, it) }
 
     init {
         Texts.source = start
@@ -82,7 +82,7 @@ class ServerEnv(
             if (uid != null) tx("web_in_docker_set_puid_and_pgid") else tx("web_give_that_user_the_right_to")
     }
 
-    override val redirectUri: String get() = "$baseUrl/callback"
+    override val redirectUri: String get() = Auth.appRedirect ?: "$baseUrl/callback"
 
     /** The engine's texts that point to the app's own screens are said the way the web page works instead: "on_server_" and their name, among the server's own. */
     override fun text(name: String, vararg args: Any): String =

@@ -66,6 +66,10 @@ internal fun Web.settingsPage(r: Web.Req) {
                 Look.set(env, r.form["style"].orEmpty().ifEmpty { Look.style(env) }, r.form["texture"] == "on", r.form["fill"] == "on")
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
             }
+            "phone" -> {
+                if (Auth.appRedirect != null) PhoneSettings.save(env, r.form)
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
+            }
             "language" -> {
                 Language.choose(env, r.form["language"].orEmpty())
                 // Said in the language just chosen.
@@ -138,6 +142,7 @@ internal fun Web.settingsPage(r: Web.Req) {
         return redirect(r.ex, "/settings")
     }
     val body = StringBuilder(notice(r))
+    if (Auth.appRedirect != null) body.append(PhoneSettings.card(env))
     val theme = Theme.of(env)
     body.append("""<form method="post" action="/settings" class="card"><input type="hidden" name="action" value="theme"><h3>${th("settings_section_appearance")}</h3>""")
     Theme.ALL.forEach { (key, label) ->

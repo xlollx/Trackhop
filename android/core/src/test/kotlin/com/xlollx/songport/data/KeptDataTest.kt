@@ -328,6 +328,7 @@ class KeptDataTest {
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
         "play_history" to DEVICE, // the day a server was last asked in vain for its play counts
         "crash_log" to DEVICE, "host_log" to DEVICE,
+        "phone" to DEVICE, // the iPhone app's own: what a long sync does with the screen
         "song_answers" to MISSED, // the songs gone or swapped that are fine as they are: asked about once more
         "playlist_looks" to DEVICE, // when each playlist was last looked at for them
         "diy_state" to DEVICE, // the last errors and the pause of each do-it-yourself service
