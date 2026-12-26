@@ -1563,7 +1563,8 @@ if (location.hash.length > 1) {
                 val back = "/syncs/${q(job.id)}"
                 if (rest.getOrNull(1) == "review") return review(r, job, rest.drop(2))
                 if (rest.getOrNull(1) == "removals") return heldRemovals(r, job)
-                if (rest.getOrNull(1) == "matches" && rest.size == 2 && r.method != "POST") return matchViewPage(r, job)
+                if (rest.getOrNull(1) == "matches" && rest.size == 2) return if (r.method == "POST") matchRowAction(r, job) else matchViewPage(r, job)
+                if (rest.drop(1) == listOf("matches", "change") && r.method != "POST") return changeMatchPage(r, job)
                 // A sync of a multi sync is shown, run and changed with its group.
                 // Deleted by itself, it would leave the group's other syncs running without it.
                 multiOf(job)?.let { g ->

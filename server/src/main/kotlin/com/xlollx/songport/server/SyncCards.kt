@@ -311,7 +311,7 @@ internal object SyncCardsCss {
 .ex{grid-area:x;margin-top:10px;font-size:14px}.ex>p{margin:0 0 6px}.ex .fix .mi{width:18px;height:18px}.ex .fix{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box}
 .cs{grid-area:c;display:flex;align-items:center;gap:6px;min-width:0;margin-top:12px}.cs .mi{width:16px;height:16px}.cs>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cb{grid-area:b;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}
-.cb button,.cf>form button{display:flex;align-items:center;justify-content:center;gap:6px}.cb .mi{width:18px;height:18px}
+.cb button,.cb .pv,.cf>form button{display:flex;align-items:center;justify-content:center;gap:6px}.cb .mi{width:18px;height:18px}
 .mo{position:relative;margin:0}.mo>summary{list-style:none;display:flex;align-items:center;justify-content:center;width:40px;height:44px;cursor:pointer;color:var(--ink-2)}.mo>summary::-webkit-details-marker{display:none}.mo>summary .mi{width:24px;height:24px}
 .mo[open]>summary::before{content:"";position:fixed;z-index:59;top:0;right:0;bottom:0;left:0;cursor:default}
 .menu{position:absolute;z-index:60;right:0;top:100%;min-width:230px;padding:8px 0;border-radius:var(--card-r);background:var(--surface);box-shadow:var(--pop-sh)}.menu>.t{display:none}
@@ -326,6 +326,7 @@ SMALL_HERE
 .tl>.cf{--d:36px;grid-template:"d r" "n n" "i i" "c c"/minmax(0,1fr) auto}.tl .cf>form{grid-area:r}.tl .cn{margin-top:8px}.tl .cn .nm{white-space:normal;font-size:15px;height:2.7em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .tl .ci{display:block;margin-top:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tl .st,.tl .ch{font-size:13px}.tl .cs{margin-top:4px;min-height:20px}.tl .run{display:block;white-space:normal}
 .card.picking{display:grid;grid-template-columns:auto minmax(0,1fr)}.picking>input{align-self:start;margin-top:14px}.picking>.wd,.picking>.cf{grid-column:2}
+.act{width:40px;text-align:end}.act .mo>summary{margin-inline-start:auto}.badge.warn{color:var(--link)}
 """
 
     private const val SMALL_RULES = """
@@ -342,8 +343,8 @@ SMALL_HERE
     /** On a phone every card is this one; on its side, with little height, a large or a medium one is drawn small. */
     const val PHONE = """
 §§ .sy>.wd{display:none}§§ .sy>.cf{display:grid}§§ .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-§§ .sy .mk .mi{width:20px;height:20px}§§ .sy .cs .mi{width:16px;height:16px}§§ .sy .cb .mi,§§ .sy .ex .mi,§§ .sy .rn .mi{width:18px;height:18px}§§ .lm{display:block;order:6;margin:0 -12px 0 0}§§ .sy .menu,§§ .lm .menu{position:fixed;top:auto;right:0;bottom:0;left:0;max-width:640px;max-height:85vh;margin:0 auto;overflow:auto;border-radius:28px 28px 0 0;padding:36px 0 calc(16px + env(safe-area-inset-bottom))}§§ .menu>.t{display:block;padding:0 18px 8px;font-size:18px}
-§§ .sy .menu::before,§§ .lm .menu::before{content:"";position:absolute;top:16px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--ink-3)}§§ .mo[open]>summary::before{background:rgba(0,0,0,.5)}
+§§ .sy .mk .mi{width:20px;height:20px}§§ .sy .cs .mi{width:16px;height:16px}§§ .sy .cb .mi,§§ .sy .ex .mi,§§ .sy .rn .mi{width:18px;height:18px}§§ .lines td.act{margin-inline-start:auto;margin-block:-10px}§§ .lm{display:block;order:6;margin:0 -12px 0 0}§§ .mo .menu{position:fixed;top:auto;right:0;bottom:0;left:0;max-width:640px;max-height:85vh;margin:0 auto;overflow:auto;border-radius:28px 28px 0 0;padding:36px 0 calc(16px + env(safe-area-inset-bottom))}§§ .menu>.t{display:block;padding:0 18px 8px;font-size:18px}
+§§ .mo .menu::before{content:"";position:absolute;top:16px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--ink-3)}§§ .mo[open]>summary::before{background:rgba(0,0,0,.5)}
 """
     val side: String get() = small("§§ .sy:not(.tl)")
 }
