@@ -87,7 +87,7 @@ jobs:
         working-directory: android
         run: |
           if [ "$FLAVOR" = play ]; then V=Play; else V=Full; fi
-          gradle assemble${V}Debug assemble${V}DebugAndroidTest --no-daemon --stacktrace
+          ../.github/scripts/gradle-again.sh gradle assemble${V}Debug assemble${V}DebugAndroidTest --no-daemon --stacktrace
 
       - name: Enable KVM
         run: |

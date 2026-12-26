@@ -99,8 +99,8 @@ jobs:
       - name: Build (Kotlin/Java)
         if: matrix.build-mode == 'manual' && steps.java.outputs.changed != 'false'
         run: |
-          gradle -p server compileKotlin compileTestKotlin --no-daemon --no-build-cache --rerun-tasks
-          gradle -p android :app:compileFullDebugKotlin :bridge:compileDebugKotlin --no-daemon --no-build-cache --rerun-tasks
+          .github/scripts/gradle-again.sh gradle -p server compileKotlin compileTestKotlin --no-daemon --no-build-cache --rerun-tasks
+          .github/scripts/gradle-again.sh gradle -p android :app:compileFullDebugKotlin :bridge:compileDebugKotlin --no-daemon --no-build-cache --rerun-tasks
 
       - name: Analyze
         if: matrix.build-mode != 'manual' || steps.java.outputs.changed != 'false'
