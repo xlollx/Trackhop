@@ -12,32 +12,40 @@ import com.xlollx.songport.sync.SyncEngine
  */
 
 /** The "Matching" part of a sync's form; nothing for a radio sync, whose songs come as they play. */
-internal fun Web.matchingFields(job: SyncJob?): String {
+internal fun Web.matchingFields(job: SyncJob?, /** False where "Keep the source's order" stands among the options ([orderField]). */ order: Boolean = true): String {
     if (job?.radio != null) return ""
     val p = job?.policy ?: com.xlollx.songport.model.MatchPolicy()
-    fun radio(name: String, value: Int, now: Int, text: String) =
-        """<label class="check"><input type="radio" name="$name" value="$value"${if (value == now) " checked" else ""}> ${h(text)}</label>"""
+    // Chips on a phone, as in the app.
+    fun radio(name: String, value: Int, now: Int, text: String, chip: String) =
+        """<label class="check pk"><input type="radio" name="$name" value="$value"${if (value == now) " checked" else ""}> <span class="wd">${h(text)}</span><span class="ph">${th(chip)}</span></label>"""
+    fun box(name: String, on: Boolean, wide: String, title: String, about: String, help: String = "") =
+        """<label class="check"><input type="checkbox" name="$name"${if (on) " checked" else ""}> ${words(th(wide), tx(title), tx(about))}$help</label>"""
     return """
-<input type="hidden" name="matching" value="1"><fieldset style="border:0;padding:0;margin:12px 0 0"><legend style="font-weight:600;font-size:14px">${th("policy_title")}</legend>
-<label>${th("web_how_close_a_match_must_be")}</label>
-${radio("strictness", -1, p.strictness, tx("web_lenient_more_songs_found_more_of"))}
-${radio("strictness", 0, p.strictness, tx("policy_normal"))}
-${radio("strictness", 1, p.strictness, tx("web_strict_only_very_close_matches"))}
-<label>${th("policy_explicit")}</label>
-${radio("explicit", -1, p.explicit, tx("web_prefer_the_clean_version"))}
-${radio("explicit", 0, p.explicit, tx("policy_explicit_any"))}
-${radio("explicit", 1, p.explicit, tx("web_prefer_the_explicit_version"))}
-<label class="check"><input type="checkbox" name="explicitOnly"${if (p.explicitOnly) " checked" else ""}> ${th("web_only_that_version_never_the_other")}</label>
-<label class="check"><input type="checkbox" name="sameAlbum"${if (p.sameAlbum) " checked" else ""}> ${th("web_same_album_a_song_from_another")}</label>
-<label class="check"><input type="checkbox" name="studioOnly"${if (p.studioOnly) " checked" else ""}> ${th("web_studio_versions_only_never_a_live")}</label>
-<label class="check"><input type="checkbox" name="artistNamesCanDiffer"${if (p.artistsMayDiffer) " checked" else ""}> ${th("web_artist_names_can_differ_the_same")}</label>
-<label class="check"><input type="checkbox" name="keepOrder"${if (job?.keepOrder == true) " checked" else ""}> ${th("web_keep_the_sources_order_in_the")}</label></fieldset>
-<fieldset style="border:0;padding:0;margin:12px 0 0"><legend style="font-weight:600;font-size:14px">${th("filters_title")}</legend>
+<input type="hidden" name="matching" value="1">""" + fold("matching", tx("policy_title"), tx("policy_desc"), p != com.xlollx.songport.model.MatchPolicy(), """<fieldset style="border:0;padding:0;margin:12px 0 0"><legend class="wd" style="font-weight:600;font-size:14px">${th("policy_title")}</legend>
+<label class="wd">${th("web_how_close_a_match_must_be")}</label><h4 class="ph sub"><span>${th("policy_strictness")}</span>${Help.button("strictness")}</h4>
+<div class="pks">${radio("strictness", -1, p.strictness, tx("web_lenient_more_songs_found_more_of"), "policy_loose")}
+${radio("strictness", 0, p.strictness, tx("policy_normal"), "policy_normal")}
+${radio("strictness", 1, p.strictness, tx("web_strict_only_very_close_matches"), "policy_strict")}</div><p class="muted ph">${th("policy_strictness_desc")}</p>
+<label class="wd">${th("policy_explicit")}</label><h4 class="ph sub"><span>${th("policy_explicit")}</span>${Help.button("explicit")}</h4>
+<div class="pks">${radio("explicit", -1, p.explicit, tx("web_prefer_the_clean_version"), "policy_explicit_clean")}
+${radio("explicit", 0, p.explicit, tx("policy_explicit_any"), "policy_explicit_any")}
+${radio("explicit", 1, p.explicit, tx("web_prefer_the_explicit_version"), "policy_explicit_yes")}</div>
+${box("explicitOnly", p.explicitOnly, "web_only_that_version_never_the_other", "policy_explicit_only", "policy_explicit_only_desc")}
+${box("sameAlbum", p.sameAlbum, "web_same_album_a_song_from_another", "policy_same_album", "policy_same_album_desc", Help.button("album"))}
+${box("studioOnly", p.studioOnly, "web_studio_versions_only_never_a_live", "policy_studio", "policy_studio_desc")}
+${box("artistNamesCanDiffer", p.artistsMayDiffer, "web_artist_names_can_differ_the_same", "policy_artists_differ", "policy_artists_differ_desc")}
+${if (order) box("keepOrder", job?.keepOrder == true, "web_keep_the_sources_order_in_the", "editor_keep_order", "editor_keep_order_desc", Help.button("order")) else ""}</fieldset>""") + """
+<fieldset style="border:0;padding:0;margin:12px 0 0"><legend style="font-weight:600;font-size:14px;padding:0">${th("filters_title")}</legend><p class="muted ph">${th("filters_desc")}</p>
 <label>${th("web_blocklist", blocklistNow(this))}</label>
 ${filterRadios("blocklist", job?.blocklistMode)}
 <label>${th("filter_ai")}</label>
 ${filterRadios("aiFilter", job?.aiFilterMode)}</fieldset>"""
 }
+
+/** "Keep the source order" among the options, as the app's editor has it: where the destination can put its songs in order, or when none is chosen yet. */
+internal fun Web.orderField(job: SyncJob?, dst: com.xlollx.songport.providers.MusicProvider?): String =
+    if (dst != null && !com.xlollx.songport.Features.reorderOn(dst) && dst.addSpacingMs(com.xlollx.songport.providers.MusicProvider.LIKED_ID) <= 0) "" else
+        """<div class="c-order"><label class="check"><input type="checkbox" name="keepOrder"${if (job?.keepOrder == true) " checked" else ""}> ${words(th("web_keep_the_sources_order_in_the"), tx("editor_keep_order"), tx("editor_keep_order_desc"))}${Help.button("order")}</label></div>"""
 
 private fun blocklistNow(w: Web): String = w.env.store.data.settings.blocklist.let { if (it.isEmpty()) " ${th("web_settings_off_the_list_is_empty")}" else " ${th("web_settings_on_on_the_list", it.size)}" }
 

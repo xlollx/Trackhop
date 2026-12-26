@@ -18,7 +18,7 @@ internal object PhoneLook {
     private const val UPRIGHT = "(max-width:599px)"
     /** A phone on its side: low, touched, and no wider than the largest iPhone. */
     private const val SIDE = "(min-width:600px) and (max-width:960px) and (max-height:480px) and (pointer:coarse)"
-    private const val PHONE = "$UPRIGHT,$SIDE"
+    internal const val PHONE = "$UPRIGHT,$SIDE"
 
     /** Material's icons, the ones the app shows in these places. */
     private val ICONS = mapOf(
@@ -36,6 +36,9 @@ internal object PhoneLook {
         "lock" to "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
         "hub" to "M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 1.5a2.5 2.5 0 0 0-.75 4.88V8.6h1.5V6.38A2.5 2.5 0 0 0 12 1.5zM4 7.5a2.5 2.5 0 1 0 2.02 3.97l2.2.8.5-1.42-2.2-.8A2.5 2.5 0 0 0 4 7.5zm16 0a2.5 2.5 0 0 0-2.52 2.55l-2.2.8.5 1.42 2.2-.8A2.5 2.5 0 1 0 20 7.5zM9.3 14.2l-1.5 2.03a2.5 2.5 0 1 0 1.2.9l1.5-2.04-1.2-.89zm5.4 0-1.2.89 1.5 2.03a2.5 2.5 0 1 0 1.2-.89l-1.5-2.03z",
         "radio" to "M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.11 0 2-.9 2-2V8c0-1.11-.89-2-2-2H8.3l8.26-3.34L15.88 1 3.24 6.15zM7 20c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-8h-2v-2h-2v2H4V8h16v4z",
+        "help" to "M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z",
+        "add" to "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+        "link" to "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z",
         "check" to "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
         "done" to "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
         "warning" to "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
@@ -400,7 +403,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 """
 
     val CSS: String by lazy {
-        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS" + "@media $PHONE{" + tokens() + BOTH + SyncCardsCss.PHONE + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE${SyncCardsCss.side}}\n"
+        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS${EditorCss.EVERYWHERE}" + "@media $PHONE{" + tokens() + BOTH + SyncCardsCss.PHONE + EditorCss.PHONE + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE${SyncCardsCss.side}}\n"
         LookCss.names(css).lines().filter { it.isNotBlank() }.joinToString("\n") + "\n"
     }
 }

@@ -177,11 +177,11 @@ private fun Web.jobMenu(job: SyncJob, home: String): String {
         menuLink(home + (if (home == "/") "?" else "&") + "select=1&pick=" + q(job.id), tx("files_select"), "done"),
         """<div class="only-small">${post("run", tx("run_now"), "play")}</div>""",
         post("preview", tx("preview"), "eye"),
-        menuLink("$page#edit", tx("edit"), "edit"),
+        menuLink("$page/edit", tx("edit"), "edit"),
         menuLink("$page/matches", tx("match_view_menu"), "swap").takeIf { job.radio == null },
         if (job.enabled) post("toggle", tx("sync_menu_disable"), "pause") else post("toggle", tx("sync_menu_enable"), "play"),
         post("favorite", tx(if (job.favorite) "sync_menu_unfavorite" else "sync_menu_favorite"), "star"),
-        menuLink("$page#colour", tx("job_style"), "palette"),
+        menuLink("$page/style", tx("job_style"), "palette"),
         menuLink("$page#pos", tx("sync_menu_move_to"), "numbers").takeIf { shownOrder(env.store.data).size >= 2 },
         post("delete", tx("delete"), "bin", "bad", tx("delete_confirm_title") + " " + tx("delete_confirm_text")),
     ).joinToString("")

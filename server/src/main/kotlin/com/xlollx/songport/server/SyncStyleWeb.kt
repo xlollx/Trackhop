@@ -55,7 +55,12 @@ internal fun Web.multiStyleCard(group: SharedGroup, anchor: SyncJob): String =
 
 /** POST of [multiStyleCard], or of the star alone from the card's menu ([starOnly]). The look is the first sync's and of its other half. */
 internal fun Web.saveMultiStyle(r: Web.Req, group: SharedGroup, starOnly: Boolean): Boolean {
-    val anchor = multiMembers(group).firstOrNull()?.down ?: return false
+    saveStyle(r, multiMembers(group).firstOrNull()?.down ?: return false, starOnly)
+    return true
+}
+
+/** The colour, its name and the star of [anchor] and of its other half, from their form; with [starOnly] the star alone, the other way round. */
+internal fun Web.saveStyle(r: Web.Req, anchor: SyncJob, starOnly: Boolean) {
     val pick = pickedColour(r.form)
     env.store.update { d ->
         val ids = d.jobs.filter { it.id == anchor.id || it.id == anchor.linkedJobId || it.linkedJobId == anchor.id }.mapTo(HashSet()) { it.id }
@@ -63,7 +68,6 @@ internal fun Web.saveMultiStyle(r: Web.Req, group: SharedGroup, starOnly: Boolea
         val next = d.copy(jobs = d.jobs.map { if (it.id in ids) it.copy(favorite = star) else it })
         if (starOnly) next else Labels.styled(next, ids, pick, r.form["labelName"].orEmpty())
     }
-    return true
 }
 
 /** On or off, the whole multi sync, as its schedule's own box. */

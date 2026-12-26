@@ -164,6 +164,8 @@ object Html {
         heading: String? = null,
         /** On a phone, the round buttons beside the title ([PhoneLook.homeButtons]), or "". */
         buttons: String = "",
+        /** Where Back leads instead of the level above, at any width; null for the level above. */
+        back: String? = null,
     ): String = """<!doctype html>
 <html lang="${Language.tag}"${if (theme == "light" || theme == "dark") " data-theme=\"$theme\"" else ""}$look><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -177,15 +179,15 @@ ${if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
 ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</header>
 $banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edition.stage == "beta") th("web_beta_note", h(edition.product)) else th("web_alpha_note", h(edition.product))} ${th("web_keep_a_copy_and_report", """<a href="https://trackhop.org/guide/reporting-a-problem">""")}</p>"""}
 <main${if (wide) " class=\"wide\"" else ""}>
-<div class="head">${if (showNav) PhoneLook.backTo(path)?.let { """<a class="back ph" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: "" else ""}
-${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: ""}
+<div class="head">${if (showNav && back == null) PhoneLook.backTo(path)?.let { """<a class="back ph" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: "" else ""}
+${(back ?: backTo(path))?.let { """<a class="back" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: ""}
 <h1>${heading ?: h(title)}</h1>${if (buttons.isEmpty()) "" else """<div class="acts ph">$buttons</div>"""}</div>
 ${if (showNav) PhoneLook.rows(path, account) else ""}${PhoneLook.switches(named(body))}
 </main>
 <footer>${supportMenu()}<br>
 ${h(edition.product)} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">${th("web_guide")}</a> · <a href="$GUIDES">${th("howto_search")}</a> · <a href="https://github.com/xlollx/Trackhop" title="${th("web_free_software_under_the_agpl_3")}">${th("web_source_code")}</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP) " · " + postButton("/quit", tx("web_quit_trackhop"), "link", confirm = tx("web_stop_trackhop_scheduled_syncs_run")) else ""}</footer>
 ${if (showNav) PhoneLook.tabs(path) + PhoneLook.SCRIPT else ""}
-${linkWatch(refreshSeconds)}${MenuFind.of(body)}
+${Help.sheets(body + buttons)}${linkWatch(refreshSeconds)}${MenuFind.of(body)}${WhenScript.of(body)}${PickScript.of(body)}
 </body></html>"""
 
     /**

@@ -55,6 +55,7 @@ internal class NewSyncForm(val fields: List<Pair<String, String>>) {
         if (was == Kind.CLASSIC) {
             val src = this["src"].takeIf { "src" !in open }.orEmpty()
             val dst = this["dst"].takeIf { "dst" !in open && it in writable }.orEmpty()
+            val there = this["dstPlaylist"].takeIf { it != NONE }.orEmpty()
             // The multi sync as it was left, its two first ones replaced by what the classic form has now.
             val (_, old, rest) = ends(if (this["kind"] == "equal") Kind.EQUAL else Kind.ONE, writable)
             // A destination with no place there (File) replaces none, and comes back unless other ones are ticked meanwhile.
@@ -62,7 +63,7 @@ internal class NewSyncForm(val fields: List<Pair<String, String>>) {
             val equals = if (to == Kind.EQUAL && src in writable) listOf(src) + (receive - src) else receive
             return with(
                 "kind" to if (to == Kind.EQUAL) "equal" else null, OPEN to open.joinToString(","), "linkOf" to src.takeIf { this["srcLink"].isNotEmpty() }, "held" to if (dst.isEmpty()) "=" + equals.joinToString(",") else null,
-                *(if (dst.isEmpty()) emptyArray() else arrayOf("pl.$dst" to this["dstPlaylist"])),
+                *(if (dst.isEmpty()) emptyArray() else arrayOf("pl.$dst" to there)),
                 *(if (to == Kind.EQUAL && src in writable) arrayOf("pl.$src" to this["srcPlaylist"]) else emptyArray()),
                 targets = equals,
             )
@@ -90,6 +91,12 @@ internal class NewSyncForm(val fields: List<Pair<String, String>>) {
     /** Whether the start (the destination) was chosen, not only shown. */
     fun chosen(end: String) = this[end].isNotEmpty() && end !in open
 
+    /** These fields without [names]. */
+    fun without(vararg names: String) = NewSyncForm(fields.filter { it.first !in names })
+
+    /** [end] ("src", "dst") as chosen by the person: no longer one that is only shown. */
+    fun choosing(end: String): NewSyncForm = NewSyncForm(fields.mapNotNull { f -> if (f.first != OPEN) f else f.second.split(',').filter { it.isNotEmpty() && it != end }.takeIf { it.isNotEmpty() }?.let { OPEN to it.joinToString(",") } })
+
     /** The fields a form does not have itself, as hidden ones. */
     fun hidden(own: (String) -> Boolean): String = fields.filter { it.first != FROM && it.first !in NOTICES && !own(it.first) && it.second.isNotEmpty() }
         .joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
@@ -101,7 +108,11 @@ internal class NewSyncForm(val fields: List<Pair<String, String>>) {
     companion object {
         const val FROM = "from"
         const val OPEN = "open"
-        private val NOTICES = setOf("err", "ok")
+        /** In place of a destination's id: a playlist that exists is wanted, and none is chosen yet ("" is a new one). */
+        const val NONE = "?none"
+        /** Comes back from the page where a playlist is chosen ([EditorWeb]): the lists just read there will do. */
+        const val KEPT = "kept"
+        private val NOTICES = setOf("err", "ok", KEPT)
         private fun q(s: String) = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
         /** The fields a classic form does not have, kept in it for the multi sync's. */
@@ -109,6 +120,47 @@ internal class NewSyncForm(val fields: List<Pair<String, String>>) {
 
         /** A service's own fields in a multi sync's form: its playlist and its way. */
         fun isService(name: String) = name.startsWith("pl.") || name.startsWith("way.")
+
+        /**
+         * One page serves a phone and a computer, and for three choices it holds two controls, one for each: the phone's
+         * ("p.…", the app's: a switch, chips) and the other ("dstPlaylist", "every", "changes": a menu, a list of three).
+         * Only one of them is in sight, but a browser sends both, with what they had when the page was made ("was.…").
+         * The one that changed is what the person chose. Here the two become the one field that everything else reads.
+         */
+        fun settled(fields: List<Pair<String, String>>): List<Pair<String, String>> {
+            if (fields.none { it.first.startsWith(WAS) }) return fields
+            fun v(n: String) = fields.lastOrNull { it.first == n }?.second
+            var out = fields.filter { !it.first.startsWith(WAS) && !it.first.startsWith(PHONE) }
+            fun put(name: String, value: String) { out = out.filter { it.first != name } + (name to value) }
+            fun days(d: List<Int>) { out = out.filter { it.first != "day" } + d.map { "day" to "$it" } }
+            v(WAS + "dstPlaylist")?.let { was ->
+                val new = v(PHONE + "new") == "on"
+                if (v("dstPlaylist").orEmpty() == was && new != was.isEmpty()) put("dstPlaylist", if (new) "" else NONE)
+            }
+            v(WAS + "changes")?.let { was ->
+                val now = when { v(PHONE + "archive") == "on" -> "archive"; v(PHONE + "mirror") == "on" -> "mirror"; else -> "add" }
+                if (v("changes").orEmpty() == was && now != was) put("changes", now)
+            }
+            v(WAS + "scheduleId")?.let { was ->
+                if (v("scheduleId").orEmpty() == was && was.isNotEmpty() && v(PHONE + "sched") == "hand") put("scheduleId", "")
+            }
+            v(WAS + "every")?.let { was ->
+                val when0 = v(WAS + "when").orEmpty(); val now = v(PHONE + "when") ?: when0
+                if (v("every").orEmpty() != was || now == when0) return@let
+                val ticked = fields.filter { it.first == "day" }.mapNotNull { it.second.toIntOrNull() }.filter { it in 1..7 }.distinct().sorted()
+                val today = java.time.LocalDate.now().dayOfWeek.value
+                when {
+                    now == DAYS -> { put("every", "1440"); days(if (ticked.size >= 2) ticked else (ticked.firstOrNull() ?: today).let { listOf(it, it % 7 + 1).sorted() }) }
+                    now == "10080" -> { put("every", now); days(listOf(ticked.firstOrNull() ?: today)) }
+                    now.toIntOrNull() != null -> { put("every", now); days(emptyList()) }
+                }
+            }
+            return out
+        }
+        const val PHONE = "p."
+        const val WAS = "was."
+        /** The phone's chip "On chosen days". */
+        const val DAYS = "days"
 
         /** Enter in a field presses a form's first button: this one, not the switch above the fields. Placed first in the form. */
         const val ENTER = """<button class="sr" tabindex="-1" aria-hidden="true">OK</button>"""
