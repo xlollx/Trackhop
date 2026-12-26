@@ -7,6 +7,9 @@ the Docker image carried the app's version.
 
 ## 2.6.0
 
+- **The list of syncs as in the Android app**: chips show only the syncs up to date, with errors, to fix, running, never run or disabled, those of one service or of one colour (from five syncs on). *Settings › Card style* has the size of the cards (large, medium, small), small tiles in a grid, and the last runs as bars, a chart, dots or words; a settings file carries these choices to the app and back. Preview and Edit are on the card.
+- **A multi sync has a colour, a star and a place in the list**, on its page.
+- **Matches: a menu on each song**, to choose another match, forget it, or never add the song or its artist.
 - **The pages speak your language**: English, Italian, German, French, Spanish, Portuguese, Polish, Russian, Turkish, Chinese, Japanese and Korean, with the words of the Android app. They follow your browser; *Settings › Language* chooses another one, for the notifications too. The API, the command line and the log stay in English. The translations of the sentences only the server has are not proofread yet: a wrong word is worth a report.
 - **Sign in with the browser** (preview; tried on made-up pages, not yet on real accounts): nothing to copy any more. On Desktop a window of your own Chrome, Edge, Brave or Chromium opens on the service's page, with a profile of its own; on Docker the window of a browser next to Trackhop is shown inside Trackhop's page, from a computer or a phone. For YouTube Music, Spotify (web), Deezer (web), Audiomack, LiveOne, Tunefind, Gaana, Qobuz and Anghami; pasting a session stays. [Desktop](https://trackhop.org/guide/desktop#sign-in-with-the-browser), [Docker](https://trackhop.org/guide/docker#sign-in-with-the-browser)
 - **Apple Music without a key, SoundCloud with your account and Amazon Music** (unofficial, preview) are now on Desktop and Docker too, through that browser. Amazon Music on Linux and Docker asks you to read a notice first.

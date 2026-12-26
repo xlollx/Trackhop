@@ -84,6 +84,9 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
             env.store.upsertJob(SyncJob(id, name, ref(from, name), ref(to, name), Schedule.DAILY, at = "09:00", color = color, lastRunEpoch = report?.startedEpoch ?: 0, lastReportId = report?.id))
         }
         fun report(id: String, job: String, name: String, hoursAgo: Int) = SyncReport(id, job, name, now - hoursAgo * 3_600_000L, 42_000, sourceCount = 40, targetCount = 38)
+        // Runs before the last: what the cards draw under it.
+        for (d in 6 downTo 2) env.store.addReport(report("road$d", "road", "Road songs", 24 * d).copy(added = d % 3, removed = d / 5, error = if (d == 4) told[2] else null))
+        for (d in 3 downTo 2) env.store.addReport(report("old$d", "old", "Old favourites", 24 * d).copy(added = 2))
         sync("road", "Road songs", 0, 1, "blue", report("r1", "road", "Road songs", 2).copy(added = 4, removed = 2, unmatched = listOf(songs[4].let { "${it.second} - ${it.first}" }), unmatchedTracks = listOf(track("spotify", 4)), reviewTracks = listOf(MatchReview(track("spotify", 1), track("deezer", 2), 0.6))))
         sync("old", "Old favourites", 1, 2, null, report("r2", "old", "Old favourites", 5).copy(added = 1))
         sync("week", "New this week", 2, 3, "orange", report("r3", "week", "New this week", 26).copy(error = told[2]))
@@ -146,6 +149,17 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
             else name to (attr(m.value, "value")?.takeIf { it.isNotEmpty() } ?: if (type == "url") "https://open.spotify.com/track/none" else songs[1].first)
         }
         return fields.joinToString("&") { (k, v) -> "$k=${java.net.URLEncoder.encode(v, "UTF-8")}" }
+    }
+
+    /** Waits for the first run of the multi sync, started as it was made, to be over: until then the pages change by themselves. */
+    fun settled(): PhoneFixture {
+        val end = System.currentTimeMillis() + 60_000
+        val group = env.store.data.groups.single().id
+        while (com.xlollx.songport.shared.Nway.jobsOf(env.store.data, group).any { it.lastReportId == null } || runner.isGroupRunning(group) || com.xlollx.songport.sync.SyncState.running.value.isNotEmpty()) {
+            check(System.currentTimeMillis() < end) { "the multi sync's first run does not end" }
+            Thread.sleep(50)
+        }
+        return this
     }
 
     /** Every name it made up: what a page shows of them is nobody's sentence. */

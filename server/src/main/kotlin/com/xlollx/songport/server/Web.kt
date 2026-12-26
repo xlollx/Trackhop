@@ -507,14 +507,17 @@ class Web(
         val body = StringBuilder(notice(r))
         // Find and filter as in the app: a search (genre:metal asks for exactly that tag) and chips for
         // the favourites, the labels and the tags. The starred syncs come first.
-        val filter = homeFilter(r.query).pruned(jobs)
-        val find = finder(jobs, filter)
+        val listedIds = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).mapTo(HashSet()) { it.id }
+        val listed = jobs.filter { it.id in listedIds }
+        val standsFor = standsFor(env.store.data)
+        val filter = homeFilter(r.query).pruned(listed, standsFor)
+        val find = finder(listed, standsFor, running.keys, filter)
         val lastRun = jobs.maxOfOrNull { it.lastRunEpoch } ?: 0
         // As the app counts them: a multi sync is one.
-        val listedCount = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).size
+        val listedCount = listed.size
         body.append(
-            """<div class="hero"><h2>${th("web_your_playlists_everywhere")}</h2><p class="muted">${thp("stats_n_syncs", listedCount, listedCount)}<span class="more"> · ${thp("sched_services", connected.size, connected.size)}${if (lastRun > 0) " · ${th("status_last", h(Html.date(lastRun)))}" else ""}</span></p>
-<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) tx("running") else tx("sync_all")) else ""}${allButtons()} ${PhoneLook.homeLinks(find.startsWith("<form"), if (jobs.isEmpty() || r.query["select"] == "1") null else homeLink(filter).let { it + (if (it == "/") "?" else "&") + "select=1" })}<a class="hero-link" href="/tools/stats">${th("stats_hero_link")} ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">${th("web_to_fix", it)} ›</a>""" } ?: ""}</div></div>""",
+            """<div class="hero"><h2>${th("web_your_playlists_everywhere")}</h2>${if (listed.isEmpty()) "" else statusLine(listed, standsFor, running.keys, filter, lastRun)}<p class="muted${if (listed.isEmpty()) "" else " wd"}">${thp("stats_n_syncs", listedCount, listedCount)}<span class="more"> · ${thp("sched_services", connected.size, connected.size)}${if (lastRun > 0) " · ${th("status_last", h(Html.date(lastRun)))}" else ""}</span></p>
+<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) tx("running") else tx("sync_all")) else ""}${allButtons()} ${PhoneLook.homeLinks(find.startsWith("<form"), if (jobs.isEmpty() || r.query["select"] == "1") "" else listMenu(homeLink(filter)))}<a class="hero-link" href="/tools/stats">${th("stats_hero_link")} ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">${th("web_to_fix", it)} ›</a>""" } ?: ""}</div></div>""",
         )
         if (connected.size < 1) {
             body.append("""<div class="card${if (jobs.isEmpty()) " wd" else ""}">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
@@ -531,18 +534,21 @@ class Web(
         body.append(find)
         // A multi sync is one card, standing on its source's sync; its other syncs are behind it (as the app's list).
         val anchors = com.xlollx.songport.shared.Nway.anchors(env.store.data)
-        val listedIds = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).mapTo(HashSet()) { it.id }
-        val listed = jobs.filter { it.id in listedIds }
-        val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels) { label(it) })
+        val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels, standsFor) { label(it) })
         // "Up to date", checked in the background: the next load (or the refresh while syncing) shows it.
         FreshnessServer.refresh(env, shown)
         multiWithoutSource().forEach { body.append(multiCardWithoutSource(it)) }
         if (listed.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">${th("web_no_sync_matches_show_them_all", """<a href="/">""")}</p>""")
         // Several syncs at once: "Select" ticks them (plain links and a form, no JavaScript needed).
         val selecting = r.query["select"] == "1"
+        if (filter.isActive && shown.isNotEmpty()) body.append("""<p class="muted ph shown">${h(tp("filter_shown", listed.size, shown.size, listed.size))} <a href="/">${th("filter_clear")}</a></p>""")
         if (shown.isNotEmpty()) body.append(bulkSyncsBar(homeLink(filter), shown.size, selecting))
         val tickAll = selecting && r.query["all"] == "1"
-        for (job in shown) body.append(anchors[job.id]?.let { multiCard(it) } ?: jobCard(job, running.containsKey(job.id), if (selecting) bulkSyncTick(job, tickAll) else ""))
+        val view = cardView(env)
+        val home = homeLink(filter)
+        if (view.tiles) body.append("""<div class="tiles">""")
+        for (job in shown) body.append(anchors[job.id]?.let { multiCard(it, view, home) } ?: jobCard(job, running.containsKey(job.id), view, home, if (selecting) bulkSyncTick(job, tickAll || r.query["pick"] == job.id) else ""))
+        if (view.tiles) body.append("</div>")
         body.append("</div>").append(side).append("</div>")
         val buttons = PhoneLook.homeButtons(
             jobs.any { it.enabled }, running.isNotEmpty(), com.xlollx.songport.notify.NotifyHistory.let { it.unread(it.of(env).entries.value) },
@@ -553,61 +559,6 @@ class Web(
 
     internal fun label(id: String): String = Providers.byId(id)?.label(env) ?: id
 
-    /** The home page's filter, from its address: ?q=words&fav=1&label=id,id&tag=key:value,key. */
-    private fun homeFilter(query: Map<String, String>): SyncFilter {
-        val tags = LinkedHashMap<String, Set<String>>()
-        query["tag"].orEmpty().split(',').mapNotNull { Labels.parseTag(it) }.forEach { (k, v) -> tags[k] = tags[k].orEmpty() + listOfNotNull(v) }
-        return SyncFilter(
-            query = query["q"].orEmpty(), favorite = query["fav"] == "1",
-            labels = query["label"].orEmpty().split(',').filter { it.isNotBlank() }.toSet(), tags = tags,
-            // The crowded-schedule card's "Show them": those syncs only.
-            ids = query["ids"].orEmpty().split(',').filter { it.isNotBlank() }.toSet(),
-        )
-    }
-
-    private fun homeLink(f: SyncFilter): String {
-        val parts = listOfNotNull(
-            f.query.takeIf { it.isNotBlank() }?.let { "q=${q(it)}" },
-            "fav=1".takeIf { f.favorite },
-            f.labels.takeIf { it.isNotEmpty() }?.let { "label=${q(it.joinToString(","))}" },
-            f.tags.takeIf { it.isNotEmpty() }?.let { t -> "tag=" + q(t.flatMap { (k, vs) -> if (vs.isEmpty()) listOf(k) else vs.map { "$k:$it" } }.joinToString(",")) },
-            f.ids.takeIf { it.isNotEmpty() }?.let { "ids=${q(it.joinToString(","))}" },
-        )
-        return if (parts.isEmpty()) "/" else "/?" + parts.joinToString("&")
-    }
-
-    /** The search field and the chips; nothing until there is something to find or filter by. */
-    private fun finder(jobs: List<SyncJob>, f: SyncFilter): String {
-        val labels = env.store.data.settings.labels
-        fun chip(text: String, on: Boolean, to: SyncFilter, dot: String? = null) =
-            """<a class="chip${if (on) " on" else ""}" href="${h(homeLink(to))}"${if (on) " aria-current=\"true\"" else ""}>${dot?.let { """<span class="chip-dot" style="background:${h(it)}"></span>""" } ?: ""}${h(text)}</a>"""
-        val chips = StringBuilder()
-        if (jobs.any { it.favorite }) chips.append(chip("★ ${tx("filter_favorites")}", f.favorite, f.toggleFavorite()))
-        // A label with a name, worn by a sync: one chip each.
-        Labels.inUse(jobs).mapNotNull { Labels.find(labels, it) }.filter { it.name.isNotBlank() }.forEach { l ->
-            chips.append(chip(l.name, l.id in f.labels, f.toggleLabel(l.id), Html.JOB_COLORS[l.color]?.first ?: l.color))
-        }
-        // A tag key alone is one chip; with values, one per value.
-        Labels.keysInUse(jobs).forEach { k ->
-            val on = f.tags.keys.firstOrNull { Labels.fold(it) == Labels.fold(k) }
-            val values = Labels.valuesInUse(jobs, k)
-            if (values.isEmpty()) chips.append(chip(k, on != null, f.toggleTag(on ?: k)))
-            values.forEach { v ->
-                val chosen = on?.let { f.tags[it] }.orEmpty().firstOrNull { Labels.fold(it) == Labels.fold(v) }
-                chips.append(chip("$k: $v", chosen != null, f.toggleTag(on ?: k, chosen ?: v)))
-            }
-        }
-        if (jobs.size < 5 && chips.isEmpty() && !f.isActive) return ""
-        val kept = listOfNotNull(
-            "fav" to "1".takeIf { f.favorite },
-            "label" to f.labels.joinToString(","),
-            "tag" to f.tags.flatMap { (k, vs) -> if (vs.isEmpty()) listOf(k) else vs.map { "$k:$it" } }.joinToString(","),
-            "ids" to f.ids.joinToString(","),
-        ).filter { !it.second.isNullOrEmpty() }.joinToString("") { (n, v) -> """<input type="hidden" name="$n" value="${h(v!!)}">""" }
-        return """<form method="get" action="/" class="finder${if (f.isActive) " on" else ""}" id="find" role="search">$kept<input type="search" name="q" value="${h(f.query)}" placeholder="${th("web_find_a_sync_genre_metal_for")}" aria-label="${th("syncs_find_hint")}"> <button class="secondary">${th("sonic_find")}</button>${if (f.isActive) """ <a href="/">${th("transfer_select_none")}</a>""" else ""}</form>""" +
-            (if (chips.isNotEmpty()) """<p class="chips">$chips</p>""" else "")
-    }
-
     /** The tags other syncs use, as a hint under the editor's field. */
     private fun usedTags(job: SyncJob): String {
         val others = env.store.data.jobs.filter { it.id != job.id }
@@ -615,7 +566,7 @@ class Web(
         return if (used.isEmpty()) "" else " ${th("web_in_use", h(used))}"
     }
 
-    private fun jobCard(job: SyncJob, isRunning: Boolean, tick: String = ""): String {
+    private fun jobCard(job: SyncJob, isRunning: Boolean, view: CardView, home: String, tick: String = ""): String {
         val last = job.lastReportId?.let { env.store.report(it) }
         val status = when {
             isRunning -> progressText(job.id)
@@ -641,18 +592,29 @@ class Web(
         val file = if (Providers.byId(job.target.provider) is LocalFilesProvider) csvFiles().firstOrNull { it.nameWithoutExtension == job.target.playlistId } else null
         val download = file?.let { """ <a class="button secondary" href="/files/${q(it.name)}" download>${th("web_download_csv")}</a>""" } ?: ""
         // Up and down in the list: the order Run all and the app's widgets follow.
-        val all = Labels.favoritesFirst(env.store.data.jobs)
+        val all = shownOrder(env.store.data)
         val at = all.indexOfFirst { it.id == job.id }
         val groups = (listOf(Labels.name(job, env.store.data.settings.labels)) + job.tags.map { (k, v) -> if (v.isEmpty()) k else "$k: $v" }).filter { it.isNotEmpty() }
             .joinToString("") { """ <span class="badge">${h(it)}</span>""" }
         val moves = (if (at > 0) " " + Html.postButton("/syncs/${q(job.id)}/move", "↑", "secondary", mapOf("to" to "up")) else "") +
             (if (at in 0 until all.size - 1) " " + Html.postButton("/syncs/${q(job.id)}/move", "↓", "secondary", mapOf("to" to "down")) else "")
-        return """<div class="card" id="sync-${h(job.id)}"${Html.jobStyle(job.color)}><div class="row"><div class="who">$tick<span class="pair">${logo(job.via ?: job.source.provider, 36)}${logo(job.target.provider, 36)}</span><div><a href="/syncs/${q(job.id)}">${if (radio != null) "$RADIO_ICON " else ""}${if (job.shazam) "$SHAZAM_ICON " else ""}${if (job.aiPrompt != null) "$AI_ICON " else ""}${if (job.favorite) """<span title="${th("favorite_badge_desc")}" aria-label="${th("favorite_badge_desc")}">★</span> """ else ""}<b>${h(job.name)}</b></a><br>
-<span class="muted">${if (radio != null) "${h(job.via?.let { label(it) }?.takeIf { it != radio.station } ?: tx("editor_source_radio"))}: ${h(radio.station)}" else "${h(label(job.source.provider))}: ${h(job.source.playlistName)}"} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { tx("web_new_playlist") })}</span></div></div></div>
+        val marks = """${if (radio != null) "$RADIO_ICON " else ""}${if (job.shazam) "$SHAZAM_ICON " else ""}${if (job.aiPrompt != null) "$AI_ICON " else ""}${if (job.favorite) """<span title="${th("favorite_badge_desc")}" aria-label="${th("favorite_badge_desc")}">★</span> """ else ""}"""
+        val route = (if (radio != null) "${job.via?.let { label(it) }?.takeIf { it != radio.station } ?: tx("editor_source_radio")}: ${radio.station}" else "${label(job.source.provider)}: ${job.source.playlistName}") +
+            " → ${label(job.target.provider)}: ${job.target.playlistName.ifBlank { tx("web_new_playlist") }}"
+        val continues = if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")
+        val anyway = (if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else "") +
+            (if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else "")
+        // From the list, not from the sync's own page, which has them already.
+        val asides = if (isRunning || home.isEmpty()) "" else " " + Html.postButton("/syncs/${q(job.id)}/preview", tx("preview"), "secondary") + """ <a class="button secondary" href="/syncs/${q(job.id)}#edit">${th("edit")}</a>"""
+        val face = cardFace(jobFace(job, home, if (isRunning) status else null, route, marks, onAir.removePrefix("<br>") + continues + anyway + (if (last?.error != null && last.netError == null && !isRunning) communityButton(job.id) else "") + download), view)
+        val history = if (view.size == CardSize.LARGE && !isRunning && last?.ok == true) runHistory(env.store.data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10), view.history) else ""
+        if (view.everywhere) return syncCard("sync-${job.id}", job.color, view, tick, "", face)
+        return syncCard("sync-${job.id}", job.color, view, tick, """<div class="row"><div class="who"><span class="pair">${logo(job.via ?: job.source.provider, 36)}${logo(job.target.provider, 36)}</span><div><a href="/syncs/${q(job.id)}">$marks<b>${h(job.name)}</b></a><br>
+<span class="muted">${h(route)}</span></div></div></div>
 <div>
 <span class="badge">${h(if (radio != null) timingSaid(radio) else timingSaid(job))}</span>${if (job.archive) " <span class=\"badge\">${th("job_archive_badge")}</span>" else if (job.mirrorRemovals) " <span class=\"badge\">${th("web_mirror")}</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">${th("web_two_way")}${if (job.twoWayRemovals) ", ${th("web_removals_too")}" else ""}</span>" else ""}${if (job.enabled && com.xlollx.songport.plugins.PluginNeeds.held(env, job)) " <span class=\"badge\">${th("web_waits_for_a_plugin")}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { th("web_off_scheduled_on", h(it)) } ?: "off"}</span>" else ""}$groups
-<span class="muted">${th("web_last_run", h(Html.date(job.lastRunEpoch)), next)}</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
-<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
+<span class="muted">${th("web_last_run", h(Html.date(job.lastRunEpoch)), next)}</span>$onAir$continues
+<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}$anyway$asides$download$moves</div></div>$history</div>""", face)
     }
 
     /**
@@ -1601,7 +1563,8 @@ if (location.hash.length > 1) {
                 val back = "/syncs/${q(job.id)}"
                 if (rest.getOrNull(1) == "review") return review(r, job, rest.drop(2))
                 if (rest.getOrNull(1) == "removals") return heldRemovals(r, job)
-                if (rest.getOrNull(1) == "matches" && rest.size == 2 && r.method != "POST") return matchViewPage(r, job)
+                if (rest.getOrNull(1) == "matches" && rest.size == 2) return if (r.method == "POST") matchRowAction(r, job) else matchViewPage(r, job)
+                if (rest.drop(1) == listOf("matches", "change") && r.method != "POST") return changeMatchPage(r, job)
                 // A sync of a multi sync is shown, run and changed with its group.
                 // Deleted by itself, it would leave the group's other syncs running without it.
                 multiOf(job)?.let { g ->
@@ -1610,32 +1573,31 @@ if (location.hash.length > 1) {
                 }
                 if (r.method != "POST") return syncPage(r, job)
                 when (rest.getOrNull(1)) {
-                    "run" -> { runner.start(job); redirect(r.ex, back) }
+                    // From a card of the list: back to it, as the list was.
+                    "run" -> { runner.start(job); redirect(r.ex, homeBack(r.form, "sync-${job.id}") ?: back) }
                     // "Search again the N not found" (#103): the last run's misses are forgotten, then it runs.
                     "retry-not-found" -> { if (!runner.isRunning(job.id)) { env.store.forgetLastMisses(job); runner.start(job) }; redirect(r.ex, back) }
                     "preview" -> startPreview(r, job)
                     // After a run stopped by the target's size check: the user says the smaller target is real.
                     // Or by a big change whose copy of the destination could not be made: the user goes ahead without it.
                     "run-anyway" -> { Api.confirmAnyway(env, job); runner.start(job); redirect(r.ex, back) }
-                    "stop" -> { SyncState.stop(job.id); redirect(r.ex, back) }
+                    "stop" -> { SyncState.stop(job.id); redirect(r.ex, homeBack(r.form, "sync-${job.id}") ?: back) }
                     "pause" -> { SyncState.pause(job.id); redirect(r.ex, back) }
                     "resume" -> { SyncState.resume(job.id); redirect(r.ex, back) }
                     // Stopped by the day's limit: whether it goes on by itself once that renews (DailyResume).
                     "continue" -> { setContinues(listOf(job), r.form["on"] == "true"); redirect(r.ex, back) }
-                    "toggle" -> { enablePair(job, !job.enabled); redirect(r.ex, back) }
+                    "toggle" -> { enablePair(job, !job.enabled); redirect(r.ex, homeBack(r.form, "sync-${job.id}") ?: back) }
+                    // The star, on both halves of a two-way sync, as the app's card menu.
+                    "favorite" -> {
+                        env.store.update { d -> d.copy(jobs = d.jobs.map { if (it.id == job.id || it.id == job.linkedJobId || it.linkedJobId == job.id) it.copy(favorite = !job.favorite) else it }) }
+                        redirect(r.ex, homeBack(r.form, "sync-${job.id}") ?: back)
+                    }
                     "schedule" -> {
                         if (job.radio == null && writesToSynology(Providers.byId(job.target.provider)) && r.form["synologyAck"] != "on")
                             return redirect(r.ex, "$back?err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
                         val s = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(job.schedule)
                         val name = r.form["name"]?.trim()?.takeIf { it.isNotEmpty() } ?: job.name
-                        // What the swatches hold: a ready colour, a saved label ("label:<id>"), a colour of one's own, or none.
-                        val pick = r.form["color"]?.let { c ->
-                            when {
-                                c == "custom" -> Html.customColor(r.form["customColor"])
-                                c.startsWith("label:") -> c.removePrefix("label:").takeIf { id -> env.store.data.settings.labels.any { it.id == id } }
-                                else -> c.takeIf { k -> k in Html.JOB_COLORS }
-                            }
-                        }
+                        val pick = pickedColour(r.form)
                         // The page's own form also carries the star, the tags and the colour's name.
                         val grouped = r.form["groups"] == "1"
                         val tags = if (grouped) Labels.cleanTags(r.form["tags"].orEmpty().split(',').mapNotNull { Labels.parseTag(it) }.associate { it.first to it.second.orEmpty() }) else job.tags
@@ -1674,12 +1636,11 @@ if (location.hash.length > 1) {
                         runner.radio.tick(java.time.LocalDateTime.now())
                         redirect(r.ex, "$back?ok=${q(tx("web_saved_2", timingSaid(radio)))}")
                     }
-                    "delete" -> { deletePair(job); redirect(r.ex, "/") }
+                    "delete" -> { deletePair(job); redirect(r.ex, homeBack(r.form, "syncs") ?: "/") }
                     // The order of the list, of Run all and of the app's widgets, as in the app's card menu.
                     "move" -> {
                         // Positions are those of the list as shown: the starred syncs first.
-                        val all = env.store.data.jobs
-                        val at = Labels.favoritesFirst(all).indexOfFirst { it.id == job.id }
+                        val at = shownOrder(env.store.data).indexOfFirst { it.id == job.id }
                         val wanted = when (val to = r.form["to"]) {
                             "up" -> at - 1
                             "down" -> at + 1
@@ -1687,8 +1648,8 @@ if (location.hash.length > 1) {
                             // A position typed as a number, counted from 1.
                             else -> to?.trim()?.toIntOrNull()?.minus(1)
                         }
-                        if (wanted != null) env.store.moveJob(job.id, Labels.storeIndex(all, job.id, wanted.coerceAtLeast(0)))
-                        redirect(r.ex, "/#sync-${job.id}")
+                        if (wanted != null) env.store.moveJob(job.id, storePlace(env.store.data, job.id, wanted.coerceAtLeast(0)))
+                        redirect(r.ex, "/#" + (multiOf(job)?.let { "multi-${it.id}" } ?: "sync-${job.id}"))
                     }
                     else -> send(r.ex, 404, errorPage(404))
                 }
@@ -1875,7 +1836,7 @@ ${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mi
     private fun syncPage(r: Req, job: SyncJob) {
         val running = runner.isRunning(job.id)
         val body = StringBuilder(notice(r))
-        body.append(jobCard(job, running))
+        body.append(jobCard(job, running, CardView(CardSize.LARGE, false, cardView(env).history), home = ""))
         body.append(radioPanel(job))
         val id = q(job.id)
         body.append("""<div class="card actions">""")
@@ -1888,20 +1849,12 @@ ${changesFields(was, if (src is com.xlollx.songport.providers.RulesProvider) "mi
         body.append(Html.postButton("/syncs/$id/toggle", if (job.enabled) tx("charts_spotify_off") else tx("bell_turn_on"), "secondary"))
         body.append(Html.postButton("/syncs/$id/delete", tx("delete"), "danger", confirm = if (halves(job).size > 1) tx("web_delete_this_two_way_sync_and") else tx("web_delete_this_sync_the_playlists_stay")))
         body.append("</div>")
-        // Its place in the list, as a number: quicker than the arrows with many syncs.
-        val all = Labels.favoritesFirst(env.store.data.jobs)
-        if (all.size > 2) {
-            val at = all.indexOfFirst { it.id == job.id } + 1
-            body.append("""<form method="post" action="/syncs/$id/move" class="card row"><label for="pos">${th("web_position_in_the_list_now_of", at, all.size)}</label><input type="number" id="pos" name="to" min="1" max="${all.size}" value="$at" style="max-width:7em"> <button class="secondary">${th("web_move")}</button></form>""")
-        }
-        val labels = env.store.data.settings.labels
+        body.append(placeCard(job))
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == job.schedule) " selected" else ""}>${h(scheduleName(it))}</option>""" }
         body.append(
-            """<form method="post" action="/syncs/$id/schedule" class="card"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(job.name)}">${if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else """${savedScheduleField(job)}${timingFields(job)}
+            """<form method="post" action="/syncs/$id/schedule" class="card" id="edit"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(job.name)}">${if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else """${savedScheduleField(job)}${timingFields(job)}
 ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ownFilesField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
-<label>${th("job_color")}</label><div class="swatches"><label title="${th("account_color_none")}"><input type="radio" name="color" value=""${if (job.color == null) " checked" else ""} aria-label="${th("account_color_none")}"><span class="dot none"></span></label>${Html.JOB_COLORS.entries.joinToString("") { (k, v) -> val n = h(labels.firstOrNull { it.id == k }?.name?.takeIf { it.isNotEmpty() } ?: colourSaid(k)); """<label title="$n"><input type="radio" name="color" value="$k"${if (job.label == k) " checked" else ""} aria-label="$n"><span class="dot" style="background:${v.first}"></span></label>""" }}${labels.filter { !Labels.isBase(it.id) }.joinToString("") { l -> """<label title="${h(l.name)}"><input type="radio" name="color" value="label:${h(l.id)}"${if (job.label == l.id) " checked" else ""} aria-label="${h(l.name)}"><span class="dot" style="background:${h(l.color)}"></span></label>""" }}<label title="${th("job_color_custom")}"><input type="radio" name="color" value="custom"${if (job.label == null && Html.customColor(job.color) != null) " checked" else ""} aria-label="${th("job_color_custom")}"><input type="color" name="customColor" value="${h((Html.customColor(job.color) ?: "#0B84E8").lowercase())}" aria-label="${th("web_pick_your_own_colour")}" onchange="this.previousElementSibling.checked=true"></label></div>
-<input type="hidden" name="groups" value="1">
-<label for="labelName">${th("label_name")}</label><input type="text" id="labelName" name="labelName" maxlength="${Labels.MAX_NAME}" value="${h(Labels.name(job, labels))}"><p class="muted">${th("web_optional_every_sync_with_this")}</p>
+${colourFields(job)}
 <label for="tags">${th("help_tags_title")}</label><input type="text" id="tags" name="tags" value="${h(job.tags.entries.joinToString(", ") { (k, v) -> if (v.isEmpty()) k else "$k=$v" })}" placeholder="genre=metal, mood=gym, kids"><p class="muted">${th("web_separated_by_commas_the_value_after", usedTags(job))}</p>
 <label><input type="checkbox" name="favorite"${if (job.favorite) " checked" else ""}> ${th("web_favourite_shown_first")}</label>
 <p class="pin"><button class="secondary save">${th("web_lidarr_save")}</button>${PhoneLook.cancel("/")}</p></form>""",

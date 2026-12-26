@@ -66,6 +66,7 @@ internal fun Web.settingsPage(r: Web.Req) {
                 Look.set(env, r.form["style"].orEmpty().ifEmpty { Look.style(env) }, r.form["texture"] == "on", r.form["fill"] == "on")
                 return redirect(r.ex, "/settings")
             }
+            "cards", "view" -> return saveCardStyle(r)
             "language" -> {
                 Language.choose(env, r.form["language"].orEmpty())
                 // Said in the language just chosen.
@@ -153,6 +154,7 @@ internal fun Web.settingsPage(r: Web.Req) {
     body.append("""<label class="check"><input type="checkbox" name="texture" value="on"${if (Look.texture(env)) " checked" else ""}> <span>${th("settings_theme_texture")} <span class="muted">${th("web_brushed_metal_grooves_wood_grain")}</span></span></label>
 <label class="check"><input type="checkbox" name="fill" value="on"${if (Look.fill(env)) " checked" else ""}> <span>${th("web_fill_cards_with_the_syncs_colour")} <span class="muted">${th("web_otherwise_the_colour_is_an_accent")}</span></span></label>
 <p><button>${th("web_lidarr_save")}</button></p></form>""")
+    body.append(cardStyleCard())
     val place = HomeSide.place(env)
     val cards = HomeSide.cards(env)
     body.append("""<form method="post" action="/settings" class="card"><input type="hidden" name="action" value="home"><h3>${th("web_home_page")}</h3>

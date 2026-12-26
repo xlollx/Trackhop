@@ -326,6 +326,25 @@ private fun Web.spread(batch: List<SyncReport>, members: List<Nway.Member>, kind
     else env.plural("songs_removed_n", s.songs, "−${s.songs}") + " " + env.plural("from_services_n", s.services, s.services)
 }
 
+/** How many songs the run added and removed, each counted once whatever the services. */
+private fun Web.spreads(batch: List<SyncReport>, members: List<Nway.Member>): Pair<Int, Int> =
+    listOf(NwayChanges.Kind.ADDED, NwayChanges.Kind.REMOVED).map { NwayHistory.spread(env.store.data, batch, members, it).songs }.let { it[0] to it[1] }
+
+/** The menu of a multi sync's card, the app's: what it does reaches every one of its syncs. */
+private fun Web.multiMenu(group: SharedGroup, anchor: SyncJob?, home: String): String {
+    val page = "/multi/${q(group.id)}"
+    return listOfNotNull(
+        """<div class="only-small">${cardButton("$page/run", home, tx("run_now"), "play", "")}</div>""",
+        menuLink(page, tx("nway_open_group"), "folder"),
+        menuLink("$page#edit", tx("edit"), "edit"),
+        Nway.jobsOf(env.store.data, group.id).any { it.enabled }.let { on -> cardButton("$page/toggle", home, tx(if (on) "sync_menu_disable" else "sync_menu_enable"), if (on) "pause" else "play", "") },
+        anchor?.let { cardButton("$page/favorite", home, tx(if (it.favorite) "sync_menu_unfavorite" else "sync_menu_favorite"), "star", "") },
+        anchor?.let { menuLink("$page#colour", tx("job_style"), "palette") },
+        anchor?.takeIf { shownOrder(env.store.data).size >= 2 }?.let { menuLink("$page#pos", tx("sync_menu_move_to"), "numbers") },
+        menuLink("$page/delete", tx("delete"), "bin").replaceFirst("<a ", """<a class="bad" """),
+    ).joinToString("")
+}
+
 private fun Web.notFoundSpread(batch: List<SyncReport>, members: List<Nway.Member>): String? =
     NwayHistory.notFound(batch, members).takeIf { it.songs > 0 }?.let { env.plural("songs_not_found_n", it.songs, "${it.songs}") + " " + env.plural("on_services_n", it.services, it.services) }
 
@@ -347,7 +366,7 @@ internal fun Web.lastMultiRun(members: List<Nway.Member>): SyncReport? = NwayHis
  * route, the last run's tiles (added and removed open the lists, song by song), its timing, last run
  * and state, Sync now and Open.
  */
-internal fun Web.multiCard(group: SharedGroup): String {
+internal fun Web.multiCard(group: SharedGroup, view: CardView, home: String): String {
     val members = multiMembers(group)
     val anchor = members.firstOrNull()?.down
     val run = multiRun(group, members)
@@ -372,12 +391,37 @@ internal fun Web.multiCard(group: SharedGroup): String {
     val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · ${th("web_next", h(Html.date(it)))}" } ?: ""
     val lastRun = members.flatMap { listOfNotNull(it.down, it.up) }.maxOfOrNull { it.lastRunEpoch } ?: 0
     val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) th("sync_paused") else th("widget_running")}</span>""" else Html.postButton("/multi/$id/run", tx("shared_sync_now"))
-    return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><div class="row"><div class="who"><div><a href="/multi/$id">${if (anchor?.favorite == true) """<span title="${th("favorite_badge_desc")}" aria-label="${th("favorite_badge_desc")}">★</span> """ else ""}<b>${h(group.name)}</b> <span class="muted">· ${th("web_multi_sync")}</span></a><br>
+    val star = if (anchor?.favorite == true) """<span title="${th("favorite_badge_desc")}" aria-label="${th("favorite_badge_desc")}">★</span> """ else ""
+    val jobs = members.flatMap { listOfNotNull(it.down, it.up) }
+    val runs = NwayHistory.runs(env.store.data.reports, members)
+    val continues = if (run == null) continuesLine(jobs, "/multi/$id/continue") else ""
+    val waits = if (run == null) waitingLines(group, members) else ""
+    val face = CardFace(
+        href = "/multi/$id", title = group.name, marksHtml = star, route = multiLine(members), routeShort = multiLine(members),
+        from = members.firstOrNull()?.playlist?.provider.orEmpty(), to = members.drop(1).map { it.playlist.provider },
+        state = groupState(jobs, "/multi/$id"), stateHtml = if (run != null) status else null,
+        change = if (run != null) null else spreads(batch, members).takeIf { it.first > 0 || it.second > 0 },
+        have = last?.sourceCount, of = null, percent = run?.fraction?.let { (it * 100).toInt() },
+        figuresHtml = if (last == null || !last.ok || run != null) "" else figures(listOf(
+            Figure("", spread(batch, members, NwayChanges.Kind.ADDED) ?: "0 ${tx("stat_added")}", "", "/multi/$id/added"), Figure("", spread(batch, members, NwayChanges.Kind.REMOVED) ?: "0 ${tx("stat_removed")}", "", "/multi/$id/removed"),
+            Figure("", notFoundSpread(batch, members) ?: "0 ${tx("stat_not_found")}", ""), Figure("${last.sourceCount}", tx("stat_tracks"), ""),
+        )),
+        history = runs, moreHtml = (if (last?.error != null && run == null) """<p class="${if (last.netError != null) "net" else "err"}">${h(last.error)}</p>""" else "") + continues + waits,
+        schedule = timing + " · " + if (lastRun > 0) Html.date(lastRun) else tx("last_run_never"),
+        next = anchor?.takeIf { !paused }?.let { Runner.nextRun(env.store.data, it) }?.takeIf { it > System.currentTimeMillis() }?.let { tx("tile_next_run", shortWhen(it)) },
+        firstHtml = menuLink("/multi/$id", tx("nway_open_group"), "folder").replaceFirst("<a ", """<a class="button secondary pv" """),
+        runHtml = if (run != null) "" else cardButton("/multi/$id/run", home, tx("shared_sync_now"), if (view.tiles || view.size == CardSize.MEDIUM) "play" else "sync", "rn"),
+        running = run != null, menuHtml = if (run != null) "" else multiMenu(group, anchor, home),
+    )
+    val inside = cardFace(face, view, route(members))
+    if (view.everywhere) return syncCard("multi-${group.id}", anchor?.color, view, "", "", inside)
+    val history = if (view.size == CardSize.LARGE && run == null && last?.ok == true) runHistory(runs, view.history) else ""
+    return syncCard("multi-${group.id}", anchor?.color, view, "", """<div class="row"><div class="who"><div><a href="/multi/$id">$star<b>${h(group.name)}</b> <span class="muted">· ${th("web_multi_sync")}</span></a><br>
 <span class="muted">${h(multiLine(members))}</span></div></div></div>
 ${route(members)}
 $tiles<div><span class="badge">${h(timing)}</span>${if (paused) " <span class=\"badge\">${th("web_paused")}</span>" else ""}
-<span class="muted">${th("web_last_run", h(Html.date(lastRun)), next)}</span>${if (run == null) continuesLine(members.flatMap { listOfNotNull(it.down, it.up) }, "/multi/$id/continue") else ""}
-${if (run == null) waitingLines(group, members) else ""}<div class="row"><div>$status</div><div class="actions">$button <a class="button secondary" href="/multi/$id">${th("settings_open")}</a></div></div></div></div>"""
+<span class="muted">${th("web_last_run", h(Html.date(lastRun)), next)}</span>$continues
+$waits<div class="row"><div>$status</div><div class="actions">$button <a class="button secondary" href="/multi/$id">${th("settings_open")}</a></div></div>$history</div>""", inside)
 }
 
 // ------------------------------------------------------------------ pages
@@ -499,7 +543,19 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
         "run" -> {
             if (r.method != "POST") return redirect(r.ex, back)
             if (!runner.startGroup(group)) return redirect(r.ex, "$back?err=${q(tx("web_it_is_running_already"))}")
-            redirect(r.ex, back)
+            redirect(r.ex, homeBack(r.form, "multi-${group.id}") ?: back)
+        }
+        // How its card looks (SyncStyleWeb.kt): the star from the card's menu, or the whole form.
+        "favorite", "style" -> {
+            if (r.method != "POST") return redirect(r.ex, "$back#colour")
+            val done = saveMultiStyle(r, group, starOnly = rest[1] == "favorite")
+            redirect(r.ex, homeBack(r.form, "multi-${group.id}") ?: if (done) "$back?ok=${q(tx("web_lidarr_saved"))}" else back)
+        }
+        "toggle" -> {
+            if (r.method != "POST") return redirect(r.ex, back)
+            if (runner.isGroupRunning(group.id)) return redirect(r.ex, "$back?err=${q(BUSY)}")
+            if (!toggleMulti(group)) return redirect(r.ex, "$back?err=${q(tx("web_the_change_could_not_be_saved"))}")
+            redirect(r.ex, homeBack(r.form, "multi-${group.id}") ?: back)
         }
         "stop" -> {
             if (r.method != "POST") return redirect(r.ex, back)
@@ -772,10 +828,11 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val anchor = src?.down
     if (anchor != null && !busy) {
         val paused = members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
-        body.append("""<h2>${th("bulk_schedule")}</h2><form method="post" action="$back/schedule" class="card"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(group.name)}" maxlength="${com.xlollx.songport.shared.Invite.MAX_NAME}">
+        body.append("""<h2 id="edit">${th("bulk_schedule")}</h2><form method="post" action="$back/schedule" class="card"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(group.name)}" maxlength="${com.xlollx.songport.shared.Invite.MAX_NAME}">
 ${timingFields(anchor)}
 <label class="check"><input type="checkbox" name="paused"${if (paused) " checked" else ""}> ${th("web_pause_the_multi_sync_does_not")}</label>
 <p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+        body.append(multiStyleCard(group, anchor))
         body.append("""<p class="actions"><a class="button danger" href="$back/delete">${th("web_delete_multi_sync")}</a></p>""")
     }
     send(r.ex, 200, page(group.name, body.toString(), refresh = if (busy) 5 else null))

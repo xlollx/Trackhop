@@ -36,6 +36,25 @@ internal object PhoneLook {
         "lock" to "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
         "hub" to "M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 1.5a2.5 2.5 0 0 0-.75 4.88V8.6h1.5V6.38A2.5 2.5 0 0 0 12 1.5zM4 7.5a2.5 2.5 0 1 0 2.02 3.97l2.2.8.5-1.42-2.2-.8A2.5 2.5 0 0 0 4 7.5zm16 0a2.5 2.5 0 0 0-2.52 2.55l-2.2.8.5 1.42 2.2-.8A2.5 2.5 0 1 0 20 7.5zM9.3 14.2l-1.5 2.03a2.5 2.5 0 1 0 1.2.9l1.5-2.04-1.2-.89zm5.4 0-1.2.89 1.5 2.03a2.5 2.5 0 1 0 1.2-.89l-1.5-2.03z",
         "radio" to "M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.11 0 2-.9 2-2V8c0-1.11-.89-2-2-2H8.3l8.26-3.34L15.88 1 3.24 6.15zM7 20c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-8h-2v-2h-2v2H4V8h16v4z",
+        "check" to "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+        "done" to "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
+        "warning" to "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
+        "schedule" to "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z",
+        "block" to "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z",
+        "eye" to "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z",
+        "edit" to "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+        "more" to "M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+        "play" to "M8 5v14l11-7z", "stop" to "M6 6h12v12H6z", "pause" to "M6 19h4V5H6v14zm8-14v14h4V5h-4z",
+        "info" to "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z",
+        "offline" to "M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3 0 1.13-.64 2.11-1.56 2.62l1.45 1.45C23.16 18.16 24 16.68 24 15c0-2.64-2.05-4.78-4.65-4.96zM3 5.27l2.75 2.74C2.56 8.15 0 10.77 0 14c0 3.31 2.69 6 6 6h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z",
+        "swap" to "M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z",
+        "star" to "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+        "palette" to "M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z",
+        "numbers" to "M20.5 10l.5-2h-4l1-4h-2l-1 4h-4l1-4h-2L9 8H5l-.5 2h4l-1 4h-4L3 16h4l-1 4h2l1-4h4l-1 4h2l1-4h4l.5-2h-4l1-4h4zm-7 4h-4l1-4h4l-1 4z",
+        "folder" to "M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z",
+        "bin" to "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+        "grid" to "M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z",
+        "rows" to "M19 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zm0 6H5v-4h14v4zm0-16H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6H5V5h14v4z",
         "people" to "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
     )
 
@@ -117,9 +136,9 @@ internal object PhoneLook {
             """<a class="rb bell" href="/notifications" aria-label="${th("bell_title")}${if (unread > 0) ", ${th("web_not_read", unread)}" else ""}">${icon("bell")}${com.xlollx.songport.notify.NotifyHistory.badge(unread, false)?.let { """<b aria-hidden="true">$it</b>""" } ?: ""}</a>""" + support
 
     /** On the line of the count, as the app: the magnifier that opens the search, and the way to pick several syncs ([select], its address). */
-    fun homeLinks(find: Boolean, select: String?): String =
+    fun homeLinks(find: Boolean, menu: String): String =
         (if (find) """<a class="ib ph" href="#find" aria-label="${th("syncs_find_hint")}">${icon("search")}</a>""" else "") +
-            (select?.let { """<a class="ib ph" href="${h(it)}" aria-label="${th("bulk_select_syncs")}">${icon("select")}</a>""" } ?: "")
+            (if (menu.isEmpty()) "" else """<details class="mo ph lm"><summary aria-label="${th("syncs_menu")}">${icon("more")}</summary><div class="menu"><b class="t">${th("syncs_menu")}</b>$menu</div></details>""")
 
     /** Cancel beside a form's button, on a phone, where the wide page has none (there, Back and the menu are in sight). */
     fun cancel(href: String): String = """ <a class="button secondary ph" href="$href">${th("cancel")}</a>"""
@@ -257,6 +276,9 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .hero .more{display:none}
 §§ .hero .muted{flex:1 1 auto;margin:8px 0;font-size:14px;font-weight:600;color:var(--ink)}
 §§ .hero .actions{display:contents}
+§§ .stand{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;margin:0;font-size:14px;color:var(--ink-3);text-decoration:none}§§ .stand b{font-weight:600;color:var(--ink)}
+§§ .stand .mi{width:18px;height:18px}§§ .stand.bad .mi{color:var(--err)}§§ .stand.fix .mi{color:var(--warn,var(--link))}§§ .stand.good .mi{color:var(--good-ink)}
+§§ .shown{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px;font-size:14px}§§ .shown a{padding:10px 0}
 §§ .ib{display:flex;align-items:center;justify-content:center;order:5;width:44px;height:44px;margin:0 -8px;color:var(--ink-2)}
 §§ .hero-link[href$="/tofix"]{order:9}
 §§ .hero-link{margin:0;padding:12px 0;color:var(--link)}
@@ -268,13 +290,6 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .chips.ph{display:flex}
 §§ .card:not(.tool):not(.rows){padding:16px;margin-bottom:12px}
 §§ .adds .card[id^="sync-"]::after,§§ .adds .card[id^="multi-"]::after{display:none}
-§§ .adds .card[id^="sync-"] .who,§§ .adds .card[id^="multi-"] .who{padding-inline-end:52px}
-§§ .adds .card[id^="sync-"] .who .muted{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}§§ .adds .card[id^="sync-"] .who>div{min-width:0}
-§§ .adds .card[id] form[action$="/run"],§§ .adds .card[id] form[action$="/stop"]{position:absolute;top:14px;right:14px}
-§§ .adds .card[id] form[action$="/run"] button,§§ .adds .card[id] form[action$="/stop"] button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;background:var(--surface-2);color:var(--ink);box-shadow:none;font-size:0}
-§§ .adds .card[id] form[action$="/run"] button::before,§§ .adds .card[id] form[action$="/stop"] button::before{content:"";width:0;height:0;margin-left:3px;border:7px solid transparent;border-left:11px solid currentColor;border-right:0}
-§§ .adds .card[id] form[action$="/stop"] button::before{width:12px;height:12px;margin:0;border:0;background:currentColor}
-§§ .adds .card[id] form[action$="/move"],§§ .adds .card[id^="multi-"]:not(.err) .actions>a.button.secondary[href*="/multi/"]{display:none}
 §vinyl .card[id^="sync-"] .who,§vinyl .card[id^="multi-"] .who{padding-inline-end:60px}§walnut .card[id^="sync-"] .who,§walnut .card[id^="multi-"] .who{padding-inline-end:24px}
 §walnut .card:not(.tool):not(.rows){padding:16px 24px}§satin .card[style*="--ja"]:not(.tool){padding-left:28px}
 §§ .card[id^="sync-"] .who a,§§ .card[id^="multi-"] .who a{color:var(--ink);font-size:16px;font-weight:600}
@@ -306,6 +321,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .card>ul{list-style:none;margin:0;padding:0}§§ .card>ul>li{padding:6px 0;margin:0}
 §§ a.nway-pick::after{content:"";flex:none;width:24px;height:24px;margin-inline-start:auto;background:var(--ink-3);-webkit-mask:$CHEVRON center/24px no-repeat;mask:$CHEVRON center/24px no-repeat}
 §§ .chips{gap:8px}§§ .chip{min-height:36px;padding:6px 14px;font-size:14px;font-weight:500;border-radius:18px}
+§§ .chips.slide{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:3px 16px}§§ .slide>.chip{flex:none;white-space:nowrap}§§ .slide>.on{order:-1}§§ .slide>:first-child{order:-2}§§ .slide .ph{display:flex;margin-inline-start:-4px}§§ .slide .mi{width:18px;height:18px}
 §§ .chip:not(.on){background:none;border-color:var(--ring);box-shadow:none}
 §§ .day{position:relative;margin:0 6px 8px 0!important;padding:0!important;min-height:0!important;display:inline-flex!important}
 §§ .day>input[type=checkbox]{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;-webkit-appearance:none;appearance:none;margin:0;border:1px solid var(--ring);border-radius:18px;cursor:pointer}
@@ -384,7 +400,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 """
 
     val CSS: String by lazy {
-        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS" + "@media $PHONE{" + tokens() + BOTH + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE}\n"
+        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS" + "@media $PHONE{" + tokens() + BOTH + SyncCardsCss.PHONE + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE${SyncCardsCss.side}}\n"
         LookCss.names(css).lines().filter { it.isNotBlank() }.joinToString("\n") + "\n"
     }
 }
