@@ -1,7 +1,27 @@
 {
- "checked": "2026-12-26T12:58:03Z",
- "unanswered": 1,
+ "checked": "2026-12-27T13:11:13Z",
+ "unanswered": 3,
  "reviews": [
+  {
+   "id": "bd2f8f9f-ef5a-4e88-b975-011443883b51",
+   "author": "Vanessa Cannillo",
+   "stars": 5,
+   "text": "Ottima! Mi ha facilitato decisamente le cose",
+   "language": "it",
+   "version": "2.5.0",
+   "date": "2026-12-26T19:10:37Z",
+   "replied": false
+  },
+  {
+   "id": "aec19c6a-d75d-4999-bc96-2e9098ccd59d",
+   "author": "Pierre West",
+   "stars": 1,
+   "text": "it keeps crashing non stop.",
+   "language": "pl",
+   "version": "2.5.0",
+   "date": "2026-12-26T18:16:14Z",
+   "replied": false
+  },
   {
    "id": "911b274d-aea5-419f-a51c-e5af9410075c",
    "author": "Om Lodha",
