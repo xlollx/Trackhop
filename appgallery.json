@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-27T12:04:34Z",
+ "checked": "2026-12-28T14:50:19Z",
  "reports": {
   "appDownloadExport": {
    "columns": [
@@ -19,36 +19,36 @@
     "New installs",
     "Total uninstalls"
    ],
-   "days": 51,
+   "days": 53,
    "totals": {
-    "Valid impressions": 4220.0,
-    "Details UV (reported by client)": 49.0,
-    "Total downloads": 144.0,
-    "Successful updates": 129.0,
+    "Valid impressions": 4299.0,
+    "Details UV (reported by client)": 50.0,
+    "Total downloads": 146.0,
+    "Successful updates": 131.0,
     "New downloads": 15.0,
-    "Successful installs": 134.0,
+    "Successful installs": 136.0,
     "Uninstalls": 19.0,
     "Sharings": 0,
-    "Icon clicks": 63.0,
+    "Icon clicks": 64.0,
     "New installs": 15.0,
-    "Total uninstalls": 146.0
+    "Total uninstalls": 147.0
    },
    "last_day": {
-    "Date": "20261225",
-    "Valid impressions": "65",
-    "Valid impression CTR": "0.00%",
-    "Details UV (reported by client)": "0",
-    "Total downloads": "0",
-    "Successful updates": "0",
+    "Date": "20261227",
+    "Valid impressions": "27",
+    "Valid impression CTR": "3.70%",
+    "Details UV (reported by client)": "1",
+    "Total downloads": "1",
+    "Successful updates": "1",
     "New downloads": "0",
     "Details page conversion rate": "0.00%",
-    "Successful installs": "0",
+    "Successful installs": "1",
     "Installation success rate": "0.00%",
     "Uninstalls": "0",
     "Sharings": "0",
-    "Icon clicks": "0",
+    "Icon clicks": "1",
     "New installs": "0",
-    "Total uninstalls": "1"
+    "Total uninstalls": "0"
    }
   }
  }
