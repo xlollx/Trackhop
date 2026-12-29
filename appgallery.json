@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-28T14:50:19Z",
+ "checked": "2026-12-29T13:57:33Z",
  "reports": {
   "appDownloadExport": {
    "columns": [
@@ -21,7 +21,7 @@
    ],
    "days": 53,
    "totals": {
-    "Valid impressions": 4299.0,
+    "Valid impressions": 4353.0,
     "Details UV (reported by client)": 50.0,
     "Total downloads": 146.0,
     "Successful updates": 131.0,
@@ -35,8 +35,8 @@
    },
    "last_day": {
     "Date": "20261227",
-    "Valid impressions": "27",
-    "Valid impression CTR": "3.70%",
+    "Valid impressions": "76",
+    "Valid impression CTR": "1.32%",
     "Details UV (reported by client)": "1",
     "Total downloads": "1",
     "Successful updates": "1",
