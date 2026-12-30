@@ -31,7 +31,7 @@ internal class RecipeProvider(private val number: Int, private val services: Diy
     override val searchParallelism = 1
     override val removalsAsk = true
 
-    override fun isConfigured(ctx: Env) = services.recipe(number) != null
+    override fun isConfigured(ctx: Env) = services.recipe(number) != null || services.received(number)
     override fun isConnected(ctx: Env) = services.signedIn(number)
     /** Always asked: [tracks] says why it cannot be read, which "not connected" would not. */
     override fun canRead(ctx: Env, playlistId: String) = true
@@ -91,7 +91,7 @@ internal class RecipeProvider(private val number: Int, private val services: Diy
     private suspend fun <T> asked(ctx: Env, call: suspend RecipeRunner.() -> T): T {
         val name = label(ctx)
         val runner = services.runner(number)
-            ?: throw ProviderException(ctx.text(if (services.newer(number)) "diy_newer" else if (services.received(number)) "diy_sign_in" else "diy_gone", name))
+            ?: throw ProviderException(ctx.text(if (services.newer(number)) "diy_newer" else if (services.received(number)) "diy_teach_first" else "diy_gone", name))
         return try {
             runner.call()
         } catch (e: CancellationException) {

@@ -3,6 +3,7 @@ package com.xlollx.songport.plugins
 import com.xlollx.songport.data.ConfigBackup
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.diy.DiyNames
+import com.xlollx.songport.diy.DiyService
 import com.xlollx.songport.diy.DiyServices
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.Env
@@ -63,7 +64,7 @@ object PluginNeeds {
         SERVICE,
         /** Built into Trackhop, and added there but not here. No sync needs it. */
         BUILT_IN,
-        /** A do-it-yourself service whose recipe is here and whose sign-in is not: a backup never brings one. */
+        /** A do-it-yourself service that is here by name and has to be taught, or signed in to, again: a backup never brings how it is read, nor a sign-in. */
         SIGN_IN,
     }
 
@@ -97,6 +98,7 @@ object PluginNeeds {
         DiyServices.numberOf(id)?.let { n ->
             val here = Providers.diy()?.get(n)
             return when {
+                here?.state == DiyService.State.RECEIVED -> Need(Kind.SIGN_IN, here.name)
                 here == null || here.recipe == null -> Need(Kind.SERVICE, here?.name ?: DiyNames.said(n))
                 !Providers.byId(id)!!.isConnected(env) -> Need(Kind.SIGN_IN, here.name)
                 else -> null

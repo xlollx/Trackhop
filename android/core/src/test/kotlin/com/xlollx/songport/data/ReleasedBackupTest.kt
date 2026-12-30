@@ -124,13 +124,13 @@ class ReleasedBackupTest {
         "data.Settings.watchNotices", "data.Settings.watched",
         // The pairs of songs told apart in the review (2.6.0), left out of the file when there are none: 2.4.6 may match them again, as it did.
         "data.StoreData.twoSongs", "data.ConfigBackup.Snapshot.twoSongs",
-        // The do-it-yourself services' recipes (2.6.0, off): written only where there are some. 2.4.6 leaves them out, and their syncs find no such service, as those of a web plugin do.
+        // The do-it-yourself services, by name and page (2.6.0): written only where there are some. 2.4.6 leaves them out, and their syncs find no such service, as those of a web plugin do.
         "data.ConfigBackup.Snapshot.diy",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong")
+        "diy.SavedDiy", "sync.OwnFiles.Removes", "model.KeptOutSong")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

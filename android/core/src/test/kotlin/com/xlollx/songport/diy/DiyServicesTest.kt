@@ -111,59 +111,97 @@ class DiyServicesTest {
 
     // ------------------------------------------------------------------ backups
 
-    @Test fun aBackupBringsTheRecipeAndNeverTheSignIn() {
+    @Test fun aBackupBringsTheNameAndThePageAlone() {
         val from = Device()
         from.here { add(); sync("j", "custom.1"); env.tokens.set("custom.1", RecipeSession(mapOf("api.musicablu.example" to "sid=s3cr3t")).toTokens()) }
         val text = from.export()
-        assertTrue("the user's own number comes too", "u-4711" in text)
-        assertFalse("s3cr3t" in text)
+        assertEquals(listOf(SavedDiy(1, "Musica Blu", "https://www.musicablu.example/library")), ConfigBackup.read(text).diy)
+        for (w in listOf("s3cr3t", "u-4711", "api.musicablu", "graphql", "x-csrf-token", "9f2c")) assertFalse(w, w in text)
         assertFalse(from.here { EncryptedBackup.collect(env) }.vault.keys.toString(), from.here { EncryptedBackup.collect(env) }.vault.keys.any { it.startsWith("custom") })
         val to = Device()
         val dry = to.here { PluginNeeds.missing(env, ConfigBackup.read(text), before = true) }
         assertEquals(listOf(PluginNeeds.Missing(PluginNeeds.Kind.SIGN_IN, listOf("Musica Blu"), 1)), dry)
         val s = to.import(text)
         assertEquals(dry, s.missing)
-        assertEquals(DiyService.State.RECEIVED, to.services.get(1)!!.state)
+        val here = to.services.get(1)!!
+        assertEquals(listOf("Musica Blu", DiyService.State.RECEIVED, null, "https://www.musicablu.example/library"), listOf(here.name, here.state, here.recipe, here.start))
         val job = to.env.store.job("j")!!
         assertTrue("its schedule waits", to.here { PluginNeeds.waits(env, job) })
-        to.services.allow(1)
-        assertEquals(DiyService.State.SIGN_IN, to.services.get(1)!!.state)
-        assertTrue("still", to.here { PluginNeeds.waits(env, job) })
         to.site.signedIn += "custom.1"
-        assertFalse("and goes on by itself once signed in", to.here { PluginNeeds.waits(env, job) })
+        assertTrue("a sign-in alone is not enough", to.here { PluginNeeds.waits(env, job) })
+        to.site.signedIn += DiyServices.TRIAL
+        to.services.replace(1, FakeSite.recipe)
+        assertFalse("and goes on by itself once taught again", to.here { PluginNeeds.waits(env, job) })
     }
 
-    /** Anybody can have written the file: with a sign-in there already, its recipe is still not run. */
-    @Test fun aReceivedRecipeSendsNothingUntilTheUserAllowsIt() = runBlocking {
+    /** Whatever else a file says of a service, a whole recipe too, is left there. */
+    @Test fun onlyANameAndAPageComeIn() {
+        val from = Device()
+        from.here { add() }
+        val whole = from.export().replace("\"name\": \"Musica Blu\"", "\"recipe\": ${FakeSite.RECIPE}, \"received\": false, \"name\": \"Musica Blu\"")
+        assertTrue("graphql" in whole)
+        val to = Device()
+        to.import(whole)
+        assertEquals(DiyService.State.RECEIVED, to.services.get(1)!!.state)
+        assertFalse("graphql" in to.file.readText())
+        // Nor one written into this device's own file beside its mark.
+        to.file.writeText("""{"format": 1, "last": 1, "services": [{"number": 1, "recipe": ${FakeSite.RECIPE}}], "received": [1]}""")
+        assertNull(to.open().get(1)!!.recipe)
+        for ((name, start) in listOf("" to "https://a.example/", "Musica\u202eBlu" to "https://a.example/", "X" to "", "X" to "http://a.example/", "X" to "https://192.168.1.1/", "X" to "https://localhost/", "X" to "https://me@a.example/", "X" to "https://a.example:8443/", "X" to "javascript:alert(1)")) {
+            val other = Device()
+            assertEquals("$name $start", emptyMap<String, String>(), other.services.restore(listOf(SavedDiy(1, name, start))))
+            assertTrue("$name $start", other.services.all().isEmpty())
+            assertNull(other.services.seen(SavedDiy(1, name, start)))
+        }
+    }
+
+    /** One that came with a file sends nothing and is offered nowhere; the mark of where it came from stays until it is taught here. */
+    @Test fun aReceivedServiceSendsNothingUntilItIsTaughtHere() = runBlocking {
         val from = Device()
         from.here { add() }
         val text = from.export()
-        assertFalse("the file cannot say it is allowed", "received" in text)
         val to = Device()
         to.import(text)
         to.site.signedIn += "custom.1"
         to.site.playlist("p1", "Jazz", "a")
         fun read() = to.here { runBlocking { runCatching { Providers.byId("custom.1")!!.playlists(env) } } }
         repeat(2) {
-            assertEquals("diy_sign_in(Musica Blu)", read().exceptionOrNull()!!.message)
+            assertEquals("diy_teach_first(Musica Blu)", read().exceptionOrNull()!!.message)
             assertNull(to.services.runner(1))
+            assertTrue(to.services.offered().isEmpty())
             assertFalse(to.here { Providers.byId("custom.1")!!.isConnected(env) })
+            assertFalse(to.services.madeHere(1))
             // A restart, a sign-in and the same file again change nothing.
             to.services = to.open(); to.services.mended(1); to.import(text)
-            assertEquals(DiyService.State.RECEIVED, to.services.get(1)!!.state)
+            assertEquals(listOf(DiyService.State.RECEIVED), to.services.all().map { it.state })
         }
+        assertEquals("1", to.env.keyValues("diy_state")["from a file 1"])
         assertEquals(0, to.site.calls.size)
-        to.services.allow(1)
+        to.site.signedIn += DiyServices.TRIAL
+        to.services.replace(1, FakeSite.recipe)
         assertEquals(1, read().getOrThrow().size)
-        // Allowed here once: the same file does not ask again, and one taught here never did.
+        assertTrue(to.services.madeHere(1))
+        assertTrue(to.env.keyValues("diy_state")["from a file 1"].isNullOrEmpty())
+        // Taught here once: the same file does not ask again, and one taught here never did.
         to.import(text); from.import(text)
-        assertEquals(listOf(DiyService.State.READY, DiyService.State.READY), listOf(to, from).map { it.services.get(1)!!.state })
-        // Taught again here, it is the user's own.
-        val other = Device()
-        other.import(text)
-        other.site.signedIn += DiyServices.TRIAL
-        other.services.replace(1, FakeSite.recipe)
-        assertEquals(DiyService.State.READY, other.services.get(1)!!.state)
+        assertEquals(listOf(DiyService.State.READY, DiyService.State.READY), listOf(to, from).map { it.services.all().single().state })
+    }
+
+    /** The numbers are this device's to give: the highest one in a file does not use them up, and one past the last is refused before anything is written. */
+    @Test fun theNumbersOfAFileAreNotTaken() {
+        val d = Device()
+        assertEquals(mapOf("custom.9999" to "custom.1"), d.services.restore(listOf(SavedDiy(9_999, "Musica Blu", "https://www.musicablu.example/library"))))
+        d.services.remove(1)
+        assertEquals("custom.2", d.add(named("Mia")).id)
+        // This device's own file, edited by hand.
+        d.file.writeText(d.file.readText().replace("\"last\": 2", "\"last\": 9999"))
+        d.services = d.open(); d.site.signedIn += DiyServices.TRIAL
+        val before = d.file.readText()
+        assertTrue(runCatching { d.services.add(named("Terza")) }.exceptionOrNull() is IllegalArgumentException)
+        assertEquals(before, d.file.readText())
+        assertTrue("the trial's sign-in stays where it was", DiyServices.TRIAL in d.site.signedIn)
+        assertTrue(d.services.restore(listOf(SavedDiy(1, "Quarta", "https://a.example/"))).isEmpty())
+        assertEquals(1, d.services.all().size)
     }
 
     @Test fun aVaultEntryInAForeignFileIsNotTaken() {
@@ -201,14 +239,6 @@ class DiyServicesTest {
         d.import(text)
         assertEquals(listOf(better), d.services.all().map { it.recipe })
         assertEquals("custom.1", d.env.store.job("j")!!.source.provider)
-    }
-
-    @Test fun whatIsNoRecipeInAFileIsLeftOut() {
-        val from = Device()
-        from.here { add() }
-        val to = Device()
-        to.import(from.export().replace("\"api.musicablu.example\"", "\"192.168.1.1\"").replace("https://api.musicablu.example", "https://192.168.1.1"))
-        assertTrue(to.services.all().isEmpty())
     }
 
     @Test fun withoutServicesOrSwitchedOffTheFileIsTheOneOfBefore() {

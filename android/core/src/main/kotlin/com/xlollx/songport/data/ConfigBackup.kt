@@ -84,7 +84,7 @@ object ConfigBackup {
         @EncodeDefault(EncodeDefault.Mode.NEVER) val plugins: List<com.xlollx.songport.plugins.SavedPlugin>? = null,
         /** Every plugin in use, plugin apps too, and what needs it; left out when there is none (and unknown to 2.4.6 and older). */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val pluginsUsed: List<com.xlollx.songport.plugins.UsedPlugin>? = null,
-        /** The do-it-yourself services, what is this user's in them too, never their sign-ins; left out when there are none (and unknown to 2.4.6 and older). */
+        /** The do-it-yourself services by name and page alone, never how they are read nor their sign-ins; left out when there are none (and unknown to 2.4.6 and older). */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val diy: List<com.xlollx.songport.diy.SavedDiy>? = null,
         /** How many playlists shared with other people stayed where the file was written: their keys do not travel. Left out when none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val sharedLeft: Int = 0,

@@ -276,7 +276,7 @@ class KeptDataTest {
         val written = ConfigBackup.read(ConfigBackup.export(from, "Trackhop test", history = true, deviceName = "Test")).copy(
             plugins = listOf(SavedPlugin("org.example.p", "{}", "https://p.example.org", listed = false, granted = setOf("read"), enabled = true)),
             pluginsUsed = listOf(UsedPlugin("web", "org.example.p", "P", "1.0", listOf("j"))),
-            diy = listOf(SavedDiy(1, Json.parseToJsonElement(FakeSite.RECIPE))),
+            diy = listOf(SavedDiy(1, "Musica Blu", "https://www.musicablu.example/library")),
         )
         val plain = Notify.intoBackup(from, json.encodeToString(ConfigBackup.Snapshot.serializer(), written))
         val secrets = EncryptedBackup.collect(from).copy(pluginKeys = mapOf("org.example.p" to SavedKey("https://p.example.org", "key-of-the-test")))

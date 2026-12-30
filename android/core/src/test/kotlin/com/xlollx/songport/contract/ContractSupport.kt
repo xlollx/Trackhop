@@ -130,7 +130,8 @@ class ContractEnv : Env {
     override val redirectUri = "songport://callback"
     val logs: MutableList<String> = Collections.synchronizedList(ArrayList())
     override fun text(name: String, vararg args: Any) = name + if (args.isEmpty()) "" else args.joinToString(",", "(", ")")
-    override fun log(tag: String, message: String) { logs += "[$tag] $message" }
+    /** As the app and the server keep a line. */
+    override fun log(tag: String, message: String) { logs += "[$tag] ${com.xlollx.songport.diy.DiyNames.logged(message)}" }
     override fun startAuth(provider: MusicProvider, mode: AuthMode) = Unit
     private val kv = HashMap<String, KeyValues>()
     override fun keyValues(name: String): KeyValues = kv.getOrPut(name) {
