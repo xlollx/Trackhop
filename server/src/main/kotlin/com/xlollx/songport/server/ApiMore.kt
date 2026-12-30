@@ -218,14 +218,16 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val lidarr = LidarrSettings.change(LidarrSettings.read(env), b)
             lidarr.problem?.let { return true.also { _ -> error(lidarr.status, it) } }
             if (b.containsKey("lidarrUrl")) internalAddressProblem(lidarr.config?.url)?.let { return true.also { _ -> error(403, it) } }
+            // Among tracks that are the same recording: the album's edition, and on YouTube the song or its video.
+            val edition = b.text("edition")?.lowercase(); val media = b.text("media")?.lowercase()
+            for ((k, v, words) in listOf(Triple("edition", edition, com.xlollx.songport.model.MatchPolicy.EDITIONS), Triple("media", media, com.xlollx.songport.model.MatchPolicy.MEDIA)))
+                if (v != null && v !in words) return true.also { error(400, "\"$k\" is ${words.joinToString(", ")}.") }
             b.text("theme")?.let { Theme.set(env, it) }
             if (b.containsKey("style") || b.containsKey("texture") || b.containsKey("fillCards"))
                 Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
             val isrc = b.flag("isrcLookup")
             val signature = b.flag("descriptionSignature")
             val counts = b.flag("playHistory")
-            fun one(k: String, words: List<String>) = b.text(k)?.lowercase()?.also { if (it !in words) return true.also { _ -> error(400, "\"$k\" is ${words.joinToString(", ")}.") } }
-            val edition = one("edition", com.xlollx.songport.model.MatchPolicy.EDITIONS); val media = one("media", com.xlollx.songport.model.MatchPolicy.MEDIA)
             env.store.updateSettings { s ->
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,

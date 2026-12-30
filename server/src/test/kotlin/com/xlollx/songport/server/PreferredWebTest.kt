@@ -77,7 +77,12 @@ class PreferredWebTest {
     )
     private fun get(path: String) = send("GET", path, null, "text/plain").body()
     private fun post(path: String, body: String) = send("POST", path, body, "application/x-www-form-urlencoded")
-    private fun api(method: String, path: String, body: String) = send(method, "/api/v1$path", body, "application/json")
+    private val token by lazy { Api.newToken(env) }
+    private fun api(method: String, path: String, body: String? = null) = client.send(
+        HttpRequest.newBuilder(URI("$base/api/v1$path")).header("Authorization", "Bearer $token").header("Content-Type", "application/json")
+            .method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
+        HttpResponse.BodyHandlers.ofString(),
+    )
     private fun ticked(page: String, name: String) = Regex("""name="$name" value="(\w*)" checked""").find(page)?.groupValues?.get(1)
 
     private fun sync(id: String, from: String, to: String, policy: MatchPolicy = MatchPolicy()) =
@@ -109,9 +114,9 @@ class PreferredWebTest {
     @Test fun settingsKeepWhatHoldsForAll() {
         sync("j", "spotify", "youtube")
         assertEquals("any", ticked(get("/settings"), "edition"))
-        assertEquals(303, post("/settings/edition", "edition=deluxe").statusCode())
-        assertEquals(303, post("/settings/media", "media=song").statusCode())
-        post("/settings/edition", "edition=vinyl")
+        assertEquals(303, post("/settings", "action=edition&edition=deluxe").statusCode())
+        assertEquals(303, post("/settings", "action=media&media=song").statusCode())
+        post("/settings", "action=edition&edition=vinyl")
         assertEquals("deluxe" to "song", env.store.data.settings.let { it.edition to it.media })
         assertEquals("deluxe", ticked(get("/settings"), "edition"))
         assertEquals("the sync still says nothing itself", "", ticked(get("/syncs/j"), "edition"))
@@ -119,7 +124,7 @@ class PreferredWebTest {
 
     @Test fun theApiReadsAndChangesThem() {
         sync("j", "spotify", "youtube"); sync("back", "youtube", "spotify")
-        assertTrue(get("/api/v1/syncs/j").replace(" ", "").contains("\"edition\":\"settings\""))
+        assertTrue(api("GET", "/syncs/j").body().replace(" ", "").contains("\"edition\":\"settings\""))
         val changed = api("PATCH", "/syncs/j", """{"policy":{"edition":"deluxe","media":"song"},"followDescription":true}""")
         assertEquals(changed.body(), 200, changed.statusCode())
         assertEquals(MatchPolicy(edition = "deluxe", media = "song"), now("j").policy)

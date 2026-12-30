@@ -32,6 +32,10 @@ class PreferredFlowTest : FlowTest() {
         scrollTo(compose.onNode(hasText(s(R.string.editor_follow_description))))
         click(s(R.string.editor_follow_description))
         compose.waitForIdle(); Thread.sleep(700); snapshot("sync-editor-description")
+        // The matching rules are folded until touched.
+        scrollTo(compose.onNode(hasText(s(R.string.policy_title))))
+        click(s(R.string.policy_title))
+        waitText(s(R.string.edition_original))
         for (text in listOf(R.string.edition_original, R.string.media_song)) {
             scrollTo(compose.onNode(hasText(s(text))))
             click(s(text))
@@ -49,7 +53,7 @@ class PreferredFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_SETTINGS))
         waitText(s(R.string.policy_edition))
         assertFalse(store.data.settings.edition != MatchPolicy.ANY)
-        scrollTo(compose.onNode(hasText(s(R.string.policy_edition))))
+        scrollTo(compose.onNode(hasText(s(R.string.settings_signature))))
         compose.waitForIdle(); Thread.sleep(700); snapshot("settings-preferred")
         click(s(R.string.policy_edition))
         waitText(s(R.string.edition_deluxe))
