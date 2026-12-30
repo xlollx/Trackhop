@@ -4375,8 +4375,8 @@ class SyncEngine(
         (listOf(review.chosen) + review.parts + store.partsOf(job.source.provider, review.source.id, side(dst.id, job)).map { it.track() }).filter { it.id.isNotBlank() }.distinctBy { it.id }
 
     /** The ticked results of a search, in the order they were ticked: two to [SongParts.MAX] different ones. */
-    private fun ticked(tracks: List<Track>): List<Track> = tracks.distinctBy { it.id }.also {
-        if (it.isEmpty() || it.size > SongParts.MAX) throw ProviderException(str("error_parts_count", SongParts.MAX))
+    private fun ticked(tracks: List<Track>, job: SyncJob? = null): List<Track> = tracks.distinctBy { it.id }.also {
+        if (it.isEmpty() || it.size > (if (job == null || SongParts.offered(job)) SongParts.MAX else 1)) throw ProviderException(str("error_parts_count", SongParts.MAX))
     }
 
     /**
@@ -4468,7 +4468,7 @@ class SyncEngine(
      * All of them are there and saved before the ones it no longer is leave.
      */
     suspend fun replaceMatch(job: SyncJob, reportId: String?, review: MatchReview, chosen: List<Track>) {
-        val tracks = ticked(chosen)
+        val tracks = ticked(chosen, job)
         val (src, dst) = providers(job)
         val before = tracksOf(job, dst, review)
         if (tracks.size == 1 && before.size == 1) return replaceMatch(job, reportId, review, tracks.first())
@@ -4494,7 +4494,7 @@ class SyncEngine(
 
     /** [fixEverywhere] with several tracks that together are the song ([SongParts]), in order. */
     suspend fun fixEverywhere(item: ToFix.Item, tracks: List<Track>): ToFix.Outcome {
-        val all = ticked(tracks)
+        val all = ticked(tracks).also { if (it.size > 1 && '#' in item.target) throw ProviderException(str("error_parts_count", 1)) }
         val chosen = all.first()
         val before = SongParts.of(store.data, item.key).map { it.track() }.filter { it.id.isNotBlank() }
         val places = ToFix.settle(store, item, chosen.id, chosen = chosen, tracks = all)
@@ -4654,7 +4654,7 @@ class SyncEngine(
     /** [rematchInPlan] with several tracks that together are the song ([SongParts]): kept as the person's choice, the only place that can say so. */
     fun rematchInPlan(job: SyncJob, review: MatchReview, tracks: List<Track>) {
         val (src, dst) = providers(job)
-        val chosen = ticked(tracks).first()
+        val chosen = ticked(tracks, job).first()
         if (tracks.size > 1 || store.partsOf(src.id, review.source.id, side(dst.id, job)).isNotEmpty()) return keepAs(src.id, side(dst.id, job), review.source, ticked(tracks))
         store.putMatches(mapOf(FileStore.cacheKey(src.id, review.source.id, side(dst.id, job)) to chosen.id))
     }
@@ -4900,7 +4900,7 @@ class SyncEngine(
 
     /** [resolveManually] with several tracks that together are the song ([SongParts]), in order: all of them are added, or none. */
     suspend fun resolveManually(job: SyncJob, reportId: String, sourceTrack: Track, picked: List<Track>) = withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val tracks = ticked(picked)
+        val tracks = ticked(picked, job)
         val (src, dst) = providers(job)
         if (tracks.size == 1 && store.partsOf(src.id, sourceTrack.id, side(dst.id, job)).isEmpty()) return@withContext resolveManuallyHere(job, reportId, sourceTrack, tracks.first())
         val targetId = written(job)

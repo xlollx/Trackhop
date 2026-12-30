@@ -5763,4 +5763,14 @@
     <string name="whats_new_26_more_file">Una playlist de archivo se puede actualizar con un archivo más reciente, y sigue en sus sincronizaciones.</string>
     <string name="whats_new_26_more_off">Una sincronización desactivada no pide nada.</string>
     <string name="note_source_in_part">%1$s ha dado %2$d de %3$d canciones esta vez. No se ha quitado nada por las demás: se buscan de nuevo en la próxima sincronización.</string>
+    <string name="note_parts_gone">\"%1$s\" son varias pistas en %3$s, que ya no tiene %2$s: la canción espera en la revisión y no se ha quitado nada.</string>
+    <string name="note_parts_taken_off">Has quitado \"%1$s\" de %2$s: \"%3$s\" se queda donde estaba y esa pista no se vuelve a poner.</string>
+    <string name="note_parts_counted">Canciones que son varias pistas en %1$s: %2$d, con %3$d pistas en total.</string>
+    <string name="error_parts_count">Una canción puede ser %1$d pistas como máximo.</string>
+    <string name="server_handover_parts">Esta sync tiene una canción que son varias pistas, y tu servidor Trackhop es anterior a la 2.6.0. Actualiza Trackhop en tu servidor para usar dos pistas como una sola canción y vuelve a pasarle la sync.</string>
+    <string name="review_parts_hint">¿Esta canción son varias pistas aquí? Márcalas en su orden.</string>
+    <string name="review_parts_tick">%1$s: una de las pistas de esta canción</string>
+    <string name="review_parts_use">Usar las %1$s marcadas como una sola canción</string>
+    <string name="review_parts_total">Juntas: %1$s</string>
+    <string name="whats_new_26_more_parts">¿Una canción aquí, dos pistas allí? Marca las dos en la revisión: Trackhop las mantiene como una sola canción. Si vuelves a la 2.5, esto se pierde.</string>
 </resources>

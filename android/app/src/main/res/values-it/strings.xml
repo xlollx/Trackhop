@@ -5757,4 +5757,14 @@
     <string name="whats_new_26_more_file">Una playlist File si può aggiornare da un file più recente, e resta nelle sue sync.</string>
     <string name="whats_new_26_more_off">Una sync spenta non chiede niente.</string>
     <string name="note_source_in_part">%1$s ha dato %2$d brani su %3$d questa volta. Per gli altri non è stato tolto niente: si cercano di nuovo alla prossima sincronizzazione.</string>
+    <string name="note_parts_gone">\"%1$s\" è più tracce su %3$s, che non ha più %2$s: la canzone aspetta nella revisione e non è stato tolto niente.</string>
+    <string name="note_parts_taken_off">Hai tolto \"%1$s\" da %2$s: \"%3$s\" resta dov\'era e quella traccia non viene rimessa.</string>
+    <string name="note_parts_counted">Canzoni che su %1$s sono più tracce: %2$d, con %3$d tracce in tutto.</string>
+    <string name="error_parts_count">Una canzone può essere al massimo %1$d tracce.</string>
+    <string name="server_handover_parts">Questa sync ha una canzone che è più tracce, e il tuo server Trackhop è più vecchio della 2.6.0. Aggiorna Trackhop sul server per usare due tracce come una canzone sola, poi affidagli di nuovo la sync.</string>
+    <string name="review_parts_hint">Qui questa canzone è più tracce? Spuntale nel loro ordine.</string>
+    <string name="review_parts_tick">%1$s: una delle tracce di questa canzone</string>
+    <string name="review_parts_use">Usa le %1$s spuntate come una canzone sola</string>
+    <string name="review_parts_total">Insieme: %1$s</string>
+    <string name="whats_new_26_more_parts">Una canzone qui, due tracce di là? Spuntale tutte e due nella revisione: Trackhop le tiene come una canzone sola. Tornando alla 2.5 questo si perde.</string>
 </resources>

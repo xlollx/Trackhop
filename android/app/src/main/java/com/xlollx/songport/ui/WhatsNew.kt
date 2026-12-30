@@ -174,6 +174,7 @@ object WhatsNew {
                             R.string.whats_new_26_more_titles,
                             R.string.whats_new_26_more_file,
                             R.string.whats_new_26_more_off,
+                            R.string.whats_new_26_more_parts,
                         ) + ownMore("2.6"),
                     ),
                 ),

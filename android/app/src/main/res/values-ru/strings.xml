@@ -6116,4 +6116,14 @@
     <string name="whats_new_26_more_file">Плейлист из файла можно обновить более новым файлом, и он остаётся в своих синхронизациях.</string>
     <string name="whats_new_26_more_off">Выключенная синхронизация ни о чём не просит.</string>
     <string name="note_source_in_part">%1$s в этот раз передал треков: %2$d из %3$d. Из-за остальных ничего не удалено: их поиск повторится при следующей синхронизации.</string>
+    <string name="note_parts_gone">\"%1$s\" на %3$s — это несколько треков, и там больше нет: %2$s. Песня ждёт в проверке, ничего не удалено.</string>
+    <string name="note_parts_taken_off">Вы убрали \"%1$s\" с %2$s: \"%3$s\" остаётся на месте, а этот трек не возвращается.</string>
+    <string name="note_parts_counted">Песни, которые на %1$s состоят из нескольких треков: %2$d, всего треков: %3$d.</string>
+    <string name="error_parts_count">Одна песня может состоять не более чем из %1$d треков.</string>
+    <string name="server_handover_parts">В этой синхронизации есть песня из нескольких треков, а ваш сервер Trackhop старше версии 2.6.0. Обновите Trackhop на сервере, чтобы использовать два трека как одну песню, и передайте синхронизацию снова.</string>
+    <string name="review_parts_hint">Эта песня здесь — несколько треков? Отметьте их по порядку.</string>
+    <string name="review_parts_tick">%1$s: один из треков этой песни</string>
+    <string name="review_parts_use">Использовать отмеченные (%1$s) как одну песню</string>
+    <string name="review_parts_total">Вместе: %1$s</string>
+    <string name="whats_new_26_more_parts">Здесь одна песня, там два трека? Отметьте оба в проверке: Trackhop считает их одной песней. При возврате к 2.5 это пропадает.</string>
 </resources>

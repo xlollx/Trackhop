@@ -910,7 +910,7 @@ internal class CliCommands(
             if (notFound.isNotEmpty()) out.println("Not found:")
             notFound.forEachIndexed { i, t -> out.println("  ${i + 1}. ${ref(t)}") }
             if (toCheck.isNotEmpty()) out.println("To check:")
-            toCheck.forEachIndexed { i, m -> out.println("  ${i + 1}. ${ref(m["source"]!!.jsonObject)}  ->  ${ref(m["match"]!!.jsonObject)} (${((m["score"].str()?.toDoubleOrNull() ?: 0.0) * 100).toInt()}%)") }
+            toCheck.forEachIndexed { i, m -> out.println("  ${i + 1}. ${ref(m["source"]!!.jsonObject)}  ->  ${m["parts"]?.jsonArray?.joinToString(" + ") { ref(it.jsonObject) } ?: ref(m["match"]!!.jsonObject)} (${((m["score"].str()?.toDoubleOrNull() ?: 0.0) * 100).toInt()}%)") }
             if (removed.isNotEmpty()) out.println("Removed (trackhop review ... restore puts them back):")
             removed.forEachIndexed { i, t -> out.println("  ${i + 1}. ${ref(t)}") }
             if (notFound.isNotEmpty() || toCheck.isNotEmpty()) out.println("To act on rows by their number, add --list $code: it makes sure they are the rows of this list.")
@@ -931,7 +931,9 @@ internal class CliCommands(
                 "pick", "replace" -> {
                     if (args.size < 2) throw Cli.Failure(2, "usage: trackhop review <sync> $action <n> <track>")
                     put("tracks", ids(if (action == "pick") notFound else toCheck, args.take(1)) { if (action == "pick") it.s("id") else it["source"]!!.jsonObject.s("id") })
-                    put("choice", args.drop(1).joinToString(" "))
+                    // --parts: each word (quoted) after the number is a track, and together they are the song.
+                    if (o.has("parts")) put("chosen", buildJsonArray { args.drop(1).forEach { add(it) } })
+                    else put("choice", args.drop(1).joinToString(" "))
                 }
             }
         }

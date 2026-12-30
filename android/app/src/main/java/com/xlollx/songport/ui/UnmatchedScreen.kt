@@ -93,6 +93,8 @@ import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.TargetSearch
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.SongPart
+import com.xlollx.songport.sync.SongParts
 import com.xlollx.songport.sync.SyncEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -246,6 +248,8 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
         fun askFor(source: Track): (suspend (List<Track>) -> com.xlollx.songport.ai.AiClient.Suggestion)? =
             ai?.let { cfg -> { cands -> com.xlollx.songport.ai.AiClient.suggestMatch(cfg, source, cands, dstName, language) } }
         fun fail(msg: String) { scope.launch { snackbar.showSnackbar(msg.ifBlank { ctx.getString(R.string.error_generic) }) } }
+        // Several tracks as one song: only where the sync's songs can be that.
+        fun several(use: suspend (List<Track>) -> Unit): (suspend (List<Track>) -> Unit)? = use.takeIf { SongParts.offered(job) }
         // The search of a row to fix. An album's link pasted there adds every song to fix it holds, this
         // row's own included: said by the screen, since the row may leave the list with it.
         suspend fun searchFor(track: Track, q: String): com.xlollx.songport.model.TargetSearch =
@@ -358,6 +362,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         search = { q -> engine.searchOnTarget(job, q, review.source) },
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(review.source), page = pageOf("r-", review.source),
                         onReplace = { chosen -> engine.replaceMatch(job, reportId, review, chosen) },
+                        onReplaceSeveral = several { l -> engine.replaceMatch(job, reportId, review, l) },
                         onError = ::fail,
                         why = whys[review.source.id].orEmpty(),
                         onTwoSongs = { if (engine.copiesBetween(job).isNotEmpty()) telling = review else engine.twoSongs(job, listOf(review)) }.takeIf { com.xlollx.songport.sync.MatchExplain.maybeTwo(whys[review.source.id].orEmpty()) },
@@ -381,6 +386,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         addToMusicBrainz = com.xlollx.songport.sync.MusicBrainz.neededBy(job.target.provider),
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track), page = pageOf("u-", track),
                         onPick = { c -> engine.resolveManually(job, reportId, track, c) },
+                        onPickSeveral = several { l -> engine.resolveManually(job, reportId, track, l) },
                         onIgnore = { engine.ignore(job, reportId, track) },
                         onError = ::fail,
                     )
@@ -405,6 +411,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         policy = job.policy,
                         webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track), page = pageOf("u-", track),
                         onPick = { c -> engine.resolveManually(job, reportId, track, c) },
+                        onPickSeveral = several { l -> engine.resolveManually(job, reportId, track, l) },
                         onIgnore = { engine.ignore(job, reportId, track) },
                         onError = ::fail,
                     )
@@ -531,6 +538,8 @@ fun ReviewRow(
     search: suspend (String) -> TargetSearch,
     onReplace: suspend (Track) -> Unit,
     onError: (String) -> Unit,
+    /** Several tracks that together are the song; null where it cannot be. */
+    onReplaceSeveral: (suspend (List<Track>) -> Unit)? = null,
     webSearchUrl: ((String) -> String?)? = null,
     openTrack: ((Track) -> String?)? = null,
     askAi: (suspend (List<Track>) -> com.xlollx.songport.ai.AiClient.Suggestion)? = null,
@@ -567,7 +576,7 @@ fun ReviewRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(10.dp))
-                TrackLine(review.chosen, Modifier.weight(1f), note = reasonsText(why))
+                TrackLine(if (review.parts.isEmpty()) review.chosen else SongParts.joined(review.parts.map(SongPart::of)), Modifier.weight(1f), note = reasonsText(why))
                 openTrack?.invoke(review.chosen)?.let { OpenSongButton(it, stringResource(R.string.search_open_in, dstName)) }
             }
         }
@@ -584,6 +593,7 @@ fun ReviewRow(
             MatchSearch(
                 initialQuery = initial, targetName = dstName, pickLabel = stringResource(R.string.review_use_this),
                 search = search, onPick = onReplace, onError = onError, autoSearch = true, webSearchUrl = webSearchUrl, openTrack = openTrack, askAi = askAi,
+                onPickSeveral = onReplaceSeveral,
                 extraActions = { TextButton(onClick = { changing = false }) { Text(stringResource(R.string.cancel)) } },
             )
         }
@@ -615,6 +625,7 @@ private fun UnmatchedRow(
     onToggle: () -> Unit,
     search: suspend (String) -> TargetSearch,
     onPick: suspend (Track) -> Unit,
+    onPickSeveral: (suspend (List<Track>) -> Unit)? = null,
     onIgnore: () -> Unit,
     onError: (String) -> Unit,
     webSearchUrl: ((String) -> String?)? = null,
@@ -677,7 +688,8 @@ private fun UnmatchedRow(
             targetName = dstName,
             pickLabel = stringResource(R.string.unmatched_add),
             // One pick at a time for this song, from either list: two would add two songs to the playlist.
-            search = search, onPick = { t -> accepting = true; try { onPick(t) } finally { accepting = false } }, onError = onError, autoSearch = true, webSearchUrl = webSearchUrl, openTrack = openTrack, askAi = askAi,
+            search = search, onPick = { t -> accepting = true; try { onPick(t) } finally { accepting = false } },
+            onPickSeveral = onPickSeveral?.let { use -> { l -> accepting = true; try { use(l) } finally { accepting = false } } }, onError = onError, autoSearch = true, webSearchUrl = webSearchUrl, openTrack = openTrack, askAi = askAi,
             pickBusy = accepting,
             extraActions = { busy ->
                 TextButton(enabled = !busy && !whyBusy, onClick = {

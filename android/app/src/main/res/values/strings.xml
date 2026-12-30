@@ -5771,4 +5771,14 @@
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
     <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
+    <string name="note_parts_gone">\"%1$s\" is several tracks on %3$s, which no longer has %2$s: the song waits in the review, and nothing was removed.</string>
+    <string name="note_parts_taken_off">You took \"%1$s\" off %2$s: \"%3$s\" stays where it was, and that track is not put back.</string>
+    <string name="note_parts_counted">Songs that are several tracks on %1$s: %2$d, with %3$d tracks in all.</string>
+    <string name="error_parts_count">One song can be %1$d tracks at most.</string>
+    <string name="server_handover_parts">This sync has a song that is several tracks, and your Trackhop server is older than 2.6.0. Update Trackhop on your server to use two tracks as one song, then hand the sync over again.</string>
+    <string name="review_parts_hint">Is this song several tracks here? Tick them in their order.</string>
+    <string name="review_parts_tick">%1$s: one of the tracks of this song</string>
+    <string name="review_parts_use">Use the %1$s ticked as one song</string>
+    <string name="review_parts_total">Together: %1$s</string>
+    <string name="whats_new_26_more_parts">One song here, two tracks there? Tick both in the review: Trackhop keeps them as one song. Going back to 2.5 undoes this.</string>
 </resources>

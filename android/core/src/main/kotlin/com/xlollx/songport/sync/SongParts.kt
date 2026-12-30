@@ -2,6 +2,7 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import kotlinx.serialization.Serializable
 
@@ -46,6 +47,15 @@ object SongParts {
         }
         return out
     }
+
+    /** Whether a song of [job] may be several tracks: songs between two services, not albums, artists or ratings. */
+    fun offered(job: SyncJob): Boolean = !job.starsOnly && job.source.provider != job.target.provider && '#' !in FileStore.matchTarget(job.target.provider, job.target.playlistId)
+
+    /** [parts] as the one song they are, to show: "A + B", with the lengths added up. */
+    fun joined(parts: List<SongPart>): Track = parts.first().track().copy(
+        title = parts.joinToString(" + ") { it.title.ifBlank { it.id } }, durationMs = if (parts.all { it.ms > 0 }) parts.sumOf { it.ms } else 0,
+        album = parts.map { it.album }.distinct().singleOrNull().orEmpty(),
+    )
 
     /** What a choice for these [tracks] keeps, in their order: nothing for one track. A person's tick boxes may name one twice. */
     fun chosen(tracks: List<Track>): List<SongPart> = tracks.distinctBy { it.id }.let { if (it.size < 2) emptyList() else it.map(SongPart::of) }

@@ -36,6 +36,11 @@ object SavedMatches {
         val targetService: String get() = target.substringBefore('#')
     }
 
+    /** [e]'s song on the target as it is shown, by [names]: its tracks as one where it is several ([SongParts.joined]); null with no name known. */
+    fun chosen(e: Entry, names: Map<String, Track>): Track? =
+        if (e.parts.isEmpty()) e.chosenId?.let { names[nameKey(e.target, it)] }
+        else SongParts.joined(e.parts.map { p -> if (p.title.isNotBlank()) p else names[nameKey(e.target, p.id)]?.let(SongPart::of) ?: p }).takeIf { t -> t.title.isNotBlank() }
+
     /** Everything remembered, the newest choices first. */
     fun entries(d: StoreData, now: Long = System.currentTimeMillis()): List<Entry> {
         class Acc(val source: String, val id: String, val target: String) { val keys = LinkedHashSet<String>() }
