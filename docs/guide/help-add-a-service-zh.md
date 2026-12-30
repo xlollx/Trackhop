@@ -19,7 +19,7 @@ VK Music、Pandora 等等。Trackhop 的开发者无法登录这些服务，因�
 
 如果你在用下面的某个服务，你的抓取会很有帮助：
 
-- **中国**：网易云音乐（登录账号后：你自己创建的歌单、添加歌曲）、QQ音乐、酷狗音乐、酷我音乐。
+- **中国**：网易云音乐（登录账号后：你自己创建的歌单、添加歌曲）、酷狗音乐、酷我音乐。
 - **亚洲其他地区**：KKBOX、JOOX、LINE Music、AWA、Melon、Genie、Bugs、FLO、VIBE、Wynk、Hungama、Gaana。
 - **俄罗斯及周边**：VK Music、Zvuk。[Yandex Music](yandex-music) 从 2.5.0 起可以读取，但还没有人告诉我们效果如何：在这里，使用反馈比抓取更有帮助。
 - **美洲**：Pandora、iHeartRadio、SiriusXM、Claro Música。
