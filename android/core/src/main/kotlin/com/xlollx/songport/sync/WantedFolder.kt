@@ -80,7 +80,7 @@ object WantedFolder {
         for (f in FORMATS.filter { it in formats }) out[fileName(f)] = encode(f, all)
         if (perSync) {
             val used = HashSet<String>()
-            for (job in data.jobs.filter { Wanted.isServer(it.target.provider) }) {
+            for (job in data.jobs.filter { it.enabled && Wanted.isServer(it.target.provider) }) {
                 var slug = slug(job.name)
                 if (!used.add(slug)) { var n = 2; while (!used.add("$slug-$n")) n++; slug = "$slug-$n" }
                 val list = Wanted.list(data, known, Wanted.Filter(sync = job.id), catalogue)

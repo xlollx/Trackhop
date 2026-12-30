@@ -42,7 +42,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     private val slots = Semaphore(MAX_PARALLEL)
     /** A scheduled sync that found no network is tried again sooner than its next interval. */
     private val retryAt = ConcurrentHashMap<String, Long>()
-    private val wantedFolderAtStart = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val wantedFolderFor = java.util.concurrent.atomic.AtomicReference<String?>(null)
 
     /**
      * Since when the server has had no internet, as its last runs found ([com.xlollx.songport.model.SyncReport.offline]);
@@ -484,8 +484,9 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         }
         // The music chats: each bot's reader kept going, and the song diary looked at (Tools › Telegram chat).
         guarded("telegram chat") { chats.tick() }
-        // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped).
-        if (wantedFolderAtStart.compareAndSet(false, true)) guarded("wanted folder") { WantedFolderServer.run(env) }
+        // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped), and when a
+        // sync to a personal server was turned off, on again or deleted: its songs leave the files without waiting for a run.
+        com.xlollx.songport.sync.Wanted.counted(env.store.data).let { now -> if (wantedFolderFor.getAndSet(now) != now) guarded("wanted folder") { WantedFolderServer.run(env) } }
         // The backup schedule (Tools › Full backup), as the app's BackupWorker.
         guarded("backup") {
             if (Backups.isDue(env, now)) Tasks.start(Backups.TITLE, "/tools/backup", { env.log("backup", it) }, env.owner) { t -> Backups.run(env) { t.progress = it } }
