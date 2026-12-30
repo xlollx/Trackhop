@@ -21,7 +21,7 @@ object PluginRegistry {
      * DER | tail -c 32 | base64`). More than one during a key change (plugins-registry/docs/publishing.md). The
      * private half is only in the registry's publishing workflow.
      */
-    val KEYS: List<String> = listOf("oa+cvRqAV0bToaNAhpnTjxnErga1DcXZXoH3yBBi2EQ=")
+    val KEYS: List<String> = listOf("tuIh7hMExOiL9cw6TRBpCBp0IYZqDWRCYsIjJGfe/Ss=")
 
     /** [KEYS] (or [encoded]) as usable public keys; malformed or weak ones are dropped. */
     fun keys(encoded: List<String> = KEYS): List<ByteArray> = encoded.mapNotNull { k ->
