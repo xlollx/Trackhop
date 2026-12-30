@@ -44,6 +44,8 @@ internal object McpParity {
             listOf(SERVICE), readOnly = true) { a -> Mcp.Call("scan", listOf(a.need("service"))) },
         Mcp.Tool("vanished_songs", "List vanished songs", "The songs that left the user's playlists, from the backups' dated copies and what mirror syncs removed.",
             emptyList(), readOnly = true) { Mcp.Call("vanished") },
+        Mcp.Tool("find_own_files", "Find the user's files for a playlist", "How many songs of a playlist have a file of the user's own, as far as File playlists and their own servers say, and the songs without one. Read only. The file for rekordbox, Serato or Traktor is made on the page Tools, For your DJ program, or with trackhop dj.",
+            listOf(SERVICE, PLAYLIST), readOnly = true) { a -> Mcp.Call("dj", listOf(a.need("service"), a.need("playlist"))) },
         Mcp.Tool("list_playlist_news", "List the news about the playlists", "What changed in the user's playlists without them: songs that came or went in the ones they keep an eye on, songs a service put another version in the place of (was: the user's, now: the one there today; why \"unsure\": perhaps the user changed it), songs that no longer play. Each notice has its id, each song its id.",
             emptyList(), readOnly = true) { Mcp.Call("news") },
         Mcp.Tool("answer_playlist_news", "Answer about a song swapped or gone", "Ask the user first. mine: the version the user had goes back in the place of the one the service put there, if the service still has it. fine: the song stays as it is today and is not brought up again; it changes nothing in the playlist.",

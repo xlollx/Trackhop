@@ -1807,20 +1807,20 @@ rows:
     th: "นำเข้าและส่งออก"
   where: all
   extra:
-    en: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, text; rekordbox XML read only
-    it: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, testo; rekordbox XML solo lettura
-    es: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, texto; rekordbox XML solo lectura
-    pt: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, texto; rekordbox XML só leitura
-    fr: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, texte ; rekordbox XML en lecture seule
-    de: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, Text; rekordbox XML nur lesen
-    pl: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, tekst; rekordbox XML tylko odczyt
-    ru: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, текст; rekordbox XML только чтение
-    tr: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, metin; rekordbox XML yalnızca okuma
-    ja: CSV、M3U、XSPF、JSPF、WPL/ZPL、iTunes XML、JSON、テキスト。rekordbox XML は読み込みのみ
-    ko: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, 텍스트. rekordbox XML은 읽기만
-    zh: CSV、M3U、XSPF、JSPF、WPL/ZPL、iTunes XML、JSON、文本；rekordbox XML 仅读取
-    id: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, teks; rekordbox XML hanya untuk dibaca"
-    hi: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, टेक्स्ट; rekordbox XML केवल पढ़ने के लिए"
-    vi: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, văn bản; rekordbox XML chỉ đọc"
-    uk: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, текст; rekordbox XML лише для читання"
-    th: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, ข้อความ; rekordbox XML อ่านอย่างเดียว"
+    en: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, text; rekordbox, Traktor, Serato read only
+    it: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, testo; rekordbox, Traktor, Serato solo lettura
+    es: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, texto; rekordbox, Traktor, Serato solo lectura
+    pt: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, texto; rekordbox, Traktor, Serato só leitura
+    fr: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, texte ; rekordbox, Traktor, Serato en lecture seule
+    de: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, Text; rekordbox, Traktor, Serato nur lesen
+    pl: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, tekst; rekordbox, Traktor, Serato tylko odczyt
+    ru: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, текст; rekordbox, Traktor, Serato только чтение
+    tr: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, metin; rekordbox, Traktor, Serato yalnızca okuma
+    ja: CSV、M3U、XSPF、JSPF、WPL/ZPL、iTunes XML、JSON、テキスト。rekordbox、Traktor、Serato は読み込みのみ
+    ko: CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, 텍스트. rekordbox, Traktor, Serato는 읽기만
+    zh: CSV、M3U、XSPF、JSPF、WPL/ZPL、iTunes XML、JSON、文本；rekordbox、Traktor、Serato 仅读取
+    id: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, teks; rekordbox, Traktor, Serato hanya untuk dibaca"
+    hi: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, टेक्स्ट; rekordbox, Traktor, Serato केवल पढ़ने के लिए"
+    vi: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, văn bản; rekordbox, Traktor, Serato chỉ đọc"
+    uk: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, текст; rekordbox, Traktor, Serato лише для читання"
+    th: "CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, ข้อความ; rekordbox, Traktor, Serato อ่านอย่างเดียว"

@@ -17,7 +17,7 @@ import java.util.zip.ZipInputStream
 class DjExportTest {
     private val env = ContractEnv()
     private fun song(title: String, artist: String, path: String? = null, ms: Long = 200_000) = Track("", title, listOf(artist), durationMs = ms, path = path).let(CsvCodec::withStableId)
-    private fun look(tracks: List<Track>, from: MemoryService? = null, server: MemoryService? = null, here: List<Track> = emptyList()) = runBlocking { DjExport.look(env, "Friday", from, tracks, server, here) }
+    private fun look(tracks: List<Track>, from: MemoryService? = null, server: MemoryService? = null, here: List<Track> = emptyList()) = runBlocking { DjExport.look(env, "Friday", from, tracks, listOfNotNull(server), here) }
     private class Shelf(id: String, private val songs: List<Track>) : MemoryService(id) {
         var asked = 0
         var down = false
@@ -42,7 +42,7 @@ class DjExportTest {
         LocalFilesProvider.importFileAsPlaylist(env, "Library.m3u8", "#EXTM3U\n#EXTINF:200,Mina - Lamp\nC:\\Music\\Mina\\lamp.mp3\n#EXTINF:200,Nora Vale - Tide (Club Remix)\nC:\\Music\\Nora\\tide remix.mp3\n")
         val server = Shelf("jellyfin", listOf(song("Glass", "Mina", "/srv/music/glass.flac"), song("Rain", "Mina"), song("Lamp", "Mina", "/srv/music/lamp.flac")))
         val playlist = listOf(song("Own", "Nora Vale", "D:/x/own.wav"), song("Lamp", "Mina"), song("Glass", "Mina"), song("Rain", "Mina"), song("Tide", "Nora Vale"))
-        val f = runBlocking { DjExport.look(env, "Friday", null, playlist, server) }
+        val f = runBlocking { DjExport.look(env, "Friday", null, playlist, listOf(server)) }
         // Rain is on the server but it does not say where; only a remix of Tide is here, and a remix is another song.
         assertEquals(listOf("D:/x/own.wav", "C:/Music/Mina/lamp.mp3", "/srv/music/glass.flac", null, null), f.songs.map { it.path })
         assertEquals(3, f.withFile)
@@ -126,7 +126,7 @@ class DjExportTest {
         assertEquals(listOf("Computer/Friday.crate", "USB/Friday.crate"), two.files.map { it.first })
         assertEquals(listOf("Set/b.mp3"), back(two, 1).map { it.path })
         // Two percent signs would put it inside another crate.
-        val f = runBlocking { DjExport.look(env, "100%% Fun/../x", null, songs, null, emptyList()) }
+        val f = runBlocking { DjExport.look(env, "100%% Fun/../x", null, songs, here = emptyList()) }
         assertEquals("100% Fun_.._x.crate", DjExport.make(f, DjExport.Format.SERATO).files[0].first)
     }
 

@@ -1155,6 +1155,11 @@ and no number is shown, saved, logged or sent, and no AI is asked. A reverse pro
 limit of its own for uploads. Also `trackhop songs result.json` and `POST /api/v1/tools/chat`.
 See [Turn a chat into a playlist](chat-to-playlist).
 
+**For your DJ program** (since 2.6) makes a playlist as a rekordbox XML, a Serato crate or a Traktor
+`.nml`, only of the files you have: their places come from what you brought into File playlists and
+from your own servers. The songs without a file are listed beside it, and nothing is downloaded. Also
+`trackhop dj` and `POST /api/v1/tools/dj`. See [Playlists for your DJ program](dj-playlists).
+
 **Playlists for NewPipe** (since 2.6; on the page of the *File playlists*, under *Other apps*) adds
 playlists to a copy of your own NewPipe backup. In
 NewPipe, *Settings › Backup and restore › Export database*; here, choose that `.zip` and the

@@ -55,6 +55,7 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 - **Keep an eye on a playlist**: once a day, what came and what went ([guide](watch-a-playlist)).
 - **Playlist time machine**: how a playlist was at earlier dates, and the way back ([guide](playlist-time-machine)).
 - **A chat becomes a playlist**: the songs of an exported Telegram or WhatsApp chat ([guide](chat-to-playlist)). Your own Telegram chat can fill a playlist too, with a bot of your own ([guide](notification-channels#music-in-your-telegram-chat)).
+- **For DJs**: a playlist as a rekordbox XML, a Serato crate or a Traktor file, made only of your own files, and the lists of those programs read in the order you played ([guide](dj-playlists)).
 - **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).
 - **Desktop and Docker: the pages speak your language**, twelve of them, and on a phone they look like the app.
 - **Desktop and Docker: sign in with the browser**, in preview, tried by us on made-up pages only. Apple Music without a key, SoundCloud with your account and Amazon Music, all unofficial, can be used there too. On Docker and Linux, Amazon Music works only after you accept a notice ([Desktop](desktop#sign-in-with-the-browser), [Docker](docker#sign-in-with-the-browser)).

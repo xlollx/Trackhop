@@ -163,6 +163,10 @@ internal class CliParity(private val c: CliCommands) {
                 "Three calls, one after the other, each with what the service answered: the first thing to look at when a sync stops.\nExit code 1 when one failed."),
             Cli.Cmd("roast", "Tools", listOf("roast <service> <playlist> [--level gentle|spicy|savage] [--explicit-words]"), "your own AI teases a playlist",
                 "Your AI is the one set up on the page (Tools, Playlist generator). Only the playlist's name and a summary of its songs go to it."),
+            Cli.Cmd("dj", "Tools", listOf("dj <service> <playlist> [--format rekordbox|serato|traktor [--save-as FILE.zip] [--from FOLDER --to FOLDER] [--disk NAME]] [--server SERVICE]..."), "a playlist for rekordbox, Serato or Traktor, made of your own files",
+                "Without --format: how many songs have a file, and those without. Files are looked for in File playlists (an imported library, an M3U) and on your own\n" +
+                    "servers, all of them unless --server says which. No path is guessed, nothing is downloaded. The .zip holds the list of the songs without a file too.\n" +
+                    "--from and --to: the same folder as Trackhop has it and on the DJ computer. --disk: the name of the Mac's disk, for Traktor (Macintosh HD)."),
             Cli.Cmd("songs", "Tools", listOf("songs <file>|- [--ask-ai] [--save-as NAME [--all]] [--json]"), "the songs named in a text, or in a chat you exported",
                 "Reads links to a song, \"Artist - Title\" and \"Title\" by Artist, each once; - reads the text from standard input. A line that may be no song\n" +
                     "is marked with ?. --save-as keeps the others as a File playlist (--all: every one). --ask-ai: your own AI looks too: the text goes to its provider, other people's words included, up to 96,000 characters.\n" +
@@ -200,7 +204,7 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "disk", "server")
         val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again")
 
         private val pretty = Json { prettyPrint = true }
@@ -250,6 +254,7 @@ internal class CliParity(private val c: CliCommands) {
         "test" -> testService(p)
         "roast" -> roastCmd(p, o)
         "songs" -> songsInText(p, o)
+        "dj" -> dj(p, o)
         "newpipe" -> if (NewPipeWeb.here) newPipe(p, o) else null
         "vanished" -> vanished()
         "link" -> shareLink(p)
@@ -956,6 +961,37 @@ internal class CliParity(private val c: CliCommands) {
         if (!c.asJson) out.println("Asking your AI...")
         val r = api.post("tools/roast", buildJsonObject { put("service", s); put("playlist", pl); o.value("level")?.let { put("level", it) }; if (o.has("explicit-words")) put("explicit", true) }).jsonObject
         if (c.asJson) print(r) else out.println(r.s("roast"))
+        return 0
+    }
+
+    // ------------------------------------------------------------------ for a DJ program
+
+    private fun dj(p: List<String>, o: Cli.Opts): Int {
+        val usage = "usage: trackhop dj <service> <playlist> [--format rekordbox|serato|traktor [--save-as FILE.zip] [--from FOLDER --to FOLDER] [--disk NAME]] [--server SERVICE]..."
+        if (p.size < 2) throw Cli.Failure(2, usage)
+        val format = o.value("format")?.let { f -> com.xlollx.songport.sync.DjExport.Format.of(f) ?: throw Cli.Failure(2, "--format is rekordbox, serato or traktor") }
+        val to = o.value("save-as"); val made = listOf("from", "to", "disk").mapNotNull { k -> o.value(k)?.let { k to it } }
+        if (format == null && (to != null || made.isNotEmpty())) throw Cli.Failure(2, "Say the program with --format. $usage")
+        val s = c.service(p[0]).s("id")
+        val pl = c.playlist(s, p.drop(1).joinToString(" ")).s("id")
+        val servers = o.all("server").map { c.service(it).s("id") }
+        if (!c.asJson) out.println("Looking for your files...")
+        val r = api.post("tools/dj", buildJsonObject { put("service", s); put("playlist", pl); if (servers.isNotEmpty()) put("servers", buildJsonArray { servers.forEach { add(it) } }) }).jsonObject
+        val without = r["without"]?.jsonArray.orEmpty()
+        if (format == null) {
+            if (c.asJson) return print(r).let { 0 }
+            out.println("${r.s("playlist")}: ${r.n("withFile")} of ${r.n("songs")} songs have a file of yours.")
+            if (r.n("inPart") > 0) out.println("Only a part of the path is known for ${r.n("inPart")}: they go in with --to and the folder it starts from.")
+            without.forEach { w -> out.println("  no file  ${w.jsonObject.s("artist")} - ${w.jsonObject.s("title")}") }
+            return 0
+        }
+        val bytes = api.bytes("POST", "tools/dj", buildJsonObject { put("look", r.s("look")); put("format", format.id); made.forEach { (k, v) -> put(k, v) } })
+        fun count(name: String) = api.lastHeaders?.firstValue(name)?.orElse(null)?.toIntOrNull() ?: 0
+        val inside = count("X-Trackhop-With-File"); val left = count("X-Trackhop-Without-File")
+        val file = to ?: "${com.xlollx.songport.sync.CsvCodec.safeName(r.s("playlist"))} (${format.label}).zip"
+        CliFiles.save(file, bytes)
+        if (c.asJson) print(buildJsonObject { put("saved", file); put("withFile", inside); put("withoutFile", left) })
+        else out.println("Saved $file for ${format.label}: $inside songs in the playlist, $left without a file${if (left > 0) " (listed in the .zip)" else ""}.")
         return 0
     }
 

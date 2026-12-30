@@ -4,6 +4,7 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.util.zip.ZipEntry
@@ -85,9 +86,9 @@ object DjExport {
 
     /**
      * Where the file of each of the [tracks] is: said by the song itself, by a song of [here] (what File holds), or by
-     * [server], asked song by song. A match the rules are not sure of is no file: a wrong version in a set is worse than one missing.
+     * one of the person's own [servers], asked song by song. A match the rules are not sure of is no file: a wrong version in a set is worse than one missing.
      */
-    suspend fun look(ctx: Env, name: String, from: MusicProvider?, tracks: List<Track>, server: MusicProvider? = null, here: List<Track> = located(ctx), onProgress: (Int, Int) -> Unit = { _, _ -> }): Found {
+    suspend fun look(ctx: Env, name: String, from: MusicProvider?, tracks: List<Track>, servers: List<MusicProvider> = emptyList(), here: List<Track> = located(ctx), onProgress: (Int, Int) -> Unit = { _, _ -> }): Found {
         fun said(t: Track, by: MusicProvider?) = clean(t.path)?.takeIf { isWhole(it) || !makesUp(t, by) }
         val index = lazy { Matcher.TrackIndex(here.filter { t -> clean(t.path)?.let(::isWhole) == true }) }
         val parts = lazy { Matcher.TrackIndex(here.filter { t -> said(t, null)?.let { !isWhole(it) } == true }) }
@@ -98,12 +99,15 @@ object DjExport {
                 if (own?.whole == true) return@mapIndexed own
                 fun of(f: Track?, by: MusicProvider?) = f?.let { said(it, by) }?.let { Song(t, f, it) }
                 of(index.value.best(t, Matcher.REVIEW_THRESHOLD), null)
-                    ?: server?.takeIf { it.id != from?.id }?.let { s -> of(ask(ctx, s, t), s)?.takeIf { it.whole } }
+                    ?: servers.firstNotNullOfOrNull { s -> if (s.id == from?.id) null else of(ask(ctx, s, t), s)?.takeIf { it.whole } }
                     ?: own ?: of(parts.value.best(t, Matcher.REVIEW_THRESHOLD), null) ?: Song(t, null, null)
             }.also { onProgress(list.size, list.size) }
         }
         return Found(name, songs)
     }
+
+    /** The person's own servers that say where a song's file is, those connected. */
+    fun servers(ctx: Env): List<MusicProvider> = Providers.connectors().filter { it.matchesByPath && it.isConnected(ctx) }
 
     /** What File holds with a path, every playlist of it: an imported library, lists of paths. Dated backups left out, their paths may be old. */
     fun located(ctx: Env): List<Track> = LocalFilesProvider.locatedTracks(ctx)

@@ -176,9 +176,17 @@ internal fun Web.attachment(r: Web.Req, fileName: String, file: java.io.File, mi
     sendFile(r.ex, file, "$mime; charset=utf-8")
 }
 
-private fun Web.named(r: Web.Req, fileName: String) {
+/** The same with [bytes] made here (a .zip). */
+internal fun Web.attachment(ex: com.sun.net.httpserver.HttpExchange, fileName: String, bytes: ByteArray, mime: String) {
+    named(ex, fileName)
+    sendBytes(ex, 200, bytes, mime)
+}
+
+private fun Web.named(r: Web.Req, fileName: String) = named(r.ex, fileName)
+
+private fun Web.named(ex: com.sun.net.httpserver.HttpExchange, fileName: String) {
     val ascii = fileName.replace(Regex("[^A-Za-z0-9._ ()-]"), "_")
-    r.ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"$ascii\"; filename*=UTF-8''${q(fileName).replace("+", "%20")}")
+    ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"$ascii\"; filename*=UTF-8''${q(fileName).replace("+", "%20")}")
 }
 
 /** The ticked files of the list: deleted, or downloaded together as a .zip in one format. */
@@ -318,6 +326,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)
         "songs" -> songsInTextPage(r)
+        "dj" -> djPage(r, rest.drop(1))
         "newpipe" -> if (NewPipeWeb.here) newPipePage(r) else notFound(r)
         "roast" -> roastPage(r)
         "vanished" -> vanishedPage(r)
