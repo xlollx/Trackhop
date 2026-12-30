@@ -90,7 +90,7 @@ class StoreTextsTest {
             assertEquals(language, english.keys, texts.keys)
             for ((name, text) in texts) assertEquals("$language $name", place.findAll(english.getValue(name)).map { it.value }.toList(), place.findAll(text).map { it.value }.toList())
         }
-        assertTrue(File("src/storeCommon/java/com/xlollx/songport/ui/NewPipeTool.kt").readText().contains("const val here = false"))
+        assertTrue(File("src/storeCommon/java/com/xlollx/songport/ui/NewPipeTool.kt").readText().let { "const val here = false" in it && "fun named(query: String) = false" in it })
     }
 
     @Test fun noTextOfAStoreBuildNamesTheBridge() {

@@ -54,7 +54,7 @@ Pour trois titres, cela suffit. Pour une bibliothèque de plusieurs années, le 
 
 1. **Installe Trackhop** sur Android ([télécharger](/fr/)), ou [Trackhop Desktop](desktop) sur un ordinateur.
 2. **Connecte ton service** : *Comptes → Ajouter un connecteur*.
-3. Ouvre **Outils**, choisis ton service dans *Service des outils* et, sous **Nettoyage**, touche **Titres injouables**.
+3. Ouvre **Outils**, choisis ton service dans *Service des outils* et, parmi ses outils, touche **Titres injouables**.
 4. Choisis une de tes playlists ou **Toutes mes playlists** et touche **Vérifier**.
 5. Pour chaque entrée grisée, Trackhop cherche dans le même service et propose un **Remplaçant** avec un pourcentage de correspondance. S’il est sûr, il est déjà
    sélectionné ; s’il est douteux, il t’attend.

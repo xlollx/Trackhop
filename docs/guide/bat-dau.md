@@ -74,6 +74,8 @@ xử lý; tiếp theo là số lượng (sẽ thêm, sẽ xóa, đã có, không
 *Run now* nằm ở cuối. Những bài không tìm thấy được đưa vào **review**, nơi bạn tự tìm trên đích
 hoặc chọn một gợi ý; ứng dụng sẽ ghi nhớ lựa chọn của bạn.
 
+**Các phiên bản của một bài hát có bị lẫn không?** Trackhop tìm đúng phiên bản đó. Nếu ở đích bài hát của bạn chỉ có bản trực tiếp, remix, acoustic hoặc karaoke, ứng dụng không tự thêm: nó hiện bài đó như một gợi ý và bạn là người chọn. Khi chỉ hơi không chắc (một ấn bản nó không biết, hoặc bài trực tiếp của bạn mà ở đó chỉ có bản phòng thu), nó thêm bài và đánh dấu *To review*: *Looks right* giữ lại, *Change* đổi bài khác. Bản remaster được tính là cùng một bài. Có một giới hạn: nếu dịch vụ không ghi rằng bài đó là phiên bản khác, Trackhop không thể biết.
+
 **Bản trình diễn trực tiếp**: một bài hát có tên buổi hòa nhạc trong phụ đề được xem là bản trực tiếp, ngay cả khi không có chữ
 "live": iTunes Festival, BBC Session, Live Lounge, MTV, On Tour và ở các ngôn ngữ khác en vivo, ao
 vivo, dal vivo, en directo, en concert hoặc Konzert. Một bài từ album trực tiếp (Live at…, Unplugged,
