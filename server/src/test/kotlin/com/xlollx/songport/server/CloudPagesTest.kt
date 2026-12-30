@@ -1,9 +1,14 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.Features
+import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.CloudNet
 import com.xlollx.songport.shared.CloudWays
 import okio.Buffer
@@ -201,10 +206,42 @@ class CloudPagesTest {
         api("POST", "shared", """{"group":"Monday","service":"csv","meets":"cloud","file":${JsonPrimitive(File(drive, "no/such/file").path)}}""", 400)
     }
 
+    /** A service with one playlist of the user's own, which can be written: what a playlist to follow needs. */
+    private inner class Shelf : MusicProvider {
+        override val serviceId = "mem"
+        override val displayName = "Mem"
+        override val brandColor = 0xFF888888
+        override val noteName = ""
+        override val requiresAuth = false
+        override fun isConfigured(ctx: Env) = true
+        override fun isConnected(ctx: Env) = true
+        override fun accountName(ctx: Env) = "tester"
+        override fun startAuth(ctx: Env) {}
+        override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
+        override fun disconnect(ctx: Env) {}
+        override suspend fun playlists(ctx: Env) = listOf(Playlist("best", "Best", 2, ownedByMe = true))
+        override suspend fun tracks(ctx: Env, playlistId: String) = listOf(song(1), song(2))
+        override suspend fun search(ctx: Env, track: Track) = emptyList<Track>()
+        override suspend fun createPlaylist(ctx: Env, name: String, description: String) = error("who shares it makes none")
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = error("who shares it receives nothing")
+        override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) = error("who shares it receives nothing")
+    }
+
     @Test fun aPlaylistToFollowThroughTheCloud() {
+        val v2 = Features.v2; Features.v2 = true
+        try { followed() } finally { Features.v2 = v2; installServerConnectors() }
+    }
+
+    private fun followed() {
+        Providers.install(Providers.engineFactories() + Providers.Factory("mem") { Shelf() })
+        env.store.updateSettings { it.copy(connectors = listOf("csv", "mem")) }
+        // On the page: under "Other ways", its file made first.
+        val asked = to(page("/playlists/mem/best", mapOf("action" to "follow", "do" to "cloudfile", "via" to "cloud", "file" to File(drive, "page.trackhop").path)))
+        assertTrue(asked, "file=" in asked && File(drive, "page.trackhop").isFile && groups().isEmpty())
+        assertTrue("<details class=\"ways\" open>" in page(asked.substringBefore('#')).body())
         val file = File(drive, "follow.trackhop")
         CloudWays.prepare(env, file.path)
-        api("POST", "services/csv/playlists/Best/follow", """{"file":${JsonPrimitive(file.path)},"fileLink":"${link("follow.trackhop")}"}""", 201)
+        api("POST", "services/mem/playlists/best/follow", """{"file":${JsonPrimitive(file.path)},"fileLink":"${link("follow.trackhop")}"}""", 201)
         val g = groups().single()
         assertTrue(g.follow && g.transport == Invite.CLOUD)
         waitFor("the songs in the file") { env.store.job(g.twinId)?.lastReportId != null }

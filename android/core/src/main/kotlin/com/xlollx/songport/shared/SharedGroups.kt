@@ -547,7 +547,7 @@ object SharedGroups {
      * on goes there. For one who joined and is to become a curator, or a file moved, or lost and made again.
      * The caller tried the link first ([CloudFiles.check]). Nothing changes when the file cannot be written.
      */
-    fun setCloudFile(env: Env, group: SharedGroup, ref: String, link: String): SharedGroup {
+    fun setCloudFile(env: Env, group: SharedGroup, ref: String, link: String): SharedGroup = synchronized(lockOf(group.id)) {
         require(group.transport == Invite.CLOUD && CloudLinks.valid(link)) { "Not a cloud file's link" }
         val before = CloudFileTransport.load(env, group.id)
         val mine = group.copy(cloudFile = ref, folder = if (group.createdHere) link else group.folder, folderName = if (group.createdHere) CloudLinks.service(link) else group.folderName)
@@ -563,7 +563,7 @@ object SharedGroups {
             store(group)
             throw e
         }
-        return mine
+        mine
     }
 
     /**
@@ -571,14 +571,14 @@ object SharedGroups {
      * become a curator, and how a member finds the group again when its first file has moved ([link] in the
      * creator's new invite). Answers whether a file of this group is there.
      */
-    fun addCloudLink(env: Env, group: SharedGroup, link: String): Boolean {
+    fun addCloudLink(env: Env, group: SharedGroup, link: String): Boolean = synchronized(lockOf(group.id)) {
         if (group.transport != Invite.CLOUD || !CloudLinks.valid(link)) return false
         val before = CloudFileTransport.load(env, group.id)
         if (link == before.own) return false
         CloudFileTransport.save(env, group.id, before.copy(given = (listOf(link) + before.given).distinct().take(CloudFileTransport.MAX_FILES)))
         val refused = runCatching { refresh(env, group) }.isFailure || CloudFileTransport.load(env, group.id).trouble[link].let { it == CloudState.CLOSED || it == CloudState.GONE }
         if (refused) CloudFileTransport.save(env, group.id, CloudFileTransport.load(env, group.id).let { it.copy(given = it.given - link) })
-        return !refused
+        !refused
     }
 
     /** This member's file, published when the transport needs it (see [GroupTransport.publish]). */
