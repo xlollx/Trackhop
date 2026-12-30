@@ -14,6 +14,7 @@ import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.shared.SigCache
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -54,11 +55,12 @@ class SongPartsKeptTest {
     private fun on(s: MemoryService, t: Track, mark: String = "") = t.copy(id = s.serviceId + mark + "|" + t.title)
     private fun bare(t: Track) = t.copy(trackNo = 0, discNo = 0, albumArtist = "")
 
-    @Before fun setUp() {
+    @Before fun setUp() = start("ova", "ovb")
+    private fun start(one: String, two: String) {
         was = Features.build; Features.build = true
         SigCache.clear()
         env = ContractEnv()
-        a = Shop("ova"); b = Shop("ovb")
+        a = Shop(one); b = Shop(two)
         Providers.testDoubles = listOf(a, b)
     }
 
@@ -155,6 +157,35 @@ class SongPartsKeptTest {
             stays("$mode, $which numbered anew, flip=$flip", sync)
         }
         println("SONG-PARTS|$combos numbered anew, ${failures.size} failures")
+        assertTrue(failures.take(40).joinToString("\n"), failures.isEmpty())
+    }
+
+    /**
+     * Never chosen by anyone, on the person's own server ([PartsOffers.byItself]): the runs put them together by themselves where
+     * they can, both playlists stay as they are, and stay so after each undo. The same with "Always ask me".
+     */
+    @Test fun doneByThemselvesTheyStayWhereTheyAre() {
+        val done = sortedMapOf<String, Int>()
+        for ((one, two) in listOf("ova" to "jellyfin", "jellyfin" to "ovb", "subsonic" to "jellyfin")) for (flip in listOf(false, true)) for (who in listOf("both", "a", "b", "none"))
+            for (state in listOf("from nothing", "left by 2.5.0")) for (ask in listOf(false, true)) for ((mode, make) in modes.filter { it.first in listOf("adds only", "two-way", "kept equal") }) {
+                tearDown(); start(one, two); fill(flip); env.store.updateSettings { it.copy(askParts = true) }
+                fields(a, who == "both" || who == "a"); fields(b, who == "both" || who == "b")
+                val sync = make()
+                if (state != "from nothing") { sync(); asLeftBy250() }
+                env.store.updateSettings { it.copy(askParts = ask) }
+                env.store.update { it.copy(missCache = emptyMap()) }
+                val name = "$one to $two, $mode, $state, places=$who, ask=$ask, flip=$flip"
+                stays(name, sync, new = state == "from nothing")
+                val own = PartsOffers.applied(env.store.data)
+                if (ask && own.isNotEmpty()) failures += "$name: done without asking"
+                // Nothing was added for them: an undo takes nothing out, and is not done again.
+                own.forEach { done.merge("$mode, $state", 1, Int::plus); if (runBlocking { SyncEngine(env).undoOffer(it.first) } != 0) failures += "$name: the undo took a track of the person's" }
+                if (own.isNotEmpty()) { env.store.update { it.copy(missCache = emptyMap()) }; stays("$name, undone", sync); if (PartsOffers.applied(env.store.data).isNotEmpty()) failures += "$name: done again" }
+            }
+        println("SONG-PARTS|$combos done by themselves or asked, $done done, ${failures.size} failures")
+        // A multi sync's own list took the song from one side and its tracks from the other, each as a song of its own: they are held, so
+        // nothing is done there (PartsByThemselvesTest has the multi sync where only one side has the song).
+        assertEquals(setOf("adds only", "two-way"), done.keys.map { it.substringBefore(",") }.toSet())
         assertTrue(failures.take(40).joinToString("\n"), failures.isEmpty())
     }
 

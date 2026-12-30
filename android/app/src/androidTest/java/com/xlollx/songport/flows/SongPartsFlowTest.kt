@@ -18,7 +18,10 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.sync.DecisionKind
+import com.xlollx.songport.sync.Named
 import com.xlollx.songport.sync.PartsOffer
+import com.xlollx.songport.sync.ReviewDecision
 import com.xlollx.songport.sync.SongPart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -82,5 +85,40 @@ class SongPartsFlowTest : FlowTest() {
         assertEquals(listOf("dz-1", "dz-2"), tracks.map { it.id })
         val there = FakeWorld.playlist("deezer", "Workout")!!.tracks.map { it.id }
         assertTrue("both added, in the order they were ticked", there.takeLast(2) == tracks.map { it.id })
+    }
+
+    /** One that a sync put together by itself: listed in Saved matches, and Undo takes its tracks off the playlist again. */
+    @Test
+    fun oneDoneByItselfIsUndone() {
+        val song = Track("sp-whole", "Lantern Street / Copper Rain", listOf("Marrowbrook"), "Thin Weather", 402_000)
+        FakeWorld.extra["deezer"] = parts
+        store.upsertJob(SyncJob(id = "parts", name = "Road Trip", source = PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), target = PlaylistRef("deezer", FakeWorld.DEEZER_WORKOUT, "Workout")))
+        FakeWorld.playlist("deezer", "Workout")!!.tracks += parts
+        val key = FileStore.cacheKey("spotify", song.id, FileStore.matchTarget("deezer", FakeWorld.DEEZER_WORKOUT))
+        store.recordDecisions(mapOf(key to ReviewDecision(DecisionKind.MATCH, "dz-1", 1, Named.of(song), Named.of(parts[0]), parts.map(SongPart::of))))
+        store.putMatches(mapOf(key to "dz-1"))
+        store.appliedOffers(mapOf(key to PartsOffer(SongPart.of(song), parts.map(SongPart::of), listOf(3, 4), 1)), System.currentTimeMillis())
+        store.addedForOffers(FakeWorld.DEEZER_WORKOUT, mapOf(key to parts.map { it.id }))
+        store.flush()
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        compose.onAllNodes(hasText(s(R.string.saved_matches_title))).onFirst().performScrollTo()
+        click(s(R.string.saved_matches_title))
+        click(s(R.string.to_fix_tab_saved))
+        waitText(s(R.string.parts_own_title), substring = true)
+        snapshot("parts-4-by-itself")
+        click(s(R.string.unplayable_undo))
+        compose.waitUntil(20_000) { FakeWorld.playlist("deezer", "Workout")!!.tracks.none { it.id == "dz-1" || it.id == "dz-2" } }
+        waitGone(s(R.string.parts_own_title), substring = true)
+        assertTrue(store.data.reviewDecisions.isEmpty()); assertTrue(store.data.partsOffers.getValue(key).refused)
+    }
+
+    @Test
+    fun alwaysAskMeIsInSettings() {
+        launch(tabIntent(MainActivity.TAB_SETTINGS))
+        val row = hasText(s(R.string.settings_ask_parts), substring = true)
+        compose.onAllNodes(row).onFirst().performScrollTo()
+        snapshot("parts-5-setting")
+        compose.onAllNodes(row).onFirst().performClick()
+        compose.waitUntil(20_000) { store.data.settings.askParts }
     }
 }
