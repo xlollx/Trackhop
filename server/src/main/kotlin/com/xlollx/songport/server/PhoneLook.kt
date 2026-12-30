@@ -115,7 +115,7 @@ internal object PhoneLook {
 
     /** What the <body> says of the page: one of the five places ("tab"), a page behind one ("in"), or one with nowhere to go yet ("bare"). */
     fun bodyClass(path: String, showNav: Boolean): String = when {
-        !showNav -> "bare"
+        !showNav -> if (path in DoorCss.PATHS) "bare door" else "bare"
         PLACES.any { it.href == "/$path" } -> "tab" + if (path == "settings") " about" else if (path.isEmpty() || path == "connectors") " adds" else ""
         else -> if (hasBar(path)) "in bar" else "in"
     }

@@ -10,6 +10,7 @@ import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.RuleInput
 import com.xlollx.songport.sync.RuleList
 import com.xlollx.songport.sync.RuleRecipes
+import com.xlollx.songport.sync.RulesFile
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -200,9 +201,12 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
         }
         body.append(recipeCards())
         body.append("""<p><a class="button${if (all.isEmpty()) "" else " secondary"}" href="$home/new">${h(env.text("rules_new"))}</a></p>""")
+        body.append("""<form method="post" action="$home/open" enctype="multipart/form-data" class="card"><label for="file">${h(env.text("rules_file_open"))}</label><input type="file" id="file" name="file" accept=".json,application/json" required><p class="muted">${h(env.text("rules_file_note"))}</p><button class="secondary">${th("diy_next")}</button></form>""")
         return send(r.ex, 200, page(env.text("rules_label"), body.toString()))
     }
     if (id == "recipe") return recipePage(r, rest.getOrNull(1).orEmpty())
+    if (id == "open") return openRules(r)
+    if (rest.getOrNull(1) == "file") return sendRules(r, id)
     val saved = RulesProvider.list(env, id) ?: if (id == "new") null else return send(r.ex, 404, errorPage(404))
     var l = saved ?: RuleList(UUID.randomUUID().toString(), "")
     var note = notice(r)
@@ -221,6 +225,13 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
                     val pl = RulesServer.lists(this, service).firstOrNull { it.id == r.form["playlist"] }
                     if (pl != null) RuleInput(service, pl.id, pl.name).let { l = if (step == "from") l.copy(from = l.from + it) else l.copy(minus = l.minus + it) }
                 }
+                // A list a file names and that is not here: the one picked takes its place.
+                step.startsWith("put:") -> {
+                    val pl = RulesServer.lists(this, service).firstOrNull { it.id == r.form["playlist"] }
+                    val at = step.substringAfterLast(':').toIntOrNull()
+                    fun put(on: List<RuleInput>) = on.mapIndexed { i, x -> if (i == at && pl != null && RulesFile.toChoose(x) != null) RuleInput(service, pl.id, pl.name) else x }
+                    l = if (step.startsWith("put:from:")) l.copy(from = put(l.from)) else l.copy(minus = put(l.minus))
+                }
                 step.startsWith("drop:from:") -> l = l.copy(from = l.from.filterIndexed { i, _ -> i != step.substringAfterLast(':').toIntOrNull() })
                 step.startsWith("drop:minus:") -> l = l.copy(minus = l.minus.filterIndexed { i, _ -> i != step.substringAfterLast(':').toIntOrNull() })
                 step == "preview" -> preview = rulesPreview(RulesServer.checked(env, l))
@@ -236,6 +247,32 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
     rulesForm(r, id, saved, l, note, preview, service)
 }
 
+/** The lists a rule can read here, by service. [self]: the rules being written, which cannot read themselves. */
+private fun Web.ruleServices(self: String): List<com.xlollx.songport.providers.MusicProvider> =
+    (Providers.connectors().filter(::usable).filter { !it.linkOnly && !RadioConnectors.isRadio(it.id) && it.id != RadioConnectors.SHAZAM } +
+        listOf(com.xlollx.songport.providers.LocalFilesProvider) + listOfNotNull(RulesProvider.takeIf { RulesProvider.lists(env).any { x -> x.id != self } })).distinctBy { it.id }
+
+/** POST /tools/rules/open: the form filled in with the rules of a file ([RulesFile]); kept only by its Save. */
+private fun Web.openRules(r: Web.Req) {
+    val home = "/tools/rules"
+    val file = r.files["file"]
+    if (r.method != "POST" || file == null) return redirect(r.ex, home)
+    val services = ruleServices("")
+    val l = try { runBlocking { RulesFile.read(env, file.bytes, services) } } catch (e: Exception) { return redirect(r.ex, "$home?err=${q(e.message ?: tx("web_error"))}") }
+    // The service of the first list to choose comes with its playlists already there.
+    val service = l.lists.firstNotNullOfOrNull { RulesFile.serviceFor(it, services) }?.id.orEmpty()
+    rulesForm(r, "new", null, l, """<div class="card">${h(env.text("rules_file_opened"))}</div>""", "", service)
+}
+
+/** GET /tools/rules/{rules}/file: the rules as they are kept, to open on another phone or server. */
+private fun Web.sendRules(r: Web.Req, id: String) {
+    val l = RulesProvider.list(env, id) ?: return send(r.ex, 404, errorPage(404))
+    val text = try { RulesFile.write(env, l) } catch (e: Exception) { return redirect(r.ex, "/tools/rules/${q(l.id)}?err=${q(e.message ?: tx("web_error"))}") }
+    val name = RulesFile.fileName(l)
+    r.ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"${name.replace(Regex("[^A-Za-z0-9._ ()-]"), "_")}\"; filename*=UTF-8''${q(name).replace("+", "%20")}")
+    send(r.ex, 200, text, RulesFile.MIME)
+}
+
 /**
  * The form of one list of rules, as [l] has it now ([saved]: as it is kept, null for a new one), over what it gives
  * ([preview]). [ready]: a recipe has just written them, so what they give and Save come first, and the rules fold away.
@@ -248,9 +285,16 @@ private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList,
     fun number(name: String, label: String, n: Int) = """<label for="$name">${h(label)}</label><input type="number" min="0" id="$name" name="$name" value="${if (n > 0) n.toString() else ""}" style="max-width:8em">"""
     fun select(name: String, label: String, now: String, choices: List<Pair<String, String>>) =
         """<label for="$name">${h(label)}</label><select id="$name" name="$name">${choices.joinToString("") { (v, t) -> """<option value="${h(v)}"${if (v == now) " selected" else ""}>${h(t)}</option>""" }}</select>"""
+    // Two steps without a script: the service, then its playlists.
+    val services = ruleServices(l.id)
+    var failed = ""
+    val listed = if (service.isEmpty()) emptyList() else runCatching { RulesServer.lists(this, service) }.getOrElse { failed = """<p class="err">${h(it.message)}</p>"""; emptyList() }
+    fun from(x: RuleInput): String = if (RulesFile.toChoose(x) == null) h(Providers.byId(x.provider)?.label(env) ?: x.provider)
+        else "<b>${h(env.text("rules_to_choose"))}</b>" + RulesFile.serviceFor(x, services)?.let { " · " + h(it.label(env)) }.orEmpty()
     fun inputs(which: String, list: List<RuleInput>) = if (list.isEmpty()) "" else "<ul>" + list.withIndex().joinToString("") { (i, x) ->
-        """<li>${h(x.name)} <span class="muted">· ${h(Providers.byId(x.provider)?.label(env) ?: x.provider)}</span> <button class="link" name="do" value="drop:$which:$i" formnovalidate aria-label="${h(env.text("delete") + ": " + x.name)}">✕</button></li>"""
+        """<li>${h(x.name)} <span class="muted">· ${from(x)}</span>${if (listed.isEmpty() || RulesFile.toChoose(x) == null) "" else """ <button class="secondary" name="do" value="put:$which:$i" formnovalidate>${th("web_rules_pick_below")}</button>"""} <button class="link" name="do" value="drop:$which:$i" formnovalidate aria-label="${h(env.text("delete") + ": " + x.name)}">✕</button></li>"""
     } + "</ul>"
+    if (l.lists.any { RulesFile.toChoose(it) != null }) body.append("""<div class="card">${h(env.text("rules_error_choose"))}</div>""")
     body.append("""<form method="post" action="$home/${q(id)}">${hidden("from", Json.encodeToString(INPUTS, l.from))}${hidden("minus", Json.encodeToString(INPUTS, l.minus))}""")
     // Enter in a field saves; it never presses the first button of the page, which takes a list out.
     // Out of sight but not "hidden": Safari passes over a button that is not drawn and presses the next.
@@ -260,10 +304,7 @@ private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList,
     body.append("""<div class="card"><h3>${h(env.text("rules_from"))}</h3>${inputs("from", l.from)}""")
     if (l.from.size > 1) body.append(select("in", env.text("rules_from"), if (l.inAll) "all" else "any", listOf("any" to env.text("rules_in_any"), "all" to env.text("rules_in_all")))) else if (l.inAll) body.append(hidden("in", "all"))
     if (l.minus.isNotEmpty()) body.append("""<h3>${h(env.text("rules_minus"))}</h3>${inputs("minus", l.minus)}""")
-    // Two steps without a script: the service, then its playlists.
-    val services = (Providers.connectors().filter(::usable).filter { !it.linkOnly && !RadioConnectors.isRadio(it.id) && it.id != RadioConnectors.SHAZAM } +
-        listOf(com.xlollx.songport.providers.LocalFilesProvider) + listOfNotNull(RulesProvider.takeIf { RulesProvider.lists(env).any { x -> x.id != l.id } })).distinctBy { it.id }
-    val listed = if (service.isEmpty()) emptyList() else runCatching { RulesServer.lists(this, service) }.getOrElse { body.append("""<p class="err">${h(it.message)}</p>"""); emptyList() }
+    body.append(failed)
     body.append(select("service", env.text("rules_add_list"), service, services.map { it.id to it.label(env) }))
     body.append(""" <button class="secondary" name="do" value="service">${th("diy_next")}</button>""")
     if (listed.isNotEmpty()) {
@@ -282,7 +323,7 @@ private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList,
     body.append("""</div><p class="actions pin"><button name="do" value="save">${h(env.text("save"))}</button> <button class="secondary" name="do" value="preview">${h(env.text("preview"))}</button></p>${if (ready) "</details>" else ""}</form>""")
     if (!ready) body.append(preview)
     if (saved != null) {
-        body.append("""<p class="actions"><a class="button secondary" href="/syncs/new?src=${RulesProvider.SERVICE}&amp;srcPlaylist=${q(saved.id)}">${h(env.text("rules_sync"))}</a> ${Html.postButton("$home/${q(saved.id)}", env.text("delete"), "danger", mapOf("do" to "delete"), confirm = env.text("rules_delete_ask", saved.name))}</p><p class="muted">${h(env.text("rules_send_note"))}</p>""")
+        body.append("""<p class="actions"><a class="button secondary" href="/syncs/new?src=${RulesProvider.SERVICE}&amp;srcPlaylist=${q(saved.id)}">${h(env.text("rules_sync"))}</a> <a class="button secondary" href="$home/${q(saved.id)}/file" download>${h(env.text("rules_file_save"))}</a> ${Html.postButton("$home/${q(saved.id)}", env.text("delete"), "danger", mapOf("do" to "delete"), confirm = env.text("rules_delete_ask", saved.name))}</p><p class="muted">${h(env.text("rules_send_note"))}</p>""")
     }
     body.append("""<p><a href="$home">${h(env.text("rules_label"))}</a></p>""")
     send(r.ex, 200, page(saved?.name ?: env.text("rules_new"), body.toString()))

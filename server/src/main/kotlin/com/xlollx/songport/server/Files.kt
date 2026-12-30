@@ -154,7 +154,7 @@ internal fun Web.pasteText(r: Web.Req) {
         if (tracks.isEmpty()) null else nameTaken(n, n) { com.xlollx.songport.sync.FileUpdate.Read(tracks) }
     }?.let { return redirect(r.ex, it) }
     val (id, n) = runCatching { importText(r.form["name"].orEmpty(), r.form["text"].orEmpty()) }.getOrElse { return redirect(r.ex, "/connectors/csv?err=${q(it.message ?: tx("web_error"))}") }
-    redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_songs", id, n))}")
+    redirect(r.ex, "/connectors/csv?ok=${q(tp("web_saved_songs", n, id, n))}")
 }
 
 /** One of [csvFiles], by its exact name: nothing else in the data folder can be asked for. */

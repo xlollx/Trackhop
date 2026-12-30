@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -139,7 +140,7 @@ internal fun SongFinderPage(snackbar: SnackbarHostState, asked: Track?, onAsked:
         OtherSongs(a.songs.take(at), a.lists) { opened = it.key }
         val s = a.songs[at]
         val one = s.places.first { it.track == s.track }
-        PrefSection(s.track.title, Modifier.testTag("finder_song"), description = listOf(s.track.artistLine, stringResource(R.string.finder_in, s.lists, a.lists)).filter { it.isNotBlank() }.joinToString("\n"), accent = JobColor.BLUE) {
+        PrefSection(s.track.title, Modifier.testTag("finder_song"), description = listOf(s.track.artistLine, pluralStringResource(R.plurals.finder_in, a.lists, s.lists, a.lists)).filter { it.isNotBlank() }.joinToString("\n"), accent = JobColor.BLUE) {
             s.places.forEach { p ->
                 PrefRow(null, listName(p.list), FinderWords.place(env, p), leading = { ProviderBadge(Providers.byId(p.list.provider)) }, chevron = false, trailing = {
                     TextButton(enabled = !changing, onClick = { ask(FinderAsk(p.list.provider, p.list.playlistId, p.list.name, p.track, p.position)) }) { Text(stringResource(R.string.remove)) }
@@ -167,7 +168,7 @@ internal fun SongFinderPage(snackbar: SnackbarHostState, asked: Track?, onAsked:
 @Composable
 private fun OtherSongs(songs: List<SongFinder.Song>, of: Int, onOpen: (SongFinder.Song) -> Unit) {
     if (songs.isNotEmpty()) PrefSection(stringResource(R.string.finder_songs), accent = JobColor.TEAL) {
-        songs.forEach { s -> PrefRow(null, s.track.title, listOf(s.track.artistLine, stringResource(R.string.finder_in, s.lists, of)).filter { it.isNotBlank() }.joinToString(" · ")) { onOpen(s) } }
+        songs.forEach { s -> PrefRow(null, s.track.title, listOf(s.track.artistLine, pluralStringResource(R.plurals.finder_in, of, s.lists, of)).filter { it.isNotBlank() }.joinToString(" · ")) { onOpen(s) } }
     }
 }
 

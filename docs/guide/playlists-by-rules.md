@@ -51,6 +51,14 @@ The result cannot be sent into a playlist that the rules themselves read, and Tr
 **New playlist from… › Merge**, with **Keep it up to date** ticked, makes a playlist by rules and its sync
 in one step: [Merge playlists every week, by itself](merge-playlists-remove-duplicates#merge-playlists-every-week-by-itself).
 
+## On another phone or server, or for a friend
+
+**Save the rules as a file**, on the page of a playlist by rules, writes the rules and the names of the lists:
+never an account or a sign-in. **Open rules from a file** reads it on another phone, on Desktop or on Docker.
+
+A list that is not there is marked **To choose**: pick one of yours in its place, or take it out. Nothing is
+kept until you press **Save**, and no sync is made for you.
+
 From a script: `trackhop rules` ([command line](cli)) or `/api/v1/rules` ([API](docker#api)).
 
 [Back to the guide](./)

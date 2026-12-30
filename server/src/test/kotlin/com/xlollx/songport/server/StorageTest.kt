@@ -49,6 +49,7 @@ class StorageTest {
         val again = JsonKeyValues(file)
         assertEquals("1", again["a"])
         assertEquals(1, again.size)
+        assertEquals(setOf("a"), again.keys)
         again.clear()
         assertEquals(0, JsonKeyValues(file).size)
     }

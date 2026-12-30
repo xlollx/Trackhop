@@ -98,3 +98,19 @@ Liked songs show the last one saved on top, and most services take no day for a 
 - Never: a like taken off and saved again to move it.
 - `KeptMerge.likesByDate` is the way for every service: rules over all the Liked songs (`RuleList.byLikes`: the first day of a song liked
   on two services counts) and a sync to a new playlist. Over 1,500 songs the order is not corrected later (`MAX_REORDER`).
+
+## As a file (`sync/RulesFile`)
+
+JSON with the API's field names, plus `"trackhop": "rules"` and `"version": 1` (raised only when an older Trackhop
+would get the rules wrong). Of each list: the service (not the route nor the account), the playlist id and the
+name. Left out: the list's own id, the id of the liked songs of a second account, an id that is an address or holds the account's
+name; that name is taken out of the playlist names too.
+
+Reading trusts nothing: 64 KB at most, limits on every text, number and count, unknown fields passed over, a wrong value
+refused by the field's name. The result is a `RuleList` with a new id that nobody has kept. A list no connected
+service lists has the provider `choose:<service>`; `RuleList.problem` says `rules_error_choose` as long as one is
+there, so neither a save, a preview nor a sync can use it. On servers of one's own (Plex, Jellyfin…) and
+do-it-yourself services the name must agree with the id: another server has another 4711. The liked songs are to
+choose when two accounts here have some.
+
+Not there: the API and the command line, which have `GET` and `POST /api/v1/rules` already.

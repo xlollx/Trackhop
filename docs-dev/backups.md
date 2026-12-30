@@ -5,6 +5,7 @@
   file fails that test until it is in the table.
 - The monthly copies of the servers' play counts (`sync/PlayHistory`) go in the file as `playCounts`: the first of
   each year and the latest of every account, 2 MB in all.
+- The versions "Unplayable tracks" put in the place of dead songs (`sync/PutIn`) go in the file as `putIn`: song ids only.
 - A field an older version does not know is skipped by it; a new value of an enum is not (`ReleasedBackupTest`).
 
 ## An older version reads what this one writes
