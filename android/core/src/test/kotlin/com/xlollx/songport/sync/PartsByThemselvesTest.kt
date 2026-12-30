@@ -19,6 +19,18 @@ import org.junit.Test
 /** A split done without asking ([PartsOffers.byItself]): on the person's own server only, with every proof, listed, and undone without a trace. */
 class PartsByThemselvesTest {
     private class Shop(id: String) : MemoryService(id) {
+        var refuses: String? = null
+        var noRemovals = false
+        var whileAdding: suspend () -> Unit = {}
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+            whileAdding()
+            if (tracks.any { it.id == refuses }) throw IllegalStateException("not this one")
+            super.addTracks(ctx, playlistId, tracks)
+        }
+        override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+            if (noRemovals) throw java.io.IOException("away")
+            super.removeTracks(ctx, playlistId, tracks)
+        }
         override suspend fun search(ctx: Env, track: Track): List<Track> {
             val words = Matcher.normalizeTitle(track.title).split(' ').toSet()
             return catalogue.filter { Matcher.normalizeTitle(it.title).split(' ').containsAll(words) }
@@ -157,6 +169,53 @@ class PartsByThemselvesTest {
         assertEquals(8, listB.size)
         repeat(3) { all().forEach(::quiet) }
         assertEquals(9, listA.size); assertTrue("a-w" in ids(listA)); assertEquals(8, listB.size)
+    }
+
+    /** A preview adds nothing: what the person then puts there is theirs, and an undo leaves it. */
+    @Test fun aPreviewClaimsNoTrack() {
+        val j = one()
+        runBlocking { SyncEngine(env).plan(j, interactive = true) }
+        assertEquals(8, listB.size); assertTrue(done().single().second.added.isEmpty())
+        listB += parts
+        assertEquals(0, undo(done().single().first)); assertEquals(10, listB.size)
+    }
+
+    @Test fun theRunAfterAPreviewSaysItToo() {
+        val j = one()
+        runBlocking { SyncEngine(env).plan(j, interactive = true) }
+        val r = run()
+        assertEquals(2, r.added); assertEquals(1, r.notes.count { "parts_by_itself" in it || "by itself" in it })
+        assertEquals(listOf("b-1", "b-2"), done().single().second.added["p"])
+    }
+
+    @Test fun aTrackTheServerRefusesIsNotClaimed() {
+        one(); b.refuses = "b-2"
+        runBlocking { SyncEngine(env).run(env.store.job("j")!!) }
+        val there = ids(listB).filter { it.startsWith("b-") && !it.startsWith("b-o") }
+        assertEquals(there, done().single().second.added["p"].orEmpty())
+    }
+
+    /** While a run goes on, or with the server away, the undo changes nothing at all. */
+    @Test fun anUndoThatCannotBeWholeChangesNothing() {
+        env.store.upsertJob(SyncJob("j", "There", PlaylistRef("spa", "p", "p"), PlaylistRef("jellyfin", "p", "p"), linkedJobId = "k", twoWayRemovals = true))
+        env.store.upsertJob(SyncJob("k", "Back", PlaylistRef("jellyfin", "p", "p"), PlaylistRef("spa", "p", "p"), linkedJobId = "j", twoWayRemovals = true))
+        run("j"); run("k"); run("j")
+        val key = done().single().first
+        val before = env.store.data
+        b.noRemovals = true
+        assertTrue(runCatching { undo(key) }.isFailure)
+        b.noRemovals = false
+        env.store.data.let { assertEquals(before.partsOffers, it.partsOffers); assertEquals(before.reviewDecisions, it.reviewDecisions); assertEquals(before.pairStates, it.pairStates); assertEquals(before.matchCache[key], it.matchCache[key]) }
+        val more = other("a", 0).copy(id = "a-n", title = "Night Ferry"); a.catalogue += more; listA += more; b.catalogue += more.copy(id = "b-n")
+        var busy: Result<Int>? = null
+        b.whileAdding = { busy = runCatching { SyncEngine(env).undoOffer(key) } }
+        run("j")
+        assertTrue("$busy", busy!!.isFailure); assertEquals(1, done().size)
+        b.whileAdding = {}
+        repeat(2) { quiet(run("k")); quiet(run("j")) }
+        assertEquals(2, undo(key))
+        repeat(2) { quiet(run("j")); quiet(run("k")) }
+        assertEquals(10, listA.size); assertEquals(9, listB.size)
     }
 
     /** The undo list goes with a backup. */

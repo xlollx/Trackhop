@@ -5806,4 +5806,5 @@
     <string name="parts_own_undone">Rückgängig gemacht. Entfernte Titel: %1$d</string>
     <string name="settings_ask_parts">Ein Song, der mehrere Titel ist: immer fragen</string>
     <string name="settings_ask_parts_summary">Aus: Auf deinem eigenen Server fügt Trackhop sie von selbst zusammen, wenn Titel, Interpret, Album, Platz und Länge alle übereinstimmen. Gespeicherte Zuordnungen listet jeden auf, mit „Rückgängig“. Bei Streamingdiensten wird immer gefragt.</string>
+    <string name="parts_own_busy">Eine Synchronisierung dieses Songs läuft gerade: Mach es rückgängig, sobald sie fertig ist.</string>
 </resources>

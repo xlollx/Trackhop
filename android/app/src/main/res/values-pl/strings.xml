@@ -6174,4 +6174,5 @@
     <string name="parts_own_undone">Cofnięto. Usunięte ścieżki: %1$d</string>
     <string name="settings_ask_parts">Utwór, który jest kilkoma ścieżkami: zawsze pytaj</string>
     <string name="settings_ask_parts_summary">Wyłączone: na Twoim serwerze Trackhop łączy je sam, gdy zgadzają się tytuł, wykonawca, album, miejsce i długość. Zapisane dopasowania pokazują każdy z nich, z opcją Cofnij. W serwisach streamingowych zawsze pyta.</string>
+    <string name="parts_own_busy">Trwa synchronizacja tego utworu: cofnij, gdy się zakończy.</string>
 </resources>

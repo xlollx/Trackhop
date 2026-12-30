@@ -233,8 +233,13 @@ class SyncEngine(
         if (partner != null && !(job.twoWayRemovals && partner.twoWayRemovals)) store.dropPairState(job)
         val pairLock = if (partner != null && job.twoWayRemovals) pairLocks.getOrPut(FileStore.pairKey(job.id, partner.id)) { kotlinx.coroutines.sync.Mutex() } else null
         if (pairLock?.isLocked == true) env.log("engine", "${job.name}: waiting for the other half of its two-way pair")
-        return if (pairLock != null) pairLock.withLock { runLocked(job, partner, unattended, onProgress, started, reportId, sourceVersion, dst0) }
-        else runLocked(job, partner, unattended, onProgress, started, reportId, sourceVersion, dst0)
+        running.merge(job.id, 1, Int::plus)
+        try {
+            return if (pairLock != null) pairLock.withLock { runLocked(job, partner, unattended, onProgress, started, reportId, sourceVersion, dst0) }
+            else runLocked(job, partner, unattended, onProgress, started, reportId, sourceVersion, dst0)
+        } finally {
+            running.computeIfPresent(job.id) { _, n -> (n - 1).takeIf { it > 0 } }
+        }
     }
 
     /** The playlist a multi sync only copies from ([com.xlollx.songport.shared.Nway.onlyRead]): nothing to do on it, neither read here nor written; its size as its other half read it. */
@@ -1892,8 +1897,6 @@ class SyncEngine(
         standing.save(newCache - unsure)
         // The review's choices that followed a song to its new id: kept as the user's, as the review keeps them.
         store.recordDecisions(carried.filterKeys { it !in unsure && newCache[it] == carried.getValue(it).track } + parts.carriedNow(newCache))
-        val severalAdded = parts.added(partsRun)
-        if (severalAdded.isNotEmpty()) store.addedForOffers(targetId, severalAdded.associate { FileStore.cacheKey(src.id, it.source.id, dstKey) to it.tracks })
         // A service that saves one track at a time to keep the order (Spotify's liked songs): a big
         // first sync takes a while, and the person should know it's expected.
         val spacing = if (job.keepOrder) dst.addSpacingMs(targetId) else 0
@@ -1960,7 +1963,7 @@ class SyncEngine(
             unlistedToRepair = repair,
             // Not of a song that is several tracks: one its server lost is found by its own name, by the next run.
             addSources = addingLinks.entries.mapNotNull { (sid, tid) -> srcById[sid]?.takeIf { !parts.has(sid) }?.let { tid to it } }.toMap(),
-            whole = severalAdded,
+            whole = parts.added(partsRun),
             rated = rated,
             twoWay = twoWay, targetReadAt = targetReadAt, targetVersion = targetVersion, duplicates = duplicates, reviewAsked = reviewAsked,
             targetPlaylistId = targetId,
@@ -2254,7 +2257,7 @@ class SyncEngine(
         val ids = songs.mapTo(HashSet()) { it.id }
         unmatched.removeAll { it.id in ids }
         store.appliedOffers(done, now)
-        notes += str("note_parts_by_itself", dst.displayName, songs.take(3).joinToString(", ") { it.title } + if (songs.size > 3) "…" else "", songs.size)
+        notes += ownNote(dst, songs)
         return songs
     }
 
@@ -2342,6 +2345,20 @@ class SyncEngine(
         }
         return out
     }
+
+    /** What was really [added] for songs done by themselves ([PartsOffer.added]), and the note of one that an earlier preview had found. */
+    private fun ownAdded(job: SyncJob, dst: MusicProvider, targetId: String, songs: List<com.xlollx.songport.model.WholeSong>, added: List<Track>, started: Long, notes: MutableList<String>) {
+        if (songs.isEmpty() || added.isEmpty()) return
+        val ids = added.mapTo(HashSet()) { it.id }
+        val mine = songs.mapNotNull { w -> w.tracks.filter { it in ids }.ifEmpty { null }?.let { w.source to it } }.associateBy { FileStore.cacheKey(job.source.provider, it.first.id, side(dst.id, job)) }
+        val offers = store.data.partsOffers
+        val first = mine.filterKeys { k -> offers[k]?.let { it.applied in 1 until started && targetId !in it.added } == true }.values.map { it.first }
+        if (first.isNotEmpty()) ownNote(dst, first).let { if (it !in notes) notes += it }
+        store.addedForOffers(targetId, mine.mapValues { it.value.second })
+    }
+
+    private fun ownNote(dst: MusicProvider, songs: List<Track>) =
+        str("note_parts_by_itself", dst.displayName, songs.take(3).joinToString(", ") { it.title } + if (songs.size > 3) "…" else "", songs.size)
 
     /** The later copies of the tracks that the target lists twice and the source holds once ([present]: the target's track of each source one). */
     private fun secondCopies(job: SyncJob, srcTracks: List<Track>, present: Map<String, String>, dstTracks: List<Track>): List<Track> {
@@ -2813,6 +2830,8 @@ class SyncEngine(
         val searchSlots = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Semaphore>()
         /** One half at a time per two-way pair with removals ([FileStore.pairKey]). */
         val pairLocks = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()
+        /** The syncs with a run going on in this process, and how many: an undo ([undoOffer]) waits for none of them. */
+        val running = java.util.concurrent.ConcurrentHashMap<String, Int>()
         /** Target listings being read ahead for a review ([prefetchEntries]). */
         val prefetching: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     }
@@ -3393,18 +3412,29 @@ class SyncEngine(
     /**
      * Undoes what a run did by itself ([PartsOffers.applied]): the song is one of its own again, not found and not proposed any more, and
      * the tracks that runs added for it leave the playlists, unless another song is matched to them. Answers how many tracks left.
+     * Nothing changes, and it fails, while one of its syncs runs (that run would write back what this forgets) or where a playlist
+     * can't be read: a link forgotten with its tracks left there would bring them back to the source as songs of their own.
      */
     suspend fun undoOffer(key: String): Int = withContext(kotlinx.coroutines.Dispatchers.IO) {
         val o = store.data.partsOffers[key]?.takeIf { it.applied > 0 } ?: return@withContext 0
         val jobs = store.data.jobs.filter { it.target.playlistId != null && FileStore.cacheKey(it.source.provider, o.one.id, FileStore.matchTarget(it.target.provider, it.target.playlistId)) == key }
+        val ids = jobs.flatMapTo(LinkedHashSet()) { listOfNotNull(it.id, it.linkedJobId) }
+        if (ids.any(running::containsKey)) throw IllegalStateException(str("parts_own_busy"))
+        val places = o.added.mapNotNull { (targetId, tracks) -> jobs.firstOrNull { it.target.playlistId == targetId && written(it) != null }?.let { Triple(targetId, it, tracks) } }
+        for ((targetId, job, _) in places) providers(job).second.let { if (it.canRemoveTracks) it.tracks(env, targetId) }
+        val before = store.data
         store.undoneOffer(key)
         store.flush()
         var removed = 0
-        for ((targetId, ids) in o.added) {
-            val job = jobs.firstOrNull { it.target.playlistId == targetId && written(it) != null } ?: continue
+        for ((targetId, job, tracks) in places) {
             val (src, dst) = providers(job)
-            val out = o.parts.filter { p -> p.id in ids && store.sourcesMatchedTo(src.id, side(dst.id, job), p.id).isEmpty() }.map { it.track() }
-            if (dst.canRemoveTracks && out.isNotEmpty()) removed += removeEntries(dst, targetId, out).size
+            val out = o.parts.filter { p -> p.id in tracks && store.sourcesMatchedTo(src.id, side(dst.id, job), p.id).isEmpty() }.map { it.track() }
+            try {
+                if (dst.canRemoveTracks && out.isNotEmpty()) removed += removeEntries(dst, targetId, out).size
+            } catch (e: Exception) {
+                if (removed == 0) store.redoneOffer(key, before)
+                throw e
+            }
         }
         for ((job, r) in ToFix.lastReports(store.data)) if (jobs.any { it.id == job.id } && job.target.playlistId in o.added && r.unmatchedTracks.none { it.id == o.one.id })
             store.updateReport(r.id) { x -> o.one.track().let { t -> x.copy(unmatchedTracks = x.unmatchedTracks + t, unmatched = x.unmatched + t.toString()) } }
@@ -3946,6 +3976,7 @@ class SyncEngine(
         // refuses fails the run, and the next one would not know what this one added.
         store.putLastWrites(job.id, LastWrites(targetId, addedList.map { it.id }.toSet(), emptySet(), System.currentTimeMillis()))
         store.putMatches(newMatches, auto = true)
+        ownAdded(job, dst, targetId, plan.whole, addedList, started, notes)
         if (remembers(job, dst, targetId)) store.targetSongs(job.id)?.let { store.putTargetSongs(job.id, it.wrote(addedList.mapTo(HashSet()) { t -> t.id }, clock()).let { t -> t.copy(ids = t.ids + maybeIn) }) }
         cut?.let { throw it }
 

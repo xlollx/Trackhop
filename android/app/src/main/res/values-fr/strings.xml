@@ -5815,4 +5815,5 @@
     <string name="parts_own_undone">Annulé. Pistes retirées : %1$d</string>
     <string name="settings_ask_parts">Un titre qui est plusieurs pistes : toujours me demander</string>
     <string name="settings_ask_parts_summary">Désactivé : sur ton propre serveur, Trackhop les réunit tout seul quand titre, artiste, album, place et durée concordent tous. Correspondances enregistrées les liste un par un, avec Annuler. Sur les services de streaming, il demande toujours.</string>
+    <string name="parts_own_busy">Une synchronisation de ce titre est en cours : annule une fois qu\'elle est terminée.</string>
 </resources>

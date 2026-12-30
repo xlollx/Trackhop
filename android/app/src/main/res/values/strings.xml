@@ -5823,4 +5823,5 @@
     <string name="parts_own_undone">Undone. Tracks taken out: %1$d</string>
     <string name="settings_ask_parts">One song that is several tracks: always ask me</string>
     <string name="settings_ask_parts_summary">Off: on your own server Trackhop puts them together by itself when title, artist, album, place and length all agree. Saved matches lists each one, with an undo. On streaming services it always asks.</string>
+    <string name="parts_own_busy">A sync of this song is running: undo it once the run has finished.</string>
 </resources>

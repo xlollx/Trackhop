@@ -5637,4 +5637,5 @@
     <string name="parts_own_undone">已撤销。移除的音轨：%1$d</string>
     <string name="settings_ask_parts">一首歌是多条音轨时：总是询问我</string>
     <string name="settings_ask_parts_summary">关闭时：在你自己的服务器上，标题、艺人、专辑、位置和时长全部一致时，Trackhop 会自动合为一首。“已保存的匹配”会逐一列出，并可撤销。在流媒体服务上总会询问。</string>
+    <string name="parts_own_busy">这首歌正在同步：请在同步结束后再撤销。</string>
 </resources>

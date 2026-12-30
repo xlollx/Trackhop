@@ -5815,4 +5815,5 @@
     <string name="parts_own_undone">Desfeito. Faixas retiradas: %1$d</string>
     <string name="settings_ask_parts">Uma música que são várias faixas: sempre me perguntar</string>
     <string name="settings_ask_parts_summary">Desligado: no seu próprio servidor o Trackhop as reúne sozinho quando título, artista, álbum, lugar e duração coincidem todos. Correspondências salvas lista cada uma, com Desfazer. Nos serviços de streaming ele sempre pergunta.</string>
+    <string name="parts_own_busy">Uma sincronização desta música está em andamento: desfaça quando ela terminar.</string>
 </resources>

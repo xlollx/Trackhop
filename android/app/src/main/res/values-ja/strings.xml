@@ -5637,4 +5637,5 @@
     <string name="parts_own_undone">元に戻しました。外したトラック: %1$d</string>
     <string name="settings_ask_parts">複数のトラックになる曲: 常に確認する</string>
     <string name="settings_ask_parts_summary">オフ: 自分のサーバーでは、タイトル、アーティスト、アルバム、位置、長さがすべて一致すると Trackhop が自動でまとめます。「保存された一致」に 1 件ずつ表示され、元に戻せます。ストリーミングサービスでは常に確認します。</string>
+    <string name="parts_own_busy">この曲の同期が実行中です。終わってから元に戻してください。</string>
 </resources>

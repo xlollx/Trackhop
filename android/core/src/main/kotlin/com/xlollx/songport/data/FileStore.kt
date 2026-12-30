@@ -1035,6 +1035,16 @@ open class FileStore(val dir: File) {
         )
     }
 
+    /** [undoneOffer] taken back, as it was in [before]: its tracks could not be taken out. */
+    fun redoneOffer(key: String, before: StoreData) = update { d ->
+        d.copy(
+            partsOffers = d.partsOffers + before.partsOffers.filterKeys { it == key }, matchCache = d.matchCache + before.matchCache.filterKeys { it == key },
+            matchUsed = d.matchUsed + before.matchUsed.filterKeys { it == key }, autoMatches = d.autoMatches + before.autoMatches.filterKeys { it == key },
+            reviewDecisions = d.reviewDecisions + before.reviewDecisions.filterKeys { it == key },
+            pairStates = d.pairStates.mapValues { (k, st) -> before.pairStates[k]?.takeIf { it.at == st.at } ?: st },
+        )
+    }
+
     fun renewParts(tracks: Map<String, List<com.xlollx.songport.sync.SongPart>>) {
         if (tracks.isEmpty()) return
         update { d ->

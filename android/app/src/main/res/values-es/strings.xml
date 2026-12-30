@@ -5815,4 +5815,5 @@
     <string name="parts_own_undone">Deshecho. Pistas quitadas: %1$d</string>
     <string name="settings_ask_parts">Una canción que son varias pistas: preguntarme siempre</string>
     <string name="settings_ask_parts_summary">Desactivado: en tu propio servidor Trackhop las une solo cuando título, artista, álbum, lugar y duración coinciden en todo. Coincidencias guardadas muestra cada una, con Deshacer. En los servicios de streaming siempre pregunta.</string>
+    <string name="parts_own_busy">Una sincronización de esta canción está en curso: deshazlo cuando termine.</string>
 </resources>

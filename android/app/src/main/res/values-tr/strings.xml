@@ -5804,4 +5804,5 @@
     <string name="parts_own_undone">Geri alındı. Çıkarılan parça: %1$d</string>
     <string name="settings_ask_parts">Birden çok parça olan şarkı: her zaman sor</string>
     <string name="settings_ask_parts_summary">Kapalı: kendi sunucunuzda başlık, sanatçı, albüm, yer ve süre tamamen uyuşunca Trackhop bunları kendisi birleştirir. Kayıtlı eşleşmeler her birini “Geri al” ile listeler. Yayın servislerinde her zaman sorar.</string>
+    <string name="parts_own_busy">Bu şarkının eşitlemesi sürüyor: bitince geri alın.</string>
 </resources>

@@ -5809,4 +5809,5 @@
     <string name="parts_own_undone">Annullato. Tracce tolte: %1$d</string>
     <string name="settings_ask_parts">Una canzone che è più tracce: chiedimelo sempre</string>
     <string name="settings_ask_parts_summary">Spento: sul tuo server Trackhop le mette insieme da solo quando titolo, artista, album, posto e durata coincidono tutti. Abbinamenti salvati le elenca una per una, con annulla. Sui servizi di streaming chiede sempre.</string>
+    <string name="parts_own_busy">Una sincronizzazione di questa canzone è in corso: annulla quando è finita.</string>
 </resources>
