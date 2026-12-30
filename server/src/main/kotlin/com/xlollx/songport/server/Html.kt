@@ -488,6 +488,6 @@ th{overflow-wrap:normal}
 .back::after,.chip::after,.support>summary::after{content:"";position:absolute;inset:-7px 0}.back::after,.chip::after{inset:-3px 0}}
 """
 
-    /** The base stylesheet, the five styles (LookCss) and, last, the phone's look (PhoneLook). */
-    val CSS: String by lazy { BASE_CSS + LookCss.CSS + SyncCardsCss.css + PhoneLook.CSS }
+    /** The base stylesheet, the five styles (LookCss), the phone's look (PhoneLook) and, last, the pages before the sign-in (DoorCss). */
+    val CSS: String by lazy { BASE_CSS + LookCss.CSS + SyncCardsCss.css + PhoneLook.CSS + DoorCss.CSS }
 }

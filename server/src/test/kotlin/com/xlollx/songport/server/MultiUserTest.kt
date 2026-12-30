@@ -88,6 +88,24 @@ class MultiUserTest {
         assertEquals("/", away.headers().firstValue("Location").get())
     }
 
+    /** The pages before the sign-in wear what the admin chose for this server, and ask for the same things in the same form as ever. */
+    @Test fun theSignInPageIsInTheServersOwnLook() {
+        assertTrue("data-style=\"vinyl\"" in get("/login").body())
+        val admin = signIn("admin", "admin-secret")
+        assertEquals(303, post("/settings/theme", mapOf("theme" to "dark", "style" to "walnut"), admin).statusCode())
+        val made = postPairs("/users", listOf("action" to "add", "name" to "Bea", "how" to "invite"), admin).body()
+        val invite = Regex("value=\"[^\"]*(/invite/[A-Za-z0-9_-]+)\"").find(made)!!.groupValues[1]
+        val wrong = post("/login", mapOf("user" to "x", "password" to "y", "next" to "/tools")).body()
+        for ((what, page) in mapOf("sign-in" to get("/login?next=${enc("/tools")}").body(), "refused" to wrong, "invitation" to get(invite).body(), "no invitation" to get("/invite/none").body())) {
+            assertTrue("$what: $page", "data-theme=\"dark\"" in page && "data-style=\"walnut\"" in page && "<body class=\"bare door\">" in page)
+            assertFalse("$what: nothing to go to yet", "href=\"/tools\"" in page)
+        }
+        val form = Regex("<form method=\"post\" action=\"/login\".*?</form>", RegexOption.DOT_MATCHES_ALL).find(wrong)!!.value
+        assertEquals(listOf("next", "user", "password"), Regex(" name=\"([^\"]+)\"").findAll(form).map { it.groupValues[1] }.toList())
+        assertTrue(form, "value=\"/tools\"" in form && "autocomplete=\"username\"" in form && "autocomplete=\"current-password\"" in form)
+        assertTrue("body.door" in get("/style.css").body())
+    }
+
     @Test fun wrongPasswordsBehindAProxyMakeOnlyTheGuessingClientWait() {
         // Every request comes from the proxy (loopback here); the client it names is who waits.
         repeat(LoginLimit.FREE) { assertEquals(401, post("/login", mapOf("user" to "admin", "password" to "guess$it"), from = "203.0.113.7").statusCode()) }
