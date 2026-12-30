@@ -67,6 +67,22 @@ that in Trackhop as the password. The username stays the same.
 **Plex: where does a new playlist go?** A sync to "create a new playlist" makes a music playlist on
 the server, as Plex's own apps do; it shows up under *Playlists* in Plex.
 
+## One song that is several tracks {#several-tracks}
+
+A service can have as one track ("Lantern Street / Copper Rain", 8:13) what your server, or another service, has as
+two. Trackhop can keep them together: one song on one side, two to four tracks on the other.
+
+- **It proposes them itself** when nothing is in doubt: the title joins two to four titles with " / ", each is a track
+  by the same artist, in the same version, on one album, in a row where the tracks have numbers, and the lengths add up.
+  The review and *To fix* show them with **Add both**; *Not this* and it is not proposed again. Nothing is added before
+  you say so. Two or more songs that are one longer track on the other side are proposed the same way.
+- **You choose them yourself**: in the review search for the song (*Search*, or *Change* on a match), tick two to four results in the order they are played, then
+  *Use the 2 ticked as one song*.
+
+From then on the song counts as there only when all its tracks are. If you take **one** of them out of a playlist kept in
+two-way sync, the song stays on the other side, the track is not put back, and the run says so once; take them all out and the
+song goes too. *Tools › Saved matches* shows the song with its tracks, and undoes it.
+
 ## A web sign-in does not connect
 
 The quick routes sign in on the service's own page. If the page remembers an old account (often one
