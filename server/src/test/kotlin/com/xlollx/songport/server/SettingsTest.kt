@@ -133,7 +133,7 @@ class SettingsTest {
             assertTrue(home, home.contains("0.7.1 is out"))
             assertTrue(get("/settings").contains("docker pull ghcr.io/xlollx/trackhop:latest"))
 
-            assertEquals(303, post("action=theme&theme=dark").statusCode())
+            post("action=theme&theme=dark").let { r -> assertEquals(303, r.statusCode()); assertTrue(r.headers().firstValue("Location").get().contains("ok=")) }
             assertTrue(get("/").contains("""<html lang="en" data-theme="dark" data-style="vinyl" data-fill="off">"""))
             post("action=theme&theme=nonsense")
             assertTrue(get("/").contains("""data-theme="dark""""))

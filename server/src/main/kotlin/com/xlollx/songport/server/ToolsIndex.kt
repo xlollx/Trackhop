@@ -176,9 +176,10 @@ private fun Web.toolGroups(): LinkedHashMap<String, MutableList<Tool>> {
             tx("web_your_set_up_syncs_settings_chosen"), "shield"))
         add(Tool("/tools/timemachine", env.text("time_machine_title"), env.text("time_machine_line"), env.text("time_machine_about"), "timemachine"))
         add(Tool(PlaylistNews.PATH, env.text("notices_title"), env.text("notices_row"), env.text("notices_none"), "bell"))
-        add(Tool("/tools/api", tx("web_api_and_webhook"), tx("web_start_syncs_from_scripts_hear_when"),
+        // On an iPhone nobody outside the app can call it, or send it anything.
+        if (Auth.appRedirect == null) add(Tool("/tools/api", tx("web_api_and_webhook"), tx("web_start_syncs_from_scripts_hear_when"),
             tx("web_let_home_assistant_n8n_or_a"), "code"))
-        add(Tool("/tools/devicelogs", tx("web_device_logs"), tx("web_logs_your_trackhop_app_sent_to"),
+        if (Auth.appRedirect == null) add(Tool("/tools/devicelogs", tx("web_device_logs"), tx("web_logs_your_trackhop_app_sent_to"),
             tx("web_the_logs_your_trackhop_app_sent"), "phone"))
     }
     return groups

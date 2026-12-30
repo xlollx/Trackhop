@@ -2179,4 +2179,5 @@
     <string name="web_told_apart">%1$s getrennt: Der nächste Lauf sucht jeden Titel einzeln</string>
     <string name="web_two_songs_from_now_on">Ab jetzt zwei Titel: Der nächste Lauf sucht jeden einzeln.</string>
     <string name="web_exact_copies_keep_only">Exakte Kopien behalten nur, was ihre Quelle hat: Der nächste Lauf dieser Syncs kann einen der beiden entfernen: %1$s.</string>
+    <string name="web_it_had_got_to_song">Er war bei Titel %1$s von %2$s: Was er bis dahin gefunden hat, bleibt und wird nicht erneut gesucht.</string>
 </resources>
