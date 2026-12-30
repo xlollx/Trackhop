@@ -5776,4 +5776,16 @@
     <string name="wanted_off_title">Suas sincronizações para o servidor estão desativadas</string>
     <string name="wanted_off_body">Uma sincronização desativada não pede nada. Ative uma, e as músicas que ela não encontrar aparecem aqui.</string>
     <string name="wanted_go_syncs">Ir para as sincronizações</string>
+    <string name="link_twins_switch">Com as playlists nos outros serviços</string>
+    <string name="link_twins_switch_one">Com a playlist no %1$s</string>
+    <string name="link_twins_switch_desc">Quem abrir o link também poderá abrir a playlist inteira nos serviços marcados aqui.</string>
+    <string name="link_twins_looking">Verificando quem pode abrir a playlist em cada serviço…</string>
+    <string name="link_twins_everyone">Pública: qualquer pessoa pode abri-la.</string>
+    <string name="link_twins_by_link">Quem tem o link dela pode abri-la.</string>
+    <string name="link_twins_private">Privada: ninguém mais pode abri-la, então ela fica fora do link.</string>
+    <string name="link_twins_unknown">O Trackhop não consegue saber se outras pessoas podem abri-la. Confira no %1$s.</string>
+    <string name="link_twins_make_public">Torná-la pública no %1$s</string>
+    <string name="link_twins_make_by_link">Deixar quem tem o link abri-la no %1$s</string>
+    <string name="link_twins_opened_public">A playlist agora é pública no %1$s.</string>
+    <string name="link_twins_opened_by_link">Quem tem o link agora pode abrir a playlist no %1$s.</string>
 </resources>

@@ -148,6 +148,8 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   name and its songs (titles, artists, ISRC) are written in the link itself, after the "#". Your browser
   does not send that part to any server, ours included, and nothing is stored online. But the link is the
   list: whoever receives it, or is sent it on, can read it, and so can the messaging app it travels through.
+  If you leave the choice on, a playlist's link also says where the same playlist is on the streaming services
+  you ticked, as the playlist's own number there; never your account's name nor the address of a personal server.
   On the page, tapping a song opens a search for it on the music service you choose.
 - **Shared playlists (optional)**: in a group, the members' Trackhop exchange the playlist's songs, who
   added or removed each one and when, and the name and service each member gave. They travel where the
@@ -343,7 +345,9 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   trackhop.org/open, il nome e i brani (titoli, artisti, ISRC) sono scritti nel link stesso, dopo il "#".
   Il browser non invia quella parte a nessun server, nemmeno al nostro, e nulla viene salvato online. Ma il
   link è l'elenco: chi lo riceve, o a chi viene inoltrato, può leggerlo, e così l'app di messaggistica da
-  cui passa. Nella pagina, toccare un brano ne apre la ricerca sul servizio musicale che scegli.
+  cui passa. Se lasci attiva la scelta, il link di una playlist dice anche dove si trova la stessa playlist sui
+  servizi di streaming che hai spuntato, con il suo numero su ciascuno; mai il nome del tuo account né
+  l'indirizzo di un server personale. Nella pagina, toccare un brano ne apre la ricerca sul servizio musicale che scegli.
 - **Playlist condivise (facoltative)**: in un gruppo, i Trackhop dei membri si scambiano i brani della
   playlist, chi ha aggiunto o tolto ognuno e quando, e il nome e il servizio indicati da ogni membro.
   Passano da dove ha scelto chi ha creato il gruppo: una cartella che condividete già (non cifrata: chi la

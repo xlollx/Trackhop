@@ -6135,4 +6135,16 @@
     <string name="wanted_off_title">Synchronizacje na Twój serwer są wyłączone</string>
     <string name="wanted_off_body">Wyłączona synchronizacja o nic nie prosi. Włącz którąś, a utwory, których nie znajdzie, pojawią się tutaj.</string>
     <string name="wanted_go_syncs">Przejdź do synchronizacji</string>
+    <string name="link_twins_switch">Z playlistami w innych serwisach</string>
+    <string name="link_twins_switch_one">Z playlistą w %1$s</string>
+    <string name="link_twins_switch_desc">Kto otworzy link, może też otworzyć całą playlistę w zaznaczonych tu serwisach.</string>
+    <string name="link_twins_looking">Sprawdzanie, kto może otworzyć playlistę w każdym serwisie…</string>
+    <string name="link_twins_everyone">Publiczna: każdy może ją otworzyć.</string>
+    <string name="link_twins_by_link">Może ją otworzyć każdy, kto ma jej link.</string>
+    <string name="link_twins_private">Prywatna: nikt inny jej nie otworzy, więc nie trafia do linku.</string>
+    <string name="link_twins_unknown">Trackhop nie wie, czy inni mogą ją otworzyć. Sprawdź w %1$s.</string>
+    <string name="link_twins_make_public">Ustaw jako publiczną w %1$s</string>
+    <string name="link_twins_make_by_link">Pozwól otwierać w %1$s każdemu, kto ma link</string>
+    <string name="link_twins_opened_public">Playlista jest teraz publiczna w %1$s.</string>
+    <string name="link_twins_opened_by_link">Każdy, kto ma link, może teraz otworzyć playlistę w %1$s.</string>
 </resources>

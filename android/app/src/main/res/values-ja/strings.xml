@@ -5598,4 +5598,16 @@
     <string name="wanted_off_title">サーバーへの同期はオフになっています</string>
     <string name="wanted_off_body">オフの同期は何も求めません。オンにすると、見つからなかった曲がここに表示されます。</string>
     <string name="wanted_go_syncs">同期を開く</string>
+    <string name="link_twins_switch">ほかのサービスのプレイリストも入れる</string>
+    <string name="link_twins_switch_one">%1$s のプレイリストも入れる</string>
+    <string name="link_twins_switch_desc">リンクを開いた人は、ここでチェックしたサービスでプレイリスト全体も開けます。</string>
+    <string name="link_twins_looking">各サービスでプレイリストを開ける人を確認しています…</string>
+    <string name="link_twins_everyone">公開: 誰でも開けます。</string>
+    <string name="link_twins_by_link">リンクを知っている人が開けます。</string>
+    <string name="link_twins_private">非公開: ほかの人は開けないため、リンクには入りません。</string>
+    <string name="link_twins_unknown">ほかの人が開けるかどうか、Trackhop にはわかりません。%1$s で確認してください。</string>
+    <string name="link_twins_make_public">%1$s で公開にする</string>
+    <string name="link_twins_make_by_link">%1$s でリンクを知っている人に開放する</string>
+    <string name="link_twins_opened_public">プレイリストは %1$s で公開になりました。</string>
+    <string name="link_twins_opened_by_link">リンクを知っている人は %1$s でプレイリストを開けるようになりました。</string>
 </resources>

@@ -2170,4 +2170,5 @@
     <string name="web_wanted_not_set">Not set up yet: a folder on this server, or Lidarr</string>
     <string name="web_wanted_written">written %1$s</string>
     <string name="web_wanted_lidarr_too">Lidarr too</string>
+    <string name="web_update_the_link">Update the link</string>
 </resources>

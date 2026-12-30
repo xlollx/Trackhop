@@ -2170,4 +2170,5 @@
     <string name="web_wanted_not_set">Aún sin configurar: una carpeta de este servidor o Lidarr</string>
     <string name="web_wanted_written">escrita: %1$s</string>
     <string name="web_wanted_lidarr_too">también a Lidarr</string>
+    <string name="web_update_the_link">Actualizar el enlace</string>
 </resources>

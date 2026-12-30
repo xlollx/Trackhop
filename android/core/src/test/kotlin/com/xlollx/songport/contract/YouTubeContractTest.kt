@@ -225,6 +225,19 @@ class YouTubeContractTest : ContractTest() {
         assertEquals("Old", p.jsonBody()["snippet"]["title"].str)
         assertEquals("Synced with Trackhop", p.jsonBody()["snippet"]["description"].str)
         assertEquals("public", p.jsonBody()["status"]["privacyStatus"].str)
+        // By link only: YouTube's "unlisted".
+        json(current); json("""{"id":"PL1"}""")
+        yt.openPlaylistByLink(env, "PL1")
+        next()
+        assertEquals("unlisted", next().jsonBody()["status"]["privacyStatus"].str)
+    }
+
+    @Test fun whoCanOpenAPlaylist() = runBlocking {
+        fun p(id: String, s: String) = """{"id":"$id","snippet":{"title":"$id"},"contentDetails":{"itemCount":1},"status":{"privacyStatus":"$s"}}"""
+        json("""{"items":[${p("PLa", "public")},${p("PLb", "unlisted")},${p("PLc", "private")}]}""")
+        val l = yt.playlists(env)
+        assertEquals(listOf(true, false, false), l.map { it.isPublic })
+        assertEquals(listOf(false, true, false), l.map { it.byLink })
     }
 
     @Test fun deleteById() = runBlocking {

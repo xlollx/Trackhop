@@ -2170,4 +2170,5 @@
     <string name="web_wanted_not_set">Ещё не настроено: папка на этом сервере или Lidarr</string>
     <string name="web_wanted_written">записан: %1$s</string>
     <string name="web_wanted_lidarr_too">также в Lidarr</string>
+    <string name="web_update_the_link">Обновить ссылку</string>
 </resources>

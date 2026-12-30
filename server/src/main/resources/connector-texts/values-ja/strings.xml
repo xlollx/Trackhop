@@ -2170,4 +2170,5 @@
     <string name="web_wanted_not_set">未設定：このサーバーのフォルダまたは Lidarr</string>
     <string name="web_wanted_written">%1$s に書き込み</string>
     <string name="web_wanted_lidarr_too">Lidarr にも</string>
+    <string name="web_update_the_link">リンクを更新</string>
 </resources>

@@ -2170,4 +2170,5 @@
     <string name="web_wanted_not_set">尚未设置：此服务器上的文件夹或 Lidarr</string>
     <string name="web_wanted_written">%1$s 已写入</string>
     <string name="web_wanted_lidarr_too">也发送到 Lidarr</string>
+    <string name="web_update_the_link">更新链接</string>
 </resources>
