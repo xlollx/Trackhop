@@ -5587,4 +5587,15 @@
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
     <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
+    <string name="hopback_vs_title">与前一个月相比</string>
+    <string name="hopback_vs_plays">播放次数：%1$s。前一个月：%2$s（%3$s）。</string>
+    <string name="hopback_vs_artist">当时播放最多的艺人：%1$s</string>
+    <string name="hopback_songs_title">把其中的歌曲做成歌单</string>
+    <plurals name="hopback_songs_desc">
+        <item quantity="other">你播放最多的 %1$d 首歌曲，放进你所选服务的新歌单。</item>
+    </plurals>
+    <string name="hopback_songs_old">这个 Hopback 是在 Trackhop 开始保留歌曲之前制作的。重新制作一个，即可把歌曲保存为歌单。</string>
+    <string name="hopback_to_lifetime">从最初至今的每一次播放，来自服务发给你的文件。</string>
+    <string name="lifetime_to_hopback">你最近一个月、半年或一年的音乐，用一组卡片讲述。</string>
+    <string name="whats_new_26_more_hopback">Hopback 中的歌曲可以变成歌单，放到你选择的服务上。</string>
 </resources>

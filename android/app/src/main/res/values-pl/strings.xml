@@ -6118,4 +6118,18 @@
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
     <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
+    <string name="hopback_vs_title">W porównaniu z poprzednim miesiącem</string>
+    <string name="hopback_vs_plays">Odtworzenia: %1$s. Miesiąc wcześniej: %2$s (%3$s).</string>
+    <string name="hopback_vs_artist">Najczęściej słuchany artysta wtedy: %1$s</string>
+    <string name="hopback_songs_title">Jego utwory jako playlista</string>
+    <plurals name="hopback_songs_desc">
+        <item quantity="one">%1$d najczęściej słuchany utwór w nowej playliście w wybranym serwisie.</item>
+        <item quantity="few">%1$d najczęściej słuchane utwory w nowej playliście w wybranym serwisie.</item>
+        <item quantity="many">%1$d najczęściej słuchanych utworów w nowej playliście w wybranym serwisie.</item>
+        <item quantity="other">%1$d najczęściej słuchanego utworu w nowej playliście w wybranym serwisie.</item>
+    </plurals>
+    <string name="hopback_songs_old">Ten Hopback powstał, zanim Trackhop zaczął zachowywać utwory. Zrób nowy, aby zapisać je jako playlistę.</string>
+    <string name="hopback_to_lifetime">Wszystkie odtworzenia od samego początku, z pliku, który wysyła ci serwis.</string>
+    <string name="lifetime_to_hopback">Ostatni miesiąc, pół roku albo rok opowiedziany jako historia z kart.</string>
+    <string name="whats_new_26_more_hopback">Utwory z Hopbacka stają się playlistą w wybranym serwisie.</string>
 </resources>

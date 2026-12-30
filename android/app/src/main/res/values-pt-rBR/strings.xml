@@ -5763,4 +5763,16 @@
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
     <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
+    <string name="hopback_vs_title">Comparado com o mês anterior</string>
+    <string name="hopback_vs_plays">Reproduções: %1$s. No mês anterior: %2$s (%3$s).</string>
+    <string name="hopback_vs_artist">Artista mais ouvido na época: %1$s</string>
+    <string name="hopback_songs_title">As músicas dele em uma playlist</string>
+    <plurals name="hopback_songs_desc">
+        <item quantity="one">A música que você mais ouviu (%1$d), em uma playlist nova no serviço que você escolher.</item>
+        <item quantity="other">As %1$d músicas que você mais ouviu, em uma playlist nova no serviço que você escolher.</item>
+    </plurals>
+    <string name="hopback_songs_old">Este Hopback foi feito antes de o Trackhop guardar as músicas. Faça um novo para salvá-las em uma playlist.</string>
+    <string name="hopback_to_lifetime">Tudo o que você ouviu desde o início, a partir do arquivo que o serviço envia.</string>
+    <string name="lifetime_to_hopback">Seu último mês, semestre ou ano, contado em uma história de cards.</string>
+    <string name="whats_new_26_more_hopback">As músicas de um Hopback viram uma playlist, no serviço que você escolher.</string>
 </resources>

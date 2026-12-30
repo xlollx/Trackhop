@@ -6116,4 +6116,18 @@
     <string name="whats_new_26_more_file">Плейлист из файла можно обновить более новым файлом, и он остаётся в своих синхронизациях.</string>
     <string name="whats_new_26_more_off">Выключенная синхронизация ни о чём не просит.</string>
     <string name="note_source_in_part">%1$s в этот раз передал треков: %2$d из %3$d. Из-за остальных ничего не удалено: их поиск повторится при следующей синхронизации.</string>
+    <string name="hopback_vs_title">По сравнению с предыдущим месяцем</string>
+    <string name="hopback_vs_plays">Прослушиваний: %1$s. Месяцем раньше: %2$s (%3$s).</string>
+    <string name="hopback_vs_artist">Самый популярный исполнитель тогда: %1$s</string>
+    <string name="hopback_songs_title">Его песни плейлистом</string>
+    <plurals name="hopback_songs_desc">
+        <item quantity="one">%1$d песня, которую вы слушали чаще всего, в новом плейлисте на выбранном сервисе.</item>
+        <item quantity="few">%1$d песни, которые вы слушали чаще всего, в новом плейлисте на выбранном сервисе.</item>
+        <item quantity="many">%1$d песен, которые вы слушали чаще всего, в новом плейлисте на выбранном сервисе.</item>
+        <item quantity="other">%1$d песни, которые вы слушали чаще всего, в новом плейлисте на выбранном сервисе.</item>
+    </plurals>
+    <string name="hopback_songs_old">Этот Hopback создан до того, как Trackhop начал сохранять песни. Создайте новый, чтобы сохранить их плейлистом.</string>
+    <string name="hopback_to_lifetime">Все прослушивания с самого начала из файла, который присылает сервис.</string>
+    <string name="lifetime_to_hopback">Ваш последний месяц, полгода или год в виде истории из карточек.</string>
+    <string name="whats_new_26_more_hopback">Песни из Hopback становятся плейлистом на выбранном сервисе.</string>
 </resources>

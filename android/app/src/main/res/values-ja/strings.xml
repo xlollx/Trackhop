@@ -5587,4 +5587,15 @@
     <string name="whats_new_26_more_file">ファイルのプレイリストを新しいファイルで更新できます。同期はそのまま続きます。</string>
     <string name="whats_new_26_more_off">オフにした同期は、何も求めません。</string>
     <string name="note_source_in_part">%1$s が今回渡した曲は %3$d 曲中 %2$d 曲です。残りの曲を理由に削除したものはありません。次の同期でもう一度探します。</string>
+    <string name="hopback_vs_title">前の月との比較</string>
+    <string name="hopback_vs_plays">再生回数：%1$s。前の月：%2$s（%3$s）。</string>
+    <string name="hopback_vs_artist">当時いちばん聴いたアーティスト：%1$s</string>
+    <string name="hopback_songs_title">曲をプレイリストにする</string>
+    <plurals name="hopback_songs_desc">
+        <item quantity="other">いちばん聴いた %1$d 曲を、選んだサービスの新しいプレイリストに入れます。</item>
+    </plurals>
+    <string name="hopback_songs_old">この Hopback は、Trackhop が曲を保存するようになる前に作られました。プレイリストとして保存するには、新しく作成してください。</string>
+    <string name="hopback_to_lifetime">サービスから届くファイルで、最初からの再生履歴すべてを見られます。</string>
+    <string name="lifetime_to_hopback">この1か月、半年、1年をカードのストーリーで振り返ります。</string>
+    <string name="whats_new_26_more_hopback">Hopback の曲を、選んだサービスのプレイリストにできます。</string>
 </resources>

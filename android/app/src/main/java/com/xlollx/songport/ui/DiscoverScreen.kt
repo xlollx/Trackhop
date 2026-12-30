@@ -299,7 +299,7 @@ fun DiscoverScreen(
                         DiscoverCard.SETLISTS -> SetlistsPage(local, onReview)
                         DiscoverCard.RECORDS -> RecordsPage(local)
                         DiscoverCard.FOLLOWED -> FollowedArtistsPage(local, followedSettings) { followedSettings = false }
-                        DiscoverCard.LIFETIME -> LifetimePage(local, onNewSync)
+                        DiscoverCard.LIFETIME -> { LifetimePage(local, onNewSync); ToolLink(DiscoverCard.WRAPPED, stringResource(R.string.lifetime_to_hopback)) { open = DiscoverCard.WRAPPED } }
                         DiscoverCard.MYRECORDS -> MyRecordsPage(local, onNewSync)
                         DiscoverCard.SONIC -> SonicPage(local, onNewSyncFromFile)
                     }

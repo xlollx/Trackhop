@@ -5586,4 +5586,15 @@
     <string name="whats_new_26_more_file">파일 플레이리스트를 새 파일로 업데이트할 수 있고, 동기화는 그대로 이어져요.</string>
     <string name="whats_new_26_more_off">꺼 둔 동기화는 아무것도 묻지 않아요.</string>
     <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
+    <string name="hopback_vs_title">그 전달과 비교</string>
+    <string name="hopback_vs_plays">재생 횟수: %1$s. 그 전달: %2$s(%3$s).</string>
+    <string name="hopback_vs_artist">당시 가장 많이 들은 아티스트: %1$s</string>
+    <string name="hopback_songs_title">노래를 플레이리스트로</string>
+    <plurals name="hopback_songs_desc">
+        <item quantity="other">가장 많이 들은 노래 %1$d곡을 선택한 서비스의 새 플레이리스트에 담습니다.</item>
+    </plurals>
+    <string name="hopback_songs_old">이 Hopback은 Trackhop이 노래를 보관하기 전에 만들어졌습니다. 플레이리스트로 저장하려면 새로 만드세요.</string>
+    <string name="hopback_to_lifetime">서비스가 보내 주는 파일로 처음부터 들은 모든 기록을 봅니다.</string>
+    <string name="lifetime_to_hopback">최근 한 달, 반년 또는 1년을 카드 스토리로 보여 줍니다.</string>
+    <string name="whats_new_26_more_hopback">Hopback의 노래를 원하는 서비스의 플레이리스트로 만들 수 있어요.</string>
 </resources>

@@ -5757,4 +5757,16 @@
     <string name="whats_new_26_more_file">Una playlist File si può aggiornare da un file più recente, e resta nelle sue sync.</string>
     <string name="whats_new_26_more_off">Una sync spenta non chiede niente.</string>
     <string name="note_source_in_part">%1$s ha dato %2$d brani su %3$d questa volta. Per gli altri non è stato tolto niente: si cercano di nuovo alla prossima sincronizzazione.</string>
+    <string name="hopback_vs_title">Rispetto al mese prima</string>
+    <string name="hopback_vs_plays">Ascolti: %1$s. Il mese prima: %2$s (%3$s).</string>
+    <string name="hopback_vs_artist">Artista più ascoltato allora: %1$s</string>
+    <string name="hopback_songs_title">Le sue canzoni in una playlist</string>
+    <plurals name="hopback_songs_desc">
+        <item quantity="one">La canzone che hai ascoltato di più (%1$d), in una nuova playlist sul servizio che scegli.</item>
+        <item quantity="other">Le %1$d canzoni che hai ascoltato di più, in una nuova playlist sul servizio che scegli.</item>
+    </plurals>
+    <string name="hopback_songs_old">Questo Hopback è stato fatto prima che Trackhop ne conservasse le canzoni. Fanne uno nuovo per salvarle in una playlist.</string>
+    <string name="hopback_to_lifetime">Tutti gli ascolti dall\'inizio, dal file che ti manda il servizio.</string>
+    <string name="lifetime_to_hopback">Il tuo ultimo mese, semestre o anno, raccontato in una storia di card.</string>
+    <string name="whats_new_26_more_hopback">Le canzoni di un Hopback diventano una playlist, sul servizio che scegli.</string>
 </resources>

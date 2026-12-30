@@ -5771,4 +5771,16 @@
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
     <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
+    <string name="hopback_vs_title">Compared with the month before</string>
+    <string name="hopback_vs_plays">Plays: %1$s. The month before: %2$s (%3$s).</string>
+    <string name="hopback_vs_artist">Most played artist then: %1$s</string>
+    <string name="hopback_songs_title">Its songs as a playlist</string>
+    <plurals name="hopback_songs_desc">
+        <item quantity="one">The %1$d song you played most, in a new playlist on the service you choose.</item>
+        <item quantity="other">The %1$d songs you played most, in a new playlist on the service you choose.</item>
+    </plurals>
+    <string name="hopback_songs_old">This Hopback was made before Trackhop kept its songs. Make a new one to save them as a playlist.</string>
+    <string name="hopback_to_lifetime">Every listen since the beginning, from the file your service sends you.</string>
+    <string name="lifetime_to_hopback">Your last month, six months or year, told as a story of cards.</string>
+    <string name="whats_new_26_more_hopback">A Hopback\'s songs become a playlist, on the service you choose.</string>
 </resources>

@@ -5754,4 +5754,16 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="hopback_vs_title">Verglichen mit dem Monat davor</string>
+    <string name="hopback_vs_plays">Wiedergaben: %1$s. Im Monat davor: %2$s (%3$s).</string>
+    <string name="hopback_vs_artist">Meistgespielter Künstler damals: %1$s</string>
+    <string name="hopback_songs_title">Die Songs als Playlist</string>
+    <plurals name="hopback_songs_desc">
+        <item quantity="one">Der %1$d Song, den du am meisten gehört hast, in einer neuen Playlist bei dem Dienst deiner Wahl.</item>
+        <item quantity="other">Die %1$d Songs, die du am meisten gehört hast, in einer neuen Playlist bei dem Dienst deiner Wahl.</item>
+    </plurals>
+    <string name="hopback_songs_old">Dieser Hopback entstand, bevor Trackhop die Songs behielt. Mach einen neuen, um sie als Playlist zu speichern.</string>
+    <string name="hopback_to_lifetime">Alles, was du von Anfang an gehört hast, aus der Datei, die dir der Dienst schickt.</string>
+    <string name="lifetime_to_hopback">Dein letzter Monat, dein letztes halbes Jahr oder Jahr, erzählt als Story aus Karten.</string>
+    <string name="whats_new_26_more_hopback">Aus den Songs eines Hopbacks wird eine Playlist, bei dem Dienst deiner Wahl.</string>
 </resources>
