@@ -326,6 +326,20 @@ object Notifications {
         ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, n)
     }
 
+    private const val WATCHED_ID = 4311
+
+    /** What the File playlists' watched folder leaves to answer, or a file of it that is gone ([com.xlollx.songport.sync.FolderWatch]). */
+    fun watchedFolder(context: Context, n: com.xlollx.songport.sync.FolderWatch.Notice) {
+        val entry = remember(context, "notice", n.title, n.text, n.target)
+        if (!canPost(context)) return
+        val b = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(n.title).setContentText(n.lines.first())
+            .setStyle(NotificationCompat.BigTextStyle().bigText(n.text))
+            .setContentIntent(open(context, WATCHED_ID, n.target, entry)).setAutoCancel(true)
+        ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(WATCHED_ID, b.build())
+    }
+
     private const val UNSAVED_ID = 4293
 
     /** The state could not be saved after a run (a full phone): said once, not again by the next runs while it is still there. */

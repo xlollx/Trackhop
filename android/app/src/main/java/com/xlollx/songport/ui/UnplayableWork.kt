@@ -53,7 +53,7 @@ internal object UnplayableWork {
                 for (fix in fixes) LibraryTools.undoUnplayable(ctx.env, provider, fix, onProgress).let { back += it.back; atEnd = atEnd || it.atEnd }
                 ""
             } catch (e: CancellationException) { throw e } catch (e: Exception) { e.userMessage(ctx) }
-            val done = said(ctx.getString(R.string.unplayable_undone, back), if (atEnd) ctx.getString(R.string.unplayable_undone_at_end) else "")
+            val done = said(ctx.resources.getQuantityString(R.plurals.unplayable_undone, back, back), if (atEnd) ctx.getString(R.string.unplayable_undone_at_end) else "")
             PutBacks.say(PutBacks.Done(if (stopped.isEmpty()) done else if (back == 0) stopped else said(done, stopped)))
         }
     }

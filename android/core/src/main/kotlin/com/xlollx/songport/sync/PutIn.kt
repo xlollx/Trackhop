@@ -56,4 +56,18 @@ internal object PutIn {
 
     /** The versions put in for [id] that the person took out again: theirs to choose. */
     fun outAgain(env: Env, provider: String, id: String): Set<String> = note(env, provider, id).out.toSet()
+
+    /** All of it, as it is kept, for a backup: the services' own song ids and nothing else. */
+    fun forBackup(env: Env): Map<String, String> = notes(env).let { kv -> kv.keys.sorted().mapNotNull { k -> kv[k]?.let { k to it } }.toMap() }
+
+    /** A backup's notes join the ones here, whose word on a version put in or taken out stays. What cannot be read is left out. */
+    fun restore(env: Env, saved: Map<String, String>) = saved.forEach { (key, text) ->
+        val there = runCatching { json.decodeFromString(Note.serializer(), text) }.getOrNull()
+        if (there == null || '|' !in key) return@forEach
+        val (provider, id) = key.substringBefore('|') to key.substringAfter('|')
+        val here = note(env, provider, id)
+        fun join(a: List<String>, b: List<String>) = (a - b.toSet() + b).takeLast(MOST)
+        val out = join(there.out - here.gave.toSet(), here.out)
+        keep(env, provider, id, Note(join(there.from, here.from), join(there.gave, here.gave), out, there.dead || here.dead))
+    }
 }

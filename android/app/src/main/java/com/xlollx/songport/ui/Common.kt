@@ -252,7 +252,7 @@ fun SectionCard(title: String? = null, modifier: Modifier = Modifier, background
         colors = CardDefaults.cardColors(containerColor = if (background != null) Color.Transparent else themeCardColor()),
     ) {
         Column(Modifier.then(if (background == null) Modifier.themeCard(shape) else Modifier).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
+            if (title != null) WholeWords(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
             content()
         }
     }
@@ -278,7 +278,7 @@ fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            WholeWords(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // A "?" sits between the words and the switch: its own target, outside the toggle.
@@ -301,7 +301,7 @@ fun SettingRow(title: String, desc: String, onClick: (() -> Unit)? = null, contr
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            WholeWords(title, style = MaterialTheme.typography.bodyLarge)
             Text(desc, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))

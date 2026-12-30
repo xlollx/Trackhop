@@ -392,6 +392,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     @Volatile private var groupNewsAt = 0L
     @Volatile private var groupNews: kotlinx.coroutines.Job? = null
     @Volatile private var playlistNews: kotlinx.coroutines.Job? = null
+    @Volatile private var watchedFolder: kotlinx.coroutines.Job? = null
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
     @Volatile private var playHistoryAt = 0L
     @Volatile internal var playHistory: kotlinx.coroutines.Job? = null
@@ -467,6 +468,10 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         // The syncs the day's limit stopped, once it has renewed: one after the other, scheduled or not (DailyResume).
         guarded("after the day's limit") {
             DailyResume.due(env.store.data, now).forEach { job -> guarded(job.name) { if (goesOn(job, now)) begin(job) } }
+        }
+        // The File playlists' watched folder (FolderWatch), in the background: a network folder that does not answer holds nothing.
+        guarded("watched folder") {
+            if (env.store.data.settings.watchedFolder.isNotBlank() && watchedFolder?.isActive != true) watchedFolder = scope.launch(Texts.going()) { guarded("watched folder") { WatchedFolderServer.look(env) } }
         }
         guarded("syncs") {
             // The syncs of a multi sync run with their group, below.

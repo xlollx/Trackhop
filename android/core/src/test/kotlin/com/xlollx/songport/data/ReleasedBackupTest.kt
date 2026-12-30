@@ -124,11 +124,16 @@ class ReleasedBackupTest {
         "data.Settings.watchNotices", "data.Settings.watched",
         // The pairs of songs told apart in the review (2.6.0), left out of the file when there are none: 2.4.6 may match them again, as it did.
         "data.StoreData.twoSongs", "data.ConfigBackup.Snapshot.twoSongs",
+        // The versions put in the place of songs that do not play (2.6.0), left out of the file when there are none: 2.4.6 and 2.5.0 may propose one again, as they did.
+        "data.ConfigBackup.Snapshot.putIn",
         // The do-it-yourself services' recipes (2.6.0, off): written only where there are some. 2.4.6 leaves them out, and their syncs find no such service, as those of a web plugin do.
         "data.ConfigBackup.Snapshot.diy",
         // The songs kept or taken out as they did not play, and whether they are looked for again (2.6.0): left out of the file when there are none.
         // 2.4.6 does not look for them, and its syncs may add one taken out again, as they did. The new types are only in there, so it reads none of their values.
         "data.Settings.playsAgain", "data.ConfigBackup.Snapshot.playsAgain",
+        // The folder of playlist files that is watched (2.6.0): a device's own, blank in the file, which only says there was one ("watched" in
+        // folders: a word 2.4.6 and 2.5.0 pass over). They watch none, and its playlists stay File playlists like the others.
+        "data.Settings.watchedFolder",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",

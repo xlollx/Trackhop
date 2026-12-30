@@ -261,14 +261,14 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
             title = { Text(stringResource(R.string.unplayable_confirm_title)) },
             text = {
                 Column {
-                    Text(stringResource(R.string.unplayable_confirm_body, toReplace, toRemove))
+                    Text(LibraryTools.askUnplayable(ctx.env, toReplace, toRemove))
                     if (!provider.canRemoveTracks) {
                         Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.unplayable_no_removal, provider.displayName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
                 }
             },
-            confirmButton = { MainButton(onClick = { confirm = false; apply() }) { Text(stringResource(R.string.unplayable_apply, decided)) } },
+            confirmButton = { MainButton(onClick = { confirm = false; apply() }) { Text(pluralStringResource(R.plurals.unplayable_apply, decided, decided)) } },
             dismissButton = { QuietButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
@@ -290,7 +290,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                         CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                         Text(workText(a), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }); Spacer(Modifier.width(12.dp))
                     }
-                    if (decided > 0) Button(enabled = a == null && scanning == null, onClick = { confirm = true }) { Text(stringResource(R.string.unplayable_apply, decided)) }
+                    if (decided > 0) Button(enabled = a == null && scanning == null, onClick = { confirm = true }) { Text(pluralStringResource(R.plurals.unplayable_apply, decided, decided)) }
                 }
             }
         },

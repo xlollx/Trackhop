@@ -1046,15 +1046,37 @@
     <string name="unplayable_undecide">Cofnij wybór</string>
     <string name="unplayable_decided_replace">Zostanie zastąpiony przez %1$s</string>
     <string name="unplayable_decided_remove">Zostanie usunięty</string>
-    <string name="unplayable_apply">Zastosuj %1$d zmian</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">Zastosuj %1$d zmianę</item>
+        <item quantity="few">Zastosuj %1$d zmiany</item>
+        <item quantity="many">Zastosuj %1$d zmian</item>
+        <item quantity="other">Zastosuj %1$d zmiany</item>
+    </plurals>
     <string name="unplayable_applying">Stosuję %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Zastosować zmiany?</string>
-    <string name="unplayable_confirm_body">%1$d utworów dostanie działającą wersję, %2$d wpisów zostanie usuniętych. Oryginały zostają w dzienniku Trackhop, więc można to cofnąć.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d utwór dostanie działającą wersję.</item>
+        <item quantity="few">%1$d utwory dostaną działającą wersję.</item>
+        <item quantity="many">%1$d utworów dostanie działającą wersję.</item>
+        <item quantity="other">%1$d utworu dostanie działającą wersję.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d wpis zostanie usunięty.</item>
+        <item quantity="few">%1$d wpisy zostaną usunięte.</item>
+        <item quantity="many">%1$d wpisów zostanie usuniętych.</item>
+        <item quantity="other">%1$d wpisu zostanie usunięte.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Oryginały zostają w dzienniku Trackhop, więc można to cofnąć.</string>
     <string name="unplayable_no_removal">%1$s nie pozwala aplikacjom usuwać utworów: działająca wersja zostanie dodana, a nieodtwarzalny wpis zostanie.</string>
     <string name="unplayable_done">Zastąpiono %1$d, usunięto %2$d</string>
     <string name="unplayable_undo">Cofnij</string>
     <string name="unplayable_undo_last">Cofnij ostatnią poprawkę (%1$d)</string>
-    <string name="unplayable_undone">Przywrócono %1$d wpisów</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">Przywrócono %1$d wpis</item>
+        <item quantity="few">Przywrócono %1$d wpisy</item>
+        <item quantity="many">Przywrócono %1$d wpisów</item>
+        <item quantity="other">Przywrócono %1$d wpisu</item>
+    </plurals>
     <string name="unplayable_reason_market">Nie w twoim kraju lub regionie</string>
     <string name="unplayable_reason_product">Nie w twoim planie</string>
     <string name="unplayable_reason_explicit">Filtr treści wulgarnych</string>
@@ -5417,7 +5439,12 @@
     <string name="community_never_arrived">Nie dotarło: w naszej bazie danych nic z niego nie ma. Możesz wysłać je ponownie.</string>
     <string name="community_not_looked">Nie udało się teraz poszukać. Spróbuj później.</string>
     <string name="community_not_kept">Nic nie wysłano: klucza, którym można usunąć zgłoszenie, nie udało się zapisać na tym urządzeniu. Czy pamięć jest pełna?</string>
-    <string name="note_own_files_kept">Utwory w %2$s, które pochodziły z Twoich własnych plików w %3$s, a których ta playlista już nie pokazuje: %1$d. Zostają w %2$s: usuń je tam samodzielnie, jeśli już ich nie chcesz.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">%1$d utwór w %2$s pochodził z Twoich własnych plików w %3$s, których ta playlista już nie pokazuje. Zostaje w %2$s: usuń go tam samodzielnie, jeśli już go nie chcesz.</item>
+        <item quantity="few">Utwory w %2$s, które pochodziły z Twoich własnych plików w %3$s, a których ta playlista już nie pokazuje: %1$d. Zostają w %2$s: usuń je tam samodzielnie, jeśli już ich nie chcesz.</item>
+        <item quantity="many">Utwory w %2$s, które pochodziły z Twoich własnych plików w %3$s, a których ta playlista już nie pokazuje: %1$d. Zostają w %2$s: usuń je tam samodzielnie, jeśli już ich nie chcesz.</item>
+        <item quantity="other">Utwory w %2$s, które pochodziły z Twoich własnych plików w %3$s, a których ta playlista już nie pokazuje: %1$d. Zostają w %2$s: usuń je tam samodzielnie, jeśli już ich nie chcesz.</item>
+    </plurals>
     <string name="songs_text_title">Utwory z tekstu</string>
     <string name="songs_text_row">Utwory wymienione w dyskusji, czacie lub artykule jako playlista</string>
     <string name="songs_text_intro">Wklej tekst dyskusji, czatu lub artykułu. Trackhop znajdzie wymienione utwory: linki do muzyki i nazwy zapisane jako Wykonawca - Tytuł.</string>
@@ -5513,7 +5540,12 @@
     <string name="rules_missing_explicit">nie wiadomo, czy explicit: %1$d</string>
     <string name="rules_note_unjudged">Reguły: pominięto %1$d, bo serwis podaje za mało (%2$s): %3$s</string>
     <string name="rules_note_unjudged_kept">Reguły: %1$d zostawiono bez pewności, bo serwis podaje za mało (%2$s): %3$s</string>
-    <string name="rules_note_kept">Reguły: %1$d zostaje w %2$s, bo nie dało się stwierdzić, czy tam należą.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Reguły: %1$d zostaje w %2$s, bo nie dało się stwierdzić, czy tam należy.</item>
+        <item quantity="few">Reguły: %1$d zostają w %2$s, bo nie dało się stwierdzić, czy tam należą.</item>
+        <item quantity="many">Reguły: %1$d zostaje w %2$s, bo nie dało się stwierdzić, czy tam należą.</item>
+        <item quantity="other">Reguły: %1$d zostaje w %2$s, bo nie dało się stwierdzić, czy tam należą.</item>
+    </plurals>
     <string name="rules_error_name">Nadaj jej nazwę.</string>
     <string name="rules_error_no_list">Wybierz co najmniej jedną listę, z której wziąć utwory.</string>
     <string name="rules_error_too_many">Za dużo list: najwyżej 20.</string>
@@ -5870,7 +5902,12 @@
     <string name="finder_line">Na których twoich playlistach jest, we wszystkich serwisach</string>
     <string name="finder_hint">Tytuł, wykonawca</string>
     <string name="finder_share_tip">Można też udostępnić utwór do Trackhop z dowolnej aplikacji.</string>
-    <string name="finder_in">na %1$d z %2$d playlist</string>
+    <plurals name="finder_in">
+        <item quantity="one">na %1$d z %2$d playlisty</item>
+        <item quantity="few">na %1$d z %2$d playlist</item>
+        <item quantity="many">na %1$d z %2$d playlist</item>
+        <item quantity="other">na %1$d z %2$d playlist</item>
+    </plurals>
     <string name="finder_position">utwór %1$d</string>
     <string name="finder_read_today">odczytano dziś</string>
     <string name="finder_read_yesterday">odczytano wczoraj</string>
@@ -6115,6 +6152,16 @@
     <string name="again_switch_desc">Raz w tygodniu Trackhop szuka ponownie utworów, których nie dało się odtworzyć, a które zostały zostawione lub usunięte. Bez twojej zgody nic się nie zmienia.</string>
     <string name="note_taken_out">Niedodane ponownie: %1$d. Usunięto je, bo nie dało się ich odtworzyć.</string>
     <string name="again_version">Wersja, którą można odtworzyć: %1$s</string>
+    <string name="rules_file_open">Otwórz reguły z pliku</string>
+    <string name="rules_file_save">Zapisz reguły do pliku</string>
+    <string name="rules_file_note">Do użycia na innym telefonie lub serwerze albo dla znajomego: reguły i nazwy list, nigdy konto ani logowanie.</string>
+    <string name="rules_file_opened">Otwarto z pliku: nic nie zostanie zachowane, dopóki nie naciśniesz Zapisz.</string>
+    <string name="rules_to_choose">Do wyboru</string>
+    <string name="rules_error_choose">Niektórych list tu nie ma: dla każdej pozycji „Do wyboru” wskaż jedną ze swoich albo ją usuń.</string>
+    <string name="rules_file_not">To nie jest plik playlisty według reguł.</string>
+    <string name="rules_file_big">Ten plik jest za duży jak na playlistę według reguł.</string>
+    <string name="rules_file_newer">Ten plik pochodzi z nowszego Trackhop. Zaktualizuj ten i otwórz plik ponownie.</string>
+    <string name="rules_file_wrong">Nic nie otwarto: w tym pliku „%1$s” ma wartość, której nie można użyć.</string>
     <plurals name="wanted_hero">
         <item quantity="one">utwór do zdobycia · zdobyte: %1$d</item>
         <item quantity="few">utwory do zdobycia · zdobyte: %1$d</item>
@@ -6170,4 +6217,23 @@
     <string name="link_twins_make_by_link">Pozwól otwierać w %1$s każdemu, kto ma link</string>
     <string name="link_twins_opened_public">Playlista jest teraz publiczna w %1$s.</string>
     <string name="link_twins_opened_by_link">Każdy, kto ma link, może teraz otworzyć playlistę w %1$s.</string>
+    <string name="fwatch_title">Obserwowany folder</string>
+    <string name="fwatch_desc">Pliki playlist z tego folderu stają się playlistami z plików, a gdy plik się zmieni, jego playlista sama się dostosuje. Plik, który usunąłby wiele utworów albo wygląda na inną playlistę, niczego nie zmienia i czeka na twoją odpowiedź. Folder jest tylko czytany, bez folderów w środku.</string>
+    <string name="fwatch_lost">Nie można odczytać obserwowanego folderu: nie ma go albo Trackhop utracił dostęp. Twoje playlisty zostają bez zmian.</string>
+    <string name="fwatch_taken">%1$s: jest już playlista o nazwie „%2$s”. Wybierz, czy ją zaktualizować.</string>
+    <string name="fwatch_another">%1$s nie ma żadnego utworu z „%2$s”, która zostaje bez zmian, dopóki nie zdecydujesz.</string>
+    <string name="fwatch_fewer">%1$s usunąłby wiele utworów z „%2$s”, która zostaje bez zmian, dopóki nie zdecydujesz.</string>
+    <string name="fwatch_changed">%1$s się zmienił, a „%2$s” tutaj też: zostaje bez zmian, dopóki nie zdecydujesz.</string>
+    <string name="fwatch_none">%1$s: nie znaleziono w nim playlisty.</string>
+    <string name="fwatch_several">%1$s ma kilka playlist: zaimportuj go ręcznie, aby je wybrać.</string>
+    <string name="fwatch_big">%1$s jest za duży, aby go obserwować: zaimportuj go ręcznie.</string>
+    <string name="fwatch_gone">%1$s nie ma już w folderze: „%2$s” zostaje bez zmian i nie będzie aktualizowana.</string>
+    <string name="fwatch_deleted">%1$s: „%2$s” została przez ciebie usunięta, więc ten plik już nic nie robi.</string>
+    <string name="fwatch_own">Trackhop zapisuje w tym folderze własne pliki: wybierz inny.</string>
+    <string name="fwatch_following">Obserwowane pliki: %1$d</string>
+    <string name="fwatch_waiting">Zmienione przed chwilą, zostaną odczytane, gdy przestaną się zmieniać: %1$d</string>
+    <string name="fwatch_more">Za dużo plików w folderze, pominięte: %1$d</string>
+    <string name="fwatch_looked">Dodane: %1$d · Zaktualizowane: %2$d · Do sprawdzenia: %3$d</string>
+    <string name="fwatch_phone">Sprawdzany przed każdą zaplanowaną synchronizacją i po otwarciu tej strony.</string>
+    <string name="whats_new_26_more_watch">Można obserwować folder z plikami playlist: gdy plik się zmieni, jego playlista z pliku sama się zaktualizuje.</string>
 </resources>

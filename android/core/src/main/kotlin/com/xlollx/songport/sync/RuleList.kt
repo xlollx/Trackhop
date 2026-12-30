@@ -77,6 +77,8 @@ data class RuleList(
         minus.any { m -> from.any { it.provider == m.provider && it.playlistId == m.playlistId } } -> "rules_error_both"
         yearFrom < 0 || yearTo < 0 || (yearFrom > 0 && yearTo > 0 && yearFrom > yearTo) -> "rules_error_years"
         addedDays < 0 || limit < 0 -> "rules_error_number"
+        // Opened from a file ([RulesFile]), and not found here.
+        lists.any { RulesFile.toChoose(it) != null } -> "rules_error_choose"
         else -> null
     }
 
