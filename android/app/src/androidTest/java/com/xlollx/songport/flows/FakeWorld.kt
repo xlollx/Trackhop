@@ -57,6 +57,9 @@ object FakeWorld {
     /** Deezer lets no app take tracks out, as Apple Music's official API. */
     var keepsTracks = false
 
+    /** Jellyfin can be asked to read its files again ("Complete" on Missing on my server); this account is no administrator there, so it answers at once. */
+    @Volatile var scans = false
+
     /** Spotify's and YouTube Music's Liked songs, read and written; YouTube Music's, as the real one, does not list every like. */
     fun useLikes() {
         likes = true
@@ -66,7 +69,8 @@ object FakeWorld {
 
     // ---- the seed every test starts from
 
-    const val SPOTIFY_ROAD = "1RoadTrip2026FakeList01"
+    /** As long as Spotify's own ids: it can go in a universal link. */
+    const val SPOTIFY_ROAD = "1RoadTrip2026FakeList1"
     const val SPOTIFY_CHILL = "2ChillEveningFakeList02"
     const val SPOTIFY_DEAD = "3DeadTracksFakeList0003"
     const val DEEZER_WORKOUT = "908622995"
@@ -88,13 +92,16 @@ object FakeWorld {
     /** Songs a service has beside the ones all of them share, by provider id: found by title and, on the personal server, by artist. */
     val extra = ConcurrentHashMap<String, List<Track>>()
 
+    /** Who can open a playlist, by its id (true: everyone); empty: the services do not say and cannot change it, as in the seed. */
+    val visible = ConcurrentHashMap<String, Boolean>()
+
     /** What a personal server counted ([FakeProvider.topPlays]). */
     @Volatile var plays: List<com.xlollx.songport.sync.Listening.Play> = emptyList()
 
     fun reset() {
-        plays = emptyList(); extra.clear(); offers = emptyMap()
+        plays = emptyList(); extra.clear(); visible.clear(); offers = emptyMap()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
+        hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -182,6 +189,7 @@ class FakeProvider(
 ) : MusicProvider, com.xlollx.songport.providers.PlayCounts {
     override val supportsPodcasts: Boolean get() = podcasts
     override val canRemoveTracks: Boolean get() = !(FakeWorld.keepsTracks && serviceId == "deezer")
+    override val canStartScan: Boolean get() = FakeWorld.scans && serviceId == "jellyfin"
     override val likesArePlaylist: Boolean get() = serviceId == "deezer" && FakeWorld.likesList != null
     override fun isLikes(playlistId: String?): Boolean =
         super.isLikes(playlistId) || playlistId != null && serviceId == "deezer" && playlistId == FakeWorld.likesList
@@ -237,7 +245,10 @@ class FakeProvider(
         own().firstOrNull { it.id == playlistId } ?: FakeWorld.public[serviceId]?.get(playlistId)
             ?: throw ProviderException("$displayName: no playlist $playlistId")
 
-    override suspend fun playlists(ctx: Env): List<Playlist> = own().filter { !MusicProvider.isLibrary(it.id) }.map { Playlist(it.id, it.name, it.tracks.size, it.owned) }
+    override suspend fun playlists(ctx: Env): List<Playlist> = own().filter { !MusicProvider.isLibrary(it.id) }.map { Playlist(it.id, it.name, it.tracks.size, it.owned, isPublic = FakeWorld.visible[it.id]) }
+
+    override val canSetVisibility: Boolean get() = FakeWorld.visible.isNotEmpty()
+    override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) { FakeWorld.visible[playlistId] = public }
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = find(playlistId).let { Playlist(it.id, it.name, it.tracks.size, it.owned) }
 

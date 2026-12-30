@@ -260,6 +260,18 @@ class TidalContractTest : ContractTest() {
         noMoreRequests()
     }
 
+    @Test fun whoCanOpenAPlaylist() = runBlocking {
+        fun p(id: String, s: String) = """{"id":"$id","type":"playlists","attributes":{"name":"$id","accessType":"$s"}}"""
+        json("""{"data":[${p("a", "PUBLIC")},${p("b", "UNLISTED")},${p("c", "PRIVATE")}]}""")
+        val l = td.playlists(env)
+        assertEquals(listOf(true, false, false), l.map { it.isPublic })
+        assertEquals(listOf(false, true, false), l.map { it.byLink })
+        next()
+        server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(204))
+        td.openPlaylistByLink(env, "c")
+        assertEquals("UNLISTED", next().jsonBody()["data"]["attributes"]["accessType"].str)
+    }
+
     @Test fun createRenameVisibilityDelete() = runBlocking {
         json("""{"data":{"id":"new-uuid","type":"playlists","attributes":{"name":${q(UNICODE)}}}}""", 201)
         repeat(3) { server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(204)) }

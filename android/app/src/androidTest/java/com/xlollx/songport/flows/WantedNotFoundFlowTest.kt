@@ -32,10 +32,10 @@ class WantedNotFoundFlowTest : FlowTest() {
     fun theNoticeOpensTheListOnItsSyncAndAllSyncsBringsTheRestBack() {
         launch(mainIntent().putExtra(com.xlollx.songport.MainActivity.EXTRA_TARGET, NotifTarget.Wanted("a").encode()))
         waitText(s(R.string.tools_wanted_only_sync, "To a"))
-        waitText("The Beatles – Hey Jude", substring = true)
-        waitGone("Black Sabbath – Paranoid", substring = true)
+        waitText("Hey Jude")
+        waitGone("Paranoid")
         click(s(R.string.tools_wanted_all_syncs))
-        waitText("Black Sabbath – Paranoid", substring = true)
+        waitText("Paranoid")
         waitGone(s(R.string.tools_wanted_only_sync, "To a"))
     }
 }

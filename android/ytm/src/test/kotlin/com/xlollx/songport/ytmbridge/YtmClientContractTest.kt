@@ -8,6 +8,7 @@ import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -263,6 +264,17 @@ class YtmClientContractTest {
         assertEquals("ACTION_REMOVE_VIDEO", a["action"].str)
         assertEquals("v0", a["removedVideoId"].str)
         assertEquals("S-dup", a["setVideoId"].str)
+    }
+
+    @Test fun whoCanOpenAPlaylistOfTheUsers() {
+        answer("""{"header":{"musicEditablePlaylistDetailHeaderRenderer":{"editHeader":{"musicPlaylistEditHeaderRenderer":{"privacy":"UNLISTED"}}}}}""")
+        answer("""{"header":{"musicResponsiveHeaderRenderer":{"title":{"runs":[{"text":"Someone's"}]}}}}""")
+        answer("""{"status":"STATUS_SUCCEEDED"}""")
+        assertEquals("UNLISTED", client.privacy("PLnew"))
+        assertEquals("VLPLnew", take(0).json()["browseId"].str)
+        assertNull(client.privacy("PLother"))
+        client.setPrivacy("PLnew", "UNLISTED")
+        assertEquals("UNLISTED", take(2).json()["actions"][0]["playlistPrivacy"].str)
     }
 
     @Test fun createRenamePrivacyMoveDelete() {
