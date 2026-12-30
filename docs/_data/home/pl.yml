@@ -2,8 +2,8 @@
 title: Trackhop
 description: Utrzymuj identyczne playlisty w Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer i na własnym serwerze muzycznym. Na telefonie, bez konta, bez serwera.
 h1: "Twoje playlisty,<br>wszędzie."
-lead: Trackhop synchronizuje playlisty między serwisami muzycznymi, ręcznie lub według harmonogramu.
-sub: "Darmowy i open source. Bez konta, bez serwera, bez subskrypcji: wszystko działa na Twoim telefonie."
+lead: "Trackhop sam dba o to, by twoje playlisty były takie same we wszystkich twoich serwisach muzycznych. Synchronizuj je według harmonogramu albo przenieś raz."
+sub: "Darmowy i open source, bez limitu utworów. Bez konta, bez serwera, bez subskrypcji, bez okresu próbnego, bez karty: wszystko działa na Twoim telefonie."
 tabs_label: Gdzie zainstalować Trackhop
 tab_phone: Android
 tab_computer: Komputer
@@ -56,9 +56,9 @@ what_intro: Wybierz źródło i cel oraz częstotliwość. Trackhop znajdzie ka�
 card1_title: Z dowolnego serwisu do dowolnego
 card1: "Playlisty, polubione utwory, zapisane albumy i obserwowani wykonawcy. Albo wklej link do dowolnej publicznej playlisty. Nowe w 2.0: jedna playlista dzielona ze znajomymi, z których każdy ma swój serwis. Nowe w 2.1: kilka playlist udostępnionych jednym zaproszeniem."
 card2_title: Według harmonogramu
-card2: "Co godzinę, co 6 godzin, codziennie lub co tydzień. Tylko dodawanie albo także odzwierciedlanie usunięć, z zachowaniem kolejności ze źródła. Także dwukierunkowo, razem z usunięciami."
+card2: "Co godzinę, co 6 godzin, codziennie lub co tydzień. Tylko dodawanie albo także odzwierciedlanie usunięć, z zachowaniem kolejności ze źródła. Także dwukierunkowo, razem z usunięciami. Synchronizacja przerwana w połowie rusza dalej i dodaje tylko to, czego brakuje."
 card3_title: Ostatnie słowo należy do Ciebie
-card3: "Podgląd przed każdą synchronizacją. Nieznalezione utwory i niepewne dopasowania trafiają do sprawdzenia: wybierz właściwy raz, a Trackhop to zapamięta."
+card3: "Podgląd przed każdą synchronizacją. Nieznalezione utwory i niepewne dopasowania trafiają do sprawdzenia, nigdy nie są podmieniane po cichu: wybierz właściwy raz, a Trackhop to zapamięta. Duże usunięcia czekają na Twoją zgodę, a playlistę możesz przywrócić do tego, jaka była."
 card4_title: Twoje konta pozostają Twoje
 card4: Logujesz się na stronie każdego serwisu. Tokeny dostępu są szyfrowane na telefonie i nigdy go nie opuszczają.
 card5_title: Twój własny serwer muzyczny

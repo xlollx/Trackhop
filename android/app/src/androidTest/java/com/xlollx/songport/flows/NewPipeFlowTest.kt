@@ -34,7 +34,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * Tools › Playlists for NewPipe: a backup made here by Android's own SQLite with NewPipe's published
+ * File playlists › Playlists for NewPipe: a backup made here by Android's own SQLite with NewPipe's published
  * schema, a File playlist added to a copy, and the copy opened by Android's SQLite again. The store
  * builds have neither the tool nor its texts, so they are named here, not asked for by their ids.
  */
@@ -81,6 +81,9 @@ class NewPipeFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_TOOLS))
         waitText(s(R.string.songs_text_title))
         assertFalse(exists("NewPipe", substring = true))
+        click(s(R.string.files_title))
+        waitText(s(R.string.csv_import))
+        assertFalse("nor in the File playlists", exists("NewPipe", substring = true))
     }
 
     @Test
@@ -93,8 +96,11 @@ class NewPipeFlowTest : FlowTest() {
         store.putMatches(mapOf(FileStore.cacheKey("csv", read[0].id, "youtube") to "newvideo001", FileStore.cacheKey("csv", read[1].id, "youtube") to "newvideo002"))
         val before = backup.readBytes()
 
+        // No row of Tools any more: it is with the other apps, inside the File playlists.
         launch(tabIntent(MainActivity.TAB_TOOLS))
         waitText(s(R.string.tools_transfer_title))
+        click(s(R.string.files_title))
+        waitText(np("newpipe_title"))
         click(np("newpipe_title"))
         waitText(np("newpipe_intro"))
         clickTile(LocalFilesProvider.displayName)
