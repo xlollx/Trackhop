@@ -54,7 +54,9 @@ final class WaysInTests: XCTestCase {
     }
 
     /// The first page of real sites, only those whose robots.txt lets a program open it, and only looked at: nothing is typed, and it is closed.
-    func testARealFirstPages() {
+    /// Only in the run of the ways in: other people's sites change by the day, and are no part of a verdict on the app.
+    func testARealFirstPages() throws {
+        try XCTSkipUnless(environment["REAL"] == "1")
         start((environment["PRETEND"] ?? "http://127.0.0.1:18080") + "#real")
         for (name, called) in [("YouTube Music", "YouTube Music"), ("Apple Music (web)", "Apple Music"), ("Deezer (web)", "Deezer"), ("SoundCloud (web)", "SoundCloud"), ("Tunefind (web)", "Tunefind"), ("Gaana (web)", "Gaana"), ("Anghami (web)", "Anghami")] {
             guard connector(name) else { fails(name, "not in the list"); continue }

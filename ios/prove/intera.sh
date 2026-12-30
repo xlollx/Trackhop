@@ -35,7 +35,7 @@ ways() {
   # Two songs of a game in a folder a person made in Trackhop's own place in Files.
   SONGS="$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Documents/Band songs"
   for n in 1 2; do mkdir -p "$SONGS/Set/Song $n" && printf '[song]\nname = Made-up %s\nartist = Nobody\nalbum = None\nsong_length = 180000\n' $n > "$SONGS/Set/Song $n/song.ini"; done
-  TEST_RUNNER_WAYS=1 TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WaysInTests > "$OUT/ways.log" 2>&1 || END=1
+  TEST_RUNNER_WAYS=1 TEST_RUNNER_REAL=$([ "${ONLY:-}" = ways ] && echo 1) TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WaysInTests > "$OUT/ways.log" 2>&1 || END=1
   grep -E "error:|Test [Cc]ase|\*\* |^WAY |^REAL " "$OUT/ways.log" | awk '!s[$0]++' | cut -c1-400 | head -80 || true
   curl -s http://127.0.0.1:18080/seen > "$OUT/seen.json" || true
   echo "YouTube Music's calls from a page of the site: $(grep -c '^POST - /youtubei/' "$OUT/tidal.log" || true), others: $(grep -c '^POST music.youtube.com /youtubei/' "$OUT/tidal.log" || true)"
