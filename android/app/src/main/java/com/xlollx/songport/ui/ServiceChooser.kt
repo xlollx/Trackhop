@@ -95,6 +95,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -597,7 +598,7 @@ private fun RoutesStep(chosen: ServiceCatalog.Family, role: Role, taken: (MusicP
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) }
             Box(Modifier.padding(start = 4.dp).clearAndSetSemantics {}) { ServiceLogo(chosen.lead, 40.dp) }
             Spacer(Modifier.width(12.dp))
-            Text(chosen.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            WholeWords(chosen.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).semantics { heading() })
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.ai_done_close)) }
         }
@@ -621,7 +622,7 @@ private fun RoutesStep(chosen: ServiceCatalog.Family, role: Role, taken: (MusicP
                             s.route?.let { r ->
                                 // Both routes wear the lock: the quick one signs in on the service's own page too.
                                 StatusPill(stringResource(if (r == MusicProvider.Route.EASY) R.string.route_easy else R.string.route_official), if (r == MusicProvider.Route.EASY) Tone.Ok else Tone.Accent, Icons.Filled.Lock)
-                            } ?: Text(s.displayName, style = MaterialTheme.typography.titleMedium)
+                            } ?: WholeWords(s.displayName, style = MaterialTheme.typography.titleMedium)
                             if (!s.canWrite) Text(stringResource(R.string.read_only), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (s.experimental || s.alpha || s.beta) Text(stringResource(if (s.experimental) R.string.experimental else if (s.alpha) R.string.alpha else R.string.beta), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (isTaken) Text(stringResource(R.string.connected), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -706,7 +707,7 @@ private fun LargeCard(c: Category, count: Int, logos: List<MusicProvider>, width
             Column(Modifier.padding(16.dp)) {
                 Icon(categoryIcon(c), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.height(14.dp))
-                Text(stringResource(categoryName(c)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                WholeWords(stringResource(categoryName(c)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
                 LogoStack(logos, card, width - 32.dp)
@@ -761,7 +762,7 @@ private fun SmallCard(c: Category?, count: Int, modifier: Modifier, onClick: () 
             Icon(categoryIcon(c), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(stringResource(c?.let { categoryName(it) } ?: R.string.chooser_all_az), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                WholeWords(stringResource(c?.let { categoryName(it) } ?: R.string.chooser_all_az), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -949,7 +950,7 @@ private fun FamilyRow(
         ChooserLogo(f.lead, connected)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(f.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            WholeWords(f.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = if (LocalDensity.current.fontScale < LARGE_NAMES) 1 else 2, overflow = TextOverflow.Ellipsis)
             if (connected && reason == null) Text(
                 buildAnnotatedString {
                     pushStyle(SpanStyle(color = accent))

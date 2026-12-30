@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isSpecified
 
+/** The text size from which a name may be made smaller, or take a second line, to stay whole. */
+internal const val LARGE_NAMES = 1.3f
+
 /** Chinese, Japanese and Korean go to a new line at any letter: nothing is broken there. */
 private fun inWord(c: Char) = c.isLetterOrDigit() && c.code < 0x2E80
 
@@ -48,7 +51,7 @@ internal fun WholeWords(
     text: String, modifier: Modifier = Modifier, style: TextStyle = LocalTextStyle.current, color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip,
 ) {
-    if (LocalDensity.current.fontScale < 1.3f || !style.fontSize.isSpecified) return Text(text, modifier, color, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow, style = style)
+    if (LocalDensity.current.fontScale < LARGE_NAMES || !style.fontSize.isSpecified) return Text(text, modifier, color, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow, style = style)
     val own = style.merge(
         color = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }, fontWeight = fontWeight,
         // Kept in proportion as the size goes down.

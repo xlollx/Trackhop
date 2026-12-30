@@ -1,12 +1,13 @@
 package com.xlollx.songport.contract
 
 import com.xlollx.songport.data.Tokens
-import com.xlollx.songport.model.Offer
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.BuildDefaults
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Offer
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.sync.Unplayable
+import java.util.Collections
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -14,7 +15,6 @@ import okhttp3.mockwebserver.RecordedRequest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import java.util.Collections
 
 /**
  * Whether a TIDAL track plays, told in the two ways its API has: the track's `availability` (deprecated), and the

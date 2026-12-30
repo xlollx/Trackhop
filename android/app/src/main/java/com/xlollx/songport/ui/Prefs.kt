@@ -81,7 +81,7 @@ fun PrefSection(
                     Box(Modifier.size(width = 4.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(color))
                     Spacer(Modifier.width(8.dp))
                 }
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headingColor, modifier = Modifier.semantics { heading() })
+                WholeWords(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headingColor, modifier = Modifier.semantics { heading() })
             }
         }
         if (help == null || !LocalHelpButtons.current) heading(Modifier.padding(start = 16.dp, end = 16.dp, bottom = if (description == null) 8.dp else 2.dp))
@@ -216,7 +216,7 @@ fun PrefRow(
         Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.6f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (titleContent != null) titleContent()
-                else Text(
+                else WholeWords(
                     title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified,
@@ -262,7 +262,7 @@ fun PrefSwitch(
             Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.6f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            WholeWords(title, style = MaterialTheme.typography.bodyLarge)
             if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (help != null && LocalHelpButtons.current) help() else Spacer(Modifier.width(12.dp))
