@@ -116,6 +116,17 @@ object FolderSyncs {
     fun looks(env: Env): List<Look> = synchronized(lock(env)) { states(env) }
     fun look(env: Env, k: KeptFolder): Look? = looks(env).firstOrNull { it.id == k.id }
 
+    /** What a look asked by hand is told to have found: the [made] syncs, the playlists that wait for an answer, a folder that could not be read; that nothing changed only where it is so. */
+    fun found(env: Env, made: Int): String {
+        val looks = looks(env)
+        val waiting = looks.sumOf { it.waiting.size }
+        return listOfNotNull(
+            if (made > 0) env.plural("folder_new", made, made) else null,
+            if (waiting > 0) env.plural("folder_wait", waiting, waiting) else null,
+            looks.firstOrNull { it.failing > 0 }?.why?.takeIf { it.isNotBlank() },
+        ).joinToString("\n").ifEmpty { env.text("watch_nothing") }
+    }
+
     fun due(env: Env, now: Long = System.currentTimeMillis()): Boolean = todo(env, now, false).isNotEmpty()
 
     private fun todo(env: Env, now: Long, all: Boolean): List<KeptFolder> {

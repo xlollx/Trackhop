@@ -154,17 +154,17 @@ private fun Tick(tag: String, text: String, about: String?, on: Boolean, onChang
 internal object FolderRun {
     val run = AppRun<String>()
 
-    private fun start(ctx: Context, nothing: Int?, make: suspend (Context) -> List<SyncJob>) {
+    private fun start(ctx: Context, said: (Context, Int) -> String, make: suspend (Context) -> List<SyncJob>) {
         val app = ctx.applicationContext
         run.start {
             val made = make(app)
             Scheduler.startMade(app, made)
-            if (made.isEmpty()) nothing?.let { app.getString(it) }.orEmpty() else app.resources.getQuantityString(R.plurals.folder_new, made.size, made.size)
+            said(app, made.size)
         }
     }
 
-    fun look(ctx: Context) = start(ctx, R.string.watch_nothing) { FolderSyncs.look(it.env, all = true) }
-    fun answer(ctx: Context, ids: List<String>, yes: Boolean) = start(ctx, null) { app -> ids.flatMap { FolderSyncs.answer(app.env, it, yes) } }
+    fun look(ctx: Context) = start(ctx, { app, n -> FolderSyncs.found(app.env, n) }) { FolderSyncs.look(it.env, all = true) }
+    fun answer(ctx: Context, ids: List<String>, yes: Boolean) = start(ctx, { app, n -> if (n == 0) "" else app.resources.getQuantityString(R.plurals.folder_new, n, n) }) { app -> ids.flatMap { FolderSyncs.answer(app.env, it, yes) } }
 }
 
 /** The playlists that came to a folder; those that wait have their two answers under them. */

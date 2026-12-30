@@ -2,6 +2,7 @@ package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -108,6 +109,11 @@ class FoldersFlowTest : FlowTest() {
         tap(compose.onNodeWithTag("folder_look"), "look now")
         waitText(s(R.string.folder_wait_yes), ms = 30_000)
         assertTrue("nothing started", store.data.syncs.isEmpty())
+        // The bar at the bottom says the same as the card, never "nothing has changed"; the answers are under it.
+        val wait = app.resources.getQuantityString(R.plurals.folder_wait, 11, 11)
+        waitText(wait, substring = true)
+        assertTrue(compose.onAllNodes(hasText(s(R.string.watch_nothing))).fetchSemanticsNodes().isEmpty())
+        waitFor("the bar has gone", 30_000) { compose.onAllNodes(hasText(wait, substring = true)).fetchSemanticsNodes().size <= 1 }
         compose.waitForIdle()
         snapshot("folders-4-ask-light")
         click(s(R.string.folder_wait_no))

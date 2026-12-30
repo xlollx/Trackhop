@@ -39,7 +39,7 @@ internal object FoldersServer {
         val env = web.env
         return Tasks.startOnce(env.text("folder_kept_title"), "${PlaylistNews.PATH}#folders", { env.log("folders", it) }, env.owner, env.marks) {
             val made = start(web, FolderSyncs.look(env, all = true)).size
-            """<div class="card ok">${h(if (made == 0) env.text("watch_nothing") else env.plural("folder_new", made, made))}</div><p><a href="${PlaylistNews.PATH}#folders">${h(env.text("folder_kept_title"))}</a></p>"""
+            """<div class="card ok">${h(FolderSyncs.found(env, made)).replace("\n", "<br>")}</div><p><a href="${PlaylistNews.PATH}#folders">${h(env.text("folder_kept_title"))}</a></p>"""
         }
     }
 
@@ -85,7 +85,7 @@ internal class FolderChoice(rawForm: List<Pair<String, String>>) {
 
 /** A folder's heading among the playlists to copy: ticking it ticks all that is in it, the folders inside too; without a script the server does the same. */
 internal fun Web.folderHead(g: PlaylistFolders.Group, base: String, ticked: Boolean, kept: Boolean): String =
-    """<div class="card row fold" data-in="${h(g.name)}"><label class="check" style="margin:0"><input type="checkbox" name="f" value="${h(g.id)}" data-of="${h(g.path.joinToString(" ") { q(it.id) })}"${if (ticked) " checked" else ""} aria-label="${h(env.text("transfer_folder_tick", g.name))}"> <a href="$base?folder=${q(g.id)}"><b>${PhoneLook.icon("folder")} ${h(g.name)}</b></a></label><span class="muted">${h(env.plural("collection_playlists_n", g.playlists.size, g.playlists.size))}${if (kept) " · " + h(env.text("transfer_folder_kept")) else ""}</span></div>"""
+    """<div class="card row fold" data-in="${h(g.name)}"><label class="check" style="margin:0"><input type="checkbox" name="f" value="${h(g.id)}" data-of="${h(g.path.joinToString(" ") { q(it.id) })}"${if (ticked) " checked" else ""} aria-label="${h(env.text("transfer_folder_tick", g.name))}"> <a href="$base?folder=${q(g.id)}"><b><span class="fi">${PhoneLook.icon("folder")}</span>${h(g.name)}</b></a></label><span class="muted">${h(env.plural("collection_playlists_n", g.playlists.size, g.playlists.size))}${if (kept) " · " + h(env.text("transfer_folder_kept")) else ""}</span></div>"""
 
 /** The ticks of the headings and of the rows under them kept in step: a folder is ticked while all of its playlists are. */
 internal const val FOLDER_TICKS = """<script>(function(){var all=[].slice.call(document.querySelectorAll('input[data-of]')),

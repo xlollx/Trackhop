@@ -453,6 +453,7 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 .ts{list-style:none;display:flex;gap:4px;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}.ts::-webkit-scrollbar{display:none}.ts li{flex:none;margin:0}
 .ts a{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;box-sizing:border-box;padding:6px 4px;border-radius:12px;color:var(--ink-3);font-size:13px;line-height:1.3;text-align:center;text-decoration:none;overflow-wrap:anywhere}
 .ts a.on{color:var(--ink);font-weight:600}.ts a:hover{color:var(--link)}.ts a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.fold .fi .mi{display:inline-block;width:20px;height:20px;margin-inline-end:8px;vertical-align:-4px}
 .ts .tl{position:relative;display:block;padding:3px;border:2px solid transparent;border-radius:50%;line-height:0}.ts .on .tl{border-color:var(--sel-flat)}.ts .mi{position:absolute;top:-4px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--surface);color:var(--sel-flat)}
 .tpart{margin:26px 0 2px}.tpart,.tg-svc .tg-btn{font-size:22px!important}.finding .tpart{display:none}.tg-svc .tg-btn>[aria-hidden]{line-height:0}
 .card.tool.off{opacity:.6}.card.tool .badge{font-weight:400}

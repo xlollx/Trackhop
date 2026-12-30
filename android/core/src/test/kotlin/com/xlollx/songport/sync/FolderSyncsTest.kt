@@ -151,6 +151,7 @@ class FolderSyncsTest {
         assertTrue(look(now + day).isEmpty())
         assertTrue(env.store.data.jobs.isEmpty())
         assertEquals(many, state().waiting.map { it.id })
+        assertEquals("a look by hand says they wait, not that nothing changed", "folder_wait(11)", FolderSyncs.found(env, 0))
         assertEquals("folder_wait(11)", PlaylistNotices.notice(env, now + day)!!.text)
         look(now + 2 * day)
         assertEquals("asked once", 1, news(now + 2 * day, PlaylistNotices.Kind.FOLDER_ASK).size)
