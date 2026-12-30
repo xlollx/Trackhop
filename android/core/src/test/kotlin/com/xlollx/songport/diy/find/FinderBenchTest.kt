@@ -11,15 +11,18 @@ import org.junit.Test
  * 1 accepted and wrong, 1 asked with neither right, 1 not found and said why, 1 crash. The second, real pages of music services: 9 lists, 4 right first time, 4 asked
  * with neither right, 1 accepted that should have been asked about. The design asks 8 of 10 first time and 19 of 20 within two: not reached. The floors below are on
  * cases all seen by now: a guard, never a measure.
+ *
+ * Since 30/12/2026 some lists that are found are not kept, and are said not to be: asked for with a POST that is no GraphQL query (3 cases), from another site than the
+ * page's (2), or with what may be a key in the address (6). The floors went down with them, from 25, 11 and 10.
  */
 class FinderBenchTest {
-    @Test fun theCasesTheRulesWereWrittenOn() = guard(FinderBench.names().filter { it !in FinderBench.held && it !in FinderBench.second }, first = 25, accepted = emptySet())
+    @Test fun theCasesTheRulesWereWrittenOn() = guard(FinderBench.names().filter { it !in FinderBench.held && it !in FinderBench.second }, first = 15, accepted = emptySet())
 
     /** Kept aside for the first measure, seen since. */
-    @Test fun theCasesKeptAside() = guard(FinderBench.names().filter { it in FinderBench.held }, first = 11, accepted = emptySet())
+    @Test fun theCasesKeptAside() = guard(FinderBench.names().filter { it in FinderBench.held }, first = 8, accepted = emptySet())
 
     /** The second measure's cases, seen since: nothing is accepted without asking but what is right, and nothing at all where there is nothing. */
-    @Test fun theSecondMeasuresCases() = guard(FinderBench.second.keys.toList(), first = 10, accepted = emptySet())
+    @Test fun theSecondMeasuresCases() = guard(FinderBench.second.keys.toList(), first = 7, accepted = emptySet())
 
     /** Apple Music's rows have two codes, the library's copy and the song everybody has: the list accepted without asking carries the second. */
     @Test fun aLibraryRowIsReadByTheCataloguesCode() {

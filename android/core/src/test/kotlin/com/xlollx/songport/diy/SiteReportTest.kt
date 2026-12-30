@@ -101,7 +101,7 @@ class SiteReportTest {
         assertTrue("$tried", tried > 700)
     }
 
-    /** A site that writes its session in its calls' addresses, seen by the guide: some of it goes to [Recipe.local], the rest stays in the recipe as it was. */
+    /** A site that writes its session in its calls' addresses, seen by the guide: no recipe is made of it, and the report on it, or on a recipe that has one all the same, says none. */
     @Test fun aTokenInTheAddressesOfTheSitesOwnCalls() {
         val token = "SECRETTOKEN0123456789abcdef"; val key = "9f8e7d6c5b4a39281706f5e4d3c2b1a0"; val piece = "kQ7zRt2mWx9pLs4v"; val word = "qwertyuiopasdfgh"
         val site = FakeSite()
@@ -115,11 +115,14 @@ class SiteReportTest {
         val tail = "access_token=$token&auth_key=$key&$word=1"
         asks(GuideStep.PLAYLISTS, "$api/v2/playlists?limit=50&offset=0", "$api/v2/s/$piece/playlists?limit=50&offset=0&$tail")
         for (after in listOf("null", "\"c50\"")) {
-            fun body(more: String) = """{"operationName":"PlaylistTracks","variables":{"id":"pl-1001","after":$after$more}}"""
+            fun body(more: String) = """{"operationName":"PlaylistTracks","query":"query PlaylistTracks { playlist }","variables":{"id":"pl-1001","after":$after$more}}"""
             asks(GuideStep.PLAYLIST, "$api/graphql", "$api/graphql?$tail", body(""), body(""","viewerKey":"$key","$word":"$piece","note":"$token""""))
         }
-        fun list(f: Finding) = when (f) { is Finding.Sure -> f.list; is Finding.Ask -> f.lists.first(); is Finding.None -> throw AssertionError("nothing found: ${f.why}") }
-        val r = DiyGuide.recipe("Musica Blu", "https://www.musicablu.example/library?sid=$token", list(c.playlists()), list(c.tracks()), desktop = false)!!
+        for (f in listOf(c.playlists(), c.tracks())) assertEquals(NotFound.KEY, (f as Finding.None).why)
+        val r = FakeSite.recipe.let { r -> r.copy(
+            playlists = r.playlists.copy(request = r.playlists.request.copy(url = "$api/v2/s/$piece/playlists?limit=50&offset={offset}&$tail")),
+            tracks = r.tracks.copy(request = r.tracks.request.copy(json = parseJson("""{"operationName":"PlaylistTracks","query":"query PlaylistTracks { playlist }","variables":{"id":"{playlist.id}","after":"{cursor}","viewerKey":"$key","$word":"$piece","note":"$token"}}"""))),
+        ) }
         val recipe = RecipeFormat.write(r)
         for (s in listOf(token, key, piece, word)) {
             assertTrue("the recipe itself has \"$s\": it is no text to send", s in recipe)
@@ -254,13 +257,11 @@ class SiteReportTest {
             s.answered(n)
             assertFalse("one answer is enough", s.askable(n, data(run())))
             assertNotNull(s.get(n))
-            // One that came with a file is never offered to be sent, allowed or not; taught again here, it is this user's.
+            // One that came with a file is never offered to be sent; taught again here, it is this user's.
             val other = FakeSite.recipe.copy(name = "Musica Rossa")
             val m = n + 1
-            s.restore(listOf(SavedDiy(m, parseJson(RecipeFormat.write(other))!!)))
+            s.restore(listOf(SavedDiy(m, other.name, other.site.start)))
             val runs = StoreData(jobs = listOf(job.copy(source = PlaylistRef(DiyServices.id(m), "p", "P"))), reports = listOf(run()))
-            assertFalse(s.madeHere(m))
-            s.allow(m)
             assertFalse(s.madeHere(m) || s.askable(m, runs))
             s.replace(m, other)
             assertTrue(s.madeHere(m) && s.askable(m, runs))

@@ -62,7 +62,7 @@ class RecipeFormatTest {
         for (t in listOf(
             codes(more), codes(beside), codes(more, """{"id": "track_id", "title": "t", "entry": "e"}"""),
             codes(more.replace(""""batch": 50""", """"batch": 1, "join": "repeat"""")), codes(more.replace(""""batch": 50""", """"batch": 200, "join": " """")),
-            codes("""{"request": {"method": "POST", "url": "$api/songs", "json": {"ids": "{ids#}"}}, "batch": 5, "list": "$", "fields": {"id": "id", "title": "t", "durationMs": "d"}}"""),
+            codes("""{"request": {"method": "POST", "url": "$api/songs", "json": {"query": "query Songs(${'$'}ids: [Int]) { songs(ids: ${'$'}ids) { id } }", "ids": "{ids#}"}}, "batch": 5, "list": "$", "fields": {"id": "id", "title": "t", "durationMs": "d"}}"""),
         )) {
             val one = RecipeFormat.read(t)
             assertEquals(one, RecipeFormat.read(RecipeFormat.write(one)))

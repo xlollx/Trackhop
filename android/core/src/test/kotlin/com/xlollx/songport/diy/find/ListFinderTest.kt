@@ -89,14 +89,17 @@ class ListFinderTest {
         assertEquals("$.items[7].id", last.next.toString())
     }
 
-    /** The user's number and what signs them in are never in the recipe's text: they are `me.1`, kept apart. */
+    /** The user's number is never in the recipe's text: it is `me.1`, kept apart. What signs them in is nowhere: a list asked for with it in the address is not kept. */
     @Test fun whatIsTheUsersAloneStaysOutOfTheCall() {
         val f = ListFinder()
-        f.add(PLAYLISTS, call("$api/users/81723645/playlists?token=S3cr3tS3cr3t&limit=50", """{"items":[$mine]}""", "https://site.example/library", headers = setOf("Authorization", "User-Agent", "X-Csrf")))
+        f.add(PLAYLISTS, call("$api/users/81723645/playlists?limit=50", """{"items":[$mine]}""", "https://site.example/library", headers = setOf("Authorization", "User-Agent", "X-Csrf")))
         val p = sure(f.playlists())
-        assertFalse(p.call!!.request.url.contains("81723645")); assertFalse(p.call!!.request.url.contains("S3cr3t"))
-        assertEquals(setOf("81723645", "S3cr3tS3cr3t"), p.local.values.toSet())
+        assertFalse(p.call!!.request.url.contains("81723645"))
+        assertEquals(setOf("81723645"), p.local.values.toSet())
         assertEquals(listOf("authorization", "x-csrf"), p.headers)
+        val k = ListFinder()
+        k.add(PLAYLISTS, call("$api/users/81723645/playlists?token=S3cr3tS3cr3t&limit=50", """{"items":[$mine]}""", "https://site.example/library"))
+        assertEquals(NotFound.KEY, none(k.playlists()))
         assertFalse(call("$api/x?token=S3cr3t", "S3cr3t").toString().contains("S3cr3t"))
     }
 
@@ -173,7 +176,7 @@ class ListFinderTest {
         val ids = (0 until 13).map { "s${1000 + it}" }
         found(codes(), "$api/tracks?ids=${ids.joinToString("%2C")}&v=2").call!!.details!!.let { assertEquals("$api/tracks?ids={ids}&v=2", it.request!!.url); assertEquals(Details.Join.COMMA, it.join) }
         found(codes(), "$api/tracks?${ids.joinToString("&") { "id=$it" }}&v=2").call!!.details!!.let { assertEquals("$api/tracks?id={ids}&v=2", it.request!!.url); assertEquals(Details.Join.REPEAT, it.join) }
-        found(codes(), "$api/graphql", "{\"op\":\"songs\",\"variables\":{\"ids\":[${ids.joinToString(",") { "\"$it\"" }}]}}").call!!.details!!.let { assertEquals("{\"op\":\"songs\",\"variables\":{\"ids\":\"{ids}\"}}", it.request!!.json.toString()) }
+        found(codes(), "$api/graphql", "{\"query\":\"query Songs { songs }\",\"variables\":{\"ids\":[${ids.joinToString(",") { "\"$it\"" }}]}}").call!!.details!!.let { assertEquals("{\"query\":\"query Songs { songs }\",\"variables\":{\"ids\":\"{ids}\"}}", it.request!!.json.toString()) }
         // Bare codes, without even a row around them.
         found(codes { "\"s${1000 + it}\"" }, "$api/tracks?ids=${ids.joinToString(",")}").let { assertEquals(JsonPath.ROW, it.call!!.map.fields[RowField.ID]) }
     }

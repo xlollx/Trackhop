@@ -253,6 +253,8 @@ class RecipeRunner(
         if (host == null || host !in hosts || !url.startsWith("https://$host")) failed(RecipeException.Kind.ADDRESS, "$at: a call to a host that is not the recipe's")
         val body = request.json?.let { Placeholder.json(it, values).toString() }
             ?: request.form?.let { f -> Placeholder.form(f, values).entries.joinToString("&") { (k, v) -> Placeholder.encoded(k) + "=" + Placeholder.encoded(v) } }
+        // Looked at as it leaves: what a row of the site's put into the text of a query may have made another call of it.
+        if (!Reads.only(request.method.name, url, body, request.json != null)) failed(RecipeException.Kind.CHANGED, "$at: a call that may change something")
         val call = RecipeCall(
             service, hosts, request.method.name, url, body, if (request.json != null) "application/json" else if (request.form != null) "application/x-www-form-urlencoded" else null,
             recipe.session.cookies, recipe.session.headers, recipe.site.desktop, start = recipe.site.start,

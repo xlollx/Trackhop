@@ -70,10 +70,12 @@ object DiyGuide {
 
     private fun hostOf(url: String): String? = url.toHttpUrlOrNull()?.takeIf { it.isHttps && it.port == 443 }?.host
 
-    /** [page] without its query, which may carry a token, nor a fragment that is more than a place on the site. */
+    /** [page] without its query, which may carry a token, nor a fragment that is more than a place on the site. Null when its path has what may be a key ([Keys]). */
     private fun plain(page: String): String? {
         val path = page.substringBefore('#').substringBefore('?')
-        val place = page.substringAfter('#', "").takeIf { PLACE.matches(it) }
+        fun kept(t: String) = t.split('/').any { Keys.isRandom(Asked.dec(it)) }
+        if (kept(path.substringAfter("://").substringAfter('/', ""))) return null
+        val place = page.substringAfter('#', "").takeIf { PLACE.matches(it) && !kept(it) }
         return hostOf(page)?.let { h -> if (path == "https://$h") "$path/" else path }?.let { if (place == null) it else "$it#$place" }
     }
 
@@ -150,7 +152,7 @@ object DiyGuide {
         RecipeRow(r.values - a - b + listOfNotNull(of(b, a)?.let { a to it }, of(a, b)?.let { b to it }))
     }
 
-    // ------------------------------------------------------------------ what a received recipe asks
+    // ------------------------------------------------------------------ what a recipe asks
 
     /** One call of a recipe, for the user to read: what for, where. */
     class Asks(val what: What, val host: String, val path: String) { enum class What { PLAYLISTS, SONGS, LIKED, DETAILS } }

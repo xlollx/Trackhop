@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonElement
  * The do-it-yourself connector: how a music site's own pages ask for the user's playlists and their songs,
  * as data. This file is what its parts agree on: the search for the lists fills a [ListMap], [RecipeFormat]
  * reads and writes a [Recipe], [RecipeRunner] carries it out. Nothing here is a script, and nothing in it is a secret:
- * [Session.headers] has the names only, [local] (the user's own number on the site) stays on the device and in its backup.
+ * [Session.headers] has the names only, [local] (the user's own number on the site) stays on the device.
  */
 data class Recipe(
     /** What the user calls the service. */
@@ -23,7 +23,7 @@ data class Recipe(
     /** `me.1` to `me.9`: what is this user's alone and a request needs. */
     val local: Map<String, String> = emptyMap(),
 ) {
-    /** Every call it can make, for the page that shows them before a recipe from a file is allowed ([DiyServices.allow]). */
+    /** Every call it can make, for the page that shows them ([DiyGuide.asks]). */
     val calls: List<CallTemplate> get() = listOfNotNull(playlists, tracks, liked).flatMap { listOfNotNull(it.request, it.details?.request) }
 
     /** [start]: the page the user opened. [hosts]: the only names a call may go to, whole (`api.example.com`, never `*.example.com`). [desktop]: the site as a computer sees it. */

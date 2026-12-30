@@ -1,10 +1,12 @@
 package com.xlollx.songport.diy
 
 import com.xlollx.songport.diy.Meaning.Thing
+import com.xlollx.songport.plugins.PluginManifests
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** Why a list was not found, or was found and cannot be read again. [words]: what the user reads, in plain English. */
 enum class NotFound(val words: String) {
@@ -17,6 +19,9 @@ enum class NotFound(val words: String) {
     PAGES("The songs are there, but Trackhop could not work out how this site gives the next ones."),
     IN_PAGE("The songs are written inside the page itself. Trackhop cannot read those yet."),
     TOO_BIG("The site's answer was too big to read."),
+    WRITES("This site asks for its lists with calls that could also change something, and Trackhop repeats only what surely reads."),
+    KEY("This site puts a key in the address of its calls, and Trackhop does not write keys down."),
+    OTHER_SITE("The lists come from another site than the one you opened, and Trackhop takes your sign-in to one site only."),
 }
 
 /** Why Trackhop asks instead of going on. */
@@ -115,6 +120,7 @@ class ListFinder {
     private var tooBig = 0
     private var locked = 0
     private var codeless = 0
+    private var writes = 0
     /** Told each call with what could be read of its answer, for the report on a site that could not be read ([SeenCalls]). */
     internal var told: ((Captured, List<PageData.Block>) -> Unit)? = null
 
@@ -143,6 +149,8 @@ class ListFinder {
                 lists += Seen(s.path, rows.size, s.songs, s.playlists, rows(rows, s.songs), rows(rows, s.playlists), s.labels, s.coded?.let { c -> coded(rows, c.id, c.whole) })
             }
             if (lists.isEmpty()) continue
+            // What a change answers is often the list as it is now: never one to ask for again.
+            if (!Reads.only(asked) || lists.any { !Reads.only(it.path) }) { writes++; continue }
             if (step == GuideStep.PLAYLISTS) for (s in lists) for (r in s.playlistRows) if (r.id.length >= 3 && known.size < 5_000) known += r.id
             val tied = step == GuideStep.PLAYLIST && (known.any { asked.carrying(it).isNotEmpty() } || call.page?.let { pieces(it) }.orEmpty().any { asked.carrying(it).isNotEmpty() })
             calls += Call(step, asked, call.page, b.where, b.name, lists, singles, tied)
@@ -310,8 +318,7 @@ class ListFinder {
             val said = said(g, emptyList())
             val local = personal(paged.base, g, rows)
             var by = 0.5
-            // A session goes with every call of a site; the user's own number does not.
-            val named = said.any { Meaning.theirs(it) } || local.keys.any { k -> paged.base.parts.getValue(k).name.lowercase() !in sessions }
+            val named = said.any { Meaning.theirs(it) } || local.isNotEmpty()
             // The page's own address speaks for every list on it.
             val theirs = named || g.first.page?.let { Meaning.theirs(it.substringAfter("://").substringAfter('/')) } == true
             if (named) by += 0.22 else if (theirs) by += 0.08
@@ -454,12 +461,12 @@ class ListFinder {
 
     private val plain = setOf("me", "my", "self", "current", "mine", "all", "true", "false", "null", "default", "playlist", "playlists", "library", "collection", "music", "list", "lists", "web", "api")
 
-    /** Values of a request that are this user's own number or name: what follows "users/", what the rows say their owner is, a session in the address. */
+    /** Values of a request that are this user's own number or name: what follows "users/", what the rows say their owner is. Never a key ([Keys]). */
     private fun personal(a: Asked, g: Group, rows: List<Row>, codes: List<String> = emptyList()): Map<String, String> {
         val owners = rows.flatMap { r -> r.values.filter { (p, _) -> Meaning.of(p).let { it.of == Thing.PERSON || it.of == Thing.ARTIST } } .values }.groupingBy { it }.eachCount().filter { it.value * 2 >= rows.size && it.key.length >= 3 }.keys
         return a.parts.values.filter { p ->
-            p.value.length in 2..4_000 && p.value.lowercase() !in plain && codes.none { p.value.contains(it) } && !(p.value.length <= 5 && p.value.all { it.isDigit() } && p.name.lowercase() !in people) && p.value != "true" &&
-                (p.value in owners && p.value.length >= 4 || p.name.lowercase() in people && !p.key.startsWith("P/0") || p.name.lowercase() in sessions && p.value.length >= 8)
+            p.value.length in 2..4_000 && !Keys.isNamed(p.name) && p.value.lowercase() !in plain && codes.none { p.value.contains(it) } && !(p.value.length <= 5 && p.value.all { it.isDigit() } && p.name.lowercase() !in people) && p.value != "true" &&
+                (p.value in owners && p.value.length >= 4 || p.name.lowercase() in people && !p.key.startsWith("P/0"))
         }.take(9).associate { it.key to it.value }
     }
 
@@ -488,7 +495,7 @@ class ListFinder {
             val i = lists.indexOfFirst { same(it, c) }
             if (i < 0) lists += c else if (better(c, lists[i])) lists[i] = c
         }
-        val ready = lists.filter { it.group.first.where == FoundIn.ANSWER && it.paged.problem == null }
+        val ready = lists.filter { problem(it) == null }
         val best = lists.maxByOrNull { it.score }
         if (best == null || best.score < LEAST) {
             // Plainly a list, only nobody's in particular: shown and asked, never called nothing.
@@ -519,8 +526,26 @@ class ListFinder {
     }
 
     private fun better(a: Candidate, b: Candidate): Boolean {
-        fun runs(c: Candidate) = if (c.group.first.where == FoundIn.ANSWER && c.paged.problem == null) 1 else 0
+        fun runs(c: Candidate) = if (problem(c) == null) 1 else 0
+        // The same songs both ways: the plain address before the question with a body.
+        fun plain(c: Candidate) = c.paged.base.method == "GET"
+        if (runs(a) == runs(b) && plain(a) != plain(b) && maxOf(a.rows.size, b.rows.size) <= minOf(a.rows.size, b.rows.size) * 1.1) return plain(a)
         return runs(a) > runs(b) || runs(a) == runs(b) && a.rows.size > b.rows.size * 1.1 && a.score > b.score * 0.8
+    }
+
+    /** Why this list, though it is there, is not one a recipe can ask for again. */
+    private fun problem(c: Candidate): NotFound? {
+        c.paged.problem?.let { return it }
+        if (c.group.first.where != FoundIn.ANSWER) return NotFound.IN_PAGE
+        val from = listOfNotNull(c.paged.base, c.behind?.call?.asked?.takeIf { c.behind.many != null })
+        val site = c.group.first.page?.toHttpUrlOrNull()?.host?.let(DiyNames::site)
+        if (site != null && from.any { DiyNames.site(it.host) != site }) return NotFound.OTHER_SITE
+        val own = c.local.keys + c.put.filterValues { it.isNotEmpty() }.keys + c.paged.put.keys
+        val behind = c.behind?.takeIf { it.many != null }
+        val lent = if (behind == null) emptySet() else behind.many!!.put.keys + behind.many.drop + personal(behind.call.asked, c.group, c.rows).keys
+        fun kept(a: Asked, but: Set<String>) = a.parts.values.any { p -> p.key !in but && but.none { p.key.startsWith("$it/") } && Keys.isKey(p.name, p.value) }
+        if (kept(c.paged.base, own) || behind != null && kept(behind.call.asked, lent)) return NotFound.KEY
+        return null
     }
 
     private fun nothing(step: GuideStep): NotFound {
@@ -532,6 +557,7 @@ class ListFinder {
             packed > 0 -> NotFound.PACKED
             tooBig > 0 -> NotFound.TOO_BIG
             locked > 0 -> NotFound.SIGNED
+            writes > 0 -> NotFound.WRITES
             else -> NotFound.NO_LIST
         }
     }
@@ -543,7 +569,7 @@ class ListFinder {
         for ((key, value) in c.local) { if (key in c.paged.put || c.put[key]?.isNotEmpty() == true) continue; val name = local.entries.firstOrNull { it.value == value }?.key ?: "me.${local.size + 1}".also { local[it] = value }; put[key] = "{$name}" }
         put += c.put.filterValues { it.isNotEmpty() }
         put += c.paged.put
-        val problem = c.paged.problem ?: NotFound.IN_PAGE.takeIf { c.group.first.where != FoundIn.ANSWER }
+        val problem = problem(c)
         val fields = if (c.behind == null) c.picked.fields.mapValues { it.value.path } else mapOf(RowField.ID to c.behind.coded.id) + c.behind.coded.whole?.fields?.mapValues { it.value.path }.orEmpty()
         val map = ListMap(c.group.path, fields, c.paged.paging)
         val details = c.behind?.let { b ->
@@ -564,7 +590,11 @@ class ListFinder {
         )
     }
 
-    private fun shown(r: Row) = FoundRow(r.title, r.artists, r.lengthMs, r.count, r.id)
+    /** As [RecipeRunner] gives a text: without the signs nobody sees, which a screen or a terminal may take for its own. */
+    private fun shown(r: Row): FoundRow {
+        fun text(t: String) = PluginManifests.clean(t) { it == 0x200C || it == 0x200D }.trim().take(500)
+        return FoundRow(text(r.title), text(r.artists), r.lengthMs, r.count, text(r.id))
+    }
 
     private companion object {
         const val KEPT = 160
@@ -581,7 +611,6 @@ class ListFinder {
         val region = Regex("[A-Za-z]{2}[-_][A-Za-z]{2}")
         val wrappers = setOf("data", "items", "edges", "nodes", "results", "result", "collection", "contents", "content", "list", "rows", "entries", "entities", "response", "payload", "body")
         val people = setOf("user", "users", "userid", "user_id", "uid", "username", "user_name", "member", "memberid", "members", "account", "accountid", "account_id", "accounts", "customerid", "customer_id", "profile", "profileid", "owner", "ownerid", "owner_id", "login", "listener")
-        val sessions = setOf("token", "access_token", "accesstoken", "auth", "auth_token", "authtoken", "sid", "session", "sessionid", "session_id", "sessiontoken", "jwt", "csrf", "xsrf", "api_token", "user_token", "oauth_token")
         val browsers = setOf("accept", "accept-encoding", "accept-language", "cache-control", "connection", "content-length", "content-type", "cookie", "dnt", "host", "origin", "pragma", "priority", "referer", "te", "upgrade-insecure-requests", "user-agent", "if-none-match", "if-modified-since", "range", "x-requested-with", "traceparent", "tracestate", "baggage", "sentry-trace")
     }
 }

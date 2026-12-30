@@ -4,6 +4,7 @@ import com.xlollx.songport.data.Redact
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.plugins.AddedPlugins
 import com.xlollx.songport.providers.Providers
+import okhttp3.HttpUrl
 
 /**
  * The do-it-yourself services in a text that leaves: "do-it-yourself service 1", never the name the user gave it, its id or its site's
@@ -50,12 +51,20 @@ class DiyNames(services: List<Named>) {
         /** The ones of this device or person; the ids alone while the switch is off. */
         fun of(env: Env): DiyNames = DiyNames(runCatching { Providers.diy()?.names() }.getOrNull().orEmpty())
 
+        /**
+         * [line] as a log may keep it: written so from the start, not only when it leaves. Whoever keeps lines passes each through here first. While the switch is off,
+         * and where no service was ever made, it is the line itself.
+         */
+        fun logged(line: String): String = try {
+            Providers.diy()?.hiding()?.hide(line) ?: line
+        } catch (e: Exception) { "a line that could not be written (${e.javaClass.simpleName})" }
+
         private val ID = Regex("""(?<![\w.])custom\.([1-9]\d{0,3})(?![\w]|\.\w)""")
 
-        /** The part of a host that is the site's own: `musicablu.example` of `api.musicablu.example`, `x.co.uk` of `www.x.co.uk`. */
-        internal fun site(host: String): String {
-            val l = host.split('.')
-            return l.takeLast(if (l.size > 2 && l.last().length == 2 && l[l.size - 2].length <= 3) 3 else 2).joinToString(".")
-        }
+        /**
+         * The part of a host that is the site's own: `musicablu.example` of `api.musicablu.example`, `x.co.uk` of `www.x.co.uk`, and `one.github.io` whole, by the public
+         * list of suffixes. A name that is a suffix itself, or no name, is its own.
+         */
+        internal fun site(host: String): String = runCatching { HttpUrl.Builder().scheme("https").host(host).build().topPrivateDomain() }.getOrNull() ?: host
     }
 }

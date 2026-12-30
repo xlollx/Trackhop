@@ -28,8 +28,11 @@ class BenchCase(val name: String, val text: JsonElement) {
     val playlists = text["playlists"].arr.map { FoundRow(it["name"].str.orEmpty(), count = it["count"].int, id = it["id"].str.orEmpty()) }
     val tracks = text["tracks"].arr.map { FoundRow(it["title"].str.orEmpty(), it["artists"].arr.joinToString(", ") { a -> a.str.orEmpty() }, it["sec"].long?.let { s -> s * 1000 }, id = it["id"].str.orEmpty()) }
     val calls = text["calls"].arr.map { c ->
-        GuideStep.valueOf(c["step"].str!!) to Captured(c["method"].str!!, c["url"].str!!, c["headers"].arr.mapNotNull { it.str }.toSet(), c["body"].str, c["status"].int ?: 200, c["type"].str.orEmpty(), c["answer"].str, c["page"].str)
+        GuideStep.valueOf(c["step"].str!!) to Captured(c["method"].str!!, c["url"].str!!, c["headers"].arr.mapNotNull { it.str }.toSet(), c["body"].str, c["status"].int ?: 200, c["type"].str.orEmpty(), c["answer"].str, c["page"].str?.let { inSite(it, c["url"].str!!) })
     }
+
+    /** The cases written from a service's public API have a made-up player as their page: here it is that service's own, since a recipe is about one site. */
+    private fun inSite(page: String, asked: String) = page.replace("https://player.example/", "https://player.${DiyNames.site(asked.toHttpUrlOrNull()!!.host)}/")
 }
 
 enum class Outcome(val said: String) { FIRST("first"), SECOND("second"), WRONG_ACCEPTED("WRONG, ACCEPTED"), WRONG_ASKED("asked, neither right"), KNOWN("not found, says why"), MISSED("not found") }

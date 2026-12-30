@@ -31,10 +31,13 @@ object RecipeFormat {
         /** Another kind (a number written as a text), or out of its bounds. */
         VALUE("not a value allowed here"),
         ADDRESS("not an address of this site"),
-        HOST("not the name of a site on the internet"),
+        /** Or of another site than the page's: a recipe has one ([DiyNames.site]). */
+        HOST("not the name of a site on the internet, or another site's"),
         HEADER("a header no recipe may name"),
         PLACEHOLDER("a placeholder that does not exist or has nothing to put there"),
         PATH("not a path in an answer"),
+        /** Only what reads is ever sent ([Reads]). */
+        WRITES("a call that may change something"),
     }
 
     fun read(text: String): Recipe {
@@ -54,6 +57,9 @@ object RecipeFormat {
             Recipe.Site(s.text("start", 1..500), hosts.sorted(), s.flag("desktop", false)).also { s.end() }
         }
         checkAddress(site.start, site.hosts, "site.start")
+        // One site, the page's: what it answers goes into the next call, and the sign-in with it.
+        val own = DiyNames.site(site.start.toHttpUrlOrNull()!!.host)
+        site.hosts.forEachIndexed { i, h -> if (DiyNames.site(h) != own) refuse(Reason.HOST, "site.hosts[$i]") }
         val session = if (o.opt("session") == null) Recipe.Session() else o.part("session").let { s ->
             val headers = if (s.opt("headers") == null) emptyList() else s.texts("headers", 0..RecipeLimits.MAX_HEADERS)
             headers.forEachIndexed { i, h -> if (!isHeader(h)) refuse(Reason.HEADER, "session.headers[$i]") }
@@ -94,6 +100,9 @@ object RecipeFormat {
     fun isHost(host: String): Boolean = host.length <= 253 && PluginManifests.isPublicName(host) &&
         host.split('.').all { l -> l.length in 1..63 && l.all { it in 'a'..'z' || it in '0'..'9' || it == '-' } && !l.startsWith('-') && !l.endsWith('-') } &&
         HOME_ENDS.none { host == it || host.endsWith(".$it") }
+
+    /** Whether [url] can be the page a guide opens: an address of a site on the internet, and nothing else in it. */
+    fun isStart(url: String): Boolean = url.length <= 500 && url.toHttpUrlOrNull()?.host?.let { h -> isHost(h) && runCatching { checkAddress(url, listOf(h), "") }.isSuccess } == true
 
     /** Whether a recipe may ask for the value of the header [name]: never one that is the connection's own, or the cookies' (they have their own place). */
     fun isHeader(name: String): Boolean = HEADER.matches(name) && name !in OWN_HEADERS && OWN_STARTS.none { name.startsWith(it) }
@@ -170,11 +179,14 @@ object RecipeFormat {
         // A placeholder in the name of the site would let an answer choose where the next call goes.
         checkAddress(Placeholder.outlined(url) ?: refuse(Reason.PLACEHOLDER, "$at.url"), hosts, "$at.url")
         if ('#' in url) refuse(Reason.ADDRESS, "$at.url")
-        return CallTemplate(method, url, json, form)
+        return CallTemplate(method, url, json, form).also { if (!Reads.only(it)) refuse(Reason.WRITES, at) }
     }
 
     /** The list itself, not its rows. */
-    private fun list(o: Fields) = o.path("list", fromTop = true, many = true).also { if (it.steps.lastOrNull() == JsonPath.All) refuse(Reason.PATH, "${o.where}.list") }
+    private fun list(o: Fields) = o.path("list", fromTop = true, many = true).also {
+        if (it.steps.lastOrNull() == JsonPath.All) refuse(Reason.PATH, "${o.where}.list")
+        if (!Reads.only(it)) refuse(Reason.WRITES, "${o.where}.list")
+    }
 
     private fun fields(f: Fields, allowed: (RowField) -> Boolean): Map<RowField, JsonPath> = f.keys.associate { k ->
         val field = RowField.of(k)?.takeIf(allowed) ?: refuse(Reason.UNKNOWN_FIELD, f.where)

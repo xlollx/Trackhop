@@ -184,11 +184,11 @@ class DiyGuideTest {
         val songs = mapOf(RowField.ID to JsonPath.parse("id")!!, RowField.TITLE to JsonPath.parse("t")!!, RowField.ARTISTS to JsonPath.parse("a[*].n")!!)
         fun found(call: ReadCall, local: Map<String, String>) = FoundList(call, 1.0, emptyList(), 3, null, emptySet(), null, FoundIn.ANSWER, local, emptyList(), "a.example", call.map.fields, call.map.list, emptySet(), emptyList())
         val lists = found(ReadCall(a, ListMap(JsonPath.parse("$.l")!!, fields)), mapOf("me.1" to "u1", "me.2" to "sess"))
-        val tracks = found(ReadCall(CallTemplate(CallTemplate.Method.POST, "https://a.example/{playlist.id}?s={me.1}", kotlinx.serialization.json.JsonObject(mapOf("who" to kotlinx.serialization.json.JsonPrimitive("{me.2}")))), ListMap(JsonPath.parse("$.l")!!, songs)), mapOf("me.1" to "sess", "me.2" to "other"))
+        val tracks = found(ReadCall(CallTemplate(CallTemplate.Method.POST, "https://a.example/{playlist.id}?s={me.1}", kotlinx.serialization.json.JsonObject(mapOf("query" to kotlinx.serialization.json.JsonPrimitive("query Q { l }"), "who" to kotlinx.serialization.json.JsonPrimitive("{me.2}")))), ListMap(JsonPath.parse("$.l")!!, songs)), mapOf("me.1" to "sess", "me.2" to "other"))
         val r = DiyGuide.recipe("X", "https://a.example/me#access_token=1", lists, tracks, false)!!
         assertEquals(mapOf("me.1" to "u1", "me.2" to "sess", "me.3" to "other"), r.local)
         assertEquals("https://a.example/{playlist.id}?s={me.2}", r.tracks.request.url)
-        assertEquals("""{"who":"{me.3}"}""", r.tracks.request.json.toString())
+        assertEquals("""{"query":"query Q { l }","who":"{me.3}"}""", r.tracks.request.json.toString())
         assertEquals("a fragment with a token goes", "https://a.example/me", r.site.start)
         assertEquals("a place on the site stays", "https://a.example/#/library", DiyGuide.recipe("X", "https://a.example#/library", lists, tracks, false)!!.site.start)
     }
