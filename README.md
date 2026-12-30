@@ -6,7 +6,7 @@
 <h1 align="center">Trackhop</h1>
 
 <p align="center"><b>Keeps your playlists the same across your music services, by itself.</b><br>
-Playlist sync on your phone, on a schedule. No account, no server, no subscription, no trial, no limit on songs.</p>
+Playlist sync on your phone, on a schedule. No account, no server, no subscription, no trial, no card, no limit on songs.</p>
 
 <p align="center">
   <a href="https://github.com/xlollx/Trackhop/releases/latest"><img src="https://raw.githubusercontent.com/xlollx/Trackhop/badges/release.svg" alt="Latest release"></a>
@@ -197,6 +197,15 @@ The Desktop version from the Microsoft Store has the official connections only.
 
 The same table in every language of the site, with **what each version can do** on every service and the day it was last checked against the code: [trackhop.org/services](https://trackhop.org/services). Details, keys and limits of each service: [Supported services and their limits](#supported-services-and-their-limits).
 Not connectable: Pandora (its API is only for partner companies it approves; United States only): use files.
+
+**What you can count on:**
+
+- **Free, in full.** No trial, no card, no limit on songs.
+- **Songs that were not found are listed**, and a doubtful match is marked *To review*. Trackhop never puts a live
+  take or a remix in place of your song in silence ([one limit](https://trackhop.org/guide/getting-started)).
+- **A sync that stops half way goes on**, by itself or at its next run, and adds only what is missing.
+- **Large removals wait for your yes**, unless you told Trackhop that the source renews itself (a Discover Weekly).
+- **You can go back**: put back the songs a sync removed, or [the playlist as it was](https://trackhop.org/guide/undo-a-sync).
 
 **Why not an online transfer service?** Soundiiz, TuneMyMusic and FreeYourMusic are good at a one-off
 move. Trackhop is for keeping playlists in step over time, without handing your accounts to anyone:

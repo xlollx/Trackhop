@@ -37,6 +37,18 @@ and [SongShift](songshift-android#songshift-facts)). Check there for the current
 - **A free one-off move with an app**, on iPhone too: FreeYourMusic asks for no card to transfer.
 - **Not handing your music accounts to anyone**: Trackhop keeps the logins on your own device.
 
+## What you can count on with Trackhop {#promises}
+
+- **Free, in full**: no trial, no card, no limit on songs.
+- **Songs that were not found are listed**, and a doubtful match is marked *To review*. Trackhop never puts a
+  live take or a remix in place of your song in silence. One limit: when a service does not say that a track is
+  another version, Trackhop cannot know.
+- **A sync that stops half way goes on**, by itself or at its next run, and adds only what is missing.
+- **Large removals wait for your yes**, unless you told Trackhop that the source renews itself, as a Discover
+  Weekly does. [How it works](troubleshooting#a-sync-wants-to-remove-many-tracks).
+- **You can go back**: put back the songs a sync removed, or bring a playlist back to how it was.
+  [How to undo a sync](undo-a-sync).
+
 ## One by one
 
 - [A free, open-source Soundiiz alternative](soundiiz-alternative)

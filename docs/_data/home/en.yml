@@ -5,7 +5,7 @@ title: Trackhop
 description: Keep your playlists identical across Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer and your own music server. On your phone, no account, no server.
 h1: "Your playlists,<br>everywhere."
 lead: "Trackhop keeps your playlists the same on all your music services, by itself. Sync them on a schedule, or transfer them once."
-sub: "Free and open source. No account, no server, no subscription: everything runs on your phone."
+sub: "Free and open source, with no limit on songs. No account, no server, no subscription, no trial, no card: everything runs on your phone."
 tabs_label: Where to install Trackhop
 tab_phone: Android
 tab_computer: Desktop
@@ -58,9 +58,9 @@ what_intro: Pick a source and a target, choose how often. Trackhop finds every t
 card1_title: Any service to any service
 card1: "Playlists, liked songs, saved albums and followed artists. Or paste the link of any public playlist. New in 2.0: one playlist shared with friends who each use their own service. New in 2.1: several playlists shared with one invite."
 card2_title: On a schedule
-card2: "Hourly, every 6 hours, daily or weekly. Additions only, or mirror removals too, and keep the source's order. Two-way too, removals included."
+card2: "Hourly, every 6 hours, daily or weekly. Additions only, or mirror removals too, and keep the source's order. Two-way too, removals included. A sync that stops half way goes on, and adds only what is missing."
 card3_title: You have the last word
-card3: "A preview before every sync. Songs that were not found and doubtful matches go to a review: pick the right one once, Trackhop remembers it."
+card3: "A preview before every sync. Songs that were not found and doubtful matches go to a review, never swapped in silence: pick the right one once, Trackhop remembers it. Large removals wait for your yes, and you can take a playlist back to how it was."
 card4_title: Your accounts stay yours
 card4: You sign in on each service's own page. Access tokens are encrypted on the phone and never leave it.
 card5_title: Your own music server
