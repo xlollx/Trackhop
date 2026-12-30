@@ -134,7 +134,7 @@ class WebhookNewsTest {
     }
 
     @Test fun anAddressIsNoId() {
-        val r = report().copy(unmatchedTracks = listOf(song("https://feed.example.org/ep1?token=s3cret")))
+        val r = report().copy(unmatchedTracks = listOf(song("a").copy(id = "https://feed.example.org/ep1?token=s3cret")))
         ran(r)
         val e = next()
         assertEquals(1, e.getValue("tracks").jsonArray.size)

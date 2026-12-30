@@ -52,6 +52,8 @@ class HopbackMonthFlowTest : FlowTest() {
 
     private fun title(id: Int) = scrollTo(compose.onNode(hasText(s(id))))
 
+    private fun picked(service: String) = compose.onAllNodes(hasClickAction() and hasText(service) and isSelected()).fetchSemanticsNodes().isNotEmpty()
+
     @Test fun theSongsBecomeAPlaylistOnTheServiceChosen() {
         val w = aMonth()
         openHopback()
@@ -59,12 +61,14 @@ class HopbackMonthFlowTest : FlowTest() {
         title(R.string.hopback_vs_title)
         assertTrue(exists("(+134)", substring = true)); assertTrue(exists(s(R.string.hopback_vs_artist, "Someone Else")))
         snapshot("hopback-month-before")
-        title(R.string.hopback_songs_title)
+        // What stands under the row of services in view: scrolling to a tile moves only its own row, sideways.
+        title(R.string.hopback_to_lifetime)
         clickTile("Deezer")
+        waitFor("Deezer picked") { picked("Deezer") }
         // The service picked survives the activity made anew.
         remade()
         waitText(s(R.string.hopback_songs_title))
-        waitFor("Deezer still picked") { compose.onAllNodes(hasClickAction() and hasText("Deezer") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
+        waitFor("Deezer still picked") { picked("Deezer") }
         title(R.string.hopback_songs_title)
         snapshot("hopback-month-songs")
         val made = FakeWorld.playlists.getValue("deezer").size
