@@ -10,6 +10,7 @@ What the app does, and where each release condition is enforced and tested: `doc
 | `schema.sql` | The whole database: tables nobody can read, four functions for the app, five for the maintainer, limits, 30-day expiry. Applied whole, by hand, in one transaction |
 | `remove_old_kit.sql` | Takes away the functions and tables of the first kit (shared matches, November), which is no longer used. Run it first |
 | `attack_test.py` | A hostile client against `schema.sql` on a local PostgreSQL. CI runs it at every build (`.github/workflows/build.yml`) |
+| `live_test.py` | The real project from outside, by hand: which doors are closed, and one report's way from sending to deletion, with invented text it deletes itself |
 
 ## Setting it up, step by step
 

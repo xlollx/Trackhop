@@ -10,7 +10,7 @@ _Last updated / Ultimo aggiornamento: 2026-12-23_
 
 _This policy covers the app **Trackhop** (called Songport up to version 1.1), published on GitHub, F-Droid, Google Play and Huawei AppGallery: the same app, with no ads and no advertising SDK in any version._
 
-**Controller**: the independent developer of Trackhop (xlollx), xlollx@trackhop.org.
+**Controller**: Lorenzo Cannillo, the independent developer of Trackhop, xlollx@trackhop.org.
 
 **What the app does**: syncs playlists between music services you connect (Spotify, Apple Music, YouTube Music,
 TIDAL, Deezer) and local files. All processing happens **on your device**.
@@ -225,7 +225,7 @@ Questions: xlollx@trackhop.org.
 
 _Questa informativa riguarda l'app **Trackhop** (chiamata Songport fino alla versione 1.1), pubblicata su GitHub, F-Droid, Google Play e Huawei AppGallery: la stessa app, senza pubblicità né SDK pubblicitari in nessuna versione._
 
-**Titolare**: lo sviluppatore indipendente dell'app Trackhop (xlollx), xlollx@trackhop.org.
+**Titolare**: Lorenzo Cannillo, sviluppatore indipendente dell'app Trackhop, xlollx@trackhop.org.
 
 **Cosa fa l'app**: sincronizza playlist tra i servizi musicali che l'utente collega (Spotify, Apple Music,
 YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul dispositivo**.

@@ -53,14 +53,15 @@ class CommunityContractTest {
 
     // ------------------------------------------------------------------ the placeholders
 
+    private val noProject = CommunityServer.Target("https://PROJECT-REFERENCE.supabase.co", "sb_publishable_PLACEHOLDER", "https://status.example.org/status.json")
+
     @Test fun withThePlaceholdersNothingIsOfferedAndNothingCanBeSent() {
-        val none = CommunityServer.Target("https://PROJECT-REFERENCE.supabase.co", "sb_publishable_PLACEHOLDER", "https://status.example.org/status.json")
-        assertFalse(none.configured)
-        CommunityServer.force = none
+        assertFalse(noProject.configured)
+        CommunityServer.force = noProject
         assertFalse(Community.offered)
         assertFalse(community.active)
         assertEquals(Community.Sent.Unavailable, send())
-        assertEquals(CommunityNet.Reply.Unavailable, runBlocking { CommunityNet(none).call(CommunityNet.SUBMIT, JsonObject(emptyMap())) })
+        assertEquals(CommunityNet.Reply.Unavailable, runBlocking { CommunityNet(noProject).call(CommunityNet.SUBMIT, JsonObject(emptyMap())) })
         assertEquals(0, server.requestCount)
     }
 
@@ -308,7 +309,7 @@ class CommunityContractTest {
             val f = PluginInstaller(policy).find(input, none, catalog)
             assertSame(input, BuiltInPlugins.all.getValue(Community.ID), (f as PluginInstaller.Found.Web).candidate.manifest)
         }
-        CommunityServer.force = null
+        CommunityServer.force = noProject
         assertEquals(PluginInstaller.Reason.NOT_LISTED, (PluginInstaller(policy).find(Community.ID, none, catalog) as PluginInstaller.Found.Refused).reason)
     }
 

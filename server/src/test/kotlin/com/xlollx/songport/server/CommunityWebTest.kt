@@ -532,7 +532,8 @@ class CommunityWebTest {
 
     @Test fun withoutItsDatabaseItIsNotOffered() {
         db.close()
-        assertFalse("the build holds placeholders", Community.offered)
+        point(CommunityServer.Target("https://PROJECT-REFERENCE.supabase.co", "sb_publishable_PLACEHOLDER", ""))
+        assertFalse("an address that is none", Community.offered)
         assertFalse(get("/settings/plugins").body().contains("Trackhop Community"))
         for (p in listOf(page, "$page/what", "$page/sent", "$page/remove")) assertEquals(p, 404, get(p).statusCode())
         assertEquals(404, api("GET", "community").first)
