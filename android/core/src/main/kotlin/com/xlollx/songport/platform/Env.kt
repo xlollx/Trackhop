@@ -66,6 +66,9 @@ interface Env {
     /** The Clone Hero / YARG songs folder of the settings, read only; null when none is chosen or it cannot be read. */
     fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? = null
 
+    /** The File playlists' watched folder ([com.xlollx.songport.data.Settings.watchedFolder]), read only; null when none is chosen or it cannot be read. */
+    fun watchedSource(): com.xlollx.songport.sync.FolderWatch.Source? = null
+
     /** The engine runs on the user's server (Docker, Desktop), not on the phone: "no internet" is the server's. */
     val onServer: Boolean get() = false
 
@@ -103,5 +106,7 @@ interface KeyValues {
     operator fun get(key: String): String?
     operator fun set(key: String, value: String)
     val size: Int
+    /** The keys there are now, for the stores a backup takes whole; empty where they cannot be listed. */
+    val keys: Set<String> get() = emptySet()
     fun clear()
 }

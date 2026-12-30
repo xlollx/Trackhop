@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -81,7 +82,7 @@ fun PrefSection(
                     Box(Modifier.size(width = 4.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(color))
                     Spacer(Modifier.width(8.dp))
                 }
-                Text(title.orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headingColor, modifier = Modifier.semantics { heading() })
+                WholeWords(title.orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headingColor, modifier = Modifier.semantics { heading() })
             }
         }
         if (title == null) Unit
@@ -214,18 +215,21 @@ fun PrefRow(
             PrefIcon(icon, danger, enabled)
             Spacer(Modifier.width(16.dp))
         }
+        // Beside a title in large text a badge would leave it a letter's room: it goes under it.
+        val badgeUnder = badge != null && LocalDensity.current.fontScale > 1.5f
         Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.6f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (titleContent != null) titleContent()
-                else Text(
+                else WholeWords(
                     title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (badge != null) { Spacer(Modifier.width(8.dp)); badge() }
+                if (badge != null && !badgeUnder) { Spacer(Modifier.width(8.dp)); badge() }
             }
-            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (badgeUnder) badge?.invoke()
+            if (!summary.isNullOrBlank()) WholeWords(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
@@ -263,8 +267,8 @@ fun PrefSwitch(
             Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.6f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            WholeWords(title, style = MaterialTheme.typography.bodyLarge)
+            if (!summary.isNullOrBlank()) WholeWords(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (help != null && LocalHelpButtons.current) help() else Spacer(Modifier.width(12.dp))
         // The row owns the toggle; the switch only shows the state.

@@ -96,7 +96,7 @@ class DialogsHoldFlowTest : FlowTest() {
         assertEquals("", wrong.joinToString("\n"))
     }
 
-    @Test fun withTheLargestText() { largeText(); each("large", all) { buttons(it) } }
+    @Test fun withTheLargestText() { largeText(); each("large", all) { buttons(it); wrong += brokenWords(it) } }
     @Test fun onThePhonesSide() = each("side", all, turned = true) { buttons(it) }
     @Test fun inAWideWindow() {
         shell("wm size 1600x2560"); shell("wm density 320")

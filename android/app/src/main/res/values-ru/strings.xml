@@ -1044,15 +1044,37 @@
     <string name="unplayable_undecide">Отменить выбор</string>
     <string name="unplayable_decided_replace">Будет заменён на %1$s</string>
     <string name="unplayable_decided_remove">Будет удалён</string>
-    <string name="unplayable_apply">Применить изменения: %1$d</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">Применить изменения: %1$d</item>
+        <item quantity="few">Применить изменения: %1$d</item>
+        <item quantity="many">Применить изменения: %1$d</item>
+        <item quantity="other">Применить изменения: %1$d</item>
+    </plurals>
     <string name="unplayable_applying">Применяю %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Применить изменения?</string>
-    <string name="unplayable_confirm_body">%1$d треков получат играющую версию, %2$d записей будут удалены. Оригиналы остаются в журнале Trackhop, так что это можно отменить.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d трек получит играющую версию.</item>
+        <item quantity="few">%1$d трека получат играющую версию.</item>
+        <item quantity="many">%1$d треков получат играющую версию.</item>
+        <item quantity="other">%1$d трека получат играющую версию.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d запись будет удалена.</item>
+        <item quantity="few">%1$d записи будут удалены.</item>
+        <item quantity="many">%1$d записей будут удалены.</item>
+        <item quantity="other">%1$d записи будут удалены.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Оригиналы остаются в журнале Trackhop, так что это можно отменить.</string>
     <string name="unplayable_no_removal">%1$s не позволяет приложениям удалять треки: играющая версия добавляется, а недоступная запись остаётся.</string>
     <string name="unplayable_done">Заменено %1$d, удалено %2$d</string>
     <string name="unplayable_undo">Отменить</string>
     <string name="unplayable_undo_last">Отменить последнее исправление (%1$d)</string>
-    <string name="unplayable_undone">Возвращено записей: %1$d</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">Возвращено записей: %1$d</item>
+        <item quantity="few">Возвращено записей: %1$d</item>
+        <item quantity="many">Возвращено записей: %1$d</item>
+        <item quantity="other">Возвращено записей: %1$d</item>
+    </plurals>
     <string name="unplayable_reason_market">Нет в вашей стране или регионе</string>
     <string name="unplayable_reason_product">Нет в вашем тарифе</string>
     <string name="unplayable_reason_explicit">Фильтр ненормативной лексики</string>
@@ -5415,7 +5437,12 @@
     <string name="community_never_arrived">Он не дошёл: в нашей базе данных ничего от него нет. Можно отправить его ещё раз.</string>
     <string name="community_not_looked">Сейчас не удалось его поискать. Попробуйте позже.</string>
     <string name="community_not_kept">Ничего не отправлено: ключ, которым можно удалить отчёт, не удалось сохранить на этом устройстве. Память заполнена?</string>
-    <string name="note_own_files_kept">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</item>
+        <item quantity="few">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</item>
+        <item quantity="many">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</item>
+        <item quantity="other">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</item>
+    </plurals>
     <string name="songs_text_title">Песни из текста</string>
     <string name="songs_text_row">Песни, названные в обсуждении, чате или статье, как плейлист</string>
     <string name="songs_text_intro">Вставьте текст обсуждения, чата или статьи. Trackhop найдёт названные в нём песни: ссылки на музыку и имена вида «Исполнитель - Название».</string>
@@ -5511,7 +5538,12 @@
     <string name="rules_missing_explicit">не указано, Explicit ли: %1$d</string>
     <string name="rules_note_unjudged">Правила: исключено %1$d, потому что сервис сообщает слишком мало (%2$s): %3$s</string>
     <string name="rules_note_unjudged_kept">Правила: %1$d оставлено без уверенности, потому что сервис сообщает слишком мало (%2$s): %3$s</string>
-    <string name="rules_note_kept">Правила: %1$d остаются на %2$s, потому что нельзя сказать, должны ли они там быть.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Правила: %1$d остаётся на %2$s, потому что проверить соответствие не удалось.</item>
+        <item quantity="few">Правила: %1$d остаются на %2$s, потому что нельзя сказать, должны ли они там быть.</item>
+        <item quantity="many">Правила: %1$d остаются на %2$s, потому что нельзя сказать, должны ли они там быть.</item>
+        <item quantity="other">Правила: %1$d остаются на %2$s, потому что нельзя сказать, должны ли они там быть.</item>
+    </plurals>
     <string name="rules_error_name">Дайте ему название.</string>
     <string name="rules_error_no_list">Выберите хотя бы один список, откуда брать треки.</string>
     <string name="rules_error_too_many">Слишком много списков: не больше 20.</string>
@@ -5868,7 +5900,12 @@
     <string name="finder_line">В каких ваших плейлистах он есть, во всех сервисах</string>
     <string name="finder_hint">Название, исполнитель</string>
     <string name="finder_share_tip">Можно также отправить трек в Trackhop из любого приложения.</string>
-    <string name="finder_in">в %1$d из %2$d плейлистов</string>
+    <plurals name="finder_in">
+        <item quantity="one">в %1$d из %2$d плейлиста</item>
+        <item quantity="few">в %1$d из %2$d плейлистов</item>
+        <item quantity="many">в %1$d из %2$d плейлистов</item>
+        <item quantity="other">в %1$d из %2$d плейлистов</item>
+    </plurals>
     <string name="finder_position">трек %1$d</string>
     <string name="finder_read_today">прочитан сегодня</string>
     <string name="finder_read_yesterday">прочитан вчера</string>
@@ -6090,6 +6127,16 @@
     <string name="whats_new_26_more_file">Плейлист из файла можно обновить более новым файлом, и он остаётся в своих синхронизациях.</string>
     <string name="whats_new_26_more_off">Выключенная синхронизация ни о чём не просит.</string>
     <string name="note_source_in_part">%1$s в этот раз передал треков: %2$d из %3$d. Из-за остальных ничего не удалено: их поиск повторится при следующей синхронизации.</string>
+    <string name="rules_file_open">Открыть правила из файла</string>
+    <string name="rules_file_save">Сохранить правила в файл</string>
+    <string name="rules_file_note">Для другого телефона или сервера или для друга: правила и названия списков, но никогда не аккаунт и не вход.</string>
+    <string name="rules_file_opened">Открыто из файла: ничего не сохранится, пока вы не нажмёте «Сохранить».</string>
+    <string name="rules_to_choose">Нужно выбрать</string>
+    <string name="rules_error_choose">Некоторых списков здесь нет: для каждого «Нужно выбрать» укажите один из своих или уберите его.</string>
+    <string name="rules_file_not">Это не файл плейлиста по правилам.</string>
+    <string name="rules_file_big">Этот файл слишком велик для плейлиста по правилам.</string>
+    <string name="rules_file_newer">Этот файл создан более новым Trackhop. Обновите этот и откройте файл снова.</string>
+    <string name="rules_file_wrong">Ничего не открыто: в этом файле у «%1$s» значение, которое нельзя использовать.</string>
     <plurals name="wanted_hero">
         <item quantity="one">трек нужно достать · есть: %1$d</item>
         <item quantity="few">трека нужно достать · есть: %1$d</item>
@@ -6145,6 +6192,25 @@
     <string name="link_twins_make_by_link">Открыть в %1$s тем, у кого есть ссылка</string>
     <string name="link_twins_opened_public">Теперь плейлист в %1$s публичный.</string>
     <string name="link_twins_opened_by_link">Теперь плейлист в %1$s может открыть тот, у кого есть ссылка.</string>
+    <string name="fwatch_title">Отслеживаемая папка</string>
+    <string name="fwatch_desc">Файлы плейлистов из этой папки становятся файловыми плейлистами, и когда файл меняется, его плейлист меняется сам. Файл, из-за которого ушло бы много треков или который похож на другой плейлист, ничего не меняет и ждёт твоего ответа. Папка только читается, без вложенных папок.</string>
+    <string name="fwatch_lost">Не удаётся прочитать отслеживаемую папку: её нет или Trackhop потерял доступ. Твои плейлисты остаются как есть.</string>
+    <string name="fwatch_taken">%1$s: плейлист с названием «%2$s» уже есть. Выбери, обновить ли его.</string>
+    <string name="fwatch_another">В %1$s нет ни одного трека из «%2$s»: плейлист остаётся как есть, пока ты не решишь.</string>
+    <string name="fwatch_fewer">Из-за %1$s из «%2$s» ушло бы много треков: плейлист остаётся как есть, пока ты не решишь.</string>
+    <string name="fwatch_changed">%1$s изменился, и «%2$s» здесь тоже: плейлист остаётся как есть, пока ты не решишь.</string>
+    <string name="fwatch_none">%1$s: плейлист не найден.</string>
+    <string name="fwatch_several">В %1$s несколько плейлистов: импортируй его вручную, чтобы выбрать.</string>
+    <string name="fwatch_big">%1$s слишком большой, чтобы за ним следить: импортируй его вручную.</string>
+    <string name="fwatch_gone">%1$s больше нет в папке: «%2$s» остаётся как есть и больше не обновляется.</string>
+    <string name="fwatch_deleted">%1$s: плейлист «%2$s» удалён тобой, поэтому этот файл больше ни на что не влияет.</string>
+    <string name="fwatch_own">Trackhop записывает в эту папку свои файлы: выбери другую.</string>
+    <string name="fwatch_following">Отслеживаемых файлов: %1$d</string>
+    <string name="fwatch_waiting">Только что изменились, будут прочитаны, когда запись закончится: %1$d</string>
+    <string name="fwatch_more">В папке слишком много файлов, пропущено: %1$d</string>
+    <string name="fwatch_looked">Добавлено: %1$d · Обновлено: %2$d · Посмотреть: %3$d</string>
+    <string name="fwatch_phone">Проверяется перед каждой запланированной синхронизацией и когда ты открываешь эту страницу.</string>
+    <string name="whats_new_26_more_watch">Можно отслеживать папку с файлами плейлистов: когда файл меняется, его файловый плейлист обновляется сам.</string>
     <string name="note_parts_gone">\"%1$s\" на %3$s — это несколько треков, и там больше нет: %2$s. Песня ждёт в проверке, ничего не удалено.</string>
     <string name="note_parts_taken_off">Вы убрали \"%1$s\" с %2$s: \"%3$s\" остаётся на месте, а этот трек не возвращается.</string>
     <string name="note_parts_counted">Песни, которые на %1$s состоят из нескольких треков: %2$d, всего треков: %3$d.</string>

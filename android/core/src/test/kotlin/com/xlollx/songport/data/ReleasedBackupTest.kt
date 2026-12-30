@@ -128,8 +128,13 @@ class ReleasedBackupTest {
         "sync.ReviewDecision.tracks", "data.PairState.more", "data.PairState.partsTold", "model.MatchReview.parts",
         // The proposals of that kind, and in the file those answered "Not this" (2.6.0): 2.4.6 makes none.
         "data.StoreData.partsOffers", "data.ConfigBackup.Snapshot.partsOffers",
+        // The versions put in the place of songs that do not play (2.6.0), left out of the file when there are none: 2.4.6 and 2.5.0 may propose one again, as they did.
+        "data.ConfigBackup.Snapshot.putIn",
         // The do-it-yourself services' recipes (2.6.0, off): written only where there are some. 2.4.6 leaves them out, and their syncs find no such service, as those of a web plugin do.
         "data.ConfigBackup.Snapshot.diy",
+        // The folder of playlist files that is watched (2.6.0): a device's own, blank in the file, which only says there was one ("watched" in
+        // folders: a word 2.4.6 and 2.5.0 pass over). They watch none, and its playlists stay File playlists like the others.
+        "data.Settings.watchedFolder",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",

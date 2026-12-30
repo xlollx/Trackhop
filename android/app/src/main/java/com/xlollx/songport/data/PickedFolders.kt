@@ -10,8 +10,8 @@ import com.xlollx.songport.platform.env
  * it back. A folder changed for another, or taken away, is given back as soon as nothing in Trackhop uses it.
  */
 object PickedFolders {
-    /** The folders something in [d] still writes to or reads: the backups', the lists', the games', Kodi's, the groups'. */
-    internal fun inUse(d: StoreData): Set<String> = d.settings.run { listOf(backupFolder, wantedFolder, gamesFolder, cloneHeroFolder, kodiFolder) }
+    /** The folders something in [d] still writes to or reads: the backups', the lists', the games', Kodi's, the watched one, the groups'. */
+    internal fun inUse(d: StoreData): Set<String> = d.settings.run { listOf(backupFolder, wantedFolder, gamesFolder, cloneHeroFolder, kodiFolder, watchedFolder) }
         .plus(d.groups.map { it.folder }).filter { it.startsWith("content://") }.toSet()
 
     /** Runs [change], which saves another folder or none, and gives back those it leaves unused. */

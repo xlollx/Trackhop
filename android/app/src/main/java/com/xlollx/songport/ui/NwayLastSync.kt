@@ -462,7 +462,7 @@ internal fun NwayLastSheet(
                     ServiceLogo(Providers.byId(m.playlist.provider), 40.dp, ring = accountRing(m.playlist.provider))
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.nway_last_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                        WholeWords(stringResource(R.string.nway_last_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                         Text(
                             listOf(nwayService(m.playlist.provider), playlistDisplayName(m.playlist.playlistId, m.playlist.playlistName, Providers.byId(m.playlist.provider)?.serviceId)).filter { it.isNotBlank() }.joinToString(" · "),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
