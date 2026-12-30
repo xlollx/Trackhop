@@ -11,7 +11,7 @@ enum class GuideStep {
 
 /**
  * One call the site's own page made while the user was using it, with its answer: what the search of the lists
- * ([ListFinder]) reads. The same for Android's WebView, the browser inside Desktop and Docker, and a HAR file.
+ * ([ListFinder]) reads. The same for Android's WebView and the browser inside Desktop and Docker.
  * It stays in memory and goes as soon as it was read: an answer is the user's own music, and an address may carry a token.
  *
  * What to pass on: every `fetch` and `XMLHttpRequest`, in the order the requests left (not the order the answers came), and the

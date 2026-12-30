@@ -113,7 +113,7 @@ class DiyServicesTest {
 
     @Test fun aBackupBringsTheNameAndThePageAlone() {
         val from = Device()
-        from.here { add(); sync("j", "custom.1"); env.tokens.set("custom.1", RecipeSession(mapOf("api.musicablu.example" to "sid=s3cr3t")).toTokens()) }
+        from.here { add(); sync("j", "custom.1"); env.tokens.set("custom.1", Tokens("", extra = mapOf("cookie api.musicablu.example" to "sid=s3cr3t"))) }
         val text = from.export()
         assertEquals(listOf(SavedDiy(1, "Musica Blu", "https://www.musicablu.example/library")), ConfigBackup.read(text).diy)
         for (w in listOf("s3cr3t", "u-4711", "api.musicablu", "graphql", "x-csrf-token", "9f2c")) assertFalse(w, w in text)

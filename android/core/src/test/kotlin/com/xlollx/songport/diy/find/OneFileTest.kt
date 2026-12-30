@@ -6,8 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A HAR file does not say where the playlists end and the one playlist begins: every call of the bench's cases is given to both steps, in the
- * order they left, as the server does. What is accepted without asking is right then too.
+ * Who opens a playlist at once does not say where the playlists end and the one playlist begins: every call of the bench's cases is given to both steps, in the
+ * order they left. What is accepted without asking is right then too.
  */
 class OneFileTest {
     private fun both(c: BenchCase) = ListFinder().apply { c.calls.forEach { (_, call) -> GuideStep.entries.forEach { add(it, call) } } }
