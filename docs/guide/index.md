@@ -40,6 +40,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Playlists by rules](playlists-by-rules): lists put together or taken away from each other, by artist, year, genre and date added.
 - [Playlist time machine](playlist-time-machine): how a playlist was at earlier dates, and the way back.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
+- [AI-made songs](ai-made-songs): how many of your songs are by artists on a public list of AI-made music, and what you can do with them.
 - [Songs swapped or gone](swapped-songs): Trackhop tells you when a service puts another version in the place of your song, and can put yours back.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.
 - [Trackhop on a server (Docker)](docker). Scheduled syncs on a home server or a NAS, with a web page.

@@ -73,6 +73,9 @@ object AiArtists {
         private set
     @Volatile private var cacheLoaded = false
 
+    /** Another list in use from now on: for the tests and their pictures, whose artists are invented. */
+    fun use(list: Listing) { cacheLoaded = true; current = list }
+
     /** The key a "Not AI" exception is kept under for [name]. */
     fun key(name: String): String = Blocklist.artistKey(name)
 

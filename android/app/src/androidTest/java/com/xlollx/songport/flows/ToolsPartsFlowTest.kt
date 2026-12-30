@@ -53,7 +53,7 @@ class ToolsPartsFlowTest : FlowTest() {
     fun theChosenServicesToolsComeFirstUnderItsName() {
         tools()
         val all = s(R.string.saved_matches_all_services)
-        val onIt = listOf(R.string.tools_manage_title, R.string.tools_scan_title, R.string.tools_export_title, R.string.tools_make_title, R.string.tools_dedupe_title, R.string.twins_title, R.string.tools_unplayable_title).map { s(it) }
+        val onIt = listOf(R.string.tools_manage_title, R.string.tools_scan_title, R.string.tools_export_title, R.string.tools_make_title, R.string.tools_dedupe_title, R.string.twins_title, R.string.tools_unplayable_title, R.string.ai_songs_title).map { s(it) }
         // The two parts are headings for TalkBack, the service's named as its account is.
         assertEquals(1, compose.onAllNodes(heading and hasText("Spotify"), useUnmergedTree = true).fetchSemanticsNodes().size)
         assertEquals(1, compose.onAllNodes(heading and hasText(all), useUnmergedTree = true).fetchSemanticsNodes().size)

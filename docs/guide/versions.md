@@ -52,6 +52,7 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 - **Songs a service swapped or took out**: the two versions side by side, and *Put mine back*, if the service still has yours. A swap that keeps the title, the length and the code cannot be seen ([guide](swapped-songs)).
 - **Playlists that make themselves**: several in one, your likes of the last 90 days, without some artists or without explicit songs ([guide](playlists-that-make-themselves)). You can write the rules yourself too ([guide](playlists-by-rules)), and a merge can be kept up to date ([guide](merge-playlists-remove-duplicates#merge-playlists-every-week-by-itself)).
 - **Where is this song?** In which of your playlists it is, on every service, and where it is missing ([guide](where-is-this-song)).
+- **AI-made songs**: how many of your songs are by artists on a public list of AI-made music, and which ([guide](ai-made-songs)).
 - **Keep an eye on a playlist**: once a day, what came and what went ([guide](watch-a-playlist)).
 - **Playlist time machine**: how a playlist was at earlier dates, and the way back ([guide](playlist-time-machine)).
 - **A chat becomes a playlist**: the songs of an exported Telegram or WhatsApp chat ([guide](chat-to-playlist)). Your own Telegram chat can fill a playlist too, with a bot of your own ([guide](notification-channels#music-in-your-telegram-chat)).

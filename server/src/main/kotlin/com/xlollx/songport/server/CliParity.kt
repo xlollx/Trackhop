@@ -167,7 +167,7 @@ internal class CliParity(private val c: CliCommands) {
                     "Read only; one that was stopped goes on where it was (--again: from the start). show: what the last one found.\n" +
                     "remove: the songs with those numbers leave their playlists (all: every one counted); with --to or --new they are moved to another\n" +
                     "one. Without --yes it only says what it would do. undo: the last removal or move. not-ai: an artist the list is wrong about, for good.\n" +
-                    "To keep syncs from adding an artist: the blocklist, on the web page (Settings).",
+                    "To keep syncs from adding an artist: trackhop blocklist add.",
                 listOf("show", "stop", "remove", "undo", "not-ai")),
             Cli.Cmd("twins", "Services and playlists", listOf("twins <service>", "twins <service> keep <group> <copy> [--no-add]"),
                 "the copies of one playlist on a service; keep one, delete the others",
