@@ -20,9 +20,11 @@ data class UnplayableEntry(val track: Track, val index: Int, val reason: String 
  * place the entry had ([index], -1 in a fix kept by a version before 2.5). [stays]: the entry is in the
  * playlist all the same (the service took the new version and did not let this one go): an undo only takes
  * the new version out. [noted]: the playlists' news had the song taken out, and an undo gives it back to them.
+ * [cameBack]: the entry had left the playlist before, and [added] only came in ([com.xlollx.songport.sync.PlaysAgain]):
+ * an undo takes it out, and there is nothing to put back.
  */
 @Serializable
-data class UnplayableSwap(val removed: Track, val added: Track? = null, val index: Int = -1, val stays: Boolean = false, val noted: Boolean = false)
+data class UnplayableSwap(val removed: Track, val added: Track? = null, val index: Int = -1, val stays: Boolean = false, val noted: Boolean = false, val cameBack: Boolean = false)
 
 /** What the tool changed in one playlist, kept so it can be undone. */
 @Serializable

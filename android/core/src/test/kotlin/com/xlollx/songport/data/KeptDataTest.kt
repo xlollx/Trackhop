@@ -159,6 +159,7 @@ class KeptDataTest {
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
         "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
+        "playsAgain" to FILE,
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
         "backupFolder" to DEVICE, "backupKeepDays" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
@@ -377,6 +378,7 @@ class KeptDataTest {
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
         "playlist-notices.json" to DEVICE, // what this device found in the playlists, and what it told
+        "plays-again.json" to JOINED, // the songs that did not play, kept or taken out: looked for again there too
         "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
         "browser" to DEVICE, "browser.key" to DEVICE, // the profiles the web connectors sign in with; what the browser container knows this server by
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,

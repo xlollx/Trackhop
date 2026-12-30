@@ -213,12 +213,25 @@ object LibraryTools {
     /** Whether [entry] is a version this tool put in itself, that does not play either. */
     fun putInByTrackhop(ctx: Env, provider: MusicProvider, entry: UnplayableEntry): Boolean = PutIn.has(ctx, provider.id, entry.track.id)
 
-    /** "Keep it, don't ask again": [entry] stays as it is and is not offered again. */
-    fun leaveUnplayable(ctx: Env, provider: MusicProvider, playlistId: String, entry: UnplayableEntry) = SongSwaps.acceptGone(ctx, provider.id, playlistId, entry.track.id)
+    /**
+     * "Keep it, don't ask again": [entry] stays as it is and is not offered again, unless it plays again one day
+     * ([PlaysAgain]). [name]: the playlist's; [offered]: the version that was offered for it, and declined.
+     */
+    fun leaveUnplayable(ctx: Env, provider: MusicProvider, playlistId: String, entry: UnplayableEntry, name: String = "", offered: Track? = null) {
+        PlaysAgain.remember(ctx, provider.id, playlistId, name, listOf(named(ctx, provider, playlistId, entry) to entry.index), removed = false, known = mapOf(entry.track.id to listOfNotNull(offered?.id, entry.relinked?.id)))
+        SongSwaps.quietGone(ctx, provider.id, playlistId, entry.track.id)
+    }
+
+    /** The song of [entry], named as an earlier reading named it where the service has no name left for it; without a name, blank. */
+    private fun named(ctx: Env, provider: MusicProvider, playlistId: String, entry: UnplayableEntry): Track =
+        if (entry.named) entry.track else runCatching { PlaylistHistory.songs(ctx, provider.id, playlistId, setOf(entry.track.id))[entry.track.id] }.getOrNull() ?: entry.track.copy(title = "", artists = emptyList())
 
     /** The entries the person had said are fine ([UnplayableScan.fine]), offered again. */
     fun askAgain(ctx: Env, provider: MusicProvider, fine: List<Unplayables>) =
-        fine.forEach { u -> u.entries.forEach { SongSwaps.askAgain(ctx, provider.id, u.playlist.id, it.track.id) } }
+        fine.forEach { u ->
+            u.entries.forEach { SongSwaps.askAgain(ctx, provider.id, u.playlist.id, it.track.id) }
+            PlaysAgain.forget(ctx, provider.id, u.playlist.id, u.entries.map { it.track.id })
+        }
 
     // One job of this tool at a time on a playlist: a scan, a fix and an undo that cross read and write a playlist half done.
     private val toolLocks = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
@@ -228,7 +241,7 @@ object LibraryTools {
      * [block], which writes to [playlistId], once nothing else of Trackhop does: neither this tool nor a sync, here or
      * on the devices that agree through the server.
      */
-    private suspend fun <T> writing(ctx: Env, provider: MusicProvider, playlistId: String, onProgress: (Progress) -> Unit, block: suspend () -> T): T {
+    internal suspend fun <T> writing(ctx: Env, provider: MusicProvider, playlistId: String, onProgress: (Progress) -> Unit, block: suspend () -> T): T {
         val lock = toolLock(ctx, provider, playlistId)
         val keys = listOfNotNull(TargetLocks.key(com.xlollx.songport.model.PlaylistRef(provider.id, playlistId)))
         if (lock.isLocked || TargetLocks.busyHere(keys)) onProgress(Progress(Progress.Step.HELD))
@@ -316,29 +329,38 @@ object LibraryTools {
      * Stopped part way (a limit, no network, the page closed), it finishes what went in, keeps it for the
      * undo and says what is left ([UnplayableResult]): never a new version in twice, never one without its
      * undo. With nothing done at all it fails with the service's answer.
+     *
+     * The songs of [removeOnly] are remembered, to say it should they play again ([PlaysAgain]); [offered]: the version
+     * that was offered for each (by the entry's song id), and declined.
      */
     suspend fun applyUnplayable(
         ctx: Env, provider: MusicProvider, playlist: Playlist,
         replace: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>, remove: Boolean = true,
-        onProgress: (Progress) -> Unit = {},
+        offered: Map<String, String> = emptyMap(), onProgress: (Progress) -> Unit = {},
     ): UnplayableResult {
         if (replace.isEmpty() && removeOnly.isEmpty()) return UnplayableResult(0, 0, null)
-        return writing(ctx, provider, playlist.id, onProgress) { applyHeld(ctx, provider, playlist, replace, removeOnly, remove, putIn = true, onProgress) }
+        val r = writing(ctx, provider, playlist.id, onProgress) { applyHeld(ctx, provider, playlist, replace, removeOnly, remove, putIn = true, offered = offered, onProgress = onProgress) }
+        val out = r.fix?.swaps.orEmpty().filter { it.added == null }.map { it.removed.id }
+        if (out.isNotEmpty()) PlaysAgain.firstWord(ctx, provider, playlist.id, out)
+        return r
     }
 
-    /** [applyUnplayable] for whoever holds the playlist already. [putIn]: the new versions stand in for songs that do not play, and are remembered as such. */
+    /**
+     * [applyUnplayable] for whoever holds the playlist already. [putIn]: the new versions stand in for songs that do not
+     * play, and are remembered as such. [back]: songs that had left the playlist and only come in, each at its entry's place.
+     */
     internal suspend fun applyHeld(
         ctx: Env, provider: MusicProvider, playlist: Playlist,
         replace: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>, remove: Boolean, putIn: Boolean,
-        onProgress: (Progress) -> Unit = {},
+        back: List<Pair<UnplayableEntry, Track>> = emptyList(), offered: Map<String, String> = emptyMap(), onProgress: (Progress) -> Unit = {},
     ): UnplayableResult {
-        val total = replace.size + removeOnly.size
+        val total = replace.size + back.size + removeOnly.size
         val applied = ArrayList<Pair<UnplayableEntry, Track>>()
         val refused = ArrayList<UnplayableEntry>()
         var why: Exception? = null
         var stopped = false
         // Adds first, in playlist order, so a failure never leaves the playlist shorter than before.
-        val adds = replace.sortedBy { it.first.index }
+        val adds = replace.sortedBy { it.first.index } + back.sortedBy { it.first.index }
         for ((i, pair) in adds.withIndex()) {
             onProgress(Progress(Progress.Step.ADDING, i, total))
             try {
@@ -360,7 +382,7 @@ object LibraryTools {
         val left = if (stopped) adds.map { it.first }.drop(applied.size + refused.size) + removeOnly else emptyList()
         // Whatever happens from here, the page closed too, ends with what was done written down.
         val result = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-            finishUnplayable(ctx, provider, playlist, applied, removing, remove && provider.canRemoveTracks, onProgress).let { r ->
+            finishUnplayable(ctx, provider, playlist, applied, removing, back.mapTo(HashSet()) { it.first }, offered, remove && provider.canRemoveTracks, onProgress).let { r ->
                 r.copy(left = left, refused = refused, why = (why ?: r.why)?.let(::inWords), stopped = stopped || r.stopped)
             }
         }
@@ -379,14 +401,16 @@ object LibraryTools {
     /** The second half of [applyUnplayable]: the dead entries out, the new versions ([applied], in already) in their places, all of it kept for the undo. */
     private suspend fun finishUnplayable(
         ctx: Env, provider: MusicProvider, playlist: Playlist,
-        applied: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>, remove: Boolean, onProgress: (Progress) -> Unit,
+        applied: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>,
+        back: Set<UnplayableEntry>, offered: Map<String, String>, remove: Boolean, onProgress: (Progress) -> Unit,
     ): UnplayableResult {
-        val dead = applied.map { it.first } + removeOnly
+        val (came, swapped) = applied.partition { it.first in back }
+        val dead = swapped.map { it.first } + removeOnly
         var why: Exception? = null
         var stopped = false
         // The ids still in the playlist after the removal.
         var stay = emptySet<String>()
-        if (remove) {
+        if (remove && dead.isNotEmpty()) {
             onProgress(Progress(Progress.Step.REMOVING, applied.size, dead.size))
             try {
                 stay = provider.removeTracksReportingKept(ctx, playlist.id, dead.map { it.track })
@@ -408,7 +432,7 @@ object LibraryTools {
             // Where one entry is taken out at a time, another copy of the song may rightly still be there.
             val out = if (remove && !provider.removesSingleEntry) dead.map { it.track.id } - stay else emptyList()
             val placed = inPlace(ctx, provider, playlist.id, playlist.name, applied.map { it.second.id }, out, onProgress = onProgress) { now ->
-                Unplayable.orderAfter(now, applied, gone, applied.map { it.first }.filter { it.track.id in stay })
+                Unplayable.orderAfter(now, swapped, gone, swapped.map { it.first }.filter { it.track.id in stay }).let { l -> if (came.isEmpty()) l else Unplayable.place(l, came.map { (e, t) -> e.index to t.id }) }
             }
             atEnd = !placed.done
             order = placed.order
@@ -418,7 +442,7 @@ object LibraryTools {
         val listed = entries.toMutableList()
         val swaps = (applied.map { (entry, new) ->
             val added = listed.lastOrNull { it.id == new.id }?.also { listed -= it } ?: new
-            UnplayableSwap(entry.track, added, entry.index, stays = entry.track.id in stay)
+            UnplayableSwap(entry.track, added, entry.index, stays = entry in back || entry.track.id in stay, cameBack = entry in back)
         } + gone.map { UnplayableSwap(it.track, null, it.index) }).map { it.copy(noted = SongSwaps.notedGone(ctx, provider.id, playlist.id, it.removed.id)) }
         val fix = UnplayableFix(provider.id, playlist.id, playlist.name, maxOf(System.currentTimeMillis(), (lastUnplayableFix(ctx, provider, playlist.id)?.at ?: 0) + 1), swaps)
         keepFix(ctx, fix)
@@ -428,11 +452,15 @@ object LibraryTools {
         for (s in swaps) {
             val id = s.removed.id
             when {
-                !provider.canRemoveTracks -> SongSwaps.acceptGone(ctx, provider.id, playlist.id, id)
+                s.cameBack -> Unit
+                !provider.canRemoveTracks -> SongSwaps.quietGone(ctx, provider.id, playlist.id, id)
                 s.stays || entries.any { it.id == id && it.available == false && (s.removed.itemId == null || it.itemId != s.removed.itemId) } -> Unit
                 else -> PlaylistNotices.drop(ctx, PlaylistNotices.Kind.GONE, provider.id, playlist.id, id)
             }
         }
+        // Replaced, there is nothing left to look for; only taken out, it may play again one day.
+        PlaysAgain.forget(ctx, provider.id, playlist.id, swapped.map { it.first.track.id })
+        PlaysAgain.remember(ctx, provider.id, playlist.id, playlist.name, gone.map { named(ctx, provider, playlist.id, it) to it.index }, removed = true, known = gone.associate { it.track.id to listOfNotNull(offered[it.track.id], it.relinked?.id) })
         // The playlist was read again: whether the new versions play there.
         val put = applied.mapTo(HashSet()) { it.second.id }
         if (order.isNotEmpty()) ctx.log("unplayable", "${provider.displayName}: put in, as the playlist lists them now: " + order.filter { it.id in put }.take(20).joinToString(", ") { "${it.id} ${plays(it)}" })
@@ -592,11 +620,17 @@ object LibraryTools {
             s.added?.let { PlaylistNotices.drop(ctx, PlaylistNotices.Kind.GONE, provider.id, fix.playlistId, it.id) }
             if (!provider.canRemoveTracks) SongSwaps.askAgain(ctx, provider.id, fix.playlistId, s.removed.id)
         }
+        // Taken out, and in the playlist again as it was: nothing to look for. Put back as it plays again, and out: asked about once more.
+        PlaysAgain.forget(ctx, provider.id, fix.playlistId, fix.swaps.filter { it.added == null }.map { it.removed.id })
+        PlaysAgain.undone(ctx, fix)
         PlaylistNotices.restore(ctx, PlaylistNotices.Kind.GONE, provider.id, fix.playlistId, fix.playlistName, fix.swaps.filter { it.noted }.map { it.removed })
         ctx.log("unplayable", "${provider.displayName} / ${fix.playlistName}: undone, ${swaps.size} entries back")
         if (!provider.canRemoveTracks || MusicProvider.isLibrary(fix.playlistId) || swaps.isEmpty()) return UnplayableUndone(swaps.size)
+        // What only came in has no entry to put in its place.
+        val old = swaps.filter { !it.cameBack }
+        if (old.isEmpty()) return UnplayableUndone(swaps.size)
         // A fix of an older version does not say where the entries were.
-        val placed = swaps.all { it.index >= 0 } && inPlace(ctx, provider, fix.playlistId, fix.playlistName, swaps.map { it.removed.id }, gone, seen, onProgress) { now -> Unplayable.place(now, swaps.map { it.index to it.removed.id }) }.done
+        val placed = old.all { it.index >= 0 } && inPlace(ctx, provider, fix.playlistId, fix.playlistName, old.map { it.removed.id }, gone, seen, onProgress) { now -> Unplayable.place(now, old.map { it.index to it.removed.id }) }.done
         return UnplayableUndone(swaps.size, atEnd = !placed)
     }
 

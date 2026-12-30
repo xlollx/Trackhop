@@ -577,6 +577,13 @@ interface MusicProvider {
      */
     suspend fun offer(ctx: Env, trackId: String): Offer? = null
 
+    /**
+     * The same of several songs, where the service can be asked about them together or has another way to say whether a
+     * song plays (sync/PlaysAgain): each of [ids] with its word, [Offer.UNKNOWN] where it says nothing of it. Null: no
+     * such way, and [offer] or [track] is asked one by one. Throws when it could not be asked.
+     */
+    suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer>? = null
+
     /** Nome (e conteggio) di una playlist di cui si conosce solo l'id, es. da un link incollato. */
     suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = Playlist(playlistId, playlistId)
 

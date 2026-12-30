@@ -1185,6 +1185,9 @@ class SyncEngine(
         // Source tracks the blocklist keeps off the target: found so in the source, or once matched (the target's names).
         val blockedSource = LinkedHashSet<String>()
         val blockedFound = LinkedHashSet<String>()
+        // Source tracks whose song the person took out of the target as it did not play: back there only by a yes of theirs (see PlaysAgain).
+        val takenOut = PlaysAgain.takenOut(env, dst.id, targetId)
+        val leftOut = LinkedHashMap<String, String>()
         // Not on the target and ignored for its service before the target joined the multi sync: neither searched nor asked about.
         val keptOut = HashSet<String>()
         // "Only clean" / "Only explicit": source tracks the target has only in the other version.
@@ -1531,6 +1534,7 @@ class SyncEngine(
                     blockedFound += s.id
                     return
                 }
+                if (present == null && takenOut?.invoke(found) == true) { leftOut[s.id] = found.id; return }
                 // Same account, or a match of before: the version it is decides, unless the user chose it.
                 if (present == null && Matcher.otherVersion(found, job.policy) && !chosen(s)) { noVersion[s.id] = s; return }
                 if (contest && !claim(s, target)) return
@@ -1650,6 +1654,10 @@ class SyncEngine(
             ?: str("note_search_interrupted", searched, toSearch.size, interrupted)
         val blocked = blockedSource.size + (blockedFound - blockedSource).size
         notes += filterNotes(job, dst, blocked, noVersion.values)
+        if (leftOut.isNotEmpty()) {
+            notes += str("note_taken_out", leftOut.size)
+            env.log("engine", "${job.name}: ${leftOut.size} ${tracksWord(leftOut.size)} taken out of the target as they did not play, not added again: ${leftOut.values.take(10).joinToString(", ")}")
+        }
         if (unlistedAfterAdd.isNotEmpty()) {
             // Remembered as the tracks the service refuses as duplicates are: for a month, then tried
             // once more, so one the user removed on the target in the meantime comes back.

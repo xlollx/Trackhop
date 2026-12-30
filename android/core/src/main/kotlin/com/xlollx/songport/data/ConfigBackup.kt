@@ -110,6 +110,8 @@ object ConfigBackup {
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFiles: Map<String, Set<String>> = emptyMap(),
         /** As [StoreData.ownFilesRemovals]: what the syncs that [jobs] says only add remove as well, for 2.6.0 and later. Left out when there are none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
+        /** The songs that did not play and were kept or taken out, to be looked for again ([com.xlollx.songport.sync.PlaysAgain]). Left out when there are none. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val playsAgain: List<com.xlollx.songport.sync.PlaysAgain.Song> = emptyList(),
     )
 
     /** The entries of a server's key-value store "ui" that travel. */
@@ -262,6 +264,7 @@ object ConfigBackup {
             added = com.xlollx.songport.sync.UsageStats.added(d), language = language,
             pages = env.keyValues("ui").let { ui -> PAGES.mapNotNull { k -> ui[k]?.takeIf { it.isNotEmpty() }?.let { k to it } }.toMap() },
             serverLeft = env.keyValues("api").let { api -> listOf("webhook", "token").filter { !api[it].isNullOrEmpty() } },
+            playsAgain = com.xlollx.songport.sync.PlaysAgain.forBackup(env),
         )
     }
 
@@ -397,6 +400,7 @@ object ConfigBackup {
         env.store.update { d -> d.copy(pluginWaits = d.jobs.mapTo(HashSet()) { it.id }.let { ids -> (d.pluginWaits - s.jobs.map { it.id }.toSet() + waiting).filterTo(LinkedHashSet()) { it in ids } }) }
         if (waiting.isNotEmpty()) env.log("config", "${waiting.size} of the syncs brought in wait for a plugin that is not here")
         com.xlollx.songport.sync.PlayHistory.restore(env, s.playCounts)
+        com.xlollx.songport.sync.PlaysAgain.restore(env, s.playsAgain)
         env.store.flush()
         return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from, plugins, com.xlollx.songport.plugins.PluginNeeds.missing(env, s), chosen(s), again(env, s))
     }
