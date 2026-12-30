@@ -1,40 +1,93 @@
 name: Play build smoke
 
+# The Play build as a phone gets it - minified by R8, split by bundletool for the device - on the newest Android,
+# where the UI tests (a debug build, API 30 and 34) do not go. .github/scripts/play-smoke.py walks through it
+# without accounts and without a network: every page, turned, dark, with the largest text, after the process was killed,
+# under monkey, with the background work run by force, updated from the latest release, and with an older version's
+# syncs. A crash or a page that does not answer makes it red; the log, screenshots and stacks are kept as an artifact
+# (R8's names: the bundle's own BUNDLE-METADATA/.../proguard.map reads them).
+# By hand, on a release's branch before it is published.
 on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: The system image's API level (sdkmanager --list, google_apis x86_64)
+        type: string
+        default: "37.2"
+      lang:
+        description: The phone's language
+        type: string
+        default: pl-PL
+      phases:
+        description: Some of fresh shapes kill jobs memory monkey update syncs unreachable (empty - all of them, about 50 minutes)
+        type: string
+        default: ""
   push:
     branches: [play-crash]
     paths: ['.github/workflows/play-smoke.yml', '.github/scripts/play-smoke.py']
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: play-smoke-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+      - run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '8.14.3'
+          cache-read-only: true
+      # No key and none of the repository's variables: the walk signs it with a key of its own.
+      - run: ../.github/scripts/gradle-again.sh gradle bundlePlayRelease --stacktrace
+        working-directory: android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-bundle
+          path: android/app/build/outputs/bundle/playRelease/app-play-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
   smoke:
-    name: ${{ matrix.api }} ${{ matrix.lang }}
+    needs: bundle
+    name: ${{ matrix.api }} ${{ matrix.lang }} ${{ matrix.build }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {api: "37.2", lang: pl-PL}
-          - {api: "37.0", lang: pl-PL}
-          - {api: "36", lang: pl-PL}
-          - {api: "37.2", lang: en-US}
+          - {api: "${{ inputs.api || '37.2' }}", lang: "${{ inputs.lang || 'pl-PL' }}", build: branch, phases: "${{ inputs.phases }}"}
+          - {api: "37.2", lang: pl-PL, build: v2.5.0, phases: "fresh syncs unreachable"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: The released bundles
+      - name: The bundles
         env:
           GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ matrix.build }}
         run: |
           mkdir -p "$RUNNER_TEMP/aab" && cd "$RUNNER_TEMP/aab"
-          for v in v2.5.0 v2.4.6; do gh release download "$v" -R "$GITHUB_REPOSITORY" -p '*-play.aab'; done
+          gh release download -R "$GITHUB_REPOSITORY" -p '*-play.aab' -O old.aab
+          if [ "$BUILD" = branch ]; then gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n play-bundle && mv app-play-release.aab new.aab
+          else gh release download "$BUILD" -R "$GITHUB_REPOSITORY" -p '*-play.aab' -O new.aab; fi
           curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
-          ls -l; sha256sum "$RUNNER_TEMP/bundletool.jar"
+          echo "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c  $RUNNER_TEMP/bundletool.jar" | sha256sum -c
       - name: The emulator
         env:
           IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
@@ -54,13 +107,14 @@ jobs:
         env:
           BUNDLETOOL: ${{ runner.temp }}/bundletool.jar
           LANG_TAG: ${{ matrix.lang }}
+          PHASES: ${{ matrix.phases }}
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          python3 .github/scripts/play-smoke.py out "$RUNNER_TEMP/aab/Trackhop-v2.5.0-play.aab" "$RUNNER_TEMP/aab/Trackhop-v2.4.6-play.aab"
+          python3 .github/scripts/play-smoke.py out "$RUNNER_TEMP/aab/new.aab" "$RUNNER_TEMP/aab/old.aab"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: play-smoke-${{ matrix.api }}-${{ matrix.lang }}
+          name: play-smoke-${{ matrix.api }}-${{ matrix.lang }}-${{ matrix.build }}
           path: |
             out
             !out/*.apks

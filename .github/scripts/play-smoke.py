@@ -236,7 +236,9 @@ def syncs():
 def unreachable():
     """Connected, as far as the phone knows, and no name can be resolved: nothing outside is ever reached."""
     sh("settings put global private_dns_specifier dns.invalid; settings put global private_dns_mode hostname; cmd connectivity airplane-mode disable; svc wifi enable; svc data enable"); time.sleep(12)
-    say("network", sh("ping -c1 -W2 trackhop.org").strip()[:80])
+    answer = sh("ping -c1 -W2 example.com").strip()
+    say("network", answer[:80])
+    if "PING" in answer: sh("cmd connectivity airplane-mode enable; svc wifi disable; svc data disable"); say("names still resolve: left out"); return
     sh(f"am force-stop {PKG}"); start(); dead("the first start with no answers"); walk(MIN * 2, seed=99); jobs()
 
 
