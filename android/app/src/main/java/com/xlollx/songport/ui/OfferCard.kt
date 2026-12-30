@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.PartsOffers
 import kotlinx.coroutines.launch
 
