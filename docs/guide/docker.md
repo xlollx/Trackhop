@@ -1832,13 +1832,13 @@ found, say); a `rest_command` that POSTs to `/api/v1/syncs/run-all` starts every
 **Lidarr.** `GET /api/v1/wanted?format=lidarr` answers in the shape of Lidarr's *Custom List*
 import list: a JSON array of `{"MusicBrainzId": "<artist MBID>", "ArtistName": "…"}`, one per artist
 of the list whose MusicBrainz id is known (Lidarr reads `MusicBrainzId` only, and adds artists, not
-single tracks). Lidarr cannot send a token, so Tools › Missing on my server shows a list URL with
+single tracks). Lidarr cannot send a token, so Tools › Missing on my server › Where the list goes › *Lidarr* shows a list URL with
 its own `key=`: it opens that call and nothing else, and changes when you make a new token. In
 Lidarr: *Settings › Import Lists › + › Custom List*, List URL that address.
 
 **Send to Lidarr (preview).** This is new: please check the result in Lidarr and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
 Instead of whole artists, Trackhop can tell your own Lidarr to look for just the
-album or single that holds each missing song: Tools › Missing on my server › *Send to Lidarr*, the same
+album or single that holds each missing song: Tools › Missing on my server › Where the list goes › *Lidarr*, the same
 from `POST /api/v1/wanted/lidarr/send`, `trackhop wanted lidarr-send` and the MCP tool
 `send_missing_to_lidarr`. It is off until you save Lidarr's address and API key (the key is kept on
 this server like your other sign-ins, travels only in an encrypted backup, is never shown again and is

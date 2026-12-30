@@ -316,7 +316,7 @@ internal fun Web.lidarrAction(r: Web.Req) {
     val title = t("web_lidarr_page_title")
     if (!env.may(Permissions.API)) return send(r.ex, 403, page(title, NOT_ALLOWED))
     fun back(note: String, text: String, sync: String = "") =
-        redirect(r.ex, "/tools/wanted?" + (if (sync.isNotEmpty()) "sync=${q(sync)}&" else "") + "$note=${q(text)}#lidarr")
+        redirect(r.ex, "/tools/wanted/where?open=lidarr&" + (if (sync.isNotEmpty()) "sync=${q(sync)}&" else "") + "$note=${q(text)}#lidarr")
     when (val action = r.form["action"]) {
         "lidarr-save", "lidarr-test" -> {
             val old = LidarrSettings.read(env)
@@ -357,14 +357,14 @@ internal fun Web.lidarrAction(r: Web.Req) {
             val wants = runCatching { wantedList(if (sync.isEmpty()) emptyMap() else mapOf("sync" to sync), withGot = false) }
                 .getOrElse { return back("err", it.message ?: t("web_lidarr_wrong_request"), sync) }
             val research = r.form["research"] != null
-            val here = "/tools/wanted" + (if (sync.isNotEmpty()) "?sync=${q(sync)}" else "") + "#lidarr"
+            val here = "/tools/wanted/where?open=lidarr" + (if (sync.isNotEmpty()) "&sync=${q(sync)}" else "") + "#lidarr"
             val task = Tasks.startOnce(t(if (dry) "web_lidarr_task_preview" else "web_lidarr_title"), here, { env.log("lidarr", it) }, env.owner, env.marks) { t ->
                 t.progress = t("web_lidarr_progress")
                 lidarrResultHtml(LidarrSend.send(env, wants, LidarrSettings.client(saved, patient = true), dryRun = dry, research = research, budgetMs = LidarrSettings.PAGE_BUDGET_MS), wants.size)
             } ?: return back("err", t("web_lidarr_running"), sync)
             redirect(r.ex, "/tools/task/${q(task.id)}")
         }
-        else -> redirect(r.ex, "/tools/wanted")
+        else -> redirect(r.ex, "/tools/wanted/where")
     }
 }
 

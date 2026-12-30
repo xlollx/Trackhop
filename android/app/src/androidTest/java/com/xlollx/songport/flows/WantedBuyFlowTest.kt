@@ -15,8 +15,8 @@ import org.junit.runner.RunWith
 
 /**
  * Missing on my server: offered in Tools only on a server of one's own (not on Spotify), each song
- * has a small buy menu (Bandcamp, Qobuz: plain search links), and "Send this list to a folder on your
- * server" with no Trackhop server linked says so and offers the link, never a phone folder instead.
+ * has a small buy menu (Bandcamp, Qobuz: plain search links), and "Where the list goes" with no Trackhop
+ * server linked says so and offers the link, never a phone folder instead.
  */
 @RunWith(AndroidJUnit4::class)
 class WantedBuyFlowTest : FlowTest() {
@@ -40,8 +40,10 @@ class WantedBuyFlowTest : FlowTest() {
         click("Jellyfin", substring = true)
         waitText(s(R.string.tools_wanted_title))
         click(s(R.string.tools_wanted_title))
-        // Where the list goes, each place on its own: the server first. None linked: said, with the way to link it.
-        waitText(s(R.string.wanted_where_title))
+        // Where the list goes is a page of its own, a row away: nothing set up yet, and it says so.
+        waitText(s(R.string.wanted_not_set))
+        click(s(R.string.wanted_where_title))
+        // Each place on its own: the server first. None linked: said, with the way to link it.
         waitText(s(R.string.wanted_where_server))
         waitText(s(R.string.server_err_off, s(R.string.server_locks_title)))
         waitFor("the way to link it") { compose.onAllNodes(hasClickAction() and hasText(s(R.string.server_locks_title))).fetchSemanticsNodes().isNotEmpty() }
@@ -49,7 +51,10 @@ class WantedBuyFlowTest : FlowTest() {
         // The phone's own folder is its own entry.
         waitText(s(R.string.wanted_where_phone))
         waitText(s(R.string.wanted_folder_title))
-        waitText(s(R.string.wanted_folder_pick))
+        waitText(s(R.string.wanted_phone_hint))
+        // Back leads to the songs, not out of the tool.
+        back()
+        waitText("Hey Jude")
         clickDesc(s(R.string.wanted_buy))
         waitText(s(R.string.wanted_buy_bandcamp))
         waitText(s(R.string.wanted_buy_qobuz))

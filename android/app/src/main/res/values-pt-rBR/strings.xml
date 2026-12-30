@@ -2316,20 +2316,11 @@
     <string name="tools_wanted_desc">O que suas sincronizações para o seu servidor não encontraram, cada música uma vez só. Marque o que você já conseguiu: sai da lista. Nada é baixado nem comprado.</string>
     <string name="tools_wanted_no_server">Nenhuma das suas sincronizações vai para o seu próprio servidor ainda (Navidrome, Jellyfin, Emby, Plex, Lyrion ou Mopidy).</string>
     <string name="tools_wanted_empty">Não falta nada: seu servidor tem tudo.</string>
-    <plurals name="tools_wanted_count">
-        <item quantity="one">%1$d música faltando</item>
-        <item quantity="other">%1$d músicas faltando</item>
-    </plurals>
     <string name="tools_wanted_by_album">Por álbum</string>
-    <string name="tools_wanted_show_got">Mostrar as que já tenho</string>
-    <string name="tools_wanted_from">De %1$s · desde %2$s</string>
     <string name="tools_wanted_no_album">Sem álbum</string>
-    <string name="tools_wanted_export">Exportar a lista</string>
     <string name="wanted_buy">Onde comprar</string>
     <string name="wanted_buy_bandcamp">Comprar no Bandcamp</string>
     <string name="wanted_buy_qobuz">Comprar na Qobuz</string>
-    <string name="wanted_folder_pointer">Enviar esta lista para uma pasta do seu servidor</string>
-    <string name="wanted_folder_pointer_desc">A lista pode ser salva automaticamente no formato que você quiser (CSV, M3U, texto, JSON, Lidarr) em uma pasta de sua escolha, para que ferramentas como o Lidarr possam lê-la.</string>
     <string name="tools_wanted_lidarr">Lista para o Lidarr</string>
     <string name="tools_wanted_lidarr_left_out">%1$d artistas ficaram fora da lista para o Lidarr: o MusicBrainz não tem o id deles.</string>
     <string name="discover_releases_title">Lançamentos</string>
@@ -4053,7 +4044,6 @@
     <string name="library_left_podcasts">podcasts: %1$d</string>
     <string name="library_left_videos">vídeos: %1$d</string>
     <string name="library_left_memos">gravações de voz: %1$d</string>
-    <string name="tools_wanted_show_ticked">Mostre também os marcados (%1$d)</string>
     <string name="auth_google_test_users">O Google bloqueou o login porque seu Gmail não está na lista de usuários de teste do seu projeto Google. Abra o Google Auth Platform › Audiência, pressione “Adicionar usuários” sob “Usuários de teste”, adicione o Gmail que você faz login com, salve e tente novamente.</string>
     <string name="auth_google_timeout_hint">Não há resposta no navegador. Se o Google mostrou “Acesso bloqueado: não completou o processo de verificação do Google”, seu Gmail não está na lista de usuários de teste do seu projeto Google: abra Audiência, pressione “Adicionar usuários” sob “Usuários de teste”, adicione, salve e tente novamente.</string>
     <string name="auth_open_console">Abra Google</string>
@@ -4078,14 +4068,11 @@
     <string name="setup_long_way_show">Caminho longo (7 passos, como antes)</string>
     <string name="setup_long_way_hide">Ocultar o caminho longo</string>
     <string name="wanted_folder_title">Salvar também em uma pasta</string>
-    <string name="wanted_folder_desc">Depois de cada sincronização que muda a lista, o Trackhop reescreve estes arquivos em uma pasta que você escolher (o celular, Syncthing, Nextcloud, um compartilhamento SMB…) para importá-los com mais facilidade. Um arquivo que o Trackhop não criou nunca é sobrescrito.</string>
     <string name="wanted_folder_none">Nenhuma pasta escolhida</string>
     <string name="wanted_folder_pick">Escolher uma pasta</string>
     <string name="wanted_folder_per_sync">Um arquivo por sincronização também</string>
     <string name="wanted_folder_stop">Parar de salvar nesta pasta</string>
-    <string name="wanted_send_server">Enviar para o meu servidor Trackhop</string>
     <string name="wanted_send_server_desc">Depois de cada sincronização, envia também esta lista ao seu servidor Trackhop, que a salva na própria pasta.</string>
-    <string name="wanted_folder_phone">Salvar em uma pasta deste celular</string>
     <string name="wanted_sent_server">Enviada ao seu servidor Trackhop: %1$d músicas. Ele grava a lista na pasta dele.</string>
     <string name="wanted_sent_server_no_folder">Enviada ao seu servidor Trackhop: %1$d músicas. Para que seja gravada em uma pasta, escolha uma na página do servidor, Ferramentas › Faltando no meu servidor.</string>
     <string name="tools_wanted_lidarr_working">Buscando os artistas no MusicBrainz para o Lidarr: pode levar um minuto. O arquivo é salvo mesmo se você sair desta página.</string>
@@ -4565,17 +4552,9 @@
     <string name="wanted_where_loading">Lendo as configurações do seu servidor…</string>
     <string name="wanted_where_hidden">Este servidor não compartilha as configurações da pasta com este dispositivo.</string>
     <string name="wanted_where_retry">Tentar de novo</string>
-    <string name="wanted_where_folder">Pasta: %1$s</string>
     <string name="wanted_where_no_folder">Nenhuma pasta definida</string>
-    <string name="wanted_where_formats">Formatos: %1$s</string>
     <string name="wanted_where_none">nenhum</string>
-    <string name="wanted_where_per_sync">Um arquivo por sincronização: %1$s</string>
-    <string name="wanted_where_lidarr">Envio automático ao Lidarr: %1$s · endereço definido: %2$s</string>
-    <string name="wanted_where_on">ativado</string>
-    <string name="wanted_where_off">desativado</string>
     <string name="wanted_where_yes">sim</string>
-    <string name="wanted_where_no">não</string>
-    <string name="wanted_where_change">Alterar</string>
     <string name="wanted_where_folder_label">Pasta no servidor</string>
     <string name="wanted_where_save">Salvar</string>
     <string name="wanted_where_cancel">Cancelar</string>
@@ -5368,7 +5347,6 @@
     <string name="again_language">No aparelho de onde vem o arquivo, o Trackhop estava em %1$s.</string>
     <string name="again_language_use">Usar %1$s</string>
     <string name="wanted_rescan_button">Ler minha biblioteca de novo e completar as playlists</string>
-    <string name="wanted_rescan_desc">Para as músicas que você marcou: seu servidor lê os arquivos de novo e depois rodam as sincronizações em que elas faltam.</string>
     <string name="wanted_rescan_working">%1$s está lendo os arquivos de novo. Pode levar alguns minutos.</string>
     <string name="wanted_rescan_done">%1$s leu os arquivos de novo.</string>
     <string name="wanted_rescan_slow">%1$s ainda está lendo os arquivos. As músicas a que ainda não chegou entram na próxima sincronização.</string>
@@ -5763,4 +5741,41 @@
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
     <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
+    <plurals name="wanted_hero">
+        <item quantity="one">música para conseguir · %1$d conseguidas</item>
+        <item quantity="other">músicas para conseguir · %1$d conseguidas</item>
+    </plurals>
+    <plurals name="wanted_group">
+        <item quantity="one">%1$d música · desde %2$s</item>
+        <item quantity="other">%1$d músicas · desde %2$s</item>
+    </plurals>
+    <plurals name="wanted_ticked">
+        <item quantity="one">%1$d conseguida</item>
+        <item quantity="other">%1$d conseguidas</item>
+    </plurals>
+    <string name="wanted_chip_open">Para conseguir %1$d</string>
+    <string name="wanted_chip_got">Conseguidas %1$d</string>
+    <string name="wanted_from">De %1$s</string>
+    <string name="wanted_also">também para %1$s</string>
+    <string name="wanted_since">desde %1$s</string>
+    <string name="wanted_complete">Completar</string>
+    <string name="wanted_complete_desc">Seu servidor procura por elas e depois as playlists são completadas</string>
+    <string name="wanted_goes">Vai sozinha para o seu servidor</string>
+    <string name="wanted_every_sync">após cada sincronização</string>
+    <string name="wanted_by_hand">só quando você envia</string>
+    <string name="wanted_sent_today">enviada hoje %1$s</string>
+    <string name="wanted_sent_on">enviada: %1$s</string>
+    <string name="wanted_not_set">Ainda não configurado: a pasta do seu servidor, o Lidarr ou uma pasta neste celular</string>
+    <string name="wanted_phone_too">também neste celular</string>
+    <string name="wanted_folder_row">Pasta</string>
+    <string name="wanted_formats_row">Formatos</string>
+    <string name="wanted_simple_csv">CSV simples</string>
+    <string name="wanted_lidarr_itself">Conectado · envia sozinho</string>
+    <string name="wanted_lidarr_by_hand">Conectado · envia quando você pede</string>
+    <string name="wanted_phone_hint">O celular, Syncthing, Nextcloud, um compartilhamento SMB</string>
+    <string name="wanted_where_footer">Os arquivos são reescritos após cada sincronização que muda a lista. Nada é baixado nem comprado. Um arquivo que o Trackhop não criou nunca é sobrescrito.</string>
+    <string name="wanted_none_title">Ainda não há sincronização para o seu servidor</string>
+    <string name="wanted_off_title">Suas sincronizações para o servidor estão desativadas</string>
+    <string name="wanted_off_body">Uma sincronização desativada não pede nada. Ative uma, e as músicas que ela não encontrar aparecem aqui.</string>
+    <string name="wanted_go_syncs">Ir para as sincronizações</string>
 </resources>
