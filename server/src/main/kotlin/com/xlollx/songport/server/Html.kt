@@ -470,5 +470,5 @@ th{overflow-wrap:normal}
 """
 
     /** The base stylesheet, the five styles (LookCss) and, last, the phone's look (PhoneLook). */
-    val CSS: String by lazy { BASE_CSS + LookCss.CSS + PhoneLook.CSS }
+    val CSS: String by lazy { BASE_CSS + LookCss.CSS + SyncCardsCss.css + PhoneLook.CSS }
 }

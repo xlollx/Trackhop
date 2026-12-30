@@ -177,7 +177,7 @@ class LyrionProviderTest {
         assertEquals(312_400L, battery.durationMs)
         assertEquals(1986, battery.year)
         assertEquals("Funky Beats" to 3, p.playlistInfo(ctx, "37").let { it.name to it.trackCount })
-        assertEquals("tags:aldyu", commands.first { it.take(2) == listOf("playlists", "tracks") }.last())
+        assertEquals("tags:aldyuti", commands.first { it.take(2) == listOf("playlists", "tracks") }.last())
     }
 
     @Test fun readsALongPlaylistPageByPage() = runBlocking {
@@ -299,7 +299,7 @@ class LyrionProviderTest {
         p.login(ctx, url, "", "")
         val counted = p.playlistPlays(ctx, "37")
         assertEquals(listOf("11" to 7, "12" to 0, "14" to 31), counted.map { it.track.id to it.plays })
-        assertEquals("tags:aldyuO", commands.last { it.take(2) == listOf("playlists", "tracks") }.last())
+        assertEquals("tags:aldyutiO", commands.last { it.take(2) == listOf("playlists", "tracks") }.last())
         // A library list is not a Lyrion playlist: nothing asked.
         val before = commands.size
         assertTrue(p.playlistPlays(ctx, MusicProvider.LIKED_ID).isEmpty())
