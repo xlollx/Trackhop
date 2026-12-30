@@ -129,29 +129,28 @@ private fun Web.backupTool(r: Web.Req) {
     val body = StringBuilder(notice(r))
     body.append(configCards())
     val services = Backups.services(env)
-    body.append("""<h2>${th("backup_playlists_section")}</h2><div class="card"><p class="muted">${th("web_saves_every_playlist_and_the", LocalFilesProvider.KEEP_VERSIONS)}</p>""")
+    body.append("""<h2>${th("backup_playlists_section")}</h2><div class="card wt-form">""")
     val last = Backups.lastRun(env)
     body.append("""<p class="muted">${th("backup_last_run", h(Html.date(last)))}</p>""")
     if (services.isEmpty()) body.append("""<p>${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</p>""")
     else {
-        body.append("""<div class="actions">${Html.postButton("/tools/backup", tx("web_back_up_all_playlists_now_services", services.size))}""")
+        body.append("""<div class="wt-do">${Html.postButton("/tools/backup", tx("web_back_up_all_playlists_now_services", services.size))}""")
         services.forEach { body.append(Html.postButton("/tools/backup", it.label(env), "secondary", fields = mapOf("service" to it.id))) }
         body.append("</div>")
     }
-    body.append("</div>")
+    body.append("""<p class="muted">${th("web_saves_every_playlist_and_the", LocalFilesProvider.KEEP_VERSIONS)}</p></div>""")
     val copies = com.xlollx.songport.sync.DestinationCopies.list(env)
-    body.append("""<h2>${h(env.text("dest_copies_section"))}</h2><div class="card"><p class="muted">${h(env.text("dest_copies_desc", com.xlollx.songport.sync.DestinationCopies.BIG_CHANGES))}</p><p><a href="/tools/copies">${h(env.text("dest_copies_section"))} (${copies.size})</a></p></div>""")
+    body.append("""<h2>${h(env.text("dest_copies_section"))}</h2>${ToolLook.chosen("/tools/copies", env.text("dest_copies_section"), copies.size.toString(), "folder")}<p class="muted wt-all">${h(env.text("dest_copies_desc", com.xlollx.songport.sync.DestinationCopies.BIG_CHANGES))}</p>""")
     val schedules = BACKUP_SCHEDULES.joinToString("") { s -> """<option value="${s.name}"${if (s == settings.backupSchedule) " selected" else ""}>${h(scheduleLabel(s))}</option>""" }
     body.append(
-        """<h2 id="automatic">${th("backup_auto_section")}</h2><form method="post" action="/tools/backup" class="card"><input type="hidden" name="action" value="settings">
-<p class="muted">${th("web_on_the_schedule_every_connected")}</p>
+        """<h2 id="automatic">${th("backup_auto_section")}</h2><form method="post" action="/tools/backup" class="card wt-form"><input type="hidden" name="action" value="settings">
 <label>${th("web_back_up_every_connected_service")}</label><select name="schedule">$schedules</select>
 ${if (env.may(Permissions.FOLDERS)) """<label>${th("web_also_copy_the_backups_and_the")}</label><input type="text" name="folder" value="${h(settings.backupFolder)}" placeholder="/backups">""" else """<input type="hidden" name="folder" value=""><p class="muted">${th("web_copies_to_a_folder_of_the")}</p>"""}
 ${if (env.may(Permissions.FOLDERS)) """<p class="muted">${if (env.dataDir.path.startsWith("/data")) "${th("web_a_folder_this_container_can_write")}" else "${th("web_a_folder_this_computer_can_write")}"}${account?.takeIf { sharedRoot != null }?.let { " ${th("web_the_server_is_shared_use_a", h(it.name))}" } ?: ""} ${th("web_only_files_the_folder_does_not")}</p>""" else ""}
 ${if (env.may(Permissions.FOLDERS)) """<label for="backup-keep">${h(env.text("backup_keep_title"))}</label><select id="backup-keep" name="keep">${(BACKUP_KEEP + settings.backupKeepDays).distinct().sorted().joinToString("") { d -> """<option value="$d"${if (d == settings.backupKeepDays) " selected" else ""}>${h(if (d == 0) env.text("backup_keep_ever") else env.plural("backup_keep_days", d, d))}</option>""" }}</select><p class="muted">${h(env.text("backup_keep_desc"))}</p>""" else ""}
-<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""",
+<p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p><p class="muted">${th("web_on_the_schedule_every_connected")}</p></form>""",
     )
-    send(r.ex, 200, page(tx("backup_title"), body.toString()))
+    send(r.ex, 200, page(tx("backup_title"), ToolLook.look(body.toString())))
 }
 
 /** The days the page offers for the copies in the folder; 0 keeps them all. The API takes any number up to [BACKUP_KEEP_MOST]. */
