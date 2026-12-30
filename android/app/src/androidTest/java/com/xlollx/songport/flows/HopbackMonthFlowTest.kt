@@ -64,7 +64,7 @@ class HopbackMonthFlowTest : FlowTest() {
         // The service picked survives the activity made anew.
         remade()
         waitText(s(R.string.hopback_songs_title))
-        waitNode("Deezer still picked", isSelected() and hasText("Deezer", substring = true))
+        waitFor("Deezer still picked") { compose.onAllNodes(hasClickAction() and hasText("Deezer") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
         title(R.string.hopback_songs_title)
         snapshot("hopback-month-songs")
         val made = FakeWorld.playlists.getValue("deezer").size
