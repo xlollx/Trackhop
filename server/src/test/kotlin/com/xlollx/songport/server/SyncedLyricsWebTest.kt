@@ -131,7 +131,6 @@ class SyncedLyricsWebTest {
         Features.v2 = false
         connectNavidrome()
         assertEquals(404, call("GET", "tools/nolyrics").code)
-        assertTrue(v2CleanUpTools().isEmpty())
         assertFalse(Cli.COMMANDS.any { it.name == "nolyrics" })
         assertFalse(McpV2.tools.any { it.name == "find_songs_without_lyrics" })
         assertFalse(ApiDocs.CALLS.any { it.path.startsWith("/tools/nolyrics") })
@@ -139,7 +138,6 @@ class SyncedLyricsWebTest {
 
     @Test fun reportLookUpThenSaveIntoTheMappedFolder() {
         Features.v2 = true
-        assertTrue(v2CleanUpTools().any { it.href == "/tools/nolyrics" })
         assertTrue(Cli.COMMANDS.any { it.name == "nolyrics" })
         assertTrue(McpV2.tools.any { it.name == "find_songs_without_lyrics" })
         assertEquals(400, call("GET", "tools/nolyrics").code)

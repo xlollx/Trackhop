@@ -73,7 +73,7 @@ private fun Web.scannable() = (Providers.connectors() + LocalFilesProvider).dist
 
 internal fun Web.scanPage(r: Web.Req) {
     val services = scannable()
-    val title = tx("web_library_scan")
+    val title = tx("tools_scan_title")
     if (r.method == "POST") {
         val p = services.firstOrNull { it.id == r.form["service"] } ?: return redirect(r.ex, "/tools/scan?err=${q(tx("web_pick_a_connected_service"))}")
         when (r.form["action"]) {
@@ -98,7 +98,7 @@ internal fun Web.scanPage(r: Web.Req) {
     body.append("""<p class="muted">${th("web_a_look_at_a_services_whole")}</p>""")
     if (services.isEmpty()) body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
     else {
-        val opts = services.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
+        val opts = services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == r.query["service"]) " selected" else ""}>${h(it.label(env))}</option>""" }
         body.append("""<form method="post" action="/tools/scan" class="card"><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("web_scan_2")}</button></p></form>""")
     }
     send(r.ex, 200, page(title, body.toString()))
