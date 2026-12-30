@@ -3,6 +3,7 @@ package com.xlollx.songport
 import com.xlollx.songport.providers.*
 import android.app.Application
 import com.xlollx.songport.sync.Scheduler
+import kotlinx.coroutines.launch
 
 /** The notice shown when the saved syncs could not be read at the start. */
 private const val STORE_NOTICE_ID = 4290
@@ -98,6 +99,13 @@ class SongportApp : Application() {
                 "collections" to { com.xlollx.songport.ui.CollectionUi.recover(this) },
                 // Riallinea i lavori periodici alla configurazione salvata (idempotente).
                 "schedules" to { Scheduler.applyAll(this, atStart = true) },
+                // "Missing on my server" saved or sent elsewhere follows the syncs turned off and on.
+                "missing list" to {
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
+                        runCatching { com.xlollx.songport.sync.WantedFolderExport.follow(this@SongportApp) }
+                            .onFailure { com.xlollx.songport.data.Diagnostics.log(this@SongportApp, "wanted-folder", "no longer followed: ${com.xlollx.songport.data.CrashLog.describe(it)}") }
+                    }
+                },
             ),
         ) { step, e -> com.xlollx.songport.data.Diagnostics.log(this, "start", "$step: ${com.xlollx.songport.data.CrashLog.describe(e)}") }
     }
