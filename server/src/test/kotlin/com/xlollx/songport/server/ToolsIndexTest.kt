@@ -24,7 +24,7 @@ class ToolsIndexTest {
     /** Every tool shown to the admin of a server with the release switch on (Recent transfers and Plex only when there is something for them). */
     private val everyTool = listOf(
         "/playlists/news",
-        "/playlists", "/tools/export", "/tools/rules", "/tools/where", "/tools/addlink", "/connectors/csv", "/tools/songs", "/tools/newpipe", "/tools/notfound", "/tools/wanted", "/tools/shared",
+        "/playlists", "/tools/export", "/tools/rules", "/tools/where", "/tools/addlink", "/connectors/csv", "/tools/songs", "/tools/notfound", "/tools/wanted", "/tools/shared",
         "/tools/hopback", "/tools/poster", "/tools/alerts", "/tools/releases", "/tools/roast", "/tools/ai",
         "/tools/records", "/tools/myrecords", "/tools/concerts", "/tools/venues", "/tools/diary", "/tools/setlists",
         "/tools/lifetime", "/tools/stats", "/tools/telegram", "/tools/statistics", "/tools/compat", "/tools/overlap", "/tools/listened",
@@ -52,7 +52,8 @@ class ToolsIndexTest {
         return r.body()
     }
 
-    private fun tileHrefs(page: String) = Regex("""<a class="card tool" href="([^"]+)"""").findAll(page).map { it.groupValues[1] }.toList()
+    /** The tiles in sight: one that only the box finds is hidden in the markup ([theBoxFindsWhatOpensFromAnotherPage]). */
+    private fun tileHrefs(page: String) = Regex("""<li><a class="card tool" href="([^"]+)"""").findAll(page).map { it.groupValues[1] }.toList()
 
     @Test fun theAdminSeesEveryToolOnce() {
         val hrefs = tileHrefs(tools())
@@ -96,6 +97,13 @@ class ToolsIndexTest {
         assertTrue(page.contains("""<input type="search" id="tool-q" placeholder="Find a tool" autocomplete="off" aria-controls="tool-list">"""))
         assertTrue(page.contains("""<label for="tool-q" class="sr">Find a tool</label>"""))
         assertTrue(page.contains("""<p class="muted" id="tool-none" role="status" hidden>No tool matches.</p>"""))
-        assertFalse("no tile is hidden in the markup", Regex("""<li hidden""").containsMatchIn(page))
+        assertEquals("no other tile is hidden in the markup", listOf("/tools/newpipe"), Regex("""<li[^>]* hidden><a class="card tool" href="([^"]+)"""").findAll(page).map { it.groupValues[1] }.toList())
+    }
+
+    /** Playlists for NewPipe opens from the File playlists: no tile of its own, not counted, but typed in the box it is there. */
+    @Test fun theBoxFindsWhatOpensFromAnotherPage() {
+        val page = tools()
+        assertTrue(page, page.contains("""<li data-find hidden><a class="card tool" href="/tools/newpipe""""))
+        assertTrue("shown only while something is typed", page.contains("li.hidden=!hit||!t&&li.hasAttribute('data-find')"))
     }
 }

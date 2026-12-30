@@ -143,6 +143,8 @@ object Html {
             parts[0] == "syncs" && parts.size <= 2 -> "/"
             parts[0] == "syncs" && parts.size == 4 && parts[2] == "review" -> "/syncs/" + java.net.URLEncoder.encode(parts[1], Charsets.UTF_8)
             parts[0] == "tools" && parts.getOrNull(1) == "task" -> "/tools"
+            // Opened from the File playlists.
+            "/$path" == NewPipeWeb.PAGE -> "/connectors/csv"
             parts[0] == "files" -> "/connectors/csv"
             else -> "/" + parts.dropLast(1).joinToString("/") { java.net.URLEncoder.encode(it, Charsets.UTF_8).replace("+", "%20") }
         }
