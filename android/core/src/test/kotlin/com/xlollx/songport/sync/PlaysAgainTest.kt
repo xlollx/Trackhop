@@ -353,6 +353,17 @@ class PlaysAgainTest {
         assertEquals(listOf("d1", "a", "d2", "d3", "b", "d4"), ids())
     }
 
+    /** Two removals within one tick of the clock, or with the clock put back in between, are still one after the other. */
+    @Test fun theOrderOfTheRemovalsDoesNotHangOnTheClock() {
+        for (second in listOf(now, now - day)) {
+            fun out(vararg songs: Pair<String, Int>, at: Long) = PlaysAgain.remember(env, "mem", "P", "P", songs.map { (id, i) -> song(id) to i }, removed = true, now = at)
+            out("d1" to 0, "d3" to 3, at = now)
+            out("d2" to 1, at = second)
+            assertEquals(mapOf("d1" to 0, "d2" to 2, "d3" to 3), PlaysAgain.places(PlaysAgain.songs(env), setOf("d1", "d2", "d3")))
+            PlaysAgain.forget(env, "mem", "P", listOf("d1", "d2", "d3"))
+        }
+    }
+
     @Test fun oneTakenOutAndOneKeptInOneYes() {
         remove("d1"); keep("d2")
         s.catalogue += song("n2", "Two")

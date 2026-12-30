@@ -118,7 +118,12 @@ object PlaysAgain {
         val new = tracks.distinctBy { it.first.id }.filter { it.first.id.isNotEmpty() && it.first.kind.isEmpty() }
             .map { (t, i) -> Song(provider, playlistId, name, PlaylistNotices.slim(t), removed, now, i, account = account, known = known[t.id].orEmpty().distinct()) }
         val ids = new.mapTo(HashSet()) { it.track.id }
-        change(env, now) { all -> new + all.filterNot { it.provider == provider && it.playlistId == playlistId && it.track.id in ids } }
+        change(env, now) { all ->
+            val (here, others) = all.partition { it.provider == provider && it.playlistId == playlistId }
+            // After every choice made there before, whatever the clock says: [places] goes by that order.
+            val at = maxOf(now, (here.maxOfOrNull { it.at } ?: 0) + 1)
+            new.map { it.copy(at = at) } + here.filterNot { it.track.id in ids } + others
+        }
         ids.forEach { PlaylistNotices.drop(env, Kind.AGAIN, provider, playlistId, it) }
         env.log("unplayable", "$provider: ${if (removed) "taken out" else "kept"}, to be looked for again: ${ids.take(10).joinToString(", ")}")
         runCatching { onKept?.invoke(env) }
