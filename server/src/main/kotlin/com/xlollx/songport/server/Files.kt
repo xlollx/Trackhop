@@ -58,7 +58,7 @@ internal fun Web.csvFiles() = LocalFilesProvider.dir(env).listFiles { f -> f.isF
 
 internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: String? = null): String {
     val files = csvFiles()
-    val sb = StringBuilder(undoCard(updated)).append("""<div class="card">""")
+    val sb = StringBuilder(undoCard(updated)).append(watchedFolderCard()).append("""<div class="card">""")
     if (files.isEmpty()) sb.append("""<p class="muted">${th("web_no_playlist_files_yet")}</p>""")
     // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
     if (files.size > 1) {
@@ -105,7 +105,6 @@ ${th("web_patterns_help_5", """<code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.
 <label for="pttext">${th("web_one_song_per_line_artist_title")}</label><textarea id="pttext" name="text" rows="6" required placeholder="Moderat - A New Error&#10;Bonobo - Kerala"></textarea>
 <p><button>${th("web_save_as_a_file_playlist")}</button></p></form>""",
     )
-    sb.append(watchedFolderCard())
     if (files.isNotEmpty()) sb.append(starsCard())
     return sb.toString()
 }
