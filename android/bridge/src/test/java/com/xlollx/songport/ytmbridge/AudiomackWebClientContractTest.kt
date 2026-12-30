@@ -250,14 +250,98 @@ class AudiomackWebClientContractTest {
         assertEquals(expectedSignature(r), r.q(OAuth1.SIGNATURE))
     }
 
-    @Test fun removingASongDeletesWithItsNumberInTheForm() {
-        BridgeMock.answer("", 204)
-        c.remove("7001", listOf("9001"))
-        val r = call(0)
-        assertEquals("DELETE", r.method)
-        assertEquals("/v1/playlist/7001/track", r.requestUrl!!.encodedPath)
-        assertEquals(listOf("music_id" to "9001"), r.form())
+    /** A small Audiomack: one playlist, 7001, that holds [entries]; [longCode] and [shortCode] answer a removal when they refuse it. */
+    private class Shelf(val entries: MutableList<String>, val longCode: Int? = null, val shortCode: Int? = null, val copies: Boolean = false, val readCode: Int = 200) {
+        val asked = ArrayList<String>()
+        fun answer(r: RecordedRequest): MockResponse {
+            val path = r.requestUrl!!.encodedPath
+            if (r.method == "GET") {
+                asked += "read"
+                if (path.startsWith("/v1/user/playlists")) return json(if (path.endsWith("/1")) """{"results":[{"id":7001,"title":"Mine","url_slug":"mine","artist":{"url_slug":"listener"}}]}""" else """{"results":[]}""")
+                return json("""{"results":{"id":7001,"track_count":${entries.size},"tracks":[${entries.joinToString(",") { """{"id":$it,"title":"Song $it","artist":"A"}""" }}]}}""", readCode)
+            }
+            val long = path.startsWith("/v1/playlist/7001/track/")
+            val song = if (long) path.substringAfterLast('/') else r.body.clone().readUtf8().substringAfter("music_id=")
+            asked += (if (long) "long " else "short ") + song
+            (if (long) longCode else shortCode)?.let { return json("""{"message":"refused"}""", it) }
+            if (song !in entries) return json("""{"message":"not in this playlist"}""", 404)
+            if (copies) entries.removeAll { it == song } else entries.remove(song)
+            return MockResponse().setResponseCode(204)
+        }
+        private fun json(body: String, code: Int = 200) = MockResponse().setResponseCode(code).setBody(body)
+    }
+
+    private fun removing(shelf: Shelf, vararg ids: String): List<String> {
+        BridgeMock.fixed = { shelf.answer(it) }
+        return c.remove("7001", ids.toList())
+    }
+
+    @Test fun aSongIsRemovedAtItsOwnAddressAndThePlaylistIsReadBack() {
+        val shelf = Shelf(mutableListOf("9001", "9002"))
+        assertEquals(emptyList<String>(), removing(shelf, "9001"))
+        assertEquals(listOf("9002"), shelf.entries)
+        // The other way in is never asked once the first one said yes.
+        assertEquals(listOf("long 9001"), shelf.asked.filter { it != "read" })
+        assertEquals("read", shelf.asked.last())
+        val r = BridgeMock.all.first { it.method == "DELETE" }
+        assertEquals("/v1/playlist/7001/track/9001", r.requestUrl!!.encodedPath)
+        assertEquals("", r.body.clone().readUtf8())
         assertEquals(expectedSignature(r), r.q(OAuth1.SIGNATURE))
+    }
+
+    @Test fun whereThatAddressIsRefusedTheSongGoesInTheForm() {
+        for (code in listOf(404, 405, 422)) {
+            BridgeMock.all.clear()
+            val shelf = Shelf(mutableListOf("9001", "9002", "9003"), longCode = code)
+            assertEquals(emptyList<String>(), removing(shelf, "9001", "9003"))
+            assertEquals(listOf("9002"), shelf.entries)
+            // The way that worked for the first song is the one asked first for the next.
+            assertEquals(listOf("long 9001", "short 9001", "short 9003"), shelf.asked.filter { it != "read" })
+            val r = BridgeMock.all.first { it.method == "DELETE" && it.requestUrl!!.encodedPath.endsWith("/track") }
+            assertEquals(listOf("music_id" to "9001"), r.form())
+            assertEquals(expectedSignature(r), r.q(OAuth1.SIGNATURE))
+        }
+    }
+
+    @Test fun anotherRefusalIsNotTriedTheOtherWay() {
+        val shelf = Shelf(mutableListOf("9001"), longCode = 500)
+        try { removing(shelf, "9001"); fail() } catch (e: BridgeException) { assertTrue(e.message!!, "500" in e.message!!) }
+        assertEquals(listOf("long 9001"), shelf.asked)
+    }
+
+    @Test fun refusedBothWaysIsAnErrorWhileTheSongIsStillThere() {
+        val shelf = Shelf(mutableListOf("9001", "9002"), longCode = 422, shortCode = 422)
+        try { removing(shelf, "9001", "9002"); fail() } catch (e: BridgeException) { assertEquals("Audiomack HTTP 422: refused", e.message) }
+        assertEquals("the second song is not asked for", listOf("long 9001", "short 9001"), shelf.asked.filter { it != "read" })
+    }
+
+    @Test fun aSongAlreadyGoneIsNoError() {
+        val shelf = Shelf(mutableListOf("9002", "9003"))
+        assertEquals(emptyList<String>(), removing(shelf, "9001", "9002"))
+        assertEquals(listOf("9003"), shelf.entries)
+    }
+
+    @Test fun aSongThatIsThereTwiceGoesWithBothItsCopies() {
+        // One copy a call, or every copy at once: whichever Audiomack does, no copy stays and nothing else goes.
+        for (all in listOf(false, true)) {
+            val shelf = Shelf(mutableListOf("9001", "9002", "9001"), copies = all)
+            assertEquals(emptyList<String>(), removing(shelf, "9001", "9001"))
+            assertEquals(listOf("9002"), shelf.entries)
+        }
+    }
+
+    @Test fun aSongAudiomackSaysItRemovedAndStillListsIsReported() {
+        val stuck = Shelf(mutableListOf("9001", "9002"))
+        BridgeMock.fixed = { r -> if (r.method == "DELETE" && r.requestUrl!!.encodedPath.endsWith("/9001")) { stuck.asked += "long 9001"; MockResponse().setResponseCode(204) } else stuck.answer(r) }
+        assertEquals(listOf("9001"), c.remove("7001", listOf("9001", "9002")))
+        assertEquals(listOf("9001"), stuck.entries)
+        assertTrue("asked again a few times at most", stuck.asked.count { it == "long 9001" } <= 2)
+    }
+
+    @Test fun aPlaylistThatCannotBeReadBackDoesNotUndoTheAnswer() {
+        val shelf = Shelf(mutableListOf("9001"), readCode = 500)
+        assertEquals(emptyList<String>(), removing(shelf, "9001"))
+        assertEquals(emptyList<String>(), shelf.entries)
     }
 
     @Test fun likingAndUnlikingPutAndDeleteTheFavourite() {

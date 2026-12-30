@@ -33,6 +33,8 @@ import javax.crypto.spec.SecretKeySpec
  * GET artist/{slug}/favorites/page/{n} (the liked songs, with `duration` and `isrc`), GET livesearch,
  * POST playlist (form: title, genre, private, music_id), POST playlist/{id}/track?music_id=,
  * DELETE playlist/{id}/track (form music_id), DELETE playlist/{id}, PUT/DELETE music/{id}/favorite.
+ * The other address that takes a song out is DELETE playlist/{id}/track/{music_id}: the SongMirror
+ * project reports that one working and the short one refused (422), the capture has the short one: [remove].
  * A playlist's order cannot be set: PUT playlist/{id} carries the whole `music_id` list next to the
  * title and the picture, and nothing shows that it replaces the list rather than adds to it, so
  * there is no reorder. The signed calls were never tried against the live service from here (the
@@ -94,9 +96,13 @@ class AudiomackWebClient(private val host: WebHost) {
     /**
      * [query] goes in the address, [form] in the body (for a write that has one); both are signed
      * with the `oauth_*` parameters, which the address carries. [again]: a read that did not get
-     * through is asked once more; a write never is (it may have arrived).
+     * through is asked once more; a write never is (it may have arrived). [refusals]: the HTTP codes
+     * the caller looks at itself, answered instead of thrown.
      */
-    private fun call(method: String, path: String, query: List<Pair<String, String>> = emptyList(), form: List<Pair<String, String>> = emptyList(), again: Boolean = false): Answer {
+    private fun call(
+        method: String, path: String, query: List<Pair<String, String>> = emptyList(), form: List<Pair<String, String>> = emptyList(),
+        again: Boolean = false, refusals: Set<Int> = emptySet(),
+    ): Answer {
         var refreshed = false
         while (true) {
             val (ck, cs) = consumer()
@@ -112,10 +118,12 @@ class AudiomackWebClient(private val host: WebHost) {
                 throw BridgeException(EXPIRED)
             }
             if (answer.code == 429) throw BridgeException("Audiomack asks to slow down (429): try again in a few minutes")
-            if (answer.code !in 200..299) throw BridgeException("Audiomack HTTP ${answer.code}" + problemIn(answer.json))
+            if (answer.code !in 200..299 && answer.code !in refusals) throw BridgeException(refusal(answer))
             return answer
         }
     }
+
+    private fun refusal(a: Answer): String = "Audiomack HTTP ${a.code}" + problemIn(a.json)
 
     private fun request(method: String, path: String, query: List<Pair<String, String>>, form: List<Pair<String, String>>, ck: String, cs: String, token: String, secret: String): Request {
         val base = API + path
@@ -249,9 +257,56 @@ class AudiomackWebClient(private val host: WebHost) {
         songIds.forEach { call("POST", "/playlist/$pid/track", query = listOf("music_id" to it)) }
     }
 
-    fun remove(playlistId: String, songIds: List<String>) {
+    /**
+     * Takes [songIds] out of the playlist, every copy of each, and answers the ones it still lists afterwards.
+     *
+     * The site has had two addresses for it (see the head of this file): the song's own first, the
+     * other only where that one is refused as an address or as a form (404, 405, 422), never after a yes.
+     * The playlist is then read back: a song that is there twice may lose one copy a call.
+     */
+    fun remove(playlistId: String, songIds: List<String>): List<String> {
         val pid = pid(playlistId)
-        songIds.forEach { call("DELETE", "/playlist/$pid/track", form = listOf("music_id" to it)) }
+        val wanted = songIds.distinct()
+        var inForm = false
+        /** Null once the song is out, else why both ways refused it. */
+        fun takeOut(song: String): String? {
+            fun ask(form: Boolean) =
+                if (form) call("DELETE", "/playlist/$pid/track", form = listOf("music_id" to song), refusals = OTHER_WAY)
+                else call("DELETE", "/playlist/$pid/track/${pathPart(song)}", refusals = OTHER_WAY)
+            val first = ask(inForm)
+            if (first.code !in OTHER_WAY) return null
+            val second = ask(!inForm)
+            if (second.code !in OTHER_WAY) { inForm = !inForm; return null }
+            return refusal(first)
+        }
+        var gone: Set<String> = emptySet()
+        for (song in wanted) {
+            if (song in gone) continue
+            val why = takeOut(song) ?: continue
+            // Refused both ways: a song that had already left is no failure, any other is, and the rest is not asked for.
+            val listed = tracks(playlistId).mapTo(HashSet()) { it.id }
+            if (song in listed) throw BridgeException(why)
+            gone = wanted.toSet() - listed
+        }
+        var left = stillListed(playlistId, wanted) ?: return emptyList()
+        while (left.isNotEmpty()) {
+            left.distinct().forEach { takeOut(it) }
+            val now = stillListed(playlistId, wanted) ?: break
+            val stuck = now.size >= left.size
+            left = now
+            // Nothing went this time: Audiomack says yes and keeps them.
+            if (stuck) break
+        }
+        return left.distinct()
+    }
+
+    /** The entries of the playlist, copies included, that are one of [songIds]; null when it cannot be read just now (the removals were answered). */
+    private fun stillListed(playlistId: String, songIds: List<String>): List<String>? = try {
+        val ids = songIds.toSet()
+        tracks(playlistId).map { it.id }.filter { it in ids }
+    } catch (e: BridgeException) {
+        BridgeNet.log("audiomack", "the playlist could not be read back after a removal: ${e.message}")
+        null
     }
 
     fun delete(playlistId: String) { call("DELETE", "/playlist/${pid(playlistId)}") }
@@ -355,6 +410,8 @@ class AudiomackWebClient(private val host: WebHost) {
         private const val PAGE = 50
         private const val MAX_PAGES = 200
         private const val MAX_SCRIPTS = 80
+        /** What a removal's address answers when it is not the one Audiomack takes: the other is asked then. */
+        private val OTHER_WAY = setOf(404, 405, 422)
         /** The site's own values are read again after this long when it refuses a call (they may have changed). */
         private const val CONSUMER_TTL_MS = 60 * 60 * 1000L
 

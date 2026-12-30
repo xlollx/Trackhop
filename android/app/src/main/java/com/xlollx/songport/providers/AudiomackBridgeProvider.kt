@@ -108,17 +108,23 @@ class AudiomackBridgeProvider(override val slot: String = "") : MusicProvider, W
         withContext(Dispatchers.IO) { call(ctx, "audiomack.delete", playlistId) }
     }
 
-    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = write(ctx, "audiomack.add", playlistId, tracks)
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { write(ctx, "audiomack.add", playlistId, tracks) }
 
-    override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) = write(ctx, "audiomack.remove", playlistId, tracks)
+    /** What Audiomack still lists is an error here: who calls this wants every song gone. */
+    override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        if (removeTracksReportingKept(ctx, playlistId, tracks).isNotEmpty()) throw ProviderException(ctx.text("removal_still_listed", displayName))
+    }
 
-    /** In chunks, so a long list shows its progress in the log. */
-    private suspend fun write(ctx: Env, method: String, playlistId: String, tracks: List<Track>) {
-        if (tracks.isEmpty()) return
+    /** The songs the playlist, read again, still lists after Audiomack said it removed them ("kept"; an older Bridge says nothing). */
+    override suspend fun removeTracksReportingKept(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> =
+        write(ctx, "audiomack.remove", playlistId, tracks)
+
+    /** In chunks, so a long list shows its progress in the log; the ids each answer names as "kept". */
+    private suspend fun write(ctx: Env, method: String, playlistId: String, tracks: List<Track>): Set<String> {
         val id = if (playlistId == MusicProvider.LIKED_ID) LIKED else playlistId
-        withContext(Dispatchers.IO) {
-            tracks.chunked(25).forEach { chunk ->
-                call(ctx, method, id, Bundle().apply { putStringArray("ids", chunk.map { it.id }.toTypedArray()) })
+        return withContext(Dispatchers.IO) {
+            tracks.chunked(25).flatMapTo(LinkedHashSet()) { chunk ->
+                call(ctx, method, id, Bundle().apply { putStringArray("ids", chunk.map { it.id }.toTypedArray()) }).getStringArray("kept").orEmpty().toList()
             }
         }
     }

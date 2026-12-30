@@ -109,9 +109,16 @@ class AudiomackWebServerProvider(override val slot: String = "") : CookieConnect
         io(ctx) { c -> if (playlistId == MusicProvider.LIKED_ID) c.like(tracks.map { it.id }, on = true) else c.add(playlistId, tracks.map { it.id }) }
     }
 
+    /** What Audiomack still lists is an error here: who calls this wants every song gone. */
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        if (tracks.isEmpty()) return
-        io(ctx) { c -> if (playlistId == MusicProvider.LIKED_ID) c.like(tracks.map { it.id }, on = false) else c.remove(playlistId, tracks.map { it.id }) }
+        if (removeTracksReportingKept(ctx, playlistId, tracks).isNotEmpty()) throw ProviderException(ctx.text("removal_still_listed", displayName))
+    }
+
+    /** The songs the playlist, read again, still lists after Audiomack said it removed them. */
+    override suspend fun removeTracksReportingKept(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> {
+        if (tracks.isEmpty()) return emptySet()
+        val ids = tracks.map { it.id }
+        return io(ctx) { c -> if (playlistId == MusicProvider.LIKED_ID) { c.like(ids, on = false); emptySet() } else c.remove(playlistId, ids).toSet() }
     }
 
     private fun cache(ctx: Env): KeyValues = ctx.keyValues(ServerWebHost.kvName("audiomack_web", slot))

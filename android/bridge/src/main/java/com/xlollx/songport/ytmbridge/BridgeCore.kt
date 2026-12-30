@@ -607,12 +607,14 @@ object BridgeCore {
                     val ids = extras?.getStringArray("ids")?.toList() ?: emptyList()
                     val on = method == "audiomack.add"
                     val c = AudiomackWebClient(ctx, slot)
+                    var kept = emptyList<String>()
                     try {
-                        when { id == LIKED -> c.like(ids, on); on -> c.add(id, ids); else -> c.remove(id, ids) }
+                        when { id == LIKED -> c.like(ids, on); on -> c.add(id, ids); else -> kept = c.remove(id, ids) }
                     } finally {
                         audiomackCache.invalidate(ck(slot, id))
                     }
-                    Bundle()
+                    // Still listed by Audiomack after it said yes: Trackhop counts them as not removed.
+                    Bundle().apply { if (!on) putStringArray("kept", kept.toTypedArray()) }
                 }
                 "audiomack.delete" -> { val id = arg ?: return err("missing playlist id"); try { AudiomackWebClient(ctx, slot).delete(id) } finally { audiomackCache.invalidate(ck(slot, id)) }; Bundle() }
                 // ---- LiveOne web session: the presets (as liked songs), read whole and added to; search without an account.

@@ -140,6 +140,29 @@ class AudiomackWebServerTest {
         assertTrue(e is ProviderException && e.message!!.contains("sign in again") && e.message!!.contains("paste fresh cookies"))
     }
 
+    @Test fun aSongAudiomackStillListsAfterItsRemovalIsSaid() {
+        var songs = listOf("11", "12")
+        var stuck = false
+        answer = { r ->
+            when {
+                r.host != "api.audiomack.com" -> audiomack()(r)
+                r.path.startsWith("/v1/user/playlists/page/") -> Answer(if (r.path.endsWith("/1")) """{"results":[{"id":7001,"title":"Mine","url_slug":"mine","artist":{"url_slug":"listener"}}]}""" else """{"results":[]}""")
+                r.path == "/v1/playlist/listener/mine" -> Answer("""{"results":{"id":7001,"tracks":[${songs.joinToString(",") { """{"id":$it,"title":"Song $it","artist":"A"}""" }}]}}""")
+                r.method == "DELETE" -> { if (!stuck) songs = songs - r.path.substringAfterLast('/'); Answer("", 204) }
+                else -> audiomack()(r)
+            }
+        }
+        val env = env()
+        val p = AudiomackWebServerProvider()
+        runBlocking { p.connect(env, cookies, null) }
+        assertEquals(emptySet<String>(), runBlocking { p.removeTracksReportingKept(env, "7001", listOf(Track("11", "Song 11"))) })
+        assertEquals(listOf("12"), songs)
+        stuck = true
+        assertEquals(setOf("12"), runBlocking { p.removeTracksReportingKept(env, "7001", listOf(Track("12", "Song 12"))) })
+        val e = failure { p.removeTracks(env, "7001", listOf(Track("12", "Song 12"))) }
+        assertTrue(e is ProviderException && "still lists" in e.message!!)
+    }
+
     @Test fun aRefusedPasteStoresNothing() {
         answer = { r -> if (r.host == "api.audiomack.com") Answer("""{"errorcode":1038}""", 401) else audiomack()(r) }
         val env = env()
