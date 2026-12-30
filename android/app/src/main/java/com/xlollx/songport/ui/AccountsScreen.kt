@@ -835,6 +835,13 @@ private fun ProviderCard(
     }
 }
 
+/** What the system's picker offers as a playlist file. */
+internal val PLAYLIST_FILES = arrayOf(
+    "text/*", "text/csv", "text/comma-separated-values", "text/plain",
+    "application/json", "application/xml", "text/xml",
+    "audio/x-mpegurl", "application/vnd.apple.mpegurl", "application/octet-stream",
+)
+
 /** What the File card in Accounts asks of Tools › File playlists, where importing and pasting live (#85); OPEN: the page alone, both on it (the first sheet's file row). */
 enum class FilesStart { IMPORT, PASTE, OPEN }
 
@@ -876,13 +883,7 @@ internal fun FilesCard(
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
     val importLauncher = if (onOpenInTools != null) null
     else rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> pendingImport = uri }
-    fun launchImport() = importLauncher?.launch(
-        arrayOf(
-            "text/*", "text/csv", "text/comma-separated-values", "text/plain",
-            "application/json", "application/xml", "text/xml",
-            "audio/x-mpegurl", "application/vnd.apple.mpegurl", "application/octet-stream",
-        )
-    )
+    fun launchImport() = importLauncher?.launch(PLAYLIST_FILES)
     LaunchedEffect(pendingImport) {
         val uri = pendingImport ?: return@LaunchedEffect
         pendingImport = null
@@ -900,6 +901,8 @@ internal fun FilesCard(
                 LibraryImport.startFile(ctx, uri, name)
                 return@launch
             }
+            // One named as a playlist that is here: update that one, or make a new one (#267)?
+            if (withContext(Dispatchers.IO) { runCatching { LibraryImport.asksFirst(ctx.applicationContext, uri, name) }.getOrDefault(false) }) return@launch
             var leftOut = com.xlollx.songport.sync.ItunesLibrary.LeftOut()
             val result = withContext(Dispatchers.IO) {
                 runCatching {
@@ -980,7 +983,8 @@ internal fun FilesCard(
                         val s = com.xlollx.songport.sync.SetlistImport.fetch(com.xlollx.songport.platform.AndroidEnv.of(ctx), link)
                         val id = withContext(Dispatchers.IO) { LocalFilesProvider.importTracks(ctx, if (name.isBlank()) s.name else name, s.tracks) }
                         Playlist(id, id, s.tracks.size)
-                    } else withContext(Dispatchers.IO) { LocalFilesProvider.importFileAsPlaylist(ctx, "$name.txt", text) }
+                    } else if (withContext(Dispatchers.IO) { pastedOver(ctx, name, text) }) return@launch
+                    else withContext(Dispatchers.IO) { LocalFilesProvider.importFileAsPlaylist(ctx, "$name.txt", text) }
                     onMain {
                         version++
                         // A pasted list, like an imported file, can go straight to a service.
@@ -1038,6 +1042,16 @@ internal fun FilesCard(
             }
         }
     }
+}
+
+/** A list pasted under the name of a playlist that is here: [FileUpdates] asks which of the two it is for (#267). */
+private fun pastedOver(ctx: android.content.Context, name: String, text: String): Boolean {
+    val id = LocalFilesProvider.namesake(ctx.env, LocalFilesProvider.nameOf("$name.txt")) ?: return false
+    val s = ctx.env.store.data.settings
+    val tracks = com.xlollx.songport.sync.PlaylistFiles.parseText(text, com.xlollx.songport.sync.NamePatterns.compileAll(s.fileNamePatterns))
+    if (tracks.isEmpty()) return false
+    FileUpdates.ask(ctx.applicationContext, id, listOf(FileUpdates.Item(id, com.xlollx.songport.sync.FileUpdate.Read(tracks))), exists = true)
+    return true
 }
 
 /** A connector with no account (the charts): nothing to connect, only what it is. */
