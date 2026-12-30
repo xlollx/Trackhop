@@ -88,8 +88,14 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
         val label = if (parts.size > 1) "${playlist.name} (${b.part}/${b.parts})" else playlist.name
         linkRow(b.url, label, if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else "", told)
     }
-    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back, follow != null)}$rows${if (ShareLink.canFollow(p, playlist)) followHtml(r, group, follow != null, back) else ""}${tellChoice(p, playlist.id, back)}$SHARE_SCRIPT</details>"""
+    // The songs make the link too long for a QR code: the invitation alone has room in one.
+    val short = if (follow != null && parts.none { ShareLink.qrSvg(it.url) != null }) qrHtml(Invite.BASE + invitation) else ""
+    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${choicesHtml(all, ::on, back, group, follow != null)}${if (group == null && ShareLink.canFollow(p, playlist)) followStartHtml(back) else ""}${tellChoice(p, playlist.id, back, kept(r.query))}$rows$short$SHARE_SCRIPT</details>"""
 }
+
+/** What is ticked on the card, as the end of its address: kept by what else is touched there. */
+internal fun kept(query: Map<String, String>): String =
+    query.filterKeys { it == "chosen" || it == "follow" || it.startsWith("with_") }.entries.joinToString("") { (k, v) -> "&${q(k)}=${q(v)}" }
 
 /** The buttons that share need the browser's own way to: without it they stay hidden. */
 internal const val SHARE_SCRIPT = """<script>if(navigator.share)document.querySelectorAll(".share").forEach(function(b){b.style.display=""})</script>"""
@@ -98,8 +104,11 @@ internal const val SHARE_SCRIPT = """<script>if(navigator.share)document.querySe
 private fun Web.linkRow(url: String, label: String, above: String, told: String = ""): String {
     val share = """<button type="button" class="share" style="display:none" data-text="${h(env.text("discover_link_message", label, url))}" onclick="${told}navigator.share({text:this.dataset.text}).catch(function(){})">${h(env.text("discover_link_share"))}</button>"""
     val copy = """<button type="button" class="secondary" onclick="${told}var i=this.closest('.row').querySelector('input');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${h(env.text("discover_link_copy"))}</button>"""
-    return """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">$above<input type="text" readonly value="${h(url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><div class="actions" style="margin-top:8px">$share $copy</div><p><a href="${h(url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${ShareLink.qrSvg(url) ?: ""}</div>"""
+    return """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">$above<input type="text" readonly value="${h(url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><div class="actions" style="margin-top:8px">$share $copy</div><p><a href="${h(url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p>${qrHtml(url)}</div></div>"""
 }
+
+/** The QR code of [url], shown when asked for; "" when it is too long for one. */
+private fun qrHtml(url: String): String = ShareLink.qrSvg(url)?.let { "<details><summary>${th("web_show_qr")}</summary>$it</details>" }.orEmpty()
 
 /** What can go as a link of its own from [t]: the song (or saved album, or followed artist), its album, its artist. A podcast cannot. */
 private fun ones(t: Track): List<Track> = if (t.kind == Track.KIND_PODCAST || t.title.isBlank()) emptyList() else listOf(t) + UniversalLink.around(t)
@@ -118,8 +127,14 @@ internal fun Web.shareOneCard(r: Web.Req, tracks: List<Track>): String {
     return if (rows.isEmpty()) "" else """<div class="card" id="one">$rows$SHARE_SCRIPT</div>"""
 }
 
-/** The services the link opens the whole playlist on, each with who can open it there and, for one that others cannot, the button that lets them. */
-private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candidate) -> Boolean, back: String, follow: Boolean): String {
+/**
+ * What goes in the link, each touch making it anew: the services it opens the whole playlist on, with who can open it
+ * there and, for one that others cannot, the button that lets them; and, once others can follow it ([group]), the
+ * invitation, with the way to stop.
+ */
+private fun Web.choicesHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candidate) -> Boolean, back: String, group: SharedGroup?, follow: Boolean): String {
+    if (all.isEmpty() && group == null) return ""
+    val touch = "onchange=\"this.form.submit()\""
     val rows = all.joinToString("") { c ->
         val who = when (c.reach) {
             LinkTwins.Reach.EVERYONE -> env.text("link_twins_everyone")
@@ -127,7 +142,7 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
             LinkTwins.Reach.NOBODY -> env.text("link_twins_private")
             LinkTwins.Reach.UNKNOWN -> env.text("link_twins_unknown", c.twin.name)
         }
-        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}" value="1"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;vertical-align:middle;max-width:calc(100% - 28px)">${logo(c.twin.service, 28)}<span style="flex:1 1 6em"><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></span></label>""" +
+        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}" value="1" $touch${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;vertical-align:middle;max-width:calc(100% - 28px)">${logo(c.twin.service, 28)}<span style="flex:1 1 6em"><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></span></label>""" +
             if (c.canOpen) """<p style="margin:0 0 8px"><button form="open_${h(c.twin.service)}" class="secondary">${h(env.text(if (c.byLinkOnly) "link_twins_make_by_link" else "link_twins_make_public", c.twin.name))}</button></p>""" else ""
     }
     // Forms do not nest: the one of each button above, which changes a playlist, comes after the one of the choice.
@@ -135,22 +150,22 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
         """<form method="post" action="$back" id="open_${h(c.twin.service)}"><input type="hidden" name="action" value="openlink"><input type="hidden" name="with" value="${h(c.twin.service)}"></form>"""
     }
     val title = if (all.size == 1) env.text("link_twins_switch_one", all[0].twin.name) else env.text("link_twins_switch")
-    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1">${if (follow) """<input type="hidden" name="follow" value="on">""" else ""}<p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows<p><button class="secondary">${th("web_update_the_link")}</button></p></form>$open"""
+    val twins = if (all.isEmpty()) "" else """<p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows"""
+    val invite = if (group == null) "" else """<label class="check" id="follow"><input type="checkbox" name="follow" $touch${if (follow) " checked" else ""}> <span><b>${h(env.text("follow_switch"))}</b><br><span class="muted">${h(env.text("follow_switch_desc"))}</span></span></label>"""
+    val stop = if (group == null) "" else (if (follow) """<p class="err">${h(env.text("follow_key_note"))}</p>""" else "") +
+        """<div class="actions" style="margin-bottom:16px">${Html.postButton(back, env.text("follow_stop"), "danger", mapOf("action" to "unfollow"), confirm = env.text("follow_stop_confirm"))}</div>"""
+    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1">$twins$invite<noscript><p><button class="secondary">${th("web_update_the_link")}</button></p></noscript></form>$open$stop"""
 }
 
-/** "Let others get it on their own service": what it means and the button that turns it on, or the box for this link and the way to stop. */
-private fun Web.followHtml(r: Web.Req, group: SharedGroup?, on: Boolean, back: String): String {
+/** "Let others follow it", before the first link: what it means, in the app's words and order, and the button that turns it on. */
+private fun Web.followStartHtml(back: String): String {
     fun say(k: String, vararg a: Any) = h(env.text(k, *a))
-    if (group == null) return """<details id="follow"><summary>${say("follow_switch")}</summary><p class="muted">${say("follow_switch_desc")}</p>
-<ul>${listOf("follow_know_read", "follow_know_write", "follow_know_stop").joinToString("") { "<li>${say(it)}</li>" }}<li>${say("follow_know_ntfy", NtfyServer.hostOf(ShareLink.DEFAULT_NTFY))}</li></ul>
-<form method="post" action="$back"><input type="hidden" name="action" value="follow">
-<label for="fserver">${say("shared_ntfy_server")}</label><input type="url" id="fserver" name="server" value="${h(ShareLink.DEFAULT_NTFY)}">
+    return """<details id="follow"><summary>${say("follow_switch")}</summary><p class="muted">${say("follow_switch_desc")}</p>
+${listOf("follow_know_read", "follow_know_write", "follow_know_stop").joinToString("") { "<p>${say(it)}</p>" }}
+<form method="post" action="$back"><input type="hidden" name="action" value="follow"><p><b>${say("follow_via")}</b></p>
+<label for="fserver">${say("shared_ntfy_server")}</label><input type="url" id="fserver" name="server" value="${h(ShareLink.DEFAULT_NTFY)}" aria-describedby="fserverd"><p class="muted" id="fserverd">${say("follow_know_ntfy", NtfyServer.hostOf(ShareLink.DEFAULT_NTFY))}</p>
 <label for="fname">${say("follow_your_name")}</label><input type="text" id="fname" name="name" maxlength="40" aria-describedby="fnamed"><p class="muted" id="fnamed">${say("follow_your_name_desc")}</p>
 <p><button class="secondary">${say("follow_start")}</button></p></form></details>"""
-    val kept = r.query.filterKeys { it == "chosen" || it.startsWith("with_") }.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
-    val note = if (on) """<p class="err">${say("follow_key_note")}</p>${ShareLink.qrSvg(Invite.BASE + PlaylistFollow.invitation(env, group)).orEmpty()}""" else ""
-    return """<form method="get" action="$back#send" id="follow"><input type="hidden" name="send" value="1">$kept<label class="check"><input type="checkbox" name="follow"${if (on) " checked" else ""}> <span><b>${say("follow_switch")}</b><br><span class="muted">${say("follow_switch_desc")}</span></span></label><p><button class="secondary">${th("web_update_the_link")}</button></p></form>$note
-<div class="actions" style="margin-bottom:16px">${Html.postButton(back, env.text("follow_stop"), "danger", mapOf("action" to "unfollow"), confirm = env.text("follow_stop_confirm"))}</div>"""
 }
 
 /** POST action=follow (others can follow the playlist from now on; its songs go out at once) and action=unfollow. */

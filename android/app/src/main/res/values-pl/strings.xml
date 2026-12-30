@@ -6194,8 +6194,8 @@
     <string name="link_twins_make_by_link">Pozwól otwierać w %1$s każdemu, kto ma link</string>
     <string name="link_twins_opened_public">Playlista jest teraz publiczna w %1$s.</string>
     <string name="link_twins_opened_by_link">Każdy, kto ma link, może teraz otworzyć playlistę w %1$s.</string>
-    <string name="follow_switch">Niech inni mają ją w swoim serwisie</string>
-    <string name="follow_switch_desc">Kto otworzy ten link w Trackhop, może zrobić sobie własną, zawsze aktualną kopię. Twoja playlista może pozostać prywatna.</string>
+    <string name="follow_switch">Pozwól innym ją obserwować</string>
+    <string name="follow_switch_desc">Kto otworzy link w Trackhop, dostanie własną, zawsze aktualną kopię. Twoja playlista może pozostać prywatna.</string>
     <string name="follow_start_title">Pozwól innym obserwować tę playlistę</string>
     <string name="follow_know_read">Kto ma link, może czytać playlistę, także gdy link zostanie przekazany dalej: jej utwory i to, kiedy każdy doszedł.</string>
     <string name="follow_know_write">Tylko ty możesz ją zmieniać. Nie widzisz, kto ją obserwuje, chyba że poda imię.</string>
@@ -6267,4 +6267,8 @@
     <string name="fwatch_looked">Dodane: %1$d · Zaktualizowane: %2$d · Do sprawdzenia: %3$d</string>
     <string name="fwatch_phone">Sprawdzany przed każdą zaplanowaną synchronizacją i po otwarciu tej strony.</string>
     <string name="whats_new_26_more_watch">Można obserwować folder z plikami playlist: gdy plik się zmieni, jego playlista z pliku sama się zaktualizuje.</string>
+    <string name="follow_exact_desc">Twoja playlista jest taka jak oryginał: to, co dodasz sam, zostanie usunięte.</string>
+    <string name="follow_log">Co doszło, a co zniknęło</string>
+    <string name="follow_first">Pierwsza kopia, utwory: %1$d</string>
+    <string name="linkup_choose">Wybierz swój serwis</string>
 </resources>

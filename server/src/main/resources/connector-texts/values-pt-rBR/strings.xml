@@ -1515,12 +1515,12 @@
     <string name="web_left_your_playlist_stays_as_it">Você saiu de %1$s. Sua playlist fica como está.</string>
     <string name="web_syncing_2">Sincronizando %1$s.</string>
     <string name="web_joined_its_songs_are_coming">Você entrou em %1$s: as músicas estão chegando.</string>
-    <string name="web_a_playlist_shared_with_friends">Uma playlist compartilhada com amigos: o que um adiciona chega aos outros. Cole o link de convite que um membro enviou (Compartilhadas › Convidar no app) e escolha onde guardá-la aqui. Grupos em pasta compartilhada precisam do celular.</string>
-    <string name="web_join_with_an_invite_link">Entrar com um link de convite</string>
+    <string name="web_a_playlist_shared_with_friends">Uma playlist compartilhada com amigos: o que um adiciona chega aos outros. Cole o link de convite que um membro enviou (Compartilhadas › Convidar no app) e escolha onde guardá-la aqui. Grupos em pasta compartilhada precisam do celular. Quem deixa você seguir uma playlist também envia um link assim.</string>
+    <string name="web_join_with_an_invite_link">Entrar ou seguir com um link</string>
     <string name="web_how_the_others_will_see_you">Como os outros verão você</string>
     <string name="web_keep_it_on">Guardar em</string>
-    <string name="web_a_new_playlist_there_named_as">Uma nova playlist lá, com o nome do grupo.</string>
-    <string name="web_join">Entrar</string>
+    <string name="web_a_new_playlist_there_named_as">Uma nova playlist lá, com o mesmo nome.</string>
+    <string name="web_join">Entrar ou seguir</string>
     <plurals name="web_members"><item quantity="one">%1$s membro:</item><item quantity="other">%1$s membros:</item></plurals>
     <string name="web_kept_on">guardada em %1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">Sair de %1$s? Sua playlist fica como está.</string>
@@ -2175,4 +2175,5 @@
     <string name="web_fwatch_minute">Verificada a cada minuto.</string>
     <string name="web_fwatch_own_folder">O servidor é compartilhado: use uma pasta sua, com o mesmo nome do seu usuário, como /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">O Trackhop instalado com Flatpak não vê %1$s. Se a pasta existe, abra-a para o Trackhop, só para leitura, com este comando e inicie o Trackhop de novo: %2$s</string>
+    <string name="web_show_qr">Mostrar o código QR</string>
 </resources>

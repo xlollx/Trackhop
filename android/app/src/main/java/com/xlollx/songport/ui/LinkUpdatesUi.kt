@@ -110,11 +110,11 @@ internal fun GotListSheet(got: LinkUpdates.Got, onLook: (() -> Unit)?, onMessage
     val ctx = LocalContext.current
     val app = ctx.applicationContext
     val scope = rememberCoroutineScope()
-    var to by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val made = remember { MadePlaylist() }
     val services = remember { Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx.env) && it.canWrite && it.canCreatePlaylists } }
+    var to by rememberSaveable { mutableStateOf(LinkUpdates.service(ctx.env, services.map { it.id })) }
     fun act(block: suspend () -> List<com.xlollx.songport.model.SyncJob>) {
         busy = true; error = null
         scope.launch {
@@ -133,7 +133,7 @@ internal fun GotListSheet(got: LinkUpdates.Got, onLook: (() -> Unit)?, onMessage
                     is LinkUpdates.Got.New -> {
                         Text(stringResource(R.string.linkup_new_desc, got.tracks.size), style = MaterialTheme.typography.bodyMedium)
                         if (services.isEmpty()) Text(stringResource(R.string.no_connected_providers), style = MaterialTheme.typography.bodyMedium)
-                        else { Text(stringResource(R.string.editor_target), style = MaterialTheme.typography.labelLarge); ServicePicker(services, to, onSelect = { to = it }) }
+                        else { Text(stringResource(if (to == null) R.string.linkup_choose else R.string.shared_service), style = MaterialTheme.typography.labelLarge); ServicePicker(services, to, onSelect = { to = it }) }
                     }
                     is LinkUpdates.Got.Update -> if (nothing) Text(stringResource(R.string.linkup_same, got.copy.name)) else {
                         Text(stringResource(R.string.linkup_update_count, got.add.size, got.remove.size), style = MaterialTheme.typography.titleMedium)
@@ -175,7 +175,7 @@ internal fun GotListSheet(got: LinkUpdates.Got, onLook: (() -> Unit)?, onMessage
 
 /** The first songs of a list, and how many more there are. */
 @Composable
-private fun GotSongs(title: String, songs: List<Track>) {
+internal fun GotSongs(title: String, songs: List<Track>) {
     if (songs.isEmpty()) return
     Column {
         Text(title, style = MaterialTheme.typography.labelLarge)

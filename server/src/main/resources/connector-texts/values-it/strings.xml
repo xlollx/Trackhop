@@ -1515,12 +1515,12 @@
     <string name="web_left_your_playlist_stays_as_it">Hai lasciato %1$s. La tua playlist resta com\'è.</string>
     <string name="web_syncing_2">%1$s si sta sincronizzando.</string>
     <string name="web_joined_its_songs_are_coming">Sei in %1$s: i suoi brani stanno arrivando.</string>
-    <string name="web_a_playlist_shared_with_friends">Una playlist condivisa con amici: i brani aggiunti da una parte arrivano agli altri. Incolla il link d\'invito che ti ha mandato un membro (Condivise › Invita nell\'app) e scegli dove tenerla qui. Per i gruppi in una cartella condivisa serve il telefono.</string>
-    <string name="web_join_with_an_invite_link">Entra con un link d\'invito</string>
+    <string name="web_a_playlist_shared_with_friends">Una playlist condivisa con amici: i brani aggiunti da una parte arrivano agli altri. Incolla il link d\'invito che ti ha mandato un membro (Condivise › Invita nell\'app) e scegli dove tenerla qui. Per i gruppi in una cartella condivisa serve il telefono. Anche chi ti lascia seguire una playlist manda un link così.</string>
+    <string name="web_join_with_an_invite_link">Entra o segui con un link</string>
     <string name="web_how_the_others_will_see_you">Come ti vedranno gli altri</string>
     <string name="web_keep_it_on">Tienila su</string>
-    <string name="web_a_new_playlist_there_named_as">Lì una playlist nuova, con il nome del gruppo.</string>
-    <string name="web_join">Entra</string>
+    <string name="web_a_new_playlist_there_named_as">Lì una playlist nuova, con lo stesso nome.</string>
+    <string name="web_join">Entra o segui</string>
     <plurals name="web_members"><item quantity="one">%1$s membro:</item><item quantity="other">%1$s membri:</item></plurals>
     <string name="web_kept_on">tenuta su %1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">Lasciare %1$s? La tua playlist resta com\'è.</string>
@@ -2175,4 +2175,5 @@
     <string name="web_fwatch_minute">Guardata ogni minuto.</string>
     <string name="web_fwatch_own_folder">Il server è condiviso: usa una cartella tua, che si chiama come il tuo nome utente, per esempio /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop installato con Flatpak non vede %1$s. Se la cartella c\'è, aprila a Trackhop, in sola lettura, con questo comando, poi riavvia Trackhop: %2$s</string>
+    <string name="web_show_qr">Mostra il codice QR</string>
 </resources>

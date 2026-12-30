@@ -5636,8 +5636,8 @@
     <string name="link_twins_make_by_link">%1$s でリンクを知っている人に開放する</string>
     <string name="link_twins_opened_public">プレイリストは %1$s で公開になりました。</string>
     <string name="link_twins_opened_by_link">リンクを知っている人は %1$s でプレイリストを開けるようになりました。</string>
-    <string name="follow_switch">ほかの人が自分のサービスで聴けるようにする</string>
-    <string name="follow_switch_desc">このリンクを Trackhop で開いた人は、いつも最新の自分用コピーを作れます。あなたのプレイリストは非公開のままで構いません。</string>
+    <string name="follow_switch">ほかの人がフォローできるようにする</string>
+    <string name="follow_switch_desc">リンクを Trackhop で開いた人は、いつも最新の自分用コピーを持てます。あなたのプレイリストは非公開のままで構いません。</string>
     <string name="follow_start_title">このプレイリストをフォローできるようにする</string>
     <string name="follow_know_read">リンクを持っている人は、転送された場合も含めて、曲とそれぞれの追加日時を読めます。</string>
     <string name="follow_know_write">変更できるのはあなただけです。名前を伝えた人を除き、誰がフォローしているかは表示されません。</string>
@@ -5709,4 +5709,8 @@
     <string name="fwatch_looked">追加: %1$d · 更新: %2$d · 要確認: %3$d</string>
     <string name="fwatch_phone">予約した同期の前と、このページを開いたときに確認します。</string>
     <string name="whats_new_26_more_watch">プレイリストファイルのフォルダを監視できます。ファイルが変わると、そのファイルのプレイリストも自動で更新されます。</string>
+    <string name="follow_exact_desc">プレイリストを共有元と同じに保ちます。自分で追加した曲は外されます。</string>
+    <string name="follow_log">増えた曲と減った曲</string>
+    <string name="follow_first">最初のコピー: %1$d 曲</string>
+    <string name="linkup_choose">サービスを選んでください</string>
 </resources>

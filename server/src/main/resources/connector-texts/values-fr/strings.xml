@@ -1515,12 +1515,12 @@
     <string name="web_left_your_playlist_stays_as_it">Vous avez quitté %1$s. Votre playlist reste telle quelle.</string>
     <string name="web_syncing_2">Synchronisation de %1$s.</string>
     <string name="web_joined_its_songs_are_coming">Vous êtes dans %1$s : ses titres arrivent.</string>
-    <string name="web_a_playlist_shared_with_friends">Une playlist partagée entre amis : les titres ajoutés d\'un côté arrivent chez les autres. Collez le lien d\'invitation reçu d\'un membre (Partagées › Inviter dans l\'app), et choisissez où la garder ici. Les groupes dans un dossier partagé demandent le téléphone.</string>
-    <string name="web_join_with_an_invite_link">Rejoindre avec un lien d\'invitation</string>
+    <string name="web_a_playlist_shared_with_friends">Une playlist partagée entre amis : les titres ajoutés d\'un côté arrivent chez les autres. Collez le lien d\'invitation reçu d\'un membre (Partagées › Inviter dans l\'app), et choisissez où la garder ici. Les groupes dans un dossier partagé demandent le téléphone. Qui vous laisse suivre une playlist envoie aussi un lien de ce type.</string>
+    <string name="web_join_with_an_invite_link">Rejoindre ou suivre avec un lien</string>
     <string name="web_how_the_others_will_see_you">Comment les autres vous verront</string>
     <string name="web_keep_it_on">La garder sur</string>
-    <string name="web_a_new_playlist_there_named_as">Une nouvelle playlist là-bas, au nom du groupe.</string>
-    <string name="web_join">Rejoindre</string>
+    <string name="web_a_new_playlist_there_named_as">Une nouvelle playlist là-bas, avec le même nom.</string>
+    <string name="web_join">Rejoindre ou suivre</string>
     <plurals name="web_members"><item quantity="one">%1$s membre :</item><item quantity="other">%1$s membres :</item></plurals>
     <string name="web_kept_on">gardée sur %1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">Quitter %1$s ? Votre playlist reste telle quelle.</string>
@@ -2175,4 +2175,5 @@
     <string name="web_fwatch_minute">Regardé chaque minute.</string>
     <string name="web_fwatch_own_folder">Le serveur est partagé : utilise un dossier à toi, qui porte ton nom d\'utilisateur, par exemple /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop installé avec Flatpak ne voit pas %1$s. Si le dossier existe, ouvre-le à Trackhop, en lecture seule, avec cette commande, puis relance Trackhop : %2$s</string>
+    <string name="web_show_qr">Afficher le code QR</string>
 </resources>

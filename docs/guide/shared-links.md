@@ -69,9 +69,9 @@ can't read an album's or an artist's link, and says so.
 
 ## Let others follow a playlist
 
-The same link can also let whoever opens it **get the playlist on their own service**, kept up to date:
-your playlist can stay private. It is off until you turn on **Let others get it on their own service**
-under a playlist's link. The page then has a part *Get it on my service*: its button opens Trackhop
+The same link can also let whoever opens it **follow the playlist**, with a copy on their own service, kept up to date:
+your playlist can stay private. It is off until you turn on **Let others follow it**
+under a playlist's link. The page then has a part *Follow it on your service*: its button opens Trackhop
 (2.6.0 or later), which makes a playlist on the service they pick and brings in what you add and take
 out from then on. No friend's account, no group to manage: they only follow.
 

@@ -23,10 +23,10 @@ import kotlinx.serialization.json.put
  */
 
 /** On the card of the playlist's links: off until turned on, for this playlist alone. */
-internal fun Web.tellChoice(p: MusicProvider, playlistId: String, back: String): String {
+internal fun Web.tellChoice(p: MusicProvider, playlistId: String, back: String, kept: String): String {
     if (!LinkUpdates.canTell(p.id, playlistId)) return ""
     val on = LinkUpdates.of(env, p.id, playlistId) != null
-    return """<form method="post" action="$back" id="tell"><input type="hidden" name="action" value="${if (on) "untell" else "tell"}"><label class="check"><input type="checkbox"${if (on) " checked" else ""} onchange="this.form.submit()"> <span><b>${h(env.text("linkup_switch"))}</b><br><span class="muted">${h(env.text("linkup_switch_desc"))}</span></span></label><noscript><button class="secondary">${h(env.text("save"))}</button></noscript></form>"""
+    return """<form method="post" action="$back?send=1${h(kept)}" id="tell"><input type="hidden" name="action" value="${if (on) "untell" else "tell"}"><label class="check"><input type="checkbox"${if (on) " checked" else ""} onchange="this.form.submit()"> <span><b>${h(env.text("linkup_switch"))}</b><br><span class="muted">${h(env.text("linkup_switch_desc"))}</span></span></label><noscript><button class="secondary">${h(env.text("save"))}</button></noscript></form>"""
 }
 
 /** POST action=tell and untell, from that choice; action=told: one of the links on the card went to an app or was copied. */
@@ -40,7 +40,7 @@ internal fun Web.tellPost(r: Web.Req, p: MusicProvider, playlistId: String, name
             return send(r.ex, 200, "")
         }
     }
-    redirect(r.ex, "$back?send=1#send")
+    redirect(r.ex, "$back?send=1${kept(r.query)}#send")
 }
 
 /** What a button that shares or copies adds to its click: the message counts as sent. */
@@ -97,13 +97,14 @@ internal fun Web.linkPage(r: Web.Req, text: String, at: String): Boolean {
         res.fold({ id -> redirect(r.ex, (if (id == null) at else "/syncs/${q(id)}") + "?ok=${q(env.text(if (id == null || nothing(got)) "linkup_same" else "linkup_working", got.name))}") }, { redirect(r.ex, "$at?err=${q(it.message ?: tx("web_error"))}") })
         return true
     }
+    val last = LinkUpdates.service(env, copyServices().map { it.id })
     fun form(step: String, button: String, more: String = "", style: String = "") = """<form method="post" action="$at"><input type="hidden" name="step" value="$step"><input type="hidden" name="text" value="${h(text)}">$more<p><button class="$style">$button</button></p></form>"""
     fun list(title: String, songs: List<Track>) = PlaylistNews.songs(env, env.text(title), songs.take(8), (songs.size - 8).coerceAtLeast(0))
     val look = form("look", t("linkup_look"), style = "secondary")
     val body = when {
         got is LinkUpdates.Got.New -> {
             val services = copyServices()
-            "<p>${t("linkup_new_desc", got.tracks.size)}</p>" + (if (services.isEmpty()) "<p>${t("no_connected_providers")}</p>" else form("keep", t("linkup_new"), """<label for="to">${t("editor_target")}</label><select id="to" name="to">${services.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select>""")) + look
+            "<p>${t("linkup_new_desc", got.tracks.size)}</p>" + (if (services.isEmpty()) "<p>${t("no_connected_providers")}</p>" else form("keep", t("linkup_new"), """<label for="to">${t("shared_service")}</label><select id="to" name="to" required>${if (last == null) """<option value="">${t("linkup_choose")}</option>""" else ""}${services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == last) " selected" else ""}>${h(it.label(env))}</option>""" }}</select>""")) + look
         }
         got is LinkUpdates.Got.Update && !nothing(got) -> "<p><b>${t("linkup_update_count", got.add.size, got.remove.size)}</b></p>" + list("notices_came_list", got.add) + list("notices_went_list", got.remove) +
             """<p class="muted">${t("linkup_update_note")}</p>""" + form("update", t("bell_update_update"))

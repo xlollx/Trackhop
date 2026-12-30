@@ -207,6 +207,17 @@ class LinkUpdatesTest {
         assertTrue(LinkUpdates.read(to, send(songs(0))) is LinkUpdates.Got.New)
     }
 
+    @Test fun theServiceIsChosenBeforehandWhereSomethingTells() {
+        val env = com.xlollx.songport.contract.ContractEnv()
+        assertEquals("the only one", "deezer", LinkUpdates.service(env, listOf("deezer")))
+        assertNull("nothing tells", LinkUpdates.service(env, listOf("deezer", "spotify")))
+        fun job(id: String, to: String, ran: Long) = com.xlollx.songport.model.SyncJob(id = id, name = id, source = com.xlollx.songport.model.PlaylistRef("x", "a", "a"), target = com.xlollx.songport.model.PlaylistRef(to, "b", "b"), lastRunEpoch = ran)
+        listOf(job("1", "deezer", 5), job("2", "spotify", 9), job("3", "tidal", 20)).forEach { env.store.upsertJob(it) }
+        assertEquals("the one used last, of those offered", "spotify", LinkUpdates.service(env, listOf("deezer", "spotify")))
+        env.store.updateSettings { it.copy(linkCopies = listOf(LinkCopy("k", 1, "Mix", "Mix", "1"))) }
+        assertEquals("where the last copy went", "deezer", LinkUpdates.service(env, listOf("deezer", "spotify")))
+    }
+
     @Test fun anOrdinaryLinkIsLeftToTheOthers() {
         assertNull(LinkUpdates.read(to, UniversalLink.build("Road trip", songs(0, 1)).url))
         assertNull(LinkUpdates.read(to, "no link at all"))

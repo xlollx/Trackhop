@@ -95,6 +95,19 @@ class PlaylistFollowTest {
         assertEquals(1, SharedGroups.load(ana.env, ana.groupId).members.size)
     }
 
+    @Test fun whatCameAndWhatLeftNamesNobody() {
+        follow(ben, share(Invite.NTFY, "1", "2", "3"))
+        now += 3_600_000; ana.add("4", "5")
+        now += 3_600_000; ana.remove("4")
+        ben.refresh()
+        fun said(m: Member) = SharedGroups.changes(SharedGroups.load(m.env, m.groupId)).map { c -> Triple(c.first, c.came.map { it.title }, c.went.map { it.title }) }
+        val all = said(ben)
+        assertEquals("the newest first", Triple(0, emptyList<String>(), listOf("Song 4")), all.first())
+        assertTrue("Song 5" in all[1].second)
+        assertEquals("the first copy is one line", Triple(3, emptyList<String>(), emptyList<String>()), all.last())
+        assertEquals("who shares it reads the same", all, said(ana))
+    }
+
     @Test fun aNameIsSaidOnceAndOnlyToWhoShares() {
         val message = share(Invite.NTFY, "1")
         val before = ntfy.published

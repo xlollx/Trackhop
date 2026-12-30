@@ -194,6 +194,22 @@ class ShareLinkWebTest {
             assertEquals("", invited(api("GET", "link").body()))
             assertEquals(invite.fields, invited(api("GET", "link?follow=1").body()))
             assertFalse(invite.key in get("/tools/shared").body())
+            // One choice for the whole card: a switch touched makes the link anew, and there is no button to forget.
+            val card = get("$page?send=1&follow=on").body().substringAfter("id=\"send\"").substringBefore("</details></details>")
+            assertEquals(1, Regex("name=\"chosen\"").findAll(card).count())
+            assertTrue(card.contains("name=\"follow\" onchange=\"this.form.submit()\" checked"))
+            // The page of who follows: what came, nobody's name, and their own choice about what they add.
+            val first = env.text("follow_first", com.xlollx.songport.shared.SharedGroups.load(env, g.id).events.size.coerceAtLeast(1)).substringBefore(':')
+            var left = 200
+            while (left-- > 0 && !get("/tools/shared").body().contains(first)) Thread.sleep(50)
+            assertTrue(get("/tools/shared").body().contains(first))
+            assertFalse("not a choice of who shares", get("/tools/shared").body().contains("value=\"mode\""))
+            fun mine(here: Boolean) = env.store.update { d -> d.copy(groups = d.groups.map { it.copy(createdHere = here) }) }
+            mine(false)
+            assertTrue(get("/tools/shared").body().contains("value=\"mode\""))
+            post("/tools/shared", "action=mode&group=${g.id}&keep=1")
+            assertTrue(env.store.data.groups.single().keepMine)
+            mine(true)
             post(page, "action=unfollow")
             assertTrue(env.store.data.groups.isEmpty())
             assertEquals(409, api("GET", "link?follow=1").statusCode())

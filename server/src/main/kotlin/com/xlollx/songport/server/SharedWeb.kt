@@ -4,6 +4,7 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.shared.GroupState
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.SharedGroup
@@ -46,6 +47,10 @@ internal fun Web.sharedPage(r: Web.Req) {
                     val g = SharedServer.groups(env).firstOrNull { it.id == r.form["group"] } ?: throw IllegalArgumentException(tx("web_not_in_that_group"))
                     SharedGroups.leave(env, g); tx("web_left_your_playlist_stays_as_it", g.name)
                 }
+                "mode" -> {
+                    val g = SharedServer.groups(env).firstOrNull { it.id == r.form["group"] && it.follow && !it.createdHere } ?: throw IllegalArgumentException(tx("web_not_in_that_group"))
+                    SharedGroups.setKeepMine(env, g, r.form["keep"] == "1"); tx("web_saved", g.name)
+                }
                 "run" -> {
                     val g = SharedServer.groups(env).firstOrNull { it.id == r.form["group"] } ?: throw IllegalArgumentException(tx("web_not_in_that_group"))
                     startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id }); tx("web_syncing_2", g.name)
@@ -53,7 +58,7 @@ internal fun Web.sharedPage(r: Web.Req) {
                 else -> {
                     val g = SharedServer.join(env, r.form["link"].orEmpty(), r.form["name"].orEmpty(), r.form["service"].orEmpty(), r.form["playlist"])
                     startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id })
-                    tx("web_joined_its_songs_are_coming", g.name)
+                    if (g.follow) env.text("follow_joined", g.name) else tx("web_joined_its_songs_are_coming", g.name)
                 }
             }
         }
@@ -64,7 +69,7 @@ internal fun Web.sharedPage(r: Web.Req) {
     val targets = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { it.canWrite && !it.linkOnly && (!it.requiresAuth || it.isConnected(env)) }
     body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="join"><h3>${th("web_join_with_an_invite_link")}</h3>
 <label for="slink">${th("shared_link")}</label><input type="url" id="slink" name="link" placeholder="https://trackhop.org/join#…" required>
-<label for="sname">${th("shared_your_name")}</label><input type="text" id="sname" name="name" maxlength="40" placeholder="${th("web_how_the_others_will_see_you")}">
+<label for="sname">${th("follow_your_name")}</label><input type="text" id="sname" name="name" maxlength="40" placeholder="${th("web_how_the_others_will_see_you")}">
 <label>${th("web_keep_it_on")}</label><select name="service">${targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select>
 <p class="muted">${th("web_a_new_playlist_there_named_as")}</p><p><button>${th("web_join")}</button></p></form>""")
     val groups = SharedServer.groups(env)
@@ -78,9 +83,24 @@ internal fun Web.sharedPage(r: Web.Req) {
         val stop = if (g.follow) env.text(if (g.createdHere) "follow_stop" else "follow_leave") else tx("diy_leave")
         val ask = if (g.follow) env.text(if (g.createdHere) "follow_stop_confirm" else "follow_leave_confirm") else tx("web_leave_your_playlist_stays_as_it", g.name)
         body.append("""<div class="card"><h3>${h(g.name)}</h3><p class="muted">$who${job?.let { " · ${th("web_kept_on", h(label(it.target.provider)))}" } ?: ""}${job?.lastRunEpoch?.takeIf { it > 0 }?.let { " · ${th("web_last_run_2", h(Html.date(it)))}" } ?: ""}</p>
-<div class="actions">${Html.postButton(back, tx("run_now"), "secondary", mapOf("action" to "run", "group" to g.id))} ${Html.postButton(back, stop, "danger", mapOf("action" to "leave", "group" to g.id), confirm = ask)}</div></div>""")
+${if (g.follow && s != null) followedHtml(g, s, back) else ""}<div class="actions">${Html.postButton(back, tx("run_now"), "secondary", mapOf("action" to "run", "group" to g.id))} ${Html.postButton(back, stop, "danger", mapOf("action" to "leave", "group" to g.id), confirm = ask)}</div></div>""")
     }
     send(r.ex, 200, page(tx("shared_title"), body.toString()))
+}
+
+/** Of a playlist followed from a link: what one's own additions become, for who follows it, and what came and what left, as the app's page has them. */
+private fun Web.followedHtml(g: SharedGroup, s: GroupState, back: String): String {
+    fun say(k: String, vararg a: Any) = h(env.text(k, *a))
+    val mode = if (g.createdHere) "" else """<form method="post" action="$back"><input type="hidden" name="action" value="mode"><input type="hidden" name="group" value="${h(g.id)}"><fieldset><legend>${say("shared_follow_mode")}</legend>""" +
+        listOf(Triple("", "shared_mode_exact", "follow_exact_desc"), Triple("1", "shared_mode_keep", "shared_mode_keep_desc")).joinToString("") { (v, name, desc) ->
+            """<label class="check"><input type="radio" name="keep" value="$v"${if (g.keepMine == (v == "1")) " checked" else ""} onchange="this.form.submit()"> <span><b>${say(name)}</b><br><span class="muted">${say(desc)}</span></span></label>"""
+        } + """</fieldset><noscript><button class="secondary">${say("save")}</button></noscript></form>"""
+    val changes = SharedGroups.changes(s).take(30)
+    val log = if (changes.isEmpty()) "<p>${say("shared_log_empty")}</p>" else changes.joinToString("") { c ->
+        fun songs(k: String, all: List<com.xlollx.songport.model.Track>) = PlaylistNews.songs(env, env.text(k), all.take(8), (all.size - 8).coerceAtLeast(0))
+        """<p class="muted">${h(Html.date(c.at))}</p>""" + (if (c.first > 0) "<p>${say("follow_first", c.first)}</p>" else "") + songs("notices_came_list", c.came) + songs("notices_went_list", c.went)
+    }
+    return """$mode<details class="log"><summary>${say("follow_log")}</summary>$log</details>"""
 }
 
 /** GET /shared, POST /shared (join), DELETE /shared/{group} (leave). */

@@ -75,7 +75,7 @@ internal fun followInvitation(state: FollowState): String {
     return remember(group) { PlaylistFollow.invitation(ctx.env, group) }
 }
 
-/** "Let others get it on their own service": the switch, what the link then is, and the way to stop. */
+/** "Let others follow it": the switch, what the link then is, and the way to stop. */
 @Composable
 internal fun FollowChoice(state: FollowState) {
     if (!state.offered) return

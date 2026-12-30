@@ -5810,8 +5810,8 @@
     <string name="link_twins_make_by_link">%1$s üzerinde bağlantısı olanlara aç</string>
     <string name="link_twins_opened_public">Çalma listesi artık %1$s üzerinde herkese açık.</string>
     <string name="link_twins_opened_by_link">Bağlantısı olan herkes çalma listesini artık %1$s üzerinde açabilir.</string>
-    <string name="follow_switch">Başkaları kendi servisinde dinlesin</string>
-    <string name="follow_switch_desc">Bu bağlantıyı Trackhop ile açan kişi, hep güncel kalan kendi kopyasını oluşturabilir. Listeniz gizli kalabilir.</string>
+    <string name="follow_switch">Başkaları takip edebilsin</string>
+    <string name="follow_switch_desc">Bağlantıyı Trackhop ile açan kişinin hep güncel kalan kendi kopyası olur. Listeniz gizli kalabilir.</string>
     <string name="follow_start_title">Başkaları bu listeyi takip etsin</string>
     <string name="follow_know_read">Bağlantısı olan herkes listeyi okuyabilir, bağlantı iletilse bile: şarkıları ve her birinin ne zaman geldiğini.</string>
     <string name="follow_know_write">Listeyi yalnızca siz değiştirebilirsiniz. Ad vermedikçe kimin takip ettiğini görmezsiniz.</string>
@@ -5883,4 +5883,8 @@
     <string name="fwatch_looked">Eklenen: %1$d · Güncellenen: %2$d · Bakılacak: %3$d</string>
     <string name="fwatch_phone">Her zamanlanmış senkronizasyondan önce ve bu sayfayı açtığında bakılır.</string>
     <string name="whats_new_26_more_watch">Çalma listesi dosyalarının olduğu bir klasör izlenebilir: değişen dosya kendi listesini kendiliğinden günceller.</string>
+    <string name="follow_exact_desc">Listeniz aslıyla aynı olur: kendi eklediğiniz şarkılar çıkarılır.</string>
+    <string name="follow_log">Gelenler ve gidenler</string>
+    <string name="follow_first">İlk kopya: %1$d şarkı</string>
+    <string name="linkup_choose">Servisinizi seçin</string>
 </resources>

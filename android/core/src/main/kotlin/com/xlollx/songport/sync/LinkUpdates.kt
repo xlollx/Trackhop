@@ -288,6 +288,13 @@ object LinkUpdates {
         return jobs
     }
 
+    /** The service a new copy goes to unless the person says another, of those in [among]: the only one, or the one used last. Null when nothing tells. */
+    fun service(env: Env, among: List<String>): String? {
+        val d = env.store.data
+        val used = d.settings.linkCopies.mapNotNull { env.store.job(it.jobId)?.target?.provider } + d.jobs.filter { !it.twin && it.lastRunEpoch > 0 }.sortedByDescending { it.lastRunEpoch }.map { it.target.provider }
+        return among.singleOrNull() ?: used.firstOrNull { it in among }
+    }
+
     /** Does what [got] says: the File playlist changes at once, the playlist on the service with the syncs returned, to run in order. */
     fun apply(env: Env, got: Got.Update): List<SyncJob> {
         val copy = got.copy

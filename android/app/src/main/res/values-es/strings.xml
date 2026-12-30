@@ -5821,8 +5821,8 @@
     <string name="link_twins_make_by_link">Dejar que la abra en %1$s quien tenga el enlace</string>
     <string name="link_twins_opened_public">La playlist ya es pública en %1$s.</string>
     <string name="link_twins_opened_by_link">Quien tenga el enlace ya puede abrir la playlist en %1$s.</string>
-    <string name="follow_switch">Que otros la tengan en su propio servicio</string>
-    <string name="follow_switch_desc">Quien abra este enlace con Trackhop puede hacerse una copia propia, siempre al día. Tu playlist puede seguir siendo privada.</string>
+    <string name="follow_switch">Deja que otros la sigan</string>
+    <string name="follow_switch_desc">Quien abra el enlace con Trackhop tiene una copia propia, siempre al día. Tu playlist puede seguir siendo privada.</string>
     <string name="follow_start_title">Deja que otros sigan esta playlist</string>
     <string name="follow_know_read">Quien tenga el enlace puede leer la playlist, también si se reenvía: sus canciones y cuándo llegó cada una.</string>
     <string name="follow_know_write">Solo tú puedes cambiarla. No ves quién la sigue, salvo que dé un nombre.</string>
@@ -5894,4 +5894,8 @@
     <string name="fwatch_looked">Añadidas: %1$d · Actualizadas: %2$d · Por revisar: %3$d</string>
     <string name="fwatch_phone">Se mira antes de cada sincronización programada y al abrir esta página.</string>
     <string name="whats_new_26_more_watch">Se puede vigilar una carpeta de archivos de playlist: un archivo que cambia actualiza solo su playlist de archivo.</string>
+    <string name="follow_exact_desc">Tu playlist es igual a la suya: lo que añades tú se quita.</string>
+    <string name="follow_log">Qué entró y qué salió</string>
+    <string name="follow_first">Primera copia: %1$d canciones</string>
+    <string name="linkup_choose">Elige tu servicio</string>
 </resources>

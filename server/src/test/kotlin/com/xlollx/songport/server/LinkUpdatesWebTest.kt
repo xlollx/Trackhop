@@ -137,7 +137,7 @@ class LinkUpdatesWebTest {
         fun send(vararg n: Int): String = LinkUpdates.prepare(from, LinkUpdates.of(from, "x", "p") ?: LinkUpdates.start(from, "x", "p", "Mix"), n.map(::t))!!.also { LinkUpdates.commit(from, it) }.texts().single()
         val first = send(0, 1)
         val asks = post("/tools/songs", "text" to first).body()
-        assertTrue(asks, asks.contains("name=\"step\" value=\"keep\"") && asks.contains("<option value=\"deezer\">"))
+        assertTrue(asks, asks.contains("name=\"step\" value=\"keep\"") && asks.contains("<option value=\"deezer\" selected>"))
         assertTrue("nothing yet", env.store.data.jobs.isEmpty())
         assertTrue(post("/tools/songs", "text" to first, "step" to "keep", "to" to "deezer").headers().firstValue("Location").orElse("").startsWith("/syncs/"))
         awaitSongs(0, 1)

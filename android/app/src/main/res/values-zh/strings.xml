@@ -5636,8 +5636,8 @@
     <string name="link_twins_make_by_link">在 %1$s 上允许有链接的人打开</string>
     <string name="link_twins_opened_public">播放列表现已在 %1$s 上公开。</string>
     <string name="link_twins_opened_by_link">有链接的人现在可以在 %1$s 上打开此播放列表。</string>
-    <string name="follow_switch">让其他人在自己的服务上收听</string>
-    <string name="follow_switch_desc">用 Trackhop 打开此链接的人可以创建自己的副本，并保持更新。你的歌单可以继续保持私密。</string>
+    <string name="follow_switch">让其他人关注它</string>
+    <string name="follow_switch_desc">用 Trackhop 打开链接的人会得到自己的副本，并保持更新。你的歌单可以继续保持私密。</string>
     <string name="follow_start_title">让其他人关注此歌单</string>
     <string name="follow_know_read">有链接的人都能读取歌单，链接被转发后也一样：包括歌曲以及每首歌的加入时间。</string>
     <string name="follow_know_write">只有你能修改。除非对方留下名字，否则你看不到谁在关注。</string>
@@ -5709,4 +5709,8 @@
     <string name="fwatch_looked">新增：%1$d · 已更新：%2$d · 待查看：%3$d</string>
     <string name="fwatch_phone">在每次定时同步之前以及你打开此页面时查看。</string>
     <string name="whats_new_26_more_watch">可以监视一个放歌单文件的文件夹：文件变化时，它的文件歌单会自动更新。</string>
+    <string name="follow_exact_desc">你的歌单与对方的保持一致：你自己添加的会被移除。</string>
+    <string name="follow_log">新增和移除的歌曲</string>
+    <string name="follow_first">首次副本：%1$d 首歌</string>
+    <string name="linkup_choose">选择你的服务</string>
 </resources>
