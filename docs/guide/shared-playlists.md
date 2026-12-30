@@ -90,7 +90,7 @@ say) doesn't bring it back.
 2. Pick **your service and your playlist** (the songs it holds become the group's), give the group
    a name and say how the others will see you.
 3. **Choose how the group meets**, or leave it as it is:
-   - *Nothing to set up* (already chosen): an encrypted channel on ntfy.sh. With *Another ntfy
+   - *Nothing to set up* (already chosen): an encrypted channel on ntfy.sh. With *Use another ntfy
      server* you put the address of your own; if it needs sign-in, enter your access token
      (`tk_…`), or your user name and password there.
    - *Shared folder*: pick the folder your group shares, as your phone sees it. On Desktop, write
@@ -125,7 +125,7 @@ say) doesn't bring it back.
   run of whoever added it, or at once with their **Sync now**. Songs taken out wait for the usual
   run. A sync you set to run less often, or at a time of day, is left as you chose.
 - **Invite**: the QR code and the link, to add someone else.
-- **Music in your Telegram chat** (curators): a chat you write songs in feeds the group. Write a
+- **Songs from a Telegram chat** (curators): a chat you write songs in feeds the group. Write a
   title there, or send a link, and the song goes into your playlist and from there to everybody,
   each on their own service. The others need no Telegram. [How it works](chat-to-playlist#a-chat-that-feeds-a-group).
 - **Members**: who is in the group, on which service, and their role. The creator changes roles

@@ -2678,7 +2678,7 @@
     <string name="discover_order_reset">恢复默认顺序</string>
     <string name="shared_empty_title">与你的群组共享播放列表</string>
     <string name="shared_empty_copy">每个人在自己的服务上保留自己的副本。</string>
-    <string name="shared_empty_meet">更改通过共享文件夹、加密的 ntfy 频道或你的 Trackhop 服务器传递。</string>
+    <string name="shared_empty_meet">无需任何设置：更改经加密后通过互联网传递。</string>
     <string name="shared_empty_invite">只需一个邀请链接，无需账号。</string>
     <string name="shared_how">工作原理</string>
     <string name="shared_via_folder_short">Google Drive、Nextcloud、Dropbox、Syncthing</string>

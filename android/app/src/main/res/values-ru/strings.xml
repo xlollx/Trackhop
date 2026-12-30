@@ -2869,7 +2869,7 @@
     <string name="discover_order_reset">Сбросить порядок</string>
     <string name="shared_empty_title">Поделитесь плейлистом с группой</string>
     <string name="shared_empty_copy">У каждого своя копия, в своём сервисе.</string>
-    <string name="shared_empty_meet">Изменения идут через общую папку, зашифрованный канал ntfy или ваш сервер Trackhop.</string>
+    <string name="shared_empty_meet">Ничего настраивать не нужно: изменения идут через интернет в зашифрованном виде.</string>
     <string name="shared_empty_invite">Достаточно ссылки-приглашения: без аккаунта.</string>
     <string name="shared_how">Как это работает</string>
     <string name="shared_via_folder_short">Google Drive, Nextcloud, Dropbox, Syncthing</string>

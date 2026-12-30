@@ -52,7 +52,7 @@ Friends who already send each other songs in a Telegram chat can get them as a p
 own service. From Trackhop 2.6, in three steps:
 
 1. Make a [shared playlist](shared-playlists), or open one you are a curator of.
-2. On its page, choose **Music in your Telegram chat** and pick the chat, or set one up there.
+2. On its page, choose **Songs from a Telegram chat** and pick the chat, or set one up there.
 3. Send the group's invite to your friends: they choose their service and get the playlist.
 
 A song written in the chat goes into your playlist of the group, and from there to everybody. One

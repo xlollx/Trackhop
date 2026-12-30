@@ -2678,7 +2678,7 @@
     <string name="discover_order_reset">順番をリセット</string>
     <string name="shared_empty_title">グループとプレイリストを共有</string>
     <string name="shared_empty_copy">各自が自分のサービスに自分のコピーを持ちます。</string>
-    <string name="shared_empty_meet">変更は共有フォルダ、暗号化された ntfy チャンネル、または自分の Trackhop サーバーを通って届きます。</string>
+    <string name="shared_empty_meet">準備は不要。変更は暗号化されてインターネットで届きます。</string>
     <string name="shared_empty_invite">招待リンクだけで OK。アカウントは不要です。</string>
     <string name="shared_how">しくみ</string>
     <string name="shared_via_folder_short">Google Drive、Nextcloud、Dropbox、Syncthing</string>

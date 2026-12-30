@@ -2749,7 +2749,7 @@
     <string name="discover_order_reset">Redefinir ordem</string>
     <string name="shared_empty_title">Compartilhe uma playlist com seu grupo</string>
     <string name="shared_empty_copy">Cada um mantém sua própria cópia, no seu próprio serviço.</string>
-    <string name="shared_empty_meet">As mudanças passam por uma pasta compartilhada, um canal ntfy criptografado ou seu servidor Trackhop.</string>
+    <string name="shared_empty_meet">Nada para configurar: as mudanças viajam criptografadas pela internet.</string>
     <string name="shared_empty_invite">Basta um link de convite: sem conta.</string>
     <string name="shared_how">Como funciona</string>
     <string name="shared_via_folder_short">Google Drive, Nextcloud, Dropbox, Syncthing</string>

@@ -2739,7 +2739,7 @@
     <string name="discover_order_reset">Sırayı sıfırla</string>
     <string name="shared_empty_title">Grubunuzla bir çalma listesi paylaşın</string>
     <string name="shared_empty_copy">Herkes kendi kopyasını kendi servisinde tutar.</string>
-    <string name="shared_empty_meet">Değişiklikler paylaşılan bir klasör, şifreli bir ntfy kanalı veya Trackhop sunucunuz üzerinden gider.</string>
+    <string name="shared_empty_meet">Ayarlanacak bir şey yok: değişiklikler internet üzerinden şifreli gider.</string>
     <string name="shared_empty_invite">Bir davet bağlantısı yeterli: hesap yok.</string>
     <string name="shared_how">Nasıl çalışır</string>
     <string name="shared_via_folder_short">Google Drive, Nextcloud, Dropbox, Syncthing</string>
