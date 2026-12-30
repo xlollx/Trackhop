@@ -175,17 +175,30 @@ object MatchRules {
     fun oneWordApart(srcTitle: String, candTitle: String): Pair<String, String>? =
         oneWordApart(words(Matcher.normalizeTitle(srcTitle)), words(Matcher.normalizeTitle(candTitle)))
 
-    private fun oneWordApart(a: List<String>, b: List<String>): Pair<String, String>? {
+    private fun oneWordApart(a: List<String>, b: List<String>): Pair<String, String>? = onlyWord(a, b)?.takeIf { (x, y) -> anotherWord(x, y) }
+
+    /** The only word that is not the same in two titles of three or more. */
+    private fun onlyWord(a: List<String>, b: List<String>): Pair<String, String>? {
         if (a.size != b.size || a.size < 3) return null
         val at = a.indices.filter { a[it] != b[it] }.singleOrNull() ?: return null
-        return (a[at] to b[at]).takeIf { anotherWord(a[at], b[at]) }
+        return a[at] to b[at]
     }
 
-    /** One word as titles shorten or misspell it: "Sgt." and "Sergeant", "Nite" and "Night". */
+    /**
+     * One word as titles shorten or misspell it: "Sgt." and "Sergeant", "Nite" and "Night". Only what [oneSpelling]'s letters
+     * do not tell, and never two words of their own ("Right", "Rite").
+     */
     private val SHORT_FORMS = listOf(
         setOf("sgt", "sergeant", "serjeant"), setOf("capt", "captain"), setOf("mrs", "missus"), setOf("bros", "brothers"), setOf("vol", "volume"),
         setOf("maj", "major"), setOf("min", "minor"), setOf("mvt", "movement"), setOf("num", "number"), setOf("xmas", "christmas"),
-        setOf("til", "till", "until"), setOf("nite", "night"), setOf("tonite", "tonight"), setOf("thru", "through"), setOf("luv", "love"), setOf("cuz", "cause", "because"),
+        setOf("til", "till", "until"), setOf("nite", "night"), setOf("tonite", "tonight"), setOf("thru", "through"), setOf("luv", "love"), setOf("cuz", "coz", "cos", "cause", "because"),
+        setOf("mtn", "mountain"), setOf("ave", "avenue"), setOf("blvd", "boulevard"), setOf("hwy", "highway"), setOf("jnr", "junior"), setOf("orch", "orchestra"), setOf("yrs", "years"), setOf("mins", "minutes"),
+        // British and American.
+        setOf("fiber", "fibre"), setOf("meter", "metre"), setOf("liter", "litre"), setOf("saber", "sabre"), setOf("plow", "plough"), setOf("check", "cheque"), setOf("donut", "doughnut"),
+        // As they are sung.
+        setOf("yer", "your"), setOf("lil", "little"), setOf("tho", "though"), setOf("lite", "light"), setOf("brite", "bright"), setOf("dat", "that"), setOf("dis", "this"), setOf("dem", "them"),
+        setOf("neva", "never"), setOf("eva", "ever"), setOf("ova", "over"), setOf("wut", "what"), setOf("wuz", "was"), setOf("sez", "says"), setOf("nuff", "enough"), setOf("sumthin", "something"),
+        setOf("muzik", "music"), setOf("momma", "mama"),
     )
 
     /** A word that can tell two titles apart; a number is told by other rules. */
@@ -193,8 +206,10 @@ object MatchRules {
 
     /** One word written two ways: a letter or two apart ("livin", "living"), its short form, or in two scripts. */
     private fun oneSpelling(x: String, y: String): Boolean =
-        Translit.foreign(x) != Translit.foreign(y) || SHORT_FORMS.any { x in it && y in it } ||
+        Translit.foreign(x) != Translit.foreign(y) || shortForm(x, y) || x.replace("ß", "ss") == y.replace("ß", "ss") ||
             Matcher.levenshtein(x, y) <= if (max(x.length, y.length) <= 5) 1 else 2
+
+    private fun shortForm(x: String, y: String) = SHORT_FORMS.any { x in it && y in it }
 
     private fun anotherWord(x: String, y: String) = aWord(x) && aWord(y) && !oneSpelling(x, y)
 
@@ -244,8 +259,8 @@ object MatchRules {
 
     /**
      * [c] names the artist of the album in place of the song's own, as files of a compilation do: the very
-     * act [s]'s service says the album is by. Told by [s]'s side alone: on an act's own album every song is
-     * by the album's artist, so a cover on an album of the same name would vouch for itself.
+     * act [s]'s service says the album is by. Told by the side that names the song's own artist: on an act's own
+     * album every song is by the album's artist, so a cover on an album of the same name would vouch for itself.
      */
     private fun namesAlbumArtist(s: Norm, c: Norm): Boolean {
         val of = s.albumArtist
@@ -302,6 +317,23 @@ object MatchRules {
     private fun ofTake(piece: List<String>) = piece.isNotEmpty() && (piece.all { it in SAME_TAKE } || piece.any { it.startsWith("remaster") } && piece.all { it in SAME_TAKE || aYear(it) })
 
     /**
+     * One album for the number a track has on it: its whole name, or an edition of its release, or one side alone writes a subtitle in brackets ("X (And Other
+     * Stories)") that does not say it is another album: a sequel, the demos, the remixes.
+     */
+    private fun samePlaces(s: Norm, c: Norm): Boolean {
+        fun bare(album: String) = whole(BRACKET.replace(album) { if (anotherAlbum(it.groupValues[1])) it.value else " " }, ::ofRelease)
+        val a = whole(s.track.album, ::ofRelease); val b = whole(c.track.album, ::ofRelease)
+        return a.isNotEmpty() && b.isNotEmpty() && (a == b || bare(s.track.album) == b || a == bare(c.track.album))
+    }
+
+    private val BRACKET = Regex("""[(\[]([^)\]]*)[)\]]""")
+    private val ANOTHER_ALBUM = setOf(
+        "vol", "volume", "part", "pt", "chapter", "act", "book", "side", "one", "two", "three", "four", "demo", "demos", "instrumental", "instrumentals", "remix", "remixes", "remixed", "mixes", "acoustic",
+        "sessions", "session", "outtakes", "rarities", "sides", "bsides", "covers", "karaoke", "unplugged", "orchestral", "piano",
+    )
+    private fun anotherAlbum(piece: String) = tells(piece).isNotEmpty() || plain(piece).any { w -> w in ANOTHER_ALBUM || w.any(Char::isDigit) || Matcher.roman(w) != null }
+
+    /**
      * The album itself may vouch for a track of another length: one album, or an edition of its release
      * ("(Deluxe Edition)"), never one that adds "Live", "2" or "The Remixes"; and one title as it is written,
      * for a bracket the comparison leaves out ("(12\" Version)", "(Harlow Dome 1986)") may be the very reason of the length.
@@ -315,11 +347,14 @@ object MatchRules {
 
     private enum class Place { SAME, OTHER, UNKNOWN }
 
-    /** Where the two are on their albums. A disc not said is the first: files of an album of one disc often lack it. */
+    /**
+     * Where the two are on their albums. A disc only one side says tells nothing, the first included: a file of the second
+     * disc may well lack it. With none said on either side the number alone is the place.
+     */
     private fun place(a: Track, b: Track): Place = when {
         a.trackNo <= 0 || b.trackNo <= 0 -> Place.UNKNOWN
         a.trackNo != b.trackNo -> Place.OTHER
-        max(a.discNo, 1) == max(b.discNo, 1) -> Place.SAME
+        a.discNo == b.discNo -> Place.SAME
         a.discNo > 0 && b.discNo > 0 -> Place.OTHER
         else -> Place.UNKNOWN
     }
@@ -342,8 +377,8 @@ object MatchRules {
     /** Everything but one word of the title is the same, the place on the album too, and neither word names a version. */
     private fun wordForgiven(s: Norm, c: Norm): Boolean {
         if (place(s.track, c.track) != Place.SAME || !lengthAgrees(s, c) || s.title == c.title || !albumAgrees(s, c)) return false
-        val (x, y) = oneWordApart(words(s.title), words(c.title)) ?: return false
-        return tells(x).isEmpty() && tells(y).isEmpty() && artistAgrees(s, c)
+        val (x, y) = onlyWord(words(s.title), words(c.title))?.takeIf { (x, y) -> anotherWord(x, y) || shortForm(x, y) } ?: return false
+        return samePlaces(s, c) && tells(x).isEmpty() && tells(y).isEmpty() && artistAgrees(s, c)
     }
 
     private fun lengthsKnown(s: Norm, c: Norm) = s.track.durationMs > 0 && c.track.durationMs > 0
@@ -449,7 +484,7 @@ object MatchRules {
             Rule.OTHER_PIECE -> cap(refuse, apart.first)
             else -> cap(check, apart.first)
         }
-        val ofAlbum = namesAlbumArtist(s, c) && lengthAgrees(s, c) && albumAgrees(s, c) && sameTitle(s, c)
+        val ofAlbum = (namesAlbumArtist(s, c) || namesAlbumArtist(c, s)) && lengthAgrees(s, c) && albumAgrees(s, c) && sameTitle(s, c)
         val other = !policy.artistsMayDiffer && !ofAlbum && otherAct(s, c)
         if (other) cap(if (lengthAgrees(s, c) && albumAgrees(s, c) && sameTitle(s, c)) check else refuse, Rule.OTHER_ARTIST)
         if (score > check && otherWord(s, c) && !wordForgiven(s, c)) cap(check, Rule.OTHER_WORD)
