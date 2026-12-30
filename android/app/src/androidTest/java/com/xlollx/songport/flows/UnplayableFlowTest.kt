@@ -151,6 +151,7 @@ class UnplayableFlowTest : FlowTest() {
         waitText(s(R.string.unplayable_undoing), substring = true)
         compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_scan))).onFirst().assertIsNotEnabled()
         assertTrue("nothing to apply, nor to undo twice", !exists(s(R.string.unplayable_undo_last, 2)) && !exists(s(R.string.unplayable_apply, 2)))
+        waitGone(s(R.string.unplayable_undo))
         snapshot("unplayable-1-undoing")
         back()
         waitText(s(R.string.tools_unplayable_title))

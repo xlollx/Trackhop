@@ -161,6 +161,8 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
 
     fun undo(fix: UnplayableFix) {
         if (!UnplayableWork.undo(ctx, fix)) return
+        // What it says of the fix before, with its own "Undo", is over.
+        snackbar.currentSnackbarData?.dismiss()
         // The old entries are back: what the page shows is of before.
         runs++
         scan = null
@@ -184,6 +186,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
 
     fun apply() {
         val r = scan ?: return
+        snackbar.currentSnackbarData?.dismiss()
         UnplayableWork.start(provider.id, undoing = false) { onProgress ->
             var replaced = 0
             var removed = 0
