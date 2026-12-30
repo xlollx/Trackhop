@@ -3,6 +3,7 @@ published: false
 title: Try the Trackhop alpha on iPhone
 description: Two ways to install the first Trackhop alpha for iPhone with a free Apple Account, what works and what does not, the renewal every 7 days, and what to send when something fails.
 i18n: iphone-alpha
+bridge: false
 ---
 
 # Try the Trackhop alpha on iPhone
