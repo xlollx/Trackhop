@@ -168,17 +168,17 @@ object NtfyWire {
         return pieces.mapIndexed { i, piece -> "$TAG.$snap.$i.${pieces.size}." + B64.encode(key.seal(piece, aad(groupId, snap, i, pieces.size))) }
     }
 
-    /** A packet as it was assembled: the server time of its newest piece. */
-    data class Assembled(val snap: String, val time: Long, val packet: NtfyPacket)
+    /** A packet as it was assembled: the server time of its newest piece, and that piece's place among the messages read (times are whole seconds). */
+    data class Assembled(val snap: String, val time: Long, val packet: NtfyPacket, val place: Int = 0)
 
     /**
      * The packets [messages] hold whole, oldest first. A message that is not ours, does not open
      * with [key], or contradicts another piece's count is ignored; a packet missing a piece too.
      */
     fun assemble(key: NtfyKey, groupId: String, messages: List<NtfyMessage>): List<Assembled> {
-        class Parts(val n: Int) { val pieces = arrayOfNulls<ByteArray>(n); var time = 0L }
+        class Parts(val n: Int) { val pieces = arrayOfNulls<ByteArray>(n); var time = 0L; var place = 0 }
         val bySnap = LinkedHashMap<String, Parts>()
-        for (m in messages) {
+        for ((place, m) in messages.withIndex()) {
             if (m.text.length > MAX_MESSAGE) continue
             val f = m.text.split('.')
             if (f.size != 5 || f[0] != TAG || !SNAP.matches(f[1])) continue
@@ -189,13 +189,14 @@ object NtfyWire {
             val plain = B64.decode(f[4])?.let { key.open(it, aad(groupId, f[1], i, n)) } ?: continue
             parts.pieces[i] = plain
             parts.time = maxOf(parts.time, m.time)
+            parts.place = place
         }
         return bySnap.mapNotNull { (snap, parts) ->
             if (parts.pieces.any { it == null }) return@mapNotNull null
             val out = ByteArrayOutputStream()
             parts.pieces.forEach { out.write(it!!) }
-            unpack(out.toByteArray())?.takeIf { it.file.card.groupId == groupId }?.let { Assembled(snap, parts.time, it) }
-        }.sortedWith(compareBy<Assembled> { it.time }.thenBy { it.snap })
+            unpack(out.toByteArray())?.takeIf { it.file.card.groupId == groupId }?.let { Assembled(snap, parts.time, it, parts.place) }
+        }.sortedWith(compareBy<Assembled> { it.time }.thenBy { it.place })
     }
 
     private fun gzip(b: ByteArray): ByteArray = ByteArrayOutputStream().also { o -> GZIPOutputStream(o).use { it.write(b) } }.toByteArray()
@@ -415,8 +416,8 @@ object NtfyLimits {
     @Serializable
     internal data class Server(
         val day: Long = 0, val sent: Int = 0, val until: Long = 0,
-        /** How many it took on the day it last refused more; 0: it never did. */
-        val took: Int = 0,
+        /** How many it took on the day ([tookOn]) it last refused more; 0: it never did. */
+        val took: Int = 0, val tookOn: Long = 0,
     )
 
     private val codec = Json { ignoreUnknownKeys = true; encodeDefaults = false }
@@ -439,7 +440,7 @@ object NtfyLimits {
     /** The server refused: left alone for as long as it asks, else until its new day (or ten minutes, when there were only too many requests at once). */
     fun refused(env: Env, address: String, e: NtfyServer.LimitReached) {
         val wait = e.retryS?.coerceAtLeast(60) ?: if (e.passing) 600 else (now() / DAY_S + 1) * DAY_S - now() + 60
-        change(env, address) { it.copy(until = now() + wait, took = if (e.passing || it.sent == 0) it.took else it.sent) }
+        change(env, address) { s -> s.copy(until = now() + wait).let { if (e.passing || s.sent == 0) it else it.copy(took = s.sent, tookOn = s.day) } }
     }
 
     /** Until when (s) the server at [address] is left alone; null when it may be asked. */
@@ -448,7 +449,8 @@ object NtfyLimits {
     /** How many messages a day may go into renewals on the server at [address]. */
     @Synchronized fun forRenewals(env: Env, address: String): Int {
         val host = NtfyServer.hostOf(address)
-        val took = all(env)[host]?.took ?: 0
+        // One bad day is not for ever (others behind the same connection used it up): after a week it is tried whole again.
+        val took = all(env)[host]?.takeIf { now() / DAY_S - it.tookOn <= TOOK_DAYS }?.took ?: 0
         return when {
             took > 0 -> minOf(RENEWALS, (took * PART_FOR_RENEWALS).toInt())
             metered(host) -> RENEWALS
@@ -464,6 +466,7 @@ object NtfyLimits {
     }
 
     private const val DAY_S = 24L * 3600
+    private const val TOOK_DAYS = 7
 }
 
 /** An encrypted ntfy topic as a group's transport (see the top of this file). */
@@ -494,7 +497,8 @@ class NtfyTransport(
         moves = packets.mapNotNull { it.packet.moved }.filter { it.groupId == groupId && it.wellFormed() && it.verifies() }.distinct()
         for (a in packets) {
             val fps = fingerprints(a.packet.file, a.packet.cards)
-            val newer = a.time > st.fullAt || a.time == st.fullAt && a.snap > st.fullSnap
+            // Of two in the same second, the one the server lists last.
+            val newer = a.time > st.fullAt || a.time == st.fullAt && a.snap != st.fullSnap
             st = when {
                 a.packet.full && a.packet.copy.isNotEmpty() -> st.with(a, fps)
                 a.packet.full && !a.packet.partial && newer -> st.copy(fullAt = a.time, fullSnap = a.snap, onTopic = fps)
@@ -543,7 +547,7 @@ class NtfyTransport(
             if (one.size > FolderTransport.MAX_UNIQUE) break
             out += a.copy(packet = a.packet.copy(file = a.packet.file.copy(events = a.packet.file.events.map { e -> one.getOrPut(e) { e } })))
         }
-        return out.sortedWith(compareBy<NtfyWire.Assembled> { it.time }.thenBy { it.snap })
+        return out.sortedWith(compareBy<NtfyWire.Assembled> { it.time }.thenBy { it.place })
     }
 
     override fun publish(member: String, file: MemberFile, written: Int): Int {
@@ -614,8 +618,8 @@ class NtfyTransport(
             rest = rest.drop(n)
             state = state.copy(onTopic = state.onTopic + fps, sending = copy)
             save(env, groupId, state)
-            // A renewal of many days: the rest of today's allowance is for changes.
-            if (rest.isNotEmpty() && days && state.fullAt > 0 && !NtfyLimits.mayRenew(env, address, NtfyWire.PART_CHUNKS)) return
+            // A renewal of many days: the rest of today's allowance is for changes. Songs nobody has been sent yet are changes: they go now.
+            if (rest.isNotEmpty() && days && state.fullAt > 0 && rest.all { fp(it.sig) in state.onTopic } && !NtfyLimits.mayRenew(env, address, NtfyWire.PART_CHUNKS)) return
         } while (rest.isNotEmpty())
         state = state.copy(fullAt = copy.at, fullSnap = copy.id, onTopic = copy.held, sending = null, reading = null)
     }
