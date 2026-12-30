@@ -293,14 +293,15 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
         /** This person's data folder and this account: the client's cached player page never serves another. */
         override val cacheScope: String get() = ServerWebHost.scope(ctx, id)
         override val channel: String? get() = tokens?.extra?.get(CHANNEL)?.takeIf { it.isNotBlank() }
-        override val signInAgain = "paste fresh cookies in Services, YouTube Music"
-        override val blockedHint =
+        private val phone = BrowserEngine.place?.phone == true
+        override val signInAgain = if (phone) "sign in again in Services, YouTube Music" else "paste fresh cookies in Services, YouTube Music"
+        override val blockedHint = if (phone) "Sign in again in Services, YouTube Music: Google's check, if it still asks for one, shows in that window" else
             "Open music.youtube.com in a browser on the same network as this server, pass Google's check, then paste fresh cookies in Services, YouTube Music"
         /** The browser (BrowserEngine) renews the session by opening music.youtube.com, as the app's does. */
         override val canRenew: Boolean get() = fixed == null && EngineSessions.maySeed(ctx, id)
         override fun renewSession(refused: String): String? {
             val t = session(ctx) ?: return null
-            val fresh = EngineSessions.renewCookies(ctx, id, WebSites.YTM, t.accessToken) ?: return null
+            val fresh = EngineSessions.renewCookies(ctx, id, WebSites.of(SERVICE)!!, t.accessToken) ?: return null
             if (fresh == t.accessToken || com.xlollx.songport.ytmbridge.YtmAuth.sapisid(fresh) == null) return null
             // Read again: the renewal wrote down who the browser says it is.
             ctx.tokens.set(id, (session(ctx) ?: t).copy(accessToken = fresh))

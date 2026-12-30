@@ -872,6 +872,7 @@ $removals"""
         if (rest.drop(1) == listOf("quickconnect") && r.method == "GET") return quickConnectPage(r, provider)
         if (rest.drop(1) == listOf("plexsignin") && r.method == "GET") return plexSignInPage(r, provider)
         // Signing in with the browser (BrowserWeb.kt): its page and its pictures are read with GET.
+        if (rest.getOrNull(1) == "browser-state" && r.method == "GET" && appleKey(provider)) return browserState(r, provider.id)
         if (provider is CookieConnector && browserRoutes(r, provider, rest.drop(1))) return
         // Every action changes something: POST only, so a link or an image on another site can't.
         if (rest.size > 1 && r.method != "POST") return send(r.ex, 405, page(tx("web_not_allowed"), "<p><a href=\"$back\">${th("nav_back")}</a></p>"))
@@ -935,6 +936,7 @@ $removals"""
                     env.log("auth", "${provider.id} connected")
                     return redirect(r.ex, "$back?ok=${q(tx("web_connected"))}")
                 }
+                if (appleKey(provider)) return redirect(r.ex, back + (appleKeyConnect(provider as com.xlollx.songport.providers.AppleMusicProvider)?.let { "?err=${q(it)}" } ?: ""))
                 val url = runCatching { auth.begin(provider, r.ex.requestHeaders.getFirst("Host")) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "")}") }
                     ?: return redirect(r.ex, "$back?err=${q(tx("web_this_service_cant_sign_in_from"))}")
                 redirect(r.ex, url)
@@ -1177,11 +1179,14 @@ $removals"""
             """<p class="muted">${h(env.text("clonehero_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
             """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(env.store.data.settings.cloneHeroFolder)}" placeholder="/songs"><p><button>${th("web_lidarr_save")}</button></p></form>"""
 
+    /** Apple Music with one's own developer token ([appleKeyCard]). */
+    private fun appleKey(p: MusicProvider) = p.serviceId == com.xlollx.songport.providers.AppleMusicProvider.SERVICE && p !is CookieConnector && appleKeyOffered()
+
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
         body.append(notWorkingHere(p))
         // How the last browser sign-in ended, said once.
-        if (p is CookieConnector) EngineSessions.takeEnded(env, p.id)?.let { s ->
+        if (p is CookieConnector || appleKey(p)) EngineSessions.takeEnded(env, p.id)?.let { s ->
             body.append("""<div class="card ${if (s.step == EngineSessions.Step.DONE) "ok" else "err"}">${h(s.message ?: env.text("browser_done_ok", s.site.name))}</div>""")
         }
         if (p is CookieConnector) {
@@ -1221,7 +1226,7 @@ $removals"""
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
             AmazonNotice.asks(env, p) -> Unit
-            p is CookieConnector && Auth.appRedirect != null -> body.append(siteCard(p))
+            p is CookieConnector && PhoneNotice.asks(env, p) -> body.append(phoneNotice(p))
             p is CookieConnector -> body.append(browserCard(p, r.ex.requestHeaders.getFirst("Accept-Language"))).append(if (p.pastes) cookieForm(p, folded = offersBrowser(p)) else "")
             p is CredentialsProvider -> {
                 val f = p.loginForm
@@ -1246,6 +1251,7 @@ $removals"""
                 if (f.offersApiKey) body.append(apiKeyForm(p, again))
             }
             p is OAuthProvider -> body.append(oauthSetup(p, r.ex.requestHeaders.getFirst("Host")))
+            appleKey(p) -> body.append(appleKeyCard(p as com.xlollx.songport.providers.AppleMusicProvider))
             else -> body.append("""<div class="card muted">${th("web_this_service_cant_sign_in_from")}</div>""")
         }
         if (p is YtmServerProvider && p.isConnected(env)) body.append(ytmChannelCard(p))
@@ -1386,6 +1392,8 @@ $removals"""
     private fun webPlayerNote(p: CookieConnector, steps: Boolean): String {
         // Only the connectors still in alpha or beta say so; the stable ones are just "unofficial".
         val stage = if (p.alpha || p.beta) """ <span class="alpha">${th("alpha")}</span>""" else ""
+        // In the app, Android's own words about it.
+        if (BrowserEngine.place?.phone == true) return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p><p>${h(env.appText(p.noteName))}</p>"""
         if (p.pasteHelp != null) {
             return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p>
 <p>${th("web_through_its_own_web_player_no", h(p.familyName))}</p>
@@ -1412,14 +1420,6 @@ $removals"""
         ?: r.form["samebrowser"]?.let { BrowserIdentity.of({ n -> r.ex.requestHeaders.getFirst(n) }) }?.takeUnless { phone(r) }
     /** A phone's browser: the web players' desktop pages are not for it, and nobody copies cookies from one. */
     private fun phone(r: Req): Boolean = r.ex.requestHeaders.getFirst("User-Agent").orEmpty().contains("Mobi") || r.ex.requestHeaders.getFirst("sec-ch-ua-mobile") == "?1"
-
-    /**
-     * In the iPhone app: a window of its own for the service's site, which fills the form below by itself (SiteSignIn.swift).
-     * An iPhone has no developer tools to copy a session from, and no browser that a server can drive.
-     */
-    private fun siteCard(p: CookieConnector): String = if (!p.pastes) """<div class="card"><p class="muted">${th("ios_no_browser")}</p></div>"""
-        else """<div class="card"><p><a class="button" href="songport://web-signin?connector=${q(p.id)}&amp;site=${q(p.cookieSite)}">${th("ios_sign_in_on", h(p.cookieSite))}</a></p>
-<p class="muted">${th("ios_site_about")}</p></div>""" + cookieForm(p, folded = true)
 
     /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent; [folded] under the browser's sign-in. */
     private fun cookieForm(p: CookieConnector, folded: Boolean = false): String =

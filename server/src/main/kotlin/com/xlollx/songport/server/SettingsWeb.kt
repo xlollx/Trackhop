@@ -177,7 +177,7 @@ internal fun Web.settingsPage(r: Web.Req) {
 <label class="check"><input type="checkbox" name="isrc"${if (env.store.data.settings.isrcLookup) " checked" else ""}> ${h(env.text("settings_isrc_summary"))}</label>
 <p class="muted">${h(env.text("settings_isrc_desc"))}</p><p><button>${th("web_lidarr_save")}</button></p></form>""")
     // Signing in to the web connectors with the browser (BrowserWeb.kt): there where there is one, turned off here.
-    BrowserEngine.place?.let { place ->
+    BrowserEngine.place?.takeIf { !it.phone }?.let { place ->
         body.append("""<form method="post" action="/settings" class="card" id="browser"><input type="hidden" name="action" value="browser"><h3>${h(env.text("browser_signin_button"))}</h3>
 <label class="check"><input type="checkbox" name="browser"${if (BrowserEngine.offFor(env)) "" else " checked"}> ${h(env.text("browser_setting", place.name))}</label>
 <p class="muted">${h(env.text("browser_setting_desc"))}</p><p><button>${th("web_lidarr_save")}</button></p></form>""")

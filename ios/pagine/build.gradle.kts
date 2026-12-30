@@ -11,6 +11,8 @@ val pageFiles = tasks.register<Sync>("pageFiles") {
     from("../../android/app/src/full/res") { include("values*/strings.xml"); into("full/res") }
     from("../../server/src/main/resources") { exclude("desktop/**") }
     from("../../android/core/src/main/resources")
+    // The page Apple's MusicKit runs in: Android's own.
+    from("../../android/app/src/main/assets/applemusic") { into("applemusic") }
     // On the JVM a file of the same name in another jar; here in a folder of its own, where getResources looks too.
     from("../../android/yandex/src/texts") { into("more/connector-texts") }
     // What only this app says, in the 12 languages.
@@ -51,4 +53,11 @@ tasks.register<Exec>("provaPagine") {
     dependsOn(pageFiles, "linkDebugExecutableLinuxX64")
     val built = layout.buildDirectory
     commandLine("python3", file("../prove/pagine.py").path, built.file("bin/linuxX64/debugExecutable/pagine.kexe").get().asFile.path, built.dir("risorse").get().asFile.path, built.dir("prova").get().asFile.path)
+}
+
+/** Every sign-in made on a service's own page, on Linux: made-up sites, and a Chrome in the place of the app's web views (prove/accessi.py). */
+tasks.register<Exec>("provaAccessi") {
+    dependsOn(pageFiles, "linkDebugExecutableLinuxX64")
+    val built = layout.buildDirectory
+    commandLine("python3", file("../prove/accessi.py").path, built.file("bin/linuxX64/debugExecutable/pagine.kexe").get().asFile.path, built.dir("risorse").get().asFile.path, built.dir("prova").get().asFile.path)
 }

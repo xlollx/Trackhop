@@ -11,21 +11,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
-import kotlinx.cinterop.IntVar
-import kotlinx.cinterop.alloc
-import kotlinx.cinterop.convert
-import kotlinx.cinterop.memScoped
-import kotlinx.cinterop.ptr
-import kotlinx.cinterop.reinterpret
-import kotlinx.cinterop.sizeOf
 import kotlinx.cinterop.value
-import platform.posix.AF_INET
-import platform.posix.SOCK_STREAM
-import platform.posix.SOL_SOCKET
-import platform.posix.SO_REUSEADDR
-import platform.posix.sockaddr
-import platform.posix.sockaddr_in
-import platform.posix.socklen_tVar
 
 class Headers {
     private val all = ArrayList<Pair<String, String>>()
@@ -118,7 +104,6 @@ class HttpExchange internal constructor(private val fd: Int, val requestMethod: 
     internal companion object { const val WAIT = 60_000L; val CRLF = "\r\n".encodeToByteArray() }
 }
 
-private fun swapped(p: Int) = ((p and 0xFF) shl 8) or (p shr 8 and 0xFF)
 
 class HttpServer private constructor(private val wanted: Int) {
     private val doors = ArrayList<Pair<String, HttpHandler>>()
@@ -129,21 +114,7 @@ class HttpServer private constructor(private val wanted: Int) {
         private set
     init { platform.posix.signal(platform.posix.SIGPIPE, platform.posix.SIG_IGN); address = InetSocketAddress(InetAddress.getLoopbackAddress(), listen(wanted)) }
 
-    private fun listen(port: Int): Int = memScoped {
-        val s = platform.posix.socket(AF_INET, SOCK_STREAM.convert(), 0)
-        val yes = alloc<IntVar>(); yes.value = 1
-        platform.posix.setsockopt(s, SOL_SOCKET, SO_REUSEADDR, yes.ptr, sizeOf<IntVar>().convert())
-        val a = alloc<sockaddr_in>()
-        platform.posix.memset(a.ptr, 0, sizeOf<sockaddr_in>().convert())
-        a.sin_family = AF_INET.convert(); a.sin_port = swapped(port).convert(); a.sin_addr.s_addr = 0x0100007Fu
-        if (platform.posix.bind(s, a.ptr.reinterpret<sockaddr>(), sizeOf<sockaddr_in>().convert()) != 0 || platform.posix.listen(s, 64) != 0) {
-            Sockets.close(s); throw java.net.BindException("Address already in use: $port")
-        }
-        val n = alloc<socklen_tVar>(); n.value = sizeOf<sockaddr_in>().convert()
-        platform.posix.getsockname(s, a.ptr.reinterpret<sockaddr>(), n.ptr)
-        fd = s
-        swapped(a.sin_port.toInt())
-    }
+    private fun listen(port: Int): Int = Sockets.listen(port, 64).let { (s, at) -> fd = s; at }
 
     fun createContext(path: String, h: HttpHandler) { doors += path to h }
     fun removeContext(path: String) { doors.removeAll { it.first == path } }

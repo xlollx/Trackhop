@@ -42,13 +42,7 @@ internal fun Web.browserCard(p: CookieConnector, languages: String? = null): Str
     if (BrowserEngine.on(env) && unprotected) return """<div class="card"><p class="muted">${h(env.text("browser_needs_password"))}</p></div>"""
     val s = EngineSessions.signIn(env, p.id)
     val at = "/connectors/${q(p.id)}"
-    if (s?.running == true) return watched(at, s) + when (s.step) {
-        EngineSessions.Step.OPENING, EngineSessions.Step.OPEN -> """<div class="card"><p><b>${h(env.text("browser_open_title", site.name))}</b> ${h(env.text("browser_open_desc", env.text("browser_done_button")))}</p><div class="actions">""" +
-            Html.postButton("$at/browser-done", env.text("browser_done_button")) + " " +
-            (if (BrowserEngine.place?.shown == true) """<a class="button secondary" href="$at/browser">${h(env.text("browser_back_to_window"))}</a> """ else "") +
-            Html.postButton("$at/browser-close", env.text("browser_cancel_button"), "secondary") + "</div></div>"
-        else -> """<div class="card"><p>${h(env.text("browser_checking", site.name))}</p></div>"""
-    }
+    if (s?.running == true) return signInCard(at, s)
     if (!BrowserEngine.on(env)) {
         val why = when {
             !p.pastes -> BrowserEngine.needed(env, site.name)
@@ -63,15 +57,26 @@ internal fun Web.browserCard(p: CookieConnector, languages: String? = null): Str
         """<p class="muted">${h(env.text("browser_no_sandbox"))} <a href="https://trackhop.org/guide/docker#chromiums-own-sandbox">${h(env.text("browser_no_sandbox_more"))}</a></p>"""
     return """<form method="post" action="$at/browser-signin" class="card" id="browser-start"><p>${h(env.text(if (shown) "browser_signin_desc_shown" else "browser_signin_desc", site.name))}</p>$open
 <input type="hidden" name="language"><input type="hidden" name="timeZone"><input type="hidden" name="width"><input type="hidden" name="height"><input type="hidden" name="scale">
-${if (p is AmazonWebServerProvider) storeChoice(p, languages) else ""}<p><button>${h(env.text("browser_signin_button"))}</button></p></form>
+${if (p is AmazonWebServerProvider) storeChoice(p, languages) else ""}<p><button>${h(if (BrowserEngine.place?.phone == true) env.text("ios_sign_in_on", site.name) else env.text("browser_signin_button"))}</button></p></form>
 <script>(function(){var f=document.getElementById('browser-start'),w=Math.max(500,Math.min(1280,innerWidth)),n=innerWidth<700;
 f.language.value=navigator.language||'';try{f.timeZone.value=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 f.width.value=w;f.height.value=Math.max(420,Math.min(1200,Math.round(n?w*(innerHeight-210)/innerWidth:innerHeight-230)));f.scale.value=n&&devicePixelRatio>1.4?2:1})()</script>"""
 }
 
+/** A sign-in under way: what to do in its window, and the buttons that end it from here (none where the window has them itself). */
+internal fun Web.signInCard(at: String, s: EngineSessions.SignIn, buttons: Boolean = true): String = watched(at, s) + when (s.step) {
+    EngineSessions.Step.OPENING, EngineSessions.Step.OPEN -> """<div class="card"><p><b>${h(env.text("browser_open_title", s.site.name))}</b> ${h(env.text("browser_open_desc", env.text("browser_done_button")))}</p>""" + (if (!buttons || BrowserEngine.place?.phone == true) "" else """<div class="actions">""" +
+        Html.postButton("$at/browser-done", env.text("browser_done_button")) + " " +
+        (if (BrowserEngine.place?.shown == true) """<a class="button secondary" href="$at/browser">${h(env.text("browser_back_to_window"))}</a> """ else "") +
+        Html.postButton("$at/browser-close", env.text("browser_cancel_button"), "secondary") + "</div>") + "</div>"
+    else -> """<div class="card"><p>${h(env.text("browser_checking", s.site.name))}</p></div>"""
+}
+
 /** The page follows a sign-in under way: loaded again when its step changes (the window was closed, the session checked). */
 private fun watched(at: String, s: EngineSessions.SignIn): String = """<script>(function f(){setTimeout(function(){fetch('$at/browser-state',{credentials:'same-origin',cache:'no-store'})
 .then(function(r){return r.text()}).then(function(t){if(t==='${stateOf(s)}')f();else location.replace('$at')},f)},1200)})()</script>"""
+
+internal fun Web.browserState(r: Web.Req, id: String) = send(r.ex, 200, stateOf(EngineSessions.signIn(env, id)), "text/plain; charset=utf-8")
 
 /** What the user sees of it: "open", "checking" or "ended". */
 private fun stateOf(s: EngineSessions.SignIn?): String = when (s?.step) {
@@ -112,6 +117,7 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
             EngineSessions.start(env, p, start, (p as? AmazonWebServerProvider)?.site(env, r.form["store"]))
             redirect(r.ex, if (shown) "$back/browser" else back)
         }
+        action == listOf("notice-accept") && post -> { PhoneNotice.accept(env); redirect(r.ex, back) }
         action == listOf("amazon-accept") && post && p is AmazonWebServerProvider -> { if (r.form["understood"] != null) AmazonNotice.accept(env); redirect(r.ex, back) }
         action == listOf("amazon-off") && post && p is AmazonWebServerProvider -> { s?.finish(false); p.disconnect(env); AmazonNotice.withdraw(env); redirect(r.ex, back) }
         (action == listOf("browser-done") || action == listOf("browser-close")) && post -> {
@@ -121,7 +127,7 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
             while (stateOf(s) == "open" && System.currentTimeMillis() < until) Thread.sleep(50)
             redirect(r.ex, back)
         }
-        action == listOf("browser-state") && r.method == "GET" -> send(r.ex, 200, stateOf(s), "text/plain; charset=utf-8")
+        action == listOf("browser-state") && r.method == "GET" -> browserState(r, p.id)
         action == listOf("browser") && r.method == "GET" -> {
             if (s?.running != true || BrowserEngine.place?.shown != true) { redirect(r.ex, back); return true }
             send(r.ex, 200, page(env.text("browser_page_title", s.site.name), windowPage(back, s), wide = true))

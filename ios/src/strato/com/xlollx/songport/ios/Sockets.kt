@@ -42,6 +42,8 @@ import platform.posix.getaddrinfo
 import platform.posix.getsockopt
 import platform.posix.poll
 import platform.posix.pollfd
+import platform.posix.sockaddr
+import platform.posix.sockaddr_in
 import platform.posix.socket
 import platform.posix.socklen_tVar
 import platform.posix.strerror
@@ -138,6 +140,23 @@ object Sockets {
         }
     }
     fun close(fd: Int) { platform.posix.close(fd) }
+
+    /** Listens on this phone's own address only: the socket and its port ([port] 0: any that is free). */
+    fun listen(port: Int, waiting: Int): Pair<Int, Int> = memScoped {
+        fun swapped(n: Int) = (n and 0xFF shl 8) or (n shr 8 and 0xFF)
+        val s = socket(AF_INET, SOCK_STREAM.convert(), 0)
+        val yes = alloc<IntVar>(); yes.value = 1
+        platform.posix.setsockopt(s, SOL_SOCKET, platform.posix.SO_REUSEADDR, yes.ptr, sizeOf<IntVar>().convert())
+        val a = alloc<sockaddr_in>()
+        platform.posix.memset(a.ptr, 0, sizeOf<sockaddr_in>().convert())
+        a.sin_family = AF_INET.convert(); a.sin_port = swapped(port).convert(); a.sin_addr.s_addr = 0x0100007Fu
+        if (platform.posix.bind(s, a.ptr.reinterpret<sockaddr>(), sizeOf<sockaddr_in>().convert()) != 0 || platform.posix.listen(s, waiting) != 0) {
+            close(s); throw java.net.BindException("Address already in use: $port")
+        }
+        val n = alloc<socklen_tVar>(); n.value = sizeOf<sockaddr_in>().convert()
+        platform.posix.getsockname(s, a.ptr.reinterpret<sockaddr>(), n.ptr)
+        s to swapped(a.sin_port.toInt())
+    }
     /** Closed so that the other side reads the whole answer first: what it still sends is let through and dropped, for a moment. */
     fun finish(fd: Int) {
         platform.posix.shutdown(fd, platform.posix.SHUT_WR)

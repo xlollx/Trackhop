@@ -4,6 +4,7 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.platform.Env
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -58,7 +59,7 @@ internal object EngineSessions {
     fun takeEnded(env: Env, id: String): SignIn? = signIns[key(env, id)]?.takeIf { !it.running }?.also { signIns.remove(key(env, id), it) }
 
     /** [p] can be signed in to in the browser here, by this person. */
-    fun offersSignIn(env: Env, p: CookieConnector): Boolean = BrowserEngine.on(env) && WebSites.of(p.serviceId) != null && !AmazonNotice.asks(env, p)
+    fun offersSignIn(env: Env, p: CookieConnector): Boolean = BrowserEngine.on(env) && WebSites.of(p.serviceId) != null && !AmazonNotice.asks(env, p) && !PhoneNotice.asks(env, p)
 
     /** How long a shown window waits for a user who does nothing, or whose page is gone; and the longest a sign-in may take. */
     internal var idleMs = 5 * 60_000L
@@ -69,12 +70,17 @@ internal object EngineSessions {
     fun start(env: Env, p: CookieConnector, start: WindowStart, page: WebSite? = null): SignIn? {
         val site = page ?: WebSites.of(p.serviceId) ?: return null
         val place = BrowserEngine.place ?: return null
+        return begin(env, p.id, site, { e -> if (e is BrowserException) env.text(if (!p.pastes && e.text in PASTE_INSTEAD) "browser_error_only" else e.text, site.name) else if (e is ProviderException) e.message.orEmpty() else env.text(if (p.pastes) "browser_error_start" else "browser_error_only", site.name) }) { run(env, p, place, it, start) }
+    }
+
+    /** One sign-in of connector [id] at a time, in the background; [said]: the sentence for what went wrong. */
+    internal fun begin(env: Env, id: String, site: WebSite, said: (Throwable) -> String, work: (SignIn) -> Unit): SignIn {
         var made: SignIn? = null
-        val s = signIns.compute(key(env, p.id)) { _, old -> if (old?.running == true) old else SignIn(site).also { made = it } }!!
+        val s = signIns.compute(key(env, id)) { _, old -> if (old?.running == true) old else SignIn(site).also { made = it } }!!
         if (made != null) Thread({
-            val outcome = runCatching { run(env, p, place, s, start) }
-            outcome.exceptionOrNull()?.let { env.log("browser", "${p.id}: sign-in in the browser: ${plain(it)}") } ?: env.log("auth", "${p.id} connected (signed in in the browser)")
-            s.message = outcome.exceptionOrNull()?.let { e -> if (e is BrowserException) env.text(if (!p.pastes && e.text in PASTE_INSTEAD) "browser_error_only" else e.text, site.name) else if (e is ProviderException) e.message.orEmpty() else env.text(if (p.pastes) "browser_error_start" else "browser_error_only", site.name) }
+            val outcome = runCatching { work(s) }
+            outcome.exceptionOrNull()?.let { env.log("browser", "$id: sign-in in the browser: ${plain(it)}") } ?: env.log("auth", "$id connected (signed in in the browser)")
+            s.message = outcome.exceptionOrNull()?.let(said)
             s.step = if (outcome.isSuccess) Step.DONE else Step.FAILED
         }, "browser-sign-in").apply { isDaemon = true }.start()
         return s
@@ -91,7 +97,8 @@ internal object EngineSessions {
         val (found, identity) = locked(profile) {
             // As on Android: an account that is not signed in starts as a new visitor, or what an earlier try left would
             // open that account without asking.
-            if (place.phone && !p.isConnected(env)) place.forget(profile)
+            val fresh = !p.isConnected(env)
+            if (place.phone && fresh) place.forget(profile)
             place.startPage(s.site.loginUrl).use { first ->
                 val w = place.window(profile, start.copy(url = first.url, site = s.site))
                 s.window = w
@@ -99,7 +106,7 @@ internal object EngineSessions {
                 s.seenAt = System.currentTimeMillis(); s.usedAt = s.seenAt
                 val opened = s.usedAt
                 val before = if (place.phone) place.read(profile).use { b -> mark(s.site, b.cookies()) } else null
-                val why = try { wait(w, s, place.shown, opened, before) } finally { s.step = Step.CHECKING; w.close() }
+                val why = try { wait(w, s, place.shown, opened, before, fresh) } finally { s.step = Step.CHECKING; w.close() }
                 if (why != null) throw BrowserException(why, "the window was closed: $why")
                 // A window that left at once was never one: another copy of the browser on the same profile, or no screen.
                 val identity = first.identity(500)?.copy(zone = start.timeZone, look = start.look()) ?: throw BrowserException("browser_error_start", "the window did not open")
@@ -115,20 +122,41 @@ internal object EngineSessions {
     }
 
     /** Until the window is closed by its user, or they say they are done; the sentence that says why it was closed otherwise. */
-    private fun wait(w: PlainWindow, s: SignIn, shown: Boolean, opened: Long, before: String?): String? {
+    private fun wait(w: PlainWindow, s: SignIn, shown: Boolean, opened: Long, before: String?, fresh: Boolean): String? {
         var since = 0L
+        var looked = 0L
         while (true) {
             when (s.said) { true -> return null; false -> return "browser_error_closed"; null -> Unit }
             if (w.cancelled) return "browser_error_closed"
             // The app looks at the cookies, never at the page, and closes the window by itself. A moment later: the site is still writing them.
             if (w.open && signedIn(w, s.site, before)) { if (since == 0L) since = System.currentTimeMillis(); if (System.currentTimeMillis() - since > SETTLE_MS) return null } else since = 0
-            if (!w.open) return null
+            if (!w.open) return if (w.cancelled) "browser_error_closed" else null
             val now = System.currentTimeMillis()
             if (now - opened > longestMs) return "browser_error_time"
             if (shown && (now - s.usedAt > idleMs || now - s.seenAt > goneMs)) return "browser_error_time"
+            // A session in no cookie: what the page keeps, now and then. An account signed in already has one there from before.
+            if (fresh && now - looked > LOOK_MS) { looked = now; if (keeps(w, s.site)) return null }
             Thread.sleep(200)
         }
     }
+
+    /** Signed in in this window, by what the site's page keeps in its storage or by the addresses it called; read from the page as it is, never on its form. */
+    private fun keeps(w: PlainWindow, site: WebSite): Boolean {
+        if (site.storage == null && site.request == null) return false
+        val at = w.address?.let { runCatching { java.net.URI(it) }.getOrNull() } ?: return false
+        val home = java.net.URI(site.homeUrl)
+        val form = java.net.URI(site.loginUrl).path
+        if (at.host != home.host || form != home.path && at.path.orEmpty().startsWith(form.orEmpty())) return false
+        fun read(expression: String) = w.ask(expression)?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }
+        site.storage?.let { st ->
+            val all = read("(function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o[k]=String(localStorage.getItem(k))}return o})()") as? JsonObject
+            if (all != null && st.read(all.mapValues { (it.value as? JsonPrimitive)?.contentOrNull.orEmpty() }) != null) return true
+        }
+        val called = site.request ?: return false
+        val urls = read("performance.getEntriesByType('resource').slice(-300).map(function(e){return e.name})") as? JsonArray ?: return false
+        return urls.any { u -> called((u as? JsonPrimitive)?.contentOrNull.orEmpty(), emptyMap()) != null }
+    }
+    private const val LOOK_MS = 3_000L
 
     /** The cookies that say who is signed in to [site], as one text to compare; null when nobody is, or they cannot tell. */
     private fun mark(site: WebSite, all: List<BrowserCookie>): String? {
@@ -284,7 +312,7 @@ internal object EngineSessions {
         if (now != t) env.tokens.set(id, now)
     }
 
-    private fun <T> locked(profile: String, work: () -> T): T {
+    internal fun <T> locked(profile: String, work: () -> T): T {
         BrowserLocks.giveUp(profile)
         val lock = BrowserLocks.of(profile)
         if (!lock.tryLock(90, TimeUnit.SECONDS)) throw BrowserException("browser_error_busy", "the profile is in use")
@@ -364,7 +392,7 @@ internal object SpotifyPlayerToken {
         if (!EngineSessions.maySeed(env, id)) return null
         val seen = Seen()
         runCatching {
-            EngineSessions.visit(env, id, WebSites.SPOTIFY, cookies) { b, s, e -> watch(b, s, e, seen) }
+            EngineSessions.visit(env, id, WebSites.of(SpotifyWebServerProvider.SERVICE)!!, cookies) { b, s, e -> watch(b, s, e, seen) }
         }.onFailure { Log.add("browser", "$id: the player's page did not run (${EngineSessions.plain(it)})") }
         return seen
     }

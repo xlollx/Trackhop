@@ -109,6 +109,7 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         /** Only for the tests: every service is this address instead of its own; the path stays, the host goes in a header. */
         fun pretend(at: String) {
             keys = mapOf("TIDAL_CLIENT_ID" to "made-up")
+            com.xlollx.songport.server.phonePretends(at)
             com.xlollx.songport.ios.pretendServices(at)
         }
     }

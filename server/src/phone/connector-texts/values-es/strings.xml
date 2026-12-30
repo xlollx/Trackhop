@@ -20,8 +20,6 @@
     <string name="ios_go_on">Continuar</string>
     <string name="ios_paused_run">En pausa: iOS detuvo Trackhop mientras no estaba en pantalla. No se ha perdido nada: ejecútala otra vez para seguir desde ahí.</string>
     <string name="ios_sign_in_on">Iniciar sesión en %1$s</string>
-    <string name="ios_site_about">Abre el sitio dentro de Trackhop. Inicia sesión como siempre y toca Listo. La sesión se queda en este iPhone.</string>
-    <string name="ios_no_browser">No en un iPhone: este solo funciona con el navegador que Trackhop para Docker y Desktop maneja por sí mismo.</string>
     <string name="ios_this">Este iPhone</string>
     <string name="ios_lock_about">Face ID, Touch ID o el código del iPhone, al empezar y tras un minuto fuera.</string>
     <string name="ios_long">Sincronizaciones largas</string>
@@ -61,4 +59,13 @@
     <string name="ios_added">canciones añadidas: %1$s</string>
     <string name="ios_not_found">no encontradas: %1$s</string>
     <string name="ios_several">Sincronizaciones: %1$s</string>
+    <string name="ios_browser_signin_desc">La página de %1$s se abre dentro de Trackhop. Inicia sesión como siempre: la ventana se cierra sola, o toca Listo. La sesión se queda en este iPhone.</string>
+    <string name="ios_browser_open_desc">La ventana se cierra sola cuando hayas iniciado sesión. Si sigue abierta, toca Listo.</string>
+    <string name="ios_browser_error_start">%1$s: la ventana no se ha abierto. Inténtalo de nuevo.</string>
+    <string name="ios_amazon_linux_title">Amazon Music: lee esto primero</string>
+    <string name="ios_amazon_linux_text">Amazon Music no tiene un acceso para otras apps. Trackhop abre su reproductor web dentro de la app, como el sitio de escritorio que el propio iOS sabe pedir. No es una vía oficial y Trackhop no tiene relación con Amazon. Amazon puede dejar de aceptarlo en cualquier momento, pedirte que inicies sesión otra vez o limitar tu cuenta. Lo usas bajo tu responsabilidad: quienes desarrollan Trackhop no responden de bloqueos ni pérdidas en la cuenta.</string>
+    <string name="ios_amazon_linux_line">Amazon Music se abre dentro de Trackhop como sitio de escritorio. No es una vía oficial y lo usas bajo tu responsabilidad. Aceptado el %1$s.</string>
+    <string name="ios_disclaimer_title">Aviso legal</string>
+    <string name="ios_disclaimer_body">Los conectores web de Trackhop (YouTube Music, Amazon Music, SoundCloud y el inicio de sesión web de Spotify, Apple Music y Deezer) forman parte de un proyecto independiente y de código abierto, sin afiliación, respaldo ni relación alguna con Google, YouTube, Amazon, Spotify, Apple, Deezer, SoundCloud ni ningún servicio de música.\n\nSe comunican con estos servicios a través de las mismas interfaces que usan sus propios reproductores web, no mediante una API oficial. Esto va en contra de sus términos de servicio. Pueden dejar de funcionar en cualquier momento, y el servicio puede limitar, suspender o cerrar la cuenta con la que inicies sesión.\n\nEl software se proporciona \"tal cual\", sin garantía de ningún tipo. Al continuar, aceptas que lo usas bajo tu entera responsabilidad y que el desarrollador no asume ninguna responsabilidad por cualquier consecuencia, incluidas restricciones en tus cuentas o pérdida de datos.</string>
+    <string name="ios_disclaimer_accept">Lo entiendo y acepto</string>
 </resources>

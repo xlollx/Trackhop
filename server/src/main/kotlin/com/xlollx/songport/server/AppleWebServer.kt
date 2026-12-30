@@ -39,7 +39,7 @@ class AppleWebServerProvider(slot: String = "") : AppleWebPlayerProvider(slot), 
         val kept = session(pasted) ?: throw ProviderException(ctx.text("apple_web_no_session"))
         val extra = browser?.extra().orEmpty()
         val me = withContext(Dispatchers.IO) {
-            val client = AppleWebClient(ServerWebHost(ctx, id, cache(ctx), Tokens(accessToken = kept, extra = extra)))
+            val client = AppleWebClient(ServerWebHost(ctx, id, cache(ctx), Tokens(accessToken = kept, extra = extra))) { if (BrowserEngine.place?.phone == true) fromPlayer(ctx) else null } // On a phone the sign-in takes it from the player, as Android's.
             try { client.me(client.userToken()!!) } catch (e: BridgeException) { throw ProviderException("$displayName: ${e.message}", e) }
         }
         if (me.code == 401) throw ProviderException(ctx.text("apple_web_signed_out"))
@@ -83,7 +83,7 @@ class AppleWebServerProvider(slot: String = "") : AppleWebPlayerProvider(slot), 
             if (host != "music.apple.com" && !host.endsWith(".music.apple.com")) null
             else AppleWebClient.developerTokenIn(EngineSessions.headers(r).entries.firstOrNull { it.key.equals("Authorization", ignoreCase = true) }?.value)
         }
-    }.getOrNull()
+    }.onFailure { ctx.log("browser", "$id: the player's page did not run (${EngineSessions.plain(it)})") }.getOrNull()
 
     private fun cache(ctx: Env): KeyValues = ctx.keyValues(ServerWebHost.kvName("apple_web", slot))
 

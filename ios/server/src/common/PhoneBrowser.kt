@@ -88,6 +88,7 @@ internal class PhoneBrowser(private val views: PhoneViews) : BrowserPlace {
         init { view.load(start.url) }
         override val address: String? get() = view.address
         override fun cookies(): List<BrowserCookie> = of(views, profile)
+        override fun ask(expression: String): String? = view.ask(expression)
         override fun close() { open = false; view.close() }
     }
 
@@ -99,7 +100,7 @@ internal class PhoneBrowser(private val views: PhoneViews) : BrowserPlace {
     private fun session(profile: String, site: WebSite?): BrowserSession = BrowserSession(Cdp.over { PhoneLink(it, views, profile, face(site, true), wide(site, true)) }) {}
 
     companion object {
-        private val OWN = setOf(YtmServerProvider.SERVICE, AppleWebServerProvider.SERVICE, SoundCloudWebServerProvider.SERVICE)
+        private val OWN = setOf(YtmServerProvider.SERVICE, AppleWebServerProvider.SERVICE, com.xlollx.songport.providers.AppleMusicProvider.SERVICE, SoundCloudWebServerProvider.SERVICE)
         /** What Android learnt of each site (WebLoginActivity.identity), in Safari's words. */
         fun face(site: WebSite?, hidden: Boolean): PhoneFace = when {
             site == null || site.serviceId in OWN -> PhoneFace.OWN
@@ -156,7 +157,7 @@ private class PhoneLink(private val cdp: Cdp, private val views: PhoneViews, pri
             val request = o.text("id")
             when (o.text("kind")) {
                 "call" -> event("Runtime.bindingCalled", jsonOf("name" to o.text("name"), "payload" to o.text("payload").orEmpty()), id)
-                "request" -> if (watched) event("Network.requestWillBeSent", jsonOf("requestId" to request, "request" to jsonOf("url" to o.text("url"), "method" to o.text("method"), "headers" to (o.obj("headers") ?: Cdp.EMPTY))), id)
+                "request" -> if (watched) event("Network.requestWillBeSent", jsonOf("requestId" to request, "request" to jsonOf("url" to real(o.text("url")), "method" to o.text("method"), "headers" to (o.obj("headers") ?: Cdp.EMPTY))), id)
                 "answer" -> if (watched && request != null) {
                     o.text("body")?.let { synchronized(bodies) { bodies[request] = it } }
                     event("Network.loadingFinished", jsonOf("requestId" to request), id)
@@ -247,3 +248,17 @@ return send.apply(this,arguments)};
 })();"""
     }
 }
+
+/** Only for the tests: every site is a made-up one at [at], and a request its page makes to [at]/as/<host>/… counts as one to that host. */
+fun phonePretends(at: String) {
+    pretended = at
+    for (real in WebSites.all) WebSites.forTests[real.serviceId] = WebSite(
+        real.serviceId, real.name, "$at/site/${real.serviceId}/login", "$at/site/${real.serviceId}/home",
+        real.cookies?.let { WebSite.Cookies(listOf("127.0.0.1"), it.signedIn, it.keep) }, real.storage?.let { WebSite.Storage(at, it.read) }, real.request?.let { r -> { url, headers -> r(real(url)!!, headers) } },
+        real.pick?.let { { all -> all.firstOrNull { it.name == "at-acbit" }?.let { jsonOf("domain" to "music.amazon.it", "cookies" to "at-acbit=${it.value}").toString() } } },
+    )
+    AmazonWebServerProvider.address = { "$at/site/${AmazonWebServerProvider.SERVICE}/home" }
+    AppleKeyPage.musicKit = at
+}
+private var pretended: String? = null
+private fun real(url: String?): String? = pretended?.let { p -> url?.takeIf { it.startsWith("$p/as/") }?.let { "https://" + it.removePrefix("$p/as/") } } ?: url

@@ -114,6 +114,8 @@ internal interface PlainWindow : AutoCloseable {
     /** The address it is at and its cookies, where the app can look at them without touching the page: such a window closes by itself once signed in, as on Android. */
     val address: String? get() = null
     fun cookies(): List<BrowserCookie>? = null
+    /** The value of [expression] in its page, as JSON: a read and nothing else, for a session that is in no cookie. */
+    fun ask(expression: String): String? = null
     /** Closed as a person closes it, and gone when this returns: a browser writes its last cookies then. */
     override fun close()
 }
