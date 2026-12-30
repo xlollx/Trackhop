@@ -27,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,13 +51,12 @@ import kotlinx.coroutines.withContext
  * waits for. The folder is looked at when the page opens and when it is chosen; [onChanged] after a playlist changed.
  */
 @Composable
-internal fun WatchedFolderCard(snackbar: SnackbarHostState, onChanged: () -> Unit) {
+internal fun WatchedFolderCard(open: Boolean, onOpen: (Boolean) -> Unit, snackbar: SnackbarHostState, onChanged: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
     val folder = store.state.collectAsState().value.settings.watchedFolder
     val imports by LibraryImport.imported.collectAsState()
-    var open by rememberSaveable { mutableStateOf(false) }
     var looking by remember { mutableStateOf(false) }
     // Read again after each look and each answer.
     var looked by remember { mutableStateOf(0) }
@@ -89,13 +87,13 @@ internal fun WatchedFolderCard(snackbar: SnackbarHostState, onChanged: () -> Uni
         }
         runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         PickedFolders.changing(ctx) { store.updateSettings { it.copy(watchedFolder = uri.toString()) } }
-        open = true
+        onOpen(true)
     }
 
     val files = seen?.takeIf { it.folder == folder && folder.isNotBlank() }?.files.orEmpty()
     val asks = files.values.count { it.why?.asks == true }
     Card(Modifier.fillMaxWidth().padding(bottom = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clickable { onOpen(!open) }.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.fwatch_title), style = MaterialTheme.typography.titleSmall)
                 Text(

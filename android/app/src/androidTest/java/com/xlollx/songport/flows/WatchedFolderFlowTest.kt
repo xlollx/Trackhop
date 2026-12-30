@@ -58,9 +58,10 @@ class WatchedFolderFlowTest : FlowTest() {
 
     private fun openFiles() {
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
-        waitText(s(R.string.files_manage))
-        click(s(R.string.files_manage))
+        // No playlist yet: the card itself leads there.
         waitText(s(R.string.fwatch_title))
+        click(s(R.string.fwatch_title))
+        waitText(s(R.string.fwatch_desc))
     }
 
     @Test
@@ -68,8 +69,6 @@ class WatchedFolderFlowTest : FlowTest() {
         openFiles()
         waitText(s(R.string.wanted_folder_none))
         assertEquals("off until it is chosen", emptyList<String>(), LocalFilesProvider.entries(app.env).map { it.id })
-        click(s(R.string.fwatch_title))
-        waitText(s(R.string.fwatch_desc))
         click(s(R.string.wanted_folder_pick))
         waitText("Road trip", 20_000)
         waitText(s(R.string.fwatch_following, 1), substring = true)
