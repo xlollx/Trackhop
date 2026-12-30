@@ -98,8 +98,6 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
     fun report(phone: String): String = PhoneSettings.report(app.env, app.version, phone)
     /** The address of a new GitHub issue filled in with [report]. */
     fun issue(report: String): String = PhoneSettings.issue(report).first
-    /** Whether [issue] had to leave a part of [report] out. */
-    fun issueCuts(report: String): Boolean = PhoneSettings.issue(report).second
 
     /**
      * Shortcuts' "Sync now": what is due by its schedule and what iOS stopped half way; when that is nothing, every sync with a

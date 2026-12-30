@@ -373,12 +373,13 @@ extension Home {
         Diary.file(self) { [weak self] in self?.shared = $0 }
     }
     /// A new GitHub issue filled in with it: the person reads it, takes out what they like and sends it with their own account. A link
-    /// carries only so much: the whole is in the clipboard then, as on Android.
+    /// carries only so much: the whole is in the clipboard before the app is left, as on Android. In Safari itself, where the person may be
+    /// signed in to GitHub already; the window inside an app knows nothing of that, and on real iPhones the tests could not close it.
     fileprivate func reportLog() {
         Diary.text(self) { [weak self] all in
             guard let self, let server = self.server, let at = URL(string: server.issue(report: all)) else { return }
-            if server.issueCuts(report: all) { UIPasteboard.general.string = all }
-            self.read(at)
+            UIPasteboard.general.string = all
+            UIApplication.shared.open(at) { if !$0 { self.read(at) } }
         }
     }
 }

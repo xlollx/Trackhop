@@ -74,8 +74,8 @@ final class KeepGoing {
 
     func moved(front: Bool) {
         left = front ? nil : Date()
-        // Ended or refused before: the person is back with a sync at work, and it may be asked for again.
-        if front, case .no(let why) = state, why != .oldSystem, why != .names { state = .idle }
+        // Ended or refused before: the person is back with a sync at work, and it may be asked for again. Four times for the syncs of a moment, never more.
+        if front, tries < 4, case .no(let why) = state, why != .oldSystem, why != .names { state = .idle }
     }
 
     /// The syncs wait, all of them, or there is no more time for it: iOS may stop the app.
@@ -121,7 +121,7 @@ final class KeepGoing {
 
     private func started(_ new: BGTask) {
         guard #available(iOS 26.0, *), let t = new as? BGContinuedProcessingTask, asking, let before else { return new.setTaskCompleted(success: false) }
-        task = t; state = .on
+        task = t; state = .on; tries = 0
         t.expirationHandler = { [weak self] in DispatchQueue.main.async { self?.expired() } }
         told = .distantPast
         tell(before)

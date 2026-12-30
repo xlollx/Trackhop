@@ -281,26 +281,15 @@ final class PhoneUITests: XCTestCase {
         link("Share the log")
         shareSheet("62-share")
         link("Report on GitHub")
-        let done = app.buttons["Done"].firstMatch, close = app.buttons["Close"].firstMatch
-        let until = Date().addingTimeInterval(30)
-        while !done.exists, !close.exists, Date() < until { sleep(1) }
-        XCTAssert(done.exists || close.exists, "no window with GitHub's page")
+        // GitHub's form is in Safari, or in GitHub's own app where there is one: nothing of it stays over Trackhop.
+        XCTAssert(app.wait(for: .runningBackgroundSuspended, timeout: 5) || app.wait(for: .runningBackground, timeout: 25), "GitHub's form did not open")
+        sleep(5)
         shot("63-github")
-        // The first tap may only put GitHub's keyboard away.
-        var way = "it stays"
-        for (n, how) in ["a tap", "a tap", "a finger on its place", "a finger on its place", "a swipe from the edge"].enumerated() where way == "it stays" {
-            let b = done.exists ? done : close
-            if n < 2 { if b.exists { b.tap() } }
-            else if n < 4 { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: b.frame.midX, dy: b.frame.midY)).press(forDuration: 0.15) }
-            else { app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))) }
-            sleep(4)
-            if words("Something wrong?").isHittable { way = "\(how), at the try \(n + 1)" }
-        }
-        print("PHONE: closing GitHub's window: \(way)")
+        app.activate()
+        XCTAssert(words("Something wrong?").waitForExistence(timeout: 20))
+        XCTAssert(words("Something wrong?").isHittable, "something stays over the log")
         shot("63-after-github")
-        #if targetEnvironment(simulator)
-        XCTAssertNotEqual(way, "it stays", "GitHub's window stays")
-        #endif
+        window()
 
         // Ended with the app on the screen, which nobody does by hand.
         sleep(3)
@@ -337,6 +326,28 @@ final class PhoneUITests: XCTestCase {
         shot("67-could-not-start")
         app.buttons["Share the log"].firstMatch.tap()
         shareSheet("68-share-without-the-engine")
+        #endif
+    }
+    /// Any other link opens in Safari's window over the app. On real iPhones the tests' tap on its button did nothing (run 52769534639): which way closes it?
+    private func window() {
+        place("Settings")
+        link("Source code")
+        let button = app.buttons.matching(NSPredicate(format: "label IN {'Done', 'Close'}")).firstMatch
+        XCTAssert(button.waitForExistence(timeout: 30), "nothing opened over the app")
+        sleep(5)
+        shot("64-window")
+        var way = "it stays"
+        for (n, how) in ["a tap", "a tap", "a finger on its place", "a finger on its place", "a swipe from the edge"].enumerated() where way == "it stays" {
+            if n < 2 { if button.exists { button.tap() } }
+            else if n < 4 { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY)).press(forDuration: 0.15) }
+            else { app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))) }
+            sleep(4)
+            if web.links["Settings"].firstMatch.isHittable { way = "\(how), at the try \(n + 1)" }
+        }
+        print("PHONE: closing Safari's window: \(way)")
+        shot("64-after-the-window")
+        #if targetEnvironment(simulator)
+        XCTAssertNotEqual(way, "it stays", "Safari's window stays")
         #endif
     }
     /// iOS's share sheet with the file, closed again.

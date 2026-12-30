@@ -23,8 +23,8 @@ server musicale finto:
 - l'accesso al tuo server musicale (Navidrome e altri che parlano Subsonic), con indirizzo e password;
 - le sincronizzazioni da un elenco a un server, con i brani che non ha trovato;
 - un elenco scritto o incollato;
-- una sincronizzazione lunga dopo che esci dall'app: da iOS 26 in poi continua; da iOS 15 a 18 iOS la ferma, e riprende da lì quando
-  torni ([più sotto](#quando-esci-dallapp));
+- una sincronizzazione lunga dopo che esci dall'app: su iOS 27.2 è andata avanti per tutta la prova di dieci minuti; iOS 26 *(da misurare)*; su iOS 18
+  iOS la ferma dopo circa mezzo minuto, e riprende da lì quando torni ([più sotto](#quando-esci-dallapp));
 - il tema chiaro e quello scuro.
 
 Per ora solo su un iPhone simulato: la pagina di accesso di un servizio musicale (finto), i doppioni, un elenco preso da un file,
@@ -48,6 +48,7 @@ Che cosa succede a una sincronizzazione avviata da te quando vai alla schermata 
 
 - **iOS 26 e successivi**: continua. È iOS a mostrare a che punto è, in alto e sulla schermata di blocco, con un pulsante per fermarla.
   Quanto a lungo lo decide iOS, che può fermarla in ogni momento, per esempio quando gli serve memoria.
+  Misurato su iOS 27.2: andava ancora alla fine di una prova di dieci minuti, e di altri tre con l'iPhone bloccato. Più a lungo non abbiamo provato. iOS 26: *(da misurare)*.
 - **iOS da 15 a 18**: iOS ferma ogni app circa mezzo minuto dopo che ne esci. Lascia Trackhop aperto: può tenere acceso lo schermo per te,
   nero e con la luminosità al minimo. Meglio in carica: sotto il 20% di batteria lascia che lo schermo si spenga.
 
