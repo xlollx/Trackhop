@@ -13,6 +13,8 @@ val pageFiles = tasks.register<Sync>("pageFiles") {
     from("../../android/core/src/main/resources")
     // On the JVM a file of the same name in another jar; here in a folder of its own, where getResources looks too.
     from("../../android/yandex/src/texts") { into("more/connector-texts") }
+    // What only this app says, in the 12 languages.
+    from("../../server/src/phone") { into("phone") }
     val version = file("../../server/VERSION").readText().trim()
     val engine = Regex("versionName\\s+\"([^\"]+)\"").find(file("../../android/app/build.gradle").readText())!!.groupValues[1]
     inputs.property("versions", "$version $engine")

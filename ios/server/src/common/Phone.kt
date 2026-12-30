@@ -62,3 +62,6 @@ internal class RemoteBrowser(address: String, key: String) : BrowserPlace {
     fun greet(say: (String) -> Unit) = Unit
     companion object { var ownNames: Set<String> = emptySet(); fun keyIn(dir: File, given: String?): String = given.orEmpty() }
 }
+
+/** One person on a phone: what they speak is what every thread speaks ([PhoneSettings.speak]). */
+fun phoneSpeaks() { PhoneSettings.everywhere = { said -> Texts.speaking.elsewhere = said } }

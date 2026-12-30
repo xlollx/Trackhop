@@ -298,10 +298,14 @@ class SyncNotificationFlowTest : FlowTest() {
             waitFor("the first reading its source", 30_000) { FakeWorld.heldReads.get() >= 1 }
             val first = SyncState.running.value.keys.single()
             val others = jobs.map { it.id } - first
+            // The very one seen is pressed: read again, it can be the bare one of the work's start, which WorkManager's service
+            // puts up a moment late and SyncNotice replaces within 0.6 s (UI tests 51826862861).
+            var offered: StatusBarNotification? = null
             waitFor("Stop all offered beside its own Stop", 20_000) {
-                ongoing().singleOrNull()?.actionTitles() == listOf(s(R.string.sync_pause), s(R.string.sync_stop), s(R.string.sync_stop_all))
+                offered = ongoing().singleOrNull()?.takeIf { it.actionTitles() == listOf(s(R.string.sync_pause), s(R.string.sync_stop), s(R.string.sync_stop_all)) }
+                offered != null
             }
-            ongoing().single().action(s(R.string.sync_stop_all)).actionIntent.send()
+            offered!!.action(s(R.string.sync_stop_all)).actionIntent.send()
             waitFor("the one at work asked to stop") { first in SyncState.stopping.value }
             waitFor("the others in the history as stopped") { others.all { id -> store.data.reports.any { it.jobId == id && it.stopped && it.ok } } }
             hold.complete(Unit)

@@ -35,6 +35,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class BlocklistFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
     private fun field() = compose.onNode(hasTestTag(BLOCKLIST_FIELD_TAG))
 
     private fun lines() = store.data.settings.blocklist.map { it.toString() }

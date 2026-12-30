@@ -128,6 +128,9 @@ internal object SongFile {
 
     // ------------------------------------------------------------------ the words
 
+    /** The bytes gone through by [find] and [Near] since the start, lines looked at again too: what a search costs, whatever the machine (for the tests). */
+    val looked = java.util.concurrent.atomic.AtomicLong()
+
     /**
      * A song's words as they are looked for: as every search has them ([SearchText]), no apostrophes, punctuation as spaces,
      * one space before each. Written with punctuation inside ("AC/DC", "P!nk"), a word is there whole too.
@@ -186,6 +189,7 @@ internal object SongFile {
         var i = 0
         val last = text.size - first.size
         val a = first[1]
+        var again = 0L
         while (i <= last && out.size < max) {
             if (text[i + 1] != a || text[i] != first[0] || !at(text, i, first)) { i++; continue }
             while (counted < i) { if (text[counted] == LINE) line++; counted++ }
@@ -193,9 +197,11 @@ internal object SongFile {
             while (from > 0 && text[from - 1] != LINE) from--
             var to = i
             while (to < text.size && text[to] != LINE) to++
+            again += (to - from) * by.size.toLong()
             if (rest.all { w -> within(text, from, to, w) }) out += line
             i = to
         }
+        looked.addAndGet(i + again)
         return out.toIntArray()
     }
 
@@ -209,20 +215,44 @@ internal object SongFile {
         return false
     }
 
-    /** The words of [text] that [typed] may have meant, one letter apart (see [SongSearch.near]). */
-    fun near(text: ByteArray, typed: String, into: MutableSet<String>, known: MutableMap<String, Boolean>) {
-        val a = typed.toByteArray()
-        var i = 0
-        while (i < text.size - 1) {
-            if (text[i] == ' '.code.toByte() && text[i + 1] == a[0]) {
-                var end = i + 1
-                while (end < text.size && text[end] != ' '.code.toByte() && text[end] != LINE) end++
-                if (end - i - 1 >= a.size - 1) {
-                    val w = String(text, i + 1, end - i - 1, Charsets.UTF_8)
-                    if (known.getOrPut(w) { SongSearch.near(typed, w) }) into += w
+    /**
+     * What was typed with a letter wrong: in one of its words of at least [length] letters, or in both where they are
+     * two; every other word is there as typed. For one search: a library repeats its words, and each is compared once.
+     */
+    class Near(private val typed: List<String>, length: Int) {
+        private val bytes = typed.map { it.toByteArray() }
+        private val long = BooleanArray(typed.size) { typed[it].length >= length }
+        private val wrong = if (long.count { it } == 2) 2 else 1
+        private val known = typed.map { HashMap<String, Boolean>() }
+
+        /** The lines of [text] that have them, at most [max]: in one go through it. */
+        fun find(text: ByteArray, max: Int): IntArray {
+            val out = ArrayList<Int>()
+            val there = BooleanArray(typed.size)
+            val near = BooleanArray(typed.size)
+            var line = 0
+            var i = 0
+            while (i < text.size && out.size < max) {
+                if (text[i] == LINE) {
+                    if (typed.indices.all { there[it] || near[it] } && there.count { !it } <= wrong) out += line
+                    there.fill(false); near.fill(false)
+                    line++
                 }
-                i = end
-            } else i++
+                val from = ++i
+                while (i < text.size && text[i] != ' '.code.toByte() && text[i] != LINE) i++
+                if (i == from) continue
+                for (k in typed.indices) {
+                    val w = bytes[k]
+                    if (there[k] || text[from] != w[0]) continue
+                    if (i - from >= w.size && at(text, from, w)) there[k] = true
+                    else if (long[k] && !near[k] && i - from >= w.size - 1) {
+                        val word = String(text, from, i - from, Charsets.UTF_8)
+                        near[k] = known[k].getOrPut(word) { SongSearch.near(typed[k], word) }
+                    }
+                }
+            }
+            looked.addAndGet(i.toLong())
+            return out.toIntArray()
         }
     }
 }

@@ -27,11 +27,11 @@ internal object SharedServer {
     fun groups(env: ServerEnv): List<SharedGroup> = env.store.data.groups.filter { !Nway.isGroup(it) && it.jobId.isNotBlank() }
 
     fun join(env: ServerEnv, link: String, myName: String, service: String, playlist: String?): SharedGroup {
-        val invite = Invite.parse(link) ?: throw IllegalArgumentException("Not an invite link (https://trackhop.org/join#…).")
-        if (invite.collection) throw IllegalArgumentException("That is a collection's invite: join collections from the app for now.")
-        if (invite.transport != Invite.NTFY && invite.transport != Invite.SERVER) throw IllegalArgumentException("That group meets in a shared folder: join it from the phone.")
+        val invite = Invite.parse(link) ?: throw IllegalArgumentException(tx("web_not_an_invite_link_https_trackhop"))
+        if (invite.collection) throw IllegalArgumentException(tx("web_that_is_a_collections_invite_join"))
+        if (invite.transport != Invite.NTFY && invite.transport != Invite.SERVER) throw IllegalArgumentException(tx("web_that_group_meets_in_a_shared"))
         val p = (Providers.connectors() + LocalFilesProvider).firstOrNull { it.id == service && it.canWrite && (!it.requiresAuth || it.isConnected(env)) }
-            ?: throw IllegalArgumentException("Pick a connected service to keep it on.")
+            ?: throw IllegalArgumentException(tx("web_pick_a_connected_service_to_keep"))
         val local = PlaylistRef(p.id, playlist?.takeIf { it.isNotBlank() }, invite.name)
         return SharedGroups.join(env, invite, "", "", myName.ifBlank { "Trackhop server" }, p.serviceId, local).first
     }
@@ -43,39 +43,39 @@ internal fun Web.sharedPage(r: Web.Req) {
         val res = runCatching {
             when (r.form["action"]) {
                 "leave" -> {
-                    val g = SharedServer.groups(env).firstOrNull { it.id == r.form["group"] } ?: throw IllegalArgumentException("Not in that group.")
-                    SharedGroups.leave(env, g); "Left ${g.name}. Your playlist stays as it is."
+                    val g = SharedServer.groups(env).firstOrNull { it.id == r.form["group"] } ?: throw IllegalArgumentException(tx("web_not_in_that_group"))
+                    SharedGroups.leave(env, g); tx("web_left_your_playlist_stays_as_it", g.name)
                 }
                 "run" -> {
-                    val g = SharedServer.groups(env).firstOrNull { it.id == r.form["group"] } ?: throw IllegalArgumentException("Not in that group.")
-                    startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id }); "Syncing ${g.name}."
+                    val g = SharedServer.groups(env).firstOrNull { it.id == r.form["group"] } ?: throw IllegalArgumentException(tx("web_not_in_that_group"))
+                    startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id }); tx("web_syncing_2", g.name)
                 }
                 else -> {
                     val g = SharedServer.join(env, r.form["link"].orEmpty(), r.form["name"].orEmpty(), r.form["service"].orEmpty(), r.form["playlist"])
                     startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id })
-                    "Joined ${g.name}: its songs are coming."
+                    tx("web_joined_its_songs_are_coming", g.name)
                 }
             }
         }
-        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: "Error")}" }))
+        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">A playlist shared with friends: songs added on either side reach the others. Paste the invite link a member sent you (Shared › Invite in the app), and pick where to keep it here. Groups meeting in a shared folder need the phone.</p>""")
+    body.append("""<p class="muted">${th("web_a_playlist_shared_with_friends")}</p>""")
     val targets = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { it.canWrite && !it.linkOnly && (!it.requiresAuth || it.isConnected(env)) }
-    body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="join"><h3>Join with an invite link</h3>
-<label for="slink">Invite link</label><input type="url" id="slink" name="link" placeholder="https://trackhop.org/join#…" required>
-<label for="sname">Your name in the group</label><input type="text" id="sname" name="name" maxlength="40" placeholder="How the others will see you">
-<label>Keep it on</label><select name="service">${targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select>
-<p class="muted">A new playlist there, named as the group.</p><p><button>Join</button></p></form>""")
+    body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="join"><h3>${th("web_join_with_an_invite_link")}</h3>
+<label for="slink">${th("shared_link")}</label><input type="url" id="slink" name="link" placeholder="https://trackhop.org/join#…" required>
+<label for="sname">${th("shared_your_name")}</label><input type="text" id="sname" name="name" maxlength="40" placeholder="${th("web_how_the_others_will_see_you")}">
+<label>${th("web_keep_it_on")}</label><select name="service">${targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select>
+<p class="muted">${th("web_a_new_playlist_there_named_as")}</p><p><button>${th("web_join")}</button></p></form>""")
     val groups = SharedServer.groups(env)
     for (g in groups) {
         val s = runCatching { SharedGroups.load(env, g.id) }.getOrNull()
         val members = s?.let { SharedGroups.members(g, it) }.orEmpty().filter { !it.left }
         val job = env.store.job(g.jobId)
-        body.append("""<div class="card"><h3>${h(g.name)}</h3><p class="muted">${members.size} ${if (members.size == 1) "member" else "members"}: ${h(members.joinToString(", ") { it.name + if (it.me) " (here)" else "" })}${job?.let { " · kept on ${h(label(it.target.provider))}" } ?: ""}${job?.lastRunEpoch?.takeIf { it > 0 }?.let { " · last run ${Html.date(it)}" } ?: ""}</p>
-<div class="actions">${Html.postButton(back, "Run now", "secondary", mapOf("action" to "run", "group" to g.id))} ${Html.postButton(back, "Leave", "danger", mapOf("action" to "leave", "group" to g.id), confirm = "Leave ${g.name}? Your playlist stays as it is.")}</div></div>""")
+        body.append("""<div class="card"><h3>${h(g.name)}</h3><p class="muted">${thp("web_members", members.size, members.size)} ${h(members.joinToString(", ") { it.name + if (it.me) " (here)" else "" })}${job?.let { " · ${th("web_kept_on", h(label(it.target.provider)))}" } ?: ""}${job?.lastRunEpoch?.takeIf { it > 0 }?.let { " · ${th("web_last_run_2", h(Html.date(it)))}" } ?: ""}</p>
+<div class="actions">${Html.postButton(back, tx("run_now"), "secondary", mapOf("action" to "run", "group" to g.id))} ${Html.postButton(back, tx("diy_leave"), "danger", mapOf("action" to "leave", "group" to g.id), confirm = tx("web_leave_your_playlist_stays_as_it", g.name))}</div></div>""")
     }
-    send(r.ex, 200, page("Shared playlists", body.toString()))
+    send(r.ex, 200, page(tx("shared_title"), body.toString()))
 }
 
 /** GET /shared, POST /shared (join), DELETE /shared/{group} (leave). */
@@ -92,13 +92,13 @@ internal fun Web.apiShared(method: String, rest: List<String>, body: () -> JsonO
         rest.size == 1 && method == "POST" -> {
             val b = body() ?: return true.also { error(400, "Send JSON: {\"link\", \"service\", \"name\"?, \"playlist\"?}.") }
             val g = runCatching { SharedServer.join(env, b.text("link").orEmpty(), b.text("name").orEmpty(), b.text("service").orEmpty(), b.text("playlist")) }
-                .getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") } }
+                .getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
             startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id })
             json(201, buildJsonObject { put("id", g.id); put("name", g.name); put("syncId", g.jobId) })
         }
         rest.size == 2 && method == "DELETE" -> {
             val g = SharedServer.groups(env).firstOrNull { it.id == rest[1] } ?: return true.also { error(404, "Not in that group.") }
-            runCatching { SharedGroups.leave(env, g) }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+            runCatching { SharedGroups.leave(env, g) }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
             json(200, buildJsonObject { put("left", g.id) })
         }
         else -> return false

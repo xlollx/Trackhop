@@ -133,14 +133,14 @@ class LidarrClient(
         val lower = raw.lowercase()
         val reason = when {
             e is SocketTimeoutException || "timed out" in lower || "timeout" in lower ->
-                "the connection timed out; check that Lidarr is running and reachable"
+                tx("web_the_connection_timed_out_check_that")
             e is ConnectException || "connection refused" in lower ->
-                "connection refused; check that Lidarr is running and the address is correct"
-            e is UnknownHostException -> "the host name was not found; check the address"
-            e is SSLException -> "the secure connection failed; check https:// against http:// and the certificate"
+                tx("web_connection_refused_check_that")
+            e is UnknownHostException -> tx("web_the_host_name_was_not_found")
+            e is SSLException -> tx("web_the_secure_connection_failed_check")
             else -> raw
         }
-        return LidarrException("Could not connect to Lidarr at $shown: $reason")
+        return LidarrException(tx("web_could_not_connect_to_lidarr_at", shown, reason))
     }
 
     /** What Lidarr says is wrong with a request (its validation message), short, for the end of an error. */
@@ -158,8 +158,8 @@ class LidarrClient(
     private fun redirected(r: LidarrHttpResponse): LidarrException {
         val to = r.location?.substringBefore('#')?.substringBefore('?')?.replace(Regex("//[^/@]*@"), "//")?.trim()?.take(200)
             ?.takeIf { it.isNotEmpty() }?.let { redact(it) }
-        return LidarrException("Lidarr's address redirects" + (to?.let { " to $it" } ?: "") + " (HTTP ${r.code}): save the address it leads to instead " +
-            "(often https:// for http://, or Lidarr's URL base). Trackhop does not follow redirects: the API key only goes to the address you saved.")
+        return LidarrException((if (to != null) tx("web_lidarrs_address_redirects_to_http", to, r.code) else tx("web_lidarrs_address_redirects_http_save", r.code)) + " " +
+            tx("web_often_https_for_http_or_lidarrs"))
     }
 
     private suspend fun request(method: String, path: String, body: JsonElement? = null): JsonElement {
@@ -176,23 +176,23 @@ class LidarrClient(
         }
         when {
             r.code in 300..399 -> throw redirected(r)
-            r.code == 401 -> throw LidarrException("Lidarr: wrong API key.")
-            r.code == 403 -> throw LidarrException("Lidarr refused the request (HTTP 403): check the API key and any login in front of Lidarr.")
+            r.code == 401 -> throw LidarrException(tx("web_lidarr_wrong_api_key"))
+            r.code == 403 -> throw LidarrException(tx("web_lidarr_refused_the_request_http_403"))
             r.code == 404 && path.startsWith("/api/v1/system") ->
-                throw LidarrException("Lidarr did not answer at $shown (HTTP 404): check the address, including Lidarr's URL base if it has one.")
-            !r.ok -> throw LidarrException("Lidarr returned HTTP ${r.code} for $method $path${detail(r.body)}.")
+                throw LidarrException(tx("web_lidarr_did_not_answer_at_http", shown))
+            !r.ok -> throw LidarrException(tx("web_lidarr_returned_http_for", r.code, method, path, detail(r.body)))
         }
         // A PUT or a command may answer with nothing: that is an answer, not a broken one.
         val text = r.body.trim()
         if (text.isEmpty()) return JsonNull
         // The JSON reader is lenient: a web page would pass as a string, so Lidarr's objects and lists are asked for.
         val parsed = if (text.startsWith("{") || text.startsWith("[")) runCatching { parseJson(text) }.getOrNull() else null
-        return parsed ?: throw LidarrException("Lidarr answered $method $path with something that is not JSON: check the address (a web page or a login instead of Lidarr?).")
+        return parsed ?: throw LidarrException(tx("web_lidarr_answered_with_something_that", method, path))
     }
 
     suspend fun testConnection(): String =
         request("GET", "/api/v1/system/status")["version"].str
-            ?: throw LidarrException("Lidarr answered without a version.")
+            ?: throw LidarrException(tx("web_lidarr_answered_without_a_version"))
 
     private class Profile(val id: Int, val name: String, val usable: Boolean, val singles: Boolean?)
 
@@ -212,12 +212,11 @@ class LidarrClient(
         val want = asked?.trim().orEmpty()
         if (want.isNotEmpty()) {
             return all.firstOrNull { it.name.equals(want, ignoreCase = true) } ?: all.firstOrNull { it.id.toString() == want }
-                ?: throw LidarrException("Lidarr has no $kind profile \"$want\"" +
-                    (if (all.isEmpty()) "." else "; it has: ${all.joinToString(", ") { it.name }}."))
+                ?: throw LidarrException(if (all.isEmpty()) tx("web_lidarr_has_no_profile", kind, want) else tx("web_lidarr_has_no_profile_it_has", kind, want, all.joinToString(", ") { it.name }))
         }
         val usable = all.filter { it.usable }
         return usable.firstOrNull { it.id == preferred } ?: usable.firstOrNull() ?: all.firstOrNull()
-            ?: throw LidarrException("Lidarr has no $kind profile: add one in Lidarr first.")
+            ?: throw LidarrException(tx("web_lidarr_has_no_profile_add_one", kind))
     }
 
     private data class Chosen(val defaults: Defaults, val quality: String, val metadata: String, val singles: Boolean?)
@@ -227,10 +226,9 @@ class LidarrClient(
         val asked = rootFolder?.trim().orEmpty()
         val root = if (asked.isNotEmpty()) {
             folders.firstOrNull { it["path"].str!!.trimEnd('/', '\\').equals(asked.trimEnd('/', '\\'), ignoreCase = true) }
-                ?: throw LidarrException("Lidarr has no root folder \"$asked\"" +
-                    (if (folders.isEmpty()) "." else "; it has: ${folders.joinToString(", ") { it["path"].str.orEmpty() }}."))
+                ?: throw LidarrException(folders.joinToString(", ") { it["path"].str.orEmpty() }.let { has -> if (folders.isEmpty()) tx("web_lidarr_has_no_root_folder", asked) else tx("web_lidarr_has_no_root_folder_it", asked, has) })
         } else {
-            folders.firstOrNull() ?: throw LidarrException("Lidarr has no root folder: add one in Lidarr (Settings › Media Management).")
+            folders.firstOrNull() ?: throw LidarrException(tx("web_lidarr_has_no_root_folder_add"))
         }
         val quality = choose("quality", profiles(request("GET", "/api/v1/qualityprofile").arr), qualityProfile, root["defaultQualityProfileId"].int ?: 0)
         val metadata = choose("metadata", profiles(request("GET", "/api/v1/metadataprofile").arr), metadataProfile, root["defaultMetadataProfileId"].int ?: 0)
@@ -264,7 +262,7 @@ class LidarrClient(
         val found = request("GET", "/api/v1/artist/lookup?term=" + Http.enc("lidarr:$mbid")).arr
         // "lidarr:<id>" answers that one artist; a MusicBrainz id that was merged into another comes back as the other.
         return (found.firstOrNull { it["foreignArtistId"].str?.equals(mbid, ignoreCase = true) == true } ?: found.singleOrNull())?.obj
-            ?: throw LidarrException("Lidarr could not find MusicBrainz artist $mbid.")
+            ?: throw LidarrException(tx("web_lidarr_could_not_find_musicbrainz", mbid))
     }
 
     /**
@@ -287,7 +285,7 @@ class LidarrClient(
         ))
         val added = request("POST", "/api/v1/artist", body).obj
         val id = added?.get("id").int
-            ?: throw LidarrException("Lidarr added the artist but returned no artist id.")
+            ?: throw LidarrException(tx("web_lidarr_added_the_artist_but"))
         return LidarrArtist(id, added?.get("foreignArtistId").str ?: lookup["foreignArtistId"].str.orEmpty(),
             added?.get("artistName").str ?: lookup["artistName"].str.orEmpty(), monitored = true, ready = false)
     }
@@ -338,7 +336,7 @@ class LidarrClient(
             put("albumIds", JsonArray(ids.map { JsonPrimitive(it) }))
         })
         // The created command comes back as an object. A list is the commands' list: the request was turned into a GET (a redirect).
-        if (started is JsonArray) throw LidarrException("Lidarr did not take the search: check that the address is the one Lidarr answers on, without a redirect.")
+        if (started is JsonArray) throw LidarrException(tx("web_lidarr_did_not_take_the_search"))
     }
 }
 
@@ -735,7 +733,7 @@ object LidarrSend {
             log("planned ${result.plan.songs.size} songs; added ${result.addedArtists.size} artists; " +
                 "monitored ${result.albumsMonitored.size} albums; searched ${result.albumsSearched.size} albums; " +
                 "${count(Status.UNMATCHED) + count(Status.UNAVAILABLE) + count(Status.DEFERRED) + count(Status.FAILED)} songs left" +
-                (if (result.leftOut > 0) "; ${result.leftOut} only in Spotify playlists, left out" else "") +
+                (if (result.leftOut > 0) "; ${tx("web_only_in_spotify_playlists_left_out", result.leftOut)}" else "") +
                 if (dryRun) " (dry run)" else "")
             return result
         }
@@ -990,10 +988,10 @@ internal class MusicBrainzReleaseLookup(private val fetch: suspend (String) -> S
 
     private suspend fun search(query: String, exact: Boolean): List<LidarrSend.Recording> {
         val path = "recording?" + Http.query(mapOf("query" to query, "fmt" to "json", "limit" to "10"))
-        val body = fetch(path) ?: throw Unavailable("MusicBrainz did not answer; try again later.")
+        val body = fetch(path) ?: throw Unavailable(tx("web_musicbrainz_did_not_answer_try"))
         // A page that is not MusicBrainz' answer (a captive portal) must not read as "no recording".
         val list = runCatching { parseJson(body).obj?.get("recordings") as? JsonArray }.getOrNull()
-            ?: throw Unavailable("MusicBrainz returned an unreadable answer; try again later.")
+            ?: throw Unavailable(tx("web_musicbrainz_returned_an_unreadable"))
         return list.mapNotNull { recording(it, exact) }
     }
 

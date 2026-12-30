@@ -93,6 +93,7 @@ internal class CliConn(private val c: CliCommands) {
             out.println("${pct(e.d("score"))}  ${t.s("artist")} - ${t.s("title")}${if (e.s("matched") == "true") "  (would match)" else ""}")
             out.println("      title ${pct(e.d("title"))}, artist ${pct(e.d("artist"))}, length x${"%.2f".format(e.d("length") ?: 1.0)}, version x${"%.2f".format(e.d("version") ?: 1.0)}, album x${"%.2f".format(e.d("album") ?: 1.0)}" +
                 (e["reasons"] as? JsonArray).orEmpty().mapNotNull { it.str() }.takeIf { it.isNotEmpty() }?.joinToString(", ", "; ") { it.replace('_', ' ') }.orEmpty())
+            e.s("why")?.takeIf { it.isNotEmpty() }?.let { out.println("      $it") }
         }
         return 0
     }

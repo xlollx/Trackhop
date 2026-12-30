@@ -8,7 +8,6 @@ import com.xlollx.songport.providers.NewReleasesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.NewReleases
-import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
 /**
@@ -19,8 +18,8 @@ import java.util.UUID
  * service, or a weekly sync that fills a new playlist there ([NewReleasesProvider]).
  */
 internal fun Web.releasesTool(r: Web.Req) {
-    val title = "New releases"
-    val note = "The new albums, EPs and singles of the artists of one of your playlists, from Deezer and MusicBrainz (no account needed). Make a playlist of them on any service, or let a sync fill one every week."
+    val title = tx("releases_label")
+    val note = tx("web_the_new_albums_eps_and_singles_2")
     val sources = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) && !it.linkOnly && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
     val params = if (r.method == "POST") r.form else r.query
     val service = params["service"]?.let { id -> sources.firstOrNull { it.id == id } }
@@ -32,13 +31,13 @@ internal fun Web.releasesTool(r: Web.Req) {
     val upcoming = params["upcoming"] == "on" || params["upcoming"] == "true"
     if (playlist == null) {
         val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-        val windows = NewReleases.WINDOWS.joinToString("") { d -> """<option value="$d"${if (d == days) " selected" else ""}>Last $d days</option>""" }
+        val windows = NewReleases.WINDOWS.joinToString("") { d -> """<option value="$d"${if (d == days) " selected" else ""}>${th("web_last_days", d)}</option>""" }
         return send(r.ex, 200, page(title, notice(r) + """<form method="post" action="/tools/releases" class="card"><p class="muted">${h(note)}</p>
 <input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
-<label>Released in the</label><select name="days">$windows</select>
-<label><input type="checkbox" name="upcoming"> Also what is announced (coming soon)</label>
-<p><button>Find new releases</button> <a class="button secondary" href="/tools/releases">Back</a></p></form>"""))
+<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
+<label>${th("web_released_in_the")}</label><select name="days">$windows</select>
+<label><input type="checkbox" name="upcoming"> ${th("web_also_what_is_announced_coming_soon")}</label>
+<p><button>${th("releases_find")}</button> <a class="button secondary" href="/tools/releases">${th("nav_back")}</a></p></form>"""))
     }
     if (r.method != "POST") return redirect(r.ex, "/tools/releases?service=${q(service.id)}")
     val name = env.text("releases_playlist_name", playlist.name)
@@ -47,7 +46,7 @@ internal fun Web.releasesTool(r: Web.Req) {
         // Every week: a sync from the "New releases" source to a new playlist, keeping every track it ever added.
         "weekly" -> {
             val dst = Providers.byId(r.form["target"].orEmpty())?.takeIf { usable(it) && it.canWrite && it.canCreatePlaylists }
-                ?: return redirect(r.ex, "$back&err=${q("Pick a service that can make playlists.")}")
+                ?: return redirect(r.ex, "$back&err=${q(tx("web_pick_a_service_that_can_make"))}")
             val job = SyncJob(
                 id = UUID.randomUUID().toString(), name = name,
                 source = PlaylistRef(NewReleasesProvider.SERVICE, NewReleasesProvider.id(days, service.id, playlist.id), name),
@@ -56,18 +55,18 @@ internal fun Web.releasesTool(r: Web.Req) {
             )
             env.store.upsertJob(job)
             env.log("releases", "weekly sync ${job.name} to ${dst.label(env)}")
-            return redirect(r.ex, "/syncs/${q(job.id)}?ok=${q("Sync created: every week it adds what these artists release to a new playlist on ${dst.label(env)}. ${PhoneSettings.runIt()}")}")
+            return redirect(r.ex, "/syncs/${q(job.id)}?ok=${q(tx("web_sync_created_every_week_it_adds", dst.label(env)))}")
         }
         // Now: the tracks of the releases, as a File playlist that "Send to a service" takes anywhere.
         "file" -> {
             val task = Tasks.start(title, back, { env.log("releases", it) }, env.owner, env.marks) { t ->
-                val found = NewReleases.find(env, NewReleases.artists(service.tracks(env, playlist.id)), days, upcoming = false) { done, total -> t.progress = "Checking artists: $done of $total" }
-                val tracks = NewReleases.tracksOf(env, found.releases) { done, total -> t.progress = "Reading the tracks: $done of $total" }
-                if (tracks.isEmpty()) return@start """<div class="card">These releases have no tracks to add yet.</div>"""
+                val found = NewReleases.find(env, NewReleases.artists(service.tracks(env, playlist.id)), days, upcoming = false) { done, total -> t.progress = tx("web_checking_artists_of", done, total) }
+                val tracks = NewReleases.tracksOf(env, found.releases) { done, total -> t.progress = tx("web_reading_the_tracks_of", done, total) }
+                if (tracks.isEmpty()) return@start """<div class="card">${th("releases_no_tracks")}</div>"""
                 val id = LocalFilesProvider.importTracks(env, name, tracks)
                 env.log("releases", "${tracks.size} tracks saved as $id")
-                """<div class="card ok"><p>${tracks.size} tracks saved as the File playlist <b>${h(id)}</b>.</p>
-<p><a class="button" href="/syncs/new?src=${q(LocalFilesProvider.id)}&srcPlaylist=${q(id)}">Send it to a service</a></p></div>"""
+                """<div class="card ok"><p>${th("web_tracks_saved_as_the_file_playlist", tracks.size, h(id))}</p>
+<p><a class="button" href="/syncs/new?src=${q(LocalFilesProvider.id)}&srcPlaylist=${q(id)}">${th("web_send_it_to_a_service")}</a></p></div>"""
             }
             return redirect(r.ex, "/tools/task/${q(task.id)}")
         }
@@ -75,40 +74,40 @@ internal fun Web.releasesTool(r: Web.Req) {
     val targets = Providers.connectors().filter { usable(it) && it.canWrite && it.canCreatePlaylists && it.id != LocalFilesProvider.id }
     val task = Tasks.start(title, back, { env.log("releases", it) }, env.owner, env.marks) { t ->
         val artists = NewReleases.artists(service.tracks(env, playlist.id))
-        val found = NewReleases.find(env, artists, days, upcoming) { done, total -> t.progress = "Checking artists: $done of $total" }
+        val found = NewReleases.find(env, artists, days, upcoming) { done, total -> t.progress = tx("web_checking_artists_of", done, total) }
         releasesResult(service.id, playlist.id, playlist.name, days, found, targets.map { it.id to it.label(env) })
     }
     redirect(r.ex, "/tools/task/${q(task.id)}")
 }
 
 private fun Web.serviceFormFor(action: String, providers: List<com.xlollx.songport.providers.MusicProvider>): String {
-    if (providers.isEmpty()) return """<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>"""
+    if (providers.isEmpty()) return """<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>"""
     val opts = providers.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-    return """<form method="get" action="$action" class="card"><label>Service</label><select name="service">$opts</select><p><button>Next</button></p></form>"""
+    return """<form method="get" action="$action" class="card"><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>"""
 }
 
 private fun releasesResult(
     service: String, playlist: String, playlistName: String, days: Int, found: NewReleases.Result, targets: List<Pair<String, String>>,
 ): String {
     val sb = StringBuilder()
-    if (found.unanswered > 0) sb.append("""<div class="card err">${found.unanswered} of ${found.artists.size} artists could not be checked right now: try again later.</div>""")
-    if (found.releases.isEmpty()) sb.append("""<div class="card">Nothing new from the ${found.artists.size} artists of ${h(playlistName)} in the last $days days.</div>""")
+    if (found.unanswered > 0) sb.append("""<div class="card err">${th("web_of_artists_could_not_be_checked", found.unanswered, found.artists.size)}</div>""")
+    if (found.releases.isEmpty()) sb.append("""<div class="card">${th("web_nothing_new_from_the_artists_of", found.artists.size, h(playlistName), days)}</div>""")
     else {
-        sb.append("""<div class="card"><p><b>${found.releases.size}</b> new releases from the ${found.artists.size} artists of ${h(playlistName)}, last $days days:</p><ul>""")
+        sb.append("""<div class="card"><p>${th("web_new_releases_from_the_artists_of", found.releases.size, found.artists.size, h(playlistName), days)}</p><ul>""")
         found.releases.forEach { r ->
-            val tag = if (NewReleases.isUpcoming(r)) """ <span class="badge">coming soon</span>""" else ""
+            val tag = if (NewReleases.isUpcoming(r)) """ <span class="badge">${th("web_coming_soon")}</span>""" else ""
             sb.append("""<li><a href="${h(r.link)}" target="_blank" rel="noopener">${h(r.title)}</a> — ${h(r.artist)} <span class="muted">${r.type.name.lowercase()} · ${h(r.date)}</span>$tag</li>""")
         }
         sb.append("</ul>")
         val fields = mapOf("service" to service, "playlist" to playlist, "days" to days.toString())
-        sb.append(Html.postButton("/tools/releases", "Save the tracks as a File playlist", fields = fields + ("action" to "file")))
+        sb.append(Html.postButton("/tools/releases", tx("web_save_the_tracks_as_a_file"), fields = fields + ("action" to "file")))
         sb.append("</div>")
     }
     if (targets.isNotEmpty()) {
         val opts = targets.joinToString("") { (id, label) -> """<option value="${h(id)}">${h(label)}</option>""" }
-        sb.append("""<form method="post" action="/tools/releases" class="card"><p>Every week, a sync adds what these artists release (last $days days) to a new playlist; nothing is ever removed from it.</p>
+        sb.append("""<form method="post" action="/tools/releases" class="card"><p>${th("web_every_week_a_sync_adds_what", days)}</p>
 <input type="hidden" name="action" value="weekly"><input type="hidden" name="service" value="${h(service)}"><input type="hidden" name="playlist" value="${h(playlist)}"><input type="hidden" name="days" value="$days">
-<label>On</label><select name="target">$opts</select><p><button class="secondary">Every week</button></p></form>""")
+<label>${th("bulk_on")}</label><select name="target">$opts</select><p><button class="secondary">${th("web_stats_backup_weekly")}</button></p></form>""")
     }
     return sb.toString()
 }

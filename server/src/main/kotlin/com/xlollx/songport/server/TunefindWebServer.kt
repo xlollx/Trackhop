@@ -46,7 +46,7 @@ class TunefindWebServerProvider(override val slot: String = "") : CookieConnecto
     /** Checked before saving: the site must say the cookies are signed in. */
     override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = YtmCookies.header(pasted, listOf("tunefind.com"))?.takeIf { it.isNotBlank() } ?: throw ProviderException(
-            "These hold no Tunefind cookies. Copy them from a browser where you are signed in to tunefind.com.",
+            tx("web_these_hold_no_tunefind_cookies_copy"),
         )
         val extra = browser?.extra().orEmpty()
         val kv = cache(ctx)

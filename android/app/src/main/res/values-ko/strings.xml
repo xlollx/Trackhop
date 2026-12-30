@@ -5514,4 +5514,22 @@
     <string name="connect_optional_token">다음 화면에서 %1$s 사용자 이름을 입력해요. 사용자 토큰은 선택 사항이고, 플레이리스트와 좋아요 곡을 쓸 때 필요해요. 이 휴대폰에 암호화되어 보관돼요.</string>
     <string name="connect_catalogue">계정도 비밀번호도 필요 없어요. Trackhop은 설정한 키로 %1$s의 공개 카탈로그를 읽기만 하고 아무것도 쓰지 않아요.</string>
     <string name="connect_key_stays">연결 해제로 언제든 그만둘 수 있어요. 설정한 키는 삭제할 때까지 이 휴대폰에 남아요.</string>
+    <string name="why_reason_version_named">다른 버전: %1$s</string>
+    <string name="why_reason_plain_song">가지고 있는 버전이 아님: %1$s</string>
+    <string name="why_reason_artist_named">다른 아티스트: %1$s</string>
+    <string name="why_reason_other_piece">한쪽 제목에만 있는 숫자: %1$s</string>
+    <string name="why_reason_more_words">한쪽 제목에만 있는 단어: %1$s</string>
+    <string name="why_reason_one_word">제목의 한 단어가 다름: %1$s</string>
+    <string name="why_reason_held_for">이 플레이리스트에 이미 있음(다음 곡용): %1$s</string>
+    <string name="why_reason_held">이 플레이리스트에 다른 곡용으로 이미 있음</string>
+    <string name="why_reason_length_forgiven">제목, 아티스트, 앨범이 일치</string>
+    <string name="why_reason_artist_forgiven">제목, 앨범, 길이가 일치</string>
+    <string name="search_closest">가장 가까운 결과</string>
+    <string name="match_view_lengths">여기 %1$s, 저기 %2$s</string>
+    <string name="review_two_songs">서로 다른 두 곡이에요</string>
+    <string name="review_two_songs_body">나누면 각 곡을 따로 찾아요. 똑같이 복사하는 동기화는 원본에 있는 곡만 남겨서 “%1$s” 또는 “%2$s”이(가) 다음의 플레이리스트에서 빠질 수 있어요: %3$s.</string>
+    <string name="review_maybe_title">다른 버전일 수 있는 곡: %1$d</string>
+    <string name="review_maybe_body">비슷한 곡이라 다른 버전, 다른 곡, 다른 아티스트의 곡일 수 있어요. 결정할 때까지 그대로 둬요. 모두 그대로 두기: 각 쌍을 같은 곡으로 봐요.</string>
+    <string name="review_keep_all">모두 그대로 두기</string>
+    <string name="review_look_each">하나씩 보기</string>
 </resources>

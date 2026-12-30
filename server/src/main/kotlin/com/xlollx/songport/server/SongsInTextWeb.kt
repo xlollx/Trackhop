@@ -9,7 +9,6 @@ import com.xlollx.songport.sync.ChatExport
 import com.xlollx.songport.sync.CsvCodec
 import com.xlollx.songport.sync.SongsInText
 import com.xlollx.songport.sync.TrackLinks
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -56,8 +55,8 @@ internal fun Web.songsInTextPage(r: Web.Req) {
     if (r.method == "POST" && r.form["step"] == "save") {
         val songs = r.rawForm.filter { it.first == "song" }.mapNotNull { songOf(it.second) }
         if (songs.isEmpty()) return redirect(r.ex, "$SONGS_PAGE?err=${q(env.text("songs_text_none"))}")
-        val id = runCatching { saveSongs(r.form["name"].orEmpty(), songs) }.getOrElse { return redirect(r.ex, "$SONGS_PAGE?err=${q(it.message ?: "Error")}") }
-        return redirect(r.ex, "/connectors/csv?ok=${q("Saved $id: ${songs.size} songs.")}")
+        val id = runCatching { saveSongs(r.form["name"].orEmpty(), songs) }.getOrElse { return redirect(r.ex, "$SONGS_PAGE?err=${q(it.message ?: tx("web_error"))}") }
+        return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_songs", id, songs.size))}")
     }
     if (r.method == "POST") {
         val text = r.form["text"].orEmpty()
@@ -117,10 +116,10 @@ internal fun Web.apiSongsInText(method: String, rest: List<String>, body: () -> 
     val text = b.text("text")?.takeIf { it.isNotBlank() } ?: return true.also { error(400, "\"text\" is needed: the text to look for songs in.") }
     if (SongsInText.onlyPage(text)) return true.also { error(400, "That is the address of a page, which Trackhop does not open (sites such as Reddit do not let apps read them without an agreement): send its text.") }
     val ai = if (b.flag("ai") == true) textAi() ?: return true.also { error(400, "Set up your AI first (Tools, Playlist generator).") } else null
-    val o = runCatching { runBlocking { SongsInText.find(env, text, ai) } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+    val o = runCatching { runBlocking { SongsInText.find(env, text, ai) } }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
     val kept = if (save) o.songs.filter { it.sure || b.flag("all") == true } else emptyList()
     if (save && kept.isEmpty()) return true.also { error(400, "No songs found: names are read as Artist - Title, one or more on a line.") }
-    val file = if (save) runCatching { saveSongs(b.text("name").orEmpty(), kept.map { it.track }) }.getOrElse { return true.also { _ -> error(500, it.message ?: "Error") } } else null
+    val file = if (save) runCatching { saveSongs(b.text("name").orEmpty(), kept.map { it.track }) }.getOrElse { return true.also { _ -> error(500, it.message ?: tx("web_error")) } } else null
     json(if (save) 201 else 200, buildJsonObject {
         putSongs(o)
         o.aiError?.let { put("aiError", it) }
@@ -155,7 +154,7 @@ internal fun Web.chatUpload(ex: HttpExchange, type: String) {
     } catch (e: Exception) {
         // A browser still sending would not show the answer.
         runCatching { ex.requestBody.transferTo(java.io.OutputStream.nullOutputStream()) }
-        return redirect(ex, "$SONGS_PAGE?err=${q(when (e) { is ChatExport.NotAChat -> env.text("songs_chat_not"); is MultipartToDisk.Incomplete -> "The upload stopped before the end: try again."; else -> e.message ?: "Error" })}")
+        return redirect(ex, "$SONGS_PAGE?err=${q(when (e) { is ChatExport.NotAChat -> env.text("songs_chat_not"); is MultipartToDisk.Incomplete -> tx("web_the_upload_stopped_before_the_end_3"); else -> e.message ?: tx("web_error") })}")
     }
     val task = Tasks.start(env.text("songs_text_title"), SONGS_PAGE, { env.log("files", it) }, env.owner, env.marks) { t ->
         songsReview(ChatExport.find(env, read) { n, all -> t.progress = env.text("songs_text_links", n, all) })
@@ -170,12 +169,12 @@ internal fun Web.apiChat(ex: HttpExchange, method: String, rest: List<String>, j
     val query = parsePairs(ex.requestURI.rawQuery ?: "").toMap()
     val read = try { ChatExport.read(ex.requestBody) } catch (e: Exception) {
         runCatching { ex.requestBody.transferTo(java.io.OutputStream.nullOutputStream()) }
-        return true.also { error(400, if (e is ChatExport.NotAChat) "Send a chat's export as the body: Telegram Desktop's result.json (format JSON, not HTML), or WhatsApp's .txt or .zip." else e.message ?: "Error") }
+        return true.also { error(400, if (e is ChatExport.NotAChat) "Send a chat's export as the body: Telegram Desktop's result.json (format JSON, not HTML), or WhatsApp's .txt or .zip." else e.message ?: tx("web_error")) }
     }
-    val o = runCatching { runBlocking { ChatExport.find(env, read) } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+    val o = runCatching { runBlocking { ChatExport.find(env, read) } }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
     val kept = if (save) o.songs.filter { it.sure || query["all"] == "true" } else emptyList()
     if (save && kept.isEmpty()) return true.also { error(400, "No songs found in this chat.") }
-    val file = if (save) runCatching { saveSongs(query["name"].orEmpty(), kept.map { it.track }) }.getOrElse { return true.also { _ -> error(500, it.message ?: "Error") } } else null
+    val file = if (save) runCatching { saveSongs(query["name"].orEmpty(), kept.map { it.track }) }.getOrElse { return true.also { _ -> error(500, it.message ?: tx("web_error")) } } else null
     json(if (save) 201 else 200, buildJsonObject {
         putSongs(o)
         put("read", buildJsonObject { put("messages", read.messages); put("audio", read.audio); put("links", read.links); put("names", read.names); put("chats", read.chats) })

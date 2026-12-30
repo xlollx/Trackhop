@@ -5680,4 +5680,22 @@
     <string name="connect_optional_token">Sonraki ekranda %1$s kullanıcı adınızı girersiniz. Kullanıcı jetonu isteğe bağlıdır, çalma listelerinizi ve beğendiğiniz parçaları yazmak içindir: bu telefonda şifreli olarak kalır.</string>
     <string name="connect_catalogue">Hesap da şifre de gerekmez: Trackhop, ayarladığınız anahtarla herkese açık %1$s kataloğunu okur ve hiçbir şey yazmaz.</string>
     <string name="connect_key_stays">Bağlantıyı kes ile istediğiniz zaman bırakabilirsiniz. Ayarladığınız anahtar, siz kaldırana kadar bu telefonda kalır.</string>
+    <string name="why_reason_version_named">başka bir sürüm: %1$s</string>
+    <string name="why_reason_plain_song">sendeki sürüm değil: %1$s</string>
+    <string name="why_reason_artist_named">başka bir sanatçı: %1$s</string>
+    <string name="why_reason_other_piece">yalnızca bir başlıkta olan sayı: %1$s</string>
+    <string name="why_reason_more_words">yalnızca bir başlıkta olan sözcükler: %1$s</string>
+    <string name="why_reason_one_word">başlıkta bir sözcük farklı: %1$s</string>
+    <string name="why_reason_held_for">bu çalma listesinde zaten şunun için var: %1$s</string>
+    <string name="why_reason_held">bu çalma listesinde zaten başka bir şarkı için var</string>
+    <string name="why_reason_length_forgiven">başlık, sanatçı ve albüm aynı</string>
+    <string name="why_reason_artist_forgiven">başlık, albüm ve süre aynı</string>
+    <string name="search_closest">En yakın sonuçlar</string>
+    <string name="match_view_lengths">burada %1$s, orada %2$s</string>
+    <string name="review_two_songs">İki farklı şarkı</string>
+    <string name="review_two_songs_body">Ayrıldığında her şarkı ayrı aranır. Birebir kopyalar yalnızca kaynaklarında olanı tutar: “%1$s” ya da “%2$s” o zaman şu eşitlemenin listesinden çıkabilir: %3$s.</string>
+    <string name="review_maybe_title">Başka bir sürüm olabilir: %1$d</string>
+    <string name="review_maybe_body">Bu şarkılar birbirine benziyor; başka bir sürüm, başka bir parça ya da başka bir sanatçının olabilir. Siz karar verene kadar oldukları gibi kalırlar. Hepsini tut: her çift tek şarkıdır.</string>
+    <string name="review_keep_all">Hepsini tut</string>
+    <string name="review_look_each">Tek tek</string>
 </resources>

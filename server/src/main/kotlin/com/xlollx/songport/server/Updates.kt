@@ -153,12 +153,12 @@ object Updates {
     fun desktopUpdater(appPath: String, javaHome: String, env: Map<String, String>, store: Boolean): String? {
         val where = (appPath + "|" + javaHome).replace('\\', '/').lowercase()
         return when {
-            store -> "the Microsoft Store"
-            env["FLATPAK_ID"] != null -> "Flathub (your software centre)"
-            env["SNAP_NAME"] != null -> "the Snap Store (your software centre)"
-            "/cellar/" in where || "/homebrew/" in where -> "Homebrew (brew upgrade)"
-            "/scoop/apps/" in where -> "Scoop (scoop update trackhop)"
-            "/chocolatey/" in where -> "Chocolatey (choco upgrade trackhop)"
+            store -> tx("web_the_microsoft_store")
+            env["FLATPAK_ID"] != null -> tx("web_flathub_your_software_centre")
+            env["SNAP_NAME"] != null -> tx("web_the_snap_store_your_software_centre")
+            "/cellar/" in where || "/homebrew/" in where -> tx("web_homebrew_brew_upgrade")
+            "/scoop/apps/" in where -> tx("web_scoop_scoop_update_trackhop")
+            "/chocolatey/" in where -> tx("web_chocolatey_choco_upgrade_trackhop")
             else -> null
         }
     }

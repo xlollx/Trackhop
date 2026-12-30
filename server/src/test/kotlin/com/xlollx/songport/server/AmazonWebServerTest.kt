@@ -323,6 +323,7 @@ class AmazonWebServerTest {
 
     @Test fun `the page asks first, offers the stores, and turns it off again`() {
         val env = env()
+        Language.choose(env, "en")
         BrowserEngine.place = Pretend(linux = true)
         val server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0).also { servers += it }
         val base = "http://127.0.0.1:${server.address.port}"

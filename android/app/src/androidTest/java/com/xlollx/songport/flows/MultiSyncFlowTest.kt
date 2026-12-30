@@ -45,6 +45,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class MultiSyncFlowTest : FlowTest() {
     // The tests that hold a finger down go by the Compose rule's clock; the others are drawn as in the app (FlowTest.drawnAsInTheApp).
+    override val drawnAsInTheApp = false
 
     private lateinit var group: SharedGroup
     private fun deezer() = Providers.byId("deezer")!!.label(app.env)

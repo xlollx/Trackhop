@@ -1,13 +1,14 @@
 package com.xlollx.songport.server
 
 import com.xlollx.songport.data.FileStore
+import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.MatchExplain
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.ToFix
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -28,10 +29,10 @@ import kotlinx.serialization.json.put
  */
 internal object ToFixActions {
     /** Ids for the actions the page, the API and the command line take. */
-    val ACTIONS = setOf("use", "ignore", "later", "back", "pick")
+    val ACTIONS = setOf("use", "ignore", "later", "back", "pick", "two")
 
     /** [tracks]: the songs the action was about. */
-    data class Done(val done: Int, val syncs: Int, val failed: List<String>, val left: Int, val tracks: List<Track>)
+    data class Done(val done: Int, val syncs: Int, val failed: List<String>, val left: Int, val tracks: List<Track>, /** What the person should know of it, or "". */ val note: String = "")
 }
 
 /** The service a row is missing on: the destination of the first sync that lists it. */
@@ -42,7 +43,7 @@ private fun Web.familyName(family: String): String =
 
 /**
  * Applies [action] to the rows named by [keys] (null: every row): use (the suggestion), ignore,
- * later, back (a row set aside returns), pick ([choice], the song to use instead, for one row).
+ * later, back (a row set aside returns), two (the match is of two different songs), pick ([choice], the song to use instead, for one row).
  */
 internal fun Web.toFixApply(action: String, keys: Set<String>?, choice: JsonElement? = null): ToFixActions.Done {
     val all = ToFix.items(env.store.data, withLater = action == "back")
@@ -54,24 +55,26 @@ internal fun Web.toFixApply(action: String, keys: Set<String>?, choice: JsonElem
     var done = 0
     runBlocking {
         when (action) {
-            "use" -> rows.filter { it.suggestion != null }.ifEmpty { throw IllegalArgumentException("None of them has a suggestion: pick a song, or ignore them.") }.forEach { item ->
+            "use" -> rows.filter { it.suggestion != null }.ifEmpty { throw IllegalArgumentException(tx("web_none_of_them_has_a_suggestion")) }.forEach { item ->
                 val o = engine.fixEverywhere(item, item.suggestion!!); syncs += o.syncs.size; failed += o.failed; done++
             }
             "ignore" -> rows.forEach { item -> val o = engine.ignoreEverywhere(item); syncs += o.syncs.size; failed += o.failed; done++ }
             "later" -> rows.forEach { ToFix.later(env.store, it); done++ }
+            "two" -> rows.filter { it.kind == ToFix.Kind.UNCERTAIN && (keys != null || MatchExplain.maybeTwo(toFixNotes(it))) }.ifEmpty { throw IllegalArgumentException("None of them may be two songs.") }.forEach { engine.twoSongs(it); done++ }
             "back" -> rows.forEach { ToFix.undoLater(env.store, it); done++ }
             "pick" -> {
                 val item = rows.singleOrNull() ?: throw IllegalArgumentException("Name one row to pick a song for.")
-                val asked = choice?.let { ApiPlaylists.asWanted(it) } ?: throw IllegalArgumentException("Say the song to use: a link, \"Artist - Title\", or its id on the service.")
-                val dst = targetOf(item) ?: throw IllegalArgumentException("The sync's destination is not on this server.")
-                val chosen: Track = ApiPlaylists.find(env, dst, asked) ?: throw IllegalArgumentException("${dst.label(env)} has nothing for ${ApiPlaylists.describe(asked)}.")
+                val asked = choice?.let { ApiPlaylists.asWanted(it) } ?: throw IllegalArgumentException(tx("web_say_the_song_to_use"))
+                val dst = targetOf(item) ?: throw IllegalArgumentException(tx("web_the_syncs_destination_is_not_on"))
+                val chosen: Track = ApiPlaylists.find(env, dst, asked) ?: throw IllegalArgumentException(tx("web_has_nothing_for", dst.label(env), ApiPlaylists.describe(asked)))
                 val o = engine.fixEverywhere(item, chosen); syncs += o.syncs.size; failed += o.failed; done++
             }
             else -> throw IllegalArgumentException("\"action\" is one of ${ToFixActions.ACTIONS.joinToString(", ")}.")
         }
     }
     env.store.flush()
-    return ToFixActions.Done(done, syncs, failed.distinct(), ToFix.count(env.store.data), rows.filter { action != "use" || it.suggestion != null }.map { it.track })
+    return ToFixActions.Done(done, syncs, failed.distinct(), ToFix.count(env.store.data), rows.filter { action != "use" || it.suggestion != null }.map { it.track },
+        note = if (action == "two") exactCopiesLine(rows.flatMap { it.places }.mapNotNull { env.store.job(it.jobId) }).trim() else "")
 }
 
 /** The rows [query] asks for: q (words of the title, artist or album), why ([ToFix.Why]), sync (its id) and on (a service). */
@@ -130,6 +133,7 @@ internal fun Web.apiToFix(method: String, rest: List<String>, query: Map<String,
             }
             json(200, buildJsonObject {
                 put("done", done.done); put("syncs", done.syncs); put("left", done.left)
+                if (done.note.isNotEmpty()) put("note", done.note)
                 put("failed", buildJsonArray { done.failed.forEach { add(it) } })
                 put("tracks", buildJsonArray { done.tracks.forEach { add(trackRef(it)) } })
             })
@@ -155,17 +159,18 @@ internal fun Web.toFixPage(r: Web.Req) {
         val keys = r.rawForm.filter { it.first == "key" }.map { it.second }.toSet()
         val back = toFixAddress(r.form)
         val sep = if ('?' in back) "&" else "?"
-        if (keys.isEmpty()) return redirect(r.ex, "$back${sep}err=${q("Tick at least one song.")}")
+        if (keys.isEmpty()) return redirect(r.ex, "$back${sep}err=${q(tx("web_tick_at_least_one_song"))}")
         val choice = r.form["choice"]?.trim()?.takeIf { it.isNotEmpty() }?.let { JsonPrimitive(it) }
-        val done = runCatching { toFixApply(action, keys, choice) }.getOrElse { return redirect(r.ex, "$back${sep}err=${q(it.message ?: "Error")}") }
+        val done = runCatching { toFixApply(action, keys, choice) }.getOrElse { return redirect(r.ex, "$back${sep}err=${q(it.message ?: tx("web_error"))}") }
         val what = when (action) {
-            "use", "pick" -> "${done.done} fixed" + if (done.syncs > 0) " in ${done.syncs} ${if (done.syncs == 1) "playlist" else "playlists"}" else ""
-            "ignore" -> "${done.done} ignored: not searched for again"
-            "later" -> "${done.done} set aside until their sync runs again"
-            else -> "${done.done} back in the list"
+            "use", "pick" -> tx("web_fixed", done.done) + if (done.syncs > 0) " ${tp("web_in_playlists", done.syncs, done.syncs)}" else ""
+            "two" -> tx("web_told_apart", done.done)
+            "ignore" -> tx("web_ignored_not_searched_for_again", done.done)
+            "later" -> tx("web_set_aside_until_their_sync_runs", done.done)
+            else -> tx("web_back_in_the_list", done.done)
         }
-        val failed = if (done.failed.isEmpty()) "" else " Could not be written now: ${done.failed.joinToString(", ")} (the next run does it)."
-        return redirect(r.ex, "$back${sep}ok=${q("$what.$failed")}")
+        val failed = if (done.failed.isEmpty()) "" else " ${tx("web_could_not_be_written_now_the", done.failed.joinToString(", "))}"
+        return redirect(r.ex, "$back${sep}ok=${q("$what.$failed" + if (done.note.isEmpty()) "" else " " + done.note)}")
     }
     val byService = r.query["by"] == "service"
     val d = env.store.data
@@ -176,13 +181,13 @@ internal fun Web.toFixPage(r: Web.Req) {
     val items = ToFix.matching(all, r.query["q"].orEmpty(), why, sync = only.takeIf { !byService }, service = only.takeIf { byService })
     val later = ToFix.items(d, withLater = true).filter { a -> all.none { it.key == a.key } }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">The songs the last run of your syncs could not find, or matched loosely. A choice here holds for every sync between the same two services, and goes into their playlists now. <a href="/tools/matches">Saved matches</a></p>""")
+    body.append("""<p class="muted">${th("web_the_songs_the_last_run_of", """<a href="/tools/matches">""")}</p>""")
     if (all.isEmpty() && later.isEmpty()) {
-        body.append("""<div class="card ok">Nothing to fix: every song of your syncs was found.</div>""")
-        return send(r.ex, 200, page("To fix", body.toString()))
+        body.append("""<div class="card ok">${th("web_nothing_to_fix_every_song_of")}</div>""")
+        return send(r.ex, 200, page(tx("filter_needs_fix"), body.toString()))
     }
-    fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>$text</a>"""
-    body.append("""<p class="chips">${chip("By sync", !byService, "/tofix")}${chip("By service", byService, "/tofix?by=service")}</p>""")
+    fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>${h(text)}</a>"""
+    body.append("""<p class="chips">${chip(tx("to_fix_by_sync"), !byService, "/tofix")}${chip(tx("to_fix_by_service"), byService, "/tofix?by=service")}</p>""")
     // What the page shows now, carried by every button, so an action comes back to the same rows.
     val state = TOFIX_STATE.mapNotNull { k -> r.query[k]?.takeIf { it.isNotBlank() }?.let { k to it } }.toMap()
     val by = state.entries.joinToString("") { (k, v) -> """<input type="hidden" name="$k" value="${h(v)}">""" }
@@ -193,39 +198,55 @@ internal fun Web.toFixPage(r: Web.Req) {
         val names = mapOf(ToFix.Why.SUGGESTED to "to_fix_why_suggested", ToFix.Why.NOTHING to "to_fix_why_nothing", ToFix.Why.UNCERTAIN to "to_fix_why_check", ToFix.Why.REFUSED to "to_fix_why_refused")
         val places = if (byService) ToFix.byService(all) { familyName(it) }.map { it.id to it.name } else all.flatMap { it.places }.distinctBy { it.jobId }.map { it.jobId to it.jobName }
         body.append("""<form method="get" action="/tofix" class="card">${if (byService) """<input type="hidden" name="by" value="service">""" else ""}<label for="tofix-q">${h(Texts.t("to_fix_find"))}</label><input type="text" id="tofix-q" name="q" value="${h(r.query["q"].orEmpty())}">
-<div class="row"><select name="why" aria-label="Why">${option("", "All (${all.size})", why == null)}${counts.entries.sortedBy { it.key }.joinToString("") { (w, n) -> option(w.name.lowercase(), "${Texts.t(names.getValue(w))} ($n)", w == why) }}</select>
-<select name="only" aria-label="${if (byService) "Service" else "Sync"}">${option("", Texts.t(if (byService) "to_fix_all_services" else "tools_wanted_all_syncs"), only == null)}${places.joinToString("") { (id, name) -> option(id, name, id == only) }}</select>
-<button class="secondary">Show</button></div>${if (asked) """<p><a href="/tofix${if (byService) "?by=service" else ""}">${h(Texts.t("to_fix_clear"))}</a></p>""" else ""}</form>""")
+<div class="row"><select name="why" aria-label="${th("web_why")}">${option("", tx("web_all", all.size), why == null)}${counts.entries.sortedBy { it.key }.joinToString("") { (w, n) -> option(w.name.lowercase(), "${Texts.t(names.getValue(w))} ($n)", w == why) }}</select>
+<select name="only" aria-label="${if (byService) th("editor_provider") else th("web_stats_sync")}">${option("", Texts.t(if (byService) "to_fix_all_services" else "tools_wanted_all_syncs"), only == null)}${places.joinToString("") { (id, name) -> option(id, name, id == only) }}</select>
+<button class="secondary">${th("web_stats_show")}</button></div>${if (asked) """<p><a href="/tofix${if (byService) "?by=service" else ""}">${h(Texts.t("to_fix_clear"))}</a></p>""" else ""}</form>""")
         if (items.isEmpty() && asked) body.append("""<div class="card">${h(Texts.t("to_fix_none_match"))}</div>""")
     }
     if (items.isNotEmpty()) {
-        body.append("""<form id="$FORM" method="post" action="/tofix" class="card">$by<p class="muted">Ticked songs: <a href="${h(toFixAddress(r.query, "tick" to "all"))}">Select all</a> · <a href="${h(toFixAddress(r.query))}">None</a></p><div class="actions"><button name="action" value="use">Use the suggestions</button> <button class="secondary" name="action" value="later">Later</button> <button class="danger" name="action" value="ignore">Ignore</button></div></form>""")
+        body.append("""<form id="$FORM" method="post" action="/tofix" class="card">$by<p class="muted">${th("web_ticked_songs_select_all", """<a href="${h(toFixAddress(r.query, "tick" to "all"))}">""")} · <a href="${h(toFixAddress(r.query))}">${th("sched_none")}</a></p><div class="actions"><button name="action" value="use">${th("web_use_the_suggestions")}</button> <button class="secondary" name="action" value="later">${th("to_fix_later")}</button> <button class="danger" name="action" value="ignore">${th("unmatched_ignore")}</button></div></form>""")
     }
     val groups = if (byService) ToFix.byService(items) { familyName(it) } else ToFix.bySync(items)
+    // Many that may be another version are one line, kept with one button; the rows stay below it.
+    val gathered = MatchExplain.gathered(items.filter { it.kind == ToFix.Kind.UNCERTAIN }.associateWith(::toFixNotes))
+    if (gathered.isNotEmpty()) body.append(
+        """<div class="card"><b>${h(Texts.t("review_maybe_title", gathered.size))}</b><p class="muted">${h(Texts.t("review_maybe_body"))}</p><form method="post" action="/tofix">$by""" +
+            gathered.joinToString("") { """<input type="hidden" name="key" value="${h(it.key)}">""" } + """<button name="action" value="use">${h(Texts.t("review_keep_all"))}</button></form></div>""",
+    )
     for (g in groups) {
-        val sub = if (byService) "Missing on ${h(g.name)}" else env.store.job(g.id)?.let { j -> "${h(label(j.source.provider))} → ${h(label(j.target.provider))}" }.orEmpty()
+        val sub = if (byService) th("web_missing_on", h(g.name)) else env.store.job(g.id)?.let { j -> "${h(label(j.source.provider))} → ${h(label(j.target.provider))}" }.orEmpty()
         body.append("""<h2>${h(if (byService) g.name else g.name)} <span class="muted">${if (byService) "" else sub}</span></h2>""")
         for (i in g.items) body.append(toFixRow(i, by, state, tickAll))
     }
     if (later.isNotEmpty()) {
-        body.append("""<h2>Later (${later.size})</h2><p class="muted">Set aside until their sync runs again.</p>""")
-        for (i in later) body.append("""<div class="card"><div class="row"><span><b>${h(i.track.artistLine)} – ${h(i.track.title)}</b><br><span class="muted">${h(i.places.joinToString(", ") { it.jobName })}</span></span>${Html.postButton("/tofix", "Back to the list", "secondary", mapOf("action" to "back", "key" to i.key))}</div></div>""")
+        body.append("""<h2>${th("web_later", later.size)}</h2><p class="muted">${th("web_set_aside_until_their_sync_runs_2")}</p>""")
+        for (i in later) body.append("""<div class="card"><div class="row"><span><b>${h(i.track.artistLine)} – ${h(i.track.title)}</b><br><span class="muted">${h(i.places.joinToString(", ") { it.jobName })}</span></span>${Html.postButton("/tofix", tx("web_back_to_the_list"), "secondary", mapOf("action" to "back", "key" to i.key))}</div></div>""")
     }
-    send(r.ex, 200, page("To fix", body.toString()))
+    send(r.ex, 200, page(tx("filter_needs_fix"), body.toString()))
+}
+
+/** Why the song proposed for [i] is to check, as its sync's review says it; "" for a row with none. */
+private fun Web.toFixReasons(i: ToFix.Item): String = reasons(toFixNotes(i))
+
+private fun Web.toFixNotes(i: ToFix.Item): List<MatchExplain.Note> {
+    val job = env.store.job(i.places.first().jobId) ?: return emptyList()
+    return i.suggestion?.let { MatchExplain.ofReview(env.store.data, job, MatchReview(i.track, it, i.score), SyncEngine(env).matchPolicy(job)) }.orEmpty()
 }
 
 private fun Web.toFixRow(i: ToFix.Item, by: String, state: Map<String, String>, ticked: Boolean): String {
     val what = when {
-        i.suggestion != null -> """Suggested: ${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%"""
-        i.rejected != null -> Texts.t("web_tofix_rejected", h(familyName(i.targetService)), h(i.rejected.orEmpty()))
-        i.unavailable -> "Not available in your country on ${h(familyName(i.targetService))}"
-        i.absent -> "${h(familyName(i.targetService))} returned nothing"
-        else -> "Not found on ${h(familyName(i.targetService))}"
+        i.suggestion != null -> """${th("web_suggested", "${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}")}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%${toFixReasons(i).let { if (it.isEmpty()) "" else "<br>${h(it)}" }}"""
+        i.rejected != null -> th("web_tofix_rejected", h(familyName(i.targetService)), h(i.rejected.orEmpty()))
+        i.unavailable -> th("review_unavailable", h(familyName(i.targetService)))
+        i.absent -> th("to_fix_returned_nothing", h(familyName(i.targetService)))
+        else -> th("to_fix_not_found_on", h(familyName(i.targetService)))
     }
     val syncs = i.places.joinToString(", ") { it.jobName }
     val key = state + ("key" to i.key)
-    val use = if (i.suggestion != null) Html.postButton("/tofix", "Use", "", key + ("action" to "use")) + " " else ""
-    return """<div class="card"><div class="row"><label class="check" style="margin:0;align-items:flex-start"><input type="checkbox" name="key" value="${h(i.key)}" form="$FORM"${if (ticked) " checked" else ""} aria-label="Select ${h(i.track.title)}"> <span><b>${h(i.track.artistLine)} – ${h(i.track.title)}</b><br><span class="muted">$what</span><br><span class="muted">${if (i.places.size > 1) "In ${i.places.size} syncs: " else ""}${h(syncs)}</span></span></label>
-<div class="actions">$use${Html.postButton("/tofix", "Later", "secondary", key + ("action" to "later"))} ${Html.postButton("/tofix", "Ignore", "danger", key + ("action" to "ignore"))}</div></div>
-<details><summary>Choose another song…</summary><form method="post" action="/tofix" class="finder">$by<input type="hidden" name="action" value="pick"><input type="hidden" name="key" value="${h(i.key)}"><input type="search" name="choice" placeholder="A link from any service, or Artist - Title" aria-label="The song to use" required> <button class="secondary">Use this</button></form></details></div>"""
+    val use = if (i.suggestion != null) Html.postButton("/tofix", tx("web_use"), "", key + ("action" to "use")) + " " else ""
+    val two = if (i.kind != ToFix.Kind.UNCERTAIN || !MatchExplain.maybeTwo(toFixNotes(i))) "" else Html.postButton("/tofix", tx("review_two_songs"), "secondary", key + ("action" to "two"),
+        confirm = twoSongsWarning(i.places.mapNotNull { env.store.job(it.jobId) }, i.track, i.suggestion!!)) + " "
+    return """<div class="card"><div class="row"><label class="check" style="margin:0;align-items:flex-start"><input type="checkbox" name="key" value="${h(i.key)}" form="$FORM"${if (ticked) " checked" else ""} aria-label="${th("web_select", h(i.track.title))}"> <span><b>${h(i.track.artistLine)} – ${h(i.track.title)}</b><br><span class="muted">$what</span><br><span class="muted">${if (i.places.size > 1) "${th("web_in_syncs", i.places.size)} " else ""}${h(syncs)}</span></span></label>
+<div class="actions">$use$two${Html.postButton("/tofix", tx("to_fix_later"), "secondary", key + ("action" to "later"))} ${Html.postButton("/tofix", tx("unmatched_ignore"), "danger", key + ("action" to "ignore"))}</div></div>
+<details><summary>${th("web_choose_another_song")}</summary><form method="post" action="/tofix" class="finder">$by<input type="hidden" name="action" value="pick"><input type="hidden" name="key" value="${h(i.key)}"><input type="search" name="choice" placeholder="${th("web_a_link_from_any_service_or")}" aria-label="${th("web_the_song_to_use")}" required> <button class="secondary">${th("review_use_this")}</button></form></details></div>"""
 }

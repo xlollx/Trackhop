@@ -30,7 +30,7 @@ final class Lock: ObservableObject {
             closed = false; return
         }
         asking = true
-        c.evaluatePolicy(way, localizedReason: "Open Trackhop") { ok, _ in
+        c.evaluatePolicy(way, localizedReason: say("ios_unlock")) { ok, _ in
             DispatchQueue.main.async { self.asking = false; if ok { self.closed = false } }
         }
     }
@@ -49,7 +49,7 @@ struct Locked: ViewModifier {
                     if lock.closed {
                         VStack(spacing: 16) {
                             Image(systemName: "lock.fill").font(.largeTitle).foregroundColor(look.ink).accessibilityHidden(true)
-                            Button("Unlock Trackhop") { lock.ask() }.buttonStyle(PageButton())
+                            Button(say("ios_unlock")) { lock.ask() }.buttonStyle(PageButton())
                         }
                     }
                 }

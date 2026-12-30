@@ -45,8 +45,8 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
     override val searchParallelism = 2
     override val cookieSite = "play.qobuz.com"
     override val cookieExample = "curl 'https://www.qobuz.com/api.json/0.2/playlist/getUserPlaylists?…' -H 'x-app-id: …' -H 'x-user-auth-token: …'"
-    override val pasteLabel = "Qobuz's session (a request copied as cURL, or its X-User-Auth-Token)"
-    override val pasteHelp = """<p class="muted">In a desktop browser signed in to <code>play.qobuz.com</code>, open the developer tools (F12), then <b>Network</b>, type <code>api.json</code> in the filter and open your library. Right-click one of the requests › <b>Copy</b> › <b>Copy as cURL</b>, and paste it here: its <code>X-User-Auth-Token</code> header is the session (as good as your password, it lasts until you sign out of Qobuz in that browser), its <code>X-App-Id</code> the player's app id.</p>"""
+    override val pasteLabel get() = tx("web_qobuzs_session_a_request_copied_as")
+    override val pasteHelp get() = """<p class="muted">${th("web_in_a_desktop_browser_signed_in_6")}</p>"""
 
     override fun isConfigured(ctx: Env): Boolean = true
     override fun isConnected(ctx: Env): Boolean = ctx.tokens.get(id)?.accessToken?.isNotBlank() == true
@@ -58,7 +58,7 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
     /** Checked before saving: the session must read the account's playlists, which also name it. */
     override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val (token, appId) = QobuzWebClient.sessionIn(pasted) ?: throw ProviderException(
-            "This holds no Qobuz session: copy a request to www.qobuz.com/api.json of play.qobuz.com as cURL (it has X-User-Auth-Token).",
+            tx("web_this_holds_no_qobuz_session_copy"),
         )
         val kv = cache(ctx)
         kv.clear()

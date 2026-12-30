@@ -9,8 +9,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.importTracks
@@ -57,6 +55,10 @@ import java.io.File
  */
 @RunWith(AndroidJUnit4::class)
 class BackupFlowTest : FlowTest() {
+    // What a file is, and that it is written, comes from another thread: the Compose rule's own way missed it now and
+    // then ("File exported", UI tests 51789876811), or drew the next window on that thread and fell (51767955904).
+    override val drawnAsInTheApp = true
+
     private val exported by lazy { File(app.cacheDir, "ui-test-export.csv") }
     private val toImport by lazy { File(app.cacheDir, "ui-test-import.txt") }
 
@@ -226,11 +228,7 @@ class BackupFlowTest : FlowTest() {
     @Test
     fun aFileCutShortIsSaidSo() {
         setLocale("it")
-        // What the file is comes from another thread, which the Compose rule's own way misses now and then (UI tests 51747796519). Not the
-        // whole class: a finger held down counts on the rule's clock.
-        launchAsInTheApp(tabIntent(MainActivity.TAB_TOOLS))
-        waitText(s(R.string.backup_title))
-        click(s(R.string.backup_title))
+        openTool(R.string.backup_title)
         toImport.writeText(ConfigBackup.export(app.env, "test").dropLast(100))
         click(s(R.string.backup_config_restore))
         waitText(s(R.string.backup_file_not_whole))
@@ -326,8 +324,8 @@ class BackupFlowTest : FlowTest() {
         openTool(R.string.files_title)
         click(s(R.string.files_manage))
         waitText("Alpha")
-        compose.onAllNodes(hasText("Alpha")).onFirst().performTouchInput { longClick() }
-        waitText(plural(R.plurals.files_selected, 1, 1))
+        val one = plural(R.plurals.files_selected, 1, 1)
+        holdUntil(compose.onAllNodes(hasText("Alpha")).onFirst(), "text \"$one\"") { exists(one) }
         click("Beta")
         waitText(plural(R.plurals.files_selected, 2, 2))
         clickDesc(s(R.string.more_actions))

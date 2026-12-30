@@ -23,6 +23,17 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				it,
+				fr,
+				de,
+				es,
+				"pt-BR",
+				pl,
+				ru,
+				tr,
+				"zh-Hans",
+				ja,
+				ko,
 				Base,
 			);
 			mainGroup = A00000000000000000000002;
@@ -281,6 +292,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.xlollx.trackhop.whole.uitests;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				PRODUCT_NAME = TrackhopUITests;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				TEST_TARGET_NAME = Trackhop;

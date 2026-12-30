@@ -6,7 +6,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.YouTubeProvider
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.QuotaMeter
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -27,9 +26,9 @@ internal object ConnectionTest {
     private fun words(e: Throwable) = e.message ?: e.javaClass.simpleName
 
     suspend fun run(env: Env, p: MusicProvider): List<Step> = listOf(
-        runCatching { p.accountName(env) }.fold({ Step("Signed in", true, it?.let { n -> "as $n" } ?: "yes") }, { Step("Signed in", false, words(it)) }),
-        runCatching { p.playlists(env) }.fold({ Step("Playlists read", true, "${it.size} playlists") }, { Step("Playlists read", false, words(it)) }),
-        runCatching { p.search(env, SAMPLE) }.fold({ r -> Step("Search", r.isNotEmpty(), r.firstOrNull()?.toString() ?: "it answered, but found nothing for Queen – Bohemian Rhapsody") }, { Step("Search", false, words(it)) }),
+        runCatching { p.accountName(env) }.fold({ Step(tx("shared_ntfy_signin_on"), true, it?.let { n -> tx("web_as_2", n) } ?: tx("wanted_where_yes")) }, { Step(tx("shared_ntfy_signin_on"), false, words(it)) }),
+        runCatching { p.playlists(env) }.fold({ Step(tx("web_playlists_read"), true, tx("hopback_filter_title", it.size)) }, { Step(tx("web_playlists_read"), false, words(it)) }),
+        runCatching { p.search(env, SAMPLE) }.fold({ r -> Step(tx("files_search"), r.isNotEmpty(), r.firstOrNull()?.toString() ?: tx("web_it_answered_but_found_nothing_for")) }, { Step(tx("files_search"), false, words(it)) }),
     )
 
     /** YouTube's (official API) quota used today: units of the 10,000 and searches of the 100. */
@@ -41,9 +40,9 @@ internal object ConnectionTest {
 internal fun Web.quotaCard(p: MusicProvider): String {
     val (units, searches) = ConnectionTest.quota(env, p) ?: return ""
     val pct = (100 * units / QuotaMeter.YOUTUBE_DAILY).coerceIn(0, 100)
-    val warn = if (pct >= 80 || searches >= QuotaMeter.YOUTUBE_SEARCH_DAILY * 8 / 10) """<p class="err">⚠ Almost used up: syncs to YouTube may stop until it starts again.</p>""" else ""
-    return """<div class="card"><h3>Today's quota</h3><progress max="${QuotaMeter.YOUTUBE_DAILY}" value="$units" aria-label="Quota used"></progress>
-<p class="muted">${"%,d".format(units)} of ${"%,d".format(QuotaMeter.YOUTUBE_DAILY)} units used · ${searches} of ${QuotaMeter.YOUTUBE_SEARCH_DAILY} searches. A limit of Google's, counted from what this Trackhop did (with the built-in key others share it, so it can run out sooner); it starts again at midnight Pacific time.</p>$warn</div>"""
+    val warn = if (pct >= 80 || searches >= QuotaMeter.YOUTUBE_SEARCH_DAILY * 8 / 10) """<p class="err">⚠ ${th("web_almost_used_up_syncs_to_youtube")}</p>""" else ""
+    return """<div class="card"><h3>${th("web_todays_quota")}</h3><progress max="${QuotaMeter.YOUTUBE_DAILY}" value="$units" aria-label="${th("web_quota_used")}"></progress>
+<p class="muted">${th("web_of_units_used", "%,d".format(units), "%,d".format(QuotaMeter.YOUTUBE_DAILY))} · ${th("web_of_searches_a_limit_of_googles", searches, QuotaMeter.YOUTUBE_SEARCH_DAILY)}</p>$warn</div>"""
 }
 
 internal fun Web.connectionTestPage(r: Web.Req, p: MusicProvider) {
@@ -52,7 +51,7 @@ internal fun Web.connectionTestPage(r: Web.Req, p: MusicProvider) {
     val rows = steps.joinToString("") { s ->
         """<p><span class="${if (s.ok) "ok" else "err"}">${if (s.ok) "✓" else "✗"} ${h(s.name)}</span> <span class="muted">· ${h(s.detail)}</span></p>"""
     }
-    send(r.ex, 200, page("Test ${p.label(env)}", """<div class="card">$rows<p class="muted">Three calls, one after the other: who is signed in, the playlist list, one search. When a sync stops, look here first.</p></div><p>${Html.postButton("$back/test", "Test again", "secondary")} <a href="$back">Back</a></p>"""))
+    send(r.ex, 200, page(tx("web_test", p.label(env)), """<div class="card">$rows<p class="muted">${th("web_three_calls_one_after_the_other")}</p></div><p>${Html.postButton("$back/test", tx("web_test_again"), "secondary")} <a href="$back">${th("nav_back")}</a></p>"""))
 }
 
 /** POST /services/{service}/test */

@@ -41,7 +41,10 @@ internal fun phoneVault(dir: File, secrets: Secrets, saved: (String) -> Unit): T
         secrets.write(PhoneVault.PROBE, word); check(secrets.read(PhoneVault.PROBE) == word) { "it forgot what it was told" }; secrets.delete(PhoneVault.PROBE)
     }.onFailure { Log.add("storage", "the iPhone's Keychain cannot be used (${it.message}): the sign-ins are kept in the app's own folder") }.isSuccess
     if (!works) return JsonTokenVault(file, saved)
-    if (!File(dir, "store.json").exists() && !file.exists()) secrets.names().forEach { secrets.delete(it) }
+    // Written at once, where the settings wait a moment: an app ended right after its first sign-in is not one installed anew.
+    val here = File(dir, "installed")
+    if (!here.exists() && !File(dir, "store.json").exists() && !file.exists()) secrets.names().forEach { secrets.delete(it) }
+    runCatching { dir.mkdirs(); here.createNewFile() }
     if (file.exists()) {
         val old = JsonTokenVault(file)
         val ids = old.ids()

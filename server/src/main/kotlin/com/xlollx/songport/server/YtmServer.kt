@@ -84,7 +84,7 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
      */
     override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = YtmCookies.parse(pasted) ?: throw ProviderException(
-            "These cookies hold no signed-in YouTube session (no SAPISID cookie). Copy them from a browser where you are signed in to music.youtube.com.",
+            tx("web_these_cookies_hold_no_signed_in_4"),
         )
         YtmClient.Verification.passed(verification(ctx))
         val probe = Tokens(accessToken = cookies, extra = browser?.extra().orEmpty())

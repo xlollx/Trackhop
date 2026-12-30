@@ -55,6 +55,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class CardsFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
 
     /** The poster's art choice is remembered: every test starts from the default (the playlist's covers). */
     @org.junit.Before

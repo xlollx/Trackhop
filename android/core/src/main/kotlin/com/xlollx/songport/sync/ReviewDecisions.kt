@@ -96,7 +96,10 @@ object ReviewDecisions {
         store.update { d ->
             val job = d.jobs.firstOrNull { it.id == jobId } ?: return@update d
             val key = { id: String -> FileStore.cacheKey(job.source.provider, id, FileStore.matchTarget(job.target.provider, job.target.playlistId)) }
-            val won = incoming.filter { (id, dec) -> wins(dec, d.reviewDecisions[key(id)]) }
+            // "Two different songs" said since is the newer word: such a choice is not taken.
+            val won = incoming.filter { (id, dec) ->
+                wins(dec, d.reviewDecisions[key(id)]) && dec.track?.let { t -> d.twoSongs[FileStore.twoKey(job.source.provider, id, job.target.provider, t)] }?.let { it >= dec.at } != true
+            }
             taken = won.size
             if (won.isEmpty()) return@update d
             val listed = FileStore.listedReport(d, job)?.id

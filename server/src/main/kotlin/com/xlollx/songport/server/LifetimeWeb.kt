@@ -37,14 +37,14 @@ internal object Lifetime {
 internal fun Web.lifetimeUpload(ex: HttpExchange, type: String) {
     val dir = LibraryUploads.dir(env)
     val parts = try { MultipartToDisk.read(type, ex.requestBody, dir, LibraryUploads.budget(dir)) } catch (e: Exception) {
-        return redirect(ex, "/tools/lifetime?err=${q(if (e is MultipartToDisk.TooLarge) "This file is too big for the space left here." else "The upload stopped before the end: try again.")}")
+        return redirect(ex, "/tools/lifetime?err=${q(if (e is MultipartToDisk.TooLarge) tx("web_this_file_is_too_big_for") else tx("web_the_upload_stopped_before_the_end_3"))}")
     }
     val to = try {
         val f = parts.files["file"]
-        if (f == null) "/tools/lifetime?err=${q("Choose your export's file.")}"
+        if (f == null) "/tools/lifetime?err=${q(tx("web_choose_your_exports_file"))}"
         else runCatching { Lifetime.read(env, f.file) }.fold(
-            { s -> "/tools/lifetime?ok=${q("Read: ${"%,d".format(s.plays)} listens.")}" },
-            { "/tools/lifetime?err=${q(if (it is ListeningExport.NotAnExport) "No listening history in this file: upload the .zip (or the .json files) of your service's export." else it.message ?: "Error")}" },
+            { s -> "/tools/lifetime?ok=${q(tx("web_read_listens", "%,d".format(s.plays)))}" },
+            { "/tools/lifetime?err=${q(if (it is ListeningExport.NotAnExport) tx("web_no_listening_history_in_this_file") else it.message ?: tx("web_error"))}" },
         )
     } finally {
         parts.files.values.forEach { it.file.delete() }
@@ -56,41 +56,41 @@ internal fun Web.lifetimePage(r: Web.Req) {
     val back = "/tools/lifetime"
     if (r.method == "POST") {
         when (r.form["action"]) {
-            "forget" -> { ListeningExport.keep(env, null); Lifetime.plays.remove(env.owner); return redirect(r.ex, "$back?ok=${q("Forgotten.")}") }
+            "forget" -> { ListeningExport.keep(env, null); Lifetime.plays.remove(env.owner); return redirect(r.ex, "$back?ok=${q(tx("web_forgotten"))}") }
             "playlist" -> {
                 val s = ListeningExport.kept(env) ?: return redirect(r.ex, back)
-                val id = LocalFilesProvider.importTracks(env, "All-time top songs", ListeningExport.topTracks(s))
-                return redirect(r.ex, "/connectors/csv?ok=${q("Saved as the File playlist $id.")}")
+                val id = LocalFilesProvider.importTracks(env, tx("web_all_time_top_songs"), ListeningExport.topTracks(s))
+                return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_as_the_file_playlist", id))}")
             }
             "listenbrainz" -> {
-                val token = ArtistMixSource.listenBrainzToken(env) ?: return redirect(r.ex, "$back?err=${q("Connect ListenBrainz with your user token first.")}")
-                val plays = Lifetime.plays[env.owner] ?: return redirect(r.ex, "$back?err=${q("Upload the export again: its listens are not kept once Trackhop restarts.")}")
-                val task = Tasks.startOnce("Sending to ListenBrainz", back, { env.log("lifetime", it) }, env.owner, env.marks) { t ->
-                    val n = ListeningExport.submit(token, plays) { done, total -> t.progress = "Sent ${"%,d".format(done)} of ${"%,d".format(total)}" }
-                    """<div class="card ok">${"%,d".format(n)} listens sent to ListenBrainz.</div>"""
-                } ?: return redirect(r.ex, "$back?err=${q("Already sending.")}")
+                val token = ArtistMixSource.listenBrainzToken(env) ?: return redirect(r.ex, "$back?err=${q(tx("web_connect_listenbrainz_with_your_user"))}")
+                val plays = Lifetime.plays[env.owner] ?: return redirect(r.ex, "$back?err=${q(tx("web_upload_the_export_again_its_listens"))}")
+                val task = Tasks.startOnce(tx("web_sending_to_listenbrainz"), back, { env.log("lifetime", it) }, env.owner, env.marks) { t ->
+                    val n = ListeningExport.submit(token, plays) { done, total -> t.progress = tx("web_sent_of", "%,d".format(done), "%,d".format(total)) }
+                    """<div class="card ok">${th("web_listens_sent_to_listenbrainz", "%,d".format(n))}</div>"""
+                } ?: return redirect(r.ex, "$back?err=${q(tx("web_already_sending"))}")
                 return redirect(r.ex, "/tools/task/${q(task.id)}")
             }
         }
         return redirect(r.ex, back)
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">Ask your service for your data (Spotify: Privacy › Extended streaming history; YouTube: Google Takeout, YouTube and YouTube Music history; Deezer: My personal data; Apple Music: privacy.apple.com, Apple Media Services information), then upload what it sends: the .zip, or the .json or .csv files. Only the sums are kept here; the listens are not written anywhere.</p>""")
-    body.append("""<form method="post" action="$back" enctype="multipart/form-data" class="card"><label>Your export (.zip, .json, .xlsx or .csv)</label><input type="file" name="file" required><p><button>Read it</button></p></form>""")
+    body.append("""<p class="muted">${th("web_ask_your_service_for_your_data")}</p>""")
+    body.append("""<form method="post" action="$back" enctype="multipart/form-data" class="card"><label>${th("web_your_export_zip_json_xlsx_or")}</label><input type="file" name="file" required><p><button>${th("web_read_it")}</button></p></form>""")
     val s = ListeningExport.kept(env)
     if (s != null) {
         val from = if (s.from > 0) java.time.Instant.ofEpochMilli(s.from).atZone(java.time.ZoneId.systemDefault()).year.toString() else "?"
-        body.append("""<div class="card"><h3>${h(s.sources.joinToString(", "))}, since $from</h3><div class="stats">""")
-        body.append(if (s.timed) """<p class="stat"><b>${"%,d".format(s.hours)} h</b><span class="muted">played</span></p>""" else """<p class="stat"><b>${"%,d".format(s.plays)}</b><span class="muted">listens</span></p>""")
-        body.append("""<p class="stat"><b>${"%,d".format(s.tracks)}</b><span class="muted">songs</span></p><p class="stat"><b>${"%,d".format(s.artists)}</b><span class="muted">artists</span></p></div>""")
-        body.append("""<h3>Top artists</h3><ol>${s.topArtists.take(10).joinToString("") { "<li>${h(it.name)} <span class=\"muted\">· ${Lifetime.amount(s, it.ms, it.plays)}</span></li>" }}</ol>""")
-        body.append("""<h3>Top songs</h3><ol>${s.topTracks.take(10).joinToString("") { "<li>${h(it.artist)} – ${h(it.title)} <span class=\"muted\">· ${Lifetime.amount(s, it.ms, it.plays)}</span></li>" }}</ol>""")
-        if (s.years.isNotEmpty()) body.append("""<h3>Year by year</h3><ul>${s.years.joinToString("") { y -> "<li><b>${y.year}</b> ${Lifetime.amount(s, y.ms, y.plays)}${if (y.artist.isNotBlank()) " · ${h(y.artist)}" else ""}${y.song?.let { " · ${h(it.title)}" } ?: ""}</li>" }}</ul>""")
-        body.append("""<div class="actions">${Html.postButton(back, "Save the top songs as a File playlist", "secondary", mapOf("action" to "playlist"))}""")
-        if (ArtistMixSource.listenBrainzToken(env) != null && Lifetime.plays[env.owner] != null) body.append(" " + Html.postButton(back, "Send the listens to ListenBrainz", "secondary", mapOf("action" to "listenbrainz"), confirm = "Send every listen of the export to your ListenBrainz account?"))
-        body.append(" " + Html.postButton(back, "Forget", "danger", mapOf("action" to "forget")) + "</div></div>")
+        body.append("""<div class="card"><h3>${th("web_since", h(s.sources.joinToString(", ")), from)}</h3><div class="stats">""")
+        body.append(if (s.timed) """<p class="stat"><b>${"%,d".format(s.hours)} h</b><span class="muted">${th("web_played")}</span></p>""" else """<p class="stat"><b>${"%,d".format(s.plays)}</b><span class="muted">${th("lifetime_plays")}</span></p>""")
+        body.append("""<p class="stat"><b>${"%,d".format(s.tracks)}</b><span class="muted">${th("lifetime_songs")}</span></p><p class="stat"><b>${"%,d".format(s.artists)}</b><span class="muted">${th("diary_stat_artists")}</span></p></div>""")
+        body.append("""<h3>${th("discover_wrapped_top_artists")}</h3><ol>${s.topArtists.take(10).joinToString("") { "<li>${h(it.name)} <span class=\"muted\">· ${Lifetime.amount(s, it.ms, it.plays)}</span></li>" }}</ol>""")
+        body.append("""<h3>${th("discover_wrapped_top_tracks")}</h3><ol>${s.topTracks.take(10).joinToString("") { "<li>${h(it.artist)} – ${h(it.title)} <span class=\"muted\">· ${Lifetime.amount(s, it.ms, it.plays)}</span></li>" }}</ol>""")
+        if (s.years.isNotEmpty()) body.append("""<h3>${th("diary_card_by_year")}</h3><ul>${s.years.joinToString("") { y -> "<li><b>${y.year}</b> ${Lifetime.amount(s, y.ms, y.plays)}${if (y.artist.isNotBlank()) " · ${h(y.artist)}" else ""}${y.song?.let { " · ${h(it.title)}" } ?: ""}</li>" }}</ul>""")
+        body.append("""<div class="actions">${Html.postButton(back, tx("web_save_the_top_songs_as_a"), "secondary", mapOf("action" to "playlist"))}""")
+        if (ArtistMixSource.listenBrainzToken(env) != null && Lifetime.plays[env.owner] != null) body.append(" " + Html.postButton(back, tx("web_send_the_listens_to_listenbrainz"), "secondary", mapOf("action" to "listenbrainz"), confirm = tx("web_send_every_listen_of_the_export")))
+        body.append(" " + Html.postButton(back, tx("saved_matches_forget_short"), "danger", mapOf("action" to "forget")) + "</div></div>")
     }
-    send(r.ex, 200, page("All-time stats", body.toString()))
+    send(r.ex, 200, page(tx("web_all_time_stats"), body.toString()))
 }
 
 /** GET /tools/lifetime (the sums kept), PUT /tools/lifetime (an export as the body), DELETE (forget). */
@@ -106,7 +106,7 @@ internal fun Web.apiLifetime(ex: HttpExchange, method: String, rest: List<String
             try {
                 val copied = ex.requestBody.use { inp -> tmp.outputStream().use { copyAtMost(inp, it, budget) } }
                 if (copied > budget) return true.also { error(413, "This file is too big for the space left here.") }
-                val s = runCatching { Lifetime.read(env, tmp) }.getOrElse { return true.also { _ -> error(400, if (it is ListeningExport.NotAnExport) "No listening history in this file." else it.message ?: "Error") } }
+                val s = runCatching { Lifetime.read(env, tmp) }.getOrElse { return true.also { _ -> error(400, if (it is ListeningExport.NotAnExport) "No listening history in this file." else it.message ?: tx("web_error")) } }
                 json(200, Json.encodeToJsonElement(ListeningExport.Stats.serializer(), s))
             } finally { tmp.delete() }
         }

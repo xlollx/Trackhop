@@ -58,6 +58,8 @@ object ConfigBackup {
         val ignoredTracks: Set<String> = emptySet(),
         /** The review's choices with when each was made ([StoreData.reviewDecisions]); none in files of 2.4.5 and older. */
         val reviewDecisions: Map<String, com.xlollx.songport.sync.ReviewDecision> = emptyMap(),
+        /** As [StoreData.twoSongs]; left out when none (and unknown to 2.5.0 and older). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val twoSongs: Map<String, Long> = emptyMap(),
         val settings: Settings = Settings(),
         /** File playlists: name (without .csv) -> the CSV's text. */
         val files: Map<String, String> = emptyMap(),
@@ -248,7 +250,7 @@ object ConfigBackup {
         return Snapshot(
             writtenBy = writtenBy, writtenAt = now, groups = own, jobs = jobs, ownFilesRemovals = removals,
             reports = if (history) d.reports else emptyList(),
-            matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
+            matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions, twoSongs = d.twoSongs,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(), playCounts = com.xlollx.songport.sync.PlayHistory.forBackup(env),
             device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
@@ -383,7 +385,7 @@ object ConfigBackup {
                 ownFiles = d.ownFiles + s.ownFiles.filterKeys { it in ids }.mapValues { (id, held) -> held + d.ownFiles[id].orEmpty() },
                 settings = merged(d.settings, chosen(d.settings, Looks.migrated(s.settings), s.writtenBy)),
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
-            )
+            ).let { FileStore.settled(it, s.twoSongs) }
         }
         if (s.pages.isNotEmpty()) env.keyValues("ui").let { ui -> s.pages.forEach { (k, v) -> if (k in PAGES) ui[k] = v } }
         com.xlollx.songport.shared.Nway.restore(env, s.groups)

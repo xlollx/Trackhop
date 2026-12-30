@@ -136,43 +136,29 @@ object SongFinder {
         val hits = ArrayList<Place>()
         val opened = files(env)
         var more = false
-        val bytes = words.map { it.toByteArray() }
-        fun look(words: List<List<ByteArray>>, first: Boolean) {
+        fun look(first: Boolean, find: ((ByteArray, Int) -> IntArray)?) {
             for (f in opened) {
                 val o = SongFile.open(f) ?: continue
                 if (!searched(env, o.head, there)) continue
                 val k = known(f, o.head)
                 if (first) known += k
-                if (words.isEmpty() || hits.size >= MAX_HITS) { more = more || words.isNotEmpty(); continue }
-                val lines = words.flatMapTo(java.util.TreeSet<Int>()) { SongFile.find(o.words, it, MAX_HITS - hits.size).asList() }.toIntArray()
+                if (find == null || hits.size >= MAX_HITS) { more = more || find != null; continue }
+                val lines = find(o.words, MAX_HITS - hits.size)
                 if (lines.isEmpty()) continue
                 runCatching { o.tracks(lines) }.getOrNull()?.forEachIndexed { i, t -> hits += Place(k, t, lines[i] + 1, "") }
             }
         }
-        val nothing = words.isEmpty() || words.sumOf { it.length } < 2
-        look(if (nothing) emptyList() else listOf(bytes), true)
-        if (!nothing && hits.isEmpty() && words.any { it.length >= NEAR_LENGTH }) near(opened, words)?.let { look(it, false) }
+        val bytes = words.map { it.toByteArray() }
+        val asTyped = if (words.sumOf { it.length } < 2) null else { text: ByteArray, max: Int -> SongFile.find(text, bytes, max) }
+        look(true, asTyped)
+        // Nothing has the words as typed: the songs that have them but for a letter. One reading more, however many words are near.
+        if (asTyped != null && hits.isEmpty() && words.any { it.length >= NEAR_LENGTH }) {
+            val near = SongFile.Near(words, NEAR_LENGTH)
+            look(false) { text, max -> near.find(text, max) }
+        }
         val songs = grouped(env, hits, known, words, wanted)
         return Answer(songs.take(MAX_SONGS), known.size, known.count { now - it.readAt > OLD }, known.minOfOrNull { it.readAt } ?: 0, more || songs.size > MAX_SONGS)
     }
-
-    /** Nothing has the words as typed: the same with the words there are that differ by one letter. Null when there are none. */
-    private fun near(files: List<File>, words: List<String>): List<List<ByteArray>>? {
-        val near = words.map { LinkedHashSet<String>() }
-        val memo = words.map { HashMap<String, Boolean>() }
-        val long = words.indices.filter { words[it].length >= NEAR_LENGTH }
-        for (f in files) SongFile.open(f)?.let { o -> long.forEach { SongFile.near(o.words, words[it], near[it], memo[it]) } }
-        // One word wrong, not all of them: each in turn, with the others as typed; then all the long ones.
-        val out = ArrayList<List<ByteArray>>()
-        for (i in long) near[i].take(NEAR_WORDS).forEach { w -> out += words.mapIndexed { k, x -> (if (k == i) w else x).toByteArray() } }
-        if (long.size == 2) near[long[0]].take(NEAR_PAIRS).forEach { a -> near[long[1]].take(NEAR_PAIRS).forEach { b ->
-            out += words.mapIndexed { k, x -> (when (k) { long[0] -> a; long[1] -> b; else -> x }).toByteArray() }
-        } }
-        return out.ifEmpty { null }
-    }
-
-    private const val NEAR_WORDS = 20
-    private const val NEAR_PAIRS = 5
 
     /** A song whatever its version: its first artist and its title without what says live, remix, remastered. */
     private fun songKey(t: Track): String {

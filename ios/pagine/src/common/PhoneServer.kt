@@ -1,5 +1,6 @@
 package com.xlollx.songport.phone
 
+import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.server.Auth
 import com.xlollx.songport.server.Config
 import com.xlollx.songport.server.Html
@@ -15,19 +16,26 @@ import com.sun.net.httpserver.HttpServer
  * [folder]: where everything is kept; [language]: the phone's, as "it-IT"; [store]: the edition for Apple's shop, with the same
  * line the server already draws for the Microsoft Store and Android for Google Play (installServerConnectors(officialOnly)).
  */
-class PhoneServer(folder: String, language: String, store: Boolean = false, port: Int = PORT) {
+class PhoneServer(folder: String, told: String, store: Boolean = false, port: Int = PORT) {
     private val config = Config(
         // Deezer takes only https addresses: the site's page that hands the sign-in to the app, as on Android.
-        keys + mapOf("SONGPORT_LOCALE" to language, "DEEZER_REDIRECT_URL" to "https://trackhop.org/deezer-redirect.html"), folder, HttpServer.free(port), "127.0.0.1",
+        keys + mapOf("SONGPORT_LOCALE" to told, "DEEZER_REDIRECT_URL" to "https://trackhop.org/deezer-redirect.html"), folder, HttpServer.free(port), "127.0.0.1",
     )
     private val app: Launched
     private var door: HttpServer
 
     init {
         Auth.appRedirect = APP
+        com.xlollx.songport.server.phoneSpeaks(); PhoneSettings.speak(told)
         JsonTokenVault.elsewhere = { dir, saved -> phoneVault(dir, secrets(dir), saved) }
         if (!store) java.util.ServiceLoader.add("com.xlollx.songport.providers.ConnectorModule", com.xlollx.songport.yandex.YandexModule())
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
+        PhoneSettings.speakAll(app.env)
+        // The secrets of the notification channels go in the Keychain with the sign-ins, as on Android in its Keystore; those a
+        // build before this one left with the channels are moved.
+        val left = Notify.channels(app.env).filter { c -> c.kind.fields.any { it.secret && !c.values[it.key].isNullOrEmpty() } }
+        Notify.secretsInVault = true
+        left.forEach { Notify.put(app.env, it) }
         door = app.web.start(config.port, loopbackOnly = true)
         app.started(warnNoPassword = false)
         com.xlollx.songport.ios.Naps.watch()
@@ -82,8 +90,16 @@ class PhoneServer(folder: String, language: String, store: Boolean = false, port
         /** Desktop's: the address people registered with a service for it stays valid here. */
         const val PORT = 8642
         const val APP = "songport://callback"
-        @Throws(Exception::class) fun start(folder: String, language: String, store: Boolean): PhoneServer =
-            try { PhoneServer(folder, language, store) } catch (e: Exception) { throw e } catch (e: Throwable) { throw Exception("${e::class.simpleName}: ${e.message}") }
+        /** Before [start], for what is said when it fails. */
+        fun speak(languages: List<String>) { Auth.appRedirect = APP; com.xlollx.songport.server.phoneSpeaks(); PhoneSettings.speak(PhoneSettings.spoken(languages)) }
+        /** One of the app's own sentences (server/src/phone), its places filled in order. */
+        fun say(name: String, with: List<String>): String = PhoneSettings.say(name, *with.toTypedArray())
+        /** The language of the pages, as "it": the app's own windows speak it too. */
+        val language: String get() = PhoneSettings.language()
+        fun number(n: Int): String = PhoneSettings.number(n)
+        /** [languages]: the phone's, the first wanted first. */
+        @Throws(Exception::class) fun start(folder: String, languages: List<String>, store: Boolean): PhoneServer =
+            try { PhoneServer(folder, PhoneSettings.spoken(languages), store) } catch (e: Exception) { throw e } catch (e: Throwable) { throw Exception("${e::class.simpleName}: ${e.message}") }
         /** The services' keys this build has (TIDAL_CLIENT_ID=…), as Android's has them: none in a build of anybody else, who types their own. */
         private var keys: Map<String, String> = com.xlollx.songport.ios.resource("keys.properties")?.takeIf { it.isFile }?.readLines().orEmpty()
             .filter { '=' in it }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }

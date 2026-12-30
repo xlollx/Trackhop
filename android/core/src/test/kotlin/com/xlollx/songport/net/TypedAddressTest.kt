@@ -12,6 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -24,6 +25,7 @@ import kotlin.concurrent.thread
  * bar: most servers at home have only http. The password goes in clear to a home address only.
  */
 class TypedAddressTest {
+    @get:Rule val nobody = ClosedPort()
     /** Everything that reached the server, one entry per connection, as raw bytes in Latin-1. */
     private val seen: MutableList<String> = Collections.synchronizedList(ArrayList())
     /** What it does with something that is not http: null = hangs up without a word, as some servers do. */
@@ -140,7 +142,7 @@ class TypedAddressTest {
     }
 
     @Test fun aServerThatIsOffIsNotTriedInClear() = runBlocking {
-        val closed = ServerSocket(0).use { it.localPort }
+        val closed = nobody.port
         assertEquals("https://nas:$closed", TypedAddress.resolve("nas:$closed"))
     }
 

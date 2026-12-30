@@ -79,21 +79,21 @@ internal fun Web.apiDeviceLogs(ex: HttpExchange, method: String, rest: List<Stri
 
 /** Tools › Device logs. */
 internal fun Web.deviceLogsPage(r: Web.Req) {
-    val title = "Device logs"
+    val title = tx("web_device_logs")
     val self = "/tools/devicelogs"
     if (r.method == "POST") {
         val device = r.form["device"].orEmpty()
         val back = when (r.form["action"]) {
             "retention" -> {
-                val d = r.form["days"]?.trim()?.toIntOrNull()?.takeIf { it in 1..DeviceLogs.MAX_DAYS } ?: return redirect(r.ex, "$self?err=${q("Days to keep: a number from 1 to ${DeviceLogs.MAX_DAYS}.")}")
+                val d = r.form["days"]?.trim()?.toIntOrNull()?.takeIf { it in 1..DeviceLogs.MAX_DAYS } ?: return redirect(r.ex, "$self?err=${q(tx("web_days_to_keep_a_number_from", DeviceLogs.MAX_DAYS))}")
                 env.store.updateSettings { it.copy(deviceLogDays = d) }
                 val gone = DeviceLogs.prune(env)
-                "$self?ok=${q("Saved: logs are kept $d days." + if (gone > 0) " $gone older ones deleted." else "")}"
+                "$self?ok=${q(tx("web_saved_logs_are_kept_days", d) + if (gone > 0) " ${tx("web_older_ones_deleted", gone)}" else "")}"
             }
-            "rename" -> if (DeviceLogs.rename(env, device, r.form["name"].orEmpty())) "$self?ok=${q("Renamed.")}" else "$self?err=${q("No logs from that device.")}"
+            "rename" -> if (DeviceLogs.rename(env, device, r.form["name"].orEmpty())) "$self?ok=${q(tx("web_renamed"))}" else "$self?err=${q(tx("web_no_logs_from_that_device"))}"
             "delete" -> {
                 val n = DeviceLogs.delete(env, device, r.form["at"]?.toLongOrNull())
-                if (n == 0) "$self?err=${q("Nothing to delete.")}" else "$self?ok=${q("$n log${if (n == 1) "" else "s"} deleted.")}"
+                if (n == 0) "$self?err=${q(tx("web_nothing_to_delete"))}" else "$self?ok=${q(tp("web_logs_deleted", n, n))}"
             }
             else -> self
         }
@@ -108,23 +108,23 @@ internal fun Web.deviceLogsPage(r: Web.Req) {
         val text = e?.file?.readText()
         if (text != null) {
             if (r.query["download"] != null) return attachment(r, "trackhop-log-${viewing.id}-${at}.txt", text, "text/plain; charset=utf-8")
-            body.append("""<div class="card"><h3>${h(viewing.name)} · ${stamp(at)}</h3><p class="muted">${h(e.trigger.replace('-', ' '))} · ${kb(e.size)} · <a href="$self?device=${q(viewing.id)}&amp;at=$at&amp;download=1">Download</a> · <a href="$self">Back</a></p><pre style="white-space:pre-wrap;overflow-x:auto">${h(text)}</pre></div>""")
+            body.append("""<div class="card"><h3>${h(viewing.name)} · ${stamp(at)}</h3><p class="muted">${h(e.trigger.replace('-', ' '))} · ${kb(e.size)} · <a href="$self?device=${q(viewing.id)}&amp;at=$at&amp;download=1">${th("bell_update_download")}</a> · <a href="$self">${th("nav_back")}</a></p><pre style="white-space:pre-wrap;overflow-x:auto">${h(text)}</pre></div>""")
             return send(r.ex, 200, page(title, body.toString()))
         }
     }
-    body.append("""<div class="card"><p class="muted">The logs your Trackhop app sent here (Log › Send to my server, or after a failed sync when that is on), without the tokens, e-mails and addresses the app recognizes; names of playlists and songs are in them. They stay on this server and are never sent anywhere else. Each phone keeps its last ${DeviceLogs.KEEP_PER_DEVICE}.</p>""")
-    body.append("""<form method="post" action="$self" class="row"><input type="hidden" name="action" value="retention"><label>Keep for <input type="number" name="days" min="1" max="${DeviceLogs.MAX_DAYS}" value="${DeviceLogs.days(env)}" style="width:5em"> days</label> <button class="secondary">Save</button></form></div>""")
+    body.append("""<div class="card"><p class="muted">${th("web_the_logs_your_trackhop_app_sent_2", DeviceLogs.KEEP_PER_DEVICE)}</p>""")
+    body.append("""<form method="post" action="$self" class="row"><input type="hidden" name="action" value="retention"><label>${th("web_keep_for")} <input type="number" name="days" min="1" max="${DeviceLogs.MAX_DAYS}" value="${DeviceLogs.days(env)}" style="width:5em"> ${th("web_days")}</label> <button class="secondary">${th("web_lidarr_save")}</button></form></div>""")
     val devices = DeviceLogs.devices(env)
-    if (devices.isEmpty()) body.append("""<div class="card"><p>No device has sent its log yet. On the phone: Coordinate with my server on, then Log › Send to my server.</p></div>""")
+    if (devices.isEmpty()) body.append("""<div class="card"><p>${th("web_no_device_has_sent_its_log")}</p></div>""")
     for (d in devices) {
         body.append("""<div class="card"><h3>${h(d.name)} <span class="muted">${h(d.id)}</span></h3>""")
-        body.append("""<p class="muted">Last: ${stamp(d.last)} · ${d.entries.size} log${if (d.entries.size == 1) "" else "s"} · ${kb(d.bytes)}</p>""")
+        body.append("""<p class="muted">${th("web_last", stamp(d.last))} · ${thp("web_logs", d.entries.size, d.entries.size)} · ${kb(d.bytes)}</p>""")
         body.append("<ul>")
         d.entries.forEach { e ->
-            body.append("""<li><a href="$self?device=${q(d.id)}&amp;at=${e.at}">${stamp(e.at)}</a> <span class="muted">${h(e.trigger.replace('-', ' '))} · ${kb(e.size)}</span> · <a href="$self?device=${q(d.id)}&amp;at=${e.at}&amp;download=1" download>Download</a></li>""")
+            body.append("""<li><a href="$self?device=${q(d.id)}&amp;at=${e.at}">${stamp(e.at)}</a> <span class="muted">${h(e.trigger.replace('-', ' '))} · ${kb(e.size)}</span> · <a href="$self?device=${q(d.id)}&amp;at=${e.at}&amp;download=1" download>${th("bell_update_download")}</a></li>""")
         }
         body.append("</ul>")
-        body.append("""<form method="post" action="$self" class="row"><input type="hidden" name="device" value="${h(d.id)}"><input type="text" name="name" value="${h(d.name)}" aria-label="Name" maxlength="60"> <button class="secondary" name="action" value="rename">Rename</button> <button class="secondary" name="action" value="delete">Delete all of this device's logs</button></form></div>""")
+        body.append("""<form method="post" action="$self" class="row"><input type="hidden" name="device" value="${h(d.id)}"><input type="text" name="name" value="${h(d.name)}" aria-label="${th("editor_name")}" maxlength="60"> <button class="secondary" name="action" value="rename">${th("manage_rename")}</button> <button class="secondary" name="action" value="delete">${th("web_delete_all_of_this_devices_logs")}</button></form></div>""")
     }
     send(r.ex, 200, page(title, body.toString()))
 }

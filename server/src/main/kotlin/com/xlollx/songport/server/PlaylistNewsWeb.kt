@@ -10,7 +10,6 @@ import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.PlaylistNotices.Entry
 import com.xlollx.songport.sync.PlaylistNotices.Kind
 import com.xlollx.songport.sync.SongSwaps
-import kotlinx.coroutines.runBlocking
 import com.xlollx.songport.sync.WatchedPlaylists
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -161,7 +160,7 @@ internal fun Web.apiPlaylistNotices(method: String, rest: List<String>, body: ()
                 }
                 "mine" -> {
                     if (pair == null) return true.also { error(400, how) }
-                    val r = runCatching { runBlocking { putBack(e, pair) } }.getOrElse { x -> return true.also { error(502, x.message ?: "Error") } }
+                    val r = runCatching { runBlocking { putBack(e, pair) } }.getOrElse { x -> return true.also { error(502, x.message ?: tx("web_error")) } }
                     buildJsonObject { put("outcome", r.outcome.name.lowercase()); put("summary", backWords(e, pair, r)); r.song?.let { put("song", trackRef(it)) } }
                 }
                 else -> return true.also { error(400, how) }

@@ -44,4 +44,10 @@ class FieldNamesTest {
         assertTrue(Html.named(body).endsWith("id=\"field-20000\" name=\"n\">"))
         assertTrue((System.nanoTime() - before) / 1_000_000 < 3_000)
     }
+
+    /** The page's script names what is left: its fields are not called as those named here, or one name would be two fields'. */
+    @Test fun theScriptsNamesAreNotTheseOnes() {
+        assertTrue("f.id='said-'" in Html.FIELD_NAMES && "field-" !in Html.FIELD_NAMES)
+        assertTrue(Html.named("<label>A</label><input name=\"a\">").contains("id=\"field-1\""))
+    }
 }

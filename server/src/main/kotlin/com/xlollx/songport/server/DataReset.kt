@@ -31,13 +31,13 @@ internal object DataReset {
 
     /** Why [dir] must not be emptied, in words for the person; null when it is Trackhop's own folder. */
     fun refusal(dir: File, home: File = File(System.getProperty("user.home").orEmpty().ifBlank { "/" })): String? {
-        val real = runCatching { dir.canonicalFile.toPath() }.getOrNull() ?: return "The data folder cannot be read."
-        if (!Files.isDirectory(real)) return "There is no data folder to delete."
+        val real = runCatching { dir.canonicalFile.toPath() }.getOrNull() ?: return tx("web_the_data_folder_cannot_be_read")
+        if (!Files.isDirectory(real)) return tx("web_there_is_no_data_folder_to")
         val homePath = runCatching { home.canonicalFile.toPath() }.getOrNull()
-        if (tooBroad(real, homePath)) return "The data folder is ${real}, which is too broad to delete: Trackhop only empties a folder of its own."
+        if (tooBroad(real, homePath)) return tx("web_the_data_folder_is_which_is", real)
         val named = real.any { it.toString().let { n -> n.equals("trackhop", true) || n.equals("songport", true) } } || real.toString() == "/data"
-        if (!named) return "The data folder ($real) is not named for Trackhop, so Trackhop will not empty it: delete its files by hand."
-        if (MARKERS.none { Files.exists(real.resolve(it), java.nio.file.LinkOption.NOFOLLOW_LINKS) }) return "$real does not look like Trackhop's data (no store.json there): nothing was deleted."
+        if (!named) return tx("web_the_data_folder_is_not_named", real)
+        if (MARKERS.none { Files.exists(real.resolve(it), java.nio.file.LinkOption.NOFOLLOW_LINKS) }) return tx("web_does_not_look_like_trackhops_data", real)
         return null
     }
 
@@ -111,36 +111,36 @@ internal fun Web.apiReset(ex: HttpExchange, method: String, rest: List<String>, 
 
 /** The Settings card that leads to the page. */
 internal fun Web.resetCard(): String =
-    """<div class="card" id="reset"><h3>Start from scratch</h3><p class="muted">Deletes everything Trackhop keeps on ${PhoneSettings.device()}, then it starts empty, as on the first day. You are asked first, and offered a backup.</p>
-<p class="actions"><a class="button secondary" href="/settings/reset">Start from scratch…</a></p></div>"""
+    """<div class="card" id="reset"><h3>${th("reset_title")}</h3><p class="muted">${th("web_deletes_everything_trackhop_keeps")}</p>
+<p class="actions"><a class="button secondary" href="/settings/reset">${th("web_start_from_scratch")}</a></p></div>"""
 
 /** Settings › Start from scratch: what goes, a backup, then the word RESET. */
 internal fun Web.resetPage(r: Web.Req) {
-    if (!mayReset()) return send(r.ex, 403, page("Start from scratch", NOT_ALLOWED))
+    if (!mayReset()) return send(r.ex, 403, page(tx("reset_title"), NOT_ALLOWED))
     if (r.method == "POST") {
         if (r.form["confirm"]?.trim() != DataReset.WORD || r.form["understood"] != "on") {
-            return redirect(r.ex, "/settings/reset?err=${q("Nothing was deleted: type ${DataReset.WORD} and tick the box to confirm.")}")
+            return redirect(r.ex, "/settings/reset?err=${q(tx("web_nothing_was_deleted_type_and_tick", DataReset.WORD))}")
         }
         DataReset.refusal(env.dataDir)?.let { return redirect(r.ex, "/settings/reset?err=${q(it)}") }
         val n = DataReset.reset(env, runner)
-        return send(r.ex, 200, page("Trackhop was reset", """<div class="card ok"><p>Everything is deleted ($n items). Trackhop is closing.</p><p>Open it again to start from scratch.</p></div>"""))
+        return send(r.ex, 200, page(tx("web_trackhop_was_reset"), """<div class="card ok"><p>${th("web_everything_is_deleted_items", n)}</p><p>${th("web_open_it_again_to_start_from")}</p></div>"""))
     }
     val dir = runCatching { env.dataDir.canonicalPath }.getOrDefault(env.dataDir.path)
     val problem = DataReset.refusal(env.dataDir)
     val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><h3>Start from scratch</h3>
-<p>This deletes <strong>everything Trackhop keeps on ${PhoneSettings.device()}</strong>, in its data folder <code>${h(dir)}</code>:</p>
-<ul><li>your syncs, their history and the settings</li><li>every sign-in and key (the services have to be connected again)</li><li>saved matches, the playlist files you added, the log</li></ul>
-<p>It <strong>cannot be undone</strong>. Not deleted: the playlists on the services themselves, the folder you chose for backups or wanted songs, and the program (to remove it too, see <a href="https://trackhop.org/guide/desktop#remove-it">Remove it</a>).</p></div>""")
-    body.append("""<div class="card"><h3>1. A backup first?</h3><p class="muted">The .trackhop file holds your syncs and settings, and can bring them back later (Tools › Backup &amp; restore). Sign-ins are not in it.</p>
-<p class="actions"><a class="button" href="/tools/config?download=1&amp;history=on">Download a backup</a></p></div>""")
+    body.append("""<div class="card"><h3>${th("reset_title")}</h3>
+<p>${th("web_this_deletes_everything_trackhop", h(dir))}</p>
+<ul><li>${th("web_your_syncs_their_history_and_the")}</li><li>${th("web_every_sign_in_and_key_the")}</li><li>${th("web_saved_matches_the_playlist_files")}</li></ul>
+<p>${th("web_it_cannot_be_undone_not_deleted", """<a href="https://trackhop.org/guide/desktop#remove-it">""")}</p></div>""")
+    body.append("""<div class="card"><h3>${th("web_1_a_backup_first")}</h3><p class="muted">${th("web_the_trackhop_file_holds_your_syncs")}</p>
+<p class="actions"><a class="button" href="/tools/config?download=1&amp;history=on">${th("web_download_a_backup")}</a></p></div>""")
     if (problem != null) {
         body.append("""<div class="card err"><p>${h(problem)}</p></div>""")
     } else {
-        body.append("""<form method="post" action="/settings/reset" class="card"><h3>2. Delete it all</h3>
-<label class="check"><input type="checkbox" name="understood"> I understand that everything above is deleted and cannot be brought back</label>
-<label>Type ${DataReset.WORD} to confirm</label><input name="confirm" autocomplete="off" required>
-<p class="actions"><button class="danger" onclick="return confirm('Delete everything Trackhop keeps on ${PhoneSettings.device()}?')">Delete everything</button> <a href="/settings">Cancel</a></p></form>""")
+        body.append("""<form method="post" action="/settings/reset" class="card"><h3>${th("web_2_delete_it_all")}</h3>
+<label class="check"><input type="checkbox" name="understood"> ${th("web_i_understand_that_everything_above")}</label>
+<label>${th("reset_type", DataReset.WORD)}</label><input name="confirm" autocomplete="off" required>
+<p class="actions"><button class="danger" onclick="return confirm('${h(Html.js(tx("web_reset_confirm")))}')">${th("reset_final_confirm")}</button> <a href="/settings">${th("cancel")}</a></p></form>""")
     }
-    send(r.ex, 200, page("Start from scratch", body.toString()))
+    send(r.ex, 200, page(tx("reset_title"), body.toString()))
 }

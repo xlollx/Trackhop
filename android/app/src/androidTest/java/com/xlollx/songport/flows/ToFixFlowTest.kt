@@ -37,6 +37,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class ToFixFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
 
     private val evening = "777000111"
     private val loose = FakeWorld.song("spotify", 0)

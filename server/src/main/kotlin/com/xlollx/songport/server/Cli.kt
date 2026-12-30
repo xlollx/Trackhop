@@ -102,17 +102,17 @@ object Cli {
             "Without <run>: a GitHub issue made ready, with the diagnostics (as trackhop diagnostics) and a link that opens it\nprefilled. Nothing is sent: you read it and send it yourself. When the same error is already reported, it says\nwhere to comment instead, or that a newer version fixed it."),
         Cmd("review", "Runs and review", listOf(
             "review <sync> [--run ID]",
-            "review <sync> ignore|keep|discard <n>...|all [--list CODE]",
+            "review <sync> ignore|keep|two|discard <n>...|all [--list CODE]",
             "review <sync> pick <n> <track> [--list CODE]",
             "review <sync> replace <n> <track> [--list CODE]",
             "review <sync> restore",
         ), "the tracks a run could not find, those to check, those removed; and what to do with them",
             "Without --run, the newest run with something to review. <n> is a number from the list (or a track's id). The numbers\n" +
                 "change after every action: better with --list and the code printed under the list, which is refused once the list has changed.\n" +
-                "ignore: not found, not searched for again; keep: a match to check is right; discard: it is wrong, removed;\n" +
+                "ignore: not found, not searched for again; keep: a match to check is right; two: they are two different songs; discard: it is wrong, removed;\n" +
                 "pick: the track to add for one not found; replace: the right one for a match to check; restore: put back what the run removed.\n" +
                 "A <track> is \"Artist - Title\", a link from any service, or its id on the sync's destination.",
-            listOf("ignore", "keep", "discard", "pick", "replace", "restore")),
+            listOf("ignore", "keep", "two", "discard", "pick", "replace", "restore")),
         Cmd("services", "Services and playlists", listOf("services [<words>] [--kind official|web|connected]", "services profile <service> [<profile>]", "services signin <service> [--store music.amazon.com]", "services add radio <station> | --stream <url> --station <name> [--name NAME] [--color COLOR]", "services add shazam", "services remove <radio or shazam>"), "the services and whether they are connected; a Deezer Family account's profile (shown, or chosen by id or name); a sign-in in a window of this computer's browser; a radio station or Shazam added or taken away",
             "<words> finds a service by its name or the account it is connected as; --kind keeps the official ones, the unofficial (web) ones or the connected ones.\nA radio is one station: add as many as you like (trackhop stations <words> finds them); a sync from one: trackhop new radio@2 <service>."),
         Cmd("catalog", "Services and playlists", listOf("catalog [<words>] [--category streaming|server|radio|listening|regional|files]"), "every service that can be added, by category; words also match other names (Navidrome finds Subsonic)"),

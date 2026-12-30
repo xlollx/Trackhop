@@ -44,6 +44,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class CardDensityFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
 
     /** Syncs that have run, so their cards carry their figures and run history (the tallest card). */
     private fun seed(n: Int) {

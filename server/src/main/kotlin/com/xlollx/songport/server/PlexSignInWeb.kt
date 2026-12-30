@@ -4,7 +4,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.PlexProvider
 import com.xlollx.songport.providers.PlexSignIn
 import com.xlollx.songport.server.Html.h
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.UUID
@@ -76,7 +75,7 @@ internal fun Web.plexSignInPage(r: Web.Req, p: MusicProvider) {
 <p>${h(env.text("plex_signin_body"))}</p>
 <p><a class="button" href="${h(PlexSignIn.authUrl(pending.clientId, pending.pin.code))}" target="_blank" rel="noopener">${h(env.text("plex_signin_reopen"))}</a></p>
 <p class="muted" id="ps-status">${h(env.text("plex_signin_waiting"))}</p>
-<div class="actions">${Html.postButton(poll, "Check now", "secondary", fields = mapOf("t" to t))} <a class="button secondary" href="$back">Cancel</a></div></div>
+<div class="actions">${Html.postButton(poll, tx("notices_check_now"), "secondary", fields = mapOf("t" to t))} <a class="button secondary" href="$back">${th("cancel")}</a></div></div>
 <script>(function(){var e=document.getElementById('ps');if(!e||!window.fetch)return;var u=e.getAttribute('data-poll'),t=e.getAttribute('data-token');
 function ask(){fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:'t='+encodeURIComponent(t)})
 .then(function(r){return r.json()}).then(function(j){if(j.state==='waiting')setTimeout(ask,3000);else location.href=j.next})
@@ -87,7 +86,7 @@ function ask(){fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www
             servers.joinToString("") { s ->
                 val label = if (s.owned) s.name else env.text("plex_pick_shared", s.name)
                 "<p>" + Html.postButton(pick, label, "secondary", fields = mapOf("t" to t, "machine" to s.machineId)) + "</p>"
-            } + """<p><a class="button secondary" href="$back">Cancel</a></p></div>"""
+            } + """<p><a class="button secondary" href="$back">${th("cancel")}</a></p></div>"""
     }
     send(r.ex, 200, page(env.text("plex_signin_button"), body))
 }
@@ -115,7 +114,7 @@ internal fun Web.plexSignInPoll(r: Web.Req, p: MusicProvider) {
         state == "expired" -> { plexSignIns.remove(t); answer("error", expired) }
         state == "none" -> { plexSignIns.remove(t); answer("error", "$back?err=${q(env.text("plex_pick_none"))}") }
         // One server: nothing to choose.
-        else -> signInToPicked(pending, t, plex, state.removePrefix("one:"), back).let { answer(if (it == null) "done" else "error", it ?: "$back?ok=${q("Connected.")}") }
+        else -> signInToPicked(pending, t, plex, state.removePrefix("one:"), back).let { answer(if (it == null) "done" else "error", it ?: "$back?ok=${q(tx("web_connected"))}") }
     }
 }
 
@@ -189,5 +188,5 @@ internal fun Web.plexSignInPick(r: Web.Req, p: MusicProvider) {
     val plex = plexOf(p) ?: return send(r.ex, 404, errorPage(404))
     val t = r.form["t"].orEmpty()
     val pending = plexSignIns.get(t, p.id) ?: return redirect(r.ex, "$back?err=${q(env.text("plex_signin_expired"))}")
-    redirect(r.ex, signInToPicked(pending, t, plex, r.form["machine"].orEmpty(), back) ?: "$back?ok=${q("Connected.")}")
+    redirect(r.ex, signInToPicked(pending, t, plex, r.form["machine"].orEmpty(), back) ?: "$back?ok=${q(tx("web_connected"))}")
 }

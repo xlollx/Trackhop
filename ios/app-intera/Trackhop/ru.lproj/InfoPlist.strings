@@ -1,0 +1,4 @@
+"NSFaceIDUsageDescription" = "Чтобы открыть Trackhop, если вы включили это в его настройках.";
+"NSCameraUsageDescription" = "Только когда вы решите сделать снимок для обложки плейлиста.";
+"NSMicrophoneUsageDescription" = "iOS спрашивает об этом, когда вы решите записать видео. Trackhop звук не нужен.";
+"NSLocalNetworkUsageDescription" = "Trackhop обращается к добавленному вами музыкальному серверу, когда он в домашней сети.";

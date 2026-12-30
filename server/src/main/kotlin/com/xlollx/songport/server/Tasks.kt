@@ -48,7 +48,8 @@ object Tasks {
         marks?.begin(RunMarks.TASK, task.id, title, back)
         // ATOMIC: a task stopped before a thread took it still goes through the finally below. Started the usual
         // way it never ran at all, and stayed "running" for ever.
-        task.job = scope.launch(start = CoroutineStart.ATOMIC) {
+        // In the language of the page that began it, if one did.
+        task.job = scope.launch(Texts.going(), CoroutineStart.ATOMIC) {
             try {
                 // Stopped already: nothing of it runs.
                 ensureActive()
@@ -90,6 +91,22 @@ object Tasks {
 
     /** True while a task with this title runs (one full backup at a time, say). */
     fun running(title: String): Boolean = tasks.values.any { it.title == title && !it.done }
+
+    /**
+     * What the pages call a run of this [title]. Those the server looks for by their title keep one in every language
+     * (as the log and the API have it), and are said in the page's here.
+     */
+    internal fun shown(title: String): String = when (title) {
+        Backups.TITLE -> tx("web_task_backup")
+        Lyrics.TITLE -> tx("web_task_lyrics")
+        ServerLyrics.TITLE -> tx("tools_lyrics_title")
+        ServerAlerts.TITLE -> tx("followed_artists")
+        DestinationCopiesServer.TITLE -> tx("web_restore_a_copy")
+        TimeMachineServer.TITLE -> tx("time_machine_title")
+        UnplayableWeekly.TITLE -> tx("web_task_unplayable")
+        AiExtend.TITLE -> tx("ai_expand")
+        else -> title
+    }
 
     private const val KEEP_MS = 60 * 60_000L
 }

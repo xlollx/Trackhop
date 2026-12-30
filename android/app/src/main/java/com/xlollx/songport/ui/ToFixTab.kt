@@ -94,6 +94,8 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.trackUrl
 import com.xlollx.songport.providers.webSearch
 import com.xlollx.songport.sync.SyncEngine
+import com.xlollx.songport.model.MatchReview
+import com.xlollx.songport.sync.MatchExplain
 import com.xlollx.songport.sync.ToFix
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -378,7 +380,24 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
     fun sourceOf(item: ToFix.Item): MusicProvider? =
         if (item.source != com.xlollx.songport.shared.SharedProvider.ID) providerOf(item.source, ctx = ctx)
         else data.jobs.firstOrNull { it.id == item.places.first().jobId }?.let { NwayUi.sourceOf(data, it) }?.let { providerOf(com.xlollx.songport.data.FileStore.family(it), ctx = ctx) }
-    val groups = if (byService) ToFix.byService(items, ::nameOf) else ToFix.bySync(items)
+    // Many that may be another version are one line, not a row each (unless rows are being ticked).
+    val whys = remember(items) {
+        items.associateWith { item ->
+            val job = data.jobs.firstOrNull { it.id == item.places.first().jobId }
+            item.suggestion?.let { s -> job?.let { MatchExplain.ofReview(data, it, MatchReview(item.track, s, item.score), engine.matchPolicy(it)) } }.orEmpty()
+        }
+    }
+    val gathered = remember(whys) { MatchExplain.gathered(whys.filterKeys { it.kind == ToFix.Kind.UNCERTAIN }) }
+    var lookEach by rememberSaveable { mutableStateOf(false) }
+    val listed = if (lookEach || selection.isNotEmpty()) items else items.filter { it !in gathered }
+    if (gathered.isNotEmpty()) MaybeTwoCard(gathered.size, open = listed.size == items.size, onOpen = { lookEach = true }) {
+        applyAll(gathered.toList(), ignored = false, summary = { n -> ctx.resources.getQuantityString(R.plurals.to_fix_bulk_accepted, n, n) }) { item -> engine.fixEverywhere(item, item.suggestion!!) }
+    }
+    var telling by remember { mutableStateOf<ToFix.Item?>(null) }
+    fun copies(item: ToFix.Item) = item.places.mapNotNull { p -> data.jobs.firstOrNull { it.id == p.jobId } }.flatMap(engine::copiesBetween).distinctBy { it.id }
+    fun twoSongs(item: ToFix.Item) { if (copies(item).isNotEmpty()) telling = item else engine.twoSongs(item) }
+    telling?.let { i -> TwoSongsAsk(i.track, i.suggestion!!, copies(i), { telling = null }) { telling = null; engine.twoSongs(i) } }
+    val groups = if (byService) ToFix.byService(listed, ::nameOf) else ToFix.bySync(listed)
     var left = shown
     for (group in groups) {
         if (left <= 0) break
@@ -406,6 +425,8 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
             androidx.compose.runtime.key(item.key) {
                 ToFixRow(
                     item = item, sourceProvider = sourceOf(item), targetName = nameOf(item.targetService), showSyncs = byService,
+                    why = whys[item].orEmpty(),
+                    onTwoSongs = { twoSongs(item) }.takeIf { item.kind == ToFix.Kind.UNCERTAIN && MatchExplain.maybeTwo(whys[item].orEmpty()) },
                     selected = (item.key in selection).takeIf { selection.isNotEmpty() },
                     onTick = { picked = if (item.key in selection) selection - item.key else selection + item.key },
                     onAccept = { item.suggestion?.let { fix(item, it) } }, onLater = { later(item) }, onSearch = { searching = item.key },
@@ -414,8 +435,8 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
             }
         }
     }
-    if (items.size > shown) TextButton(onClick = { shown += TO_FIX_PAGE }, modifier = Modifier.heightIn(min = 48.dp)) {
-        Text(stringResource(R.string.saved_matches_more) + " · " + stringResource(R.string.preview_more, items.size - shown))
+    if (listed.size > shown) TextButton(onClick = { shown += TO_FIX_PAGE }, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.saved_matches_more) + " · " + stringResource(R.string.preview_more, listed.size - shown))
     }
 
     // Search by hand, over the list, on the service the track is missing on.
@@ -481,6 +502,10 @@ private fun ToFixRow(
     /** Ticked or not while rows are being selected (no swipe, no buttons: a tap ticks it); null when they are not. */
     selected: Boolean?, onTick: () -> Unit,
     onAccept: () -> Unit, onLater: () -> Unit, onSearch: () -> Unit, onIgnore: () -> Unit,
+    /** Why the song proposed is to check, under it. */
+    why: List<MatchExplain.Note> = emptyList(),
+    /** The two may be two songs: says that they are; null where it is not offered. */
+    onTwoSongs: (() -> Unit)? = null,
 ) {
     val suggestion = item.suggestion
     val right by rememberUpdatedState(if (suggestion != null) onAccept else onSearch)
@@ -547,6 +572,7 @@ private fun ToFixRow(
                                 text = { Text(stringResource(if (item.kind == ToFix.Kind.UNCERTAIN) R.string.to_fix_remove_match else R.string.to_fix_ignore)) },
                                 onClick = { menu = false; onIgnore() },
                             )
+                            if (onTwoSongs != null) DropdownMenuItem(text = { Text(stringResource(R.string.review_two_songs)) }, onClick = { menu = false; onTwoSongs() })
                         }
                     }
                 }
@@ -581,6 +607,7 @@ private fun ToFixRow(
                                     listOfNotNull(suggestion.artistLine.ifBlank { null }, suggestion.album.ifBlank { null }).joinToString(" · "),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
+                                reasonsText(why)?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary) }
                             }
                             Spacer(Modifier.width(8.dp))
                             StatusPill(stringResource(R.string.review_score, (item.score * 100).toInt()), Tone.Warning)

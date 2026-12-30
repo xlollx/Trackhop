@@ -12,10 +12,10 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.Labels
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.ReviewDecisions
+import com.xlollx.songport.sync.MatchExplain
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -338,6 +338,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                             put("title", e.title); put("artist", e.artist?.let { JsonPrimitive(it) } ?: JsonNull)
                             put("length", e.length); put("lengthDiffMs", e.lengthDiffMs); put("version", e.version); put("album", e.album)
                             put("reasons", JsonArray(e.reasons.map { JsonPrimitive(it.name.lowercase()) }))
+                            put("why", MatchExplain.reasonsLine(e))
                         } }))
                     })
                 }
@@ -472,7 +473,8 @@ private fun Web.reviewOf(r: SyncReport, job: SyncJob) = buildJsonObject {
     // when they were added, each with the service's answer, and the service that refused them.
     put("rejectedTracks", buildJsonArray { r.refusedTracks.forEach { t -> add(buildJsonObject { put("track", trackRef(t)); put("reason", r.rejected[t.id].orEmpty()) }) } })
     put("rejectedBy", label(job.target.provider))
-    put("toCheck", buildJsonArray { r.reviewTracks.forEach { add(review(it)) } })
+    // Each with why it is to check, in English words.
+    put("toCheck", buildJsonArray { r.reviewTracks.forEach { m -> add(JsonObject(review(m) + ("why" to JsonPrimitive(MatchExplain.reasonsLine(MatchExplain.ofReview(env.store.data, job, m, SyncEngine(env).matchPolicy(job))))))) } })
     put("removed", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
 }
 
@@ -482,7 +484,7 @@ private fun Web.reviewOf(r: SyncReport, job: SyncJob) = buildJsonObject {
  * link from any service, "Artist - Title", or an object as the playlist calls take).
  */
 private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
-    val action = b.text("action") ?: return error(400, "\"action\" is one of ignore, keep, discard, pick, replace, restore.")
+    val action = b.text("action") ?: return error(400, "\"action\" is one of ignore, keep, two, discard, pick, replace, restore.")
     val ids: Set<String>? = when (val t = b["tracks"]) {
         is JsonArray -> t.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.toSet()
         is JsonPrimitive -> if (t.contentOrNull == "all") null else setOfNotNull(t.contentOrNull)
@@ -506,6 +508,10 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                     .also { engine.ignore(job, report.id, it) }.let { "Ignored ${it.size}: not searched for again on this service." }
                 "keep" -> toCheck().ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list (their source ids).") }
                     .also { engine.confirmMatches(report.id, it) }.let { "Kept ${it.size}." }
+                // "all" is those the page offers it for: not a match in doubt for its length alone.
+                "two" -> toCheck().filter { m -> ids != null || MatchExplain.maybeTwo(MatchExplain.ofReview(env.store.data, job, m, engine.matchPolicy(job))) }
+                    .ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list that may be two songs (their source ids).") }
+                    .also { engine.twoSongs(job, it) }.let { "${it.size} told apart: the next run looks for each song on its own." + exactCopiesLine(listOf(job)) }
                 "discard" -> toCheck().ifEmpty { throw IllegalArgumentException("Name tracks of the run's to-check list (their source ids).") }
                     .let { "Removed ${engine.discardMatches(job, report.id, it)}; this sync no longer adds them." }
                 "pick" -> {
@@ -526,7 +532,7 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                     engine.restoreRemoved(job, report)
                     "Put back ${report.removedTracks.size}."
                 }
-                else -> throw IllegalArgumentException("\"action\" is one of ignore, keep, discard, pick, replace, restore.")
+                else -> throw IllegalArgumentException("\"action\" is one of ignore, keep, two, discard, pick, replace, restore.")
             }
         }
     }

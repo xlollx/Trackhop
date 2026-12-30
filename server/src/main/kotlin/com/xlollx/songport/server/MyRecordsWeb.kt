@@ -4,7 +4,6 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.Discogs
 import com.xlollx.songport.sync.Records
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonArray
@@ -47,64 +46,64 @@ internal fun Web.myRecordsPage(r: Web.Req) {
     val wants = (if (r.method == "POST") r.form else r.query)["kind"] == "wantlist"
     val here = if (wants) "$back?kind=wantlist" else back
     if (Records.token(env) == null) {
-        return send(r.ex, 200, page("My records", """<div class="card"><p>Your Discogs collection and wantlist, read with your own Discogs token.</p><p><a href="/settings#discogs">Add your Discogs token</a> (Discogs › Settings › Developers › Generate new token).</p></div>"""))
+        return send(r.ex, 200, page(tx("discover_myrecords_title"), """<div class="card"><p>${th("web_your_discogs_collection_and_2")}</p><p>${th("web_add_your_discogs_token_discogs", """<a href="/settings#discogs">""")}</p></div>"""))
     }
     if (r.method == "POST" && r.form["action"] in setOf("add", "bought", "remove-ask", "remove")) return myRecordsWrite(r, here, wants)
     if (r.method == "POST") {
         val currency = Records.currencyFor()
-        val title = if (r.form["action"] == "playlist") "My records as a playlist" else "Reading Discogs"
+        val title = if (r.form["action"] == "playlist") tx("myrecords_playlist") else tx("web_reading_discogs")
         val task = Tasks.startOnce(title, here, { env.log("discogs", it) }, env.owner, env.marks) { t ->
             if (r.form["action"] == "playlist") {
-                val tracks = Discogs.collectionTracks(env) { d, n -> t.progress = "Record $d of $n" }
-                val id = LocalFilesProvider.importTracks(env, "My records", tracks)
-                """<div class="card ok">${tracks.size} songs of your records saved as the File playlist <b>${h(id)}</b>. <a href="/syncs/new?src=csv&amp;srcPlaylist=${q(id)}">Send it to a service</a></div>"""
+                val tracks = Discogs.collectionTracks(env) { d, n -> t.progress = tx("web_record_of", d, n) }
+                val id = LocalFilesProvider.importTracks(env, tx("discover_myrecords_title"), tracks)
+                """<div class="card ok">${th("web_songs_of_your_records_saved_as", tracks.size, h(id), """<a href="/syncs/new?src=csv&amp;srcPlaylist=${q(id)}">""")}</div>"""
             } else {
-                if (wants) Discogs.wantlist(env, currency, env.store.data.settings.discogsWantAlerts.keys, refresh = true) { d, n -> t.progress = "Page $d of $n" }
-                else Discogs.collection(env, refresh = true) { d, n -> t.progress = "Page $d of $n" }
-                """<div class="card ok">Read. <a href="${h(here)}">See them</a></div>"""
+                if (wants) Discogs.wantlist(env, currency, env.store.data.settings.discogsWantAlerts.keys, refresh = true) { d, n -> t.progress = tx("web_page_of", d, n) }
+                else Discogs.collection(env, refresh = true) { d, n -> t.progress = tx("web_page_of", d, n) }
+                """<div class="card ok">${th("web_read_see_them", """<a href="${h(here)}">""")}</div>"""
             }
-        } ?: return redirect(r.ex, "$here${if ('?' in here) "&" else "?"}err=${q("Already reading.")}")
+        } ?: return redirect(r.ex, "$here${if ('?' in here) "&" else "?"}err=${q(tx("web_already_reading"))}")
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val body = StringBuilder(notice(r))
     // Find a record to add (artist and title, or a barcode).
     val find = r.query["find"]?.trim().orEmpty()
-    body.append("""<form method="get" action="${h(back)}" class="card"><label>Find a record on Discogs <input name="find" value="${h(find)}" placeholder="Artist and title, or the barcode"></label> <button>Search</button>${if (wants) """<input type="hidden" name="kind" value="wantlist">""" else ""}</form>""")
+    body.append("""<form method="get" action="${h(back)}" class="card"><label>${th("myrecords_search_label")} <input name="find" value="${h(find)}" placeholder="${th("myrecords_search_note")}"></label> <button>${th("unmatched_search")}</button>${if (wants) """<input type="hidden" name="kind" value="wantlist">""" else ""}</form>""")
     if (find.isNotEmpty()) {
         val found = runCatching { runBlocking { Discogs.search(env, find) } }
-        found.exceptionOrNull()?.let { body.append("""<div class="card err">${h(it.message ?: "Error")}</div>""") }
+        found.exceptionOrNull()?.let { body.append("""<div class="card err">${h(it.message ?: tx("web_error"))}</div>""") }
         found.getOrNull()?.let { list ->
-            if (list.isEmpty()) body.append("""<div class="card"><p class="muted">Discogs found nothing for this.</p></div>""")
+            if (list.isEmpty()) body.append("""<div class="card"><p class="muted">${th("myrecords_search_none")}</p></div>""")
             else body.append("""<div class="card"><ul>${list.joinToString("") { i ->
-                discogsLink(i, " " + Html.postButton(back, "Add to wantlist", "secondary", mapOf("action" to "add", "kind" to "wantlist", "release" to i.id.toString())) +
-                    Html.postButton(back, "Add to collection", "secondary", mapOf("action" to "add", "kind" to "collection", "release" to i.id.toString())))
+                discogsLink(i, " " + Html.postButton(back, tx("myrecords_add_want"), "secondary", mapOf("action" to "add", "kind" to "wantlist", "release" to i.id.toString())) +
+                    Html.postButton(back, tx("myrecords_add_collection"), "secondary", mapOf("action" to "add", "kind" to "collection", "release" to i.id.toString())))
             }}</ul></div>""")
         }
     }
-    fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>$text</a>"""
+    fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="$href"${if (on) " aria-current=\"true\"" else ""}>${h(text)}</a>"""
     val c = Discogs.keptCollection(env)
     val w = Discogs.keptWantlist(env)
-    body.append("""<p class="chips">${chip("Collection${c?.let { " (${it.items.size})" } ?: ""}", !wants, back)}${chip("Wantlist${w?.let { " (${it.items.size})" } ?: ""}", wants, "$back?kind=wantlist")}</p>""")
-    val refresh = Html.postButton(back, if ((if (wants) w else c) == null) "Read it from Discogs" else "Read it again", "secondary", if (wants) mapOf("kind" to "wantlist") else emptyMap())
+    body.append("""<p class="chips">${chip("${tx("myrecords_tab_collection")}${c?.let { " (${it.items.size})" } ?: ""}", !wants, back)}${chip("${tx("myrecords_tab_wantlist")}${w?.let { " (${it.items.size})" } ?: ""}", wants, "$back?kind=wantlist")}</p>""")
+    val refresh = Html.postButton(back, if ((if (wants) w else c) == null) tx("web_read_it_from_discogs") else tx("web_read_it_again"), "secondary", if (wants) mapOf("kind" to "wantlist") else emptyMap())
     if (!wants) {
-        if (c == null) body.append("""<div class="card"><p>Your Discogs collection, with what it is worth.</p>$refresh</div>""")
+        if (c == null) body.append("""<div class="card"><p>${th("web_your_discogs_collection_with_what_2")}</p>$refresh</div>""")
         else {
-            body.append("""<div class="card"><p><b>${h(c.user)}</b>: ${c.items.size} records${c.value?.let { v -> " · worth ${h(v.minimum)} to ${h(v.maximum)} (median ${h(v.median)})" } ?: ""}. <span class="muted">Read ${Html.date(c.at)}.</span></p>
-<div class="actions">$refresh ${Html.postButton(back, "Make a playlist of their songs", "secondary", mapOf("action" to "playlist"))}</div>
+            body.append("""<div class="card"><p>${th("web_records", h(c.user), c.items.size)}${c.value?.let { v -> " · ${th("web_worth_to_median", h(v.minimum), h(v.maximum), h(v.median))}" } ?: ""}. <span class="muted">${th("web_read", h(Html.date(c.at)))}</span></p>
+<div class="actions">$refresh ${Html.postButton(back, tx("web_make_a_playlist_of_their_songs"), "secondary", mapOf("action" to "playlist"))}</div>
 <form method="post" action="${h(back)}"><input type="hidden" name="action" value="remove-ask"><ul>${c.items.take(500).joinToString("") { i ->
                 """<li><label><input type="checkbox" name="pick" value="${i.id}:${i.instance}:${i.folder}"${if (i.instance > 0) "" else " disabled"}> <a href="${h(i.url)}" target="_blank" rel="noopener">${h(i.title)}</a></label> <span class="muted">· ${h(i.artist)}${i.year?.let { " · $it" } ?: ""}</span></li>"""
-            }}</ul><p><button class="secondary">Remove the ticked from my collection…</button> <span class="muted">You are asked first; only the ticked copies come off.</span></p></form></div>""")
+            }}</ul><p><button class="secondary">${th("web_remove_the_ticked_from_my")}</button> <span class="muted">${th("web_you_are_asked_first_only_the")}</span></p></form></div>""")
         }
     } else {
-        if (w == null) body.append("""<div class="card"><p>Your Discogs wantlist, with the copies for sale.</p>$refresh</div>""")
-        else body.append("""<div class="card"><p><b>${h(w.user)}</b>: ${w.items.size} wanted. <span class="muted">Read ${Html.date(w.at)}.</span></p>$refresh
+        if (w == null) body.append("""<div class="card"><p>${th("web_your_discogs_wantlist_with_the")}</p>$refresh</div>""")
+        else body.append("""<div class="card"><p>${th("web_wanted", h(w.user), w.items.size)} <span class="muted">${th("web_read", h(Html.date(w.at)))}</span></p>$refresh
 <form method="post" action="${h(back)}"><input type="hidden" name="action" value="remove-ask"><input type="hidden" name="kind" value="wantlist"><ul>${w.items.take(500).joinToString("") { i ->
-            val market = w.markets[i.id.toString()]?.let { m -> " · ${m.forSale} for sale" + (m.lowest?.let { p -> " from ${"%.2f".format(p)} ${h(m.currency.orEmpty())}" } ?: "") } ?: ""
+            val market = w.markets[i.id.toString()]?.let { m -> " · ${th("web_for_sale", m.forSale)}" + (m.lowest?.let { p -> " ${th("web_from_3", "%.2f".format(p), h(m.currency.orEmpty()))}" } ?: "") } ?: ""
             """<li><label><input type="checkbox" name="pick" value="${i.id}"> <a href="${h(i.url)}" target="_blank" rel="noopener">${h(i.title)}</a></label> <span class="muted">· ${h(i.artist)}${i.year?.let { " · $it" } ?: ""}$market</span></li>"""
-        }}</ul><p><button class="secondary">Remove the ticked from my wantlist…</button> <span class="muted">You are asked first.</span></p></form>
-<p class="muted">Bought one? ${w.items.take(500).joinToString(" ") { i -> Html.postButton(back, "Bought: ${i.title}", "link", mapOf("action" to "bought", "kind" to "wantlist", "release" to i.id.toString())) }}</p></div>""")
+        }}</ul><p><button class="secondary">${th("web_remove_the_ticked_from_my_wantlist")}</button> <span class="muted">${th("web_you_are_asked_first")}</span></p></form>
+<p class="muted">${th("web_bought_one")} ${w.items.take(500).joinToString(" ") { i -> Html.postButton(back, tx("web_bought", i.title), "link", mapOf("action" to "bought", "kind" to "wantlist", "release" to i.id.toString())) }}</p></div>""")
     }
-    send(r.ex, 200, page("My records", body.toString()))
+    send(r.ex, 200, page(tx("discover_myrecords_title"), body.toString()))
 }
 
 /** GET /records/mine?kind=collection|wantlist&refresh=true */
@@ -119,7 +118,7 @@ internal fun Web.apiMyRecords(method: String, rest: List<String>, query: Map<Str
             if (kind == "wantlist") Json.encodeToJsonElement(Discogs.Wantlist.serializer(), if (!refresh) Discogs.keptWantlist(env) ?: Discogs.wantlist(env, Records.currencyFor(), env.store.data.settings.discogsWantAlerts.keys) else Discogs.wantlist(env, Records.currencyFor(), env.store.data.settings.discogsWantAlerts.keys, refresh = true))
             else Json.encodeToJsonElement(Discogs.Collection.serializer(), if (!refresh) Discogs.keptCollection(env) ?: Discogs.collection(env) else Discogs.collection(env, refresh = true))
         }
-    }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+    }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
     json(200, r)
     return true
 }
@@ -133,39 +132,38 @@ private fun Web.myRecordsWrite(r: Web.Req, here: String, wants: Boolean) {
     try {
         when (r.form["action"]) {
             "add" -> {
-                val id = release ?: return back("No record picked.", true)
+                val id = release ?: return back(tx("web_no_record_picked"), true)
                 val item = runBlocking { Discogs.release(env, id) }
                 if (kind == "wantlist") runBlocking { Discogs.addToWantlist(env, item) } else runBlocking { Discogs.addToCollection(env, item) }
-                back("${item.title} is ${if (kind == "wantlist") "on your wantlist" else "in your collection"}.")
+                back(if (kind == "wantlist") tx("web_is_on_your_wantlist", item.title) else tx("web_is_in_your_collection", item.title))
             }
             "bought" -> {
-                val id = release ?: return back("No record picked.", true)
+                val id = release ?: return back(tx("web_no_record_picked"), true)
                 val item = Discogs.keptWantlist(env)?.items?.firstOrNull { it.id == id } ?: runBlocking { Discogs.release(env, id) }
                 val b = runBlocking { Discogs.bought(env, item) }
                 // Discogs asked to slow down before it came off the wantlist: the next open of the wantlist does it.
-                back(if (b.wantlistPending) "${item.title} moved to your collection; I'll remove it from the wantlist as soon as Discogs allows." else "${item.title} moved to your collection.")
+                back(if (b.wantlistPending) tx("web_moved_to_your_collection_ill_remove", item.title) else tx("web_moved_to_your_collection", item.title))
             }
             "remove-ask", "remove" -> {
                 // Only what was ticked, as the lists as last read name it; never more than MAX_REMOVE.
                 val picks = r.rawForm.filter { it.first == "pick" }.mapNotNull { pickOf(it.second) }.distinctBy { it.id to it.instance }
-                if (picks.isEmpty()) return back("Tick the records to remove.", true)
-                if (picks.size > MAX_REMOVE) return back("At most $MAX_REMOVE at a time.", true)
+                if (picks.isEmpty()) return back(tx("web_tick_the_records_to_remove"), true)
+                if (picks.size > MAX_REMOVE) return back(tx("web_at_most_at_a_time", MAX_REMOVE), true)
                 val known = if (kind == "wantlist") Discogs.keptWantlist(env)?.items.orEmpty() else Discogs.keptCollection(env)?.items.orEmpty()
                 val items = picks.mapNotNull { p -> known.firstOrNull { it.id == p.id && (kind == "wantlist" || it.instance == p.instance) } }
-                if (items.isEmpty()) return back("Read the list again first.", true)
+                if (items.isEmpty()) return back(tx("web_read_the_list_again_first"), true)
                 if (r.form["action"] == "remove-ask") {
-                    val what = if (kind == "wantlist") "wantlist" else "collection"
-                    val note = if (kind == "wantlist") "They come off your Discogs wantlist; the records stay on Discogs." else "Only the copies listed come off your Discogs collection; another copy of the same record stays. This cannot be undone here."
+                    val note = if (kind == "wantlist") tx("web_they_come_off_your_discogs_wantlist") else tx("web_only_the_copies_listed_come_off")
                     val hidden = items.joinToString("") { """<input type="hidden" name="pick" value="${it.id}:${it.instance}:${it.folder}">""" }
-                    return send(r.ex, 200, page("My records", """<div class="card"><h3>Remove ${items.size} record${if (items.size == 1) "" else "s"} from your $what?</h3><ul>${items.joinToString("") { "<li>${h(it.title)} <span class=\"muted\">· ${h(it.artist)}</span></li>" }}</ul><p class="muted">$note</p>
-<form method="post" action="${h(here)}" class="inline"><input type="hidden" name="action" value="remove"><input type="hidden" name="kind" value="$kind">$hidden<button class="danger">Remove</button></form> <a href="${h(here)}">Cancel</a></div>"""))
+                    return send(r.ex, 200, page(tx("discover_myrecords_title"), """<div class="card"><h3>${if (kind == "wantlist") thp("myrecords_remove_wantlist_title", items.size, items.size) else thp("myrecords_remove_collection_title", items.size, items.size)}</h3><ul>${items.joinToString("") { "<li>${h(it.title)} <span class=\"muted\">· ${h(it.artist)}</span></li>" }}</ul><p class="muted">$note</p>
+<form method="post" action="${h(here)}" class="inline"><input type="hidden" name="action" value="remove"><input type="hidden" name="kind" value="$kind">$hidden<button class="danger">${th("remove")}</button></form> <a href="${h(here)}">${th("cancel")}</a></div>"""))
                 }
                 val gone = runBlocking { if (kind == "wantlist") Discogs.removeFromWantlist(env, items) else Discogs.removeFromCollection(env, items) }
                 if (kind == "wantlist") env.store.updateSettings { s -> s.copy(discogsWantAlerts = s.discogsWantAlerts - gone.map { it.id.toString() }.toSet()) }
-                back("${gone.size} record${if (gone.size == 1) "" else "s"} removed.")
+                back(tp("web_records_removed", gone.size, gone.size))
             }
         }
-    } catch (e: Exception) { back(e.message ?: "Error", true) }
+    } catch (e: Exception) { back(e.message ?: tx("web_error"), true) }
 }
 
 /**
@@ -177,7 +175,7 @@ internal fun Web.apiMyRecordsWrite(method: String, rest: List<String>, query: Ma
     if (rest == listOf("records", "search") && method == "GET") {
         if (Records.token(env) == null) return true.also { error(409, "Add your Discogs token first (Settings).") }
         val q = query["q"]?.trim()?.takeIf { it.isNotEmpty() } ?: return true.also { error(400, "q= artist and title, or a barcode.") }
-        val found = runCatching { runBlocking { Discogs.search(env, q) } }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
+        val found = runCatching { runBlocking { Discogs.search(env, q) } }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
         json(200, JsonArray(found.map(::itemJson)))
         return true
     }
@@ -220,7 +218,7 @@ internal fun Web.apiMyRecordsWrite(method: String, rest: List<String>, query: Ma
                 }
             }
         }
-    } catch (e: BadCall) { return true.also { error(400, e.message.orEmpty()) } } catch (e: Exception) { return true.also { error(502, e.message ?: "Error") } }
+    } catch (e: BadCall) { return true.also { error(400, e.message.orEmpty()) } } catch (e: Exception) { return true.also { error(502, e.message ?: tx("web_error")) } }
     json(if (action == "add") 201 else 200, result)
     return true
 }

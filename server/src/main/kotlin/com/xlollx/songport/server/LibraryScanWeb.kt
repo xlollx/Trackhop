@@ -7,7 +7,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.Duplicates
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -31,7 +30,7 @@ internal object LibraryScanServer {
         val scanId: String = java.util.UUID.randomUUID().toString()
     }
 
-    const val LIKED = "Liked songs"
+    val LIKED get() = tx("liked_songs")
     /** Who owns the liked songs in a scan: no playlist id is this. */
     private const val LIKED_KEY = "\u0000liked"
 
@@ -74,57 +73,57 @@ private fun Web.scannable() = (Providers.connectors() + LocalFilesProvider).dist
 
 internal fun Web.scanPage(r: Web.Req) {
     val services = scannable()
-    val title = "Library scan"
+    val title = tx("web_library_scan")
     if (r.method == "POST") {
-        val p = services.firstOrNull { it.id == r.form["service"] } ?: return redirect(r.ex, "/tools/scan?err=${q("Pick a connected service.")}")
+        val p = services.firstOrNull { it.id == r.form["service"] } ?: return redirect(r.ex, "/tools/scan?err=${q(tx("web_pick_a_connected_service"))}")
         when (r.form["action"]) {
             "save" -> {
-                val res = LibraryScanServer.last[env.owner + p.id]?.takeIf { it.scanId == r.form["scan"] } ?: return redirect(r.ex, "/tools/scan?err=${q("That scan is no longer kept: scan again.")}")
-                if (r.form["list"] != "repeats" && res.playlistsUnread) return redirect(r.ex, "/tools/scan?err=${q("A playlist was not read, so those liked songs may be in it: scan again.")}")
-                val (name, tracks) = if (r.form["list"] == "repeats") "${p.label(env)} in several playlists" to res.repeats.map { it.track } else "${p.label(env)} liked, in no playlist" to res.orphanLiked
+                val res = LibraryScanServer.last[env.owner + p.id]?.takeIf { it.scanId == r.form["scan"] } ?: return redirect(r.ex, "/tools/scan?err=${q(tx("web_that_scan_is_no_longer_kept"))}")
+                if (r.form["list"] != "repeats" && res.playlistsUnread) return redirect(r.ex, "/tools/scan?err=${q(tx("web_a_playlist_was_not_read_so"))}")
+                val (name, tracks) = if (r.form["list"] == "repeats") tx("web_in_several_playlists", p.label(env)) to res.repeats.map { it.track } else tx("web_liked_in_no_playlist", p.label(env)) to res.orphanLiked
                 val id = LocalFilesProvider.importTracks(env, name, tracks)
-                return redirect(r.ex, "/connectors/csv?ok=${q("Saved as the File playlist $id (${tracks.size} songs).")}")
+                return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_as_the_file_playlist_songs", id, tracks.size))}")
             }
             else -> {
-                val task = Tasks.startOnce("$title of ${p.label(env)}", "/tools/scan", { env.log("scan", it) }, env.owner, env.marks) { t ->
-                    val res = LibraryScanServer.run(env, p) { t.progress = "Reading $it…" }
+                val task = Tasks.startOnce(tx("web_of", title, p.label(env)), "/tools/scan", { env.log("scan", it) }, env.owner, env.marks) { t ->
+                    val res = LibraryScanServer.run(env, p) { t.progress = tx("scan_reading", it) }
                     LibraryScanServer.last[env.owner + p.id] = res
                     scanHtml(p, res)
-                } ?: return redirect(r.ex, "/tools/scan?err=${q("That library is already being scanned.")}")
+                } ?: return redirect(r.ex, "/tools/scan?err=${q(tx("web_that_library_is_already_being"))}")
                 return redirect(r.ex, "/tools/task/${q(task.id)}")
             }
         }
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">A look at a service's whole library, changing nothing: the songs that are in more than one of your playlists, and the liked songs that are in none. Each list can be saved as a File playlist. It reads every playlist once (on YouTube, as much quota as a full backup).</p>""")
-    if (services.isEmpty()) body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
+    body.append("""<p class="muted">${th("web_a_look_at_a_services_whole")}</p>""")
+    if (services.isEmpty()) body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
     else {
         val opts = services.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="post" action="/tools/scan" class="card"><label>Service</label><select name="service">$opts</select><p><button>Scan</button></p></form>""")
+        body.append("""<form method="post" action="/tools/scan" class="card"><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("web_scan_2")}</button></p></form>""")
     }
     send(r.ex, 200, page(title, body.toString()))
 }
 
 private fun Web.scanHtml(p: MusicProvider, res: LibraryScanServer.Result): String = buildString {
-    fun save(list: String) = Html.postButton("/tools/scan", "Save as a File playlist", "secondary", mapOf("action" to "save", "service" to p.id, "list" to list, "scan" to res.scanId))
-    append("""<p class="muted">${h(p.label(env))}: ${res.playlists} playlists read.</p>""")
-    if (res.failed.isNotEmpty()) append("""<div class="card err">Not read: ${h(res.failed.joinToString(", "))}</div>""")
-    append("""<div class="card"><h3>In several playlists (${res.repeats.size})</h3>""")
-    if (res.repeats.isEmpty()) append("""<p class="muted">No song is in more than one playlist.</p>""")
+    fun save(list: String) = Html.postButton("/tools/scan", tx("web_save_as_a_file_playlist"), "secondary", mapOf("action" to "save", "service" to p.id, "list" to list, "scan" to res.scanId))
+    append("""<p class="muted">${th("web_playlists_read_2", h(p.label(env)), res.playlists)}</p>""")
+    if (res.failed.isNotEmpty()) append("""<div class="card err">${th("finder_failed", h(res.failed.joinToString(", ")))}</div>""")
+    append("""<div class="card"><h3>${th("web_in_several_playlists_2", res.repeats.size)}</h3>""")
+    if (res.repeats.isEmpty()) append("""<p class="muted">${th("web_no_song_is_in_more_than")}</p>""")
     else {
         append("<ul>")
         res.repeats.take(300).forEach { append("""<li>${h(it.track.artistLine)} – ${h(it.track.title)} <span class="muted">· ${h(it.playlists.joinToString(", "))}</span></li>""") }
-        if (res.repeats.size > 300) append("""<li class="muted">…and ${res.repeats.size - 300} more</li>""")
+        if (res.repeats.size > 300) append("""<li class="muted">…${th("web_and_more", res.repeats.size - 300)}</li>""")
         append("</ul>").append(save("repeats"))
     }
     append("</div>")
     if (p.supportsLikedSongs) {
-        append("""<div class="card"><h3>Liked, in no playlist (${res.orphanLiked.size})</h3>""")
-        if (res.orphanLiked.isEmpty()) append("""<p class="muted">Every liked song is in a playlist.</p>""")
+        append("""<div class="card"><h3>${th("web_liked_in_no_playlist_2", res.orphanLiked.size)}</h3>""")
+        if (res.orphanLiked.isEmpty()) append("""<p class="muted">${th("web_every_liked_song_is_in_a")}</p>""")
         else {
             append("<ul>")
             res.orphanLiked.take(300).forEach { append("""<li>${h(it.artistLine)} – ${h(it.title)}</li>""") }
-            if (res.orphanLiked.size > 300) append("""<li class="muted">…and ${res.orphanLiked.size - 300} more</li>""")
+            if (res.orphanLiked.size > 300) append("""<li class="muted">…${th("web_and_more", res.orphanLiked.size - 300)}</li>""")
             append("</ul>")
             if (!res.playlistsUnread) append(save("liked"))
         }

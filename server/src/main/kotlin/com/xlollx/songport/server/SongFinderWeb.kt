@@ -7,7 +7,6 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.FinderWords
 import com.xlollx.songport.sync.SongFinder
 import com.xlollx.songport.sync.TrackLinks
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -50,7 +49,7 @@ internal object SongFinderServer {
     /** The song [id] as a playlist's copy has it, or why there is none. */
     fun song(env: ServerEnv, service: String?, playlist: String?, id: String?, position: Int): Track =
         SongFinder.entry(env, service.orEmpty(), playlist.orEmpty(), id.orEmpty(), position)
-            ?: throw IllegalArgumentException("That song is not in what Trackhop has read of that playlist: look for it again.")
+            ?: throw IllegalArgumentException(tx("web_that_song_is_not_in_what"))
 }
 
 /** GET/POST /tools/where. */
@@ -122,7 +121,7 @@ private fun Web.finderPost(r: Web.Req) {
             }
         }
     }
-    redirect(r.ex, back + said.fold({ "&ok=${q(it)}" }, { "&err=${q(it.message ?: "Error")}" }))
+    redirect(r.ex, back + said.fold({ "&ok=${q(it)}" }, { "&err=${q(it.message ?: tx("web_error"))}" }))
 }
 
 /** The question, with what follows from a yes; the form that asked it travels in it. */
@@ -146,7 +145,7 @@ internal fun Web.apiWhere(method: String, rest: List<String>, query: Map<String,
     }
     if (rest.size != 2 || method != "POST") return true.also { error(404, "Unknown call.") }
     val b = body() ?: return true.also { error(400, "Send JSON: see GET /api/v1.") }
-    fun fail(e: Throwable) = error(if (e is IllegalArgumentException) 400 else 409, e.message ?: "Error")
+    fun fail(e: Throwable) = error(if (e is IllegalArgumentException) 400 else 409, e.message ?: tx("web_error"))
     when (rest[1]) {
         "refresh" -> {
             val service = b.text("service")

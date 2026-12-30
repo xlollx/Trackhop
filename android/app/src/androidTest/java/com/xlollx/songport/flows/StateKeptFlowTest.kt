@@ -16,6 +16,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class StateKeptFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
 
     @Test
     fun aChannelBeingAddedSurvivesTheActivityMadeAnew() {

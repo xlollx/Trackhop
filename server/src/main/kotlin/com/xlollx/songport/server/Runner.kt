@@ -29,6 +29,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -78,7 +79,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         // way a new run takes the place of an interruption said before.
         if (scheduled) env.marks.end(RunMarks.SYNC, job.id) else env.marks.begin(RunMarks.SYNC, job.id, job.name, "/syncs/${job.id}")
         // ATOMIC: a run stopped before a thread took it still goes through the finally (as Tasks.start).
-        scope.launch(start = CoroutineStart.ATOMIC) {
+        scope.launch(Texts.going(), CoroutineStart.ATOMIC) {
             var began = false
             try {
                 // Stopped already: nothing of it runs.
@@ -196,7 +197,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         val batchId = "batch-" + java.util.UUID.randomUUID()
         SyncState.batchStart(batchId, group.id, order.map { it.id })
         env.log("sync", SyncLog.batchStart(group.id, group.name, order, scheduled))
-        scope.launch {
+        scope.launch(Texts.going()) {
             var stopped = true
             try {
                 // One slot for the whole run, however many of its syncs are at work: the others join only while
@@ -434,7 +435,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             // Minutes late: the computer slept. Its Wi-Fi comes back a few seconds after it wakes, and the
             // syncs due now would fail and wait 15 minutes: they wait for the network instead, a minute at most.
             if (System.currentTimeMillis() - expected > LATE_MS) waitForNetwork()
-            guarded("turn") { turn(System.currentTimeMillis()) }
+            guarded("turn") { withContext(Texts.going(Language.unasked(env))) { turn(System.currentTimeMillis()) } }
             // After the first turn the startup delay no longer counts.
             tickStartup = 0
             lastTick = System.currentTimeMillis()
@@ -478,7 +479,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         guarded("shared playlists") {
             if (now >= groupNewsAt && groupNews?.isActive != true && com.xlollx.songport.shared.GroupNews.wanted(env.store.data).isNotEmpty()) {
                 groupNewsAt = now + com.xlollx.songport.shared.GroupNews.EVERY_MINUTES * 60_000
-                groupNews = scope.launch { guarded("shared playlists") { com.xlollx.songport.shared.GroupNews.due(env).forEach { job -> if (!isRunning(job.id)) begin(job) } } }
+                groupNews = scope.launch(Texts.going()) { guarded("shared playlists") { com.xlollx.songport.shared.GroupNews.due(env).forEach { job -> if (!isRunning(job.id)) begin(job) } } }
             }
         }
         // The music chats: each bot's reader kept going, and the song diary looked at (Tools › Telegram chat).
@@ -495,7 +496,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         }
         // The day's one message about the playlists (PlaylistNotices), as the app's PlaylistNoticesWorker.
         guarded("playlist news") {
-            if (PlaylistNews.isDue(env, now) && playlistNews?.isActive != true) playlistNews = scope.launch { guarded("playlist news") { PlaylistNews.run(env, now) } }
+            if (PlaylistNews.isDue(env, now) && playlistNews?.isActive != true) playlistNews = scope.launch(Texts.going()) { guarded("playlist news") { PlaylistNews.run(env, now) } }
         }
         // Lyrics for the files added to the library this week (Tools › Lyrics, Docker only).
         guarded("lyrics") {
@@ -506,13 +507,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         // Every signed-in session renewed twice a day (the app's keep-alive), in the background.
         guarded("keep-alive") {
             if (now - startedAt >= KEEP_ALIVE_AFTER_START_MS && SessionsKeepAlive.isDue(env, now) && keepAlive?.isActive != true)
-                keepAlive = scope.launch { guarded("keep-alive run") { SessionsKeepAlive.run(env) } }
+                keepAlive = scope.launch(Texts.going()) { guarded("keep-alive run") { SessionsKeepAlive.run(env) } }
         }
         // The plugin list, asked once a day while a plugin is installed: one taken out of it stops by itself.
         guarded("plugins") {
             if (PluginsSwitch.shown && now >= pluginsLookAt && env.may(Permissions.ADMIN)) {
                 pluginsLookAt = now + PLUGINS_LOOK_MS
-                if (ServerPlugins.store(env).all().isNotEmpty()) scope.launch { guarded("plugin list") { ServerPlugins.refresh(env, edition); ServerCommunity.of(env).refreshStatus() } }
+                if (ServerPlugins.store(env).all().isNotEmpty()) scope.launch(Texts.going()) { guarded("plugin list") { ServerPlugins.refresh(env, edition); ServerCommunity.of(env).refreshStatus() } }
             }
         }
         // A dated copy of the personal servers' play counts, once a month (the app's PlayHistoryWorker), in the background.
@@ -521,13 +522,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             if (now >= playHistoryAt && playHistory?.isActive != true) {
                 playHistoryAt = now + PLAY_HISTORY_LOOK_MS
                 val today = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-                playHistory = scope.launch { guarded("play counts") { com.xlollx.songport.sync.PlayHistory.look(env, today) } }
+                playHistory = scope.launch(Texts.going()) { guarded("play counts") { com.xlollx.songport.sync.PlayHistory.look(env, today) } }
             }
         }
         guarded("long runs") { warnLongRuns(now) }
         // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check. In the
         // background: GitHub out of reach never holds the scheduled syncs.
-        if (updateCheck?.isActive != true) updateCheck = scope.launch { guarded("updates") { Updates.checkIfDue(now) { env.log("updates", it) } } }
+        if (updateCheck?.isActive != true) updateCheck = scope.launch(Texts.going()) { guarded("updates") { Updates.checkIfDue(now) { env.log("updates", it) } } }
     }
 
     /**
@@ -540,7 +541,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             val moved = runMoved[id] ?: began
             if (now - began < LONG_RUN_MS || now - moved < STILL_MS || !warnedRuns.add(id)) continue
             val name = env.store.data.jobs.firstOrNull { it.id == id }?.name ?: id
-            val text = "Running for ${(now - began) / 3_600_000} hours, nothing new for ${(now - moved) / 60_000} minutes: it may be stuck, and other scheduled syncs wait behind it. Open it to stop it if so."
+            val text = tx("web_running_for_hours_nothing_new_for", (now - began) / 3_600_000, (now - moved) / 60_000)
             env.log("sync", "$name: $text")
             runCatching { com.xlollx.songport.notify.NotifyHistory.of(env).addOnce("notice", "⚠️ $name", text, com.xlollx.songport.notify.NotifTarget.Sync(id)) }
         }

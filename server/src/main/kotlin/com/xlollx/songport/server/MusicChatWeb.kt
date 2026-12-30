@@ -14,7 +14,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.TargetLocks
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -76,7 +75,7 @@ internal object ChatServer {
     fun playlist(web: Web, service: String, playlist: String): PlaylistRef {
         val all = RulesServer.lists(web, service)
         val p = all.firstOrNull { it.id == playlist } ?: all.filter { it.name.equals(playlist, ignoreCase = true) }.singleOrNull()
-            ?: throw IllegalArgumentException("${Providers.byId(service)?.label(web.env) ?: service} has no playlist \"$playlist\".")
+            ?: throw IllegalArgumentException(tx("web_has_no_playlist", Providers.byId(service)?.label(web.env) ?: service, playlist))
         return PlaylistRef(service, p.id, p.name)
     }
 
@@ -90,7 +89,7 @@ internal fun Web.apiChats(method: String, rest: List<String>, body: () -> JsonOb
     fun token(b: JsonObject): String = b.text("token")?.trim()?.takeIf { it.isNotEmpty() }
         ?: b.text("channel")?.let { c -> ChatServer.bots(env).firstOrNull { it.id == c || it.name.equals(c, ignoreCase = true) } ?: Notify.channel(env, c) }?.value("token")?.trim()?.takeIf { it.isNotEmpty() }
         ?: throw IllegalArgumentException("Give the bot's \"token\", or the \"channel\" (a Telegram notification channel) that has it.")
-    fun <T> tried(block: () -> T): T? = try { block() } catch (e: IllegalArgumentException) { error(400, e.message ?: "Wrong request."); null } catch (e: Exception) { error(502, e.message ?: "Error"); null }
+    fun <T> tried(block: () -> T): T? = try { block() } catch (e: IllegalArgumentException) { error(400, e.message ?: "Wrong request."); null } catch (e: Exception) { error(502, e.message ?: tx("web_error")); null }
     if (rest.size == 1) {
         when (method) {
             "GET" -> json(200, JsonArray(MusicChats.all(env).map { ChatServer.json(env, it) }))
@@ -137,7 +136,7 @@ internal fun Web.apiChats(method: String, rest: List<String>, body: () -> JsonOb
             runner.chats.tick()
             json(200, ChatServer.json(env, saved))
         }
-        method == "DELETE" -> runCatching { MusicChats.remove(env, c.channel) }.fold({ json(200, buildJsonObject { put("deleted", c.channel) }) }, { error(409, it.message ?: "Error") })
+        method == "DELETE" -> runCatching { MusicChats.remove(env, c.channel) }.fold({ json(200, buildJsonObject { put("deleted", c.channel) }) }, { error(409, it.message ?: tx("web_error")) })
         else -> error(405, "GET, PATCH or DELETE.")
     }
     return true
@@ -166,7 +165,7 @@ internal fun Web.chatPage(r: Web.Req, rest: List<String>) {
             }
             runner.chats.tick()
         }
-        if (service.isEmpty()) return redirect(r.ex, here + done.fold({ "" }, { "?err=${q(it.message ?: "Error")}" }))
+        if (service.isEmpty()) return redirect(r.ex, here + done.fold({ "" }, { "?err=${q(it.message ?: tx("web_error"))}" }))
     }
     send(r.ex, 200, page(MusicChats.name(env, c), chatBody(r, c, home, here, service)))
 }
@@ -212,7 +211,7 @@ private fun Web.chatBody(r: Web.Req, c: MusicChat, home: String, here: String, s
         """<li>${h(d.playlistName)} <span class="muted">· ${h(label(d.provider))}</span> <button class="link" name="do" value="diary:$i" formnovalidate aria-label="${h(env.text("delete") + ": " + d.playlistName)}">✕</button>${ChatDiary.error(env, c, d)?.let { """<br><span class="err">${h(it)}</span>""" }.orEmpty()}</li>"""
     } + "</ul>")
     // Two steps without a script: the service, then its playlists.
-    body.append("""<label for="service">${t("tools_make_add_playlist")}</label><select id="service" name="service">${ChatServer.services(this).joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">Next</button>""")
+    body.append("""<label for="service">${t("tools_make_add_playlist")}</label><select id="service" name="service">${ChatServer.services(this).joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">${th("diy_next")}</button>""")
     if (service.isNotEmpty()) runCatching { RulesServer.lists(this, service) }.fold({ l ->
         val left = l.filter { p -> c.diary.none { TargetLocks.key(it) == TargetLocks.key(PlaylistRef(service, p.id)) } }
         body.append("""<p><select name="playlist" data-find aria-label="${t("tools_make_add_playlist")}">${left.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select> <button name="do" value="add">${t("unmatched_add")}</button></p>""")
@@ -239,7 +238,7 @@ private fun Web.chatHome(r: Web.Req, home: String) {
             return runCatching {
                 val chat = runBlocking { MusicChats.find(env, typed) }.getOrThrow().firstOrNull { it.id == id && it.topic == topic } ?: throw IllegalArgumentException(env.text("notify_tg_find_none"))
                 runBlocking { MusicChats.use(env, typed, chat) }.first
-            }.fold({ c -> ChatServer.drop(env, r.form["draft"]); runner.chats.tick(); redirect(r.ex, "$home/${q(c.channel)}") }, { redirect(r.ex, "$home?err=${q(it.message ?: "Error")}") })
+            }.fold({ c -> ChatServer.drop(env, r.form["draft"]); runner.chats.tick(); redirect(r.ex, "$home/${q(c.channel)}") }, { redirect(r.ex, "$home?err=${q(it.message ?: tx("web_error"))}") })
         }
         draft = ChatServer.keep(env, typed)
         ChatServer.drop(env, r.form["draft"])

@@ -17,7 +17,6 @@ import com.xlollx.songport.providers.NewReleasesProvider
 import com.xlollx.songport.sync.PlaylistFiles
 import com.xlollx.songport.sync.TrackLinks
 import com.xlollx.songport.sync.UsageStats
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull

@@ -85,7 +85,7 @@ object LocalKey {
  */
 object LocalOwner {
     const val COOKIE = "trackhop_owner"
-    const val NEEDED = "For safety this needs Trackhop's own window: other people and programs on this computer reach these pages too. Open Trackhop from its icon (or the tray's Open Trackhop) and try again there."
+    val NEEDED get() = tx("web_for_safety_this_needs_trackhops_own")
     private const val CODE_MS = 120_000L
     private fun random() = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(24).also { SecureRandom().nextBytes(it) })
     @Volatile private var secret = random()

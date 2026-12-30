@@ -83,7 +83,7 @@ internal fun Web.serviceChooser(r: Web.Req) {
     val chipParam = chip?.let { """<input type="hidden" name="cat" value="${h(it.key)}">""" }.orEmpty()
     val placeholder = env.plural("chooser_search", families.size, families.size)
     body.append(
-        """<form method="get" action="/connectors/add" class="finder" role="search">$chipParam<input type="search" name="q" value="${h(query)}" placeholder="${h(placeholder)}" aria-label="${h(placeholder)}"> <button class="secondary">Find</button>${if (query.isNotEmpty()) """ <a href="/connectors/add${chip?.let { "?cat=" + q(it.key) }.orEmpty()}">${h(env.text("chooser_clear_search"))}</a>""" else ""}</form>""",
+        """<form method="get" action="/connectors/add" class="finder" role="search">$chipParam<input type="search" name="q" value="${h(query)}" placeholder="${h(placeholder)}" aria-label="${h(placeholder)}"> <button class="secondary">${th("sonic_find")}</button>${if (query.isNotEmpty()) """ <a href="/connectors/add${chip?.let { "?cat=" + q(it.key) }.orEmpty()}">${h(env.text("chooser_clear_search"))}</a>""" else ""}</form>""",
     )
     if (query.isNotEmpty()) {
         // Typing: results from every category, each saying where it belongs.
@@ -148,7 +148,7 @@ private fun Web.row(f: ServiceCatalog.Family, searching: Boolean): String {
             m.route?.let { env.text(if (it == MusicProvider.Route.EASY) "route_easy" else "route_official") }
         }.joinToString(" · ").ifEmpty { if (!f.lead.canWrite) env.text("read_only") else "" }
     }
-    val unofficial = if (f.members.all { it is CookieConnector || it.unofficial }) """ <span class="badge">unofficial</span>""" else ""
+    val unofficial = if (f.members.all { it is CookieConnector || it.unofficial }) """ <span class="badge">${th("web_unofficial")}</span>""" else ""
     val tag = f.tag?.let { """ <span class="badge">${h(it)}</span>""" }.orEmpty()
     val name = h(f.name)
     val href = "/connectors/add?service=${q(f.lead.id)}"
@@ -163,8 +163,8 @@ private fun Web.routesPage(f: ServiceCatalog.Family): String {
     val notHere = { m: MusicProvider -> m.serviceId == SpotifyWebServerProvider.SERVICE && !SpotifyWebServerProvider.worksHere }
     f.members.sortedBy { if (it.route == MusicProvider.Route.EASY && !notHere(it)) 0 else 1 }.forEach { m ->
         val title = m.route?.let { env.text(if (it == MusicProvider.Route.EASY) "route_easy" else "route_official") } ?: m.displayName
-        val badges = (if (m is CookieConnector || m.unofficial) """ <span class="badge">unofficial</span>""" else "") +
-            (if (m.experimental) """ <span class="badge">experimental</span>""" else if (m.alpha) """ <span class="alpha">experimental</span>""" else if (m.beta) """ <span class="badge">preview</span>""" else "") +
+        val badges = (if (m is CookieConnector || m.unofficial) """ <span class="badge">${th("web_unofficial")}</span>""" else "") +
+            (if (m.experimental) """ <span class="badge">${th("alpha")}</span>""" else if (m.alpha) """ <span class="alpha">${th("alpha")}</span>""" else if (m.beta) """ <span class="badge">${th("web_lidarr_badge")}</span>""" else "") +
             (if (!m.canWrite) """ <span class="badge">${h(env.text("read_only"))}</span>""" else "")
         sb.append("""<div class="card"><div class="who">${Html.logo(m.serviceId, m.brandColor, m.displayName, 40)}<div><b>${h(title)}</b>$badges""")
         m.routeNoteName?.let { sb.append("""<br><span class="muted">${h(env.text(it))}</span>""") }
@@ -177,8 +177,8 @@ private fun Web.routesPage(f: ServiceCatalog.Family): String {
             sb.append("""<p><span class="ok">${h(env.text("connected"))}</span> · <a href="/connectors/${q(added.id)}">${h(added.label(env))}</a></p>""")
         } else {
             sb.append("""<form method="post" action="/connectors/add"><input type="hidden" name="service" value="${h(value)}">""")
-            sb.append("""<label>${h(env.text("connector_name_label"))} (optional)</label><input type="text" name="name" maxlength="80" autocomplete="off" placeholder="${h(m.displayName)}">""")
-            sb.append("""<p><button>Add</button></p></form>""")
+            sb.append("""<label>${h(env.text("connector_name_label"))} ${th("web_optional")}</label><input type="text" name="name" maxlength="80" autocomplete="off" placeholder="${h(m.displayName)}">""")
+            sb.append("""<p><button>${th("radio_add")}</button></p></form>""")
         }
         sb.append("</div>")
     }

@@ -873,8 +873,8 @@ internal class CliCommands(
     }
 
     private fun review(p: List<String>, o: Cli.Opts): Int {
-        need(p, 1, "review <sync> [ignore|keep|discard|pick|replace|restore ...]")
-        val actions = setOf("ignore", "keep", "discard", "pick", "replace", "restore")
+        need(p, 1, "review <sync> [ignore|keep|two|discard|pick|replace|restore ...]")
+        val actions = setOf("ignore", "keep", "two", "discard", "pick", "replace", "restore")
         val at = p.indexOfFirst { it in actions }.takeIf { it > 0 } ?: p.size
         val target = sync(p.take(at).joinToString(" "))
         val run = reviewRun(target.s("id"), o)
@@ -909,7 +909,7 @@ internal class CliCommands(
             put("action", action)
             when (action) {
                 "ignore" -> put("tracks", ids(notFound, args) { it.s("id") })
-                "keep", "discard" -> put("tracks", ids(toCheck, args) { it["source"]!!.jsonObject.s("id") })
+                "keep", "two", "discard" -> put("tracks", ids(toCheck, args) { it["source"]!!.jsonObject.s("id") })
                 "pick", "replace" -> {
                     if (args.size < 2) throw Cli.Failure(2, "usage: trackhop review <sync> $action <n> <track>")
                     put("tracks", ids(if (action == "pick") notFound else toCheck, args.take(1)) { if (action == "pick") it.s("id") else it["source"]!!.jsonObject.s("id") })

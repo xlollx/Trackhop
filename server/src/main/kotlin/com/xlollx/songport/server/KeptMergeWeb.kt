@@ -9,7 +9,6 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.ChangingPlaylists
 import com.xlollx.songport.sync.KeptMerge
 import com.xlollx.songport.sync.Timing
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -42,8 +41,8 @@ internal fun Web.keepPost(r: Web.Req, p: MusicProvider, playlist: Playlist, back
         KeptMerge.make(env, p, mergeName(r.form["name"], playlist), lists, r.form["songs"] == "all" || !p.canRemoveTracks) { withTiming(it, r) }
     }.fold({ job ->
         runner.start(job)
-        redirect(r.ex, "/syncs/${q(job.id)}?ok=${q(KeptMerge.said(env, job, Timing.describe(job)))}")
-    }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
+        redirect(r.ex, "/syncs/${q(job.id)}?ok=${q(KeptMerge.said(env, job, timingSaid(job)))}")
+    }, { redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") })
 }
 
 private fun mergeName(typed: String?, first: Playlist) = typed?.trim()?.takeIf { it.isNotEmpty() } ?: PlaylistMake.defaultName("merge", first.name, PlaylistMake.Options())

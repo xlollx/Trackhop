@@ -167,6 +167,12 @@ abstract class Writer : AutoCloseable, Appendable {
     override fun append(value: CharSequence?): Writer { write(value.toString()); return this }
     override fun append(value: CharSequence?, startIndex: Int, endIndex: Int): Writer { write(value.toString().substring(startIndex, endIndex)); return this }
 }
+class PrintWriter(private val out: Writer) : Writer() {
+    override fun write(s: String) = out.write(s)
+    override fun flush() = out.flush()
+    override fun close() = out.close()
+    fun println(s: Any?) = write("$s\n")
+}
 class StringWriter : Writer() { private val b = StringBuilder(); override fun write(s: String) { b.append(s) }; override fun toString() = b.toString() }
 class PrintStream(private val out: OutputStream, private val flushes: Boolean = false, charset: Any? = null) : OutputStream() {
     override fun write(b: Int) = out.write(b)
@@ -346,6 +352,7 @@ class File(path: String) : Comparable<File> {
     fun bufferedReader(charset: Charset = Charsets.UTF_8): BufferedReader = inputStream().bufferedReader(charset)
     fun bufferedWriter(charset: Charset = Charsets.UTF_8): Writer = outputStream().bufferedWriter(charset)
     inline fun <T> useLines(charset: Charset = Charsets.UTF_8, block: (Sequence<String>) -> T): T = bufferedReader(charset).useLines(block)
+    fun printWriter(charset: Charset = Charsets.UTF_8): PrintWriter = PrintWriter(bufferedWriter(charset))
     fun forEachLine(charset: Charset = Charsets.UTF_8, each: (String) -> Unit) = useLines(charset) { it.forEach(each) }
     fun toPath(): java.nio.file.Path = java.nio.file.Path(this)
     fun inputStream(): InputStream = FileInputStream(this)

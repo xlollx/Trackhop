@@ -21,7 +21,7 @@ interface CookieConnector : MusicProvider {
     /** Its session can be copied from another browser; false where it lives in the browser here and nowhere else. */
     val pastes: Boolean get() = true
     /** The form's label for what is pasted. */
-    val pasteLabel: String get() = "Cookies of $cookieSite"
+    val pasteLabel: String get() = tx("web_cookies_of", cookieSite)
     /** How to copy it, as HTML, when it is not the site's cookies; null for the cookies' own steps. */
     val pasteHelp: String? get() = null
 

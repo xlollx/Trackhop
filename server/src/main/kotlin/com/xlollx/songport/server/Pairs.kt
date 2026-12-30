@@ -4,7 +4,6 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
-import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
 /**
@@ -28,8 +27,8 @@ internal fun Web.twinOriginal(job: SyncJob): SyncJob? {
  * is the user's; without it only what the sync itself says is looked at (for the form).
  */
 internal fun Web.twoWayProblem(job: SyncJob, listed: Boolean = true): String? {
-    val unavailable = "Two-way needs an existing destination playlist and a source Trackhop can write to."
-    val notOwned = "Two-way is not for a public link or someone else's playlist as the source: it can be read, not written."
+    val unavailable = tx("web_two_way_needs_an_existing")
+    val notOwned = tx("web_two_way_is_not_for_a")
     if (job.radio != null || job.shazam) return unavailable
     val src = Providers.byId(job.source.provider) ?: return unavailable
     val dst = Providers.byId(job.target.provider) ?: return unavailable
@@ -53,7 +52,7 @@ internal fun Web.pairing(job: SyncJob, twoWay: Boolean?, removals: Boolean?): Sy
     val partner = job.linkedJobId?.let { env.store.job(it) }
     val wanted = twoWay ?: (partner != null)
     if (!wanted) {
-        twinOriginal(job)?.let { throw IllegalArgumentException("This is the ↔ half of \"${it.name}\": turn two-way off on that sync (${it.id}).") }
+        twinOriginal(job)?.let { throw IllegalArgumentException(tx("web_this_is_the_half_of_turn", it.name, it.id)) }
         if (removals == true) throw IllegalArgumentException("\"twoWayRemovals\" is for a two-way pair: this sync has no other half (give \"twoWay\": true to make one).")
         return job.copy(linkedJobId = null, twoWayRemovals = false)
     }

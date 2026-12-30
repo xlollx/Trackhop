@@ -81,11 +81,14 @@ object FakeWorld {
     /** Songs 5 and 6 of the road trip are not on Deezer: a sync to Deezer finds 6 of 8. */
     val DEEZER_MISSING = setOf(Demo.SONGS[5].title, Demo.SONGS[6].title)
 
+    /** Songs a service has beside the ones all of them share, by provider id: found by title and, on the personal server, by artist. */
+    val extra = ConcurrentHashMap<String, List<Track>>()
+
     /** What a personal server counted ([FakeProvider.topPlays]). */
     @Volatile var plays: List<com.xlollx.songport.sync.Listening.Play> = emptyList()
 
     fun reset() {
-        plays = emptyList()
+        plays = emptyList(); extra.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
         hold?.complete(Unit); hold = null; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
         playlists["spotify"] = mutableListOf(
@@ -246,7 +249,7 @@ class FakeProvider(
 
     private fun catalogue(): List<Track> {
         val gone = FakeWorld.missing[serviceId].orEmpty()
-        return Demo.SONGS.indices.map { FakeWorld.song(id, it) }.filter { it.title !in gone }
+        return Demo.SONGS.indices.map { FakeWorld.song(id, it) }.filter { it.title !in gone } + FakeWorld.extra[serviceId].orEmpty()
     }
 
     override suspend fun track(ctx: Env, trackId: String): Track? = catalogue().firstOrNull { it.id == trackId }
@@ -259,6 +262,11 @@ class FakeProvider(
         val wanted = Matcher.normalizeTitle(track.title)
         return catalogue().filter { Matcher.normalizeTitle(it.title) == wanted }
     }
+
+    override val searchesTitleOnly: Boolean get() = serviceId == "jellyfin"
+    override val scoresAllOfArtist: Boolean get() = serviceId == "jellyfin"
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> =
+        if (serviceId == "jellyfin") FakeWorld.extra[serviceId].orEmpty().filter { Matcher.isBy(names, it) } else emptyList()
 
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         val p = FakeWorld.FakePlaylist("new-" + System.nanoTime(), name, mutableListOf())

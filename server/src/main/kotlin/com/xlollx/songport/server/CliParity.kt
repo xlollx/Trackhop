@@ -35,7 +35,7 @@ internal class CliParity(private val c: CliCommands) {
                 listOf("fine", "mine")),
             Cli.Cmd("tofix", "Runs and review", listOf(
                 "tofix [--by sync|service]",
-                "tofix use|ignore|later <n>...|all [--list CODE]",
+                "tofix use|ignore|later|two <n>...|all [--list CODE]",
                 "tofix pick <n> <track> [--list CODE]",
                 "tofix back <n>...|all [--list CODE]",
             ), "the songs your syncs could not find or matched loosely, all in one list, and what to do with them",
@@ -373,10 +373,10 @@ internal class CliParity(private val c: CliCommands) {
             return 0
         }
         val body = when (action) {
-            "use", "ignore", "later" -> { if (p.size < 2) throw Cli.Failure(2, "usage: trackhop tofix $action <n>...|all"); buildJsonObject { put("action", action); put("keys", keys(rows, p.drop(1))) } }
+            "use", "ignore", "later", "two" -> { if (p.size < 2) throw Cli.Failure(2, "usage: trackhop tofix $action <n>...|all"); buildJsonObject { put("action", action); put("keys", keys(rows, p.drop(1))) } }
             "back" -> { if (p.size < 2) throw Cli.Failure(2, "usage: trackhop tofix back <n>...|all"); buildJsonObject { put("action", "back"); put("keys", keys(later, p.drop(1))) } }
             "pick" -> { if (p.size < 3) throw Cli.Failure(2, "usage: trackhop tofix pick <n> <track>"); buildJsonObject { put("action", "pick"); put("keys", keys(rows, listOf(p[1]))); put("choice", p.drop(2).joinToString(" ")) } }
-            else -> throw Cli.Failure(2, "usage: trackhop tofix [use|ignore|later|pick|back]")
+            else -> throw Cli.Failure(2, "usage: trackhop tofix [use|ignore|later|two|pick|back]")
         }
         val done = api.post("tofix", body).jsonObject
         if (c.asJson) return print(done).let { 0 }

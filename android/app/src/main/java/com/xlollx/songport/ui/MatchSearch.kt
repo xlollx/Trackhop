@@ -49,12 +49,17 @@ import com.xlollx.songport.ai.AiClient
 import com.xlollx.songport.model.TargetSearch
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.sync.Durations
+import com.xlollx.songport.sync.MatchExplain
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Riga compatta "titolo · artista · album · durata" di un brano. */
 @Composable
-fun TrackLine(t: Track, modifier: Modifier = Modifier, emphasis: Boolean = false, tag: String? = null) {
+fun TrackLine(
+    t: Track, modifier: Modifier = Modifier, emphasis: Boolean = false, tag: String? = null,
+    /** A line under the song: why it is not, or may not be, the one looked for. */
+    note: String? = null,
+) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t.title, style = if (emphasis) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
@@ -71,7 +76,35 @@ fun TrackLine(t: Track, modifier: Modifier = Modifier, emphasis: Boolean = false
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (note != null) Text(note, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
     }
+}
+
+/** The reasons of a result or a match, in the user's language, one after the other; null when there is none. */
+@Composable
+fun reasonsText(notes: List<MatchExplain.Note>): String? = notes.map { reasonText(it) }.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
+@Composable
+private fun reasonText(note: MatchExplain.Note): String {
+    val (_, words) = MatchExplain.text(note)
+    val named = words.isNotEmpty()
+    val text = when (note.reason) {
+        MatchExplain.Reason.SAME_ISRC -> R.string.why_reason_same_isrc
+        MatchExplain.Reason.SAME_RECORDING -> R.string.why_reason_same_recording
+        MatchExplain.Reason.OTHER_TITLE -> R.string.why_reason_other_title
+        MatchExplain.Reason.OTHER_ARTIST -> if (named) R.string.why_reason_artist_named else R.string.why_reason_other_artist
+        MatchExplain.Reason.LENGTH -> R.string.why_reason_length
+        MatchExplain.Reason.VERSION -> if (named) R.string.why_reason_version_named else R.string.why_reason_version
+        MatchExplain.Reason.ALBUM -> R.string.why_reason_album
+        MatchExplain.Reason.PLAIN_SONG -> R.string.why_reason_plain_song
+        MatchExplain.Reason.OTHER_PIECE -> R.string.why_reason_other_piece
+        MatchExplain.Reason.MORE_WORDS -> R.string.why_reason_more_words
+        MatchExplain.Reason.ONE_WORD -> R.string.why_reason_one_word
+        MatchExplain.Reason.HELD -> if (named) R.string.why_reason_held_for else R.string.why_reason_held
+        MatchExplain.Reason.LENGTH_FORGIVEN -> R.string.why_reason_length_forgiven
+        MatchExplain.Reason.ARTIST_FORGIVEN -> R.string.why_reason_artist_forgiven
+    }
+    return stringResource(text, *words.toTypedArray())
 }
 
 /**
@@ -204,7 +237,7 @@ fun MatchSearch(
                     h.kind == TargetSearch.Kind.ALBUM -> stringResource(R.string.search_tag_album)
                     h.kind == TargetSearch.Kind.VIDEO -> stringResource(R.string.search_tag_video)
                     else -> null
-                })
+                }, note = h.why?.let { reasonsText(it.label) })
                 val act = {
                     busy = true
                     scope.launch {
@@ -228,13 +261,20 @@ fun MatchSearch(
             Text(stringResource(R.string.unmatched_no_results), style = MaterialTheme.typography.bodySmall)
             return@let
         }
-        // The few likeliest first, whatever they came from: most fixes are one look and one tap.
+        // The few likeliest first, whatever they came from: most fixes are one look and one tap. From the
+        // first one that is another version, another artist's or another song's already, they are only the closest.
         val top = result.hits.take(TOP_HITS)
+        val likely = top.takeWhile { it.why?.likely != false }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.search_top), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(if (likely.isEmpty()) R.string.search_closest else R.string.search_top), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             HelpButton(Helps.results, Helps.askAi, label = stringResource(R.string.help_results_title))
         }
-        top.forEachIndexed { i, h -> pick(h, i == 0 && (h.score >= PRIMARY_SCORE || h.track.id == aiPick)) }
+        likely.forEachIndexed { i, h -> pick(h, i == 0 && (h.score >= PRIMARY_SCORE || h.track.id == aiPick)) }
+        if (likely.isNotEmpty() && likely.size < top.size) {
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.search_closest), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        top.drop(likely.size).forEach { pick(it, false) }
         val rest = result.hits.drop(TOP_HITS)
         // Everything else folded by origin: the album (or the news that it is missing), the other
         // songs, the videos. Open only what you need.

@@ -45,7 +45,7 @@ services:
       SONGPORT_URL: http://127.0.0.1:8080
       SONGPORT_PASSWORD: choose-one
       TZ: Europe/Rome
-      # SONGPORT_LOCALE: it
+      # SONGPORT_LOCALE: it        # since 2.6 not needed: pages follow the browser
     # Docker keeps what Trackhop writes to its output too: without a limit that file grows for months.
     logging:
       options:
@@ -356,7 +356,7 @@ for an empty one.
 | `SONGPORT_USER` | none | The user name that goes with `SONGPORT_PASSWORD`: set, only this name signs in (otherwise any will do). With `SONGPORT_MULTIUSER`, the admin's name instead of `admin`. |
 | `SONGPORT_MULTIUSER` | off | `true`: [several people](#several-people-on-one-server), each with their own services and syncs, signing in with a user name and a password. Needs `SONGPORT_PASSWORD`. |
 | `SONGPORT_OAUTH` | on | `false`: AI assistants in the cloud cannot [sign in with OAuth](#api) here, whatever each person's own switch on **Tools › API** says. The API token keeps working. |
-| `SONGPORT_LOCALE` | English | Language of the texts that come from the engine: `it`, `de`, `fr`, `es`, `pt-BR`, `pl`, `ru`, `tr`, `zh`, `ja`, `ko`. |
+| `SONGPORT_LOCALE` | the browser's language | Language of the pages and of the notifications: `en`, `it`, `de`, `fr`, `es`, `pt-BR`, `pl`, `ru`, `tr`, `zh`, `ja`, `ko`. Without it each browser sees the pages in its own language, or in English when Trackhop does not have it, and notifications are in English. The choice in *Settings › Language* comes first. Up to 2.5 the pages were in English and this was only for the texts of the engine. The API, the command line and the log stay in English. |
 | `TZ` | `UTC` | Your time zone, such as `Europe/Rome`: the times of the scheduled syncs and of the log are in it. The schedules page shows the server's time. |
 | `SONGPORT_PORT` | `8080` | Port inside the container. |
 | `SONGPORT_DATA` | `/data` | Where everything is kept (the volume). |

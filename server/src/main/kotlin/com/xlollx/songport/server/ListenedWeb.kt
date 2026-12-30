@@ -9,7 +9,6 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.DeezerCatalog
 import com.xlollx.songport.sync.PlaylistFiles
 import com.xlollx.songport.sync.Scrobbles
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -32,38 +31,38 @@ internal object Listened {
     suspend fun songs(env: ServerEnv, album: String?, albumTitle: String?, albumArtist: String?, service: String?, playlist: String?, text: String?): List<Track> = Scrobbles.songs(when {
         !album.isNullOrBlank() -> DeezerCatalog.albumTracks(DeezerCatalog.Album(album, albumTitle.orEmpty(), albumArtist.orEmpty()))
         !service.isNullOrBlank() -> {
-            val p = (Providers.connectors() + LocalFilesProvider).firstOrNull { it.id == service && (!it.requiresAuth || it.isConnected(env)) } ?: throw IllegalArgumentException("Pick a connected service.")
+            val p = (Providers.connectors() + LocalFilesProvider).firstOrNull { it.id == service && (!it.requiresAuth || it.isConnected(env)) } ?: throw IllegalArgumentException(tx("web_pick_a_connected_service"))
             val all = p.libraryEntries(env, false) + p.playlists(env)
-            val pl = all.firstOrNull { it.id == playlist } ?: all.filter { it.name.equals(playlist.orEmpty(), ignoreCase = true) }.singleOrNull() ?: throw IllegalArgumentException("${p.label(env)} has no playlist \"${playlist.orEmpty()}\".")
+            val pl = all.firstOrNull { it.id == playlist } ?: all.filter { it.name.equals(playlist.orEmpty(), ignoreCase = true) }.singleOrNull() ?: throw IllegalArgumentException(tx("web_has_no_playlist", p.label(env), playlist.orEmpty()))
             p.tracks(env, pl.id)
         }
         !text.isNullOrBlank() -> PlaylistFiles.parse("pasted.txt", text)
-        else -> throw IllegalArgumentException("Say what was listened to: an album, a playlist or a list.")
+        else -> throw IllegalArgumentException(tx("web_say_what_was_listened_to_an"))
     })
 
     fun send(env: ServerEnv, songs: List<Track>, at: Long, finished: Boolean, toLastFm: Boolean, toListenBrainz: Boolean): Scrobbles.Sent {
-        if (songs.isEmpty()) throw IllegalArgumentException("No songs to mark.")
-        val lf = if (toLastFm) lastFm(env) ?: throw IllegalArgumentException("Last.fm is not connected.") else null
-        val lb = if (toListenBrainz) listenBrainz(env) ?: throw IllegalArgumentException("ListenBrainz is not connected.") else null
-        if (lf == null && lb == null) throw IllegalArgumentException("Pick Last.fm, ListenBrainz or both.")
+        if (songs.isEmpty()) throw IllegalArgumentException(tx("web_no_songs_to_mark"))
+        val lf = if (toLastFm) lastFm(env) ?: throw IllegalArgumentException(tx("web_last_fm_is_not_connected")) else null
+        val lb = if (toListenBrainz) listenBrainz(env) ?: throw IllegalArgumentException(tx("web_listenbrainz_is_not_connected")) else null
+        if (lf == null && lb == null) throw IllegalArgumentException(tx("web_pick_last_fm_listenbrainz_or_both"))
         return runBlocking { Scrobbles.send(env, Scrobbles.lay(songs, at, finished), lf, lb) }
     }
 
     fun summary(s: Scrobbles.Sent): String = listOfNotNull(
-        s.lastFm?.let { "Last.fm took $it" }, s.listenBrainz?.let { "ListenBrainz took $it" },
-        s.tooOldForLastFm.takeIf { it > 0 }?.let { "$it too old for Last.fm (over ${Scrobbles.LASTFM_DAYS} days)" },
+        s.lastFm?.let { tx("web_last_fm_took", it) }, s.listenBrainz?.let { tx("web_listenbrainz_took", it) },
+        s.tooOldForLastFm.takeIf { it > 0 }?.let { tx("web_too_old_for_last_fm_over", it, Scrobbles.LASTFM_DAYS) },
     ).joinToString("; ") + "."
 
     /** "2026-11-24T21:00" (the form's) or epoch ms; now when blank. */
     fun time(text: String?): Long = when {
         text.isNullOrBlank() -> System.currentTimeMillis()
         text.all { it.isDigit() } -> text.toLong()
-        else -> runCatching { LocalDateTime.parse(text.trim().replace(' ', 'T')).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() }.getOrElse { throw IllegalArgumentException("A time as 2026-11-24T21:00.") }
+        else -> runCatching { LocalDateTime.parse(text.trim().replace(' ', 'T')).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() }.getOrElse { throw IllegalArgumentException(tx("web_a_time_as_2026_11_24t21")) }
     }
 }
 
 internal fun Web.listenedPage(r: Web.Req) {
-    val title = "Mark as listened"
+    val title = tx("listened_title")
     val params = if (r.method == "POST") r.form else r.query
     val back = "/tools/listened"
     val lf = Listened.lastFm(env)
@@ -73,44 +72,44 @@ internal fun Web.listenedPage(r: Web.Req) {
             val songs = runBlocking { Listened.songs(env, params["album"], params["albumTitle"], params["albumArtist"], params["service"], params["playlist"], params["text"]) }
             Listened.send(env, songs, Listened.time(params["at"]), params["when"] != "start", params["lastfm"] == "on", params["listenbrainz"] == "on")
         }
-        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(Listened.summary(it))}" }, { "err=${q(it.message ?: "Error")}" }))
+        return redirect(r.ex, "$back?" + res.fold({ "ok=${q(Listened.summary(it))}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">An album, a playlist or a list you listened to away from your services (a record, the radio, a friend's speakers) sent to Last.fm and ListenBrainz as listens, one song after the other. Last.fm takes the last ${Scrobbles.LASTFM_DAYS} days only.</p>""")
+    body.append("""<p class="muted">${th("web_an_album_a_playlist_or_a_2", Scrobbles.LASTFM_DAYS)}</p>""")
     if (lf == null && lb == null) {
-        body.append("""<div class="card">Connect Last.fm or ListenBrainz first: <a href="/connectors">Services</a>.</div>""")
+        body.append("""<div class="card">${th("web_connect_last_fm_or_listenbrainz", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
     // A source chosen: its songs and the final form.
     val chosen = params["album"]?.isNotBlank() == true || (params["service"]?.isNotBlank() == true && params["playlist"]?.isNotBlank() == true) || (r.method == "POST" && params["text"]?.isNotBlank() == true)
     if (chosen) {
         val songs = runCatching { runBlocking { Listened.songs(env, params["album"], params["albumTitle"], params["albumArtist"], params["service"], params["playlist"], params["text"]) } }
-            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") }
         val keep = listOf("album", "albumTitle", "albumArtist", "service", "playlist", "text").mapNotNull { k -> params[k]?.takeIf { it.isNotBlank() }?.let { """<input type="hidden" name="$k" value="${h(it)}">""" } }.joinToString("")
         val now = LocalDateTime.now().withSecond(0).withNano(0).toString()
-        body.append("""<form method="post" action="$back" class="card">$keep<input type="hidden" name="action" value="send"><h3>${songs.size} ${if (songs.size == 1) "song" else "songs"}</h3><ol>${songs.take(200).joinToString("") { "<li>${h(it.artistLine)} – ${h(it.title)}</li>" }}</ol>
-<label for="at">Listened</label><input type="datetime-local" id="at" name="at" value="$now" style="max-width:16em"> <label class="check inline"><input type="radio" name="when" value="end" checked> ending then</label><label class="check inline"><input type="radio" name="when" value="start"> starting then</label>
-<label>To</label>${if (lf != null) """<label class="check inline"><input type="checkbox" name="lastfm" checked> Last.fm</label>""" else ""}${if (lb != null) """<label class="check inline"><input type="checkbox" name="listenbrainz" checked> ListenBrainz</label>""" else ""}
-<p><button>Mark ${songs.size} ${if (songs.size == 1) "song" else "songs"}</button> <a href="$back">Something else</a></p></form>""")
+        body.append("""<form method="post" action="$back" class="card">$keep<input type="hidden" name="action" value="send"><h3>${thp("tools_make_n_songs", songs.size, songs.size)}</h3><ol>${songs.take(200).joinToString("") { "<li>${h(it.artistLine)} – ${h(it.title)}</li>" }}</ol>
+<label for="at">${th("web_listened")}</label><input type="datetime-local" id="at" name="at" value="$now" style="max-width:16em"> <label class="check inline"><input type="radio" name="when" value="end" checked> ${th("web_ending_then")}</label><label class="check inline"><input type="radio" name="when" value="start"> ${th("web_starting_then")}</label>
+<label>${th("transfer_to")}</label>${if (lf != null) """<label class="check inline"><input type="checkbox" name="lastfm" checked> Last.fm</label>""" else ""}${if (lb != null) """<label class="check inline"><input type="checkbox" name="listenbrainz" checked> ListenBrainz</label>""" else ""}
+<p><button>${thp("web_mark_songs", songs.size, songs.size)}</button> <a href="$back">${th("web_something_else")}</a></p></form>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
     // An album: Deezer's catalogue.
     val query = r.query["q"].orEmpty()
     val albums = if (query.isNotBlank()) runCatching { runBlocking { DeezerCatalog.albums(query) } }.getOrDefault(emptyList()) else emptyList()
-    body.append("""<form method="get" action="$back" class="card"><h3>An album</h3><input type="search" name="q" value="${h(query)}" placeholder="Artist or album" aria-label="Find an album"> <p><button class="secondary">Find</button></p>""")
-    if (query.isNotBlank() && albums.isEmpty()) body.append("""<p class="muted">Nothing found.</p>""")
+    body.append("""<form method="get" action="$back" class="card"><h3>${th("web_an_album")}</h3><input type="search" name="q" value="${h(query)}" placeholder="${th("web_artist_or_album")}" aria-label="${th("web_find_an_album")}"> <p><button class="secondary">${th("sonic_find")}</button></p>""")
+    if (query.isNotBlank() && albums.isEmpty()) body.append("""<p class="muted">${th("web_nothing_found")}</p>""")
     albums.take(15).forEach { a -> body.append("""<p><a href="$back?album=${q(a.id)}&amp;albumTitle=${q(a.title)}&amp;albumArtist=${q(a.artist)}">${h(a.title)}</a> <span class="muted">· ${h(a.artist)}</span></p>""") }
     body.append("</form>")
     // A playlist.
     val sources = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
     val svc = sources.firstOrNull { it.id == r.query["service"] }
-    if (svc == null) body.append("""<form method="get" action="$back" class="card"><h3>A playlist</h3><select name="service" aria-label="Service">${sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select><p><button class="secondary">Next</button></p></form>""")
+    if (svc == null) body.append("""<form method="get" action="$back" class="card"><h3>${th("web_a_playlist")}</h3><select name="service" aria-label="${th("editor_provider")}">${sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select><p><button class="secondary">${th("diy_next")}</button></p></form>""")
     else {
         val lists = runCatching { runBlocking { svc.libraryEntries(env, false) + svc.playlists(env) } }.getOrDefault(emptyList())
-        body.append("""<form method="get" action="$back" class="card"><h3>A playlist on ${h(svc.label(env))}</h3><input type="hidden" name="service" value="${h(svc.id)}"><select name="playlist" data-find aria-label="Playlist">${lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select><p><button class="secondary">Next</button></p></form>""")
+        body.append("""<form method="get" action="$back" class="card"><h3>${th("web_a_playlist_on", h(svc.label(env)))}</h3><input type="hidden" name="service" value="${h(svc.id)}"><select name="playlist" data-find aria-label="${th("editor_playlist")}">${lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select><p><button class="secondary">${th("diy_next")}</button></p></form>""")
     }
     // A list.
-    body.append("""<form method="post" action="$back" class="card"><h3>A list</h3><textarea name="text" rows="4" placeholder="Artist - Title, one per line" aria-label="The songs"></textarea><p><button class="secondary">Next</button></p></form>""")
+    body.append("""<form method="post" action="$back" class="card"><h3>${th("web_a_list")}</h3><textarea name="text" rows="4" placeholder="${th("web_artist_title_one_per_line")}" aria-label="${th("web_the_songs")}"></textarea><p><button class="secondary">${th("diy_next")}</button></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }
 
@@ -121,7 +120,7 @@ internal fun Web.apiListens(method: String, rest: List<String>, body: () -> Json
     val sent = runCatching {
         val songs = runBlocking { Listened.songs(env, b.text("album"), b.text("albumTitle"), b.text("albumArtist"), b.text("service"), b.text("playlist"), b.text("text")) }
         Listened.send(env, songs, Listened.time(b.text("at")), b.flag("finished") ?: true, b.flag("lastfm") ?: (Listened.lastFm(env) != null), b.flag("listenbrainz") ?: (Listened.listenBrainz(env) != null))
-    }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: "Error") } }
+    }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
     json(200, buildJsonObject {
         put("lastfm", sent.lastFm?.let { JsonPrimitive(it) } ?: JsonNull); put("listenbrainz", sent.listenBrainz?.let { JsonPrimitive(it) } ?: JsonNull)
         put("tooOldForLastFm", sent.tooOldForLastFm); put("summary", Listened.summary(sent))

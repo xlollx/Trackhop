@@ -5515,4 +5515,22 @@
     <string name="connect_optional_token">在下一个界面填写你的 %1$s 用户名。用户令牌可选，用于写入你的播放列表和喜爱的曲目：它会加密保存在这部手机上。</string>
     <string name="connect_catalogue">无需账号和密码：Trackhop 使用你设置的密钥读取 %1$s 的公开曲库，不写入任何内容。</string>
     <string name="connect_key_stays">你可以随时点按“断开连接”停止。你设置的密钥会留在这部手机上，直到你将其移除。</string>
+    <string name="why_reason_version_named">不同版本：%1$s</string>
+    <string name="why_reason_plain_song">不是你的那个版本：%1$s</string>
+    <string name="why_reason_artist_named">不同艺人：%1$s</string>
+    <string name="why_reason_other_piece">只有一个标题含有的数字：%1$s</string>
+    <string name="why_reason_more_words">只有一个标题含有的词：%1$s</string>
+    <string name="why_reason_one_word">标题中有一个词不同：%1$s</string>
+    <string name="why_reason_held_for">已在此歌单中，对应：%1$s</string>
+    <string name="why_reason_held">已在此歌单中，对应另一首歌</string>
+    <string name="why_reason_length_forgiven">标题、艺人和专辑一致</string>
+    <string name="why_reason_artist_forgiven">标题、专辑和时长一致</string>
+    <string name="search_closest">最接近的结果</string>
+    <string name="match_view_lengths">这边 %1$s，那边 %2$s</string>
+    <string name="review_two_songs">这是两首不同的歌</string>
+    <string name="review_two_songs_body">分开后，每首歌会单独查找。完全一致的副本只保留来源中有的歌：“%1$s”或“%2$s”届时可能会从以下同步的歌单中移除：%3$s。</string>
+    <string name="review_maybe_title">可能是其他版本：%1$d</string>
+    <string name="review_maybe_body">这些歌很相似，可能是其他版本、其他曲目或其他艺人的歌。在你决定之前，它们保持不变。全部保留：每一对都视为同一首歌。</string>
+    <string name="review_keep_all">全部保留</string>
+    <string name="review_look_each">逐一查看</string>
 </resources>

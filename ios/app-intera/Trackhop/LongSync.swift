@@ -46,7 +46,7 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     /// Every two seconds while the app is on the screen.
     func tick(_ server: PhoneServer, shut: Bool) {
         let seen = read(server)
-        if dark, let end = seen.ended.last { over = end; tell(seen.failed ? "Not finished" : "Done", end) }
+        if dark, let end = seen.ended.last { over = end; tell(say(seen.failed ? "ios_unfinished" : "ios_ended"), end) }
         guard let count else {
             asked = false; asks = false; note = nil
             // Still black after the last song: the words say so, and iOS turns the screen off when it wants.
@@ -67,14 +67,14 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     /// Every two seconds in the half minute after the app left the screen.
     func tickAway(_ server: PhoneServer) {
         let seen = read(server)
-        if let end = seen.ended.last { tell(seen.failed ? "Not finished" : "Done", end) }
+        if let end = seen.ended.last { tell(say(seen.failed ? "ios_unfinished" : "ios_ended"), end) }
     }
 
     /// The half minute is over: the sync ends the song it is at and waits.
     func pause(_ server: PhoneServer) {
         _ = read(server)
         server.sleep()
-        tell("Sync paused", count.map { "iOS stopped Trackhop at \($0.done.formatted()) of \($0.total.formatted()) songs. Tap to go on." } ?? "iOS stopped Trackhop before the sync ended. Tap to go on.")
+        tell(say("ios_tell_paused"), count.map { say("ios_tell_at", said($0.done), said($0.total)) } ?? say("ios_tell_before"))
     }
 
     func left() {
@@ -132,14 +132,14 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
         let low = d.batteryState == .unplugged && d.batteryLevel >= 0 && d.batteryLevel < 0.2 || pretend.low
         if low && !tired && keeps {
             tired = true; lighten()
-            note = "Battery under 20% and not charging: Trackhop no longer keeps the screen on."
+            note = say("ios_battery")
             tell("Trackhop", note!)
         } else if tired && !low { tired = false; note = nil }
     }
 
     private func heat(_ server: PhoneServer) {
         let warm = ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue || pretend.warm
-        if warm && hot == nil { hot = Date(); server.sleep(); note = "Your iPhone is warm: pausing for a minute." }
+        if warm && hot == nil { hot = Date(); server.sleep(); note = say("ios_warm") }
         else if let since = hot, !warm, Date().timeIntervalSince(since) > 60 { hot = nil; note = nil; server.goOn() }
     }
 
@@ -151,10 +151,13 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     /// On the screen, and black: shown all the same, for who looks at the phone in the morning.
     func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) { done([.list, .banner, .sound]) }
 
+    /// The language of the pages, for the numbers and the times iOS writes.
+    static var spoken: Locale { Locale(identifier: PhoneServer.companion.language) }
     /// "2 hours", "1 hour and 40 minutes", "5 minutes": never finer than what the pace of a minute can say.
     static func about(_ seconds: Int) -> String {
         let f = DateComponentsFormatter()
         f.unitsStyle = .full
+        f.calendar = { var c = Calendar.current; c.locale = spoken; return c }()
         f.allowedUnits = seconds >= 3600 ? [.hour, .minute] : [.minute]
         // To five minutes past the hour, to the minute below it.
         let step = seconds >= 3600 ? 300 : 60
@@ -171,16 +174,16 @@ struct SyncStrip: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(c.done.formatted()) of \(c.total.formatted())").font(.callout.weight(.semibold)).monospacedDigit()
-                        if c.left > 0 { Text("about \(LongSync.about(c.left)) left").font(.footnote).foregroundColor(look.faint) }
+                        Text(say("ios_of", said(c.done), said(c.total))).font(.callout.weight(.semibold)).monospacedDigit()
+                        if c.left > 0 { Text(say("ios_left", LongSync.about(c.left))).font(.footnote).foregroundColor(look.faint) }
                     }
                     Spacer()
-                    Button { long.asks = true } label: { Label(!long.keeps ? "Stops when I leave" : long.tired ? "Screen may turn off" : "Screen stays on", systemImage: !long.keeps ? "pause.circle" : long.tired ? "moon" : "sun.max").font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75) }.buttonStyle(PageButton(soft: true))
+                    Button { long.asks = true } label: { Label(say(!long.keeps ? "ios_stops" : long.tired ? "ios_screen_may" : "ios_screen_on"), systemImage: !long.keeps ? "pause.circle" : long.tired ? "moon" : "sun.max").font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75) }.buttonStyle(PageButton(soft: true))
                 }
                 GeometryReader { g in
                     Capsule().fill(look.line).overlay(alignment: .leading) { Capsule().fill(look.accent).frame(width: g.size.width * CGFloat(c.done) / CGFloat(max(c.total, 1))) }
                 }.frame(height: 4).accessibilityHidden(true)
-                Text(long.note ?? (long.keeps ? "Leave Trackhop open. The screen will turn black soon: that is how it should be." : "Outside the app iOS gives half a minute. When you come back it goes on from where it was."))
+                Text(long.note ?? (say(long.keeps ? "ios_leave_open" : "ios_outside")))
                     .font(.footnote).foregroundColor(look.faint)
             }
             .foregroundColor(look.ink)
@@ -203,18 +206,18 @@ struct LongQuestion: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let c = long.count {
-                if c.left > 0 { Text("This will take about \(LongSync.about(c.left))").font(.title2.weight(.semibold)).padding(.horizontal, 16) }
-                Text("\((c.total - c.done).formatted()) songs to go on \(c.service), one every \(c.pace.formatted(.number.precision(.fractionLength(0...1)))) seconds or so.")
+                if c.left > 0 { Text(say("ios_takes", LongSync.about(c.left))).font(.title2.weight(.semibold)).padding(.horizontal, 16) }
+                Text(say("ios_pace", said(c.total - c.done), c.service, c.pace.formatted(.number.precision(.fractionLength(0...1)).locale(LongSync.spoken))))
                     .font(.subheadline).foregroundColor(look.faint).padding(.horizontal, 16).padding(.vertical, 8)
             }
-            option("Keep the screen on", "The sure way. Leave Trackhop open: the screen turns black and uses little. Best on the charger.", "sun.max") { choose(true, remember) }
-            option("I'll stop when I leave", "Outside the app iOS gives half a minute. When you come back you go on from where you were.", "pause.fill") { choose(false, remember) }
-            Toggle("Do this for every long sync", isOn: $remember).font(.callout).tint(look.on).padding(.horizontal, 16).padding(.vertical, 12)
-            Text("Either way, nothing is ever added twice.").font(.footnote).foregroundColor(look.faint).padding(.horizontal, 16)
+            option(say("ios_long_keep"), say("ios_keep_about"), "sun.max") { choose(true, remember) }
+            option(say("ios_stop"), say("ios_stop_about"), "pause.fill") { choose(false, remember) }
+            Toggle(say("ios_every"), isOn: $remember).font(.callout).tint(look.on).padding(.horizontal, 16).padding(.vertical, 12)
+            Text(say("ios_twice")).font(.footnote).foregroundColor(look.faint).padding(.horizontal, 16)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func option(_ title: LocalizedStringKey, _ text: LocalizedStringKey, _ picture: String, _ act: @escaping () -> Void) -> some View {
+    private func option(_ title: String, _ text: String, _ picture: String, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
             HStack(spacing: 16) {
                 Image(systemName: picture).font(.system(size: 18)).foregroundColor(look.onDisc).frame(width: 40, height: 40).background(Circle().fill(look.disc)).accessibilityHidden(true)
@@ -237,8 +240,8 @@ struct Dark: View {
             Color.black
             Group {
                 if let over = long.over { Text(over) }
-                else if let c = long.count { Text("Syncing · \(c.done.formatted()) of \(c.total.formatted()) · Tap to see") }
-                else { Text("Done · Tap to see") }
+                else if let c = long.count { Text(say("ios_black", said(c.done), said(c.total))) }
+                else { Text(say("ios_black_done")) }
             }
             .font(.footnote).foregroundColor(Color(white: 0.45)).multilineTextAlignment(.center).padding(24)
             .offset(long.place)

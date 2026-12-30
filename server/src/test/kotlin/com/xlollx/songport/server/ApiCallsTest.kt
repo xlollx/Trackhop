@@ -982,6 +982,21 @@ class ApiCallsTest {
         assertEquals(404, call("GET", "syncs/w/why?track=nope").code)
     }
 
+    /** Each match to check says why, in English, beside what the call answered before. */
+    @Test fun aMatchToCheckSaysWhyThroughTheApi() {
+        env.store.upsertJob(SyncJob("mc", "Check", PlaylistRef("csv", "In", "In"), PlaylistRef("csv", "Out", "Out")))
+        env.store.addReport(com.xlollx.songport.model.SyncReport(
+            id = "mc-r", jobId = "mc", jobName = "Check", startedEpoch = 1, durationMs = 1,
+            reviewTracks = listOf(com.xlollx.songport.model.MatchReview(
+                com.xlollx.songport.model.Track(id = "a", title = "Low Tide (Live at Kelso Hall)", artists = listOf("Marlow & Finch")),
+                com.xlollx.songport.model.Track(id = "b", title = "Low Tide", artists = listOf("Marlow & Finch")), 0.8,
+            )),
+        ))
+        val row = call("GET", "runs/mc-r/review").obj["toCheck"]!!.jsonArray.single().jsonObject
+        assertEquals("the plain song, not: Live at Kelso Hall", row["why"]!!.jsonPrimitive.content)
+        assertEquals("0.8", row["score"]!!.jsonPrimitive.content)
+    }
+
     /** 2.2: a personal server's second address, set and taken away through the API; only on such a server. */
     @Test fun aSecondAddressThroughTheApi() {
         try {

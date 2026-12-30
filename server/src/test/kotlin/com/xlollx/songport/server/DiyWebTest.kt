@@ -654,11 +654,9 @@ class DiyWebTest {
         assertEquals("Can't find your service? Add it yourself", Strings.load(null).text("diy_cant_find"))
         assertTrue(Strings.load("it").text("diy_cant_find").let { it != "diy_cant_find" && "Can't" !in it })
         assertFalse("only these of that build", Strings.load(null).has("plugins24_note_badge"))
-        // The English kept here is the app's, word for word.
-        val app = Strings.load(null)
+        // The app's, and the few only a computer needs, from the server's own texts.
         val web = Web(env, Runner(env), Auth(env), null, "test")
-        val names = File("src/main/kotlin/com/xlollx/songport/server/DiyTexts.kt").readText().let { t -> Regex("\"(diy_(?!server_)\\w+)\" to \"").findAll(t).map { it.groupValues[1] }.toList() }
-        assertTrue(names.size > 60)
-        for (n in names) assertEquals(n, app.text(n), web.diyText(n))
+        assertEquals(Strings.english.text("diy_cant_find"), web.diyText("diy_cant_find"))
+        assertEquals("Upload a new file", web.diyText("diy_server_new_file"))
     }
 }

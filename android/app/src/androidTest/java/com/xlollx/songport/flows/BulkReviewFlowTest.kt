@@ -25,6 +25,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class BulkReviewFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
 
     /** Road Trip to Deezer's Workout: three loose matches that landed on Workout's songs, two not found. */
     private fun seed(): String {

@@ -39,6 +39,8 @@ class Font(val name: String, val style: Int, val size2D: Float) {
     constructor(name: String, style: Int, size: Int) : this(name, style, size.toFloat())
     val isBold: Boolean get() = style and BOLD != 0
     fun deriveFont(size: Float) = Font(name, style, size)
+    /** Every letter: what a font has not, iOS takes from another. */
+    fun canDisplayUpTo(s: String): Int = -1
     companion object { const val PLAIN = 0; const val BOLD = 1; const val ITALIC = 2; const val SANS_SERIF = "SansSerif"; const val SERIF = "Serif" }
 }
 class FontMetrics internal constructor(private val f: Font) {

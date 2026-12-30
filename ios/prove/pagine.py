@@ -14,7 +14,7 @@ fake = subprocess.Popen([sys.executable, HERE + "/tidal-finto.py", str(FAKE), OU
 NOT_IN_STORE = ["YouTube Music (web)", "Amazon Music", "SoundCloud", "Qobuz", "Anghami", "Gaana", "LiveOne", "Audiomack", "Tunefind", "NetEase", "QQ Music", "JioSaavn",
                 "TikTok", "Vivaticket", "TicketOne", "Yandex", "Bridge", "unofficial", "(web)", "cookies", "plugin", "Ko-fi", "github.com/sponsors"]
 
-NAMES = {n for d in ("app/src/main/res/values", "app/src/full/res/values", "yandex/src/texts/values") for f in os.listdir(HERE + "/../../android/" + d) if f.endswith(".xml") for n in re.findall(r'<(?:string|plurals)[^>]* name="([^"]+)"', open(HERE + "/../../android/" + d + "/" + f).read())}
+NAMES = {n for d in ("app/src/main/res/values", "app/src/full/res/values", "yandex/src/texts/values", "../server/src/main/resources/connector-texts/values", "../server/src/phone/connector-texts/values") for f in os.listdir(HERE + "/../../android/" + d) if f.endswith(".xml") for n in re.findall(r'<(?:string|plurals)[^>]* name="([^"]+)"', open(HERE + "/../../android/" + d + "/" + f).read())}
 
 
 class Window:
@@ -135,7 +135,7 @@ def asleep_with_a_question_open(p, w, tell):
         time.sleep(1); tell(p, "goon", "GOON"); fake("/pace?s=0.1"); said = []; t = time.time()
         while time.time() - t < 90 and " ENDED " + name not in (said[-1] if said else ""): time.sleep(1); said.append(tell(p, "look", "LOOK"))
         print("asleep %d s with a question open: %s" % (nap, said[-1]))
-        if not said[-1].endswith(name + ": 30 songs added"): wrong.append("the nap broke the sync for good: %s" % said[-1])
+        if not said[-1].endswith(name + ": songs added: 30"): wrong.append("the nap broke the sync for good: %s" % said[-1])
     fake("/pace?s=0.4")
 
 
@@ -146,10 +146,19 @@ def secrets_apart():
     p, w = start("whole", "en", 8647, folder); sign_in(w); p.terminate(); p.wait()
     held = [os.path.join(d, f) for d, _, fs in os.walk(folder) for f in fs if re.search(rb"token-\d", open(os.path.join(d, f), "rb").read())]
     if held or not os.path.exists(chain): wrong.append("a sign-in in the app's folder: %s" % held)
+    # A notification channel's secret: with the sign-ins, and moved there from a build that left it with the channel.
+    def lying(): return [f for d, _, fs in os.walk(folder) for f in fs if b"made-up-topic" in open(os.path.join(d, f), "rb").read()]
+    p, w = start("whole", "en", 8647, folder); w.ask("POST", "/settings/notifications", {"action": "save", "kind": "ntfy", "name": "My channel", "enabled": "on", "f_server": "https://ntfy.example", "f_topic": "made-up-topic"}); p.terminate(); p.wait()
+    kv = folder + "/kv/notify.json"; apart = not lying() and "made-up-topic" in open(chain).read(); had = json.load(open(kv)); chans = json.loads(had["channels"])
+    chans[0]["settings"]["topic"] = "made-up-topic"; had["channels"] = json.dumps(chans); json.dump(had, open(kv, "w"))
+    kept = {k: v for k, v in json.load(open(chain)).items() if "notify" not in k}; json.dump(kept, open(chain, "w"))
+    p, w = start("whole", "en", 8647, folder); there = b"My channel" in w.ask("GET", "/settings/notifications")[2]; p.terminate(); p.wait()
+    if not apart or not there or lying() or "made-up-topic" not in open(chain).read(): wrong.append("a channel's secret: apart %s, there %s, still in %s" % (apart, there, lying()))
+    else: print("a notification channel's secret: in the Keychain's place, moved there from an older build")
     # As a build before this one left them.
     old = {k: json.loads(v) for k, v in json.load(open(chain)).items()}; os.remove(chain); json.dump(old, open(folder + "/tokens.json", "w"))
     p, w = start("whole", "en", 8647, folder); moved = name(w) and not os.path.exists(folder + "/tokens.json") and json.load(open(chain)); p.terminate(); p.wait()
-    if not moved: wrong.append("the sign-ins of a build before were not moved")
+    if not moved: wrong.append("the sign-ins of a build before were not moved: %s %s %s" % (name(start("whole", "en", 8648, folder)[1]), os.listdir(folder), [l for l in open(OUT + "/whole-en.log") if "Keychain" in l or "tokens" in l][:4]))
     # Deleted and installed again: an empty folder, and the Keychain as it was.
     fresh = tempfile.mkdtemp(); os.rename(chain, fresh + ".keychain")
     p, w = start("whole", "en", 8647, fresh); w.ask("POST", "/connectors/add", {"service": "tidal"})
@@ -227,6 +236,8 @@ try:
         if asked not in said: wrong.append("not on any page: " + asked)
     p.terminate()
     p, w = start("whole", "it", 8643); w.ask("POST", "/connectors/add", {"service": "tidal"}); t = every_page(w, "whole-it")
+    for path, words in (("/", "Opzioni"), ("/settings", "Questo iPhone")):
+        if words not in plain(t.get(path, "")): wrong.append("the phone is Italian and %s has no %r" % (path, words))
     open(OUT + "/home-it.txt", "w").write(plain(t.get("/", ""))); p.terminate()
     p, w = start("store", "en", 8644); t = every_page(w, "store-en"); p.terminate()
     for name in NOT_IN_STORE:

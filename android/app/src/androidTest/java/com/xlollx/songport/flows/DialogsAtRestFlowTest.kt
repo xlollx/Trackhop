@@ -118,4 +118,12 @@ open class DialogsAtRestFlowTest : FlowTest() {
 @RunWith(AndroidJUnit4::class)
 class DialogsAtRestOnTheRulesClockFlowTest : DialogsAtRestFlowTest() {
     override val drawnAsInTheApp = false
+
+    /**
+     * Its clock goes on on the main thread, as the app does. By itself the rule goes on on whatever thread had the answer:
+     * the services read for the chooser were told in the middle of a drawing and never drawn (UI tests 51860232678).
+     * Only here: other pages do not come to rest for the rule this way.
+     */
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    override fun rule() = androidx.compose.ui.test.junit4.createEmptyComposeRule(kotlinx.coroutines.test.StandardTestDispatcher())
 }
