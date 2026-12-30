@@ -21,7 +21,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * Not here, on purpose: personal servers and files (their address is a home), services whose playlist
  * has no public address (Apple Music's library lists, Amazon Music) and those whose address holds the
- * account's name (SoundCloud, Audiomack, Yandex Music, JioSaavn).
+ * account's name (SoundCloud, Audiomack, JioSaavn).
  */
 object LinkTwins {
     data class Twin(val service: String, val id: String) {
