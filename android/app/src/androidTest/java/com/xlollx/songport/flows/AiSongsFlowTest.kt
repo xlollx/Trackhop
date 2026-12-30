@@ -1,10 +1,9 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -94,7 +93,7 @@ class AiSongsFlowTest : FlowTest() {
         assertFalse(exists("Paper Boats"))
         assertEquals("only read", 4, found.size)
         // Every ⋮ says which song it is of.
-        val named = SemanticsMatcher("its song's own menu") { n -> n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it == s(R.string.more_actions) + ", Glass River" } }
+        val named = hasContentDescription(s(R.string.more_actions) + ", Glass River")
         waitNode("the menu of the song", named)
     }
 
