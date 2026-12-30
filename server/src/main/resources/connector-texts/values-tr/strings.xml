@@ -2171,4 +2171,7 @@
     <string name="web_wanted_written">yazıldı: %1$s</string>
     <string name="web_wanted_lidarr_too">Lidarr\'a da</string>
     <string name="web_update_the_link">Bağlantıyı güncelle</string>
+    <string name="web_fwatch_minute">Her dakika bakılır.</string>
+    <string name="web_fwatch_own_folder">Sunucu paylaşılıyor: adı kullanıcı adınla aynı olan kendi klasörünü kullan, örneğin /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Flatpak ile kurulan Trackhop %1$s klasörünü görmüyor. Klasör varsa bu komutla Trackhop\'a salt okunur olarak aç, sonra Trackhop\'u yeniden başlat: %2$s</string>
 </resources>

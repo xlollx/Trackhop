@@ -5788,4 +5788,23 @@
     <string name="link_twins_make_by_link">Dejar que la abra en %1$s quien tenga el enlace</string>
     <string name="link_twins_opened_public">La playlist ya es pública en %1$s.</string>
     <string name="link_twins_opened_by_link">Quien tenga el enlace ya puede abrir la playlist en %1$s.</string>
+    <string name="fwatch_title">Carpeta vigilada</string>
+    <string name="fwatch_desc">Los archivos de playlist de esta carpeta se convierten en Playlists de archivo, y cuando un archivo cambia su playlist lo sigue sola. Un archivo que quitaría muchas canciones, o que parece otra playlist, no cambia nada y espera tu respuesta. La carpeta solo se lee, sin las carpetas que tiene dentro.</string>
+    <string name="fwatch_lost">No se puede leer la carpeta vigilada: no está o Trackhop perdió el acceso. Tus playlists quedan como están.</string>
+    <string name="fwatch_taken">%1$s: ya hay una playlist llamada “%2$s”. Elige si quieres actualizarla.</string>
+    <string name="fwatch_another">%1$s no tiene ninguna canción de “%2$s”, que queda como está hasta que decidas.</string>
+    <string name="fwatch_fewer">%1$s quitaría muchas canciones de “%2$s”, que queda como está hasta que decidas.</string>
+    <string name="fwatch_changed">%1$s ha cambiado, y “%2$s” también ha cambiado aquí: queda como está hasta que decidas.</string>
+    <string name="fwatch_none">%1$s: no se encontró ninguna playlist.</string>
+    <string name="fwatch_several">%1$s tiene varias playlists: impórtalo a mano para elegirlas.</string>
+    <string name="fwatch_big">%1$s es demasiado grande para seguirlo: impórtalo a mano.</string>
+    <string name="fwatch_gone">%1$s ya no está en la carpeta: “%2$s” queda como está y ya no se actualiza.</string>
+    <string name="fwatch_deleted">%1$s: eliminaste “%2$s”, así que este archivo ya no hace nada.</string>
+    <string name="fwatch_own">Trackhop escribe sus propios archivos en esta carpeta: elige otra.</string>
+    <string name="fwatch_following">Archivos seguidos: %1$d</string>
+    <string name="fwatch_waiting">Cambiados hace un momento, se leen en cuanto estén quietos: %1$d</string>
+    <string name="fwatch_more">Demasiados archivos en la carpeta, quedan fuera: %1$d</string>
+    <string name="fwatch_looked">Añadidas: %1$d · Actualizadas: %2$d · Por revisar: %3$d</string>
+    <string name="fwatch_phone">Se mira antes de cada sincronización programada y al abrir esta página.</string>
+    <string name="whats_new_26_more_watch">Se puede vigilar una carpeta de archivos de playlist: un archivo que cambia actualiza solo su playlist de archivo.</string>
 </resources>

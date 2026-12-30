@@ -2171,4 +2171,7 @@
     <string name="web_wanted_written">gravada: %1$s</string>
     <string name="web_wanted_lidarr_too">também para o Lidarr</string>
     <string name="web_update_the_link">Atualizar o link</string>
+    <string name="web_fwatch_minute">Verificada a cada minuto.</string>
+    <string name="web_fwatch_own_folder">O servidor é compartilhado: use uma pasta sua, com o mesmo nome do seu usuário, como /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">O Trackhop instalado com Flatpak não vê %1$s. Se a pasta existe, abra-a para o Trackhop, só para leitura, com este comando e inicie o Trackhop de novo: %2$s</string>
 </resources>

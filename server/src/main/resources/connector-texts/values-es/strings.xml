@@ -2171,4 +2171,7 @@
     <string name="web_wanted_written">escrita: %1$s</string>
     <string name="web_wanted_lidarr_too">también a Lidarr</string>
     <string name="web_update_the_link">Actualizar el enlace</string>
+    <string name="web_fwatch_minute">Se mira cada minuto.</string>
+    <string name="web_fwatch_own_folder">El servidor es compartido: usa una carpeta tuya, que se llame como tu nombre de usuario, por ejemplo /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop instalado con Flatpak no ve %1$s. Si la carpeta existe, ábresela a Trackhop, solo para leer, con este comando y vuelve a iniciar Trackhop: %2$s</string>
 </resources>
