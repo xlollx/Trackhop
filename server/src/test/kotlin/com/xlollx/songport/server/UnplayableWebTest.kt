@@ -8,6 +8,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.PlaylistNotices
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,6 +32,8 @@ class UnplayableWebTest {
     @get:Rule val tmp = TemporaryFolder()
     private lateinit var server: HttpServer
     private lateinit var base: String
+    private lateinit var env: ServerEnv
+    private val waitMs = unplayableWaitMs
     private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
     private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 
@@ -59,11 +62,16 @@ class UnplayableWebTest {
         /** How many more it takes before it asks for a pause; whether it lets any go; what an add waits for. */
         var room = Int.MAX_VALUE
         var removes = true
-        var gate: CountDownLatch? = null
+        @Volatile var gate: CountDownLatch? = null
+        /** How the playlist lists what was put in. */
+        var takenAs: (Track) -> Track = { it }
+        /** Whether songs can be moved: then the playlist is read again after a fix. */
+        override var canReorder = false
+        override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) { songs.clear(); songs += ordered }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
             gate?.await(20, TimeUnit.SECONDS)
             if (room < tracks.size) throw AddsLimited(tracks.map { it.id }.toSet(), "too many requests")
-            room -= tracks.size; songs += tracks
+            room -= tracks.size; songs += tracks.map(takenAs)
         }
         override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
             if (!removes) throw RemovalsLimited(tracks.map { it.id }.toSet(), "too many requests")
@@ -77,8 +85,9 @@ class UnplayableWebTest {
     @Before fun start() {
         // A connector as any other: the tool lists only the ones of Services.
         Providers.install(Providers.engineFactories() + Providers.Factory("mem") { mem })
-        val strings = Strings(mapOf("unplayable_confirm_title" to "Apply the changes?", "unplayable_confirm_body" to "%1\$d tracks get a playable version, %2\$d entries are removed.", "unplayable_to_do" to "Still to do: %1\$d. %2\$s"))
-        val env = ServerEnv(tmp.newFolder("data"), strings, "https://songport.example.org")
+        val strings = Strings(mapOf("unplayable_confirm_title" to "Apply the changes?", "unplayable_confirm_body" to "%1\$d tracks get a playable version, %2\$d entries are removed.", "unplayable_to_do" to "Still to do: %1\$d. %2\$s",
+            "unplayable_undoing" to "Putting them back…", "unplayable_step_held" to "Waiting its turn", "unplayable_put_in" to "Trackhop put this one in", "unplayable_still" to "%1\$s does not play %2\$d either", "unplayable_fine" to "Left alone: %1\$d", "unplayable_fine_again" to "Ask again"))
+        env = ServerEnv(tmp.newFolder("data"), strings, "https://songport.example.org")
         env.store.updateSettings { it.copy(connectors = listOf("mem")) }
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
@@ -86,7 +95,7 @@ class UnplayableWebTest {
         mem.catalogue += song("new", "Swapped")
     }
 
-    @After fun stop() { server.stop(0); installServerConnectors() }
+    @After fun stop() { server.stop(0); installServerConnectors(); unplayableWaitMs = waitMs }
 
     private fun send(r: HttpRequest.Builder) = client.send(r.header("Authorization", auth).build(), HttpResponse.BodyHandlers.ofString())
     private fun get(path: String) = send(HttpRequest.newBuilder(URI("$base$path"))).body()
@@ -226,5 +235,80 @@ class UnplayableWebTest {
         mem.room = Int.MAX_VALUE
         post(confirm)
         assertEquals(listOf("a", "gone", "new"), ids())
+    }
+
+    private val undo = mapOf("service" to "mem", "action" to "undo", "playlist" to "road")
+    private fun news() = PlaylistNotices.entries(env).filter { it.kind == PlaylistNotices.Kind.GONE }.flatMap { it.went }.map { it.id }
+    private fun until(what: String, ok: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 15_000
+        while (!ok()) { if (System.currentTimeMillis() > deadline) throw AssertionError(what); Thread.sleep(30) }
+    }
+
+    @Test fun whatIsReplacedLeavesTheNews() {
+        PlaylistNotices.put(env, PlaylistNotices.Kind.GONE, "mem", "road", "Road trip", went = mem.songs.filter { it.available == false })
+        assertEquals(setOf("old", "gone"), news().toSet())
+        post(form(post(form(scan())).body()))
+        assertEquals(listOf("gone"), news())
+        post(undo)
+        assertEquals(setOf("old", "gone"), news().toSet())
+    }
+
+    /** Two presses at once, or two pages open: the old entries go back once. */
+    @Test fun theSameUndoTwiceAtOncePutsNothingBackTwice() {
+        post(form(post(form(scan())).body()))
+        val gate = CountDownLatch(1)
+        mem.gate = gate
+        val both = List(2) { CompletableFuture.supplyAsync { post(undo) } }
+        Thread.sleep(300); gate.countDown()
+        both.forEach { assertEquals(303, it.get(20, TimeUnit.SECONDS).statusCode()) }
+        until("an undo never ended") { Tasks.all(env.owner).all { it.done } }
+        assertEquals(listOf("a", "gone", "old"), ids().sorted())
+    }
+
+    /** A long one: its page says what it is doing, the tool's page offers nothing to press meanwhile, and what was read before it is not gone by. */
+    @Test fun anUndoAtWorkIsSaidAndNothingElseIsOffered() {
+        val old = scan()
+        post(form(post(form(old)).body()))
+        val other = scan()
+        val gate = CountDownLatch(1)
+        mem.gate = gate
+        unplayableWaitMs = 200
+        val task = where(post(undo))
+        assertTrue(task, task.startsWith("/tools/task/"))
+        until("not said") { "Putting them back…" in get(task) }
+        val page = get("/tools/unplayable?service=mem")
+        assertTrue(page, "Putting them back…" in page && task in page)
+        assertFalse(page, "value=\"scan\"" in page || "value=\"undo\"" in page)
+        gate.countDown()
+        until("the undo never ended") { "<progress" !in get(task) }
+        assertEquals(listOf("a", "gone", "old"), ids().sorted())
+        assertTrue("value=\"scan\"" in get("/tools/unplayable?service=mem"))
+        for (stale in listOf(old, other)) assertTrue("no longer kept" in where(post(form(stale) + ("e_2:gone" to "remove"))))
+        assertEquals(listOf("a", "gone", "old"), ids().sorted())
+    }
+
+    @Test fun whatIsFineLikeThisIsLeftOutUntilAskedAgain() {
+        val r = post(form(scan()) + mapOf("e_1:old" to "keep", "e_2:gone" to "fine"))
+        assertEquals(303, r.statusCode())
+        assertTrue(where(r), "Left alone: 1" in where(r))
+        val page = scan()
+        assertEquals(setOf("e_1:old"), form(page).keys.filter { it.startsWith("e_") }.toSet())
+        assertTrue(page, "Left alone: 1" in page)
+        val id = Regex("""name="scan" value="([^"]*)"""").find(page)!!.groupValues[1]
+        val task = where(post(mapOf("service" to "mem", "action" to "again", "scan" to id)))
+        until("the scan never finished") { "<progress" !in get(task) }
+        assertEquals(setOf("e_1:old", "e_2:gone"), form(get(task)).keys.filter { it.startsWith("e_") }.toSet())
+    }
+
+    /** What went in does not play either: said, and asked about there and then, with nothing chosen for the person. */
+    @Test fun aNewVersionThatDoesNotPlayIsSaidAndNotPutInAgain() {
+        mem.catalogue[0] = song("new", "Swapped").copy(available = null)
+        mem.canReorder = true
+        mem.takenAs = { it.copy(available = it.available ?: false) }
+        val page = post(form(post(form(scan())).body())).body()
+        assertTrue(page, "Mem does not play 1 either" in page && "Trackhop put this one in" in page)
+        assertEquals(setOf("keep"), form(page).filterKeys { it.startsWith("e_") }.values.toSet())
+        assertFalse("not offered again", "value=\"replace\"" in page)
+        assertFalse(form(scan()).filterKeys { it.startsWith("e_") }.values.contains("replace"))
     }
 }
