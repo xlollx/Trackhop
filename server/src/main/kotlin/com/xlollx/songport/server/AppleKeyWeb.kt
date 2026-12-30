@@ -71,7 +71,7 @@ internal fun Web.appleKeyCard(p: AppleMusicProvider): String {
         "<li>${h(step)}" + (guide.stepUrls.getOrNull(i)?.let { """ <a href="${h(it)}" target="_blank" rel="noopener">${th("web_open")}</a>""" } ?: "") + "</li>"
     }.joinToString("")
     val own = env.store.data.settings.clientIds[p.serviceId].orEmpty()
-    return (if (!p.isConfigured(env)) "" else """<div class="card"><p>${h(env.text("connect_where_apple"))}</p>${Html.postButton("$at/connect", tx("connect"))}</div>""") +
+    return (if (!p.isConfigured(env)) "" else """<div class="card">${beforeSignIn(p.displayName, env.text("connect_where_apple"), "ios_connect_token")}${Html.postButton("$at/connect", tx("connect"))}</div>""") +
         """<form method="post" action="$at/settings" class="card"><p>${h(env.text(guide.whyName))}</p><ol>$steps</ol>
 <label>${h(env.text(guide.fieldLabelName))}</label><textarea name="clientId" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false">${h(own)}</textarea>
 <p><button class="secondary">${th("web_lidarr_save")}</button></p></form>"""

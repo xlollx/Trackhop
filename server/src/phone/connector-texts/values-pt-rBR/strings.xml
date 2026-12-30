@@ -73,4 +73,6 @@
     <string name="ios_setlists_browse_unread">Ainda não há músicas nesta página. Espere carregar ou abra um show com o setlist.</string>
     <string name="ios_verify_hint">O Google bloqueou este endereço de rede por tráfego incomum. O bloqueio some sozinho alguns minutos depois que as requisições param: o Trackhop pausa todas as chamadas ao YouTube Music pelo tempo que o Google pedir. Se a página do Google oferecer uma verificação, concluí-la aqui remove o bloqueio na hora.</string>
     <string name="ios_verify_google">O que o Google diz</string>
+    <string name="ios_connect_session">O Trackhop guarda essa sessão criptografada neste celular (Keychain). Não é uma permissão limitada: ela pode fazer o que você pode fazer no site.</string>
+    <string name="ios_connect_token">O Trackhop só recebe uma permissão limitada e revogável, guardada criptografada neste celular (Keychain).</string>
 </resources>

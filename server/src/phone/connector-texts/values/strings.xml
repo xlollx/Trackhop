@@ -73,4 +73,6 @@
     <string name="ios_setlists_browse_unread">No songs on this page yet. Wait for it to load, or open a concert that has its setlist.</string>
     <string name="ios_verify_hint">Google has blocked this network address for unusual traffic. The block lifts by itself a few minutes after the requests stop: Trackhop pauses all YouTube Music calls for as long as Google asks. If Google\'s page offers a verification, completing it here lifts the block at once.</string>
     <string name="ios_verify_google">What Google says</string>
+    <string name="ios_connect_session">Trackhop keeps that session, encrypted on this phone (Keychain). It is not a limited permission: it can do what you can do on the site.</string>
+    <string name="ios_connect_token">Trackhop only receives a limited, revocable permission, stored encrypted on this phone (Keychain).</string>
 </resources>

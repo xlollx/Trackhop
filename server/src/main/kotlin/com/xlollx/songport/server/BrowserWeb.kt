@@ -55,13 +55,17 @@ internal fun Web.browserCard(p: CookieConnector, languages: String? = null): Str
     val shown = BrowserEngine.place?.shown == true
     val open = if (BrowserEngine.place?.sandboxed != false) "" else
         """<p class="muted">${h(env.text("browser_no_sandbox"))} <a href="https://trackhop.org/guide/docker#chromiums-own-sandbox">${h(env.text("browser_no_sandbox_more"))}</a></p>"""
-    return """<form method="post" action="$at/browser-signin" class="card" id="browser-start"><p>${h(env.text(if (shown) "browser_signin_desc_shown" else "browser_signin_desc", site.name))}</p>$open
+    return """<form method="post" action="$at/browser-signin" class="card" id="browser-start"><p>${h(env.text(if (shown) "browser_signin_desc_shown" else "browser_signin_desc", site.name))}</p>${if (BrowserEngine.place?.phone == true) beforeSignIn(site.name, env.text("connect_where_web", p.authDomain ?: site.name), "ios_connect_session") else ""}$open
 <input type="hidden" name="language"><input type="hidden" name="timeZone"><input type="hidden" name="width"><input type="hidden" name="height"><input type="hidden" name="scale">
 ${if (p is AmazonWebServerProvider) storeChoice(p, languages) else ""}<p><button>${h(if (BrowserEngine.place?.phone == true) env.text("ios_sign_in_on", site.name) else env.text("browser_signin_button"))}</button></p></form>
 <script>(function(){var f=document.getElementById('browser-start'),w=Math.max(500,Math.min(1280,innerWidth)),n=innerWidth<700;
 f.language.value=navigator.language||'';try{f.timeZone.value=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 f.width.value=w;f.height.value=Math.max(420,Math.min(1200,Math.round(n?w*(innerHeight-210)/innerWidth:innerHeight-230)));f.scale.value=n&&devicePixelRatio>1.4?2:1})()</script>"""
 }
+
+/** What the app says before a sign-in on a service's own page (ConnectNotice), in its words. [kept]: the text on what stays on the phone. */
+internal fun Web.beforeSignIn(name: String, where: String, kept: String): String =
+    listOf(where, env.text(kept), env.text("connect_noserver", name), env.text("connect_forget")).joinToString("", "<ul class=\"muted\">", "</ul>") { "<li>${h(it)}</li>" }
 
 /** A sign-in under way: what to do in its window, and the buttons that end it from here (none where the window has them itself). */
 internal fun Web.signInCard(at: String, s: EngineSessions.SignIn, buttons: Boolean = true): String = watched(at, s) + when (s.step) {

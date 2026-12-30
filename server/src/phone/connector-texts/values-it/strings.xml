@@ -73,4 +73,6 @@
     <string name="ios_setlists_browse_unread">Ancora nessun brano in questa pagina. Aspetta che si carichi, o apri un concerto con la sua scaletta.</string>
     <string name="ios_verify_hint">Google ha bloccato l\'indirizzo di rete di questo telefono per traffico insolito. Il blocco scade da solo qualche minuto dopo che le richieste si fermano: Trackhop sospende tutte le chiamate a YouTube Music per il tempo indicato da Google. Se la pagina di Google offre una verifica, completarla qui toglie il blocco subito.</string>
     <string name="ios_verify_google">Cosa dice Google</string>
+    <string name="ios_connect_session">Trackhop conserva quella sessione, cifrata su questo telefono (Keychain). Non è un permesso limitato: può fare quello che puoi fare tu sul sito.</string>
+    <string name="ios_connect_token">Trackhop riceve solo un permesso limitato e revocabile, salvato cifrato in questo telefono (Keychain).</string>
 </resources>

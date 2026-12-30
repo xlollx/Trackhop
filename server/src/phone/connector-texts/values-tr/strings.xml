@@ -73,4 +73,6 @@
     <string name="ios_setlists_browse_unread">Bu sayfada henüz şarkı yok. Yüklenmesini bekle ya da set listesi olan bir konser aç.</string>
     <string name="ios_verify_hint">Google, olağan dışı trafik nedeniyle bu ağ adresini engelledi. Engel, istekler durduktan birkaç dakika sonra kendiliğinden kalkar: Trackhop, Google istediği sürece tüm YouTube Music çağrılarını duraklatır. Google\'ın sayfası bir doğrulama sunuyorsa, burada tamamlamak engeli hemen kaldırır.</string>
     <string name="ios_verify_google">Google ne diyor</string>
+    <string name="ios_connect_session">Trackhop bu oturumu bu telefonda şifreli olarak saklar (Keychain). Sınırlı bir izin değildir: sitede sizin yapabildiğiniz her şeyi yapabilir.</string>
+    <string name="ios_connect_token">Trackhop yalnızca sınırlı, iptal edilebilir bir izin alır ve bunu bu telefonda şifreli olarak saklar (Keychain).</string>
 </resources>
