@@ -148,7 +148,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
                     "bulk-r", "$base/keep-many",
                     listOf(
                         """<button>Keep the ticked</button>""",
-                        if (canWrite) """<button class="secondary" formaction="$base/discard-many" onclick="return confirm('${h(ask.replace("'", "\\'"))}')">Remove the ticked</button>""" else "",
+                        if (canWrite) """<button class="secondary" formaction="$base/discard-many" onclick="return confirm('${h(Html.js(ask))}')">Remove the ticked</button>""" else "",
                     ),
                 ),
             )
