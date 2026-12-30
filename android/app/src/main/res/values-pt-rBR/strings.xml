@@ -5728,4 +5728,5 @@
     <string name="whats_new_26_more_titles">Um título longo pode ser lido inteiro, e a música a combinar abre no serviço dela.</string>
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
+    <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
 </resources>

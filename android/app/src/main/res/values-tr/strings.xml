@@ -5717,4 +5717,5 @@
     <string name="whats_new_26_more_titles">Uzun bir başlık tam okunabilir ve eşleştirilecek şarkı kendi servisinde açılır.</string>
     <string name="whats_new_26_more_file">Bir dosya listesi daha yeni bir dosyayla güncellenebilir ve senkronizasyonlarında kalır.</string>
     <string name="whats_new_26_more_off">Kapalı bir senkronizasyon hiçbir şey istemez.</string>
+    <string name="note_source_in_part">%1$s bu kez %3$d şarkıdan %2$d tanesini verdi. Diğerleri için hiçbir şey kaldırılmadı: bir sonraki eşitlemede yeniden aranacaklar.</string>
 </resources>

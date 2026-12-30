@@ -6083,4 +6083,5 @@
     <string name="whats_new_26_more_titles">Długi tytuł można przeczytać w całości, a dopasowywany utwór otwiera się w swoim serwisie.</string>
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
+    <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
 </resources>

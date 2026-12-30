@@ -5552,4 +5552,5 @@
     <string name="whats_new_26_more_titles">長い曲名を最後まで読めます。マッチさせる元の曲は、その曲のサービスで開けます。</string>
     <string name="whats_new_26_more_file">ファイルのプレイリストを新しいファイルで更新できます。同期はそのまま続きます。</string>
     <string name="whats_new_26_more_off">オフにした同期は、何も求めません。</string>
+    <string name="note_source_in_part">%1$s が今回渡した曲は %3$d 曲中 %2$d 曲です。残りの曲を理由に削除したものはありません。次の同期でもう一度探します。</string>
 </resources>

@@ -5735,4 +5735,5 @@
     <string name="whats_new_26_more_titles">A long title can be read whole, and the song to match opens on its own service.</string>
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
+    <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
 </resources>

@@ -29,6 +29,7 @@ class AnghamiWebClientContractTest {
 
     @Before fun setUp() {
         BridgeMock.start()
+        AnghamiWebClient.forgetSongs()
         app = RuntimeEnvironment.getApplication()
         assertNull(AnghamiBridge.keep(app, sid, "6efce375-48b6-412e-b449-6cdd93178190"))
         c = AnghamiWebClient(app)
@@ -83,11 +84,11 @@ class AnghamiWebClientContractTest {
     }
 
     /**
-     * What Trackhop is told with the liked songs: Anghami's own count of them, and the songs its pages
-     * name and never send. A page that brings nothing new before the count is reached ends the
-     * reading with a list Trackhop knows to be short of it (no removals on it), never a whole one.
+     * What Trackhop is told with the liked songs: Anghami's own count of them, and how many it holds
+     * and never sent, in the pages, asked again and asked by id. A list Trackhop knows to be short
+     * (no removals on it), never a whole one ([AnghamiPartsTest] has the rest).
      */
-    @Test fun likedSongsComeWithAnghamisCountAndTheSongsNamedAndNotSent() {
+    @Test fun likedSongsComeWithAnghamisCountAndHowManyWereNotSent() {
         BridgeMock.answer(playlists)
         BridgeMock.answer("""{"status":"ok","PlaylistCount":"5","songorder":"3,2,1","sections":[{"type":"song","data":[
             {"id":"1","title":"One","artist":"A"},{"id":"2","title":"Two","artist":"B"}]}]}""")
@@ -95,7 +96,9 @@ class AnghamiWebClientContractTest {
         val l = c.likedCounted()
         assertEquals(listOf("2", "1"), l.tracks.map { it.id })
         assertEquals(5, l.total)
-        assertEquals(listOf("3"), l.skipped.map { it.id })
+        assertTrue(l.skipped.isEmpty())
+        // The one it names. The two it counts beyond those are within what a count may be off by.
+        assertEquals(1, l.missing)
         assertEquals("1", call(2).q("page"))
     }
 

@@ -115,5 +115,5 @@ object AnghamiBridge {
  */
 fun AnghamiWebClient(ctx: Context, slot: String = Slots.PRIMARY, renews: Boolean = true): AnghamiWebClient {
     val engine = AnghamiBridge.engine(slot)
-    return AnghamiWebClient(AnghamiBridge.host(ctx, slot, renews), if (engine.usable()) AnghamiBridge.transport(ctx, engine) else null)
+    return AnghamiWebClient(AnghamiBridge.host(ctx, slot, renews), transport = if (engine.usable()) AnghamiBridge.transport(ctx, engine) else null)
 }

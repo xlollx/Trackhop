@@ -5551,4 +5551,5 @@
     <string name="whats_new_26_more_titles">긴 제목을 끝까지 읽을 수 있고, 매칭할 곡은 그 곡의 서비스에서 열려요.</string>
     <string name="whats_new_26_more_file">파일 플레이리스트를 새 파일로 업데이트할 수 있고, 동기화는 그대로 이어져요.</string>
     <string name="whats_new_26_more_off">꺼 둔 동기화는 아무것도 묻지 않아요.</string>
+    <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
 </resources>

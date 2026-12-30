@@ -5552,4 +5552,5 @@
     <string name="whats_new_26_more_titles">过长的标题可以完整查看，待匹配的歌曲可以在它自己的服务中打开。</string>
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
+    <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
 </resources>
