@@ -287,7 +287,7 @@ internal class CliCommands(
             else api.get("services?q=${enc(find)}${kind?.let { "&kind=${enc(it)}" } ?: ""}").jsonArray.map { it.jsonObject }
         if (asJson) return print(JsonArray(list)).let { 0 }
         if (list.isEmpty()) out.println(if (find.isEmpty() && kind == null) "No services added yet: add them on Trackhop's page, Services." else "No service matches.")
-        for (o in list) out.println("${(o["folders"] as? JsonArray).orEmpty().joinToString("") { it.jsonObject.s("name") + " / " }}${o.s("name")}  (${o.s("id")})  ${when {
+        for (o in list) out.println("${o.s("name")}  (${o.s("id")})  ${when {
             o.s("serviceId") == "radio" -> "radio: ${o.s("station")}, ${o.s("stream")}"
             o.s("serviceId") == "shazam" -> "Shazam: My Shazam Tracks on Spotify or Apple Music"
             o.b("connected") -> "connected" + (o["account"].str()?.let { " as $it" } ?: "")
@@ -385,7 +385,7 @@ internal class CliCommands(
         val s = service(ask)
         val list = if (folders) api.get("services/${enc(s.s("id"))}/playlists?folders=1").jsonArray.map { it.jsonObject } else allPlaylists(s.s("id"))
         if (asJson) return print(JsonArray(list)).let { 0 }
-        for (o in list) out.println("${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
+        for (o in list) out.println("${(o["folders"] as? JsonArray).orEmpty().joinToString("") { it.jsonObject.s("name") + " / " }}${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
         return 0
     }
 

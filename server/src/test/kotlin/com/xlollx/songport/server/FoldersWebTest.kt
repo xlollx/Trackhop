@@ -7,6 +7,7 @@ import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.FolderPlacing
@@ -86,7 +87,8 @@ class FoldersWebTest {
 
     @Before fun start() {
         installServerConnectors()
-        Providers.testDoubles = listOf(from, maker, plain)
+        // Among the connectors, not beside them: the pages list only those.
+        Providers.install(emptyList(), listOf(LocalFilesProvider, from, maker, plain))
         LocalKey.reset()
         data = tmp.newFolder("data")
         env = ServerEnv(data, Strings.load(null), "http://127.0.0.1")
@@ -101,7 +103,7 @@ class FoldersWebTest {
 
     @After fun stop() {
         server.stop(0); runner.stop(); LocalKey.reset()
-        Providers.testDoubles = emptyList()
+        installServerConnectors()
     }
 
     private fun get(path: String): String = client.send(HttpRequest.newBuilder(URI(base + path)).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString()).also { assertEquals(path, 200, it.statusCode()) }.body()
@@ -143,7 +145,7 @@ class FoldersWebTest {
     }
 
     @Test fun aFolderTickedIsAllOfItsPlaylistsAndTheCopiesGoInFolders() {
-        post("/playlists/shelf/transfer", "f" to "f1", "dst" to "maker", "infolders" to "on")
+        post("/playlists/shelf/transfer", "f" to "f1", "to" to "maker", "infolders" to "on")
         settled()
         assertEquals(setOf("a", "b", "c"), jobs().keys)
         assertEquals(mapOf("List a" to listOf("Rock & roll"), "List b" to listOf("Rock & roll"), "List c" to listOf("Rock & roll", "90s")), maker.madeIn.toMap())
@@ -152,9 +154,9 @@ class FoldersWebTest {
     }
 
     @Test fun whereNoFolderCanBeMadeTheNameSaysItOnlyWhenAsked() {
-        post("/playlists/shelf/transfer", "p" to "c", "dst" to "plainer", "infolders" to "on")
+        post("/playlists/shelf/transfer", "p" to "c", "to" to "plainer", "infolders" to "on")
         assertEquals("List c", jobs()["c"]!!.target.playlistName)
-        post("/playlists/shelf/transfer", "p" to "b", "p" to "top", "dst" to "maker", "infolders" to "on", "folderprefix" to "on")
+        post("/playlists/shelf/transfer", "p" to "b", "p" to "top", "to" to "maker", "infolders" to "on", "folderprefix" to "on")
         assertEquals("Rock & roll / List b", jobs()["b"]!!.target.playlistName)
         assertTrue(jobs()["b"]!!.target.folders.isEmpty())
         assertEquals("List top", jobs()["top"]!!.target.playlistName)
@@ -162,7 +164,7 @@ class FoldersWebTest {
     }
 
     @Test fun aFolderKeptInSyncGivesTheNextPlaylistItsSyncAndItIsOnThePage() {
-        post("/playlists/shelf/transfer", "f" to "f1", "f" to "f2", "dst" to "maker", "infolders" to "on", "followfolders" to "on")
+        post("/playlists/shelf/transfer", "f" to "f1", "f" to "f2", "to" to "maker", "infolders" to "on", "followfolders" to "on")
         val k = FolderSyncs.list(env).single()
         assertEquals("the one inside comes with it", "f1" to FolderPlacing.FOLDER, k.folderId to k.placing)
         assertTrue("kept means every day", jobs().values.all { it.schedule == Schedule.DAILY })
@@ -206,7 +208,7 @@ class FoldersWebTest {
     }
 
     @Test fun theCommandLineSaysTheFoldersAndKeepsOne() {
-        assertTrue("Rock & roll / 90s / List c" in cli("playlists", "shelf", "--folders"))
+        cli("playlists", "shelf", "--folders").let { assertTrue(it, "Rock & roll / 90s / List c" in it) }
         assertTrue("List c" in cli("playlists", "shelf") && "Rock" !in cli("playlists", "shelf"))
         assertTrue("3 syncs made" in cli("folders", "add", "shelf", "Rock & roll", "--to", "plainer", "--placing", "prefix", "--schedule", "weekly"))
         assertEquals(setOf("Rock & roll / List a", "Rock & roll / List b", "Rock & roll / 90s / List c"), jobs().values.mapTo(HashSet()) { it.target.playlistName })

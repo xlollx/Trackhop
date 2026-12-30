@@ -69,7 +69,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
         }
         }
         body.append("</div>")
-        val example = foldered.firstOrNull { it.folders.isNotEmpty() }
+        val example = (only?.playlists ?: foldered).firstOrNull { it.folders.isNotEmpty() }
         if (example != null) body.append(FOLDER_TICKS)
         if (targets.isNotEmpty()) {
             val opts = targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
