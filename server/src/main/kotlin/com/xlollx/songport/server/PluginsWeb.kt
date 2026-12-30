@@ -436,11 +436,11 @@ private fun capabilityText(c: Capability, m: com.xlollx.songport.plugins.PluginM
     Capability.REPORT -> tx("web_receive_the_problem_reports_you")
 }
 
-/** The settings page's card that leads to the plugins. */
-internal fun Web.pluginsCard(): String {
+/** The settings page's row that leads to the plugins. */
+internal fun Web.pluginsRow(): String {
     if (!PluginsSwitch.shown || !env.may(Permissions.ADMIN)) return ""
     val n = ServerPlugins.store(env).all().size
-    return """<div class="card" id="plugins"><h3><a href="/settings/plugins">${th("plugins_title")}</a></h3><p class="muted">${th("web_playlists_links_and_search_from")} ${if (n == 0) th("web_none_installed") else th("web_installed", n)}</p></div>"""
+    return SettingsRows.link("/settings/plugins", "extension", tx("plugins_title"), if (n == 0) tx("web_none_installed") else tx("web_installed", n))
 }
 
 // ---------------------------------------------------------------------------------------- API

@@ -1257,8 +1257,6 @@
     <string name="tools_section_music_desc">Veja o que há nas suas playlists.</string>
     <string name="tools_section_move">Mover e copiar</string>
     <string name="tools_section_move_desc">Leve playlists para outro serviço ou para fora, como arquivos.</string>
-    <string name="tools_section_clean">Limpeza</string>
-    <string name="tools_section_clean_desc">Corrija duplicatas e faixas que não tocam mais.</string>
     <string name="tools_section_share">Criar</string>
     <string name="tools_section_share_desc">Novas playlists a partir de artistas que você curte, com ou sem chave de IA.</string>
     <string name="tools_section_safety">Segurança</string>

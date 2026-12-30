@@ -1216,8 +1216,6 @@
     <string name="tools_section_music_desc">플레이리스트에 무엇이 있는지 확인하세요.</string>
     <string name="tools_section_move">이동 및 복사</string>
     <string name="tools_section_move_desc">플레이리스트를 다른 서비스로 옮기거나 파일로 내보냅니다.</string>
-    <string name="tools_section_clean">정리</string>
-    <string name="tools_section_clean_desc">중복 곡과 더 이상 재생되지 않는 곡을 고칩니다.</string>
     <string name="tools_section_share">만들기</string>
     <string name="tools_section_share_desc">좋아하는 아티스트로 새 플레이리스트를 만듭니다. AI 키가 있어도 없어도 됩니다.</string>
     <string name="tools_section_safety">안전</string>

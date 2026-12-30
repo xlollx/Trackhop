@@ -1248,8 +1248,6 @@
     <string name="tools_section_music_desc">Çalma listelerinde neler olduğunu gör.</string>
     <string name="tools_section_move">Taşı ve kopyala</string>
     <string name="tools_section_move_desc">Çalma listelerini başka bir servise götür ya da dosya olarak dışarı al.</string>
-    <string name="tools_section_clean">Temizlik</string>
-    <string name="tools_section_clean_desc">Yinelenenleri ve artık çalmayan şarkıları düzelt.</string>
     <string name="tools_section_share">Oluştur</string>
     <string name="tools_section_share_desc">Sevdiğin sanatçılardan yeni çalma listeleri, yapay zekâ anahtarıyla ya da anahtarsız.</string>
     <string name="tools_section_safety">Güvence</string>

@@ -86,12 +86,15 @@ internal fun Web.finder(jobs: List<SyncJob>, standsFor: (SyncJob) -> List<SyncJo
     if (jobs.any { it.favorite }) chips.append(chip("★ ${tx("filter_favorites")}", f.favorite, f.toggleFavorite()))
     if (many || f.statuses.isNotEmpty()) {
         // A status no sync is in shows only while chosen.
-        val counts = SyncFilter.counts(jobs, env.store.data.reports, running, standsFor)
+        val counts = SyncFilter.counts(jobs, countedRuns(), running, standsFor)
         SyncFilter.Status.entries.forEach { s ->
             val n = counts[s] ?: 0
             val (icon, word) = face(s)
             if (n > 0 || s in f.statuses) chips.append(chip("${tx(word)} · $n", s in f.statuses, f.toggle(s), icon(icon, s in f.statuses)))
         }
+        // Those iOS stopped, on the iPhone only: their cards by name, as no status of the app's says it.
+        val paused = pausedCards(jobs, standsFor)
+        if (paused.isNotEmpty()) (f.ids == paused).let { on -> chips.append(chip("${tx("sync_paused")} · ${paused.size}", on, f.copy(ids = if (on) emptySet() else paused), icon("pause", on))) }
     }
     if (many || f.services.isNotEmpty()) {
         // A multi sync's own list is not a service to filter by: only where a shared playlist's sync is a card.
@@ -130,31 +133,38 @@ internal fun Web.statusLine(jobs: List<SyncJob>, standsFor: (SyncJob) -> List<Sy
     val d = env.store.data
     val tally = SyncState.tally(running, SyncState.paused.value, SyncState.parked.value, SyncState.stopping.value)
     val changed = jobs.any { it.enabled && FreshnessServer.stateOf(env, it) == Freshness.State.CHANGED }
-    val s = SyncSummary.of(jobs, d.reports, tally, running, changed, standsFor)
-    val icon = when (s.kind) {
+    val s = SyncSummary.of(jobs, countedRuns(), tally, running, changed, standsFor)
+    val busy = s.kind == SyncSummary.Kind.RUNNING || s.kind == SyncSummary.Kind.RUNNING_PAUSED || s.kind == SyncSummary.Kind.PAUSED
+    val paused = if (busy) emptySet() else pausedCards(jobs, standsFor)
+    val pausedOnly = paused.isNotEmpty() && s.kind != SyncSummary.Kind.ATTENTION
+    val icon = if (pausedOnly) "pause" else when (s.kind) {
         SyncSummary.Kind.RUNNING, SyncSummary.Kind.RUNNING_PAUSED, SyncSummary.Kind.PAUSED -> "sync"
         SyncSummary.Kind.ATTENTION -> "warning"
         SyncSummary.Kind.ALL_OK -> "done"
         SyncSummary.Kind.IDLE -> "schedule"
     }
-    val main = when (s.kind) {
+    val main = if (pausedOnly) tp("status_paused", paused.size, paused.size) else when (s.kind) {
         SyncSummary.Kind.RUNNING -> tp("status_running", s.first, s.first)
         SyncSummary.Kind.RUNNING_PAUSED -> tp("status_running", s.first, s.first) + " · " + tp("status_paused", s.second, s.second)
         SyncSummary.Kind.PAUSED -> tp("status_paused", s.first, s.first)
         SyncSummary.Kind.ATTENTION -> listOfNotNull(
             s.first.takeIf { it > 0 }?.let { tp("status_failed", it, it) }, s.second.takeIf { it > 0 }?.let { tp("status_to_fix", it, it) },
+            paused.size.takeIf { it > 0 }?.let { tp("status_paused", it, it) },
         ).joinToString(" · ")
         SyncSummary.Kind.ALL_OK, SyncSummary.Kind.IDLE -> tp("status_syncs", jobs.size, jobs.size)
     }
-    val settled = s.kind == SyncSummary.Kind.ALL_OK || s.kind == SyncSummary.Kind.IDLE
+    val settled = !pausedOnly && (s.kind == SyncSummary.Kind.ALL_OK || s.kind == SyncSummary.Kind.IDLE)
     val now = System.currentTimeMillis()
     val next = if (!settled) null else d.syncs.filter { it.enabled && it.id !in running }.mapNotNull { DailyResume.nextRun(d, it, now) }.filter { it > now }.minOrNull()
     val then = when { !settled -> null; next != null -> tx("status_next_run", shortWhen(next)); lastRun > 0 -> tx("status_last", shortWhen(lastRun)); else -> null }
-    val shown = s.filter.isNotEmpty() && f == SyncFilter(statuses = s.filter)
+    // What the line names is what it shows: with paused ones among them, the cards one by one.
+    val show = if (paused.isEmpty()) SyncFilter(statuses = s.filter)
+        else SyncFilter(ids = paused + (if (s.filter.isEmpty()) emptyList() else SyncFilter(statuses = s.filter).select(jobs, countedRuns(), running, standsFor = standsFor)).map { it.id })
+    val shown = show.isActive && f == show
     val words = """${PhoneLook.icon(icon)}<span><b>${h(main)}</b>${then?.let { " · " + h(it) } ?: ""}</span>"""
-    val face = "stand" + if (s.kind == SyncSummary.Kind.ATTENTION && s.first > 0) " bad" else if (s.kind == SyncSummary.Kind.ATTENTION) " fix" else if (s.kind == SyncSummary.Kind.ALL_OK) " good" else ""
-    return if (s.filter.isEmpty()) """<p class="ph $face">$words</p>"""
-        else """<a class="ph $face" href="${h(if (shown) "/" else homeLink(SyncFilter(statuses = s.filter)))}" title="${th(if (shown) "filter_clear" else "crowd_show")}"${if (shown) " aria-current=\"true\"" else ""}>$words</a>"""
+    val face = "stand" + if (s.kind == SyncSummary.Kind.ATTENTION && s.first > 0) " bad" else if (s.kind == SyncSummary.Kind.ATTENTION) " fix" else if (s.kind == SyncSummary.Kind.ALL_OK && !pausedOnly) " good" else ""
+    return if (!show.isActive) """<p class="ph $face">$words</p>"""
+        else """<a class="ph $face" href="${h(if (shown) "/" else homeLink(show))}" title="${th(if (shown) "filter_clear" else "crowd_show")}"${if (shown) " aria-current=\"true\"" else ""}>$words<i aria-hidden="true">›</i></a>"""
 }
 
 /** A moment as short as it can be said: today its time alone, any other day its date. */

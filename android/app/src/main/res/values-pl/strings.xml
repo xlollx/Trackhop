@@ -1320,8 +1320,6 @@
     <string name="tools_section_music_desc">Zobacz, co jest w Twoich playlistach.</string>
     <string name="tools_section_move">Przenoszenie i kopiowanie</string>
     <string name="tools_section_move_desc">Przenieś playlisty do innego serwisu albo zapisz je jako pliki.</string>
-    <string name="tools_section_clean">Porządki</string>
-    <string name="tools_section_clean_desc">Napraw duplikaty i utwory, których nie da się już odtworzyć.</string>
     <string name="tools_section_share">Twórz</string>
     <string name="tools_section_share_desc">Nowe playlisty z artystów, których lubisz, z kluczem AI lub bez.</string>
     <string name="tools_section_safety">Bezpieczeństwo</string>

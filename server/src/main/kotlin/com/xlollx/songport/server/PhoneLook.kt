@@ -18,7 +18,7 @@ internal object PhoneLook {
     private const val UPRIGHT = "(max-width:599px)"
     /** A phone on its side: low, touched, and no wider than the largest iPhone. */
     private const val SIDE = "(min-width:600px) and (max-width:960px) and (max-height:480px) and (pointer:coarse)"
-    private const val PHONE = "$UPRIGHT,$SIDE"
+    internal const val PHONE = "$UPRIGHT,$SIDE"
 
     /** Material's icons, the ones the app shows in these places. */
     private val ICONS = mapOf(
@@ -36,6 +36,10 @@ internal object PhoneLook {
         "lock" to "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
         "hub" to "M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 1.5a2.5 2.5 0 0 0-.75 4.88V8.6h1.5V6.38A2.5 2.5 0 0 0 12 1.5zM4 7.5a2.5 2.5 0 1 0 2.02 3.97l2.2.8.5-1.42-2.2-.8A2.5 2.5 0 0 0 4 7.5zm16 0a2.5 2.5 0 0 0-2.52 2.55l-2.2.8.5 1.42 2.2-.8A2.5 2.5 0 1 0 20 7.5zM9.3 14.2l-1.5 2.03a2.5 2.5 0 1 0 1.2.9l1.5-2.04-1.2-.89zm5.4 0-1.2.89 1.5 2.03a2.5 2.5 0 1 0 1.2-.89l-1.5-2.03z",
         "radio" to "M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.11 0 2-.9 2-2V8c0-1.11-.89-2-2-2H8.3l8.26-3.34L15.88 1 3.24 6.15zM7 20c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-8h-2v-2h-2v2H4V8h16v4z",
+        "help" to "M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z",
+        "list-add" to "M14 10H3v2h11v-2zm0-4H3v2h11V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM3 16h7v-2H3v2z",
+        "add" to "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+        "link" to "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z",
         "check" to "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
         "done" to "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
         "warning" to "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
@@ -68,10 +72,14 @@ internal object PhoneLook {
         Place("/tools", tx("tab_tools"), "tools"), Place("/settings", tx("tab_settings"), "settings"),
     )
 
-    /** The tools the app keeps in Discover, in its order there; on a wide window they are among the Tools. */
-    val DISCOVER = listOf(
-        "/tools/hopback", "/tools/releases", "/tools/compat", "/tools/roast", "/tools/vanished", "/tools/overlap", "/tools/poster",
-        "/tools/concerts", "/tools/venues", "/tools/diary", "/tools/setlists", "/tools/records", "/tools/alerts", "/tools/myrecords", "/tools/lifetime", "/tools/plex",
+    /**
+     * The tools the app keeps in Discover, in its order there (sync/DiscoverOrder), each with the id of its card in the saved
+     * order; on a wide window they are among the Tools. Venues and the diary, which the app has inside Concerts, follow it.
+     */
+    val DISCOVER = linkedMapOf(
+        "/tools/hopback" to "wrapped", "/tools/releases" to "releases", "/playlists?for=link" to "link", "/tools/concerts" to "concerts", "/tools/venues" to "venues", "/tools/diary" to "diary",
+        "/tools/records" to "records", "/tools/setlists" to "setlists", "/tools/overlap" to "subs", "/tools/compat" to "compat", "/tools/roast" to "roast", "/tools/vanished" to "vanished",
+        "/tools/poster" to "poster", "/tools/alerts" to "followed", "/tools/myrecords" to "myrecords", "/tools/lifetime" to "lifetime", "/tools/plex" to "sonic",
     )
 
     /** The place [path] (no leading slash) belongs to, or null (a page that does not exist). */
@@ -141,6 +149,13 @@ internal object PhoneLook {
         (if (find) """<a class="ib ph" href="#find" aria-label="${th("syncs_find_hint")}">${icon("search")}</a>""" else "") +
             (if (menu.isEmpty()) "" else """<details class="mo ph lm"><summary aria-label="${th("syncs_menu")}">${icon("more")}</summary><div class="menu"><b class="t">${th("syncs_menu")}</b>$menu</div></details>""")
 
+    /** The two tabs of the app's Saved matches, on a phone: the songs [toFix] waiting for a choice, and those saved ([saved]: the second is open). */
+    fun matchTabs(toFix: Int, saved: Boolean): String {
+        val first = th("to_fix_tab") + if (toFix > 0) """ <span class="n">${"%,d".format(Language.locale, toFix)}</span>""" else ""
+        fun one(words: String, on: Boolean, href: String) = if (on) """<b class="on" aria-current="page">$words</b>""" else """<a href="$href">$words</a>"""
+        return """<div class="ph"><nav class="nway-choice kind" aria-label="${th("saved_matches_title")}">${one(first, !saved, "/tofix")}${one(th("to_fix_tab_saved"), saved, "/tools/matches")}</nav></div>"""
+    }
+
     /** Cancel beside a form's button, on a phone, where the wide page has none (there, Back and the menu are in sight). */
     fun cancel(href: String): String = """ <a class="button secondary ph" href="$href">${th("cancel")}</a>"""
 
@@ -151,13 +166,12 @@ internal object PhoneLook {
         val rows = when (path) {
             "connectors" -> listOf(row("/playlists", tx("test_playlists"), tx("web_browse_edit_and_copy_between"), "list"))
             "settings" -> listOfNotNull(
-                row("/log", tx("tab_log"), tx("web_what_trackhop_did_line_by_line"), "history"),
                 row("/users", tx("web_users"), tx("web_who_has_an_account_on_this"), "people").takeIf { account?.admin == true },
                 account?.let { row("/account", it.name, tx("web_your_account_on_this_server"), "account") },
             )
             else -> return ""
         }
-        return """<div class="card rows ph">${rows.joinToString("")}</div>"""
+        return if (rows.isEmpty()) "" else """<div class="card rows ph">${rows.joinToString("")}</div>"""
     }
 
     /** The Syncs page with nothing on it yet: what the app shows there. */
@@ -180,33 +194,47 @@ internal object PhoneLook {
 
     /** The colours of the app's Discover tiles (ui/DiscoverScreen.kt). */
     private val TINTS = mapOf(
-        "/tools/releases" to "#8E24AA", "/tools/compat" to "#C2185B", "/tools/roast" to "#D84315", "/tools/vanished" to "#607D8B", "/tools/overlap" to "#2E7D32", "/tools/poster" to "#F9A825",
+        "/tools/releases" to "#8E24AA", "/playlists?for=link" to "#1976D2", "/tools/compat" to "#C2185B", "/tools/roast" to "#D84315", "/tools/vanished" to "#607D8B", "/tools/overlap" to "#2E7D32", "/tools/poster" to "#F9A825",
         "/tools/concerts" to "#AD1457", "/tools/venues" to "#AD1457", "/tools/diary" to "#AD1457", "/tools/setlists" to "#3949AB", "/tools/records" to "#4E342E", "/tools/alerts" to "#00695C",
         "/tools/myrecords" to "#37474F", "/tools/lifetime" to "#1565C0", "/tools/plex" to "#E5A00D",
     )
 
-    /** The Discover page: Hopback's card, then the tiles two by two, as the app's tab. */
-    fun discover(tools: List<Tool>, text: (String) -> String): String {
+    /**
+     * The Discover page: Hopback's card, then the tiles two by two, as the app's tab. The app moves a tile by holding it;
+     * here [moving] gives each one two buttons, and [own] says the order is the person's own, with the way back to the usual one.
+     */
+    fun discover(tools: List<Tool>, text: (String) -> String, moving: Boolean = false, own: Boolean = false): String {
         val hopback = tools.firstOrNull { it.href == "/tools/hopback" }
-        return (if (hopback == null) "" else """<div class="hop"><h2 class="t">${HopbackMark.svg()}</h2><p><b>${h(text("hopback_subtitle"))}</b></p><p>${h(text("discover_wrapped_desc"))}</p><a class="button" href="${hopback.href}">${h(text("discover_wrapped_button"))}</a></div>""") +
-            tools.filter { it !== hopback }.joinToString("", """<ul class="disc">""", "</ul>") { t ->
-                """<li><a class="card" href="${h(t.href)}"><span class="di" style="--t:${TINTS[t.href] ?: "#6B4BD8"}">${ToolIcons.svg(t.icon)}</span><b>${h(t.name)}</b><small>${h(t.line)}</small></a></li>"""
-            }
+        val rest = tools.filter { it !== hopback }
+        fun step(id: String, by: Int, off: Boolean) =
+            """<button class="secondary" name="by" value="$by" aria-label="${h(text(if (by < 0) "discover_move_earlier" else "discover_move_later"))}"${if (off) " disabled" else ""}>${if (by < 0) "↑" else "↓"}</button>"""
+        val tiles = rest.withIndex().joinToString("", """<ul class="disc">""", "</ul>") { (i, t) ->
+            val id = DISCOVER[t.href].orEmpty()
+            val face = """<span class="di" style="--t:${TINTS[t.href] ?: "#6B4BD8"}">${ToolIcons.svg(t.icon)}</span><b>${h(t.name)}</b>"""
+            if (moving) """<li id="d-$id"><div class="card">$face<form method="post" action="/discover" class="actions"><input type="hidden" name="move" value="$id">${step(id, -1, i == 0)} ${step(id, 1, i == rest.size - 1)}</form></div></li>"""
+            else """<li><a class="card" href="${h(t.href)}">$face<small>${h(t.line)}</small></a></li>"""
+        }
+        val reset = if (own) " " + Html.postButton("/discover", text("discover_order_reset"), "secondary", mapOf("reset" to "1")) else ""
+        val end = """<div class="actions disc-o"><a class="button secondary" href="/discover${if (moving) "" else "?order=1"}">${h(text(if (moving) "tour_done" else "rules_order"))}</a>$reset</div>"""
+        return (if (hopback == null || moving) "" else """<div class="hop"><h2 class="t">${HopbackMark.svg()}</h2><p><b>${h(text("hopback_subtitle"))}</b></p><p>${h(text("discover_wrapped_desc"))}</p><a class="button" href="${hopback.href}">${h(text("discover_wrapped_button"))}</a></div>""") + tiles + end
     }
 
     /**
      * While someone types, the bar goes (it would sit on the keyboard, over the field); it comes back a moment after,
-     * so a tap on a button under it lands on the button. And "New sync" is round while the list scrolls, as in the app.
+     * so a tap on a button under it lands on the button. An iPhone moves the page up under its keyboard, bar and title
+     * with it: the title goes down by as much, and stays in sight. And "New sync" is round while the list scrolls, as in the app.
      */
     const val SCRIPT = """<script>(function(){var d=document.documentElement.classList,t,touch=window.matchMedia&&matchMedia('(pointer:coarse)');
 function typed(n){return n&&(n.tagName==='TEXTAREA'||n.tagName==='INPUT'&&!/^(checkbox|radio|file|button|submit|color|range|hidden|reset)$/.test(n.type))}
 document.addEventListener('focusin',function(e){if(touch&&touch.matches&&typed(e.target)){clearTimeout(t);d.add('typing')}});
 document.addEventListener('focusout',function(){clearTimeout(t);t=setTimeout(function(){d.remove('typing')},250)});
-if(document.body.classList.contains('adds'))window.addEventListener('scroll',function(){d[window.pageYOffset>24?'add':'remove']('down')},{passive:true})})()</script>"""
+if(document.body.classList.contains('adds'))window.addEventListener('scroll',function(){d[window.pageYOffset>24?'add':'remove']('down')},{passive:true});
+var v=window.visualViewport,b=document.querySelector('body.in .head');function stay(){b.style.top=d.contains('typing')&&v.scale<1.01&&v.offsetTop>0?v.offsetTop+'px':''}
+if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);document.addEventListener('focusout',function(){setTimeout(stay,300)})}})()</script>"""
 
     /** The colours the app has and the pages did not: the bell's disc, the cup's, a switch, the names of a page's parts. */
     private fun tokens(): String {
-        val secs = arrayOf("sec" to "#0A6ABF|#63B3FF", "sec2" to "#0E7668|#3DD6C3", "sec3" to "#7A3FA8|#C9A0F5", "sec4" to "#B04A0C|#FF9A5C", "good" to "#DDF5E3|#1F4D2E", "good-ink" to "#0F5132|#B9EDC6")
+        val secs = arrayOf("sec" to "#0A6ABF|#63B3FF", "sec2" to "#0E7668|#3DD6C3", "sec3" to "#7A3FA8|#C9A0F5", "sec4" to "#B04A0C|#FF9A5C", "sec5" to "#B02A80|#F57CC6", "sec6" to "#1E7A48|#5BD18F", "good" to "#DDF5E3|#1F4D2E", "good-ink" to "#0F5132|#B9EDC6")
         val cup = arrayOf("cup" to "#FFE2A8|#4A3410", "cup-ink" to "#4A2C00|#FFDF9E")
         fun t(style: String, vararg t: Pair<String, String>) = LookCss.themed(style, "", linkedMapOf(*secs, *cup, *t))
         return t("vinyl", "disc" to "#EDE6D6|#3D2F12", "disc-ink" to "#2A1D05|#F6E2B8", "sw" to "#141416|#E9C27A", "sw-dot" to "#FFFFFF|#0A0A0B", "idle" to "#55524C|#A6A39D", "err-ink" to "#FFFFFF|#690005", "ring" to "#7E7A73|#807D78") +
@@ -281,7 +309,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .stand .mi{width:18px;height:18px}§§ .stand.bad .mi{color:var(--err)}§§ .stand.fix .mi{color:var(--warn,var(--link))}§§ .stand.good .mi{color:var(--good-ink)}
 §§ .shown{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px;font-size:14px}§§ .shown a{padding:10px 0}
 §§ .ib{display:flex;align-items:center;justify-content:center;order:5;width:44px;height:44px;margin:0 -8px;color:var(--ink-2)}
-§§ .hero-link[href$="/tofix"]{order:9}
+§§ .stand>i{font-style:normal;margin-left:-4px}§§ .nway-choice .n{min-width:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--cup);color:var(--cup-ink);font-size:12px;line-height:22px}
 §§ .hero-link{margin:0;padding:12px 0;color:var(--link)}
 §§ .card.rows{padding:4px 0;margin-bottom:12px}
 §§ .rows a{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 16px;color:var(--ink);text-decoration:none}
@@ -305,7 +333,19 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .card>.row>div[style="flex:1"]{flex:1 1 60%!important}
 §§ input:not([type]),§§ input[type=text],§§ input[type=password],§§ input[type=url],§§ input[type=search],§§ input[type=number],§§ input[type=email],§§ input[type=date],§§ input[type=month],§§ input[type=time],§§ input[type=datetime-local],§§ select{min-height:48px;max-width:100%;padding:10px 14px;border:1px solid var(--ring);border-radius:min(var(--field-r),8px);background-color:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 §§ .tools-find input[type=search]{padding-inline-start:42px}
-§§ input[type=number]{width:7em}
+§§ .tgroup{margin:0 0 24px}§§ .tgroup>h2,§§ .tsvc>h2{display:flex;align-items:center;margin:0 16px 4px;font-size:16px;color:var(--link)}§§ .tsvc>h2{margin-top:20px;color:var(--ink)}§§ .tg-about{margin:0 16px 8px;font-size:13px}
+§§ .tpart{margin:32px 16px 14px;font-size:20px!important;color:var(--ink)!important}§§ .tg-svc .tg-btn{font-size:20px!important;color:var(--ink)!important}§§ .tg-svc>h2{margin-bottom:8px}
+§§ .tgroup>h2.set-1{color:var(--sec3)}§§ .tgroup>h2.set-2{color:var(--sec)}§§ .tgroup>h2.set-3{color:var(--sec4)}§§ .tgroup>h2.set-4{color:var(--sec2)}§§ .tgroup>h2.set-5{color:var(--sec5)}§§ .tgroup>h2.set-6{color:var(--sec6)}
+§§ .tgroup>.set-5::before,§§ .tgroup>.set-6::before{content:"";width:4px;height:18px;margin-inline-end:8px;border-radius:2px;background:currentColor}
+§§ #tool-list .tg-btn{min-height:0;padding:0;border-radius:0;color:inherit;pointer-events:none}§§ #tool-list .tg-btn::before,§§ .tg-btn .count{display:none}§§ .tg-list[hidden]{display:block}
+§§ body:not(.finding) .tg-disc{display:none}§§ body.finding .tsvc{display:none}
+§§ .tsvc>.card{padding:14px 12px 10px;margin-bottom:24px}§§ .tsvc>.card>b,§§ .tsvc>.card>p{margin-left:4px;margin-right:4px}
+§§ .tools{display:block;margin:0;padding:8px 0;background:var(--card-tex);border-radius:var(--card-r);box-shadow:var(--card-sh)}
+§§ .tools .card.tool{grid-template-columns:40px minmax(0,1fr) auto 24px;column-gap:16px;min-height:56px;margin:0;padding:12px 12px 12px 16px;background:none!important;border:0;border-radius:0;box-shadow:none;transform:none}
+§§ .tools .card.tool .ti{width:40px;height:40px;padding:10px;border-radius:50%;background:var(--sel-flat);color:var(--sel-ink)}
+§§ .tools .card.tool .tn{grid-column:2;font-weight:500;font-size:16px}§§ .tools .card.tool .td{grid-column:2;display:block;white-space:normal;font-size:14px}
+§§ .tools .card.tool::after{content:"";grid-column:4;grid-row:1/3;align-self:center;width:24px;height:24px;background:var(--ink-3);-webkit-mask:$CHEVRON center/24px no-repeat;mask:$CHEVRON center/24px no-repeat}
+§§ input[type=number]{width:7em}§§ input[type=time]{min-width:8em;white-space:nowrap}
 §§ textarea,§§ input[type=file]{border:1px solid var(--ring);border-radius:min(var(--field-r),8px);padding:12px 14px}
 §§ select{-webkit-appearance:none;appearance:none;padding-inline-end:40px;text-overflow:ellipsis;background-image:$DOWN;background-repeat:no-repeat;background-position:right 10px center;background-size:24px}
 §§ input::file-selector-button{margin-inline-end:12px;padding:8px 14px;border:0;border-radius:18px;background:var(--accent-2);color:var(--accent-2-ink);font:inherit;font-weight:600}
@@ -316,7 +356,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .card[style*="overflow-x"]>table{min-width:640px}
 §§ .card>h2:first-child{margin-top:0}§§ .nway-of>form>button{width:100%}
 §§ .nway-choice{border-color:var(--ring);margin-top:12px}§§ .nway-choice>*+*{border-color:var(--ring)}
-§§ .nway-choice.kind .on{background:var(--accent-2);color:var(--accent-2-ink)}§§ .nway-choice.kind .on::before{content:"✓"}
+§§ .nway-choice .on{background:var(--seg,var(--sel-tex));color:var(--seg-ink,var(--sel-ink))}§§ .nway-choice.kind .on{background:var(--accent-2);color:var(--accent-2-ink)}§§ .nway-choice.kind .on::before{content:"✓"}
 §§ .about .card>h3{margin-bottom:8px;color:var(--sec)}§§ .about .card>h3::before{content:"";display:inline-block;width:4px;height:16px;margin-inline-end:10px;border-radius:2px;background:currentColor;vertical-align:-2px}
 §§ .hop h2{color:#fff;margin:0 0 6px}§§ .hop .button{background:#fff;color:#2a1d6b;box-shadow:none}§§ .disc .card{margin:0!important;padding:14px!important}
 §§ .card>ul{list-style:none;margin:0;padding:0}§§ .card>ul>li{padding:6px 0;margin:0}
@@ -397,11 +437,11 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 .disc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .disc li{margin:0;display:flex;min-width:0}.disc .card{flex:1;margin:0;padding:14px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:4px}
 .disc .di{position:relative;width:40px;height:40px;margin-bottom:6px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}.disc .di::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:var(--t);opacity:.2}
-.disc .ti{position:relative;width:22px;height:22px;color:var(--ink-2)}.disc b{font-size:15px;line-height:1.3}.disc small{font-size:13px;line-height:1.4;color:var(--ink-3)}
+.disc .ti{position:relative;width:22px;height:22px;color:var(--ink-2)}.disc b{font-size:15px;line-height:1.3}.disc .card>form{margin-top:auto;padding-top:8px;flex-wrap:nowrap}.disc-o{justify-content:center;margin-top:16px}.disc small{font-size:13px;line-height:1.4;color:var(--ink-3)}
 """
 
     val CSS: String by lazy {
-        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS" + "@media $PHONE{" + tokens() + BOTH + SyncCardsCss.PHONE + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE${SyncCardsCss.side}}\n"
+        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS${EditorCss.EVERYWHERE}" + "@media $PHONE{" + tokens() + BOTH + SyncCardsCss.PHONE + EditorCss.PHONE + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE${SyncCardsCss.side}}\n"
         LookCss.names(css).lines().filter { it.isNotBlank() }.joinToString("\n") + "\n"
     }
 }

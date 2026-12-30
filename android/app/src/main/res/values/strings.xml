@@ -1266,8 +1266,6 @@
     <string name="tools_section_music_desc">See what is in your playlists.</string>
     <string name="tools_section_move">Move and copy</string>
     <string name="tools_section_move_desc">Take playlists to another service, or out as files.</string>
-    <string name="tools_section_clean">Clean up</string>
-    <string name="tools_section_clean_desc">Fix duplicates and tracks that no longer play.</string>
     <string name="tools_section_share">Create</string>
     <string name="tools_section_share_desc">New playlists from artists you like, with or without an AI key.</string>
     <string name="tools_section_safety">Safety</string>

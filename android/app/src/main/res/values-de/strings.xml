@@ -1250,8 +1250,6 @@
     <string name="tools_section_music_desc">Sieh nach, was in deinen Playlists steckt.</string>
     <string name="tools_section_move">Verschieben und kopieren</string>
     <string name="tools_section_move_desc">Playlists zu einem anderen Dienst bringen oder als Dateien sichern.</string>
-    <string name="tools_section_clean">Aufräumen</string>
-    <string name="tools_section_clean_desc">Duplikate und nicht mehr abspielbare Songs beheben.</string>
     <string name="tools_section_share">Erstellen</string>
     <string name="tools_section_share_desc">Neue Playlists aus Künstlern, die du magst, mit oder ohne KI-Schlüssel.</string>
     <string name="tools_section_safety">Sicherheit</string>

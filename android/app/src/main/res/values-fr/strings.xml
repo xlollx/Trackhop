@@ -1257,8 +1257,6 @@
     <string name="tools_section_music_desc">Vois ce que contiennent tes playlists.</string>
     <string name="tools_section_move">Déplacer et copier</string>
     <string name="tools_section_move_desc">Emmène tes playlists vers un autre service, ou sors-les en fichiers.</string>
-    <string name="tools_section_clean">Nettoyage</string>
-    <string name="tools_section_clean_desc">Corrige les doublons et les titres qui ne sont plus lisibles.</string>
     <string name="tools_section_share">Créer</string>
     <string name="tools_section_share_desc">De nouvelles playlists à partir d\'artistes que tu aimes, avec ou sans clé d\'IA.</string>
     <string name="tools_section_safety">Sécurité</string>

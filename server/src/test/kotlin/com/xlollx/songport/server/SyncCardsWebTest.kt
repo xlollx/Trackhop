@@ -129,7 +129,9 @@ class SyncCardsWebTest {
         val road = card("sync-road")
         assertEquals(3, Regex("action=\"/syncs/road/preview\"").findAll(road).count())
         assertTrue("""<a class="button secondary" href="/syncs/road#edit">Edit</a>""" in road.substringBefore("class=\"cf\""))
-        assertTrue("the form Edit leads to", """action="/syncs/road/schedule" class="card" id="edit"""" in f.get("/syncs/road").body())
+        assertTrue("the form Edit leads to", """action="/syncs/road/schedule" class="card wd" id="edit"""" in f.get("/syncs/road").body())
+        // On a phone it leads to the editor, a page of its own.
+        assertTrue("href=\"/syncs/road/edit\"" in road.substringAfter("class=\"cf\""))
         // The sync's own page has them already, and no menu of the list.
         assertFalse("class=\"menu\"" in f.get("/syncs/road").body().substringBefore("id=\"edit\""))
         assertEquals(303, f.post("/syncs/road/preview", "home=/").statusCode())
@@ -168,7 +170,8 @@ class SyncCardsWebTest {
         f.post("/multi/$group/toggle", "home=/"); assertTrue(mine().all { it.enabled })
         // A star changes how it looks, never what it does.
         f.post("/multi/$group/favorite", "home=/")
-        assertEquals(303, f.get("/multi/$group/style").statusCode())
+        // "Style" has a page of its own, as in the app.
+        assertTrue("action=\"/multi/$group/style\"" in f.get("/multi/$group/style").body())
     }
 
     /** Places are counted as the list shows them: a multi sync is one, whatever syncs it holds. */

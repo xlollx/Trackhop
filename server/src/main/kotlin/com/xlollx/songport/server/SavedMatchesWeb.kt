@@ -86,6 +86,7 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
         return openName(SongPages.of(env, on, (t ?: Track(id = id, title = "")).copy(id = id, kind = kind)), name)
     }
     val body = StringBuilder(notice(r))
+    body.append(PhoneLook.matchTabs(com.xlollx.songport.sync.ToFix.count(env.store.data), saved = true))
     body.append("""<div class="card"><p class="muted">${th("web_everything_trackhop_remembers_2", """<a href="/tofix">""")}</p>""")
     val kinds = listOf(null to tx("accounts_filter_all"), SavedMatches.Kind.CHOSEN to tx("saved_matches_chosen"), SavedMatches.Kind.NOT_FOUND to tx("web_stats_chart_not_found"), SavedMatches.Kind.IGNORED to tx("saved_matches_ignored"))
     val targets = entries.map { it.targetService }.distinct()

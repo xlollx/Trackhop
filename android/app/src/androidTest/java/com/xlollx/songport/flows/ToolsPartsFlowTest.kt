@@ -64,8 +64,6 @@ class ToolsPartsFlowTest : FlowTest() {
         assertEquals("every group there, in this order", groups, inOrder(groups))
         (groups + listOf(R.string.finder_label, R.string.tools_transfer_title, R.string.files_title, R.string.ai_title, R.string.backup_title).map { s(it) })
             .forEach { assertTrue("$it is among all the services'", top(hasText(it)) > rest) }
-        // Nothing is left of the group whose tools all work on one service.
-        assertFalse(exists(s(R.string.tools_section_clean_desc)))
         // Another service chosen: its name, and what it cannot do said on the row.
         clickTile("Deezer")
         waitNode("Deezer over its tools", heading and hasText("Deezer"))

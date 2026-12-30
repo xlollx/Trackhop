@@ -1250,8 +1250,6 @@
     <string name="tools_section_music_desc">Scopri cosa c\'è nelle tue playlist.</string>
     <string name="tools_section_move">Sposta e copia</string>
     <string name="tools_section_move_desc">Porta le playlist su un altro servizio o fuori, come file.</string>
-    <string name="tools_section_clean">Pulizia</string>
-    <string name="tools_section_clean_desc">Sistema i duplicati e i brani che non si riproducono più.</string>
     <string name="tools_section_share">Crea</string>
     <string name="tools_section_share_desc">Nuove playlist dagli artisti che ti piacciono, con o senza chiave AI.</string>
     <string name="tools_section_safety">Al sicuro</string>

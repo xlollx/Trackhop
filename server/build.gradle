@@ -140,6 +140,8 @@ tasks.named('processResources') { dependsOn versionFile }
 tasks.register('printVersion') { doLast { println serverVersion } }
 
 test {
+    // One JVM for every class: what the made-up servers of 1100 tests leave behind no longer fits beside the biggest file in Gradle's 512 MB.
+    maxHeapSize = '1g'
     // File names with accents (a playlist "Città"): the JVM reads them in the locale's encoding.
     if (!System.getProperty('os.name').startsWith('Windows')) environment 'LC_ALL', 'C.UTF-8'
     // The release switch (Features) is on from 2.0; the tests start with it off, as they were written,
