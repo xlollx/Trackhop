@@ -1241,7 +1241,7 @@
     <string name="backup_folder_stop">Bu klasöre kopyalamayı durdur</string>
     <string name="nav_back">Geri</string>
     <string name="tools_service_title">Araçların servisi</string>
-    <string name="tools_service_hint">Aşağıdaki araçlar bu servis üzerinde çalışır; servisin desteklemedikleri gri görünür.</string>
+    <string name="tools_service_hint">Seçilen servisin adının altındaki araçlar onun üzerinde çalışır; desteklemedikleri gri görünür.</string>
     <string name="tools_go_accounts">Hesaplar\'a git</string>
     <string name="tools_unavailable_on">%1$s üzerinde kullanılamaz</string>
     <string name="tools_section_music">Müziğin</string>

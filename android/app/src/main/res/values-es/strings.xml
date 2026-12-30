@@ -1250,7 +1250,7 @@
     <string name="backup_folder_stop">Dejar de copiar en esta carpeta</string>
     <string name="nav_back">Atrás</string>
     <string name="tools_service_title">Servicio de las herramientas</string>
-    <string name="tools_service_hint">Las herramientas de abajo trabajan sobre este servicio; las que no admite aparecen en gris.</string>
+    <string name="tools_service_hint">Las herramientas bajo el nombre del servicio elegido trabajan sobre él; las que no admite aparecen en gris.</string>
     <string name="tools_go_accounts">Ir a Cuentas</string>
     <string name="tools_unavailable_on">No disponible en %1$s</string>
     <string name="tools_section_music">Tu música</string>

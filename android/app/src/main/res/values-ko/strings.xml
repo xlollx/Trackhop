@@ -1209,7 +1209,7 @@
     <string name="backup_folder_stop">이 폴더로 복사 중지</string>
     <string name="nav_back">뒤로</string>
     <string name="tools_service_title">도구에 사용할 서비스</string>
-    <string name="tools_service_hint">아래 도구는 이 서비스에서 작동해요. 이 서비스가 지원하지 않는 도구는 회색으로 표시돼요.</string>
+    <string name="tools_service_hint">선택한 서비스 이름 아래의 도구는 그 서비스에서 작동해요. 지원하지 않는 도구는 회색으로 표시돼요.</string>
     <string name="tools_go_accounts">계정으로 이동</string>
     <string name="tools_unavailable_on">%1$s에서는 사용할 수 없음</string>
     <string name="tools_section_music">내 음악</string>
