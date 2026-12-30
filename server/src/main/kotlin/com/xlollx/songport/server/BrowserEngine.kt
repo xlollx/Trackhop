@@ -47,7 +47,7 @@ object BrowserEngine {
      * official connectors are ([officialOnly]: the Microsoft Store's package, a person without the others).
      * [sharedDir]: the server's own data folder, where the one key of its browser container is, whoever asks.
      */
-    fun configure(edition: Html.Edition, env: Map<String, String>, officialOnly: Boolean, headless: Boolean, dataDir: File, sharedDir: File = dataDir, os: String = System.getProperty("os.name")) {
+    fun configure(edition: Html.Edition, env: Map<String, String>, officialOnly: Boolean, headless: Boolean, dataDir: File, sharedDir: File = dataDir, os: String = System.getProperty("os.name")!!) {
         place = null
         missing = null
         if (officialOnly || env["TRACKHOP_BROWSER"].equals("off", ignoreCase = true)) return
@@ -175,7 +175,7 @@ internal object BrowserFinder {
     fun profilesRoot(exe: File, dataDir: File, env: Map<String, String>): File {
         val real = runCatching { exe.toPath().toRealPath().toString() }.getOrDefault(exe.path)
         val snap = Regex("^/snap/(?:bin/)?([a-z0-9-]+)").find(exe.path)?.groupValues?.get(1) ?: exe.name.removeSuffix("-browser").takeIf { real.endsWith("/usr/bin/snap") }
-        return if (snap != null) File(env["HOME"] ?: System.getProperty("user.home"), "snap/$snap/common/trackhop-browser") else File(dataDir, "browser")
+        return if (snap != null) File(env["HOME"] ?: System.getProperty("user.home")!!, "snap/$snap/common/trackhop-browser") else File(dataDir, "browser")
     }
 
     /** "Google Chrome", for the pages. */
@@ -368,7 +368,7 @@ internal class BrowserSession(val cdp: Cdp, private val onClose: () -> Unit) : A
 internal class BrowserLauncher(
     val exe: File,
     private val root: File,
-    private val os: String = System.getProperty("os.name"),
+    private val os: String = System.getProperty("os.name")!!,
     val extra: List<String> = emptyList(),
     /** What every start gets besides: the virtual display's own (DISPLAY, HOME). */
     private val environment: Map<String, String> = emptyMap(),
