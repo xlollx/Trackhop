@@ -1,61 +1,85 @@
 # iPhone: ogni connettore e ogni via, accanto ad Android con la Bridge
 
-*Letto dal codice il 30/12/2026 (ramo `ios-whole`, 7babec60e), non a memoria. Android: `installConnectors()` (`providers/Connectors.kt`), i moduli `android/bridge`, `android/ytm`, `android/yandex`. iPhone: `installServerConnectors()` (`server/…/Main.kt`) dentro `ios/pagine`.*
+*Scritto dal codice, non a memoria. "Prima" = ramo `ios-whole`, 7babec60e (30/12/2026). "Ora" = ramo `ios-connectors`. Android: `installConnectors()` (`providers/Connectors.kt`), `android/bridge`, `android/ytm`, `android/yandex`. iPhone: `installServerConnectors()` (`server/…/Main.kt`) dentro `ios/pagine`.*
 
-**Prove.** **S** = cliccato nel simulatore contro un servizio finto. **M** = le prove del motore per quel servizio, contro server finti, passano nel simulatore (3.870 su 3.903, corsa 51872683065). **C** = compila, stesso codice di Docker, mai cliccato sull'iPhone. Nessuna riga è provata con un account vero.
+**Prove.** Nessuna riga è provata con un account vero.
+- **S** = cliccato nel simulatore, in WebKit, contro un sito finto (`WaysInTests`).
+- **L** = cliccato su Linux: il programma dell'app, un Chrome al posto delle viste web, siti finti (`ios/prove/accessi.py`, `cartelle.py`).
+- **M** = le prove del motore per quel servizio passano nel simulatore contro server finti (corsa 51872683065, prima di questo ramo).
+- **C** = compila, mai provato sull'iPhone.
+- **P** = la prima pagina vera del sito è stata aperta nel simulatore e guardata; niente è stato scritto.
 
 ## 1. Vie ufficiali
 
-| Connettore | Via su Android | iPhone all'inizio (30/12) | Prova |
-|---|---|---|---|
-| Spotify | chiave propria, finestra di sistema | c'è | M |
-| **Apple Music** | chiave sviluppatore propria, pagina MusicKit | **manca**: non è nemmeno nell'elenco, la pagina di Apple c'era solo in Android | – |
-| YouTube Music (API di Google) | chiave propria; anche col file JSON di Google | c'è; il file JSON no (si copiano i due valori) | M |
-| TIDAL | finestra di sistema | c'è | S |
-| Deezer, iBroadcast, Jamendo, Audius | finestra di sistema | c'è | M |
-| KKBOX, osu! | chiave | c'è | M |
+| Connettore | Via su Android | iPhone prima | iPhone ora | Prova |
+|---|---|---|---|---|
+| Spotify, TIDAL, Deezer, iBroadcast, Jamendo, Audius | finestra di sistema | c'è | uguale | TIDAL S, altri M |
+| **Apple Music** | gettone sviluppatore proprio, pagina MusicKit | mancava | c'è: la stessa pagina MusicKit in una finestra dell'app, la finestra di Apple sopra | L |
+| YouTube Music (API di Google) | chiave propria, anche dal file JSON di Google | c'era, senza il file | c'è anche il file (anche su Docker e Desktop) | M; file: prova JVM |
+| KKBOX, osu! | chiave | c'è | uguale | M |
 
 ## 2. Vie non ufficiali, con un account
 
-| Connettore | Via su Android (Bridge) | iPhone all'inizio (30/12) | Prova |
-|---|---|---|---|
-| Spotify (web) | pagina del sito, poi lettore nascosto | il sito si apre, ma senza lettore nascosto il token non arriva | C |
-| **Apple Music (web)** | pagina del sito; rinnovo in pagina nascosta | **manca** l'accesso; solo il codice incollato | C |
-| **SoundCloud con account** | pagina del sito; rinnovo in pagina nascosta | **manca** l'accesso; solo il codice incollato, che dura un'ora | C |
-| **Amazon Music** | pagina del sito, poi lettore nascosto | **manca**: la pagina dice "non su iPhone" | – |
-| YouTube Music (web) | pagina di Google | si apre ma Google rifiuta le viste web delle app; si incolla | C |
-| Deezer (web) | pagina del sito | c'è | S |
-| Audiomack, Tunefind | pagina del sito | c'è, bastano i cookie | C |
-| **Qobuz, Anghami** | pagina del sito, sessione letta dalle chiamate della pagina; o incollata | la pagina si apre ma **non basta**: la sessione non è nei cookie. Si incolla | C |
-| **LiveOne, Gaana** | pagina del sito, sessione letta dalla memoria della pagina; o incollata | come sopra | C |
-| Last.fm (sessione web, per i "mi piace") | cookie incollati | c'è | M |
-| Più account dello stesso servizio | un profilo per account | c'è per tutti tranne quelli in grassetto | C |
+Una vista web dell'app (WebKit, il motore di Safari) fa da browser: la finestra per l'accesso, una pagina nascosta per lavorare, i cookie in un archivio per ogni account. Si presenta sempre come WebKit di questo iPhone, mai come Chrome o un altro dispositivo.
+
+| Connettore | Come si presenta | Dopo l'accesso | Prima | Ora: prova |
+|---|---|---|---|---|
+| **YouTube Music (web)** | la vista così com'è, come Android; se Google la rifiuta, una sola volta con la fine di Safari | si chiude da sola; le chiamate partono da una pagina nascosta di music.youtube.com; sessione rinnovata dalla pagina; blocco di Google mostrato alla persona | "Google rifiuta", si incollava | S, P (la pagina di Google si apre e non rifiuta), L |
+| **Apple Music (web)** | la vista così com'è | si chiude da sola; rinnovo in pagina nascosta | mancava | S, L |
+| Spotify (web) | telefono sulla pagina d'accesso, sito da computer per il lettore nascosto | si chiude da sola; il gettone lo chiede il lettore di Spotify | senza gettone | L |
+| **SoundCloud** | la vista così com'è | si chiude da sola; rinnovo in pagina nascosta | mancava | L |
+| **Amazon Music** | "Sito desktop" di iOS; prima il suo avviso da accettare, come su Docker | si chiude da sola; lavora in pagina nascosta | mancava | L |
+| Deezer (web), Audiomack | sito desktop | si chiude da sola | c'era | L |
+| Tunefind | sito desktop | "Fine" a mano | c'era | L |
+| **Qobuz** | sito desktop, largo 1280 | "Fine" a mano; sessione letta dalle chiamate della pagina | non bastava | L |
+| **Anghami** | sito desktop, largo 1280 | si chiude da sola; sessione letta dalle chiamate della pagina | non bastava | L |
+| **LiveOne, Gaana** | sito desktop | si chiude da sola; sessione letta dalla memoria della pagina | non bastava | L |
+| Last.fm (sessione web, "mi piace") | – | cookie incollati, come su Android | c'è | M |
+| Più account dello stesso servizio | – | un archivio di cookie per account | non per tutti | L (YouTube Music) |
+
+Resta, piegato sotto, "incolla la sessione di un browser".
 
 ## 3. Letture pubbliche, senza account
 
-NetEase, QQ Music, JioSaavn, Gaana, Anghami, Tunefind, SoundCloud da link, Yandex Music, TikTok da link, Vivaticket: **ci sono**, stesso codice **[M]**.
-
-| Manca | Perché |
-|---|---|
-| TicketOne (date dei concerti) | Android legge la pagina del sito in una vista nascosta; nemmeno Docker ce l'ha |
-| TikTok, "suono originale" riconosciuto dal suono | sull'iPhone manca la lettura dell'MP3 |
-| Radio: titoli delle stazioni https | la connessione a pezzi dell'iPhone sa solo http |
+| Fonte | Prima | Ora | Prova |
+|---|---|---|---|
+| NetEase, QQ Music, JioSaavn, Gaana, Anghami, Tunefind, SoundCloud da link, Yandex Music, TikTok da link, Vivaticket | c'è | uguale | M |
+| TicketOne (date dei concerti) | mancava | pagina nascosta con gli stessi script di Android | L |
+| TikTok, "suono originale" riconosciuto dal suono | mancava | c'è, il suono lo legge iOS | C |
+| Radio https: titoli in onda | mancava | c'è | C |
 
 ## 4. Server di casa, file, giochi
 
-Navidrome e altri Subsonic, Jellyfin (anche Quick Connect), Emby, Plex (anche "Accedi con Plex"), Koel, Funkwhale, Synology, Lyrion, Mopidy, Kodi, Maloja, Last.fm, Libre.fm, ListenBrainz, 1001 Albums, Beat Saber, file, classifiche, Shazam, playlist da link: **ci sono [M]**.
-
-| Manca | Perché |
-|---|---|
-| Clone Hero e YARG | chiedono il percorso di una cartella; su iPhone va scelta da File |
-| Cartella dove scrivere le playlist dei giochi e di Kodi | la stessa cosa |
+| | Prima | Ora | Prova |
+|---|---|---|---|
+| Navidrome e altri Subsonic, Jellyfin (anche Quick Connect), Emby, Plex, Koel, Funkwhale, Synology, Lyrion, Mopidy, Kodi, Maloja, Last.fm, Libre.fm, ListenBrainz, 1001 Albums, Beat Saber, file, classifiche, Shazam, playlist da link | c'è | uguale | M |
+| Clone Hero e YARG | mancava | cartella scelta da File, ritrovata al riavvio | L; scelta e salvata nel simulatore (S), riletta dopo il riavvio solo L |
+| Cartella dei giochi (Beat Saber, osu!), di Kodi, dei brani cercati, dei backup | mancava | lo stesso pulsante | L |
 
 ## 5. Altre vie di Android
 
-| Via | iPhone |
-|---|---|
-| Servizi fai da te, dal sito aperto nell'app | c'è solo con un file HAR caricato e i cookie incollati |
-| Browser di setlist.fm senza chiave | no; il link di una scaletta sì |
-| Plugin in un'app a parte (la Bridge) | non serve: qui è già tutto dentro. iOS non lascia parlare due app così |
-| Sessioni spostate con il backup completo | c'è |
-| Verifica di Google ("Sorry…") mostrata per passarla a mano | no |
+| Via | iPhone ora | Prova |
+|---|---|---|
+| setlist.fm senza chiave, dal suo sito | c'è: finestra, si apre un concerto, "Fine" | L |
+| Pagina di Google quando blocca YouTube Music | c'è, mostrata alla persona | L |
+| Servizi fai da te | spenti, come oggi su Android | – |
+| Plugin in un'app a parte (la Bridge) | non serve: qui è già tutto dentro; iOS non lascia parlare due app così | – |
+| Sessioni spostate con il backup completo | c'è | M |
+
+## 6. Limiti noti
+
+- **iOS può fermare l'app fuori dallo schermo**, e con lei le pagine nascoste: quei servizi lavorano con l'app aperta.
+- **iOS 15 e 16**: l'archivio dei cookie per account vive finché l'app è aperta; al riavvio la pagina riceve i cookie salvati con l'account.
+- **Le richieste fatte da un worker della pagina non si vedono**: se Spotify, Qobuz o Anghami chiedessero il gettone da lì, l'accesso non si chiuderebbe. Solo un account vero lo dice.
+- **Pagine vere mai aperte nelle prove**, perché il loro robots.txt non lo permette: Spotify, Audiomack, LiveOne, Qobuz, Amazon.
+
+## 7. Schermate: Android e iPhone
+
+| Android | iPhone | Cosa cambia e perché |
+|---|---|---|
+| Foglio "Connessione a…" prima dell'accesso | scheda nella pagina del servizio, con le stesse frasi | una pagina, non un foglio; "Keychain" al posto di "Android Keystore" |
+| Avviso di responsabilità | scheda, una volta sola, stesse parole | una pagina, non una finestra di dialogo |
+| Finestra del sito (LoginActivity, WebLoginActivity) | finestra dell'app con "Annulla" e "Fine" | la barra è quella di iOS |
+| Apple Music, la chiave passo per passo | passi in un elenco, campo, "Connetti" | Android mostra un passo alla volta |
+| Cartella di Clone Hero | "Scegli una cartella" apre File | la finestra è quella di iOS |
+| setlist.fm: pulsanti sotto la pagina del concerto | "Fine", poi la scaletta con "Salva come playlist" | la scelta tra playlist nuova e una che c'è già si fa dopo |
