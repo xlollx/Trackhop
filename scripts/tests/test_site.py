@@ -307,6 +307,25 @@ class Site(unittest.TestCase):
             self.assertIn(f'href="{"" if lang == "en" else "/" + lang}/older-versions"', new)
 
 
+class OfficialVersions(unittest.TestCase):
+    """"Trackhop's official versions are only the ones listed on trackhop.org": then the list has to be whole, and be reached."""
+    ROOT = Path(__file__).resolve().parents[2]
+    LIST = "/guide/versions#official-downloads"
+
+    def test_every_live_channel_is_in_the_list(self):
+        guide = (self.ROOT / "docs/guide/versions.md").read_text(encoding="utf-8")
+        listed = guide.split("\n## Official downloads\n")[1].split("\n## ")[0]
+        rows = re.findall(r"^\| ([^|]+?) \|[^|]*\| ([^|]*) \|", (self.ROOT / "packaging/README.md").read_text(encoding="utf-8"), re.M)
+        live = [re.sub(r" \(.*", "", name) for name, status in rows if "**live**" in status.lower()]
+        self.assertGreater(len(live), 10)
+        self.assertEqual([], [c for c in live + ["Google Play", "AppGallery", "F-Droid", "Obtainium", "SourceForge", "itch.io", "Azure", "ghcr.io"] if c not in listed])
+
+    def test_the_readme_and_every_home_page_lead_to_it(self):
+        texts = {p.stem: p.read_text(encoding="utf-8") for p in (self.ROOT / "docs/_data/home").glob("*.yml")}
+        texts["README"] = (self.ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual([], [k for k, t in texts.items() if self.LIST not in t])
+
+
 class PageDates(unittest.TestCase):
     """The sitemap's lastmod: a page made of data changes when the data does."""
 

@@ -301,6 +301,9 @@ a.card.link .go { margin-top: 12px; color: var(--link); font-weight: 500; font-s
 .panel { margin-top: 14px; }
 .panel .more { margin-top: 12px; font-size: .92rem; color: var(--hero-ink-2); }
 .panel .more a { color: inherit; text-decoration: underline; }
+/* Which versions are ours: a quiet line under the downloads. */
+.official { margin: 12px 0 0; font-size: .85rem; line-height: 1.45; color: var(--hero-ink-2); max-width: 60ch; }
+.official a { color: inherit; text-decoration: underline; }
 .iphone-note { margin: 12px 0 0; font-size: .92rem; line-height: 1.45; color: var(--hero-ink-2); max-width: 52ch; }
 .iphone-note strong { color: var(--hero-ink); font-weight: 500; }
 .iphone-note a { color: inherit; text-decoration: underline; }

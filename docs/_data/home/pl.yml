@@ -9,6 +9,7 @@ tab_phone: Android
 tab_computer: Komputer
 tab_server: Własny serwer
 tab_cloud: 'Chmura'
+official: "Oficjalne wersje Trackhop to tylko te <a href='/guide/versions#official-downloads'>wymienione na trackhop.org</a>."
 iphone_note: "<strong>Masz iPhone'a lub iPada?</strong> Nie ma aplikacji: z Trackhop korzystasz w Safari, na własnym serwerze. <a href='/guide/iphone'>Jak to działa</a>"
 play_alt: "Pobierz z Google Play"
 play_note: 'Już dostępna'

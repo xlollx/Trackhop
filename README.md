@@ -77,6 +77,8 @@ iphone-alpha:end -->
   <a href="https://railway.com/deploy/NC9rYj?referralCode=a8qH2n"><img src="docs/assets/badges/railway.svg" height="56" alt="Deploy on Railway"></a>
 </p>
 
+<p align="center"><sub>Trackhop's official versions are only the ones <a href="https://trackhop.org/guide/versions#official-downloads">listed on trackhop.org</a>.</sub></p>
+
 <p align="center"><b>♥ Thank you</b> to the people who keep Trackhop free:<br>
 <!-- supporters:start -->
 THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mixtape · Anonymous Encore · Anonymous B-side · Ingo Wolf · Villordsutch · Il terronazzo · Alan · Anonymous Bassline · Anonymous Night Owl · Daniel · POPLOP007 · Tom · Ferxizz · Henry · Joshua · Lucas Camilo Carvalho · Greg · xlollx

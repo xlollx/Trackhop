@@ -116,6 +116,7 @@ The Desktop version is set here, once, for every language.
         </div>
         <p class="more">{{ h.cloud_more | default: en.cloud_more }}</p>
       </div>
+      <p class="official">{{ h.official | default: en.official }}</p>
       <p class="iphone-note" id="iphone-note">{% if site.data.iphone_alpha.show %}{{ site.data.iphone_alpha.text[hl].note }}{% else %}{{ h.iphone_note | default: en.iphone_note }}{% endif %}</p>
       <script>
         (function () {
