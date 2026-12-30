@@ -219,7 +219,7 @@ struct SyncStrip: View {
                 GeometryReader { g in
                     Capsule().fill(look.line).overlay(alignment: .leading) { Capsule().fill(look.accent).frame(width: g.size.width * CGFloat(c.done) / CGFloat(max(c.total, 1))) }
                 }.frame(height: 4).accessibilityHidden(true)
-                Text(long.note ?? (say(long.keeps ? "ios_leave_open" : long.goes ? "ios_goes_about" : "ios_outside")))
+                Text(long.note ?? (say(long.keeps ? "ios_leave_open" : long.goes ? "ios_goes_about" : "ios_outside") + (long.goes && !long.keeps ? " " + say("ios_asks") : "")))
                     .font(.footnote).foregroundColor(look.faint)
             }
             .foregroundColor(look.ink)
@@ -246,7 +246,7 @@ struct LongQuestion: View {
                 Text(say("ios_pace", said(c.total - c.done), c.service, c.pace.formatted(.number.precision(.fractionLength(0...1)).locale(LongSync.spoken))))
                     .font(.subheadline).foregroundColor(look.faint).padding(.horizontal, 16).padding(.vertical, 8)
             }
-            if long.goes { option(say("ios_long_go"), say("ios_goes_about"), "checkmark") { choose(false, remember) } }
+            if long.goes { option(say("ios_long_go"), say("ios_goes_about") + " " + say("ios_asks"), "checkmark") { choose(false, remember) } }
             option(say("ios_long_keep"), say("ios_keep_about"), "sun.max") { choose(true, remember) }
             if !long.goes { option(say("ios_stop"), say("ios_stop_about"), "pause.fill") { choose(false, remember) } }
             Toggle(say("ios_every"), isOn: $remember).font(.callout).tint(look.on).padding(.horizontal, 16).padding(.vertical, 12)

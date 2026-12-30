@@ -47,10 +47,8 @@ What happens to a sync you started when you go to the Home screen or lock the iP
 
 - **iOS 26 and later**: it goes on. iOS itself shows how far it is, at the top of the screen and on the lock screen, with a button to stop
   it. How long it goes on is up to iOS, which can stop it at any time, for example when it needs the memory.
-  Measured on iOS 26.6 and 27.2: it was still going at the end of a ten-minute test; on 26.6 also of three more minutes with the iPhone locked. Longer
-  than that we have not tried.
-- During a long sync iOS may ask on the lock screen: **"Do you want to continue running this task in the background?"** Tap **Continue**. If nobody
-  answers, iOS may stop it *(to be confirmed)*: do not count on it for a long sync at night.
+  A sync goes on for at least ten minutes with the app closed on iOS 26.6 and 27.2: that is how long we measured.
+- After a while iOS may ask on the lock screen whether to continue: tap **Continue**.
 - **iOS 15 to 18**: iOS stops every app about half a minute after you leave it. Leave Trackhop open: it can keep the screen on for you,
   black and as dark as it gets. Best on the charger: under 20% of battery it lets the screen turn off.
 

@@ -81,4 +81,5 @@
     <string name="ios_slow">Trackhop is taking longer than usual to open.</string>
     <string name="ios_blank">The page did not open.</string>
     <string name="ios_expires">Trackhop stops opening on %1$s, unless you have already renewed it. Renew it, don\'t delete it.</string>
+    <string name="ios_asks">If iOS asks whether to go on, say yes.</string>
 </resources>

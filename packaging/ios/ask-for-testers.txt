@@ -18,7 +18,8 @@ What to know before you say yes:
   not, the guide has two other ways, not tried yet.
 - Apple lets apps installed this way work for 7 days. You renew it on the iPhone, with a few taps.
 - On iOS 26 and later a sync you start can go on when you leave the app, for as long as iOS allows: on iOS 26.6 and 27.2 it went on for our
-  whole ten-minute test. In a long one iOS may ask on the lock screen whether to continue. On iOS 15 to 18 iOS stops every app about
+  whole ten-minute test. After a while iOS may ask on the lock screen
+  whether to continue: tap Continue. On iOS 15 to 18 iOS stops every app about
   half a minute after you leave it: there Trackhop can keep the screen on. A stopped sync goes on when you open the app. No sync starts by itself at a
   set time: for syncs every night, use Docker or Desktop.
 - It is an alpha: use playlists you can do without.
@@ -54,7 +55,8 @@ Che cosa sapere prima di dire sì:
   guida ha altre due strade, non ancora provate.
 - Apple fa funzionare per 7 giorni le app installate così. Si rinnova dall'iPhone, con pochi tocchi.
 - Da iOS 26 in poi una sincronizzazione avviata da te può continuare quando esci dall'app, finché iOS lo permette: su iOS 26.6 e 27.2 è
-  andata avanti per tutta la nostra prova di dieci minuti. In una lunga iOS può chiedere sulla schermata di blocco se continuare. Da iOS 15 a 18 iOS ferma ogni app
+  andata avanti per tutta la nostra prova di dieci minuti. Dopo un po' iOS può chiedere sulla schermata di blocco
+  se continuare: tocca Continua. Da iOS 15 a 18 iOS ferma ogni app
   circa mezzo minuto dopo che ne esci: lì Trackhop può tenere acceso lo schermo. Una sincronizzazione fermata riprende quando apri l'app.
   Nessuna parte da sola a un'ora fissa: per farle ogni notte usa Docker o Desktop.
 - È un'alpha: usa playlist di cui puoi fare a meno.

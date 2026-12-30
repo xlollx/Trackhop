@@ -81,4 +81,5 @@
     <string name="ios_slow">Trackhop ci mette più del solito ad aprirsi.</string>
     <string name="ios_blank">La pagina non si è aperta.</string>
     <string name="ios_expires">Scadenza di Trackhop: %1$s. Poi non si apre più, se non l\'hai già rinnovato. Rinnovalo, non eliminarlo.</string>
+    <string name="ios_asks">Se iOS chiede se continuare, rispondi di sì.</string>
 </resources>

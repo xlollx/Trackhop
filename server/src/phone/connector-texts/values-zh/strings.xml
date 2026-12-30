@@ -81,4 +81,5 @@
     <string name="ios_slow">Trackhop 打开的时间比平时长。</string>
     <string name="ios_blank">页面没有打开。</string>
     <string name="ios_expires">Trackhop 到期日：%1$s。如果还没有续期，之后将无法打开。请续期，不要删除。</string>
+    <string name="ios_asks">如果 iOS 询问是否继续，请选择继续。</string>
 </resources>

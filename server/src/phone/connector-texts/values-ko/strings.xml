@@ -81,4 +81,5 @@
     <string name="ios_slow">Trackhop을 여는 데 평소보다 오래 걸리고 있습니다.</string>
     <string name="ios_blank">페이지가 열리지 않았습니다.</string>
     <string name="ios_expires">Trackhop 만료일: %1$s. 이미 갱신하지 않았다면 그 후에는 열리지 않습니다. 삭제하지 말고 갱신하세요.</string>
+    <string name="ios_asks">계속할지 iOS가 물으면 계속을 선택하세요.</string>
 </resources>
