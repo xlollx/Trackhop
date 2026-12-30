@@ -5637,4 +5637,20 @@
     <string name="link_share_artist">以链接分享歌手 %1$s</string>
     <string name="link_got_album">送你一张专辑</string>
     <string name="link_got_artist">向你推荐一位歌手</string>
+    <string name="linkup_switch">有变化时提示我告诉对方</string>
+    <string name="linkup_switch_desc">同步发现这个歌单有变化时，Trackhop 会准备一条写明变化的消息。由你选择应用并发送，不会自动发出任何内容。</string>
+    <string name="linkup_kind">通过链接发送后有变化的歌单</string>
+    <string name="linkup_ask">%1$s。要告诉对方吗？</string>
+    <string name="linkup_tell">告诉对方</string>
+    <string name="linkup_tell_desc">打开你的消息应用，附上简短文字和链接。用 Trackhop 建了副本的人可以从那里更新。</string>
+    <string name="linkup_new_desc">%1$d 首歌曲。Trackhop 会在你自己的服务上建一个副本。这个歌单以后的链接可以更新它，每次都会先问你。</string>
+    <string name="linkup_new">创建我的副本</string>
+    <string name="linkup_look">只看歌曲</string>
+    <string name="linkup_working">%1$s：Trackhop 正在处理你的副本</string>
+    <string name="linkup_update_title">更新%1$s？</string>
+    <string name="linkup_update_count">要添加：%1$d · 要移除：%2$d</string>
+    <string name="linkup_update_note">只会移除随这些链接来的歌曲，你自己添加的会保留。</string>
+    <string name="linkup_same">你的%1$s副本已是最新。</string>
+    <string name="linkup_missing">这个链接只包含%1$s最近的变化，缺少之前的内容。请向发送者索取完整歌单。</string>
+    <string name="linkup_part">这个歌单分为 %2$d 个链接，目前收到 %1$d 个。请把其余的也打开，顺序不限。</string>
 </resources>

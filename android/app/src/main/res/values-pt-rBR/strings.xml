@@ -5813,4 +5813,20 @@
     <string name="link_share_artist">Compartilhar o artista %1$s como link</string>
     <string name="link_got_album">Um álbum para você</string>
     <string name="link_got_artist">Um artista para você</string>
+    <string name="linkup_switch">Sugerir avisar quando mudar</string>
+    <string name="linkup_switch_desc">Quando uma sincronização percebe que esta playlist mudou, o Trackhop prepara uma mensagem com as mudanças. Você escolhe o app e envia: nada sai sozinho.</string>
+    <string name="linkup_kind">Enviadas por link, alteradas desde então</string>
+    <string name="linkup_ask">%1$s. Avisar?</string>
+    <string name="linkup_tell">Avisar</string>
+    <string name="linkup_tell_desc">Abre seus apps de mensagens com um texto curto e o link. Quem tem uma cópia feita com o Trackhop pode atualizá-la por ali.</string>
+    <string name="linkup_new_desc">%1$d músicas. O Trackhop cria uma cópia no seu próprio serviço. Os próximos links desta playlist poderão atualizá-la, sempre perguntando antes.</string>
+    <string name="linkup_new">Criar minha cópia</string>
+    <string name="linkup_look">Só ver as músicas</string>
+    <string name="linkup_working">%1$s: o Trackhop está cuidando da sua cópia</string>
+    <string name="linkup_update_title">Atualizar %1$s?</string>
+    <string name="linkup_update_count">A adicionar: %1$d · A remover: %2$d</string>
+    <string name="linkup_update_note">Só são removidas músicas que vieram com estes links. As que você adicionou ficam.</string>
+    <string name="linkup_same">Sua cópia de %1$s já está em dia.</string>
+    <string name="linkup_missing">Este link só traz as últimas mudanças de %1$s, e falta o que vem antes. Peça a playlist inteira a quem enviou.</string>
+    <string name="linkup_part">Esta playlist vem em %2$d links e até agora chegaram %1$d. Abra os outros também, em qualquer ordem.</string>
 </resources>

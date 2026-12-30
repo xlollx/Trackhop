@@ -6166,4 +6166,20 @@
     <string name="link_share_artist">Поделиться исполнителем %1$s ссылкой</string>
     <string name="link_got_album">Альбом для вас</string>
     <string name="link_got_artist">Исполнитель для вас</string>
+    <string name="linkup_switch">Предлагать сообщить об изменениях</string>
+    <string name="linkup_switch_desc">Когда синхронизация заметит, что этот плейлист изменился, Trackhop подготовит сообщение с изменениями. Приложение выбираете и отправляете вы: само ничего не уходит.</string>
+    <string name="linkup_kind">Отправлены ссылкой, с тех пор изменились</string>
+    <string name="linkup_ask">%1$s. Сообщить?</string>
+    <string name="linkup_tell">Сообщить</string>
+    <string name="linkup_tell_desc">Откроет ваши мессенджеры с коротким текстом и ссылкой. У кого есть копия, сделанная в Trackhop, сможет обновить её оттуда.</string>
+    <string name="linkup_new_desc">Песен: %1$d. Trackhop создаст копию на вашем сервисе. Следующие ссылки этого плейлиста смогут её обновить, всегда с вашего согласия.</string>
+    <string name="linkup_new">Создать мою копию</string>
+    <string name="linkup_look">Только посмотреть песни</string>
+    <string name="linkup_working">%1$s: Trackhop работает над вашей копией</string>
+    <string name="linkup_update_title">Обновить %1$s?</string>
+    <string name="linkup_update_count">Добавить: %1$d · Убрать: %2$d</string>
+    <string name="linkup_update_note">Убираются только песни, пришедшие с этими ссылками. Добавленные вами останутся.</string>
+    <string name="linkup_same">Ваша копия %1$s уже обновлена.</string>
+    <string name="linkup_missing">В этой ссылке только последние изменения плейлиста %1$s, а того, что было до них, здесь нет. Попросите у отправителя весь плейлист.</string>
+    <string name="linkup_part">Этот плейлист состоит из ссылок, всего их %2$d, пока пришло %1$d. Откройте и остальные, в любом порядке.</string>
 </resources>

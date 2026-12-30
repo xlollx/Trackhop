@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
 /**
  * Tools › News about your playlists ([PlaylistNotices]), where the day's notice and its entry in the
  * bell lead: a section for each kind, a card for each playlist. What a card shows and offers is its
- * kind's own: [WatchedRows], [SwappedRows], [GoneRows].
+ * kind's own: [WatchedRows], [SwappedRows], [GoneRows], [SentRows].
  */
 @Composable
 internal fun PlaylistNoticesPage(snackbar: SnackbarHostState, onReplace: (PlaylistNotices.Entry) -> Unit) {
@@ -60,12 +60,14 @@ internal fun kindTitle(kind: PlaylistNotices.Kind): Int = when (kind) {
     PlaylistNotices.Kind.WATCHED -> R.string.notices_kind_watched
     PlaylistNotices.Kind.SWAPPED -> R.string.notices_kind_swapped
     PlaylistNotices.Kind.GONE -> R.string.notices_kind_gone
+    PlaylistNotices.Kind.SENT -> R.string.linkup_kind
 }
 
 private fun kindColor(kind: PlaylistNotices.Kind): JobColor = when (kind) {
     PlaylistNotices.Kind.WATCHED -> JobColor.TEAL
     PlaylistNotices.Kind.SWAPPED -> JobColor.ORANGE
     PlaylistNotices.Kind.GONE -> JobColor.PINK
+    PlaylistNotices.Kind.SENT -> JobColor.BLUE
 }
 
 /** One playlist: its name, its service and when; what its kind has to show; and the way out of the list. */
@@ -81,6 +83,7 @@ private fun ColumnScope.NoticeCard(e: PlaylistNotices.Entry, snackbar: SnackbarH
         PlaylistNotices.Kind.WATCHED -> WatchedRows(e, snackbar)
         PlaylistNotices.Kind.SWAPPED -> SwappedRows(e, snackbar)
         PlaylistNotices.Kind.GONE -> GoneRows(e, snackbar, onReplace)
+        PlaylistNotices.Kind.SENT -> SentRows(e)
     }
     PrefBlock(indent = false) {
         TextButton(onClick = { scope.launch { withContext(Dispatchers.IO) { if (e.kind.state) SongSwaps.acceptAll(ctx.env, e) else PlaylistNotices.remove(ctx.env, e.id) } } }, Modifier.testTag("notice_remove_${e.id}")) {

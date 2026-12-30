@@ -644,7 +644,8 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     val name = pick?.playlist?.name.orEmpty()
     // One link, or several for a long playlist (each one gets through chat apps on its own).
     val follow = rememberFollow(pick?.provider, pick?.playlist, name)
-    val parts = rememberLinks(name.ifBlank { stringResource(R.string.card_unnamed_playlist) }, tracks, twins, followInvitation(follow)).orEmpty()
+    val update = rememberLinkUpdate(pick?.provider?.id, pick?.playlist?.id, name)
+    val parts = rememberLinks(name.ifBlank { stringResource(R.string.card_unnamed_playlist) }, tracks, twins, followInvitation(follow), update).orEmpty()
     FollowDialogs(follow) { scope.launch { snackbar.showSnackbar(it) } }
     // The saved albums or the followed artists make no link together, and each makes one.
     val list = tracks.orEmpty().filter { it.kind != Track.KIND_PODCAST }
@@ -654,7 +655,7 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
         if (busy) ToolLoading(stringResource(R.string.loading))
         error?.let { ToolError(it, onRetry = { reads++ }) }
         if (tracks != null) LinkTwinsChoice(twins) { scope.launch { snackbar.showSnackbar(it) } }
-        if (parts.isNotEmpty()) FollowChoice(follow)
+        if (parts.isNotEmpty()) { FollowChoice(follow); LinkUpdateChoice(update) }
         // The link, ready to go: on the tool's colours, with its address and the two things to do with it.
         if (parts.isNotEmpty()) Box(Modifier.fillMaxWidth().clip(ToolHeroShape).background(id.brush).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f))) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -682,7 +683,7 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = { shareText(ctx, ctx.getString(R.string.discover_link_message, label, b.url)) }, modifier = Modifier.weight(1.6f).heightIn(min = 52.dp),
+                            onClick = { update.handed(); shareText(ctx, ctx.getString(R.string.discover_link_message, label, b.url)) }, modifier = Modifier.weight(1.6f).heightIn(min = 52.dp),
                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = white, contentColor = androidx.compose.ui.graphics.Color(0xFF0D3C7A)),
                         ) {
                             Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
@@ -690,6 +691,7 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
                         }
                         OutlinedButton(
                             onClick = {
+                                update.handed()
                                 clipboard.setText(AnnotatedString(b.url))
                                 scope.launch { snackbar.showSnackbar(ctx.getString(R.string.discover_link_copied)) }
                             },

@@ -5804,4 +5804,20 @@
     <string name="link_share_artist">Artist %1$s als Link teilen</string>
     <string name="link_got_album">Ein Album für dich</string>
     <string name="link_got_artist">Ein Artist für dich</string>
+    <string name="linkup_switch">Vorschlagen, Bescheid zu geben, wenn sie sich ändert</string>
+    <string name="linkup_switch_desc">Wenn eine Synchronisierung feststellt, dass sich diese Playlist geändert hat, bereitet Trackhop eine Nachricht mit den Änderungen vor. Du wählst die App und sendest sie: Von allein geht nichts raus.</string>
+    <string name="linkup_kind">Per Link gesendet, seitdem geändert</string>
+    <string name="linkup_ask">%1$s. Bescheid geben?</string>
+    <string name="linkup_tell">Bescheid geben</string>
+    <string name="linkup_tell_desc">Öffnet deine Nachrichten-Apps mit einem kurzen Text und dem Link. Wer eine Kopie mit Trackhop hat, kann sie damit aktualisieren.</string>
+    <string name="linkup_new_desc">%1$d Songs. Trackhop legt eine Kopie bei deinem eigenen Dienst an. Spätere Links dieser Playlist können sie aktualisieren, und du wirst immer vorher gefragt.</string>
+    <string name="linkup_new">Meine Kopie anlegen</string>
+    <string name="linkup_look">Nur die Songs ansehen</string>
+    <string name="linkup_working">%1$s: Trackhop arbeitet an deiner Kopie</string>
+    <string name="linkup_update_title">%1$s aktualisieren?</string>
+    <string name="linkup_update_count">Hinzuzufügen: %1$d · Zu entfernen: %2$d</string>
+    <string name="linkup_update_note">Entfernt werden nur Songs, die mit diesen Links kamen. Was du selbst hinzugefügt hast, bleibt.</string>
+    <string name="linkup_same">Deine Kopie von %1$s ist schon aktuell.</string>
+    <string name="linkup_missing">Dieser Link enthält nur die letzten Änderungen von %1$s, und was davor kam, fehlt hier. Bitte um die ganze Playlist.</string>
+    <string name="linkup_part">Diese Playlist kommt in %2$d Links, bisher sind %1$d da. Öffne auch die anderen, egal in welcher Reihenfolge.</string>
 </resources>

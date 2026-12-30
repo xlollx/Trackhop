@@ -431,7 +431,9 @@ class MainActivity : ComponentActivity() {
             val own = AppLinks.of(url)
             if (own != null) {
                 // Shared playlists are 1.18's (Features): before it, the invite only opens the app.
-                if (com.xlollx.songport.Features.v2) when (own) {
+                if (own is AppLinks.Link.Open) { if (!restored) sharedText.value = own.text }
+                else if (com.xlollx.songport.Features.v2) when (own) {
+                    is AppLinks.Link.Open -> Unit
                     is AppLinks.Link.Join -> com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(own.text)
                     AppLinks.Link.Newer -> if (!restored) messages.value = getString(R.string.follow_newer)
                     AppLinks.Link.Damaged -> if (!restored) messages.value = getString(R.string.shared_link_invalid)
@@ -732,6 +734,8 @@ private fun MainScreen(
     // A track link from any music app, headed for any connected service (ShareTrackSheet).
     // From a universal link: an album or an artist, and the song [sharedLink] is about when the link says it.
     var sharedOne by remember { mutableStateOf<com.xlollx.songport.sync.UniversalLink.Shared?>(null) }
+    // From a universal link of a playlist that is sent again when it changes: what it would do, and its songs as text.
+    var sharedGot by remember { mutableStateOf<Pair<com.xlollx.songport.sync.LinkUpdates.Got, String>?>(null) }
     var sharedSong by remember { mutableStateOf<com.xlollx.songport.model.Track?>(null) }
     var sharedLink by remember { mutableStateOf<Pair<String, com.xlollx.songport.sync.TrackLinks.Ref>?>(null) }
 
@@ -955,7 +959,9 @@ private fun MainScreen(
                 return@launch
             }
             if (own.any { it.kind.isEmpty() }) {
-                com.xlollx.songport.ui.SongsInTextKept.open(own.filter { it.kind.isEmpty() }.flatMap { it.items }.filter { it.title.isNotBlank() }.joinToString("\n") { if (it.artist.isBlank()) it.title else it.artist + " - " + it.title })
+                val songs = own.filter { it.kind.isEmpty() }.flatMap { it.items }.filter { it.title.isNotBlank() && it.change >= 0 }.joinToString("\n") { if (it.artist.isBlank()) it.title else it.artist + " - " + it.title }
+                withContext(Dispatchers.IO) { com.xlollx.songport.sync.LinkUpdates.read(ctx.env, text) }?.let { sharedGot = it to songs; return@launch }
+                com.xlollx.songport.ui.SongsInTextKept.open(songs)
                 goTo(MainActivity.TAB_TOOLS)
                 return@launch
             }
@@ -1104,6 +1110,12 @@ private fun MainScreen(
         AddTrackDialog(p, t, onClose = { sharedTrack = null }) { messages.value = it }
     }
     sharedOne?.let { com.xlollx.songport.ui.GotOneSheet(it) { sharedOne = null } }
+    sharedGot?.let { (got, songs) ->
+        com.xlollx.songport.ui.GotListSheet(
+            got, onLook = { sharedGot = null; com.xlollx.songport.ui.SongsInTextKept.open(songs); goTo(MainActivity.TAB_TOOLS) }.takeIf { songs.isNotBlank() },
+            onMessage = { shareScope.launch { snackbar.showSnackbar(it) } }, onClose = { sharedGot = null },
+        )
+    }
     sharedLink?.let { (text, ref) ->
         com.xlollx.songport.ui.ShareTrackSheet(
             text = text, ref = ref,
@@ -1198,7 +1210,7 @@ private fun MainScreen(
     val whatsNew = when {
         // Asked for (Settings › About): the last few 1.x releases, each under its name, as a short changelog.
         whatsNewAsked -> com.xlollx.songport.ui.WhatsNew.releases.take(com.xlollx.songport.ui.WhatsNew.MAX_SHOWN)
-        overlay == null && tourStep == null && !firstSheet && sharedLink == null && sharedOne == null && sharedTrack == null &&
+        overlay == null && tourStep == null && !firstSheet && sharedLink == null && sharedOne == null && sharedGot == null && sharedTrack == null &&
             connectNow == null && firstSyncReady == null -> com.xlollx.songport.ui.WhatsNew.due(data.settings)
         else -> emptyList()
     }
@@ -1216,7 +1228,7 @@ private fun MainScreen(
     val reviewCalm = com.xlollx.songport.update.ReviewPolicy.calm(com.xlollx.songport.update.ReviewPolicy.Moment(
         onSyncsTab = tab == MainActivity.TAB_SYNCS,
         pageOpen = overlay != null,
-        sheetOpen = whatsNew.isNotEmpty() || notifyAsked || newSyncChooser || alexaShortcut || sharedLink != null || sharedOne != null || sharedTrack != null,
+        sheetOpen = whatsNew.isNotEmpty() || notifyAsked || newSyncChooser || alexaShortcut || sharedLink != null || sharedOne != null || sharedGot != null || sharedTrack != null,
         covered = !windowFocused,
         syncRunning = syncsRunning,
         firstRun = tourStep != null || firstSheet || connectNow != null || firstSyncFor != null || firstSyncReady != null,

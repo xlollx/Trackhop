@@ -5637,4 +5637,20 @@
     <string name="link_share_artist">アーティスト「%1$s」をリンクでシェア</string>
     <string name="link_got_album">あなたへのアルバム</string>
     <string name="link_got_artist">あなたへのアーティスト</string>
+    <string name="linkup_switch">変更があったら知らせるか確認する</string>
+    <string name="linkup_switch_desc">同期でこのプレイリストの変更が見つかると、Trackhopが変更内容のメッセージを用意します。アプリを選んで送るのはあなたです。自動で送られることはありません。</string>
+    <string name="linkup_kind">リンクで送った後に変更されたもの</string>
+    <string name="linkup_ask">%1$s。知らせますか？</string>
+    <string name="linkup_tell">知らせる</string>
+    <string name="linkup_tell_desc">短い文章とリンクを付けてメッセージアプリを開きます。Trackhopでコピーを作った人は、そこから更新できます。</string>
+    <string name="linkup_new_desc">%1$d曲。Trackhopがあなたのサービスにコピーを作ります。このプレイリストの次のリンクで更新でき、必ず先に確認します。</string>
+    <string name="linkup_new">自分のコピーを作る</string>
+    <string name="linkup_look">曲だけを見る</string>
+    <string name="linkup_working">%1$s：Trackhopがコピーを処理しています</string>
+    <string name="linkup_update_title">%1$sを更新しますか？</string>
+    <string name="linkup_update_count">追加：%1$d · 削除：%2$d</string>
+    <string name="linkup_update_note">削除されるのは、これらのリンクで届いた曲だけです。自分で追加した曲は残ります。</string>
+    <string name="linkup_same">%1$sのコピーはすでに最新です。</string>
+    <string name="linkup_missing">このリンクには%1$sの最新の変更だけが入っていて、その前の分がここにありません。送ってくれた人にプレイリスト全体を頼んでください。</string>
+    <string name="linkup_part">このプレイリストは%2$d個のリンクに分かれていて、これまでに%1$d個届いています。残りも開いてください。順番は自由です。</string>
 </resources>

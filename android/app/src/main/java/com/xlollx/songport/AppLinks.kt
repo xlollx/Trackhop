@@ -1,6 +1,7 @@
 package com.xlollx.songport
 
 import com.xlollx.songport.shared.Invite
+import com.xlollx.songport.sync.UniversalLink
 
 /**
  * The addresses of Trackhop's own that the browser and other apps open in it (an ACTION_VIEW's data):
@@ -9,6 +10,9 @@ import com.xlollx.songport.shared.Invite
  * as songport://join#… (the page's button, for browsers that do not hand the link over). Read here,
  * apart from the activity, so that what the manifest lets in and what the app takes have one place and
  * a test.
+ *
+ * And songport://open#…, the button of trackhop.org/open for a playlist that is sent again when it
+ * changes (sync/LinkUpdates): read as if that page's address had been shared to Trackhop.
  *
  * Only these shapes count: https, the host exactly trackhop.org (no look-alike such as
  * trackhop.org.example.com or example.com/trackhop.org/join), the path exactly /join. An address is
@@ -22,6 +26,9 @@ object AppLinks {
     sealed interface Link {
         /** An invite to a shared playlist: [text] is the address, which the join form reads (and checks) again. */
         data class Join(val text: String) : Link
+
+        /** A universal link with a playlist that is sent again when it changes, from the button of its page: [text] is that page's address. */
+        data class Open(val text: String) : Link
 
         /** An invite of a later Trackhop (a new version, or a way to meet not known here): to be said as "update", not as damaged. */
         data object Newer : Link
@@ -37,8 +44,19 @@ object AppLinks {
         data.startsWith(p) && (data.length == p.length || data[p.length] == '#' || data[p.length] == '?')
     }
 
+    private const val OPEN = "songport://open#"
+
     /** What the address [data] is; null when it is none of Trackhop's own (the caller goes on with it as it did before). */
     fun of(data: String?): Link? {
+        if (data != null && data.startsWith(OPEN)) {
+            val text = UniversalLink.BASE + "#" + data.removePrefix(OPEN)
+            return when {
+                UniversalLink.IN_TEXT.matchEntire(text) == null -> Link.Damaged
+                UniversalLink.parse(text) != null -> Link.Open(text)
+                UniversalLink.newer(text) -> Link.Newer
+                else -> Link.Damaged
+            }
+        }
         if (data == null || !isJoin(data)) return null
         return when {
             data.length > MAX_LENGTH -> Link.Damaged

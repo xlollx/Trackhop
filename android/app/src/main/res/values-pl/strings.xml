@@ -6168,4 +6168,20 @@
     <string name="link_share_artist">Udostępnij wykonawcę %1$s jako link</string>
     <string name="link_got_album">Album dla ciebie</string>
     <string name="link_got_artist">Wykonawca dla ciebie</string>
+    <string name="linkup_switch">Proponuj, by dać im znać o zmianach</string>
+    <string name="linkup_switch_desc">Gdy synchronizacja zauważy, że ta playlista się zmieniła, Trackhop przygotuje wiadomość ze zmianami. Ty wybierasz aplikację i ją wysyłasz: nic nie wychodzi samo.</string>
+    <string name="linkup_kind">Wysłane linkiem, zmienione od tego czasu</string>
+    <string name="linkup_ask">%1$s. Dać im znać?</string>
+    <string name="linkup_tell">Daj im znać</string>
+    <string name="linkup_tell_desc">Otwiera twoje aplikacje do wiadomości z krótkim tekstem i linkiem. Kto ma kopię zrobioną w Trackhop, może ją stamtąd zaktualizować.</string>
+    <string name="linkup_new_desc">Liczba utworów: %1$d. Trackhop utworzy kopię w twoim serwisie. Kolejne linki tej playlisty będą mogły ją zaktualizować, zawsze po zapytaniu cię o zgodę.</string>
+    <string name="linkup_new">Utwórz moją kopię</string>
+    <string name="linkup_look">Tylko zobacz utwory</string>
+    <string name="linkup_working">%1$s: Trackhop pracuje nad twoją kopią</string>
+    <string name="linkup_update_title">Zaktualizować %1$s?</string>
+    <string name="linkup_update_count">Do dodania: %1$d · Do usunięcia: %2$d</string>
+    <string name="linkup_update_note">Usuwane są tylko utwory, które przyszły z tymi linkami. Te dodane przez ciebie zostają.</string>
+    <string name="linkup_same">Twoja kopia %1$s jest już aktualna.</string>
+    <string name="linkup_missing">Ten link zawiera tylko ostatnie zmiany playlisty %1$s, a brakuje tego, co było przed nimi. Poproś nadawcę o całą playlistę.</string>
+    <string name="linkup_part">Ta playlista składa się z linków w liczbie %2$d, dotarło ich na razie %1$d. Otwórz też pozostałe, w dowolnej kolejności.</string>
 </resources>

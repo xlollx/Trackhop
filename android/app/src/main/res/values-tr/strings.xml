@@ -5802,4 +5802,20 @@
     <string name="link_share_artist">%1$s adlı sanatçıyı bağlantı olarak paylaş</string>
     <string name="link_got_album">Sizin için bir albüm</string>
     <string name="link_got_artist">Sizin için bir sanatçı</string>
+    <string name="linkup_switch">Değişince haber vermeyi öner</string>
+    <string name="linkup_switch_desc">Bir eşitleme bu çalma listesinin değiştiğini görünce Trackhop değişiklikleri içeren bir mesaj hazırlar. Uygulamayı siz seçip gönderirsiniz: kendiliğinden hiçbir şey gitmez.</string>
+    <string name="linkup_kind">Bağlantıyla gönderilip sonradan değişenler</string>
+    <string name="linkup_ask">%1$s. Haber verilsin mi?</string>
+    <string name="linkup_tell">Haber ver</string>
+    <string name="linkup_tell_desc">Mesaj uygulamalarınızı kısa bir metin ve bağlantıyla açar. Trackhop ile kopya oluşturanlar onu oradan güncelleyebilir.</string>
+    <string name="linkup_new_desc">%1$d şarkı. Trackhop kendi hizmetinizde bir kopya oluşturur. Bu listenin sonraki bağlantıları onu güncelleyebilir, her zaman önce size sorar.</string>
+    <string name="linkup_new">Kopyamı oluştur</string>
+    <string name="linkup_look">Yalnızca şarkıları gör</string>
+    <string name="linkup_working">%1$s: Trackhop kopyanız üzerinde çalışıyor</string>
+    <string name="linkup_update_title">%1$s güncellensin mi?</string>
+    <string name="linkup_update_count">Eklenecek: %1$d · Çıkarılacak: %2$d</string>
+    <string name="linkup_update_note">Yalnızca bu bağlantılarla gelen şarkılar çıkarılır. Kendi eklediğiniz şarkılar kalır.</string>
+    <string name="linkup_same">%1$s kopyanız zaten güncel.</string>
+    <string name="linkup_missing">Bu bağlantıda yalnızca %1$s listesinin son değişiklikleri var, öncekiler burada yok. Gönderenden listenin tamamını isteyin.</string>
+    <string name="linkup_part">Bu liste %2$d bağlantıyla geliyor, şimdiye kadar %1$d tanesi ulaştı. Diğerlerini de istediğiniz sırayla açın.</string>
 </resources>
