@@ -5771,4 +5771,16 @@
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
     <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
+    <string name="link_twins_switch">With the playlists on other services</string>
+    <string name="link_twins_switch_one">With the playlist on %1$s</string>
+    <string name="link_twins_switch_desc">Whoever opens the link can also open the whole playlist on the services ticked here.</string>
+    <string name="link_twins_looking">Looking at who can open the playlist on each service…</string>
+    <string name="link_twins_everyone">Public: anyone can open it.</string>
+    <string name="link_twins_by_link">Whoever has its link can open it.</string>
+    <string name="link_twins_private">Private: nobody else can open it, so it stays out of the link.</string>
+    <string name="link_twins_unknown">Trackhop can\'t tell whether others can open it. Check it on %1$s.</string>
+    <string name="link_twins_make_public">Make it public on %1$s</string>
+    <string name="link_twins_make_by_link">Let whoever has the link open it on %1$s</string>
+    <string name="link_twins_opened_public">The playlist is now public on %1$s.</string>
+    <string name="link_twins_opened_by_link">Whoever has the link can now open the playlist on %1$s.</string>
 </resources>

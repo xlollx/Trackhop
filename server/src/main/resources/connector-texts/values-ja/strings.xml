@@ -2179,4 +2179,5 @@
     <string name="web_exact_copies_keep_only">完全コピーは元にある曲だけを残します。次の同期の実行で、どちらか一方が外れることがあります：%1$s。</string>
     <string name="web_iphone_alpha">iPhone をお使いですか？アルファ版をお試しください。無料で、パソコンからインストールします。%1$sガイド&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s 曲中 %1$s 曲目まで進んでいました。それまでに見つけた曲は残っており、もう一度検索しません。</string>
+    <string name="web_update_the_link">リンクを更新</string>
 </resources>

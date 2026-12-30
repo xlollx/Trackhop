@@ -5754,4 +5754,16 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="link_twins_switch">Mit den Playlists bei anderen Diensten</string>
+    <string name="link_twins_switch_one">Mit der Playlist bei %1$s</string>
+    <string name="link_twins_switch_desc">Wer den Link öffnet, kann auch die ganze Playlist bei den hier angehakten Diensten öffnen.</string>
+    <string name="link_twins_looking">Es wird geprüft, wer die Playlist bei jedem Dienst öffnen kann…</string>
+    <string name="link_twins_everyone">Öffentlich: Alle können sie öffnen.</string>
+    <string name="link_twins_by_link">Wer ihren Link hat, kann sie öffnen.</string>
+    <string name="link_twins_private">Privat: Niemand sonst kann sie öffnen, darum bleibt sie aus dem Link heraus.</string>
+    <string name="link_twins_unknown">Trackhop kann nicht erkennen, ob andere sie öffnen können. Sieh bei %1$s nach.</string>
+    <string name="link_twins_make_public">Bei %1$s öffentlich machen</string>
+    <string name="link_twins_make_by_link">Bei %1$s für alle mit dem Link öffnen</string>
+    <string name="link_twins_opened_public">Die Playlist ist jetzt bei %1$s öffentlich.</string>
+    <string name="link_twins_opened_by_link">Wer den Link hat, kann die Playlist jetzt bei %1$s öffnen.</string>
 </resources>

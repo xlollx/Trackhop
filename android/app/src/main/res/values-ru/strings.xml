@@ -6116,4 +6116,16 @@
     <string name="whats_new_26_more_file">Плейлист из файла можно обновить более новым файлом, и он остаётся в своих синхронизациях.</string>
     <string name="whats_new_26_more_off">Выключенная синхронизация ни о чём не просит.</string>
     <string name="note_source_in_part">%1$s в этот раз передал треков: %2$d из %3$d. Из-за остальных ничего не удалено: их поиск повторится при следующей синхронизации.</string>
+    <string name="link_twins_switch">С плейлистами в других сервисах</string>
+    <string name="link_twins_switch_one">С плейлистом в %1$s</string>
+    <string name="link_twins_switch_desc">Кто откроет ссылку, сможет открыть и весь плейлист в отмеченных здесь сервисах.</string>
+    <string name="link_twins_looking">Проверяем, кто может открыть плейлист в каждом сервисе…</string>
+    <string name="link_twins_everyone">Публичный: открыть может любой.</string>
+    <string name="link_twins_by_link">Открыть может тот, у кого есть ссылка на него.</string>
+    <string name="link_twins_private">Личный: никто другой его не откроет, поэтому в ссылку он не попадает.</string>
+    <string name="link_twins_unknown">Trackhop не может узнать, откроют ли его другие. Проверьте в %1$s.</string>
+    <string name="link_twins_make_public">Сделать публичным в %1$s</string>
+    <string name="link_twins_make_by_link">Открыть в %1$s тем, у кого есть ссылка</string>
+    <string name="link_twins_opened_public">Теперь плейлист в %1$s публичный.</string>
+    <string name="link_twins_opened_by_link">Теперь плейлист в %1$s может открыть тот, у кого есть ссылка.</string>
 </resources>

@@ -18,7 +18,9 @@ permalink: /open
 <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="48x48">
 <!-- The universal link's page. The playlist or track travels in the address's fragment (after "#"),
      which the browser never sends to any server: this page only decodes it, here, and lists it with
-     links that search each song on the visitor's service. The format's reader is assets/tools/open.js
+     links that search each song on the visitor's service. When the link also says where the same playlist
+     is on other services (a service and an id: the address is made in open.js, from its own list), those
+     come first. The format's reader is assets/tools/open.js
      (tested with assets/tools/open.test.mjs), its writer android/core/.../UniversalLink.kt.
      No external scripts, no cookies, nothing stored but the visitor's chosen service (localStorage). -->
 <style>
@@ -72,6 +74,10 @@ a.go{flex:none;text-decoration:none;background:var(--chip);color:var(--ink);bord
 .single{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .single .t b{font-size:20px;white-space:normal}
 .single .t span{white-space:normal;font-size:16px}
+.twins{display:grid;gap:8px}
+.twin{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px 8px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--ink);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.twin:hover{border-color:var(--ink2)}
+@media(min-width:600px){.twins{grid-template-columns:1fr 1fr}}
 .note{color:var(--ink2);font-size:13px;margin:10px 2px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:0}
@@ -125,71 +131,71 @@ footer a{color:inherit}
   // The big six are shown at once; the others behind "More services" (or when one of them is the chosen one).
   var MAIN = 6;
   var T = {
-    en: { main: "Most used", choose: "Choose a service", close: "Close", more: "More services", kicker: "Shared with Trackhop", track: "A song for you", tracks: "{n} songs", first: "The first {k} of {n} songs (a link holds that many)", part: "Link {p} of {q} · songs {a}–{b} of {n}",
+    en: { whole: "The whole playlist", openOn: "Open on {s}", bySong: "Or one song at a time", main: "Most used", choose: "Choose a service", close: "Close", more: "More services", kicker: "Shared with Trackhop", track: "A song for you", tracks: "{n} songs", first: "The first {k} of {n} songs (a link holds that many)", part: "Link {p} of {q} · songs {a}–{b} of {n}",
           pick: "Opening on", open: "Open", copyList: "Copy the list", copied: "Copied", get: "Copy it with Trackhop",
           privacy: "The songs came in this page's address and go nowhere else: no account, no tracking.",
           bad: "This link is incomplete or damaged: ask for it again.", old: "This browser is too old to read the link. Try another one." },
-    it: { main: "I più usati", choose: "Scegli un servizio", close: "Chiudi", more: "Altri servizi", kicker: "Condiviso con Trackhop", track: "Una canzone per te", tracks: "{n} brani", first: "I primi {k} di {n} brani (un link ne contiene tanti così)", part: "Link {p} di {q} · brani {a}–{b} di {n}",
+    it: { whole: "La playlist intera", openOn: "Apri su {s}", bySong: "Oppure un brano alla volta", main: "I più usati", choose: "Scegli un servizio", close: "Chiudi", more: "Altri servizi", kicker: "Condiviso con Trackhop", track: "Una canzone per te", tracks: "{n} brani", first: "I primi {k} di {n} brani (un link ne contiene tanti così)", part: "Link {p} di {q} · brani {a}–{b} di {n}",
           pick: "Apri su", open: "Apri", copyList: "Copia l'elenco", copied: "Copiato", get: "Copiala con Trackhop",
           privacy: "I brani sono arrivati nell'indirizzo di questa pagina e non vanno da nessun'altra parte: niente account, niente tracciamento.",
           bad: "Questo link è incompleto o danneggiato: chiedilo di nuovo.", old: "Questo browser è troppo vecchio per leggere il link. Provane un altro." },
-    es: { main: "Los más usados", choose: "Elige un servicio", close: "Cerrar", more: "Más servicios", kicker: "Compartido con Trackhop", track: "Una canción para ti", tracks: "{n} canciones", first: "Las primeras {k} de {n} canciones (un enlace no admite más)", part: "Enlace {p} de {q} · canciones {a}–{b} de {n}",
+    es: { whole: "La playlist completa", openOn: "Abrir en {s}", bySong: "O canción por canción", main: "Los más usados", choose: "Elige un servicio", close: "Cerrar", more: "Más servicios", kicker: "Compartido con Trackhop", track: "Una canción para ti", tracks: "{n} canciones", first: "Las primeras {k} de {n} canciones (un enlace no admite más)", part: "Enlace {p} de {q} · canciones {a}–{b} de {n}",
           pick: "Abrir en", open: "Abrir", copyList: "Copiar la lista", copied: "Copiado", get: "Cópiala con Trackhop",
           privacy: "Las canciones llegaron en la dirección de esta página y no van a ningún otro sitio: sin cuenta, sin rastreo.",
           bad: "Este enlace está incompleto o dañado: pídelo de nuevo.", old: "Este navegador es demasiado antiguo para leer el enlace. Prueba con otro." },
-    pt: { main: "Mais usados", choose: "Escolha um serviço", close: "Fechar", more: "Mais serviços", kicker: "Compartilhado com o Trackhop", track: "Uma música para você", tracks: "{n} músicas", first: "As primeiras {k} de {n} músicas (um link não comporta mais)", part: "Link {p} de {q} · músicas {a}–{b} de {n}",
+    pt: { whole: "A playlist inteira", openOn: "Abrir no {s}", bySong: "Ou uma música de cada vez", main: "Mais usados", choose: "Escolha um serviço", close: "Fechar", more: "Mais serviços", kicker: "Compartilhado com o Trackhop", track: "Uma música para você", tracks: "{n} músicas", first: "As primeiras {k} de {n} músicas (um link não comporta mais)", part: "Link {p} de {q} · músicas {a}–{b} de {n}",
           pick: "Abrir no", open: "Abrir", copyList: "Copiar a lista", copied: "Copiado", get: "Copie com o Trackhop",
           privacy: "As músicas vieram no endereço desta página e não vão para nenhum outro lugar: sem conta, sem rastreamento.",
           bad: "Este link está incompleto ou danificado: peça de novo.", old: "Este navegador é antigo demais para ler o link. Tente outro." },
-    fr: { main: "Les plus utilisés", choose: "Choisissez un service", close: "Fermer", more: "Autres services", kicker: "Partagé avec Trackhop", track: "Une chanson pour toi", tracks: "{n} titres", first: "Les {k} premiers titres sur {n} (un lien n'en contient pas plus)", part: "Lien {p} sur {q} · titres {a} à {b} sur {n}",
+    fr: { whole: "La playlist entière", openOn: "Ouvrir sur {s}", bySong: "Ou titre par titre", main: "Les plus utilisés", choose: "Choisissez un service", close: "Fermer", more: "Autres services", kicker: "Partagé avec Trackhop", track: "Une chanson pour toi", tracks: "{n} titres", first: "Les {k} premiers titres sur {n} (un lien n'en contient pas plus)", part: "Lien {p} sur {q} · titres {a} à {b} sur {n}",
           pick: "Ouvrir sur", open: "Ouvrir", copyList: "Copier la liste", copied: "Copié", get: "Copiez-la avec Trackhop",
           privacy: "Les titres sont arrivés dans l'adresse de cette page et ne vont nulle part ailleurs : ni compte, ni pistage.",
           bad: "Ce lien est incomplet ou abîmé : redemandez-le.", old: "Ce navigateur est trop ancien pour lire le lien. Essayez-en un autre." },
-    de: { main: "Am häufigsten", choose: "Dienst wählen", close: "Schließen", more: "Weitere Dienste", kicker: "Geteilt mit Trackhop", track: "Ein Song für dich", tracks: "{n} Titel", first: "Die ersten {k} von {n} Titeln (mehr passt nicht in einen Link)", part: "Link {p} von {q} · Titel {a}–{b} von {n}",
+    de: { whole: "Die ganze Playlist", openOn: "In {s} öffnen", bySong: "Oder Titel für Titel", main: "Am häufigsten", choose: "Dienst wählen", close: "Schließen", more: "Weitere Dienste", kicker: "Geteilt mit Trackhop", track: "Ein Song für dich", tracks: "{n} Titel", first: "Die ersten {k} von {n} Titeln (mehr passt nicht in einen Link)", part: "Link {p} von {q} · Titel {a}–{b} von {n}",
           pick: "Öffnen in", open: "Öffnen", copyList: "Liste kopieren", copied: "Kopiert", get: "Mit Trackhop übernehmen",
           privacy: "Die Titel kamen in der Adresse dieser Seite und gehen nirgendwo sonst hin: kein Konto, kein Tracking.",
           bad: "Dieser Link ist unvollständig oder beschädigt: bitte erneut anfordern.", old: "Dieser Browser ist zu alt, um den Link zu lesen. Versuche einen anderen." },
-    pl: { main: "Najpopularniejsze", choose: "Wybierz serwis", close: "Zamknij", more: "Inne serwisy", kicker: "Udostępniono z Trackhop", track: "Utwór dla ciebie", tracks: "Liczba utworów: {n}", first: "Pierwsze {k} z {n} utworów (tyle mieści jeden link)", part: "Link {p} z {q} · utwory {a}–{b} z {n}",
+    pl: { whole: "Cała playlista", openOn: "Otwórz w {s}", bySong: "Albo po jednym utworze", main: "Najpopularniejsze", choose: "Wybierz serwis", close: "Zamknij", more: "Inne serwisy", kicker: "Udostępniono z Trackhop", track: "Utwór dla ciebie", tracks: "Liczba utworów: {n}", first: "Pierwsze {k} z {n} utworów (tyle mieści jeden link)", part: "Link {p} z {q} · utwory {a}–{b} z {n}",
           pick: "Otwieraj w", open: "Otwórz", copyList: "Kopiuj listę", copied: "Skopiowano", get: "Skopiuj ją z Trackhop",
           privacy: "Utwory przyszły w adresie tej strony i nie trafiają nigdzie indziej: bez konta, bez śledzenia.",
           bad: "Ten link jest niepełny lub uszkodzony: poproś o niego jeszcze raz.", old: "Ta przeglądarka jest zbyt stara, by odczytać link. Spróbuj w innej." },
-    ru: { main: "Самые популярные", choose: "Выберите сервис", close: "Закрыть", more: "Другие сервисы", kicker: "Отправлено из Trackhop", track: "Песня для вас", tracks: "Песен: {n}", first: "Первые {k} из {n} песен (больше в ссылку не помещается)", part: "Ссылка {p} из {q} · песни {a}–{b} из {n}",
+    ru: { whole: "Плейлист целиком", openOn: "Открыть в {s}", bySong: "Или по одной песне", main: "Самые популярные", choose: "Выберите сервис", close: "Закрыть", more: "Другие сервисы", kicker: "Отправлено из Trackhop", track: "Песня для вас", tracks: "Песен: {n}", first: "Первые {k} из {n} песен (больше в ссылку не помещается)", part: "Ссылка {p} из {q} · песни {a}–{b} из {n}",
           pick: "Открывать в", open: "Открыть", copyList: "Скопировать список", copied: "Скопировано", get: "Скопировать с Trackhop",
           privacy: "Песни пришли в адресе этой страницы и больше никуда не отправляются: без аккаунта и слежки.",
           bad: "Ссылка неполная или повреждена: попросите прислать её ещё раз.", old: "Этот браузер слишком старый и не может прочитать ссылку. Попробуйте другой." },
-    uk: { main: "Найпопулярніші", choose: "Виберіть сервіс", close: "Закрити", more: "Інші сервіси", kicker: "Надіслано з Trackhop", track: "Пісня для вас", tracks: "Пісень: {n}", first: "Перші {k} з {n} пісень (більше в посилання не вміщується)", part: "Посилання {p} з {q} · пісні {a}–{b} з {n}",
+    uk: { whole: "Плейлист цілком", openOn: "Відкрити в {s}", bySong: "Або по одній пісні", main: "Найпопулярніші", choose: "Виберіть сервіс", close: "Закрити", more: "Інші сервіси", kicker: "Надіслано з Trackhop", track: "Пісня для вас", tracks: "Пісень: {n}", first: "Перші {k} з {n} пісень (більше в посилання не вміщується)", part: "Посилання {p} з {q} · пісні {a}–{b} з {n}",
           pick: "Відкривати в", open: "Відкрити", copyList: "Скопіювати список", copied: "Скопійовано", get: "Скопіювати з Trackhop",
           privacy: "Пісні надійшли в адресі цієї сторінки й більше нікуди не передаються: без облікового запису й стеження.",
           bad: "Посилання неповне або пошкоджене: попросіть надіслати його ще раз.", old: "Цей браузер застарий, щоб прочитати посилання. Спробуйте інший." },
-    tr: { main: "En çok kullanılanlar", choose: "Bir servis seçin", close: "Kapat", more: "Diğer servisler", kicker: "Trackhop ile paylaşıldı", track: "Sizin için bir şarkı", tracks: "{n} şarkı", first: "{n} şarkının ilk {k} tanesi (bir bağlantıya bu kadarı sığar)", part: "Bağlantı {p}/{q} · {n} şarkıdan {a}–{b}",
+    tr: { whole: "Çalma listesinin tamamı", openOn: "Şurada aç: {s}", bySong: "Ya da şarkı şarkı", main: "En çok kullanılanlar", choose: "Bir servis seçin", close: "Kapat", more: "Diğer servisler", kicker: "Trackhop ile paylaşıldı", track: "Sizin için bir şarkı", tracks: "{n} şarkı", first: "{n} şarkının ilk {k} tanesi (bir bağlantıya bu kadarı sığar)", part: "Bağlantı {p}/{q} · {n} şarkıdan {a}–{b}",
           pick: "Şurada aç", open: "Aç", copyList: "Listeyi kopyala", copied: "Kopyalandı", get: "Trackhop ile kopyala",
           privacy: "Şarkılar bu sayfanın adresiyle geldi ve başka hiçbir yere gitmez: hesap yok, izleme yok.",
           bad: "Bu bağlantı eksik veya bozuk: yeniden isteyin.", old: "Bu tarayıcı bağlantıyı okumak için çok eski. Başka birini deneyin." },
-    ja: { main: "よく使われるサービス", choose: "サービスを選択", close: "閉じる", more: "その他のサービス", kicker: "Trackhop で共有", track: "あなたへの1曲", tracks: "{n} 曲", first: "全 {n} 曲のうち最初の {k} 曲（1つのリンクに入る上限）", part: "リンク {p}/{q} · 全 {n} 曲中 {a}～{b} 曲目",
+    ja: { whole: "プレイリスト全体", openOn: "{s} で開く", bySong: "または1曲ずつ", main: "よく使われるサービス", choose: "サービスを選択", close: "閉じる", more: "その他のサービス", kicker: "Trackhop で共有", track: "あなたへの1曲", tracks: "{n} 曲", first: "全 {n} 曲のうち最初の {k} 曲（1つのリンクに入る上限）", part: "リンク {p}/{q} · 全 {n} 曲中 {a}～{b} 曲目",
           pick: "開くサービス", open: "開く", copyList: "リストをコピー", copied: "コピーしました", get: "Trackhop でコピー",
           privacy: "曲の情報はこのページのアドレスに含まれており、ほかのどこにも送られません。アカウントも追跡もありません。",
           bad: "このリンクは不完全か壊れています。もう一度送ってもらってください。", old: "このブラウザーは古いためリンクを読み取れません。別のブラウザーをお試しください。" },
-    ko: { main: "많이 쓰는 서비스", choose: "서비스 선택", close: "닫기", more: "다른 서비스", kicker: "Trackhop으로 공유됨", track: "당신을 위한 노래", tracks: "{n}곡", first: "{n}곡 중 처음 {k}곡 (링크 하나에 담을 수 있는 만큼)", part: "링크 {p}/{q} · {n}곡 중 {a}–{b}번째",
+    ko: { whole: "플레이리스트 전체", openOn: "{s}에서 열기", bySong: "또는 한 곡씩", main: "많이 쓰는 서비스", choose: "서비스 선택", close: "닫기", more: "다른 서비스", kicker: "Trackhop으로 공유됨", track: "당신을 위한 노래", tracks: "{n}곡", first: "{n}곡 중 처음 {k}곡 (링크 하나에 담을 수 있는 만큼)", part: "링크 {p}/{q} · {n}곡 중 {a}–{b}번째",
           pick: "열 서비스", open: "열기", copyList: "목록 복사", copied: "복사됨", get: "Trackhop으로 복사",
           privacy: "노래 정보는 이 페이지의 주소에 담겨 왔으며 다른 곳으로 전송되지 않아요. 계정도 추적도 없어요.",
           bad: "링크가 불완전하거나 손상됐어요. 다시 보내 달라고 하세요.", old: "이 브라우저는 너무 오래되어 링크를 읽을 수 없어요. 다른 브라우저를 사용해 보세요." },
-    zh: { main: "最常用", choose: "选择服务", close: "关闭", more: "更多服务", kicker: "通过 Trackhop 分享", track: "送你一首歌", tracks: "{n} 首歌曲", first: "{n} 首歌曲中的前 {k} 首（一个链接最多容纳这么多）", part: "链接 {p}/{q} · 共 {n} 首，第 {a}–{b} 首",
+    zh: { whole: "整个播放列表", openOn: "在 {s} 中打开", bySong: "或者逐首打开", main: "最常用", choose: "选择服务", close: "关闭", more: "更多服务", kicker: "通过 Trackhop 分享", track: "送你一首歌", tracks: "{n} 首歌曲", first: "{n} 首歌曲中的前 {k} 首（一个链接最多容纳这么多）", part: "链接 {p}/{q} · 共 {n} 首，第 {a}–{b} 首",
           pick: "打开方式", open: "打开", copyList: "复制列表", copied: "已复制", get: "用 Trackhop 复制",
           privacy: "歌曲信息就在本页的网址里，不会发送到任何其他地方：无需账号，没有跟踪。",
           bad: "此链接不完整或已损坏：请让对方重新发送。", old: "此浏览器版本过旧，无法读取链接。请换一个浏览器。" },
-    id: { main: "Paling sering dipakai", choose: "Pilih layanan", close: "Tutup", more: "Layanan lain", kicker: "Dibagikan dengan Trackhop", track: "Sebuah lagu untuk Anda", tracks: "{n} lagu", first: "{k} lagu pertama dari {n} (sebanyak itu yang muat dalam satu tautan)", part: "Tautan {p} dari {q} · lagu {a}–{b} dari {n}",
+    id: { whole: "Seluruh playlist", openOn: "Buka di {s}", bySong: "Atau satu per satu", main: "Paling sering dipakai", choose: "Pilih layanan", close: "Tutup", more: "Layanan lain", kicker: "Dibagikan dengan Trackhop", track: "Sebuah lagu untuk Anda", tracks: "{n} lagu", first: "{k} lagu pertama dari {n} (sebanyak itu yang muat dalam satu tautan)", part: "Tautan {p} dari {q} · lagu {a}–{b} dari {n}",
           pick: "Buka di", open: "Buka", copyList: "Salin daftar", copied: "Disalin", get: "Salin dengan Trackhop",
           privacy: "Lagu-lagu ini datang lewat alamat halaman ini dan tidak dikirim ke mana pun: tanpa akun, tanpa pelacakan.",
           bad: "Tautan ini tidak lengkap atau rusak: minta lagi.", old: "Browser ini terlalu lama untuk membaca tautan. Coba browser lain." },
-    vi: { main: "Dùng nhiều nhất", choose: "Chọn dịch vụ", close: "Đóng", more: "Dịch vụ khác", kicker: "Chia sẻ bằng Trackhop", track: "Một bài hát dành cho bạn", tracks: "{n} bài hát", first: "{k} bài đầu tiên trong {n} bài hát (một liên kết chỉ chứa được chừng đó)", part: "Liên kết {p}/{q} · bài {a}–{b} trong {n} bài",
+    vi: { whole: "Toàn bộ danh sách phát", openOn: "Mở trên {s}", bySong: "Hoặc từng bài một", main: "Dùng nhiều nhất", choose: "Chọn dịch vụ", close: "Đóng", more: "Dịch vụ khác", kicker: "Chia sẻ bằng Trackhop", track: "Một bài hát dành cho bạn", tracks: "{n} bài hát", first: "{k} bài đầu tiên trong {n} bài hát (một liên kết chỉ chứa được chừng đó)", part: "Liên kết {p}/{q} · bài {a}–{b} trong {n} bài",
           pick: "Mở trên", open: "Mở", copyList: "Sao chép danh sách", copied: "Đã sao chép", get: "Sao chép bằng Trackhop",
           privacy: "Các bài hát nằm trong địa chỉ của trang này và không được gửi đi đâu khác: không tài khoản, không theo dõi.",
           bad: "Liên kết này không đầy đủ hoặc bị hỏng: hãy xin lại.", old: "Trình duyệt này quá cũ để đọc liên kết. Hãy thử trình duyệt khác." },
-    hi: { main: "सबसे ज़्यादा इस्तेमाल होने वाली", choose: "कोई सेवा चुनें", close: "बंद करें", more: "अन्य सेवाएँ", kicker: "Trackhop से शेयर किया गया", track: "आपके लिए एक गाना", tracks: "{n} गाने", first: "{n} में से पहले {k} गाने (एक लिंक में इतने ही आते हैं)", part: "लिंक {p}/{q} · {n} में से गाने {a}–{b}",
+    hi: { whole: "पूरी प्लेलिस्ट", openOn: "{s} में खोलें", bySong: "या एक-एक गाना", main: "सबसे ज़्यादा इस्तेमाल होने वाली", choose: "कोई सेवा चुनें", close: "बंद करें", more: "अन्य सेवाएँ", kicker: "Trackhop से शेयर किया गया", track: "आपके लिए एक गाना", tracks: "{n} गाने", first: "{n} में से पहले {k} गाने (एक लिंक में इतने ही आते हैं)", part: "लिंक {p}/{q} · {n} में से गाने {a}–{b}",
           pick: "इसमें खोलें", open: "खोलें", copyList: "सूची कॉपी करें", copied: "कॉपी हो गई", get: "Trackhop से कॉपी करें",
           privacy: "गाने इस पेज के पते में आए हैं और कहीं और नहीं जाते: न कोई खाता, न कोई ट्रैकिंग।",
           bad: "यह लिंक अधूरा या ख़राब है: इसे दोबारा माँगें।", old: "यह ब्राउज़र इतना पुराना है कि लिंक नहीं पढ़ सकता। कोई दूसरा आज़माएँ।" },
-    th: { main: "ใช้บ่อยที่สุด", choose: "เลือกบริการ", close: "ปิด", more: "บริการอื่น", kicker: "แชร์ด้วย Trackhop", track: "เพลงสำหรับคุณ", tracks: "{n} เพลง", first: "{k} เพลงแรกจาก {n} เพลง (หนึ่งลิงก์ใส่ได้เท่านี้)", part: "ลิงก์ {p}/{q} · เพลงที่ {a}–{b} จาก {n}",
+    th: { whole: "เพลย์ลิสต์ทั้งหมด", openOn: "เปิดใน {s}", bySong: "หรือทีละเพลง", main: "ใช้บ่อยที่สุด", choose: "เลือกบริการ", close: "ปิด", more: "บริการอื่น", kicker: "แชร์ด้วย Trackhop", track: "เพลงสำหรับคุณ", tracks: "{n} เพลง", first: "{k} เพลงแรกจาก {n} เพลง (หนึ่งลิงก์ใส่ได้เท่านี้)", part: "ลิงก์ {p}/{q} · เพลงที่ {a}–{b} จาก {n}",
           pick: "เปิดใน", open: "เปิด", copyList: "คัดลอกรายการ", copied: "คัดลอกแล้ว", get: "คัดลอกด้วย Trackhop",
           privacy: "เพลงมากับที่อยู่ของหน้านี้และไม่ถูกส่งไปที่อื่น: ไม่มีบัญชี ไม่มีการติดตาม",
           bad: "ลิงก์นี้ไม่ครบหรือเสียหาย: ขอใหม่อีกครั้ง", old: "เบราว์เซอร์นี้เก่าเกินไปที่จะอ่านลิงก์ ลองใช้เบราว์เซอร์อื่น" }
@@ -356,6 +362,18 @@ footer a{color:inherit}
         sel.scrollIntoView({ block: "nearest" });
       }
       btn.addEventListener("click", function () { sheet ? closeSheet(false) : openSheet(); });
+      if (data.twins.length) {
+        app.appendChild(el("h2", null, L.whole));
+        var twins = el("div", { "class": "twins" });
+        data.twins.forEach(function (t) {
+          var a = el("a", { "class": "twin", href: t.url, rel: "noopener noreferrer", target: "_blank" });
+          a.appendChild(mark(SITES.filter(function (s) { return s[0] === t.service; })[0] || [t.service, t.name, "", "#c4302b", "YT"], "sm"));
+          a.appendChild(el("span", null, fmt(L.openOn, { s: t.name })));
+          twins.appendChild(a);
+        });
+        app.appendChild(twins);
+        app.appendChild(el("h2", null, L.bySong));
+      }
       app.appendChild(picker);
       list.style.marginTop = "14px";
       fill();

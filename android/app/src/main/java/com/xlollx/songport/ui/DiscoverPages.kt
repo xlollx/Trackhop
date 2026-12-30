@@ -622,21 +622,19 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     val clipboard = LocalClipboardManager.current
     var pick by remember { mutableStateOf<CardPick?>(null) }
     var tracks by remember { mutableStateOf<List<Track>?>(null) }
-    // One link, or several for a long playlist (each one gets through chat apps on its own).
-    var built by remember { mutableStateOf<List<UniversalLink.Built>>(emptyList()) }
+    // The same playlist on other services, chosen under the pick.
+    val twins = rememberLinkTwins(pick?.provider?.id, pick?.playlist?.id)
     var busy by remember { mutableStateOf(false) }
     // Reading the playlist failed: said on the page, and "Try again" (which counts up [reads]) reads it again.
     var error by remember { mutableStateOf<String?>(null) }
     var reads by remember { mutableStateOf(0) }
 
     LaunchedEffect(pick, reads) {
-        tracks = null; built = emptyList(); error = null
+        tracks = null; error = null
         val p = pick ?: return@LaunchedEffect
         busy = true
         try {
-            val t = p.provider.tracks(ctx, p.playlist.id)
-            tracks = t
-            built = withContext(Dispatchers.Default) { UniversalLink.buildParts(p.playlist.name.ifBlank { ctx.getString(R.string.card_unnamed_playlist) }, t) }
+            tracks = p.provider.tracks(ctx, p.playlist.id)
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             error = errorText(ctx, e)
         }
@@ -644,14 +642,16 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     }
 
     val id = LocalToolIdentity.current
-    val parts = built
     val name = pick?.playlist?.name.orEmpty()
+    // One link, or several for a long playlist (each one gets through chat apps on its own).
+    val parts = rememberLinks(name.ifBlank { stringResource(R.string.card_unnamed_playlist) }, tracks, twins).orEmpty()
     val list = tracks.orEmpty().filter { it.kind.isEmpty() }
     val white = androidx.compose.ui.graphics.Color.White
     val link: @Composable () -> Unit = {
         PlaylistSource(stringResource(R.string.editor_playlist), null, snackbar, memory = "link", compact = true) { pick = it }
         if (busy) ToolLoading(stringResource(R.string.loading))
         error?.let { ToolError(it, onRetry = { reads++ }) }
+        if (tracks != null) LinkTwinsChoice(twins) { scope.launch { snackbar.showSnackbar(it) } }
         // The link, ready to go: on the tool's colours, with its address and the two things to do with it.
         if (parts.isNotEmpty()) Box(Modifier.fillMaxWidth().clip(ToolHeroShape).background(id.brush).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f))) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

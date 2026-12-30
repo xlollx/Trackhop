@@ -1,0 +1,129 @@
+{
+ "about": "Universal links read by both open.test.mjs and LinkTwinsTest.kt. released: written by 2.5.0 and earlier. twins: from 2.6.0, with the same playlist on other services.",
+ "released": [
+  {
+   "fragment": "M-QM4TTkdM4sKTm8QKGsNL8kkQuZw-mbmZfI6RniZGBgZmxgYGBiBAA",
+   "name": "Città vuota",
+   "single": true,
+   "total": 1,
+   "part": 1,
+   "parts": 1,
+   "first": 1,
+   "titles": null,
+   "twins": []
+  },
+  {
+   "fragment": "M-QM4DTidC0uSSxJVXg0o4HLqTQ_T6EsMzE9PTNfQSM4I7EoVaEkI1XBJ78sVZPTObUYJOBclJqbn5eZl8npGRLqa25oamBgbGzMFZKfXZnP6ZGZnVhUqhBakpiSqKPwdF370yWznk_Z8Lh50uOm1Y-bV3MCAA",
+   "name": "Estate ☀",
+   "single": false,
+   "total": 2,
+   "part": 1,
+   "parts": 1,
+   "first": 1,
+   "titles": null,
+   "twins": []
+  },
+  {
+   "fragment": "M-QMsDKyMrYyNjDkNDMx4AzKT0xRKCnKLODyyC8oOLy2ID8nJ5EzODO9tEgh6PDmYk53J8dIVwNTAwMLCwMuXz1HPU89BY2czLJUTU5HZ30XZx0F99LU4hJOAA",
+   "name": "Road trip",
+   "single": false,
+   "total": 640,
+   "part": 2,
+   "parts": 3,
+   "first": 301,
+   "titles": null,
+   "twins": []
+  }
+ ],
+ "twins": [
+  {
+   "fragment": "VU7LCsIwEDynX5EPMJDW-gr0JoggNgfx0Nsm3WIgtiWJSv0jv8Mfsz5acPa0M7M7ExMp4s_4tgmm6jJu6ivWAUsuLXTW-MBNyUUXzpncDdoo_SMWwZRgs2Fn0IOlSim21FozHifTdDZfLFegRIl4R5eNFCcJyWuk778TWjUXR1sLGn10AGvpxoH3REKLjuY360lRbPfHX24k0enT80Hrhqz7ewe6b_n1vQA",
+   "written": true,
+   "name": "One list, four places",
+   "single": false,
+   "total": 2,
+   "part": 1,
+   "parts": 1,
+   "first": 1,
+   "titles": [
+    "Tall Grass",
+    "Perché no"
+   ],
+   "twins": [
+    [
+     "spotify",
+     "0invented0Playlist0id0"
+    ],
+    [
+     "ytm",
+     "PLinventedPlaylist0000000000000001"
+    ],
+    [
+     "tidal",
+     "00000000-aaaa-4bbb-8ccc-0123456789ab"
+    ],
+    [
+     "deezer",
+     "1234567890"
+    ]
+   ],
+   "urls": [
+    "https://open.spotify.com/playlist/0invented0Playlist0id0",
+    "https://music.youtube.com/playlist?list=PLinventedPlaylist0000000000000001",
+    "https://tidal.com/browse/playlist/00000000-aaaa-4bbb-8ccc-0123456789ab",
+    "https://www.deezer.com/playlist/1234567890"
+   ]
+  },
+  {
+   "fragment": "LY1LCsIwFADX6SlygcBLW2sNdCeIGw0iLrp7-RQDIS1JUHokz-HFDNRZDzOcSFGLRjTARVrm7KZ1ABdeNmRrQHpcvUsZnAGRnUE_wB-GBdYqpVivtWbA66bddfv-gIp0LZDbjIbm6Jbqjt7TU8SUiMTFRnp9-0TG8Xx5bC1eSRv18_uhYSbH8ouoy37zfg",
+   "written": true,
+   "name": "Road trip",
+   "single": false,
+   "total": 640,
+   "part": 2,
+   "parts": 3,
+   "first": 301,
+   "titles": [
+    "Tall Grass",
+    "Perché no"
+   ],
+   "twins": [
+    [
+     "spotify",
+     "0invented0Playlist0id0"
+    ],
+    [
+     "tidal",
+     "00000000-aaaa-4bbb-8ccc-0123456789ab"
+    ]
+   ],
+   "urls": [
+    "https://open.spotify.com/playlist/0invented0Playlist0id0",
+    "https://tidal.com/browse/playlist/00000000-aaaa-4bbb-8ccc-0123456789ab"
+   ]
+  },
+  {
+   "fragment": "PY4xTsQwEEVr7ylSIWgSm9KKUyEhJGBTIIptokk8sJYc2xoPIeFGnIOLYS3szp_u_Zn_lei1OinA4izFGY3SOUV2b5tp3fxeZZrMWsWARJEMeCS-VjedtohfSEZdraZpcHFes7PgTV03ZVe98WwenzSk5NGk2ruRgDYp9ZE55f-bGleYi-ESKV1YMDBa2XvYvMssnZUXrM5YnbFyVulhSBQ5DkMpP8WQmT4mLm2VuBXt2O2tbZux272A99U9Qc6ih4RU7T99FofDw_OrPI3a9UjT8ee7ClHcle8EUwn78_0C",
+   "written": false,
+   "name": "<b>Odd</b>",
+   "single": false,
+   "total": 2,
+   "part": 1,
+   "parts": 1,
+   "first": 1,
+   "titles": [
+    "Tall Grass",
+    "Perché no"
+   ],
+   "twins": [
+    [
+     "spotify",
+     "0invented0Playlist0id0"
+    ]
+   ],
+   "urls": [
+    "https://open.spotify.com/playlist/0invented0Playlist0id0"
+   ]
+  }
+ ]
+}

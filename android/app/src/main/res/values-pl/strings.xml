@@ -6118,4 +6118,16 @@
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
     <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
+    <string name="link_twins_switch">Z playlistami w innych serwisach</string>
+    <string name="link_twins_switch_one">Z playlistą w %1$s</string>
+    <string name="link_twins_switch_desc">Kto otworzy link, może też otworzyć całą playlistę w zaznaczonych tu serwisach.</string>
+    <string name="link_twins_looking">Sprawdzanie, kto może otworzyć playlistę w każdym serwisie…</string>
+    <string name="link_twins_everyone">Publiczna: każdy może ją otworzyć.</string>
+    <string name="link_twins_by_link">Może ją otworzyć każdy, kto ma jej link.</string>
+    <string name="link_twins_private">Prywatna: nikt inny jej nie otworzy, więc nie trafia do linku.</string>
+    <string name="link_twins_unknown">Trackhop nie wie, czy inni mogą ją otworzyć. Sprawdź w %1$s.</string>
+    <string name="link_twins_make_public">Ustaw jako publiczną w %1$s</string>
+    <string name="link_twins_make_by_link">Pozwól otwierać w %1$s każdemu, kto ma link</string>
+    <string name="link_twins_opened_public">Playlista jest teraz publiczna w %1$s.</string>
+    <string name="link_twins_opened_by_link">Każdy, kto ma link, może teraz otworzyć playlistę w %1$s.</string>
 </resources>
