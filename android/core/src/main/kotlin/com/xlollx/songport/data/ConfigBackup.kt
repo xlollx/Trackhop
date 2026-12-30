@@ -388,7 +388,7 @@ object ConfigBackup {
                 ownFiles = d.ownFiles + s.ownFiles.filterKeys { it in ids }.mapValues { (id, held) -> held + d.ownFiles[id].orEmpty() },
                 settings = merged(d.settings, chosen(d.settings, Looks.migrated(s.settings), s.writtenBy)),
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
-            ).let { FileStore.settled(it, s.twoSongs) }
+            ).let { com.xlollx.songport.sync.SongParts.healed(FileStore.settled(it, s.twoSongs)) }
         }
         if (s.pages.isNotEmpty()) env.keyValues("ui").let { ui -> s.pages.forEach { (k, v) -> if (k in PAGES) ui[k] = v } }
         com.xlollx.songport.shared.Nway.restore(env, s.groups)

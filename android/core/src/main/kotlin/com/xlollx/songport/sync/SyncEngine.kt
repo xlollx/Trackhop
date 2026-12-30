@@ -987,7 +987,7 @@ class SyncEngine(
         // Into a member of a multi sync: what the user chose before for the same songs of the group's other playlists.
         val ignoredElsewhere = com.xlollx.songport.shared.HubChoices.take(env, job, srcTracks, dstKey)
         knownMatches(src, srcTracks, dst, dstKey, kind)
-        val parts = PartsPlan.of(env, job, src.id, dst.id, dstKey, srcTracks, allSource.mapTo(HashSet()) { it.id })
+        val parts = PartsPlan.of(env, job, src.id, dst.id, dstKey, srcTracks, allSource.mapTo(HashSet()) { it.id }, lostOn(src))
         // Settings › Blocklist: never added here, whatever the source holds (one already on the target stays).
         val block = Blocklist.checker(store.data.settings, job)
         versionLooked -= dst.id; versionMarked -= dst.id
@@ -1491,6 +1491,8 @@ class SyncEngine(
         }
         if (!direct) addMetadata(job, src, dst, dstKey, toSearch, onProgress)
         toSearch.forEach { otherVersionOnly.remove(versionKey(dst, it)) }
+        // What an earlier run's search saw of them is not known to hold now: its tracks may have other ids since.
+        srcTracks.forEach { versionKey(dst, it).let { k -> splitSongs.remove(k); joinedSongs.remove(k) } }
         var daily: DailyStop? = null
         var limitTime = ""
         val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { limit, next -> daily = dailyStop(job, limit, next); limitTime = limit.renewsAt }, trail) { s, found, score ->
@@ -1551,7 +1553,9 @@ class SyncEngine(
         }
         val partsRun = PartsPlan.Run(presentLinks, addingLinks, matchedDstIds, newCache, toAdd,
             listed = { it in dstById || it in dstSkipped || it in dstUnseen || unlistedPresent(it) },
-            linked = { s, id -> !addedSince(s) && linkedFromSrc[s.id]?.contains(id) == true }, told = pair?.partsTold.orEmpty(), put = { put(it) }, blocks = { block.blocks(it) })
+            linked = { s, id -> !addedSince(s) && linkedFromSrc[s.id]?.contains(id) == true }, told = pair?.partsTold.orEmpty(), put = { put(it) }, blocks = { block.blocks(it) },
+            // A page that did not come is no track taken off: said once a run sees all the playlist counts.
+            whole = listedShort == null && interrupted == null && dstDeclared <= dstTracks.size + dstSkipped.size + dstFiles.size)
         placeParts(job, parts, partsRun, partsWaiting, dst, blockedFound, unmatched, uncertain, liveSuspects, notes)
         // The list of a multi sync keeps no place on the album: told for the syncs that read the list after this one.
         if (toHub) com.xlollx.songport.shared.SharedGroups.tellPlaces(env, targetId, srcTracks.mapNotNull { s ->
@@ -1932,7 +1936,7 @@ class SyncEngine(
             } + stayed.toList(),
             hidden = if (toHub) hidden.told() else hidden,
             lost = mapOf(srcSideKey to srcLost, dstSideKey to dstLost),
-            parts = parts.present + parts.adding, partsTold = parts.toldAfter(pair?.partsTold.orEmpty()),
+            parts = parts.present + parts.adding, partsTold = parts.toldAfter(pair?.partsTold.orEmpty(), partsRun.whole),
             // A target far smaller than the last run left it, run anyway: not a listing to trust either.
             complete = interrupted == null && listedShort == null && shrunkFrom(job, targetId, dstTracks.size) == 0,
             first = pair == null,
@@ -2203,10 +2207,12 @@ class SyncEngine(
         return scanned
     }
 
+    /** Of the ids given, those that [p] has no more; null for a service that never gives its songs new ones. */
+    private fun lostOn(p: MusicProvider): (suspend (List<String>) -> Set<String>?)? = if (p.losesIds) { ids -> LostMatches.lostAmong(env, p, ids) } else null
+
     /** The songs that are several tracks on [dst] ([PartsPlan]): those that it does not list, under the id they have now. */
     private suspend fun renewParts(parts: PartsPlan, dst: MusicProvider, targetId: String?, dstTracks: List<Track>, policy: MatchPolicy, listed: (String) -> Boolean) {
-        val lost: (suspend (List<String>) -> Set<String>?)? = if (dst.losesIds) { ids -> LostMatches.lostAmong(env, dst, ids) } else null
-        parts.renew(dstTracks, listed, lost) { p ->
+        parts.renew(dstTracks, listed, lostOn(dst)) { p ->
             val wanted = p.track()
             try {
                 chosenAgain(dst, targetId, wanted, ReviewDecision(DecisionKind.MATCH, null, 0, chosen = Named(p.title, p.artist)), emptyList(), emptySet(), policy)
@@ -2244,7 +2250,7 @@ class SyncEngine(
                 asked += review
             }
         }
-        for ((id, off) in parts.takenOff) if (id !in run.told && parts.replaced.none { (old, now) -> now == id && old in run.told }) {
+        if (run.whole) for ((id, off) in parts.takenOff) if (id !in run.told && parts.replaced.none { (old, now) -> now == id && old in run.told }) {
             notes += str("note_parts_taken_off", off.first.title.ifBlank { id }, dst.displayName, off.second.title)
             env.log("engine", "${job.name}: \"${off.first.title}\" was taken off ${dst.displayName}, the other tracks of \"${off.second}\" are there: the song stays, that track is not put back")
         }
@@ -3346,8 +3352,14 @@ class SyncEngine(
         val d = store.data
         val asked = reportId?.let { store.report(it) }?.let { r -> store.job(r.jobId)?.let { it to r } }
         val places = (listOfNotNull(asked) + ToFix.lastReports(d)).distinctBy { it.second.id }.mapNotNull { (j, r) -> PartsOffers.of(d, j, r).firstOrNull { it.key == key }?.let { Triple(j, r, it) } }
-        for ((job, report, o) in places) {
+        for ((job, report, was) in places) {
             val (src, dst) = providers(job)
+            val o = asNow(job, dst, was) ?: run {
+                // Not there any more as it was offered: searched afresh by the next run.
+                store.settleOffer(key, refused = false)
+                store.forgetMisses(job, if (was.merge) was.parts.map { it.id } else listOf(was.one.id))
+                return false
+            }
             if (o.merge) withContext(kotlinx.coroutines.Dispatchers.IO) {
                 written(job)?.let { addWhole(dst, it, listOf(dst.rehydrate(o.one))) }
                 keepAs(dst.id, FileStore.matchTarget(src.id, job.source.playlistId), o.one, o.parts)
@@ -3356,6 +3368,18 @@ class SyncEngine(
         }
         if (places.isNotEmpty()) store.settleOffer(key, refused = false)
         return places.isNotEmpty()
+    }
+
+    /** [o] with its tracks on [dst] under the ids they have now, where its server numbered them anew since; null when they are not all there any more. */
+    private suspend fun asNow(job: SyncJob, dst: MusicProvider, o: PartsOffers.Shown): PartsOffers.Shown? {
+        val there = if (o.merge) listOf(o.one) else o.parts
+        val lost = lostOn(dst)?.invoke(there.map { it.id }).orEmpty()
+        if (lost.isEmpty()) return o
+        val now = there.map { t ->
+            if (t.id !in lost) t else chosenAgain(dst, written(job), t, ReviewDecision(DecisionKind.MATCH, null, 0, chosen = Named.of(t)), emptyList(), lost, job.policy)
+                ?.takeIf { SplitSong.addUp(it.durationMs, listOf(t.durationMs)) } ?: return null
+        }
+        return if (now.distinctBy { it.id }.size < now.size) null else if (o.merge) o.copy(one = now.single()) else o.copy(parts = now)
     }
 
     /** "Not this": the offer [key] is never made again. */
@@ -4236,7 +4260,7 @@ class SyncEngine(
         val key = FileStore.cacheKey(src.id, s.id, side(dst.id, job))
         val id = now?.id ?: lostId ?: return
         store.putMatches(mapOf(key to id))
-        store.recordDecisions(mapOf(key to if (now == null) choice else choice.copy(track = now.id, chosen = Named.of(now) ?: choice.chosen)))
+        store.recordDecisions(mapOf(key to if (now == null) choice else choice.copy(track = now.id, chosen = Named.of(now) ?: choice.chosen, tracks = if (choice.tracks.size == 1) SongParts.said(listOf(now)) else choice.tracks)))
     }
 
     /**
@@ -4505,11 +4529,8 @@ class SyncEngine(
 
     /** [tracks], one or several that together are it ([SongParts]), are [source] for every sync between the two services: the person's choice. */
     private fun keepAs(srcProvider: String, dstProvider: String, source: Track, tracks: List<Track>) {
-        val several = SongParts.chosen(tracks)
         val key = FileStore.cacheKey(srcProvider, source.id, dstProvider)
-        val was = store.data.reviewDecisions[key]?.tracks.orEmpty().size > 1
-        store.recordDecisions(mapOf(key to ReviewDecision(DecisionKind.MATCH, tracks.first().id, System.currentTimeMillis(), Named.of(source), Named.of(tracks.first()),
-            several.ifEmpty { if (was) listOf(SongPart.of(tracks.first())) else emptyList() })))
+        store.recordDecisions(mapOf(key to ReviewDecision(DecisionKind.MATCH, tracks.first().id, System.currentTimeMillis(), Named.of(source), Named.of(tracks.first()), SongParts.said(tracks))))
         store.putMatches(mapOf(key to tracks.first().id))
     }
 
@@ -4601,7 +4622,7 @@ class SyncEngine(
         starsNow(job, dst, review.source, chosen)
         val shared = store.sourcesMatchedTo(src.id, side(dst.id, job), review.chosen.id).any { it != review.source.id }
         store.putMatches(mapOf(FileStore.cacheKey(src.id, review.source.id, side(dst.id, job)) to chosen.id))
-        decided(src.id, side(dst.id, job), mapOf(review.source.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis(), Named.of(review.source), Named.of(chosen))))
+        decided(src.id, side(dst.id, job), mapOf(review.source.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis(), Named.of(review.source), Named.of(chosen), SongParts.said(listOf(chosen)))))
         if (reportId != null) dropReviews(reportId, listOf(review))
         if (targetId != null && dst.canRemoveTracks && !shared) removeEntries(dst, targetId, listOf(review.chosen))
     }
@@ -5068,7 +5089,7 @@ class SyncEngine(
             }
         } else starsNow(job, dst, sourceTrack, chosen)
         store.putMatches(mapOf(FileStore.cacheKey(src.id, sourceTrack.id, side(dst.id, job)) to chosen.id))
-        decided(src.id, side(dst.id, job), mapOf(sourceTrack.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis(), Named.of(sourceTrack), Named.of(chosen))))
+        decided(src.id, side(dst.id, job), mapOf(sourceTrack.id to ReviewDecision(DecisionKind.MATCH, chosen.id, System.currentTimeMillis(), Named.of(sourceTrack), Named.of(chosen), SongParts.said(listOf(chosen)))))
         dropUnmatched(reportId, sourceTrack)
     }
 
@@ -5130,7 +5151,7 @@ class SyncEngine(
             val side = side(dst.id, job)
             store.putMatches(pairs.associate { (s, t) -> FileStore.cacheKey(src.id, s.id, side) to t.id })
             val now = System.currentTimeMillis()
-            decided(src.id, side, pairs.associate { (s, t) -> s.id to ReviewDecision(DecisionKind.MATCH, t.id, now, Named.of(s), Named.of(t)) })
+            decided(src.id, side, pairs.associate { (s, t) -> s.id to ReviewDecision(DecisionKind.MATCH, t.id, now, Named.of(s), Named.of(t), SongParts.said(listOf(t))) })
             dropUnmatched(reportId, pairs.map { it.first })
         }
         if (pairs.isEmpty()) return emptyList()
