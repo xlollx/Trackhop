@@ -110,7 +110,7 @@ internal object RulesServer {
 }
 
 /**
- * GET/POST /rules, GET /rules/recipes, GET/PATCH/DELETE /rules/{rules}, GET /rules/{rules}/tracks, POST /rules/preview, POST /rules/merge.
+ * GET/POST /rules, GET /rules/recipes, GET/PATCH/DELETE /rules/{rules}, GET /rules/{rules}/tracks, POST /rules/preview, POST /rules/merge, POST /rules/likes.
  * False for any other call.
  */
 internal fun Web.apiRules(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
@@ -142,6 +142,11 @@ internal fun Web.apiRules(method: String, rest: List<String>, body: () -> JsonOb
     if (rest == listOf("rules", "merge")) {
         if (method != "POST") return true.also { error(405, "POST.") }
         apiKeptMerge(body() ?: return true.also { error(400, "Send JSON: {\"service\", \"playlists\": [\"<id or name>\", ...]}.") }, json, error)
+        return true
+    }
+    if (rest == listOf("rules", "likes")) {
+        if (method != "POST") return true.also { error(405, "POST.") }
+        apiLikesByDate(body() ?: return true.also { error(400, "Send JSON: {\"service\"}.") }, json, error)
         return true
     }
     val l = RulesProvider.list(env, rest[1]) ?: return true.also { error(404, "No rules with that id: see GET /api/v1/rules.") }

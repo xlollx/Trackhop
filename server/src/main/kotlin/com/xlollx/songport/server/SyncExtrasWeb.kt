@@ -47,6 +47,35 @@ internal fun Web.orderField(job: SyncJob?, dst: com.xlollx.songport.providers.Mu
     if (dst != null && !com.xlollx.songport.Features.reorderOn(dst) && dst.addSpacingMs(com.xlollx.songport.providers.MusicProvider.LIKED_ID) <= 0) "" else
         """<div class="c-order"><label class="check"><input type="checkbox" name="keepOrder"${if (job?.keepOrder == true) " checked" else ""}> ${words(th("web_keep_the_sources_order_in_the"), tx("editor_keep_order"), tx("editor_keep_order_desc"))}${Help.button("order")}</label></div>"""
 
+/** Liked songs into Liked songs, as [typed] says. */
+internal fun bothLikes(typed: NewSyncForm): Boolean = com.xlollx.songport.providers.MusicProvider.LIKED_ID.let { typed["srcPlaylist"] == it && typed["dstPlaylist"] == it }
+
+/**
+ * Under the order, for a sync from Liked songs to those of [dst] ([likes]; null: the menus of this page say it, read with CSS
+ * alone): whether [dst] takes the day of a like, and a playlist of all the likes by date, made and started with one press.
+ */
+internal fun Web.likesByDate(dst: com.xlollx.songport.providers.MusicProvider?, likes: Boolean?): String {
+    if (dst == null || likes == false || !dst.supportsLikedTarget) return ""
+    val takes = dst.takesLikeDates(env)
+    val unordered = !takes && dst.addSpacingMs(com.xlollx.songport.providers.MusicProvider.LIKED_ID) > 0
+    val make = if (!dst.canWrite || !dst.canCreatePlaylists) "" else """<p class="muted">${th("likes_date_make_desc", dst.displayName)}</p>
+<p><button class="secondary" formaction="/syncs/likes-by-date" formnovalidate name="likesOn" value="${h(dst.id)}">${th("recipe_all_likes_title")}</button></p>"""
+    fun liked(menu: String) = """:has(select[name=$menu] option[value="${com.xlollx.songport.providers.MusicProvider.LIKED_ID}"]:checked)"""
+    val style = (if (unordered) "form:has(input[name=keepOrder]:not(:checked)) .likes-day .in-order{display:none}" else "") +
+        if (likes == null) "form:not(${liked("srcPlaylist")}) .likes-day,form:not(${liked("dstPlaylist")}) .likes-day{display:none}" else ""
+    return """<div class="likes-day"><p class="muted${if (unordered) " in-order" else ""}">${th(if (takes) "likes_date_taken" else "likes_date_not_taken", dst.displayName)}</p>$make</div>""" +
+        if (style.isEmpty()) "" else "<style>@supports selector(:has(a)){$style}</style>"
+}
+
+/** POST /syncs/likes-by-date: that playlist, its rules and its sync ([KeptMerge.likesByDate]), with the first run started: to the sync's page, which says what was made. */
+internal fun Web.likesByDatePost(r: Web.Req) {
+    val p = r.form["likesOn"]?.let { com.xlollx.songport.providers.Providers.byId(it) }?.takeIf { usable(it) } ?: return redirect(r.ex, "/?err=${q(tx("web_error"))}")
+    runCatching { com.xlollx.songport.sync.KeptMerge.likesByDate(env, p, "") { com.xlollx.songport.sync.Timing.apply(it, com.xlollx.songport.sync.KeptMerge.EVERY, null, emptyList()) } }.fold({ job ->
+        runner.start(job)
+        redirect(r.ex, "/syncs/${q(job.id)}?ok=${q(com.xlollx.songport.sync.KeptMerge.likesSaid(env, job, timingSaid(job)))}")
+    }, { redirect(r.ex, "/?err=${q(it.message ?: tx("web_error"))}") })
+}
+
 private fun blocklistNow(w: Web): String = w.env.store.data.settings.blocklist.let { if (it.isEmpty()) " ${th("web_settings_off_the_list_is_empty")}" else " ${th("web_settings_on_on_the_list", it.size)}" }
 
 private fun filterRadios(name: String, now: com.xlollx.songport.model.FilterMode?): String {
