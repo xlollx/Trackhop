@@ -92,7 +92,8 @@ class MultiUserTest {
     @Test fun theSignInPageIsInTheServersOwnLook() {
         assertTrue("data-style=\"vinyl\"" in get("/login").body())
         val admin = signIn("admin", "admin-secret")
-        assertEquals(303, post("/settings/theme", mapOf("theme" to "dark", "style" to "walnut"), admin).statusCode())
+        assertEquals(303, post("/settings", mapOf("action" to "theme", "theme" to "dark"), admin).statusCode())
+        assertEquals(303, post("/settings", mapOf("action" to "style", "style" to "walnut", "texture" to "on"), admin).statusCode())
         val made = postPairs("/users", listOf("action" to "add", "name" to "Bea", "how" to "invite"), admin).body()
         val invite = Regex("value=\"[^\"]*(/invite/[A-Za-z0-9_-]+)\"").find(made)!!.groupValues[1]
         val wrong = post("/login", mapOf("user" to "x", "password" to "y", "next" to "/tools")).body()
