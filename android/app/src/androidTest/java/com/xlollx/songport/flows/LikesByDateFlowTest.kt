@@ -50,7 +50,7 @@ class LikesByDateFlowTest : FlowTest() {
         waitText(name)
         remade()
         waitText(name, ms = 30_000)
-        scrollTo(compose.onNodeWithText(name))
+        scrollTo(compose.onNodeWithText("from the Liked songs of your services (2)", substring = true))
         compose.waitForIdle()
         snapshot("likes-date-2-made-light")
     }

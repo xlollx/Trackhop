@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,8 +49,8 @@ internal fun LikesByDate(to: MusicProvider, inOrder: Boolean) {
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.fillMaxWidth().testTag("likes_by_date")) {
         when (takes) {
-            true -> Text(stringResource(R.string.likes_date_taken, to.displayName), style = MaterialTheme.typography.bodySmall, color = quiet)
-            false -> if (inOrder) Text(stringResource(R.string.likes_date_not_taken, to.displayName), style = MaterialTheme.typography.bodySmall, color = quiet)
+            true -> Text(stringResource(R.string.likes_date_taken, to.displayName), style = MaterialTheme.typography.bodyMedium, color = quiet)
+            false -> if (inOrder) Text(stringResource(R.string.likes_date_not_taken, to.displayName), style = MaterialTheme.typography.bodyMedium, color = quiet)
             null -> {}
         }
         if (!to.canWrite || !to.canCreatePlaylists) return@Column
@@ -58,8 +58,8 @@ internal fun LikesByDate(to: MusicProvider, inOrder: Boolean) {
         made?.let { id -> remember(id) { Store.get(ctx).job(id) } }?.let { job ->
             return@Column NoticeBox(title = job.name, text = KeptMerge.likesSaid(ctx.env, job, timingLabel(job)), error = false) {}
         }
-        Text(stringResource(R.string.likes_date_make_desc, to.displayName), style = MaterialTheme.typography.bodySmall, color = quiet)
-        OutlinedButton(enabled = !busy, modifier = Modifier.testTag("likes_by_date_make"), onClick = {
+        Text(stringResource(R.string.likes_date_make_desc, to.displayName), style = MaterialTheme.typography.bodyMedium, color = quiet)
+        FilledTonalButton(enabled = !busy, modifier = Modifier.testTag("likes_by_date_make"), onClick = {
             busy = true; problem = null
             scope.launch {
                 try {
