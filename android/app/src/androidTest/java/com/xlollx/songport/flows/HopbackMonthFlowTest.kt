@@ -136,7 +136,7 @@ class HopbackMonthFlowTest : FlowTest() {
 
     /** One of a library: what is left out counts in nothing, as on the server. */
     @Test fun aLibrarysTotalsAreWithoutWhatIsLeftOut() {
-        val owned = runBlocking { FakeWorld.playlists.getValue("spotify").filter { it.owned }.flatMap { FakeWorld.spotify.tracks(app, it.id) } }
+        val owned = runBlocking { FakeWorld.playlists.getValue("spotify").filter { it.owned }.flatMap { FakeWorld.spotify.tracks(app.env, it.id) } }
         val out = HopbackLeftOut.Entry(owned.first().artists.first())
         HopbackLeftOut.leaveOut(app.env, out)
         launch(tabIntent(MainActivity.TAB_DISCOVER))
