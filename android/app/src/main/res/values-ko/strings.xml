@@ -5541,4 +5541,23 @@
     <string name="unplayable_still">%1$s에서 역시 재생되지 않는 새 버전: %2$d개. 목록에 있습니다.</string>
     <string name="unplayable_fine">이대로 괜찮다고 하셔서 목록에 없는 항목: %1$d개</string>
     <string name="unplayable_fine_again">다시 물어보기</string>
+    <string name="whats_new_26_match_title">더 알맞은 매칭</string>
+    <string name="whats_new_26_match_body">이제 제목, 아티스트, 앨범, 길이, 트랙 번호를 함께 봐요. 같은 곡의 다른 버전이나 다른 아티스트의 같은 제목 곡은 묻지 않고 고르지 않으며, 이유도 알려 줘요. 기존 매칭은 그대로예요. 지금 보기에 의심스러운 것만 한 번 물어봐요. 업데이트 후에는 전에 찾지 못한 곡을 한 번 더 찾아요.</string>
+    <string name="whats_new_26_multi_title">멀티 동기화가 한 일을 알려 줘요</string>
+    <string name="whats_new_26_multi_body">페이지에서 지난번에 추가한 곡, 제거한 곡, 찾지 못한 곡을 플레이리스트별로 보고 열 수 있어요. 확인이 필요한 것이 맨 위에 나와요. 이전 선택으로 제외된 곡도 목록에 있고, 다시 포함할 수 있어요. 기본 동기화와 멀티 동기화는 이제 같은 페이지에서 시작해요.</string>
+    <string name="whats_new_26_swapped_title">서비스가 내 곡을 바꿨을 때</string>
+    <string name="whats_new_26_swapped_body">서비스는 내 곡을 다른 버전으로 바꾸거나 빼면서도 아무 말도 하지 않을 때가 있어요. Trackhop이 일주일에 한 번 살펴보고 알려 줄 수 있어요. 두 버전을 나란히 보여 주고, 서비스에 내 버전이 아직 있으면 “내 버전 되돌리기”로 되돌려요. 제목, 길이, 코드가 그대로면 바뀐 걸 알 수 없어요. 도구 › 플레이리스트 소식에서 켜세요.</string>
+    <string name="whats_new_26_rules_title">저절로 만들어지는 플레이리스트</string>
+    <string name="whats_new_26_rules_body">여러 플레이리스트를 하나로, 최근 90일간 좋아요 표시한 곡, 특정 아티스트나 노골적인 곡을 뺀 플레이리스트. 목록을 고르고 결과를 본 뒤 저장하세요. 아티스트, 연도, 장르, 추가한 날짜로 규칙을 직접 만들 수도 있어요. 서비스로 보내면 동기화가 계속 최신으로 유지해요. 병합할 때도 “계속 최신으로 유지”를 고를 수 있어요. 도구 › 규칙 플레이리스트.</string>
+    <string name="whats_new_26_finder_title">이 곡은 어디에 있나요?</string>
+    <string name="whats_new_26_finder_body">제목을 입력하면 각 서비스의 어느 플레이리스트에 있는지, 어디에 없는지 보여요. 거기서 바로 추가하거나 뺄 수 있어요. Trackhop이 이미 읽은 내용에서 찾으므로 서비스에는 아무것도 요청하지 않아요. 도구에 있어요.</string>
+    <string name="whats_new_26_changed_title">플레이리스트에서 달라진 점</string>
+    <string name="whats_new_26_changed_body">내 것, 친구 것, 링크로 연 플레이리스트를 지켜보고, 들어온 곡과 나간 곡을 많아야 하루에 한 번 알려 줘요. 내 Spotify 키로는 내 플레이리스트만 읽을 수 있어요(Spotify의 규칙이에요). 타임머신은 예전 날짜의 모습을 보여 주고 빠진 곡을 되돌려요. 기록은 지금부터 시작돼요. 둘 다 도구에 있어요.</string>
+    <string name="whats_new_26_small_title">작은 변화들</string>
+    <string name="whats_new_26_small_body">텍스트, 내보낸 채팅, 내 Telegram 채팅을 플레이리스트로 만들 수 있어요(도구).\n‘수정 필요’에 검색과 필터가 생겼어요.\n악센트 없이 검색해도 플레이리스트를 찾아요.\nKoel에서 별점을 쓸 수 있어요.\n백업에 남는 내용이 늘었고, 큰 설정이 메모리를 덜 써요.</string>
+    <string name="whats_new_26_more_replaced">재생할 수 없는 곡: 이미 바꾼 곡은 다시 제안하지 않아요.</string>
+    <string name="whats_new_26_more_titles">긴 제목을 끝까지 읽을 수 있고, 매칭할 곡은 그 곡의 서비스에서 열려요.</string>
+    <string name="whats_new_26_more_file">파일 플레이리스트를 새 파일로 업데이트할 수 있고, 동기화는 그대로 이어져요.</string>
+    <string name="whats_new_26_more_off">꺼 둔 동기화는 아무것도 묻지 않아요.</string>
+    <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
 </resources>

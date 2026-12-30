@@ -28,6 +28,7 @@ object AnghamiPublic {
     const val SITE = "https://play.anghami.com"
     private const val GATEWAY = "https://coussa.anghami.com/gateway.php"
     private const val MAX_PAGES = 100
+    private const val MAX_AGAIN = 10
 
     class NotPublic : Exception("not public")
     class Changed(detail: String) : Exception(detail)
@@ -51,11 +52,17 @@ object AnghamiPublic {
         )
     }
 
-    /** A song of "songbuffers": {2: {1: id, 2: {1 id, 2 title, 3 album, 5 artist, 8 year, 9 duration (float s)}}}. */
-    fun parseBuffer(b64: String): Track? {
-        val bytes = runCatching { Base64.getDecoder().decode(b64) }.getOrNull() ?: return null
-        val wrapper = Proto.read(bytes).firstOrNull { it.field == 2 && it.bytes != null }?.bytes ?: return null
-        val song = Proto.read(wrapper).firstOrNull { it.field == 2 && it.bytes != null }?.bytes ?: return null
+    /**
+     * The songs of one of the "songbuffers": {2: {1: id, 2: {1 id, 2 title, 3 album, 5 artist, 8 year, 9 duration (float s)}}},
+     * which is how protobuf writes a map from id to song: field 2 comes once for each song in it.
+     */
+    fun parseBuffer(b64: String): List<Track> {
+        val bytes = runCatching { Base64.getDecoder().decode(b64) }.getOrNull() ?: return emptyList()
+        return Proto.read(bytes).filter { it.field == 2 }.mapNotNull { e -> e.bytes?.let(::songOfBuffer) }
+    }
+
+    private fun songOfBuffer(entry: ByteArray): Track? {
+        val song = Proto.read(entry).firstOrNull { it.field == 2 && it.bytes != null }?.bytes ?: return null
         val f = Proto.read(song)
         fun text(n: Int) = f.firstOrNull { it.field == n && it.bytes != null }?.text?.trim()?.takeIf { it.isNotEmpty() }
         val id = text(1) ?: return null
@@ -67,12 +74,14 @@ object AnghamiPublic {
         )
     }
 
+    private fun orderOf(page: JsonElement): List<String> = page["songorder"].str?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+
     /** The songs of one gateway answer, in the playlist's order ("songorder") where it gives one. */
     fun songsOf(page: JsonElement): List<Track> {
         val listed = page["sections"].arr.filter { it["type"].str == "song" }.flatMap { s -> s["data"].arr.mapNotNull { parseSong(it) } }
-        val buffered = page["songbuffers"].arr.mapNotNull { e -> e.str?.let { parseBuffer(it) } }
+        val buffered = page["songbuffers"].arr.flatMap { e -> e.str?.let { parseBuffer(it) }.orEmpty() }
         val all = (listed + buffered).distinctBy { it.id }
-        val order = page["songorder"].str?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        val order = orderOf(page)
         if (order.isEmpty()) return all
         val byId = all.associateBy { it.id }
         return order.mapNotNull { byId[it] } + all.filter { it.id !in order }
@@ -104,20 +113,43 @@ object AnghamiPublic {
 
     suspend fun info(id: String): Playlist = playlistOf(page(id, 0), id)
 
-    /** Every song, asking for further pages while the playlist says it has more and a page brings new ones. */
-    suspend fun tracks(id: String): List<Track> {
-        val first = page(id, 0)
-        val total = first["PlaylistCount"].int ?: 0
+    /** A playlist's [songs] as they were given, and how many it holds and did not give ([missing]). */
+    class Read(val songs: List<Track>, val missing: Int)
+
+    /**
+     * Every song: the further pages while they bring something, then the playlist once more, while that brings
+     * songs. An answer names all of them ("songorder") and may hold a part, another each time (AnghamiWebClient).
+     */
+    suspend fun tracks(id: String): Read = read { page(id, it) }
+
+    internal suspend fun read(page: suspend (Int) -> JsonElement): Read {
         val out = LinkedHashMap<String, Track>()
-        songsOf(first).forEach { out[it.id] = it }
-        var p = 1
-        while (out.size < total && p < MAX_PAGES) {
-            val more = songsOf(page(id, p)).filter { it.id !in out }
-            if (more.isEmpty()) break
-            more.forEach { out[it.id] = it }
-            p++
+        val named = LinkedHashSet<String>()
+        /** Whether an answer brought a song, or the name of one, not seen before. */
+        fun take(j: JsonElement): Boolean {
+            val before = out.size + named.size
+            named += orderOf(j)
+            songsOf(j).forEach { out[it.id] = it }
+            return out.size + named.size > before
         }
-        return out.values.toList()
+        val first = page(0)
+        take(first)
+        // A song that is in it twice is counted twice.
+        val total = (first["PlaylistCount"].int ?: 0) - orderOf(first).let { it.size - it.toSet().size }
+        fun uncounted() = total - (named + out.keys).size
+        fun short() = uncounted() > 0 || named.any { it !in out }
+        var p = 1
+        while (short() && p < MAX_PAGES && take(page(p))) p++
+        var again = 0
+        try {
+            while (short() && again < MAX_AGAIN && take(page(0))) again++
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) { /* what was read stays, and is said to be short */ }
+        return Read(
+            named.mapNotNull { out[it] } + out.values.filter { it.id !in named },
+            named.count { it !in out } + uncounted().let { if (it > maxOf(2, total / 50)) it else 0 },
+        )
     }
 
     /** Changes when the playlist does: its order of songs. */

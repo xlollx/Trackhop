@@ -463,11 +463,11 @@ object BridgeCore {
                     putInt("version", VERSION)
                     putBoolean("slots", slotsFor(method))
                 }
-                "anghami.disconnect" -> { AnghamiBridge.session(slot).clear(ctx); anghamiCache.clear(); WebEngine.reset("anghami", slot); Bundle() }
+                "anghami.disconnect" -> { AnghamiBridge.session(slot).clear(ctx); anghamiCache.clear(); AnghamiWebClient.forgetSongs(); WebEngine.reset("anghami", slot); Bundle() }
                 "anghami.playlists" -> ok(json.encodeToString(AnghamiWebClient(ctx, slot).playlists()))
                 "anghami.tracks" -> {
                     val id = arg ?: return err("missing playlist id")
-                    val all = anghamiCache.get(ck(slot, id)) { val c = AnghamiWebClient(ctx, slot); if (id == LIKED) counted(c.likedCounted()) else c.tracks(id) }
+                    val all = anghamiCache.get(ck(slot, id)) { val c = AnghamiWebClient(ctx, slot); counted(if (id == LIKED) c.likedCounted() else c.read(id)) }
                     paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0).withCount(all, extras?.getInt("offset") ?: 0)
                 }
                 "anghami.search" -> ok(json.encodeToString(AnghamiWebClient(ctx, slot).search(arg ?: "")))
@@ -802,9 +802,9 @@ object BridgeCore {
      * first page of the `tracks` method gives ([withCount]): a page served later never pairs one
      * listing with another's count.
      */
-    private class Counted<T>(list: List<T>, val total: Int?, val skipped: List<TrackDto>, val files: List<OwnFileDto> = emptyList()) : List<T> by list
+    private class Counted<T>(list: List<T>, val total: Int?, val skipped: List<TrackDto>, val files: List<OwnFileDto> = emptyList(), val missing: Int? = null) : List<T> by list
 
-    private fun counted(read: LikedRead) = Counted(read.tracks, read.total, read.skipped, read.files)
+    private fun counted(read: LikedRead) = Counted(read.tracks, read.total, read.skipped, read.files, read.missing)
 
     /**
      * The liked songs as the service counts them, with the first page of their listing, for a two-way
@@ -813,6 +813,7 @@ object BridgeCore {
      * ignores them. Trackhop removes nothing on a listing short of the total. A Spotify playlist's
      * own files (`ownFiles`, [OwnFileDto]) come beside the tracks, [FILES] with each page; where they
      * are more than the pages of tracks hold, empty pages follow, which an older Trackhop reads as such.
+     * An Anghami list says how many of its songs did not come (`missing`, 0 too: a Bridge from before says nothing).
      */
     private fun Bundle.withCount(all: List<*>, offset: Int): Bundle = apply {
         val read = all as? Counted<*> ?: return@apply
@@ -822,6 +823,7 @@ object BridgeCore {
         if (from + FILES < read.files.size) putInt("next", offset + PAGE)
         if (offset != 0) return@apply
         read.total?.let { putInt("likedTotal", it) }
+        read.missing?.let { putInt("missing", it) }
         if (read.skipped.isNotEmpty()) putString("likedSkipped", json.encodeToString(read.skipped))
     }
 

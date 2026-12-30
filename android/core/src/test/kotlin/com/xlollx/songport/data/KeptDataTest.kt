@@ -327,6 +327,7 @@ class KeptDataTest {
         "concert_diary" to MISSED, "lifetime" to MISSED, "discogs" to MISSED, // setlist.fm's diary, the listening export, the collection and wantlist read: to read again
         "concerts_state" to MISSED, "spotify_charts" to MISSED, // the country and the range chosen
         "unplayable_fixes" to MISSED, // the way back from the last replacement in each playlist
+        "unplayable_put_in" to MISSED, // the versions put in for songs that do not play: one that does not play either is offered once more
         "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // what was typed or picked on a page
 
         "oauth" to DEVICE, // the assistants allowed on this server: they ask again
@@ -337,6 +338,7 @@ class KeptDataTest {
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
         "play_history" to DEVICE, // the day a server was last asked in vain for its play counts
         "crash_log" to DEVICE, "host_log" to DEVICE,
+        "phone" to DEVICE, // the iPhone app's own: what a long sync does with the screen
         "song_answers" to MISSED, // the songs gone or swapped that are fine as they are: asked about once more
         "playlist_looks" to DEVICE, // when each playlist was last looked at for them
         "diy_state" to DEVICE, // the last errors and the pause of each do-it-yourself service

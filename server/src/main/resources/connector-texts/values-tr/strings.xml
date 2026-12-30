@@ -208,7 +208,7 @@
     <string name="web_choose_a_file">Dosya seç.</string>
     <string name="web_set_at_least_one_filter_to">Şarkıları görmek için en az bir filtre belirle.</string>
     <string name="web_no_song_matches_these_filters">Bu filtrelere uyan şarkı yok.</string>
-    <string name="web_for_example">Örneğin:</string>
+    <string name="web_for_example_list">Örneğin:</string>
     <string name="web_to_add">Eklenecekler (%1$s)</string>
     <string name="web_copy_to_a_plex_home_user">Bir Plex Home kullanıcısına kopyala</string>
     <string name="web_key_artist">sanatçı</string>
@@ -2179,4 +2179,6 @@
     <string name="web_told_apart">%1$s ayrıldı: sonraki eşitleme her şarkıyı ayrı arar</string>
     <string name="web_two_songs_from_now_on">Artık iki ayrı şarkı: sonraki eşitleme her birini ayrı arar.</string>
     <string name="web_exact_copies_keep_only">Birebir kopyalar yalnızca kaynaklarında olanı tutar: bunların sonraki çalışması ikisinden birini kaldırabilir: %1$s.</string>
+    <string name="web_iphone_alpha">iPhone\'un var mı? Alfa sürümünü dene: ücretsiz, bilgisayardan kurulur. %1$sKılavuz&lt;/a></string>
+    <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
 </resources>

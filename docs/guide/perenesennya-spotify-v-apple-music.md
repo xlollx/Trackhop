@@ -43,8 +43,7 @@ Trackhop і не обмежує кількість треків.
   в плейлисті Spotify. З токеном розробника це неможливо: API Apple дозволяє застосункам додавати
   пісні до плейлиста, але не видаляти їх. Тому синхронізація додає нові пісні та повідомляє у звіті
   про ті, які зникли з плейлиста Spotify.
-- До Apple Music можна підключитися лише з телефона: [Trackhop Desktop](desktop) і [Docker](docker)
-  не підтримують вхід до цього сервісу.
+- На комп’ютері [Trackhop Desktop](desktop) і [Docker](docker) входять до Apple Music [через браузер](desktop#sign-in-with-the-browser), у попередній версії.
 
 [Початок роботи](getting-started) · [З Apple Music у Spotify](apple-music-to-spotify) · [Усі сторінки посібника](./)
 

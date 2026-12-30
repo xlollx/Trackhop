@@ -5718,4 +5718,23 @@
     <string name="unplayable_still">Versões novas que o %1$s também não toca: %2$d. Estão na lista.</string>
     <string name="unplayable_fine">Fora da lista porque você disse que está bom assim: %1$d</string>
     <string name="unplayable_fine_again">Perguntar de novo</string>
+    <string name="whats_new_26_match_title">Correspondências que fazem mais sentido</string>
+    <string name="whats_new_26_match_body">O Trackhop agora olha ao mesmo tempo título, artista, álbum, duração e número da faixa. Outra versão de uma música, ou o mesmo título de outro artista, não é mais escolhida sem perguntar a você, e ele diz o porquê. Suas correspondências ficam: sobre uma que agora parece duvidosa, ele pergunta uma vez só. Depois da atualização, as músicas não encontradas antes são procuradas mais uma vez.</string>
+    <string name="whats_new_26_multi_title">Uma sincronização múltipla diz o que fez</string>
+    <string name="whats_new_26_multi_body">A página dela mostra, playlist por playlist, o que a última vez adicionou, removeu ou não encontrou, e abre essas músicas. O que precisa de você vem primeiro. As músicas deixadas de fora por uma escolha anterior também estão lá, e você pode readmiti-las. A sincronização clássica e a múltipla agora começam na mesma página.</string>
+    <string name="whats_new_26_swapped_title">Quando um serviço troca a sua faixa</string>
+    <string name="whats_new_26_swapped_body">Um serviço pode colocar outra versão no lugar da sua faixa, ou tirar uma, sem dizer nada. O Trackhop pode olhar uma vez por semana e avisar você, com as duas versões lado a lado e “Trazer a minha de volta”, se o serviço ainda tiver a sua. Ele não consegue ver uma troca quando título, duração e código continuam iguais. Ative em Ferramentas › Novidades das suas playlists.</string>
+    <string name="whats_new_26_rules_title">Playlists que se fazem sozinhas</string>
+    <string name="whats_new_26_rules_body">Várias playlists em uma, suas curtidas dos últimos 90 dias, uma playlist sem alguns artistas ou sem faixas explícitas: escolha as listas, veja o que sai e salve. Ou escreva suas regras: artista, ano, gênero, data em que entrou. Envie para um serviço e uma sincronização a mantém atualizada. Juntar também pode: marque “Manter atualizada”. Em Ferramentas › Playlists por regras.</string>
+    <string name="whats_new_26_finder_title">Onde está esta faixa?</string>
+    <string name="whats_new_26_finder_body">Digite um título e veja em quais das suas playlists ela está, em cada serviço, e onde falta. Dali você adiciona ou tira. A busca olha no que o Trackhop já leu, então não pede nada aos seus serviços. Em Ferramentas.</string>
+    <string name="whats_new_26_changed_title">O que mudou em uma playlist</string>
+    <string name="whats_new_26_changed_body">Fique de olho em uma playlist, sua, de um amigo ou de um link: no máximo um aviso por dia diz o que entrou e o que saiu. Com a sua própria chave do Spotify só dá para ler as suas playlists: é regra do Spotify. A máquina do tempo mostra como era uma playlist em datas anteriores e traz de volta as músicas que saíram; começa a partir de agora. As duas em Ferramentas.</string>
+    <string name="whats_new_26_small_title">Coisas menores</string>
+    <string name="whats_new_26_small_body">Um texto, uma conversa exportada ou o seu próprio chat do Telegram vira playlist: em Ferramentas.\nA corrigir tem busca e filtros.\nUma busca encontra uma playlist também sem os acentos.\nO Koel aceita estrelas.\nUm backup guarda mais do que antes, e uma configuração grande usa menos memória.</string>
+    <string name="whats_new_26_more_replaced">Faixas que não tocam: uma música já substituída não é proposta de novo.</string>
+    <string name="whats_new_26_more_titles">Um título longo pode ser lido inteiro, e a música a combinar abre no serviço dela.</string>
+    <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
+    <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
+    <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
 </resources>

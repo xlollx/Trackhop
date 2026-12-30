@@ -42,7 +42,7 @@ How it works, in short:
 - [Spotify to TIDAL](https://trackhop.org/guide/spotify-to-tidal): playlists, liked songs, saved albums and followed artists, in every version
 - [Spotify to Deezer](https://trackhop.org/guide/spotify-to-deezer)
 - [Deezer to Spotify](https://trackhop.org/guide/deezer-to-spotify)
-- [Spotify to Amazon Music](https://trackhop.org/guide/spotify-to-amazon-music): liked songs, albums and artists too; Android only, built into the GitHub and F-Droid versions
+- [Spotify to Amazon Music](https://trackhop.org/guide/spotify-to-amazon-music): liked songs, albums and artists too; built into the GitHub and F-Droid versions for Android, in preview on Desktop and Docker
 - [Amazon Music to Spotify](https://trackhop.org/guide/amazon-music-to-spotify)
 - [TIDAL to Spotify](https://trackhop.org/guide/tidal-to-spotify)
 - [Apple Music and YouTube Music](https://trackhop.org/guide/apple-music-to-youtube-music), both ways
@@ -54,6 +54,11 @@ How it works, in short:
 - [Keep playlists in sync](https://trackhop.org/guide/sync-playlists) and [in both directions](https://trackhop.org/guide/two-way-sync)
 - [Back up all playlists](https://trackhop.org/guide/backup-spotify-playlists) and [export one to CSV or M3U](https://trackhop.org/guide/export-playlist-csv)
 - [Remove duplicate songs](https://trackhop.org/guide/remove-duplicates-spotify)
+- [Songs a service swapped](https://trackhop.org/guide/swapped-songs): the two versions side by side, and one's own put back
+- [Playlists by rules](https://trackhop.org/guide/playlists-by-rules) and [five ready-made ones](https://trackhop.org/guide/playlists-that-make-themselves)
+- [Playlist time machine](https://trackhop.org/guide/playlist-time-machine): how a playlist was at earlier dates
+- [Where is this song?](https://trackhop.org/guide/where-is-this-song): in which playlists it is, on every service
+- [A chat into a playlist](https://trackhop.org/guide/chat-to-playlist): the songs of an exported Telegram or WhatsApp chat
 - [Greyed-out or missing songs](https://trackhop.org/guide/fix-greyed-out-songs): why they go grey, and how to swap them
 - [Save Discover Weekly and daylist](https://trackhop.org/guide/save-discover-weekly) before they change
 

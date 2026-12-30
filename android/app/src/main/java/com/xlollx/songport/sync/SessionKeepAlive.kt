@@ -90,6 +90,8 @@ object SessionKeepAlive {
 
     /** Between two accounts: one call at a time, never a burst. */
     const val PACE_MS = 3_000L
+    /** The same in the background, where the page of the service before is closed meanwhile: a page counts as unused 4 seconds after its last call. */
+    const val CLOSED_MS = 4_500L
 
     /** One connector of the person's ([connectorId], "ytm@2" for an extra account) and its [slot]. */
     class Planned(val connectorId: String, val slot: String, val target: Target)
@@ -352,7 +354,9 @@ class KeepAliveWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
             ids, bridge, official,
             expired = { id, name, expiry -> SessionKeepAlive.noticeExpiry(ctx, id, name, expiry) },
             working = { id -> SessionKeepAlive.noticeSignIn(ctx, id) },
-            pause = { delay(SessionKeepAlive.PACE_MS) },
+            // The hidden page of the service just seen is closed before the next one opens its own: two at once,
+            // in a process nobody looks at, are what Android ends first when the phone is short of memory.
+            pause = { delay(SessionKeepAlive.CLOSED_MS); com.xlollx.songport.AppMemory.releaseNow() },
         )
         if (lines.isNotEmpty()) env.log("keepalive", lines.joinToString("; "))
         com.xlollx.songport.AppMemory.releaseSoon()

@@ -645,7 +645,7 @@ $pending$rows
                 }
                 else -> wanted
             }
-            val admin = launch(Config(env - "SONGPORT_PASSWORD"), Html.Edition.SERVER, account = Html.Account(adminName, true))
+            val admin = launch(Config(env - "SONGPORT_PASSWORD"), Html.Edition.SERVER, account = Html.Account(adminName, true), iphoneLine = true)
             val hub = MultiUser(config, env, admin, users, Sessions(File(config.dataDir, "sessions.json"), adminName), Invites(File(config.dataDir, "invites.json")), adminName)
             others = admin.env.dataDir to { users.names().isNotEmpty() }
             hub.users.names().forEach { hub.startEngine(it) }
@@ -692,6 +692,7 @@ object UserEngine {
             account = Html.Account(name, Permissions.ADMIN in permissions),
             sharedRoot = File(settings.getValue(MultiUser.ROOT)),
             permissions = permissions,
+            iphoneLine = true,
         )
         app.started(false, settings.getValue(MultiUser.PORT).toInt())
         return mapOf(

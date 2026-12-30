@@ -5712,4 +5712,23 @@
     <string name="unplayable_still">Nuove versioni che %1$s non riproduce nemmeno: %2$d. Sono nell\'elenco.</string>
     <string name="unplayable_fine">Non in elenco perché hai detto che vanno bene così: %1$d</string>
     <string name="unplayable_fine_again">Chiedimelo di nuovo</string>
+    <string name="whats_new_26_match_title">Abbinamenti più sensati</string>
+    <string name="whats_new_26_match_body">Trackhop ora guarda insieme titolo, artista, album, durata e numero di traccia. Un\'altra versione di un brano, o lo stesso titolo di un altro artista, non viene più presa senza chiedertelo, e ti dice perché. I tuoi abbinamenti restano: su uno che ora sembra dubbio ti chiede una volta sola. Dopo l\'aggiornamento, i brani non trovati prima si cercano ancora una volta.</string>
+    <string name="whats_new_26_multi_title">La sync multipla dice che cosa ha fatto</string>
+    <string name="whats_new_26_multi_body">La sua pagina mostra, playlist per playlist, che cosa l\'ultima volta ha aggiunto, tolto o non trovato, e apre quei brani. Prima di tutto c\'è quello che aspetta te. Ci sono anche i brani tenuti fuori da una scelta precedente, e puoi riammetterli. Sync classica e multipla ora partono dalla stessa pagina.</string>
+    <string name="whats_new_26_swapped_title">Quando un servizio ti cambia un brano</string>
+    <string name="whats_new_26_swapped_body">Un servizio può mettere un\'altra versione al posto del tuo brano, o toglierne uno, senza dire niente. Trackhop può guardare una volta a settimana e dirtelo, con le due versioni una accanto all\'altra e “Rimetti la mia”, se il servizio ha ancora la tua. Non può vedere un cambio quando titolo, durata e codice restano uguali. Si attiva in Strumenti › Novità sulle tue playlist.</string>
+    <string name="whats_new_26_rules_title">Playlist che si fanno da sole</string>
+    <string name="whats_new_26_rules_body">Più playlist in una, i Mi piace degli ultimi 90 giorni, una playlist senza certi artisti o senza brani espliciti: scegli le liste, guarda che cosa ne esce, salva. Oppure scrivi tu le regole: artista, anno, genere, data di aggiunta. Inviala a un servizio e una sync la tiene aggiornata. Può farlo anche Unisci: spunta “Tienila aggiornata”. In Strumenti › Playlist con regole.</string>
+    <string name="whats_new_26_finder_title">Dov\'è questa canzone?</string>
+    <string name="whats_new_26_finder_body">Scrivi un titolo e vedi in quali tue playlist c\'è, su ogni servizio, e dove manca. Da lì la aggiungi o la togli. La ricerca guarda in quello che Trackhop ha già letto, quindi non chiede niente ai tuoi servizi. In Strumenti.</string>
+    <string name="whats_new_26_changed_title">Che cosa è cambiato in una playlist</string>
+    <string name="whats_new_26_changed_body">Tieni d\'occhio una playlist, tua, di un amico o da un link: al massimo un avviso al giorno dice che cosa è arrivato e che cosa è uscito. Con la tua chiave Spotify si possono leggere solo le tue playlist: è una regola di Spotify. La macchina del tempo mostra com\'era una playlist nelle date passate e rimette i brani usciti; parte da adesso. Tutte e due in Strumenti.</string>
+    <string name="whats_new_26_small_title">Cose più piccole</string>
+    <string name="whats_new_26_small_body">Un testo, una chat esportata o la tua chat di Telegram diventano una playlist: in Strumenti.\nDa sistemare ha una ricerca e dei filtri.\nUna ricerca trova una playlist anche senza gli accenti.\nKoel accetta le stelle.\nUn backup conserva più cose di prima, e una configurazione grande richiede meno memoria.</string>
+    <string name="whats_new_26_more_replaced">Brani non riproducibili: un brano già sostituito non viene riproposto.</string>
+    <string name="whats_new_26_more_titles">Un titolo lungo si può leggere per intero, e il brano da abbinare si apre sul suo servizio.</string>
+    <string name="whats_new_26_more_file">Una playlist File si può aggiornare da un file più recente, e resta nelle sue sync.</string>
+    <string name="whats_new_26_more_off">Una sync spenta non chiede niente.</string>
+    <string name="note_source_in_part">%1$s ha dato %2$d brani su %3$d questa volta. Per gli altri non è stato tolto niente: si cercano di nuovo alla prossima sincronizzazione.</string>
 </resources>

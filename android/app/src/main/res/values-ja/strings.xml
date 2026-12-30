@@ -5542,4 +5542,23 @@
     <string name="unplayable_still">%1$s で再生できない新しいバージョン: %2$d 件。リストに表示しています。</string>
     <string name="unplayable_fine">「このままでよい」としたためリストにない項目: %1$d 件</string>
     <string name="unplayable_fine_again">もう一度確認する</string>
+    <string name="whats_new_26_match_title">より納得できるマッチング</string>
+    <string name="whats_new_26_match_body">曲名、アーティスト、アルバム、長さ、トラック番号をまとめて見るようになりました。同じ曲の別バージョンや、別のアーティストの同じ曲名は、確認なしには選ばれず、理由も表示されます。これまでのマッチはそのままです。今の基準で疑わしいものだけ、一度だけ確認します。更新後、以前見つからなかった曲をもう一度探します。</string>
+    <string name="whats_new_26_multi_title">マルチ同期が何をしたかわかる</string>
+    <string name="whats_new_26_multi_body">ページで、前回追加した曲、削除した曲、見つからなかった曲をプレイリストごとに確認し、開けます。確認が必要なものは先頭に並びます。以前の選択で除外した曲も一覧に出て、除外を解除できます。通常の同期もマルチ同期も、同じページから始められるようになりました。</string>
+    <string name="whats_new_26_swapped_title">サービスに曲を差し替えられたら</string>
+    <string name="whats_new_26_swapped_body">サービスは、あなたの曲を別のバージョンに差し替えたり削除したりしても、何も知らせません。Trackhop は週に一度確認して知らせることができます。2 つのバージョンを並べて表示し、サービスに元の曲がまだあれば「元に戻す」で戻せます。タイトル、長さ、コードが同じままの差し替えはわかりません。ツール › プレイリストのお知らせ でオンにできます。</string>
+    <string name="whats_new_26_rules_title">自動で作られるプレイリスト</string>
+    <string name="whats_new_26_rules_body">複数のプレイリストを 1 つに、過去 90 日間のお気に入り、特定のアーティストや露骨な表現の曲を除いたプレイリスト。リストを選び、結果を見て、保存します。アーティスト、年、ジャンル、追加日で自分のルールも作れます。サービスに送ると、同期が最新に保ちます。結合でも「最新の状態に保つ」を選べます。ツール › ルールで作るプレイリスト。</string>
+    <string name="whats_new_26_finder_title">この曲はどこ？</string>
+    <string name="whats_new_26_finder_body">タイトルを入力すると、各サービスのどのプレイリストにその曲があり、どこにないかがわかります。そこから追加や削除もできます。Trackhop がすでに読み込んだ内容を探すので、サービスへの問い合わせはありません。ツールにあります。</string>
+    <string name="whats_new_26_changed_title">プレイリストの変化</string>
+    <string name="whats_new_26_changed_body">自分のもの、友だちのもの、リンクで開いたプレイリストを見守り、増えた曲と消えた曲を多くても 1 日 1 回お知らせします。自分の Spotify キーでは自分のプレイリストしか読めません（Spotify の決まりです）。タイムマシンは以前の日付の内容を表示し、消えた曲を戻せます。記録はこれから始まります。どちらもツールにあります。</string>
+    <string name="whats_new_26_small_title">そのほか</string>
+    <string name="whats_new_26_small_body">テキスト、書き出したチャット、自分の Telegram チャットをプレイリストにできます（ツール）。\n「要修正」に検索と絞り込みが付きました。\nアクセント記号なしでもプレイリストが見つかります。\nKoel で星の評価が使えます。\nバックアップに残る内容が増え、大きな設定に使うメモリが減りました。</string>
+    <string name="whats_new_26_more_replaced">再生できない曲：すでに置き換えた曲は、もう提案されません。</string>
+    <string name="whats_new_26_more_titles">長い曲名を最後まで読めます。マッチさせる元の曲は、その曲のサービスで開けます。</string>
+    <string name="whats_new_26_more_file">ファイルのプレイリストを新しいファイルで更新できます。同期はそのまま続きます。</string>
+    <string name="whats_new_26_more_off">オフにした同期は、何も求めません。</string>
+    <string name="note_source_in_part">%1$s が今回渡した曲は %3$d 曲中 %2$d 曲です。残りの曲を理由に削除したものはありません。次の同期でもう一度探します。</string>
 </resources>

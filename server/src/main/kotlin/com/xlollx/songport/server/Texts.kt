@@ -39,18 +39,25 @@ internal object Texts {
     /** The texts a page's own sentences come from. */
     fun page(name: String, plural: Boolean = false): Strings = speaking.get()?.takeIf { if (plural) it.hasPlural(name) else it.has(name) } ?: Strings.english
 
+    /**
+     * In the iPhone app ([Auth.appRedirect]) a sentence that speaks of the computer or the server has one of its own in its place,
+     * by the name "ios_…" (server/src/phone, packed with that app alone); in the edition for Apple's shop "ios_store_…". Elsewhere the name as it is.
+     */
+    fun own(name: String): String = if (Auth.appRedirect == null) name else
+        "ios_store_$name".takeIf { ServerPlugins.storeRules && Strings.english.has(it) } ?: "ios_$name".takeIf { Strings.english.has(it) } ?: name
+
     /** What a coroutine carries so that it speaks [texts] (this thread's, if not said) on whatever thread it goes on. */
     fun going(texts: Strings? = speaking.get()): CoroutineContext = speaking.asContextElement(texts)
 }
 
 /** The page's sentence [name] in the page's language, as plain text: escape it ([Html.h]) where it goes into a page. */
-internal fun tx(name: String, vararg args: Any?): String = Texts.page(name).text(name, *said(args))
+internal fun tx(name: String, vararg args: Any?): String = Texts.own(name).let { n -> Texts.page(n).text(n, *said(args)) }
 
 /**
  * The same as [tx], ready for a page: the sentence is escaped here but for the bare tags it is written with (b, code…);
  * its arguments are pieces of the page already ([Html.h] on whatever came from outside).
  */
-internal fun th(name: String, vararg args: Any?): String = Texts.page(name).text(name, *said(args), as_ = ::markup)
+internal fun th(name: String, vararg args: Any?): String = Texts.own(name).let { n -> Texts.page(n).text(n, *said(args), as_ = ::markup) }
 
 /** [tx] with the plural form for [count]; [args] as they are ([count] is not added). */
 internal fun tp(name: String, count: Int, vararg args: Any?): String = Texts.page(name, true).plural(name, count, *said(args))

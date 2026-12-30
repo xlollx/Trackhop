@@ -15,7 +15,7 @@ en:
     - q: "Does Trackhop see my account or my playlists?"
       a: "No. There is no Trackhop account and no Trackhop server in between. The app talks to the music services directly from your phone or computer, and your sign-ins stay there."
     - q: "Can I do it without an Android phone?"
-      a: 'Yes, for most services: <a href="/guide/desktop">Trackhop Desktop</a> runs on Windows, macOS and Linux, and <a href="/guide/docker">Docker</a> runs your syncs on a home server, NAS or VPS. Apple Music and Amazon Music need the Android app.'
+      a: 'Yes, for most services: <a href="/guide/desktop">Trackhop Desktop</a> runs on Windows, macOS and Linux, and <a href="/guide/docker">Docker</a> runs your syncs on a home server, NAS or VPS. There Apple Music and Amazon Music are in preview, <a href="/guide/desktop#sign-in-with-the-browser">through a browser</a>; on Linux and in Docker, Amazon Music works only after you accept a notice.'
 it:
   h: "Domande"
   other: "Altri trasferimenti"
@@ -29,7 +29,7 @@ it:
     - q: "Trackhop vede il mio account o le mie playlist?"
       a: "No. Non c'è un account Trackhop né un server Trackhop in mezzo. L'app parla con i servizi musicali direttamente dal tuo telefono o computer, e gli accessi restano lì."
     - q: "Posso farlo senza un telefono Android?"
-      a: 'Sì, per la maggior parte dei servizi: <a href="/guide/desktop">Trackhop Desktop</a> funziona su Windows, macOS e Linux, e <a href="/guide/docker">Docker</a> fa girare le sync su un server di casa, un NAS o un VPS. Apple Music e Amazon Music richiedono l''app Android.'
+      a: 'Sì, per la maggior parte dei servizi: <a href="/guide/desktop">Trackhop Desktop</a> funziona su Windows, macOS e Linux, e <a href="/guide/docker">Docker</a> fa girare le sync su un server di casa, un NAS o un VPS. Lì Apple Music e Amazon Music sono in anteprima, <a href="/guide/desktop#sign-in-with-the-browser">con un browser</a>; su Linux e in Docker, Amazon Music funziona solo dopo che accetti un avviso.'
 es:
   h: "Preguntas"
   other: "Otras transferencias"
@@ -43,7 +43,7 @@ es:
     - q: "¿Trackhop ve mi cuenta o mis playlists?"
       a: "No. No hay cuenta de Trackhop ni servidor de Trackhop en medio. La app habla con los servicios de música directamente desde tu móvil o tu ordenador, y tus accesos se quedan ahí."
     - q: "¿Puedo hacerlo sin un móvil Android?"
-      a: 'Sí, con la mayoría de los servicios: <a href="/guide/desktop">Trackhop Desktop</a> funciona en Windows, macOS y Linux, y <a href="/guide/docker">Docker</a> ejecuta tus sincronizaciones en un servidor doméstico, un NAS o un VPS. Apple Music y Amazon Music necesitan la app de Android.'
+      a: 'Sí, con la mayoría de los servicios: <a href="/guide/desktop">Trackhop Desktop</a> funciona en Windows, macOS y Linux, y <a href="/guide/docker">Docker</a> ejecuta tus sincronizaciones en un servidor doméstico, un NAS o un VPS. Ahí Apple Music y Amazon Music están en vista previa, <a href="/guide/desktop#sign-in-with-the-browser">con un navegador</a>; en Linux y en Docker, Amazon Music solo funciona después de que aceptes un aviso.'
 pt:
   h: "Perguntas"
   other: "Outras transferências"
@@ -57,7 +57,7 @@ pt:
     - q: "O Trackhop vê minha conta ou minhas playlists?"
       a: "Não. Não existe conta do Trackhop nem servidor do Trackhop no meio. O app fala com os serviços de música direto do seu celular ou computador, e seus logins ficam lá."
     - q: "Dá para fazer sem um celular Android?"
-      a: 'Sim, na maioria dos serviços: o <a href="/guide/desktop">Trackhop Desktop</a> roda no Windows, macOS e Linux, e o <a href="/guide/docker">Docker</a> roda suas sincronizações num servidor caseiro, NAS ou VPS. Apple Music e Amazon Music precisam do app Android.'
+      a: 'Sim, na maioria dos serviços: o <a href="/guide/desktop">Trackhop Desktop</a> roda no Windows, macOS e Linux, e o <a href="/guide/docker">Docker</a> roda suas sincronizações num servidor caseiro, NAS ou VPS. Lá o Apple Music e o Amazon Music estão em prévia, <a href="/guide/desktop#sign-in-with-the-browser">com um navegador</a>; no Linux e no Docker, o Amazon Music só funciona depois que você aceita um aviso.'
 fr:
   h: "Questions"
   other: "Autres transferts"
@@ -71,7 +71,7 @@ fr:
     - q: "Trackhop voit-il mon compte ou mes playlists ?"
       a: "Non. Il n'y a ni compte Trackhop ni serveur Trackhop entre les deux. L'appli parle aux services de musique directement depuis ton téléphone ou ton ordinateur, et tes connexions y restent."
     - q: "Puis-je le faire sans téléphone Android ?"
-      a: 'Oui, pour la plupart des services : <a href="/guide/desktop">Trackhop Desktop</a> fonctionne sous Windows, macOS et Linux, et <a href="/guide/docker">Docker</a> fait tourner tes synchronisations sur un serveur maison, un NAS ou un VPS. Apple Music et Amazon Music demandent l''appli Android.'
+      a: 'Oui, pour la plupart des services : <a href="/guide/desktop">Trackhop Desktop</a> fonctionne sous Windows, macOS et Linux, et <a href="/guide/docker">Docker</a> fait tourner tes synchronisations sur un serveur maison, un NAS ou un VPS. Apple Music et Amazon Music y sont en aperçu, <a href="/guide/desktop#sign-in-with-the-browser">avec un navigateur</a> ; sur Linux et dans Docker, Amazon Music ne fonctionne qu’après acceptation d’un avertissement.'
 de:
   h: "Fragen"
   other: "Weitere Übertragungen"
@@ -85,7 +85,7 @@ de:
     - q: "Sieht Trackhop mein Konto oder meine Playlists?"
       a: "Nein. Es gibt kein Trackhop-Konto und keinen Trackhop-Server dazwischen. Die App spricht direkt von deinem Handy oder Computer mit den Musikdiensten, und deine Anmeldungen bleiben dort."
     - q: "Geht das auch ohne Android-Handy?"
-      a: 'Ja, bei den meisten Diensten: <a href="/guide/desktop">Trackhop Desktop</a> läuft unter Windows, macOS und Linux, und <a href="/guide/docker">Docker</a> lässt deine Syncs auf einem Heimserver, NAS oder VPS laufen. Apple Music und Amazon Music brauchen die Android-App.'
+      a: 'Ja, bei den meisten Diensten: <a href="/guide/desktop">Trackhop Desktop</a> läuft unter Windows, macOS und Linux, und <a href="/guide/docker">Docker</a> lässt deine Syncs auf einem Heimserver, NAS oder VPS laufen. Apple Music und Amazon Music gibt es dort als Vorschau, <a href="/guide/desktop#sign-in-with-the-browser">über einen Browser</a>; unter Linux und in Docker funktioniert Amazon Music erst, wenn du einen Hinweis akzeptierst.'
 pl:
   h: "Pytania"
   other: "Inne transfery"
@@ -99,7 +99,7 @@ pl:
     - q: "Czy Trackhop widzi moje konto lub playlisty?"
       a: "Nie. Nie ma konta Trackhop ani serwera Trackhop pośrodku. Aplikacja łączy się z serwisami muzycznymi bezpośrednio z twojego telefonu lub komputera, a logowania zostają na nim."
     - q: "Czy da się to zrobić bez telefonu z Androidem?"
-      a: 'Tak, w większości serwisów: <a href="/guide/desktop">Trackhop Desktop</a> działa na Windowsie, macOS i Linuksie, a <a href="/guide/docker">Docker</a> uruchamia synchronizacje na domowym serwerze, NAS-ie lub VPS-ie. Apple Music i Amazon Music wymagają aplikacji na Androida.'
+      a: 'Tak, w większości serwisów: <a href="/guide/desktop">Trackhop Desktop</a> działa na Windowsie, macOS i Linuksie, a <a href="/guide/docker">Docker</a> uruchamia synchronizacje na domowym serwerze, NAS-ie lub VPS-ie. Apple Music i Amazon Music są tam w wersji próbnej, <a href="/guide/desktop#sign-in-with-the-browser">przez przeglądarkę</a>; na Linuksie i w Dockerze Amazon Music działa dopiero po zaakceptowaniu ostrzeżenia.'
 ru:
   h: "Вопросы"
   other: "Другие переносы"
@@ -113,7 +113,7 @@ ru:
     - q: "Видит ли Trackhop мой аккаунт или мои плейлисты?"
       a: "Нет. Нет ни аккаунта Trackhop, ни сервера Trackhop посередине. Приложение обращается к музыкальным сервисам напрямую с вашего телефона или компьютера, и данные входа остаются там."
     - q: "Можно ли обойтись без Android-телефона?"
-      a: 'Да, для большинства сервисов: <a href="/guide/desktop">Trackhop Desktop</a> работает в Windows, macOS и Linux, а <a href="/guide/docker">Docker</a> запускает синхронизации на домашнем сервере, NAS или VPS. Для Apple Music и Amazon Music нужно Android-приложение.'
+      a: 'Да, для большинства сервисов: <a href="/guide/desktop">Trackhop Desktop</a> работает в Windows, macOS и Linux, а <a href="/guide/docker">Docker</a> запускает синхронизации на домашнем сервере, NAS или VPS. Apple Music и Amazon Music там в предварительной версии, <a href="/guide/desktop#sign-in-with-the-browser">через браузер</a>; на Linux и в Docker Amazon Music работает, только если вы примете предупреждение.'
 tr:
   h: "Sorular"
   other: "Diğer aktarımlar"
@@ -127,7 +127,7 @@ tr:
     - q: "Trackhop hesabımı veya çalma listelerimi görür mü?"
       a: "Hayır. Arada bir Trackhop hesabı ya da Trackhop sunucusu yoktur. Uygulama müzik servisleriyle doğrudan telefonundan veya bilgisayarından konuşur, oturum bilgilerin orada kalır."
     - q: "Android telefon olmadan yapabilir miyim?"
-      a: 'Evet, çoğu serviste: <a href="/guide/desktop">Trackhop Desktop</a> Windows, macOS ve Linux''ta çalışır, <a href="/guide/docker">Docker</a> ise senkronizasyonlarını bir ev sunucusunda, NAS''ta veya VPS''te çalıştırır. Apple Music ve Amazon Music için Android uygulaması gerekir.'
+      a: 'Evet, çoğu serviste: <a href="/guide/desktop">Trackhop Desktop</a> Windows, macOS ve Linux''ta çalışır, <a href="/guide/docker">Docker</a> ise senkronizasyonlarını bir ev sunucusunda, NAS''ta veya VPS''te çalıştırır. Orada Apple Music ve Amazon Music <a href="/guide/desktop#sign-in-with-the-browser">bir tarayıcı üzerinden</a>, önizleme olarak kullanılır; Linux’ta ve Docker’da Amazon Music yalnızca bir uyarıyı kabul ederseniz çalışır.'
 ja:
   h: "よくある質問"
   other: "ほかの移行ガイド"
@@ -141,7 +141,7 @@ ja:
     - q: "Trackhop は私のアカウントやプレイリストを見ますか？"
       a: "いいえ。Trackhop のアカウントも、間に入る Trackhop のサーバーもありません。アプリはあなたのスマホやパソコンから直接音楽サービスとやり取りし、ログイン情報もそこに残ります。"
     - q: "Android スマホがなくても使えますか？"
-      a: 'はい、ほとんどのサービスで使えます。<a href="/guide/desktop">Trackhop Desktop</a> は Windows・macOS・Linux で動き、<a href="/guide/docker">Docker</a> なら自宅サーバー・NAS・VPS で同期を実行できます。Apple Music と Amazon Music には Android アプリが必要です。'
+      a: 'はい、ほとんどのサービスで使えます。<a href="/guide/desktop">Trackhop Desktop</a> は Windows・macOS・Linux で動き、<a href="/guide/docker">Docker</a> なら自宅サーバー・NAS・VPS で同期を実行できます。そこでは Apple Music と Amazon Music は<a href="/guide/desktop#sign-in-with-the-browser">ブラウザ経由</a>のプレビューです。Linux と Docker の Amazon Music は、注意書きに同意した場合だけ動きます。'
 ko:
   h: "자주 묻는 질문"
   other: "다른 옮기기 가이드"
@@ -155,7 +155,7 @@ ko:
     - q: "Trackhop이 내 계정이나 플레이리스트를 보나요?"
       a: "아니요. Trackhop 계정도, 중간에 있는 Trackhop 서버도 없어요. 앱이 휴대폰이나 컴퓨터에서 음악 서비스와 직접 통신하고, 로그인 정보도 거기에 남아요."
     - q: "Android 휴대폰 없이도 할 수 있나요?"
-      a: '네, 대부분의 서비스에서 가능해요. <a href="/guide/desktop">Trackhop Desktop</a>은 Windows, macOS, Linux에서 돌아가고, <a href="/guide/docker">Docker</a>로는 홈 서버, NAS, VPS에서 동기화를 실행할 수 있어요. Apple Music과 Amazon Music은 Android 앱이 필요해요.'
+      a: '네, 대부분의 서비스에서 가능해요. <a href="/guide/desktop">Trackhop Desktop</a>은 Windows, macOS, Linux에서 돌아가고, <a href="/guide/docker">Docker</a>로는 홈 서버, NAS, VPS에서 동기화를 실행할 수 있어요. 그곳의 Apple Music과 Amazon Music은 <a href="/guide/desktop#sign-in-with-the-browser">브라우저를 통한</a> 미리보기입니다. Linux와 Docker에서 Amazon Music은 안내문에 동의해야만 작동합니다.'
 zh:
   h: "常见问题"
   other: "其他迁移指南"
@@ -169,7 +169,7 @@ zh:
     - q: "Trackhop 能看到我的账号或歌单吗？"
       a: "不能。没有 Trackhop 账号，中间也没有 Trackhop 服务器。应用直接从你的手机或电脑连接音乐服务，登录信息也只保存在那里。"
     - q: "没有 Android 手机也能用吗？"
-      a: '大多数服务都可以：<a href="/guide/desktop">Trackhop Desktop</a> 支持 Windows、macOS 和 Linux，<a href="/guide/docker">Docker</a> 可以在家用服务器、NAS 或 VPS 上运行同步。Apple Music 和 Amazon Music 需要 Android 应用。'
+      a: '大多数服务都可以：<a href="/guide/desktop">Trackhop Desktop</a> 支持 Windows、macOS 和 Linux，<a href="/guide/docker">Docker</a> 可以在家用服务器、NAS 或 VPS 上运行同步。在那里，Apple Music 和 Amazon Music 是<a href="/guide/desktop#sign-in-with-the-browser">通过浏览器</a>提供的预览功能；在 Linux 和 Docker 上，只有接受一份提示后才能使用 Amazon Music。'
 id:
   h: "Pertanyaan"
   other: "Transfer lainnya"
@@ -183,7 +183,7 @@ id:
     - q: "Apakah Trackhop melihat akun atau playlist saya?"
       a: "Tidak. Tidak ada akun Trackhop dan tidak ada server Trackhop di tengah. Aplikasi terhubung ke layanan musik langsung dari ponsel atau komputer Anda, dan data masuk Anda tetap di sana."
     - q: "Bisakah dilakukan tanpa ponsel Android?"
-      a: 'Bisa, untuk sebagian besar layanan: <a href="/guide/desktop">Trackhop Desktop</a> berjalan di Windows, macOS, dan Linux, dan <a href="/guide/docker">Docker</a> menjalankan sinkronisasi di server rumah, NAS, atau VPS. Apple Music dan Amazon Music memerlukan aplikasi Android.'
+      a: 'Bisa, untuk sebagian besar layanan: <a href="/guide/desktop">Trackhop Desktop</a> berjalan di Windows, macOS, dan Linux, dan <a href="/guide/docker">Docker</a> menjalankan sinkronisasi di server rumah, NAS, atau VPS. Di sana Apple Music dan Amazon Music masih pratinjau, <a href="/guide/desktop#sign-in-with-the-browser">melalui browser</a>; di Linux dan Docker, Amazon Music hanya berfungsi setelah Anda menyetujui sebuah pemberitahuan.'
 hi:
   h: "सवाल-जवाब"
   other: "दूसरे ट्रांसफ़र"
@@ -197,7 +197,7 @@ hi:
     - q: "क्या Trackhop मेरा अकाउंट या मेरी प्लेलिस्ट देखता है?"
       a: "नहीं। न कोई Trackhop अकाउंट है, न बीच में कोई Trackhop सर्वर। ऐप आपके फ़ोन या कंप्यूटर से सीधे म्यूज़िक सेवाओं से बात करता है, और आपके लॉगिन वहीं रहते हैं।"
     - q: "क्या Android फ़ोन के बिना यह हो सकता है?"
-      a: 'हाँ, ज़्यादातर सेवाओं के लिए: <a href="/guide/desktop">Trackhop Desktop</a> Windows, macOS और Linux पर चलता है, और <a href="/guide/docker">Docker</a> आपके सिंक घरेलू सर्वर, NAS या VPS पर चलाता है। Apple Music और Amazon Music के लिए Android ऐप चाहिए।'
+      a: 'हाँ, ज़्यादातर सेवाओं के लिए: <a href="/guide/desktop">Trackhop Desktop</a> Windows, macOS और Linux पर चलता है, और <a href="/guide/docker">Docker</a> आपके सिंक घरेलू सर्वर, NAS या VPS पर चलाता है। वहाँ Apple Music और Amazon Music <a href="/guide/desktop#sign-in-with-the-browser">ब्राउज़र के ज़रिए</a>, प्रीव्यू में हैं; Linux और Docker पर Amazon Music तभी चलता है जब आप एक सूचना स्वीकार करते हैं।'
 vi:
   h: "Câu hỏi thường gặp"
   other: "Các hướng dẫn chuyển khác"
@@ -211,7 +211,7 @@ vi:
     - q: "Trackhop có thấy tài khoản hay danh sách phát của tôi không?"
       a: "Không. Không có tài khoản Trackhop và không có máy chủ Trackhop ở giữa. Ứng dụng kết nối trực tiếp với các dịch vụ nhạc từ điện thoại hoặc máy tính của bạn, và thông tin đăng nhập vẫn nằm ở đó."
     - q: "Có làm được mà không cần điện thoại Android không?"
-      a: 'Được, với hầu hết các dịch vụ: <a href="/guide/desktop">Trackhop Desktop</a> chạy trên Windows, macOS và Linux, còn <a href="/guide/docker">Docker</a> chạy đồng bộ trên máy chủ tại nhà, NAS hoặc VPS. Apple Music và Amazon Music cần ứng dụng Android.'
+      a: 'Được, với hầu hết các dịch vụ: <a href="/guide/desktop">Trackhop Desktop</a> chạy trên Windows, macOS và Linux, còn <a href="/guide/docker">Docker</a> chạy đồng bộ trên máy chủ tại nhà, NAS hoặc VPS. Ở đó, Apple Music và Amazon Music đang ở bản xem trước, <a href="/guide/desktop#sign-in-with-the-browser">qua trình duyệt</a>; trên Linux và Docker, Amazon Music chỉ hoạt động sau khi bạn chấp nhận một thông báo.'
 uk:
   h: "Запитання"
   other: "Інші перенесення"
@@ -225,7 +225,7 @@ uk:
     - q: "Чи бачить Trackhop мій обліковий запис або плейлисти?"
       a: "Ні. Немає ні облікового запису Trackhop, ні сервера Trackhop посередині. Застосунок звертається до музичних сервісів напряму з вашого телефона чи комп'ютера, і дані входу лишаються там."
     - q: "Чи можна обійтися без Android-телефона?"
-      a: 'Так, для більшості сервісів: <a href="/guide/desktop">Trackhop Desktop</a> працює у Windows, macOS і Linux, а <a href="/guide/docker">Docker</a> запускає синхронізації на домашньому сервері, NAS або VPS. Для Apple Music і Amazon Music потрібен Android-застосунок.'
+      a: 'Так, для більшості сервісів: <a href="/guide/desktop">Trackhop Desktop</a> працює у Windows, macOS і Linux, а <a href="/guide/docker">Docker</a> запускає синхронізації на домашньому сервері, NAS або VPS. Apple Music і Amazon Music там у попередній версії, <a href="/guide/desktop#sign-in-with-the-browser">через браузер</a>; на Linux і в Docker Amazon Music працює, лише якщо ви приймете попередження.'
 th:
   h: "คำถามที่พบบ่อย"
   other: "การย้ายแบบอื่น ๆ"
@@ -239,4 +239,4 @@ th:
     - q: "Trackhop เห็นบัญชีหรือเพลย์ลิสต์ของฉันไหม"
       a: "ไม่เห็น ไม่มีบัญชี Trackhop และไม่มีเซิร์ฟเวอร์ Trackhop อยู่ตรงกลาง แอปติดต่อบริการเพลงโดยตรงจากโทรศัพท์หรือคอมพิวเตอร์ของคุณ และข้อมูลการเข้าสู่ระบบก็อยู่ที่นั่น"
     - q: "ไม่มีโทรศัพท์ Android ใช้ได้ไหม"
-      a: 'ได้ สำหรับบริการส่วนใหญ่: <a href="/guide/desktop">Trackhop Desktop</a> ใช้ได้บน Windows, macOS และ Linux ส่วน <a href="/guide/docker">Docker</a> รันการซิงก์บนเซิร์ฟเวอร์ที่บ้าน, NAS หรือ VPS ได้ Apple Music และ Amazon Music ต้องใช้แอป Android'
+      a: 'ได้ สำหรับบริการส่วนใหญ่: <a href="/guide/desktop">Trackhop Desktop</a> ใช้ได้บน Windows, macOS และ Linux ส่วน <a href="/guide/docker">Docker</a> รันการซิงก์บนเซิร์ฟเวอร์ที่บ้าน, NAS หรือ VPS ได้ ที่นั่น Apple Music และ Amazon Music ยังเป็นรุ่นทดลอง ใช้งาน<a href="/guide/desktop#sign-in-with-the-browser">ผ่านเบราว์เซอร์</a> บน Linux และ Docker จะใช้ Amazon Music ได้ก็ต่อเมื่อคุณยอมรับประกาศก่อน'
