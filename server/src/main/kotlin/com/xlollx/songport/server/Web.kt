@@ -341,6 +341,7 @@ class Web(
             path == listOf("files", "text") && method == "POST" -> pasteText(r)
             path == listOf("files", "stars") && method == "POST" -> libraryStars(r)
             path == listOf("files", "library") && method == "GET" -> libraryPage(r)
+            path == listOf("files", "watched") -> if (method == "POST") watchedFolderGo(r) else watchedFilePage(r)
             path == listOf("files", "update") -> if (method == "POST") fileUpdateGo(r) else fileUpdatePage(r)
             path == listOf("files", "library") && method == "POST" -> libraryAdd(r)
             path == listOf("files", "library", "filter") && method == "POST" -> libraryFilter(r)

@@ -15,6 +15,9 @@ an **encrypted channel** (on [ntfy.sh](https://ntfy.sh), a free public service, 
 server), with nothing to set up and no account; or, if you prefer, through a **folder you already
 share**, or through **your own Trackhop server** (Docker) when one of you runs one.
 
+Only want to show a playlist to someone, not share it? [Send its link](shared-links#send-a-playlist):
+it opens in a browser, on the services that have it.
+
 ## Three ways for the group to meet
 
 The person who creates the group picks one; everyone in the group uses the same. The first is chosen

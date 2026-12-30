@@ -957,6 +957,7 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
   (without `--user`, the admin's). The API's token is per person too (Tools › API), and says whose
   Trackhop answers.
 - **Backups to a folder**: each person picks a folder of their own, such as `/backups/anna`.
+- **A [watched folder](export-playlist-csv#watched-folder)**: only one named like the person's user name, such as `/playlists/anna`; whoever manages the server may choose any.
 - **Addresses the server calls for someone**: the people you add make the server call the addresses
   they give (their Jellyfin or Navidrome, a webhook, a radio stream), from your network. The server's
   own address (`localhost`, `127.0.0.1`) and link-local ones (`169.254.…`, a cloud's metadata) are
@@ -1485,7 +1486,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/services/{service}/playlists/{playlist}/new` | A new playlist on the same service from this one: `{"op": "copy" \| "merge" \| "split" \| "sort" \| "group" \| "shuffle", "with"?: ["<playlist>"], "size"?: 50, "parts"?: [{"name", "artists"?, "albums"?, "songs"?, "positions"?}], "rest"?: "part", "by"?: "artist", "then"?: "album", "dropDuplicates"?: true, "name"?, "preview"?: true}`. Sort `by`: `artist`, `title`, `album`, `year`, `added`, `duration`, `reverse`, with `then` a second key (songs equal on both keep their order). Group `by`: `artist` or `album`: the songs of one are brought together where the first is, in their order. Split by `size` songs, or into 2 to 5 named `parts` by artists, albums, songs (ids or titles) or positions (from 1): a song goes in one part only (its own pick first, then its album, then its artist); `"rest": "part"` makes the songs in no part one more part, else they stay only in the original. `"preview": true` answers `{before, after}` at once and makes nothing. The original never changes. Otherwise a background task. |
 | `GET /api/v1/services/{service}/scan` | Library scan, read only: the songs in more than one of your playlists (`repeats`: `track` and its `playlists`) and the liked songs in no playlist (`likedInNoPlaylist`). Reads every playlist once: a large library takes a while. |
 | `GET /api/v1/services/{service}/twins` | Playlist twins: the copies of one playlist on the service (same name, or nine songs in ten the same): each `group` with its `copies` (`id`, `name`, `tracks`, the `syncs` that use it, `notInKept`) and the one proposed to `keep`. |
-| `GET /api/v1/services/{service}/playlists/{playlist}/link` | The playlist as universal links (`trackhop.org/open`), which open it on any service; a long playlist takes several (`url`, `part`, `parts`, `first`, `last`, `songs`, `total`); `qr` is the link as an SVG QR code where it is short enough for one. |
+| `GET /api/v1/services/{service}/playlists/{playlist}/link` | The playlist as universal links (`trackhop.org/open`), which open it on any service; a long playlist takes several (`url`, `part`, `parts`, `first`, `last`, `songs`, `total`); `qr` is the link as an SVG QR code where it is short enough for one. `?with=all`, or some services (`?with=spotify,tidal`): the link also opens the whole playlist there, this one and the ones your syncs keep the same as it; `playlists` then lists them (`service`, `name`, `url`, `opens`: `everyone`, `link`, `nobody` or `unknown`, and `inLink`). One that nobody else can open is left out; nothing is made public. |
 | `PUT /api/v1/services/{service}/playlists/{playlist}/cover` | Put a cover on a playlist of yours, where the service takes one (`canSetCover` in `GET /api/v1/services/{service}`): a drawn one (`{"variant": 0}`: from its title and artists, no AI; another number, another cover) or an image of yours as the body (`Content-Type: image/jpeg` or `image/png`). |
 | `POST /api/v1/services/{service}/twins` | Keep one copy and delete the others, each saved in Files first: `{"group", "keep": "<playlist id>", "addMissing"?: true}`. A copy a sync uses is never deleted. |
 | `GET /api/v1/services/{service}/channels` | YouTube Music (web): the profiles the account can act as (its own channel, brand accounts), each with `playlists` and `likedSongs` (`library=false` skips those reads), `current`, and `suggested`: the profile your music seems to be on when the one in use is empty. |
@@ -1690,7 +1691,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Updates**
 
@@ -1835,13 +1836,13 @@ found, say); a `rest_command` that POSTs to `/api/v1/syncs/run-all` starts every
 **Lidarr.** `GET /api/v1/wanted?format=lidarr` answers in the shape of Lidarr's *Custom List*
 import list: a JSON array of `{"MusicBrainzId": "<artist MBID>", "ArtistName": "…"}`, one per artist
 of the list whose MusicBrainz id is known (Lidarr reads `MusicBrainzId` only, and adds artists, not
-single tracks). Lidarr cannot send a token, so Tools › Missing on my server shows a list URL with
+single tracks). Lidarr cannot send a token, so Tools › Missing on my server › Where the list goes › *Lidarr* shows a list URL with
 its own `key=`: it opens that call and nothing else, and changes when you make a new token. In
 Lidarr: *Settings › Import Lists › + › Custom List*, List URL that address.
 
 **Send to Lidarr (preview).** This is new: please check the result in Lidarr and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
 Instead of whole artists, Trackhop can tell your own Lidarr to look for just the
-album or single that holds each missing song: Tools › Missing on my server › *Send to Lidarr*, the same
+album or single that holds each missing song: Tools › Missing on my server › Where the list goes › *Lidarr*, the same
 from `POST /api/v1/wanted/lidarr/send`, `trackhop wanted lidarr-send` and the MCP tool
 `send_missing_to_lidarr`. It is off until you save Lidarr's address and API key (the key is kept on
 this server like your other sign-ins, travels only in an encrypted backup, is never shown again and is

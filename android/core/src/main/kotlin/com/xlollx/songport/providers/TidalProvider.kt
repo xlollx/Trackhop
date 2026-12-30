@@ -134,6 +134,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
                     trackCount = p["attributes"]["numberOfItems"].int ?: -1,
                     imageUrl = coverOf(p, artworks),
                     isPublic = p["attributes"]["accessType"].str?.let { it == "PUBLIC" },
+                    byLink = p["attributes"]["accessType"].str == "UNLISTED",
                 )
             }
             // A next page that left the include out still lists the pictures.
@@ -634,6 +635,9 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         api(ctx, "PATCH", "$API/playlists/$playlistId?countryCode=${cc(ctx)}",
             jsonObj("data" to mapOf("type" to "playlists", "id" to playlistId, "attributes" to mapOf("accessType" to if (public) "PUBLIC" else "UNLISTED"))))
     }
+    /** TIDAL's "not public" is this one: whoever has the link opens it. */
+    override val canOpenByLink: Boolean get() = true
+    override suspend fun openPlaylistByLink(ctx: Env, playlistId: String) = setPlaylistVisibility(ctx, playlistId, false)
 
     /**
      * A playlist's picture, as tidal.com sets one: an artwork is created (its file's MD5 and size),
