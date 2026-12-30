@@ -323,7 +323,7 @@ final class Home: NSObject, ObservableObject {
         if url.scheme == "songport", url.host == "log" { return url.path == "/share" ? shareLog() : reportLog() }
         let asks = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains { $0.name == "redirect_uri" || $0.name == "redirect_url" || $0.name == "cb" } ?? false
         guard asks else {
-            if url.scheme == "http" || url.scheme == "https" { top?.present(SFSafariViewController(url: url), animated: true) } else { UIApplication.shared.open(url) }
+            if url.scheme == "http" || url.scheme == "https" { read(url) } else { UIApplication.shared.open(url) }
             return
         }
         var at = url
@@ -361,7 +361,11 @@ extension Home {
 
 extension Home {
     /// Safari's window over the app.
-    func read(_ url: URL) { top?.present(SFSafariViewController(url: url), animated: true) }
+    func read(_ url: URL) {
+        let window = SFSafariViewController(url: url)
+        window.delegate = Reader.shared
+        top?.present(window, animated: true)
+    }
 
     /// The log as a file, for iOS's share sheet: Mail, Messages, Files. The person sees where it goes, and sends it.
     func shareLog() {
@@ -374,8 +378,18 @@ extension Home {
         Diary.text(self) { [weak self] all in
             guard let self, let server = self.server, let at = URL(string: server.issue(report: all)) else { return }
             if server.issueCuts(report: all) { UIPasteboard.general.string = all }
-            self.top?.present(SFSafariViewController(url: at), animated: true)
+            self.read(at)
         }
+    }
+}
+
+/// Safari's window closes by itself at its button. On real iPhones the tests' taps on that button did nothing (run 52769534639): written
+/// down when it says it is done, and closed from here if it is still there a second later.
+private final class Reader: NSObject, SFSafariViewControllerDelegate {
+    static let shared = Reader()
+    func safariViewControllerDidFinish(_ c: SFSafariViewController) {
+        Diary.note("Safari's window was closed")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { if c.presentingViewController != nil, !c.isBeingDismissed { c.dismiss(animated: true) } }
     }
 }
 
