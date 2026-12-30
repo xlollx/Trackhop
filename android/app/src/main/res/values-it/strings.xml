@@ -5765,4 +5765,13 @@
     <string name="review_parts_use">Usa le %1$s spuntate come una canzone sola</string>
     <string name="review_parts_total">Insieme: %1$s</string>
     <string name="whats_new_26_more_parts">Una canzone qui, due tracce di là? Spuntale tutte e due nella revisione: Trackhop le tiene come una canzone sola. Tornando alla 2.5 questo si perde.</string>
+    <string name="parts_offer_split">Su %1$s questa è %2$s tracce</string>
+    <string name="parts_offer_merge">Su %1$s queste %2$s canzoni sono una traccia sola</string>
+    <string name="parts_offer_sum">%1$s insieme (la tua dura %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, tracce %2$s</string>
+    <string name="parts_offer_add_both">Aggiungi entrambe</string>
+    <string name="parts_offer_add_all">Aggiungi tutte e %1$s</string>
+    <string name="parts_offer_add_one">Aggiungila</string>
+    <string name="parts_offer_no">Non questa</string>
+    <string name="parts_offer_gone">Quella proposta non c\'è più.</string>
 </resources>

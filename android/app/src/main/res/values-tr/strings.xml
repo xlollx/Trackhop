@@ -5760,4 +5760,13 @@
     <string name="review_parts_use">İşaretli %1$s parçayı tek şarkı olarak kullan</string>
     <string name="review_parts_total">Birlikte: %1$s</string>
     <string name="whats_new_26_more_parts">Burada bir şarkı, orada iki parça mı? İncelemede ikisini de işaretleyin: Trackhop onları tek şarkı olarak tutar. 2.5\'e dönmek bunu geri alır.</string>
+    <string name="parts_offer_split">%1$s üzerinde bu, %2$s parça</string>
+    <string name="parts_offer_merge">%1$s üzerinde bu %2$s şarkı tek parça</string>
+    <string name="parts_offer_sum">birlikte %1$s (sizinki %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, parça %2$s</string>
+    <string name="parts_offer_add_both">İkisini de ekle</string>
+    <string name="parts_offer_add_all">%1$s parçanın hepsini ekle</string>
+    <string name="parts_offer_add_one">Ekle</string>
+    <string name="parts_offer_no">Bu değil</string>
+    <string name="parts_offer_gone">Bu öneri artık yok.</string>
 </resources>

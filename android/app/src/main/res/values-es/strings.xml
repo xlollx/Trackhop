@@ -5771,4 +5771,13 @@
     <string name="review_parts_use">Usar las %1$s marcadas como una sola canción</string>
     <string name="review_parts_total">Juntas: %1$s</string>
     <string name="whats_new_26_more_parts">¿Una canción aquí, dos pistas allí? Marca las dos en la revisión: Trackhop las mantiene como una sola canción. Si vuelves a la 2.5, esto se pierde.</string>
+    <string name="parts_offer_split">En %1$s son %2$s pistas</string>
+    <string name="parts_offer_merge">En %1$s estas %2$s canciones son una sola pista</string>
+    <string name="parts_offer_sum">%1$s en total (la tuya dura %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, pistas %2$s</string>
+    <string name="parts_offer_add_both">Añadir las dos</string>
+    <string name="parts_offer_add_all">Añadir las %1$s</string>
+    <string name="parts_offer_add_one">Añadirla</string>
+    <string name="parts_offer_no">Esto no</string>
+    <string name="parts_offer_gone">Esa propuesta ya no está.</string>
 </resources>

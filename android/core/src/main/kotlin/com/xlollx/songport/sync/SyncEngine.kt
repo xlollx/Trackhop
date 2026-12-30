@@ -191,6 +191,9 @@ class SyncEngine(
     /** The key of [otherVersionOnly]: the source track on one target service (two syncs may run at once). */
     private fun versionKey(dst: MusicProvider, s: Track) = dst.id + "|" + s.id
     private fun onlyOtherVersion(dst: MusicProvider, s: Track, policy: MatchPolicy) = policy.versionOnly && otherVersionOnly.containsKey(versionKey(dst, s))
+    /** By [versionKey]: what a song not found is as several tracks there (no tracks: looked for, it is not), and the longer songs met whose title has its own as a part. */
+    private val splitSongs = java.util.concurrent.ConcurrentHashMap<String, SplitSong.Split>()
+    private val joinedSongs = java.util.concurrent.ConcurrentHashMap<String, List<Track>>()
     private val versionLooked: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private val versionMarked: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
@@ -2218,7 +2221,15 @@ class SyncEngine(
         job: SyncJob, parts: PartsPlan, run: PartsPlan.Run, waiting: List<Track>, dst: MusicProvider,
         blocked: MutableSet<String>, unmatched: MutableList<Track>, uncertain: MutableList<MatchReview>, asked: MutableList<MatchReview>, notes: MutableList<String>,
     ) {
-        if (parts.none) return
+        val before = unmatched.toList()
+        if (!parts.none) placeKnown(job, parts, run, waiting, dst, blocked, unmatched, uncertain, asked, notes)
+        noteOffers(job, dst, before, run.matched + run.presentLinks.values + run.addingLinks.values)
+    }
+
+    private fun placeKnown(
+        job: SyncJob, parts: PartsPlan, run: PartsPlan.Run, waiting: List<Track>, dst: MusicProvider,
+        blocked: MutableSet<String>, unmatched: MutableList<Track>, uncertain: MutableList<MatchReview>, asked: MutableList<MatchReview>, notes: MutableList<String>,
+    ) {
         val left = parts.place(run, waiting) { dst.rehydrate(it) }
         left.blocked.mapTo(blocked) { it.id }
         for ((s, tracks) in left.gone) {
@@ -3266,6 +3277,7 @@ class SyncEngine(
             // Last resort, where the service has one: a wider catalogue (YouTube videos for YouTube Music).
             if (s.kind.isEmpty()) consider(dst.searchWide(env, s))?.let { return it }
             asked?.let { ruleChanges.compare(dst.displayName, s, it.before, null, policy, seen.values.toList()) }
+            lookForParts(dst, targetId, s, (seen.values + byArtist).distinctBy { it.id }, exclude, policy)
             return null
         } finally {
             // Not found, but something came close: the review offers it as a one-tap proposal.
@@ -3280,6 +3292,67 @@ class SyncEngine(
             }
         }
     }
+
+    /**
+     * [s], not found on [dst], as several tracks of it, or as a part of a longer one ([SplitSong]): noted for the review
+     * ([noteOffers]). [had]: what its searches brought. Each part of a title "A / B" is searched once, unless those are there already.
+     */
+    private suspend fun lookForParts(dst: MusicProvider, targetId: String?, s: Track, had: List<Track>, exclude: Set<String>, policy: MatchPolicy) {
+        // Videos have no album: nothing could be proven, and each search is dear there.
+        if (s.kind.isNotEmpty() || dst.serviceId == "youtube") return
+        fun fit(l: Collection<Track>) = l.filter { it.id !in exclude && !Matcher.otherVersion(it, policy) }
+        joinedSongs[versionKey(dst, s)] = fit(had).filter { SplitSong.isPart(s, it) }
+        val titles = SplitSong.titles(s.title)
+        if (titles.isEmpty() || s.durationMs <= 0) return
+        val found = SplitSong.of(s, fit(had)) ?: LinkedHashMap<String, Track>().let { all ->
+            had.forEach { all[it.id] = it }
+            for (t in titles.distinct()) dst.searchFor(env, s.copy(title = t, isrc = null, mbids = emptyList(), path = null, durationMs = 0), targetId).forEach { all.putIfAbsent(it.id, it) }
+            SplitSong.of(s, fit(all.values))
+        }
+        splitSongs[versionKey(dst, s)] = found ?: SplitSong.Split(emptyList(), false)
+    }
+
+    /**
+     * After a search: which of the songs not found are several tracks there, or together one of its songs, kept for the review
+     * ([PartsOffers]). Nothing is added by itself; the log says which had every proof. [held]: the target's songs that other songs of this run are.
+     */
+    private fun noteOffers(job: SyncJob, dst: MusicProvider, unmatched: List<Track>, held: Set<String>) {
+        if (!SongParts.offered(job) || splitSongs.isEmpty() && joinedSongs.isEmpty()) return
+        val srcId = job.source.provider
+        val open = unmatched.filter { it.kind.isEmpty() }.distinctBy { it.id }
+        val now = System.currentTimeMillis()
+        val out = LinkedHashMap<String, PartsOffer?>()
+        fun offer(one: Track, split: SplitSong.Split) = PartsOffer(SongPart.of(one), split.tracks.map(SongPart::of), if (split.numbered) split.tracks.map { it.trackNo } else emptyList(), now)
+        for (s in open) splitSongs[versionKey(dst, s)]?.let { split ->
+            val free = split.tracks.isNotEmpty() && split.tracks.none { it.id in held }
+            out[FileStore.cacheKey(srcId, s.id, side(dst.id, job))] = if (free) offer(s, split) else null
+            if (free) env.log("engine", "${job.name}: \"$s\" is ${split.tracks.size} tracks on ${dst.displayName} (${split.tracks.joinToString(", ") { it.title }}): offered in the review" +
+                if (split.numbered && Wanted.isServer(dst.id)) ", every proof holds: it could have been added by itself" else "")
+        }
+        val back = FileStore.matchTarget(srcId, job.source.playlistId)
+        for (w in open.flatMap { joinedSongs[versionKey(dst, it)].orEmpty() }.distinctBy { it.id }) {
+            val split = SplitSong.of(w, open)?.takeIf { l -> w.id !in held && l.tracks.none { w.id in store.notTheSong(srcId, it.id, dst.id) } }
+            out[FileStore.cacheKey(dst.id, w.id, back)] = split?.let { offer(w, it) }
+            if (split != null) env.log("engine", "${job.name}: ${split.tracks.joinToString(", ") { "\"$it\"" }} are one song on ${dst.displayName} (${w.title}): offered in the review")
+        }
+        if (out.isNotEmpty()) store.offerParts(out)
+    }
+
+    /** "Add both" ([PartsOffers]): the tracks of the offer [key] are one song from now on, added to the target. False when it is no longer offered. */
+    suspend fun takeOffer(job: SyncJob, reportId: String, key: String): Boolean {
+        val o = store.report(reportId)?.let { PartsOffers.of(store.data, store.job(job.id) ?: job, it) }?.firstOrNull { it.key == key } ?: return false
+        val (src, dst) = providers(job)
+        if (o.merge) withContext(kotlinx.coroutines.Dispatchers.IO) {
+            written(job)?.let { addWhole(dst, it, listOf(dst.rehydrate(o.one))) }
+            keepAs(dst.id, FileStore.matchTarget(src.id, job.source.playlistId), o.one, o.parts)
+            dropUnmatched(reportId, o.parts)
+        } else resolveManually(job, reportId, o.one, o.parts.map { dst.rehydrate(it) })
+        store.settleOffer(key, refused = false)
+        return true
+    }
+
+    /** "Not this": the offer [key] is never made again. */
+    fun refuseOffer(key: String) = store.settleOffer(key, refused = true)
 
     /**
      * The review's proposals. Not for a song the service lists but will not give this account

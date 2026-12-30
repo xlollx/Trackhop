@@ -6126,4 +6126,13 @@
     <string name="review_parts_use">Użyj zaznaczonych (%1$s) jako jednego utworu</string>
     <string name="review_parts_total">Razem: %1$s</string>
     <string name="whats_new_26_more_parts">Tu jeden utwór, tam dwie ścieżki? Zaznacz obie w przeglądzie: Trackhop trzyma je jako jeden utwór. Powrót do 2.5 to cofa.</string>
+    <string name="parts_offer_split">Na %1$s to %2$s ścieżki</string>
+    <string name="parts_offer_merge">Na %1$s te utwory (%2$s) to jedna ścieżka</string>
+    <string name="parts_offer_sum">razem %1$s (Twój: %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, ścieżki %2$s</string>
+    <string name="parts_offer_add_both">Dodaj obie</string>
+    <string name="parts_offer_add_all">Dodaj wszystkie (%1$s)</string>
+    <string name="parts_offer_add_one">Dodaj</string>
+    <string name="parts_offer_no">To nie to</string>
+    <string name="parts_offer_gone">Tej propozycji już nie ma.</string>
 </resources>

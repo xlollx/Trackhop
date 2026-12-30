@@ -5594,4 +5594,13 @@
     <string name="review_parts_use">선택한 %1$s트랙을 한 곡으로 사용</string>
     <string name="review_parts_total">합계: %1$s</string>
     <string name="whats_new_26_more_parts">여기서는 한 곡, 저기서는 두 트랙인가요? 검토에서 둘 다 선택하면 Trackhop이 한 곡으로 유지합니다. 2.5로 돌아가면 취소됩니다.</string>
+    <string name="parts_offer_split">%1$s에서는 이 곡이 %2$s트랙입니다</string>
+    <string name="parts_offer_merge">%1$s에서는 이 %2$s곡이 한 트랙입니다</string>
+    <string name="parts_offer_sum">합계 %1$s(원래 곡은 %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, 트랙 %2$s</string>
+    <string name="parts_offer_add_both">둘 다 추가</string>
+    <string name="parts_offer_add_all">%1$s트랙 모두 추가</string>
+    <string name="parts_offer_add_one">추가</string>
+    <string name="parts_offer_no">이게 아님</string>
+    <string name="parts_offer_gone">그 제안은 더 이상 없습니다.</string>
 </resources>

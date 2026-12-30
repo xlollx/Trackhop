@@ -6124,4 +6124,13 @@
     <string name="review_parts_use">Использовать отмеченные (%1$s) как одну песню</string>
     <string name="review_parts_total">Вместе: %1$s</string>
     <string name="whats_new_26_more_parts">Здесь одна песня, там два трека? Отметьте оба в проверке: Trackhop считает их одной песней. При возврате к 2.5 это пропадает.</string>
+    <string name="parts_offer_split">На %1$s это несколько треков (%2$s)</string>
+    <string name="parts_offer_merge">На %1$s эти песни (%2$s) — один трек</string>
+    <string name="parts_offer_sum">вместе %1$s (ваша: %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, треки %2$s</string>
+    <string name="parts_offer_add_both">Добавить оба</string>
+    <string name="parts_offer_add_all">Добавить все (%1$s)</string>
+    <string name="parts_offer_add_one">Добавить</string>
+    <string name="parts_offer_no">Не то</string>
+    <string name="parts_offer_gone">Этого предложения больше нет.</string>
 </resources>

@@ -5595,4 +5595,13 @@
     <string name="review_parts_use">将勾选的 %1$s 条当作一首歌</string>
     <string name="review_parts_total">合计：%1$s</string>
     <string name="whats_new_26_more_parts">这边一首歌，那边两条音轨？在检查页面把两条都勾选：Trackhop 会把它们当作一首歌。退回 2.5 会撤销此设置。</string>
+    <string name="parts_offer_split">在 %1$s 上这是 %2$s 条音轨</string>
+    <string name="parts_offer_merge">在 %1$s 上这 %2$s 首歌是一条音轨</string>
+    <string name="parts_offer_sum">合计 %1$s（你的是 %2$s）</string>
+    <string name="parts_offer_numbers">%1$s，音轨 %2$s</string>
+    <string name="parts_offer_add_both">两条都添加</string>
+    <string name="parts_offer_add_all">全部添加（%1$s 条）</string>
+    <string name="parts_offer_add_one">添加</string>
+    <string name="parts_offer_no">不是这个</string>
+    <string name="parts_offer_gone">该建议已不存在。</string>
 </resources>

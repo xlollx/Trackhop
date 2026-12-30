@@ -5771,4 +5771,13 @@
     <string name="review_parts_use">Utiliser les %1$s cochées comme un seul titre</string>
     <string name="review_parts_total">Ensemble : %1$s</string>
     <string name="whats_new_26_more_parts">Un titre ici, deux pistes là-bas ? Coche les deux dans la révision : Trackhop les garde comme un seul titre. Revenir à la 2.5 annule cela.</string>
+    <string name="parts_offer_split">Sur %1$s, ce sont %2$s pistes</string>
+    <string name="parts_offer_merge">Sur %1$s, ces %2$s titres sont une seule piste</string>
+    <string name="parts_offer_sum">%1$s ensemble (le tien dure %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, pistes %2$s</string>
+    <string name="parts_offer_add_both">Ajouter les deux</string>
+    <string name="parts_offer_add_all">Ajouter les %1$s</string>
+    <string name="parts_offer_add_one">Ajouter</string>
+    <string name="parts_offer_no">Pas ça</string>
+    <string name="parts_offer_gone">Cette proposition n\'existe plus.</string>
 </resources>

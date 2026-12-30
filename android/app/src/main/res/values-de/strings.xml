@@ -5762,4 +5762,13 @@
     <string name="review_parts_use">Die %1$s angehakten als einen Song verwenden</string>
     <string name="review_parts_total">Zusammen: %1$s</string>
     <string name="whats_new_26_more_parts">Hier ein Song, dort zwei Titel? Hake beide in der Überprüfung an: Trackhop behält sie als einen Song. Wer zu 2.5 zurückgeht, verliert das.</string>
+    <string name="parts_offer_split">Auf %1$s sind das %2$s Titel</string>
+    <string name="parts_offer_merge">Auf %1$s sind diese %2$s Songs ein Titel</string>
+    <string name="parts_offer_sum">Zusammen %1$s (deiner: %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, Titel %2$s</string>
+    <string name="parts_offer_add_both">Beide hinzufügen</string>
+    <string name="parts_offer_add_all">Alle %1$s hinzufügen</string>
+    <string name="parts_offer_add_one">Hinzufügen</string>
+    <string name="parts_offer_no">Nicht das</string>
+    <string name="parts_offer_gone">Diesen Vorschlag gibt es nicht mehr.</string>
 </resources>

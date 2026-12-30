@@ -126,13 +126,15 @@ class ReleasedBackupTest {
         "data.StoreData.twoSongs", "data.ConfigBackup.Snapshot.twoSongs",
         // A song that is several tracks on the other service (2.6.0), written only where there is one: 2.4.6 reads its first track as the match, and a pair's state as before.
         "sync.ReviewDecision.tracks", "data.PairState.more", "data.PairState.partsTold", "model.MatchReview.parts",
+        // The proposals of that kind, and in the file those answered "Not this" (2.6.0): 2.4.6 makes none.
+        "data.StoreData.partsOffers", "data.ConfigBackup.Snapshot.partsOffers",
         // The do-it-yourself services' recipes (2.6.0, off): written only where there are some. 2.4.6 leaves them out, and their syncs find no such service, as those of a web plugin do.
         "data.ConfigBackup.Snapshot.diy",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.SongPart")
+        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.SongPart", "sync.PartsOffer")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

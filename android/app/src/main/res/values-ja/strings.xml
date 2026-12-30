@@ -5595,4 +5595,13 @@
     <string name="review_parts_use">チェックした %1$s トラックを 1 曲として使う</string>
     <string name="review_parts_total">合計: %1$s</string>
     <string name="whats_new_26_more_parts">こちらでは 1 曲、あちらでは 2 トラック？ 確認画面で両方にチェックすると、Trackhop が 1 曲として扱います。2.5 に戻すと元に戻ります。</string>
+    <string name="parts_offer_split">%1$s ではこの曲は %2$s トラックです</string>
+    <string name="parts_offer_merge">%1$s ではこの %2$s 曲は 1 トラックです</string>
+    <string name="parts_offer_sum">合計 %1$s（元の曲は %2$s）</string>
+    <string name="parts_offer_numbers">%1$s、トラック %2$s</string>
+    <string name="parts_offer_add_both">両方追加</string>
+    <string name="parts_offer_add_all">%1$s トラックをすべて追加</string>
+    <string name="parts_offer_add_one">追加</string>
+    <string name="parts_offer_no">これではない</string>
+    <string name="parts_offer_gone">その提案はもうありません。</string>
 </resources>

@@ -5779,4 +5779,13 @@
     <string name="review_parts_use">Use the %1$s ticked as one song</string>
     <string name="review_parts_total">Together: %1$s</string>
     <string name="whats_new_26_more_parts">One song here, two tracks there? Tick both in the review: Trackhop keeps them as one song. Going back to 2.5 undoes this.</string>
+    <string name="parts_offer_split">On %1$s this is %2$s tracks</string>
+    <string name="parts_offer_merge">On %1$s these %2$s songs are one track</string>
+    <string name="parts_offer_sum">%1$s together (yours is %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, tracks %2$s</string>
+    <string name="parts_offer_add_both">Add both</string>
+    <string name="parts_offer_add_all">Add all %1$s</string>
+    <string name="parts_offer_add_one">Add it</string>
+    <string name="parts_offer_no">Not this</string>
+    <string name="parts_offer_gone">That proposal is no longer there.</string>
 </resources>

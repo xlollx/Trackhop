@@ -5771,4 +5771,13 @@
     <string name="review_parts_use">Usar as %1$s marcadas como uma só música</string>
     <string name="review_parts_total">Juntas: %1$s</string>
     <string name="whats_new_26_more_parts">Uma música aqui, duas faixas lá? Marque as duas na revisão: o Trackhop as mantém como uma só música. Voltar para a 2.5 desfaz isso.</string>
+    <string name="parts_offer_split">No %1$s isto são %2$s faixas</string>
+    <string name="parts_offer_merge">No %1$s estas %2$s músicas são uma só faixa</string>
+    <string name="parts_offer_sum">%1$s juntas (a sua dura %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, faixas %2$s</string>
+    <string name="parts_offer_add_both">Adicionar as duas</string>
+    <string name="parts_offer_add_all">Adicionar as %1$s</string>
+    <string name="parts_offer_add_one">Adicionar</string>
+    <string name="parts_offer_no">Não é isso</string>
+    <string name="parts_offer_gone">Essa proposta não existe mais.</string>
 </resources>

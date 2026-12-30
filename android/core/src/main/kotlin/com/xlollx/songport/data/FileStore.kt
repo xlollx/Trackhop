@@ -253,6 +253,7 @@ data class Settings(
 data class QuotaDay(val day: String, val units: Long)
 
 @Serializable
+@OptIn(ExperimentalSerializationApi::class)
 data class StoreData(
     /** Every job, the one-off transfers ([SyncJob.oneOff]) included: what the user calls syncs are [syncs]. */
     val jobs: List<SyncJob> = emptyList(),
@@ -324,6 +325,8 @@ data class StoreData(
      * caches' key: what is shared with the user's own server (sync/ReviewDecisions), the newest one winning.
      */
     val reviewDecisions: Map<String, com.xlollx.songport.sync.ReviewDecision> = emptyMap(),
+    /** Songs that a search recognised as several tracks on the other service, offered in the review (sync/PartsOffers). */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val partsOffers: Map<String, com.xlollx.songport.sync.PartsOffer> = emptyMap(),
     /**
      * Pairs of songs of two services that read alike and are two, by the person's word ([FileStore.twoKey]), with when it was
      * said (epoch ms): never matched to each other, either way, unless the person chose one for the other since.
@@ -985,6 +988,17 @@ open class FileStore(val dir: File) {
         com.xlollx.songport.sync.SongParts.of(data, cacheKey(srcProvider, srcTrackId, dstProvider))
 
     /** The songs under these keys are still the tracks the person chose, which their server now has under these ids and names. */
+    fun offerParts(found: Map<String, com.xlollx.songport.sync.PartsOffer?>) {
+        if (found.all { (k, o) -> data.partsOffers[k].let { was -> was?.refused == true || was?.copy(at = 0) == o?.copy(at = 0) } }) return
+        update { d -> d.copy(partsOffers = com.xlollx.songport.sync.PartsOffers.with(d.partsOffers, found)) }
+    }
+
+    /** The offer [key] is settled: taken, or ([refused]) not to be made again. */
+    fun settleOffer(key: String, refused: Boolean) = update { d ->
+        val o = d.partsOffers[key] ?: return@update d
+        d.copy(partsOffers = if (refused) d.partsOffers + (key to o.copy(refused = true)) else d.partsOffers - key)
+    }
+
     fun renewParts(tracks: Map<String, List<com.xlollx.songport.sync.SongPart>>) {
         if (tracks.isEmpty()) return
         update { d ->
