@@ -48,7 +48,7 @@ class WantedPageFlowTest : FlowTest() {
     private val shared = song("Hey Jude", "The Beatles", "1967-1970")
     private val long = song("Several Species of Small Furry Animals Gathered Together in a Cave and Grooving with a Pict", "Pink Floyd", "Ummagumma (2011 Remastered Version, Deluxe Edition)")
     private val liked = listOf(song("Paranoid", "Black Sabbath", "Paranoid"), song("Iron Man", "Black Sabbath", "Paranoid"), shared, long) +
-        (1..8).map { song("Track $it", "Artist $it", "Album $it") }
+        (1..8).map { song("Track $it", "Zed $it", "Album $it") }
 
     /** Two syncs to Jellyfin, one song missing from both. */
     private fun seed(on: Boolean = true, songs: List<Track> = liked) {
@@ -116,7 +116,10 @@ class WantedPageFlowTest : FlowTest() {
         waitText(s(R.string.wanted_from, "Liked songs"))
         click(s(R.string.tools_wanted_by_album))
         waitText("Black Sabbath — Paranoid")
+        // Artists in order: Black Sabbath's heading and two songs, Pink Floyd's and one, then The Beatles'.
+        compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(9)
         waitText(s(R.string.wanted_from, "Liked songs, Dance hits"), substring = true)
+        compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(0)
         snapshot("wanted-page-albums")
         remade()
         waitText("Black Sabbath — Paranoid")
@@ -196,7 +199,7 @@ class WantedPageFlowTest : FlowTest() {
     fun aListOfThousandsOpensAndScrolls() {
         seed(songs = (1..4000).map { song("Song $it", "Artist ${it % 7}", "Album ${it / 9}") } + song("song 1", "ARTIST 1", "album 0"))
         open()
-        waitText("Song 1", ms = 30_000)
+        waitText(s(R.string.wanted_chip_open, 4002), ms = 30_000)
         end()
         waitText("Around the World")
         tap(row("Around the World"), "Around the World")
@@ -218,7 +221,7 @@ class WantedPageFlowTest : FlowTest() {
             waitText(s(R.string.wanted_chip_open, 13))
             problems += cut("$tag, the top", listOf(plural(R.plurals.wanted_hero, 13, 0), s(R.string.csv_export), s(R.string.wanted_where_title), s(R.string.wanted_not_set), s(R.string.wanted_chip_open, 13), s(R.string.wanted_chip_got, 0), s(R.string.tools_wanted_by_album)))
             snapshot("wanted-large-$tag")
-            compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(4)
+            compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(5)
             tap(row("Paranoid"), "Paranoid")
             waitFor("the bar") { tagged("wanted_rescan") }
             problems += cut("$tag, the bar", listOf(plural(R.plurals.wanted_ticked, 1, 1), s(R.string.wanted_complete), s(R.string.wanted_complete_desc)))
