@@ -268,10 +268,7 @@
     <string name="web_last_run_2">letzter Lauf: %1$s</string>
     <string name="web_not_found_on">Auf %1$s nicht gefunden.</string>
     <string name="web_unlike_these_songs">Bei diesen %1$s Songs „Gefällt mir“ entfernen</string>
-    <string name="web_show_ticked_ones_too">Auch ausgewählt anzeigen (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">die Liste kann automatisch im gewünschten Format (CSV, M3U, Text, JSON, Lidarr) in einem Ordner deiner Wahl gespeichert werden, damit Tools wie Lidarr sie lesen können.</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> Titel</string>
-    <string name="web_no_album">ohne Album</string>
     <string name="diy_server_start_over">Neu beginnen</string>
     <string name="web_this_address_does_not_answer_like">Diese Adresse antwortet nicht wie ein Trackhop-Plugin</string>
     <string name="web_this_plugin_answers_at_another">Dieses Plugin antwortet unter einer anderen Adresse</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">%1$s wieder auf der Liste.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">Titel deiner Playlists, die dein Server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) noch nicht hat: was deine Syncs dort nicht fanden, jeder einmal. Hake ab, was du hast: Es verschwindet von der Liste. Hier wird nichts heruntergeladen oder gekauft.</string>
     <string name="web_none_of_your_syncs_goes_to">Noch geht kein Sync zu deinem eigenen Server.</string>
-    <string name="web_one_line_per_track">Eine Zeile pro Titel</string>
-    <string name="web_hide_ticked_ones">Abgehakte ausblenden (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Auch abgehakte zeigen (0): Noch ist nichts abgehakt. Hake einen Song ab, sobald du ihn hast, dann erscheint er hier.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (dieser Schlüssel öffnet nur diese Liste; ein neues API-Token ändert ihn). Lidarr fügt Künstler hinzu, deren MusicBrainz-ID bekannt ist (über die ISRCs der Titel oder den genauen Namen).</string>
     <string name="web_the_songs_not_found_on_every">Nicht gefundene Songs aller Dienste, nicht nur deines Servers: %1$sNicht gefundene Songs&lt;/a>.</string>
-    <string name="web_nothing_missing">Nichts fehlt</string>
-    <string name="web_or_you_got_it_all">(oder du hast alles)</string>
-    <string name="web_buy_on_bandcamp">Kaufen bei %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">von %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Angehakte habe ich</string>
-    <string name="web_put_back_on_the_list_what">Versehentlich Abgehaktes wieder auf die Liste:</string>
-    <string name="web_not_got_after_all">Doch nicht vorhanden</string>
     <string name="web_saved_tracks_in_the_file_playlist">%1$s Titel in der Datei-Playlist „%2$s“ gespeichert: Synchronisiere sie unter Datei-Playlists zu jedem Dienst.</string>
     <string name="web_the_songs_your_syncs_last_runs">Songs, die die letzten Läufe deiner Syncs nicht fanden, bei allen Diensten, jeder einmal. Lade sie herunter oder speichere sie als Datei-Playlist und synchronisiere sie zu einem anderen Dienst. Die Liste deines Servers mit Haken und Lidarr: %1$sFehlt auf meinem Server&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Nichts fehlt: Deine Syncs haben jeden Song gefunden.</string>
@@ -2180,4 +2167,9 @@
     <string name="web_iphone_alpha">Hast du ein iPhone? Teste die Alpha: kostenlos, vom Computer aus installiert. %1$sAnleitung&lt;/a></string>
     <string name="web_it_had_got_to_song">Er war bei Titel %1$s von %2$s: Was er bis dahin gefunden hat, bleibt und wird nicht erneut gesucht.</string>
     <string name="web_rules_pick_below">Unten gewählte Liste nehmen</string>
+    <string name="web_wanted_itself">Wird von selbst gespeichert und gesendet</string>
+    <string name="web_wanted_not_set">Noch nicht eingerichtet: ein Ordner auf diesem Server oder Lidarr</string>
+    <string name="web_wanted_written">geschrieben: %1$s</string>
+    <string name="web_wanted_lidarr_too">auch an Lidarr</string>
+    <string name="web_update_the_link">Link aktualisieren</string>
 </resources>
