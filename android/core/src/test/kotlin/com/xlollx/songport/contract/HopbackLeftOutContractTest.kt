@@ -77,7 +77,7 @@ class HopbackLeftOutContractTest : ContractTest() {
     // ------------------------------------------------------------------ left out
 
     private val heard = Listening.Report(
-        listOf(Play(song("n", "White Noise", "Sleep Sounds", year = 2020), 50), Play(song("k", "Bus Wheels", "Kids Band", year = 2015), 30), Play(song("k2", "Rain", "Kids Band"), 5), Play(song("a", "Song", "A", year = 1990), 20)),
+        listOf(Play(song("n", "White Noise", "Sleep Sounds", year = 2020), 50), Play(song("k", "Bus Wheels", "Kids Band", year = 2015), 30), Play(song("a", "Song", "A", year = 1990), 20), Play(song("k2", "Rain", "Kids Band"), 5)),
         listOf(ArtistPlays("Sleep Sounds", 60), ArtistPlays("Kids Band", 40), ArtistPlays("A", 20)),
         totalTracks = 4, totalArtists = 3, totalPlays = 200, before = setOf("a"), playsExact = true, countsExact = true, playsBefore = 150, topBefore = "Sleep Sounds",
     )
