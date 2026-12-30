@@ -8,6 +8,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.ServiceCatalog
 import kotlinx.coroutines.CancellationException
 import java.io.FilterInputStream
 import java.io.InputStream
@@ -47,6 +48,12 @@ object NewPipeBackup {
     private const val MAX_LISTS = 10_000
     private val VIDEO = Regex("[A-Za-z0-9_-]{11}")
     private val WRITTEN = setOf("uid", "name", "is_thumbnail_permanent", "thumbnail_stream_id", "display_index")
+
+    /**
+     * What is typed in a search of services names NewPipe, from three letters on: it is no service (nothing can write in it),
+     * and whoever looks for it there is shown this instead.
+     */
+    fun named(query: String): Boolean = ServiceCatalog.normalize(query).let { it.length >= 3 && "newpipe".contains(it) }
 
     /** The playlists in the backup, by name, with how many entries each has; or [Refused]. */
     fun playlists(backup: () -> InputStream): List<Added> = said {
