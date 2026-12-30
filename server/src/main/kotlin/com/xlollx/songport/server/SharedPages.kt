@@ -66,26 +66,27 @@ internal object SharedPages {
     const val CSS = """
 .via{border:1px solid var(--line);border-radius:20px;margin:8px 0;background:var(--surface-2);overflow:hidden}
 .via>label{display:flex;gap:12px;align-items:center;min-height:56px;margin:0;padding:10px 12px;font-weight:400;cursor:pointer}
-.via>label>.mi{flex:none;width:40px;height:40px;box-sizing:border-box;padding:9px;border-radius:50%;background:var(--surface);color:var(--link)}
+.via>label>.mi{flex:none;width:40px!important;height:40px!important;box-sizing:border-box;padding:9px;border-radius:50%;background:var(--surface);color:var(--link)}
 .via>label>span{flex:1;min-width:0}.via>label b{display:block;font-size:15px}.via>label small{display:block;font-size:13px;line-height:1.4;color:var(--ink-3)}
 .via>label>input{order:9;flex:none;width:20px;height:20px;margin:0}
 .via>.via-b{padding:0 12px 12px}
 @supports selector(:has(*)){.via:not(:has(>label>input:checked))>.via-b{display:none}.via:has(>label>input:checked){box-shadow:inset 0 0 0 2px var(--accent);border-color:transparent}.via:has(>label>input:checked)>label>.mi{background:var(--sel-flat,var(--accent));color:var(--sel-ink,var(--accent-ink))}.opens:not(:has(>label>input:checked))>div{display:none}}
 .via>label:focus-within{outline:3px solid var(--link);outline-offset:-3px;border-radius:20px}
-.gkey{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px;line-height:1.45}.gkey>.mi{flex:none;width:18px;height:18px;margin-top:1px}
+.gkey{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px;line-height:1.45}.gkey>.mi{flex:none;width:18px!important;height:18px!important;margin-top:1px}
 .gcode{margin:12px 0}.gcode>small{display:block;font-size:12px;color:var(--ink-3)}.gcode>span{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
 .gcode b{padding:2px 8px;border-radius:8px;background:var(--accent-2);color:var(--accent-2-ink);font:600 16px/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;white-space:nowrap}
-.ginv{text-align:center;padding:10px 16px}.ginv .gkey{text-align:start}.ginv>.qr{display:inline-block;padding:0;border-radius:16px;overflow:hidden;background:#fff;line-height:0;margin:8px 0}.ginv>.qr svg{width:200px;height:200px}.ginv .gcode{display:inline-block;text-align:start}
+.ginv{text-align:center;padding:10px 16px}.ginv .gkey{text-align:start}.ginv>.qr{display:inline-block;padding:0;border-radius:16px;overflow:hidden;background:#fff;line-height:0;margin:8px 0}.ginv>.qr{max-width:100%}.ginv>.qr svg{width:200px;max-width:100%;height:auto}.ginv .gcode{display:inline-block;text-align:start}
 .ginv textarea{font-size:13px;color:var(--ink-3);resize:none}.ginv .actions{justify-content:center;margin-top:8px}
-.grp{display:flex;gap:16px;align-items:center;color:var(--ink);text-decoration:none}.grp>.mi,.gpt>.mi{flex:none;width:40px;height:40px;box-sizing:border-box;padding:9px;border-radius:50%;background:var(--sel-flat,var(--accent-2));color:var(--sel-ink,var(--accent-2-ink))}
+.grp{display:flex;gap:16px;align-items:center;color:var(--ink);text-decoration:none}.grp>.mi,.gpt>.mi{flex:none;width:40px!important;height:40px!important;box-sizing:border-box;padding:9px;border-radius:50%;background:var(--sel-flat,var(--accent-2));color:var(--sel-ink,var(--accent-2-ink))}
 .grp>span{flex:1;min-width:0}.grp b{display:block;font-size:16px;line-height:1.4}.grp small{display:block;font-size:14px;line-height:1.45;color:var(--ink-3)}.grp .badge{margin:4px 6px 4px 0}
 .badge.mine{background:var(--accent-2);color:var(--accent-2-ink);font-weight:600}.badge.bad{color:var(--err)}
 .gpt{display:flex;gap:16px;align-items:center;max-width:460px;margin:0 auto 14px;text-align:start;font-size:14px;line-height:1.45}
-.gempty{text-align:center;padding:16px 0}.gempty>.mi{display:block;width:96px;height:96px;box-sizing:border-box;margin:0 auto 20px;padding:24px;border-radius:50%;background:var(--accent-2);color:var(--accent-2-ink)}.gempty h2{margin:0 0 20px;font-size:22px}
-.gline{display:flex;gap:16px;align-items:center;min-height:56px;box-sizing:border-box;padding:8px 16px}.gline>.mi{flex:none;width:40px;height:40px;box-sizing:border-box;padding:10px;border-radius:50%;background:var(--sel-flat,var(--accent-2));color:var(--sel-ink,var(--accent-2-ink))}
+.gempty{text-align:center;padding:16px 0}.gempty>.mi{display:block;width:96px!important;height:96px!important;box-sizing:border-box;margin:0 auto 20px;padding:24px;border-radius:50%;background:var(--accent-2);color:var(--accent-2-ink)}.gempty h2{margin:0 0 20px;font-size:22px}
+.gline{display:flex;gap:16px;align-items:center;min-height:56px;box-sizing:border-box;padding:8px 16px}.gline>.mi{flex:none;width:40px!important;height:40px!important;box-sizing:border-box;padding:10px;border-radius:50%;background:var(--sel-flat,var(--accent-2));color:var(--sel-ink,var(--accent-2-ink))}
 .gline>span{flex:1;min-width:0;overflow-wrap:anywhere}.gline b{display:block;font-weight:500;font-size:16px}.gline small{display:block;font-size:13px;line-height:1.4;color:var(--ink-3)}.gline form{flex:none;max-width:50%}
-.glog{list-style:none;margin:0;padding:0}.glog li{margin:0;padding:8px 16px;font-size:14px;line-height:1.45}.glog small{display:block;font-size:12px;color:var(--ink-3)}
+.glog{list-style:none;margin:0;padding:0}.glog li{margin:0;padding:8px 16px!important;font-size:14px;line-height:1.45}.glog small{display:block;font-size:12px;color:var(--ink-3)}
 @media (max-width:599px){.gbtn>.button{flex:1 1 auto;text-align:center}.gempty .button{display:block;margin:0 0 8px;padding:13px 18px}.gline{flex-wrap:wrap}.ginv .actions>*{flex:1 1 auto;min-height:48px}}
+@media (max-width:260px){.via>label>.mi,.grp>.mi,.gline>.mi,.gpt>.mi{display:none!important}.gline>span,.gline form{flex:1 1 100%;max-width:100%}.ginv{padding:10px 8px}}
 """
 }
 
@@ -326,7 +327,7 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
     body.append(SettingsRows.section(tx("shared_invite"), listOf("""<div class="ginv">${if (open) """<p class="muted">${th("shared_invite_desc")}</p>""" else SharedPages.secret("shared_invite_secret")}${ShareLink.qrSvg(link, 200)?.let { """<div class="qr">$it</div><br>""" }.orEmpty()}${SharedPages.code(invite.code)}
 <textarea id="g-invite" rows="3" readonly onclick="this.select()" aria-label="${th("shared_link")}">${h(link)}</textarea>
 <div class="actions"><button type="button" id="g-share" hidden>${th("shared_share_link")}</button> <button type="button" class="secondary" data-done="${th("setup_copied")}" onclick="var b=this,t=document.getElementById('g-invite');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){document.execCommand('copy')}).then(function(){b.textContent=b.dataset.done})">${th("setup_copy")}</button></div>
-<script>(function(){var b=document.getElementById('g-share');if(!navigator.share)return;b.hidden=false;b.onclick=function(){navigator.share({text:document.getElementById('g-invite').value}).catch(function(){})}})()</script></div>"""), 5))
+<script>(function(){var b=document.getElementById('g-share');if(!navigator.share)return;b.hidden=false;b.onclick=function(){navigator.share({text:document.getElementById('g-invite').value}).catch(function(){})}})()</script></div>"""), 1))
 
     // A curator's: what is written in a Telegram chat goes to their playlist of the group, and from there to everybody.
     if (curator && env.may(Permissions.API) && ChatToGroup.playlist(env, group) != null) {
@@ -374,7 +375,7 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
     }
     // A collection's playlist is left from the collection's page, which is the app's.
     val leave = if (group.collectionId.isNotBlank()) "" else SettingsRows.fold("leave", "logout", tx("shared_leave"), "", """<p class="muted">${th("shared_leave_confirm")}</p>""" + Html.postButton(here, tx("shared_leave"), "danger", mapOf("do" to "leave")))
-    body.append(SettingsRows.section(tx(when (group.transport) { Invite.NTFY -> "shared_via_ntfy"; Invite.SERVER -> "shared_via_server"; else -> "shared_folder" }), via + leave, 6))
+    body.append(SettingsRows.section(tx(when (group.transport) { Invite.NTFY -> "shared_via_ntfy"; Invite.SERVER -> "shared_via_server"; else -> "shared_folder" }), via + leave, 1))
     body.append(SettingsRows.SCRIPT)
     send(r.ex, 200, page(group.name, body.toString(), back = SharedPages.HOME))
 }
