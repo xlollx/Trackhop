@@ -3,6 +3,7 @@ package com.xlollx.songport.server
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
@@ -85,7 +86,7 @@ internal class FolderChoice(rawForm: List<Pair<String, String>>) {
 
 /** A folder's heading among the playlists to copy: ticking it ticks all that is in it, the folders inside too; without a script the server does the same. */
 internal fun Web.folderHead(g: PlaylistFolders.Group, base: String, ticked: Boolean, kept: Boolean, depth: Int): String =
-    """<div class="card row fold" data-in="${h(g.name)}"${if (depth > 0) """ style="margin-inline-start:${16 * depth}px"""" else ""}><label class="check" style="margin:0"><input type="checkbox" name="f" value="${h(g.id)}" data-of="${h(g.path.joinToString(" ") { q(it.id) })}"${if (ticked) " checked" else ""} aria-label="${h(env.text("transfer_folder_tick", g.name))}"> <a href="$base?folder=${q(g.id)}"><b><span class="fi">${PhoneLook.icon("folder")}</span>${h(g.name)}</b></a></label><span class="muted">${h(env.plural("collection_playlists_n", g.playlists.size, g.playlists.size))}${if (kept) " · " + h(env.text("transfer_folder_kept")) else ""}</span></div>"""
+    """<div class="card row fold" data-in="${h(g.name)}"${if (depth > 0) """ style="margin-inline-start:${16 * depth}px"""" else ""}><label class="check" style="margin:0"><input type="checkbox" name="f" value="${h(g.id)}" data-of="${h(g.path.joinToString(" ") { q(it.id) })}"${if (ticked) " checked" else ""} aria-label="${h(env.text("transfer_folder_tick", g.name))}"> <a href="$base?folder=${q(g.id)}"><b><span class="fi">${PhoneLook.icon("folder")}</span>${h(g.heading(depth > 0))}</b></a></label><span class="muted">${h(env.plural("collection_playlists_n", g.playlists.size, g.playlists.size))}${if (kept) " · " + h(env.text("transfer_folder_kept")) else ""}</span></div>"""
 
 /** The ticks of the headings and of the rows under them kept in step: a folder is ticked while all of its playlists are. */
 internal const val FOLDER_TICKS = """<script>(function(){var all=[].slice.call(document.querySelectorAll('input[data-of]')),
@@ -109,8 +110,12 @@ internal fun Web.folderWays(targets: List<MusicProvider>, example: Playlist): St
 
 /** The playlists that came to a folder; those that wait have their two answers under them. */
 internal fun Web.folderRows(e: PlaylistNotices.Entry): String {
-    val list = "<ul>" + e.came.joinToString("") { "<li>${h(it.title)}</li>" } + (if (e.more('c') > 0) """<li class="muted">${h(env.text("notices_more", e.more('c')))}</li>""" else "") + "</ul>"
-    if (e.kind != PlaylistNotices.Kind.FOLDER_ASK) return list
+    val ask = e.kind == PlaylistNotices.Kind.FOLDER_ASK
+    fun names(l: List<Track>, more: Int = 0) = "<ul>" + l.joinToString("") { "<li>${h(it.title)}</li>" } + (if (more > 0) """<li class="muted">${h(env.text("notices_more", more))}</li>""" else "") + "</ul>"
+    val shown = if (ask) FolderSyncs.NAMES else e.came.size
+    val list = if (e.came.size <= shown) names(e.came, e.more('c')) else names(e.came.take(shown)) +
+        """<details><summary>${h(env.text("notices_more", e.came.size - shown + e.more('c')))}</summary>${names(e.came.drop(shown), e.more('c'))}</details>"""
+    if (!ask) return list
     val looks = FolderSyncs.looks(env).associateBy { it.id }
     val asked = FolderSyncs.list(env).filter { it.provider == e.provider && it.folderId == e.playlistId && looks[it.id]?.waiting?.isNotEmpty() == true }
     return """<p class="muted">${h(env.text("folder_wait_desc"))}</p>$list""" + asked.joinToString("") { k ->

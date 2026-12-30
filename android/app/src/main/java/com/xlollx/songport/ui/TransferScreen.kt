@@ -159,7 +159,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
                         // The folders around the one shown are not headings of their own.
                         if (g != null && (only == null || g.path.size >= only.path.size)) item(key = "folder:" + g.id) {
                             val inIt = g.playlists.filter(fits).map { it.id }
-                            FolderHead(g, inIt.count { it in checked }, inIt.size, g.id in kept) { on -> checked = if (on) checked + inIt else checked - inIt.toSet() }
+                            FolderHead(g, g.path.size > (only?.path?.size ?: 1), inIt.count { it in checked }, inIt.size, g.id in kept) { on -> checked = if (on) checked + inIt else checked - inIt.toSet() }
                         }
                         items(inside, key = { it.id }) { pl ->
                             val on = pl.id in checked

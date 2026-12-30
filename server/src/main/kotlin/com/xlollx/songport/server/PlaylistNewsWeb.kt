@@ -136,10 +136,11 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
             else body.append("""<div class="actions">${Html.postButton(PlaylistNews.PATH, env.text("notices_remove"), "secondary", mapOf("action" to "remove", "id" to e.id))}</div></div>""")
         }
     }
-    body.append(playlistCheckCard(PlaylistNews.PATH))
-    body.append("""<p class="muted">${h(if (all.isEmpty()) env.text("notices_none") else env.text("notices_about", PlaylistNotices.KEEP_DAYS))}</p>""")
     body.append(foldersCard())
     body.append(watchCard(r))
+    // The switches last, as in the app.
+    body.append("<h2>${h(env.text("settings_section_notifications"))}</h2>").append(playlistCheckCard(PlaylistNews.PATH))
+    body.append("""<p class="muted">${h(if (all.isEmpty()) env.text("notices_none") else env.text("notices_about", PlaylistNotices.KEEP_DAYS))}</p>""")
     // On the page, they need no message any more.
     PlaylistNotices.markSeen(env, all.map { it.id })
     send(r.ex, 200, page(env.text("notices_title"), body.toString()))

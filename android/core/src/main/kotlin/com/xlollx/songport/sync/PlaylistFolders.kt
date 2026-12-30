@@ -40,6 +40,8 @@ object PlaylistFolders {
     data class Group(val path: List<PlaylistFolder>, val playlists: List<Playlist>) {
         val id: String get() = path.last().id
         val name: String get() = path(path)
+        /** Its name as a heading in the list: under the heading of the folder it is in ([under]) its own is enough. */
+        fun heading(under: Boolean): String = if (under) path.last().name else name
         /** Whether some of them are in a folder inside this one. */
         val nested: Boolean get() = playlists.any { it.folders.size > path.size }
     }

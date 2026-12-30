@@ -73,6 +73,7 @@ class FolderSyncsTest {
     @Test fun theFoldersComeInTheirOrderWithWhatIsInside() = runBlocking {
         val lists = PlaylistFolders.inFolders(env, one, one.playlists(env))
         assertEquals(listOf("Rock" to listOf("a", "b", "c"), "Rock / 90s" to listOf("c")), PlaylistFolders.groups(lists).map { it.name to it.playlists.map { l -> l.id } })
+        assertEquals("90s" to "Rock / 90s", PlaylistFolders.groups(lists)[1].let { it.heading(true) to it.heading(false) })
         assertEquals(listOf(null to listOf("top"), "Rock" to listOf("a", "b"), "Rock / 90s" to listOf("c")), PlaylistFolders.shelves(lists).map { (g, l) -> g?.name to l.map { it.id } })
         assertTrue(PlaylistFolders.groups(lists)[0].nested)
         one.broken = true

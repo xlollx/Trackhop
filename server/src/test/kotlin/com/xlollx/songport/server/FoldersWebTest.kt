@@ -134,8 +134,9 @@ class FoldersWebTest {
     @Test fun theFoldersAreHeadingsWithTheirOwnTick() {
         val html = get("/playlists/shelf")
         assertTrue(html, """name="f" value="f1"""" in html && """name="f" value="f2"""" in html)
-        for (s in listOf("Rock &amp; roll</b>", "Rock &amp; roll / 90s</b>", "Put them in folders with the same names", "Write the folder before the name", "Rock &amp; roll / List a", "Keep the folder in sync")) assertTrue(s, s in html)
-        assertFalse("the prefix is off", Regex("""name="folderprefix" checked""").containsMatchIn(html))
+        for (s in listOf("Rock &amp; roll</b>", "</span>90s</b>", "Put them in folders with the same names", "Write the folder before the name", "Rock &amp; roll / List a", "Keep the folder in sync")) assertTrue(s, s in html)
+        assertFalse("the prefix is off", """name="folderprefix" checked""" in html)
+        assertFalse("nor is anything kept before the tick", """name="followfolders" checked""" in html)
         assertTrue("a row says its folders to the script", """data-of="f1 f2"""" in html)
         val one = get("/playlists/shelf?folder=f2")
         assertTrue("List c" in one && "List a" !in one && "List top" !in one && """value="f1"""" !in one)
@@ -198,6 +199,8 @@ class FoldersWebTest {
         assertEquals(11, api("GET", "folders").jsonObject["folders"]!!.jsonArray.single().jsonObject["waiting"]!!.jsonArray.size)
         val page = get(PlaylistNews.PATH)
         for (s in listOf("New playlists that wait for you", "Sync them", "Leave them alone", "11 new playlists wait for your answer")) assertTrue(s, s in page)
+        assertTrue("the answers stay in sight", "and 6 more</summary>" in page && page.indexOf("List n5") < page.indexOf("<details><summary>and 6 more") && page.indexOf("List n6") > page.indexOf("and 6 more</summary>"))
+        assertTrue("the switches come last", page.indexOf("Folders kept in sync</h2>") < page.indexOf("<h2>Notifications</h2>"))
         assertTrue("11 new playlists wait" in cli("folders"))
         // Two wait on one page: no is for good, yes makes them.
         api("POST", "folders/$id/answer", """{"answer":"maybe"}""", 400)

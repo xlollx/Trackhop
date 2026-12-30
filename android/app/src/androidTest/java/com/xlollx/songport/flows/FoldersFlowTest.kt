@@ -1,5 +1,6 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -62,11 +63,13 @@ class FoldersFlowTest : FlowTest() {
         click(app.resources.getQuantityString(R.plurals.transfer_run, 2, 2))
         waitText(s(R.string.transfer_folder_put))
         waitText(s(R.string.transfer_folder_keep))
+        // Off until it is ticked.
+        compose.onNodeWithTag("folder_keep").assertIsOff()
+        compose.waitForIdle()
+        snapshot("folders-2-confirm-${theme.lowercase()}")
         tap(compose.onNodeWithTag("folder_keep"), "keep it in sync")
         // Kept is every day, where Manual was chosen above.
         waitText(s(R.string.editor_schedule) + ": " + s(R.string.schedule_daily), substring = true)
-        compose.waitForIdle()
-        snapshot("folders-2-confirm-${theme.lowercase()}")
     }
 
     @Test fun aFolderIsCopiedWithItsFoldersAndKeptInSync() {
@@ -116,6 +119,10 @@ class FoldersFlowTest : FlowTest() {
         waitFor("the bar has gone", 30_000) { compose.onAllNodes(hasText(wait, substring = true)).fetchSemanticsNodes().size <= 1 }
         compose.waitForIdle()
         snapshot("folders-4-ask-light")
+        // Five names, then the rest when asked for.
+        assertTrue(compose.onAllNodes(hasText("Mix number 5")).fetchSemanticsNodes().size == 1 && compose.onAllNodes(hasText("Mix number 6")).fetchSemanticsNodes().isEmpty())
+        click(s(R.string.notices_more, 6))
+        waitText("Mix number 11")
         click(s(R.string.folder_wait_no))
         waitGone(s(R.string.folder_wait_yes), ms = 30_000)
         assertTrue(store.data.syncs.isEmpty() && FolderSyncs.list(env).single().known.size == 13)

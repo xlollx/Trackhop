@@ -36,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,7 +103,7 @@ internal fun FolderChips(groups: List<PlaylistFolders.Group>, selected: String?,
 
 /** A folder's heading over its playlists: its tick is all of theirs, the folders inside too. */
 @Composable
-internal fun FolderHead(g: PlaylistFolders.Group, ticked: Int, of: Int, kept: Boolean, onTick: (Boolean) -> Unit) {
+internal fun FolderHead(g: PlaylistFolders.Group, under: Boolean, ticked: Int, of: Int, kept: Boolean, onTick: (Boolean) -> Unit) {
     val all = of > 0 && ticked == of
     val what = stringResource(R.string.transfer_folder_tick, g.name)
     Row(
@@ -113,7 +114,7 @@ internal fun FolderHead(g: PlaylistFolders.Group, ticked: Int, of: Int, kept: Bo
         Icon(Icons.Filled.Folder, null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-            Text(g.name, style = MaterialTheme.typography.titleSmall)
+            Text(g.heading(under), style = MaterialTheme.typography.titleSmall)
             Text(
                 listOfNotNull(pluralStringResource(R.plurals.collection_playlists_n, g.playlists.size, g.playlists.size), stringResource(R.string.transfer_folder_kept).takeIf { kept }).joinToString(" \u00b7 "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -174,7 +175,12 @@ internal fun ColumnScope.FolderRows(e: PlaylistNotices.Entry) {
     val busy by FolderRun.run.running.collectAsState()
     val ask = e.kind == PlaylistNotices.Kind.FOLDER_ASK
     if (ask) PrefBlock(indent = false) { Text(stringResource(R.string.folder_wait_desc), style = MaterialTheme.typography.bodySmall) }
-    NoticeSongs(null, e.came, e.more('c'))
+    var open by rememberSaveable(e.id) { mutableStateOf(false) }
+    if (!ask || open || e.came.size <= FolderSyncs.NAMES) NoticeSongs(null, e.came, e.more('c'))
+    else {
+        NoticeSongs(null, e.came.take(FolderSyncs.NAMES), 0)
+        PrefBlock(indent = false) { TextButton(onClick = { open = true }, Modifier.testTag("folder_wait_more")) { Text(stringResource(R.string.notices_more, e.came.size - FolderSyncs.NAMES + e.more('c'))) } }
+    }
     if (!ask) return
     val asked by produceState(emptyList<com.xlollx.songport.sync.KeptFolder>(), e, busy) {
         value = withContext(Dispatchers.IO) {
