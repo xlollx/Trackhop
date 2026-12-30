@@ -127,6 +127,8 @@ Apri Trackhop. I passi 3 e 4 con Trackhop sono *(non provati da noi)*.
 [nostra pagina per iPhone](/it/ios).
 **Non** cancellare prima Trackhop: i dati restano solo se installi sopra *(non provato da noi)*.
 
+**Troppo spesso?** Un Mac o un PC sempre acceso può rinnovarla da solo, senza cavo: [Rinnovo da sola](#rinnovo-da-sola).
+
 ## B. Con SideStore
 
 Sono i passi della [guida di SideStore](https://docs.sidestore.io/docs/installation/prerequisites) (in inglese), com'è dal
@@ -172,6 +174,52 @@ riprendersi il posto a metà: spegni On-Demand per quel minuto *(non provato da 
   anche in altri giorni. [Sostituiscilo con iloader](https://docs.sidestore.io/docs/advanced/pairing-file).
 
 **Aggiornamenti**: quando ce n'è uno, SideStore mostra **Update** accanto a Trackhop.
+
+## Rinnovo da sola
+
+Con un account gratuito i 7 giorni di Apple non si possono allungare. Si può però far rinnovare l'app a qualcos'altro.
+**Tutto questo è *(non provato da noi)***: finché non l'hai visto riuscire due volte, guarda una volta a settimana quanti
+giorni restano.
+
+### Sull'iPhone, con SideStore (via B)
+
+Niente computer, e nessuna password conservata in posti nuovi. Serve la via B già funzionante, e iOS 17 o successivo per il
+passo 3 così com'è scritto.
+
+1. **Tieni pronto il tunnel.** Se non usi altre VPN: in WireGuard apri il tunnel **SideStore**, tocca **Edit** e sotto
+   **On-Demand Activation** accendi **Wi-Fi**. Il tunnel si accende da solo quando c'è il Wi-Fi. Raggiunge soltanto il tuo
+   stesso iPhone, quindi non cambia nient'altro. Se usi un'altra VPN (il WireGuard di casa, Tailscale), salta questo passo
+   e leggi più sotto.
+2. Apri l'app **Comandi Rapidi** di Apple, **Automazione**, **+**, **Ora del giorno**. Scegli un'ora in cui l'iPhone è a casa
+   con il Wi-Fi, per esempio le 04:00, **Ogni settimana**, in due giorni (per esempio lunedì e giovedì). Scegli **Esegui
+   immediatamente**.
+3. Aggiungi l'azione **Refresh All Apps** (è di SideStore). Tocca **Fine**.
+4. Il giorno dopo la prima esecuzione apri SideStore: accanto a Trackhop dovrebbe esserci **7 DAYS** o **6 DAYS**.
+
+**Usi un'altra VPN.** iOS ne tiene accesa una alla volta. Al passo 3 metti tre azioni in quest'ordine: **Imposta VPN** di
+Apple (Connetti, *SideStore*), poi **Refresh All Apps**, poi di nuovo **Imposta VPN** (Disconnetti, *SideStore*). Se il
+tunnel di casa è *On-Demand*, può riprendersi il posto prima che il rinnovo finisca.
+
+**Se smette di funzionare**: chiudi del tutto SideStore e riaprila (un difetto noto con WireGuard,
+[issue 1839](https://github.com/SideStore/SideStore/issues/1839)). Se funzioni anche con l'iPhone bloccato non lo sappiamo:
+dicci che cosa vedi.
+
+### Senza SideStore
+
+Allora deve farlo un computer: deve restare acceso, sulla stessa rete Wi-Fi dell'iPhone, e tiene un accesso al tuo account
+Apple. Usa per questo il **secondo account Apple**, mai quello principale.
+
+- **Un Mac o un PC Windows sempre acceso**: [AltStore Classic](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows)
+  con il suo programma AltServer rinnova in background. Chiede **iOS 17.4 o successivo** e usa 2 dei tuoi 3 posti. Aggiungi
+  Trackhop ad AltStore dalla [nostra pagina per iPhone](/it/ios).
+- **Un server di casa senza schermo** (NAS, Raspberry Pi, Docker): esistono strumenti a riga di comando che firmano e
+  installano, ma oggi non ne possiamo consigliare nessuno e non pubblichiamo una configurazione pronta: terrebbe sul server
+  un accesso al tuo account Apple, e nelle ultime settimane Apple ha cambiato l'accesso tre volte. Se ne costruisci una che
+  funziona per un mese, raccontacelo nelle discussioni.
+
+### Più di 7 giorni
+
+Solo con un tuo account Apple Developer a pagamento: le app durano un anno. Trackhop non è ancora sull'App Store.
 
 ## Con tutte e due le vie
 

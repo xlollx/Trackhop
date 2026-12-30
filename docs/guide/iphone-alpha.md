@@ -120,6 +120,8 @@ Open Trackhop. Steps 3 and 4 are *(not tried by us)* with Trackhop.
 [our iPhone page](/ios/).
 Do **not** delete Trackhop first: your data stays only if you install over it *(not tried by us)*.
 
+**Too often?** A Mac or PC that is always on can renew it by itself, without the cable: [Renew by itself](#renew-by-itself).
+
 ## B. With SideStore
 
 These are the steps of [SideStore's guide](https://docs.sidestore.io/docs/installation/prerequisites), as it is since
@@ -165,6 +167,48 @@ back in the middle: turn On-Demand off for that minute *(not tried by us)*. Do n
   [Replace it with iloader](https://docs.sidestore.io/docs/advanced/pairing-file).
 
 **Updates**: SideStore shows **Update** next to Trackhop when there is one.
+
+## Renew by itself
+
+Apple's 7 days cannot be made longer with a free account. What you can do is let something renew for you. **All of this
+is *(not tried by us)***: keep looking at the days left once a week until you have seen it work twice.
+
+### On the iPhone, with SideStore (way B)
+
+No computer, and no password stored anywhere new. You need way B working, and iOS 17 or later for step 3 as written.
+
+1. **Keep the tunnel ready.** If you use no other VPN: in WireGuard open the **SideStore** tunnel, tap **Edit**, and under
+   **On-Demand Activation** turn on **Wi-Fi**. The tunnel then comes on by itself on Wi-Fi. It only reaches your own
+   iPhone, so it changes nothing else. If you do use another VPN (your home WireGuard, Tailscale), skip this and see below.
+2. Open Apple's **Shortcuts** app, **Automation**, **+**, **Time of Day**. Choose a time when the iPhone is at home on Wi-Fi,
+   for example 04:00, **Weekly**, on two days (say Monday and Thursday). Choose **Run Immediately**.
+3. Add the action **Refresh All Apps** (it is SideStore's). Tap **Done**.
+4. The day after the first run, open SideStore: next to Trackhop it should say **7 DAYS** or **6 DAYS**.
+
+**You use another VPN.** iOS runs one at a time. In step 3 put three actions in this order: Apple's own **Set VPN** (Connect,
+*SideStore*), then **Refresh All Apps**, then **Set VPN** again (Disconnect, *SideStore*). If your home tunnel is
+*On-Demand*, it may take the place back before the renewal ends.
+
+**If it stops working**: close SideStore completely and open it again (a known fault with WireGuard,
+[issue 1839](https://github.com/SideStore/SideStore/issues/1839)). Whether it runs with the iPhone locked is not known to us:
+tell us what you see.
+
+### Without SideStore
+
+Then a computer has to do it: it must stay on, on the same Wi-Fi as the iPhone, and it keeps a sign-in to your Apple
+Account. Use the **second Apple Account** for this, never your main one.
+
+- **A Mac or a Windows PC that is always on**: [AltStore Classic](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows)
+  with its program AltServer renews in the background. It needs **iOS 17.4 or later** and uses 2 of your 3 places. Add
+  Trackhop to AltStore from [our iPhone page](/ios/).
+- **A home server without a screen** (NAS, Raspberry Pi, Docker): there are command-line tools that sign and install, but
+  none we can recommend today, and we publish no ready-made setup: it would keep a sign-in to your Apple Account on the
+  server, and Apple changed its sign-in three times in the last weeks. If you build one that works for a month, tell us in
+  the discussions.
+
+### Longer than 7 days
+
+Only with a paid Apple Developer account of your own: apps then last a year. Trackhop is not on the App Store yet.
 
 ## With both ways
 
