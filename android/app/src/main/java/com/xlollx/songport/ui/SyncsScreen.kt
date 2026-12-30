@@ -1735,14 +1735,12 @@ private fun JobCard(
             // its "not found" state instead.
             val mine = report?.takeIf { it.jobId == job.id }
             val toFix = mine?.let { it.unmatchedTracks.size + it.reviewTracks.size } ?: 0
+            val wideButton = Modifier.fillMaxWidth().let { m -> controls?.let { m.clip(ButtonDefaults.shape).background(it) } ?: m }
+            val wideColors = if (controls != null) ButtonDefaults.filledTonalButtonColors(containerColor = Color.Transparent, contentColor = ink ?: Color.Unspecified)
+                else ButtonDefaults.filledTonalButtonColors()
             if (toFix > 0 && report != null && !small && job.enabled) {
                 Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
-                    onClick = { onReview(report.id) },
-                    modifier = Modifier.fillMaxWidth().let { m -> controls?.let { m.clip(ButtonDefaults.shape).background(it) } ?: m },
-                    colors = if (controls != null) ButtonDefaults.filledTonalButtonColors(containerColor = Color.Transparent, contentColor = ink ?: Color.Unspecified)
-                    else ButtonDefaults.filledTonalButtonColors(),
-                ) {
+                FilledTonalButton(onClick = { onReview(report.id) }, modifier = wideButton, colors = wideColors) {
                     Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(reviewLabel(mine?.notFoundTracks?.size ?: 0, mine?.reviewTracks?.size ?: 0, mine?.refusedTracks?.size ?: 0))
@@ -1751,7 +1749,7 @@ private fun JobCard(
             // Turned off, it asks for nothing: in that place is the way to turn it on (its figures still open what they count).
             if (!job.enabled && run == null && handed == null && group == null && !small) {
                 Spacer(Modifier.height(8.dp))
-                FilledTonalButton(onClick = { onToggleEnabled(job) }, modifier = Modifier.fillMaxWidth()) {
+                FilledTonalButton(onClick = { onToggleEnabled(job) }, modifier = wideButton, colors = wideColors) {
                     Icon(Icons.Outlined.PlayCircle, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.bell_turn_on))
