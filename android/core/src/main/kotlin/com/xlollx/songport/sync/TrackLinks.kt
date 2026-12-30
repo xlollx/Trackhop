@@ -129,8 +129,8 @@ object TrackLinks {
     fun url(serviceId: String, trackId: String): String? = when (serviceId) {
         // One of the user's own files has no page.
         "spotify", "spotify_bridge" -> if (OwnFiles.isOwn(trackId)) null else "https://open.spotify.com/track/$trackId"
-        // Apple opens a song page from the id alone, whatever the storefront.
-        "apple", "apple_bridge" -> "https://music.apple.com/song/$trackId"
+        // Apple opens a song page from the id alone, whatever the storefront; a file of the user's own library ("i.…") has none.
+        "apple", "apple_bridge" -> if (trackId.startsWith("i.")) null else "https://music.apple.com/song/$trackId"
         "youtube" -> "https://www.youtube.com/watch?v=$trackId"
         "ytm" -> "https://music.youtube.com/watch?v=$trackId"
         "amazon" -> "https://music.amazon.com/tracks/$trackId"

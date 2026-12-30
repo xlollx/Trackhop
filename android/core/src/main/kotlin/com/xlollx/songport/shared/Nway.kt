@@ -113,6 +113,17 @@ object Nway {
         members.firstOrNull { it.down.id == group.jobId && it.main } ?: members.firstOrNull { it.main }
 
     /**
+     * The service [job]'s songs come from, as the person knows it: for a sync of a multi sync, whose
+     * source is the group's hub, the service of the group's source; for any other sync its own
+     * source. Null where it is not known (a hub with no group, or no source left).
+     */
+    fun sourceOf(d: StoreData, job: SyncJob): String? {
+        if (job.source.provider != SharedProvider.ID) return job.source.provider
+        val g = d.groups.firstOrNull { it.id == job.source.playlistId && isGroup(it) } ?: return null
+        return source(g, members(d.jobs, g.id))?.playlist?.provider
+    }
+
+    /**
      * [job] would bring the list back to the playlist the others only copy from ([SharedGroup.copyOnly]):
      * it stands for the group in the lists, and writes nothing there.
      */

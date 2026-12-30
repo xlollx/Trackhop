@@ -5,6 +5,7 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.SavedMatches
+import com.xlollx.songport.sync.SongPages
 import com.xlollx.songport.sync.SavedMatchesCsv
 
 /**
@@ -76,7 +77,14 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
     val namer = savedServiceNamer()
     fun service(family: String, key: String? = null) = namer(family, key)
     if (r.query["export"] == "csv") return streamSavedMatchesCsv(r.ex, kind, to, query)
-    fun song(t: Track?, id: String) = t?.let { "${h(it.title)}${if (it.artists.isNotEmpty()) " · " + h(it.artistLine) else ""}" } ?: """<span class="muted">${h(id)}</span>"""
+    val providers = HashMap<String, com.xlollx.songport.providers.MusicProvider?>()
+    // The name opens the song on its service (#266). An album's or an artist's id is no song's: the target's part after "#" says which.
+    fun song(t: Track?, id: String, family: String, kind: String): String {
+        val fam = family.substringBefore('#')
+        val on = providers.getOrPut(fam) { Providers.connectors().firstOrNull { FileStore.family(it.id) == fam && it.isConnected(env) } ?: Providers.all().firstOrNull { FileStore.family(it.id) == fam } }
+        val name = t?.let { "${h(it.title)}${if (it.artists.isNotEmpty()) " · " + h(it.artistLine) else ""}" } ?: """<span class="muted">${h(id)}</span>"""
+        return openName(SongPages.of(env, on, (t ?: Track(id = id, title = "")).copy(id = id, kind = kind)), name)
+    }
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p class="muted">${th("web_everything_trackhop_remembers_2", """<a href="/tofix">""")}</p>""")
     val kinds = listOf(null to tx("accounts_filter_all"), SavedMatches.Kind.CHOSEN to tx("saved_matches_chosen"), SavedMatches.Kind.NOT_FOUND to tx("web_stats_chart_not_found"), SavedMatches.Kind.IGNORED to tx("saved_matches_ignored"))
@@ -113,11 +121,11 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
             val target = when (e.kind) {
                 SavedMatches.Kind.NOT_FOUND -> th("saved_matches_none_found")
                 SavedMatches.Kind.IGNORED -> th("saved_matches_ignored_line")
-                else -> song(names[SavedMatches.nameKey(e.target, e.chosenId!!)], e.chosenId!!)
+                else -> song(names[SavedMatches.nameKey(e.target, e.chosenId!!)], e.chosenId!!, e.target, e.target.substringAfter('#', ""))
             }
             val tag = when (e.kind) { SavedMatches.Kind.CHOSEN -> tx("saved_matches_chosen"); SavedMatches.Kind.AUTO -> tx("files_names_auto"); SavedMatches.Kind.NOT_FOUND -> tx("web_stats_chart_not_found"); SavedMatches.Kind.IGNORED -> tx("saved_matches_ignored") }
             body.append("""<li><input type="checkbox" name="key" value="${h(e.key)}" form="forget-matches" aria-label="${th("web_tick")}"${if (all) " checked" else ""} style="margin-right:8px">""")
-            body.append("${h(service(e.source, e.sourceId))}: ${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId)} → ${h(service(e.target))}: $target <span class=\"badge\">${h(tag)}</span> ")
+            body.append("${h(service(e.source, e.sourceId))}: ${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId, e.source, e.target.substringAfter('#', ""))} → ${h(service(e.target))}: $target <span class=\"badge\">${h(tag)}</span> ")
             body.append(Html.postButton("/tools/matches", tx("saved_matches_forget_short"), "secondary", fields = mapOf("key" to e.key)))
             body.append("</li>")
         }

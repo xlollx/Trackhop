@@ -234,8 +234,9 @@ private fun Web.toFixNotes(i: ToFix.Item): List<MatchExplain.Note> {
 }
 
 private fun Web.toFixRow(i: ToFix.Item, by: String, state: Map<String, String>, ticked: Boolean): String {
+    val job = env.store.job(i.places.first().jobId)
     val what = when {
-        i.suggestion != null -> """${th("web_suggested", "${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}")}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%${toFixReasons(i).let { if (it.isEmpty()) "" else "<br>${h(it)}" }}"""
+        i.suggestion != null -> """${th("web_suggested", "${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}")}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%${job?.let { openLink(targetPage(it, i.suggestion!!)) }.orEmpty()}${toFixReasons(i).let { if (it.isEmpty()) "" else "<br>${h(it)}" }}"""
         i.rejected != null -> th("web_tofix_rejected", h(familyName(i.targetService)), h(i.rejected.orEmpty()))
         i.unavailable -> th("review_unavailable", h(familyName(i.targetService)))
         i.absent -> th("to_fix_returned_nothing", h(familyName(i.targetService)))
@@ -246,7 +247,7 @@ private fun Web.toFixRow(i: ToFix.Item, by: String, state: Map<String, String>, 
     val use = if (i.suggestion != null) Html.postButton("/tofix", tx("web_use"), "", key + ("action" to "use")) + " " else ""
     val two = if (i.kind != ToFix.Kind.UNCERTAIN || !MatchExplain.maybeTwo(toFixNotes(i))) "" else Html.postButton("/tofix", tx("review_two_songs"), "secondary", key + ("action" to "two"),
         confirm = twoSongsWarning(i.places.mapNotNull { env.store.job(it.jobId) }, i.track, i.suggestion!!)) + " "
-    return """<div class="card"><div class="row"><label class="check" style="margin:0;align-items:flex-start"><input type="checkbox" name="key" value="${h(i.key)}" form="$FORM"${if (ticked) " checked" else ""} aria-label="${th("web_select", h(i.track.title))}"> <span><b>${h(i.track.artistLine)} – ${h(i.track.title)}</b><br><span class="muted">$what</span><br><span class="muted">${if (i.places.size > 1) "${th("web_in_syncs", i.places.size)} " else ""}${h(syncs)}</span></span></label>
+    return """<div class="card"><div class="row"><label class="check" style="margin:0;align-items:flex-start"><input type="checkbox" name="key" value="${h(i.key)}" form="$FORM"${if (ticked) " checked" else ""} aria-label="${th("web_select", h(i.track.title))}"> <span><b>${h(i.track.artistLine)} – ${h(i.track.title)}</b>${job?.let { openLink(sourcePage(it, i.track)) }.orEmpty()}<br><span class="muted">$what</span><br><span class="muted">${if (i.places.size > 1) "${th("web_in_syncs", i.places.size)} " else ""}${h(syncs)}</span></span></label>
 <div class="actions">$use$two${Html.postButton("/tofix", tx("to_fix_later"), "secondary", key + ("action" to "later"))} ${Html.postButton("/tofix", tx("unmatched_ignore"), "danger", key + ("action" to "ignore"))}</div></div>
 <details><summary>${th("web_choose_another_song")}</summary><form method="post" action="/tofix" class="finder">$by<input type="hidden" name="action" value="pick"><input type="hidden" name="key" value="${h(i.key)}"><input type="search" name="choice" placeholder="${th("web_a_link_from_any_service_or")}" aria-label="${th("web_the_song_to_use")}" required> <button class="secondary">${th("review_use_this")}</button></form></details></div>"""
 }
