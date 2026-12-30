@@ -1055,7 +1055,7 @@ internal class CliParity(private val c: CliCommands) {
         val s = c.service(p[0]).s("id")
         val pl = c.playlist(s, p.drop(1).joinToString(" ")).s("id")
         val at = "services/${enc(s)}/playlists/${enc(pl)}"
-        if (o.has("unfollow")) return api.call("DELETE", "$at/follow", null).let { if (c.asJson) print(it) else out.println("Stopped: who follows it gets nothing new."); 0 }
+        if (o.has("unfollow")) return api.send("DELETE", "$at/follow").let { if (c.asJson) print(it) else out.println("Stopped: who follows it gets nothing new."); 0 }
         val follow = o.has("follow")
         if (follow) api.post("$at/follow", buildJsonObject {})
         val r = api.get("$at/link" + listOfNotNull(o.value("with")?.let { "with=${enc(it)}" }, "follow=1".takeIf { follow }).joinToString("&").let { if (it.isEmpty()) "" else "?$it" }).jsonObject
