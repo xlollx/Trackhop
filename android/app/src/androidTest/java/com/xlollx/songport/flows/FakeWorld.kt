@@ -89,11 +89,14 @@ object FakeWorld {
     /** Songs a service has beside the ones all of them share, by provider id: found by title and, on the personal server, by artist. */
     val extra = ConcurrentHashMap<String, List<Track>>()
 
+    /** What Jellyfin lists as its own songs (Tools > MusicBrainz tags, Synced lyrics); null: it gives none, and finds songs by title only. */
+    @Volatile var library: List<com.xlollx.songport.providers.LyricsSong>? = null
+
     /** What a personal server counted ([FakeProvider.topPlays]). */
     @Volatile var plays: List<com.xlollx.songport.sync.Listening.Play> = emptyList()
 
     fun reset() {
-        plays = emptyList(); extra.clear()
+        plays = emptyList(); extra.clear(); library = null
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
         hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false
         playlists["spotify"] = mutableListOf(
@@ -198,6 +201,10 @@ class FakeProvider(
     override fun libraryIsV2(playlistId: String, asTarget: Boolean): Boolean = playlistId == MusicProvider.PODCASTS_ID
     override val canSetCover: Boolean get() = covers
     override suspend fun setPlaylistCover(ctx: Env, playlistId: String, jpeg: ByteArray) { FakeWorld.coversSet += id to playlistId }
+    private val library get() = FakeWorld.library.takeIf { serviceId == "jellyfin" }
+    override val matchesByMbid: Boolean get() = library != null
+    override suspend fun librarySongs(ctx: Env, onProgress: (Int) -> Unit): List<Track> = library.orEmpty().map { it.track }
+    override suspend fun lyricsSongs(ctx: Env, onProgress: (Int) -> Unit) = library.orEmpty()
     /** Jellyfin takes lyrics through its API (Tools › Synced lyrics, from 1.18). */
     override val lyricsSupport: com.xlollx.songport.providers.LyricsSupport
         get() = if (serviceId == "jellyfin") com.xlollx.songport.providers.LyricsSupport.SERVER_API else com.xlollx.songport.providers.LyricsSupport.NONE
