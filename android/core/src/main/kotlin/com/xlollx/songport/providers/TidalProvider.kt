@@ -162,6 +162,9 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
 
     override val detectsUnplayable: Boolean get() = true
 
+    /** What TIDAL says of [res]'s availability, as it says it: optional in its API, and announced to give way to its usage rules. */
+    private fun availability(res: JsonElement?): String = res["attributes"]["availability"].let { if (it.isNullish) "not said" else it.arr.mapNotNull { v -> v.str }.toString() }
+
     private suspend fun artistNames(ctx: Env, ids: Collection<String>): Map<String, String> {
         val out = HashMap<String, String>()
         // Names read before in this process are not asked for again: a second read of a big playlist is quicker.
@@ -308,30 +311,34 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
             included += page
             url = nextUrl(j)
             asking?.let { included += it.await() }
-            asking = if (bare.isEmpty()) null else async { again(ctx, bare) }
+            asking = if (bare.isEmpty()) null else async { again(ctx, bare, page) }
         }
         asking?.let { included += it.await() }
         val names = artistNames(ctx, included.values.flatMap { r -> r["relationships"]["artists"]["data"].arr.mapNotNull { it["id"].str } })
         // Listed with an id and nothing else, not even asked for again: no title to go by. Said, as the list is shorter for it.
         val bareOnes = order.count { it.first !in included }
         if (bareOnes > 0) ctx.log("tidal", "$bareOnes of the playlist's ${order.size} tracks came without their details: left out")
-        order.mapNotNull { (tid, itemId) -> included[tid]?.let { trackFrom(it, names, itemId) } }
+        val tracks = order.mapNotNull { (tid, itemId) -> included[tid]?.let { trackFrom(it, names, itemId) } }
+        val off = tracks.filter { it.available == false }.map { it.id }.distinct()
+        if (off.isNotEmpty()) ctx.log("tidal", "${off.size} of the playlist's ${order.size} tracks are listed without STREAM: " + off.take(10).joinToString(", ") { "$it ${availability(included[it])}" } + if (off.size > 10) ", …" else "")
+        tracks
     }
 
     /**
      * The tracks of [included] that came without their artists' ids (only a link to them), but those
-     * asked for again before in this process: those are put back in [included] as they came then.
+     * asked for again before in this process: those are put back in [included] as they came then, as long as
+     * TIDAL says the same of their availability as it did ([trackSaid]): a server runs for months.
      */
     private fun bareOf(included: MutableMap<String, JsonElement>): List<String> =
         included.filterValues { r -> r["relationships"]["artists"]["data"].arr.isEmpty() }.keys
-            .filter { id -> trackCache[id]?.let { included[id] = it; false } ?: true }
+            .filter { id -> trackCache[id]?.takeIf { trackSaid[id] == availability(included[id]) }?.let { included[id] = it; false } ?: true }
 
     /**
      * [ids] asked for again with their artists, twenty at a time (the most `filter[id]` takes): the
      * tracks that came with artists, by id. The artists' names come in the same answers and are kept,
-     * so they are not asked for apart.
+     * so they are not asked for apart. [bare]: the tracks as they came first.
      */
-    private suspend fun again(ctx: Env, ids: List<String>): Map<String, JsonElement> {
+    private suspend fun again(ctx: Env, ids: List<String>, bare: Map<String, JsonElement>): Map<String, JsonElement> {
         val out = HashMap<String, JsonElement>()
         ids.chunked(20).forEach { chunk ->
             // Only TIDAL saying these ids are unknown (400, 404) leaves them as they came. Anything else (a lost
@@ -346,7 +353,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
                 val id = t["id"].str ?: continue
                 if (t["relationships"]["artists"]["data"].arr.isEmpty()) continue
                 out[id] = t
-                if (trackCache.size < CACHE_MAX) trackCache[id] = t
+                if (trackCache.size < CACHE_MAX || trackCache.containsKey(id)) { trackCache[id] = t; trackSaid[id] = availability(bare[id]) }
             }
             for (a in j["included"].arr) {
                 if (a["type"].str != "artists") continue
@@ -363,7 +370,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
      * at a time, and replaced in [included], so every track has its names.
      */
     private suspend fun withArtists(ctx: Env, included: MutableMap<String, JsonElement>): Map<String, String> {
-        included += again(ctx, bareOf(included))
+        included += again(ctx, bareOf(included), included)
         return artistNames(ctx, included.values.flatMap { r -> r["relationships"]["artists"]["data"].arr.mapNotNull { it["id"].str } })
     }
 
@@ -423,7 +430,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
      */
     override suspend fun offer(ctx: Env, trackId: String): Offer? {
         val t = try {
-            track(ctx, trackId)
+            track(ctx, trackId) { if ("STREAM" !in it) ctx.log("tidal", "track $trackId read by its id: availability $it") }
         } catch (e: ProviderException) {
             if (e.code == 404 || e.code == 410 || e.code == 451) return Offer.UNAVAILABLE
             throw e
@@ -487,9 +494,14 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     /** A like keeps the date it had on the source ([like]), so its date says nothing. */
     override fun entryProof(playlistId: String) = if (MusicProvider.isLibrary(playlistId)) MusicProvider.EntryProof.NONE else MusicProvider.EntryProof.ENTRY_ID
 
-    override suspend fun track(ctx: Env, trackId: String): Track? {
+    override suspend fun track(ctx: Env, trackId: String): Track? = track(ctx, trackId) {}
+
+    /** [said]: what TIDAL says of its availability. */
+    private suspend fun track(ctx: Env, trackId: String, said: (String) -> Unit): Track? {
         val j = api(ctx, "GET", "$API/tracks/$trackId?countryCode=${cc(ctx)}&include=artists")
-        return resolve(ctx, listOfNotNull(j["data"].takeIf { it["id"].str != null })).firstOrNull()
+        val t = j["data"].takeIf { it["id"].str != null } ?: return null
+        said(availability(t))
+        return resolve(ctx, listOf(t)).firstOrNull()?.copy(available = trackFrom(t, emptyMap())?.available)
     }
 
     override fun webSearchUrl(ctx: Env, query: String): String = "https://listen.tidal.com/search?q=" + Http.enc(query)
@@ -555,10 +567,14 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         if (playlistId == MusicProvider.ALBUMS_ID) return editCollection(ctx, "albums", "POST", tracks.map { it.id })
         if (playlistId == MusicProvider.ARTISTS_ID) return editCollection(ctx, "artists", "POST", tracks.map { it.id })
         if (playlistId == MusicProvider.LIKED_ID) { like(ctx, tracks); return }
+        // A track TIDAL does not have for the account is passed over with a yes to the request (`meta.skipped`, NOT_FOUND).
+        val skipped = LinkedHashMap<String, String>()
         tracks.chunked(20).forEach { chunk ->
-            api(ctx, "POST", "$API/playlists/$playlistId/relationships/items?countryCode=${cc(ctx)}",
+            val j = api(ctx, "POST", "$API/playlists/$playlistId/relationships/items?countryCode=${cc(ctx)}",
                 jsonObj("data" to jsonArr(chunk.map { mapOf("type" to "tracks", "id" to it.id) })))
+            j["meta"]["skipped"].arr.filter { it["reason"].str == "NOT_FOUND" }.forEach { skipped[it["id"].str ?: return@forEach] = "$displayName: not available" }
         }
+        if (skipped.isNotEmpty()) throw com.xlollx.songport.model.TracksRefused(skipped)
     }
 
     /** The liked tracks TIDAL skipped as liked already (`meta.skipped`, ALREADY_PRESENT): present, not added. */
@@ -754,7 +770,9 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         internal val artistNameCache = java.util.concurrent.ConcurrentHashMap<String, String>()
         internal val trackCache = java.util.concurrent.ConcurrentHashMap<String, JsonElement>()
         private const val CACHE_MAX = 50_000
-        internal fun clearCaches() { artistNameCache.clear(); trackCache.clear() }
+        /** What the availability of each track of [trackCache] was where it came without its artists. */
+        private val trackSaid = java.util.concurrent.ConcurrentHashMap<String, String>()
+        internal fun clearCaches() { artistNameCache.clear(); trackCache.clear(); trackSaid.clear() }
         /** TIDAL's own API, where its apps read the listening activity (not part of the Open API). */
         private const val ACTIVITY = "https://api.tidal.com/v2"
         private const val LOG = "poster"

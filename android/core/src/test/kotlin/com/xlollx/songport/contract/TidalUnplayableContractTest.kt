@@ -29,6 +29,16 @@ class TidalUnplayableContractTest : ContractTest() {
     private var refuseMoves = false
     private var made = 0
 
+    /** What TIDAL says of a track's availability in a list and by its id, null when nothing. */
+    private val said = HashMap<String, String>()
+    private val byId = HashMap<String, String>()
+    private val asked = Collections.synchronizedList(ArrayList<String>())
+    /** The tracks a playlist lists with only a link to their artists. */
+    private var bare = false
+    private var skips = emptySet<String>()
+    private fun track(id: String, available: String?, artists: Boolean) =
+        """{"id":"$id","type":"tracks","attributes":{"title":"Song $id","isrc":"QZABC2600901","duration":"PT3M"${available?.let { ""","availability":$it""" }.orEmpty()}},"relationships":{"artists":{${if (artists) """"data":[{"id":"7","type":"artists"}]""" else """"links":{"self":"x"}"""}}}}"""
+
     private fun has(vararg ids: String) { items.clear(); ids.forEach { items += it to "first-${items.size}" } }
     private fun ids() = items.map { it.first }
 
@@ -40,13 +50,23 @@ class TidalUnplayableContractTest : ContractTest() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 fun answer(body: String, code: Int = 200) = MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body)
                 val url = request.requestUrl!!
+                if (url.encodedPath == "/v2/tracks") {
+                    // Found by its code or read by ids: 11 to 19 are one recording, and what plays of it only the lookup by id says.
+                    val ids = url.queryParameter("filter[isrc]")?.let { listOf("901", "12", "13") } ?: url.queryParameter("filter[id]")!!.split(",")
+                    asked += (if (url.queryParameter("filter[isrc]") != null) "isrc" else "ids")
+                    return answer("""{"data":[${ids.joinToString(",") { track(it, said[it], artists = url.queryParameter("include") != null) }}]}""")
+                }
+                if (url.encodedPath.startsWith("/v2/tracks/")) return url.encodedPath.substringAfterLast('/').let { asked += "id $it"; answer("""{"data":${track(it, byId[it], artists = true)}}""") }
                 if (url.encodedPath == "/v2/artists") return answer("""{"data":[{"id":"7","type":"artists","attributes":{"name":"Band"}}]}""")
                 if (url.encodedPath != "/v2/playlists/P/relationships/items") return answer("{}", 404)
                 calls += request.method!!
                 val body = request.body.clone().readUtf8().takeIf { it.isNotBlank() }?.let { parseJson(it) }
                 val named = body["data"].arr
                 when (request.method) {
-                    "POST" -> named.forEach { items += it["id"].str!! to "made-${made++}" }
+                    "POST" -> {
+                        named.filter { it["id"].str !in skips }.forEach { items += it["id"].str!! to "made-${made++}" }
+                        return answer("""{"data":[],"meta":{"skipped":[${named.filter { it["id"].str in skips }.joinToString(",") { """{"id":"${it["id"].str}","type":"tracks","reason":"NOT_FOUND"}""" }}]}}""")
+                    }
                     "DELETE" -> named.forEach { d -> items.removeAll { it.first == d["id"].str && it.second == d["meta"]["itemId"].str } }
                     "PATCH" -> {
                         if (refuseMoves) return answer("""{"errors":[{"status":"403","detail":"not yours"}]}""", 403)
@@ -58,7 +78,7 @@ class TidalUnplayableContractTest : ContractTest() {
                     else -> return answer(
                         """{"data":[${items.joinToString(",") { (t, i) -> """{"id":"$t","type":"tracks","meta":{"itemId":"$i"}}""" }}],"included":[${
                             items.map { it.first }.distinct().joinToString(",") { t ->
-                                """{"id":"$t","type":"tracks","attributes":{"title":"Song $t","duration":"PT3M","availability":${if (t.toInt() >= 900) "[]" else "[\"STREAM\"]"}},
+                                if (bare) track(t, said[t], artists = false) else """{"id":"$t","type":"tracks","attributes":{"title":"Song $t","duration":"PT3M","availability":${if (t.toInt() >= 900) "[]" else "[\"STREAM\"]"}},
                                    "relationships":{"artists":{"data":[{"id":"7","type":"artists"}]}}}"""
                             }
                         }],"links":{"self":"x"}}""",
@@ -103,5 +123,37 @@ class TidalUnplayableContractTest : ContractTest() {
         refuseMoves = true
         LibraryTools.applyUnplayable(env, td, playlist, listOf(dead("901") to song("11")), emptyList())
         assertEquals(listOf("1", "2", "11"), ids())
+    }
+
+    /** Of the versions under the same code, the one TIDAL says it streams when asked by its id. */
+    @Test fun aVersionIsChosenOnlyWhenTidalStreamsIt() = runBlocking {
+        has("901")
+        said["901"] = "[]"; byId["12"] = "[\"DJ\"]"; byId["13"] = "[\"STREAM\"]"
+        val entry = dead("901").let { it.copy(track = it.track.copy(isrc = "QZABC2600901")) }
+        assertEquals("13" to true, LibraryTools.proposeReplacement(env, td, entry)!!.let { it.track.id to it.sure })
+        byId.remove("13")
+        assertEquals("nothing said is no yes", "13" to false, LibraryTools.proposeReplacement(env, td, entry)!!.let { it.track.id to it.sure })
+        byId["13"] = "[]"
+        assertEquals(null, LibraryTools.proposeReplacement(env, td, entry))
+    }
+
+    /** TIDAL answers yes and passes over a track it does not have: the old entry stays. */
+    @Test fun aVersionTidalPassesOverTakesNoSongAway() = runBlocking {
+        has("1", "901")
+        skips = setOf("11")
+        assertEquals(true, runCatching { LibraryTools.applyUnplayable(env, td, playlist, listOf(dead("901") to song("11")), emptyList()) }.isFailure)
+        assertEquals(listOf("1", "901"), ids())
+    }
+
+    /** What is kept of a track to read a list quicker does not hide that it no longer plays. */
+    @Test fun aTrackThatStopsPlayingIsSeenInTheSameProcess() = runBlocking {
+        has("1", "2"); bare = true
+        said["1"] = "[\"STREAM\"]"; said["2"] = "[\"STREAM\"]"
+        assertEquals(emptyList<String>(), td.unplayable(env, "P").map { it.track.id })
+        val before = asked.size
+        assertEquals(emptyList<String>(), td.unplayable(env, "P").map { it.track.id })
+        assertEquals("nothing asked again", before, asked.size)
+        said["2"] = "[]"
+        assertEquals(listOf("2"), td.unplayable(env, "P").map { it.track.id })
     }
 }
