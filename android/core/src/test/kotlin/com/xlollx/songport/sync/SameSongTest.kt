@@ -120,12 +120,13 @@ class SameSongTest {
         }
     }
 
-    /** Two editions in the source: today two songs on the target, and still two, whatever is preferred. */
-    @Test fun twoEditionsInTheSourceStayTwoSongs() {
-        for (wish in MatchPolicy.EDITIONS) {
+    /** Two entries of one song in the source, which today share one track of the target: they still share one, of the edition preferred. */
+    @Test fun twoEntriesThatShareATrackStillShareOne() {
+        for ((wish, id) in listOf(MatchPolicy.ANY to "d", MatchPolicy.ORIGINAL to "o", MatchPolicy.DELUXE to "d")) {
             setUp(); dst.catalogue += listOf(deluxe, plain)
-            assertEquals(wish, setOf("o", "d"), run(wish, null, true, t("s1", "Glass Rivers (Deluxe Edition)"), t("s2", "Glass Rivers", "Paper Harbour")).toSet())
-            assertEquals("$wish, again", 2, run(wish, null, true, t("s1", "Glass Rivers (Deluxe Edition)"), t("s2", "Glass Rivers", "Paper Harbour")).size)
+            val two = arrayOf(t("s1", "Glass Rivers (Deluxe Edition)"), t("s2", "Glass Rivers", "Paper Harbour"))
+            assertEquals(wish, listOf(id), run(wish, null, true, *two))
+            assertEquals("$wish, again", listOf(id), run(wish, null, true, *two))
         }
     }
 
