@@ -773,7 +773,7 @@
     <string name="web_these_entries_are_done_already_or">%1$s: queste voci sono già fatte, o si stanno facendo ora. Scansiona di nuovo per vedere cosa resta.</string>
     <string name="web_nothing_chosen_in_every_entry_stays">Niente scelto in %1$s: ogni voce resta com\'è.</string>
     <string name="web_replaced_removed">%1$s: %2$s sostituiti, %3$s tolti. %4$s</string>
-    <string name="web_the_new_version_is_in_and">La versione nuova c\'è e la vecchia voce è ancora lì: scegli \"Toglilo\" per %1$s.</string>
+    <string name="web_the_new_version_is_in_and">La versione nuova c\'è e la vecchia voce è ancora lì: scegli \"Toglila dalla playlist\" per %1$s.</string>
     <string name="web_nothing_to_undo">Niente da annullare.</string>
     <string name="web_entries_back">%1$s: %2$s voci rimesse.</string>
     <string name="web_looks_through_your_playlists_and">Cerca nelle tue playlist e nei brani che ti piacciono su %1$s quelli che non può più riprodurre. Niente cambia finché non scegli.</string>
@@ -786,8 +786,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s: %2$s playlist lette, %3$s voci non riproducibili.</string>
     <string name="web_everything_plays">Si riproduce tutto.</string>
     <string name="web_replace_with">Sostituisci con %1$s — %2$s</string>
-    <string name="web_remove_it">Toglilo</string>
-    <string name="web_leave_it">Lascialo</string>
     <string name="web_apply_to">Applica a %1$s</string>
     <string name="web_check">Controlla %1$s</string>
     <string name="web_tags_are_written_by_a_tagger">I tag li scrive un programma come MusicBrainz Picard: %1$sguida rapida di Picard&lt;/a>. Poi fai riscansionare la libreria al tuo server.</string>

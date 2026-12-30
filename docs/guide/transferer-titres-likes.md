@@ -14,7 +14,7 @@ Les titres likés sont souvent la plus grosse « playlist » qu’on ait, et la 
 1. Connecte les deux services (*Comptes → Ajouter un connecteur*).
 2. *Syncs → Nouvelle sync* : comme source, choisis **Titres likés** (ou *Albums enregistrés*, *Artistes suivis*) ; comme cible, les **Titres likés** de l’autre service, ou une nouvelle playlist si tu préfères.
 3. Regarde l’**aperçu**, lance la sync, puis ouvre la **vérification** (touche l’état sur la carte de la sync,
-   par exemple *Introuvables : 3*, ou le lien *Review* sur Desktop et Docker).
+   par exemple *Introuvables : 3*, ou le lien *Vérifier* sur Desktop et Docker).
 
 ## Bon à savoir
 

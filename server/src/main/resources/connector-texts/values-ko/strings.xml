@@ -773,7 +773,7 @@
     <string name="web_these_entries_are_done_already_or">%1$s: 이미 처리했거나 처리 중인 항목입니다. 남은 것을 보려면 다시 스캔하세요.</string>
     <string name="web_nothing_chosen_in_every_entry_stays">%1$s에서 고른 것이 없습니다. 모두 그대로입니다.</string>
     <string name="web_replaced_removed">%1$s: %2$s곡 교체, %3$s곡 삭제. %4$s</string>
-    <string name="web_the_new_version_is_in_and">새 버전이 들어갔고 옛 항목도 남아 있습니다. %1$s에 \'지우기\'를 고르세요.</string>
+    <string name="web_the_new_version_is_in_and">새 버전이 들어갔고 옛 항목도 남아 있습니다. %1$s에 \'삭제\'를 고르세요.</string>
     <string name="web_nothing_to_undo">되돌릴 것이 없습니다.</string>
     <string name="web_entries_back">%1$s: 항목 %2$s개를 되돌렸습니다.</string>
     <string name="web_looks_through_your_playlists_and">%1$s의 플레이리스트와 좋아요한 곡에서 더 이상 재생되지 않는 곡을 찾습니다. 고르기 전에는 아무것도 바뀌지 않습니다.</string>
@@ -786,8 +786,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s: 플레이리스트 %2$s개 읽음, 재생 불가 %3$s개.</string>
     <string name="web_everything_plays">모두 재생됩니다.</string>
     <string name="web_replace_with">%1$s — %2$s(으)로 교체</string>
-    <string name="web_remove_it">지우기</string>
-    <string name="web_leave_it">그대로</string>
     <string name="web_apply_to">%1$s에 적용</string>
     <string name="web_check">%1$s 확인</string>
     <string name="web_tags_are_written_by_a_tagger">태그는 MusicBrainz Picard 같은 도구가 씁니다: %1$sPicard 빠른 시작&lt;/a>. 그다음 서버에서 라이브러리를 다시 스캔하세요.</string>

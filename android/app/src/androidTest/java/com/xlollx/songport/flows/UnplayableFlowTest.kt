@@ -182,15 +182,15 @@ class UnplayableFlowTest : FlowTest() {
         waitText(s(R.string.unplayable_done, 2, 0), ms = 20_000)
     }
 
-    /** "It's fine like this": gone from the list, counted, and asked about again only on request. */
+    /** "Keep it, don't ask again": gone from the list, counted, and asked about again only on request. */
     @Test
     fun whatIsFineLikeThisIsLeftOutUntilAskedAgain() {
         lookAt()
         waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
         click(deadTitles[0], substring = true)
-        waitText(s(R.string.notices_fine))
+        waitText(s(R.string.unplayable_keep))
         snapshot("unplayable-3-choices")
-        click(s(R.string.notices_fine))
+        click(s(R.string.unplayable_keep))
         waitText(s(R.string.unplayable_fine, 1))
         waitText(s(R.string.unplayable_apply, 1))
         click(s(R.string.unplayable_scan))

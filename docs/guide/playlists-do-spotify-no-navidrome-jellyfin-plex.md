@@ -42,20 +42,20 @@ O login sem chave passa pelo player web do Spotify, não pela interface oficial:
 
 ## Passo a passo
 
-1. **Conecte o Spotify**: *Contas → Adicionar conector → Spotify* (*Services* no Desktop e no Docker).
+1. **Conecte o Spotify**: *Contas → Adicionar conector → Spotify* (*Serviços* no Desktop e no Docker).
 2. **Conecte o seu servidor**:
    - *Navidrome e outros servidores Subsonic*: endereço, usuário e senha. No Ampache, use a senha do Subsonic que está nas suas preferências, não a da conta.
    - *Jellyfin*: endereço, usuário e senha, ou **Quick Connect**, um código que você aprova num aparelho em que já fez login.
    - *Plex*: **Entrar com Plex** e escolher o servidor, ou digitar o endereço e o token dele.
-3. *Sincronizações → Nova sincronização*: o Spotify e a playlist como origem, o seu servidor como destino e *Criar uma nova playlist*. Uma sincronização só adiciona músicas. Se
-   você quer que o que remove no Spotify também saia da playlist do servidor, ligue *Espelhar remoções* (*Copy the latest version* no Desktop e no Docker). Quando muitas
-   fossem sair de uma vez, a sincronização espera você confirmar na prévia. Isso não vale para as playlists que o Spotify faz para você, como as Descobertas da Semana: ali *A origem se
-   renova sozinha* também é ligada, e as músicas antigas saem sem perguntar.
+3. *Sincronizações → Nova sincronização*: o Spotify e a playlist como origem, o seu servidor como destino e *Criar uma nova playlist*. Uma sincronização só adiciona músicas. Se você
+   quer que o que remove no Spotify também saia da playlist do servidor, ligue *Espelhar remoções* (*Copiar a versão mais recente* no Desktop e no Docker). Quando muitas fossem sair de
+   uma vez, a sincronização espera você confirmar na prévia. Isso não vale para as playlists que o Spotify faz para você, como as Descobertas da Semana: ali *A origem se renova
+   sozinha* também é ligada, e as músicas antigas saem sem perguntar.
 4. Veja a **prévia** e execute. As músicas são adicionadas na ordem da playlist.
 5. Se quiser que a playlist acompanhe, escolha uma frequência: a cada hora, a cada 6 horas, todo dia ou toda semana.
 
 No app Android, *Ferramentas → Transferir várias playlists* faz isso com várias playlists de uma vez. No Desktop e no Docker, abra o Spotify em *Playlists*, marque-as, escolha o destino e clique em
-*Copy*.
+*Copiar*.
 
 ## As músicas que você não tem
 

@@ -14,7 +14,7 @@ I brani preferiti sono spesso la "playlist" più lunga che uno ha, e la prima ch
 1. Collega i due servizi (*Account → Aggiungi connettore*).
 2. *Sync → Nuova sync*: come origine scegli **Brani preferiti** (o *Album salvati*, *Artisti seguiti*); come destinazione i **Brani preferiti** dell'altro servizio, o una playlist nuova se preferisci.
 3. Guarda l'**anteprima**, avvia, poi apri la **revisione** (tocca lo stato sulla scheda della sync, per esempio
-   *Non trovati: 3*, o il link *Review* su Desktop e Docker).
+   *Non trovati: 3*, o il link *Rivedi* su Desktop e Docker).
 
 ## Da sapere
 

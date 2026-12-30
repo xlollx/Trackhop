@@ -14,7 +14,7 @@ under an id that plays.
 
 Tools → pick the service → **Unplayable tracks**. Choose one playlist or all of yours (liked songs
 included where the service has them) and tap **Check**. On Desktop and Docker the button is **Scan**, and the choices are *Replace with*,
-*Remove it*, *Leave it* and *It's fine like this*. A sure replacement is already selected; without one, *Leave it* is.
+*Remove it*, *Not now* and *Keep it, don't ask again*. A sure replacement is already selected; without one, *Not now* is.
 
 ## What it does
 
@@ -26,8 +26,9 @@ included where the service has them) and tap **Check**. On Desktop and Docker th
    entry's place (its "relinking"), that edition is the proposal, pre-selected only when it is the
    same recording: a live version or a remix waits for you.
 3. **Lets you decide**, entry by entry: accept the proposal, open the entry and search another
-   version (or paste its link), remove the entry only, or skip it. **It's fine like this** leaves the
-   entry as it is and out of the next checks; the list says how many there are, with **Ask me again**.
+   version (or paste its link), or choose **Not now** (it stays, and the next check asks again), **Keep it,
+   don't ask again** (it stays, out of the next checks; the list says how many there are, with **Ask me
+   again**) or **Remove it** (it leaves the playlist).
 4. **Applies everything in one go**, after a confirmation that says how many are replaced and how
    many removed (on Desktop and Docker one playlist at a time): each replacement is added, each dead
    entry removed, and in a Spotify, YouTube Music, TIDAL or Deezer playlist the replacement takes the

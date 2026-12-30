@@ -14,7 +14,7 @@ As músicas curtidas costumam ser a maior "playlist" que alguém tem, e a primei
 1. Conecte os dois serviços (*Contas → Adicionar conector*).
 2. *Sincronizações → Nova sincronização*: como origem escolha **Músicas curtidas** (ou *Álbuns salvos*, *Artistas seguidos*); como destino, as **Músicas curtidas** do outro serviço ou, se preferir, uma playlist nova.
 3. Veja a **prévia**, execute a sincronização e abra a **revisão** (toque no status no cartão da sincronização,
-   por exemplo *Não encontradas: 3*, ou no link *Review* no Desktop e no Docker).
+   por exemplo *Não encontradas: 3*, ou no link *Revisar* no Desktop e no Docker).
 
 ## Bom saber
 

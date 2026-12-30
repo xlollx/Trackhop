@@ -786,8 +786,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s：读取了 %2$s 个歌单，%3$s 个无法播放的条目。</string>
     <string name="web_everything_plays">全部可以播放。</string>
     <string name="web_replace_with">替换为 %1$s — %2$s</string>
-    <string name="web_remove_it">移除</string>
-    <string name="web_leave_it">保留</string>
     <string name="web_apply_to">应用到 %1$s</string>
     <string name="web_check">检查 %1$s</string>
     <string name="web_tags_are_written_by_a_tagger">标签由 MusicBrainz Picard 等工具写入：%1$sPicard 快速入门&lt;/a>。之后请在服务器上重新扫描曲库。</string>

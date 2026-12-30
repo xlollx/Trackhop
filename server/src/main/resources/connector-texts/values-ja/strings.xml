@@ -786,8 +786,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s：プレイリスト %2$s 件を読み込み、再生できない曲 %3$s 件。</string>
     <string name="web_everything_plays">すべて再生できます。</string>
     <string name="web_replace_with">%1$s — %2$s に置き換え</string>
-    <string name="web_remove_it">削除する</string>
-    <string name="web_leave_it">そのまま</string>
     <string name="web_apply_to">%1$s に適用</string>
     <string name="web_check">%1$s を調べる</string>
     <string name="web_tags_are_written_by_a_tagger">タグは MusicBrainz Picard などで書き込みます：%1$sPicard のクイックスタート&lt;/a>。そのあとサーバーでライブラリを再スキャンしてください。</string>

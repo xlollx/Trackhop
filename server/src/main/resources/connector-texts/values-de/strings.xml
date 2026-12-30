@@ -786,8 +786,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s: %2$s Playlists gelesen, %3$s nicht abspielbare Einträge.</string>
     <string name="web_everything_plays">Alles lässt sich abspielen.</string>
     <string name="web_replace_with">Durch %1$s — %2$s ersetzen</string>
-    <string name="web_remove_it">Entfernen</string>
-    <string name="web_leave_it">Lassen</string>
     <string name="web_apply_to">Auf %1$s anwenden</string>
     <string name="web_check">%1$s prüfen</string>
     <string name="web_tags_are_written_by_a_tagger">Tags schreibt ein Programm wie MusicBrainz Picard: %1$sPicards Kurzanleitung&lt;/a>. Lass deinen Server danach die Bibliothek neu scannen.</string>
