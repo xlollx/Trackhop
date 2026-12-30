@@ -334,6 +334,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ input:not([type]),§§ input[type=text],§§ input[type=password],§§ input[type=url],§§ input[type=search],§§ input[type=number],§§ input[type=email],§§ input[type=date],§§ input[type=month],§§ input[type=time],§§ input[type=datetime-local],§§ select{min-height:48px;max-width:100%;padding:10px 14px;border:1px solid var(--ring);border-radius:min(var(--field-r),8px);background-color:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 §§ .tools-find input[type=search]{padding-inline-start:42px}
 §§ .tgroup{margin:0 0 24px}§§ .tgroup>h2,§§ .tsvc>h2{display:flex;align-items:center;margin:0 16px 4px;font-size:16px;color:var(--link)}§§ .tsvc>h2{margin-top:20px;color:var(--ink)}§§ .tg-about{margin:0 16px 8px;font-size:13px}
+§§ .tpart{margin:32px 16px 14px;font-size:20px!important;color:var(--ink)!important}§§ .tg-svc .tg-btn{font-size:20px!important;color:var(--ink)!important}§§ .tg-svc>h2{margin-bottom:8px}
 §§ .tgroup>h2.set-1{color:var(--sec3)}§§ .tgroup>h2.set-2{color:var(--sec)}§§ .tgroup>h2.set-3{color:var(--sec4)}§§ .tgroup>h2.set-4{color:var(--sec2)}§§ .tgroup>h2.set-5{color:var(--sec5)}§§ .tgroup>h2.set-6{color:var(--sec6)}
 §§ .tgroup>.set-5::before,§§ .tgroup>.set-6::before{content:"";width:4px;height:18px;margin-inline-end:8px;border-radius:2px;background:currentColor}
 §§ #tool-list .tg-btn{min-height:0;padding:0;border-radius:0;color:inherit;pointer-events:none}§§ #tool-list .tg-btn::before,§§ .tg-btn .count{display:none}§§ .tg-list[hidden]{display:block}

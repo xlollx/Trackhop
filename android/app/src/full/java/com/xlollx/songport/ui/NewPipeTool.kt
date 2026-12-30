@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -68,7 +70,7 @@ internal object NewPipeKept {
 }
 
 /**
- * Tools › Playlists for NewPipe ([NewPipeBackup]): playlists of any service go into a copy of the
+ * File playlists › Playlists for NewPipe ([NewPipeBackup]): playlists of any service go into a copy of the
  * user's own NewPipe backup, saved as a new file. The backup chosen is opened for reading only.
  */
 internal object NewPipeTool {
@@ -77,6 +79,17 @@ internal object NewPipeTool {
     val row: Int get() = R.string.newpipe_row
     /** In File: the apps whose backup its import takes ([com.xlollx.songport.sync.AppBackup]). */
     val backups: Int get() = R.string.newpipe_backups
+
+    /** What is typed in a search of services names it ([NewPipeBackup.named]). */
+    fun named(query: String) = NewPipeBackup.named(query)
+
+    /** Its row in the choice of a service: it says at once that no sync can use it. */
+    @Composable fun ChooserRow(onOpen: () -> Unit) = NotServiceRow("NewPipe", stringResource(R.string.newpipe_not_sync), Icons.Filled.Archive, onOpen)
+
+    /** On the page of the File playlists: the apps whose backup it reads, and the way to put playlists in NewPipe's. */
+    @Composable fun OtherApps(onOpen: () -> Unit) = PrefSection(stringResource(R.string.newpipe_other_apps), description = stringResource(backups)) {
+        PrefRow(Icons.Filled.Archive, stringResource(title), stringResource(row), onClick = onOpen)
+    }
 
     private fun reason(ctx: Context, e: Throwable): String = when ((e as? NewPipeBackup.Refused)?.reason) {
         "newpipe_error_not_backup" -> ctx.getString(R.string.newpipe_error_not_backup)

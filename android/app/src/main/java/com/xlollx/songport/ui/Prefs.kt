@@ -58,12 +58,12 @@ import com.xlollx.songport.R
 // ---------------------------------------------------------------------------------------------
 
 /**
- * A group of rows under a title. [description] is a short line under the title (what the group
+ * A group of rows under a title (null: what stands over it names it). [description] is a short line under the title (what the group
  * is for); [footer] a note under the card, for the longer explanation a row has no room for.
  */
 @Composable
 fun PrefSection(
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     description: String? = null,
     footer: String? = null,
@@ -82,10 +82,11 @@ fun PrefSection(
                     Box(Modifier.size(width = 4.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(color))
                     Spacer(Modifier.width(8.dp))
                 }
-                WholeWords(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headingColor, modifier = Modifier.semantics { heading() })
+                WholeWords(title.orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headingColor, modifier = Modifier.semantics { heading() })
             }
         }
-        if (help == null || !LocalHelpButtons.current) heading(Modifier.padding(start = 16.dp, end = 16.dp, bottom = if (description == null) 8.dp else 2.dp))
+        if (title == null) Unit
+        else if (help == null || !LocalHelpButtons.current) heading(Modifier.padding(start = 16.dp, end = 16.dp, bottom = if (description == null) 8.dp else 2.dp))
         else Row(verticalAlignment = Alignment.CenterVertically) {
             // The "?" keeps its 48dp target at the end of the heading.
             heading(Modifier.weight(1f).padding(start = 16.dp))

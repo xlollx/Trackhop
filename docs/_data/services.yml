@@ -5,6 +5,21 @@
 # A row: name (bold; "" = one more way to connect the service above), group, read/write/remove
 # (yes, no, or a key of "marks"), how (by language), where (a key of "where"), extra (after the name),
 # guide (optional: a page of docs/guide that the name links to).
+# editions: the versions of Trackhop, each with the "where" keys whose rows it has. trackhop.org/services
+# makes its "what each version can do" table from them and the rows, so nothing is written twice.
+# checked: the last day the rows were compared with the connectors in the code (change it only then).
+checked: "2026-12-30"
+editions:
+  - name: Google Play, AppGallery
+    where: [all, apps]
+  - name: "+ Trackhop Bridge"
+    where: [all, apps, unofficial, unofficial_app, unofficial_notice]
+  - name: GitHub, F-Droid
+    where: [all, apps, unofficial, unofficial_app, unofficial_notice, links]
+  - name: Desktop, Docker
+    where: [all, unofficial, unofficial_app, unofficial_notice, links]
+  - name: Desktop (Microsoft Store)
+    where: [all]
 where:
   unofficial:
     en: GitHub, F-Droid, Desktop, Docker · plugin
@@ -1676,6 +1691,31 @@ rows:
     uk: "Що грає радіостанція, або кожна пісня, яку ви розпізнаєте через Shazam"
     th: "เพลงที่สถานีเปิด หรือทุกเพลงที่คุณใช้ Shazam ค้นหา"
   where: all
+- name: Discogs
+  group: more
+  read: "yes"
+  write: "no"
+  remove: "no"
+  how:
+    en: "Your own free Discogs token: the songs of your record collection as a playlist (Discover › My records)"
+    it: "Il tuo token Discogs gratuito: i brani della tua collezione di dischi come playlist (Scopri › I miei dischi)"
+    es: "Tu propio token gratuito de Discogs: las canciones de tu colección de discos como playlist (Descubrir › Mis discos)"
+    pt: "Seu próprio token gratuito do Discogs: as músicas da sua coleção de discos como playlist (Descobrir › Meus discos)"
+    fr: "Votre propre jeton Discogs gratuit : les titres de votre collection de disques en playlist (Découvrir › Mes disques)"
+    de: "Dein eigenes kostenloses Discogs-Token: die Songs deiner Plattensammlung als Playlist (Entdecken › Meine Platten)"
+    pl: "Własny darmowy token Discogs: utwory z twojej kolekcji płyt jako playlista (Odkrywaj › Moje płyty)"
+    ru: "Ваш бесплатный токен Discogs: песни с пластинок вашей коллекции как плейлист (Открытия › Мои пластинки)"
+    tr: "Kendi ücretsiz Discogs token'ınız: plak koleksiyonunuzdaki şarkılar çalma listesi olarak (Keşfet › Plaklarım)"
+    ja: "自分の無料 Discogs トークン。レコードコレクションの収録曲をプレイリストとして読み取り（発見 › マイレコード）"
+    ko: "직접 발급한 무료 Discogs 토큰. 음반 컬렉션의 곡을 플레이리스트로 읽기(발견 › 내 음반)"
+    zh: "你自己的免费 Discogs 令牌：把唱片收藏里的歌曲当作播放列表读取（发现 › 我的唱片）"
+    id: "Token Discogs gratis milik Anda sendiri: lagu dari koleksi rekaman Anda sebagai playlist (Discover › My records)"
+    hi: "आपका अपना मुफ़्त Discogs टोकन: आपके रिकॉर्ड संग्रह के गाने प्लेलिस्ट के रूप में (Discover › My records)"
+    vi: "Token Discogs miễn phí của riêng bạn: các bài hát trong bộ sưu tập đĩa của bạn dưới dạng danh sách phát (Discover › My records)"
+    uk: "Ваш власний безкоштовний токен Discogs: пісні з вашої колекції платівок як плейліст (Discover › My records)"
+    th: "โทเค็น Discogs ฟรีของคุณเอง: เพลงจากคอลเลกชันแผ่นเสียงของคุณในรูปแบบเพลย์ลิสต์ (Discover › My records)"
+  where: all
+  guide: records
 - name:
     en: Charts
     it: Classifiche

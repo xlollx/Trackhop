@@ -143,6 +143,8 @@ object Html {
             parts[0] == "syncs" && parts.size <= 2 -> "/"
             parts[0] == "syncs" && parts.size == 4 && parts[2] == "review" -> "/syncs/" + java.net.URLEncoder.encode(parts[1], Charsets.UTF_8)
             parts[0] == "tools" && parts.getOrNull(1) == "task" -> "/tools"
+            // Opened from the File playlists.
+            "/$path" == NewPipeWeb.PAGE -> "/connectors/csv"
             parts[0] == "files" -> "/connectors/csv"
             else -> "/" + parts.dropLast(1).joinToString("/") { java.net.URLEncoder.encode(it, Charsets.UTF_8).replace("+", "%20") }
         }
@@ -452,7 +454,8 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 .ts a{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;box-sizing:border-box;padding:6px 4px;border-radius:12px;color:var(--ink-3);font-size:13px;line-height:1.3;text-align:center;text-decoration:none;overflow-wrap:anywhere}
 .ts a.on{color:var(--ink);font-weight:600}.ts a:hover{color:var(--link)}.ts a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
 .ts .tl{position:relative;display:block;padding:3px;border:2px solid transparent;border-radius:50%;line-height:0}.ts .on .tl{border-color:var(--sel-flat)}.ts .mi{position:absolute;top:-4px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--surface);color:var(--sel-flat)}
-.card.tool .ton{grid-column:3;grid-row:1/3;align-self:center;line-height:0}.card.tool.has{grid-template-columns:36px minmax(0,1fr) auto}.card.tool.off{opacity:.6}.card.tool .badge{font-weight:400}
+.tpart{margin:26px 0 2px}.tpart,.tg-svc .tg-btn{font-size:22px!important}.finding .tpart{display:none}.tg-svc .tg-btn>[aria-hidden]{line-height:0}
+.card.tool.off{opacity:.6}.card.tool .badge{font-weight:400}
 .tgroup{margin:10px 0 0}.tgroup[hidden],.tg-list[hidden]{display:none}
 .tgroup>h2{margin:0 0 6px}
 #tool-list .tg-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:4px 10px 4px 0;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:left;cursor:default;filter:none}
