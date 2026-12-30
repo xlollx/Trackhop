@@ -1003,13 +1003,14 @@
     <string name="unplayable_all_playlists">Toutes mes playlists</string>
     <string name="unplayable_scan">Vérifier</string>
     <string name="unplayable_scanning">Vérification de %1$s…</string>
-    <string name="unplayable_hint">Pour chacun, Trackhop propose une version qui se lit. Accepte-la, cherches-en une autre, retire l\'entrée ou passe. Rien ne change avant d\'appliquer.</string>
+    <string name="unplayable_hint">Pour chacun, Trackhop propose une version qui se lit. Accepte-la, cherches-en une autre, garde l\'entrée ou retire-la. Rien ne change avant d\'appliquer.</string>
     <string name="unplayable_searching">Recherche d\'une version qui se lit…</string>
     <string name="unplayable_no_proposal">Aucune version convaincante : ouvre l\'entrée pour chercher à la main, ou retire-la.</string>
     <string name="unplayable_proposal">Remplaçant : %1$s (%2$d %% de correspondance)</string>
     <string name="unplayable_relinked">%1$s est ce que le service lit déjà à sa place</string>
-    <string name="unplayable_remove_only">Retirer seulement</string>
-    <string name="unplayable_skip">Passer</string>
+    <string name="unplayable_remove_only">Le retirer</string>
+    <string name="unplayable_skip">Pas maintenant</string>
+    <string name="unplayable_keep">Le garder, ne plus demander</string>
     <string name="unplayable_undecide">Annuler le choix</string>
     <string name="unplayable_decided_replace">Sera remplacé par %1$s</string>
     <string name="unplayable_decided_remove">Sera retiré</string>
@@ -3810,7 +3811,7 @@
         <item quantity="other">%1$d sans décision</item>
     </plurals>
     <string name="unplayable_remove_all">Tous les retirer</string>
-    <string name="unplayable_skip_all">Tous les passer</string>
+    <string name="unplayable_skip_all">Pas maintenant pour tous</string>
     <plurals name="manage_delete_n_title">
         <item quantity="one">Supprimer %1$d playlist de %2$s ?</item>
         <item quantity="other">Supprimer %1$d playlists de %2$s ?</item>
@@ -5741,7 +5742,7 @@
     <string name="unplayable_undoing">Annulation de la dernière correction…</string>
     <string name="unplayable_put_in">Cette version a été mise par Trackhop, et %1$s ne la lit pas non plus. Choisis-en une autre, laisse-la comme ça ou retire-la.</string>
     <string name="unplayable_still">Nouvelles versions que %1$s ne lit pas non plus : %2$d. Elles sont dans la liste.</string>
-    <string name="unplayable_fine">Pas dans la liste, car tu as dit que c\'est bien comme ça : %1$d</string>
+    <string name="unplayable_fine">Gardés, sans redemander : %1$d</string>
     <string name="unplayable_fine_again">Me redemander</string>
     <string name="whats_new_26_match_title">Des correspondances plus logiques</string>
     <string name="whats_new_26_match_body">Trackhop regarde maintenant ensemble le titre, l\'artiste, l\'album, la durée et le numéro de piste. Une autre version d\'un titre, ou le même titre par un autre artiste, n\'est plus prise sans te demander, et il te dit pourquoi. Tes correspondances restent : pour celle qui paraît douteuse, il te demande une seule fois. Après la mise à jour, les titres introuvables avant sont cherchés encore une fois.</string>

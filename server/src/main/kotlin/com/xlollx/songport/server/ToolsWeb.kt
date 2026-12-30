@@ -439,9 +439,9 @@ private fun Web.unplayableForm(service: MusicProvider, scanId: String, pl: Playl
         sb.append("""<div class="card" style="background:var(--surface-2)"><b>${h(e.track.title)}</b> <span class="muted">${h(e.track.artistLine)}${if (e.reason.isNotBlank()) " · " + h(e.reason) else ""}</span><br>""")
         if (LibraryTools.putInByTrackhop(env, service, e)) sb.append("<p>${th("unplayable_put_in", h(service.label(env)))}</p>")
         if (proposal != null) sb.append("""<label class="check"><input type="radio" name="$name" value="replace"${if (sure) " checked" else ""}> ${th("web_replace_with", h(proposal.artistLine), h(proposal.title))}</label>""")
-        if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"> ${th("web_remove_it")}</label>""")
-        sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (sure) "" else " checked"}> ${th("web_leave_it")}</label>
-<label class="check"><input type="radio" name="$name" value="fine"> ${th("notices_fine")}</label></div>""")
+        if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"> ${th("unplayable_remove_only")}</label>""")
+        sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (sure) "" else " checked"}> ${th("unplayable_skip")}</label>
+<label class="check"><input type="radio" name="$name" value="fine"> ${th("unplayable_keep")}</label></div>""")
     }
     return sb.append("""<p><button>${th("web_apply_to", h(pl.name))}</button></p></form>""").toString()
 }

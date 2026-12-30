@@ -170,7 +170,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
     }
     PutBackResults(snackbar, onUndo = { undo(it) })
 
-    /** "It's fine like this": out of the list, and not in the next one either. */
+    /** "Keep it, don't ask again": out of the list, and not in the next one either. */
     fun leave(playlist: Playlist, e: UnplayableEntry) {
         LibraryTools.leaveUnplayable(ctx.env, provider, playlist.id, e)
         decisions.remove(keyOf(playlist, e)); openKey = null
@@ -401,7 +401,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                                 extraActions = { busy ->
                                     if (provider.canRemoveTracks) TextButton(enabled = !busy, onClick = { decisions[k] = Decision.Remove; openKey = null }) { Text(stringResource(R.string.unplayable_remove_only)) }
                                     TextButton(enabled = !busy, onClick = { decisions[k] = Decision.Skip; openKey = null }) { Text(stringResource(R.string.unplayable_skip)) }
-                                    TextButton(enabled = !busy && working == null, onClick = { leave(u.playlist, e) }) { Text(stringResource(R.string.notices_fine)) }
+                                    TextButton(enabled = !busy && working == null, onClick = { leave(u.playlist, e) }) { Text(stringResource(R.string.unplayable_keep)) }
                                     if (decision != null) TextButton(enabled = !busy, onClick = { decisions.remove(k); openKey = null }) { Text(stringResource(R.string.unplayable_undecide)) }
                                 },
                             )

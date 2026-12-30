@@ -773,7 +773,7 @@
     <string name="web_these_entries_are_done_already_or">«%1$s»: эти записи уже обработаны или обрабатываются. Просканируйте снова, чтобы увидеть остаток.</string>
     <string name="web_nothing_chosen_in_every_entry_stays">В «%1$s» ничего не выбрано: всё остаётся как есть.</string>
     <string name="web_replaced_removed">«%1$s»: заменено %2$s, убрано %3$s. %4$s</string>
-    <string name="web_the_new_version_is_in_and">Новая версия добавлена, а старая запись осталась: выберите «Убрать» для %1$s.</string>
+    <string name="web_the_new_version_is_in_and">Новая версия добавлена, а старая запись осталась: выберите «Удалить» для %1$s.</string>
     <string name="web_nothing_to_undo">Отменять нечего.</string>
     <string name="web_entries_back">«%1$s»: возвращено записей: %2$s.</string>
     <string name="web_looks_through_your_playlists_and">Ищет в ваших плейлистах и любимых песнях в %1$s то, что больше не воспроизводится. Ничего не меняется, пока вы не выберете.</string>
@@ -786,8 +786,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s: прочитано плейлистов: %2$s, невоспроизводимых записей: %3$s.</string>
     <string name="web_everything_plays">Всё воспроизводится.</string>
     <string name="web_replace_with">Заменить на %1$s — %2$s</string>
-    <string name="web_remove_it">Убрать</string>
-    <string name="web_leave_it">Оставить</string>
     <string name="web_apply_to">Применить к «%1$s»</string>
     <string name="web_check">Проверить %1$s</string>
     <string name="web_tags_are_written_by_a_tagger">Теги пишет программа вроде MusicBrainz Picard: %1$sкраткое руководство Picard&lt;/a>. Затем пересканируйте библиотеку на сервере.</string>

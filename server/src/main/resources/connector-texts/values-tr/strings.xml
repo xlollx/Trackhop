@@ -786,8 +786,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s: %2$s liste okundu, %3$s çalınamayan girdi.</string>
     <string name="web_everything_plays">Hepsi çalıyor.</string>
     <string name="web_replace_with">%1$s — %2$s ile değiştir</string>
-    <string name="web_remove_it">Kaldır</string>
-    <string name="web_leave_it">Bırak</string>
     <string name="web_apply_to">%1$s için uygula</string>
     <string name="web_check">%1$s denetle</string>
     <string name="web_tags_are_written_by_a_tagger">Etiketleri MusicBrainz Picard gibi bir program yazar: %1$sPicard hızlı başlangıç&lt;/a>. Sonra sunucunuzda kitaplığı yeniden tarayın.</string>

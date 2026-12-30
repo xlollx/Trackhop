@@ -213,7 +213,7 @@ object LibraryTools {
     /** Whether [entry] is a version this tool put in itself, that does not play either. */
     fun putInByTrackhop(ctx: Env, provider: MusicProvider, entry: UnplayableEntry): Boolean = PutIn.has(ctx, provider.id, entry.track.id)
 
-    /** "It's fine like this": [entry] stays as it is and is not offered again. */
+    /** "Keep it, don't ask again": [entry] stays as it is and is not offered again. */
     fun leaveUnplayable(ctx: Env, provider: MusicProvider, playlistId: String, entry: UnplayableEntry) = SongSwaps.acceptGone(ctx, provider.id, playlistId, entry.track.id)
 
     /** The entries the person had said are fine ([UnplayableScan.fine]), offered again. */

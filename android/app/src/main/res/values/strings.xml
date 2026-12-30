@@ -1019,13 +1019,14 @@
     <string name="unplayable_all_playlists">All my playlists</string>
     <string name="unplayable_scan">Check</string>
     <string name="unplayable_scanning">Checking %1$s…</string>
-    <string name="unplayable_hint">For each one Trackhop proposes a version that plays. Accept it, search another, remove the entry or skip it. Nothing changes until you apply.</string>
+    <string name="unplayable_hint">For each one Trackhop proposes a version that plays. Accept it, search another, keep the entry or remove it. Nothing changes until you apply.</string>
     <string name="unplayable_searching">Looking for a version that plays…</string>
     <string name="unplayable_no_proposal">No convincing version found: open the entry to search by hand, or remove it.</string>
     <string name="unplayable_proposal">Replacement: %1$s (%2$d%% match)</string>
     <string name="unplayable_relinked">%1$s is what the service already plays in its place</string>
-    <string name="unplayable_remove_only">Remove only</string>
-    <string name="unplayable_skip">Skip</string>
+    <string name="unplayable_remove_only">Remove it</string>
+    <string name="unplayable_skip">Not now</string>
+    <string name="unplayable_keep">Keep it, don\'t ask again</string>
     <string name="unplayable_undecide">Undo choice</string>
     <string name="unplayable_decided_replace">Will be replaced with %1$s</string>
     <string name="unplayable_decided_remove">Will be removed</string>
@@ -3824,7 +3825,7 @@
         <item quantity="other">%1$d undecided</item>
     </plurals>
     <string name="unplayable_remove_all">Remove them all</string>
-    <string name="unplayable_skip_all">Skip them all</string>
+    <string name="unplayable_skip_all">Not now for all</string>
     <plurals name="manage_delete_n_title">
         <item quantity="one">Delete %1$d playlist from %2$s?</item>
         <item quantity="other">Delete %1$d playlists from %2$s?</item>
@@ -5749,7 +5750,7 @@
     <string name="unplayable_undoing">Undoing the last fix…</string>
     <string name="unplayable_put_in">Trackhop put this version in, and %1$s doesn\'t play it either. Choose another one, leave it like this, or remove it.</string>
     <string name="unplayable_still">New versions that %1$s doesn\'t play either: %2$d. They are in the list.</string>
-    <string name="unplayable_fine">Not in the list because you said they are fine like this: %1$d</string>
+    <string name="unplayable_fine">Kept, and not asked again: %1$d</string>
     <string name="unplayable_fine_again">Ask me again</string>
     <string name="whats_new_26_match_title">Matches that make more sense</string>
     <string name="whats_new_26_match_body">Trackhop now looks at title, artist, album, length and track number together. Another version of a song, or the same title by another artist, is no longer taken without asking you, and it says why. Your matches stay: one that looks doubtful now is asked about once. After the update, songs not found before are looked for once more.</string>

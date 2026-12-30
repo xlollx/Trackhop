@@ -1033,13 +1033,14 @@
     <string name="unplayable_all_playlists">Все мои плейлисты</string>
     <string name="unplayable_scan">Проверить</string>
     <string name="unplayable_scanning">Проверяю %1$s…</string>
-    <string name="unplayable_hint">Для каждого Trackhop предлагает версию, которая играет. Примите её, найдите другую, удалите запись или пропустите. Ничего не меняется, пока вы не примените.</string>
+    <string name="unplayable_hint">Для каждого Trackhop предлагает версию, которая играет. Примите её, найдите другую, оставьте запись или удалите её. Ничего не меняется, пока вы не примените.</string>
     <string name="unplayable_searching">Ищу версию, которая играет…</string>
     <string name="unplayable_no_proposal">Убедительной версии нет: откройте запись, чтобы поискать вручную, или удалите её.</string>
     <string name="unplayable_proposal">Замена: %1$s (совпадение %2$d%%)</string>
     <string name="unplayable_relinked">%1$s — то, что сервис уже воспроизводит вместо него</string>
-    <string name="unplayable_remove_only">Только удалить</string>
-    <string name="unplayable_skip">Пропустить</string>
+    <string name="unplayable_remove_only">Удалить</string>
+    <string name="unplayable_skip">Не сейчас</string>
+    <string name="unplayable_keep">Оставить и больше не спрашивать</string>
     <string name="unplayable_undecide">Отменить выбор</string>
     <string name="unplayable_decided_replace">Будет заменён на %1$s</string>
     <string name="unplayable_decided_remove">Будет удалён</string>
@@ -4048,7 +4049,7 @@
         <item quantity="other">%1$d без решения</item>
     </plurals>
     <string name="unplayable_remove_all">Удалить все</string>
-    <string name="unplayable_skip_all">Пропустить все</string>
+    <string name="unplayable_skip_all">Не сейчас для всех</string>
     <plurals name="manage_delete_n_title">
         <item quantity="one">Удалить %1$d плейлист из %2$s?</item>
         <item quantity="few">Удалить %1$d плейлиста из %2$s?</item>
@@ -6094,7 +6095,7 @@
     <string name="unplayable_undoing">Отменяем последнее исправление…</string>
     <string name="unplayable_put_in">Эту версию поставил Trackhop, но %1$s не воспроизводит и её. Выберите другую, оставьте как есть или удалите.</string>
     <string name="unplayable_still">Новые версии, которые %1$s тоже не воспроизводит: %2$d. Они в списке.</string>
-    <string name="unplayable_fine">Не в списке, потому что вы оставили их как есть: %1$d</string>
+    <string name="unplayable_fine">Оставлено, больше не спрашиваем: %1$d</string>
     <string name="unplayable_fine_again">Спросить снова</string>
     <string name="whats_new_26_match_title">Более точный подбор песен</string>
     <string name="whats_new_26_match_body">Trackhop теперь смотрит сразу на название, исполнителя, альбом, длину и номер трека. Другая версия песни или песня с тем же названием у другого исполнителя больше не берётся без вопроса, и видно почему. Ваши совпадения остаются: о том, что теперь вызывает сомнения, вас спросят один раз. После обновления ненайденные раньше песни ищутся ещё раз.</string>

@@ -988,13 +988,14 @@
     <string name="unplayable_all_playlists">我的全部播放列表</string>
     <string name="unplayable_scan">检查</string>
     <string name="unplayable_scanning">正在检查 %1$s…</string>
-    <string name="unplayable_hint">Trackhop 会为每一首提议一个可播放的版本。接受它、另行搜索、移除该条目或跳过。在你应用之前不会有任何更改。</string>
+    <string name="unplayable_hint">Trackhop 会为每一首提议一个可播放的版本。接受它、另行搜索、保留该条目或将其移除。在你应用之前不会有任何更改。</string>
     <string name="unplayable_searching">正在寻找可播放的版本…</string>
     <string name="unplayable_no_proposal">没有找到可信的版本：展开条目手动搜索，或将其移除。</string>
     <string name="unplayable_proposal">替换为：%1$s（匹配度 %2$d%%）</string>
     <string name="unplayable_relinked">%1$s 是服务已在其位置播放的版本</string>
-    <string name="unplayable_remove_only">仅移除</string>
-    <string name="unplayable_skip">跳过</string>
+    <string name="unplayable_remove_only">移除</string>
+    <string name="unplayable_skip">以后再说</string>
+    <string name="unplayable_keep">保留，不再询问</string>
     <string name="unplayable_undecide">撤销选择</string>
     <string name="unplayable_decided_replace">将替换为 %1$s</string>
     <string name="unplayable_decided_remove">将被移除</string>
@@ -3680,7 +3681,7 @@
         <item quantity="other">%1$d 首未决定</item>
     </plurals>
     <string name="unplayable_remove_all">全部移除</string>
-    <string name="unplayable_skip_all">全部跳过</string>
+    <string name="unplayable_skip_all">全部以后再说</string>
     <plurals name="manage_delete_n_title">
         <item quantity="other">要从 %2$s 删除 %1$d 个歌单吗？</item>
     </plurals>
@@ -5565,7 +5566,7 @@
     <string name="unplayable_undoing">正在撤销上次修复…</string>
     <string name="unplayable_put_in">这个版本是 Trackhop 放进去的，但 %1$s 也无法播放。请另选一个、保持现状或将其移除。</string>
     <string name="unplayable_still">%1$s 同样无法播放的新版本：%2$d 个。它们在列表中。</string>
-    <string name="unplayable_fine">因你选择保持现状而未列出：%1$d 个</string>
+    <string name="unplayable_fine">已保留、不再询问：%1$d 个</string>
     <string name="unplayable_fine_again">再次询问我</string>
     <string name="whats_new_26_match_title">更合理的匹配</string>
     <string name="whats_new_26_match_body">Trackhop 现在会同时参考标题、艺人、专辑、时长和曲目编号。同一首歌的其他版本，或其他艺人的同名歌曲，不再未经询问就采用，并且会说明原因。你已有的匹配会保留：现在看来可疑的，只会问你一次。更新后，之前没找到的歌曲会再查找一次。</string>

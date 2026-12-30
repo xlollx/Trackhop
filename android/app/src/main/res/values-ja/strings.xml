@@ -988,13 +988,14 @@
     <string name="unplayable_all_playlists">自分のプレイリストすべて</string>
     <string name="unplayable_scan">確認</string>
     <string name="unplayable_scanning">%1$s を確認中…</string>
-    <string name="unplayable_hint">それぞれについて Trackhop が再生できるバージョンを提案します。採用する、別のものを探す、項目を削除する、スキップする、から選べます。適用するまで何も変わりません。</string>
+    <string name="unplayable_hint">それぞれについて Trackhop が再生できるバージョンを提案します。採用する、別のものを探す、項目を残す、削除する、から選べます。適用するまで何も変わりません。</string>
     <string name="unplayable_searching">再生できるバージョンを探しています…</string>
     <string name="unplayable_no_proposal">確かなバージョンが見つかりません。項目を開いて手動で検索するか、削除してください。</string>
     <string name="unplayable_proposal">置き換え候補：%1$s（一致 %2$d%%）</string>
     <string name="unplayable_relinked">%1$s はサービスがすでに代わりに再生しているものです</string>
-    <string name="unplayable_remove_only">削除のみ</string>
-    <string name="unplayable_skip">スキップ</string>
+    <string name="unplayable_remove_only">削除する</string>
+    <string name="unplayable_skip">今はしない</string>
+    <string name="unplayable_keep">残して、今後は確認しない</string>
     <string name="unplayable_undecide">選択を取り消す</string>
     <string name="unplayable_decided_replace">%1$s に置き換えます</string>
     <string name="unplayable_decided_remove">削除します</string>
@@ -3680,7 +3681,7 @@
         <item quantity="other">未決定 %1$d 件</item>
     </plurals>
     <string name="unplayable_remove_all">すべて削除</string>
-    <string name="unplayable_skip_all">すべてスキップ</string>
+    <string name="unplayable_skip_all">すべて今はしない</string>
     <plurals name="manage_delete_n_title">
         <item quantity="other">%2$s から %1$d 件のプレイリストを削除しますか？</item>
     </plurals>
@@ -5565,7 +5566,7 @@
     <string name="unplayable_undoing">最後の修正を元に戻しています…</string>
     <string name="unplayable_put_in">このバージョンは Trackhop が入れたものですが、%1$s ではこれも再生できません。別のものを選ぶ、このままにする、削除する、から選んでください。</string>
     <string name="unplayable_still">%1$s で再生できない新しいバージョン: %2$d 件。リストに表示しています。</string>
-    <string name="unplayable_fine">「このままでよい」としたためリストにない項目: %1$d 件</string>
+    <string name="unplayable_fine">残して、今後は確認しない項目: %1$d 件</string>
     <string name="unplayable_fine_again">もう一度確認する</string>
     <string name="whats_new_26_match_title">より納得できるマッチング</string>
     <string name="whats_new_26_match_body">曲名、アーティスト、アルバム、長さ、トラック番号をまとめて見るようになりました。同じ曲の別バージョンや、別のアーティストの同じ曲名は、確認なしには選ばれず、理由も表示されます。これまでのマッチはそのままです。今の基準で疑わしいものだけ、一度だけ確認します。更新後、以前見つからなかった曲をもう一度探します。</string>
