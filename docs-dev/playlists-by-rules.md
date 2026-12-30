@@ -81,7 +81,7 @@ would get the rules wrong). Of each list: the service (not the route nor the acc
 name. Left out: the list's own id, the id of the liked songs of a second account, an id that is an address or holds the account's
 name; that name is taken out of the playlist names too.
 
-Reading trusts nothing: 256 KB at most, limits on every text, number and count, unknown fields passed over, a wrong value
+Reading trusts nothing: 64 KB at most, limits on every text, number and count, unknown fields passed over, a wrong value
 refused by the field's name. The result is a `RuleList` with a new id that nobody has kept. A list no connected
 service lists has the provider `choose:<service>`; `RuleList.problem` says `rules_error_choose` as long as one is
 there, so neither a save, a preview nor a sync can use it. On servers of one's own (Plex, Jellyfin…) and

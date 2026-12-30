@@ -266,6 +266,9 @@ class TimeMachineRulesTest {
     }
 
     @Test fun rulesGoToAnotherServerAsAFile() {
+        // A service the user has added, as the page offers it.
+        Providers.install(Providers.engineFactories() + Providers.Factory("mem") { mem })
+        env.store.updateSettings { it.copy(connectors = listOf("mem")) }
         val made = api("POST", "rules", """{"name":"Nineties è","from":[{"service":"mem","playlist":"a/b"}],"minus":[{"service":"mem","playlist":"q"}],"yearFrom":1990,"yearTo":1999}""", 201)
         assertTrue(page("/tools/rules/${made.s("id")}").body().contains("href=\"/tools/rules/${made.s("id")}/file\""))
         val file = page("/tools/rules/${made.s("id")}/file")

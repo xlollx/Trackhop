@@ -27,7 +27,7 @@ class RulesFileTest {
         override val id get() = if (slot.isEmpty()) serviceId else "$serviceId@$slot"
         var fails = false
         override fun accountName(ctx: Env): String? = who
-        override suspend fun libraryEntries(ctx: Env, asTarget: Boolean) = listOf(Playlist(MusicProvider.LIKED_ID, "Liked songs"))
+        override fun libraryEntries(ctx: Env, asTarget: Boolean) = listOf(Playlist(MusicProvider.LIKED_ID, "Liked songs"))
         override suspend fun playlists(ctx: Env): List<Playlist> = if (fails) throw ProviderException("no network") else super.playlists(ctx)
     }
 

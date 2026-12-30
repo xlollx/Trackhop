@@ -33,7 +33,8 @@ import java.util.UUID
  */
 object RulesFile {
     const val MIME = "application/json"
-    const val MAX_BYTES = 256 * 1024
+    /** Room for thousands of names, and little enough for the form to be kept while the app is closed. */
+    const val MAX_BYTES = 64 * 1024
     private const val KIND = "rules"
     /** Raised only when a Trackhop that reads this one would get the rules wrong. */
     private const val VERSION = 1
