@@ -94,7 +94,8 @@ class SongTextFlowTest : FlowTest() {
     }
 
     private fun assertOpens(label: String) {
-        waitNode(label, hasClickAction() and (hasContentDescription(label) or hasText(label)))
+        // The merged tree: the click is the button's or the row's, the words are inside it.
+        waitFor(label) { compose.onAllNodes(hasClickAction() and (hasContentDescription(label) or hasText(label))).fetchSemanticsNodes().isNotEmpty() }
         val before = browser.hits
         click(label)
         waitFor("$label asks for a page") { browser.hits > before }
