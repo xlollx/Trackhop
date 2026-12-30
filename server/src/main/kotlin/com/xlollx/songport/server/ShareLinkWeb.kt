@@ -101,7 +101,7 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
         Html.postButton(back, env.text(if (c.byLinkOnly) "link_twins_make_by_link" else "link_twins_make_public", c.twin.name), "secondary", fields = mapOf("action" to "openlink", "with" to c.twin.service))
     }
     val title = if (all.size == 1) env.text("link_twins_switch_one", all[0].twin.name) else env.text("link_twins_switch")
-    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1">${if (follow) """<input type="hidden" name="follow" value="on">""" else ""}<p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows<p><button class="secondary">${th("web_update_the_link")}</button></p></form>${if (open.isEmpty()) "" else """<div class="actions">$open</div>"""}"""
+    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1">${if (follow) """<input type="hidden" name="follow" value="on">""" else ""}<p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows<p><button class="secondary">${th("web_update_the_link")}</button></p></form>${if (open.isEmpty()) "" else """<div class="actions" style="margin-bottom:16px">$open</div>"""}"""
 }
 
 /** "Let others get it on their own service": what it means and the button that turns it on, or the box for this link and the way to stop. */
@@ -117,7 +117,7 @@ private fun Web.followHtml(r: Web.Req, group: SharedGroup?, on: Boolean, back: S
     val kept = r.query.filterKeys { it == "chosen" || it.startsWith("with_") }.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
     val note = if (on) """<p class="err">${say("follow_key_note")}</p>""" else ""
     return """<form method="get" action="$back#send" id="follow"><input type="hidden" name="send" value="1">$kept$head<label class="check"><input type="checkbox" name="follow"${if (on) " checked" else ""}> <span>${say("follow_switch")}</span></label><p><button class="secondary">${th("web_update_the_link")}</button></p></form>$note
-<div class="actions">${Html.postButton(back, env.text("follow_stop"), "danger", mapOf("action" to "unfollow"), confirm = env.text("follow_stop_confirm"))}</div>"""
+<div class="actions" style="margin-bottom:16px">${Html.postButton(back, env.text("follow_stop"), "danger", mapOf("action" to "unfollow"), confirm = env.text("follow_stop_confirm"))}</div>"""
 }
 
 /** POST action=follow (others can follow the playlist from now on; its songs go out at once) and action=unfollow. */
