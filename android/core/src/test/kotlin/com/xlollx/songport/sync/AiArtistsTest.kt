@@ -14,6 +14,7 @@ class AiArtistsTest {
         """{"updated":"2026-12-01","sources":[],"artists":[
           {"spotify":"id1","name":"Velvet Echoes","src":["cennoxx"]},
           {"spotify":"id2","name":"Nox","src":["cennoxx"]},
+          {"spotify":"id5","name":"Nightbloomers","src":["cennoxx"]},
           {"spotify":"id3","name":"Twin Name","src":["cennoxx"]},
           {"spotify":"id4","name":"twin name!","src":["loved"]}]}""",
     )!!
@@ -21,7 +22,7 @@ class AiArtistsTest {
     private fun t(vararg artists: String, ids: List<String> = emptyList()) = Track("1", "Song", artists.toList(), artistIds = ids)
 
     @Test fun parsesTheFile() {
-        assertEquals(4, list.size)
+        assertEquals(5, list.size)
         assertEquals("2026-12-01", list.updated)
         assertNull(AiArtists.parse("not json"))
     }
@@ -42,6 +43,15 @@ class AiArtistsTest {
     @Test fun shortOrDoubledNamesAreNotMatchedByName() {
         assertNull(list.find(t("Nox"), emptySet()))
         assertNull(list.find(t("Twin Name"), emptySet()))
+    }
+
+    /** Without an artist id a name of one word is somebody else's too often: not blocked, by the main artist nor by a guest, as in the tool ([AiSongs.judge]). */
+    @Test fun aNameOfOneWordIsNotMatchedByName() {
+        assertNull(list.find(t("Nightbloomers"), emptySet()))
+        assertNull(list.find(t("Somebody Else", "Nightbloomers"), emptySet()))
+        assertFalse(Blocklist.Checker(emptyList(), list, emptySet()).blocks(t("Nightbloomers")))
+        assertNotNull(list.find(t("Nightbloomers", ids = listOf("id5")), emptySet()))
+        assertNotNull(list.find(t("Somebody Else", "Velvet Echoes"), emptySet()))
     }
 
     @Test fun notAiWins() {
