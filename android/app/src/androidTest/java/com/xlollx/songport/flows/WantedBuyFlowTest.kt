@@ -35,9 +35,8 @@ class WantedBuyFlowTest : FlowTest() {
     fun theBuyMenuAndTheFolderPointerShow() {
         launch(tabIntent(MainActivity.TAB_TOOLS))
         waitText(s(R.string.tools_transfer_title))
-        // Spotify, the first service, is chosen: nothing of it is "missing on my server".
-        org.junit.Assert.assertFalse(exists(s(R.string.tools_wanted_title)))
-        click("Jellyfin", substring = true)
+        // Spotify, the first service, is chosen, and it shows all the same: it is about the server the syncs go to, not
+        // about the service chosen for the tools (before 2.6.0 it showed only with a server chosen).
         waitText(s(R.string.tools_wanted_title))
         click(s(R.string.tools_wanted_title))
         // Where the list goes is a page of its own, a row away: nothing set up yet, and it says so.

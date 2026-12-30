@@ -1,5 +1,6 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.MainActivity
@@ -132,6 +133,18 @@ class FlavorFlowTest : FlowTest() {
         assertEquals("where plugins are published", !full, exists(s(R.string.plugins_where)))
         // No plugin on the test device: the Play build says so, and names nothing.
         if (!full) waitText(s(R.string.plugins_none))
+    }
+
+    /** Which no sync can write in: its row is in the search of the other builds only. */
+    @Test
+    fun newPipeIsNamedOnlyOutsideTheStores() {
+        openServicePicker()
+        compose.onNode(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.CHOOSER_SEARCH_TAG)).performTextReplacement("newpipe")
+        if (full) waitText("NewPipe")
+        else {
+            waitText(s(R.string.chooser_no_results, "newpipe"))
+            assertFalse(exists("NewPipe"))
+        }
     }
 
     @Test

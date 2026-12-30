@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MusicOff
@@ -93,6 +92,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
@@ -118,16 +120,18 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     FILES(Icons.Filled.Folder, R.string.files_title, R.string.tools_row_files, false),
     AI(Icons.Filled.AutoAwesome, R.string.ai_title, R.string.lb_row_desc, false),
     MANAGE(Icons.Filled.Edit, R.string.tools_manage_title, R.string.tools_row_manage, true),
+    SCAN(Icons.Filled.ContentCopy, R.string.tools_scan_title, R.string.tools_row_scan, true),
     EXPORT(Icons.Filled.Download, R.string.tools_export_title, R.string.tools_row_export, true),
     MAKE(Icons.Filled.PlaylistAdd, R.string.tools_make_title, R.string.tools_row_make, true),
     TRANSFER(Icons.Filled.SwapHoriz, R.string.tools_transfer_title, R.string.tools_row_transfer, true),
     BACKUP(Icons.Filled.Backup, R.string.backup_title, R.string.backup_row_desc, false),
     DEDUPE(Icons.Filled.CleaningServices, R.string.tools_dedupe_title, R.string.tools_row_dedupe, true),
+    // 1.18 (Features.v2), as MATCHES and LISTENED below: offered only with the release switch on.
+    TWINS(Icons.Filled.FilterNone, R.string.twins_title, R.string.tools_row_twins, true),
     TIMEMACHINE(Icons.Filled.History, R.string.time_machine_title, R.string.time_machine_line, false),
     NEWS(Icons.Filled.NotificationsNone, R.string.notices_title, R.string.notices_row, false),
     RULES(Icons.Filled.FilterList, R.string.rules_label, R.string.rules_line, false),
     CHAT(Icons.AutoMirrored.Filled.Chat, R.string.chat_label, R.string.chat_line, false),
-    SCAN(Icons.Filled.ContentCopy, R.string.tools_scan_title, R.string.tools_row_scan, true),
     FINDER(Icons.Filled.Search, R.string.finder_label, R.string.finder_line, false),
     STATS(Icons.Filled.Insights, R.string.stats_title, R.string.stats_row_desc, false),
     UNPLAYABLE(Icons.Filled.MusicOff, R.string.tools_unplayable_title, R.string.tools_row_unplayable, true),
@@ -139,16 +143,14 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     SERVER(Icons.Filled.Cloud, R.string.server_title, R.string.server_row_desc, false),
     SHARED(Icons.Filled.Groups, R.string.shared_title, R.string.shared_row_desc, false),
     RECENT(Icons.Filled.History, R.string.recent_transfers_title, R.string.recent_transfers_row, false),
-    // 1.18 (Features.v2): offered only with the release switch on.
     MATCHES(Icons.Filled.Link, R.string.saved_matches_title, R.string.tools_row_saved_matches, false),
-    TWINS(Icons.Filled.FilterNone, R.string.twins_title, R.string.tools_row_twins, true),
     LISTENED(Icons.Filled.Headphones, R.string.listened_title, R.string.tools_row_listened, false),
     /** The songs a discussion or any text names ([com.xlollx.songport.sync.SongsInText]), as a File playlist. */
     TEXT(Icons.AutoMirrored.Filled.ManageSearch, R.string.songs_text_title, R.string.songs_text_row, false),
-    /** Not in the store builds ([NewPipeTool.here]). */
+    /** Opened from [FILES], not a row of the list. Not in the store builds ([NewPipeTool.here]). */
     NEWPIPE(Icons.Filled.Archive, NewPipeTool.title, NewPipeTool.row, false);
 
-    /** Works on the service chosen at the top of the list (Transfer picks its own two). */
+    /** Works on the service chosen at the top of the list, in its part of it, in the order of these names (Transfer picks its own two). */
     val usesSelectedService: Boolean get() = needsService && this != TRANSFER
 
     /** False when the chosen service cannot do what the tool needs. */
@@ -163,9 +165,9 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
 }
 
 /**
- * Strumenti, grouped by what you want to do: see your music, move and copy it, clean it up, share
- * it, keep it safe. Most tools work on one service, picked once at the top (its logo then marks
- * the tools that use it); with no service connected those tools say so and point to Accounts.
+ * Strumenti, in two parts. First the service, picked once, and under its name the tools that work on it; with no
+ * service connected, one card says so, names them and points to Accounts. Then those that work on every service,
+ * grouped by what you want to do: see your music, move and copy it, create, keep it safe.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -240,7 +242,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
     val listScroll = rememberScrollState()
 
     val current = open
-    fun close() { open = null; onLeft() }
+    fun close() { if (open == Tool.NEWPIPE) open = Tool.FILES else { open = null; onLeft() } }
     // "Export the songs not found" (#73), from its row in the list: composed even when closed, for the file pickers' answers.
     var exporting by rememberSaveable { mutableStateOf(false) }
     val notFound = remember(storeData.jobs, storeData.reports) { notFoundCount(storeData) }
@@ -290,7 +292,8 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                 if (current == Tool.WANTED) Box(Modifier.padding(padding)) {
                     WantedPage(local, wantedSync, { wantedSync = null }, onGoToSyncs = onGoToSyncs, where = wantedWhere, onWhere = { wantedWhere = it }, barHeight = { barHeight = it })
                 } else Column(
-                    Modifier.padding(padding).verticalScroll(rememberScrollState())
+                    // Each page from its top: one tool can open another (File playlists, Playlists for NewPipe).
+                    Modifier.padding(padding).verticalScroll(androidx.compose.runtime.key(current) { rememberScrollState() })
                         .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalBottomBarInset.current),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -298,7 +301,10 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         ServicePicker(connected, provider.id, { selectedId = it })
                     }
                     when (current) {
-                        Tool.FILES -> FilesCard(local, onManage = onManageFiles, onSendTo = onSendTo, start = openFiles, onStarted = onFilesOpened)
+                        Tool.FILES -> {
+                            FilesCard(local, onManage = onManageFiles, onSendTo = onSendTo, start = openFiles, onStarted = onFilesOpened)
+                            NewPipeTool.OtherApps { open = Tool.NEWPIPE }
+                        }
                         Tool.AI -> AiPlaylistCard(local, onSyncStarted)
                         Tool.EXPORT -> provider?.let { ExportCard(it, local) }
                         Tool.MAKE -> provider?.let { MakePlaylistCard(it, local, onSyncStarted, onGoToAccounts) }
@@ -333,12 +339,23 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
     ) {
         // A playlist a tool made and could not fill to the end (the app closed, the page left): Continue.
         HalfMadeCards(snackbar)
-        // The service the playlist tools work on, chosen once, in plain sight.
+        // The service the playlist tools work on, chosen once, in plain sight, and those tools under its name.
+        val onService = Tool.entries.filter { t ->
+            t.usesSelectedService && when (t) {
+                Tool.TWINS -> v2
+                // Only for who has a personal server: nobody else has files to tag, or songs without lyrics to fill.
+                Tool.MBTAGS -> connected.any { it.matchesByMbid }
+                Tool.LYRICS -> v2 && connected.any { it.lyricsSupport != LyricsSupport.NONE }
+                else -> true
+            }
+        }
         if (provider == null) {
             PrefSection(stringResource(R.string.tools_service_title)) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.empty_tools_title), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.empty_tools_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // What a service brings, by name: said here once, not as a greyed row each.
+                    Text(onService.map { stringResource(it.titleRes) }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(4.dp))
                     Button(onClick = onGoToAccounts, modifier = Modifier.heightIn(min = 48.dp)) {
                         Icon(Icons.Filled.AccountCircle, null, modifier = Modifier.size(18.dp))
@@ -351,16 +368,30 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
             PrefSection(stringResource(R.string.tools_service_title), description = stringResource(R.string.tools_service_hint)) {
                 ServicePicker(connected, provider.id, { selectedId = it }, Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
             }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                PartTitle(provider.label(ctx), provider)
+                PrefSection(null) {
+                    onService.forEach { t ->
+                        ToolRow(t, provider) {
+                            when (t) {
+                                Tool.MANAGE -> onManage(provider)
+                                Tool.SCAN -> onScan(provider)
+                                Tool.UNPLAYABLE -> onUnplayable(provider)
+                                else -> open = t
+                            }
+                        }
+                    }
+                }
+            }
         }
 
+        // The rest works on every service, whichever is chosen above.
+        PartTitle(stringResource(R.string.saved_matches_all_services))
         PrefSection(stringResource(R.string.tools_section_music), accent = JobColor.BLUE, description = stringResource(R.string.tools_section_music_desc)) {
             ToolRow(Tool.FINDER, provider) { open = Tool.FINDER }
             ToolRow(Tool.STATS, provider) { onStats() }
-            ToolRow(Tool.MANAGE, provider) { onManage(it!!) }
-            ToolRow(Tool.SCAN, provider) { onScan(it!!) }
-            // Only for who syncs to a server of their own, and only on such a server (Navidrome, Jellyfin,
-            // Plex…): the songs it still lacks. A streaming service chosen above has nothing "missing on my server".
-            if (hasServerSync && provider != null && com.xlollx.songport.sync.Wanted.isServer(provider.id)) ToolRow(Tool.WANTED, provider) { wantedSync = null; wantedWhere = false; open = Tool.WANTED }
+            // Only for who syncs to a server of their own (Navidrome, Jellyfin, Plex…): the songs it still lacks.
+            if (hasServerSync) ToolRow(Tool.WANTED, provider) { wantedSync = null; wantedWhere = false; open = Tool.WANTED }
             // Every service's songs not found, as a file or a File playlist.
             if (notFound > 0) ToolRow(Tool.NOTFOUND, provider) { exporting = true }
             // Only with "Coordinate with my server" set: the server's syncs, run and reviewed from here.
@@ -371,28 +402,14 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
 
         PrefSection(stringResource(R.string.tools_section_move), accent = JobColor.TEAL, description = stringResource(R.string.tools_section_move_desc)) {
             ToolRow(Tool.TRANSFER, provider) { onTransfer() }
-            ToolRow(Tool.EXPORT, provider) { open = Tool.EXPORT }
-            ToolRow(Tool.MAKE, provider) { open = Tool.MAKE }
             ToolRow(Tool.RULES, provider) { open = Tool.RULES }
             ToolRow(Tool.CHAT, provider) { open = Tool.CHAT }
             ToolRow(Tool.FILES, provider) { open = Tool.FILES }
             ToolRow(Tool.TEXT, provider) { open = Tool.TEXT }
-            if (NewPipeTool.here) ToolRow(Tool.NEWPIPE, provider) { open = Tool.NEWPIPE }
             // The one-off transfers (a setlist to a playlist): not syncs, kept a week for their review.
             if (hasOneOffs) ToolRow(Tool.RECENT, provider) { open = Tool.RECENT }
             // 1.18 (Features): what Trackhop remembers across all syncs, fixed once for all of them.
             if (v2) ToolRow(Tool.MATCHES, provider) { open = Tool.MATCHES }
-        }
-
-        PrefSection(stringResource(R.string.tools_section_clean), accent = JobColor.ORANGE, description = stringResource(R.string.tools_section_clean_desc)) {
-            ToolRow(Tool.DEDUPE, provider) { open = Tool.DEDUPE }
-            // 1.18 (Features): the copies of a playlist left by repeated transfers.
-            if (v2) ToolRow(Tool.TWINS, provider) { open = Tool.TWINS }
-            ToolRow(Tool.UNPLAYABLE, provider) { onUnplayable(it!!) }
-            // Only for who has a personal server: nobody else has files to tag.
-            if (connected.any { it.matchesByMbid }) ToolRow(Tool.MBTAGS, provider) { open = Tool.MBTAGS }
-            // 1.18 (Features): the songs of a personal server without lyrics, and lyrics from LRCLIB.
-            if (v2 && connected.any { it.lyricsSupport != LyricsSupport.NONE }) ToolRow(Tool.LYRICS, provider) { open = Tool.LYRICS }
         }
 
         PrefSection(stringResource(R.string.tools_section_share), accent = JobColor.PINK, description = stringResource(R.string.tools_section_share_desc)) {
@@ -408,34 +425,38 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
     }
 }
 
+/** The name of one of the list's two parts: the chosen service, with its logo, or all of them. */
+@Composable
+private fun PartTitle(text: String, service: MusicProvider? = null) {
+    Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (service != null) {
+            Box(Modifier.clearAndSetSemantics {}) { ProviderBadge(service, 28.dp, accountRing(service.id)) }
+            Spacer(Modifier.width(10.dp))
+        }
+        Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+    }
+}
+
 /**
- * One tool in the list: icon, name, one line of what it does. A tool that works on the chosen
- * service ends with that service's logo; with no service, or one that cannot do it, the row is
- * dimmed and says why instead. [onClick] gets the chosen service (null only for tools without one).
+ * One tool in the list: icon, name, one line of what it does. With no service for a tool that needs
+ * one, or one that cannot do it, the row is dimmed and says why instead.
  */
 @Composable
-private fun ToolRow(tool: Tool, provider: MusicProvider?, beta: Boolean = false, onClick: (MusicProvider?) -> Unit) {
+private fun ToolRow(tool: Tool, provider: MusicProvider?, beta: Boolean = false, onClick: () -> Unit) {
     val reason: String? = when {
         !tool.needsService -> null
         provider == null -> stringResource(R.string.tools_none)
         !tool.availableOn(provider) -> stringResource(R.string.tools_unavailable_on, provider.displayName)
         else -> null
     }
-    val showService = reason == null && provider != null && tool.usesSelectedService
     PrefRow(
         tool.icon,
         stringResource(tool.titleRes),
         reason ?: stringResource(tool.descRes),
         enabled = reason == null,
         badge = if (beta) { { StatusPill(stringResource(R.string.beta), Tone.Neutral) } } else null,
-        trailing = if (showService) { {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ProviderBadge(provider, 24.dp, accountRing(provider?.id))
-                Spacer(Modifier.width(4.dp))
-                Icon(Icons.Filled.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        } } else null,
-    ) { onClick(provider) }
+        onClick = onClick,
+    )
 }
 
 /** Una playlist qualsiasi del servizio diventa un file CSV o M3U scelto dal selettore di sistema. */
