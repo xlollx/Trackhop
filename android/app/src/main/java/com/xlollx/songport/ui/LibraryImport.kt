@@ -55,6 +55,7 @@ import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.importStream
 import com.xlollx.songport.sync.AppBackup
+import com.xlollx.songport.sync.FileUpdate
 import com.xlollx.songport.sync.ItunesLibrary
 import com.xlollx.songport.sync.PlaylistFiles
 import com.xlollx.songport.sync.SearchText
@@ -134,6 +135,9 @@ object LibraryImport {
         job?.cancel()
         state.value = State.Reading(name, 0, total, library = false)
         job = scope.launch {
+            try {
+                if (asksFirst(app, uri, name, total, { !isActive })) { state.value = State.Idle; return@launch }
+            } catch (e: java.util.concurrent.CancellationException) { return@launch }
             var leftOut = ItunesLibrary.LeftOut()
             val added = try {
                 val input = app.contentResolver.openInputStream(uri) ?: error(app.getString(R.string.library_cannot_open))
@@ -153,6 +157,40 @@ object LibraryImport {
             }
             imported.value++
             state.value = State.Done(listOf(added.id to added.trackCount), added, null, leftOut)
+        }
+    }
+
+    /**
+     * True when a new import named [name] has the name of a playlist that is here (#267): [FileUpdates] then asks
+     * whether to update that one. A file that would not do for an update is left to the import. Off the main thread.
+     */
+    fun asksFirst(ctx: Context, uri: Uri, name: String, total: Long = -1, cancelled: () -> Boolean = { false }): Boolean {
+        val id = LocalFilesProvider.namesake(ctx.env, LocalFilesProvider.nameOf(name)) ?: return false
+        val read = try {
+            FileUpdate.read(ctx.env, id, name, ctx.getString(R.string.liked_songs), { n -> if (total > SMALL_FILE) state.value = State.Reading(name, n, total, library = false) }, cancelled) { open(ctx, uri) }
+        } catch (_: FileUpdate.Refused) { return false }
+        FileUpdates.ask(ctx, name, listOf(FileUpdates.Item(id, read)), exists = true)
+        return true
+    }
+
+    /** "Update from file" (#267): [uri] read for [playlistId], then [FileUpdates] shows what it would change. */
+    fun startUpdate(ctx: Context, uri: Uri, name: String, playlistId: String) {
+        val app = ctx.applicationContext
+        val total = size(app, uri)
+        // A small one takes a moment.
+        val slow = total < 0 || total > SMALL_FILE
+        job?.cancel()
+        state.value = if (slow) State.Reading(name, 0, total, library = false) else State.Idle
+        job = scope.launch {
+            try {
+                val read = FileUpdate.read(app.env, playlistId, name, app.getString(R.string.liked_songs), { if (slow) state.value = State.Reading(name, it, total, library = false) }, { !isActive }) { open(app, uri) }
+                FileUpdates.ask(app, name, listOf(FileUpdates.Item(playlistId, read)), exists = false)
+            } catch (e: java.util.concurrent.CancellationException) {
+                return@launch
+            } catch (e: Exception) {
+                FileUpdates.state.value = FileUpdates.State.Said(FileUpdates.why(app, e, playlistId, name))
+            }
+            state.value = State.Idle
         }
     }
 
@@ -184,7 +222,14 @@ object LibraryImport {
                 state.value = State.Done(emptyList(), null, app.getString(R.string.library_failed, e.message ?: e.javaClass.simpleName)); return@launch
             }
             if (lib.worthPicking) state.value = State.Picking(System.nanoTime(), name, lib)
-            else add(app, name, lib, emptyList(), whole = true)
+            else {
+                // One list only: it may be a newer one of a playlist that is here.
+                val songs = lib.asOneList(); val id = LocalFilesProvider.namesake(app.env, LocalFilesProvider.nameOf(name))
+                if (id != null && songs.isNotEmpty()) {
+                    FileUpdates.ask(app, name, listOf(FileUpdates.Item(id, lib.forUpdate(songs))), exists = true)
+                    state.value = State.Idle
+                } else add(app, name, lib, emptyList(), whole = true)
+            }
         }
     }
 
@@ -194,10 +239,42 @@ object LibraryImport {
         state.value = State.Idle
     }
 
-    fun pick(ctx: Context, p: State.Picking, picked: List<ItunesLibrary.Playlist>, whole: Boolean, filters: List<QueuedFilter> = emptyList()) {
+    /** [same]: those with the name of a playlist that is here update it, once [FileUpdates] has shown what changes (#267). */
+    fun pick(ctx: Context, p: State.Picking, picked: List<ItunesLibrary.Playlist>, whole: Boolean, filters: List<QueuedFilter> = emptyList(), same: Boolean = false) {
         val app = ctx.applicationContext
         state.value = State.Adding(p.name)
-        job = scope.launch { add(app, p.name, p.library, picked, whole, filters) }
+        job = scope.launch {
+            val updates = LinkedHashMap<String, FileUpdate.Read>()
+            fun kept(name: String, songs: () -> List<com.xlollx.songport.model.Track>): Boolean {
+                val id = if (same) LocalFilesProvider.namesake(app.env, name) else null
+                if (id == null || id in updates) return false
+                updates[id] = p.library.forUpdate(songs().ifEmpty { return false })
+                return true
+            }
+            val fresh = picked.filterNot { pl -> kept(pl.name) { p.library.tracksOf(pl) } }
+            val lists = filters.filterNot { q -> kept(q.name) { p.library.filter(q.filter) } }
+            val all = whole && !kept(LocalFilesProvider.nameOf(p.name)) { p.library.asOneList() }
+            if (updates.isEmpty()) return@launch add(app, p.name, p.library, fresh, all, lists)
+            var said: String? = null
+            if (fresh.isNotEmpty() || lists.isNotEmpty() || all) {
+                add(app, p.name, p.library, fresh, all, lists)
+                said = (state.value as? State.Done)?.let { text(app, it) }
+            }
+            FileUpdates.ask(app, p.name, updates.map { (id, read) -> FileUpdates.Item(id, read) }, exists = false, note = said)
+            state.value = State.Idle
+        }
+    }
+
+    /** What an import did, in words. */
+    fun text(ctx: Context, s: State.Done): String {
+        val names = s.added.joinToString(", ") { it.first }
+        val text = when {
+            s.error != null && s.added.isEmpty() -> s.error
+            s.error != null -> ctx.getString(R.string.library_partial, names, s.error)
+            s.single != null -> ctx.getString(R.string.csv_imported, s.single.trackCount)
+            else -> ctx.resources.getQuantityString(R.plurals.library_added, s.added.size, s.added.size, names)
+        }
+        return leftOutText(ctx, s.leftOut)?.takeIf { s.error == null }?.let { text + "\n" + it } ?: text
     }
 
     private fun add(ctx: Context, fileName: String, lib: ItunesLibrary, picked: List<ItunesLibrary.Playlist>, whole: Boolean, filters: List<QueuedFilter> = emptyList()) {
@@ -252,6 +329,7 @@ fun LibraryImportHost(snackbar: SnackbarHostState, onSendTo: (id: String, name: 
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by LibraryImport.state.collectAsState()
+    FileUpdatesHost(snackbar)
     when (val s = state) {
         is LibraryImport.State.Reading -> ReadingDialog(s)
         is LibraryImport.State.Adding -> SheetDialog(
@@ -263,13 +341,7 @@ fun LibraryImportHost(snackbar: SnackbarHostState, onSendTo: (id: String, name: 
         is LibraryImport.State.Picking -> PickDialog(s)
         is LibraryImport.State.Done -> LaunchedEffect(s) {
             LibraryImport.clear()
-            val names = s.added.joinToString(", ") { it.first }
-            val text = when {
-                s.error != null && s.added.isEmpty() -> s.error
-                s.error != null -> ctx.getString(R.string.library_partial, names, s.error)
-                s.single != null -> ctx.getString(R.string.csv_imported, s.single.trackCount)
-                else -> ctx.resources.getQuantityString(R.plurals.library_added, s.added.size, s.added.size, names)
-            }.let { t -> LibraryImport.leftOutText(ctx, s.leftOut)?.takeIf { s.error == null }?.let { t + "\n" + it } ?: t }
+            val text = LibraryImport.text(ctx, s)
             scope.launch {
                 val single = s.single
                 val res = snackbar.showSnackbar(
@@ -326,6 +398,11 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
     fun set(i: Int, on: Boolean) { tickedText = (if (on) ticked + i else ticked - i).sorted().joinToString(",") }
     var queueText by rememberSaveable(p.token) { mutableStateOf("") }
     val queue = remember(queueText) { QueuedFilter.decodeAll(queueText) }
+    // The playlists here with the name of one of the file's: they can be updated in its place (#267).
+    var same by rememberSaveable(p.token) { mutableStateOf(false) }
+    val here = remember(p.token, queue) {
+        (choices.map { it.name } + queue.map { it.name } + LocalFilesProvider.nameOf(p.name)).mapNotNull { LocalFilesProvider.namesake(ctx.env, it) }.distinct()
+    }
     val count = ticked.size + queue.size + if (whole) 1 else 0
 
     // The rows to show: folder headings, then the smart ones, then "all at once".
@@ -355,7 +432,7 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
                 bottomBar = {
                     Surface(tonalElevation = 2.dp) {
                         Button(
-                            onClick = { LibraryImport.pick(ctx, p, ticked.sorted().map { choices[it] }, whole, queue) },
+                            onClick = { LibraryImport.pick(ctx, p, ticked.sorted().map { choices[it] }, whole, queue, same) },
                             enabled = count > 0,
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
                         ) { Text(pluralStringResource(R.plurals.library_import, count, count)) }
@@ -379,6 +456,7 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
                                 TextButton(onClick = { tickedText = shown.joinToString(",") }) { Text(stringResource(R.string.library_select_all)) }
                                 TextButton(onClick = { tickedText = ""; whole = false }) { Text(stringResource(R.string.library_select_none)) }
                             }
+                            if (here.isNotEmpty()) CheckRow(same, stringResource(R.string.fileup_same_names, here.take(5).joinToString(", ") + if (here.size > 5) "…" else ""), null) { same = it }
                         }
                     }
                     items(rows, key = { r -> r.heading?.let { "h:$it" } ?: if (r.isWhole) "whole" else "p:${r.index}" }) { r ->
@@ -406,12 +484,12 @@ private fun PickDialog(p: LibraryImport.State.Picking) {
 }
 
 @Composable
-private fun CheckRow(checked: Boolean, title: String, sub: String, onChange: (Boolean) -> Unit) {
+private fun CheckRow(checked: Boolean, title: String, sub: String?, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = checked, onCheckedChange = onChange)
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = if (sub == null) Int.MAX_VALUE else 2)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
