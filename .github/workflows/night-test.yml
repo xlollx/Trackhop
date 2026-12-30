@@ -1,0 +1,245 @@
+name: Night test
+
+# Two hours of real life for the Docker image and the Desktop package, between three made-up music
+# servers (scripts/night/fake_music.py): syncs on a schedule, and multi syncs, some kept equal and one
+# copied from one playlist (multi.py). A clean restart, the network cut for ten minutes, a kill while
+# idle, then 21 more at random moments: syncs and multi syncs at work, files being saved. Memory, open
+# files and threads are measured every 20 seconds; every half hour what is still held after a full
+# collection, and which part of the process the resident memory is. scripts/night/night.py drives it
+# and says what did not hold.
+#
+# At night, when what it tries changed since the last green night; by hand for any branch that has it:
+# 24 minutes for a quick look, up to 330 (the added time is undisturbed, for a slow leak; what there is
+# after 60 and after 150 minutes is uploaded then). No secrets, no real service (musicbrainz.org and
+# Deezer are blocked), writes nothing. Not a required check.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'How long: 24 for a quick look, 115 or more for the hourly checks, 330 at most'
+        default: '120'
+  schedule:
+    - cron: '17 1 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: night-test-${{ github.ref }}-${{ inputs.minutes }}
+  cancel-in-progress: true
+
+env:
+  MINUTES: ${{ inputs.minutes || '120' }}
+  TZ: UTC
+
+jobs:
+  changed:
+    name: Did the code change since the last green night
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          go=true
+          # At night: what changed since the last green night? A red night is run again. GitHub names 300 files at most:
+          # with that many, it runs.
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/night-test.yml/runs?event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
+            if [ -n "$last" ]; then
+              files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$last...$GITHUB_SHA" --jq '.files[] | .filename, .previous_filename // empty')
+              tried='^(android/(core|ytm|yandex|bridge)/|android/app/(build\.gradle$|src/main/res/)|server/|scripts/night/|\.github/(scripts/pinned-jdk\.sh|workflows/night-test\.yml)$)'
+              if [ "$(wc -l <<< "$files")" -lt 300 ] && ! grep -qE "$tried" <<< "$files"; then go=false; fi
+            fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+  docker:
+    name: Docker image
+    needs: changed
+    if: needs.changed.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: The code to try
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Image to try
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: server/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: trackhop:night
+          cache-from: type=gha
+
+      - name: The night
+        working-directory: scripts/night
+        run: |
+          echo "Code: $(git log -1 --format='%h %s')" | tee -a "$GITHUB_STEP_SUMMARY"
+          . ./docker.env.sh
+          docker network create front && docker network create music
+          for x in a:4701 b:4702 c:4703; do
+            docker run -d --name "fake-${x%:*}" --network music -p "127.0.0.1:${x#*:}:${x#*:}" -v "$PWD/fake_music.py:/fake.py:ro" python:3.13-alpine python -u /fake.py "${x%:*}" "${x#*:}"
+          done
+          mkdir -p data
+          # No restart policy: a server that ends by itself must be seen, not covered up.
+          docker create --name trackhop --network front -p 127.0.0.1:8080:8080 --memory 1g -e TZ=UTC \
+            --add-host musicbrainz.org:127.0.0.1 --add-host api.deezer.com:127.0.0.1 \
+            -e SONGPORT_PASSWORD="$PASSWORD" -e SONGPORT_UPDATE_CHECK=false \
+            -e JAVA_OPTS=-XX:NativeMemoryTracking=summary -v "$DATA:/data" trackhop:night
+          docker network connect music trackhop
+          docker start trackhop
+          WHAT="Docker image" ./begin.sh
+
+      - name: So far, 60 minutes in
+        id: at60
+        continue-on-error: true
+        working-directory: scripts/night
+        run: ./look.sh docker 60
+
+      - uses: actions/upload-artifact@v7
+        if: steps.at60.outputs.early
+        continue-on-error: true
+        with:
+          name: night-docker-60
+          path: scripts/night/early
+          retention-days: 14
+
+      - name: So far, 150 minutes in
+        id: at150
+        continue-on-error: true
+        working-directory: scripts/night
+        run: ./look.sh docker 150
+
+      - uses: actions/upload-artifact@v7
+        if: steps.at150.outputs.early
+        continue-on-error: true
+        with:
+          name: night-docker-150
+          path: scripts/night/early
+          retention-days: 14
+
+      - name: The end
+        working-directory: scripts/night
+        run: ./look.sh docker end
+
+      - name: What it said
+        if: always()
+        working-directory: scripts/night
+        run: docker logs trackhop > trackhop.out 2>&1 || true
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: night-docker
+          path: |
+            scripts/night/samples.csv
+            scripts/night/heap-*.txt
+            scripts/night/native-*.txt
+            scripts/night/night.out
+            scripts/night/trackhop.out
+          retention-days: 14
+
+  desktop:
+    name: Desktop package
+    needs: changed
+    if: needs.changed.outputs.go == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      XDG_DATA_HOME: ${{ github.workspace }}/night-home
+    steps:
+      - name: The code to try
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: JDK 21, the file the packages are made with
+        id: jdk
+        run: if [ -f .github/scripts/pinned-jdk.sh ]; then .github/scripts/pinned-jdk.sh 21; fi
+
+      - name: Setup JDK 21 (jpackage)
+        uses: actions/setup-java@v6
+        with:
+          distribution: ${{ steps.jdk.outputs.file && 'jdkfile' || 'temurin' }}
+          jdk-file: ${{ steps.jdk.outputs.file }}
+          java-version: ${{ steps.jdk.outputs.file && '21.0.13' || '21' }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Package
+        run: |
+          sudo apt-get install -y -q fakeroot
+          gradle -p server installDist desktopLibs --no-daemon --stacktrace
+          server/desktop/package.sh
+
+      - name: The night
+        working-directory: scripts/night
+        run: |
+          echo "Code: $(git log -1 --format='%h %s')" | tee -a "$GITHUB_STEP_SUMMARY"
+          export APP="$GITHUB_WORKSPACE/server/build/desktop/out/Trackhop/bin/Trackhop"
+          . ./desktop.env.sh
+          echo "127.0.0.1 musicbrainz.org api.deezer.com" | sudo tee -a /etc/hosts
+          for x in a:4701 b:4702 c:4703; do nohup python3 fake_music.py "${x%:*}" "${x#*:}" > "fake-${x%:*}.out" 2>&1 < /dev/null & done
+          sleep 2
+          sh -c "$CMD_START" < /dev/null > /dev/null 2>&1
+          WHAT="Desktop package (Linux)" ./begin.sh
+
+      - name: So far, 60 minutes in
+        id: at60
+        continue-on-error: true
+        working-directory: scripts/night
+        run: ./look.sh desktop 60
+
+      - uses: actions/upload-artifact@v7
+        if: steps.at60.outputs.early
+        continue-on-error: true
+        with:
+          name: night-desktop-60
+          path: scripts/night/early
+          retention-days: 14
+
+      - name: So far, 150 minutes in
+        id: at150
+        continue-on-error: true
+        working-directory: scripts/night
+        run: ./look.sh desktop 150
+
+      - uses: actions/upload-artifact@v7
+        if: steps.at150.outputs.early
+        continue-on-error: true
+        with:
+          name: night-desktop-150
+          path: scripts/night/early
+          retention-days: 14
+
+      - name: The end
+        working-directory: scripts/night
+        run: ./look.sh desktop end
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: night-desktop
+          path: |
+            scripts/night/samples.csv
+            scripts/night/heap-*.txt
+            scripts/night/native-*.txt
+            scripts/night/night.out
+            scripts/night/trackhop.out
+          retention-days: 14
