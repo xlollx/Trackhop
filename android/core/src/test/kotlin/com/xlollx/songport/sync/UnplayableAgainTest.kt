@@ -90,6 +90,21 @@ class UnplayableAgainTest {
         assertEquals("then the one before", listOf("Q" to 1), last())
     }
 
+    /** Two fixes in one tick of the clock, or with the clock put back in between: the last one is the one made last. */
+    @Test fun theLastFixDoesNotHangOnTheClock() = runBlocking {
+        s.lists["Q"] = mutableListOf(song("e1", "Three", false))
+        val q = Playlist("Q", "Q")
+        suspend fun put(pl: Playlist, id: String, new: String) = LibraryTools.applyUnplayable(env, s, pl, listOf(s.unplayable(env, pl.id).first { it.track.id == id } to song(new)), emptyList()).fix!!
+        LibraryTools.fixClock = { 1_000 }
+        try {
+            LibraryTools.oneFix(env, listOf(put(q, "e1", "o1"), put(playlist, "d1", "n1")))
+            LibraryTools.undoUnplayable(env, s, LibraryTools.lastUnplayableFix(env, s, "P")!!)
+            LibraryTools.fixClock = { 500 }
+            put(playlist, "d2", "n2")
+            assertEquals(listOf("P"), LibraryTools.lastFixes(env, s, listOf(q, playlist)).map { it.playlistId })
+        } finally { LibraryTools.fixClock = System::currentTimeMillis }
+    }
+
     /** As on 26 December: a fix asked while an undo is between its two steps. */
     @Test fun aFixWaitsForTheUndoAtWork() = runBlocking {
         LibraryTools.applyUnplayable(env, s, playlist, listOf(dead("d1") to song("n1", "One")), emptyList())

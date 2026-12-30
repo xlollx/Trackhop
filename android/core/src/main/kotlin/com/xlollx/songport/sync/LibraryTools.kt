@@ -453,7 +453,7 @@ object LibraryTools {
             val added = listed.lastOrNull { it.id == idOf(new) }?.also { listed -= it } ?: new
             UnplayableSwap(entry.track, added, entry.index, stays = entry in back || entry.track.id in stay, cameBack = entry in back)
         } + gone.map { UnplayableSwap(it.track, null, it.index) }).map { it.copy(noted = SongSwaps.notedGone(ctx, provider.id, playlist.id, it.removed.id)) }
-        val fix = UnplayableFix(provider.id, playlist.id, playlist.name, maxOf(System.currentTimeMillis(), (lastUnplayableFix(ctx, provider, playlist.id)?.at ?: 0) + 1), swaps)
+        val fix = UnplayableFix(provider.id, playlist.id, playlist.name, fixTime(ctx, provider.id, playlist.id), swaps)
         keepFix(ctx, fix)
         ctx.log("unplayable", "${provider.displayName} / ${playlist.name}: ${applied.size} replaced, ${gone.size} removed" +
             if (why != null) ", ${stays.size} still there: ${why.message?.take(160)}" else "")
@@ -575,6 +575,15 @@ object LibraryTools {
         val last = all.maxByOrNull { it.at } ?: return emptyList()
         val together = fixes(ctx)[lastKey(provider.id)]?.let { runCatching { com.xlollx.songport.net.json.decodeFromString<Map<String, Long>>(it) }.getOrNull() }.orEmpty()
         return if (together[last.playlistId] == last.at) all.filter { together[it.playlistId] == it.at } else listOf(last)
+    }
+    /** For the tests. */
+    internal var fixClock: () -> Long = System::currentTimeMillis
+    /** When a fix is made: after every one made on that service before, whatever the clock says, as [lastFixes] and the undo tell them apart by it. */
+    private fun fixTime(ctx: Env, providerId: String, playlistId: String): Long = synchronized(toolLocks) {
+        val all = fixes(ctx)
+        // Of a version that did not count them, the playlist's own.
+        val own = all[fixKey(providerId, playlistId)]?.let { runCatching { com.xlollx.songport.net.json.decodeFromString<UnplayableFix>(it).at }.getOrNull() } ?: 0
+        maxOf(fixClock(), own + 1, (all["at:$providerId"]?.toLongOrNull() ?: 0) + 1).also { all["at:$providerId"] = "$it" }
     }
     private fun lastKey(providerId: String) = "last:$providerId"
 
