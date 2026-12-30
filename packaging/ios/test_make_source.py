@@ -60,9 +60,35 @@ class Source(unittest.TestCase):
         self.assertLessEqual({"name", "apps", "news"}, set(source))
         app = source["apps"][0]
         self.assertLessEqual({"name", "bundleIdentifier", "developerName", "localizedDescription", "iconURL", "versions", "appPermissions"}, set(app))
-        self.assertNotIn("marketplaceID", app)
-        self.assertNotIn("buildVersion", app["versions"][0])
         self.assertTrue(app["name"].isascii())
+
+    def test_one_source_is_good_for_sidestore_and_for_altstore_classic(self):
+        """The rules of the two makers' pages (links in README.md) that a wrong word in the template would break in silence."""
+        ipa = self.ipa()
+        source = make(ipa, "First.", date="2026-12-31")
+        app = source["apps"][0]
+        # SideStore: with one of these it takes the source for one of Apple's notarized ones, and refuses it.
+        for field in ("marketplaceID", "buildVersion", "build", "Build"):
+            self.assertNotIn(f'"{field}"', json.dumps(source))
+        # AltStore: refuses an app whose permissions are not the .ipa's: all of them, and only them. Unsigned, it has no entitlements.
+        with zipfile.ZipFile(ipa) as z:
+            info = plistlib.loads(z.read("Payload/Trackhop.app/Info.plist"))
+        self.assertEqual({k: v for k, v in info.items() if k.endswith("UsageDescription")}, app["appPermissions"]["privacy"])
+        self.assertEqual([], app["appPermissions"]["entitlements"])
+        for v in app["versions"]:
+            self.assertLessEqual({"version", "date", "downloadURL", "size"}, set(v))
+            self.assertRegex(v["date"], r"^\d{4}-\d\d-\d\d$")
+            self.assertIs(int, type(v["size"]))
+        # The values AltStore's page allows.
+        self.assertIn(app["category"], {"developer", "entertainment", "games", "lifestyle", "other", "photo-video", "social", "utilities"})
+        for place in (source, app):
+            self.assertRegex(place["tintColor"], r"^#[0-9A-Fa-f]{6}$")
+            self.assertRegex(place["iconURL"], r"^https://trackhop\.org/.+\.png$")
+        self.assertEqual([app["bundleIdentifier"]], source["featuredApps"])
+        # Its pictures are files of the site.
+        docs = HERE.parents[1] / "docs"
+        for url in [source["iconURL"], app["iconURL"], *app["screenshots"]]:
+            self.assertTrue((docs / url.removeprefix("https://trackhop.org/")).is_file(), url)
 
     def test_a_new_version_goes_first_and_keeps_the_old_ones(self):
         old = self.dir / "old.json"

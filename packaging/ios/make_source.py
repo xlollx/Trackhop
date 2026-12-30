@@ -7,6 +7,7 @@ Writes the source SideStore and AltStore Classic read (a JSON file) from an unsi
 
 The texts come from source.template.json. Version, size, checksum, oldest iOS and privacy texts are read
 from the .ipa; the date is today's (UTC) and the address is that of the release ios-v<version>, unless given.
+On a release the file goes to docs/_data/iphone_source.json, which trackhop.org/ios/ and /ios/source.json are both made from.
 --previous keeps the versions already published: the new one goes first, as SideStore wants.
 An .ipa that would not install, or a version SideStore would not see as new, stops it: nothing is written.
 """
