@@ -147,7 +147,7 @@ object Api {
     fun hasSecret(env: ServerEnv) = !env.keyValues(KV)["secret"].isNullOrEmpty()
 
     /** What the webhook is told about: every event a receiver can ask for, and the two it gets unless it asks otherwise. */
-    val EVENTS = listOf("sync.started", "sync.finished", "sync.failed", "backup.finished", "wanted.added", "multi.finished")
+    val EVENTS = listOf("sync.started", "sync.finished", "sync.failed", "backup.finished", "wanted.added", "multi.finished", WebhookNews.SIGNIN, WebhookNews.HELD, WebhookNews.NOT_FOUND)
     private val DEFAULT_EVENTS = setOf("sync.finished", "backup.finished")
 
     fun events(env: ServerEnv): Set<String> {
@@ -472,10 +472,12 @@ object Api {
         put("ok", failures == 0)
     })
 
-    private fun post(env: ServerEnv, name: String, event: JsonObject) {
-        if (!env.may(Permissions.API)) return
-        val url = webhook(env).ifEmpty { return }
-        if (name !in events(env)) return
+    /** Whether event [name] goes anywhere: an address is set and it is ticked. */
+    internal fun wants(env: ServerEnv, name: String): Boolean = env.may(Permissions.API) && webhook(env).isNotEmpty() && name in events(env)
+
+    internal fun post(env: ServerEnv, name: String, event: JsonObject) {
+        if (!wants(env, name)) return
+        val url = webhook(env)
         val body = event.toString()
         // The address too is read in here: one that is no URL is a line in the log, never a sync that stops.
         runCatching {
@@ -816,6 +818,7 @@ private fun lockJson(l: TargetLocks.Lease) = buildJsonObject {
 private val WEBHOOK_EVENT_NAMES get() = mapOf(
     "sync.started" to tx("web_a_sync_starts"), "sync.finished" to tx("web_a_sync_ends"), "sync.failed" to tx("web_a_sync_fails"), "backup.finished" to tx("web_a_full_backup_ends"),
     "wanted.added" to tx("web_new_tracks_are_missing_on_your"), "multi.finished" to tx("web_a_multi_syncs_run_ends_its"),
+    WebhookNews.SIGNIN to tx("web_event_signin_expired"), WebhookNews.HELD to tx("web_event_removals_held"), WebhookNews.NOT_FOUND to tx("web_event_songs_notfound"),
 )
 
 /** Tools › API: the token (made, shown once, revoked) and the webhook. */

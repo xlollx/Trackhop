@@ -1824,7 +1824,19 @@ events there as JSON: `sync.finished` (the sync, and the run with its added and 
 and `backup.finished` (services, failures) unless you choose otherwise; `sync.started`,
 `sync.failed` (a failed run sends both `sync.finished` and `sync.failed`) and `wanted.added` (a run
 to your own server found tracks missing there for the first time: `sync`, `count`, `tracks` as
-`GET /api/v1/wanted` gives them) and `multi.finished` (a multi sync's run ended: `multi` with its id and name, and the totals `ran`, `failed`, `added`, `removed`, `notFound`, `ok`) when you tick them. With a
+`GET /api/v1/wanted` gives them) and `multi.finished` (a multi sync's run ended: `multi` with its id and name, and the totals `ran`, `failed`, `added`, `removed`, `notFound`, `ok`) when you tick them. Three more, off until you tick them, are sent once when the
+thing happens and not again at every sync:
+
+- `signin.expired`: a service ended a sign-in, so its syncs wait for you to sign in again: `service`,
+  `serviceName`, `account` (Trackhop's id for it). Sign-ins are checked twice a day; a sync that fails
+  before that sends `sync.failed`. It comes again only after the sign-in worked once more.
+- `removals.held`: a sync starts to hold removals back for you to confirm, or holds more than before:
+  `sync`, `run`, `count`. Confirm them in the sync's preview, or with `POST /api/v1/syncs/{sync}/run`.
+- `songs.notfound`: songs a sync did not find that its run before had not missed: `sync`, `run`,
+  `count`, `tracks` (`id`, `artist`, `title`, `album`, `isrc`). For a sync to your own server,
+  `wanted.added` tells nearly the same: tick one of the two.
+
+They carry no token, no account name and no address. With a
 secret, `X-Trackhop-Signature: sha256=<hex>` is the HMAC-SHA256 of the body. In Home Assistant, a
 *Webhook* trigger with that address starts an automation (a notification when tracks were not
 found, say); a `rest_command` that POSTs to `/api/v1/syncs/run-all` starts every sync from one.

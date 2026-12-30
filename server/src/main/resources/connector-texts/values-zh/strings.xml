@@ -2179,4 +2179,7 @@
     <string name="web_exact_copies_keep_only">完全复制只保留来源中有的歌曲：以下同步下次运行时可能会移除其中一首：%1$s。</string>
     <string name="web_iphone_alpha">你用 iPhone 吗？来试试 alpha 版：免费，从电脑安装。%1$s指南&lt;/a></string>
     <string name="web_it_had_got_to_song">已进行到第 %1$s 首（共 %2$s 首）：已找到的结果会保留，不再重新搜索。</string>
+    <string name="web_event_signin_expired">登录已过期</string>
+    <string name="web_event_removals_held">移除操作等待你确认</string>
+    <string name="web_event_songs_notfound">首次出现找不到的歌曲</string>
 </resources>

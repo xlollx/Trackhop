@@ -2179,4 +2179,7 @@
     <string name="web_exact_copies_keep_only">Cópias exatas guardam só o que a origem tem: a próxima execução destas pode tirar uma das duas: %1$s.</string>
     <string name="web_iphone_alpha">Você tem um iPhone? Teste a versão alfa: grátis, instalada a partir de um computador. %1$sGuia&lt;/a></string>
     <string name="web_it_had_got_to_song">Tinha chegado à música %1$s de %2$s: o que encontrou fica guardado e não é buscado de novo.</string>
+    <string name="web_event_signin_expired">Um login expirou</string>
+    <string name="web_event_removals_held">Remoções aguardam a sua confirmação</string>
+    <string name="web_event_songs_notfound">Músicas não são encontradas pela primeira vez</string>
 </resources>

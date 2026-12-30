@@ -2179,4 +2179,7 @@
     <string name="web_exact_copies_keep_only">Dokładne kopie zachowują tylko to, co ma ich źródło: następne uruchomienie tych synchronizacji może usunąć jeden z dwóch: %1$s.</string>
     <string name="web_iphone_alpha">Masz iPhone\'a? Wypróbuj wersję alfa: za darmo, instalowaną z komputera. %1$sPoradnik&lt;/a></string>
     <string name="web_it_had_got_to_song">Doszła do utworu %1$s z %2$s: to, co znalazła, zostaje i nie będzie szukane ponownie.</string>
+    <string name="web_event_signin_expired">Logowanie wygasło</string>
+    <string name="web_event_removals_held">Usunięcia czekają na twoje potwierdzenie</string>
+    <string name="web_event_songs_notfound">Utwory po raz pierwszy nie zostały znalezione</string>
 </resources>

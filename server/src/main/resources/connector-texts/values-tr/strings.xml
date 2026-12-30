@@ -2179,4 +2179,7 @@
     <string name="web_exact_copies_keep_only">Birebir kopyalar yalnızca kaynaklarında olanı tutar: bunların sonraki çalışması ikisinden birini kaldırabilir: %1$s.</string>
     <string name="web_iphone_alpha">iPhone\'un var mı? Alfa sürümünü dene: ücretsiz, bilgisayardan kurulur. %1$sKılavuz&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
+    <string name="web_event_signin_expired">Bir oturumun süresi doldu</string>
+    <string name="web_event_removals_held">Kaldırmalar onayınızı bekliyor</string>
+    <string name="web_event_songs_notfound">Parçalar ilk kez bulunamadı</string>
 </resources>

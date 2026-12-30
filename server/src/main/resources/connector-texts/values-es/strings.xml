@@ -2179,4 +2179,7 @@
     <string name="web_exact_copies_keep_only">Las copias exactas solo conservan lo que tiene su origen: la próxima ejecución de estas puede quitar una de las dos: %1$s.</string>
     <string name="web_iphone_alpha">¿Tienes un iPhone? Prueba la alfa: gratis, se instala desde un ordenador. %1$sGuía&lt;/a></string>
     <string name="web_it_had_got_to_song">Había llegado a la canción %1$s de %2$s: lo que encontró se guarda y no se busca otra vez.</string>
+    <string name="web_event_signin_expired">Un inicio de sesión ha caducado</string>
+    <string name="web_event_removals_held">Hay eliminaciones que esperan tu confirmación</string>
+    <string name="web_event_songs_notfound">No se encuentran canciones por primera vez</string>
 </resources>
