@@ -27,6 +27,9 @@ description: One playlist for a group, each on their own music service.
     en: { kicker: "Shared playlist", sub: "You're invited to a playlist shared by a group, each on their own music service.",
           how: "Open the invite in Trackhop, pick your service and the group's shared folder: your own copy of the playlist fills up on the first sync.",
           folder: "You also need access to the group's shared folder ({f}).", folderAny: "You also need access to the folder the group shares (Google Drive, Nextcloud, Dropbox, Syncthing).",
+          cloud: "This group meets through a file in somebody's cloud ({s}): the invite is its key, no account needed there. Anyone with it can read the group, so don't pass it on.",
+          dav: "This group meets in a cloud folder ({s}): the invite opens it, no account needed there. Anyone with it can read the group and delete its files, so don't pass it on.",
+          needs: "It needs Trackhop 2.6.0 or newer: an older one says that the link is not valid.",
           howNtfy: "Open the invite in Trackhop and pick your service: your own copy of the playlist fills up on the first sync.",
           ntfy: "This group meets on an encrypted channel ({s}): the invite is its key. Anyone with it can read the group, so don't pass it on.",
           server: "This group meets on a Trackhop server ({s}): the invite is its key, no account needed there. Anyone with it can read the group, so don't pass it on.",
@@ -40,6 +43,9 @@ description: One playlist for a group, each on their own music service.
     it: { kicker: "Playlist condivisa", sub: "Sei invitato a una playlist condivisa da un gruppo, ognuno sul suo servizio musicale.",
           how: "Apri l'invito in Trackhop, scegli il tuo servizio e la cartella condivisa del gruppo: la tua copia della playlist si riempie alla prima sincronizzazione.",
           folder: "Ti serve anche l'accesso alla cartella condivisa del gruppo ({f}).", folderAny: "Ti serve anche l'accesso alla cartella che il gruppo condivide (Google Drive, Nextcloud, Dropbox, Syncthing).",
+          cloud: "Questo gruppo si incontra attraverso un file nel cloud di qualcuno ({s}): l'invito ne è la chiave, lì non serve un account. Chiunque lo abbia può leggere il gruppo, quindi non girarlo ad altri.",
+          dav: "Questo gruppo si incontra in una cartella di un cloud ({s}): l'invito la apre, lì non serve un account. Chiunque lo abbia può leggere il gruppo e cancellarne i file, quindi non girarlo ad altri.",
+          needs: "Serve Trackhop 2.6.0 o più recente: uno più vecchio dice che il link non è valido.",
           howNtfy: "Apri l'invito in Trackhop e scegli il tuo servizio: la tua copia della playlist si riempie alla prima sincronizzazione.",
           ntfy: "Questo gruppo si incontra su un canale cifrato ({s}): l'invito ne è la chiave. Chiunque lo abbia può leggere il gruppo, quindi non girarlo ad altri.",
           server: "Questo gruppo si incontra su un server Trackhop ({s}): l'invito ne è la chiave, lì non serve un account. Chiunque lo abbia può leggere il gruppo, quindi non girarlo ad altri.",
@@ -62,9 +68,9 @@ description: One playlist for a group, each on their own music service.
     var i = p.indexOf("=");
     if (i > 0) { try { params[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); } catch (e) {} }
   });
-  // An invitation to follow one person's playlist (Invite.follow): on a channel or a server only. A later version goes to the app as it is.
+  // An invitation to follow one person's playlist (Invite.follow): never in a folder. A later version goes to the app as it is.
   var follow = !params.g && !params.c && !!params.p;
-  if (follow) { t.how = t.howNtfy = t.howFollow; t.ntfy = t.server = t.follow; t.code = t.codeFollow; t.codeCheck = t.codeCheckFollow; t.sub = t.subFollow; }
+  if (follow) { t.how = t.howNtfy = t.howFollow; t.ntfy = t.server = t.cloud = t.follow; t.code = t.codeFollow; t.codeCheck = t.codeCheckFollow; t.sub = t.subFollow; }
   set("kicker", follow ? t.kickerFollow : t.kicker);
   var body = document.getElementById("body");
   // One of a later version (Invite.newer) may lack or add what is checked below: the app says what it makes of it.
@@ -72,26 +78,29 @@ description: One playlist for a group, each on their own music service.
   // The same checks as the app's (Invite.parse); every text goes in as text, never as markup.
   if (!/^[0-9a-f]{16}$/.test(params.g || params.c || params.p || "") || !/^[A-Za-z0-9_-]{43}$/.test(params.k || "") || !params.n ||
       (!newer && params.t === "ntfy" && (!/^[A-Za-z0-9_-]{43}$/.test(params.x || "") || !/^https?:\/\//.test(params.s || ""))) ||
+      (!newer && (params.t === "cloud" || params.t === "dav") && (!/^[A-Za-z0-9_-]{43}$/.test(params.x || "") || !/^https:\/\//.test(params.s || ""))) ||
       (!newer && params.t === "server" && (!/^thg_[A-Za-z0-9_-]{43}$/.test(params.x || "") || !/^https?:\/\//.test(params.s || "")))) {
     set("title", "Trackhop");
     body.textContent = t.bad;
     return;
   }
-  if (follow && (!/^[1-9][0-9]{0,3}$/.test(params.v || "") || !/^[a-z0-9-]{1,20}$/.test(params.t || "") || params.t === "folder")) {
+  if (follow && (!/^[1-9][0-9]{0,3}$/.test(params.v || "") || !/^[a-z0-9-]{1,20}$/.test(params.t || "") || params.t === "folder" || params.t === "dav")) {
     set("title", "Trackhop");
     body.textContent = t.bad;
     return;
   }
   set("title", params.n.slice(0, 60));
   set("sub", t.sub);
-  var ntfy = params.t === "ntfy", server = params.t === "server";
-  var how = document.createElement("p"); how.textContent = ntfy || server ? t.howNtfy : t.how; body.appendChild(how);
+  var ntfy = params.t === "ntfy", server = params.t === "server", cloud = params.t === "cloud", dav = params.t === "dav", there = ntfy || server || cloud || dav;
+  var how = document.createElement("p"); how.textContent = there ? t.howNtfy : t.how; body.appendChild(how);
   var host = "";
-  if (ntfy || server) { try { host = new URL(params.s).host.slice(0, 80); } catch (e) { host = ntfy ? "ntfy" : "Trackhop"; } }
+  if (there) { try { host = new URL(params.s).host.slice(0, 80); } catch (e) { host = ntfy ? "ntfy" : cloud || dav ? "cloud" : "Trackhop"; } }
   var folder = document.createElement("p");
-  folder.textContent = ntfy || server ? (ntfy ? t.ntfy : t.server).replace("{s}", function () { return host; })
+  folder.textContent = there ? t[params.t].replace("{s}", function () { return host; })
     : params.f ? t.folder.replace("{f}", function () { return params.f.slice(0, 40); }) : t.folderAny;
-  if (ntfy || server || !follow) body.appendChild(folder);
+  if (there || !follow) body.appendChild(folder);
+  // An older Trackhop calls this link damaged; one to follow, or of an unknown way, is new too.
+  if (cloud || dav || (!follow && !there && params.t && params.t !== "folder")) { var needs = document.createElement("p"); needs.textContent = t.needs; body.appendChild(needs); }
   if (ntfy && params.a === "1") { var sign = document.createElement("p"); sign.textContent = t.signIn; body.appendChild(sign); }
   // The group code, as the app shows it (Invite.codeOf): the first 100 bits of the SHA-256 of the
   // creator's key, in Crockford base 32, in four groups of five.

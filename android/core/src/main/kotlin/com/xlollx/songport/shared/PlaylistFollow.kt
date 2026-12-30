@@ -23,7 +23,7 @@ import com.xlollx.songport.providers.MusicProvider
  */
 object PlaylistFollow {
     /** The ways a playlist can be followed: each member writes only what they sign, and the link holds all it takes to read. */
-    val WAYS = listOf(Invite.NTFY, Invite.SERVER)
+    val WAYS = listOf(Invite.NTFY, Invite.SERVER, Invite.CLOUD)
 
     /** A playlist of the user's on a service that can be written: what a group needs of its members. */
     fun canOffer(p: MusicProvider, playlist: Playlist): Boolean =
@@ -35,9 +35,9 @@ object PlaylistFollow {
     }
 
     /** Lets others follow [local] from now on; its songs reach the channel with the first run of the pair ([SharedGroup.twinId], then [SharedGroup.jobId]). */
-    fun open(env: Env, local: PlaylistRef, service: String, myName: String, transport: String, server: String, ntfyAuth: String? = null): SharedGroup {
+    fun open(env: Env, local: PlaylistRef, service: String, myName: String, transport: String, server: String, ntfyAuth: String? = null, cloudFile: String = ""): SharedGroup {
         of(env.store.data, local.provider, local.playlistId.orEmpty())?.let { return it }
-        return SharedGroups.create(env, local.playlistName.ifBlank { service }, server, NtfyServer.hostOf(server), myName, service, local, transport, ntfyAuth, follow = true)
+        return SharedGroups.create(env, local.playlistName.ifBlank { service }, server, SharedGroups.placeOf(transport, server), myName, service, local, transport, ntfyAuth, follow = true, cloudFile = cloudFile)
     }
 
     /** What the universal link carries. */

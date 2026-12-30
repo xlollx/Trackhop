@@ -3,6 +3,7 @@ package com.xlollx.songport.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,6 +17,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.OutlinedButton
@@ -23,7 +27,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -63,6 +70,7 @@ import com.xlollx.songport.R
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.NtfyServer
+import com.xlollx.songport.shared.SharedGroups
 
 /** The ntfy server a new group's channel starts on: the one ntfy notifications start on. */
 val DEFAULT_NTFY_SERVER: String = Notify.Kind.NTFY.fields.first { it.key == "server" }.default
@@ -71,22 +79,23 @@ val DEFAULT_NTFY_SERVER: String = Notify.Kind.NTFY.fields.first { it.key == "ser
 const val DEFAULT_TRANSPORT = Invite.NTFY
 
 /**
- * How a new group meets, as cards: an encrypted ntfy channel on [server], first since it asks for nothing
- * (another server, or a sign-in, behind "Use another ntfy server"); a folder the group already shares; or
- * (when "Coordinate with my server" is set, [myServer] its name) a mailbox on the user's own Trackhop
- * server. The chosen card opens on what that way needs; [folderInputs] is the folder's. A playlist others
- * [follow] has no folder (its members would all write in it), and says what the server in between sees.
+ * How a new group meets, as cards: "Automatic", an encrypted ntfy channel on [server], since it asks for
+ * nothing (another server, or a sign-in, behind "Use another ntfy server"); then, closed until asked for,
+ * the other ways: a file in the user's own cloud or a Nextcloud folder by its link ([cloud]), a folder the
+ * group already shares, or (when "Coordinate with my server" is set, [myServer] its name) a mailbox on the
+ * user's own Trackhop server. The chosen card opens on what that way needs; [folderInputs] is the folder's.
+ * A playlist others [follow] has no folder (its members would all write in it), and says what is seen in between.
  */
 @Composable
 fun TransportChoice(
-    transport: String, onTransport: (String) -> Unit, server: String, onServer: (String) -> Unit, myServer: String?, signIn: NtfySignIn,
+    transport: String, onTransport: (String) -> Unit, server: String, onServer: (String) -> Unit, myServer: String?, signIn: NtfySignIn, cloud: CloudWay,
     follow: Boolean = false, folderInputs: @Composable () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(if (follow) R.string.follow_via else R.string.shared_via), style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val host = if (NtfyServer.valid(server)) NtfyServer.hostOf(server) else NtfyServer.hostOf(DEFAULT_NTFY_SERVER)
-            TransportCard(transport == Invite.NTFY, Invite.NTFY, stringResource(R.string.shared_via_easy), stringResource(R.string.shared_via_easy_desc, host), { onTransport(Invite.NTFY) }) {
+            TransportCard(transport == Invite.NTFY, Invite.NTFY, stringResource(R.string.shared_via_auto), stringResource(R.string.shared_via_auto_desc, host), { onTransport(Invite.NTFY) }) {
                 if (follow) Text(stringResource(R.string.follow_know_ntfy, host), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else InviteSecretNote(alarm = false)
                 // Only who runs a server of their own needs these: open when something in them was changed.
@@ -112,8 +121,34 @@ fun TransportChoice(
                     NtfySignInFields(signIn)
                 }
             }
-            if (!follow) TransportCard(transport == Invite.FOLDER, Invite.FOLDER, stringResource(R.string.shared_folder), folderExamples(), { onTransport(Invite.FOLDER) }) {
-                folderInputs()
+            var more by rememberSaveable { mutableStateOf(false) }
+            // Closed while the automatic one is chosen, never over the one that is.
+            val open = more || transport != Invite.NTFY
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(20.dp))
+                    .clickable(enabled = transport == Invite.NTFY, role = Role.Button) { more = !more }
+                    .semantics { if (more) collapse { more = false; true } else expand { more = true; true } }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("other_ways"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(stringResource(R.string.shared_other_ways), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    if (!open) Text(stringResource(R.string.shared_other_ways_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (transport == Invite.NTFY) Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
+            }
+            if (!open) return@Column
+            TransportCard(transport == Invite.CLOUD, Invite.CLOUD, stringResource(R.string.shared_via_cloud), stringResource(R.string.shared_via_cloud_short), { onTransport(Invite.CLOUD) }) {
+                CloudFileInputs(cloud)
+                Text(stringResource(if (follow) R.string.follow_know_cloud else R.string.shared_cloud_who), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (!follow) {
+                TransportCard(transport == Invite.DAV, Invite.DAV, stringResource(R.string.shared_via_dav), stringResource(R.string.shared_via_dav_short), { onTransport(Invite.DAV) }) {
+                    CloudFolderInputs(cloud)
+                }
+                TransportCard(transport == Invite.FOLDER, Invite.FOLDER, stringResource(R.string.shared_folder), folderExamples(), { onTransport(Invite.FOLDER) }) {
+                    folderInputs()
+                    Text(stringResource(R.string.shared_folder_known, stringResource(R.string.shared_via_cloud)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             if (myServer != null) {
                 TransportCard(transport == Invite.SERVER, Invite.SERVER, stringResource(R.string.shared_via_server), stringResource(R.string.shared_via_server_short, myServer), { onTransport(Invite.SERVER) }) {
@@ -135,10 +170,11 @@ fun folderExamples(): String = stringResource(if (DRIVE_AS_A_FOLDER) R.string.sh
 /** Whether Google Drive and Dropbox are named among the folders: the one switch for how the app's texts name them. */
 const val DRIVE_AS_A_FOLDER = true
 
-/** The glyph of a way to meet: a folder, the lock of an encrypted channel, the cloud of a Trackhop server. */
+/** The glyph of a way to meet: a folder, the lock of an encrypted channel, the user's cloud, a Trackhop server. */
 fun transportIcon(transport: String): ImageVector = when (transport) {
     Invite.NTFY -> Icons.Filled.Lock
-    Invite.SERVER -> Icons.Filled.Cloud
+    Invite.SERVER -> Icons.Filled.Dns
+    Invite.CLOUD -> Icons.Filled.Cloud
     else -> Icons.Filled.Folder
 }
 
@@ -148,6 +184,8 @@ fun transportLabel(transport: String): String = stringResource(
     when (transport) {
         Invite.NTFY -> R.string.shared_via_ntfy
         Invite.SERVER -> R.string.shared_server_label
+        Invite.CLOUD -> R.string.shared_via_cloud
+        Invite.DAV -> R.string.shared_via_dav
         else -> R.string.shared_folder
     },
 )
@@ -218,7 +256,7 @@ fun InviteSummary(invite: Invite) {
                 PrefIcon(transportIcon(invite.transport))
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(invite.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    val where = if (invite.transport == Invite.FOLDER) invite.folderName else NtfyServer.hostOf(invite.server)
+                    val where = if (invite.transport == Invite.FOLDER) invite.folderName else SharedGroups.placeOf(invite.transport, invite.server)
                     Text(
                         listOf(transportLabel(invite.transport), where).filter { it.isNotBlank() }.joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,

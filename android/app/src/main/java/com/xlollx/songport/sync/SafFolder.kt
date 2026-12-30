@@ -4,8 +4,11 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import com.xlollx.songport.shared.CloudDocument
+import com.xlollx.songport.shared.CloudDocuments
 import com.xlollx.songport.shared.DirFolder
 import com.xlollx.songport.shared.GroupFolder
+import com.xlollx.songport.shared.PathDocument
 import com.xlollx.songport.shared.SharedFolders
 
 /**
@@ -92,6 +95,7 @@ class SafFolder(ctx: Context, private val tree: Uri) : GroupFolder {
         /** Shared playlists open their folders through this: a picked folder by its address, a path as a plain folder. */
         fun install(ctx: Context) {
             val app = ctx.applicationContext
+            CloudDocuments.opener = { ref -> if (ref.startsWith("content://")) SafDocument(app, Uri.parse(ref)) else PathDocument(java.io.File(ref)) }
             SharedFolders.opener = { ref -> if (ref.startsWith("content://")) SafFolder(app, Uri.parse(ref)) else DirFolder(java.io.File(ref)) }
         }
 
@@ -99,6 +103,55 @@ class SafFolder(ctx: Context, private val tree: Uri) : GroupFolder {
         fun displayName(ctx: Context, tree: Uri): String = runCatching {
             val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
             ctx.contentResolver.query(doc, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        }.getOrNull().orEmpty()
+    }
+}
+
+/**
+ * The user's own file in their cloud, made with the system's "save as" screen: one document, which more
+ * apps offer than a whole folder. Written over in place, so that it stays the same file with the same link.
+ */
+class SafDocument(ctx: Context, private val uri: Uri) : CloudDocument {
+    private val resolver = ctx.contentResolver
+
+    override fun read(max: Int): ByteArray? = runCatching {
+        resolver.openInputStream(uri)?.use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+                if (out.size() > max) return@use null
+            }
+            out.toByteArray()
+        }
+    }.getOrNull()
+
+    override fun write(bytes: ByteArray) {
+        // "wt": cut to the new length. An app that knows only "w" gets that, and what is left over of a longer text is no part of ours.
+        try {
+            (resolver.openOutputStream(uri, "wt") ?: throw java.io.IOException("cannot write")).use { it.write(bytes) }
+        } catch (e: Exception) {
+            if (e !is IllegalArgumentException && e !is UnsupportedOperationException && e !is java.io.FileNotFoundException) throw java.io.IOException(e.message, e)
+            try {
+                (resolver.openOutputStream(uri, "w") ?: throw java.io.IOException("cannot write")).use { it.write(bytes) }
+            } catch (e: Exception) {
+                // A permission taken back or a file deleted comes as a SecurityException.
+                throw java.io.IOException(e.message, e)
+            }
+        }
+    }
+
+    companion object {
+        /** Keeps the right to write the file after the app and the phone restart; false: its app does not give it. */
+        fun keep(ctx: Context, uri: Uri): Boolean = runCatching {
+            ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }.isSuccess
+
+        /** The file's name as its app shows it. */
+        fun name(ctx: Context, uri: Uri): String = runCatching {
+            ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
         }.getOrNull().orEmpty()
     }
 }

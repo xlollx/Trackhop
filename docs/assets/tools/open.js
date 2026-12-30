@@ -61,8 +61,8 @@ function follow(fields) {
   if (p.has('g') || p.has('c') || !is('v', /^[1-9][0-9]{0,3}$/) || !is('p', /^[0-9a-f]{16}$/) || !is('k', /^[A-Za-z0-9_-]{43}$/) || !is('t', /^[a-z0-9-]{1,20}$/)) return null;
   const way = p.get('t');
   if (way === 'folder') return null;
-  const newer = p.get('v') !== '1' || (way !== 'ntfy' && way !== 'server') || [...p.keys()].some((k) => !/^[vpktnsxa]$/.test(k));
-  if (!newer && !(is('s', /^https?:\/\/[^\s]+$/) && is('x', way === 'ntfy' ? /^[A-Za-z0-9_-]{43}$/ : /^thg_[A-Za-z0-9_-]{43}$/))) return null;
+  const newer = p.get('v') !== '1' || !['ntfy', 'server', 'cloud'].includes(way) || [...p.keys()].some((k) => !/^[vpktnsxa]$/.test(k));
+  if (!newer && !(is('s', way === 'cloud' ? /^https:\/\/[^\s]+$/ : /^https?:\/\/[^\s]+$/) && is('x', way === 'server' ? /^thg_[A-Za-z0-9_-]{43}$/ : /^[A-Za-z0-9_-]{43}$/))) return null;
   return { newer, url: 'songport://join#' + text };
 }
 

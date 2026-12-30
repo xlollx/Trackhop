@@ -16,6 +16,8 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
@@ -31,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -537,7 +540,8 @@ internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> 
     var transport by rememberSaveable { mutableStateOf(DEFAULT_TRANSPORT) }
     var server by rememberSaveable { mutableStateOf(DEFAULT_NTFY_SERVER) }
     val signIn = remember { NtfySignIn() }
-    // The user's own Trackhop server, when "Coordinate with my server" is set: a third way to meet.
+    val cloud = rememberCloudWay()
+    // The user's own Trackhop server, when "Coordinate with my server" is set: one more way to meet.
     val myServer = remember { ServerLocks.config(ctx.env)?.address }
     var busy by remember { mutableStateOf(false) }
     val kept = remember { MadePlaylist() }
@@ -564,13 +568,14 @@ internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> 
                 else -> null
             }
             Invite.SERVER -> null
+            Invite.CLOUD, Invite.DAV -> cloud.missing(transport)
             else -> stringResource(R.string.shared_folder).takeIf { folder == null }
         },
     )
     // Back or a tap beside it with something filled in: asked first, as on every form.
     val close = rememberDiscardGuard(
         name != from?.name.orEmpty() || myName.isNotBlank() || playlist?.id != from?.local?.playlistId || makeNew || folder != null ||
-            transport != DEFAULT_TRANSPORT || server != DEFAULT_NTFY_SERVER || signIn.typed,
+            transport != DEFAULT_TRANSPORT || server != DEFAULT_NTFY_SERVER || signIn.typed || cloud.typed,
         onClose = onDismiss,
     )
     SheetDialog(
@@ -585,7 +590,7 @@ internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> 
                 if (service != null) PlaylistDropdown(loaded, playlist, makeNew, canCreate, onNew = { makeNew = true; playlist = null }) {
                     makeNew = false; playlist = it; if (name.isBlank()) name = it.name
                 }
-                TransportChoice(transport, { transport = it }, server, { server = it }, myServer?.let { NtfyServer.hostOf(it) }, signIn) {
+                TransportChoice(transport, { transport = it }, server, { server = it }, myServer?.let { NtfyServer.hostOf(it) }, signIn, cloud) {
                     FolderPicker(folderName) { pick.launch(null) }
                 }
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp))
@@ -604,11 +609,15 @@ internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> 
                     scope.launch {
                         val made = withContext(Dispatchers.IO) {
                             runCatching {
+                                // Tried before a playlist is made for it.
+                                val at = if (transport == Invite.CLOUD || transport == Invite.DAV) cloud.ready(ctx.env, transport) else ""
                                 val local = if (pl != null) PlaylistRef(p.id, pl.id, pl.name)
                                 else kept.reuse(p.id, name) { com.xlollx.songport.sync.Signature.forNew(ctx.env).let { d -> p.createPlaylist(ctx.env, name, d).also { com.xlollx.songport.sync.Signature.noteCreated(ctx.env, p, it.id, d) } }.let { PlaylistRef(p.id, it.id, it.name) } }
                                 when (transport) {
                                     Invite.NTFY -> SharedGroups.create(ctx.env, name, server, NtfyServer.hostOf(server), myName, p.displayName, local, Invite.NTFY, signIn.auth)
                                     Invite.SERVER -> SharedGroups.create(ctx.env, name, myServer!!, NtfyServer.hostOf(myServer), myName, p.displayName, local, Invite.SERVER)
+                                    Invite.CLOUD -> SharedGroups.create(ctx.env, name, at, SharedGroups.placeOf(transport, at), myName, p.displayName, local, transport, cloudFile = cloud.file)
+                                    Invite.DAV -> SharedGroups.create(ctx.env, name, at, SharedGroups.placeOf(transport, at), myName, p.displayName, local, transport, linkPassword = cloud.password)
                                     else -> SharedGroups.create(ctx.env, name, folder!!, folderName, myName, p.displayName, local)
                                 }
                             }
@@ -710,7 +719,9 @@ internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollectio
                         if (follow) Text(stringResource(R.string.follow_join_hint), style = MaterialTheme.typography.bodyMedium)
                         else OutlinedTextField(myName, { myName = it.take(40) }, label = { Text(stringResource(R.string.shared_your_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         ServiceDropdown(services, service) { serviceId = it }
-                        if (follow) OutlinedTextField(
+                        // A cloud's file takes nothing from who reads it: a name would go nowhere.
+                        if (follow && invite.transport == Invite.CLOUD) Unit
+                        else if (follow) OutlinedTextField(
                             myName, { myName = it.take(40) }, label = { Text(stringResource(R.string.follow_your_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                             supportingText = { Text(stringResource(R.string.follow_join_name_desc)) },
                         )
@@ -845,6 +856,8 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onChat: (
         text = if (waits > System.currentTimeMillis()) stringResource(R.string.shared_waits_until, group.folderName, formatDate(waits)) else stringResource(R.string.shared_waits_next, group.folderName),
         error = false,
     ) {}
+    // A curator with no file of their own: what they add would stay here.
+    if (group.transport == Invite.CLOUD && curator && group.cloudFile.isBlank()) NoticeBox(title = null, text = stringResource(R.string.shared_cloud_mine_needed), error = false) {}
     // The creator's last word: on an own server the mailbox is gone too, and the sync says that.
     if (group.follow && !group.createdHere && members.any { it.creator && it.left }) Text(stringResource(R.string.follow_ended), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 
@@ -965,8 +978,14 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onChat: (
     val via = when (group.transport) {
         Invite.NTFY -> R.string.shared_via_ntfy
         Invite.SERVER -> R.string.shared_via_server
+        Invite.CLOUD -> R.string.shared_via_cloud
+        Invite.DAV -> R.string.shared_via_dav
         else -> R.string.shared_folder
     }
+    var mineOpen by rememberSaveable { mutableStateOf(false) }
+    var friendOpen by rememberSaveable { mutableStateOf(false) }
+    if (mineOpen) CloudMineDialog(group, onDismiss = { mineOpen = false }) { mineOpen = false; version++ }
+    if (friendOpen) CloudFriendDialog(group, onDismiss = { friendOpen = false }) { friendOpen = false; version++ }
     PrefSection(stringResource(via), accent = JobColor.GREEN) {
         when (group.transport) {
             Invite.NTFY -> {
@@ -984,6 +1003,20 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onChat: (
                 // The creator, with that server's token on this device: a new key shuts out whoever holds the old invite.
                 if (group.createdHere && !group.follow && ServerLocks.config(env)?.address == ServerLocks.normalize(group.folder)) PrefRow(Icons.Filled.Key, stringResource(R.string.shared_new_key), null, chevron = false) { confirmKey = true }
             }
+            Invite.CLOUD -> {
+                val own = remember(group, version) { com.xlollx.songport.shared.CloudFileTransport.load(env, group.id).own.ifBlank { if (group.cloudFile.isBlank()) "" else group.folder } }
+                // Who only follows one person's playlist writes nothing.
+                if (!group.follow || group.createdHere) PrefRow(
+                    Icons.Filled.Cloud, stringResource(R.string.shared_cloud_mine),
+                    if (group.cloudFile.isBlank()) stringResource(R.string.shared_cloud_mine_none) else com.xlollx.songport.shared.CloudLinks.service(own),
+                ) { mineOpen = true }
+                // What the creator needs of a member who is to add songs.
+                if (group.cloudFile.isNotBlank() && !group.createdHere) PrefRow(Icons.Filled.Share, stringResource(R.string.shared_share_link), stringResource(R.string.shared_cloud_link), chevron = false) { shareText(ctx, own) }
+                if (!group.follow && group.createdHere) PrefRow(Icons.Filled.PersonAdd, stringResource(R.string.shared_cloud_friend), stringResource(R.string.shared_cloud_friend_desc)) { friendOpen = true }
+                val out = remember(group, state) { cloudTrouble(ctx, group) }
+                if (out.isNotEmpty()) PrefBlock { Text(stringResource(R.string.shared_cloud_trouble, out), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+            }
+            Invite.DAV -> PrefRow(Icons.Filled.Cloud, stringResource(R.string.shared_via_dav), group.folderName, chevron = false)
             else -> PrefRow(Icons.Filled.Folder, stringResource(R.string.shared_change_folder), group.folderName) { changeFolder.launch(null) }
         }
         // A collection's playlist is switched off or left from the collection's page: left alone here, it would be set up again.
@@ -1014,13 +1047,17 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onChat: (
                         .onFailure { android.widget.Toast.makeText(ctx, it.userMessage(ctx), android.widget.Toast.LENGTH_LONG).show() }
                         .getOrNull() ?: return@launch
                     ids.forEach { Scheduler.cancel(ctx, it) }
-                    PickedFolders.giveBack(ctx, setOf(group.folder))
+                    PickedFolders.giveBack(ctx, setOf(group.folder, group.cloudFile))
                     onLeft()
                 }
             }) { Text(stringResource(R.string.shared_leave)) }
         },
         dismissButton = { QuietButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+private fun shareText(ctx: Context, text: String) {
+    runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) }
 }
 
 /** An invite to show: the QR code for a phone's camera, the code to compare, and the same link to send. */
@@ -1041,8 +1078,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.InviteBlock(link: St
     }
     GroupCode(code, Modifier.align(Alignment.CenterHorizontally), follow)
     Button(onClick = {
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
-        runCatching { ctx.startActivity(Intent.createChooser(send, null)) }
+        shareText(ctx, link)
     }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.shared_share_link))
     }

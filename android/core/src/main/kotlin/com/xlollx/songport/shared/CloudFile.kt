@@ -34,7 +34,7 @@ data class CloudBundle(
     val id: String = "",
     val groups: Map<String, String> = emptyMap(),
 ) {
-    fun text(): ByteArray = (HEAD + codec.encodeToString(serializer(), this)).toByteArray(Charsets.UTF_8)
+    fun text(): ByteArray = (HEAD + codec.encodeToString(serializer(), this) + "\n").toByteArray(Charsets.UTF_8)
 
     companion object {
         const val HEAD = "TRACKHOP-CLOUD 1 Written by Trackhop (https://trackhop.org) after each sync: do not edit, move or delete.\n"
@@ -45,11 +45,11 @@ data class CloudBundle(
 
         fun new() = CloudBundle(NtfyWire.newSnap())
 
-        /** The bundle in [b], or null: a page to sign in, a file cut short, something else. */
+        /** The bundle in [b], or null: a page to sign in, a file cut short, something else. One line: what an app left of a longer text after it is not read. */
         fun parse(b: ByteArray): CloudBundle? {
             val text = b.toString(Charsets.UTF_8)
             if (!text.startsWith(MARK)) return null
-            return runCatching { codec.decodeFromString(serializer(), text.substringAfter('\n')) }.getOrNull()
+            return runCatching { codec.decodeFromString(serializer(), text.substringAfter('\n').substringBefore('\n')) }.getOrNull()
         }
     }
 }
@@ -235,13 +235,13 @@ class CloudFileTransport(
     }
 
     override fun publish(member: String, file: MemberFile, written: Int): Int {
-        if (ref.isBlank()) return written.also { save(env, groupId, state) }
+        if (ref.isBlank()) return written.also { keep() }
         val own = state.own.ifBlank { address }
         val mine = state.links[me.id]?.takeIf { it.url == own } ?: CloudLink(me.id, own, maxOf(SharedGroups.clock(), (state.links[me.id]?.at ?: 0) + 1)).signed(groupId, me)
         val links = state.links + (me.id to mine)
         val body = CloudBundle.codec.encodeToString(
             CloudBody.serializer(),
-            CloudBody(FolderTransport.bounded(file), state.cards.values.filter { it.member != me.id }.sortedBy { it.member }, links.values.sortedBy { it.member }),
+            CloudBody(FolderTransport.bounded(file), if (group.follow) emptyList() else state.cards.values.filter { it.member != me.id }.sortedBy { it.member }, links.values.sortedBy { it.member }),
         )
         val print = B64.encode(MessageDigest.getInstance("SHA-256").digest(body.toByteArray(Charsets.UTF_8)))
         ownFile = true
@@ -257,6 +257,8 @@ class CloudFileTransport(
         save(env, groupId, state)
         return written
     }
+
+    override fun keep() = save(env, groupId, state)
 
     override fun unreachable(env: Env, group: SharedGroup): String =
         if (ownFile) env.text("shared_error_cloud_own", group.name) else env.text("shared_error_cloud_link", CloudLinks.service(address))
@@ -304,4 +306,47 @@ class SealedFolder(private val inner: GroupFolder, groupKey: String, private val
     override fun list(): List<String> = inner.list()
     override fun read(name: String, max: Int): ByteArray? = inner.read(name, max)?.let { key.open(it, aad(name)) }?.let { NtfyWire.gunzip(it, max) }
     override fun write(name: String, bytes: ByteArray) = inner.write(name, key.seal(NtfyWire.gzip(bytes), aad(name)))
+}
+
+/** The user's cloud as a way to meet, set up from a form (the app's, a page's, a call's). */
+object CloudWays {
+    /**
+     * The address a new group meets at, checked before anything rests on it: the link of the user's file at
+     * [ref], tried as whoever follows would, or of a folder everybody may write in. What is wrong is said in the user's words.
+     */
+    fun ready(env: Env, transport: String, ref: String, link: String, password: String = ""): String {
+        val at = link.trim()
+        fun no(name: String, vararg args: Any): Nothing = throw ProviderException(env.text(name, *args))
+        if (!CloudLinks.valid(at)) no("shared_cloud_err_link")
+        if (transport == Invite.DAV) {
+            if (CloudLinks.url(at)?.let(CloudLinks::shareToken) == null) no("shared_dav_err")
+            DavFolder.trouble(at, password)?.let { e ->
+                env.log("shared", "a folder on ${CloudLinks.service(at)} not taken: ${e.message?.take(160)}")
+                if (e is DavFolder.Closed) no("shared_dav_err") else no("shared_error_dav", CloudLinks.service(at))
+            }
+            return at
+        }
+        prepare(env, ref)
+        when (CloudFiles.check(ref, at).also { env.log("shared", "the link of the user's file on ${CloudLinks.service(at)}: $it") }) {
+            CloudFiles.Link.OK -> return at
+            CloudFiles.Link.INVALID -> no("shared_cloud_err_link")
+            CloudFiles.Link.NOT_OPEN -> no("shared_cloud_err_closed", CloudLinks.service(at))
+            CloudFiles.Link.OTHER_FILE -> no("shared_cloud_err_other")
+            CloudFiles.Link.UNREACHABLE -> no("shared_cloud_err_wait", CloudLinks.service(at))
+        }
+    }
+
+    /** The file just chosen gets its first content, so that there is something to share. */
+    fun prepare(env: Env, ref: String) {
+        try {
+            CloudFiles.prepare(ref)
+        } catch (e: Exception) {
+            env.log("shared", "the user's file not written: ${e.message?.take(160)}")
+            throw ProviderException(env.text("shared_cloud_err_write"))
+        }
+    }
+
+    /** The user's file and its link, when they made one already: one file serves every group. */
+    fun mine(env: Env): Pair<String, String>? = (env.store.data.groups + env.store.data.collections.map { it.list }).filter { it.cloudFile.isNotBlank() }
+        .maxByOrNull { it.joinedAt }?.let { g -> g.cloudFile to CloudFileTransport.load(env, g.id).own.ifBlank { g.folder } }
 }

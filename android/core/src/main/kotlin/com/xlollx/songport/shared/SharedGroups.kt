@@ -201,7 +201,7 @@ data class Invite(
             val params = paramsOf(text) ?: return null
             val collection = "g" !in params && "c" in params
             val follow = !collection && "g" !in params && "p" in params
-            if (follow && (params["v"]?.toIntOrNull() != FOLLOW_VERSION || params["t"] != NTFY && params["t"] != SERVER || !params.keys.all { it in FOLLOW_FIELDS })) return null
+            if (follow && (params["v"]?.toIntOrNull() != FOLLOW_VERSION || params["t"] !in PlaylistFollow.WAYS || !params.keys.all { it in FOLLOW_FIELDS })) return null
             val id = (params["g"] ?: params["c"] ?: params["p"])?.takeIf { ID.matches(it) } ?: return null
             val key = params["k"]?.takeIf { KEY_TEXT.matches(it) && B64.decode(it)?.let { k -> k.size == 32 && Ed25519.usableKey(k) } == true } ?: return null
             val name = params["n"]?.let { plainOf(it, MAX_NAME).trim() }?.takeIf { it.isNotEmpty() } ?: return null
@@ -225,7 +225,7 @@ data class Invite(
             val id = params["g"] ?: params["c"] ?: params["p"] ?: return false
             if (!ID.matches(id)) return false
             if ("g" !in params && "c" !in params && !params.keys.all { it in FOLLOW_FIELDS }) return true
-            return (params["v"]?.toIntOrNull() ?: FOLLOW_VERSION) > FOLLOW_VERSION || (params["t"] ?: FOLDER).let { it != FOLDER && it != NTFY && it != SERVER && Regex("[a-z0-9-]{1,20}").matches(it) }
+            return (params["v"]?.toIntOrNull() ?: FOLLOW_VERSION) > FOLLOW_VERSION || (params["t"] ?: FOLDER).let { it != FOLDER && !byAddress(it) && Regex("[a-z0-9-]{1,20}").matches(it) }
         }
 
         private fun of(id: String, name: String, key: String, params: Map<String, String>): Invite? {
@@ -793,7 +793,7 @@ object SharedGroups {
         follow: Boolean = false,
     ): SharedGroup {
         require(GROUP_ID.matches(id)) { "Not a group id" }
-        require(!follow || transport == Invite.NTFY || transport == Invite.SERVER) { "Not a way to follow" }
+        require(!follow || transport in PlaylistFollow.WAYS) { "Not a way to follow" }
         val me = Identity.create()
         val group = SharedGroup(id, name.trim().take(Invite.MAX_NAME), me.id, me.id, folder.trim(), folderName, myName.trim(), myService,
             jobId = UUID.randomUUID().toString(), twinId = UUID.randomUUID().toString(), joinedAt = clock(), transport = transport, collectionId = collectionId, cloudFile = cloudFile, follow = follow)

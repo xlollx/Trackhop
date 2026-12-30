@@ -719,6 +719,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
     var transport by rememberSaveable { mutableStateOf(DEFAULT_TRANSPORT) }
     var server by rememberSaveable { mutableStateOf(DEFAULT_NTFY_SERVER) }
     val signIn = remember { NtfySignIn() }
+    val cloud = rememberCloudWay()
     val myServer = remember { ServerLocks.config(env)?.address }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -744,10 +745,11 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
                 else -> null
             }
             Invite.SERVER -> null
+            Invite.CLOUD, Invite.DAV -> cloud.missing(transport)
             else -> stringResource(R.string.shared_folder).takeIf { folder == null }
         },
     )
-    val close = rememberDiscardGuard(name.isNotBlank() || myName.isNotBlank() || left.isNotEmpty() || folder != null || transport != DEFAULT_TRANSPORT || server != DEFAULT_NTFY_SERVER || signIn.typed, onClose = onClose)
+    val close = rememberDiscardGuard(name.isNotBlank() || myName.isNotBlank() || left.isNotEmpty() || folder != null || transport != DEFAULT_TRANSPORT || server != DEFAULT_NTFY_SERVER || signIn.typed || cloud.typed, onClose = onClose)
     val back = { if (!busy) close() }
     ScreenBackHandler(back)
     ThemedScaffold(
@@ -798,7 +800,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
             }
             PrefSwitch(null, stringResource(R.string.collection_auto_add), stringResource(R.string.collection_auto_add_desc), autoAdd, enabled = !busy) { autoAdd = it }
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                TransportChoice(transport, { transport = it }, server, { server = it }, myServer?.let { NtfyServer.hostOf(it) }, signIn) {
+                TransportChoice(transport, { transport = it }, server, { server = it }, myServer?.let { NtfyServer.hostOf(it) }, signIn, cloud) {
                     FolderPicker(folderName) { pick.launch(null) }
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -817,6 +819,10 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
                                 when (transport) {
                                     Invite.NTFY -> Collections.create(env, name, myName, p.id, chosen, server, NtfyServer.hostOf(server), Invite.NTFY, signIn.auth, autoAdd, seen)
                                     Invite.SERVER -> Collections.create(env, name, myName, p.id, chosen, myServer!!, NtfyServer.hostOf(myServer), Invite.SERVER, null, autoAdd, seen)
+                                    Invite.CLOUD, Invite.DAV -> withContext(Dispatchers.IO) { cloud.ready(env, transport) }.let { at ->
+                                        val file = if (transport == Invite.CLOUD) cloud.file else ""
+                                        Collections.create(env, name, myName, p.id, chosen, at, com.xlollx.songport.shared.SharedGroups.placeOf(transport, at), transport, null, autoAdd, seen, file, if (transport == Invite.DAV) cloud.password else "")
+                                    }
                                     else -> Collections.create(env, name, myName, p.id, chosen, folder!!, folderName, Invite.FOLDER, null, autoAdd, seen)
                                 }
                             }

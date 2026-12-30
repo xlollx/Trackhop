@@ -111,10 +111,11 @@ private fun FollowStartDialog(state: FollowState, onDismiss: () -> Unit, onDone:
     var transport by rememberSaveable { mutableStateOf(Invite.NTFY) }
     var server by rememberSaveable { mutableStateOf(DEFAULT_NTFY_SERVER) }
     val signIn = remember { NtfySignIn() }
+    val cloud = rememberCloudWay()
     val myServer = remember { ServerLocks.config(ctx.env)?.address }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val ready = transport == Invite.SERVER || NtfyServer.valid(server) && signIn.ready
+    val ready = when (transport) { Invite.SERVER -> true; Invite.CLOUD -> cloud.missing(transport) == null; else -> NtfyServer.valid(server) && signIn.ready }
     val close = rememberDiscardGuard(myName.isNotBlank() || server != DEFAULT_NTFY_SERVER || signIn.typed, onClose = onDismiss)
     SheetDialog(
         onDismissRequest = close, closable = !busy, modifier = Modifier.testTag("follow_start"),
@@ -122,7 +123,7 @@ private fun FollowStartDialog(state: FollowState, onDismiss: () -> Unit, onDone:
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (t in listOf(R.string.follow_know_read, R.string.follow_know_write, R.string.follow_know_stop)) Text(stringResource(t), style = MaterialTheme.typography.bodyMedium)
-                TransportChoice(transport, { transport = it }, server, { server = it }, myServer?.let { NtfyServer.hostOf(it) }, signIn, follow = true) {}
+                TransportChoice(transport, { transport = it }, server, { server = it }, myServer?.let { NtfyServer.hostOf(it) }, signIn, cloud, follow = true) {}
                 OutlinedTextField(
                     myName, { myName = it.take(40) }, label = { Text(stringResource(R.string.follow_your_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     supportingText = { Text(stringResource(R.string.follow_your_name_desc)) },
@@ -139,8 +140,8 @@ private fun FollowStartDialog(state: FollowState, onDismiss: () -> Unit, onDone:
                 scope.launch {
                     val made = withContext(Dispatchers.IO) {
                         runCatching {
-                            val at = if (transport == Invite.SERVER) myServer!! else server
-                            PlaylistFollow.open(ctx.env, PlaylistRef(p.id, pl.id, state.name.ifBlank { pl.name }), p.displayName, myName.trim(), transport, at, signIn.auth.takeIf { transport == Invite.NTFY })
+                            val at = when (transport) { Invite.SERVER -> myServer!!; Invite.CLOUD -> cloud.ready(ctx.env, transport); else -> server }
+                            PlaylistFollow.open(ctx.env, PlaylistRef(p.id, pl.id, state.name.ifBlank { pl.name }), p.displayName, myName.trim(), transport, at, signIn.auth.takeIf { transport == Invite.NTFY }, if (transport == Invite.CLOUD) cloud.file else "")
                         }
                     }
                     busy = false
