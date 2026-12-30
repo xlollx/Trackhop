@@ -31,6 +31,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
@@ -709,15 +712,16 @@ private fun SongPicker(
     val limit = 80
     matching.take(limit).forEach { (i, t) ->
         val at = where[i]
+        val whole = rememberWholeText(i)
         Row(
-            Modifier.fillMaxWidth().toggleable(value = at == filling, role = Role.Checkbox, onValueChange = { onToggle(i) }).padding(vertical = 2.dp),
+            Modifier.fillMaxWidth().semantics { toggleableState = ToggleableState(at == filling) }.wholeText(whole, role = Role.Checkbox) { onToggle(i) }.padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = at == filling, onCheckedChange = null)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Text("${i + 1}. ${t.title}", style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(t.artists.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                CutText("${i + 1}. ${t.title}", whole, style = MaterialTheme.typography.bodyMedium)
+                CutText(t.artists.joinToString(", "), whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (at != null && at != filling) Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.tertiaryContainer) {
                 Text(stringResource(R.string.tools_make_in_part, at + 1), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
@@ -803,7 +807,8 @@ private fun PreviewLists(groups: List<Pair<String, List<Track>>>) {
         val shown = tracks.take(budget.coerceAtLeast(0))
         budget -= shown.size
         shown.forEachIndexed { i, t ->
-            Text("${i + 1}. ${t.title} · ${t.artists.firstOrNull().orEmpty()}", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            val whole = rememberWholeText(i)
+            CutText("${i + 1}. ${t.title} · ${t.artists.firstOrNull().orEmpty()}", whole, Modifier.wholeText(whole), style = MaterialTheme.typography.bodySmall)
         }
         if (tracks.size > shown.size) Text(stringResource(R.string.tools_make_more, tracks.size - shown.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -100,7 +100,7 @@ internal fun GroupChangeRow(song: NwayChanges.Song, added: Boolean, byId: Map<St
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { open = !open }
             .padding(horizontal = 8.dp, vertical = 6.dp).animateContentSize(),
     ) {
-        Text(song.name.toString(), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(song.name.toString(), style = MaterialTheme.typography.bodyMedium, maxLines = if (open) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(2.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             song.members.forEach { id ->
@@ -109,7 +109,7 @@ internal fun GroupChangeRow(song: NwayChanges.Song, added: Boolean, byId: Map<St
                 Spacer(Modifier.width(2.dp))
             }
             Spacer(Modifier.width(4.dp))
-            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (open) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (open) Column(Modifier.padding(top = 6.dp, start = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -121,7 +121,7 @@ internal fun GroupChangeRow(song: NwayChanges.Song, added: Boolean, byId: Map<St
                     Spacer(Modifier.width(6.dp))
                     Text(
                         listOfNotNull(m?.let { nwayMember(it) }, serviceName(c.track, song.name)).joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }

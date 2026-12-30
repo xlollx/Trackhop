@@ -2519,8 +2519,9 @@ private fun LiveChips(counts: Map<LiveFilter, Int>, selected: LiveFilter?, onPic
 
 @Composable
 private fun LiveRow(it: SyncState.LiveItem, group: LiveFilter) {
+    val whole = rememberWholeText(it.source)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().wholeText(whole).padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         val icon = when (group) {
             LiveFilter.NOT_FOUND -> Icons.Filled.Warning
             LiveFilter.REVIEW -> Icons.Filled.Info
@@ -2529,14 +2530,14 @@ private fun LiveRow(it: SyncState.LiveItem, group: LiveFilter) {
         Icon(icon, null, tint = liveFilterTint(group), modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(it.source, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CutText(it.source, whole, style = MaterialTheme.typography.bodyMedium)
             // "Found:" only when it reads otherwise: the same title twice says nothing.
             val second = when {
                 it.outcome == SyncState.Outcome.ADD_FAILED -> stringResource(R.string.live_add_failed, it.result ?: "")
                 it.differs && (it.outcome == SyncState.Outcome.FOUND || it.outcome == SyncState.Outcome.CACHED) -> stringResource(R.string.live_found, it.result ?: "")
                 else -> null
             }
-            second?.let { t -> Text(t, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            second?.let { t -> CutText(t, whole, style = MaterialTheme.typography.bodySmall, color = muted) }
         }
     }
 }
@@ -2585,7 +2586,8 @@ private fun LiveSummary(job: SyncJob, r: SyncReport, onReview: () -> Unit, onRet
         Text(stringResource(R.string.review_section_refused, service, refused.size), style = MaterialTheme.typography.labelSmall, color = muted)
         Column {
             refused.take(8).forEach { t ->
-                Text(listOfNotNull(t.artists.firstOrNull(), t.title).joinToString(" – "), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val whole = rememberWholeText(t.id)
+                CutText(listOfNotNull(t.artists.firstOrNull(), t.title).joinToString(" – "), whole, Modifier.fillMaxWidth().wholeText(whole), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.review_refused_reason, service, r.rejected[t.id].orEmpty()), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (refused.size > 8) Text(stringResource(R.string.nf_and_more, refused.size - 8), style = MaterialTheme.typography.bodySmall, color = muted)
