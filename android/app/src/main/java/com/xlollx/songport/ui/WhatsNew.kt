@@ -169,11 +169,10 @@ object WhatsNew {
                     Item(Icons.Filled.History, JobColor.GREEN, R.string.whats_new_26_changed_title, R.string.whats_new_26_changed_body),
                     Item(
                         Icons.Filled.AutoAwesome, JobColor.ORANGE, R.string.whats_new_26_small_title, R.string.whats_new_26_small_body,
-                        // COMING-260: a line for each branch still on its way. One that stays out: its line here and its text go.
                         more = listOf(
-                            R.string.whats_new_26_more_replaced, // unplayable-again
+                            R.string.whats_new_26_more_replaced,
                             R.string.whats_new_26_more_titles,
-                            R.string.whats_new_26_more_file, // file-update (#267)
+                            R.string.whats_new_26_more_file,
                             R.string.whats_new_26_more_off,
                         ) + ownMore("2.6"),
                     ),
