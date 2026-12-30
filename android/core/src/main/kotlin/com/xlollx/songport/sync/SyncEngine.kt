@@ -158,13 +158,14 @@ class SyncEngine(
     private val env: Env,
     /** When a run starts and ends (epoch ms); replaced in tests that let days pass. */
     private val clock: () -> Long = System::currentTimeMillis,
-    /** User-facing texts by their strings.xml name; replaced in tests, which check the names. */
-    private val texts: (String, Array<out Any>) -> String = { name, args -> env.text(name, *args) },
+    /** User-facing texts by their strings.xml name, [env]'s when null; replaced in tests, which check the names. */
+    private val texts: ((String, Array<out Any>) -> String)? = null,
 ) {
     private val store = env.store
     /** Another engine like this one: what a run remembers is its own, so runs side by side take one each. */
     internal fun another() = SyncEngine(env, clock, texts)
-    private fun str(name: String, vararg args: Any): String = texts(name, args)
+    private fun str(name: String, vararg args: Any): String = texts?.invoke(name, args) ?: env.text(name, *args)
+    private fun plural(name: String, count: Int, vararg args: Any): String = texts?.invoke(name, args) ?: env.plural(name, count, *args)
 
     /** Where the matching says something else than the one before it, for the log ([RuleChanges]). */
     private val ruleChanges = RuleChanges { env.log("matching", it) }
@@ -1734,7 +1735,7 @@ class SyncEngine(
             val fromFiles = unmatchedOnTarget.filter { d -> d.id in heldForFiles || d.id in linkedFromDst && asSongs(d).isEmpty() || formerSources[d.id].orEmpty().let { b -> b.isNotEmpty() && b.all(OwnFiles::isOwn) } }.mapTo(HashSet()) { it.id }
             // Only where this run could remove at all.
             if (fromFiles.isNotEmpty() && dst.canRemoveTracks && sharing.isEmpty() && (pairOn || !paired)) {
-                notes += str("note_own_files_kept", fromFiles.size, dst.displayName, src.displayName)
+                notes += plural("note_own_files_kept", fromFiles.size, fromFiles.size, dst.displayName, src.displayName)
                 env.log("engine", "${job.name}: ${fromFiles.size} ${tracksWord(fromFiles.size)} that came from the user's own files on ${src.displayName}, no longer listed there, not removed from ${dst.displayName}: ${named(dstTracks.filter { it.id in fromFiles })}")
             }
             // Songs the source could not judge (a playlist by rules: no year, no genre): nobody said they should go.
@@ -1745,7 +1746,7 @@ class SyncEngine(
                     unmatchedOnTarget.filter { it.id in copies || it in alike }.mapTo(HashSet()) { it.id }
                 }
             }
-            if (unsaid.isNotEmpty()) notes += str("rules_note_kept", unsaid.size, dst.displayName)
+            if (unsaid.isNotEmpty()) notes += plural("rules_note_kept", unsaid.size, unsaid.size, dst.displayName)
             val stays = keptBefore + back.map { it.id } + unwritten + fromFiles + unsaid
             // A target song like a source track this run did not find, or is unsure of (the same song
             // under another id, an edition the search no longer gives: the owner's log, 12/12), is not

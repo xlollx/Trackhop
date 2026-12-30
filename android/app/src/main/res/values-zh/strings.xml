@@ -999,15 +999,25 @@
     <string name="unplayable_undecide">撤销选择</string>
     <string name="unplayable_decided_replace">将替换为 %1$s</string>
     <string name="unplayable_decided_remove">将被移除</string>
-    <string name="unplayable_apply">应用 %1$d 项更改</string>
+    <plurals name="unplayable_apply">
+        <item quantity="other">应用 %1$d 项更改</item>
+    </plurals>
     <string name="unplayable_applying">正在应用 %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">应用更改？</string>
-    <string name="unplayable_confirm_body">%1$d 首曲目将换成可播放的版本，%2$d 个条目将被移除。原始条目保留在 Trackhop 的日志中，可以撤销。</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="other">%1$d 首曲目将换成可播放的版本。</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="other">%1$d 个条目将被移除。</item>
+    </plurals>
+    <string name="unplayable_confirm_log">原始条目保留在 Trackhop 的日志中，可以撤销。</string>
     <string name="unplayable_no_removal">%1$s 不允许应用移除曲目：会添加可播放的版本，无法播放的条目保持不变。</string>
     <string name="unplayable_done">已替换 %1$d 首，移除 %2$d 个</string>
     <string name="unplayable_undo">撤销</string>
     <string name="unplayable_undo_last">撤销上次修复（%1$d）</string>
-    <string name="unplayable_undone">已恢复 %1$d 个条目</string>
+    <plurals name="unplayable_undone">
+        <item quantity="other">已恢复 %1$d 个条目</item>
+    </plurals>
     <string name="unplayable_reason_market">在你所在的国家/地区不可用</string>
     <string name="unplayable_reason_product">不在你的套餐内</string>
     <string name="unplayable_reason_explicit">露骨内容过滤</string>
@@ -4956,7 +4966,9 @@
     <string name="community_never_arrived">它没有送达：我们的数据库中没有它的任何内容。你可以再次发送。</string>
     <string name="community_not_looked">现在无法查找。请稍后再试。</string>
     <string name="community_not_kept">未发送任何内容：用于删除报告的密钥无法保存到这台设备上。存储空间是否已满？</string>
-    <string name="note_own_files_kept">%2$s 上有 %1$d 首歌曲来自你在 %3$s 上的自有文件，而该播放列表已不再列出这些文件。它们会保留在 %2$s 上：如果不想要了，请自行在那里移除。</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="other">%2$s 上有 %1$d 首歌曲来自你在 %3$s 上的自有文件，而该播放列表已不再列出这些文件。它们会保留在 %2$s 上：如果不想要了，请自行在那里移除。</item>
+    </plurals>
     <string name="songs_text_title">从文本中找歌曲</string>
     <string name="songs_text_row">把讨论、聊天或文章里提到的歌曲做成歌单</string>
     <string name="songs_text_intro">粘贴讨论、聊天或文章的文本。Trackhop 会找出其中的歌曲：音乐链接，以及写成“艺人 - 歌名”的名称。</string>
@@ -5052,7 +5064,9 @@
     <string name="rules_missing_explicit">未说明是否显式：%1$d</string>
     <string name="rules_note_unjudged">规则：因服务信息不足排除 %1$d 首（%2$s）：%3$s</string>
     <string name="rules_note_unjudged_kept">规则：因服务信息不足，%1$d 首在不确定的情况下保留（%2$s）：%3$s</string>
-    <string name="rules_note_kept">规则：无法判断是否属于该歌单，%1$d 首保留在 %2$s 上。</string>
+    <plurals name="rules_note_kept">
+        <item quantity="other">规则：无法判断是否属于该歌单，%1$d 首保留在 %2$s 上。</item>
+    </plurals>
     <string name="rules_error_name">请起一个名称。</string>
     <string name="rules_error_no_list">请至少选择一个歌曲来源列表。</string>
     <string name="rules_error_too_many">列表过多：最多 20 个。</string>
@@ -5389,7 +5403,9 @@
     <string name="finder_line">在所有服务中，它在你的哪些歌单里</string>
     <string name="finder_hint">歌名、艺人</string>
     <string name="finder_share_tip">也可以从任何应用把歌曲分享到 Trackhop。</string>
-    <string name="finder_in">在 %2$d 个歌单中的 %1$d 个里</string>
+    <plurals name="finder_in">
+        <item quantity="other">在 %2$d 个歌单中的 %1$d 个里</item>
+    </plurals>
     <string name="finder_position">第 %1$d 首</string>
     <string name="finder_read_today">今天读取</string>
     <string name="finder_read_yesterday">昨天读取</string>

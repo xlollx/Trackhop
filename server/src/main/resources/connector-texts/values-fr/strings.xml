@@ -622,7 +622,7 @@
     <string name="web_pick_a_server_that_takes_star">Choisissez un serveur qui accepte les étoiles.</string>
     <string name="web_no_songs_found_one_per_line">Aucun titre trouvé : un par ligne, comme Artiste - Titre.</string>
     <string name="web_pasted">Collée</string>
-    <string name="web_saved_songs">%1$s enregistrée : %2$s titres.</string>
+    <plurals name="web_saved_songs"><item quantity="one">%1$s enregistrée : %2$s titre.</item><item quantity="other">%1$s enregistrée : %2$s titres.</item></plurals>
     <string name="web_tick_the_files_first">Cochez d\'abord les fichiers.</string>
     <string name="web_deleted_files">%1$s fichiers supprimés.</string>
     <string name="web_no_such_file">Ce fichier n\'existe pas.</string>
@@ -654,7 +654,7 @@
     <string name="web_nothing_was_added">Rien n\'a été ajouté</string>
     <string name="web_added_then_it_stopped">%1$s ajoutée, puis arrêt</string>
     <string name="web_could_not_write_the_file">impossible d\'écrire le fichier</string>
-    <string name="web_added_tracks_2">%1$s ajoutée : %2$s titres.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">%1$s ajoutée : %2$s titre.</item><item quantity="other">%1$s ajoutée : %2$s titres.</item></plurals>
     <string name="web_added_playlists">%1$s playlists ajoutées : %2$s.</string>
     <string name="web_optional">(facultatif)</string>
     <string name="web_the_key_above_is_the_one">La clé ci-dessus est celle de tous les comptes %1$s de ce serveur : chaque compte se connecte de son côté.</string>
@@ -772,18 +772,18 @@
     <string name="web_unknown_playlist">Playlist inconnue.</string>
     <string name="web_these_entries_are_done_already_or">%1$s : ces entrées sont déjà faites, ou en cours. Relancez l\'analyse pour voir ce qui reste.</string>
     <string name="web_nothing_chosen_in_every_entry_stays">Rien de choisi dans %1$s : chaque entrée reste telle quelle.</string>
-    <string name="web_replaced_removed">%1$s : %2$s remplacés, %3$s retirés. %4$s</string>
+    <string name="web_replaced_removed">%1$s : remplacés : %2$s, retirés : %3$s. %4$s</string>
     <string name="web_the_new_version_is_in_and">La nouvelle version est là et l\'ancienne entrée aussi : choisissez « Le retirer » pour %1$s.</string>
     <string name="web_nothing_to_undo">Rien à annuler.</string>
-    <string name="web_entries_back">%1$s : %2$s entrées remises.</string>
+    <plurals name="web_entries_back"><item quantity="one">%1$s : %2$s entrée remise.</item><item quantity="other">%1$s : %2$s entrées remises.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Cherche dans vos playlists et titres aimés sur %1$s ceux qu\'il ne peut plus lire. Rien ne change avant votre choix.</string>
     <string name="web_scan">Analyser %1$s</string>
     <string name="web_last_fixes">Dernières corrections</string>
-    <string name="web_entries">%1$s entrées</string>
-    <string name="web_put_the_entries_back_as_they">Remettre les %1$s entrées comme avant ?</string>
+    <plurals name="web_entries"><item quantity="one">%1$s entrée</item><item quantity="other">%1$s entrées</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">Remettre %1$s entrée comme avant ?</item><item quantity="other">Remettre les %1$s entrées comme avant ?</item></plurals>
     <string name="web_replaced">Remplacés :</string>
     <string name="web_removed_4">Retirés :</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s : %2$s playlists lues, %3$s entrées illisibles.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s : %2$s playlist lue</item><item quantity="other">%1$s : %2$s playlists lues</item></plurals>
     <string name="web_everything_plays">Tout est lisible.</string>
     <string name="web_replace_with">Remplacer par %1$s — %2$s</string>
     <string name="web_apply_to">Appliquer à %1$s</string>

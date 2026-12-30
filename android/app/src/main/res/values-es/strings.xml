@@ -1014,15 +1014,29 @@
     <string name="unplayable_undecide">Deshacer elección</string>
     <string name="unplayable_decided_replace">Se sustituirá por %1$s</string>
     <string name="unplayable_decided_remove">Se quitará</string>
-    <string name="unplayable_apply">Aplicar %1$d cambios</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">Aplicar %1$d cambio</item>
+        <item quantity="other">Aplicar %1$d cambios</item>
+    </plurals>
     <string name="unplayable_applying">Aplicando %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">¿Aplicar los cambios?</string>
-    <string name="unplayable_confirm_body">%1$d canciones reciben una versión reproducible y se quitan %2$d entradas. Los originales quedan en el registro de Trackhop para poder deshacer.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d canción recibe una versión reproducible.</item>
+        <item quantity="other">%1$d canciones reciben una versión reproducible.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">Se quita %1$d entrada.</item>
+        <item quantity="other">Se quitan %1$d entradas.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Los originales quedan en el registro de Trackhop para poder deshacer.</string>
     <string name="unplayable_no_removal">%1$s no deja que las apps quiten canciones: se añade la versión reproducible y la entrada no reproducible se queda.</string>
-    <string name="unplayable_done">%1$d sustituidas, %2$d quitadas</string>
+    <string name="unplayable_done">Sustituidas: %1$d, quitadas: %2$d</string>
     <string name="unplayable_undo">Deshacer</string>
     <string name="unplayable_undo_last">Deshacer la última corrección (%1$d)</string>
-    <string name="unplayable_undone">%1$d entradas repuestas</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">%1$d entrada repuesta</item>
+        <item quantity="other">%1$d entradas repuestas</item>
+    </plurals>
     <string name="unplayable_reason_market">No en tu país o región</string>
     <string name="unplayable_reason_product">No en tu plan</string>
     <string name="unplayable_reason_explicit">Filtro de explícitas</string>
@@ -5123,7 +5137,10 @@
     <string name="community_never_arrived">No llegó: en nuestra base de datos no hay nada de él. Puedes enviarlo otra vez.</string>
     <string name="community_not_looked">No se ha podido buscar ahora. Inténtalo más tarde.</string>
     <string name="community_not_kept">No se ha enviado nada: la clave que permite borrar el informe no se ha podido guardar en este dispositivo. ¿Está lleno el almacenamiento?</string>
-    <string name="note_own_files_kept">%1$d canciones de %2$s venían de tus propios archivos en %3$s, que esa playlist ya no muestra. Se quedan en %2$s: quítalas tú allí si ya no las quieres.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">%1$d canción de %2$s venía de tus propios archivos en %3$s, que esa playlist ya no muestra. Se queda en %2$s: quítala tú allí si ya no la quieres.</item>
+        <item quantity="other">%1$d canciones de %2$s venían de tus propios archivos en %3$s, que esa playlist ya no muestra. Se quedan en %2$s: quítalas tú allí si ya no las quieres.</item>
+    </plurals>
     <string name="songs_text_title">Canciones de un texto</string>
     <string name="songs_text_row">Las canciones nombradas en un debate, un chat o un artículo, como playlist</string>
     <string name="songs_text_intro">Pega el texto de un debate, un chat o un artículo. Trackhop encuentra las canciones que nombra: enlaces de música y nombres escritos como Artista - Título.</string>
@@ -5219,7 +5236,10 @@
     <string name="rules_missing_explicit">sin indicar si es explícita: %1$d</string>
     <string name="rules_note_unjudged">Reglas: %1$d fuera, porque el servicio no dice lo suficiente (%2$s): %3$s</string>
     <string name="rules_note_unjudged_kept">Reglas: %1$d conservadas sin certeza, porque el servicio no dice lo suficiente (%2$s): %3$s</string>
-    <string name="rules_note_kept">Reglas: %1$d se quedan en %2$s, porque no se pudo saber si les corresponde estar.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Reglas: %1$d se queda en %2$s, porque no se pudo saber si le corresponde estar.</item>
+        <item quantity="other">Reglas: %1$d se quedan en %2$s, porque no se pudo saber si les corresponde estar.</item>
+    </plurals>
     <string name="rules_error_name">Ponle un nombre.</string>
     <string name="rules_error_no_list">Elige al menos una lista de la que tomar las canciones.</string>
     <string name="rules_error_too_many">Demasiadas listas: 20 como máximo.</string>
@@ -5559,7 +5579,10 @@
     <string name="finder_line">En cuáles de tus playlists está, en todos los servicios</string>
     <string name="finder_hint">Título, artista</string>
     <string name="finder_share_tip">También puedes compartir una canción con Trackhop desde cualquier app.</string>
-    <string name="finder_in">en %1$d de %2$d playlists</string>
+    <plurals name="finder_in">
+        <item quantity="one">en %1$d de %2$d playlist</item>
+        <item quantity="other">en %1$d de %2$d playlists</item>
+    </plurals>
     <string name="finder_position">canción %1$d</string>
     <string name="finder_read_today">leída hoy</string>
     <string name="finder_read_yesterday">leída ayer</string>

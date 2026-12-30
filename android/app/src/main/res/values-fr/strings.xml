@@ -1014,15 +1014,29 @@
     <string name="unplayable_undecide">Annuler le choix</string>
     <string name="unplayable_decided_replace">Sera remplacé par %1$s</string>
     <string name="unplayable_decided_remove">Sera retiré</string>
-    <string name="unplayable_apply">Appliquer %1$d modifications</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">Appliquer %1$d modification</item>
+        <item quantity="other">Appliquer %1$d modifications</item>
+    </plurals>
     <string name="unplayable_applying">Application %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Appliquer les modifications ?</string>
-    <string name="unplayable_confirm_body">%1$d titres reçoivent une version lisible, %2$d entrées sont retirées. Les originaux restent dans le journal de Trackhop pour pouvoir annuler.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d titre reçoit une version lisible.</item>
+        <item quantity="other">%1$d titres reçoivent une version lisible.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d entrée est retirée.</item>
+        <item quantity="other">%1$d entrées sont retirées.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Les originaux restent dans le journal de Trackhop pour pouvoir annuler.</string>
     <string name="unplayable_no_removal">%1$s ne laisse pas les applis retirer des titres : la version lisible est ajoutée et l\'entrée injouable reste.</string>
-    <string name="unplayable_done">%1$d remplacés, %2$d retirés</string>
+    <string name="unplayable_done">Remplacés : %1$d, retirés : %2$d</string>
     <string name="unplayable_undo">Annuler</string>
     <string name="unplayable_undo_last">Annuler la dernière correction (%1$d)</string>
-    <string name="unplayable_undone">%1$d entrées remises</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">%1$d entrée remise</item>
+        <item quantity="other">%1$d entrées remises</item>
+    </plurals>
     <string name="unplayable_reason_market">Pas dans ton pays ou ta région</string>
     <string name="unplayable_reason_product">Pas dans ton offre</string>
     <string name="unplayable_reason_explicit">Filtre explicite</string>
@@ -5123,7 +5137,10 @@
     <string name="community_never_arrived">Il n’est pas arrivé : il n’y a rien de lui dans notre base de données. Tu peux l’envoyer à nouveau.</string>
     <string name="community_not_looked">Impossible de le chercher pour l’instant. Réessaie plus tard.</string>
     <string name="community_not_kept">Rien n’a été envoyé : la clé qui permet de supprimer le signalement n’a pas pu être enregistrée sur cet appareil. Le stockage est-il plein ?</string>
-    <string name="note_own_files_kept">%1$d titres sur %2$s venaient de tes propres fichiers sur %3$s, que cette playlist n\'affiche plus. Ils restent sur %2$s : retire-les toi-même là-bas si tu n\'en veux plus.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">%1$d titre sur %2$s venait de tes propres fichiers sur %3$s, que cette playlist n\'affiche plus. Il reste sur %2$s : retire-le toi-même là-bas si tu n\'en veux plus.</item>
+        <item quantity="other">%1$d titres sur %2$s venaient de tes propres fichiers sur %3$s, que cette playlist n\'affiche plus. Ils restent sur %2$s : retire-les toi-même là-bas si tu n\'en veux plus.</item>
+    </plurals>
     <string name="songs_text_title">Chansons d\'un texte</string>
     <string name="songs_text_row">Les chansons citées dans une discussion, un chat ou un article, en playlist</string>
     <string name="songs_text_intro">Collez le texte d\'une discussion, d\'un chat ou d\'un article. Trackhop trouve les chansons citées : liens musicaux et noms écrits sous la forme Artiste - Titre.</string>
@@ -5219,7 +5236,10 @@
     <string name="rules_missing_explicit">explicite non précisé : %1$d</string>
     <string name="rules_note_unjudged">Règles : %1$d écartés, car le service n’en dit pas assez (%2$s) : %3$s</string>
     <string name="rules_note_unjudged_kept">Règles : %1$d gardés sans certitude, car le service n’en dit pas assez (%2$s) : %3$s</string>
-    <string name="rules_note_kept">Règles : %1$d restent sur %2$s, car on n’a pas pu dire s’ils y ont leur place.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Règles : %1$d reste sur %2$s, car on n’a pas pu dire s’il y a sa place.</item>
+        <item quantity="other">Règles : %1$d restent sur %2$s, car on n’a pas pu dire s’ils y ont leur place.</item>
+    </plurals>
     <string name="rules_error_name">Donne-lui un nom.</string>
     <string name="rules_error_no_list">Choisis au moins une liste d’où prendre les titres.</string>
     <string name="rules_error_too_many">Trop de listes : 20 au plus.</string>
@@ -5559,7 +5579,10 @@
     <string name="finder_line">Dans lesquelles de tes playlists il est, sur tous les services</string>
     <string name="finder_hint">Titre, artiste</string>
     <string name="finder_share_tip">Tu peux aussi partager un titre vers Trackhop depuis n\'importe quelle app.</string>
-    <string name="finder_in">dans %1$d playlists sur %2$d</string>
+    <plurals name="finder_in">
+        <item quantity="one">dans %1$d playlist sur %2$d</item>
+        <item quantity="other">dans %1$d des %2$d playlists</item>
+    </plurals>
     <string name="finder_position">titre %1$d</string>
     <string name="finder_read_today">lue aujourd\'hui</string>
     <string name="finder_read_yesterday">lue hier</string>
