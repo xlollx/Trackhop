@@ -71,4 +71,6 @@
     <string name="ios_setlists_browse">setlist.fm を見る</string>
     <string name="ios_setlists_browse_hint">setlist.fm のサイトです。コンサートを開いてから「完了」を押すと、プレイリストになります。</string>
     <string name="ios_setlists_browse_unread">このページにはまだ曲がありません。読み込みを待つか、セットリストのあるコンサートを開いてください。</string>
+    <string name="ios_verify_hint">Google が異常なトラフィックのため、このネットワークアドレスをブロックしました。リクエストが止まってから数分で、ブロックは自動的に解除されます。Trackhop は Google が求める間、YouTube Music へのすべての通信を一時停止します。Google のページに確認手続きが表示されている場合は、ここで完了するとすぐにブロックが解除されます。</string>
+    <string name="ios_verify_google">Google からのメッセージ</string>
 </resources>

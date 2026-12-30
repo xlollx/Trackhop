@@ -1377,7 +1377,7 @@ $removals"""
     }
 
     /** What a web connector is; [steps]: and how to copy its session. */
-    private fun webNote(p: CookieConnector, steps: Boolean): String = (if (p is YtmServerProvider) ytmNote(steps) else webPlayerNote(p, steps)) + (if (steps) pasteSteps(p) else "") + "</div>"
+    private fun webNote(p: CookieConnector, steps: Boolean): String = googleCheckCard(p) + (if (p is YtmServerProvider) ytmNote(steps) else webPlayerNote(p, steps)) + (if (steps) pasteSteps(p) else "") + "</div>"
 
     private fun ytmNote(steps: Boolean): String = """<div class="card"><p><span class="badge">${th("web_unofficial")}</span> <span class="alpha">${th("alpha")}</span></p>
 <p>${if (steps) th("web_ytm_note_steps") else th("web_ytm_note")} ${th("web_not_an_official_api_google_can")}</p>

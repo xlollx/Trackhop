@@ -210,6 +210,7 @@ internal object WebViews : PhoneViews {
         override val address: String? get() = onScreen<String> { it(web.URL?.absoluteString) }
         override fun load(url: String) = later { NSURL.URLWithString(url)?.let { web.loadRequest(NSURLRequest.requestWithURL(it)) } ?: on.failed("not an address") }
         override fun blank(origin: String) = later { web.loadHTMLString("<!doctype html>", NSURL.URLWithString("$origin/")) }
+        override fun show(html: String, address: String) = later { web.loadHTMLString(html, NSURL.URLWithString(address)) }
         override fun script(source: String) = later { web.configuration.userContentController.addUserScript(WKUserScript(source, WKUserScriptInjectionTime.WKUserScriptInjectionTimeAtDocumentStart, false)) }
         override fun listen() = later { web.configuration.userContentController.addScriptMessageHandler(eyes, "trackhop") }
         override fun ask(expression: String): String? = onScreen<String> { done -> web.evaluateJavaScript(expression) { r, e -> done(if (e == null) json(r) else null) } }

@@ -39,6 +39,8 @@ interface PhoneView {
     fun load(url: String)
     /** An empty page with the storage of [origin], which is not asked anything. */
     fun blank(origin: String)
+    /** [html] as if it had come from [address]. */
+    fun show(html: String, address: String)
     /** Before every page's own scripts, from the next page on. Never called for a window. */
     fun script(source: String)
     /** What the page's script can call as `webkit.messageHandlers.trackhop.postMessage(text)`. Never called for a window. */
@@ -61,7 +63,7 @@ interface PhoneViewEvents {
 }
 
 /** Called once, before the start; not in the edition for Apple's shop. */
-fun phoneBrowses(views: PhoneViews) { BrowserEngine.own = PhoneBrowser(views); SpotifyWebServerProvider.worksHere = true; PhoneTicketOne(views).start(); PhoneSetlists(views).start() }
+fun phoneBrowses(views: PhoneViews) { BrowserEngine.own = PhoneBrowser(views); SpotifyWebServerProvider.worksHere = true; PhoneTicketOne(views).start(); PhoneSetlists(views).start(); PhoneGoogleCheck(views).start() }
 
 fun phoneNote(text: String) = Log.add("browser", text)
 

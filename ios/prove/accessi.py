@@ -102,6 +102,15 @@ def youtube(port):
     check("ok=" in to, "ytm: a session gone stale is not renewed: " + u.unquote_plus(to))
     check(any(x["path"] == "/site/ytm/home" for x in site("/seen")[mark:]), "ytm: the site's page was not opened to renew the session")
     check("yt tester" in plain(ask(port, "GET", "/connectors/ytm")[1]), "ytm: signed out by the renewal")
+    # Google's block: its own page, shown to the person, who goes on from it.
+    site("/block"); check("google-check" not in ask(port, "GET", "/connectors/ytm")[1], "ytm: Google's page offered with no block")
+    ask(port, "POST", "/connectors/ytm/reconnect", {}, follow=False); check("google-check" in ask(port, "GET", "/connectors/ytm")[1], "ytm: Google's block, and its page is not offered")
+    ask(port, "POST", "/connectors/ytm/google-check", {}); w = window()
+    if check(w, "ytm: Google's page did not open"):
+        check(until(lambda: site("/views/click?on=%23allow&view=" + w["view"])["clicked"], 20), "ytm: Google's page is not what it sent")
+        check(until(lambda: not site("/views/windows"), 20), "ytm: Google's page stays open after it")
+        check(until(lambda: "google-check" not in ask(port, "GET", "/connectors/ytm")[1], 10), "ytm: the block is not over")
+        to = ask(port, "POST", "/connectors/ytm/reconnect", {}, follow=False)[1]; check("ok=" in to, "ytm: no calls after the block: " + u.unquote_plus(to))
     to = ask(port, "POST", "/connectors/add", {"service": "ytm", "another": "on"}, follow=False)[1]; at = to.split("?")[0]
     if not check(at.startswith("/connectors/ytm") and at != "/connectors/ytm", "ytm: no second account: " + to): return
     mark = len(site("/seen")); ask(port, "POST", at + "/browser-signin", {}); w = window()

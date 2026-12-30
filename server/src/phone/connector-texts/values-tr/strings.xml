@@ -71,4 +71,6 @@
     <string name="ios_setlists_browse">setlist.fm’e göz at</string>
     <string name="ios_setlists_browse_hint">setlist.fm\'in kendi sitesi. Bir konser açın, sonra ondan çalma listesi yapmak için Bitti düğmesine basın.</string>
     <string name="ios_setlists_browse_unread">Bu sayfada henüz şarkı yok. Yüklenmesini bekle ya da set listesi olan bir konser aç.</string>
+    <string name="ios_verify_hint">Google, olağan dışı trafik nedeniyle bu ağ adresini engelledi. Engel, istekler durduktan birkaç dakika sonra kendiliğinden kalkar: Trackhop, Google istediği sürece tüm YouTube Music çağrılarını duraklatır. Google\'ın sayfası bir doğrulama sunuyorsa, burada tamamlamak engeli hemen kaldırır.</string>
+    <string name="ios_verify_google">Google ne diyor</string>
 </resources>

@@ -71,4 +71,6 @@
     <string name="ios_setlists_browse">Explorar setlist.fm</string>
     <string name="ios_setlists_browse_hint">El sitio propio de setlist.fm. Abre un concierto y pulsa Listo para hacer una playlist con él.</string>
     <string name="ios_setlists_browse_unread">Aún no hay canciones en esta página. Espera a que cargue o abre un concierto con su setlist.</string>
+    <string name="ios_verify_hint">Google ha bloqueado esta dirección de red por tráfico inusual. El bloqueo se levanta solo unos minutos después de que paren las solicitudes: Trackhop pausa todas las llamadas a YouTube Music durante el tiempo que indique Google. Si la página de Google ofrece una verificación, completarla aquí levanta el bloqueo al momento.</string>
+    <string name="ios_verify_google">Qué dice Google</string>
 </resources>

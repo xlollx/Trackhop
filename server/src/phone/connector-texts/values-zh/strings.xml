@@ -71,4 +71,6 @@
     <string name="ios_setlists_browse">浏览 setlist.fm</string>
     <string name="ios_setlists_browse_hint">setlist.fm 的网站。打开一场演出，然后按“完成”，即可将其做成播放列表。</string>
     <string name="ios_setlists_browse_unread">此页面还没有歌曲。请等待加载完成，或打开一场有歌单的演出。</string>
+    <string name="ios_verify_hint">Google 因异常流量屏蔽了此网络地址。请求停止几分钟后，屏蔽会自动解除：Trackhop 会按照 Google 要求的时长暂停所有 YouTube Music 请求。如果 Google 的页面提供验证，在这里完成验证即可立即解除屏蔽。</string>
+    <string name="ios_verify_google">Google 的提示</string>
 </resources>

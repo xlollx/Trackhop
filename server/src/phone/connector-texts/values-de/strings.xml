@@ -71,4 +71,6 @@
     <string name="ios_setlists_browse">setlist.fm durchsuchen</string>
     <string name="ios_setlists_browse_hint">Die eigene Seite von setlist.fm. Öffne ein Konzert und tippe dann auf Fertig, um daraus eine Playlist zu machen.</string>
     <string name="ios_setlists_browse_unread">Noch keine Songs auf dieser Seite. Warte, bis sie geladen ist, oder öffne ein Konzert mit Setlist.</string>
+    <string name="ios_verify_hint">Google hat die Netzadresse dieses Telefons wegen ungewöhnlichen Verkehrs gesperrt. Die Sperre endet von selbst einige Minuten nachdem die Anfragen aufhören: Trackhop setzt alle Aufrufe an YouTube Music so lange aus, wie Google es verlangt. Bietet Googles Seite eine Überprüfung an, hebt sie hier die Sperre sofort auf.</string>
+    <string name="ios_verify_google">Was Google sagt</string>
 </resources>

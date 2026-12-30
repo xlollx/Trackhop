@@ -1,7 +1,7 @@
 """Web views for the Linux build of the app, made of a real Chrome (PhoneViews in ios/server; the iPhone's own are WebViews.kt). The program asks
 for them at the host "views.test", which tidal-finto.py hands here. What a page's scripts do is therefore really done; what only WebKit does is
 not shown by this. The test plays the person: click, done, cancel."""
-import itertools, json, os, queue, shutil, subprocess, tempfile, threading, urllib.parse as u
+import base64, itertools, json, os, queue, shutil, subprocess, tempfile, threading, urllib.parse as u
 
 SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
 FACES = {"OWN": SAFARI + "Mobile/15E148", "PHONE": SAFARI + "Version/18.5 Mobile/15E148 Safari/604.1",
@@ -46,7 +46,7 @@ class Chrome:
 
 class View:
     def __init__(self, c, profile, title, face, wide):
-        self.c = c; self.title = title; self.face = face; self.wide = wide; self.said = queue.Queue(); self.at = None; self.open = True; self.gone = False; self.empty = None
+        self.c = c; self.title = title; self.face = face; self.wide = wide; self.said = queue.Queue(); self.at = None; self.open = True; self.gone = False; self.shown = "PCFkb2N0eXBlIGh0bWw+"; self.empty = None
         self.target = c.call("Target.createTarget", url="about:blank", browserContextId=c.context(profile))["targetId"]
         self.session = c.call("Target.attachToTarget", targetId=self.target, flatten=True)["sessionId"]
         self.do("Page.enable"); self.do("Runtime.enable"); self.do("Emulation.setUserAgentOverride", userAgent=FACES[face])
@@ -60,7 +60,7 @@ class View:
         elif method == "Page.loadEventFired" and self.at: self.said.put(["loaded"])
         elif method == "Runtime.bindingCalled" and p["name"] == "__views": self.said.put(["said", p["payload"]])
         elif method == "Fetch.requestPaused":
-            threading.Thread(target=lambda: self.do("Fetch.fulfillRequest", requestId=p["requestId"], responseCode=200, responseHeaders=[{"name": "Content-Type", "value": "text/html"}], body="PCFkb2N0eXBlIGh0bWw+"), daemon=True).start()
+            threading.Thread(target=lambda: self.do("Fetch.fulfillRequest", requestId=p["requestId"], responseCode=200, responseHeaders=[{"name": "Content-Type", "value": "text/html"}], body=self.shown), daemon=True).start()
 
     def front(self):
         """Where the hand is: the last window the page opened, or the page."""
@@ -115,6 +115,8 @@ def answer(path, q, raw):
     if op == "load": v.load(raw); return {}
     if op == "blank":
         v.do("Fetch.enable", patterns=[{"urlPattern": "*"}]); v.load(raw + "/"); return {}
+    if op == "show":
+        at, _, text = raw.partition("\n"); v.shown = base64.b64encode(text.encode()).decode(); v.do("Fetch.enable", patterns=[{"urlPattern": at}]); v.load(at); return {}
     if op == "script": v.do("Page.addScriptToEvaluateOnNewDocument", source=raw); return {}
     if op == "listen":
         v.do("Runtime.addBinding", name="__views")

@@ -71,4 +71,6 @@
     <string name="ios_setlists_browse">Browse setlist.fm</string>
     <string name="ios_setlists_browse_hint">setlist.fm\'s own site. Open a concert, then press Done to make a playlist of it.</string>
     <string name="ios_setlists_browse_unread">No songs on this page yet. Wait for it to load, or open a concert that has its setlist.</string>
+    <string name="ios_verify_hint">Google has blocked this network address for unusual traffic. The block lifts by itself a few minutes after the requests stop: Trackhop pauses all YouTube Music calls for as long as Google asks. If Google\'s page offers a verification, completing it here lifts the block at once.</string>
+    <string name="ios_verify_google">What Google says</string>
 </resources>

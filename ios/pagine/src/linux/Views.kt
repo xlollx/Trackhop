@@ -58,6 +58,7 @@ private object Views : PhoneViews {
             override val address: String? get() = ask("at", "", id).jsonObject["at"]?.takeIf { it != JsonNull }?.jsonPrimitive?.content
             override fun load(url: String) { ask("load", url, id) }
             override fun blank(origin: String) { ask("blank", origin, id) }
+            override fun show(html: String, address: String) { ask("show", address + "\n" + html, id) }
             override fun script(source: String) { ask("script", source, id) }
             override fun listen() { ask("listen", "", id) }
             override fun ask(expression: String): String? = Views.ask("ask", expression, id).jsonObject["value"]?.takeIf { it != JsonNull }?.toString()

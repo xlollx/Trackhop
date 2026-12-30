@@ -117,6 +117,7 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
             EngineSessions.start(env, p, start, (p as? AmazonWebServerProvider)?.site(env, r.form["store"]))
             redirect(r.ex, if (shown) "$back/browser" else back)
         }
+        action == listOf("google-check") && post -> { GoogleCheck.show(env, p); redirect(r.ex, back) }
         action == listOf("notice-accept") && post -> { PhoneNotice.accept(env); redirect(r.ex, back) }
         action == listOf("amazon-accept") && post && p is AmazonWebServerProvider -> { if (r.form["understood"] != null) AmazonNotice.accept(env); redirect(r.ex, back) }
         action == listOf("amazon-off") && post && p is AmazonWebServerProvider -> { s?.finish(false); p.disconnect(env); AmazonNotice.withdraw(env); redirect(r.ex, back) }
