@@ -51,7 +51,7 @@ Para três músicas, isso basta. Numa biblioteca de anos, o demorado é encontr�
 
 1. **Instale o Trackhop** no Android ([baixar](/pt/)), ou o [Trackhop Desktop](desktop) no computador.
 2. **Conecte o seu serviço**: *Contas → Adicionar conector*.
-3. Abra **Ferramentas**, escolha o serviço em *Serviço das ferramentas* e, em **Limpeza**, toque em **Faixas que não tocam**.
+3. Abra **Ferramentas**, escolha o serviço em *Serviço das ferramentas* e, entre as ferramentas dele, toque em **Faixas que não tocam**.
 4. Escolha uma das suas playlists ou **Todas as minhas playlists** e toque em **Verificar**.
 5. Para cada item em cinza, o Trackhop procura no mesmo serviço e propõe uma **Substituta** com uma porcentagem de correspondência. Se for certeira, já vem selecionada; se for duvidosa, espera por
    você.

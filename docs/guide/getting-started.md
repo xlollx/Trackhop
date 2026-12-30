@@ -96,6 +96,13 @@ them out; then the numbers (to add, to remove, already there, not found) and the
 *Run now* stays at the bottom. Tracks that were not found go to the **review**, where you search the
 target yourself or pick a suggestion; the app remembers your choice.
 
+**Are the versions of a song mixed up?** Trackhop looks for the same version. If the target has your
+song only as a live take, a remix, an acoustic or a karaoke version, it does not add it by itself:
+it shows it to you as a suggestion, and you choose. When it is a little unsure (an edition it does
+not know, or your live song that is there only in studio), it adds the song and marks it *To
+review*: *Looks right* keeps it, *Change* swaps it. A remaster counts as the same song. One limit:
+when a service does not say that a track is another version, Trackhop cannot know.
+
 **Live versions**: a song that names a concert in its subtitle counts as live, even without the word
 "live": iTunes Festival, BBC Session, Live Lounge, MTV, On Tour, and in other languages en vivo, ao
 vivo, dal vivo, en directo, en concert or Konzert. A track from a live album (Live at…, Unplugged,
