@@ -5533,4 +5533,5 @@
     <string name="review_maybe_body">よく似た曲で、別のバージョン、別の曲、別のアーティストの曲かもしれません。決めるまで、そのまま残ります。「すべてそのまま残す」は、どの組も同じ 1 曲とします。</string>
     <string name="review_keep_all">すべてそのまま残す</string>
     <string name="review_look_each">1 曲ずつ見る</string>
+    <string name="note_source_in_part">%1$s が今回渡した曲は %3$d 曲中 %2$d 曲です。残りの曲を理由に削除したものはありません。次の同期でもう一度探します。</string>
 </resources>

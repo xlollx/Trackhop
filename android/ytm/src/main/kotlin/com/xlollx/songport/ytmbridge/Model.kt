@@ -75,9 +75,10 @@ data class TrackDto(
  * Liked songs as a web client read them: the [tracks], the service's own count of them ([total],
  * null where it gave none) and the entries it listed that could not be read ([skipped], with their
  * id where they had one: liked all the same). A whole listing is the tracks and the skipped entries
- * together; Trackhop takes a shorter one for a page left out and removes nothing on it.
+ * together; Trackhop takes a shorter one for a page left out and removes nothing on it. [missing]: how
+ * many songs the service holds in the list and did not give, asked again (Anghami); null where a client does not tell.
  */
-class LikedRead(val tracks: List<TrackDto>, val total: Int?, val skipped: List<TrackDto> = emptyList(), val files: List<OwnFileDto> = emptyList())
+class LikedRead(val tracks: List<TrackDto>, val total: Int?, val skipped: List<TrackDto> = emptyList(), val files: List<OwnFileDto> = emptyList(), val missing: Int? = null)
 
 /**
  * One of the account owner's own audio files in a Spotify playlist, as the player lists it: its address
