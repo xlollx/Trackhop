@@ -89,6 +89,22 @@ class NtfyLimitsTest {
     private fun join(m: Member, invite: Invite) { m.groupId = SharedGroups.join(m.env, invite, "", "", m.name, "Spotify", m.local).first.id }
     private fun all(r: IntRange) = r.mapTo(HashSet()) { "$it" }
 
+    /** All in one second, as the server counts: which copy came last is told by the server's order, not by chance. */
+    @Test fun whatWentOutInTheSameSecondIsNotSentAgain() {
+        repeat(12) { round ->
+            val m = Member("Round $round")
+            val invite = create(m, 1..60)
+            val sent = ntfy.published
+            m.refresh(); m.refresh()
+            assertEquals("round $round", sent, ntfy.published)
+            val b = Member("Guest $round")
+            join(b, invite)
+            assertEquals(all(1..60), b.songs)
+            m.refresh()
+            assertTrue("round $round: ${ntfy.published - sent}", ntfy.published - sent <= 3)
+        }
+    }
+
     // ---- a list too large for one packet
 
     @Test fun aLargeListGoesInPartsAndNothingIsLeftOut() {
@@ -236,11 +252,14 @@ class NtfyLimitsTest {
         ana.refresh()
         ben.refresh()
         assertEquals(all(1..1500), ben.songs)
-        // The first part had gone from the server by then (it keeps 12 hours): the copy began again, and whoever joins now has it all.
+        // Only what had not gone out: the server is thought to take 40 a day for now.
         val again = ntfy.published - first
+        assertTrue("sent $again after the first $first", again <= 60)
+        // One bad day is not remembered for ever: the whole copy goes in one go again, and whoever joins then has it all.
+        hours(8 * 24)
+        ana.refresh()
         join(cleo, invite)
         assertEquals(all(1..1500), cleo.songs)
-        assertTrue("sent $again after the first $first", again <= 90)
     }
 
     @Test fun aListLargerThanADaysAllowanceArrivesInSomeDays() {
@@ -337,7 +356,7 @@ class NtfyLimitsTest {
         runBlocking { for (j in Collections.order(env, Collections.get(env, c.id)!!)) SyncEngine(env).run(env.store.job(j)!!).let { assertTrue("${it.jobName}: ${it.error}", it.ok) } }
         println("collection of 30 x 40: ${ntfy.published} messages to make and fill; by topic: ${ntfy.messages.groupingBy { it.topic }.eachCount().values.sorted()}; by packet: ${ntfy.messages.groupingBy { it.text.split('.')[1] }.eachCount().values.sorted()}")
         // Half of ntfy.sh's 250 for the day: a song is a signature and a name, which no packing makes smaller.
-        assertTrue("made and filled: ${ntfy.published}", ntfy.published <= 125)
+        assertTrue("made and filled: ${ntfy.published}", ntfy.published <= 100)
         assertEquals(0, ntfy.refusals)
         val leo = Member("Leo")
         val joined = Collections.join(leo.env, Invite.parse(Collections.invite(env, c).link())!!, "", "", "Leo")
