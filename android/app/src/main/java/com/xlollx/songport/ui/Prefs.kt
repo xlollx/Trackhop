@@ -224,7 +224,7 @@ fun PrefRow(
                 )
                 if (badge != null) { Spacer(Modifier.width(8.dp)); badge() }
             }
-            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!summary.isNullOrBlank()) WholeWords(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
@@ -263,7 +263,7 @@ fun PrefSwitch(
         }
         Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.6f)) {
             WholeWords(title, style = MaterialTheme.typography.bodyLarge)
-            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!summary.isNullOrBlank()) WholeWords(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (help != null && LocalHelpButtons.current) help() else Spacer(Modifier.width(12.dp))
         // The row owns the toggle; the switch only shows the state.

@@ -58,6 +58,7 @@ class LargeTextWordsFlowTest : FlowTest() {
         chooser()
         readThrough("$lang-chooser")
         chooser()
+        waitListed(s(R.string.chooser_all_az))
         clickInDialog(s(R.string.chooser_all_az))
         readThrough("$lang-services")
         for ((name, tool) in listOf("unplayable" to R.string.tools_unplayable_title, "finder" to R.string.finder_label)) {
