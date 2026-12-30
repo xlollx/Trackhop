@@ -1,6 +1,6 @@
 {
- "checked": "2026-12-29T14:58:13Z",
- "unanswered": 3,
+ "checked": "2026-12-30T14:21:52Z",
+ "unanswered": 1,
  "reviews": [
   {
    "id": "bd2f8f9f-ef5a-4e88-b975-011443883b51",
@@ -10,7 +10,7 @@
    "language": "it",
    "version": "2.5.0",
    "date": "2026-12-26T19:10:37Z",
-   "replied": false
+   "replied": true
   },
   {
    "id": "aec19c6a-d75d-4999-bc96-2e9098ccd59d",
@@ -20,7 +20,7 @@
    "language": "pl",
    "version": "2.5.0",
    "date": "2026-12-26T18:16:14Z",
-   "replied": false
+   "replied": true
   },
   {
    "id": "911b274d-aea5-419f-a51c-e5af9410075c",
