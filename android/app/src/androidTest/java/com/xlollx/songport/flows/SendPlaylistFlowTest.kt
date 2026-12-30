@@ -173,7 +173,7 @@ class SendPlaylistFlowTest : FlowTest() {
         waitFor("the songs are sent", 60_000) { (store.job(g.twinId)?.lastRunEpoch ?: 0) > 0 && relay.count > 1 }
 
         // Its page: the link, its code, and who gave a name.
-        click(s(R.string.ok))
+        click(s(R.string.ai_done_close))
         com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Open(g.id)
         waitText(s(R.string.follow_who_none), ms = 30_000)
         snapshot("follow-3-page-light")
