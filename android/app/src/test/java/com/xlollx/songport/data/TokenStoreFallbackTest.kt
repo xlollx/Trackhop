@@ -36,6 +36,23 @@ class TokenStoreFallbackTest {
         assertTrue(said.isEmpty())
     }
 
+    /** One saved sign-in that cannot be decrypted used to close the app wherever it was read, at every start too. */
+    @Test fun aSignInThatCannotBeReadIsNotConnectedAndIsSaidOnce() {
+        var broken = true
+        val inner = NotingPrefs().apply { saved["spotify"] = "kept"; saved["tidal"] = "fine" }
+        val sp = object : android.content.SharedPreferences by inner {
+            override fun getString(key: String, defValue: String?): String? =
+                if (broken && key == "spotify") throw SecurityException("Could not decrypt value.") else inner.getString(key, defValue)
+        }
+        val said = ArrayList<String>()
+        repeat(3) { assertNull(TokenStore.read(sp, "spotify") { said += it }) }
+        assertEquals(listOf("SecurityException: Could not decrypt value."), said)
+        assertEquals("fine", TokenStore.read(sp, "tidal") { said += it })
+        broken = false
+        assertEquals("nothing was deleted: it reads again", "kept", TokenStore.read(sp, "spotify") { said += it })
+        assertEquals(1, said.size)
+    }
+
     /** Preferences that note how they were saved: on the disk before returning (commit) or in the background (apply). */
     private class NotingPrefs(private val keeps: Boolean = true) : android.content.SharedPreferences {
         val saved = HashMap<String, String>()
