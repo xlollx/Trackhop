@@ -308,6 +308,14 @@ object LinkUpdates {
         env.store.updateSettings { s -> s.copy(linkCopies = s.linkCopies.map { if (it.id == copy.id) it.copy(number = got.number, came = got.came.filter { t -> t !in own }.distinctBy { t -> t.id }.map(::line)) else it }) }
         env.log("link", "a copy updated from a link: +${new.size} -${before.size - left.size}")
         val down = env.store.job(copy.jobId) ?: return emptyList()
+        // The person has just seen these songs and said yes: a quarter of a small playlist is no reason to ask again.
+        // One whose copy on the service is not known, or any other song missing, still waits for them on the sync.
+        env.store.pairState(down)?.let { st ->
+            val file = com.xlollx.songport.data.FileStore.sideKey(LocalFilesProvider.id, copy.file)
+            val ids = before.filter { it in gone }.mapTo(HashSet()) { it.id }
+            val there = if (st.a == file) st.links.filterKeys { it in ids }.values.toSet() else st.links.filterValues { it in ids }.keys
+            if (there.isNotEmpty()) env.store.confirmRemovals(down.id, there)
+        }
         return listOfNotNull(down, down.linkedJobId?.let { env.store.job(it) })
     }
 
