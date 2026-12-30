@@ -49,6 +49,7 @@ internal object ToolIcons {
         "scan" to """<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/>""",
         "copy" to """<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>""",
         "dedupe" to """<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2M11 14h6"/>""",
+        "robot" to """<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 8V4M9 15.5h6M2 12v3M22 12v3"/><circle cx="12" cy="3.5" r="1"/><path d="M9 12v.01M15 12v.01"/>""",
         "mute" to """<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/>""",
         "tag" to """<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>""",
         "synced" to """<path d="M4 6h16M4 11h9M4 16h6"/><circle cx="17" cy="16" r="4"/><path d="M17 14v2l1.2 1.2"/>""",
@@ -163,6 +164,7 @@ private fun Web.toolGroups(): LinkedHashMap<String, MutableList<Tool>> {
             tx("web_the_tracks_a_playlist_has_more"), "dedupe"))
         add(Tool("/tools/unplayable", tx("tools_unplayable_title"), tx("web_replace_the_tracks_a_service_no"),
             tx("web_the_tracks_a_service_still_lists_2"), "mute"))
+        add(Tool("/tools/aisongs", tx("ai_songs_title"), tx("ai_songs_row"), tx("ai_songs_note"), "robot"))
         add(Tool("/tools/mbtags", tx("tools_mbtags_title"), tx("web_your_servers_songs_without"),
             tx("web_the_songs_on_your_navidrome"), "tag"))
         add(Tool("/tools/vanished", tx("discover_vanished_title"), tx("web_songs_that_left_your_playlists_and"),

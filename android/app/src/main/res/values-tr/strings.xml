@@ -5752,4 +5752,68 @@
     <string name="whats_new_26_more_file">Bir dosya listesi daha yeni bir dosyayla güncellenebilir ve senkronizasyonlarında kalır.</string>
     <string name="whats_new_26_more_off">Kapalı bir senkronizasyon hiçbir şey istemez.</string>
     <string name="note_source_in_part">%1$s bu kez %3$d şarkıdan %2$d tanesini verdi. Diğerleri için hiçbir şey kaldırılmadı: bir sonraki eşitlemede yeniden aranacaklar.</string>
+    <string name="ai_songs_title">Yapay zekâ şarkıları</string>
+    <string name="ai_songs_row">Şarkılarından kaçı yapay zekâ olarak listelenen sanatçılara ait.</string>
+    <string name="ai_songs_note">Trackhop, herkese açık bir topluluk listesindeki sanatçıları arar; bir şarkıyı sesine göre değerlendirmez. Bu yüzden sayı en az değerdir ve liste yanılabilir.</string>
+    <string name="ai_songs_list">Listeyi gör</string>
+    <string name="ai_songs_all">Tüm çalma listelerim ve beğendiklerim</string>
+    <string name="ai_songs_reading">“%1$s” okunuyor. Okunan listeler: %2$d / %3$d</string>
+    <string name="ai_songs_share">En az %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%2$d şarkıdan %1$d tanesi</item>
+        <item quantity="other">%2$d şarkıdan %1$d tanesi</item>
+    </plurals>
+    <string name="ai_songs_half">Durduruldu. Şimdiye kadar okunan listeler: %1$d / %2$d</string>
+    <string name="ai_songs_none">Listedeki bir sanatçıya ait şarkı bulunamadı.</string>
+    <string name="ai_songs_why_id">Sanatçı topluluk listesinde</string>
+    <string name="ai_songs_why_name">Sanatçı topluluk listesinde, adından bulundu</string>
+    <string name="ai_songs_same_title">Listedeki bir sanatçıyla aynı ad</string>
+    <string name="ai_songs_same_note">Çoğu zaman başka biridir: sayılmaz.</string>
+    <string name="ai_songs_guest_title">Listedeki bir sanatçının konuk olduğu</string>
+    <string name="ai_songs_guest_note">Asıl sanatçı listede değil: sayılmaz.</string>
+    <string name="ai_songs_why_guest">Konuk: %1$s, topluluk listesinde</string>
+    <string name="ai_songs_move">Bir listeye taşı</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">%1$d şarkı kaldırılsın mı?</item>
+        <item quantity="other">%1$d şarkı kaldırılsın mı?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">%1$d şarkıyı şuraya taşı</item>
+        <item quantity="other">%1$d şarkıyı şuraya taşı</item>
+    </plurals>
+    <string name="ai_songs_where">%1$s üzerindeki şu listelerden: %2$s</string>
+    <string name="ai_songs_undo_note">Bu sayfadan geri alabilirsin.</string>
+    <string name="ai_songs_block_too">Bu sanatçıları da engelle; eşitlemeler şarkılarını yeniden eklemesin</string>
+    <string name="ai_songs_block">Eşitlemelerde engelle</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">%1$d sanatçı eşitlemelerde engellendi</item>
+        <item quantity="other">%1$d sanatçı eşitlemelerde engellendi</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">%1$d şarkı kaldırıldı</item>
+        <item quantity="other">%1$d şarkı kaldırıldı</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">%1$d şarkı “%2$s” listesine taşındı</item>
+        <item quantity="other">%1$d şarkı “%2$s” listesine taşındı</item>
+    </plurals>
+    <string name="ai_songs_left">Yapılmadı: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Son değişikliği geri al: %1$d şarkı</item>
+        <item quantity="other">Son değişikliği geri al: %1$d şarkı</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">%1$d şarkı geri konuldu</item>
+        <item quantity="other">%1$d şarkı geri konuldu</item>
+    </plurals>
+    <string name="ai_songs_not_ai">Yapay zekâ değil</string>
+    <string name="ai_songs_report">Eksik bir sanatçıyı bildir</string>
+    <string name="ai_songs_report_note">Topluluk listesinin GitHub\'daki herkese açık formu, ad yazılı olarak açılır. Sen orada göndermedikçe hiçbir şey gönderilmez.</string>
+    <string name="ai_songs_report_name">Sanatçı adı</string>
+    <string name="ai_songs_start_again">Baştan başla</string>
+    <string name="ai_songs_working">Listeler değiştiriliyor…</string>
+    <string name="ai_songs_no_playlist">O liste artık yok.</string>
+    <string name="ai_songs_look_again">Önce listeleri kontrol et.</string>
+    <string name="ai_songs_not_moved">Diğer listeye hiçbir şarkı eklenemedi, bu yüzden hiçbiri kaldırılmadı.</string>
+    <string name="whats_new_26_more_ai_songs">Yapay zekâ şarkıları: şarkılarından kaçı herkese açık bir yapay zekâ müziği listesindeki sanatçılara ait.</string>
 </resources>

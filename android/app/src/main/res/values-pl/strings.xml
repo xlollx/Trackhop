@@ -6118,4 +6118,84 @@
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
     <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
+    <string name="ai_songs_title">Utwory stworzone przez AI</string>
+    <string name="ai_songs_row">Ile Twoich utworów jest od artystów wpisanych na listę jako AI.</string>
+    <string name="ai_songs_note">Trackhop szuka artystów z publicznej listy społeczności: nie ocenia utworu po brzmieniu. Liczba jest więc minimum, a lista może się mylić.</string>
+    <string name="ai_songs_list">Zobacz listę</string>
+    <string name="ai_songs_all">Wszystkie moje playlisty i polubione utwory</string>
+    <string name="ai_songs_reading">Odczyt „%1$s”. Odczytane playlisty: %2$d z %3$d</string>
+    <string name="ai_songs_share">Co najmniej %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%1$d z %2$d utworu</item>
+        <item quantity="few">%1$d z %2$d utworów</item>
+        <item quantity="many">%1$d z %2$d utworów</item>
+        <item quantity="other">%1$d z %2$d utworu</item>
+    </plurals>
+    <string name="ai_songs_half">Zatrzymano. Dotąd odczytane playlisty: %1$d z %2$d</string>
+    <string name="ai_songs_none">Nie znaleziono utworu artysty z listy.</string>
+    <string name="ai_songs_why_id">Artysta z listy społeczności</string>
+    <string name="ai_songs_why_name">Artysta z listy społeczności, rozpoznany po nazwie</string>
+    <string name="ai_songs_same_title">Ta sama nazwa co artysta z listy</string>
+    <string name="ai_songs_same_note">Często ktoś inny: nieliczone.</string>
+    <string name="ai_songs_guest_title">Z gościnnym udziałem artysty z listy</string>
+    <string name="ai_songs_guest_note">Główny artysta nie jest na liście: nieliczone.</string>
+    <string name="ai_songs_why_guest">Gościnnie %1$s, na liście społeczności</string>
+    <string name="ai_songs_move">Przenieś do playlisty</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">Usunąć %1$d utwór?</item>
+        <item quantity="few">Usunąć %1$d utwory?</item>
+        <item quantity="many">Usunąć %1$d utworów?</item>
+        <item quantity="other">Usunąć %1$d utworu?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">Przenieś %1$d utwór do</item>
+        <item quantity="few">Przenieś %1$d utwory do</item>
+        <item quantity="many">Przenieś %1$d utworów do</item>
+        <item quantity="other">Przenieś %1$d utworu do</item>
+    </plurals>
+    <string name="ai_songs_where">Z tych playlist w %1$s: %2$s</string>
+    <string name="ai_songs_undo_note">Możesz to cofnąć na tej stronie.</string>
+    <string name="ai_songs_block_too">Zablokuj też tych artystów, aby synchronizacje nie dodawały ponownie ich utworów</string>
+    <string name="ai_songs_block">Blokuj w synchronizacjach</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">Zablokowano %1$d artystę w synchronizacjach</item>
+        <item quantity="few">Zablokowano %1$d artystów w synchronizacjach</item>
+        <item quantity="many">Zablokowano %1$d artystów w synchronizacjach</item>
+        <item quantity="other">Zablokowano %1$d artysty w synchronizacjach</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">Usunięto %1$d utwór</item>
+        <item quantity="few">Usunięto %1$d utwory</item>
+        <item quantity="many">Usunięto %1$d utworów</item>
+        <item quantity="other">Usunięto %1$d utworu</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">Przeniesiono %1$d utwór do „%2$s”</item>
+        <item quantity="few">Przeniesiono %1$d utwory do „%2$s”</item>
+        <item quantity="many">Przeniesiono %1$d utworów do „%2$s”</item>
+        <item quantity="other">Przeniesiono %1$d utworu do „%2$s”</item>
+    </plurals>
+    <string name="ai_songs_left">Niewykonane: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Cofnij ostatnią zmianę: %1$d utwór</item>
+        <item quantity="few">Cofnij ostatnią zmianę: %1$d utwory</item>
+        <item quantity="many">Cofnij ostatnią zmianę: %1$d utworów</item>
+        <item quantity="other">Cofnij ostatnią zmianę: %1$d utworu</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">Przywrócono %1$d utwór</item>
+        <item quantity="few">Przywrócono %1$d utwory</item>
+        <item quantity="many">Przywrócono %1$d utworów</item>
+        <item quantity="other">Przywrócono %1$d utworu</item>
+    </plurals>
+    <string name="ai_songs_not_ai">To nie AI</string>
+    <string name="ai_songs_report">Zgłoś brakującego artystę</string>
+    <string name="ai_songs_report_note">Otworzy się publiczny formularz listy na GitHubie z wpisaną nazwą. Nic nie jest wysyłane, dopóki go tam nie wyślesz.</string>
+    <string name="ai_songs_report_name">Nazwa artysty</string>
+    <string name="ai_songs_start_again">Zacznij od nowa</string>
+    <string name="ai_songs_working">Zmieniam playlisty…</string>
+    <string name="ai_songs_no_playlist">Tej playlisty już nie ma.</string>
+    <string name="ai_songs_look_again">Najpierw sprawdź playlisty.</string>
+    <string name="ai_songs_not_moved">Żadnego utworu nie udało się dodać do drugiej playlisty, więc żadnego nie usunięto.</string>
+    <string name="whats_new_26_more_ai_songs">Utwory stworzone przez AI: ile Twoich utworów jest od artystów z publicznej listy muzyki AI.</string>
 </resources>
