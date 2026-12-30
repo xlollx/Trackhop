@@ -45,6 +45,9 @@ private fun Web.itemRow(service: String, title: String, about: String, to: Strin
 private fun addRow(to: String, name: String, value: String, text: String, icon: String = "list-add"): String =
     """<button class="irow" formaction="$to" formmethod="get" formnovalidate name="$name" value="$value"><span class="mk-s">${PhoneLook.icon(icon)}</span><span><b>${h(text)}</b></span></button>"""
 
+/** What the first sync of equals does, its first words in bold as in the app. */
+private fun Web.firstNote(): String = h(env.text("nway_first_note", "\u0001")).replace("\u0001", "<b>${h(env.text("nway_first_time"))}</b>")
+
 /** The playlists of a new multi sync as a phone shows them. */
 private fun Web.phoneItems(typed: NewSyncForm, src: MusicProvider?, equal: Boolean): String {
     val pick = "/multi/new/pick"
@@ -133,7 +136,7 @@ ${answers(p.id, null, wayOf(typed["way.$key"]) ?: start, "way.$k")}${synologyFie
         } else sb.append("""<section class="card nway-block"><h3>${h(env.text("nway_receive"))}</h3>${services(spots.map { it.provider }, NwayEdit.Mode.KEEP)}</section>""")
         sb.append("</div>")
         // On a phone the warning about a server of Synology's is on the playlist's own page; here is its answer.
-        if (equal) sb.append("""<p class="card">${h(env.text("nway_first_note", env.text("nway_first_time")))}</p>""")
+        if (equal) sb.append("""<p class="card first-note">${firstNote()}</p>""")
     }
     sb.append("""<section class="card nway-block"><h3>${h(env.text("editor_step_options"))}</h3><label for="nway-name">${h(env.text("editor_name"))}</label><input type="text" id="nway-name" name="name" maxlength="${com.xlollx.songport.shared.Invite.MAX_NAME}" value="${h(typed["name"])}">
 ${lookFields(if (typed.map["tagged"] == "1") typedLook(typed, null) else null)}${scheduleFields(typedTiming(typed)?.let { withSavedSchedule(it, typed.map) })}</section>
@@ -266,7 +269,7 @@ internal fun Web.multiAddPage(r: Web.Req, group: SharedGroup, instead: NwayEdit.
 <div class="who${if (shown.isEmpty()) "" else " wd"}">${logo(service.id, 32)}<b>${h(service.label(env))}</b></div>$shown
 <div class="wd"><label for="nway-playlist">${th("editor_playlist")}</label><select id="nway-playlist" name="playlist" data-find>${if (fresh) """<option value="">${h(env.text("nway_new_playlist_named", group.name))}</option>""" else ""}$opts</select>$reasons</div>
 ${if (instead == null) answers(service.id, of?.id, way) else ""}
-${if (instead == null && equal) """<p class="muted">${h(env.text("nway_first_note", env.text("nway_first_time")))}</p>""" else ""}
+${if (instead == null && equal) """<p class="muted">${firstNote()}</p>""" else ""}
 ${if (starts) "" else synologyField(service)}
 <p class="pin"><button>${h(env.text(if (instead == null) "nway_add" else "save"))}</button> <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></form>""")
     send(r.ex, 200, page(title, body.toString(), back = if (chosen != null) "$here${q(service.id)}" else "$path${member.trimEnd('&').let { if (it.isEmpty()) "" else "?$it" }}"))

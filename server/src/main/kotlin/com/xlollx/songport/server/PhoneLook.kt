@@ -199,13 +199,16 @@ internal object PhoneLook {
 
     /**
      * While someone types, the bar goes (it would sit on the keyboard, over the field); it comes back a moment after,
-     * so a tap on a button under it lands on the button. And "New sync" is round while the list scrolls, as in the app.
+     * so a tap on a button under it lands on the button. An iPhone moves the page up under its keyboard, bar and title
+     * with it: the title goes down by as much, and stays in sight. And "New sync" is round while the list scrolls, as in the app.
      */
     const val SCRIPT = """<script>(function(){var d=document.documentElement.classList,t,touch=window.matchMedia&&matchMedia('(pointer:coarse)');
 function typed(n){return n&&(n.tagName==='TEXTAREA'||n.tagName==='INPUT'&&!/^(checkbox|radio|file|button|submit|color|range|hidden|reset)$/.test(n.type))}
 document.addEventListener('focusin',function(e){if(touch&&touch.matches&&typed(e.target)){clearTimeout(t);d.add('typing')}});
 document.addEventListener('focusout',function(){clearTimeout(t);t=setTimeout(function(){d.remove('typing')},250)});
-if(document.body.classList.contains('adds'))window.addEventListener('scroll',function(){d[window.pageYOffset>24?'add':'remove']('down')},{passive:true})})()</script>"""
+if(document.body.classList.contains('adds'))window.addEventListener('scroll',function(){d[window.pageYOffset>24?'add':'remove']('down')},{passive:true});
+var v=window.visualViewport,b=document.querySelector('body.in .head');function stay(){b.style.top=d.contains('typing')&&v.scale<1.01&&v.offsetTop>0?v.offsetTop+'px':''}
+if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);document.addEventListener('focusout',function(){setTimeout(stay,300)})}})()</script>"""
 
     /** The colours the app has and the pages did not: the bell's disc, the cup's, a switch, the names of a page's parts. */
     private fun tokens(): String {
@@ -308,7 +311,7 @@ if(document.body.classList.contains('adds'))window.addEventListener('scroll',fun
 §§ .card>.row>div[style="flex:1"]{flex:1 1 60%!important}
 §§ input:not([type]),§§ input[type=text],§§ input[type=password],§§ input[type=url],§§ input[type=search],§§ input[type=number],§§ input[type=email],§§ input[type=date],§§ input[type=month],§§ input[type=time],§§ input[type=datetime-local],§§ select{min-height:48px;max-width:100%;padding:10px 14px;border:1px solid var(--ring);border-radius:min(var(--field-r),8px);background-color:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 §§ .tools-find input[type=search]{padding-inline-start:42px}
-§§ input[type=number]{width:7em}
+§§ input[type=number]{width:7em}§§ input[type=time]{min-width:8em;white-space:nowrap}
 §§ textarea,§§ input[type=file]{border:1px solid var(--ring);border-radius:min(var(--field-r),8px);padding:12px 14px}
 §§ select{-webkit-appearance:none;appearance:none;padding-inline-end:40px;text-overflow:ellipsis;background-image:$DOWN;background-repeat:no-repeat;background-position:right 10px center;background-size:24px}
 §§ input::file-selector-button{margin-inline-end:12px;padding:8px 14px;border:0;border-radius:18px;background:var(--accent-2);color:var(--accent-2-ink);font:inherit;font-weight:600}

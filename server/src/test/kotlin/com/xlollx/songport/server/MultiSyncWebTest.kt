@@ -377,7 +377,13 @@ class MultiSyncWebTest {
         val g = createFromForm()
         fd.lists["likes"] = ArrayList(); fd.uncounted += "likes"
         val why = "these Liked songs can give or receive, not be kept equal"
-        val page = get("/multi/${g.id}/add?service=fd").body()
+        val both = get("/multi/${g.id}/add?service=fd").body()
+        // A phone's list has them, with why; the question about them then has only the answers they can take.
+        val phone = both.substringAfter("class=\"pl-list\"").substringBefore("</form>")
+        assertTrue(phone, phone.substringAfter("name=\"playlist\" value=\"likes\"").substringBefore("</button>").contains(why))
+        val asked = get("/multi/${g.id}/add?service=fd&playlist=likes").body()
+        assertTrue(asked, Regex("value=\"two_way\"[^>]* disabled").containsMatchIn(asked) && asked.contains("value=\"keep\" checked"))
+        val page = both.substringAfter("<form method=\"post\"")
         assertTrue(page, page.substringAfter("<optgroup label=\"Only receive\">").substringBefore("</optgroup>").contains("value=\"likes\""))
         assertFalse(page, page.substringBefore("<optgroup").contains("value=\"likes\"")); assertTrue(page, page.contains(why))
         val refused = post("/multi/${g.id}/add", "service=fd&playlist=likes&way=two_way").location()
@@ -477,6 +483,7 @@ class MultiSyncWebTest {
         val ids = Regex("name=\"id\" value=\"([^\"]+)\"").findAll(list).joinToString("&") { "id=" + enc(it.groupValues[1]) }
         post(to, "$ids&confirm=on")
         waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
+        waitRun(g.id) // the run that removed them has more to do after that, and a sync at work is not changed
         assertFalse(get("/").body().contains("To confirm"))
         // Not asked again, but nothing is only there any more: the page that lists the songs says so calmly.
         way("keep"); way("exact"); assertTrue(unconfirmed())
@@ -1006,6 +1013,7 @@ class MultiSyncWebTest {
         // Let go by a run of that sync that says so, as any removal held back.
         assertTrue(api("POST", "syncs/$fcDown/run", """{"confirmRemovals": true}""").statusCode() in 200..299)
         waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
+        waitRun(g.id) // the run that removed them has more to do after that, and a sync at work is not changed
     }
 
     /** The page's own yes ends the wait of the playlist it names, and of no other. */

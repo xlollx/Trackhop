@@ -87,7 +87,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
     // On a phone the keyboard's own key searches, as in the app.
     body.append("""</select> <button class="wd">${th("web_stats_show")}</button></form>${if (read?.members == null) """<div class="wd">$reader</div>""" else ""}</div>""")
     // On a phone, the app's chips in place of the list to choose from.
-    body.append("""<p class="chips ph">${filters.joinToString("") { (f, label) -> """<a class="chip${if (f == filter) " on" else ""}" href="/syncs/${q(job.id)}/matches?filter=${f.name.lowercase()}${if (query.isBlank()) "" else "&amp;q=${q(query)}"}"${if (f == filter) " aria-current=\"true\"" else ""}>${h(label)}  ${MatchView.count(rows, f)}</a>""" }}</p>""")
+    body.append("""<p class="chips ph mv-chips">${filters.joinToString("") { (f, label) -> """<a class="chip${if (f == filter) " on" else ""}" href="/syncs/${q(job.id)}/matches?filter=${f.name.lowercase()}${if (query.isBlank()) "" else "&amp;q=${q(query)}"}"${if (f == filter) " aria-current=\"true\"" else ""}>${h(label)}  ${MatchView.count(rows, f)}</a>""" }}</p>""")
     // Until the playlist is read, the rows are what is remembered between the two services.
     if (read?.members == null) body.append("""<div class="ph mv-part"><small>${h(tx("match_view_partial", src, dst))}</small>$reader</div>""")
     if (rows.isEmpty()) body.append("""<div class="card">${th("match_view_empty")}</div>""")
@@ -96,7 +96,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
         body.append("""<div class="card mv"><table class="lines"><thead><tr><th>$src</th><th>$dst</th><th>${th("web_updater_how")}</th><th></th></tr></thead><tbody>""")
         list.take(SHOWN).forEach { row ->
             val target = when (row.state) {
-                MatchView.State.NOT_FOUND -> th("stat_not_found")
+                MatchView.State.NOT_FOUND -> th("saved_matches_none_found")
                 MatchView.State.IGNORED -> th("saved_matches_ignored_line")
                 MatchView.State.NOT_SEARCHED -> th("match_view_not_searched")
                 else -> song(row.target, row.target?.id.orEmpty())
@@ -111,7 +111,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
                 row.how == MatchView.How.FUZZY -> "${row.percent ?: 0}%"
                 else -> ""
             }
-            body.append("<tr><td class=\"main\">${rowOpens(job, row, r.query)}${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td class=\"main to\">$target</td><td>${if (how.isEmpty()) "" else "<span class=\"badge${if (row.state == MatchView.State.NOT_FOUND || row.low) " warn" else ""}\">${h(how)}</span>"}${lengths(row)}</td><td class=\"act\">${matchRowMenu(job, row, r.query)}</td></tr>")
+            body.append("<tr><td class=\"main\">${rowOpens(job, row, r.query)}${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td class=\"main to\">$target</td><td>${if (how.isEmpty()) "" else "<span class=\"badge${if (row.state == MatchView.State.NOT_FOUND || row.state == MatchView.State.TO_REVIEW || row.low) " warn" else ""}\">${h(how)}</span>"}${lengths(row)}</td><td class=\"act\">${matchRowMenu(job, row, r.query)}</td></tr>")
         }
         body.append("</tbody></table>")
         if (list.size > SHOWN) body.append("""<p class="muted">…${th("web_and_more_search_to_find_them", list.size - SHOWN)}</p>""")

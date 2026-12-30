@@ -147,7 +147,8 @@ class SyncCardsWebTest {
         f.post("/multi/$group/toggle", "home=/"); assertTrue(mine().all { it.enabled })
         // A star changes how it looks, never what it does.
         f.post("/multi/$group/favorite", "home=/")
-        assertEquals(303, f.get("/multi/$group/style").statusCode())
+        // "Style" has a page of its own, as in the app.
+        assertTrue("action=\"/multi/$group/style\"" in f.get("/multi/$group/style").body())
     }
 
     /** Places are counted as the list shows them: a multi sync is one, whatever syncs it holds. */

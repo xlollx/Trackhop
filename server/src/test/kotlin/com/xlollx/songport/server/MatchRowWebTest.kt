@@ -30,7 +30,8 @@ class MatchRowWebTest {
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun page(path: String = "") = f.get("/syncs/road/matches$path").body()
-    private fun row(html: String, title: String) = html.substringBefore("</tbody>").split("<tr>").single { "<td class=\"main\">$title" in it }
+    /** A row, without the address a phone's tap on it opens (looked at in [aTapOnARowOpensTheMatch]). */
+    private fun row(html: String, title: String) = html.substringBefore("</tbody>").replace(Regex("<a class=\"ph over-row\"[^>]*></a>"), "").split("<tr>").single { "<td class=\"main\">$title" in it }
     private fun act(form: String) = f.post("/syncs/road/matches", form)
     private fun data() = f.env.store.data
 
@@ -88,5 +89,14 @@ class MatchRowWebTest {
         val chips = Regex("<a class=\"chip( on)?\" href=\"([^\"]*)\"[^>]*>([^<]*)</a>").findAll(page("?q=kettle").substringAfter("chips ph")).map { it.groupValues[3] to it.groupValues[2] }.toList()
         assertEquals(listOf("All  2", "Not found  1", "To review  1", "Low confidence  1"), chips.take(4).map { it.first })
         assertEquals("/syncs/road/matches?filter=not_found&amp;q=kettle", chips[1].second)
+    }
+
+    /** The whole row opens the match on a phone, as in the app, with the list to come back to. */
+    @Test fun aTapOnARowOpensTheMatch() {
+        val html = page("?filter=to_review&q=kettle")
+        val link = Regex("<a class=\"ph over-row\" href=\"([^\"]*)\" aria-label=\"([^\"]*)\"></a>Blue Kettle").find(html)!!.groupValues
+        assertEquals("/syncs/road/matches/change?track=spotify1&amp;filter=to_review&amp;find=kettle", link[1])
+        assertEquals("Change match… Blue Kettle", link[2])
+        assertEquals(200, f.get(link[1].replace("&amp;", "&")).statusCode())
     }
 }
