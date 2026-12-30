@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.text.font.FontWeight
@@ -147,6 +148,8 @@ private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (St
                 LogAction(Icons.Filled.BugReport, stringResource(R.string.report_issue)) { exportScope.launch { reportOnGitHub(ctx) } }
                 // The whole log, or the part of it a time span holds, as a text file: nothing cut.
                 LogAction(Icons.Filled.SaveAlt, stringResource(R.string.diag_export)) { exportOpen = true }
+                // The runs themselves, one a line, for a spreadsheet (sync/RunsCsv).
+                if (data.reports.isNotEmpty()) LogAction(Icons.Filled.TableChart, stringResource(R.string.runs_csv)) { exportScope.launch { shareRuns(ctx, data) } }
                 if (data.settings.developerOptions) LogAction(Icons.Filled.Share, stringResource(R.string.diag_share)) { shareOpen = true }
                 // The same cleaned report to the Trackhop server of "Coordinate with my server": only where that is set up.
                 if (coordinated) LogAction(Icons.Filled.CloudUpload, stringResource(if (sending) R.string.log_send_server_sending else R.string.log_send_server)) {
@@ -250,6 +253,7 @@ private fun ReportRow(r: SyncReport, job: SyncJob?, snackbar: SnackbarHostState,
                 }
                 val canRestore = remember(job, r.removedTracks) { job != null && r.removedTracks.isNotEmpty() && SyncEngine(ctx).cannotRestore(job) == null }
                 val canReview = job != null && (r.unmatchedTracks.isNotEmpty() || r.reviewTracks.isNotEmpty())
+                UndoRunButton(r, job, Modifier.padding(top = 4.dp))
                 if (hasDetails || canRestore || canReview || canSave) {
                     // Wraps where the buttons do not fit on one line (a narrow phone, a large font, long words).
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
@@ -329,6 +333,25 @@ internal suspend fun exportLog(ctx: android.content.Context, span: Long?) {
     }
     val chooser = Intent.createChooser(share, ctx.getString(R.string.diag_export)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     runCatching { ctx.startActivity(chooser) }.onFailure { Diagnostics.log(ctx, "log", "export not shared: ${it.message}") }
+}
+
+/** The runs the app keeps as a CSV file, handed to the share sheet (Files is among its choices). */
+internal suspend fun shareRuns(ctx: android.content.Context, data: StoreData) {
+    val file = withContext(Dispatchers.IO) {
+        java.io.File(java.io.File(ctx.cacheDir, "logs").apply { mkdirs() }, "trackhop-runs.csv").also { f ->
+            val private = com.xlollx.songport.data.PrivateData.of(ctx.env)
+            f.bufferedWriter().use { com.xlollx.songport.sync.RunsCsv.write(it, com.xlollx.songport.sync.RunsCsv.rows(data), data.jobs, private::clean) }
+        }
+    }
+    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".cards", file)
+    val share = Intent(Intent.ACTION_SEND).apply {
+        type = "text/csv"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = android.content.ClipData.newRawUri(file.name, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    val chooser = Intent.createChooser(share, ctx.getString(R.string.runs_csv)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    runCatching { ctx.startActivity(chooser) }.onFailure { Diagnostics.log(ctx, "log", "runs not shared: ${it.message}") }
 }
 
 /** Shared as text, a span keeps at most this many log lines: a share's text must stay small. */
