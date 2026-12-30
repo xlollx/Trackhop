@@ -477,7 +477,7 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
                     targetName = dstName, pickLabel = stringResource(R.string.review_use_this),
                     search = { q -> engine.searchOnTarget(job, q, item.track) },
                     onPick = { t -> searching = null; fix(item, t) },
-                    onPickSeveral = if (SongParts.offered(job)) { l -> searching = null; apply(item, ignored = false) { engine.fixEverywhere(item, l) } } else null,
+                    onPickSeveral = if (SongParts.offered(job)) { l -> searching = null; apply(item, ignored = false) { engine.fixEverywhere(item, l) } } else null, songMs = item.track.durationMs,
                     onError = { m -> say(m.ifBlank { ctx.getString(R.string.error_generic) }) }, autoSearch = true,
                     webSearchUrl = remember(dst) { dst.webSearch(ctx) }, openTrack = { t -> dst.trackUrl(ctx, t.id) },
                     askAi = ai?.let { cfg -> { cands -> AiClient.suggestMatch(cfg, item.track, cands, dstName, language) } },

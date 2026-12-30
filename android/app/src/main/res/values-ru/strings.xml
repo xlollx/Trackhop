@@ -6164,4 +6164,6 @@
     <string name="parts_offer_add_one">Добавить</string>
     <string name="parts_offer_no">Не то</string>
     <string name="parts_offer_gone">Этого предложения больше нет.</string>
+    <string name="review_parts_head">Треки этой песни по порядку</string>
+    <string name="review_parts_next">Отметьте и следующий: от двух они считаются одной песней.</string>
 </resources>

@@ -598,7 +598,7 @@ fun ReviewRow(
             MatchSearch(
                 initialQuery = initial, targetName = dstName, pickLabel = stringResource(R.string.review_use_this),
                 search = search, onPick = onReplace, onError = onError, autoSearch = true, webSearchUrl = webSearchUrl, openTrack = openTrack, askAi = askAi,
-                onPickSeveral = onReplaceSeveral,
+                onPickSeveral = onReplaceSeveral, songMs = review.source.durationMs,
                 extraActions = { TextButton(onClick = { changing = false }) { Text(stringResource(R.string.cancel)) } },
             )
         }
@@ -695,7 +695,7 @@ private fun UnmatchedRow(
             // One pick at a time for this song, from either list: two would add two songs to the playlist.
             search = search, onPick = { t -> accepting = true; try { onPick(t) } finally { accepting = false } },
             onPickSeveral = onPickSeveral?.let { use -> { l -> accepting = true; try { use(l) } finally { accepting = false } } }, onError = onError, autoSearch = true, webSearchUrl = webSearchUrl, openTrack = openTrack, askAi = askAi,
-            pickBusy = accepting,
+            pickBusy = accepting, songMs = track.durationMs,
             extraActions = { busy ->
                 TextButton(enabled = !busy && !whyBusy, onClick = {
                     if (why != null) { why = null; return@TextButton }

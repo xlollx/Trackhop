@@ -290,7 +290,7 @@ private fun Web.toFixSearch(r: Web.Req, key: String) {
             val hits = found.hits.take(25)
             if (hits.isEmpty()) body.append("""<div class="card muted">${th("web_no_results_try_the_title_alone")}</div>""")
             val several = SongParts.offered(job)
-            if (several && hits.isNotEmpty()) body.append(PartsWeb.bar("/tofix", fields, key))
+            if (several && hits.isNotEmpty()) body.append(PartsWeb.bar("/tofix", fields, key, s.durationMs))
             for (hit in hits) {
                 val t = hit.track
                 val why = reasons(hit.why?.label.orEmpty())

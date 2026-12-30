@@ -5798,4 +5798,6 @@
     <string name="parts_offer_add_one">Hinzufügen</string>
     <string name="parts_offer_no">Nicht das</string>
     <string name="parts_offer_gone">Diesen Vorschlag gibt es nicht mehr.</string>
+    <string name="review_parts_head">Die Titel dieses Songs, der Reihe nach</string>
+    <string name="review_parts_next">Hake auch den nächsten an: ab zwei gelten sie als ein Song.</string>
 </resources>

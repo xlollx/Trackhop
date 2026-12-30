@@ -5807,4 +5807,6 @@
     <string name="parts_offer_add_one">Adicionar</string>
     <string name="parts_offer_no">Não é isso</string>
     <string name="parts_offer_gone">Essa proposta não existe mais.</string>
+    <string name="review_parts_head">As faixas desta música, em ordem</string>
+    <string name="review_parts_next">Marque também a próxima: a partir de duas, valem como uma só música.</string>
 </resources>

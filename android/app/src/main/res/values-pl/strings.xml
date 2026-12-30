@@ -6166,4 +6166,6 @@
     <string name="parts_offer_add_one">Dodaj</string>
     <string name="parts_offer_no">To nie to</string>
     <string name="parts_offer_gone">Tej propozycji już nie ma.</string>
+    <string name="review_parts_head">Ścieżki tego utworu, po kolei</string>
+    <string name="review_parts_next">Zaznacz też następną: od dwóch liczą się jako jeden utwór.</string>
 </resources>

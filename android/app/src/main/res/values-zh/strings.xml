@@ -5629,4 +5629,6 @@
     <string name="parts_offer_add_one">添加</string>
     <string name="parts_offer_no">不是这个</string>
     <string name="parts_offer_gone">该建议已不存在。</string>
+    <string name="review_parts_head">这首歌的各条音轨（按顺序）</string>
+    <string name="review_parts_next">请再勾选下一条：两条起即可当作一首歌。</string>
 </resources>

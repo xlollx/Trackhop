@@ -105,7 +105,7 @@ internal fun Web.changeMatchPage(r: Web.Req, job: SyncJob) {
             .onSuccess { found ->
                 if (found.hits.isEmpty()) body.append("""<div class="card muted">${th("web_no_results_try_the_title_alone")}</div>""")
                 val several = SongParts.offered(job)
-                if (several && found.hits.isNotEmpty()) body.append(PartsWeb.bar("/syncs/${q(job.id)}/matches", kept + mapOf("action" to "choose-parts", "track" to s.id), "${job.id}:${s.id}"))
+                if (several && found.hits.isNotEmpty()) body.append(PartsWeb.bar("/syncs/${q(job.id)}/matches", kept + mapOf("action" to "choose-parts", "track" to s.id), "${job.id}:${s.id}", s.durationMs))
                 found.hits.take(25).forEach { hit ->
                     val t = hit.track
                     val why = reasons(hit.why?.label.orEmpty())

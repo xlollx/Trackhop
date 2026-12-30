@@ -323,7 +323,7 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
         if (found.hits.isEmpty()) body.append("""<div class="card muted">${th("web_no_results_try_the_title_alone")}</div>""")
         if (found.albumFound == false) body.append("""<p class="muted">${th("web_the_album_is_not_on", h(found.album), h(label(job.target.provider)))}</p>""")
         val several = SongParts.offered(job)
-        if (several && found.hits.isNotEmpty()) body.append(PartsWeb.bar("$base/${if (replace) "replace" else "resolve"}-parts", mapOf("track" to srcId), "${job.id}:$srcId"))
+        if (several && found.hits.isNotEmpty()) body.append(PartsWeb.bar("$base/${if (replace) "replace" else "resolve"}-parts", mapOf("track" to srcId), "${job.id}:$srcId", source.durationMs))
         for (hit in found.hits.take(25)) {
             val where = when (hit.kind) {
                 TargetSearch.Kind.ALBUM -> th("web_from_the_album")

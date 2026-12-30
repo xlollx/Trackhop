@@ -395,7 +395,7 @@ internal fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackb
                         changing = false
                         say(R.string.saved_matches_changed)
                     },
-                    onPickSeveral = if (kindOfRow.isNotEmpty()) null else { l ->
+                    songMs = src?.durationMs ?: 0, onPickSeveral = if (kindOfRow.isNotEmpty()) null else { l ->
                         SavedMatches.choose(store, e, l.first().id, chosen = l.first(), source = src, tracks = l)
                         l.forEach { onName(SavedMatches.nameKey(e.target, it.id), it) }
                         onChosen(SongParts.joined(l.map(SongPart::of)))

@@ -5628,4 +5628,6 @@
     <string name="parts_offer_add_one">추가</string>
     <string name="parts_offer_no">이게 아님</string>
     <string name="parts_offer_gone">그 제안은 더 이상 없습니다.</string>
+    <string name="review_parts_head">이 곡의 트랙(순서대로)</string>
+    <string name="review_parts_next">다음 트랙도 선택하세요. 두 개부터 한 곡으로 사용합니다.</string>
 </resources>

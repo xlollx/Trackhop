@@ -5796,4 +5796,6 @@
     <string name="parts_offer_add_one">Ekle</string>
     <string name="parts_offer_no">Bu değil</string>
     <string name="parts_offer_gone">Bu öneri artık yok.</string>
+    <string name="review_parts_head">Bu şarkının parçaları, sırasıyla</string>
+    <string name="review_parts_next">Sonrakini de işaretleyin: iki parçadan itibaren tek şarkı sayılırlar.</string>
 </resources>

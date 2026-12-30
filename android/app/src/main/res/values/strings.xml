@@ -5815,4 +5815,6 @@
     <string name="parts_offer_add_one">Add it</string>
     <string name="parts_offer_no">Not this</string>
     <string name="parts_offer_gone">That proposal is no longer there.</string>
+    <string name="review_parts_head">The tracks of this song, in order</string>
+    <string name="review_parts_next">Tick the next one too: from two on they are used as one song.</string>
 </resources>

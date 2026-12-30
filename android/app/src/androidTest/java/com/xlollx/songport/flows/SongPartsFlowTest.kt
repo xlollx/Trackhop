@@ -72,6 +72,7 @@ class SongPartsFlowTest : FlowTest() {
             compose.waitUntil(20_000) { compose.onAllNodes(box).fetchSemanticsNodes().isNotEmpty() }
             if (title == "Lantern Street") { waitText(s(R.string.review_parts_hint)); snapshot("parts-1-search") }
             compose.onNode(box).performScrollTo().performClick()
+            if (title == "Lantern Street") { waitText(s(R.string.review_parts_head)); waitText(s(R.string.review_parts_next)); waitText(s(R.string.parts_offer_sum, "3:10", "6:42")); snapshot("parts-1b-one-ticked") }
         }
         waitText(s(R.string.review_parts_use, "2"))
         snapshot("parts-2-ticked")

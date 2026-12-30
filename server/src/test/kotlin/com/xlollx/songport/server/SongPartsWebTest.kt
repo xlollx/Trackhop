@@ -60,6 +60,7 @@ class SongPartsWebTest {
     @Test fun tickedInTheReviewsSearch() {
         val page = f.get("/syncs/road/review/r1/search?track=spotifyW&mode=resolve&q=" + enc("Marrowbrook - Lantern Street")).body()
         assertTrue(page, "data-id=\"deezerP1\"" in page && "Tick them in their order" in page && "id=\"parts\"" in page)
+        assertTrue(page, "The tracks of this song, in order" in page && "# together (yours is 6:40)" in page && "Tick the next one too" in page)
         val r = f.post("/syncs/road/review/r1/resolve-parts", "track=spotifyW&${part(parts[0])}&${part(parts[1])}")
         assertTrue(r.headers().firstValue("Location").get(), "ok=" in r.headers().firstValue("Location").get())
         assertEquals(listOf("deezerP1", "deezerP2"), onDeezer())

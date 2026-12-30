@@ -5629,4 +5629,6 @@
     <string name="parts_offer_add_one">追加</string>
     <string name="parts_offer_no">これではない</string>
     <string name="parts_offer_gone">その提案はもうありません。</string>
+    <string name="review_parts_head">この曲のトラック（順番どおり）</string>
+    <string name="review_parts_next">次のトラックもチェックしてください。2 つ以上で 1 曲として使えます。</string>
 </resources>
