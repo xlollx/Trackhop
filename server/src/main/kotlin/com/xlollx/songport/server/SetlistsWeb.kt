@@ -123,7 +123,7 @@ internal fun Web.setlistsPage(r: Web.Req) {
     if (r.method == "POST" && r.form["action"] == "file") {
         val id = r.form["setlist"].orEmpty()
         val task = Tasks.start(title, "/tools/setlists", { env.log("setlists", it) }, env.owner, env.marks) { _ ->
-            val s = Setlists.byId(env, id) ?: return@start """<div class="card err">${h(SetlistTexts.NO_KEY)}</div>"""
+            val s = SetlistSite.kept(id) ?: Setlists.byId(env, id) ?: return@start """<div class="card err">${h(SetlistTexts.NO_KEY)}</div>"""
             val tracks = Setlists.tracks(s)
             val file = LocalFilesProvider.importTracks(env, Setlists.playlistName(s), tracks)
             env.log("setlists", "${tracks.size} songs of setlist ${s.id} saved as $file")
@@ -131,6 +131,15 @@ internal fun Web.setlistsPage(r: Web.Req) {
 ${transferForm(file, Setlists.playlistName(s))}
 <p><a href="/syncs/new?src=${q(LocalFilesProvider.id)}&srcPlaylist=${q(file)}">${th("web_or_make_it_a_sync")}</a></p>
 <p class="muted">${attributionHtml()}</p></div>"""
+        }
+        return redirect(r.ex, "/tools/task/${q(task.id)}")
+    }
+    // setlist.fm's own site in a window of the iPhone app, without a key.
+    if (r.method == "POST" && r.form["action"] == "browse" && SetlistSite.offered(env)) {
+        val from = SetlistSite.start(r.form["artist"])
+        val task = Tasks.start(title, "/tools/setlists", { env.log("setlists", it) }, env.owner, env.marks) { _ ->
+            val s = SetlistSite.take(SetlistSite.open?.invoke(from) ?: return@start setlistSiteCard(), env)
+            setlistsHtml(tx("web_from_a_setlist_fm_link"), Setlists.Result(listOf(Setlists.ArtistSetlists(s.artist, listOf(s))), 1, true, true, false, false))
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
@@ -148,7 +157,7 @@ ${transferForm(file, Setlists.playlistName(s))}
     val able = readableForSetlists()
     if (able.isEmpty()) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
-        body.append(setlistLinkForm())
+        body.append(setlistSiteCard()).append(setlistLinkForm())
         return send(r.ex, 200, page(title, body.toString()))
     }
     val intro = """<p class="muted">${th("web_the_latest_setlists_of_a_playlists_2", setlistKeyLine())}</p>"""
@@ -156,7 +165,7 @@ ${transferForm(file, Setlists.playlistName(s))}
     if (service == null) {
         val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
         body.append("""<form method="get" action="/tools/setlists" class="card">$intro<label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
-        body.append(setlistLinkForm())
+        body.append(setlistSiteCard()).append(setlistLinkForm())
         return send(r.ex, 200, page(title, body.toString()))
     }
     val lists = runCatching { runBlocking { playlistsFor(service) } }
@@ -176,6 +185,7 @@ ${transferForm(file, Setlists.playlistName(s))}
 <label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
 ${artistPickFields(r, service, playlist?.id)}
 <p><button>${th("setlists_find")}</button> <a class="button secondary" href="/tools/setlists">${th("web_another_service")}</a></p></form>""")
+    body.append(setlistSiteCard())
     send(r.ex, 200, page(title, body.toString()))
 }
 

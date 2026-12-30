@@ -46,7 +46,7 @@ class Chrome:
 
 class View:
     def __init__(self, c, profile, title, face, wide):
-        self.c = c; self.title = title; self.face = face; self.wide = wide; self.said = queue.Queue(); self.at = None; self.open = True; self.empty = None
+        self.c = c; self.title = title; self.face = face; self.wide = wide; self.said = queue.Queue(); self.at = None; self.open = True; self.gone = False; self.empty = None
         self.target = c.call("Target.createTarget", url="about:blank", browserContextId=c.context(profile))["targetId"]
         self.session = c.call("Target.attachToTarget", targetId=self.target, flatten=True)["sessionId"]
         self.do("Page.enable"); self.do("Runtime.enable"); self.do("Emulation.setUserAgentOverride", userAgent=FACES[face])
@@ -75,9 +75,10 @@ class View:
         threading.Thread(target=go, daemon=True).start()
 
     def close(self, done=None):
-        if not self.open: return
         self.open = False
-        if done is not None: self.said.put(["closed", done])
+        if done is not None: return self.said.put(["closed", done])  # Off the screen, and still there until the program lets it go.
+        if self.gone: return
+        self.gone = True
         self.said.put(["over"])
         try: self.c.call("Target.closeTarget", targetId=self.target)
         except Exception: pass

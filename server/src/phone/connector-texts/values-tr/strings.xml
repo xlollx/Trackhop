@@ -68,4 +68,7 @@
     <string name="ios_disclaimer_title">Sorumluluk reddi</string>
     <string name="ios_disclaimer_body">Trackhop\'un web bağlayıcıları (YouTube Music, Amazon Music, SoundCloud ile Spotify, Apple Music ve Deezer için web oturum açma) bağımsız, açık kaynaklı bir projenin parçasıdır; Google, YouTube, Amazon, Spotify, Apple, Deezer, SoundCloud veya herhangi bir müzik servisiyle bağlantılı değildir, onlar tarafından onaylanmamıştır.\n\nBu servislerle resmi bir API üzerinden değil, kendi web oynatıcılarının kullandığı arayüzler üzerinden konuşurlar. Bu, servislerin hizmet koşullarına aykırıdır. Her an çalışmayı bırakabilirler ve servis, oturum açtığınız hesabı kısıtlayabilir, askıya alabilir veya kapatabilir.\n\nYazılım \"olduğu gibi\", hiçbir garanti olmaksızın sunulur. Devam ederek, yazılımı tamamen kendi sorumluluğunuzda kullandığınızı ve geliştiricinin, hesaplarınızdaki kısıtlamalar veya veri kaybı dahil hiçbir sonuç için sorumluluk kabul etmediğini kabul etmiş olursunuz.</string>
     <string name="ios_disclaimer_accept">Anladım ve kabul ediyorum</string>
+    <string name="ios_setlists_browse">setlist.fm’e göz at</string>
+    <string name="ios_setlists_browse_hint">setlist.fm\'in kendi sitesi. Bir konser açın, sonra ondan çalma listesi yapmak için Bitti düğmesine basın.</string>
+    <string name="ios_setlists_browse_unread">Bu sayfada henüz şarkı yok. Yüklenmesini bekle ya da set listesi olan bir konser aç.</string>
 </resources>

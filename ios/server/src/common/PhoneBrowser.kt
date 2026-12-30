@@ -61,7 +61,7 @@ interface PhoneViewEvents {
 }
 
 /** Called once, before the start; not in the edition for Apple's shop. */
-fun phoneBrowses(views: PhoneViews) { BrowserEngine.own = PhoneBrowser(views); SpotifyWebServerProvider.worksHere = true; PhoneTicketOne(views).start() }
+fun phoneBrowses(views: PhoneViews) { BrowserEngine.own = PhoneBrowser(views); SpotifyWebServerProvider.worksHere = true; PhoneTicketOne(views).start(); PhoneSetlists(views).start() }
 
 fun phoneNote(text: String) = Log.add("browser", text)
 

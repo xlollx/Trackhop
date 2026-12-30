@@ -105,6 +105,25 @@ def concerts(port):
     check([x["path"] for x in seen][:2] == ["ticketone /search/", "/site/ticketone/necessary"] and OWN[0] in seen[0]["ua"], "ticketone: asked %s" % seen)
 
 
+def setlists(port):
+    """Tools › Setlists without a key: the site in the app's window, a concert opened there, "Done", and its songs as a playlist."""
+    print("setlist.fm")
+    page = ask(port, "GET", "/tools/setlists")[1]; check("Browse setlist.fm" in page and "then press Done" in page, "setlist.fm: not offered")
+    def browse(end):
+        task = ask(port, "POST", "/tools/setlists", {"action": "browse", "artist": "The Made Ups"}, follow=False)[1]; w = window()
+        if not check(w and "/tools/task/" in task, "setlist.fm: no window opened"): return ""
+        if end == "done": check(until(lambda: site("/views/click?on=%23allow&view=" + w["view"])["clicked"], 20), "setlist.fm: no concert to open"); until(lambda: "/setlist/" in ((window() or {}).get("at") or ""), 15); time.sleep(0.5)
+        else: until(lambda: (window() or {}).get("at"), 15)
+        site("/views/%s?view=%s" % (end, w["view"]))
+        return until(lambda: (lambda t: t if "Browse setlist.fm" in t or "action=\"file\"" in t or "made-up song" in t else None)(ask(port, "GET", task)[1]), 30) or ask(port, "GET", task)[1]
+    check("Browse setlist.fm" in browse("cancel"), "setlist.fm: closed without a choice, and the page is lost")
+    text = browse("done"); check("Second made-up song" in text and "Made-up Arena" in text, "setlist.fm: not read: " + plain(text)[-500:])
+    id = re.search(r'name="setlist" value="([^"]+)"', text)
+    if not check(id, "setlist.fm: no way to keep it"): return
+    task = ask(port, "POST", "/tools/setlists", {"action": "file", "setlist": html.unescape(id.group(1))}, follow=False)[1]
+    text = until(lambda: (lambda t: t if "saved as" in t.lower() else None)(ask(port, "GET", task)[1]), 20); check(text, "setlist.fm: not kept as a playlist: " + plain(ask(port, "GET", task)[1])[-400:])
+
+
 # Nothing that can be read without touching the page says somebody is signed in: "Done" does, as Android's button.
 BY_HAND = {"tunefind_web", "qobuz_web"}
 
@@ -126,6 +145,7 @@ def main():
             except Exception as e: check(False, "%s: %s: %s" % (one_of[0], type(e).__name__, e))
             for left in site("/views/windows"): site("/views/cancel?view=" + left["view"])
     if not ONLY or "ticketone" in ONLY: concerts(port)
+    if not ONLY or "setlist" in ONLY: setlists(port)
     if not ONLY or "ytm" in ONLY:
         calls = [l for l in open(OUT + "/siti.log") if " /youtubei/" in l]
         check(any(l.split()[1] == "-" for l in calls), "ytm: its calls did not go out from a page of the site: %s" % calls[-3:])

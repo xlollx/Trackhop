@@ -69,6 +69,10 @@ def api(h, host, path, q, raw):
         if path.endswith("/browse"): return ok({"contents": {"items": [{"musicTwoRowItemRenderer": {"navigationEndpoint": {"browseEndpoint": {"browseId": "VLpl-1"}}, "title": {"runs": [{"text": "Made-up mix"}]}, "subtitle": {"runs": [{"text": "3 songs"}]}}}]}})
         if path.endswith("/account/account_menu"): return ok({"accountName": {"runs": [{"text": "yt tester"}]}})
         return ok("<script>ytcfg.set({\"INNERTUBE_CLIENT_VERSION\":\"1.20261201.01.00\"})</script>", kind="text/html")
+    if host == "www.setlist.fm":
+        note(h, "setlist.fm " + path)
+        if not path.startswith("/setlist/"): return ok(CSS + "<h1>A made-up setlist site</h1><p>%s</p><a id=allow href=/as/www.setlist.fm/setlist/the-made-ups/2026/made-up-arena-milan-italy-3f00ab1.html>The Made Ups, Milan</a>" % q.get("query", ""), kind="text/html")
+        return ok(CSS + '<meta property="og:title" content="The Made Ups Setlist at Made-up Arena, Milan, Italy on November 8, 2026"><h1>The Made Ups</h1><span class="month">Nov</span> <span class="day">8</span> <span class="year">2026</span><ol><li><span class="songLabel">First made-up song</span><li><span class="songLabel">Second made-up song</span></ol>', kind="text/html")
     if host == "www.ticketone.it":
         note(h, "ticketone " + path)
         if "Nobody" in h.path: return ok(CSS + "<h1>Access denied</h1>", kind="text/html")

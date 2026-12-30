@@ -68,4 +68,7 @@
     <string name="ios_disclaimer_title">Aviso legal</string>
     <string name="ios_disclaimer_body">Los conectores web de Trackhop (YouTube Music, Amazon Music, SoundCloud y el inicio de sesión web de Spotify, Apple Music y Deezer) forman parte de un proyecto independiente y de código abierto, sin afiliación, respaldo ni relación alguna con Google, YouTube, Amazon, Spotify, Apple, Deezer, SoundCloud ni ningún servicio de música.\n\nSe comunican con estos servicios a través de las mismas interfaces que usan sus propios reproductores web, no mediante una API oficial. Esto va en contra de sus términos de servicio. Pueden dejar de funcionar en cualquier momento, y el servicio puede limitar, suspender o cerrar la cuenta con la que inicies sesión.\n\nEl software se proporciona \"tal cual\", sin garantía de ningún tipo. Al continuar, aceptas que lo usas bajo tu entera responsabilidad y que el desarrollador no asume ninguna responsabilidad por cualquier consecuencia, incluidas restricciones en tus cuentas o pérdida de datos.</string>
     <string name="ios_disclaimer_accept">Lo entiendo y acepto</string>
+    <string name="ios_setlists_browse">Explorar setlist.fm</string>
+    <string name="ios_setlists_browse_hint">El sitio propio de setlist.fm. Abre un concierto y pulsa Listo para hacer una playlist con él.</string>
+    <string name="ios_setlists_browse_unread">Aún no hay canciones en esta página. Espera a que cargue o abre un concierto con su setlist.</string>
 </resources>

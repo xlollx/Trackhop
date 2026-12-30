@@ -68,4 +68,7 @@
     <string name="ios_disclaimer_title">면책 조항</string>
     <string name="ios_disclaimer_body">Trackhop의 웹 커넥터(YouTube Music, Amazon Music, SoundCloud, 그리고 Spotify, Apple Music, Deezer의 웹 로그인)는 독립적인 오픈 소스 프로젝트의 일부로, Google, YouTube, Amazon, Spotify, Apple, Deezer, SoundCloud 또는 어떤 음악 서비스와도 제휴·보증·연관 관계가 없어요.\n\n이 커넥터들은 공식 API가 아니라 각 서비스의 웹 플레이어가 쓰는 것과 같은 인터페이스로 통신해요. 이는 해당 서비스의 이용 약관에 어긋나요. 언제든 작동을 멈출 수 있고, 서비스가 로그인한 계정을 제한·정지·폐쇄할 수도 있어요.\n\n이 소프트웨어는 어떤 보증도 없이 \"있는 그대로\" 제공돼요. 계속하면 전적으로 본인의 책임으로 사용하며, 계정 제한이나 데이터 손실을 포함한 어떤 결과에 대해서도 개발자가 책임을 지지 않는다는 데 동의하는 것이에요.</string>
     <string name="ios_disclaimer_accept">이해했으며 동의합니다</string>
+    <string name="ios_setlists_browse">setlist.fm 둘러보기</string>
+    <string name="ios_setlists_browse_hint">setlist.fm 사이트입니다. 공연을 연 다음 완료 버튼을 누르면 플레이리스트가 됩니다.</string>
+    <string name="ios_setlists_browse_unread">이 페이지에 아직 곡이 없습니다. 로딩을 기다리거나 세트리스트가 있는 공연을 여세요.</string>
 </resources>
