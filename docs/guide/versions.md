@@ -47,6 +47,8 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 
 *In the app and in Desktop and Docker. Every release is on [What's new](../whats-new).*
 
+- **Matches that make more sense**: title, artist, album, length and track number are looked at together, and another version is asked about, with the reason. Your matches stay, and songs not found before are looked for once more.
+- **A multi sync says what it did**, playlist by playlist, with what needs you first and the songs an earlier choice keeps out.
 - **Songs a service swapped or took out**: the two versions side by side, and *Put mine back*, if the service still has yours. A swap that keeps the title, the length and the code cannot be seen ([guide](swapped-songs)).
 - **Playlists that make themselves**: several in one, your likes of the last 90 days, without some artists or without explicit songs ([guide](playlists-that-make-themselves)). You can write the rules yourself too ([guide](playlists-by-rules)), and a merge can be kept up to date ([guide](merge-playlists-remove-duplicates#merge-playlists-every-week-by-itself)).
 - **Where is this song?** In which of your playlists it is, on every service, and where it is missing ([guide](where-is-this-song)).
@@ -54,9 +56,10 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 - **Playlist time machine**: how a playlist was at earlier dates, and the way back ([guide](playlist-time-machine)).
 - **A chat becomes a playlist**: the songs of an exported Telegram or WhatsApp chat ([guide](chat-to-playlist)). Your own Telegram chat can fill a playlist too, with a bot of your own ([guide](notification-channels#music-in-your-telegram-chat)).
 - **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).
+- **Desktop and Docker: the pages speak your language**, twelve of them, and on a phone they look like the app.
 - **Desktop and Docker: sign in with the browser**, in preview, tried by us on made-up pages only. Apple Music without a key, SoundCloud with your account and Amazon Music, all unofficial, can be used there too. On Docker and Linux, Amazon Music works only after you accept a notice ([Desktop](desktop#sign-in-with-the-browser), [Docker](docker#sign-in-with-the-browser)).
 - **Lighter backups that keep more**. On Desktop and Docker, old copies in the backup folder can be deleted by themselves, if you choose for how long to keep them.
-- **Smaller things**: a search and filters in *To fix*, star ratings on Koel, and on the phone an app lock that asks again after five minutes away.
+- **Smaller things**: a search and filters in *To fix*, star ratings on Koel, a File playlist updated from a newer file, long titles read whole, the song to match opened on its own service, and nothing asked for a sync that is off.
 
 ## What's new in 2.5
 
