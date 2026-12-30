@@ -1,6 +1,13 @@
-# The iPhone app through SideStore
+# The iPhone app, from the build to the phone
 
-How the unsigned `.ipa` of the whole app (`ios/app-intera`) reaches people. **Nothing here is published yet.**
+How the unsigned `.ipa` of the whole app (`ios/app-intera`) reaches people. **Nothing here is published yet.** Two ways, both with a
+free Apple Account:
+
+- **A, first in the guide**: [iloader](https://iloader.app) on a computer signs and installs the `.ipa` ("Import IPA"), again every
+  7 days. Nothing else on the iPhone, no VPN.
+- **B**: iloader installs SideStore, which reads our source, installs the app and renews it on the iPhone. Since 26/12/2026 its
+  guide asks for the WireGuard app in place of LocalDevVPN, which has left the App Store.
+
 Before anything is, go through [CHECKLIST.md](CHECKLIST.md).
 
 | File | What it is |
@@ -10,7 +17,10 @@ Before anything is, go through [CHECKLIST.md](CHECKLIST.md).
 | `source.template.json` | The app's page in SideStore: texts, icon, colour, pictures (`docs/ios/*.jpg`: they have to be on the site before the first version). No version in it |
 | `make_source.py` | Checks an `.ipa` and writes the finished source: version, date, size, checksum, address, oldest iOS, privacy texts |
 | `test_make_source.py` | `python3 -m unittest discover packaging/ios` |
-| `docs/guide/iphone-alpha.md`, `docs/guide/alpha-su-iphone.md` | The testers' guide, drafts with `published: false` |
+| `docs/_data/iphone_source.json` | The finished source of the last release, written by the workflow. **The one file with version, address, size and `sha256`**: the download page and `docs/ios/source.json` are both made from it. Not there before the first release |
+| `docs/ios/index.html`, `docs/it/ios.html` | The download page, [trackhop.org/ios/](https://trackhop.org/ios/): the fixed address of the newest `.ipa` (`releases/latest` is the Android app's). Words in `docs/_data/iphone_page.yml` |
+| `docs/guide/iphone-alpha.md`, `docs/guide/alpha-su-iphone.md` | The testers' guide |
+| `scripts/iphone_alpha.py on` / `off` | Puts online, or takes away, the download page, the guides, the banner and the issue form, together. It refuses `on` before the first release |
 
 ## Making a version
 
@@ -21,8 +31,10 @@ Before anything is, go through [CHECKLIST.md](CHECKLIST.md).
    Then the real iPhones: "Real phones (BrowserStack)" takes that `.ipa` (box `iphone`).
 3. **Publish**: push the tag `ios-v<version>` on that commit. The workflow builds it again, makes the GitHub **prerelease**
    (never "latest": the Android app's update check reads `releases/latest`), downloads the file back to see that it is what
-   the source says, and then puts `docs/ios/source.json` on the site. In this order, because SideStore offers what the
+   the source says, and then puts `docs/_data/iphone_source.json` on main, which the site is made from. In this order, because SideStore offers what the
    source says at once, to everybody, and refuses a file with another size or checksum.
+4. **The first time only**: pull main, `python3 scripts/iphone_alpha.py on`, commit, pull request. From then on every release
+   changes the page by itself.
 
 How people hear of it: SideStore reads the source again by itself and shows **Update** next to Trackhop, with the words of
 the notes. The first version in the list is the newest; the older ones stay below it.
@@ -32,30 +44,31 @@ not higher stops the run before anything is published.
 
 ## Where it lives
 
-- **Source**: `https://trackhop.org/ios/source.json` (file `docs/ios/source.json`). SideStore knows a source by its
+- **Source**: `https://trackhop.org/ios/source.json` (`docs/ios/source.json` prints `docs/_data/iphone_source.json`). SideStore knows a source by its
   address: once people have added it, the address can never change.
 - **`.ipa`**: GitHub releases. Any https address works.
 - **Link that adds the source**: `sidestore://source?url=https://trackhop.org/ios/source.json`. It works only with
-  SideStore already installed.
+  SideStore already installed: the download page says so beside the button. For AltStore:
+  `https://altstore.io/source/trackhop.org/ios/source.json` ([format](https://faq.altstore.io/developers/download-on-altstore-badge)).
 - **The app's id**, `com.xlollx.trackhop.whole`: after the first release it can never change either, or everybody starts
   again from an empty app.
 
 ## What SideStore asks, today
 
-From its own pages, read again on 24/12/2026: [make a source](https://docs.sidestore.io/docs/advanced/app-sources),
+From its own pages, read again on 30/12/2026: [make a source](https://docs.sidestore.io/docs/advanced/app-sources),
 [FAQ](https://docs.sidestore.io/docs/faq), [install](https://docs.sidestore.io/docs/installation/install).
 
 - **The `.ipa`**: "Your apps shouldn't need any modification to work with SideStore": it signs them again with the user's own
   certificate. No signature of ours is needed, not even an ad hoc one.
 - **The source**: AltStore's format, **without `marketplaceID` and the build number**, or SideStore takes it for one of
   Apple's notarized sources and refuses it.
-- **The user**: iOS 15 or later with a passcode, a free Apple Account, Wi-Fi, SideStore's VPN app on at every install, update and
+- **The user**: iOS 15 or later with a passcode, a free Apple Account, Wi-Fi, a small VPN (WireGuard with SideStore's own tunnel file, or LocalDevVPN for who still has it) on at every install, update and
   renewal; a computer only for the first install, and to replace a pairing file that has stopped working. At most 3 apps at
   a time with a free account, SideStore included.
 
 ## What we know, and from where
 
-Read on 23/12/2026. "Code" is SideStore's own at tag `0.7.0-alpha` (commit `6032424a`), the build iloader installs today.
+Read on 23/12/2026, the lines about WireGuard, sign-in and iloader on 30/12/2026. "Code" is SideStore's own at tag `0.7.0-alpha` (commit `6032424a`), the build iloader installs today.
 
 | Fact | Source |
 |---|---|
@@ -74,8 +87,10 @@ Read on 23/12/2026. "Code" is SideStore's own at tag `0.7.0-alpha` (commit `6032
 | SideStore adds the user's team id to the app id. The Keychain belongs to team id + app id: **with another Apple Account it is another app**, without the old data | Code, `FetchProvisioningProfilesOperation.swift`; [Apple](https://developer.apple.com/documentation/security/sharing-access-to-keychain-items-among-a-collection-of-apps) |
 | "Deactivate" copies the app's Documents and Library, not the Keychain | Code, `SideBackup/BackupEngine.swift` |
 | SideStore 0.6.4 and older cannot sign in any more; 0.7.0-alpha is the "latest", and is what iloader calls "Stable" | [Releases](https://github.com/SideStore/SideStore/releases); [iloader](https://github.com/nab138/iloader), `src-tauri/src/sideload.rs` |
-| **LocalDevVPN, the VPN app SideStore's guide asks for, was removed from the App Store.** Who had it can still download it from their purchases | [LocalDevVPN](https://github.com/jkcoxson/LocalDevVPN) (README of 10/12/2026); Apple's catalogue answers "nothing" for Italy, Germany and the US |
-| WireGuard can take its place, with a file SideStore exports and Device IP `10.7.0.1`. Reported to work, and to need SideStore closed and opened again after a while | Code, `UserCustomizationsView.swift`; issues [1826](https://github.com/SideStore/SideStore/issues/1826) and [1839](https://github.com/SideStore/SideStore/issues/1839) |
+| **LocalDevVPN, the VPN app SideStore's guide asked for until 26/12/2026, was removed from the App Store.** Who had it can still download it from their purchases | [LocalDevVPN](https://github.com/jkcoxson/LocalDevVPN) (README of 10/12/2026); Apple's catalogue answers "nothing" for Italy, Germany and the US |
+| SideStore's sign-in answers -20970 to the right password since 26/12/2026; the correction is not merged (30/12). iloader is corrected since 2.4.8. When SideStore is too: `sidestore_broken: false` in `docs/_data/iphone_alpha.yml` | [1861](https://github.com/SideStore/SideStore/issues/1861), [SideSign 15](https://github.com/SideStore/SideSign/pull/15), [iloader](https://github.com/nab138/iloader/releases) |
+| iloader alone installs any `.ipa`: it adds the user's team id to the app id, as SideStore does | [iloader](https://iloader.app); code of `isideload`. Never tried with ours |
+| WireGuard takes its place, with the file `SideStore.conf` and the switch "EMProxy (WireGuard) Server". Wi-Fi is needed. Reported to need SideStore closed and opened again after a while | [Prerequisites](https://docs.sidestore.io/docs/installation/prerequisites), [install](https://docs.sidestore.io/docs/installation/install); issues [1826](https://github.com/SideStore/SideStore/issues/1826) and [1839](https://github.com/SideStore/SideStore/issues/1839) |
 | iOS 15 or later for SideStore. Open reports of trouble on iOS 16 | [Prerequisites](https://docs.sidestore.io/docs/installation/prerequisites); issues [1466](https://github.com/SideStore/SideStore/issues/1466), [1780](https://github.com/SideStore/SideStore/issues/1780) |
 | iOS 27: nothing official. One report of 23/12: renewal fails on an iPad with 27.3, works on the same person's iPhone (version not given) | [1847](https://github.com/SideStore/SideStore/issues/1847) |
 

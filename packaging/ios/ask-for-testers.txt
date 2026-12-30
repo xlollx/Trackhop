@@ -1,4 +1,5 @@
-DRAFT, not published. The owner reads it first. Before it goes out: the checklist (CHECKLIST.md) and the link to the guide online.
+DRAFT, not published. The owner reads it first. Before it goes out: the checklist (CHECKLIST.md) and the links online.
+The paragraph about SideStore's sign-in stays only while its issue 1861 is open.
 
 === English ===
 
@@ -11,12 +12,11 @@ We have no iPhone of our own. We tried it on four rented ones, from iOS 15 to iO
 leaving the app and coming back. What we cannot try is real life: your phone, your accounts, your server at home. That is where you come in.
 
 What to know before you say yes:
-- It is not on the App Store. You install it with SideStore, a free app made by other people. We have not tried this part on a real iPhone:
-  you would be among the first.
-- The first install needs a computer and a cable. Leave yourself an hour.
-- SideStore needs a small VPN app that Apple has removed from the App Store. If you had LocalDevVPN before, you can download it again. If
-  not, the guide has two other ways, not tried yet.
-- Apple lets apps installed this way work for 7 days. You renew it on the iPhone, with a few taps.
+- It is not on the App Store yet. It is free and you install it from a computer, with a cable, a free Apple Account and iloader, a free
+  program made by other people. We have not tried this part on a real iPhone: you would be among the first.
+- Apple lets apps installed this way work for 7 days, then you renew it: with the computer again (the short way), or on the iPhone itself
+  with SideStore, another free app. SideStore takes longer to set up and needs the free WireGuard app; the guide has both ways.
+- Right now many people cannot sign in inside SideStore (its issue 1861). Until that is corrected, take the short way.
 - iOS stops every app about half a minute after you leave it. A sync goes on while Trackhop is on the screen. For syncs every night, use
   Docker or Desktop.
 - It is an alpha: use playlists you can do without.
@@ -24,13 +24,14 @@ What to know before you say yes:
 You can help most if you have:
 - a Navidrome or another Subsonic server at home;
 - an iPhone with iOS 16, which we have not tried;
-- LocalDevVPN, or SideStore already working.
+- an iPhone with iOS 27, or SideStore already working.
 
 What we ask: install it, connect one service or server, run one sync, use it for a week and renew it once. Then tell us what worked and what
-did not, with the iPhone model and the iOS version.
+did not, with the iPhone model, the iOS version and the way you installed it.
 
 Guide, step by step: https://trackhop.org/guide/iphone-alpha
-Something wrong? https://github.com/xlollx/Trackhop/issues
+Download: https://trackhop.org/ios/
+Tell us how it went: https://github.com/xlollx/Trackhop/issues/new?template=iphone_alpha.yml
 Issues are public: never write passwords, your server's address or your Apple Account.
 
 === Italiano ===
@@ -45,12 +46,11 @@ sincronizzazione, uscire dall'app e tornare. Quello che non possiamo provare è 
 di casa. Qui entri in gioco tu.
 
 Che cosa sapere prima di dire sì:
-- Non è sull'App Store. Si installa con SideStore, un'app gratuita fatta da altri. Questa parte non l'abbiamo provata su un iPhone vero:
-  saresti tra i primi.
-- La prima installazione chiede un computer e un cavo. Prenditi un'ora.
-- SideStore ha bisogno di una piccola app VPN che Apple ha tolto dall'App Store. Se avevi già LocalDevVPN, puoi riscaricarla. Se no, la
-  guida ha altre due strade, non ancora provate.
-- Apple fa funzionare per 7 giorni le app installate così. Si rinnova dall'iPhone, con pochi tocchi.
+- Non è ancora sull'App Store. È gratuita e si installa dal computer, con un cavo, un account Apple gratuito e iloader, un programma
+  gratuito fatto da altri. Questa parte non l'abbiamo provata su un iPhone vero: saresti tra i primi.
+- Apple fa funzionare per 7 giorni le app installate così, poi si rinnova: di nuovo dal computer (la via corta), o sull'iPhone stesso con
+  SideStore, un'altra app gratuita. SideStore è più lunga da preparare e vuole l'app gratuita WireGuard; la guida ha tutte e due le vie.
+- In questo momento molte persone non riescono ad accedere dentro SideStore (la sua issue 1861). Finché non è corretto, scegli la via corta.
 - iOS ferma ogni app circa mezzo minuto dopo che ne esci. Una sincronizzazione va avanti finché Trackhop è sullo schermo. Per farle ogni
   notte usa Docker o Desktop.
 - È un'alpha: usa playlist di cui puoi fare a meno.
@@ -58,11 +58,12 @@ Che cosa sapere prima di dire sì:
 Ci aiuti di più se hai:
 - un Navidrome o un altro server Subsonic in casa;
 - un iPhone con iOS 16, che non abbiamo provato;
-- LocalDevVPN, o SideStore già funzionante.
+- un iPhone con iOS 27, o SideStore già funzionante.
 
 Che cosa chiediamo: installala, collega un servizio o un server, avvia una sincronizzazione, usala per una settimana e rinnovala una volta.
-Poi dicci che cosa ha funzionato e che cosa no, con il modello di iPhone e la versione di iOS.
+Poi dicci che cosa ha funzionato e che cosa no, con il modello di iPhone, la versione di iOS e come l'hai installata.
 
 Guida, passo per passo: https://trackhop.org/guide/alpha-su-iphone
-Qualcosa non va? https://github.com/xlollx/Trackhop/issues
+Per scaricarla: https://trackhop.org/it/ios
+Dicci com'è andata: https://github.com/xlollx/Trackhop/issues/new?template=iphone_alpha.yml
 Le segnalazioni sono pubbliche: non scrivere mai password, l'indirizzo del tuo server o il tuo account Apple.
