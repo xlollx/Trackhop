@@ -2,6 +2,7 @@ package com.xlollx.songport.ios.prova
 
 import com.xlollx.songport.ios.instead
 import com.xlollx.songport.ios.pretendServices
+import com.xlollx.songport.net.Http
 import com.xlollx.songport.sync.RadioSampler
 import kotlinx.coroutines.runBlocking
 import java.net.HttpURLConnection
@@ -42,7 +43,8 @@ class RadioTest {
         }
         t.start()
         pretendServices("http://127.0.0.1:${door.localPort}")
-        try { return what() } finally { on = false; instead = { it }; runCatching { door.close() } }
+        Http.dns = object : okhttp3.Dns { override fun lookup(hostname: String) = listOf(InetAddress.getByName("127.0.0.1")) } // The made-up name has no address.
+        try { return what() } finally { on = false; instead = { it }; Http.dns = okhttp3.Dns.SYSTEM; runCatching { door.close() } }
     }
 
     @Test fun theTitleOnAirOverHttps() = station {

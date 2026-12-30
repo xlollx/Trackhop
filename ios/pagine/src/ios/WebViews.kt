@@ -31,7 +31,9 @@ import platform.UIKit.UIAction
 import platform.UIKit.UIApplication
 import platform.UIKit.UIBarButtonItem
 import platform.UIKit.UIColor
+import platform.UIKit.UINavigationBarAppearance
 import platform.UIKit.UINavigationController
+import platform.UIKit.UIRectEdgeNone
 import platform.UIKit.UIScreen
 import platform.UIKit.UIView
 import platform.UIKit.UIViewAutoresizingFlexibleHeight
@@ -186,12 +188,15 @@ internal object WebViews : PhoneViews {
             web.setValue("site", forKey = "accessibilityIdentifier")
             room.backgroundColor = UIColor.systemBackgroundColor
             val page = Room(room) { fit(wide) }
+            // Below the bar, not under it: on a dark site its title could not be read.
+            page.edgesForExtendedLayout = UIRectEdgeNone
             room.addSubview(web)
             page.title = title
             // In words: iOS 26 draws its own "Done" as a tick, and the page before says to press Done.
             page.navigationItem.leftBarButtonItem = button("cancel", false)
             page.navigationItem.rightBarButtonItem = button("ios_press_done", true)
             val nav = UINavigationController(rootViewController = page)
+            UINavigationBarAppearance().let { it.configureWithOpaqueBackground(); nav.navigationBar.standardAppearance = it; nav.navigationBar.scrollEdgeAppearance = it }
             nav.setModalInPresentation(true)
             screen = nav
             (front() ?: return on.closed(false)).presentViewController(nav, true, null)

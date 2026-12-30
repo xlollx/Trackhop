@@ -37,7 +37,7 @@ final class WaysInTests: XCTestCase {
                 // MusicKit's own window, above the app's.
                 let ask = app.webViews["popup"].links["Allow"].firstMatch
                 guard ask.waitForExistence(timeout: 30) else { fails(name, "Apple's window did not open"); shot(picture + "-failed"); cancel(); continue }
-                shot(picture + "-2-site"); ask.tap()
+                sleep(1); shot(picture + "-2-site"); middle(ask)
             } else {
                 let into = site.links["Sign in"].firstMatch
                 guard into.waitForExistence(timeout: 30) else { fails(name, "the site did not open"); shot(picture + "-failed"); cancel(); continue }
@@ -68,7 +68,7 @@ final class WaysInTests: XCTestCase {
             guard site.waitForExistence(timeout: 20) else { fails(name, "no window"); continue }
             sleep(15)
             shot("real-" + name.filter { $0.isLetter })
-            print("REAL \(name): " + site.descendants(matching: .any).allElementsBoundByIndex.prefix(60).map(\.label).filter { !$0.isEmpty }.joined(separator: " | ").replacingOccurrences(of: "\n", with: " ").prefix(700))
+            print("REAL \(name): " + words(site).replacingOccurrences(of: "\n", with: " ").prefix(700))
             cancel()
         }
     }
@@ -90,10 +90,24 @@ final class WaysInTests: XCTestCase {
         if !text("Band songs").waitForExistence(timeout: 30) { shot("folder-failed"); return fails("Folder", "not in the page") }
         shot("folder-4-after")
         app.terminate(); start(environment["PRETEND"] ?? "http://127.0.0.1:18080")
-        tap(page.links["Playlists"].firstMatch); tap(page.links["Clone Hero / YARG"].firstMatch); sleep(3)
+        tap(page.links["Services"].firstMatch); tap(page.links.matching(NSPredicate(format: "label CONTAINS 'Playlists'")).firstMatch); tap(page.links["Clone Hero / YARG"].firstMatch); sleep(3)
         shot("folder-5-after-a-restart")
         let read = text("2 tracks").waitForExistence(timeout: 20) 
         if read { print("WAY Folder: chosen, and read after a restart") } else { fails("Folder", "not read after a restart: " + page.staticTexts.allElementsBoundByIndex.prefix(14).map(\.label).joined(separator: " | ")) }
+    }
+
+    /// setlist.fm without a key: its site in the app's window, a concert opened there, "Done", and its songs.
+    func testDSetlistSite() {
+        start(environment["PRETEND"] ?? "http://127.0.0.1:18080")
+        tap(page.links["Tools"].firstMatch); tap(page.links.matching(NSPredicate(format: "label CONTAINS 'Setlists'")).firstMatch)
+        tap(page.buttons["Browse setlist.fm"].firstMatch)
+        let concert = site.links["The Made Ups, Milan"].firstMatch
+        guard concert.waitForExistence(timeout: 30) else { shot("setlist-failed"); return fails("setlist.fm", "its site did not open") }
+        sleep(1); concert.tap()
+        guard site.staticTexts["The Made Ups"].firstMatch.waitForExistence(timeout: 20) else { shot("setlist-failed"); return fails("setlist.fm", "the concert did not open") }
+        shot("setlist-1-site"); app.navigationBars.buttons["Done"].tap()
+        let read = text("Made-up Arena").waitForExistence(timeout: 30); shot("setlist-2-after")
+        if read { print("WAY setlist.fm: read") } else { fails("setlist.fm", "not read: " + words(page)) }
     }
 
     private func start(_ pretend: String) {
@@ -128,6 +142,12 @@ final class WaysInTests: XCTestCase {
     private func gone(_ e: XCUIElement, _ seconds: Int) -> Bool { for _ in 0..<seconds { if !e.exists { return true }; sleep(1) }; return !e.exists }
     private func fails(_ name: String, _ why: String) { print("WAY \(name): WRONG, \(why)".replacingOccurrences(of: "\n", with: " ")); XCTFail("\(name): \(why)") }
     private func text(_ part: String) -> XCUIElement { page.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
+    /// What a page says, read at once: a real one changes under the hand.
+    private func words(_ e: XCUIElement) -> String {
+        func all(_ s: XCUIElementSnapshot) -> [String] { [s.label] + s.children.flatMap(all) }
+        guard let s = try? e.snapshot() else { return "(not read)" }
+        return all(s).filter { !$0.isEmpty }.reduce(into: [String]()) { if $0.last != $1 { $0.append($1) } }.joined(separator: " | ")
+    }
     private func middle(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1) }
     private func tap(_ e: XCUIElement) {
         guard e.waitForExistence(timeout: 20) else { return }
