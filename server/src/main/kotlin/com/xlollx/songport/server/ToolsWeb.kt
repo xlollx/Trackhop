@@ -4,12 +4,13 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.model.UnplayableEntry
+import com.xlollx.songport.model.MatchPolicy
+import com.xlollx.songport.model.Progress
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.LibraryTools
-import com.xlollx.songport.sync.Unplayable
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -212,7 +213,9 @@ private fun Web.dedupeTool(r: Web.Req) {
  * A scan's findings and the proposals for them, kept for the apply form (by the task's id). An entry is applied once:
  * its form sent again (twice in a row, or from the page still open) finds it gone.
  */
-private class UnplayableFindings(val service: String, @Volatile var playlists: List<Pair<Playlist, List<Pair<UnplayableEntry, Track?>>>>) {
+private class UnplayableFindings(val service: String, val owner: String, @Volatile var playlists: List<Pair<Playlist, List<Pair<UnplayableEntry, Track?>>>>, val fine: List<LibraryTools.Unplayables>) {
+    /** The versions sure enough to be chosen beforehand, by [sureKey]. */
+    val sure: MutableSet<String> = ConcurrentHashMap.newKeySet()
     fun of(playlistId: String) = playlists.firstOrNull { it.first.id == playlistId }
 
     /** Takes [asked] out of what is left of [playlistId]; false, with nothing taken, when one of them went already. */
@@ -225,12 +228,58 @@ private class UnplayableFindings(val service: String, @Volatile var playlists: L
     /** Back in: what could not be done. */
     @Synchronized fun putBack(playlistId: String, rest: List<Pair<UnplayableEntry, Track?>>) = change(playlistId) { now -> (now + rest).sortedBy { it.first.index } }
 
+    /** [playlistId] is no longer as it was read: its entries and their places are not to be gone by. */
+    @Synchronized fun forget(playlistId: String) { playlists = playlists.filter { it.first.id != playlistId } }
+
     private fun change(playlistId: String, how: (List<Pair<UnplayableEntry, Track?>>) -> List<Pair<UnplayableEntry, Track?>>) {
         playlists = playlists.map { (p, e) -> p to if (p.id == playlistId) how(e) else e }
     }
 }
 
 private val findings = ConcurrentHashMap<String, UnplayableFindings>()
+private fun sureKey(playlistId: String, e: UnplayableEntry) = "$playlistId|${e.key}"
+
+/** [playlistId] was written to: what the other scans found there ([but]: the one it was done from) is of before. */
+private fun Web.unplayableChanged(service: MusicProvider, playlistId: String, but: UnplayableFindings? = null) =
+    findings.values.forEach { if (it !== but && it.service == service.id && it.owner == env.owner) it.forget(playlistId) }
+
+/** What a fix or an undo is doing now, in words. */
+private fun Web.workSaid(p: Progress, undoing: Boolean): String {
+    val undo = tx("unplayable_undoing")
+    return when (p.step) {
+        Progress.Step.HELD -> tx("unplayable_step_held")
+        Progress.Step.ORDERING -> tx("unplayable_step_move")
+        Progress.Step.FETCH_TARGET -> if (undoing) undo + " " + tx("unplayable_step_read") else tx("unplayable_step_read")
+        Progress.Step.REMOVING -> if (undoing) undo else tx("progress_removing", p.total)
+        else -> if (undoing) undo else tx("unplayable_applying", p.done, p.total)
+    }
+}
+
+/** How long the page waits for a fix or an undo before it shows what it is doing. */
+internal var unplayableWaitMs = 4_000L
+
+/**
+ * [work] answers the words for the top of the tool's page, or a page of its own. On a long playlist it takes minutes, more than
+ * a proxy waits: then its own page says what it is doing, and it goes on whoever looks.
+ */
+private fun Web.unplayableWork(r: Web.Req, back: String, first: Progress, undoing: Boolean, work: suspend ((Progress) -> Unit) -> UnplayableSaid) {
+    var said: UnplayableSaid? = null
+    val task = Tasks.start(tx("tools_unplayable_title"), back, { env.log("unplayable", it) }, env.owner, env.marks) { t ->
+        t.progress = workSaid(first, undoing)
+        work { t.progress = workSaid(it, undoing) }.also { said = it }.html
+    }
+    runBlocking { kotlinx.coroutines.withTimeoutOrNull(unplayableWaitMs) { task.job?.join() } }
+    if (!task.done) return redirect(r.ex, "/tools/task/${q(task.id)}")
+    val s = said ?: return redirect(r.ex, "$back&err=${q(task.error ?: tx("web_error"))}")
+    if (s.ok != null) return redirect(r.ex, "$back&ok=${q(s.ok)}")
+    if (s.err != null) return redirect(r.ex, "$back&err=${q(s.err)}")
+    send(r.ex, 200, page(tx("tools_unplayable_title"), s.html + """<p><a class="button secondary" href="${h(back)}">${th("nav_back")}</a></p>"""))
+}
+
+/** What came of it: a line, good ([ok]) or not ([err]), or more than a line. */
+private class UnplayableSaid(val ok: String? = null, val err: String? = null, page: String? = null) {
+    val html = page ?: """<div class="card ${if (ok != null) "ok" else "err"}">${h(ok ?: err)}</div>"""
+}
 
 private fun Web.unplayableTool(r: Web.Req) {
     val candidates = readable().filter { it.detectsUnplayable }
@@ -247,30 +296,26 @@ private fun Web.unplayableTool(r: Web.Req) {
     val back = "/tools/unplayable?service=${q(service.id)}"
     if (r.method == "POST") {
         when (r.form["action"]) {
-            "scan" -> {
-                val task = Tasks.start(tx("tools_unplayable_title"), back, { env.log("unplayable", it) }, env.owner, env.marks) { t ->
-                    // One playlist only, from the news about it.
-                    val targets = LibraryTools.unplayableTargets(env, service).filter { r.form["playlist"].isNullOrEmpty() || it.id == r.form["playlist"] }
-                    val scan = LibraryTools.scanUnplayable(env, service, targets) { t.progress = tx("scan_reading", it) }
-                    val withProposals = scan.found.map { u ->
-                        t.progress = tx("web_looking_for_replacements_in", u.playlist.name)
-                        u.playlist to u.entries.map { e ->
-                            val p = LibraryTools.proposeReplacement(env, service, e)
-                            // The service's own version is offered also when it is another one, not chosen beforehand.
-                            e to p?.takeIf { e.relinked != null || Unplayable.confident(it) }?.track
-                        }
-                    }
-                    findings[t.id] = UnplayableFindings(service.id, withProposals)
-                    unplayableResult(service, t.id, scan.playlists, withProposals, scan.failed.map { "${it.name} (${it.reason})" })
-                }
-                return redirect(r.ex, "/tools/task/${q(task.id)}")
+            "scan" -> return unplayableScan(r, service, back, r.form["playlist"])
+            "again" -> {
+                // The ones left as they are, asked about again: with a new look, for their versions.
+                val f = findings[r.form["scan"].orEmpty()]?.takeIf { it.service == service.id && it.owner == env.owner } ?: return redirect(r.ex, "$back&err=${q(tx("web_that_scan_is_no_longer_kept"))}")
+                LibraryTools.askAgain(env, service, f.fine)
+                return unplayableScan(r, service, back, f.fine.singleOrNull()?.playlist?.id)
             }
             "apply" -> {
-                val f = findings[r.form["scan"].orEmpty()]?.takeIf { it.service == service.id } ?: return redirect(r.ex, "$back&err=${q(tx("web_that_scan_is_no_longer_kept"))}")
-                val (playlist, entries) = f.of(r.form["playlist"].orEmpty()) ?: return redirect(r.ex, "$back&err=${q(tx("web_unknown_playlist"))}")
+                val f = findings[r.form["scan"].orEmpty()]?.takeIf { it.service == service.id && it.owner == env.owner } ?: return redirect(r.ex, "$back&err=${q(tx("web_that_scan_is_no_longer_kept"))}")
+                val (playlist, entries) = f.of(r.form["playlist"].orEmpty()) ?: return redirect(r.ex, "$back&err=${q(tx("web_that_scan_is_no_longer_kept"))}")
+                // Fine as they are: nothing changes on the service, so nothing to confirm.
+                val fine = entries.map { it.first }.filter { r.form["e_${it.key}"] == "fine" }
+                if (fine.isNotEmpty()) {
+                    fine.forEach { LibraryTools.leaveUnplayable(env, service, playlist.id, it) }
+                    f.take(playlist.id, fine)
+                }
                 val replace = entries.filter { (e, p) -> p != null && r.form["e_${e.key}"] == "replace" }.map { (e, p) -> e to p!! }
                 val remove = entries.filter { (e, _) -> r.form["e_${e.key}"] == "remove" }.map { it.first }
                 // Of a form sent again, only what is not done yet; with nothing left of it, said so.
+                if (fine.isNotEmpty() && replace.isEmpty() && remove.isEmpty()) return redirect(r.ex, "$back&ok=${q(playlist.name + ": " + tx("unplayable_fine", fine.size))}")
                 val already = "$back&err=${q(tx("web_these_entries_are_done_already_or", playlist.name))}"
                 val chosen = r.form.count { (k, v) -> k.startsWith("e_") && (v == "replace" || v == "remove") }
                 if (chosen > 0 && replace.isEmpty() && remove.isEmpty()) return redirect(r.ex, already)
@@ -279,30 +324,46 @@ private fun Web.unplayableTool(r: Web.Req) {
                 if (r.form["confirmed"] != "1") return send(r.ex, 200, page(tx("tools_unplayable_title"), unplayableConfirm(service, r.form["scan"].orEmpty(), playlist, replace, remove, back)))
                 val asked = replace.map { it.first } + remove
                 if (!f.take(playlist.id, asked)) return redirect(r.ex, already)
-                val res = runCatching { runBlocking { LibraryTools.applyUnplayable(env, service, playlist, replace, remove) } }.getOrElse {
-                    f.putBack(playlist.id, entries.filter { (e, _) -> e in asked })
-                    return redirect(r.ex, "$back&err=${q(it.message ?: tx("web_error"))}")
+                return unplayableWork(r, back, Progress(Progress.Step.ADDING, 0, asked.size), undoing = false) { onProgress ->
+                    val res = try { LibraryTools.applyUnplayable(env, service, playlist, replace, remove, onProgress = onProgress) } catch (e: Exception) {
+                        f.putBack(playlist.id, entries.filter { (e, _) -> e in asked })
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                        return@unplayableWork UnplayableSaid(err = e.message ?: tx("web_error"))
+                    }
+                    unplayableChanged(service, playlist.id, but = f)
+                    val done = tx("web_replaced_removed", playlist.name, res.replaced, res.removed, LibraryTools.atEndNote(env, service, res.atEnd)).trim()
+                    if (res.toDo == 0 && res.unplayable.isEmpty()) return@unplayableWork UnplayableSaid(ok = done)
+                    // The service stopped part way, or refused some: said, with what is left to choose again. A version it
+                    // refused is proposed no more, nor one that is in already while the old entry stays. One that went in and
+                    // does not play either is asked about like the others.
+                    val rest = entries.filter { (e, _) -> e in res.left } + (res.refused + res.stays).map { it to null } +
+                        res.unplayable.map { it to runCatching { LibraryTools.proposeReplacement(env, service, it) }.getOrNull()?.track }
+                    f.putBack(playlist.id, rest)
+                    val left = if (res.toDo > 0) " " + env.text("unplayable_to_do", res.toDo, res.why?.message.orEmpty()).trim() else ""
+                    val still = if (res.unplayable.isNotEmpty()) " " + tx("unplayable_still", service.label(env), res.unplayable.size) else ""
+                    val sb = StringBuilder("""<div class="card err">${h(done + left + still)}</div>""")
+                    if (res.stays.isNotEmpty()) sb.append("""<p>${th("web_the_new_version_is_in_and", h(res.stays.joinToString(", ") { it.track.toString() }))}</p>""")
+                    UnplayableSaid(page = sb.append(unplayableForm(service, r.form["scan"].orEmpty(), playlist, rest, f.sure)).toString())
                 }
-                val done = tx("web_replaced_removed", playlist.name, res.replaced, res.removed, LibraryTools.atEndNote(env, service, res.atEnd)).trim()
-                if (res.toDo == 0) return redirect(r.ex, "$back&ok=${q(done)}")
-                // The service stopped part way, or refused some: said, with what is left to choose again. A version it
-                // refused is proposed no more, nor one that is in already while the old entry stays.
-                val rest = entries.filter { (e, _) -> e in res.left } + (res.refused + res.stays).map { it to null }
-                f.putBack(playlist.id, rest)
-                val sb = StringBuilder("""<div class="card err">${h(done)} ${h(env.text("unplayable_to_do", res.toDo, res.why?.message.orEmpty()).trim())}</div>""")
-                if (res.stays.isNotEmpty()) sb.append("""<p>${th("web_the_new_version_is_in_and", h(res.stays.joinToString(", ") { it.track.toString() }))}</p>""")
-                sb.append(unplayableForm(service, r.form["scan"].orEmpty(), playlist, rest)).append("""<p><a class="button secondary" href="${h(back)}">${th("nav_back")}</a></p>""")
-                return send(r.ex, 200, page(tx("tools_unplayable_title"), sb.toString()))
             }
             "undo" -> {
                 val fix = LibraryTools.lastUnplayableFix(env, service, r.form["playlist"].orEmpty()) ?: return redirect(r.ex, "$back&err=${q(tx("web_nothing_to_undo"))}")
-                val n = runCatching { runBlocking { LibraryTools.undoUnplayable(env, service, fix) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: tx("web_error"))}") }
-                return redirect(r.ex, "$back&ok=${q(tx("web_entries_back", fix.playlistName, n.back) + (if (n.atEnd) " " + env.text("unplayable_undone_at_end") else ""))}")
+                return unplayableWork(r, back, Progress(Progress.Step.FETCH_TARGET), undoing = true) { onProgress ->
+                    val n = LibraryTools.undoUnplayable(env, service, fix, onProgress)
+                    unplayableChanged(service, fix.playlistId)
+                    if (n.back == 0) UnplayableSaid(err = tx("web_nothing_to_undo"))
+                    else UnplayableSaid(ok = tx("web_entries_back", fix.playlistName, n.back) + (if (n.atEnd) " " + env.text("unplayable_undone_at_end") else ""))
+                }
             }
         }
     }
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p>${th("web_looks_through_your_playlists_and", h(service.label(env)))}</p>""")
+    // At work on it already: what it is doing, in the place of what would only wait for it.
+    Tasks.all(env.owner).firstOrNull { !it.done && it.back == back }?.let { t ->
+        body.append("""<p>${h(t.progress)}</p><progress></progress><p><a class="button" href="/tools/task/${q(t.id)}">${th("web_open")}</a></p></div>""")
+        return send(r.ex, 200, page(tx("tools_unplayable_title"), body.toString(), refresh = 3))
+    }
     body.append(Html.postButton("/tools/unplayable", tx("web_scan", service.label(env)), fields = mapOf("service" to service.id, "action" to "scan")))
     body.append("</div>")
     // The last fixes made, to undo.
@@ -318,6 +379,28 @@ private fun Web.unplayableTool(r: Web.Req) {
     send(r.ex, 200, page(tx("tools_unplayable_title"), body.toString()))
 }
 
+/** Starts a look at the playlists of [service], or at [only]; its page shows what it finds. */
+private fun Web.unplayableScan(r: Web.Req, service: MusicProvider, back: String, only: String?) {
+    val task = Tasks.start(tx("tools_unplayable_title"), back, { env.log("unplayable", it) }, env.owner, env.marks) { t ->
+        // One playlist only, from the news about it.
+        val targets = LibraryTools.unplayableTargets(env, service).filter { only.isNullOrEmpty() || it.id == only }
+        val scan = LibraryTools.scanUnplayable(env, service, targets) { t.progress = tx("scan_reading", it) }
+        val sure = HashSet<String>()
+        val withProposals = scan.found.map { u ->
+            t.progress = tx("web_looking_for_replacements_in", u.playlist.name)
+            u.playlist to u.entries.map { e ->
+                val p = LibraryTools.proposeReplacement(env, service, e)
+                if (p?.sure == true) sure += sureKey(u.playlist.id, e)
+                // Another version (the service's own instead, or one less alike than a sync would take) is offered only where the service plays it itself.
+                e to p?.takeIf { e.relinked != null || it.score >= MatchPolicy().reviewThreshold }?.track
+            }
+        }
+        findings[t.id] = UnplayableFindings(service.id, env.owner, withProposals, scan.fine).also { it.sure += sure }
+        unplayableResult(service, t.id, scan, withProposals, sure)
+    }
+    redirect(r.ex, "/tools/task/${q(task.id)}")
+}
+
 /** What is about to change in [playlist], counted and named, with the choices kept for the button that applies them. */
 private fun Web.unplayableConfirm(service: MusicProvider, scanId: String, playlist: Playlist, replace: List<Pair<UnplayableEntry, Track>>, remove: List<UnplayableEntry>, back: String): String {
     val fields = mapOf("service" to service.id, "action" to "apply", "scan" to scanId, "playlist" to playlist.id, "confirmed" to "1") +
@@ -330,30 +413,35 @@ private fun Web.unplayableConfirm(service: MusicProvider, scanId: String, playli
 }
 
 private fun Web.unplayableResult(
-    service: MusicProvider, scanId: String, scanned: Int,
-    found: List<Pair<Playlist, List<Pair<UnplayableEntry, Track?>>>>, failed: List<String>,
+    service: MusicProvider, scanId: String, scan: LibraryTools.UnplayableScan,
+    found: List<Pair<Playlist, List<Pair<UnplayableEntry, Track?>>>>, sure: Set<String>,
 ): String {
     val sb = StringBuilder()
     val count = found.sumOf { it.second.size }
-    sb.append("""<p class="muted">${th("web_playlists_read_unplayable_entries", h(service.label(env)), scanned, count)}</p>""")
+    val failed = scan.failed.map { "${it.name} (${it.reason})" }
+    sb.append("""<p class="muted">${th("web_playlists_read_unplayable_entries", h(service.label(env)), scan.playlists, count)}</p>""")
     if (failed.isNotEmpty()) sb.append("""<div class="card err">${th("finder_failed", h(failed.joinToString(", ")))}</div>""")
     if (count == 0) sb.append("""<div class="card ok">${th("web_everything_plays")}</div>""")
-    for ((pl, entries) in found) sb.append(unplayableForm(service, scanId, pl, entries))
+    for ((pl, entries) in found) sb.append(unplayableForm(service, scanId, pl, entries, sure))
+    if (scan.fine.isNotEmpty()) sb.append("""<p class="muted">${th("unplayable_fine", scan.fine.sumOf { it.entries.size })}</p>""" +
+        Html.postButton("/tools/unplayable", tx("unplayable_fine_again"), "secondary", mapOf("service" to service.id, "action" to "again", "scan" to scanId)))
     return sb.toString()
 }
 
 /** The choice for each of [entries], and the button that applies them (counted and confirmed first). */
-private fun Web.unplayableForm(service: MusicProvider, scanId: String, pl: Playlist, entries: List<Pair<UnplayableEntry, Track?>>): String {
+private fun Web.unplayableForm(service: MusicProvider, scanId: String, pl: Playlist, entries: List<Pair<UnplayableEntry, Track?>>, chosen: Set<String>): String {
     val sb = StringBuilder("""<form method="post" action="/tools/unplayable" class="card"><input type="hidden" name="service" value="${h(service.id)}"><input type="hidden" name="action" value="apply">
 <input type="hidden" name="scan" value="${h(scanId)}"><input type="hidden" name="playlist" value="${h(pl.id)}"><h3>${h(pl.name)}</h3>""")
     for ((e, proposal) in entries) {
         // Without a sure replacement it is left as it is: a song goes only when the person says so.
         val name = "e_${e.key}"
-        val sure = proposal != null && (e.relinked == null || Unplayable.confident(Unplayable.relinked(e)))
+        val sure = proposal != null && sureKey(pl.id, e) in chosen
         sb.append("""<div class="card" style="background:var(--surface-2)"><b>${h(e.track.title)}</b> <span class="muted">${h(e.track.artistLine)}${if (e.reason.isNotBlank()) " · " + h(e.reason) else ""}</span><br>""")
+        if (LibraryTools.putInByTrackhop(env, service, e)) sb.append("<p>${th("unplayable_put_in", h(service.label(env)))}</p>")
         if (proposal != null) sb.append("""<label class="check"><input type="radio" name="$name" value="replace"${if (sure) " checked" else ""}> ${th("web_replace_with", h(proposal.artistLine), h(proposal.title))}</label>""")
-        if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"> ${th("web_remove_it")}</label>""")
-        sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (sure) "" else " checked"}> ${th("web_leave_it")}</label></div>""")
+        if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"> ${th("unplayable_remove_only")}</label>""")
+        sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (sure) "" else " checked"}> ${th("unplayable_skip")}</label>
+<label class="check"><input type="radio" name="$name" value="fine"> ${th("unplayable_keep")}</label></div>""")
     }
     return sb.append("""<p><button>${th("web_apply_to", h(pl.name))}</button></p></form>""").toString()
 }

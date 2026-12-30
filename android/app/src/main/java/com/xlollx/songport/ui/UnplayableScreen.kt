@@ -34,16 +34,16 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,18 +55,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.model.MatchPolicy
 import com.xlollx.songport.model.Playlist
-import com.xlollx.songport.model.Progress
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.model.UnplayableEntry
 import com.xlollx.songport.model.UnplayableFix
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
-import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.Tools
@@ -100,12 +101,19 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
     var chosen by remember(provider.id) { mutableStateOf<Playlist?>(null) }
     var scan by remember(provider.id) { mutableStateOf<LibraryTools.UnplayableScan?>(null) }
     var scanning by remember { mutableStateOf<String?>(null) }
-    var applying by remember { mutableStateOf<Progress?>(null) }
+    // How many times what the page shows was asked anew.
+    var runs by remember { mutableIntStateOf(0) }
+    // Goes on when the page is left: a page opened meanwhile shows it too.
+    val working = UnplayableWork.running.collectAsState().value[provider.id]
     var confirm by remember { mutableStateOf(false) }
-    val proposals = remember(provider.id) { mutableStateMapOf<String, Matcher.Scored?>() }
+    val proposals = remember(provider.id) { mutableStateMapOf<String, LibraryTools.Proposal?>() }
     val decisions = remember(provider.id) { mutableStateMapOf<String, Decision>() }
     var openKey by remember { mutableStateOf<String?>(null) }
+    // The one playlist looked at, whose last fix can be undone from here.
+    var one by remember(provider.id) { mutableStateOf<String?>(null) }
     var undoable by remember(provider.id) { mutableStateOf<UnplayableFix?>(null) }
+    val ended by UnplayableWork.ended.collectAsState()
+    LaunchedEffect(one, working == null, ended) { undoable = if (working != null) null else one?.let { Tools.lastUnplayableFix(ctx, provider, it) } }
     BackHandler { onClose() }
 
     LaunchedEffect(provider.id) {
@@ -117,12 +125,17 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
 
     fun keyOf(pl: Playlist, e: UnplayableEntry) = pl.id + "|" + e.key
 
-    fun said(done: String, note: String) = if (note.isEmpty()) done else "${done.removeSuffix(".")}. $note"
-    fun undoneText(u: LibraryTools.UnplayableUndone) =
-        said(ctx.getString(R.string.unplayable_undone, u.back), if (u.atEnd) ctx.getString(R.string.unplayable_undone_at_end) else "")
+    /** One proposal per entry, searched in the background; a sure one is accepted beforehand. */
+    suspend fun propose(playlist: Playlist, entries: List<UnplayableEntry>) = entries.forEach { e ->
+        val k = keyOf(playlist, e)
+        val p = try { Tools.proposeReplacement(ctx, provider, e, policy) } catch (ex: CancellationException) { throw ex } catch (ex: Exception) { null }
+        proposals[k] = p
+        if (p?.sure == true && k !in decisions) decisions[k] = Decision.Replace(p.track)
+    }
 
     fun runScan() {
         val targets = chosen?.let { listOf(it) } ?: lists ?: return
+        val run = ++runs
         scanning = ""
         scan = null
         proposals.clear(); decisions.clear(); openKey = null
@@ -130,18 +143,12 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
             val r = try { Tools.scanUnplayable(ctx, provider, targets) { scanning = it } } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 snackbar.showSnackbar(e.userMessage(ctx)); null
             }
-            scan = r
             scanning = null
-            undoable = targets.singleOrNull()?.let { Tools.lastUnplayableFix(ctx, provider, it.id) }
-            // One proposal per dead entry, searched in the background; a sure one is pre-accepted.
-            r?.found?.forEach { u ->
-                u.entries.forEach { e ->
-                    val k = keyOf(u.playlist, e)
-                    val p = try { Tools.proposeReplacement(ctx, provider, e, policy) } catch (ex: CancellationException) { throw ex } catch (ex: Exception) { null }
-                    proposals[k] = p
-                    if (Unplayable.confident(p, policy) && k !in decisions) decisions[k] = Decision.Replace(p!!.track)
-                }
-            }
+            // An undo asked meanwhile: what was read is of before it.
+            if (run != runs) return@launch
+            scan = r
+            one = targets.singleOrNull()?.id
+            r?.found?.forEach { propose(it.playlist, it.entries) }
         }
     }
 
@@ -152,30 +159,43 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
         if (!started) { started = true; chosen = one; runScan() }
     }
 
-    suspend fun undo(fix: UnplayableFix) {
-        undoable = null
-        // Their new version goes: taking the old entry out is no longer what is left to do.
-        fix.swaps.filter { it.stays }.forEach { decisions.remove(fix.playlistId + "|" + UnplayableEntry(it.removed, it.index).key) }
-        try {
-            val n = Tools.undoUnplayable(ctx, provider, fix)
-            snackbar.showSnackbar(undoneText(n))
-        } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            // Stopped half way, only what is left to undo was kept.
-            undoable = Tools.lastUnplayableFix(ctx, provider, fix.playlistId)
-            snackbar.showSnackbar(e.userMessage(ctx))
-        }
+    fun undo(fix: UnplayableFix) {
+        if (!UnplayableWork.undo(ctx, fix)) return
+        // What it says of the fix before, with its own "Undo", is over.
+        snackbar.currentSnackbarData?.dismiss()
+        // The old entries are back: what the page shows is of before.
+        runs++
+        scan = null
+        proposals.clear(); decisions.clear(); openKey = null
+    }
+    PutBackResults(snackbar, onUndo = { undo(it) })
+
+    /** "Keep it, don't ask again": out of the list, and not in the next one either. */
+    fun leave(playlist: Playlist, e: UnplayableEntry) {
+        LibraryTools.leaveUnplayable(ctx.env, provider, playlist.id, e)
+        decisions.remove(keyOf(playlist, e)); openKey = null
+        val r = scan ?: return
+        // The answer is about the song: another copy of it in the same playlist goes with it.
+        val (out, rest) = r.found.first { it.playlist.id == playlist.id }.entries.partition { it.track.id == e.track.id }
+        out.forEach { decisions.remove(keyOf(playlist, it)) }
+        scan = r.copy(
+            found = r.found.mapNotNull { u -> if (u.playlist.id != playlist.id) u else if (rest.isEmpty()) null else u.copy(entries = rest) },
+            fine = r.fine + LibraryTools.Unplayables(playlist, out),
+        )
     }
 
     fun apply() {
         val r = scan ?: return
-        applying = Progress(Progress.Step.ADDING, 0, 0)
-        scope.launch {
+        snackbar.currentSnackbarData?.dismiss()
+        UnplayableWork.start(provider.id, undoing = false) { onProgress ->
             var replaced = 0
             var removed = 0
             var atEnd = false
+            var still = 0
             var lastFix: UnplayableFix? = null
             // What is done, playlist by playlist: whatever stops the rest, it is not asked of the service again.
             val done = HashSet<String>()
+            val again = ArrayList<LibraryTools.Unplayables>()
             var toDo = 0
             // Why the service stopped, and what it said of a song it refused.
             var why: Exception? = null
@@ -188,7 +208,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                     val asked = replace.map { it.first } + removeOnly
                     // It has stopped on a playlist before this one: the others wait with it.
                     if (why != null) { toDo += asked.size; continue }
-                    val res = try { Tools.applyUnplayable(ctx, provider, u.playlist, replace, removeOnly) { applying = it } } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                    val res = try { Tools.applyUnplayable(ctx, provider, u.playlist, replace, removeOnly, onProgress) } catch (e: CancellationException) { throw e } catch (e: Exception) {
                         why = e; toDo += asked.size
                         continue
                     }
@@ -196,35 +216,41 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                     if (res.fix != null) lastFix = res.fix
                     toDo += res.toDo
                     if (res.stopped) why = res.why else refusal = res.why ?: refusal
-                    val still = (res.left + res.refused + res.stays).toSet()
-                    asked.filter { it !in still }.forEach { done += key(it) }
+                    val left = (res.left + res.refused + res.stays).toSet()
+                    asked.filter { it !in left }.forEach { done += key(it) }
                     // Its new version is in: only taking the old entry out is left. A refused version is to be chosen again.
                     res.stays.forEach { decisions[key(it)] = Decision.Remove }
                     res.refused.forEach { decisions.remove(key(it)); proposals[key(it)] = null }
+                    // What went in does not play either: to be chosen for, as what the check found.
+                    if (res.unplayable.isNotEmpty()) again += LibraryTools.Unplayables(u.playlist, res.unplayable)
+                    still += res.unplayable.size
                 }
             } finally {
-                applying = null
-                // What is left to look at: the entries skipped, without a decision, or not done.
-                scan = r.copy(found = r.found.mapNotNull { u ->
-                    val rest = u.entries.filter { e -> keyOf(u.playlist, e) !in done }
-                    if (rest.isEmpty()) null else u.copy(entries = rest)
-                })
                 done.forEach { decisions.remove(it) }
+                // What is left to look at: the entries skipped, without a decision, or not done, and those that came of it.
+                (scan ?: r).let { now ->
+                    scan = now.copy(found = now.found.mapNotNull { u ->
+                        val rest = u.entries.filter { e -> keyOf(u.playlist, e) !in done } + again.filter { it.playlist.id == u.playlist.id }.flatMap { it.entries }
+                        if (rest.isEmpty()) null else u.copy(entries = rest.distinctBy { it.key }.sortedBy { it.index })
+                    })
+                }
                 if (toDo == 0) decisions.clear()
             }
-            undoable = if (r.found.size == 1) lastFix ?: undoable else null
+            again.forEach { a -> a.entries.forEach { proposals.remove(keyOf(a.playlist, it)) } }
+            if (again.isNotEmpty()) scope.launch { again.forEach { propose(it.playlist, it.entries) } }
+            one = r.found.singleOrNull()?.playlist?.id
             val reason = (why ?: refusal)?.userMessage(ctx).orEmpty()
             val fix = lastFix
-            if (fix == null && toDo > 0) { snackbar.showSnackbar(reason); return@launch }
-            val shown = snackbar.showSnackbar(
-                said(
-                    said(ctx.getString(R.string.unplayable_done, replaced, removed), if (toDo > 0) ctx.getString(R.string.unplayable_to_do, toDo, reason).trim() else ""),
-                    LibraryTools.atEndNote(ctx.env, provider, atEnd),
+            PutBacks.say(
+                if (fix == null && toDo > 0) PutBacks.Done(reason, null) else PutBacks.Done(
+                    listOf(
+                        if (toDo > 0) ctx.getString(R.string.unplayable_to_do, toDo, reason).trim() else "",
+                        LibraryTools.atEndNote(ctx.env, provider, atEnd),
+                        if (still > 0) ctx.getString(R.string.unplayable_still, provider.displayName, still) else "",
+                    ).fold(ctx.getString(R.string.unplayable_done, replaced, removed), UnplayableWork::said),
+                    fix.takeIf { r.found.size == 1 },
                 ),
-                actionLabel = if (fix != null && r.found.size == 1) ctx.getString(R.string.unplayable_undo) else null,
-                duration = SnackbarDuration.Long,
             )
-            if (shown == SnackbarResult.ActionPerformed && fix != null) undo(fix)
         }
     }
 
@@ -260,14 +286,14 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
             )
         },
         bottomBar = {
-            val a = applying
+            val a = working
             if (decided > 0 || a != null) {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
                     if (a != null) {
                         CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.unplayable_applying, a.done, a.total), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)); Spacer(Modifier.width(12.dp))
+                        Text(workText(a), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }); Spacer(Modifier.width(12.dp))
                     }
-                    Button(enabled = a == null, onClick = { confirm = true }) { Text(stringResource(R.string.unplayable_apply, decided)) }
+                    if (decided > 0) Button(enabled = a == null && scanning == null, onClick = { confirm = true }) { Text(stringResource(R.string.unplayable_apply, decided)) }
                 }
             }
         },
@@ -300,10 +326,10 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                         } else Spacer(Modifier.weight(1f))
                         val fix = undoable
                         if (fix != null && scanning == null) {
-                            TextButton(enabled = applying == null, onClick = { scope.launch { undo(fix) } }) { Text(stringResource(R.string.unplayable_undo_last, fix.swaps.size)) }
+                            TextButton(enabled = working == null, onClick = { undo(fix) }) { Text(stringResource(R.string.unplayable_undo_last, fix.swaps.size)) }
                             Spacer(Modifier.width(8.dp))
                         }
-                        OutlinedButton(enabled = scanning == null && applying == null && items.isNotEmpty(), onClick = { runScan() }) { Text(stringResource(R.string.unplayable_scan)) }
+                        OutlinedButton(enabled = scanning == null && working == null && items.isNotEmpty(), onClick = { runScan() }) { Text(stringResource(R.string.unplayable_scan)) }
                     }
                 }
             }
@@ -316,6 +342,14 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                         val tracks = pluralStringResource(R.plurals.unplayable_tracks_count, r.count, r.count)
                         Text(pluralStringResource(R.plurals.unplayable_found_in, r.found.size, tracks, r.found.size), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.unplayable_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (r.fine.isNotEmpty()) FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.unplayable_fine, r.fine.sumOf { it.entries.size }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(enabled = working == null, onClick = {
+                            LibraryTools.askAgain(ctx.env, provider, r.fine)
+                            scan = r.copy(fine = emptyList(), found = (r.found + r.fine).groupBy { it.playlist.id }.values.map { l -> l[0].copy(entries = l.flatMap { it.entries }.sortedBy { it.index }) })
+                            scope.launch { r.fine.forEach { propose(it.playlist, it.entries) } }
+                        }) { Text(stringResource(R.string.unplayable_fine_again)) }
                     }
                     r.failed.forEach { Text("${it.name}: ${it.reason}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 }
@@ -333,6 +367,8 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                             trailing = { ReasonPill(e.reason) },
                             below = {
                                 Spacer(Modifier.height(6.dp))
+                                if (remember(k) { LibraryTools.putInByTrackhop(ctx.env, provider, e) })
+                                    Text(stringResource(R.string.unplayable_put_in, provider.displayName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 6.dp))
                                 when (decision) {
                                     is Decision.Replace -> Text(stringResource(R.string.unplayable_decided_replace, decision.with.toString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     is Decision.Remove -> Text(stringResource(R.string.unplayable_decided_remove), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -365,6 +401,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                                 extraActions = { busy ->
                                     if (provider.canRemoveTracks) TextButton(enabled = !busy, onClick = { decisions[k] = Decision.Remove; openKey = null }) { Text(stringResource(R.string.unplayable_remove_only)) }
                                     TextButton(enabled = !busy, onClick = { decisions[k] = Decision.Skip; openKey = null }) { Text(stringResource(R.string.unplayable_skip)) }
+                                    TextButton(enabled = !busy && working == null, onClick = { leave(u.playlist, e) }) { Text(stringResource(R.string.unplayable_keep)) }
                                     if (decision != null) TextButton(enabled = !busy, onClick = { decisions.remove(k); openKey = null }) { Text(stringResource(R.string.unplayable_undecide)) }
                                 },
                             )
@@ -381,10 +418,10 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                         Text(pluralStringResource(R.plurals.unplayable_undecided, undecided.size, undecided.size), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (provider.canRemoveTracks) {
                             Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(enabled = applying == null, onClick = { undecided.forEach { decisions[it] = Decision.Remove }; openKey = null }) { Text(stringResource(R.string.unplayable_remove_all)) }
+                            TextButton(enabled = working == null, onClick = { undecided.forEach { decisions[it] = Decision.Remove }; openKey = null }) { Text(stringResource(R.string.unplayable_remove_all)) }
                         }
                         Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(enabled = applying == null, onClick = { undecided.forEach { decisions[it] = Decision.Skip }; openKey = null }) { Text(stringResource(R.string.unplayable_skip_all)) }
+                        TextButton(enabled = working == null, onClick = { undecided.forEach { decisions[it] = Decision.Skip }; openKey = null }) { Text(stringResource(R.string.unplayable_skip_all)) }
                     }
                 }
             }

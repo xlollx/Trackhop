@@ -786,8 +786,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s: %2$s playlists leídas, %3$s entradas no reproducibles.</string>
     <string name="web_everything_plays">Todo suena.</string>
     <string name="web_replace_with">Sustituir por %1$s — %2$s</string>
-    <string name="web_remove_it">Quitarla</string>
-    <string name="web_leave_it">Dejarla</string>
     <string name="web_apply_to">Aplicar a %1$s</string>
     <string name="web_check">Comprobar %1$s</string>
     <string name="web_tags_are_written_by_a_tagger">Las etiquetas las escribe un programa como MusicBrainz Picard: %1$sguía rápida de Picard&lt;/a>. Después vuelve a escanear la biblioteca en tu servidor.</string>

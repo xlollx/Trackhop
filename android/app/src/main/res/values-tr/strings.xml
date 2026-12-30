@@ -1001,13 +1001,14 @@
     <string name="unplayable_all_playlists">Tüm çalma listelerim</string>
     <string name="unplayable_scan">Kontrol et</string>
     <string name="unplayable_scanning">%1$s kontrol ediliyor…</string>
-    <string name="unplayable_hint">Her biri için Trackhop çalan bir sürüm önerir. Kabul et, başkasını ara, kaydı kaldır ya da atla. Uygulayana kadar hiçbir şey değişmez.</string>
+    <string name="unplayable_hint">Her biri için Trackhop çalan bir sürüm önerir. Kabul et, başkasını ara, kaydı bırak ya da kaldır. Uygulayana kadar hiçbir şey değişmez.</string>
     <string name="unplayable_searching">Çalan bir sürüm aranıyor…</string>
     <string name="unplayable_no_proposal">İkna edici bir sürüm bulunamadı: elle aramak için kaydı aç ya da kaldır.</string>
     <string name="unplayable_proposal">Yerine: %1$s (%%%2$d eşleşme)</string>
     <string name="unplayable_relinked">%1$s, servisin onun yerine zaten çaldığı sürüm</string>
-    <string name="unplayable_remove_only">Sadece kaldır</string>
-    <string name="unplayable_skip">Atla</string>
+    <string name="unplayable_remove_only">Kaldır</string>
+    <string name="unplayable_skip">Şimdi değil</string>
+    <string name="unplayable_keep">Kalsın, bir daha sorma</string>
     <string name="unplayable_undecide">Seçimi geri al</string>
     <string name="unplayable_decided_replace">%1$s ile değiştirilecek</string>
     <string name="unplayable_decided_remove">Kaldırılacak</string>
@@ -3800,7 +3801,7 @@
         <item quantity="other">%1$d karar verilmemiş</item>
     </plurals>
     <string name="unplayable_remove_all">Hepsini kaldır</string>
-    <string name="unplayable_skip_all">Hepsini atla</string>
+    <string name="unplayable_skip_all">Hepsi için şimdi değil</string>
     <plurals name="manage_delete_n_title">
         <item quantity="one">%2$s üzerinden %1$d çalma listesi silinsin mi?</item>
         <item quantity="other">%2$s üzerinden %1$d çalma listesi silinsin mi?</item>
@@ -5724,6 +5725,14 @@
     <string name="fileup_same_names">Burada zaten bulunan aynı adlı çalma listelerini güncelle: %1$s</string>
     <string name="fileup_look">Değişikliklere bak</string>
     <string name="fileup_expired">Bu dosya artık burada değil (bir saat geçti): yeniden seç.</string>
+    <string name="unplayable_step_read">Çalma listesi yeniden okunuyor: uzun bir liste bir iki dakika sürer…</string>
+    <string name="unplayable_step_move">Yerlerine taşınıyor…</string>
+    <string name="unplayable_step_held">Bekleniyor: Trackhop zaten bu çalma listesi üzerinde çalışıyor…</string>
+    <string name="unplayable_undoing">Son düzeltme geri alınıyor…</string>
+    <string name="unplayable_put_in">Bu sürümü Trackhop koydu, ama %1$s bunu da çalmıyor. Başka birini seç, böyle bırak ya da kaldır.</string>
+    <string name="unplayable_still">%1$s hizmetinin yine çalmadığı yeni sürümler: %2$d. Listedeler.</string>
+    <string name="unplayable_fine">Kalan ve bir daha sorulmayan: %1$d</string>
+    <string name="unplayable_fine_again">Bana yeniden sor</string>
     <string name="whats_new_26_match_title">Daha mantıklı eşleşmeler</string>
     <string name="whats_new_26_match_body">Trackhop artık başlığa, sanatçıya, albüme, süreye ve parça numarasına birlikte bakıyor. Bir şarkının başka bir sürümü ya da başka bir sanatçının aynı adlı şarkısı artık sana sorulmadan alınmıyor ve nedeni yazıyor. Eşleşmelerin kalıyor: şimdi şüpheli görünen biri için bir kez sorulur. Güncellemeden sonra, daha önce bulunamayan şarkılar bir kez daha aranır.</string>
     <string name="whats_new_26_multi_title">Çoklu senkronizasyon ne yaptığını söylüyor</string>

@@ -25,6 +25,9 @@ The songs your syncs to your server could not find on their last runs, **each so
 when several syncs or services want it: artist, title, album, length, and which syncs want it and
 since when. Nothing is looked up for the list itself: it is made from what the syncs already did.
 
+A sync that is **turned off** asks for nothing: its songs leave the list, the saved files and Lidarr's list, and
+are back, ticks included, when you turn it on again.
+
 - **By album** groups the songs, so you can see that a whole album is missing.
 - **Tick** a song once you got it: it leaves the list (**Show ticked ones too (N)** brings the ticked ones
   back into view). A song your next sync finds leaves the list by itself.

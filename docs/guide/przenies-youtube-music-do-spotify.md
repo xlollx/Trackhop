@@ -26,13 +26,11 @@ Trackhop przenosi playlisty i polubione utwory z YouTube Music do Spotify, a pó
 
 1. **Połącz YouTube Music** (*Konta → Dodaj konektor → YouTube Music*): zaloguj się na stronie Google.
 2. **Połącz Spotify**.
-3. **Jedna playlista:** *Synchronizacje → Nowa synchronizacja*, jako źródło wybierz *YouTube Music*
-   i playlistę (lub *Polubione utwory*), a jako cel *Spotify* i *Utwórz nową playlistę*.
-   **Wiele naraz:** *Narzędzia → Przenieś wiele playlist*.
-   Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w *Playlists*, zaznacz
-   playlisty, w *Copy the ticked playlists to* wybierz Spotify, zaznacz *Keep them in sync (daily)*, jeśli ma trwać dalej, i kliknij *Copy*: kopiowanie zaczyna się od razu, bez podglądu.
-   Dla polubionych utworów, albumów i wykonawców utwórz osobne synchronizacje. Z własnym kluczem Google Trackhop czyta tylko playlisty i polubione utwory.
-   *Przenieś wiele playlist* używa ponownie synchronizacji, którą playlista ma już między tymi serwisami; *Nowa synchronizacja* tworzy kolejną.
+3. **Jedna playlista:** *Synchronizacje → Nowa synchronizacja*, jako źródło wybierz *YouTube Music* i playlistę (lub *Polubione utwory*), a jako cel *Spotify* i *Utwórz nową playlistę*.
+   **Wiele naraz:** *Narzędzia → Przenieś wiele playlist*. Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w *Playlisty*, zaznacz playlisty, w *Kopiuj
+   zaznaczone playlisty do* wybierz Spotify, zaznacz *Utrzymuj synchronizację (codziennie)*, jeśli ma trwać dalej, i kliknij *Kopiuj*: kopiowanie zaczyna się od razu, bez podglądu. Dla
+   polubionych utworów, albumów i wykonawców utwórz osobne synchronizacje. Z własnym kluczem Google Trackhop czyta tylko playlisty i polubione utwory. *Przenieś wiele playlist* używa
+   ponownie synchronizacji, którą playlista ma już między tymi serwisami; *Nowa synchronizacja* tworzy kolejną.
 4. Wyświetl **podgląd**, uruchom synchronizację i sprawdź na ekranie **Do sprawdzenia** utwory,
    których nie ma w Spotify.
 

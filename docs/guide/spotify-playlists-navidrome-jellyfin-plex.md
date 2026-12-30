@@ -46,24 +46,24 @@ Spotify den Player, kann sie ausfallen.
 
 ## Spotify-Playlist auf den Server bringen, Schritt für Schritt
 
-1. **Spotify verbinden**: *Konten → Connector hinzufügen → Spotify* (in Desktop und Docker: *Services*).
+1. **Spotify verbinden**: *Konten → Connector hinzufügen → Spotify* (in Desktop und Docker: *Dienste*).
 2. **Den Server verbinden**:
    - *Navidrome und andere Subsonic-Server*: Adresse, Benutzername und Passwort. Bei Ampache nimmst du das
      Subsonic-Passwort aus deinen Einstellungen, nicht das des Kontos.
    - *Jellyfin*: Adresse, Benutzername und Passwort, oder **Quick Connect**, ein Code, den du auf einem bereits
      angemeldeten Gerät bestätigst.
    - *Plex*: **Mit Plex anmelden** und den Server auswählen, oder Adresse und Token eintippen.
-3. *Syncs → Neuer Sync*: Spotify und die Playlist als Quelle, dein Server als Ziel und *Neue Playlist erstellen*.
-   Ein Sync fügt nur Songs hinzu. Sollen bei Spotify entfernte Songs auch aus der Playlist des Servers verschwinden,
-   schalte *Entfernungen spiegeln* ein (in Desktop und Docker: *Copy the latest version*). Würden viele auf einmal
-   verschwinden, wartet der Sync, bis du es in der Vorschau bestätigst. Anders bei Playlists, die Spotify für dich macht, wie
-   Discover Weekly: Dort geht auch *Die Quelle erneuert sich selbst* an, und alte Songs verschwinden ohne Nachfrage.
+3. *Syncs → Neuer Sync*: Spotify und die Playlist als Quelle, dein Server als Ziel und *Neue Playlist erstellen*. Ein Sync
+   fügt nur Songs hinzu. Sollen bei Spotify entfernte Songs auch aus der Playlist des Servers verschwinden, schalte
+   *Entfernungen spiegeln* ein (in Desktop und Docker: *Neueste Version kopieren*). Würden viele auf einmal verschwinden,
+   wartet der Sync, bis du es in der Vorschau bestätigst. Anders bei Playlists, die Spotify für dich macht, wie Discover
+   Weekly: Dort geht auch *Die Quelle erneuert sich selbst* an, und alte Songs verschwinden ohne Nachfrage.
 4. Sieh dir die **Vorschau** an und starte. Die Songs kommen in der Reihenfolge der Playlist dazu.
 5. Soll die Playlist auf dem Laufenden bleiben, gib dem Sync einen Zeitplan: jede Stunde, alle 6 Stunden, täglich
    oder wöchentlich.
 
 In der Android-App erledigt *Werkzeuge → Viele Playlists übertragen* das für viele Playlists auf einmal. In Desktop und
-Docker öffnest du Spotify unter *Playlists*, hakst sie an, wählst das Ziel und klickst auf *Copy*.
+Docker öffnest du Spotify unter *Playlists*, hakst sie an, wählst das Ziel und klickst auf *Kopieren*.
 
 ## Songs, die in deiner Bibliothek fehlen
 

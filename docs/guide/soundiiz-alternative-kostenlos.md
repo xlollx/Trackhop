@@ -46,10 +46,10 @@ Computer, sodass deine Zugänge zu den Musikdiensten niemals an Dritte weitergeg
 
 1. Installiere [Trackhop](erste-schritte) auf Android oder [Trackhop Desktop](desktop) auf einem Computer.
 2. Verbinde die beiden Dienste unter **Konten**.
-3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel und lege dann fest, wie oft der
-   Sync ausgeführt werden soll. Für eine ganze Bibliothek auf einmal: **Werkzeuge → Viele Playlists übertragen**.
-   Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
-   die Playlists an, wählst das Ziel und klickst auf **Copy**.
+3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel und lege dann fest, wie oft der Sync ausgeführt
+   werden soll. Für eine ganze Bibliothek auf einmal: **Werkzeuge → Viele Playlists übertragen**. Das gibt es in
+   der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst die Playlists an,
+   wählst das Ziel und klickst auf **Kopieren**.
 4. Prüfe in der **Trefferprüfung** die wenigen Titel, die der Zieldienst nicht hat: Trackhop
    schlägt Alternativen vor. Dort stehen auch die unsicheren Treffer, die Trackhop hinzugefügt hat: Sieh sie dir an.
 

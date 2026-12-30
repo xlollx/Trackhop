@@ -715,8 +715,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s: %2$s playlists read, %3$s unplayable entries.</string>
     <string name="web_everything_plays">Everything plays.</string>
     <string name="web_replace_with">Replace with %1$s — %2$s</string>
-    <string name="web_remove_it">Remove it</string>
-    <string name="web_leave_it">Leave it</string>
     <string name="web_apply_to">Apply to %1$s</string>
     <string name="web_songs_read">%1$s songs read…</string>
     <string name="web_check">Check %1$s</string>

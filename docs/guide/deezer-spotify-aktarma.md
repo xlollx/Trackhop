@@ -26,9 +26,9 @@ Trackhop, Deezer çalma listelerinizi ve favori parçalarınızı Spotify'a kopy
 1. **Deezer'ı bağlayın** (*Hesaplar → Bağlayıcı ekle → Deezer*) ve Deezer'ın sayfasında oturum açın. Trackhop'un kendi Deezer uygulaması olmadığından resmî Deezer oturum açma seçeneği yeni kullanıcılara sunulmaz (uygulamadaki *Deezer neden yok?* bölümü bunu açıklar); bu bağlayıcı GitHub, F-Droid, Desktop ve Docker sürümlerinde bulunur.
 2. **Spotify'ı bağlayın**.
 3. *Senkronizasyonlar → Yeni senkronizasyon*: kaynak *Deezer* ve bir liste, hedef *Spotify* ve *Yeni çalma listesi oluştur*. Beğendiğiniz şarkılar için iki tarafta da *Beğenilen şarkılar*'ı seçin. Kayıtlı albümler ve takip edilen sanatçılar bu girişle değil, yalnızca Deezer'ın resmî API'siyle aktarılır (aşağıya bakın).
-4. **Önizleme**'yi açın ve senkronizasyonu çalıştırın. Spotify'da olmayanlar için senkronizasyon kartındaki duruma dokunun, örneğin *Bulunamadı: 3*; İngilizce olan Desktop ve Docker'da kartta *Review* bağlantısı vardır.
+4. **Önizleme**'yi açın ve senkronizasyonu çalıştırın. Spotify'da olmayanlar için senkronizasyon kartındaki duruma dokunun, örneğin *Bulunamadı: 3*; Desktop ve Docker'da kartta *İncele* bağlantısı vardır.
 
-**Birçok liste birden**: Android uygulamasında *Araçlar → Birden çok çalma listesi aktar*. Desktop ve Docker'da *Playlists* bölümünde Deezer'ı açın, listeleri işaretleyin, *Copy the ticked playlists to* kısmında Spotify'ı seçin, devam etmesini istiyorsanız *Keep them in sync (daily)* kutusunu işaretleyin ve *Copy*'ye basın: kopyalama önizleme olmadan hemen başlar.
+**Birçok liste birden**: Android uygulamasında *Araçlar → Birden çok çalma listesi aktar*. Desktop ve Docker'da *Çalma listeleri* bölümünde Deezer'ı açın, listeleri işaretleyin, *İşaretli listeleri şuraya kopyala* kısmında Spotify'ı seçin, devam etmesini istiyorsanız *Senkronize tut (her gün)* kutusunu işaretleyin ve *Kopyala*'ya basın: kopyalama önizleme olmadan hemen başlar.
 
 ## Bilmenizde fayda var
 

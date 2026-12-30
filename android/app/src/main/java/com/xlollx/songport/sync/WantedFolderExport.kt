@@ -9,6 +9,10 @@ import com.xlollx.songport.data.DocumentWrite
 import com.xlollx.songport.data.Diagnostics
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * "Missing on my server", also saved to a folder the user picked with the system's picker (local,
@@ -49,6 +53,24 @@ object WantedFolderExport {
         } catch (e: Exception) {
             trouble(app, "failed: ${e.message}", app.getString(R.string.wanted_folder_failed, e.message ?: e.javaClass.simpleName))
             false
+        }
+    }
+
+    /**
+     * Follows the syncs to a personal server: when one is turned off, on again or deleted, the folder is written and
+     * the list sent to the Trackhop server (each when chosen) without waiting for a run, which may never come. What it
+     * was last done for is kept, so a change made while a send failed is taken up at the next start.
+     */
+    suspend fun follow(ctx: Context) {
+        val app = ctx.applicationContext
+        val kv = app.env.keyValues("wanted_folder_state")
+        Store.get(app).state.map { Wanted.counted(it) }.distinctUntilChanged().collectLatest { counted ->
+            if (kv["counted"] == counted) return@collectLatest
+            // Several at once (a multi sync turned off) are one change.
+            delay(1_500)
+            val written = run(app)
+            val sent = WantedToServer.afterSync(app.env, Store.get(app).data)
+            if (written && sent !is WantedToServer.Result.Failed) kv["counted"] = counted
         }
     }
 

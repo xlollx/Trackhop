@@ -46,10 +46,10 @@ próprio celular ou computador, então suas contas de música nunca ficam nas m�
 
 1. Instale o [Trackhop](primeiros-passos) no Android ou o [Trackhop Desktop](desktop) em um computador.
 2. Conecte os dois serviços em **Contas**.
-3. **Sincronizações → Nova sincronização**: escolha a playlist de origem e o destino e defina com que frequência a
-   sincronização deve acontecer. Para transferir uma biblioteca inteira de uma vez: **Ferramentas → Transferir várias playlists**.
-   Isso fica no app Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists, escolha o destino
-   e clique em **Copy**.
+3. **Sincronizações → Nova sincronização**: escolha a playlist de origem e o destino e defina com que frequência a sincronização
+   deve acontecer. Para transferir uma biblioteca inteira de uma vez: **Ferramentas → Transferir várias playlists**. Isso fica no
+   app Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists, escolha o destino e clique em
+   **Copiar**.
 4. Confira na **revisão** as poucas faixas que o serviço de destino não tem: o Trackhop sugere
    substituições. As correspondências incertas que ele adicionou também aparecem ali, para você conferir.
 

@@ -1035,13 +1035,14 @@
     <string name="unplayable_all_playlists">Wszystkie moje playlisty</string>
     <string name="unplayable_scan">Sprawdź</string>
     <string name="unplayable_scanning">Sprawdzam %1$s…</string>
-    <string name="unplayable_hint">Dla każdego Trackhop proponuje działającą wersję. Zaakceptuj ją, poszukaj innej, usuń wpis albo pomiń. Nic się nie zmieni, dopóki nie zastosujesz.</string>
+    <string name="unplayable_hint">Dla każdego Trackhop proponuje działającą wersję. Zaakceptuj ją, poszukaj innej, zostaw wpis albo go usuń. Nic się nie zmieni, dopóki nie zastosujesz.</string>
     <string name="unplayable_searching">Szukam działającej wersji…</string>
     <string name="unplayable_no_proposal">Brak przekonującej wersji: otwórz wpis, aby poszukać ręcznie, albo go usuń.</string>
     <string name="unplayable_proposal">Zamiennik: %1$s (%2$d%% zgodności)</string>
     <string name="unplayable_relinked">%1$s to wersja, którą serwis już odtwarza w jego miejsce</string>
-    <string name="unplayable_remove_only">Tylko usuń</string>
-    <string name="unplayable_skip">Pomiń</string>
+    <string name="unplayable_remove_only">Usuń</string>
+    <string name="unplayable_skip">Nie teraz</string>
+    <string name="unplayable_keep">Zostaw i nie pytaj więcej</string>
     <string name="unplayable_undecide">Cofnij wybór</string>
     <string name="unplayable_decided_replace">Zostanie zastąpiony przez %1$s</string>
     <string name="unplayable_decided_remove">Zostanie usunięty</string>
@@ -4050,7 +4051,7 @@
         <item quantity="other">%1$d bez decyzji</item>
     </plurals>
     <string name="unplayable_remove_all">Usuń wszystkie</string>
-    <string name="unplayable_skip_all">Pomiń wszystkie</string>
+    <string name="unplayable_skip_all">Nie teraz dla wszystkich</string>
     <plurals name="manage_delete_n_title">
         <item quantity="one">Usunąć %1$d playlistę z %2$s?</item>
         <item quantity="few">Usunąć %1$d playlisty z %2$s?</item>
@@ -6090,6 +6091,14 @@
     <string name="fileup_same_names">Zaktualizuj playlisty o tej samej nazwie, które już tu są: %1$s</string>
     <string name="fileup_look">Zobacz zmiany</string>
     <string name="fileup_expired">Tego pliku już tu nie ma (minęła godzina): wybierz go ponownie.</string>
+    <string name="unplayable_step_read">Ponowne odczytywanie playlisty: długa zajmuje minutę lub dwie…</string>
+    <string name="unplayable_step_move">Przenoszenie na właściwe miejsca…</string>
+    <string name="unplayable_step_held">Oczekiwanie: Trackhop już pracuje nad tą playlistą…</string>
+    <string name="unplayable_undoing">Cofanie ostatniej poprawki…</string>
+    <string name="unplayable_put_in">Tę wersję wstawił Trackhop, a %1$s też jej nie odtwarza. Wybierz inną, zostaw ją tak albo usuń.</string>
+    <string name="unplayable_still">Nowe wersje, których %1$s też nie odtwarza: %2$d. Są na liście.</string>
+    <string name="unplayable_fine">Zostawione, bez ponownego pytania: %1$d</string>
+    <string name="unplayable_fine_again">Zapytaj mnie ponownie</string>
     <string name="whats_new_26_match_title">Dopasowania, które mają więcej sensu</string>
     <string name="whats_new_26_match_body">Trackhop patrzy teraz razem na tytuł, wykonawcę, album, długość i numer utworu. Inna wersja utworu albo ten sam tytuł innego wykonawcy nie jest już wybierany bez pytania, a ty widzisz dlaczego. Twoje dopasowania zostają: o takie, które teraz budzi wątpliwości, zapyta raz. Po aktualizacji utwory, których wcześniej nie znaleziono, są szukane jeszcze raz.</string>
     <string name="whats_new_26_multi_title">Synchronizacja wielokrotna mówi, co zrobiła</string>

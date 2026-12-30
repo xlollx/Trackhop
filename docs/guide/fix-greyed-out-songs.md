@@ -63,17 +63,18 @@ helps.
 4. Choose one of your playlists or **All my playlists** and tap **Check**.
 5. For each grey entry Trackhop searches the same service and proposes a **Replacement** with a match
    percentage. A sure one is already selected; a doubtful one waits for you.
-6. Decide entry by entry: accept the proposal, open it to **search another version** or paste a link,
-   **Remove only**, or **Skip**.
+6. Decide entry by entry: accept the proposal, open it to **search another version** or paste a link, or choose
+   **Not now** (it stays, and the next check asks again), **Keep it, don't ask again** or **Remove it**.
 7. Tap **Apply** and confirm. Replacements are added first, then the dead entries are removed.
 
 Trackhop asks the service which entries no longer play: nothing is guessed from the titles. The copy that plays
 is looked for the way a sync matches songs: the recording's code (ISRC) where the service gives it, then title,
 artists and length. Live, karaoke and sped-up versions are pushed down when the original is not one.
 
-On Desktop and Docker the tool has the same name, with *Scan* instead of *Check*, and the choices are *Replace with*,
-*Remove it* and *Leave it*. A sure replacement is already selected; without one, *Leave it* is. *Apply to* first shows
-which songs are replaced and which removed, and nothing changes until you confirm.
+On Desktop and Docker the tool has the same name, with *Scan* instead of *Check*, and the choices are *Replace
+with*, *Remove it*, *Not now* and *Keep it, don't ask again*. A sure replacement is already selected; without one,
+*Not now* is. *Apply to* first shows which songs are replaced and which removed, and nothing changes until you
+confirm.
 
 ## What it can see on each service
 

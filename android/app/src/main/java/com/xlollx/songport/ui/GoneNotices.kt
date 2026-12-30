@@ -31,6 +31,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,8 +49,6 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.UnplayableFix
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
-import com.xlollx.songport.providers.Providers
-import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.PlaylistCheck
 import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.Scheduler
@@ -177,26 +176,23 @@ internal object PutBacks {
     }
 
     fun undo(app: Context, fix: UnplayableFix) {
-        val provider = Providers.byId(fix.provider) ?: return
-        scope.launch {
-            val text = try {
-                app.getString(R.string.unplayable_undone, LibraryTools.undoUnplayable(app.env, provider, fix).back)
-            } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) { x.userMessage(app) }
-            done.update { it + Done(text, null) }
-        }
+        UnplayableWork.undo(app, fix)
     }
+
+    fun say(done: Done) = this.done.update { it + done }
 }
 
-/** What came of the songs put back, one after the other, each with its way back. [onChanged]: the playlist is no longer as it was read. */
+/** What came of the songs put back or replaced, one after the other, each with its way back ([onUndo]). [onChanged]: the playlist is no longer as it was read. */
 @Composable
-internal fun PutBackResults(snackbar: SnackbarHostState, onChanged: () -> Unit = {}) {
+internal fun PutBackResults(snackbar: SnackbarHostState, onUndo: ((UnplayableFix) -> Unit)? = null, onChanged: () -> Unit = {}) {
     val ctx = LocalContext.current
+    val undo by rememberUpdatedState(onUndo ?: { PutBacks.undo(ctx.applicationContext, it) })
     val first = PutBacks.done.collectAsState().value.firstOrNull()
     LaunchedEffect(first) {
         if (first == null) return@LaunchedEffect
         if (!first.shown) { first.shown = true; onChanged() }
         val shown = snackbar.showSnackbar(first.text, actionLabel = first.fix?.let { ctx.getString(R.string.unplayable_undo) }, duration = SnackbarDuration.Long)
-        if (shown == SnackbarResult.ActionPerformed) first.fix?.let { PutBacks.undo(ctx.applicationContext, it) }
+        if (shown == SnackbarResult.ActionPerformed) first.fix?.let { undo(it) }
         PutBacks.done.update { it - first }
     }
 }

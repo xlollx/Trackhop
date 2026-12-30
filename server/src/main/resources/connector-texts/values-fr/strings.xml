@@ -786,8 +786,6 @@
     <string name="web_playlists_read_unplayable_entries">%1$s : %2$s playlists lues, %3$s entrées illisibles.</string>
     <string name="web_everything_plays">Tout est lisible.</string>
     <string name="web_replace_with">Remplacer par %1$s — %2$s</string>
-    <string name="web_remove_it">Le retirer</string>
-    <string name="web_leave_it">Le laisser</string>
     <string name="web_apply_to">Appliquer à %1$s</string>
     <string name="web_check">Vérifier %1$s</string>
     <string name="web_tags_are_written_by_a_tagger">Les tags sont écrits par un outil comme MusicBrainz Picard : %1$sguide rapide de Picard&lt;/a>. Relancez ensuite l\'analyse de la bibliothèque sur votre serveur.</string>

@@ -25,10 +25,9 @@ senza limiti di brani.
 
 1. **Collega Spotify**, poi **YouTube Music** (*Account → Aggiungi connettore*), ognuno sulla sua pagina
    di accesso.
-2. *Sync → Nuova sync*: sorgente *Spotify* e la playlist (o *Brani preferiti*), destinazione *YouTube
-   Music* e *crea una nuova playlist*. Tante insieme: *Strumenti → Trasferisci molte playlist*.
-   È nell'app Android; su Desktop e Docker apri il servizio in *Playlists*, spunta le playlist, scegli dove copiarle e premi
-   *Copy*.
+2. *Sync → Nuova sync*: sorgente *Spotify* e la playlist (o *Brani preferiti*), destinazione *YouTube Music* e *crea una
+   nuova playlist*. Tante insieme: *Strumenti → Trasferisci molte playlist*. È nell'app Android; su Desktop e Docker apri il
+   servizio in *Playlist*, spunta le playlist, scegli dove copiarle e premi *Copia*.
 3. **Controlla l'anteprima**, avvia e guarda la **revisione**.
 
 ## Buono a sapersi
