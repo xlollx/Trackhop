@@ -37,17 +37,12 @@ internal fun hopbackAddress(rawPath: String, below: Int, rawQuery: String?): Str
 }
 
 /** The Tools page's tiles for them; none when off: Saved matches (under Clean up), then Discover's. */
-internal fun v2MatchesTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
-    Tool("/tools/matches", tx("saved_matches_title"), tx("web_matches_trackhop_remembers_across"),
-        tx("web_everything_trackhop_remembers"), "bookmark"),
-)
-
 internal fun v2DiscoverTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
     Tool("/tools/hopback", "Hopback", tx("web_your_top_artists_and_songs_from"),
         tx("web_your_top_artists_and_songs_your"), "gift"),
-    Tool("/tools/poster", tx("tools_poster_title"), tx("web_a_printable_poster_in_its_covers"),
+    Tool("/tools/poster", tx("tools_poster_title"), tx("discover_poster_desc"),
         tx("web_a_poster_of_a_playlist_its"), "poster"),
-    Tool("/tools/alerts", tx("followed_artists"), tx("web_releases_and_gigs_of_artists_you"),
+    Tool("/tools/alerts", tx("alerts_followed_title"), tx("alerts_followed_desc"),
         tx("web_follow_artists_and_be_told_of"), "bell"),
 )
 

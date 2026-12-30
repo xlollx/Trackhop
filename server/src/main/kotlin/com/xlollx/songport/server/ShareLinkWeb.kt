@@ -33,14 +33,14 @@ internal object ShareLink {
 }
 
 /** The playlist page's "Share as a link" card. */
-internal fun Web.shareLinkCard(p: MusicProvider, playlist: Playlist, tracks: List<Track>): String {
+internal fun Web.shareLinkCard(p: MusicProvider, playlist: Playlist, tracks: List<Track>, open: Boolean = false): String {
     val parts = ShareLink.parts(playlist.name, tracks)
     if (parts.isEmpty() || parts.first().total == 0) return ""
     val rows = parts.joinToString("") { b ->
         val qr = ShareLink.qrSvg(b.url)
         """<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">${if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><p><a href="${h(b.url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${qr ?: ""}</div>"""
     }
-    return """<details class="card" id="send"><summary><b>${h(env.text("send_title"))}</b></summary><p class="muted">${h(env.text("send_desc"))} ${th("web_the_songs_travel_in_the_link")}${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>$rows</details>"""
+    return """<details class="card" id="send"${if (open) " open" else ""}><summary><b>${h(env.text("send_title"))}</b></summary><p class="muted">${h(env.text("send_desc"))} ${th("web_the_songs_travel_in_the_link")}${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>$rows</details>"""
 }
 
 /** GET /services/{service}/playlists/{playlist}/link */

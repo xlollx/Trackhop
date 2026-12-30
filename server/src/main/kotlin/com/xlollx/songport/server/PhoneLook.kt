@@ -72,10 +72,14 @@ internal object PhoneLook {
         Place("/tools", tx("tab_tools"), "tools"), Place("/settings", tx("tab_settings"), "settings"),
     )
 
-    /** The tools the app keeps in Discover, in its order there; on a wide window they are among the Tools. */
-    val DISCOVER = listOf(
-        "/tools/hopback", "/tools/releases", "/tools/compat", "/tools/roast", "/tools/vanished", "/tools/overlap", "/tools/poster",
-        "/tools/concerts", "/tools/venues", "/tools/diary", "/tools/setlists", "/tools/records", "/tools/alerts", "/tools/myrecords", "/tools/lifetime", "/tools/plex",
+    /**
+     * The tools the app keeps in Discover, in its order there (sync/DiscoverOrder), each with the id of its card in the saved
+     * order; on a wide window they are among the Tools. Venues and the diary, which the app has inside Concerts, follow it.
+     */
+    val DISCOVER = linkedMapOf(
+        "/tools/hopback" to "wrapped", "/tools/releases" to "releases", "/playlists?for=link" to "link", "/tools/concerts" to "concerts", "/tools/venues" to "venues", "/tools/diary" to "diary",
+        "/tools/records" to "records", "/tools/setlists" to "setlists", "/tools/overlap" to "subs", "/tools/compat" to "compat", "/tools/roast" to "roast", "/tools/vanished" to "vanished",
+        "/tools/poster" to "poster", "/tools/alerts" to "followed", "/tools/myrecords" to "myrecords", "/tools/lifetime" to "lifetime", "/tools/plex" to "sonic",
     )
 
     /** The place [path] (no leading slash) belongs to, or null (a page that does not exist). */
@@ -190,18 +194,29 @@ internal object PhoneLook {
 
     /** The colours of the app's Discover tiles (ui/DiscoverScreen.kt). */
     private val TINTS = mapOf(
-        "/tools/releases" to "#8E24AA", "/tools/compat" to "#C2185B", "/tools/roast" to "#D84315", "/tools/vanished" to "#607D8B", "/tools/overlap" to "#2E7D32", "/tools/poster" to "#F9A825",
+        "/tools/releases" to "#8E24AA", "/playlists?for=link" to "#1976D2", "/tools/compat" to "#C2185B", "/tools/roast" to "#D84315", "/tools/vanished" to "#607D8B", "/tools/overlap" to "#2E7D32", "/tools/poster" to "#F9A825",
         "/tools/concerts" to "#AD1457", "/tools/venues" to "#AD1457", "/tools/diary" to "#AD1457", "/tools/setlists" to "#3949AB", "/tools/records" to "#4E342E", "/tools/alerts" to "#00695C",
         "/tools/myrecords" to "#37474F", "/tools/lifetime" to "#1565C0", "/tools/plex" to "#E5A00D",
     )
 
-    /** The Discover page: Hopback's card, then the tiles two by two, as the app's tab. */
-    fun discover(tools: List<Tool>, text: (String) -> String): String {
+    /**
+     * The Discover page: Hopback's card, then the tiles two by two, as the app's tab. The app moves a tile by holding it;
+     * here [moving] gives each one two buttons, and [own] says the order is the person's own, with the way back to the usual one.
+     */
+    fun discover(tools: List<Tool>, text: (String) -> String, moving: Boolean = false, own: Boolean = false): String {
         val hopback = tools.firstOrNull { it.href == "/tools/hopback" }
-        return (if (hopback == null) "" else """<div class="hop"><h2 class="t">${HopbackMark.svg()}</h2><p><b>${h(text("hopback_subtitle"))}</b></p><p>${h(text("discover_wrapped_desc"))}</p><a class="button" href="${hopback.href}">${h(text("discover_wrapped_button"))}</a></div>""") +
-            tools.filter { it !== hopback }.joinToString("", """<ul class="disc">""", "</ul>") { t ->
-                """<li><a class="card" href="${h(t.href)}"><span class="di" style="--t:${TINTS[t.href] ?: "#6B4BD8"}">${ToolIcons.svg(t.icon)}</span><b>${h(t.name)}</b><small>${h(t.line)}</small></a></li>"""
-            }
+        val rest = tools.filter { it !== hopback }
+        fun step(id: String, by: Int, off: Boolean) =
+            """<button class="secondary" name="by" value="$by" aria-label="${h(text(if (by < 0) "discover_move_earlier" else "discover_move_later"))}"${if (off) " disabled" else ""}>${if (by < 0) "↑" else "↓"}</button>"""
+        val tiles = rest.withIndex().joinToString("", """<ul class="disc">""", "</ul>") { (i, t) ->
+            val id = DISCOVER[t.href].orEmpty()
+            val face = """<span class="di" style="--t:${TINTS[t.href] ?: "#6B4BD8"}">${ToolIcons.svg(t.icon)}</span><b>${h(t.name)}</b>"""
+            if (moving) """<li id="d-$id"><div class="card">$face<form method="post" action="/discover" class="actions"><input type="hidden" name="move" value="$id">${step(id, -1, i == 0)} ${step(id, 1, i == rest.size - 1)}</form></div></li>"""
+            else """<li><a class="card" href="${h(t.href)}">$face<small>${h(t.line)}</small></a></li>"""
+        }
+        val reset = if (own) " " + Html.postButton("/discover", text("discover_order_reset"), "secondary", mapOf("reset" to "1")) else ""
+        val end = """<div class="actions disc-o"><a class="button secondary" href="/discover${if (moving) "" else "?order=1"}">${h(text(if (moving) "tour_done" else "rules_order"))}</a>$reset</div>"""
+        return (if (hopback == null || moving) "" else """<div class="hop"><h2 class="t">${HopbackMark.svg()}</h2><p><b>${h(text("hopback_subtitle"))}</b></p><p>${h(text("discover_wrapped_desc"))}</p><a class="button" href="${hopback.href}">${h(text("discover_wrapped_button"))}</a></div>""") + tiles + end
     }
 
     /**
@@ -219,7 +234,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 
     /** The colours the app has and the pages did not: the bell's disc, the cup's, a switch, the names of a page's parts. */
     private fun tokens(): String {
-        val secs = arrayOf("sec" to "#0A6ABF|#63B3FF", "sec2" to "#0E7668|#3DD6C3", "sec3" to "#7A3FA8|#C9A0F5", "sec4" to "#B04A0C|#FF9A5C", "good" to "#DDF5E3|#1F4D2E", "good-ink" to "#0F5132|#B9EDC6")
+        val secs = arrayOf("sec" to "#0A6ABF|#63B3FF", "sec2" to "#0E7668|#3DD6C3", "sec3" to "#7A3FA8|#C9A0F5", "sec4" to "#B04A0C|#FF9A5C", "sec5" to "#B02A80|#F57CC6", "sec6" to "#1E7A48|#5BD18F", "good" to "#DDF5E3|#1F4D2E", "good-ink" to "#0F5132|#B9EDC6")
         val cup = arrayOf("cup" to "#FFE2A8|#4A3410", "cup-ink" to "#4A2C00|#FFDF9E")
         fun t(style: String, vararg t: Pair<String, String>) = LookCss.themed(style, "", linkedMapOf(*secs, *cup, *t))
         return t("vinyl", "disc" to "#EDE6D6|#3D2F12", "disc-ink" to "#2A1D05|#F6E2B8", "sw" to "#141416|#E9C27A", "sw-dot" to "#FFFFFF|#0A0A0B", "idle" to "#55524C|#A6A39D", "err-ink" to "#FFFFFF|#690005", "ring" to "#7E7A73|#807D78") +
@@ -318,6 +333,17 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .card>.row>div[style="flex:1"]{flex:1 1 60%!important}
 §§ input:not([type]),§§ input[type=text],§§ input[type=password],§§ input[type=url],§§ input[type=search],§§ input[type=number],§§ input[type=email],§§ input[type=date],§§ input[type=month],§§ input[type=time],§§ input[type=datetime-local],§§ select{min-height:48px;max-width:100%;padding:10px 14px;border:1px solid var(--ring);border-radius:min(var(--field-r),8px);background-color:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 §§ .tools-find input[type=search]{padding-inline-start:42px}
+§§ .tgroup{margin:0 0 24px}§§ .tgroup>h2,§§ .tsvc>h2{display:flex;align-items:center;margin:0 16px 4px;font-size:16px;color:var(--link)}§§ .tsvc>h2{margin-top:20px;color:var(--ink)}§§ .tg-about{margin:0 16px 8px;font-size:13px}
+§§ .tgroup>h2.set-1{color:var(--sec3)}§§ .tgroup>h2.set-2{color:var(--sec)}§§ .tgroup>h2.set-3{color:var(--sec4)}§§ .tgroup>h2.set-4{color:var(--sec2)}§§ .tgroup>h2.set-5{color:var(--sec5)}§§ .tgroup>h2.set-6{color:var(--sec6)}
+§§ .tgroup>.set-5::before,§§ .tgroup>.set-6::before{content:"";width:4px;height:18px;margin-inline-end:8px;border-radius:2px;background:currentColor}
+§§ #tool-list .tg-btn{min-height:0;padding:0;border-radius:0;color:inherit;pointer-events:none}§§ #tool-list .tg-btn::before,§§ .tg-btn .count{display:none}§§ .tg-list[hidden]{display:block}
+§§ body:not(.finding) .tg-disc{display:none}§§ body.finding .tsvc{display:none}
+§§ .tsvc>.card{padding:14px 12px 10px;margin-bottom:24px}§§ .tsvc>.card>b,§§ .tsvc>.card>p{margin-left:4px;margin-right:4px}
+§§ .tools{display:block;margin:0;padding:8px 0;background:var(--card-tex);border-radius:var(--card-r);box-shadow:var(--card-sh)}
+§§ .tools .card.tool{grid-template-columns:40px minmax(0,1fr) auto 24px;column-gap:16px;min-height:56px;margin:0;padding:12px 12px 12px 16px;background:none!important;border:0;border-radius:0;box-shadow:none;transform:none}
+§§ .tools .card.tool .ti{width:40px;height:40px;padding:10px;border-radius:50%;background:var(--sel-flat);color:var(--sel-ink)}
+§§ .tools .card.tool .tn{grid-column:2;font-weight:500;font-size:16px}§§ .tools .card.tool .td{grid-column:2;display:block;white-space:normal;font-size:14px}
+§§ .tools .card.tool::after{content:"";grid-column:4;grid-row:1/3;align-self:center;width:24px;height:24px;background:var(--ink-3);-webkit-mask:$CHEVRON center/24px no-repeat;mask:$CHEVRON center/24px no-repeat}
 §§ input[type=number]{width:7em}§§ input[type=time]{min-width:8em;white-space:nowrap}
 §§ textarea,§§ input[type=file]{border:1px solid var(--ring);border-radius:min(var(--field-r),8px);padding:12px 14px}
 §§ select{-webkit-appearance:none;appearance:none;padding-inline-end:40px;text-overflow:ellipsis;background-image:$DOWN;background-repeat:no-repeat;background-position:right 10px center;background-size:24px}
@@ -410,7 +436,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 .disc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .disc li{margin:0;display:flex;min-width:0}.disc .card{flex:1;margin:0;padding:14px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:4px}
 .disc .di{position:relative;width:40px;height:40px;margin-bottom:6px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}.disc .di::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:var(--t);opacity:.2}
-.disc .ti{position:relative;width:22px;height:22px;color:var(--ink-2)}.disc b{font-size:15px;line-height:1.3}.disc small{font-size:13px;line-height:1.4;color:var(--ink-3)}
+.disc .ti{position:relative;width:22px;height:22px;color:var(--ink-2)}.disc b{font-size:15px;line-height:1.3}.disc .card>form{margin-top:auto;padding-top:8px;flex-wrap:nowrap}.disc-o{justify-content:center;margin-top:16px}.disc small{font-size:13px;line-height:1.4;color:var(--ink-3)}
 """
 
     val CSS: String by lazy {

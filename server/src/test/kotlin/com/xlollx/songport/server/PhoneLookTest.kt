@@ -86,7 +86,37 @@ class PhoneLookTest {
         assertNull("Html.backTo says it already", PhoneLook.backTo("tools/backup"))
         // Every tool of Discover is one of the Tools page's: nothing is only there, nothing leads nowhere.
         val tools = f.get("/tools").body()
-        for (href in Regex("class=\"card tool\" href=\"([^\"]+)\"").findAll(f.get("/discover").body()).map { it.groupValues[1] }) assertTrue(href, "href=\"$href\"" in tools)
+        val tiles = Regex("<li><a class=\"card\" href=\"([^\"]+)\"").findAll(f.get("/discover").body()).map { it.groupValues[1] }.toList()
+        assertTrue("$tiles", tiles.size > 10)
+        for (href in tiles) assertTrue(href, "href=\"$href\"" in tools)
+    }
+
+    /** The service chosen on top goes with the tools that work on one, and stays chosen; what it cannot do is greyed, says so, and still opens to choose another. */
+    @Test fun theToolsWorkOnTheServiceChosen() {
+        fun offered(page: String) = Regex("<li><a href=\"/tools\\?service=([a-z0-9]+)\"( class=\"on\" aria-current=\"true\")?>").findAll(page).map { it.groupValues[1] to it.groupValues[2].isNotEmpty() }.toList()
+        val page = f.get("/tools").body()
+        assertEquals(listOf("spotify" to true, "deezer" to false, "tidal" to false, "jellyfin" to false, "csv" to false), offered(page))
+        assertTrue("href=\"/tools/scan?service=spotify\"" in page && "href=\"/playlists/spotify?for=copy\"" in page)
+        assertTrue(Regex("<a class=\"card tool off\" href=\"/tools/mbtags\"[^>]*>.*?<span class=\"td\">Not available on Spotify").containsMatchIn(page))
+        assertTrue("href=\"/tools/scan?service=tidal\"" in f.get("/tools?service=tidal").body())
+        assertEquals("tidal", offered(f.get("/tools").body()).single { it.second }.first)
+        assertEquals("an unknown one changes nothing", "tidal", offered(f.get("/tools?service=nowhere").body()).single { it.second }.first)
+    }
+
+    /** The app's order (sync/DiscoverOrder), a card moved one place a touch, and the usual order back. */
+    @Test fun theCardsOfDiscoverMoveAndComeBack() {
+        fun order() = Regex("<li><a class=\"card\" href=\"(?:/tools)?/([^\"]+)\"").findAll(f.get("/discover").body()).map { it.groupValues[1] }.toList()
+        val usual = order()
+        assertEquals(listOf("releases", "playlists?for=link", "concerts", "venues", "diary", "records", "setlists", "overlap", "compat", "roast", "vanished", "poster", "alerts", "myrecords", "lifetime"), usual)
+        assertFalse("Reset order" in f.get("/discover").body())
+        assertTrue("aria-label=\"Move earlier\"" in f.get("/discover?order=1").body())
+        f.post("/discover", "move=roast&by=-1")
+        assertEquals(listOf("overlap", "roast", "compat"), order().subList(7, 10))
+        assertTrue("Reset order" in f.get("/discover").body())
+        f.post("/discover", "move=releases&by=-1"); f.post("/discover", "move=nonsense&by=1")
+        assertEquals("releases", order().first())
+        f.post("/discover", "reset=1")
+        assertEquals(usual, order())
     }
 
     @Test fun onlyWhatIsOnOrOffIsASwitch() {
