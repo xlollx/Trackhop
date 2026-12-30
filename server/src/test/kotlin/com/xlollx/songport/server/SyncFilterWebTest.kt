@@ -77,7 +77,7 @@ class SyncFilterWebTest {
             assertEquals("2 failed · 1 to fix", line(f.get("/").body()).third)
             assertEquals(null, chip(f.get("/").body(), "Paused"))
             Auth.appRedirect = "songport://callback"
-            f.cookie = f.get(LocalOwner.openUrl(f.base).removePrefix(f.base)).headers().firstValue("Set-Cookie").get().substringBefore(';')
+            f.cookie = LocalOwner.redeem(LocalOwner.openUrl("").substringAfter("c="))!!.substringBefore(';')
             val home = f.get("/").body()
             assertEquals("1 failed · 1 to fix · 1 paused", line(home).third)
             assertEquals(listOf("road", "old", "week"), cards(f.get(line(home).second).body()))
