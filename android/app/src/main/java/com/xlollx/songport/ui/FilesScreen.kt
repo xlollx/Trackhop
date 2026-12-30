@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -97,11 +99,14 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
     if (starsOpen) LibraryStarsDialog(onDismiss = { starsOpen = false }, onStarted = { starsOpen = false; onSyncStarted() })
     // An update from a file, or an import, done while this page is open: the list reads itself again.
     val imports by LibraryImport.imported.collectAsState()
+    // The watched folder's card: open at once where there is no playlist yet, whose page has nothing else to show.
+    var watchOpen by rememberSaveable { mutableStateOf<Boolean?>(null) }
     // The playlists whose last update from a file can be taken back (#267).
     var undoable by remember { mutableStateOf<Set<String>>(emptySet()) }
     LaunchedEffect(version, imports) {
         lists = withContext(Dispatchers.IO) { LocalFilesProvider.entries(ctx) }
         undoable = withContext(Dispatchers.IO) { lists.filter { LocalFilesProvider.updatedAt(ctx.env, it.id) != null }.map { it.id }.toSet() }
+        if (watchOpen == null) watchOpen = lists.isEmpty()
         selected = selected.filter { id -> lists.any { it.id == id } }.toSet()
     }
     ScreenBackHandler { if (selected.isNotEmpty()) selected = emptySet() else onClose() }
@@ -241,8 +246,9 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
         },
     ) { padding ->
         if (lists.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(padding).padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.csv_empty), textAlign = TextAlign.Center)
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)) {
+                WatchedFolderCard(watchOpen == true, { watchOpen = it }, snackbar) { version++ }
+                Text(stringResource(R.string.csv_empty), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 16.dp))
             }
             return@ThemedScaffold
         }
@@ -255,6 +261,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
                     modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 )
             }
+            if (selected.isEmpty()) item(key = "watched") { WatchedFolderCard(watchOpen == true, { watchOpen = it }, snackbar) { version++ } }
             groups.forEach { (group, playlists) ->
                 item(key = "g-$group") {
                     Spacer(Modifier.height(6.dp))
