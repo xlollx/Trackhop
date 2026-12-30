@@ -6168,4 +6168,10 @@
     <string name="parts_offer_gone">Tej propozycji już nie ma.</string>
     <string name="review_parts_head">Ścieżki tego utworu, po kolei</string>
     <string name="review_parts_next">Zaznacz też następną: od dwóch liczą się jako jeden utwór.</string>
+    <string name="note_parts_by_itself">Połączone samoczynnie w %1$s: %2$s (%3$d). Lista w Zapisanych dopasowaniach, z opcją Cofnij.</string>
+    <string name="parts_own_title">Połączone samoczynnie</string>
+    <string name="parts_own_body">Tytuł, wykonawca, album, miejsce na albumie i długość się zgadzały. Cofnięte nie zostaną połączone ponownie.</string>
+    <string name="parts_own_undone">Cofnięto. Usunięte ścieżki: %1$d</string>
+    <string name="settings_ask_parts">Utwór, który jest kilkoma ścieżkami: zawsze pytaj</string>
+    <string name="settings_ask_parts_summary">Wyłączone: na Twoim serwerze Trackhop łączy je sam, gdy zgadzają się tytuł, wykonawca, album, miejsce i długość. Zapisane dopasowania pokazują każdy z nich, z opcją Cofnij. W serwisach streamingowych zawsze pyta.</string>
 </resources>

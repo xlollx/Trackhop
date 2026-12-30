@@ -5631,4 +5631,10 @@
     <string name="parts_offer_gone">该建议已不存在。</string>
     <string name="review_parts_head">这首歌的各条音轨（按顺序）</string>
     <string name="review_parts_next">请再勾选下一条：两条起即可当作一首歌。</string>
+    <string name="note_parts_by_itself">已在 %1$s 上自动合为一首：%2$s（%3$d）。可在“已保存的匹配”中查看并撤销。</string>
+    <string name="parts_own_title">自动合为一首</string>
+    <string name="parts_own_body">标题、艺人、专辑、专辑中的位置和时长全部一致。撤销后不会再自动合并。</string>
+    <string name="parts_own_undone">已撤销。移除的音轨：%1$d</string>
+    <string name="settings_ask_parts">一首歌是多条音轨时：总是询问我</string>
+    <string name="settings_ask_parts_summary">关闭时：在你自己的服务器上，标题、艺人、专辑、位置和时长全部一致时，Trackhop 会自动合为一首。“已保存的匹配”会逐一列出，并可撤销。在流媒体服务上总会询问。</string>
 </resources>

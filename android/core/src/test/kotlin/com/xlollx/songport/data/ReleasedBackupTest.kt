@@ -127,7 +127,7 @@ class ReleasedBackupTest {
         // A song that is several tracks on the other service (2.6.0), written only where there is one: 2.4.6 reads its first track as the match, and a pair's state as before.
         "sync.ReviewDecision.tracks", "data.PairState.more", "data.PairState.partsTold", "model.MatchReview.parts",
         // The proposals of that kind, and in the file those answered "Not this" (2.6.0): 2.4.6 makes none.
-        "data.StoreData.partsOffers", "data.ConfigBackup.Snapshot.partsOffers",
+        "data.Settings.askParts", "data.StoreData.partsOffers", "data.ConfigBackup.Snapshot.partsOffers",
         // The do-it-yourself services' recipes (2.6.0, off): written only where there are some. 2.4.6 leaves them out, and their syncs find no such service, as those of a web plugin do.
         "data.ConfigBackup.Snapshot.diy",
     )

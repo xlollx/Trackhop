@@ -35,6 +35,11 @@ data class Settings(
      * never over what is written there (see sync/Signature). On unless turned off.
      */
     val descriptionSignature: Boolean = true,
+    /**
+     * "Always ask me" about one song that is several tracks on a personal server ([com.xlollx.songport.sync.PartsOffers.byItself]).
+     * Off: the tracks are put together by themselves where title, artist, album, places and lengths all agree.
+     */
+    val askParts: Boolean = false,
     /** Pictures in Discover (Ticketmaster's concert images, Discogs' record covers); [discoverImagesWifiOnly]: only off mobile data. */
     val discoverImages: Boolean = true,
     val discoverImagesWifiOnly: Boolean = false,
@@ -997,6 +1002,37 @@ open class FileStore(val dir: File) {
     fun settleOffer(key: String, refused: Boolean) = update { d ->
         val o = d.partsOffers[key] ?: return@update d
         d.copy(partsOffers = if (refused) d.partsOffers + (key to o.copy(refused = true)) else d.partsOffers - key)
+    }
+
+    /** The runs' own doing, before anything is written: [found] as done by themselves at [now]. */
+    fun appliedOffers(found: Map<String, com.xlollx.songport.sync.PartsOffer>, now: Long) {
+        if (found.isNotEmpty()) update { d -> d.copy(partsOffers = com.xlollx.songport.sync.PartsOffers.with(d.partsOffers, found.mapValues { (k, o) -> o.copy(applied = now, added = d.partsOffers[k]?.added.orEmpty()) })) }
+    }
+
+    /** [ids] by key, put on the playlist [targetId] for songs done by themselves ([com.xlollx.songport.sync.PartsOffer.added]). */
+    fun addedForOffers(targetId: String, ids: Map<String, List<String>>) {
+        val mine = ids.filterKeys { (data.partsOffers[it]?.applied ?: 0) > 0 }
+        if (mine.isNotEmpty()) update { d ->
+            d.copy(partsOffers = d.partsOffers + mine.mapNotNull { (k, l) -> d.partsOffers[k]?.let { o -> k to o.copy(added = o.added + (targetId to (o.added[targetId].orEmpty() + l).distinct())) } })
+        }
+    }
+
+    /**
+     * The song under [key], done by itself, is one of its own again, and is not proposed any more. The pairs forget the link too:
+     * taking its tracks out of the target afterwards then is nobody's removal, and never takes the song off its own side.
+     */
+    fun undoneOffer(key: String) = update { d ->
+        val o = d.partsOffers[key] ?: return@update d
+        val ids = o.parts.mapTo(HashSet()) { it.id }
+        val sides = setOf(key.substringBefore(':'), family(key.substringAfterLast('>')))
+        d.copy(
+            partsOffers = d.partsOffers + (key to o.copy(refused = true, applied = 0, added = emptyMap())),
+            matchCache = d.matchCache - key, autoMatches = d.autoMatches - key, matchUsed = d.matchUsed - key, reviewDecisions = d.reviewDecisions - key,
+            pairStates = d.pairStates.mapValues { (_, st) ->
+                if (setOf(family(st.a.substringBefore('|')), family(st.b.substringBefore('|'))) != sides) st
+                else st.only { a, b -> !(a == o.one.id && b in ids || b == o.one.id && a in ids) }.let { n -> if (n.partsTold.none { it in ids }) n else n.copy(partsTold = n.partsTold - ids) }
+            },
+        )
     }
 
     fun renewParts(tracks: Map<String, List<com.xlollx.songport.sync.SongPart>>) {

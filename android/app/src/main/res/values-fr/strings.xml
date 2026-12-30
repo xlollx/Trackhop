@@ -5809,4 +5809,10 @@
     <string name="parts_offer_gone">Cette proposition n\'existe plus.</string>
     <string name="review_parts_head">Les pistes de ce titre, dans l\'ordre</string>
     <string name="review_parts_next">Coche aussi la suivante : à partir de deux, elles comptent comme un seul titre.</string>
+    <string name="note_parts_by_itself">Réunis automatiquement sur %1$s : %2$s (%3$d). Correspondances enregistrées les liste, avec Annuler.</string>
+    <string name="parts_own_title">Réunis automatiquement</string>
+    <string name="parts_own_body">Titre, artiste, album, place dans l\'album et durée concordaient tous. Si tu en annules un, il n\'est pas refait.</string>
+    <string name="parts_own_undone">Annulé. Pistes retirées : %1$d</string>
+    <string name="settings_ask_parts">Un titre qui est plusieurs pistes : toujours me demander</string>
+    <string name="settings_ask_parts_summary">Désactivé : sur ton propre serveur, Trackhop les réunit tout seul quand titre, artiste, album, place et durée concordent tous. Correspondances enregistrées les liste un par un, avec Annuler. Sur les services de streaming, il demande toujours.</string>
 </resources>

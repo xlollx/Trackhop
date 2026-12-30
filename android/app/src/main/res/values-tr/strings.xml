@@ -5798,4 +5798,10 @@
     <string name="parts_offer_gone">Bu öneri artık yok.</string>
     <string name="review_parts_head">Bu şarkının parçaları, sırasıyla</string>
     <string name="review_parts_next">Sonrakini de işaretleyin: iki parçadan itibaren tek şarkı sayılırlar.</string>
+    <string name="note_parts_by_itself">%1$s üzerinde kendiliğinden birleştirildi: %2$s (%3$d). Kayıtlı eşleşmeler bunları “Geri al” ile listeler.</string>
+    <string name="parts_own_title">Kendiliğinden birleştirildi</string>
+    <string name="parts_own_body">Başlık, sanatçı, albüm, albümdeki yer ve süre tamamen uyuştu. Geri aldığınız bir daha yapılmaz.</string>
+    <string name="parts_own_undone">Geri alındı. Çıkarılan parça: %1$d</string>
+    <string name="settings_ask_parts">Birden çok parça olan şarkı: her zaman sor</string>
+    <string name="settings_ask_parts_summary">Kapalı: kendi sunucunuzda başlık, sanatçı, albüm, yer ve süre tamamen uyuşunca Trackhop bunları kendisi birleştirir. Kayıtlı eşleşmeler her birini “Geri al” ile listeler. Yayın servislerinde her zaman sorar.</string>
 </resources>

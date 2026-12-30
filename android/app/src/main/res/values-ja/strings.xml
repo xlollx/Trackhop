@@ -5631,4 +5631,10 @@
     <string name="parts_offer_gone">その提案はもうありません。</string>
     <string name="review_parts_head">この曲のトラック（順番どおり）</string>
     <string name="review_parts_next">次のトラックもチェックしてください。2 つ以上で 1 曲として使えます。</string>
+    <string name="note_parts_by_itself">%1$s で自動的に 1 曲にまとめました: %2$s（%3$d）。「保存された一致」に一覧があり、元に戻せます。</string>
+    <string name="parts_own_title">自動的に 1 曲にまとめたもの</string>
+    <string name="parts_own_body">タイトル、アーティスト、アルバム、アルバム内の位置、長さがすべて一致しました。元に戻すと、再びまとめることはありません。</string>
+    <string name="parts_own_undone">元に戻しました。外したトラック: %1$d</string>
+    <string name="settings_ask_parts">複数のトラックになる曲: 常に確認する</string>
+    <string name="settings_ask_parts_summary">オフ: 自分のサーバーでは、タイトル、アーティスト、アルバム、位置、長さがすべて一致すると Trackhop が自動でまとめます。「保存された一致」に 1 件ずつ表示され、元に戻せます。ストリーミングサービスでは常に確認します。</string>
 </resources>

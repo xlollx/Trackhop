@@ -66,6 +66,16 @@ internal class PartsPlan(
         c.copy(track = tracks.first().id, tracks = tracks)
     }
 
+    /** The run itself found that [s] is [tracks]: from here on as if chosen before, and kept as such with the run's matches. */
+    fun byItself(s: Track, tracks: List<SongPart>, now: Long) {
+        split[s.id] = tracks
+        tracks.forEach { songOf.putIfAbsent(it.id, s.id) }
+        carried[key(s.id)] = ReviewDecision(DecisionKind.MATCH, tracks.first().id, now, Named.of(s), Named.of(tracks.first().track()), tracks)
+    }
+
+    /** Every track of the target that a song of several here is, or that several songs here are. */
+    fun taken(): Set<String> = split.values.flatMapTo(HashSet()) { l -> l.map { it.id } } + wholes.map { it.id }
+
     /** The first of [sid]'s tracks that is [listed] on the target; null for none, or for a song that is one track. */
     fun first(sid: String, listed: (String) -> Boolean): String? = split[sid]?.firstOrNull { it.id.isNotBlank() && listed(it.id) }?.id
 

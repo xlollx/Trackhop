@@ -9,12 +9,18 @@ import kotlinx.serialization.Serializable
 
 /**
  * What the search itself recognised as one song that is several tracks on the other service ([SplitSong]): offered in the
- * review as one choice, never done by itself. Kept under the key of the [one] song, wherever that one is
+ * review as one choice, or done by itself where every proof holds ([PartsOffers.byItself]). Kept under the key of the [one] song, wherever that one is
  * ([FileStore.cacheKey]), as the choice will be. [numbers]: the places of [parts] on their album, where the service says them.
- * [refused]: the person said "Not this", and is not asked again.
+ * [refused]: the person said "Not this", or undid it, and is not asked again. [applied]: when a run did it by itself, 0 for
+ * one that asks; [added]: by playlist of the target, the tracks that runs put there for it, which an undo takes out.
  */
 @Serializable
-data class PartsOffer(val one: SongPart, val parts: List<SongPart>, val numbers: List<Int> = emptyList(), val at: Long = 0, val refused: Boolean = false)
+data class PartsOffer(val one: SongPart, val parts: List<SongPart>, val numbers: List<Int> = emptyList(), val at: Long = 0, val refused: Boolean = false,
+    val applied: Long = 0, val added: Map<String, List<String>> = emptyMap(),
+) {
+    /** Still waiting for the person's word. */
+    val asks: Boolean get() = !refused && applied == 0L
+}
 
 object PartsOffers {
     /** The most kept: a refused one goes last. */
@@ -36,12 +42,12 @@ object PartsOffers {
         val out = ArrayList<Shown>()
         for (s in open.values) {
             val key = FileStore.cacheKey(job.source.provider, s.id, dst)
-            val o = d.partsOffers[key]?.takeIf { !it.refused && it.parts.size > 1 } ?: continue
+            val o = d.partsOffers[key]?.takeIf { it.asks && it.parts.size > 1 } ?: continue
             out += Shown(key, s, o.parts.map { it.track() }, o.numbers, merge = false)
         }
         val start = FileStore.family(job.target.provider) + ":"
         val end = ">" + FileStore.family(FileStore.matchTarget(job.source.provider, job.source.playlistId))
-        for ((key, o) in d.partsOffers) if (!o.refused && o.parts.size > 1 && key.startsWith(start) && key.endsWith(end) && o.parts.all { it.id in open })
+        for ((key, o) in d.partsOffers) if (o.asks && o.parts.size > 1 && key.startsWith(start) && key.endsWith(end) && o.parts.all { it.id in open })
             out += Shown(key, o.one.track(), o.parts.map { open.getValue(it.id) }, emptyList(), merge = true)
         val order = open.keys.withIndex().associate { (i, id) -> id to i }
         return out.sortedBy { o -> o.sources.minOf { order.getValue(it.id) } }
@@ -51,10 +57,25 @@ object PartsOffers {
     fun all(d: StoreData): List<Pair<SyncJob, Shown>> =
         if (d.partsOffers.isEmpty()) emptyList() else ToFix.lastReports(d).flatMap { (j, r) -> of(d, j, r).map { j to it } }.distinctBy { it.second.key }
 
+    /**
+     * Whether a run may do it without asking: a split only, on the person's own server [dstId], where the tracks' places on the
+     * album say it too. Never on a streaming service, never several songs that are one track, never with "Always ask me".
+     */
+    fun byItself(settings: com.xlollx.songport.data.Settings, dstId: String, split: SplitSong.Split): Boolean =
+        !settings.askParts && split.numbered && split.tracks.size > 1 && Wanted.isServer(dstId)
+
+    /** Those done by themselves that still hold, the newest first, by key: a song matched otherwise since is no longer one of them. */
+    fun applied(d: StoreData): List<Pair<String, PartsOffer>> = d.partsOffers.entries
+        .filter { (k, o) -> o.applied > 0 && !o.refused && SongParts.of(d, k).map { it.id } == o.parts.map { it.id } }
+        .sortedByDescending { it.value.applied }.map { it.key to it.value }
+
+    /** What a backup keeps: what was refused, and what was done by itself, to undo it later too. The others are found again. */
+    fun kept(offers: Map<String, PartsOffer>): Map<String, PartsOffer> = offers.filterValues { !it.asks }
+
     /** [before] with the offers found by a run, null for a song that is none any more; a "Not this" stays. */
     fun with(before: Map<String, PartsOffer>, found: Map<String, PartsOffer?>): Map<String, PartsOffer> {
         val out = LinkedHashMap(before)
         for ((k, o) in found) if (before[k]?.refused != true) { if (o == null) out.remove(k) else out[k] = o }
-        return if (out.size <= MAX) out else out.entries.sortedWith(compareBy({ !it.value.refused }, { -it.value.at })).take(MAX).associate { it.key to it.value }
+        return if (out.size <= MAX) out else out.entries.sortedWith(compareBy({ it.value.asks }, { -it.value.at })).take(MAX).associate { it.key to it.value }
     }
 }

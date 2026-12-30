@@ -5809,4 +5809,10 @@
     <string name="parts_offer_gone">Essa proposta não existe mais.</string>
     <string name="review_parts_head">As faixas desta música, em ordem</string>
     <string name="review_parts_next">Marque também a próxima: a partir de duas, valem como uma só música.</string>
+    <string name="note_parts_by_itself">Reunidas automaticamente em %1$s: %2$s (%3$d). Correspondências salvas lista todas, com Desfazer.</string>
+    <string name="parts_own_title">Reunidas automaticamente</string>
+    <string name="parts_own_body">Título, artista, álbum, lugar no álbum e duração coincidiram todos. Se você desfizer uma, ela não é refeita.</string>
+    <string name="parts_own_undone">Desfeito. Faixas retiradas: %1$d</string>
+    <string name="settings_ask_parts">Uma música que são várias faixas: sempre me perguntar</string>
+    <string name="settings_ask_parts_summary">Desligado: no seu próprio servidor o Trackhop as reúne sozinho quando título, artista, álbum, lugar e duração coincidem todos. Correspondências salvas lista cada uma, com Desfazer. Nos serviços de streaming ele sempre pergunta.</string>
 </resources>

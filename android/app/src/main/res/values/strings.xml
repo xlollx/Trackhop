@@ -5817,4 +5817,10 @@
     <string name="parts_offer_gone">That proposal is no longer there.</string>
     <string name="review_parts_head">The tracks of this song, in order</string>
     <string name="review_parts_next">Tick the next one too: from two on they are used as one song.</string>
+    <string name="note_parts_by_itself">Put together by itself on %1$s: %2$s (%3$d). Tools › Saved matches lists them, with an undo.</string>
+    <string name="parts_own_title">Put together by itself</string>
+    <string name="parts_own_body">Title, artist, album, place on the album and length all agreed. Undo one and it is not done again.</string>
+    <string name="parts_own_undone">Undone. Tracks taken out: %1$d</string>
+    <string name="settings_ask_parts">One song that is several tracks: always ask me</string>
+    <string name="settings_ask_parts_summary">Off: on your own server Trackhop puts them together by itself when title, artist, album, place and length all agree. Saved matches lists each one, with an undo. On streaming services it always asks.</string>
 </resources>

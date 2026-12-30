@@ -5809,4 +5809,10 @@
     <string name="parts_offer_gone">Esa propuesta ya no está.</string>
     <string name="review_parts_head">Las pistas de esta canción, en orden</string>
     <string name="review_parts_next">Marca también la siguiente: a partir de dos cuentan como una sola canción.</string>
+    <string name="note_parts_by_itself">Unidas automáticamente en %1$s: %2$s (%3$d). Coincidencias guardadas las muestra, con Deshacer.</string>
+    <string name="parts_own_title">Unidas automáticamente</string>
+    <string name="parts_own_body">Título, artista, álbum, lugar en el álbum y duración coincidían en todo. Si deshaces una, no se vuelve a hacer.</string>
+    <string name="parts_own_undone">Deshecho. Pistas quitadas: %1$d</string>
+    <string name="settings_ask_parts">Una canción que son varias pistas: preguntarme siempre</string>
+    <string name="settings_ask_parts_summary">Desactivado: en tu propio servidor Trackhop las une solo cuando título, artista, álbum, lugar y duración coinciden en todo. Coincidencias guardadas muestra cada una, con Deshacer. En los servicios de streaming siempre pregunta.</string>
 </resources>

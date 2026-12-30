@@ -5800,4 +5800,10 @@
     <string name="parts_offer_gone">Diesen Vorschlag gibt es nicht mehr.</string>
     <string name="review_parts_head">Die Titel dieses Songs, der Reihe nach</string>
     <string name="review_parts_next">Hake auch den nächsten an: ab zwei gelten sie als ein Song.</string>
+    <string name="note_parts_by_itself">Von selbst zusammengefügt auf %1$s: %2$s (%3$d). Unter Gespeicherte Zuordnungen stehen sie, mit „Rückgängig“.</string>
+    <string name="parts_own_title">Von selbst zusammengefügt</string>
+    <string name="parts_own_body">Titel, Interpret, Album, Platz auf dem Album und Länge stimmten alle überein. Machst du eins rückgängig, geschieht es nicht wieder.</string>
+    <string name="parts_own_undone">Rückgängig gemacht. Entfernte Titel: %1$d</string>
+    <string name="settings_ask_parts">Ein Song, der mehrere Titel ist: immer fragen</string>
+    <string name="settings_ask_parts_summary">Aus: Auf deinem eigenen Server fügt Trackhop sie von selbst zusammen, wenn Titel, Interpret, Album, Platz und Länge alle übereinstimmen. Gespeicherte Zuordnungen listet jeden auf, mit „Rückgängig“. Bei Streamingdiensten wird immer gefragt.</string>
 </resources>

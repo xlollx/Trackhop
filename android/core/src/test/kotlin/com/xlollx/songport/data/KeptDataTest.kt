@@ -149,7 +149,7 @@ class KeptDataTest {
     // ---------------------------------------------------------------- the settings
 
     private val settings = mapOf(
-        "isrcLookup" to FILE, "descriptionSignature" to FILE, "destinationCopies" to FILE, "fileNameLayout" to FILE, "unplayableCheck" to FILE,
+        "isrcLookup" to FILE, "descriptionSignature" to FILE, "askParts" to FILE, "destinationCopies" to FILE, "fileNameLayout" to FILE, "unplayableCheck" to FILE,
         "deezerRedirectUrl" to FILE, "concertCity" to FILE, "wrappedSkipped" to FILE, "wrappedSource" to FILE, "wrappedPeriod" to FILE, "roastLevel" to FILE,
         "roastAdultConfirmed" to FILE, "artistAlerts" to FILE, "artistAlertsWeekly" to FILE, "artistAlertKinds" to FILE, "skipAiArtists" to FILE,
         // Seen once, on either: never shown again.

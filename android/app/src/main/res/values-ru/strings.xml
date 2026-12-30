@@ -6166,4 +6166,10 @@
     <string name="parts_offer_gone">Этого предложения больше нет.</string>
     <string name="review_parts_head">Треки этой песни по порядку</string>
     <string name="review_parts_next">Отметьте и следующий: от двух они считаются одной песней.</string>
+    <string name="note_parts_by_itself">Объединено автоматически на %1$s: %2$s (%3$d). Список в «Сохранённых совпадениях», там же можно отменить.</string>
+    <string name="parts_own_title">Объединено автоматически</string>
+    <string name="parts_own_body">Название, исполнитель, альбом, место в альбоме и длительность совпали полностью. Отменённое больше не объединяется.</string>
+    <string name="parts_own_undone">Отменено. Убрано треков: %1$d</string>
+    <string name="settings_ask_parts">Песня из нескольких треков: всегда спрашивать</string>
+    <string name="settings_ask_parts_summary">Выключено: на вашем сервере Trackhop объединяет их сам, когда совпадают название, исполнитель, альбом, место и длительность. Каждая есть в «Сохранённых совпадениях», с отменой. На стриминговых сервисах он всегда спрашивает.</string>
 </resources>

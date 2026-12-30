@@ -1892,6 +1892,8 @@ class SyncEngine(
         standing.save(newCache - unsure)
         // The review's choices that followed a song to its new id: kept as the user's, as the review keeps them.
         store.recordDecisions(carried.filterKeys { it !in unsure && newCache[it] == carried.getValue(it).track } + parts.carriedNow(newCache))
+        val severalAdded = parts.added(partsRun)
+        if (severalAdded.isNotEmpty()) store.addedForOffers(targetId, severalAdded.associate { FileStore.cacheKey(src.id, it.source.id, dstKey) to it.tracks })
         // A service that saves one track at a time to keep the order (Spotify's liked songs): a big
         // first sync takes a while, and the person should know it's expected.
         val spacing = if (job.keepOrder) dst.addSpacingMs(targetId) else 0
@@ -1958,7 +1960,7 @@ class SyncEngine(
             unlistedToRepair = repair,
             // Not of a song that is several tracks: one its server lost is found by its own name, by the next run.
             addSources = addingLinks.entries.mapNotNull { (sid, tid) -> srcById[sid]?.takeIf { !parts.has(sid) }?.let { tid to it } }.toMap(),
-            whole = parts.added(partsRun),
+            whole = severalAdded,
             rated = rated,
             twoWay = twoWay, targetReadAt = targetReadAt, targetVersion = targetVersion, duplicates = duplicates, reviewAsked = reviewAsked,
             targetPlaylistId = targetId,
@@ -2221,9 +2223,39 @@ class SyncEngine(
         job: SyncJob, parts: PartsPlan, run: PartsPlan.Run, waiting: List<Track>, dst: MusicProvider,
         blocked: MutableSet<String>, unmatched: MutableList<Track>, uncertain: MutableList<MatchReview>, asked: MutableList<MatchReview>, notes: MutableList<String>,
     ) {
+        val own = byThemselves(job, parts, run, dst, unmatched, notes)
         val before = unmatched.toList()
-        if (!parts.none) placeKnown(job, parts, run, waiting, dst, blocked, unmatched, uncertain, asked, notes)
+        if (!parts.none) placeKnown(job, parts, run, waiting + own, dst, blocked, unmatched, uncertain, asked, notes)
         noteOffers(job, dst, before, run.matched + run.presentLinks.values + run.addingLinks.values)
+    }
+
+    /**
+     * The songs not found that are several tracks on the person's own server with every proof there ([PartsOffers.byItself]): taken
+     * off [unmatched] and given to [parts], which adds what is missing of them with the rest of this run. Each is listed with an undo.
+     */
+    private fun byThemselves(job: SyncJob, parts: PartsPlan, run: PartsPlan.Run, dst: MusicProvider, unmatched: MutableList<Track>, notes: MutableList<String>): List<Track> {
+        if (splitSongs.isEmpty() || !SongParts.offered(job)) return emptyList()
+        val held = (run.matched + run.presentLinks.values + run.addingLinks.values + parts.taken()).toHashSet()
+        val now = System.currentTimeMillis()
+        val done = LinkedHashMap<String, PartsOffer>()
+        val songs = ArrayList<Track>()
+        for (s in unmatched.filter { it.kind.isEmpty() }.distinctBy { it.id }) {
+            val split = splitSongs[versionKey(dst, s)]?.takeIf { PartsOffers.byItself(store.data.settings, dst.id, it) } ?: continue
+            val key = FileStore.cacheKey(job.source.provider, s.id, side(dst.id, job))
+            if (store.data.partsOffers[key]?.refused == true || store.hasDecision(job.source.provider, s.id, side(dst.id, job)) || split.tracks.any { it.id in held || run.blocks(it) }) continue
+            held += split.tracks.map { it.id }
+            val tracks = split.tracks.map(SongPart::of)
+            parts.byItself(s, tracks, now)
+            done[key] = PartsOffer(SongPart.of(s), tracks, split.tracks.map { it.trackNo }, now)
+            songs += s
+            env.log("engine", "${job.name}: \"$s\" is ${tracks.size} tracks on ${dst.displayName} (${tracks.joinToString(", ") { it.title }}, tracks ${split.tracks.joinToString(", ") { "${it.trackNo}" }} of \"${tracks.first().album}\"): every proof holds, put together by itself")
+        }
+        if (songs.isEmpty()) return songs
+        val ids = songs.mapTo(HashSet()) { it.id }
+        unmatched.removeAll { it.id in ids }
+        store.appliedOffers(done, now)
+        notes += str("note_parts_by_itself", dst.displayName, songs.take(3).joinToString(", ") { it.title } + if (songs.size > 3) "…" else "", songs.size)
+        return songs
     }
 
     private fun placeKnown(
@@ -3356,6 +3388,28 @@ class SyncEngine(
         }
         if (places.isNotEmpty()) store.settleOffer(key, refused = false)
         return places.isNotEmpty()
+    }
+
+    /**
+     * Undoes what a run did by itself ([PartsOffers.applied]): the song is one of its own again, not found and not proposed any more, and
+     * the tracks that runs added for it leave the playlists, unless another song is matched to them. Answers how many tracks left.
+     */
+    suspend fun undoOffer(key: String): Int = withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val o = store.data.partsOffers[key]?.takeIf { it.applied > 0 } ?: return@withContext 0
+        val jobs = store.data.jobs.filter { it.target.playlistId != null && FileStore.cacheKey(it.source.provider, o.one.id, FileStore.matchTarget(it.target.provider, it.target.playlistId)) == key }
+        store.undoneOffer(key)
+        store.flush()
+        var removed = 0
+        for ((targetId, ids) in o.added) {
+            val job = jobs.firstOrNull { it.target.playlistId == targetId && written(it) != null } ?: continue
+            val (src, dst) = providers(job)
+            val out = o.parts.filter { p -> p.id in ids && store.sourcesMatchedTo(src.id, side(dst.id, job), p.id).isEmpty() }.map { it.track() }
+            if (dst.canRemoveTracks && out.isNotEmpty()) removed += removeEntries(dst, targetId, out).size
+        }
+        for ((job, r) in ToFix.lastReports(store.data)) if (jobs.any { it.id == job.id } && job.target.playlistId in o.added && r.unmatchedTracks.none { it.id == o.one.id })
+            store.updateReport(r.id) { x -> o.one.track().let { t -> x.copy(unmatchedTracks = x.unmatchedTracks + t, unmatched = x.unmatched + t.toString()) } }
+        env.log("engine", "\"${o.one.artist} – ${o.one.title}\", put together by itself, was undone: $removed ${tracksWord(removed)} taken out")
+        removed
     }
 
     /** "Not this": the offer [key] is never made again. */
