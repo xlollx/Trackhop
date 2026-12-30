@@ -35,10 +35,33 @@ On the [server](docker) and in Trackhop Desktop, pick **NetEase Cloud Music (pub
 unofficial)** or **QQ Music (public links, unofficial)** as the source of a new sync and paste the
 link in the next step.
 
-## What to expect
+## With your QQ Music account
 
-- **Read-only.** NetEase and QQ Music are never destinations: nothing is ever written there, and
-  Trackhop never asks for a Chinese account.
+*(Experimental: no one has tried it with a real account yet. Start with a test playlist and
+[tell us](reporting-a-problem) how it goes.)*
+
+Signed in, QQ Music is a service like the others: your playlists and your liked songs (我喜欢), as a
+source and as a destination; songs added and removed, playlists created and deleted. No reordering
+and no renaming. It is unofficial, against QQ Music's terms, and can stop working when the site
+changes. The links above need no account.
+
+- **In the app** (GitHub and F-Droid): *Services › Add › QQ Music (web)* and sign in on QQ Music's own
+  page, with QQ or WeChat. If the page asks for a code to be scanned with another phone, sign in on a
+  computer instead, copy the cookies of y.qq.com and use *Paste*.
+- **On Desktop and Docker**: *Services › Add › QQ Music (web)*, then *Sign in with the browser*, or paste
+  the `uin` (`wxuin` with WeChat) and `qm_keyst` (or `qqmusic_key`) cookies as `uin=…; qm_keyst=…`.
+
+The cookies are as good as your password: keep them to yourself. Good to know:
+
+- **QQ Music may refuse changes.** Its own page signs some of them with a script it keeps closed, and
+  Trackhop does not imitate that. Every change is read back, and one that was not made is said; reading
+  works all the same.
+- **The session lasts some days**, then Trackhop asks you to sign in again: for a sync that runs by
+  itself for weeks, a public link is the better source.
+
+## What to expect from links
+
+- **Read-only.** Nothing is ever written through a link, and no account is asked for.
 - **Matching** is by title, artist and duration; there is no ISRC on either side. Chinese,
   Japanese and Korean releases usually carry the same title on Spotify, Apple Music and YouTube
   Music, so most tracks match at once; a track with a romanised or translated title elsewhere ends

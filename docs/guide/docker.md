@@ -400,6 +400,7 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | Last.fm | yes, as a source; Loved tracks also as a target | Your user name (a public profile is read without a key). To love tracks: an API key and secret of a **Last.fm Pro** account and your password once (only the session Last.fm gives back is kept), or the cookies of a browser signed in to last.fm (unofficial) |
 | ListenBrainz | yes (preview); a target too with your token | Your user name; add your user token to write playlists and loved tracks |
 | SoundCloud | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public set or likes link. [More](soundcloud) |
+| QQ Music, with an account | yes (unofficial, experimental; QQ Music may refuse changes) | *Sign in with the browser*, or the `uin` and `qm_keyst` cookies of a browser signed in to y.qq.com. [More](netease-qq-music#with-your-qq-music-account) |
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
 | Gaana | yes (unofficial, experimental) | Paste the session of a browser signed in to gaana.com, see [below](#gaana-unofficial); or nothing: pick **Gaana (public links, unofficial)** as the source and paste a public playlist link. [More](gaana) |
@@ -437,7 +438,7 @@ password opens them too: choose a good one.
 
 With it these work here: **Apple Music** without a key, **SoundCloud** with your account, **Amazon
 Music**, and without copying cookies **YouTube Music**, **Spotify (web)**, **Deezer (web)**,
-**Audiomack**, **LiveOne**, **Tunefind**, **Gaana**, **Qobuz** and **Anghami**. The browser also opens
+**Audiomack**, **QQ Music**, **LiveOne**, **Tunefind**, **Gaana**, **Qobuz** and **Anghami**. The browser also opens
 by itself, unseen, when one of them needs its session renewed.
 
 **Two containers** (the better way, wherever you have a compose file). The second one runs the image with

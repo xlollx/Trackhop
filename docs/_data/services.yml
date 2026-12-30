@@ -1234,6 +1234,48 @@ rows:
     uk: "Вставте посилання на публічний сет або вподобання, обліковий запис не потрібен"
     th: "วางลิงก์สาธารณะของเซตหรือรายการที่ถูกใจ โดยไม่ต้องใช้บัญชี"
   where: unofficial
+- name: QQ Music
+  group: streaming
+  extra:
+    en: experimental
+    it: sperimentale
+    es: experimental
+    pt: experimental
+    fr: expérimental
+    de: experimentell
+    pl: eksperymentalne
+    ru: экспериментально
+    tr: deneysel
+    ja: 試験的
+    ko: 실험적
+    zh: 实验性
+    id: "eksperimental"
+    hi: "प्रायोगिक"
+    vi: "thử nghiệm"
+    uk: "експериментальна версія"
+    th: "ทดลอง"
+  read: 'yes'
+  write: 'yes'
+  remove: 'yes'
+  how:
+    en: "Quick sign-in with your QQ Music account: your playlists and liked songs (QQ Music has no public API and may refuse changes)"
+    it: "Accesso rapido con il tuo account QQ Music: le tue playlist e i preferiti (QQ Music non ha un'API pubblica e potrebbe rifiutare le modifiche)"
+    es: "Acceso rápido con tu cuenta de QQ Music: tus listas y las canciones que te gustan (QQ Music no tiene API pública y puede rechazar cambios)"
+    pt: "Login rápido com sua conta do QQ Music: suas playlists e músicas curtidas (o QQ Music não tem API pública e pode recusar mudanças)"
+    fr: "Connexion rapide avec votre compte QQ Music : vos playlists et titres aimés (QQ Music n’a pas d’API publique et peut refuser les modifications)"
+    de: "Schnellanmeldung mit deinem QQ-Music-Konto: deine Playlists und Lieblingssongs (QQ Music hat keine öffentliche API und lehnt Änderungen vielleicht ab)"
+    pl: "Szybkie logowanie kontem QQ Music: twoje playlisty i polubione utwory (QQ Music nie ma publicznego API i może odrzucać zmiany)"
+    ru: "Быстрый вход через аккаунт QQ Music: ваши плейлисты и любимые треки (у QQ Music нет публичного API, изменения он может отклонять)"
+    tr: "QQ Music hesabınızla hızlı giriş: listeleriniz ve beğenilen şarkılar (QQ Music'in herkese açık API'si yok, değişiklikleri reddedebilir)"
+    ja: "QQ Music アカウントでクイックサインイン：自分のプレイリストとお気に入りの曲（公開 API はなく、変更が拒まれることがあります）"
+    ko: "QQ Music 계정으로 빠른 로그인: 내 플레이리스트와 좋아요한 곡 (공개 API가 없으며 변경이 거부될 수 있음)"
+    zh: "使用 QQ音乐账号快速登录：你的歌单和喜欢的歌曲（QQ音乐没有公开 API，可能会拒绝修改）"
+    id: "Login cepat dengan akun QQ Music Anda: playlist dan lagu yang disukai (QQ Music tidak memiliki API publik dan mungkin menolak perubahan)"
+    hi: "अपने QQ Music खाते से त्वरित साइन-इन: आपकी प्लेलिस्ट और पसंदीदा गाने (QQ Music की कोई सार्वजनिक API नहीं है और वह बदलाव अस्वीकार कर सकता है)"
+    vi: "Đăng nhập nhanh bằng tài khoản QQ Music của bạn: danh sách phát và bài hát yêu thích (QQ Music không có API công khai và có thể từ chối thay đổi)"
+    uk: "Швидкий вхід через ваш обліковий запис QQ Music: ваші плейлісти та улюблені треки (у QQ Music немає публічного API, зміни він може відхиляти)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี QQ Music ของคุณ: เพลย์ลิสต์และเพลงที่ชอบ (QQ Music ไม่มี API สาธารณะ และอาจปฏิเสธการเปลี่ยนแปลง)"
+  where: unofficial
 - name:
     en: NetEase Cloud Music, QQ Music
     it: NetEase Cloud Music, QQ Music
