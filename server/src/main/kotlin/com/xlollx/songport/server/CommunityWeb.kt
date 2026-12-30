@@ -330,7 +330,7 @@ private fun Web.removePage(r: Web.Req) {
         return redirect(r.ex, ServerPlugins.say(env, true, tx("web_removed_with_everything_it_kept")))
     }
     val n = community.sent().size
-    send(r.ex, 200, page(tx("web_trackhop_community"), """<form method="post" action="$COMMUNITY/remove" class="card">${
+    send(r.ex, 200, page("Trackhop Community", """<form method="post" action="$COMMUNITY/remove" class="card">${
         if (n == 0) "" else """<label class="check"><input type="checkbox" name="reports" value="1" checked> ${h(t("remove_sent", n))}</label><p class="muted">${h(t("remove_keep"))}</p>"""
     }<p><button>${h(env.text("remove"))}</button> <a class="button secondary" href="/settings/plugins">${h(env.text("cancel"))}</a></p></form>"""))
 }
@@ -341,7 +341,7 @@ internal fun Web.communityCard(snapshot: com.xlollx.songport.plugins.PluginCatal
     val alone = ServerCommunity.alone(env)
     if (!Community.offered || installed == null && !alone || installed == null && PluginInstaller(ServerPlugins.policy(this)).community(snapshot) == null) return ""
     val state = when { installed == null -> null; !alone -> sharedReason(); installed.delisted -> tx("web_taken_out_of_the_list_off"); else -> null }
-    val name = tx("web_trackhop_community")
+    val name = "Trackhop Community"
     val back = "/settings/plugins"
     return SettingsRows.section(name, listOf(
         when {

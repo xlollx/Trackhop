@@ -1895,7 +1895,6 @@
     <string name="web_playlists_links_and_search_from">Playlisty, linki i wyszukiwanie ze źródeł w sieci.</string>
     <string name="web_none_installed">Brak zainstalowanych.</string>
     <string name="web_installed">Zainstalowane: %1$s.</string>
-    <string name="web_trackhop_community">Społeczność Trackhop</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Miksy brzmieniowe i podróże z serwera Plex</string>
     <string name="web_songs_that_sound_like_one_you">Utwory brzmiące jak wybrany albo podróż od jednego utworu do drugiego, z analizy dźwięku serwera Plex. Także: skopiuj playlistę użytkownikowi serwera.</string>
     <string name="web_connect_a_plex_server_first">Najpierw połącz serwer Plex (Serwisy).</string>

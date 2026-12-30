@@ -350,7 +350,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
     val installed = store.all().filter { it.id != Community.ID }
     body.append(SettingsRows.section(tx("plugins24_installed"), installed.flatMap { p -> p.parsed?.let { installedRows(back, p, it) }.orEmpty() }, 3))
     body.append(SettingsRows.section(tx("plugins24_add_address"), listOf("""<form method="post" action="$back" class="set-b set-own"><input type="hidden" name="action" value="find"><label for="addr">${th("plugins24_address_hint")}</label>
-<input id="addr" name="address" type="text" inputmode="url" autocapitalize="off" placeholder="https://plugin.example.org/v1" required> <button>${th("plugins24_add")}</button></form>"""), 0,
+<span class="set-add"><input id="addr" name="address" type="text" inputmode="url" autocapitalize="off" placeholder="https://plugin.example.org/v1" required> <button>${th("plugins24_add")}</button></span></form>"""), 0,
         tx("plugins24_add_address_desc") + if (policy.anyWebByUrl) "" else " " + tx("web_plugins_of_the_trackhop_plugin_list")))
     val web = snapshot.entries
     // What is shown is the last list that could be read, as the app says it.
