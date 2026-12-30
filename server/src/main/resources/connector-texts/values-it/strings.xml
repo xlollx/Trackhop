@@ -268,10 +268,7 @@
     <string name="web_last_run_2">ultima esecuzione: %1$s</string>
     <string name="web_not_found_on">Non trovato su %1$s.</string>
     <string name="web_unlike_these_songs">Togli questi %1$s brani dai preferiti</string>
-    <string name="web_show_ticked_ones_too">Mostra anche quelli spuntati (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">la lista può essere salvata automaticamente nel formato che preferisci (CSV, M3U, testo, JSON, Lidarr) in una cartella a tua scelta, così strumenti come Lidarr possono leggerla.</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> brani</string>
-    <string name="web_no_album">senza album</string>
     <string name="diy_server_start_over">Ricomincia da capo</string>
     <string name="web_this_address_does_not_answer_like">Questo indirizzo non risponde come un plugin di Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Questo plugin risponde a un altro indirizzo</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">%1$s di nuovo nella lista.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">I brani delle tue playlist che il tuo server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) non ha ancora: quello che le tue sync non hanno trovato lì, ognuno una volta. Metti la spunta a quello che hai preso: esce dalla lista. Qui non si scarica né si compra niente.</string>
     <string name="web_none_of_your_syncs_goes_to">Nessuna tua sync va ancora al tuo server.</string>
-    <string name="web_one_line_per_track">Una riga per brano</string>
-    <string name="web_hide_ticked_ones">Nascondi quelli spuntati (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Mostra anche quelli spuntati (0): ancora nessuna spunta. Metti la spunta a un brano quando l\'hai preso, e compare qui.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (questa chiave apre solo questa lista; un nuovo token dell\'API la cambia). Lidarr aggiunge gli artisti di cui si conosce l\'id MusicBrainz (dagli ISRC dei brani, o dal nome esatto).</string>
     <string name="web_the_songs_not_found_on_every">I brani non trovati su ogni servizio, non solo sul tuo server: %1$sBrani non trovati&lt;/a>.</string>
-    <string name="web_nothing_missing">Non manca niente</string>
-    <string name="web_or_you_got_it_all">(o hai preso tutto)</string>
-    <string name="web_buy_on_bandcamp">Compra su %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">da %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Presi quelli spuntati</string>
-    <string name="web_put_back_on_the_list_what">Rimetti nella lista quelli spuntati per sbaglio:</string>
-    <string name="web_not_got_after_all">Non presi, in realtà</string>
     <string name="web_saved_tracks_in_the_file_playlist">Salvati %1$s brani nella playlist File \"%2$s\": sincronizzala su qualsiasi servizio da Playlist File.</string>
     <string name="web_the_songs_your_syncs_last_runs">I brani che le ultime esecuzioni delle tue sync non hanno trovato, su ogni servizio, ognuno una volta. Scaricali, o salvali come playlist File e sincronizzali su un altro servizio. Per la lista del tuo server, con le spunte e Lidarr, vedi %1$sMancano sul mio server&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Non manca niente: le tue sync hanno trovato tutti i brani.</string>
@@ -2179,6 +2166,11 @@
     <string name="web_exact_copies_keep_only">Le copie esatte tengono solo quello che ha la loro origine: la prossima sync di queste può togliere uno dei due: %1$s.</string>
     <string name="web_iphone_alpha">Hai un iPhone? Prova l\'alpha: gratis, si installa dal computer. %1$sGuida&lt;/a></string>
     <string name="web_it_had_got_to_song">Era arrivata al brano %1$s di %2$s: quello che aveva trovato resta e non si cerca di nuovo.</string>
+    <string name="web_wanted_itself">Si salva e si invia da solo</string>
+    <string name="web_wanted_not_set">Non ancora impostato: una cartella di questo server o Lidarr</string>
+    <string name="web_wanted_written">scritto: %1$s</string>
+    <string name="web_wanted_lidarr_too">anche a Lidarr</string>
+    <string name="web_update_the_link">Aggiorna il link</string>
     <string name="web_event_signin_expired">Un accesso è scaduto</string>
     <string name="web_event_removals_held">Delle rimozioni aspettano la tua conferma</string>
     <string name="web_event_songs_notfound">Dei brani non vengono trovati per la prima volta</string>
