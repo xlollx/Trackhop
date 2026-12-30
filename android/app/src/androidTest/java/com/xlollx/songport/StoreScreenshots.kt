@@ -639,7 +639,7 @@ class StoreScreenshots {
             tab(MainActivity.TAB_TOOLS) {
                 compose.waitUntil(15_000) { compose.onAllNodesWithText(s(R.string.tools_manage_title)).fetchSemanticsNodes().isNotEmpty() }
                 snap("tools_${theme}_1")
-                scrollTo(s(R.string.tools_section_clean)); snap("tools_${theme}_2")
+                scrollTo(s(R.string.saved_matches_all_services)); snap("tools_${theme}_2")
                 toBottom(s(R.string.tools_section_safety)); snap("tools_${theme}_3")
             }
         }

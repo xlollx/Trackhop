@@ -82,6 +82,8 @@ ardından sayılar (eklenecek, kaldırılacak, zaten hedefte, bulunamadı) ve li
 *Şimdi çalıştır* altta kalır. Bulunamayan parçalar **İncele** bölümüne gider; burada hedefte
 kendiniz arama yapabilir veya bir öneri seçebilirsiniz. Uygulama seçiminizi hatırlar.
 
+**Bir şarkının sürümleri karışır mı?** Trackhop aynı sürümü arar. Hedefte şarkınız yalnızca canlı, remix, akustik veya karaoke olarak varsa onu kendiliğinden eklemez: size öneri olarak gösterir, siz seçersiniz. Küçük bir şüphesi olduğunda (tanımadığı bir baskı ya da orada yalnızca stüdyo sürümü bulunan canlı şarkınız) şarkıyı ekler ve *İncelenecek* olarak işaretler: *Doğru görünüyor* onu tutar, *Değiştir* değiştirir. Remaster aynı şarkı sayılır. Tek sınır: servis bir parçanın başka bir sürüm olduğunu belirtmiyorsa Trackhop bunu bilemez.
+
 **Canlı sürümler**: alt başlığında bir konser belirtilen şarkı, "live" kelimesi olmasa bile canlı sayılır:
 iTunes Festival, BBC Session, Live Lounge, MTV, On Tour ve diğer dillerde en vivo, ao
 vivo, dal vivo, en directo, en concert veya Konzert. Kaynağın stüdyo albümü yerine canlı bir albümden (Live at…, Unplugged,

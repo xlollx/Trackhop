@@ -51,6 +51,8 @@ Cách kết nối nhanh đăng nhập ngay trên trang của dịch vụ. Nếu 
 
 Một số điện thoại (Samsung, Xiaomi, Huawei, Oppo) dừng ứng dụng chạy nền. Mở *Settings → Syncing → Scheduled syncs not running? → Open battery settings* và loại Trackhop khỏi chế độ tối ưu hóa pin. Lần đồng bộ theo lịch bị hệ thống ngắt sẽ tự tiếp tục ("paused by the system … will resume" trong nhật ký là bình thường).
 
+**Đồng bộ trong nền có ổn định không?** Đồng bộ theo lịch vẫn chạy khi ứng dụng đã đóng và hoạt động lại sau khi khởi động lại điện thoại. Android quyết định thời điểm chính xác: lần chạy có thể bắt đầu trễ vài phút, và trễ hơn nữa khi bật tiết kiệm pin. Trang *Syncs* cho biết mỗi đồng bộ chạy lần cuối khi nào và lần tới khi nào. Nếu bạn muốn giờ cố định cả ngày lẫn đêm, hãy chạy trên một máy tính luôn bật, bằng [Docker](docker) hoặc [Trackhop Desktop](desktop).
+
 ## Đồng bộ muốn xóa nhiều bài hát
 
 Khi bật *Mirror removals*, nếu một lần đồng bộ sắp xóa hơn 10 bài và hơn một phần tư danh sách đích, việc xóa sẽ được giữ lại, còn bài mới vẫn được thêm: trạng thái hiện *Removals on hold*. Với đồng bộ *Two-way*, chỉ cần hai bài nếu đó là một phần tư số bài chung của hai bên. Chạm vào trạng thái để mở **bản xem trước**: nếu nguồn thật sự không còn những bài đó, hãy đánh dấu *Remove these … tracks from the target* (với bài hát đã thích là *Unlike these … songs*) và chạy từ đó; nếu không, dịch vụ đã trả về danh sách thiếu và không nên xóa gì cả. Chỉ đồng bộ một chiều có bật *The source renews itself* mới xóa nhiều như vậy mà không hỏi. Các bài trùng ở đích (cùng một bài hai lần, hai phiên bản) cũng hiện ở đây. Nếu chính dịch vụ đếm được nhiều bài hơn số bài đã trả về, lần đồng bộ có thể dừng lại mà không thay đổi gì, và có thông báo.

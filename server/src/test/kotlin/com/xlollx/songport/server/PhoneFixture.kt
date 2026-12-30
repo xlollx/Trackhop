@@ -109,10 +109,12 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
         post("/multi", "src=spotify&srcPlaylist=Rainy+evening&name=Rainy+evening&target=deezer&pl.deezer=Rainy+evening&way.deezer=two_way&target=tidal&pl.tidal=Rainy+evening&way.tidal=two_way&every=1440&at=09%3A00&exactOk=yes")
     }
 
+    /** The window's own, where the pages are the iPhone app's (Auth.appRedirect). */
+    @Volatile var cookie: String? = null
     fun get(path: String, language: String? = this.language): HttpResponse<String> =
-        client.send(HttpRequest.newBuilder(URI(base + path)).header("Accept", "text/html").apply { language?.let { header("Accept-Language", it) } }.build(), HttpResponse.BodyHandlers.ofString())
+        client.send(HttpRequest.newBuilder(URI(base + path)).header("Accept", "text/html").apply { language?.let { header("Accept-Language", it) }; cookie?.let { header("Cookie", it) } }.build(), HttpResponse.BodyHandlers.ofString())
     fun post(path: String, form: String): HttpResponse<String> = client.send(
-        HttpRequest.newBuilder(URI(base + path)).header("Origin", base).header("Accept", "text/html").header("Content-Type", "application/x-www-form-urlencoded").apply { language?.let { header("Accept-Language", it) } }.POST(HttpRequest.BodyPublishers.ofString(form)).build(),
+        HttpRequest.newBuilder(URI(base + path)).header("Origin", base).header("Accept", "text/html").header("Content-Type", "application/x-www-form-urlencoded").apply { language?.let { header("Accept-Language", it) }; cookie?.let { header("Cookie", it) } }.POST(HttpRequest.BodyPublishers.ofString(form)).build(),
         HttpResponse.BodyHandlers.ofString(),
     )
 

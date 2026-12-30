@@ -223,7 +223,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop notify on <channel>`, `off`, `rm` | Turns it on or off, or removes it. |
 | `trackhop notify test <channel>` | Sends a test message through a channel, named by its name or id; fails (exit 1) with the service's answer if it did not arrive. |
 | `trackhop webhook` | The [webhook](docker#api): its address, whether it is signed, its events. |
-| `trackhop webhook set <url>` | Sets it: `--secret S` to sign, `--events sync.started,sync.finished,sync.failed,backup.finished`. |
+| `trackhop webhook set <url>` | Sets it: `--secret S` to sign, `--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished`. |
 | `trackhop webhook off` | Turns it off. |
 
 **Other**

@@ -80,7 +80,7 @@ and the first records of each artist also say **how many copies are for sale
 on the Discogs marketplace, and from what price** (in your language's currency when Discogs has it,
 else euros). Make it on Discogs under **Settings › Developers › Generate new token**, then paste it in
 the app (**Settings › Advanced › Service keys › Discogs token**, or the link on the page) or on Docker and
-Desktop in **Settings › Discogs token**. Trackhop only reads with it; on the phone it is kept
+Desktop in **Settings › Discogs token**. Trackhop reads with it, and writes only when you add or remove a record in [My records](#my-records); on the phone it is kept
 encrypted with your sign-ins, and it is never part of an exported set-up.
 
 To look up other artists, or fewer, tick them under **Artists** (or type a name): then every one you
@@ -96,6 +96,18 @@ choose is looked up.
 
 If Discogs asks to slow down, you'll see "Discogs asked to slow down": the artists after that keep
 their official pages and searches; try again in a minute.
+
+## My records
+
+With your token, **Discover › My records** (on Docker and Desktop: **Tools › My records**) shows
+your own Discogs **collection**, with Discogs' estimate of its value, and your **wantlist**, with an
+alert when a new copy is for sale or a price goes below the amount you set (checked once a day).
+
+- **My records as a playlist** makes a sync from your collection: the songs of your records on
+  Spotify, Navidrome or any service Trackhop can write to, updated when you add a record. The
+  wantlist is not a playlist.
+- You can look a record up by artist, title or barcode and add it to either list, or take records off.
+  Trackhop asks first, and touches only the copies you picked.
 
 ## What is sent
 

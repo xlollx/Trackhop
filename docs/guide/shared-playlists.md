@@ -161,7 +161,7 @@ and stays as it is on your service. Each playlist inside works like a shared pla
 - ntfy.sh takes about 250 messages a day from each internet connection. A group sends only what
   changed, usually one message for a run, so ordinary playlists stay far from that. When it is
   reached, the group's page says so, and until when: **nothing is lost**, the changes wait and go out
-  by themselves. A very large playlist (from about ten thousand songs) is sent in parts, over some days; for one
+  by themselves. A very large playlist (from about two thousand songs) is sent in parts, over some days; for one
   like that your own ntfy server, a folder or a Trackhop server is quicker.
 - Trackhop 2.6 and older versions work together in one group.
 - An ntfy server that needs sign-in: each member enters their own access token or user name and
