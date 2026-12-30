@@ -173,7 +173,7 @@ class FoldersWebTest {
         val task = post(PlaylistNews.PATH, "action" to "folderlook")
         assertTrue(task, task.startsWith("/tools/task/"))
         val until = System.currentTimeMillis() + 30_000
-        while (jobs()["d"] == null && System.currentTimeMillis() < until) Thread.sleep(50)
+        while (PlaylistNotices.entries(env).none { it.kind == PlaylistNotices.Kind.FOLDER } && System.currentTimeMillis() < until) Thread.sleep(50)
         assertEquals(listOf("Rock & roll", "90s"), jobs()["d"]!!.target.folders)
         assertNull(jobs()["d"]!!.target.playlistId.takeIf { it != null && it != "List d" })
         val page = get(PlaylistNews.PATH)
@@ -193,7 +193,7 @@ class FoldersWebTest {
         val id = made["id"]!!.jsonPrimitive.content
         api("POST", "folders/look", code = 202)
         val until = System.currentTimeMillis() + 30_000
-        while (FolderSyncs.looks(env).single().waiting.isEmpty() && System.currentTimeMillis() < until) Thread.sleep(50)
+        while (PlaylistNotices.entries(env).none { it.kind == PlaylistNotices.Kind.FOLDER_ASK } && System.currentTimeMillis() < until) Thread.sleep(50)
         assertEquals("none was started", 3, jobs().size)
         assertEquals(11, api("GET", "folders").jsonObject["folders"]!!.jsonArray.single().jsonObject["waiting"]!!.jsonArray.size)
         val page = get(PlaylistNews.PATH)
