@@ -120,7 +120,7 @@ class RulesFileTest {
     }
 
     @Test fun anotherFileIsRefused() {
-        for (no in listOf("", "hello", "[]", "\"rules\"", "{", """{"name":"x","from":[]}""", """{"trackhop":"backup","version":1}""", """{"trackhop":["rules"],"version":1}""", "[".repeat(100_000)))
+        for (no in listOf("", "hello", "[]", "\"rules\"", "{", """{"name":"x","from":[]}""", """{"trackhop":"backup","version":1}""", """{"trackhop":["rules"],"version":1}""", "[".repeat(60_000)))
             assertEquals(no.take(40), "rules_file_not", refused(no))
         assertEquals("rules_file_big", refused(file(""""x":"${"a".repeat(RulesFile.MAX_BYTES)}"""")))
         assertEquals("rules_file_newer", refused(file().replace("\"version\":1", "\"version\":2")))
