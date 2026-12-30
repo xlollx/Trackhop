@@ -80,7 +80,7 @@ internal object Scopes {
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
         // Settings and the rest.
         "change_setting" to SETTINGS, "set_music_chat" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
-        "check_followed_artists" to SETTINGS, "send_missing_to_lidarr" to SETTINGS, "rescan_my_server" to SYNCS_RUN, "prepare_issue" to SETTINGS, "make_hopback" to SETTINGS,
+        "check_followed_artists" to SETTINGS, "send_missing_to_lidarr" to SETTINGS, "rescan_my_server" to SYNCS_RUN, "prepare_issue" to SETTINGS, "make_hopback" to SETTINGS, "save_hopback_playlist" to PLAYLISTS,
     )
 
     /** True when [granted] (null: everything) may call [tool]. */
@@ -120,7 +120,7 @@ internal object Scopes {
         "POST /services/{}/playlists/{}/tracks" to PLAYLISTS, "DELETE /services/{}/playlists/{}/tracks" to PLAYLISTS,
         "POST /services/{}/playlists/{}/tracks/remove" to PLAYLISTS, "POST /services/{}/playlists/{}/duplicates/remove" to PLAYLISTS,
         "POST /services/{}/playlists/{}/new" to PLAYLISTS, "PUT /services/{}/playlists/{}/cover" to PLAYLISTS, "POST /services/{}/twins" to PLAYLISTS,
-        "POST /backup" to PLAYLISTS, "POST /tracks/link" to PLAYLISTS, "POST /transfers" to PLAYLISTS, "DELETE /transfers/{}" to PLAYLISTS,
+        "POST /backup" to PLAYLISTS, "POST /tracks/link" to PLAYLISTS, "POST /transfers" to PLAYLISTS, "DELETE /transfers/{}" to PLAYLISTS, "POST /hopback/{}/playlist" to PLAYLISTS,
         "POST /copies/{}/restore" to PLAYLISTS, "PATCH /copies" to PLAYLISTS, "DELETE /copies/{}" to PLAYLISTS,
         "POST /where/remove" to PLAYLISTS, "POST /where/add" to PLAYLISTS, "POST /watched" to PLAYLISTS, "POST /watched/look" to PLAYLISTS, "DELETE /watched/{}/{}" to PLAYLISTS,
         "PATCH /timemachine" to PLAYLISTS, "DELETE /timemachine/{}/{}" to PLAYLISTS, "POST /timemachine/{}/{}/{}/restore" to PLAYLISTS,

@@ -90,6 +90,8 @@ internal fun Web.lifetimePage(r: Web.Req) {
         if (ArtistMixSource.listenBrainzToken(env) != null && Lifetime.plays[env.owner] != null) body.append(" " + Html.postButton(back, tx("web_send_the_listens_to_listenbrainz"), "secondary", mapOf("action" to "listenbrainz"), confirm = tx("web_send_every_listen_of_the_export")))
         body.append(" " + Html.postButton(back, tx("saved_matches_forget_short"), "danger", mapOf("action" to "forget")) + "</div></div>")
     }
+    // The other way, from a Hopback's page to here: hopbackMore.
+    if (Features.v2) body.append("""<div class="card"><h3><a href="/tools/hopback">${h(ServerWrapped.NAME)}</a></h3><p class="muted">${th("lifetime_to_hopback")}</p></div>""")
     send(r.ex, 200, page(tx("web_all_time_stats"), body.toString()))
 }
 

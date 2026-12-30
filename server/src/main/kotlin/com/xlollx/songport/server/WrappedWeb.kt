@@ -9,6 +9,7 @@ import com.xlollx.songport.sync.CoverArt
 import com.xlollx.songport.sync.DeezerCatalog
 import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.HopbackLibrary
+import com.xlollx.songport.sync.HopbackMonth
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.PlayHistory
 import com.xlollx.songport.sync.PosterPalette
@@ -213,14 +214,18 @@ internal object ServerWrapped {
         val (s, p) = listening!!
         val per = Listening.period(s, period, PlayHistory.periods(env, s, p))
         progress(tx("web_reading", ServerListening.brand(p)))
+        var report: Listening.Report? = null
         val saved = try {
-            if (s.artistsOnly) fromArtists(env, s, p, per, progress) else listened(env, s, p, per, read(env, s, p, per) { n -> progress(tx("web_reading_songs_played", ServerListening.brand(p), n)) }, progress)
+            if (s.artistsOnly) fromArtists(env, s, p, per, progress)
+            else listened(env, s, p, per, read(env, s, p, per) { n -> progress(tx("web_reading_songs_played", ServerListening.brand(p), n)) }.also { report = it }, progress)
         } catch (e: CancellationException) { throw e } catch (e: Refused) { throw e } catch (_: Listening.MissingScope) {
             throw Refused(tx("web_the_sign_in_predates_reading_your_2", ServerListening.brand(p)), 409)
         } catch (e: Exception) {
             throw Refused("${p.label(env)}: ${e.message ?: e.javaClass.simpleName}", 502)
         }
         env.store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
+        // Its songs too, to save as a playlist: those of plays only, never a library's.
+        report?.takeIf { saved.listening }?.let { HopbackMonth.keep(env, saved, it) }
         env.log("hopback", "made from ${p.displayName} (${per.key}): ${saved.topTracks.size} songs, ${saved.topArtists.size} artists")
         return saved
     }
@@ -316,6 +321,7 @@ internal object ServerWrapped {
         put("eyebrow", eyebrow(w))
         put("from", sourceLine(w))
         put("card", "/api/v1/hopback/${w.id}/card")
+        put("change", ServerHopbackMonth.changeJson(w))
     }
 
     /**
@@ -694,6 +700,7 @@ internal object ServerWrapped {
             }
             if (w.decades.isNotEmpty()) append("""<p style="opacity:.8;margin-top:1em">${w.decades.joinToString(" · ") { "${it.decade}s ${it.percent}%" }}</p>""")
             val facts = listOfNotNull(w.plays.takeIf { it > 0 }?.let { plays(it) }, w.artistCount.takeIf { it > 0 && HopbackDeck.countsReal(w) }?.let { tx("web_different_artists", it) }, w.allDiscoveries.takeIf { it.isNotEmpty() }?.let { (if (it.size == 1) "${tx("web_discovery_2")} " else "${tx("web_discoveries")} ") + h(it.joinToString(", ")) })
+            ServerHopbackMonth.lines(w).firstOrNull()?.let { append("""<p style="opacity:.8">${h(it)}</p>""") }
             if (facts.isNotEmpty()) append("""<p style="opacity:.8">${facts.joinToString(" · ")}</p>""")
             append("""<p style="opacity:.7;margin-bottom:0">${h(sourceLine(w))} · Trackhop</p></div>""")
             if (png != null) append("""<p><a class="button" href="${h(png)}" download="hopback-${h(w.id)}.png">${th("web_download_the_card_png")}</a></p>""")
@@ -728,15 +735,23 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
             }
             rest.size == 2 && rest[1] == "delete" && r.method == "POST" -> {
                 env.store.update { d -> d.copy(wrapped = d.wrapped.filterNot { it.id == w.id }) }
+                HopbackMonth.prune(env)
                 env.log("hopback", "deleted ${w.id}")
                 return redirect(r.ex, "/tools/hopback?ok=${q(tx("web_hopback_deleted"))}")
+            }
+            // Its songs as a playlist, on the service picked under the story.
+            rest.size == 2 && rest[1] == "playlist" && r.method == "POST" -> {
+                val (file, job) = try { hopbackPlaylist(w, r.form["to"].orEmpty()) }
+                    catch (e: IllegalArgumentException) { return redirect(r.ex, "/tools/hopback/${q(w.id)}?err=${q(e.message ?: tx("web_error"))}") }
+                return if (job != null) redirect(r.ex, "/tools/transfers?ok=${q(tx("web_sending_it_it_shows_below_when"))}")
+                    else redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_as_the_file_playlist", file))}")
             }
             rest.size > 1 -> return send(r.ex, 404, errorPage(404))
         }
         val subtitle = env.text("hopback_subtitle")
         val delete = Html.postButton("${at}delete", tx("discover_wrapped_delete"), "secondary", confirm = tx("web_delete_this_hopback_this_cannot_be"))
         val list = ServerWrapped.html(w, "${at}card.png", at)
-        return send(r.ex, 200, page(title, sub + notice(r) + ServerWrapped.unreadNote(w.unread, "/tools/hopback") + HopbackStory.page(w, subtitle, env.text("discover_wrapped_period_all"), list, """<p class="muted" style="text-align:center">$delete</p>"""), wide = true, heading = HopbackMark.svg()))
+        return send(r.ex, 200, page(title, sub + notice(r) + ServerWrapped.unreadNote(w.unread, "/tools/hopback") + HopbackStory.page(w, subtitle, env.text("discover_wrapped_period_all"), list, hopbackMore(w) + """<p class="muted" style="text-align:center">$delete</p>"""), wide = true, heading = HopbackMark.svg()))
     }
     if (r.method == "POST") {
         val period = runCatching { ServerWrapped.period(r.form["period"]) }.getOrNull()
@@ -779,7 +794,8 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
 // ------------------------------------------------------------------ the API
 
 /**
- * GET /api/v1/hopback, POST /api/v1/hopback, GET and DELETE /api/v1/hopback/{hopback}, GET /api/v1/hopback/{hopback}/card.
+ * GET /api/v1/hopback, POST /api/v1/hopback, GET and DELETE /api/v1/hopback/{hopback}, GET /api/v1/hopback/{hopback}/card,
+ * GET /api/v1/hopback/{hopback}/songs, POST /api/v1/hopback/{hopback}/playlist.
  * /api/v1/wrapped, their name until 2.4, says where they went.
  */
 internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit, bytes: (ByteArray, String) -> Unit): Boolean {
@@ -808,6 +824,7 @@ internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> Json
         rest.size == 2 && method == "DELETE" -> {
             val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
             env.store.update { d -> d.copy(wrapped = d.wrapped.filterNot { it.id == w.id }) }
+            HopbackMonth.prune(env)
             json(200, buildJsonObject { put("deleted", w.id) })
         }
         rest.size == 2 && method == "GET" -> {
@@ -818,6 +835,10 @@ internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> Json
             val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
             val png = ServerWrapped.png(w, ServerWrapped.subtitle(env)) ?: return true.also { error(503, "The card cannot be drawn on this system (no fonts): GET /api/v1/hopback/${w.id} has its figures.") }
             bytes(png, "image/png")
+        }
+        rest.size == 3 && (rest[2] == "songs" || rest[2] == "playlist") -> {
+            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
+            return apiHopbackSongs(method, w, rest[2], body, json, error)
         }
         else -> return false
     }
