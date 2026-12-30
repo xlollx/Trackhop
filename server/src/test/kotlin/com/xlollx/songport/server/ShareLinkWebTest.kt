@@ -69,6 +69,7 @@ class ShareLinkWebTest {
         installServerConnectors()
         Providers.testDoubles = listOf(Fake("spotify", mix, true), Fake("deezer", other, false))
         env = ServerEnv(tmp.newFolder("data"), Strings.load(null), "http://127.0.0.1")
+        env.store.updateSettings { it.copy(connectors = listOf("spotify", "deezer"), connectorsInit = true) }
         env.store.upsertJob(SyncJob("tw", "Mix", PlaylistRef("spotify", mix, "Mix"), PlaylistRef("deezer", other, "Mix"), lastRunEpoch = 1))
         runner = Runner(env)
         server = Web(env, runner, Auth(env), "sekret", "test").start(0)
