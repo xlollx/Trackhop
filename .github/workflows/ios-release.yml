@@ -27,7 +27,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 100
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # First what costs nothing: a release with a wrong number or without words stops here.
@@ -40,12 +40,12 @@ jobs:
           python3 -m unittest discover packaging/ios
       - run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
       # The machine has one of its own: a download that is refused must not stop the run.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         continue-on-error: true
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: The app's library for the simulator
         working-directory: ios
         run: ./gradlew :pagine:linkReleaseFrameworkIosSimulatorArm64 :pagine:pageFiles
@@ -76,13 +76,13 @@ jobs:
           CODE=$(curl -sL -m 60 --retry 3 -o "$RUNNER_TEMP/now.json" -w '%{http_code}' https://trackhop.org/ios/source.json)
           case "$CODE" in 200) PREVIOUS="--previous $RUNNER_TEMP/now.json";; 404) echo "The first version: no source is out yet";; *) echo "::error::trackhop.org answered $CODE"; exit 1;; esac
           python3 packaging/ios/make_source.py "$IPA" --notes "$(cat "packaging/ios/notes/$VERSION.txt")" ${PREVIOUS:-} --out "$RUNNER_TEMP/ipa/source.json"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: Trackhop-iphone
           path: ${{ runner.temp }}/ipa
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: Trackhop-iphone-pictures
@@ -102,11 +102,11 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       # main takes pushes only through a pull request or from this key, as for the site's data (site-data.yml).
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           ssh-key: ${{ secrets.BOT_DEPLOY_KEY }}
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: Trackhop-iphone
           path: ${{ runner.temp }}/ipa
