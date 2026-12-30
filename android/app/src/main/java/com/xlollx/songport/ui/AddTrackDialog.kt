@@ -54,7 +54,7 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
         lists = try {
             val own = provider.playlists(ctx.applicationContext).filter { it.ownedByMe && !MusicProvider.isLibrary(it.id) }
             val liked = if (provider.supportsLikedTarget) listOf(Playlist(MusicProvider.LIKED_ID, ctx.getString(R.string.liked_songs))) else emptyList()
-            liked + own
+            (liked + own).once()
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); emptyList() }
     }
 

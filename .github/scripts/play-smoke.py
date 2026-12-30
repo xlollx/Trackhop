@@ -9,7 +9,7 @@ force; with <old.aab>, the new one is installed over the data the old one left. 
 native crash) or not answering is a failure: its stack is printed (still with R8's names) and kept in <out folder>.
 Reads the screen with uiautomator, so it needs nothing in the app.
 """
-import hashlib, os, random, re, subprocess, sys, time
+import hashlib, json, os, random, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 PKG = "com.xlollx.songport"
@@ -17,7 +17,7 @@ OUT, NEW = sys.argv[1], sys.argv[2]
 OLD = sys.argv[3] if len(sys.argv) > 3 else None
 TAG = os.environ.get("LANG_TAG", "pl-PL")
 MIN = float(os.environ.get("MINUTES", "4"))
-PHASES = (os.environ.get("PHASES") or "fresh shapes kill jobs memory monkey update").split()
+PHASES = (os.environ.get("PHASES") or "fresh shapes kill jobs memory monkey update syncs unreachable").split()
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -216,6 +216,30 @@ def update():
     for _ in range(3): sh(f"am force-stop {PKG}"); start(); dead("another start")
 
 
+def seed(path):
+    """The saved state of a test (an older version's store) as this phone's own: syncs, reports, extra accounts, none signed in."""
+    d = json.load(open(path))
+    d["settings"].update(appLock=False, onboardingDone=True)
+    here = os.path.join(OUT, "store.json")
+    json.dump(d, open(here, "w"))
+    sh(f"am force-stop {PKG}"); adb("push", here, "/data/local/tmp/store.json")
+    home = f"/data/user/0/{PKG}/files"
+    say("seed", os.path.basename(path), sh(f"mkdir -p {home}; cp /data/local/tmp/store.json {home}/store.json; chown -R $(stat -c %u:%g /data/user/0/{PKG}) {home}; restorecon -R {home}; ls -l {home}").strip()[-300:])
+
+
+def syncs():
+    for name in ("store-2.4.6.json", "multi-2.4.6.json"):
+        seed(os.path.join("android/core/src/test/resources/invisible", name)); start(); dead("the first start with " + name); shot("first"); walk(MIN * 1.5, seed=len(name))
+    jobs()
+
+
+def unreachable():
+    """Connected, as far as the phone knows, and no name can be resolved: nothing outside is ever reached."""
+    sh("settings put global private_dns_specifier dns.invalid; settings put global private_dns_mode hostname; cmd connectivity airplane-mode disable; svc wifi enable; svc data enable"); time.sleep(12)
+    say("network", sh("ping -c1 -W2 trackhop.org").strip()[:80])
+    sh(f"am force-stop {PKG}"); start(); dead("the first start with no answers"); walk(MIN * 2, seed=99); jobs()
+
+
 adb("root"); time.sleep(3); adb("wait-for-device")
 sh(f"setprop persist.sys.locale {TAG}; stop; sleep 2; start", t=90); time.sleep(8)
 for _ in range(60):
@@ -226,7 +250,7 @@ sh("settings put global window_animation_scale 0; settings put global transition
 sh("settings put global hide_error_dialogs 1; settings put global show_first_crash_dialog 0; settings put secure immersive_mode_confirmations confirmed; svc power stayon true; input keyevent 82")
 adb("logcat", "-G", "8M"); adb("logcat", "-b", "all", "-c")
 say("Android", sh("getprop ro.build.version.release; getprop ro.build.version.sdk_full; getprop persist.sys.locale; getprop ro.build.fingerprint").split())
-for n, b in (("fresh", fresh), ("shapes", shapes), ("kill", kill), ("jobs", jobs), ("memory", memory), ("monkey", monkey), ("update", update)): phase(n, b)
+for n, b in (("fresh", fresh), ("shapes", shapes), ("kill", kill), ("jobs", jobs), ("memory", memory), ("monkey", monkey), ("update", update), ("syncs", syncs), ("unreachable", unreachable)): phase(n, b)
 with open(os.path.join(OUT, "logcat.txt"), "w") as f: f.write(adb("logcat", "-d", "-b", "main,system,crash,events", t=180))
 sh("true"); adb("pull", "/data/tombstones", os.path.join(OUT, "tombstones"))
 os.path.exists(KEY) and os.remove(KEY)

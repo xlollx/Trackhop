@@ -94,7 +94,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
         val p = src ?: return@LaunchedEffect
         try {
             val base = p.playlists(ctx)
-            lists = p.libraryEntries(ctx, asTarget = false) + base
+            lists = (p.libraryEntries(ctx, asTarget = false) + base).once()
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); lists = emptyList() }
     }
 
