@@ -102,7 +102,7 @@ private fun Web.readable(): List<MusicProvider> =
 private fun Web.serviceForm(action: String, providers: List<MusicProvider>, note: String): String {
     if (providers.isEmpty()) return """<div class="card">${th("web_no_connected_service_can_do_this", """<a href="/connectors">""")}</div>"""
     val opts = providers.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-    return """<form method="get" action="$action" class="card"><p class="muted">${h(note)}</p><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>"""
+    return ToolLook.look("""<form method="get" action="$action" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>${ToolLook.about(h(note))}""")
 }
 
 // ------------------------------------------------------------------ full backup
@@ -178,8 +178,8 @@ private fun Web.dedupeTool(r: Web.Req) {
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
     if (playlist == null) {
         val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-        return send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + """<form method="get" action="/tools/dedupe" class="card"><input type="hidden" name="service" value="${h(service.id)}">
-<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select><p><button>${th("web_look_for_duplicates")}</button> <a class="button secondary" href="/tools/dedupe">${th("nav_back")}</a></p></form>"""))
+        return send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + ToolLook.look("""<form method="get" action="/tools/dedupe" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
+<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select><p class="wt-do"><button>${th("web_look_for_duplicates")}</button> <a class="button secondary" href="/tools/dedupe">${th("nav_back")}</a></p></form>${ToolLook.about(th("web_finds_the_tracks_a_playlist_has"))}""")))
     }
     val back = "/tools/dedupe?service=${q(service.id)}&playlist=${q(playlist.id)}"
     if (r.method == "POST") {
@@ -192,19 +192,17 @@ private fun Web.dedupeTool(r: Web.Req) {
     }
     val groups = runCatching { runBlocking { LibraryTools.findDuplicates(env, service, playlist.id) } }
         .getOrElse { return send(r.ex, 200, page(tx("tools_dedupe_title"), """<div class="card err">${h(it.message)}</div>""")) }
-    val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${h(service.label(env))} · ${h(playlist.name)} · <a href="/tools/dedupe?service=${q(service.id)}">${th("nway_other_playlist")}</a></p>""")
-    if (groups.isEmpty()) body.append("""<div class="card ok">${th("web_no_duplicates_in", h(playlist.name))}</div>""")
+    val body = StringBuilder(ToolLook.chosen("/tools/dedupe?service=${q(service.id)}", playlist.name, "${service.label(env)} · ${tx("nway_other_playlist")}"))
+    if (groups.isEmpty()) body.append(ToolLook.allGood(tx("web_no_duplicates_in", playlist.name)))
     else {
         val extras = groups.sumOf { it.size - 1 }
-        body.append("""<div class="card"><p>${th("web_tracks_are_there_more_than_once", groups.size, extras)}</p><ul>""")
-        groups.take(200).forEach { g -> body.append("<li>${h(g.first().artistLine)} — ${h(g.first().title)} <span class=\"badge\">×${g.size}</span></li>") }
-        body.append("</ul>")
-        if (service.canRemoveTracks) body.append(Html.postButton("/tools/dedupe", tx("web_remove_extra_copies", extras), "danger", fields = mapOf("service" to service.id, "playlist" to playlist.id), confirm = tx("web_remove_extra_copies_from", extras, playlist.name)))
-        else body.append("""<p class="muted">${th("web_does_not_let_apps_remove_tracks", h(service.label(env)))}</p>""")
-        body.append("</div>")
+        val remove = if (!service.canRemoveTracks) "" else Html.postButton("/tools/dedupe", tx("web_remove_extra_copies", extras), "danger", fields = mapOf("service" to service.id, "playlist" to playlist.id), confirm = tx("web_remove_extra_copies_from", extras, playlist.name))
+        body.append(ToolLook.top(extras, tx("web_tracks_are_there_more_than_once", groups.size, extras), remove))
+        if (!service.canRemoveTracks) body.append("""<div class="card">${th("web_does_not_let_apps_remove_tracks", h(service.label(env)))}</div>""")
+        body.append(ToolLook.rows(groups.take(200).map { g -> ToolLook.song(g.first().title, g.first().artistLine, """<span class="badge">×${g.size}</span>""") }, groups.size - 200))
     }
-    send(r.ex, 200, page(tx("tools_dedupe_title"), body.toString()))
+    body.append(ToolLook.about(th("web_finds_the_tracks_a_playlist_has")))
+    send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + ToolLook.look(body.toString())))
 }
 
 // ------------------------------------------------------------------ unplayable tracks
@@ -464,11 +462,8 @@ private fun Web.mbTagsTool(r: Web.Req) {
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p>${h(note)}</p>""")
-    body.append(Html.postButton("/tools/mbtags", tx("web_check", service.label(env)), fields = mapOf("service" to service.id)))
-    body.append("""<p class="muted">$PICARD_LINK</p></div>""")
-    send(r.ex, 200, page(title, body.toString()))
+    val check = """<div class="card wt-form"><div class="wt-do">${Html.postButton("/tools/mbtags", tx("web_check", service.label(env)), fields = mapOf("service" to service.id))}</div></div>"""
+    send(r.ex, 200, page(title, notice(r) + ToolLook.look(check + ToolLook.about(h(note), PICARD_LINK))))
 }
 
 private const val MBTAGS_SHOWN = 500
@@ -477,10 +472,10 @@ private val PICARD_LINK get() = """${th("web_tags_are_written_by_a_tagger", """<
 private fun Web.mbTagsResult(service: MusicProvider, tags: LibraryTools.MbidTags): String {
     val name = h(service.label(env))
     if (tags.total == 0) return """<div class="card err">${th("web_did_not_list_its_songs", name)}</div>"""
-    if (tags.untagged.isEmpty()) return """<div class="card ok">${th("web_all_songs_on_have_musicbrainz_tags", tags.total, name)}</div>"""
-    val sb = StringBuilder("""<div class="card"><p>${th("web_of_songs_on_have_no_musicbrainz", tags.untagged.size, tags.total, name)}</p><p class="muted">$PICARD_LINK</p><ul>""")
-    tags.untagged.take(MBTAGS_SHOWN).forEach { t -> sb.append("<li>${h(t.artistLine)} — ${h(t.title)}${if (t.album.isNotBlank()) """ <span class="muted">${h(t.album)}</span>""" else ""}</li>") }
-    sb.append("</ul>")
-    if (tags.untagged.size > MBTAGS_SHOWN) sb.append("""<p class="muted">…${th("web_and_more_3", tags.untagged.size - MBTAGS_SHOWN)}</p>""")
-    return sb.append("</div>").toString()
+    if (tags.untagged.isEmpty()) return ToolLook.look(ToolLook.allGood(tx("web_all_songs_on_have_musicbrainz_tags", tags.total, service.label(env))))
+    return ToolLook.look(
+        ToolLook.top(tags.untagged.size, "", html = th("web_of_songs_on_have_no_musicbrainz", tags.untagged.size, tags.total, name)) +
+            """<div class="card">$PICARD_LINK</div>""" +
+            ToolLook.rows(tags.untagged.take(MBTAGS_SHOWN).map { t -> ToolLook.song(t.title, listOf(t.artistLine, t.album).filter { it.isNotBlank() }.joinToString(" · ")) }, tags.untagged.size - MBTAGS_SHOWN),
+    )
 }

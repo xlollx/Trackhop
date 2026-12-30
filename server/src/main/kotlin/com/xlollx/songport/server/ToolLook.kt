@@ -10,9 +10,9 @@ import com.xlollx.songport.server.Html.h
 internal object ToolLook {
     const val DOWNLOAD = """<svg class="mi" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>"""
 
-    /** The page's number, what it counts, and the button beside it. */
-    fun top(n: Int, line: String, action: String = ""): String =
-        """<div class="wt-top"><div><b class="wt-n" id="wt-n">$n</b><span id="wt-s">${h(line)}</span></div>$action</div>"""
+    /** The page's number, what it counts, and the button beside it. [html]: [line] where it has marks of its own. */
+    fun top(n: Int, line: String, action: String = "", html: String = h(line)): String =
+        """<div class="wt-top"><div><b class="wt-n" id="wt-n">$n</b><span id="wt-s">$html</span></div>$action</div>"""
 
     /** The Export button and its menu: each way out's name, by its address. */
     fun exports(links: List<Pair<String, String>>): String =
@@ -30,11 +30,31 @@ internal object ToolLook {
     fun more(vararg parts: String, title: String = tx("howto_title")): String =
         """<details class="wt-how"><summary>${h(title)}</summary>${parts.filter { it.isNotEmpty() }.joinToString("") { "<p>$it</p>" }}</details>"""
 
-    /** A song in a list: its title, and under it what else is known. */
-    fun song(title: String, line: String): String = """<div class="wt-s"><b>${h(title)}</b>${if (line.isEmpty()) "" else "<small>${h(line)}</small>"}</div>"""
+    /** A song in a list: its title, under it what else is known, and at its end what was found of it ([end], in HTML). */
+    fun song(title: String, line: String, end: String = ""): String {
+        val words = """<b>${h(title)}</b>${if (line.isEmpty()) "" else "<small>${h(line)}</small>"}"""
+        return if (end.isEmpty()) """<div class="wt-s">$words</div>""" else """<div class="wt-s wt-e"><span>$words</span>$end</div>"""
+    }
+
+    /** [rows] in one card, and in words how many there are beyond them. */
+    fun rows(rows: List<String>, more: Int = 0): String =
+        """<div class="card wt-l">${rows.joinToString("")}</div>${if (more > 0) """<p class="wt-foot muted">…${th("web_and_more_3", more)}</p>""" else ""}"""
+
+    /** [html] in the tools' look. */
+    fun look(html: String): String = """$STYLE<div class="wt">$html</div>"""
+
+    /** What the tool is about ([parts], in HTML): read once, so it is at the page's end. */
+    fun about(vararg parts: String): String = parts.filter { it.isNotEmpty() }.joinToString("") { """<p class="wt-foot muted">$it</p>""" }
+
+    /** What the page works on, as a row that leads to another choice: [line] says where it is and that it can change. */
+    fun chosen(href: String, name: String, line: String, icon: String = "list"): String =
+        """<a class="card wt-w" href="${h(href)}">${PhoneLook.icon(icon)}<span><b>${h(name)}</b><small>${h(line)}</small></span></a>"""
 
     /** Nothing to show, and that is good. */
     fun allGood(text: String): String = """<div class="wt-none"><span class="ei good">${PhoneLook.icon("check")}</span><p>${h(text)}</p></div>"""
+
+    /** The row an address names ("#folder") is open. */
+    const val OPEN = """<script>(function(){function o(){var d=document.querySelector('.wt-set[data-of="'+location.hash.slice(1).replace(/[^a-z]/g,'')+'"]');if(d){d.open=true;d.scrollIntoView()}}o();addEventListener('hashchange',o)})()</script>"""
 
     private const val CART = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 18a2 2 0 100 4 2 2 0 000-4zM1 2v2h2l3.6 7.59-1.35 2.45A2 2 0 007 17h12v-2H7.42l1.1-2h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4.96A1 1 0 0020 4H5.21l-.94-2zm16 16a2 2 0 100 4 2 2 0 000-4z'/%3E%3C/svg%3E\")"
 
@@ -72,5 +92,12 @@ internal object ToolLook {
 .wt-how>label:first-of-type{margin-top:0!important}.wt-how .muted{font-size:14px}.wt-then{margin-top:20px;border-top:1px solid var(--line)}
 @media (max-width:260px){.wt-w>.mi{display:none}}
 .wt-s{padding:10px 14px;overflow-wrap:anywhere}.wt-s+.wt-s{border-top:1px solid var(--line)}.wt-s b{display:block;font-weight:500;font-size:16px}.wt-s small{display:block;font-size:14px;color:var(--ink-2)}
+.wt-e{display:flex;align-items:center;gap:12px}.wt-e>span:first-child{flex:1;min-width:0}.wt-e>.badge{flex:none;margin:0}
+.wt-foot+.wt-foot{margin-top:8px}.wt .wt-form form.inline{margin:0}.wt-form .wt-do button,.wt-top form button{min-height:48px;margin:0}
+@media (max-width:599px){.wt-form .wt-do>button:first-child,.wt-form .wt-do>form:first-child,.wt-form .wt-do>form:first-child>button{flex:1 1 100%;width:100%}}
+.wt-l>details+details{border-top:1px solid var(--line)}.wt-l>details>summary{cursor:pointer;list-style:none;min-height:60px;box-sizing:border-box}.wt-l>details>summary::-webkit-details-marker{display:none}
+.wt-l>details>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px;border:solid var(--ink-3);border-width:2px 2px 0 0;transform:rotate(135deg)}.wt-l>details[open]>summary::after{transform:rotate(-45deg)}
+.wt-t1{margin-bottom:12px}.wt-t1>small{display:block;font-size:14px;color:var(--ink-2)}.wt-t1>p{margin:10px 0;overflow-wrap:anywhere}.wt-t1 .wt-do{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}.wt-t1 .wt-do form{margin:0}.wt-t1 .wt-do button,.wt-t1 .wt-do .button{min-height:44px;margin:0}
+.wt-in{padding:0 14px 14px}.wt-in ol{margin:0 0 10px;padding-inline-start:28px}.wt-in li{padding:2px 0;overflow-wrap:anywhere}.wt-in .wt-do{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.wt-in .wt-do form{margin:0}.wt-in .wt-do button{min-height:44px;margin:0}
 </style>"""
 }

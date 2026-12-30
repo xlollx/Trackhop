@@ -3,6 +3,7 @@ package com.xlollx.songport.flows
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTouchInput
@@ -65,7 +66,10 @@ class ToolPagesFlowTest : FlowTest() {
     }
 
     /** The service the tools work on: the first that is connected. */
-    private fun only(vararg ids: String) { FakeWorld.connected.clear(); FakeWorld.connected += ids }
+    private fun only(vararg ids: String) {
+        FakeWorld.connected.clear(); FakeWorld.connected += ids
+        instr.runOnMainSync { store.updateSettings { it.copy(connectors = ids.toList(), connectorsInit = true) } }
+    }
 
     private fun mode(mode: String) = instr.runOnMainSync { store.updateSettings { it.copy(themeMode = mode) } }
 
@@ -118,7 +122,8 @@ class ToolPagesFlowTest : FlowTest() {
         click(s(R.string.tools_dedupe_remove, 4))
         waitFor("the copies gone") { FakeWorld.playlist("spotify", "Gym")!!.tracks.size == 6 }
         waitText(s(R.string.tools_dedupe_done, 4))
-        // Looked at again: none.
+        // Looked at again: none. The button rests until the line of the removal has gone.
+        waitFor("the button to look again") { compose.onAllNodes(hasText(s(R.string.tools_dedupe_scan)) and hasClickAction() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         click(s(R.string.tools_dedupe_scan))
         waitText(s(R.string.tools_dedupe_none))
         snapshot("tools-dedupe-none")
@@ -129,9 +134,9 @@ class ToolPagesFlowTest : FlowTest() {
         openTool(R.string.tools_export_title)
         pick("Road Trip")
         click(s(R.string.tools_export_save))
-        waitText("XSPF", substring = true)
+        waitText(s(R.string.export_format, "XSPF"))
         clickAway()
-        waitGone("XSPF", substring = true)
+        waitGone(s(R.string.export_format, "XSPF"))
     }
 
     private fun clickAway() { shell("input keyevent 4"); compose.waitForIdle() }

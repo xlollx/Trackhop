@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
@@ -41,7 +43,6 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -67,6 +68,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -286,300 +288,277 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState, onSyn
         Op.SHUFFLE -> listOf(i.name to PlaylistOps.shuffle(sources.first()))
     }
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.tools_make_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                HelpButton(Helps.make)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!provider.canWrite || !provider.canCreatePlaylists) {
+            PageNote(stringResource(R.string.tools_make_cannot_create, provider.displayName), tone = Tone.Error)
+            ToolAbout(stringResource(R.string.tools_make_desc))
+            return@Column
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Op.entries.forEach { o ->
+                FilterChip(selected = op == o, onClick = { op = o; if (o != Op.MERGE) picked = picked.take(1) }, label = { Text(stringResource(o.labelRes)) })
             }
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.tools_make_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!provider.canWrite || !provider.canCreatePlaylists) {
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.tools_make_cannot_create, provider.displayName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                return@Column
-            }
-            Spacer(Modifier.height(10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Op.entries.forEach { o ->
-                    FilterChip(selected = op == o, onClick = { op = o; if (o != Op.MERGE) picked = picked.take(1) }, label = { Text(stringResource(o.labelRes)) })
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            val items = lists
-            if (items == null) {
-                Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.loading)) }
-            } else {
-                // Le playlist scelte, con la croce per toglierle (solo nell'unione ce n'e' piu' di una).
-                picked.forEachIndexed { i, pl ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.weight(1f)) {
-                            Text(pl.name, style = MaterialTheme.typography.bodyMedium)
-                            if (pl.trackCount >= 0) Text(stringResource(R.string.tracks_count, pl.trackCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        IconButton(onClick = { picked = picked.filterIndexed { j, _ -> j != i } }) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.delete)) }
+        }
+        // Le playlist scelte, con la croce per toglierle (solo nell'unione ce n'e' piu' di una).
+        if (picked.isNotEmpty()) ToolRows(picked) { pl, first, last ->
+            Column(Modifier.clip(rowShape(first, last)).background(LocalThemeLook.current.tokens.card)) {
+                if (!first) HorizontalDivider(Modifier.padding(start = 76.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
+                    PlaylistThumb(pl.name, pl.id, 48.dp, imageUrl = pl.imageUrl)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(pl.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        if (pl.trackCount >= 0) Text(stringResource(R.string.tracks_count, pl.trackCount), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                }
-                if (picked.isEmpty() || op == Op.MERGE) {
-                    PlaylistChoice(
-                        stringResource(if (picked.isEmpty()) R.string.editor_playlist else R.string.tools_make_add_playlist),
-                        items.filter { p -> picked.none { it.id == p.id } }, null, provider, onPick = { picked = picked + it },
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            when (op) {
-                Op.MERGE -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Kept up to date it holds each song once: the tick is on, and not a choice.
-                    TickRow(stringResource(R.string.tools_make_drop_duplicates), null, dropDuplicates || keep, enabled = !keep) { dropDuplicates = it }
-                    TickRow(stringResource(R.string.merge_keep), stringResource(R.string.merge_keep_desc), keep, Modifier.testTag("merge_keep")) { keep = it }
-                    if (keep) {
-                        if (provider.serviceId == "spotify" && picked.any { ChangingPlaylists.madeBySpotify(it.name) }) {
-                            SpotifyOwnPlaylistNote(quickRoute = com.xlollx.songport.providers.BridgePlugin.installed(ctx), onConnect = onGoToAccounts)
-                        }
-                        if (provider.canRemoveTracks) TwoAnswers(
-                            stringResource(R.string.merge_keep_now) to stringResource(R.string.merge_keep_now_desc),
-                            stringResource(R.string.merge_keep_all) to stringResource(R.string.merge_keep_all_desc), second = keepAll,
-                        ) { keepAll = it }
-                        else Text(stringResource(R.string.merge_keep_no_removals, provider.displayName), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.merge_keep_often), style = MaterialTheme.typography.titleSmall)
-                        TimingPicker(every, at, days, onEvery = { every = it }, onAt = { at = it }, onDays = { days = it }, manual = false)
-                    }
-                }
-                Op.SPLIT -> if (first != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // The one question first: how to split, each answer with what it makes.
-                    Text(stringResource(R.string.tools_make_split_by), style = MaterialTheme.typography.titleSmall)
-                    val topArtist = firstTracks?.let { PlaylistOps.ranked(it, PlaylistOps.GroupKey.ARTIST).firstOrNull()?.first }
-                    val topAlbum = firstTracks?.let { PlaylistOps.ranked(it, PlaylistOps.GroupKey.ALBUM).firstOrNull()?.first }
-                    SplitMode.entries.forEach { m ->
-                        val example = when (m) {
-                            SplitMode.ARTIST -> topArtist?.let { stringResource(R.string.tools_make_part_named, first.name, it) }
-                            SplitMode.ALBUM -> topAlbum?.let { stringResource(R.string.tools_make_part_named, first.name, it) }
-                            else -> null
-                        }
-                        SplitChoice(
-                            icon = when (m) { SplitMode.ARTIST -> Icons.Outlined.Person; SplitMode.ALBUM -> Icons.Outlined.Album; SplitMode.SONG -> Icons.Outlined.Checklist; SplitMode.SIZE -> Icons.Outlined.ContentCut },
-                            title = stringResource(m.titleRes), desc = stringResource(m.descRes),
-                            example = example?.let { stringResource(R.string.tools_make_split_eg, it) },
-                            selected = splitMode == m, onClick = { splitMode = m },
-                        )
-                    }
-                    val mode = splitMode
-                    if (mode == SplitMode.SIZE) OutlinedTextField(
-                        value = splitSize, onValueChange = { v -> splitSize = v.filter { it.isDigit() }.take(4) },
-                        label = { Text(stringResource(R.string.tools_make_split_size)) }, singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
-                    ) else if (mode != null && firstTracks == null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.loading)) }
-                    } else if (mode != null && firstTracks != null) {
-                        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                        val cap = PlaylistOps.maxPicks(restAsPart)
-                        if (mode == SplitMode.SONG) SongPicker(
-                            tracks = firstTracks, parts = songParts, filling = filling.coerceIn(0, songParts.lastIndex), onFilling = { filling = it },
-                            canAdd = songParts.size < cap, onAdd = { songParts = songParts + listOf(emptyList()); filling = songParts.lastIndex },
-                            onRemove = { n ->
-                                songParts = songParts.filterIndexed { j, _ -> j != n }
-                                // The typed names follow their parts down one place.
-                                partNames = partNames.filterKeys { !it.startsWith("s:") } + partNames.mapNotNull { (k, v) ->
-                                    val j = k.removePrefix("s:").takeIf { k.startsWith("s:") }?.toIntOrNull() ?: return@mapNotNull null
-                                    if (j == n) null else (if (j > n) "s:${j - 1}" else k) to v
-                                }
-                                filling = filling.coerceAtMost(songParts.lastIndex)
-                            },
-                            onToggle = { pos ->
-                                val at = filling.coerceIn(0, songParts.lastIndex)
-                                val inHere = pos in songParts[at]
-                                songParts = songParts.mapIndexed { j, l -> if (j == at) (if (inHere) l - pos else l + pos) else l - pos }
-                            },
-                            filter = filter, onFilter = { filter = it },
-                        ) else {
-                            val values = PlaylistOps.ranked(firstTracks, if (mode == SplitMode.ARTIST) PlaylistOps.GroupKey.ARTIST else PlaylistOps.GroupKey.ALBUM)
-                            val ticked = picks.flatten().map { it.trim().lowercase() }.toSet()
-                            ValuePicker(
-                                title = stringResource(if (mode == SplitMode.ARTIST) R.string.tools_make_pick_artists else R.string.tools_make_pick_albums),
-                                cap = cap, values = values, ticked = ticked, atCap = picks.size >= cap,
-                                onToggle = { v, on ->
-                                    val k = v.trim().lowercase()
-                                    picks = if (on) picks + listOf(listOf(v)) else picks.map { p -> p.filter { it.trim().lowercase() != k } }.filter { it.isNotEmpty() }
-                                },
-                                filter = filter, onFilter = { filter = it }, showAll = showAll, onShowAll = { showAll = it },
-                            )
-                        }
-                        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                        // The songs no part took: said in so many words, with how many they are.
-                        // (With the rest left out, the choice stays in view, so it can always be taken back.)
-                        if (restCount == 0 && restAsPart) Text(stringResource(R.string.tools_make_rest_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else {
-                            Text(stringResource(R.string.tools_make_rest_title, restCount), style = MaterialTheme.typography.titleSmall)
-                            RadioRow(stringResource(R.string.tools_make_rest_keep), restAsPart) { restAsPart = true }
-                            RadioRow(stringResource(R.string.tools_make_rest_drop, first.name), !restAsPart) { restAsPart = false }
-                        }
-                    }
-                }
-                Op.SORT -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        listOf(
-                            PlaylistOps.SortKey.ARTIST to R.string.tools_make_sort_artist,
-                            PlaylistOps.SortKey.TITLE to R.string.tools_make_sort_title,
-                            PlaylistOps.SortKey.ALBUM to R.string.tools_make_sort_album,
-                            PlaylistOps.SortKey.YEAR to R.string.tools_make_sort_year,
-                            PlaylistOps.SortKey.ADDED to R.string.tools_make_sort_added,
-                            PlaylistOps.SortKey.DURATION to R.string.tools_make_sort_duration,
-                            PlaylistOps.SortKey.REVERSE to R.string.tools_make_sort_reverse,
-                        ).forEach { (k, res) -> FilterChip(selected = sortKey == k, onClick = { sortKey = k; if (thenKey == k || k == PlaylistOps.SortKey.REVERSE) thenKey = null }, label = { Text(stringResource(res)) }) }
-                    }
-                    // A second level: among the tracks equal on the first key; equal on both, they keep their order.
-                    if (sortKey != PlaylistOps.SortKey.REVERSE) {
-                        Text(stringResource(R.string.tools_make_then), style = MaterialTheme.typography.labelLarge)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            FilterChip(selected = thenKey == null, onClick = { thenKey = null }, label = { Text(stringResource(R.string.tools_make_then_none)) })
-                            listOf(
-                                PlaylistOps.SortKey.ARTIST to R.string.tools_make_sort_artist,
-                                PlaylistOps.SortKey.ALBUM to R.string.tools_make_sort_album,
-                                PlaylistOps.SortKey.TITLE to R.string.tools_make_sort_title,
-                                PlaylistOps.SortKey.YEAR to R.string.tools_make_sort_year,
-                                PlaylistOps.SortKey.ADDED to R.string.tools_make_sort_added,
-                                PlaylistOps.SortKey.DURATION to R.string.tools_make_sort_duration,
-                            ).filter { it.first != sortKey }.forEach { (k, res) -> FilterChip(selected = thenKey == k, onClick = { thenKey = k }, label = { Text(stringResource(res)) }) }
-                        }
-                    }
-                }
-                Op.GROUP -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf(PlaylistOps.GroupKey.ARTIST to R.string.tools_make_by_artist, PlaylistOps.GroupKey.ALBUM to R.string.tools_make_by_album)
-                        .forEach { (k, res) -> FilterChip(selected = groupKey == k, onClick = { groupKey = k }, label = { Text(stringResource(res)) }) }
-                }
-                else -> {}
-            }
-            Spacer(Modifier.height(8.dp))
-            // A split by picks names each playlist in its summary below; the rest have one name here.
-            if (!byPicks) OutlinedTextField(
-                value = shownName, onValueChange = { name = it; nameEdited = true },
-                label = { Text(stringResource(if (op == Op.SPLIT) R.string.tools_make_split_base_name else R.string.editor_new_playlist_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(10.dp))
-            // Why Create is not ready yet, in one line; null when it is.
-            val size = splitSize.toIntOrNull() ?: 0
-            val why: String? = when {
-                op != Op.SPLIT || first == null || splitMode == null -> null
-                splitMode == SplitMode.SIZE -> if (size > 0) null else stringResource(R.string.tools_make_split_size)
-                firstTracks == null -> null
-                planned.isEmpty() -> stringResource(R.string.tools_make_need_one)
-                planned.size > PlaylistOps.maxPicks(restAsPart) -> stringResource(R.string.tools_make_too_many, PlaylistOps.MAX_PARTS)
-                !PlaylistOps.canSplit(planned.size, restAsPart) -> stringResource(R.string.tools_make_need_two)
-                else -> planned.indices.firstOrNull { partCounts[it] == 0 }?.let { stringResource(R.string.tools_make_need_songs, planned[it].part.name) }
-            }
-            val ready = picked.isNotEmpty() && shownName.isNotBlank() && (op != Op.MERGE || picked.size >= 2) &&
-                (op != Op.SPLIT || splitMode != null && why == null && (splitMode == SplitMode.SIZE || firstTracks != null))
-            // The plain result of a split, live: what will be created, each with its name and size.
-            if (op == Op.SPLIT && firstTracks != null && splitMode != null && (splitMode == SplitMode.SIZE && size > 0 || byPicks && planned.isNotEmpty())) {
-                val rows: List<Triple<String?, String, Int>> = if (splitMode == SplitMode.SIZE) firstTracks.chunked(size).mapIndexed { n, l -> Triple(null, stringResource(R.string.tools_make_part_name, base, n + 1), l.size) }
-                else planned.mapIndexed { n, p -> Triple(p.key, p.defaultName, partCounts[n]) } + if (restAsPart && restCount > 0) listOf(Triple("rest", restDefault, restCount)) else emptyList()
-                SplitSummary(
-                    rows = rows, names = partNames, onName = { k, v -> partNames = partNames + (k to v) },
-                    // By artist or album, a part can take in another's artists (several in one playlist) and give them back.
-                    together = if (splitMode == SplitMode.ARTIST || splitMode == SplitMode.ALBUM) picks else null,
-                    onTogether = { from, into -> picks = picks.mapIndexed { j, p -> if (j == into) p + picks[from] else p }.filterIndexed { j, _ -> j != from } },
-                    onApart = { n -> if (picks.size - 1 + picks[n].size <= PlaylistOps.maxPicks(restAsPart)) picks = picks.take(n) + picks[n].map { listOf(it) } + picks.drop(n + 1) },
-                    shownName = { row -> partNames[row.first ?: ""]?.trim()?.ifEmpty { null } ?: row.second },
-                )
-                Spacer(Modifier.height(6.dp))
-            }
-            if (why != null) {
-                Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(6.dp))
-            }
-            val shown = preview?.takeIf { it.inputs == inputs }
-            if (shown != null) {
-                Spacer(Modifier.height(4.dp))
-                BeforeAfter(shown.before, shown.after)
-                Spacer(Modifier.height(10.dp))
-            }
-            // Creates what [next] gives in the app's scope: leaving the page, or turning the screen, doesn't stop it half way.
-            fun make(next: suspend () -> MakePlan) = making.start(
-                next, create = { n, tracks, onProgress -> Tools.createWith(app, provider, n, com.xlollx.songport.sync.Signature.forNew(app.env), tracks, onProgress) },
-                done = { p ->
-                    (if (p.parts.size == 1) app.getString(R.string.tools_make_done, p.parts.first().first, p.added) else app.getString(R.string.tools_make_done_parts, p.parts.size, p.added)) +
-                        (if (p.failed > 0) " · " + app.getString(R.string.tools_make_failed, p.failed) else "")
-                },
-                problem = { it.userMessage(app) },
-                partly = { p -> app.getString(R.string.tools_make_partly, p.made, p.parts.size) },
-                away = { android.widget.Toast.makeText(app, it, android.widget.Toast.LENGTH_LONG).show() },
-            )
-            // Made and kept up to date: what was done, and where it is changed.
-            kept?.let { id -> remember(id) { Store.get(ctx).job(id) } }?.let { job ->
-                NoticeBox(title = job.name, text = KeptMerge.said(ctx.env, job, timingLabel(job)), error = false) {
-                    Button(onClick = onSyncStarted) { Text(stringResource(R.string.tab_syncs)) }
-                    TextButton(onClick = { kept = null }) { Text(stringResource(R.string.notice_dismiss)) }
-                }
-                Spacer(Modifier.height(10.dp))
-            }
-            // Stopped after some of its playlists: how many are there, why, and the others on a tap.
-            val left = making.left?.takeIf { it.provider == provider.id }
-            if (left != null) {
-                NoticeBox(title = stringResource(R.string.tools_make_partly, left.made, left.parts.size), text = left.stopped.orEmpty(), error = false) {
-                    Button(onClick = { make { left } }) { Text(stringResource(R.string.connect_continue)) }
-                    TextButton(onClick = { making.left = null }) { Text(stringResource(R.string.notice_dismiss)) }
-                }
-                Spacer(Modifier.height(10.dp))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-                if (busy || previewing) {
-                    CircularProgressIndicator(Modifier.size(18.dp))
-                    if (busy) making.progress?.let { Text(stringResource(R.string.tools_progress_make, it.done, it.total), style = MaterialTheme.typography.bodySmall) }
-                }
-                // Preview: the list as it is next to the result, nothing created yet.
-                OutlinedButton(enabled = !busy && !previewing && ready && op != Op.COPY, onClick = {
-                    previewing = true
-                    val i = inputs
-                    val chosen = picked
-                    scope.launch {
-                        try {
-                            val sources = chosen.map { tracksOf(it) }
-                            preview = MakePreview(i, chosen.zip(sources).map { (pl, t) -> pl.name to t }, plan(i, sources))
-                        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-                            snackbar.showSnackbar(e.userMessage(ctx))
-                        }
-                        previewing = false
-                    }
-                }) {
-                    Icon(Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.tools_make_preview))
-                }
-                Button(enabled = !busy && !previewing && ready, onClick = {
-                    if (keeps) {
-                        try {
-                            val job = KeptMerge.make(app.env, provider, base, picked, keepAll || !provider.canRemoveTracks) {
-                                Timing.apply(it, every, at, days.split(",").mapNotNull { d -> d.trim().toIntOrNull() })
-                            }
-                            Scheduler.apply(app, job)
-                            Scheduler.runNow(app, job.id)
-                            // Done: the form is ready for another, and nothing is made twice by a second tap.
-                            kept = job.id; picked = emptyList(); keep = false; nameEdited = false; name = ""; preview = null
-                            focus.clearFocus()
-                        } catch (e: Exception) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
-                        return@Button
-                    }
-                    val i = inputs
-                    val chosen = picked
-                    // What the preview showed, when nothing changed since: exactly that is made.
-                    val ready0 = preview?.takeIf { it.inputs == i }
-                    // The same choices as a creation stopped half way: it goes on from there, instead of making its first playlists again.
-                    make {
-                        left?.takeIf { it.inputs == i } ?: MakePlan(provider.id, i, ready0?.after ?: plan(i, chosen.map { tracksOf(it) })).also {
-                            if (it.parts.isEmpty()) throw IllegalStateException(app.getString(R.string.tools_make_preview_none))
-                        }
-                    }
-                }) {
-                    val n = when {
-                        op != Op.SPLIT || !ready || firstTracks == null -> 0
-                        splitMode == SplitMode.SIZE -> firstTracks.chunked(size.coerceAtLeast(1)).size
-                        else -> partCounts.count { it > 0 } + if (restAsPart && restCount > 0) 1 else 0
-                    }
-                    Text(if (n > 1) pluralStringResource(R.plurals.tools_make_run_n, n, n) else stringResource(R.string.tools_make_run))
+                    IconButton(onClick = { picked = picked.filter { it !== pl } }) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.delete)) }
                 }
             }
         }
+        if (picked.isEmpty() || op == Op.MERGE) PlaylistChoice(
+            stringResource(if (picked.isEmpty()) R.string.editor_playlist else R.string.tools_make_add_playlist),
+            lists?.filter { p -> picked.none { it.id == p.id } }, null, provider, onPick = { picked = picked + it },
+        )
+        // What the way chosen above asks for, in a card of its own.
+        if (op == Op.MERGE || op == Op.SORT || op == Op.GROUP || op == Op.SPLIT && first != null) PageCard(shape = MaterialTheme.shapes.large) { Column(Modifier.padding(16.dp)) {
+        when (op) {
+            Op.MERGE -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Kept up to date it holds each song once: the tick is on, and not a choice.
+                TickRow(stringResource(R.string.tools_make_drop_duplicates), null, dropDuplicates || keep, enabled = !keep) { dropDuplicates = it }
+                TickRow(stringResource(R.string.merge_keep), stringResource(R.string.merge_keep_desc), keep, Modifier.testTag("merge_keep")) { keep = it }
+                if (keep) {
+                    if (provider.serviceId == "spotify" && picked.any { ChangingPlaylists.madeBySpotify(it.name) }) {
+                        SpotifyOwnPlaylistNote(quickRoute = com.xlollx.songport.providers.BridgePlugin.installed(ctx), onConnect = onGoToAccounts)
+                    }
+                    if (provider.canRemoveTracks) TwoAnswers(
+                        stringResource(R.string.merge_keep_now) to stringResource(R.string.merge_keep_now_desc),
+                        stringResource(R.string.merge_keep_all) to stringResource(R.string.merge_keep_all_desc), second = keepAll,
+                    ) { keepAll = it }
+                    else Text(stringResource(R.string.merge_keep_no_removals, provider.displayName), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.merge_keep_often), style = MaterialTheme.typography.titleSmall)
+                    TimingPicker(every, at, days, onEvery = { every = it }, onAt = { at = it }, onDays = { days = it }, manual = false)
+                }
+            }
+            Op.SPLIT -> if (first != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The one question first: how to split, each answer with what it makes.
+                Text(stringResource(R.string.tools_make_split_by), style = MaterialTheme.typography.titleSmall)
+                val topArtist = firstTracks?.let { PlaylistOps.ranked(it, PlaylistOps.GroupKey.ARTIST).firstOrNull()?.first }
+                val topAlbum = firstTracks?.let { PlaylistOps.ranked(it, PlaylistOps.GroupKey.ALBUM).firstOrNull()?.first }
+                SplitMode.entries.forEach { m ->
+                    val example = when (m) {
+                        SplitMode.ARTIST -> topArtist?.let { stringResource(R.string.tools_make_part_named, first.name, it) }
+                        SplitMode.ALBUM -> topAlbum?.let { stringResource(R.string.tools_make_part_named, first.name, it) }
+                        else -> null
+                    }
+                    SplitChoice(
+                        icon = when (m) { SplitMode.ARTIST -> Icons.Outlined.Person; SplitMode.ALBUM -> Icons.Outlined.Album; SplitMode.SONG -> Icons.Outlined.Checklist; SplitMode.SIZE -> Icons.Outlined.ContentCut },
+                        title = stringResource(m.titleRes), desc = stringResource(m.descRes),
+                        example = example?.let { stringResource(R.string.tools_make_split_eg, it) },
+                        selected = splitMode == m, onClick = { splitMode = m },
+                    )
+                }
+                val mode = splitMode
+                if (mode == SplitMode.SIZE) OutlinedTextField(
+                    value = splitSize, onValueChange = { v -> splitSize = v.filter { it.isDigit() }.take(4) },
+                    label = { Text(stringResource(R.string.tools_make_split_size)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
+                ) else if (mode != null && firstTracks == null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.loading)) }
+                } else if (mode != null && firstTracks != null) {
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    val cap = PlaylistOps.maxPicks(restAsPart)
+                    if (mode == SplitMode.SONG) SongPicker(
+                        tracks = firstTracks, parts = songParts, filling = filling.coerceIn(0, songParts.lastIndex), onFilling = { filling = it },
+                        canAdd = songParts.size < cap, onAdd = { songParts = songParts + listOf(emptyList()); filling = songParts.lastIndex },
+                        onRemove = { n ->
+                            songParts = songParts.filterIndexed { j, _ -> j != n }
+                            // The typed names follow their parts down one place.
+                            partNames = partNames.filterKeys { !it.startsWith("s:") } + partNames.mapNotNull { (k, v) ->
+                                val j = k.removePrefix("s:").takeIf { k.startsWith("s:") }?.toIntOrNull() ?: return@mapNotNull null
+                                if (j == n) null else (if (j > n) "s:${j - 1}" else k) to v
+                            }
+                            filling = filling.coerceAtMost(songParts.lastIndex)
+                        },
+                        onToggle = { pos ->
+                            val at = filling.coerceIn(0, songParts.lastIndex)
+                            val inHere = pos in songParts[at]
+                            songParts = songParts.mapIndexed { j, l -> if (j == at) (if (inHere) l - pos else l + pos) else l - pos }
+                        },
+                        filter = filter, onFilter = { filter = it },
+                    ) else {
+                        val values = PlaylistOps.ranked(firstTracks, if (mode == SplitMode.ARTIST) PlaylistOps.GroupKey.ARTIST else PlaylistOps.GroupKey.ALBUM)
+                        val ticked = picks.flatten().map { it.trim().lowercase() }.toSet()
+                        ValuePicker(
+                            title = stringResource(if (mode == SplitMode.ARTIST) R.string.tools_make_pick_artists else R.string.tools_make_pick_albums),
+                            cap = cap, values = values, ticked = ticked, atCap = picks.size >= cap,
+                            onToggle = { v, on ->
+                                val k = v.trim().lowercase()
+                                picks = if (on) picks + listOf(listOf(v)) else picks.map { p -> p.filter { it.trim().lowercase() != k } }.filter { it.isNotEmpty() }
+                            },
+                            filter = filter, onFilter = { filter = it }, showAll = showAll, onShowAll = { showAll = it },
+                        )
+                    }
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    // The songs no part took: said in so many words, with how many they are.
+                    // (With the rest left out, the choice stays in view, so it can always be taken back.)
+                    if (restCount == 0 && restAsPart) Text(stringResource(R.string.tools_make_rest_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else {
+                        Text(stringResource(R.string.tools_make_rest_title, restCount), style = MaterialTheme.typography.titleSmall)
+                        RadioRow(stringResource(R.string.tools_make_rest_keep), restAsPart) { restAsPart = true }
+                        RadioRow(stringResource(R.string.tools_make_rest_drop, first.name), !restAsPart) { restAsPart = false }
+                    }
+                }
+            }
+            Op.SORT -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf(
+                        PlaylistOps.SortKey.ARTIST to R.string.tools_make_sort_artist,
+                        PlaylistOps.SortKey.TITLE to R.string.tools_make_sort_title,
+                        PlaylistOps.SortKey.ALBUM to R.string.tools_make_sort_album,
+                        PlaylistOps.SortKey.YEAR to R.string.tools_make_sort_year,
+                        PlaylistOps.SortKey.ADDED to R.string.tools_make_sort_added,
+                        PlaylistOps.SortKey.DURATION to R.string.tools_make_sort_duration,
+                        PlaylistOps.SortKey.REVERSE to R.string.tools_make_sort_reverse,
+                    ).forEach { (k, res) -> FilterChip(selected = sortKey == k, onClick = { sortKey = k; if (thenKey == k || k == PlaylistOps.SortKey.REVERSE) thenKey = null }, label = { Text(stringResource(res)) }) }
+                }
+                // A second level: among the tracks equal on the first key; equal on both, they keep their order.
+                if (sortKey != PlaylistOps.SortKey.REVERSE) {
+                    Text(stringResource(R.string.tools_make_then), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilterChip(selected = thenKey == null, onClick = { thenKey = null }, label = { Text(stringResource(R.string.tools_make_then_none)) })
+                        listOf(
+                            PlaylistOps.SortKey.ARTIST to R.string.tools_make_sort_artist,
+                            PlaylistOps.SortKey.ALBUM to R.string.tools_make_sort_album,
+                            PlaylistOps.SortKey.TITLE to R.string.tools_make_sort_title,
+                            PlaylistOps.SortKey.YEAR to R.string.tools_make_sort_year,
+                            PlaylistOps.SortKey.ADDED to R.string.tools_make_sort_added,
+                            PlaylistOps.SortKey.DURATION to R.string.tools_make_sort_duration,
+                        ).filter { it.first != sortKey }.forEach { (k, res) -> FilterChip(selected = thenKey == k, onClick = { thenKey = k }, label = { Text(stringResource(res)) }) }
+                    }
+                }
+            }
+            Op.GROUP -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(PlaylistOps.GroupKey.ARTIST to R.string.tools_make_by_artist, PlaylistOps.GroupKey.ALBUM to R.string.tools_make_by_album)
+                    .forEach { (k, res) -> FilterChip(selected = groupKey == k, onClick = { groupKey = k }, label = { Text(stringResource(res)) }) }
+            }
+            else -> {}
+        }
+        } }
+        // A split by picks names each playlist in its summary below; the rest have one name here.
+        if (!byPicks) OutlinedTextField(
+            value = shownName, onValueChange = { name = it; nameEdited = true },
+            label = { Text(stringResource(if (op == Op.SPLIT) R.string.tools_make_split_base_name else R.string.editor_new_playlist_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+        )
+        // Why Create is not ready yet, in one line; null when it is.
+        val size = splitSize.toIntOrNull() ?: 0
+        val why: String? = when {
+            op != Op.SPLIT || first == null || splitMode == null -> null
+            splitMode == SplitMode.SIZE -> if (size > 0) null else stringResource(R.string.tools_make_split_size)
+            firstTracks == null -> null
+            planned.isEmpty() -> stringResource(R.string.tools_make_need_one)
+            planned.size > PlaylistOps.maxPicks(restAsPart) -> stringResource(R.string.tools_make_too_many, PlaylistOps.MAX_PARTS)
+            !PlaylistOps.canSplit(planned.size, restAsPart) -> stringResource(R.string.tools_make_need_two)
+            else -> planned.indices.firstOrNull { partCounts[it] == 0 }?.let { stringResource(R.string.tools_make_need_songs, planned[it].part.name) }
+        }
+        val ready = picked.isNotEmpty() && shownName.isNotBlank() && (op != Op.MERGE || picked.size >= 2) &&
+            (op != Op.SPLIT || splitMode != null && why == null && (splitMode == SplitMode.SIZE || firstTracks != null))
+        // The plain result of a split, live: what will be created, each with its name and size.
+        if (op == Op.SPLIT && firstTracks != null && splitMode != null && (splitMode == SplitMode.SIZE && size > 0 || byPicks && planned.isNotEmpty())) {
+            val rows: List<Triple<String?, String, Int>> = if (splitMode == SplitMode.SIZE) firstTracks.chunked(size).mapIndexed { n, l -> Triple(null, stringResource(R.string.tools_make_part_name, base, n + 1), l.size) }
+            else planned.mapIndexed { n, p -> Triple(p.key, p.defaultName, partCounts[n]) } + if (restAsPart && restCount > 0) listOf(Triple("rest", restDefault, restCount)) else emptyList()
+            SplitSummary(
+                rows = rows, names = partNames, onName = { k, v -> partNames = partNames + (k to v) },
+                // By artist or album, a part can take in another's artists (several in one playlist) and give them back.
+                together = if (splitMode == SplitMode.ARTIST || splitMode == SplitMode.ALBUM) picks else null,
+                onTogether = { from, into -> picks = picks.mapIndexed { j, p -> if (j == into) p + picks[from] else p }.filterIndexed { j, _ -> j != from } },
+                onApart = { n -> if (picks.size - 1 + picks[n].size <= PlaylistOps.maxPicks(restAsPart)) picks = picks.take(n) + picks[n].map { listOf(it) } + picks.drop(n + 1) },
+                shownName = { row -> partNames[row.first ?: ""]?.trim()?.ifEmpty { null } ?: row.second },
+            )
+        }
+        val shown = preview?.takeIf { it.inputs == inputs }
+        if (shown != null) PageCard(shape = MaterialTheme.shapes.large) { Box(Modifier.padding(16.dp)) { BeforeAfter(shown.before, shown.after) } }
+        // Creates what [next] gives in the app's scope: leaving the page, or turning the screen, doesn't stop it half way.
+        fun make(next: suspend () -> MakePlan) = making.start(
+            next, create = { n, tracks, onProgress -> Tools.createWith(app, provider, n, com.xlollx.songport.sync.Signature.forNew(app.env), tracks, onProgress) },
+            done = { p ->
+                (if (p.parts.size == 1) app.getString(R.string.tools_make_done, p.parts.first().first, p.added) else app.getString(R.string.tools_make_done_parts, p.parts.size, p.added)) +
+                    (if (p.failed > 0) " · " + app.getString(R.string.tools_make_failed, p.failed) else "")
+            },
+            problem = { it.userMessage(app) },
+            partly = { p -> app.getString(R.string.tools_make_partly, p.made, p.parts.size) },
+            away = { android.widget.Toast.makeText(app, it, android.widget.Toast.LENGTH_LONG).show() },
+        )
+        // Made and kept up to date: what was done, and where it is changed.
+        kept?.let { id -> remember(id) { Store.get(ctx).job(id) } }?.let { job ->
+            NoticeBox(title = job.name, text = KeptMerge.said(ctx.env, job, timingLabel(job)), error = false) {
+                Button(onClick = onSyncStarted) { Text(stringResource(R.string.tab_syncs)) }
+                TextButton(onClick = { kept = null }) { Text(stringResource(R.string.notice_dismiss)) }
+            }
+        }
+        // Stopped after some of its playlists: how many are there, why, and the others on a tap.
+        val left = making.left?.takeIf { it.provider == provider.id }
+        if (left != null) {
+            NoticeBox(title = stringResource(R.string.tools_make_partly, left.made, left.parts.size), text = left.stopped.orEmpty(), error = false) {
+                Button(onClick = { make { left } }) { Text(stringResource(R.string.connect_continue)) }
+                TextButton(onClick = { making.left = null }) { Text(stringResource(R.string.notice_dismiss)) }
+            }
+        }
+        if (why != null) PageNote(why)
+        if (busy) making.progress?.let { ToolProgress(stringResource(R.string.tools_progress_make, it.done, it.total)) }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Preview: the list as it is next to the result, nothing created yet.
+            if (op != Op.COPY) OutlinedButton(enabled = !busy && !previewing && ready, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), onClick = {
+                previewing = true
+                val i = inputs
+                val chosen = picked
+                scope.launch {
+                    try {
+                        val sources = chosen.map { tracksOf(it) }
+                        preview = MakePreview(i, chosen.zip(sources).map { (pl, t) -> pl.name to t }, plan(i, sources))
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                        snackbar.showSnackbar(e.userMessage(ctx))
+                    }
+                    previewing = false
+                }
+            }) {
+                if (previewing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Icon(Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.tools_make_preview))
+            }
+            Button(enabled = !busy && !previewing && ready, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), onClick = {
+                if (keeps) {
+                    try {
+                        val job = KeptMerge.make(app.env, provider, base, picked, keepAll || !provider.canRemoveTracks) {
+                            Timing.apply(it, every, at, days.split(",").mapNotNull { d -> d.trim().toIntOrNull() })
+                        }
+                        Scheduler.apply(app, job)
+                        Scheduler.runNow(app, job.id)
+                        // Done: the form is ready for another, and nothing is made twice by a second tap.
+                        kept = job.id; picked = emptyList(); keep = false; nameEdited = false; name = ""; preview = null
+                        focus.clearFocus()
+                    } catch (e: Exception) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
+                    return@Button
+                }
+                val i = inputs
+                val chosen = picked
+                // What the preview showed, when nothing changed since: exactly that is made.
+                val ready0 = preview?.takeIf { it.inputs == i }
+                // The same choices as a creation stopped half way: it goes on from there, instead of making its first playlists again.
+                make {
+                    left?.takeIf { it.inputs == i } ?: MakePlan(provider.id, i, ready0?.after ?: plan(i, chosen.map { tracksOf(it) })).also {
+                        if (it.parts.isEmpty()) throw IllegalStateException(app.getString(R.string.tools_make_preview_none))
+                    }
+                }
+            }) {
+                val n = when {
+                    op != Op.SPLIT || !ready || firstTracks == null -> 0
+                    splitMode == SplitMode.SIZE -> firstTracks.chunked(size.coerceAtLeast(1)).size
+                    else -> partCounts.count { it > 0 } + if (restAsPart && restCount > 0) 1 else 0
+                }
+                if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
+                Text(if (n > 1) pluralStringResource(R.plurals.tools_make_run_n, n, n) else stringResource(R.string.tools_make_run))
+            }
+        }
+        ToolAbout(stringResource(R.string.tools_make_desc))
     }
 }
 
@@ -637,7 +616,7 @@ private fun TwoAnswers(first: Pair<String, String>, other: Pair<String, String>,
 
 @Composable
 private fun RadioRow(text: String, selected: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).heightIn(min = 48.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         RadioButton(selected = selected, onClick = null)
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
@@ -666,12 +645,12 @@ private fun ValuePicker(
         val on = v.trim().lowercase() in ticked
         val enabled = on || !atCap
         Row(
-            Modifier.fillMaxWidth().toggleable(value = on, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle(v, it) }).padding(vertical = 2.dp),
+            Modifier.fillMaxWidth().toggleable(value = on, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle(v, it) }).heightIn(min = 48.dp).padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = on, onCheckedChange = null, enabled = enabled)
             Spacer(Modifier.width(8.dp))
-            Text(v, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            Text(v, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
             Text(pluralStringResource(R.plurals.tools_make_n_songs, n, n), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -714,14 +693,14 @@ private fun SongPicker(
         val at = where[i]
         val whole = rememberWholeText(i)
         Row(
-            Modifier.fillMaxWidth().semantics { toggleableState = ToggleableState(at == filling) }.wholeText(whole, role = Role.Checkbox) { onToggle(i) }.padding(vertical = 2.dp),
+            Modifier.fillMaxWidth().semantics { toggleableState = ToggleableState(at == filling) }.wholeText(whole, role = Role.Checkbox) { onToggle(i) }.heightIn(min = 48.dp).padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = at == filling, onCheckedChange = null)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                CutText("${i + 1}. ${t.title}", whole, style = MaterialTheme.typography.bodyMedium)
-                CutText(t.artists.joinToString(", "), whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CutText("${i + 1}. ${t.title}", whole, style = MaterialTheme.typography.bodyLarge)
+                CutText(t.artists.joinToString(", "), whole, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (at != null && at != filling) Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.tertiaryContainer) {
                 Text(stringResource(R.string.tools_make_in_part, at + 1), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
@@ -742,8 +721,8 @@ private fun SplitSummary(
     together: List<List<String>>?, onTogether: (from: Int, into: Int) -> Unit, onApart: (Int) -> Unit, shownName: (Triple<String?, String, Int>) -> String,
 ) {
     val made = rows.count { it.third > 0 }
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    PageCard(shape = MaterialTheme.shapes.large) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(pluralStringResource(R.plurals.tools_make_will_create, made, made), style = MaterialTheme.typography.titleSmall)
             rows.forEachIndexed { n, row ->
                 val (key, default, count) = row
@@ -808,7 +787,7 @@ private fun PreviewLists(groups: List<Pair<String, List<Track>>>) {
         budget -= shown.size
         shown.forEachIndexed { i, t ->
             val whole = rememberWholeText(i)
-            CutText("${i + 1}. ${t.title} · ${t.artists.firstOrNull().orEmpty()}", whole, Modifier.wholeText(whole), style = MaterialTheme.typography.bodySmall)
+            CutText("${i + 1}. ${t.title} · ${t.artists.firstOrNull().orEmpty()}", whole, Modifier.fillMaxWidth().wholeText(whole).padding(vertical = 3.dp), style = MaterialTheme.typography.bodyMedium)
         }
         if (tracks.size > shown.size) Text(stringResource(R.string.tools_make_more, tracks.size - shown.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -326,7 +326,7 @@ internal fun Web.wantedWherePage(r: Web.Req) {
         val state = tx(when { !c.configured -> "not_connected"; c.auto -> "wanted_lidarr_itself"; else -> "wanted_lidarr_by_hand" })
         body.append(row("lidarr", "list", "Lidarr", state, false, lidarrCard(sync)))
     }
-    body.append("</div>").append(WHERE_SCRIPT)
+    body.append("</div>").append(ToolLook.OPEN)
     send(r.ex, 200, page(tx("wanted_where_title"), body.toString()))
 }
 
@@ -344,9 +344,6 @@ if(c)save([c],c.getAttribute('aria-checked')!=='true');else{var on=!!s.querySele
 
 /** An address kept from before "Where the list goes" was a page of its own (/tools/wanted#folder, #lidarr) still leads there. */
 private const val OLD_PLACES = """<script>(function(){var h=location.hash,w=document.getElementById('wt-w');if(w&&(h==='#folder'||h==='#lidarr'))location.replace(w.href+h)})()</script>"""
-
-/** The row an address names (#folder, #lidarr) is open. */
-private const val WHERE_SCRIPT = """<script>(function(){function o(){var d=document.querySelector('.wt-set[data-of="'+location.hash.slice(1).replace(/[^a-z]/g,'')+'"]');if(d){d.open=true;d.scrollIntoView()}}o();addEventListener('hashchange',o)})()</script>"""
 
 /**
  * Tools › Songs not found (issue #73): what every sync's last run could not find, on any service or

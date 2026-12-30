@@ -344,7 +344,7 @@ private fun Web.exportTool(r: Web.Req) {
     }
     if (service == null) {
         val opts = readable.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/export" class="card"><label>${th("transfer_from")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
+        body.append(ToolLook.look("""<form method="get" action="/tools/export" class="card wt-form"><label>${th("transfer_from")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>"""))
         return send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
     }
     val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
@@ -365,10 +365,10 @@ private fun Web.exportTool(r: Web.Req) {
     val opts = lists.getOrDefault(emptyList()).joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     val formats = ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${h(it.label)}</option>""" }
     body.append(
-        """<form method="get" action="/tools/export" class="card"><input type="hidden" name="service" value="${h(service.id)}">
+        ToolLook.look("""<form method="get" action="/tools/export" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
 <label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find required>$opts</select>
 <label>${th("web_format")}</label><select name="format">$formats</select>
-<p><button>${th("bell_update_download")}</button> <button class="secondary" name="to" value="file" formmethod="post">${th("web_save_into_file")}</button> <a class="button secondary" href="/tools/export">${th("nav_back")}</a></p></form>""",
+<p class="wt-do"><button>${th("bell_update_download")}</button> <button class="secondary" name="to" value="file" formmethod="post">${th("web_save_into_file")}</button> <a class="button secondary" href="/tools/export">${th("nav_back")}</a></p></form>"""),
     )
     send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
 }
