@@ -48,6 +48,8 @@ Abre la **vista previa** antes de la primera ejecución: muestra qué se añadir
 canciones no encontradas van a la **revisión**, donde buscas tú en el destino o eliges una sugerencia;
 la app recuerda tu elección.
 
+**¿Se mezclan las versiones de una canción?** Trackhop busca la misma versión. Si el destino solo tiene tu canción en directo, en remix, en acústico o en karaoke, no la añade por su cuenta: te la muestra como sugerencia y eliges tú. Cuando tiene una pequeña duda (una edición que no conoce, o tu canción en directo que allí solo está en estudio), la añade y la marca *Por revisar*: *Parece correcta* la conserva, *Cambiar* la sustituye. Una remasterización cuenta como la misma canción. Con **Solo versiones de estudio** nunca se usa una versión en directo en lugar de una de estudio. Un límite: si el servicio no dice que una pista es otra versión, Trackhop no puede saberlo.
+
 ## Poner orden
 
 - **Favoritas**: *⋮ → Añadir a favoritas* le pone una estrella a la sincronización, que se queda arriba (se

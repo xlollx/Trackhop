@@ -58,7 +58,7 @@ Para tres canciones basta con esto. En una biblioteca de años, lo largo es enco
 
 1. **Instala Trackhop** en Android ([descargar](/es/)), o [Trackhop Desktop](desktop) en un ordenador.
 2. **Conecta tu servicio**: *Cuentas → Añadir conector*.
-3. Abre **Herramientas**, elige tu servicio en *Servicio de las herramientas* y, en **Limpieza**, toca **Canciones no reproducibles**.
+3. Abre **Herramientas**, elige tu servicio en *Servicio de las herramientas* y, entre sus herramientas, toca **Canciones no reproducibles**.
 4. Elige una de tus playlists o **Todas mis listas** y toca **Comprobar**.
 5. Para cada entrada en gris, Trackhop busca en el mismo servicio y propone una **Sustituta** con un porcentaje de coincidencia. Si es
    segura, ya está seleccionada; si es dudosa, te espera.
