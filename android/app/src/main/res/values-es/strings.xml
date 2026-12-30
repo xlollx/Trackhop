@@ -5904,4 +5904,8 @@
     <string name="ai_songs_look_again">Primero comprueba las listas.</string>
     <string name="ai_songs_not_moved">No se pudo añadir ninguna canción a la otra lista, así que no se quitó ninguna.</string>
     <string name="whats_new_26_more_ai_songs">Canciones hechas con IA: cuántas de tus canciones son de artistas de una lista pública de música IA.</string>
+    <string name="settings_site_notices">Avisos de Trackhop</string>
+    <string name="settings_site_notices_summary">Cuando un servicio cambia algo y la corrección está en camino, te lo dice aquí en la app. Como mucho una vez al día lee un pequeño archivo en trackhop.org; no se envía nada sobre ti.</string>
+    <string name="site_notice_title">Un aviso de Trackhop</string>
+    <string name="site_notice_more">Leer más</string>
 </resources>

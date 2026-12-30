@@ -755,6 +755,7 @@ fun SettingsScreen(
                     }
                 }
             }
+            SiteNoticesSwitch(store, data.settings)
             // The newest release's highlights, the sheet shown once after the update.
             PrefRow(Icons.Filled.NewReleases, stringResource(R.string.whats_new_row), stringResource(R.string.whats_new_row_summary, WhatsNew.newestVersion), onClick = onWhatsNew)
             // Open source: the repository holds the code, the docs and the connector-plugin page. The line

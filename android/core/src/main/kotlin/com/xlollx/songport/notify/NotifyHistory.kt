@@ -29,7 +29,7 @@ class NotifyHistory(private val file: File, private val now: () -> Long = System
     data class Entry(
         val id: String,
         val at: Long,
-        /** What it is about, for its icon: "sync", "failed", "review", "unplayable", "alerts", "concert", "record", "signin", "notice", "update"… */
+        /** What it is about, for its icon: "sync", "failed", "review", "unplayable", "alerts", "concert", "record", "signin", "notice", "update", "site"… */
         val kind: String,
         val title: String,
         val text: String = "",
@@ -59,6 +59,7 @@ class NotifyHistory(private val file: File, private val now: () -> Long = System
     private fun change(f: (List<Entry>) -> List<Entry>) {
         io.execute {
             val next = prune(f(_entries.value), now())
+            if (next == _entries.value) return@execute
             _entries.value = next
             runCatching { AtomicFiles.write(file, JSON.encodeToString(Saved.serializer(), Saved(next))) }
         }
@@ -88,14 +89,19 @@ class NotifyHistory(private val file: File, private val now: () -> Long = System
      * A notice with its own [id], given once for good: the id is remembered in a file beside the history
      * (`greeted.txt`), so clearing the history does not bring it back.
      */
-    fun addWithId(id: String, kind: String, title: String) {
-        val e = Entry(id, now(), kind, title)
+    fun addWithId(id: String, kind: String, title: String, text: String = "", target: NotifTarget? = null) {
+        val e = Entry(id, now(), kind, title, text, target?.encode())
         val seen = File(file.parentFile, GREETED)
         change { l ->
             val done = runCatching { seen.takeIf { it.isFile }?.readLines().orEmpty() }.getOrDefault(emptyList())
             if (id in done || l.any { it.id == id }) l
             else { runCatching { seen.appendText(id + "\n") }; listOf(e) + l }
         }
+    }
+
+    /** Takes out the entries of [kind] that are not among [ids] (a notice of ours that ended). */
+    fun keepOnly(kind: String, ids: Set<String>) {
+        change { l -> l.filterNot { it.kind == kind && it.id !in ids } }
     }
 
     fun markRead(id: String) = change { l -> l.map { if (it.id == id && !it.read) it.copy(read = true) else it } }

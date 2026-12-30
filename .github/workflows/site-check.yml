@@ -9,6 +9,8 @@ on:
       - docs/**
       - scripts/site_links.py
       - scripts/tests/test_site.py
+      - scripts/site_notices.py
+      - scripts/tests/test_site_notices.py
       - .github/workflows/site-check.yml
   workflow_dispatch:
 
@@ -35,3 +37,5 @@ jobs:
         run: python3 scripts/site_links.py "$RUNNER_TEMP/site"
       - name: What search engines read
         run: SITE="$RUNNER_TEMP/site" python3 -m unittest scripts/tests/test_site.py
+      - name: The notices Trackhop reads (docs/data/notices.json)
+        run: python3 -m unittest scripts/tests/test_site_notices.py

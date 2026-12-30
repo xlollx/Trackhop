@@ -397,6 +397,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     @Volatile private var playHistoryAt = 0L
     @Volatile internal var playHistory: kotlinx.coroutines.Job? = null
     @Volatile private var updateCheck: kotlinx.coroutines.Job? = null
+    @Volatile private var siteNotices: kotlinx.coroutines.Job? = null
     private val startedAt = System.currentTimeMillis()
 
     /** The scheduler: once a minute, the syncs that are due. */
@@ -535,6 +536,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check. In the
         // background: GitHub out of reach never holds the scheduled syncs.
         if (updateCheck?.isActive != true) updateCheck = scope.launch(Texts.going()) { guarded("updates") { Updates.checkIfDue(now) { env.log("updates", it) } } }
+        // The notices from us, once a day at most (SiteNoticesWeb.kt).
+        if (siteNotices?.isActive != true) siteNotices = scope.launch(Texts.going()) { guarded("notices") { ServerNotices.tick(env, now) } }
     }
 
     /**

@@ -5898,4 +5898,8 @@
     <string name="ai_songs_look_again">Prima controlla le playlist.</string>
     <string name="ai_songs_not_moved">Nessun brano è entrato nell\'altra playlist, quindi non ne è stato rimosso nessuno.</string>
     <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
+    <string name="settings_site_notices">Avvisi da Trackhop</string>
+    <string name="settings_site_notices_summary">Se un servizio cambia qualcosa e la correzione è in arrivo, lo dice qui nell\'app. Al massimo una volta al giorno legge un piccolo file su trackhop.org; non viene inviato nulla su di te.</string>
+    <string name="site_notice_title">Un avviso da Trackhop</string>
+    <string name="site_notice_more">Leggi di più</string>
 </resources>

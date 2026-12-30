@@ -90,6 +90,11 @@ internal fun Web.settingsPage(r: Web.Req) {
                 Updates.setEnabled(r.form["check"] == "on")
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#updates")
             }
+            // The notices from us (SiteNoticesWeb.kt).
+            "site-notices" -> {
+                setSiteNotices(r.form["siteNotices"] == "on")
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#site-notices")
+            }
             // The one-click update of a Docker server (UpdaterWeb.kt).
             "updater", "updater-remove", "update-now" -> {
                 if (!seesUpdates()) return send(r.ex, 403, page(tx("tab_settings"), NOT_ALLOWED))

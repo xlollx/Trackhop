@@ -498,6 +498,8 @@ object ConfigBackup {
         musicChats = incoming.musicChats + current.musicChats.filter { c -> incoming.musicChats.none { it.channel == c.channel } },
         // The watched playlists of both; past the most there can be, this device's are the ones left out.
         watched = (incoming.watched + current.watched).distinctBy { it.ref }.take(com.xlollx.songport.sync.WatchedPlaylists.MAX),
+        // Not chosen in the file is no answer: a "no" given here stays.
+        siteNotices = incoming.siteNotices ?: current.siteNotices,
         deviceId = current.deviceId,
     )
 

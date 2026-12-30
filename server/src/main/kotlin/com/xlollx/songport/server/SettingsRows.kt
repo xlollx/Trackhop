@@ -164,6 +164,7 @@ internal fun Web.settingsSections(): String {
     )))
     body.append(SettingsRows.section(tx("settings_about"), listOf(
         if (seesUpdates()) SettingsRows.fold("updates", "upgrade", tx("web_updates"), Updates.available()?.let { tx("web_is_out", it.version) } ?: "$productName ${Updates.version}", SettingsRows.inside(updatesCard()), open = Updates.available() != null) else "",
+        ServerNotices.row(env),
         SettingsRows.link(Updates.RELEASES, "new_releases", tx("whats_new_row"), "", out = true),
         SettingsRows.link("https://github.com/xlollx/Trackhop", "code", tx("settings_source_code"), "", out = true),
         SettingsRows.link("https://trackhop.org", "language", tx("settings_website"), "", out = true),

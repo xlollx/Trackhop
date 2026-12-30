@@ -633,6 +633,7 @@ private fun ProviderCard(
                 }
                 if (!tight) { Spacer(Modifier.width(8.dp)); state() }
             }
+            siteNotices().filter { p.serviceId in it.services }.forEach { SiteNoticeLine(it) }
             // YouTube Music: the profile the account acts as (its own channel, or a brand account), where the connectors offer it.
             // Right after sign-in the choice is offered once, when the account has more than one profile.
             var choosingChannel by remember { mutableStateOf(false) }

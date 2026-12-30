@@ -239,6 +239,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             if (touchesWanted) WantedFolderServer.run(env)
             watch?.let { setWatchedFolder(it) }
             updates?.let { Updates.setEnabled(it) }
+            b.flag("siteNotices")?.let { setSiteNotices(it) }
             lidarr.config?.let { LidarrSettings.save(env, it) }
             json(200, settingsJson())
         }
@@ -554,6 +555,7 @@ private fun Web.settingsJson() = buildJsonObject {
     put("fileNameLayout", PlaylistFiles.NameLayout.of(s.fileNameLayout).name)
     put("fileNamePatterns", buildJsonArray { s.fileNamePatterns.forEach { add(it) } })
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
+    put("siteNotices", ServerNotices.on(env))
     put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
     put("playHistory", s.playHistory)

@@ -246,6 +246,8 @@ data class Settings(
     val synologyWriteAck: Boolean = false,
     /** A copy a month of the play counts of the personal servers, kept here (sync/PlayHistory). */
     val playHistory: Boolean = true,
+    /** The notices from us read on trackhop.org (notify/SiteNotices); null: not chosen, on where the build looks for its updates by itself. */
+    val siteNotices: Boolean? = null,
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */
