@@ -112,6 +112,8 @@ def appFullStrings = tasks.register('appFullStrings', Copy) {
 sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/appFullStrings'))
 sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/appStrings'))
 tasks.named('processResources') { dependsOn appStrings, appFullStrings }
+// What only the iPhone app says (Texts.own): packed with that app (ios/pagine), here for the tests alone.
+sourceSets.test.resources.srcDir('src/phone')
 
 // Two versions: the server's own (server/VERSION: Docker and Desktop, released on their own as
 // server-v<version>), shown in the page footer and used as the image tag; and the app's, whose engine

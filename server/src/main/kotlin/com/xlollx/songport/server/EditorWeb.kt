@@ -454,7 +454,7 @@ internal object EditorCss {
 .set-r>.mi{flex:none;width:40px;height:40px;box-sizing:border-box;padding:10px;border-radius:50%;background:var(--sel-flat);color:var(--sel-ink)}.set-r:focus-visible{outline:3px solid var(--link);outline-offset:-3px}.set-r:hover .set-t>b{color:var(--link)}
 .set-t{flex:1;min-width:0;overflow-wrap:anywhere}.set-t>b{display:block;font-weight:500;font-size:16px}.set-t>small{display:block;font-size:13px;line-height:1.4;color:var(--ink-3)}
 summary.set-r::after,a.set-r::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:DOWN center/24px no-repeat;mask:DOWN center/24px no-repeat}a.set-r::after{transform:rotate(-90deg)}a.set-out::after{transform:none;-webkit-mask:OUT center/18px no-repeat;mask:OUT center/18px no-repeat}
-.set[open]>.set-r::after{transform:rotate(180deg)}.set-b{padding:0 16px 12px 72px}.set-r>input[type=checkbox]{flex:none;width:20px;height:20px;margin:0}.set noscript>p{margin:0 16px 10px 72px}
+.set-own{padding-top:12px}.set[open]>.set-r::after{transform:rotate(180deg)}.set-b{padding:0 16px 12px 72px}.set-r>input[type=checkbox]{flex:none;width:20px;height:20px;margin:0}.set noscript>p{margin:0 16px 10px 72px}
 .th{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:10px;overflow:hidden;color:rgba(255,255,255,.9)}
 .th img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
 .th::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--g) center/22px no-repeat;mask:var(--g) center/22px no-repeat;--g:NOTE}.th.heart::before{--g:HEART}.th.shelf::before{--g:SHELF}
@@ -506,7 +506,7 @@ summary.set-r::after,a.set-r::after{content:"";flex:none;width:24px;height:24px;
 §§ .mv .main>br{display:none}§§ .mv .by{font-size:inherit}§§ .mv .by::before{content:" · "}§§ .mv .len{font-size:12px}§§ .over-row{position:absolute;top:0;right:44px;bottom:0;left:0}
 §§ .mv-chips .chip{white-space:pre}§§ .mv-chips .chip.on{background:var(--accent-2);color:var(--accent-2-ink);border-color:transparent;box-shadow:none}§§ .badge.warn{background:var(--cup);color:var(--cup-ink)}§§ .first-note{background:var(--accent-2);color:var(--accent-2-ink);box-shadow:none;font-size:14px;line-height:1.45}
 §§ .act-t{display:flex;align-items:center;min-height:44px;padding:0 8px;color:var(--link);font-weight:600;font-size:14px;text-decoration:none}
-§§ .card.set-c{padding:6px 0!important}§§ .set-b{padding:0 16px 12px}§§ .set-r>.mi{width:40px;height:40px}§§ label.set-r.sw{display:flex;padding:8px 80px 8px 16px}§§ label.set-r.sw>input[type=checkbox]{right:16px;width:52px;height:32px}§§ main>h2.set-h{margin:24px 16px 8px;color:var(--link)}
+§§ .card.set-c{padding:6px 0!important}§§ .set-b{padding:0 16px 12px}§§ .set-own{padding-top:8px}§§ .set-r>.mi{width:40px;height:40px}§§ label.set-r.sw{display:flex;padding:8px 80px 8px 16px}§§ label.set-r.sw>input[type=checkbox]{right:16px;width:52px;height:32px}§§ main>h2.set-h{margin:24px 16px 8px;color:var(--link)}
 §§ main>h2.set-1{color:var(--sec3)}§§ main>h2.set-2{color:var(--sec)}§§ main>h2.set-3{color:var(--sec4)}§§ main>h2.set-4{color:var(--sec2)}§§ .set-1::before,§§ .set-2::before,§§ .set-3::before,§§ .set-4::before{content:"";display:inline-block;width:4px;height:18px;margin-inline-end:8px;border-radius:2px;background:currentColor;vertical-align:-3px}
 §§ .swatches{gap:10px}§§ .swatches .dot,§§ .swatches input[type=color]{width:40px;height:40px}
 §§ .strip{margin:0 -16px 8px;padding:2px 12px 6px;scrollbar-width:none}

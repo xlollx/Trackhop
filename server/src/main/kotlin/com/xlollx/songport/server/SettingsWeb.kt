@@ -59,11 +59,15 @@ internal fun Web.settingsPage(r: Web.Req) {
         when (r.form["action"]) {
             "theme" -> {
                 Theme.set(env, r.form["theme"].orEmpty())
-                return redirect(r.ex, "/settings")
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
             }
             "style" -> {
                 Look.set(env, r.form["style"].orEmpty().ifEmpty { Look.style(env) }, r.form["texture"] == "on", r.form["fill"] == "on")
-                return redirect(r.ex, "/settings")
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
+            }
+            "phone" -> {
+                if (Auth.appRedirect != null) PhoneSettings.save(env, r.form)
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
             }
             "cards", "view" -> return saveCardStyle(r)
             "language" -> {
