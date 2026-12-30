@@ -162,13 +162,16 @@ class SongPartsKeptTest {
     @Test fun whatThePersonTakesOffIsAllThatLeaves() {
         for (flip in listOf(false, true)) for ((mode, make) in modes.filter { it.first in listOf("two-way", "kept equal") }) {
             tearDown(); setUp(); fill(flip); choose(flip)
+            // Enough other songs that three tracks are not a quarter of the playlist: that much is asked about first, as ever.
+            val more = (1..12).map { t("Quiet Harvest No. $it", 150 + 5 * it, 20 + it).copy(album = "Harvest") }
+            for (s in listOf(a, b)) { s.lists["p"]!! += more.map { on(s, it) }; s.catalogue += more.map { on(s, it) } }
             val (one, two) = if (flip) b to a else a to b
             val sync = make(); repeat(2) { sync() }
             fun off(s: Shop, title: String) = s.lists["p"]!!.removeAll { it.title == title }
             fun expect(step: String, x: List<Track>, y: List<Track>) {
                 repeat(3) { sync() }
-                if (titles(one) != x.map { it.title }.sorted()) failures += "$mode, flip=$flip, $step: ${titles(one)}"
-                if (titles(two) != y.map { it.title }.sorted()) failures += "$mode, flip=$flip, $step: ${titles(two)}"
+                if (titles(one) != (x + more).map { it.title }.sorted()) failures += "$mode, flip=$flip, $step: ${titles(one)}"
+                if (titles(two) != (y + more).map { it.title }.sorted()) failures += "$mode, flip=$flip, $step: ${titles(two)}"
             }
             combos++
             off(two, "Copper Rain"); expect("one track off", left, right.filter { it.title != "Copper Rain" })
