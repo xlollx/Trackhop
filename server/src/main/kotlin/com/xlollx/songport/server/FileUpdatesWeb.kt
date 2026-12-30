@@ -63,7 +63,7 @@ private fun Web.updatable(ask: String): String? =
 
 /** The links of one row of the File playlists. */
 internal fun Web.fileUpdateLinks(id: String): String = if (LocalFilesProvider.isBackup(id)) "" else
-    """ · <a href="$PAGE?f=${q(id)}">${th("fileup_from")}</a>"""
+    """<a href="$PAGE?f=${q(id)}">${th("fileup_from")}</a>"""
 
 /** The one tap that takes the last update back; nothing where there is none. */
 internal fun Web.undoButton(id: String): String =

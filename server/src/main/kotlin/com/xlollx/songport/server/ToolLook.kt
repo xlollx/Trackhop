@@ -97,7 +97,8 @@ internal object ToolLook {
 @media (max-width:599px){.wt-form .wt-do>button:first-child,.wt-form .wt-do>form:first-child,.wt-form .wt-do>form:first-child>button{flex:1 1 100%;width:100%}}
 .wt-l>details+details{border-top:1px solid var(--line)}.wt-l>details>summary{cursor:pointer;list-style:none;min-height:60px;box-sizing:border-box}.wt-l>details>summary::-webkit-details-marker{display:none}
 .wt-l>details>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px;border:solid var(--ink-3);border-width:2px 2px 0 0;transform:rotate(135deg)}.wt-l>details[open]>summary::after{transform:rotate(-45deg)}
-.wt-t1{margin-bottom:12px}.wt-t1>small{display:block;font-size:14px;color:var(--ink-2)}.wt-t1>p{margin:10px 0;overflow-wrap:anywhere}.wt-t1 .wt-do{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}.wt-t1 .wt-do form{margin:0}.wt-t1 .wt-do button,.wt-t1 .wt-do .button{min-height:44px;margin:0}
+.wt .wt-f{flex:1;display:flex;align-items:center;gap:14px;min-width:0;min-height:60px;margin:0;padding:8px 0 8px 14px;cursor:pointer;overflow-wrap:anywhere}.wt-f input{flex:none;margin:0}.wt-f>span{flex:1;min-width:0}.wt-f b{display:block;font-weight:500;font-size:16px}.wt-f small{display:block;font-size:14px;font-weight:400;color:var(--ink-2)}
+.wt-all{margin:0 4px 8px}.wt-t1{margin-bottom:12px}.wt-t1>small{display:block;font-size:14px;color:var(--ink-2)}.wt-t1>p{margin:10px 0;overflow-wrap:anywhere}.wt-t1 .wt-do{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}.wt-t1 .wt-do form{margin:0}.wt-t1 .wt-do button,.wt-t1 .wt-do .button{min-height:44px;margin:0}
 .wt-in{padding:0 14px 14px}.wt-in ol{margin:0 0 10px;padding-inline-start:28px}.wt-in li{padding:2px 0;overflow-wrap:anywhere}.wt-in .wt-do{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.wt-in .wt-do form{margin:0}.wt-in .wt-do button{min-height:44px;margin:0}
 </style>"""
 }
