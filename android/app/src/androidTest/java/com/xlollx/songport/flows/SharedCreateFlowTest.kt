@@ -110,7 +110,7 @@ class SharedCreateFlowTest : FlowTest() {
             tap(way(R.string.shared_folder), "the folder")
             waitText(s(R.string.shared_folder_pick))
             way(R.string.shared_via_easy).assertIsNotSelected()
-            assertEquals("Drive is named only once seen", DRIVE_AS_A_FOLDER, screenTexts().any { "Google Drive" in it })
+            assertEquals("Drive is named as the switch says", DRIVE_AS_A_FOLDER, screenTexts().any { "Google Drive" in it })
             scrollTo(way(R.string.shared_folder))
             shot("2-folder-${theme.lowercase()}")
             SharedUi.request.value = null

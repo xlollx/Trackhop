@@ -255,9 +255,12 @@ class NtfyLimitsTest {
         }
         assertEquals("after $days days", all(1..1500), ben.songs)
         assertTrue("$days days", days <= 4)
-        // Renewing it leaves room for a song added late in the day.
+        // Renewing it, day after day, leaves room for a song added late in the day.
+        repeat(3) { repeat(4) { hours(6); ana.refresh() } }
         hours(20)
-        ana.refresh(); ana.add(1501); ben.refresh()
+        ana.refresh(); ana.add(1501)
+        assertNull(NtfyTransport.waitsUntil(ana.env, ana.group))
+        ben.refresh()
         assertTrue("1501" in ben.songs)
     }
 

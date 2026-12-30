@@ -124,15 +124,14 @@ fun TransportChoice(
 }
 
 /**
- * Which folders a group can share. Android's own folder picker offers what an app lends it as a folder:
- * Nextcloud and Syncthing do. Google Drive and Dropbox are named only once that is seen on a phone
- * ([DRIVE_AS_A_FOLDER]); on a computer their folders are folders like any other, and the web page names them.
+ * Which folders a group can share, named: the clouds' too ([DRIVE_AS_A_FOLDER]). Android's own folder picker
+ * offers what an app lends it as a folder: Nextcloud and Syncthing do.
  */
 @Composable
 fun folderExamples(): String = stringResource(if (DRIVE_AS_A_FOLDER) R.string.shared_via_folder_short else R.string.shared_via_folder_picker)
 
-/** Whether Android's folder picker offers Google Drive and Dropbox: the one switch for how the app's texts name the folders. */
-const val DRIVE_AS_A_FOLDER = false
+/** Whether Google Drive and Dropbox are named among the folders: the one switch for how the app's texts name them. */
+const val DRIVE_AS_A_FOLDER = true
 
 /** The glyph of a way to meet: a folder, the lock of an encrypted channel, the cloud of a Trackhop server. */
 fun transportIcon(transport: String): ImageVector = when (transport) {

@@ -685,6 +685,8 @@ class NtfyTransport(
                 sent++
             }
         } catch (e: NtfyServer.LimitReached) {
+            // Counted before it is said: how many it took today is what it takes in a day.
+            NtfyLimits.sent(env, address, sent); sent = 0
             NtfyLimits.refused(env, address, e)
             throw e
         } finally {

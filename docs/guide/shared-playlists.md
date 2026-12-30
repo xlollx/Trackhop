@@ -30,9 +30,9 @@ you are inviting, and not in a public place. The server does see that someone se
 messages, and from which internet address, as any server you connect to does.
 
 **A shared folder.** Each member's Trackhop writes one file in the folder and reads everyone else's.
-It has to be a folder you can all open and Trackhop can write in: on Android, one the phone's folder
-picker lets you choose (a Syncthing folder, for example); on Desktop and Docker, any folder of the
-computer, one kept by Google Drive, Dropbox, Nextcloud or Syncthing included. Who can read the group is who can open
+A Google Drive, Dropbox, Nextcloud or Syncthing folder will do, if you can all open it and Trackhop can
+write in it: on Android, one the phone's folder picker lets you choose (when an app's folders are not
+listed there, use the encrypted channel); on Desktop and Docker, any folder of the computer. Who can read the group is who can open
 the folder: the files are not encrypted, so the company that stores the folder can read them, as it can
 read anything else you keep there. The invite holds no secret: on its own, it lets nobody in. On an
 iPhone there is no such folder for Trackhop: use the encrypted channel.
