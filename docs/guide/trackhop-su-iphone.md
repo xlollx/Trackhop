@@ -28,8 +28,8 @@ carica può fare lui le sincronizzazioni: [un vecchio telefono Android come serv
 {% if site.data.iphone_alpha.show %}- **Apple fa pagare per pubblicare.** Per l'App Store serve l'abbonamento sviluppatore di Apple, da rinnovare ogni anno, anche
   per un'app gratuita e open source. Su Android la stessa app è su GitHub e F-Droid, gratis.
 - **Installare da altre parti è più scomodo.** Su Android installi Trackhop dalla sua pagina, da F-Droid o da Obtainium.
-  L'alpha per iPhone si installa con SideStore: gratis, ma con un computer la prima volta e un rinnovo sull'iPhone ogni 7
-  giorni.{% else %}- **Apple fa pagare per pubblicare qualsiasi cosa.** Un'app per iPhone, anche gratuita e open source,
+  L'alpha per iPhone si installa dal computer: gratis, ma va rinnovata ogni 7 giorni, di nuovo dal computer o sull'iPhone
+  con SideStore.{% else %}- **Apple fa pagare per pubblicare qualsiasi cosa.** Un'app per iPhone, anche gratuita e open source,
   arriva alle persone solo dall'App Store, e per pubblicarci serve l'abbonamento sviluppatore di Apple,
   da rinnovare ogni anno. Trackhop è gratuito e senza pubblicità: dovrebbe pagare Apple ogni anno per
   regalare un'app. Su Android la stessa app è su GitHub e F-Droid, gratis.

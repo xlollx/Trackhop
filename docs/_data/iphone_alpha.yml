@@ -1,8 +1,10 @@
 # The banner that asks people to try the iPhone alpha, on the home page and on the guide pages about the iPhone.
-# THE SWITCH: `show`. On false nothing of it is on the site. Turn it with `python3 scripts/iphone_alpha.py on` (or `off`): the README's
-# banner and the issue form, which cannot read this file, go on and off with it. Turn it on only with the guide
-# (/guide/iphone-alpha) online: scripts/site_links.py finds the dead link otherwise.
+# THE SWITCH: `show`. On false nothing of it is on the site. Turn it with `python3 scripts/iphone_alpha.py on` (or `off`), never by
+# hand: the download page (/ios/), the two guides, the README's banner and the issue form, which cannot read this file, go on and
+# off with it.
 show: false
+# SideStore's own sign-in answers -20970 (its issue 1861): the guides and the download page then say to take way A. On false they do not.
+sidestore_broken: true
 guide:
   en: /guide/iphone-alpha
   it: /guide/alpha-su-iphone
@@ -11,9 +13,9 @@ form: https://github.com/xlollx/Trackhop/issues/new?template=iphone_alpha.yml
 text:
   en:
     title: "Trackhop for iPhone: testers wanted"
-    text: "A first version, free, installed with SideStore. The first install needs a computer; then you renew it on the iPhone every 7 days."
+    text: "A first version, free, installed from a computer. It lasts 7 days, then you renew it: from the computer again, or on the iPhone with SideStore."
     before: "Before you start"
-    more: "It is an alpha: use playlists you can do without. We tried it on four real iPhones, rented, with a made-up music server; nobody has installed it with SideStore yet. SideStore needs a small VPN app, LocalDevVPN, which is no longer in the App Store: the guide has other ways, not tried yet."
+    more: "It is an alpha: use playlists you can do without. We tried it on four real iPhones, rented, with a made-up music server; nobody has installed it the way the guide says yet. You need a computer, a cable and a free Apple Account."
     go: "How to try it"
     tell: "Does it work? Tell us"
     close: "Close"
@@ -21,9 +23,9 @@ text:
     note: "<strong>On an iPhone or iPad?</strong> There is an <a href='/guide/iphone-alpha'>alpha to try</a>. For syncs every night, use Trackhop from Safari, with a server of your own. <a href='/guide/iphone'>How it works</a>"
   it:
     title: "Trackhop per iPhone: cerchiamo chi lo provi"
-    text: "Una prima versione, gratuita, che si installa con SideStore. La prima volta serve un computer; poi la rinnovi dall'iPhone ogni 7 giorni."
+    text: "Una prima versione, gratuita, che si installa dal computer. Dura 7 giorni, poi la rinnovi: di nuovo dal computer, o sull'iPhone con SideStore."
     before: "Prima di iniziare"
-    more: "È un'alpha: usa playlist di cui puoi fare a meno. L'abbiamo provata su quattro iPhone veri, a noleggio, con un server musicale finto; nessuno l'ha ancora installata con SideStore. SideStore ha bisogno di una piccola app VPN, LocalDevVPN, che non è più sull'App Store: la guida ha altre strade, non ancora provate."
+    more: "È un'alpha: usa playlist di cui puoi fare a meno. L'abbiamo provata su quattro iPhone veri, a noleggio, con un server musicale finto; nessuno l'ha ancora installata come dice la guida. Servono un computer, un cavo e un account Apple gratuito."
     go: "Come provarla"
     tell: "Funziona? Diccelo"
     close: "Chiudi"
@@ -31,9 +33,9 @@ text:
     note: "<strong>Hai un iPhone o un iPad?</strong> C'è un'<a href='/guide/alpha-su-iphone'>alpha da provare</a>. Per le sincronizzazioni di ogni notte usa Trackhop da Safari, con un tuo server. <a href='/guide/trackhop-su-iphone'>Come funziona</a>"
   es:
     title: "Trackhop para iPhone: buscamos quien lo pruebe"
-    text: "Una primera versión, gratis, que se instala con SideStore. La primera vez hace falta un ordenador; después la renuevas en el iPhone cada 7 días."
+    text: "Una primera versión, gratis, que se instala desde un ordenador. Dura 7 días y después la renuevas: otra vez desde el ordenador, o en el iPhone con SideStore."
     before: "Antes de empezar"
-    more: "Es una alpha: usa playlists de las que puedas prescindir. La hemos probado en cuatro iPhone reales, alquilados, con un servidor de música ficticio; nadie la ha instalado todavía con SideStore. SideStore necesita una pequeña app VPN, LocalDevVPN, que ya no está en el App Store: la guía ofrece otras vías, aún sin probar."
+    more: "Es una alpha: usa playlists de las que puedas prescindir. La hemos probado en cuatro iPhone reales, alquilados, con un servidor de música ficticio; nadie la ha instalado todavía como dice la guía. Necesitas un ordenador, un cable y una cuenta de Apple gratuita."
     go: "Cómo probarla (en inglés)"
     tell: "¿Funciona? Cuéntanoslo"
     close: "Cerrar"
@@ -41,9 +43,9 @@ text:
     note: "<strong>¿Tienes un iPhone o un iPad?</strong> Hay una <a href='/guide/iphone-alpha'>alpha que puedes probar</a>. Para sincronizar cada noche, usa Trackhop desde Safari, con un servidor propio. <a href='/guide/iphone'>Cómo funciona</a>"
   pt:
     title: "Trackhop para iPhone: procuramos quem teste"
-    text: "Uma primeira versão, gratuita, instalada com o SideStore. A primeira instalação precisa de um computador; depois você renova no iPhone a cada 7 dias."
+    text: "Uma primeira versão, gratuita, instalada a partir de um computador. Ela dura 7 dias e depois você renova: de novo pelo computador, ou no iPhone com o SideStore."
     before: "Antes de começar"
-    more: "É uma versão alpha: use playlists que não façam falta. Testamos em quatro iPhones reais, alugados, com um servidor de música fictício; ninguém ainda instalou com o SideStore. O SideStore precisa de um pequeno app de VPN, o LocalDevVPN, que não está mais na App Store: o guia traz outros caminhos, ainda não testados."
+    more: "É uma versão alpha: use playlists que não façam falta. Testamos em quatro iPhones reais, alugados, com um servidor de música fictício; ninguém ainda instalou do jeito que o guia explica. Você precisa de um computador, um cabo e uma conta Apple gratuita."
     go: "Como testar (em inglês)"
     tell: "Funciona? Conte para nós"
     close: "Fechar"
@@ -51,9 +53,9 @@ text:
     note: "<strong>Tem um iPhone ou iPad?</strong> Há uma <a href='/guide/iphone-alpha'>versão alpha para testar</a>. Para sincronizar toda noite, use o Trackhop pelo Safari, com um servidor seu. <a href='/guide/iphone'>Como funciona</a>"
   fr:
     title: "Trackhop pour iPhone : on cherche des testeurs"
-    text: "Une première version, gratuite, à installer avec SideStore. La première installation demande un ordinateur ; ensuite, tu la renouvelles sur l'iPhone tous les 7 jours."
+    text: "Une première version, gratuite, à installer depuis un ordinateur. Elle dure 7 jours, puis tu la renouvelles : à nouveau depuis l'ordinateur, ou sur l'iPhone avec SideStore."
     before: "Avant de commencer"
-    more: "C'est une alpha : utilise des playlists dont tu peux te passer. Nous l'avons essayée sur quatre vrais iPhone, loués, avec un serveur de musique fictif ; personne ne l'a encore installée avec SideStore. SideStore a besoin d'une petite app VPN, LocalDevVPN, qui n'est plus dans l'App Store : le guide propose d'autres solutions, pas encore essayées."
+    more: "C'est une alpha : utilise des playlists dont tu peux te passer. Nous l'avons essayée sur quatre vrais iPhone, loués, avec un serveur de musique fictif ; personne ne l'a encore installée comme l'explique le guide. Il te faut un ordinateur, un câble et un compte Apple gratuit."
     go: "Comment l'essayer (en anglais)"
     tell: "Ça marche ? Dis-le-nous"
     close: "Fermer"
@@ -61,9 +63,9 @@ text:
     note: "<strong>Sur iPhone ou iPad ?</strong> Il y a une <a href='/guide/iphone-alpha'>alpha à essayer</a>. Pour des synchronisations chaque nuit, utilise Trackhop depuis Safari, avec ton propre serveur. <a href='/guide/iphone'>Comment ça marche</a>"
   de:
     title: "Trackhop für iPhone: Wir suchen Leute zum Testen"
-    text: "Eine erste Version, kostenlos, installiert mit SideStore. Für die erste Installation brauchst du einen Computer; danach erneuerst du sie alle 7 Tage auf dem iPhone."
+    text: "Eine erste Version, kostenlos, vom Computer aus installiert. Sie läuft 7 Tage, dann erneuerst du sie: wieder am Computer oder auf dem iPhone mit SideStore."
     before: "Bevor du anfängst"
-    more: "Es ist eine Alpha: Nimm Playlists, auf die du verzichten kannst. Wir haben sie auf vier echten, gemieteten iPhones mit einem erfundenen Musikserver ausprobiert; mit SideStore hat sie noch niemand installiert. SideStore braucht eine kleine VPN-App, LocalDevVPN, die es im App Store nicht mehr gibt: Die Anleitung nennt andere Wege, die noch nicht getestet sind."
+    more: "Es ist eine Alpha: Nimm Playlists, auf die du verzichten kannst. Wir haben sie auf vier echten, gemieteten iPhones mit einem erfundenen Musikserver ausprobiert; so wie in der Anleitung hat sie noch niemand installiert. Du brauchst einen Computer, ein Kabel und einen kostenlosen Apple Account."
     go: "So probierst du sie aus (auf Englisch)"
     tell: "Läuft sie? Sag es uns"
     close: "Schließen"
@@ -71,9 +73,9 @@ text:
     note: "<strong>iPhone oder iPad?</strong> Es gibt eine <a href='/guide/iphone-alpha'>Alpha zum Ausprobieren</a>. Für Syncs in jeder Nacht nutzt du Trackhop in Safari, mit einem eigenen Server. <a href='/guide/iphone'>So geht es</a>"
   pl:
     title: "Trackhop na iPhone'a: szukamy osób do testów"
-    text: "Pierwsza wersja, darmowa, instalowana przez SideStore. Pierwsza instalacja wymaga komputera; potem odnawiasz ją na iPhonie co 7 dni."
+    text: "Pierwsza wersja, darmowa, instalowana z komputera. Działa 7 dni, potem ją odnawiasz: znowu z komputera albo na iPhonie przez SideStore."
     before: "Zanim zaczniesz"
-    more: "To wersja alfa: używaj playlist, bez których możesz się obejść. Wypróbowaliśmy ją na czterech prawdziwych, wypożyczonych iPhone'ach, ze zmyślonym serwerem muzycznym; przez SideStore nikt jej jeszcze nie zainstalował. SideStore potrzebuje małej aplikacji VPN, LocalDevVPN, której nie ma już w App Store: poradnik podaje inne sposoby, jeszcze niewypróbowane."
+    more: "To wersja alfa: używaj playlist, bez których możesz się obejść. Wypróbowaliśmy ją na czterech prawdziwych, wypożyczonych iPhone'ach, ze zmyślonym serwerem muzycznym; nikt jej jeszcze nie zainstalował tak, jak opisuje poradnik. Potrzebujesz komputera, kabla i darmowego konta Apple."
     go: "Jak ją wypróbować (po angielsku)"
     tell: "Działa? Daj nam znać"
     close: "Zamknij"
@@ -81,9 +83,9 @@ text:
     note: "<strong>Masz iPhone'a lub iPada?</strong> Jest <a href='/guide/iphone-alpha'>wersja alfa do wypróbowania</a>. Do synchronizacji każdej nocy używaj Trackhop w Safari, na własnym serwerze. <a href='/guide/iphone'>Jak to działa</a>"
   ru:
     title: "Trackhop для iPhone: ищем тех, кто попробует"
-    text: "Первая версия, бесплатная, ставится через SideStore. Для первой установки нужен компьютер; потом вы продлеваете её на iPhone каждые 7 дней."
+    text: "Первая версия, бесплатная, ставится с компьютера. Она работает 7 дней, потом вы её продлеваете: снова с компьютера или на iPhone через SideStore."
     before: "Прежде чем начать"
-    more: "Это альфа-версия: берите плейлисты, которых не жалко. Мы проверили её на четырёх настоящих iPhone, взятых в аренду, с вымышленным музыкальным сервером; через SideStore её ещё никто не ставил. SideStore нужно небольшое VPN-приложение LocalDevVPN, которого больше нет в App Store: в инструкции есть другие способы, пока не проверенные."
+    more: "Это альфа-версия: берите плейлисты, которых не жалко. Мы проверили её на четырёх настоящих iPhone, взятых в аренду, с вымышленным музыкальным сервером; так, как описано в инструкции, её ещё никто не ставил. Нужны компьютер, кабель и бесплатный аккаунт Apple."
     go: "Как попробовать (на английском)"
     tell: "Работает? Расскажите нам"
     close: "Закрыть"
@@ -91,9 +93,9 @@ text:
     note: "<strong>У вас iPhone или iPad?</strong> Есть <a href='/guide/iphone-alpha'>альфа-версия, которую можно попробовать</a>. Для синхронизации каждую ночь открывайте Trackhop в Safari, на вашем собственном сервере. <a href='/guide/iphone'>Как это работает</a>"
   tr:
     title: "iPhone için Trackhop: deneyecek kişiler arıyoruz"
-    text: "İlk sürüm, ücretsiz, SideStore ile kuruluyor. İlk kurulum için bilgisayar gerekir; sonra her 7 günde bir iPhone'da yenilersin."
+    text: "İlk sürüm, ücretsiz, bilgisayardan kuruluyor. 7 gün çalışır, sonra yenilersin: yine bilgisayardan ya da iPhone'da SideStore ile."
     before: "Başlamadan önce"
-    more: "Bu bir alfa sürümü: kaybetsen de olur dediğin çalma listelerini kullan. Kiralanmış dört gerçek iPhone'da, uydurma bir müzik sunucusuyla denedik; SideStore ile henüz kimse kurmadı. SideStore küçük bir VPN uygulaması ister: LocalDevVPN. Bu uygulama artık App Store'da yok; rehberde henüz denenmemiş başka yollar var."
+    more: "Bu bir alfa sürümü: kaybetsen de olur dediğin çalma listelerini kullan. Kiralanmış dört gerçek iPhone'da, uydurma bir müzik sunucusuyla denedik; rehberde anlatıldığı şekilde henüz kimse kurmadı. Bir bilgisayar, bir kablo ve ücretsiz bir Apple hesabı gerekir."
     go: "Nasıl denenir (İngilizce)"
     tell: "Çalışıyor mu? Bize yaz"
     close: "Kapat"
@@ -101,9 +103,9 @@ text:
     note: "<strong>iPhone veya iPad mi kullanıyorsun?</strong> <a href='/guide/iphone-alpha'>Deneyebileceğin bir alfa sürümü</a> var. Her gece eşitleme için Trackhop'u kendi sunucunla Safari'den kullan. <a href='/guide/iphone'>Nasıl çalışır</a>"
   ja:
     title: "iPhone 版 Trackhop：試してくれる方を募集中"
-    text: "最初のバージョンです。無料で、SideStore を使ってインストールします。最初のインストールにはパソコンが必要で、その後は 7 日ごとに iPhone 上で更新します。"
+    text: "最初のバージョンです。無料で、パソコンからインストールします。7 日間使え、その後は更新します。もう一度パソコンから、または iPhone 上で SideStore を使って更新できます。"
     before: "始める前に"
-    more: "これはアルファ版です。なくなっても困らないプレイリストで試してください。レンタルした実機の iPhone 4 台と、テスト用の架空の音楽サーバーで動作を確認しましたが、SideStore でインストールした人はまだいません。SideStore には小さな VPN アプリ LocalDevVPN が必要ですが、App Store ではもう配信されていません。ガイドに別の方法がありますが、まだ試していません。"
+    more: "これはアルファ版です。なくなっても困らないプレイリストで試してください。レンタルした実機の iPhone 4 台と、テスト用の架空の音楽サーバーで動作を確認しましたが、ガイドの手順でインストールした人はまだいません。パソコン、ケーブル、無料の Apple Account が必要です。"
     go: "試し方（英語）"
     tell: "動きましたか？教えてください"
     close: "閉じる"
@@ -111,9 +113,9 @@ text:
     note: "<strong>iPhoneやiPadをお使いですか？</strong> <a href='/guide/iphone-alpha'>試せるアルファ版</a>があります。毎晩の同期には、ご自身のサーバーを用意し、SafariからTrackhopを使います。 <a href='/guide/iphone'>使い方</a>"
   ko:
     title: "iPhone용 Trackhop: 써 보실 분을 찾습니다"
-    text: "첫 버전이며 무료이고, SideStore로 설치합니다. 처음 설치할 때는 컴퓨터가 필요하고, 그 뒤에는 7일마다 iPhone에서 갱신합니다."
+    text: "첫 버전이며 무료이고, 컴퓨터에서 설치합니다. 7일 동안 쓸 수 있고 그 뒤에는 갱신합니다. 다시 컴퓨터에서 하거나, iPhone에서 SideStore로 하면 됩니다."
     before: "시작하기 전에"
-    more: "알파 버전이니 없어져도 괜찮은 플레이리스트로 써 보세요. 빌린 실제 iPhone 네 대와 가상의 음악 서버로 시험했으며, SideStore로 설치해 본 사람은 아직 없습니다. SideStore에는 작은 VPN 앱인 LocalDevVPN이 필요한데, 이제 App Store에 없습니다. 가이드에 다른 방법이 있지만 아직 시험하지 않았습니다."
+    more: "알파 버전이니 없어져도 괜찮은 플레이리스트로 써 보세요. 빌린 실제 iPhone 네 대와 가상의 음악 서버로 시험했으며, 가이드에 나온 방법으로 설치해 본 사람은 아직 없습니다. 컴퓨터, 케이블, 무료 Apple 계정이 필요합니다."
     go: "사용해 보는 방법(영어)"
     tell: "잘 되나요? 알려 주세요"
     close: "닫기"
@@ -121,9 +123,9 @@ text:
     note: "<strong>iPhone이나 iPad를 사용하시나요?</strong> <a href='/guide/iphone-alpha'>써 볼 수 있는 알파 버전</a>이 있습니다. 매일 밤 동기화하려면 직접 운영하는 서버를 두고 Safari에서 Trackhop을 사용하세요. <a href='/guide/iphone'>사용 방법</a>"
   zh:
     title: "iPhone 版 Trackhop：征集试用者"
-    text: "首个版本，免费，通过 SideStore 安装。首次安装需要电脑；之后每 7 天在 iPhone 上续期一次。"
+    text: "首个版本，免费，从电脑安装。可用 7 天，之后需要续期：再次用电脑，或在 iPhone 上用 SideStore。"
     before: "开始之前"
-    more: "这是 alpha 版：请用丢了也没关系的歌单。我们在四部租来的真实 iPhone 上，用虚构的音乐服务器试过；还没有人通过 SideStore 安装过。SideStore 需要一个小型 VPN 应用 LocalDevVPN，它已不在 App Store 上：指南里有其他办法，但尚未试过。"
+    more: "这是 alpha 版：请用丢了也没关系的歌单。我们在四部租来的真实 iPhone 上，用虚构的音乐服务器试过；还没有人按指南的方法安装过。你需要一台电脑、一根数据线和一个免费的 Apple 账户。"
     go: "如何试用（英文）"
     tell: "能用吗？告诉我们"
     close: "关闭"
@@ -131,9 +133,9 @@ text:
     note: "<strong>使用 iPhone 或 iPad？</strong> 有一个<a href='/guide/iphone-alpha'>可以试用的 alpha 版</a>。若要每晚同步，请自建服务器，在 Safari 中使用 Trackhop。 <a href='/guide/iphone'>了解方法</a>"
   id:
     title: "Trackhop untuk iPhone: kami mencari penguji"
-    text: "Versi pertama, gratis, dipasang dengan SideStore. Pemasangan pertama memerlukan komputer; setelah itu Anda memperbaruinya di iPhone setiap 7 hari."
+    text: "Versi pertama, gratis, dipasang dari komputer. Berlaku 7 hari, lalu Anda memperbaruinya: dari komputer lagi, atau di iPhone dengan SideStore."
     before: "Sebelum mulai"
-    more: "Ini versi alfa: gunakan playlist yang tidak masalah jika hilang. Kami mencobanya di empat iPhone sungguhan yang disewa, dengan server musik rekaan; belum ada yang memasangnya dengan SideStore. SideStore memerlukan aplikasi VPN kecil, LocalDevVPN, yang sudah tidak ada di App Store: panduan memuat cara lain, yang belum dicoba."
+    more: "Ini versi alfa: gunakan playlist yang tidak masalah jika hilang. Kami mencobanya di empat iPhone sungguhan yang disewa, dengan server musik rekaan; belum ada yang memasangnya dengan cara di panduan. Anda memerlukan komputer, kabel, dan Akun Apple gratis."
     go: "Cara mencobanya (dalam bahasa Inggris)"
     tell: "Berhasil? Beri tahu kami"
     close: "Tutup"
@@ -141,9 +143,9 @@ text:
     note: "<strong>Pakai iPhone atau iPad?</strong> Ada <a href='/guide/iphone-alpha'>versi alfa yang bisa dicoba</a>. Untuk sinkronisasi setiap malam, pakai Trackhop lewat Safari, dengan server Anda sendiri. <a href='/guide/iphone'>Cara kerjanya</a>"
   hi:
     title: "iPhone के लिए Trackhop: आज़माने वाले चाहिए"
-    text: "पहला वर्ज़न, मुफ़्त, SideStore से इंस्टॉल होता है। पहली बार इंस्टॉल करने के लिए कंप्यूटर चाहिए; उसके बाद आप इसे हर 7 दिन में iPhone पर ही रिन्यू करते हैं।"
+    text: "पहला वर्ज़न, मुफ़्त, कंप्यूटर से इंस्टॉल होता है। यह 7 दिन चलता है, फिर आप इसे रिन्यू करते हैं: दोबारा कंप्यूटर से, या iPhone पर SideStore से।"
     before: "शुरू करने से पहले"
-    more: "यह अल्फ़ा वर्ज़न है: ऐसी प्लेलिस्ट इस्तेमाल करें जिनके खोने से फ़र्क न पड़े। हमने इसे किराए के चार असली iPhone पर, एक काल्पनिक म्यूज़िक सर्वर के साथ आज़माया है; SideStore से इसे अब तक किसी ने इंस्टॉल नहीं किया है। SideStore को एक छोटा VPN ऐप, LocalDevVPN, चाहिए, जो अब App Store पर नहीं है: गाइड में दूसरे तरीके हैं, जो अभी आज़माए नहीं गए हैं।"
+    more: "यह अल्फ़ा वर्ज़न है: ऐसी प्लेलिस्ट इस्तेमाल करें जिनके खोने से फ़र्क न पड़े। हमने इसे किराए के चार असली iPhone पर, एक काल्पनिक म्यूज़िक सर्वर के साथ आज़माया है; गाइड में बताए तरीके से इसे अब तक किसी ने इंस्टॉल नहीं किया है। आपको एक कंप्यूटर, एक केबल और एक मुफ़्त Apple खाता चाहिए।"
     go: "इसे कैसे आज़माएँ (अंग्रेज़ी में)"
     tell: "काम करता है? हमें बताएँ"
     close: "बंद करें"
@@ -151,9 +153,9 @@ text:
     note: "<strong>iPhone या iPad इस्तेमाल करते हैं?</strong> <a href='/guide/iphone-alpha'>आज़माने के लिए एक अल्फ़ा वर्ज़न</a> है। हर रात सिंक के लिए Trackhop को अपने सर्वर के साथ Safari में इस्तेमाल करें। <a href='/guide/iphone'>यह कैसे काम करता है</a>"
   vi:
     title: "Trackhop cho iPhone: tìm người dùng thử"
-    text: "Phiên bản đầu tiên, miễn phí, cài bằng SideStore. Lần cài đầu cần máy tính; sau đó bạn gia hạn ngay trên iPhone mỗi 7 ngày."
+    text: "Phiên bản đầu tiên, miễn phí, cài từ máy tính. Dùng được 7 ngày, sau đó bạn gia hạn: lại từ máy tính, hoặc ngay trên iPhone bằng SideStore."
     before: "Trước khi bắt đầu"
-    more: "Đây là bản alpha: hãy dùng những danh sách phát mà bạn có mất cũng không sao. Chúng tôi đã thử trên bốn chiếc iPhone thật đi thuê, với một máy chủ nhạc giả lập; chưa ai cài bằng SideStore. SideStore cần một ứng dụng VPN nhỏ là LocalDevVPN, hiện không còn trên App Store: hướng dẫn có những cách khác, chưa được thử."
+    more: "Đây là bản alpha: hãy dùng những danh sách phát mà bạn có mất cũng không sao. Chúng tôi đã thử trên bốn chiếc iPhone thật đi thuê, với một máy chủ nhạc giả lập; chưa ai cài theo cách trong hướng dẫn. Bạn cần một máy tính, một sợi cáp và một tài khoản Apple miễn phí."
     go: "Cách dùng thử (tiếng Anh)"
     tell: "Có chạy không? Hãy cho chúng tôi biết"
     close: "Đóng"
@@ -161,9 +163,9 @@ text:
     note: "<strong>Bạn dùng iPhone hoặc iPad?</strong> Có một <a href='/guide/iphone-alpha'>bản alpha để dùng thử</a>. Để đồng bộ mỗi đêm, hãy dùng Trackhop trong Safari, với máy chủ của riêng mình. <a href='/guide/iphone'>Cách hoạt động</a>"
   uk:
     title: "Trackhop для iPhone: шукаємо тих, хто спробує"
-    text: "Перша версія, безкоштовна, встановлюється через SideStore. Для першого встановлення потрібен комп’ютер; далі ви поновлюєте її на iPhone кожні 7 днів."
+    text: "Перша версія, безкоштовна, встановлюється з комп’ютера. Вона працює 7 днів, потім ви її поновлюєте: знову з комп’ютера або на iPhone через SideStore."
     before: "Перш ніж почати"
-    more: "Це альфа-версія: беріть плейлисти, яких не шкода. Ми перевірили її на чотирьох справжніх iPhone, узятих в оренду, з вигаданим музичним сервером; через SideStore її ще ніхто не встановлював. SideStore потребує невеликого VPN-застосунку LocalDevVPN, якого більше немає в App Store: в інструкції є інші способи, ще не перевірені."
+    more: "Це альфа-версія: беріть плейлисти, яких не шкода. Ми перевірили її на чотирьох справжніх iPhone, узятих в оренду, з вигаданим музичним сервером; так, як описано в інструкції, її ще ніхто не встановлював. Потрібні комп’ютер, кабель і безкоштовний обліковий запис Apple."
     go: "Як спробувати (англійською)"
     tell: "Працює? Розкажіть нам"
     close: "Закрити"
@@ -171,9 +173,9 @@ text:
     note: "<strong>Маєте iPhone або iPad?</strong> Є <a href='/guide/iphone-alpha'>альфа-версія, яку можна спробувати</a>. Для синхронізації щоночі відкривайте Trackhop у Safari, на вашому власному сервері. <a href='/guide/iphone'>Як це працює</a>"
   th:
     title: "Trackhop สำหรับ iPhone: กำลังหาผู้ทดลองใช้"
-    text: "เวอร์ชันแรก ใช้ฟรี ติดตั้งผ่าน SideStore การติดตั้งครั้งแรกต้องใช้คอมพิวเตอร์ หลังจากนั้นต่ออายุบน iPhone ได้เองทุก 7 วัน"
+    text: "เวอร์ชันแรก ใช้ฟรี ติดตั้งจากคอมพิวเตอร์ ใช้ได้ 7 วัน แล้วจึงต่ออายุ จากคอมพิวเตอร์อีกครั้ง หรือบน iPhone ด้วย SideStore"
     before: "ก่อนเริ่ม"
-    more: "นี่คือเวอร์ชันอัลฟา ควรใช้เพลย์ลิสต์ที่หายไปก็ไม่เป็นไร เราได้ลองบน iPhone จริงที่เช่ามา 4 เครื่อง กับเซิร์ฟเวอร์เพลงที่สมมติขึ้น แต่ยังไม่มีใครติดตั้งผ่าน SideStore ทั้งนี้ SideStore ต้องใช้แอป VPN ขนาดเล็กชื่อ LocalDevVPN ซึ่งไม่มีใน App Store แล้ว ในคู่มือมีวิธีอื่นที่ยังไม่ได้ทดลอง"
+    more: "นี่คือเวอร์ชันอัลฟา ควรใช้เพลย์ลิสต์ที่หายไปก็ไม่เป็นไร เราได้ลองบน iPhone จริงที่เช่ามา 4 เครื่อง กับเซิร์ฟเวอร์เพลงที่สมมติขึ้น แต่ยังไม่มีใครติดตั้งตามวิธีในคู่มือ คุณต้องมีคอมพิวเตอร์ สายเคเบิล และบัญชี Apple ฟรี"
     go: "วิธีทดลองใช้ (ภาษาอังกฤษ)"
     tell: "ใช้งานได้ไหม บอกเราหน่อย"
     close: "ปิด"

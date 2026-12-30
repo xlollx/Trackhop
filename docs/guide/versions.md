@@ -51,7 +51,7 @@ Trackhop's official versions are only these: the ones this project publishes or 
   the APK on [GitHub](https://github.com/xlollx/Trackhop/releases/latest), which
   [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/xlollx/Trackhop) follows. The
   plugin [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) is on GitHub only.
-{% if site.data.iphone_alpha.show %}- **iPhone, alpha**: through SideStore, from the address in [our guide](iphone-alpha).
+{% if site.data.iphone_alpha.show %}- **iPhone, alpha**: the .ipa file from [our iPhone page](/ios/), installed from a computer or through SideStore as [our guide](iphone-alpha) says.
 {% endif %}- **Windows**: the [Microsoft Store](https://apps.microsoft.com/detail/9PFX74Q2XN9P), the installer and the .zip on
   [GitHub](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true), winget (`xlollx.Trackhop`),
   [Chocolatey](https://community.chocolatey.org/packages/trackhop) and [Scoop](https://github.com/xlollx/scoop-bucket).

@@ -27,8 +27,8 @@ do the syncs for you: [an old Android phone as your music sync server](android-p
 {% if site.data.iphone_alpha.show %}- **Apple charges to publish.** The App Store needs Apple's paid developer membership, renewed every year, for a free and
   open-source app too. On Android the same app is on GitHub and F-Droid for free.
 - **Installing from elsewhere is harder.** On Android you can install Trackhop from its own page, F-Droid or
-  Obtainium. The alpha for iPhone is installed with SideStore: free, but with a computer the first time and a renewal on the
-  iPhone every 7 days.{% else %}- **Apple charges to publish anything.** An iPhone app, even a free and open-source one, reaches
+  Obtainium. The alpha for iPhone is installed from a computer: free, but it has to be renewed every 7 days, with the
+  computer again or on the iPhone with SideStore.{% else %}- **Apple charges to publish anything.** An iPhone app, even a free and open-source one, reaches
   people only through the App Store, and publishing there needs Apple's paid developer membership,
   renewed every year. Trackhop is free and has no ads: it would pay Apple every year to
   give an app away. On Android the same app is on GitHub and F-Droid for free.

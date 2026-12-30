@@ -31,9 +31,9 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
 <!-- iphone-alpha:off (scripts/iphone_alpha.py)
 <p align="center">
   <a href="https://trackhop.org/guide/iphone-alpha"><img src="docs/store/trackhop-for-iphone.webp" width="480" alt="Trackhop for iPhone, an alpha: testers wanted. How to try it"></a><br>
-  <b>Free, installed with SideStore.</b> It needs a computer once; then you renew it on the iPhone every 7 days.<br>
-  Tried on four rented iPhones with a made-up music server, never yet through SideStore.<br>
-  <a href="https://trackhop.org/guide/iphone-alpha">How to try it</a> · <a href="https://github.com/xlollx/Trackhop/issues/new?template=iphone_alpha.yml">Does it work? Tell us</a>
+  <b>Free, installed from a computer.</b> It lasts 7 days, then you renew it: from the computer again, or on the iPhone with SideStore.<br>
+  Tried on four rented iPhones with a made-up music server; nobody has installed it the way the guide says yet.<br>
+  <a href="https://trackhop.org/guide/iphone-alpha">How to try it</a> · <a href="https://trackhop.org/ios/">Download</a> · <a href="https://github.com/xlollx/Trackhop/issues/new?template=iphone_alpha.yml">Does it work? Tell us</a>
 </p>
 iphone-alpha:end -->
 

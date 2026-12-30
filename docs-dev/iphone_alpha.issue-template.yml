@@ -40,12 +40,19 @@ body:
     attributes:
       label: How did you install it?
       options:
-        - SideStore, with LocalDevVPN
-        - SideStore, with WireGuard
-        - AltStore Classic
-        - Another way (say which below)
+        - "A: iloader on a computer (Import IPA)"
+        - "B: SideStore, with WireGuard"
+        - "B: SideStore, with LocalDevVPN or StosVPN"
+        - "AltStore Classic, with AltServer on a computer"
+        - "Another way (say which below)"
     validations:
       required: true
+  - type: input
+    id: tools
+    attributes:
+      label: Versions of those tools
+      description: "What you installed it with: iloader, SideStore, AltStore. And the computer's system."
+      placeholder: "iloader 2.4.8 on Windows 11, SideStore 0.7.0"
   - type: dropdown
     id: services
     attributes:
@@ -63,13 +70,13 @@ body:
         - label: Signing in to a service or server
         - label: A sync, with the right songs at the end
         - label: Leaving the app during a sync and coming back
-        - label: Renewing it on the iPhone, with my syncs still there
+        - label: Renewing it (with the computer or on the iPhone), with my syncs still there
         - label: Updating it to a newer version, with my syncs still there
   - type: textarea
     id: details
     attributes:
       label: What did not work, or anything else
-      description: What you did, what you expected and what you saw. A picture helps.
+      description: What you did, at which step it stopped, what you expected and what you saw. A picture helps, and the log too (in Trackhop, Settings › Log › Share the log).
   - type: input
     id: version
     attributes:
