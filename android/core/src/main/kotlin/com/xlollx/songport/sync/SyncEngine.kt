@@ -3437,7 +3437,8 @@ class SyncEngine(
             var blockWaits = 0
             // I "brani preferiti" mostrano per primo l'ultimo aggiunto: si aggiunge dall'ultimo al primo,
             // cosi' l'ordine dell'origine (il piu' recente in cima) si ritrova uguale nella destinazione.
-            val additions = if (MusicProvider.isLibrary(targetId)) toAdd.asReversed() else toAdd
+            // Likes by the day they were liked: see LikeOrder.
+            val additions = LikeOrder.additions(env, job, src, dst, targetId, toAdd, sources, plan.sourceOrder)
             // Keeping the order, a service that orders by the second of saving (Spotify's liked songs)
             // saves one track at a time; without it, in batches at full speed (MusicProvider.addsInOrder).
             kotlinx.coroutines.withContext(if (job.keepOrder) MusicProvider.OrderedAdds else kotlin.coroutines.EmptyCoroutineContext) {
