@@ -164,8 +164,11 @@ final class PhoneUITests: XCTestCase {
         let strip = strip(of: 700)
         // The choice of the test before this one, where it was asked.
         if app.buttons["Screen stays on"].waitForExistence(timeout: 5) {
-            app.buttons["Screen stays on"].firstMatch.tap()
-            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch.tap()
+            // A slow machine loses a tap while the page under it is drawn again.
+            let out = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch
+            for _ in 0..<4 where !out.exists { app.buttons["Screen stays on"].firstMatch.tap(); _ = out.waitForExistence(timeout: 8) }
+            shot("48-the-choice-again")
+            out.tap()
         }
         mayLeave()
         shot("50-you-can-leave")
