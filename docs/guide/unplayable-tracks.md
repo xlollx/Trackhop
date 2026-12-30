@@ -14,7 +14,7 @@ under an id that plays.
 
 Tools → pick the service → **Unplayable tracks**. Choose one playlist or all of yours (liked songs
 included where the service has them) and tap **Check**. On Desktop and Docker the button is **Scan**, and the choices are *Replace with*,
-*Remove it* and *Leave it*. A sure replacement is already selected; without one, *Leave it* is.
+*Remove it*, *Leave it* and *It's fine like this*. A sure replacement is already selected; without one, *Leave it* is.
 
 ## What it does
 
@@ -26,7 +26,8 @@ included where the service has them) and tap **Check**. On Desktop and Docker th
    entry's place (its "relinking"), that edition is the proposal, pre-selected only when it is the
    same recording: a live version or a remix waits for you.
 3. **Lets you decide**, entry by entry: accept the proposal, open the entry and search another
-   version (or paste its link), remove the entry only, or skip it.
+   version (or paste its link), remove the entry only, or skip it. **It's fine like this** leaves the
+   entry as it is and out of the next checks; the list says how many there are, with **Ask me again**.
 4. **Applies everything in one go**, after a confirmation that says how many are replaced and how
    many removed (on Desktop and Docker one playlist at a time): each replacement is added, each dead
    entry removed, and in a Spotify, YouTube Music, TIDAL or Deezer playlist the replacement takes the
@@ -35,7 +36,11 @@ included where the service has them) and tap **Check**. On Desktop and Docker th
    removed entries back and takes the replacements out. In a Spotify, YouTube Music, TIDAL or Deezer
    playlist they go back to their old place; with a Google key and on Apple Music, to the end.
    When the service asks for a pause half way, what went in is finished and can be undone too; the
-   rest stays on the page, to apply again later.
+   rest stays on the page, to apply again later. While a fix or an undo runs, the page says what it
+   is doing and the other buttons wait; you can leave the page, it goes on.
+6. **Does not go round in circles**: after a fix in one of those playlists it reads the playlist again.
+   If a version it put in does not play either, it says so on the entry and never proposes that one
+   again for that song. A version you took out with an undo is offered, no longer chosen for you.
 
 ## Which services
 
