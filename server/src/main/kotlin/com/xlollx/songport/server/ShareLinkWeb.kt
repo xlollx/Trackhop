@@ -79,14 +79,37 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
     val follow = group?.takeIf { r.query["follow"] == "on" }
     val parts = ShareLink.parts(playlist.name, tracks, all.filter(::on).map { it.twin }, follow?.let { PlaylistFollow.invitation(env, it) }.orEmpty())
     val rows = parts.joinToString("") { b ->
-        val qr = ShareLink.qrSvg(b.url)
         val label = if (parts.size > 1) "${playlist.name} (${b.part}/${b.parts})" else playlist.name
-        // As in the app: the link to the apps of this phone or computer where the browser can (it stays hidden otherwise), and to the clipboard.
-        val share = """<button type="button" class="share" style="display:none" data-text="${h(env.text("discover_link_message", label, b.url))}" onclick="navigator.share({text:this.dataset.text}).catch(function(){})">${h(env.text("discover_link_share"))}</button>"""
-        val copy = """<button type="button" class="secondary" onclick="var i=this.closest('.row').querySelector('input');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${h(env.text("discover_link_copy"))}</button>"""
-        """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">${if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><div class="actions" style="margin-top:8px">$share $copy</div><p><a href="${h(b.url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${qr ?: ""}</div>"""
+        linkRow(b.url, label, if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else "")
     }
-    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back, follow != null)}$rows${if (ShareLink.canFollow(p, playlist)) followHtml(r, group, follow != null, back) else ""}<script>if(navigator.share)document.querySelectorAll("#send .share").forEach(function(b){b.style.display=""})</script></details>"""
+    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back, follow != null)}$rows${if (ShareLink.canFollow(p, playlist)) followHtml(r, group, follow != null, back) else ""}$SHARE_SCRIPT</details>"""
+}
+
+/** The buttons that share need the browser's own way to: without it they stay hidden. */
+private const val SHARE_SCRIPT = """<script>if(navigator.share)document.querySelectorAll("button.share").forEach(function(b){b.style.display=""})</script>"""
+
+/** A link ready to go: its address, the button to the apps of this phone or computer where the browser can, the one to the clipboard, and its QR code. */
+private fun Web.linkRow(url: String, label: String, above: String): String {
+    val share = """<button type="button" class="share" style="display:none" data-text="${h(env.text("discover_link_message", label, url))}" onclick="navigator.share({text:this.dataset.text}).catch(function(){})">${h(env.text("discover_link_share"))}</button>"""
+    val copy = """<button type="button" class="secondary" onclick="var i=this.closest('.row').querySelector('input');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${h(env.text("discover_link_copy"))}</button>"""
+    return """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">$above<input type="text" readonly value="${h(url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><div class="actions" style="margin-top:8px">$share $copy</div><p><a href="${h(url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${ShareLink.qrSvg(url) ?: ""}</div>"""
+}
+
+/** What can go as a link of its own from [t]: the song (or saved album, or followed artist), its album, its artist. A podcast cannot. */
+private fun ones(t: Track): List<Track> = if (t.kind == Track.KIND_PODCAST || t.title.isBlank()) emptyList() else listOf(t) + UniversalLink.around(t)
+
+/** The link beside a row of the playlist's page: to [shareOneCard] for it. */
+internal fun Web.shareOneButton(t: Track, back: String): String =
+    if (ones(t).isEmpty()) "" else """ · <a href="$back?one=${q(t.itemId ?: t.id)}#one" aria-label="${h(env.text("card_share"))}: ${h(t.title)}">${h(env.text("card_share"))}</a>"""
+
+/** The links of the row asked for with "?one=": the song, its album and its artist, each opening on the service of whoever gets it. */
+internal fun Web.shareOneCard(r: Web.Req, tracks: List<Track>): String {
+    val t = r.query["one"]?.let { id -> tracks.firstOrNull { (it.itemId ?: it.id) == id } } ?: return ""
+    val rows = ones(t).joinToString("") { one ->
+        val what = env.text(when (one.kind) { Track.KIND_ALBUM -> "link_share_album"; Track.KIND_ARTIST -> "link_share_artist"; else -> "discover_link_share_song" }, one.title)
+        linkRow(UniversalLink.buildTrack(one).url, one.toString(), "<p><b>${h(what)}</b></p>")
+    }
+    return if (rows.isEmpty()) "" else """<div class="card" id="one">$rows$SHARE_SCRIPT</div>"""
 }
 
 /** The services the link opens the whole playlist on, each with who can open it there and, for one that others cannot, the button that lets them. */
@@ -184,6 +207,18 @@ internal fun Web.apiShareLink(method: String, rest: List<String>, query: Map<Str
             pl to p.tracks(env, pl.id)
         }
     }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } } ?: return true.also { error(404, "${p.label(env)} has no playlist \"${rest[3]}\".") }
+    // One song of the playlist, by its id or its title, with its album and its artist: a link each.
+    query["song"]?.let { ask ->
+        val t = r.second.firstOrNull { it.id == ask || it.itemId == ask } ?: r.second.firstOrNull { it.title.equals(ask.trim(), ignoreCase = true) } ?: return true.also { error(404, "\"${r.first.name}\" has no song \"$ask\".") }
+        json(200, buildJsonObject {
+            put("name", r.first.name)
+            put("links", JsonArray(ones(t).map { one ->
+                val url = UniversalLink.buildTrack(one).url
+                buildJsonObject { put("kind", one.kind.ifEmpty { "song" }); put("title", one.title); put("artist", if (one.kind == Track.KIND_ARTIST) "" else one.artistLine); put("url", url); put("qr", ShareLink.qrSvg(url)?.let { JsonPrimitive(it) } ?: JsonNull) }
+            }))
+        })
+        return true
+    }
     // Only when asked: a script made before 2.6.0 gets the link it always got.
     val with = query["with"]?.split(',')?.map { it.trim().lowercase() }?.filter { it.isNotEmpty() }.orEmpty().toSet()
     (with - "all" - LinkTwins.SITES.map { it.service }.toSet()).firstOrNull()?.let { return true.also { _ -> error(400, "with: all, or some of ${LinkTwins.SITES.joinToString(", ") { s -> s.service }}; not \"$it\".") } }

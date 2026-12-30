@@ -1796,7 +1796,7 @@
     <string name="discover_link_share">Share the link</string>
     <string name="discover_link_copy">Copy</string>
     <string name="discover_link_copied">Link copied</string>
-    <string name="discover_link_one_song">Or share a single song</string>
+    <string name="discover_link_one_song">Or share just a song, its album or its artist</string>
     <string name="discover_link_share_song">Share %1$s as a link</string>
     <string name="discover_compat_shared">Make a shared playlist</string>
     <string name="discover_compat_shared_desc">The songs you have in common as a playlist of their own, kept in sync on the service you choose.</string>
@@ -5817,4 +5817,8 @@
     <string name="follow_joined_waiting">You follow %1$s. Its songs arrive when the Trackhop of whoever shares it next syncs.</string>
     <string name="follow_ended">Whoever shared this playlist has stopped: nothing new arrives.</string>
     <string name="follow_via">How it reaches them</string>
+    <string name="link_share_album">Share the album %1$s as a link</string>
+    <string name="link_share_artist">Share the artist %1$s as a link</string>
+    <string name="link_got_album">An album for you</string>
+    <string name="link_got_artist">An artist for you</string>
 </resources>

@@ -1855,7 +1855,7 @@
     <string name="discover_link_share">Udostępnij link</string>
     <string name="discover_link_copy">Kopiuj</string>
     <string name="discover_link_copied">Skopiowano link</string>
-    <string name="discover_link_one_song">Albo udostępnij jeden utwór</string>
+    <string name="discover_link_one_song">Albo udostępnij tylko utwór, jego album lub wykonawcę</string>
     <string name="discover_link_share_song">Udostępnij %1$s jako link</string>
     <string name="discover_compat_shared">Utwórz wspólną playlistę</string>
     <string name="discover_compat_shared_desc">Wasze wspólne utwory w osobnej playliście, synchronizowanej w wybranym serwisie.</string>
@@ -6164,4 +6164,8 @@
     <string name="follow_joined_waiting">Obserwujesz %1$s. Utwory dotrą, gdy zsynchronizuje się Trackhop osoby, która ją udostępnia.</string>
     <string name="follow_ended">Ta playlista nie jest już udostępniana: nic nowego nie dotrze.</string>
     <string name="follow_via">Jak do nich dociera</string>
+    <string name="link_share_album">Udostępnij album %1$s jako link</string>
+    <string name="link_share_artist">Udostępnij wykonawcę %1$s jako link</string>
+    <string name="link_got_album">Album dla ciebie</string>
+    <string name="link_got_artist">Wykonawca dla ciebie</string>
 </resources>

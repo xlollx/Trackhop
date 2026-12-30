@@ -103,7 +103,6 @@ import com.xlollx.songport.providers.playlistInfo
 import com.xlollx.songport.providers.playlists
 import com.xlollx.songport.providers.tracks
 import com.xlollx.songport.sync.ServiceSearch
-import com.xlollx.songport.sync.UniversalLink
 import com.xlollx.songport.sync.Vanished
 import com.xlollx.songport.sync.HopbackLibrary
 import com.xlollx.songport.sync.Listening
@@ -647,7 +646,8 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     val follow = rememberFollow(pick?.provider, pick?.playlist, name)
     val parts = rememberLinks(name.ifBlank { stringResource(R.string.card_unnamed_playlist) }, tracks, twins, followInvitation(follow)).orEmpty()
     FollowDialogs(follow) { scope.launch { snackbar.showSnackbar(it) } }
-    val list = tracks.orEmpty().filter { it.kind.isEmpty() }
+    // The saved albums or the followed artists make no link together, and each makes one.
+    val list = tracks.orEmpty().filter { it.kind != Track.KIND_PODCAST }
     val white = androidx.compose.ui.graphics.Color.White
     val link: @Composable () -> Unit = {
         PlaylistSource(stringResource(R.string.editor_playlist), null, snackbar, memory = "link", compact = true) { pick = it }
@@ -707,13 +707,11 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     }
     val songs: @Composable () -> Unit = {
         val service = pick?.provider?.serviceId.orEmpty()
-        ToolSection(stringResource(R.string.discover_link_one_song)) {
+        ToolSection(if (list.first().kind.isEmpty()) stringResource(R.string.discover_link_one_song) else name) {
             Column {
                 list.take(50).forEachIndexed { i, t ->
                     ToolTrackRow(t, service, load = i < 24) {
-                        IconButton(onClick = { shareText(ctx, ctx.getString(R.string.discover_link_message, t.toString(), UniversalLink.buildTrack(t).url)) }) {
-                            Icon(Icons.Filled.Share, stringResource(R.string.discover_link_share_song, t.title), tint = id.tint())
-                        }
+                        ShareOneButton(t)
                     }
                 }
             }

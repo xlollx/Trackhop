@@ -25,6 +25,7 @@ matches, and shown to you before it is added.
    **Copy link** keeps the original address.
 
 Playlist links keep working as before: shared to Trackhop, they become the source of a new sync.
+A `trackhop.org/open` link holds its songs itself: a song opens this same sheet, a playlist the list of its songs.
 
 ## Send a playlist
 
@@ -55,6 +56,16 @@ Music and JioSaavn stay out too: their playlists' addresses can hold your accoun
 The link is a picture of the moment for the songs; the playlists on the services go on changing with
 your syncs. A link made with an earlier version still opens, and one made now shows its songs in an
 earlier Trackhop too.
+
+## Send a song, an album or an artist
+
+Open a playlist in **Tools › Manage playlists**: the menu of each song shares **the song, its album or
+its artist** as a `trackhop.org/open` link; so does the menu of a saved album or of an artist you follow.
+On Docker and Desktop it is *Share*, beside each song. The page asks where your friend listens and
+opens a search there: an album is looked for by its title and artist, an artist by name.
+
+A link like this shared to Trackhop opens the same choice in the app. A Trackhop older than 2.6.0
+can't read an album's or an artist's link, and says so.
 
 ## Let others follow a playlist
 

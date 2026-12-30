@@ -54,7 +54,7 @@ class ShareLinkWebTest {
         override fun disconnect(ctx: Env) {}
         override suspend fun playlists(ctx: Env) = listOf(Playlist(list, "Mix", 1, ownedByMe = true, isPublic = public))
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(list, "Mix", 1)
-        override suspend fun tracks(ctx: Env, playlistId: String) = listOf(Track("1", "Tall Grass", listOf("Paper Owls")))
+        override suspend fun tracks(ctx: Env, playlistId: String) = listOf(Track("1", "Tall Grass", listOf("Paper Owls"), album = "Night Lanterns"))
         override suspend fun search(ctx: Env, track: Track) = emptyList<Track>()
         override suspend fun createPlaylist(ctx: Env, name: String, description: String) = error("nothing is made by a link")
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = error("nothing is written by a link")
@@ -119,6 +119,20 @@ class ShareLinkWebTest {
         // Not one of this playlist's: nothing is touched.
         assertTrue(post(page, "action=openlink&with=tidal").headers().firstValue("Location").orElse("").contains("err="))
         assertEquals(1, opened.size)
+    }
+
+    @Test fun aSongItsAlbumAndItsArtistGoAsLinksOfTheirOwn() {
+        assertTrue(get(page).body().contains("href=\"$page?one=1#one\""))
+        val card = get("$page?one=1").body().substringAfter("id=\"one\"").substringBefore("</script>")
+        val links = Regex("value=\"(https://trackhop\\.org/open#[A-Za-z0-9_-]+)\"").findAll(card).map { UniversalLink.parse(it.groupValues[1])!! }.toList()
+        assertEquals(listOf("" to "Tall Grass", "album" to "Night Lanterns", "artist" to "Paper Owls"), links.map { it.kind to it.items.single().title })
+        assertFalse(get("$page?one=none").body().contains("id=\"one\""))
+        val key = "Bearer " + Api.newToken(env)
+        fun call(song: String) = client.send(HttpRequest.newBuilder(URI("$base/api/v1/services/spotify/playlists/$mix/link?song=$song")).header("Authorization", key).GET().build(), HttpResponse.BodyHandlers.ofString())
+        val said = Json.parseToJsonElement(call("tall%20grass").body()).jsonObject.getValue("links").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("song", "album", "artist"), said.map { it.getValue("kind").jsonPrimitive.content })
+        assertEquals("Paper Owls", said[1].getValue("artist").jsonPrimitive.content)
+        assertEquals(404, call("nothing").statusCode())
     }
 
     @Test fun theApiAddsThemOnlyWhenAsked() {

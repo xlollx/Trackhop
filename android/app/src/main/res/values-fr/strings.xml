@@ -1785,7 +1785,7 @@
     <string name="discover_link_share">Partager le lien</string>
     <string name="discover_link_copy">Copier</string>
     <string name="discover_link_copied">Lien copié</string>
-    <string name="discover_link_one_song">Ou partage un seul titre</string>
+    <string name="discover_link_one_song">Ou partage un seul titre, son album ou son artiste</string>
     <string name="discover_link_share_song">Partager %1$s en lien</string>
     <string name="discover_compat_shared">Créer une playlist commune</string>
     <string name="discover_compat_shared_desc">Les titres que tu as en commun dans une playlist à part, synchronisée sur le service de ton choix.</string>
@@ -5809,4 +5809,8 @@
     <string name="follow_joined_waiting">Tu suis %1$s. Ses titres arrivent quand le Trackhop de qui la partage se synchronise.</string>
     <string name="follow_ended">La personne qui partageait cette playlist a arrêté : plus rien de nouveau n\'arrive.</string>
     <string name="follow_via">Comment elle leur parvient</string>
+    <string name="link_share_album">Partager l\'album %1$s en lien</string>
+    <string name="link_share_artist">Partager l\'artiste %1$s en lien</string>
+    <string name="link_got_album">Un album pour toi</string>
+    <string name="link_got_artist">Un artiste pour toi</string>
 </resources>

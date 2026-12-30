@@ -415,6 +415,8 @@ class MainActivity : ComponentActivity() {
             i.getStringExtra(Intent.EXTRA_TEXT)?.let { text ->
                 // Shared playlists are 1.18's (Features): before it, an invite is plain text.
                 if (com.xlollx.songport.Features.v2 && com.xlollx.songport.shared.Invite.parse(text) != null) com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(text)
+                // Of a later Trackhop: an invite or a universal link this one cannot read whole.
+                else if (com.xlollx.songport.shared.Invite.newer(text) || com.xlollx.songport.sync.UniversalLink.IN_TEXT.find(text)?.let { com.xlollx.songport.sync.UniversalLink.newer(it.groupValues[1]) } == true) messages.value = getString(R.string.follow_newer)
                 else sharedText.value = text
             }
             i.action = null
@@ -728,6 +730,9 @@ private fun MainScreen(
     // A single track shared from a service's app: which of your playlists it goes to.
     var sharedTrack by remember { mutableStateOf<Pair<MusicProvider, com.xlollx.songport.model.Track>?>(null) }
     // A track link from any music app, headed for any connected service (ShareTrackSheet).
+    // From a universal link: an album or an artist, and the song [sharedLink] is about when the link says it.
+    var sharedOne by remember { mutableStateOf<com.xlollx.songport.sync.UniversalLink.Shared?>(null) }
+    var sharedSong by remember { mutableStateOf<com.xlollx.songport.model.Track?>(null) }
     var sharedLink by remember { mutableStateOf<Pair<String, com.xlollx.songport.sync.TrackLinks.Ref>?>(null) }
 
     // "New sync" with nothing to start from (FirstServices.nothingYet) would open an editor with
@@ -939,6 +944,21 @@ private fun MainScreen(
         shareScope.launch {
             // Any app can share any text: its runs of spaces are cut before anything here looks for names in it, off this thread.
             val text = withContext(Dispatchers.Default) { com.xlollx.songport.sync.SongsInText.tidy(sent, Int.MAX_VALUE).text }
+            // A universal link: its songs are in it. One goes where a song's link does, several to the page that lists them; an album or an artist is looked up.
+            val own = com.xlollx.songport.sync.UniversalLink.IN_TEXT.findAll(text).mapNotNull { com.xlollx.songport.sync.UniversalLink.parse(it.groupValues[1]) }.filter { s -> s.items.any { it.title.isNotBlank() } }.toList()
+            if (own.size == 1 && own[0].kind.isNotEmpty()) { sharedOne = own[0]; return@launch }
+            if (own.size == 1 && own[0].single) {
+                val i = own[0].items[0]
+                val song = com.xlollx.songport.sync.CsvCodec.withStableId(com.xlollx.songport.sync.CsvCodec.credited(com.xlollx.songport.model.Track(id = "", title = i.title, artists = com.xlollx.songport.sync.CsvCodec.splitArtists(i.artist), isrc = i.isrc), i.artist))
+                sharedSong = song
+                sharedLink = text to com.xlollx.songport.sync.TrackLinks.Ref(com.xlollx.songport.ui.OWN + "trackhop", song.id)
+                return@launch
+            }
+            if (own.any { it.kind.isEmpty() }) {
+                com.xlollx.songport.ui.SongsInTextKept.open(own.filter { it.kind.isEmpty() }.flatMap { it.items }.filter { it.title.isNotBlank() }.joinToString("\n") { if (it.artist.isBlank()) it.title else it.artist + " - " + it.title })
+                goTo(MainActivity.TAB_TOOLS)
+                return@launch
+            }
             val links = Regex("""https?://\S+|spotify:playlist:\S+""").findAll(text).map { it.value }.filter { PlaylistLinks.parse(it) != null }.distinct().toList()
             if (links.size >= 2) { compareLinks = links[0] to links[1]; goTo(MainActivity.TAB_DISCOVER); return@launch }
             // A discussion, several songs' links or a text that names songs here and there: the page that lists them to go through.
@@ -961,6 +981,7 @@ private fun MainScreen(
             val lines = if (ref == null && setlist == null && trackRef == null && text.lines().count { it.isNotBlank() } >= 2)
                 withContext(Dispatchers.Default) { com.xlollx.songport.sync.PlaylistFiles.parseText(text) } else emptyList()
             if (trackRef != null) {
+                sharedSong = null
                 sharedLink = text to trackRef
             } else if (lines.size >= 2) {
                 tab = MainActivity.TAB_SYNCS
@@ -1082,10 +1103,11 @@ private fun MainScreen(
     sharedTrack?.let { (p, t) ->
         AddTrackDialog(p, t, onClose = { sharedTrack = null }) { messages.value = it }
     }
+    sharedOne?.let { com.xlollx.songport.ui.GotOneSheet(it) { sharedOne = null } }
     sharedLink?.let { (text, ref) ->
         com.xlollx.songport.ui.ShareTrackSheet(
             text = text, ref = ref,
-            onClose = { sharedLink = null },
+            onClose = { sharedLink = null }, known = sharedSong?.let { "trackhop" to it },
             onAdd = { p, t -> sharedLink = null; sharedTrack = p to t },
             onMessage = { messages.value = it },
             // "Sync my Shazams": the editor opens on Shazam as the source.
@@ -1176,7 +1198,7 @@ private fun MainScreen(
     val whatsNew = when {
         // Asked for (Settings › About): the last few 1.x releases, each under its name, as a short changelog.
         whatsNewAsked -> com.xlollx.songport.ui.WhatsNew.releases.take(com.xlollx.songport.ui.WhatsNew.MAX_SHOWN)
-        overlay == null && tourStep == null && !firstSheet && sharedLink == null && sharedTrack == null &&
+        overlay == null && tourStep == null && !firstSheet && sharedLink == null && sharedOne == null && sharedTrack == null &&
             connectNow == null && firstSyncReady == null -> com.xlollx.songport.ui.WhatsNew.due(data.settings)
         else -> emptyList()
     }
@@ -1194,7 +1216,7 @@ private fun MainScreen(
     val reviewCalm = com.xlollx.songport.update.ReviewPolicy.calm(com.xlollx.songport.update.ReviewPolicy.Moment(
         onSyncsTab = tab == MainActivity.TAB_SYNCS,
         pageOpen = overlay != null,
-        sheetOpen = whatsNew.isNotEmpty() || notifyAsked || newSyncChooser || alexaShortcut || sharedLink != null || sharedTrack != null,
+        sheetOpen = whatsNew.isNotEmpty() || notifyAsked || newSyncChooser || alexaShortcut || sharedLink != null || sharedOne != null || sharedTrack != null,
         covered = !windowFocused,
         syncRunning = syncsRunning,
         firstRun = tourStep != null || firstSheet || connectNow != null || firstSyncFor != null || firstSyncReady != null,

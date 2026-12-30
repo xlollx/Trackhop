@@ -1775,7 +1775,7 @@
     <string name="discover_link_share">Bağlantıyı paylaş</string>
     <string name="discover_link_copy">Kopyala</string>
     <string name="discover_link_copied">Bağlantı kopyalandı</string>
-    <string name="discover_link_one_song">Ya da tek bir şarkı paylaş</string>
+    <string name="discover_link_one_song">Ya da yalnızca bir şarkıyı, albümünü veya sanatçısını paylaş</string>
     <string name="discover_link_share_song">%1$s şarkısını bağlantı olarak paylaş</string>
     <string name="discover_compat_shared">Ortak bir çalma listesi oluştur</string>
     <string name="discover_compat_shared_desc">Ortak şarkılarınız kendi çalma listesinde, seçtiğin serviste eşitlenmiş halde.</string>
@@ -5798,4 +5798,8 @@
     <string name="follow_joined_waiting">%1$s listesini takip ediyorsunuz. Şarkılar, paylaşan kişinin Trackhop\'u eşitleyince gelir.</string>
     <string name="follow_ended">Bu liste artık paylaşılmıyor: yeni bir şey gelmez.</string>
     <string name="follow_via">Onlara nasıl ulaşır</string>
+    <string name="link_share_album">%1$s albümünü bağlantı olarak paylaş</string>
+    <string name="link_share_artist">%1$s adlı sanatçıyı bağlantı olarak paylaş</string>
+    <string name="link_got_album">Sizin için bir albüm</string>
+    <string name="link_got_artist">Sizin için bir sanatçı</string>
 </resources>

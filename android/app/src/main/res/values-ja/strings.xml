@@ -1740,7 +1740,7 @@
     <string name="discover_link_share">リンクをシェア</string>
     <string name="discover_link_copy">コピー</string>
     <string name="discover_link_copied">リンクをコピーしました</string>
-    <string name="discover_link_one_song">または1曲だけシェア</string>
+    <string name="discover_link_one_song">または1曲だけ、そのアルバムやアーティストをシェア</string>
     <string name="discover_link_share_song">%1$s をリンクでシェア</string>
     <string name="discover_compat_shared">共通のプレイリストを作る</string>
     <string name="discover_compat_shared_desc">共通の曲だけのプレイリストを作り、選んだサービスで同期し続けます。</string>
@@ -5633,4 +5633,8 @@
     <string name="follow_joined_waiting">%1$s をフォローしています。共有している人の Trackhop が同期すると曲が届きます。</string>
     <string name="follow_ended">このプレイリストの共有は終了しました。新しい曲は届きません。</string>
     <string name="follow_via">届け方</string>
+    <string name="link_share_album">アルバム「%1$s」をリンクでシェア</string>
+    <string name="link_share_artist">アーティスト「%1$s」をリンクでシェア</string>
+    <string name="link_got_album">あなたへのアルバム</string>
+    <string name="link_got_artist">あなたへのアーティスト</string>
 </resources>

@@ -1739,7 +1739,7 @@
     <string name="discover_link_share">링크 공유</string>
     <string name="discover_link_copy">복사</string>
     <string name="discover_link_copied">링크를 복사했습니다</string>
-    <string name="discover_link_one_song">또는 한 곡만 공유</string>
+    <string name="discover_link_one_song">또는 한 곡만, 그 앨범이나 아티스트를 공유하기</string>
     <string name="discover_link_share_song">%1$s 링크로 공유</string>
     <string name="discover_compat_shared">공통 플레이리스트 만들기</string>
     <string name="discover_compat_shared_desc">공통 곡만 모은 플레이리스트를 선택한 서비스에서 계속 동기화합니다.</string>
@@ -5632,4 +5632,8 @@
     <string name="follow_joined_waiting">%1$s 팔로우 중이에요. 공유하는 사람의 Trackhop이 동기화하면 노래가 도착해요.</string>
     <string name="follow_ended">이 플레이리스트의 공유가 끝났어요. 새 노래는 오지 않아요.</string>
     <string name="follow_via">전달 방법</string>
+    <string name="link_share_album">앨범 %1$s 링크로 공유</string>
+    <string name="link_share_artist">아티스트 %1$s 링크로 공유</string>
+    <string name="link_got_album">당신을 위한 앨범</string>
+    <string name="link_got_artist">당신을 위한 아티스트</string>
 </resources>
