@@ -75,12 +75,44 @@ class PlaceOnAlbumTest {
         done()
     }
 
-    /** Files of an album of one disc often have no disc: it is the first. One said against one not said, but for the first, tells nothing. */
-    @Test fun aDiscNotSaidIsTheFirst() {
+    /** A disc that only one side says is no proof, the first included: a file of the second disc may lack it. None said on either side: the number is the place. */
+    @Test fun aDiscOnlyOneSideSaysIsNoProof() {
         val s = letter("Prima").at(7, 1); val c = letter("Interminabile")
-        row("ASK>SURE WORD_FORGIVEN", s, c.at(7))
-        row("ASK>SURE WORD_FORGIVEN", s.at(7), c.at(7))
-        row("ASK>ASK", s.at(7, 2), c.at(7))
+        for (p in listOf(stream, server)) {
+            row("ASK>ASK", s, c.at(7), p)
+            row("ASK>ASK", s.at(7), c.at(7, 1), p)
+            row("ASK>ASK", s.at(7, 2), c.at(7), p)
+            row("ASK>SURE WORD_FORGIVEN", s.at(7), c.at(7), p)
+            row("ASK>SURE WORD_FORGIVEN", s.at(7, 2), c.at(7, 2), p)
+        }
+        done()
+    }
+
+    /** "X 2", "X Demos" are other albums than "X": the same number there is not the same place. An edition of the release is the album. */
+    @Test fun aSequelsPlaceIsNotTheSamePlace() {
+        val s = letter("Prima").at(7, 1); val c = letter("Interminabile").at(7, 1)
+        for (more in listOf(" 2", " II", " Demos", " Instrumentals", ": The Remixes", " (Demos)", ", Vol. 2")) {
+            row("ASK>ASK", s, c.copy(album = rap + more))
+            row("ASK>ASK", s.copy(album = rap + more), c)
+        }
+        for (more in listOf(" (Deluxe Edition)", " (2011 Remaster)", " - Expanded Edition", " (E altre storie di polvere)", " [E altre storie] (Deluxe Edition)")) row("ASK>SURE WORD_FORGIVEN", s, c.copy(album = rap + more))
+        // Two subtitles are two albums.
+        row("ASK>ASK", s.copy(album = "$rap (Rosso)"), c.copy(album = "$rap (Blu)"))
+        done()
+    }
+
+    /** A word in its other spelling is no other word: as sure as before where the rest agrees, and one that is a word of its own is asked about. */
+    @Test fun aWordSpelledTheOtherWayIsNotAsked() {
+        fun p(x: String, y: String) = song("Harbour Lights Of $x Road Again", "Marrowbrook", "Thin Weather", "3:20") to song("Harbour Lights Of $y Road Again", "Marrowbrook", "Thin Weather", "3:20")
+        for ((x, y) in listOf("Fiber" to "Fibre", "Mtn." to "Mountain", "Yer" to "Your", "Lil'" to "Little", "Dat" to "That", "Meter" to "Metre", "Blvd" to "Boulevard", "Groß" to "Gross", "Coz" to "Because", "Neva" to "Never")) {
+            val (a, b) = p(x, y)
+            row("SURE>SURE", a, b); row("SURE>SURE", b, a); row("SURE>SURE", a.at(3, 1), b.at(9, 1), server)
+        }
+        for ((x, y) in listOf("Right" to "Rite", "Hear" to "Here", "Mountain" to "Fountain", "Winter" to "Summer")) p(x, y).let { (a, b) -> row(if (x == "Mountain") "SURE>SURE" else "SURE>ASK OTHER_WORD", a, b) }
+        // A short title, unsure by its letters: the place still settles it.
+        val b = song("Mountain Red Boat", "Marrowbrook", "Thin Weather", "3:20")
+        row("ASK>ASK", b, b.copy(title = "Mtn Red Boat"))
+        row("ASK>SURE WORD_FORGIVEN", b.at(3, 1), b.copy(title = "Mtn Red Boat").at(3, 1))
         done()
     }
 
@@ -172,6 +204,11 @@ class PlaceOnAlbumTest {
             row("NO>SURE ARTIST_FORGIVEN", s, c, p)
             row("NO>SURE ARTIST_FORGIVEN", s, c.copy(albumArtist = "Forbice Crew"), p)
             row("NO>SURE ARTIST_FORGIVEN", s.copy(albumArtist = "The Forbice Crew"), c, p)
+            // Read the other way: the file looked for on the service that names the song's own artist.
+            row("NO>SURE ARTIST_FORGIVEN", c, s, p)
+            row("NO>NO", c, s.copy(durationMs = s.durationMs + 4_000), p)
+            row("NO>NO", c, s.copy(albumArtist = ""), p)
+            row("NO>NO", c.copy(albumArtist = "Coro Delle Grondaie"), s, p)
             // Not of the same length, on another album, by someone else than the album's, or with another title.
             row("NO>NO", s, c.copy(durationMs = s.durationMs + 4_000), p)
             row("NO>NO", s, c.copy(album = "Other Rooms"), p)
