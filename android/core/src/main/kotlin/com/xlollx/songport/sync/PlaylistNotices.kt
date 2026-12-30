@@ -58,7 +58,9 @@ object PlaylistNotices {
         /** Songs the service put in the place of the ones that were chosen: [Entry.pairs]. */
         SWAPPED(true),
         /** Songs that are no longer there, or no longer play: [Entry.went]. */
-        GONE(true);
+        GONE(true),
+        /** What changed in a playlist since it was last sent by link ([LinkUpdates]): put again, it is what there is to tell now. */
+        SENT(true);
 
         val key: String get() = name.lowercase()
         companion object { fun of(key: String?): Kind? = entries.firstOrNull { it.key == key?.lowercase() } }
@@ -190,6 +192,8 @@ object PlaylistNotices {
             Kind.WATCHED -> s.watchNotices
             // The weekly look for songs that no longer play, as it was before this list: who had it on keeps it on.
             Kind.SWAPPED, Kind.GONE -> s.unplayableCheck
+            // Chosen for each link.
+            Kind.SENT -> true
         }
     }
 
@@ -204,7 +208,11 @@ object PlaylistNotices {
     fun notice(env: Env, of: List<Entry>): Notice? {
         val list = of.filter { !it.told }.ifEmpty { return null }
         // The same playlist watched and with songs gone: one line, not two.
-        val per = list.groupBy { it.provider to it.playlistId }.values.map { l -> l[0].name to Kind.entries.flatMap { k -> l.filter { it.kind == k }.flatMap { words(env, k, it.fresh) } }.joinToString(", ") }
+        val per = list.groupBy { it.provider to it.playlistId }.values.map { l ->
+            // Watched and sent by link too: the same songs, said once.
+            val told = Kind.entries.filter { k -> k != Kind.SENT || l.none { it.kind == Kind.WATCHED } }.flatMap { k -> l.filter { it.kind == k }.flatMap { words(env, k, it.fresh) } }.joinToString(", ")
+            l[0].name to if (l.any { it.kind == Kind.SENT }) env.text("linkup_ask", told) else told
+        }
         val ids = list.map { it.id }
         per.singleOrNull()?.let { (name, what) -> return Notice(name, listOf(what), ids) }
         val lines = per.take(MAX_LINES).map { (name, what) -> env.text("notices_line", name, what) }
@@ -217,6 +225,7 @@ object PlaylistNotices {
         Kind.WATCHED -> listOf("notices_new" to n.came, "notices_went" to n.went)
         Kind.SWAPPED -> listOf("notices_swapped" to n.pairs)
         Kind.GONE -> listOf("notices_gone" to n.went)
+        Kind.SENT -> listOf("notices_new" to n.came, "notices_went" to n.went)
     }.filter { it.second > 0 }.map { (name, count) -> env.plural(name, count, count) }
 
     /** Nobody is told anything at night: it waits for the morning. */

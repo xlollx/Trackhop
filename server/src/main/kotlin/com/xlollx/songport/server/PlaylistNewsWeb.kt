@@ -71,6 +71,7 @@ internal object PlaylistNews {
         Kind.WATCHED -> "notices_kind_watched"
         Kind.SWAPPED -> "notices_kind_swapped"
         Kind.GONE -> "notices_kind_gone"
+        Kind.SENT -> "linkup_kind"
     }
 
     /** Songs of a card, and how many more there are. [then]: what follows a song on its line. */
@@ -100,6 +101,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
             Kind.WATCHED -> watchedAction(r, e)
             Kind.SWAPPED -> swappedAction(r, e)
             Kind.GONE -> goneAction(r, e)
+            Kind.SENT -> redirect(r.ex, PlaylistNews.PATH)
         }
     }
     val body = StringBuilder(notice(r))
@@ -118,6 +120,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
                 Kind.WATCHED -> watchedRows(e)
                 Kind.SWAPPED -> swappedRows(e)
                 Kind.GONE -> goneRows(e)
+                Kind.SENT -> sentRows(e)
             }
             body.append("""<div class="card" id="n-${h(e.id)}"><div class="who">${logo(e.provider, 40)}<div><b>${h(e.name)}</b>${if (e.seen) "" else " <span class=\"badge\">•</span>"}<br><span class="muted">${h(service)} · ${h(Html.date(e.at))} · ${h(what)}</span></div></div>$rows""")
             body.append("""<div class="actions">${Html.postButton(PlaylistNews.PATH, env.text("notices_remove"), "secondary", mapOf("action" to "remove", "id" to e.id))}</div></div>""")
@@ -147,7 +150,7 @@ internal fun Web.apiPlaylistNotices(method: String, rest: List<String>, body: ()
             json(200, buildJsonObject { put("deleted", rest[1]) })
         }
         rest.size == 3 && rest[2] == "answer" && method == "POST" -> {
-            val e = PlaylistNotices.entry(env, rest[1])?.takeIf { it.kind.state } ?: return true.also { error(404, "No such notice of songs swapped or gone: see GET /api/v1/playlist-notices.") }
+            val e = PlaylistNotices.entry(env, rest[1])?.takeIf { it.kind == Kind.SWAPPED || it.kind == Kind.GONE } ?: return true.also { error(404, "No such notice of songs swapped or gone: see GET /api/v1/playlist-notices.") }
             val how = "Send JSON: {\"answer\": \"fine\" | \"mine\", \"song\": \"<the id of the song that was>\"}; \"mine\" is for songs that were swapped."
             val b = body() ?: return true.also { error(400, how) }
             val song = b.text("song")

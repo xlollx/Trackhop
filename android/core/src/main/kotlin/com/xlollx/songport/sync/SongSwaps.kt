@@ -167,6 +167,7 @@ object SongSwaps {
 
     /** The whole of [e] taken off the list: fine as it is, each song of it, or the next look would bring it back. */
     fun acceptAll(env: Env, e: PlaylistNotices.Entry) {
+        if (e.kind == PlaylistNotices.Kind.SENT) return LinkUpdates.notNow(env, e.provider, e.playlistId)
         val answers = answers(env)
         e.pairs.forEach { answers[answer(e.provider, e.playlistId, it)] = "1" }
         if (e.kind == PlaylistNotices.Kind.GONE) {

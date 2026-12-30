@@ -112,6 +112,8 @@ data class Settings(
     val watchNotices: Boolean = true,
     /** The playlists the user keeps an eye on (sync/WatchedPlaylists), theirs or somebody else's. */
     val watched: List<com.xlollx.songport.sync.WatchedPlaylist> = emptyList(),
+    /** The copies of playlists that came by link, for their next links to update (sync/LinkUpdates). */
+    val linkCopies: List<com.xlollx.songport.sync.LinkCopy> = emptyList(),
     /** Sync che ha fatto scattare la richiesta di contributo, finche' l'utente non risponde. */
     val supportPromptReport: String? = null,
     /** Richiesta di contributo gia' mostrata e chiusa: non torna piu'. */
