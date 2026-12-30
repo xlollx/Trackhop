@@ -39,4 +39,6 @@
     <string name="webview_old_update">Im Play Store aktualisieren</string>
     <string name="bridge_amazon_again">Du bist bereits bei Amazon Music angemeldet. Wenn du dich erneut anmeldest, wird diese Anmeldung zuerst entfernt, und Amazon fragt nach deinem Konto.</string>
     <string name="bridge_amazon_again_yes">Erneut anmelden</string>
+    <string name="bridge_netease_risk_title">NetEase Cloud Music: Lies das zuerst</string>
+    <string name="bridge_netease_risk_body">NetEase erlaubt Programme wie Trackhop nicht und sperrt deswegen wirklich Konten: Eines, das es für ein Programm hält, kann eingeschränkt oder für immer geschlossen werden, mit seinen Playlists und allem, was du bezahlt hast. Trackhop ändert langsam und hört bei der ersten Warnung von NetEase auf, ausschließen kann es das aber nicht. Noch niemand hat die Änderungen mit einem echten Konto ausprobiert. Nimm, wenn möglich, ein Konto, auf das du verzichten könntest, und probiere es zuerst mit einer Test-Playlist. Du tust das auf eigenes Risiko. Öffentliche Playlists lassen sich über ihren Link lesen, ohne Konto.</string>
 </resources>

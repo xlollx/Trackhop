@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="one">%1$s minuto</item><item quantity="other">%1$s minutos</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">Adiciona e remove pessoas, define senhas e permissões.</string>
     <string name="web_unofficial_connectors">Conectores não oficiais</string>
-    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer e Audiomack com cookies do navegador; links do NetEase, QQ Music, JioSaavn, Gaana, Tunefind e SoundCloud. Os serviços podem não gostar: uma conta pode ser limitada.</string>
+    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer, Audiomack e NetEase com cookies do navegador; links do NetEase, QQ Music, JioSaavn, Gaana, Tunefind e SoundCloud. Os serviços podem não gostar: uma conta pode ser limitada.</string>
     <string name="web_radio_syncs">Sincronizações de rádio</string>
     <string name="web_the_server_listens_to_a_station">O servidor ouve uma estação por horas: usa a banda dele.</string>
     <string name="web_folders_on_the_server">Pastas no servidor</string>
@@ -2179,4 +2179,10 @@
     <string name="web_exact_copies_keep_only">Cópias exatas guardam só o que a origem tem: a próxima execução destas pode tirar uma das duas: %1$s.</string>
     <string name="web_iphone_alpha">Você tem um iPhone? Teste a versão alfa: grátis, instalada a partir de um computador. %1$sGuia&lt;/a></string>
     <string name="web_it_had_got_to_song">Tinha chegado à música %1$s de %2$s: o que encontrou fica guardado e não é buscado de novo.</string>
+    <string name="on_server_provider_note_netease_web">NetEase Cloud Music pelo player web, com a sessão de um navegador. Não oficial, contra os termos da NetEase: ela suspende contas que toma por programas. Experimental, ainda não testado com uma conta real: suas playlists, músicas curtidas, álbuns salvos e artistas seguidos, lidos e gravados, devagar.</string>
+    <string name="web_netease_session">Sessão do NetEase Cloud Music (o cookie MUSIC_U)</string>
+    <string name="web_netease_steps">Em um navegador de computador conectado a &lt;code>music.163.com&lt;/code>, abra as ferramentas do desenvolvedor (F12), depois &lt;b>Application&lt;/b> (&lt;b>Storage&lt;/b> no Firefox) › &lt;b>Cookies&lt;/b> › &lt;code>music.163.com&lt;/code>, e copie os cookies &lt;code>MUSIC_U&lt;/code> e &lt;code>__csrf&lt;/code> como &lt;code>MUSIC_U=…; __csrf=…&lt;/code>. Um cookies.txt ou a exportação JSON de uma extensão de cookies também servem: só esses dois são guardados.</string>
+    <string name="web_netease_no_session">Aqui não há uma sessão conectada do NetEase Cloud Music (é preciso o cookie MUSIC_U). Copie-o de um navegador conectado a music.163.com.</string>
+    <string name="web_netease_risk">A NetEase não permite programas como o Trackhop e realmente suspende contas por isso: uma que ela tome por um programa pode ser limitada ou encerrada para sempre, com suas playlists e o que você pagou. O Trackhop faz as mudanças devagar e para no primeiro aviso da NetEase, mas não pode descartar isso. Ninguém testou ainda as mudanças com uma conta real. Se puder, use uma conta que não faria falta e teste primeiro em uma playlist de teste. Você faz isso por sua conta e risco. Playlists públicas podem ser lidas pelo link, sem conta.</string>
+    <string name="web_risk_title">%1$s: leia isto primeiro</string>
 </resources>

@@ -73,6 +73,7 @@ object BuiltIn {
         QobuzBridgeProvider.LOGIN_ACTION -> WebLoginActivity.intent(ctx, WebLoginActivity.QOBUZ, slot)
         GaanaBridgeProvider.LOGIN_ACTION -> WebLoginActivity.intent(ctx, WebLoginActivity.GAANA, slot)
         AudiomackBridgeProvider.LOGIN_ACTION -> WebLoginActivity.intent(ctx, WebLoginActivity.AUDIOMACK, slot)
+        NeteaseBridgeProvider.LOGIN_ACTION -> WebLoginActivity.intent(ctx, WebLoginActivity.NETEASE, slot)
         TunefindBridgeProvider.LOGIN_ACTION -> WebLoginActivity.intent(ctx, WebLoginActivity.TUNEFIND)
         else -> null
     }

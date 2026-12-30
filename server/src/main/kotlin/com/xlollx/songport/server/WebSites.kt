@@ -5,6 +5,7 @@ import com.xlollx.songport.ytmbridge.AppleWebClient
 import com.xlollx.songport.ytmbridge.AudiomackWebClient
 import com.xlollx.songport.ytmbridge.GaanaWebClient
 import com.xlollx.songport.ytmbridge.LiveOneWebClient
+import com.xlollx.songport.ytmbridge.NeteaseWebClient
 import com.xlollx.songport.ytmbridge.QobuzWebClient
 import com.xlollx.songport.ytmbridge.SoundCloudBridge
 import com.xlollx.songport.ytmbridge.WebHost
@@ -72,6 +73,10 @@ internal object WebSites {
         AudiomackWebServerProvider.SERVICE, "Audiomack", "https://audiomack.com/login", "https://audiomack.com/",
         WebSite.Cookies(listOf("audiomack.com"), listOf(AudiomackWebClient.TOKEN_COOKIE, AudiomackWebClient.SECRET_COOKIE)),
     )
+    val NETEASE = WebSite(
+        NeteaseWebServerProvider.SERVICE, "NetEase Cloud Music", NeteaseWebClient.LOGIN_URL, "${NeteaseWebClient.SITE}/",
+        WebSite.Cookies(listOf("163.com"), listOf(NeteaseWebClient.SESSION_COOKIE), keep = listOf(NeteaseWebClient.SESSION_COOKIE, NeteaseWebClient.CSRF_COOKIE)),
+    )
     /** Its cookies look the same signed in or not: only the connector's own call can tell. */
     val TUNEFIND = WebSite(
         TunefindWebServerProvider.SERVICE, "Tunefind", "https://www.tunefind.com/sign-in", "https://www.tunefind.com/",
@@ -97,7 +102,7 @@ internal object WebSites {
             url.takeIf { (host == "anghami.com" || host.endsWith(".anghami.com")) && "/gateway.php" in url && AnghamiWebClient.sessionIn(url) != null }
         },
     )
-    val all = listOf(APPLE, SOUNDCLOUD, amazon("music.amazon.com"), SPOTIFY, YTM, DEEZER, AUDIOMACK, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
+    val all = listOf(APPLE, SOUNDCLOUD, amazon("music.amazon.com"), SPOTIFY, YTM, DEEZER, AUDIOMACK, NETEASE, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
 
     /** Tests put made-up sites here, served on this computer. */
     internal val forTests = java.util.concurrent.ConcurrentHashMap<String, WebSite>()

@@ -39,4 +39,6 @@
     <string name="webview_old_update">Play ストアで更新</string>
     <string name="bridge_amazon_again">Amazon Music にはすでにログインしています。もう一度ログインすると、今のログインは先に削除され、Amazon がアカウントをたずねます。</string>
     <string name="bridge_amazon_again_yes">もう一度ログイン</string>
+    <string name="bridge_netease_risk_title">NetEase Cloud Music：先にお読みください</string>
+    <string name="bridge_netease_risk_body">NetEase は Trackhop のようなプログラムを認めておらず、実際にアカウントを停止することがあります。プログラムと見なされたアカウントは、プレイリストや購入した内容ごと制限されたり、永久に閉鎖されたりする可能性があります。Trackhop は変更をゆっくり行い、NetEase の最初の警告で止まりますが、起こらないとは言い切れません。実際のアカウントで変更を試した人はまだいません。できれば失っても困らないアカウントを使い、まずテスト用のプレイリストで試してください。自己責任でご利用ください。公開プレイリストはアカウントなしでリンクから読み込めます。</string>
 </resources>

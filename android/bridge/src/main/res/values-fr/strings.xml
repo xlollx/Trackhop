@@ -39,4 +39,6 @@
     <string name="webview_old_update">Mettre à jour sur le Play Store</string>
     <string name="bridge_amazon_again">Tu es déjà connecté à Amazon Music. Si tu te reconnectes, la connexion actuelle est d\'abord supprimée et Amazon te demande ton compte.</string>
     <string name="bridge_amazon_again_yes">Se reconnecter</string>
+    <string name="bridge_netease_risk_title">NetEase Cloud Music : à lire d\'abord</string>
+    <string name="bridge_netease_risk_body">NetEase n\'autorise pas les programmes comme Trackhop et suspend réellement des comptes pour cela : un compte pris pour un programme peut être limité ou fermé définitivement, avec ses playlists et ce que vous avez payé. Trackhop fait ses modifications lentement et s\'arrête au premier avertissement de NetEase, mais ne peut pas l\'exclure. Personne n\'a encore essayé les modifications avec un vrai compte. Si possible, utilisez un compte dont vous pourriez vous passer, et essayez d\'abord sur une playlist de test. Vous le faites à vos risques. Les playlists publiques se lisent par leur lien, sans compte.</string>
 </resources>

@@ -5752,4 +5752,6 @@
     <string name="whats_new_26_more_file">Bir dosya listesi daha yeni bir dosyayla güncellenebilir ve senkronizasyonlarında kalır.</string>
     <string name="whats_new_26_more_off">Kapalı bir senkronizasyon hiçbir şey istemez.</string>
     <string name="note_source_in_part">%1$s bu kez %3$d şarkıdan %2$d tanesini verdi. Diğerleri için hiçbir şey kaldırılmadı: bir sonraki eşitlemede yeniden aranacaklar.</string>
+    <string name="provider_note_netease_web">NetEase Cloud Music\'in (网易云音乐) herkese açık bir API\'si yok: kendi sayfasında oturum açın, Trackhop sitenin oturumunu kullanır. Resmi bir yol değildir, NetEase\'in koşullarına aykırıdır: program sandığı hesapları askıya alır ve çalışmayı bırakabilir. Deneysel: henüz kimse gerçek bir hesapla denemedi, nasıl gittiğini bize yazın. Kendi listeleriniz, beğenilen şarkılar, kayıtlı albümler ve takip edilen sanatçılar okunur ve yazılır, yavaşça. Sayfa başka bir telefonla taranacak kod isterse bilgisayarda oturum açın, music.163.com\'un MUSIC_U çerezini kopyalayıp Yapıştır\'ı kullanın.</string>
+    <string name="netease_not_taken">NetEase kabul etti ama listelemiyor: bulunduğunuz yerde kullanılamıyor olabilir</string>
 </resources>

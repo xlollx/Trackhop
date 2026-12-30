@@ -921,7 +921,7 @@ $removals"""
             }
             "connect" -> {
                 if (provider is CookieConnector) {
-                    if (!provider.pastes) return redirect(r.ex, back)
+                    if (!provider.pastes || RiskNotice.asks(env, provider)) return redirect(r.ex, back)
                     val result = runCatching { runBlocking { provider.connect(env, r.form["cookies"].orEmpty(), pastedFrom(r)) } }
                     result.exceptionOrNull()?.let { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
                     env.log("auth", "${provider.id} connected (pasted session)")
@@ -1196,7 +1196,7 @@ $removals"""
         }
         if (p is CookieConnector) {
             // With a browser to sign in with, how to copy a session is said where one is pasted, further down.
-            body.append(webNote(p, steps = !offersBrowser(p) && Auth.appRedirect == null)).append(amazonNotice(p))
+            body.append(webNote(p, steps = !offersBrowser(p) && Auth.appRedirect == null)).append(amazonNotice(p)).append(riskNotice(p))
             if (p is AmazonWebServerProvider && p.isConnected(env)) p.stopped(env)?.let { body.append("""<div class="card err">${h(it)}</div>""") }
         }
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
@@ -1230,7 +1230,7 @@ $removals"""
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
-            AmazonNotice.asks(env, p) -> Unit
+            AmazonNotice.asks(env, p) || RiskNotice.asks(env, p) -> Unit
             p is CookieConnector && Auth.appRedirect != null -> body.append(siteCard(p))
             p is CookieConnector -> body.append(browserCard(p, r.ex.requestHeaders.getFirst("Accept-Language"))).append(if (p.pastes) cookieForm(p, folded = offersBrowser(p)) else "")
             p is CredentialsProvider -> {

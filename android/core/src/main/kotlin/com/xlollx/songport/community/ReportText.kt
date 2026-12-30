@@ -183,7 +183,7 @@ object ReportText {
         "ai", "Plugins", "musicbrainz", "mbtags", "matches", "isrc", "history", "twins", "transfer", "tokens", "playlists", "mix", "copies", "compat", "updates", "update",
         "tools", "store", "storage", "scheduler", "schedule", "scan", "preview", "podcasts", "overlap", "net", "log", "lifetime", "exit", "diary", "covers", "crash", "desktop",
         // The services' names where the line does not carry the connector's own id.
-        "amazon", "anghami", "apple", "audiomack", "charts", "deezer", "discogs", "gaana", "listenbrainz", "liveone", "navidrome", "qobuz", "shazam", "soundcloud", "spotify", "tunefind", "ytm",
+        "amazon", "anghami", "apple", "audiomack", "charts", "deezer", "discogs", "gaana", "listenbrainz", "liveone", "navidrome", "netease", "qobuz", "shazam", "soundcloud", "spotify", "tunefind", "ytm",
     )
     private val LINE = Regex("""^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[([^\]]{1,40})] .*""", RegexOption.DOT_MATCHES_ALL)
     /** The start of a log line: its time and its area. */

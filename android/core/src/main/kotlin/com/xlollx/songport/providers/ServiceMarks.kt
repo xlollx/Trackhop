@@ -44,7 +44,7 @@ object ServiceMarks {
         "deezer", "deezer_bridge" -> DEEZER
         "lastfm" -> LASTFM
         "soundcloud" -> SOUNDCLOUD
-        "netease" -> NETEASE
+        "netease", "netease_web" -> NETEASE
         else -> null
     }
 }

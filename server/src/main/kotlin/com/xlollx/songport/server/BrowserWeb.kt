@@ -33,6 +33,14 @@ internal fun Web.amazonNotice(p: CookieConnector): String {
         Html.postButton("$at/amazon-off", env.text("amazon_linux_off"), "secondary", confirm = env.text("amazon_linux_off") + "?") + "</div></div>"
 }
 
+/** What signing in to [p] may cost ([RiskNotice]), asked before any way to sign in is shown; "" where there is nothing to ask. */
+internal fun Web.riskNotice(p: CookieConnector): String {
+    if (!RiskNotice.asks(env, p) || p.isConnected(env)) return ""
+    return """<form method="post" action="/connectors/${q(p.id)}/risk-accept" class="card"><h3>${h(env.text("web_risk_title", p.familyName))}</h3>
+<p>${h(env.text(p.riskName!!))}</p><label class="check"><input type="checkbox" name="understood" required> ${h(env.text("amazon_linux_accept"))}</label>
+<p><button>${h(env.text("browser_http_continue"))}</button></p></form>"""
+}
+
 /** The browser's sign-in is there for [p] on these pages: never where anybody could open them ([Web.unprotected]). */
 internal fun Web.offersBrowser(p: CookieConnector): Boolean = !unprotected && EngineSessions.offersSignIn(env, p)
 
@@ -99,7 +107,7 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
         return true
     }
     // Desktop's pages answer every user and program of the computer: a window on its owner's screen, and a yes in their name, are the owner's.
-    if (post && (action == listOf("browser-signin") || action == listOf("amazon-accept")) && !ownerHere(r)) { redirect(r.ex, "$back?err=${q(LocalOwner.NEEDED)}"); return true }
+    if (post && (action == listOf("browser-signin") || action == listOf("amazon-accept") || action == listOf("risk-accept")) && !ownerHere(r)) { redirect(r.ex, "$back?err=${q(LocalOwner.NEEDED)}"); return true }
     when {
         action == listOf("browser-signin") && post -> {
             if (!EngineSessions.offersSignIn(env, p)) { redirect(r.ex, back); return true }
@@ -113,6 +121,7 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
             redirect(r.ex, if (shown) "$back/browser" else back)
         }
         action == listOf("amazon-accept") && post && p is AmazonWebServerProvider -> { if (r.form["understood"] != null) AmazonNotice.accept(env); redirect(r.ex, back) }
+        action == listOf("risk-accept") && post -> { if (r.form["understood"] != null) RiskNotice.accept(env, p); redirect(r.ex, back) }
         action == listOf("amazon-off") && post && p is AmazonWebServerProvider -> { s?.finish(false); p.disconnect(env); AmazonNotice.withdraw(env); redirect(r.ex, back) }
         (action == listOf("browser-done") || action == listOf("browser-close")) && post -> {
             s?.finish(action[0] == "browser-done")
@@ -159,6 +168,7 @@ internal fun Web.browserSignInApi(id: String, method: String, body: () -> JsonOb
             unprotected -> return error(403, env.text("browser_needs_password"))
             !BrowserEngine.on(env) -> return error(409, BrowserEngine.needed(env, p.displayName))
             AmazonNotice.asks(env, p) -> return error(409, env.text("amazon_linux_ask", p.displayName) + " $page")
+            RiskNotice.asks(env, p) -> return error(409, env.text("amazon_linux_ask", p.displayName) + " $page")
             BrowserEngine.place?.shown == true -> return error(409, "The browser's window is shown in Trackhop's page: open $page and sign in there.")
             else -> {
                 val store = b.text("store")

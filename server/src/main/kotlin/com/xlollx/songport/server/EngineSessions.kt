@@ -58,7 +58,7 @@ internal object EngineSessions {
     fun takeEnded(env: Env, id: String): SignIn? = signIns[key(env, id)]?.takeIf { !it.running }?.also { signIns.remove(key(env, id), it) }
 
     /** [p] can be signed in to in the browser here, by this person. */
-    fun offersSignIn(env: Env, p: CookieConnector): Boolean = BrowserEngine.on(env) && WebSites.of(p.serviceId) != null && !AmazonNotice.asks(env, p)
+    fun offersSignIn(env: Env, p: CookieConnector): Boolean = BrowserEngine.on(env) && WebSites.of(p.serviceId) != null && !AmazonNotice.asks(env, p) && !RiskNotice.asks(env, p)
 
     /** How long a shown window waits for a user who does nothing, or whose page is gone; and the longest a sign-in may take. */
     internal var idleMs = 5 * 60_000L

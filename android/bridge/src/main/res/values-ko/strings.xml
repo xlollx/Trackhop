@@ -39,4 +39,6 @@
     <string name="webview_old_update">Play 스토어에서 업데이트</string>
     <string name="bridge_amazon_again">이미 Amazon Music에 로그인되어 있어요. 다시 로그인하면 지금 로그인이 먼저 삭제되고 Amazon이 계정을 물어봐요.</string>
     <string name="bridge_amazon_again_yes">다시 로그인</string>
+    <string name="bridge_netease_risk_title">NetEase Cloud Music: 먼저 읽어 주세요</string>
+    <string name="bridge_netease_risk_body">NetEase는 Trackhop 같은 프로그램을 허용하지 않으며, 실제로 이 때문에 계정을 정지합니다. 프로그램으로 여겨진 계정은 플레이리스트와 결제한 내용까지 제한되거나 영구히 닫힐 수 있습니다. Trackhop은 변경을 천천히 하고 NetEase의 첫 경고에서 멈추지만, 이를 완전히 막을 수는 없습니다. 아직 실제 계정으로 변경을 시험해 본 사람은 없습니다. 가능하면 없어도 괜찮은 계정을 쓰고, 먼저 테스트 플레이리스트로 해 보세요. 책임은 본인에게 있습니다. 공개 플레이리스트는 계정 없이 링크로 읽을 수 있습니다.</string>
 </resources>

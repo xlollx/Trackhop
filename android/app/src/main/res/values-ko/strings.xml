@@ -5586,4 +5586,6 @@
     <string name="whats_new_26_more_file">파일 플레이리스트를 새 파일로 업데이트할 수 있고, 동기화는 그대로 이어져요.</string>
     <string name="whats_new_26_more_off">꺼 둔 동기화는 아무것도 묻지 않아요.</string>
     <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
+    <string name="provider_note_netease_web">NetEase Cloud Music(网易云音乐)에는 공개 API가 없습니다. 자체 페이지에서 로그인하면 Trackhop이 사이트의 세션을 사용합니다. 공식 경로가 아니며 NetEase 약관에 어긋납니다. 프로그램으로 여긴 계정은 정지되며, 작동이 멈출 수도 있습니다. 실험적 기능: 아직 실제 계정으로 시험한 사람이 없으니 어떤지 알려 주세요. 내 플레이리스트, 좋아요한 곡, 저장한 앨범, 팔로우한 아티스트를 천천히 읽고 씁니다. 페이지에서 다른 휴대전화로 스캔할 코드를 요구하면 컴퓨터에서 로그인해 music.163.com의 MUSIC_U 쿠키를 복사한 뒤 붙여넣기를 사용하세요.</string>
+    <string name="netease_not_taken">NetEase가 받아들였지만 목록에 없습니다. 지금 계신 곳에서 이용할 수 없는 곡일 수 있습니다</string>
 </resources>

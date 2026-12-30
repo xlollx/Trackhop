@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="one">%1$s минуту</item><item quantity="few">%1$s минуты</item><item quantity="many">%1$s минут</item><item quantity="other">%1$s минут</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">Добавляет и удаляет людей, задаёт пароли и права.</string>
     <string name="web_unofficial_connectors">Неофициальные подключения</string>
-    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer и Audiomack с cookie браузера; ссылки NetEase, QQ Music, JioSaavn, Gaana, Tunefind и SoundCloud. Сервисам это может не нравиться: аккаунт могут ограничить.</string>
+    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer, Audiomack и NetEase с cookie браузера; ссылки NetEase, QQ Music, JioSaavn, Gaana, Tunefind и SoundCloud. Сервисам это может не нравиться: аккаунт могут ограничить.</string>
     <string name="web_radio_syncs">Синхронизации радио</string>
     <string name="web_the_server_listens_to_a_station">Сервер часами слушает станцию: это тратит его трафик.</string>
     <string name="web_folders_on_the_server">Папки на сервере</string>
@@ -2179,4 +2179,10 @@
     <string name="web_exact_copies_keep_only">Точные копии хранят только то, что есть в источнике: следующий запуск этих синхронизаций может убрать один из двух: %1$s.</string>
     <string name="web_iphone_alpha">У вас iPhone? Попробуйте альфа-версию: бесплатно, установка с компьютера. %1$sРуководство&lt;/a></string>
     <string name="web_it_had_got_to_song">Она дошла до песни %1$s из %2$s: найденное сохранено и не ищется заново.</string>
+    <string name="on_server_provider_note_netease_web">NetEase Cloud Music через веб-плеер, с сессией браузера. Неофициально, против условий NetEase: она блокирует аккаунты, которые принимает за программы. Экспериментально, на настоящем аккаунте ещё не проверено: ваши плейлисты, любимые треки, сохранённые альбомы и артисты, на которых вы подписаны, чтение и запись, медленно.</string>
+    <string name="web_netease_session">Сессия NetEase Cloud Music (cookie MUSIC_U)</string>
+    <string name="web_netease_steps">В браузере на компьютере, где выполнен вход на &lt;code>music.163.com&lt;/code>, откройте инструменты разработчика (F12), затем &lt;b>Application&lt;/b> (&lt;b>Storage&lt;/b> в Firefox) › &lt;b>Cookies&lt;/b> › &lt;code>music.163.com&lt;/code> и скопируйте cookie &lt;code>MUSIC_U&lt;/code> и &lt;code>__csrf&lt;/code> в виде &lt;code>MUSIC_U=…; __csrf=…&lt;/code>. Подойдут и cookies.txt или экспорт JSON из расширения для cookie: сохраняются только эти два.</string>
+    <string name="web_netease_no_session">Здесь нет сессии NetEase Cloud Music с выполненным входом (нужен cookie MUSIC_U). Скопируйте его из браузера, где выполнен вход на music.163.com.</string>
+    <string name="web_netease_risk">NetEase не разрешает программы вроде Trackhop и действительно блокирует за это аккаунты: тот, что она примет за программу, могут ограничить или закрыть навсегда, вместе с плейлистами и тем, за что вы заплатили. Trackhop вносит изменения медленно и останавливается при первом предупреждении NetEase, но исключить это не может. Изменения ещё никто не пробовал на настоящем аккаунте. Если можете, используйте аккаунт, без которого обойдётесь, и сначала попробуйте на тестовом плейлисте. Вы делаете это на свой риск. Публичные плейлисты читаются по ссылке, без аккаунта.</string>
+    <string name="web_risk_title">%1$s: сначала прочитайте</string>
 </resources>

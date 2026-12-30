@@ -5754,4 +5754,6 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="provider_note_netease_web">NetEase Cloud Music (网易云音乐) hat keine öffentliche API: Melde dich auf der eigenen Seite an, Trackhop nutzt dann die Sitzung der Website. Kein offizieller Weg, gegen die Bedingungen von NetEase: Es sperrt Konten, die es für Programme hält, und es kann aufhören zu funktionieren. Experimentell: Noch niemand hat es mit einem echten Konto ausprobiert, sag uns, wie es läuft. Eigene Playlists, Lieblingssongs, gespeicherte Alben und gefolgte Künstler, gelesen und geschrieben, langsam. Verlangt die Seite einen Code, der mit einem anderen Handy gescannt wird, melde dich am Computer an, kopiere das Cookie MUSIC_U von music.163.com und nutze Einfügen.</string>
+    <string name="netease_not_taken">NetEase hat ihn angenommen und führt ihn nicht auf: vielleicht ist er bei dir nicht verfügbar</string>
 </resources>

@@ -39,4 +39,6 @@
     <string name="webview_old_update">在 Play 商店中更新</string>
     <string name="bridge_amazon_again">您已登录 Amazon Music。如果重新登录，会先移除现在的登录，然后 Amazon 会询问您的账号。</string>
     <string name="bridge_amazon_again_yes">重新登录</string>
+    <string name="bridge_netease_risk_title">NetEase Cloud Music：请先阅读</string>
+    <string name="bridge_netease_risk_body">网易不允许 Trackhop 这类程序，也确实会因此封号：被当成程序的账号可能受限或被永久封禁，连同歌单和已付费的内容。Trackhop 会放慢修改速度，并在网易第一次警告时停止，但无法保证不会发生。目前还没有人用真实账号试过修改功能。如果可以，请使用一个即使失去也无妨的账号，并先用测试歌单试一试。风险由您自行承担。公开歌单无需账号，用链接即可读取。</string>
 </resources>

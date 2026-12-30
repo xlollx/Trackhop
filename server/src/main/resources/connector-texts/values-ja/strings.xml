@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="other">%1$s 分</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">ユーザーの追加と削除、パスワードと権限の設定。</string>
     <string name="web_unofficial_connectors">非公式コネクター</string>
-    <string name="web_youtube_music_spotify_deezer_and">ブラウザの Cookie を使う YouTube Music、Spotify、Deezer、Audiomack と、NetEase、QQ Music、JioSaavn、Gaana、Tunefind、SoundCloud のリンク。サービスに好まれず、アカウントが制限されることがあります。</string>
+    <string name="web_youtube_music_spotify_deezer_and">ブラウザの Cookie を使う YouTube Music、Spotify、Deezer、Audiomack、NetEase と、NetEase、QQ Music、JioSaavn、Gaana、Tunefind、SoundCloud のリンク。サービスに好まれず、アカウントが制限されることがあります。</string>
     <string name="web_radio_syncs">ラジオの同期</string>
     <string name="web_the_server_listens_to_a_station">サーバーが何時間も放送を聴くため、サーバーの回線を使います。</string>
     <string name="web_folders_on_the_server">サーバー上のフォルダー</string>
@@ -2179,4 +2179,10 @@
     <string name="web_exact_copies_keep_only">完全コピーは元にある曲だけを残します。次の同期の実行で、どちらか一方が外れることがあります：%1$s。</string>
     <string name="web_iphone_alpha">iPhone をお使いですか？アルファ版をお試しください。無料で、パソコンからインストールします。%1$sガイド&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s 曲中 %1$s 曲目まで進んでいました。それまでに見つけた曲は残っており、もう一度検索しません。</string>
+    <string name="on_server_provider_note_netease_web">NetEase Cloud Music をウェブプレーヤー経由で、ブラウザのセッションを使って利用します。非公式で、NetEase の規約に反します。プログラムと見なしたアカウントは停止されることがあります。実験的で、実際のアカウントではまだ試していません。自分のプレイリスト、お気に入りの曲、保存したアルバム、フォロー中のアーティストをゆっくり読み書きします。</string>
+    <string name="web_netease_session">NetEase Cloud Music のセッション（MUSIC_U Cookie）</string>
+    <string name="web_netease_steps">&lt;code>music.163.com&lt;/code> にサインイン済みのパソコンのブラウザで開発者ツール（F12）を開き、&lt;b>Application&lt;/b>（Firefox では &lt;b>Storage&lt;/b>）› &lt;b>Cookies&lt;/b> › &lt;code>music.163.com&lt;/code> で &lt;code>MUSIC_U&lt;/code> と &lt;code>__csrf&lt;/code> の Cookie を &lt;code>MUSIC_U=…; __csrf=…&lt;/code> の形でコピーします。cookies.txt や Cookie 拡張機能の JSON 書き出しも使えます。保存されるのはこの 2 つだけです。</string>
+    <string name="web_netease_no_session">サインイン済みの NetEase Cloud Music のセッションがありません（MUSIC_U Cookie が必要です）。music.163.com にサインインしているブラウザからコピーしてください。</string>
+    <string name="web_netease_risk">NetEase は Trackhop のようなプログラムを認めておらず、実際にアカウントを停止することがあります。プログラムと見なされたアカウントは、プレイリストや購入した内容ごと制限されたり、永久に閉鎖されたりする可能性があります。Trackhop は変更をゆっくり行い、NetEase の最初の警告で止まりますが、起こらないとは言い切れません。実際のアカウントで変更を試した人はまだいません。できれば失っても困らないアカウントを使い、まずテスト用のプレイリストで試してください。自己責任でご利用ください。公開プレイリストはアカウントなしでリンクから読み込めます。</string>
+    <string name="web_risk_title">%1$s：先にお読みください</string>
 </resources>

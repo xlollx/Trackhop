@@ -24,6 +24,8 @@ interface CookieConnector : MusicProvider {
     val pasteLabel: String get() = tx("web_cookies_of", cookieSite)
     /** How to copy it, as HTML, when it is not the site's cookies; null for the cookies' own steps. */
     val pasteHelp: String? get() = null
+    /** What signing in may cost with this service, where it is more than with the others: the name of its text ("…_text"), asked about first ([RiskNotice]). */
+    val riskName: String? get() = null
 
     /**
      * Stores the pasted cookies (a `Cookie` header, cookies.txt or a JSON export) once one call has

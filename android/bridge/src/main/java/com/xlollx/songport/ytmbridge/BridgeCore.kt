@@ -8,7 +8,7 @@ import kotlinx.serialization.encodeToString
 /**
  * The connectors' methods, the same the Trackhop Bridge app answers through its ContentProvider
  * (`status`, `playlists`, `tracks`, `search`, `add`, `amazon.*`, `spotify.*`, `apple.*`, `deezer.*`,
- * `soundcloud.*`, `anghami.*`, `qobuz.*`, `gaana.*`, `audiomack.*`, `ticketone.read`, `vivaticket.read`...), called by
+ * `soundcloud.*`, `anghami.*`, `qobuz.*`, `gaana.*`, `audiomack.*`, `netease.*`, `ticketone.read`, `vivaticket.read`...), called by
  * Trackhop in-process. No caller check is needed: nothing outside this app can reach it. The two
  * methods that hand out the sessions themselves (`sessions.export`, `sessions.import`, Trackhop's
  * encrypted backup) check their caller anyway, wherever this runs ([SessionTransfer.callerOk]).
@@ -32,7 +32,7 @@ object BridgeCore {
     private fun amazon(ctx: Context) = AmazonCalls(AppAmazon(ctx))
 
     /** The services whose extra accounts ([Slots]) this answers; the others serve one account. */
-    private val SLOT_SERVICES = setOf("", "spotify", "apple", "deezer", "anghami", "qobuz", "gaana", "audiomack", "liveone")
+    private val SLOT_SERVICES = setOf("", "spotify", "apple", "deezer", "anghami", "qobuz", "gaana", "audiomack", "liveone", "netease")
     const val ONE_ACCOUNT = "this connector serves one account"
 
     /** The namespace of [method]: "" for YouTube Music, "spotify" for `spotify.status`... */
@@ -615,6 +615,51 @@ object BridgeCore {
                     Bundle()
                 }
                 "audiomack.delete" -> { val id = arg ?: return err("missing playlist id"); try { AudiomackWebClient(ctx, slot).delete(id) } finally { audiomackCache.invalidate(ck(slot, id)) }; Bundle() }
+                // ---- NetEase Cloud Music web session: the site's own calls, slowly; the liked songs are one of its playlists.
+                "netease.status" -> Bundle().apply {
+                    putBoolean("connected", NeteaseBridge.session(slot).isConnected(ctx))
+                    putString("account", NeteaseBridge.session(slot).account(ctx))
+                    putInt("version", VERSION)
+                    putBoolean("slots", slotsFor(method))
+                }
+                "netease.disconnect" -> { NeteaseBridge.session(slot).clear(ctx); neteaseCache.clear(); Bundle() }
+                "netease.playlists" -> ok(json.encodeToString(NeteaseWebClient(ctx, slot).playlists()))
+                "netease.tracks" -> {
+                    val id = arg ?: return err("missing playlist id")
+                    val all = neteaseCache.get(ck(slot, id)) {
+                        val c = NeteaseWebClient(ctx, slot)
+                        when (id) { ALBUMS -> c.library(artists = false); ARTISTS -> c.library(artists = true); else -> c.tracks(id) }
+                    }
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0)
+                }
+                "netease.search" -> ok(json.encodeToString(NeteaseWebClient(ctx, slot).search(arg ?: "", extras?.getString("kind"))))
+                "netease.create" -> ok(json.encodeToString(NeteaseWebClient(ctx, slot).create(
+                    extras?.getString("name") ?: "Playlist", extras?.getString("description") ?: "", extras?.getBoolean("public") ?: false)))
+                "netease.add", "netease.remove" -> {
+                    val id = arg ?: return err("missing playlist id")
+                    val ids = extras?.getStringArray("ids")?.toList() ?: emptyList()
+                    val on = method == "netease.add"
+                    val c = NeteaseWebClient(ctx, slot)
+                    val out = Bundle()
+                    try {
+                        when {
+                            id == ALBUMS || id == ARTISTS -> c.keep(ids, artists = id == ARTISTS, on = on)
+                            // "present": there already; "missing": NetEase said yes and does not list them.
+                            on -> c.add(id, ids).let { out.putStringArray("present", it.had.toTypedArray()); out.putStringArray("missing", it.missing.toTypedArray()) }
+                            else -> c.remove(id, ids)
+                        }
+                    } finally {
+                        neteaseCache.invalidate(ck(slot, id))
+                    }
+                    out
+                }
+                "netease.reorder" -> {
+                    val id = arg ?: return err("missing playlist id")
+                    try { NeteaseWebClient(ctx, slot).reorder(id, extras?.getStringArray("ids")?.toList() ?: emptyList()) } finally { neteaseCache.invalidate(ck(slot, id)) }
+                    Bundle()
+                }
+                "netease.rename" -> { NeteaseWebClient(ctx, slot).rename(arg ?: return err("missing playlist id"), extras?.getString("name") ?: return err("missing name")); Bundle() }
+                "netease.delete" -> { val id = arg ?: return err("missing playlist id"); try { NeteaseWebClient(ctx, slot).delete(id) } finally { neteaseCache.invalidate(ck(slot, id)) }; Bundle() }
                 // ---- LiveOne web session: the presets (as liked songs), read whole and added to; search without an account.
                 "liveone.status" -> Bundle().apply {
                     putBoolean("connected", LiveOneBridge.session(slot).isConnected(ctx))
@@ -649,6 +694,9 @@ object BridgeCore {
                 }
                 "audiomack.keepAlive" -> keepAlive("audiomack", slot, { AudiomackBridge.session(slot).isConnected(ctx) }) {
                     AudiomackWebClient(ctx, slot).probe()
+                }
+                "netease.keepAlive" -> keepAlive("netease", slot, { NeteaseBridge.session(slot).isConnected(ctx) }) {
+                    NeteaseWebClient(ctx, slot).probe()
                 }
                 "liveone.keepAlive" -> keepAlive("liveone", slot, { LiveOneBridge.session(slot).isConnected(ctx) }) {
                     // The session renewed from its refresh token, as the player does (the token rotates).
@@ -783,6 +831,7 @@ object BridgeCore {
         "qobuz.tracks" -> qobuzCache
         "gaana.tracks" -> gaanaCache
         "audiomack.tracks" -> audiomackCache
+        "netease.tracks" -> neteaseCache
         "tunefind.tracks" -> tunefindCache
         "soundcloud.tracks" -> soundCloudCache
         else -> null
@@ -793,6 +842,7 @@ object BridgeCore {
     private val qobuzCache = ListCache<TrackDto>()
     private val gaanaCache = ListCache<TrackDto>()
     private val audiomackCache = ListCache<TrackDto>()
+    private val neteaseCache = ListCache<TrackDto>()
     private val tunefindCache = ListCache<TrackDto>()
     private val soundCloudCache = ListCache<kotlinx.serialization.json.JsonObject>()
 
@@ -900,6 +950,7 @@ object BridgeCore {
                 "qobuz" -> qobuzCache.clear()
                 "gaana" -> gaanaCache.clear()
                 "audiomack" -> audiomackCache.clear()
+                "netease" -> neteaseCache.clear()
                 "tunefind" -> tunefindCache.clear()
                 "soundcloud" -> { SoundCloudBridge.forgetWebStorage(); SoundCloudRenewal.forget(); soundCloudCache.clear() }
             }
@@ -912,6 +963,7 @@ object BridgeCore {
         "qobuz" -> QobuzBridge.session(slot)
         "gaana" -> GaanaBridge.session(slot)
         "audiomack" -> AudiomackBridge.session(slot)
+        "netease" -> NeteaseBridge.session(slot)
         "liveone" -> LiveOneBridge.session(slot)
         "deezer" -> DeezerBridge.session(slot)
         "spotify" -> SpotifyBridge.session(slot)

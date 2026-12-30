@@ -5587,4 +5587,6 @@
     <string name="whats_new_26_more_file">ファイルのプレイリストを新しいファイルで更新できます。同期はそのまま続きます。</string>
     <string name="whats_new_26_more_off">オフにした同期は、何も求めません。</string>
     <string name="note_source_in_part">%1$s が今回渡した曲は %3$d 曲中 %2$d 曲です。残りの曲を理由に削除したものはありません。次の同期でもう一度探します。</string>
+    <string name="provider_note_netease_web">NetEase Cloud Music（网易云音乐）には公開 API がありません。公式ページでサインインすると、Trackhop がサイトのセッションを使います。公式の方法ではなく、NetEase の規約に反します。プログラムと見なしたアカウントは停止されることがあり、動かなくなる可能性もあります。実験的機能です。実際のアカウントで試した人はまだいないので、結果をお知らせください。自分のプレイリスト、お気に入りの曲、保存したアルバム、フォロー中のアーティストをゆっくり読み書きします。別のスマートフォンでのコード読み取りを求められたら、パソコンでサインインし、music.163.com の MUSIC_U Cookie をコピーして「貼り付け」を使ってください。</string>
+    <string name="netease_not_taken">NetEase は受け付けましたが一覧にありません。お住まいの地域では利用できない可能性があります</string>
 </resources>

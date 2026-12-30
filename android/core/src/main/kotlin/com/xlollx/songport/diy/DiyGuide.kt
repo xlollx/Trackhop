@@ -171,7 +171,7 @@ object DiyGuide {
         site("spotify\\.com", "spotify", "spotify_bridge"), site("deezer\\.com", "deezer", "deezer_bridge"), site("tidal\\.com", "tidal"),
         site("music\\.apple\\.com", "apple", "apple_bridge"), site("music\\.youtube\\.com", "ytm", "youtube"), site("youtube\\.com", "youtube", "ytm"),
         site("music\\.amazon\\.(?:com|[a-z]{2}|co\\.[a-z]{2}|com\\.[a-z]{2})", "amazon"), site("qobuz\\.com", "qobuz_web"), site("soundcloud\\.com", "soundcloud"),
-        site("anghami\\.com", "anghami_web"), site("gaana\\.com", "gaana_web"), site("audiomack\\.com", "audiomack_web"), site("tunefind\\.com", "tunefind_web"),
+        site("anghami\\.com", "anghami_web"), site("gaana\\.com", "gaana_web"), site("audiomack\\.com", "audiomack_web"), site("music\\.163\\.com", "netease_web", "netease"), site("tunefind\\.com", "tunefind_web"),
         site("liveone\\.com", "liveone_web"), site("kkbox\\.com", "kkbox"), site("last\\.fm", "lastfm"), site("libre\\.fm", "librefm"), site("listenbrainz\\.org", "listenbrainz"),
         site("audius\\.co", "audius"), site("jamendo\\.com", "jamendo"), site("ibroadcast\\.com", "ibroadcast"),
     )

@@ -39,4 +39,6 @@
     <string name="webview_old_update">Zaktualizuj w Sklepie Play</string>
     <string name="bridge_amazon_again">Logowanie do Amazon Music jest już zapisane. Jeśli zalogujesz się ponownie, obecne logowanie zostanie najpierw usunięte, a Amazon zapyta o konto.</string>
     <string name="bridge_amazon_again_yes">Zaloguj się ponownie</string>
+    <string name="bridge_netease_risk_title">NetEase Cloud Music: najpierw przeczytaj</string>
+    <string name="bridge_netease_risk_body">NetEase nie pozwala na programy takie jak Trackhop i naprawdę zawiesza za to konta: konto uznane za program może zostać ograniczone albo zamknięte na zawsze, razem z playlistami i tym, za co zapłacono. Trackhop wprowadza zmiany powoli i zatrzymuje się przy pierwszym ostrzeżeniu NetEase, ale nie może tego wykluczyć. Nikt jeszcze nie wypróbował zmian na prawdziwym koncie. Jeśli możesz, użyj konta, bez którego dasz sobie radę, i najpierw wypróbuj to na playliście testowej. Robisz to na własne ryzyko. Publiczne playlisty można czytać z linku, bez konta.</string>
 </resources>

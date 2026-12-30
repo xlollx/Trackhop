@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="one">%1$s dakika</item><item quantity="other">%1$s dakika</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">Kişi ekler ve kaldırır, parola ve izinlerini ayarlar.</string>
     <string name="web_unofficial_connectors">Resmî olmayan bağlayıcılar</string>
-    <string name="web_youtube_music_spotify_deezer_and">Tarayıcı çerezleriyle YouTube Music, Spotify, Deezer ve Audiomack; NetEase, QQ Music, JioSaavn, Gaana, Tunefind ve SoundCloud bağlantıları. Hizmetler bundan hoşlanmayabilir: hesap kısıtlanabilir.</string>
+    <string name="web_youtube_music_spotify_deezer_and">Tarayıcı çerezleriyle YouTube Music, Spotify, Deezer, Audiomack ve NetEase; NetEase, QQ Music, JioSaavn, Gaana, Tunefind ve SoundCloud bağlantıları. Hizmetler bundan hoşlanmayabilir: hesap kısıtlanabilir.</string>
     <string name="web_radio_syncs">Radyo senkronizasyonları</string>
     <string name="web_the_server_listens_to_a_station">Sunucu bir istasyonu saatlerce dinler: bant genişliğini kullanır.</string>
     <string name="web_folders_on_the_server">Sunucudaki klasörler</string>
@@ -2179,4 +2179,10 @@
     <string name="web_exact_copies_keep_only">Birebir kopyalar yalnızca kaynaklarında olanı tutar: bunların sonraki çalışması ikisinden birini kaldırabilir: %1$s.</string>
     <string name="web_iphone_alpha">iPhone\'un var mı? Alfa sürümünü dene: ücretsiz, bilgisayardan kurulur. %1$sKılavuz&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
+    <string name="on_server_provider_note_netease_web">NetEase Cloud Music, web oynatıcısı üzerinden, bir tarayıcının oturumuyla. Resmi değil, NetEase\'in koşullarına aykırı: program sandığı hesapları askıya alır. Deneysel, henüz gerçek bir hesapla denenmedi: kendi listeleriniz, beğenilen şarkılar, kayıtlı albümler ve takip edilen sanatçılar okunur ve yazılır, yavaşça.</string>
+    <string name="web_netease_session">NetEase Cloud Music oturumu (MUSIC_U çerezi)</string>
+    <string name="web_netease_steps">Bilgisayarda &lt;code>music.163.com&lt;/code> sitesinde oturum açılmış bir tarayıcıda geliştirici araçlarını (F12) açın, sonra &lt;b>Application&lt;/b> (Firefox\'ta &lt;b>Storage&lt;/b>) › &lt;b>Cookies&lt;/b> › &lt;code>music.163.com&lt;/code> yolunu izleyin ve &lt;code>MUSIC_U&lt;/code> ile &lt;code>__csrf&lt;/code> çerezlerini &lt;code>MUSIC_U=…; __csrf=…&lt;/code> biçiminde kopyalayın. Bir cookies.txt ya da çerez eklentisinin JSON dışa aktarımı da olur: yalnızca bu ikisi saklanır.</string>
+    <string name="web_netease_no_session">Burada oturum açılmış bir NetEase Cloud Music oturumu yok (MUSIC_U çerezi gerekli). music.163.com\'da oturum açık olan bir tarayıcıdan kopyalayın.</string>
+    <string name="web_netease_risk">NetEase, Trackhop gibi programlara izin vermez ve bu yüzden hesapları gerçekten askıya alır: program sandığı bir hesap, çalma listeleri ve ödediklerinizle birlikte kısıtlanabilir ya da kalıcı olarak kapatılabilir. Trackhop değişiklikleri yavaş yapar ve NetEase\'in ilk uyarısında durur, ama bunu kesin olarak önleyemez. Değişiklikleri henüz kimse gerçek bir hesapla denemedi. Mümkünse vazgeçebileceğiniz bir hesap kullanın ve önce bir deneme listesinde deneyin. Bunu kendi sorumluluğunuzda yaparsınız. Herkese açık listeler bağlantılarından, hesap olmadan okunabilir.</string>
+    <string name="web_risk_title">%1$s: önce bunu okuyun</string>
 </resources>

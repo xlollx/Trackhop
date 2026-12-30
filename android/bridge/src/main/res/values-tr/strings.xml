@@ -39,4 +39,6 @@
     <string name="webview_old_update">Play Store\'da güncelle</string>
     <string name="bridge_amazon_again">Amazon Music\'te zaten oturum açtınız. Yeniden oturum açarsanız önce şimdiki oturum kaldırılır ve Amazon hesabınızı sorar.</string>
     <string name="bridge_amazon_again_yes">Yeniden oturum aç</string>
+    <string name="bridge_netease_risk_title">NetEase Cloud Music: önce bunu okuyun</string>
+    <string name="bridge_netease_risk_body">NetEase, Trackhop gibi programlara izin vermez ve bu yüzden hesapları gerçekten askıya alır: program sandığı bir hesap, çalma listeleri ve ödediklerinizle birlikte kısıtlanabilir ya da kalıcı olarak kapatılabilir. Trackhop değişiklikleri yavaş yapar ve NetEase\'in ilk uyarısında durur, ama bunu kesin olarak önleyemez. Değişiklikleri henüz kimse gerçek bir hesapla denemedi. Mümkünse vazgeçebileceğiniz bir hesap kullanın ve önce bir deneme listesinde deneyin. Bunu kendi sorumluluğunuzda yaparsınız. Herkese açık listeler bağlantılarından, hesap olmadan okunabilir.</string>
 </resources>

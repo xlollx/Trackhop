@@ -34,4 +34,17 @@ object Disclaimer {
             .setPositiveButton(R.string.bridge_disclaimer_accept) { _, _ -> accept(activity); onAccepted() }
             .setNegativeButton(android.R.string.cancel) { _, _ -> activity.setResult(Activity.RESULT_CANCELED); activity.finish() })
     }
+
+    /**
+     * What a sign-in may cost with one service in particular (NetEase suspends accounts it takes for
+     * programs), in plain words and before its page: said at every new sign-in, never remembered.
+     */
+    fun warn(activity: Activity, title: Int, body: Int, onAccepted: () -> Unit) {
+        SheetLook.show(AlertDialog.Builder(activity)
+            .setTitle(title)
+            .setMessage(body)
+            .setCancelable(false)
+            .setPositiveButton(R.string.bridge_disclaimer_accept) { _, _ -> onAccepted() }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> activity.setResult(Activity.RESULT_CANCELED); activity.finish() })
+    }
 }

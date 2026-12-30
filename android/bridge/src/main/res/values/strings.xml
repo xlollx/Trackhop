@@ -40,4 +40,6 @@
     <string name="webview_old_update">Update in Play Store</string>
     <string name="bridge_amazon_again">You are already signed in to Amazon Music. If you sign in again, that sign-in is removed first, and Amazon asks for your account.</string>
     <string name="bridge_amazon_again_yes">Sign in again</string>
+    <string name="bridge_netease_risk_title">NetEase Cloud Music: read this first</string>
+    <string name="bridge_netease_risk_body">NetEase does not allow programs like Trackhop, and it does suspend accounts for it: one it takes for a program can be limited or closed for good, with its playlists and what you paid for. Trackhop makes its changes slowly and stops at NetEase\'s first warning, but it cannot rule this out. Nobody has tried the changes with a real account yet. If you can, use an account you could do without, and try it on a test playlist first. You do this at your own risk. Public playlists can be read from their link, with no account.</string>
 </resources>

@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="other">%1$s 分钟</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">添加和移除人员，设置其密码和权限。</string>
     <string name="web_unofficial_connectors">非官方连接器</string>
-    <string name="web_youtube_music_spotify_deezer_and">使用浏览器 Cookie 的 YouTube Music、Spotify、Deezer 和 Audiomack；网易云、QQ 音乐、JioSaavn、Gaana、Tunefind 和 SoundCloud 链接。这些服务可能不喜欢：账号可能受限。</string>
+    <string name="web_youtube_music_spotify_deezer_and">使用浏览器 Cookie 的 YouTube Music、Spotify、Deezer、Audiomack 和网易云；网易云、QQ 音乐、JioSaavn、Gaana、Tunefind 和 SoundCloud 链接。这些服务可能不喜欢：账号可能受限。</string>
     <string name="web_radio_syncs">电台同步</string>
     <string name="web_the_server_listens_to_a_station">服务器会连续数小时收听电台：占用服务器带宽。</string>
     <string name="web_folders_on_the_server">服务器上的文件夹</string>
@@ -2179,4 +2179,10 @@
     <string name="web_exact_copies_keep_only">完全复制只保留来源中有的歌曲：以下同步下次运行时可能会移除其中一首：%1$s。</string>
     <string name="web_iphone_alpha">你用 iPhone 吗？来试试 alpha 版：免费，从电脑安装。%1$s指南&lt;/a></string>
     <string name="web_it_had_got_to_song">已进行到第 %1$s 首（共 %2$s 首）：已找到的结果会保留，不再重新搜索。</string>
+    <string name="on_server_provider_note_netease_web">通过网易云音乐的网页播放器，使用浏览器会话登录。非官方，违反网易的条款：被当成程序的账号会被封禁。实验性，尚未用真实账号试过：可读写自己的歌单、喜欢的音乐、收藏的专辑和关注的歌手，速度较慢。</string>
+    <string name="web_netease_session">网易云音乐会话（MUSIC_U Cookie）</string>
+    <string name="web_netease_steps">在已登录 &lt;code>music.163.com&lt;/code> 的电脑浏览器中打开开发者工具（F12），进入 &lt;b>Application&lt;/b>（Firefox 中为 &lt;b>Storage&lt;/b>）› &lt;b>Cookies&lt;/b> › &lt;code>music.163.com&lt;/code>，将 &lt;code>MUSIC_U&lt;/code> 和 &lt;code>__csrf&lt;/code> 两个 Cookie 复制为 &lt;code>MUSIC_U=…; __csrf=…&lt;/code>。也可以使用 cookies.txt 或 Cookie 扩展导出的 JSON：只会保留这两个。</string>
+    <string name="web_netease_no_session">这里没有已登录的网易云音乐会话（需要 MUSIC_U Cookie）。请从已登录 music.163.com 的浏览器中复制。</string>
+    <string name="web_netease_risk">网易不允许 Trackhop 这类程序，也确实会因此封号：被当成程序的账号可能受限或被永久封禁，连同歌单和已付费的内容。Trackhop 会放慢修改速度，并在网易第一次警告时停止，但无法保证不会发生。目前还没有人用真实账号试过修改功能。如果可以，请使用一个即使失去也无妨的账号，并先用测试歌单试一试。风险由您自行承担。公开歌单无需账号，用链接即可读取。</string>
+    <string name="web_risk_title">%1$s：请先阅读</string>
 </resources>
