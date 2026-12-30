@@ -137,7 +137,7 @@ made from them, also in the Hopbacks you already have. Nothing changes on any se
 
 - *Left out of my Hopback*, under the story, lists them, with *Put back* for each.
 - With something left out, a month is not compared with the one before: nobody says how many of those plays were theirs.
-- The list is part of the [backup](transfer-phone).
+- The list is part of the backup of your settings.
 - In *Lifetime stats* the lists change; the totals stay those of your file.
 
 ## Your server's counts, month by month
