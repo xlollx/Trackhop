@@ -7,6 +7,7 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.model.UnplayableEntry
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Offer
 import com.xlollx.songport.providers.Providers
@@ -34,6 +35,9 @@ class PlaysAgainTest {
         val searched = ArrayList<String>()
         var refuse: Exception? = null
         var moves = true
+        /** The version it lists in the place of the one put in, by its id (TIDAL). */
+        var listsAs: Map<String, Track> = emptyMap()
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = super.addTracks(ctx, playlistId, tracks.map { listsAs[it.id] ?: it })
         override suspend fun offer(ctx: Env, trackId: String): Offer { asked += trackId; refuse?.let { throw it }; return words[trackId] ?: Offer.UNKNOWN }
         override suspend fun search(ctx: Env, track: Track): List<Track> { searched += track.id; return super.search(ctx, track) }
         override val detectsUnplayable: Boolean get() = true
@@ -89,6 +93,41 @@ class PlaysAgainTest {
         runBlocking { LibraryTools.askAgain(env, s, LibraryTools.scanUnplayable(env, s, listOf(playlist)).fine) }
         assertEquals(emptyMap<String, Boolean>(), remembered())
         assertFalse("no file, no weekly look", PlaysAgain.needed(env))
+    }
+
+    /** TIDAL lists the version it plays today in the place of the one put in: it is that song, in its place, and taken out by an undo. */
+    @Test fun aVersionListedUnderAnotherIdIsTheOnePutIn() {
+        s.listsAs = mapOf("n1" to song("x1", "One"), "n2" to song("x2", "Two").copy(durationMs = 201_000))
+        val r = runBlocking { LibraryTools.applyUnplayable(env, s, playlist, listOf(dead("d1") to song("n1", "One"), dead("d2") to song("n2", "Two")), emptyList()) }
+        assertEquals(listOf("a", "x1", "b", "x2", "c"), ids())
+        assertFalse(r.atEnd)
+        assertTrue("known as put in", LibraryTools.putInByTrackhop(env, s, UnplayableEntry(song("x1", "One", false), 1)))
+        runBlocking { LibraryTools.undoUnplayable(env, s, r.fix!!) }
+        assertEquals("nothing there twice", listOf("a", "d1", "b", "d2", "c"), ids())
+    }
+
+    @Test fun anotherSongAtTheEndIsNotTakenForTheOnePutIn() {
+        s.listsAs = mapOf("n1" to song("x1", "Something else"))
+        val r = runBlocking { LibraryTools.applyUnplayable(env, s, playlist, listOf(dead("d1") to song("n1", "One")), emptyList()) }
+        assertTrue(r.atEnd)
+        assertEquals(listOf("a", "b", "d2", "c", "x1"), ids())
+        assertEquals(listOf("n1"), r.fix!!.swaps.map { it.added!!.id })
+    }
+
+    @Test fun aYesListedUnderAnotherIdIsInItsPlaceOnceAndCanBeUndone() {
+        remove("d1")
+        s.words = mapOf("d1" to Offer.PLAYABLE)
+        s.listsAs = mapOf("d1" to song("x1", "One"))
+        look()
+        val r = yes("d1")
+        assertEquals("", r.atEnd)
+        assertEquals(listOf("a", "x1", "b", "d2", "c"), ids())
+        look(week + 8 * day)
+        assertEquals("not asked about again", emptyList<Any>(), asked())
+        runBlocking { LibraryTools.undoUnplayable(env, s, r.fix!!) }
+        assertEquals(listOf("a", "b", "d2", "c"), ids())
+        yes("d1")
+        assertEquals(listOf("a", "x1", "b", "d2", "c"), ids())
     }
 
     // ------------------------------------------------------------------ what is asked

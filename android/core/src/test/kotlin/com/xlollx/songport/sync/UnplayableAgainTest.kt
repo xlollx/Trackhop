@@ -69,6 +69,27 @@ class UnplayableAgainTest {
         assertTrue("the person did it: no notice of it", PlaylistNotices.untold(env).isEmpty() && PlaylistNotices.entries(env).all { it.told })
     }
 
+    /** Applied to all the playlists at once, the last fix is all of it; a later one, of one playlist, is that one alone. */
+    @Test fun theLastFixIsOfAllThePlaylistsItTouched() = runBlocking {
+        s.lists["Q"] = mutableListOf(song("e1", "Three", false), song("e2", "Four", false))
+        val q = Playlist("Q", "Q")
+        val all = listOf(playlist, q)
+        fun last(of: List<Playlist> = all) = LibraryTools.lastFixes(env, s, of).map { it.playlistId to it.swaps.size }
+        suspend fun put(pl: Playlist, id: String, new: String) = LibraryTools.applyUnplayable(env, s, pl, listOf(s.unplayable(env, pl.id).first { it.track.id == id } to song(new)), emptyList()).fix!!
+        assertEquals(emptyList<Any>(), last())
+        val old = put(q, "e1", "o1")
+        LibraryTools.undoUnplayable(env, s, old)
+        LibraryTools.oneFix(env, listOf(put(playlist, "d1", "n1"), put(q, "e2", "n4")))
+        assertEquals(listOf("P" to 1, "Q" to 1), last())
+        assertEquals("only of the playlists asked about", listOf("Q" to 1), last(listOf(q)))
+        LibraryTools.undoUnplayable(env, s, LibraryTools.lastUnplayableFix(env, s, "P")!!)
+        assertEquals("what is left of it", listOf("Q" to 1), last())
+        put(playlist, "d2", "n2")
+        assertEquals(listOf("P" to 1), last())
+        LibraryTools.undoUnplayable(env, s, LibraryTools.lastUnplayableFix(env, s, "P")!!)
+        assertEquals("then the one before", listOf("Q" to 1), last())
+    }
+
     /** As on 26 December: a fix asked while an undo is between its two steps. */
     @Test fun aFixWaitsForTheUndoAtWork() = runBlocking {
         LibraryTools.applyUnplayable(env, s, playlist, listOf(dead("d1") to song("n1", "One")), emptyList())

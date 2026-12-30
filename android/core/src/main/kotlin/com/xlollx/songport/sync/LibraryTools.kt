@@ -428,20 +428,29 @@ object LibraryTools {
         var atEnd = false
         var entries = emptyList<Track>()
         var order = emptyList<Track>()
+        // The new versions the playlist lists under another id than the one they were asked for with.
+        val listedAs = HashMap<String, String>()
+        fun idOf(new: Track) = listedAs[new.id] ?: new.id
         if (applied.isNotEmpty() && playlist.id != MusicProvider.LIKED_ID) {
             // Where one entry is taken out at a time, another copy of the song may rightly still be there.
             val out = if (remove && !provider.removesSingleEntry) dead.map { it.track.id } - stay else emptyList()
-            val placed = inPlace(ctx, provider, playlist.id, playlist.name, applied.map { it.second.id }, out, onProgress = onProgress) { now ->
-                Unplayable.orderAfter(now, swapped, gone, swapped.map { it.first }.filter { it.track.id in stay }).let { l -> if (came.isEmpty()) l else Unplayable.place(l, came.map { (e, t) -> e.index to t.id }) }
+            val placed = inPlace(ctx, provider, playlist.id, playlist.name, applied.map { it.second.id }, out, onProgress = onProgress, songs = applied.map { it.second }, not = dead.mapTo(HashSet()) { it.track.id }, listedAs = listedAs) { now ->
+                Unplayable.orderAfter(now, swapped.map { (e, t) -> e to t.copy(id = idOf(t)) }, gone, swapped.map { it.first }.filter { it.track.id in stay }).let { l -> if (came.isEmpty()) l else Unplayable.place(l, came.map { (e, t) -> e.index to idOf(t) }) }
             }
             atEnd = !placed.done
             order = placed.order
             // The entries they went in as, for the undo: a search result does not name one.
             entries = placed.listing
         }
+        if (listedAs.isNotEmpty()) ctx.log("unplayable", "${provider.displayName}: listed under another id than the one put in: " + listedAs.entries.take(20).joinToString(", ") { "${it.key} as ${it.value}" })
+        for ((entry, new) in applied) listedAs[new.id]?.let { id ->
+            SongSwaps.byTrackhop(ctx, provider.id, playlist.id, entry.track, new.copy(id = id))
+            SongSwaps.byTrackhop(ctx, provider.id, playlist.id, new, new.copy(id = id))
+            if (PutIn.has(ctx, provider.id, new.id)) PutIn.put(ctx, provider.id, entry.track.id, id)
+        }
         val listed = entries.toMutableList()
         val swaps = (applied.map { (entry, new) ->
-            val added = listed.lastOrNull { it.id == new.id }?.also { listed -= it } ?: new
+            val added = listed.lastOrNull { it.id == idOf(new) }?.also { listed -= it } ?: new
             UnplayableSwap(entry.track, added, entry.index, stays = entry in back || entry.track.id in stay, cameBack = entry in back)
         } + gone.map { UnplayableSwap(it.track, null, it.index) }).map { it.copy(noted = SongSwaps.notedGone(ctx, provider.id, playlist.id, it.removed.id)) }
         val fix = UnplayableFix(provider.id, playlist.id, playlist.name, maxOf(System.currentTimeMillis(), (lastUnplayableFix(ctx, provider, playlist.id)?.at ?: 0) + 1), swaps)
@@ -462,7 +471,7 @@ object LibraryTools {
         PlaysAgain.forget(ctx, provider.id, playlist.id, swapped.map { it.first.track.id })
         PlaysAgain.remember(ctx, provider.id, playlist.id, playlist.name, gone.map { named(ctx, provider, playlist.id, it) to it.index }, removed = true, known = gone.associate { it.track.id to listOfNotNull(offered[it.track.id], it.relinked?.id) })
         // The playlist was read again: whether the new versions play there.
-        val put = applied.mapTo(HashSet()) { it.second.id }
+        val put = applied.mapTo(HashSet()) { idOf(it.second) }
         if (order.isNotEmpty()) ctx.log("unplayable", "${provider.displayName}: put in, as the playlist lists them now: " + order.filter { it.id in put }.take(20).joinToString(", ") { "${it.id} ${plays(it)}" })
         val still = order.withIndex().filter { (_, t) -> t.id in put && t.available == false }.map { (i, t) -> UnplayableEntry(t, i) }
         still.forEach { PutIn.unplayable(ctx, provider.id, it.track.id) }
@@ -500,14 +509,17 @@ object LibraryTools {
      * quota, its listing does not show them yet, or it refused; nor where the order is written as the
      * whole list and the listing lacks a song: one the service counts, or one of [seen] (ids the tool
      * read there before); or still shows one the tool took [out]. Never a failure of the fix itself.
+     * [listedAs]: filled with the ids the listing has for those of [songs] it holds under another one.
      */
-    private suspend fun inPlace(ctx: Env, provider: MusicProvider, playlistId: String, name: String, added: List<String>, out: Collection<String>, seen: Set<String> = emptySet(), onProgress: (Progress) -> Unit = {}, order: (List<Track>) -> List<Track>): Placed {
+    private suspend fun inPlace(ctx: Env, provider: MusicProvider, playlistId: String, name: String, asked: List<String>, out: Collection<String>, seen: Set<String> = emptySet(), onProgress: (Progress) -> Unit = {}, songs: List<Track> = emptyList(), not: Set<String> = emptySet(), listedAs: MutableMap<String, String> = HashMap(), order: (List<Track>) -> List<Track>): Placed {
         if (!provider.canReorder) return Placed(false)
         var current = emptyList<Track>()
         return try {
             onProgress(Progress(Progress.Step.FETCH_TARGET))
             current = provider.tracks(ctx, playlistId)
             fun asItIs(ordered: List<Track>) = ordered.indices.all { ordered[it] === current[it] }
+            listedAs += underAnotherId(current, songs, not)
+            val added = asked.map { listedAs[it] ?: it }
             val ids = current.mapTo(HashSet()) { it.id }
             val lacks = !ids.containsAll(added)
             val gone = out.toSet() - added.toSet()
@@ -535,9 +547,36 @@ object LibraryTools {
         }
     }
 
+    /**
+     * The songs just [added] that [listing] holds under another id, by the id they were asked for with: TIDAL may list
+     * the version it plays today in the place of the one it was given. Only among the songs that came last, and only the
+     * same recording; never one of [not], the entries that do not play.
+     */
+    private fun underAnotherId(listing: List<Track>, added: List<Track>, not: Set<String>): Map<String, String> {
+        val ids = listing.mapTo(HashSet()) { it.id }
+        val lost = added.filter { it.id !in ids }.ifEmpty { return emptyMap() }
+        val here = added.mapTo(HashSet()) { it.id }
+        val last = listing.takeLast(added.size).filterTo(ArrayList()) { it.id !in here && it.id !in not }
+        return lost.mapNotNull { a -> last.firstOrNull { PlaysAgain.sureSame(a, it) }?.let { last -= it; a.id to it.id } }.toMap()
+    }
+
     /** The last fix made in this playlist, if it is still there to undo. */
     fun lastUnplayableFix(ctx: Env, provider: MusicProvider, playlistId: String): UnplayableFix? =
         fixes(ctx)[fixKey(provider.id, playlistId)]?.let { runCatching { com.xlollx.songport.net.json.decodeFromString<UnplayableFix>(it) }.getOrNull() }
+
+    /** [fixes], one for each playlist, were asked with one press: undone with one too ([lastFixes]). */
+    fun oneFix(ctx: Env, fixes: List<UnplayableFix>) {
+        fixes.groupBy { it.provider }.forEach { (p, l) -> fixes(ctx)[lastKey(p)] = com.xlollx.songport.net.json.encodeToString(l.associate { it.playlistId to it.at }) }
+    }
+
+    /** The last fix made in [playlists] that is still there to undo: in one of them, or in all those it was asked for at once. */
+    fun lastFixes(ctx: Env, provider: MusicProvider, playlists: List<Playlist>): List<UnplayableFix> {
+        val all = playlists.mapNotNull { lastUnplayableFix(ctx, provider, it.id) }.filter { it.swaps.isNotEmpty() }
+        val last = all.maxByOrNull { it.at } ?: return emptyList()
+        val together = fixes(ctx)[lastKey(provider.id)]?.let { runCatching { com.xlollx.songport.net.json.decodeFromString<Map<String, Long>>(it) }.getOrNull() }.orEmpty()
+        return if (together[last.playlistId] == last.at) all.filter { together[it.playlistId] == it.at } else listOf(last)
+    }
+    private fun lastKey(providerId: String) = "last:$providerId"
 
     /** [back]: how many entries came back, 0 when it was undone already; [atEnd]: they are at the end of the playlist, not where they were. */
     data class UnplayableUndone(val back: Int, val atEnd: Boolean = false)

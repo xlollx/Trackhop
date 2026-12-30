@@ -312,7 +312,7 @@ object PlaysAgain {
 
     /** An entry of the playlist: by its song, or by its own id (Apple gives a song that plays again its catalogue id). */
     private fun holds(t: Track, s: Song) = t.id == s.track.id || t.itemId != null && t.itemId == s.track.id
-    private fun sureSame(a: Track, b: Track) = a.isrcNorm != null && a.isrcNorm == b.isrcNorm && Matcher.idTrusted(a, b) ||
+    internal fun sureSame(a: Track, b: Track) = a.isrcNorm != null && a.isrcNorm == b.isrcNorm && Matcher.idTrusted(a, b) ||
         SongSwaps.sameSong(a, b) && SongSwaps.sameRecording(a, b) && a.durationMs > 0 && b.durationMs > 0
 
     /** Songs the person kept that play again where they are: one line of information, and nothing to look for any more. */
@@ -443,7 +443,7 @@ object PlaysAgain {
         val done = songs.filter { s -> s.track.id !in out && s.track.id !in left }
         done.forEach { out[it.track.id] = Outcome.DONE }
         val ids = done.map { it.track.id }
-        TimeMachine.forgetRemovals(env, p.id, playlistId, done.mapTo(HashSet()) { it.found!!.id })
+        TimeMachine.forgetRemovals(env, p.id, playlistId, done.mapTo(HashSet()) { it.found!!.id } + r.fix?.swaps.orEmpty().mapNotNull { it.added?.id })
         // Kept for the undo, also the ones that made room, which are no longer remembered.
         change(env) { all -> done.map { it.copy(state = State.DONE, fixAt = r.fix?.at ?: 0) } + all.filterNot { it.provider == p.id && it.playlistId == playlistId && it.track.id in ids } }
         ids.forEach { PlaylistNotices.drop(env, Kind.AGAIN, p.id, playlistId, it) }
