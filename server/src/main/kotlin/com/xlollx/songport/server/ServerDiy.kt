@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap
  * The do-it-yourself connector on Desktop and Docker: a service Trackhop does not have, shown to it by the user in the browser here
  * ([SiteGuide]), and read from then on by that browser alone ([BrowserRecipeTransport]). The engine is the app's (`:core`, package `diy`);
  * here is what stands between the browser and a service, for the pages (DiyWeb.kt). While `DiySwitch` is off none of it is there; the
- * Microsoft Store's package, and a person of a shared server without the unofficial connectors, never have it.
+ * Microsoft Store's package, the iPhone app, and a person of a shared server without the unofficial connectors, never have it.
  */
 internal object ServerDiy {
     private val all = ConcurrentHashMap<String, DiyServices>()
@@ -46,7 +46,8 @@ internal object ServerDiy {
 
     /** At the start: a sync of [env] can read the services made here. A guide the last stop cut short leaves no sign-in behind. */
     fun install(env: ServerEnv, officialOnly: Boolean) {
-        Providers.diyServices = if (officialOnly) null else { { of(env) } }
+        // Nor in the iPhone app: it is this server with no browser beside it that could show a site and read it again.
+        Providers.diyServices = if (officialOnly || Auth.appRedirect != null) null else { { of(env) } }
         if (Providers.diy() != null && env.tokens.get(DiyServices.TRIAL) != null) of(env).dropTrial()
     }
 

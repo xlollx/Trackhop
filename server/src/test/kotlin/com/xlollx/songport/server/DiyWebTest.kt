@@ -671,6 +671,10 @@ class DiyWebTest {
         ServerDiy.install(env, officialOnly = true)
         assertNull(ServerDiy.services)
         assertEquals(unknown, get(guide))
+        // Nor the iPhone app, which has no browser to show a site in.
+        try { Auth.appRedirect = "songport://callback"; ServerDiy.install(env, officialOnly = false); assertNull(ServerDiy.services) } finally { Auth.appRedirect = null }
+        ServerDiy.install(env, officialOnly = false)
+        assertNotNull(ServerDiy.services)
     }
 
     /** The words of the app's own guide, in the server's language, where the app has them. */

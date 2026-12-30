@@ -226,7 +226,9 @@ notice. The rule above holds for every other connector, and for Amazon on Window
 ## The do-it-yourself connector
 
 Its engine (`com.xlollx.songport.diy`) is the same on every platform; what it needs of a browser is here,
-in two parts. No page of Trackhop uses them yet: they are behind `DiySwitch`.
+in two parts, for the pages `/connectors/missing` and `/connectors/custom.N` (`DiyWeb`, `ServerDiy`). Behind
+`DiySwitch`. There is no other way in: a computer without a browser, or a server without its container, reads
+no such service, and the iPhone app does not show it.
 
 - **The guide** (`SiteGuide`, `SiteCapture`). The user signs in to the site in an ordinary window with
   nothing attached, and none of it is captured. After "I have signed in" the same profile is opened again
@@ -234,7 +236,9 @@ in two parts. No page of Trackhop uses them yet: they are behind `DiySwitch`.
   in Trackhop's page. Each call the site's page makes becomes a `Captured`, in the order they left: method,
   address, the names of its headers, bodies as text up to 5 MB, and the page itself. Only what pages of
   the site opened by the user ask, no pictures, no scripts. In memory only. That second window is a driven
-  one, and says so (`navigator.webdriver`): a site that refuses it cannot be read this way.
+  one, and says so (`navigator.webdriver`): a site that refuses it cannot be read this way. When the user has
+  seen both lists that window closes, and the songs are read again from their start as a sync will read them:
+  the user says whether they are theirs, and only that makes the service.
 - **A password is never typed in a window that Trackhop reads.** Four times a second, and before anything
   with a body is kept, every page and frame is asked whether a field for a password, a code, a user name
   or a card is in sight (`SecretFields`): by the field's kind, by what the page marks it for
@@ -256,7 +260,8 @@ in two parts. No page of Trackhop uses them yet: they are behind `DiySwitch`.
 In the vault there is only a random name, from which the profile is worked out together with the person's
 own data folder: a vault that came with somebody's file can name no profile of another person's on the
 same server. The sign-in never leaves the browser: a trial that becomes a service moves by its name, and
-taking a service away deletes its profile.
+taking a service away deletes its profile. A backup holds a service's name and its first page alone: brought
+back in, it is shown again by its user before anything is asked of the site.
 
 ## Security
 
