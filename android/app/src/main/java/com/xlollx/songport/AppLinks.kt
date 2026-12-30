@@ -23,6 +23,9 @@ object AppLinks {
         /** An invite to a shared playlist: [text] is the address, which the join form reads (and checks) again. */
         data class Join(val text: String) : Link
 
+        /** An invite of a later Trackhop (a new version, or a way to meet not known here): to be said as "update", not as damaged. */
+        data object Newer : Link
+
         /** One of the join addresses with no readable invite in it: cut, changed on its way, too long. */
         data object Damaged : Link
     }
@@ -37,6 +40,11 @@ object AppLinks {
     /** What the address [data] is; null when it is none of Trackhop's own (the caller goes on with it as it did before). */
     fun of(data: String?): Link? {
         if (data == null || !isJoin(data)) return null
-        return if (data.length <= MAX_LENGTH && Invite.parse(data) != null) Link.Join(data) else Link.Damaged
+        return when {
+            data.length > MAX_LENGTH -> Link.Damaged
+            Invite.parse(data) != null -> Link.Join(data)
+            Invite.newer(data) -> Link.Newer
+            else -> Link.Damaged
+        }
     }
 }

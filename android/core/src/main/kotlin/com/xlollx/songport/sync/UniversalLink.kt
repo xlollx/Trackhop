@@ -19,12 +19,23 @@ import java.util.zip.Inflater
  * A long playlist travels in several links ([buildParts]): each one's type is "P:part:parts:first"
  * ("P:2:3:301" is the second of three links, starting at the playlist's 301st song). Readers that
  * predate parts see a playlist that holds fewer songs than its total, which is still right.
+ * The same playlist on streaming services ([LinkTwins]) follows the part numbers, service=id each:
+ * "P:1:1:1:spotify=<id>:tidal=<id>" (a playlist whole in one link then says "part 1 of 1", which
+ * readers from before 2.6.0 take for a plain "P"; none of them looks past the first song's number).
+ * Every part carries them: whoever is handed one link only still gets there.
+ * After them, "follow=" and an invite's fields ([com.xlollx.songport.shared.Invite.fields], percent-encoded, so without ":"):
+ * whoever opens the link can follow the playlist on their own service. Off unless the user turns it on.
  * Tabs and line breaks inside a field become spaces. The page (docs/open.html) reads the same
  * format with DecompressionStream("deflate-raw"); keep the two in step.
  */
 object UniversalLink {
     const val BASE = "https://trackhop.org/open"
     private const val VERSION = "1"
+    private const val FOLLOW = "follow="
+    /** An invitation longer than this is not one of ours. */
+    private const val MAX_FOLLOW = 1200
+    /** A link's text at most once unpacked: ours stay far below. */
+    private const val MAX_TEXT = 2 * 1024 * 1024
 
     /** At most this many tracks travel in a link, and the fragment stays under [MAX_FRAGMENT] characters. */
     const val MAX_TRACKS = 300
@@ -45,6 +56,10 @@ object UniversalLink {
         val name: String, val items: List<Item>, val total: Int, val single: Boolean = false,
         /** Which of the playlist's links this is (1-based), out of [parts]; [first] is its first song's number. */
         val part: Int = 1, val parts: Int = 1, val first: Int = 1,
+        /** The same playlist on streaming services, this one's own address first. */
+        val twins: List<LinkTwins.Twin> = emptyList(),
+        /** The invitation to follow the playlist as it came, not checked here ([com.xlollx.songport.shared.Invite.parse] does); "": none. */
+        val follow: String = "",
     ) {
         val capped: Boolean get() = items.size < total
     }
@@ -61,11 +76,11 @@ object UniversalLink {
     private fun item(t: Track) = Item(clean(t.title), clean(t.artistLine), t.isrcNorm)
 
     /** The playlist [name] with its [tracks] (only real tracks: no albums, artists or podcasts) as a link. */
-    fun build(name: String, tracks: List<Track>, maxChars: Int = MAX_FRAGMENT): Built {
+    fun build(name: String, tracks: List<Track>, maxChars: Int = MAX_FRAGMENT, twins: List<LinkTwins.Twin> = emptyList(), follow: String = ""): Built {
         val items = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.map(::item)
         var count = minOf(items.size, MAX_TRACKS)
         while (true) {
-            val fragment = encode(Shared(clean(name), items.take(count), items.size))
+            val fragment = encode(Shared(clean(name), items.take(count), items.size, twins = twins, follow = follow))
             if (fragment.length <= maxChars || count <= 1) return Built("$BASE#$fragment", count, items.size)
             // Shrink in proportion to the overshoot, a little more to land under the limit in a step or two.
             count = minOf(count - 1, (count * maxChars.toDouble() / fragment.length * 0.97).toInt()).coerceAtLeast(1)
@@ -76,7 +91,7 @@ object UniversalLink {
      * The whole playlist as links, as many as it takes: each holds at most [MAX_TRACKS] songs and
      * stays under [maxChars] characters. A playlist that fits in one link gives one link, as [build].
      */
-    fun buildParts(name: String, tracks: List<Track>, maxChars: Int = PART_FRAGMENT): List<Built> {
+    fun buildParts(name: String, tracks: List<Track>, maxChars: Int = PART_FRAGMENT, twins: List<LinkTwins.Twin> = emptyList(), follow: String = ""): List<Built> {
         val items = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.map(::item)
         val title = clean(name)
         if (items.isEmpty()) return listOf(Built("$BASE#" + encode(Shared(title, emptyList(), 0)), 0, 0))
@@ -87,7 +102,7 @@ object UniversalLink {
         while (from < items.size) {
             var count = minOf(items.size - from, MAX_TRACKS)
             while (true) {
-                val probe = Shared(title, items.subList(from, from + count), items.size, part = wide, parts = wide, first = from + 1)
+                val probe = Shared(title, items.subList(from, from + count), items.size, part = wide, parts = wide, first = from + 1, twins = twins, follow = follow)
                 val length = encode(probe).length
                 if (length <= maxChars || count <= 1) break
                 count = minOf(count - 1, (count * maxChars.toDouble() / length * 0.97).toInt()).coerceAtLeast(1)
@@ -96,7 +111,7 @@ object UniversalLink {
             from += count
         }
         return cuts.mapIndexed { i, (start, count) ->
-            val shared = Shared(title, items.subList(start, start + count), items.size, part = i + 1, parts = cuts.size, first = start + 1)
+            val shared = Shared(title, items.subList(start, start + count), items.size, part = i + 1, parts = cuts.size, first = start + 1, twins = twins, follow = follow)
             Built("$BASE#" + encode(shared), count, items.size, i + 1, cuts.size, start + 1)
         }
     }
@@ -109,7 +124,7 @@ object UniversalLink {
 
     fun encode(s: Shared): String {
         val text = buildString {
-            append(VERSION).append('\t').append(if (s.single) "T" else if (s.parts > 1) "P:${s.part}:${s.parts}:${s.first}" else "P").append('\t').append(s.total).append('\t').append(clean(s.name))
+            append(VERSION).append('\t').append(if (s.single) "T" else if (s.parts > 1 || s.twins.isNotEmpty() || s.follow.isNotEmpty()) "P:${s.part}:${s.parts}:${s.first}${LinkTwins.write(s.twins)}${if (s.follow.isEmpty()) "" else ":$FOLLOW${s.follow}"}" else "P").append('\t').append(s.total).append('\t').append(clean(s.name))
             for (i in s.items) append('\n').append(clean(i.title)).append('\t').append(clean(i.artist)).append('\t').append(i.isrc.orEmpty())
         }
         val deflater = Deflater(Deflater.BEST_COMPRESSION, true)
@@ -133,6 +148,7 @@ object UniversalLink {
             val n = inflater.inflate(buf)
             if (n == 0 && (inflater.needsInput() || inflater.needsDictionary())) break
             out.write(buf, 0, n)
+            if (out.size() > MAX_TEXT) return null
         }
         inflater.end()
         val lines = out.toString(Charsets.UTF_8.name()).split('\n')
@@ -149,6 +165,8 @@ object UniversalLink {
             part = if (parts != null) kind[1].toIntOrNull() ?: 1 else 1,
             parts = parts ?: 1,
             first = if (parts != null) kind.getOrNull(3)?.toIntOrNull() ?: 1 else 1,
+            twins = if (kind[0] == "P") LinkTwins.read(kind.drop(4)) else emptyList(),
+            follow = kind.drop(4).takeIf { kind[0] == "P" }?.firstOrNull { it.startsWith(FOLLOW) }?.removePrefix(FOLLOW)?.takeIf { it.length <= MAX_FOLLOW }.orEmpty(),
         )
     }.getOrNull()
 }

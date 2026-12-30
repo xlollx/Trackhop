@@ -15,6 +15,57 @@ export async function inflate(bytes) {
   return new TextDecoder('utf-8').decode(await new Response(stream).arrayBuffer());
 }
 
+// The same playlist on streaming services (2.6.0): a link says service=id, and the address is built here, from
+// this list alone and only for an id of the shape the service gives its own. The app writes them from the same
+// list (android/core/…/sync/LinkTwins.kt, SITES): keep the two in step.
+const YOUTUBE_ID = '(?:PL[A-Za-z0-9_-]{10,60}|(?:OLAK5uy_|RDCLAK5uy_)[A-Za-z0-9_-]{20,60})';
+const TWINS = new Map([
+  ['spotify', 'Spotify', 'https://open.spotify.com/playlist/', '[A-Za-z0-9]{22}'],
+  ['apple', 'Apple Music', 'https://music.apple.com/us/playlist/', 'pl\\.[A-Za-z0-9-]{8,64}'],
+  ['ytm', 'YouTube Music', 'https://music.youtube.com/playlist?list=', YOUTUBE_ID],
+  ['youtube', 'YouTube', 'https://www.youtube.com/playlist?list=', YOUTUBE_ID],
+  ['deezer', 'Deezer', 'https://www.deezer.com/playlist/', '[0-9]{1,20}'],
+  ['tidal', 'TIDAL', 'https://tidal.com/browse/playlist/', '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'],
+  ['qobuz', 'Qobuz', 'https://open.qobuz.com/playlist/', '[0-9]{1,20}'],
+  ['anghami', 'Anghami', 'https://play.anghami.com/playlist/', '[0-9]{1,20}'],
+  ['netease', 'NetEase Cloud Music', 'https://music.163.com/#/playlist?id=', '[0-9]{1,20}'],
+  ['qqmusic', 'QQ Music', 'https://y.qq.com/n/ryqq/playlist/', '[0-9]{1,20}'],
+].map(([service, name, address, id]) => [service, { name, address, id: new RegExp('^' + id + '$') }]));
+const MAX_TWINS = 10;
+
+/** The twins among the fields of a link's first line, with their addresses: anything not known here is left out, one per service. */
+function twins(fields) {
+  const out = new Map();
+  for (const f of fields.slice(0, MAX_TWINS * 2)) {
+    const at = f.indexOf('=');
+    const service = f.slice(0, Math.max(at, 0)), id = f.slice(at + 1), site = TWINS.get(service);
+    if (site && site.id.test(id) && !out.has(service) && out.size < MAX_TWINS) out.set(service, { service, name: site.name, id, url: site.address + id });
+  }
+  return [...out.values()];
+}
+
+/**
+ * The invitation to follow the playlist (2.6.0), as docs/join.html and the app take it (Invite, SharedGroups.kt), or
+ * null: nothing but its own shape, and for the ways to meet known here a server and a key of theirs. One of a later
+ * version is handed over too: the app on the phone may know it, and says so where it does not.
+ */
+function follow(fields) {
+  const f = fields.find((x) => x.startsWith('follow='));
+  const text = f ? f.slice(7) : '';
+  if (!text || text.length > 1200 || !/^[A-Za-z0-9_.~%*&=+-]+$/.test(text)) return null;
+  const p = new Map();
+  try {
+    for (const x of text.split('&')) { const at = x.indexOf('='); if (at > 0) p.set(x.slice(0, at), decodeURIComponent(x.slice(at + 1))); }
+  } catch (e) { return null; }
+  const is = (k, re) => re.test(p.get(k) || '');
+  if (p.has('g') || p.has('c') || !is('v', /^[1-9][0-9]{0,3}$/) || !is('p', /^[0-9a-f]{16}$/) || !is('k', /^[A-Za-z0-9_-]{43}$/) || !is('t', /^[a-z0-9-]{1,20}$/)) return null;
+  const way = p.get('t');
+  if (way === 'folder') return null;
+  const newer = p.get('v') !== '1' || (way !== 'ntfy' && way !== 'server') || [...p.keys()].some((k) => !/^[vpktnsxa]$/.test(k));
+  if (!newer && !(is('s', /^https?:\/\/[^\s]+$/) && is('x', way === 'ntfy' ? /^[A-Za-z0-9_-]{43}$/ : /^thg_[A-Za-z0-9_-]{43}$/))) return null;
+  return { newer, url: 'songport://join#' + text };
+}
+
 /** What the text says, or an error when it is not a link of ours or holds no song. */
 export function parse(text) {
   const lines = text.split('\n');
@@ -30,6 +81,8 @@ export function parse(text) {
   return {
     single: kind[0] === 'T', total: parseInt(head[2], 10) || items.length, name: head.slice(3).join('\t'), items,
     part: parts > 1 ? (parseInt(kind[1], 10) || 1) : 1, parts, first: parts > 1 ? (parseInt(kind[3], 10) || 1) : 1,
+    twins: kind[0] === 'P' ? twins(kind.slice(4)) : [],
+    follow: kind[0] === 'P' ? follow(kind.slice(4)) : null,
   };
 }
 

@@ -78,12 +78,12 @@ internal object SharedServer {
     }
 
     fun join(web: Web, j: Joining): SharedGroup {
-        val invite = Invite.parse(j.link) ?: throw IllegalArgumentException(tx("web_not_an_invite_link_https_trackhop"))
+        val invite = Invite.parse(j.link) ?: throw IllegalArgumentException(if (Invite.newer(j.link)) web.env.text("follow_newer") else tx("web_not_an_invite_link_https_trackhop"))
         if (invite.collection) throw IllegalArgumentException(tx("web_that_is_a_collections_invite_join"))
         val folder = if (invite.transport == Invite.FOLDER) folder(web, j.folder) else ""
         val p = service(web, j.service)
         val local = PlaylistRef(p.id, j.playlist?.takeIf { it.isNotBlank() }, invite.name)
-        return SharedGroups.join(web.env, invite, folder, File(folder).name, me(web, j.me), p.serviceId, local, j.auth?.takeIf { invite.transport == Invite.NTFY }).first
+        return SharedGroups.join(web.env, invite, folder, File(folder).name, if (invite.follow) j.me.trim() else me(web, j.me), p.serviceId, local, j.auth?.takeIf { invite.transport == Invite.NTFY }).first
     }
 
     /** How the others see this member: the name given, else what this Trackhop is. */

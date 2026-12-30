@@ -24,6 +24,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.UniversalLink
@@ -40,16 +41,20 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val name = playlistDisplayName(playlist.id, playlist.name, provider.id)
-    var links by remember { mutableStateOf<List<UniversalLink.Built>?>(null) }
+    var tracks by remember { mutableStateOf<List<Track>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var tries by remember { mutableIntStateOf(0) }
     LaunchedEffect(tries) {
         error = null
         try {
-            links = withContext(Dispatchers.IO) { UniversalLink.buildParts(name, provider.tracks(ctx.env, playlist.id)) }
+            tracks = withContext(Dispatchers.IO) { provider.tracks(ctx.env, playlist.id) }
         } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx) }
     }
+    val twins = rememberLinkTwins(provider.id, playlist.id)
+    val follow = rememberFollow(provider, playlist, name)
+    val links = rememberLinks(name, tracks, twins, followInvitation(follow))
     val parts = links.orEmpty()
+    if (FollowDialogs(follow, onMessage)) return
     SheetDialog(
         onDismissRequest = onClose, modifier = Modifier.testTag("send_playlist"),
         title = { Text(stringResource(R.string.send_title)) },
@@ -59,10 +64,14 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
                 val e = error
                 when {
                     e != null -> ToolError(e, onRetry = { tries++ })
-                    links == null -> ToolLoading(stringResource(R.string.loading))
+                    links == null -> ToolLoading(stringResource(if (tracks == null) R.string.loading else R.string.link_twins_looking))
                     parts.isEmpty() || parts.first().total == 0 -> Text(stringResource(R.string.send_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     parts.size > 1 -> Text(stringResource(R.string.discover_link_parts, parts.size), style = MaterialTheme.typography.bodyMedium)
                     else -> Text(stringResource(R.string.discover_link_ready, parts[0].included), style = MaterialTheme.typography.bodyMedium)
+                }
+                if (parts.isNotEmpty() && parts.first().total > 0) {
+                    LinkTwinsChoice(twins, onMessage)
+                    FollowChoice(follow)
                 }
                 if (parts.isNotEmpty() && parts.first().total > 0) parts.forEach { b ->
                     if (b.parts > 1) Text(stringResource(R.string.discover_link_part, b.part, b.parts, b.first, b.last), style = MaterialTheme.typography.titleSmall)
@@ -74,6 +83,6 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
                 }
             }
         },
-        confirmButton = { MainButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { QuietButton(onClick = onClose) { Text(stringResource(R.string.ai_done_close)) } },
     )
 }
