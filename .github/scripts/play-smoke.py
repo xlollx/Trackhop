@@ -237,7 +237,7 @@ def update():
 
 def seed(path):
     """The saved state of a test (an older version's store) as this phone's own: syncs, reports, extra accounts, none signed in."""
-    d = json.load(open(path))
+    d = json.load(open(path)); d = d.get("store", d)
     d["settings"].update(appLock=False, onboardingDone=True)
     here = os.path.join(OUT, "store.json")
     json.dump(d, open(here, "w"))
@@ -271,6 +271,7 @@ sh("settings put global window_animation_scale 0; settings put global transition
 sh("settings put global hide_error_dialogs 1; settings put global show_first_crash_dialog 0; settings put secure immersive_mode_confirmations confirmed; svc power stayon true; input keyevent 82")
 adb("logcat", "-G", "8M"); adb("logcat", "-b", "all", "-c")
 say("Android", sh("getprop ro.build.version.release; getprop ro.build.version.sdk_full; getprop persist.sys.locale; getprop ro.build.fingerprint").split())
+if "fresh" not in PHASES: install(NEW); start(); dead("the first start")
 for n, b in (("fresh", fresh), ("shapes", shapes), ("kill", kill), ("jobs", jobs), ("memory", memory), ("monkey", monkey), ("update", update), ("syncs", syncs), ("unreachable", unreachable)): phase(n, b)
 sees()
 with open(os.path.join(OUT, "logcat.txt"), "w") as f: f.write(adb("logcat", "-d", "-b", "main,system,crash,events", t=180))

@@ -73,8 +73,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: "${{ inputs.api || '37.2' }}", lang: "${{ inputs.lang || 'pl-PL' }}", build: branch, phases: "${{ inputs.phases }}"}
-          - {api: "37.2", lang: pl-PL, build: v2.5.0, phases: "fresh syncs unreachable"}
+          - {api: "${{ inputs.api || '37.2' }}", lang: "${{ inputs.lang || 'pl-PL' }}", build: branch, phases: "${{ inputs.phases || 'syncs unreachable' }}"}
+          - {api: "37.2", lang: pl-PL, build: v2.5.0, phases: "syncs unreachable"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The bundles
