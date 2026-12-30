@@ -273,7 +273,8 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                 val picked = selection.value
                 if (picked != null) SelectionTopBar(picked, windowInsets = WindowInsets(0, 0, 0, 0))
                 else ThemedTopAppBar(
-                    title = { Text(inner.value?.title ?: stringResource(current.titleRes)) },
+                    // One line in a bar of one height: large text makes it smaller, never cut in two.
+                    title = { FittedLine(inner.value?.title ?: stringResource(current.titleRes), LocalTextStyle.current, minSize = 11.sp) },
                     navigationIcon = { IconButton(onClick = { leave() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     // Saved matches: what changing, accepting a proposal and ignoring do, as in a sync's review.
                     actions = { if (current == Tool.MATCHES) HelpButton(Helps.change, Helps.proposal, Helps.ignore, label = stringResource(R.string.help_review_title))

@@ -245,7 +245,7 @@ fun AiPlaylistCard(snackbar: SnackbarHostState, onSyncStarted: () -> Unit) {
         // the keyless one is where the page opens.
         // Gemini Nano on the phone counts as an AI: the page then opens on the description.
         val keyless = d.keyless ?: (AiClient.pick(config, NanoAi.state, NanoAi.NAME) == null)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = keyless, onClick = { d.keyless = true; d.persist(ctx) }, label = { Text(stringResource(R.string.lb_mode_keyless)) })
             FilterChip(selected = !keyless, onClick = { d.keyless = false; d.persist(ctx) }, label = { Text(stringResource(R.string.lb_mode_ai)) })
         }

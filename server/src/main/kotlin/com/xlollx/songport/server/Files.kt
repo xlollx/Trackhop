@@ -83,7 +83,7 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: St
 <p class="muted">${th("web_automatic_reads_them_as_artist")}</p>
 <label for="ptns">${th("web_your_own_patterns")}</label>
 <textarea id="ptns" name="patterns" rows="4" spellcheck="false" style="font-family:monospace">${h(env.store.data.settings.fileNamePatterns.joinToString("\n"))}</textarea>
-<label for="smp">${th("files_patterns_try")}</label><input id="smp" name="sample" value="${h(sample)}" spellcheck="false">
+<label for="smp">${th("files_patterns_try")}</label><input type="text" id="smp" name="sample" value="${h(sample)}" spellcheck="false">
 <p class="wt-do"><button class="secondary" formaction="/files/try" formenctype="application/x-www-form-urlencoded" formnovalidate>${th("web_try_the_patterns")}</button></p>
 <p class="muted">${th("web_patterns_help_1")}
 ${th("web_patterns_help_2")}
