@@ -1351,7 +1351,7 @@
     <string name="help_change_body">Trackhop\'un seçtiği parçayı sizin seçtiğinle değiştirir: servis izin veriyorsa yanlış olan hedeften kaldırılır ve seçiminiz sonraki çalıştırmalar için hatırlanır.</string>
     <string name="help_proposal_body">Bulunan en yakın parça, ama kendiliğinden eklenecek kadar yakın değil: doğruysa Ekle\'ye dokunun. Bulunamayan parçalar bir ay sonra yeniden aranır; hemen aramak için birini açın.</string>
     <string name="help_proposal_example">“Song” için önerilen “Song (Remastered 2011)”.</string>
-    <string name="help_ignore_body">Bu servise yapılan tüm senkronizasyonlar için bu parçayı aramayı ve bildirmeyi bırakır. Henüz geri alınamaz; bu yüzden orada bulunmayan parçalar için kullanın, örneğin bir ev kaydı.</string>
+    <string name="help_ignore_body">Bu servise yapılan tüm senkronizasyonlar için bu parçayı aramayı ve bildirmeyi bırakır. Orada bulunmayan parçalar için kullanın, örneğin bir ev kaydı. Geri almak için Araçlar › Kayıtlı eşleşmeler › Yoksayılanlar bölümünü açıp Unut\'u seçin: sonraki senkronizasyon parçayı yeniden arar.</string>
     <string name="help_results_title">Arama sonuçları</string>
     <string name="help_results_body">En olası, en yakın eşleşmeleri gösterir. Altta, kapalı olarak: kaynak albümün hedefteki parçaları, diğer sonuçlar ve YouTube Music\'te daha geniş YouTube kataloğundan videolar.</string>
     <string name="help_ask_ai_body">Ayarlar › Gelişmiş › Yapay zekanız bölümünde kurduğunuz yapay zekadan daha iyi bir arama ister. Parça ve şimdiye kadar bulunan sonuçlar yalnızca yapay zeka sağlayıcınıza gönderilir.</string>
@@ -5772,4 +5772,11 @@
     <string name="dest_copies_runs">Bir listeyi değiştiren her eşitlemeden önce, küçük olsa da, o liste de kopyalanır: her birinin son %1$d kopyası. Günlük’teki “Bu eşitlemeden önceki hâline getir” bunları kullanır.</string>
     <string name="runs_csv">Çalışmaları CSV olarak dışa aktar</string>
     <string name="runs_csv_desc">Her çalışma için bir satır: ne zaman, ne kadar sürdü, eklenen, çıkarılan ve bulunamayan şarkılar, başarısızsa hata.</string>
+    <string name="late_title">Android bazı eşitlemeleri geç başlattı</string>
+    <string name="late_started">“%1$s”: planlanan %2$s, başlayan %3$s.</string>
+    <string name="late_waiting">“%1$s”: planlanan %2$s, henüz başlamadı.</string>
+    <string name="late_why">Telefon açık ve çevrimiçiyse, Android pil tasarrufu için onu bekletti.</string>
+    <string name="late_exempt">Trackhop zaten pil optimizasyonunun dışında. Bazı telefonların (Xiaomi, Huawei, Oppo, Samsung) kendi pil sayfası vardır: orada Trackhop’un arka planda çalışmasına izin verin.</string>
+    <string name="whats_new_26_more_undo">Her senkronizasyon, değiştirdiği çalma listesinin bir kopyasını saklar: çalıştırma kaydından onu önceki haline döndürebilirsin.</string>
+    <string name="whats_new_26_more_late">Android senkronizasyonlarını çok geç başlatırsa Senkronizasyonlar sayfası bunu söyler ve pil ayarlarını açar.</string>
 </resources>

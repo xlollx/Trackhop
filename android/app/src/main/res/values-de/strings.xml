@@ -1353,7 +1353,7 @@
     <string name="help_change_body">Ersetzt den von Trackhop gewählten Titel durch deinen: Der falsche wird aus dem Ziel entfernt, wo der Dienst es erlaubt, und deine Wahl wird für spätere Läufe gemerkt.</string>
     <string name="help_proposal_body">Der ähnlichste gefundene Titel, aber nicht ähnlich genug, um ihn selbst hinzuzufügen: Tippe auf „Hinzufügen“, wenn er stimmt. Nicht gefundene Titel werden nach einem Monat erneut gesucht; öffne einen, um gleich zu suchen.</string>
     <string name="help_proposal_example">„Song (Remastered 2011)“ vorgeschlagen für „Song“.</string>
-    <string name="help_ignore_body">Beendet die Suche nach diesem Titel und meldet ihn nicht mehr, für alle Syncs zu diesem Dienst. Das lässt sich noch nicht rückgängig machen – nimm es für Titel, die es dort nicht gibt, etwa eine eigene Aufnahme.</string>
+    <string name="help_ignore_body">Beendet die Suche nach diesem Titel und meldet ihn nicht mehr, für alle Syncs zu diesem Dienst. Nimm es für Titel, die es dort nicht gibt, etwa eine eigene Aufnahme. Rückgängig machst du es unter Werkzeuge › Gespeicherte Zuordnungen › Ignoriert mit „Vergessen“: Der nächste Sync sucht ihn wieder.</string>
     <string name="help_results_title">Suchergebnisse</string>
     <string name="help_results_body">„Wahrscheinlichste“ zeigt die besten Treffer. Darunter eingeklappt: die Titel des Quellalbums im Ziel, weitere Ergebnisse und bei YouTube Music Videos aus dem größeren YouTube-Katalog.</string>
     <string name="help_ask_ai_body">Bittet die KI, die du unter Einstellungen › Erweitert › Deine KI eingerichtet hast, um eine bessere Suche. Der Titel und die bisherigen Ergebnisse gehen an deinen KI-Anbieter, sonst nirgendwohin.</string>
@@ -5774,4 +5774,11 @@
     <string name="dest_copies_runs">Vor jedem Sync, der eine Playlist ändert, auch vor kleinen, wird auch diese Playlist kopiert: die letzten %1$d Kopien von jeder. „Auf den Stand vor diesem Sync zurücksetzen“ im Protokoll nutzt sie.</string>
     <string name="runs_csv">Läufe als CSV exportieren</string>
     <string name="runs_csv_desc">Eine Zeile pro Lauf: wann, wie lange, hinzugefügte, entfernte und nicht gefundene Songs und der Fehler, falls er scheiterte.</string>
+    <string name="late_title">Android hat einige Syncs verspätet gestartet</string>
+    <string name="late_started">„%1$s“ war für %2$s geplant und startete %3$s.</string>
+    <string name="late_waiting">„%1$s“ war für %2$s geplant und ist noch nicht gestartet.</string>
+    <string name="late_why">War das Handy an und online, hat Android es zurückgehalten, um Akku zu sparen.</string>
+    <string name="late_exempt">Trackhop ist schon von der Akku-Optimierung ausgenommen. Manche Handys (Xiaomi, Huawei, Oppo, Samsung) haben eine eigene Akku-Seite: erlaube Trackhop dort, im Hintergrund zu laufen.</string>
+    <string name="whats_new_26_more_undo">Jeder Sync behält eine Kopie der Playlist, die er ändert: Von seinem Lauf aus bringst du sie auf den Stand davor zurück.</string>
+    <string name="whats_new_26_more_late">Startet Android deine Syncs sehr spät, sagt es die Seite Syncs und öffnet die Akku-Einstellungen.</string>
 </resources>

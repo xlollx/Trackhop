@@ -172,7 +172,9 @@ object WhatsNew {
                         more = listOf(
                             R.string.whats_new_26_more_replaced,
                             R.string.whats_new_26_more_titles,
+                            R.string.whats_new_26_more_undo,
                             R.string.whats_new_26_more_file,
+                            R.string.whats_new_26_more_late,
                             R.string.whats_new_26_more_off,
                         ) + ownMore("2.6"),
                     ),

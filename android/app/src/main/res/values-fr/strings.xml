@@ -1360,7 +1360,7 @@
     <string name="help_change_body">Remplace le titre choisi par Trackhop par celui que tu indiques : le mauvais est retiré de la cible quand le service le permet, et ton choix est retenu pour les exécutions suivantes.</string>
     <string name="help_proposal_body">Le titre le plus proche trouvé, mais pas assez pour l\'ajouter tout seul : touche Ajouter s\'il est bon. Les titres introuvables sont recherchés à nouveau au bout d\'un mois ; ouvres-en un pour chercher tout de suite.</string>
     <string name="help_proposal_example">« Song (Remastered 2011) » proposé pour « Song ».</string>
-    <string name="help_ignore_body">Arrête de chercher ce titre et de le signaler, pour toutes les syncs vers ce service. Ce n\'est pas encore annulable : réserve-le aux titres qui n\'existent pas sur ce service, comme un enregistrement maison.</string>
+    <string name="help_ignore_body">Arrête de chercher ce titre et de le signaler, pour toutes les syncs vers ce service. Réserve-le aux titres qui n\'existent pas sur ce service, comme un enregistrement maison. Pour l\'annuler, ouvre Outils › Correspondances enregistrées › Ignorées et choisis Oublier : la prochaine sync le cherche à nouveau.</string>
     <string name="help_results_title">Résultats de recherche</string>
     <string name="help_results_body">Les plus probables présente les correspondances les plus proches. En dessous, repliés : les titres de l\'album de la source sur la cible, les autres résultats et, sur YouTube Music, des vidéos du catalogue YouTube plus large.</string>
     <string name="help_ask_ai_body">Demande une meilleure recherche à l\'IA configurée dans Réglages › Avancé › Ton IA. Le titre et les résultats trouvés jusque-là sont envoyés à ton fournisseur d\'IA, et à personne d\'autre.</string>
@@ -5783,4 +5783,11 @@
     <string name="dest_copies_runs">Avant chaque synchro qui change une playlist, même petite, cette playlist est copiée aussi : les %1$d dernières copies de chacune. « La remettre comme avant cette synchro » dans le Journal s’en sert.</string>
     <string name="runs_csv">Exporter les passages en CSV</string>
     <string name="runs_csv_desc">Une ligne par passage : quand, combien de temps, titres ajoutés, retirés et introuvables, et l’erreur en cas d’échec.</string>
+    <string name="late_title">Android a lancé des synchros en retard</string>
+    <string name="late_started">« %1$s » était prévue %2$s et a démarré %3$s.</string>
+    <string name="late_waiting">« %1$s » était prévue %2$s et n’a pas encore démarré.</string>
+    <string name="late_why">Si le téléphone était allumé et connecté, Android l’a retenue pour économiser la batterie.</string>
+    <string name="late_exempt">Trackhop est déjà exclu de l’optimisation de la batterie. Certains téléphones (Xiaomi, Huawei, Oppo, Samsung) ont leur propre page de batterie : autorise-y Trackhop à fonctionner en arrière-plan.</string>
+    <string name="whats_new_26_more_undo">Chaque synchro garde une copie de la playlist qu’elle modifie : depuis son exécution, tu peux la remettre comme avant.</string>
+    <string name="whats_new_26_more_late">Si Android lance tes synchros très en retard, la page Syncs le dit et ouvre les réglages de batterie.</string>
 </resources>

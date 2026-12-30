@@ -1369,7 +1369,7 @@
     <string name="help_change_body">Replaces the track Trackhop chose with the one you pick: the wrong one is removed from the target where the service allows it, and your choice is remembered for later runs.</string>
     <string name="help_proposal_body">The closest track found, but not close enough to add by itself: tap Add if it is right. Tracks not found are searched again after a month; open one to search now.</string>
     <string name="help_proposal_example">“Song (Remastered 2011)” proposed for “Song”.</string>
-    <string name="help_ignore_body">Stops searching for this track and stops reporting it, for every sync to this service. There is no way to undo it yet, so keep it for tracks that don\'t exist there, such as a home recording.</string>
+    <string name="help_ignore_body">Stops searching for this track and stops reporting it, for every sync to this service. Use it for tracks that don\'t exist there, such as a home recording. To undo it, open Tools › Saved matches › Ignored and choose Forget: the next sync searches for it again.</string>
     <string name="help_results_title">Search results</string>
     <string name="help_results_body">Likeliest lists the closest matches. Folded below: the tracks of the source\'s album on the target, the other results and, on YouTube Music, videos from the wider YouTube catalogue.</string>
     <string name="help_ask_ai_body">Asks the AI you set up in Settings › Advanced › Your AI for a better search. The track and the results found so far are sent to your AI provider, and nowhere else.</string>
@@ -5791,4 +5791,11 @@
     <string name="dest_copies_runs">Before every sync that changes a playlist, small ones too, that playlist is copied as well: the last %1$d copies of each. “Put it back as it was before this sync” in the Log uses them.</string>
     <string name="runs_csv">Export the runs as CSV</string>
     <string name="runs_csv_desc">One line for each run: when, how long, songs added, removed and not found, and the error if it failed.</string>
+    <string name="late_title">Android started some syncs late</string>
+    <string name="late_started">“%1$s” was due %2$s and started %3$s.</string>
+    <string name="late_waiting">“%1$s” was due %2$s and has not started yet.</string>
+    <string name="late_why">If the phone was on and online, Android held it back to save battery.</string>
+    <string name="late_exempt">Trackhop is already excluded from battery optimisation. Some phones (Xiaomi, Huawei, Oppo, Samsung) have a battery page of their own: let Trackhop run in the background there.</string>
+    <string name="whats_new_26_more_undo">Each sync keeps a copy of the playlist it changes: from its run you can put it back as it was before.</string>
+    <string name="whats_new_26_more_late">If Android starts your syncs very late, the Syncs page says so and opens the battery settings.</string>
 </resources>

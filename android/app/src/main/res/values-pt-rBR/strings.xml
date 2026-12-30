@@ -1360,7 +1360,7 @@
     <string name="help_change_body">Troca a faixa que o Trackhop escolheu pela que você indicar: a errada é removida do destino quando o serviço permite, e sua escolha fica lembrada nas próximas execuções.</string>
     <string name="help_proposal_body">A faixa mais parecida encontrada, mas não o bastante para ser adicionada sozinha: toque em Adicionar se estiver certa. Faixas não encontradas são buscadas de novo depois de um mês; abra uma para buscar agora.</string>
     <string name="help_proposal_example">“Song (Remastered 2011)” proposta para “Song”.</string>
-    <string name="help_ignore_body">Para de buscar esta faixa e de avisar sobre ela, em todas as sincronizações para este serviço. Ainda não dá para desfazer, então use para faixas que não existem lá, como uma gravação caseira.</string>
+    <string name="help_ignore_body">Para de buscar esta faixa e de avisar sobre ela, em todas as sincronizações para este serviço. Use para faixas que não existem lá, como uma gravação caseira. Para desfazer, abra Ferramentas › Correspondências salvas › Ignoradas e escolha Esquecer: a próxima sincronização busca a faixa de novo.</string>
     <string name="help_results_title">Resultados da busca</string>
     <string name="help_results_body">Mais provável lista as correspondências mais próximas. Abaixo, recolhidos: as faixas do álbum da origem no destino, outros resultados e, no YouTube Music, vídeos do catálogo maior do YouTube.</string>
     <string name="help_ask_ai_body">Pede uma busca melhor à AI configurada em Configurações › Avançado › Sua AI. A faixa e os resultados encontrados até agora são enviados ao seu provedor de AI, e a mais ninguém.</string>
@@ -5783,4 +5783,11 @@
     <string name="dest_copies_runs">Antes de cada sincronização que muda uma playlist, mesmo pequena, essa playlist também é copiada: as últimas %1$d cópias de cada uma. “Voltar a como era antes desta sincronização”, no Registro, usa essas cópias.</string>
     <string name="runs_csv">Exportar as execuções em CSV</string>
     <string name="runs_csv_desc">Uma linha por execução: quando, quanto durou, músicas adicionadas, tiradas e não encontradas, e o erro se falhou.</string>
+    <string name="late_title">O Android iniciou algumas sincronizações com atraso</string>
+    <string name="late_started">“%1$s” estava prevista para %2$s e começou %3$s.</string>
+    <string name="late_waiting">“%1$s” estava prevista para %2$s e ainda não começou.</string>
+    <string name="late_why">Se o celular estava ligado e conectado, o Android a segurou para economizar bateria.</string>
+    <string name="late_exempt">O Trackhop já está fora da otimização de bateria. Alguns celulares (Xiaomi, Huawei, Oppo, Samsung) têm uma página de bateria própria: permita lá que o Trackhop rode em segundo plano.</string>
+    <string name="whats_new_26_more_undo">Cada sincronização guarda uma cópia da playlist que altera: na execução dela, você pode deixá-la como estava antes.</string>
+    <string name="whats_new_26_more_late">Se o Android iniciar suas sincronizações com muito atraso, a página Sincronizações avisa e abre as configurações de bateria.</string>
 </resources>

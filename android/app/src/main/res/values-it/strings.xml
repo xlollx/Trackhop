@@ -1353,7 +1353,7 @@
     <string name="help_change_body">Sostituisce il brano scelto da Trackhop con quello che indichi tu: quello sbagliato viene rimosso dalla destinazione dove il servizio lo consente, e la tua scelta viene ricordata per le esecuzioni successive.</string>
     <string name="help_proposal_body">Il brano più vicino trovato, ma non abbastanza da aggiungerlo da solo: tocca Aggiungi se è giusto. I brani non trovati vengono cercati di nuovo dopo un mese; aprine uno per cercarlo subito.</string>
     <string name="help_proposal_example">“Song (Remastered 2011)” proposto per “Song”.</string>
-    <string name="help_ignore_body">Smette di cercare questo brano e di segnalarlo, per tutte le sync verso questo servizio. Per ora non si può annullare, quindi usalo per brani che lì non esistono, come una registrazione fatta in casa.</string>
+    <string name="help_ignore_body">Smette di cercare questo brano e di segnalarlo, per tutte le sync verso questo servizio. Usalo per brani che lì non esistono, come una registrazione fatta in casa. Per annullare apri Strumenti › Abbinamenti salvati › Ignorati e scegli Dimentica: la prossima sync lo cerca di nuovo.</string>
     <string name="help_results_title">Risultati della ricerca</string>
     <string name="help_results_body">Più probabili elenca gli abbinamenti più vicini. Più sotto, chiusi: i brani dell\'album dell\'origine sulla destinazione, gli altri risultati e, su YouTube Music, i video del catalogo più ampio di YouTube.</string>
     <string name="help_ask_ai_body">Chiede una ricerca migliore all\'AI che hai impostato in Opzioni › Avanzate › La tua AI. Il brano e i risultati trovati finora vengono inviati al tuo fornitore di AI, e a nessun altro.</string>
@@ -5777,4 +5777,11 @@
     <string name="dest_copies_runs">Prima di ogni sync che cambia una playlist, anche piccola, viene copiata anche quella playlist: le ultime %1$d copie di ognuna. Le usa “Riportala com’era prima di questa sync” nel Log.</string>
     <string name="runs_csv">Esporta le esecuzioni in CSV</string>
     <string name="runs_csv_desc">Una riga per ogni esecuzione: quando, quanto è durata, brani aggiunti, tolti e non trovati, e l’errore se è fallita.</string>
+    <string name="late_title">Android ha avviato in ritardo alcune sync</string>
+    <string name="late_started">“%1$s” era prevista %2$s ed è partita %3$s.</string>
+    <string name="late_waiting">“%1$s” era prevista %2$s e non è ancora partita.</string>
+    <string name="late_why">Se il telefono era acceso e in rete, l’ha trattenuta Android per risparmiare batteria.</string>
+    <string name="late_exempt">Trackhop è già escluso dal risparmio energetico. Alcuni telefoni (Xiaomi, Huawei, Oppo, Samsung) hanno una loro pagina della batteria: lì permetti a Trackhop di lavorare in secondo piano.</string>
+    <string name="whats_new_26_more_undo">Ogni sync tiene una copia della playlist che cambia: dalla sua esecuzione puoi riportarla com’era prima.</string>
+    <string name="whats_new_26_more_late">Se Android avvia le sync molto in ritardo, la pagina Sync lo dice e apre le impostazioni della batteria.</string>
 </resources>

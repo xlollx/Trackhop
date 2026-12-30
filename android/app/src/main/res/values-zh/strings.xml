@@ -1320,7 +1320,7 @@
     <string name="help_change_body">用你选择的歌曲替换 Trackhop 选的歌曲：在服务允许时，错误的歌曲会从目标中移除，你的选择会在之后的运行中被记住。</string>
     <string name="help_proposal_body">找到的最接近的歌曲，但还不足以自动添加：如果没错，请点按“添加”。未找到的歌曲会在一个月后重新搜索；打开一首可以立即搜索。</string>
     <string name="help_proposal_example">为“Song”推荐了“Song (Remastered 2011)”。</string>
-    <string name="help_ignore_body">在所有同步到这个服务的同步中，不再搜索也不再报告这首歌。目前还无法撤销，所以请只用于那里确实没有的歌曲，比如自己在家录的歌。</string>
+    <string name="help_ignore_body">在所有同步到这个服务的同步中，不再搜索也不再报告这首歌。请用于那里没有的歌曲，比如自己在家录的歌。要撤销，请打开 工具 › 已保存的匹配 › 已忽略，选择“忘记”：下次同步会重新搜索它。</string>
     <string name="help_results_title">搜索结果</string>
     <string name="help_results_body">“最可能”列出最接近的匹配。下面折叠着：来源专辑在目标中的歌曲、其他结果，以及在 YouTube Music 上来自更大 YouTube 目录的视频。</string>
     <string name="help_ask_ai_body">请你在“设置 › 高级 › 你的 AI”中设置的 AI 帮忙更好地搜索。歌曲和目前找到的结果只会发送给你的 AI 提供商。</string>
@@ -5607,4 +5607,11 @@
     <string name="dest_copies_runs">每次同步改动歌单之前，即使改动很小，也会复制该歌单：每个歌单保留最近 %1$d 份。日志里的“恢复到这次同步之前的样子”会用到它们。</string>
     <string name="runs_csv">将运行记录导出为 CSV</string>
     <string name="runs_csv_desc">每次运行一行：时间、耗时、添加、移除和未找到的歌曲数，以及失败时的错误。</string>
+    <string name="late_title">Android 推迟了部分同步</string>
+    <string name="late_started">“%1$s”：计划 %2$s，实际开始 %3$s。</string>
+    <string name="late_waiting">“%1$s”：计划 %2$s，尚未开始。</string>
+    <string name="late_why">如果当时手机开着并且联网，就是 Android 为了省电把它推迟了。</string>
+    <string name="late_exempt">Trackhop 已排除在电池优化之外。部分手机（小米、华为、OPPO、三星）有自己的电池页面：请在那里允许 Trackhop 在后台运行。</string>
+    <string name="whats_new_26_more_undo">每次同步都会保留它所更改的歌单的副本：可以从那次运行把歌单恢复到之前的样子。</string>
+    <string name="whats_new_26_more_late">如果 Android 很晚才启动同步，同步页面会说明，并可打开电池设置。</string>
 </resources>
