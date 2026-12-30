@@ -127,4 +127,19 @@ class AppWindowTest {
         Auth.appRedirect = null
         assertTrue(redirect(auth.begin(com.xlollx.songport.providers.TidalProvider(), base)!!).startsWith("http"))
     }
+
+    /** What iOS stopped is a pause to go on from, on the phone's card as on a wide window's; on a computer the failed run it always was. */
+    @Test fun aSyncThatIOSStoppedIsPausedOnItsCard() {
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob(id = "j", name = "Mix", source = com.xlollx.songport.model.PlaylistRef("tidal", "P", "P"), target = com.xlollx.songport.model.PlaylistRef("deezer", "T", "T")))
+        env.marks.begin(RunMarks.SYNC, "j", "Mix")
+        env.marks.progress(RunMarks.SYNC, "j", 1240, 5000)
+        RunMarks.afterRestart(env)
+        val cookie = window()
+        val face = get("/", cookie).body().substringAfter("id=\"sync-j\"").substringAfter("class=\"cf\"").substringBefore("<details")
+        assertTrue(face, "Sync paused" in face && "1,240" in face && "Go on" in face && "Paused since" in face)
+        assertFalse(face, "class=\"err\"" in face)
+        Auth.appRedirect = null
+        val there = get("/", cookie).body().substringAfter("id=\"sync-j\"").substringAfter("class=\"cf\"").substringBefore("<details")
+        assertTrue(there, "class=\"err\"" in there && "Sync paused" !in there && "Go on" !in there)
+    }
 }
