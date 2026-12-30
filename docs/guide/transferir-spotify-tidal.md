@@ -49,17 +49,16 @@ interface oficial em todas as versões.
    sincronização com o TIDAL usa essa mesma, com as configurações e o destino dela: se as músicas curtidas já
    vão para uma playlist comum, continuam indo para lá.
 5. Abra a **revisão** (toque no status no cartão da sincronização, por exemplo *Não encontradas: 3*, ou no link
-   *Review* no Desktop e no Docker). Ali estão, com sugestões, as músicas que o TIDAL não tem e aquelas de que o
-   Trackhop não tinha certeza. Sua escolha fica guardada.
+   *Revisar* no Desktop e no Docker). Ali estão, com sugestões, as músicas que o TIDAL não tem e aquelas de que
+   o Trackhop não tinha certeza. Sua escolha fica guardada.
 
-*Transferir várias playlists* fica no app Android. No Desktop e no Docker, que são em inglês, abra o Spotify em
-*Playlists*, marque as playlists, escolha o TIDAL em *Copy the ticked playlists to*, marque *Keep them in sync
-(daily)* se quiser que continue e clique em *Copy*: a cópia começa na hora, sem prévia. Ali, músicas curtidas,
-álbuns e artistas precisam de uma sincronização cada: em *New sync*, escolha o mesmo item dos dois lados (*Liked
-songs*, *Saved albums* ou *Followed artists*), porque o formulário propõe uma playlist nova. Para uma playlist
-só, crie também uma sincronização: *Nova sincronização* (*New sync* no Desktop e no Docker), Spotify como
-origem, TIDAL como destino e uma playlist nova. A **prévia** mostra o que vai ser adicionado antes de qualquer
-coisa ser gravada.
+*Transferir várias playlists* fica no app Android. No Desktop e no Docker, abra o Spotify em *Playlists*, marque
+as playlists, escolha o TIDAL em *Copiar as playlists marcadas para*, marque *Manter sincronizadas (todo dia)*
+se quiser que continue e clique em *Copiar*: a cópia começa na hora, sem prévia. Ali, músicas curtidas, álbuns e
+artistas precisam de uma sincronização cada: em *Nova sincronização*, escolha o mesmo item dos dois lados
+(*Músicas curtidas*, *Álbuns salvos* ou *Artistas seguidos*), porque o formulário propõe uma playlist nova. Para
+uma playlist só, crie também uma sincronização: *Nova sincronização*, Spotify como origem, TIDAL como destino e
+uma playlist nova. A **prévia** mostra o que vai ser adicionado antes de qualquer coisa ser gravada.
 
 ## Manter o Spotify e o TIDAL sincronizados
 

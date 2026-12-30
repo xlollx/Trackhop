@@ -13,7 +13,7 @@ Beğenilen şarkılar çoğu zaman bir kişinin en uzun "çalma listesidir" ve a
 
 1. İki servisi de bağlayın (*Hesaplar → Bağlayıcı ekle*).
 2. *Senkronizasyonlar → Yeni senkronizasyon*: kaynak olarak **Beğenilen şarkılar**'ı (veya *Kaydedilen albümler*, *Takip edilen sanatçılar*) seçin; hedef olarak diğer servisin **Beğenilen şarkılar**'ını ya da isterseniz yeni bir listeyi seçin.
-3. **Önizlemeye** bakın, çalıştırın ve **gözden geçirme** ekranını açın (senkronizasyon kartındaki duruma dokunun, örneğin *Bulunamadı: 3*; Desktop ve Docker'da *Review* bağlantısına).
+3. **Önizlemeye** bakın, çalıştırın ve **gözden geçirme** ekranını açın (senkronizasyon kartındaki duruma dokunun, örneğin *Bulunamadı: 3*; Desktop ve Docker'da *İncele* bağlantısına).
 
 ## Bilmenizde fayda var
 

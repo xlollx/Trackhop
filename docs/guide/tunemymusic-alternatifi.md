@@ -47,9 +47,9 @@ kontrolünüzde kalır.
 2. İki servisi de **Hesaplar** bölümünden bağlayın.
 3. **Senkronizasyonlar → Yeni senkronizasyon**: kaynak çalma listesini ve hedefi seçin, ardından
    senkronizasyonun ne sıklıkta çalışacağını belirleyin. Aynı anda birden çok çalma listesi için:
-   **Araçlar → Birden çok çalma listesi aktar**.
-   Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi **Playlists** bölümünde açın,
-   listeleri işaretleyin, hedefi seçin ve **Copy** düğmesine basın.
+   **Araçlar → Birden çok çalma listesi aktar**. Bu seçenek Android uygulamasındadır; Desktop ve
+   Docker'da servisi **Çalma listeleri** bölümünde açın, listeleri işaretleyin, hedefi seçin ve
+   **Kopyala** düğmesine basın.
 4. Hedefde bulunamayan birkaç parça için **İncele** ekranını kontrol edin: Trackhop alternatifler önerir. Eklediği belirsiz eşleşmeler de orada görünür: onlara da göz atın.
 
 Adım adım rehberler: [Spotify'dan YouTube Music'e](spotify-to-youtube-music) ·

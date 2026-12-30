@@ -55,14 +55,15 @@ Para três músicas, isso basta. Numa biblioteca de anos, o demorado é encontr�
 4. Escolha uma das suas playlists ou **Todas as minhas playlists** e toque em **Verificar**.
 5. Para cada item em cinza, o Trackhop procura no mesmo serviço e propõe uma **Substituta** com uma porcentagem de correspondência. Se for certeira, já vem selecionada; se for duvidosa, espera por
    você.
-6. Decida item por item: aceite a proposta, abra-a para **procurar outra versão** ou colar um link, **Só remover**, ou **Pular**.
+6. Decida item por item: aceite a proposta, abra-a para **procurar outra versão** ou colar um link, ou escolha **Agora não** (o item fica, e a próxima verificação pergunta de novo), **Manter
+   e não perguntar mais** ou **Remover**.
 7. Toque em **Aplicar alterações** (o botão mostra quantas) e confirme. Primeiro as substitutas são adicionadas, depois os itens que não tocam são removidos.
 
 O Trackhop pergunta ao serviço quais itens não tocam mais: nada é adivinhado pelos títulos. A cópia que toca é procurada como numa sincronização: pelo código da gravação (ISRC) quando o serviço o
 fornece, depois por título, artistas e duração. Versões ao vivo, de karaokê e aceleradas vão para o fim da lista quando a original não é uma delas.
 
-No Desktop e no Docker, que são em inglês, a ferramenta se chama *Unplayable tracks* e o botão é *Scan*. As opções são *Replace with* (substituir), *Remove it* (tirar) e *Leave it* (deixar).
-Uma substituta certeira já vem marcada; sem ela, a marcada é *Leave it*. *Apply to* mostra primeiro quais músicas são trocadas e quais são removidas, e nada muda até você confirmar.
+No Desktop e no Docker, a ferramenta tem o mesmo nome, com *Varrer* no lugar de *Verificar*, e as opções são *Substituir por*, *Remover*, *Agora não* e *Manter e não perguntar mais*. Uma
+substituta certeira já vem marcada; sem ela, a marcada é *Agora não*. *Aplicar a* mostra primeiro quais músicas são trocadas e quais são removidas, e nada muda até você confirmar.
 
 ## O que ele consegue ver em cada serviço
 
@@ -87,13 +88,13 @@ substituta é simplesmente uma nova curtida.
 
 ## Ser avisado quando acontecer
 
-Em *Configurações*, ligue a **Verificação semanal de faixas que não tocam**. Uma vez por semana o Trackhop passa pelas suas playlists e manda uma notificação quando algo para de tocar. Ele não muda
-nada sozinho: você abre a ferramenta e decide. No Desktop e no Docker, o botão de ligar fica na página da própria ferramenta, e o aviso chega por um
-[canal de notificação](notification-channels) (em inglês) que receba *Tracks to review*: adicione um antes.
+Em *Configurações*, ligue **Avisar quando uma música sumir ou for trocada**. Uma vez por semana o Trackhop passa pelas suas playlists e avisa quando algo para de tocar, ou quando o serviço
+pôs outra versão no lugar. Ele não muda nada sozinho: quem decide é você. No Desktop e no Docker, o botão de ligar fica em *Ferramentas › Novidades das suas playlists*, e o aviso chega por
+um [canal de notificação](notification-channels) (em inglês) que receba *Novidades das suas playlists*: adicione um antes.
 
 ## Encontrar as músicas que sumiram
 
-A página **Músicas sumidas**, na aba **Descobrir** do app (*Vanished songs*, entre as ferramentas do Desktop e do Docker), lista as músicas que estavam num backup mais antigo de uma playlist e faltam
+A página **Músicas sumidas**, na aba **Descobrir** do app e entre as ferramentas do Desktop e do Docker, lista as músicas que estavam num backup mais antigo de uma playlist e faltam
 no mais recente, com a data em que foram vistas pela última vez. Ela também lista o que uma sincronização com *Espelhar remoções* tirou.
 
 - **Para as outras, é preciso ter cópias feitas antes da perda.** Ligue já o [backup automático](backup-spotify-playlists) (em inglês), para ter com o que comparar da próxima vez. As últimas cinco versões de cada

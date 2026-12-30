@@ -26,8 +26,8 @@ Microsoft Store 版本只包含官方接口，因此没有这项功能。
 2. 在 Trackhop 里新建一个同步，把链接粘贴为来源（或者直接从音乐 App 分享到 Trackhop：编辑器会带着链接打开）。像平常一样选择目标。
 3. 之后这个同步和其他同步一样运行，可以手动，也可以按计划：国内这边的歌单变长，另一边也跟着变长。
 
-在[服务器版](docker)和 Trackhop Desktop 里，新建同步时把来源选为 **NetEase Cloud Music (public links, unofficial)**
-或 **QQ Music (public links, unofficial)**，下一步粘贴链接即可。
+在[服务器版](docker)和 Trackhop Desktop 里，新建同步时把来源选为 **网易云音乐（公开链接，非官方）**
+或 **QQ音乐（公开链接，非官方）**，下一步粘贴链接即可。
 
 ## 会发生什么
 

@@ -47,8 +47,8 @@ ejecuta en tu propio teléfono u ordenador, por lo que tus cuentas de música nu
 2. Conecta los dos servicios en **Cuentas**.
 3. **Sincros → Nueva sincronización**: elige la lista de reproducción de origen y la de destino y, después, con qué
    frecuencia debe ejecutarse. Para transferir toda la biblioteca de una vez: **Herramientas → Transferir muchas playlists**.
-   Está en la app de Android; en Desktop y Docker, abre el servicio en **Playlists**, marca las playlists, elige el destino
-   y pulsa **Copy**.
+   Está en la app de Android; en Desktop y Docker, abre el servicio en **Playlists**, marca las playlists, elige el destino y
+   pulsa **Copiar**.
 4. Consulta en la **revisión** las pocas canciones que no están disponibles en el destino: Trackhop sugiere
    sustituciones. Ahí están también las coincidencias dudosas que ha añadido, para que las compruebes.
 

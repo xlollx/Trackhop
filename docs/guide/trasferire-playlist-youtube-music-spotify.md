@@ -52,17 +52,16 @@ salvati e gli artisti che segui**.
    verso Spotify riusa quella, con le sue impostazioni e la sua destinazione: se i preferiti vanno già in una
    normale playlist, continuano ad andare lì.
 5. Apri la **revisione** (tocca lo stato sulla scheda della sync, per esempio *Non trovati: 3*, o il link
-   *Review* su Desktop e Docker). Lì trovi, con dei suggerimenti, i brani che Spotify non ha e quelli su cui
+   *Rivedi* su Desktop e Docker). Lì trovi, con dei suggerimenti, i brani che Spotify non ha e quelli su cui
    Trackhop non era sicuro. La tua scelta viene ricordata.
 
-*Trasferisci molte playlist* è nell'app Android. Su Desktop e Docker, che sono in inglese, apri YouTube Music in
-*Playlists*, spunta le playlist, scegli Spotify in *Copy the ticked playlists to*, spunta *Keep them in sync
-(daily)* se vuoi che continui, e premi *Copy*: la copia parte subito, senza anteprima. Lì brani preferiti, album
-e artisti vogliono una sync ciascuno: in *New sync* scegli la stessa voce da tutte e due le parti (*Liked
-songs*, *Saved albums* o *Followed artists*), perché il modulo propone una playlist nuova. Anche per una sola
-playlist crea una sync: *Nuova sync* (*New sync* su Desktop e Docker), YouTube Music come origine, Spotify come
-destinazione e una nuova playlist. L'**anteprima** mostra che cosa verrà aggiunto prima di scrivere qualsiasi
-cosa.
+*Trasferisci molte playlist* è nell'app Android. Su Desktop e Docker apri YouTube Music in *Playlist*, spunta le
+playlist, scegli Spotify in *Copia le playlist spuntate su*, spunta *Tienile sincronizzate (ogni giorno)* se
+vuoi che continui, e premi *Copia*: la copia parte subito, senza anteprima. Lì brani preferiti, album e artisti
+vogliono una sync ciascuno: in *Nuova sync* scegli la stessa voce da tutte e due le parti (*Brani preferiti*,
+*Album salvati* o *Artisti seguiti*), perché il modulo propone una playlist nuova. Anche per una sola playlist
+crea una sync: *Nuova sync*, YouTube Music come origine, Spotify come destinazione e una nuova playlist.
+L'**anteprima** mostra che cosa verrà aggiunto prima di scrivere qualsiasi cosa.
 
 Se ti hanno mandato il link di una playlist di YouTube, non serve salvarla prima: vedi
 [YouTube to Spotify](youtube-to-spotify) (in inglese).
