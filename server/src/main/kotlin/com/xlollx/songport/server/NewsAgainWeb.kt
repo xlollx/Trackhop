@@ -12,7 +12,7 @@ internal fun Web.againRows(e: PlaylistNotices.Entry): String {
         fun button(action: String, label: String, style: String) = Html.postButton(PlaylistNews.PATH, env.text(label), style, mapOf("action" to action, "id" to e.id) + (song?.let { mapOf("song" to it) } ?: emptyMap()))
         return """<div class="actions">${button("yes", yes, "")} ${button("no", no, "secondary")}</div>"""
     }
-    return (if (asked.size > 1) buttons(null, "again_yes_all", "again_no_all") else "") +
+    return (if (asked.size > 1) """<div class="again">${buttons(null, "again_yes_all", "again_no_all")}</div>""" else "") +
         asked.joinToString("") { p ->
             """<div class="again"><p>${h(PlaysAgain.words(env, e, p))}</p>""" +
                 PlaysAgain.version(env, p).let { if (it.isEmpty()) "" else """<p class="muted">${h(it)}</p>""" } + buttons(p.was.id, "yes", "no") + "</div>"
