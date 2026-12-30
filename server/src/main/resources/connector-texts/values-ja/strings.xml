@@ -2180,4 +2180,17 @@
     <string name="web_iphone_alpha">iPhone をお使いですか？アルファ版をお試しください。無料で、パソコンからインストールします。%1$sガイド&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s 曲中 %1$s 曲目まで進んでいました。それまでに見つけた曲は残っており、もう一度検索しません。</string>
     <string name="web_welcome_bring">すでに別の場所でTrackhopをお使いですか？設定を持ち込めます</string>
+    <string name="web_howto_connect">「%1$s」で、音楽があるサービスを追加してログインします。必要なものはそれぞれの画面に書かれています。サービス自身のログインページがあれば、そこでログインします。</string>
+    <string name="web_howto_target">• 同期先：サービスと、そこにある新しいプレイリストまたは既存のプレイリスト。File はリストを Trackhop 内に保存します。</string>
+    <string name="web_howto_preview">同期のカードとページにある「%1$s」は、何も変更せずに、追加される曲、見つからなかった曲、確認が必要な一致を表示します。</string>
+    <string name="web_howto_run">「%1$s」を押してから同期を開くと、進み具合がわかります。ステップの区切りで停止できます。終わるとカードに数字が表示され、対応が必要なことがあればラベルが付きます。</string>
+    <string name="web_howto_held">1回の実行で10曲を超え、かつ同期先の4分の1を超える曲が削除される場合、まだ何も削除されません。同期に保留中の曲数が表示されます。そこでリストを開き、確認して承認してください。それまでは、スケジュール実行でも保留のままです。</string>
+    <string name="web_howto_search">• 曲名、または「アーティスト - 曲名」で検索するか、曲のリンクを貼り付けます。</string>
+    <string name="web_howto_order">カードの ⋮ メニュー：%1$s</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s：大・中・小のカード、またはグリッド状の小さなタイル。</string>
+    <string name="web_howto_restore">• プレイリスト：コピーは %1$s › %2$s にあります。その1つから、好きなサービスへの同期を作成します。</string>
+    <string name="web_howto_discover">ページの下にある「%1$s」でカードを移動できます。「%2$s」で元に戻ります。</string>
+    <string name="web_images_summary">リストと「発見」に表示されるプレイリストのカバー。オフにすると通信量を節約できます。</string>
+    <string name="web_server_locks_desc">このパソコンと Trackhop サーバー（Docker）が各プレイリストに交代で書き込むので、両方で実行される同期でも曲が二重に追加されることはありません。サーバーに接続できないときは、同期は通常どおり実行されます。</string>
+    <string name="web_server_locks_unreachable">サーバーから応答がありません。アドレスと、このパソコンから接続できることを確認してください。</string>
 </resources>

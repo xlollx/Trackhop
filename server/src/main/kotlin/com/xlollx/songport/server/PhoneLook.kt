@@ -212,13 +212,35 @@ internal object PhoneLook {
         val tiles = rest.withIndex().joinToString("", """<ul class="disc">""", "</ul>") { (i, t) ->
             val id = DISCOVER[t.href].orEmpty()
             val face = """<span class="di" style="--t:${TINTS[t.href] ?: "#6B4BD8"}">${ToolIcons.svg(t.icon)}</span><b>${h(t.name)}</b>"""
-            if (moving) """<li id="d-$id"><div class="card">$face<form method="post" action="/discover" class="actions"><input type="hidden" name="move" value="$id">${step(id, -1, i == 0)} ${step(id, 1, i == rest.size - 1)}</form></div></li>"""
-            else """<li><a class="card" href="${h(t.href)}">$face<small>${h(t.line)}</small></a></li>"""
+            if (moving) """<li id="d-$id"><div class="card" data-id="$id">$face<form method="post" action="/discover" class="actions"><input type="hidden" name="move" value="$id">${step(id, -1, i == 0)} ${step(id, 1, i == rest.size - 1)}</form></div></li>"""
+            else """<li><a class="card" href="${h(t.href)}" data-id="$id">$face<small>${h(t.line)}</small></a></li>"""
         }
         val reset = if (own) " " + Html.postButton("/discover", text("discover_order_reset"), "secondary", mapOf("reset" to "1")) else ""
         val end = """<div class="actions disc-o"><a class="button secondary" href="/discover${if (moving) "" else "?order=1"}">${h(text(if (moving) "tour_done" else "rules_order"))}</a>$reset</div>"""
-        return (if (hopback == null || moving) "" else """<div class="hop"><h2 class="t">${HopbackMark.svg()}</h2><p><b>${h(text("hopback_subtitle"))}</b></p><p>${h(text("discover_wrapped_desc"))}</p><a class="button" href="${hopback.href}">${h(text("discover_wrapped_button"))}</a></div>""") + tiles + end
+        return (if (hopback == null || moving) "" else """<div class="hop"><h2 class="t">${HopbackMark.svg()}</h2><p><b>${h(text("hopback_subtitle"))}</b></p><p>${h(text("discover_wrapped_desc"))}</p><a class="button" href="${hopback.href}">${h(text("discover_wrapped_button"))}</a></div>""") + tiles + end + DRAG
     }
+
+    /**
+     * A card of Discover held and dragged to another place, as in the app: a finger holds it for a moment first, so the page still
+     * scrolls; a mouse just drags. The cards move as it passes over them, and the order is saved when it is let go. The arrows do the same.
+     */
+    private const val DRAG = """<script>(function(){var L=document.querySelector('.disc');if(!L||!window.fetch)return;var it=null,on=false,t=0,x=0,y=0,py=0,mouse=false,done=0;
+function ids(){return [].map.call(L.querySelectorAll('[data-id]'),function(c){return c.getAttribute('data-id')}).join(',')}var was=ids();
+[].forEach.call(L.querySelectorAll('a'),function(a){a.draggable=false});
+function lift(){on=true;it.classList.add('held');edge()}
+function edge(){if(!on)return;var d=py<90?-9:py>innerHeight-130?9:0;if(d){scrollBy(0,d);over()}requestAnimationFrame(edge)}
+function over(){var e=document.elementFromPoint(x,py),li=e&&e.closest&&e.closest('.disc>li');if(!li||li===it)return;var a=[].slice.call(L.children);L.insertBefore(it,a.indexOf(li)>a.indexOf(it)?li.nextSibling:li)}
+function start(e,cx,cy,m){if(on||e.target.closest('button'))return;it=e.target.closest('.disc>li');if(!it)return;mouse=m;x=cx;y=py=cy;clearTimeout(t);if(!m)t=setTimeout(lift,350)}
+function move(e,cx,cy){if(!it)return;if(!on){if(Math.abs(cx-x)+Math.abs(cy-y)<8)return;if(!mouse){clearTimeout(t);it=null;return}lift()}if(e.cancelable)e.preventDefault();x=cx;py=cy;over()}
+function end(back){clearTimeout(t);var was_on=on,li=it;on=false;it=null;if(!was_on)return;done=Date.now();li.classList.remove('held');var now=ids();if(back){location.reload();return}if(now===was)return;
+fetch(location.pathname,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'order='+encodeURIComponent(now)}).then(function(){location.reload()},function(){location.reload()})}
+L.addEventListener('touchstart',function(e){if(e.touches.length===1)start(e,e.touches[0].clientX,e.touches[0].clientY,false);else end(true)},{passive:true});
+L.addEventListener('touchmove',function(e){move(e,e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+L.addEventListener('touchend',function(e){if(on)e.preventDefault();end()});L.addEventListener('touchcancel',function(){end(true)});
+L.addEventListener('mousedown',function(e){if(e.button===0)start(e,e.clientX,e.clientY,true)});
+document.addEventListener('mousemove',function(e){if(mouse)move(e,e.clientX,e.clientY)});document.addEventListener('mouseup',function(){if(mouse)end()});
+L.addEventListener('contextmenu',function(e){if(on||it&&!mouse)e.preventDefault()});
+L.addEventListener('click',function(e){if(Date.now()-done<400){e.preventDefault();e.stopPropagation()}},true)})()</script>"""
 
     /**
      * While someone types, the bar goes (it would sit on the keyboard, over the field); it comes back a moment after,
@@ -438,10 +460,11 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 .disc li{margin:0;display:flex;min-width:0}.disc .card{flex:1;margin:0;padding:14px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:4px}
 .disc .di{position:relative;width:40px;height:40px;margin-bottom:6px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}.disc .di::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:var(--t);opacity:.2}
 .disc .ti{position:relative;width:22px;height:22px;color:var(--ink-2)}.disc b{font-size:15px;line-height:1.3}.disc .card>form{margin-top:auto;padding-top:8px;flex-wrap:nowrap}.disc-o{justify-content:center;margin-top:16px}.disc small{font-size:13px;line-height:1.4;color:var(--ink-3)}
+.disc .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.disc .held{opacity:.75;transform:scale(1.04);cursor:grabbing}.disc .held .card{outline:3px solid var(--link)}
 """
 
     val CSS: String by lazy {
-        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS${EditorCss.EVERYWHERE}${Welcome.CSS}\n" + "@media $PHONE{" + tokens() + BOTH + SyncCardsCss.PHONE + EditorCss.PHONE + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE${SyncCardsCss.side}}\n"
+        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS${EditorCss.EVERYWHERE}${Welcome.CSS}${HowTo.CSS}${WhatsNew.CSS}\n" + "@media $PHONE{" + tokens() + BOTH + SyncCardsCss.PHONE + EditorCss.PHONE + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE${SyncCardsCss.side}}\n"
         LookCss.names(css).lines().filter { it.isNotBlank() }.joinToString("\n") + "\n"
     }
 }

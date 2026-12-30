@@ -2180,4 +2180,17 @@
     <string name="web_iphone_alpha">Você tem um iPhone? Teste a versão alfa: grátis, instalada a partir de um computador. %1$sGuia&lt;/a></string>
     <string name="web_it_had_got_to_song">Tinha chegado à música %1$s de %2$s: o que encontrou fica guardado e não é buscado de novo.</string>
     <string name="web_welcome_bring">Já usa o Trackhop em outro lugar? Traga sua configuração</string>
+    <string name="web_howto_connect">Em %1$s, adicione o serviço onde está a sua música e entre. Cada um diz ali do que precisa; se um serviço tem a própria página de login, você usa essa.</string>
+    <string name="web_howto_target">• Destino: um serviço e, nele, uma playlist nova ou existente. File guarda a lista dentro do Trackhop.</string>
+    <string name="web_howto_preview">%1$s, no cartão da sincronização e na página dela, mostra o que seria adicionado, o que não foi encontrado e as correspondências a conferir, sem mudar nada.</string>
+    <string name="web_howto_run">Toque em %1$s e abra a sincronização para ver em que ponto está. Você pode pará-la entre um passo e outro. No fim, o cartão mostra os números e uma etiqueta quando algo espera por você.</string>
+    <string name="web_howto_held">Se uma execução fosse remover mais de 10 faixas e mais de um quarto do destino, nada é removido por enquanto: a sincronização diz quantas esperam. Abra a lista ali, confira e confirme. As execuções agendadas continuam segurando essas faixas até lá.</string>
+    <string name="web_howto_search">• Busque por título, por “artista - título”, ou cole um link da faixa.</string>
+    <string name="web_howto_order">No menu ⋮ de um cartão: %1$s</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s: cartões grandes, médios ou pequenos, ou pequenos blocos em grade.</string>
+    <string name="web_howto_restore">• Uma playlist: as cópias dela estão em %1$s › %2$s. Crie uma sincronização de uma delas para qualquer serviço.</string>
+    <string name="web_howto_discover">“%1$s”, no fim da página, permite mover os cartões; “%2$s” os coloca de volta.</string>
+    <string name="web_images_summary">As capas das suas playlists, nas listas e em Descobrir. Desative para economizar dados.</string>
+    <string name="web_server_locks_desc">Este computador e o seu servidor Trackhop (Docker) se revezam em cada playlist, assim uma sincronização que roda nos dois nunca adiciona uma faixa duas vezes. Se o servidor não puder ser acessado, as sincronizações seguem normalmente.</string>
+    <string name="web_server_locks_unreachable">O servidor não respondeu. Confira o endereço e se este computador consegue acessá-lo.</string>
 </resources>

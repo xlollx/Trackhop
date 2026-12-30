@@ -2180,4 +2180,17 @@
     <string name="web_iphone_alpha">你用 iPhone 吗？来试试 alpha 版：免费，从电脑安装。%1$s指南&lt;/a></string>
     <string name="web_it_had_got_to_song">已进行到第 %1$s 首（共 %2$s 首）：已找到的结果会保留，不再重新搜索。</string>
     <string name="web_welcome_bring">已经在别处使用 Trackhop？把你的设置带过来</string>
+    <string name="web_howto_connect">在“%1$s”中添加你的音乐所在的服务并登录。每个服务都会在那里说明需要什么；如果服务有自己的登录页面，就用那个页面登录。</string>
+    <string name="web_howto_target">• 目标：一个服务，以及其中的新歌单或已有歌单。File 把列表保存在 Trackhop 内。</string>
+    <string name="web_howto_preview">同步的卡片和页面上的“%1$s”会显示将要添加的歌曲、未找到的歌曲和需要确认的匹配，不会更改任何内容。</string>
+    <string name="web_howto_run">点按“%1$s”，再打开这个同步查看进度。你可以在步骤之间停止它。完成后，卡片会显示数字；如果有需要你处理的事，还会显示标签。</string>
+    <string name="web_howto_held">如果一次运行会删除超过 10 首且超过目标四分之一的歌曲，暂时不会删除任何歌曲：同步会显示有多少首在等待。在那里打开列表，检查并确认。在你确认之前，定时运行会一直保留它们。</string>
+    <string name="web_howto_search">• 按歌名或“歌手 - 歌名”搜索，或粘贴歌曲链接。</string>
+    <string name="web_howto_order">在卡片的 ⋮ 菜单中：%1$s</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s：大、中、小卡片，或网格中的小方块。</string>
+    <string name="web_howto_restore">• 歌单：它的副本在 %1$s › %2$s。用其中一个副本创建到任意服务的同步。</string>
+    <string name="web_howto_discover">页面底部的“%1$s”可以移动卡片；“%2$s”会恢复原来的顺序。</string>
+    <string name="web_images_summary">歌单的封面，显示在列表和“发现”中。关闭可节省流量。</string>
+    <string name="web_server_locks_desc">这台电脑和你的 Trackhop 服务器（Docker）轮流写入每个歌单，因此在两边运行的同步绝不会重复添加歌曲。如果无法连接服务器，同步会照常运行。</string>
+    <string name="web_server_locks_unreachable">服务器没有响应。请检查地址，并确认这台电脑可以连接到它。</string>
 </resources>

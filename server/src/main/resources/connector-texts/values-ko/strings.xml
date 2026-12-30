@@ -2180,4 +2180,17 @@
     <string name="web_iphone_alpha">iPhone을 쓰시나요? 알파 버전을 써 보세요. 무료이며 컴퓨터에서 설치합니다. %1$s안내&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s곡 중 %1$s곡까지 진행했습니다. 그때까지 찾은 것은 남아 있어 다시 검색하지 않습니다.</string>
     <string name="web_welcome_bring">이미 다른 곳에서 Trackhop을 쓰고 있나요? 설정을 가져오세요</string>
+    <string name="web_howto_connect">%1$s에서 음악이 있는 서비스를 추가하고 로그인하세요. 필요한 것은 각 서비스에 안내되어 있어요. 서비스 자체 로그인 페이지가 있으면 그 페이지에서 로그인해요.</string>
+    <string name="web_howto_target">• 대상: 서비스와 그 안의 새 플레이리스트 또는 기존 플레이리스트. File은 목록을 Trackhop 안에 보관해요.</string>
+    <string name="web_howto_preview">동기화 카드와 페이지에 있는 %1$s는 아무것도 바꾸지 않고 추가될 곡, 찾지 못한 곡, 확인할 매칭을 보여 줘요.</string>
+    <string name="web_howto_run">%1$s을(를) 누른 뒤 동기화를 열면 진행 상황을 볼 수 있어요. 단계 사이에서 중지할 수 있어요. 끝나면 카드에 숫자가 나오고, 처리할 일이 있으면 라벨이 붙어요.</string>
+    <string name="web_howto_held">한 번의 실행으로 10곡이 넘고 대상의 4분의 1이 넘는 곡이 삭제될 상황이면 아직 아무것도 삭제하지 않아요. 동기화에 몇 곡이 기다리는지 나와요. 거기서 목록을 열어 확인하고 승인하세요. 그때까지 예약 실행은 계속 보류해요.</string>
+    <string name="web_howto_search">• 제목이나 “아티스트 - 제목”으로 검색하거나 곡 링크를 붙여 넣으세요.</string>
+    <string name="web_howto_order">카드의 ⋮ 메뉴: %1$s</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s: 큰 카드, 중간 카드, 작은 카드 또는 격자형 작은 타일.</string>
+    <string name="web_howto_restore">• 플레이리스트: 사본은 %1$s › %2$s에 있어요. 그중 하나에서 원하는 서비스로 동기화를 만드세요.</string>
+    <string name="web_howto_discover">페이지 끝에 있는 “%1$s”(으)로 카드를 옮길 수 있고, “%2$s”(으)로 되돌려요.</string>
+    <string name="web_images_summary">목록과 발견에 표시되는 플레이리스트 커버예요. 데이터를 아끼려면 끄세요.</string>
+    <string name="web_server_locks_desc">이 컴퓨터와 내 Trackhop 서버(Docker)가 각 플레이리스트에 번갈아 기록하므로, 양쪽에서 실행되는 동기화도 곡을 두 번 추가하지 않아요. 서버에 연결할 수 없으면 동기화는 평소처럼 실행돼요.</string>
+    <string name="web_server_locks_unreachable">서버가 응답하지 않아요. 주소와 이 컴퓨터에서 서버에 연결할 수 있는지 확인하세요.</string>
 </resources>

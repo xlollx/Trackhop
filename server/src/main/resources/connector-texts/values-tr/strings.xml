@@ -2180,4 +2180,17 @@
     <string name="web_iphone_alpha">iPhone\'un var mı? Alfa sürümünü dene: ücretsiz, bilgisayardan kurulur. %1$sKılavuz&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
     <string name="web_welcome_bring">Trackhop’u zaten başka yerde kullanıyor musun? Kurulumunu getir</string>
+    <string name="web_howto_connect">%1$s bölümünde müziğinizin bulunduğu servisi ekleyin ve giriş yapın. Her biri neye ihtiyacı olduğunu orada söyler; servisin kendi giriş sayfası varsa onu kullanırsınız.</string>
+    <string name="web_howto_target">• Hedef: bir servis ve orada yeni ya da mevcut bir çalma listesi. File, listeyi Trackhop içinde tutar.</string>
+    <string name="web_howto_preview">%1$s, senkronizasyonun kartında ve sayfasında, hiçbir şeyi değiştirmeden nelerin ekleneceğini, nelerin bulunamadığını ve kontrol edilecek eşleşmeleri gösterir.</string>
+    <string name="web_howto_run">%1$s düğmesine basın, sonra ne durumda olduğunu görmek için senkronizasyonu açın. Adımlar arasında durdurabilirsiniz. Sonunda kart sayıları ve sizi bekleyen bir şey varsa bir etiket gösterir.</string>
+    <string name="web_howto_held">Bir çalıştırma 10\'dan fazla parçayı ve hedefin dörtte birinden fazlasını kaldıracaksa şimdilik hiçbir şey kaldırılmaz: senkronizasyon kaç parçanın beklediğini söyler. Listeyi orada açın, kontrol edin ve onaylayın. Zamanlanmış çalıştırmalar siz onaylayana kadar onları bekletir.</string>
+    <string name="web_howto_search">• Ada göre, “sanatçı - ad” biçiminde arayın ya da parçanın bağlantısını yapıştırın.</string>
+    <string name="web_howto_order">Bir kartın ⋮ menüsünde: %1$s</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s: büyük, orta veya küçük kartlar ya da ızgarada küçük kutucuklar.</string>
+    <string name="web_howto_restore">• Bir çalma listesi: kopyaları %1$s › %2$s bölümündedir. Birinden istediğiniz servise bir senkronizasyon oluşturun.</string>
+    <string name="web_howto_discover">Sayfanın sonundaki “%1$s” kartları taşımanızı sağlar; “%2$s” onları eski yerlerine koyar.</string>
+    <string name="web_images_summary">Listelerde ve Keşfet\'te çalma listelerinizin kapakları. Veri tasarrufu için kapatın.</string>
+    <string name="web_server_locks_desc">Bu bilgisayar ve Trackhop sunucunuz (Docker) her çalma listesine sırayla yazar; böylece ikisinde de çalışan bir senkronizasyon bir parçayı asla iki kez eklemez. Sunucuya ulaşılamazsa senkronizasyonlar her zamanki gibi çalışır.</string>
+    <string name="web_server_locks_unreachable">Sunucudan yanıt yok. Adresi ve bu bilgisayarın sunucuya ulaşabildiğini kontrol edin.</string>
 </resources>

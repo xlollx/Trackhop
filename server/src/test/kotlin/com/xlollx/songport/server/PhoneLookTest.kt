@@ -117,6 +117,33 @@ class PhoneLookTest {
         assertEquals("releases", order().first())
         f.post("/discover", "reset=1")
         assertEquals(usual, order())
+        // Dragged: the whole order at once; one that misses a card shown, or names one twice, changes nothing.
+        val ids = Regex("data-id=\"([a-z]+)\"").findAll(f.get("/discover").body()).map { it.groupValues[1] }.toList()
+        f.post("/discover", "order=" + (listOf(ids.last()) + ids.dropLast(1)).joinToString("%2C"))
+        assertEquals(listOf("lifetime") + usual.dropLast(1), order())
+        f.post("/discover", "order=releases%2Creleases%2Cnonsense")
+        assertEquals("lifetime", order().first())
+        f.post("/discover", "reset=1")
+        assertEquals(usual, order())
+    }
+
+    /** A card dragged over the next one takes its place, with a mouse and with a finger that held it first; a tap still opens it. */
+    @Test fun aCardOfDiscoverIsDragged() {
+        assumeTrue("no TRACKHOP_BROWSER_TEST", chromium != null)
+        fun saved() = f.env.store.data.settings.discoverOrder
+        browser { open, js ->
+            val at = "const a=[...document.querySelectorAll('.disc>li')],p=n=>{const r=a[n].getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+20}},w=t=>new Promise(r=>setTimeout(r,t));"
+            open("/discover", 1000, 900, false)
+            js("(async()=>{${at}const m=(k,o)=>document.elementFromPoint(o.x,o.y).dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true,button:0,clientX:o.x,clientY:o.y}));m('mousedown',p(0));m('mousemove',p(1));m('mousemove',p(1));m('mouseup',p(1));await w(600);return []})()")
+            assertEquals(listOf("link", "releases"), saved().take(2))
+            open("/discover", 375, 667, true)
+            val touch = "const e=a[0].querySelector('b'),m=(k,o)=>e.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[new Touch({identifier:1,target:e,clientX:o.x,clientY:o.y})]}));"
+            // Moved at once: the page scrolls, no card moves.
+            js("(async()=>{$at${touch}m('touchstart',p(0));m('touchmove',p(1));m('touchend',p(1));await w(300);return []})()")
+            assertEquals(listOf("link", "releases"), saved().take(2))
+            js("(async()=>{$at${touch}m('touchstart',p(0));await w(500);const o=p(1);m('touchmove',o);m('touchend',o);await w(600);return []})()")
+            assertEquals("back as it was, so nothing is kept", emptyList<String>(), saved())
+        }
     }
 
     @Test fun onlyWhatIsOnOrOffIsASwitch() {
@@ -142,7 +169,11 @@ class PhoneLookTest {
         val welcome = LookCss.names(Welcome.CSS)
         assertTrue(welcome.trim() in css)
         for (rule in Regex("[^{}]+(?=[{])").findAll(Welcome.CSS).map { it.value.trim() }) if (!rule.startsWith("@media")) for (one in rule.split(',')) assertTrue(one, ".wlc" in one || ".welcome " in one)
-        var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").replace(welcome.trim(), "").trim()
+        // So are the guides and What's new.
+        val guides = LookCss.names(HowTo.CSS + WhatsNew.CSS)
+        assertTrue(guides.trim() in css)
+        for (rule in Regex("[^{}]+(?=[{])").findAll(HowTo.CSS + WhatsNew.CSS).map { it.value.trim() }) if (!rule.startsWith("@media")) for (one in rule.split(',')) assertTrue(one, ".wn-" in one || ".howto" in one)
+        var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").replace(welcome.trim(), "").replace(guides.trim(), "").trim()
         while (rest.isNotEmpty()) {
             val query = rest.substringBefore('{')
             assertTrue(query, query.startsWith("@media ") && query.removePrefix("@media ").split(',').all { "max-width:599px" in it || ("max-width:960px" in it && "max-height:480px" in it && "pointer:coarse" in it) })
