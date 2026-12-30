@@ -125,4 +125,36 @@ class KeptMergeTest {
     @Test fun theSentenceSaysWhatWasMadeAndWhereToChangeIt() {
         assertEquals("merge_keep_done(All in one,2,every day,rules_label)", KeptMerge.said(env, make(), "every day"))
     }
+
+    /** One step: the likes of every service in a new playlist, the latest on top, each new one in its place; one taken back leaves it. */
+    @Test fun allLikesInAPlaylistByDate() {
+        class Liker(id: String, override val canReorder: Boolean = true) : MemoryService(id) {
+            override val requiresAuth = true
+            override val supportsLikedSongs = true
+            override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = com.xlollx.songport.providers.MusicProvider.datesOf(playlistId, tracks)
+            override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) { lists[playlistId] = ordered.toMutableList() }
+        }
+        val liked = com.xlollx.songport.providers.MusicProvider.LIKED_ID
+        fun on(id: String, n: Int, day: Int) = t(n).copy(id = "$id$n", addedAt = 1_767_000_000_000 + day * 86_400_000L)
+        for (moves in listOf(true, false)) {
+            env.store.update { d -> d.copy(jobs = emptyList()) }
+            val a = Liker("lka", moves); val b = Liker("lkb")
+            Providers.testDoubles = listOf(a, b)
+            a.catalogue += (1..9).map { on("a", it, 0).copy(addedAt = 0) }
+            a.lists[liked] = mutableListOf(on("a", 3, 3), on("a", 1, 1))
+            b.lists[liked] = mutableListOf(on("b", 4, 4), on("b", 2, 2))
+            val job = KeptMerge.likesByDate(env, a, "") { Timing.apply(it, KeptMerge.EVERY, "07:30", emptyList()) }
+            assertEquals("recipe_all_likes_name", job.name)
+            fun now(): List<Int> {
+                assertNull(runBlocking { engine.run(env.store.job(job.id)!!, unattended = true) }.error)
+                return a.lists.getValue(env.store.job(job.id)!!.target.playlistId!!).map { it.id.drop(1).toInt() }.let { if (moves) it else it.reversed() }
+            }
+            assertEquals("moves=$moves", listOf(4, 3, 2, 1), now())
+            b.lists[liked]!!.add(0, on("b", 5, 5))
+            b.lists[liked]!!.removeAll { it.id == "b2" }
+            assertEquals("moves=$moves", listOf(5, 4, 3, 1), now())
+            // Its likes themselves are only read.
+            assertEquals(listOf("a3", "a1"), a.lists[liked]!!.map { it.id })
+        }
+    }
 }

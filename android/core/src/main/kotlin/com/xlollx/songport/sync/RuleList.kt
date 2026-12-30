@@ -59,6 +59,12 @@ data class RuleList(
 
     val lists: List<RuleInput> get() = from + minus
 
+    /**
+     * Only Liked songs, whole: here "added" is the day a song was liked, and one liked on several services has the
+     * first of its days (the later ones may be those of the copies a sync made).
+     */
+    val byLikes: Boolean get() = from.isNotEmpty() && from.all { it.playlistId == com.xlollx.songport.providers.MusicProvider.LIKED_ID } && addedDays == 0 && limit == 0
+
     /** As it is kept: names trimmed, nothing twice. */
     fun clean(): RuleList {
         fun List<String>.tidy() = map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
@@ -91,7 +97,7 @@ data class RuleList(
             listOf(added.first().filter { t -> others.all { t in it } })
         }
         val out = SongSet(taken.flatten())
-        val once = once(lists.flatten(), if (inAll) added.drop(1).flatten() else emptyList()).filter { it !in out }
+        val once = once(lists.flatten(), if (inAll) added.drop(1).flatten() else emptyList(), byLikes).filter { it !in out }
         val unjudged = ArrayList<Unjudged>()
         val passed = once.filter { t ->
             val missing = judge(t, now, byThen[t.id]) ?: return@filter false
@@ -149,7 +155,8 @@ data class RuleList(
     private fun sorted(tracks: List<Track>): List<Track> = when (order) {
         Order.LISTED -> tracks
         Order.ADDED_NEW -> tracks.sortedWith(compareBy<Track> { it.addedAt == 0L }.thenByDescending { it.addedAt })
-        Order.ADDED_OLD -> tracks.sortedWith(compareBy<Track> { it.addedAt == 0L }.thenBy { it.addedAt })
+        // The same list upside down, those of no known day before the others: what is added next goes last.
+        Order.ADDED_OLD -> if (byLikes) copy(order = Order.ADDED_NEW).sorted(tracks).asReversed() else tracks.sortedWith(compareBy<Track> { it.addedAt == 0L }.thenBy { it.addedAt })
         Order.YEAR_NEW -> tracks.sortedWith(compareBy<Track> { it.year == 0 }.thenByDescending { it.year })
         Order.YEAR_OLD -> tracks.sortedWith(compareBy<Track> { it.year == 0 }.thenBy { it.year })
         Order.ARTIST -> PlaylistOps.sort(tracks, PlaylistOps.SortKey.ARTIST)
@@ -164,7 +171,7 @@ data class RuleList(
         private fun words(s: String): String = s.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }.joinToString(" ")
 
         /** [tracks] with each song once, knowing what any copy of it (there, or in [others]) knows. */
-        private fun once(tracks: List<Track>, others: List<Track>): List<Track> {
+        private fun once(tracks: List<Track>, others: List<Track>, firstDay: Boolean): List<Track> {
             val extra = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Track, Boolean>())
             val better = java.util.IdentityHashMap<Track, Track>()
             val listed = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Track, Boolean>()).apply { addAll(tracks) }
@@ -174,8 +181,8 @@ data class RuleList(
                 better[first] = first.copy(
                     year = first.year.takeIf { it > 0 } ?: g.firstOrNull { it.year > 0 }?.year ?: 0,
                     genre = first.genre.ifBlank { g.firstOrNull { it.genre.isNotBlank() }?.genre.orEmpty() },
-                    // The last time any of the lists got it.
-                    addedAt = g.maxOf { it.addedAt },
+                    // The last time any of the lists got it; of likes, the first ([byLikes]).
+                    addedAt = if (firstDay) g.filter { it.addedAt > 0 }.minOfOrNull { it.addedAt } ?: 0 else g.maxOf { it.addedAt },
                     isrc = first.isrc ?: g.firstOrNull { it.isrc != null && !it.isrcDerived }?.isrc,
                 )
             }

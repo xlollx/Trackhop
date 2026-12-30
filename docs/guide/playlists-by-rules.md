@@ -9,7 +9,7 @@ A playlist by rules takes the songs of lists you already have, keeps the ones th
 a sync keeps the result up to date on any service. In **Tools › Playlists by rules**, on the phone and
 on [Desktop and Docker](docker), since version 2.6.
 
-In a hurry? Five come ready: [Playlists that make themselves](playlists-that-make-themselves).
+In a hurry? Six come ready: [Playlists that make themselves](playlists-that-make-themselves).
 
 ## Make one
 

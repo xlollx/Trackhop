@@ -4,6 +4,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.RulesProvider
 import com.xlollx.songport.shared.SharedProvider
 
 /**
@@ -30,10 +31,13 @@ internal object LikeOrder {
         val toLikes = targetId == MusicProvider.LIKED_ID
         val fromLikes = job.source.playlistId == MusicProvider.LIKED_ID
         val fromGroup = src.id == SharedProvider.ID
+        val byRules = src.id == RulesProvider.SERVICE
         // The list of a multi sync goes from the oldest to the newest: likes enter it so.
-        if (!toLikes && !(fromLikes && dst.id == SharedProvider.ID)) return if (MusicProvider.isLibrary(targetId)) toAdd.asReversed() else toAdd
+        if (!toLikes && !(fromLikes && dst.id == SharedProvider.ID) && !byRules) return if (MusicProvider.isLibrary(targetId)) toAdd.asReversed() else toAdd
         val place = HashMap<String, Int>().apply { sourceOrder.forEachIndexed { i, id -> putIfAbsent(id, i) } }
         val listed = toAdd.sortedBy { t -> sources[t.id]?.let { place[it.id] } ?: Int.MAX_VALUE }
+        // A playlist by rules has an order of its own, whichever songs were found first.
+        if (byRules && !MusicProvider.isLibrary(targetId)) return listed
         // Every other list has its newest, or what it shows first, on top.
         val oldestFirst = if (fromGroup) listed else listed.asReversed()
         val days = src.likeDates(env, job.source.playlistId.orEmpty(), sources.values.toList()).filterValues { it in FIRST..now + CLOCKS_APART_MS }

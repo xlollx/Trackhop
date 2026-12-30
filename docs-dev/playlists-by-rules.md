@@ -73,3 +73,28 @@ weekly playlist (Discover Weekly and the like) is offered first only where the c
 (`ChangingPlaylists.weekly`); Spotify's official connection cannot, by Spotify's rule: there the card is the last
 and says why, and opens nothing. A sync made from one with a weekly list has "The source renews itself" on
 (`RuleRecipes.renews`), as most of its songs go every week.
+
+## Likes by date
+
+Liked songs show the last one saved on top, and most services take no day for a like. Looked up in December 2026:
+
+| Service | The day of a like, read | Written |
+|---|---|---|
+| Spotify, official | `added_at` | `PUT /me/tracks` with `timestamped_ids`, ordered by the minute: in the Business reference, not in the Personal one, whose `PUT /me/library` takes no day |
+| Spotify and Deezer, web | yes | no |
+| TIDAL | `meta.addedAt` | `meta.addedAt` on `POST /userCollectionTracks/me/relationships/items` |
+| Subsonic, Navidrome | `starred` | no (`star` takes ids) |
+| Last.fm, Libre.fm, ListenBrainz | `date.uts`, `created` | no |
+| Audius, SoundCloud, Yandex Music | yes | no |
+| Jellyfin, iBroadcast | the file's day only: not used | no |
+
+- `MusicProvider.likeDates` says when songs were liked, `likeDateStep` whether the service takes the day (and how far apart two
+  likes must be). A service that refused it once is not asked again until the next sign-in (`providers/LikeDates.kt`).
+- `sync/LikeOrder.kt`, called from one line of `SyncEngine.apply`, puts the songs to add in order: from the oldest to the newest, a song
+  with no day beside its neighbour. It moves songs and never leaves one out, so a wrong day costs a place, not a song.
+- No day is given where another two-way sync reads the same Liked songs: it tells a song liked again from one unliked by its day.
+- A multi sync keeps the days of its songs on this device only (`GroupState.liked`), the earliest any member says. The signed
+  format is as it was. Its list goes from the oldest to the newest: the songs of one block have moments one after the other.
+- Never: a like taken off and saved again to move it.
+- `KeptMerge.likesByDate` is the way for every service: rules over all the Liked songs (`RuleList.byLikes`: the first day of a song liked
+  on two services counts) and a sync to a new playlist. Over 1,500 songs the order is not corrected later (`MAX_REORDER`).

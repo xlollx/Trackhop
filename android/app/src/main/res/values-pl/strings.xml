@@ -6118,4 +6118,12 @@
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
     <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
+    <string name="recipe_all_likes_title">Wszystkie moje polubione na playliście, według daty</string>
+    <string name="recipe_all_likes_desc">Polubione utwory ze wszystkich twoich serwisów na jednej playliście, najnowsze na górze, zawsze aktualne.</string>
+    <string name="recipe_all_likes_name">Moje polubione według daty</string>
+    <string name="likes_date_taken">%1$s przyjmuje dzień polubienia: utwory trafiają na swoje miejsce, według dnia, w którym je polubiono.</string>
+    <string name="likes_date_not_taken">%1$s nie pozwala aplikacjom podać, kiedy utwór polubiono: nowe polubienia trafiają nad te, które już tam są, w kolejności polubienia. Tego, co już tam lubisz, nic nie przesuwa.</string>
+    <string name="likes_date_make_desc">Aby mieć wszystkie według daty, Trackhop może utworzyć w %1$s playlistę z polubionymi ze wszystkich twoich serwisów i ją aktualizować. Twoje polubione utwory zostają bez zmian.</string>
+    <string name="likes_date_done">Trackhop tworzy „%1$s” z polubionych utworów twoich serwisów (%2$d) i będzie ją aktualizować (%3$s): częstotliwość zmienisz w jej synchronizacji, a serwisy w Narzędzia › %4$s.</string>
+    <string name="whats_new_26_more_likes">Polubienia trafiają od najstarszego do najnowszego, według dnia polubienia; „Wszystkie moje polubione na playliście, według daty” łączy te ze wszystkich twoich serwisów.</string>
 </resources>
