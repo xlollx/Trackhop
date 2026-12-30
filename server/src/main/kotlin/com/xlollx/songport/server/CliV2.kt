@@ -34,6 +34,9 @@ internal class CliV2(private val c: CliCommands) {
                     "hopback card <file.png> [<hopback>]",
                     "hopback songs [<hopback>]",
                     "hopback playlist [<hopback>] [--to <service>] [--name NAME]",
+                    "hopback left-out",
+                    "hopback leave-out <artist> [<song title>]",
+                    "hopback put-back <entry>",
                 ), "your Hopback from what you really played: top artists and songs, musical age, as a card",
                     "Made from a listening service connected here: Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server's\n" +
                         "play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music's recent plays; any other music service connected\n" +
@@ -192,7 +195,22 @@ internal class CliV2(private val c: CliCommands) {
             else out.println("Saved as the File playlist ${r.s("file")}." + if (r["transfer"] is JsonObject) " Sending it: trackhop transfers shows how it went." else "")
             0
         }
-        else -> throw Cli.Failure(2, "usage: trackhop hopback [new|list|show|card|songs|playlist]. See: trackhop help hopback")
+        "left-out" -> leftOut(api.get("hopback/left-out").jsonObject)
+        "leave-out" -> {
+            val artist = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop hopback leave-out <artist> [<song title>]")
+            leftOut(api.post("hopback/left-out", buildJsonObject { put("artist", artist); p.getOrNull(2)?.let { put("title", it) } }).jsonObject)
+        }
+        "put-back" -> leftOut(api.send("DELETE", "hopback/left-out/${enc(p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop hopback put-back <entry>"))}").jsonObject)
+        else -> throw Cli.Failure(2, "usage: trackhop hopback [new|list|show|card|songs|playlist|left-out|leave-out|put-back]. See: trackhop help hopback")
+    }
+
+    private fun leftOut(r: JsonObject): Int {
+        if (c.asJson) print(r) else {
+            val list = r.list("leftOut")
+            if (list.isEmpty()) out.println("Nothing is left out of your Hopback.")
+            list.forEach { e -> out.println("${e.s("id")}  ${e.s("artist")}${e["title"].str()?.let { " - $it" } ?: " (every song)"}") }
+        }
+        return 0
     }
 
     private fun plays(n: Int) = if (n == 1) "1 play" else "$n plays"
@@ -200,6 +218,7 @@ internal class CliV2(private val c: CliCommands) {
     private fun summary(w: JsonObject) {
         out.println("${w.s("eyebrow")}  (${w.s("from")}, id ${w.s("id")})")
         w["age"].str()?.let { age -> out.println("Musical age $age${w["bornIn"].str()?.let { ": you listen like someone born in $it" } ?: ""}") }
+        w["covered"].str()?.let { out.println(it) }
         val artists = w.list("topArtists")
         if (artists.isNotEmpty()) {
             out.println("Top artists:")

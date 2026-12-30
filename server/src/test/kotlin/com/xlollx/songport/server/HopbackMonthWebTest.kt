@@ -155,6 +155,33 @@ class HopbackMonthWebTest {
         assertTrue(HopbackMonth.songs(env, other).isEmpty())
     }
 
+    @Test fun aSongOrAnArtistIsLeftOutFromItsRowAndPutBack() {
+        val id = make()
+        assertTrue("These figures: Last.fm · " in page("/tools/hopback/$id") && " · plays counted" in cli("hopback", "show").second)
+        assertTrue(page("/tools/hopback/$id"), "Leave this song out of my Hopback" in page("/tools/hopback/$id"))
+        val out = post("/tools/hopback/left-out", "from" to id, "artist" to "Band 1", "title" to "Song <1>")
+        assertEquals(303, out.statusCode())
+        assertTrue(out.headers().firstValue("Location").get().startsWith("/tools/hopback/$id?ok="))
+        // The figures, the songs to save and the ones made later: without it.
+        assertEquals("Song <2>", api("GET", "hopback/$id").second["topTracks"]!!.jsonArray[0].jsonObject.s("title"))
+        assertEquals("1135", api("GET", "hopback/$id").second.s("plays"))
+        assertEquals(11, api("GET", "hopback/$id/songs").second["songs"]!!.jsonArray.size)
+        assertEquals("1135", api("GET", "hopback/${make()}").second.s("plays"))
+        assertTrue("id=\"hb-left\"" in page("/tools/hopback/$id"))
+        // The API, the command line and an assistant.
+        assertEquals(400, api("POST", "hopback/left-out", """{"title":"x"}""").first)
+        assertEquals(2, api("POST", "hopback/left-out", """{"artist":"Band 2"}""").second["leftOut"]!!.jsonArray.size)
+        val list = cli("hopback", "left-out").second
+        assertTrue(list, "Band 1 - Song <1>" in list && "Band 2 (every song)" in list)
+        val (ok, said) = Mcp.run(Cli.Client(base, token), Mcp.callFor("leave_out_of_hopback", buildJsonObject { put("artist", "Band 3") }))
+        assertTrue(said, ok && "Band 3" in said)
+        assertTrue(cli("hopback", "put-back", com.xlollx.songport.sync.HopbackLeftOut.Entry("Band 3").id).second.let { "Band 2" in it && "Band 3" !in it })
+        assertEquals(404, api("DELETE", "hopback/left-out/nothing").first)
+        com.xlollx.songport.sync.HopbackLeftOut.list(env).forEach { post("/tools/hopback/left-out", "from" to "lifetime", "back" to it.id) }
+        assertEquals("1234", api("GET", "hopback/$id").second.s("plays"))
+        assertFalse("id=\"hb-left\"" in page("/tools/hopback/$id"))
+    }
+
     @Test fun theTwoPagesPointAtEachOther() {
         assertTrue("""href="/tools/lifetime"""" in page("/tools/hopback/${make()}"))
         assertTrue("""href="/tools/hopback"""" in page("/tools/lifetime"))

@@ -121,6 +121,25 @@ calendar month that ended last, for Last.fm the last thirty days.
 **Lifetime stats**, linked from the same page, reads every listen since the beginning from the file your service
 sends you, and links back to Hopback.
 
+## One song, one row
+
+A service often lists the same song twice, once on its single and once on its album. Hopback and *Lifetime stats* show it
+once. Where the service counts plays, they are added up; where it only ranks your songs (Spotify, Deezer), the song keeps its
+best place and no number is made up. A live take, a remix or an acoustic version stays a song of its own.
+
+Under the story one line says what the figures cover: the service, from when to when, and whether plays were counted.
+
+## Leave songs or artists out
+
+Children's songs or sleep sounds at the top? Open the menu of the row, in a Hopback or in *Lifetime stats*, and choose *Leave
+this song out of my Hopback* or *Leave this artist out of my Hopback*. They go from the figures, the pictures and the playlists
+made from them, also in the Hopbacks you already have. Nothing changes on any service.
+
+- *Left out of my Hopback*, under the story, lists them, with *Put back* for each.
+- With something left out, a month is not compared with the one before: nobody says how many of those plays were theirs.
+- The list is part of the [backup](transfer-phone).
+- In *Lifetime stats* the lists change; the totals stay those of your file.
+
 ## Your server's counts, month by month
 
 Navidrome, Jellyfin, Emby, Plex and Lyrion know how often you played a song, not when. With **Keep my

@@ -9,6 +9,7 @@ import com.xlollx.songport.sync.CoverArt
 import com.xlollx.songport.sync.DeezerCatalog
 import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.HopbackLibrary
+import com.xlollx.songport.sync.HopbackLeftOut
 import com.xlollx.songport.sync.HopbackMonth
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.PlayHistory
@@ -126,13 +127,15 @@ internal object ServerWrapped {
         val kept = ArrayList<Wrapped.Library>()
         var unread = 0
         var refusal: Refused? = null
+        val leftOut = HopbackLeftOut.rule(env)
         fun refused(p: MusicProvider, e: Exception) = Refused("${p.label(env)}: ${e.message ?: e.javaClass.simpleName}", 502)
         for ((p, pick) in picks) {
             progress(tx("web_reading", ServerListening.brand(p)))
             val (read, library) = try { readLibrary(env, p, pick, progress) } catch (e: CancellationException) { throw e } catch (e: Exception) { throw refused(p, e) }
             unread += read.unread
             if (refusal == null) refusal = read.error?.let { refused(p, it) }
-            if (read.tracks.isNotEmpty()) { tracks += read.tracks; used += p; kept += library }
+            val songs = read.tracks.filterNot(leftOut::song)
+            if (songs.isNotEmpty()) { tracks += songs; used += p; kept += library }
         }
         val year = Calendar.getInstance().get(Calendar.YEAR)
         val s = Wrapped.compute(tracks, year)
@@ -217,7 +220,7 @@ internal object ServerWrapped {
         var report: Listening.Report? = null
         val saved = try {
             if (s.artistsOnly) fromArtists(env, s, p, per, progress)
-            else listened(env, s, p, per, read(env, s, p, per) { n -> progress(tx("web_reading_songs_played", ServerListening.brand(p), n)) }.also { report = it }, progress)
+            else listened(env, s, p, per, read(env, s, p, per) { n -> progress(tx("web_reading_songs_played", ServerListening.brand(p), n)) }, progress, filled = { report = it })
         } catch (e: CancellationException) { throw e } catch (e: Refused) { throw e } catch (_: Listening.MissingScope) {
             throw Refused(tx("web_the_sign_in_predates_reading_your_2", ServerListening.brand(p)), 409)
         } catch (e: Exception) {
@@ -246,12 +249,13 @@ internal object ServerWrapped {
 
     private suspend fun listened(
         env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, report: Listening.Report, progress: (String) -> Unit,
-        artists: List<Listening.ArtistPlays> = emptyList(), artistsFrom: MusicProvider? = null,
+        artists: List<Listening.ArtistPlays> = emptyList(), artistsFrom: MusicProvider? = null, filled: (Listening.Report) -> Unit = {},
     ): Wrapped.Saved {
         // An artists-only report (TIDAL with no other service to tell the songs) is a Hopback of its artists.
         if (report.tracks.isEmpty() && report.artists.isEmpty() && artists.isEmpty()) throw Refused(tx("web_has_no_plays_to_tell_for", ServerListening.brand(p)), 404)
-        val filled = Listening.fill(report, onProgress = { done, total -> if (total > 0) progress(tx("web_looking_up_years_and_covers_of", minOf(done + 1, total), total)) }) { details(it) }
-        val w = Wrapped.fromListening(filled, connector(p), period, Calendar.getInstance().get(Calendar.YEAR), System.currentTimeMillis())
+        val all = Listening.fill(report, onProgress = { done, total -> if (total > 0) progress(tx("web_looking_up_years_and_covers_of", minOf(done + 1, total), total)) }) { details(it) }
+        filled(all)
+        val w = Wrapped.fromListening(HopbackLeftOut.report(all, HopbackLeftOut.rule(env)), connector(p), period, Calendar.getInstance().get(Calendar.YEAR), System.currentTimeMillis())
         return if (artistsFrom != null && artists.isNotEmpty()) Wrapped.withArtists(w, artists, connector(artistsFrom)) else w
     }
 
@@ -322,6 +326,7 @@ internal object ServerWrapped {
         put("from", sourceLine(w))
         put("card", "/api/v1/hopback/${w.id}/card")
         put("change", ServerHopbackMonth.changeJson(w))
+        put("covered", ServerHopbackMonth.covers(w)?.let { JsonPrimitive(it) } ?: JsonNull)
     }
 
     /**
@@ -624,7 +629,7 @@ internal object ServerWrapped {
         return out.toByteArray()
     }
 
-    private fun plays(n: Int) = tp("web_n_plays", n, n)
+    internal fun plays(n: Int) = tp("web_n_plays", n, n)
 
     /**
      * The top artists' title, as the app's card says it: by plays ("Top artists"), or, where no plays
@@ -636,7 +641,7 @@ internal object ServerWrapped {
      * An artist's number, as the app's card says it: its plays where the service counted them; in a
      * Hopback of playlists, how many of its songs there are; none for a ranking without counts.
      */
-    private fun artistCount(w: Wrapped.Saved, a: Wrapped.Artist): String? = when {
+    internal fun artistCount(w: Wrapped.Saved, a: Wrapped.Artist): String? = when {
         a.plays > 0 -> plays(a.plays)
         !w.listening && a.tracks > 0 -> tp("diy_n_songs", a.tracks, a.tracks)
         else -> null
@@ -720,6 +725,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         val (code, body) = ServerWrapped.shelfJson(env, rest[1])
         return send(r.ex, code, body.toString(), "application/json; charset=utf-8")
     }
+    if (rest == listOf("left-out") && r.method == "POST") return leftOutAction(r)
     rest.firstOrNull()?.let { id ->
         val w = ServerWrapped.find(env, id) ?: return send(r.ex, 404, page(title, """<div class="card">${th("web_no_such_hopback_hopback", """<a href="/tools/hopback">""")}</div>"""))
         val at = "/tools/hopback/${q(w.id)}/"
@@ -821,6 +827,7 @@ internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> Json
             val (code, body) = ServerWrapped.shelfJson(env, rest[2])
             if (code != 200) error(code, body.text("error") ?: "Refused.") else json(200, body)
         }
+        rest.getOrNull(1) == "left-out" -> return apiLeftOut(method, rest.drop(2), body, json, error)
         rest.size == 2 && method == "DELETE" -> {
             val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
             env.store.update { d -> d.copy(wrapped = d.wrapped.filterNot { it.id == w.id }) }
