@@ -810,7 +810,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Плейлисты, отправленные один раз, и песни на проверку</string>
     <string name="web_the_playlists_sent_once_to_a">Плейлисты, отправленные в сервис один раз (сетлист, вставленный список): что сделал каждый и какие песни проверить.</string>
     <string name="web_join_a_playlist_shared_with_friends">Вступить в общий с друзьями плейлист</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Вступите в общий плейлист по ссылке-приглашению: добавленное одним приходит остальным.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">Один плейлист для вас и друзей, у каждого в своём сервисе: создайте его или присоединитесь по ссылке-приглашению. Добавленные одними треки доходят до остальных.</string>
     <string name="web_new_albums_and_singles_of_a">Новые альбомы и синглы исполнителей плейлиста</string>
     <string name="web_the_new_albums_eps_and_singles">Новые альбомы, EP и синглы исполнителей плейлиста (Deezer и MusicBrainz, без аккаунта): плейлистом в любом сервисе, сейчас или каждую неделю.</string>
     <string name="web_roast_my_playlist">Прожарка плейлиста</string>
@@ -1512,7 +1512,7 @@
     <string name="web_the_songs">Песни</string>
     <string name="web_not_an_invite_link_https_trackhop">Это не ссылка-приглашение (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">Это приглашение в коллекцию: пока вступайте в коллекции из приложения.</string>
-    <string name="web_that_group_meets_in_a_shared">Эта группа встречается в общей папке: вступите с телефона.</string>
+    <string name="web_that_group_meets_in_a_shared">Эта группа встречается в общей папке: укажите, какая это папка здесь.</string>
     <string name="web_pick_a_connected_service_to_keep">Выберите подключённый сервис, где его хранить.</string>
     <string name="web_not_in_that_group">Вас нет в этой группе.</string>
     <string name="web_left_your_playlist_stays_as_it">Вы вышли из «%1$s». Ваш плейлист остаётся как есть.</string>
@@ -2179,4 +2179,12 @@
     <string name="web_exact_copies_keep_only">Точные копии хранят только то, что есть в источнике: следующий запуск этих синхронизаций может убрать один из двух: %1$s.</string>
     <string name="web_iphone_alpha">У вас iPhone? Попробуйте альфа-версию: бесплатно, установка с компьютера. %1$sРуководство&lt;/a></string>
     <string name="web_it_had_got_to_song">Она дошла до песни %1$s из %2$s: найденное сохранено и не ищется заново.</string>
+    <string name="web_shared_signin_desc">Ваш собственный токен доступа (tk_…) или имя пользователя и пароль на этом сервере. Они остаются здесь: в приглашении сказано только, что сервер требует входа, и каждый участник вводит свои.</string>
+    <string name="web_shared_folder_path">Путь к папке</string>
+    <string name="web_shared_folder_desktop">Папка на этом компьютере, которую группа уже использует: у Google Drive, Dropbox, Nextcloud и Syncthing здесь есть своя. Кто может её открыть, может читать группу.</string>
+    <string name="web_shared_folder_server">Папка этого сервера, которую группа уже использует, например папка Nextcloud или Syncthing. В Docker она должна быть подключена к контейнеру. Кто может её открыть, может читать группу.</string>
+    <string name="web_shared_folder_iphone">Эта группа встречается в общей папке, которую приложение для iPhone открыть не может. Попросите группу, где ничего не нужно настраивать: она работает и здесь.</string>
+    <string name="web_shared_folder_missing">Здесь нет папки %1$s. Укажите путь к папке, которую использует группа.</string>
+    <string name="web_shared_no_server">Здесь не задан сервер Trackhop: сначала включите согласование со своим сервером.</string>
+    <string name="web_shared_not_yours">«%1$s» принадлежит другому человеку: группа начинается с вашего плейлиста.</string>
 </resources>

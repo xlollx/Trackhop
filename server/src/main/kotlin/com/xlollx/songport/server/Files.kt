@@ -324,7 +324,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "lifetime" -> lifetimePage(r)
         "myrecords" -> myRecordsPage(r)
         "venues" -> venuesPage(r)
-        "shared" -> sharedPage(r)
+        "shared" -> sharedPage(r, rest.drop(1))
         "diary" -> diaryPage(r)
         else -> if (!v2Tool(r, rest)) notFound(r)
     }

@@ -810,7 +810,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Playlists enviadas uma vez, e as músicas para revisar</string>
     <string name="web_the_playlists_sent_once_to_a">As playlists enviadas uma vez a um serviço (um setlist, uma lista colada): o que cada uma fez e as músicas para revisar.</string>
     <string name="web_join_a_playlist_shared_with_friends">Entre em uma playlist compartilhada com amigos</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Entre em uma playlist compartilhada pelo link de convite: o que um adiciona chega aos outros.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">Uma playlist para você e seus amigos, cada um no seu serviço: crie uma ou entre com um link de convite. As músicas adicionadas de um lado chegam aos outros.</string>
     <string name="web_new_albums_and_singles_of_a">Novos álbuns e singles dos artistas de uma playlist</string>
     <string name="web_the_new_albums_eps_and_singles">Os novos álbuns, EPs e singles dos artistas de uma playlist (Deezer e MusicBrainz, sem conta): como playlist em qualquer serviço, agora ou toda semana.</string>
     <string name="web_roast_my_playlist">Zoe minha playlist</string>
@@ -1512,7 +1512,7 @@
     <string name="web_the_songs">As músicas</string>
     <string name="web_not_an_invite_link_https_trackhop">Não é um link de convite (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">É o convite de uma coleção: por ora, entre em coleções pelo app.</string>
-    <string name="web_that_group_meets_in_a_shared">Esse grupo se encontra em uma pasta compartilhada: entre pelo celular.</string>
+    <string name="web_that_group_meets_in_a_shared">Esse grupo se encontra em uma pasta compartilhada: diga qual é a pasta aqui.</string>
     <string name="web_pick_a_connected_service_to_keep">Escolha um serviço conectado para guardá-la.</string>
     <string name="web_not_in_that_group">Você não está nesse grupo.</string>
     <string name="web_left_your_playlist_stays_as_it">Você saiu de %1$s. Sua playlist fica como está.</string>
@@ -2179,4 +2179,12 @@
     <string name="web_exact_copies_keep_only">Cópias exatas guardam só o que a origem tem: a próxima execução destas pode tirar uma das duas: %1$s.</string>
     <string name="web_iphone_alpha">Você tem um iPhone? Teste a versão alfa: grátis, instalada a partir de um computador. %1$sGuia&lt;/a></string>
     <string name="web_it_had_got_to_song">Tinha chegado à música %1$s de %2$s: o que encontrou fica guardado e não é buscado de novo.</string>
+    <string name="web_shared_signin_desc">Seu próprio token de acesso (tk_…), ou seu usuário e senha nesse servidor. Eles ficam aqui: o convite só diz que o servidor exige login, e cada membro informa os seus.</string>
+    <string name="web_shared_folder_path">Caminho da pasta</string>
+    <string name="web_shared_folder_desktop">Uma pasta deste computador que o grupo já compartilha: Google Drive, Dropbox, Nextcloud e Syncthing têm a sua aqui. Quem consegue abri-la consegue ler o grupo.</string>
+    <string name="web_shared_folder_server">Uma pasta deste servidor que o grupo já compartilha, por exemplo uma do Nextcloud ou do Syncthing. No Docker, ela precisa estar montada no contêiner. Quem consegue abri-la consegue ler o grupo.</string>
+    <string name="web_shared_folder_iphone">Esse grupo se encontra em uma pasta compartilhada, que o app do iPhone não consegue abrir. Peça um grupo sem nada para configurar: ele funciona aqui também.</string>
+    <string name="web_shared_folder_missing">Não há uma pasta %1$s aqui. Informe o caminho da pasta que o grupo compartilha.</string>
+    <string name="web_shared_no_server">Nenhum servidor Trackhop está configurado aqui: ative primeiro a coordenação com o seu servidor.</string>
+    <string name="web_shared_not_yours">“%1$s” é de outra pessoa: um grupo começa com uma playlist sua.</string>
 </resources>

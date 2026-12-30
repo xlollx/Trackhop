@@ -810,7 +810,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Les playlists envoyées une fois, et les titres à vérifier</string>
     <string name="web_the_playlists_sent_once_to_a">Les playlists envoyées une fois à un service (une setlist, une liste collée) : ce que chacune a fait, et les titres à vérifier.</string>
     <string name="web_join_a_playlist_shared_with_friends">Rejoindre une playlist partagée entre amis</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Rejoignez une playlist partagée depuis son lien d\'invitation : les titres ajoutés d\'un côté arrivent chez les autres.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">Une playlist pour toi et tes amis, chacun sur son service : lance-en une ou rejoins-la avec un lien d\'invitation. Les titres ajoutés d\'un côté arrivent chez les autres.</string>
     <string name="web_new_albums_and_singles_of_a">Nouveaux albums et singles des artistes d\'une playlist</string>
     <string name="web_the_new_albums_eps_and_singles">Les nouveaux albums, EP et singles des artistes d\'une playlist (Deezer et MusicBrainz, sans compte) : en playlist sur n\'importe quel service, maintenant ou chaque semaine.</string>
     <string name="web_roast_my_playlist">Charrie ma playlist</string>
@@ -1512,7 +1512,7 @@
     <string name="web_the_songs">Les titres</string>
     <string name="web_not_an_invite_link_https_trackhop">Ce n\'est pas un lien d\'invitation (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">C\'est l\'invitation d\'une collection : pour l\'instant, rejoignez les collections depuis l\'app.</string>
-    <string name="web_that_group_meets_in_a_shared">Ce groupe se retrouve dans un dossier partagé : rejoignez-le depuis le téléphone.</string>
+    <string name="web_that_group_meets_in_a_shared">Ce groupe se retrouve dans un dossier partagé : dis quel dossier c\'est ici.</string>
     <string name="web_pick_a_connected_service_to_keep">Choisissez un service connecté où la garder.</string>
     <string name="web_not_in_that_group">Vous n\'êtes pas dans ce groupe.</string>
     <string name="web_left_your_playlist_stays_as_it">Vous avez quitté %1$s. Votre playlist reste telle quelle.</string>
@@ -2179,4 +2179,12 @@
     <string name="web_exact_copies_keep_only">Les copies exactes ne gardent que ce que contient leur source : la prochaine synchro de celles-ci peut retirer l’un des deux : %1$s.</string>
     <string name="web_iphone_alpha">Tu as un iPhone ? Essaie l\'alpha : gratuite, elle s\'installe depuis un ordinateur. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">Elle en était au morceau %1$s sur %2$s : ce qu\'elle avait trouvé est gardé et ne sera pas recherché à nouveau.</string>
+    <string name="web_shared_signin_desc">Ton propre jeton d\'accès (tk_…), ou ton nom d\'utilisateur et ton mot de passe sur ce serveur. Ils restent ici : l\'invitation dit seulement que le serveur demande une connexion, et chaque membre saisit les siens.</string>
+    <string name="web_shared_folder_path">Chemin du dossier</string>
+    <string name="web_shared_folder_desktop">Un dossier de cet ordinateur que le groupe partage déjà : Google Drive, Dropbox, Nextcloud et Syncthing en ont chacun un ici. Qui peut l\'ouvrir peut lire le groupe.</string>
+    <string name="web_shared_folder_server">Un dossier de ce serveur que le groupe partage déjà, par exemple un dossier de Nextcloud ou de Syncthing. Sous Docker, il doit être monté dans le conteneur. Qui peut l\'ouvrir peut lire le groupe.</string>
+    <string name="web_shared_folder_iphone">Ce groupe se retrouve dans un dossier partagé, que l\'app iPhone ne peut pas ouvrir. Demande un groupe sans rien à configurer : il marche ici aussi.</string>
+    <string name="web_shared_folder_missing">Il n\'y a pas de dossier %1$s ici. Donne le chemin du dossier que le groupe partage.</string>
+    <string name="web_shared_no_server">Aucun serveur Trackhop n\'est réglé ici : active d\'abord la coordination avec ton serveur.</string>
+    <string name="web_shared_not_yours">« %1$s » appartient à quelqu\'un d\'autre : un groupe part d\'une playlist à toi.</string>
 </resources>

@@ -810,7 +810,7 @@
     <string name="web_playlists_sent_once_and_the_songs">一度だけ送ったプレイリストと要確認の曲</string>
     <string name="web_the_playlists_sent_once_to_a">サービスに一度だけ送ったプレイリスト（セットリスト、貼り付けたリスト）：それぞれの結果と要確認の曲。</string>
     <string name="web_join_a_playlist_shared_with_friends">友だちと共有しているプレイリストに参加</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">招待リンクから共有プレイリストに参加します。誰かが追加した曲はほかの人にも届きます。</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">自分と友だちのためのプレイリスト。それぞれが自分のサービスで聴けます。新しく作るか、招待リンクで参加します。だれかが追加した曲はほかの人にも届きます。</string>
     <string name="web_new_albums_and_singles_of_a">プレイリストのアーティストの新しいアルバムとシングル</string>
     <string name="web_the_new_albums_eps_and_singles">プレイリストのアーティストの新しいアルバム、EP、シングル（Deezer と MusicBrainz、アカウント不要）を、どのサービスのプレイリストにも。今すぐでも毎週でも。</string>
     <string name="web_roast_my_playlist">プレイリストをいじって</string>
@@ -1512,7 +1512,7 @@
     <string name="web_the_songs">曲</string>
     <string name="web_not_an_invite_link_https_trackhop">招待リンクではありません（https://trackhop.org/join#…）。</string>
     <string name="web_that_is_a_collections_invite_join">コレクションの招待です。今のところアプリから参加してください。</string>
-    <string name="web_that_group_meets_in_a_shared">そのグループは共有フォルダーを使います。スマホから参加してください。</string>
+    <string name="web_that_group_meets_in_a_shared">そのグループは共有フォルダーを使っています。ここでのフォルダーを指定してください。</string>
     <string name="web_pick_a_connected_service_to_keep">置いておく接続済みサービスを選んでください。</string>
     <string name="web_not_in_that_group">そのグループに入っていません。</string>
     <string name="web_left_your_playlist_stays_as_it">%1$s から抜けました。プレイリストはそのままです。</string>
@@ -2179,4 +2179,12 @@
     <string name="web_exact_copies_keep_only">完全コピーは元にある曲だけを残します。次の同期の実行で、どちらか一方が外れることがあります：%1$s。</string>
     <string name="web_iphone_alpha">iPhone をお使いですか？アルファ版をお試しください。無料で、パソコンからインストールします。%1$sガイド&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s 曲中 %1$s 曲目まで進んでいました。それまでに見つけた曲は残っており、もう一度検索しません。</string>
+    <string name="web_shared_signin_desc">そのサーバーの自分のアクセストークン（tk_…）、またはユーザー名とパスワード。ここにだけ保存されます。招待にはサインインが必要なことだけが書かれ、メンバーはそれぞれ自分のものを入力します。</string>
+    <string name="web_shared_folder_path">フォルダーのパス</string>
+    <string name="web_shared_folder_desktop">グループがすでに共有している、このコンピューター上のフォルダー。Google Drive、Dropbox、Nextcloud、Syncthing はそれぞれここにフォルダーを持ちます。開ける人はグループを読めます。</string>
+    <string name="web_shared_folder_server">グループがすでに共有している、このサーバー上のフォルダー（たとえば Nextcloud や Syncthing のもの）。Docker ではコンテナーにマウントされている必要があります。開ける人はグループを読めます。</string>
+    <string name="web_shared_folder_iphone">そのグループは共有フォルダーを使っていますが、iPhone アプリでは開けません。準備のいらないグループを頼んでください。ここでも使えます。</string>
+    <string name="web_shared_folder_missing">ここにフォルダー %1$s はありません。グループが共有しているフォルダーのパスを入力してください。</string>
+    <string name="web_shared_no_server">ここには Trackhop サーバーが設定されていません。先に自分のサーバーとの連携をオンにしてください。</string>
+    <string name="web_shared_not_yours">「%1$s」はほかの人のものです。グループは自分のプレイリストから始めます。</string>
 </resources>

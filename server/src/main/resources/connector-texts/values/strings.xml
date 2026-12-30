@@ -741,7 +741,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Playlists sent once, and the songs to review</string>
     <string name="web_the_playlists_sent_once_to_a">The playlists sent once to a service (a setlist, a pasted list): what each did, and the songs to review.</string>
     <string name="web_join_a_playlist_shared_with_friends">Join a playlist shared with friends</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Join a playlist shared with friends from its invite link: songs added on either side reach the others.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">One playlist for you and your friends, each on their own service: start one, or join with an invite link. Songs added on either side reach the others.</string>
     <string name="web_new_albums_and_singles_of_a">New albums and singles of a playlist\'s artists</string>
     <string name="web_the_new_albums_eps_and_singles">The new albums, EPs and singles of a playlist\'s artists (Deezer and MusicBrainz, no account): as a playlist on any service, now or every week.</string>
     <string name="web_roast_my_playlist">Roast my playlist</string>
@@ -1485,7 +1485,7 @@
     <string name="web_the_songs">The songs</string>
     <string name="web_not_an_invite_link_https_trackhop">Not an invite link (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">That is a collection\'s invite: join collections from the app for now.</string>
-    <string name="web_that_group_meets_in_a_shared">That group meets in a shared folder: join it from the phone.</string>
+    <string name="web_that_group_meets_in_a_shared">That group meets in a shared folder: say which folder it is here.</string>
     <string name="web_pick_a_connected_service_to_keep">Pick a connected service to keep it on.</string>
     <string name="web_not_in_that_group">Not in that group.</string>
     <string name="web_left_your_playlist_stays_as_it">Left %1$s. Your playlist stays as it is.</string>
@@ -2179,4 +2179,12 @@
     <string name="web_exact_copies_keep_only">Exact copies keep only what their source has: the next run of these may take one of the two off: %1$s.</string>
     <string name="web_iphone_alpha">Do you have an iPhone? Try the alpha: free, installed from a computer. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">It had got to song %1$s of %2$s: what it found until then is kept, not searched again.</string>
+    <string name="web_shared_signin_desc">Your own access token (tk_…), or your user name and password on that server. They stay here: the invite only says the server needs sign-in, and each member enters their own.</string>
+    <string name="web_shared_folder_path">Path of the folder</string>
+    <string name="web_shared_folder_desktop">A folder on this computer that the group already shares: Google Drive, Dropbox, Nextcloud and Syncthing each keep one here. Whoever can open it can read the group.</string>
+    <string name="web_shared_folder_server">A folder of this server that the group already shares, for example one kept by Nextcloud or Syncthing. In Docker it must be mounted into the container. Whoever can open it can read the group.</string>
+    <string name="web_shared_folder_iphone">That group meets in a shared folder, which the iPhone app cannot open. Ask for a group with nothing to set up: it works here too.</string>
+    <string name="web_shared_folder_missing">There is no folder %1$s here. Give the path of the folder the group shares.</string>
+    <string name="web_shared_no_server">No Trackhop server is set here: turn on “Coordinate with my server” first.</string>
+    <string name="web_shared_not_yours">“%1$s” belongs to someone else: a group starts from a playlist of yours.</string>
 </resources>
