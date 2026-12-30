@@ -14,7 +14,7 @@ Las canciones que te gustan suelen ser la «playlist» más larga que uno tiene,
 1. Conecta los dos servicios (*Cuentas → Añadir conector*).
 2. *Sincros → Nueva sincronización*: como origen elige **Canciones que te gustan** (o *Álbumes guardados*, *Artistas seguidos*); como destino, las **Canciones que te gustan** del otro servicio, o una playlist nueva si lo prefieres.
 3. Mira la **vista previa**, ejecuta la sincronización y abre la **revisión** (toca el estado en la tarjeta de
-   la sincronización, por ejemplo *No encontradas: 3*, o el enlace *Review* en Desktop y Docker).
+   la sincronización, por ejemplo *No encontradas: 3*, o el enlace *Revisar* en Desktop y Docker).
 
 ## Conviene saber
 

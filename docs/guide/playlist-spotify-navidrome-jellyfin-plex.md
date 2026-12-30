@@ -46,24 +46,22 @@ funzionare quando Spotify cambia il player.
 
 ## Passo per passo
 
-1. **Collega Spotify**: *Account → Aggiungi connettore → Spotify* (*Services* su Desktop e Docker, che sono in
-   inglese).
+1. **Collega Spotify**: *Account → Aggiungi connettore → Spotify* (*Servizi* su Desktop e Docker).
 2. **Collega il server**:
    - *Navidrome e altri server Subsonic*: indirizzo, utente e password. Su Ampache usa la password
      Subsonic delle tue preferenze, non quella dell'account.
    - *Jellyfin*: indirizzo, utente e password, oppure **Quick Connect**, un codice che approvi da un
      dispositivo dove hai già fatto l'accesso.
    - *Plex*: **Accedi con Plex** e scegli il server, oppure scrivi indirizzo e token.
-3. *Sync → Nuova sync*: Spotify e la playlist come origine, il tuo server come destinazione e *Crea una nuova
-   playlist*. Una sync aggiunge soltanto; accendi *Rispecchia le rimozioni* (*Copy the latest version* su
-   Desktop e Docker) se i brani tolti su Spotify devono sparire anche dalla playlist del server. Se sono molti in una volta, la sync aspetta la tua
-   conferma nell'anteprima. Non così con le playlist che Spotify fa per te, come Discover Weekly: lì si accende anche *La
-   sorgente si rinnova da sola*, e i brani vecchi se ne vanno senza chiedere.
+3. *Sync → Nuova sync*: Spotify e la playlist come origine, il tuo server come destinazione e *Crea una nuova playlist*. Una sync aggiunge
+   soltanto; accendi *Rispecchia le rimozioni* (*Copia l'ultima versione* su Desktop e Docker) se i brani tolti su Spotify devono sparire anche
+   dalla playlist del server. Se sono molti in una volta, la sync aspetta la tua conferma nell'anteprima. Non così con le playlist che Spotify fa
+   per te, come Discover Weekly: lì si accende anche *La sorgente si rinnova da sola*, e i brani vecchi se ne vanno senza chiedere.
 4. Guarda l'**anteprima** e avvia. I brani vengono aggiunti nell'ordine della playlist.
 5. Se vuoi che la segua, dai alla sync una frequenza: ogni ora, ogni 6 ore, ogni giorno o ogni settimana.
 
 Nell'app Android, *Strumenti → Trasferisci molte playlist* fa lo stesso con tante playlist insieme. Su Desktop e
-Docker apri Spotify in *Playlists*, spuntale, scegli dove copiarle e premi *Copy*.
+Docker apri Spotify in *Playlist*, spuntale, scegli dove copiarle e premi *Copia*.
 
 ## I brani che non hai
 

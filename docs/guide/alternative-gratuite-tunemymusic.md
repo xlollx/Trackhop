@@ -45,10 +45,10 @@ contrôle de vos comptes musicaux.
 
 1. Installez [Trackhop](premiers-pas) sur Android, ou [Trackhop Desktop](desktop) sur un ordinateur.
 2. Connectez les deux services dans **Comptes**.
-3. **Syncs → Nouvelle sync** : choisissez la playlist source et la cible, puis la fréquence
-   d’exécution. Pour plusieurs playlists à la fois : **Outils → Transférer plusieurs playlists**.
-   C’est dans l’application Android ; sur Desktop et Docker, ouvrez le service dans **Playlists**, cochez
-   les playlists, choisissez la cible et cliquez sur **Copy**.
+3. **Syncs → Nouvelle sync** : choisissez la playlist source et la cible, puis la fréquence d’exécution.
+   Pour plusieurs playlists à la fois : **Outils → Transférer plusieurs playlists**. C’est dans
+   l’application Android ; sur Desktop et Docker, ouvrez le service dans **Playlists**, cochez les
+   playlists, choisissez la cible et cliquez sur **Copier**.
 4. Consultez l’écran de **vérification** pour les quelques titres que le service cible ne propose
    pas : Trackhop suggère des remplacements. Les correspondances incertaines qu’il a ajoutées y figurent aussi, à vérifier.
 

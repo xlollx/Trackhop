@@ -50,17 +50,17 @@ Spotify change ce lecteur. TIDAL passe par son interface officielle dans toutes 
    a déjà une sync vers TIDAL se sert de celle-là, avec ses réglages et sa cible : si tes titres likés vont déjà
    dans une playlist ordinaire, ils continuent d’y aller.
 5. Ouvre la **vérification** (touche l’état sur la carte de la sync, par exemple *Introuvables : 3*, ou le lien
-   *Review* sur Desktop et Docker). Tu y trouves, avec des suggestions, les titres que TIDAL n’a pas et ceux
+   *Vérifier* sur Desktop et Docker). Tu y trouves, avec des suggestions, les titres que TIDAL n’a pas et ceux
    dont Trackhop n’était pas sûr. Ton choix est retenu.
 
-*Transférer plusieurs playlists* se trouve dans l’application Android. Sur Desktop et Docker, qui sont en
-anglais, ouvre Spotify dans *Playlists*, coche les playlists, choisis TIDAL dans *Copy the ticked playlists to*,
-coche *Keep them in sync (daily)* si tu veux qu’elle continue, puis clique sur *Copy* : la copie démarre tout de
-suite, sans aperçu. Là, les titres likés, les albums et les artistes demandent une sync chacun : dans *New
-sync*, choisis la même entrée des deux côtés (*Liked songs*, *Saved albums* ou *Followed artists*), car le
-formulaire propose une nouvelle playlist. Pour une seule playlist aussi, crée une sync : *Nouvelle sync* (*New
-sync* sur Desktop et Docker), Spotify comme source, TIDAL comme cible, et une nouvelle playlist. L’**aperçu**
-montre ce qui sera ajouté avant que quoi que ce soit ne soit écrit.
+*Transférer plusieurs playlists* se trouve dans l’application Android. Sur Desktop et Docker, ouvre Spotify dans
+*Playlists*, coche les playlists, choisis TIDAL dans *Copier les playlists cochées vers*, coche *Les garder
+synchronisées (chaque jour)* si tu veux qu’elle continue, puis clique sur *Copier* : la copie démarre tout de
+suite, sans aperçu. Là, les titres likés, les albums et les artistes demandent une sync chacun : dans *Nouvelle
+sync*, choisis la même entrée des deux côtés (*Titres likés*, *Albums enregistrés* ou *Artistes suivis*), car le
+formulaire propose une nouvelle playlist. Pour une seule playlist aussi, crée une sync : *Nouvelle sync*,
+Spotify comme source, TIDAL comme cible, et une nouvelle playlist. L’**aperçu** montre ce qui sera ajouté avant
+que quoi que ce soit ne soit écrit.
 
 ## Garder Spotify et TIDAL synchronisés
 

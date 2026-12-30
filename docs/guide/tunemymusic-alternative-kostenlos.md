@@ -45,9 +45,9 @@ eigenen Smartphone oder Computer, sodass deine Musik-Konten bei dir bleiben.
 1. Installiere [Trackhop](erste-schritte) auf Android oder [Trackhop Desktop](desktop) auf einem Computer.
 2. Verbinde die beiden Dienste unter **Konten**.
 3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel aus und lege dann fest, wie oft der Sync
-   laufen soll. Für viele Playlists auf einmal: **Werkzeuge → Viele Playlists übertragen**.
-   Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
-   die Playlists an, wählst das Ziel und klickst auf **Copy**.
+   laufen soll. Für viele Playlists auf einmal: **Werkzeuge → Viele Playlists übertragen**. Das gibt es
+   in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst die
+   Playlists an, wählst das Ziel und klickst auf **Kopieren**.
 4. In der **Überprüfung** siehst du die wenigen Titel, die es im Zieldienst nicht gibt: Trackhop schlägt
    Alternativen vor. Dort stehen auch die unsicheren Treffer, die Trackhop hinzugefügt hat: Sieh sie dir an.
 

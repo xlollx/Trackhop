@@ -46,11 +46,10 @@ udostępniane stronom trzecim.
 
 1. Zainstaluj aplikację [Trackhop](getting-started) na Androidzie lub [Trackhop Desktop](desktop) na komputerze.
 2. Połącz oba serwisy w sekcji **Konta**.
-3. **Synchronizacje → Nowa synchronizacja**: wybierz playlistę źródłową i docelową, a następnie określ,
-   jak często ma działać synchronizacja. Jeśli chcesz przenieść całą bibliotekę naraz: **Narzędzia → Przenieś wiele playlist**.
-   Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w **Playlists**, zaznacz
-   playlisty, wybierz serwis docelowy i kliknij **Copy**.
-   Dla polubionych utworów, albumów i wykonawców utwórz osobne synchronizacje, jeśli oba serwisy na to pozwalają (Apple Music nie przyjmuje wykonawców).
+3. **Synchronizacje → Nowa synchronizacja**: wybierz playlistę źródłową i docelową, a następnie określ, jak często ma działać synchronizacja. Jeśli
+   chcesz przenieść całą bibliotekę naraz: **Narzędzia → Przenieś wiele playlist**. Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz
+   serwis w **Playlisty**, zaznacz playlisty, wybierz serwis docelowy i kliknij **Kopiuj**. Dla polubionych utworów, albumów i wykonawców utwórz osobne
+   synchronizacje, jeśli oba serwisy na to pozwalają (Apple Music nie przyjmuje wykonawców).
 4. Sprawdź **listę do weryfikacji** z kilkoma utworami, których nie ma w serwisie docelowym: Trackhop
    zaproponuje zamienniki. Są tam też niepewne dopasowania, które dodał: sprawdź je.
 

@@ -58,16 +58,17 @@ Pour trois titres, cela suffit. Pour une bibliothèque de plusieurs années, le 
 4. Choisis une de tes playlists ou **Toutes mes playlists** et touche **Vérifier**.
 5. Pour chaque entrée grisée, Trackhop cherche dans le même service et propose un **Remplaçant** avec un pourcentage de correspondance. S’il est sûr, il est déjà
    sélectionné ; s’il est douteux, il t’attend.
-6. Décide entrée par entrée : accepte la proposition, ouvre-la pour **chercher une autre version** ou coller un lien, **Retirer seulement**, ou **Passer**.
+6. Décide entrée par entrée : accepte la proposition, ouvre-la pour **chercher une autre version** ou coller un lien, ou choisis **Pas maintenant** (l’entrée
+   reste, et la prochaine vérification te la redemande), **Le garder, ne plus demander** ou **Le retirer**.
 7. Touche **Appliquer les modifications** (le bouton en donne le nombre) et confirme. Les remplaçants sont ajoutés d’abord, puis les entrées mortes sont retirées.
 
 Trackhop demande au service quelles entrées ne se lisent plus : rien n’est deviné d’après les titres. La copie qui se lit est cherchée comme dans une sync : par le
 code de l’enregistrement (ISRC) quand le service le donne, puis par titre, artistes et durée. Les versions live, karaoké et accélérées passent en bas quand
 l’original n’en est pas une.
 
-Sur Desktop et Docker, qui sont en anglais, l’outil s’appelle *Unplayable tracks* et le bouton *Scan*. Les choix sont *Replace with* (remplacer), *Remove it* (enlever) et
-*Leave it* (laisser). Un remplaçant sûr est déjà coché ; sans lui, c’est *Leave it* qui l’est. *Apply to* montre d’abord quels titres sont remplacés et lesquels sont
-enlevés, et rien ne change tant que tu n’as pas confirmé.
+Sur Desktop et Docker, l’outil a le même nom, avec *Analyser* à la place de *Vérifier*, et les choix sont *Remplacer par*, *Le retirer*, *Pas maintenant* et *Le
+garder, ne plus demander*. Un remplaçant sûr est déjà coché ; sans lui, c’est *Pas maintenant* qui l’est. *Appliquer à* montre d’abord quels titres sont
+remplacés et lesquels sont enlevés, et rien ne change tant que tu n’as pas confirmé.
 
 ## Ce qu’il peut voir sur chaque service
 
@@ -95,13 +96,14 @@ fin. Dans les titres likés, le remplaçant est simplement un nouveau like.
 
 ## Être prévenu quand ça arrive
 
-Dans les *Réglages*, active la **Vérification hebdomadaire des titres injouables**. Une fois par semaine, Trackhop parcourt tes playlists et t’envoie une notification
-quand quelque chose ne se lit plus. Il ne change rien de lui-même : tu ouvres l’outil et tu décides. Sur Desktop et Docker, l’interrupteur est sur la page de l’outil, et le
-message arrive par un [canal de notification](notification-channels) (en anglais) qui reçoit *Tracks to review* : ajoutes-en un d’abord.
+Dans les *Réglages*, active **Me prévenir quand un titre disparaît ou est remplacé**. Une fois par semaine, Trackhop parcourt tes playlists et te prévient quand
+quelque chose ne se lit plus, ou quand le service a mis une autre version à sa place. Il ne change rien de lui-même : c’est toi qui décides. Sur Desktop et
+Docker, l’interrupteur est dans *Outils › Du nouveau dans tes playlists*, et le message arrive par un [canal de notification](notification-channels) (en
+anglais) qui reçoit *Du nouveau dans tes playlists* : ajoutes-en un d’abord.
 
 ## Retrouver les titres disparus
 
-La page **Titres disparus**, dans l’onglet **Découvrir** de l’application (*Vanished songs*, parmi les outils de Desktop et Docker), liste les titres qui étaient dans une
+La page **Titres disparus**, dans l’onglet **Découvrir** de l’application et parmi les outils de Desktop et Docker, liste les titres qui étaient dans une
 sauvegarde plus ancienne d’une playlist et qui manquent dans la plus récente, avec la date à laquelle ils ont été vus pour la dernière fois. Elle liste aussi ce qu’une
 sync avec *Refléter les retraits* a enlevé.
 

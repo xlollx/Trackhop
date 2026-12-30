@@ -14,7 +14,7 @@ Die Lieblingssongs sind oft die längste „Playlist“, die jemand hat, und die
 1. Verbinde beide Dienste (*Konten → Connector hinzufügen*).
 2. *Syncs → Neuer Sync*: Wähle als Quelle **Lieblingssongs** (oder *Gespeicherte Alben*, *Gefolgte Künstler*), als Ziel die **Lieblingssongs** des anderen Dienstes oder, wenn dir das lieber ist, eine neue Playlist.
 3. Sieh dir die **Vorschau** an, starte den Sync und öffne danach die **Prüfung** (tippe auf der Karte des Syncs
-   auf den Status, zum Beispiel *Nicht gefunden: 3*, in Desktop und Docker auf den Link *Review*).
+   auf den Status, zum Beispiel *Nicht gefunden: 3*, in Desktop und Docker auf den Link *Prüfen*).
 
 ## Gut zu wissen
 

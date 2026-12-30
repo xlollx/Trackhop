@@ -45,7 +45,7 @@ cuando Spotify cambie el reproductor.
 
 ## Paso a paso
 
-1. **Conecta Spotify**: *Cuentas → Añadir conector → Spotify* (*Services* en Desktop y Docker).
+1. **Conecta Spotify**: *Cuentas → Añadir conector → Spotify* (*Servicios* en Desktop y Docker).
 2. **Conecta tu servidor**:
    - *Navidrome y otros servidores Subsonic*: dirección, usuario y contraseña. En Ampache usa la contraseña de Subsonic de tus
      preferencias, no la de la cuenta.
@@ -54,14 +54,14 @@ cuando Spotify cambie el reproductor.
    - *Plex*: **Iniciar sesión con Plex** y elegir tu servidor, o escribir su dirección y su token.
 3. *Sincros → Nueva sincronización*: Spotify y la playlist como origen, tu servidor como destino y *Crear una playlist nueva*.
    Una sincronización solo añade canciones. Si quieres que lo que quitas en Spotify salga también de la playlist del servidor,
-   activa *Replicar eliminaciones* (*Copy the latest version* en Desktop y Docker). Cuando fueran a salir muchas a la vez, la
+   activa *Replicar eliminaciones* (*Copiar la última versión* en Desktop y Docker). Cuando fueran a salir muchas a la vez, la
    sincronización espera a que lo confirmes en la vista previa. No ocurre con las playlists que Spotify hace para ti, como
    Discover Weekly: ahí se activa también *El origen se renueva solo*, y las canciones antiguas salen sin preguntar.
 4. Mira la **vista previa** y ejecútala. Las canciones se añaden en el orden de la playlist.
 5. Si quieres que se mantenga al día, dale una frecuencia: cada hora, cada 6 horas, cada día o cada semana.
 
 En la app de Android, *Herramientas → Transferir muchas playlists* hace esto con muchas playlists a la vez. En Desktop y
-Docker, abre Spotify en *Playlists*, márcalas, elige el destino y pulsa *Copy*.
+Docker, abre Spotify en *Playlists*, márcalas, elige el destino y pulsa *Copiar*.
 
 ## Las canciones que no tienes
 

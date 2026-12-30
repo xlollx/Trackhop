@@ -62,7 +62,8 @@ Para tres canciones basta con esto. En una biblioteca de años, lo largo es enco
 4. Elige una de tus playlists o **Todas mis listas** y toca **Comprobar**.
 5. Para cada entrada en gris, Trackhop busca en el mismo servicio y propone una **Sustituta** con un porcentaje de coincidencia. Si es
    segura, ya está seleccionada; si es dudosa, te espera.
-6. Decide una por una: acepta la propuesta, ábrela para **buscar otra versión** o pegar un enlace, **Solo quitar** u **Omitir**.
+6. Decide una por una: acepta la propuesta, ábrela para **buscar otra versión** o pegar un enlace, o elige **Ahora no** (se queda, y la
+   próxima comprobación te pregunta otra vez), **Dejarla y no preguntar más** o **Quitarla**.
 7. Toca **Aplicar cambios** (el botón dice cuántos) y confirma. Primero se añaden las sustitutas y después se quitan las entradas que no
    suenan.
 
@@ -70,9 +71,9 @@ Trackhop pregunta al servicio qué entradas ya no suenan: no adivina nada por lo
 sincronización: por el código de la grabación (ISRC) cuando el servicio lo da, y después por título, artistas y duración. Las versiones en
 directo, de karaoke y aceleradas quedan al final cuando la original no lo era.
 
-En Desktop y Docker, que están en inglés, la herramienta se llama *Unplayable tracks* y el botón es *Scan*. Las opciones son
-*Replace with* (sustituir), *Remove it* (quitar) y *Leave it* (dejar). Una sustituta segura ya está marcada; si no la hay, lo está
-*Leave it*. *Apply to* muestra primero qué canciones se sustituyen y cuáles se quitan, y nada cambia hasta que confirmas.
+En Desktop y Docker la herramienta se llama igual, con *Escanear* en lugar de *Comprobar*, y las opciones son *Sustituir por*, *Quitarla*,
+*Ahora no* y *Dejarla y no preguntar más*. Una sustituta segura ya está marcada; si no la hay, lo está *Ahora no*. *Aplicar a* muestra
+primero qué canciones se sustituyen y cuáles se quitan, y nada cambia hasta que confirmas.
 
 ## Qué puede ver en cada servicio
 
@@ -100,14 +101,14 @@ Apple Music va al final. En las canciones que te gustan, la sustituta es simplem
 
 ## Recibir un aviso cuando pase
 
-En *Ajustes*, activa la **Comprobación semanal de canciones no reproducibles**. Una vez por semana Trackhop repasa tus playlists y te manda una
-notificación cuando algo ha dejado de sonar. No cambia nada por su cuenta: abres la herramienta y decides tú. En Desktop y Docker, el
-interruptor está en la página de la herramienta, y el aviso llega por un [canal de notificación](notification-channels) (en inglés) que reciba
-*Tracks to review*: añade uno antes.
+En *Ajustes*, activa **Avísame cuando una canción desaparezca o la cambien**. Una vez por semana Trackhop repasa tus playlists y te avisa
+cuando algo ha dejado de sonar, o cuando el servicio ha puesto otra versión en su lugar. No cambia nada por su cuenta: decides tú. En
+Desktop y Docker, el interruptor está en *Herramientas › Novedades de tus playlists*, y el aviso llega por un [canal de
+notificación](notification-channels) (en inglés) que reciba *Novedades de tus playlists*: añade uno antes.
 
 ## Encontrar las canciones desaparecidas
 
-La página **Canciones desaparecidas**, en la pestaña **Descubrir** de la app (*Vanished songs*, entre las herramientas de Desktop y Docker),
+La página **Canciones desaparecidas**, en la pestaña **Descubrir** de la app y entre las herramientas de Desktop y Docker,
 muestra las canciones que estaban en una copia de seguridad antigua de una playlist y faltan en la más reciente, con la fecha en que se
 vieron por última vez. También muestra las que quitó una sincronización con *Replicar eliminaciones*.
 

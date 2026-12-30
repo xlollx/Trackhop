@@ -50,17 +50,17 @@ cuando Spotify cambie el reproductor. A TIDAL se llega por su interfaz oficial e
    tiene una sincronización con TIDAL usa esa, con sus ajustes y su destino: si las canciones que te gustan ya
    van a una playlist normal, seguirán yendo allí.
 5. Abre la **revisión** (toca el estado en la tarjeta de la sincronización, por ejemplo *No encontradas: 3*, o
-   el enlace *Review* en Desktop y Docker). Ahí están, con sugerencias, las canciones que TIDAL no tiene y
+   el enlace *Revisar* en Desktop y Docker). Ahí están, con sugerencias, las canciones que TIDAL no tiene y
    aquellas de las que Trackhop no estaba seguro. Tu elección se recuerda.
 
-*Transferir muchas playlists* está en la app de Android. En Desktop y Docker, que están en inglés, abre Spotify
-en *Playlists*, marca las playlists, elige TIDAL en *Copy the ticked playlists to*, marca *Keep them in sync
-(daily)* si quieres que continúe y pulsa *Copy*: la copia empieza al momento, sin vista previa. Allí las
-canciones que te gustan, los álbumes y los artistas necesitan una sincronización cada uno: en *New sync* elige
-la misma entrada en los dos lados (*Liked songs*, *Saved albums* o *Followed artists*), porque el formulario
-propone una playlist nueva. Para una sola playlist crea también una sincronización: *Nueva sincronización* (*New
-sync* en Desktop y Docker), Spotify como origen, TIDAL como destino y una playlist nueva. La **vista previa**
-enseña lo que se va a añadir antes de escribir nada.
+*Transferir muchas playlists* está en la app de Android. En Desktop y Docker, abre Spotify en *Playlists*, marca
+las playlists, elige TIDAL en *Copiar las playlists marcadas a*, marca *Mantenerlas sincronizadas (cada día)* si
+quieres que continúe y pulsa *Copiar*: la copia empieza al momento, sin vista previa. Allí las canciones que te
+gustan, los álbumes y los artistas necesitan una sincronización cada uno: en *Nueva sincronización* elige la
+misma entrada en los dos lados (*Canciones que te gustan*, *Álbumes guardados* o *Artistas seguidos*), porque el
+formulario propone una playlist nueva. Para una sola playlist crea también una sincronización: *Nueva
+sincronización*, Spotify como origen, TIDAL como destino y una playlist nueva. La **vista previa** enseña lo que
+se va a añadir antes de escribir nada.
 
 ## Mantener Spotify y TIDAL sincronizados
 

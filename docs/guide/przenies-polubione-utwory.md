@@ -13,7 +13,7 @@ Polubione utwory to często najdłuższa „playlista”, jaką się ma, i pierw
 
 1. Połącz oba serwisy (*Konta → Dodaj konektor*).
 2. *Synchronizacje → Nowa synchronizacja*: jako źródło wybierz **Polubione utwory** (albo *Zapisane albumy*, *Obserwowani wykonawcy*); jako cel **Polubione utwory** drugiego serwisu lub, jeśli wolisz, nową playlistę.
-3. Obejrzyj **podgląd**, uruchom i otwórz **weryfikację** (dotknij stanu na karcie synchronizacji, na przykład *Nieznalezione: 3*, a w Desktop i Docker linku *Review*).
+3. Obejrzyj **podgląd**, uruchom i otwórz **weryfikację** (dotknij stanu na karcie synchronizacji, na przykład *Nieznalezione: 3*, a w Desktop i Docker linku *Sprawdź*).
 
 ## Warto wiedzieć
 
