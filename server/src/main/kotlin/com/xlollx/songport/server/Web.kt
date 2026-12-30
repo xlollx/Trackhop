@@ -543,7 +543,7 @@ class Web(
         body.append(find)
         // A multi sync is one card, standing on its source's sync; its other syncs are behind it (as the app's list).
         val anchors = com.xlollx.songport.shared.Nway.anchors(env.store.data)
-        val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels, standsFor) { label(it) })
+        val shown = Labels.favoritesFirst(filter.select(listed, countedRuns(), running.keys, env.store.data.settings.labels, standsFor) { label(it) })
         // "Up to date", checked in the background: the next load (or the refresh while syncing) shows it.
         FreshnessServer.refresh(env, shown)
         multiWithoutSource().forEach { body.append(multiCardWithoutSource(it)) }

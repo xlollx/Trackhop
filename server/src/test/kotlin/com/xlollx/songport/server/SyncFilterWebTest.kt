@@ -65,6 +65,40 @@ class SyncFilterWebTest {
         assertEquals("/", line.find(f.get(there).body())!!.groupValues[1])
     }
 
+    /** On the iPhone what iOS stopped is counted as paused, not as failed, in the line and in the chips; elsewhere it is the failed run it always was. */
+    @Test fun aSyncThatIOSStoppedIsPausedNotFailed() {
+        val line = Regex("(?s)<(?:a|p) class=\"ph stand([^\"]*)\"(?: href=\"([^\"]*)\")?[^>]*>.*?<b>(.*?)</b>")
+        fun line(page: String) = line.find(page)!!.destructured.let { (face, to, words) -> Triple(face.trim(), to.replace("&amp;", "&"), words) }
+        fun chip(page: String, word: String) = chips(page).firstOrNull { it.first.startsWith(word) }
+        f.env.marks.begin(RunMarks.SYNC, "old", "Old favourites")
+        f.env.marks.progress(RunMarks.SYNC, "old", 12, 40)
+        RunMarks.afterRestart(f.env)
+        try {
+            assertEquals("2 failed · 1 to fix", line(f.get("/").body()).third)
+            assertEquals(null, chip(f.get("/").body(), "Paused"))
+            Auth.appRedirect = "songport://callback"
+            f.cookie = f.get(LocalOwner.openUrl(f.base).removePrefix(f.base)).headers().firstValue("Set-Cookie").get().substringBefore(';')
+            val home = f.get("/").body()
+            assertEquals("1 failed · 1 to fix · 1 paused", line(home).third)
+            assertEquals(listOf("road", "old", "week"), cards(f.get(line(home).second).body()))
+            assertEquals("/", line(f.get(line(home).second).body()).second)
+            assertEquals(listOf("Up to date · 1", "Errors · 1", "Paused · 1"), listOf("Up to date", "Errors", "Paused").map { chip(home, it)?.first })
+            assertEquals(listOf("week"), cards(f.get(chip(home, "Errors")!!.second).body()))
+            val paused = f.get(chip(home, "Paused")!!.second).body()
+            assertEquals(listOf("old"), cards(paused))
+            assertTrue(chip(paused, "Paused")!!.third)
+            assertEquals("/", chip(paused, "Paused")!!.second)
+            // Alone, it is the whole line, and nothing is red.
+            listOf("week", "road").forEach { f.post("/syncs/$it/delete", "") }
+            val alone = f.get("/").body()
+            assertEquals("" to "1 paused", line(alone).let { it.first to it.third })
+            assertEquals(listOf("old"), cards(f.get(line(alone).second).body()))
+            // Run again, or its notice put away, it is no longer paused.
+            f.env.marks.end(RunMarks.SYNC, "old")
+            assertFalse("paused" in line(f.get("/").body()).third)
+        } finally { Auth.appRedirect = null }
+    }
+
     @Test fun fewSyncsNeedNoChips() {
         listOf("fresh", "week").forEach { f.post("/syncs/$it/delete", "") }
         assertEquals(3, cards(f.get("/").body()).size)
