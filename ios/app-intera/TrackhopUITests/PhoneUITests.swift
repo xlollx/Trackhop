@@ -302,8 +302,8 @@ final class PhoneUITests: XCTestCase {
         XCTAssertFalse(line.exists, "said again")
         // Left first, as a person does: nothing to say.
         XCUIDevice.shared.press(.home); sleep(5)
-        app.terminate(); app.launch()
-        XCTAssert(words("Syncs").waitForExistence(timeout: 60))
+        // It opens where it was.
+        app.terminate(); start()
         XCTAssertFalse(line.waitForExistence(timeout: 5), "an ordinary end is told as a sudden one")
         answers()
 
@@ -315,8 +315,7 @@ final class PhoneUITests: XCTestCase {
         shot("66-renew")
         app.buttons["Close"].firstMatch.tap()
         XCTAssertFalse(ends.waitForExistence(timeout: 3), "the line stays")
-        app.terminate(); app.launchEnvironment["EXPIRES"] = "120"; app.launch()
-        XCTAssert(words("Syncs").waitForExistence(timeout: 60))
+        app.terminate(); app.launchEnvironment["EXPIRES"] = "120"; start()
         XCTAssertFalse(ends.waitForExistence(timeout: 3), "said too early")
         app.launchEnvironment["EXPIRES"] = nil
 
