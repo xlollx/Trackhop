@@ -170,6 +170,7 @@ object WhatsNew {
                     Item(
                         Icons.Filled.AutoAwesome, JobColor.ORANGE, R.string.whats_new_26_small_title, R.string.whats_new_26_small_body,
                         more = listOf(
+                            R.string.whats_new_26_more_likes,
                             R.string.whats_new_26_more_replaced,
                             R.string.whats_new_26_more_titles,
                             R.string.whats_new_26_more_file,
