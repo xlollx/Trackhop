@@ -7,7 +7,6 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.AiArtists
-import com.xlollx.songport.sync.shrinkRereadMs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -74,7 +73,7 @@ class AiSongsWebTest {
     private fun t(id: String, vararg artists: String) = Track(id, "Song <$id>", artists.toList())
 
     @Before fun start() {
-        shrinkRereadMs = 0
+        rereadPause(0)
         AiArtists.use(AiArtists.parse("""{"updated":"2026-12-01","artists":[{"spotify":"id1","name":"Velvet Echoes","src":["cennoxx"]},{"spotify":"id5","name":"Northlight","src":["cennoxx"]}]}""")!!)
         installServerConnectors()
         service.lists["A"] = mutableListOf(t("a1", "Paper Owls"), t("ai1", "Velvet Echoes"), t("a2", "Tall Grass"), t("g1", "Paper Owls", "Velvet Echoes"))
@@ -97,10 +96,11 @@ class AiSongsWebTest {
         LocalKey.reset()
         Providers.testDoubles = emptyList()
         AiArtists.use(own)
-        shrinkRereadMs = 3_000
+        rereadPause(3_000)
         aiSongsPollMs = 1_500
     }
 
+    private fun rereadPause(ms: Long) { Class.forName("com.xlollx.songport.sync.SyncEngineKt").getMethod("setShrinkRereadMs", Long::class.java).invoke(null, ms) }
     private fun get(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString())
     private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
     private fun post(vararg fields: Pair<String, String>) = client.send(
