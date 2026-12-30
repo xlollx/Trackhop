@@ -71,7 +71,11 @@ class WantedPageFlowTest : FlowTest() {
     /** To the last song: what is above the songs (the numbers, where the list goes, the chips), then each heading and its songs. */
     private fun end(byAlbum: Boolean = false) {
         val songs = Wanted.list(store.data, filter = Wanted.Filter(withGot = true))
-        compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(3 + Wanted.sections(songs, store.data, byAlbum).size + songs.size - 1)
+        val index = 3 + Wanted.sections(songs, store.data, byAlbum).size + songs.size - 1
+        // The view asked for a moment ago may still be on its way: an index past the end of the one shown is refused.
+        waitFor("the end of the list", ms = 30_000) {
+            try { compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(index); true } catch (e: IllegalArgumentException) { false }
+        }
         compose.waitForIdle()
     }
 
@@ -201,10 +205,11 @@ class WantedPageFlowTest : FlowTest() {
         end()
         waitText("Around the World")
         tap(row("Around the World"), "Around the World")
-        waitFor("ticked", ms = 30_000) { got() == setOf("Around the World") }
+        // The memory itself: laying out thousands at every look would take the emulator's own.
+        waitFor("ticked", ms = 30_000) { store.data.wanted.values.count { it.got } == 1 }
         compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(0)
         click(s(R.string.tools_wanted_by_album))
-        waitFor("the albums", ms = 30_000) { runCatching { end(byAlbum = true) }.isSuccess }
+        end(byAlbum = true)
     }
 
     /** At 200% on a 360 dp phone the words around the songs are read whole, in the longest languages. */

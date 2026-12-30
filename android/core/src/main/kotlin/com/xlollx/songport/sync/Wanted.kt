@@ -249,10 +249,14 @@ object Wanted {
                 keys = allKeys + id,
                 isrcDerived = isrcFrom?.isrcDerived == true,
             )
-        }.sortedWith(compareBy({ sortKey(it.artistLine) }, { sortKey(it.title) }))
+        }.sortedByKeys { listOf(sortKey(it.artistLine), sortKey(it.title)) }
     }
 
     private fun sortKey(s: String) = Matcher.stripDiacritics(s).lowercase().removePrefix("the ")
+
+    /** Sorted by what [keys] says of each, asked once: a list of thousands compares tens of thousands of times, and each key is made with regexes. */
+    private fun <T> List<T>.sortedByKeys(keys: (T) -> List<String>): List<T> =
+        map { it to keys(it) }.sortedWith { a, b -> a.second.indices.firstNotNullOfOrNull { i -> a.second[i].compareTo(b.second[i]).takeIf { it != 0 } } ?: 0 }.map { it.first }
 
     /** The keys a track answers to: its ISRC, and its first artist with its title (versions kept apart: a live is not the studio take). */
     internal fun keysOf(t: Track): Set<String> {
@@ -274,7 +278,7 @@ object Wanted {
     fun albums(wants: List<Want>): List<Album> =
         wants.groupBy { Matcher.normalizeArtist(it.artists.firstOrNull().orEmpty()) to Matcher.normalizeTitle(it.album) }
             .map { (_, ws) -> Album(ws.first().artistLine, ws.firstOrNull { it.album.isNotBlank() }?.album.orEmpty(), ws) }
-            .sortedWith(compareBy({ sortKey(it.artist) }, { it.album.isEmpty() }, { sortKey(it.album) }))
+            .sortedByKeys { listOf(sortKey(it.artist), if (it.album.isEmpty()) "1" else "0", sortKey(it.album)) }
 
     /** A song on the page: [syncs] are those its heading does not say; [since] is null where it is the heading's. */
     data class Row(val want: Want, val syncs: List<From>, val since: LocalDate?)
