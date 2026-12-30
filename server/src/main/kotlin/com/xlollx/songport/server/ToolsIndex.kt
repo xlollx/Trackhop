@@ -11,9 +11,11 @@ import com.xlollx.songport.sync.DiscoverOrder
  */
 internal class Tool(
     val href: String, val name: String, val line: String, val about: String, val icon: String,
-    /** It works on the service chosen at the top of the page, unless [cannot] says why it does not there. */
-    val on: MusicProvider? = null, val cannot: String? = null,
+    /** Why it does not work now (no service, or not on the one chosen): the row is greyed and says it. */
+    val cannot: String? = null,
     val beta: Boolean = false,
+    /** It opens from another tool's page, or waits for a service: here only the box finds it. */
+    val findOnly: Boolean = false,
 )
 
 /**
@@ -104,8 +106,11 @@ internal object ToolIcons {
         """<svg class="$cls" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] ?: PATHS.getValue("sparkle")}</svg>"""
 }
 
-/** One part of the Tools page: its title, a line about it, the app's colour of it ([tone], on phones) and its tools. */
-internal class ToolGroup(val id: String, val title: String, val about: String, val tone: Int, val tools: List<Tool>)
+/**
+ * One group of the Tools page: its title, a line about it, the app's colour of it ([tone], on phones) and its tools.
+ * [mark]: the id of the service all of them work on, whose logo stands by the title and on none of the rows.
+ */
+internal class ToolGroup(val id: String, val title: String, val about: String, val tone: Int, val tools: List<Tool>, val mark: String? = null)
 
 /** The services the tools can work on: those signed in to, in the app's order, then the ones that need no account. */
 private fun Web.toolServices(): List<MusicProvider> =
@@ -115,9 +120,9 @@ private fun Web.toolServices(): List<MusicProvider> =
 private const val CHOSEN = "toolsService"
 
 /**
- * GET /tools, as the app's Tools (ui/ToolsScreen.kt): the service the tools work on, then the tools in the app's
- * groups, with its names, in its order; what only a server has follows the app's own in each. The box finds a tool by any word
- * of it. On a wide window, where Discover is no place of its own, its tools come after. Without scripts every tool shows and the box is not there.
+ * GET /tools, as the app's Tools (ui/ToolsScreen.kt): the service chosen, under its name the tools that work on it, then
+ * the others in the app's groups, with its names, in its order; what only a server has follows the app's own in each. The box finds a tool by any word
+ * of it. On a wide window, where Discover is no place of its own, its tools come after. Without scripts the box is not there, and every tool but those only it finds shows.
  */
 internal fun Web.toolsIndex(r: Web.Req) {
     val services = toolServices()
@@ -129,14 +134,15 @@ internal fun Web.toolsIndex(r: Web.Req) {
     body.append(interruptedCards())
     env.startNote?.let { body.append("""<div class="card" role="status"><p>${h(it)}</p></div>""") }
     body.append(halfMadeCards())
-    body.append(toolsPage(servicePick(services, service), toolGroups(service), ToolGroup("discover", tx("tab_discover"), "", 0, discoverTools())))
+    val onIt = onService(service)
+    body.append(toolsPage(servicePick(services, service, onIt), listOf(onIt) + toolGroups(service), ToolGroup("discover", tx("tab_discover"), "", 0, discoverTools())))
     send(r.ex, 200, page(tx("tab_tools"), body.toString(), wide = true))
 }
 
-/** The service the tools work on, chosen once: a link each, the chosen one marked. */
-private fun Web.servicePick(services: List<MusicProvider>, chosen: MusicProvider?): String {
+/** The service the tools work on, chosen once: a link each, the chosen one marked. None: said here, once, with the names of the tools that wait for it ([waiting]). */
+private fun Web.servicePick(services: List<MusicProvider>, chosen: MusicProvider?, waiting: ToolGroup): String {
     val head = """<section class="tsvc" id="service" aria-labelledby="tsvc-t"><h2 id="tsvc-t">${th("tools_service_title")}</h2>"""
-    if (chosen == null) return head + """<div class="card"><b>${th("empty_tools_title")}</b><p class="muted">${th("empty_tools_body")}</p><p><a class="button" href="/connectors">${th("tools_go_accounts")}</a></p></div></section>"""
+    if (chosen == null) return head + """<div class="card"><b>${th("empty_tools_title")}</b><p class="muted">${th("empty_tools_body")}</p><p>${waiting.tools.joinToString(" · ") { h(it.name) }}</p><p><a class="button" href="/connectors">${th("tools_go_accounts")}</a></p></div></section>"""
     val all = services.joinToString("") { p ->
         val on = p.id == chosen.id
         """<li><a href="/tools?service=${q(p.id)}"${if (on) " class=\"on\" aria-current=\"true\"" else ""}><span class="tl">${logo(p.id, 48)}${if (on) PhoneLook.icon("done") else ""}</span><span>${h(p.label(env))}</span></a></li>"""
@@ -144,46 +150,50 @@ private fun Web.servicePick(services: List<MusicProvider>, chosen: MusicProvider
     return head + """<p class="tg-about">${th("tools_service_hint")}</p><div class="card"><ul class="ts">$all</ul></div></section>"""
 }
 
-/** The app's groups of tools, for the [service] chosen (null: none is connected). */
-private fun Web.toolGroups(service: MusicProvider?): List<ToolGroup> {
-    val none = tx("tools_none")
-    /** A tool that works on the chosen service: opened on it; where it [can] not, greyed, saying so, and opened to choose another. */
+/** The tools that work on the [service] chosen, in the app's order, under its name. With none connected ([servicePick] says it) only the box finds them. */
+private fun Web.onService(service: MusicProvider?): ToolGroup {
+    /** Opened on the service; where it [can] not, greyed, saying so, and opened to choose another. */
     fun on(href: String, name: String, line: String, about: String, icon: String, extra: String = "", can: (MusicProvider) -> Boolean = { true }): Tool {
-        val why = if (service == null) none else if (!can(service)) tx("tools_unavailable_on", service.label(env)) else null
+        val why = if (service == null) tx("tools_none") else if (!can(service)) tx("tools_unavailable_on", service.label(env)) else null
         val at = if (why != null) href else if (href == "/playlists") "$href/${q(service!!.id)}$extra" else "$href?service=${q(service!!.id)}"
-        return Tool(at, tx(name), tx(line), about, icon, on = service.takeIf { why == null }, cannot = why)
+        return Tool(at, tx(name), tx(line), about, icon, cannot = why, findOnly = service == null)
     }
+    return ToolGroup("service", service?.label(env) ?: tx("tools_service_title"), "", 0, listOfNotNull(
+        on("/playlists", "tools_manage_title", "tools_row_manage", tx("web_see_a_services_playlists_and_their"), "edit"),
+        on("/tools/scan", "tools_scan_title", "tools_row_scan", tx("web_the_songs_that_are_in_more"), "content_copy"),
+        on("/tools/export", "tools_export_title", "tools_row_export", if (Features.v2) tx("web_any_playlist_of_a_connected_service") else tx("web_any_playlist_of_a_connected_service_2"), "download"),
+        on("/playlists", "tools_make_title", "tools_row_make", tx("tools_row_make"), "playlist_add", "?for=make") { it.canWrite && it.canCreatePlaylists },
+        on("/tools/dedupe", "tools_dedupe_title", "tools_row_dedupe", tx("web_the_tracks_a_playlist_has_more"), "cleaning_services") { it.canWrite && it.canRemoveTracks },
+        on("/tools/twins", "twins_title", "tools_row_twins", tx("web_the_copies_of_one_playlist_on"), "filter_none"),
+        on("/tools/unplayable", "tools_unplayable_title", "tools_row_unplayable", tx("web_the_tracks_a_service_still_lists_2"), "music_off") { it.detectsUnplayable },
+        on("/tools/mbtags", "tools_mbtags_title", "tools_row_mbtags", tx("web_the_songs_on_your_navidrome"), "sell") { it.matchesByMbid },
+        if (Features.v2) on("/tools/nolyrics", "tools_lyrics_title", "tools_row_lyrics", tx("web_the_songs_on_your_navidrome_2"), "lyrics") { it.lyricsSupport != LyricsSupport.NONE } else null,
+    ), mark = service?.id)
+}
+
+/** The tools of every service, in the app's groups; [service] is the one Transfer starts from. */
+private fun Web.toolGroups(service: MusicProvider?): List<ToolGroup> {
     return listOf(
         ToolGroup("music", tx("tools_section_music"), tx("tools_section_music_desc"), 2, listOfNotNull(
             Tool(SongFinderServer.PATH, tx("finder_label"), tx("finder_line"), tx("finder_about"), "search"),
             Tool("/tools/stats", tx("stats_title"), tx("stats_row_desc"), tx("web_what_your_syncs_did_tracks_moved"), "insights"),
-            on("/playlists", "tools_manage_title", "tools_row_manage", tx("web_see_a_services_playlists_and_their"), "edit"),
-            on("/tools/scan", "tools_scan_title", "tools_row_scan", tx("web_the_songs_that_are_in_more"), "content_copy"),
             Tool("/tools/wanted", tx("tools_wanted_title"), tx("tools_row_wanted"), tx("web_the_tracks_of_your_playlists_that"), "checklist"),
             Tool("/tools/notfound", tx("not_found_title"), tx("tools_row_not_found"), tx("web_the_songs_your_syncs_could_not"), "download"),
             Tool("/tools/listened", tx("listened_title"), tx("tools_row_listened"), tx("web_an_album_a_playlist_or_a"), "headphones"),
             Tool("/tools/statistics", tx("web_stats_title"), tx("web_stats_tool_line"), tx("web_stats_tool_about"), "bar_chart"),
+            if (edition == Html.Edition.SERVER && env.may(Permissions.ADMIN)) Tool("/tools/lyrics", tx("web_task_lyrics"), tx("web_lyrics_saved_next_to_your_servers"), tx("web_lyrics_for_the_music_files_of"), "mic") else null,
         )),
         ToolGroup("move", tx("tools_section_move"), tx("tools_section_move_desc"), 4, listOfNotNull(
-            on("/playlists", "tools_transfer_title", "tools_row_transfer", tx("web_see_a_services_playlists_and_their"), "swap_horiz", "?for=copy"),
-            on("/tools/export", "tools_export_title", "tools_row_export", if (Features.v2) tx("web_any_playlist_of_a_connected_service") else tx("web_any_playlist_of_a_connected_service_2"), "download"),
-            on("/playlists", "tools_make_title", "tools_row_make", tx("tools_row_make"), "playlist_add", "?for=make") { it.canWrite && it.canCreatePlaylists },
+            // It picks its two services itself; its page starts from the one chosen.
+            Tool("/playlists" + (service?.let { "/${q(it.id)}?for=copy" } ?: ""), tx("tools_transfer_title"), tx("tools_row_transfer"), tx("web_see_a_services_playlists_and_their"), "swap_horiz", cannot = tx("tools_none").takeIf { service == null }),
             Tool("/tools/rules", tx("rules_label"), tx("rules_line"), tx("rules_about"), "filter_list"),
             Tool("/tools/telegram", tx("chat_label"), tx("chat_line"), tx("chat_about"), "chat").takeIf { env.may(Permissions.API) },
             Tool("/connectors/csv", tx("files_title"), tx("tools_row_files"), tx("web_upload_a_playlist_file_to_sync"), "folder"),
             Tool("/tools/songs", tx("songs_text_title"), tx("songs_text_row"), tx("songs_text_intro"), "manage_search"),
-            if (NewPipeWeb.here) Tool(NewPipeWeb.PAGE, tx("newpipe_title"), tx("newpipe_row"), tx("newpipe_intro"), "archive") else null,
+            if (NewPipeWeb.here) Tool(NewPipeWeb.PAGE, tx("newpipe_title"), tx("newpipe_row"), tx("newpipe_intro"), "archive", findOnly = true) else null,
             Tool("/tools/transfers", tx("recent_transfers_title"), tx("recent_transfers_row"), tx("web_the_playlists_sent_once_to_a"), "history").takeIf { env.store.data.jobs.any { it.oneOff } },
             if (Features.v2) Tool("/tools/matches", tx("saved_matches_title"), tx("tools_row_saved_matches"), tx("web_everything_trackhop_remembers"), "link") else null,
             Tool("/tools/addlink", tx("web_add_a_song_from_a_link"), tx("web_paste_any_music_link_into_one"), tx("web_a_songs_link_from_any_music"), "add_link"),
-        )),
-        ToolGroup("clean", tx("tools_section_clean"), tx("tools_section_clean_desc"), 3, listOfNotNull(
-            on("/tools/dedupe", "tools_dedupe_title", "tools_row_dedupe", tx("web_the_tracks_a_playlist_has_more"), "cleaning_services") { it.canWrite && it.canRemoveTracks },
-            on("/tools/twins", "twins_title", "tools_row_twins", tx("web_the_copies_of_one_playlist_on"), "filter_none"),
-            on("/tools/unplayable", "tools_unplayable_title", "tools_row_unplayable", tx("web_the_tracks_a_service_still_lists_2"), "music_off") { it.detectsUnplayable },
-            on("/tools/mbtags", "tools_mbtags_title", "tools_row_mbtags", tx("web_the_songs_on_your_navidrome"), "sell") { it.matchesByMbid },
-            if (Features.v2) on("/tools/nolyrics", "tools_lyrics_title", "tools_row_lyrics", tx("web_the_songs_on_your_navidrome_2"), "lyrics") { it.lyricsSupport != LyricsSupport.NONE } else null,
-            if (edition == Html.Edition.SERVER && env.may(Permissions.ADMIN)) Tool("/tools/lyrics", tx("web_task_lyrics"), tx("web_lyrics_saved_next_to_your_servers"), tx("web_lyrics_for_the_music_files_of"), "mic") else null,
         )),
         ToolGroup("create", tx("tools_section_share"), tx("tools_section_share_desc"), 5, listOf(
             Tool("/tools/ai", tx("ai_title"), tx("lb_row_desc"), tx("web_from_artists_you_like_with_no"), "auto_awesome"),
@@ -270,7 +280,7 @@ internal fun Web.discoverPage(r: Web.Req) {
 }
 
 private fun Web.tile(t: Tool) =
-    """<li><a class="card tool${if (t.cannot != null) " off" else if (t.on != null) " has" else ""}" href="${h(t.href)}" title="${h(t.about)}">${ToolIcons.svg(t.icon)}<span class="tn">${h(t.name)}${if (t.beta) """ <span class="badge">${th("beta")}</span>""" else ""}</span><span class="td">${h(t.cannot ?: t.line)}</span>${t.on?.let { """<span class="ton">${logo(it.id, 24)}</span>""" } ?: ""}</a></li>"""
+    """<li${if (t.findOnly) " data-find hidden" else ""}><a class="card tool${if (t.cannot != null) " off" else ""}" href="${h(t.href)}" title="${h(t.about)}">${ToolIcons.svg(t.icon)}<span class="tn">${h(t.name)}${if (t.beta) """ <span class="badge">${th("beta")}</span>""" else ""}</span><span class="td">${h(t.cannot ?: t.line)}</span></a></li>"""
 
 private fun Web.toolsPage(service: String, groups: List<ToolGroup>, discover: ToolGroup): String = buildString {
     append("""<div class="tools-find" hidden>${ToolIcons.svg("search", "ti-q")}<label for="tool-q" class="sr">${th("web_find_a_tool")}</label>""")
@@ -280,8 +290,10 @@ private fun Web.toolsPage(service: String, groups: List<ToolGroup>, discover: To
     for (g in (groups + discover).filter { it.tools.isNotEmpty() }) {
         // A heading with a button in it (not a summary): the button says whether its group is open
         // (aria-expanded). Without scripts every group stays open and the buttons do nothing. On a phone, as in the app, none folds.
-        append("""<section class="tgroup${if (g === discover) " tg-disc" else ""}" data-g="${g.id}" aria-labelledby="tg-${g.id}"><h2 class="${if (g.tone > 0) "set-${g.tone}" else "tg-h"}" id="tg-${g.id}"><button type="button" class="tg-btn" aria-expanded="true" aria-controls="tgl-${g.id}">""")
-        append("""${h(g.title)} <span class="count">${g.tools.size}<span class="sr"> ${th("web_tools")}</span></span></button></h2>${if (g.about.isEmpty()) "" else """<p class="tg-about">${h(g.about)}</p>"""}<div class="tg-list" id="tgl-${g.id}">${g.tools.joinToString("", """<ul class="tools">""", "</ul>") { tile(it) }}</div></section>""")
+        if (g.id == "music") append("""<h2 class="tpart">${th("saved_matches_all_services")}</h2>""")
+        val shown = g.tools.count { !it.findOnly }
+        append("""<section class="tgroup${if (g === discover) " tg-disc" else ""}${if (g.mark != null) " tg-svc" else ""}"${if (shown == 0) " hidden" else ""} data-g="${g.id}" aria-labelledby="tg-${g.id}"><h2 class="${if (g.tone > 0) "set-${g.tone}" else "tg-h"}" id="tg-${g.id}"><button type="button" class="tg-btn" aria-expanded="true" aria-controls="tgl-${g.id}">""")
+        append("""${g.mark?.let { """<span aria-hidden="true">${logo(it, 28)}</span>""" } ?: ""}${h(g.title)} <span class="count">$shown<span class="sr"> ${th("web_tools")}</span></span></button></h2>${if (g.about.isEmpty()) "" else """<p class="tg-about">${h(g.about)}</p>"""}<div class="tg-list" id="tgl-${g.id}">${g.tools.joinToString("", """<ul class="tools">""", "</ul>") { tile(it) }}</div></section>""")
     }
     append("""<p class="muted" id="tool-none" role="status" hidden>${th("web_no_tool_matches")}</p></div>""")
     append(TOOLS_SCRIPT)
@@ -302,7 +314,7 @@ gs.forEach(function(g){if(closed.indexOf(g.getAttribute('data-g'))>=0)setOpen(g,
 b(g).addEventListener('click',function(){setOpen(g,!isOpen(g));if(was){var i=gs.indexOf(g);was[i]=isOpen(g)}else save()})});
 q.addEventListener('input',function(){var t=q.value.trim().toLowerCase(),n=0;document.body.classList[t?'add':'remove']('finding');
 if(t&&!was){was=gs.map(isOpen);gs.forEach(function(g){setOpen(g,true)})}
-[].forEach.call(L.querySelectorAll('li'),function(li){var a=li.firstChild,hit=!t||(a.textContent+' '+a.title).toLowerCase().indexOf(t)>=0;li.hidden=!hit;if(hit)n++});
+[].forEach.call(L.querySelectorAll('li'),function(li){var a=li.firstChild,hit=!t||(a.textContent+' '+a.title).toLowerCase().indexOf(t)>=0;li.hidden=!hit||!t&&li.hasAttribute('data-find');if(hit)n++});
 [].forEach.call(L.querySelectorAll('.tgroup'),function(s){var v=s.querySelectorAll('li:not([hidden])').length,c=s.querySelector('.count');s.hidden=!v;if(c)c.firstChild.nodeValue=v});
 if(!t&&was){var w=was;was=null;gs.forEach(function(g,i){setOpen(g,w[i])});save()}
 document.getElementById('tool-none').hidden=n>0})})()</script>"""

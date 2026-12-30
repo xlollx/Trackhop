@@ -47,6 +47,8 @@ Abra a **prévia** antes da primeira execução: ela mostra o que vai entrar e s
 encontradas vão para a **revisão**, onde você busca no destino ou escolhe uma sugestão; o app lembra a
 sua escolha.
 
+**As versões de uma música se misturam?** O Trackhop procura a mesma versão. Se o destino só tem a sua música ao vivo, em remix, acústica ou em karaokê, ele não a adiciona sozinho: mostra como sugestão e você escolhe. Quando há uma pequena dúvida (uma edição que ele não conhece, ou a sua música ao vivo que lá só existe em estúdio), ele adiciona e marca *Para revisar*: *Parece certo* mantém, *Alterar* substitui. Uma remasterização conta como a mesma música. Com **Só versões de estúdio**, uma versão ao vivo nunca é usada no lugar de uma de estúdio. Um limite: se o serviço não diz que uma faixa é outra versão, o Trackhop não tem como saber.
+
 ## Organizar
 
 - **Favoritas**: *⋮ → Adicionar às favoritas* dá uma estrela à sincronização, que fica no topo (desative em

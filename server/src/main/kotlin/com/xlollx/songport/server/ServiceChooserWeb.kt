@@ -88,8 +88,9 @@ internal fun Web.serviceChooser(r: Web.Req) {
     if (query.isNotEmpty()) {
         // Typing: results from every category, each saying where it belongs.
         val hits = ServiceCatalog.search(families, query)
-        if (hits.isEmpty()) body.append("""<p class="muted">${h(env.text("chooser_no_results", query))}</p>""").append(diyRow())
-        else body.append("""<div class="card">""").append(hits.joinToString("") { row(it, searching = true) }).append("</div>")
+        val newPipe = newPipeRow(query)
+        if (hits.isEmpty() && newPipe.isEmpty()) body.append("""<p class="muted">${h(env.text("chooser_no_results", query))}</p>""").append(diyRow())
+        else body.append("""<div class="card">""").append(hits.joinToString("") { row(it, searching = true) } + newPipe).append("</div>")
         return send(r.ex, 200, page(env.text("connector_pick_title"), body.toString()))
     }
     // The accounts already here, with their colour: each opens its page.
