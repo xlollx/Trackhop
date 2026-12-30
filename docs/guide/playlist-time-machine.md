@@ -49,4 +49,4 @@ looks in.
 
 From a script: `trackhop timemachine` ([command line](cli)) or `/api/v1/timemachine` ([API](docker#api)).
 
-[Back up all your playlists](backup-spotify-playlists) · [Back to the guide](./)
+[How to undo a sync](undo-a-sync) · [Back up all your playlists](backup-spotify-playlists) · [Back to the guide](./)
