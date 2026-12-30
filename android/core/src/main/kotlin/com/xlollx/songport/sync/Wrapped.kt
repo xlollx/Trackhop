@@ -340,10 +340,12 @@ object Wrapped {
      * not count). [source] is the service read, [covers] the art's covers (the top songs' first).
      */
     fun fromListening(
-        r: Listening.Report, source: Service, period: Listening.Period, currentYear: Int, madeAt: Long,
+        report: Listening.Report, source: Service, period: Listening.Period, currentYear: Int, madeAt: Long,
         id: String = madeAt.toString(36),
     ): Saved {
-        val plays = r.tracks.filter { it.track.title.isNotBlank() }.distinctBy { key(it.track) }
+        // The same recording on its single and its album is one song, its plays added up.
+        val r = OneSong.of(report)
+        val plays = r.tracks.filter { it.track.title.isNotBlank() }
         val weight = { p: Listening.Play -> p.plays.coerceAtLeast(1) }
         val validYear = 1900..(currentYear + 1)
         val dated = plays.filter { it.track.year in validYear }

@@ -486,11 +486,12 @@ object Listening {
     }
 
     /**
-     * [r]'s songs with their year and cover filled in where the service did not give them: the
+     * [report]'s songs, each once ([OneSong]), with their year and cover filled in where the service did not give them: the
      * first [max] songs are looked up, one after the other (never a burst), through [lookup];
      * [onProgress] gets (looked up, to look up). A lookup that fails leaves the song as it was.
      */
-    suspend fun fill(r: Report, max: Int = LOOKUPS, onProgress: (Int, Int) -> Unit = { _, _ -> }, lookup: suspend (Track) -> Details?): Report {
+    suspend fun fill(report: Report, max: Int = LOOKUPS, onProgress: (Int, Int) -> Unit = { _, _ -> }, lookup: suspend (Track) -> Details?): Report {
+        val r = OneSong.of(report)
         val todo = r.tracks.take(max).withIndex().filter { (_, p) -> p.track.year == 0 || p.cover == null }
         val out = r.tracks.toMutableList()
         todo.forEachIndexed { n, (i, p) ->

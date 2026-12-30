@@ -154,7 +154,7 @@ class KeptDataTest {
         "connectorsInit" to FILE, "onboardingDone" to FILE, "tourDone" to FILE, "tipsPillDismissed" to FILE,
         "connectors" to JOINED, "connectorNames" to JOINED, "connectorColors" to JOINED, "radioStations" to JOINED, "extraAccounts" to JOINED, "clientIds" to JOINED,
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
-        "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
+        "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED, "hopbackLeftOut" to JOINED,
         "playHistory" to FILE,
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
@@ -182,6 +182,7 @@ class KeptDataTest {
         "followedVenues" to ("""[{"id":"tm:1","name":"A"}]""" to """[{"id":"tm:2","name":"B"}]"""),
         "discogsWantAlerts" to ("""{"1":{"newCopy":true}}""" to """{"2":{"newCopy":true}}"""),
         "vanishedHiddenSyncs" to ("""["a"]""" to """["b"]"""), "aiNotAi" to ("""["a"]""" to """["b"]"""), "fileNamePatterns" to ("""["%a"]""" to """["%t"]"""),
+        "hopbackLeftOut" to ("""[{"artist":"A"}]""" to """[{"artist":"B","title":"C"}]"""),
         "hopbackLibraries" to ("""[{"connector":"spotify"}]""" to """[{"connector":"tidal"}]"""),
         "ruleLists" to ("""[{"id":"r1","name":"A"}]""" to """[{"id":"r2","name":"B"}]"""),
         "musicChats" to ("""[{"channel":"c1"}]""" to """[{"channel":"c2"}]"""),

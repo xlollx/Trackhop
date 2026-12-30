@@ -120,9 +120,9 @@ class HopbackMonthContractTest : ContractTest() {
 
     @Test fun anOlderHopbackSaysItsSongsWereNotKept() {
         val w = saved(report(3), Period.MONTH)
-        assertTrue(HopbackMonth.tooOld(w, emptyList()))
+        assertTrue(HopbackMonth.tooOld(env, w))
         // One of a library has none to keep, and neither has one of artists alone.
-        assertFalse(HopbackMonth.tooOld(w.copy(period = ""), emptyList()))
-        assertFalse(HopbackMonth.tooOld(w.copy(topTracks = emptyList()), emptyList()))
+        assertFalse(HopbackMonth.tooOld(env, w.copy(period = "")))
+        assertFalse(HopbackMonth.tooOld(env, w.copy(topTracks = emptyList())))
     }
 }
