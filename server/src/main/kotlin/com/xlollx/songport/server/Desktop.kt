@@ -270,7 +270,7 @@ fun main(args: Array<String>) {
         config.dataDir, serverVersion(), Html.Edition.DESKTOP, System.getenv(),
         Updates.desktopUpdater(System.getProperty("jpackage.app-path").orEmpty(), System.getProperty("java.home").orEmpty(), System.getenv(), store),
     )
-    val app = launch(config, Html.Edition.DESKTOP, onQuit = quit, onShow = show, officialOnly = store)
+    val app = launch(config, Html.Edition.DESKTOP, onQuit = quit, onShow = show, officialOnly = store, iphoneLine = true)
     try {
         app.web.start(config.port, loopbackOnly = true)
     } catch (e: BindException) {

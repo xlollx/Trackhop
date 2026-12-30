@@ -443,8 +443,8 @@ class Web(
     /** "Trackhop server" or "Trackhop Desktop". */
     internal val productName: String get() = edition.product
 
-    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null, buttons: String = "") =
-        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading, buttons = buttons)
+    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null, buttons: String = "", line: String = "") =
+        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + line + storageBanner() + offlineBanner(), wide = wide, heading = heading, buttons = buttons)
 
     /** A change that did not come from these pages ([sameOrigin]): refused, and a browser is told why. */
     private fun otherOrigin(ex: HttpExchange) {
@@ -554,7 +554,7 @@ class Web(
             jobs.any { it.enabled }, running.isNotEmpty(), com.xlollx.songport.notify.NotifyHistory.let { it.unread(it.of(env).entries.value) },
             Html.supportMenu("""<span class="sr">${th("web_support")}</span>${PhoneLook.icon("cup")}"""),
         )
-        send(r.ex, 200, page(tx("tab_syncs"), body.toString(), refresh = if (running.isNotEmpty()) 5 else null, wide = side.isNotEmpty(), buttons = buttons))
+        send(r.ex, 200, page(tx("tab_syncs"), body.toString(), refresh = if (running.isNotEmpty()) 5 else null, wide = side.isNotEmpty(), buttons = buttons, line = iphoneLine()))
     }
 
     internal fun label(id: String): String = Providers.byId(id)?.label(env) ?: id

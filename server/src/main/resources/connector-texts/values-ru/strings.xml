@@ -2179,4 +2179,5 @@
     <string name="web_told_apart">Разделено: %1$s, следующая синхронизация ищет каждый трек отдельно</string>
     <string name="web_two_songs_from_now_on">Теперь это два трека: следующая синхронизация ищет каждый отдельно.</string>
     <string name="web_exact_copies_keep_only">Точные копии хранят только то, что есть в источнике: следующий запуск этих синхронизаций может убрать один из двух: %1$s.</string>
+    <string name="web_iphone_alpha">У вас iPhone? Попробуйте альфа-версию: бесплатно, установка через SideStore. %1$sРуководство&lt;/a></string>
 </resources>
