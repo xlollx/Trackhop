@@ -208,7 +208,7 @@
     <string name="web_choose_a_file">Choisir un fichier.</string>
     <string name="web_set_at_least_one_filter_to">Définissez au moins un filtre pour voir les titres.</string>
     <string name="web_no_song_matches_these_filters">Aucun titre ne correspond à ces filtres.</string>
-    <string name="web_for_example">Par exemple :</string>
+    <string name="web_for_example_list">Par exemple :</string>
     <string name="web_to_add">À ajouter (%1$s)</string>
     <string name="web_copy_to_a_plex_home_user">Copier vers un utilisateur Plex Home</string>
     <string name="web_key_artist">artiste</string>

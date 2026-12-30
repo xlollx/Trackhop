@@ -208,7 +208,7 @@
     <string name="web_choose_a_file">파일 선택.</string>
     <string name="web_set_at_least_one_filter_to">곡을 보려면 필터를 하나 이상 설정하세요.</string>
     <string name="web_no_song_matches_these_filters">이 필터에 맞는 곡이 없습니다.</string>
-    <string name="web_for_example">예를 들어:</string>
+    <string name="web_for_example_list">예를 들어:</string>
     <string name="web_to_add">추가 예정 (%1$s)</string>
     <string name="web_copy_to_a_plex_home_user">Plex Home 사용자에게 복사</string>
     <string name="web_key_artist">아티스트</string>

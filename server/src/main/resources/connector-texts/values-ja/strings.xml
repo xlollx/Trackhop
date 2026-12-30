@@ -208,7 +208,7 @@
     <string name="web_choose_a_file">ファイルを選択。</string>
     <string name="web_set_at_least_one_filter_to">曲を表示するには、条件を1つ以上設定してください。</string>
     <string name="web_no_song_matches_these_filters">この条件に一致する曲はありません。</string>
-    <string name="web_for_example">たとえば：</string>
+    <string name="web_for_example_list">たとえば：</string>
     <string name="web_to_add">追加予定 (%1$s)</string>
     <string name="web_copy_to_a_plex_home_user">Plex Home のユーザーにコピー</string>
     <string name="web_key_artist">アーティスト</string>
