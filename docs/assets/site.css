@@ -584,5 +584,11 @@ body::before, body::after { position: fixed; z-index: -1; }
 .shared .actions:empty { display: none; }
 .shared .button-dl { border: 0; text-align: center; font: inherit; font-weight: 600; cursor: pointer; }
 .shared .note { margin: 14px 0 0; font-size: 14px; color: var(--ink-3); }
+/* Text twice as large on a phone: the name gets the room, not the record or the word beside the mark. */
+@media (max-width: 18em) {
+  .shared .top .wordmark { display: none; }
+  .shared .hero { --rec: 52px; --lab: 48px; }
+  .shared .hero .wrap > * { max-width: calc(100% - 40px); }
+}
 .shared .foot { margin-top: 40px; padding-top: 24px; }
 .shared .foot p { margin-bottom: 10px; }
