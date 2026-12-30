@@ -1,24 +1,25 @@
 ---
 published: false
 title: Try the Trackhop alpha on iPhone
-description: How to install the first Trackhop alpha for iPhone with SideStore, what works and what does not, the renewal every 7 days without a computer, and what to send when something fails.
+description: Two ways to install the first Trackhop alpha for iPhone with a free Apple Account, what works and what does not, the renewal every 7 days, and what to send when something fails.
 i18n: iphone-alpha
 ---
 
 # Try the Trackhop alpha on iPhone
 
-> **Draft, not published.** The points marked *(to be confirmed)* have not been tried on a real iPhone yet.
+> The steps below come from the tools' own pages, read on 30 December 2026. **Nobody of us has done them on a real iPhone
+> yet.** What only that can settle is marked *(not tried by us)*.
 
 This is an **alpha**: a first try, for people who like trying things. It can stop, get things wrong or lose its data.
 Use test playlists, not the ones you care about.
 
 ## What works, and what does not
 
-It is Trackhop as on Android: the same five places at the bottom, the same tools, running on the iPhone itself. Nothing of yours goes through a server of
-ours.
+It is Trackhop as on Android: the same five places at the bottom, the same tools, running on the iPhone itself. Nothing of
+yours goes through a server of ours.
 
-Works in our tests on four real iPhones (SE 2022 with iOS 15.4, 16 with 18.6, 17 with 26.5, 18 Pro with 27.2), with a made-up
-music server:
+Works in our tests on four real iPhones (SE 2022 with iOS 15.4, 16 with 18.6, 17 with 26.5, 18 Pro with 27.2), with a
+made-up music server:
 
 - signing in to your own music server (Navidrome and others that speak Subsonic), with its address and password;
 - syncs from a list to a server, with the songs it did not find;
@@ -26,115 +27,178 @@ music server:
 - a long sync that iOS stops when you leave the app: it goes on from there when you come back;
 - the light and the dark theme.
 
-Only on a simulated iPhone so far: the sign-in page of a music service (a made-up one), duplicates, a list brought in as a file,
-locking the app (never with a real Face ID or code).
+Only on a simulated iPhone so far: the sign-in page of a music service (a made-up one), duplicates, a list brought in as a
+file, locking the app (never with a real Face ID or code).
 
 Not tried yet with a real account of any music service. If one does not sign in, that is what we want to hear about.
 
 Does not work, or not yet:
 
-- **syncs by themselves, or with the iPhone locked.** iOS stops every app about half a minute after you leave it. Start a sync
-  and leave Trackhop open: it can keep the screen on for you. For syncs every night, use
-  [Trackhop on Docker](docker) or [Desktop](desktop), and the iPhone to look at them;
-- **official sign-ins without a key**: Spotify, TIDAL, Deezer and YouTube Music ask for a free developer key of your own, as on
-  Docker. Each service's page in Trackhop says how to get it. **Apple Music's** official way is not there yet;
+- **syncs by themselves.** iOS stops every app about half a minute after you leave it. Start a sync and leave Trackhop open:
+  it can keep the screen on for you. For syncs every night, use [Trackhop on Docker](docker) or [Desktop](desktop), and the
+  iPhone to look at them;
+{% comment %} iOS 26: KEEP this point if the test on real iPhones confirms it, DELETE it if not. {% endcomment -%}
+- **from iOS 26** a sync you start by hand can go on after you leave the app or lock the iPhone: iOS shows its progress at
+  the top and you can stop it there. iOS can still end it when it wants; Trackhop then goes on when you open it again.
+  In our tests it went on for 2 to 3 minutes; longer than that is *(not tried by us)*, and so is the same with an app
+  installed as described here;
+{% comment %} iOS 26: end of the point. {% endcomment -%}
+- **official sign-ins without a key**: Spotify, TIDAL, Deezer and YouTube Music ask for a free developer key of your own, as
+  on Docker. Each service's page in Trackhop says how to get it. **Apple Music's** official way is not there yet;
 - **languages**: many pages are in English only;
 - the Android app's widgets and shortcuts.
 
 ## Before you start
 
-The app is not on the App Store. You install it with [SideStore](https://sidestore.io), a free app made by other people,
-not by us. Leave yourself some time for the first install: it does not always work at the first try. You need:
+The app is **not on the App Store yet**. Apple lets you put an app on your own iPhone with a free Apple Account, through a
+computer. The tools that do it are free and open source, and made by other people, not by us. You need:
 
-- an iPhone or iPad with a passcode. SideStore asks for **iOS 15 or later**, but people report trouble on iOS 16, and
-  iOS 27 is *(to be confirmed)*;
-- a **computer** (Windows, Mac or Linux) and a cable, for the first install only;
-- **Wi-Fi**: mobile data is not enough;
-- an **Apple Account**, free. You type its password in iloader and in SideStore, so we suggest a second account made for
-  this. Always use the same one: with another account the app starts again from empty;
-- a free place: Apple allows **3 apps** installed this way, and SideStore is one of them.
+- an **iPhone or iPad with a passcode**, with iOS 15 or later;
+- a **computer** (Windows, Mac or Linux) and a **cable**. There is no way without a computer;
+- an **Apple Account**, free. You type its password into these tools. They say they send it only to Apple, but we cannot
+  check that for you, so we suggest **a second Apple Account made for this**. Apple asks for a phone number and a code on
+  every new account; the number can be the one you already use. Always use the same account: with another one the app
+  starts again from empty;
+- **Wi-Fi**;
+- a **free place**: Apple allows 3 apps installed this way on one iPhone.
 
-### The VPN app
+**What you risk.** Apple allows this for developers who try their own apps; these tools use it for everybody's. We found no
+report of an account closed for it. SideStore's own help says that some accounts were locked when the sign-in went through
+old helper servers: one more reason for a second account. To install, you turn on *Developer Mode* (from iOS 16), which makes the iPhone a little less protected: turn it off
+when you stop.
 
-SideStore needs a small VPN app to talk to your own iPhone. Nothing leaves the phone. Its guide asks for **LocalDevVPN**,
-but Apple has removed it from the App Store.
+### Which way?
 
-- **You had it before**: download it again from your purchases in the App Store.
-- **You never had it**: use the free **WireGuard** app from the App Store, set up as in step 4 *(to be confirmed)*.
-- **Or without any VPN**: [AltStore Classic](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows), from
-  which SideStore was born, installs apps the same way with a program on your computer, AltServer. The renewal then needs that
-  computer on, with AltServer open, on the same Wi-Fi *(to be confirmed: we have not tried Trackhop with it)*.
+| | **A. The short way** | **B. With SideStore** |
+|---|---|---|
+| On the computer | iloader | iloader |
+| On the iPhone | nothing more | SideStore and WireGuard |
+| Steps | 4 | 7 |
+| Time, about *(not tried by us)* | 15 minutes | 30 to 40 minutes |
+| Every 7 days | cable and computer again, 3 minutes | on the iPhone, on Wi-Fi, 1 minute |
+| Updates | you download the new file | SideStore shows them |
+| Places used, of 3 | 1 | 2 |
+| Password typed | once, on the computer | twice: computer and iPhone |
 
-## Install SideStore
+**Take A** to try Trackhop for a week or two. **Take B** if you want to keep it and renew without the computer.
+You can go from A to B later and keep your data, if you use the same Apple Account and do not delete Trackhop
+*(not tried by us)*.
 
-These are the steps of [SideStore's guide](https://docs.sidestore.io/docs/installation/prerequisites): if the two differ,
-follow theirs.
+{% if site.data.iphone_alpha.sidestore_broken %}
+> **State on 30 December 2026.** Since 26 December many people cannot sign in **inside SideStore**: it answers *"Your
+> account information was entered incorrectly (-20970)"* with the right password
+> ([their issue 1861](https://github.com/SideStore/SideStore/issues/1861)). No corrected SideStore is out yet. iloader was
+> corrected on 26 December (version 2.4.8). **Until SideStore is corrected, take way A.** We update this line.
+{% endif %}
 
-1. **On the computer**, install [iloader](https://iloader.app). On Windows install
-   [iTunes](https://www.apple.com/itunes/download/win64) first.
-2. Connect the iPhone with the cable and tap **Trust**. In iloader sign in with the Apple Account, choose your iPhone, then
-   **Install SideStore (Stable)**. iloader also puts the *pairing file* on the phone: it is what lets SideStore install apps.
-3. **On the iPhone**, open **Settings › General › VPN & Device Management**, tap your Apple Account, then **Trust**. On iOS 18
-   and later the button is **Allow & Restart**. From iOS 16, also turn on **Settings › Privacy & Security › Developer Mode**:
-   the iPhone restarts.
-4. **The VPN.** With LocalDevVPN: open it and tap **Connect**. With WireGuard *(to be confirmed)*:
-   1. in SideStore open **Settings › User Customizations** and use **Export WireGuard Config** to send the file to WireGuard;
-   2. in the same place turn on **EMProxy (WireGuard) Server**: SideStore closes, open it again;
-   3. in **Settings › Connection Config**, under **User Configuration**, write `10.7.0.1` in **Device IP**;
-   4. turn the tunnel on in WireGuard.
-5. Open SideStore and sign in with **the same Apple Account**. In **My Apps** tap the **7 DAYS** counter next to SideStore.
-   If it asks about the certificate, say yes. SideStore closes and comes back after a few seconds.
+Your computer and your iOS change only these points:
 
-## Install Trackhop
+- **Windows**: install [iTunes](https://www.apple.com/itunes/download/win64) first, from Apple's site. iloader needs its
+  drivers. 32-bit Windows and Windows 10 on Arm do not work. **Mac**: nothing more. **Linux**: `usbmuxd`, often there already.
+- **iOS 15**: no Developer Mode to turn on. **iOS 16 and 17**: Developer Mode. **iOS 18 and later**: Developer Mode, and
+  the iPhone restarts once more when you trust the app.
+- **iOS 16**: several people report that SideStore cannot reach the iPhone
+  ([issue 1466](https://github.com/SideStore/SideStore/issues/1466)), a few on iOS 18 and 26 too. On iOS 16 take way A.
+- **iOS 27 and iPadOS 27**: some reports of renewals that fail in SideStore. If it happens, take way A and tell us.
 
-1. With the VPN on, open this link on the iPhone: `sidestore://source?url=https://trackhop.org/ios/source.json`
-   *(not online yet)*. It adds Trackhop to SideStore.
-2. Open **Trackhop** in SideStore and install it.
-3. The first time you add a server at home, the iPhone asks if Trackhop may find devices on your **local network**: allow it.
-   You can change it in **Settings › Privacy & Security › Local Network**.
+## A. The short way
 
-## Every 7 days
+1. **On the computer**, install [iloader](https://iloader.app) (on Windows: iTunes first). Download **Trackhop.ipa** from
+   [our iPhone page](/ios/).
+2. Connect the iPhone with the cable and unlock it. Tap **Trust** on the iPhone and type your passcode. In iloader sign in
+   with the Apple Account and choose your iPhone.
+3. Click **Import IPA** and choose the file you downloaded (its name is `Trackhop-iphone-` and the
+   version). Wait for the end.
+4. **On the iPhone**, open **Settings › General › VPN & Device Management**, tap your Apple Account under *Developer App*,
+   then **Trust**. On iOS 18 and later the button is **Allow & Restart**. From iOS 16, also turn on
+   **Settings › Privacy & Security › Developer Mode** (at the bottom): the iPhone restarts and asks once more.
 
-Apple lets apps installed this way work for **7 days**. Then they no longer open until you renew them. It is Apple's rule for
-free accounts, and we cannot change it. **You renew it on the iPhone itself, without a computer**:
+Open Trackhop. Steps 3 and 4 are *(not tried by us)* with Trackhop.
 
-- **By hand**: on Wi-Fi, turn the VPN on, open SideStore, **My Apps › Refresh All**. Do it every five or six days. If it fails
-  with WireGuard, close SideStore completely, open it and try again.
+**Every 7 days**, and for every update: connect the iPhone, open iloader, **Import IPA** with the newest file from
+[our iPhone page](/ios/).
+Do **not** delete Trackhop first: your data stays only if you install over it *(not tried by us)*.
+
+## B. With SideStore
+
+These are the steps of [SideStore's guide](https://docs.sidestore.io/docs/installation/prerequisites), as it is since
+26 December 2026. If the two differ, follow theirs.
+
+SideStore talks to your own iPhone through a small VPN. Nothing leaves the phone. Its guide now uses the free **WireGuard**
+app. The apps it used before, LocalDevVPN and StosVPN, are no longer in the App Store: if you still have one of them, turn
+it on in place of WireGuard and skip steps 1 and 5.
+
+1. **On the iPhone**, install [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) from the App Store. Download
+   [SideStore's tunnel file](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf). In WireGuard tap
+   **+**, **Create from file or archive**, choose `SideStore.conf`, and **Allow** the VPN. Turn the **SideStore** tunnel on.
+2. **On the computer**, install [iloader](https://iloader.app) (on Windows: iTunes first).
+3. Connect the iPhone with the cable and unlock it. Tap **Trust** on the iPhone. In iloader sign in with the Apple Account,
+   choose your iPhone, then **SideStore (Stable)**. iloader also puts the *pairing file* on the phone: it is what lets
+   SideStore install apps.
+4. **On the iPhone**, trust the app and turn on Developer Mode, as in step 4 of way A.
+5. With the WireGuard tunnel on, open **SideStore** and allow the local network if it asks. Go to
+   **Settings › User Customizations**, turn on **EMProxy (WireGuard) Server**, tap **Restart Now**, and open SideStore again.
+6. In SideStore sign in with **the same Apple Account**. In **My Apps** tap the **7 DAYS** counter next to SideStore. If it
+   asks about the certificate, say **Yes** or **Refresh Now**. SideStore closes and comes back after a few seconds.
+
+7. With the tunnel on, open [our iPhone page](/ios/) on the iPhone and tap
+   **Add to SideStore**. Open **Trackhop** in SideStore and install it.
+
+All of way B is *(not tried by us)*.
+
+**You already use WireGuard** for your server at home? Then you have the app and know step 1. Two things to know:
+iOS runs one tunnel at a time, so your home tunnel is off while the SideStore one is on. You need the SideStore tunnel only
+while you install, update or renew: a minute. And if your home tunnel turns itself on (*On-Demand*), it can take the place
+back in the middle: turn On-Demand off for that minute *(not tried by us)*. Do not put the two tunnels into one.
+
+**Every 7 days**, on the iPhone itself:
+
+- **By hand**: on Wi-Fi (mobile data is not enough), turn the SideStore tunnel on, open SideStore, **My Apps › Refresh All**.
+  Do it every five or six days. If it fails, close SideStore completely, open it and try again: with WireGuard this is a
+  known fault ([issue 1839](https://github.com/SideStore/SideStore/issues/1839)).
 - **By itself**: SideStore tries in the background, but iOS decides when. Do not count on it. In Apple's Shortcuts app there
-  is also **Refresh All Apps**, which you can run on a schedule; Wi-Fi and the VPN still have to be on.
-- **Your data stays** when you renew. If the 7 days have passed, do not delete the app: renew it
-  *(to be confirmed on a real iPhone)*.
-- The computer comes back only if the pairing file stops working: after an iOS update, sometimes on other days too. Connect the iPhone to the computer and
-  [replace it with iloader](https://docs.sidestore.io/docs/advanced/pairing-file).
+  is also **Refresh All Apps**, which you can run on a schedule; Wi-Fi and the tunnel still have to be on.
+- **Do not let the 7 days run out.** SideStore runs out together with Trackhop, and then it does not open either. You then
+  need the computer: do step 3 again **without deleting anything**, and renew *(not tried by us)*.
+- The computer also comes back if the pairing file stops working: after an iOS update, sometimes on other days too.
+  [Replace it with iloader](https://docs.sidestore.io/docs/advanced/pairing-file).
 
-## Updates
+**Updates**: SideStore shows **Update** next to Trackhop when there is one.
 
-SideStore shows an **update** next to Trackhop when there is one. Do not delete the app first: deleting it deletes its data.
+## With both ways
+
+- **The first time you add a server at home**, the iPhone asks if Trackhop may find devices on your **local network**: allow
+  it. You can change it in **Settings › Privacy & Security › Local Network**.
+- **After 7 days without a renewal** Trackhop no longer opens. Your data is still there: renew, do not delete
+  *(not tried by us)*.
+- **Never delete Trackhop to "fix" something**: deleting it deletes its servers, syncs and passwords.
 
 ## When something fails
 
-**SideStore does not install, sign in or renew?** We cannot fix that: see
-[its list of common problems](https://docs.sidestore.io/docs/troubleshooting/common-issues).
+**iloader or SideStore does not install, sign in or renew?** We cannot fix that, but tell us where you stopped: it is what we
+most need to know. Their own help: [SideStore's common problems](https://docs.sidestore.io/docs/troubleshooting/common-issues)
+and [error codes](https://docs.sidestore.io/docs/troubleshooting/error-codes); for iloader, the *idevice* Discord linked from
+[its page](https://iloader.app).
 
-**Trackhop does something wrong?** Tell us in an
-[issue](https://github.com/xlollx/Trackhop/issues/new/choose), in English or Italian. Write:
+**Trackhop does something wrong?** Tell us with [this form](https://github.com/xlollx/Trackhop/issues/new?template=iphone_alpha.yml),
+in English or Italian. It asks for:
 
 - the iPhone model and the iOS version;
-- Trackhop's version, at the bottom of **Settings**, and SideStore's;
+- how you installed it (A or B), and the versions of Trackhop (at the bottom of **Settings**), iloader and SideStore;
 - which music services or server you use (for example Navidrome 0.58), and whether the iPhone was at home or away;
 - what you did, what you expected and what you saw. A picture helps;
-- the log: **Settings › Log**, then **Report an issue on GitHub**, which fills it in for you.
+- the log: in Trackhop, **Settings › Log › Share the log**. It gives you a file: read it, then attach it to the issue.
 
 **Never send passwords, your server's address or your Apple Account.** The log can hold the address of your server, your user
-name and the names of songs and playlists. Issues are public: read the log, and look at the picture, and take out what is
-yours before you send them.
+name and the names of songs and playlists. Issues are public: read the log, look at the picture, and take out what is yours
+before you send them.
 
-It works? Tell us that too, with the iPhone model and the iOS version. We have no iPhone of our own, so it is how we learn
-where it runs.
+It works? [Tell us that too](https://github.com/xlollx/Trackhop/issues/new?template=iphone_alpha.yml), with the iPhone model, the iOS version and the way you took. We have no iPhone of our own, so it
+is how we learn where it runs.
 
 ## Stop trying it
 
-Delete Trackhop like any other app. The playlists it made stay on your services. If you have no other app from SideStore,
-delete SideStore and the VPN app too, and turn off Developer Mode.
+Delete Trackhop like any other app. The playlists it made stay on your services. If you have no other app installed this
+way, delete SideStore too, delete the **SideStore** tunnel in WireGuard, and turn off Developer Mode.
 
 [Italiano](alpha-su-iphone)
