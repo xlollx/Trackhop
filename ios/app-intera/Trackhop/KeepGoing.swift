@@ -65,7 +65,7 @@ final class KeepGoing {
         switch state {
         case .idle: if front { ask(going) }
         case .asked(let at): if Date().timeIntervalSince(at) > 8 { cancel(); no(.silent, "iOS took the request and never answered; background refresh \(UIApplication.shared.backgroundRefreshStatus.rawValue), low power \(ProcessInfo.processInfo.isLowPowerModeEnabled), names \(Self.oldSigner ? "of a shorter id" : "of this id")") }
-        case .on: tell(going)
+        case .on: tell(going); if !front { part(going) }
         // Busy a moment ago, iOS may not be now: asked again while the app is still in front, a few times.
         case .no(let why): if front, why == .refused || why == .silent, tries < 4, Date().timeIntervalSince(refused) > 20 { ask(going) }
         }
@@ -121,11 +121,32 @@ final class KeepGoing {
 
     private func started(_ new: BGTask) {
         guard #available(iOS 26.0, *), let t = new as? BGContinuedProcessingTask, asking, let before else { return new.setTaskCompleted(success: false) }
-        task = t; state = .on; tries = 0
+        task = t; state = .on; tries = 0; began = Date()
         t.expirationHandler = { [weak self] in DispatchQueue.main.async { self?.expired() } }
         told = .distantPast
         tell(before)
         log(Signing.hidden("a sync may go on off the screen, as \(name)"))
+    }
+
+    // TRIAL, not for the app: a new task from off the screen every PARTS seconds, to see whether iOS allows it and whether it still asks.
+    private let parts = ProcessInfo.processInfo.environment["PARTS"].flatMap(TimeInterval.init)
+    private var began = Date(), tried = Date.distantPast, next: String?
+    private func part(_ going: Going) {
+        guard let parts, #available(iOS 26.0, *), Date().timeIntervalSince(began) > parts, Date().timeIntervalSince(tried) > 60 else { return }
+        tried = Date()
+        guard let name = Self.free(), BGTaskScheduler.shared.register(forTaskWithIdentifier: name, using: .main, launchHandler: { [weak self] in self?.follows($0) }) else { return log("PART: the name was not taken") }
+        let request = BGContinuedProcessingTaskRequest(identifier: name, title: going.title, subtitle: going.words)
+        request.strategy = .fail
+        do { try BGTaskScheduler.shared.submit(request); next = name; log("PART: iOS took the request made off the screen") } catch { let e = error as NSError; log("PART: iOS refused it off the screen: \(e.domain) \(e.code)") }
+    }
+    private func follows(_ new: BGTask) {
+        guard #available(iOS 26.0, *), let t = new as? BGContinuedProcessingTask, on, let before else { return new.setTaskCompleted(success: false) }
+        let old = task
+        task = t; began = Date(); told = .distantPast
+        t.expirationHandler = { [weak self] in DispatchQueue.main.async { self?.expired() } }
+        tell(before)
+        old?.setTaskCompleted(success: true)
+        log("PART: a new task began off the screen")
     }
 
     private func expired() {

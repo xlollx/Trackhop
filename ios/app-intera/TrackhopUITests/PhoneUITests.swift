@@ -248,6 +248,54 @@ final class PhoneUITests: XCTestCase {
         shot("60-log")
     }
 
+    /// TRIAL: a new task every four minutes, off the screen.
+    func test8Parts() { trial("parts", pace: 3, parts: "240", minutes: 18) }
+    /// TRIAL: one task, at the pace of a real service (about 40 songs a minute).
+    func test8Pace() { trial("pace", pace: 0.3, parts: nil, minutes: 18) }
+    /// TRIAL: one task, slow, nobody answers.
+    func test8NoAnswer() { trial("silence", pace: 3, parts: nil, minutes: 28) }
+    private func trial(_ what: String, pace: Double, parts: String?, minutes: Int) {
+        guard goesOn, let server = Self.server else { return print("PHONE: not here") }
+        app.terminate(); app.launchEnvironment["PARTS"] = parts; start()
+        server.pace = pace
+        defer { server.pace = 0 }
+        noLookUps()
+        let had = server.searches
+        paste("List \(what)", (1...900).map { "Xq\(what) \($0) - Zv \($0)" })
+        send("List \(what)")
+        press("Run now")
+        _ = strip(of: 900)
+        let out = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch
+        if out.waitForExistence(timeout: 5) { out.tap() }
+        let asked = Date()
+        while server.searches == had, Date().timeIntervalSince(asked) < 120 { sleep(2) }
+        let left = Date()
+        let lock = NSSelectorFromString("pressLockButton")
+        if XCUIDevice.shared.responds(to: lock) { _ = XCUIDevice.shared.perform(lock) }
+        sleep(5)
+        print("PHONE: \(what): locked \(app.state != .runningForeground)")
+        if app.state == .runningForeground { XCUIDevice.shared.press(.home) }
+        var all: [Int] = [], seen = false
+        for minute in 1...minutes {
+            let before = server.searches
+            sleep(55)
+            all.append(server.searches - before)
+            let question = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Do you want to continue'")).firstMatch.exists
+            if question != seen { seen = question; print("PHONE: \(what): iOS's question is \(question ? "there" : "gone") at \(Int(Date().timeIntervalSince(left))) s"); shot("8-\(what)-\(minute)-\(question)") }
+            else if minute % 6 == 0 { shot("8-\(what)-\(minute)") }
+            if Date().timeIntervalSince(server.lastSearch) > 90 { break }
+        }
+        print("PHONE: \(what): searches in each minute \(all.map(String.init).joined(separator: " ")); the last \(Int(server.lastSearch.timeIntervalSince(left))) s after leaving")
+        shot("8-\(what)-end")
+        XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
+        app.activate(); sleep(5)
+        shot("8-\(what)-back")
+        server.pace = 0
+        toTheEnd(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ of 900'")).firstMatch)
+        answers()
+        app.terminate(); app.launchEnvironment["PARTS"] = nil
+    }
+
     /// The five places of the bar and a form, in the light theme and in the dark one: for who looks at them, beside Android's.
     func test6TheFiveScreensLightAndDark() {
         for (theme, name) in [("Light", "20-light"), ("Dark", "30-dark")] {
