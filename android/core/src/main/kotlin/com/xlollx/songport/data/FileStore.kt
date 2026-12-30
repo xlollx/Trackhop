@@ -733,9 +733,12 @@ open class FileStore(val dir: File) {
     }
 
     /** Scrive subito (es. prima che il processo venga fermato). */
-    fun flush() {
+    fun flush() { written() }
+
+    /** [flush], saying whether the file has it now: not when the disk refused it, nor when this store is closed. */
+    internal fun written(): Boolean {
         synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null }
-        writeNow()
+        return write().also { if (!it) tryAgainLater() }
     }
 
     @Volatile private var closed = false
@@ -1095,12 +1098,12 @@ open class FileStore(val dir: File) {
     fun lastNotFound(job: com.xlollx.songport.model.SyncJob): List<String> =
         data.reports.filter { it.jobId == job.id && !it.partial && !it.skipped }.maxByOrNull { it.startedEpoch }?.unmatchedTracks?.map { it.id }.orEmpty()
 
-    fun putMisses(keys: Collection<String>) {
+    fun putMisses(keys: Collection<String>, at: Long = System.currentTimeMillis()) {
         if (keys.isEmpty()) return
         val now = System.currentTimeMillis()
         update { d ->
             val kept = if (d.missRevision == Matcher.REVISION) d.missCache.filter { (k, at) -> now - at < MISS_TTL_MS && missValid(d, k) } else emptyMap()
-            var cache = kept + keys.associateWith { now }
+            var cache = kept + keys.associateWith { maxOf(at, kept[it] ?: 0L) }
             if (cache.size > MAX_CACHE) cache = cache.entries.drop(cache.size - MAX_CACHE).associate { it.key to it.value }
             d.copy(missCache = cache, missRevision = Matcher.REVISION, serverMissRevision = Matcher.SERVER_REVISION)
         }

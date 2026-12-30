@@ -48,6 +48,8 @@ final class WholeUITests: XCTestCase {
         shot("04-ios-asks")
         asks.tap()
         let allow = app.webViews.links["Allow"].firstMatch
+        // This one too, on a slow machine (run 52731599147).
+        if !allow.waitForExistence(timeout: 10), asks.exists { asks.tap() }
         XCTAssert(allow.waitForExistence(timeout: 30), "the service's page did not open")
         shot("05-the-service")
         allow.tap()
@@ -105,7 +107,10 @@ final class WholeUITests: XCTestCase {
         let find = web.searchFields.firstMatch
         XCTAssert(find.waitForExistence(timeout: 20))
         find.tap(); find.typeText("Deezer\n")
+        // The answer to the search takes the place of the list: found on the one and tapped on the other, the tap is lost.
+        XCTAssert(web.links["Clear search"].waitForExistence(timeout: 20))
         link("Deezer", part: true)
+        if !web.buttons["Add"].firstMatch.waitForExistence(timeout: 8) { link("Deezer", part: true) }
         shot("14-deezer")
         // Two ways in, the quick one first.
         press("Add")
