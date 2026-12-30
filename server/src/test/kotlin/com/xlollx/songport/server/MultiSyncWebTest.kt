@@ -1269,7 +1269,7 @@ class MultiSyncWebTest {
     }
 
     @Test fun aClassicSyncIsMadeAfterGoingThereAndBack() {
-        val c = Shown(get("/syncs/new?src=fa&dst=fc").body()).set("dstPlaylist", "cmix").to(multi).tick("fd").to(classic)
+        val c = Shown(get("/syncs/new?src=fa&dst=fc").body()).set("srcPlaylist", "mix").set("dstPlaylist", "cmix").to(multi).tick("fd").to(classic)
         assertTrue(c.send("/syncs").location().contains("ok="))
         val j = env.store.data.jobs.single()
         assertEquals("fa:mix>fc:cmix", "${j.source.provider}:${j.source.playlistId}>${j.target.provider}:${j.target.playlistId}")
@@ -1280,7 +1280,9 @@ class MultiSyncWebTest {
         // The first step only shows the first of each list: the multi sync still asks where it starts.
         val first = Shown(get("/syncs/new").body())
         val page = first.set("src", "fd").set("dst", "fb").press(multi)
-        assertTrue(page, page.contains("class=\"nway-pick\"") && !page.contains("<form method=\"post\" action=\"/multi\""))
+        // (A phone has the whole form under it, with no start in it.)
+        assertTrue(page, page.contains("class=\"nway-pick\"") && !page.substringBefore("<div class=\"ph\"><form").contains("<form method=\"post\" action=\"/multi\""))
+        assertNull(Shown(page.substringAfter("<div class=\"ph\"><form").let { "<form$it" })["srcPlaylist"])
         // Straight back: as it was.
         fun link(html: String, text: String) = Regex("<a href=\"([^\"]*)\">(?:<span[^>]*>.</span> )?$text</a>").find(html)!!.groupValues[1].replace("&amp;", "&")
         val back = Shown(get(link(page, classic)).body())

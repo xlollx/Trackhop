@@ -48,10 +48,10 @@ internal fun Web.placeCard(job: SyncJob): String {
 }
 
 /** A multi sync's "Style" on its page: the colour, its name and the star. */
-internal fun Web.multiStyleCard(group: SharedGroup, anchor: SyncJob): String =
-    """<h2>${th("job_style")}</h2><form method="post" action="/multi/${q(group.id)}/style" class="card">${colourFields(anchor)}
+internal fun Web.multiStyleCard(group: SharedGroup, anchor: SyncJob, title: Boolean = true): String =
+    (if (title) "<h2>${th("job_style")}</h2>" else "") + """<form method="post" action="/multi/${q(group.id)}/style" class="card">${colourFields(anchor)}
 <label class="check"><input type="checkbox" name="favorite"${if (anchor.favorite) " checked" else ""}> ${th("web_favourite_shown_first")}</label>
-<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""" + placeCard(anchor)
+<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>"""
 
 /** POST of [multiStyleCard], or of the star alone from the card's menu ([starOnly]). The look is the first sync's and of its other half. */
 internal fun Web.saveMultiStyle(r: Web.Req, group: SharedGroup, starOnly: Boolean): Boolean {
@@ -67,6 +67,16 @@ internal fun Web.saveStyle(r: Web.Req, anchor: SyncJob, starOnly: Boolean) {
         val star = if (starOnly) !anchor.favorite else r.form["favorite"] != null
         val next = d.copy(jobs = d.jobs.map { if (it.id in ids) it.copy(favorite = star) else it })
         if (starOnly) next else Labels.styled(next, ids, pick, r.form["labelName"].orEmpty())
+    }
+}
+
+/** The colour and the tags of an editor's form on [anchor] and its other half; the colour's name stays as it is. */
+internal fun Web.saveLook(r: Web.Req, anchor: SyncJob) {
+    val pick = pickedColour(r.form)
+    val tags = tagsOf(r.form["tags"])
+    env.store.update { d ->
+        val ids = d.jobs.filter { it.id == anchor.id || it.id == anchor.linkedJobId || it.linkedJobId == anchor.id }.mapTo(HashSet()) { it.id }
+        Labels.styled(d.copy(jobs = d.jobs.map { if (it.id in ids) it.copy(tags = tags) else it }), ids, pick, Labels.find(d.settings.labels, pick)?.name.orEmpty())
     }
 }
 

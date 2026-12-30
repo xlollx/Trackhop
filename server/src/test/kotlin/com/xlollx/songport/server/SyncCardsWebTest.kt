@@ -106,7 +106,9 @@ class SyncCardsWebTest {
         val road = card("sync-road")
         assertEquals(3, Regex("action=\"/syncs/road/preview\"").findAll(road).count())
         assertTrue("""<a class="button secondary" href="/syncs/road#edit">Edit</a>""" in road.substringBefore("class=\"cf\""))
-        assertTrue("the form Edit leads to", """action="/syncs/road/schedule" class="card" id="edit"""" in f.get("/syncs/road").body())
+        assertTrue("the form Edit leads to", """action="/syncs/road/schedule" class="card wd" id="edit"""" in f.get("/syncs/road").body())
+        // On a phone it leads to the editor, a page of its own.
+        assertTrue("href=\"/syncs/road/edit\"" in road.substringAfter("class=\"cf\""))
         // The sync's own page has them already, and no menu of the list.
         assertFalse("class=\"menu\"" in f.get("/syncs/road").body().substringBefore("id=\"edit\""))
         assertEquals(303, f.post("/syncs/road/preview", "home=/").statusCode())

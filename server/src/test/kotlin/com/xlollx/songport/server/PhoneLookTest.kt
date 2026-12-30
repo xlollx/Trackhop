@@ -101,7 +101,13 @@ class PhoneLookTest {
         assertTrue(css.startsWith(".ph{display:none}"))
         // The Discover page is new, for every width: its own two names, and nothing else.
         assertTrue(PhoneLook.DISCOVER_CSS.lines().filter { it.isNotBlank() }.all { it.startsWith(".hop") || it.startsWith(".disc") } && PhoneLook.DISCOVER_CSS.trim() in css)
-        var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").trim()
+        // So is the page where a playlist is chosen, with its rows and pictures: classes of its own, on nothing a page had before.
+        val editor = LookCss.names(EditorCss.EVERYWHERE)
+        val mine = Regex("[.](?:th|pf|pf-[a-z]|t-[a-z]+|step|steps|tt|strip|tile-s|mk-s|pl-[a-z]+|plr|irow|rows-b)\\b|button[.]chip\\b")
+        for (rule in Regex("[^{}]+(?=[{])").findAll(EditorCss.EVERYWHERE.replace(Regex("url[(]\"[^\"]*\"[)]"), "")).map { it.value.trim() }) if (!rule.startsWith("@supports")) for (one in rule.split(','))
+            assertTrue(one, mine.containsMatchIn(one))
+        assertTrue(editor.trim() in css)
+        var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").trim()
         while (rest.isNotEmpty()) {
             val query = rest.substringBefore('{')
             assertTrue(query, query.startsWith("@media ") && query.removePrefix("@media ").split(',').all { "max-width:599px" in it || ("max-width:960px" in it && "max-height:480px" in it && "pointer:coarse" in it) })

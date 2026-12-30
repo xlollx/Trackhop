@@ -67,7 +67,10 @@ internal fun Web.sourceEnd(p: MusicProvider?, typed: NewSyncForm): EditorEnd {
     val id = typed["srcPlaylist"]; val link = typed["srcLink"]
     if (p != null && link.isNotBlank()) return shelf.opened(p.id, link).let { EditorEnd(p, id, it?.name?.takeIf(String::isNotBlank) ?: link, it?.trackCount ?: -1, link) }
     if (p == null || id.isEmpty()) return EditorEnd(p, "", null)
-    val known = shelf.find(p.id, id) ?: runCatching { runBlocking { shelf.lists(env, p, PlaylistShelf.KEEP) } }.getOrNull()?.from?.firstOrNull { it.id == id }
+    val known = shelf.find(p.id, id) ?: runCatching { runBlocking { shelf.lists(env, p, PlaylistShelf.KEEP) } }.let { read ->
+        // Read, and it is not there: nothing is chosen, and what the address said is not repeated.
+        if (read.isSuccess) read.getOrThrow().from.firstOrNull { it.id == id } ?: return EditorEnd(p, "", null) else null
+    }
     return EditorEnd(p, id, known?.let { playlistSaid(id, it.name) } ?: playlistSaid(id, id), known?.trackCount ?: -1)
 }
 
@@ -93,7 +96,7 @@ internal fun Web.targetStep(end: EditorEnd, none: Boolean, pick: String?, newNam
     if (p == null) return step(2, "editor_target", Help.button("target"), """<div class="$only">${playlistField("dst", pick, null, null, "", playlistThumb(null, null, null))}</div>$wide""", only)
     val can = p.canCreatePlaylists
     val new = end.id.isEmpty() && !none && can
-    fun off(o: Boolean) = if (o) " off" else ""
+    fun off(o: Boolean) = if (o) " t-off" else ""
     val old = playlistField("dst", pick, p, end.name, whereSaid(p, end.tracks), playlistThumb(p.id, end.id, end.name, p.isLikes(end.id)))
     val fresh = playlistField("dst", pick, p, newName.ifBlank { sourceName ?: tx("editor_new_playlist") }, p.label(env), NEW_THUMB)
     val switch = if (pick == null) "" else """<div class="$only"><label class="check"><input type="checkbox" name="${NewSyncForm.PHONE}new"${if (new) " checked" else ""}${if (can) "" else " disabled"}> <span>${th("editor_new_playlist")}</span>${Help.button("new")}</label></div>""" +
@@ -363,8 +366,8 @@ internal fun Web.editPage(r: Web.Req, job: SyncJob) {
         (if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else scheduleFields(was) + synologyField(dst, acked = typed["synologyAck"] == "on") + optionFields(was, src, dst, pair = if (sent["pair"] == "1") (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") else null)) +
         """<input type="hidden" name="enabledIs" value="1"><label class="check"><input type="checkbox" name="enabled"${if (sent["enabledIs"] == "1") (if (sent["enabled"] == "on") " checked" else "") else if (job.enabled) " checked" else ""}> <span>${th("editor_enabled")}</span></label>""" +
         (if (job.radio != null) "" else matchingFields(was, order = false))
-    body.append("""<form method="post" action="/syncs/$id/schedule" class="steps">${NewSyncForm.ENTER}<div class="card">$ends${sourceStep(source, if (fixed) null else pick, "")}${targetStep(target, typed["dstPlaylist"] == NewSyncForm.NONE, if (twin) null else pick, typed["newName"], source.name, "")}${step(3, "editor_step_options", "", options)}
-<p class="pin"><button>${th("web_lidarr_save")}</button> <a class="button secondary" href="/syncs/$id">${th("cancel")}</a></p></div></form>""")
+    body.append("""<div class="steps"><form method="post" action="/syncs/$id/schedule">${NewSyncForm.ENTER}<div class="card">$ends${sourceStep(source, if (fixed) null else pick, "")}${targetStep(target, typed["dstPlaylist"] == NewSyncForm.NONE, if (twin) null else pick, typed["newName"], source.name, "")}${step(3, "editor_step_options", "", options)}
+<p class="pin"><button>${th("web_lidarr_save")}</button> <a class="button secondary" href="/syncs/$id">${th("cancel")}</a></p></div></form></div>""")
     send(r.ex, 200, page(tx("editor_title_edit"), body.toString()))
 }
 
@@ -453,7 +456,7 @@ internal object EditorCss {
 .pf-t{flex:1;min-width:0;display:flex;flex-direction:column;font-weight:400}.pf-t>small{font-size:12px;font-weight:500;color:var(--link)}.pf-t>b,.pf-t>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}.pf-t>b{font-weight:600}.pf-t>span{color:var(--ink-3)}
 .pf-t>.pf-w{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;color:var(--ink-3)}.pf-w>span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pf>i{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--link)}.pf>.open{width:24px;height:24px;background:var(--ink-3);-webkit-mask:DOWN center/24px no-repeat;mask:DOWN center/24px no-repeat}
-.off{display:none}@supports selector(:has(*)){.t-old,.t-new,.t-name{display:block}.step:has(input[name="p.new"]:checked) .t-old,.step:has(input[name="p.new"]:not(:checked)) .t-new,.step:has(input[name="p.new"]:not(:checked)) .t-name{display:none}}
+.t-off{display:none}@supports selector(:has(*)){.t-old,.t-new,.t-name{display:block}.step:has(input[name="p.new"]:checked) .t-old,.step:has(input[name="p.new"]:not(:checked)) .t-new,.step:has(input[name="p.new"]:not(:checked)) .t-name{display:none}}
 .steps .st-h{display:flex;align-items:center;gap:10px;margin:18px 0 10px}.steps .st-h.ph{display:none}.st-h>b{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-2);color:var(--accent-2-ink);font-size:12px}.st-h>span{flex:1}
 .step>div>.pf,.step .t-old>.pf,.step .t-new>.pf{margin-bottom:10px}
 .tt small{display:block;font-size:13px;line-height:1.4;font-weight:400;color:var(--ink-3)}
@@ -466,15 +469,16 @@ internal object EditorCss {
 .pl-list{margin:0 -8px}.pl-h{margin:10px 8px 4px;font-size:14px;color:var(--ink-3)}.pl-none{padding:8px}
 §§ .plr{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0;padding:8px;border-radius:16px;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:start;content-visibility:auto;contain-intrinsic-size:auto 64px}§§ .plr:hover{filter:none;background:var(--surface-2)}.plr[hidden]{display:none!important}
 .plr>span:last-child{flex:1;min-width:0}.plr b{display:block;font-weight:500;font-size:16px;line-height:1.35;overflow-wrap:anywhere}.plr small{display:block;font-size:13px;color:var(--ink-3)}§§ .plr.on{background:var(--accent-2);color:var(--accent-2-ink)}.plr.on small{color:inherit}.plr.on::after{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);-webkit-mask:TICK center/24px no-repeat;mask:TICK center/24px no-repeat}
+§§ .irow{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;margin:0;padding:8px 0;background:none;box-shadow:none;border-radius:12px;color:var(--ink);font:inherit;text-align:start}§§ .irow:hover{filter:none}.irow:focus-visible{outline:3px solid var(--link);outline-offset:2px}.irow>span:not(.logo):not(.mk-s){flex:1;min-width:0}.irow b{display:block;font-weight:500;font-size:16px;overflow-wrap:anywhere}.irow small{display:block;font-size:14px;color:var(--ink-3)}.irow .mk-s{flex:none;width:40px;height:40px;margin:0}.irow>.mi{flex:none;width:24px;height:24px;color:var(--ink-3)}.irow>.open{flex:none;width:24px;height:24px;transform:rotate(-90deg);background:var(--ink-3);-webkit-mask:DOWN center/24px no-repeat;mask:DOWN center/24px no-repeat}§§ .irow.bad{color:var(--err)}.irow.bad .mk-s{color:inherit}.rows-b{margin:12px 0 0;padding-top:4px;border-top:1px solid var(--line)}
 .plr:disabled{opacity:.6;cursor:default}
 """)
 
     val PHONE: String get() = drawn("""
-§§ .steps>.card,§§ .steps>.pin,§§ form.steps>.card{padding:0!important;margin:0!important;background:none;box-shadow:none;border-radius:0}
+§§ .steps>form>.card{padding:0!important;margin:0!important;background:none;box-shadow:none;border-radius:0}
 §§ .steps .step{margin:0 0 12px;padding:16px;border-radius:var(--card-r);background:var(--surface);box-shadow:var(--card-sh)}
 §§ .steps .st-h,§§ .steps .st-h.ph{display:flex;min-height:32px;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--link)}
 §§ .qm{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px -8px;color:var(--ink-3)}§§ .qm .mi{width:20px;height:20px}§§ .st-h>.qm{margin:-6px -6px -6px auto}
-§§ .sub{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px;font-size:14px;font-weight:600}§§ label.sw>.qm{position:absolute;right:60px;top:50%;margin:-22px 0 0}§§ label.sw:has(.qm){padding-right:108px}
+§§ .sub{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px;font-size:14px;font-weight:600}§§ label.sw>.qm{position:absolute;right:60px;top:50%;margin:-22px 0 0}§§ .tt{display:block;padding-inline-end:46px}
 §§ .steps .pin{margin:0 -16px!important}§§ .pin>.wd{display:none}
 §§ .fold-c{position:absolute;opacity:0;width:1px;height:1px}§§ .fold-t{display:flex!important;align-items:center;gap:12px;min-height:48px;margin:6px 0 0}§§ .fold-t>span{flex:1;min-width:0}§§ .fold-t small{display:block;font-size:13px;font-weight:400;color:var(--ink-3)}
 §§ .fold-t::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:DOWN center/24px no-repeat;mask:DOWN center/24px no-repeat}§§ .fold-c:checked~.fold-t::after{transform:rotate(180deg)}§§ .fold-c:focus-visible~.fold-t{outline:3px solid var(--link);outline-offset:2px}
@@ -484,10 +488,16 @@ internal object EditorCss {
 §§ .day>input[type=radio],§§ .pk>input[type=radio]{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;-webkit-appearance:none;appearance:none;margin:0;border:1px solid var(--ring);border-radius:18px;cursor:pointer}
 §§ .day>input[type=radio]:checked,§§ .pk>input[type=radio]:checked{background:var(--accent-2);border-color:transparent;box-shadow:0 0 0 1px var(--ink)}§§ .day>input[type=radio]:focus-visible,§§ .pk>input[type=radio]:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 §§ .w-said{margin:4px 0;font-size:16px;font-weight:600}§§ .w-range{width:100%;height:32px;margin:4px 0;accent-color:var(--accent)}§§ .when.js .w-every{display:none}§§ .when.nt .w-at,§§ .when.nd .w-days{display:none}
-@supports selector(:has(*)){§§ .when:has(input[value="0"]:checked) .w-at,§§ .when:has(input[value="60"]:checked) .w-at,§§ .when:has(input[value="360"]:checked) .w-at,§§ .when:has(input[value="0"]:checked) .w-days,§§ .when:has(input[value="60"]:checked) .w-days,§§ .when:has(input[value="360"]:checked) .w-days,§§ .when:has(input[value="1440"]:checked) .w-days{display:none}
+@supports selector(:has(*)){§§ label.sw:not(:has(.qm)) .tt{padding-inline-end:0}§§ .when:has(input[value="0"]:checked) .w-at,§§ .when:has(input[value="60"]:checked) .w-at,§§ .when:has(input[value="360"]:checked) .w-at,§§ .when:has(input[value="0"]:checked) .w-days,§§ .when:has(input[value="60"]:checked) .w-days,§§ .when:has(input[value="360"]:checked) .w-days,§§ .when:has(input[value="1440"]:checked) .w-days{display:none}
 §§ .sched:has(input[value=hand]:checked) .s-saved,§§ .sched:has(input[value=saved]:checked) .when{display:none}
 §§ .chg:has(input[name="p.archive"]:checked) .c-mirror,§§ .chg:has(input[name="p.archive"]:checked) .c-follows,§§ .chg:has(input[name="p.mirror"]:not(:checked)) .c-follows,§§ .chg:has(input[name="p.archive"]:checked)+.c-order,§§ .step:has(input[name=twoWay]:not(:checked)) .c-removals{display:none}}
 §§ .seg{display:flex;border:1px solid var(--ring);border-radius:24px;overflow:hidden;margin:0 0 10px}§§ .seg>label{position:relative;flex:1;margin:0;text-align:center}§§ .seg>label+label{border-inline-start:1px solid var(--ring)}§§ .seg input{position:absolute;opacity:0;width:1px;height:1px}§§ .seg span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 10px;font-weight:600;font-size:14px}§§ .seg input:checked+span{background:var(--accent-2);color:var(--accent-2-ink)}§§ .seg input:checked+span::before{content:"✓"}§§ .seg input:focus-visible+span{outline:3px solid var(--link);outline-offset:-3px}
+§§ .two{display:flex;flex-direction:column}§§ .two small{font-size:13px;font-weight:400;letter-spacing:0;opacity:.75;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+§§ .card.mv-top,§§ .card.mv{padding:0;margin-bottom:8px;background:none;box-shadow:none;border-radius:0}§§ .mv-find{position:relative}§§ .mv-find .mi{position:absolute;left:14px;top:50%;margin-top:-12px;color:var(--ink-3);pointer-events:none}§§ .mv-find input[type=search]{width:100%;padding-inline-start:48px}
+§§ .mv-part{display:flex;align-items:center;gap:8px}§§ .mv-part>small{flex:1;font-size:13px;line-height:1.4;color:var(--ink-3)}§§ .mv-part form{margin:0;flex:none}§§ button.txt{padding:12px 4px;background:none;box-shadow:none;color:var(--link)}§§ .pl-find>button{display:none}
+§§ .mv .lines tr{position:relative;display:grid;grid-template:"a h m" auto "b h m" auto/minmax(0,1fr) auto auto;gap:0 8px;align-items:center;min-height:64px;padding:8px 0}§§ .mv .lines td.main{order:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}§§ .mv td.main:first-child{grid-area:a;align-self:end;font-size:15px}§§ .mv td.to{grid-area:b;align-self:start;font-size:13px;color:var(--ink-3)}§§ .mv td:nth-child(3){grid-area:h;text-align:end}§§ .mv td.act{grid-area:m;position:relative;margin-block:0}
+§§ .mv .main>br{display:none}§§ .mv .by{font-size:inherit}§§ .mv .by::before{content:" · "}§§ .mv .len{font-size:12px}§§ .over-row{position:absolute;top:0;right:44px;bottom:0;left:0}
+§§ .act-t{display:flex;align-items:center;min-height:44px;padding:0 8px;color:var(--link);font-weight:600;font-size:14px;text-decoration:none}
 §§ .swatches{gap:10px}§§ .swatches .dot,§§ .swatches input[type=color]{width:40px;height:40px}
 §§ .strip{margin:0 -16px 8px;padding:2px 12px 6px;scrollbar-width:none}
 §§ .help{padding-left:0;padding-right:0}§§ .help>p,§§ .help>h3{margin:0 0 10px;padding:0 24px;font-size:15px}§§ .help>h3{margin-top:14px;font-size:14px;color:var(--link)}§§ .help>.t{padding:0 24px 8px}§§ .exa{margin:0 24px 12px;padding:12px;border-radius:12px;background:var(--surface-2)}§§ .exa b{display:block;font-size:13px;color:var(--link)}

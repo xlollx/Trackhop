@@ -128,6 +128,9 @@ class Web(
     /** The services' playlists read a moment ago, while someone chooses one (PlaylistShelf.kt). */
     internal val shelf = PlaylistShelf()
 
+    /** The playlists read whole for a sync's Matches (MatchViewWeb.kt). */
+    internal val matchReads = MatchReads()
+
     /** Jellyfin Quick Connect codes waiting for their approval (AccountsWeb.kt). */
     internal val quickConnects = QuickConnects()
     internal val signInDrafts = SignInDrafts()
@@ -1780,12 +1783,16 @@ if (location.hash.length > 1) {
         }
         // None is chosen for the person: the first of a list is not what they asked for, and on a phone it would not even show.
         fun none(value: String, chosen: Boolean) = """<option value="$value"${if (chosen) " selected" else ""}>${th("editor_choose_playlist")}</option>"""
-        val to = sent["dstPlaylist"].orEmpty().let { if (it.isEmpty() && !dst.canCreatePlaylists) NewSyncForm.NONE else it }
+        // Only what the services list can be chosen: anything else in the address is not repeated in the page.
+        val given = srcPlaylist.takeIf { id -> srcLists.getOrNull()?.any { it.id == id } != false }.orEmpty()
+        val to = sent["dstPlaylist"].orEmpty().let { id -> if (id.isEmpty()) (if (dst.canCreatePlaylists) "" else NewSyncForm.NONE) else if (dstLists.getOrNull()?.any { it.id == id } != false) id else NewSyncForm.NONE }
+        // A list that did not answer keeps what was chosen from it before.
+        fun kept(id: String, read: Result<List<Playlist>>) = if (id.isEmpty() || id == NewSyncForm.NONE || read.isSuccess) "" else """<option value="${h(id)}" selected>${h(id)}</option>"""
         val also = if (alsoLinks(src)) """<label>${th("web_or_a_link_that_opens", h(src.label(env)))}</label><input type="url" name="srcLink" value="${h(sent["srcLink"].orEmpty())}">""" else ""
         val from = """<div class="wd">${if (onlyLinks) """<label>${th("web_public_link_on", h(src.label(env)))}</label><input type="url" name="srcLink" placeholder="${linkHint(src)}" value="${h(sent["srcLink"].orEmpty())}">"""
-            else """<label>${th("to_fix_from", h(src.label(env)))}</label><select name="srcPlaylist" data-find>${none("", srcPlaylist.isEmpty())}${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>$also"""}</div>"""
-        val into = """<div class="wd"><label>${th("web_to_service", h(dst.label(env)))}</label><select name="dstPlaylist" data-find>${if (to == NewSyncForm.NONE) none(to, true) else ""}${if (dst.canCreatePlaylists) "<option value=\"\">${th("web_a_new_playlist_with_the_same")}</option>" else ""}${opts(dstLists.getOrDefault(emptyList()), to)}</select></div>${wasTarget(to)}"""
-        body.append(newSyncEditor(r, NewSyncForm(typed.fields.filter { it.first != "dstPlaylist" } + ("dstPlaylist" to to)), src, dst, from, into, before = refused != null || "changes" in sent))
+            else """<label>${th("to_fix_from", h(src.label(env)))}</label><select name="srcPlaylist" data-find>${none("", given.isEmpty())}${kept(given, srcLists)}${opts(srcLists.getOrDefault(emptyList()), given)}</select>$also"""}</div>"""
+        val into = """<div class="wd"><label>${th("web_to_service", h(dst.label(env)))}</label><select name="dstPlaylist" data-find>${if (to == NewSyncForm.NONE) none(to, true) else ""}${if (dst.canCreatePlaylists) "<option value=\"\">${th("web_a_new_playlist_with_the_same")}</option>" else ""}${kept(to, dstLists)}${opts(dstLists.getOrDefault(emptyList()), to)}</select></div>${wasTarget(to)}"""
+        body.append(newSyncEditor(r, NewSyncForm(typed.fields.filter { it.first != "dstPlaylist" && it.first != "srcPlaylist" } + listOf("dstPlaylist" to to, "srcPlaylist" to given)), src, dst, from, into, before = refused != null || "changes" in sent))
         send(r.ex, status, page(tx("new_sync"), body.toString()))
     }
 
@@ -1806,10 +1813,10 @@ if (location.hash.length > 1) {
 ${lookFields(if ("tagged" in sent) typedLook(typed, null) else null)}${scheduleFields(was ?: typedTiming(typed), every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
 ${optionFields(was, src, dst, new = true, pair = sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") }, first = if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${matchingFields(was, order = false)}"""
         // The one card of a wide window; its three parts are a phone's three cards.
-        return """<form method="post" action="/syncs" class="steps">${NewSyncForm.ENTER}${newSyncKinds("classic")}<div class="card">${typed.hidden { !NewSyncForm.ofMulti(it) }}
+        return """<div class="steps"><form method="post" action="/syncs">${NewSyncForm.ENTER}${newSyncKinds("classic")}<div class="card">${typed.hidden { !NewSyncForm.ofMulti(it) }}
 $ends${sourceStep(source, pick, from)}${targetStep(targetEnd(dst, typed), none, pick, typed["newName"], source.name, into)}${synologyField(dst, acked = sent["synologyAck"] == "on")}
 ${step(3, "editor_step_options", "", options, only = "ph")}
-<p class="pin"><span class="wd"><button>${th("tools_make_run")}</button> <a class="button secondary" href="/syncs/new">${th("nav_back")}</a></span><button class="ph">${th("web_lidarr_save")}</button><a class="button secondary ph" href="/">${th("cancel")}</a></p></div></form>"""
+<p class="pin"><span class="wd"><button>${th("tools_make_run")}</button> <a class="button secondary" href="/syncs/new">${th("nav_back")}</a></span><button class="ph">${th("web_lidarr_save")}</button><a class="button secondary ph" href="/">${th("cancel")}</a></p></div></form></div>"""
     }
 
     private fun createSync(r: Req) {

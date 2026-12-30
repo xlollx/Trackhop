@@ -9,6 +9,8 @@ import com.xlollx.songport.server.Html.h
  * gives the two playlists of one kind their places in the other; the fields the other has no place for
  * travel along, hidden, and are there again on the way back.
  *
+ * A second playlist of a service among the ticked ones has its number after it ("spotify#2").
+ *
  * Classic: src, srcPlaylist, dst, dstPlaylist and its options. Copy from one: src, srcPlaylist, then
  * each ticked service as "target" with its "pl.<service>" and "way.<service>". Keep them equal
  * (kind=equal): ticked services alone. The first ticked is the classic one's destination, so the
@@ -69,20 +71,20 @@ internal class NewSyncForm(val fields: List<Pair<String, String>>) {
             )
         }
         val (src, dst, rest) = ends(was, writable)
-        val srcPlaylist = if (was == Kind.EQUAL && src in writable) this["pl.$src"].ifEmpty { this["srcPlaylist"].takeIf { this["src"] == src } } else this["srcPlaylist"]
+        val srcPlaylist = if (was == Kind.EQUAL && serviceOf(src) in writable) this["pl.$src"].ifEmpty { this["srcPlaylist"].takeIf { this["src"] == src } } else this["srcPlaylist"]
         val chosen = setOfNotNull("src".takeIf { src.isNotEmpty() })
         return when (to) {
             Kind.CLASSIC -> {
                 val back = dst.isEmpty() || this["held"] == "=$ticked"
                 val open = open - chosen - setOfNotNull("dst".takeIf { !back })
                 with(
-                    "src" to src.ifEmpty { this["src"] }, "srcPlaylist" to srcPlaylist, OPEN to open.joinToString(","), "kind" to if (was == Kind.EQUAL) "equal" else null,
+                    "src" to serviceOf(src).ifEmpty { this["src"] }, "srcPlaylist" to srcPlaylist, OPEN to open.joinToString(","), "kind" to if (was == Kind.EQUAL) "equal" else null,
                     // The link pasted belongs to the source it was pasted for.
                     "srcLink" to this["srcLink"].takeIf { src.isEmpty() || this["linkOf"].let { l -> l.isEmpty() || l == src } },
-                    "dst" to if (back) this["dst"] else dst, "dstPlaylist" to if (back) this["dstPlaylist"] else this["pl.$dst"],
+                    "dst" to if (back) this["dst"] else serviceOf(dst), "dstPlaylist" to if (back) this["dstPlaylist"] else this["pl.$dst"],
                 )
             }
-            Kind.ONE -> with("src" to src.ifEmpty { this["src"] }, "srcPlaylist" to srcPlaylist, OPEN to (open - chosen).joinToString(","), "kind" to null, targets = (listOf(dst) + rest).filter { it.isNotEmpty() }, ways = false)
+            Kind.ONE -> with("src" to serviceOf(src).ifEmpty { this["src"] }, "srcPlaylist" to srcPlaylist, OPEN to (open - chosen).joinToString(","), "kind" to null, targets = (listOf(dst) + rest).filter { it.isNotEmpty() }, ways = false)
             Kind.EQUAL -> if (src !in writable) with("kind" to "equal", ways = false)
                 else with("kind" to "equal", "pl.$src" to srcPlaylist, targets = listOf(src) + (targets - src), ways = false)
         }
@@ -119,6 +121,9 @@ internal class NewSyncForm(val fields: List<Pair<String, String>>) {
         fun ofMulti(name: String) = name == "target" || name == "kind" || name == "held" || name == "linkOf" || isService(name)
 
         /** A service's own fields in a multi sync's form: its playlist and its way. */
+        /** A ticked playlist's service: two playlists of one service are "spotify" and "spotify#2". */
+        fun serviceOf(target: String): String = target.substringBefore('#')
+
         fun isService(name: String) = name.startsWith("pl.") || name.startsWith("way.")
 
         /**

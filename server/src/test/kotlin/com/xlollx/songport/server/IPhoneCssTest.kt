@@ -72,6 +72,7 @@ class IPhoneCssTest {
 
     /** :has() came with Safari 15.4 (and Firefox 121): where it decides what is seen there must be another way, as the split's script. */
     @Test fun hasIsNotTheOnlyWay() {
+        // PhoneLook's sheet holds the editor's (EditorWeb.kt), whose rules are all inside "@supports selector(:has(*))".
         val known = setOf("PlaylistOpsWeb.kt")
         assertEquals("a new :has(): give a way without it, then add the file here", emptySet<String>(), sources.filterValues { ":has(" in outside(it, ":has(") }.keys - known)
         assertTrue(sources.getValue("PlaylistOpsWeb.kt").contains(".mk-old[data-by=artist] .mk-artist"))
