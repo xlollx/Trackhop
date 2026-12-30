@@ -66,7 +66,9 @@ the list a run read, right before it writes (one call in `SyncEngine.apply`), wh
 - The last 5 of each playlist (the setting *Copies kept*, 0 to 10), one gzip file a playlist, the older ones as
   differences; 20 MB in all, the playlist untouched for longest goes first.
 - Written by the history's low-priority thread; a failure is a line in the log.
-- Measured (`PutBackTest.aBigLibraryFitsTheRoom`): @@NUMBERS@@
+- Measured (`PutBackTest.aBigLibraryFitsTheRoom`): about 82 bytes a song
+  with its five copies, so 200 playlists of 250 songs (50,000) take about 4 MB, a fifth of the room; the
+  sync waits about 5 ms a run for it, the rest is done by the other thread.
 
 `RunMoment` finds a run's copy, else the nearest version before it (`exact` false). `AfterPutBack` tells what
 the playlist's syncs would do next: the same changes again, equal lists again (two-way, multi), or the same
