@@ -103,9 +103,9 @@ final class KeepGoing {
         #else
         guard #available(iOS 26.0, *) else { state = .no(.oldSystem); return }
         let app = Bundle.main.bundleIdentifier ?? ""
-        guard let name = Self.free(for: app, in: Self.allowed) else { return no(.names, "the app is \(app), the names allowed are \(Self.allowed.joined(separator: ", "))") }
+        guard let name = Self.free(for: app, in: Self.allowed) else { return no(.names, Diary.hidden("the app is \(app), the names allowed are \(Self.allowed.joined(separator: ", "))")) }
         self.name = name
-        guard BGTaskScheduler.shared.register(forTaskWithIdentifier: name, using: .main, launchHandler: { [weak self] in self?.started($0) }) else { return no(.names, "iOS did not take the name \(name)") }
+        guard BGTaskScheduler.shared.register(forTaskWithIdentifier: name, using: .main, launchHandler: { [weak self] in self?.started($0) }) else { return no(.names, Diary.hidden("iOS did not take the name \(name)")) }
         let request = BGContinuedProcessingTaskRequest(identifier: name, title: going.title, subtitle: going.words)
         // Now or never: one that starts later, with the sync long ended, would only confuse.
         request.strategy = .fail
@@ -124,7 +124,7 @@ final class KeepGoing {
         t.expirationHandler = { [weak self] in DispatchQueue.main.async { self?.expired() } }
         told = .distantPast
         tell(before)
-        log("a sync may go on off the screen, as \(name)")
+        log(Diary.hidden("a sync may go on off the screen, as \(name)"))
     }
 
     private func expired() {

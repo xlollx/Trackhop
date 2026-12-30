@@ -15,10 +15,18 @@ enum Engine {
         DispatchQueue.global(qos: .userInitiated).async {
             let support = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]
             PhoneServer.companion.speak(languages: Locale.preferredLanguages)
-            let done = Result { try PhoneServer.companion.start(folder: support + "/Trackhop", languages: Locale.preferredLanguages,
+            let done = Result {
+                #if targetEnvironment(simulator)
+                // Only for the tests: an engine that cannot start.
+                if ProcessInfo.processInfo.environment["BROKEN"] != nil { throw NSError(domain: "Trackhop", code: 1, userInfo: [NSLocalizedDescriptionKey: "made to fail, at http://nas.example.org:4533/?password=opensesame"]) }
+                #endif
+                return try PhoneServer.companion.start(folder: support + "/Trackhop", languages: Locale.preferredLanguages,
                                                                 store: Bundle.main.object(forInfoDictionaryKey: "TrackhopEdition") as? String == "store") }
             DispatchQueue.main.async {
-                if case .success(let s) = done { server = s; s.goesOn = KeepGoing.possible }
+                switch done {
+                case .success(let s): server = s; s.goesOn = KeepGoing.possible; Diary.handOver(to: s)
+                case .failure(let e): Diary.note("the engine did not start: \(e.localizedDescription)")
+                }
                 let all = waiting ?? []; waiting = nil
                 all.forEach { $0(done) }
             }

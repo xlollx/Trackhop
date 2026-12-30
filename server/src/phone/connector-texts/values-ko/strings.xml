@@ -76,4 +76,8 @@
     <string name="ios_short_left">끝나지 않았습니다. 다음번에 이어집니다. 지금 끝내려면 Trackhop을 여세요.</string>
     <string name="ios_short_done">모두 동기화되었습니다.</string>
     <string name="ios_short_front">Trackhop에서 동기화 중입니다.</string>
+    <string name="ios_share_log">로그 공유</string>
+    <string name="ios_fell">Trackhop이 예기치 않게 종료되었습니다. 로그를 공유할까요?</string>
+    <string name="ios_slow">Trackhop을 여는 데 평소보다 오래 걸리고 있습니다.</string>
+    <string name="ios_blank">페이지가 열리지 않았습니다.</string>
 </resources>

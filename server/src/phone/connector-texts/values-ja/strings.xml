@@ -76,4 +76,8 @@
     <string name="ios_short_left">まだ終わっていません。次回に続きます。今すぐ終わらせるには Trackhop を開いてください。</string>
     <string name="ios_short_done">すべて同期しました。</string>
     <string name="ios_short_front">Trackhop で同期中です。</string>
+    <string name="ios_share_log">ログを共有</string>
+    <string name="ios_fell">Trackhop が予期せず終了しました。ログを共有しますか？</string>
+    <string name="ios_slow">Trackhop を開くのにいつもより時間がかかっています。</string>
+    <string name="ios_blank">ページを開けませんでした。</string>
 </resources>

@@ -17,6 +17,8 @@ fun main(args: Array<String>) {
         // What iOS would show of the syncs that go on off the screen, and Shortcuts' "Sync now".
         "going" -> println("GOING " + (s.going()?.let { "${it.done}|${it.total}|${it.title}|${it.words}" } ?: "nothing"))
         "now" -> println("NOW ${s.syncNow()}")
+        // The log to send, in one line.
+        "report" -> println("REPORT " + s.report("iPhone: made up").replace('\n', '|'))
         "look" -> s.look().let { l -> println("LOOK " + (l.work?.let { "${it.title}|${it.service}|${it.done}|${it.total}|${it.secondsLeft}" } ?: "nothing") + " ENDED " + l.ended.joinToString("|")) }
         null -> { platform.posix.sleep(5u); s.away() }
     }

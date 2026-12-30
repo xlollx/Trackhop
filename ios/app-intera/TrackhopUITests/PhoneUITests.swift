@@ -19,6 +19,7 @@ final class PhoneUITests: XCTestCase {
         #if targetEnvironment(simulator)
         app.launchEnvironment["GIVEN"] = "30" // A simulator stops nobody: the seconds iOS gives are the app's to count.
         #endif
+        app.launchEnvironment["ENDS"] = "outside" // By these tests, at any moment: nothing to be told about.
         XCUIDevice.shared.orientation = .portrait
         start()
     }
@@ -260,6 +261,60 @@ final class PhoneUITests: XCTestCase {
     }
 
     /// "Lock the app". Last: on a phone with a code nobody here can open it again.
+    /// The log people can send: from its page, after a sudden end, and (a simulator only) when the engine cannot start.
+    func test6ZTheLog() {
+        place("Settings")
+        link("Log", part: true)
+        XCTAssert(words("Something wrong?").waitForExistence(timeout: 20))
+        shot("61-log")
+        link("Share the log")
+        shareSheet("62-share")
+        link("Report on GitHub")
+        let done = app.buttons["Done"].firstMatch, close = app.buttons["Close"].firstMatch
+        let until = Date().addingTimeInterval(30)
+        while !done.exists, !close.exists, Date() < until { sleep(1) }
+        XCTAssert(done.exists || close.exists, "no window with GitHub's page")
+        shot("63-github")
+        (done.exists ? done : close).tap()
+        XCTAssert(words("Something wrong?").waitForExistence(timeout: 20))
+
+        // Ended with the app on the screen, which nobody does by hand.
+        sleep(3)
+        app.terminate(); app.launchEnvironment["ENDS"] = nil; app.launch()
+        let line = app.buttons["Trackhop closed unexpectedly: share the log?"]
+        XCTAssert(line.waitForExistence(timeout: 60), "nothing about the sudden end")
+        shot("64-sudden-end")
+        line.tap()
+        shareSheet("65-share-after")
+        XCTAssertFalse(line.exists, "said again")
+        // Left first, as a person does: nothing to say.
+        XCUIDevice.shared.press(.home); sleep(5)
+        app.terminate(); app.launch()
+        XCTAssert(words("Syncs").waitForExistence(timeout: 60))
+        XCTAssertFalse(line.waitForExistence(timeout: 5), "an ordinary end is told as a sudden one")
+
+        #if targetEnvironment(simulator)
+        app.terminate(); app.launchEnvironment["BROKEN"] = "1"; app.launch()
+        XCTAssert(app.staticTexts["Trackhop could not start"].waitForExistence(timeout: 60))
+        shot("66-could-not-start")
+        app.buttons["Share the log"].firstMatch.tap()
+        shareSheet("67-share-without-the-engine")
+        #endif
+    }
+    /// iOS's share sheet with the file, closed again.
+    private func shareSheet(_ picture: String) {
+        let sheet = app.otherElements["ActivityListView"].firstMatch
+        XCTAssert(sheet.waitForExistence(timeout: 30), "no share sheet")
+        let named = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'trackhop-log-'")).firstMatch
+        print("PHONE: \(picture): the sheet names the file: \(named.waitForExistence(timeout: 10))")
+        shot(picture)
+        let close = app.buttons["Close"].firstMatch
+        if close.exists, close.isHittable { close.tap() } else { app.swipeDown(velocity: .fast) }
+        let until = Date().addingTimeInterval(10)
+        while sheet.exists, Date() < until { sleep(1) }
+        XCTAssertFalse(sheet.exists, "the share sheet stays")
+    }
+
     func test7TheLock() {
         place("Settings")
         let box = words("Require unlock to open")

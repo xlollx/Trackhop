@@ -121,6 +121,9 @@ def ended_by_the_phone(songs=600, times=40):
     while " ENDED Slow" not in tell(p, "look", "LOOK") and time.time() - t < 200: time.sleep(0.3)
     print("the same sync again, with nothing left to do: %.1f s for %d songs" % (time.time() - t, songs))
     s, _, body, _, _ = w.ask("GET", "/connectors/tidal"); c = http.client.HTTPConnection("127.0.0.1", FAKE); c.request("GET", "/made/pl-3"); there = json.loads(c.getresponse().read())
+    said = tell(p, "report", "REPORT")
+    if not all(x in said for x in ("Trackhop for iPhone", "|iPhone: made up|", "tidal: connected", "Slow list", "|Log:|")) or re.search(r"token-\d", said): wrong.append("the log to send: " + said[:1500])
+    print("the log to send:", len(said), "characters")
     # Shortcuts' "Sync now", with no schedule set: every sync, once each.
     many = tell(p, "now", "NOW"); t = time.time()
     while "nothing" not in tell(p, "look", "LOOK").split(" ENDED")[0] and time.time() - t < 200: time.sleep(0.5)

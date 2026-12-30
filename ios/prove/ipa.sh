@@ -54,6 +54,11 @@ for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOS
 [ "$(plutil -extract MinimumOSVersion raw "$P/Info.plist")" = 15.0 ]
 [ "$(lipo -archs "$P/Trackhop")" = arm64 ]
 [ -s "$P/$NEEDS" ]
+if [ "$KIND" != app ]; then
+  # What a sync that goes on off the screen asks of iOS 26, Shortcuts' action, and the commit for the log people send.
+  plutil -extract BGTaskSchedulerPermittedIdentifiers xml1 -o - "$P/Info.plist" | grep -q "$ID.sync"; plutil -extract UIBackgroundModes xml1 -o - "$P/Info.plist" | grep -q processing
+  [ -d "$P/Metadata.appintents" ]; [ -f "$P/commit.txt" ]
+fi
 [ -f "$P/Assets.car" ]
 [ ! -e "$P/_CodeSignature" ]
 [ ! -e "$P/embedded.mobileprovision" ]

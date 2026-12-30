@@ -141,15 +141,19 @@ Quando c'è un **aggiornamento**, SideStore lo mostra accanto a Trackhop. Non ca
 **Trackhop sbaglia qualcosa?** Diccelo in una
 [issue](https://github.com/xlollx/Trackhop/issues/new/choose), in italiano o in inglese. Scrivi:
 
-- il modello di iPhone e la versione di iOS;
-- la versione di Trackhop, in fondo a **Settings**, e quella di SideStore;
+- la versione di SideStore (il log dice già il modello di iPhone, la versione di iOS e quella di Trackhop);
 - quali servizi musicali o quale server usi (per esempio Navidrome 0.58), e se l'iPhone era in casa o fuori;
 - cosa hai fatto, cosa ti aspettavi e cosa hai visto. Un'immagine aiuta;
-- il registro: **Settings › Log**, poi **Report an issue on GitHub**, che lo scrive per te.
+- il log: **Impostazioni › Log**, poi **Segnala su GitHub**, che compila la issue per te. Se il log è troppo lungo, è tutto negli appunti,
+  da incollare.
 
-**Non mandare mai password, l'indirizzo del tuo server o il tuo account Apple.** Nel registro possono esserci l'indirizzo del tuo
-server, il tuo nome utente e i nomi di brani e playlist. Le issue sono pubbliche: leggi il registro, guarda bene l'immagine e
-togli ciò che è tuo prima di mandarli.
+Preferisci non usare GitHub? **Impostazioni › Log › Condividi il log** crea un file di testo e apre la condivisione di iOS: Mail, Messaggi,
+File. Se Trackhop non si avvia, o la pagina resta vuota, **Condividi il log** c'è anche lì, su quella stessa schermata. Se Trackhop si
+chiude da solo, alla prossima apertura una riga in alto ti propone il log.
+
+**Niente parte mai senza un tuo tocco.** Trackhop toglie dal log chiavi, indirizzi e nomi degli account che riconosce; i nomi di playlist,
+brani e artisti restano. Le issue sono pubbliche: leggi il log, guarda bene l'immagine e togli ciò che è tuo prima di mandarli. Non
+mandare mai password, l'indirizzo del tuo server o il tuo account Apple.
 
 Funziona? Diccelo lo stesso, con il modello di iPhone e la versione di iOS. Non abbiamo un iPhone nostro: è così che scopriamo
 dove gira.

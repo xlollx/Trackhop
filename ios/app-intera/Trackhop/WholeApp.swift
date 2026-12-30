@@ -13,6 +13,7 @@ struct WholeApp: App {
     var body: some Scene {
         WindowGroup {
             Behind(home: home, lock: home.lock).modifier(Foot(long: home.long))
+                .safeAreaInset(edge: .top, spacing: 0) { Fell(home: home) }
                 .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color(uiColor: home.sky).overlay(Color.black.opacity(home.shaded ? 0.5 : 0))) }
                 .background(Color(uiColor: home.ground).ignoresSafeArea())
                 .preferredColorScheme(home.theme)
@@ -71,6 +72,13 @@ struct Pages: UIViewRepresentable {
 struct Waiting: View {
     @ObservedObject var home: Home
     @Environment(\.look) private var look
+    /// Both work without the engine.
+    private var ways: some View {
+        VStack(spacing: 12) {
+            Button(say("ios_again")) { home.again() }.buttonStyle(PageButton())
+            Button(say("ios_share_log")) { home.shareLog() }.buttonStyle(PageButton(soft: true))
+        }
+    }
     var body: some View {
         ZStack {
             look.ground.ignoresSafeArea()
@@ -78,9 +86,31 @@ struct Waiting: View {
                 VStack(spacing: 12) {
                     Text(say("ios_failed")).font(.headline)
                     Text(why).font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
-                    Button(say("ios_again")) { home.again() }.buttonStyle(PageButton())
+                    ways
                 }.foregroundColor(look.ink).padding(32)
-            } else { ProgressView() }
+            } else {
+                VStack(spacing: 12) {
+                    ProgressView()
+                    if home.slow { Text(say("ios_slow")).font(.footnote).multilineTextAlignment(.center); ways }
+                }.foregroundColor(look.ink).padding(32)
+            }
+        }
+    }
+}
+
+/// One quiet line after a sudden end, at the head of the pages: the log to share, or away with it.
+struct Fell: View {
+    @ObservedObject var home: Home
+    @Environment(\.look) private var look
+    var body: some View {
+        if home.fell, home.state == .open {
+            HStack(spacing: 4) {
+                Button { home.shareLog() } label: { Text(say("ios_fell")).font(.footnote).multilineTextAlignment(.leading).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle()) }
+                Button { home.fell = false } label: { Image(systemName: "xmark").font(.footnote.weight(.semibold)).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                    .accessibilityLabel(say("ios_shut"))
+            }
+            .buttonStyle(.plain).foregroundColor(look.ink).padding(.leading, 16)
+            .background(look.surface)
         }
     }
 }

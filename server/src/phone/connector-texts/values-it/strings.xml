@@ -76,4 +76,8 @@
     <string name="ios_short_left">Non finita: riprende la prossima volta. Apri Trackhop per finirla adesso.</string>
     <string name="ios_short_done">Tutto sincronizzato.</string>
     <string name="ios_short_front">Sync in corso in Trackhop.</string>
+    <string name="ios_share_log">Condividi il log</string>
+    <string name="ios_fell">Trackhop si è chiuso all\'improvviso: vuoi condividere il log?</string>
+    <string name="ios_slow">Trackhop ci mette più del solito ad aprirsi.</string>
+    <string name="ios_blank">La pagina non si è aperta.</string>
 </resources>

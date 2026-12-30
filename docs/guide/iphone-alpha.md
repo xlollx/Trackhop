@@ -138,15 +138,19 @@ SideStore shows an **update** next to Trackhop when there is one. Do not delete 
 **Trackhop does something wrong?** Tell us in an
 [issue](https://github.com/xlollx/Trackhop/issues/new/choose), in English or Italian. Write:
 
-- the iPhone model and the iOS version;
-- Trackhop's version, at the bottom of **Settings**, and SideStore's;
+- SideStore's version (the log already says the iPhone model, the iOS version and Trackhop's);
 - which music services or server you use (for example Navidrome 0.58), and whether the iPhone was at home or away;
 - what you did, what you expected and what you saw. A picture helps;
-- the log: **Settings › Log**, then **Report an issue on GitHub**, which fills it in for you.
+- the log: **Settings › Log**, then **Report on GitHub**, which fills in the issue for you. When the log is too long for it, the whole
+  of it is in your clipboard, to paste.
 
-**Never send passwords, your server's address or your Apple Account.** The log can hold the address of your server, your user
-name and the names of songs and playlists. Issues are public: read the log, and look at the picture, and take out what is
-yours before you send them.
+Rather not on GitHub? **Settings › Log › Share the log** makes a text file and opens iOS's share
+sheet: Mail, Messages, Files. If Trackhop does not start, or its page stays blank, **Share the log** is there too, on that same
+screen. If Trackhop closes by itself, the next time you open it one line at the top offers the log.
+
+**Nothing is ever sent without your tap.** Trackhop takes out of the log the keys, addresses and account names it recognizes; names of
+playlists, songs and artists stay. Issues are public: read the log, look at the picture, and take out what is yours before you
+send them. Never send passwords, your server's address or your Apple Account.
 
 It works? Tell us that too, with the iPhone model and the iOS version. We have no iPhone of our own, so it is how we learn
 where it runs.

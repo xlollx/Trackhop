@@ -76,4 +76,8 @@
     <string name="ios_short_left">尚未完成：下次会继续。打开 Trackhop 可立即完成。</string>
     <string name="ios_short_done">全部已同步。</string>
     <string name="ios_short_front">Trackhop 正在同步。</string>
+    <string name="ios_share_log">分享日志</string>
+    <string name="ios_fell">Trackhop 意外关闭：要分享日志吗？</string>
+    <string name="ios_slow">Trackhop 打开的时间比平时长。</string>
+    <string name="ios_blank">页面没有打开。</string>
 </resources>

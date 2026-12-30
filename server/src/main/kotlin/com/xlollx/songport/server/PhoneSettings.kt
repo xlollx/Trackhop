@@ -8,6 +8,21 @@ object PhoneSettings {
     /** Set by the app where iOS lets a sync go on off the screen (26 and later): "leave" is then no stop, and there is nothing to ask. */
     @Volatile var goesOn = false
 
+    /** Links the app takes for itself: the log as a file in iOS's share sheet, and a GitHub issue filled in with it. */
+    const val SHARE_LOG = "songport://log/share"
+    const val REPORT_LOG = "songport://log/report"
+
+    /** The log to send, as Android's: the same summary, the same cleaning. [phone]: what only the app's own side knows. A week, as much as fits a message. */
+    fun report(env: ServerEnv, version: String, phone: String): String =
+        Diagnostics.report(env, "Trackhop for iPhone", version, System.currentTimeMillis() - 7 * 86_400_000L, names = true, more = phone)
+    private fun q(s: String) = java.net.URLEncoder.encode(s, Charsets.UTF_8)
+    /** A new GitHub issue with as much of [report] as fits a link, and whether some was left out: the whole is then in the clipboard, as on Android. */
+    fun issue(report: String): Pair<String, Boolean> {
+        val fits = Issues.forLink(report, 5_500); val cut = fits.length < report.length
+        return "https://github.com/xlollx/Trackhop/issues/new?title=" + q("[iPhone] ") + "&body=" + q("<!-- Describe what you were doing. Issues are public: read the text below first. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay. -->\n\n```\n$fits\n```" +
+            if (cut) "\n\n<!-- The full report is in your clipboard: paste it below if you like. -->\n" else "") to cut
+    }
+
     /** One of the app's own sentences, in the language of the pages. */
     fun say(name: String, vararg args: Any): String = tx(name, *args)
     /** 1234 as the pages' language writes it. */

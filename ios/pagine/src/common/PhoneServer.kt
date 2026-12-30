@@ -94,6 +94,12 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
     fun whenSyncsChange(tell: () -> Unit) { CoroutineScope(Dispatchers.Default).launch { SyncState.running.map { it.keys }.distinctUntilChanged().collect { tell() } } }
     /** What iOS did, in Settings > Log, for who writes to us about it. */
     fun note(text: String) = app.env.log("iPhone", text)
+    /** The log to send, with what only the app's shell knows ([phone]); no secret, address or account in it. Not on the main thread: it reads the whole log. */
+    fun report(phone: String): String = PhoneSettings.report(app.env, app.version, phone)
+    /** The address of a new GitHub issue filled in with [report]. */
+    fun issue(report: String): String = PhoneSettings.issue(report).first
+    /** Whether [issue] had to leave a part of [report] out. */
+    fun issueCuts(report: String): Boolean = PhoneSettings.issue(report).second
 
     /**
      * Shortcuts' "Sync now": what is due by its schedule and what iOS stopped half way; when that is nothing, every sync with a
@@ -138,6 +144,10 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         /** The language of the pages, as "it": the app's own windows speak it too. */
         val language: String get() = PhoneSettings.language()
         fun number(n: Int): String = PhoneSettings.number(n)
+        /** [text] without what looks like a secret, an address or a person: for a log sent while the engine could not start, which would know them by name. */
+        fun cleaned(text: String): String = com.xlollx.songport.data.Redact.text(text)
+        /** "2.6.0 (1a2b3c4d5)": the engine in the app, and the commit it was built from. */
+        val built: String get() = listOf("songport-version.txt", "commit.txt").map { com.xlollx.songport.ios.resource(it)?.takeIf { f -> f.isFile }?.readText()?.trim().orEmpty() }.let { (v, c) -> v + if (c.isEmpty()) "" else " ($c)" }
         /** [languages]: the phone's, the first wanted first. */
         @Throws(Exception::class) fun start(folder: String, languages: List<String>, store: Boolean): PhoneServer =
             try { PhoneServer(folder, PhoneSettings.spoken(languages), store) } catch (e: Exception) { throw e } catch (e: Throwable) { throw Exception("${e::class.simpleName}: ${e.message}") }

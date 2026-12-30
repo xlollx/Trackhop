@@ -17,6 +17,7 @@ final class WholeUITests: XCTestCase {
         app = XCUIApplication()
         app.launchEnvironment["PRETEND"] = environment["PRETEND"] ?? "http://127.0.0.1:18080"
         app.launchEnvironment["DARK_AFTER"] = "15"
+        app.launchEnvironment["ENDS"] = "outside"
         app.launchEnvironment["GIVEN"] = "30"
         XCUIDevice.shared.orientation = .portrait
         open(language: "en")

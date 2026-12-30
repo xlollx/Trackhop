@@ -76,4 +76,8 @@
     <string name="ios_short_left">Bitmedi: bir sonraki seferde devam eder. Şimdi bitirmek için Trackhop\'u açın.</string>
     <string name="ios_short_done">Hepsi eşitlendi.</string>
     <string name="ios_short_front">Trackhop\'ta eşitleniyor.</string>
+    <string name="ios_share_log">Günlüğü paylaş</string>
+    <string name="ios_fell">Trackhop beklenmedik şekilde kapandı: günlük paylaşılsın mı?</string>
+    <string name="ios_slow">Trackhop\'un açılması her zamankinden uzun sürüyor.</string>
+    <string name="ios_blank">Sayfa açılmadı.</string>
 </resources>

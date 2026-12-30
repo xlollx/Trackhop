@@ -31,7 +31,7 @@ on:
         type: string
         default: ""
       jvm_tests:
-        description: With linux_tasks, tests of the shared code on the JVM too, as in "server test --tests *AppWindowTest; server :core:test --tests *SearchTrailTest"
+        description: With linux_tasks, tests of the shared code on the JVM too, as in "server :test --tests *AppWindowTest; server :core:test --tests *SearchTrailTest"
         type: string
         default: ""
       whole:
