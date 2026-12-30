@@ -291,6 +291,13 @@ extension Home: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
         retried = false
         dress()
+        // WebKit may never answer the question below: the page was whole and its cover stayed on it (on the simulator, run 52731599147).
+        if state == .starting {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+                guard let self, self.state == .starting else { return }
+                NSLog("Trackhop: the first page is there, and its cover was still on it"); self.state = .open
+            }
+        }
         // The first page made this window the owner's: from there, back to where the person was.
         if let was = before, let server {
             before = nil
