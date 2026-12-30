@@ -86,6 +86,8 @@ data class Settings(
     val cloneHeroFolder: String = "",
     /** Kodi's playlists/music folder, where its playlists are written as .m3u (the phone's picker tree URI, a path on the server); blank = none. */
     val kodiFolder: String = "",
+    /** The folder whose playlist files become File playlists and are followed (sync/FolderWatch), read only (the phone's picker tree URI, a path on the server); blank = off. */
+    val watchedFolder: String = "",
     /** The formats written there: [com.xlollx.songport.sync.Wanted.Format] names, lower case, comma separated. */
     val wantedFolderFormats: String = "csv",
     /** Also one file per sync (each sync's own list), besides the whole list. */
@@ -1030,7 +1032,7 @@ open class FileStore(val dir: File) {
             matchCache = d.matchCache - key, autoMatches = d.autoMatches - key, matchUsed = d.matchUsed - key, reviewDecisions = d.reviewDecisions - key,
             pairStates = d.pairStates.mapValues { (_, st) ->
                 if (setOf(family(st.a.substringBefore('|')), family(st.b.substringBefore('|'))) != sides) st
-                else st.only { a, b -> !(a == o.one.id && b in ids || b == o.one.id && a in ids) }.let { n -> if (n.partsTold.none { it in ids }) n else n.copy(partsTold = n.partsTold - ids) }
+                else st.only { a, b -> !(a == o.one.id && b in ids || b == o.one.id && a in ids) }.let { n -> n.partsTold.filterTo(HashSet()) { it.removePrefix(com.xlollx.songport.sync.PartsPlan.UNSAID) !in ids }.let { told -> if (told.size == n.partsTold.size) n else n.copy(partsTold = told) } }
             },
         )
     }

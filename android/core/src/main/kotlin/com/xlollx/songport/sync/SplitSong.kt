@@ -37,6 +37,9 @@ object SplitSong {
             .firstNotNullOfOrNull { album -> onAlbum(one, titles, album) }
     }
 
+    /** Whether tracks as long as [parts] add up to a song of [ms]; never where a length is not known. */
+    fun addUp(ms: Long, parts: List<Long>) = ms > 0 && parts.all { it > 0 } && kotlin.math.abs(parts.sum() - ms) <= SLACK_MS + JOIN_MS * (parts.size - 1)
+
     private fun onAlbum(one: Track, titles: List<String>, album: List<Track>): Split? {
         val named = titles.map { t -> album.filter { same(it.title, t) } }
         if (named.any { it.isEmpty() }) return null
@@ -45,7 +48,7 @@ object SplitSong {
             val rest = named.drop(1).mapIndexed { i, l -> l.firstOrNull { !numbered || it.trackNo == first.trackNo + i + 1 && maxOf(it.discNo, 1) == maxOf(first.discNo, 1) } }
             val tracks = listOf(first) + rest.filterNotNull()
             val whole = tracks.size == titles.size && tracks.distinctBy { it.id }.size == tracks.size &&
-                kotlin.math.abs(tracks.sumOf { it.durationMs } - one.durationMs) <= SLACK_MS + JOIN_MS * (titles.size - 1)
+                addUp(one.durationMs, tracks.map { it.durationMs })
             if (whole) Split(tracks, numbered) else null
         }
     }

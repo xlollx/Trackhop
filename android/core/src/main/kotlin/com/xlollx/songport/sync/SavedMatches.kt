@@ -133,7 +133,7 @@ object SavedMatches {
         val (cache, used) = FileStore.leastUsedOut(d.matchCache - e.keys + (key to trackId), FileStore.markedUsed(d.matchUsed - e.keys, listOf(key), FileStore.day(now)))
         d.copy(
             matchCache = cache, matchUsed = used, missCache = d.missCache - e.keys, ignoredTracks = d.ignoredTracks - e.keys,
-            reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - e.keys + (key to SongParts.after(d.reviewDecisions[key], ReviewDecision(DecisionKind.MATCH, trackId, now, Named.of(source), Named.of(chosen), SongParts.chosen(tracks))))),
+            reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - e.keys + (key to SongParts.after(d.reviewDecisions[key], ReviewDecision(DecisionKind.MATCH, trackId, now, Named.of(source), Named.of(chosen), SongParts.chosen(tracks).ifEmpty { listOf(SongPart(trackId)) })))),
             jobs = unignored(d, e),
         )
     }

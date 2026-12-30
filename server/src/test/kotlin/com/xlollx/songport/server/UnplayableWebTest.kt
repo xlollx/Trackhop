@@ -85,8 +85,10 @@ class UnplayableWebTest {
     @Before fun start() {
         // A connector as any other: the tool lists only the ones of Services.
         Providers.install(Providers.engineFactories() + Providers.Factory("mem") { mem })
-        val strings = Strings(mapOf("unplayable_confirm_title" to "Apply the changes?", "unplayable_confirm_body" to "%1\$d tracks get a playable version, %2\$d entries are removed.", "unplayable_to_do" to "Still to do: %1\$d. %2\$s",
-            "unplayable_undoing" to "Putting them back…", "unplayable_step_held" to "Waiting its turn", "unplayable_put_in" to "Trackhop put this one in", "unplayable_still" to "%1\$s does not play %2\$d either", "unplayable_fine" to "Left alone: %1\$d", "unplayable_fine_again" to "Ask again"))
+        val strings = Strings(mapOf("unplayable_confirm_title" to "Apply the changes?", "unplayable_confirm_log" to "The originals stay.", "unplayable_to_do" to "Still to do: %1\$d. %2\$s",
+            "unplayable_undoing" to "Putting them back…", "unplayable_step_held" to "Waiting its turn", "unplayable_put_in" to "Trackhop put this one in", "unplayable_still" to "%1\$s does not play %2\$d either", "unplayable_fine" to "Left alone: %1\$d", "unplayable_fine_again" to "Ask again"),
+            plurals = mapOf("unplayable_confirm_replace" to mapOf("one" to "%1\$d track gets a playable version.", "other" to "%1\$d tracks get a playable version."),
+                "unplayable_confirm_remove" to mapOf("one" to "%1\$d entry is removed.", "other" to "%1\$d entries are removed.")))
         env = ServerEnv(tmp.newFolder("data"), strings, "https://songport.example.org")
         env.store.updateSettings { it.copy(connectors = listOf("mem")) }
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
@@ -146,7 +148,7 @@ class UnplayableWebTest {
         val asked = post(form(scan()) + ("e_2:gone" to "remove"))
         assertEquals("nothing changes before the yes", listOf("a", "old", "gone"), ids())
         assertEquals(200, asked.statusCode())
-        assertTrue(asked.body(), "1 tracks get a playable version, 1 entries are removed." in asked.body())
+        assertTrue(asked.body(), "1 track gets a playable version. 1 entry is removed. The originals stay." in asked.body())
         assertTrue("which goes is named", "Vanished" in asked.body())
         assertEquals(303, post(form(asked.body())).statusCode())
         assertEquals(setOf("a", "new"), ids().toSet())
@@ -154,7 +156,7 @@ class UnplayableWebTest {
 
     @Test fun theHurriedWayRemovesNoSong() {
         val asked = post(form(scan()))
-        assertTrue(asked.body(), "1 tracks get a playable version, 0 entries are removed." in asked.body())
+        assertTrue(asked.body(), "1 track gets a playable version. The originals stay." in asked.body())
         post(form(asked.body()))
         assertEquals(setOf("a", "new", "gone"), ids().toSet())
     }
@@ -178,7 +180,7 @@ class UnplayableWebTest {
         assertTrue(where(again), "done already" in where(again))
         assertEquals(listOf("a", "gone", "new"), ids())
         val rest = post(form(page) + ("e_2:gone" to "remove"))
-        assertTrue(rest.body(), "0 tracks get a playable version, 1 entries are removed." in rest.body())
+        assertTrue(rest.body(), "<p>1 entry is removed. The originals stay." in rest.body())
         post(form(rest.body()))
         assertEquals(listOf("a", "new"), ids())
     }

@@ -86,6 +86,10 @@ From then on the song counts as there only when all its tracks are. If you take 
 two-way sync, the song stays on the other side, the track is not put back, and the run says so once; take them all out and the
 song goes too. *Tools › Saved matches* shows the song with its tracks, and undoes it.
 
+**Going back to version 2.5** undoes these songs. It knows the first track only: an add-only sync leaves the others where they are, a
+*Mirror* takes them off the playlist, a two-way or multi sync copies them to the other side as songs of their own. Before
+going back, undo them in *Tools › Saved matches*, or turn those syncs off. The same goes for a sync that a server still on 2.5 runs.
+
 ## A web sign-in does not connect
 
 The quick routes sign in on the service's own page. If the page remembers an old account (often one

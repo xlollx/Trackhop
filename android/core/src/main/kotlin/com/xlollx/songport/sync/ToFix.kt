@@ -195,7 +195,7 @@ object ToFix {
             val decision = when {
                 chosenId == null -> ReviewDecision(DecisionKind.IGNORE, null, now)
                 kept -> ReviewDecision(DecisionKind.KEEP, chosenId, now, Named.of(item.track), Named.of(chosen))
-                else -> ReviewDecision(DecisionKind.MATCH, chosenId, now, Named.of(item.track), Named.of(chosen), SongParts.chosen(tracks))
+                else -> ReviewDecision(DecisionKind.MATCH, chosenId, now, Named.of(item.track), Named.of(chosen), SongParts.said(tracks))
             }.let { SongParts.after(d.reviewDecisions[item.key], it) }
             // A match chosen counts as used today: never the first saved one to go past the bound.
             val (cache, used) = if (chosenId == null) (d.matchCache - keys) to (d.matchUsed - keys)

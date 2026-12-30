@@ -29,12 +29,12 @@ object SongParts {
     /** The most tracks one song may be. */
     const val MAX = 4
 
-    /** The tracks of the choice [c]; none where it is one track, or its saved match ([match]) has become another song. */
-    private fun of(c: ReviewDecision?, match: String?): List<SongPart> =
-        if (c == null || c.kind == DecisionKind.IGNORE || c.tracks.size < 2 || match != null && match != c.tracks.first().id) emptyList() else c.tracks
+    /** The tracks of the choice [c]; none where it is one track, or its saved match ([match]) has become another song: not one the engine found by itself ([auto]), which a person's word beats. */
+    private fun of(c: ReviewDecision?, match: String?, auto: String?): List<SongPart> =
+        if (c == null || c.kind == DecisionKind.IGNORE || c.tracks.size < 2 || match != null && match != c.tracks.first().id && auto?.substringAfter('|') != match) emptyList() else c.tracks
 
     /** The tracks that the song under [key] ([FileStore.cacheKey]) is, in order; none where it is one track, or not matched. */
-    fun of(d: StoreData, key: String): List<SongPart> = of(d.reviewDecisions[key], d.matchCache[key])
+    fun of(d: StoreData, key: String): List<SongPart> = of(d.reviewDecisions[key], d.matchCache[key], d.autoMatches[key])
 
     /** Every song of [srcProvider] that is several tracks on [dstKey] ([FileStore.matchTarget]), by its id. */
     fun between(d: StoreData, srcProvider: String, dstKey: String): Map<String, List<SongPart>> {
@@ -43,10 +43,23 @@ object SongParts {
         val out = LinkedHashMap<String, List<SongPart>>()
         for ((k, c) in d.reviewDecisions) {
             if (c.tracks.size < 2 || k.length <= start.length + end.length || !k.startsWith(start) || !k.endsWith(end)) continue
-            of(c, d.matchCache[k]).ifEmpty { null }?.let { out[k.substring(start.length, k.length - end.length)] = it }
+            of(c, d.matchCache[k], d.autoMatches[k]).ifEmpty { null }?.let { out[k.substring(start.length, k.length - end.length)] = it }
         }
         return out
     }
+
+    /** [d] with the first track as the match of each such song again, where a match the engine found by itself had its place (after a restore). */
+    fun healed(d: StoreData): StoreData {
+        val first = d.reviewDecisions.filter { (k, _) -> d.matchCache[k] != null }.mapNotNull { (k, _) -> of(d, k).firstOrNull()?.id?.takeIf { it.isNotBlank() && it != d.matchCache[k] }?.let { k to it } }.toMap()
+        return if (first.isEmpty()) d else d.copy(matchCache = d.matchCache + first, autoMatches = d.autoMatches - first.keys)
+    }
+
+    /** Whether a track is the recording [p] is, under another id: not only its title and artist, its album and length too. */
+    fun same(p: SongPart, t: Track) = Wanted.titleKey(p.track()) == Wanted.titleKey(t) && SplitSong.addUp(t.durationMs, listOf(p.ms)) && Matcher.sameAlbum(p.album, t.album)
+
+    /** Whether a song [s] of the same title and artist is the recording that these [parts] are: they add up to its length, and neither is a live album's alone. */
+    fun fit(s: Track, parts: List<SongPart>) = SplitSong.addUp(s.durationMs, parts.map { it.ms }) &&
+        (s.album.isBlank() || parts.all { it.album.isBlank() || Matcher.albumIsLive(it.album) == Matcher.albumIsLive(s.album) })
 
     /** Whether a song of [job] may be several tracks: songs between two services, not albums, artists or ratings. */
     fun offered(job: SyncJob): Boolean = !job.starsOnly && job.source.provider != job.target.provider && '#' !in FileStore.matchTarget(job.target.provider, job.target.playlistId)
@@ -59,6 +72,12 @@ object SongParts {
 
     /** What a choice for these [tracks] keeps, in their order: nothing for one track. A person's tick boxes may name one twice. */
     fun chosen(tracks: List<Track>): List<SongPart> = tracks.distinctBy { it.id }.let { if (it.size < 2) emptyList() else it.map(SongPart::of) }
+
+    /**
+     * As [chosen], and one track says so too, by its id: a version before 2.6.0 cannot write that, so a newer choice of one
+     * track made here is told from its word on the first of several ([ReviewDecisions.wins]).
+     */
+    fun said(tracks: List<Track>): List<SongPart> = chosen(tracks).ifEmpty { tracks.take(1).map { SongPart(it.id) } }
 
     /**
      * [c], about to take the place of [before]. "It is right" said of a song that is several tracks says it of all of
