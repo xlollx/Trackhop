@@ -54,9 +54,13 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
     val parts = ShareLink.parts(playlist.name, tracks, all.filter(::on).map { it.twin })
     val rows = parts.joinToString("") { b ->
         val qr = ShareLink.qrSvg(b.url)
-        """<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">${if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><p><a href="${h(b.url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${qr ?: ""}</div>"""
+        val label = if (parts.size > 1) "${playlist.name} (${b.part}/${b.parts})" else playlist.name
+        // As in the app: the link to the apps of this phone or computer where the browser can (it stays hidden otherwise), and to the clipboard.
+        val share = """<button type="button" class="share" style="display:none" data-text="${h(env.text("discover_link_message", label, b.url))}" onclick="navigator.share({text:this.dataset.text}).catch(function(){})">${h(env.text("discover_link_share"))}</button>"""
+        val copy = """<button type="button" class="secondary" onclick="var i=this.closest('.row').querySelector('input');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${h(env.text("discover_link_copy"))}</button>"""
+        """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">${if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><div class="actions">$share $copy</div><p><a href="${h(b.url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${qr ?: ""}</div>"""
     }
-    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back)}$rows</details>"""
+    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back)}$rows<script>if(navigator.share)document.querySelectorAll("#send .share").forEach(function(b){b.style.display=""})</script></details>"""
 }
 
 /** The services the link opens the whole playlist on, each with who can open it there and, for one that others cannot, the button that lets them. */
@@ -68,14 +72,15 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
             LinkTwins.Reach.NOBODY -> env.text("link_twins_private")
             LinkTwins.Reach.UNKNOWN -> env.text("link_twins_unknown", c.twin.name)
         }
-        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> <span><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></label>"""
+        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> ${logo(c.twin.service, 28)} <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 72px)"><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></label>""" +
+            if (c.canOpen) """<p style="margin:0 0 8px"><button form="open_${h(c.twin.service)}" class="secondary">${h(env.text(if (c.byLinkOnly) "link_twins_make_by_link" else "link_twins_make_public", c.twin.name))}</button></p>""" else ""
     }
-    // Forms do not nest: the buttons that change a playlist come after the one of the choice.
-    val open = all.filter { it.canOpen }.joinToString(" ") { c ->
-        Html.postButton(back, env.text(if (c.byLinkOnly) "link_twins_make_by_link" else "link_twins_make_public", c.twin.name), "secondary", fields = mapOf("action" to "openlink", "with" to c.twin.service))
+    // Forms do not nest: the one of each button above, which changes a playlist, comes after the one of the choice.
+    val open = all.filter { it.canOpen }.joinToString("") { c ->
+        """<form method="post" action="$back" id="open_${h(c.twin.service)}"><input type="hidden" name="action" value="openlink"><input type="hidden" name="with" value="${h(c.twin.service)}"></form>"""
     }
     val title = if (all.size == 1) env.text("link_twins_switch_one", all[0].twin.name) else env.text("link_twins_switch")
-    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1"><p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows<p><button class="secondary">${th("web_update_the_link")}</button></p></form>${if (open.isEmpty()) "" else """<div class="actions" style="margin-bottom:16px">$open</div>"""}"""
+    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1"><p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows<p><button class="secondary">${th("web_update_the_link")}</button></p></form>$open"""
 }
 
 /** POST action=openlink: the user lets others open this playlist on the service "with", as the button said; that one alone. */
