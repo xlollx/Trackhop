@@ -1127,7 +1127,7 @@ matched loosely, in one list, fixed once for every sync: the link on the home pa
 Schedules** (a timing kept once for many syncs) and **Select › Edit…** on the home page (the
 schedule, colour or removals of several syncs at once), a sync's **Preview** and its matching
 choices (how close a match must be, explicit versions, same album, studio versions only, the
-source's order), the weekly check for **Unplayable tracks**, **Library scan**, **Playlist twins**,
+source's order), the weekly check for **Unplayable tracks**, **Repeats across playlists**, **Duplicate playlists**,
 **Add a song from a link**, **Recent transfers**, **Vanished songs**, **Two subscriptions**,
 **Compatibility**, **Roast my playlist**, extending a playlist with your AI, **Mark as listened**,
 **All-time stats**, **My records** (Discogs), **Venues** and the **Concert diary**, **Shared

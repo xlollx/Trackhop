@@ -124,10 +124,10 @@ class PagesLanguageTest {
     @Test fun englishIsWhatItWasForWhoeverAsksForIt() {
         fun page(at: String, l: String?) = f.get(at, l).body()
         for (at in listOf("/", "/connectors", "/discover", "/tools", "/settings", "/syncs/new", "/multi/new", "/syncs/road", "/syncs/road/review/r1", "/tofix", "/tools/api/recipes", "/no-such-page")) {
-            // The multi sync's first run is still going on: the same page before and after, else once more.
+            // The multi sync's first run is still going on: read again until it is over (its bar goes up, and starts again at each step).
             val end = System.currentTimeMillis() + 30_000
             var read: List<String>
-            do { read = listOf(null, "en-GB,en;q=0.9", "sv", null).map { page(at, it) } } while (read.first() != read.last() && System.currentTimeMillis() < end)
+            do { read = listOf(null, "en-GB,en;q=0.9", "sv", null).map { page(at, it) } } while ((read.first() != read.last() || read.any { "<progress" in it }) && System.currentTimeMillis() < end)
             assertEquals(at, read[0], read[1])
             assertEquals(at, read[0], read[2])
         }

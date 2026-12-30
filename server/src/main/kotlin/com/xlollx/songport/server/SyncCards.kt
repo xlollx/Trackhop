@@ -79,6 +79,21 @@ private fun toFix(total: Int, refused: Int, service: String): String = listOfNot
 /** In the iPhone app, where iOS stopped [job]'s run: every day's business there, a pause to go on from and not a failure. */
 internal fun Web.pausedOnPhone(job: SyncJob): RunMarks.Mark? = if (Auth.appRedirect == null) null else env.marks.interrupted(RunMarks.SYNC, job.id)
 
+/** The cards of the syncs iOS stopped, by their ids: counted apart, being neither failed nor done. */
+internal fun Web.pausedCards(jobs: List<SyncJob>, standsFor: (SyncJob) -> List<SyncJob>): Set<String> {
+    val paused = pausedIds()
+    return if (paused.isEmpty()) emptySet() else jobs.filter { j -> standsFor(j).any { it.id in paused } }.mapTo(LinkedHashSet()) { it.id }
+}
+private fun Web.pausedIds(): Set<String> = if (Auth.appRedirect == null) emptySet() else env.marks.interrupted().filter { it.kind == RunMarks.SYNC }.mapTo(HashSet()) { it.id }
+
+/** The runs the statuses are counted from: a paused sync's last one is written as an error, and says nothing here. */
+internal fun Web.countedRuns(): List<SyncReport> {
+    val d = env.store.data
+    val paused = pausedIds().ifEmpty { return d.reports }
+    val last = d.jobs.filter { it.id in paused }.mapNotNullTo(HashSet()) { it.lastReportId }
+    return d.reports.filter { it.id !in last }
+}
+
 /** "Paused since …", why, and how far it got. */
 internal fun pausedSaid(m: RunMarks.Mark): String = """<b>${th("ios_paused_since", h(Html.date(maxOf(m.seen, m.at))))}</b> · ${PhoneSettings.stopped(m)}"""
 
@@ -116,6 +131,7 @@ private fun Web.stateOf(job: SyncJob, r: SyncReport?): CardState {
 /** The state of a multi sync: the most serious one of its syncs, and up to date when none has anything to say. */
 internal fun Web.groupState(jobs: List<SyncJob>, page: String): CardState {
     val states = jobs.map { stateOf(it, it.lastReportId?.let { id -> env.store.report(id) }) }
+    if (states.none { it.tone == "err" || it.tone == "warn" } && jobs.any { it.enabled && pausedOnPhone(it) != null }) return CardState(tx("ios_tell_paused"), "off", "pause", page)
     return when {
         jobs.none { it.enabled } -> CardState(tx("disabled"), "off", "block")
         jobs.none { it.enabled && it.lastReportId != null } -> CardState(tx("pill_never"), "off", "schedule")
@@ -186,11 +202,11 @@ private fun Web.jobMenu(job: SyncJob, home: String): String {
         menuLink(home + (if (home == "/") "?" else "&") + "select=1&pick=" + q(job.id), tx("files_select"), "done"),
         """<div class="only-small">${post("run", tx("run_now"), "play")}</div>""",
         post("preview", tx("preview"), "eye"),
-        menuLink("$page#edit", tx("edit"), "edit"),
+        menuLink("$page/edit", tx("edit"), "edit"),
         menuLink("$page/matches", tx("match_view_menu"), "swap").takeIf { job.radio == null },
         if (job.enabled) post("toggle", tx("sync_menu_disable"), "pause") else post("toggle", tx("sync_menu_enable"), "play"),
         post("favorite", tx(if (job.favorite) "sync_menu_unfavorite" else "sync_menu_favorite"), "star"),
-        menuLink("$page#colour", tx("job_style"), "palette"),
+        menuLink("$page/style", tx("job_style"), "palette"),
         menuLink("$page#pos", tx("sync_menu_move_to"), "numbers").takeIf { shownOrder(env.store.data).size >= 2 },
         post("delete", tx("delete"), "bin", "bad", tx("delete_confirm_title") + " " + tx("delete_confirm_text")),
     ).joinToString("")
