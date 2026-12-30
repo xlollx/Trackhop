@@ -59,19 +59,24 @@ class PlaysAgainWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
         val id = inputData.getString(PlaysAgainAnswer.PROVIDER) ?: return Result.success()
         val playlist = inputData.getString(PlaysAgainAnswer.PLAYLIST) ?: return Result.success()
         val songs = inputData.getStringArray(PlaysAgainAnswer.SONGS)?.toList().orEmpty()
-        val provider = Providers.byId(id) ?: return Result.success()
-        val text = try {
-            withContext(Dispatchers.IO) { PlaysAgain.yes(ctx.env, provider, playlist, songs) }.words(ctx.env, provider.label(ctx)) { it.userMessage(ctx) }
-        } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            if (NetError.isNetwork(e) && runAttemptCount < TRIES - 1) return Result.retry()
-            e.userMessage(ctx)
-        }
-        Notifications.playsAgainDone(ctx, id, playlist, inputData.getString(PlaysAgainAnswer.NAME).orEmpty(), text)
-        return Result.success()
+        return if (answer(ctx, id, playlist, inputData.getString(PlaysAgainAnswer.NAME).orEmpty(), songs, again = runAttemptCount < TRIES - 1)) Result.success() else Result.retry()
     }
 
     companion object {
         private const val TRIES = 3
+
+        /** False: no network, to be tried [again]. */
+        internal suspend fun answer(ctx: Context, id: String, playlist: String, name: String, songs: List<String>, again: Boolean): Boolean {
+            val provider = Providers.byId(id) ?: return true
+            val text = try {
+                withContext(Dispatchers.IO) { PlaysAgain.yes(ctx.env, provider, playlist, songs) }.words(ctx.env, provider.label(ctx)) { it.userMessage(ctx) }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                if (NetError.isNetwork(e) && again) return false
+                e.userMessage(ctx)
+            }
+            Notifications.playsAgainDone(ctx, id, playlist, name, text)
+            return true
+        }
 
         internal fun start(ctx: Context, provider: String, playlistId: String, name: String, ids: List<String>) {
             val req = OneTimeWorkRequestBuilder<PlaysAgainWorker>()

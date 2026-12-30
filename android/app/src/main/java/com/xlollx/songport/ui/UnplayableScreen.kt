@@ -109,11 +109,10 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
     val proposals = remember(provider.id) { mutableStateMapOf<String, LibraryTools.Proposal?>() }
     val decisions = remember(provider.id) { mutableStateMapOf<String, Decision>() }
     var openKey by remember { mutableStateOf<String?>(null) }
-    // The one playlist looked at, whose last fix can be undone from here.
-    var one by remember(provider.id) { mutableStateOf<String?>(null) }
-    var undoable by remember(provider.id) { mutableStateOf<UnplayableFix?>(null) }
+    // The last fix, in the playlist chosen or in all of them.
+    var undoable by remember(provider.id) { mutableStateOf<List<UnplayableFix>>(emptyList()) }
     val ended by UnplayableWork.ended.collectAsState()
-    LaunchedEffect(one, working == null, ended) { undoable = if (working != null) null else one?.let { Tools.lastUnplayableFix(ctx, provider, it) } }
+    LaunchedEffect(chosen, lists, working == null, ended) { undoable = if (working != null) emptyList() else Tools.lastFixes(ctx, provider, chosen?.let { listOf(it) } ?: lists.orEmpty()) }
     BackHandler { onClose() }
 
     LaunchedEffect(provider.id) {
@@ -147,7 +146,6 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
             // An undo asked meanwhile: what was read is of before it.
             if (run != runs) return@launch
             scan = r
-            one = targets.singleOrNull()?.id
             r?.found?.forEach { propose(it.playlist, it.entries) }
         }
     }
@@ -159,8 +157,8 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
         if (!started) { started = true; chosen = one; runScan() }
     }
 
-    fun undo(fix: UnplayableFix) {
-        if (!UnplayableWork.undo(ctx, fix)) return
+    fun undo(fixes: List<UnplayableFix>) {
+        if (!UnplayableWork.undo(ctx, fixes)) return
         // What it says of the fix before, with its own "Undo", is over.
         snackbar.currentSnackbarData?.dismiss()
         // The old entries are back: what the page shows is of before.
@@ -192,7 +190,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
             var removed = 0
             var atEnd = false
             var still = 0
-            var lastFix: UnplayableFix? = null
+            val fixes = ArrayList<UnplayableFix>()
             // What is done, playlist by playlist: whatever stops the rest, it is not asked of the service again.
             val done = HashSet<String>()
             val again = ArrayList<LibraryTools.Unplayables>()
@@ -213,7 +211,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                         continue
                     }
                     replaced += res.replaced; removed += res.removed; atEnd = atEnd || res.atEnd
-                    if (res.fix != null) lastFix = res.fix
+                    res.fix?.let { fixes += it }
                     toDo += res.toDo
                     if (res.stopped) why = res.why else refusal = res.why ?: refusal
                     val left = (res.left + res.refused + res.stays).toSet()
@@ -226,6 +224,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                     still += res.unplayable.size
                 }
             } finally {
+                LibraryTools.oneFix(ctx.env, fixes)
                 done.forEach { decisions.remove(it) }
                 // What is left to look at: the entries skipped, without a decision, or not done, and those that came of it.
                 (scan ?: r).let { now ->
@@ -238,17 +237,15 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
             }
             again.forEach { a -> a.entries.forEach { proposals.remove(keyOf(a.playlist, it)) } }
             if (again.isNotEmpty()) scope.launch { again.forEach { propose(it.playlist, it.entries) } }
-            one = r.found.singleOrNull()?.playlist?.id
             val reason = (why ?: refusal)?.userMessage(ctx).orEmpty()
-            val fix = lastFix
             PutBacks.say(
-                if (fix == null && toDo > 0) PutBacks.Done(reason, null) else PutBacks.Done(
+                if (fixes.isEmpty() && toDo > 0) PutBacks.Done(reason) else PutBacks.Done(
                     listOf(
                         if (toDo > 0) ctx.getString(R.string.unplayable_to_do, toDo, reason).trim() else "",
                         LibraryTools.atEndNote(ctx.env, provider, atEnd),
                         if (still > 0) ctx.getString(R.string.unplayable_still, provider.displayName, still) else "",
                     ).fold(ctx.getString(R.string.unplayable_done, replaced, removed), UnplayableWork::said),
-                    fix.takeIf { r.found.size == 1 },
+                    fixes,
                 ),
             )
         }
@@ -302,7 +299,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
             Text(stringResource(R.string.unplayable_unsupported, provider.displayName), modifier = Modifier.padding(padding).padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@ThemedScaffold
         }
-        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.padding(padding).overOnTap(snackbar), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Text(stringResource(R.string.tools_unplayable_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
@@ -324,9 +321,9 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                             CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.unplayable_scanning, s), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         } else Spacer(Modifier.weight(1f))
-                        val fix = undoable
-                        if (fix != null && scanning == null) {
-                            TextButton(enabled = working == null, onClick = { undo(fix) }) { Text(stringResource(R.string.unplayable_undo_last, fix.swaps.size)) }
+                        val fixes = undoable
+                        if (fixes.isNotEmpty() && scanning == null) {
+                            TextButton(enabled = working == null, onClick = { undo(fixes) }) { Text(stringResource(R.string.unplayable_undo_last, fixes.sumOf { it.swaps.size })) }
                             Spacer(Modifier.width(8.dp))
                         }
                         OutlinedButton(enabled = scanning == null && working == null && items.isNotEmpty(), onClick = { runScan() }) { Text(stringResource(R.string.unplayable_scan)) }

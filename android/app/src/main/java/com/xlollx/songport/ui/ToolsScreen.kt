@@ -279,7 +279,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
         ) { padding ->
             androidx.compose.runtime.CompositionLocalProvider(LocalToolSelection provides selection, LocalToolInner provides inner) {
                 Column(
-                    Modifier.padding(padding).verticalScroll(rememberScrollState())
+                    Modifier.padding(padding).then(if (current == Tool.NEWS) Modifier.overOnTap(local) else Modifier).verticalScroll(rememberScrollState())
                         .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalBottomBarInset.current),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {

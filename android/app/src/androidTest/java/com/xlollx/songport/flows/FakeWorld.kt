@@ -32,6 +32,8 @@ object FakeWorld {
     val missing = ConcurrentHashMap<String, Set<String>>()
     /** Track ids that a playlist counts and does not list: a video made private, a page that did not come. */
     val hidden: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    /** What the services say of a song by its id; empty: they have no such lookup. */
+    @Volatile var offers: Map<String, com.xlollx.songport.providers.Offer> = emptyMap()
     /** What is put in is listed as no longer playing. */
     @Volatile var deadOnceIn = false
     /** While set, reading a playlist's tracks waits for it (suspended, no thread held): syncs stay running until the test lets them go. */
@@ -90,7 +92,7 @@ object FakeWorld {
     @Volatile var plays: List<com.xlollx.songport.sync.Listening.Play> = emptyList()
 
     fun reset() {
-        plays = emptyList(); extra.clear()
+        plays = emptyList(); extra.clear(); offers = emptyMap()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
         hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
         playlists["spotify"] = mutableListOf(
@@ -255,6 +257,8 @@ class FakeProvider(
     }
 
     override suspend fun track(ctx: Env, trackId: String): Track? = catalogue().firstOrNull { it.id == trackId }
+
+    override suspend fun offers(ctx: Env, ids: Collection<String>) = FakeWorld.offers.takeIf { it.isNotEmpty() }?.let { o -> ids.associateWith { o[it] ?: com.xlollx.songport.providers.Offer.UNKNOWN } }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
         if (serviceId == "youtube" && synchronized(FakeWorld) { FakeWorld.youtubeSearches-- } <= 0) {
