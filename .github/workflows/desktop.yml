@@ -19,6 +19,8 @@ on:
       - 'android/app/src/full/res/**'
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
+      - 'packaging/chocolatey/trackhop/tools/**'
+      - 'packaging/scoop/**'
       - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
       - '.github/scripts/pinned-jdk.sh'
@@ -34,6 +36,8 @@ on:
       - 'android/app/src/full/res/**'
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
+      - 'packaging/chocolatey/trackhop/tools/**'
+      - 'packaging/scoop/**'
       - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
       - '.github/scripts/pinned-jdk.sh'
@@ -224,6 +228,40 @@ jobs:
           curl -sf -X POST -H "Origin: http://127.0.0.1:8642" http://127.0.0.1:8642/quit > /dev/null
           sleep 3
           ! curl -sf -m 3 http://127.0.0.1:8642/health
+
+      - name: An installer stops a Trackhop that does not close
+        # What Chocolatey and Scoop do before they put the new files in, in Windows' own PowerShell. On a port of its
+        # own (SONGPORT_PORT) their /quit does not reach it: it is stopped, and a copy in another folder goes on.
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = 'server\build\desktop\out'
+          $home1 = "$env:RUNNER_TEMP\Trackhop"; $other = "$env:RUNNER_TEMP\other\Trackhop"
+          New-Item -ItemType Directory $home1, "$env:RUNNER_TEMP\other" | Out-Null
+          Copy-Item -Recurse "$out\Trackhop" "$home1\1.0"; Copy-Item -Recurse "$out\Trackhop" $other
+          function Answers($port) { try { (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$port/health" -TimeoutSec 3).StatusCode -eq 200 } catch { $false } }
+          function Open-Trackhop($dir, $port) {
+            $env:APPDATA = "$env:RUNNER_TEMP\data-$port"; $env:SONGPORT_PORT = $port
+            Start-Process "$dir\Trackhop.exe" '--background'
+            foreach ($i in 1..60) { if (Answers $port) { return }; Start-Sleep 1 }
+            throw "Trackhop does not answer on $port"
+          }
+          Open-Trackhop $other 8643
+          $scoop = (Get-Content -Raw packaging\scoop\trackhop.json | ConvertFrom-Json).pre_install -join "`r`n"
+          $dir = "$home1\2.0"
+          $scripts = [ordered]@{
+            Chocolatey = { . .\packaging\chocolatey\trackhop\tools\stop-trackhop.ps1; Stop-Trackhop -Root $home1 }
+            Scoop = [scriptblock]::Create($scoop)
+          }
+          foreach ($name in $scripts.Keys) {
+            Open-Trackhop "$home1\1.0" 8644
+            & $scripts[$name]
+            if (Answers 8644) { throw "$name`: Trackhop still runs" }
+            Get-ChildItem -Recurse -File "$home1\1.0" | ForEach-Object { [IO.File]::Open($_.FullName, 'Open', 'Read', 'None').Close() }
+            if (-not (Answers 8643)) { throw "$name`: the copy in another folder was stopped too" }
+          }
+          Get-Process Trackhop -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$other\*" } | Stop-Process -Force
 
       - name: Keep as artifact
         # The release takes its files from here: one that is not kept fails its package.
