@@ -2181,4 +2181,6 @@
     <string name="web_exact_copies_keep_only">Точные копии хранят только то, что есть в источнике: следующий запуск этих синхронизаций может убрать один из двух: %1$s.</string>
     <string name="web_iphone_alpha">У вас iPhone? Попробуйте альфа-версию: бесплатно, установка с компьютера. %1$sРуководство&lt;/a></string>
     <string name="web_it_had_got_to_song">Она дошла до песни %1$s из %2$s: найденное сохранено и не ищется заново.</string>
+    <string name="web_fwatch_minute">Проверяется каждую минуту.</string>
+    <string name="web_fwatch_own_folder">Сервер общий: используй свою папку, с твоим именем пользователя в пути, например /lists/%1$s.</string>
 </resources>

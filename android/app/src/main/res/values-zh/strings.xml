@@ -5578,4 +5578,22 @@
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
     <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
+    <string name="fwatch_title">监视的文件夹</string>
+    <string name="fwatch_desc">这个文件夹里的歌单文件会成为文件歌单，文件变化时歌单会自动跟着变。如果某个文件会移除很多歌曲，或看起来像另一个歌单，则不做任何更改，等你回答。文件夹只会被读取，不包括其中的子文件夹。</string>
+    <string name="fwatch_lost">无法读取监视的文件夹：它不在了，或 Trackhop 失去了访问权限。你的歌单保持不变。</string>
+    <string name="fwatch_taken">%1$s：已经有一个叫“%2$s”的歌单。请选择是否更新它。</string>
+    <string name="fwatch_another">%1$s 里没有“%2$s”的任何歌曲，在你决定之前它保持不变。</string>
+    <string name="fwatch_fewer">%1$s 会从“%2$s”中移除很多歌曲，在你决定之前它保持不变。</string>
+    <string name="fwatch_changed">%1$s 有变化，这里的“%2$s”也有变化：在你决定之前它保持不变。</string>
+    <string name="fwatch_none">%1$s：里面没有找到歌单。</string>
+    <string name="fwatch_several">%1$s 里有多个歌单：请手动导入来选择。</string>
+    <string name="fwatch_big">%1$s 太大，无法监视：请手动导入。</string>
+    <string name="fwatch_gone">%1$s 已不在文件夹里：“%2$s”保持不变，也不再更新。</string>
+    <string name="fwatch_deleted">%1$s：你删除了“%2$s”，所以这个文件不再起作用。</string>
+    <string name="fwatch_own">Trackhop 会在这个文件夹里写入自己的文件：请选择另一个。</string>
+    <string name="fwatch_following">监视的文件：%1$d</string>
+    <string name="fwatch_waiting">刚刚有变化，稳定后就会读取：%1$d</string>
+    <string name="fwatch_more">文件夹里文件太多，未包括：%1$d</string>
+    <string name="fwatch_looked">新增：%1$d · 已更新：%2$d · 待查看：%3$d</string>
+    <string name="fwatch_phone">在每次定时同步之前以及你打开此页面时查看。</string>
 </resources>

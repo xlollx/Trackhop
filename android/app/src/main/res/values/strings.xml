@@ -5761,4 +5761,22 @@
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
     <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
+    <string name="fwatch_title">Watched folder</string>
+    <string name="fwatch_desc">The playlist files of this folder become File playlists, and when a file changes its playlist follows by itself. A file that would take many songs out, or looks like another playlist, changes nothing and waits for your answer. The folder is only read, without the folders inside it.</string>
+    <string name="fwatch_lost">The watched folder cannot be read: it is not there, or Trackhop lost access to it. Your playlists stay as they are.</string>
+    <string name="fwatch_taken">%1$s: there is already a playlist called “%2$s”. Choose whether to update it.</string>
+    <string name="fwatch_another">%1$s has none of the songs of “%2$s”, which stays as it is until you decide.</string>
+    <string name="fwatch_fewer">%1$s would take many songs out of “%2$s”, which stays as it is until you decide.</string>
+    <string name="fwatch_changed">%1$s has changed, and so has “%2$s” here: it stays as it is until you decide.</string>
+    <string name="fwatch_none">%1$s: no playlist found in it.</string>
+    <string name="fwatch_several">%1$s has several playlists: import it by hand to choose them.</string>
+    <string name="fwatch_big">%1$s is too big to be followed: import it by hand.</string>
+    <string name="fwatch_gone">%1$s is no longer in the folder: “%2$s” stays as it is and is no longer updated.</string>
+    <string name="fwatch_deleted">%1$s: you deleted “%2$s”, so this file no longer does anything.</string>
+    <string name="fwatch_own">Trackhop writes its own files in this folder: choose another one.</string>
+    <string name="fwatch_following">Files followed: %1$d</string>
+    <string name="fwatch_waiting">Changed a moment ago, read as soon as they are still: %1$d</string>
+    <string name="fwatch_more">Too many files in the folder, left out: %1$d</string>
+    <string name="fwatch_looked">Added: %1$d · Updated: %2$d · To look at: %3$d</string>
+    <string name="fwatch_phone">Looked at before each scheduled sync, and when you open this page.</string>
 </resources>

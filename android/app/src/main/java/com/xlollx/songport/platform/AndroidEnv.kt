@@ -69,6 +69,12 @@ class AndroidEnv private constructor(val context: Context) : Env {
             ?.takeIf { t -> context.contentResolver.persistedUriPermissions.any { it.uri == t && it.isReadPermission } }
             ?.let { com.xlollx.songport.sync.CloneHeroSaf(context, it) }
 
+    /** The File playlists' watched folder: the picker's tree, read only. */
+    override fun watchedSource(): com.xlollx.songport.sync.FolderWatch.Source? =
+        store.data.settings.watchedFolder.takeIf { it.isNotBlank() }?.let { Uri.parse(it) }
+            ?.takeIf { t -> context.contentResolver.persistedUriPermissions.any { it.uri == t && it.isReadPermission } }
+            ?.let { com.xlollx.songport.sync.WatchedSaf(context, it) }
+
     override fun startAuth(provider: MusicProvider, mode: AuthMode) {
         when (mode) {
             AuthMode.BROWSER -> AuthFlow.startBrowserFlow(context, provider)

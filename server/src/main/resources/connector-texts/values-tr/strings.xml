@@ -2181,4 +2181,6 @@
     <string name="web_exact_copies_keep_only">Birebir kopyalar yalnızca kaynaklarında olanı tutar: bunların sonraki çalışması ikisinden birini kaldırabilir: %1$s.</string>
     <string name="web_iphone_alpha">iPhone\'un var mı? Alfa sürümünü dene: ücretsiz, bilgisayardan kurulur. %1$sKılavuz&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
+    <string name="web_fwatch_minute">Her dakika bakılır.</string>
+    <string name="web_fwatch_own_folder">Sunucu paylaşılıyor: yolunda kullanıcı adın olan kendi klasörünü kullan, örneğin /lists/%1$s.</string>
 </resources>

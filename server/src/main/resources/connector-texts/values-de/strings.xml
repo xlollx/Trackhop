@@ -2181,4 +2181,6 @@
     <string name="web_exact_copies_keep_only">Exakte Kopien behalten nur, was ihre Quelle hat: Der nächste Lauf dieser Syncs kann einen der beiden entfernen: %1$s.</string>
     <string name="web_iphone_alpha">Hast du ein iPhone? Teste die Alpha: kostenlos, vom Computer aus installiert. %1$sAnleitung&lt;/a></string>
     <string name="web_it_had_got_to_song">Er war bei Titel %1$s von %2$s: Was er bis dahin gefunden hat, bleibt und wird nicht erneut gesucht.</string>
+    <string name="web_fwatch_minute">Wird jede Minute angesehen.</string>
+    <string name="web_fwatch_own_folder">Der Server wird geteilt: Nimm einen eigenen Ordner mit deinem Benutzernamen im Pfad, zum Beispiel /lists/%1$s.</string>
 </resources>

@@ -105,6 +105,7 @@ ${th("web_patterns_help_5", """<code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.
 <label for="pttext">${th("web_one_song_per_line_artist_title")}</label><textarea id="pttext" name="text" rows="6" required placeholder="Moderat - A New Error&#10;Bonobo - Kerala"></textarea>
 <p><button>${th("web_save_as_a_file_playlist")}</button></p></form>""",
     )
+    sb.append(watchedFolderCard())
     if (files.isNotEmpty()) sb.append(starsCard())
     return sb.toString()
 }
