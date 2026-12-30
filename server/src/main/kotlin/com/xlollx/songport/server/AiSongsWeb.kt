@@ -105,9 +105,9 @@ internal fun Web.aiSongsPage(r: Web.Req) {
     if (lists.isNotEmpty()) {
         val half = look?.takeIf { it.ended == 0L }
         val on = half?.playlist ?: r.query["playlist"]
-        body.append("""<form method="post" action="/tools/aisongs" class="card"><input type="hidden" name="service" value="${h(service.id)}"><label>${th("editor_playlist")} <select name="playlist"><option value="">${th("ai_songs_all")}</option>""")
+        body.append("""<form method="post" action="/tools/aisongs" class="card"><input type="hidden" name="service" value="${h(service.id)}"><label>${th("editor_playlist")}</label><select name="playlist" data-find><option value="">${th("ai_songs_all")}</option>""")
         lists.forEach { body.append("""<option value="${h(it.id)}"${if (it.id == on) " selected" else ""}>${h(nameOf(it.id, it.name))}</option>""") }
-        body.append("""</select></label><div class="actions" style="margin-top:12px"><button name="action" value="look">${if (half != null) th("connect_continue") else th("unplayable_scan")}</button>""")
+        body.append("""</select><div class="actions" style="margin-top:12px"><button name="action" value="look">${if (half != null) th("connect_continue") else th("unplayable_scan")}</button>""")
         if (half != null) body.append(""" <button name="action" value="again" class="secondary">${th("ai_songs_start_again")}</button>""")
         body.append("</div></form>")
     }
@@ -229,10 +229,10 @@ private fun Web.aiSongsConfirm(service: MusicProvider, songs: List<Pair<AiSongs.
     songs.forEach { (p, s) -> append("""<input type="hidden" name="s" value="${h(p.id + "|" + s.track.id)}">""") }
     if (move) {
         val lists = runCatching { runBlocking { AiSongs.targets(env, service) } }.getOrDefault(emptyList())
-        append("""<label>${th("editor_playlist")} <select name="to">""")
+        append("""<label>${th("editor_playlist")}</label><select name="to" data-find>""")
         if (service.canCreatePlaylists) append("""<option value="">${th("editor_new_playlist")}</option>""")
         lists.forEach { append("""<option value="${h(it.id)}">${h(nameOf(it.id, it.name))}</option>""") }
-        append("</select></label>")
+        append("</select>")
         if (service.canCreatePlaylists) append("""<label>${th("editor_new_playlist_name")} <input type="text" name="name" value="${th("ai_songs_title")}" maxlength="150"></label>""")
     }
     append("<p>${th("ai_songs_where", h(service.displayName), h(songs.map { nameOf(it.first.id, it.first.name) }.distinct().joinToString(", ")))}</p><ul>")

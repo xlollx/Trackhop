@@ -42,7 +42,7 @@ internal object McpParity {
             listOf(SERVICE), readOnly = true) { a -> Mcp.Call("test", listOf(a.need("service"))) },
         Mcp.Tool("scan_library", "Scan a service's library", "The songs in more than one of the user's playlists on a service, and the liked songs in none. Read only; it reads every playlist once.",
             listOf(SERVICE), readOnly = true) { a -> Mcp.Call("scan", listOf(a.need("service"))) },
-        Mcp.Tool("find_ai_made_songs", "Find AI-made songs", "How many of the user's songs on a service are by artists on a public community list of AI-made music, and which. It recognises artists, never a song by its sound: the percentage is a minimum and the list can be wrong, so say \"listed as AI-made\", never that somebody is. Read only; it reads every playlist once, which takes minutes on a big library, unless last is true: then what the last look found.",
+        Mcp.Tool("find_ai_made_songs", "Find AI-made songs", "How many of the user's songs on a service are by artists on a public list of AI-made music, kept by volunteers, and which. It recognises artists, never a song by its sound: the percentage is a minimum and the list can be wrong, so say \"listed as AI-made\", never that somebody is. Read only; it reads every playlist once, which takes minutes on a big library, unless last is true: then what the last look found.",
             listOf(SERVICE, PLAYLIST.copy(required = false), Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
             Mcp.Call("ai-songs", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())
         },
