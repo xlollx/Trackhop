@@ -115,6 +115,9 @@ object Mcp {
         Param("same_album", "boolean", "true: only a match from the same album.", required = false),
         Param("studio_only", "boolean", "true: only studio versions.", required = false),
         Param("artist_names_differ", "boolean", "true: the artists' names can be written differently.", required = false),
+        Param("edition", "string", "Among tracks that are the very same recording, which edition of the album a new song is taken from: any, original (album), deluxe (or remaster), or settings (as the user's settings say, the default).", required = false),
+        Param("media", "string", "Towards YouTube, the record's audio or the video of the same song: any, song, video, or settings (the default).", required = false),
+        Param("follow_description", "boolean", "true: when the source's description changes, the destination's changes too; one the user wrote there is never replaced (false: the default).", required = false),
         Param("keep_order", "boolean", "true: the destination keeps the source's order.", required = false),
         Param("copy_cover", "boolean", "false: the source's cover does not go to the destination.", required = false),
         Param("own_files", "boolean", "true: the user's own audio files in a Spotify playlist (local files) are looked for on the other service too, by title, artist and album (false, the default: left out).", required = false),
@@ -357,7 +360,7 @@ object Mcp {
             listOf(Param("task", "string", "The task's id.")), readOnly = true) { a -> Call("task", listOf(a.text("task"))) },
     )
 
-    private fun JsonObject.syncValues() = values("name", "schedule", "every", "at", "days", "changes", "color", "label", "strictness", "explicit", "blocklist") +
+    private fun JsonObject.syncValues() = values("name", "schedule", "every", "at", "days", "changes", "color", "label", "strictness", "explicit", "edition", "media", "blocklist") +
         listOfNotNull(opt("use_schedule")?.let { "use-schedule" to it }, opt("ai_filter")?.let { "ai-filter" to it })
     private fun JsonObject.syncFlags() = setOfNotNull(
         (this["favorite"] as? JsonPrimitive)?.booleanOrNull?.let { if (it) "favorite" else "unfavorite" },
@@ -366,7 +369,7 @@ object Mcp {
     ) + SWITCHES.mapNotNull { k -> (this[k] as? JsonPrimitive)?.booleanOrNull?.let { on -> (if (on) "" else "no-") + k.replace('_', '-') } }
 
     /** The yes/no arguments of a sync that the command line has as --name and --no-name. */
-    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "own_files", "copy_ratings", "copy_computed_ratings")
+    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "own_files", "follow_description", "copy_ratings", "copy_computed_ratings")
 
     private fun JsonObject.syncMulti() = listOfNotNull(
         opt("tags")?.parts()?.takeIf { it.isNotEmpty() }?.let { "tag" to it },
