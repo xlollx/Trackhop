@@ -5474,7 +5474,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">News about your playlists</string>
     <string name="notices_row">What came, went or was swapped, without you</string>
-    <string name="notices_about">One notice a day at most, for everything that is here. An entry stays for %1$d days.</string>
+    <string name="notices_about">You are told once a day at most of what is here. An entry stays for %1$d days.</string>
     <string name="notices_none">Nothing to tell. When something changes in a playlist without you, you find it here.</string>
     <string name="notices_kind_watched">Playlists you keep an eye on</string>
     <string name="notices_kind_swapped">Songs your service swapped</string>
@@ -5484,7 +5484,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">and %1$d more</string>
     <string name="notices_remove">Remove from this list</string>
-    <string name="notices_channel_desc">One notice a day at most, for all your playlists.</string>
+    <string name="notices_channel_desc">Once a day at most, for all your playlists.</string>
     <string name="notify_event_playlists">News about your playlists (songs gone, swapped, new)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d new</item>
@@ -5771,4 +5771,25 @@
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
     <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Songs that play again</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d song plays again</item>
+        <item quantity="other">%1$d songs play again</item>
+    </plurals>
+    <string name="again_song">“%1$s” by %2$s</string>
+    <string name="again_put_back">%1$s can be played again on %2$s. Put it back in “%3$s”?</string>
+    <string name="again_replace">%1$s can be played again on %2$s, in another version. Put that one in “%3$s” in place of the one that doesn\'t play?</string>
+    <string name="again_plays">%1$s plays again on %2$s. It is already in “%3$s”: there is nothing to do.</string>
+    <string name="again_many">These songs of “%1$s” can be played again on %2$s: %3$s. Update the playlist with them?</string>
+    <string name="again_plays_many">These songs of “%1$s” play again on %2$s: %3$s. They are already there: there is nothing to do.</string>
+    <string name="again_done">Songs put back: %1$d.</string>
+    <string name="again_not_now">%1$s doesn\'t play it any more. Nothing was changed, and Trackhop goes on looking.</string>
+    <string name="again_yes_all">Yes to all</string>
+    <string name="again_no_all">No to all</string>
+    <string name="again_refused">Songs you said no to: %1$d</string>
+    <string name="again_switch">Tell me when a song I kept or removed plays again</string>
+    <string name="again_switch_desc">Once a week Trackhop looks again for the songs that didn\'t play and that you kept or removed. Nothing is changed without your yes.</string>
+    <string name="note_taken_out">%1$d not added again: you removed them because they didn\'t play.</string>
+    <string name="again_version">The version that plays: %1$s</string>
 </resources>

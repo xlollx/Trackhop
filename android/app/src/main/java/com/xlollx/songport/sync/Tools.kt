@@ -39,8 +39,8 @@ object Tools {
     suspend fun applyUnplayable(
         ctx: Context, provider: MusicProvider, playlist: Playlist,
         replace: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>,
-        onProgress: (Progress) -> Unit = {},
-    ) = LibraryTools.applyUnplayable(ctx.env, provider, playlist, replace, removeOnly, onProgress = onProgress)
+        onProgress: (Progress) -> Unit = {}, offered: Map<String, String> = emptyMap(),
+    ) = LibraryTools.applyUnplayable(ctx.env, provider, playlist, replace, removeOnly, offered = offered, onProgress = onProgress)
 
     fun lastUnplayableFix(ctx: Context, provider: MusicProvider, playlistId: String): UnplayableFix? =
         LibraryTools.lastUnplayableFix(ctx.env, provider, playlistId)

@@ -172,7 +172,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
 
     /** "Keep it, don't ask again": out of the list, and not in the next one either. */
     fun leave(playlist: Playlist, e: UnplayableEntry) {
-        LibraryTools.leaveUnplayable(ctx.env, provider, playlist.id, e)
+        LibraryTools.leaveUnplayable(ctx.env, provider, playlist.id, e, playlist.name, proposals[keyOf(playlist, e)]?.track)
         decisions.remove(keyOf(playlist, e)); openKey = null
         val r = scan ?: return
         // The answer is about the song: another copy of it in the same playlist goes with it.
@@ -208,7 +208,7 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
                     val asked = replace.map { it.first } + removeOnly
                     // It has stopped on a playlist before this one: the others wait with it.
                     if (why != null) { toDo += asked.size; continue }
-                    val res = try { Tools.applyUnplayable(ctx, provider, u.playlist, replace, removeOnly, onProgress) } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                    val res = try { Tools.applyUnplayable(ctx, provider, u.playlist, replace, removeOnly, onProgress, offered = removeOnly.mapNotNull { e -> proposals[key(e)]?.let { e.track.id to it.track.id } }.toMap()) } catch (e: CancellationException) { throw e } catch (e: Exception) {
                         why = e; toDo += asked.size
                         continue
                     }

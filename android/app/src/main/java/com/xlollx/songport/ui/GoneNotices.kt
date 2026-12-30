@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.xlollx.songport.Notifications
 import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.Playlist
@@ -51,6 +52,7 @@ import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.PlaylistCheck
 import com.xlollx.songport.sync.PlaylistNotices
+import com.xlollx.songport.sync.PlaysAgain
 import com.xlollx.songport.sync.Scheduler
 import com.xlollx.songport.sync.SwapBack
 import com.xlollx.songport.sync.UnplayableWorker
@@ -106,6 +108,10 @@ internal fun ColumnScope.PlaylistNoticeSettings() {
             }
         }
     }
+    AgainSettings(data.settings.playsAgain) { v ->
+        store.updateSettings { it.copy(playsAgain = v) }
+        Scheduler.applyUnplayable(ctx, ask = v)
+    }
     PrefSwitch(null, stringResource(R.string.notices_watch_switch), null, data.settings.watchNotices) { v -> store.updateSettings { it.copy(watchNotices = v) } }
 }
 
@@ -144,7 +150,11 @@ internal fun ColumnScope.PlaylistOwnNotices(provider: MusicProvider, playlist: P
     PlaylistCheckSwitch()
     for (e in all) {
         PrefBlock(indent = false) { Text(PlaylistNotices.words(ctx.env, e.kind, e.counts).joinToString(", "), style = MaterialTheme.typography.titleSmall) }
-        if (e.kind == PlaylistNotices.Kind.SWAPPED) SwappedRows(e, snackbar) else GoneRows(e, snackbar, onReplace = null)
+        when (e.kind) {
+            PlaylistNotices.Kind.SWAPPED -> SwappedRows(e, snackbar)
+            PlaylistNotices.Kind.AGAIN -> AgainRows(e)
+            else -> GoneRows(e, snackbar, onReplace = null)
+        }
     }
 }
 
@@ -163,14 +173,26 @@ internal object PutBacks {
     fun key(e: PlaylistNotices.Entry, p: PlaylistNotices.Pair) = e.provider + "|" + e.playlistId + "|" + p.was.id
 
     fun start(app: Context, provider: MusicProvider, e: PlaylistNotices.Entry, pair: PlaylistNotices.Pair) {
-        val key = key(e, pair)
-        if (key in running.value) return
-        running.update { it + key }
+        work(app, setOf(key(e, pair))) {
+            val r = SwapBack.run(app.env, provider, e.playlistId, e.name, pair)
+            Done(r.words(app.env, pair, provider.label(app.env)) { it.userMessage(app) }, r.fix)
+        }
+    }
+
+    /** The "Yes" to songs that play again ([PlaysAgain]). */
+    fun again(app: Context, provider: MusicProvider, e: PlaylistNotices.Entry, pairs: List<PlaylistNotices.Pair>) {
+        Notifications.againAnswered(app, e.provider, e.playlistId)
+        work(app, pairs.mapTo(HashSet()) { key(e, it) }) {
+            val r = PlaysAgain.yes(app.env, provider, e.playlistId, pairs.map { it.was.id })
+            Done(r.words(app.env, provider.label(app.env)) { it.userMessage(app) }, r.fix)
+        }
+    }
+
+    private fun work(app: Context, keys: Set<String>, block: suspend () -> Done) {
+        if (keys.any { it in running.value }) return
+        running.update { it + keys }
         scope.launch {
-            val said = try {
-                val r = SwapBack.run(app.env, provider, e.playlistId, e.name, pair)
-                Done(r.words(app.env, pair, provider.label(app.env)) { it.userMessage(app) }, r.fix)
-            } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) { Done(x.userMessage(app), null) } finally { running.update { it - key } }
+            val said = try { block() } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) { Done(x.userMessage(app), null) } finally { running.update { it - keys } }
             done.update { it + said }
         }
     }

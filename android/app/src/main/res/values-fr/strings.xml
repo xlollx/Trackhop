@@ -5469,7 +5469,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Du nouveau dans tes playlists</string>
     <string name="notices_row">Ce qui est arrivé, parti ou a été échangé sans toi</string>
-    <string name="notices_about">Une notification par jour au plus, pour tout ce qui est ici. Une entrée reste %1$d jours.</string>
+    <string name="notices_about">Tu es prévenu au plus une fois par jour de ce qui est ici. Une entrée reste %1$d jours.</string>
     <string name="notices_none">Rien à signaler. Quand quelque chose change sans toi dans une playlist, tu le trouves ici.</string>
     <string name="notices_kind_watched">Playlists que tu gardes à l\'œil</string>
     <string name="notices_kind_swapped">Titres échangés par ton service</string>
@@ -5479,7 +5479,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">et %1$d de plus</string>
     <string name="notices_remove">Retirer de cette liste</string>
-    <string name="notices_channel_desc">Une notification par jour au plus, pour toutes tes playlists.</string>
+    <string name="notices_channel_desc">Une fois par jour au plus, pour toutes tes playlists.</string>
     <string name="notify_event_playlists">Du nouveau dans tes playlists (titres disparus, échangés, nouveaux)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d nouveau</item>
@@ -5763,4 +5763,25 @@
     <string name="whats_new_26_more_file">Une playlist Fichier peut être mise à jour depuis un fichier plus récent, et reste dans ses syncs.</string>
     <string name="whats_new_26_more_off">Une sync désactivée ne demande rien.</string>
     <string name="note_source_in_part">%1$s a donné %2$d titres sur %3$d cette fois. Rien n\'a été retiré pour les autres : ils sont recherchés à nouveau à la prochaine synchronisation.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Titres de nouveau lisibles</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d titre est de nouveau lisible</item>
+        <item quantity="other">%1$d titres sont de nouveau lisibles</item>
+    </plurals>
+    <string name="again_song">« %1$s » de %2$s</string>
+    <string name="again_put_back">%1$s est de nouveau lisible sur %2$s. Le remettre dans « %3$s » ?</string>
+    <string name="again_replace">%1$s est de nouveau lisible sur %2$s, dans une autre version. La mettre dans « %3$s » à la place de celle qui ne l\'est pas ?</string>
+    <string name="again_plays">%1$s est de nouveau lisible sur %2$s. Il est déjà dans « %3$s » : il n\'y a rien à faire.</string>
+    <string name="again_many">Ces titres de « %1$s » sont de nouveau lisibles sur %2$s : %3$s. Mettre la playlist à jour ?</string>
+    <string name="again_plays_many">Ces titres de « %1$s » sont de nouveau lisibles sur %2$s : %3$s. Ils sont déjà dans la playlist : il n\'y a rien à faire.</string>
+    <string name="again_done">Titres remis : %1$d.</string>
+    <string name="again_not_now">%1$s ne le lit plus. Rien n\'a été modifié, et Trackhop continue à le chercher.</string>
+    <string name="again_yes_all">Oui à tous</string>
+    <string name="again_no_all">Non à tous</string>
+    <string name="again_refused">Titres auxquels tu as dit non : %1$d</string>
+    <string name="again_switch">Me prévenir quand un titre gardé ou retiré est de nouveau lisible</string>
+    <string name="again_switch_desc">Une fois par semaine, Trackhop recherche les titres qui n\'étaient plus lisibles et que tu as gardés ou retirés. Rien ne change sans ton oui.</string>
+    <string name="note_taken_out">%1$d non remis : tu les as retirés parce qu\'ils n\'étaient plus lisibles.</string>
+    <string name="again_version">La version lisible : %1$s</string>
 </resources>

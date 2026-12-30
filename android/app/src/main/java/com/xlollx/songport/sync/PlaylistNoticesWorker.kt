@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Once a day, at [PlaylistNotices.HOUR]: the one notice for what happened to the user's playlists
- * ([PlaylistNotices]), whoever found it. With nothing to tell and no playlist kept an eye on ([WatchedPlaylists]) the work does not exist.
+ * ([PlaylistNotices]), whoever found it; songs that play again have theirs, with the question ([PlaysAgain]). With nothing to tell and no playlist kept an eye on ([WatchedPlaylists]) the work does not exist.
  */
 class PlaylistNoticesWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
@@ -31,19 +31,23 @@ class PlaylistNoticesWorker(ctx: Context, params: WorkerParameters) : CoroutineW
 
     companion object {
         internal const val WORK = "playlist-notices"
+        private const val MAX_ASKED = 3
         private const val MORNING = "playlist-notices-morning"
 
         /** What is not told yet, told: at night it waits for the morning (a day's work can be held back for hours by Android). */
         internal fun tell(ctx: Context, now: Long = System.currentTimeMillis()) {
-            val n = PlaylistNotices.notice(ctx.env, now) ?: return
+            val news = PlaylistNotices.untold(ctx.env, now).ifEmpty { return }
             if (PlaylistNotices.night(now)) {
                 val req = OneTimeWorkRequestBuilder<PlaylistNoticesWorker>()
                     .setInitialDelay(PlaylistNotices.nextTelling(now) - now, TimeUnit.MILLISECONDS).build()
                 WorkManager.getInstance(ctx).enqueueUniqueWork(MORNING, ExistingWorkPolicy.REPLACE, req)
                 return
             }
-            Notifications.playlistNews(ctx, n)
-            PlaylistNotices.markTold(ctx.env, n.ids)
+            // What is asked has a notification of its own, with its answers on it: a few playlists, the others in the one notice.
+            val asked = news.filter { it.kind == PlaylistNotices.Kind.AGAIN && it.news.any(PlaysAgain::asks) }.take(MAX_ASKED)
+            asked.forEach { Notifications.playsAgain(ctx, it) }
+            PlaylistNotices.notice(ctx.env, news - asked.toSet())?.let { Notifications.playlistNews(ctx, it) }
+            PlaylistNotices.markTold(ctx.env, news.map { it.id })
         }
 
         /** There is something to do every day. */

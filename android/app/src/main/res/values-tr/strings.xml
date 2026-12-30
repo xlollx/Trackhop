@@ -5458,7 +5458,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Çalma listelerinden haberler</string>
     <string name="notices_row">Sensiz eklenen, giden veya değiştirilen şarkılar</string>
-    <string name="notices_about">Buradaki her şey için günde en fazla bir bildirim. Bir kayıt %1$d gün kalır.</string>
+    <string name="notices_about">Buradakiler günde en fazla bir kez bildirilir. Bir kayıt %1$d gün kalır.</string>
     <string name="notices_none">Haber yok. Bir çalma listesinde sensiz bir şey değişince burada görürsün.</string>
     <string name="notices_kind_watched">Göz kulak olduğun çalma listeleri</string>
     <string name="notices_kind_swapped">Servisin değiştirdiği parçalar</string>
@@ -5468,7 +5468,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">ve %1$d tane daha</string>
     <string name="notices_remove">Bu listeden kaldır</string>
-    <string name="notices_channel_desc">Tüm çalma listelerin için günde en fazla bir bildirim.</string>
+    <string name="notices_channel_desc">Tüm çalma listelerin için günde en fazla bir kez.</string>
     <string name="notify_event_playlists">Çalma listelerinden haberler (giden, değişen, yeni parçalar)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d yeni</item>
@@ -5752,4 +5752,25 @@
     <string name="whats_new_26_more_file">Bir dosya listesi daha yeni bir dosyayla güncellenebilir ve senkronizasyonlarında kalır.</string>
     <string name="whats_new_26_more_off">Kapalı bir senkronizasyon hiçbir şey istemez.</string>
     <string name="note_source_in_part">%1$s bu kez %3$d şarkıdan %2$d tanesini verdi. Diğerleri için hiçbir şey kaldırılmadı: bir sonraki eşitlemede yeniden aranacaklar.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Yeniden çalan şarkılar</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d şarkı yeniden çalıyor</item>
+        <item quantity="other">%1$d şarkı yeniden çalıyor</item>
+    </plurals>
+    <string name="again_song">“%1$s” (%2$s)</string>
+    <string name="again_put_back">%1$s: bu şarkı %2$s üzerinde yeniden çalınabiliyor. “%3$s” listesine geri konsun mu?</string>
+    <string name="again_replace">%1$s: bu şarkı %2$s üzerinde başka bir sürümle yeniden çalınabiliyor. “%3$s” listesinde çalmayanın yerine konsun mu?</string>
+    <string name="again_plays">%1$s: bu şarkı %2$s üzerinde yeniden çalıyor. Zaten “%3$s” listesinde: yapılacak bir şey yok.</string>
+    <string name="again_many">“%1$s” listesindeki şu şarkılar %2$s üzerinde yeniden çalınabiliyor: %3$s. Çalma listesi güncellensin mi?</string>
+    <string name="again_plays_many">“%1$s” listesindeki şu şarkılar %2$s üzerinde yeniden çalıyor: %3$s. Zaten listedeler: yapılacak bir şey yok.</string>
+    <string name="again_done">Geri konan şarkı: %1$d.</string>
+    <string name="again_not_now">%1$s bunu artık çalmıyor. Hiçbir şey değişmedi ve Trackhop aramayı sürdürüyor.</string>
+    <string name="again_yes_all">Hepsine evet</string>
+    <string name="again_no_all">Hepsine hayır</string>
+    <string name="again_refused">Hayır dediğin şarkı: %1$d</string>
+    <string name="again_switch">Bıraktığım veya kaldırdığım bir şarkı yeniden çalınca haber ver</string>
+    <string name="again_switch_desc">Trackhop, çalmayan ve senin bıraktığın veya kaldırdığın şarkıları haftada bir yeniden arar. Sen evet demeden hiçbir şey değişmez.</string>
+    <string name="note_taken_out">%1$d şarkı yeniden eklenmedi: çalmadıkları için onları sen kaldırdın.</string>
+    <string name="again_version">Çalan sürüm: %1$s</string>
 </resources>

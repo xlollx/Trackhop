@@ -5298,7 +5298,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">플레이리스트 소식</string>
     <string name="notices_row">나도 모르게 추가되거나 사라지거나 바뀐 곡</string>
-    <string name="notices_about">여기 있는 모든 내용을 하루에 최대 한 번만 알려 줍니다. 항목은 %1$d일 동안 남습니다.</string>
+    <string name="notices_about">여기 있는 내용은 하루에 최대 한 번만 알려 줍니다. 항목은 %1$d일 동안 남습니다.</string>
     <string name="notices_none">소식이 없습니다. 플레이리스트가 나도 모르게 바뀌면 여기에 표시됩니다.</string>
     <string name="notices_kind_watched">지켜보는 플레이리스트</string>
     <string name="notices_kind_swapped">서비스가 바꾼 곡</string>
@@ -5308,7 +5308,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">외 %1$d개</string>
     <string name="notices_remove">이 목록에서 제거</string>
-    <string name="notices_channel_desc">모든 플레이리스트를 하루에 최대 한 번만 알려 줍니다.</string>
+    <string name="notices_channel_desc">모든 플레이리스트에 대해 하루에 최대 한 번입니다.</string>
     <string name="notify_event_playlists">플레이리스트 소식 (사라진 곡, 바뀐 곡, 새 곡)</string>
     <plurals name="notices_new">
         <item quantity="one">새 곡 %1$d개</item>
@@ -5586,4 +5586,25 @@
     <string name="whats_new_26_more_file">파일 플레이리스트를 새 파일로 업데이트할 수 있고, 동기화는 그대로 이어져요.</string>
     <string name="whats_new_26_more_off">꺼 둔 동기화는 아무것도 묻지 않아요.</string>
     <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">다시 재생되는 곡</string>
+    <plurals name="notices_again">
+        <item quantity="one">곡 %1$d개가 다시 재생됩니다</item>
+        <item quantity="other">곡 %1$d개가 다시 재생됩니다</item>
+    </plurals>
+    <string name="again_song">“%1$s”(%2$s)</string>
+    <string name="again_put_back">%1$s: %2$s에서 다시 재생할 수 있습니다. “%3$s”에 다시 넣을까요?</string>
+    <string name="again_replace">%1$s: %2$s에서 다른 버전으로 다시 재생할 수 있습니다. “%3$s”에서 재생되지 않는 곡 대신 넣을까요?</string>
+    <string name="again_plays">%1$s: %2$s에서 다시 재생됩니다. 이미 “%3$s”에 있어 할 일이 없습니다.</string>
+    <string name="again_many">“%1$s”의 다음 곡을 %2$s에서 다시 재생할 수 있습니다: %3$s. 플레이리스트를 업데이트할까요?</string>
+    <string name="again_plays_many">“%1$s”의 다음 곡이 %2$s에서 다시 재생됩니다: %3$s. 이미 플레이리스트에 있어 할 일이 없습니다.</string>
+    <string name="again_done">다시 넣은 곡: %1$d개.</string>
+    <string name="again_not_now">%1$s에서 더 이상 재생되지 않습니다. 바꾼 것은 없으며 Trackhop이 계속 찾아봅니다.</string>
+    <string name="again_yes_all">모두 예</string>
+    <string name="again_no_all">모두 아니요</string>
+    <string name="again_refused">아니요라고 답한 곡: %1$d개</string>
+    <string name="again_switch">남겨 두거나 삭제한 곡이 다시 재생되면 알려 주기</string>
+    <string name="again_switch_desc">재생되지 않아 남겨 두거나 삭제한 곡을 Trackhop이 일주일에 한 번 다시 찾아봅니다. 예라고 답하지 않으면 아무것도 바뀌지 않습니다.</string>
+    <string name="note_taken_out">%1$d곡은 다시 추가하지 않았습니다. 재생되지 않아 직접 삭제한 곡입니다.</string>
+    <string name="again_version">재생되는 버전: %1$s</string>
 </resources>

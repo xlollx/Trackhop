@@ -486,16 +486,21 @@ object PlaysAgain {
     /** Whether [p] is a question, and not a line of information. */
     fun asks(p: Pair): Boolean = p.why != PLAYS
 
+    private fun song(env: Env, t: Track): String = if (t.artistLine.isBlank()) t.title else env.text("again_song", t.title, t.artistLine)
+
+    /** Which version plays now, where it is not the one that was there; "" otherwise. */
+    fun version(env: Env, p: Pair): String = if (p.now.id == p.was.id) "" else env.text("again_version", listOf(p.now.title, p.now.artistLine, p.now.album).filter { it.isNotBlank() }.joinToString(" · "))
+
     /** One song: what plays again, and what is asked. */
     fun words(env: Env, e: PlaylistNotices.Entry, p: Pair): String {
         val service = Providers.byId(e.provider)?.label(env) ?: e.provider
-        return env.text(when (p.why) { PLAYS -> "again_plays"; REMOVED -> "again_put_back"; else -> "again_replace" }, p.was.title, p.was.artistLine, service, e.name)
+        return env.text(when (p.why) { PLAYS -> "again_plays"; REMOVED -> "again_put_back"; else -> "again_replace" }, song(env, p.was), service, e.name)
     }
 
     /** Several songs of one playlist in one question, the rest in a line each kind: the notice's text. */
     fun words(env: Env, e: PlaylistNotices.Entry, pairs: List<Pair>): List<String> {
         val service = Providers.byId(e.provider)?.label(env) ?: e.provider
-        fun names(l: List<Pair>) = l.take(MAX_NAMES).joinToString(", ") { "“${it.was.title}”" } + if (l.size > MAX_NAMES) " " + env.text("notices_more", l.size - MAX_NAMES) else ""
+        fun names(l: List<Pair>) = l.take(MAX_NAMES).joinToString(", ") { song(env, it.was) } + if (l.size > MAX_NAMES) " " + env.text("notices_more", l.size - MAX_NAMES) else ""
         val (asked, plays) = pairs.partition(::asks)
         return listOfNotNull(
             when (asked.size) { 0 -> null; 1 -> words(env, e, asked[0]); else -> env.text("again_many", e.name, service, names(asked)) },
