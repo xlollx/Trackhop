@@ -515,14 +515,17 @@ internal fun ToolTrackRow(t: com.xlollx.songport.model.Track, serviceId: String?
     val scope = LocalToolScope.current ?: androidx.compose.runtime.rememberCoroutineScope()
     var menu by androidx.compose.runtime.remember(t) { androidx.compose.runtime.mutableStateOf(false) }
     var seen by androidx.compose.runtime.remember(t) { androidx.compose.runtime.mutableStateOf(load) }
+    val whole = rememberWholeText(t.id)
+    // The menu shows the song it is about whole.
+    val ask = { whole.open = true; menu = true }
     Box {
     Row(
         modifier.fillMaxWidth().heightIn(min = 52.dp)
             .then(if (snackbar != null) Modifier.combinedClickable(
                 // A tap opens the blacklist menu too, with its name: the long press alone was found by no one (and by no screen reader).
                 onClickLabel = stringResource(R.string.blacklist_menu), onLongClickLabel = stringResource(R.string.blacklist_menu),
-                onClick = { menu = true }, onLongClick = { menu = true },
-            ) else Modifier)
+                onClick = ask, onLongClick = ask,
+            ) else Modifier.wholeText(whole))
             // The bounds in the window are clipped by the scrolling parents: not empty = on screen.
             .then(if (seen) Modifier else Modifier.onGloballyPositioned { if (!it.boundsInWindow().isEmpty) seen = true }),
         verticalAlignment = Alignment.CenterVertically,
@@ -530,8 +533,8 @@ internal fun ToolTrackRow(t: com.xlollx.songport.model.Track, serviceId: String?
         TrackCover(t, serviceId, 44.dp, load = seen)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(t.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            if (t.artistLine.isNotBlank()) Text(t.artistLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            CutText(t.title, whole, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+            if (t.artistLine.isNotBlank()) CutText(t.artistLine, whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         trailing?.invoke()
     }

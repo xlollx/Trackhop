@@ -85,6 +85,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.xlollx.songport.sync.SongPages
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.MatchReview
@@ -236,6 +238,8 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
         val webSearch: ((String) -> String?)? = remember(dst) { dst?.webSearch(ctx) }
         // A candidate opened on the target service, in whatever app the phone opens its links with (#31).
         val openTrack: ((Track) -> String?)? = remember(dst) { dst?.let { p -> { t: Track -> p.trackUrl(ctx, t.id) } } }
+        // The song on the service it comes from, to hear it before choosing (#266).
+        fun pageOf(section: String, t: Track): SongPages.Page? = if (expanded == section + t.id) SongPages.ofSource(ctx.env, job, t) else null
         // The user's AI, when they connected one for the generator: the same key helps here.
         val ai = remember { com.xlollx.songport.ai.AiClient.config(ctx)?.takeIf { it.complete } }
         val language = remember { java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ENGLISH) }
@@ -352,7 +356,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         onKeep = { engine.confirmMatch(reportId, review) },
                         onDiscard = { discarding = listOf(review) },
                         search = { q -> engine.searchOnTarget(job, q, review.source) },
-                        webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(review.source),
+                        webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(review.source), page = pageOf("r-", review.source),
                         onReplace = { chosen -> engine.replaceMatch(job, reportId, review, chosen) },
                         onError = ::fail,
                         why = whys[review.source.id].orEmpty(),
@@ -375,7 +379,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         // The run's own policy on this target: the explanation scores as the sync does.
                         policy = engine.matchPolicy(job),
                         addToMusicBrainz = com.xlollx.songport.sync.MusicBrainz.neededBy(job.target.provider),
-                        webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track),
+                        webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track), page = pageOf("u-", track),
                         onPick = { c -> engine.resolveManually(job, reportId, track, c) },
                         onIgnore = { engine.ignore(job, reportId, track) },
                         onError = ::fail,
@@ -399,7 +403,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         selected = ("u-" + track.id in selection).takeIf { selecting }, onLongPress = { pick("u-" + track.id) },
                         search = { q -> searchFor(track, q) },
                         policy = job.policy,
-                        webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track),
+                        webSearchUrl = webSearch, openTrack = openTrack, askAi = askFor(track), page = pageOf("u-", track),
                         onPick = { c -> engine.resolveManually(job, reportId, track, c) },
                         onIgnore = { engine.ignore(job, reportId, track) },
                         onError = ::fail,
@@ -433,8 +437,12 @@ fun CollapsibleRow(
     selected: Boolean? = null, onLongPress: (() -> Unit)? = null,
     /** What stands before the title when rows are not being selected: the row's state as a mark. */
     leading: (@Composable () -> Unit)? = null,
+    /** Where the song is opened on its own service: at the end of its line while the row is open (#266). */
+    page: SongPages.Page? = null,
     content: @Composable () -> Unit,
 ) {
+    // Open, the row holds nothing back: the whole title, artists and album (#265).
+    val lines = if (expanded) Int.MAX_VALUE else 1
     val tap = if (onLongPress != null) Modifier.combinedClickable(onClick = onToggle, onLongClick = onLongPress) else Modifier.clickable(onClick = onToggle)
     PageCard(selected = selected == true) {
         Column(Modifier.then(tap).padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 10.dp)) {
@@ -448,16 +456,17 @@ fun CollapsibleRow(
                     Spacer(Modifier.width(12.dp))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(track.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(track.title, style = MaterialTheme.typography.titleSmall, maxLines = lines, overflow = TextOverflow.Ellipsis)
                     Text(
                         listOfNotNull(track.artistLine.ifBlank { null }, track.album.ifBlank { null }).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall, color = if (selected == true) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        maxLines = lines, overflow = TextOverflow.Ellipsis,
                     )
                     if (absent) Text(stringResource(R.string.review_absent), style = MaterialTheme.typography.labelMedium, color = if (selected == true) LocalContentColor.current else MaterialTheme.colorScheme.tertiary)
                     if (note != null) Text(note, style = MaterialTheme.typography.labelMedium, color = if (selected == true) LocalContentColor.current else MaterialTheme.colorScheme.tertiary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width(8.dp))
+                if (expanded && selected == null && page != null) OpenSongButton(page.url, openSongLabel(page))
                 trailing()
                 if (selected == null) Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -533,11 +542,12 @@ fun ReviewRow(
     why: List<com.xlollx.songport.sync.MatchExplain.Note> = emptyList(),
     /** The two may be two songs: says that they are; null where it is not offered. */
     onTwoSongs: (() -> Unit)? = null,
+    page: SongPages.Page? = null,
 ) {
     var changing by remember { mutableStateOf(false) }
     val score = stringResource(R.string.review_score, (review.score * 100).toInt())
     CollapsibleRow(
-        track = review.source, expanded = expanded, onToggle = onToggle, selected = selected, onLongPress = onLongPress,
+        track = review.source, expanded = expanded, onToggle = onToggle, selected = selected, onLongPress = onLongPress, page = page,
         // How sure the match is, as the row's mark: the figure on the warning tone, read out in full.
         leading = {
             Box(
@@ -558,6 +568,7 @@ fun ReviewRow(
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(10.dp))
                 TrackLine(review.chosen, Modifier.weight(1f), note = reasonsText(why))
+                openTrack?.invoke(review.chosen)?.let { OpenSongButton(it, stringResource(R.string.search_open_in, dstName)) }
             }
         }
         if (!changing) {
@@ -614,6 +625,7 @@ private fun UnmatchedRow(
     policy: com.xlollx.songport.model.MatchPolicy = com.xlollx.songport.model.MatchPolicy(),
     /** The target takes only what MusicBrainz knows: the song may be missing there. */
     addToMusicBrainz: Boolean = false,
+    page: SongPages.Page? = null,
 ) {
     val scope = rememberCoroutineScope()
     var accepting by remember { mutableStateOf(false) }
@@ -647,7 +659,7 @@ private fun UnmatchedRow(
     CollapsibleRow(
         track = track, expanded = expanded, onToggle = onToggle, absent = absent,
         note = refused ?: if (unavailable) stringResource(R.string.review_unavailable, dstName) else null,
-        below = proposal, selected = selected, onLongPress = onLongPress,
+        below = proposal, selected = selected, onLongPress = onLongPress, page = page,
         leading = {
             when {
                 refused != null -> StatusMark(Icons.Filled.DoNotDisturbOn, Tone.Warning)

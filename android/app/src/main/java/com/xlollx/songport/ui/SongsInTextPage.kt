@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.ai.AiClient
@@ -250,16 +249,17 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
             found.songs.take(rows).forEachIndexed { i, s ->
                 if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 val on = i in k.ticked
+                val whole = rememberWholeText(i)
                 Row(
-                    Modifier.fillMaxWidth().clickable { k.ticked = if (on) k.ticked - i else k.ticked + i }.padding(end = 16.dp),
+                    Modifier.fillMaxWidth().wholeText(whole) { k.ticked = if (on) k.ticked - i else k.ticked + i }.padding(end = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
                     Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                        Text(s.track.title, style = MaterialTheme.typography.bodyMedium, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            listOfNotNull(s.track.artistLine.ifBlank { null }, s.track.album.ifBlank { null }).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        CutText(s.track.title, whole, style = MaterialTheme.typography.bodyMedium, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, lines = 2)
+                        CutText(
+                            listOfNotNull(s.track.artistLine.ifBlank { null }, s.track.album.ifBlank { null }).joinToString(" · "), whole,
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     if (s.times > 1) Text("×${s.times}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

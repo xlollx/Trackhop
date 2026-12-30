@@ -106,7 +106,8 @@ object NwayChanges {
     /** The songs a target holds after its sync's last run ([r]), when that run read it; null when unknown. */
     fun targetSize(r: SyncReport?): Int? {
         if (r == null || r.partial) return null
-        if (r.targetCount <= 0 && r.added <= 0) return null
-        return (r.targetCount + r.added - r.removed).coerceAtLeast(0)
+        // It read a playlist and an empty one is known as such; with no songs in the source either, nothing was counted.
+        val counted = r.targetId != null && r.ok && r.sourceCount > 0
+        return if (counted || r.targetCount > 0 || r.added > 0) r.inTarget else null
     }
 }

@@ -1,7 +1,6 @@
 package com.xlollx.songport.ui
 
 import com.xlollx.songport.providers.*
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -196,18 +195,19 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                     itemsIndexed(shown, key = { _, i -> rowKeys.getOrElse(i) { "$i" } }) { _, i ->
                         val t = all[i]
                         val checked = i in selected
+                        val whole = rememberWholeText()
                         Row(
                             // Rows that go after a removal slide out, the others move up (1.18).
                             (if (rich) Modifier.animateItem() else Modifier).fillMaxWidth()
-                                .then(if (removable) Modifier.clickable(enabled = !busy) { selected = if (checked) selected - i else selected + i } else Modifier)
+                                .wholeText(whole, enabled = !busy || !removable, onTap = if (removable) ({ selected = if (checked) selected - i else selected + i }) else null)
                                 .padding(start = if (removable) 8.dp else 16.dp, end = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (removable) Checkbox(checked = checked, enabled = !busy, onCheckedChange = { selected = if (it) selected + i else selected - i })
                             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                                Text(t.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                CutText(t.title, whole, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                                 val sub = listOf(t.artistLine, t.album).filter { it.isNotBlank() && it != t.title }.joinToString(" · ")
-                                if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (sub.isNotEmpty()) CutText(sub, whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             val artist = t.artists.firstOrNull().orEmpty()
                             // Selection helpers only (nothing goes before "Remove" is confirmed); in the

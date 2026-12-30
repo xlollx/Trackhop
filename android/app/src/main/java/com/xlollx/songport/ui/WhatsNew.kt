@@ -172,9 +172,9 @@ object WhatsNew {
                         // COMING-260: a line for each branch still on its way. One that stays out: its line here and its text go.
                         more = listOf(
                             R.string.whats_new_26_more_replaced, // unplayable-again
-                            R.string.whats_new_26_more_titles, // issues-265-266
+                            R.string.whats_new_26_more_titles,
                             R.string.whats_new_26_more_file, // file-update (#267)
-                            R.string.whats_new_26_more_off, // issues-265-266
+                            R.string.whats_new_26_more_off,
                         ) + ownMore("2.6"),
                     ),
                 ),

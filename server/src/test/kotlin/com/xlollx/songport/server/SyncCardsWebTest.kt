@@ -55,10 +55,33 @@ class SyncCardsWebTest {
 
     @Test fun aCardSaysWhatTheAppsDoes() {
         val road = card("sync-road")
-        for (s in listOf("Not found: 1", "100% matched · 40 of 40", "<b class=\"plus\">+4</b> added", "last 6 runs · 1 failed", "1 not found · 1 to double-check", "Preview", "Run now")) assertTrue("$s\n$road", s in road)
+        for (s in listOf("Not found: 1", "98% matched · 39 of 40", "<b class=\"plus\">+4</b> added", "last 6 runs · 1 failed", "1 not found · 1 to double-check", "Preview", "Run now")) assertTrue("$s\n$road", s in road)
         assertEquals("five done, one failed, four to come", Triple(5, 1, 4), road.substringAfter("class=\"cf\"").let { c -> Triple(Regex("<i class=\"on\">").findAll(c).count(), Regex("<i class=\"no\">").findAll(c).count(), Regex("<i></i>").findAll(c).count()) })
         assertTrue("Needs attention" in card("sync-week") && "Jellyfin did not answer" in card("sync-week"))
         assertTrue("Not run yet" in card("sync-fresh") && "Never run" in card("sync-fresh"))
+    }
+
+    /** Never "100%" while a song is not found, no share of a source smaller than the playlist, and 0 where nothing was found. */
+    @Test fun theCardCountsWhatIsInThePlaylist() {
+        fun last(change: (SyncReport) -> SyncReport): String {
+            f.env.store.update { d -> d.copy(reports = d.reports.map { if (it.id == d.jobs.first { j -> j.id == "road" }.lastReportId) change(it) else it }) }
+            return card("sync-road")
+        }
+        last { it.copy(sourceCount = 50, targetCount = 277, added = 4, removed = 0) }.let { assertTrue(it, "281 in playlist · Source 50" in it && "% matched" !in it) }
+        val lost = List(12) { com.xlollx.songport.model.Track("l$it", "Lantern $it") }
+        last { it.copy(sourceCount = 12, targetCount = 0, targetId = "new", added = 0, removed = 0, unmatched = lost.map { t -> "$t" }, unmatchedTracks = lost, reviewTracks = emptyList()) }
+            .let { assertTrue(it, "0% matched · 0 of 12" in it && "<b class=\"\">0</b> in playlist" in it) }
+    }
+
+    /** Turned off it asks for nothing: no songs to fix on its card, nor under the filters; "Turn on" is there instead. */
+    @Test fun aSyncTurnedOffAsksForNothing() {
+        val fix = "1 not found · 1 to double-check"
+        card("sync-road").let { assertTrue(it, fix in it && "Turn on" !in it) }
+        f.env.store.update { d -> d.copy(jobs = d.jobs.map { if (it.id == "road") it.copy(enabled = false) else it }) }
+        card("sync-road").let { assertTrue(it, fix !in it && "Turn on" in it && "Disabled" in it && "/syncs/road/review/" in it) }
+        assertFalse("id=\"sync-road\"" in f.get("/?status=needs_fix").body())
+        assertEquals("/#sync-road", f.post("/syncs/road/toggle", "home=/").headers().firstValue("Location").get())
+        assertTrue(f.env.store.job("road")!!.enabled && fix in card("sync-road"))
     }
 
     @Test fun theLastRunsInEachWay() {

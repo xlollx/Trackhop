@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Track
@@ -212,14 +211,15 @@ internal fun WrappedTopSongs(songs: List<Wrapped.Song>) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ToolSection(stringResource(R.string.discover_wrapped_top_tracks)) {
         songs.forEachIndexed { i, s ->
-            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+            val whole = rememberWholeText(i, s.title)
+            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.wholeText(whole), verticalAlignment = Alignment.CenterVertically) {
                 Text("${i + 1}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = muted, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 28.dp))
                 Spacer(Modifier.width(8.dp))
                 SongCover(s, 48)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(s.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (s.artist.isNotBlank()) Text(s.artist, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    CutText(s.title, whole, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    if (s.artist.isNotBlank()) CutText(s.artist, whole, style = MaterialTheme.typography.bodySmall, color = muted)
                 }
                 if (s.plays > 0) {
                     Spacer(Modifier.width(8.dp))

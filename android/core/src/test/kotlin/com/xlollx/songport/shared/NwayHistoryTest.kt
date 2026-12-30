@@ -137,6 +137,9 @@ class NwayHistoryTest {
         assertEquals(null, at(why, "tidal"))
         assertEquals("d-tidal", at(data(r("x", "d-tidal", 0).copy(heldBack = 4)), "tidal"))
         assertEquals(null, at(data(r("x", "d-tidal", 0, added = 1)), "tidal"))
+        // Turned off, it asks for nothing.
+        val off = data(r("x", "d-tidal", 0).copy(heldBack = 4)).let { d -> d.copy(jobs = d.jobs.map { if (it.id == "d-tidal") it.copy(enabled = false) else it }) }
+        assertEquals(null, at(off, "tidal"))
     }
 
     /** Songs an earlier choice keeps out are news once: not at every run after. */

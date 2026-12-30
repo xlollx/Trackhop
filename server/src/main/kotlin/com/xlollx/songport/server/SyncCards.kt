@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.model.Coverage
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.server.Html.h
@@ -53,14 +54,12 @@ internal class CardFace(
     /** The services on its record: where the songs start, then where they go. */
     val from: String, val to: List<String>,
     val state: CardState, val stateHtml: String?, val change: Pair<Int, Int>?,
-    /** What the destination holds, of how many. */
-    val have: Int?, val of: Int?, val percent: Int?,
+    /** What the destination holds of the source, and how far a run is. */
+    val cover: Coverage?, val percent: Int?,
     val figuresHtml: String, val history: List<SyncReport>, val moreHtml: String,
     val schedule: String, val next: String?,
     val firstHtml: String, val runHtml: String, val running: Boolean, val menuHtml: String,
 )
-
-private fun of(r: SyncReport) = if (r.targetCount > 0 || r.added > 0 || r.removed > 0) (r.targetCount + r.added - r.removed).coerceAtLeast(0) else r.sourceCount
 
 /** How long ago [epoch] was, as short as the app says it. */
 internal fun ago(epoch: Long, now: Long = System.currentTimeMillis()): String {
@@ -119,7 +118,7 @@ internal fun Web.groupState(jobs: List<SyncJob>, page: String): CardState {
     val states = jobs.map { stateOf(it, it.lastReportId?.let { id -> env.store.report(id) }) }
     return when {
         jobs.none { it.enabled } -> CardState(tx("disabled"), "off", "block")
-        jobs.all { it.lastReportId == null } -> CardState(tx("pill_never"), "off", "schedule")
+        jobs.none { it.enabled && it.lastReportId != null } -> CardState(tx("pill_never"), "off", "schedule")
         else -> (states.firstOrNull { it.tone == "err" } ?: states.firstOrNull { it.tone == "warn" })?.let { CardState(it.text, it.tone, it.icon, page) } ?: CardState(tx("pill_ok"), "ok", "done")
     }
 }
@@ -141,20 +140,21 @@ internal fun Web.jobFace(job: SyncJob, home: String, progressHtml: String?, rout
     val r = job.lastReportId?.let { env.store.report(it) }
     val running = progressHtml != null
     val page = "/syncs/${q(job.id)}"
-    val have = r?.let(::of); val total = r?.sourceCount?.takeIf { it > 0 }
     val figures = if (r == null || !r.ok || running) "" else figures(
         listOf(
             Figure(if (r.added > 0) "+${r.added}" else "0", tx("stat_added"), if (r.added > 0) "plus" else ""), Figure(if (r.removed > 0) "−${r.removed}" else "0", tx("stat_removed"), if (r.removed > 0) "minus" else ""),
-            Figure("${r.unmatched.size}", tx("stat_not_found"), if (r.unmatched.isNotEmpty()) "bad" else "", if (r.hasReview()) "$page/review/${q(r.id)}" else null), Figure("$have", tx("stat_in_playlist"), ""),
+            Figure("${r.unmatched.size}", tx("stat_not_found"), if (r.unmatched.isNotEmpty()) "bad" else "", if (r.hasReview()) "$page/review/${q(r.id)}" else null), Figure("${r.inTarget}", tx("stat_in_playlist"), ""),
         ),
     )
     val fix = r?.let { it.unmatchedTracks.size + it.reviewTracks.size } ?: 0
     val more = StringBuilder()
     val paused = if (running) null else pausedOnPhone(job)
     if (paused != null) more.append("""<p>${pausedSaid(paused)}</p>""")
-    else if (r?.error != null && !running) more.append("""<p class="${if (r.netError != null) "net" else "err"}">${h(r.error)}</p>""")
+    else if (r?.error != null && !running) more.append("""<p class="${if (r.netError != null) "net" else if (job.enabled) "err" else "muted"}">${h(r.error)}</p>""")
     more.append(moreHtml)
-    if (fix > 0 && r != null) more.append("""<a class="button secondary fix" href="$page/review/${q(r.id)}">${PhoneLook.icon("tools")}<span>${h(
+    // Off, it asks for nothing: where its songs to fix were asked for, the way to turn it on.
+    if (!job.enabled && !running && home.isNotEmpty()) more.append(cardButton("$page/toggle", home, tx("bell_turn_on"), "play", "secondary fix"))
+    else if (job.enabled && fix > 0 && r != null) more.append("""<a class="button secondary fix" href="$page/review/${q(r.id)}">${PhoneLook.icon("tools")}<span>${h(
         (r.unmatchedTracks.size - r.refusedTracks.size).let { n -> if (n > 0 && r.reviewTracks.isNotEmpty() && r.refusedTracks.isEmpty()) tx("review_summary", n, r.reviewTracks.size) else tx("review_now", fix) },
     )}</span></a>""")
     val timing = job.scheduledOn?.takeIf { !job.enabled }?.let { tx("job_scheduled_on", it) } ?: if (job.radio != null) timingSaid(job.radio!!) else timingSaid(job)
@@ -166,7 +166,7 @@ internal fun Web.jobFace(job: SyncJob, home: String, progressHtml: String?, rout
         routeShort = if (job.radio != null) routeText else "$src → $dst" + if (job.linkedJobId != null) " · " + tx("editor_bidirectional") else "",
         from = job.via ?: job.source.provider, to = listOf(job.target.provider),
         state = state, stateHtml = progressHtml, change = if (running || r == null || r.partial) null else (r.added to r.removed).takeIf { it.first > 0 || it.second > 0 },
-        have = have, of = total, percent = SyncState.running.value[job.id]?.percent,
+        cover = r?.coverage, percent = SyncState.running.value[job.id]?.percent,
         figuresHtml = figures, history = env.store.data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10), moreHtml = more.toString(),
         schedule = timing + (if (job.archive) " · " + tx("job_archive_badge") else if (job.mirrorRemovals && job.linkedJobId == null) " · " + tx("editor_mirror") else "") +
             " · " + if (job.lastRunEpoch > 0) Html.date(job.lastRunEpoch) else tx("last_run_never"),
@@ -228,7 +228,7 @@ internal fun runHistory(runs: List<SyncReport>, style: RunHistoryStyle): String 
 
 /** The sync's record: where its songs start on the label, where they go on the corner, round it what the destination holds. */
 private fun Web.disc(f: CardFace): String {
-    val share = (f.percent?.div(100.0) ?: if (f.have != null && f.of != null) f.have.toDouble() / f.of else null)?.coerceIn(0.0, 1.0)
+    val share = (f.percent?.div(100.0) ?: f.cover?.fraction?.toDouble())?.coerceIn(0.0, 1.0)
     // 48 ticks round the edge: at rest the share is a meter, not a run's progress.
     val ticks = Math.round((share ?: 1.0) * 48).toInt()
     val dash = if (f.running) "${ticks * 2} 96" else "1.2 0.8 ".repeat(ticks).trim() + " 0 ${(96 - ticks * 2).coerceAtLeast(1)}"
@@ -242,7 +242,7 @@ internal fun syncCard(id: String, color: String?, view: CardView, tick: String, 
 
 /** The card's inside for a phone, and for the small cards and the tiles everywhere. The sizes are the style sheet's work ([CSS]). */
 internal fun Web.cardFace(f: CardFace, view: CardView, routeHtml: String = ""): String {
-    val covered = if (f.have != null && f.of != null) Math.round(f.have.toDouble() / f.of * 100).toInt().coerceAtMost(100) else null
+    val inPlaylist = f.cover?.let { "${it.inTarget} ${tx("stat_in_playlist")}" }
     fun words(s: CardState) = if (s.href == null) """<span class="st ${s.tone}">${h(s.text)}</span>""" else """<a class="st ${s.tone}" href="${h(s.href)}">${h(s.text)}</a>"""
     val change = f.change?.let { (a, r) -> """<span class="ch"> · ${if (a > 0) """<b class="plus">+$a</b>""" else ""}${if (a > 0 && r > 0) " " else ""}${if (r > 0) """<b class="minus">−$r</b>""" else ""}</span>""" }.orEmpty()
     val state = f.stateHtml?.let { """<span class="st run">$it</span>""" } ?: (words(f.state) + change)
@@ -250,9 +250,9 @@ internal fun Web.cardFace(f: CardFace, view: CardView, routeHtml: String = ""): 
     val name = """<a class="nm" href="${f.href}">${f.marksHtml}<b>${h(f.title)}</b></a>"""
     if (view.tiles) return """<div class="cf">${disc(f)}${f.runHtml}<div class="cn">$name</div><div class="ci">$state</div><small class="cs">${h(f.next.orEmpty())}</small></div>"""
     return """<div class="cf">${disc(f)}<div class="cn">$name<small class="rt">${h(f.route)}</small><small class="rs">${h(f.routeShort)}</small><span class="si">$state</span></div>""" +
-        (covered?.let { """<small class="cv">${h(tx("coverage_short", it))}</small>""" } ?: "") +
+        (f.cover?.let { """<small class="cv">${h(if (it.holdsMore) inPlaylist!! else tx("coverage_short", it.percent))}</small>""" } ?: "") +
         """<span class="mk ${f.state.tone}" title="${h(f.state.text)}">${PhoneLook.icon(f.state.icon)}</span>""" +
-        (if (routeHtml.isEmpty()) "" else """<div class="ro">$routeHtml</div>""") + """<div class="ci"><span>$state</span>${covered?.let { """<small>${h(tx("coverage_matched", it, f.have, f.of))}</small>""" } ?: ""}</div>""" +
+        (if (routeHtml.isEmpty()) "" else """<div class="ro">$routeHtml</div>""") + """<div class="ci"><span>$state</span>${f.cover?.let { """<small>${h(if (it.holdsMore) "$inPlaylist · ${tx("editor_source")} ${it.source}" else tx("coverage_matched", it.percent, it.held, it.source))}</small>""" } ?: ""}</div>""" +
         f.figuresHtml + (if (f.running || f.figuresHtml.isEmpty()) "" else runHistory(f.history, view.history)) +
         (if (f.moreHtml.isEmpty()) "" else """<div class="ex">${f.moreHtml}</div>""") +
         """<small class="cs">${PhoneLook.icon("schedule")}<span>${h(f.schedule)}</span></small><div class="cb">${f.firstHtml}${f.runHtml}$menu</div></div>"""

@@ -51,6 +51,20 @@ class SyncSummaryTest {
         assertEquals(SyncSummary(Kind.ATTENTION, 1, 0, setOf(Status.ERROR)), of(listOf(jobs[0], jobs[3]), reports))
     }
 
+    /** "1 to fix" of a sync that is off: it asks for nothing, and does not keep the others from being up to date. */
+    @Test fun aSyncTurnedOffAsksForNothing() {
+        val reports = listOf(report("r1", "a"), report("r2", "b", unmatched = listOf("x")), report("r3", "c", error = "token expired"))
+        fun jobs(on: Boolean) = listOf(job("a", "r1"), job("b", "r2", enabled = on), job("c", "r3", enabled = on))
+        assertEquals(SyncSummary(Kind.ALL_OK), of(jobs(false), reports))
+        val counts = SyncFilter.counts(jobs(false), reports, emptySet())
+        assertEquals(listOf(1, 0, 0, 2), listOf(Status.UP_TO_DATE, Status.NEEDS_FIX, Status.ERROR, Status.DISABLED).map { counts[it] })
+        assertEquals(SyncSummary(Kind.ATTENTION, 1, 1, setOf(Status.ERROR, Status.NEEDS_FIX)), of(jobs(true), reports))
+        // A multi sync's card stands for its syncs: the one that is off does not count, the others do.
+        val card = listOf(job("a", "r1"))
+        assertEquals(Kind.ALL_OK, SyncSummary.of(card, reports, idle, emptySet(), standsFor = { jobs(false) }).kind)
+        assertEquals(SyncSummary(Kind.ATTENTION, 0, 1, setOf(Status.NEEDS_FIX)), SyncSummary.of(card, reports, idle, emptySet(), standsFor = { listOf(job("a", "r1", enabled = false), job("b", "r2")) }))
+    }
+
     @Test fun runningComesFirstAndFollowsTheTally() {
         val jobs = listOf(job("a", "r1"), job("b", "r2"), job("c"))
         val reports = listOf(report("r1", "a", error = "x"), report("r2", "b"))

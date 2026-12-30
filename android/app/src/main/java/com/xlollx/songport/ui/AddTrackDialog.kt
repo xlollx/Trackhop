@@ -65,7 +65,7 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
         scroll = false,
         text = {
             Column(Modifier.fillMaxWidth()) {
-                Text(track.toString(), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(track.toString(), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.padding(4.dp))
                 when {
                     error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)

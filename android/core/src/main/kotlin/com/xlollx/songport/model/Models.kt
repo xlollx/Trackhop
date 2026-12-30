@@ -561,6 +561,19 @@ data class SyncReport(
     val unfinished: Boolean get() = searchInterrupted || notAdded.isNotEmpty() || dailyStop != null
     val ok: Boolean get() = error == null
     /**
+     * The songs in the target after this run. One that read the target ([targetId]) says 0 when nothing is there; one that
+     * did not count it (an older version's report, a run still at work, stars alone): the source's songs that it did not miss.
+     */
+    val inTarget: Int get() = when {
+        targetCount > 0 || added > 0 || removed > 0 -> (targetCount + added - removed).coerceAtLeast(0)
+        targetId != null -> 0
+        else -> (sourceCount - missing).coerceAtLeast(0)
+    }
+    /** Not found, or found and refused: the list of songs, else the names (older or plain reports). */
+    private val missing: Int get() = maxOf(unmatchedTracks.size, unmatched.size)
+    /** What of the source the target holds; null when the source's size is not known. */
+    val coverage: Coverage? get() = if (sourceCount > 0) Coverage(inTarget, sourceCount, missing) else null
+    /**
      * Among [unmatchedTracks], the songs the target's service found and refused when this run added
      * them ([rejected], with its answer): to fix like the not found, and never said to be "not found".
      */
@@ -780,3 +793,14 @@ class PlaylistCut(val there: Int, val of: Int, message: String) : Exception(mess
  */
 class RemovalsLimited(val left: Set<String>, val why: String, val kept: Set<String> = emptySet()) :
     Exception("${left.size} track(s) not removed: $why")
+
+/** How much of a source of [source] songs, [notFound] of them not found, a playlist of [inTarget] songs holds: what a sync's card says of it. */
+data class Coverage(val inTarget: Int, val source: Int, val notFound: Int) {
+    /** The source's songs that are there: never one that was not found, never more than the playlist has. */
+    val held: Int get() = minOf(inTarget, source - notFound).coerceAtLeast(0)
+    val fraction: Float get() = if (source > 0) held.toFloat() / source else 0f
+    /** 100 only when nothing is missing. */
+    val percent: Int get() = Math.round(fraction * 100).coerceAtMost(if (held < source) 99 else 100)
+    /** The playlist has songs of its own, or keeps what the source has let go: a share of the source says nothing of its size. */
+    val holdsMore: Boolean get() = inTarget > source
+}

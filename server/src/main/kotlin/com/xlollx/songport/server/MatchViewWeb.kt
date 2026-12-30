@@ -8,6 +8,7 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.MatchView
 import com.xlollx.songport.sync.SavedMatches
+import com.xlollx.songport.sync.SongPages
 
 /**
  * "See matches" of one sync, under /syncs/<id>/matches (the app's page of the same name, [MatchView]):
@@ -25,10 +26,10 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
     val list = MatchView.select(rows, filter, query)
     val src = Providers.byId(job.source.provider)?.displayName ?: job.source.provider
     val dst = Providers.byId(job.target.provider)?.displayName ?: job.target.provider
-    fun song(t: Track?, id: String): String {
+    fun song(t: Track?, id: String, page: (Track) -> SongPages.Page?): String {
         if (t == null || t.title.isBlank()) return "<span class=\"muted\">${h(id)}</span>"
         val artists = if (t.artists.isEmpty()) "" else "<br><span class=\"muted\">${h(t.artistLine)}</span>"
-        return h(t.title) + artists
+        return openName(page(t), h(t.title)) + artists
     }
     fun lengths(row: MatchView.Row): String =
         row.lengths?.let { (a, b) -> "<br><span class=\"muted\">${h(Texts.t("match_view_lengths", Durations.format(a), Durations.format(b)))}</span>" }.orEmpty()
@@ -52,7 +53,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
                 MatchView.State.NOT_FOUND -> th("stat_not_found")
                 MatchView.State.IGNORED -> th("saved_matches_ignored_line")
                 MatchView.State.NOT_SEARCHED -> th("match_view_not_searched")
-                else -> song(row.target, row.target?.id.orEmpty())
+                else -> song(row.target, row.target?.id.orEmpty()) { targetPage(job, it) }
             }
             val how = when {
                 row.state == MatchView.State.NOT_FOUND -> tx("web_stats_chart_not_found")
@@ -64,7 +65,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
                 row.how == MatchView.How.FUZZY -> "${row.percent ?: 0}%"
                 else -> ""
             }
-            body.append("<tr><td class=\"main\">${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id)}</td><td class=\"main to\">$target</td><td>${if (how.isEmpty()) "" else "<span class=\"badge${if (row.state == MatchView.State.NOT_FOUND || row.low) " warn" else ""}\">${h(how)}</span>"}${lengths(row)}</td><td class=\"act\">${matchRowMenu(job, row, r.query)}</td></tr>")
+            body.append("<tr><td class=\"main\">${song(row.source.takeIf { it.title.isNotBlank() }, row.source.id) { sourcePage(job, it) }}</td><td class=\"main to\">$target</td><td>${if (how.isEmpty()) "" else "<span class=\"badge${if (row.state == MatchView.State.NOT_FOUND || row.low) " warn" else ""}\">${h(how)}</span>"}${lengths(row)}</td><td class=\"act\">${matchRowMenu(job, row, r.query)}</td></tr>")
         }
         body.append("</tbody></table>")
         if (list.size > SHOWN) body.append("""<p class="muted">…${th("web_and_more_search_to_find_them", list.size - SHOWN)}</p>""")

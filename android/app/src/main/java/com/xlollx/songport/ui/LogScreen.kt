@@ -238,12 +238,12 @@ private fun ReportRow(r: SyncReport, job: SyncJob?, snackbar: SnackbarHostState,
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         if (r.unmatched.isNotEmpty()) {
                             Text(stringResource(R.string.log_unmatched_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 2.dp))
-                            r.unmatched.take(5).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            r.unmatched.take(5).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                             if (r.unmatched.size > 5) Text(stringResource(R.string.preview_more, r.unmatched.size - 5), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (refused.isNotEmpty() && refusedBy != null) {
                             Text(stringResource(R.string.review_section_refused, refusedBy, refused.size), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = if (r.unmatched.isNotEmpty()) 6.dp else 0.dp, bottom = 2.dp))
-                            refused.take(5).forEach { t -> Text("• $t: ${r.rejected[t.id].orEmpty()}", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                            refused.take(5).forEach { t -> Text("• $t: ${r.rejected[t.id].orEmpty()}", style = MaterialTheme.typography.bodySmall, maxLines = 6, overflow = TextOverflow.Ellipsis) }
                             if (refused.size > 5) Text(stringResource(R.string.preview_more, refused.size - 5), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
