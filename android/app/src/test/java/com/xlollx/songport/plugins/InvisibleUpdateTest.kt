@@ -417,7 +417,7 @@ class InvisibleUpdateTest {
         assertNothingChanged(store)
     }
 
-    /** Every connector 2.4.6 offers, in its order: no build loses one, and none is added by the plugins. New since: Yandex Music, not in the store builds. */
+    /** Every connector 2.4.6 offers, in its order: no build loses one, and none is added by the plugins. New since: Yandex Music and QQ Music with an account, not in the store builds. */
     @Test fun theBuildOffersTheSameServices() {
         start()
         val tunefind = if (BridgePlugin.builtIn) listOf("tunefind_web") else emptyList()
@@ -431,7 +431,7 @@ class InvisibleUpdateTest {
         private val STRANGER = byteArrayOf(9, 9, 9)
         private val SERVICES = listOf(
             "spotify", "spotify_bridge", "apple", "apple_bridge", "ytm", "youtube", "amazon", "tidal", "ibroadcast", "deezer",
-            "deezer_bridge", "jamendo", "audius", "liveone_web", "anghami_web", "qobuz_web", "gaana_web", "audiomack_web", "soundcloud", "subsonic",
+            "deezer_bridge", "jamendo", "audius", "liveone_web", "anghami_web", "qobuz_web", "gaana_web", "audiomack_web", "qqmusic_web", "soundcloud", "subsonic",
             "koel", "funkwhale", "synology", "jellyfin", "emby", "plex", "lyrion", "mopidy", "kodi", "maloja",
             "lastfm", "librefm", "listenbrainz", "albums1001", "osu", "beatsaber", "clonehero", "kkbox", "radio", "csv",
             "charts", "shazam", "playlisturl", "netease", "anghami", "qqmusic", "jiosaavn", "gaana", "tunefind",

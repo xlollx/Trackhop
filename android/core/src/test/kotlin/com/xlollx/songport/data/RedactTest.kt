@@ -42,6 +42,13 @@ class RedactTest {
         assertTrue(out, out.contains("/v1/user/playlists/page/1") && out.contains("-> 200") && out.contains("cookie: [hidden]") && out.contains("limit=50"))
     }
 
+    @Test fun qqMusicsSessionIsHidden() {
+        val session = "Q_H_L_" + "a1B2c3".repeat(20)
+        val out = Redact.text("""[qqmusic] pasted uin=123456789; qm_keyst=$session; qqmusic_key=$session; x=y\n{"comm":{"uin":"123456789","authst":"$session","g_tk":5381}}""")
+        assertFalse("still in:\n$out", out.contains(session))
+        assertFalse("the account's number is a QQ number:\n$out", out.contains("123456789"))
+    }
+
     @Test fun trackhopsOwnKeysAreHiddenWhereverTheyAre() {
         // Built at run time: nothing shaped like a real secret in the sources.
         val groupKey = "thg_" + "Ab3_-".repeat(8) + "xyz"
