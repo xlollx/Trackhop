@@ -106,7 +106,8 @@ final class WaysInTests: XCTestCase {
         sleep(1); concert.tap()
         guard site.staticTexts["The Made Ups"].firstMatch.waitForExistence(timeout: 20) else { shot("setlist-failed"); return fails("setlist.fm", "the concert did not open") }
         shot("setlist-1-site"); app.navigationBars.buttons["Done"].tap()
-        let read = text("Made-up Arena").waitForExistence(timeout: 30); shot("setlist-2-after")
+        // The concert is the head of a folded list, no plain text.
+        let read = page.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Made-up Arena'")).firstMatch.waitForExistence(timeout: 30); shot("setlist-2-after")
         if read { print("WAY setlist.fm: read") } else { fails("setlist.fm", "not read: " + words(page)) }
     }
 

@@ -27,6 +27,7 @@ import platform.Foundation.create
 import platform.Foundation.dataUsingEncoding
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.timeIntervalSince1970
+import platform.UIKit.NSForegroundColorAttributeName
 import platform.UIKit.UIAction
 import platform.UIKit.UIApplication
 import platform.UIKit.UIBarButtonItem
@@ -41,6 +42,7 @@ import platform.UIKit.UIViewAutoresizingFlexibleWidth
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
 import platform.UIKit.accessibilityElementsHidden
+import platform.UIKit.labelColor
 import platform.UIKit.navigationItem
 import platform.UIKit.setModalInPresentation
 import platform.UIKit.systemBackgroundColor
@@ -196,10 +198,17 @@ internal object WebViews : PhoneViews {
             page.navigationItem.leftBarButtonItem = button("cancel", false)
             page.navigationItem.rightBarButtonItem = button("ios_press_done", true)
             val nav = UINavigationController(rootViewController = page)
-            UINavigationBarAppearance().let { it.configureWithOpaqueBackground(); nav.navigationBar.standardAppearance = it; nav.navigationBar.scrollEdgeAppearance = it }
+            val from = front() ?: return on.closed(false)
+            // The bar's two colours are the app's, fixed together: iOS 26 gives the title the colours of the site below it, white on white over a dark one.
+            fun now(c: UIColor) = c.resolvedColorWithTraitCollection(from.traitCollection)
+            UINavigationBarAppearance().let {
+                it.configureWithOpaqueBackground()
+                it.backgroundColor = now(UIColor.systemBackgroundColor); it.titleTextAttributes = mapOf<Any?, Any?>(NSForegroundColorAttributeName to now(UIColor.labelColor))
+                nav.navigationBar.standardAppearance = it; nav.navigationBar.scrollEdgeAppearance = it; nav.navigationBar.compactAppearance = it
+            }
             nav.setModalInPresentation(true)
             screen = nav
-            (front() ?: return on.closed(false)).presentViewController(nav, true, null)
+            from.presentViewController(nav, true, null)
         }
         private fun button(word: String, done: Boolean) = UIBarButtonItem(primaryAction = UIAction.actionWithTitle(PhoneServer.say(word, emptyList()), null, null) { on.closed(done); end() })
 
