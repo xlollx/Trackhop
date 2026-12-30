@@ -697,7 +697,8 @@ fun AiSetupDialog(initial: AiClient.Config?, onDismiss: () -> Unit, onSaved: (Ai
 /** La lista proposta dall'AI: si toglie quello che non si vuole, poi si conferma. */
 @Composable
 private fun AiReviewDialog(tracks: List<Track>, targetLabel: String, onDismiss: () -> Unit, onConfirm: (List<Track>) -> Unit) {
-    var kept by remember { mutableStateOf(tracks) }
+    // Each song once: the same one proposed twice would be two rows with one key, which close the app.
+    var kept by remember { mutableStateOf(tracks.distinctBy { it.id }) }
     SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ai_review_title)) },
