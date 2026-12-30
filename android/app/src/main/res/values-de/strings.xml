@@ -5895,4 +5895,6 @@
     <string name="ai_songs_look_again">Prüfe zuerst die Playlists.</string>
     <string name="ai_songs_not_moved">Kein Song kam in die andere Playlist, also wurde keiner entfernt.</string>
     <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
+    <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
+    <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
 </resources>

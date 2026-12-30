@@ -212,11 +212,19 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 | e | Desktop and Docker: /settings/plugins, the API's /plugins, `trackhop plugins`; admin only on a shared server; Microsoft Store package = store rules | `server/.../PluginsWeb.kt` (+ hooks in Web, ApiParity, ApiDocs, Cli, CliCommands, SettingsWeb, Main) |
 | f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list): drafts, not published | `docs-dev/plugins-site/` |
 
-**Before switching on**
+**Switching on**
 
-1. (Owner) Publishes the list: the repository `xlollx/trackhop-plugins` made public, with Pages. Its key is
-   made (secret `REGISTRY_SIGNING_KEY` there, public half in `PluginRegistry.KEYS`).
-2. `PluginsSwitch.ON = true`, the site pages and the user guide.
+1. (Owner) The list is public and published: `https://xlollx.github.io/trackhop-plugins/index.json` answers.
+2. `PluginsSwitch.ON = true` (a commit of its own), after the one with the public texts (site pages, guide, changelog).
+   The What's new line (`ownMore`) shows by itself with the switch.
+
+Not in the store builds (Google Play, AppGallery, the Microsoft Store's package) in 2.6.0: `PluginsSwitch.STORES` is false. No plugin has
+`play: true` yet, so their page would have nothing to add. They keep every rule above for the day it is true.
+
+Without a list the page says why (`RegistryProblem.emptyText`): not available yet (the site answers with an error, as before the list
+is published), not reachable (no connection), or not a valid list of ours (wrong signature, format or an older one).
+
+Another signing key: the public line in `PluginRegistry.KEYS`, and `REGISTRY_PUBLIC_KEY` in trackhop-plugins' `publish.yml`. Nothing else has it.
 
 Not used by any sync yet: `search` and `write` (a plugin is a source only). The consent sheet asks for them
 if a plugin declares them, so list no plugin that does until they are.

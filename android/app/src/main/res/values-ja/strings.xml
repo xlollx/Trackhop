@@ -5711,4 +5711,6 @@
     <string name="ai_songs_look_again">先にプレイリストを確認してください。</string>
     <string name="ai_songs_not_moved">他のプレイリストに追加できた曲がないため、何も削除していません。</string>
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
+    <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
+    <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
 </resources>

@@ -397,7 +397,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
     }
     body.append("""<div class="card"><h3>${th("plugins24_catalog")}</h3>""")
     val web = snapshot.entries
-    if (web.isEmpty()) body.append("""<p class="muted">${th("plugins24_catalog_empty")}</p>""")
+    if (web.isEmpty()) body.append("""<p class="muted">${th(snapshot.problem?.emptyText ?: "plugins24_catalog_empty")}</p>""")
     else {
         body.append("<ul>")
         web.forEach { e ->
@@ -409,6 +409,8 @@ internal fun Web.pluginsPage(r: Web.Req) {
         body.append("</ul>")
     }
     if (snapshot.problem == RegistryProblem.STALE) body.append("""<p class="muted">${h(STALE_LIST)}</p>""")
+    // As the app says it: what is shown is the last list that could be read.
+    else if (snapshot.problem != null && web.isNotEmpty()) body.append("""<p class="muted">${th("plugins24_catalog_offline")}</p>""")
     body.append(Html.postButton(back, tx("plugins24_refresh"), "secondary", mapOf("action" to "refresh"))).append("</div>")
     send(r.ex, 200, page(tx("plugins_title"), body.toString()))
 }

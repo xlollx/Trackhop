@@ -64,7 +64,15 @@ enum class RegistryProblem {
      */
     STALE,
     /** Written in a newer format: this Trackhop needs an update to read it. */
-    NEEDS_NEWER_APP,
+    NEEDS_NEWER_APP;
+
+    /** What the page says, by its string's name, when it has no list to show because of this. */
+    val emptyText: String get() = when (this) {
+        OFFLINE -> "plugins26_list_unreachable"
+        BAD_SIGNATURE, BAD_FILE, ROLLBACK -> "plugins26_list_refused"
+        // An error of the site is also what it answers before the list is published.
+        NOT_CONFIGURED, UNAVAILABLE, STALE, NEEDS_NEWER_APP -> "plugins24_catalog_empty"
+    }
 }
 
 /**

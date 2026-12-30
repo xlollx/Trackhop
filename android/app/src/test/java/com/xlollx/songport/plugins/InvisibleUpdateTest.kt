@@ -309,15 +309,16 @@ class InvisibleUpdateTest {
     }
 
     @Test fun startingWritesAndAsksNothingForPlugins() {
-        assertEquals("the registry's key is in this build, and nothing uses it", 1, PluginRegistry.keys().size)
-        assertFalse(PluginsSwitch.shown)
+        assertTrue("the registry's key is in this build, and nothing uses it", PluginRegistry.keys().isNotEmpty())
         install(Age.CURRENT)
         val asked = java.util.Collections.synchronizedList(ArrayList<String>())
         val before = com.xlollx.songport.net.Http.onRequest
         com.xlollx.songport.net.Http.onRequest = { asked += it; throw java.io.IOException("no network in this test") }
         try {
             assertNothingChanged(start())
-            com.xlollx.songport.sync.Scheduler.applyPluginList(ctx) // Without a WorkManager here: asking it for anything would throw.
+            // Without a WorkManager here: asking it for anything would throw. With plugins on and none added there is no work to start either.
+            if (PluginsSwitch.shown) assertEquals(false, com.xlollx.songport.sync.Scheduler.pluginListWanted(ctx))
+            else com.xlollx.songport.sync.Scheduler.applyPluginList(ctx)
         } finally { com.xlollx.songport.net.Http.onRequest = before }
         assertEquals("asked over the network", emptyList<String>(), asked.toList())
         assertFalse(File(ctx.filesDir, "plugin-registry").exists())

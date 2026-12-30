@@ -6291,4 +6291,6 @@
     <string name="ai_songs_look_again">Сначала проверьте плейлисты.</string>
     <string name="ai_songs_not_moved">Ни одну песню не удалось добавить в другой плейлист, поэтому ни одна не удалена.</string>
     <string name="whats_new_26_more_ai_songs">Песни, созданные ИИ: сколько ваших песен принадлежит исполнителям из открытого списка ИИ-музыки.</string>
+    <string name="plugins26_list_unreachable">Список плагинов недоступен. Проверь подключение и обнови.</string>
+    <string name="plugins26_list_refused">Полученный файл не является действительным списком плагинов Trackhop, поэтому он не используется. Попробуй позже.</string>
 </resources>

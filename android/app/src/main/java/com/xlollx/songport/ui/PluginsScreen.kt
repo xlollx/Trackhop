@@ -159,7 +159,13 @@ fun PluginsDialog(onClose: () -> Unit) {
                     PrefSection(
                         stringResource(R.string.plugins24_catalog), accent = JobColor.PINK,
                         footer = when {
-                            s.entries.isEmpty() && !busy -> stringResource(R.string.plugins24_catalog_empty)
+                            s.entries.isEmpty() && !busy -> stringResource(
+                                when (s.problem?.emptyText) {
+                                    "plugins26_list_unreachable" -> R.string.plugins26_list_unreachable
+                                    "plugins26_list_refused" -> R.string.plugins26_list_refused
+                                    else -> R.string.plugins24_catalog_empty
+                                },
+                            )
                             s.problem == RegistryProblem.STALE -> stringResource(R.string.plugins24_catalog_old)
                             s.problem != null && s.entries.isNotEmpty() -> stringResource(R.string.plugins24_catalog_offline)
                             else -> null

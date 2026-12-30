@@ -23,7 +23,7 @@ class ReleasedBackupTest {
     private val state = json.decodeFromString<StoreData>(file("store-2.4.6.json"))
     private val password = "correct horse battery"
 
-    @After fun tearDown() { Providers.pluginSources = null }
+    @After fun tearDown() { Providers.pluginSources = null; PluginsSwitch.force = null }
 
     private fun assertRestored(env: ContractEnv, s: ConfigBackup.Summary) {
         assertEquals(state.jobs.size, s.syncs)
@@ -56,7 +56,7 @@ class ReleasedBackupTest {
 
     /** Of the file itself, its first level; what is inside, type by type: [everyKeyOf246IsWhatItWasAndNewOnesAreKnown]. */
     @Test fun aSetUpWrittenNowHasTheTopFieldsOf246AndTwoMore() {
-        assertFalse(PluginsSwitch.shown)
+        PluginsSwitch.force = false
         val env = ContractEnv().apply { store.update { state } }
         // Even where a plugin was once installed, by a version that had them on.
         Providers.pluginSources = { error("asked for the plugins while they are off") }
