@@ -161,6 +161,9 @@ object Helps {
     val syncAll = HelpTopic(R.string.sync_all, R.string.help_sync_all_body, example = R.string.help_sync_all_example, more = HowTo.SCHEDULES)
     val cached = HelpTopic(R.string.help_cached_title, R.string.help_cached_body, more = HowTo.REVIEW)
 
+    // Tools
+    val wanted = HelpTopic(R.string.tools_wanted_title, R.string.tools_wanted_desc)
+
     // Editor
     val oneService = HelpTopic(R.string.help_one_service_title, R.string.help_one_service_body, example = R.string.help_one_service_example, more = HowTo.FIRST_SYNC)
     val library = HelpTopic(R.string.help_library_title, R.string.help_library_body, more = HowTo.FIRST_SYNC)
