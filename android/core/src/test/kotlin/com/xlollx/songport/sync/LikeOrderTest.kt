@@ -14,15 +14,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+/** A service whose liked list has the day of each like; [step] above 0: one that takes the day too. */
+internal class Likes(id: String, var step: Long = 0) : MemoryService(id) {
+    override val supportsLikedSongs = true
+    override val supportsLikedTarget = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
+    override fun likeDateStep(ctx: Env) = step
+}
+
 /** Likes written by the day they were liked (LikeOrder). */
 class LikeOrderTest {
-    /** A service whose liked list has the day of each like; [step] above 0: one that takes the day too. */
-    private class Likes(id: String, var step: Long = 0) : MemoryService(id) {
-        override val supportsLikedSongs = true
-        override val supportsLikedTarget = true
-        override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
-        override fun likeDateStep(ctx: Env) = step
-    }
 
     private lateinit var env: ContractEnv
     private lateinit var src: Likes

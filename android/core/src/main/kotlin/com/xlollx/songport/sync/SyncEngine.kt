@@ -1635,7 +1635,7 @@ class SyncEngine(
         // The list of a multi sync keeps no place on the album: told for the syncs that read the list after this one.
         if (toHub) com.xlollx.songport.shared.SharedGroups.tellPlaces(env, targetId, srcTracks.mapNotNull { s ->
             (presentLinks[s.id]?.let { dstById[it] } ?: addingLinks[s.id]?.let { toAdd[it] })?.let { s to it }
-        })
+        }, src.likeDates(env, srcPlaylistId, srcTracks))
         // #94: two songs of the source that end as one song of the target leave it one shorter than the
         // source ("42 of 50"): said, not left to be found out. (Different songs never share one, see above.)
         val shared = presentLinks.size + addingLinks.size - (presentLinks.values + addingLinks.values).toSet().size
