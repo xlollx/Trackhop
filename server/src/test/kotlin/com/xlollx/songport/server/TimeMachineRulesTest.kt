@@ -360,10 +360,10 @@ class TimeMachineRulesTest {
         val r = synced()
         assertEquals(listOf("s1", "s2", "s3", "s4", "s20"), road())
         val card = page("/syncs/j").body()
-        assertTrue(card, "/tools/timemachine?run=${r.id}" in card)
+        assertTrue(card, "/tools/timemachine?run=${r.id}" in card && "Before this sync…" in card)
         val shown = page("/tools/timemachine?run=${r.id}").body()
-        assertTrue(shown, "Copy taken just before this sync. Songs: 5" in shown)
-        assertTrue("Songs put back (1)" in shown && "Songs taken out (1)" in shown)
+        assertTrue(shown, "Copy taken just before this sync: 5 songs" in shown)
+        assertTrue("To put back (1)" in shown && "To take out (1)" in shown)
         assertTrue("“Q to Road” writes to this playlist" in shown && "name=\"pause\" checked" in shown)
         assertEquals("nothing written to look at it", 5, mem.lists["a/b"]!!.size)
         val seen = Regex("name=\"seen\" value=\"([^\"]*)\"").find(shown)!!.groupValues[1]

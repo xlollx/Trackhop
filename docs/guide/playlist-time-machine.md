@@ -30,7 +30,7 @@ nothing in it is touched: you can only make a copy.
 ## Put it back as it was before a sync
 
 A sync did something you did not want? Open **Log** (on Desktop and Docker the sync's own page), find that
-run and choose **Put it back as it was before this sync**. For a multi sync, it is in *What the last sync
+run and choose **Before this sync…**. For a multi sync, it is in *What the last sync
 did here*, for each playlist.
 
 - Before every sync that changes a playlist, small ones too, Trackhop keeps a copy of it, made from what the

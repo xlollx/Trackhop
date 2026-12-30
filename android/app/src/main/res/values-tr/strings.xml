@@ -5754,11 +5754,14 @@
     <string name="note_source_in_part">%1$s bu kez %3$d şarkıdan %2$d tanesini verdi. Diğerleri için hiçbir şey kaldırılmadı: bir sonraki eşitlemede yeniden aranacaklar.</string>
     <string name="undo_run">Bu eşitlemeden önceki hâline getir</string>
     <string name="undo_run_title">Bu eşitlemeden önce</string>
-    <string name="undo_run_exact">Bu eşitlemeden hemen önce alınan kopya. Şarkı: %1$d</string>
+    <plurals name="undo_run_exact">
+        <item quantity="one">Bu eşitlemeden hemen önce alınan kopya: %1$d şarkı</item>
+        <item quantity="other">Bu eşitlemeden hemen önce alınan kopya: %1$d şarkı</item>
+    </plurals>
     <string name="undo_run_nearest">Bu eşitlemeden hemen öncesine ait kopya yok. Saklananlar içinde en yakını bu: %1$s. Şarkı: %2$d</string>
     <string name="undo_run_unread">Bu eşitleme listenin tamamını göremedi (okunamayan şarkı: %1$d), bu yüzden kopyasını saklamadı.</string>
-    <string name="undo_added">Geri konan şarkılar (%1$d)</string>
-    <string name="undo_removed">Çıkarılan şarkılar (%1$d)</string>
+    <string name="undo_added">Geri konacaklar (%1$d)</string>
+    <string name="undo_removed">Çıkarılacaklar (%1$d)</string>
     <string name="undo_since">O andan sonra bu listede değişen her şey geri alınır, sizin yaptığınız değişiklikler de.</string>
     <string name="undo_other_ways">Diğer yollar</string>
     <string name="undo_next_again">“%1$s” bu listeye yazıyor: sonraki çalışmasında aynı değişiklikleri yeniden yapar.</string>
@@ -5769,7 +5772,7 @@
     <string name="undo_pause_desc">Siz yeniden açana kadar kapalı kalırlar.</string>
     <string name="undo_paused">Duraklatıldı: %1$s. Çalışmasını istediğinizde yeniden açın.</string>
     <string name="time_machine_from_run">Bir eşitlemeden önceki kopya</string>
-    <string name="dest_copies_runs">Bir listeyi değiştiren her eşitlemeden önce, küçük olsa da, o liste de kopyalanır: her birinin son %1$d kopyası. Günlük’teki “Bu eşitlemeden önceki hâline getir” bunları kullanır.</string>
+    <string name="dest_copies_runs">Bir listeyi değiştiren her eşitlemeden önce, küçük olsa da, o liste de kopyalanır: her birinin son %1$d kopyası. Günlük’teki “Bu eşitlemeden önce…” bunları kullanır.</string>
     <string name="runs_csv">Çalışmaları CSV olarak dışa aktar</string>
     <string name="runs_csv_desc">Her çalışma için bir satır: ne zaman, ne kadar sürdü, eklenen, çıkarılan ve bulunamayan şarkılar, başarısızsa hata.</string>
     <string name="late_title">Android bazı eşitlemeleri geç başlattı</string>

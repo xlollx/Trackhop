@@ -5759,11 +5759,14 @@
     <string name="note_source_in_part">%1$s ha dato %2$d brani su %3$d questa volta. Per gli altri non è stato tolto niente: si cercano di nuovo alla prossima sincronizzazione.</string>
     <string name="undo_run">Riportala com’era prima di questa sync</string>
     <string name="undo_run_title">Prima di questa sync</string>
-    <string name="undo_run_exact">Copia fatta appena prima di questa sync. Brani: %1$d</string>
+    <plurals name="undo_run_exact">
+        <item quantity="one">Copia fatta appena prima di questa sync: %1$d brano</item>
+        <item quantity="other">Copia fatta appena prima di questa sync: %1$d brani</item>
+    </plurals>
     <string name="undo_run_nearest">Non c’è una copia di appena prima di questa sync. Questa è la più vicina rimasta, del %1$s. Brani: %2$d</string>
     <string name="undo_run_unread">Questa sync non ha visto tutta la playlist (brani che non ha potuto leggere: %1$d), quindi non ne ha tenuto una copia.</string>
-    <string name="undo_added">Brani rimessi (%1$d)</string>
-    <string name="undo_removed">Brani tolti (%1$d)</string>
+    <string name="undo_added">Da rimettere (%1$d)</string>
+    <string name="undo_removed">Da togliere (%1$d)</string>
     <string name="undo_since">Si annulla tutto quello che è cambiato in questa playlist dopo quel momento, anche quello che hai cambiato tu.</string>
     <string name="undo_other_ways">Altri modi</string>
     <string name="undo_next_again">“%1$s” scrive in questa playlist: al prossimo giro rifarebbe le stesse modifiche.</string>
@@ -5774,7 +5777,7 @@
     <string name="undo_pause_desc">Restano ferme finché non le riattivi.</string>
     <string name="undo_paused">In pausa: %1$s. Riattivala quando vuoi che riparta.</string>
     <string name="time_machine_from_run">Copia prima di una sync</string>
-    <string name="dest_copies_runs">Prima di ogni sync che cambia una playlist, anche piccola, viene copiata anche quella playlist: le ultime %1$d copie di ognuna. Le usa “Riportala com’era prima di questa sync” nel Log.</string>
+    <string name="dest_copies_runs">Prima di ogni sync che cambia una playlist, anche piccola, viene copiata anche quella playlist: le ultime %1$d copie di ognuna. Le usa “Prima di questa sync…” nel Log.</string>
     <string name="runs_csv">Esporta le esecuzioni in CSV</string>
     <string name="runs_csv_desc">Una riga per ogni esecuzione: quando, quanto è durata, brani aggiunti, tolti e non trovati, e l’errore se è fallita.</string>
     <string name="late_title">Android ha avviato in ritardo alcune sync</string>

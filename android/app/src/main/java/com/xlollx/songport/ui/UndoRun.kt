@@ -80,7 +80,7 @@ internal fun rememberBefore(report: SyncReport?, job: SyncJob?): RunMoment.Befor
     return before
 }
 
-/** On a run's row: "Put it back as it was before this sync", which opens [UndoRunPage]; where the run could keep no copy and nothing older is left, a line that says so. */
+/** On a run's row: "Before this sync…", which opens [UndoRunPage]; where the run could keep no copy and nothing older is left, a line that says so. */
 @Composable
 internal fun UndoRunButton(report: SyncReport?, job: SyncJob?, modifier: Modifier = Modifier) {
     val before = rememberBefore(report, job) ?: return
@@ -88,7 +88,7 @@ internal fun UndoRunButton(report: SyncReport?, job: SyncJob?, modifier: Modifie
     if (before.id == null) return PageNote(RunMoment.words(LocalContext.current.env, before, ::formatDate).joinToString(" "), modifier)
     var open by rememberSaveable(report.id) { mutableStateOf(false) }
     // Its words can take three lines: the usual round ends would cut their corners.
-    TextButton(onClick = { open = true }, shape = MaterialTheme.shapes.small, modifier = modifier.heightIn(min = 48.dp).testTag(UNDO_RUN_TAG)) { Text(stringResource(R.string.undo_run)) }
+    TextButton(onClick = { open = true }, shape = MaterialTheme.shapes.small, modifier = modifier.heightIn(min = 48.dp).testTag(UNDO_RUN_TAG)) { Text(stringResource(R.string.undo_run_title) + "…") }
     if (open) UndoRunPage(report, job, before) { open = false }
 }
 

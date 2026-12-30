@@ -21,7 +21,7 @@ object RunMoment {
     /** What there is to go back to, in words; [day] writes a date as the page around it does. */
     fun words(env: Env, b: Before, day: (Long) -> String): List<String> = listOfNotNull(
         if (!b.exact && b.unread > 0) env.text("undo_run_unread", b.unread) else null,
-        if (b.id == null) null else if (b.exact) env.text("undo_run_exact", b.count) else env.text("undo_run_nearest", day(b.at), b.count),
+        if (b.id == null) null else if (b.exact) env.plural("undo_run_exact", b.count, b.count) else env.text("undo_run_nearest", day(b.at), b.count),
     )
 
     private const val DAY = 24 * 60 * 60_000L

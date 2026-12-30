@@ -5588,11 +5588,13 @@
     <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
     <string name="undo_run">이 동기화 전 상태로 되돌리기</string>
     <string name="undo_run_title">이 동기화 전</string>
-    <string name="undo_run_exact">이 동기화 바로 전에 만든 복사본이에요. 곡: %1$d</string>
+    <plurals name="undo_run_exact">
+        <item quantity="other">이 동기화 바로 전에 만든 복사본: %1$d곡</item>
+    </plurals>
     <string name="undo_run_nearest">이 동기화 바로 전의 복사본은 없어요. 남아 있는 것 중 가장 가까운 것은 %1$s의 복사본이에요. 곡: %2$d</string>
     <string name="undo_run_unread">이 동기화가 플레이리스트 전체를 읽지 못해서(읽지 못한 곡: %1$d) 복사본을 남기지 않았어요.</string>
-    <string name="undo_added">다시 넣는 곡 (%1$d)</string>
-    <string name="undo_removed">빼는 곡 (%1$d)</string>
+    <string name="undo_added">다시 넣을 곡 (%1$d)</string>
+    <string name="undo_removed">뺄 곡 (%1$d)</string>
     <string name="undo_since">그 시점 이후 이 플레이리스트에서 바뀐 것은 직접 바꾼 것까지 모두 되돌려요.</string>
     <string name="undo_other_ways">다른 방법</string>
     <string name="undo_next_again">“%1$s”이(가) 이 플레이리스트에 써요. 다음 실행 때 같은 변경을 다시 해요.</string>
@@ -5603,7 +5605,7 @@
     <string name="undo_pause_desc">다시 켤 때까지 꺼져 있어요.</string>
     <string name="undo_paused">일시 중지됨: %1$s. 실행하고 싶을 때 다시 켜세요.</string>
     <string name="time_machine_from_run">동기화 전 복사본</string>
-    <string name="dest_copies_runs">플레이리스트를 바꾸는 동기화 전에는 작은 것이라도 그 플레이리스트도 복사해요(각각 최근 %1$d개). 로그의 “이 동기화 전 상태로 되돌리기”에서 써요.</string>
+    <string name="dest_copies_runs">플레이리스트를 바꾸는 동기화 전에는 작은 것이라도 그 플레이리스트도 복사해요(각각 최근 %1$d개). 로그의 “이 동기화 전…”에서 써요.</string>
     <string name="runs_csv">실행 기록을 CSV로 내보내기</string>
     <string name="runs_csv_desc">실행마다 한 줄: 언제, 얼마나 걸렸는지, 추가·삭제·찾지 못한 곡 수, 실패했다면 오류.</string>
     <string name="late_title">Android가 일부 동기화를 늦게 시작했어요</string>
