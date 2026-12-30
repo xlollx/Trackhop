@@ -145,6 +145,13 @@ internal object PhoneLook {
         (if (find) """<a class="ib ph" href="#find" aria-label="${th("syncs_find_hint")}">${icon("search")}</a>""" else "") +
             (if (menu.isEmpty()) "" else """<details class="mo ph lm"><summary aria-label="${th("syncs_menu")}">${icon("more")}</summary><div class="menu"><b class="t">${th("syncs_menu")}</b>$menu</div></details>""")
 
+    /** The two tabs of the app's Saved matches, on a phone: the songs [toFix] waiting for a choice, and those saved ([saved]: the second is open). */
+    fun matchTabs(toFix: Int, saved: Boolean): String {
+        val first = th("to_fix_tab") + if (toFix > 0) """ <span class="n">${"%,d".format(Language.locale, toFix)}</span>""" else ""
+        fun one(words: String, on: Boolean, href: String) = if (on) """<b class="on" aria-current="page">$words</b>""" else """<a href="$href">$words</a>"""
+        return """<div class="ph"><nav class="nway-choice kind" aria-label="${th("saved_matches_title")}">${one(first, !saved, "/tofix")}${one(th("to_fix_tab_saved"), saved, "/tools/matches")}</nav></div>"""
+    }
+
     /** Cancel beside a form's button, on a phone, where the wide page has none (there, Back and the menu are in sight). */
     fun cancel(href: String): String = """ <a class="button secondary ph" href="$href">${th("cancel")}</a>"""
 
@@ -287,7 +294,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .stand .mi{width:18px;height:18px}§§ .stand.bad .mi{color:var(--err)}§§ .stand.fix .mi{color:var(--warn,var(--link))}§§ .stand.good .mi{color:var(--good-ink)}
 §§ .shown{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px;font-size:14px}§§ .shown a{padding:10px 0}
 §§ .ib{display:flex;align-items:center;justify-content:center;order:5;width:44px;height:44px;margin:0 -8px;color:var(--ink-2)}
-§§ .hero-link[href$="/tofix"]{order:9}
+§§ .stand>i{font-style:normal;margin-left:-4px}§§ .nway-choice .n{min-width:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--cup);color:var(--cup-ink);font-size:12px;line-height:22px}
 §§ .hero-link{margin:0;padding:12px 0;color:var(--link)}
 §§ .card.rows{padding:4px 0;margin-bottom:12px}
 §§ .rows a{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 16px;color:var(--ink);text-decoration:none}

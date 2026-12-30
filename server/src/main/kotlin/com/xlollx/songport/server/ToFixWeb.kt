@@ -181,6 +181,7 @@ internal fun Web.toFixPage(r: Web.Req) {
     val items = ToFix.matching(all, r.query["q"].orEmpty(), why, sync = only.takeIf { !byService }, service = only.takeIf { byService })
     val later = ToFix.items(d, withLater = true).filter { a -> all.none { it.key == a.key } }
     val body = StringBuilder(notice(r))
+    body.append(PhoneLook.matchTabs(all.size, saved = false))
     body.append("""<p class="muted">${th("web_the_songs_the_last_run_of", """<a href="/tools/matches">""")}</p>""")
     if (all.isEmpty() && later.isEmpty()) {
         body.append("""<div class="card ok">${th("web_nothing_to_fix_every_song_of")}</div>""")
