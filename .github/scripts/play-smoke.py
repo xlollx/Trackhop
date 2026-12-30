@@ -62,7 +62,7 @@ def dead(doing):
     offset["crash"] = len(log)
     if PKG in news:
         bad.append((where, doing, news))
-        say("::error::THE APP DIED in", where, "while", doing, "after", steps[-6:])
+        say("" if "made on purpose" in doing else "::error::", "THE APP DIED in", where, "while", doing, "after", steps[-6:])
         print(news[:9000], flush=True)
         shot("dead")
     ev = adb("logcat", "-b", "events", "-d", "-s", "am_anr:I")
@@ -141,12 +141,31 @@ def walk(minutes, seed=1):
     say(f"{len(pages)} pages, {len(tapped)} taps")
 
 
+def exits(mark="::error::"):
+    """How Android itself says the app's processes ended: also what leaves no stack (the memory limit of Android 17, a start too slow)."""
+    x = sh(f"dumpsys activity exit-info {PKG}")
+    ends = re.findall(r"timestamp=(\S+ \S+).*?reason=(\d+) \(([^)]*)\)(?: subreason=\d+ \(([^)]*)\))?.*?description=(.*?)(?= state=|\n)", x, re.S)
+    for at, code, why, sub, text in ends:
+        if (at, code) in seen: continue
+        seen.add((at, code)); say("  ended:", at, why, sub, text[:120])
+        # 4 crash, 5 native crash, 6 ANR, 7 never got ready, 9 used too much
+        if code in ("4", "5", "6", "7", "9") or "emory" in text: bad.append((where, "Android's own record", f"{at} {why} {sub} {text}")); say(mark + "ENDED BADLY in", where, why, text[:200])
+
+
+def sees():
+    """A crash made on purpose: a walk that would not notice it says nothing with its zero."""
+    n = len(bad); start(); sh(f"am crash {PKG}"); time.sleep(3)
+    found = dead("the crash made on purpose"); exits(""); del bad[n:]
+    if not found: sys.exit("the crash made on purpose was not seen: this walk proves nothing")
+    say("(that one was made on purpose: it was seen)")
+
+
 def phase(name, body):
     global where
     if name not in PHASES: return
     where = name; say("=====", name)
     n = len(bad)
-    body(); dead("the end of " + name)
+    body(); dead("the end of " + name); exits()
     shot("end"); say("=====", name, "done,", len(bad) - n, "bad")
 
 
@@ -253,6 +272,7 @@ sh("settings put global hide_error_dialogs 1; settings put global show_first_cra
 adb("logcat", "-G", "8M"); adb("logcat", "-b", "all", "-c")
 say("Android", sh("getprop ro.build.version.release; getprop ro.build.version.sdk_full; getprop persist.sys.locale; getprop ro.build.fingerprint").split())
 for n, b in (("fresh", fresh), ("shapes", shapes), ("kill", kill), ("jobs", jobs), ("memory", memory), ("monkey", monkey), ("update", update), ("syncs", syncs), ("unreachable", unreachable)): phase(n, b)
+sees()
 with open(os.path.join(OUT, "logcat.txt"), "w") as f: f.write(adb("logcat", "-d", "-b", "main,system,crash,events", t=180))
 sh("true"); adb("pull", "/data/tombstones", os.path.join(OUT, "tombstones"))
 os.path.exists(KEY) and os.remove(KEY)
