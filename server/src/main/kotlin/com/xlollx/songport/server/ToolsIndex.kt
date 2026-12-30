@@ -121,6 +121,10 @@ private fun Web.toolServices(): List<MusicProvider> =
 /** Where the service chosen for the tools is kept, in the pages' own preferences. */
 private const val CHOSEN = "toolsService"
 
+/** Of [services], the one chosen last over the tools, or the first. */
+internal fun Web.lastChosen(services: List<MusicProvider>): MusicProvider? =
+    env.keyValues("ui")[CHOSEN]?.let { id -> services.firstOrNull { it.id == id } } ?: services.firstOrNull()
+
 /**
  * GET /tools, as the app's Tools (ui/ToolsScreen.kt): the service chosen, under its name the tools that work on it, then
  * the others in the app's groups, with its names, in its order; what only a server has follows the app's own in each. The box finds a tool by any word
@@ -130,7 +134,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
     val services = toolServices()
     val asked = r.query["service"]?.let { id -> services.firstOrNull { it.id == id } }
     if (asked != null) env.keyValues("ui")[CHOSEN] = asked.id
-    val service = asked ?: env.keyValues("ui")[CHOSEN]?.let { id -> services.firstOrNull { it.id == id } } ?: services.firstOrNull()
+    val service = asked ?: lastChosen(services)
 
     val body = StringBuilder(notice(r))
     body.append(interruptedCards())
@@ -145,11 +149,16 @@ internal fun Web.toolsIndex(r: Web.Req) {
 private fun Web.servicePick(services: List<MusicProvider>, chosen: MusicProvider?, waiting: ToolGroup): String {
     val head = """<section class="tsvc" id="service" aria-labelledby="tsvc-t"><h2 id="tsvc-t">${th("tools_service_title")}</h2>"""
     if (chosen == null) return head + """<div class="card"><b>${th("empty_tools_title")}</b><p class="muted">${th("empty_tools_body")}</p><p>${waiting.tools.joinToString(" · ") { h(it.name) }}</p><p><a class="button" href="/connectors">${th("tools_go_accounts")}</a></p></div></section>"""
+    return head + """<p class="tg-about">${th("tools_service_hint")}</p><div class="card">${serviceMarks(services, chosen, "/tools")}</div></section>"""
+}
+
+/** The [services] as the app shows them over a tool: a mark each, that opens [page] on it; the [chosen] one ticked. */
+internal fun Web.serviceMarks(services: List<MusicProvider>, chosen: MusicProvider, page: String): String {
     val all = services.joinToString("") { p ->
         val on = p.id == chosen.id
-        """<li><a href="/tools?service=${q(p.id)}"${if (on) " class=\"on\" aria-current=\"true\"" else ""}><span class="tl">${logo(p.id, 48)}${if (on) PhoneLook.icon("done") else ""}</span><span>${h(p.label(env))}</span></a></li>"""
+        """<li><a href="$page?service=${q(p.id)}"${if (on) " class=\"on\" aria-current=\"true\"" else ""}><span class="tl">${logo(p.id, 48)}${if (on) PhoneLook.icon("done") else ""}</span><span>${h(p.label(env))}</span></a></li>"""
     }
-    return head + """<p class="tg-about">${th("tools_service_hint")}</p><div class="card"><ul class="ts">$all</ul></div></section>"""
+    return """<ul class="ts">$all</ul>"""
 }
 
 /** The tools that work on the [service] chosen, in the app's order, under its name. With none connected ([servicePick] says it) only the box finds them. */

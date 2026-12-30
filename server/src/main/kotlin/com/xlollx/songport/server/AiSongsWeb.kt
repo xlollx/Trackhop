@@ -83,16 +83,14 @@ internal fun Web.aiSongsPage(r: Web.Req) {
     val title = tx("ai_songs_title")
     val services = readable()
     val asked = (r.form["service"] ?: r.query["service"])?.let { id -> services.firstOrNull { it.id == id } }
-    val service = asked ?: services.singleOrNull() ?: return send(r.ex, 200, page(title, notice(r) + aiSongsNote() + (
-        if (services.isEmpty()) """<div class="card">${th("web_no_connected_service_can_do_this", """<a href="/connectors">""")}</div>"""
-        else """<form method="get" action="/tools/aisongs" class="card"><label>${th("editor_provider")} <select name="service">${services.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select></label><p><button>${th("diy_next")}</button></p></form>"""
-        )))
+    val service = asked ?: lastChosen(services)
+        ?: return send(r.ex, 200, page(title, notice(r) + aiSongsNote() + """<div class="card">${th("web_no_connected_service_can_do_this", """<a href="/connectors">""")}</div>"""))
     val back = AiSongsServer.page(service)
     if (r.method == "POST") return aiSongsAction(r, service, back)
 
     val body = StringBuilder(notice(r))
     AiSongsServer.said(env, service)?.let { body.append("""<div class="card ${if (it.ok) "ok" else "err"}" role="status">${h(it.text)}</div>""") }
-    if (services.size > 1) body.append("""<p class="muted">${h(service.label(env))} · <a href="/tools/aisongs">${th("ai_setup_change")}</a></p>""")
+    if (services.size > 1) body.append("""<nav aria-label="${th("tools_service_title")}">${serviceMarks(services, service, "/tools/aisongs")}</nav>""")
     body.append(aiSongsNote())
     val run = AiSongsServer.running(env, service)
     val look = AiSongs.last(env, service)?.takeIf { it.at > 0 }
@@ -132,7 +130,7 @@ private fun Web.aiSongsResult(body: StringBuilder, service: MusicProvider, look:
     val found = look.found(notAi); val counted = look.counted(notAi); val songs = look.songs
     val locale = Language.locale
     body.append("""<div class="card" id="ai-songs-share"><p class="muted">${h(service.label(env))} · ${h(look.playlist?.let { nameOf(it, look.playlistName) } ?: tx("ai_songs_all"))}</p>""")
-    body.append(if (counted > 0) """<p style="font-size:1.75rem;line-height:1.25;font-weight:700;margin:4px 0">${th("ai_songs_share", h(AiSongs.percent(counted, songs, locale)))}</p>""" else "<p><b>${th("ai_songs_none")}</b></p>")
+    body.append(if (counted > 0) """<p style="font-size:28px;line-height:1.25;font-weight:700;margin:4px 0">${th("ai_songs_share", h(AiSongs.percent(counted, songs, locale)))}</p>""" else "<p><b>${th("ai_songs_none")}</b></p>")
     body.append("<p>${thp("ai_songs_of", songs, counted, songs)}</p>")
     if (look.ended == 0L) body.append("""<p class="muted">${th("ai_songs_half", look.parts.size, look.lists)}${if (look.stopped.isEmpty()) "" else "<br>" + h(look.stopped)}</p>""")
     if (look.notRead.isNotEmpty()) body.append("""<p class="err">${th("finder_failed", h(look.notRead.joinToString(", ") { nameOf(it.id, it.name) }))}</p>""")
@@ -141,7 +139,7 @@ private fun Web.aiSongsResult(body: StringBuilder, service: MusicProvider, look:
     if (found.isEmpty()) return
     if (!service.canRemoveTracks) body.append("""<p class="muted">${th("error_no_removals", h(service.displayName))}</p>""")
 
-    body.append("""<form method="post" action="/tools/aisongs"><input type="hidden" name="service" value="${h(service.id)}">""")
+    body.append("""<form method="post" action="/tools/aisongs" class="ticking" style="margin-bottom:16px"><input type="hidden" name="service" value="${h(service.id)}">""")
     if (counted > 0) body.append("""<p class="muted"><a href="$back&amp;all=1">${th("transfer_select_all")}</a> · <a href="$back">${th("sched_none")}</a></p>""")
     var left = AI_SONGS_ROWS
     fun row(p: AiSongs.Part, s: AiSongs.Song, where: Boolean): String {
