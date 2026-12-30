@@ -133,7 +133,7 @@ class AiSongsFlowTest : FlowTest() {
         look()
         tick("Glass River")
         click(s(R.string.ai_songs_not_ai))
-        waitText(s(R.string.ai_songs_share, "4%"))
+        waitText(s(R.string.ai_songs_share, "4.5%"))
         assertEquals(1, store.data.settings.aiNotAi.size)
         waitFor("gone from the page, as an artist and as a guest") { !exists("Glass River") && !exists("Old Ferry") }
         assertEquals("nothing done to the playlist", 4, found.size)

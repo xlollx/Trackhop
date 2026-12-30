@@ -55,10 +55,12 @@ internal object AiSongsWork {
     }
 
     /** What was read stays, for "Continue". */
-    fun stop(provider: MusicProvider) = synchronized(jobs) {
-        if (running.value[provider.id]?.look != true) return
-        show(provider) { Now(true, it.step, stopping = true) }
-        jobs[provider.id]?.cancel()
+    fun stop(provider: MusicProvider) {
+        synchronized(jobs) {
+            if (running.value[provider.id]?.look != true) return
+            show(provider) { Now(true, it.step, stopping = true) }
+            jobs[provider.id]?.cancel()
+        }
     }
 
     /** [block]: the artists to block in syncs once their songs are out. */

@@ -65,6 +65,7 @@ import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.label
 import com.xlollx.songport.sync.AiArtists
 import com.xlollx.songport.sync.AiSongs
 import kotlinx.coroutines.CancellationException
@@ -229,7 +230,7 @@ internal fun AiSongsPage(provider: MusicProvider, snackbar: SnackbarHostState) {
             else Text(stringResource(R.string.ai_songs_none), style = MaterialTheme.typography.titleMedium)
             Text(pluralStringResource(R.plurals.ai_songs_of, songs, counted, songs), style = MaterialTheme.typography.bodyLarge)
             if (l.ended == 0L) Text(stringResource(R.string.ai_songs_half, l.parts.size, l.lists) + if (l.stopped.isEmpty()) "" else "\n" + l.stopped, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (l.notRead.isNotEmpty()) Text(stringResource(R.string.finder_failed, l.notRead.joinToString(", ") { playlistDisplayName(it.id, it.name, provider.id) }), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            if (l.notRead.isNotEmpty()) Text(stringResource(R.string.finder_failed, l.notRead.map { playlistDisplayName(it.id, it.name, provider.id) }.joinToString(", ")), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
     }
     if (rows.isNotEmpty() && !provider.canRemoveTracks) PageNote(stringResource(R.string.error_no_removals, provider.displayName))
