@@ -24,7 +24,7 @@
 <div><dt>{{ w.version }}</dt><dd>{{ v.version }} (alpha)</dd></div>
 <div><dt>{{ w.date }}</dt><dd><time datetime="{{ v.date }}">{{ v.date }}</time></dd></div>
 <div><dt>{{ w.file }}</dt><dd>{{ v.downloadURL | split: '/' | last }}</dd></div>
-<div><dt>{{ w.size }}</dt><dd>{{ v.size }} bytes</dd></div>
+<div><dt>{{ w.size }}</dt><dd>{{ v.size }} byte{% if il == 'en' %}s{% endif %}</dd></div>
 <div><dt>{{ w.sha }}</dt><dd><code>{{ v.sha256 }}</code></dd></div>
 </dl>
 </section>

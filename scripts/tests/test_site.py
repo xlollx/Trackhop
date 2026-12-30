@@ -264,7 +264,7 @@ class Site(unittest.TestCase):
             page = self.text_of(u)
             main = page[page.index("<main"):page.index("</main>")]
             self.assertIn(f'<a class="button-dl ios-dl" href="{new["downloadURL"]}">', main)
-            for x in (new["version"], new["sha256"], new["date"], f'{new["size"]} bytes'):
+            for x in (new["version"], new["sha256"], new["date"], f'{new["size"]} byte'):
                 self.assertIn(x, main)
             for x in ("sidestore://source?url=https://trackhop.org/ios/source.json", "https://altstore.io/source/trackhop.org/ios/source.json"):
                 self.assertIn(x, self.pages[u].main_links)

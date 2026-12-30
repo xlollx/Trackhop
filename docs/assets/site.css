@@ -647,6 +647,7 @@ body::before, body::after { position: fixed; z-index: -1; }
 @media (hover: hover) and (pointer: fine) and (min-width: 700px) { .ios-qr { display: block; } }
 @media (hover: none) and (pointer: coarse) { .ios-phone { display: block; font-weight: 600; } }
 @media (max-width: 480px) {
+  .ios-page .ios-lead { font-size: 16px; line-height: 1.55; }
   .ios-way { padding: 16px 16px 4px; }
   .ios-dl { padding: 16px 12px; font-size: 19px; }
   .ios-way dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
