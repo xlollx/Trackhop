@@ -98,7 +98,7 @@ object SwapBack {
         // What it was is on the disk before a song goes.
         PlaylistHistory.settle()
         val playlist = read.entry ?: com.xlollx.songport.model.Playlist(playlistId, name)
-        val r = LibraryTools.applyUnplayable(env, provider, playlist, listOf(UnplayableEntry(read.tracks[at], at) to provider.rehydrate(mine)), emptyList(), remove = single)
+        val r = LibraryTools.applyHeld(env, provider, playlist, listOf(UnplayableEntry(read.tracks[at], at) to provider.rehydrate(mine)), emptyList(), remove = single, putIn = false)
         TimeMachine.forgetRemovals(env, provider.id, playlistId, setOf(mine.id))
         return done(Result(if (single) Outcome.DONE else Outcome.ADDED, mine, r.fix, r.atEnd, r.why))
     }

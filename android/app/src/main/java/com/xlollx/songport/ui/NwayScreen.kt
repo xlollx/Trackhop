@@ -157,16 +157,8 @@ object NwayUi {
         return rest.getOrNull(at)?.let { next -> d.jobs.filter { it.id != id }.indexOfFirst { it.id == next.id } } ?: d.jobs.size
     }
 
-    /**
-     * The service [job]'s songs come from, as the person knows it: for a sync of a multi sync, whose
-     * source is the group's hub, the service of the group's source; for any other sync its own
-     * source. Null where it is not known (a hub with no group, or no source left).
-     */
-    fun sourceOf(d: StoreData, job: SyncJob): String? {
-        if (job.source.provider != com.xlollx.songport.shared.SharedProvider.ID) return job.source.provider
-        val g = d.groups.firstOrNull { it.id == job.source.playlistId && Nway.isGroup(it) } ?: return null
-        return Nway.source(g, Nway.members(d.jobs, g.id))?.playlist?.provider
-    }
+    /** The service [job]'s songs come from ([Nway.sourceOf]). */
+    fun sourceOf(d: StoreData, job: SyncJob): String? = Nway.sourceOf(d, job)
 
     /** "Sync now" on a group: its syncs in the group's order, its targets side by side (ParallelRuns); paused or not, as Sync now on a paused classic sync. */
     fun run(ctx: android.content.Context, group: SharedGroup) {
@@ -610,7 +602,7 @@ fun NwayGroupScreen(
             // Songs not found or matches to check: the run that left them is where they are reviewed, as from a card.
             fun reviewOf(st: NwayStatus.Member) = st.report?.takeIf { st.status == CardStatus.NOT_FOUND || st.status == CardStatus.TO_CHECK }
                 ?: st.notFoundReport
-                ?: reportOf(st.member.down)?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }
+                ?: reportOf(st.member.down.takeIf { it.enabled })?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }
             @Composable fun row(st: NwayStatus.Member) {
                 val m = st.member
                 val p = Providers.byId(m.playlist.provider)
@@ -628,6 +620,7 @@ fun NwayGroupScreen(
                     CardStatus.TO_CHECK -> toCheckText(st.count)
                     CardStatus.ADDS_WAIT -> stringResource(R.string.adds_waiting, st.count)
                     CardStatus.NEVER -> stringResource(R.string.last_run_never)
+                    CardStatus.DISABLED -> stringResource(R.string.sync_paused)
                     else -> stringResource(if (held != null) R.string.pill_held_back else R.string.pill_ok)
                 } + (if (st.notFound > 0 && st.status in setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)) " · " + toFixText(st.notFound, st.refused, nwayService(m.playlist.provider)) else "")
                 // As the editor says it: one that receives keeps your additions or is an exact copy; the others' heading says it all.

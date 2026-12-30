@@ -341,6 +341,7 @@ class Web(
             path == listOf("files", "text") && method == "POST" -> pasteText(r)
             path == listOf("files", "stars") && method == "POST" -> libraryStars(r)
             path == listOf("files", "library") && method == "GET" -> libraryPage(r)
+            path == listOf("files", "update") -> if (method == "POST") fileUpdateGo(r) else fileUpdatePage(r)
             path == listOf("files", "library") && method == "POST" -> libraryAdd(r)
             path == listOf("files", "library", "filter") && method == "POST" -> libraryFilter(r)
             path.size == 2 && path[0] == "files" && method == "GET" -> download(r, path[1])
@@ -461,8 +462,8 @@ class Web(
     /** "Trackhop server" or "Trackhop Desktop". */
     internal val productName: String get() = edition.product
 
-    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null, buttons: String = "", /** Where Back leads when it is not the level above: to a form with what was typed in it. */ back: String? = null) =
-        Html.page(title, if (env.store.data.settings.helpButtons) body else Help.without(body), version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading, buttons = if (env.store.data.settings.helpButtons) buttons else Help.without(buttons), back = back)
+    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null, buttons: String = "", /** Where Back leads when it is not the level above: to a form with what was typed in it. */ back: String? = null, line: String = "") =
+        Html.page(title, if (env.store.data.settings.helpButtons) body else Help.without(body), version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + line + storageBanner() + offlineBanner(), wide = wide, heading = heading, buttons = if (env.store.data.settings.helpButtons) buttons else Help.without(buttons), back = back)
 
     /** A change that did not come from these pages ([sameOrigin]): refused, and a browser is told why. */
     private fun otherOrigin(ex: HttpExchange) {
@@ -572,7 +573,7 @@ class Web(
             jobs.any { it.enabled }, running.isNotEmpty(), com.xlollx.songport.notify.NotifyHistory.let { it.unread(it.of(env).entries.value) },
             Html.supportMenu("""<span class="sr">${th("web_support")}</span>${PhoneLook.icon("cup")}"""),
         )
-        send(r.ex, 200, page(tx("tab_syncs"), body.toString(), refresh = if (running.isNotEmpty()) 5 else null, wide = side.isNotEmpty(), buttons = buttons))
+        send(r.ex, 200, page(tx("tab_syncs"), body.toString(), refresh = if (running.isNotEmpty()) 5 else null, wide = side.isNotEmpty(), buttons = buttons, line = iphoneLine()))
     }
 
     internal fun label(id: String): String = Providers.byId(id)?.label(env) ?: id
@@ -584,6 +585,8 @@ class Web(
             isRunning -> progressText(job.id)
             stopped != null -> """<span>${pausedSaid(stopped)}</span>"""
             last == null -> """<span class="muted">${th("last_run_never")}</span>"""
+            // Turned off, it asks for nothing: how it ended, without the alarm.
+            last.error != null && !job.enabled -> """<span class="muted">${h(last.error)}</span>"""
             // The connection's failure in plain words, calmly: it runs again by itself.
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
             last.error != null -> """<span class="err">${h(last.error)}</span> """ + communityButton(job.id)
@@ -594,7 +597,7 @@ class Web(
                 (if (last.sourceEmpty && job.radio == null) """ <span class="err">· ${th("web_the_source_is_empty")}</span>""" else "") +
                 (if (last.hasReview()) """ · <a href="/syncs/${q(job.id)}/review/${q(last.id)}">${th("review_open")}</a>""" else "") +
                 // Removals the last run held back: seen and confirmed on their own page, for one run.
-                (if (last.heldBack > 0) """ · <a href="/syncs/${q(job.id)}/removals">${thp("web_removals_held_back", last.heldBack, last.heldBack)}</a>""" else "")
+                (if (last.heldBack > 0 && job.enabled) """ · <a href="/syncs/${q(job.id)}/removals">${thp("web_removals_held_back", last.heldBack, last.heldBack)}</a>""" else "")
         }
         val next = Runner.nextRun(env.store.data, job)?.let { " · ${th("web_next", h(Html.date(it)))}" } ?: ""
         val radio = job.radio
@@ -615,9 +618,10 @@ class Web(
         val route = (if (radio != null) "${job.via?.let { label(it) }?.takeIf { it != radio.station } ?: tx("editor_source_radio")}: ${radio.station}" else "${label(job.source.provider)}: ${job.source.playlistName}") +
             " → ${label(job.target.provider)}: ${job.target.playlistName.ifBlank { tx("web_new_playlist") }}"
         val continues = if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")
-        val anyway = (if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else "") +
-            (if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else "")
+        val anyway = (if (!isRunning && job.enabled && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else "") +
+            (if (!isRunning && job.enabled && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else "")
         // From the list, not from the sync's own page, which has them already.
+        val turnOn = if (job.enabled || isRunning || home.isEmpty()) "" else " " + cardButton("/syncs/${q(job.id)}/toggle", home, tx("bell_turn_on"), "play", "secondary")
         val asides = if (isRunning || home.isEmpty()) "" else " " + Html.postButton("/syncs/${q(job.id)}/preview", tx("preview"), "secondary") + """ <a class="button secondary" href="/syncs/${q(job.id)}#edit">${th("edit")}</a>"""
         val face = cardFace(jobFace(job, home, if (isRunning) status else null, route, marks, onAir.removePrefix("<br>") + continues + anyway + (if (last?.error != null && last.netError == null && !isRunning) communityButton(job.id) else "") + download), view)
         val history = if (view.size == CardSize.LARGE && !isRunning && last?.ok == true) runHistory(env.store.data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10), view.history) else ""
@@ -627,7 +631,7 @@ class Web(
 <div>
 <span class="badge">${h(if (radio != null) timingSaid(radio) else timingSaid(job))}</span>${if (job.archive) " <span class=\"badge\">${th("job_archive_badge")}</span>" else if (job.mirrorRemovals) " <span class=\"badge\">${th("web_mirror")}</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">${th("web_two_way")}${if (job.twoWayRemovals) ", ${th("web_removals_too")}" else ""}</span>" else ""}${if (job.enabled && com.xlollx.songport.plugins.PluginNeeds.held(env, job)) " <span class=\"badge\">${th("web_waits_for_a_plugin")}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { th("web_off_scheduled_on", h(it)) } ?: "off"}</span>" else ""}$groups
 <span class="muted">${th("web_last_run", h(Html.date(job.lastRunEpoch)), next)}</span>$onAir$continues
-<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (stopped != null) tx("ios_go_on") else if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}$anyway$asides$download$moves</div></div>$history</div>""", face)
+<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (stopped != null) tx("ios_go_on") else if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}$turnOn$anyway$asides$download$moves</div></div>$history</div>""", face)
     }
 
     /**
@@ -1208,7 +1212,7 @@ $removals"""
                 """<form method="post" action="/connectors/${q(p.id)}/truck-radio" class="card"><h3>${h(env.text("truck_radio_title"))}</h3><p class="muted">${h(env.text("truck_radio_desc"))}</p><p><button>${h(env.text("truck_radio_button"))}</button></p></form>""")
         }
         when {
-            p is LocalFilesProvider -> body.append(fileList(r.query["sample"].orEmpty(), all = r.query["all"] == "1"))
+            p is LocalFilesProvider -> body.append(fileList(r.query["sample"].orEmpty(), all = r.query["all"] == "1", updated = r.query["updated"]))
             p is com.xlollx.songport.providers.RadioProvider -> body.append(radioConnectorCard(p))
             p === com.xlollx.songport.providers.ChartsProvider -> body.append(spotifyChartsCard(p))
             p === com.xlollx.songport.providers.ShazamProvider -> body.append("""<div class="card"><p>${th("web_sync_s_from_shazam", SHAZAM_ICON, com.xlollx.songport.sync.RadioConnectors.syncsOf(env.store.data.jobs, p.id).size)}</p><p><a class="button" href="/syncs/shazam">${th("web_new_sync_from_shazam", SHAZAM_ICON)}</a></p></div>""")

@@ -87,7 +87,7 @@ internal fun Web.changeMatchPage(r: Web.Req, job: SyncJob) {
     val kept = from.filterValues { it.isNotBlank() }
     val body = StringBuilder(notice(r))
     val now = row.target?.takeIf { it.title.isNotBlank() }?.let { "${it.title} · ${it.artistLine}" } ?: if (row.state == MatchView.State.IGNORED) tx("saved_matches_ignored_line") else tx("saved_matches_none_found")
-    body.append("""<div class="card"><p><b>${h(s.title.ifBlank { s.id })}</b>${if (s.artistLine.isBlank()) "" else " · " + h(s.artistLine)}<br><span class="muted">→ ${h(now)}</span></p>
+    body.append("""<div class="card"><p><b>${h(s.title.ifBlank { s.id })}</b>${if (s.artistLine.isBlank()) "" else " · " + h(s.artistLine)}${openLink(sourcePage(job, s))}<br><span class="muted">→ ${h(now)}</span></p>
 <form method="get" action="/syncs/${q(job.id)}/matches/change"><input type="hidden" name="track" value="${h(s.id)}">${kept.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${if (k == "q") "find" else k}" value="${h(v)}">""" }}
 <label for="q">${th("web_search_artist_title_the_title_alone")}</label><input type="text" id="q" name="q" value="${h(query)}"><p><button>${th("files_search")}</button> <a class="button secondary" href="${h(matchesAt(job, from))}">${th("cancel")}</a></p></form></div>""")
     if (query.isNotBlank()) {
@@ -99,7 +99,7 @@ internal fun Web.changeMatchPage(r: Web.Req, job: SyncJob) {
                 found.hits.take(25).forEach { hit ->
                     val t = hit.track
                     val why = reasons(hit.why?.label.orEmpty())
-                    body.append("""<div class="card"><div class="row"><div><b>${h(t.title)}</b><br><span class="muted">${h(listOf(t.artistLine, t.album, com.xlollx.songport.sync.Durations.format(t.durationMs)).filter { it.isNotBlank() }.joinToString(" · "))}</span> <span class="badge">${(hit.score * 100).toInt()}%</span>${if (why.isEmpty()) "" else """<br><span class="muted">${h(why)}</span>"""}</div><div class="actions">""" +
+                    body.append("""<div class="card"><div class="row"><div><b>${h(t.title)}</b><br><span class="muted">${h(listOf(t.artistLine, t.album, com.xlollx.songport.sync.Durations.format(t.durationMs)).filter { it.isNotBlank() }.joinToString(" · "))}</span> <span class="badge">${(hit.score * 100).toInt()}%</span>${openLink(targetPage(job, t))}${if (why.isEmpty()) "" else """<br><span class="muted">${h(why)}</span>"""}</div><div class="actions">""" +
                         Html.postButton("/syncs/${q(job.id)}/matches", tx("review_use_this"), if (hit.why?.likely == false) "secondary" else "", kept + mapOf("action" to "choose", "track" to s.id, "chosen" to json.encodeToString(Track.serializer(), t))) + "</div></div></div>")
                 }
             }

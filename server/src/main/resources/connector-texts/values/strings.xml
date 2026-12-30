@@ -562,6 +562,7 @@
     <string name="web_set_at_least_one_filter_to">Set at least one filter to see the songs.</string>
     <string name="web_no_song_matches_these_filters">No song matches these filters.</string>
     <string name="web_songs_match">%1$s songs match</string>
+    <string name="web_for_example_list">For example:</string>
     <string name="web_for_example">for example %1$s</string>
     <string name="web_show_how_many_match">Show how many match</string>
     <string name="web_to_add">To add (%1$s)</string>
@@ -2178,5 +2179,6 @@
     <string name="web_told_apart">%1$s told apart: the next run looks for each song on its own</string>
     <string name="web_two_songs_from_now_on">Two songs from now on: the next run looks for each on its own.</string>
     <string name="web_exact_copies_keep_only">Exact copies keep only what their source has: the next run of these may take one of the two off: %1$s.</string>
+    <string name="web_iphone_alpha">Do you have an iPhone? Try the alpha: free, installed from a computer. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">It had got to song %1$s of %2$s: what it found until then is kept, not searched again.</string>
 </resources>

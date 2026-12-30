@@ -208,7 +208,7 @@
     <string name="web_choose_a_file">Wybierz plik.</string>
     <string name="web_set_at_least_one_filter_to">Ustaw co najmniej jeden filtr, aby zobaczyć utwory.</string>
     <string name="web_no_song_matches_these_filters">Żaden utwór nie pasuje do tych filtrów.</string>
-    <string name="web_for_example">Na przykład:</string>
+    <string name="web_for_example_list">Na przykład:</string>
     <string name="web_to_add">Do dodania (%1$s)</string>
     <string name="web_copy_to_a_plex_home_user">Kopiuj do użytkownika Plex Home</string>
     <string name="web_key_artist">wykonawca</string>
@@ -2179,5 +2179,6 @@
     <string name="web_told_apart">%1$s rozdzielone: następna synchronizacja szuka każdego utworu osobno</string>
     <string name="web_two_songs_from_now_on">Odtąd to dwa utwory: następna synchronizacja szuka każdego osobno.</string>
     <string name="web_exact_copies_keep_only">Dokładne kopie zachowują tylko to, co ma ich źródło: następne uruchomienie tych synchronizacji może usunąć jeden z dwóch: %1$s.</string>
+    <string name="web_iphone_alpha">Masz iPhone\'a? Wypróbuj wersję alfa: za darmo, instalowaną z komputera. %1$sPoradnik&lt;/a></string>
     <string name="web_it_had_got_to_song">Doszła do utworu %1$s z %2$s: to, co znalazła, zostaje i nie będzie szukane ponownie.</string>
 </resources>

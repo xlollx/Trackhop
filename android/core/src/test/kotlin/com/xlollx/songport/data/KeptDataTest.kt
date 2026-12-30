@@ -327,6 +327,7 @@ class KeptDataTest {
         "concert_diary" to MISSED, "lifetime" to MISSED, "discogs" to MISSED, // setlist.fm's diary, the listening export, the collection and wantlist read: to read again
         "concerts_state" to MISSED, "spotify_charts" to MISSED, // the country and the range chosen
         "unplayable_fixes" to MISSED, // the way back from the last replacement in each playlist
+        "unplayable_put_in" to MISSED, // the versions put in for songs that do not play: one that does not play either is offered once more
         "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // what was typed or picked on a page
 
         "oauth" to DEVICE, // the assistants allowed on this server: they ask again
@@ -370,6 +371,7 @@ class KeptDataTest {
         "run-history.json" to HISTORY, // the server's longer one: the file has the runs of the state
         "tokens.json" to ENCRYPTED, "kv" to MISSED, "shared_prefs" to MISSED, // the stores above, one by one
         "destination-copies" to MISSED, "shared" to MISSED, // the copies from before a big sync; the shared playlists and their history
+        "csv-before" to DEVICE, // what a File playlist held before its last update from a file, for one Undo; the playlist itself is in csv
         "playlist-history" to MISSED, // the time machine's versions
         "chats" to MISSED, // the songs taken from the music chats, and what their diaries wrote: the playlists have them
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others

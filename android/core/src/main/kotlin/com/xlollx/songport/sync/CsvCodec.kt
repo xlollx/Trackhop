@@ -85,10 +85,22 @@ object CsvCodec {
 
     fun parse(text: String): List<Track> = read(CharSource(text.reader()))
 
-    /** The tracks of a CSV read a row at a time (#67): the file is never held whole. */
-    internal fun read(source: CharSource): List<Track> {
+    /**
+     * The tracks of a CSV read a row at a time (#67): the file is never held whole. [cut] is told when the file
+     * seems to end before its last row does: inside quotes, or in a last line without a line break that is the only
+     * one with fewer cells.
+     */
+    internal fun read(source: CharSource, cut: () -> Unit = {}): List<Track> {
         val rows = Rows()
-        eachRow(source, rows::add)
+        var first = 0
+        var ragged = false
+        var last = 0
+        val open = eachRow(source) { r ->
+            if (first == 0) first = r.size else if (last in 1 until first) ragged = true
+            last = r.size
+            rows.add(r)
+        }
+        if (open == End.IN_QUOTES || open == End.IN_ROW && !ragged && last < first) cut()
         return rows.finish()
     }
 
@@ -233,12 +245,15 @@ object CsvCodec {
     fun parseRows(text: String): List<List<String>> = ArrayList<List<String>>().also { rows -> eachRow(CharSource(text.reader())) { rows.add(it) } }
 
     /** The rows of a CSV of any size, one at a time. */
-    internal fun rows(reader: java.io.Reader, each: (List<String>) -> Unit) = eachRow(CharSource(reader), each)
+    internal fun rows(reader: java.io.Reader, each: (List<String>) -> Unit) { eachRow(CharSource(reader), each) }
 
     /** No row keeps more cells than this: a file that is not a table cannot fill the memory. */
     private const val MAX_CELLS = 4096
 
-    private fun eachRow(source: CharSource, each: (List<String>) -> Unit) {
+    /** Where a CSV ended: after a line break, in a line without one, inside quotes that never closed. */
+    private enum class End { WHOLE, IN_ROW, IN_QUOTES }
+
+    private fun eachRow(source: CharSource, each: (List<String>) -> Unit): End {
         // The separator is read off the first lines that have one (a lone title line may come first).
         val firstLine = source.head().lineSequence().filter { it.isNotBlank() }.take(3).joinToString("\n")
         val sep = listOf(',', ';', '\t')
@@ -266,6 +281,9 @@ object CsvCodec {
                 else -> keep(c)
             }
         }
-        if (field.isNotEmpty() || row.isNotEmpty()) { cell(); if (row.any { it.isNotBlank() }) each(row) }
+        if (field.isEmpty() && row.isEmpty()) return if (inQuotes) End.IN_QUOTES else End.WHOLE
+        cell()
+        if (row.any { it.isNotBlank() }) each(row)
+        return if (inQuotes) End.IN_QUOTES else End.IN_ROW
     }
 }

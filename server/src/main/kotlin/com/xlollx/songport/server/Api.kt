@@ -556,7 +556,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         rest == listOf("status") && method == "GET" -> json(200, buildJsonObject {
             put("version", version)
             // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles).
-            put("features", buildJsonArray { add("ownFiles") })
+            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate") })
             put("syncs", jobs.size)
             put("running", buildJsonArray { running.keys.forEach { add(it) } })
             put("lastRun", jobs.maxOfOrNull { it.lastRunEpoch } ?: 0)
@@ -725,6 +725,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                 val copied = runCatching { tmp.outputStream().buffered().use { out -> copyAtMost(ex.requestBody, out, budget) } }
                     .getOrElse { return error(400, "The file did not arrive whole: try again.") }
                 if (copied > budget) return error(413, "This file is too big for the space left here.")
+                // ?update=<playlist> (#267): the songs of a File playlist that is here, replaced by this file's.
+                query["update"]?.let { return apiFileUpdate(it, rest[1], tmp, query, ::json, ::error) }
                 if (LibraryUploads.isLibrary(tmp)) {
                     val lib = runCatching { LibraryUploads.readLibrary(tmp, env.text("liked_songs")) }.getOrElse { return error(400, it.message ?: "Could not read the library.") }
                     // ?playlists=A,B picks by name; ?whole=true adds the library as one file; neither: all of the person's own playlists.
@@ -802,7 +804,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
 }
 
 /** What an import left out of a library, by why (#103): {"total", "radio", "cloud", "podcasts", "videos", "text"}; null for none. */
-private fun leftOutJson(l: com.xlollx.songport.sync.ItunesLibrary.LeftOut): JsonObject? = if (l.total == 0) null else buildJsonObject {
+internal fun leftOutJson(l: com.xlollx.songport.sync.ItunesLibrary.LeftOut): JsonObject? = if (l.total == 0) null else buildJsonObject {
     put("total", l.total); put("radio", l.radio); put("cloud", l.cloud); put("podcasts", l.podcasts); put("videos", l.videos)
     put("text", l.text())
 }

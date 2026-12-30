@@ -94,7 +94,9 @@ object PlaylistFiles {
      *
      * A file that ends before its list does (XML, JSON: cut short by an upload or a copy that
      * stopped) throws [ItunesLibrary.Incomplete], so nothing is taken from it. CSV, M3U, PLS and
-     * plain text have no end to look for: what is there is read.
+     * plain text have no end to look for: what is there is read. With [strict] (a file that takes the
+     * place of a playlist's songs, see [FileUpdate]) a CSV that stops inside a row and an M3U that
+     * stops between a song's name and its file are refused too.
      */
     fun readStream(
         fileName: String,
@@ -105,19 +107,21 @@ object PlaylistFiles {
         cancelled: () -> Boolean = { false },
         /** Gets how many entries of an iTunes/Music library were left out for not being songs (radio, cloud-only, podcasts, videos). */
         onLeftOut: (ItunesLibrary.LeftOut) -> Unit = {},
+        strict: Boolean = false,
     ): List<Track> {
+        val cut = { if (strict) throw incomplete() }
         val source = CharSource(reader, progress, cancelled)
         val format = detect(fileName, source.head())
         val custom = if (layout == NameLayout.CUSTOM) patterns else emptyList()
         val tracks = when (format) {
-            Format.M3U -> readM3u(source, custom)
+            Format.M3U -> readM3u(source, custom, cut)
             Format.PLS -> readPls(source, custom)
             Format.ITUNES_XML, Format.REKORDBOX_XML -> ItunesLibrary.read(source).let { onLeftOut(it.leftOutWhy); it.asOneList() }
             Format.WPL -> readWpl(source, strict = true)
             Format.XSPF -> readXspf(source, strict = true)
             Format.OPML -> readOpml(source, strict = true)
             Format.JSON -> readJson(source, strict = true)
-            Format.CSV -> CsvCodec.read(source)
+            Format.CSV -> CsvCodec.read(source, cut)
             Format.TEXT -> readText(source, custom)
         }
         return when {
@@ -156,8 +160,8 @@ object PlaylistFiles {
 
     fun parseM3u(text: String, patterns: List<NamePatterns.Pattern> = emptyList()): List<Track> = readM3u(CharSource(text.reader()), patterns)
 
-    /** A line at a time: an #EXTINF line waits for the path it describes. */
-    private fun readM3u(source: CharSource, patterns: List<NamePatterns.Pattern>): List<Track> {
+    /** A line at a time: an #EXTINF line waits for the path it describes; [cut] is told when that never comes. */
+    private fun readM3u(source: CharSource, patterns: List<NamePatterns.Pattern>, cut: () -> Unit = {}): List<Track> {
         val out = ArrayList<Track>()
         var pendingSeconds = 0L
         var pendingLabel: String? = null
@@ -177,6 +181,7 @@ object PlaylistFiles {
             pendingSeconds = 0
             pendingLabel = null
         }
+        if (pendingLabel != null) cut()
         return out
     }
 

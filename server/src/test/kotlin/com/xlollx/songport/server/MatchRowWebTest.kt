@@ -31,7 +31,7 @@ class MatchRowWebTest {
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun page(path: String = "") = f.get("/syncs/road/matches$path").body()
     /** A row, without the address a phone's tap on it opens (looked at in [aTapOnARowOpensTheMatch]). */
-    private fun row(html: String, title: String) = html.substringBefore("</tbody>").replace(Regex("<a class=\"ph over-row\"[^>]*></a>"), "").split("<tr>").single { "<td class=\"main\">$title" in it }
+    private fun row(html: String, title: String) = html.substringBefore("</tbody>").replace(Regex("<a class=\"ph over-row\"[^>]*></a>"), "").split("<tr>").single { Regex("<td class=\"main\">(<a [^>]*>)?" + Regex.escape(title)).containsMatchIn(it) }
     private fun act(form: String) = f.post("/syncs/road/matches", form)
     private fun data() = f.env.store.data
 
@@ -63,6 +63,7 @@ class MatchRowWebTest {
         val at = Regex("href=\"(/syncs/road/matches/change[^\"]*)\"").find(menu)!!.groupValues[1].replace("&amp;", "&")
         val search = f.get(at).body()
         assertTrue("the song, and what it is matched to now", "<b>Blue Kettle</b> · Mira Holt" in search)
+        assertTrue("the song to match, and what was found, open on their services", ">Open in Spotify</a>" in search && ">Open in Deezer</a>" in search)
         val chosen = Regex("name=\"chosen\" value=\"([^\"]*)\"").find(search)!!.groupValues[1].replace("&quot;", "\"").replace("&amp;", "&")
         val r = act("action=choose&track=spotify1&filter=to_review&chosen=${enc(chosen)}")
         assertTrue(r.headers().firstValue("Location").get().startsWith("/syncs/road/matches?filter=to_review&ok="))
@@ -94,7 +95,7 @@ class MatchRowWebTest {
     /** The whole row opens the match on a phone, as in the app, with the list to come back to. */
     @Test fun aTapOnARowOpensTheMatch() {
         val html = page("?filter=to_review&q=kettle")
-        val link = Regex("<a class=\"ph over-row\" href=\"([^\"]*)\" aria-label=\"([^\"]*)\"></a>Blue Kettle").find(html)!!.groupValues
+        val link = Regex("<a class=\"ph over-row\" href=\"([^\"]*)\" aria-label=\"([^\"]*)\"></a>(?:<a [^>]*>)?Blue Kettle").find(html)!!.groupValues
         assertEquals("/syncs/road/matches/change?track=spotify1&amp;filter=to_review&amp;find=kettle", link[1])
         assertEquals("Change match… Blue Kettle", link[2])
         assertEquals(200, f.get(link[1].replace("&amp;", "&")).statusCode())

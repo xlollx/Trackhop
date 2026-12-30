@@ -342,19 +342,21 @@ class SyncEngine(
             val targetVersion = targetId?.let { id -> runCatching { dst0.playlistVersion(env, id) }.getOrNull() }
             // What the review checks the entries this run read against: anything written since, by anyone, changes it.
             targetId?.let { TargetEntries.setVersion(entriesKey(dst0, it), targetVersion) }
+            // A source that came in part ([MusicProvider.givesInParts]) is read again, its version the same or not.
+            val inPart = Providers.byId(job.source.provider)?.let { it.givesInParts && it.leftOut(job.source.playlistId.orEmpty()) > 0 } == true
             // A run that read the source whole and left nothing for the next: what the scheduled ones compare against.
-            val whole = report.ok && !report.partial && !report.unfinished
+            val whole = report.ok && !report.partial && !report.unfinished && !inPart
             // On the job as it is stored now, after the call above: an edit saved while the service
             // answered (a schedule, the removals turned off) is not written over by a copy read before it.
             changeJob(job) { latest ->
-                if (sourceVersion != latest.sourceVersion || targetVersion != latest.targetVersion || (whole && sourceVersion != null) || (report.unfinished && latest.versionsKey != 0))
+                if (sourceVersion != latest.sourceVersion || targetVersion != latest.targetVersion || (whole && sourceVersion != null) || ((report.unfinished || inPart) && latest.versionsKey != 0))
                     latest.copy(
                         sourceVersion = sourceVersion, targetVersion = targetVersion,
                         // Only the settings this run went by (with the target it made, when it had none): changed
                         // meanwhile (the matching rules, another target), nothing is certified and the next run goes whole.
                         versionsKey = if (whole) runKey(latest).takeIf { it == runKey(if (job.target.playlistId != null) job else job.copy(target = job.target.copy(playlistId = latest.target.playlistId))) } ?: 0
                             // Songs left for the next run: an unchanged source is no reason to skip it.
-                            else if (report.unfinished) 0 else latest.versionsKey,
+                            else if (report.unfinished || inPart) 0 else latest.versionsKey,
                         fullRunEpoch = if (whole) report.startedEpoch else latest.fullRunEpoch,
                     )
                 else latest
@@ -1005,6 +1007,8 @@ class SyncEngine(
         }
         // What such a source lists and could not say (a song that came as a code alone): told in any sync, not only where it holds a removal back.
         if (src.removalsAsk) src.leftOut(srcPlaylistId).let { if (it > 0) notes += str("diy_note_left_out", it, src.label(env)) }
+        // A list that came in part is never passed off as the whole one: how many of how many, and that the others are looked for again.
+        if (src.givesInParts) src.leftOut(srcPlaylistId).let { if (it > 0) notes += str("note_source_in_part", src.displayName, listedNow(), listedNow() + it) }
         var gap = if (srcCounted < 0) -1 else (srcCounted - listedNow()).coerceAtLeast(0)
         // Ignored in this sync, or declared absent from this destination service by any sync.
         val ignoredIds = job.ignoredSourceIds.toHashSet()

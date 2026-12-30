@@ -141,7 +141,7 @@ internal object LookCss {
 §§ .support .pop a{background:var(--surface-2)}
 §§ .link-note{box-shadow:var(--pop-sh)}
 §§ .net-note,§§ .alpha-note{background:var(--surface-2);color:var(--ink)}
-§§ .update-note{background:var(--accent-2);color:var(--accent-2-ink)}
+§§ .update-note{background:var(--accent-2);color:var(--accent-2-ink)}§§ .update-note button{background:none;color:inherit;box-shadow:none}
 §§ .muted{color:var(--ink-3)}
 §§ progress{appearance:none;-webkit-appearance:none;border:0;height:var(--bar-h);border-radius:calc(var(--bar-h)/2 + 1px);background:var(--track);box-shadow:var(--track-sh,none);overflow:hidden;accent-color:var(--a,var(--accent))}
 §§ progress::-webkit-progress-bar{background:transparent}

@@ -46,7 +46,7 @@ that plays ([Unplayable tracks](unplayable-tracks)).
 ## What it cannot see
 
 - What happened before Trackhop first read the playlist. It compares each reading with the one before.
-- Swaps when the **Playlist time machine** is off: that is where the earlier version is kept.
+- Swaps when the [Playlist time machine](playlist-time-machine) is off: that is where the earlier version is kept.
 - A service that changes the sound of a song and leaves title, length and code as they were.
 - Playlists that are not yours, albums, podcasts, and the files of your own music server.
 

@@ -1143,15 +1143,16 @@ private fun librarySectionNames(ctx: Context): Set<String> {
 /** A song that left: its cover gone grey, its title struck through, where it was last seen and where to look for it. */
 @Composable
 private fun GoneSong(g: GoneRow, date: String, loadCover: Boolean) {
+    val whole = rememberWholeText(g.track.id)
     Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         TrackCover(g.track, "", 56.dp, corner = 10.dp, gone = true, load = loadCover)
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(
-                g.track.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        Column(Modifier.weight(1f).wholeText(whole), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            CutText(
+                g.track.title, whole, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
                 textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
             )
-            Text(g.track.artistLine, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            CutText(g.track.artistLine, whole, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 if (g.bySync) stringResource(R.string.discover_vanished_by_sync, g.where, date) else stringResource(R.string.discover_vanished_from, g.where, date),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),

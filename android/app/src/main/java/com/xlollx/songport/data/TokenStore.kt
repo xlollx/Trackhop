@@ -16,7 +16,7 @@ import kotlinx.serialization.encodeToString
  * Se la cifratura non e' disponibile sul dispositivo si ricade su SharedPreferences normali,
  * e il motivo resta in [unavailable] (Account e il registro diagnostico lo dicono).
  */
-class TokenStore(context: Context) : TokenVault {
+class TokenStore(private val context: Context) : TokenVault {
     // Aprire le preferenze cifrate costa (chiave nel Keystore, decifratura dell'indice): si fa una
     // volta per processo, altrimenti ogni ridisegno delle schermate che mostrano "collegato" rallenta.
     private val sp: SharedPreferences = shared(context)
@@ -88,6 +88,21 @@ class TokenStore(context: Context) : TokenVault {
         /** The sign-in of [providerId] taken away from [sp]; in the [plain] file, noted, so that [moveStrings] takes the older one away too. */
         internal fun signOut(sp: SharedPreferences, providerId: String, plain: Boolean) = write(sp, providerId, if (plain) SIGNED_OUT else null)
 
+        /** The ones already [read] in vain in this process: said once each in the log, not at every drawing of a page. */
+        private val unread = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+        /**
+         * The value kept under [providerId]. The encrypted store throws when one value cannot be decrypted (the phone's
+         * Keystore not answering, the file damaged): that service then reads as not connected, the app never closes for
+         * it, and nothing is deleted, so a later start may read it again. [said] is told the cause, once.
+         */
+        internal fun read(sp: SharedPreferences, providerId: String, said: (String) -> Unit): String? = try {
+            sp.getString(providerId, null).also { unread.remove(providerId) }
+        } catch (e: Exception) {
+            if (unread.add(providerId)) runCatching { said("${e.javaClass.simpleName}: ${e.message?.take(160)}") }
+            null
+        }
+
         /**
          * [value] saved under [providerId] (null: taken away), on the disk before this returns
          * (commit, not apply). A service that gives a new refresh token at every renewal (Spotify,
@@ -117,7 +132,8 @@ class TokenStore(context: Context) : TokenVault {
     }
 
     override fun get(providerId: String): Tokens? =
-        sp.getString(providerId, null)?.let { runCatching { json.decodeFromString<Tokens>(it) }.getOrNull() }
+        read(sp, providerId) { Diagnostics.log(context, "tokens", "a saved sign-in could not be read ($it): $providerId shows as not connected") }
+            ?.let { runCatching { json.decodeFromString<Tokens>(it) }.getOrNull() }
 
     override fun set(providerId: String, tokens: Tokens) = write(sp, providerId, json.encodeToString(tokens))
 

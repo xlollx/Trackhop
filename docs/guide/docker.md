@@ -440,8 +440,8 @@ Music**, and without copying cookies **YouTube Music**, **Spotify (web)**, **Dee
 **Audiomack**, **LiveOne**, **Tunefind**, **Gaana**, **Qobuz** and **Anghami**. The browser also opens
 by itself, unseen, when one of them needs its session renewed.
 
-**Two containers** (the better way, wherever you have a compose file). The second one has no way to the
-internet but through Trackhop, and cannot see Trackhop's data:
+**Two containers** (the better way, wherever you have a compose file). The second one runs the image with
+the browser. It has no way to the internet but through Trackhop, and cannot see Trackhop's data:
 
 ```yaml
 services:
@@ -461,7 +461,7 @@ services:
     networks: [default, browser]
 
   trackhop-browser:
-    image: ghcr.io/xlollx/trackhop:browser
+    image: the-image-with-the-browser
     container_name: trackhop-browser
     command: browser
     restart: unless-stopped
@@ -490,8 +490,8 @@ nothing else; signing out of a service in Trackhop deletes that service's profil
 protected**. The browser is in the same container as Trackhop, with the container's own network: a page
 that broke out of Chromium would be next to the server and could reach your home network, past the
 limits below. Use two containers wherever you can. Otherwise change the image
-from `ghcr.io/xlollx/trackhop:latest` to **`ghcr.io/xlollx/trackhop:browser`** and keep the rest: same
-volume, same settings. It is the same Trackhop with the browser inside; go back by changing the tag
+from `ghcr.io/xlollx/trackhop:latest` to **the image with the browser** and keep the rest: same
+volume, same settings. It is the same Trackhop with the browser inside; go back by changing the image
 again.
 
 - **CapRover**: the app's *Deployment* tab, *Deploy via ImageName*.
@@ -501,11 +501,10 @@ again.
   needs the second container, which our Umbrel app does not have yet.
 
 **What it takes.** The browser starts only for a sign-in or a renewal, one at a time, and closes by
-itself: give the server 1 GB of free memory for those moments. `ghcr.io/xlollx/trackhop:browser` is about
+itself: give the server 1 GB of free memory for those moments. The image with the browser is about
 480 MB to download (the plain image is 130) and 1.1 GB on disk. It is made again every week with
 Chromium's security updates, also when Trackhop has no new version: pull it now and then, as you do for
-the other one. `:<version>-browser` stays on one version of Trackhop, and gets no more updates of its
-browser once a newer version is out.
+the other one.
 
 **Does it work here?** `docker exec trackhop-browser trackhop-entrypoint browser check` (in one
 container, `docker exec trackhop …`) opens a window on an empty page and says so.
@@ -1461,7 +1460,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `keptOutTracks`: the songs left out because you ignored them before, each with the `service` it was ignored from when that was another playlist of a multi sync. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). |
 | `GET /api/v1/runs/{run}/review` | A run's review: not found, to check, removed. Among the not found, `rejectedTracks` are the songs the destination found and refused when they were added, each with the service's answer (`reason`); `rejectedBy` names that service. |
 | `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. Answers `done`, `tracks` (the songs it was about) and `review` (what is left). |
-| `GET /api/v1/tofix` | To fix: every song the last run of every sync left not found or matched loosely, once per pair of services (`key`, `kind` `not_found` or `to_check`, `track`, `suggestion` with its `score` in %, `on`, `syncs`); `?by=service` groups them by the service they are missing on; `q=` (words of the title, artist or album), `why=` (`suggested`, `nothing`, `uncertain`, `refused`), `sync=` and `on=` narrow the list; `later` lists those set aside. |
+| `GET /api/v1/tofix` | To fix: every song the last run of every sync that is on left not found or matched loosely, once per pair of services (`key`, `kind` `not_found` or `to_check`, `track`, `suggestion` with its `score` in %, `on`, `syncs`); `?by=service` groups them by the service they are missing on; `q=` (words of the title, artist or album), `why=` (`suggested`, `nothing`, `uncertain`, `refused`), `sync=` and `on=` narrow the list; `later` lists those set aside. |
 | `POST /api/v1/tofix` | Fix songs of To fix for every sync between the same two services, in their playlists at once: `{"action": "use" \| "ignore" \| "later" \| "back" \| "pick", "keys": ["<key>"] \| "all", "choice"?}` (`pick`: one song, `choice` a link, "Artist - Title" or its id there). |
 
 **Services**
@@ -1647,6 +1646,8 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | `GET /api/v1/files/{file}` | A File playlist, in a format: csv, m3u, xspf, jspf, wpl, zpl, txt or json (Soundiiz). |
 | `PUT /api/v1/files/{file}` | Bring in a playlist file (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON, text) as the body, of any size: it is read a piece at a time. From an Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `?playlists=A,B` picks them by name, `?whole=true` adds the library as one file. The backup of InnerTune, OuterTune, Metrolist, ViMusic, RiMusic or NewPipe (`.zip`, `.backup` or `.db`) works the same way. |
 | `POST /api/v1/files/{file}` | The same as PUT, for tools that only POST. |
+| `PUT /api/v1/files/{file}?update=<playlist>` | Since 2.6.0: the file's songs take the place of those of a File playlist that is here, whose syncs, groups and matches go on. The answer says `added`, `removed` and `same`; `&preview=true` only says them. An empty, cut or unreadable file changes nothing (400); one with none of its songs, or that would take many out, is asked about (409) and goes with `&anyway=true`. `GET /status` lists `fileUpdate` under `features` where it is known: an older version leaves `update` out and imports a second playlist. |
+| `POST /api/v1/files/{file}/undo` | The songs it had before its last update from a file, back in one step; what a sync added since stays. |
 | `DELETE /api/v1/files/{file}` | Delete a File playlist. |
 | `POST /api/v1/files/zip` | Several File playlists in one .zip, in a format. |
 | `GET /api/v1/files/settings` | How names in imported files are read: the layout and your own patterns. |

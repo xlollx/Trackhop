@@ -66,10 +66,10 @@ Panduan langkah demi langkah: [Spotify ke YouTube Music](spotify-to-youtube-musi
 berbayar dan tanpa fitur yang dikunci di balik pembayaran. Semua versi Trackhop bebas iklan.
 
 **Apakah bisa digunakan di iPhone?** Tidak ada aplikasi untuk iPhone. Di komputer,
-[Trackhop Desktop](desktop) memiliki fungsi yang sama seperti aplikasi ponsel, kecuali untuk Apple
-Music dan Amazon Music; di server rumah, [Docker](docker) menjalankan sinkronisasi Anda sepanjang
+[Trackhop Desktop](desktop) memiliki fungsi yang sama seperti aplikasi ponsel; di server rumah, [Docker](docker) menjalankan sinkronisasi Anda sepanjang
 waktu dan halamannya dapat ditambahkan ke layar utama iPhone.
 Di Desktop dan Docker, Spotify memerlukan kunci Anda sendiri, yang hanya diberikan kepada akun Premium.
+Di sana Apple Music dan Amazon Music masih pratinjau, [melalui browser](desktop#sign-in-with-the-browser); di Linux dan Docker, Amazon Music hanya berfungsi setelah Anda menyetujui sebuah pemberitahuan.
 
 **Bisakah saya tetap menggunakan Soundiiz juga?** Tentu saja: Trackhop bekerja pada playlist itu
 sendiri, apa pun yang memindahkannya ke sana.

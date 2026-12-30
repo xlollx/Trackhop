@@ -446,7 +446,7 @@ private fun PlaylistFilter(
     var query by remember { mutableStateOf("") }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val shelf = state?.getOrNull()
-    val lists = shelf?.playlists.orEmpty()
+    val lists = shelf?.playlists.orEmpty().once()
     fun isOn(pl: Playlist) = all || pl.id in ids
     fun current(): Wrapped.LibraryPick {
         val kept = lists.filter { it.id in ids }.map { it.id }

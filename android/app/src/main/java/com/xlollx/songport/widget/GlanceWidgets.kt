@@ -140,9 +140,14 @@ object Widgets {
         val status = when {
             job.id in running -> SyncState.running.value[job.id]?.percent?.let { ctx.getString(R.string.widget_running_percent, it) } ?: ctx.getString(R.string.widget_running)
             last == null -> ctx.getString(R.string.last_run_never)
+            !job.enabled -> ctx.getString(R.string.disabled)
             !last.ok -> ctx.getString(R.string.result_error, last.error)
             else -> ctx.getString(R.string.widget_last, android.text.format.DateUtils.getRelativeTimeSpanString(last.startedEpoch, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS, android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE), ctx.getString(R.string.result_added_removed, last.added, last.removed))
         }
+        // A sync turned off asks for nothing.
+        val asks = last?.takeIf { job.enabled }
+        val failed = asks != null && !asks.ok
+        val toFix = asks?.let { it.reviewTracks.size + it.unmatched.size + it.refusedTracks.size } ?: 0
         fun service(id: String) = com.xlollx.songport.providers.Providers.byId(id)?.familyName ?: id
         val from = job.radio?.station ?: service(job.source.provider)
         val to = service(job.target.provider)
@@ -162,13 +167,13 @@ object Widgets {
                     else -> ctx.getString(R.string.widget_running)
                 }
             }
-            return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), text ?: status, text == null && last != null && !last.ok, run != null,
-                (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0) + (last?.refusedTracks?.size ?: 0), members.joinToString(" → ") { service(it.playlist.provider) }, to,
+            return Row(job.id, group.name.ifBlank { job.name }, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), text ?: status, text == null && failed, run != null,
+                toFix, members.joinToString(" → ") { service(it.playlist.provider) }, to,
                 members.firstOrNull()?.playlist?.provider ?: job.target.provider, members.getOrNull(1)?.playlist?.provider ?: job.target.provider, group.id,
                 run?.let { groupPercent(it.place, it.total) })
         }
-        return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), status, last != null && !last.ok && job.id !in running, job.id in running,
-            (last?.reviewTracks?.size ?: 0) + (last?.unmatched?.size ?: 0) + (last?.refusedTracks?.size ?: 0), "$from → $to", to,
+        return Row(job.id, job.name, CardLook.of(job, data.settings.cardAccent, widgetStyleKey(data.settings)), status, failed && job.id !in running, job.id in running,
+            toFix, "$from → $to", to,
             job.source.provider, job.target.provider, null,
             if (job.id in running) SyncState.running.value[job.id]?.percent else null)
     }

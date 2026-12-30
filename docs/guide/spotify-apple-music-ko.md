@@ -33,8 +33,7 @@ Trackhop 계정은 필요 없고 동기화할 수 있는 곡 수에도 제한이
 - Apple ID로 로그인한 경우에는 Apple Music으로 동기화할 때 Spotify 플레이리스트에서 사라진 곡을 Apple Music에서도
   삭제합니다. 개발자 토큰을 사용하면 삭제할 수 없습니다. Apple의 API는 앱이 플레이리스트에 곡을 추가하는 것은 허용하지만
   삭제하는 것은 허용하지 않기 때문입니다. 따라서 새 곡만 추가하고, Spotify 플레이리스트에서 사라진 곡이 있으면 그 사실을 보고서에 표시합니다.
-- Apple Music은 휴대폰에서만 연결할 수 있습니다. [Trackhop Desktop](desktop)과 [Docker](docker)에서는 Apple Music에
-  로그인할 수 없습니다.
+- 컴퓨터에서는 [Trackhop Desktop](desktop)과 [Docker](docker)가 [브라우저를 통해](desktop#sign-in-with-the-browser) Apple Music에 로그인합니다(미리보기).
 
 [시작하기](getting-started) · [Apple Music에서 Spotify로 옮기기](apple-music-to-spotify) · [모든 가이드 페이지](./)
 

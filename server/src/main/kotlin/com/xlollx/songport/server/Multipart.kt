@@ -40,7 +40,8 @@ object Multipart {
  */
 object MultipartToDisk {
     class DiskFile(val name: String, val file: java.io.File)
-    class Parts(val fields: Map<String, String>, val files: Map<String, DiskFile>)
+    /** [empty]: the names of the files that were chosen and have nothing in them. */
+    class Parts(val fields: Map<String, String>, val files: Map<String, DiskFile>, val empty: Map<String, String> = emptyMap())
     class TooLarge : Exception("too large")
     class Incomplete : Exception("the upload was cut short")
 
@@ -52,10 +53,11 @@ object MultipartToDisk {
         val inp = java.io.BufferedInputStream(input, 64 * 1024)
         val fields = HashMap<String, String>()
         val files = HashMap<String, DiskFile>()
+        val empty = HashMap<String, String>()
         val first = "--$boundary"
         // The preamble, up to the first boundary line.
         while (true) {
-            val line = readLine(inp) ?: return Parts(fields, files)
+            val line = readLine(inp) ?: return Parts(fields, files, empty)
             if (line == first) break
         }
         val delimiter = "\r\n--$boundary".toByteArray(StandardCharsets.ISO_8859_1)
@@ -67,7 +69,7 @@ object MultipartToDisk {
             while (true) {
                 val headers = ArrayList<String>()
                 while (true) {
-                    val line = readLine(inp) ?: return Parts(fields, files)
+                    val line = readLine(inp) ?: return Parts(fields, files, empty)
                     if (line.isEmpty()) break
                     if (headers.size < 20) headers += line
                 }
@@ -83,17 +85,18 @@ object MultipartToDisk {
                     budget -= counted.written
                     // The request ended inside the file: the upload was cut short, nothing of it is used.
                     if (!found) { f.delete(); throw Incomplete() }
-                    if (f.length() > 0) files[name] = DiskFile(String(fileName.toByteArray(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8), f) else f.delete()
+                    val called = String(fileName.toByteArray(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8)
+                    if (f.length() > 0) files[name] = DiskFile(called, f) else { f.delete(); if (called.isNotBlank()) empty[name] = called }
                 } else {
                     val buf = Limited(java.io.ByteArrayOutputStream(), MAX_FIELD - fieldBytes)
                     found = copyUntil(inp, delimiter, fail, buf)
                     fieldBytes += buf.written
                     if (name != null) fields[name] = String((buf.out as java.io.ByteArrayOutputStream).toByteArray(), StandardCharsets.UTF_8)
                 }
-                if (!found) return Parts(fields, files)
+                if (!found) return Parts(fields, files, empty)
                 // After a boundary: "--" closes the form, a line break opens the next part.
                 val a = inp.read(); val b = inp.read()
-                if (a == '-'.code && b == '-'.code) return Parts(fields, files)
+                if (a == '-'.code && b == '-'.code) return Parts(fields, files, empty)
             }
         } catch (e: Exception) {
             files.values.forEach { it.file.delete() }

@@ -513,6 +513,12 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * True for a service that may give a list in parts, another part at each reading (Anghami): what a sync
+     * did not get this time ([leftOut]) it may get the next, and the person is told so, in a sync that only adds too.
+     */
+    val givesInParts: Boolean get() = false
+
+    /**
      * The account owner's own audio files among the entries the last [tracks] of [playlistId] in this
      * process read (Spotify's "local files"), each with its place. Never part of [tracks]: only a sync
      * from this playlist to another service takes them, as songs to look for there (see
@@ -688,7 +694,19 @@ interface MusicProvider {
         override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
     }
 
+    /**
+     * An add that takes something else out once it is in ("Unplayable tracks"): a service that answers yes and names
+     * the tracks it passed over (TIDAL) then fails with them ([com.xlollx.songport.model.TracksRefused]).
+     */
+    object EachAdded : kotlin.coroutines.CoroutineContext.Element {
+        object Key : kotlin.coroutines.CoroutineContext.Key<EachAdded>
+        override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
+    }
+
     companion object {
+        /** True inside [EachAdded]. */
+        suspend fun wantsEachAdded(): Boolean = kotlin.coroutines.coroutineContext[EachAdded.Key] != null
+
         /** True inside [OrderedAdds]. */
         suspend fun addsInOrder(): Boolean = kotlin.coroutines.coroutineContext[OrderedAdds.Key] != null
 
