@@ -70,7 +70,10 @@ def api(h, host, path, q, raw):
         if "SAPISID=madeup-sapisid" not in cookie or stale and "SIDTS=fresh" not in cookie: return ok({"error": {"code": 401}}, 401)
         if host == "": h.log_page = True
         if path.endswith("/browse"): return ok({"contents": {"items": [{"musicTwoRowItemRenderer": {"navigationEndpoint": {"browseEndpoint": {"browseId": "VLpl-1"}}, "title": {"runs": [{"text": "Made-up mix"}]}, "subtitle": {"runs": [{"text": "3 songs"}]}}}]}})
-        if path.endswith("/account/account_menu"): return ok({"accountName": {"runs": [{"text": "yt tester"}]}})
+        own = "onBehalfOfUser" not in (raw or "")
+        if path.endswith("/account/account_menu"): return ok({"accountName": {"runs": [{"text": "yt tester" if own else "yt band"}]}})
+        if path.endswith("/account/accounts_list"):  # The account's own profile, and a brand account's.
+            return ok({"contents": [{"accountItem": {"accountName": {"simpleText": n}, "isSelected": not page, "hasChannel": True, **({"serviceEndpoint": {"pageIdToken": {"pageId": page}}} if page else {})}} for n, page in (("yt tester", ""), ("yt band", "112233"))]})
         return ok("<script>ytcfg.set({\"INNERTUBE_CLIENT_VERSION\":\"1.20261201.01.00\"})</script>", kind="text/html")
     if host == "www.setlist.fm":
         note(h, "setlist.fm " + path)

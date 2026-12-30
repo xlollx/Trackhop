@@ -102,6 +102,11 @@ def youtube(port):
     check("ok=" in to, "ytm: a session gone stale is not renewed: " + u.unquote_plus(to))
     check(any(x["path"] == "/site/ytm/home" for x in site("/seen")[mark:]), "ytm: the site's page was not opened to renew the session")
     check("yt tester" in plain(ask(port, "GET", "/connectors/ytm")[1]), "ytm: signed out by the renewal")
+    # A brand account's profile, chosen on the page: from then on the calls are made as it.
+    shown = ask(port, "GET", "/connectors/ytm")[1]; check('value="112233"' in shown and "yt band" in shown, "ytm: its profiles are not listed: " + plain(shown)[:600])
+    ask(port, "POST", "/connectors/ytm/channel", {"channel": "112233"}); ask(port, "POST", "/connectors/ytm/reconnect", {}, follow=False)
+    check("yt band" in plain(ask(port, "GET", "/connectors/ytm")[1]) and re.search(r'value="112233" checked', ask(port, "GET", "/connectors/ytm")[1]), "ytm: the chosen profile is not kept")
+    ask(port, "POST", "/connectors/ytm/channel", {"channel": ""})
     # Google's block: its own page, shown to the person, who goes on from it.
     site("/block"); check("google-check" not in ask(port, "GET", "/connectors/ytm")[1], "ytm: Google's page offered with no block")
     ask(port, "POST", "/connectors/ytm/reconnect", {}, follow=False); check("google-check" in ask(port, "GET", "/connectors/ytm")[1], "ytm: Google's block, and its page is not offered")
