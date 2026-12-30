@@ -72,7 +72,7 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
             LinkTwins.Reach.NOBODY -> env.text("link_twins_private")
             LinkTwins.Reach.UNKNOWN -> env.text("link_twins_unknown", c.twin.name)
         }
-        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> ${logo(c.twin.service, 28)} <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 72px)"><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></label>""" +
+        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}" value="on"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> ${logo(c.twin.service, 28)} <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 72px)"><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></label>""" +
             if (c.canOpen) """<p style="margin:0 0 8px"><button form="open_${h(c.twin.service)}" class="secondary">${h(env.text(if (c.byLinkOnly) "link_twins_make_by_link" else "link_twins_make_public", c.twin.name))}</button></p>""" else ""
     }
     // Forms do not nest: the one of each button above, which changes a playlist, comes after the one of the choice.
