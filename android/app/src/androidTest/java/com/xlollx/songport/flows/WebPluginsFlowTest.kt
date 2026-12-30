@@ -143,7 +143,8 @@ class WebPluginsFlowTest : FlowTest() {
         // One by its address.
         val address = home()
         compose.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).onLast().performTextReplacement(address)
-        click(s(R.string.plugins24_add))
+        // The last "Add" of the page: the first is Trackhop Community's.
+        tap(compose.onAllNodes(hasClickAction() and hasText(s(R.string.plugins24_add)) and hasAnyAncestor(isDialog())).onLast(), s(R.string.plugins24_add))
         waitText(s(R.string.plugins24_consent_title, "Home radio"))
         assertTrue(exists(s(R.string.plugins24_unchecked)))
         snapshot("plugins-$language-3-by-address")

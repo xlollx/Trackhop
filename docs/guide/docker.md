@@ -1699,6 +1699,32 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
 | `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
+**Web plugins**
+
+These calls, but the first, need a token with full access. More in [Web plugins](web-plugins).
+
+| Call | What it does |
+|---|---|
+| `GET /api/v1/plugins` | The web plugins installed (`id`, `name`, address, `enabled`, what each may do) and those of the Trackhop list. |
+| `POST /api/v1/plugins/find` | Find a plugin by its address, its id or its trackhop.org/plugins link: `{"address": "…"}`. The answer says what it asks, with a `token` valid 15 minutes; `needsAddress` when it runs on a server of yours. |
+| `POST /api/v1/plugins/address` | The address of your server for such a plugin: `{"token": "…", "address": "…"}`. |
+| `POST /api/v1/plugins/install` | Install the plugin found, with the capabilities you allow: `{"token": "…", "allow": ["playlists"], "key": "…"}`, the key only when it needs one. |
+| `POST /api/v1/plugins/refresh` | Check the Trackhop list now (it is checked once a day by itself). |
+| `POST /api/v1/plugins/{id}` | Turn a plugin on or off (`enabled`), change what it may do (`allow`), approve the update that waits (`approve`, its id) or change its `key`. |
+| `DELETE /api/v1/plugins/{id}` | Remove a plugin, with its key and everything it kept. Trackhop Community with reports sent asks for `?reports=delete` or `?reports=leave`. |
+
+**Report a problem**
+
+With the plugin Trackhop Community, the admin only, with full access. More in [Reporting a problem](reporting-a-problem).
+
+| Call | What it does |
+|---|---|
+| `GET /api/v1/community` | Whether the plugin is added and takes reports now, and the reports sent from here with the developer's answer. |
+| `POST /api/v1/community/draft` | The exact text of a report, for you to read, with its `sha256` and a `token` valid 15 minutes. It sends nothing. `{"names": true}` leaves the playlists' names in, `{"log": false}` leaves the log out. |
+| `POST /api/v1/community/send` | Send the text you read, once: `{"token": "…", "sha256": "…", "note": "…"}`, the note if you want one. Answers with the report's code and the day it deletes itself. |
+| `GET /api/v1/community/{code}` | One report sent from here: its text and the developer's answer. |
+| `DELETE /api/v1/community/{code}` | Delete a report from the database, at once. |
+
 **Updates**
 
 | Call | What it does |
