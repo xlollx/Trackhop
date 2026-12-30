@@ -5864,4 +5864,23 @@
     <string name="shared_cloud_friend_not">Unter diesem Link liegt keine Datei dieser Gruppe.</string>
     <string name="shared_cloud_trouble">Zuletzt nicht gelesen: %1$s</string>
     <string name="follow_know_cloud">Deine Cloud sieht, dass die Datei gelesen wird, aber nicht, was darin steht oder wer von deinen Freunden sie liest.</string>
+    <string name="fwatch_title">Beobachteter Ordner</string>
+    <string name="fwatch_desc">Die Playlist-Dateien dieses Ordners werden zu Datei-Playlists, und wenn sich eine Datei ändert, folgt ihre Playlist von selbst. Eine Datei, die viele Titel entfernen würde oder nach einer anderen Playlist aussieht, ändert nichts und wartet auf deine Antwort. Der Ordner wird nur gelesen, ohne seine Unterordner.</string>
+    <string name="fwatch_lost">Der beobachtete Ordner kann nicht gelesen werden: Er ist nicht da oder Trackhop hat den Zugriff verloren. Deine Playlists bleiben, wie sie sind.</string>
+    <string name="fwatch_taken">%1$s: Es gibt schon eine Playlist namens „%2$s“. Entscheide, ob sie aktualisiert wird.</string>
+    <string name="fwatch_another">%1$s enthält keinen Titel von „%2$s“. Die Playlist bleibt, wie sie ist, bis du entscheidest.</string>
+    <string name="fwatch_fewer">%1$s würde viele Titel aus „%2$s“ entfernen. Die Playlist bleibt, wie sie ist, bis du entscheidest.</string>
+    <string name="fwatch_changed">%1$s hat sich geändert und „%2$s“ hier auch: Die Playlist bleibt, wie sie ist, bis du entscheidest.</string>
+    <string name="fwatch_none">%1$s: keine Playlist darin gefunden.</string>
+    <string name="fwatch_several">%1$s enthält mehrere Playlists: Importiere die Datei von Hand, um sie auszuwählen.</string>
+    <string name="fwatch_big">%1$s ist zu groß, um beobachtet zu werden: Importiere die Datei von Hand.</string>
+    <string name="fwatch_gone">%1$s ist nicht mehr im Ordner: „%2$s“ bleibt, wie sie ist, und wird nicht mehr aktualisiert.</string>
+    <string name="fwatch_deleted">%1$s: Du hast „%2$s“ gelöscht, daher bewirkt diese Datei nichts mehr.</string>
+    <string name="fwatch_own">Trackhop schreibt eigene Dateien in diesen Ordner: Wähle einen anderen.</string>
+    <string name="fwatch_following">Beobachtete Dateien: %1$d</string>
+    <string name="fwatch_waiting">Gerade geändert, werden gelesen, sobald sie fertig sind: %1$d</string>
+    <string name="fwatch_more">Zu viele Dateien im Ordner, ausgelassen: %1$d</string>
+    <string name="fwatch_looked">Hinzugefügt: %1$d · Aktualisiert: %2$d · Anzusehen: %3$d</string>
+    <string name="fwatch_phone">Wird vor jeder geplanten Synchronisierung und beim Öffnen dieser Seite angesehen.</string>
+    <string name="whats_new_26_more_watch">Ein Ordner mit Playlist-Dateien lässt sich beobachten: Ändert sich eine Datei, wird ihre Datei-Playlist von selbst aktualisiert.</string>
 </resources>

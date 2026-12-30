@@ -5862,4 +5862,23 @@
     <string name="shared_cloud_friend_not">Bu bağlantıda bu grubun bir dosyası yok.</string>
     <string name="shared_cloud_trouble">Son seferde okunamadı: %1$s</string>
     <string name="follow_know_cloud">Bulutun dosyanın okunduğunu görür; içinde ne olduğunu ya da hangi arkadaşının okuduğunu görmez.</string>
+    <string name="fwatch_title">İzlenen klasör</string>
+    <string name="fwatch_desc">Bu klasördeki çalma listesi dosyaları Dosya çalma listesi olur ve bir dosya değişince çalma listesi de kendiliğinden değişir. Çok sayıda şarkı çıkaracak ya da başka bir çalma listesine benzeyen dosya hiçbir şeyi değiştirmez ve yanıtını bekler. Klasör yalnızca okunur, içindeki klasörlere bakılmaz.</string>
+    <string name="fwatch_lost">İzlenen klasör okunamıyor: yerinde değil ya da Trackhop erişimini kaybetti. Çalma listelerin olduğu gibi kalır.</string>
+    <string name="fwatch_taken">%1$s: “%2$s” adında bir çalma listesi zaten var. Güncellenip güncellenmeyeceğini seç.</string>
+    <string name="fwatch_another">%1$s içinde “%2$s” listesinin hiçbir şarkısı yok; sen karar verene kadar liste olduğu gibi kalır.</string>
+    <string name="fwatch_fewer">%1$s, “%2$s” listesinden çok sayıda şarkı çıkarırdı; sen karar verene kadar liste olduğu gibi kalır.</string>
+    <string name="fwatch_changed">%1$s değişti, buradaki “%2$s” de değişti: sen karar verene kadar olduğu gibi kalır.</string>
+    <string name="fwatch_none">%1$s: içinde çalma listesi bulunamadı.</string>
+    <string name="fwatch_several">%1$s içinde birden çok çalma listesi var: seçmek için dosyayı elle içe aktar.</string>
+    <string name="fwatch_big">%1$s izlenemeyecek kadar büyük: elle içe aktar.</string>
+    <string name="fwatch_gone">%1$s artık klasörde yok: “%2$s” olduğu gibi kalır ve artık güncellenmez.</string>
+    <string name="fwatch_deleted">%1$s: “%2$s” listesini sildin, bu yüzden bu dosya artık bir şey yapmaz.</string>
+    <string name="fwatch_own">Trackhop bu klasöre kendi dosyalarını yazıyor: başka bir klasör seç.</string>
+    <string name="fwatch_following">İzlenen dosyalar: %1$d</string>
+    <string name="fwatch_waiting">Az önce değişti, durulunca okunacak: %1$d</string>
+    <string name="fwatch_more">Klasörde çok fazla dosya var, dışarıda kalan: %1$d</string>
+    <string name="fwatch_looked">Eklenen: %1$d · Güncellenen: %2$d · Bakılacak: %3$d</string>
+    <string name="fwatch_phone">Her zamanlanmış senkronizasyondan önce ve bu sayfayı açtığında bakılır.</string>
+    <string name="whats_new_26_more_watch">Çalma listesi dosyalarının olduğu bir klasör izlenebilir: değişen dosya kendi listesini kendiliğinden günceller.</string>
 </resources>

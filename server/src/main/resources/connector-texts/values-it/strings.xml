@@ -2183,4 +2183,7 @@
     <string name="web_cloud_path_desktop">Nella cartella che il programma del tuo cloud tiene su questo computer: Google Drive, Dropbox, OneDrive e Nextcloud ne hanno una ciascuno. Indica la cartella e Trackhop ci crea il file.</string>
     <string name="web_cloud_path_server">In una cartella di questo server che il programma del tuo cloud tiene aggiornata, per esempio quella di Nextcloud. In Docker deve essere montata nel container. Indica la cartella e Trackhop ci crea il file.</string>
     <string name="web_cloud_made">Il file è pronto: %1$s. Condividilo in modo che chiunque abbia il link possa vederlo, poi incolla quel link.</string>
+    <string name="web_fwatch_minute">Guardata ogni minuto.</string>
+    <string name="web_fwatch_own_folder">Il server è condiviso: usa una cartella tua, che si chiama come il tuo nome utente, per esempio /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop installato con Flatpak non vede %1$s. Se la cartella c\'è, aprila a Trackhop, in sola lettura, con questo comando, poi riavvia Trackhop: %2$s</string>
 </resources>

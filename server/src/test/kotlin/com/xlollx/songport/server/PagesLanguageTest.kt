@@ -154,14 +154,14 @@ class PagesLanguageTest {
 
     private companion object {
         /** Addresses, paths, file endings, calls and options: what a person types or a program reads. */
-        val CODES = Regex("""https?://\S+|\b(?:GET|POST) /\S+|(?<!\w)/[a-z][\w/.-]*|\S*\.(?:json|txt|zip|mp3|trackhop)\b|\bcsv/\S+|\?[a-z]+=\S*|\bCLI: .*|\S*(?:llama|gemini)\S*|\b(?:spotify|deezer|tidal)\d\b|\bAlbum \d\b""")
+        val CODES = Regex("""https?://\S+|\b(?:GET|POST) /\S+|(?<!\w)/[a-z][\w/.-]*|\S*\.(?:json|txt|zip|mp3|trackhop)\b|\bcsv/\S+|\?[a-z]+=\S*|\bCLI: .*|\S*(?:llama|gemini)\S*|\b(?:spotify|deezer|tidal)\d\b|\bAlbum \d\b|\b[0-9A-Z]{5}(?:[ -][0-9A-Z]{5}){3}\b""")
 
         /** Names every language writes the same. */
         val NAMES = (
             "Trackhop|by xlollx|server test|Navidrome|Hopback|Shared playlist|Ko-fi|GitHub Sponsors|OK|API|MB|Etc/UTC|Bash|PowerShell|" +
                 "CSV|JSON|M3U|XSPF|JSPF|WPL|Windows Media Player|ZPL|Zune|Apple Music|LiveOne|Qobuz|Audiomack|SoundCloud|" +
                 "Lidarr|Gonic|Airsonic|Fediverse|Audio Station|DSM|NAS|My Shazam Tracks|OpenAI-compatible|OpenAI|Anthropic|Google Gemini|Groq|OpenRouter|" +
-                "Telegram|ntfy|Gotify|Discord|Slack|Matrix|Pushover|Apprise|" +
+                "Telegram|ntfy.sh|ntfy|Gotify|Discord|Slack|Matrix|Pushover|Apprise|" +
                 // What fields show as an example.
                 "General|music|ABC|abcdef:matrix.org|trackhop-|tk_|genre=metal, mood=gym, kids"
             ).split('|')

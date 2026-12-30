@@ -5873,4 +5873,23 @@
     <string name="shared_cloud_friend_not">Aucun fichier de ce groupe à ce lien.</string>
     <string name="shared_cloud_trouble">Pas lu la dernière fois : %1$s</string>
     <string name="follow_know_cloud">Ton cloud voit que le fichier est lu, mais pas ce qu\'il contient ni qui de tes amis le lit.</string>
+    <string name="fwatch_title">Dossier surveillé</string>
+    <string name="fwatch_desc">Les fichiers de playlist de ce dossier deviennent des Playlists de fichiers, et quand un fichier change, sa playlist le suit toute seule. Un fichier qui retirerait beaucoup de titres, ou qui ressemble à une autre playlist, ne change rien et attend ta réponse. Le dossier est seulement lu, sans les dossiers qu\'il contient.</string>
+    <string name="fwatch_lost">Impossible de lire le dossier surveillé : il n\'est pas là, ou Trackhop a perdu l\'accès. Tes playlists restent telles quelles.</string>
+    <string name="fwatch_taken">%1$s : il y a déjà une playlist nommée « %2$s ». Choisis si elle doit être mise à jour.</string>
+    <string name="fwatch_another">%1$s ne contient aucun titre de « %2$s », qui reste telle quelle jusqu\'à ta décision.</string>
+    <string name="fwatch_fewer">%1$s retirerait beaucoup de titres de « %2$s », qui reste telle quelle jusqu\'à ta décision.</string>
+    <string name="fwatch_changed">%1$s a changé, et « %2$s » a changé ici aussi : elle reste telle quelle jusqu\'à ta décision.</string>
+    <string name="fwatch_none">%1$s : aucune playlist trouvée.</string>
+    <string name="fwatch_several">%1$s contient plusieurs playlists : importe-le à la main pour les choisir.</string>
+    <string name="fwatch_big">%1$s est trop gros pour être suivi : importe-le à la main.</string>
+    <string name="fwatch_gone">%1$s n\'est plus dans le dossier : « %2$s » reste telle quelle et n\'est plus mise à jour.</string>
+    <string name="fwatch_deleted">%1$s : tu as supprimé « %2$s », ce fichier ne fait donc plus rien.</string>
+    <string name="fwatch_own">Trackhop écrit ses propres fichiers dans ce dossier : choisis-en un autre.</string>
+    <string name="fwatch_following">Fichiers suivis : %1$d</string>
+    <string name="fwatch_waiting">Modifiés à l\'instant, lus dès qu\'ils ne bougent plus : %1$d</string>
+    <string name="fwatch_more">Trop de fichiers dans le dossier, laissés de côté : %1$d</string>
+    <string name="fwatch_looked">Ajoutées : %1$d · Mises à jour : %2$d · À regarder : %3$d</string>
+    <string name="fwatch_phone">Regardé avant chaque synchronisation programmée et à l\'ouverture de cette page.</string>
+    <string name="whats_new_26_more_watch">Un dossier de fichiers de playlist peut être surveillé : un fichier qui change met à jour tout seul sa playlist Fichier.</string>
 </resources>

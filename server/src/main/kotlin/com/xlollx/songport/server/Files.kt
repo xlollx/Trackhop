@@ -58,7 +58,7 @@ internal fun Web.csvFiles() = LocalFilesProvider.dir(env).listFiles { f -> f.isF
 
 internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: String? = null): String {
     val files = csvFiles()
-    val sb = StringBuilder(undoCard(updated)).append("""<div class="card">""")
+    val sb = StringBuilder(undoCard(updated)).append(watchedFolderCard()).append("""<div class="card">""")
     if (files.isEmpty()) sb.append("""<p class="muted">${th("web_no_playlist_files_yet")}</p>""")
     // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
     if (files.size > 1) {

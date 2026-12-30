@@ -5695,4 +5695,23 @@
     <string name="shared_cloud_friend_not">そのリンクにはこのグループのファイルがありません。</string>
     <string name="shared_cloud_trouble">前回読めませんでした: %1$s</string>
     <string name="follow_know_cloud">クラウドにはファイルが読まれたことはわかりますが、中身や、どの友だちが読んだかはわかりません。</string>
+    <string name="fwatch_title">監視するフォルダ</string>
+    <string name="fwatch_desc">このフォルダのプレイリストファイルは「ファイルのプレイリスト」になり、ファイルが変わるとプレイリストも自動で変わります。多くの曲が外れるファイルや、別のプレイリストに見えるファイルは何も変えず、あなたの回答を待ちます。フォルダは読み取るだけで、中のフォルダは見ません。</string>
+    <string name="fwatch_lost">監視するフォルダを読み取れません。フォルダがないか、Trackhop がアクセス権を失いました。プレイリストはそのままです。</string>
+    <string name="fwatch_taken">%1$s: 「%2$s」というプレイリストはすでにあります。更新するか選んでください。</string>
+    <string name="fwatch_another">%1$s には「%2$s」の曲が1曲もありません。あなたが決めるまでそのままです。</string>
+    <string name="fwatch_fewer">%1$s では「%2$s」から多くの曲が外れます。あなたが決めるまでそのままです。</string>
+    <string name="fwatch_changed">%1$s が変わり、ここの「%2$s」も変わっています。あなたが決めるまでそのままです。</string>
+    <string name="fwatch_none">%1$s: プレイリストが見つかりません。</string>
+    <string name="fwatch_several">%1$s には複数のプレイリストがあります。手動でインポートして選んでください。</string>
+    <string name="fwatch_big">%1$s は大きすぎて監視できません。手動でインポートしてください。</string>
+    <string name="fwatch_gone">%1$s はもうフォルダにありません。「%2$s」はそのまま残り、更新されなくなります。</string>
+    <string name="fwatch_deleted">%1$s: 「%2$s」を削除したので、このファイルはもう何もしません。</string>
+    <string name="fwatch_own">このフォルダには Trackhop が自分のファイルを書き込みます。別のフォルダを選んでください。</string>
+    <string name="fwatch_following">監視中のファイル: %1$d</string>
+    <string name="fwatch_waiting">変わったばかりで、落ち着いたら読み込むファイル: %1$d</string>
+    <string name="fwatch_more">フォルダのファイルが多すぎるため対象外: %1$d</string>
+    <string name="fwatch_looked">追加: %1$d · 更新: %2$d · 要確認: %3$d</string>
+    <string name="fwatch_phone">予約した同期の前と、このページを開いたときに確認します。</string>
+    <string name="whats_new_26_more_watch">プレイリストファイルのフォルダを監視できます。ファイルが変わると、そのファイルのプレイリストも自動で更新されます。</string>
 </resources>

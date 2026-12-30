@@ -2183,4 +2183,7 @@
     <string name="web_cloud_path_desktop">Bulutunun programının bu bilgisayarda tuttuğu klasörde: Google Drive, Dropbox, OneDrive ve Nextcloud\'un birer klasörü vardır. Klasörü ver, Trackhop dosyayı içinde oluşturur.</string>
     <string name="web_cloud_path_server">Bu sunucuda, bulutunun programının eşitlediği bir klasörde, örneğin Nextcloud\'unkinde. Docker\'da konteynere bağlanmış olmalı. Klasörü ver, Trackhop dosyayı içinde oluşturur.</string>
     <string name="web_cloud_made">Dosya hazır: %1$s. Bağlantıya sahip herkesin görebileceği şekilde paylaş, sonra o bağlantıyı yapıştır.</string>
+    <string name="web_fwatch_minute">Her dakika bakılır.</string>
+    <string name="web_fwatch_own_folder">Sunucu paylaşılıyor: adı kullanıcı adınla aynı olan kendi klasörünü kullan, örneğin /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Flatpak ile kurulan Trackhop %1$s klasörünü görmüyor. Klasör varsa bu komutla Trackhop\'a salt okunur olarak aç, sonra Trackhop\'u yeniden başlat: %2$s</string>
 </resources>

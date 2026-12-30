@@ -5873,4 +5873,23 @@
     <string name="shared_cloud_friend_not">Nesse link não há um arquivo deste grupo.</string>
     <string name="shared_cloud_trouble">Não lido na última vez: %1$s</string>
     <string name="follow_know_cloud">Sua nuvem vê que o arquivo é lido, mas não o que há nele nem qual amigo o lê.</string>
+    <string name="fwatch_title">Pasta acompanhada</string>
+    <string name="fwatch_desc">Os arquivos de playlist desta pasta viram Playlists de arquivo, e quando um arquivo muda, a playlist dele acompanha sozinha. Um arquivo que tiraria muitas músicas, ou que parece outra playlist, não muda nada e espera sua resposta. A pasta é só lida, sem as pastas dentro dela.</string>
+    <string name="fwatch_lost">Não é possível ler a pasta acompanhada: ela não está lá ou o Trackhop perdeu o acesso. Suas playlists ficam como estão.</string>
+    <string name="fwatch_taken">%1$s: já existe uma playlist chamada “%2$s”. Escolha se quer atualizá-la.</string>
+    <string name="fwatch_another">%1$s não tem nenhuma música de “%2$s”, que fica como está até você decidir.</string>
+    <string name="fwatch_fewer">%1$s tiraria muitas músicas de “%2$s”, que fica como está até você decidir.</string>
+    <string name="fwatch_changed">%1$s mudou, e “%2$s” também mudou aqui: fica como está até você decidir.</string>
+    <string name="fwatch_none">%1$s: nenhuma playlist encontrada nele.</string>
+    <string name="fwatch_several">%1$s tem várias playlists: importe à mão para escolhê-las.</string>
+    <string name="fwatch_big">%1$s é grande demais para ser acompanhado: importe à mão.</string>
+    <string name="fwatch_gone">%1$s não está mais na pasta: “%2$s” fica como está e não é mais atualizada.</string>
+    <string name="fwatch_deleted">%1$s: você apagou “%2$s”, então este arquivo não faz mais nada.</string>
+    <string name="fwatch_own">O Trackhop grava os próprios arquivos nesta pasta: escolha outra.</string>
+    <string name="fwatch_following">Arquivos acompanhados: %1$d</string>
+    <string name="fwatch_waiting">Mudaram há pouco, lidos assim que pararem: %1$d</string>
+    <string name="fwatch_more">Arquivos demais na pasta, deixados de fora: %1$d</string>
+    <string name="fwatch_looked">Adicionadas: %1$d · Atualizadas: %2$d · Para ver: %3$d</string>
+    <string name="fwatch_phone">Verificada antes de cada sincronização agendada e quando você abre esta página.</string>
+    <string name="whats_new_26_more_watch">Dá para acompanhar uma pasta de arquivos de playlist: um arquivo que muda atualiza sozinho a playlist dele.</string>
 </resources>

@@ -201,7 +201,7 @@ class SharedPagesTest {
         full = true
         SharedGroups.add(env, g, listOf(song(5)))
         val said = page("/tools/shared/${g.id}").body()
-        assertTrue(said, "takes no more" in said || "no more" in said)
+        assertTrue(said, "Your latest changes are kept here" in said)
         assertFalse(api("GET", "shared/${g.id}").jsonObject["waitsUntil"] is JsonNull)
         assertEquals(setOf("Song 1", "Song 2"), heard(theirs))
         full = false

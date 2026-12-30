@@ -2183,4 +2183,7 @@
     <string name="web_cloud_path_desktop">クラウドのプログラムがこのコンピューターに置いているフォルダーの中です（Google Drive、Dropbox、OneDrive、Nextcloud にはそれぞれあります）。フォルダーを指定すると、Trackhop がその中にファイルを作ります。</string>
     <string name="web_cloud_path_server">クラウドのプログラムが同期している、このサーバーのフォルダーの中です（たとえば Nextcloud のもの）。Docker ではコンテナーにマウントされている必要があります。フォルダーを指定すると、Trackhop がその中にファイルを作ります。</string>
     <string name="web_cloud_made">ファイルができました：%1$s。リンクを知っている人が誰でも閲覧できるように共有し、そのリンクを貼り付けてください。</string>
+    <string name="web_fwatch_minute">1分ごとに確認します。</string>
+    <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>
+    <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
 </resources>

@@ -2183,4 +2183,7 @@
     <string name="web_cloud_path_desktop">在你的云端程序保存在这台电脑上的文件夹里：Google Drive、Dropbox、OneDrive 和 Nextcloud 各有一个。填写该文件夹，Trackhop 会在其中创建文件。</string>
     <string name="web_cloud_path_server">在这台服务器上由你的云端程序保持同步的文件夹里，例如 Nextcloud 的文件夹。使用 Docker 时必须将其挂载到容器中。填写该文件夹，Trackhop 会在其中创建文件。</string>
     <string name="web_cloud_made">文件已准备好：%1$s。请将其共享为“知道链接的任何人都可查看”，然后粘贴该链接。</string>
+    <string name="web_fwatch_minute">每分钟查看一次。</string>
+    <string name="web_fwatch_own_folder">服务器是共享的：请使用你自己的文件夹，文件夹名要和你的用户名相同，例如 /lists/%1$s。</string>
+    <string name="web_fwatch_flatpak">用 Flatpak 安装的 Trackhop 看不到 %1$s。如果文件夹存在，请用这条命令以只读方式向 Trackhop 开放它，然后重新启动 Trackhop：%2$s</string>
 </resources>
