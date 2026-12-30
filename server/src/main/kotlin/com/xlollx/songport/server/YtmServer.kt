@@ -205,6 +205,13 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
     }
 
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) { io(ctx) { it.setPrivacy(playlistId, public) } }
+    override val canOpenByLink = true
+    override suspend fun openPlaylistByLink(ctx: Env, playlistId: String) { io(ctx) { it.setPrivacy(playlistId, "UNLISTED") } }
+    override suspend fun playlistReach(ctx: Env, playlistId: String): Playlist? {
+        val listed = super.playlistReach(ctx, playlistId) ?: return null
+        val privacy = io(ctx) { it.privacy(playlistId) }
+        return listed.copy(isPublic = privacy?.let { it == "PUBLIC" }, byLink = privacy == "UNLISTED")
+    }
 
     override val canSetCover = true
     override val coverIsV2 = true

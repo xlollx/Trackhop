@@ -22,6 +22,9 @@ internal object WantedFolderServer {
     /** What went wrong the last time, for the page and the API; null when all is well. */
     fun problem(env: ServerEnv): String? = kv(env)["problem"]?.takeIf { it.isNotEmpty() }
 
+    /** When the folder was last found as it should be, or written; null before the first time. */
+    fun writtenAt(env: ServerEnv): Long? = kv(env)["ok"]?.toLongOrNull()
+
     private fun remember(env: ServerEnv, problem: String?) {
         if (problem == null) { kv(env)["problem"] = ""; kv(env)["ok"] = System.currentTimeMillis().toString() }
         else if (problem != kv(env)["problem"]) {

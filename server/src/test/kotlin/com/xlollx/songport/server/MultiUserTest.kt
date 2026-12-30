@@ -493,17 +493,17 @@ class MultiUserTest {
         val set = call("PATCH", "settings", annaKey, """{"lidarrUrl":"http://192.168.1.50:8686","lidarrApiKey":"anna-lidarr-key"}""")
         assertEquals(set.body(), 200, set.statusCode())
         assertTrue(set.body(), set.body().contains("\"lidarrApiKeySet\":true") && !set.body().contains("anna-lidarr-key"))
-        assertTrue(get("/tools/wanted", anna).body().contains("http://192.168.1.50:8686"))
-        assertFalse("another person's Lidarr is not shown", get("/tools/wanted", admin).body().contains("192.168.1.50"))
-        assertFalse(call("GET", "settings", annaKey).body().contains("anna-lidarr-key") || get("/tools/wanted", anna).body().contains("anna-lidarr-key"))
+        assertTrue(get("/tools/wanted/where", anna).body().contains("http://192.168.1.50:8686"))
+        assertFalse("another person's Lidarr is not shown", get("/tools/wanted/where", admin).body().contains("192.168.1.50"))
+        assertFalse(call("GET", "settings", annaKey).body().contains("anna-lidarr-key") || get("/tools/wanted/where", anna).body().contains("anna-lidarr-key"))
         // The admin may connect the server's own address (Lidarr next to Trackhop).
         val own = post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://127.0.0.1:9", "key" to "admin-lidarr-key"), admin)
         assertTrue(own.headers().firstValue("Location").orElse(""), own.headers().firstValue("Location").orElse("").contains("ok="))
         // Without the API permission there is no card and no action.
-        assertFalse(get("/tools/wanted", carl).body().contains("id=\"lidarr\""))
+        assertFalse(get("/tools/wanted/where", carl).body().contains("id=\"lidarr\""))
         assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://192.168.1.50:8686", "key" to "k"), carl).statusCode())
         assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-preview"), carl).statusCode())
-        assertTrue(get("/tools/wanted", anna).body().contains("id=\"lidarr\""))
+        assertTrue(get("/tools/wanted/where", anna).body().contains("id=\"lidarr\""))
     }
 
     /** Security review 04/12, point 2: everyone on one address with no proxy (Docker Desktop, rootless): a guesser does not lock out a browser that signed in before. */
