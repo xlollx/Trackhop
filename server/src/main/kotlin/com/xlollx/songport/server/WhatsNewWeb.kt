@@ -23,7 +23,7 @@ internal object WhatsNew {
         Release("2.6", listOf(
             Item("checklist", "yellow", "26_match"), Item("sync", "purple", "26_multi"), Item("swap_horiz", "red", "26_swapped"), Item("filter_list", "teal", "26_rules"),
             Item("search", "blue", "26_finder"), Item("history", "green", "26_changed"),
-            Item("auto_awesome", "orange", "26_small", listOf("whats_new_26_more_replaced", "whats_new_26_more_file", "whats_new_26_more_off")),
+            Item("auto_awesome", "orange", "26_small", listOf("whats_new_26_more_replaced", "whats_new_26_more_file", "whats_new_26_more_watch", "whats_new_26_more_off")),
             Item("library_music", "yellow", "26_apps", own = true), Item("devices", "green", "26_browser", own = true),
         )),
     )

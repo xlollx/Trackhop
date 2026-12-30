@@ -181,6 +181,10 @@ class PhoneLookTest {
         val guides = LookCss.names(HowTo.CSS + WhatsNew.CSS)
         assertTrue(guides.trim() in css)
         for (rule in Regex("[^{}]+(?=[{])").findAll(HowTo.CSS + WhatsNew.CSS).map { it.value.trim() }) if (!rule.startsWith("@media")) for (one in rule.split(',')) assertTrue(one, ".wn-" in one || ".howto" in one)
+        // And the pages before the sign-in, which have a name of their own on their body.
+        val door = DoorCss.CSS
+        for (rule in Regex("[^{}]+(?=[{])").findAll(door).map { it.value.trim() }) if (!rule.startsWith("@media")) assertTrue(rule, rule.split(',').all { "body.door" in it })
+        assertTrue(door.trim() in css)
         var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").replace(welcome.trim(), "").replace(guides.trim(), "").trim()
         while (rest.isNotEmpty()) {
             val query = rest.substringBefore('{')

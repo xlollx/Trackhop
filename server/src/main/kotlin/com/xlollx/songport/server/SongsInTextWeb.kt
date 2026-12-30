@@ -56,7 +56,7 @@ internal fun Web.songsInTextPage(r: Web.Req) {
         val songs = r.rawForm.filter { it.first == "song" }.mapNotNull { songOf(it.second) }
         if (songs.isEmpty()) return redirect(r.ex, "$SONGS_PAGE?err=${q(env.text("songs_text_none"))}")
         val id = runCatching { saveSongs(r.form["name"].orEmpty(), songs) }.getOrElse { return redirect(r.ex, "$SONGS_PAGE?err=${q(it.message ?: tx("web_error"))}") }
-        return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_songs", id, songs.size))}")
+        return redirect(r.ex, "/connectors/csv?ok=${q(tp("web_saved_songs", songs.size, id, songs.size))}")
     }
     if (r.method == "POST") {
         val text = r.form["text"].orEmpty()

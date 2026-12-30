@@ -114,6 +114,9 @@ class ServerEnv(
         store.data.settings.cloneHeroFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && java.io.File(it).isDirectory }
             ?.let { com.xlollx.songport.providers.CloneHeroProvider.fromDir(java.io.File(it)) }
 
+    /** The File playlists' watched folder: a folder of the server, read only, where folders are allowed to this user. */
+    override fun watchedSource(): com.xlollx.songport.sync.FolderWatch.Source? = WatchedFolderServer.source(this)
+
     /** "No internet" here is the server's own connection: the reports say so. */
     override val onServer: Boolean get() = true
 

@@ -38,6 +38,11 @@ class PickedFoldersTest {
         // Read only, as the songs' folder is.
         set { it.copy(cloneHeroFolder = "") }
         assertEquals(setOf("b", "d"), held)
+        val w = picked("w", Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        set { it.copy(watchedFolder = w) }
+        assertEquals(setOf("b", "d", "w"), held)
+        set { it.copy(watchedFolder = "") }
+        assertEquals(setOf("b", "d"), held)
         // The same folder picked again stays.
         set { it.copy(backupFolder = d) }
         assertEquals(setOf("b", "d"), held)

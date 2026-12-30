@@ -81,6 +81,9 @@ class GuidesWebTest {
     @Test fun theNewestReleaseIsTheAppsOwn() {
         val source = File("../android/app/src/main/java/com/xlollx/songport/ui/WhatsNew.kt").readText()
         assertEquals(Regex("""Release\(\s*"([0-9.]+)"""").find(source)!!.groupValues[1], WhatsNew.newest)
+        // Each of its lines too, but for the one that speaks of the app's screens alone.
+        val lines = Regex("R\\.string\\.(whats_new_26_[a-z_]+?)(?:_title)?\\b(?!_)").findAll(source.substringAfter("\"2.6\",").substringBefore("Release(")).map { it.groupValues[1] }.filter { !it.endsWith("_body") }.toList()
+        assertEquals(lines - "whats_new_26_more_titles", WhatsNew.releases.first().items.filter { !it.own }.flatMap { listOf("whats_new_${it.key}") + it.more })
         val texts = Strings.english
         for (item in WhatsNew.releases.first().items) for (key in listOf("whats_new_${item.key}_title", "whats_new_${item.key}_body") + item.more) assertTrue(key, texts.has(key))
     }
