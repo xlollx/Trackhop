@@ -322,7 +322,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .card[style*="overflow-x"]>table{min-width:640px}
 §§ .card>h2:first-child{margin-top:0}§§ .nway-of>form>button{width:100%}
 §§ .nway-choice{border-color:var(--ring);margin-top:12px}§§ .nway-choice>*+*{border-color:var(--ring)}
-§§ .nway-choice.kind .on{background:var(--accent-2);color:var(--accent-2-ink)}§§ .nway-choice.kind .on::before{content:"✓"}
+§§ .nway-choice .on{background:var(--seg,var(--sel-tex));color:var(--seg-ink,var(--sel-ink))}§§ .nway-choice.kind .on{background:var(--accent-2);color:var(--accent-2-ink)}§§ .nway-choice.kind .on::before{content:"✓"}
 §§ .about .card>h3{margin-bottom:8px;color:var(--sec)}§§ .about .card>h3::before{content:"";display:inline-block;width:4px;height:16px;margin-inline-end:10px;border-radius:2px;background:currentColor;vertical-align:-2px}
 §§ .hop h2{color:#fff;margin:0 0 6px}§§ .hop .button{background:#fff;color:#2a1d6b;box-shadow:none}§§ .disc .card{margin:0!important;padding:14px!important}
 §§ .card>ul{list-style:none;margin:0;padding:0}§§ .card>ul>li{padding:6px 0;margin:0}

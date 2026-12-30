@@ -1013,7 +1013,6 @@ class MultiSyncWebTest {
         // Let go by a run of that sync that says so, as any removal held back.
         assertTrue(api("POST", "syncs/$fcDown/run", """{"confirmRemovals": true}""").statusCode() in 200..299)
         waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
-        waitRun(g.id) // the run that removed them has more to do after that, and a sync at work is not changed
     }
 
     /** The page's own yes ends the wait of the playlist it names, and of no other. */
