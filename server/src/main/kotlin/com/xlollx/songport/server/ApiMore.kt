@@ -85,7 +85,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
         }
         rest.size == 2 && rest[0] == "files" && method == "DELETE" -> {
             val f = csvFiles().firstOrNull { it.name == rest[1] || it.nameWithoutExtension == rest[1] } ?: return true.also { error(404, "No such file.") }
-            f.delete()
+            com.xlollx.songport.providers.LocalFilesProvider.delete(env, f.nameWithoutExtension)
             env.log("files", "deleted ${f.name} through the API")
             json(200, buildJsonObject { put("deleted", f.name) })
         }

@@ -182,7 +182,7 @@ internal fun Web.bulkFiles(r: Web.Req) {
     if (files.isEmpty()) return redirect(r.ex, "/connectors/csv?err=${q(tx("web_tick_the_files_first"))}")
     when (r.form["action"]) {
         "delete" -> {
-            files.forEach { it.delete() }
+            files.forEach { LocalFilesProvider.delete(env, it.nameWithoutExtension) }
             env.log("files", "deleted ${files.size} files")
             redirect(r.ex, "/connectors/csv?ok=${q(tx("web_deleted_files", files.size))}")
         }
@@ -198,7 +198,7 @@ internal fun Web.bulkFiles(r: Web.Req) {
 internal fun Web.fileAction(r: Web.Req, name: String) {
     val f = csvFiles().firstOrNull { it.name == name } ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_no_such_file"))}")
     when (r.form["action"]) {
-        "delete" -> { f.delete(); redirect(r.ex, "/connectors/csv?ok=${q(tx("web_deleted_3", f.nameWithoutExtension))}") }
+        "delete" -> { LocalFilesProvider.delete(env, f.nameWithoutExtension); redirect(r.ex, "/connectors/csv?ok=${q(tx("web_deleted_3", f.nameWithoutExtension))}") }
         else -> redirect(r.ex, "/connectors/csv")
     }
 }
