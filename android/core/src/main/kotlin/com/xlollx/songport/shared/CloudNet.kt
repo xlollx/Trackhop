@@ -144,7 +144,7 @@ class CloudNet(private val own: HttpUrl? = null) {
         // Never through a proxy: the name checked would be the proxy's.
         private val publicClient by lazy {
             ownClient.newBuilder().proxy(Proxy.NO_PROXY).dns(object : Dns {
-                private val checked = PluginNet.PublicDns()
+                private val checked = PluginNet.Companion.PublicDns()
                 override fun lookup(hostname: String) =
                     if (testing && hostname == "localhost") Dns.SYSTEM.lookup(hostname) else try { checked.lookup(hostname) } catch (e: UnknownHostException) {
                         throw if (e.message?.startsWith("not on the internet") == true) UnknownHostException("$hostname is not on the internet") else e
