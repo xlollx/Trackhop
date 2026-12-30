@@ -239,12 +239,6 @@ private fun Web.previewHtml(service: MusicProvider, found: List<SyncedLyrics.Pro
     return sb.append("</div>").toString()
 }
 
-/** The tile under Tools › Clean up; none while the release switch is off. */
-internal fun v2CleanUpTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
-    Tool("/tools/nolyrics", tx("tools_lyrics_title"), tx("web_find_and_add_lyrics_on_your"),
-        tx("web_the_songs_on_your_navidrome_2"), "synced"),
-)
-
 // ------------------------------------------------------------------ the API
 
 /** GET /tools/nolyrics, POST /tools/nolyrics/lookup and /save; false for any other call. */

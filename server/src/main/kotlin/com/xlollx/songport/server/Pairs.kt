@@ -93,12 +93,16 @@ internal fun Web.settlePair(before: SyncJob?, saved: SyncJob) {
             mirrorRemovals = false, wifiOnly = saved.wifiOnly, enabled = saved.enabled, policy = saved.policy, linkedJobId = saved.id,
             color = saved.color, label = saved.label, tags = saved.tags, favorite = saved.favorite, accentStyle = saved.accentStyle,
             twoWayRemovals = saved.twoWayRemovals,
-        ).let { Timing.apply(it, Timing.interval(saved), saved.at, saved.days) }
+        ).let { t ->
+            // One of the two playlists is another now: the other half goes the same way back, and knows nothing of the new one yet.
+            if (t.source == saved.target && t.target == saved.source || before?.source == saved.source && before.target == saved.target) t
+            else t.copy(source = saved.target, target = saved.source, sourceVersion = null, targetVersion = null)
+        }.let { Timing.apply(it, Timing.interval(saved), saved.at, saved.days) }
         store.upsertJob(twin)
         if (partner == null) env.log("sync", "${saved.name}: two-way, ${twin.name} made")
     }
     // Turned off: what the pair had in common is forgotten, so turning it on again starts afresh.
-    if (!saved.twoWayRemovals) store.dropPairState(saved)
+    if (!saved.twoWayRemovals || before != null && (before.source != saved.source || before.target != saved.target)) store.dropPairState(saved)
 }
 
 /** [job] and the other half of its two-way pair, when it has one: what is deleted or turned on and off together, as in the app. */

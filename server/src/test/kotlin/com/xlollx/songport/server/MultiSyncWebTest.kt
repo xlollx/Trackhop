@@ -377,7 +377,13 @@ class MultiSyncWebTest {
         val g = createFromForm()
         fd.lists["likes"] = ArrayList(); fd.uncounted += "likes"
         val why = "these Liked songs can give or receive, not be kept equal"
-        val page = get("/multi/${g.id}/add?service=fd").body()
+        val both = get("/multi/${g.id}/add?service=fd").body()
+        // A phone's list has them, with why; the question about them then has only the answers they can take.
+        val phone = both.substringAfter("class=\"pl-list\"").substringBefore("</form>")
+        assertTrue(phone, phone.substringAfter("name=\"playlist\" value=\"likes\"").substringBefore("</button>").contains(why))
+        val asked = get("/multi/${g.id}/add?service=fd&playlist=likes").body()
+        assertTrue(asked, Regex("value=\"two_way\"[^>]* disabled").containsMatchIn(asked) && asked.contains("value=\"keep\" checked"))
+        val page = both.substringAfter("<form method=\"post\"")
         assertTrue(page, page.substringAfter("<optgroup label=\"Only receive\">").substringBefore("</optgroup>").contains("value=\"likes\""))
         assertFalse(page, page.substringBefore("<optgroup").contains("value=\"likes\"")); assertTrue(page, page.contains(why))
         val refused = post("/multi/${g.id}/add", "service=fd&playlist=likes&way=two_way").location()
@@ -477,6 +483,7 @@ class MultiSyncWebTest {
         val ids = Regex("name=\"id\" value=\"([^\"]+)\"").findAll(list).joinToString("&") { "id=" + enc(it.groupValues[1]) }
         post(to, "$ids&confirm=on")
         waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
+        waitRun(g.id) // the run that removed them has more to do after that, and a sync at work is not changed
         assertFalse(get("/").body().contains("To confirm"))
         // Not asked again, but nothing is only there any more: the page that lists the songs says so calmly.
         way("keep"); way("exact"); assertTrue(unconfirmed())
@@ -1269,7 +1276,7 @@ class MultiSyncWebTest {
     }
 
     @Test fun aClassicSyncIsMadeAfterGoingThereAndBack() {
-        val c = Shown(get("/syncs/new?src=fa&dst=fc").body()).set("dstPlaylist", "cmix").to(multi).tick("fd").to(classic)
+        val c = Shown(get("/syncs/new?src=fa&dst=fc").body()).set("srcPlaylist", "mix").set("dstPlaylist", "cmix").to(multi).tick("fd").to(classic)
         assertTrue(c.send("/syncs").location().contains("ok="))
         val j = env.store.data.jobs.single()
         assertEquals("fa:mix>fc:cmix", "${j.source.provider}:${j.source.playlistId}>${j.target.provider}:${j.target.playlistId}")
@@ -1280,7 +1287,9 @@ class MultiSyncWebTest {
         // The first step only shows the first of each list: the multi sync still asks where it starts.
         val first = Shown(get("/syncs/new").body())
         val page = first.set("src", "fd").set("dst", "fb").press(multi)
-        assertTrue(page, page.contains("class=\"nway-pick\"") && !page.contains("<form method=\"post\" action=\"/multi\""))
+        // (A phone has the whole form under it, with no start in it.)
+        assertTrue(page, page.contains("class=\"nway-pick\"") && !page.substringBefore("<div class=\"ph\"><form").contains("<form method=\"post\" action=\"/multi\""))
+        assertNull(Shown(page.substringAfter("<div class=\"ph\"><form").let { "<form$it" })["srcPlaylist"])
         // Straight back: as it was.
         fun link(html: String, text: String) = Regex("<a href=\"([^\"]*)\">(?:<span[^>]*>.</span> )?$text</a>").find(html)!!.groupValues[1].replace("&amp;", "&")
         val back = Shown(get(link(page, classic)).body())
