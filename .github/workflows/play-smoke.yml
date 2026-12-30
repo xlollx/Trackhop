@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/aab" && cd "$RUNNER_TEMP/aab"
-          for v in 2.5.0 2.4.6; do gh release download "builds-v$v" -R "$GITHUB_REPOSITORY" -p '*-play.aab'; done
+          for v in builds-v2.5.0 v2.4.6; do gh release download "$v" -R "$GITHUB_REPOSITORY" -p '*-play.aab'; done
           curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
           ls -l; sha256sum "$RUNNER_TEMP/bundletool.jar"
       - name: The emulator
