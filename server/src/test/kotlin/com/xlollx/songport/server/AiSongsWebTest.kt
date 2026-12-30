@@ -49,8 +49,8 @@ class AiSongsWebTest {
         /** Reading this playlist waits. */
         @Volatile var slow: String? = null
         val go = CompletableDeferred<Unit>()
-        override val serviceId = "fake"
-        override val displayName = "Fake"
+        override val serviceId = "deezer"
+        override val displayName = "Deezer"
         override val brandColor = 0xFF888888
         override val noteName = ""
         override val requiresAuth = false
@@ -82,7 +82,7 @@ class AiSongsWebTest {
         data = tmp.newFolder("data")
         env = ServerEnv(data, Strings.load(null), "http://127.0.0.1")
         // Nothing is downloaded.
-        env.store.updateSettings { it.copy(connectors = listOf("fake"), connectorsInit = true, aiListAt = System.currentTimeMillis()) }
+        env.store.updateSettings { it.copy(connectors = listOf("deezer"), connectorsInit = true, aiListAt = System.currentTimeMillis()) }
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
         token = Api.newToken(env)
@@ -105,7 +105,7 @@ class AiSongsWebTest {
     private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
     private fun post(vararg fields: Pair<String, String>) = client.send(
         HttpRequest.newBuilder(URI("$base/tools/aisongs")).header("Authorization", auth).header("Content-Type", "application/x-www-form-urlencoded").header("Origin", base)
-            .POST(HttpRequest.BodyPublishers.ofString((listOf("service" to "fake") + fields).joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" })).build(),
+            .POST(HttpRequest.BodyPublishers.ofString((listOf("service" to "deezer") + fields).joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" })).build(),
         HttpResponse.BodyHandlers.ofString(),
     )
 
@@ -113,7 +113,7 @@ class AiSongsWebTest {
     private fun page(query: String = ""): String {
         val deadline = System.currentTimeMillis() + 20_000
         while (System.currentTimeMillis() < deadline) {
-            val body = get("/tools/aisongs?service=fake$query").body()
+            val body = get("/tools/aisongs?service=deezer$query").body()
             if ("<progress" !in body) return body
             Thread.sleep(50)
         }
@@ -191,7 +191,7 @@ class AiSongsWebTest {
         post("action" to "look", "playlist" to "")
         val deadline = System.currentTimeMillis() + 10_000
         var running = ""
-        while ("max=\"2\" value=\"1\"" !in running && System.currentTimeMillis() < deadline) { running = get("/tools/aisongs?service=fake").body(); Thread.sleep(30) }
+        while ("max=\"2\" value=\"1\"" !in running && System.currentTimeMillis() < deadline) { running = get("/tools/aisongs?service=deezer").body(); Thread.sleep(30) }
         has(running, "Reading “List B”. Playlists read: 1 of 2")
         has(running, "value=\"stop\"")
         assertTrue("one at a time", post("action" to "look").headers().firstValue("Location").get().contains("err="))
@@ -220,7 +220,7 @@ class AiSongsWebTest {
     }
 
     private fun JsonObject.s(k: String) = this[k]?.jsonPrimitive?.content
-    private val path = "services/fake/ai-songs"
+    private val path = "services/deezer/ai-songs"
 
     @Test fun theApiLooksRemovesMovesAndUndoes() {
         assertEquals("null", call("GET", path).second["result"].toString())
@@ -251,8 +251,8 @@ class AiSongsWebTest {
     }
 
     @Test fun readingNeedsNoMoreThanReading() {
-        assertEquals(Scopes.READ, Scopes.forRoute("POST", listOf("services", "fake", "ai-songs")))
-        assertEquals(Scopes.PLAYLISTS, Scopes.forRoute("POST", listOf("services", "fake", "ai-songs", "remove")))
+        assertEquals(Scopes.READ, Scopes.forRoute("POST", listOf("services", "deezer", "ai-songs")))
+        assertEquals(Scopes.PLAYLISTS, Scopes.forRoute("POST", listOf("services", "deezer", "ai-songs", "remove")))
         assertEquals(Scopes.SETTINGS, Scopes.forRoute("POST", listOf("ai-songs", "not-ai")))
     }
 
@@ -263,18 +263,18 @@ class AiSongsWebTest {
     }
 
     @Test fun theCommandLine() {
-        val (code, out) = cli("ai-songs", "fake")
+        val (code, out) = cli("ai-songs", "deezer")
         assertEquals(out, 0, code)
         has(out, "At least 28.5714%: 2 of 7 songs"); has(out, "1. Velvet Echoes - Song <ai1>  [List A] listed, by name"); has(out, "not counted")
-        has(cli("ai-songs", "remove", "fake", "1").second, "Nothing was changed: add --yes")
+        has(cli("ai-songs", "remove", "deezer", "1").second, "Nothing was changed: add --yes")
         assertEquals(4, service.ids("A").size)
-        val (done, said) = cli("ai-songs", "remove", "fake", "1", "--new", "Apart", "--yes")
+        val (done, said) = cli("ai-songs", "remove", "deezer", "1", "--new", "Apart", "--yes")
         assertEquals(said, 0, done); has(said, "Removed: 1, moved to Apart")
         assertEquals(3, service.ids("A").size)
-        has(cli("ai-songs", "undo", "fake").second, "Songs put back: 1")
-        assertEquals(1, cli("ai-songs", "remove", "fake", "99").first)
+        has(cli("ai-songs", "undo", "deezer").second, "Songs put back: 1")
+        assertEquals(1, cli("ai-songs", "remove", "deezer", "99").first)
         assertEquals(0, cli("ai-songs", "not-ai", "Velvet", "Echoes").first)
-        has(cli("ai-songs", "show", "fake").second, "0 of 7")
-        has(cli("ai-songs", "fake", "--playlist", "List A").second, "of 5 songs".takeIf { service.ids("A").size == 5 } ?: "of 4 songs")
+        has(cli("ai-songs", "show", "deezer").second, "0 of 7")
+        has(cli("ai-songs", "deezer", "--playlist", "List A").second, "of 5 songs".takeIf { service.ids("A").size == 5 } ?: "of 4 songs")
     }
 }

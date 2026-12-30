@@ -75,7 +75,7 @@ internal object AiSongsServer {
     ).joinToString(". ")
 }
 
-private fun Web.readable(): List<MusicProvider> = Providers.connectors().filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
+private fun Web.readable(): List<MusicProvider> = Providers.connectors().mapNotNull { Providers.byId(it.id) }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
 private fun Web.nameOf(id: String, name: String) = if (id == MusicProvider.LIKED_ID) tx("liked_songs") else name
 
 /** Tools › Clean up › AI-made songs, as the app's page ([AiSongs]). */
