@@ -5775,4 +5775,19 @@
     <string name="hopback_to_lifetime">Toutes les écoutes depuis le début, à partir du fichier que le service t\'envoie.</string>
     <string name="lifetime_to_hopback">Ton dernier mois, semestre ou an, raconté en une story de cartes.</string>
     <string name="whats_new_26_more_hopback">Les titres d\'un Hopback deviennent une playlist, sur le service de ton choix.</string>
+    <string name="hopback_covers">Ces chiffres : %1$s</string>
+    <string name="hopback_covers_about">du %1$s au %2$s environ</string>
+    <string name="hopback_covers_start">du début au %1$s</string>
+    <string name="hopback_covers_latest">les derniers mois disponibles</string>
+    <string name="hopback_covers_counted">écoutes comptées</string>
+    <string name="hopback_covers_ranked">un classement, le service ne donne pas les écoutes</string>
+    <string name="hopback_covers_recent">les derniers titres écoutés, non comptés</string>
+    <string name="hopback_leave_song">Exclure ce titre de mon Hopback</string>
+    <string name="hopback_leave_artist">Exclure cet artiste de mon Hopback</string>
+    <string name="hopback_left_title">Exclus de mon Hopback</string>
+    <string name="hopback_left_desc">Ils ne sont ni dans les chiffres, ni dans les images, ni dans les playlists qui en sont faites. Rien ne change sur aucun service.</string>
+    <string name="hopback_left_back">Remettre</string>
+    <string name="hopback_left_done">Exclu de votre Hopback : %1$s</string>
+    <string name="hopback_left_whole">tous les titres</string>
+    <string name="whats_new_26_more_leftout">Dans Hopback et les statistiques de toujours, un titre tient sur une ligne, avec les écoutes du single et de l\'album additionnées. Les titres et artistes que vous n\'y voulez pas (chansons pour enfants, sons pour dormir) peuvent être exclus depuis le menu de la ligne.</string>
 </resources>

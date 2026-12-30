@@ -5769,4 +5769,19 @@
     <string name="hopback_to_lifetime">Tutti gli ascolti dall\'inizio, dal file che ti manda il servizio.</string>
     <string name="lifetime_to_hopback">Il tuo ultimo mese, semestre o anno, raccontato in una storia di card.</string>
     <string name="whats_new_26_more_hopback">Le canzoni di un Hopback diventano una playlist, sul servizio che scegli.</string>
+    <string name="hopback_covers">Questi dati: %1$s</string>
+    <string name="hopback_covers_about">circa dal %1$s al %2$s</string>
+    <string name="hopback_covers_start">dall\'inizio al %1$s</string>
+    <string name="hopback_covers_latest">gli ultimi mesi disponibili</string>
+    <string name="hopback_covers_counted">ascolti contati</string>
+    <string name="hopback_covers_ranked">una classifica, il servizio non dice gli ascolti</string>
+    <string name="hopback_covers_recent">gli ultimi brani ascoltati, non contati</string>
+    <string name="hopback_leave_song">Escludi questo brano dal mio Hopback</string>
+    <string name="hopback_leave_artist">Escludi questo artista dal mio Hopback</string>
+    <string name="hopback_left_title">Esclusi dal mio Hopback</string>
+    <string name="hopback_left_desc">Non sono nei dati, nelle immagini e nelle playlist fatte da lì. Su nessun servizio cambia qualcosa.</string>
+    <string name="hopback_left_back">Rimetti</string>
+    <string name="hopback_left_done">Escluso dal tuo Hopback: %1$s</string>
+    <string name="hopback_left_whole">tutti i brani</string>
+    <string name="whats_new_26_more_leftout">In Hopback e nelle Statistiche di sempre un brano è una riga sola, con gli ascolti del singolo e dell\'album sommati. I brani e gli artisti che non vuoi lì (canzoni per bambini, suoni per dormire) si possono escludere dal menu della riga.</string>
 </resources>

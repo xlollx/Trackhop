@@ -1,6 +1,8 @@
 package com.xlollx.songport.ui
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,12 +10,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -28,10 +40,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
+import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.HopbackLeftOut
 import com.xlollx.songport.sync.HopbackMonth
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Wrapped
@@ -58,9 +72,83 @@ internal object HopbackSend {
 /** Under a Hopback's story: its month next to the one before, its songs as a playlist, and the way to the listens of a lifetime. */
 @Composable
 internal fun HopbackMore(w: Wrapped.Saved, onReview: (String) -> Unit, onLifetime: () -> Unit) {
+    hopbackCovers(LocalContext.current, w)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     HopbackBefore(w)
     HopbackSongs(w, onReview)
+    LeftOutList()
     if (com.xlollx.songport.Features.v2) ToolLink(DiscoverCard.LIFETIME, stringResource(R.string.hopback_to_lifetime), onLifetime)
+}
+
+/** "These figures: Last.fm · 30 Nov 2026 – 30 Dec 2026 · plays counted", as the server says it; null for one of playlists, which names what it read. */
+internal fun hopbackCovers(ctx: Context, w: Wrapped.Saved): String? {
+    val c = HopbackMonth.cover(w) ?: return null
+    val df = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(discoverLocale(ctx))
+    val from = c.from?.format(df)
+    val to = c.to?.format(df)
+    val span = when {
+        to == null -> if (c.how == HopbackMonth.How.LATEST) null else ctx.getString(R.string.hopback_covers_latest)
+        from == null -> ctx.getString(R.string.hopback_covers_start, to)
+        c.about -> ctx.getString(R.string.hopback_covers_about, from, to)
+        else -> "$from – $to"
+    }
+    val how = when (c.how) {
+        HopbackMonth.How.COUNTED -> R.string.hopback_covers_counted
+        HopbackMonth.How.RANKED -> R.string.hopback_covers_ranked
+        HopbackMonth.How.LATEST -> R.string.hopback_covers_recent
+    }
+    return ctx.getString(R.string.hopback_covers, listOfNotNull(c.service, span, ctx.getString(how)).joinToString(" · "))
+}
+
+/** A row's menu: leave the song, or its artist, out of the figures ([title] empty: the row is an artist's). */
+@Composable
+internal fun LeaveOutMenu(artist: String, title: String, onLeave: (HopbackLeftOut.Entry) -> Unit) {
+    if (artist.isBlank()) return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Filled.MoreVert, stringResource(R.string.more_actions) + ": " + title.ifEmpty { artist }, tint = LocalContentColor.current.copy(alpha = 0.7f))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (title.isNotBlank()) DropdownMenuItem({ Text(stringResource(R.string.hopback_leave_song)) }, onClick = { open = false; onLeave(HopbackLeftOut.Entry(artist, title)) })
+            DropdownMenuItem({ Text(stringResource(R.string.hopback_leave_artist)) }, onClick = { open = false; onLeave(HopbackLeftOut.Entry(artist)) })
+        }
+    }
+}
+
+/** Leaves [e] out of the figures, those of the Hopbacks already made too, and offers to undo it. */
+internal fun leaveOutOfHopback(ctx: Context, scope: CoroutineScope, snackbar: SnackbarHostState, e: HopbackLeftOut.Entry) {
+    val app = ctx.applicationContext
+    // Not the page's scope: leaving the page does not stop it halfway.
+    HopbackSend.scope.launch {
+        withContext(Dispatchers.IO) { HopbackLeftOut.leaveOut(app.env, e) }
+        scope.launch {
+            val r = snackbar.showSnackbar(ctx.getString(R.string.hopback_left_done, e.title.ifEmpty { e.artist }), actionLabel = ctx.getString(R.string.unplayable_undo), duration = SnackbarDuration.Long)
+            if (r == SnackbarResult.ActionPerformed) putBackInHopback(app, e)
+        }
+    }
+}
+
+private fun putBackInHopback(app: Context, e: HopbackLeftOut.Entry) {
+    HopbackSend.scope.launch { withContext(Dispatchers.IO) { HopbackLeftOut.putBack(app.env, e.id) } }
+}
+
+/** What is left out, each with "Put back"; nothing when nothing is. */
+@Composable
+internal fun LeftOutList() {
+    val ctx = LocalContext.current
+    val data by remember { Store.get(ctx) }.state.collectAsState()
+    val list = data.settings.hopbackLeftOut.ifEmpty { return }
+    ToolSection(stringResource(R.string.hopback_left_title), hint = stringResource(R.string.hopback_left_desc)) {
+        list.forEach { e ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(e.title.ifEmpty { e.artist }, style = MaterialTheme.typography.bodyLarge)
+                    Text(if (e.title.isEmpty()) stringResource(R.string.hopback_left_whole) else e.artist, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { putBackInHopback(ctx.applicationContext, e) }) { Text(stringResource(R.string.hopback_left_back)) }
+            }
+        }
+    }
 }
 
 /** Only where the service counted every play of both months ([HopbackMonth.change]). */
@@ -80,10 +168,11 @@ private fun HopbackBefore(w: Wrapped.Saved) {
 @Composable
 private fun HopbackSongs(w: Wrapped.Saved, onReview: (String) -> Unit) {
     val ctx = LocalContext.current
-    val read by produceState<Pair<String, List<Track>>?>(null, w.id) { value = w.id to withContext(Dispatchers.IO) { HopbackMonth.songs(ctx.env, w.id) } }
+    val data by remember { Store.get(ctx) }.state.collectAsState()
+    val read by produceState<Pair<String, List<Track>>?>(null, w, data.settings.hopbackLeftOut) { value = w.id to withContext(Dispatchers.IO) { HopbackMonth.songs(ctx.env, w.id) } }
     val songs = read?.takeIf { it.first == w.id }?.second ?: return
     if (songs.isEmpty()) {
-        if (HopbackMonth.tooOld(w, songs)) ToolNote(stringResource(R.string.hopback_songs_old))
+        if (HopbackMonth.tooOld(ctx.env, w)) ToolNote(stringResource(R.string.hopback_songs_old))
         return
     }
     ToolSection(stringResource(R.string.hopback_songs_title), hint = pluralStringResource(R.plurals.hopback_songs_desc, songs.size, songs.size)) {

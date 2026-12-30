@@ -6132,4 +6132,19 @@
     <string name="hopback_to_lifetime">Wszystkie odtworzenia od samego początku, z pliku, który wysyła ci serwis.</string>
     <string name="lifetime_to_hopback">Ostatni miesiąc, pół roku albo rok opowiedziany jako historia z kart.</string>
     <string name="whats_new_26_more_hopback">Utwory z Hopbacka stają się playlistą w wybranym serwisie.</string>
+    <string name="hopback_covers">Te dane: %1$s</string>
+    <string name="hopback_covers_about">mniej więcej od %1$s do %2$s</string>
+    <string name="hopback_covers_start">od początku do %1$s</string>
+    <string name="hopback_covers_latest">najnowsze dostępne miesiące</string>
+    <string name="hopback_covers_counted">policzone odtworzenia</string>
+    <string name="hopback_covers_ranked">ranking, serwis nie podaje odtworzeń</string>
+    <string name="hopback_covers_recent">ostatnio słuchane utwory, bez liczenia</string>
+    <string name="hopback_leave_song">Pomiń ten utwór w moim Hopback</string>
+    <string name="hopback_leave_artist">Pomiń tego artystę w moim Hopback</string>
+    <string name="hopback_left_title">Pominięte w moim Hopback</string>
+    <string name="hopback_left_desc">Nie ma ich w danych, obrazach ani w playlistach z nich zrobionych. W żadnym serwisie nic się nie zmienia.</string>
+    <string name="hopback_left_back">Przywróć</string>
+    <string name="hopback_left_done">Pominięto w Twoim Hopback: %1$s</string>
+    <string name="hopback_left_whole">wszystkie utwory</string>
+    <string name="whats_new_26_more_leftout">W Hopback i statystykach wszech czasów utwór to jeden wiersz, a odtworzenia z singla i albumu są zsumowane. Utwory i artystów, których tam nie chcesz (piosenki dla dzieci, dźwięki do snu), możesz pominąć z menu wiersza.</string>
 </resources>

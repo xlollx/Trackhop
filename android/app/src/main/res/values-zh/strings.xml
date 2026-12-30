@@ -5598,4 +5598,19 @@
     <string name="hopback_to_lifetime">从最初至今的每一次播放，来自服务发给你的文件。</string>
     <string name="lifetime_to_hopback">你最近一个月、半年或一年的音乐，用一组卡片讲述。</string>
     <string name="whats_new_26_more_hopback">Hopback 中的歌曲可以变成歌单，放到你选择的服务上。</string>
+    <string name="hopback_covers">这些数据：%1$s</string>
+    <string name="hopback_covers_about">约 %1$s 至 %2$s</string>
+    <string name="hopback_covers_start">从最初到 %1$s</string>
+    <string name="hopback_covers_latest">可用的最近几个月</string>
+    <string name="hopback_covers_counted">按播放次数统计</string>
+    <string name="hopback_covers_ranked">仅为排名，该服务不提供播放次数</string>
+    <string name="hopback_covers_recent">最近播放的歌曲，未统计次数</string>
+    <string name="hopback_leave_song">不把这首歌计入我的 Hopback</string>
+    <string name="hopback_leave_artist">不把这位艺人计入我的 Hopback</string>
+    <string name="hopback_left_title">未计入我的 Hopback</string>
+    <string name="hopback_left_desc">它们不会出现在数据、图片以及由此生成的歌单中。任何服务上都不会有变化。</string>
+    <string name="hopback_left_back">恢复</string>
+    <string name="hopback_left_done">已不计入你的 Hopback：%1$s</string>
+    <string name="hopback_left_whole">所有歌曲</string>
+    <string name="whats_new_26_more_leftout">在 Hopback 和历年统计中，一首歌只占一行，单曲和专辑的播放次数会相加。不想出现在那里的歌曲和艺人（儿歌、助眠声音）可以从该行的菜单中排除。</string>
 </resources>

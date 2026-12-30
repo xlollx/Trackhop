@@ -5783,4 +5783,19 @@
     <string name="hopback_to_lifetime">Every listen since the beginning, from the file your service sends you.</string>
     <string name="lifetime_to_hopback">Your last month, six months or year, told as a story of cards.</string>
     <string name="whats_new_26_more_hopback">A Hopback\'s songs become a playlist, on the service you choose.</string>
+    <string name="hopback_covers">These figures: %1$s</string>
+    <string name="hopback_covers_about">about %1$s to %2$s</string>
+    <string name="hopback_covers_start">from the start to %1$s</string>
+    <string name="hopback_covers_latest">the latest months it has</string>
+    <string name="hopback_covers_counted">plays counted</string>
+    <string name="hopback_covers_ranked">a ranking, the service gives no plays</string>
+    <string name="hopback_covers_recent">the last songs played, not counted</string>
+    <string name="hopback_leave_song">Leave this song out of my Hopback</string>
+    <string name="hopback_leave_artist">Leave this artist out of my Hopback</string>
+    <string name="hopback_left_title">Left out of my Hopback</string>
+    <string name="hopback_left_desc">They are not in the figures, the pictures or the playlists made from them. Nothing changes on any service.</string>
+    <string name="hopback_left_back">Put back</string>
+    <string name="hopback_left_done">Left out of your Hopback: %1$s</string>
+    <string name="hopback_left_whole">every song</string>
+    <string name="whats_new_26_more_leftout">In Hopback and Lifetime stats a song is one row, with the plays of its single and its album added up. Songs and artists you don\'t want there (children\'s songs, sleep sounds) can be left out, from the row\'s menu.</string>
 </resources>

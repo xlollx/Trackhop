@@ -5598,4 +5598,19 @@
     <string name="hopback_to_lifetime">サービスから届くファイルで、最初からの再生履歴すべてを見られます。</string>
     <string name="lifetime_to_hopback">この1か月、半年、1年をカードのストーリーで振り返ります。</string>
     <string name="whats_new_26_more_hopback">Hopback の曲を、選んだサービスのプレイリストにできます。</string>
+    <string name="hopback_covers">この数字の範囲：%1$s</string>
+    <string name="hopback_covers_about">およそ %1$s～%2$s</string>
+    <string name="hopback_covers_start">最初から %1$s まで</string>
+    <string name="hopback_covers_latest">取得できる最新の数か月</string>
+    <string name="hopback_covers_counted">再生回数を集計</string>
+    <string name="hopback_covers_ranked">ランキングのみ（サービスは再生回数を提供していません）</string>
+    <string name="hopback_covers_recent">最近再生した曲（回数は集計なし）</string>
+    <string name="hopback_leave_song">この曲を自分の Hopback から外す</string>
+    <string name="hopback_leave_artist">このアーティストを自分の Hopback から外す</string>
+    <string name="hopback_left_title">自分の Hopback から外したもの</string>
+    <string name="hopback_left_desc">数字、画像、そこから作るプレイリストには入りません。どのサービスでも何も変わりません。</string>
+    <string name="hopback_left_back">戻す</string>
+    <string name="hopback_left_done">Hopback から外しました：%1$s</string>
+    <string name="hopback_left_whole">すべての曲</string>
+    <string name="whats_new_26_more_leftout">Hopback とこれまでの統計では、1 曲は 1 行になり、シングルとアルバムの再生回数が合計されます。入れたくない曲やアーティスト（子どもの歌、睡眠用の音）は、行のメニューから外せます。</string>
 </resources>

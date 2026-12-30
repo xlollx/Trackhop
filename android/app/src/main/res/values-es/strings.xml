@@ -5775,4 +5775,19 @@
     <string name="hopback_to_lifetime">Todo lo que has escuchado desde el principio, del archivo que te envía el servicio.</string>
     <string name="lifetime_to_hopback">Tu último mes, semestre o año, contado en una historia de tarjetas.</string>
     <string name="whats_new_26_more_hopback">Las canciones de un Hopback se convierten en una playlist, en el servicio que elijas.</string>
+    <string name="hopback_covers">Estos datos: %1$s</string>
+    <string name="hopback_covers_about">aproximadamente del %1$s al %2$s</string>
+    <string name="hopback_covers_start">desde el principio hasta el %1$s</string>
+    <string name="hopback_covers_latest">los últimos meses disponibles</string>
+    <string name="hopback_covers_counted">reproducciones contadas</string>
+    <string name="hopback_covers_ranked">una clasificación, el servicio no da las reproducciones</string>
+    <string name="hopback_covers_recent">las últimas canciones escuchadas, sin contar</string>
+    <string name="hopback_leave_song">Dejar esta canción fuera de mi Hopback</string>
+    <string name="hopback_leave_artist">Dejar a este artista fuera de mi Hopback</string>
+    <string name="hopback_left_title">Fuera de mi Hopback</string>
+    <string name="hopback_left_desc">No están en los datos, las imágenes ni las playlists hechas con ellos. No cambia nada en ningún servicio.</string>
+    <string name="hopback_left_back">Volver a incluir</string>
+    <string name="hopback_left_done">Fuera de tu Hopback: %1$s</string>
+    <string name="hopback_left_whole">todas las canciones</string>
+    <string name="whats_new_26_more_leftout">En Hopback y en las estadísticas de siempre una canción es una sola fila, con las reproducciones del single y del álbum sumadas. Las canciones y artistas que no quieras ahí (canciones infantiles, sonidos para dormir) se pueden dejar fuera desde el menú de la fila.</string>
 </resources>

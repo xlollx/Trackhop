@@ -403,7 +403,7 @@ internal fun WrappedPage(
             // The story first (card after card, full screen); the page below it keeps every figure.
             ToolPrimaryButton(stringResource(R.string.hopback_card_play), onClick = { playing = true }, icon = Icons.Filled.PlayArrow)
             if (playing) com.xlollx.songport.ui.hopback.HopbackStoryDialog(shown) { playing = false }
-            WrappedStory(card, shown, covers.orEmpty(), stringResource(R.string.discover_wrapped_made_on, df.format(Date(shown.madeAt))) + " · " + wrappedSourceLine(ctx, shown))
+            WrappedStory(card, shown, covers.orEmpty(), stringResource(R.string.discover_wrapped_made_on, df.format(Date(shown.madeAt))) + " · " + wrappedSourceLine(ctx, shown)) { leaveOutOfHopback(ctx, scope, snackbar, it) }
             ToolShare(
                 bitmaps, "trackhop-hopback", listOf(card.headline, card.subline.orEmpty()).joinToString(". "),
                 busy = bitmaps == null || rendering, formats = listOf(Cards.Format.STORY, Cards.Format.SQUARE),
@@ -497,7 +497,7 @@ private val WRAPPED_HUES = listOf(androidx.compose.ui.graphics.Color(0xFF7C5CFF)
  * as bars, the three figures, the oldest song and the latest addition.
  */
 @Composable
-private fun WrappedStory(card: Cards.WrappedCard, w: Wrapped.Saved, covers: List<Bitmap>, madeOn: String) {
+private fun WrappedStory(card: Cards.WrappedCard, w: Wrapped.Saved, covers: List<Bitmap>, madeOn: String, onLeave: (com.xlollx.songport.sync.HopbackLeftOut.Entry) -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val id = LocalToolIdentity.current
     val white = androidx.compose.ui.graphics.Color.White
@@ -560,6 +560,7 @@ private fun WrappedStory(card: Cards.WrappedCard, w: Wrapped.Saved, covers: List
                         if (count.isNotEmpty()) Text(count, style = MaterialTheme.typography.bodyMedium, color = id.tint(), fontWeight = FontWeight.SemiBold)
                     }
                     Text("1", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = id.tint().copy(alpha = 0.45f))
+                    LeaveOutMenu(w.topArtists.getOrNull(i)?.name ?: name, "", onLeave)
                 } else {
                     Text("${i + 1}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = muted, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 28.dp))
                     Spacer(Modifier.width(8.dp))
@@ -568,12 +569,13 @@ private fun WrappedStory(card: Cards.WrappedCard, w: Wrapped.Saved, covers: List
                     Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
                     Text(count, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
+                    LeaveOutMenu(w.topArtists.getOrNull(i)?.name ?: name, "", onLeave)
                 }
             }
         }
     }
     // 3b. The songs played most, with their covers (a Wrapped of listening).
-    WrappedTopSongs(w.topTracks)
+    WrappedTopSongs(w.topTracks, onLeave)
     // 4. The decades, as bars in the story's colours.
     if (card.decades.isNotEmpty()) ToolSection(card.decadesTitle) {
         card.decades.forEachIndexed { i, (label, share) ->
@@ -1310,12 +1312,13 @@ internal object WrappedRun {
             // The lists that could not be read: said on the Hopback; with no songs at all, the failure is the answer.
             var unread = 0
             var failure: Exception? = null
+            val leftOut = com.xlollx.songport.sync.HopbackLeftOut.rule(ctx.env)
             for (p in read) {
                 current = p.id
                 val r = LibraryReader.read(ctx, p, picks[p.id]) { done, total ->
                     reading = reading + (p.id to Triple(done, total, reading[p.id]?.third ?: 0))
                 }
-                val got = r.tracks
+                val got = r.tracks.filterNot(leftOut::song)
                 unread += r.unread
                 if (failure == null) failure = r.error
                 reading = reading + (p.id to Triple(reading[p.id]?.second ?: 1, reading[p.id]?.second ?: 1, got.size))
@@ -1411,12 +1414,12 @@ internal object WrappedRun {
         }
         current = null
         val saved = Wrapped.fromListening(
-            filled, Wrapped.services(listOf(connector(p))).first(), period,
+            com.xlollx.songport.sync.HopbackLeftOut.report(filled, com.xlollx.songport.sync.HopbackLeftOut.rule(ctx.env)), Wrapped.services(listOf(connector(p))).first(), period,
             Calendar.getInstance().get(Calendar.YEAR), System.currentTimeMillis(),
         ).let { w -> if (artistsFrom != null && artists.isNotEmpty()) Wrapped.withArtists(w, artists, Wrapped.services(listOf(connector(artistsFrom))).first()) else w }
         Store.get(ctx).update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
         // Its songs too, to save as a playlist (HopbackMore).
-        withContext(Dispatchers.IO) { com.xlollx.songport.sync.HopbackMonth.keep(ctx.env, saved, report) }
+        withContext(Dispatchers.IO) { com.xlollx.songport.sync.HopbackMonth.keep(ctx.env, saved, filled) }
         runCatching { onDone(saved) }
     }
 
