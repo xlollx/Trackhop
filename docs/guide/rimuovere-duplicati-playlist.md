@@ -33,7 +33,7 @@ le altre vengono tolte, quindi l'ordine della playlist non cambia.
 2. **Collega Spotify**: *Account → Aggiungi connettore → Spotify*, accedendo sulla pagina di
    Spotify.
 3. Apri **Strumenti**. In alto, in *Servizio per gli strumenti*, scegli Spotify.
-4. In **Pulizia** tocca **Rimuovi duplicati**.
+4. Tra gli strumenti sotto il suo nome tocca **Rimuovi duplicati**.
 5. Scegli la playlist e tocca **Cerca duplicati**. Trackhop la legge ed elenca ogni gruppo: la
    copia che resta e quelle che andrebbero via.
 6. Controlla l'elenco, poi tocca **Rimuovi *n* brani**. Fatto.
@@ -84,7 +84,7 @@ com'era, pronta da ripristinare. Vedi [Backup automatico delle playlist](backup-
 
 ## Altro che puoi fare con un solo servizio
 
-- [Sistemare i brani in grigio](brani-non-riproducibili), l'altra metà di *Pulizia*
+- [Sistemare i brani in grigio](brani-non-riproducibili), l'altro modo di mettere ordine
 - [Salvare Discover Weekly prima che cambi](salvare-discover-weekly)
 - [Backup automatico di tutte le playlist](backup-playlist-spotify)
 - [Hopback, quando vuoi](hopback-quando-vuoi)
