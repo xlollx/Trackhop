@@ -175,6 +175,8 @@ internal class CliParity(private val c: CliCommands) {
                     "kept (--no-add: not), and each deleted copy is saved in Files. A copy a sync uses is never deleted.", listOf("keep")),
             Cli.Cmd("add-link", "Services and playlists", listOf("add-link <link> <service> [<playlist>]"), "a song's link from any music app, found on a service and added to one of your playlists",
                 "Without <playlist>: what was found (the song, the same recording there, the candidates). With it: the best is added."),
+            Cli.Cmd("open-link", "Services and playlists", listOf("open-link <link> [<service>]"), "where a song's or a playlist's link opens on your own service",
+                "Without <service>: the one of settings set openOn <service>. The address is written, nothing is opened or changed."),
             Cli.Cmd("test", "Services and playlists", listOf("test <service>"), "test a service's connection: who is signed in, the playlists, one search",
                 "Three calls, one after the other, each with what the service answered: the first thing to look at when a sync stops.\nExit code 1 when one failed."),
             Cli.Cmd("roast", "Tools", listOf("roast <service> <playlist> [--level gentle|spicy|savage] [--explicit-words]"), "your own AI teases a playlist",
@@ -266,6 +268,7 @@ internal class CliParity(private val c: CliCommands) {
         "ai-songs" -> aiSongs(p, o)
         "twins" -> twins(p, o)
         "add-link" -> addLink(p)
+        "open-link" -> openLink(p)
         "test" -> testService(p)
         "roast" -> roastCmd(p, o)
         "songs" -> songsInText(p, o)
@@ -1020,6 +1023,15 @@ internal class CliParity(private val c: CliCommands) {
         (r["exact"] as? JsonObject)?.let { out.println("The same recording: ${it.s("artist")} - ${it.s("title")}  (${it.s("id")})") }
         r.list("candidates").forEach { x -> val t = x["track"] as JsonObject; out.println("  ${x.n("score")}%  ${t.s("artist")} - ${t.s("title")}  (${t.s("id")})") }
         if (r["best"] !is JsonObject) out.println("Not found there.")
+        return 0
+    }
+
+    private fun openLink(p: List<String>): Int {
+        if (p.isEmpty()) throw Cli.Failure(2, "usage: trackhop open-link <link> [<service>]")
+        val r = api.post("tracks/open", buildJsonObject { put("link", p[0]); p.drop(1).joinToString(" ").takeIf { it.isNotBlank() }?.let { put("service", it) } }).jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        out.println(r.s("url"))
+        if (r.s("how") == "search") out.println("(its search page: Trackhop could not tell which song there is the same one)")
         return 0
     }
 

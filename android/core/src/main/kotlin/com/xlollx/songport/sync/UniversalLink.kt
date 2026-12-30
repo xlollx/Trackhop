@@ -118,6 +118,11 @@ object UniversalLink {
             append(VERSION).append('\t').append(if (s.single) "T" else if (s.parts > 1 || s.twins.isNotEmpty()) "P:${s.part}:${s.parts}:${s.first}${LinkTwins.write(s.twins)}" else "P").append('\t').append(s.total).append('\t').append(clean(s.name))
             for (i in s.items) append('\n').append(clean(i.title)).append('\t').append(clean(i.artist)).append('\t').append(i.isrc.orEmpty())
         }
+        return pack(text)
+    }
+
+    /** [text] as a fragment: raw DEFLATE, base64url without padding. The records' wish list travels the same way ([WishlistLink]). */
+    internal fun pack(text: String): String {
         val deflater = Deflater(Deflater.BEST_COMPRESSION, true)
         deflater.setInput(text.toByteArray(Charsets.UTF_8)); deflater.finish()
         val out = ByteArrayOutputStream()

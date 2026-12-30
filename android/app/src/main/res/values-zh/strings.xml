@@ -5715,4 +5715,18 @@
     <string name="settings_site_notices_summary">当某个服务有变动、修复即将到来时，会在应用内告诉你。每天最多读取一次 trackhop.org 上的一个小文件；不会发送任何关于你的信息。</string>
     <string name="site_notice_title">来自 Trackhop 的一条通知</string>
     <string name="site_notice_more">了解详情</string>
+    <string name="open_on_title">音乐链接打开于…</string>
+    <string name="open_on_off">已关闭：Trackhop 会询问如何处理链接。</string>
+    <string name="open_on_summary">%1$s：进入 Trackhop 的音乐链接会在那里打开。</string>
+    <string name="open_on_about">如果 song.link 或你的账号认识这首歌，就会在那里打开同一首；否则会打开该服务的搜索，并填好歌手和歌名。歌单只有在你的同步也把它保存在那里时才会在那里打开。</string>
+    <string name="open_on_none_choice">不自动打开</string>
+    <string name="open_on_opening">正在 %1$s 中打开…</string>
+    <string name="open_on_opened">已在 %1$s 中打开</string>
+    <string name="open_on_search">Trackhop 无法确定那里的哪一首是同一首歌：已用歌名打开搜索。</string>
+    <string name="open_on_not_there">Trackhop 没有找到在 %1$s 中打开它的方法。</string>
+    <string name="open_on_button">在 %1$s 中打开</string>
+    <string name="open_on_other">用它做别的事</string>
+    <string name="open_on_android">在 Android 设置中选择链接</string>
+    <string name="open_on_android_none">Android 还没有在 Trackhop 中打开任何链接：请在那里的支持的链接中添加。</string>
+    <string name="open_on_android_some">点按后在 Trackhop 中打开的链接：%1$s</string>
 </resources>

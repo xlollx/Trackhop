@@ -5908,4 +5908,18 @@
     <string name="settings_site_notices_summary">Quando um serviço muda algo e a correção está a caminho, avisa aqui no app. No máximo uma vez por dia lê um pequeno arquivo em trackhop.org; nada sobre você é enviado.</string>
     <string name="site_notice_title">Um aviso do Trackhop</string>
     <string name="site_notice_more">Saiba mais</string>
+    <string name="open_on_title">Abrir links de música em…</string>
+    <string name="open_on_off">Desativado: o Trackhop pergunta o que fazer com um link.</string>
+    <string name="open_on_summary">%1$s: os links de música que chegam ao Trackhop abrem lá.</string>
+    <string name="open_on_about">Uma música abre lá como a mesma se o song.link ou a sua conta a conhecerem; se não, abre a busca do serviço com o artista e o título. Uma playlist abre lá só se as suas sincronizações também a mantiverem lá.</string>
+    <string name="open_on_none_choice">Não abrir nada sozinho</string>
+    <string name="open_on_opening">Abrindo no %1$s…</string>
+    <string name="open_on_opened">Aberto no %1$s</string>
+    <string name="open_on_search">O Trackhop não soube dizer qual música lá é a mesma: abriu a busca com o nome dela.</string>
+    <string name="open_on_not_there">O Trackhop não encontrou como abrir isto no %1$s.</string>
+    <string name="open_on_button">Abrir no %1$s</string>
+    <string name="open_on_other">Fazer outra coisa com ele</string>
+    <string name="open_on_android">Escolher os links nas configurações do Android</string>
+    <string name="open_on_android_none">O Android ainda não abre nenhum no Trackhop: adicione-os lá, entre os links compatíveis.</string>
+    <string name="open_on_android_some">Links tocados que abrem no Trackhop: %1$s</string>
 </resources>

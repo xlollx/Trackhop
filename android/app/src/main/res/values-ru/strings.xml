@@ -6295,4 +6295,18 @@
     <string name="settings_site_notices_summary">Если сервис что-то изменил и исправление уже готовится, приложение сообщит об этом здесь. Не чаще раза в день оно читает небольшой файл на trackhop.org; о вас ничего не отправляется.</string>
     <string name="site_notice_title">Сообщение от Trackhop</string>
     <string name="site_notice_more">Подробнее</string>
+    <string name="open_on_title">Открывать музыкальные ссылки в…</string>
+    <string name="open_on_off">Выключено: Trackhop спрашивает, что делать со ссылкой.</string>
+    <string name="open_on_summary">%1$s: музыкальные ссылки, которые приходят в Trackhop, открываются там.</string>
+    <string name="open_on_about">Песня откроется там та же самая, если её знает song.link или ваш аккаунт; если нет, откроется поиск сервиса с исполнителем и названием. Плейлист откроется там, только если ваши синхронизации держат его и там.</string>
+    <string name="open_on_none_choice">Ничего не открывать автоматически</string>
+    <string name="open_on_opening">Открываю в %1$s…</string>
+    <string name="open_on_opened">Открыто в %1$s</string>
+    <string name="open_on_search">Trackhop не смог определить, какая песня там та же самая: открыт поиск с её названием.</string>
+    <string name="open_on_not_there">Trackhop не нашёл, как открыть это в %1$s.</string>
+    <string name="open_on_button">Открыть в %1$s</string>
+    <string name="open_on_other">Сделать с ней что-то другое</string>
+    <string name="open_on_android">Выбрать ссылки в настройках Android</string>
+    <string name="open_on_android_none">Android пока не открывает ни одной в Trackhop: добавьте их там, среди поддерживаемых ссылок.</string>
+    <string name="open_on_android_some">Нажатые ссылки, которые открываются в Trackhop: %1$s</string>
 </resources>

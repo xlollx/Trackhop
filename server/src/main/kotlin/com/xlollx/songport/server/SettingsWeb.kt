@@ -90,6 +90,11 @@ internal fun Web.settingsPage(r: Web.Req) {
                 Updates.setEnabled(r.form["check"] == "on")
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#updates")
             }
+            // The service music links open on (OpenOnWeb.kt).
+            "open-on" -> {
+                env.store.updateSettings { it.copy(openOn = openOnId(r.form["openOn"].orEmpty()).orEmpty()) }
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#row-open-on")
+            }
             // The notices from us (SiteNoticesWeb.kt).
             "site-notices" -> {
                 setSiteNotices(r.form["siteNotices"] == "on")

@@ -248,6 +248,8 @@ data class Settings(
     val playHistory: Boolean = true,
     /** The notices from us read on trackhop.org (notify/SiteNotices); null: not chosen, on where the build looks for its updates by itself. */
     val siteNotices: Boolean? = null,
+    /** The service music links that arrive open on (sync/OpenOn.CHOICES); empty: nothing opens by itself. */
+    val openOn: String = "",
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */

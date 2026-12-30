@@ -500,6 +500,7 @@ object ConfigBackup {
         watched = (incoming.watched + current.watched).distinctBy { it.ref }.take(com.xlollx.songport.sync.WatchedPlaylists.MAX),
         // Not chosen in the file is no answer: a "no" given here stays.
         siteNotices = incoming.siteNotices ?: current.siteNotices,
+        openOn = incoming.openOn.ifEmpty { current.openOn },
         deviceId = current.deviceId,
     )
 

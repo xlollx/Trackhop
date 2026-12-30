@@ -5897,4 +5897,18 @@
     <string name="settings_site_notices_summary">Bir hizmet bir şeyi değiştirdiğinde ve düzeltme yoldayken bunu burada, uygulamada söyler. Günde en fazla bir kez trackhop.org\'daki küçük bir dosyayı okur; hakkında hiçbir şey gönderilmez.</string>
     <string name="site_notice_title">Trackhop\'tan bir duyuru</string>
     <string name="site_notice_more">Devamını oku</string>
+    <string name="open_on_title">Müzik bağlantılarını şurada aç…</string>
+    <string name="open_on_off">Kapalı: Trackhop bir bağlantıyla ne yapılacağını sorar.</string>
+    <string name="open_on_summary">%1$s: Trackhop\'a gelen müzik bağlantıları orada açılır.</string>
+    <string name="open_on_about">song.link ya da hesabın şarkıyı tanıyorsa orada aynı şarkı açılır; tanımıyorsa servisin araması sanatçı ve şarkı adıyla açılır. Bir çalma listesi orada yalnızca senkronizasyonların onu orada da tutuyorsa açılır.</string>
+    <string name="open_on_none_choice">Hiçbir şey kendiliğinden açılmasın</string>
+    <string name="open_on_opening">%1$s üzerinde açılıyor…</string>
+    <string name="open_on_opened">%1$s üzerinde açıldı</string>
+    <string name="open_on_search">Trackhop oradaki hangi şarkının aynısı olduğunu bilemedi: arama, şarkının adıyla açıldı.</string>
+    <string name="open_on_not_there">Trackhop bunu %1$s üzerinde açmanın bir yolunu bulamadı.</string>
+    <string name="open_on_button">Şurada aç: %1$s</string>
+    <string name="open_on_other">Onunla başka bir şey yap</string>
+    <string name="open_on_android">Bağlantıları Android ayarlarından seç</string>
+    <string name="open_on_android_none">Android henüz hiçbirini Trackhop\'ta açmıyor: orada, desteklenen bağlantılar altında ekle.</string>
+    <string name="open_on_android_some">Dokununca Trackhop\'ta açılan bağlantılar: %1$s</string>
 </resources>

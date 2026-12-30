@@ -30,19 +30,6 @@ internal object TrackLink {
 
     private suspend fun <T> attempt(block: suspend () -> T?): T? = try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
 
-    /** The song behind [link]: from a connected account of its own service, else via song.link, else public pages. */
-    suspend fun describe(env: Env, ref: TrackLinks.Ref, link: String): Track? {
-        val connected = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) }
-        connected.firstOrNull { TrackLinks.matches(ref.service, it.serviceId) }?.let { own ->
-            attempt { own.track(env, ref.trackId) }?.takeIf { it.title.isNotBlank() }?.let { return it }
-        }
-        for (p in connected.filter { !TrackLinks.matches(ref.service, it.serviceId) }) {
-            val there = attempt { TrackLinks.viaOdesli(link, p.serviceId) } ?: continue
-            attempt { p.track(env, there.trackId) }?.takeIf { it.title.isNotBlank() }?.let { return it }
-        }
-        return TrackLookup.describe(ref, link)
-    }
-
     /** A song by its name alone ("Artist - Title"), from a service whose songs have no public link: looked for on [dst]. */
     suspend fun named(env: Env, song: String, dst: MusicProvider): Found {
         val t = Track(id = "", title = song.substringAfter(" - "), artists = listOfNotNull(song.substringBefore(" - ", "").takeIf { it.isNotBlank() }))
@@ -54,7 +41,7 @@ internal object TrackLink {
 
     suspend fun find(env: Env, link: String, dst: MusicProvider): Found {
         val ref = TrackLinks.parse(link) ?: throw IllegalArgumentException(tx("web_not_a_link_to_a_song"))
-        val source = describe(env, ref, link)
+        val source = TrackLookup.ofLink(env, ref, link)
         val exact = if (TrackLinks.matches(ref.service, dst.serviceId)) attempt { dst.track(env, ref.trackId) }
             else attempt { TrackLinks.viaOdesli(link, dst.serviceId) }?.let { r -> attempt { dst.track(env, r.trackId) } }
         if (exact != null || source == null || source.title.isBlank()) return Found(source, exact, emptyList())

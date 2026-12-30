@@ -5714,4 +5714,18 @@
     <string name="settings_site_notices_summary">서비스가 무언가를 바꿔 수정이 준비 중일 때 앱에서 알려 줘요. 하루에 최대 한 번 trackhop.org의 작은 파일을 읽으며, 나에 관한 정보는 보내지 않아요.</string>
     <string name="site_notice_title">Trackhop의 공지</string>
     <string name="site_notice_more">자세히 보기</string>
+    <string name="open_on_title">음악 링크를 열 서비스…</string>
+    <string name="open_on_off">꺼짐: 링크로 무엇을 할지 Trackhop이 묻습니다.</string>
+    <string name="open_on_summary">%1$s: Trackhop에 들어온 음악 링크가 거기서 열립니다.</string>
+    <string name="open_on_about">song.link나 내 계정이 아는 곡이면 바로 그 곡이 거기서 열리고, 아니면 아티스트와 제목으로 그 서비스의 검색이 열립니다. 플레이리스트는 동기화로 거기에도 유지되고 있을 때만 열립니다.</string>
+    <string name="open_on_none_choice">자동으로 열지 않기</string>
+    <string name="open_on_opening">%1$s에서 여는 중…</string>
+    <string name="open_on_opened">%1$s에서 열었습니다</string>
+    <string name="open_on_search">거기서 어느 곡이 같은 곡인지 Trackhop이 알 수 없어 곡 이름으로 검색을 열었습니다.</string>
+    <string name="open_on_not_there">Trackhop이 이것을 %1$s에서 열 방법을 찾지 못했습니다.</string>
+    <string name="open_on_button">%1$s에서 열기</string>
+    <string name="open_on_other">다른 작업 하기</string>
+    <string name="open_on_android">Android 설정에서 링크 선택</string>
+    <string name="open_on_android_none">Android가 아직 Trackhop에서 여는 링크가 없습니다. 거기서 지원되는 링크에 추가하세요.</string>
+    <string name="open_on_android_some">탭하면 Trackhop에서 열리는 링크: %1$s</string>
 </resources>

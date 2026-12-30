@@ -152,5 +152,9 @@ internal object McpParity {
             listOf(Mcp.Param("link", "string", "The song's link."), SERVICE, Mcp.Param("playlist", "string", "The playlist to add it to, as list_playlists shows it.", required = false)), readOnly = false) { a ->
             Mcp.Call("add-link", listOfNotNull(a.need("link"), a.need("service"), a.opt("playlist")))
         },
+        Mcp.Tool("open_link_on", "Open a music link on the user's service", "The address where a song's or a playlist's link opens on the service the user picked for music links (or the one named). Only answers the address.",
+            listOf(Mcp.Param("link", "string", "The song's or playlist's link."), Mcp.Param("service", "string", "spotify, apple, ytm, deezer, tidal, amazon, qobuz…; without it the setting openOn.", required = false)), readOnly = true) { a ->
+            Mcp.Call("open-link", listOfNotNull(a.need("link"), a.opt("service")))
+        },
     )
 }

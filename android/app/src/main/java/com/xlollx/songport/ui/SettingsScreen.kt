@@ -339,6 +339,7 @@ fun SettingsScreen(
             PrefSwitch(Icons.Filled.Link, stringResource(R.string.settings_music_links), stringResource(R.string.settings_music_links_summary), musicLinks, help = { HelpButton(Helps.musicLinks) }) { v ->
                 MusicLinks.set(ctx, v); musicLinks = v
             }
+            OpenOnSettings(store, data.settings.openOn, tapped = musicLinks)
             // Artists and songs never added anywhere (sync/Blocklist): a sync, a Discover playlist, a radio, a playlist made here.
             var blocklistOpen by rememberSaveable { mutableStateOf(false) }
             PrefRow(
