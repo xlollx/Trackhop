@@ -329,7 +329,7 @@ p.warn{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff4d6;colo
 .link-note[hidden]{display:none}
 .update-note{margin:0;padding:10px 16px;background:var(--accent-2);color:var(--accent-2-ink);font-size:14px;font-weight:600;text-align:center}
 .update-note a{color:inherit}
-.update-note.closable{display:flex;align-items:center;justify-content:center;padding:0 4px 0 16px}.update-note.closable>span{padding:10px 0}
+.update-note.closable{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px 0 16px}.update-note.closable>span{padding:10px 0}
 .update-note.closable form{flex:none;margin:0}.update-note.closable button{min-width:44px;min-height:44px;padding:0;background:none;color:inherit;box-shadow:none;font-size:20px;font-weight:400}
 .alpha-note{margin:0;padding:10px 16px;background:var(--surface-2);color:var(--ink-2);font-size:13.5px;text-align:center}
 .badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
