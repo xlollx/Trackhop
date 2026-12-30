@@ -12,17 +12,18 @@ side by side.
 
 | | Trackhop | Soundiiz | TuneMyMusic | FreeYourMusic | SongShift |
 |---|---|---|---|---|---|
-| Where it runs | Your Android phone, your computer or your own server | In the browser, or its iPhone and Android apps | In the browser | An app on your devices | An iPhone and iPad app |
+| Where it runs | Your Android phone, your computer or your own server | In the browser, or its iPhone and Android apps | In the browser | In the browser, or its iPhone and Android apps | An iPhone and iPad app |
 | Account | None | A Soundiiz account | Your music services, through its website | A FreeYourMusic account | See its site |
-| Moving playlists for free | All of them, no track limit | One at a time, with a cap on tracks | A limit on free tracks | A limited free tier | See its site |
-| Keeping playlists in sync | Free, on a schedule, removals too if you want | One sync on the free plan, more when paid | In Premium | On paid plans | See its site |
-| Who holds your music logins | Only your device, encrypted | You give the service access | You give the service access | The service | See its site |
-| Your own music server (Navidrome, Jellyfin, Plex) | Yes | Yes, on its list | Not among its services | No | See its site |
-| Source code | Open (AGPL-3.0) | Not mentioned on its pages | Not mentioned on its pages | Closed | Closed |
+| Moving playlists for free | All of them, no track limit | One at a time, with a cap on tracks | A limit on free tracks | Yes, no card needed | See its site |
+| Keeping playlists in sync | Free, on a schedule, removals too if you want | One sync on the free plan, more when paid | In Premium | On paid plans, once a day or every hour | See its site |
+| Who holds your music logins | Only your device, encrypted | You give the service access | You give the service access | Its servers, encrypted | See its site |
+| Your own music server (Navidrome, Jellyfin, Plex) | Yes | Yes, on its list | Not among its services | Plex and Jellyfin; Navidrome is not on its list | See its site |
+| Source code | Open (AGPL-3.0) | Not mentioned on its pages | Not mentioned on its pages | Command-line tool and AI connector under MIT; not mentioned for the app | Closed |
 
 The Soundiiz and TuneMyMusic columns were checked on their own pages on 23 December 2026 (the figures are in
-[Soundiiz](soundiiz-alternative#soundiiz-facts) and [TuneMyMusic](tunemymusic-alternative#tunemymusic-facts)); the other
-two follow each service's pages as they were when these pages were written. Check there for the current plans.
+[Soundiiz](soundiiz-alternative#soundiiz-facts) and [TuneMyMusic](tunemymusic-alternative#tunemymusic-facts)), and the
+FreeYourMusic column on 30 December 2026 (the figures are in [FreeYourMusic](freeyourmusic-alternative)); SongShift's follows
+its pages as they were when these pages were written. Check there for the current plans.
 
 ## Which one when
 
