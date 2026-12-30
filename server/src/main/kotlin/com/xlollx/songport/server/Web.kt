@@ -911,6 +911,15 @@ $removals"""
                 }
                 redirect(r.ex, "$back?ok=${q("Saved.$note")}")
             }
+            "client-file" -> {
+                if (provider.serviceId != com.xlollx.songport.providers.YouTubeProvider.SERVICE) return redirect(r.ex, back)
+                val client = r.files["file"]?.let { com.xlollx.songport.providers.GoogleClientFile.parse(it.bytes.toString(Charsets.UTF_8)) }
+                    ?: return redirect(r.ex, "$back?err=${q(env.text("setup_import_google_bad"))}")
+                store.updateSettings { s ->
+                    s.copy(clientIds = s.clientIds + (provider.serviceId to client.id), clientSecrets = if (client.secret.isEmpty()) s.clientSecrets else s.clientSecrets + (provider.serviceId to client.secret))
+                }
+                redirect(r.ex, "$back?ok=${q(env.text("setup_import_google_ok"))}")
+            }
             "connect" -> {
                 if (provider is CookieConnector) {
                     if (!provider.pastes) return redirect(r.ex, back)
@@ -1516,6 +1525,8 @@ ${if (Auth.appRedirect != null) "" else """<label class="check"><input type="che
             sb.append("""<label>${th("web_redirect_url_https")}</label><input type="url" name="redirect" value="${h(env.store.data.settings.deezerRedirectUrl)}" placeholder="${h(env.redirectUri)}">""")
         }
         sb.append("""<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+        // Google's "Download JSON": both values from the file, nothing to copy by hand, as in the app.
+        if (p.serviceId == com.xlollx.songport.providers.YouTubeProvider.SERVICE) sb.append("""<form method="post" action="/connectors/${q(p.id)}/client-file" enctype="multipart/form-data" class="card"><label for="gfile">${h(env.text("setup_import_google_file"))}</label><input type="file" id="gfile" name="file" accept=".json,application/json" required><p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
         if (route != null) sb.append("""<div class="card">${Html.postButton("/connectors/add", env.text("setup_use_route", route.displayName), "secondary", mapOf("service" to route.serviceId))}</div>""")
         sb.append(
             if (p.isConfigured(env)) """<div class="card">${Html.postButton("/connectors/${q(p.id)}/connect", tx("connect"))} <span class="muted">${th("web_youll_sign_in_on_and_come", h(p.authDomain ?: p.displayName))}</span></div>"""
