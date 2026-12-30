@@ -242,7 +242,7 @@ ${num("top", tx("library_filter_most_played"))}${num("plays", tx("library_filter
         filter.isEmpty -> th("web_set_at_least_one_filter_to")
         count == 0 -> th("web_no_song_matches_these_filters")
         else -> th("web_songs_match", "%,d".format(count))
-    }}</b></p><p class="muted" id="fex">${if (examples.isEmpty()) "" else "${th("web_for_example")} " + examples.joinToString(", ") { h(it) }}</p>
+    }}</b></p><p class="muted" id="fex">${if (examples.isEmpty()) "" else "${th("web_for_example_list")} " + examples.joinToString(", ") { h(it) }}</p>
 <label>${th("paste_list_name")}</label><input type="text" name="name" value="${h(name)}" id="fname">
 <p><button class="secondary" formaction="/files/library#filters" formmethod="get">${th("web_show_how_many_match")}</button>
  <button class="secondary" formaction="/files/library/filter" formmethod="post">${th("library_filter_add")}</button></p>""")
@@ -295,7 +295,7 @@ private fun Web.filterCount(r: Web.Req, p: LibraryUploads.Pending) {
         else -> tx("web_songs_match", "%,d".format(n))
     }
     send(r.ex, 200, kotlinx.serialization.json.buildJsonObject {
-        put("text", text); put("name", filter.suggestedName()); put("examples", if (examples.isEmpty()) "" else "${tx("web_for_example")} " + examples.joinToString(", "))
+        put("text", text); put("name", filter.suggestedName()); put("examples", if (examples.isEmpty()) "" else "${tx("web_for_example_list")} " + examples.joinToString(", "))
     }.toString(), "application/json")
 }
 

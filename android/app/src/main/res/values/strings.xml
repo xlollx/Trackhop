@@ -5742,4 +5742,23 @@
     <string name="fileup_same_names">Update the playlists of the same name already here: %1$s</string>
     <string name="fileup_look">Look at the changes</string>
     <string name="fileup_expired">This file is no longer here (an hour has passed): choose it again.</string>
+    <string name="whats_new_26_match_title">Matches that make more sense</string>
+    <string name="whats_new_26_match_body">Trackhop now looks at title, artist, album, length and track number together. Another version of a song, or the same title by another artist, is no longer taken without asking you, and it says why. Your matches stay: one that looks doubtful now is asked about once. After the update, songs not found before are looked for once more.</string>
+    <string name="whats_new_26_multi_title">A multi sync says what it did</string>
+    <string name="whats_new_26_multi_body">Its page shows, playlist by playlist, what the last run added, removed or did not find, and opens those songs. What needs you comes first. Songs kept out by an earlier choice are listed too, and you can let them in again. Classic and multi syncs now start from the same page.</string>
+    <string name="whats_new_26_swapped_title">When a service swaps your song</string>
+    <string name="whats_new_26_swapped_body">A service can put another version in the place of your song, or take a song out, and say nothing. Trackhop can look once a week and tell you, with the two versions side by side and “Put mine back”, if the service still has yours. It cannot see a swap when title, length and code stay the same. Turn it on in Tools › News about your playlists.</string>
+    <string name="whats_new_26_rules_title">Playlists that make themselves</string>
+    <string name="whats_new_26_rules_body">Several playlists in one, your likes of the last 90 days, a playlist without some artists or without explicit songs: choose the lists, look at what comes out, save. Or write your own rules: artist, year, genre, date added. Send it to a service, and a sync keeps it up to date. Merge can do it too: tick “Keep it up to date”. In Tools › Playlists by rules.</string>
+    <string name="whats_new_26_finder_title">Where is this song?</string>
+    <string name="whats_new_26_finder_body">Type a title and see which of your playlists have it, on every service, and where it is missing. Add it or take it out from there. The search looks in what Trackhop has already read, so it asks your services for nothing. In Tools.</string>
+    <string name="whats_new_26_changed_title">What changed in a playlist</string>
+    <string name="whats_new_26_changed_body">Keep an eye on a playlist, yours, a friend\'s or one from a link: one notice a day at most says what came and what went. With your own Spotify key only your own playlists can be read: it is Spotify\'s rule. The time machine shows how a playlist was at earlier dates and brings back the songs that left; it starts from now. Both in Tools.</string>
+    <string name="whats_new_26_small_title">Smaller things</string>
+    <string name="whats_new_26_small_body">A text, an exported chat or your own Telegram chat becomes a playlist: in Tools.\nTo fix has a search and filters.\nA search finds a playlist without its accents too.\nKoel takes star ratings.\nA backup keeps more than before, and a large set-up takes less memory.</string>
+    <string name="whats_new_26_more_replaced">Unplayable tracks: a song already replaced is not proposed again.</string>
+    <string name="whats_new_26_more_titles">A long title can be read whole, and the song to match opens on its own service.</string>
+    <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
+    <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
+    <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
 </resources>

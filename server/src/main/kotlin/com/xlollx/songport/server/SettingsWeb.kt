@@ -77,6 +77,11 @@ internal fun Web.settingsPage(r: Web.Req) {
                 Texts.speaking.set(Language.page(env, r.ex.requestHeaders.getFirst("Accept-Language")))
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#language")
             }
+            // The Close of the line for iPhone owners, on the first page (IphoneLine.kt).
+            "iphone-line" -> {
+                IphoneLine.close(env)
+                return redirect(r.ex, "/")
+            }
             "home" -> {
                 HomeSide.set(env, r.form["side"].orEmpty(), r.rawForm.filter { it.first == "card" }.map { it.second })
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")

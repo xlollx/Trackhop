@@ -18,6 +18,9 @@ object AppMemory {
     private val main by lazy { Handler(Looper.getMainLooper()) }
     private val tidy = Runnable { if (idle(onScreen(), SyncState.running.value.isNotEmpty())) release() }
 
+    /** Without the wait, for work in the background between two of its steps. */
+    fun releaseNow() { main.post(tidy) }
+
     /** The app left the screen, or a run in the background ended. */
     fun releaseSoon() {
         main.removeCallbacks(tidy)

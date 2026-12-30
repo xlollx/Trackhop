@@ -21,7 +21,7 @@ usi già.
   prossima esecuzione programmata il vecchio telefono lo copia su Apple Music, YouTube Music o dove hai scelto.
 - **Accessi come su qualsiasi telefono.** Entri dalla pagina di ogni servizio, dentro l'app, senza chiavi
   sviluppatore e senza cookie da copiare.
-- **Amazon Music, e Apple Music con il tuo solito ID Apple.** [Desktop](desktop) e [Docker](docker) non li hanno; l'app Android sì.
+- **Amazon Music, e Apple Music con il tuo solito ID Apple**, con l'accesso dentro l'app. [Desktop](desktop) e [Docker](docker) li hanno in anteprima, [con un browser](desktop#sign-in-with-the-browser); su Linux e in Docker, Amazon Music funziona solo dopo che accetti un avviso.
 - **Avvisi sull'iPhone.** Un messaggio su Telegram o ntfy quando una sync cambia qualcosa o non riesce.
 
 ## Che cosa serve

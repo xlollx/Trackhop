@@ -37,6 +37,8 @@ description (architecture, matching, services and their limits) stays in the
 - [Where is this song?](where-is-this-song): in which of your playlists a song is, on every service, and how to add it or take it out.
 - [Keep an eye on a playlist](watch-a-playlist): what came and what went in a friend's playlist, once a day.
 - [Playlists that make themselves](playlists-that-make-themselves): Discover Weekly without what you already have, several playlists in one, and more.
+- [Playlists by rules](playlists-by-rules): lists put together or taken away from each other, by artist, year, genre and date added.
+- [Playlist time machine](playlist-time-machine): how a playlist was at earlier dates, and the way back.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
 - [Songs swapped or gone](swapped-songs): Trackhop tells you when a service puts another version in the place of your song, and can put yours back.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.

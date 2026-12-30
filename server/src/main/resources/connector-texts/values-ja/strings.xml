@@ -208,7 +208,7 @@
     <string name="web_choose_a_file">ファイルを選択。</string>
     <string name="web_set_at_least_one_filter_to">曲を表示するには、条件を1つ以上設定してください。</string>
     <string name="web_no_song_matches_these_filters">この条件に一致する曲はありません。</string>
-    <string name="web_for_example">たとえば：</string>
+    <string name="web_for_example_list">たとえば：</string>
     <string name="web_to_add">追加予定 (%1$s)</string>
     <string name="web_copy_to_a_plex_home_user">Plex Home のユーザーにコピー</string>
     <string name="web_key_artist">アーティスト</string>
@@ -2179,5 +2179,6 @@
     <string name="web_told_apart">%1$s 曲を別の曲にしました：次の同期でそれぞれ探します</string>
     <string name="web_two_songs_from_now_on">これからは別々の 2 曲です。次の同期でそれぞれ探します。</string>
     <string name="web_exact_copies_keep_only">完全コピーは元にある曲だけを残します。次の同期の実行で、どちらか一方が外れることがあります：%1$s。</string>
+    <string name="web_iphone_alpha">iPhone をお使いですか？アルファ版をお試しください。無料で、パソコンからインストールします。%1$sガイド&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s 曲中 %1$s 曲目まで進んでいました。それまでに見つけた曲は残っており、もう一度検索しません。</string>
 </resources>

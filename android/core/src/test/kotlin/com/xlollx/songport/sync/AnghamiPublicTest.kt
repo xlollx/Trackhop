@@ -18,12 +18,26 @@ class AnghamiPublicTest {
     }
 
     @Test fun aUsersPlaylistSendsItsSongsAsBuffers() {
-        val t = AnghamiPublic.parseBuffer("ElcKCDgxNjQxNjQ3EksKCDgxNjQxNjQ3EgdBbCBZb3VtGgdBbCBZb3VtIgoxMDEzNzU2NTYxKg5IYWxhIEFsIEthc2VlcjIGMTI0Mzg5QgQyMDIwTbieOUM=")!!
+        val t = AnghamiPublic.parseBuffer("ElcKCDgxNjQxNjQ3EksKCDgxNjQxNjQ3EgdBbCBZb3VtGgdBbCBZb3VtIgoxMDEzNzU2NTYxKg5IYWxhIEFsIEthc2VlcjIGMTI0Mzg5QgQyMDIwTbieOUM=").single()
         assertEquals("81641647", t.id)
         assertEquals("Al Youm", t.title)
         assertEquals(listOf("Hala Al Kaseer"), t.artists)
         assertEquals(185, (t.durationMs / 1000).toInt())
         assertEquals(2020, t.year)
+    }
+
+    /** An answer names every song and holds a part of them, another each time: read until whole, or said to be short. */
+    @Test fun aPlaylistSentInPartsIsReadWhole() = kotlinx.coroutines.runBlocking {
+        val ids = (1..60).map { "${100 + it}" }
+        fun answer(part: List<String>) = parseJson("""{"PlaylistCount":${ids.size},"songorder":"${ids.joinToString(",")}","sections":[{"type":"song","data":[${part.joinToString(",") { """{"id":"$it","title":"Song $it"}""" }}]}]}""")
+        val end = parseJson("""{"sections":[]}""")
+        var n = 0
+        val whole = AnghamiPublic.read { p -> if (p > 0) end else answer(ids.drop(20 * n++).take(20)) }
+        assertEquals(ids, whole.songs.map { it.id })
+        assertEquals(0, whole.missing)
+        val short = AnghamiPublic.read { p -> if (p > 0) end else answer(ids.take(45)) }
+        assertEquals(45, short.songs.size)
+        assertEquals(15, short.missing)
     }
 
     @Test fun linksOfAPlaylist() {

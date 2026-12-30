@@ -32,14 +32,14 @@ class LikedCountWithFirstPageTest {
         BridgeMock.start()
         app = RuntimeEnvironment.getApplication()
         BridgeCore.forgetCached("spotify", "")
-        BridgeCore.forgetCached("anghami", "")
+        BridgeCore.forgetCached("anghami", ""); AnghamiWebClient.forgetSongs()
     }
 
     @After fun tearDown() {
         BridgeMock.fixed = { null }
         BridgeMock.stop()
         BridgeCore.forgetCached("spotify", "")
-        BridgeCore.forgetCached("anghami", "")
+        BridgeCore.forgetCached("anghami", ""); AnghamiWebClient.forgetSongs()
     }
 
     private fun page(method: String, id: String, offset: Int = 0): Bundle = BridgeCore.call(app, method, id, Bundle().apply { putInt("offset", offset) })

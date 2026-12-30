@@ -208,7 +208,7 @@
     <string name="web_choose_a_file">Datei wählen.</string>
     <string name="web_set_at_least_one_filter_to">Lege mindestens einen Filter fest, um die Titel zu sehen.</string>
     <string name="web_no_song_matches_these_filters">Kein Titel passt zu diesen Filtern.</string>
-    <string name="web_for_example">Zum Beispiel:</string>
+    <string name="web_for_example_list">Zum Beispiel:</string>
     <string name="web_to_add">Hinzuzufügen (%1$s)</string>
     <string name="web_copy_to_a_plex_home_user">An Plex-Home-Nutzer kopieren</string>
     <string name="web_key_artist">Künstler</string>
@@ -2179,5 +2179,6 @@
     <string name="web_told_apart">%1$s getrennt: Der nächste Lauf sucht jeden Titel einzeln</string>
     <string name="web_two_songs_from_now_on">Ab jetzt zwei Titel: Der nächste Lauf sucht jeden einzeln.</string>
     <string name="web_exact_copies_keep_only">Exakte Kopien behalten nur, was ihre Quelle hat: Der nächste Lauf dieser Syncs kann einen der beiden entfernen: %1$s.</string>
+    <string name="web_iphone_alpha">Hast du ein iPhone? Teste die Alpha: kostenlos, vom Computer aus installiert. %1$sAnleitung&lt;/a></string>
     <string name="web_it_had_got_to_song">Er war bei Titel %1$s von %2$s: Was er bis dahin gefunden hat, bleibt und wird nicht erneut gesucht.</string>
 </resources>
