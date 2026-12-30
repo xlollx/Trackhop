@@ -81,6 +81,12 @@ Some phones (Samsung, Xiaomi, Huawei, Oppo) stop background apps. Open *Settings
 syncs not running? → Open battery settings* and exclude Trackhop from battery optimisation. A scheduled run the system
 interrupts resumes by itself ("paused by the system … will resume" in the log is normal).
 
+**Is background sync steady?** A schedule runs with the app closed, and starts again after the phone
+is restarted. Android decides the exact moment: a run can begin a few minutes late, and later than
+that on battery saver. The *Syncs* page shows when each sync ran last and when it runs next. If you
+want syncs at fixed times, day and night, run them on a computer that stays on, with
+[Docker](docker) or [Trackhop Desktop](desktop).
+
 ## A sync wants to remove many tracks
 
 With *mirror removals* on, when a run would remove more than 10 tracks, and more than a quarter of the

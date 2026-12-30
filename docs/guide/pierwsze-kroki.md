@@ -82,6 +82,8 @@ niżej liczby (do dodania, do usunięcia, już w celu, nieznalezione) i same lis
 *Uruchom teraz* pozostaje na dole. Nieznalezione utwory trafiają na ekran **Sprawdź**, gdzie możesz samodzielnie
 wyszukać je w serwisie docelowym lub wybrać propozycję; aplikacja zapamięta twój wybór.
 
+**Czy wersje utworu się mieszają?** Trackhop szuka tej samej wersji. Jeśli w celu twój utwór jest tylko na żywo, jako remiks, w wersji akustycznej lub karaoke, aplikacja nie doda go sama: pokaże go jako propozycję, a ty zdecydujesz. Gdy ma niewielką wątpliwość (wydanie, którego nie zna, albo twój utwór na żywo, który jest tam tylko w wersji studyjnej), dodaje go i oznacza *Do sprawdzenia*: *Wygląda dobrze* go zostawia, *Zmień* podmienia. Remaster liczy się jako ten sam utwór. Jedno ograniczenie: jeśli serwis nie podaje, że utwór to inna wersja, Trackhop nie może tego wiedzieć.
+
 **Wersje na żywo**: utwór, którego podtytuł wymienia koncert, jest uznawany za nagranie na żywo, nawet bez słowa
 „live”: iTunes Festival, BBC Session, Live Lounge, MTV, On Tour, a w innych językach en vivo, ao
 vivo, dal vivo, en directo, en concert lub Konzert. Utwór z albumu koncertowego (Live at…, Unplugged,
