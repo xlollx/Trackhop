@@ -180,6 +180,11 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   data (for example which feature ran and whether it worked, not your playlists), under Google's terms:
   https://developers.google.com/ml-kit/terms.
 
+- **Web plugins (optional, not in the store versions)**: the list of plugins is a file on GitHub Pages, asked for when you open
+  *Settings › Web plugins* and once a day while you have one; GitHub sees your internet address. A plugin you add is asked at its own address for its
+  playlists; if you allow it, it also gets the links you paste for it or the title and artists of a song you look for, and a key
+  you gave for it. It never gets your accounts or your other playlists. Trackhop's own plugins are files on GitHub Pages too.
+
 **This website (trackhop.org)**: no cookies, no analytics, no account. It is hosted on GitHub Pages, so GitHub
 sees your internet address, like any web host, under its own privacy policy. A few choices (language,
 colours) are kept in your browser only. The files you drop on the tools (converter, Hopback, duplicates and
@@ -378,6 +383,11 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   Il testo su cui lavora (nome della playlist, artisti, titoli, o il testo che hai incollato) è elaborato sul telefono e non viene inviato altrove. ML Kit può
   inviare a Google dati tecnici d'uso (per esempio quale funzione è stata usata e se ha funzionato, non le tue
   playlist), secondo i termini di Google: https://developers.google.com/ml-kit/terms.
+
+- **Plugin web (facoltativi, non nelle versioni degli store)**: l'elenco dei plugin è un file su GitHub Pages, chiesto quando apri
+  *Opzioni › Plugin web* e una volta al giorno finché ne hai uno; GitHub vede il tuo indirizzo internet. A un plugin che aggiungi si chiedono le sue
+  playlist, al suo indirizzo; se lo permetti riceve anche i link che incolli per lui o il titolo e gli artisti di un brano che cerchi, e la chiave
+  che gli hai dato. Non riceve mai i tuoi account né le tue altre playlist. Anche i plugin di Trackhop sono file su GitHub Pages.
 
 **Questo sito (trackhop.org)**: niente cookie, niente statistiche di visita, niente account. È ospitato su
 GitHub Pages, quindi GitHub vede il tuo indirizzo internet, come ogni host, secondo la sua informativa.

@@ -210,7 +210,7 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 | c | Web plugin runtime (contract above), install store (consent, key, own folder), installer (catalog, pasted address, self-hosted, the build's rules); demo plugin and conformance check | `core/.../plugins/{WebPlugin,PluginStore,PluginInstaller}.kt`; `plugins-registry/examples/demo-source/server.py`, `tools/conformance.py` |
 | d | Android: Settings › Web plugins (all builds), consent sheet, on/off, what it may do, remove, pending updates; welcome page (non-store builds) | `app/.../plugins/AppPlugins.kt`, `app/.../ui/PluginsScreen.kt`, `OnboardingScreen.kt`, `build.gradle` (`PLUGINS_ANY_WEB_URL`) |
 | e | Desktop and Docker: /settings/plugins, the API's /plugins, `trackhop plugins`; admin only on a shared server; Microsoft Store package = store rules | `server/.../PluginsWeb.kt` (+ hooks in Web, ApiParity, ApiDocs, Cli, CliCommands, SettingsWeb, Main) |
-| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list): drafts, not published | `docs-dev/plugins-site/` |
+| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list), /plugin-interface (for plugin apps, what was at /plugins), guide pages `web-plugins` and `plugin-web` | `docs/` |
 
 **Switching on**
 

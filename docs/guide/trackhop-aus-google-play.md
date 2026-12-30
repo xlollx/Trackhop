@@ -14,7 +14,7 @@ Trackhop aus Google Play nutzt nur die offiziellen Schnittstellen der Dienste. E
 
 ## Bevor du anfängst
 
-Die schnelle Anmeldung nutzt dieselben Web-Schnittstellen wie die Webplayer der Dienste, nicht deren offizielle. Das verstößt gegen die Nutzungsbedingungen dieser Dienste, es kann ausfallen, wenn ein Dienst etwas ändert, und im schlimmsten Fall könnte ein Dienst das Konto einschränken, mit dem du dich anmeldest. Dein Passwort gibst du nur auf der Seite des Dienstes ein, es wird nie gespeichert. Mehr dazu: [Connector plugins](/plugins) (auf Englisch).
+Die schnelle Anmeldung nutzt dieselben Web-Schnittstellen wie die Webplayer der Dienste, nicht deren offizielle. Das verstößt gegen die Nutzungsbedingungen dieser Dienste, es kann ausfallen, wenn ein Dienst etwas ändert, und im schlimmsten Fall könnte ein Dienst das Konto einschränken, mit dem du dich anmeldest. Dein Passwort gibst du nur auf der Seite des Dienstes ein, es wird nie gespeichert. Mehr dazu: [Connector plugins](/plugin-interface) (auf Englisch).
 
 ## 1. Herunterladen
 
