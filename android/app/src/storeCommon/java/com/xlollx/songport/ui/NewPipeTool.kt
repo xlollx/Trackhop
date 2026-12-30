@@ -12,5 +12,14 @@ internal object NewPipeTool {
     val backups: Int get() = 0
 
     @Suppress("UNUSED_PARAMETER")
+    fun named(query: String) = false
+
+    @Suppress("UNUSED_PARAMETER")
+    @Composable fun ChooserRow(onOpen: () -> Unit) = Unit
+
+    @Suppress("UNUSED_PARAMETER")
+    @Composable fun OtherApps(onOpen: () -> Unit) = Unit
+
+    @Suppress("UNUSED_PARAMETER")
     @Composable fun Page(connected: List<MusicProvider>, snackbar: SnackbarHostState) = Unit
 }

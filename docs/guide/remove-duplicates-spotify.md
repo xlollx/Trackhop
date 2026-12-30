@@ -31,7 +31,7 @@ kept and the others are removed, so the playlist's order does not change.
    macOS or Linux.
 2. **Connect Spotify**: *Accounts → Add connector → Spotify*, signing in on Spotify's own page.
 3. Open **Tools**. At the top, under *Service for the tools*, pick Spotify.
-4. Under **Clean up**, tap **Remove duplicates**.
+4. Among the tools under its name, tap **Remove duplicates**.
 5. Choose the playlist and tap **Find duplicates**. Trackhop reads it and lists each group: the
    copy that stays, and the ones that would go.
 6. Check the list, then tap **Remove *n* tracks**. That's it.
@@ -81,7 +81,7 @@ restore. See [Back up your playlists automatically](backup-spotify-playlists).
 
 ## More you can do with one service
 
-- [Fix greyed-out songs](fix-greyed-out-songs), the other half of *Clean up*
+- [Fix greyed-out songs](fix-greyed-out-songs), the other way to tidy a playlist
 - [Save Discover Weekly before it changes](save-discover-weekly)
 - [Back up all your playlists](backup-spotify-playlists)
 - [Hopback, whenever you want](hopback)
