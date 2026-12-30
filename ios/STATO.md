@@ -232,3 +232,30 @@ compilano senza ottimizzazione e `prove/ipa.sh` controlla i simboli.
 
 Corse precedenti: 51722507853, 51747832292, 51785521293 (il difetto della sync che non riprendeva, corretto in 36059b167), 51821219779,
 51890227007.
+
+## 11. Una sync che continua fuori dallo schermo, e il log da mandare
+
+**La sync** (`app-intera/Trackhop/KeepGoing.swift`, `pagine/src/common/Onward.kt`):
+
+- **iOS 26 e successivi**: al tocco si chiede a iOS un `BGContinuedProcessingTask`, uno solo per tutte le sync del momento. L'avanzamento
+  si muove anche mentre un servizio fa aspettare e non è mai pieno prima della fine. Quando iOS, o la persona, lo ferma: ogni sync finisce
+  il brano a cui è e aspetta, si salva, una notifica dice a che brano, e al ritorno si riparte da lì. iOS non dice chi dei due l'ha fermata.
+- **Il nome del lavoro** nasce dall'identificativo vero dell'app. SideStore ci aggiunge il team; la 0.6.3 non riscrive i nomi permessi: per questo
+  in `Info.plist` ce n'è uno largo. Se nessuno va bene l'app lo dice e propone lo schermo acceso.
+- **iOS 15–18, o quando iOS rifiuta**: mezzo minuto e poi la pausa, oppure lo schermo acceso, nero e al minimo.
+- **Comandi Rapidi** (`Intents.swift`, iOS 16+): "Sincronizza ora" lavora circa 22 secondi, poi mette in pausa e lo dice.
+- Non coperti: i lavori degli Strumenti, che fuori dallo schermo hanno ancora mezzo minuto; le sync a orario, che non partono da un tocco.
+
+**Il log** (`Diary.swift`, `PhoneSettings.report`): "Condividi il log" e "Segnala su GitHub", nella pagina Log. Dentro c'è il rapporto di Android, con la
+stessa pulizia (`Redact`, `PrivateData`), più quello che sa solo l'app: modello, iOS, firma e giorni rimasti (mai il team, il nome o i
+telefoni scritti nel profilo), nomi permessi, risposte di iOS, memoria, com'è finita l'ultima volta, crash e blocchi secondo MetricKit.
+Se il motore non parte il pulsante c'è lo stesso: lì la pulizia va solo per forma, perché nessuno sa quali sono i server e i nomi della
+persona. Dopo una chiusura improvvisa con l'app sullo schermo, una riga in alto lo propone una volta. Niente parte senza un tocco.
+
+**La scadenza dei 7 giorni** (`Signing.swift`, `Expiry.swift`): data letta da `embedded.mobileprovision`; da due giorni prima una riga in alto, e una
+notifica solo a chi le ha già permesse. **Limite**: SideStore rinnova installando solo il profilo, senza toccare i file dell'app
+(`RefreshAppOperation.swift`, 0.6.3), quindi dopo un suo rinnovo l'app legge ancora la data vecchia. Per questo la frase dice "se non
+l'hai già rinnovato", la riga si chiude per quella data, e dalla seconda settimana l'app non sa più niente. Con iloader da solo ogni rinnovo
+reinstalla l'app e la data è giusta. Prove senza telefono: `prove/firma/main.swift`.
+
+Il log è diverso da Android in una cosa: nessuna domanda sul periodo (sempre gli ultimi 7 giorni, al massimo 2000 righe).

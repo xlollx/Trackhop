@@ -80,4 +80,5 @@
     <string name="ios_fell">Trackhop beklenmedik şekilde kapandı: günlük paylaşılsın mı?</string>
     <string name="ios_slow">Trackhop\'un açılması her zamankinden uzun sürüyor.</string>
     <string name="ios_blank">Sayfa açılmadı.</string>
+    <string name="ios_expires">Trackhop\'un son günü: %1$s. Daha önce yenilemediysen bundan sonra açılmaz. Yenile, silme.</string>
 </resources>

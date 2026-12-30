@@ -80,4 +80,5 @@
     <string name="ios_fell">Trackhop s\'est fermé de façon inattendue : partager le journal ?</string>
     <string name="ios_slow">Trackhop met plus de temps que d\'habitude à s\'ouvrir.</string>
     <string name="ios_blank">La page ne s\'est pas ouverte.</string>
+    <string name="ios_expires">Expiration de Trackhop : %1$s. Ensuite, il ne s\'ouvre plus, sauf si vous l\'avez déjà renouvelé. Renouvelez-le, ne le supprimez pas.</string>
 </resources>

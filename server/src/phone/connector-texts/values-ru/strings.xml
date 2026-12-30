@@ -80,4 +80,5 @@
     <string name="ios_fell">Trackhop неожиданно закрылся: поделиться журналом?</string>
     <string name="ios_slow">Trackhop открывается дольше обычного.</string>
     <string name="ios_blank">Страница не открылась.</string>
+    <string name="ios_expires">Срок действия Trackhop: %1$s. После этого он не откроется, если вы его ещё не продлили. Продлите его, не удаляйте.</string>
 </resources>

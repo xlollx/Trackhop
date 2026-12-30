@@ -13,7 +13,7 @@ struct WholeApp: App {
     var body: some Scene {
         WindowGroup {
             Behind(home: home, lock: home.lock).modifier(Foot(long: home.long))
-                .safeAreaInset(edge: .top, spacing: 0) { Fell(home: home) }
+                .safeAreaInset(edge: .top, spacing: 0) { Told(home: home) }
                 .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color(uiColor: home.sky).overlay(Color.black.opacity(home.shaded ? 0.5 : 0))) }
                 .background(Color(uiColor: home.ground).ignoresSafeArea())
                 .preferredColorScheme(home.theme)
@@ -98,20 +98,27 @@ struct Waiting: View {
     }
 }
 
-/// One quiet line after a sudden end, at the head of the pages: the log to share, or away with it.
-struct Fell: View {
+/// At the head of the pages, one quiet line at a time: after a sudden end the log to share, then that the app is about to need a renewal.
+struct Told: View {
     @ObservedObject var home: Home
+    var body: some View {
+        if home.state == .open {
+            if home.fell { Line(words: say("ios_fell"), tap: { home.shareLog() }, away: { home.fell = false }) }
+            else if let end = home.expires { Line(words: Expiry.words(end), tap: { home.read(Expiry.guide) }, away: { Expiry.sendAway(end); home.expires = nil }) }
+        }
+    }
+}
+private struct Line: View {
+    let words: String, tap: () -> Void, away: () -> Void
     @Environment(\.look) private var look
     var body: some View {
-        if home.fell, home.state == .open {
-            HStack(spacing: 4) {
-                Button { home.shareLog() } label: { Text(say("ios_fell")).font(.footnote).multilineTextAlignment(.leading).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle()) }
-                Button { home.fell = false } label: { Image(systemName: "xmark").font(.footnote.weight(.semibold)).frame(width: 44, height: 44).contentShape(Rectangle()) }
-                    .accessibilityLabel(say("ios_shut"))
-            }
-            .buttonStyle(.plain).foregroundColor(look.ink).padding(.leading, 16)
-            .background(look.surface)
+        HStack(spacing: 4) {
+            Button(action: tap) { Text(words).font(.footnote).multilineTextAlignment(.leading).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle()) }
+            Button(action: away) { Image(systemName: "xmark").font(.footnote.weight(.semibold)).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                .accessibilityLabel(say("ios_shut"))
         }
+        .buttonStyle(.plain).foregroundColor(look.ink).padding(.leading, 16)
+        .background(look.surface)
     }
 }
 

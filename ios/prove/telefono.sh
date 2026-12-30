@@ -15,7 +15,9 @@ xcrun simctl bootstatus "$PHONE" -b
 xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 || true
 XC=(-project app-intera/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" -derivedDataPath build/xcode-telefono CODE_SIGN_IDENTITY=-)
 xcodebuild build-for-testing "${XC[@]}" > "$OUT/build.log" 2>&1 || { grep -E "error:|\*\* " "$OUT/build.log" | sort -u | head -40; exit 1; }
+# How the app reads its own signature: made-up profiles and names, no simulator needed.
 END=0
+mkdir -p build; { swiftc app-intera/Trackhop/Signing.swift prove/firma/main.swift -o build/firma && build/firma; } || END=1
 TEST_RUNNER_SHOTS="$OUT/shots" xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/PhoneUITests > "$OUT/phone.log" 2>&1 || END=1
 grep -E "error:|PHONE:|Test [Cc]ase.*(passed|failed)|\*\* " "$OUT/phone.log" | sort -u | head -40 || true
 cp "$HOME"/Library/Logs/DiagnosticReports/Trackhop*.ips "$OUT/" 2>/dev/null || true

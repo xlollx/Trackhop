@@ -80,4 +80,5 @@
     <string name="ios_fell">Trackhop se cerró de forma inesperada: ¿compartir el registro?</string>
     <string name="ios_slow">Trackhop tarda más de lo normal en abrirse.</string>
     <string name="ios_blank">La página no se abrió.</string>
+    <string name="ios_expires">Trackhop caduca: %1$s. Después no se abre, salvo que ya lo hayas renovado. Renuévalo, no lo elimines.</string>
 </resources>

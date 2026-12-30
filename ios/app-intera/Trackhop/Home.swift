@@ -12,6 +12,8 @@ final class Home: NSObject, ObservableObject {
     @Published var shared: SharedFile?
     /// The last run ended all of a sudden: said once, in one line, with the log to share.
     @Published var fell = false
+    /// Until when the app opens, when that is near: [Expiry].
+    @Published var expires: Date?
     /// The first page takes so long that the person may want to do something about it.
     @Published private(set) var slow = false
     private var entered = Date()
@@ -77,6 +79,7 @@ final class Home: NSObject, ObservableObject {
         web = WKWebView(frame: .zero, configuration: about)
         super.init()
         fell = Diary.begin()
+        expires = Expiry.look()
         web.navigationDelegate = self
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = true
@@ -216,6 +219,7 @@ final class Home: NSObject, ObservableObject {
             // iOS gives about half a minute more: enough for a short sync to end, not for a long one.
             if server.busy, !keep.on { takeBackground() }
         case .active:
+            expires = Expiry.look()
             endBackground()
             if !keep.on { keep.finish(whole: false) }
             if slept { slept = false; waits = false; keep.moved(front: true); lock.arrived(on: server.locked, first: false); reach { _ in }; long.back(server); follow(); refresh() }
@@ -356,6 +360,9 @@ extension Home {
 }
 
 extension Home {
+    /// Safari's window over the app.
+    func read(_ url: URL) { top?.present(SFSafariViewController(url: url), animated: true) }
+
     /// The log as a file, for iOS's share sheet: Mail, Messages, Files. The person sees where it goes, and sends it.
     func shareLog() {
         fell = false

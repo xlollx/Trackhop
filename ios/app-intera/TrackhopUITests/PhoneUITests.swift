@@ -294,11 +294,23 @@ final class PhoneUITests: XCTestCase {
         XCTAssertFalse(line.waitForExistence(timeout: 5), "an ordinary end is told as a sudden one")
 
         #if targetEnvironment(simulator)
+        // A day and a half before the profile ends; then five days before, when there is nothing to say yet.
+        let ends = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Trackhop stops opening on'")).firstMatch
+        app.terminate(); app.launchEnvironment["ENDS"] = "outside"; app.launchEnvironment["EXPIRES"] = "36"; app.launch()
+        XCTAssert(ends.waitForExistence(timeout: 60), "nothing about the renewal")
+        shot("66-renew")
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertFalse(ends.waitForExistence(timeout: 3), "the line stays")
+        app.terminate(); app.launchEnvironment["EXPIRES"] = "120"; app.launch()
+        XCTAssert(words("Syncs").waitForExistence(timeout: 60))
+        XCTAssertFalse(ends.waitForExistence(timeout: 3), "said too early")
+        app.launchEnvironment["EXPIRES"] = nil
+
         app.terminate(); app.launchEnvironment["BROKEN"] = "1"; app.launch()
         XCTAssert(app.staticTexts["Trackhop could not start"].waitForExistence(timeout: 60))
-        shot("66-could-not-start")
+        shot("67-could-not-start")
         app.buttons["Share the log"].firstMatch.tap()
-        shareSheet("67-share-without-the-engine")
+        shareSheet("68-share-without-the-engine")
         #endif
     }
     /// iOS's share sheet with the file, closed again.

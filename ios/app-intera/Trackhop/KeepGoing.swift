@@ -40,7 +40,7 @@ final class KeepGoing {
         #if targetEnvironment(simulator)
         return ProcessInfo.processInfo.environment["GOES_ON"] != nil
         #else
-        if #available(iOS 26.0, *) { return free(for: Bundle.main.bundleIdentifier ?? "", in: allowed) != nil }
+        if #available(iOS 26.0, *) { return free() != nil }
         return false
         #endif
     }
@@ -88,12 +88,8 @@ final class KeepGoing {
 
     private static var allowed: [String] { Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String] ?? [] }
 
-    /// A new name under the app's real id, if Info.plist allows it. SideStore signs the app under a longer id, and before its
-    /// 0.6.4 left the names as they were: iOS then takes the request and never starts the task, without an error.
-    static func free(for app: String, in allowed: [String]) -> String? {
-        let name = "\(app).sync.\(UUID().uuidString.prefix(8))"
-        return allowed.contains { $0 == name || $0.hasSuffix(".*") && name.hasPrefix($0.dropLast(1)) } ? name : nil
-    }
+    /// A new name each time, from what the Info.plist of the app as it is installed allows ([Signing.taskName]).
+    private static func free() -> String? { Signing.taskName(app: Bundle.main.bundleIdentifier ?? "", allowed: allowed, run: String(UUID().uuidString.prefix(8))) }
 
     private func no(_ why: Why, _ words: String) { state = .no(why); log("a sync cannot go on off the screen: " + words) }
 
@@ -103,9 +99,9 @@ final class KeepGoing {
         #else
         guard #available(iOS 26.0, *) else { state = .no(.oldSystem); return }
         let app = Bundle.main.bundleIdentifier ?? ""
-        guard let name = Self.free(for: app, in: Self.allowed) else { return no(.names, Diary.hidden("the app is \(app), the names allowed are \(Self.allowed.joined(separator: ", "))")) }
+        guard let name = Self.free() else { return no(.names, Signing.hidden("the app is \(app), the names allowed are \(Self.allowed.joined(separator: ", "))")) }
         self.name = name
-        guard BGTaskScheduler.shared.register(forTaskWithIdentifier: name, using: .main, launchHandler: { [weak self] in self?.started($0) }) else { return no(.names, Diary.hidden("iOS did not take the name \(name)")) }
+        guard BGTaskScheduler.shared.register(forTaskWithIdentifier: name, using: .main, launchHandler: { [weak self] in self?.started($0) }) else { return no(.names, Signing.hidden("iOS did not take the name \(name)")) }
         let request = BGContinuedProcessingTaskRequest(identifier: name, title: going.title, subtitle: going.words)
         // Now or never: one that starts later, with the sync long ended, would only confuse.
         request.strategy = .fail
@@ -124,7 +120,7 @@ final class KeepGoing {
         t.expirationHandler = { [weak self] in DispatchQueue.main.async { self?.expired() } }
         told = .distantPast
         tell(before)
-        log(Diary.hidden("a sync may go on off the screen, as \(name)"))
+        log(Signing.hidden("a sync may go on off the screen, as \(name)"))
     }
 
     private func expired() {

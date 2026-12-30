@@ -80,4 +80,5 @@
     <string name="ios_fell">Trackhop wurde unerwartet beendet: Protokoll teilen?</string>
     <string name="ios_slow">Trackhop braucht länger als sonst zum Öffnen.</string>
     <string name="ios_blank">Die Seite wurde nicht geöffnet.</string>
+    <string name="ios_expires">Trackhop läuft ab: %1$s. Danach öffnet es sich nicht mehr, außer du hast es schon erneuert. Erneuere es, lösche es nicht.</string>
 </resources>

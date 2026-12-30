@@ -124,6 +124,8 @@ per gli account gratuiti e non possiamo cambiarla. **Si rinnova sull'iPhone stes
   WireGuard non riesce, chiudi del tutto SideStore, riaprila e riprova.
 - **Da sola**: SideStore ci prova in background, ma decide iOS quando. Non farci conto. Nell'app Comandi Rapidi di Apple c'è
   anche **Refresh All Apps**, che puoi far partire a orari fissi; Wi-Fi e VPN devono comunque essere accesi.
+- **Trackhop te lo ricorda** da due giorni prima, con una riga in alto e, se le permetti, con una notifica. Dopo un rinnovo fatto da
+  SideStore non può vedere la nuova data: chiudi la riga. Dalla seconda settimana non dice più niente: tieni un promemoria tuo.
 - **I tuoi dati restano** quando rinnovi. Se i 7 giorni sono passati, non cancellare l'app: rinnovala
   *(da confermare su un iPhone vero)*.
 - Il computer torna a servire solo se il file di abbinamento smette di funzionare: dopo un aggiornamento di iOS, a volte anche in altri giorni. Collega l'iPhone

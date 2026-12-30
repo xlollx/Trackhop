@@ -80,16 +80,11 @@ enum Diary {
     static var version: String { "\(info("CFBundleShortVersionString")) (\(info("CFBundleVersion"))), engine \(PhoneServer.companion.built)" }
     private static var memory: String { "\(os_proc_available_memory() / 1_048_576) MB left to the app" }
 
-    /// The id of the person's team at Apple, which SideStore adds to the app's, is theirs.
-    static func hidden(_ text: String) -> String { text.replacingOccurrences(of: "\\.[A-Z0-9]{10}(?![A-Za-z0-9])", with: ".[team]", options: .regularExpression) }
-
-    /// How the app is signed: from the profile whoever signed it left inside. Only its dates and its kind: it also names the person and their iPhones.
-    static func signed(_ profile: Data?, now: Date = Date()) -> String {
-        guard let profile, let from = profile.range(of: Data("<?xml".utf8)), let to = profile.range(of: Data("</plist>".utf8)), from.lowerBound < to.upperBound,
-              let p = try? PropertyListSerialization.propertyList(from: profile.subdata(in: from.lowerBound..<to.upperBound), format: nil) as? [String: Any],
-              let end = p["ExpirationDate"] as? Date else { return "no profile inside (App Store, TestFlight or a simulator)" }
-        let days = Int((end.timeIntervalSince(now) / 86_400).rounded(.down))
-        return "for \(p["TimeToLive"] as? Int ?? 0) days, " + (days < 0 ? "ended" : "\(days) left") + " (until \(clock.string(from: end)))"
+    /// How the app is signed.
+    private static var signed: String {
+        guard let end = Signing.ends(Expiry.profile) else { return "no profile inside (App Store, TestFlight or a simulator)" }
+        let left = Int((end.timeIntervalSinceNow / 86_400).rounded(.down))
+        return "for \(Signing.days(Expiry.profile) ?? 0) days when it was installed, until \(clock.string(from: end)) (\(left < 0 ? "renewed since then" : "\(left) days left, more if SideStore renewed it"))"
     }
 
     static func facts(_ home: Home?) -> String {
@@ -98,13 +93,12 @@ enum Diary {
         let model = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"].map { $0 + " (simulator)" } ?? machine
         let app = UIApplication.shared
         let names = (Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String] ?? []).joined(separator: ", ")
-        let profile = try? Data(contentsOf: Bundle.main.bundleURL.appendingPathComponent("embedded.mobileprovision"))
         let free = (try? folder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage
         return """
-            App: \(version), \(hidden(Bundle.main.bundleIdentifier ?? "?"))
+            App: \(version), \(Signing.hidden(Bundle.main.bundleIdentifier ?? "?"))
             iPhone: \(model), iOS \(ProcessInfo.processInfo.operatingSystemVersionString), \(memory), \(free.map { "\($0 / 1_073_741_824) GB free" } ?? "free space unknown")
-            Signed: \(signed(profile))
-            Off the screen: names allowed \(hidden(names)); \(KeepGoing.possible ? "iOS can let a sync go on" : "half a minute"); background refresh \(["restricted", "off", "on"][min(max(app.backgroundRefreshStatus.rawValue, 0), 2)]); low power \(ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off")
+            Signed: \(signed)
+            Off the screen: names allowed \(Signing.hidden(names)); \(KeepGoing.possible ? "iOS can let a sync go on" : "half a minute"); background refresh \(["restricted", "off", "on"][min(max(app.backgroundRefreshStatus.rawValue, 0), 2)]); low power \(ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off")
             Window: \(home.map { "\($0.state)" } ?? "none")
             """
     }

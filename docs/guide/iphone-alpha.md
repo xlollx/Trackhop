@@ -121,6 +121,8 @@ free accounts, and we cannot change it. **You renew it on the iPhone itself, wit
   with WireGuard, close SideStore completely, open it and try again.
 - **By itself**: SideStore tries in the background, but iOS decides when. Do not count on it. In Apple's Shortcuts app there
   is also **Refresh All Apps**, which you can run on a schedule; Wi-Fi and the VPN still have to be on.
+- **Trackhop reminds you** from two days before, with one line at the top, and with a notification if you allow them. After a renewal by
+  SideStore it cannot see the new date: close the line. From the second week on it says nothing, so keep a reminder of your own.
 - **Your data stays** when you renew. If the 7 days have passed, do not delete the app: renew it
   *(to be confirmed on a real iPhone)*.
 - The computer comes back only if the pairing file stops working: after an iOS update, sometimes on other days too. Connect the iPhone to the computer and

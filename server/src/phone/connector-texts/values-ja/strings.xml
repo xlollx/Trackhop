@@ -80,4 +80,5 @@
     <string name="ios_fell">Trackhop が予期せず終了しました。ログを共有しますか？</string>
     <string name="ios_slow">Trackhop を開くのにいつもより時間がかかっています。</string>
     <string name="ios_blank">ページを開けませんでした。</string>
+    <string name="ios_expires">Trackhop の有効期限：%1$s。すでに更新していなければ、その後は開けなくなります。削除せずに更新してください。</string>
 </resources>

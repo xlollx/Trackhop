@@ -80,4 +80,5 @@
     <string name="ios_fell">Trackhop 意外关闭：要分享日志吗？</string>
     <string name="ios_slow">Trackhop 打开的时间比平时长。</string>
     <string name="ios_blank">页面没有打开。</string>
+    <string name="ios_expires">Trackhop 到期日：%1$s。如果还没有续期，之后将无法打开。请续期，不要删除。</string>
 </resources>
