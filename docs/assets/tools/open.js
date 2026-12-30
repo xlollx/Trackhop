@@ -15,6 +15,35 @@ export async function inflate(bytes) {
   return new TextDecoder('utf-8').decode(await new Response(stream).arrayBuffer());
 }
 
+// The same playlist on streaming services (2.6.0): a link says service=id, and the address is built here, from
+// this list alone and only for an id of the shape the service gives its own. The app writes them from the same
+// list (android/core/…/sync/LinkTwins.kt, SITES): keep the two in step.
+const YOUTUBE_ID = '(?:PL[A-Za-z0-9_-]{10,60}|(?:OLAK5uy_|RDCLAK5uy_)[A-Za-z0-9_-]{20,60})';
+const TWINS = new Map([
+  ['spotify', 'Spotify', 'https://open.spotify.com/playlist/', '[A-Za-z0-9]{22}'],
+  ['apple', 'Apple Music', 'https://music.apple.com/us/playlist/', 'pl\\.[A-Za-z0-9-]{8,64}'],
+  ['ytm', 'YouTube Music', 'https://music.youtube.com/playlist?list=', YOUTUBE_ID],
+  ['youtube', 'YouTube', 'https://www.youtube.com/playlist?list=', YOUTUBE_ID],
+  ['deezer', 'Deezer', 'https://www.deezer.com/playlist/', '[0-9]{1,20}'],
+  ['tidal', 'TIDAL', 'https://tidal.com/browse/playlist/', '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'],
+  ['qobuz', 'Qobuz', 'https://open.qobuz.com/playlist/', '[0-9]{1,20}'],
+  ['anghami', 'Anghami', 'https://play.anghami.com/playlist/', '[0-9]{1,20}'],
+  ['netease', 'NetEase Cloud Music', 'https://music.163.com/#/playlist?id=', '[0-9]{1,20}'],
+  ['qqmusic', 'QQ Music', 'https://y.qq.com/n/ryqq/playlist/', '[0-9]{1,20}'],
+].map(([service, name, address, id]) => [service, { name, address, id: new RegExp('^' + id + '$') }]));
+const MAX_TWINS = 10;
+
+/** The twins among the fields of a link's first line, with their addresses: anything not known here is left out, one per service. */
+function twins(fields) {
+  const out = new Map();
+  for (const f of fields.slice(0, MAX_TWINS * 2)) {
+    const at = f.indexOf('=');
+    const service = f.slice(0, Math.max(at, 0)), id = f.slice(at + 1), site = TWINS.get(service);
+    if (site && site.id.test(id) && !out.has(service) && out.size < MAX_TWINS) out.set(service, { service, name: site.name, id, url: site.address + id });
+  }
+  return [...out.values()];
+}
+
 /** What the text says, or an error when it is not a link of ours or holds no song. */
 export function parse(text) {
   const lines = text.split('\n');
@@ -30,6 +59,7 @@ export function parse(text) {
   return {
     single: kind[0] === 'T', total: parseInt(head[2], 10) || items.length, name: head.slice(3).join('\t'), items,
     part: parts > 1 ? (parseInt(kind[1], 10) || 1) : 1, parts, first: parts > 1 ? (parseInt(kind[3], 10) || 1) : 1,
+    twins: kind[0] === 'P' ? twins(kind.slice(4)) : [],
   };
 }
 

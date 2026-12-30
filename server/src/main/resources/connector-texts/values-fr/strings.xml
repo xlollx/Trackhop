@@ -268,10 +268,7 @@
     <string name="web_last_run_2">dernière exécution : %1$s</string>
     <string name="web_not_found_on">Introuvable sur %1$s.</string>
     <string name="web_unlike_these_songs">Retirer le like de ces %1$s titres</string>
-    <string name="web_show_ticked_ones_too">Affiche aussi les cochés (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">la liste peut être enregistrée automatiquement dans le format de votre choix (CSV, M3U, texte, JSON, Lidarr) dans un dossier que vous choisissez, pour que des outils comme Lidarr puissent la lire.</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> titres</string>
-    <string name="web_no_album">sans album</string>
     <string name="diy_server_start_over">Tout recommencer</string>
     <string name="web_this_address_does_not_answer_like">Cette adresse ne répond pas comme un plugin Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Ce plugin répond à une autre adresse</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">%1$s de retour dans la liste.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">Les titres de vos playlists que votre serveur (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) n\'a pas encore : ce que vos synchros n\'y ont pas trouvé, chacun une fois. Cochez ce que vous avez obtenu : il quitte la liste. Rien n\'est téléchargé ni acheté ici.</string>
     <string name="web_none_of_your_syncs_goes_to">Aucune de vos synchros ne va encore vers votre serveur.</string>
-    <string name="web_one_line_per_track">Une ligne par titre</string>
-    <string name="web_hide_ticked_ones">Masquer les cochés (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Afficher aussi les cochés (0) : rien n\'est encore coché. Cochez un titre une fois obtenu et il s\'affiche ici.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr : Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (cette clé n\'ouvre que cette liste ; un nouveau jeton d\'API la change). Lidarr ajoute les artistes dont l\'id MusicBrainz est connu (par les ISRC des titres, ou leur nom exact).</string>
     <string name="web_the_songs_not_found_on_every">Les titres introuvables sur tous les services, pas seulement votre serveur : %1$sTitres introuvables&lt;/a>.</string>
-    <string name="web_nothing_missing">Rien ne manque</string>
-    <string name="web_or_you_got_it_all">(ou vous avez tout obtenu)</string>
-    <string name="web_buy_on_bandcamp">Acheter sur %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">de %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Cochés obtenus</string>
-    <string name="web_put_back_on_the_list_what">Remettez dans la liste ceux cochés par erreur :</string>
-    <string name="web_not_got_after_all">Pas obtenus, finalement</string>
     <string name="web_saved_tracks_in_the_file_playlist">%1$s titres enregistrés dans la playlist Fichier « %2$s » : synchronisez-la vers n\'importe quel service depuis Playlists Fichier.</string>
     <string name="web_the_songs_your_syncs_last_runs">Les titres que les dernières exécutions de vos synchros n\'ont pas trouvés, sur tous les services, chacun une fois. Téléchargez-les, ou enregistrez-les en playlist Fichier et synchronisez-la vers un autre service. Pour la liste de votre serveur, avec coches et Lidarr, voir %1$sManquants sur mon serveur&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Rien ne manque : vos synchros ont trouvé tous les titres.</string>
@@ -2179,4 +2166,12 @@
     <string name="web_exact_copies_keep_only">Les copies exactes ne gardent que ce que contient leur source : la prochaine synchro de celles-ci peut retirer l’un des deux : %1$s.</string>
     <string name="web_iphone_alpha">Tu as un iPhone ? Essaie l\'alpha : gratuite, elle s\'installe depuis un ordinateur. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">Elle en était au morceau %1$s sur %2$s : ce qu\'elle avait trouvé est gardé et ne sera pas recherché à nouveau.</string>
+    <string name="web_wanted_itself">Enregistrée et envoyée toute seule</string>
+    <string name="web_wanted_not_set">Pas encore configuré : un dossier de ce serveur ou Lidarr</string>
+    <string name="web_wanted_written">écrite : %1$s</string>
+    <string name="web_wanted_lidarr_too">aussi vers Lidarr</string>
+    <string name="web_update_the_link">Mettre à jour le lien</string>
+    <string name="web_fwatch_minute">Regardé chaque minute.</string>
+    <string name="web_fwatch_own_folder">Le serveur est partagé : utilise un dossier à toi, qui porte ton nom d\'utilisateur, par exemple /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop installé avec Flatpak ne voit pas %1$s. Si le dossier existe, ouvre-le à Trackhop, en lecture seule, avec cette commande, puis relance Trackhop : %2$s</string>
 </resources>

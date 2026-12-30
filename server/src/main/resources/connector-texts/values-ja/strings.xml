@@ -268,10 +268,7 @@
     <string name="web_last_run_2">前回の実行：%1$s</string>
     <string name="web_not_found_on">%1$s で見つかりません。</string>
     <string name="web_unlike_these_songs">これらの %1$s 曲のお気に入りを解除</string>
-    <string name="web_show_ticked_ones_too">チェック済みも表示 (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">リストは、お好みの形式（CSV、M3U、テキスト、JSON、Lidarr）で選んだフォルダに自動保存でき、Lidarr などのツールが読み込めます。</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> 曲</string>
-    <string name="web_no_album">アルバムなし</string>
     <string name="diy_server_start_over">最初からやり直す</string>
     <string name="web_this_address_does_not_answer_like">このアドレスは Trackhop のプラグインとして応答しません</string>
     <string name="web_this_plugin_answers_at_another">このプラグインは別のアドレスで応答します</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">%1$s 曲をリストに戻しました。</string>
     <string name="web_the_tracks_of_your_playlists_that_2">プレイリストにあって自分のサーバー（Navidrome、Jellyfin、Emby、Plex、Lyrion、Mopidy）にまだない曲：同期で見つからなかったものを1曲ずつ。入手したらチェックするとリストから消えます。ここでダウンロードや購入はしません。</string>
     <string name="web_none_of_your_syncs_goes_to">自分のサーバーへの同期はまだありません。</string>
-    <string name="web_one_line_per_track">1曲1行</string>
-    <string name="web_hide_ticked_ones">チェック済みを隠す（%1$s）</string>
-    <string name="web_show_ticked_ones_too_0_nothing">チェック済みも表示（0）：まだありません。入手した曲にチェックを入れるとここに出ます。</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr：Settings › Import Lists › Custom List、List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code>（このキーで開けるのはこのリストだけで、API のトークンを新しくすると変わります）。Lidarr は MusicBrainz ID がわかるアーティスト（曲の ISRC か正確な名前から）を追加します。</string>
     <string name="web_the_songs_not_found_on_every">自分のサーバーだけでなく全サービスで見つからなかった曲：%1$s見つからなかった曲&lt;/a>。</string>
-    <string name="web_nothing_missing">足りない曲はありません</string>
-    <string name="web_or_you_got_it_all">（またはすべて入手済み）</string>
-    <string name="web_buy_on_bandcamp">%1$sBandcamp&lt;/a> で購入</string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">%1$s から（%2$s）</string>
-    <string name="web_got_the_ticked_ones">チェックしたものを入手済みに</string>
-    <string name="web_put_back_on_the_list_what">間違えてチェックした曲をリストに戻す：</string>
-    <string name="web_not_got_after_all">やはり未入手</string>
     <string name="web_saved_tracks_in_the_file_playlist">%1$s 曲をファイルのプレイリスト「%2$s」に保存しました。「ファイルのプレイリスト」からどのサービスにも同期できます。</string>
     <string name="web_the_songs_your_syncs_last_runs">最近の同期で見つからなかった曲を、全サービス分、1曲ずつ。ダウンロードするか、ファイルのプレイリストに保存して別のサービスに同期できます。自分のサーバーの一覧（チェックと Lidarr 対応）は%1$sサーバーにない曲&lt;/a>へ。</string>
     <string name="web_nothing_missing_your_syncs_found">足りない曲はありません。すべて見つかりました。</string>
@@ -2179,4 +2166,12 @@
     <string name="web_exact_copies_keep_only">完全コピーは元にある曲だけを残します。次の同期の実行で、どちらか一方が外れることがあります：%1$s。</string>
     <string name="web_iphone_alpha">iPhone をお使いですか？アルファ版をお試しください。無料で、パソコンからインストールします。%1$sガイド&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s 曲中 %1$s 曲目まで進んでいました。それまでに見つけた曲は残っており、もう一度検索しません。</string>
+    <string name="web_wanted_itself">自動で保存・送信されます</string>
+    <string name="web_wanted_not_set">未設定：このサーバーのフォルダまたは Lidarr</string>
+    <string name="web_wanted_written">%1$s に書き込み</string>
+    <string name="web_wanted_lidarr_too">Lidarr にも</string>
+    <string name="web_update_the_link">リンクを更新</string>
+    <string name="web_fwatch_minute">1分ごとに確認します。</string>
+    <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>
+    <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
 </resources>

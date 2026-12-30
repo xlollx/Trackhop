@@ -58,7 +58,7 @@ internal fun Web.csvFiles() = LocalFilesProvider.dir(env).listFiles { f -> f.isF
 
 internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: String? = null): String {
     val files = csvFiles()
-    val sb = StringBuilder(undoCard(updated)).append("""<div class="card">""")
+    val sb = StringBuilder(undoCard(updated)).append(watchedFolderCard()).append("""<div class="card">""")
     if (files.isEmpty()) sb.append("""<p class="muted">${th("web_no_playlist_files_yet")}</p>""")
     // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
     if (files.size > 1) {
@@ -298,7 +298,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "lyrics" -> lyricsPage(r)
         // Discover's pages of 1.18: not found until the release switch is on (Features).
         "releases" -> if (Features.v2) releasesTool(r) else notFound(r)
-        "wanted" -> wantedPage(r)
+        "wanted" -> if (rest.getOrNull(1) == "where") wantedWherePage(r) else wantedPage(r)
         "devicelogs" -> deviceLogsPage(r)
         "notfound" -> notFoundPage(r)
         "plex" -> plexPage(r, rest.drop(1))
