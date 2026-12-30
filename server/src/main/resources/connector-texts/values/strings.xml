@@ -2178,5 +2178,5 @@
     <string name="web_told_apart">%1$s told apart: the next run looks for each song on its own</string>
     <string name="web_two_songs_from_now_on">Two songs from now on: the next run looks for each on its own.</string>
     <string name="web_exact_copies_keep_only">Exact copies keep only what their source has: the next run of these may take one of the two off: %1$s.</string>
-    <string name="web_iphone_alpha">Do you have an iPhone? Try the alpha: free, installed with SideStore. %1$sGuide&lt;/a></string>
+    <string name="web_iphone_alpha">Do you have an iPhone? Try the alpha: free, installed from a computer. %1$sGuide&lt;/a></string>
 </resources>
