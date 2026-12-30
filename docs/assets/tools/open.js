@@ -66,10 +66,22 @@ function follow(fields) {
   return { newer, url: 'songport://join#' + text };
 }
 
+/**
+ * An album or an artist (2.6.0): format version 2, so that a page or an app from before does not take it for a song
+ * called like the album. For an artist the record is the name alone.
+ */
+function one(head, f) {
+  const kind = { A: 'album', R: 'artist' }[head[1]];
+  if (!kind || !(f[0] || '').trim()) throw new Error('format');
+  const item = { title: f[0], artist: kind === 'album' ? f[1] || '' : '', isrc: /^[0-9]{8,14}$/.test(f[2] || '') ? f[2] : '' };
+  return { kind, single: true, total: 1, name: head.slice(3).join('\t'), items: [item], part: 1, parts: 1, first: 1, twins: [], follow: null };
+}
+
 /** What the text says, or an error when it is not a link of ours or holds no song. */
 export function parse(text) {
   const lines = text.split('\n');
   const head = lines[0].split('\t');
+  if (head.length > 3 && head[0] === '2') return one(head, (lines[1] || '').split('\t'));
   if (head.length < 4 || head[0] !== '1') throw new Error('format');
   const items = lines.slice(1)
     .map((l) => { const f = l.split('\t'); return { title: f[0] || '', artist: f[1] || '', isrc: f[2] || '' }; })
@@ -79,7 +91,7 @@ export function parse(text) {
   const kind = head[1].split(':');
   const parts = parseInt(kind[2], 10) > 1 ? parseInt(kind[2], 10) : 1;
   return {
-    single: kind[0] === 'T', total: parseInt(head[2], 10) || items.length, name: head.slice(3).join('\t'), items,
+    kind: '', single: kind[0] === 'T', total: parseInt(head[2], 10) || items.length, name: head.slice(3).join('\t'), items,
     part: parts > 1 ? (parseInt(kind[1], 10) || 1) : 1, parts, first: parts > 1 ? (parseInt(kind[3], 10) || 1) : 1,
     twins: kind[0] === 'P' ? twins(kind.slice(4)) : [],
     follow: kind[0] === 'P' ? follow(kind.slice(4)) : null,

@@ -25,12 +25,18 @@ import java.util.zip.Inflater
  * Every part carries them: whoever is handed one link only still gets there.
  * After them, "follow=" and an invite's fields ([com.xlollx.songport.shared.Invite.fields], percent-encoded, so without ":"):
  * whoever opens the link can follow the playlist on their own service. Off unless the user turns it on.
+ * An album or an artist (2.6.0) is a link of its own, of format version 2: "2" · "A" or "R" · 1 · name, then one
+ * record: the album's title · its artists · its UPC, or the artist's name alone. The version is another one because
+ * readers from before 2.6.0 look at nothing else: to them a "1" would be a playlist, or a song called as the album.
+ * They answer that they cannot read the link instead.
  * Tabs and line breaks inside a field become spaces. The page (docs/open.html) reads the same
  * format with DecompressionStream("deflate-raw"); keep the two in step.
  */
 object UniversalLink {
     const val BASE = "https://trackhop.org/open"
     private const val VERSION = "1"
+    /** The version of a link to an album or an artist. */
+    private const val VERSION_ONE = "2"
     private const val FOLLOW = "follow="
     /** An invitation longer than this is not one of ours. */
     private const val MAX_FOLLOW = 1200
@@ -60,6 +66,8 @@ object UniversalLink {
         val twins: List<LinkTwins.Twin> = emptyList(),
         /** The invitation to follow the playlist as it came, not checked here ([com.xlollx.songport.shared.Invite.parse] does); "": none. */
         val follow: String = "",
+        /** What the one item is, when it is no song: [Track.KIND_ALBUM] or [Track.KIND_ARTIST]. */
+        val kind: String = "",
     ) {
         val capped: Boolean get() = items.size < total
     }
@@ -116,15 +124,31 @@ object UniversalLink {
         }
     }
 
-    /** One track as a link. */
+    /** One track as a link; an album or an artist too, by its [Track.kind]. */
     fun buildTrack(t: Track): Built {
-        val fragment = encode(Shared(clean(t.title), listOf(item(t)), 1, single = true))
+        val artist = t.kind == Track.KIND_ARTIST
+        val one = if (t.kind.isEmpty()) item(t) else Item(clean(t.title), if (artist) "" else clean(t.artistLine), t.isrc?.takeIf { !artist && UPC.matches(it) })
+        val fragment = encode(Shared(clean(t.title), listOf(one), 1, single = true, kind = t.kind))
         return Built("$BASE#$fragment", 1, 1)
     }
 
+    /** What else of the song [t] can go as a link: its album, by its first artist, and that artist. An album or an artist has nothing else. */
+    fun around(t: Track): List<Track> {
+        if (t.kind.isNotEmpty()) return emptyList()
+        val artist = t.artists.firstOrNull { it.isNotBlank() }
+        return listOfNotNull(
+            t.album.takeIf { it.isNotBlank() }?.let { Track(id = "", title = it, artists = listOfNotNull(artist), kind = Track.KIND_ALBUM) },
+            artist?.let { Track(id = "", title = it, artists = listOf(it), kind = Track.KIND_ARTIST) },
+        )
+    }
+
+    private val UPC = Regex("[0-9]{8,14}")
+    private val KINDS = mapOf("A" to Track.KIND_ALBUM, "R" to Track.KIND_ARTIST)
+
     fun encode(s: Shared): String {
         val text = buildString {
-            append(VERSION).append('\t').append(if (s.single) "T" else if (s.parts > 1 || s.twins.isNotEmpty() || s.follow.isNotEmpty()) "P:${s.part}:${s.parts}:${s.first}${LinkTwins.write(s.twins)}${if (s.follow.isEmpty()) "" else ":$FOLLOW${s.follow}"}" else "P").append('\t').append(s.total).append('\t').append(clean(s.name))
+            val one = KINDS.entries.firstOrNull { it.value == s.kind }
+            if (one != null) append(VERSION_ONE).append('\t').append(one.key) else append(VERSION).append('\t').append(if (s.single) "T" else if (s.parts > 1 || s.twins.isNotEmpty() || s.follow.isNotEmpty()) "P:${s.part}:${s.parts}:${s.first}${LinkTwins.write(s.twins)}${if (s.follow.isEmpty()) "" else ":$FOLLOW${s.follow}"}" else "P").append('\t').append(s.total).append('\t').append(clean(s.name))
             for (i in s.items) append('\n').append(clean(i.title)).append('\t').append(clean(i.artist)).append('\t').append(i.isrc.orEmpty())
         }
         val deflater = Deflater(Deflater.BEST_COMPRESSION, true)
@@ -136,8 +160,18 @@ object UniversalLink {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(out.toByteArray())
     }
 
-    /** A link (or its fragment alone) back to what it carries; null when it is not one of ours. */
-    fun parse(link: String): Shared? = runCatching {
+    /** Our links inside a message or a text that was shared: the fragment is the first group. One longer than Trackhop makes is not opened. */
+    val IN_TEXT = Regex("""https?://(?:www\.)?trackhop\.org/open(?:\.html)?/?#([A-Za-z0-9_-]{8,8000})(?![A-Za-z0-9_-])""")
+
+    /** [link] was made by a later Trackhop: a version or a kind of link not known here. To be said as "update", not as damaged. */
+    fun newer(link: String): Boolean {
+        val head = unpack(link)?.substringBefore('\n')?.split('\t', limit = 4)?.takeIf { it.size == 4 } ?: return false
+        val version = head[0].takeIf { Regex("[1-9][0-9]{0,3}").matches(it) }?.toInt() ?: return false
+        return version > VERSION_ONE.toInt() || head[0] == VERSION_ONE && head[1] !in KINDS
+    }
+
+    /** The text of a link or of its fragment alone; null when there is none in it. */
+    private fun unpack(link: String): String? = runCatching {
         val fragment = link.substringAfter('#', link).trim()
         val bytes = Base64.getUrlDecoder().decode(fragment)
         val inflater = Inflater(true)
@@ -151,8 +185,18 @@ object UniversalLink {
             if (out.size() > MAX_TEXT) return null
         }
         inflater.end()
-        val lines = out.toString(Charsets.UTF_8.name()).split('\n')
+        out.toString(Charsets.UTF_8.name())
+    }.getOrNull()
+
+    /** A link (or its fragment alone) back to what it carries; null when it is not one of ours. */
+    fun parse(link: String): Shared? = runCatching {
+        val lines = unpack(link)?.split('\n') ?: return null
         val head = lines.first().split('\t', limit = 4)
+        if (head.size == 4 && head[0] == VERSION_ONE) {
+            val f = lines.getOrNull(1)?.split('\t') ?: return null
+            val kind = KINDS[head[1]]?.takeIf { f[0].isNotBlank() } ?: return null
+            return Shared(head[3], listOf(Item(f[0], if (kind == Track.KIND_ARTIST) "" else f.getOrElse(1) { "" }, f.getOrNull(2)?.takeIf { UPC.matches(it) })), 1, single = true, kind = kind)
+        }
         if (head.size < 4 || head[0] != VERSION) return null
         val items = lines.drop(1).map { l ->
             val f = l.split('\t')

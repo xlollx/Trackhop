@@ -17,8 +17,6 @@ import kotlinx.coroutines.sync.withPermit
  * sent. A message is one call, in the order of the chat; [once] makes the playlist.
  */
 object ChatSongs {
-    /** A message can hold a playlist sent as a Trackhop link; a longer one than Trackhop makes is not opened. */
-    private val OWN_LINK = Regex("""https?://(?:www\.)?trackhop\.org/open(?:\.html)?/?#([A-Za-z0-9_-]{8,8000})(?![A-Za-z0-9_-])""")
     private val ADDRESS = Regex("""https?://[^\s<>"'\\\])]+""")
     private val AUDIO_END = Regex("""\.(?:mp3|m4a|flac|ogg|oga|opus|wav|aac|wma|aiff?|alac|webm)$""", RegexOption.IGNORE_CASE)
 
@@ -59,8 +57,8 @@ object ChatSongs {
     fun text(text: String, at: Long = 0): List<SongsInText.Found> {
         if (!mayName(text)) return emptyList()
         val out = ArrayList<SongsInText.Found>()
-        val rest = OWN_LINK.replace(text) { m ->
-            UniversalLink.parse(m.groupValues[1])?.items?.filter { it.title.isNotBlank() }?.forEach { i ->
+        val rest = UniversalLink.IN_TEXT.replace(text) { m ->
+            UniversalLink.parse(m.groupValues[1])?.takeIf { it.kind.isEmpty() }?.items?.filter { it.title.isNotBlank() }?.forEach { i ->
                 out += SongsInText.Found(CsvCodec.withStableId(CsvCodec.credited(Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), isrc = i.isrc), i.artist)))
             }
             " "
