@@ -290,7 +290,14 @@ common errors.
 
 Videos and articles that mention Trackhop (made one? open an issue and tell me):
 
+- ✎ [2026→2027: services worth a look](https://thorium-blog.com/2026-to-2027/): とりうむブログ (Japanese; title translated)
+- ✎ [The 2026 Tools List, part 2](https://utilitybox.wales/blog/2026-tools-list-part-2/): BastardAcademic, UtilityBox (English)
+- ✎ [Works wonders for moving BIG playlists from Spotify to YT](https://www.reddit.com/r/YouTubeMusicClients/comments/1yu1vy1/need_a_good_recommendation/): Biggie1964, Reddit (English)
+- ▶ [Your playlists drift apart. One free app keeps them identical, on a schedule.](https://www.instagram.com/reel/DhU5EXSqqr8/): Réy's GitHub Directory (@rey.git), Instagram (English)
+- ▶ [Changed music app and don't want to lose your playlists?](https://www.instagram.com/reel/DhRLvX0RDIK/): Apps gratis · código abierto (@helhestai), Instagram (Spanish; title translated)
+- ✎ [Claude Code Projects Are Coming for Your Paid App Subscriptions](https://developerscodex.com/claude-code-personal-apps/): Developers Codex (English)
 - ▶ [The best new free apps of 2026 to try](https://www.youtube.com/watch?v=OOUwhhSCNew): بوبوس بالعربي, YouTube (Arabic; title translated)
+- ✎ [11 Best New Android Apps (December 2026)](https://360-reader.com/best-new-android-apps-december-2026/): Rashmi Mishra, 360 Reader (English)
 - ▶ [17 secret repositories that replace paid software, Vol. 23](https://www.youtube.com/watch?v=iupv33P8Nug&t=170s): Geek nos negócios, YouTube (Portuguese; title translated)
 - ▶ [Trackhop: sync your playlists across all your music services](https://www.youtube.com/shorts/ZMNyeOdYqno): Daniel Bueno, YouTube (Spanish; title translated)
 - ✎ [Trackhop: sync your playlists across all your music services](https://danielbuenotecnologia.wordpress.com/2026/11/25/trackhop-sincroniza-tus-playlists-entre-todos-tus-servicios-de-musica/): Daniel Bueno, tecnología para todos, blog (Spanish; title translated)

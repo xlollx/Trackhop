@@ -1,11 +1,53 @@
 # "They talk about Trackhop": videos and articles that mention it, newest first. Checked weekly.
-# kind: video or article; lang: the language it is in.
+# kind: video or article (a post counts as one); lang: the language it is in.
+- title: "2026→2027｜気になるサービス"
+  source: とりうむブログ (thorium-blog)
+  url: https://thorium-blog.com/2026-to-2027/
+  kind: article
+  lang: ja
+  date: 2026-12-29
+- title: "The 2026 Tools List, part 2"
+  source: BastardAcademic on UtilityBox
+  url: https://utilitybox.wales/blog/2026-tools-list-part-2/
+  kind: article
+  lang: en
+  date: 2026-12-28
+- title: "Works wonders for moving BIG playlists from Spotify to YT"
+  source: Biggie1964 on Reddit, r/YouTubeMusicClients
+  url: https://www.reddit.com/r/YouTubeMusicClients/comments/1yu1vy1/need_a_good_recommendation/
+  kind: article
+  lang: en
+  date: 2026-12-27
+- title: "Your playlists drift apart. One free app keeps them identical, on a schedule."
+  source: Réy's GitHub Directory (@rey.git) on Instagram
+  url: https://www.instagram.com/reel/DhU5EXSqqr8/
+  kind: video
+  lang: en
+  date: 2026-12-24
+- title: "¿Te cambiaste de app de música y no quieres perder tus playlists?"
+  source: Apps gratis · código abierto (@helhestai) on Instagram
+  url: https://www.instagram.com/reel/DhRLvX0RDIK/
+  kind: video
+  lang: es
+  date: 2026-12-23
+- title: "Claude Code Projects Are Coming for Your Paid App Subscriptions"
+  source: Developers Codex
+  url: https://developerscodex.com/claude-code-personal-apps/
+  kind: article
+  lang: en
+  date: 2026-12-16
 - title: "أفضل تطبيقات مجانية جديدة في 2026 لازم تجربها"
   source: بوبوس بالعربي (YouTube)
   url: https://www.youtube.com/watch?v=OOUwhhSCNew
   kind: video
   lang: ar
   date: 2026-12-03
+- title: "11 Best New Android Apps (December 2026)"
+  source: Rashmi Mishra on 360 Reader
+  url: https://360-reader.com/best-new-android-apps-december-2026/
+  kind: article
+  lang: en
+  date: 2026-12-02
 - title: "17 REPOSITÓRIOS SECRETOS Que Substituem Programas PAGOS (Ditado e Ata de Reunião GRÁTIS) | Vol. 23"
   source: Geek nos negócios (YouTube)
   url: https://www.youtube.com/watch?v=iupv33P8Nug&t=170s
