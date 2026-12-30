@@ -2,6 +2,7 @@ package com.xlollx.songport.flows
 
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -158,7 +160,8 @@ class SendPlaylistFlowTest : FlowTest() {
         scrollTo(field(R.string.shared_ntfy_server)).performTextReplacement(relay.url)
         compose.waitForIdle()
         snapshot("follow-1-start-light-below")
-        tap(compose.onAllNodes(hasClickAction() and hasText(s(R.string.follow_start))).onFirst(), "yes")
+        // The keyboard comes up in its own time and moves the button: pressed by its action, not by its place.
+        compose.onAllNodes(hasClickAction() and hasText(s(R.string.follow_start))).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         waitText(s(R.string.follow_key_note), ms = 30_000)
         val g = store.data.groups.single { it.follow }
         val link = copiedText()
