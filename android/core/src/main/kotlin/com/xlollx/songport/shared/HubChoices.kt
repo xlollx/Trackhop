@@ -86,6 +86,38 @@ internal object HubChoices {
     }
 
     /**
+     * Before [job], between the list and a member's playlist, either way: a song of that playlist that is several tracks on another
+     * member's service ([com.xlollx.songport.sync.SongParts]) is those same tracks of the list, where the list has them all. Written under the list's
+     * ids, where both ways look; not for a song the list has as one already.
+     */
+    fun takeParts(env: Env, job: SyncJob) {
+        val up = Nway.isHub(env, job.target)
+        if (!up && !Nway.isHub(env, job.source)) return
+        val mine = if (up) job.source else job.target
+        val d = env.store.data
+        if (d.reviewDecisions.values.none { it.tracks.size > 1 }) return
+        val out = HashMap<String, ReviewDecision>()
+        for (o in Nway.members(d.jobs, (if (up) job.target else job.source).playlistId.orEmpty())) {
+            if (o.down.id == job.id || o.up?.id == job.id) continue
+            val several = com.xlollx.songport.sync.SongParts.between(d, mine.provider, FileStore.matchTarget(o.playlist.provider, o.playlist.playlistId))
+            if (several.isEmpty()) continue
+            val listed = HashMap<String, String>()
+            idsOn(d, o).forEach { (id, there) -> there.forEach { listed.putIfAbsent(it, id) } }
+            for ((song, parts) in several) {
+                val key = FileStore.cacheKey(mine.provider, song, SharedProvider.ID)
+                if (key in out || env.store.cachedMatch(mine.provider, song, SharedProvider.ID) != null || env.store.hasDecision(mine.provider, song, SharedProvider.ID)) continue
+                val tracks = parts.map { p -> listed[p.id]?.let { p.copy(id = it) } ?: return@map null }
+                if (null in tracks || tracks.distinctBy { it!!.id }.size < tracks.size) continue
+                val choice = d.reviewDecisions[FileStore.cacheKey(mine.provider, song, FileStore.matchTarget(o.playlist.provider, o.playlist.playlistId))] ?: continue
+                out[key] = choice.copy(track = tracks.first()!!.id, tracks = tracks.filterNotNull())
+            }
+        }
+        if (out.isEmpty()) return
+        env.store.recordDecisions(out)
+        env.store.putMatches(out.mapValues { it.value.track!! })
+    }
+
+    /**
      * For [job], from a member's playlist to the list: the list's songs that are several tracks on that member's service
      * ([com.xlollx.songport.sync.SongParts]), as it was chosen in a sync from another playlist of the group. Without them the
      * tracks would reach the list as songs of their own, beside the one they are.

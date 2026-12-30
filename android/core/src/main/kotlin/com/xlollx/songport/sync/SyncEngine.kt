@@ -1022,7 +1022,7 @@ class SyncEngine(
         // Into a member of a multi sync: what the user chose before for the same songs of the group's other playlists.
         val ignoredElsewhere = com.xlollx.songport.shared.HubChoices.take(env, job, srcTracks, dstKey)
         knownMatches(src, srcTracks, dst, dstKey, kind)
-        val parts = PartsPlan.of(store, src.id, FileStore.matchTarget(src.id, srcPlaylistId), dst.id, dstKey, srcTracks, allSource.mapTo(HashSet()) { it.id }, com.xlollx.songport.shared.HubChoices.wholes(env, job))
+        val parts = PartsPlan.of(env, job, src.id, dst.id, dstKey, srcTracks, allSource.mapTo(HashSet()) { it.id })
         // Settings › Blocklist: never added here, whatever the source holds (one already on the target stays).
         val block = Blocklist.checker(store.data.settings, job)
         versionLooked -= dst.id; versionMarked -= dst.id
@@ -2029,7 +2029,7 @@ class SyncEngine(
                 val onSource = s in allSourceIds
                 val onTarget = d in dstById || d in dstFileIds
                 // Looked for again and found: its new link takes the place of the one to the song that went.
-                if (d in parts.replaced || s in parts.replaced || s in lookAgain && (s in presentLinks || s in addingLinks)) return@filter false
+                if (d in parts.replaced || s in parts.gone || s in lookAgain && (s in presentLinks || s in addingLinks)) return@filter false
                 (onSource && onTarget) || (onSource && !onTarget && !allSource.any { it.id == s && addedSince(it) }) ||
                     (onTarget && !onSource && dstById[d]?.let { addedSince(it) } != true) ||
                     // Removed from the others while its page was missing here: listed again, it is to go, and is no new song. With its entry gone from here too, it is.

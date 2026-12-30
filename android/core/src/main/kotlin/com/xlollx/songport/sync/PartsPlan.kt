@@ -1,8 +1,11 @@
 package com.xlollx.songport.sync
 
 import com.xlollx.songport.data.FileStore
+import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.model.WholeSong
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.shared.HubChoices
 
 /**
  * The songs that are several tracks ([SongParts]), for one run of a sync from [srcId] to [dstKey]: those of the source
@@ -14,10 +17,12 @@ internal class PartsPlan(
     private val store: FileStore, private val srcId: String, private val dstKey: String, private val srcTracks: List<Track>, private val sourceIds: Set<String>,
     /** Every song that is several tracks between the two, whichever playlist it is of. */
     known: Map<String, List<SongPart>>,
-    private val wholes: List<Whole>,
+    private var wholes: List<Whole>,
+    /** The source's ids of before, of the tracks of [wholes] that its server numbered anew. */
+    val gone: Set<String>,
 ) {
-    /** A song [id] of the target that is [parts] in the source. */
-    class Whole(val id: String, val parts: List<String>, val name: Named?)
+    /** A song [id] of the target that is [parts] in the source. [key]: where that was chosen, for a song that may get another id. */
+    class Whole(val id: String, val parts: List<String>, val name: Named?, val key: String? = null)
 
     private val split = LinkedHashMap<String, List<SongPart>>()
     /** Songs back in the source under another id, with the choice made for the one they had. */
@@ -82,10 +87,10 @@ internal class PartsPlan(
      * it has no more loses its id, and its song waits for the person. What is found is kept at once.
      */
     suspend fun renew(dstTracks: List<Track>, listed: (String) -> Boolean, lost: (suspend (List<String>) -> Set<String>?)?, find: suspend (SongPart) -> Track?) {
-        if (split.isEmpty()) return
+        if (none) return
         val byName by lazy { dstTracks.filter { it.title.isNotBlank() && it.kind.isEmpty() }.groupBy { Wanted.titleKey(it) } }
         val byId = dstTracks.associateBy { it.id }
-        val away = split.values.flatten().filter { it.id.isNotBlank() && !listed(it.id) }.map { it.id }.distinct()
+        val away = (split.values.flatten().map { it.id } + wholes.filter { it.key != null }.map { it.id }).filter { it.isNotBlank() && !listed(it) }.distinct()
         val gone = if (away.isEmpty() || lost == null) emptySet() else lost(away).orEmpty()
         val renewed = LinkedHashMap<String, List<SongPart>>()
         for ((sid, parts) in split) {
@@ -108,6 +113,21 @@ internal class PartsPlan(
         split += renewed
         for ((sid, l) in renewed) l.forEach { if (it.id.isNotBlank()) songOf.putIfAbsent(it.id, sid) }
         store.renewParts(renewed.mapKeys { key(it.key) }.filterKeys { it !in carried })
+        // The one song of the target that several here are, under the id it has now: the choice goes with it. Gone for good, they are songs of their own.
+        wholes = wholes.mapNotNull { w ->
+            val name = w.name?.takeIf { w.key != null && !listed(w.id) && it.title.isNotBlank() } ?: return@mapNotNull w
+            val one = name.track(w.id)
+            val now = byName[Wanted.titleKey(one)]?.firstOrNull() ?: if (w.id in gone) find(SongPart.of(one)) else return@mapNotNull w
+            replaced[w.id] = now?.id.orEmpty()
+            val choice = store.data.reviewDecisions[w.key!!]
+            if (now == null || choice == null) return@mapNotNull null
+            val key = w.key.substringBefore(':') + ":" + now.id + ">" + w.key.substringAfterLast('>')
+            store.recordDecisions(mapOf(key to choice.copy(source = Named.of(now) ?: choice.source)))
+            store.putMatches(mapOf(key to choice.tracks.first().id))
+            Whole(now.id, w.parts, name, key)
+        }
+        byPart.clear()
+        for (w in wholes) w.parts.forEach { byPart.putIfAbsent(it, w) }
     }
 
     /** What the end of the search is given of the run: its own lists, filled here. */
@@ -213,13 +233,31 @@ internal class PartsPlan(
     }
 
     companion object {
-        /** For the run from [srcId] ([srcTarget]: as the target of the way back) to [dstKey]. [elsewhere]: more songs of the target known to be several here. */
-        fun of(store: FileStore, srcId: String, srcTarget: String, dstId: String, dstKey: String, srcTracks: List<Track>, sourceIds: Set<String>, elsewhere: List<Whole>): PartsPlan {
+        /** For the run of [job] from [srcId] to [dstKey] ([FileStore.matchTarget] of the target's [dstId]). */
+        fun of(env: Env, job: SyncJob, srcId: String, dstId: String, dstKey: String, srcTracks: List<Track>, sourceIds: Set<String>): PartsPlan {
+            HubChoices.takeParts(env, job)
+            val store = env.store
             val d = store.data
-            val back = SongParts.between(d, dstId, srcTarget).filterValues { l -> l.none { it.id.isBlank() } }
-                .map { (w, l) -> Whole(w, l.map { it.id }, d.reviewDecisions[FileStore.cacheKey(dstId, w, srcTarget)]?.source) }
+            val srcTarget = FileStore.matchTarget(srcId, job.source.playlistId)
+            // The tracks here of a song there, under the ids they have now: their own names say which they are.
+            val byName by lazy { srcTracks.filter { it.title.isNotBlank() && it.kind.isEmpty() }.groupBy { Wanted.titleKey(it) } }
+            val old = HashSet<String>()
+            val renewed = HashMap<String, List<SongPart>>()
+            val back = SongParts.between(d, dstId, srcTarget).map { (w, l) ->
+                val key = FileStore.cacheKey(dstId, w, srcTarget)
+                val now = l.map { p ->
+                    if (p.id in sourceIds || p.title.isBlank()) return@map p
+                    val t = byName[Wanted.titleKey(p.track())]?.firstOrNull { t -> l.none { it.id == t.id } } ?: return@map p
+                    if (p.id.isNotBlank()) old += p.id
+                    SongPart.of(t)
+                }
+                if (now != l && now.distinctBy { it.id }.size == now.size) renewed[key] = now
+                Whole(w, (renewed[key] ?: l).map { it.id }, d.reviewDecisions[key]?.source, key)
+            }.filter { w -> w.parts.none { it.isBlank() } }
+            store.renewParts(renewed)
             val ids = back.mapTo(HashSet()) { it.id }
-            return PartsPlan(store, srcId, dstKey, srcTracks, sourceIds, SongParts.between(d, srcId, dstKey), (back + elsewhere.filter { it.id !in ids }).filter { w -> w.parts.any { it in sourceIds } })
+            val wholes = back + HubChoices.wholes(env, job).filter { it.id !in ids }
+            return PartsPlan(store, srcId, dstKey, srcTracks, sourceIds, SongParts.between(store.data, srcId, dstKey), wholes.filter { w -> w.parts.any { it in sourceIds } }, old)
         }
     }
 }

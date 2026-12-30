@@ -111,7 +111,7 @@ class SongPartsKeptTest {
     )
 
     /** Three runs of [sync]: the two playlists are what they were, song by song. */
-    private fun stays(name: String, sync: () -> List<SyncReport>) {
+    private fun stays(name: String, sync: () -> List<SyncReport>, new: Boolean = false) {
         combos++
         val before = titles(a) to titles(b)
         for (n in 1..3) {
@@ -119,7 +119,8 @@ class SongPartsKeptTest {
             if (!r.all { it.ok }) failures += "$name, run $n: ${r.map { it.error }}"
             for ((side, was, now) in listOf(Triple("source", before.first, titles(a)), Triple("target", before.second, titles(b))))
                 if (was != now) { failures += "$name, run $n, $side: +${now - was.toSet()} -${was - now.toSet()}${if (now.size != now.toSet().size) " twice: $now" else ""}"; return }
-            if (r.any { it.added + it.removed > 0 }) failures += "$name, run $n: said +${r.sumOf { it.added }} -${r.sumOf { it.removed }}"
+            // A multi sync's own list is filled by its first run.
+            if (r.any { it.added + it.removed > 0 } && !(new && n == 1)) failures += "$name, run $n: said +${r.sumOf { it.added }} -${r.sumOf { it.removed }}"
         }
     }
 
@@ -138,7 +139,7 @@ class SongPartsKeptTest {
                 if (state != "from nothing") { sync(); if (state == "left by 2.5.0") asLeftBy250() }
                 if (said == "after") choose(flip)
                 give(then)
-                stays("$mode, $state, chosen $said, first=$first then=$then, flip=$flip", sync)
+                stays("$mode, $state, chosen $said, first=$first then=$then, flip=$flip", sync, new = state == "from nothing")
             }
         }
         println("SONG-PARTS|$combos combinations, ${failures.size} failures")
