@@ -149,6 +149,12 @@ data class Invite(
     companion object {
         /** The version of the invites to follow; one with a higher number needs a newer Trackhop ([newer]). */
         const val FOLLOW_VERSION = 1
+        /**
+         * All that an invite to follow of this version may say. One with anything else was made by a later Trackhop
+         * (a password, several playlists…) and is not followed by half: [newer]. So a new field needs no new version,
+         * and a new home for the songs is a new [transport].
+         */
+        private val FOLLOW_FIELDS = setOf("v", "p", "k", "t", "n", "s", "x", "a")
         const val FOLDER = "folder"
         const val NTFY = "ntfy"
         const val SERVER = "server"
@@ -181,7 +187,7 @@ data class Invite(
             val params = paramsOf(text) ?: return null
             val collection = "g" !in params && "c" in params
             val follow = !collection && "g" !in params && "p" in params
-            if (follow && (params["v"]?.toIntOrNull() != FOLLOW_VERSION || params["t"] != NTFY && params["t"] != SERVER)) return null
+            if (follow && (params["v"]?.toIntOrNull() != FOLLOW_VERSION || params["t"] != NTFY && params["t"] != SERVER || !params.keys.all { it in FOLLOW_FIELDS })) return null
             val id = (params["g"] ?: params["c"] ?: params["p"])?.takeIf { ID.matches(it) } ?: return null
             val key = params["k"]?.takeIf { KEY_TEXT.matches(it) && B64.decode(it)?.let { k -> k.size == 32 && Ed25519.usableKey(k) } == true } ?: return null
             val name = params["n"]?.let { plainOf(it, MAX_NAME).trim() }?.takeIf { it.isNotEmpty() } ?: return null
@@ -197,13 +203,14 @@ data class Invite(
         }
 
         /**
-         * [text] is an invite a newer Trackhop made: a later version, or a way to meet this one does not
+         * [text] is an invite a newer Trackhop made: a later version, a way to meet or (to follow) a field this one does not
          * know. Said as "update Trackhop", not as a damaged link.
          */
         fun newer(text: String): Boolean {
             val params = paramsOf(text) ?: return false
             val id = params["g"] ?: params["c"] ?: params["p"] ?: return false
             if (!ID.matches(id)) return false
+            if ("g" !in params && "c" !in params && !params.keys.all { it in FOLLOW_FIELDS }) return true
             return (params["v"]?.toIntOrNull() ?: FOLLOW_VERSION) > FOLLOW_VERSION || (params["t"] ?: FOLDER).let { it != FOLDER && it != NTFY && it != SERVER && Regex("[a-z0-9-]{1,20}").matches(it) }
         }
 

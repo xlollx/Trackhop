@@ -160,7 +160,7 @@ class PlaylistFollowTest {
     /** The same strings the page's test reads (docs/assets/tools/open.fixtures.json). */
     @Test fun theInvitationsOfOurLinks() {
         val all = Json.parseToJsonElement(File("../../docs/assets/tools/open.fixtures.json").readText()).jsonObject.getValue("follow").jsonArray.map { it.jsonObject }
-        assertEquals(8, all.size)
+        assertEquals(9, all.size)
         for (f in all) {
             fun s(k: String) = f.getValue(k).jsonPrimitive.content
             val link = UniversalLink.BASE + "#" + s("fragment")

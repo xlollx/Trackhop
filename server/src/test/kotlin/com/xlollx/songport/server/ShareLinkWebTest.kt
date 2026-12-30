@@ -101,8 +101,8 @@ class ShareLinkWebTest {
         assertTrue("the button of the card", before.contains("?send=1#send"))
         assertFalse("no link before it is asked for", before.contains("name=\"with_spotify\""))
         val card = get("$page?send=1").body()
-        assertTrue(card.contains("name=\"with_spotify\" checked"))
-        assertTrue("a private one cannot be ticked", card.contains("name=\"with_deezer\" disabled"))
+        assertTrue(card.contains("name=\"with_spotify\" value=\"1\" checked"))
+        assertTrue("a private one cannot be ticked", card.contains("name=\"with_deezer\" value=\"1\" disabled"))
         assertEquals(listOf("spotify"), inLink(card))
     }
 

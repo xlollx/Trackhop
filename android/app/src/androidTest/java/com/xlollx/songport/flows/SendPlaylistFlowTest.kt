@@ -180,11 +180,9 @@ class SendPlaylistFlowTest : FlowTest() {
         assertFalse(exists(s(R.string.shared_change_server)))
 
         // Whoever got the link, with nothing of all that on their phone: their service, no name, and the songs come.
-        // (The page is left first: the screen that launch() replaces would take the request for itself.)
-        back()
-        waitGone(s(R.string.follow_who_none))
         store.update { it.copy(groups = emptyList(), jobs = emptyList()) }
-        launch(shareIntent("Road Trip: $link"))
+        // Handed to the screen that is open, as Android does: launch() would start a second one, and the first would take the request.
+        app.startActivity(shareIntent("Road Trip: $link").setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         waitText(s(R.string.follow_join_hint), ms = 30_000)
         snapshot("follow-4-join-light")
         tap(compose.onAllNodes(hasClickAction() and hasText(s(R.string.follow_join_title))).onFirst(), "follow")
