@@ -392,6 +392,27 @@ class MultiSyncWebTest {
         assertTrue(post("/multi/${g.id}/add", "service=fd&playlist=likes&way=keep").location().contains("ok="))
     }
 
+    /** Preview, as in the app's editor: what the first sync does on each playlist, counted from what is there; nothing is made until Create and sync. */
+    @Test fun aNewMultiSyncIsPreviewedFirst() {
+        fa.lists["mix"] = (1..4).map { fa.song(it) }.toMutableList(); fb.lists["bmix"] = (3..5).map { fb.song(it) }.toMutableList()
+        fun preview(form: String): String {
+            val at = post("/multi", "$form&see=1").location()
+            assertTrue(at, at.startsWith("/tools/task/"))
+            repeat(100) { get(at).body().let { if ("What happens at the first sync" in it && "nway-block" in it) return it }; Thread.sleep(50) }
+            throw AssertionError(get(at).body())
+        }
+        assertTrue("name=\"see\" value=\"1\"" in get("/multi/new?src=fa").body())
+        val one = preview("src=fa&srcPlaylist=mix&name=Mix&target=fb&pl.fb=bmix&way.fb=exact&target=fd&pl.fd=&way.fd=keep&every=1440&at=09%3A00")
+        assertTrue(one, "stays as it is: the others get its 4 tracks" in one && "becomes an exact copy: 4 tracks, 1 of its own removed" in one && "new playlist with 4 tracks" in one)
+        assertTrue(env.store.data.groups.isEmpty() && env.store.data.jobs.isEmpty())
+        for (field in listOf("name=\"target\" value=\"fb\"", "name=\"way.fb\" value=\"exact\"", "name=\"at\" value=\"09:00\"")) assertTrue(field, field in one)
+        assertTrue("the button itself is not sent on", "name=\"see\"" !in one)
+        val equal = preview("kind=equal&name=Mix&target=fa&pl.fa=mix&way.fa=two_way&target=fb&pl.fb=bmix&way.fb=two_way&every=1440&at=09%3A00")
+        assertTrue(equal, "Their songs are merged: +1 on" in equal && "+2 on" in equal)
+        // What cannot be made says why in the form, as the save does.
+        assertTrue("err=" in post("/multi", "src=fa&srcPlaylist=mix&name=Mix&see=1").location())
+    }
+
     /** An exact copy of a playlist that exists is asked first on every way to it, as in the app; a new one loses nothing. */
     @Test fun anExactCopyOfAPlaylistWithSongsIsAskedFirst() {
         fb.lists["bmix"] = (1..5).map { fb.song(it) }.toMutableList(); fd.lists["dmix"] = mutableListOf(fd.song(3)); fd.lists["other"] = mutableListOf(fd.song(4))
