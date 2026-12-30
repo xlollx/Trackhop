@@ -7,6 +7,7 @@ import com.xlollx.songport.providers.LastFmProvider
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.sync.HopbackMonth
 import com.xlollx.songport.sync.Listening
+import com.xlollx.songport.sync.ListeningExport
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -180,6 +181,24 @@ class HopbackMonthWebTest {
         com.xlollx.songport.sync.HopbackLeftOut.list(env).forEach { post("/tools/hopback/left-out", "from" to "lifetime", "back" to it.id) }
         assertEquals("1234", api("GET", "hopback/$id").second.s("plays"))
         assertFalse("id=\"hb-left\"" in page("/tools/hopback/$id"))
+    }
+
+    @Test fun theAllTimeStatsHaveACardAndTheirRowsLeaveOutToo() {
+        assertEquals(404, client.send(HttpRequest.newBuilder(URI("$base/tools/lifetime/card.png")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofByteArray()).statusCode())
+        val b = ListeningExport.Builder()
+        repeat(5) { b.add(ListeningExport.Play(1_700_000_000_000 + it, 60_000, "Rain", "Kids <Band>", source = ListeningExport.Source.SPOTIFY)) }
+        b.add(ListeningExport.Play(1_700_000_100_000, 60_000, "Song", "Band A", source = ListeningExport.Source.SPOTIFY))
+        ListeningExport.keep(env, b.build())
+        val png = client.send(HttpRequest.newBuilder(URI("$base/tools/lifetime/card.png")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofByteArray())
+        assertEquals(200, png.statusCode())
+        assertEquals(1080, javax.imageio.ImageIO.read(png.body().inputStream()).width)
+        assertTrue("Kids &lt;Band&gt;" in page("/tools/lifetime"))
+        val out = post("/tools/hopback/left-out", "from" to "lifetime", "artist" to "Kids <Band>")
+        assertTrue(out.headers().firstValue("Location").get().startsWith("/tools/lifetime?ok="))
+        val html = page("/tools/lifetime")
+        assertFalse(html, "Rain" in html)
+        assertTrue("the way to put it back", "id=\"hb-left\"" in html && "Kids &lt;Band&gt;" in html)
+        assertEquals("the file's sums stay", 6, ListeningExport.kept(env)!!.plays)
     }
 
     @Test fun theTwoPagesPointAtEachOther() {

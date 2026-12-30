@@ -532,10 +532,13 @@ internal object ServerWrapped {
     fun subtitle(env: ServerEnv): String = env.text("hopback_subtitle")
 
     /** The card in the page's language where this system has its letters (a small container has none for Japanese), else in English. */
-    fun page(env: ServerEnv, w: Wrapped.Saved): ByteArray? {
+    fun page(env: ServerEnv, w: Wrapped.Saved): ByteArray? = inItsLetters { png(w, subtitle(env)) }
+
+    /** [draw]'s picture in the page's language, or in English where this system has no letters for it. */
+    internal fun <T> inItsLetters(draw: () -> T): T {
         val said = Texts.speaking.get()
         if (said != null && Font(Font.SANS_SERIF, Font.PLAIN, 28).canDisplayUpTo(tx("web_top_songs")) >= 0) Texts.speaking.set(Strings.english)
-        try { return png(w, subtitle(env)) } finally { Texts.speaking.set(said) }
+        try { return draw() } finally { Texts.speaking.set(said) }
     }
 
     /**
@@ -557,8 +560,28 @@ internal object ServerWrapped {
 
     private fun color(c: Int, alpha: Int = 255) = Color((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF, alpha)
 
-    private fun draw(w: Wrapped.Saved, subtitle: String?): ByteArray {
-        val tones = PosterPalette.tones(IntArray(0), w.topArtist ?: w.id, PosterPalette.Layout.CLASSIC)
+    /** What a card says: rows of (name, the line under it, how much), [mark]: Hopback's wordmark on top with these words after it. */
+    internal class Sheet(
+        val seed: String, val mark: String?, val eyebrow: String, val headline: String, val sub: String?,
+        val artistsTitle: String, val artists: List<Pair<String, String?>>, val songs: List<Triple<String, String, String?>>,
+        val facts: String, val foot: String, val site: String,
+    )
+
+    private fun draw(w: Wrapped.Saved, subtitle: String?): ByteArray = draw(Sheet(
+        seed = w.topArtist ?: w.id, mark = subtitle, eyebrow = eyebrow(w), headline = headline(w),
+        sub = w.bornIn?.let { tx("web_you_listen_like_someone_born_in", it) } ?: w.topArtist?.takeIf { w.age != null }?.let { tx("web_top_artist", it) },
+        artistsTitle = artistsTitle(w), artists = w.topArtists.map { it.name to artistCount(w, it) },
+        songs = w.topTracks.map { s -> Triple(s.title, s.artist, s.plays.takeIf { it > 0 }?.let { plays(it) }) },
+        facts = listOfNotNull(
+            w.plays.takeIf { it > 0 }?.let { plays(it) },
+            w.artistCount.takeIf { it > 0 && HopbackDeck.countsReal(w) }?.let { tx("web_different_artists", it) },
+            w.discovery?.let { tx("web_discovery", it) },
+        ).joinToString("  ·  "),
+        foot = labelLine(w) ?: sourceLine(w), site = SITE,
+    ))
+
+    internal fun draw(s: Sheet): ByteArray {
+        val tones = PosterPalette.tones(IntArray(0), s.seed, PosterPalette.Layout.CLASSIC)
         val img = BufferedImage(W, H, BufferedImage.TYPE_INT_RGB)
         val g = img.createGraphics()
         try {
@@ -571,7 +594,7 @@ internal object ServerWrapped {
             val accent = color(tones.accent)
             val width = W - 2 * M
             var y = M + 40f
-            if (subtitle != null) {
+            if (s.mark != null) {
                 // Hopback's wordmark, 40 px tall (its baseline at 0.8 of it), then " · Year Rewind" on that baseline.
                 val markH = 40f
                 val top = y - 30f
@@ -581,48 +604,40 @@ internal object ServerWrapped {
                 val font = Font(Font.SANS_SERIF, Font.PLAIN, 28)
                 g.font = font; g.color = soft
                 val baseline = top + markH * (171.56f / HopbackMark.HEIGHT)
-                g.drawString(" · $subtitle", M + markH * HopbackMark.WIDTH / HopbackMark.HEIGHT + 4f, baseline)
+                g.drawString(" · ${s.mark}", M + markH * HopbackMark.WIDTH / HopbackMark.HEIGHT + 4f, baseline)
                 y = top + markH + 14f
             }
-            y = text(g, eyebrow(w).uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 36), accent) + 30f
+            y = text(g, s.eyebrow.uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 36), accent) + 30f
             val headFont = Font(Font.SANS_SERIF, Font.BOLD, 92)
             g.font = headFont
-            CoverArt.wrap(headline(w), width) { g.fontMetrics.stringWidth(it).toFloat() }.take(2).forEach { line ->
+            CoverArt.wrap(s.headline, width) { g.fontMetrics.stringWidth(it).toFloat() }.take(2).forEach { line ->
                 y = text(g, line, M, y, width, headFont, ink) + 8f
             }
-            val sub = w.bornIn?.let { tx("web_you_listen_like_someone_born_in", it) } ?: w.topArtist?.takeIf { w.age != null }?.let { tx("web_top_artist", it) }
-            if (sub != null) y = text(g, sub, M, y + 6f, width, Font(Font.SANS_SERIF, Font.PLAIN, 38), soft) + 24f
+            if (s.sub != null) y = text(g, s.sub, M, y + 6f, width, Font(Font.SANS_SERIF, Font.PLAIN, 38), soft) + 24f
             g.color = color(tones.ink, 60); g.stroke = BasicStroke(2f); g.drawLine(M.toInt(), y.toInt(), (W - M).toInt(), y.toInt())
             y += 56f
-            if (w.topArtists.isNotEmpty()) {
-                y = text(g, artistsTitle(w).uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
-                w.topArtists.take(5).forEachIndexed { i, a ->
-                    y = row(g, "${i + 1}", a.name, artistCount(w, a), M, y, width, 44, ink, soft) + 10f
-                }
+            if (s.artists.isNotEmpty()) {
+                y = text(g, s.artistsTitle.uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
+                s.artists.take(5).forEachIndexed { i, (name, count) -> y = row(g, "${i + 1}", name, count, M, y, width, 44, ink, soft) + 10f }
                 y += 30f
             }
-            if (w.topTracks.isNotEmpty()) {
+            if (s.songs.isNotEmpty()) {
                 y = text(g, tx("discover_wrapped_top_tracks").uppercase(Language.locale), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
-                w.topTracks.take(5).forEachIndexed { i, s ->
+                s.songs.take(5).forEachIndexed { i, (title, artist, count) ->
                     if (y > H - 220) return@forEachIndexed
-                    y = row(g, "${i + 1}", s.title, s.plays.takeIf { it > 0 }?.let { plays(it) }, M, y, width, 40, ink, soft)
-                    if (s.artist.isNotBlank()) y = text(g, s.artist, M + 64f, y + 2f, width - 64f, Font(Font.SANS_SERIF, Font.PLAIN, 28), soft)
+                    y = row(g, "${i + 1}", title, count, M, y, width, 40, ink, soft)
+                    if (artist.isNotBlank()) y = text(g, artist, M + 64f, y + 2f, width - 64f, Font(Font.SANS_SERIF, Font.PLAIN, 28), soft)
                     y += 14f
                 }
             }
-            val facts = listOfNotNull(
-                w.plays.takeIf { it > 0 }?.let { plays(it) },
-                w.artistCount.takeIf { it > 0 && HopbackDeck.countsReal(w) }?.let { tx("web_different_artists", it) },
-                w.discovery?.let { tx("web_discovery", it) },
-            ).joinToString("  ·  ")
-            if (facts.isNotEmpty()) text(g, facts, M, H - M - 70f, width, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
+            if (s.facts.isNotEmpty()) text(g, s.facts, M, H - M - 70f, width, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
             // Where Hopback lives, as on the app's and the site's cards; what it was made from has the rest of the line.
             g.font = Font(Font.SANS_SERIF, Font.BOLD, 30)
-            val brandW = g.fontMetrics.stringWidth(SITE)
-            text(g, labelLine(w) ?: sourceLine(w), M, H - M, width - brandW - 32f, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
+            val brandW = g.fontMetrics.stringWidth(s.site)
+            text(g, s.foot, M, H - M, width - brandW - 32f, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
             g.font = Font(Font.SANS_SERIF, Font.BOLD, 30)
             g.color = accent
-            g.drawString(SITE, W - M - brandW, H - M)
+            g.drawString(s.site, W - M - brandW, H - M)
         } finally {
             g.dispose()
         }
