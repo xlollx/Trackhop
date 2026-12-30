@@ -2,7 +2,7 @@
 
 *Scritto dal codice, non a memoria. "Prima" = ramo `ios-whole`, 7babec60e (30/12/2026). "Ora" = ramo `ios-connectors`. Android: `installConnectors()` (`providers/Connectors.kt`), `android/bridge`, `android/ytm`, `android/yandex`. iPhone: `installServerConnectors()` (`server/…/Main.kt`) dentro `ios/pagine`.*
 
-**Prove.** Nessuna riga è provata con un account vero.
+**Prove.** Nessuna riga è provata con un account vero. Corse del 30/12: simulatore 52760358376 (13 accessi su 13, cartella, prime pagine vere), motore nel simulatore 52760222581, Linux 52760226165.
 - **S** = cliccato nel simulatore, in WebKit, contro un sito finto (`WaysInTests`).
 - **L** = cliccato su Linux: il programma dell'app, un Chrome al posto delle viste web, siti finti (`ios/prove/accessi.py`, `cartelle.py`).
 - **M** = le prove del motore per quel servizio passano nel simulatore contro server finti (corsa 51872683065, prima di questo ramo).
@@ -14,7 +14,7 @@
 | Connettore | Via su Android | iPhone prima | iPhone ora | Prova |
 |---|---|---|---|---|
 | Spotify, TIDAL, Deezer, iBroadcast, Jamendo, Audius | finestra di sistema | c'è | uguale | TIDAL S, altri M |
-| **Apple Music** | gettone sviluppatore proprio, pagina MusicKit | mancava | c'è: la stessa pagina MusicKit in una finestra dell'app, la finestra di Apple sopra | L |
+| **Apple Music** | gettone sviluppatore proprio, pagina MusicKit | mancava | c'è: la stessa pagina MusicKit in una finestra dell'app, la finestra di Apple sopra | S, L |
 | YouTube Music (API di Google) | chiave propria, anche dal file JSON di Google | c'era, senza il file | c'è anche il file (anche su Docker e Desktop) | M; file: prova JVM |
 | KKBOX, osu! | chiave | c'è | uguale | M |
 
@@ -24,16 +24,16 @@ Una vista web dell'app (WebKit, il motore di Safari) fa da browser: la finestra 
 
 | Connettore | Come si presenta | Dopo l'accesso | Prima | Ora: prova |
 |---|---|---|---|---|
-| **YouTube Music (web)** | la vista così com'è, come Android; se Google la rifiuta, una sola volta con la fine di Safari | si chiude da sola; le chiamate partono da una pagina nascosta di music.youtube.com; sessione rinnovata dalla pagina; blocco di Google mostrato alla persona | "Google rifiuta", si incollava | S, P (la pagina di Google si apre e non rifiuta), L |
-| **Apple Music (web)** | la vista così com'è | si chiude da sola; rinnovo in pagina nascosta | mancava | S, L |
-| Spotify (web) | telefono sulla pagina d'accesso, sito da computer per il lettore nascosto | si chiude da sola; il gettone lo chiede il lettore di Spotify | senza gettone | L |
-| **SoundCloud** | la vista così com'è | si chiude da sola; rinnovo in pagina nascosta | mancava | L |
-| **Amazon Music** | "Sito desktop" di iOS; prima il suo avviso da accettare, come su Docker | si chiude da sola; lavora in pagina nascosta | mancava | L |
-| Deezer (web), Audiomack | sito desktop | si chiude da sola | c'era | L |
-| Tunefind | sito desktop | "Fine" a mano | c'era | L |
-| **Qobuz** | sito desktop, largo 1280 | "Fine" a mano; sessione letta dalle chiamate della pagina | non bastava | L |
-| **Anghami** | sito desktop, largo 1280 | si chiude da sola; sessione letta dalle chiamate della pagina | non bastava | L |
-| **LiveOne, Gaana** | sito desktop | si chiude da sola; sessione letta dalla memoria della pagina | non bastava | L |
+| **YouTube Music (web)** | la vista così com'è, come Android; se Google la rifiuta, una sola volta con la fine di Safari | si chiude da sola; le chiamate partono da una pagina nascosta di music.youtube.com; sessione rinnovata dalla pagina; scelta del profilo; blocco di Google mostrato alla persona | "Google rifiuta", si incollava | S, P (la pagina di Google si apre e non rifiuta), L |
+| **Apple Music (web)** | la vista così com'è | si chiude da sola; rinnovo in pagina nascosta | mancava | S, P, L |
+| Spotify (web) | telefono sulla pagina d'accesso, sito da computer per il lettore nascosto | si chiude da sola; il gettone lo chiede il lettore di Spotify | senza gettone | S, L |
+| **SoundCloud** | la vista così com'è | si chiude da sola; rinnovo in pagina nascosta | mancava | S, P, L |
+| **Amazon Music** | "Sito desktop" di iOS; prima il suo avviso da accettare, come su Docker | si chiude da sola; lavora in pagina nascosta | mancava | S, L |
+| Deezer (web), Audiomack | sito desktop | si chiude da sola | c'era | S, L; Deezer anche P |
+| Tunefind | sito desktop | "Fine" a mano | c'era | S, P, L |
+| **Qobuz** | sito desktop, largo 1280 | "Fine" a mano; sessione letta dalle chiamate della pagina | non bastava | S, L |
+| **Anghami** | sito desktop, largo 1280 | si chiude da sola; sessione letta dalle chiamate della pagina | non bastava | S, P, L |
+| **LiveOne, Gaana** | sito desktop | si chiude da sola; sessione letta dalla memoria della pagina | non bastava | S, L; Gaana anche P |
 | Last.fm (sessione web, "mi piace") | – | cookie incollati, come su Android | c'è | M |
 | Più account dello stesso servizio | – | un archivio di cookie per account | non per tutti | L (YouTube Music) |
 
@@ -45,15 +45,15 @@ Resta, piegato sotto, "incolla la sessione di un browser".
 |---|---|---|---|
 | NetEase, QQ Music, JioSaavn, Gaana, Anghami, Tunefind, SoundCloud da link, Yandex Music, TikTok da link, Vivaticket | c'è | uguale | M |
 | TicketOne (date dei concerti) | mancava | pagina nascosta con gli stessi script di Android | L |
-| TikTok, "suono originale" riconosciuto dal suono | mancava | c'è, il suono lo legge iOS | C |
-| Radio https: titoli in onda | mancava | c'è | C |
+| TikTok, "suono originale" riconosciuto dal suono | mancava | c'è, il suono lo legge iOS | la lettura di un MP3 passa nel simulatore (M); con un video vero mai provato |
+| Radio https: titoli in onda | mancava | c'è | M, contro una radio finta |
 
 ## 4. Server di casa, file, giochi
 
 | | Prima | Ora | Prova |
 |---|---|---|---|
 | Navidrome e altri Subsonic, Jellyfin (anche Quick Connect), Emby, Plex, Koel, Funkwhale, Synology, Lyrion, Mopidy, Kodi, Maloja, Last.fm, Libre.fm, ListenBrainz, 1001 Albums, Beat Saber, file, classifiche, Shazam, playlist da link | c'è | uguale | M |
-| Clone Hero e YARG | mancava | cartella scelta da File, ritrovata al riavvio | L; scelta e salvata nel simulatore (S), riletta dopo il riavvio solo L |
+| Clone Hero e YARG | mancava | cartella scelta da File, ritrovata al riavvio | S, L |
 | Cartella dei giochi (Beat Saber, osu!), di Kodi, dei brani cercati, dei backup | mancava | lo stesso pulsante | L |
 
 ## 5. Altre vie di Android

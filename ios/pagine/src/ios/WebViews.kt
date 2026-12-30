@@ -44,6 +44,7 @@ import platform.UIKit.UIWindow
 import platform.UIKit.accessibilityElementsHidden
 import platform.UIKit.labelColor
 import platform.UIKit.navigationItem
+import platform.UIKit.resolvedColorWithTraitCollection
 import platform.UIKit.setModalInPresentation
 import platform.UIKit.systemBackgroundColor
 import platform.Foundation.HTTPMethod
