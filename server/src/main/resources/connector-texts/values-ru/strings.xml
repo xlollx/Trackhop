@@ -2171,4 +2171,7 @@
     <string name="web_wanted_lidarr_too">также в Lidarr</string>
     <string name="web_lidarr_short">Просит ваш Lidarr найти альбомы с этими песнями, и больше ничего.</string>
     <string name="web_update_the_link">Обновить ссылку</string>
+    <string name="web_fwatch_minute">Проверяется каждую минуту.</string>
+    <string name="web_fwatch_own_folder">Сервер общий: используй свою папку, названную твоим именем пользователя, например /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop, установленный через Flatpak, не видит %1$s. Если папка есть, открой её для Trackhop только для чтения этой командой и запусти Trackhop снова: %2$s</string>
 </resources>

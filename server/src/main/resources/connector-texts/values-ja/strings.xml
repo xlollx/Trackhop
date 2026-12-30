@@ -2171,4 +2171,7 @@
     <string name="web_wanted_lidarr_too">Lidarr にも</string>
     <string name="web_lidarr_short">これらの曲が入ったアルバムだけを、あなたの Lidarr に頼みます。</string>
     <string name="web_update_the_link">リンクを更新</string>
+    <string name="web_fwatch_minute">1分ごとに確認します。</string>
+    <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>
+    <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
 </resources>

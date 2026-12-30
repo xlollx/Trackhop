@@ -33,6 +33,8 @@ data class NotifRoute(
     val link: String? = null,
     /** Tools › News about your playlists. */
     val playlistNews: Boolean = false,
+    /** The File playlists' page, and on it the question about this file of the watched folder ("" = only the page). */
+    val watchedFile: String? = null,
     /** The new version's flow (its download on GitHub, Google Play's own flow). */
     val update: Boolean = false,
 )
@@ -51,6 +53,7 @@ object NotifRoutes {
         is NotifTarget.Link -> NotifRoute(-1, link = t.url)
         is NotifTarget.Account -> NotifRoute(MainActivity.TAB_ACCOUNTS, connector = t.connectorId)
         NotifTarget.PlaylistNews -> NotifRoute(MainActivity.TAB_TOOLS, playlistNews = true)
+        is NotifTarget.WatchedFile -> NotifRoute(MainActivity.TAB_ACCOUNTS, watchedFile = t.name.orEmpty())
         NotifTarget.Settings -> NotifRoute(MainActivity.TAB_SETTINGS)
         NotifTarget.Log -> NotifRoute(MainActivity.TAB_SETTINGS, log = true)
         NotifTarget.Tools -> NotifRoute(MainActivity.TAB_TOOLS)

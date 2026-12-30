@@ -162,7 +162,7 @@ class KeptDataTest {
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
         "backupFolder" to DEVICE, "backupKeepDays" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
-        "gamesFolder" to DEVICE, "cloneHeroFolder" to DEVICE, "kodiFolder" to DEVICE,
+        "gamesFolder" to DEVICE, "cloneHeroFolder" to DEVICE, "kodiFolder" to DEVICE, "watchedFolder" to DEVICE,
         // Only with this phone linked to the user's server (its address and token are sign-ins).
         "wantedSendToServer" to DEVICE, "logsToServer" to DEVICE,
         "appLock" to DEVICE, "deviceId" to DEVICE, "whatsNewSeen" to DEVICE, "preview2" to DEVICE, "supportPromptReport" to DEVICE, "supportPromptDone" to DEVICE,
@@ -332,7 +332,7 @@ class KeptDataTest {
 
         "oauth" to DEVICE, // the assistants allowed on this server: they ask again
         "automation" to DEVICE, "ytm_profiles" to DEVICE, "amazon_region" to DEVICE, "bridge_consent" to DEVICE, "ytm_verification" to DEVICE,
-        "backup_state" to DEVICE, "wanted_folder" to DEVICE, "wanted_folder_state" to DEVICE, "wanted_sent" to DEVICE, "wanted_server" to DEVICE, "games_\$service" to DEVICE, // what was written in this device's folders, or sent to its server
+        "backup_state" to DEVICE, "wanted_folder" to DEVICE, "wanted_folder_state" to DEVICE, "folder_watch" to DEVICE, "wanted_sent" to DEVICE, "wanted_server" to DEVICE, "games_\$service" to DEVICE, // what was written in this device's folders, or sent to its server
         "destination_copy_ok" to DEVICE, "subsonic_rewrites" to DEVICE, "running" to DEVICE, "offline_queue" to DEVICE, "auth_pending" to DEVICE, "key_steps" to DEVICE, "plex_signin" to DEVICE, // under way
         "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "playlist_news" to DEVICE, "radio" to DEVICE, "opened" to DEVICE, // when, and what was told
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,

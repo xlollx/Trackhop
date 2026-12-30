@@ -1025,6 +1025,8 @@ internal fun FilesCard(
                 if (lists.isNotEmpty()) FilledTonalButton(onClick = onManage, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.files_manage)) }
                 Button(onClick = { onOpenInTools?.invoke(FilesStart.IMPORT) ?: launchImport() }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.csv_import)) }
                 TextButton(onClick = { onOpenInTools?.invoke(FilesStart.PASTE) ?: run { pasteOpen = true } }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.paste_list)) }
+                // Without a playlist there is no Manage yet: the way to the folder that can bring the first ones (#267).
+                if (lists.isEmpty()) TextButton(onClick = onManage, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.fwatch_title)) }
             }
             Spacer(Modifier.height(10.dp))
             // The how-to only while there is nothing yet: once files exist, the list speaks for itself.
