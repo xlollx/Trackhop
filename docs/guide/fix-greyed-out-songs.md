@@ -58,7 +58,7 @@ helps.
 
 1. **Install Trackhop** on Android ([download](/)), or [Trackhop Desktop](desktop) on a computer.
 2. **Connect your service**: *Accounts → Add connector*.
-3. Open **Tools**, pick your service under *Service for the tools*, and under **Clean up** tap
+3. Open **Tools**, pick your service under *Service for the tools*, and among its tools tap
    **Unplayable tracks**.
 4. Choose one of your playlists or **All my playlists** and tap **Check**.
 5. For each grey entry Trackhop searches the same service and proposes a **Replacement** with a match

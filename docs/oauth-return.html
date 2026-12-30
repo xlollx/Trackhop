@@ -1,17 +1,14 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Trackhop – back to your server</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<style>body{font-family:system-ui,sans-serif;margin:2rem;color:#222}a{color:#5B3FD9}</style>
-</head>
-<body>
-<h1>Trackhop</h1>
-<p id="msg">Returning to your Trackhop server…</p>
-<p id="fallback"></p>
-<noscript><p>JavaScript is off: open the address you started the sign-in from, followed by <code>/callback</code>, and add the parts of this page's address after the "?" (the "code" and "state").</p></noscript>
+---
+layout: shared
+sitemap: false
+permalink: /oauth-return
+title: Trackhop – back to your server
+---
+<div class="hero"><div class="wrap"><h1>Trackhop</h1><p class="sub" id="msg">Returning to your Trackhop server…</p></div></div>
+<div class="wrap">
+<div class="actions" id="fallback"></div>
+<noscript><p class="card">JavaScript is off: open the address you started the sign-in from, followed by <code>/callback</code>, and add the parts of this page's address after the "?" (the "code" and "state").</p></noscript>
+</div>
 <script type="module">
   // Spotify (and other services) only accept an https redirect, but a Trackhop server on a home
   // network is plain http. The server puts its own callback address in the OAuth "state"
@@ -40,8 +37,7 @@
       msg.replaceChildren('This sign-in wants to go to ', host, '. Continue only if that is the address of your own Trackhop, and you have just started this sign-in there. If not, close this page.');
       a.textContent = 'It is my Trackhop: continue';
     }
+    a.className = 'button-dl';
     fb.append(a);
   }
 </script>
-</body>
-</html>

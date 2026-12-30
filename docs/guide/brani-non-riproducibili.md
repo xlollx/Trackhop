@@ -59,7 +59,7 @@ Per tre brani basta questo. In una libreria di anni la parte lunga è trovarli, 
 
 1. **Installa Trackhop** su Android ([download](/it/)), oppure [Trackhop Desktop](desktop) su un computer.
 2. **Collega il tuo servizio**: *Account → Aggiungi connettore*.
-3. Apri **Strumenti**, scegli il servizio in *Servizio per gli strumenti* e in **Pulizia** tocca
+3. Apri **Strumenti**, scegli il servizio in *Servizio per gli strumenti* e tra i suoi strumenti tocca
    **Brani non riproducibili**.
 4. Scegli una delle tue playlist o **Tutte le mie playlist** e tocca **Controlla**.
 5. Per ogni voce grigia Trackhop cerca nello stesso servizio e propone un **Sostituto** con una percentuale di
