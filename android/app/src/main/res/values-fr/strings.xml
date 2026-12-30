@@ -5709,4 +5709,12 @@
     <string name="review_maybe_body">Ces titres se ressemblent et sont peut-être une autre version, un autre morceau ou d\'un autre artiste. Ils restent tels quels jusqu\'à ta décision. Tout garder : chaque paire est un seul titre.</string>
     <string name="review_keep_all">Tout garder</string>
     <string name="review_look_each">Un par un</string>
+    <string name="unplayable_step_read">Relecture de la playlist : une longue prend une minute ou deux…</string>
+    <string name="unplayable_step_move">Remise à leur place…</string>
+    <string name="unplayable_step_held">En attente : Trackhop travaille déjà sur cette playlist…</string>
+    <string name="unplayable_undoing">Annulation de la dernière correction…</string>
+    <string name="unplayable_put_in">Cette version a été mise par Trackhop, et %1$s ne la lit pas non plus. Choisis-en une autre, laisse-la comme ça ou retire-la.</string>
+    <string name="unplayable_still">Nouvelles versions que %1$s ne lit pas non plus : %2$d. Elles sont dans la liste.</string>
+    <string name="unplayable_fine">Pas dans la liste, car tu as dit que c\'est bien comme ça : %1$d</string>
+    <string name="unplayable_fine_again">Me redemander</string>
 </resources>

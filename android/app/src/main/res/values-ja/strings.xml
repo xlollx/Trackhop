@@ -5533,4 +5533,12 @@
     <string name="review_maybe_body">よく似た曲で、別のバージョン、別の曲、別のアーティストの曲かもしれません。決めるまで、そのまま残ります。「すべてそのまま残す」は、どの組も同じ 1 曲とします。</string>
     <string name="review_keep_all">すべてそのまま残す</string>
     <string name="review_look_each">1 曲ずつ見る</string>
+    <string name="unplayable_step_read">プレイリストをもう一度読み込み中です。長いものは 1～2 分かかります…</string>
+    <string name="unplayable_step_move">元の位置に移動しています…</string>
+    <string name="unplayable_step_held">待機中: Trackhop がこのプレイリストで作業しています…</string>
+    <string name="unplayable_undoing">最後の修正を元に戻しています…</string>
+    <string name="unplayable_put_in">このバージョンは Trackhop が入れたものですが、%1$s ではこれも再生できません。別のものを選ぶ、このままにする、削除する、から選んでください。</string>
+    <string name="unplayable_still">%1$s で再生できない新しいバージョン: %2$d 件。リストに表示しています。</string>
+    <string name="unplayable_fine">「このままでよい」としたためリストにない項目: %1$d 件</string>
+    <string name="unplayable_fine_again">もう一度確認する</string>
 </resources>

@@ -6062,4 +6062,12 @@
     <string name="review_maybe_body">Эти песни похожи и могут быть другой версией, другой вещью или песней другого исполнителя. Они остаются как есть, пока вы не решите. Оставить все: каждая пара — одна песня.</string>
     <string name="review_keep_all">Оставить все</string>
     <string name="review_look_each">По одной</string>
+    <string name="unplayable_step_read">Плейлист читается ещё раз: длинный занимает минуту-две…</string>
+    <string name="unplayable_step_move">Расставляем по местам…</string>
+    <string name="unplayable_step_held">Ожидание: Trackhop уже работает с этим плейлистом…</string>
+    <string name="unplayable_undoing">Отменяем последнее исправление…</string>
+    <string name="unplayable_put_in">Эту версию поставил Trackhop, но %1$s не воспроизводит и её. Выберите другую, оставьте как есть или удалите.</string>
+    <string name="unplayable_still">Новые версии, которые %1$s тоже не воспроизводит: %2$d. Они в списке.</string>
+    <string name="unplayable_fine">Не в списке, потому что вы оставили их как есть: %1$d</string>
+    <string name="unplayable_fine_again">Спросить снова</string>
 </resources>

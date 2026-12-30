@@ -5700,4 +5700,12 @@
     <string name="review_maybe_body">Diese Songs ähneln sich und könnten eine andere Version, ein anderes Stück oder von einem anderen Künstler sein. Sie bleiben, wie sie sind, bis du entscheidest. Alle behalten: jedes Paar ist ein Song.</string>
     <string name="review_keep_all">Alle behalten</string>
     <string name="review_look_each">Einzeln ansehen</string>
+    <string name="unplayable_step_read">Playlist wird noch einmal gelesen: bei einer langen dauert das ein, zwei Minuten…</string>
+    <string name="unplayable_step_move">Sie kommen an ihren Platz…</string>
+    <string name="unplayable_step_held">Warten: Trackhop arbeitet schon an dieser Playlist…</string>
+    <string name="unplayable_undoing">Letzte Korrektur wird rückgängig gemacht…</string>
+    <string name="unplayable_put_in">Diese Version hat Trackhop eingesetzt, und %1$s spielt auch sie nicht ab. Wähle eine andere, lass sie so oder entferne sie.</string>
+    <string name="unplayable_still">Neue Versionen, die %1$s auch nicht abspielt: %2$d. Sie stehen in der Liste.</string>
+    <string name="unplayable_fine">Nicht in der Liste, weil sie für dich so passen: %1$d</string>
+    <string name="unplayable_fine_again">Frag mich wieder</string>
 </resources>

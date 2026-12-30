@@ -5533,4 +5533,12 @@
     <string name="review_maybe_body">这些歌很相似，可能是其他版本、其他曲目或其他艺人的歌。在你决定之前，它们保持不变。全部保留：每一对都视为同一首歌。</string>
     <string name="review_keep_all">全部保留</string>
     <string name="review_look_each">逐一查看</string>
+    <string name="unplayable_step_read">正在重新读取歌单：较长的歌单需要一两分钟…</string>
+    <string name="unplayable_step_move">正在移到原来的位置…</string>
+    <string name="unplayable_step_held">等待中：Trackhop 正在处理这个歌单…</string>
+    <string name="unplayable_undoing">正在撤销上次修复…</string>
+    <string name="unplayable_put_in">这个版本是 Trackhop 放进去的，但 %1$s 也无法播放。请另选一个、保持现状或将其移除。</string>
+    <string name="unplayable_still">%1$s 同样无法播放的新版本：%2$d 个。它们在列表中。</string>
+    <string name="unplayable_fine">因你选择保持现状而未列出：%1$d 个</string>
+    <string name="unplayable_fine_again">再次询问我</string>
 </resources>

@@ -5716,4 +5716,13 @@
     <string name="review_maybe_body">These songs read alike and may be another version, another piece, or another artist\'s. They stay as they are until you say. Keep them all: each pair is one song.</string>
     <string name="review_keep_all">Keep them all</string>
     <string name="review_look_each">One by one</string>
+    <!-- Unplayable tracks: what it is doing, a version of its own that does not play either, and the ones left as they are. -->
+    <string name="unplayable_step_read">Reading the playlist again: a long one takes a minute or two…</string>
+    <string name="unplayable_step_move">Putting them in their places…</string>
+    <string name="unplayable_step_held">Waiting: Trackhop is already working on this playlist…</string>
+    <string name="unplayable_undoing">Undoing the last fix…</string>
+    <string name="unplayable_put_in">Trackhop put this version in, and %1$s doesn\'t play it either. Choose another one, leave it like this, or remove it.</string>
+    <string name="unplayable_still">New versions that %1$s doesn\'t play either: %2$d. They are in the list.</string>
+    <string name="unplayable_fine">Not in the list because you said they are fine like this: %1$d</string>
+    <string name="unplayable_fine_again">Ask me again</string>
 </resources>

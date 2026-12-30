@@ -715,7 +715,12 @@ data class Progress(
      * NETWORK_RETRY: the connection to [label] (the service) failed; done/total as for WAITING, then
      * try [attempt] of [attempts].
      */
-    enum class Step { FETCH_SOURCE, CREATE_TARGET, FETCH_TARGET, MATCHING, WAITING, NETWORK_RETRY, ADDING, REMOVING, BACKUP, DEDUPE }
+    enum class Step { FETCH_SOURCE, CREATE_TARGET, FETCH_TARGET, MATCHING, WAITING, NETWORK_RETRY, ADDING, REMOVING, BACKUP, DEDUPE,
+        /** Each song moved to its place. */
+        ORDERING,
+        /** Another job of Trackhop writes to the same playlist: this one waits for it. */
+        HELD,
+    }
     /** A wait that passes by itself (the service's limit, or the connection): a pause lets it run on. */
     val isWait: Boolean get() = step == Step.WAITING || step == Step.NETWORK_RETRY
     /** Percentuale del passo corrente, quando il totale e' noto. */

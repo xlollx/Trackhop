@@ -5532,4 +5532,12 @@
     <string name="review_maybe_body">비슷한 곡이라 다른 버전, 다른 곡, 다른 아티스트의 곡일 수 있어요. 결정할 때까지 그대로 둬요. 모두 그대로 두기: 각 쌍을 같은 곡으로 봐요.</string>
     <string name="review_keep_all">모두 그대로 두기</string>
     <string name="review_look_each">하나씩 보기</string>
+    <string name="unplayable_step_read">플레이리스트를 다시 읽는 중입니다. 긴 플레이리스트는 1~2분 걸립니다…</string>
+    <string name="unplayable_step_move">제자리로 옮기는 중…</string>
+    <string name="unplayable_step_held">대기 중: Trackhop이 이미 이 플레이리스트를 작업하고 있습니다…</string>
+    <string name="unplayable_undoing">마지막 수정을 되돌리는 중…</string>
+    <string name="unplayable_put_in">이 버전은 Trackhop이 넣었지만 %1$s에서 이것도 재생되지 않습니다. 다른 버전을 고르거나, 이대로 두거나, 삭제하세요.</string>
+    <string name="unplayable_still">%1$s에서 역시 재생되지 않는 새 버전: %2$d개. 목록에 있습니다.</string>
+    <string name="unplayable_fine">이대로 괜찮다고 하셔서 목록에 없는 항목: %1$d개</string>
+    <string name="unplayable_fine_again">다시 물어보기</string>
 </resources>

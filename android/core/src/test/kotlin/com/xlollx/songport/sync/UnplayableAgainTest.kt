@@ -4,11 +4,15 @@ import com.xlollx.songport.contract.ContractEnv
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.Offer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -21,6 +25,10 @@ class UnplayableAgainTest {
 
     private inner class Service : MemoryService("mem") {
         var onAdd: (suspend () -> Unit)? = null
+        /** What the service says of a song asked by its id; null: it has no such lookup. */
+        var offers: Map<String, Offer>? = null
+        val asked = ArrayList<String>()
+        override suspend fun offer(ctx: Env, trackId: String): Offer? { asked += trackId; return offers?.let { it[trackId] ?: Offer.UNKNOWN } }
         override val detectsUnplayable: Boolean get() = true
         override val canReorder: Boolean get() = true
         override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) { lists[playlistId] = ordered.toMutableList() }
@@ -85,5 +93,105 @@ class UnplayableAgainTest {
         go.complete(Unit)
         assertEquals(listOf(0, 1), both.map { it.await().back }.sorted())
         assertEquals(listOf("a", "d1", "b", "d2"), ids())
+    }
+
+    /** The page left while an undo is at work: it goes on to its end. */
+    @Test fun anUndoWhosePageIsLeftIsNotCutHalfWay() = runBlocking {
+        LibraryTools.applyUnplayable(env, s, playlist, listOf(dead("d1") to song("n1", "One")), emptyList())
+        val began = CompletableDeferred<Unit>()
+        val go = CompletableDeferred<Unit>()
+        s.onAdd = { began.complete(Unit); go.await() }
+        val page = launch { LibraryTools.undoUnplayable(env, s, fix()) }
+        began.await(); page.cancel(); go.complete(Unit); page.join()
+        assertEquals(listOf("a", "d1", "b", "d2"), ids())
+        assertNull(LibraryTools.lastUnplayableFix(env, s, "P"))
+    }
+
+    private fun propose(id: String) = runBlocking { LibraryTools.proposeReplacement(env, s, dead(id)) }
+    private fun put(id: String, new: Track) = runBlocking { LibraryTools.applyUnplayable(env, s, playlist, listOf(dead(id) to new), emptyList()) }
+    private fun scan() = runBlocking { LibraryTools.scanUnplayable(env, s, listOf(playlist)) }
+
+    /** The recording is there under several ids and none of them plays: each is tried once, not in turn for ever. */
+    @Test fun aVersionThatDidNotPlayIsNotProposedAgain() {
+        s.catalogue += listOf(song("d1", "One", null), song("n1", "One", null), song("n2", "One", null))
+        assertEquals("n1", propose("d1")!!.track.id)
+        assertTrue(propose("d1")!!.sure)
+        // It goes in, and the playlist then lists it as unplayable.
+        val r = put("d1", song("n1", "One", false))
+        assertEquals(listOf("n1" to 1), r.unplayable.map { it.track.id to it.index })
+        scan()
+        assertTrue(LibraryTools.putInByTrackhop(env, s, dead("n1")))
+        val next = propose("n1")!!
+        assertEquals("neither the first one nor the one put in", "n2", next.track.id)
+        assertFalse("another one is for the person to choose", next.sure)
+        put("n1", song("n2", "One", false))
+        scan()
+        assertNull(propose("n2"))
+        // Undone, the first song does not start the round again either.
+        runBlocking { LibraryTools.undoUnplayable(env, s, fix()) }
+        assertNull(propose("n1"))
+    }
+
+    /** Taken out by an undo, not because it does not play: offered again, and no longer chosen for the person. */
+    @Test fun aVersionThePersonTookOutIsOfferedNotChosen() {
+        s.catalogue += song("n1", "One")
+        put("d1", song("n1", "One"))
+        runBlocking { LibraryTools.undoUnplayable(env, s, fix()) }
+        assertEquals("n1" to false, propose("d1")!!.let { it.track.id to it.sure })
+    }
+
+    @Test fun aVersionIsAskedAboutByItsIdBeforeItIsChosen() {
+        s.catalogue += listOf(song("n1", "One", null), song("n2", "One", null), song("m1", "Two", null))
+        s.offers = mapOf("n1" to Offer.UNAVAILABLE, "n2" to Offer.PLAYABLE)
+        assertEquals("n2" to true, propose("d1")!!.let { it.track.id to it.sure })
+        assertEquals(listOf("n1", "n2"), s.asked)
+        assertEquals("the service does not say: offered, not chosen", "m1" to false, propose("d2")!!.let { it.track.id to it.sure })
+    }
+
+    @Test fun whatIsFineLikeThisIsNotOfferedAgainUntilAsked() {
+        noted()
+        LibraryTools.leaveUnplayable(env, s, "P", dead("d1"))
+        assertEquals(listOf("d2"), gone())
+        val r = scan()
+        assertEquals(listOf("d2"), r.found.single().entries.map { it.track.id })
+        assertEquals(listOf("d1"), r.fine.single().entries.map { it.track.id })
+        LibraryTools.askAgain(env, s, r.fine)
+        assertEquals(2, scan().count)
+    }
+
+    /** News of a fix made before the news let go of what was fixed: the next check clears it. */
+    @Test fun aCheckLetsGoOfNewsThatIsNoLongerSo() {
+        noted()
+        s.lists["P"]!!.removeAll { it.id == "d1" }
+        scan()
+        assertEquals(listOf("d2"), gone())
+    }
+
+    @Test fun theNewVersionThatDoesNotPlayEitherIsInTheNews() {
+        noted()
+        put("d1", song("n1", "One", false))
+        assertEquals(setOf("d2", "n1"), gone().toSet())
+        runBlocking { LibraryTools.undoUnplayable(env, s, fix()) }
+        assertEquals(setOf("d2", "d1"), gone().toSet())
+    }
+
+    /** A service that takes songs in and lets none go: the version is in, and the entry left there is not asked about for ever. */
+    @Test fun whereNothingCanBeRemovedTheEntryIsDealtWith() {
+        val keeps = object : com.xlollx.songport.providers.MusicProvider by s { override val canRemoveTracks: Boolean get() = false }
+        noted()
+        runBlocking { LibraryTools.applyUnplayable(env, keeps, playlist, listOf(dead("d1") to song("n1", "One")), emptyList()) }
+        assertEquals(listOf("d2"), gone())
+        assertEquals(listOf("d2"), scan().found.single().entries.map { it.track.id })
+    }
+
+    @Test fun eachStepIsSaid() {
+        val steps = ArrayList<com.xlollx.songport.model.Progress.Step>()
+        runBlocking {
+            LibraryTools.applyUnplayable(env, s, playlist, listOf(dead("d1") to song("n1", "One")), emptyList()) { steps += it.step }
+            assertEquals("[ADDING, REMOVING, FETCH_TARGET, ORDERING]", steps.toString())
+            steps.clear()
+            LibraryTools.undoUnplayable(env, s, fix()) { steps += it.step }
+        }
+        assertEquals("[FETCH_TARGET, ADDING, REMOVING, FETCH_TARGET, ORDERING]", steps.toString())
     }
 }
