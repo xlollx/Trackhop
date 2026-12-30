@@ -8,7 +8,7 @@ faq: transfer
 
 # Apple Music çalma listelerini Spotify'a aktarma
 
-Apple Music'ten ayrılıyor veya iki servisi birden mi kullanıyorsunuz? Trackhop, Apple Music çalma listelerinizi Spotify'a taşır ve dilerseniz sonrasında **senkronize kalmasını sağlar**. Android telefonda çalışır: Mac, iPhone veya ücretli bir aktarım hizmeti gerekmez. (Apple Music'e uygulama içindeki bir web sayfası üzerinden giriş yapıldığından bu özellik yalnızca telefonda kullanılabilir: Trackhop Desktop ve Docker, Apple Music'e erişemez.)
+Apple Music'ten ayrılıyor veya iki servisi birden mi kullanıyorsunuz? Trackhop, Apple Music çalma listelerinizi Spotify'a taşır ve dilerseniz sonrasında **senkronize kalmasını sağlar**. Android telefonda çalışır: Mac, iPhone veya ücretli bir aktarım hizmeti gerekmez. Bilgisayarda Trackhop Desktop ve Docker, Apple Music'e [bir tarayıcı üzerinden](desktop#sign-in-with-the-browser) oturum açar (önizleme).
 
 ## Gerekenler
 

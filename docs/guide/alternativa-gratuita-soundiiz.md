@@ -63,10 +63,11 @@ Guias passo a passo: [Spotify para YouTube Music](transferir-spotify-youtube-mus
 pago e sem nenhum recurso bloqueado por pagamento. Nenhuma versão exibe anúncios.
 
 **Funciona no iPhone?** Não há aplicativo para iPhone. Em um computador, o [Trackhop Desktop](desktop)
-faz o mesmo que o aplicativo para celular, exceto no caso de Apple Music e Amazon Music; em um
+faz o mesmo que o aplicativo para celular; em um
 servidor doméstico, o [Docker](docker) executa suas sincronizações 24 horas por dia, e você pode
 colocar a página dele na tela de início de um iPhone.
 No Desktop e no Docker, o Spotify exige uma chave sua, que ele só dá a contas Premium.
+Lá o Apple Music e o Amazon Music estão em prévia, [com um navegador](desktop#sign-in-with-the-browser); no Linux e no Docker, o Amazon Music só funciona depois que você aceita um aviso.
 
 **Posso continuar usando o Soundiiz também?** Claro: o Trackhop trabalha diretamente nas playlists,
 independentemente de como elas chegaram lá.

@@ -159,4 +159,8 @@
     <string name="diy_note_removals_wait">지금은 삭제하지 않은 곡: %1$d곡. %2$s: 직접 추가한 서비스라서 Trackhop이 삭제하기 전에 물어봐요. 삭제하려면 미리보기를 열고 확인하세요.</string>
     <string name="diy_restore_missing">%1$s에 다시 로그인해야 해요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 로그인할 때까지 예약이 기다려요.</string>
     <string name="diy_note_left_out">제외된 곡: %1$d곡. %2$s의 곡 수에는 포함되지만 어떤 곡인지 알려 주지 않았어요.</string>
+    <string name="whats_new_26_apps_title">다른 음악 앱에서 왔나요?</string>
+    <string name="whats_new_26_apps_body">InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe의 백업을 플레이리스트 파일을 여는 곳에서 열 수 있어요. 가져올 플레이리스트를 고르면 되고, 파일은 읽기만 해요. 반대로도 돼요. 도구의 ‘NewPipe용 플레이리스트’가 내 플레이리스트를 NewPipe 백업의 사본에 추가해요.</string>
+    <string name="whats_new_26_browser_title">Desktop과 Docker: 브라우저로 로그인</string>
+    <string name="whats_new_26_browser_body">키 없는 Apple Music, 내 계정의 SoundCloud, Amazon Music을 이제 거기서도 실제 브라우저로 쓸 수 있어요. 비공식 미리보기이며, 꾸며 낸 페이지에서만 시험해 봤어요. Docker와 Linux에서 Amazon Music은 먼저 안내문을 보여 주고, 동의해야만 작동해요.</string>
 </resources>

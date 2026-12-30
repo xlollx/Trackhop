@@ -165,4 +165,8 @@
     <string name="diy_note_removals_wait">No quitadas por ahora: %1$d. Has añadido %2$s por tu cuenta, así que Trackhop pregunta antes de quitar algo por él. Para quitarlas, abre la vista previa y confirma.</string>
     <string name="diy_restore_missing">%1$s necesita que inicies sesión otra vez. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios lo esperan.</string>
     <string name="diy_note_left_out">Dejadas fuera: %1$d. %2$s cuenta estas canciones, pero no ha dicho cuáles son.</string>
+    <string name="whats_new_26_apps_title">¿Vienes de otra app de música?</string>
+    <string name="whats_new_26_apps_body">La copia de InnerTune, OuterTune, Metrolist, ViMusic, RiMusic o NewPipe se abre donde los archivos de playlists: elige qué playlists tomar; el archivo solo se lee. También al revés: Listas para NewPipe, en Herramientas, añade las tuyas a una copia de tu archivo de NewPipe.</string>
+    <string name="whats_new_26_browser_title">Desktop y Docker: inicia sesión con el navegador</string>
+    <string name="whats_new_26_browser_body">Apple Music sin clave, SoundCloud con tu cuenta y Amazon Music ya se pueden usar también ahí, con un navegador de verdad. No son oficiales y están en vista previa: solo los hemos probado con páginas inventadas. En Docker y Linux, Amazon Music muestra antes un aviso y solo funciona si lo aceptas.</string>
 </resources>

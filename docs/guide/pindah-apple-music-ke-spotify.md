@@ -10,8 +10,7 @@ faq: transfer
 
 Meninggalkan Apple Music, atau menggunakan keduanya? Trackhop memindahkan playlist Apple Music Anda ke Spotify dan, jika Anda
 mau, **menjaga keduanya tetap sinkron** setelahnya. Aplikasi ini berjalan di ponsel Android: tidak perlu Mac, iPhone, atau layanan
-transfer berbayar. (Login Apple Music dilakukan melalui halaman web di dalam aplikasi, jadi fitur ini hanya tersedia di ponsel: Trackhop
-Desktop dan Docker tidak dapat mengakses Apple Music.)
+transfer berbayar. Di komputer, Trackhop Desktop dan Docker masuk ke Apple Music [melalui browser](desktop#sign-in-with-the-browser), sebagai pratinjau.
 
 ## Yang Anda perlukan
 

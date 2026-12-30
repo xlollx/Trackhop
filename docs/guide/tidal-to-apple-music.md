@@ -13,8 +13,7 @@ every song exactly, in the same version, and asks only about the few Apple Music
 ## What you need
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) on Android 8.0 or newer (also on
-  [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)). Apple Music is reached from the phone
-  only: [Trackhop Desktop](desktop) and [Docker](docker) do not sign in to it.
+  [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)). On a computer, [Trackhop Desktop](desktop) and [Docker](docker) sign in to Apple Music [through a browser](desktop#sign-in-with-the-browser), in preview.
 - A TIDAL subscription and a free TIDAL developer key (the app shows each step).
 - An Apple Music subscription.
 

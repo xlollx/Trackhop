@@ -61,9 +61,10 @@ Hướng dẫn từng bước: [Spotify sang YouTube Music](spotify-to-youtube-m
 hát. Không bản dựng nào có quảng cáo.
 
 **Ứng dụng có hoạt động trên iPhone không?** Không có ứng dụng dành cho iPhone. Trên máy tính, [Trackhop Desktop](desktop) thực hiện
-những việc như ứng dụng điện thoại, ngoại trừ Apple Music và Amazon Music; trên máy chủ tại nhà, [Docker](docker) chạy các lần đồng bộ của bạn liên tục
+những việc như ứng dụng điện thoại; trên máy chủ tại nhà, [Docker](docker) chạy các lần đồng bộ của bạn liên tục
 và trang của ứng dụng có thể được thêm vào màn hình chính của iPhone.
 Trên Desktop và Docker, Spotify cần khóa của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium.
+Ở đó, Apple Music và Amazon Music đang ở bản xem trước, [qua trình duyệt](desktop#sign-in-with-the-browser); trên Linux và Docker, Amazon Music chỉ hoạt động sau khi bạn chấp nhận một thông báo.
 
 **Ứng dụng có chuyển cả bài hát đã thích và album không?** Bài hát đã thích, album đã lưu và nghệ sĩ đang theo dõi đều có thể
 là nguồn của một lần đồng bộ, ngoài các danh sách phát.
