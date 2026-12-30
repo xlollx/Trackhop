@@ -290,6 +290,8 @@ common errors.
 
 Videos and articles that mention Trackhop (made one? open an issue and tell me):
 
+- ✎ [Works wonders for moving BIG playlists from Spotify to YT](https://www.reddit.com/r/YouTubeMusicClients/comments/1yu1vy1/need_a_good_recommendation/): Biggie1964, Reddit (English)
+- ▶ [Your playlists drift apart. One free app keeps them identical, on a schedule.](https://www.instagram.com/reel/DhU5EXSqqr8/): Réy's GitHub Directory (@rey.git), Instagram (English)
 - ▶ [The best new free apps of 2026 to try](https://www.youtube.com/watch?v=OOUwhhSCNew): بوبوس بالعربي, YouTube (Arabic; title translated)
 - ▶ [17 secret repositories that replace paid software, Vol. 23](https://www.youtube.com/watch?v=iupv33P8Nug&t=170s): Geek nos negócios, YouTube (Portuguese; title translated)
 - ▶ [Trackhop: sync your playlists across all your music services](https://www.youtube.com/shorts/ZMNyeOdYqno): Daniel Bueno, YouTube (Spanish; title translated)

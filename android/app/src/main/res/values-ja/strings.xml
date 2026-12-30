@@ -1210,7 +1210,7 @@
     <string name="backup_folder_stop">このフォルダへのコピーをやめる</string>
     <string name="nav_back">戻る</string>
     <string name="tools_service_title">ツールで使うサービス</string>
-    <string name="tools_service_hint">下のツールはこのサービスで動作します。このサービスで使えないツールはグレー表示になります。</string>
+    <string name="tools_service_hint">選んだサービスの名前の下にあるツールは、そのサービスで動作します。使えないツールはグレー表示になります。</string>
     <string name="tools_go_accounts">アカウントへ</string>
     <string name="tools_unavailable_on">%1$s では利用できません</string>
     <string name="tools_section_music">あなたの音楽</string>

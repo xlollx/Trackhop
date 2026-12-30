@@ -1243,7 +1243,7 @@
     <string name="backup_folder_stop">Nicht mehr in diesen Ordner kopieren</string>
     <string name="nav_back">Zurück</string>
     <string name="tools_service_title">Dienst für die Werkzeuge</string>
-    <string name="tools_service_hint">Die Werkzeuge unten arbeiten mit diesem Dienst; was er nicht kann, ist ausgegraut.</string>
+    <string name="tools_service_hint">Die Werkzeuge unter dem Namen des gewählten Dienstes arbeiten mit ihm; was er nicht kann, ist ausgegraut.</string>
     <string name="tools_go_accounts">Zu den Konten</string>
     <string name="tools_unavailable_on">Nicht verfügbar bei %1$s</string>
     <string name="tools_section_music">Deine Musik</string>

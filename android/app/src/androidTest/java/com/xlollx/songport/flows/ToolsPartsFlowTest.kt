@@ -95,7 +95,7 @@ class ToolsPartsFlowTest : FlowTest() {
         instr.runOnMainSync { store.updateSettings { it.copy(connectors = listOf("spotify", "jellyfin")) } }
         tools()
         clickTile("Jellyfin")
-        waitText(s(R.string.tools_mbtags_title))
+        waitText(s(R.string.tools_lyrics_title))
         assertFalse("no sync goes to it", exists(s(R.string.tools_wanted_title)))
         instr.runOnMainSync { store.update { d -> d.copy(jobs = listOf(SyncJob("j", "To Jelly", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("jellyfin", "t", "Road Trip")))) } }
         waitText(s(R.string.tools_wanted_title))

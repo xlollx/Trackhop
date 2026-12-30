@@ -1,5 +1,17 @@
 # "They talk about Trackhop": videos and articles that mention it, newest first. Checked weekly.
-# kind: video or article; lang: the language it is in.
+# kind: video or article (a post counts as one); lang: the language it is in.
+- title: "Works wonders for moving BIG playlists from Spotify to YT"
+  source: Biggie1964 on Reddit, r/YouTubeMusicClients
+  url: https://www.reddit.com/r/YouTubeMusicClients/comments/1yu1vy1/need_a_good_recommendation/
+  kind: article
+  lang: en
+  date: 2026-12-27
+- title: "Your playlists drift apart. One free app keeps them identical, on a schedule."
+  source: Réy's GitHub Directory (@rey.git) on Instagram
+  url: https://www.instagram.com/reel/DhU5EXSqqr8/
+  kind: video
+  lang: en
+  date: 2026-12-24
 - title: "أفضل تطبيقات مجانية جديدة في 2026 لازم تجربها"
   source: بوبوس بالعربي (YouTube)
   url: https://www.youtube.com/watch?v=OOUwhhSCNew
