@@ -5729,4 +5729,12 @@
     <string name="open_on_android">在 Android 设置中选择链接</string>
     <string name="open_on_android_none">Android 还没有在 Trackhop 中打开任何链接：请在那里的支持的链接中添加。</string>
     <string name="open_on_android_some">点按后在 Trackhop 中打开的链接：%1$s</string>
+    <string name="wishlist_share">以链接分享</string>
+    <string name="wishlist_title">分享心愿单</string>
+    <string name="wishlist_desc">生成一个指向 trackhop.org 页面的链接，列出这些唱片以及每张可以去哪里找。拿到链接的人都能看到清单：清单就在链接里，没有服务器保存，也不含价格和你的 Discogs 用户名。清单有变化时，请重新生成链接。</string>
+    <string name="wishlist_name_label">清单名称</string>
+    <string name="wishlist_name">我想要的唱片</string>
+    <string name="wishlist_ready">链接中的唱片：%1$d</string>
+    <string name="wishlist_parts">唱片太多，一个链接放不下（大约能放 100 张）：清单分成 %1$d 个链接，请依次发送。</string>
+    <string name="wishlist_part">链接 %1$d/%2$d · 唱片 %3$d–%4$d</string>
 </resources>

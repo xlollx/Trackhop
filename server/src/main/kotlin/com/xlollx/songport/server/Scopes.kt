@@ -67,7 +67,7 @@ internal object Scopes {
         "list_notification_channels" to READ, "get_crowded_syncs" to READ, "get_diagnostics" to READ, "list_tasks" to READ, "get_task" to READ,
         "get_hopback" to READ, "get_playlist_poster" to READ, "list_followed_artists" to READ, "find_songs_without_lyrics" to READ,
         "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "test_service" to READ, "scan_library" to READ, "find_ai_made_songs" to READ,
-        "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "list_own_services" to READ, "playlist_link" to READ, "open_link_on" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ,
+        "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "list_own_services" to READ, "playlist_link" to READ, "open_link_on" to READ, "wishlist_link" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ,
         // Running syncs and what their runs leave to decide.
         "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "pause_multi_sync" to SYNCS_RUN, "resume_multi_sync" to SYNCS_RUN, "pause_all_syncs" to SYNCS_RUN, "resume_all_syncs" to SYNCS_RUN,

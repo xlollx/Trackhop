@@ -53,15 +53,20 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
     fun on(c: LinkTwins.Candidate) = c.fits && (!chosen || r.query["with_${c.twin.service}"] == "1")
     val parts = ShareLink.parts(playlist.name, tracks, all.filter(::on).map { it.twin })
     val rows = parts.joinToString("") { b ->
-        val qr = ShareLink.qrSvg(b.url)
-        val label = if (parts.size > 1) "${playlist.name} (${b.part}/${b.parts})" else playlist.name
-        // As in the app: the link to the apps of this phone or computer where the browser can (it stays hidden otherwise), and to the clipboard.
-        val share = """<button type="button" class="share" style="display:none" data-text="${h(env.text("discover_link_message", label, b.url))}" onclick="navigator.share({text:this.dataset.text}).catch(function(){})">${h(env.text("discover_link_share"))}</button>"""
-        val copy = """<button type="button" class="secondary" onclick="var i=this.closest('.row').querySelector('input');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${h(env.text("discover_link_copy"))}</button>"""
-        """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">${if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><div class="actions" style="margin-top:8px">$share $copy</div><p><a href="${h(b.url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${qr ?: ""}</div>"""
+        shareRow(b.url, if (parts.size > 1) "${playlist.name} (${b.part}/${b.parts})" else playlist.name, if (parts.size > 1) tx("web_part_of_songs", b.part, b.parts, b.first, b.last) else null)
     }
-    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back)}$rows<script>if(navigator.share)document.querySelectorAll("#send .share").forEach(function(b){b.style.display=""})</script></details>"""
+    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back)}$rows$SHARE_SCRIPT</details>"""
 }
+
+/** A link to give: its field, share (hidden where the browser cannot, [SHARE_SCRIPT]), copy, open, and its QR code. */
+internal fun Web.shareRow(url: String, label: String, above: String?): String {
+    // As in the app: the link to the apps of this phone or computer where the browser can (it stays hidden otherwise), and to the clipboard.
+    val share = """<button type="button" class="share" style="display:none" data-text="${h(env.text("discover_link_message", label, url))}" onclick="navigator.share({text:this.dataset.text}).catch(function(){})">${h(env.text("discover_link_share"))}</button>"""
+    val copy = """<button type="button" class="secondary" onclick="var i=this.closest('.row').querySelector('input');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${h(env.text("discover_link_copy"))}</button>"""
+    return """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">${above?.let { """<p class="muted">${h(it)}</p>""" } ?: ""}<input type="text" readonly value="${h(url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><div class="actions" style="margin-top:8px">$share $copy</div><p><a href="${h(url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${ShareLink.qrSvg(url) ?: ""}</div>"""
+}
+
+internal const val SHARE_SCRIPT = """<script>if(navigator.share)document.querySelectorAll("button.share").forEach(function(b){b.style.display=""})</script>"""
 
 /** The services the link opens the whole playlist on, each with who can open it there and, for one that others cannot, the button that lets them. */
 private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candidate) -> Boolean, back: String): String {

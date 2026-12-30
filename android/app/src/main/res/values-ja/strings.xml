@@ -5729,4 +5729,12 @@
     <string name="open_on_android">Android の設定でリンクを選ぶ</string>
     <string name="open_on_android_none">Android はまだどのリンクも Trackhop で開きません。対応リンクの欄で追加してください。</string>
     <string name="open_on_android_some">タップすると Trackhop で開くリンク：%1$s</string>
+    <string name="wishlist_share">リンクで共有</string>
+    <string name="wishlist_title">ほしいものリストを共有</string>
+    <string name="wishlist_desc">これらのレコードとそれぞれの探し先を載せた trackhop.org のページへのリンクを作ります。リンクを持っている人は誰でもリストを読めます。リストはリンクの中にあり、サーバーには保存されず、価格や Discogs のユーザー名は含まれません。リストが変わったら、新しいリンクを作ってください。</string>
+    <string name="wishlist_name_label">リストの名前</string>
+    <string name="wishlist_name">ほしいレコード</string>
+    <string name="wishlist_ready">リンク内のレコード：%1$d枚</string>
+    <string name="wishlist_parts">1つのリンクには多すぎます（約100枚まで）。リストは%1$d個のリンクに分かれます。順に送ってください。</string>
+    <string name="wishlist_part">リンク %1$d/%2$d · レコード %3$d～%4$d</string>
 </resources>

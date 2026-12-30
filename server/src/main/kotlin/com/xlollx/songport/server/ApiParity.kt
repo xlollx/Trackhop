@@ -52,6 +52,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiListens(method, rest, ::body, json, error)) return true
     if (apiLifetime(ex, method, rest, json, error)) return true
     if (apiMyRecords(method, rest, query, json, error)) return true
+    if (apiWishlistLink(method, rest, query, json, error)) return true
     if (apiMyRecordsWrite(method, rest, query, ::body, json, error)) return true
     if (apiVenues(method, rest, query, ::body, json, error)) return true
     if (apiCover(ex, method, rest, json, error)) return true
@@ -108,6 +109,7 @@ internal val PARITY_CALLS: List<ApiDocs.Call> = listOf(
     ApiDocs.Call("POST", "/diary", "Discover", "Add the concerts of a CSV file of yours to the diary, beside setlist.fm's or alone: a column for the date and one for the artist, by the names in the first row; venue, city, country (two letters) and tour where there. A concert setlist.fm lists too is counted once. Answers added, known and skipped (rows with no date or artist).", body = "{\"csv\": \"date,artist,venue,city\\n...\"}"),
     ApiDocs.Call("DELETE", "/diary", "Discover", "Take the concerts that came from files out of the diary; setlist.fm's stay."),
     ApiDocs.Call("GET", "/records/mine", "Discover", "My records, with your Discogs token (Settings): kind=collection (the default: user, items with id, title, artist, year, formats; value: minimum, median, maximum) or wantlist (items and markets: forSale, lowest, currency). As last read; refresh=true reads Discogs again.", listOf("kind", "refresh")),
+    ApiDocs.Call("GET", "/records/mine/link", "Discover", "Your Discogs wantlist as a link to a page of trackhop.org that lists the records, with where to look for each; whoever has the link can read it. releases= only those (release numbers, with commas), name= the list's name. The records travel in the link itself, nothing is uploaded; about 100 fit in one, more take several: links with url, part, parts, first, last, records, total and qr (SVG, where the link is short enough).", listOf("releases", "name")),
     ApiDocs.Call("GET", "/tools/lifetime", "Discover", "All-time stats, as last read from your service's export of your listening history: sources, from, to, plays, ms, timed, artists, tracks, clock (per hour of the day), topArtists, topTracks, years; null when none was read."),
     ApiDocs.Call("PUT", "/tools/lifetime", "Discover", "Read an export of your listening history (Spotify's extended streaming history, YouTube's Takeout, Deezer's export: the .zip, a .json or the .xlsx) sent as the body: the sums are kept and answered; the listens are not written anywhere.", body = "(the file)"),
     ApiDocs.Call("DELETE", "/tools/lifetime", "Discover", "Forget the all-time stats."),

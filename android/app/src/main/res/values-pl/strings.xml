@@ -6311,4 +6311,12 @@
     <string name="open_on_android">Wybierz linki w ustawieniach Androida</string>
     <string name="open_on_android_none">Android nie otwiera jeszcze żadnych w Trackhop: dodaj je tam, wśród obsługiwanych linków.</string>
     <string name="open_on_android_some">Dotknięte linki otwierane w Trackhop: %1$s</string>
+    <string name="wishlist_share">Udostępnij jako link</string>
+    <string name="wishlist_title">Udostępnij listę życzeń</string>
+    <string name="wishlist_desc">Tworzy link do strony na trackhop.org z tymi płytami i miejscami, gdzie szukać każdej z nich. Kto ma link, może przeczytać listę: jest ona w samym linku, żaden serwer jej nie przechowuje, a cen i twojej nazwy na Discogs w niej nie ma. Gdy lista się zmieni, utwórz nowy link.</string>
+    <string name="wishlist_name_label">Nazwa listy</string>
+    <string name="wishlist_name">Płyty, które chcę mieć</string>
+    <string name="wishlist_ready">Płyty w linku: %1$d</string>
+    <string name="wishlist_parts">Za dużo płyt na jeden link (mieści się około 100). Liczba linków z listą: %1$d. Wyślij je jeden po drugim.</string>
+    <string name="wishlist_part">Link %1$d z %2$d · płyty %3$d–%4$d</string>
 </resources>

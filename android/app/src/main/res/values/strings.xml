@@ -5930,4 +5930,12 @@
     <string name="open_on_android">Choose the links in Android\'s settings</string>
     <string name="open_on_android_none">Android opens none in Trackhop yet: add them there, under the supported links.</string>
     <string name="open_on_android_some">Tapped links that open in Trackhop: %1$s</string>
+    <string name="wishlist_share">Share as a link</string>
+    <string name="wishlist_title">Share a wish list</string>
+    <string name="wishlist_desc">Makes a link to a page on trackhop.org with these records and where to look for each. Whoever has the link can read the list: it travels inside the link, no server keeps it, and prices and your Discogs name are not in it. If your wantlist changes, make a new link.</string>
+    <string name="wishlist_name_label">Name of the list</string>
+    <string name="wishlist_name">Records I\'d like</string>
+    <string name="wishlist_ready">Records in the link: %1$d</string>
+    <string name="wishlist_parts">Too many records for one link (about 100 fit): the list travels in %1$d links. Send them one after another.</string>
+    <string name="wishlist_part">Link %1$d of %2$d · records %3$d–%4$d</string>
 </resources>

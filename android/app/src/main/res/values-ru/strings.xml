@@ -6309,4 +6309,12 @@
     <string name="open_on_android">Выбрать ссылки в настройках Android</string>
     <string name="open_on_android_none">Android пока не открывает ни одной в Trackhop: добавьте их там, среди поддерживаемых ссылок.</string>
     <string name="open_on_android_some">Нажатые ссылки, которые открываются в Trackhop: %1$s</string>
+    <string name="wishlist_share">Поделиться ссылкой</string>
+    <string name="wishlist_title">Поделиться списком желаний</string>
+    <string name="wishlist_desc">Создаёт ссылку на страницу trackhop.org с этими пластинками и местами, где искать каждую. Прочитать список может любой, у кого есть ссылка: он находится внутри неё, ни один сервер его не хранит, цен и вашего имени на Discogs в нём нет. Если список изменится, создайте новую ссылку.</string>
+    <string name="wishlist_name_label">Название списка</string>
+    <string name="wishlist_name">Пластинки, которые мне хочется</string>
+    <string name="wishlist_ready">Пластинок в ссылке: %1$d</string>
+    <string name="wishlist_parts">Слишком много пластинок для одной ссылки (помещается около 100). Ссылок со списком: %1$d. Отправьте их одну за другой.</string>
+    <string name="wishlist_part">Ссылка %1$d из %2$d · пластинки %3$d–%4$d</string>
 </resources>

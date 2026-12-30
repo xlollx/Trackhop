@@ -199,10 +199,11 @@ internal class CliParity(private val c: CliCommands) {
             Cli.Cmd("compat", "Tools", listOf("compat <service> <playlist> (<link> | <service> <playlist>)"), "the compatibility of two playlists: yours and a friend's (one of yours, or a public link)"),
             Cli.Cmd("listened", "Discover", listOf("listened <service> <playlist> [--at 2026-11-24T21:00] [--started]"), "mark a playlist as listened: its songs sent to Last.fm and ListenBrainz",
                 "One song after the other, the last ending at --at (now without it; --started: the first starting then). Last.fm takes the last 14 days only."),
-            Cli.Cmd("my-records", "Discover", listOf("my-records [wantlist] [--refresh]", "my-records search <text or barcode>", "my-records add <collection|wantlist> <release>", "my-records bought <release>", "my-records remove <collection|wantlist> <release>[:<instance>]... --yes"),
+            Cli.Cmd("my-records", "Discover", listOf("my-records [wantlist] [--refresh]", "my-records search <text or barcode>", "my-records add <collection|wantlist> <release>", "my-records bought <release>", "my-records remove <collection|wantlist> <release>[:<instance>]... --yes", "my-records link [<release>...] [--name NAME]"),
                 "your Discogs collection (or wantlist), with your Discogs token; find, add and remove records",
-                "search shows each record's release number. add puts a record in the collection (a second copy if it is there) or on the wantlist. bought moves a wanted record to the collection. remove takes off only the records named: without --yes it only says what it would remove. A record held twice needs its :instance (my-records shows them).",
-                listOf("wantlist", "search", "add", "bought", "remove")),
+                "search shows each record's release number. add puts a record in the collection (a second copy if it is there) or on the wantlist. bought moves a wanted record to the collection. remove takes off only the records named: without --yes it only says what it would remove. A record held twice needs its :instance (my-records shows them).\n" +
+                    "link gives your wantlist, or the records named, as a link to a page that lists them and where to look for each, for whoever wants to give you one: the list travels in the link itself, and about 100 records fit in one.",
+                listOf("wantlist", "search", "add", "bought", "remove", "link")),
             Cli.Cmd("venues", "Discover", listOf("venues [--nights]", "venues find <name> [--country IT]", "venues follow <id> <name>", "venues unfollow <id>"), "the venues you follow and their coming nights",
                 "find gives each venue's id; follow and unfollow take it.", listOf("find", "follow", "unfollow")),
             Cli.Cmd("diary", "Discover", listOf("diary [--setlistfm-user NAME] [--refresh]", "diary import <file.csv>"), "your concert diary: the concerts you went to, from setlist.fm and from a CSV file of yours (columns date and artist; venue, city, country, tour if there)", subs = listOf("import")),
@@ -1259,6 +1260,15 @@ internal class CliParity(private val c: CliCommands) {
                 val r = api.post("records/mine/bought", buildJsonObject { put("release", p[1]) })
                 if (c.asJson) return print(r).let { 0 }
                 out.println("${r.jsonObject.s("artist")} - ${r.jsonObject.s("title")}: moved to your collection.")
+                return 0
+            }
+            "link" -> {
+                val q = listOfNotNull(p.drop(1).takeIf { it.isNotEmpty() }?.let { "releases=${enc(it.joinToString(","))}" }, o.value("name")?.let { "name=${enc(it)}" })
+                val r = api.get("records/mine/link" + if (q.isEmpty()) "" else "?" + q.joinToString("&")).jsonObject
+                if (c.asJson) return print(r).let { 0 }
+                val links = r.list("links")
+                if (links.isEmpty()) out.println("Your wantlist is empty.")
+                links.forEach { b -> out.println((if (links.size > 1) "${b.n("part")}/${b.n("parts")} (records ${b.n("first")}-${b.n("last")}): " else "") + b.s("url")) }
                 return 0
             }
         }

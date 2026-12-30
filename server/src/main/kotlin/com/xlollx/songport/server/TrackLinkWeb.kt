@@ -76,7 +76,7 @@ internal fun Web.addLinkPage(r: Web.Req) {
     val song = r.query["song"].orEmpty().trim().take(300)
     val p = targets.firstOrNull { it.id == r.query["service"] }
     val opts = targets.joinToString("") { """<option value="${h(it.id)}"${if (it === p) " selected" else ""}>${h(it.label(env))}</option>""" }
-    body.append("""<p class="muted">${th("web_a_songs_link_from_any_music")}</p>""")
+    body.append("""<p class="muted">${th("web_a_songs_link_from_any_music")} <a href="/tools/openlink">${th("open_on_title")}</a></p>""")
     if (targets.isEmpty()) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))

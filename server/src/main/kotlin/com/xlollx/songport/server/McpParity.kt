@@ -152,6 +152,9 @@ internal object McpParity {
             listOf(Mcp.Param("link", "string", "The song's link."), SERVICE, Mcp.Param("playlist", "string", "The playlist to add it to, as list_playlists shows it.", required = false)), readOnly = false) { a ->
             Mcp.Call("add-link", listOfNotNull(a.need("link"), a.need("service"), a.opt("playlist")))
         },
+        Mcp.Tool("wishlist_link", "Share the wantlist as a link", "The user's Discogs wantlist, or some of its records, as a link to a page (trackhop.org/wishlist) that lists them with where to look for each, for whoever wants to give them one. Whoever has the link can read the list; it travels in the link itself, about 100 records in each.",
+            listOf(Mcp.Param("releases", "array", "Only these records of the wantlist, by release number.", required = false), Mcp.Param("name", "string", "The list's name.", required = false)), readOnly = true) { a ->
+            Mcp.Call("my-records", listOf("link") + (a["releases"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(), values = a.opt("name")?.let { mapOf("name" to it) } ?: emptyMap()) },
         Mcp.Tool("open_link_on", "Open a music link on the user's service", "The address where a song's or a playlist's link opens on the service the user picked for music links (or the one named). Only answers the address.",
             listOf(Mcp.Param("link", "string", "The song's or playlist's link."), Mcp.Param("service", "string", "spotify, apple, ytm, deezer, tidal, amazon, qobuz…; without it the setting openOn.", required = false)), readOnly = true) { a ->
             Mcp.Call("open-link", listOfNotNull(a.need("link"), a.opt("service")))

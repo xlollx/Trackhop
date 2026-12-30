@@ -106,8 +106,32 @@ alert when a new copy is for sale or a price goes below the amount you set (chec
 - **My records as a playlist** makes a sync from your collection: the songs of your records on
   Spotify, Navidrome or any service Trackhop can write to, updated when you add a record. The
   wantlist is not a playlist.
+- **Share as a link** (Wantlist) makes a [wish list to share](#a-wish-list-to-share) of the whole
+  wantlist, or of the records you ticked.
 - You can look a record up by artist, title or barcode and add it to either list, or take records off.
   Trackhop asks first, and touches only the copies you picked.
+
+## A wish list to share
+
+For birthdays, or for whoever asks what to give you: a page on
+[trackhop.org/wishlist](https://trackhop.org/wishlist) lists the records you'd like, each with
+buttons that look for it on **Discogs, Bandcamp and eBay**. Two ways to make one:
+
+- **from your Discogs wantlist**: *Discover › My records › Wantlist › Share as a link* (on Docker and
+  Desktop the same place under *Tools*, `trackhop my-records link`, `GET /api/v1/records/mine/link`,
+  the MCP tool `wishlist_link`);
+- **by hand on the page**, with no app and no account: type the records, or paste a list with one
+  *Artist - Record* a line, add a note if you like ("the first pressing"), copy the link.
+
+What to know before sending it:
+
+- The list is **inside the link** and nowhere else: no server receives or keeps it, so nobody can
+  find it again for you. Keep the link.
+- **A changed list is a new link**: the one you already sent stays as it was.
+- **Whoever has the link can read the list.** Your Discogs name and the prices are not in it.
+- **About 100 records fit in one link** (3,900 characters: chat apps cut longer ones). The app makes
+  as many links as a longer list needs; the page says when a link is full.
+- The page cannot tell who has already bought what: agree among yourselves.
 
 ## What is sent
 

@@ -5911,4 +5911,12 @@
     <string name="open_on_android">Bağlantıları Android ayarlarından seç</string>
     <string name="open_on_android_none">Android henüz hiçbirini Trackhop\'ta açmıyor: orada, desteklenen bağlantılar altında ekle.</string>
     <string name="open_on_android_some">Dokununca Trackhop\'ta açılan bağlantılar: %1$s</string>
+    <string name="wishlist_share">Bağlantı olarak paylaş</string>
+    <string name="wishlist_title">İstek listesi paylaş</string>
+    <string name="wishlist_desc">trackhop.org üzerindeki bir sayfaya, bu plakları ve her birinin nerede aranacağını gösteren bir bağlantı oluşturur. Bağlantıya sahip olan herkes listeyi okuyabilir: liste bağlantının içindedir, hiçbir sunucu saklamaz, fiyatlar ve Discogs adın içinde yoktur. Listen değişirse yeni bir bağlantı oluştur.</string>
+    <string name="wishlist_name_label">Listenin adı</string>
+    <string name="wishlist_name">İstediğim plaklar</string>
+    <string name="wishlist_ready">Bağlantıdaki plak sayısı: %1$d</string>
+    <string name="wishlist_parts">Tek bağlantı için fazla plak var (yaklaşık 100 sığar): liste %1$d bağlantıya bölündü. Sırayla gönder.</string>
+    <string name="wishlist_part">Bağlantı %1$d/%2$d · plaklar %3$d–%4$d</string>
 </resources>
