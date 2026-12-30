@@ -27,7 +27,7 @@ private fun Web.beforeOf(report: SyncReport, job: SyncJob?): RunMoment.Before? =
 internal fun Web.undoRunLink(report: SyncReport, job: SyncJob?): String {
     val before = beforeOf(report, job) ?: return ""
     if (before.id == null) return """<p class="muted">${h(RunMoment.words(env, before, Html::date).joinToString(" "))}</p>"""
-    return """<div class="actions"><a class="button secondary" href="/tools/timemachine?run=${q(report.id)}">${h(env.text("undo_run_title"))}…</a></div>"""
+    return """<div class="actions" style="margin:6px 0"><a class="button secondary" href="/tools/timemachine?run=${q(report.id)}">${h(env.text("undo_run_title"))}…</a></div>"""
 }
 
 /** GET /tools/timemachine?run=<run>: what would come back and what would go, before anything is written; the POST does it. */
