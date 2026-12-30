@@ -17,13 +17,17 @@ Use test playlists, not the ones you care about.
 It is Trackhop as on Android: the same five places at the bottom, the same tools, running on the iPhone itself. Nothing of yours goes through a server of
 ours.
 
-Works in our tests, on a simulated iPhone:
+Works in our tests on four real iPhones (SE 2022 with iOS 15.4, 16 with 18.6, 17 with 26.5, 18 Pro with 27.2), with a made-up
+music server:
 
 - signing in to your own music server (Navidrome and others that speak Subsonic), with its address and password;
-- the official sign-in of a music service (tried with a made-up TIDAL);
 - syncs from a list to a server, with the songs it did not find;
-- playlists, duplicates, a list brought in as a file or pasted;
-- a long sync that waits when you leave the app and goes on when you come back.
+- a list typed or pasted;
+- a long sync that iOS stops when you leave the app: it goes on from there when you come back;
+- the light and the dark theme.
+
+Only on a simulated iPhone so far: the sign-in page of a music service (a made-up one), duplicates, a list brought in as a file,
+locking the app (never with a real Face ID or code).
 
 Not tried yet with a real account of any music service. If one does not sign in, that is what we want to hear about.
 
@@ -33,7 +37,7 @@ Does not work, or not yet:
   and leave Trackhop open: it can keep the screen on for you. For syncs every night, use
   [Trackhop on Docker](docker) or [Desktop](desktop), and the iPhone to look at them;
 - **official sign-ins without a key**: Spotify, TIDAL, Deezer and YouTube Music ask for a free developer key of your own, as on
-  Docker. Each service's page in Trackhop says how to get it. **Apple Music** is not there yet;
+  Docker. Each service's page in Trackhop says how to get it. **Apple Music's** official way is not there yet;
 - **languages**: many pages are in English only;
 - the Android app's widgets and shortcuts.
 

@@ -17,13 +17,17 @@ Usa playlist di prova, non quelle a cui tieni.
 
 È Trackhop come su Android: gli stessi cinque posti in basso e gli stessi strumenti, sull'iPhone stesso. Niente di tuo passa da un nostro server.
 
-Funziona nelle nostre prove, su un iPhone simulato:
+Funziona nelle nostre prove su quattro iPhone veri (SE 2022 con iOS 15.4, 16 con 18.6, 17 con 26.5, 18 Pro con 27.2), con un
+server musicale finto:
 
 - l'accesso al tuo server musicale (Navidrome e altri che parlano Subsonic), con indirizzo e password;
-- l'accesso ufficiale di un servizio musicale (provato con un TIDAL finto);
 - le sincronizzazioni da un elenco a un server, con i brani che non ha trovato;
-- playlist, doppioni, un elenco preso da un file o incollato;
-- una sincronizzazione lunga che aspetta quando esci dall'app e riprende quando torni.
+- un elenco scritto o incollato;
+- una sincronizzazione lunga che iOS ferma quando esci dall'app: riprende da lì quando torni;
+- il tema chiaro e quello scuro.
+
+Per ora solo su un iPhone simulato: la pagina di accesso di un servizio musicale (finto), i doppioni, un elenco preso da un file,
+il blocco dell'app (mai con un Face ID o un codice veri).
 
 Non è ancora stato provato con un account vero di nessun servizio musicale. Se uno non accede, è proprio questo che vogliamo
 sapere.
@@ -34,7 +38,7 @@ Non funziona, o non ancora:
   sincronizzazione e lascia Trackhop aperto: può tenere acceso lo schermo per te. Per farle ogni notte usa
   [Trackhop su Docker](docker) o [Desktop](desktop), e l'iPhone per guardarle;
 - **accessi ufficiali senza chiave**: Spotify, TIDAL, Deezer e YouTube Music chiedono una chiave sviluppatore tua, gratuita, come su
-  Docker. La pagina di ogni servizio in Trackhop dice come averla. **Apple Music** non c'è ancora;
+  Docker. La pagina di ogni servizio in Trackhop dice come averla. la via ufficiale di **Apple Music** non c'è ancora;
 - **lingue**: molte pagine sono solo in inglese;
 - i widget e le scorciatoie dell'app Android.
 

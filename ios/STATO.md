@@ -1,6 +1,6 @@
 # iPhone: a che punto siamo
 
-*Aggiornato il 25/12/2026. Ci sono due app: la **piccola alpha** (`app/`, schermate Swift, solo server Subsonic e liste), che ha aperto la
+*Aggiornato il 30/12/2026. Ci sono due app: la **piccola alpha** (`app/`, schermate Swift, solo server Subsonic e liste), che ha aperto la
 strada e si ferma qui, e l'**app intera** (`app-intera/`, le pagine di Docker e Desktop dentro l'app), che è quella da distribuire.
 I capitoli 2–9 parlano della piccola alpha e delle misure di partenza.*
 
@@ -8,8 +8,8 @@ I capitoli 2–9 parlano della piccola alpha e delle misure di partenza.*
 
 - **La piccola alpha gira su un iPhone vero**: iPhone 18 Pro, iOS 27.2, 4 prove su 4, dal file senza firma (24/12, corsa 51666709006,
   BrowserStack). Accesso al server, password sbagliata, lista → server, server → server, stop e ripresa, app chiusa e riaperta.
-- **L'app intera si apre su quattro iPhone veri**: SE 2022 (iOS 15.4), 16 (18.5), 17 (26.5), 18 Pro (27.2). Un difetto vero trovato: una
-  sync interrotta da iOS, al ritorno, finisce con un errore invece di continuare. Tutto nel capitolo 10.
+- **L'app intera, con l'aspetto di Android, passa tutte le prove su quattro iPhone veri**: SE 2022 (iOS 15.4), 16 (18.6), 17 (26.5), 18 Pro
+  (27.2), corsa 51897802542. Mai provata l'installazione con SideStore. Tutto nel capitolo 10.
 - Niente è pubblicato.
 
 ### Piccola alpha: che cosa è girato davvero, e dove
@@ -192,24 +192,43 @@ restringimento: Jellyfin passa dalla stessa rete. Fermarsi non è giustificato d
   registri.
 - **Che cosa BrowserStack non può dire**: la firma di SideStore, il rinnovo dopo 7 giorni, Face ID, la rete di casa.
 
-### L'app intera sugli iPhone veri (25/12, seconda corsa 51785521293; la prima: 51722507853)
+### L'app intera sugli iPhone veri (26/12, corsa 51897802542: 28 prove su 28)
 
-| Prova | SE 2022, 15.4 | 16, 18.5 | 17, 26.5 | 18 Pro, 27.2 |
+Aspetto nuovo, quello di Android (le differenze rimaste: punto 6). File provato: `Trackhop-iphone-0.1.0.ipa` della corsa 51892074604 (commit 1f101e7f2). Parte dalla
+base `ios-whole` d6ee9d45a: le 12 lingue e i nuovi abbinamenti, arrivati dopo, **non** ci sono.
+
+| Prova | SE 2022, 15.4 | 16, 18.6 | 17, 26.5 | 18 Pro, 27.2 |
 |---|---|---|---|---|
 | Si apre e mostra le sync | Sì | Sì | Sì | Sì |
 | Accesso a un server, password sbagliata detta | Sì | Sì | Sì | Sì |
 | Portachiavi: chiusa e riaperta, l'accesso resta | Sì | Sì | Sì | Sì |
-| Una lista incollata arriva sul server | Sì | Sì | Sì | Non finita (1) |
-| Mezzo minuto fuori dallo schermo, poi riprende | **No** (2) | **No** (2) | **No** (2) | – |
-| Blocco dell'app, su un telefono senza codice | Resta aperta, giusto | Resta aperta, giusto | Resta aperta, giusto | Resta aperta, giusto |
+| Una lista incollata arriva sul server (3 brani su 4, il quarto non esiste) | Sì | Sì | Sì | Sì |
+| Mezzo minuto fuori: iOS la ferma dopo 27–31 secondi, al ritorno riprende da sola e arriva in fondo | Sì | Sì | Sì | Sì |
+| I cinque schermi, una pagina lunga, una scheda con la tastiera, chiaro e scuro | Sì | Sì | Sì | Sì |
+| Blocco dell'app, su un telefono senza codice: resta aperta, giusto | Sì | Sì | Sì | Sì |
 
-1. Colpa della prova: iOS 27 legge il nome della lista e il numero accanto come un testo solo. Corretta, da rifare.
-2. **Difetto dell'app, lo stesso su tre telefoni.** iOS l'ha lasciata lavorare 28–30 secondi. Riaperta dopo 75 mostra "paused" e subito dopo "The
-   service didn't answer in time". Causa provata dal registro dell'iPhone 17: quattro domande al server erano aperte quando iOS ha fermato l'app,
-   e al risveglio il loro tempo (40 secondi) era passato dormendo. Correzione su `ios-whole` (36059b167), da provare qui. Il simulatore non può
-   mostrarlo: non ferma nessuno.
+L'avviso "Sync paused" c'è su tutti e quattro, nell'elenco delle notifiche; il riquadro che scende dall'alto non si è visto.
 
-La notifica della pausa: l'app la dà a iOS dopo 19 secondi e iOS la accetta; sul simulatore si vede, sui telefoni di BrowserStack no.
+**Difetti piccoli visti, nessuno blocca:**
 
-**Mai provato su un iPhone vero**: SideStore; un telefono con il codice e Face ID; la rete di casa e la domanda di iOS; un server https; la pagina
-d'accesso di un servizio; un file scelto dall'app File; migliaia di brani; VoiceOver con una persona.
+1. iOS 15: il campo dell'ora di una sync è troppo stretto e va a capo ("09:0 / 0").
+2. iPhone SE: durante una sync lunga la striscia in basso copre Cancel e Save della scheda.
+3. iOS 15: la posizione delle icone della barra detta a VoiceOver è spostata verso destra (`PhoneLook.kt`, `.tabs a:not(.on)>span`). Con il dito
+   funziona.
+4. Con la tastiera aperta la barra del titolo, con la freccia per tornare, non si vede.
+5. Impostazioni › Appearance › Save non dice "Saved."; la scheda "Home page" parla di schermi larghi, inutile su un iPhone.
+6. Strumenti e Impostazioni sono i due schermi più lontani da Android (altro ordine, altre icone). La tabella completa è nella memoria del
+   progetto, `ios/android-iphone-schermate-2026-12-25.md`.
+
+**Mai provato su un iPhone vero**: SideStore (installazione, rinnovo, aggiornamento, 7 giorni scaduti); un account vero di un servizio; ore
+con lo schermo nero e la sync che va; un telefono con il codice e Face ID; la rete di casa e la domanda di iOS; un server https; la pagina
+d'accesso di un servizio; un file scelto dall'app File; migliaia di brani; iOS 16; VoiceOver con una persona.
+
+**Prima di darla a qualcuno**: prendere int-260 dopo il blocco del 31/12, rifare le due corse (circa 50 e 15 minuti), poi un telefono solo
+con SideStore dall'inizio alla fine (`packaging/ios/CHECKLIST.md`).
+
+**BrowserStack salta le prove in silenzio**: trova una prova dal suo simbolo Swift, che l'ottimizzatore può togliere. Per questo le prove si
+compilano senza ottimizzazione e `prove/ipa.sh` controlla i simboli.
+
+Corse precedenti: 51722507853, 51747832292, 51785521293 (il difetto della sync che non riprendeva, corretto in 36059b167), 51821219779,
+51890227007.
