@@ -64,9 +64,9 @@ internal object ShareLink {
  * and the same playlist on other services ([LinkTwins], #268), the services are asked who can open them
  * only once the card's button is pressed ("?send=1"), not at each visit of the page.
  */
-internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist, tracks: List<Track>, back: String): String {
+internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist, tracks: List<Track>, back: String, open: Boolean = false): String {
     if (tracks.none { it.kind.isEmpty() && it.title.isNotBlank() }) return ""
-    val asked = r.query["send"] == "1"
+    val asked = open || r.query["send"] == "1"
     val some = LinkTwins.sameAs(env.store.data, p.id, playlist.id).any { LinkTwins.of(it.provider, it.playlistId) != null }
     val head = """<details class="card" id="send"${if (asked) " open" else ""}><summary><b>${h(env.text("send_title"))}</b></summary><p class="muted">${h(env.text("send_desc"))} ${th("web_the_songs_travel_in_the_link")}"""
     if (some && !asked) return """$head</p><p><a class="button" href="$back?send=1#send">${h(env.text("discover_link_share"))}</a></p></details>"""
@@ -94,7 +94,7 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
             LinkTwins.Reach.NOBODY -> env.text("link_twins_private")
             LinkTwins.Reach.UNKNOWN -> env.text("link_twins_unknown", c.twin.name)
         }
-        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> <span><b>${h(c.twin.name)}</b><br><span${if (c.reach == LinkTwins.Reach.NOBODY) "" else " class=\"muted\""}>${h(who)}</span></span></label>"""
+        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> <span><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></label>"""
     }
     // Forms do not nest: the buttons that change a playlist come after the one of the choice.
     val open = all.filter { it.canOpen }.joinToString(" ") { c ->

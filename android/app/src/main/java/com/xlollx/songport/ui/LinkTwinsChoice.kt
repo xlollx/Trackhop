@@ -113,7 +113,7 @@ internal fun LinkTwinsChoice(state: LinkTwinsState, onMessage: (String) -> Unit)
                             LinkTwins.Reach.UNKNOWN -> stringResource(R.string.link_twins_unknown, c.twin.name)
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (c.reach == LinkTwins.Reach.NOBODY) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

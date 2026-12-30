@@ -9,6 +9,11 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import java.util.UUID
 
+/** What someone came to these pages for, from a tool that begins with a playlist: said at the top, and that [part] of the playlist's page is open. */
+private enum class PlaylistsFor(val key: String, val hint: String, val part: String?) {
+    COPY("copy", "tools_row_transfer", null), MAKE("make", "tools_row_make", "make"), LINK("link", "discover_link_desc", "send")
+}
+
 /**
  * A service's playlists, as the app's Tools › Manage playlists and Transfer: list them, open one to
  * see its tracks, rename or delete it, take tracks out; or pick several and copy them to another
@@ -17,10 +22,11 @@ import java.util.UUID
 internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     val services = Providers.connectors().filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
     val service = (rest.getOrNull(0) ?: r.query["service"] ?: r.form["service"])?.let { id -> services.firstOrNull { it.id == id } }
+    val want = PlaylistsFor.entries.firstOrNull { it.key == r.query["for"] }
     if (service == null) {
-        val body = StringBuilder()
+        val body = StringBuilder(if (want == null) "" else """<p>${th(want.hint)}</p>""")
         if (services.isEmpty()) body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
-        services.forEach { p -> body.append("""<div class="card"><div class="who">${logo(p.id, 40)}<div><a href="/playlists/${q(p.id)}"><b>${h(p.label(env))}</b></a></div></div></div>""") }
+        services.forEach { p -> body.append("""<div class="card"><div class="who">${logo(p.id, 40)}<div><a href="/playlists/${q(p.id)}${want?.let { "?for=${it.key}" } ?: ""}"><b>${h(p.label(env))}</b></a></div></div></div>""") }
         return send(r.ex, 200, page(tx("test_playlists"), body.toString()))
     }
     val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
@@ -32,6 +38,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     if (playlist == null) {
         val targets = services.filter { it.canWrite && it.id != service.id }
         val body = StringBuilder(notice(r))
+        if (want != null) body.append("""<p>${th(want.hint)}</p>""")
         body.append("""<form method="post" action="$base/transfer"><div class="card"><div class="who">${logo(service.id, 40)}<div><b>${h(service.label(env))}</b><br><span class="muted">${th("web_playlists_open_one_to_see_and", lists.size)}</span></div></div>""")
         // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
         val all = r.query["all"] == "1"
@@ -43,7 +50,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
             val uses = com.xlollx.songport.sync.PlaylistTwins.usesOf(data, service.id, p.id)
             val usedBy = if (uses.isEmpty()) "" else """<span class="muted">${th("web_used_by")} ${uses.joinToString(", ") { """<a href="/syncs/${q(it.jobId)}">${h(it.name)}</a>""" }}</span>"""
             body.append(
-                """<div class="card row"><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(p.id)}"${if (all) " checked" else ""}> <a href="$base/${q(p.id)}"><b>${h(p.name)}</b></a></label>""" +
+                """<div class="card row"><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(p.id)}"${if (all) " checked" else ""}> <a href="$base/${q(p.id)}${want?.part?.let { "?for=${want.key}#$it" } ?: ""}"><b>${h(p.name)}</b></a></label>""" +
                     """<span class="muted">${if (p.trackCount >= 0) th("web_tracks", p.trackCount) else ""}${if (!p.ownedByMe) " · followed" else ""}</span>$usedBy</div>""",
             )
         }
@@ -96,8 +103,8 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     body.append("""<p class="muted"><a href="$base">${h(service.label(env))}</a> · ${th("web_tracks", tracks.size)} · <a href="/tools/export?service=${q(service.id)}&playlist=${q(playlist.id)}">${th("csv_export")}</a> · <a href="/syncs/new?src=${q(service.id)}&amp;srcPlaylist=${q(playlist.id)}">${th("web_sync_it_to_another_service")}</a>${if (service is com.xlollx.songport.providers.PlexProvider && !com.xlollx.songport.providers.MusicProvider.isLibrary(playlist.id)) """ · <a href="/tools/plex?account=${q(service.id)}&amp;copy=${q(playlist.id)}#copy">${th("web_copy_to_a_plex_home_user")}</a>""" else ""}</p>""")
     val owned = playlist.ownedByMe && !MusicProvider.isLibrary(playlist.id)
     body.append(playlistOwnNews(service, playlist))
-    body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs"))
-    body.append(shareLinkCard(r, service, playlist, tracks, back))
+    body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs", open = want == PlaylistsFor.MAKE))
+    body.append(shareLinkCard(r, service, playlist, tracks, back, open = want == PlaylistsFor.LINK))
     if (service.requiresAuth) body.append("""<div class="card row"><div><b>${h(env.text("watch_title"))}</b><br><span class="muted">${h(env.text("watch_desc"))}</span></div>${watchButton(service, playlist, back)}</div>""")
     body.append(coverCard(service, playlist, back))
     if (owned && service.canRenamePlaylists) {

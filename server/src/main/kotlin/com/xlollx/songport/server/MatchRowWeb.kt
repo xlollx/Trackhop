@@ -23,6 +23,13 @@ private fun Web.matchesAt(job: SyncJob, from: Map<String, String>, more: String 
     return "/syncs/${q(job.id)}/matches" + if (kept.isEmpty()) "" else kept.joinToString("&", "?")
 }
 
+private fun Web.changeAt(job: SyncJob, row: MatchView.Row, from: Map<String, String>): String =
+    "/syncs/${q(job.id)}/matches/change?track=${q(row.source.id)}" + listOf("filter", "q").joinToString("") { k -> from[k]?.takeIf { it.isNotBlank() }?.let { "&${if (k == "q") "find" else k}=${q(it)}" }.orEmpty() }
+
+/** On a phone the whole row opens the match, as in the app. */
+internal fun Web.rowOpens(job: SyncJob, row: MatchView.Row, from: Map<String, String>): String =
+    if (Providers.byId(job.target.provider)?.let { usable(it) } != true) "" else """<a class="ph over-row" href="${h(changeAt(job, row, from))}" aria-label="${th("match_view_change")} ${h(row.source.title.ifBlank { row.source.id })}"></a>"""
+
 internal fun Web.matchRowMenu(job: SyncJob, row: MatchView.Row, from: Map<String, String>): String {
     val fields = mapOf("track" to row.source.id) + listOf("filter", "q").mapNotNull { k -> from[k]?.takeIf { it.isNotBlank() }?.let { k to it } }
     fun post(what: String, label: String, icon: String, more: Map<String, String> = emptyMap()) =
@@ -31,7 +38,7 @@ internal fun Web.matchRowMenu(job: SyncJob, row: MatchView.Row, from: Map<String
     val site = dst?.webSearchUrl(env, listOf(row.source.artistLine, row.source.title).filter { it.isNotBlank() }.joinToString(" "))?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
     val title = row.source.title.ifBlank { row.source.id }
     val items = listOfNotNull(
-        menuLink("/syncs/${q(job.id)}/matches/change?track=${q(row.source.id)}" + listOf("filter", "q").joinToString("") { k -> from[k]?.takeIf { it.isNotBlank() }?.let { "&${if (k == "q") "find" else k}=${q(it)}" }.orEmpty() }, tx("match_view_change"), "swap").takeIf { dst != null },
+        menuLink(changeAt(job, row, from), tx("match_view_change"), "swap").takeIf { dst != null },
         post("forget", tx("match_view_forget"), "bin").takeIf { row.entry.keys.isNotEmpty() },
         post("block", tx("blacklist_track"), "block").takeIf { Blocklist.entryFor(row.source, artistOnly = false) != null && row.source.title.isNotBlank() },
         post("block", tx("blacklist_artist"), "block", mapOf("artist" to "1")).takeIf { Blocklist.entryFor(row.source, artistOnly = true) != null && row.source.title.isNotBlank() },
@@ -44,6 +51,7 @@ internal fun Web.matchRowMenu(job: SyncJob, row: MatchView.Row, from: Map<String
 /** POST /syncs/<id>/matches: what a row's menu, or the search it opens, asks for. */
 internal fun Web.matchRowAction(r: Web.Req, job: SyncJob) {
     fun back(ok: String? = null, err: String? = null) = redirect(r.ex, matchesAt(job, r.form, if (ok != null) "ok=${q(ok)}" else "err=${q(err.orEmpty())}"))
+    if (r.form["action"] == "read") { matchReads.start(this, job); return redirect(r.ex, matchesAt(job, r.form)) }
     val row = matchRow(job, r.form["track"]) ?: return back(err = tx("web_that_track_is_no_longer_in"))
     when (r.form["action"]) {
         "forget" -> {
@@ -67,7 +75,7 @@ internal fun Web.matchRowAction(r: Web.Req, job: SyncJob) {
 }
 
 private fun Web.matchRow(job: SyncJob, track: String?): MatchView.Row? =
-    track?.let { id -> env.store.data.let { d -> MatchView.rows(d, job, savedNames(d)) }.firstOrNull { it.source.id == id } }
+    track?.let { id -> matchReads.of(job).let { read -> env.store.data.let { d -> MatchView.rows(d, job, savedNames(d) + read?.names.orEmpty(), read?.members) } }.firstOrNull { it.source.id == id } }
 
 /** "Change match…": the song looked for on the destination, each result with a button that makes it the match. */
 internal fun Web.changeMatchPage(r: Web.Req, job: SyncJob) {
