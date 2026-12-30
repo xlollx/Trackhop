@@ -338,4 +338,73 @@ class TimeMachineRulesTest {
         assertEquals(2, cli("newfrom", "mem", "List q", "copy", "--keep", "now").first)
         assertEquals(1, cli("newfrom", "mem", "List q", "merge", "--keep", "now").first)
     }
+
+    // ------------------------------------------------------------------ a run's own way back (RunUndoWeb)
+
+    /** A sync from "q" to "a/b", removals too, that has just run: 2 stays, 20 and 21 came, the others went. */
+    private fun synced(): com.xlollx.songport.model.SyncReport {
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob(
+            id = "j", name = "Q to Road", source = com.xlollx.songport.model.PlaylistRef("mem", "q", "Q"), target = com.xlollx.songport.model.PlaylistRef("mem", "a/b", "Road"),
+            mirrorRemovals = true, everyMinutes = 60, unconfirmedExact = false,
+        ))
+        mem.lists["q"] = (1..4).map { t(it) }.toMutableList().also { it += t(20) }
+        val r = kotlinx.coroutines.runBlocking { com.xlollx.songport.sync.SyncEngine(env).run(env.store.job("j")!!) }
+        assertEquals(null, r.error)
+        assertEquals(1 to 1, r.added to r.removed)
+        return r
+    }
+    private fun road() = mem.lists["a/b"]!!.map { it.id }
+
+    @Test fun aRunIsPutBackFromItsCardAndTheSyncIsPaused() {
+        rereadPause(1)
+        val r = synced()
+        assertEquals(listOf("s1", "s2", "s3", "s4", "s20"), road())
+        val card = page("/syncs/j").body()
+        assertTrue(card, "/tools/timemachine?run=${r.id}" in card)
+        val shown = page("/tools/timemachine?run=${r.id}").body()
+        assertTrue(shown, "Copy taken just before this sync. Songs: 5" in shown)
+        assertTrue("Songs put back (1)" in shown && "Songs taken out (1)" in shown)
+        assertTrue("“Q to Road” writes to this playlist" in shown && "name=\"pause\" checked" in shown)
+        assertEquals("nothing written to look at it", 5, mem.lists["a/b"]!!.size)
+        val seen = Regex("name=\"seen\" value=\"([^\"]*)\"").find(shown)!!.groupValues[1]
+        val done = page("/tools/timemachine", mapOf("run" to r.id, "how" to "EXACT", "seen" to seen, "pause" to "on"))
+        assertEquals(303, done.statusCode())
+        val at = done.headers().firstValue("Location").get()
+        waitTask(at.substringAfterLast('/'))
+        assertTrue(page(at).body(), "Paused: Q to Road" in page(at).body())
+        assertEquals(setOf("s1", "s2", "s3", "s4", "s5"), road().toSet())
+        assertFalse(env.store.job("j")!!.enabled)
+        assertEquals(404, page("/tools/timemachine?run=nothing").statusCode())
+    }
+
+    @Test fun theApiAndTheCommandLineGoBackToo() {
+        rereadPause(1)
+        PlaylistHistory.setDays(env, 0)
+        val r = synced()
+        val before = api("GET", "runs/${r.id}")["before"]!!.jsonObject
+        assertEquals(listOf("mem", "a/b", "5", "true"), listOf("service", "playlist", "tracks", "exact").map { before.s(it) })
+        val (code, said) = cli("timemachine", "before", r.id)
+        assertEquals(said, 0, code)
+        assertTrue(said, "just before that run" in said && "Would be put back:\n  Band 5 - Song 5" in said && "Would be taken out:\n  Band 20 - Song 20" in said && "would make the same changes again at its next run" in said)
+        assertEquals("again", api("GET", "$road/${before.s("version")}?with=now")["nextRuns"]!!.jsonArray.single().jsonObject.s("effect"))
+        val (back, words) = cli("timemachine", "before", r.id, "--restore", "--wait")
+        assertEquals(words, 0, back)
+        assertEquals(setOf("s1", "s2", "s3", "s4", "s5"), road().toSet())
+        assertTrue("not asked to pause", env.store.job("j")!!.enabled)
+    }
+
+    @Test fun theRunsAsACsvFile() {
+        val r = synced()
+        RunHistory.of(env).record(r)
+        val file = page("/tools/statistics?export=csv")
+        assertEquals("text/csv; charset=utf-8", file.headers().firstValue("Content-Type").get())
+        val rows = com.xlollx.songport.sync.CsvCodec.parseRows(file.body())
+        assertEquals(com.xlollx.songport.sync.RunsCsv.HEADER, rows[0])
+        assertEquals(listOf("Q to Road", "Mem", "Q", "Mem", "Road", "ok", "1", "1"), rows[1].subList(3, 11))
+        val (code, out) = cli("statistics", "runs", "--format", "csv")
+        assertEquals(0, code)
+        assertEquals(file.body().replace("\r\n", "\n").trim(), out.trim())
+        assertTrue("/tools/statistics?export=csv" in page("/log").body())
+        api("GET", "statistics/runs?format=xml", code = 400)
+    }
 }

@@ -1907,6 +1907,7 @@ ${colourFields(job)}
             body.append("""<div class="card"><div class="row"><b>${h(Html.date(rep.startedEpoch))}</b><span class="muted">${rep.durationMs / 1000} s · ${th("web_source", rep.sourceCount)} · ${th("web_destination", rep.targetCount)}</span></div>""")
             body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else if (rep.stopped) """<p class="muted">${th("web_stopped_before_it_started")}</p>""" else """<p class="ok">+${th("web_added", rep.added)} · ${th("web_removed", rep.removed)}${if (rep.ratingsSet > 0) " · ★ ${thp("web_ratings_set", rep.ratingsSet, rep.ratingsSet)}" else ""}</p>""")
             rep.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
+            body.append(undoRunLink(rep, job))
             // Found and refused by the target's service when added (#95): said apart from the not found.
             val refused = rep.unmatchedTracks.filter { it.id in rep.rejected }
             if (rep.hasReview()) {
@@ -1941,7 +1942,7 @@ ${colourFields(job)}
 
     private fun log(r: Req) {
         val lines = Log.recent().takeLast(500).reversed()
-        send(r.ex, 200, page(tx("tab_log"), """<div class="card row"><div><b>${th("web_something_wrong")}</b><br><span class="muted">${th("web_opens_a_report_on_github_with")}</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">${th("web_report_an_issue_on_github", communityButton())}</div>
+        send(r.ex, 200, page(tx("tab_log"), """<div class="card row"><span class="muted">${th("runs_csv_desc")}</span><a class="button secondary" href="/tools/statistics?export=csv">${th("runs_csv")}</a></div><div class="card row"><div><b>${th("web_something_wrong")}</b><br><span class="muted">${th("web_opens_a_report_on_github_with")}</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">${th("web_report_an_issue_on_github", communityButton())}</div>
 <p class="muted">${th("web_newest_first_the_full_log_is")}${if (edition == Html.Edition.SERVER) ", ${th("web_and_docker_logs_shows_it_too")}" else ""}.</p><pre>${h(lines.joinToString("\n"))}</pre>"""))
     }
 

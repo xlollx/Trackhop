@@ -543,7 +543,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     if (apiPlex(ex, method, rest, query, ::json, ::error)) return
     if (apiWanted(ex, method, rest, query, ::json, ::error)) return
     // The run history behind Tools › Statistics (StatisticsWeb.kt).
-    if (apiStatistics(method, rest, query, ::json, ::error)) return
+    if (apiStatistics(ex, method, rest, query, ::json, ::error)) return
     // The app's logs sent to this server (DeviceLogsWeb.kt).
     if (apiDeviceLogs(ex, method, rest, query, ::json, ::error)) return
     if (apiConcerts(method, rest, query, ::json, ::error)) return
@@ -693,7 +693,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         }
         rest.size == 2 && rest[0] == "runs" && method == "GET" -> {
             val report = env.store.data.reports.firstOrNull { it.id == rest[1] } ?: return error(404, "No run with that id.")
-            json(200, Api.run(report))
+            // What its playlist was before it, to go back to (RunUndoWeb.kt).
+            json(200, JsonObject(Api.run(report) + ("before" to beforeJson(report))))
         }
         rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, rest, ::json, ::error)
         // "Which service?": every service this server offers, with its category and other names; ?q= searches, ?category= narrows.
