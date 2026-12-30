@@ -5763,4 +5763,24 @@
     <string name="whats_new_26_more_file">Une playlist Fichier peut être mise à jour depuis un fichier plus récent, et reste dans ses syncs.</string>
     <string name="whats_new_26_more_off">Une sync désactivée ne demande rien.</string>
     <string name="note_source_in_part">%1$s a donné %2$d titres sur %3$d cette fois. Rien n\'a été retiré pour les autres : ils sont recherchés à nouveau à la prochaine synchronisation.</string>
+    <string name="undo_run">La remettre comme avant cette synchro</string>
+    <string name="undo_run_title">Avant cette synchro</string>
+    <string name="undo_run_exact">Copie faite juste avant cette synchro. Titres : %1$d</string>
+    <string name="undo_run_nearest">Il n’y a pas de copie de juste avant cette synchro. Voici la plus proche conservée, du %1$s. Titres : %2$d</string>
+    <string name="undo_run_unread">Cette synchro n’a pas vu toute la playlist (titres qu’elle n’a pas pu lire : %1$d) : elle n’en a donc pas gardé de copie.</string>
+    <string name="undo_added">Titres remis (%1$d)</string>
+    <string name="undo_removed">Titres retirés (%1$d)</string>
+    <string name="undo_since">Tout ce qui a changé dans cette playlist après ce moment est annulé, y compris ce que tu as changé toi-même.</string>
+    <string name="undo_other_ways">Autres moyens</string>
+    <string name="undo_next_again">« %1$s » écrit dans cette playlist : à son prochain passage, elle referait les mêmes changements.</string>
+    <string name="undo_next_both">« %1$s » garde cette playlist identique à d’autres : à son prochain passage, elle remettrait les titres retirés ici et ajouterait aux autres ceux remis. Là-bas, elle ne retire rien.</string>
+    <string name="undo_next_carried">« %1$s » copie cette playlist dans une autre, retraits compris : à son prochain passage, elle y retirerait aussi les mêmes titres.</string>
+    <string name="undo_next_hand">Elle ne démarre que quand tu la lances : elle n’est donc pas mise en pause.</string>
+    <string name="undo_pause">Mettre d’abord ces synchros en pause</string>
+    <string name="undo_pause_desc">Elles restent arrêtées jusqu’à ce que tu les réactives.</string>
+    <string name="undo_paused">En pause : %1$s. Réactive-la quand tu veux qu’elle reparte.</string>
+    <string name="time_machine_from_run">Copie avant une synchro</string>
+    <string name="dest_copies_runs">Avant chaque synchro qui change une playlist, même petite, cette playlist est copiée aussi : les %1$d dernières copies de chacune. « La remettre comme avant cette synchro » dans le Journal s’en sert.</string>
+    <string name="runs_csv">Exporter les passages en CSV</string>
+    <string name="runs_csv_desc">Une ligne par passage : quand, combien de temps, titres ajoutés, retirés et introuvables, et l’erreur en cas d’échec.</string>
 </resources>

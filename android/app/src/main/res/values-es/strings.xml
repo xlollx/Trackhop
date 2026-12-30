@@ -5763,4 +5763,24 @@
     <string name="whats_new_26_more_file">Una playlist de archivo se puede actualizar con un archivo más reciente, y sigue en sus sincronizaciones.</string>
     <string name="whats_new_26_more_off">Una sincronización desactivada no pide nada.</string>
     <string name="note_source_in_part">%1$s ha dado %2$d de %3$d canciones esta vez. No se ha quitado nada por las demás: se buscan de nuevo en la próxima sincronización.</string>
+    <string name="undo_run">Dejarla como estaba antes de esta sincronización</string>
+    <string name="undo_run_title">Antes de esta sincronización</string>
+    <string name="undo_run_exact">Copia hecha justo antes de esta sincronización. Canciones: %1$d</string>
+    <string name="undo_run_nearest">No hay una copia de justo antes de esta sincronización. Esta es la más cercana que queda, del %1$s. Canciones: %2$d</string>
+    <string name="undo_run_unread">Esta sincronización no vio la playlist entera (canciones que no pudo leer: %1$d), así que no guardó una copia.</string>
+    <string name="undo_added">Canciones devueltas (%1$d)</string>
+    <string name="undo_removed">Canciones quitadas (%1$d)</string>
+    <string name="undo_since">Se deshace todo lo que cambió en esta playlist después de ese momento, también lo que cambiaste tú.</string>
+    <string name="undo_other_ways">Otras formas</string>
+    <string name="undo_next_again">“%1$s” escribe en esta playlist: en su próxima ejecución volvería a hacer los mismos cambios.</string>
+    <string name="undo_next_both">“%1$s” mantiene esta playlist igual que otras: en su próxima ejecución devolvería las canciones quitadas aquí y añadiría a las otras las devueltas. Allí no quita nada.</string>
+    <string name="undo_next_carried">“%1$s” copia esta playlist en otra, también lo que se quita: en su próxima ejecución quitaría allí las mismas canciones.</string>
+    <string name="undo_next_hand">Solo se ejecuta cuando la inicias tú, así que no se pausa.</string>
+    <string name="undo_pause">Pausar antes estas sincronizaciones</string>
+    <string name="undo_pause_desc">Siguen apagadas hasta que las actives de nuevo.</string>
+    <string name="undo_paused">En pausa: %1$s. Actívala de nuevo cuando quieras que se ejecute.</string>
+    <string name="time_machine_from_run">Copia antes de una sincronización</string>
+    <string name="dest_copies_runs">Antes de cada sincronización que cambia una playlist, también las pequeñas, se copia además esa playlist: las últimas %1$d copias de cada una. Las usa “Dejarla como estaba antes de esta sincronización” en el Registro.</string>
+    <string name="runs_csv">Exportar las ejecuciones en CSV</string>
+    <string name="runs_csv_desc">Una línea por ejecución: cuándo, cuánto duró, canciones añadidas, quitadas y no encontradas, y el error si falló.</string>
 </resources>

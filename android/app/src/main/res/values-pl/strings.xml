@@ -6118,4 +6118,24 @@
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
     <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
+    <string name="undo_run">Przywróć stan sprzed tej synchronizacji</string>
+    <string name="undo_run_title">Przed tą synchronizacją</string>
+    <string name="undo_run_exact">Kopia zrobiona tuż przed tą synchronizacją. Utwory: %1$d</string>
+    <string name="undo_run_nearest">Nie ma kopii sprzed samej synchronizacji. To najbliższa zachowana, z %1$s. Utwory: %2$d</string>
+    <string name="undo_run_unread">Ta synchronizacja nie widziała całej playlisty (utwory, których nie dało się odczytać: %1$d), więc nie zachowała jej kopii.</string>
+    <string name="undo_added">Przywrócone utwory (%1$d)</string>
+    <string name="undo_removed">Usunięte utwory (%1$d)</string>
+    <string name="undo_since">Cofnięte zostanie wszystko, co zmieniło się w tej playliście po tamtej chwili, także twoje własne zmiany.</string>
+    <string name="undo_other_ways">Inne sposoby</string>
+    <string name="undo_next_again">„%1$s” zapisuje do tej playlisty: przy następnym uruchomieniu zrobi te same zmiany jeszcze raz.</string>
+    <string name="undo_next_both">„%1$s” utrzymuje tę playlistę taką samą jak inne: przy następnym uruchomieniu przywróci usunięte stąd utwory, a przywrócone doda do pozostałych. Tam niczego nie usuwa.</string>
+    <string name="undo_next_carried">„%1$s” kopiuje tę playlistę do innej, także usunięcia: przy następnym uruchomieniu usunie te same utwory również tam.</string>
+    <string name="undo_next_hand">Działa tylko, gdy ją uruchomisz, więc nie zostanie wstrzymana.</string>
+    <string name="undo_pause">Najpierw wstrzymaj te synchronizacje</string>
+    <string name="undo_pause_desc">Pozostaną wyłączone, dopóki ich nie włączysz.</string>
+    <string name="undo_paused">Wstrzymano: %1$s. Włącz ponownie, gdy ma znów działać.</string>
+    <string name="time_machine_from_run">Kopia przed synchronizacją</string>
+    <string name="dest_copies_runs">Przed każdą synchronizacją, która zmienia playlistę, także małą, kopiowana jest również ta playlista: ostatnie %1$d kopii każdej. Korzysta z nich „Przywróć stan sprzed tej synchronizacji” w Dzienniku.</string>
+    <string name="runs_csv">Eksportuj uruchomienia do CSV</string>
+    <string name="runs_csv_desc">Jeden wiersz na uruchomienie: kiedy, jak długo, utwory dodane, usunięte i nieznalezione oraz błąd, jeśli się nie udało.</string>
 </resources>

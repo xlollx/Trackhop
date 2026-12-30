@@ -5763,4 +5763,24 @@
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
     <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
+    <string name="undo_run">Voltar a como era antes desta sincronização</string>
+    <string name="undo_run_title">Antes desta sincronização</string>
+    <string name="undo_run_exact">Cópia feita logo antes desta sincronização. Músicas: %1$d</string>
+    <string name="undo_run_nearest">Não há cópia de logo antes desta sincronização. Esta é a mais próxima guardada, de %1$s. Músicas: %2$d</string>
+    <string name="undo_run_unread">Esta sincronização não viu a playlist inteira (músicas que não conseguiu ler: %1$d), por isso não guardou uma cópia.</string>
+    <string name="undo_added">Músicas colocadas de volta (%1$d)</string>
+    <string name="undo_removed">Músicas tiradas (%1$d)</string>
+    <string name="undo_since">Tudo o que mudou nesta playlist depois daquele momento é desfeito, também o que você mesmo mudou.</string>
+    <string name="undo_other_ways">Outras formas</string>
+    <string name="undo_next_again">“%1$s” grava nesta playlist: na próxima execução faria as mesmas mudanças de novo.</string>
+    <string name="undo_next_both">“%1$s” mantém esta playlist igual a outras: na próxima execução traria de volta as músicas tiradas aqui e colocaria nas outras as que voltaram. Lá ela não tira nada.</string>
+    <string name="undo_next_carried">“%1$s” copia esta playlist para outra, também o que sai: na próxima execução tiraria as mesmas músicas de lá.</string>
+    <string name="undo_next_hand">Só roda quando você inicia, por isso não é pausada.</string>
+    <string name="undo_pause">Pausar antes estas sincronizações</string>
+    <string name="undo_pause_desc">Ficam desligadas até você ligar de novo.</string>
+    <string name="undo_paused">Em pausa: %1$s. Ligue de novo quando quiser que rode.</string>
+    <string name="time_machine_from_run">Cópia antes de uma sincronização</string>
+    <string name="dest_copies_runs">Antes de cada sincronização que muda uma playlist, mesmo pequena, essa playlist também é copiada: as últimas %1$d cópias de cada uma. “Voltar a como era antes desta sincronização”, no Registro, usa essas cópias.</string>
+    <string name="runs_csv">Exportar as execuções em CSV</string>
+    <string name="runs_csv_desc">Uma linha por execução: quando, quanto durou, músicas adicionadas, tiradas e não encontradas, e o erro se falhou.</string>
 </resources>

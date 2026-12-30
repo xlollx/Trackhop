@@ -5754,4 +5754,24 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="undo_run">Auf den Stand vor diesem Sync zurücksetzen</string>
+    <string name="undo_run_title">Vor diesem Sync</string>
+    <string name="undo_run_exact">Kopie direkt vor diesem Sync. Songs: %1$d</string>
+    <string name="undo_run_nearest">Es gibt keine Kopie von direkt vor diesem Sync. Das ist die nächste noch vorhandene, vom %1$s. Songs: %2$d</string>
+    <string name="undo_run_unread">Dieser Sync hat nicht die ganze Playlist gesehen (nicht lesbare Songs: %1$d) und deshalb keine Kopie davon behalten.</string>
+    <string name="undo_added">Zurückgeholte Songs (%1$d)</string>
+    <string name="undo_removed">Entfernte Songs (%1$d)</string>
+    <string name="undo_since">Alles, was sich nach diesem Zeitpunkt in der Playlist geändert hat, wird rückgängig gemacht, auch deine eigenen Änderungen.</string>
+    <string name="undo_other_ways">Andere Wege</string>
+    <string name="undo_next_again">„%1$s“ schreibt in diese Playlist: beim nächsten Lauf würde es dieselben Änderungen wieder machen.</string>
+    <string name="undo_next_both">„%1$s“ hält diese Playlist mit anderen gleich: beim nächsten Lauf kämen die hier entfernten Songs zurück und die zurückgeholten in die anderen. Dort wird nichts entfernt.</string>
+    <string name="undo_next_carried">„%1$s“ kopiert diese Playlist in eine andere, auch Entferntes: beim nächsten Lauf würden dieselben Songs auch dort entfernt.</string>
+    <string name="undo_next_hand">Es läuft nur, wenn du es startest, und wird deshalb nicht pausiert.</string>
+    <string name="undo_pause">Diese Syncs vorher pausieren</string>
+    <string name="undo_pause_desc">Sie bleiben aus, bis du sie wieder einschaltest.</string>
+    <string name="undo_paused">Pausiert: %1$s. Schalte es wieder ein, wenn es laufen soll.</string>
+    <string name="time_machine_from_run">Kopie vor einem Sync</string>
+    <string name="dest_copies_runs">Vor jedem Sync, der eine Playlist ändert, auch vor kleinen, wird auch diese Playlist kopiert: die letzten %1$d Kopien von jeder. „Auf den Stand vor diesem Sync zurücksetzen“ im Protokoll nutzt sie.</string>
+    <string name="runs_csv">Läufe als CSV exportieren</string>
+    <string name="runs_csv_desc">Eine Zeile pro Lauf: wann, wie lange, hinzugefügte, entfernte und nicht gefundene Songs und der Fehler, falls er scheiterte.</string>
 </resources>

@@ -5757,4 +5757,24 @@
     <string name="whats_new_26_more_file">Una playlist File si può aggiornare da un file più recente, e resta nelle sue sync.</string>
     <string name="whats_new_26_more_off">Una sync spenta non chiede niente.</string>
     <string name="note_source_in_part">%1$s ha dato %2$d brani su %3$d questa volta. Per gli altri non è stato tolto niente: si cercano di nuovo alla prossima sincronizzazione.</string>
+    <string name="undo_run">Riportala com’era prima di questa sync</string>
+    <string name="undo_run_title">Prima di questa sync</string>
+    <string name="undo_run_exact">Copia fatta appena prima di questa sync. Brani: %1$d</string>
+    <string name="undo_run_nearest">Non c’è una copia di appena prima di questa sync. Questa è la più vicina rimasta, del %1$s. Brani: %2$d</string>
+    <string name="undo_run_unread">Questa sync non ha visto tutta la playlist (brani che non ha potuto leggere: %1$d), quindi non ne ha tenuto una copia.</string>
+    <string name="undo_added">Brani rimessi (%1$d)</string>
+    <string name="undo_removed">Brani tolti (%1$d)</string>
+    <string name="undo_since">Si annulla tutto quello che è cambiato in questa playlist dopo quel momento, anche quello che hai cambiato tu.</string>
+    <string name="undo_other_ways">Altri modi</string>
+    <string name="undo_next_again">“%1$s” scrive in questa playlist: al prossimo giro rifarebbe le stesse modifiche.</string>
+    <string name="undo_next_both">“%1$s” tiene questa playlist uguale ad altre: al prossimo giro rimetterebbe i brani tolti qui e aggiungerebbe alle altre quelli rimessi. Lì non toglie nulla.</string>
+    <string name="undo_next_carried">“%1$s” copia questa playlist in un’altra, rimozioni comprese: al prossimo giro toglierebbe gli stessi brani anche lì.</string>
+    <string name="undo_next_hand">Parte solo quando la avvii tu, quindi non viene messa in pausa.</string>
+    <string name="undo_pause">Prima metti in pausa queste sync</string>
+    <string name="undo_pause_desc">Restano ferme finché non le riattivi.</string>
+    <string name="undo_paused">In pausa: %1$s. Riattivala quando vuoi che riparta.</string>
+    <string name="time_machine_from_run">Copia prima di una sync</string>
+    <string name="dest_copies_runs">Prima di ogni sync che cambia una playlist, anche piccola, viene copiata anche quella playlist: le ultime %1$d copie di ognuna. Le usa “Riportala com’era prima di questa sync” nel Log.</string>
+    <string name="runs_csv">Esporta le esecuzioni in CSV</string>
+    <string name="runs_csv_desc">Una riga per ogni esecuzione: quando, quanto è durata, brani aggiunti, tolti e non trovati, e l’errore se è fallita.</string>
 </resources>
