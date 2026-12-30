@@ -66,8 +66,9 @@ class ShareLinkWebTest {
     private val other = "1234567890"
 
     @Before fun start() {
-        installServerConnectors()
-        Providers.testDoubles = listOf(Fake("spotify", mix, true), Fake("deezer", other, false))
+        // The pages list the connectors installed, not the doubles: the two of this test in their place.
+        val both = listOf(Fake("spotify", mix, true), Fake("deezer", other, false))
+        Providers.install(both.map { p -> Providers.Factory(p.serviceId) { p } })
         env = ServerEnv(tmp.newFolder("data"), Strings.load(null), "http://127.0.0.1")
         env.store.updateSettings { it.copy(connectors = listOf("spotify", "deezer"), connectorsInit = true) }
         env.store.upsertJob(SyncJob("tw", "Mix", PlaylistRef("spotify", mix, "Mix"), PlaylistRef("deezer", other, "Mix"), lastRunEpoch = 1))
@@ -79,7 +80,7 @@ class ShareLinkWebTest {
     @After fun stop() {
         server.stop(0)
         runner.stop()
-        Providers.testDoubles = emptyList()
+        installServerConnectors()
     }
 
     private fun get(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString())
