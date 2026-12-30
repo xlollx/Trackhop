@@ -29,14 +29,16 @@ class Auth(private val env: ServerEnv) {
         val p = provider as? OAuthProvider ?: return null
         val verifier = random(64)
         val base = callbackBase(p, host, env.baseUrl)
-        val redirect = redirectFor(base)
+        // Inside the iPhone app each service comes back as on Android, on the address it has there.
+        val inApp = appRedirect != null && mode == AuthMode.BROWSER
+        val redirect = if (inApp) "" else redirectFor(base)
         // Through the relay the state also carries the address the relay forwards the browser to.
         val state = if (redirect == RELAY_URL) encodeState(random(24), "$base/callback") else random(24)
         val now = System.currentTimeMillis()
         pending.entries.removeIf { now - it.value.at > TTL_MS }
         pending[state] = Pending(p.id, verifier, now, redirect)
         // Deezer's redirect is its own setting (it must be https); every other service comes back here.
-        return if (p is DeezerProvider) p.authUrl(env, state, challenge(verifier))
+        return if (p is DeezerProvider || inApp) p.authUrl(env, state, challenge(verifier))
         else p.authUrl(env, state, challenge(verifier), redirect)
     }
 
@@ -53,7 +55,7 @@ class Auth(private val env: ServerEnv) {
         val entry = if (state != null) pending.remove(state) ?: throw IllegalStateException(env.text("auth_state_mismatch"))
         else stateless()
         val provider = com.xlollx.songport.providers.Providers.byId(entry.providerId) ?: throw IllegalStateException("unknown connector ${entry.providerId}")
-        val extra = if (provider is DeezerProvider) emptyMap() else mapOf(OAuthProvider.PARAM_REDIRECT_URI to entry.redirect)
+        val extra = if (provider is DeezerProvider || entry.redirect.isEmpty()) emptyMap() else mapOf(OAuthProvider.PARAM_REDIRECT_URI to entry.redirect)
         provider.completeAuth(env, params + extra, entry.verifier)
         return provider
     }
@@ -79,6 +81,12 @@ class Auth(private val env: ServerEnv) {
 
     companion object {
         private const val TTL_MS = 30 * 60_000L
+
+        /**
+         * The iPhone app, which shows these pages in its own window: the app's address that a sign-in comes back on
+         * ("songport://callback", as on Android). Null on Docker and Desktop.
+         */
+        @Volatile var appRedirect: String? = null
 
         /** The static page on the HTTPS site that forwards a sign-in's answer to the address in its state (docs/oauth-return.html). */
         const val RELAY_URL = "https://trackhop.org/oauth-return"

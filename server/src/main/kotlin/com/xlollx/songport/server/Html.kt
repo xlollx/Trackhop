@@ -35,9 +35,12 @@ object Html {
 
     /** Where the engine runs: in a container ([SERVER]) or as an app on the user's computer ([DESKTOP]). */
     /** [stage]: Docker server was a beta from 0.4.0 and Trackhop Desktop from 0.4.1; both are out of it ("") since 0.8.1/2.3, keep the paths for a future "alpha"/"beta". */
-    enum class Edition(val product: String, val guide: String, val stage: String) {
+    enum class Edition(private val own: String, val guide: String, val stage: String) {
         SERVER("Trackhop server", "https://trackhop.org/guide/docker", ""),
         DESKTOP("Trackhop Desktop", "https://trackhop.org/guide/desktop", ""),
+        ;
+        /** The iPhone app is Desktop's own edition, in a window of its own. */
+        val product: String get() = if (Auth.appRedirect != null) "Trackhop for iPhone" else own
     }
 
     /** The index of every guide page, with a search box at its top: the footer's way to the help. */
@@ -54,6 +57,19 @@ object Html {
      * shows Trackhop (and a service's sign-in, which a form starts, not a link).
      */
     private const val DESKTOP_LINKS = """<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.host===location.host)return;e.preventDefault();location.href='trackhop-external:'+a.href})</script>"""
+
+    /**
+     * On an iPhone or an iPad the text follows the size chosen in Settings › Display (Safari gives it only to pages that
+     * ask, in the system's own body font: 17 px at the ordinary size). Nowhere else: a Mac has no such setting and no touch screen.
+     */
+    private const val TEXT_SIZE = """<script>(function(){if(!navigator.maxTouchPoints||!window.CSS||!CSS.supports('font','-apple-system-body'))return;var d=document.documentElement,s=document.createElement('span');s.style.font='-apple-system-body';d.appendChild(s);var k=parseFloat(getComputedStyle(s).fontSize)/17;d.removeChild(s);if(k>1.02||k<.98)d.style.webkitTextSizeAdjust=Math.round(Math.min(k,2)*100)+'%'})()</script>"""
+
+    /**
+     * A field takes the name of the label written just before it: a screen reader (VoiceOver, TalkBack, NVDA) says it, and a
+     * tap on the words lands in the field. Written on the field itself where it has an example too ([placeholder]): VoiceOver
+     * on iOS 15 reads the example instead of the name. Forms are written all over the server: said once here, so none can forget it.
+     */
+    internal const val FIELD_NAMES = """<script>(function(){var n=0;document.querySelectorAll('label:not([for])').forEach(function(l){if(l.control)return;var F='input,select,textarea',f=l.nextElementSibling,i=0;while(f&&i++<3&&f.matches('p,small,span')&&!f.querySelector(F))f=f.nextElementSibling;if(f&&!f.matches(F))f=f.matches('label,form')?null:f.querySelector(F);if(!f||/^(hidden|radio|checkbox)$/.test(f.type)||f.labels&&f.labels.length)return;if(!f.id)f.id='said-'+(++n);l.htmlFor=f.id});document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(function(f){if(f.labels&&f.labels.length&&!f.hasAttribute('aria-label'))f.setAttribute('aria-label',[].map.call(f.labels,function(l){return l.contains(f)?l.firstChild.textContent||'':l.textContent}).join(' ').trim()||f.placeholder)})})()</script>"""
 
     private val NAV get() = listOf("/" to th("tab_syncs"), "/playlists" to th("test_playlists"), "/connectors" to th("discover_wrapped_services"), "/tools" to th("tab_tools"), "/log" to th("tab_log"), "/notifications" to th("bell_title"), "/settings" to th("tab_settings"))
 
@@ -171,7 +187,8 @@ object Html {
 ${refreshSeconds?.let { """<noscript><meta http-equiv="refresh" content="$it"></noscript>""" } ?: ""}
 <title>${h(title)} · Trackhop</title>
 <link rel="stylesheet" href="/style.css">
-${if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
+$TEXT_SIZE
+${if (Auth.appRedirect != null) "" else if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
 </head><body class="${PhoneLook.bodyClass(path, showNav)}">
 <header class="top"><a class="brand" href="/"><span class="tile">$MARK</span><span class="wmw" role="img" aria-label="Trackhop">$WORDMARK</span>${if (edition.stage.isNotEmpty()) """ <span class="${edition.stage}">${edition.stage}</span>""" else ""}</a>
 ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</header>
@@ -182,10 +199,10 @@ ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ ${th("nav_back")}</
 <h1>${heading ?: h(title)}</h1>${if (buttons.isEmpty()) "" else """<div class="acts ph">$buttons</div>"""}</div>
 ${if (showNav) PhoneLook.rows(path, account) else ""}${PhoneLook.switches(named(body))}
 </main>
-<footer>${supportMenu()}<br>
-${h(edition.product)} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">${th("web_guide")}</a> · <a href="$GUIDES">${th("howto_search")}</a> · <a href="https://github.com/xlollx/Trackhop" title="${th("web_free_software_under_the_agpl_3")}">${th("web_source_code")}</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP) " · " + postButton("/quit", tx("web_quit_trackhop"), "link", confirm = tx("web_stop_trackhop_scheduled_syncs_run")) else ""}</footer>
+<footer>${supportMenu().let { if (it.isEmpty()) "" else "$it<br>" }}
+${h(if (Auth.appRedirect == null) edition.product else "Trackhop")} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">${th("web_guide")}</a> · <a href="$GUIDES">${th("howto_search")}</a> · <a href="https://github.com/xlollx/Trackhop" title="${th("web_free_software_under_the_agpl_3")}">${th("web_source_code")}</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP && Auth.appRedirect == null) " · " + postButton("/quit", tx("web_quit_trackhop"), "link", confirm = tx("web_stop_trackhop_scheduled_syncs_run")) else ""}</footer>
 ${if (showNav) PhoneLook.tabs(path) + PhoneLook.SCRIPT else ""}
-${linkWatch(refreshSeconds)}${MenuFind.of(body)}
+${linkWatch(refreshSeconds)}${MenuFind.of(body)}$FIELD_NAMES
 </body></html>"""
 
     /**
@@ -252,9 +269,9 @@ setTimeout(watch,30000)})()</script>"""
 
     /**
      * "Support Trackhop" at the top and in the footer: Ko-fi or GitHub Sponsors in a small menu
-     * (no script). Optional and unlocks nothing.
+     * (no script). Optional and unlocks nothing. Not in an iPhone app of the App Store, which wants gifts paid through Apple.
      */
-    internal fun supportMenu(label: String = "☕ ${th("web_support")}") = """<details class="support"><summary>$label</summary><div class="pop">""" +
+    internal fun supportMenu(label: String = "☕ ${th("web_support")}") = if (Auth.appRedirect != null && ServerPlugins.storeRules) "" else """<details class="support"><summary>$label</summary><div class="pop">""" +
         """<p>${th("web_optional_nothing_is_unlocked")}</p>""" +
         """<a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"><span class="i">☕</span><span><b>Ko-fi</b><small>${th("web_one_off")} · ${th("web_card_or_paypal")} · ${th("web_no_account_needed")}</small></span></a>""" +
         """<a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"><span class="i">♥</span><span><b>GitHub Sponsors</b><small>${th("web_monthly_or_one_off")} · ${th("web_with_a_github_account")}</small></span></a>""" +

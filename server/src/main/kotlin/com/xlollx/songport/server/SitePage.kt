@@ -88,7 +88,7 @@ internal class SitePage(place: BrowserPlace, profile: String, signedIn: BrowserI
             fun left() = (until - System.currentTimeMillis()).coerceAtLeast(1)
             if (!ready.await(left(), TimeUnit.MILLISECONDS)) throw IOException("the site's page did not open in time")
             if (!open || failed != null) throw IOException("the site's page did not open")
-            val host = URI(call.url).host.lowercase()
+            val host = URI(call.url).host!!.lowercase()
             val wanted = call.headers.map { it.lowercase() }.filter { it !in THE_BROWSERS }
             while (wanted.any { sent[host]?.get(it) == null }) {
                 if (System.currentTimeMillis() < until && open) { Thread.sleep(100); continue }

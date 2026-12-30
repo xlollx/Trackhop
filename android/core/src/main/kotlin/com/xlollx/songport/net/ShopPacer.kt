@@ -29,10 +29,10 @@ class ShopPacer(
     private val cooling = HashMap<String, Long>()
 
     /** When [host] may be asked again, or 0 when it may be now: its cool-down, or the back-off after a 429. */
-    @Synchronized fun freeAt(host: String): Long {
+    fun freeAt(host: String): Long = synchronized(this) {
         val n = now()
         val until = maxOf(cooling[host] ?: 0L, if (strikes > 0) next else 0L)
-        return if (until > n) until else 0L
+        if (until > n) until else 0L
     }
 
     /** Runs [block] in its turn; null without running it when [host] cools down or the turn is too far. */
@@ -54,18 +54,18 @@ class ShopPacer(
      * backs off. True when the call may be made once more ([mayRetry], a short wait: its turn waits
      * it out); otherwise [host] cools down.
      */
-    @Synchronized fun tooMany(host: String, retryAfterMs: Long?, mayRetry: Boolean): Boolean {
+    fun tooMany(host: String, retryAfterMs: Long?, mayRetry: Boolean): Boolean = synchronized(this) {
         val n = now()
         strikes++
         val back = minOf(backoffMs shl minOf(strikes - 1, 16), MAX_BACKOFF_MS)
         next = maxOf(next, n + back, n + (retryAfterMs ?: 0L))
         if (mayRetry && retryAfterMs != null && retryAfterMs <= SHORT_RETRY_MS) return true
         cooling[host] = n + maxOf(retryAfterMs ?: COOL_MS, back)
-        return false
+        false
     }
 
     /** An answer that was not a 429: the back-off is over. */
-    @Synchronized fun answered() { strikes = 0 }
+    fun answered() { synchronized(this) { strikes = 0 } }
 
     companion object {
         const val SHORT_RETRY_MS = 30_000L
