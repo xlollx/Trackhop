@@ -69,7 +69,7 @@ class LinkUpdatesFlowTest : FlowTest() {
         val got = LinkUpdates.read(env, first) as LinkUpdates.Got.New
         LinkUpdates.keep(env, got, com.xlollx.songport.model.PlaylistRef("spotify", "mine", "Road trip"))
         assertNotNull(LinkUpdates.copies(env).single())
-        back()
+        androidx.test.espresso.Espresso.pressBack()
         launch(shareIntent(sent(songs(1 until 6))))
         waitText(s(R.string.linkup_update_title, "Road trip"), ms = 30_000)
         waitText(s(R.string.linkup_update_count, 2, 1))
