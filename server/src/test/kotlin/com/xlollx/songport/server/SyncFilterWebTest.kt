@@ -65,6 +65,16 @@ class SyncFilterWebTest {
         assertEquals("/", line.find(f.get(there).body())!!.groupValues[1])
     }
 
+    /** One "to fix" in that line, as in the app, not a second one for the songs: on a phone they are a tab of Saved matches, there and back. */
+    @Test fun thePhoneSaysToFixOnceAndTheSongsHaveTheirTab() {
+        val home = f.get("/").body()
+        assertEquals(listOf("hero-link", "hero-link wd"), Regex("class=\"(hero-link[^\"]*)\" href=\"(?:/tools/stats|/tofix)\"").findAll(home).map { it.groupValues[1] }.toList())
+        fun tabs(at: String) = f.get(at).body().substringAfter("<div class=\"ph\"><nav class=\"nway-choice kind\"").substringBefore("</nav>")
+        tabs("/tofix").let { assertTrue(it, "<b class=\"on\" aria-current=\"page\">To fix <span" in it && "<a href=\"/tools/matches\">Saved</a>" in it) }
+        tabs("/tools/matches").let { assertTrue(it, "<a href=\"/tofix\">To fix <span" in it && "<b class=\"on\" aria-current=\"page\">Saved</b>" in it) }
+        assertTrue("/tools/matches" in f.get("/tools").body())
+    }
+
     @Test fun fewSyncsNeedNoChips() {
         listOf("fresh", "week").forEach { f.post("/syncs/$it/delete", "") }
         assertEquals(3, cards(f.get("/").body()).size)

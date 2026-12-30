@@ -154,7 +154,7 @@ internal fun Web.statusLine(jobs: List<SyncJob>, standsFor: (SyncJob) -> List<Sy
     val words = """${PhoneLook.icon(icon)}<span><b>${h(main)}</b>${then?.let { " · " + h(it) } ?: ""}</span>"""
     val face = "stand" + if (s.kind == SyncSummary.Kind.ATTENTION && s.first > 0) " bad" else if (s.kind == SyncSummary.Kind.ATTENTION) " fix" else if (s.kind == SyncSummary.Kind.ALL_OK) " good" else ""
     return if (s.filter.isEmpty()) """<p class="ph $face">$words</p>"""
-        else """<a class="ph $face" href="${h(if (shown) "/" else homeLink(SyncFilter(statuses = s.filter)))}" title="${th(if (shown) "filter_clear" else "crowd_show")}"${if (shown) " aria-current=\"true\"" else ""}>$words</a>"""
+        else """<a class="ph $face" href="${h(if (shown) "/" else homeLink(SyncFilter(statuses = s.filter)))}" title="${th(if (shown) "filter_clear" else "crowd_show")}"${if (shown) " aria-current=\"true\"" else ""}>$words<i aria-hidden="true">›</i></a>"""
 }
 
 /** A moment as short as it can be said: today its time alone, any other day its date. */

@@ -172,13 +172,13 @@ private fun scheduleLabel(s: Schedule) = when (s) {
 private fun Web.dedupeTool(r: Web.Req) {
     val params = if (r.method == "POST") r.form else r.query
     val service = params["service"]?.let { id -> readable().firstOrNull { it.id == id } }
-        ?: return send(r.ex, 200, page(tx("web_duplicates"), notice(r) + serviceForm("/tools/dedupe", readable().filter { it.canWrite }, tx("web_finds_the_tracks_a_playlist_has"))))
+        ?: return send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + serviceForm("/tools/dedupe", readable().filter { it.canWrite }, tx("web_finds_the_tracks_a_playlist_has"))))
     val lists = runCatching { runBlocking { service.libraryEntries(env, true) + service.playlists(env).filter { it.ownedByMe } } }
-        .getOrElse { return send(r.ex, 200, page(tx("web_duplicates"), """<div class="card err">${h(it.message)}</div>""")) }
+        .getOrElse { return send(r.ex, 200, page(tx("tools_dedupe_title"), """<div class="card err">${h(it.message)}</div>""")) }
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
     if (playlist == null) {
         val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-        return send(r.ex, 200, page(tx("web_duplicates"), notice(r) + """<form method="get" action="/tools/dedupe" class="card"><input type="hidden" name="service" value="${h(service.id)}">
+        return send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + """<form method="get" action="/tools/dedupe" class="card"><input type="hidden" name="service" value="${h(service.id)}">
 <label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select><p><button>${th("web_look_for_duplicates")}</button> <a class="button secondary" href="/tools/dedupe">${th("nav_back")}</a></p></form>"""))
     }
     val back = "/tools/dedupe?service=${q(service.id)}&playlist=${q(playlist.id)}"
@@ -191,7 +191,7 @@ private fun Web.dedupeTool(r: Web.Req) {
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val groups = runCatching { runBlocking { LibraryTools.findDuplicates(env, service, playlist.id) } }
-        .getOrElse { return send(r.ex, 200, page(tx("web_duplicates"), """<div class="card err">${h(it.message)}</div>""")) }
+        .getOrElse { return send(r.ex, 200, page(tx("tools_dedupe_title"), """<div class="card err">${h(it.message)}</div>""")) }
     val body = StringBuilder(notice(r))
     body.append("""<p class="muted">${h(service.label(env))} · ${h(playlist.name)} · <a href="/tools/dedupe?service=${q(service.id)}">${th("nway_other_playlist")}</a></p>""")
     if (groups.isEmpty()) body.append("""<div class="card ok">${th("web_no_duplicates_in", h(playlist.name))}</div>""")
@@ -204,7 +204,7 @@ private fun Web.dedupeTool(r: Web.Req) {
         else body.append("""<p class="muted">${th("web_does_not_let_apps_remove_tracks", h(service.label(env)))}</p>""")
         body.append("</div>")
     }
-    send(r.ex, 200, page(tx("web_duplicates"), body.toString()))
+    send(r.ex, 200, page(tx("tools_dedupe_title"), body.toString()))
 }
 
 // ------------------------------------------------------------------ unplayable tracks
