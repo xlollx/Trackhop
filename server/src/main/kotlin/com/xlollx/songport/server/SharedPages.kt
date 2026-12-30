@@ -438,6 +438,6 @@ private fun Web.sharedChat(r: Web.Req, g: SharedGroup) {
         // Just set up from here: the first in sight, asked with the same words.
         """<div class="gline"${if (r.query["chat"] == c.channel) " id=\"new\"" else ""}>${SettingsRows.icon("chat")}<span><b><a href="/tools/telegram/${q(c.channel)}">${h(name)}</a></b><small>${if (c.channel in on) th("chat_group_on") else th("time_machine_songs", MusicChats.songs(env, c.channel).size)}</small></span>${if (c.channel in on) "" else Html.postButton(here, tx("chat_group_use"), "", mapOf("chat" to c.channel), confirm = tx("chat_group_warn", g.name))}</div>"""
     }, 4) + """<p class="muted">${th("chat_group_warn", g.name)}</p>""")
-    body.append("""<p><a class="button${if (chats.isEmpty()) "" else " secondary"}" href="/tools/telegram?for=${h(g.id)}">${th("chat_new")}</a></p>""")
+    body.append("""<p class="actions gbtn"><a class="button${if (chats.isEmpty()) "" else " secondary"}" href="/tools/telegram?for=${h(g.id)}">${th("chat_new")}</a></p>""")
     send(r.ex, 200, page(tx("chat_group_row"), body.toString(), back = up))
 }
