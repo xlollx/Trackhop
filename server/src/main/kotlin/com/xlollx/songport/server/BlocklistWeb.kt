@@ -21,7 +21,7 @@ import java.net.URLEncoder
  * under /settings/blocklist, the API's /blocklist and `trackhop blocklist`; all the same list.
  */
 
-private fun Web.blocklist(): List<Blocklist.Entry> = env.store.data.settings.blocklist
+internal fun Web.blocklist(): List<Blocklist.Entry> = env.store.data.settings.blocklist
 
 /** [lines] ("Artist" or "Artist - Title", one per line) added to the list: how many were new. */
 internal fun Web.blockLines(lines: List<String>): Int {
@@ -115,14 +115,6 @@ internal fun Web.blocklistPage(r: Web.Req) {
         body.append("</ul></div>")
     }
     send(r.ex, 200, page(env.text("blocklist_title"), body.toString()))
-}
-
-/** The settings page's card that leads to the list. */
-internal fun Web.blocklistCard(): String {
-    val n = blocklist().size
-    return """<div class="card" id="blocklist"><h3><a href="/settings/blocklist">${h(env.text("blocklist_title"))}</a></h3><p class="muted">${
-        h(if (n == 0) env.text("blocklist_summary_empty") else env.text("blocklist_summary", n))
-    }</p></div>"""
 }
 
 /** GET, POST and DELETE /blocklist; false for any other call. */
