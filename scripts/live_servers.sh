@@ -4,7 +4,7 @@
 #   cd android && gradle :core:test --tests '*LiveServersIT*'
 #   scripts/live_servers.sh down [server...]
 # Servers: navidrome jellyfin (the default), gonic airsonic subsonic ampache jellyfin108 plex, or all;
-# and, for MoreServersE2E, lyrion mopidy koel funkwhale.
+# and, for MoreServersE2E, lyrion mopidy koel funkwhale and, only when asked for by name, emby.
 # Needs docker, curl, python3 and ffmpeg. Data under $SONGPORT_IT_DIR (default /tmp/songport-it);
 # containers are named $SONGPORT_IT_NAME-<server> (default songport-it), so two copies can coexist
 # as long as their ports differ. Docker Hub images can come from a mirror: SONGPORT_IT_HUB=mirror.gcr.io/
@@ -17,8 +17,10 @@
 # Lyrion, Mopidy, Koel and Funkwhale (MoreServersE2E) get a small library of their own, all invented:
 # nine songs with a cover inside, under more/. They are not in "all", which is LiveServersIT's.
 #
-# Emby is not here on purpose: "Downloading any Emby software constitutes acceptance of these terms"
-# (https://emby.media/terms.html), and a script does not accept terms for anybody.
+# Emby starts only with SONGPORT_IT_EMBY_TERMS=accepted, set by the person whose machine or account it is:
+# "Downloading any Emby software constitutes acceptance of these terms" (https://emby.media/terms.html),
+# and a script does not accept terms for anybody. Its server needs no paid key for a music library: the
+# Emby Premiere feature matrix (emby.media/support) lists library organization, browsing and playback as free.
 #
 # Accounts: admin / songport where a script can set the password (Navidrome, Jellyfin; Ampache: it),
 # the server's default admin / admin otherwise (Gonic, Airsonic-Advanced, Subsonic). Plex runs
@@ -38,8 +40,8 @@ JF=http://127.0.0.1:$JF_PORT
 WANT=12; [ -z "${SONGPORT_IT_EXTRA:-}" ] || WANT=38
 image() { local v="SONGPORT_IT_${1}_IMAGE"; echo "${!v:-$2}"; }
 ALL="navidrome jellyfin gonic airsonic subsonic ampache jellyfin108 plex"
-MORE="lyrion mopidy koel funkwhale"
-LYRION_PORT=$(port LYRION 9000) MOPIDY_PORT=$(port MOPIDY 6680) KOEL_PORT=$(port KOEL 8091) FUNKWHALE_PORT=$(port FUNKWHALE 8092)
+MORE="lyrion mopidy koel funkwhale emby"
+LYRION_PORT=$(port LYRION 9000) MOPIDY_PORT=$(port MOPIDY 6680) KOEL_PORT=$(port KOEL 8091) FUNKWHALE_PORT=$(port FUNKWHALE 8092) EMBY_PORT=$(port EMBY 8098)
 
 library() {
   # artist|album|year|ext|isrc|title — accents, "feat.", a remaster suffix, one title by two artists.
@@ -347,6 +349,40 @@ up_funkwhale() {
   n=$(WANT=$MORE_SONGS until_12 "sub $u search3 listener $key '&query=&songCount=50' | json '[\"subsonic-response\"][\"searchResult3\"][\"song\"].__len__()'")
   echo "Funkwhale $(sub "$u" ping listener "$key" | json '["subsonic-response"].get("funkwhaleVersion")') ($n songs)" >&2
   echo "export SONGPORT_IT_FUNKWHALE_URL=$u SONGPORT_IT_FUNKWHALE_USER=listener SONGPORT_IT_FUNKWHALE_PASS=$key"
+}
+
+# Emby, its official image. The first-start wizard's calls are the web client's own (its API reference does not
+# list them); the library is the documented POST /Library/VirtualFolders, with nothing fetched from outside.
+up_emby() {
+  [ "${SONGPORT_IT_EMBY_TERMS:-}" = accepted ] || {
+    echo "emby: read https://emby.media/terms.html; downloading Emby accepts them. If you do, set SONGPORT_IT_EMBY_TERMS=accepted" >&2; exit 3; }
+  local u=http://127.0.0.1:$EMBY_PORT n tok uid auth='MediaBrowser Client="songport-it", Device="it", DeviceId="songport-it", Version="1"'
+  mkdir -p "$DIR/emby/config"
+  run emby -p "127.0.0.1:$EMBY_PORT:8096" -e "UID=$(id -u)" -e "GID=$(id -g)" -v "$DIR/more:/music:ro" -v "$DIR/emby/config:/config" \
+    "${HUB}$(image EMBY emby/embyserver:4.9.5.0)"
+  wait_for "$u/emby/System/Info/Public"
+  em() { curl -s -H "X-Emby-Authorization: $auth" ${tok:+-H "X-Emby-Token: $tok"} -H 'Content-Type: application/json' -X "$1" "$u/emby$2" ${3:+-d "$3"}; }
+  signin() { em POST /Users/AuthenticateByName "{\"Username\":\"admin\",\"Pw\":\"$1\"}"; }
+  tok=$(signin "$PASS" | json '["AccessToken"]' 2>/dev/null || true)
+  if [ -z "$tok" ]; then
+    em POST /Startup/Configuration '{"UICulture":"en-US","MetadataCountryCode":"US","PreferredMetadataLanguage":"en"}' >/dev/null
+    em GET /Startup/User >/dev/null
+    em POST /Startup/User "{\"Name\":\"admin\",\"Password\":\"$PASS\"}" >/dev/null
+    em POST /Startup/Complete >/dev/null
+    tok=$(signin "$PASS" | json '["AccessToken"]' 2>/dev/null || true)
+    # A wizard that ignores the password leaves the account without one: set as the documented call does.
+    if [ -z "$tok" ]; then
+      read -r tok uid < <(signin '' | python3 -c 'import json,sys; j=json.load(sys.stdin); print(j["AccessToken"], j["User"]["Id"])') || true
+      [ -n "$tok" ] || { echo "emby: no sign-in after the first-start wizard (docker logs $NAME-emby)" >&2; exit 1; }
+      em POST "/Users/$uid/Password" "{\"Id\":\"$uid\",\"CurrentPw\":\"\",\"NewPw\":\"$PASS\"}" >/dev/null
+      tok=''; tok=$(signin "$PASS" | json '["AccessToken"]')
+    fi
+  fi
+  em GET /Library/VirtualFolders/Query | grep -q '"/music"' || em POST /Library/VirtualFolders \
+    '{"Name":"Music","CollectionType":"music","RefreshLibrary":true,"Paths":["/music"],"LibraryOptions":{"ContentType":"music","PathInfos":[{"Path":"/music"}],"EnableInternetProviders":false}}' >/dev/null
+  n=$(WANT=$MORE_SONGS until_12 "em GET '/Items?IncludeItemTypes=Audio&Recursive=true&Limit=0' | json '[\"TotalRecordCount\"]'" "em POST /Library/Refresh")
+  echo "Emby $(em GET /System/Info/Public | json '["Version"]') ($n songs)" >&2
+  echo "export SONGPORT_IT_EMBY_URL=$u SONGPORT_IT_EMBY_USER=admin SONGPORT_IT_EMBY_PASS=$PASS"
 }
 
 # ------------------------------------------------------------------

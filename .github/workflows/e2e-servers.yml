@@ -9,10 +9,16 @@ name: E2E servers
 # and a class of their own, MoreServersE2E: sign-in, library, playlists, favourites, play counts, a whole sync;
 # what a server cannot do is skipped by name. No secrets. Not a required check: by hand, every week, and on
 # a pull request that touches these tests.
-# Not here: Emby. "Downloading any Emby software constitutes acceptance of these terms"
-# (https://emby.media/terms.html): a job that pulls its image would accept them in the owner's name.
+# Emby has a job of its own that runs only when the person who starts it by hand ticks its box:
+# "Downloading any Emby software constitutes acceptance of these terms" (https://emby.media/terms.html), and
+# a job that pulled its image by itself would accept them in the owner's name.
 on:
   workflow_dispatch:
+    inputs:
+      emby_terms_accepted:
+        description: "Try Emby too: I have read https://emby.media/terms.html and accept them (its image is downloaded)"
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '.github/workflows/e2e-servers.yml'
@@ -54,7 +60,7 @@ jobs:
       SONGPORT_IT_FUNKWHALE_FRONT_IMAGE: 'funkwhale/front:2.0.18@sha256:92dc97d2c93862ced90428a434627c5af48dd0f92b3d52e5df8e35267852188c'
       SONGPORT_IT_FUNKWHALE_DB_IMAGE: 'postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1'
       SONGPORT_IT_FUNKWHALE_REDIS_IMAGE: 'redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe'
-    steps:
+    steps: &steps
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -140,3 +146,18 @@ jobs:
             ${{ runner.temp }}/gradle.log
             ${{ runner.temp }}/server-logs
           retention-days: 14
+
+  emby:
+    name: ${{ matrix.server }} ${{ matrix.tag }}
+    if: github.event_name == 'workflow_dispatch' && inputs.emby_terms_accepted
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      matrix:
+        include:
+          - { server: emby, tag: '4.9.5.0', image_var: EMBY, image: 'emby/embyserver:4.9.5.0@sha256:734a6f03c7c783a9e566b08d09a2b6376f41229ff29f032a7e00302e0be98f8a' }
+    env:
+      SONGPORT_IT_EXTRA: '1'
+      SONGPORT_IT_DIR: ${{ github.workspace }}/../songport-it
+      SONGPORT_IT_EMBY_TERMS: accepted
+    steps: *steps

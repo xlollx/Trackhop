@@ -3,6 +3,7 @@ package com.xlollx.songport.it
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.CoverAuth
 import com.xlollx.songport.net.Http
+import com.xlollx.songport.providers.EmbyProvider
 import com.xlollx.songport.providers.FunkwhaleProvider
 import com.xlollx.songport.providers.KoelProvider
 import com.xlollx.songport.providers.LocalFilesProvider
@@ -23,12 +24,13 @@ import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
 /**
- * The connectors of Lyrion, Mopidy, Koel and Funkwhale against the real servers (the "e2e-servers"
+ * The connectors of Lyrion, Mopidy, Koel, Funkwhale and Emby against the real servers (the "e2e-servers"
  * workflow), each with the nine invented songs of scripts/live_servers.sh (more_library).
  *
  * Skipped unless the server is given: SONGPORT_IT_<SERVER>_URL, _USER, _PASS. What a server cannot do
  * is a test skipped by name, with the reason in the log ("E2E skip"): never a test that passes having
- * tried nothing. Emby is not here: its terms are accepted by downloading it (see live_servers.sh).
+ * tried nothing. Emby is started only by a person who
+ * accepts its terms (see live_servers.sh): until then its tests are skipped, and nothing is said to be tried.
  */
 @RunWith(Parameterized::class)
 class MoreServersE2E(private val case: Case) : LiveServersIT.Harness() {
@@ -55,6 +57,7 @@ class MoreServersE2E(private val case: Case) : LiveServersIT.Harness() {
                 shuffles = "Koel 10.0.0 adds the songs of one call in its database's order: mended in 2.6.0",
                 firstStays = "Koel 10.0.0 refuses the position 00, which the connector writes for the first song: mended in 2.6.0"),
             Case(LiveServer("FUNKWHALE", "Funkwhale", { FunkwhaleProvider() }), copies = true, refused = "funkwhale_signin_refused", counts = true),
+            Case(LiveServer("EMBY", "Emby", { EmbyProvider("emby") }), copies = true, refused = "Emby: login failed (HTTP 401)", counts = true),
         )
 
         private const val LANTERN = "Paper Lantern Test"
@@ -92,7 +95,7 @@ class MoreServersE2E(private val case: Case) : LiveServersIT.Harness() {
     }
 
     private suspend fun connectWith(secret: String) = when (server.key) {
-        "LYRION" -> LyrionProvider("wrong"); "KOEL" -> KoelProvider("wrong"); else -> FunkwhaleProvider("wrong")
+        "LYRION" -> LyrionProvider("wrong"); "KOEL" -> KoelProvider("wrong"); "EMBY" -> EmbyProvider("wrong"); else -> FunkwhaleProvider("wrong")
     }.login(ctx, server.env("URL"), server.env("USER"), secret)
 
     @Test fun everySongIsFoundAsTagged() = runBlocking {
