@@ -96,6 +96,7 @@ internal fun UndoRunButton(report: SyncReport?, job: SyncJob?, modifier: Modifie
  * service now and before anything is written, then the button, which asks once more and says what the
  * syncs of this playlist would do next, with the way to pause them.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun UndoRunPage(report: SyncReport, job: SyncJob, before: RunMoment.Before, onClose: () -> Unit) {
     val ctx = LocalContext.current

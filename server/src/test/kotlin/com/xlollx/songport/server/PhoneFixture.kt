@@ -84,6 +84,8 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
             env.store.upsertJob(SyncJob(id, name, ref(from, name), ref(to, name), Schedule.DAILY, at = "09:00", color = color, lastRunEpoch = report?.startedEpoch ?: 0, lastReportId = report?.id))
         }
         fun report(id: String, job: String, name: String, hoursAgo: Int) = SyncReport(id, job, name, now - hoursAgo * 3_600_000L, 42_000, sourceCount = 40, targetCount = 38)
+        // How Road songs was on Deezer the day before its last run: the way back on that run's card.
+        com.xlollx.songport.sync.PlaylistHistory.record(env, services[1], names[1], names[1], (2..7).map { track("deezer", it) }, now - 26 * 3_600_000L)
         // Runs before the last: what the cards draw under it.
         for (d in 6 downTo 2) env.store.addReport(report("road$d", "road", "Road songs", 24 * d).copy(added = d % 3, removed = d / 5, error = if (d == 4) told[2] else null))
         for (d in 3 downTo 2) env.store.addReport(report("old$d", "old", "Old favourites", 24 * d).copy(added = 2))
@@ -182,6 +184,9 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
 fun main(args: Array<String>) {
     val f = PhoneFixture(File(args[0]).apply { mkdirs() }, args[1].toInt())
     File(args[0], "pages.txt").writeText(f.pages().joinToString("\n"))
+    // A run that did change something, for the page of its way back.
+    f.env.store.upsertJob(SyncJob("back", "Road songs", PlaylistRef("spotify", "Road songs", "Road songs"), PlaylistRef("tidal", "Old favourites", "Old favourites"), Schedule.DAILY, at = "09:00", mirrorRemovals = true, unconfirmedExact = false))
+    println(kotlinx.coroutines.runBlocking { com.xlollx.songport.sync.SyncEngine(f.env).run(f.env.store.job("back")!!) }.let { "back: ${it.id} +${it.added} -${it.removed} ${it.error}" })
     println(f.base)
     Thread.currentThread().join()
 }
