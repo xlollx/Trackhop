@@ -198,7 +198,8 @@ internal fun WantedPage(
     LaunchedEffect(done) {
         val r = done ?: return@LaunchedEffect
         AppTasks.rescan.finished.value = null
-        snackbar.showSnackbar(r.getOrElse { it.userMessage(ctx) }, duration = SnackbarDuration.Long)
+        // In the page's scope: clearing [finished] restarts this effect, which would cancel the snackbar (it was never seen).
+        scope.launch { snackbar.showSnackbar(r.getOrElse { it.userMessage(ctx) }, duration = SnackbarDuration.Long) }
     }
     val plan = lay?.plan
     val barShown = !where && (plan != null || running)
@@ -385,7 +386,7 @@ private fun WantedHeading(s: Wanted.Section, all: Boolean, onAll: (Boolean) -> U
 
 private fun qobuzLocale() = java.util.Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) }
 
-/** One song: a tap ticks it as got, a long press shows whole what its lines cut. The first and the last of a group are the ends of its card. */
+/** One song: a tap ticks it as got, a long press shows whole what its lines (two each, for the syncs it is also for) cut. The first and the last of a group are the ends of its card. */
 @Composable
 private fun WantedSong(r: Wanted.Row, album: Wanted.Album?, got: Boolean, first: Boolean, last: Boolean, onTick: (Boolean) -> Unit) {
     val w = r.want
@@ -414,9 +415,9 @@ private fun WantedSong(r: Wanted.Row, album: Wanted.Album?, got: Boolean, first:
                 CutText(
                     w.title, whole, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
                     color = if (got) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                    textDecoration = if (got) TextDecoration.LineThrough else null,
+                    textDecoration = if (got) TextDecoration.LineThrough else null, lines = 2,
                 )
-                if (details.isNotEmpty()) CutText(details, whole, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (details.isNotEmpty()) CutText(details, whole, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, lines = 2)
             }
             if (album == null || album.album.isBlank()) BuyMenu({ WantedBuy.bandcamp(w) }, { WantedBuy.qobuz(w, qobuzLocale()) }, w.id)
         }

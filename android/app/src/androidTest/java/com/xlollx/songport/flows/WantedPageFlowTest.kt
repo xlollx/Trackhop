@@ -116,10 +116,8 @@ class WantedPageFlowTest : FlowTest() {
         waitText(s(R.string.wanted_from, "Liked songs"))
         click(s(R.string.tools_wanted_by_album))
         waitText("Black Sabbath — Paranoid")
-        // Artists in order: Black Sabbath's heading and two songs, Pink Floyd's and one, then The Beatles'.
-        compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(9)
-        waitText(s(R.string.wanted_from, "Liked songs, Dance hits"), substring = true)
-        compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(0)
+        // A song of two syncs names both.
+        waitText(s(R.string.wanted_from, "Liked songs, Dance hits"))
         snapshot("wanted-page-albums")
         remade()
         waitText("Black Sabbath — Paranoid")
@@ -204,6 +202,7 @@ class WantedPageFlowTest : FlowTest() {
         waitText("Around the World")
         tap(row("Around the World"), "Around the World")
         waitFor("ticked", ms = 30_000) { got() == setOf("Around the World") }
+        compose.onAllNodes(hasTestTag("wanted_list")).onFirst().performScrollToIndex(0)
         click(s(R.string.tools_wanted_by_album))
         waitFor("the albums", ms = 30_000) { runCatching { end(byAlbum = true) }.isSuccess }
     }
@@ -241,7 +240,7 @@ class WantedPageFlowTest : FlowTest() {
             mode(mode.uppercase())
             if (got().isEmpty()) Wanted.mark(store, Wanted.list(store.data).take(1).map { it.id }, got = true)
             open()
-            waitText("Hey Jude")
+            waitText("Paranoid")
             waitFor("the bar") { tagged("wanted_rescan") }
             Thread.sleep(400)
             snapshot("wanted-style-$style-$mode")
