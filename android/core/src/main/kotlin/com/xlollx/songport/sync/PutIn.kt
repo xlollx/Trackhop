@@ -11,9 +11,9 @@ import kotlinx.serialization.json.Json
  * proposed, but not chosen for them.
  */
 internal object PutIn {
-    /** [from]: the songs this one took the place of, the first one too; [gave]: what was put in its place; [dead]: put in, and listed as unplayable since. */
+    /** [from]: the songs this one took the place of, the first one too; [gave]: what was put in its place; [out]: of those, the ones an undo took out again; [dead]: put in, and listed as unplayable since. */
     @Serializable
-    private data class Note(val from: List<String> = emptyList(), val gave: List<String> = emptyList(), val dead: Boolean = false)
+    private data class Note(val from: List<String> = emptyList(), val gave: List<String> = emptyList(), val out: List<String> = emptyList(), val dead: Boolean = false)
 
     private const val MOST = 20
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
@@ -26,7 +26,7 @@ internal object PutIn {
     fun put(env: Env, provider: String, old: String, new: String) {
         if (old == new) return
         val was = note(env, provider, old)
-        keep(env, provider, old, was.copy(gave = (was.gave - new + new).takeLast(MOST)))
+        keep(env, provider, old, was.copy(gave = (was.gave - new + new).takeLast(MOST), out = was.out - new))
         val now = note(env, provider, new)
         keep(env, provider, new, now.copy(from = (now.from + was.from + old - new).distinct().takeLast(MOST), dead = false))
     }
@@ -48,6 +48,12 @@ internal object PutIn {
         return from.toSet() + (from + id).flatMap { note(env, provider, it).gave }.filter { note(env, provider, it).dead }
     }
 
-    /** The versions put in for [id] before: the person has them no more, so they are theirs to choose. */
-    fun before(env: Env, provider: String, id: String): Set<String> = note(env, provider, id).gave.toSet()
+    /** An undo took [new] out again and put [old] back. */
+    fun takenOut(env: Env, provider: String, old: String, new: String) {
+        val was = note(env, provider, old)
+        if (new in was.gave && new !in was.out) keep(env, provider, old, was.copy(out = (was.out + new).takeLast(MOST)))
+    }
+
+    /** The versions put in for [id] that the person took out again: theirs to choose. */
+    fun outAgain(env: Env, provider: String, id: String): Set<String> = note(env, provider, id).out.toSet()
 }

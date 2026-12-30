@@ -113,6 +113,7 @@ abstract class FlowTest {
         com.xlollx.songport.platform.AndroidEnv.of(app).let { env ->
             com.xlollx.songport.sync.PlaylistNotices.entries(env).forEach { com.xlollx.songport.sync.PlaylistNotices.remove(env, it.id) }
             env.keyValues("song_answers").clear()
+            env.keyValues("unplayable_put_in").clear()
             com.xlollx.songport.sync.PlaylistCheck.decline(env)
         }
         store.update { StoreData(settings = baseSettings()) }

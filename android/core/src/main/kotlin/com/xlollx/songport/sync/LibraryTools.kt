@@ -260,8 +260,8 @@ object LibraryTools {
         val spent = PutIn.spent(ctx, provider.id, entry.track.id)
         // What was put in and did not play, or was taken out again: what comes now is the person's to choose.
         val again = PutIn.has(ctx, provider.id, entry.track.id)
-        val before = PutIn.before(ctx, provider.id, entry.track.id)
-        fun proposal(s: Matcher.Scored, plays: Boolean) = Proposal(s.track, s.score, plays && !again && s.track.id !in before && Unplayable.confident(s, policy))
+        val out = PutIn.outAgain(ctx, provider.id, entry.track.id)
+        fun proposal(s: Matcher.Scored, plays: Boolean) = Proposal(s.track, s.score, plays && !again && s.track.id !in out && Unplayable.confident(s, policy))
         Unplayable.relinked(entry, policy)?.takeIf { it.track.id !in spent }?.let { return proposal(it, true) }
         if (!entry.named) return null
         suspend fun ranked(track: Track): List<Matcher.Scored> = try {
@@ -579,6 +579,7 @@ object LibraryTools {
         if (lastUnplayableFix(ctx, provider, fix.playlistId)?.let { it.at != fix.at } != true) fixes(ctx)[fixKey(provider.id, fix.playlistId)] = ""
         // The songs are back as they were, and so is what the news said of them.
         fix.swaps.forEach { s ->
+            s.added?.let { PutIn.takenOut(ctx, provider.id, s.removed.id, it.id) }
             s.added?.let { PlaylistNotices.drop(ctx, PlaylistNotices.Kind.GONE, provider.id, fix.playlistId, it.id) }
             if (!provider.canRemoveTracks) SongSwaps.askAgain(ctx, provider.id, fix.playlistId, s.removed.id)
         }

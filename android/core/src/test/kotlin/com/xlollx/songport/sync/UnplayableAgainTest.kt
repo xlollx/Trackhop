@@ -140,6 +140,14 @@ class UnplayableAgainTest {
         assertEquals("n1" to false, propose("d1")!!.let { it.track.id to it.sure })
     }
 
+    /** The same song in another playlist: what was right there is right here. */
+    @Test fun aVersionThatWentWellIsChosenInAnotherPlaylistToo() {
+        s.catalogue += song("n1", "One")
+        val there = dead("d1")
+        put("d1", song("n1", "One"))
+        assertEquals("n1" to true, runBlocking { LibraryTools.proposeReplacement(env, s, there) }!!.let { it.track.id to it.sure })
+    }
+
     @Test fun aVersionIsAskedAboutByItsIdBeforeItIsChosen() {
         s.catalogue += listOf(song("n1", "One", null), song("n2", "One", null), song("m1", "Two", null))
         s.offers = mapOf("n1" to Offer.UNAVAILABLE, "n2" to Offer.PLAYABLE)
