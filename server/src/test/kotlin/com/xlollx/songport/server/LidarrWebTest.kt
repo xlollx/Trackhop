@@ -710,7 +710,7 @@ class LidarrWebTest {
 
     @Test fun theCardIsOnThePageWithoutTheKey() {
         missing()
-        val before = page("/tools/wanted").body()
+        val before = page("/tools/wanted/where").body()
         assertTrue(before, before.contains("""id="lidarr"""") && before.contains("Send to Lidarr"))
         // While it is new, the card says so: the pill the services in preview have, and a line asking to check the result.
         assertTrue(before, before.contains("""<h3>Send to Lidarr <span class="badge">preview</span></h3>""") && before.contains("This is new: please check the result in Lidarr and"))
@@ -723,7 +723,7 @@ class LidarrWebTest {
         assertTrue("Send waits for the address and the key", Regex("""<button name="action" value="lidarr-send" disabled""").containsMatchIn(before))
         assertFalse(before.contains("Remove the saved key"))
         connect(auto = true, "lidarrQualityProfile" to "Any")
-        val after = page("/tools/wanted").body()
+        val after = page("/tools/wanted/where").body()
         assertFalse(after.contains(KEY))
         assertTrue(after.contains("""value="${lidarr.url}""""))
         assertTrue(after.contains("Saved: leave empty to keep it") && after.contains("Remove the saved key"))
@@ -732,8 +732,8 @@ class LidarrWebTest {
         assertFalse(Regex("""<button name="action" value="lidarr-send" disabled""").containsMatchIn(after))
         // Also before the first sync to a server, to be set up in advance.
         env.store.update { it.copy(jobs = emptyList(), reports = emptyList()) }
-        val empty = page("/tools/wanted").body()
-        assertTrue(empty, empty.contains("None of your syncs goes to your own server yet") && empty.contains("""id="lidarr""""))
+        val empty = page("/tools/wanted/where").body()
+        assertTrue(empty, empty.contains("""id="lidarr""""))
         assertFalse(empty.contains(KEY))
     }
 
@@ -799,7 +799,7 @@ class LidarrWebTest {
         assertEquals(false, api.obj["metadataAllowsSingles"]!!.jsonPrimitive.booleanOrNull)
         assertEquals("Standard", api.obj.s("metadataProfile"))
         // The page says it before anything is tried, too.
-        assertTrue(page("/tools/wanted").body().contains("(Standard) leaves out Singles and EPs"))
+        assertTrue(page("/tools/wanted/where").body().contains("(Standard) leaves out Singles and EPs"))
     }
 
     @Test fun thePageShowsAPreviewThenSends() {
@@ -814,7 +814,7 @@ class LidarrWebTest {
         assertTrue(shown, shown.contains("Single") && shown.contains("1968"))
         assertTrue("the preview asks Lidarr nothing", lidarr.seen.isEmpty())
         assertFalse(shown.contains(KEY))
-        assertTrue(shown.contains("""href="/tools/wanted#lidarr""""))
+        assertTrue(shown.contains("""href="/tools/wanted/where?open=lidarr#lidarr""""))
         // Send: the same page, with what was done.
         val send = form("/tools/wanted", "action" to "lidarr-send")
         val done = taskPage(send.location())
