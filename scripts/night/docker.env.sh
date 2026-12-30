@@ -6,6 +6,8 @@ export SEEN_A=http://fake-a:4701 SEEN_B=http://fake-b:4702 SEEN_C=http://fake-c:
 export CMD_START='docker start trackhop'
 export CMD_STOP='docker stop -t 10 trackhop && [ "$(docker inspect -f "{{.State.ExitCode}}" trackhop)" != 137 ]'
 export CMD_KILL='docker kill trackhop'
+export CMD_HOLD='sudo kill -STOP "$(docker inspect -f "{{.State.Pid}}" trackhop)"'
+export CMD_LET_GO='sudo kill -CONT "$(docker inspect -f "{{.State.Pid}}" trackhop)"'
 export CMD_CUT='docker network disconnect music trackhop'
 export CMD_MEND='docker network connect music trackhop'
 export CMD_PROBE='p=$(docker inspect -f "{{.State.Pid}}" trackhop); echo "$(awk "/VmRSS/{print \$2}" /proc/$p/status) $(sudo ls /proc/$p/fd | wc -l) $(awk "/Threads/{print \$2}" /proc/$p/status)"'

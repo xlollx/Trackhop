@@ -4,6 +4,8 @@ export SEEN_A=http://127.0.0.1:4701 SEEN_B=http://127.0.0.1:4702 SEEN_C=http://1
 export CMD_START='nohup env -u DISPLAY SONGPORT_UPDATE_CHECK=false JAVA_TOOL_OPTIONS=-XX:NativeMemoryTracking=summary "$APP" --background >> trackhop.out 2>&1 & echo $! > pid'
 export CMD_STOP='curl -s -m 20 -o /dev/null -X POST -H "Origin: $BASE" "$BASE/quit"; for i in $(seq 1 60); do kill -0 "$(cat pid)" 2>/dev/null || exit 0; sleep 0.25; done; exit 1'
 export CMD_KILL='kill -9 "$(cat pid)"; sleep 1'
+export CMD_HOLD='kill -STOP "$(cat pid)"'
+export CMD_LET_GO='kill -CONT "$(cat pid)"'
 export CMD_CUT='for c in "$CTL_A" "$CTL_B" "$CTL_C"; do curl -s "$c/_ctl/cut?on=2" > /dev/null; done'
 export CMD_MEND='for c in "$CTL_A" "$CTL_B" "$CTL_C"; do curl -s "$c/_ctl/cut?on=0" > /dev/null; done'
 export CMD_PROBE='p=$(cat pid); echo "$(awk "/VmRSS/{print \$2}" /proc/$p/status) $(ls /proc/$p/fd | wc -l) $(awk "/Threads/{print \$2}" /proc/$p/status)"'

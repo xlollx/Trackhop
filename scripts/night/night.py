@@ -158,6 +158,14 @@ def moment(n, writes, limit=15):
     before, end = writes(), time.time() + limit
     while writes() == before and time.time() < end: time.sleep(0.02)
     time.sleep(RND.uniform(0, 0.3))
+def catch_a_save(limit=30):
+    """Chance alone may never strike while a file is being saved: the process is held still, looked at, and let go again,
+    until it is held with a half-written file on the disk. It stays held: the kill comes next."""
+    end = time.time() + limit
+    while time.time() < end:
+        sh("CMD_HOLD"); time.sleep(0.05)
+        if set(sh("CMD_HALF", check=False).splitlines()) - halves: return
+        sh("CMD_LET_GO"); time.sleep(RND.uniform(0.01, 0.1))
 def storm():
     """The power cut, KILLS times at random moments: three syncs at work on slow servers, and the data folder written
     without a pause (a refused review answer saves everything). Every file must open each time, and the server start."""
@@ -185,6 +193,7 @@ def storm():
         hands = [threading.Thread(target=save, daemon=True) for _ in range(2)]
         for h in hands: h.start()
         moment(n, lambda: fake("b", "dump")["stats"]["writes"])
+        if n % 4 == 2: catch_a_save()
         strike(f"kill {n + 1}", lambda: (over.set(), [h.join(10) for h in hands]))
         now = fake("b", "dump")["playlists"]; cut = [k for k in range(3) if interrupted(f"storm {k} ") > told[k]]    # the runs that Trackhop itself says were cut
         storms["in a sync"] += bool(cut); storms["in its writes"] += any(now[f"storm-b{k}"] != was[f"storm-b{k}"] for k in cut)
@@ -195,6 +204,7 @@ def storm():
         x, y = d["a"][f"storm-a{k}"], d["b"][f"storm-b{k}"]
         if sorted(x) != sorted(y): fail(f"storm {k}: after the kills and one good run the target is not the source ({len(x)} and {len(y)} songs; missing {len(set(x) - set(y))}, too many {len(set(y) - set(x))}, twice {len(y) - len(set(y))})")
     if KILLS >= 10 and storms["in its writes"] < 3: fail(f"only {storms['in its writes']} kills fell on a sync that had begun to write: the test proved little")
+    if KILLS >= 10 and not storms["in a file"]: fail("no kill fell while a file was being saved: the test proved little")
     intact("after the last kill"); quiet.append((a0, time.time(), 100))
 def storm_multi():
     """The same for the multi syncs: MKILLS kills of "equal" and "copy" at work, a change before each, then a good run; and one
