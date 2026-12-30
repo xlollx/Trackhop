@@ -1,92 +1,53 @@
 ---
-layout: null
+layout: shared
 sitemap: false
 permalink: /open
+title: Shared music · Trackhop
+og_title: Music shared with Trackhop
+description: Open these songs on your own music service.
 ---
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#5b3fd9">
-<title>Shared music · Trackhop</title>
-<meta property="og:title" content="Music shared with Trackhop">
-<meta property="og:description" content="Open these songs on your own music service.">
-<meta property="og:image" content="{{ '/store/icon512.png' | absolute_url }}">
-<link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="48x48">
 <!-- The universal link's page. The playlist or track travels in the address's fragment (after "#"),
      which the browser never sends to any server: this page only decodes it, here, and lists it with
      links that search each song on the visitor's service. The format's reader is assets/tools/open.js
      (tested with assets/tools/open.test.mjs), its writer android/core/.../UniversalLink.kt.
-     No external scripts, no cookies, nothing stored but the visitor's chosen service (localStorage). -->
+     No external scripts, no cookies, nothing stored but the visitor's chosen service and theme (localStorage). -->
 <style>
-:root{--bg:#f6f4fb;--card:#fff;--ink:#1c1a22;--ink2:#5d5868;--line:#e4e0ee;--pri:#5b3fd9;--on-pri:#fff;--chip:#ece8f8}
-@media (prefers-color-scheme:dark){:root{--bg:#141218;--card:#1f1d25;--ink:#e9e4f2;--ink2:#aca6b8;--line:#35323e;--pri:#cfbcff;--on-pri:#2b1a63;--chip:#2c2935}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
-main{max-width:640px;margin:0 auto;padding:0 16px 40px}
-.hero{margin:0 -16px 16px;padding:28px 20px 22px;color:#fff;background:linear-gradient(135deg,#4338ca,#7c3aed 55%,#db2777);border-radius:0 0 24px 24px}
-.hero small{display:block;opacity:.85;letter-spacing:.08em;text-transform:uppercase;font-size:12px;font-weight:600}
-.hero h1{margin:6px 0 4px;font-size:26px;line-height:1.15;word-break:break-word}
-.hero p{margin:0;opacity:.9;font-size:14px}
-h2{font-size:14px;margin:18px 0 8px;color:var(--ink2);font-weight:600}
 .picker{position:relative}
-.pick{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px 8px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;font:inherit;text-align:start;cursor:pointer}
-.pick:hover{border-color:var(--ink2)}
+.pick{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px 8px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);font:inherit;line-height:1.4;text-align:start;cursor:pointer}
+.pick:hover,.cell:hover{border-color:var(--ink-3)}
 .pick .lab{flex:1;min-width:0;display:block}
-.pick .lab small{display:block;color:var(--ink2);font-size:12px;line-height:16px}
+.pick .lab small{display:block;color:var(--ink-2);font-size:12px;line-height:16px}
 .pick .lab b{display:block;font-size:17px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pick svg{flex:none;color:var(--ink2);transition:transform .15s}
+.pick svg{flex:none;color:var(--ink-2);transition:transform .15s}
 .pick[aria-expanded=true] svg{transform:rotate(180deg)}
-.mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;color:#fff;font-weight:700;font-size:14px;letter-spacing:0;line-height:1}
-.mk.sm{width:32px;height:32px;border-radius:10px;font-size:12px}
-.mk{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-ctl);color:#fff;font-weight:700;font-size:14px;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:20px 20px 0 0;max-height:78vh;overflow:auto;padding:8px 16px 20px;box-shadow:0 -8px 32px rgba(0,0,0,.18)}
-.sheet header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-8px;background:var(--card);padding:12px 0 8px;margin-top:-8px}
-.sheet header b{font-size:16px}
-.sheet header button{border:0;background:var(--chip);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
-.sheet h3{margin:12px 0 8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--surface);border-radius:20px 20px 0 0;max-height:78vh;overflow:auto;padding:8px 16px 20px;box-shadow:0 -8px 32px rgba(0,0,0,.18)}
+.sheet header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-8px;background:var(--surface);padding:12px 0 8px;margin-top:-8px}
+.sheet header button{border:0;background:var(--surface-2);color:var(--ink);border-radius:var(--r-ctl);min-height:36px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+.sheet h3,.single h3{margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--ink-2)}
 .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;min-height:88px;border:1px solid transparent;border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;font-size:13px;line-height:16px;text-align:center;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
-.cell:hover{border-color:var(--ink2)}
-.cell[aria-selected=true]{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;min-height:88px;border:1px solid transparent;border-radius:var(--r-ctl);background:var(--surface-2);color:var(--ink);font:inherit;font-size:13px;line-height:16px;text-align:center;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+.cell[aria-selected=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 @media(min-width:600px){
-.sheet{position:absolute;left:0;right:0;bottom:auto;top:calc(100% + 8px);max-height:420px;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.sheet{position:absolute;bottom:auto;top:calc(100% + 8px);max-height:420px;border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.16)}
 .scrim{background:transparent}
-.cells{grid-template-columns:repeat(3,1fr)}
 }
-.single h3{margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--ink2)}
-ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--line)}
-li:first-child{border-top:0}
-.n{width:26px;text-align:right;color:var(--ink2);font-size:13px;flex:none}
+.songs{list-style:none;margin:14px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;line-height:1.4}
+.songs li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--line)}
+.songs li:first-child{border-top:0}
+.songs .n{min-width:26px;text-align:right;color:var(--ink-3);font-size:13px;font-variant-numeric:tabular-nums;flex:none}
 .t{flex:1;min-width:0}
 .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t span{display:block;color:var(--ink2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-a.go{flex:none;text-decoration:none;background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
-.single{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.single .t b{font-size:20px;white-space:normal}
+.t span{display:block;color:var(--ink-2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .single .t span{white-space:normal;font-size:16px}
-.note{color:var(--ink2);font-size:13px;margin:10px 2px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:0}
-.btn.p{background:var(--pri);color:var(--on-pri)}
-.btn.s{background:transparent;color:var(--pri);border:1px solid var(--line)}
-footer{margin-top:28px;text-align:center;color:var(--ink2);font-size:13px}
-footer a{color:inherit}
-.err{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+a.go{flex:none;text-decoration:none;background:var(--surface-2);color:var(--ink);border-radius:var(--r-ctl);padding:8px 14px;font-size:14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+a.go:hover{background:var(--line)}
 </style>
-</head>
-<body>
-<main id="app">
-  <div class="hero"><small id="kicker">Trackhop</small><h1 id="title">…</h1><p id="sub"></p></div>
-  <noscript><div class="err">This page needs JavaScript to read the songs from its address.</div></noscript>
-</main>
+<div class="hero"><div class="wrap"><p class="kicker" id="kicker">Trackhop</p><h1 id="title">…</h1><p class="sub" id="sub"></p></div></div>
+<div class="wrap" id="app">
+  <noscript><div class="card">This page needs JavaScript to read the songs from its address.</div></noscript>
+</div>
 <script>
 (function () {
   "use strict";
@@ -197,6 +158,7 @@ footer a{color:inherit}
   var lang = (navigator.language || "en").slice(0, 2).toLowerCase();
   var L = T[lang] || T.en;
   document.documentElement.lang = T[lang] ? lang : "en";
+  addEventListener("DOMContentLoaded", function () { document.getElementById("privacy").textContent = L.privacy; });
   function fmt(s, v) { return s.replace(/\{(\w+)\}/g, function (_, k) { return v[k]; }); }
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -207,15 +169,7 @@ footer a{color:inherit}
   var app = document.getElementById("app");
   function fail(msg) {
     document.getElementById("title").textContent = "Trackhop";
-    app.appendChild(el("div", { "class": "err" }, msg));
-    app.appendChild(footer());
-  }
-  function footer() {
-    var f = el("footer");
-    f.appendChild(el("p", null, L.privacy));
-    var a = el("a", { href: "/" }, "trackhop.org");
-    f.appendChild(a);
-    return f;
+    app.appendChild(el("div", { "class": "card" }, msg));
   }
   function search(site, item) {
     var artist = (item.artist || "").split(", ")[0];
@@ -250,7 +204,7 @@ footer a{color:inherit}
       parent.appendChild(box);
     }
     if (data.single) {
-      var box = el("div", { "class": "single" });
+      var box = el("div", { "class": "card single" });
       var t = el("div", { "class": "t" });
       t.appendChild(el("span", null, L.track));
       box.appendChild(t);
@@ -265,7 +219,7 @@ footer a{color:inherit}
       group(box, L.more, MAIN, SITES.length, link);
       app.appendChild(box);
     } else {
-      var list = el("ol");
+      var list = el("ol", { "class": "songs" });
       function fill() {
         list.textContent = "";
         data.items.forEach(function (item, i) {
@@ -357,16 +311,15 @@ footer a{color:inherit}
       }
       btn.addEventListener("click", function () { sheet ? closeSheet(false) : openSheet(); });
       app.appendChild(picker);
-      list.style.marginTop = "14px";
       fill();
       app.appendChild(list);
     }
 
     var actions = el("div", { "class": "actions" });
-    var get = el("a", { "class": "btn p", href: "/" }, L.get);
+    var get = el("a", { "class": "button-dl", href: T[lang] && lang !== "en" ? "/" + lang + "/" : "/" }, L.get);
     actions.appendChild(get);
     if (!data.single && navigator.clipboard) {
-      var copy = el("button", { "class": "btn s", type: "button" }, L.copyList);
+      var copy = el("button", { "class": "button-dl ghost", type: "button" }, L.copyList);
       copy.addEventListener("click", function () {
         // "Artist - Title" lines: what Trackhop turns into a playlist when shared to it as text.
         var text = data.items.map(function (i) { return (i.artist ? i.artist + " - " : "") + i.title; }).join("\n");
@@ -375,7 +328,6 @@ footer a{color:inherit}
       actions.appendChild(copy);
     }
     app.appendChild(actions);
-    app.appendChild(footer());
   }
 
   // Another link opened in the same tab changes only the fragment: read the page again.
@@ -387,5 +339,3 @@ footer a{color:inherit}
     .then(function (m) { return m.read(hash); }).then(render).catch(function () { fail(L.bad); });
 })();
 </script>
-</body>
-</html>

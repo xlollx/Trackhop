@@ -2,8 +2,8 @@
 title: Trackhop
 description: Garde tes playlists identiques sur Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer et ton propre serveur de musique. Sur ton téléphone, sans compte, sans serveur.
 h1: "Tes playlists,<br>partout."
-lead: Trackhop synchronise tes playlists entre services de musique, à la main ou selon un planning.
-sub: "Gratuit et open source. Pas de compte, pas de serveur, pas d’abonnement : tout tourne sur ton téléphone."
+lead: "Trackhop garde tes playlists identiques sur tous tes services de musique, tout seul. Synchronise-les selon un planning, ou transfère-les une seule fois."
+sub: "Gratuit et open source, sans limite de titres. Pas de compte, pas de serveur, pas d’abonnement, pas de période d’essai, pas de carte : tout tourne sur ton téléphone."
 tabs_label: Où installer Trackhop
 tab_phone: Android
 tab_computer: Ordinateur
@@ -56,9 +56,9 @@ what_intro: Choisis une source et une destination, puis la fréquence. Trackhop 
 card1_title: De n’importe quel service vers n’importe quel autre
 card1: "Playlists, titres likés, albums enregistrés et artistes suivis. Ou le lien de n’importe quelle playlist publique. Nouveau dans la 2.0 : une playlist partagée avec des amis qui ont chacun leur propre service. Nouveau dans la 2.1 : plusieurs playlists partagées avec une seule invitation."
 card2_title: Selon un planning
-card2: "Toutes les heures, toutes les 6 heures, chaque jour ou chaque semaine. Seulement les ajouts, ou aussi les suppressions, en gardant l’ordre de la source. Aussi dans les deux sens, retraits compris."
+card2: "Toutes les heures, toutes les 6 heures, chaque jour ou chaque semaine. Seulement les ajouts, ou aussi les suppressions, en gardant l’ordre de la source. Aussi dans les deux sens, retraits compris. Une sync qui s’arrête en route reprend, et n’ajoute que ce qui manque."
 card3_title: Tu as le dernier mot
-card3: "Un aperçu avant chaque sync. Les titres introuvables et les correspondances incertaines passent en vérification : choisis le bon une fois, Trackhop s’en souvient."
+card3: "Un aperçu avant chaque sync. Les titres introuvables et les correspondances incertaines passent en vérification, jamais remplacés en silence : choisis le bon une fois, Trackhop s’en souvient. Les gros retraits attendent ton accord, et tu peux remettre une playlist comme elle était."
 card4_title: Tes comptes restent les tiens
 card4: Tu te connectes sur la page de chaque service. Les jetons d’accès sont chiffrés sur le téléphone et ne le quittent jamais.
 card5_title: Ton propre serveur de musique
