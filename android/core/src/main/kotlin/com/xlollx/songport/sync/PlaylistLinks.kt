@@ -50,6 +50,10 @@ object PlaylistLinks {
         Regex("""(?<![\w.-])music\.line\.me/(?:webapp/)?playlist/([A-Za-z0-9_-]+)""") to "linemusic",
         // AWA: https://s.awa.fm/playlist/<id> (also awa.fm/playlist/<id>); the app's mf.awa.fm short links are followed first.
         Regex("""(?<![\w.-])(?:s\.)?awa\.fm/playlist/([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)""") to "awa",
+        // Migu Music: https://music.migu.cn/v5/#/playlist?playlistId=<id>, older /v3/music/playlist/<id>, the app's
+        // share page h5.nf.migu.cn/app/v4/p/share/playlist/index.html?id=<id>.
+        Regex("""(?<![\w.-])music\.migu\.cn/(?:[^\s?]*[^\s?A-Za-z0-9_-])?playlist(?:/|\?(?:[^\s#]*&)?playlistId=)(\d+)""") to "migu",
+        Regex("""(?<![\w-])(?:[\w-]+\.)*migu\.cn/[^\s?]*/share/playlist/[^\s?]*\?(?:[^\s#]*&)?id=(\d+)""") to "migu",
         // Tunefind: the songs of a show, season, episode, film or game; the page's path is the id.
         Regex("""(?<![\w.-])(?:www\.)?tunefind\.com/((?:show|movie|game)/[A-Za-z0-9_.%~-]+(?:/[A-Za-z0-9_.%~-]+){0,2})""") to "tunefind",
         // A playlist file kept online (2.2): the whole address is the id, read again at each run.
@@ -97,6 +101,7 @@ object PlaylistLinks {
             "kkbox" -> "https://www.kkbox.com/tw/en/playlist/${playlistId.substringAfter(':')}"
             "linemusic" -> "https://music.line.me/webapp/playlist/$playlistId"
             "awa" -> "https://s.awa.fm/playlist/$playlistId"
+            "migu" -> "https://music.migu.cn/v5/#/playlist?playlistId=$playlistId&playlistType=ordinary"
             "tunefind" -> "https://www.tunefind.com/$playlistId"
             "playlisturl" -> playlistId
             "amazon" -> "https://music.amazon.${region?.lowercase()?.takeIf { it.isNotBlank() } ?: "com"}/user-playlists/$playlistId"

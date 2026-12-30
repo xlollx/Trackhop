@@ -9,5 +9,9 @@
     <string name="provider_note_awa">Публичные плейлисты AWA, только чтение и без входа: вставьте ссылку на плейлист (s.awa.fm/playlist/…) как источник синхронизации. Сайт показывает первые 200 треков плейлиста, и прочитать можно только их. Это не официальный интерфейс: он может перестать работать, если сайт изменится.</string>
     <string name="awa_not_public">Этот плейлист AWA закрыт или не существует: работают только публичные ссылки</string>
     <string name="awa_changed">Сайт AWA изменился; Trackhop нужно обновить</string>
-    <string name="whats_new_26_more_links">LINE MUSIC и AWA: ссылка на публичный плейлист может быть источником синхронизации, аккаунт не нужен.</string>
+    <string name="migu_label">Migu Music (публичные ссылки, неофициально)</string>
+    <string name="provider_note_migu">Публичные плейлисты Migu Music (咪咕音乐), только чтение и без входа: вставьте ссылку на плейлист (music.migu.cn/v5/#/playlist?playlistId=…) как источник синхронизации. Это не официальный интерфейс: он может перестать работать, если сайт изменится.</string>
+    <string name="migu_not_public">Этот плейлист Migu Music закрыт или не существует: работают только публичные ссылки</string>
+    <string name="migu_changed">Сайт Migu Music изменился; Trackhop нужно обновить</string>
+    <string name="whats_new_26_more_links">LINE MUSIC, AWA и Migu Music: ссылка на публичный плейлист может быть источником синхронизации, аккаунт не нужен.</string>
 </resources>

@@ -24,7 +24,7 @@ object BuiltIn {
     fun ownConnectors(): List<Providers.Factory> = listOf(com.xlollx.songport.yandex.YandexModule()).connectors()
 
     /** Read-only link sources that no store build has, not even through a plugin (their texts are src/full/res/values/links.xml). */
-    fun ownLinkSources(): List<MusicProvider> = listOf(LineMusicProvider, AwaProvider)
+    fun ownLinkSources(): List<MusicProvider> = listOf(LineMusicProvider, AwaProvider, MiguProvider)
 
     /** The web connectors' own HTTP clients join the app's connections log. */
     fun onAppStart(ctx: Context, interceptor: okhttp3.Interceptor) {

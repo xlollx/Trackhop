@@ -38,6 +38,7 @@ object ServiceSearch {
         Site("netease", "NetEase Cloud Music", "https://music.163.com/#/search/m/?s={q}"),
         Site("qqmusic", "QQ Music", "https://y.qq.com/n/ryqq/search?w={q}"),
         Site("linemusic", "LINE MUSIC", "https://music.line.me/webapp/search?query={q}"),
+        Site("migu", "Migu Music", "https://music.migu.cn/v5/#/playlist?search={q}&playlistType=ordinary"),
         Site("yandex", "Yandex Music", "https://music.yandex.com/search?text={q}"),
         Site("jamendo", "Jamendo", "https://www.jamendo.com/search?q={q}"),
         Site("lastfm", "Last.fm", "https://www.last.fm/search?q={q}"),

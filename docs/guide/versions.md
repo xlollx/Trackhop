@@ -25,7 +25,7 @@ is which services they can reach, and how.
 | Last.fm | with your user name | only with your own API key from a Last.fm Pro account |
 | SoundCloud public links | yes | through the plugin |
 | LiveOne, Anghami, Qobuz (web player), NetEase Cloud Music, QQ Music and JioSaavn links, TikTok | yes | through the plugin |
-| LINE MUSIC and AWA links, read only (unofficial) | yes | no |
+| LINE MUSIC, AWA and Migu Music links, read only (unofficial) | yes | no |
 | Gaana: quick sign-in (experimental) and public links | yes | through the plugin |
 | Yandex Music, read only, with a token of your own (experimental, unofficial, not yet tried by us on a real account; [guide](yandex-music)) | yes | no |
 | Audiomack: sign-in on its own page (experimental, unofficial: Audiomack has no public API) | yes | through the plugin |

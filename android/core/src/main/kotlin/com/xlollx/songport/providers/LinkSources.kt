@@ -11,6 +11,7 @@ import com.xlollx.songport.sync.AwaPublic
 import com.xlollx.songport.sync.GaanaPublic
 import com.xlollx.songport.sync.JioSaavnPublic
 import com.xlollx.songport.sync.LineMusicPublic
+import com.xlollx.songport.sync.MiguPublic
 import com.xlollx.songport.sync.NeteasePublic
 import com.xlollx.songport.sync.QqMusicPublic
 import com.xlollx.songport.sync.TunefindPublic
@@ -237,4 +238,29 @@ object AwaProvider : LinkSource() {
     override fun leftOut(playlistId: String): Int = notGiven[playlistId] ?: 0
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = reading(ctx) { AwaPublic.info(playlistId) }
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = runCatching { AwaPublic.version(playlistId) }.getOrNull()
+}
+
+/** Migu Music (咪咕音乐): public playlists (歌单) from a link, read-only, no account (sync/MiguPublic). Not in the store builds at all. */
+object MiguProvider : LinkSource() {
+    override val serviceId = MiguPublic.SERVICE
+    override val displayName = "Migu Music"
+    override val brandColor = 0xFFE4007F
+    override val noteName = "provider_note_migu"
+
+    private suspend fun <T> reading(ctx: Env, block: suspend () -> T): T = try {
+        block()
+    } catch (e: MiguPublic.NotPublic) {
+        throw ProviderException(ctx.text("migu_not_public"), e, 404)
+    } catch (e: MiguPublic.Changed) {
+        throw ProviderException(ctx.text("migu_changed"), e)
+    }
+
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = reading(ctx) {
+        MiguPublic.tracks(playlistId).also { notGiven[playlistId] = it.missing }.songs
+    }
+    private val notGiven = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    override fun leftOut(playlistId: String): Int = notGiven[playlistId] ?: 0
+    override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = reading(ctx) { MiguPublic.info(playlistId) }
+    override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = runCatching { MiguPublic.version(playlistId) }.getOrNull()
+    override fun webSearchUrl(ctx: Env, query: String): String = "${MiguPublic.SITE}/v5/#/playlist?search=${Http.enc(query)}&playlistType=ordinary"
 }

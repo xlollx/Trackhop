@@ -9,5 +9,9 @@
     <string name="provider_note_awa">Herkese açık AWA çalma listeleri, salt okunur ve giriş yapmadan: listenin bağlantısını (s.awa.fm/playlist/…) bir eşitlemenin kaynağı olarak yapıştırın. Site bir listenin ilk 200 şarkısını gösterir ve yalnızca onlar okunabilir. Resmî bir arayüz değildir: site değişirse çalışmayı bırakabilir.</string>
     <string name="awa_not_public">Bu AWA çalma listesi gizli ya da yok: yalnızca herkese açık bağlantılar çalışır</string>
     <string name="awa_changed">AWA sitesi değişti; Trackhop güncellenmeli</string>
-    <string name="whats_new_26_more_links">LINE MUSIC ve AWA: herkese açık bir çalma listesinin bağlantısı eşitlemenin kaynağı olabilir, hesap gerekmez.</string>
+    <string name="migu_label">Migu Music (herkese açık bağlantılar, resmî değil)</string>
+    <string name="provider_note_migu">Herkese açık Migu Music (咪咕音乐) çalma listeleri, salt okunur ve giriş yapmadan: listenin bağlantısını (music.migu.cn/v5/#/playlist?playlistId=…) bir eşitlemenin kaynağı olarak yapıştırın. Resmî bir arayüz değildir: site değişirse çalışmayı bırakabilir.</string>
+    <string name="migu_not_public">Bu Migu Music çalma listesi gizli ya da yok: yalnızca herkese açık bağlantılar çalışır</string>
+    <string name="migu_changed">Migu Music sitesi değişti; Trackhop güncellenmeli</string>
+    <string name="whats_new_26_more_links">LINE MUSIC, AWA ve Migu Music: herkese açık bir çalma listesinin bağlantısı eşitlemenin kaynağı olabilir, hesap gerekmez.</string>
 </resources>

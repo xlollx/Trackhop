@@ -19,6 +19,7 @@ import com.xlollx.songport.sync.AwaPublic
 import com.xlollx.songport.sync.GaanaPublic
 import com.xlollx.songport.sync.JioSaavnPublic
 import com.xlollx.songport.sync.LineMusicPublic
+import com.xlollx.songport.sync.MiguPublic
 import com.xlollx.songport.sync.NeteasePublic
 import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.QqMusicPublic
@@ -48,6 +49,7 @@ class WrongSourceHintTest {
     private val kkbox = "https://www.kkbox.com/tw/tc/playlist/4nUZM-TY2aVxZ2xaA-"
     private val lineMusic = "https://music.line.me/webapp/playlist/upiTestList_-01"
     private val awa = "https://s.awa.fm/playlist/official.testlist01"
+    private val migu = "https://music.migu.cn/v5/#/playlist?playlistId=100200300"
     private val tunefind = "https://www.tunefind.com/show/4242/season-2/77"
     private val playlistFile = "https://example.org/lists/road%20trip.xspf"
 
@@ -71,6 +73,7 @@ class WrongSourceHintTest {
         JioSaavnPublic.SERVICE to jioSaavn, KkboxProvider.SERVICE to kkbox,
         LineMusicPublic.SERVICE to lineMusic,
         AwaPublic.SERVICE to awa,
+        MiguPublic.SERVICE to migu,
         TunefindPublic.SERVICE to tunefind, TunefindBridgeProvider.SERVICE to tunefind,
         PlaylistUrlProvider.SERVICE to playlistFile,
     )

@@ -9,5 +9,9 @@
     <string name="provider_note_awa">AWA 的公开歌单，只读且无需登录：把歌单链接（s.awa.fm/playlist/…）粘贴为同步的来源。网站只显示歌单的前 200 首歌曲，也只能读取这些歌曲。这不是官方接口：网站变化时可能失效。</string>
     <string name="awa_not_public">这个 AWA 歌单是私密的或不存在：只支持公开链接</string>
     <string name="awa_changed">AWA 改了网站，Trackhop 需要更新</string>
-    <string name="whats_new_26_more_links">LINE MUSIC、AWA：公开歌单的链接可以作为同步的来源，无需账号。</string>
+    <string name="migu_label">咪咕音乐（公开链接，非官方）</string>
+    <string name="provider_note_migu">咪咕音乐的公开歌单，只读且无需登录：把歌单链接（music.migu.cn/v5/#/playlist?playlistId=…）粘贴为同步的来源。这不是官方接口：网站变化时可能失效。</string>
+    <string name="migu_not_public">这个 咪咕音乐 歌单是私密的或不存在：只支持公开链接</string>
+    <string name="migu_changed">咪咕音乐 改了网站，Trackhop 需要更新</string>
+    <string name="whats_new_26_more_links">LINE MUSIC、AWA、咪咕音乐：公开歌单的链接可以作为同步的来源，无需账号。</string>
 </resources>

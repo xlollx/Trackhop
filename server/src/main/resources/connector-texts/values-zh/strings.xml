@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="other">%1$s 分钟</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">添加和移除人员，设置其密码和权限。</string>
     <string name="web_unofficial_connectors">非官方连接器</string>
-    <string name="web_youtube_music_spotify_deezer_and">使用浏览器 Cookie 的 YouTube Music、Spotify、Deezer 和 Audiomack；网易云、QQ 音乐、JioSaavn、Gaana、LINE MUSIC、AWA、Tunefind 和 SoundCloud 链接。这些服务可能不喜欢：账号可能受限。</string>
+    <string name="web_youtube_music_spotify_deezer_and">使用浏览器 Cookie 的 YouTube Music、Spotify、Deezer 和 Audiomack；网易云、QQ 音乐、JioSaavn、Gaana、LINE MUSIC、AWA、咪咕音乐、Tunefind 和 SoundCloud 链接。这些服务可能不喜欢：账号可能受限。</string>
     <string name="web_radio_syncs">电台同步</string>
     <string name="web_the_server_listens_to_a_station">服务器会连续数小时收听电台：占用服务器带宽。</string>
     <string name="web_folders_on_the_server">服务器上的文件夹</string>

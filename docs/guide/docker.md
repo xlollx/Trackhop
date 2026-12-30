@@ -402,7 +402,7 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | SoundCloud | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public set or likes link. [More](soundcloud) |
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
-| LINE MUSIC, AWA | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. AWA gives the first 200 songs of a playlist |
+| LINE MUSIC, AWA, Migu Music | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. AWA gives the first 200 songs of a playlist |
 | Gaana | yes (unofficial, experimental) | Paste the session of a browser signed in to gaana.com, see [below](#gaana-unofficial); or nothing: pick **Gaana (public links, unofficial)** as the source and paste a public playlist link. [More](gaana) |
 | Yandex Music | yes, as a source (unofficial, experimental, not yet tried by us on a real account) | A token of your own; it works only where Yandex Music does, the server's country included. [More](yandex-music) |
 | Audiomack | yes (unofficial, experimental) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |

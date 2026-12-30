@@ -1,0 +1,5 @@
+{"code":"000000","info":"操作成功","data":{"totalCount":"3","publishTime":"2026-06-28 00:16:28","songList":[
+{"resourceType":"2","contentId":"600900000000000001","songId":"1100000001","songName":"月光气球","duration":"215","copyrightId":"T0000000001","copyrightType":"1","albumId":"1200000001","album":"月光","singerList":[{"id":"1","name":"蓝天乐团"},{"id":"2","name":"Test Runner"}]},
+{"resourceType":"2","contentId":"600900000000000002","songId":"","songName":"Night Test","duration":"","singerList":[]},
+{"resourceType":"2","contentId":"600900000000000003","songId":"1100000003","songName":""}
+]}}

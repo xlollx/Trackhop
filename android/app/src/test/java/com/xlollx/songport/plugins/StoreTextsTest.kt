@@ -95,9 +95,9 @@ class StoreTextsTest {
 
     /** Services read only from a public link and not offered by a store build: their texts are in src/full, whole in every language, and none is in a store build. */
     @Test fun theLinkSourcesOfTheOtherBuildsAreNotInAStoreBuild() {
-        val name = Regex("""LINE ?MUSIC|\bAWA\b""", RegexOption.IGNORE_CASE)
+        val name = Regex("""LINE ?MUSIC|\bAWA\b|\bMigu|咪咕""", RegexOption.IGNORE_CASE)
         val english = strings(File("src/full/res/values/links.xml"))
-        assertTrue(english.keys.containsAll(listOf("linemusic_label", "provider_note_linemusic", "linemusic_not_public", "linemusic_changed", "awa_label", "provider_note_awa", "awa_not_public", "awa_changed")))
+        assertTrue(english.keys.containsAll(listOf("linemusic_label", "provider_note_linemusic", "linemusic_not_public", "linemusic_changed", "awa_label", "provider_note_awa", "awa_not_public", "awa_changed", "migu_label", "provider_note_migu", "migu_not_public", "migu_changed")))
         for (language in languages) {
             for ((key, text) in store(language)) assertFalse("$language $key", name.containsMatchIn(text) || name.containsMatchIn(key))
             val texts = strings(File("src/full/res/$language/links.xml"))

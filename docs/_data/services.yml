@@ -1361,6 +1361,13 @@ rows:
   remove: 'no'
   how: *id003
   where: links
+- name: Migu Music
+  group: streaming
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how: *id003
+  where: links
 - name: Anghami
   group: streaming
   read: 'yes'

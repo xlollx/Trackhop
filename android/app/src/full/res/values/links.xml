@@ -9,5 +9,9 @@
     <string name="provider_note_awa">Public AWA playlists, read-only and without signing in: paste the playlist\'s link (s.awa.fm/playlist/…) as the source of a sync. The site shows the first 200 songs of a playlist, and only those can be read. Not an official interface: it can stop working when the site changes.</string>
     <string name="awa_not_public">This AWA playlist is private or doesn\'t exist: only public links work</string>
     <string name="awa_changed">AWA changed its site; Trackhop needs an update</string>
-    <string name="whats_new_26_more_links">LINE MUSIC and AWA: a public playlist\'s link can be the source of a sync, no account needed.</string>
+    <string name="migu_label">Migu Music (public links, unofficial)</string>
+    <string name="provider_note_migu">Public Migu Music (咪咕音乐) playlists, read-only and without signing in: paste the playlist\'s link (music.migu.cn/v5/#/playlist?playlistId=…) as the source of a sync. Not an official interface: it can stop working when the site changes.</string>
+    <string name="migu_not_public">This Migu Music playlist is private or doesn\'t exist: only public links work</string>
+    <string name="migu_changed">Migu Music changed its site; Trackhop needs an update</string>
+    <string name="whats_new_26_more_links">LINE MUSIC, AWA and Migu Music: a public playlist\'s link can be the source of a sync, no account needed.</string>
 </resources>

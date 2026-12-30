@@ -9,5 +9,9 @@
     <string name="provider_note_awa">Publiczne playlisty AWA, tylko do odczytu i bez logowania: wklej link playlisty (s.awa.fm/playlist/…) jako źródło synchronizacji. Strona pokazuje pierwsze 200 utworów playlisty i tylko te można odczytać. To nie jest oficjalny interfejs: może przestać działać, gdy strona się zmieni.</string>
     <string name="awa_not_public">Ta playlista AWA jest prywatna lub nie istnieje: działają tylko publiczne linki</string>
     <string name="awa_changed">Strona AWA się zmieniła; Trackhop wymaga aktualizacji</string>
-    <string name="whats_new_26_more_links">LINE MUSIC i AWA: link do publicznej playlisty może być źródłem synchronizacji, bez konta.</string>
+    <string name="migu_label">Migu Music (publiczne linki, nieoficjalnie)</string>
+    <string name="provider_note_migu">Publiczne playlisty Migu Music (咪咕音乐), tylko do odczytu i bez logowania: wklej link playlisty (music.migu.cn/v5/#/playlist?playlistId=…) jako źródło synchronizacji. To nie jest oficjalny interfejs: może przestać działać, gdy strona się zmieni.</string>
+    <string name="migu_not_public">Ta playlista Migu Music jest prywatna lub nie istnieje: działają tylko publiczne linki</string>
+    <string name="migu_changed">Strona Migu Music się zmieniła; Trackhop wymaga aktualizacji</string>
+    <string name="whats_new_26_more_links">LINE MUSIC, AWA i Migu Music: link do publicznej playlisty może być źródłem synchronizacji, bez konta.</string>
 </resources>
