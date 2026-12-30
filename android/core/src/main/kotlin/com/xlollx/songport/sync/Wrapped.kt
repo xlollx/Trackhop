@@ -143,6 +143,9 @@ object Wrapped {
         val libraries: List<Library> = emptyList(),
         /** The playlists (the liked songs among them) that could not be read when it was made: their songs are missing. */
         val unread: Int = 0,
+        /** With [plays] exact: every play of the month before, and the artist played most then, where the service tells them ([HopbackMonth.change]); 0 and "" otherwise. */
+        val playsBefore: Int = 0,
+        val topArtistBefore: String = "",
     ) {
         val topArtist: String? get() = topArtists.firstOrNull()?.name
         val listening: Boolean get() = period.isNotEmpty()
@@ -369,6 +372,7 @@ object Wrapped {
             topTracks = plays.take(TOP_TRACKS).map(::song),
             discovery = Listening.discovery(r),
             discoveries = Listening.discoveries(r),
+            playsBefore = r.playsBefore, topArtistBefore = r.topBefore,
         )
     }
 
@@ -393,7 +397,7 @@ object Wrapped {
         return w.copy(
             topArtists = artists.sortedByDescending { it.plays }.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays, covers[Matcher.normalizeArtist(it.name)]) },
             services = (listOf(from) + w.services).distinctBy { it.serviceId },
-            discovery = null, discoveries = emptyList(), playsExact = false,
+            discovery = null, discoveries = emptyList(), playsExact = false, playsBefore = 0, topArtistBefore = "",
         )
     }
 
