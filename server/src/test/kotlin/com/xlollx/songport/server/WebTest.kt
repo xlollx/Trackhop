@@ -914,7 +914,7 @@ class WebTest {
             var page = ""
             repeat(50) { if (!page.contains("MusicBrainz tags.")) { Thread.sleep(100); page = get(task).body() } }
             assertTrue(page, page.contains("<b>1</b> of 2 songs"))
-            assertTrue(page, page.contains("Band — Bare &lt;b&gt;"))
+            assertTrue(page, page.contains("<b>Bare &lt;b&gt;</b><small>Band · Demo</small>"))
             assertFalse(page, page.contains("Tagged"))
             assertTrue(page, page.contains("picard.musicbrainz.org"))
         } finally {
