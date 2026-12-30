@@ -576,16 +576,17 @@ class WebTest {
                 ) + d.reports,
             )
         }
-        fun ticked(url: String) = Regex("""name="id" value="[^"]+" checked""").findAll(get(url).body()).count()
-        assertEquals(0, ticked("/tools/wanted?view=albums"))
-        assertEquals(3, ticked("/tools/wanted?view=albums&tick=all"))
-        assertEquals(3, ticked("/tools/wanted?tick=all"))
-        // An album's All: its two tracks, the view kept; the one-track album has none.
-        val page = get("/tools/wanted?view=albums").body()
-        val links = Regex("""href="(/tools/wanted\?view=albums&amp;tick=[^"#]+)#album-\d+"""").findAll(page).map { it.groupValues[1].replace("&amp;", "&") }.toList()
-        assertEquals(page, 1, links.size)
-        assertEquals(2, ticked(links.single()))
-        assertTrue(page.contains("""<a href="/tools/wanted?view=albums&amp;tick=all">Select all</a> · <a href="/tools/wanted?view=albums">None</a>"""))
+        // A song is ticked at a tap now; a heading's button does it for all of its songs, and on the "Got" list takes them back.
+        fun open() = com.xlollx.songport.sync.Wanted.list(env.store.data).map { it.title }
+        fun group(page: String) = Regex("""name="group" value="([^"]+)"""").findAll(page).map { it.groupValues[1].replace("&amp;", "&") }.toList()
+        val albums = group(get("/tools/wanted?view=albums").body())
+        assertEquals("the album of one song has no button of its own", 1, albums.size)
+        post("/tools/wanted", "view=albums&group=${java.net.URLEncoder.encode(albums.single(), "UTF-8")}", *origin)
+        assertEquals(listOf("N.I.B."), open())
+        post("/tools/wanted", "all=true&group=${java.net.URLEncoder.encode(group(get("/tools/wanted?all=true").body()).single(), "UTF-8")}", *origin)
+        assertEquals(3, open().size)
+        post("/tools/wanted", "group=${java.net.URLEncoder.encode(group(get("/tools/wanted").body()).single(), "UTF-8")}", *origin)
+        assertEquals(emptyList<String>(), open())
     }
 
     @Test fun theMissingListLinksToStoreSearchesAndPointsToTheFolderCard() {
@@ -599,8 +600,8 @@ class WebTest {
         val page = get("/tools/wanted").body()
         assertTrue(page, page.contains("https://bandcamp.com/search?q=Sigur+R%C3%B3s+Hopp%C3%ADpolla&amp;item_type=t"))
         assertTrue(page, Regex("""https://www\.qobuz\.com/[a-z]{2}-[a-z]{2}/search\?q=Sigur\+R%C3%B3s\+Hopp%C3%ADpolla"""").containsMatchIn(page))
-        assertTrue(page.contains("""<a href="#folder"><b>Send this list to a folder on your server</b></a>"""))
-        assertTrue(page.contains("""id="folder""""))
+        // The folder's card is on "Where the list goes", a row away.
+        assertTrue(page.contains("""href="/tools/wanted/where"""") && get("/tools/wanted/where").body().contains("""id="folder""""))
         assertFalse(page.contains("Lidarr connects") || page.contains("affiliate"))
         // By album: the links search the album.
         assertTrue(get("/tools/wanted?view=albums").body().contains("https://bandcamp.com/search?q=Sigur+R%C3%B3s+Takk&amp;item_type=a"))
@@ -834,7 +835,7 @@ class WebTest {
 
     @Test fun missingOnMyServerIsListedTickedAndDownloaded() {
         assertTrue(get("/tools").body().contains("/tools/wanted"))
-        assertTrue(get("/tools/wanted").body().contains("None of your syncs goes to your own server yet"))
+        assertTrue(get("/tools/wanted").body().contains("No sync to your own server yet"))
         val t = com.xlollx.songport.model.Track("s1", "Paranoid <live>", listOf("Black Sabbath"), album = "Paranoid")
         env.store.update { d ->
             d.copy(
@@ -843,10 +844,10 @@ class WebTest {
             )
         }
         val page = get("/tools/wanted?view=albums").body()
-        assertTrue(page, page.contains("Black Sabbath</b> — Paranoid &lt;live&gt;") && page.contains("Black Sabbath — Paranoid <span"))
+        assertTrue(page, page.contains("<b>Paranoid &lt;live&gt;</b>") && page.contains("Black Sabbath — Paranoid</h2>"))
         // The Lidarr address, with the list's own key, once the API has a token.
         Api.newToken(env)
-        assertTrue(get("/tools/wanted").body().contains("/api/v1/wanted?format=lidarr&amp;key=${Api.listKey(env)}"))
+        assertTrue(get("/tools/wanted/where").body().contains("/api/v1/wanted?format=lidarr&amp;key=${Api.listKey(env)}"))
         val csv = get("/tools/wanted?format=csv")
         assertTrue(csv.headers().firstValue("Content-Disposition").get().contains("missing-on-my-server.csv"))
         assertTrue(csv.body().contains("Paranoid <live>,Black Sabbath,Paranoid"))
@@ -857,7 +858,7 @@ class WebTest {
         val id = com.xlollx.songport.sync.Wanted.list(env.store.data).single().id
         assertEquals(303, post("/tools/wanted", "action=tick&id=${java.net.URLEncoder.encode(id, "UTF-8")}", *origin).statusCode())
         assertTrue(get("/tools/wanted").body().contains("Nothing missing"))
-        assertTrue(get("/tools/wanted?all=true").body().contains("Not got after all"))
+        assertTrue(get("/tools/wanted?all=true").body().contains("""name="untick" value=""""))
     }
 
     /** Issue #73: Tools › Songs not found, on every service: listed, narrowed to one, downloaded and saved as a File playlist. */
@@ -886,7 +887,7 @@ class WebTest {
         val file = File(File(env.dataDir, "csv"), "Not found on TIDAL.csv")
         assertTrue(file.readText().contains("Iron Man") && !file.readText().contains("War Pigs"))
         // The servers' list is untouched: a streaming target is not the user's server.
-        assertTrue(get("/tools/wanted").body().contains("None of your syncs goes to your own server yet"))
+        assertTrue(get("/tools/wanted").body().contains("No sync to your own server yet"))
     }
 
     @Test fun toolsListTheSongsOfAServerWithoutMusicBrainzTags() {

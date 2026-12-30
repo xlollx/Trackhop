@@ -268,10 +268,7 @@
     <string name="web_last_run_2">ostatnie uruchomienie: %1$s</string>
     <string name="web_not_found_on">Nie znaleziono w %1$s.</string>
     <string name="web_unlike_these_songs">Cofnij polubienie tych utworów (%1$s)</string>
-    <string name="web_show_ticked_ones_too">Pokaż też zaznaczone (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">listę można zapisywać automatycznie w wybranym formacie (CSV, M3U, tekst, JSON, Lidarr) w wybranym folderze, aby narzędzia takie jak Lidarr mogły ją odczytać.</string>
     <string name="web_tracks_3">Utwory: &lt;b>%1$s&lt;/b></string>
-    <string name="web_no_album">bez albumu</string>
     <string name="diy_server_start_over">Zacznij od nowa</string>
     <string name="web_this_address_does_not_answer_like">Ten adres nie odpowiada jak wtyczka Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Ta wtyczka odpowiada pod innym adresem</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">Znów na liście: %1$s.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">Utwory z twoich playlist, których twój serwer (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) jeszcze nie ma: to, czego synchronizacje tam nie znalazły, każdy raz. Zaznacz zdobyte: znikną z listy. Nic się tu nie pobiera ani nie kupuje.</string>
     <string name="web_none_of_your_syncs_goes_to">Żadna synchronizacja nie prowadzi jeszcze na twój serwer.</string>
-    <string name="web_one_line_per_track">Jeden wiersz na utwór</string>
-    <string name="web_hide_ticked_ones">Ukryj zaznaczone (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Pokaż też zaznaczone (0): nic jeszcze nie zaznaczono. Zaznacz zdobyty utwór, a pojawi się tutaj.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (ten klucz otwiera tylko tę listę; nowy token API go zmienia). Lidarr dodaje wykonawców o znanym id MusicBrainz (z ISRC utworów lub po dokładnej nazwie).</string>
     <string name="web_the_songs_not_found_on_every">Nieznalezione utwory ze wszystkich serwisów, nie tylko z serwera: %1$sNieznalezione utwory&lt;/a>.</string>
-    <string name="web_nothing_missing">Niczego nie brakuje</string>
-    <string name="web_or_you_got_it_all">(albo wszystko już masz)</string>
-    <string name="web_buy_on_bandcamp">Kup w %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">z %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Mam zaznaczone</string>
-    <string name="web_put_back_on_the_list_what">Przywróć na listę zaznaczone przez pomyłkę:</string>
-    <string name="web_not_got_after_all">Jednak nie mam</string>
     <string name="web_saved_tracks_in_the_file_playlist">Zapisano utwory (%1$s) na playliście Plik „%2$s”: zsynchronizuj ją z dowolnym serwisem w Playlisty Plik.</string>
     <string name="web_the_songs_your_syncs_last_runs">Utwory, których nie znalazły ostatnie uruchomienia, we wszystkich serwisach, każdy raz. Pobierz je albo zapisz jako playlistę Plik i zsynchronizuj z innym serwisem. Lista twojego serwera, z zaznaczaniem i Lidarrem: %1$sBrakuje na moim serwerze&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Niczego nie brakuje: synchronizacje znalazły każdy utwór.</string>

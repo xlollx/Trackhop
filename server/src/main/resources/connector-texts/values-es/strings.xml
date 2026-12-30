@@ -268,10 +268,7 @@
     <string name="web_last_run_2">última ejecución: %1$s</string>
     <string name="web_not_found_on">No encontrada en %1$s.</string>
     <string name="web_unlike_these_songs">Quitar el «me gusta» a estas %1$s canciones</string>
-    <string name="web_show_ticked_ones_too">Mostrar también las marcadas (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">la lista se puede guardar automáticamente en el formato que quieras (CSV, M3U, texto, JSON, Lidarr) en una carpeta que elijas, para que herramientas como Lidarr puedan leerla.</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> canciones</string>
-    <string name="web_no_album">sin álbum</string>
     <string name="diy_server_start_over">Empezar de cero</string>
     <string name="web_this_address_does_not_answer_like">Esta dirección no responde como un plugin de Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Este plugin responde en otra dirección</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">%1$s de vuelta en la lista.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">Las canciones de tus playlists que tu servidor (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) aún no tiene: lo que tus sincronizaciones no encontraron allí, cada una una vez. Marca lo que conseguiste: sale de la lista. Aquí no se descarga ni se compra nada.</string>
     <string name="web_none_of_your_syncs_goes_to">Aún ninguna sincronización va a tu propio servidor.</string>
-    <string name="web_one_line_per_track">Una línea por canción</string>
-    <string name="web_hide_ticked_ones">Ocultar las marcadas (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Mostrar también las marcadas (0): aún no hay nada marcado. Marca una canción cuando la consigas y aparecerá aquí.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (esta clave solo abre esta lista; un token de API nuevo la cambia). Lidarr añade los artistas cuyo id de MusicBrainz se conoce (por los ISRC de las canciones, o por su nombre exacto).</string>
     <string name="web_the_songs_not_found_on_every">Las canciones no encontradas en todos los servicios, no solo en tu servidor: %1$sCanciones no encontradas&lt;/a>.</string>
-    <string name="web_nothing_missing">No falta nada</string>
-    <string name="web_or_you_got_it_all">(o ya lo conseguiste todo)</string>
-    <string name="web_buy_on_bandcamp">Comprar en %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">de %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Conseguí las marcadas</string>
-    <string name="web_put_back_on_the_list_what">Devuelve a la lista lo que marcaste por error:</string>
-    <string name="web_not_got_after_all">En realidad no las tengo</string>
     <string name="web_saved_tracks_in_the_file_playlist">Guardadas %1$s canciones en la playlist de Archivo «%2$s»: sincronízala con cualquier servicio desde Playlists de Archivo.</string>
     <string name="web_the_songs_your_syncs_last_runs">Las canciones que las últimas ejecuciones no encontraron, en todos los servicios, cada una una vez. Descárgalas, o guárdalas como playlist de Archivo y sincronízala con otro servicio. Para la lista de tu servidor, con marcas y Lidarr, mira %1$sFaltan en mi servidor&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">No falta nada: tus sincronizaciones encontraron todas las canciones.</string>

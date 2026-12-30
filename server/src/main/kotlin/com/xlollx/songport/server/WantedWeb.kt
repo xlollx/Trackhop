@@ -299,7 +299,7 @@ private fun Web.wantedWhereLine(): Triple<String, String, Boolean> {
     return when {
         problem != null -> Triple(tx("wanted_where_title"), problem, true)
         folder == null && !lidarr -> Triple(tx("wanted_where_title"), tx("web_wanted_not_set"), false)
-        else -> Triple(tx("web_wanted_itself"), listOfNotNull(folder, "Lidarr".takeIf { lidarr }, tx("wanted_every_sync"), written).joinToString(" · "), false)
+        else -> Triple(tx("web_wanted_itself"), listOfNotNull(folder ?: "Lidarr", tx("wanted_every_sync"), written, tx("web_wanted_lidarr_too").takeIf { folder != null && lidarr }).joinToString(" · "), false)
     }
 }
 
@@ -336,6 +336,8 @@ internal fun Web.wantedWherePage(r: Web.Req) {
 
 private const val DOWNLOAD = """<svg class="mi" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>"""
 
+private const val CART = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 18a2 2 0 100 4 2 2 0 000-4zM1 2v2h2l3.6 7.59-1.35 2.45A2 2 0 007 17h12v-2H7.42l1.1-2h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4.96A1 1 0 0020 4H5.21l-.94-2zm16 16a2 2 0 100 4 2 2 0 000-4z'/%3E%3C/svg%3E\")"
+
 /** The page's own styles, on the colours and shapes of the person's look (LookCss.kt); a menu is the pages' own (SyncCards.kt). */
 private const val WANTED_STYLE = """<style>
 .wt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:4px 4px 14px}.wt-top>div{min-width:0}.wt-top>div>span{display:block;color:var(--ink-2);font-size:15px}
@@ -362,8 +364,6 @@ private const val WANTED_STYLE = """<style>
 @media (max-width:599px),(min-width:600px) and (max-width:960px) and (max-height:480px) and (pointer:coarse){.wt-bar{bottom:calc(88px + env(safe-area-inset-bottom))}}
 @media (min-width:600px) and (max-width:960px) and (max-height:480px) and (pointer:coarse){.wt-bar{bottom:calc(10px + env(safe-area-inset-bottom))}}
 </style>"""
-
-private const val CART = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 18a2 2 0 100 4 2 2 0 000-4zM1 2v2h2l3.6 7.59-1.35 2.45A2 2 0 007 17h12v-2H7.42l1.1-2h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4.96A1 1 0 0020 4H5.21l-.94-2zm16 16a2 2 0 100 4 2 2 0 000-4z'/%3E%3C/svg%3E\")"
 
 /** A tick stays where it is, struck through, and the numbers follow; one after the other, as the server is asked. Refused or not answered: the page again, as it is there. */
 private const val TICK_SCRIPT = """<script>(function(){var f=document.getElementById('wanted'),q=Promise.resolve();

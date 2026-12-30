@@ -1,5 +1,7 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onFirst
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -39,13 +41,24 @@ class WantedFolderFlowTest : FlowTest() {
         waitText(s(R.string.tools_transfer_title))
         click("Jellyfin", substring = true)
         click(s(R.string.tools_wanted_title))
+        // The row says what is wrong, before anything is opened.
+        waitText(s(R.string.wanted_folder_lost))
+        click(s(R.string.wanted_where_title))
         waitText(s(R.string.wanted_folder_title))
         waitText(s(R.string.wanted_folder_lost))
+        // The formats are chosen in a sheet and saved with its button (they were boxes on the page).
+        val formats = compose.onAllNodes(hasTestTag("wanted_phone_formats")).onFirst()
+        tap(formats, "the formats")
         click("JSON")
+        remade()
+        waitText("JSON")
+        clickInDialog(s(R.string.wanted_where_save))
         waitFor("JSON saved in the settings") { store.data.settings.wantedFolderFormats.split(',').toSet() == setOf("csv", "json") }
         remade()
+        // Still on "Where the list goes".
         waitText(s(R.string.wanted_folder_title))
         waitText(s(R.string.wanted_folder_lost))
+        waitText("CSV, JSON")
         assertEquals(setOf("csv", "json"), store.data.settings.wantedFolderFormats.split(',').toSet())
     }
 }
