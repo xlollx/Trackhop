@@ -47,16 +47,15 @@ class OffSyncWebTest {
     private fun turn(on: Boolean) = env.store.update { d -> d.copy(jobs = d.jobs.map { it.copy(enabled = on) }) }
 
     @Test fun offAndOnAgain() {
-        val toggle = "/syncs/j/toggle"
         assertTrue(get("/tofix").contains("Paper Lanterns"))
-        get("/").let { assertTrue(it.contains("/syncs/j/removals")); assertFalse(it.contains(toggle)) }
+        get("/").let { assertTrue(it.contains("/syncs/j/removals")); assertFalse(it.contains("Turn on")) }
         turn(false)
         assertFalse(get("/tofix").contains("Paper Lanterns"))
         // The card: what it found stays to be read, nothing waits, and the way to turn it on.
         get("/").let {
             assertFalse(it.contains("/syncs/j/removals"))
             assertTrue(it.contains("/syncs/j/review/r"))
-            assertTrue(it.contains(toggle) && it.contains("Turn on"))
+            assertTrue(it.contains("/syncs/j/toggle") && it.contains("Turn on"))
         }
         turn(true)
         assertTrue(get("/tofix").contains("Paper Lanterns"))

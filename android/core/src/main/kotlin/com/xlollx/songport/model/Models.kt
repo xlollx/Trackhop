@@ -120,6 +120,15 @@ data class Track(
      * "like:<artist>"); the screens turn it into a short line under the song. Only lives during a run: never saved.
      */
     @kotlinx.serialization.Transient val reason: String = "",
+    /**
+     * The track's number on its album and the disc it is on, where the service's answer has them; 0 = not said. A server
+     * leaves the disc out for a file without that tag. Only for matching ([com.xlollx.songport.sync.MatchRules]), and only
+     * lives during a run: never saved.
+     */
+    @kotlinx.serialization.Transient val trackNo: Int = 0,
+    @kotlinx.serialization.Transient val discNo: Int = 0,
+    /** Whose album it is, where the service says ("" = not said): on a compilation another name than [artists]. As [trackNo]. */
+    @kotlinx.serialization.Transient val albumArtist: String = "",
 ) {
     /** The artists as one line: the file's own [artistCredit] while it names [artists], otherwise their names joined with ", ". */
     val artistLine: String get() = artistCredit?.takeIf { lettersOf(it) == artists.joinToString("") { a -> lettersOf(a) } } ?: artists.joinToString(", ")

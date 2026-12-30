@@ -5703,4 +5703,5 @@
     <string name="review_maybe_body">Questi brani si somigliano e potrebbero essere un\'altra versione, un altro pezzo o di un altro artista. Restano come sono finché non decidi tu. Tienili tutti: ogni coppia è lo stesso brano.</string>
     <string name="review_keep_all">Tienili tutti</string>
     <string name="review_look_each">Uno per uno</string>
+    <string name="why_reason_word_forgiven">artista, album, durata e numero di traccia coincidono</string>
 </resources>

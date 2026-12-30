@@ -5709,4 +5709,5 @@
     <string name="review_maybe_body">Estas músicas se parecem e podem ser outra versão, outra peça ou de outro artista. Ficam como estão até você decidir. Manter todas: cada par é uma só música.</string>
     <string name="review_keep_all">Manter todas</string>
     <string name="review_look_each">Uma por uma</string>
+    <string name="why_reason_word_forgiven">artista, álbum, duração e número da faixa coincidem</string>
 </resources>
