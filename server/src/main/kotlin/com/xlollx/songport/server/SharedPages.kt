@@ -88,7 +88,7 @@ internal object SharedPages {
 .gline>span{flex:1;min-width:0;overflow-wrap:anywhere}.gline b{display:block;font-weight:500;font-size:16px}.gline small{display:block;font-size:13px;line-height:1.4;color:var(--ink-3)}.gline form{flex:none;max-width:50%}
 .glog{list-style:none;margin:0;padding:0}.glog li{margin:0;padding:8px 16px!important;font-size:14px;line-height:1.45}.glog small{display:block;font-size:12px;color:var(--ink-3)}
 @media (max-width:599px){.gbtn>.button{flex:1 1 auto;text-align:center}.gempty .button{display:block;margin:0 0 8px;padding:13px 18px}.gline{flex-wrap:wrap}.ginv .actions>*{flex:1 1 auto;min-height:48px}}
-@media (max-width:260px){.via>label>.mi,.grp>.mi,.gline>.mi,.gpt>.mi{display:none!important}.gline>span,.gline form{flex:1 1 100%;max-width:100%}.ginv{padding:10px 8px}}
+@media (max-width:260px){.via>label>.mi,.grp>.mi,.gline>.mi,.gpt>.mi{display:none!important}.gline>span,.gline form{flex:1 1 100%;max-width:100%}.ginv{padding:10px 8px}.set-r>.mi{display:none!important}.pin{flex-wrap:wrap!important}.pin>*{flex:1 1 100%!important}}
 """
 }
 
