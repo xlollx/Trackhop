@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -1054,10 +1053,6 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onChat: (
         },
         dismissButton = { QuietButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.cancel)) } },
     )
-}
-
-private fun shareText(ctx: Context, text: String) {
-    runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) }
 }
 
 /** An invite to show: the QR code for a phone's camera, the code to compare, and the same link to send. */

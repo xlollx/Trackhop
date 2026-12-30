@@ -20,7 +20,6 @@ import com.xlollx.songport.net.Http
 import com.xlollx.songport.platform.AndroidEnv
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.SharedGroups
-import com.xlollx.songport.ui.DRIVE_AS_A_FOLDER
 import com.xlollx.songport.ui.SharedUi
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
@@ -122,7 +121,7 @@ class SharedCreateFlowTest : FlowTest() {
             tap(scrollTo(way(R.string.shared_folder)), "the folder")
             waitText(s(R.string.shared_folder_pick))
             way(R.string.shared_via_auto).assertIsNotSelected()
-            assertEquals("Drive is named as the switch says", DRIVE_AS_A_FOLDER, screenTexts().any { "Google Drive" in it })
+            assertTrue("a cloud the picker does not offer has its own way", exists(s(R.string.shared_folder_known, s(R.string.shared_via_cloud))))
             scrollTo(way(R.string.shared_folder))
             shot("2-folder-${theme.lowercase()}")
             SharedUi.request.value = null

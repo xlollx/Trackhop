@@ -167,8 +167,8 @@ fun TransportChoice(
 @Composable
 fun folderExamples(): String = stringResource(if (DRIVE_AS_A_FOLDER) R.string.shared_via_folder_short else R.string.shared_via_folder_picker)
 
-/** Whether Google Drive and Dropbox are named among the folders: the one switch for how the app's texts name them. */
-const val DRIVE_AS_A_FOLDER = true
+/** Whether Google Drive and Dropbox are named among the folders: they have a way of their own, "A file in your cloud". */
+const val DRIVE_AS_A_FOLDER = false
 
 /** The glyph of a way to meet: a folder, the lock of an encrypted channel, the user's cloud, a Trackhop server. */
 fun transportIcon(transport: String): ImageVector = when (transport) {
