@@ -491,16 +491,38 @@ object SharedGroups {
         val s = refresh(env, group)
         val live = GroupLog(group.id, group.creator).live(s.events)
         val follower = role(group, s) == Role.FOLLOWER
+        val told = places[placesKey(env, group.id)].orEmpty()
         val tracks = live.mapNotNull { e ->
             val arrived = s.seen[e.id] ?: 0
             when {
                 follower && group.keepMine && (s.hidden[e.key] ?: -1) >= arrived -> null
-                else -> e.track(arrived)
+                else -> e.track(arrived).let { t -> told[e.key]?.let { t.copy(trackNo = it.trackNo, discNo = it.discNo, albumArtist = it.albumArtist) } ?: t }
             }
         }
         if (!follower || !group.keepMine) return tracks
         val keys = live.mapTo(HashSet()) { it.key }
         return tracks + s.own.filter { it.key !in keys }.map { it.track() }
+    }
+
+    /** What a member's service says of a listed song's place on its album: a signed event has no room for it. */
+    private class Place(val trackNo: Int, val discNo: Int, val albumArtist: String)
+
+    /** By group and key, in memory only: every run of a member's playlist into the group tells it again. */
+    private val places = ConcurrentHashMap<String, ConcurrentHashMap<String, Place>>()
+    private fun placesKey(env: Env, groupId: String) = "${env.dataDir}|$groupId"
+    /** As when the app starts anew; for the tests. */
+    internal fun forgetPlaces() = places.clear()
+
+    /**
+     * A member's songs with the group's entries they are ([listing] then gives their place on the album, for the matching):
+     * only where title and album are the entry's own, so the place is one on that album. The first to tell it is kept.
+     */
+    internal fun tellPlaces(env: Env, groupId: String, songs: List<Pair<Track, Track>>) {
+        for ((mine, entry) in songs) {
+            if (mine.trackNo <= 0 && mine.albumArtist.isBlank()) continue
+            if (plainOf(mine.title, SharedEvent.MAX_TITLE) != entry.title || plainOf(mine.album, SharedEvent.MAX_TITLE) != entry.album) continue
+            places.getOrPut(placesKey(env, groupId)) { ConcurrentHashMap() }.putIfAbsent(entry.id, Place(mine.trackNo, mine.discNo, mine.albumArtist))
+        }
     }
 
     /**
@@ -707,6 +729,7 @@ object SharedGroups {
 
     private fun forget(env: Env, group: SharedGroup) {
         env.tokens.clear(tokenKey(group.id))
+        places.remove(placesKey(env, group.id))
         synchronized(lockOf(group.id)) { stateFile(env, group.id).delete(); SharedTransports.forget(env, group) }
     }
 
