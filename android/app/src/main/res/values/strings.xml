@@ -5784,4 +5784,16 @@
     <string name="wanted_off_title">Your syncs to your server are turned off</string>
     <string name="wanted_off_body">A sync that is off asks for nothing. Turn one on, and the songs it can\'t find show up here.</string>
     <string name="wanted_go_syncs">Go to your syncs</string>
+    <string name="link_twins_switch">With the playlists on other services</string>
+    <string name="link_twins_switch_one">With the playlist on %1$s</string>
+    <string name="link_twins_switch_desc">Whoever opens the link can also open the whole playlist on the services ticked here.</string>
+    <string name="link_twins_looking">Looking at who can open the playlist on each service…</string>
+    <string name="link_twins_everyone">Public: anyone can open it.</string>
+    <string name="link_twins_by_link">Whoever has its link can open it.</string>
+    <string name="link_twins_private">Private: nobody else can open it, so it stays out of the link.</string>
+    <string name="link_twins_unknown">Trackhop can\'t tell whether others can open it. Check it on %1$s.</string>
+    <string name="link_twins_make_public">Make it public on %1$s</string>
+    <string name="link_twins_make_by_link">Let whoever has the link open it on %1$s</string>
+    <string name="link_twins_opened_public">The playlist is now public on %1$s.</string>
+    <string name="link_twins_opened_by_link">Whoever has the link can now open the playlist on %1$s.</string>
 </resources>

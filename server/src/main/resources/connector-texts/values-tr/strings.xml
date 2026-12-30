@@ -2170,4 +2170,5 @@
     <string name="web_wanted_written">yazıldı: %1$s</string>
     <string name="web_wanted_lidarr_too">Lidarr\'a da</string>
     <string name="web_lidarr_short">Kendi Lidarr\'ınızdan bu şarkıların bulunduğu albümleri ister, başka bir şey istemez.</string>
+    <string name="web_update_the_link">Bağlantıyı güncelle</string>
 </resources>

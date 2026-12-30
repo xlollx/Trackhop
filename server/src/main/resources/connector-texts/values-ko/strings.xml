@@ -2170,4 +2170,5 @@
     <string name="web_wanted_written">%1$s에 저장됨</string>
     <string name="web_wanted_lidarr_too">Lidarr에도</string>
     <string name="web_lidarr_short">이 곡들이 들어 있는 앨범만 내 Lidarr에 요청합니다.</string>
+    <string name="web_update_the_link">링크 업데이트</string>
 </resources>

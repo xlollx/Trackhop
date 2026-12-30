@@ -17,6 +17,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.Http
+import com.xlollx.songport.sync.LrcLib
 import com.xlollx.songport.platform.AndroidEnv
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.LyricsSong
@@ -273,10 +274,35 @@ class ToolPagesFlowTest : FlowTest() {
             waitText("Hail to the King", substring = true)
             waitText(s(R.string.tools_lyrics_lookup))
         }
-        // The network is closed: each song says there was no answer, and nothing can be added.
+        // An archive that does not answer: said once, and the list stays with its button.
         click(s(R.string.tools_lyrics_lookup))
-        waitText(s(R.string.tools_lyrics_kind_error), substring = true, ms = 60_000)
-        snapshot("tools-lyrics-found")
+        waitText("LRCLIB is not answering", substring = true, ms = 60_000)
+        // One that has some of them: what was found, song by song.
+        val real = LrcLib.api
+        val socket = ServerSocket(0, 20, InetAddress.getByName("127.0.0.1"))
+        try {
+            thread(isDaemon = true, name = "fake-lyrics") { while (!socket.isClosed) runCatching { socket.accept() }.getOrNull()?.let { c -> thread(isDaemon = true) { runCatching { c.use(::lyrics) } } } }
+            Http.onRequest = { host -> if (host != "127.0.0.1") { attemptedHosts += host; throw IOException("UI test: network is closed ($host)") } }
+            LrcLib.api = "http://127.0.0.1:${socket.localPort}"
+            waitNode("the button again", hasText(s(R.string.tools_lyrics_lookup)) and isEnabled())
+            click(s(R.string.tools_lyrics_lookup))
+            waitText(s(R.string.tools_lyrics_kind_synced), substring = true, ms = 90_000)
+            snapshot("tools-lyrics-found")
+            mode("DARK"); compose.waitForIdle(); Thread.sleep(600); snapshot("tools-lyrics-found-dark")
+        } finally { LrcLib.api = real; socket.close() }
+    }
+
+    /** LRCLIB's answers: two songs with synced lyrics, one with plain ones, none for the rest. */
+    private fun lyrics(s: Socket) {
+        val asked = s.getInputStream().bufferedReader().let { r -> r.readLine().orEmpty().also { while (!r.readLine().isNullOrEmpty()) Unit } }
+        val out = when {
+            "/api/get" !in asked -> "[]"
+            "Hail" in asked || "Numb" in asked -> """{"instrumental":false,"syncedLyrics":"[00:01.00] A line","plainLyrics":"A line"}"""
+            "Chop" in asked -> """{"instrumental":false,"plainLyrics":"A line"}"""
+            else -> null
+        }
+        val bytes = (out ?: "{}").toByteArray()
+        s.getOutputStream().run { write("HTTP/1.1 ${if (out == null) "404 Not Found" else "200 OK"}\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray()); write(bytes); flush() }
     }
 
     @Test

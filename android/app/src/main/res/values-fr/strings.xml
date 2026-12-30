@@ -5776,4 +5776,16 @@
     <string name="wanted_off_title">Tes syncs vers ton serveur sont désactivées</string>
     <string name="wanted_off_body">Une sync désactivée ne demande rien. Actives-en une : les titres qu\'elle ne trouve pas s\'affichent ici.</string>
     <string name="wanted_go_syncs">Aller à tes syncs</string>
+    <string name="link_twins_switch">Avec les playlists sur les autres services</string>
+    <string name="link_twins_switch_one">Avec la playlist sur %1$s</string>
+    <string name="link_twins_switch_desc">La personne qui ouvre le lien peut aussi ouvrir la playlist entière sur les services cochés ici.</string>
+    <string name="link_twins_looking">Vérification de qui peut ouvrir la playlist sur chaque service…</string>
+    <string name="link_twins_everyone">Publique : tout le monde peut l\'ouvrir.</string>
+    <string name="link_twins_by_link">Toute personne qui a son lien peut l\'ouvrir.</string>
+    <string name="link_twins_private">Privée : personne d\'autre ne peut l\'ouvrir, elle reste donc hors du lien.</string>
+    <string name="link_twins_unknown">Trackhop ne peut pas savoir si d\'autres peuvent l\'ouvrir. Vérifiez sur %1$s.</string>
+    <string name="link_twins_make_public">La rendre publique sur %1$s</string>
+    <string name="link_twins_make_by_link">L\'ouvrir sur %1$s à qui a le lien</string>
+    <string name="link_twins_opened_public">La playlist est maintenant publique sur %1$s.</string>
+    <string name="link_twins_opened_by_link">Toute personne qui a le lien peut maintenant ouvrir la playlist sur %1$s.</string>
 </resources>

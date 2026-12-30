@@ -225,6 +225,8 @@ interface MusicProvider {
     val canDeletePlaylists: Boolean get() = canRenamePlaylists
     /** Making a playlist public or private, where the service has the notion and lets a client set it. */
     val canSetVisibility: Boolean get() = false
+    /** The service has a third state, neither public nor private: only whoever has the address opens it ([openPlaylistByLink]). */
+    val canOpenByLink: Boolean get() = false
 
     /**
      * Reading and changing the description of a playlist that already exists: [playlistDescription]
@@ -459,6 +461,12 @@ interface MusicProvider {
     suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
         throw com.xlollx.songport.model.ProviderException(ctx.text("error_manage_unsupported", displayName))
     }
+    /** Lets whoever has [playlistId]'s address open it, without listing it anywhere ([canOpenByLink]). */
+    suspend fun openPlaylistByLink(ctx: Env, playlistId: String) {
+        throw com.xlollx.songport.model.ProviderException(ctx.text("error_manage_unsupported", displayName))
+    }
+    /** [playlistId] with who can open it ([Playlist.isPublic], [Playlist.byLink]) as the service says now; null when it does not list it. */
+    suspend fun playlistReach(ctx: Env, playlistId: String): Playlist? = playlists(ctx).firstOrNull { it.id == playlistId }
 
     /**
      * La pagina di ricerca del servizio per [query], nel suo sito o nella sua app (i link si aprono

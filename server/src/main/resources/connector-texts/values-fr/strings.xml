@@ -2170,4 +2170,5 @@
     <string name="web_wanted_written">écrite : %1$s</string>
     <string name="web_wanted_lidarr_too">aussi vers Lidarr</string>
     <string name="web_lidarr_short">Demande à votre propre Lidarr les albums qui contiennent ces titres, et rien d\'autre.</string>
+    <string name="web_update_the_link">Mettre à jour le lien</string>
 </resources>
