@@ -577,11 +577,10 @@ class Web(
 
     private fun jobCard(job: SyncJob, isRunning: Boolean, view: CardView, home: String, tick: String = ""): String {
         val last = job.lastReportId?.let { env.store.report(it) }
-        val stopped = if (Auth.appRedirect == null) null else env.marks.interrupted(RunMarks.SYNC, job.id)
+        val stopped = pausedOnPhone(job)
         val status = when {
             isRunning -> progressText(job.id)
-            // On an iPhone this is every day's business, not a failure.
-            stopped != null -> """<span><b>${th("ios_paused_since", h(Html.date(maxOf(stopped.seen, stopped.at))))}</b> · ${PhoneSettings.stopped(stopped)}</span>"""
+            stopped != null -> """<span>${pausedSaid(stopped)}</span>"""
             last == null -> """<span class="muted">${th("last_run_never")}</span>"""
             // The connection's failure in plain words, calmly: it runs again by itself.
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
