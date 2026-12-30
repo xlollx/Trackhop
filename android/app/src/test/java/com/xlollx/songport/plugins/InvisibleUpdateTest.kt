@@ -327,8 +327,15 @@ class InvisibleUpdateTest {
         assertNull(Providers.byId("plugin.org.example.music"))
     }
 
-    /** "Report a problem" is not there today, whatever a file says is installed: no button, no question to anybody, nothing written. */
+    /** While plugins are off (the store builds: always) "Report a problem" is not there, whatever a file says is installed: no button, no question to anybody, nothing written. */
     @Test fun reportAProblemIsNowhere() {
+        val force = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }
+        force.set(null, false)
+        try { nowhere() } finally { force.set(null, null) }
+        assertTrue(ctx.filesDir.walk().none { it.name.contains("community") })
+    }
+
+    private fun nowhere() {
         val installed = File(ctx.filesDir, "plugins/installed.json").also { it.parentFile!!.mkdirs() }
         installed.writeText("""{"plugins":[{"id":"org.trackhop.community","enabled":true}]}""")
         start()
@@ -339,12 +346,6 @@ class InvisibleUpdateTest {
         runBlocking { community.refreshStatus() }
         assertFalse(community.open)
         assertTrue(community.sent().isEmpty())
-        val force = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }
-        try {
-            force.set(null, true)
-            assertFalse("even with plugins on: there is no database to send to", Community.offered)
-        } finally { force.set(null, null) }
-        assertTrue(ctx.filesDir.walk().none { it.name.contains("community") })
     }
 
     /** A backup with web plugins, brought in once they are on: they wait for their sheet, and the Bridge's accounts and syncs are as they were. */

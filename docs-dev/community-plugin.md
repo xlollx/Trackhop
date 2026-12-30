@@ -4,8 +4,11 @@ An optional plugin, built into Trackhop (id `org.trackhop.community`), with one 
 technical report, approves it, and it goes to the developer's database (`community/`). Android, Desktop and
 Docker, from the same code in `:core`. The user adds it on the plugins page; until then nothing names it.
 
-**Off today, twice**: `PluginsSwitch.ON` is false, and `CommunityServer.BUILT` holds placeholders, with which nothing
-can be sent (`Community.offered`). Both must change before anybody sees it.
+Seen only where web plugins are (`PluginsSwitch`): not in the store builds. Reports are taken only while
+https://trackhop.org/community/status.json says so (`CommunityStatus`): without the file, or with one more than 48 hours old, the plugin
+can be added and says that direct sending is not available. `.github/workflows/community-status.yml` writes it: it asks
+the database every four hours, which also keeps the project awake, and commits when the answer changes, else once a day. To close
+the reports: `report_open` in the database, or that workflow disabled.
 
 The owner's steps on Supabase, in order, with what to press and what to see: [`community/README.md`](../community/README.md).
 There is no other list.

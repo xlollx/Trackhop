@@ -54,13 +54,20 @@ class CommunityContractTest {
     // ------------------------------------------------------------------ the placeholders
 
     @Test fun withThePlaceholdersNothingIsOfferedAndNothingCanBeSent() {
-        assertFalse(CommunityServer.BUILT.configured)
-        CommunityServer.force = null
+        val none = CommunityServer.Target("https://PROJECT-REFERENCE.supabase.co", "sb_publishable_PLACEHOLDER", "https://status.example.org/status.json")
+        assertFalse(none.configured)
+        CommunityServer.force = none
         assertFalse(Community.offered)
         assertFalse(community.active)
         assertEquals(Community.Sent.Unavailable, send())
-        assertEquals(CommunityNet.Reply.Unavailable, runBlocking { CommunityNet(CommunityServer.BUILT).call(CommunityNet.SUBMIT, JsonObject(emptyMap())) })
+        assertEquals(CommunityNet.Reply.Unavailable, runBlocking { CommunityNet(none).call(CommunityNet.SUBMIT, JsonObject(emptyMap())) })
         assertEquals(0, server.requestCount)
+    }
+
+    /** The one address this app writes to. No test asks it anything: they all point at a stand-in ([CommunityServer.force]). */
+    @Test fun theAppHasItsProject() {
+        assertTrue(CommunityServer.BUILT.configured)
+        assertEquals("https://trackhop.org/community/status.json", CommunityServer.BUILT.status)
     }
 
     @Test fun onlyARealProjectsAddressAndKeyCount() {
