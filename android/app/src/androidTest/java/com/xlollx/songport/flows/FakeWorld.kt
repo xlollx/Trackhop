@@ -55,6 +55,9 @@ object FakeWorld {
     /** Deezer lets no app take tracks out, as Apple Music's official API. */
     var keepsTracks = false
 
+    /** Jellyfin can be asked to read its files again ("Complete" on Missing on my server); this account is no administrator there, so it answers at once. */
+    @Volatile var scans = false
+
     /** Spotify's and YouTube Music's Liked songs, read and written; YouTube Music's, as the real one, does not list every like. */
     fun useLikes() {
         likes = true
@@ -96,7 +99,7 @@ object FakeWorld {
     fun reset() {
         plays = emptyList(); extra.clear(); visible.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
+        hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -184,6 +187,7 @@ class FakeProvider(
 ) : MusicProvider, com.xlollx.songport.providers.PlayCounts {
     override val supportsPodcasts: Boolean get() = podcasts
     override val canRemoveTracks: Boolean get() = !(FakeWorld.keepsTracks && serviceId == "deezer")
+    override val canStartScan: Boolean get() = FakeWorld.scans && serviceId == "jellyfin"
     override val likesArePlaylist: Boolean get() = serviceId == "deezer" && FakeWorld.likesList != null
     override fun isLikes(playlistId: String?): Boolean =
         super.isLikes(playlistId) || playlistId != null && serviceId == "deezer" && playlistId == FakeWorld.likesList

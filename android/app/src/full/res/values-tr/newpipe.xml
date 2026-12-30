@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<!-- File playlists, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
 <resources>
     <string name="newpipe_title">NewPipe için çalma listeleri</string>
     <string name="newpipe_row">NewPipe yedeğinizin bir kopyasına eklenir</string>
@@ -24,4 +24,6 @@
     <string name="newpipe_error_version">Trackhop NewPipe yedeğinin bu sürümünü henüz tanımıyor, bu yüzden dosya oluşturmadı.</string>
     <string name="newpipe_keep">Kendi yedeğinizi saklayın. Bir şey beklediğiniz gibi değilse onu yeniden içe aktarın, NewPipe eski haline döner.</string>
     <string name="newpipe_backups">Başka bir uygulamadan mı geliyorsunuz? Onun yedeği de burada çalışır: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic ve NewPipe. Çalma listelerini siz seçersiniz; dosya yalnızca okunur.</string>
+    <string name="newpipe_other_apps">Diğer uygulamalar</string>
+    <string name="newpipe_not_sync">Senkronizasyonla değil, dosyayla çalışır</string>
 </resources>

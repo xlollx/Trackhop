@@ -65,10 +65,10 @@ the same missing music in the shape of Lidarr's *Custom List*.
 
 To keep the files in a folder without exporting them by hand:
 
-- On Desktop and Docker, open **Tools › Missing on my server › Also save to a folder**, then choose
+- On Desktop and Docker, open **Tools › Missing on my server › Where the list goes › Also save to a folder**, then choose
   the folder and formats. You can also choose one file per sync. The files are rewritten after
   every sync that changes the list.
-- In the Android app, open **Tools › Missing on my server › Save to a folder** and pick a folder
+- In the Android app, open **Tools › Missing on my server › Where the list goes › Also save to a folder** and pick a folder
   with Android's picker. The files are rewritten after every sync.
 
 The full options, including Docker folders and the Lidarr list, are in
