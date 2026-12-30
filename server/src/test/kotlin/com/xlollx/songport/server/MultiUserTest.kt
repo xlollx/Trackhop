@@ -80,6 +80,9 @@ class MultiUserTest {
         assertTrue(told.body(), "SONGPORT_URL=https://music.example.org" in told.body() && "admin-secret" !in told.body())
         assertFalse(told.headers().firstValue("Set-Cookie").isPresent)
         val admin = signIn("Admin", "admin-secret")
+        // Then the welcome of a new Trackhop, once.
+        assertTrue("class=\"wlc\"" in get("/", admin).body() && "class=\"wlc\"" !in get("/login").body())
+        assertEquals("/", post("/welcome", mapOf("action" to "done"), admin).headers().firstValue("Location").get())
         val page = get("/", admin)
         assertEquals(200, page.statusCode())
         assertTrue(page.body().contains("href=\"/users\""))
@@ -161,6 +164,10 @@ class MultiUserTest {
         assertTrue(File(data, "users/anna").isDirectory)
 
         val anna = signIn("anna", "anna-password")
+        // The welcome is each person's own: the admin's is still to be answered when Anna ends hers.
+        assertTrue("class=\"wlc\"" in get("/", anna).body())
+        post("/welcome", mapOf("action" to "done"), anna)
+        assertTrue("class=\"wlc\"" in get("/", admin).body())
         val home = get("/", anna)
         assertEquals(200, home.statusCode())
         assertTrue(home.body().contains("anna"))
@@ -318,6 +325,7 @@ class MultiUserTest {
         val anna = signIn("anna2", "anna-password")
         val luca = signIn("luca", "luca-password")
 
+        post("/welcome", mapOf("action" to "done"), luca)
         // Unofficial connectors: not even offered.
         assertTrue(get("/connectors/add?cat=streaming", anna).body().contains("""<span class="badge">unofficial</span>"""))
         assertFalse(get("/connectors/add?cat=streaming", luca).body().contains("unofficial"))
@@ -348,6 +356,7 @@ class MultiUserTest {
         assertEquals(404, get("/users", anna).statusCode())
         postPairs("/users", listOf("action" to "permissions", "name" to "anna2", "perm" to "admin", "perm" to "api"), admin)
         assertEquals(200, get("/users", anna).statusCode())
+        post("/welcome", mapOf("action" to "done"), anna)
         assertTrue(get("/", anna).body().contains("href=\"/users\""))
         assertTrue(post("/users", mapOf("action" to "remove", "name" to "anna2"), anna).body().contains("cannot remove yourself"))
         assertTrue(postPairs("/users", listOf("action" to "permissions", "name" to "anna2", "perm" to "api"), anna).body().contains("cannot take co-admin away"))
