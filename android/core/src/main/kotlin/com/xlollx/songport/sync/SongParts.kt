@@ -48,9 +48,9 @@ object SongParts {
         return out
     }
 
-    /** [d] with the first track as the match of each such song again, where a match the engine found by itself had its place (after a restore). */
-    fun healed(d: StoreData): StoreData {
-        val first = d.reviewDecisions.filter { (k, _) -> d.matchCache[k] != null }.mapNotNull { (k, _) -> of(d, k).firstOrNull()?.id?.takeIf { it.isNotBlank() && it != d.matchCache[k] }?.let { k to it } }.toMap()
+    /** [d] with the first track as the match of each such song again, where a match the engine found by itself had its place (after a restore). Only those under [keys], where given. */
+    fun healed(d: StoreData, keys: Set<String>? = null): StoreData {
+        val first = d.reviewDecisions.filter { (k, _) -> d.matchCache[k] != null && (keys == null || k in keys) }.mapNotNull { (k, _) -> of(d, k).firstOrNull()?.id?.takeIf { it.isNotBlank() && it != d.matchCache[k] }?.let { k to it } }.toMap()
         return if (first.isEmpty()) d else d.copy(matchCache = d.matchCache + first, autoMatches = d.autoMatches - first.keys)
     }
 

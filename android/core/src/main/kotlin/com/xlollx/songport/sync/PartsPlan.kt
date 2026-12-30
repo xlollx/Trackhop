@@ -56,6 +56,15 @@ internal class PartsPlan(
 
     private fun key(id: String) = FileStore.cacheKey(srcId, id, dstKey)
 
+    /**
+     * The person's choice in the place of a match the engine found by itself ([SongParts.healed]), for the songs of this run. Not where the target
+     * ([there], by id) holds the whole song as one track and that is the match: it is right, and the run would write it back each time.
+     */
+    fun heal(there: Map<String, Track>, policy: com.xlollx.songport.model.MatchPolicy) {
+        val keys = srcTracks.filter { s -> s.id in split && there[store.cachedMatch(srcId, s.id, dstKey)].let { it == null || Matcher.score(s, it, policy) < Matcher.EXISTING_THRESHOLD } }.mapTo(HashSet()) { key(it.id) }
+        if (keys.isNotEmpty() && SongParts.healed(store.data, keys) !== store.data) store.update { SongParts.healed(it, keys) }
+    }
+
     val none: Boolean get() = split.isEmpty() && wholes.isEmpty()
     fun has(sid: String) = sid in split
     /** [told] ([com.xlollx.songport.data.PairState.partsTold]) after this run: what it found of its own songs, and of the others the tracks still not in the source. */
@@ -269,7 +278,6 @@ internal class PartsPlan(
         ): PartsPlan {
             HubChoices.takeParts(env, job)
             val store = env.store
-            if (SongParts.healed(store.data) !== store.data) store.update { SongParts.healed(it) }
             val d = store.data
             val srcTarget = FileStore.matchTarget(srcId, job.source.playlistId)
             // The tracks here of a song there, under the ids they have now: their own names say which they are.

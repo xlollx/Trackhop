@@ -14,6 +14,7 @@ import com.xlollx.songport.net.json
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -317,5 +318,20 @@ class SongPartsReviewTest {
         b.catalogue.removeAll { it.id == "b-2" }
         assertFalse(engine.takeOffer(key(), "r"))
         assertEquals(4, listB.size); assertTrue(env.store.data.partsOffers.isEmpty())
+    }
+
+    /** The playlist holds the whole song as one track of its own: the saved match says one thing, and is not written to and fro by each run. */
+    @Test fun aWholeSongThatIsThereLeavesTheSavedMatchAlone() = runBlocking {
+        val asOne = t("b-w", whole.title, 400_000)
+        b.catalogue += asOne; listB += asOne
+        one(); choose()
+        repeat(2) { run("j") }
+        val seen = LinkedHashSet<String?>(); val before = env.store.data.matchCache[key()]
+        val watch = launch(kotlinx.coroutines.Dispatchers.Unconfined) { env.store.state.collect { seen += it.matchCache[key()] } }
+        repeat(2) { run("j") }
+        watch.cancel()
+        assertEquals("the saved match at every moment of two runs", setOf(before), seen)
+        assertEquals("the person's choice is kept", listOf("b-1", "b-2"), partsNow())
+        assertEquals(1, listB.count { it.id == "b-w" }); assertEquals(0, listB.count { it.id == "b-1" || it.id == "b-2" })
     }
 }

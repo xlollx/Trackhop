@@ -1003,6 +1003,7 @@ class SyncEngine(
         if (targetId == null) {
             if (!createTarget) {
                 // Anteprima senza destinazione: tutto cio' che si abbina verrebbe aggiunto.
+                parts.heal(emptyMap(), job.policy.on(dst))
                 return previewWithoutTarget(job, src, dst, srcTracks, ignored, notes, onProgress, block, trail, parts)
             }
             targetId = makeTarget(job, src, srcPlaylistId, dst, onProgress)
@@ -1046,6 +1047,7 @@ class SyncEngine(
         // "Only clean" / "Only explicit" decides what is added, not what counts as already there:
         // a song on the target in the other version is present, as before (nothing is removed for it).
         val matchPolicy = job.policy.on(dst).copy(explicitOnly = false)
+        parts.heal(dstById, matchPolicy)
 
         // Half of a two-way pair that follows removals (the option is on both halves): the pair's
         // common state tells a track removed on one side from one added on the other.
