@@ -41,7 +41,7 @@ class TidalContractTest : ContractTest() {
 
     @Test fun includedTracksWithoutArtistIdsAreAskedForAgain() = runBlocking {
         // TIDAL's included tracks may carry only a link to their artists: they are fetched again with them.
-        val bare = """{"id":"100","type":"tracks","attributes":{"title":"Song 0","isrc":"GBAAA0000000","duration":"PT3M0S"},"relationships":{"artists":{"links":{"self":"/tracks/100/relationships/artists"}}}}"""
+        val bare = """{"id":"100","type":"tracks","attributes":{"title":"Song 0","isrc":"GBAAA0000000","duration":"PT3M0S","availability":["STREAM"]},"relationships":{"artists":{"links":{"self":"/tracks/100/relationships/artists"}}}}"""
         json("""{"data":[${ref(0)}],"included":[$bare],"links":{"self":"x"}}""")
         json("""{"data":[${inc(0)}],"included":[{"id":"7","type":"artists","attributes":{"name":"Måneskin"}}]}""")
         val ts = td.tracks(env, "P")
@@ -56,7 +56,7 @@ class TidalContractTest : ContractTest() {
     }
 
     @Test fun aLimitWhileAskingForTheArtistsFailsTheReadInsteadOfLeavingSongsWithoutThem() = runBlocking {
-        val bare = """{"id":"100","type":"tracks","attributes":{"title":"Song 0","isrc":"GBAAA0000000","duration":"PT3M0S"},"relationships":{"artists":{"links":{"self":"/tracks/100/relationships/artists"}}}}"""
+        val bare = """{"id":"100","type":"tracks","attributes":{"title":"Song 0","isrc":"GBAAA0000000","duration":"PT3M0S","availability":["STREAM"]},"relationships":{"artists":{"links":{"self":"/tracks/100/relationships/artists"}}}}"""
         json("""{"data":[${ref(0)}],"included":[$bare],"links":{"self":"x"}}""")
         // A long pause asked for: not waited out silently, the read fails (and is tried again later).
         json("""{"errors":[{"status":"429","detail":"Too many requests"}]}""", 429, "Retry-After" to "600")
@@ -104,7 +104,7 @@ class TidalContractTest : ContractTest() {
 
     @Test fun aSecondReadAsksOnlyForThePlaylistItself() = runBlocking {
         // The tracks asked for again and the artists' names are kept: read again, only the pages come.
-        val bare = """{"id":"100","type":"tracks","attributes":{"title":"Song 0","isrc":"GBAAA0000000","duration":"PT3M0S"},"relationships":{"artists":{"links":{"self":"/tracks/100/relationships/artists"}}}}"""
+        val bare = """{"id":"100","type":"tracks","attributes":{"title":"Song 0","isrc":"GBAAA0000000","duration":"PT3M0S","availability":["STREAM"]},"relationships":{"artists":{"links":{"self":"/tracks/100/relationships/artists"}}}}"""
         json("""{"data":[${ref(0)}],"included":[$bare],"links":{"self":"x"}}""")
         json("""{"data":[${inc(0)}],"included":[{"id":"7","type":"artists","attributes":{"name":"Måneskin"}}]}""")
         assertEquals(listOf("Måneskin"), td.tracks(env, "P").single().artists)
@@ -121,7 +121,7 @@ class TidalContractTest : ContractTest() {
      * Answered by path: a page and a track lookup may be under way together.
      */
     @Test fun pagesAndTheirTracksAgainWithoutAskingForTheArtistsApart() = runBlocking {
-        fun bare(i: Int) = """{"id":"${100 + i}","type":"tracks","attributes":{"title":"Song $i","duration":"PT3M0S"},"relationships":{"artists":{"links":{"self":"/tracks/${100 + i}/relationships/artists"}}}}"""
+        fun bare(i: Int) = """{"id":"${100 + i}","type":"tracks","attributes":{"title":"Song $i","duration":"PT3M0S","availability":["STREAM"]},"relationships":{"artists":{"links":{"self":"/tracks/${100 + i}/relationships/artists"}}}}"""
         val pages = 3
         val perPage = 20
         val inFlight = java.util.concurrent.atomic.AtomicInteger()
@@ -402,7 +402,7 @@ class TidalContractTest : ContractTest() {
 
     /** Regression (2.1.0): search tracks that carry only a link to their artists are asked for again with them, not shown without an artist. */
     @Test fun searchTracksWithoutArtistIdsAreAskedForAgain() = runBlocking {
-        val bare = """{"id":"101","type":"tracks","attributes":{"title":"Song 1","isrc":"GBAAA0000001","duration":"PT3M16S"},"relationships":{"artists":{"links":{"self":"/tracks/101/relationships/artists"}}}}"""
+        val bare = """{"id":"101","type":"tracks","attributes":{"title":"Song 1","isrc":"GBAAA0000001","duration":"PT3M16S","availability":["STREAM"]},"relationships":{"artists":{"links":{"self":"/tracks/101/relationships/artists"}}}}"""
         json("""{"data":[{"id":"sr-1","type":"searchResults","relationships":{"tracks":{"data":[{"id":"101","type":"tracks"}]}}}],"included":[$bare]}""")
         json("""{"data":[${inc(1)}],"included":[{"id":"8","type":"artists","attributes":{"name":"Beyoncé"}}]}""")
         val r = td.search(env, Track("x", "Song 1", listOf("Beyoncé")))
@@ -417,7 +417,7 @@ class TidalContractTest : ContractTest() {
     }
 
     @Test fun isrcLookupWithoutArtistIdsAsksForThemAgain() = runBlocking {
-        val bare = """{"id":"101","type":"tracks","attributes":{"title":"Song 1","isrc":"GBAAA0000001","duration":"PT3M16S"},"relationships":{"artists":{"links":{"self":"/tracks/101/relationships/artists"}}}}"""
+        val bare = """{"id":"101","type":"tracks","attributes":{"title":"Song 1","isrc":"GBAAA0000001","duration":"PT3M16S","availability":["STREAM"]},"relationships":{"artists":{"links":{"self":"/tracks/101/relationships/artists"}}}}"""
         json("""{"data":[$bare]}""")
         json("""{"data":[${inc(1)}]}""")
         json(artists)
