@@ -707,7 +707,7 @@ private fun LargeCard(c: Category, count: Int, logos: List<MusicProvider>, width
                 Icon(categoryIcon(c), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.height(14.dp))
                 WholeWords(stringResource(categoryName(c)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WholeWords(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
                 LogoStack(logos, card, width - 32.dp)
             }
@@ -763,7 +763,7 @@ private fun SmallCard(c: Category?, count: Int, modifier: Modifier, onClick: () 
             Column {
                 WholeWords(stringResource(c?.let { categoryName(it) } ?: R.string.chooser_all_az), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WholeWords(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

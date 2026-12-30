@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -213,6 +214,8 @@ fun PrefRow(
             PrefIcon(icon, danger, enabled)
             Spacer(Modifier.width(16.dp))
         }
+        // Beside a title in large text a badge would leave it a letter's room: it goes under it.
+        val badgeUnder = badge != null && LocalDensity.current.fontScale > 1.5f
         Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.6f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (titleContent != null) titleContent()
@@ -222,8 +225,9 @@ fun PrefRow(
                     color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (badge != null) { Spacer(Modifier.width(8.dp)); badge() }
+                if (badge != null && !badgeUnder) { Spacer(Modifier.width(8.dp)); badge() }
             }
+            if (badgeUnder) badge?.invoke()
             if (!summary.isNullOrBlank()) WholeWords(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (trailing != null) {
