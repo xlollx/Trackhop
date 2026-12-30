@@ -177,9 +177,9 @@ object ToFix {
      * target is its song (null: it is not on that service, the review's "Ignore"), for every sync
      * between the two services, and the track leaves the last report of each sync that lists it
      * (those set aside with "Later" too). Done twice it changes nothing more. Returns the syncs it
-     * left, with the uncertain match each had: what [SyncEngine.fixEverywhere] then writes to.
+     * left ([tracks]: the several that together are the song, [chosenId] the first, [SongParts]), with the uncertain match each had: what [SyncEngine.fixEverywhere] then writes to.
      */
-    fun settle(store: FileStore, item: Item, chosenId: String?, now: Long = System.currentTimeMillis(), chosen: Track? = null): List<Place> {
+    fun settle(store: FileStore, item: Item, chosenId: String?, now: Long = System.currentTimeMillis(), chosen: Track? = null, tracks: List<Track> = emptyList()): List<Place> {
         var places = emptyList<Place>()
         store.update { d ->
             val id = item.track.id
@@ -191,12 +191,12 @@ object ToFix {
             val jobIds = jobs.mapTo(HashSet()) { it.id }
             val reportIds = places.mapTo(HashSet()) { it.reportId }
             val listed = places.mapTo(HashSet()) { it.jobId }
-            val kept = chosenId != null && places.isNotEmpty() && places.all { it.chosen?.id == chosenId }
+            val kept = chosenId != null && tracks.size < 2 && places.isNotEmpty() && places.all { it.chosen?.id == chosenId }
             val decision = when {
                 chosenId == null -> ReviewDecision(DecisionKind.IGNORE, null, now)
                 kept -> ReviewDecision(DecisionKind.KEEP, chosenId, now, Named.of(item.track), Named.of(chosen))
-                else -> ReviewDecision(DecisionKind.MATCH, chosenId, now, Named.of(item.track), Named.of(chosen))
-            }
+                else -> ReviewDecision(DecisionKind.MATCH, chosenId, now, Named.of(item.track), Named.of(chosen), SongParts.chosen(tracks))
+            }.let { SongParts.after(d.reviewDecisions[item.key], it) }
             // A match chosen counts as used today: never the first saved one to go past the bound.
             val (cache, used) = if (chosenId == null) (d.matchCache - keys) to (d.matchUsed - keys)
                 else FileStore.leastUsedOut(d.matchCache - keys + (item.key to chosenId), FileStore.markedUsed(d.matchUsed - keys, listOf(item.key), FileStore.day(now)))

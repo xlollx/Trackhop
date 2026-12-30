@@ -86,13 +86,30 @@ internal object HubChoices {
     }
 
     /**
+     * For [job], from a member's playlist to the list: the list's songs that are several tracks on that member's service
+     * ([com.xlollx.songport.sync.SongParts]), as it was chosen in a sync from another playlist of the group. Without them the
+     * tracks would reach the list as songs of their own, beside the one they are.
+     */
+    fun wholes(env: Env, job: SyncJob): List<com.xlollx.songport.sync.PartsPlan.Whole> {
+        if (!Nway.isHub(env, job.target)) return emptyList()
+        val d = env.store.data
+        val here = FileStore.matchTarget(job.source.provider, job.source.playlistId)
+        return Nway.members(d.jobs, job.target.playlistId.orEmpty()).filter { it.up?.id != job.id }.flatMap { o ->
+            val several = com.xlollx.songport.sync.SongParts.between(d, o.playlist.provider, here).filterValues { l -> l.none { it.id.isBlank() } }
+            if (several.isEmpty()) emptyList() else idsOn(d, o).flatMap { (listed, ids) ->
+                ids.mapNotNull { id -> several[id]?.let { l -> com.xlollx.songport.sync.PartsPlan.Whole(listed, l.map { it.id }, d.reviewDecisions[FileStore.cacheKey(o.playlist.provider, id, here)]?.source) } }
+            }
+        }
+    }
+
+    /**
      * The list's ids -> the ids of the same songs on [m]'s playlist: from their common state, or, for a
      * main member that has none yet (a run that stopped half way), from the matches that brought its songs to the list.
      */
     private fun idsOn(d: StoreData, m: Nway.Member): Map<String, List<String>> {
         val hub = FileStore.sideKey(SharedProvider.ID, m.down.source.playlistId)
         val state = FileStore.pairState(d, m.down)
-        if (state != null) return state.links.entries.groupBy({ if (state.a == hub) it.key else it.value }, { if (state.a == hub) it.value else it.key })
+        if (state != null) return state.pairs.groupBy({ if (state.a == hub) it.first else it.second }, { if (state.a == hub) it.second else it.first })
         if (!m.main) return emptyMap()
         val prefix = FileStore.family(m.playlist.provider) + ":"
         val suffix = ">" + SharedProvider.ID

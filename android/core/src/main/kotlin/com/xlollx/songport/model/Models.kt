@@ -435,7 +435,11 @@ data class MatchPolicy(
 
 /** Un abbinamento trovato con punteggio basso: giusto probabilmente, ma da far confermare. */
 @Serializable
-data class MatchReview(val source: Track, val chosen: Track, val score: Double)
+data class MatchReview(
+    val source: Track, val chosen: Track, val score: Double,
+    /** The song is several tracks there ([com.xlollx.songport.sync.SongParts]): all of them, in order, with a blank id for one its server no longer has. Empty for one track. */
+    val parts: List<Track> = emptyList(),
+)
 
 /**
  * A song a run left out because the person had ignored it ([SyncReport.ignored]): its name, and the [service] whose
@@ -674,7 +678,12 @@ data class SyncPlan(
     val keptOut: List<KeptOutSong> = emptyList(),
     /** The search stopped on a quota of the day ([SyncReport.dailyStop]). */
     val dailyStop: DailyStop? = null,
+    /** The songs of which this run adds several tracks that are one song together ([com.xlollx.songport.sync.SongParts]): all of them go in, or none stays. */
+    val whole: List<WholeSong> = emptyList(),
 )
+
+/** A song of the [source] and the target's [tracks] that together are it, the ones this run adds. */
+data class WholeSong(val source: Track, val tracks: List<String>)
 
 /**
  * What one run of a half of a two-way pair with removals hands to its end, where the pair's common
@@ -705,6 +714,10 @@ data class TwoWayPlan(
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
     /** For the state ([com.xlollx.songport.data.PairState.lost]). */
     val lost: Map<String, Map<String, Boolean>> = emptyMap(),
+    /** The links that [present] and [adding] have no room for: the further tracks of a song that is several there ([com.xlollx.songport.sync.SongParts]). */
+    val parts: List<Pair<String, String>> = emptyList(),
+    /** For the state ([com.xlollx.songport.data.PairState.partsTold]). */
+    val partsTold: Set<String> = emptySet(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */
