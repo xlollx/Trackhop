@@ -48,7 +48,7 @@ internal fun Web.newPipeOtherApps(): String = if (!NewPipeWeb.here) "" else """
 
 /** In "Which service?", when what is typed names NewPipe: no sync can use it, and the way to what can. "" otherwise. */
 internal fun Web.newPipeRow(query: String): String = if (!NewPipeWeb.here || !NewPipeBackup.named(query)) "" else
-    """<div class="who" style="padding:6px 0">${ToolIcons.svg("export")}<div><a href="${NewPipeWeb.PAGE}"><b>NewPipe</b></a><br><span class="muted">${h(env.text("newpipe_not_sync"))}</span></div></div>"""
+    """<div class="who" style="padding:6px 0"><span aria-hidden="true" style="flex:none;box-sizing:border-box;width:34px;height:34px;padding:8px;border-radius:50%;background:var(--surface-2);line-height:0">${ToolIcons.svg("export")}</span><div><a href="${NewPipeWeb.PAGE}"><b>NewPipe</b></a><br><span class="muted">${h(env.text("newpipe_not_sync"))}</span></div></div>"""
 
 private fun Web.newPipeSources(): List<MusicProvider> = Providers.connectors().filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it !is LocalFilesProvider } + LocalFilesProvider
 
