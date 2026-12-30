@@ -1,0 +1,67 @@
+name: Play build smoke
+
+on:
+  push:
+    branches: [play-crash]
+    paths: ['.github/workflows/play-smoke.yml', '.github/scripts/play-smoke.py']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: ${{ matrix.api }} ${{ matrix.lang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: "37.2", lang: pl-PL}
+          - {api: "37.0", lang: pl-PL}
+          - {api: "36", lang: pl-PL}
+          - {api: "37.2", lang: en-US}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The released bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/aab" && cd "$RUNNER_TEMP/aab"
+          for v in 2.5.0 2.4.6; do gh release download "builds-v$v" -R "$GITHUB_REPOSITORY" -p '*-play.aab'; done
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          ls -l; sha256sum "$RUNNER_TEMP/bundletool.jar"
+      - name: The emulator
+        env:
+          IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "$IMAGE" emulator platform-tools > /dev/null
+          export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n smoke -k "$IMAGE" -d pixel_7
+          printf 'hw.ramSize=4096\ndisk.dataPartition.size=8G\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/smoke.avd/config.ini"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 600 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+      - name: The walk
+        env:
+          BUNDLETOOL: ${{ runner.temp }}/bundletool.jar
+          LANG_TAG: ${{ matrix.lang }}
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 .github/scripts/play-smoke.py out "$RUNNER_TEMP/aab/Trackhop-v2.5.0-play.aab" "$RUNNER_TEMP/aab/Trackhop-v2.4.6-play.aab"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-smoke-${{ matrix.api }}-${{ matrix.lang }}
+          path: |
+            out
+            !out/*.apks
+          retention-days: 7
