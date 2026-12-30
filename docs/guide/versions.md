@@ -28,6 +28,7 @@ is which services they can reach, and how.
 | Gaana: quick sign-in (experimental) and public links | yes | through the plugin |
 | Yandex Music, read only, with a token of your own (experimental, unofficial, not yet tried by us on a real account; [guide](yandex-music)) | yes | no |
 | Audiomack: sign-in on its own page (experimental, unofficial: Audiomack has no public API) | yes | through the plugin |
+| NetEase Cloud Music with your account, sign-in on its own page after a warning (experimental, unofficial: NetEase suspends accounts it takes for programs; [guide](netease-qq-music#with-your-netease-account)) | yes | through the plugin |
 | Browse setlist.fm without a key (Discover › Setlists) | yes | through an optional connector plugin |
 | Concerts in Italy: Vivaticket's and TicketOne's dates (unofficial; Discover › Concerts) | yes | through an optional connector plugin |
 | Gemini Nano (AI on the phone, no key) | GitHub: yes · F-Droid: no (no Google libraries there) | Play: yes · AppGallery: no |
@@ -58,6 +59,7 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 - **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).
 - **Desktop and Docker: the pages speak your language**, twelve of them, and on a phone they look like the app.
 - **Desktop and Docker: sign in with the browser**, in preview, tried by us on made-up pages only. Apple Music without a key, SoundCloud with your account and Amazon Music, all unofficial, can be used there too. On Docker and Linux, Amazon Music works only after you accept a notice ([Desktop](desktop#sign-in-with-the-browser), [Docker](docker#sign-in-with-the-browser)).
+- **NetEase Cloud Music with your account**, experimental: read the warning first, NetEase suspends accounts it takes for programs ([guide](netease-qq-music#with-your-netease-account)). In the app from GitHub and F-Droid, on Desktop and on Docker.
 - **Lighter backups that keep more**. On Desktop and Docker, old copies in the backup folder can be deleted by themselves, if you choose for how long to keep them.
 - **Smaller things**: a search and filters in *To fix*, star ratings on Koel, a File playlist updated from a newer file, long titles read whole, the song to match opened on its own service, and nothing asked for a sync that is off.
 

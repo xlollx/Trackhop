@@ -109,8 +109,8 @@ id you already have (it wants an `https` redirect); Navidrome and other Subsonic
 Last.fm (a source, and a target for loved tracks) and ListenBrainz (a source, and a target with your
 user token); SoundCloud, NetEase
 Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music, Deezer (web), Spotify (web),
-Apple Music, Amazon Music, SoundCloud with your account, LiveOne, Audiomack, Tunefind, Gaana, Qobuz and
-Anghami (all unofficial) by signing in with the browser, below; [Yandex Music](yandex-music), read only,
+Apple Music, Amazon Music, SoundCloud with your account, LiveOne, Audiomack, NetEase Cloud Music, Tunefind, Gaana, Qobuz
+and Anghami (all unofficial) by signing in with the browser, below; [Yandex Music](yandex-music), read only,
 with a token of your own (unofficial, experimental).
 
 ### Sign in with the browser

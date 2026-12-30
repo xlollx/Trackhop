@@ -42,6 +42,13 @@ class RedactTest {
         assertTrue(out, out.contains("/v1/user/playlists/page/1") && out.contains("-> 200") && out.contains("cookie: [hidden]") && out.contains("limit=50"))
     }
 
+    @Test fun netEasesSessionIsHidden() {
+        val session = "a1B2c3".repeat(20)
+        val out = Redact.text("[netease] pasted MUSIC_U=$session; __csrf=tokenvalue123; x=y\nPOST https://music.163.com/weapi/user/playlist?csrf_token=tokenvalue123 -> 200")
+        for (secret in listOf(session, "tokenvalue123")) assertFalse("$secret still in:\n$out", out.contains(secret))
+        assertTrue(out, out.contains("/weapi/user/playlist") && out.contains("-> 200"))
+    }
+
     @Test fun trackhopsOwnKeysAreHiddenWhereverTheyAre() {
         // Built at run time: nothing shaped like a real secret in the sources.
         val groupKey = "thg_" + "Ab3_-".repeat(8) + "xyz"

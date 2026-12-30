@@ -21,7 +21,7 @@ If you use one of these, a capture helps:
 
 - **Russia and nearby**: VK Music, Zvuk. [Yandex Music](yandex-music) can be read since 2.5.0, and nobody has
   told us yet how it goes: a report helps more than a capture there.
-- **China**: NetEase Cloud Music (with an account: playlists you made, adding tracks), QQ Music,
+- **China**: NetEase Cloud Music (with an account it is there, experimental: [try it](netease-qq-music#with-your-netease-account) and tell us), QQ Music,
   Kugou, Kuwo.
 - **Rest of Asia**: KKBOX, JOOX, LINE Music, AWA, Melon, Genie, Bugs, FLO, VIBE, Wynk, Hungama, Gaana.
 - **Americas**: Pandora, iHeartRadio, SiriusXM, Claro Música.

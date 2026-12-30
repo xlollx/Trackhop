@@ -52,6 +52,7 @@ class BrowserIdentityTest {
         QobuzWebServerProvider() to "curl 'https://www.qobuz.com/api.json/0.2/' -H 'x-app-id: 123456789' -H 'x-user-auth-token: ${"t".repeat(80)}'",
         TunefindWebServerProvider() to "sid=abc123",
         AudiomackWebServerProvider() to "${com.xlollx.songport.ytmbridge.AudiomackWebClient.TOKEN_COOKIE}=${"a".repeat(32)}; ${com.xlollx.songport.ytmbridge.AudiomackWebClient.SECRET_COOKIE}=${"b".repeat(32)}",
+        NeteaseWebServerProvider() to "MUSIC_U=${"a".repeat(120)}; __csrf=b",
     )
 
     @Test fun `an address with a line's end in it starts nothing`() {

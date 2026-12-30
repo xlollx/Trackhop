@@ -8,7 +8,7 @@ description: Move a public NetEase Cloud Music (网易云音乐) or QQ Music pla
 [中文说明](netease-qq-music-zh)
 
 Neither NetEase Cloud Music (网易云音乐) nor QQ Music has an official interface for apps like
-Trackhop, and neither needs one for this: a **public playlist link** becomes the source of a sync
+Trackhop, and a source does not need one: a **public playlist link** becomes the source of a sync
 towards any other service, Spotify, Apple Music, YouTube Music, TIDAL, Deezer, Navidrome, Jellyfin,
 Plex or a playlist file, with no account on the Chinese side.
 
@@ -35,10 +35,39 @@ On the [server](docker) and in Trackhop Desktop, pick **NetEase Cloud Music (pub
 unofficial)** or **QQ Music (public links, unofficial)** as the source of a new sync and paste the
 link in the next step.
 
-## What to expect
+## With your NetEase account
 
-- **Read-only.** NetEase and QQ Music are never destinations: nothing is ever written there, and
-  Trackhop never asks for a Chinese account.
+*(Experimental: no one has tried it with a real account yet. Start with a test playlist and
+[tell us](reporting-a-problem) how it goes.)*
+
+> **NetEase suspends accounts for this.** It does not allow programs like Trackhop, and an account
+> it takes for one can be limited or closed for good, with its playlists and what you paid for.
+> Trackhop reads one thing at a time, waits some seconds between two changes and, at NetEase's first
+> warning, makes no more calls for half an hour; it cannot rule a suspension out. If you can, use an
+> account you could do without. The links above need no account.
+
+Signed in, NetEase Cloud Music is a service like the others, as a source and as a destination: your
+playlists (new ones are private), your liked songs (我喜欢的音乐), saved albums and followed artists;
+songs added, removed and put in order, playlists renamed and deleted.
+
+- **In the app** (GitHub and F-Droid): *Services › Add › NetEase Cloud Music (web)*, read the
+  warning and sign in on NetEase's own page. If the page asks for a code to be scanned with another
+  phone, sign in on a computer instead, copy the `MUSIC_U` cookie of music.163.com and use *Paste*.
+- **On Desktop and Docker**: *Services › Add › NetEase Cloud Music (web)*, read and accept the
+  warning, then *Sign in with the browser*, or paste the `MUSIC_U` and `__csrf` cookies as
+  `MUSIC_U=…; __csrf=…`.
+
+The cookie is as good as your password: keep it to yourself. Good to know:
+
+- **It is slow on purpose.** Songs go fifty at a time, with a pause after each call.
+- A playlist holds a song once: one already there is left as it is.
+- A song not available where you are may be accepted and then not listed: Trackhop says which.
+- Trackhop solves no check in your place. If NetEase wants to know that it is you, open its app or
+  site, confirm there, then try again.
+
+## What to expect from links
+
+- **Read-only.** Nothing is ever written through a link, and no account is asked for.
 - **Matching** is by title, artist and duration; there is no ISRC on either side. Chinese,
   Japanese and Korean releases usually carry the same title on Spotify, Apple Music and YouTube
   Music, so most tracks match at once; a track with a romanised or translated title elsewhere ends

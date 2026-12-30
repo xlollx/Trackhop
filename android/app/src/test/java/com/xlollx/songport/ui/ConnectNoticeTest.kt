@@ -58,7 +58,7 @@ class ConnectNoticeTest {
     @Test fun aWebSessionIsNoLimitedPermission() {
         val web = listOf(
             SpotifyBridgeProvider(), DeezerBridgeProvider(), AmazonBridgeProvider(), QobuzBridgeProvider(), LiveOneBridgeProvider(), AnghamiBridgeProvider(),
-            GaanaBridgeProvider(), AudiomackBridgeProvider(), SoundCloudBridgeProvider(), TunefindBridgeProvider(), YouTubeBridgeProvider(), AppleBridgeProvider(),
+            GaanaBridgeProvider(), AudiomackBridgeProvider(), NeteaseBridgeProvider(), SoundCloudBridgeProvider(), TunefindBridgeProvider(), YouTubeBridgeProvider(), AppleBridgeProvider(),
         )
         for (p in web) {
             assertEquals(p.serviceId, listOf(R.string.connect_where_web, R.string.connect_session, R.string.connect_noserver), texts(p).take(3))

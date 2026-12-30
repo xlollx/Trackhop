@@ -224,7 +224,7 @@ def problems(text, file_name=None):
 
 # What the texts of the store versions never say (StoreTextsTest in the app): another way to get Trackhop, an app to
 # install, a service they do not have. Those versions show a "play": true plugin's texts as they are.
-STORE_WORDS = re.compile(r'\b(bridge|apk|sideload\w*|github|f-?droid|obtainium|unofficial(ly)?|amazon|anghami|audiomack|gaana|liveone|qobuz|soundcloud|youtube)\b', re.I)
+STORE_WORDS = re.compile(r'\b(bridge|apk|sideload\w*|github|f-?droid|obtainium|unofficial(ly)?|amazon|anghami|audiomack|gaana|liveone|netease|qobuz|soundcloud|youtube)\b', re.I)
 
 
 def store_words(m):

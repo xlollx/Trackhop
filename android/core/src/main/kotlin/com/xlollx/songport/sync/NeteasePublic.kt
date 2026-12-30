@@ -17,7 +17,7 @@ import okhttp3.FormBody
  * Public playlists of NetEase Cloud Music (网易云音乐), read the way the site's own pages read them:
  * no account, no key, only the plain calls behind music.163.com. Not an official interface: when the
  * site changes this stops working until Trackhop is updated, and it says so ([Changed]). Read-only,
- * from a pasted link; NetEase's own terms frown on third-party tools, so there is never a sign-in.
+ * from a pasted link. The account's own playlists are another connector's (`netease_web`), not in the store builds.
  *
  * A playlist id here is the number in the link (music.163.com/playlist?id=<id>). The detail call
  * lists every track id but, for a user's playlist, the full data of the first few only: the rest

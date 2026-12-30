@@ -22,7 +22,7 @@ i18n: help-add
 
 - **Россия и соседние страны**: VK Музыка, Звук. [Яндекс Музыку](yandex-music) Trackhop читает с версии 2.5.0,
   но нам ещё никто не написал, как она работает: здесь отзыв полезнее записи.
-- **Китай**: NetEase Cloud Music (с аккаунтом: ваши плейлисты, добавление треков), QQ Music,
+- **Китай**: NetEase Cloud Music (вход с аккаунтом уже есть, экспериментально: [попробуйте](netease-qq-music#with-your-netease-account) и расскажите нам), QQ Music,
   Kugou, Kuwo.
 - **Остальная Азия**: KKBOX, JOOX, LINE Music, AWA, Melon, Genie, Bugs, FLO, VIBE, Wynk, Hungama, Gaana.
 - **Америка**: Pandora, iHeartRadio, SiriusXM, Claro Música.

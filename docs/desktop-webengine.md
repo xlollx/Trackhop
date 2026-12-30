@@ -52,6 +52,7 @@ reason.
 | YouTube Music | **Read once** | The cookies | The page opened in an ordinary window on a 401 and by the twice-daily check |
 | Deezer (web) | **Read once** | The `arl` cookie | Not needed until Deezer ends it |
 | Audiomack | **Read once** | The `otoken` and `osecret` cookies | None known: sign in again |
+| NetEase Cloud Music | **Read once** | The `MUSIC_U` cookie, and `__csrf` beside it | None known: sign in again |
 | LiveOne | **Read once** | The token in the site's local storage | None known: sign in again |
 | Tunefind | **Read once** | The site's cookies | None known: sign in again |
 | Gaana | **Read once** | The token in the site's local storage | On a refusal, the site opened again |

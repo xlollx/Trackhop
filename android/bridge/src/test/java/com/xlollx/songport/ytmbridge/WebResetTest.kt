@@ -21,7 +21,7 @@ class WebResetTest {
     }
 
     @Test fun theWebConnectorsOfferItYouTubeMusicAndAmazonDoNot() {
-        listOf("anghami", "qobuz", "gaana", "audiomack", "liveone", "deezer", "spotify", "apple", "soundcloud").forEach {
+        listOf("anghami", "qobuz", "gaana", "audiomack", "liveone", "deezer", "spotify", "apple", "soundcloud", "netease").forEach {
             assertTrue(it, BridgeCore.resettable(it, "") != null)
         }
         assertNull(BridgeCore.resettable("", ""))

@@ -338,7 +338,11 @@ class NeteaseWebClient(private val host: WebHost) {
         )
         private val rng = SecureRandom()
 
-        fun seal(json: String, own: String = buildString { repeat(16) { append(LETTERS[rng.nextInt(LETTERS.length)]) } }): Sealed {
+        /** A key for one call; the tests put a known one here, to read what was sent. */
+        @Volatile internal var newKey: () -> String = ::random
+        internal fun random(): String = buildString { repeat(16) { append(LETTERS[rng.nextInt(LETTERS.length)]) } }
+
+        fun seal(json: String, own: String = newKey()): Sealed {
             val key = BigInteger(1, own.reversed().toByteArray(Charsets.US_ASCII)).modPow(EXPONENT, MODULUS).toString(16).padStart(256, '0')
             return Sealed(aes(aes(json, FIXED), own), key)
         }
@@ -429,9 +433,9 @@ class NeteaseWebClient(private val host: WebHost) {
             return TrackDto(
                 id = id, title = j["name"].str?.trim()?.takeIf { it.isNotEmpty() } ?: return null, artists = names(j["ar"]),
                 album = j["al"]["name"].str?.trim().orEmpty(), durationMs = j["dt"].num ?: 0, uri = "$SITE/song?id=$id", year = year(j["publishTime"].num),
-                // Set when the song is no longer licensed: listed, greyed out (as the public links read it).
                 // The site marks explicit songs with this bit.
                 explicit = j["mark"].num?.let { it and 0x100000L != 0L },
+                // Set when the song is no longer licensed: listed, greyed out (as the public links read it).
                 available = if (j["noCopyrightRcmd"] is JsonObject) false else null,
             )
         }

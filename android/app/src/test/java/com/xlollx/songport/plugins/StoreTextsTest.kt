@@ -34,7 +34,7 @@ class StoreTextsTest {
     }
 
     @Test fun thePluginTextsNameNoOtherAppAndNoService() {
-        val words = listOf("Bridge", "APK", "app plugin", "plugin app", "YouTube", "Amazon", "SoundCloud", "Deezer", "Spotify", "Apple", "Qobuz", "Anghami", "Gaana", "Audiomack", "LiveOne", "GitHub", "F-Droid", "install it", "store build")
+        val words = listOf("Bridge", "APK", "app plugin", "plugin app", "YouTube", "Amazon", "SoundCloud", "Deezer", "Spotify", "Apple", "Qobuz", "Anghami", "Gaana", "Audiomack", "NetEase", "LiveOne", "GitHub", "F-Droid", "install it", "store build")
         assertTrue(store("values").keys.count(::ofPlugins) > 140)
         for (language in languages) for ((name, text) in store(language)) if (ofPlugins(name)) {
             for (word in words) assertFalse("$language $name: $word", text.contains(word, ignoreCase = true))

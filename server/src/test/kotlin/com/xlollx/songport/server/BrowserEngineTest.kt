@@ -129,7 +129,7 @@ class BrowserEngineTest {
         val place = Pretend(shown = false).also { BrowserEngine.place = it }
         val env = env()
         listOf(AppleWebServerProvider(), SpotifyWebServerProvider(), DeezerWebServerProvider(), QobuzWebServerProvider(), AnghamiWebServerProvider(), GaanaWebServerProvider(),
-            AudiomackWebServerProvider(), TunefindWebServerProvider(), LiveOneWebServerProvider(), YtmServerProvider()).forEach { p ->
+            AudiomackWebServerProvider(), NeteaseWebServerProvider(), TunefindWebServerProvider(), LiveOneWebServerProvider(), YtmServerProvider()).forEach { p ->
             p.disconnect(env)
             assertEquals(p.id, "forget ${BrowserEngine.profile(env.dataDir, p.id)}", place.asked.last())
         }

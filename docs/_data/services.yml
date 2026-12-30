@@ -568,6 +568,48 @@ rows:
     uk: "Швидкий вхід через ваш обліковий запис Audiomack: ваші плейлісти та обране (в Audiomack немає публічного API)"
     th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Audiomack ของคุณ: เพลย์ลิสต์และรายการโปรดของคุณ (Audiomack ไม่มี API สาธารณะ)"
   where: unofficial
+- name: NetEase Cloud Music
+  group: streaming
+  extra:
+    en: experimental
+    it: sperimentale
+    es: experimental
+    pt: experimental
+    fr: expérimental
+    de: experimentell
+    pl: eksperymentalne
+    ru: экспериментально
+    tr: deneysel
+    ja: 試験的
+    ko: 실험적
+    zh: 实验性
+    id: "eksperimental"
+    hi: "प्रायोगिक"
+    vi: "thử nghiệm"
+    uk: "експериментальна версія"
+    th: "ทดลอง"
+  read: 'yes'
+  write: 'yes'
+  remove: 'yes'
+  how:
+    en: "Quick sign-in with your NetEase account, after a warning: your playlists, liked songs, albums and artists. NetEase suspends accounts it takes for programs"
+    it: "Accesso rapido con il tuo account NetEase, dopo un avviso: le tue playlist, i preferiti, gli album e gli artisti. NetEase sospende gli account che scambia per programmi"
+    es: "Acceso rápido con tu cuenta de NetEase, tras un aviso: tus listas, canciones que te gustan, álbumes y artistas. NetEase suspende las cuentas que toma por programas"
+    pt: "Login rápido com sua conta da NetEase, depois de um aviso: suas playlists, músicas curtidas, álbuns e artistas. A NetEase suspende contas que toma por programas"
+    fr: "Connexion rapide avec votre compte NetEase, après un avertissement : vos playlists, titres aimés, albums et artistes. NetEase suspend les comptes qu’il prend pour des programmes"
+    de: "Schnellanmeldung mit deinem NetEase-Konto, nach einer Warnung: deine Playlists, Lieblingssongs, Alben und Künstler. NetEase sperrt Konten, die es für Programme hält"
+    pl: "Szybkie logowanie kontem NetEase, po ostrzeżeniu: twoje playlisty, polubione utwory, albumy i artyści. NetEase zawiesza konta, które uzna za programy"
+    ru: "Быстрый вход через аккаунт NetEase, после предупреждения: ваши плейлисты, любимые треки, альбомы и артисты. NetEase блокирует аккаунты, которые принимает за программы"
+    tr: "NetEase hesabınızla hızlı giriş, bir uyarının ardından: listeleriniz, beğenilen şarkılar, albümler ve sanatçılar. NetEase program sandığı hesapları askıya alır"
+    ja: "注意書きのあと NetEase アカウントでクイックサインイン：自分のプレイリスト、お気に入りの曲、アルバム、アーティスト。NetEase はプログラムと見なしたアカウントを停止します"
+    ko: "경고 확인 후 NetEase 계정으로 빠른 로그인: 내 플레이리스트, 좋아요한 곡, 앨범, 아티스트. NetEase는 프로그램으로 여긴 계정을 정지합니다"
+    zh: "阅读警告后用网易云账号快速登录：你的歌单、喜欢的音乐、专辑和歌手。被当成程序的账号会被网易封禁"
+    id: "Login cepat dengan akun NetEase Anda, setelah peringatan: playlist, lagu yang disukai, album, dan artis Anda. NetEase menangguhkan akun yang dianggapnya program"
+    hi: "चेतावनी के बाद अपने NetEase खाते से त्वरित साइन-इन: आपकी प्लेलिस्ट, पसंदीदा गाने, एल्बम और कलाकार। NetEase उन खातों को निलंबित कर देता है जिन्हें वह प्रोग्राम समझता है"
+    vi: "Đăng nhập nhanh bằng tài khoản NetEase của bạn, sau một cảnh báo: danh sách phát, bài hát yêu thích, album và nghệ sĩ của bạn. NetEase đình chỉ các tài khoản mà họ cho là chương trình"
+    uk: "Швидкий вхід через ваш обліковий запис NetEase, після попередження: ваші плейлісти, улюблені треки, альбоми та виконавці. NetEase блокує облікові записи, які вважає програмами"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี NetEase ของคุณ หลังจากอ่านคำเตือน: เพลย์ลิสต์ เพลงที่ชอบ อัลบั้ม และศิลปินของคุณ NetEase ระงับบัญชีที่มองว่าเป็นโปรแกรม"
+  where: unofficial
 - name: Deezer
   group: streaming
   read: 'yes'

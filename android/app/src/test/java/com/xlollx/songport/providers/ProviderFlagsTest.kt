@@ -31,5 +31,6 @@ class ProviderFlagsTest {
         }
         assertTrue(TunefindBridgeProvider().alpha)
         assertTrue(AudiomackBridgeProvider().alpha)
+        assertTrue(NeteaseBridgeProvider().alpha)
     }
 }

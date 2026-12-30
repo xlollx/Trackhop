@@ -387,6 +387,7 @@ class WebConnectorsTest {
             for (p in listOf(SpotifyWebServerProvider(), DeezerWebServerProvider(), QobuzWebServerProvider(), AnghamiWebServerProvider())) {
                 assertEquals(p.id, null, roleOf(p, MusicProvider.LIKED_ID, env).noEqual)
             }
+            assertEquals(null, roleOf(NeteaseWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
             // LiveOne's presets come in one answer too, but it never removes one.
             assertEquals(Why.CANNOT_REMOVE, roleOf(LiveOneWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
         } finally { com.xlollx.songport.Features.build = was }
