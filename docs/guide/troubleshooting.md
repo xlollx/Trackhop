@@ -99,6 +99,8 @@ removed. Only a one-way sync with *The source renews itself* on removes that man
 target (the same song twice, in two versions) also show up here. When the service itself counts more songs than it
 gave, the run may stop without changing anything, and says so.
 
+Already ran, and the songs are gone? [How to undo a sync](undo-a-sync).
+
 A sync set to **Keep every track (archive)** never removes anything, so no removal ever waits there: its
 target only grows.
 
