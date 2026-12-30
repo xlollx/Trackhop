@@ -26,6 +26,8 @@ object SplitSong {
     fun of(one: Track, found: Collection<Track>): Split? {
         val titles = titles(one.title)
         if (titles.isEmpty() || one.kind.isNotEmpty() || one.durationMs <= 0 || one.artists.isEmpty()) return null
+        // Two titles that read the same ("X / X (feat. Y)") cannot say which track is which.
+        if (titles.distinctBy(Matcher::normalizeTitle).size < titles.size) return null
         val theirs = found.filter { it.kind.isEmpty() && it.id.isNotBlank() && Matcher.artistScore(one.artists, it.artists) >= SAME_ARTIST }.distinctBy { it.id }
         if (theirs.any { same(it.title, one.title) }) return null
         val live = Matcher.albumIsLive(one.album)
@@ -48,7 +50,8 @@ object SplitSong {
         }
     }
 
-    private const val SAME_ARTIST = 0.9
+    /** More than [Matcher.artistScore] gives to a name inside another ("Air" in "Airbourne"). */
+    private const val SAME_ARTIST = 0.95
     private const val SLACK_MS = 2_000L
     /** Each join may hold a little silence, or lose it. */
     private const val JOIN_MS = 1_000L

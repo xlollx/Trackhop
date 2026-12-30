@@ -42,6 +42,10 @@ class SplitSongTest {
         for (j in listOf(" - ", " & ", " + ", ", ")) assertNull(j, check(one.copy(title = "Lantern Street${j}Copper Rain"), t("Lantern Street", "3:52", 3), t("Copper Rain", "4:20", 4)))
     }
     @Test fun anotherArtist() = assertNull(check(one, t("Lantern Street", "3:52", 3), t("Copper Rain", "4:20", 4, by = "Lumenfall")))
+    /** A name inside another is not the same artist. */
+    @Test fun anArtistInsideAnother() = assertNull(check(one.copy(artists = listOf("Row")), t("Lantern Street", "3:52", 3, by = "Marrowbrook"), t("Copper Rain", "4:20", 4, by = "Marrowbrook")))
+    /** Which is which cannot be told: "Copper Rain / Copper Rain (feat. Ada Finch)". */
+    @Test fun twoTitlesThatReadTheSame() = assertNull(check(one.copy(title = "Copper Rain / Copper Rain (feat. Ada Finch)"), t("Copper Rain", "3:52", 3), t("Copper Rain (feat. Ada Finch)", "4:20", 4)))
     @Test fun theSongIsThereAsOne() = assertNull(check(one, one.copy(id = "x", durationMs = 480_000), t("Lantern Street", "3:52", 3), t("Copper Rain", "4:20", 4)))
     @Test fun withoutALengthNothingIsProven() {
         assertNull(check(one.copy(durationMs = 0), t("Lantern Street", "3:52", 3), t("Copper Rain", "4:20", 4)))
