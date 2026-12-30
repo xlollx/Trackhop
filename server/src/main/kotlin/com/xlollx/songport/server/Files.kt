@@ -264,6 +264,9 @@ internal fun Web.nameChoiceRefused(form: Map<String, String>): String? {
     return null
 }
 
+/** Why a DJ program's file was not read, in the page's language; null for any other failure. */
+internal fun djWords(e: Throwable): String? = (e as? com.xlollx.songport.sync.DjFiles.Refused)?.let { tx(it.textName) }
+
 /**
  * A playlist file of any format and size added as one file, read from [input] a piece at a time
  * (#67). One that is cut short or cannot be read adds nothing, and the page says why.
@@ -273,7 +276,7 @@ internal fun Web.importUploaded(fileName: String, input: java.io.InputStream): S
     val name = fileName.substringAfterLast('/').substringAfterLast('\\')
     var leftOut = com.xlollx.songport.sync.ItunesLibrary.LeftOut()
     val n = runCatching { LocalFilesProvider.importStream(env, name, PlaylistFiles.reader(input), onLeftOut = { leftOut = it }).trackCount }
-        .getOrElse { return "/connectors/csv?err=${q(tx("web_nothing_added_from", name, it.message ?: tx("web_could_not_read_the_file")))}" }
+        .getOrElse { return "/connectors/csv?err=${q(tx("web_nothing_added_from", name, djWords(it) ?: it.message ?: tx("web_could_not_read_the_file")))}" }
     if (n == 0) return "/connectors/csv?err=${q(tx("web_no_tracks_found_in", name))}"
     env.log("files", "imported $name: $n tracks")
     val skipped = leftOut.text()?.let { " $it" } ?: ""

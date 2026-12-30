@@ -608,7 +608,7 @@
     <string name="web_format">形式</string>
     <string name="web_download_as_zip">.zip でダウンロード</string>
     <string name="web_playlists_saved_inside_trackhop_a">Trackhop の中に保存したプレイリストです。同期先が「ファイル」の同期はここに書き込みます。ここにアップロードしたファイルは、どのサービスへの同期元にもできます。</string>
-    <string name="web_add_a_playlist_file_csv_m3u">プレイリストのファイルを追加：CSV、M3U、PLS、XSPF、JSPF か JSON、WPL か ZPL、iTunes XML、rekordbox XML、OPML、または「アーティスト - 曲名」のテキスト</string>
+    <string name="web_add_a_playlist_file_csv_m3u">プレイリストのファイルを追加：CSV、M3U、PLS、XSPF、JSPF か JSON、WPL か ZPL、iTunes XML、rekordbox、Traktor、Serato、OPML、または「アーティスト - 曲名」のテキスト</string>
     <string name="web_a_file_can_be_as_big">ファイルの大きさに制限はなく、少しずつ読み込みます。Apple Music/iTunes のライブラリ全体（ファイル › ライブラリ › ライブラリを書き出し）からは、あとでプレイリストを選べます。</string>
     <string name="web_names_like_a_b_c_in">M3U、PLS、テキストの「A - B - C」のような名前</string>
     <string name="web_automatic_reads_them_as_artist">ほとんどの行が3つに分かれるとき、「自動」は アーティスト - アルバム - 曲名 と読みます。追加済みのファイルは変わりません。もう一度アップロードしてください。</string>

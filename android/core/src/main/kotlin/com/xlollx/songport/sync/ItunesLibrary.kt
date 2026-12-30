@@ -133,11 +133,11 @@ class ItunesLibrary private constructor(
     companion object {
         /**
          * True when the start of a file ([head], a few KB) looks like a library with playlists to pick
-         * from: an Apple plist, or a rekordbox collection ([RekordboxXml]).
+         * from: an Apple plist, a rekordbox collection ([RekordboxXml]) or a Traktor one ([TraktorNml]).
          */
         fun looksLike(head: String): Boolean {
             val h = head.removePrefix("﻿").trimStart()
-            return (h.startsWith("<") && (h.contains("<plist") || h.contains("Apple//DTD PLIST"))) || RekordboxXml.looksLike(head)
+            return (h.startsWith("<") && (h.contains("<plist") || h.contains("Apple//DTD PLIST"))) || RekordboxXml.looksLike(head) || TraktorNml.looksLike(head)
         }
 
         /** A library read from another program's file ([RekordboxXml]): the same songs and playlists to pick from. */
@@ -152,6 +152,7 @@ class ItunesLibrary private constructor(
 
         internal fun read(source: CharSource): ItunesLibrary =
             if (RekordboxXml.looksLike(source.head())) RekordboxXml.read(source)
+            else if (TraktorNml.looksLike(source.head())) TraktorNml.read(source)
             else Builder().also { PlistEvents(source, it).run() }.build()
 
         fun read(text: String): ItunesLibrary = read(text.reader())

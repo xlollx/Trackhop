@@ -6118,4 +6118,8 @@
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
     <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
+    <string name="dj_file_not_crate">To nie jest crate programu Serato.</string>
+    <string name="dj_file_not_nml">To nie jest playlista ani kolekcja programu Traktor.</string>
+    <string name="dj_file_rekordbox_columns">Kolumny tej listy z rekordboxa nie są po angielsku, więc Trackhop nie rozpoznaje tytułów. Wyeksportuj ją ponownie jako M3U8 albo XML.</string>
+    <string name="dj_file_serato_columns">Kolumny tej listy z Serato nie są wyrównane. W Serato wyeksportuj historię ponownie jako CSV.</string>
 </resources>

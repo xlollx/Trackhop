@@ -608,7 +608,7 @@
     <string name="web_format">Biçim</string>
     <string name="web_download_as_zip">.zip olarak indir</string>
     <string name="web_playlists_saved_inside_trackhop_a">Trackhop içinde kayıtlı çalma listeleri. Hedefi Dosya olan senkronizasyon listesini buraya yazar; buraya yüklenen dosya herhangi bir hizmete senkronizasyonun kaynağı olabilir.</string>
-    <string name="web_add_a_playlist_file_csv_m3u">Çalma listesi dosyası ekle: CSV, M3U, PLS, XSPF, JSPF veya JSON, WPL veya ZPL, iTunes XML, rekordbox XML, OPML ya da “Sanatçı - Ad” metni</string>
+    <string name="web_add_a_playlist_file_csv_m3u">Çalma listesi dosyası ekle: CSV, M3U, PLS, XSPF, JSPF veya JSON, WPL veya ZPL, iTunes XML, rekordbox, Traktor, Serato, OPML ya da “Sanatçı - Ad” metni</string>
     <string name="web_a_file_can_be_as_big">Dosya istediği kadar büyük olabilir: parça parça okunur. Tüm bir Apple Music/iTunes arşivinden (Dosya › Arşiv › Arşivi Dışa Aktar) sonra listeleri seçersiniz.</string>
     <string name="web_names_like_a_b_c_in">M3U, PLS ve metin dosyalarında “A - B - C” gibi adlar</string>
     <string name="web_automatic_reads_them_as_artist">Otomatik, satırların çoğu üç parçalıysa Sanatçı - Albüm - Ad olarak okur. Eklenmiş dosya değişmez: yeniden yükleyin.</string>

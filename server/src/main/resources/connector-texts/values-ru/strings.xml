@@ -608,7 +608,7 @@
     <string name="web_format">Формат</string>
     <string name="web_download_as_zip">Скачать как .zip</string>
     <string name="web_playlists_saved_inside_trackhop_a">Плейлисты, сохранённые в Trackhop. Синхронизация с получателем «Файл» пишет плейлист сюда; загруженный сюда файл может быть источником синхронизации в любой сервис.</string>
-    <string name="web_add_a_playlist_file_csv_m3u">Добавить файл плейлиста: CSV, M3U, PLS, XSPF, JSPF или JSON, WPL или ZPL, iTunes XML, rekordbox XML, OPML либо текст «Исполнитель - Название»</string>
+    <string name="web_add_a_playlist_file_csv_m3u">Добавить файл плейлиста: CSV, M3U, PLS, XSPF, JSPF или JSON, WPL или ZPL, iTunes XML, rekordbox, Traktor, Serato, OPML либо текст «Исполнитель - Название»</string>
     <string name="web_a_file_can_be_as_big">Файл может быть любого размера: он читается по частям. Из всей медиатеки Apple Music/iTunes (Файл › Медиатека › Экспортировать медиатеку) вы потом выберете плейлисты.</string>
     <string name="web_names_like_a_b_c_in">Имена вида «A - B - C» в файлах M3U, PLS и текстовых</string>
     <string name="web_automatic_reads_them_as_artist">«Автоматически» читает их как Исполнитель - Альбом - Название, когда у большинства строк три части. Уже добавленный файл не меняется: загрузите его снова.</string>

@@ -608,7 +608,7 @@
     <string name="web_format">格式</string>
     <string name="web_download_as_zip">下载为 .zip</string>
     <string name="web_playlists_saved_inside_trackhop_a">保存在 Trackhop 中的歌单。目标为“文件”的同步会把歌单写到这里；在此上传的文件可作为同步到任意服务的来源。</string>
-    <string name="web_add_a_playlist_file_csv_m3u">添加歌单文件：CSV、M3U、PLS、XSPF、JSPF 或 JSON、WPL 或 ZPL、iTunes XML、rekordbox XML、OPML，或“艺人 - 标题”文本</string>
+    <string name="web_add_a_playlist_file_csv_m3u">添加歌单文件：CSV、M3U、PLS、XSPF、JSPF 或 JSON、WPL 或 ZPL、iTunes XML、rekordbox、Traktor、Serato、OPML，或“艺人 - 标题”文本</string>
     <string name="web_a_file_can_be_as_big">文件大小不限：会分段读取。从整个 Apple Music/iTunes 资料库（文件 › 资料库 › 导出资料库）中可再选择歌单。</string>
     <string name="web_names_like_a_b_c_in">M3U、PLS 和文本文件中“A - B - C”形式的名称</string>
     <string name="web_automatic_reads_them_as_artist">大多数行有三部分时，“自动”按 艺人 - 专辑 - 标题 读取。已添加的文件不会改变：请重新上传。</string>

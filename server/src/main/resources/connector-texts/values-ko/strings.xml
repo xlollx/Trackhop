@@ -608,7 +608,7 @@
     <string name="web_format">형식</string>
     <string name="web_download_as_zip">.zip으로 내려받기</string>
     <string name="web_playlists_saved_inside_trackhop_a">Trackhop 안에 저장된 플레이리스트입니다. 대상이 파일인 동기화는 여기에 씁니다. 여기에 올린 파일은 어느 서비스로든 동기화의 원본이 될 수 있습니다.</string>
-    <string name="web_add_a_playlist_file_csv_m3u">플레이리스트 파일 추가: CSV, M3U, PLS, XSPF, JSPF 또는 JSON, WPL 또는 ZPL, iTunes XML, rekordbox XML, OPML, 또는 “아티스트 - 제목” 텍스트</string>
+    <string name="web_add_a_playlist_file_csv_m3u">플레이리스트 파일 추가: CSV, M3U, PLS, XSPF, JSPF 또는 JSON, WPL 또는 ZPL, iTunes XML, rekordbox, Traktor, Serato, OPML, 또는 “아티스트 - 제목” 텍스트</string>
     <string name="web_a_file_can_be_as_big">파일은 아무리 커도 됩니다. 조금씩 읽습니다. Apple Music/iTunes 보관함 전체(파일 › 보관함 › 보관함 내보내기)에서는 나중에 플레이리스트를 고릅니다.</string>
     <string name="web_names_like_a_b_c_in">M3U, PLS, 텍스트 파일의 “A - B - C” 같은 이름</string>
     <string name="web_automatic_reads_them_as_artist">대부분의 줄이 세 부분이면 자동은 아티스트 - 앨범 - 제목으로 읽습니다. 이미 추가한 파일은 바뀌지 않으니 다시 올리세요.</string>

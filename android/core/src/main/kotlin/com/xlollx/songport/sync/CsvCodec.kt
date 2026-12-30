@@ -92,15 +92,7 @@ object CsvCodec {
      */
     internal fun read(source: CharSource, cut: () -> Unit = {}): List<Track> {
         val rows = Rows()
-        var first = 0
-        var ragged = false
-        var last = 0
-        val open = eachRow(source) { r ->
-            if (first == 0) first = r.size else if (last in 1 until first) ragged = true
-            last = r.size
-            rows.add(r)
-        }
-        if (open == End.IN_QUOTES || open == End.IN_ROW && !ragged && last < first) cut()
+        if (!eachRowWhole(source) { rows.add(it) }) cut()
         return rows.finish()
     }
 
@@ -233,6 +225,9 @@ object CsvCodec {
     fun safeName(name: String): String =
         name.replace(Regex("""[\\/:*?"<>|]"""), "_").trim().trim('.').take(80).ifBlank { "playlist" }
 
+    /** True when one of these column [names] is a song's title to [read]. */
+    internal fun namesTitle(names: List<String>): Boolean = names.any { norm(it) in TITLE_KEYS }
+
     private fun norm(h: String) = h.lowercase().replace(Regex("""[^a-z]"""), "")
 
     internal fun quote(v: String): String =
@@ -246,6 +241,19 @@ object CsvCodec {
 
     /** The rows of a CSV of any size, one at a time. */
     internal fun rows(reader: java.io.Reader, each: (List<String>) -> Unit) { eachRow(CharSource(reader), each) }
+
+    /** The rows of a CSV written whole by a program: false when it ends inside quotes, or in a last line, the only one, with fewer cells than the first. */
+    internal fun eachRowWhole(source: CharSource, each: (List<String>) -> Unit): Boolean {
+        var first = 0
+        var ragged = false
+        var last = 0
+        val end = eachRow(source) { r ->
+            if (first == 0) first = r.size else if (last in 1 until first) ragged = true
+            last = r.size
+            each(r)
+        }
+        return end != End.IN_QUOTES && (end != End.IN_ROW || ragged || last >= first)
+    }
 
     /** No row keeps more cells than this: a file that is not a table cannot fill the memory. */
     private const val MAX_CELLS = 4096

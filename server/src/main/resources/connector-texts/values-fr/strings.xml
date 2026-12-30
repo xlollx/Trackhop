@@ -608,7 +608,7 @@
     <string name="web_format">Format</string>
     <string name="web_download_as_zip">Télécharger en .zip</string>
     <string name="web_playlists_saved_inside_trackhop_a">Playlists enregistrées dans Trackhop. Une synchro dont la destination est Fichier écrit sa playlist ici ; un fichier ajouté ici peut être la source d\'une synchro vers n\'importe quel service.</string>
-    <string name="web_add_a_playlist_file_csv_m3u">Ajouter un fichier de playlist : CSV, M3U, PLS, XSPF, JSPF ou JSON, WPL ou ZPL, iTunes XML, rekordbox XML, OPML, ou un texte « Artiste - Titre »</string>
+    <string name="web_add_a_playlist_file_csv_m3u">Ajouter un fichier de playlist : CSV, M3U, PLS, XSPF, JSPF ou JSON, WPL ou ZPL, iTunes XML, rekordbox, Traktor, Serato, OPML, ou un texte « Artiste - Titre »</string>
     <string name="web_a_file_can_be_as_big">Un fichier peut être aussi gros qu\'il veut : il est lu par morceaux. D\'une bibliothèque Apple Music/iTunes entière (Fichier › Bibliothèque › Exporter la bibliothèque), vous choisissez ensuite les playlists.</string>
     <string name="web_names_like_a_b_c_in">Noms comme « A - B - C » dans les fichiers M3U, PLS et texte</string>
     <string name="web_automatic_reads_them_as_artist">Automatique les lit comme Artiste - Album - Titre quand la plupart des lignes ont trois parties. Un fichier déjà ajouté ne change pas : renvoyez-le.</string>

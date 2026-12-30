@@ -5763,4 +5763,8 @@
     <string name="whats_new_26_more_file">Une playlist Fichier peut être mise à jour depuis un fichier plus récent, et reste dans ses syncs.</string>
     <string name="whats_new_26_more_off">Une sync désactivée ne demande rien.</string>
     <string name="note_source_in_part">%1$s a donné %2$d titres sur %3$d cette fois. Rien n\'a été retiré pour les autres : ils sont recherchés à nouveau à la prochaine synchronisation.</string>
+    <string name="dj_file_not_crate">Ce n\'est pas une crate de Serato.</string>
+    <string name="dj_file_not_nml">Ce n\'est ni une playlist ni une collection de Traktor.</string>
+    <string name="dj_file_rekordbox_columns">Les colonnes de cette liste rekordbox ne sont pas en anglais, Trackhop ne peut donc pas reconnaître les titres. Exporte-la à nouveau en M3U8 ou en XML.</string>
+    <string name="dj_file_serato_columns">Les colonnes de cette liste Serato ne sont pas alignées. Dans Serato, exporte à nouveau l\'historique en CSV.</string>
 </resources>

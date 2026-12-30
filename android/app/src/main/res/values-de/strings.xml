@@ -5754,4 +5754,8 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="dj_file_not_crate">Das ist keine Crate von Serato.</string>
+    <string name="dj_file_not_nml">Das ist keine Playlist oder Sammlung von Traktor.</string>
+    <string name="dj_file_rekordbox_columns">Die Spalten dieser rekordbox-Liste sind nicht auf Englisch, deshalb erkennt Trackhop die Titel nicht. Exportiere sie erneut als M3U8 oder als XML.</string>
+    <string name="dj_file_serato_columns">Die Spalten dieser Serato-Liste sind nicht ausgerichtet. Exportiere den Verlauf in Serato erneut als CSV.</string>
 </resources>

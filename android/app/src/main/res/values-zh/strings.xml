@@ -5587,4 +5587,8 @@
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
     <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
+    <string name="dj_file_not_crate">这不是 Serato 的 crate。</string>
+    <string name="dj_file_not_nml">这不是 Traktor 的歌单或曲库。</string>
+    <string name="dj_file_rekordbox_columns">这个 rekordbox 列表的列名不是英文，Trackhop 无法认出标题。请重新导出为 M3U8 或 XML。</string>
+    <string name="dj_file_serato_columns">这个 Serato 列表的列没有对齐。请在 Serato 中把历史记录重新导出为 CSV。</string>
 </resources>

@@ -918,7 +918,7 @@ internal fun FilesCard(
                     offerSend(pl.id, pl.name, pl.trackCount.coerceAtLeast(0), leftOut)
                 }.onFailure {
                     // Cut short: nothing was added, said in the person's language.
-                    snackbar.showSnackbar(if (it is com.xlollx.songport.sync.ItunesLibrary.Incomplete) ctx.getString(R.string.file_incomplete) else it.userMessage(ctx))
+                    snackbar.showSnackbar(if (it is com.xlollx.songport.sync.ItunesLibrary.Incomplete) ctx.getString(R.string.file_incomplete) else if (it is com.xlollx.songport.sync.DjFiles.Refused) LibraryImport.words(ctx, it) else it.userMessage(ctx))
                 }
             }
         }

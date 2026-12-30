@@ -6116,4 +6116,8 @@
     <string name="whats_new_26_more_file">Плейлист из файла можно обновить более новым файлом, и он остаётся в своих синхронизациях.</string>
     <string name="whats_new_26_more_off">Выключенная синхронизация ни о чём не просит.</string>
     <string name="note_source_in_part">%1$s в этот раз передал треков: %2$d из %3$d. Из-за остальных ничего не удалено: их поиск повторится при следующей синхронизации.</string>
+    <string name="dj_file_not_crate">Это не крейт Serato.</string>
+    <string name="dj_file_not_nml">Это не плейлист и не коллекция Traktor.</string>
+    <string name="dj_file_rekordbox_columns">Столбцы этого списка rekordbox не на английском, поэтому Trackhop не может узнать названия. Экспортируйте его снова как M3U8 или XML.</string>
+    <string name="dj_file_serato_columns">Столбцы этого списка Serato не выровнены. Экспортируйте историю из Serato снова как CSV.</string>
 </resources>

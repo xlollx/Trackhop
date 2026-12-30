@@ -55,6 +55,7 @@ import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.importStream
 import com.xlollx.songport.sync.AppBackup
+import com.xlollx.songport.sync.DjFiles
 import com.xlollx.songport.sync.FileUpdate
 import com.xlollx.songport.sync.ItunesLibrary
 import com.xlollx.songport.sync.PlaylistFiles
@@ -100,6 +101,14 @@ object LibraryImport {
     fun isLibrary(ctx: Context, uri: Uri): Boolean = runCatching {
         ctx.contentResolver.openInputStream(uri)?.use { ItunesLibrary.looksLike(String(head(it, 4096), Charsets.UTF_8)) } == true || AppBackup.isOne { open(ctx, uri) }
     }.getOrDefault(false)
+
+    /** Why a DJ program's file was not read, in the person's language. */
+    fun words(ctx: Context, e: DjFiles.Refused): String = ctx.getString(when (e.why) {
+        DjFiles.Why.NOT_CRATE -> R.string.dj_file_not_crate
+        DjFiles.Why.NOT_NML -> R.string.dj_file_not_nml
+        DjFiles.Why.REKORDBOX_COLUMNS -> R.string.dj_file_rekordbox_columns
+        DjFiles.Why.SERATO_COLUMNS -> R.string.dj_file_serato_columns
+    })
 
     private fun open(ctx: Context, uri: Uri) = ctx.contentResolver.openInputStream(uri) ?: error(ctx.getString(R.string.library_cannot_open))
 
@@ -152,6 +161,8 @@ object LibraryImport {
                 return@launch
             } catch (e: ItunesLibrary.Incomplete) {
                 state.value = State.Done(emptyList(), null, app.getString(R.string.file_incomplete)); return@launch
+            } catch (e: DjFiles.Refused) {
+                state.value = State.Done(emptyList(), null, words(app, e)); return@launch
             } catch (e: Throwable) {
                 state.value = State.Done(emptyList(), null, app.getString(R.string.library_failed, e.message ?: e.javaClass.simpleName)); return@launch
             }
@@ -212,6 +223,8 @@ object LibraryImport {
                 return@launch
             } catch (e: ItunesLibrary.Incomplete) {
                 state.value = State.Done(emptyList(), null, app.getString(if (e.apple) R.string.library_incomplete else R.string.file_incomplete)); return@launch
+            } catch (e: DjFiles.Refused) {
+                state.value = State.Done(emptyList(), null, words(app, e)); return@launch
             } catch (e: AppBackup.Unreadable) {
                 state.value = State.Done(emptyList(), null, app.getString(when (e.reason) {
                     AppBackup.Reason.UNKNOWN -> R.string.library_backup_unknown

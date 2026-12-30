@@ -20,6 +20,7 @@ import kotlinx.serialization.json.put
  *  - **M3U / M3U8** (la maggior parte dei player desktop e Android)
  *  - **XML plist** (Apple Music / iTunes → File › Libreria › Esporta libreria)
  *  - **rekordbox XML** (File › Export Collection in xml format), see [RekordboxXml]
+ *  - **Traktor** .nml, **Serato** crates and history, rekordbox's text export, see [TraktorNml] and [DjFiles]
  *  - **WPL / ZPL** (Windows Media Player, Groove, Zune)
  *  - **JSON** (export di Amazon "Request My Data", Soundiiz, backup vari)
  *  - **testo semplice**, una riga per brano: "Artista - Titolo"
@@ -29,7 +30,7 @@ import kotlinx.serialization.json.put
  */
 object PlaylistFiles {
 
-    enum class Format { CSV, M3U, PLS, ITUNES_XML, REKORDBOX_XML, WPL, XSPF, OPML, JSON, TEXT }
+    enum class Format { CSV, M3U, PLS, ITUNES_XML, REKORDBOX_XML, REKORDBOX_TEXT, TRAKTOR_NML, SERATO_HISTORY, WPL, XSPF, OPML, JSON, TEXT }
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -46,15 +47,20 @@ object PlaylistFiles {
         val name = fileName.lowercase()
         val head = text.take(4000).trimStart().removePrefix("﻿")
         return when {
+            // A crate comes here already as the text of an M3U ([reader]): one that did not is refused, never guessed at.
+            name.endsWith(".crate") && !head.startsWith("#EXTM3U") -> throw DjFiles.Refused(DjFiles.Why.NOT_CRATE)
             head.startsWith("#EXTM3U") || name.endsWith(".m3u") || name.endsWith(".m3u8") -> Format.M3U
             name.endsWith(".pls") || head.startsWith(PLS_HEADER, ignoreCase = true) -> Format.PLS
             name.endsWith(".xspf") || (head.startsWith("<") && head.contains("xspf.org")) -> Format.XSPF
             name.endsWith(".opml") || (head.startsWith("<") && head.contains("<opml", ignoreCase = true)) -> Format.OPML
             // Told by what is inside, whatever the name: rekordbox writes a plain ".xml", as Apple does.
             RekordboxXml.looksLike(head) -> Format.REKORDBOX_XML
+            TraktorNml.looksLike(head) || name.endsWith(".nml") -> Format.TRAKTOR_NML
             looksLikeWpl(name, head) -> Format.WPL
             head.contains("<plist") || (name.endsWith(".xml") && head.startsWith("<")) -> Format.ITUNES_XML
             head.startsWith("{") || head.startsWith("[") || name.endsWith(".json") -> Format.JSON
+            DjFiles.isRekordboxText(head) -> Format.REKORDBOX_TEXT
+            DjFiles.isSeratoHistory(head) -> Format.SERATO_HISTORY
             // Shazam's export opens with a title line above the header: look at the first few lines.
             name.endsWith(".csv") || name.endsWith(".tsv") ||
                 text.lineSequence().filter { it.isNotBlank() }.take(3).any { l -> l.any { it == ',' || it == ';' || it == '\t' } } -> Format.CSV
@@ -79,8 +85,12 @@ object PlaylistFiles {
         companion object { fun of(name: String?): NameLayout = entries.firstOrNull { it.name == name } ?: AUTO }
     }
 
-    /** As [decode], for a file read as it comes: the bytes of [input] as text, a piece at a time. */
-    fun reader(input: java.io.InputStream): java.io.Reader = DecodingReader(input)
+    /** As [decode], for a file read as it comes: the bytes of [input] as text, a piece at a time. A Serato crate, which is no text, comes as the M3U of its paths. */
+    fun reader(input: java.io.InputStream): java.io.Reader {
+        val start = DjFiles.take(input, DjFiles.CRATE_HEAD)
+        val whole = java.io.SequenceInputStream(start.inputStream(), input)
+        return DjFiles.crate(start, whole) ?: DecodingReader(whole)
+    }
 
     fun parse(fileName: String, text: String, layout: NameLayout = NameLayout.AUTO, patterns: List<NamePatterns.Pattern> = emptyList()): List<Track> =
         readStream(fileName, text.reader(), layout, patterns)
@@ -116,7 +126,9 @@ object PlaylistFiles {
         val tracks = when (format) {
             Format.M3U -> readM3u(source, custom, cut)
             Format.PLS -> readPls(source, custom)
-            Format.ITUNES_XML, Format.REKORDBOX_XML -> ItunesLibrary.read(source).let { onLeftOut(it.leftOutWhy); it.asOneList() }
+            Format.ITUNES_XML, Format.REKORDBOX_XML, Format.TRAKTOR_NML -> (if (format == Format.TRAKTOR_NML) TraktorNml.read(source) else ItunesLibrary.read(source)).let { onLeftOut(it.leftOutWhy); it.asOneList() }
+            Format.REKORDBOX_TEXT -> DjFiles.readRekordboxText(source)
+            Format.SERATO_HISTORY -> DjFiles.readSeratoHistory(source)
             Format.WPL -> readWpl(source, strict = true)
             Format.XSPF -> readXspf(source, strict = true)
             Format.OPML -> readOpml(source, strict = true)
@@ -427,7 +439,7 @@ object PlaylistFiles {
     /** Characters XML 1.0 does not allow, even escaped (control characters but tab and line breaks). */
     private val XML_INVALID = Regex("""[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]""")
 
-    private fun xmlAttr(s: String): String =
+    internal fun xmlAttr(s: String): String =
         escapeXml(XML_INVALID.replace(s, "").replace(Regex("""\s+"""), " ").trim())
 
     /**
@@ -505,7 +517,7 @@ object PlaylistFiles {
         return out
     }
 
-    private fun escapeXml(s: String): String = s
+    internal fun escapeXml(s: String): String = s
         .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
     // ---------------------------------------------------------------- rekordbox XML

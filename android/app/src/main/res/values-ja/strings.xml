@@ -5587,4 +5587,8 @@
     <string name="whats_new_26_more_file">ファイルのプレイリストを新しいファイルで更新できます。同期はそのまま続きます。</string>
     <string name="whats_new_26_more_off">オフにした同期は、何も求めません。</string>
     <string name="note_source_in_part">%1$s が今回渡した曲は %3$d 曲中 %2$d 曲です。残りの曲を理由に削除したものはありません。次の同期でもう一度探します。</string>
+    <string name="dj_file_not_crate">これは Serato のクレートではありません。</string>
+    <string name="dj_file_not_nml">これは Traktor のプレイリストでもコレクションでもありません。</string>
+    <string name="dj_file_rekordbox_columns">この rekordbox のリストは列名が英語ではないため、曲名を見分けられません。M3U8 か XML でもう一度書き出してください。</string>
+    <string name="dj_file_serato_columns">この Serato のリストは列がそろっていません。Serato で履歴を CSV としてもう一度書き出してください。</string>
 </resources>
