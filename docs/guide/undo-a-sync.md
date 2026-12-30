@@ -11,8 +11,7 @@ back. Start with the first step, then choose the case that looks like yours.
 ## First: stop the sync
 
 If the sync runs again, it may repeat what you are about to undo. The first way below can pause it for you.
-For the others, open the sync, turn off **Enabled** and
-save. It stays in the list, and you can turn it on again when it is set the way you want.
+For the others, open the sync, turn off **Enabled** and save. It stays in the list, and you can turn it on again when it is set the way you want.
 
 ## Put the playlist back as it was before that sync
 
@@ -32,7 +31,8 @@ when it is.
 
 ## The sync removed songs
 
-To bring back only those, and keep what the sync added. This happens with [mirror removals](sync-playlists#what-a-sync-does) on.
+This happens with [mirror removals](sync-playlists#what-a-sync-does) on. To bring back only those songs, and
+keep the ones the sync added:
 
 1. On the phone, open *Settings › Advanced › Log*. It keeps the last 200 runs.
 2. Find the run and tap **Restore … removed**.
