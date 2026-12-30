@@ -585,7 +585,7 @@ internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> 
                     FolderPicker(folderName) { pick.launch(null) }
                 }
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp))
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { FormError(it) }
                 if (!busy) MissingNote(missing)
             }
         },
@@ -719,7 +719,7 @@ internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollectio
                     if (asksSignIn && inCollection == null) NtfySignInFields(signIn)
                 }
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp))
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { FormError(it) }
                 if (!busy) MissingNote(missing)
             }
         },
@@ -1044,7 +1044,7 @@ private fun NtfySignInDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 NtfySignInFields(signIn)
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { FormError(it) }
             }
         },
         confirmButton = {
@@ -1085,7 +1085,7 @@ private fun MoveServerDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
                 )
                 NtfySignInFields(signIn)
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp))
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { FormError(it) }
             }
         },
         confirmButton = {

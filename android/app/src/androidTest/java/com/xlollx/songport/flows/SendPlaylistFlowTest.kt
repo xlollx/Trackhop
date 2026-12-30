@@ -150,6 +150,8 @@ class SendPlaylistFlowTest : FlowTest() {
 
     @Test
     fun othersFollowItAfterItIsSaidWhatThatMeans() = Relay().use { relay ->
+        // Nothing leaves the phone but to the relay above, which is on it.
+        com.xlollx.songport.net.Http.onRequest = { host -> if (host != "127.0.0.1") { attemptedHosts += host; throw java.io.IOException("UI test: network is closed ($host)") } }
         open("LIGHT")
         row(s(R.string.follow_switch)).assertIsOff()
         assertEquals("no key in a link nobody asked it for", "", UniversalLink.parse(copiedText())!!.follow)

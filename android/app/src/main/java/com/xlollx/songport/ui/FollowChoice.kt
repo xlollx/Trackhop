@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -124,7 +128,7 @@ private fun FollowStartDialog(state: FollowState, onDismiss: () -> Unit, onDone:
                     supportingText = { Text(stringResource(R.string.follow_your_name_desc)) },
                 )
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp))
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { FormError(it) }
             }
         },
         confirmButton = {
@@ -146,6 +150,14 @@ private fun FollowStartDialog(state: FollowState, onDismiss: () -> Unit, onDone:
         },
         dismissButton = { QuietButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** Why a form was not taken: brought into sight, its end is often below the keyboard. */
+@Composable
+internal fun FormError(text: String) {
+    val seen = remember { BringIntoViewRequester() }
+    LaunchedEffect(text) { withFrameNanos { }; seen.bringIntoView() }
+    Text(text, Modifier.bringIntoViewRequester(seen), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
 }
 
 /** The pair of syncs of [g] scheduled, and run now in [order]. */
