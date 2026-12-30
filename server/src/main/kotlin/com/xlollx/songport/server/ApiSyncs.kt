@@ -13,6 +13,7 @@ import com.xlollx.songport.sync.Labels
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.ReviewDecisions
 import com.xlollx.songport.sync.MatchExplain
+import com.xlollx.songport.sync.PartsOffers
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
@@ -481,16 +482,19 @@ private fun Web.reviewOf(r: SyncReport, job: SyncJob) = buildJsonObject {
     // Each with why it is to check, in English words.
     put("toCheck", buildJsonArray { r.reviewTracks.forEach { m -> add(JsonObject(review(m) + ("why" to JsonPrimitive(MatchExplain.reasonsLine(MatchExplain.ofReview(env.store.data, job, m, SyncEngine(env).matchPolicy(job))))))) } })
     put("removed", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
+    // One song that is several tracks there ("merge" false), or several of these songs that are one track there, as the search recognised it.
+    put("together", buildJsonArray { PartsOffers.of(env.store.data, job, r).forEach { o -> add(buildJsonObject { put("key", o.key); put("merge", o.merge); put("one", trackRef(o.one)); put("tracks", buildJsonArray { o.parts.forEach { add(trackRef(it)) } }) }) } })
 }
 
 /**
  * One of the page's review actions on a run. "tracks" names the rows by their source ids ("all" for
  * every row of the section); "choice" is the track to use instead (an id on the target service, a
  * link from any service, "Artist - Title", or an object as the playlist calls take). "chosen" instead
- * names two to four of them, in order, that together are the song.
+ * names two to four of them, in order, that together are the song. "together" and "not-together" answer the
+ * proposal of the review named by "key".
  */
 private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
-    val action = b.text("action") ?: return error(400, "\"action\" is one of ignore, keep, two, discard, pick, replace, restore.")
+    val action = b.text("action") ?: return error(400, "\"action\" is one of ignore, keep, two, discard, pick, replace, restore, together, not-together.")
     val ids: Set<String>? = when (val t = b["tracks"]) {
         is JsonArray -> t.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.toSet()
         is JsonPrimitive -> if (t.contentOrNull == "all") null else setOfNotNull(t.contentOrNull)
@@ -512,7 +516,8 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
     }
     fun names(l: List<Track>) = l.joinToString(" + ") { "${it.artistLine} - ${it.title}" }
     // The songs the action was about, named in the answer.
-    val about = when (action) { "ignore", "pick" -> notFound(); "keep", "discard", "replace" -> toCheck().map { it.source }; "restore" -> report.removedTracks; else -> emptyList() }
+    val offer = if (action == "together" || action == "not-together") PartsOffers.of(env.store.data, job, report).firstOrNull { it.key == b.text("key") } else null
+    val about = when (action) { "together", "not-together" -> offer?.sources.orEmpty(); "ignore", "pick" -> notFound(); "keep", "discard", "replace" -> toCheck().map { it.source }; "restore" -> report.removedTracks; else -> emptyList() }
     val done = runCatching {
         runBlocking {
             when (action) {
@@ -538,13 +543,19 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                     engine.replaceMatch(job, report.id, one, c)
                     "Replaced with ${names(c)}."
                 }
+                "together", "not-together" -> {
+                    if (offer == null) throw IllegalArgumentException("\"key\" names one of the review's \"together\".")
+                    if (action == "not-together") { engine.refuseOffer(offer.key); "Not proposed again." }
+                    else if (engine.takeOffer(offer.key, report.id)) "Added ${names(if (offer.merge) listOf(offer.one) else offer.parts)}."
+                    else throw IllegalArgumentException("That proposal is no longer there.")
+                }
                 "restore" -> {
                     if (report.removedTracks.isEmpty()) throw IllegalArgumentException("That run removed nothing.")
                     engine.cannotRestore(job)?.let { throw IllegalArgumentException(it) }
                     engine.restoreRemoved(job, report)
                     "Put back ${report.removedTracks.size}."
                 }
-                else -> throw IllegalArgumentException("\"action\" is one of ignore, keep, two, discard, pick, replace, restore.")
+                else -> throw IllegalArgumentException("\"action\" is one of ignore, keep, two, discard, pick, replace, restore, together, not-together.")
             }
         }
     }

@@ -3,6 +3,8 @@ package com.xlollx.songport.server
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.json
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.PartsOffer
+import com.xlollx.songport.sync.SongPart
 import com.xlollx.songport.sync.SongParts
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
@@ -114,5 +116,37 @@ class SongPartsWebTest {
         assertEquals(2, chosen().size)
         assertTrue("parts" in api("GET", "status").second["features"]!!.jsonArray.map { it.jsonPrimitive.content })
         assertEquals(2, SongParts.of(f.env.store.data, key).size)
+    }
+
+    private fun offered() = f.env.store.offerParts(mapOf(key to PartsOffer(SongPart.of(whole), parts.map(SongPart::of), listOf(3, 4), 1)))
+
+    @Test fun aProposalIsTakenInTheReviewAndInToFix() {
+        offered()
+        val page = f.get("/syncs/road/review/r1").body()
+        assertTrue(page, "On Deezer this is 2 tracks" in page && "Thin Weather, tracks 3, 4 · 6:40 together (yours is 6:40)" in page && "Add both" in page && "Not this" in page)
+        assertTrue("Add both" in f.get("/tofix").body())
+        val r = f.post("/tofix", "action=together&offer=${enc(key)}")
+        assertTrue(r.headers().firstValue("Location").get(), "ok=" in r.headers().firstValue("Location").get())
+        assertEquals(listOf("deezerP1", "deezerP2"), onDeezer()); assertEquals(listOf("deezerP1", "deezerP2"), chosen())
+        assertFalse("Add both" in f.get("/tofix").body())
+        assertTrue("err=" in f.post("/syncs/road/review/r1/together", "offer=${enc(key)}").headers().firstValue("Location").get())
+    }
+
+    @Test fun notThisPutsItAway() {
+        offered()
+        f.post("/syncs/road/review/r1/not-together", "offer=${enc(key)}")
+        assertFalse("Add both" in f.get("/syncs/road/review/r1").body())
+        offered(); assertFalse("Add both" in f.get("/syncs/road/review/r1").body())
+        assertTrue(onDeezer().isEmpty())
+    }
+
+    @Test fun aProposalByTheApi() {
+        offered()
+        val o = api("GET", "runs/r1/review").second["together"]!!.jsonArray.single().jsonObject
+        assertEquals("false", o["merge"]!!.jsonPrimitive.content); assertEquals(2, o["tracks"]!!.jsonArray.size)
+        assertEquals(400, api("POST", "runs/r1/review", """{"action": "together", "key": "x"}""").first)
+        val (code, r) = api("POST", "runs/r1/review", """{"action": "together", "key": "${o["key"]!!.jsonPrimitive.content}"}""")
+        assertEquals(r.toString(), 200, code); assertEquals(listOf("deezerP1", "deezerP2"), onDeezer())
+        assertEquals(0, r["review"]!!.jsonObject["together"]!!.jsonArray.size)
     }
 }

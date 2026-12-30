@@ -85,7 +85,7 @@ object ToFix {
      * run skipped as unchanged, the run before it: the skipped one looked at nothing. Not a sync turned
      * off: it asks for nothing until it is on again (its own review still opens from its card).
      */
-    private fun lastReports(d: StoreData): List<Pair<SyncJob, SyncReport>> =
+    internal fun lastReports(d: StoreData): List<Pair<SyncJob, SyncReport>> =
         d.syncs.filter { it.enabled }.mapNotNull { j -> FileStore.listedReport(d, j)?.takeIf { !it.partial }?.let { j to it } }
 
     /**

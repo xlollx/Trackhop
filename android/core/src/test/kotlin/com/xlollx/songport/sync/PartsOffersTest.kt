@@ -61,7 +61,7 @@ class PartsOffersTest {
     private fun split() { a.catalogue += whole; listA.add(2, whole); b.catalogue += parts }
 
     @Test fun aSplitIsOfferedAndAddedWithOneTap() {
-        split(); val job = one()
+        split(); one()
         val r = run()
         assertEquals("nothing by itself", 0, r.added); assertEquals(listOf("a-w"), ids(r.unmatchedTracks))
         val o = offers(r).single()
@@ -70,12 +70,12 @@ class PartsOffersTest {
         // A run that does not search the song again still has the offer.
         val again = run()
         assertEquals(1, offers(again).size)
-        assertTrue(runBlocking { engine.takeOffer(job, again.id, o.key) })
+        assertTrue(runBlocking { engine.takeOffer(o.key, again.id) })
         assertEquals(listOf("b-1", "b-2"), ids(listB).takeLast(2))
         assertTrue(offers(again).isEmpty()); assertTrue(env.store.report(again.id)!!.unmatchedTracks.isEmpty()); assertTrue(env.store.data.partsOffers.isEmpty())
         val last = run()
         assertEquals(0, last.added + last.removed + last.unmatchedTracks.size); assertEquals(6, listB.size)
-        assertFalse("taken once", runBlocking { engine.takeOffer(job, again.id, o.key) })
+        assertFalse("taken once", runBlocking { engine.takeOffer(o.key, again.id) })
     }
 
     @Test fun notThisIsForGood() {
@@ -91,12 +91,12 @@ class PartsOffersTest {
     @Test fun aMergeIsOfferedAndAddedOnce() {
         // The other way round: two songs here, one track there.
         b.catalogue += parts; listB.addAll(1, parts); a.catalogue += whole
-        val job = one(b, a)
+        one(b, a)
         val r = run()
         assertEquals(0, r.added); assertEquals(listOf("b-1", "b-2"), ids(r.unmatchedTracks))
         val o = offers(r).single()
         assertTrue(o.merge); assertEquals("a-w", o.one.id); assertEquals(listOf("b-1", "b-2"), ids(o.sources))
-        assertTrue(runBlocking { engine.takeOffer(job, r.id, o.key) })
+        assertTrue(runBlocking { engine.takeOffer(o.key, r.id) })
         assertEquals(1, listA.count { it.id == "a-w" }); assertEquals(5, listA.size)
         assertTrue(env.store.report(r.id)!!.unmatchedTracks.isEmpty())
         repeat(2) { run().let { l -> assertEquals(0, l.added + l.removed + l.unmatchedTracks.size) } }
@@ -108,7 +108,7 @@ class PartsOffersTest {
         val r = run()
         engine.ignore(job, r.id, whole)
         assertTrue(offers(r).isEmpty())
-        assertFalse(runBlocking { engine.takeOffer(job, r.id, env.store.data.partsOffers.keys.single()) })
+        assertFalse(runBlocking { engine.takeOffer(env.store.data.partsOffers.keys.single(), r.id) })
         assertEquals(4, listB.size)
     }
 
@@ -137,13 +137,24 @@ class PartsOffersTest {
         b.asked.clear(); run(); assertTrue(b.asked.isEmpty())
     }
 
+    @Test fun twoSyncsThatWaitForItAreSettledTogether() {
+        split(); one()
+        b.lists["q"] = mutableListOf(other("b", 0))
+        env.store.upsertJob(SyncJob("k", "Two", PlaylistRef("spa", "p", "p"), PlaylistRef("spb", "q", "q")))
+        run(); run("k")
+        val (_, o) = PartsOffers.all(env.store.data).single()
+        assertTrue(runBlocking { engine.takeOffer(o.key) })
+        assertEquals(listOf("b-1", "b-2"), ids(listB).takeLast(2)); assertEquals(listOf("b-1", "b-2"), ids(b.lists["q"]!!).takeLast(2))
+        assertTrue(PartsOffers.all(env.store.data).isEmpty() && ToFix.items(env.store.data).isEmpty())
+    }
+
     @Test fun aMultiSyncKeepsOneEntry() {
         split()
         Nway.create(env, "Equal", listOf(PlaylistRef("spa", "p", "p") to true, PlaylistRef("spb", "p", "p") to true))
         fun all() = runBlocking { Nway.run(env, SyncEngine(env), env.store.data.groups.single()) }.onEach { assertTrue("${it.error}", it.ok) }
         val r = all().first { offers(it).isNotEmpty() }
         val o = offers(r).single()
-        assertTrue(runBlocking { engine.takeOffer(env.store.job(r.jobId)!!, r.id, o.key) })
+        assertTrue(runBlocking { engine.takeOffer(o.key, r.id) })
         assertEquals(listOf("b-1", "b-2"), ids(listB).takeLast(2))
         repeat(3) { all().forEach { assertEquals("${it.jobName}: ${it.addedTracks} ${it.removedTracks}", 0, it.added + it.removed) } }
         assertEquals(5, listA.size); assertEquals(6, listB.size)

@@ -6,6 +6,7 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.TargetSearch
 import com.xlollx.songport.sync.MatchExplain
+import com.xlollx.songport.sync.PartsOffers
 import com.xlollx.songport.sync.SongPages
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.server.Html.h
@@ -101,6 +102,13 @@ internal fun Web.review(r: Web.Req, job: SyncJob, rest: List<String>) {
                 runBlocking { engine.resolveManually(job, report.id, unmatched ?: error("That track is no longer in the list."), c) }
                 tx("web_added_2", c.artistLine, c.title)
             }
+            // One song that is several tracks there, or the other way round, as the search recognised it.
+            "together" -> {
+                val o = PartsOffers.of(env.store.data, job, report).firstOrNull { it.key == r.form["offer"] }
+                if (o == null || !runBlocking { engine.takeOffer(o.key, report.id) }) error(tx("parts_offer_gone"))
+                tx("web_added_2", o.one.artistLine, (if (o.merge) listOf(o.one) else o.parts).joinToString(" + ") { it.title })
+            }
+            "not-together" -> { engine.refuseOffer(r.form["offer"].orEmpty()); tx("web_saved_2", tx("parts_offer_no")) }
             "ignore" -> {
                 engine.ignore(job, report.id, unmatched ?: error("That track is no longer in the list."))
                 tx("web_ignored_it_will_not_be_searched")
@@ -164,6 +172,8 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
     if (report.unmatchedTracks.isEmpty() && report.reviewTracks.isEmpty() && report.removedTracks.isEmpty()) {
         body.append("""<div class="card">${th("web_nothing_left_to_review_in_this")}</div>""")
     }
+    for (o in PartsOffers.of(env.store.data, job, report))
+        body.append(OfferWeb.card(o, label(job.target.provider), canWrite) { action, text, style -> Html.postButton("$base/$action", text, style, mapOf("offer" to o.key)) })
     if (report.unmatchedTracks.isNotEmpty()) {
         // Found, and refused by the target's service when added (#95): listed here to fix the same way, said apart.
         val rejected = report.unmatchedTracks.count { it.id in report.rejected }

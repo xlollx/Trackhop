@@ -299,6 +299,7 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
         // Why each match is to check; many that may be another version are one line, not a card each.
         val whys = remember(reviews) { reviews.associate { it.source.id to com.xlollx.songport.sync.MatchExplain.ofReview(data, job, it, engine.matchPolicy(job)) } }
         val gathered = remember(whys) { com.xlollx.songport.sync.MatchExplain.gathered(whys) }
+        val offers = remember(data.partsOffers, report, job) { com.xlollx.songport.sync.PartsOffers.of(data, job, report) }
         var lookEach by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
         var telling by remember { mutableStateOf<MatchReview?>(null) }
         telling?.let { r -> TwoSongsAsk(r.source, r.chosen, engine.copiesBetween(job), { telling = null }) { telling = null; engine.twoSongs(job, listOf(r)) } }
@@ -343,6 +344,10 @@ fun UnmatchedScreen(reportId: String, onAllToFix: (() -> Unit)? = null, onWanted
                         }
                     }
                 }
+            }
+            // One song that is several tracks there, as the search recognised it: one choice, over the rest.
+            items(offers, key = { "o-" + it.key }) { o ->
+                OfferCard(o, dstName, onTake = { if (!engine.takeOffer(o.key, reportId)) fail(ctx.getString(R.string.parts_offer_gone)) }, onRefuse = { engine.refuseOffer(o.key) }, onError = ::fail)
             }
             if (reviews.isNotEmpty()) {
                 val listed = if (lookEach || selecting) reviews else reviews.filter { it.source.id !in gathered }

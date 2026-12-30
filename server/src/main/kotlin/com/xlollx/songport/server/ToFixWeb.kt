@@ -166,6 +166,12 @@ internal fun Web.toFixPage(r: Web.Req) {
         val keys = r.rawForm.filter { it.first == "key" }.map { it.second }.toSet()
         val back = toFixAddress(r.form)
         val sep = if ('?' in back) "&" else "?"
+        r.form["offer"]?.let { key ->
+            val engine = SyncEngine(env)
+            if (action == "not-together") { engine.refuseOffer(key); return redirect(r.ex, "$back${sep}ok=${q(tx("web_saved_2", tx("parts_offer_no")))}") }
+            val taken = runCatching { runBlocking { engine.takeOffer(key) } }.getOrElse { return redirect(r.ex, "$back${sep}err=${q(it.message ?: tx("web_error"))}") }
+            return redirect(r.ex, back + sep + if (taken) "ok=${q(tx("web_fixed", 1))}" else "err=${q(tx("parts_offer_gone"))}")
+        }
         if (keys.isEmpty()) return redirect(r.ex, "$back${sep}err=${q(tx("web_tick_at_least_one_song"))}")
         val choice = r.form["choice"]?.trim()?.takeIf { it.isNotEmpty() }?.let { JsonPrimitive(it) }
         val done = runCatching { toFixApply(action, keys, choice, PartsWeb.chosen(r.rawForm)) }.getOrElse { return redirect(r.ex, "$back${sep}err=${q(it.message ?: tx("web_error"))}") }
@@ -215,6 +221,9 @@ internal fun Web.toFixPage(r: Web.Req) {
     if (items.isNotEmpty()) {
         body.append("""<form id="$FORM" method="post" action="/tofix" class="card">$by<p class="muted">${th("web_ticked_songs_select_all", """<a href="${h(toFixAddress(r.query, "tick" to "all"))}">""")} · <a href="${h(toFixAddress(r.query))}">${th("sched_none")}</a></p><div class="actions"><button name="action" value="use">${th("web_use_the_suggestions")}</button> <button class="secondary" name="action" value="later">${th("to_fix_later")}</button> <button class="danger" name="action" value="ignore">${th("unmatched_ignore")}</button></div></form>""")
     }
+    // One song that is several tracks on the other service, as the search recognised it: over the list as it is with no filter.
+    if (!asked) for ((job, o) in com.xlollx.songport.sync.PartsOffers.all(d))
+        body.append(OfferWeb.card(o, label(job.target.provider), job.target.playlistId != null) { action, text, style -> Html.postButton("/tofix", text, style, state + mapOf("action" to action, "offer" to o.key)) })
     val groups = if (byService) ToFix.byService(items) { familyName(it) } else ToFix.bySync(items)
     // Many that may be another version are one line, kept with one button; the rows stay below it.
     val gathered = MatchExplain.gathered(items.filter { it.kind == ToFix.Kind.UNCERTAIN }.associateWith(::toFixNotes))

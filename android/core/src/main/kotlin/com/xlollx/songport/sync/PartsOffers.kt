@@ -47,6 +47,10 @@ object PartsOffers {
         return out.sortedBy { o -> o.sources.minOf { order.getValue(it.id) } }
     }
 
+    /** Those of every sync's last run, as [ToFix] lists its songs: one that several syncs wait for is there once. */
+    fun all(d: StoreData): List<Pair<SyncJob, Shown>> =
+        if (d.partsOffers.isEmpty()) emptyList() else ToFix.lastReports(d).flatMap { (j, r) -> of(d, j, r).map { j to it } }.distinctBy { it.second.key }
+
     /** [before] with the offers found by a run, null for a song that is none any more; a "Not this" stays. */
     fun with(before: Map<String, PartsOffer>, found: Map<String, PartsOffer?>): Map<String, PartsOffer> {
         val out = LinkedHashMap(before)

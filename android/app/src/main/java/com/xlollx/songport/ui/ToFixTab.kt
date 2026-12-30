@@ -397,6 +397,14 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
     val gathered = remember(whys) { MatchExplain.gathered(whys.filterKeys { it.kind == ToFix.Kind.UNCERTAIN }) }
     var lookEach by rememberSaveable { mutableStateOf(false) }
     val listed = if (lookEach || selection.isNotEmpty()) items else items.filter { it !in gathered }
+    // One song that is several tracks on the other service, as the search recognised it: one choice, over the list as it is with no filter.
+    val offers = remember(data.partsOffers, data.reports, data.jobs) { com.xlollx.songport.sync.PartsOffers.all(data) }
+    if (!asked && selection.isEmpty()) offers.forEach { (job, o) ->
+        androidx.compose.runtime.key(o.key) {
+            OfferCard(o, Providers.byId(job.target.provider)?.displayName ?: job.target.provider, onTake = { if (!toFixWrites.async { engine.takeOffer(o.key) }.await()) say(ctx.getString(R.string.parts_offer_gone)) },
+                onRefuse = { engine.refuseOffer(o.key) }, onError = { say(it.ifBlank { ctx.getString(R.string.error_generic) }) })
+        }
+    }
     if (gathered.isNotEmpty()) MaybeTwoCard(gathered.size, open = listed.size == items.size, onOpen = { lookEach = true }) {
         applyAll(gathered.toList(), ignored = false, summary = { n -> ctx.resources.getQuantityString(R.plurals.to_fix_bulk_accepted, n, n) }) { item -> engine.fixEverywhere(item, item.suggestion!!) }
     }

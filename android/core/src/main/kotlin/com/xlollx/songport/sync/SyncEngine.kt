@@ -3338,17 +3338,24 @@ class SyncEngine(
         if (out.isNotEmpty()) store.offerParts(out)
     }
 
-    /** "Add both" ([PartsOffers]): the tracks of the offer [key] are one song from now on, added to the target. False when it is no longer offered. */
-    suspend fun takeOffer(job: SyncJob, reportId: String, key: String): Boolean {
-        val o = store.report(reportId)?.let { PartsOffers.of(store.data, store.job(job.id) ?: job, it) }?.firstOrNull { it.key == key } ?: return false
-        val (src, dst) = providers(job)
-        if (o.merge) withContext(kotlinx.coroutines.Dispatchers.IO) {
-            written(job)?.let { addWhole(dst, it, listOf(dst.rehydrate(o.one))) }
-            keepAs(dst.id, FileStore.matchTarget(src.id, job.source.playlistId), o.one, o.parts)
-            dropUnmatched(reportId, o.parts)
-        } else resolveManually(job, reportId, o.one, o.parts.map { dst.rehydrate(it) })
-        store.settleOffer(key, refused = false)
-        return true
+    /**
+     * "Add both" ([PartsOffers]): the tracks of the offer [key] are one song from now on, added to the target, in the run
+     * [reportId] and in every other sync whose last run waits for the same. False when it is no longer offered.
+     */
+    suspend fun takeOffer(key: String, reportId: String? = null): Boolean {
+        val d = store.data
+        val asked = reportId?.let { store.report(it) }?.let { r -> store.job(r.jobId)?.let { it to r } }
+        val places = (listOfNotNull(asked) + ToFix.lastReports(d)).distinctBy { it.second.id }.mapNotNull { (j, r) -> PartsOffers.of(d, j, r).firstOrNull { it.key == key }?.let { Triple(j, r, it) } }
+        for ((job, report, o) in places) {
+            val (src, dst) = providers(job)
+            if (o.merge) withContext(kotlinx.coroutines.Dispatchers.IO) {
+                written(job)?.let { addWhole(dst, it, listOf(dst.rehydrate(o.one))) }
+                keepAs(dst.id, FileStore.matchTarget(src.id, job.source.playlistId), o.one, o.parts)
+                dropUnmatched(report.id, o.parts)
+            } else resolveManually(job, report.id, o.one, o.parts.map { dst.rehydrate(it) })
+        }
+        if (places.isNotEmpty()) store.settleOffer(key, refused = false)
+        return places.isNotEmpty()
     }
 
     /** "Not this": the offer [key] is never made again. */
