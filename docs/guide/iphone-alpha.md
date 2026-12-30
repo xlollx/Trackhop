@@ -23,7 +23,8 @@ music server:
 - signing in to your own music server (Navidrome and others that speak Subsonic), with its address and password;
 - syncs from a list to a server, with the songs it did not find;
 - a list typed or pasted;
-- a long sync that iOS stops when you leave the app: it goes on from there when you come back;
+- a long sync after you leave the app: on iOS 26 and later it goes on, on iOS 15 to 18 iOS stops it and it goes on from there when
+  you come back ([more below](#when-you-leave-the-app));
 - the light and the dark theme.
 
 Only on a simulated iPhone so far: the sign-in page of a music service (a made-up one), duplicates, a list brought in as a file,
@@ -33,13 +34,31 @@ Not tried yet with a real account of any music service. If one does not sign in,
 
 Does not work, or not yet:
 
-- **syncs by themselves, or with the iPhone locked.** iOS stops every app about half a minute after you leave it. Start a sync
-  and leave Trackhop open: it can keep the screen on for you. For syncs every night, use
-  [Trackhop on Docker](docker) or [Desktop](desktop), and the iPhone to look at them;
+- **syncs that start by themselves at a set time**: iOS lets no app do that. A sync that is due starts when you open Trackhop. For syncs
+  every night, use [Trackhop on Docker](docker) or [Desktop](desktop), and the iPhone to look at them;
 - **official sign-ins without a key**: Spotify, TIDAL, Deezer and YouTube Music ask for a free developer key of your own, as on
   Docker. Each service's page in Trackhop says how to get it. **Apple Music's** official way is not there yet;
 - **languages**: many pages are in English only;
 - the Android app's widgets and shortcuts.
+
+## When you leave the app
+
+What happens to a sync you started when you go to the Home screen or lock the iPhone depends on its iOS:
+
+- **iOS 26 and later**: it goes on. iOS itself shows how far it is, at the top of the screen and on the lock screen, with a button to stop
+  it. How long it goes on is up to iOS, which can stop it at any time, for example when it needs the memory.
+- **iOS 15 to 18**: iOS stops every app about half a minute after you leave it. Leave Trackhop open: it can keep the screen on for you,
+  black and as dark as it gets. Best on the charger: under 20% of battery it lets the screen turn off.
+
+Either way, a sync that is stopped waits at the song it was at, a notification says so, and it goes on when you open Trackhop. Nothing is
+added twice.
+
+If you installed Trackhop with **SideStore 0.6.3 or earlier**, syncs may stop after half a minute on iOS 26 too *(to be confirmed)*: update SideStore to 0.6.4 or
+later and install Trackhop again. Also check that **Settings › General › Background App Refresh** is on for Trackhop.
+
+**With Apple's Shortcuts** (iOS 16 and later): Trackhop has an action, **Sync now**, for an automation of yours, such as a time of day or
+the charger. Without opening the app iOS gives it about half a minute. That is enough when little has changed; the rest waits for the next time, or for when
+you open Trackhop *(to be confirmed on a real iPhone)*.
 
 ## Before you start
 

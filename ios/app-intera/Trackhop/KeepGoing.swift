@@ -11,6 +11,8 @@ final class KeepGoing {
     private(set) var state = State.idle
     /// iOS or the person ended it before the syncs were over: which of the two, iOS does not say.
     var stopped: () -> Void = {}
+    /// The syncs are over: the last thing to do before iOS stops the app, which it may do as soon as it is told.
+    var over: () -> Void = {}
 
     private var task: BGTask?
     private var name = ""
@@ -46,7 +48,10 @@ final class KeepGoing {
     /// Every two seconds, and at each start and end of a sync.
     func follow(_ server: PhoneServer, front: Bool) {
         log = { server.note(text: $0) }
-        guard let going = server.going() else {
+        var now = server.going()
+        // A sync that a sleep broke may have been begun again by the last look.
+        if now == nil, on { over(); now = server.going() }
+        guard let going = now else {
             before = nil
             switch state {
             case .on: finish(whole: true); state = .idle; log("the syncs are over")

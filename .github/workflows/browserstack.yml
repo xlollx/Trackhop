@@ -27,6 +27,10 @@ on:
         description: Only these tests of PhoneUITests on the iPhones, as in "test1StartsAndShowsTheSyncs,test2SignsInToAServer" (all when empty)
         type: string
         default: ""
+      longer_id:
+        description: The iPhone app under a longer id, as SideStore signs it, with the rest of its Info.plist as it was (SideStore 0.6.3)
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       phones:
@@ -41,6 +45,9 @@ on:
       tests:
         type: string
         default: ""
+      longer_id:
+        type: boolean
+        default: false
     secrets:
       BROWSERSTACK_USERNAME:
         required: false
@@ -91,6 +98,22 @@ jobs:
           done <<< "$IDS"
           echo "::error::No green run on $GITHUB_REF_NAME has an .ipa (or not the run asked for): start \"release\" first."
           exit 1
+      # SideStore adds the id of the person's team; its 0.6.3 leaves the names of the background tasks as they were.
+      - name: Under a longer id
+        if: ${{ inputs.longer_id }}
+        run: |
+          python3 - "$RUNNER_TEMP"/ipa/Trackhop-iphone-*.ipa <<'PY'
+          import os, plistlib, sys, zipfile
+          old, new = sys.argv[1], sys.argv[1] + ".new"
+          with zipfile.ZipFile(old) as a, zipfile.ZipFile(new, "w", zipfile.ZIP_DEFLATED) as b:
+              for i in a.infolist():
+                  data = a.read(i)
+                  if i.filename == "Payload/Trackhop.app/Info.plist":
+                      p = plistlib.loads(data); p["CFBundleIdentifier"] += ".ABCDE12345"
+                      print(p["CFBundleIdentifier"], p["BGTaskSchedulerPermittedIdentifiers"]); data = plistlib.dumps(p, fmt=plistlib.FMT_BINARY)
+                  b.writestr(i, data)
+          os.replace(new, old)
+          PY
       - name: On real iPhones
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}

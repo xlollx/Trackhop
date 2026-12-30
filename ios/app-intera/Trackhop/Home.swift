@@ -79,6 +79,7 @@ final class Home: NSObject, ObservableObject {
         }
         web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
         keep.stopped = { [weak self] in self?.stopped() }
+        keep.over = { [weak self] in self?.over() }
         start()
     }
 
@@ -164,6 +165,16 @@ final class Home: NSObject, ObservableObject {
         wait()
     }
 
+    /// The syncs that went on off the screen are over: said, and on the disk, before iOS may stop the app.
+    private func over() {
+        guard let server, slept else { return }
+        takeBackground()
+        long.tickAway(server)
+        long.awayOver()
+        server.away()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in if self?.server?.busy == false { self?.endBackground() } }
+    }
+
     private func takeBackground() {
         guard background == .invalid else { return }
         background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.server?.away(); self?.endBackground() }
@@ -185,6 +196,7 @@ final class Home: NSObject, ObservableObject {
             if server.busy, !keep.on { takeBackground() }
         case .active:
             endBackground()
+            if !keep.on { keep.finish(whole: false) }
             if slept { slept = false; waits = false; keep.moved(front: true); lock.arrived(on: server.locked, first: false); reach { _ in }; long.back(server); follow(); refresh() }
         default: break
         }

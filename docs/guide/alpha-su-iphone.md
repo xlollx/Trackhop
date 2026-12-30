@@ -23,7 +23,8 @@ server musicale finto:
 - l'accesso al tuo server musicale (Navidrome e altri che parlano Subsonic), con indirizzo e password;
 - le sincronizzazioni da un elenco a un server, con i brani che non ha trovato;
 - un elenco scritto o incollato;
-- una sincronizzazione lunga che iOS ferma quando esci dall'app: riprende da lì quando torni;
+- una sincronizzazione lunga dopo che esci dall'app: da iOS 26 in poi continua; da iOS 15 a 18 iOS la ferma, e riprende da lì quando
+  torni ([più sotto](#quando-esci-dallapp));
 - il tema chiaro e quello scuro.
 
 Per ora solo su un iPhone simulato: la pagina di accesso di un servizio musicale (finto), i doppioni, un elenco preso da un file,
@@ -34,13 +35,31 @@ sapere.
 
 Non funziona, o non ancora:
 
-- **sincronizzazioni da sole, o con l'iPhone bloccato.** iOS ferma ogni app circa mezzo minuto dopo che ne esci. Avvia una
-  sincronizzazione e lascia Trackhop aperto: può tenere acceso lo schermo per te. Per farle ogni notte usa
-  [Trackhop su Docker](docker) o [Desktop](desktop), e l'iPhone per guardarle;
+- **sincronizzazioni che partono da sole a un'ora fissa**: iOS non lo permette a nessuna app. Quelle in scadenza partono quando apri
+  Trackhop. Per farle ogni notte usa [Trackhop su Docker](docker) o [Desktop](desktop), e l'iPhone per guardarle;
 - **accessi ufficiali senza chiave**: Spotify, TIDAL, Deezer e YouTube Music chiedono una chiave sviluppatore tua, gratuita, come su
   Docker. La pagina di ogni servizio in Trackhop dice come averla. la via ufficiale di **Apple Music** non c'è ancora;
 - **lingue**: molte pagine sono solo in inglese;
 - i widget e le scorciatoie dell'app Android.
+
+## Quando esci dall'app
+
+Che cosa succede a una sincronizzazione avviata da te quando vai alla schermata Home o blocchi l'iPhone dipende dalla versione di iOS:
+
+- **iOS 26 e successivi**: continua. È iOS a mostrare a che punto è, in alto e sulla schermata di blocco, con un pulsante per fermarla.
+  Quanto a lungo lo decide iOS, che può fermarla in ogni momento, per esempio quando gli serve memoria.
+- **iOS da 15 a 18**: iOS ferma ogni app circa mezzo minuto dopo che ne esci. Lascia Trackhop aperto: può tenere acceso lo schermo per te,
+  nero e con la luminosità al minimo. Meglio in carica: sotto il 20% di batteria lascia che lo schermo si spenga.
+
+In ogni caso, una sincronizzazione fermata aspetta al brano a cui era arrivata, una notifica te lo dice, e riprende quando apri Trackhop. Niente
+viene aggiunto due volte.
+
+Se hai installato Trackhop con **SideStore 0.6.3 o precedente**, anche su iOS 26 le sincronizzazioni potrebbero fermarsi dopo mezzo minuto *(da confermare)*: aggiorna
+SideStore alla 0.6.4 o successiva e installa di nuovo Trackhop. Controlla anche che **Impostazioni › Generali › Aggiorna app in background** sia attivo per Trackhop.
+
+**Con Comandi Rapidi di Apple** (iOS 16 e successivi): Trackhop ha un'azione, **Sincronizza ora**, per una tua automazione, per esempio a un'ora
+del giorno o quando colleghi il caricabatterie. Senza aprire l'app iOS le concede circa mezzo minuto. Basta quando è cambiato poco; il resto aspetta la volta
+dopo, o quando apri Trackhop *(da confermare su un iPhone vero)*.
 
 ## Prima di iniziare
 
