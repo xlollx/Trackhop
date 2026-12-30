@@ -92,6 +92,28 @@ def one(port, service, name, who, first, hidden):
         check(ua and all(face[0] in x and not (face[1] and face[1] in x) for x in ua), "%s: the %s shows %s" % (service, what, ua))
 
 
+def youtube(port):
+    """YouTube Music after the sign-in: a session gone stale is renewed by the site's own page, unseen; a second account has its own cookies."""
+    print("ytm: renewal, second account")
+    calls = lambda: [l for l in open(OUT + "/siti.log") if " /youtubei/" in l]
+    check(any(l.split()[1] == "-" for l in calls()), "ytm: its calls did not go out from a page of the site: %s" % calls()[-3:])
+    site("/stale"); mark = len(site("/seen"))
+    to = ask(port, "POST", "/connectors/ytm/reconnect", {}, follow=False)[1]
+    check("ok=" in to, "ytm: a session gone stale is not renewed: " + u.unquote_plus(to))
+    check(any(x["path"] == "/site/ytm/home" for x in site("/seen")[mark:]), "ytm: the site's page was not opened to renew the session")
+    check("yt tester" in plain(ask(port, "GET", "/connectors/ytm")[1]), "ytm: signed out by the renewal")
+    to = ask(port, "POST", "/connectors/add", {"service": "ytm", "another": "on"}, follow=False)[1]; at = to.split("?")[0]
+    if not check(at.startswith("/connectors/ytm") and at != "/connectors/ytm", "ytm: no second account: " + to): return
+    mark = len(site("/seen")); ask(port, "POST", at + "/browser-signin", {}); w = window()
+    if not check(w, "ytm: no window for the second account"): return
+    check(until(lambda: site("/views/click?on=%23allow&view=" + w["view"])["clicked"], 20), "ytm: nothing to click for the second account")
+    first = [x["cookie"] for x in site("/seen")[mark:] if x["path"] == "/site/ytm/login"]
+    check(first and "SAPISID" not in first[0], "ytm: the second account's window knows the first's session")
+    check(until(lambda: ask(port, "GET", at + "/browser-state")[1] == "ended", 60) and at + "/disconnect" in ask(port, "GET", at)[1], "ytm: the second account is not signed in")
+    ask(port, "POST", at + "/disconnect", {}); to = ask(port, "POST", "/connectors/ytm/reconnect", {}, follow=False)[1]
+    check("ok=" in to, "ytm: signing the second account out touched the first: " + u.unquote_plus(to))
+
+
 def concerts(port):
     """Tools › Concerts in Italy: TicketOne's page read out of sight, its cookie banner answered with "only necessary", a check page left alone."""
     print("ticketone"); mark = len(site("/seen"))
@@ -146,9 +168,7 @@ def main():
             for left in site("/views/windows"): site("/views/cancel?view=" + left["view"])
     if not ONLY or "ticketone" in ONLY: concerts(port)
     if not ONLY or "setlist" in ONLY: setlists(port)
-    if not ONLY or "ytm" in ONLY:
-        calls = [l for l in open(OUT + "/siti.log") if " /youtubei/" in l]
-        check(any(l.split()[1] == "-" for l in calls), "ytm: its calls did not go out from a page of the site: %s" % calls[-3:])
+    if not ONLY or "ytm" in ONLY: youtube(port)
     check(NOTICE or ONLY, "the notice about the web players never came")
     p.stdin.close(); p.terminate(); p.wait(); fake.terminate(); fake.wait()
     print("sign-ins: " + ("WRONG:\n  " + "\n  ".join(wrong) if wrong else "all as they should be")); sys.exit(1 if wrong else 0)

@@ -28,7 +28,7 @@ KIT = """window.MusicKit={configure:function(c){window.__dt=c.developerToken;ret
 if(!isSecureContext)return no('the page is not a secure context');if(!crypto.subtle)return no('no crypto.subtle');
 var w=open('AT/site/apple/ask','apple');if(!w)return no('no window opened');addEventListener('message',function(e){if(e.data&&e.data.token)ok(e.data.token)})})}}}};
 document.dispatchEvent(new Event('musickitloaded'))"""
-lock = threading.Lock(); refused = {}; seen = []
+lock = threading.Lock(); refused = {}; seen = []; stale = []
 
 
 def note(h, path):
@@ -54,6 +54,7 @@ def page(h, path, q):
         h.cookies = [c + "; Path=/; Max-Age=86400" + ("; HttpOnly" if i == 0 else "") for i, c in enumerate(KEEP.get(service, []))]
         return html("<h1>Signed in</h1><script>%slocation.replace('home')</script>" % script)
     if what == "home":
+        if service == "ytm" and stale: h.cookies = ["SIDTS=fresh; Path=/; Max-Age=86400"]  # The player's own page turns the session's short-lived cookies.
         call = CALLS.get(service, "")
         return html("<h1>%s, signed in</h1><p id=who></p><script>if(%s){%s}</script>" % (service, "true" if KEEP.get(service) and known else "localStorage.getItem('in-%s')" % service, call))
     return False
@@ -64,7 +65,7 @@ def api(h, host, path, q, raw):
     ok = lambda o, code=200, kind="application/json": (h.send(code, o, kind), True)[1]
     cookie = h.headers.get("Cookie", ""); auth = h.headers.get("Authorization", "")
     if path.startswith("/youtubei/") or host == "music.youtube.com":  # From the page itself (no X-Host), or by HTTP.
-        if "SAPISID=madeup-sapisid" not in cookie: return ok({"error": {"code": 401}}, 401)
+        if "SAPISID=madeup-sapisid" not in cookie or stale and "SIDTS=fresh" not in cookie: return ok({"error": {"code": 401}}, 401)
         if host == "": h.log_page = True
         if path.endswith("/browse"): return ok({"contents": {"items": [{"musicTwoRowItemRenderer": {"navigationEndpoint": {"browseEndpoint": {"browseId": "VLpl-1"}}, "title": {"runs": [{"text": "Made-up mix"}]}, "subtitle": {"runs": [{"text": "3 songs"}]}}}]}})
         if path.endswith("/account/account_menu"): return ok({"accountName": {"runs": [{"text": "yt tester"}]}})

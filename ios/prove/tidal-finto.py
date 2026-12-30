@@ -88,6 +88,7 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"stopped": len(who)}, "application/json")
         if path == "/pace": PACE[0] = float(q["s"]); return self.send(200, {}, "application/json")
         if path.startswith("/made/"): return self.send(200, [t for t, _ in LISTS[path[6:]]["items"]], "application/json")
+        if path == "/stale": siti.stale.append(1); return self.send(200, "true", "application/json")
         if path == "/seen": return self.send(200, siti.seen, "application/json")
         if (path.startswith("/site/") or path.endswith("/musickit.js")) and siti.page(self, path, q): return
         if path.startswith("/as/"): _, _, host, path = path.split("/", 3); path = "/" + path  # A page's own call to its service.
