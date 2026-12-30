@@ -135,4 +135,58 @@ class ShareLinkWebTest {
         assertEquals(400, call("$at?with=navidrome").statusCode())
         assertEquals(emptyList<String>(), opened)
     }
+
+    /** An ntfy server of this test: keeps what is sent and gives it back. */
+    private fun ntfy(): HttpServer = HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0).apply {
+        val sent = java.util.Collections.synchronizedList(ArrayList<String>())
+        createContext("/") { ex ->
+            val body = String(ex.requestBody.readBytes())
+            val answer = if (ex.requestMethod == "GET") synchronized(sent) { sent.joinToString("") } else {
+                val line = Json.encodeToString(JsonObject.serializer(), kotlinx.serialization.json.buildJsonObject {
+                    put("id", kotlinx.serialization.json.JsonPrimitive("m${sent.size}")); put("time", kotlinx.serialization.json.JsonPrimitive(System.currentTimeMillis() / 1000))
+                    put("event", kotlinx.serialization.json.JsonPrimitive("message")); put("topic", kotlinx.serialization.json.JsonPrimitive(ex.requestURI.path.trim('/')))
+                    put("message", kotlinx.serialization.json.JsonPrimitive(body))
+                }) + "\n"
+                sent += line; line
+            }.toByteArray()
+            ex.sendResponseHeaders(200, answer.size.toLong().let { if (it == 0L) -1 else it }); if (answer.isNotEmpty()) ex.responseBody.write(answer); ex.close()
+        }
+        start()
+    }
+
+    @Test fun othersFollowItOnlyAfterItIsTurnedOnAndTicked() {
+        val v2 = Features.v2; Features.v2 = true
+        val relay = ntfy()
+        try {
+            val before = get("$page?send=1&follow=on").body()
+            assertTrue("what it means is said first", before.contains("name=\"action\" value=\"follow\""))
+            fun invited(text: String) = UniversalLink.parse(Regex("https://trackhop\\.org/open#[A-Za-z0-9_-]+").find(text)!!.value)!!.follow
+            assertEquals("asked for in the address, but not turned on", null, invited(before))
+            assertTrue(env.store.data.groups.isEmpty())
+            val r = post(page, "action=follow&server=" + java.net.URLEncoder.encode("http://127.0.0.1:${relay.address.port}", "UTF-8"))
+            val to = r.headers().firstValue("Location").orElse("")
+            assertTrue(to, to.contains("ok=") && to.contains("follow=on"))
+            val g = env.store.data.groups.single()
+            assertTrue(g.follow && g.createdHere)
+            assertEquals("", g.myName)
+            assertEquals("off again for the next link", null, invited(get("$page?send=1").body()))
+            val invite = com.xlollx.songport.shared.Invite.parse("https://trackhop.org/join#" + invited(get("$page?send=1&follow=on").body())!!)!!
+            assertTrue(invite.follow)
+            assertEquals(g.id, invite.groupId)
+            // The API: the same playlist, and nothing about the key where it was not asked for.
+            val key = "Bearer " + Api.newToken(env)
+            fun api(method: String, path: String) = client.send(
+                HttpRequest.newBuilder(URI("$base/api/v1/services/spotify/playlists/$mix/$path")).header("Authorization", key).method(method, HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString())
+            assertEquals(null, invited(api("GET", "link").body()))
+            assertEquals(invite.fields, invited(api("GET", "link?follow=1").body()))
+            assertFalse(invite.key in get("/tools/shared").body())
+            post(page, "action=unfollow")
+            assertTrue(env.store.data.groups.isEmpty())
+            assertEquals(409, api("GET", "link?follow=1").statusCode())
+            assertEquals(404, api("DELETE", "follow").statusCode())
+            // A server that is none is refused, and nothing is left behind.
+            assertTrue(post(page, "action=follow&server=nonsense").headers().firstValue("Location").orElse("").contains("err="))
+            assertTrue(env.store.data.groups.isEmpty())
+        } finally { relay.stop(0); Features.v2 = v2 }
+    }
 }

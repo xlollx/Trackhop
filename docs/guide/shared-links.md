@@ -56,6 +56,36 @@ The link is a picture of the moment for the songs; the playlists on the services
 your syncs. A link made with an earlier version still opens, and one made now shows its songs in an
 earlier Trackhop too.
 
+## Let others follow a playlist
+
+The same link can also let whoever opens it **get the playlist on their own service**, kept up to date:
+your playlist can stay private. It is off until you turn on **Let others get it on their own service**
+under a playlist's link. The page then has a part *Get it on my service*: its button opens Trackhop
+(2.6.0 or later), which makes a playlist on the service they pick and brings in what you add and take
+out from then on. No friend's account, no group to manage: they only follow.
+
+Before the first link Trackhop says what it means:
+
+- **Whoever has the link can read the playlist**, also if somebody passes it on: its songs and when
+  each one came. The link is the key; send it to people, not to a public place, if the playlist is private.
+- **Only you can change it.** You don't see who follows it: they are listed only if they give a name,
+  and only to you. Your own name is optional too; whoever has the link sees it.
+- **The songs travel** encrypted through an [ntfy](https://ntfy.sh) server (ntfy.sh or one of yours), which
+  sees when something is sent or read, how much, and from which internet address, never the songs; or
+  through your own Trackhop server, where whoever runs it can read them.
+- **To stop**, *Stop sharing it* under the link or on its page in *Tools › Shared playlists*: nothing new
+  arrives any more. The copies already made stay with whoever has them. On your own Trackhop server the
+  link stops at once; an ntfy server forgets what was sent within about 12 hours.
+
+The switch is off again each time you make a link, also when others follow the playlist already: a link
+without it holds no key. It is one key for each playlist: to shut out a link that went too far, stop
+sharing and turn it on again, then send the new link to those you want.
+
+A new song reaches them after your next sync and then theirs, like in a [shared playlist](shared-playlists).
+On an ntfy channel somebody who opens the link gets the songs at once if your Trackhop has synced in the
+last hours, otherwise after its next sync. On Docker and Desktop the choice is in the playlist's page, over
+ntfy; `trackhop link <service> <playlist> --follow` does it from the command line.
+
 ## Music links open with Trackhop
 
 Off by default. In **Settings › Offer Trackhop for music links**, turn it on and Android lists
