@@ -407,11 +407,17 @@ data class NtfyCopy(
 object NtfyLimits {
     /** On a server with a day's allowance, whole copies that only renew an older one stop here: the rest is for changes. ntfy.sh takes 250. */
     const val RENEWALS = 170
+    /** Of what a server was seen to take in a day before it refused, the part for renewals. */
+    private const val PART_FOR_RENEWALS = 0.7
     /** The servers known to have one; the tests add theirs. */
     @Volatile internal var metered: (String) -> Boolean = { it == "ntfy.sh" }
 
     @Serializable
-    internal data class Server(val day: Long = 0, val sent: Int = 0, val until: Long = 0)
+    internal data class Server(
+        val day: Long = 0, val sent: Int = 0, val until: Long = 0,
+        /** How many it took on the day it last refused more; 0: it never did. */
+        val took: Int = 0,
+    )
 
     private val codec = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val serializer = kotlinx.serialization.builtins.MapSerializer(kotlinx.serialization.serializer<String>(), Server.serializer())
@@ -428,24 +434,33 @@ object NtfyLimits {
         runCatching { com.xlollx.songport.data.AtomicFiles.write(file(env), codec.encodeToString(serializer, s + (host to f(old)))) }
     }
 
-    fun sent(env: Env, address: String, messages: Int) { if (messages > 0) change(env, address) { it.copy(sent = it.sent + messages) } }
+    fun sent(env: Env, address: String, messages: Int) { if (messages > 0) change(env, address) { s -> (s.sent + messages).let { s.copy(sent = it, took = if (it > s.took) 0 else s.took) } } }
 
     /** The server refused: left alone for as long as it asks, else until its new day (or ten minutes, when there were only too many requests at once). */
     fun refused(env: Env, address: String, e: NtfyServer.LimitReached) {
         val wait = e.retryS?.coerceAtLeast(60) ?: if (e.passing) 600 else (now() / DAY_S + 1) * DAY_S - now() + 60
-        change(env, address) { it.copy(until = now() + wait) }
+        change(env, address) { it.copy(until = now() + wait, took = if (e.passing || it.sent == 0) it.took else it.sent) }
     }
 
     /** Until when (s) the server at [address] is left alone; null when it may be asked. */
     @Synchronized fun until(env: Env, address: String): Long? = all(env)[NtfyServer.hostOf(address)]?.until?.takeIf { it > now() }
 
+    /** How many messages a day may go into renewals on the server at [address]. */
+    @Synchronized fun forRenewals(env: Env, address: String): Int {
+        val host = NtfyServer.hostOf(address)
+        val took = all(env)[host]?.took ?: 0
+        return when {
+            took > 0 -> minOf(RENEWALS, (took * PART_FOR_RENEWALS).toInt())
+            metered(host) -> RENEWALS
+            else -> Int.MAX_VALUE
+        }
+    }
+
     /** Whether [messages] more that only renew what is there fit in the day. */
     @Synchronized fun mayRenew(env: Env, address: String, messages: Int): Boolean {
-        val host = NtfyServer.hostOf(address)
-        if (!metered(host)) return true
-        val sent = all(env)[host]?.takeIf { it.day == now() / DAY_S }?.sent ?: 0
+        val sent = all(env)[NtfyServer.hostOf(address)]?.takeIf { it.day == now() / DAY_S }?.sent ?: 0
         // One larger than all that room goes when the day is new: it would never go otherwise.
-        return sent + messages <= RENEWALS || sent == 0
+        return messages <= forRenewals(env, address) - sent || sent == 0
     }
 
     private const val DAY_S = 24L * 3600
@@ -546,13 +561,18 @@ class NtfyTransport(
                 val delta = if (missing.size == file.events.size) null else NtfyWire.pack(NtfyPacket(file = file.copy(events = missing), cards = missingCards))
                 val small = delta != null && (delta.size <= NtfyWire.DELTA_CHUNKS * NtfyWire.PIECE || missing.size * 2 <= file.events.size)
                 val whole by lazy { NtfyWire.pack(NtfyPacket(full = true, file = file, cards = relayed)) }
-                val renew = due && (state.fullAt == 0L || NtfyLimits.mayRenew(env, address, whole.size / NtfyWire.PIECE + 1))
+                val length by lazy { whole.size / NtfyWire.PIECE + 1 }
+                // Larger than what a day takes: a few packets a day, for as many days as it needs.
+                val days = due && length > minOf(NtfyLimits.RENEWALS, NtfyLimits.forRenewals(env, address))
+                // Begun so long ago that its first packets are going from the server: begun again, when a day is enough for it.
+                if (due && !days && (state.sending?.at ?: 0) > 0 && now - state.sending!!.at >= refreshAfter(env, groupId, state)) state = state.copy(sending = null)
+                val renew = due && (state.fullAt == 0L || NtfyLimits.mayRenew(env, address, if (days) NtfyWire.PART_CHUNKS else length))
                 when {
                     !renew && !news -> {}
                     renew || !small && (missing.isNotEmpty() || delta == null) -> {
                         // What the topic lacks goes before a copy in several packets: the day's allowance may end half way.
                         if (news && small && whole.size > NtfyWire.MAX_CHUNKS * NtfyWire.PIECE) changes(file, missing, missingCards)
-                        whole(file, relayed, whole)
+                        whole(file, relayed, whole, days)
                     }
                     else -> changes(file, missing, missingCards)
                 }
@@ -570,8 +590,8 @@ class NtfyTransport(
         return written
     }
 
-    /** Everything this member knows: [packed] in one packet when it fits, else in several, going on from where a refusal stopped it. */
-    private fun whole(file: MemberFile, relayed: List<MemberCard>, packed: ByteArray) {
+    /** Everything this member knows: [packed] in one packet when it fits, else in several, going on from where a refusal stopped it; [days]: larger than a day's allowance. */
+    private fun whole(file: MemberFile, relayed: List<MemberCard>, packed: ByteArray, days: Boolean) {
         if (state.sending == null && packed.size <= NtfyWire.MAX_CHUNKS * NtfyWire.PIECE) {
             val snap = NtfyWire.newSnap()
             val time = send(packed, snap)
@@ -594,6 +614,8 @@ class NtfyTransport(
             rest = rest.drop(n)
             state = state.copy(onTopic = state.onTopic + fps, sending = copy)
             save(env, groupId, state)
+            // A renewal of many days: the rest of today's allowance is for changes.
+            if (rest.isNotEmpty() && days && state.fullAt > 0 && !NtfyLimits.mayRenew(env, address, NtfyWire.PART_CHUNKS)) return
         } while (rest.isNotEmpty())
         state = state.copy(fullAt = copy.at, fullSnap = copy.id, onTopic = copy.held, sending = null, reading = null)
     }

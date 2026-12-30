@@ -561,12 +561,15 @@ object SharedGroups {
         return Track(id = SharedEvent.keyOf(t), title = t.title, artists = t.artists, album = t.album, durationMs = t.durationMs, isrc = t.isrcNorm)
     }
 
-    /** Tracks added on this member's playlist reach the group: signed events from a curator, local only from a follower. */
-    fun add(env: Env, group: SharedGroup, tracks: List<Track>) = change(env, group, tracks, SharedEvent.ADD)
+    /**
+     * Tracks added on this member's playlist reach the group: signed events from a curator, local only from a follower.
+     * [inOrder]: the others see them in the order they are given (each a moment after the one before), not all of one moment.
+     */
+    fun add(env: Env, group: SharedGroup, tracks: List<Track>, inOrder: Boolean = false) = change(env, group, tracks, SharedEvent.ADD, inOrder)
 
     fun remove(env: Env, group: SharedGroup, tracks: List<Track>) = change(env, group, tracks, SharedEvent.REMOVE)
 
-    private fun change(env: Env, group: SharedGroup, tracks: List<Track>, op: String) {
+    private fun change(env: Env, group: SharedGroup, tracks: List<Track>, op: String, inOrder: Boolean = false) {
         if (tracks.isEmpty()) return
         synchronized(lockOf(group.id)) {
             // A state that could not be read starts empty, the numbers of this member's actions too:
@@ -583,9 +586,9 @@ object SharedGroups {
                     // An action taken on what the member sees comes after it, even when the clock of
                     // whoever wrote the current state ran ahead of this one.
                     val latest = GroupLog(group.id, group.creator).winners(s.events).associate { it.key to it.at }
-                    val fresh = tracks.map { t ->
+                    val fresh = tracks.mapIndexed { i, t ->
                         val key = keyFor(t)
-                        SharedEvent.of(op, t, me.id, ++seq, maxOf(now, (latest[key] ?: 0) + 1)).copy(key = key).signed(group.id, me)
+                        SharedEvent.of(op, t, me.id, ++seq, maxOf(if (inOrder) now + i else now, (latest[key] ?: 0) + 1)).copy(key = key).signed(group.id, me)
                     }
                     val st = s.copy(events = GroupLog.compact(s.events + fresh), seq = seq, seen = s.seen + fresh.associate { it.id to now })
                     // Kept before the transport is written: a number once signed is never given to another

@@ -14,6 +14,9 @@ import com.xlollx.songport.notify.NotifyHistory
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.shared.Invite
+import com.xlollx.songport.shared.SharedGroups
+import com.xlollx.songport.shared.SharedTransports
 import java.io.File
 import java.net.InetSocketAddress
 import java.net.Proxy
@@ -151,10 +154,21 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
         return fields.joinToString("&") { (k, v) -> "$k=${java.net.URLEncoder.encode(v, "UTF-8")}" }
     }
 
+    /** With a playlist shared in a folder too (nothing goes out for it), a friend in it. For the pages of a group: other tests count what is there without it. */
+    fun withSharedPlaylist(): PhoneFixture {
+        val met = File(env.dataDir.parentFile, env.dataDir.name + "-met").apply { mkdirs() }
+        val g = SharedGroups.create(env, "Friday dinners", met.path, "Friday dinners", "Ana", "Jellyfin", PlaylistRef("jellyfin", names[0], names[0]))
+        SharedGroups.add(env, g, (0..3).map { track("jellyfin", it) })
+        val friend = ServerEnv(File(env.dataDir.parentFile, env.dataDir.name + "-friend").apply { mkdirs() }, Strings.english, "http://127.0.0.1")
+        SharedGroups.refresh(friend, SharedGroups.join(friend, Invite.parse(SharedTransports.invite(env, g).link())!!, met.path, "", "Ben", "TIDAL", PlaylistRef("tidal", names[0], names[0])).first)
+        SharedGroups.refresh(env, g)
+        return this
+    }
+
     /** Waits for the first run of the multi sync, started as it was made, to be over: until then the pages change by themselves. */
     fun settled(): PhoneFixture {
         val end = System.currentTimeMillis() + 60_000
-        val group = env.store.data.groups.single().id
+        val group = env.store.data.groups.single { com.xlollx.songport.shared.Nway.isGroup(it) }.id
         while (com.xlollx.songport.shared.Nway.jobsOf(env.store.data, group).any { it.lastReportId == null } || runner.isGroupRunning(group) || com.xlollx.songport.sync.SyncState.running.value.isNotEmpty()) {
             check(System.currentTimeMillis() < end) { "the multi sync's first run does not end" }
             Thread.sleep(50)
@@ -163,7 +177,7 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
     }
 
     /** Every name it made up: what a page shows of them is nobody's sentence. */
-    val invented: List<String> get() = (songs.flatMap { listOf(it.first, it.second) } + names + told + LONG_NAME + "Sunday picnic").sortedByDescending { it.length }
+    val invented: List<String> get() = (songs.flatMap { listOf(it.first, it.second) } + names + told + "Friday dinners" + "Ana" + "Ben" + LONG_NAME + "Sunday picnic").sortedByDescending { it.length }
 
     private companion object { const val LONG_NAME = "A playlist with a rather long name, to see where it goes" }
 
@@ -180,7 +194,7 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
 
 /** The fixture's server, left on for whoever looks at it: its folder and its port. */
 fun main(args: Array<String>) {
-    val f = PhoneFixture(File(args[0]).apply { mkdirs() }, args[1].toInt())
+    val f = PhoneFixture(File(args[0]).apply { mkdirs() }, args[1].toInt()).withSharedPlaylist()
     File(args[0], "pages.txt").writeText(f.pages().joinToString("\n"))
     println(f.base)
     Thread.currentThread().join()

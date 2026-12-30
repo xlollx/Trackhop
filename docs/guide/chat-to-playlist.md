@@ -46,6 +46,20 @@ service you have connected, each song found the way a sync finds songs.
 From here on it can go by itself: with a bot of your own in the Telegram chat, each new song written
 there reaches your playlist. See [Music in your Telegram chat](notification-channels#music-in-your-telegram-chat).
 
+## A chat that feeds a group
+
+Friends who already send each other songs in a Telegram chat can get them as a playlist, each on their
+own service. From Trackhop 2.6, in three steps:
+
+1. Make a [shared playlist](shared-playlists), or open one you are a curator of.
+2. On its page, choose **Music in your Telegram chat** and pick the chat, or set one up there.
+3. Send the group's invite to your friends: they choose their service and get the playlist.
+
+A song written in the chat goes into your playlist of the group, and from there to everybody. One
+of you sets this up; the others need neither the bot nor Telegram. Whoever writes in the chat then adds songs for
+the whole group, so choose a chat of people you trust with that. Nothing is taken out this way: a song leaves when a curator
+takes it off their playlist.
+
 ## What counts as a song
 
 - **Audio files** sent as music: artist, title and length, as Telegram saved them. When a file has no
