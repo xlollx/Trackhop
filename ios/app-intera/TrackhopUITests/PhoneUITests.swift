@@ -109,7 +109,7 @@ final class PhoneUITests: XCTestCase {
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Keep the screen on'")).firstMatch.tap()
         }
         let strip = strip(of: 120)
-        if goesOn { XCTAssert(app.buttons["You can leave"].waitForExistence(timeout: 20), "iOS did not let the sync go on off the screen") }
+        if goesOn { mayLeave() }
         shot("10-strip")
         let before = number(strip.label), left = Date()
         XCUIDevice.shared.press(.home)
@@ -164,7 +164,7 @@ final class PhoneUITests: XCTestCase {
             app.buttons["Screen stays on"].firstMatch.tap()
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch.tap()
         }
-        XCTAssert(app.buttons["You can leave"].waitForExistence(timeout: 20), "iOS did not let the sync go on off the screen")
+        mayLeave()
         shot("50-you-can-leave")
         app.buttons["You can leave"].firstMatch.tap()
         XCTAssert(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch.waitForExistence(timeout: 10))
@@ -227,13 +227,7 @@ final class PhoneUITests: XCTestCase {
 
         server.pace = 0
         toTheEnd(strip)
-        // What iOS answered, as the app wrote it down.
-        place("Settings")
-        link("Log", part: true)
-        XCTAssert(words("Something wrong?").waitForExistence(timeout: 20))
-        for line in web.staticTexts.matching(NSPredicate(format: "label CONTAINS 'iPhone'")).allElementsBoundByIndex.prefix(20) {
-            for part in line.label.split(separator: "\n") where part.contains("iPhone") { print("PHONE: log: \(part.prefix(260))") }
-        }
+        answers()
         shot("60-log")
     }
 
@@ -359,6 +353,23 @@ final class PhoneUITests: XCTestCase {
         #else
         return ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26
         #endif
+    }
+    /// iOS gave the sync its time. If not, why, in the app's own words.
+    private func mayLeave() {
+        if app.buttons["You can leave"].waitForExistence(timeout: 20) { return }
+        shot("49-no-time")
+        for b in ["Stop when I leave", "I'll stop when I leave"] { let b = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", b)).firstMatch; if b.exists { b.tap(); break } }
+        answers()
+        XCTFail("iOS did not let the sync go on off the screen")
+    }
+    /// What iOS answered, as the app wrote it down.
+    private func answers() {
+        place("Settings")
+        link("Log", part: true)
+        XCTAssert(words("Something wrong?").waitForExistence(timeout: 20))
+        for line in web.staticTexts.matching(NSPredicate(format: "label CONTAINS '[iPhone]'")).allElementsBoundByIndex.prefix(3) {
+            for part in line.label.split(separator: "\n").filter({ $0.contains("[iPhone]") }).prefix(25) { print("PHONE: log: \(part.prefix(300))") }
+        }
     }
     /// "12 of 400", under the pages, once the sync counts songs; iOS's question about notifications comes with it.
     private func strip(of songs: Int) -> XCUIElement {

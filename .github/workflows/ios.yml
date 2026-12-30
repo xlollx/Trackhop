@@ -56,9 +56,10 @@ on:
         type: string
         default: ""
       longer_id:
-        description: On the real iPhones, the app under a longer id, as SideStore signs it
-        type: boolean
-        default: false
+        description: On the real iPhones, the app under a longer id, as SideStore and iloader sign it (browserstack.yml)
+        type: choice
+        options: ["no", "names as they were", "names too"]
+        default: "no"
 
 permissions:
   contents: read

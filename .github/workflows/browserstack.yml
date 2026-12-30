@@ -28,9 +28,10 @@ on:
         type: string
         default: ""
       longer_id:
-        description: The iPhone app under a longer id, as SideStore signs it, with the rest of its Info.plist as it was (SideStore 0.6.3)
-        type: boolean
-        default: false
+        description: The iPhone app under a longer id, as SideStore and iloader sign it; the names of its background tasks as they were (SideStore 0.6.3), or longer too (0.6.4, iloader)
+        type: choice
+        options: ["no", "names as they were", "names too"]
+        default: "no"
   workflow_call:
     inputs:
       phones:
@@ -46,8 +47,8 @@ on:
         type: string
         default: ""
       longer_id:
-        type: boolean
-        default: false
+        type: string
+        default: "no"
     secrets:
       BROWSERSTACK_USERNAME:
         required: false
@@ -100,7 +101,9 @@ jobs:
           exit 1
       # SideStore adds the id of the person's team; its 0.6.3 leaves the names of the background tasks as they were.
       - name: Under a longer id
-        if: ${{ inputs.longer_id }}
+        if: ${{ inputs.longer_id != 'no' }}
+        env:
+          HOW: ${{ inputs.longer_id }}
         run: |
           python3 - "$RUNNER_TEMP"/ipa/Trackhop-iphone-*.ipa <<'PY'
           import os, plistlib, sys, zipfile
@@ -109,7 +112,8 @@ jobs:
               for i in a.infolist():
                   data = a.read(i)
                   if i.filename == "Payload/Trackhop.app/Info.plist":
-                      p = plistlib.loads(data); p["CFBundleIdentifier"] += ".ABCDE12345"
+                      p = plistlib.loads(data); was = p["CFBundleIdentifier"]; p["CFBundleIdentifier"] = now = was + ".ABCDE12345"
+                      if os.environ["HOW"] == "names too": p["BGTaskSchedulerPermittedIdentifiers"] = [now + n[len(was):] for n in p["BGTaskSchedulerPermittedIdentifiers"]]
                       print(p["CFBundleIdentifier"], p["BGTaskSchedulerPermittedIdentifiers"]); data = plistlib.dumps(p, fmt=plistlib.FMT_BINARY)
                   b.writestr(i, data)
           os.replace(new, old)
