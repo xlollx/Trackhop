@@ -2180,5 +2180,5 @@
     <string name="web_iphone_alpha">Tu as un iPhone ? Essaie l\'alpha : gratuite, elle s\'installe depuis un ordinateur. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">Elle en était au morceau %1$s sur %2$s : ce qu\'elle avait trouvé est gardé et ne sera pas recherché à nouveau.</string>
     <string name="web_fwatch_minute">Regardé chaque minute.</string>
-    <string name="web_fwatch_own_folder">Le serveur est partagé : utilise un dossier à toi, avec ton nom d\'utilisateur dans le chemin, par exemple /lists/%1$s.</string>
+    <string name="web_fwatch_own_folder">Le serveur est partagé : utilise un dossier à toi, qui porte ton nom d\'utilisateur, par exemple /lists/%1$s.</string>
 </resources>

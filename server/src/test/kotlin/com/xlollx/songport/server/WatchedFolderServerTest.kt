@@ -186,6 +186,10 @@ class WatchedFolderServerTest {
         assertEquals(null, WatchedFolderServer.problem(ana, hers.path))
         for (f in listOf(his, lists, File(hers, "../bob"), File(root, "users/bob"), File(root, "users/bob/ana").apply { mkdirs() }, File(root, "users/ana/csv").apply { mkdirs() }))
             assertTrue(f.path, WatchedFolderServer.problem(ana, f.path) != null)
+        // A name that is also a folder's on the way to somebody else's.
+        val mounted = person("mounted", Permissions.FOLDERS)
+        assertTrue(lists.path, lists.path.split('/').contains("mounted"))
+        assertTrue(WatchedFolderServer.problem(mounted, his.path) != null)
         assertTrue(WatchedFolderServer.problem(bob, his.path)!!.contains("ask the admin"))
         assertEquals(null, WatchedFolderServer.problem(boss, lists.path))
         assertTrue(WatchedFolderServer.problem(boss, File(root, "users/bob").path) != null)

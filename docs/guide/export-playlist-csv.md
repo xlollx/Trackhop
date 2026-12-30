@@ -85,7 +85,7 @@ Where: on **Android** you pick the folder in the system's picker, and it is look
 scheduled sync and when you open *File playlists*. On **Desktop** and **Docker** it is a folder of that
 computer, looked at every minute; with Docker, mount it first, read-only is enough
 (`-v /srv/playlists:/playlists:ro`), then write `/playlists` on the page. On a server shared by several
-people, each may watch only a folder with their own user name in its path (`/playlists/anna`). The
+people, each may watch only a folder named like their own user name (`/playlists/anna`). The
 **iPhone** app cannot: iOS lets no app look at a folder of yours by itself. Use *Update from file* there,
 or a watched folder on your own server or computer.
 

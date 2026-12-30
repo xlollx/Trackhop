@@ -198,6 +198,10 @@ object FolderWatch {
         } catch (_: FileUpdate.Changed) {
             // A sync wrote the playlist at this very moment: at the next look.
             return f.copy(since = now)
+        } catch (x: Exception) {
+            // Its playlist cannot be written now (a full disk): tried again, and the other files go on.
+            env.log("folder", "watched folder: ${e.name}: ${x.javaClass.simpleName}: ${x.message}")
+            return f.copy(since = now)
         }
     }
 

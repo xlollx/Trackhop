@@ -2180,5 +2180,5 @@
     <string name="web_iphone_alpha">iPhone을 쓰시나요? 알파 버전을 써 보세요. 무료이며 컴퓨터에서 설치합니다. %1$s안내&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s곡 중 %1$s곡까지 진행했습니다. 그때까지 찾은 것은 남아 있어 다시 검색하지 않습니다.</string>
     <string name="web_fwatch_minute">1분마다 확인해요.</string>
-    <string name="web_fwatch_own_folder">서버를 함께 쓰고 있어요. 경로에 내 사용자 이름이 들어간 내 폴더를 쓰세요. 예: /lists/%1$s</string>
+    <string name="web_fwatch_own_folder">서버를 함께 쓰고 있어요. 내 사용자 이름과 이름이 같은 내 폴더를 쓰세요. 예: /lists/%1$s</string>
 </resources>

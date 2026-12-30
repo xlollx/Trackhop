@@ -957,7 +957,7 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
   (without `--user`, the admin's). The API's token is per person too (Tools › API), and says whose
   Trackhop answers.
 - **Backups to a folder**: each person picks a folder of their own, such as `/backups/anna`.
-- **A [watched folder](export-playlist-csv#watched-folder)**: only one with the person's user name in its path, such as `/playlists/anna`; whoever manages the server may choose any.
+- **A [watched folder](export-playlist-csv#watched-folder)**: only one named like the person's user name, such as `/playlists/anna`; whoever manages the server may choose any.
 - **Addresses the server calls for someone**: the people you add make the server call the addresses
   they give (their Jellyfin or Navidrome, a webhook, a radio stream), from your network. The server's
   own address (`localhost`, `127.0.0.1`) and link-local ones (`169.254.…`, a cloud's metadata) are

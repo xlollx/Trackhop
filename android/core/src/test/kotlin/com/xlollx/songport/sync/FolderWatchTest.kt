@@ -240,4 +240,17 @@ class FolderWatchTest {
     @Test fun aSettingsFileNeverBringsAFolderToAnotherDevice() {
         assertFalse(ConfigBackup.export(env, "test").contains("/lists"))
     }
+
+    @Test fun aPlaylistThatCannotBeWrittenStopsNoOtherFile() {
+        put("A.m3u8", m3u(1..3)); put("B.m3u8", m3u(4..6)); settle()
+        // A folder where the new list is written first: the write fails, as on a full disk.
+        val inTheWay = java.io.File(env.dataDir, "csv/.A.csv.tmp").apply { mkdirs() }
+        now += 1; put("A.m3u8", m3u(1..4)); put("B.m3u8", m3u(4..7))
+        assertEquals(listOf("B"), settle().updated)
+        assertEquals(listOf(1, 2, 3), songs("A"))
+        assertEquals(listOf(4, 5, 6, 7), songs("B"))
+        assertTrue(inTheWay.delete())
+        assertEquals("tried again", listOf("A"), look().updated)
+        assertEquals(listOf(1, 2, 3, 4), songs("A"))
+    }
 }

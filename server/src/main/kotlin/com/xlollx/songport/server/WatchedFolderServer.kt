@@ -39,14 +39,14 @@ internal object WatchedFolderServer {
         }
     }
 
-    /** Whether this person may have [folder] watched: with folders allowed, and on a shared server only one of their own unless they manage it. */
+    /** Whether this person may have [folder] watched: with folders allowed, and on a shared server only one called like them, unless they manage it. */
     private fun allowed(env: ServerEnv, folder: File): Boolean {
         if (!env.may(Permissions.FOLDERS)) return false
         if (env.permissions == null) return true
         val real = runCatching { folder.canonicalFile }.getOrNull() ?: return false
         // The others' Trackhops are beside this person's: root/users/<name>.
         val root = env.dataDir.canonicalFile.parentFile?.parentFile ?: return false
-        return !real.startsWith(root) && (env.may(Permissions.ADMIN) || real.toPath().any { it.toString() == env.dataDir.name })
+        return !real.startsWith(root) && (env.may(Permissions.ADMIN) || real.name == env.dataDir.name)
     }
 
     fun source(env: ServerEnv): FolderWatch.Source? =
