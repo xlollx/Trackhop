@@ -204,12 +204,12 @@ class ShareLinkWebTest {
             while (left-- > 0 && !get("/tools/shared").body().contains(first)) Thread.sleep(50)
             assertTrue(get("/tools/shared").body().contains(first))
             assertFalse("not a choice of who shares", get("/tools/shared").body().contains("value=\"mode\""))
-            fun mine(here: Boolean) = env.store.update { d -> d.copy(groups = d.groups.map { it.copy(createdHere = here) }) }
-            mine(false)
+            fun by(who: String) = env.store.update { d -> d.copy(groups = d.groups.map { it.copy(creator = who) }) }
+            by("somebody else")
             assertTrue(get("/tools/shared").body().contains("value=\"mode\""))
             post("/tools/shared", "action=mode&group=${g.id}&keep=1")
             assertTrue(env.store.data.groups.single().keepMine)
-            mine(true)
+            by(g.creator)
             post(page, "action=unfollow")
             assertTrue(env.store.data.groups.isEmpty())
             assertEquals(409, api("GET", "link?follow=1").statusCode())
