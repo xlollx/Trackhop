@@ -5603,4 +5603,14 @@
     <string name="whats_new_26_more_file">ファイルのプレイリストを新しいファイルで更新できます。同期はそのまま続きます。</string>
     <string name="whats_new_26_more_off">オフにした同期は、何も求めません。</string>
     <string name="note_source_in_part">%1$s が今回渡した曲は %3$d 曲中 %2$d 曲です。残りの曲を理由に削除したものはありません。次の同期でもう一度探します。</string>
+    <string name="rules_file_open">ファイルからルールを開く</string>
+    <string name="rules_file_save">ルールをファイルに保存</string>
+    <string name="rules_file_note">別のスマホやサーバーで使ったり、友だちに送ったりできます。入るのはルールとリストの名前だけで、アカウントやサインインは入りません。</string>
+    <string name="rules_file_opened">ファイルから開きました。「保存」を押すまで何も保存されません。</string>
+    <string name="rules_to_choose">要選択</string>
+    <string name="rules_error_choose">ここにないリストがあります。「要選択」ごとに自分のリストを選ぶか、外してください。</string>
+    <string name="rules_file_not">これはルールのプレイリストのファイルではありません。</string>
+    <string name="rules_file_big">このファイルはルールのプレイリストとしては大きすぎます。</string>
+    <string name="rules_file_newer">このファイルは新しい Trackhop で作られました。こちらを更新してから、もう一度開いてください。</string>
+    <string name="rules_file_wrong">何も開いていません。このファイルの「%1$s」の値は使えません。</string>
 </resources>

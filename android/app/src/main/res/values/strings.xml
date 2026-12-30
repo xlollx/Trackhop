@@ -5794,4 +5794,14 @@
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
     <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
+    <string name="rules_file_open">Open rules from a file</string>
+    <string name="rules_file_save">Save the rules as a file</string>
+    <string name="rules_file_note">To use on another phone or server, or to send to a friend: the rules and the names of the lists, never an account or a sign-in.</string>
+    <string name="rules_file_opened">Opened from a file: nothing is kept until you press Save.</string>
+    <string name="rules_to_choose">To choose</string>
+    <string name="rules_error_choose">Some lists are not here: pick one of yours for each “To choose”, or take it out.</string>
+    <string name="rules_file_not">This is not a file of a playlist by rules.</string>
+    <string name="rules_file_big">This file is too big for a playlist by rules.</string>
+    <string name="rules_file_newer">This file was made by a newer Trackhop. Update this one, then open it again.</string>
+    <string name="rules_file_wrong">Nothing was opened: in this file, “%1$s” has a value that cannot be used.</string>
 </resources>

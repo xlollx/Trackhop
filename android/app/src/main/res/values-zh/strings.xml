@@ -5603,4 +5603,14 @@
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
     <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
+    <string name="rules_file_open">从文件打开规则</string>
+    <string name="rules_file_save">将规则保存为文件</string>
+    <string name="rules_file_note">可用于另一部手机或服务器，或发给朋友：只含规则和列表名称，绝不含账号或登录信息。</string>
+    <string name="rules_file_opened">已从文件打开：按“保存”之前不会保留任何内容。</string>
+    <string name="rules_to_choose">待选择</string>
+    <string name="rules_error_choose">有些列表不在这里：请为每个“待选择”选一个你自己的列表，或将其移除。</string>
+    <string name="rules_file_not">这不是规则歌单文件。</string>
+    <string name="rules_file_big">此文件过大，不可能是规则歌单。</string>
+    <string name="rules_file_newer">此文件由更新版本的 Trackhop 创建。请先更新，再重新打开。</string>
+    <string name="rules_file_wrong">未打开任何内容：此文件中“%1$s”的值无法使用。</string>
 </resources>

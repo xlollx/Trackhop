@@ -5777,4 +5777,14 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="rules_file_open">Regeln aus einer Datei öffnen</string>
+    <string name="rules_file_save">Regeln als Datei speichern</string>
+    <string name="rules_file_note">Für ein anderes Handy oder einen anderen Server, oder für Freunde: die Regeln und die Namen der Listen, nie ein Konto oder eine Anmeldung.</string>
+    <string name="rules_file_opened">Aus einer Datei geöffnet: Nichts wird behalten, bis du auf Speichern tippst.</string>
+    <string name="rules_to_choose">Noch wählen</string>
+    <string name="rules_error_choose">Einige Listen gibt es hier nicht: Wähle für jedes „Noch wählen“ eine von deinen oder nimm sie heraus.</string>
+    <string name="rules_file_not">Das ist keine Datei einer Playlist nach Regeln.</string>
+    <string name="rules_file_big">Diese Datei ist zu groß für eine Playlist nach Regeln.</string>
+    <string name="rules_file_newer">Diese Datei stammt von einem neueren Trackhop. Aktualisiere dieses und öffne sie dann noch einmal.</string>
+    <string name="rules_file_wrong">Nichts wurde geöffnet: In dieser Datei hat „%1$s“ einen Wert, der nicht verwendet werden kann.</string>
 </resources>

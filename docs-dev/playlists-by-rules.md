@@ -73,3 +73,19 @@ weekly playlist (Discover Weekly and the like) is offered first only where the c
 (`ChangingPlaylists.weekly`); Spotify's official connection cannot, by Spotify's rule: there the card is the last
 and says why, and opens nothing. A sync made from one with a weekly list has "The source renews itself" on
 (`RuleRecipes.renews`), as most of its songs go every week.
+
+## As a file (`sync/RulesFile`)
+
+JSON with the API's field names, plus `"trackhop": "rules"` and `"version": 1` (raised only when an older Trackhop
+would get the rules wrong). Of each list: the service (not the route nor the account), the playlist id and the
+name. Left out: the list's own id, the id of the liked songs of a second account, an id that is an address or holds the account's
+name; that name is taken out of the playlist names too.
+
+Reading trusts nothing: 256 KB at most, limits on every text, number and count, unknown fields passed over, a wrong value
+refused by the field's name. The result is a `RuleList` with a new id that nobody has kept. A list no connected
+service lists has the provider `choose:<service>`; `RuleList.problem` says `rules_error_choose` as long as one is
+there, so neither a save, a preview nor a sync can use it. On servers of one's own (Plex, Jellyfin…) and
+do-it-yourself services the name must agree with the id: another server has another 4711. The liked songs are to
+choose when two accounts here have some.
+
+Not there: the API and the command line, which have `GET` and `POST /api/v1/rules` already.

@@ -5786,4 +5786,14 @@
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
     <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
+    <string name="rules_file_open">Abrir regras de um arquivo</string>
+    <string name="rules_file_save">Salvar as regras em um arquivo</string>
+    <string name="rules_file_note">Para usar em outro celular ou servidor, ou mandar a um amigo: as regras e os nomes das listas, nunca uma conta ou um login.</string>
+    <string name="rules_file_opened">Abertas de um arquivo: nada é guardado até você tocar em Salvar.</string>
+    <string name="rules_to_choose">A escolher</string>
+    <string name="rules_error_choose">Algumas listas não estão aqui: escolha uma das suas para cada “A escolher”, ou tire-a.</string>
+    <string name="rules_file_not">Este não é um arquivo de playlist por regras.</string>
+    <string name="rules_file_big">Este arquivo é grande demais para uma playlist por regras.</string>
+    <string name="rules_file_newer">Este arquivo é de um Trackhop mais novo. Atualize este e abra-o de novo.</string>
+    <string name="rules_file_wrong">Nada foi aberto: neste arquivo, “%1$s” tem um valor que não pode ser usado.</string>
 </resources>

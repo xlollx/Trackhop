@@ -6155,4 +6155,14 @@
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
     <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
+    <string name="rules_file_open">Otwórz reguły z pliku</string>
+    <string name="rules_file_save">Zapisz reguły do pliku</string>
+    <string name="rules_file_note">Do użycia na innym telefonie lub serwerze albo dla znajomego: reguły i nazwy list, nigdy konto ani logowanie.</string>
+    <string name="rules_file_opened">Otwarto z pliku: nic nie zostanie zachowane, dopóki nie naciśniesz Zapisz.</string>
+    <string name="rules_to_choose">Do wyboru</string>
+    <string name="rules_error_choose">Niektórych list tu nie ma: dla każdej pozycji „Do wyboru” wskaż jedną ze swoich albo ją usuń.</string>
+    <string name="rules_file_not">To nie jest plik playlisty według reguł.</string>
+    <string name="rules_file_big">Ten plik jest za duży jak na playlistę według reguł.</string>
+    <string name="rules_file_newer">Ten plik pochodzi z nowszego Trackhop. Zaktualizuj ten i otwórz plik ponownie.</string>
+    <string name="rules_file_wrong">Nic nie otwarto: w tym pliku „%1$s” ma wartość, której nie można użyć.</string>
 </resources>

@@ -6153,4 +6153,14 @@
     <string name="whats_new_26_more_file">Плейлист из файла можно обновить более новым файлом, и он остаётся в своих синхронизациях.</string>
     <string name="whats_new_26_more_off">Выключенная синхронизация ни о чём не просит.</string>
     <string name="note_source_in_part">%1$s в этот раз передал треков: %2$d из %3$d. Из-за остальных ничего не удалено: их поиск повторится при следующей синхронизации.</string>
+    <string name="rules_file_open">Открыть правила из файла</string>
+    <string name="rules_file_save">Сохранить правила в файл</string>
+    <string name="rules_file_note">Для другого телефона или сервера или для друга: правила и названия списков, но никогда не аккаунт и не вход.</string>
+    <string name="rules_file_opened">Открыто из файла: ничего не сохранится, пока вы не нажмёте «Сохранить».</string>
+    <string name="rules_to_choose">Нужно выбрать</string>
+    <string name="rules_error_choose">Некоторых списков здесь нет: для каждого «Нужно выбрать» укажите один из своих или уберите его.</string>
+    <string name="rules_file_not">Это не файл плейлиста по правилам.</string>
+    <string name="rules_file_big">Этот файл слишком велик для плейлиста по правилам.</string>
+    <string name="rules_file_newer">Этот файл создан более новым Trackhop. Обновите этот и откройте файл снова.</string>
+    <string name="rules_file_wrong">Ничего не открыто: в этом файле у «%1$s» значение, которое нельзя использовать.</string>
 </resources>

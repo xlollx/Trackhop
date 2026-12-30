@@ -5602,4 +5602,14 @@
     <string name="whats_new_26_more_file">파일 플레이리스트를 새 파일로 업데이트할 수 있고, 동기화는 그대로 이어져요.</string>
     <string name="whats_new_26_more_off">꺼 둔 동기화는 아무것도 묻지 않아요.</string>
     <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
+    <string name="rules_file_open">파일에서 규칙 열기</string>
+    <string name="rules_file_save">규칙을 파일로 저장</string>
+    <string name="rules_file_note">다른 휴대폰이나 서버에서 쓰거나 친구에게 보낼 수 있어요. 규칙과 목록 이름만 들어가고 계정이나 로그인은 들어가지 않아요.</string>
+    <string name="rules_file_opened">파일에서 열었어요. 저장을 누르기 전에는 아무것도 저장되지 않아요.</string>
+    <string name="rules_to_choose">선택 필요</string>
+    <string name="rules_error_choose">여기에 없는 목록이 있어요. “선택 필요”마다 내 목록을 하나 고르거나 빼세요.</string>
+    <string name="rules_file_not">규칙 플레이리스트 파일이 아니에요.</string>
+    <string name="rules_file_big">규칙 플레이리스트라기에는 파일이 너무 커요.</string>
+    <string name="rules_file_newer">더 새로운 Trackhop에서 만든 파일이에요. 이 Trackhop을 업데이트한 뒤 다시 여세요.</string>
+    <string name="rules_file_wrong">아무것도 열지 않았어요. 이 파일의 “%1$s” 값은 사용할 수 없어요.</string>
 </resources>

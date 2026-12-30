@@ -5775,4 +5775,14 @@
     <string name="whats_new_26_more_file">Bir dosya listesi daha yeni bir dosyayla güncellenebilir ve senkronizasyonlarında kalır.</string>
     <string name="whats_new_26_more_off">Kapalı bir senkronizasyon hiçbir şey istemez.</string>
     <string name="note_source_in_part">%1$s bu kez %3$d şarkıdan %2$d tanesini verdi. Diğerleri için hiçbir şey kaldırılmadı: bir sonraki eşitlemede yeniden aranacaklar.</string>
+    <string name="rules_file_open">Kuralları dosyadan aç</string>
+    <string name="rules_file_save">Kuralları dosyaya kaydet</string>
+    <string name="rules_file_note">Başka bir telefonda veya sunucuda kullanmak ya da bir arkadaşına göndermek için: kurallar ve listelerin adları, asla bir hesap veya oturum değil.</string>
+    <string name="rules_file_opened">Dosyadan açıldı: Kaydet’e basana kadar hiçbir şey saklanmaz.</string>
+    <string name="rules_to_choose">Seçilecek</string>
+    <string name="rules_error_choose">Bazı listeler burada yok: her “Seçilecek” için kendi listelerinden birini seç ya da onu çıkar.</string>
+    <string name="rules_file_not">Bu, kurallı bir çalma listesi dosyası değil.</string>
+    <string name="rules_file_big">Bu dosya kurallı bir çalma listesi için çok büyük.</string>
+    <string name="rules_file_newer">Bu dosya daha yeni bir Trackhop ile oluşturulmuş. Bunu güncelle, sonra dosyayı yeniden aç.</string>
+    <string name="rules_file_wrong">Hiçbir şey açılmadı: bu dosyada “%1$s” için kullanılamayan bir değer var.</string>
 </resources>
