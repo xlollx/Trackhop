@@ -140,6 +140,21 @@ interface MusicProvider {
      * 0 for a normal target.
      */
     fun addSpacingMs(playlistId: String): Long = 0
+    /**
+     * When each of [tracks], songs of [playlistId] as [MusicProvider.tracks] lists them, was liked, by id: only
+     * where the service says so of a like. The day a file came to the library, or a song into a playlist, is
+     * another day: such a song is not in the answer.
+     */
+    fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>): Map<String, Long> = emptyMap()
+
+    /**
+     * Above 0 where [addTracks] into Liked songs hands the service the day a song was liked ([Track.addedAt]):
+     * the milliseconds two likes need between them to keep their order there. 0: the service takes no day, or
+     * refused it once ([LikeDates]).
+     */
+    fun likeDateStep(ctx: Env): Long = 0
+    /** The service is known to put a like at its day, for this account: what the options say. */
+    fun takesLikeDates(ctx: Env): Boolean = likeDateStep(ctx) > 0
     /** Dominio su cui l'utente fara' davvero il login (mostrato prima di aprire il browser). */
     val authDomain: String? get() = null
     /** Pagina del servizio dove revocare l'accesso all'app. */
@@ -771,6 +786,10 @@ interface MusicProvider {
             } while (key != null && missing.isNotEmpty())
             return out
         }
+
+        /** [likeDates] of a service whose listing of Liked songs has the day of each like in [Track.addedAt]. */
+        fun datesOf(playlistId: String, tracks: List<Track>): Map<String, Long> =
+            if (playlistId != LIKED_ID) emptyMap() else tracks.filter { it.addedAt > 0 }.associate { it.id to it.addedAt }
 
         const val LIKED_ID = "__liked__"
         const val ALBUMS_ID = "__albums__"
