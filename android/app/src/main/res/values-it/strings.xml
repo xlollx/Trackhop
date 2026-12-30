@@ -5766,4 +5766,5 @@
     <string name="fwatch_more">Troppi file nella cartella, lasciati fuori: %1$d</string>
     <string name="fwatch_looked">Aggiunte: %1$d · Aggiornate: %2$d · Da guardare: %3$d</string>
     <string name="fwatch_phone">Guardata prima di ogni sync programmata e quando apri questa pagina.</string>
+    <string name="whats_new_26_more_watch">Si può seguire una cartella di file di playlist: un file che cambia aggiorna da solo la sua playlist File.</string>
 </resources>

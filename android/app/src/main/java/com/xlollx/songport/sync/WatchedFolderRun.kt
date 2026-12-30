@@ -47,6 +47,9 @@ class WatchedSaf(private val ctx: Context, private val tree: Uri) : FolderWatch.
 
 /** The File playlists' watched folder (#267) on the phone: looked at before the scheduled syncs, and while its page is open. */
 object WatchedFolderRun {
+    /** In place of the chosen folder's files (UI tests: the system's picker gives a test no permission to keep). */
+    @Volatile internal var testSource: FolderWatch.Source? = null
+
     private const val MAX_WAIT_MS = 60_000L
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

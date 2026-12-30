@@ -5772,4 +5772,5 @@
     <string name="fwatch_more">Arquivos demais na pasta, deixados de fora: %1$d</string>
     <string name="fwatch_looked">Adicionadas: %1$d · Atualizadas: %2$d · Para ver: %3$d</string>
     <string name="fwatch_phone">Verificada antes de cada sincronização agendada e quando você abre esta página.</string>
+    <string name="whats_new_26_more_watch">Dá para acompanhar uma pasta de arquivos de playlist: um arquivo que muda atualiza sozinho a playlist dele.</string>
 </resources>

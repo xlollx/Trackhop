@@ -5779,4 +5779,5 @@
     <string name="fwatch_more">Too many files in the folder, left out: %1$d</string>
     <string name="fwatch_looked">Added: %1$d · Updated: %2$d · To look at: %3$d</string>
     <string name="fwatch_phone">Looked at before each scheduled sync, and when you open this page.</string>
+    <string name="whats_new_26_more_watch">A folder of playlist files can be watched: a file that changes updates its File playlist by itself.</string>
 </resources>

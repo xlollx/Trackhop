@@ -5596,4 +5596,5 @@
     <string name="fwatch_more">フォルダのファイルが多すぎるため対象外: %1$d</string>
     <string name="fwatch_looked">追加: %1$d · 更新: %2$d · 要確認: %3$d</string>
     <string name="fwatch_phone">予約した同期の前と、このページを開いたときに確認します。</string>
+    <string name="whats_new_26_more_watch">プレイリストファイルのフォルダを監視できます。ファイルが変わると、そのファイルのプレイリストも自動で更新されます。</string>
 </resources>

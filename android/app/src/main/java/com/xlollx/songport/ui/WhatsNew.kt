@@ -174,6 +174,7 @@ object WhatsNew {
                             R.string.whats_new_26_more_replaced, // unplayable-again
                             R.string.whats_new_26_more_titles,
                             R.string.whats_new_26_more_file, // file-update (#267)
+                            R.string.whats_new_26_more_watch, // file-watch (#267)
                             R.string.whats_new_26_more_off,
                         ) + ownMore("2.6"),
                     ),

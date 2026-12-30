@@ -5763,4 +5763,5 @@
     <string name="fwatch_more">Zu viele Dateien im Ordner, ausgelassen: %1$d</string>
     <string name="fwatch_looked">Hinzugefügt: %1$d · Aktualisiert: %2$d · Anzusehen: %3$d</string>
     <string name="fwatch_phone">Wird vor jeder geplanten Synchronisierung und beim Öffnen dieser Seite angesehen.</string>
+    <string name="whats_new_26_more_watch">Ein Ordner mit Playlist-Dateien lässt sich beobachten: Ändert sich eine Datei, wird ihre Datei-Playlist von selbst aktualisiert.</string>
 </resources>

@@ -5772,4 +5772,5 @@
     <string name="fwatch_more">Demasiados archivos en la carpeta, quedan fuera: %1$d</string>
     <string name="fwatch_looked">Añadidas: %1$d · Actualizadas: %2$d · Por revisar: %3$d</string>
     <string name="fwatch_phone">Se mira antes de cada sincronización programada y al abrir esta página.</string>
+    <string name="whats_new_26_more_watch">Se puede vigilar una carpeta de archivos de playlist: un archivo que cambia actualiza solo su playlist de archivo.</string>
 </resources>

@@ -71,7 +71,7 @@ class AndroidEnv private constructor(val context: Context) : Env {
 
     /** The File playlists' watched folder: the picker's tree, read only. */
     override fun watchedSource(): com.xlollx.songport.sync.FolderWatch.Source? =
-        store.data.settings.watchedFolder.takeIf { it.isNotBlank() }?.let { Uri.parse(it) }
+        com.xlollx.songport.sync.WatchedFolderRun.testSource ?: store.data.settings.watchedFolder.takeIf { it.isNotBlank() }?.let { Uri.parse(it) }
             ?.takeIf { t -> context.contentResolver.persistedUriPermissions.any { it.uri == t && it.isReadPermission } }
             ?.let { com.xlollx.songport.sync.WatchedSaf(context, it) }
 

@@ -5596,4 +5596,5 @@
     <string name="fwatch_more">文件夹里文件太多，未包括：%1$d</string>
     <string name="fwatch_looked">新增：%1$d · 已更新：%2$d · 待查看：%3$d</string>
     <string name="fwatch_phone">在每次定时同步之前以及你打开此页面时查看。</string>
+    <string name="whats_new_26_more_watch">可以监视一个放歌单文件的文件夹：文件变化时，它的文件歌单会自动更新。</string>
 </resources>

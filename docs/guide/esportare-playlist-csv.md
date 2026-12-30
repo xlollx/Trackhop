@@ -29,6 +29,18 @@ Un file CSV, M3U, XSPF, JSPF, WPL/ZPL, XML di iTunes, XML di rekordbox, JSON o u
 - Le esportazioni personali si riconoscono dal contenuto, qualunque nome abbia il file: il CSV di **Shazam**, un CSV di **Exportify** (restano titolo, artisti, album, durata e ISRC) e **JSPF**, il formato di ListenBrainz.
 - Va bene un file di qualsiasi dimensione: una libreria grande viene letta un pezzo alla volta e poi elenca le sue playlist, da spuntare. Un file troncato viene rifiutato, mai letto a metà.
 - Dopo l'importazione, *Invia a un servizio* trasforma la lista nell'origine di una nuova sync.
+- **La playlist è cambiata?** (dalla 2.6) *Aggiorna da file*, nel menu ⋮ di ogni lista (su Desktop e Docker, il link accanto a ogni file), mette i brani e l'ordine di un file più recente al posto dei vecchi. Resta la stessa playlist, quindi le sue sync, i gruppi e gli abbinamenti continuano. Prima vedi cosa cambierebbe; *Annulla l'ultimo aggiornamento* torna indietro.
 - Spesso M3U, PLS e testo hanno solo un nome per brano. "Artista - Titolo" si legge com'è scritto; se il tuo file è fatto in un altro modo, scegli in *Nomi dei brani nei file* (menu ⋮) o scrivi un tuo schema: la sintassi, con gli esempi, è nella [guida in inglese](export-playlist-csv#and-back-in).
+
+### Seguire una cartella {#watched-folder}
+
+Se è un altro programma a scrivere i tuoi file di playlist (un lettore, Syncthing, uno script), Trackhop può seguirli (dalla 2.6): *Playlist da file → Cartella seguita*. È spenta finché non scegli una cartella.
+
+- Ogni file di playlist che sta direttamente nella cartella diventa una Playlist da file, e quando il file cambia la sua playlist si aggiorna come con *Aggiorna da file*, con lo stesso *Annulla l'ultimo aggiornamento*. Una sync che parte da quella playlist prende le modifiche alla corsa successiva.
+- **Niente si svuota da solo.** Un file vuoto, troncato o illeggibile non cambia niente. Uno che non ha nessun brano della playlist, o che ne toglierebbe tanti, aspetta la tua risposta: un avviso apre la stessa pagina che mostra cosa cambierebbe. Lo stesso vale per un file nuovo che si chiama come una playlist che hai già, e per un file la cui playlist nel frattempo è cambiata qui, per mano tua o di una sync.
+- Un file viene letto solo quando è fermo da qualche secondo. Un file che non c'è più viene detto una volta, e la sua playlist resta. Una playlist che elimini non torna quando il suo file cambia.
+- La cartella viene solo letta, mai scritta. Restano fuori le cartelle al suo interno, i collegamenti, i file nascosti, quelli oltre 16 MB, le liste che scrive Trackhop stesso e le librerie con più playlist: quelle si importano a mano. Si seguono fino a 500 file.
+
+Dove: su **Android** scegli la cartella con il selettore di sistema, e viene guardata prima di ogni sync programmata e quando apri *Playlist da file*. Su **Desktop** e **Docker** è una cartella di quel computer, guardata ogni minuto; con Docker prima va montata, basta in sola lettura (`-v /srv/playlists:/playlists:ro`), poi scrivi `/playlists` nella pagina. Su un server condiviso da più persone ognuno può seguire solo una cartella con il proprio nome utente nel percorso (`/playlists/anna`). L'app per **iPhone** non può farlo: iOS non lascia che un'app guardi da sola una tua cartella. Lì usa *Aggiorna da file*, oppure una cartella seguita sul tuo server o computer.
 
 [Primi passi](iniziare) · [Risolvere i problemi](risoluzione-problemi) · [Tutte le pagine della guida](./)

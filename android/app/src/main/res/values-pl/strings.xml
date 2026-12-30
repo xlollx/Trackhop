@@ -6127,4 +6127,5 @@
     <string name="fwatch_more">Za dużo plików w folderze, pominięte: %1$d</string>
     <string name="fwatch_looked">Dodane: %1$d · Zaktualizowane: %2$d · Do sprawdzenia: %3$d</string>
     <string name="fwatch_phone">Sprawdzany przed każdą zaplanowaną synchronizacją i po otwarciu tej strony.</string>
+    <string name="whats_new_26_more_watch">Można obserwować folder z plikami playlist: gdy plik się zmieni, jego playlista z pliku sama się zaktualizuje.</string>
 </resources>

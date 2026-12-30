@@ -5595,4 +5595,5 @@
     <string name="fwatch_more">폴더에 파일이 너무 많아 제외됨: %1$d</string>
     <string name="fwatch_looked">추가됨: %1$d · 업데이트됨: %2$d · 확인 필요: %3$d</string>
     <string name="fwatch_phone">예약된 동기화 전과 이 페이지를 열 때 확인해요.</string>
+    <string name="whats_new_26_more_watch">플레이리스트 파일이 든 폴더를 지켜볼 수 있어요. 파일이 바뀌면 그 파일 플레이리스트가 저절로 업데이트돼요.</string>
 </resources>

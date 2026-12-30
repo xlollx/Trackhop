@@ -5761,4 +5761,5 @@
     <string name="fwatch_more">Klasörde çok fazla dosya var, dışarıda kalan: %1$d</string>
     <string name="fwatch_looked">Eklenen: %1$d · Güncellenen: %2$d · Bakılacak: %3$d</string>
     <string name="fwatch_phone">Her zamanlanmış senkronizasyondan önce ve bu sayfayı açtığında bakılır.</string>
+    <string name="whats_new_26_more_watch">Çalma listesi dosyalarının olduğu bir klasör izlenebilir: değişen dosya kendi listesini kendiliğinden günceller.</string>
 </resources>
