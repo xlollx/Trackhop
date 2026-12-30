@@ -138,4 +138,92 @@ class SearchTrailTest {
         assertTrue(FileStore(folder).data.matchCache.isEmpty())
         assertFalse(File(folder, "searched-x.txt").exists())
     }
+
+    /** Stopped after the searching and before the plan is whole (here while a second song is looked for again): nothing is lost, no file stays. */
+    @Test fun aRunCutShortAfterItsSearchesKeepsThemToo() {
+        val hello = Track("s1", "Hello", listOf("Adele"), durationMs = 295_000); val live = Track("s2", "Hello (Live)", listOf("Adele"), durationMs = 300_000)
+        var last = false
+        // Every song it has for "Hello": both songs take the one there is, and the second is then searched again for the next best.
+        val shop = object : MemoryService("shop") {
+            override suspend fun search(ctx: Env, track: Track): List<Track> {
+                if (last && track.id != "s3") throw kotlinx.coroutines.CancellationException("left")
+                if (track.id == "s3") last = true
+                return catalogue.filter { it.title.first() == track.title.first() }
+            }
+        }
+        source.lists["P"] = mutableListOf(hello, live, Track("s3", "Another", listOf("Band")))
+        shop.catalogue += listOf(hello.copy(id = "t1"), Track("t3", "Another", listOf("Band")))
+        shop.lists["T"] = ArrayList()
+        Providers.testDoubles = listOf(source, shop)
+        val env = Started(tmp.newFolder())
+        val left = runBlocking { runCatching { SyncEngine(env).plan(job, interactive = true) }.exceptionOrNull() }
+        assertTrue("$left", left is kotlinx.coroutines.CancellationException)
+        assertEquals("t3", env.store.data.matchCache["source:s3>shop"])
+        assertTrue(trails(env.dataDir).isEmpty())
+    }
+
+    /** What is unsure is asked, not remembered: also when the program ends before the question is seen. */
+    @Test fun anUnsureMatchIsNotKeptAsASureOne() {
+        for (interactive in listOf(true, false)) {
+            val shop = shop(0)
+            fun song(n: Int, id: String, ms: Long) = Track("$id$n", "Song number $n", listOf("Band $n"), album = "Album", durationMs = ms)
+            source.lists["P"] = (1..6).map { song(it, "s", 200_000) }.toMutableList()
+            // The second is 20 seconds longer: taken, and asked about.
+            shop.catalogue += (1..6).map { song(it, "t", if (it == 2) 220_000 else 200_000) }
+            val folder = tmp.newFolder()
+            var left: File? = null
+            shop.at = { n -> if (n == 6 && left == null) left = copy(folder) }
+            val plan = runBlocking { SyncEngine(Started(folder)).plan(job, interactive = interactive) }
+            assertEquals(listOf("s2"), plan.uncertain.map { it.source.id })
+            val next = FileStore(left!!)
+            assertEquals("t1", next.data.matchCache["source:s1>shop"])
+            assertNull("interactive $interactive", next.data.matchCache["source:s2>shop"])
+        }
+    }
+
+    /** A store that is closed (one person's Trackhop started again on a shared server) writes nothing: the trail stays for the one that has the folder now. */
+    @Test fun aRunThatEndsAfterItsStoreWasClosedLosesNothing() {
+        val folder = tmp.newFolder()
+        val old = FileStore(folder)
+        val cut = SearchTrail(old); val whole = SearchTrail(old)
+        cut.found("a:1>b", "one"); whole.found("a:2>b", "two")
+        old.close()
+        cut.settle()
+        old.putMatches(mapOf("a:2>b" to "two"), auto = true); whole.done()
+        assertEquals(mapOf("a:1>b" to "one", "a:2>b" to "two"), FileStore(folder).data.matchCache)
+        // Its file taken by that start while it still went on: what it finds from there on can be read too.
+        val late = FileStore(folder)
+        val slow = SearchTrail(late); slow.found("a:3>b", "three")
+        FileStore(folder); assertTrue(trails(folder).isEmpty())
+        slow.found("a:4>b", "four")
+        assertEquals("four", FileStore(folder).data.matchCache["a:4>b"])
+    }
+
+    /** A server that looked at its library after the song was missed may have it now: the miss is as old as its run, not as the start that reads it. */
+    @Test fun aMissKeepsItsTime() {
+        val folder = tmp.newFolder()
+        SearchTrail(FileStore(folder)).missed("a:1>b")
+        Thread.sleep(20)
+        val scannedAt = System.currentTimeMillis()
+        Thread.sleep(20)
+        val next = FileStore(folder)
+        assertTrue(next.cachedMiss("a", "1", "b"))
+        assertFalse(next.cachedMiss("a", "1", "b", scannedAt))
+    }
+
+    /** Written and read back: 5,000 songs are no work beside their searches. */
+    @Test fun fiveThousandSongsAreQuick() {
+        val folder = tmp.newFolder()
+        val store = FileStore(folder)
+        val trail = SearchTrail(store)
+        val began = System.nanoTime()
+        repeat(5000) { if (it % 7 == 0) trail.missed("spotify:$it>tidal") else trail.found("spotify:$it>tidal", "t$it") }
+        val wrote = (System.nanoTime() - began) / 1_000_000
+        val read = System.nanoTime()
+        val next = FileStore(folder)
+        println("5000 songs: written in $wrote ms, read back in ${(System.nanoTime() - read) / 1_000_000} ms")
+        assertEquals(5000, next.searchesFound)
+        assertEquals(5000, next.data.matchCache.size + next.data.missCache.size)
+        assertTrue("$wrote ms", wrote < 20_000)
+    }
 }
