@@ -233,9 +233,9 @@ internal fun Web.apiFileUpdate(ask: String, fileName: String, tmp: File, query: 
     var tries = 0
     while (true) {
         val plan = try { LocalFilesProvider.planUpdate(env, id, name, read) } catch (e: FileUpdate.Refused) { return error(404, e.message.orEmpty()) }
-        if (!preview && plan.doubt != null && query["force"] != "true") return error(409, when (plan.doubt!!) {
-            FileUpdate.Doubt.ANOTHER -> "None of the ${plan.before} songs of \"$id\" is in this file: it may be another playlist. Nothing was changed; force=true replaces them all."
-            FileUpdate.Doubt.FEWER -> "${plan.removed.size} of the ${plan.before} songs of \"$id\" would go: is the file whole? Nothing was changed; force=true takes them out."
+        if (!preview && plan.doubt != null && query["anyway"] != "true") return error(409, when (plan.doubt!!) {
+            FileUpdate.Doubt.ANOTHER -> "None of the ${plan.before} songs of \"$id\" is in this file: it may be another playlist. Nothing was changed; anyway=true replaces them all."
+            FileUpdate.Doubt.FEWER -> "${plan.removed.size} of the ${plan.before} songs of \"$id\" would go: is the file whole? Nothing was changed; anyway=true takes them out."
         })
         if (!preview) try { LocalFilesProvider.update(env, plan) } catch (e: FileUpdate.Changed) { if (++tries < 5) continue else return error(409, e.message.orEmpty()) } catch (e: FileUpdate.Refused) { return error(404, e.message.orEmpty()) }
         if (!preview) env.log("files", "updated $id from $name through the API: +${plan.added.size} -${plan.removed.size} =${plan.same}")

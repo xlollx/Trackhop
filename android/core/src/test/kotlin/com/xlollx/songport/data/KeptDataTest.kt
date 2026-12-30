@@ -369,6 +369,7 @@ class KeptDataTest {
         "run-history.json" to HISTORY, // the server's longer one: the file has the runs of the state
         "tokens.json" to ENCRYPTED, "kv" to MISSED, "shared_prefs" to MISSED, // the stores above, one by one
         "destination-copies" to MISSED, "shared" to MISSED, // the copies from before a big sync; the shared playlists and their history
+        "csv-before" to DEVICE, // what a File playlist held before its last update from a file, for one Undo; the playlist itself is in csv
         "playlist-history" to MISSED, // the time machine's versions
         "chats" to MISSED, // the songs taken from the music chats, and what their diaries wrote: the playlists have them
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others

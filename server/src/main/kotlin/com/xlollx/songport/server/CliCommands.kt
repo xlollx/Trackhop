@@ -454,14 +454,14 @@ internal class CliCommands(
         // An older Trackhop would leave "update" out and import a second playlist.
         if (api.get("status").jsonObject["features"]?.jsonArray.orEmpty().none { it.str() == "fileUpdate" }) throw Cli.Failure(1, "this Trackhop is older than 2.6.0: update it first")
         val name = file(ask)
-        val query = listOfNotNull("update=${enc(name)}", "preview=true".takeIf { o.has("preview") }, "force=true".takeIf { o.has("force") }).joinToString("&")
+        val query = listOfNotNull("update=${enc(name)}", "preview=true".takeIf { o.has("preview") }, "anyway=true".takeIf { o.has("anyway") }).joinToString("&")
         val r = Json.parseToJsonElement(api.rawFile("PUT", "files/${enc(f.name)}?$query", f)).jsonObject
         if (asJson) return print(r).let { 0 }
         out.println("${if (o.has("preview")) "Would update" else "Updated"} $name: +${r.n("added")} added, ${r.n("removed")} removed, ${r.n("same")} the same")
         if (o.has("preview")) {
             r["addedSongs"]?.jsonArray?.forEach { out.println("  + ${it.str().orEmpty()}") }
             r["removedSongs"]?.jsonArray?.forEach { out.println("  - ${it.str().orEmpty()}") }
-            r["asks"].str()?.let { out.println(if (it == "another") "None of its songs is in the file: it may be another playlist. --force replaces them all." else "Many songs would go: is the file whole? --force takes them out.") }
+            r["asks"].str()?.let { out.println(if (it == "another") "None of its songs is in the file: it may be another playlist. --anyway replaces them all." else "Many songs would go: is the file whole? --anyway takes them out.") }
         } else if (r.b("updated")) out.println("To go back: trackhop files undo \"${name.removeSuffix(".csv")}\"")
         return 0
     }

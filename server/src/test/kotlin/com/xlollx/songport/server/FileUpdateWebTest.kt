@@ -212,7 +212,7 @@ class FileUpdateWebTest {
         assertEquals((3..14).toList(), songs("Road"))
         f.writeText(m3u(50..60))
         assertTrue(cli("import", f.path, "--update", "Road").let { it.first != 0 && it.second.contains("another playlist") })
-        assertEquals(0, cli("import", f.path, "--update", "Road", "--force").first)
+        assertEquals(0, cli("import", f.path, "--update", "Road", "--anyway").first)
         assertEquals((50..60).toList(), songs("Road"))
         assertEquals(0, cli("files", "undo", "Road").first)
         assertEquals((3..14).toList(), songs("Road"))
