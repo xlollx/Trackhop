@@ -2181,4 +2181,5 @@
     <string name="web_it_had_got_to_song">已进行到第 %1$s 首（共 %2$s 首）：已找到的结果会保留，不再重新搜索。</string>
     <string name="web_fwatch_minute">每分钟查看一次。</string>
     <string name="web_fwatch_own_folder">服务器是共享的：请使用你自己的文件夹，文件夹名要和你的用户名相同，例如 /lists/%1$s。</string>
+    <string name="web_fwatch_flatpak">用 Flatpak 安装的 Trackhop 看不到 %1$s。如果文件夹存在，请用这条命令以只读方式向 Trackhop 开放它，然后重新启动 Trackhop：%2$s</string>
 </resources>

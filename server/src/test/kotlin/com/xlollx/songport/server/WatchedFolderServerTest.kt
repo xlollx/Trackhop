@@ -89,6 +89,31 @@ class WatchedFolderServerTest {
         assertEquals(listOf("Road.csv"), files())
     }
 
+    @Test fun theFlatpakSaysHowToOpenTheFolderToIt() {
+        val there = "/home/me/Bob's Music/Playlists"
+        val flatpak = mapOf("FLATPAK_ID" to "io.github.xlollx.Trackhop")
+        val said = WatchedFolderServer.problem(env, there, flatpak)!!
+        assertTrue(said, said.contains("""flatpak override --user --filesystem='/home/me/Bob'\''s Music/Playlists:ro' io.github.xlollx.Trackhop"""))
+        assertTrue(WatchedFolderServer.problem(env, there, emptyMap())!!.contains("is not a folder here"))
+        assertEquals(null, WatchedFolderServer.problem(env, folder.path, flatpak))
+        assertFalse("no command from something that is no path", WatchedFolderServer.problem(env, "Playlists", flatpak)!!.contains("override"))
+    }
+
+    /** A player on Windows or in Wine that writes all its playlists again by itself, into a folder that Syncthing may carry here. */
+    @Test fun anAutomaticExportFolderIsFollowed() {
+        fun export(name: String, songs: Iterable<Int>) = File(folder, name).apply { delete(); writeText("\uFEFF" + songs.joinToString("") { "Z:\\home\\me\\Music\\Band $it\\Album $it\\0${it % 10} Song $it.mp3\r\n" }) }.setLastModified(now)
+        export("Road trip.m3u8", 1..8); export("Été.m3u8", 11..15)
+        watch(); settle()
+        assertEquals(setOf("Road trip.csv", "Été.csv"), files().toSet())
+        assertEquals((1..8).toList(), songs("Road trip"))
+        // Every file is written again, one of them with a change.
+        export("Road trip.m3u8", listOf(2, 1) + (3..9)); export("Été.m3u8", 11..15)
+        assertEquals(listOf("Road trip"), settle().updated)
+        assertEquals(listOf(2, 1) + (3..9), songs("Road trip"))
+        assertEquals("nothing to answer", 0, history().size)
+        assertTrue(LocalFilesProvider.updatedAt(env, "Été") == null)
+    }
+
     @Test fun theSchedulerLooksAndTheSyncThatStartsFromItSeesTheNewVersion() {
         val f = File(folder, "Road.m3u8").apply { writeText(m3u(1..3)) }
         watch(); settle()

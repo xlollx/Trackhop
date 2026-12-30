@@ -53,10 +53,13 @@ internal object WatchedFolderServer {
         env.store.data.settings.watchedFolder.takeIf { it.isNotBlank() }?.let(::File)?.takeIf { it.isDirectory && allowed(env, it) }?.let(::Dir)
 
     /** Why [folder] cannot be watched, or null. */
-    fun problem(env: ServerEnv, folder: String): String? {
+    fun problem(env: ServerEnv, folder: String, vars: Map<String, String> = System.getenv()): String? {
         val dir = File(folder)
         return when {
             !env.may(Permissions.FOLDERS) -> tx("web_folders_on_the_server_are_not")
+            // The closed package sees none of the person's folders until they open it one.
+            dir.isAbsolute && !dir.isDirectory && vars["FLATPAK_ID"] != null ->
+                tx("web_fwatch_flatpak", folder, "flatpak override --user --filesystem='${folder.replace("'", "'\\''")}:ro' ${vars["FLATPAK_ID"]}")
             !dir.isAbsolute || !dir.isDirectory -> tx("web_is_not_a_folder_here_create", folder)
             !allowed(env, dir) -> tx("web_fwatch_own_folder", env.dataDir.name)
             // Trackhop's own data is no place for files of others.

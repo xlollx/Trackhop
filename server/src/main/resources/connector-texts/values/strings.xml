@@ -2181,4 +2181,5 @@
     <string name="web_it_had_got_to_song">It had got to song %1$s of %2$s: what it found until then is kept, not searched again.</string>
     <string name="web_fwatch_minute">Looked at every minute.</string>
     <string name="web_fwatch_own_folder">The server is shared: use a folder of your own, named like your user name, such as /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop installed with Flatpak does not see %1$s. If the folder is there, open it to Trackhop, only for reading, with this command, then start Trackhop again: %2$s</string>
 </resources>

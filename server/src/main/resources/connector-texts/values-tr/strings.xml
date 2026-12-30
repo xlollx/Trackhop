@@ -2181,4 +2181,5 @@
     <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
     <string name="web_fwatch_minute">Her dakika bakılır.</string>
     <string name="web_fwatch_own_folder">Sunucu paylaşılıyor: adı kullanıcı adınla aynı olan kendi klasörünü kullan, örneğin /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Flatpak ile kurulan Trackhop %1$s klasörünü görmüyor. Klasör varsa bu komutla Trackhop\'a salt okunur olarak aç, sonra Trackhop\'u yeniden başlat: %2$s</string>
 </resources>

@@ -77,14 +77,21 @@ them (since 2.6): *File playlists → Watched folder*. It is off until you choos
   already have, and a file whose playlist was changed here in the meantime, by you or by a sync.
 - A file is read only once it has stopped changing for a few seconds. A file that is gone is told once,
   and its playlist stays. A playlist you delete does not come back when its file changes.
-- The folder is only read, never written to. Folders inside it, links, hidden files, files over 16 MB,
+- The folder is only read, never written to. Folders inside it, links, hidden files,
+  the `.sync-conflict-` copies of Syncthing, files over 16 MB,
   the lists Trackhop itself writes and libraries with several playlists are left out: import those by
   hand. Up to 500 files are followed.
+
+A player that exports its playlists by itself, such as MusicBee (also in Wine), can write them straight
+into the folder as `.m3u8` files: Windows paths are read too, and a file written again without a change
+does nothing. Export the playlists all in one folder, not in folders inside it.
 
 Where: on **Android** you pick the folder in the system's picker, and it is looked at before each
 scheduled sync and when you open *File playlists*. On **Desktop** and **Docker** it is a folder of that
 computer, looked at every minute; with Docker, mount it first, read-only is enough
-(`-v /srv/playlists:/playlists:ro`), then write `/playlists` on the page. On a server shared by several
+(`-v /srv/playlists:/playlists:ro`), then write `/playlists` on the page. With the **Flatpak**, open the folder to
+Trackhop first, only for reading, and start it again: `flatpak override --user
+--filesystem=/path/of/the/folder:ro io.github.xlollx.Trackhop`. On a server shared by several
 people, each may watch only a folder named like their own user name (`/playlists/anna`). The
 **iPhone** app cannot: iOS lets no app look at a folder of yours by itself. Use *Update from file* there,
 or a watched folder on your own server or computer.

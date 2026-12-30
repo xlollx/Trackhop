@@ -89,8 +89,8 @@ object FolderWatch {
     /** The folders Trackhop writes in itself: watching one would take its own files for new ones. */
     fun writesIn(s: Settings, folder: String): Boolean = folder.trimEnd('/') in listOf(s.backupFolder, s.wantedFolder, s.gamesFolder, s.kodiFolder).map { it.trimEnd('/') }.filter { it.isNotEmpty() }
 
-    /** A playlist file by its name; not a hidden or half-made one, a list Trackhop wrote, or one of its dated backups. */
-    fun isOne(name: String): Boolean = !name.startsWith(".") && !name.startsWith("~") && name.substringAfterLast('.', "").lowercase() in EXTENSIONS &&
+    /** A playlist file by its name; not a hidden or half-made one, the second copy Syncthing keeps of two changes at once, a list Trackhop wrote, or one of its dated backups. */
+    fun isOne(name: String): Boolean = !name.startsWith(".") && !name.startsWith("~") && ".sync-conflict-" !in name && name.substringAfterLast('.', "").lowercase() in EXTENSIONS &&
         !name.startsWith(WantedFolder.BASE) && !LocalFilesProvider.isBackup(LocalFilesProvider.nameOf(name))
 
     private fun mark(e: Entry) = "${e.size}|${e.modified}"

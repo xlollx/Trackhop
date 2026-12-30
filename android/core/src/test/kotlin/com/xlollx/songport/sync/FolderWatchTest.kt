@@ -253,4 +253,33 @@ class FolderWatchTest {
         assertEquals("tried again", listOf("A"), look().updated)
         assertEquals(listOf(1, 2, 3, 4), songs("A"))
     }
+
+    /** The ways an .m3u8 written on Windows or in Wine may look: with and without the byte mark, the lines #EXTINF, and the paths of a drive or beside the file. */
+    @Test fun anM3u8OfAPlayerInWineIsReadInEveryShape() {
+        val songs = listOf(1, 2, 3)
+        for (mark in listOf("", "\uFEFF")) for (info in listOf(true, false)) for (root in listOf("Z:\\home\\me\\Music\\", "C:\\users\\me\\Music\\", "..\\Music\\")) {
+            fun text(l: List<Int>) = mark + (if (info) "#EXTM3U\r\n" else "") + l.joinToString("") { (if (info) "#EXTINF:200,Band $it - Song $it\r\n" else "") + "${root}Band $it\\Album $it\\0$it Song $it.flac\r\n" }
+            val name = "Mix ${mark.length} $info ${root.length}"
+            put("$name.m3u8", text(songs)); settle()
+            assertEquals(name, songs, songs(name))
+            assertEquals(name, listOf("Band 1"), runBlocking { LocalFilesProvider.tracks(env, name) }.first().artists)
+            // Written again as it was, as an automatic export does, then with a change.
+            now += 1; put("$name.m3u8", text(songs)); assertEquals(emptyList<String>(), settle().updated)
+            now += 1; put("$name.m3u8", text(songs + 4)); assertEquals(listOf(name), settle().updated)
+            assertEquals(name, songs + 4, songs(name))
+        }
+    }
+
+    @Test fun aFileTakenAwayAndWrittenAgainByAnExportIsNoNews() {
+        put("Road.m3u8", m3u(1..3)); settle()
+        folder!!.remove("Road.m3u8"); assertNull(look().notice)
+        put("Road.m3u8", m3u(1..4)); val r = settle()
+        assertEquals(listOf("Road"), r.updated); assertNull(r.notice); assertEquals(4, songs("Road").size)
+    }
+
+    @Test fun theCopiesASynchroniserMakesAreNoPlaylists() {
+        put("Road.m3u8", m3u(1..3)); put("Road.sync-conflict-20260102-030405-ABCDEFG.m3u8", m3u(1..2)); put(".syncthing.Road.m3u8.tmp", "#EXTM3U"); put("~syncthing~Road.m3u8.tmp", "#EXTM3U")
+        settle()
+        assertEquals(listOf("Road"), ids())
+    }
 }
