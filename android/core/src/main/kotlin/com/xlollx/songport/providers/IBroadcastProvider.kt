@@ -144,12 +144,14 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
     internal fun parseLibrary(root: JsonElement?): Library {
         val j = root["library"] ?: root
         val artists = table(j["artists"]).let { t -> t.rows.mapValues { (_, r) -> t.field(r, "name").str.orEmpty() } }
-        val albums = table(j["albums"]).let { t -> t.rows.mapValues { (_, r) -> t.field(r, "name").str.orEmpty() } }
+        val at = table(j["albums"])
+        val albums = at.rows.mapValues { (_, r) -> at.field(r, "name").str.orEmpty() }
         val tt = table(j["tracks"])
         val tracks = LinkedHashMap<String, Track>()
         for ((id, r) in tt.rows) {
             if (tt.field(r, "trashed").bool == true) continue
             val artist = artists[tt.field(r, "artist_id").str]?.takeIf { it.isNotBlank() }
+            val album = at.rows[tt.field(r, "album_id").str]
             tracks[id] = Track(
                 id = id,
                 title = tt.field(r, "title").str.orEmpty(),
@@ -158,6 +160,9 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
                 durationMs = (tt.field(r, "length").long ?: 0) * 1000,
                 year = tt.field(r, "year").int ?: 0,
                 addedAt = Durations.parseInstant(tt.field(r, "uploaded_on").str),
+                trackNo = tt.field(r, "track").int ?: 0,
+                discNo = album?.let { at.field(it, "disc").int } ?: 0,
+                albumArtist = album?.let { artists[at.field(it, "artist_id").str] }.orEmpty(),
             )
         }
         val pt = table(j["playlists"])

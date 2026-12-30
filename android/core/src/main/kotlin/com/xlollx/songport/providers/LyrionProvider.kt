@@ -86,6 +86,9 @@ class LyrionProvider(override val slot: String = "") : CredentialsProvider(), Pl
             uri = s["url"].str,
             itemId = s["playlist index"].str,
             year = s["year"].int ?: 0,
+            // Text or number, as the server's version writes them; the disc only for a file that has that tag.
+            trackNo = s["tracknum"].str?.toIntOrNull() ?: 0,
+            discNo = s["disc"].str?.toIntOrNull() ?: 0,
         )
     }
 
@@ -250,7 +253,7 @@ class LyrionProvider(override val slot: String = "") : CredentialsProvider(), Pl
         internal const val MAX_LIBRARY = 25_000
         /** The albums played most whose songs are read in a larger one: each one is one call. */
         private const val TOP_ALBUMS = 100
-        /** artist, album, duration, year, url (the letters of the CLI's "songinfo"). */
-        private const val TAGS = "aldyu"
+        /** artist, album, duration, year, url, track number, disc (the letters of the CLI's "songinfo"). Not "A", the album's artist: with it "artist" is written another way. */
+        private const val TAGS = "aldyuti"
     }
 }
