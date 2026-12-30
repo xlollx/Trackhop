@@ -140,7 +140,6 @@ internal object Scopes {
         // Only with every scope: sign-ins and services, configuration, reset, updates, shared playlists' mailboxes, locks, the assistants' own access.
         "DELETE /services/{}" to FULL, "POST /services/{}/reconnect" to FULL, "POST /services/{}/signin" to FULL, "POST /services/{}/channels" to FULL, "PUT /services/{}/address" to FULL,
         "PUT /services/{}/headers" to FULL, "POST /plex/{}/signin" to FULL, "POST /plex/{}/signin/{}" to FULL, "PUT /services/{}/profile" to FULL, "DELETE /matches" to FULL,
-        "PUT /diy/draft" to FULL, "POST /diy/draft" to FULL, "DELETE /diy/draft" to FULL, "POST /diy/{}/allow" to FULL, "PUT /diy/{}/sign-in" to FULL,
         "DELETE /diy/{}/sign-in" to FULL, "DELETE /diy/{}" to FULL,
         "POST /config" to FULL, "POST /config/encrypted" to FULL, "POST /reset" to FULL,
         "POST /updates/check" to FULL, "POST /updates/now" to FULL, "PUT /updates/updater" to FULL, "DELETE /updates/updater" to FULL,

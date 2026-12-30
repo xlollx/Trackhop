@@ -272,7 +272,6 @@
     <string name="web_the_list_can_be_saved_automatically">die Liste kann automatisch im gewünschten Format (CSV, M3U, Text, JSON, Lidarr) in einem Ordner deiner Wahl gespeichert werden, damit Tools wie Lidarr sie lesen können.</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> Titel</string>
     <string name="web_no_album">ohne Album</string>
-    <string name="diy_server_start_over">Neu beginnen</string>
     <string name="web_this_address_does_not_answer_like">Diese Adresse antwortet nicht wie ein Trackhop-Plugin</string>
     <string name="web_this_plugin_answers_at_another">Dieses Plugin antwortet unter einer anderen Adresse</string>
     <string name="web_not_in_the_plugin_list_off">nicht in der Plugin-Liste: aus</string>
@@ -1812,52 +1811,19 @@
     <string name="web_find_an_artist">Künstler suchen</string>
     <string name="web_no_artist_matches">Kein Künstler passt.</string>
     <string name="web_calendar">Kalender</string>
-    <string name="diy_server_intro">Am Computer ist ein Schritt mehr nötig. Mit einem Android-Handy ist es einfacher.</string>
-    <string name="diy_server_privacy">Sie wird auf diesem Computer gelesen und nicht aufbewahrt. Sie enthält deine Anmeldung bei der Seite: Schick sie niemandem.</string>
-    <string name="diy_server_privacy_docker">Sie wird von diesem Trackhop-Server gelesen und nicht aufbewahrt. Sie enthält deine Anmeldung bei der Seite: Schick sie niemandem.</string>
-    <string name="diy_server_step_1">Öffne die Seite, auf der du Musik hörst, und melde dich an.</string>
-    <string name="diy_server_step_2">Drücke F12 und wähle den Tab Netzwerk (Network). Lade die Seite dann neu.</string>
-    <string name="diy_server_step_3">Öffne die Seite mit deinen Playlists. Öffne dann eine deiner Playlists und scrolle bis zum Ende.</string>
-    <string name="diy_server_step_4">Speichere im Tab Netzwerk alles als HAR-Datei.</string>
-    <string name="diy_server_firefox">Firefox: Rechtsklick auf eine Zeile der Liste, dann „Alles als HAR speichern“.</string>
-    <string name="diy_server_chrome">Chrome und Edge lassen deine Anmeldung ohne Aufforderung weg: Schalte in den Einstellungen der Entwicklertools (F1) unter Netzwerk (Network) „Allow to generate HAR with sensitive data“ ein. Halte dann den Download-Knopf im Tab Netzwerk gedrückt und wähle „Export HAR (with sensitive data)“.</string>
-    <string name="diy_server_delete">Lösche die Datei danach von deinem Computer.</string>
-    <string name="diy_server_file">Die HAR-Datei (bis 50 MB)</string>
-    <string name="diy_server_read">Datei lesen</string>
-    <string name="diy_server_not_har">Das ist keine HAR-Datei oder sie ist unvollständig. Speichere sie im Tab Netzwerk neu.</string>
-    <string name="diy_server_too_large">Diese Datei ist größer als 50 MB. Leere die Liste im Tab Netzwerk, lade die Seite deiner Playlists neu, öffne eine Playlist und speichere erneut.</string>
-    <string name="diy_server_cut">Der Upload brach vor dem Ende ab. Versuch es erneut.</string>
-    <string name="diy_server_no_file">Wähle zuerst die HAR-Datei.</string>
     <string name="diy_server_no_service">Dieser Dienst ist nicht mehr hier.</string>
-    <string name="diy_server_no_cookies">Im Eingefügten sind keine Cookies dieser Seite.</string>
-    <string name="diy_server_allow_first">Dieser Dienst kam mit einer Datei: Erlaube ihn zuerst.</string>
-    <string name="diy_server_no_sign_in">Diese Datei enthält deine Anmeldung nicht: Der Browser hat sie weggelassen. Speichere mit sensiblen Daten oder füge die Cookies der Seite ein.</string>
-    <string name="diy_server_no_playlists">In dieser Datei habe ich keine Liste von Playlists erkannt.</string>
-    <string name="diy_server_no_songs">In dieser Datei habe ich keine Songs einer Playlist erkannt.</string>
-    <string name="diy_server_no_other">In dieser Datei gibt es keine andere Liste.</string>
-    <string name="diy_server_not_yours">Die Playlist in dieser Datei gehört nicht zu deinen Playlists auf dieser Seite.</string>
-    <string name="diy_server_nothing_saved">Nichts wurde hinzugefügt, die Datei wurde nicht behalten.</string>
-    <string name="diy_server_once_more">Nimm sie noch einmal auf</string>
-    <string name="diy_server_retry_1">Öffne zuerst die Entwicklertools (F12), Tab Netzwerk. Lade dann die Seite neu, weiterhin angemeldet.</string>
-    <string name="diy_server_retry_2">Öffne die Seite mit allen deinen Playlists und warte, bis du sie siehst.</string>
-    <string name="diy_server_retry_3">Öffne eine eigene Playlist, keine vorgeschlagene, mit mehr als fünf Songs. Scrolle langsam bis zum letzten.</string>
-    <string name="diy_server_retry_4">Speichere alles noch einmal als HAR und lade die neue Datei hier hoch.</string>
+    <string name="diy_server_nothing_saved">Nichts wurde hinzugefügt.</string>
     <string name="diy_server_other_way">Immer noch nicht erkannt?</string>
-    <string name="diy_server_other_way_text">Viele Seiten lassen sich so noch nicht lesen. Es liegt nicht an dir, und eine andere Datei hilft nicht immer. Kann die Seite eine Playlist als Datei speichern oder kannst du die Songs als Text kopieren, liest Trackhop das.</string>
+    <string name="diy_server_other_way_text">Viele Seiten lassen sich so noch nicht lesen, und es liegt nicht an dir. Kann die Seite eine Playlist als Datei speichern oder kannst du die Songs als Text kopieren, liest Trackhop das.</string>
     <string name="diy_server_other_way_button">Playlist aus einer Datei holen</string>
-    <string name="diy_server_err_sign_in">Die Seite hat diese Anmeldung nicht akzeptiert. Melde dich im Browser neu an, speichere dann eine neue Datei oder füge die Cookies der Seite ein.</string>
-    <string name="diy_server_err_check">Die Seite will prüfen, ob du ein Mensch bist. Antworte im Browser auf ihrer Seite und speichere die Datei neu.</string>
-    <string name="diy_server_check">%1$s will prüfen, ob du ein Mensch bist. Öffne die Seite im Browser und antworte dort. Versuch es dann hier erneut oder gib Trackhop eine neue Datei.</string>
-    <string name="diy_server_new_file">Neue Datei hochladen</string>
-    <string name="diy_server_paste">Cookies einfügen</string>
-    <string name="diy_server_paste_hint">Die Cookie-Zeile einer Anfrage an die Seite, eine cookies.txt-Datei oder das JSON einer Cookie-Erweiterung.</string>
-    <string name="diy_server_paste_headers">Diese Seite nutzt auch eine Anmeldung, die kein Cookie ist: Reichen die Cookies nicht, lade eine neue Datei hoch.</string>
-    <string name="diy_server_use">Diese Cookies verwenden</string>
     <string name="diy_server_remove_text">Die Anmeldung hier wird gelöscht. Syncs, die davon lesen, bleiben, halten aber an; deine Playlists bleiben unberührt.</string>
     <string name="diy_server_sign_out">Abmelden</string>
     <string name="diy_server_sync">Neuer Sync davon</string>
     <string name="diy_server_asks">Wohin es geht und was es fragt</string>
     <string name="diy_server_sent">Was genau gesendet wird</string>
+    <string name="diy_server_window">%1$s ist in einem Browserfenster auf diesem Computer offen. Mach dort jeden Schritt und komm dann auf diese Seite zurück.</string>
+    <string name="diy_server_closed">Das Fenster der Seite wurde geschlossen, bevor Trackhop deine Listen gefunden hat. Öffne die Seite noch einmal.</string>
+    <string name="diy_server_reads">Wenn du auf die Schaltfläche drückst, schließt sich das Fenster und öffnet sich wieder: Ab dann sieht Trackhop, was die Seite abfragt.</string>
     <string name="web_interrupted">Durch einen Neustart unterbrochen</string>
     <plurals name="web_unplayable_n"><item quantity="one">%1$s nicht abspielbarer Titel</item><item quantity="other">%1$s nicht abspielbare Titel</item></plurals>
     <plurals name="web_swapped_n"><item quantity="one">%1$s Titel vom Dienst ausgetauscht</item><item quantity="other">%1$s Titel vom Dienst ausgetauscht</item></plurals>
@@ -1867,7 +1833,6 @@
     <string name="web_key_sent_changes">Wie der Schlüssel gesendet wird, ändert sich: %1$s → %2$s</string>
     <string name="web_no_key">kein Schlüssel</string>
     <plurals name="web_diy_looked"><item quantity="one">Ich habe %1$s Anfrage der Seite angesehen.</item><item quantity="other">Ich habe %1$s Anfragen der Seite angesehen.</item></plurals>
-    <plurals name="web_diy_looked_found"><item quantity="one">Ich habe %1$s Anfrage der Seite angesehen und %2$s gefunden.</item><item quantity="other">Ich habe %1$s Anfragen der Seite angesehen und %2$s gefunden.</item></plurals>
     <string name="web_folder_not_writable">der Benutzer, unter dem Trackhop läuft (%2$s), kann nicht in den Datenordner %1$s schreiben.</string>
     <string name="web_your_services">deine Dienste</string>
     <string name="web_your_plays_on">Deine Wiedergaben bei %1$s %2$s</string>

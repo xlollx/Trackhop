@@ -1792,53 +1792,19 @@
     <string name="web_find_an_artist">Find an artist</string>
     <string name="web_no_artist_matches">No artist matches.</string>
     <string name="web_calendar">Calendar</string>
-    <string name="diy_server_intro">On a computer it takes one more step. With an Android phone it is easier.</string>
-    <string name="diy_server_privacy">It is read on this computer and is not kept. It holds your sign-in to the site: send it to nobody.</string>
-    <string name="diy_server_privacy_docker">It is read by this Trackhop server and is not kept. It holds your sign-in to the site: send it to nobody.</string>
-    <string name="diy_server_step_1">Open the site where you listen to your music, and sign in.</string>
-    <string name="diy_server_step_2">Press F12 and choose the Network tab. Then reload the page.</string>
-    <string name="diy_server_step_3">Open the page with your playlists. Then open one playlist of yours and scroll to its end.</string>
-    <string name="diy_server_step_4">In the Network tab, save everything as a HAR file.</string>
-    <string name="diy_server_firefox">Firefox: right-click any line of the list, then “Save All As HAR”.</string>
-    <string name="diy_server_chrome">Chrome and Edge leave your sign-in out of the file unless you ask for it: in the settings of the developer tools (F1), under Network, turn on “Allow to generate HAR with sensitive data”. Then hold down the download button of the Network tab and choose “Export HAR (with sensitive data)”.</string>
-    <string name="diy_server_delete">Delete the file from your computer when you are done.</string>
-    <string name="diy_server_file">The HAR file (up to 50 MB)</string>
-    <string name="diy_server_read">Read the file</string>
-    <string name="diy_server_not_har">This is not a HAR file, or it was cut short. Save it again from the Network tab.</string>
-    <string name="diy_server_too_large">This file is larger than 50 MB. Clear the list of the Network tab, reload the page of your playlists, open one playlist, and save again.</string>
-    <string name="diy_server_cut">The upload stopped before the end. Try again.</string>
-    <string name="diy_server_no_file">Choose the HAR file first.</string>
     <string name="diy_server_no_service">This service is no longer here.</string>
-    <string name="diy_server_no_cookies">No cookies of this site in what you pasted.</string>
-    <string name="diy_server_allow_first">This service came with a file: allow it first.</string>
-    <string name="diy_server_no_sign_in">This file does not hold your sign-in: the browser left it out. Save it with sensitive data, or paste the site\'s cookies.</string>
-    <string name="diy_server_no_playlists">I did not recognise a list of playlists in this file.</string>
-    <string name="diy_server_no_songs">I did not recognise the songs of a playlist in this file.</string>
-    <string name="diy_server_no_other">There is no other list in this file.</string>
-    <string name="diy_server_not_yours">The playlist in this file is not among your playlists on this site.</string>
-    <string name="diy_server_nothing_saved">Nothing was added, and the file was not kept.</string>
-    <string name="diy_server_once_more">Record it once more</string>
-    <string name="diy_server_retry_1">Open the developer tools (F12), Network tab, before anything else. Then reload the site\'s page, still signed in.</string>
-    <string name="diy_server_retry_2">Open the page that lists all your playlists, and wait until you see them.</string>
-    <string name="diy_server_retry_3">Open one of your own playlists, not a suggested one, with more than five songs. Scroll slowly to its last song.</string>
-    <string name="diy_server_retry_4">Save everything as HAR again, and upload the new file here.</string>
+    <string name="diy_server_nothing_saved">Nothing was added.</string>
     <string name="diy_server_other_way">Still not recognised?</string>
-    <string name="diy_server_other_way_text">Many sites cannot be read this way yet. It is not your fault, and another file will not always help. If the site can save a playlist as a file, or you can copy its songs as text, Trackhop reads those.</string>
+    <string name="diy_server_other_way_text">Many sites cannot be read this way yet, and it is not your fault. If the site can save a playlist as a file, or you can copy its songs as text, Trackhop reads those.</string>
     <string name="diy_server_other_way_button">Bring in a playlist from a file</string>
-    <string name="diy_server_err_sign_in">The site did not accept this sign-in. Sign in again in your browser, then save a new file or paste the site\'s cookies.</string>
-    <string name="diy_server_err_check">The site wants to check that you are a person. Answer on its page in your browser, then save the file again.</string>
-    <string name="diy_server_check">%1$s wants to check that you are a person. Open its site in your browser and answer there. Then try again here, or give Trackhop a new file.</string>
-    <string name="diy_server_new_file">Upload a new file</string>
-    <string name="diy_server_paste">Paste the cookies</string>
-    <string name="diy_server_paste_hint">The Cookie line of a request to the site, a cookies.txt file, or the JSON of a cookie extension.</string>
-    <string name="diy_server_paste_headers">This site also uses a sign-in that is not a cookie: if the cookies are not enough, upload a new file.</string>
-    <string name="diy_server_use">Use these cookies</string>
     <string name="diy_server_remove_text">Its sign-in here is deleted. The syncs that read from it stay and stop, and your playlists are not touched.</string>
     <string name="diy_server_sign_out">Sign out</string>
     <string name="diy_server_sync">New sync from it</string>
-    <string name="diy_server_start_over">Start over</string>
     <string name="diy_server_asks">Where it goes and what it asks</string>
     <string name="diy_server_sent">Exactly what is sent</string>
+    <string name="diy_server_window">%1$s is open in a browser window on this computer. Do each step there, then come back to this page.</string>
+    <string name="diy_server_closed">The site\'s window was closed before Trackhop found your lists. Open the site again.</string>
+    <string name="diy_server_reads">When you press the button the window closes and opens again: from then on Trackhop looks at what the page asks the site for.</string>
     <string name="web_interrupted">Interrupted by a restart</string>
     <plurals name="web_unplayable_n"><item quantity="one">%1$s unplayable track</item><item quantity="other">%1$s unplayable tracks</item></plurals>
     <plurals name="web_swapped_n"><item quantity="one">%1$s track swapped by its service</item><item quantity="other">%1$s tracks swapped by their service</item></plurals>
@@ -1848,7 +1814,6 @@
     <string name="web_key_sent_changes">How its key is sent changes: %1$s → %2$s</string>
     <string name="web_no_key">no key</string>
     <plurals name="web_diy_looked"><item quantity="one">I looked at %1$s request of the site.</item><item quantity="other">I looked at %1$s requests of the site.</item></plurals>
-    <plurals name="web_diy_looked_found"><item quantity="one">I looked at %1$s request of the site and found %2$s.</item><item quantity="other">I looked at %1$s requests of the site and found %2$s.</item></plurals>
     <string name="web_folder_not_writable">the data folder %1$s cannot be written by the user Trackhop runs as (%2$s).</string>
     <string name="web_your_services">your services</string>
     <string name="web_your_plays_on">Your plays on %1$s %2$s</string>

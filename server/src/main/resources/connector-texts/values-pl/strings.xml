@@ -272,7 +272,6 @@
     <string name="web_the_list_can_be_saved_automatically">listę można zapisywać automatycznie w wybranym formacie (CSV, M3U, tekst, JSON, Lidarr) w wybranym folderze, aby narzędzia takie jak Lidarr mogły ją odczytać.</string>
     <string name="web_tracks_3">Utwory: &lt;b>%1$s&lt;/b></string>
     <string name="web_no_album">bez albumu</string>
-    <string name="diy_server_start_over">Zacznij od nowa</string>
     <string name="web_this_address_does_not_answer_like">Ten adres nie odpowiada jak wtyczka Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Ta wtyczka odpowiada pod innym adresem</string>
     <string name="web_not_in_the_plugin_list_off">nie ma jej na liście wtyczek: wyłączona</string>
@@ -1812,52 +1811,19 @@
     <string name="web_find_an_artist">Znajdź wykonawcę</string>
     <string name="web_no_artist_matches">Żaden wykonawca nie pasuje.</string>
     <string name="web_calendar">Kalendarz</string>
-    <string name="diy_server_intro">Na komputerze potrzebny jest dodatkowy krok. Z telefonem z Androidem jest łatwiej.</string>
-    <string name="diy_server_privacy">Jest czytany na tym komputerze i nie jest zachowywany. Zawiera twoje logowanie do strony: nikomu go nie wysyłaj.</string>
-    <string name="diy_server_privacy_docker">Czyta go ten serwer Trackhop i nie zachowuje. Zawiera twoje logowanie do strony: nikomu go nie wysyłaj.</string>
-    <string name="diy_server_step_1">Otwórz stronę, na której słuchasz muzyki, i zaloguj się.</string>
-    <string name="diy_server_step_2">Naciśnij F12 i wybierz kartę Sieć (Network). Potem odśwież stronę.</string>
-    <string name="diy_server_step_3">Otwórz stronę ze swoimi playlistami. Potem otwórz jedną z nich i przewiń do końca.</string>
-    <string name="diy_server_step_4">Na karcie Sieć zapisz wszystko jako plik HAR.</string>
-    <string name="diy_server_firefox">Firefox: kliknij prawym dowolny wiersz listy, potem „Zapisz wszystko jako HAR”.</string>
-    <string name="diy_server_chrome">Chrome i Edge pomijają twoje logowanie, jeśli o nie nie poprosisz: w ustawieniach narzędzi deweloperskich (F1), w sekcji Sieć (Network), włącz „Allow to generate HAR with sensitive data”. Potem przytrzymaj przycisk pobierania na karcie Sieć i wybierz „Export HAR (with sensitive data)”.</string>
-    <string name="diy_server_delete">Po zakończeniu usuń plik z komputera.</string>
-    <string name="diy_server_file">Plik HAR (do 50 MB)</string>
-    <string name="diy_server_read">Odczytaj plik</string>
-    <string name="diy_server_not_har">To nie jest plik HAR albo jest ucięty. Zapisz go ponownie z karty Sieć.</string>
-    <string name="diy_server_too_large">Ten plik ma ponad 50 MB. Wyczyść listę na karcie Sieć, odśwież stronę playlist, otwórz jedną i zapisz ponownie.</string>
-    <string name="diy_server_cut">Przesyłanie przerwano przed końcem. Spróbuj ponownie.</string>
-    <string name="diy_server_no_file">Najpierw wybierz plik HAR.</string>
     <string name="diy_server_no_service">Tego serwisu już tu nie ma.</string>
-    <string name="diy_server_no_cookies">We wklejonym tekście nie ma ciasteczek tej strony.</string>
-    <string name="diy_server_allow_first">Ten serwis przyszedł z pliku: najpierw na niego zezwól.</string>
-    <string name="diy_server_no_sign_in">Ten plik nie zawiera logowania: przeglądarka je pominęła. Zapisz go z danymi wrażliwymi albo wklej ciasteczka strony.</string>
-    <string name="diy_server_no_playlists">Nie rozpoznano listy playlist w tym pliku.</string>
-    <string name="diy_server_no_songs">Nie rozpoznano utworów playlisty w tym pliku.</string>
-    <string name="diy_server_no_other">W tym pliku nie ma innej listy.</string>
-    <string name="diy_server_not_yours">Playlisty z tego pliku nie ma wśród twoich na tej stronie.</string>
-    <string name="diy_server_nothing_saved">Nic nie dodano, a pliku nie zachowano.</string>
-    <string name="diy_server_once_more">Nagraj to jeszcze raz</string>
-    <string name="diy_server_retry_1">Najpierw otwórz narzędzia deweloperskie (F12), karta Sieć. Potem odśwież stronę, nadal będąc zalogowanym.</string>
-    <string name="diy_server_retry_2">Otwórz stronę ze wszystkimi playlistami i poczekaj, aż się pojawią.</string>
-    <string name="diy_server_retry_3">Otwórz własną playlistę, nie polecaną, z ponad pięcioma utworami. Przewiń powoli do ostatniego.</string>
-    <string name="diy_server_retry_4">Zapisz ponownie wszystko jako HAR i prześlij tu nowy plik.</string>
+    <string name="diy_server_nothing_saved">Nic nie dodano.</string>
     <string name="diy_server_other_way">Nadal nie rozpoznano?</string>
-    <string name="diy_server_other_way_text">Wielu stron nie da się jeszcze tak odczytać. To nie twoja wina, a inny plik nie zawsze pomoże. Jeśli strona potrafi zapisać playlistę do pliku albo można skopiować utwory jako tekst, Trackhop to odczyta.</string>
+    <string name="diy_server_other_way_text">Wielu stron nie da się jeszcze tak odczytać i to nie twoja wina. Jeśli strona potrafi zapisać playlistę do pliku albo można skopiować utwory jako tekst, Trackhop to odczyta.</string>
     <string name="diy_server_other_way_button">Wczytaj playlistę z pliku</string>
-    <string name="diy_server_err_sign_in">Strona nie przyjęła tego logowania. Zaloguj się ponownie w przeglądarce, potem zapisz nowy plik lub wklej ciasteczka strony.</string>
-    <string name="diy_server_err_check">Strona chce sprawdzić, czy jesteś człowiekiem. Odpowiedz na niej w przeglądarce, potem zapisz plik ponownie.</string>
-    <string name="diy_server_check">%1$s chce sprawdzić, czy jesteś człowiekiem. Otwórz stronę w przeglądarce i tam odpowiedz. Potem spróbuj tu ponownie albo daj Trackhop nowy plik.</string>
-    <string name="diy_server_new_file">Prześlij nowy plik</string>
-    <string name="diy_server_paste">Wklej ciasteczka</string>
-    <string name="diy_server_paste_hint">Wiersz Cookie z żądania do strony, plik cookies.txt albo JSON z rozszerzenia do ciasteczek.</string>
-    <string name="diy_server_paste_headers">Ta strona używa też logowania, które nie jest ciasteczkiem: jeśli ciasteczka nie wystarczą, prześlij nowy plik.</string>
-    <string name="diy_server_use">Użyj tych ciasteczek</string>
     <string name="diy_server_remove_text">Jego logowanie zostanie stąd usunięte. Synchronizacje, które z niego czytają, zostają, ale stają, a playlisty są nietknięte.</string>
     <string name="diy_server_sign_out">Wyloguj</string>
     <string name="diy_server_sync">Nowa synchronizacja stąd</string>
     <string name="diy_server_asks">Dokąd się łączy i o co pyta</string>
     <string name="diy_server_sent">Co dokładnie jest wysyłane</string>
+    <string name="diy_server_window">Strona %1$s jest otwarta w oknie przeglądarki na tym komputerze. Wykonaj tam każdy krok, a potem wróć na tę stronę.</string>
+    <string name="diy_server_closed">Okno strony zamknięto, zanim Trackhop znalazł twoje listy. Otwórz stronę jeszcze raz.</string>
+    <string name="diy_server_reads">Po naciśnięciu przycisku okno zamknie się i otworzy ponownie: od tej chwili Trackhop patrzy, o co strona pyta serwis.</string>
     <string name="web_interrupted">Przerwane przez ponowne uruchomienie</string>
     <plurals name="web_unplayable_n"><item quantity="one">nieodtwarzalne utwory: %1$s</item><item quantity="few">nieodtwarzalne utwory: %1$s</item><item quantity="many">nieodtwarzalne utwory: %1$s</item><item quantity="other">nieodtwarzalne utwory: %1$s</item></plurals>
     <plurals name="web_swapped_n"><item quantity="one">utwory podmienione przez serwis: %1$s</item><item quantity="few">utwory podmienione przez serwis: %1$s</item><item quantity="many">utwory podmienione przez serwis: %1$s</item><item quantity="other">utwory podmienione przez serwis: %1$s</item></plurals>
@@ -1867,7 +1833,6 @@
     <string name="web_key_sent_changes">Zmienia się sposób wysyłania klucza: %1$s → %2$s</string>
     <string name="web_no_key">bez klucza</string>
     <plurals name="web_diy_looked"><item quantity="one">Sprawdzone żądania strony: %1$s.</item><item quantity="few">Sprawdzone żądania strony: %1$s.</item><item quantity="many">Sprawdzone żądania strony: %1$s.</item><item quantity="other">Sprawdzone żądania strony: %1$s.</item></plurals>
-    <plurals name="web_diy_looked_found"><item quantity="one">Sprawdzone żądania strony: %1$s, znaleziono: %2$s.</item><item quantity="few">Sprawdzone żądania strony: %1$s, znaleziono: %2$s.</item><item quantity="many">Sprawdzone żądania strony: %1$s, znaleziono: %2$s.</item><item quantity="other">Sprawdzone żądania strony: %1$s, znaleziono: %2$s.</item></plurals>
     <string name="web_folder_not_writable">użytkownik, jako który działa Trackhop (%2$s), nie może zapisywać w folderze danych %1$s.</string>
     <string name="web_your_services">twoje serwisy</string>
     <string name="web_your_plays_on">Twoje odsłuchania w %1$s %2$s</string>

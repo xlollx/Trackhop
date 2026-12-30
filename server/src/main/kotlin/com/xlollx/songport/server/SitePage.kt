@@ -163,17 +163,17 @@ internal class SitePage(place: BrowserPlace, profile: String, signedIn: BrowserI
 }
 
 /**
- * The calls of the do-it-yourself services whose user signed in in the browser here ([SitePage]); any
- * other sign-in (a file of a browser's requests) goes the way of [other]. In the vault there is only which
+ * The calls of the do-it-yourself services, whose user signed in in the browser here ([SitePage]). There is no
+ * other way: no browser, no call. In the vault there is only which
  * profile it is and the site's first page: the sign-in itself never leaves the browser.
  */
-internal class BrowserRecipeTransport(private val env: Env, private val other: RecipeTransport) : RecipeTransport {
+internal class BrowserRecipeTransport(private val env: Env) : RecipeTransport {
     private fun kept(service: String): Tokens? = env.tokens.get(service)?.takeIf { it.extra[PROFILE] != null }
 
-    override fun signedIn(service: String): Boolean = if (kept(service) != null) BrowserEngine.on(env) else other.signedIn(service)
+    override fun signedIn(service: String): Boolean = kept(service) != null && BrowserEngine.on(env)
 
     override suspend fun send(call: RecipeCall): RecipeAnswer {
-        val t = kept(call.service) ?: return other.send(call)
+        val t = kept(call.service) ?: throw RecipeException(RecipeException.Kind.SIGN_IN, "no sign-in here")
         val host = runCatching { URI(call.url).takeIf { it.scheme == "https" || TESTS.contains(it.host) }?.host?.lowercase() }.getOrNull()
         if (host == null || host !in call.hosts) throw RecipeException(RecipeException.Kind.ADDRESS, "a call to a host that is not the recipe's")
         if (!BrowserEngine.on(env)) throw RecipeException(RecipeException.Kind.SIGN_IN, "no browser here")
@@ -193,16 +193,16 @@ internal class BrowserRecipeTransport(private val env: Env, private val other: R
     }
 
     override fun move(from: String, to: String) {
-        val t = kept(from) ?: return other.move(from, to)
+        val t = kept(from) ?: return
         kept(to)?.takeIf { it.extra[PROFILE] != t.extra[PROFILE] }?.let { profileOf(env, it) }?.let { drop(it) }
         env.tokens.set(to, t)
         env.tokens.clear(from)
     }
 
     override fun forget(service: String) {
-        val t = kept(service) ?: return other.forget(service)
+        val t = kept(service)
         env.tokens.clear(service)
-        profileOf(env, t)?.let { drop(it) }
+        t?.let { profileOf(env, it) }?.let { drop(it) }
     }
 
     private fun drop(profile: String) { SitePage.close(profile); BrowserEngine.forgetProfile(profile, "custom") }
@@ -217,7 +217,9 @@ internal class BrowserRecipeTransport(private val env: Env, private val other: R
         /** The name of a profile of its own for each guide: a service taught again keeps the old one until the new one is good. */
         fun newProfile(): String = java.math.BigInteger(96, java.security.SecureRandom()).toString(16).padStart(24, '0')
 
-        fun isIn(t: Tokens, name: String): Boolean = t.extra[PROFILE] == name
+        fun nameOf(t: Tokens): String? = t.extra[PROFILE]?.takeIf { NAME.matches(it) }
+        /** The same sign-in, whose hidden page opens at [start] from now on: where the site asks for the user's playlists by itself. */
+        fun at(t: Tokens, start: String): Tokens = t.copy(extra = t.extra + (START to start))
         /**
          * The browser's profile behind the name in the vault, always one of [env]'s own person: the browser
          * container is the same for everybody on a server, and a vault can come from a file made by hand.

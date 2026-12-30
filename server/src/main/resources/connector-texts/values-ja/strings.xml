@@ -272,7 +272,6 @@
     <string name="web_the_list_can_be_saved_automatically">リストは、お好みの形式（CSV、M3U、テキスト、JSON、Lidarr）で選んだフォルダに自動保存でき、Lidarr などのツールが読み込めます。</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> 曲</string>
     <string name="web_no_album">アルバムなし</string>
-    <string name="diy_server_start_over">最初からやり直す</string>
     <string name="web_this_address_does_not_answer_like">このアドレスは Trackhop のプラグインとして応答しません</string>
     <string name="web_this_plugin_answers_at_another">このプラグインは別のアドレスで応答します</string>
     <string name="web_not_in_the_plugin_list_off">プラグインリストにありません：オフ</string>
@@ -1812,52 +1811,19 @@
     <string name="web_find_an_artist">アーティストを探す</string>
     <string name="web_no_artist_matches">一致するアーティストはいません。</string>
     <string name="web_calendar">カレンダー</string>
-    <string name="diy_server_intro">コンピューターでは手順が1つ増えます。Android のスマホなら簡単です。</string>
-    <string name="diy_server_privacy">このコンピューターで読み込み、保管しません。サイトのログイン情報が入っているので、誰にも送らないでください。</string>
-    <string name="diy_server_privacy_docker">この Trackhop サーバーが読み込み、保管しません。サイトのログイン情報が入っているので、誰にも送らないでください。</string>
-    <string name="diy_server_step_1">音楽を聴いているサイトを開いてログインします。</string>
-    <string name="diy_server_step_2">F12 を押して「ネットワーク」（Network）タブを選び、ページを再読み込みします。</string>
-    <string name="diy_server_step_3">自分のプレイリストのページを開き、1つ開いて最後までスクロールします。</string>
-    <string name="diy_server_step_4">「ネットワーク」タブで、すべてを HAR ファイルとして保存します。</string>
-    <string name="diy_server_firefox">Firefox：一覧のどれかの行を右クリックし、「すべて HAR 形式で保存」を選びます。</string>
-    <string name="diy_server_chrome">Chrome と Edge は、指定しないとログイン情報を含めません。デベロッパーツールの設定（F1）の Network で「Allow to generate HAR with sensitive data」をオンにし、ネットワークタブのダウンロードボタンを長押しして「Export HAR (with sensitive data)」を選びます。</string>
-    <string name="diy_server_delete">終わったら、コンピューターからファイルを削除してください。</string>
-    <string name="diy_server_file">HAR ファイル（50 MB まで）</string>
-    <string name="diy_server_read">ファイルを読み込む</string>
-    <string name="diy_server_not_har">HAR ファイルではないか、途中で切れています。ネットワークタブから保存し直してください。</string>
-    <string name="diy_server_too_large">50 MB を超えています。ネットワークタブの一覧を消し、プレイリストのページを再読み込みして1つ開き、保存し直してください。</string>
-    <string name="diy_server_cut">アップロードが途中で止まりました。もう一度お試しください。</string>
-    <string name="diy_server_no_file">先に HAR ファイルを選んでください。</string>
     <string name="diy_server_no_service">このサービスはもうありません。</string>
-    <string name="diy_server_no_cookies">貼り付けた内容にこのサイトの Cookie がありません。</string>
-    <string name="diy_server_allow_first">このサービスはファイルから来たものです。先に許可してください。</string>
-    <string name="diy_server_no_sign_in">このファイルにログイン情報がありません。ブラウザが省いています。機密データ付きで保存するか、サイトの Cookie を貼り付けてください。</string>
-    <string name="diy_server_no_playlists">このファイルからプレイリストの一覧を見つけられませんでした。</string>
-    <string name="diy_server_no_songs">このファイルからプレイリストの曲を見つけられませんでした。</string>
-    <string name="diy_server_no_other">このファイルにほかの一覧はありません。</string>
-    <string name="diy_server_not_yours">このファイルのプレイリストは、サイト上の自分のプレイリストにありません。</string>
-    <string name="diy_server_nothing_saved">何も追加しておらず、ファイルも保管していません。</string>
-    <string name="diy_server_once_more">もう一度記録する</string>
-    <string name="diy_server_retry_1">まずデベロッパーツール（F12）のネットワークタブを開き、ログインしたままサイトを再読み込みします。</string>
-    <string name="diy_server_retry_2">自分のプレイリストが全部並ぶページを開き、表示されるまで待ちます。</string>
-    <string name="diy_server_retry_3">おすすめではなく自分のプレイリストで、6曲以上あるものを開き、最後の曲までゆっくりスクロールします。</string>
-    <string name="diy_server_retry_4">もう一度すべてを HAR で保存し、新しいファイルをここにアップロードします。</string>
+    <string name="diy_server_nothing_saved">何も追加していません。</string>
     <string name="diy_server_other_way">まだ認識されませんか？</string>
-    <string name="diy_server_other_way_text">この方法でまだ読めないサイトはたくさんあります。あなたのせいではなく、別のファイルでも解決しないことがあります。サイトがプレイリストをファイルに保存できるか、曲を文字でコピーできれば、Trackhop で読み込めます。</string>
+    <string name="diy_server_other_way_text">この方法でまだ読めないサイトはたくさんあり、あなたのせいではありません。サイトがプレイリストをファイルに保存できるか、曲を文字でコピーできれば、Trackhop で読み込めます。</string>
     <string name="diy_server_other_way_button">ファイルからプレイリストを取り込む</string>
-    <string name="diy_server_err_sign_in">サイトがこのログインを受け付けませんでした。ブラウザでログインし直し、新しいファイルを保存するか Cookie を貼り付けてください。</string>
-    <string name="diy_server_err_check">サイトが人間かどうかの確認を求めています。ブラウザのページで答えてから、ファイルを保存し直してください。</string>
-    <string name="diy_server_check">%1$s が人間かどうかの確認を求めています。ブラウザでサイトを開いて答えてから、ここでやり直すか、新しいファイルを渡してください。</string>
-    <string name="diy_server_new_file">新しいファイルをアップロード</string>
-    <string name="diy_server_paste">Cookie を貼り付ける</string>
-    <string name="diy_server_paste_hint">サイトへのリクエストの Cookie の行、cookies.txt ファイル、または Cookie 拡張機能の JSON。</string>
-    <string name="diy_server_paste_headers">このサイトは Cookie 以外のログイン情報も使います。Cookie で足りなければ新しいファイルをアップロードしてください。</string>
-    <string name="diy_server_use">この Cookie を使う</string>
     <string name="diy_server_remove_text">ここでのログイン情報を削除します。そこから読む同期は残りますが止まります。プレイリストには触れません。</string>
     <string name="diy_server_sign_out">ログアウト</string>
     <string name="diy_server_sync">ここから新しい同期</string>
     <string name="diy_server_asks">接続先と要求内容</string>
     <string name="diy_server_sent">送信される内容</string>
+    <string name="diy_server_window">%1$s をこのパソコンのブラウザのウィンドウで開いています。各手順をそこで行い、このページに戻ってください。</string>
+    <string name="diy_server_closed">Trackhop がリストを見つける前に、サイトのウィンドウが閉じられました。もう一度サイトを開いてください。</string>
+    <string name="diy_server_reads">ボタンを押すとウィンドウが閉じて開き直します。そのあと Trackhop は、ページがサイトに何を求めるかを見ます。</string>
     <string name="web_interrupted">再起動で中断</string>
     <plurals name="web_unplayable_n"><item quantity="other">再生できない曲 %1$s 曲</item></plurals>
     <plurals name="web_swapped_n"><item quantity="other">サービスが差し替えた曲 %1$s 曲</item></plurals>
@@ -1867,7 +1833,6 @@
     <string name="web_key_sent_changes">キーの送り方が変わります：%1$s → %2$s</string>
     <string name="web_no_key">キーなし</string>
     <plurals name="web_diy_looked"><item quantity="other">サイトのリクエスト %1$s 件を調べました。</item></plurals>
-    <plurals name="web_diy_looked_found"><item quantity="other">サイトのリクエスト %1$s 件を調べ、%2$s を見つけました。</item></plurals>
     <string name="web_folder_not_writable">Trackhop を動かしているユーザー（%2$s）はデータフォルダー %1$s に書き込めません。</string>
     <string name="web_your_services">サービス</string>
     <string name="web_your_plays_on">%1$s での再生 %2$s</string>

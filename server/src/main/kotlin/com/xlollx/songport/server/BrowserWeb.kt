@@ -59,15 +59,27 @@ internal fun Web.browserCard(p: CookieConnector, languages: String? = null): Str
         return """<div class="card"><p class="muted">${h(why)}$guide</p></div>"""
     }
     val shown = BrowserEngine.place?.shown == true
-    val open = if (BrowserEngine.place?.sandboxed != false) "" else
-        """<p class="muted">${h(env.text("browser_no_sandbox"))} <a href="https://trackhop.org/guide/docker#chromiums-own-sandbox">${h(env.text("browser_no_sandbox_more"))}</a></p>"""
-    return """<form method="post" action="$at/browser-signin" class="card" id="browser-start"><p>${h(env.text(if (shown) "browser_signin_desc_shown" else "browser_signin_desc", site.name))}</p>$open
-<input type="hidden" name="language"><input type="hidden" name="timeZone"><input type="hidden" name="width"><input type="hidden" name="height"><input type="hidden" name="scale">
-${if (p is AmazonWebServerProvider) storeChoice(p, languages) else ""}<p><button>${h(env.text("browser_signin_button"))}</button></p></form>
-<script>(function(){var f=document.getElementById('browser-start'),w=Math.max(500,Math.min(1280,innerWidth)),n=innerWidth<700;
+    return """<form method="post" action="$at/browser-signin" class="card" id="browser-start"><p>${h(env.text(if (shown) "browser_signin_desc_shown" else "browser_signin_desc", site.name))}</p>${noSandbox()}
+$LOOK_FIELDS
+${if (p is AmazonWebServerProvider) storeChoice(p, languages) else ""}<p><button>${h(env.text("browser_signin_button"))}</button></p></form>""" + lookScript("browser-start")
+}
+
+/** Where Chromium runs without its own sandbox, it is said before a window opens. */
+internal fun Web.noSandbox(): String = if (BrowserEngine.place?.sandboxed != false) "" else
+    """<p class="muted">${h(env.text("browser_no_sandbox"))} <a href="https://trackhop.org/guide/docker#chromiums-own-sandbox">${h(env.text("browser_no_sandbox_more"))}</a></p>"""
+
+/** The window shown in Trackhop's page has the language, the clock and about the size of the browser that asks for it: the fields of a form that opens one, and what fills them. */
+internal const val LOOK_FIELDS = """<input type="hidden" name="language"><input type="hidden" name="timeZone"><input type="hidden" name="width"><input type="hidden" name="height"><input type="hidden" name="scale">"""
+internal fun lookScript(form: String) = """
+<script>(function(){var f=document.getElementById('$form'),w=Math.max(500,Math.min(1280,innerWidth)),n=innerWidth<700;
 f.language.value=navigator.language||'';try{f.timeZone.value=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 f.width.value=w;f.height.value=Math.max(420,Math.min(1200,Math.round(n?w*(innerHeight-210)/innerWidth:innerHeight-230)));f.scale.value=n&&devicePixelRatio>1.4?2:1})()</script>"""
-}
+
+/** What such a form said. The window on the user's own screen is the computer's: its language, its clock, its size. */
+internal fun lookOf(r: Web.Req): WindowStart = if (BrowserEngine.place?.shown != true) WindowStart("") else WindowStart(
+    "", r.form["width"]?.toIntOrNull()?.coerceIn(500, 1280) ?: 1100, r.form["height"]?.toIntOrNull()?.coerceIn(420, 1200) ?: 760, r.form["scale"]?.toIntOrNull()?.coerceIn(1, 2) ?: 1,
+    r.form["language"]?.takeIf { LANGUAGE.matches(it) }, r.form["timeZone"]?.takeIf { it in java.time.ZoneId.getAvailableZoneIds() },
+)
 
 /** The page follows a sign-in under way: loaded again when its step changes (the window was closed, the session checked). */
 private fun watched(at: String, s: EngineSessions.SignIn): String = """<script>(function f(){setTimeout(function(){fetch('$at/browser-state',{credentials:'same-origin',cache:'no-store'})
@@ -104,12 +116,7 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
         action == listOf("browser-signin") && post -> {
             if (!EngineSessions.offersSignIn(env, p)) { redirect(r.ex, back); return true }
             val shown = BrowserEngine.place?.shown == true
-            // The window on the user's own screen is the computer's: its language, its clock, its size.
-            val start = if (!shown) WindowStart("") else WindowStart(
-                "", r.form["width"]?.toIntOrNull()?.coerceIn(500, 1280) ?: 1100, r.form["height"]?.toIntOrNull()?.coerceIn(420, 1200) ?: 760, r.form["scale"]?.toIntOrNull()?.coerceIn(1, 2) ?: 1,
-                r.form["language"]?.takeIf { LANGUAGE.matches(it) }, r.form["timeZone"]?.takeIf { it in java.time.ZoneId.getAvailableZoneIds() },
-            )
-            EngineSessions.start(env, p, start, (p as? AmazonWebServerProvider)?.site(env, r.form["store"]))
+            EngineSessions.start(env, p, lookOf(r), (p as? AmazonWebServerProvider)?.site(env, r.form["store"]))
             redirect(r.ex, if (shown) "$back/browser" else back)
         }
         action == listOf("amazon-accept") && post && p is AmazonWebServerProvider -> { if (r.form["understood"] != null) AmazonNotice.accept(env); redirect(r.ex, back) }
@@ -126,21 +133,25 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
             if (s?.running != true || BrowserEngine.place?.shown != true) { redirect(r.ex, back); return true }
             send(r.ex, 200, page(env.text("browser_page_title", s.site.name), windowPage(back, s), wide = true))
         }
-        // The page asks for the window once it is there, with a request no other site can make for it.
-        action == listOf("browser", "take") && post -> if (s?.running == true && BrowserEngine.place?.shown == true) sendBytes(r.ex, 200, s.claim().toByteArray(), "text/plain; charset=utf-8") else empty(r.ex, 410)
-        action.size == 2 && action[0] == "browser" -> {
-            // Everything below is for the one page that has this window now.
-            if (s == null || !s.has(r.ex.requestHeaders.getFirst(TICKET))) { empty(r.ex, 403); return true }
-            if (!s.running) { empty(r.ex, 410); return true }
-            when {
-                action[1] == "next" && r.method == "GET" -> frame(r, s)
-                action[1] == "input" && post -> { s.usedAt = System.currentTimeMillis(); s.display?.let { d -> BrowserInput.play(d, r.form["events"].orEmpty()) }; empty(r.ex, 204) }
-                else -> empty(r.ex, 404)
-            }
-        }
+        action.size == 2 && action[0] == "browser" -> windowCall(r, s, action[1])
         else -> return false
     }
     return true
+}
+
+/** What the page that shows the window [s] asks: the window itself, its next picture, what its user did. */
+internal fun Web.windowCall(r: Web.Req, s: EngineSessions.Shown?, what: String) {
+    val post = r.method == "POST"
+    // The page asks for the window once it is there, with a request no other site can make for it.
+    if (what == "take" && post) return if (s?.running == true && BrowserEngine.place?.shown == true) sendBytes(r.ex, 200, s.claim().toByteArray(), "text/plain; charset=utf-8") else empty(r.ex, 410)
+    // Everything below is for the one page that has this window now.
+    if (s == null || !s.has(r.ex.requestHeaders.getFirst(TICKET))) return empty(r.ex, 403)
+    if (!s.running) return empty(r.ex, 410)
+    when {
+        what == "next" && r.method == "GET" -> frame(r, s)
+        what == "input" && post -> { s.usedAt = System.currentTimeMillis(); s.display?.let { d -> BrowserInput.play(d, r.form["events"].orEmpty()) }; empty(r.ex, 204) }
+        else -> empty(r.ex, 404)
+    }
 }
 
 /**
@@ -177,11 +188,11 @@ internal fun Web.browserSignInApi(id: String, method: String, body: () -> JsonOb
     })
 }
 
-private const val TICKET = "X-Trackhop-Window"
+internal const val TICKET = "X-Trackhop-Window"
 private val LANGUAGE = Regex("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*")
 
 /** What changed in the window since the page's last picture: a line of JSON, then the JPEG; 204 when nothing did for a while. */
-private fun Web.frame(r: Web.Req, s: EngineSessions.SignIn) {
+private fun Web.frame(r: Web.Req, s: EngineSessions.Shown) {
     s.seenAt = System.currentTimeMillis()
     // One waiting request per window: more would only take the server's threads.
     if (!s.watching.tryAcquire()) return empty(r.ex, 409)
@@ -200,7 +211,7 @@ private fun Web.frame(r: Web.Req, s: EngineSessions.SignIn) {
 }
 
 /** An answer that is only its code. */
-private fun empty(ex: com.sun.net.httpserver.HttpExchange, code: Int) {
+internal fun empty(ex: com.sun.net.httpserver.HttpExchange, code: Int) {
     ex.responseHeaders.set("Cache-Control", "no-store")
     ex.sendResponseHeaders(code, -1)
     ex.close()
@@ -208,19 +219,25 @@ private fun empty(ex: com.sun.net.httpserver.HttpExchange, code: Int) {
 
 private const val FRAME_WAIT_MS = 15_000L
 
-private fun Web.windowPage(back: String, s: EngineSessions.SignIn): String {
+private fun Web.windowPage(back: String, s: EngineSessions.SignIn): String = windowBox(
+    s.site.name, s,
+    """<div class="actions">${Html.postButton("$back/browser-done", env.text("browser_done_button"))} ${Html.postButton("$back/browser-close", env.text("browser_cancel_button"), "secondary")}</div>""",
+)
+
+/** The window [s] on the page of [site], with [top] above it. Its calls go to browser/… beside the page's own address ([windowCall]). */
+internal fun Web.windowBox(site: String, s: EngineSessions.Shown, top: String): String {
     fun t(name: String, vararg a: Any) = h(env.text(name, *a))
     return """<style>
 #bw-box{max-width:1280px;margin:0 auto}#bw{display:block;width:100%;height:auto;border:1px solid var(--line,#8884);border-radius:8px;touch-action:none;background:#fff;cursor:default}
 #bw-keys{position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0}#bw-type{display:none;gap:6px;margin:8px 0;align-items:center;flex-wrap:wrap}#bw-type input[type=text],#bw-type input[type=password]{flex:1 1 180px;margin:0;font-size:16px}
 #bw-type button{margin:0}@media(pointer:coarse){#bw-type{display:flex}}</style>
 <div id="bw-warn" class="card err" hidden><p>${t("browser_http_warning")}</p><p><button type="button" id="bw-go">${t("browser_http_continue")}</button></p></div>
-<div id="bw-box"><div class="actions">${Html.postButton("$back/browser-done", env.text("browser_done_button"))} ${Html.postButton("$back/browser-close", env.text("browser_cancel_button"), "secondary")}</div>
-<p class="muted">${t("browser_page_hint", s.site.name)}</p>
+<div id="bw-box">$top
+<p class="muted">${t("browser_page_hint", site)}</p>
 <div id="bw-type"><input type="password" id="bw-text" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="${t("browser_page_type")}" placeholder="${t("browser_page_type")}">
 <button type="button" class="secondary" id="bw-back" aria-label="Backspace">⌫</button><button type="button" class="secondary" id="bw-tab" aria-label="Tab">⇥</button><button type="button" class="secondary" id="bw-enter" aria-label="Enter">↵</button>
 <label><input type="checkbox" id="bw-show"> ${t("browser_page_show")}</label></div>
-<canvas id="bw" width="${maxOf(500, s.display?.width ?: 500)}" height="${maxOf(420, s.display?.height ?: 420)}" role="img" aria-label="${t("browser_page_title", s.site.name)}"></canvas>
+<canvas id="bw" width="${maxOf(500, s.display?.width ?: 500)}" height="${maxOf(420, s.display?.height ?: 420)}" role="img" aria-label="${t("browser_page_title", site)}"></canvas>
 <textarea id="bw-keys" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${t("browser_page_type")}"></textarea>
 <p id="bw-note" class="muted" role="status" aria-live="polite" data-lost="${t("browser_page_lost")}" data-taken="${t("browser_page_taken")}"></p></div>
 <script>$WINDOW_JS</script>"""

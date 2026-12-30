@@ -202,7 +202,7 @@ class BrowserSignInApiTest {
         }
         val another = BrowserEngine.profile(File("/data/users/anna"), "deezer_bridge")
         env.tokens.set("custom.1", Tokens(accessToken = "", extra = mapOf("siteProfile" to another, "siteStart" to "https://music.example/")))
-        val t = BrowserRecipeTransport(env, com.xlollx.songport.diy.HttpRecipeTransport(env.tokens))
+        val t = BrowserRecipeTransport(env)
         fun send(url: String, host: String) = kotlinx.coroutines.runBlocking { t.send(com.xlollx.songport.diy.RecipeCall("custom.1", setOf(host), "GET", url, timeoutMs = 3_000)) }
         runCatching { send("https://music.example/api", "music.example") }
         assertFalse(driven.toString(), another in driven)

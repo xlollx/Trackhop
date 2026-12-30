@@ -272,7 +272,6 @@
     <string name="web_the_list_can_be_saved_automatically">liste, istediğin biçimde (CSV, M3U, metin, JSON, Lidarr) seçtiğin bir klasöre otomatik kaydedilebilir; böylece Lidarr gibi araçlar onu okuyabilir.</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> parça</string>
     <string name="web_no_album">albüm yok</string>
-    <string name="diy_server_start_over">Baştan başla</string>
     <string name="web_this_address_does_not_answer_like">Bu adres bir Trackhop eklentisi gibi yanıt vermiyor</string>
     <string name="web_this_plugin_answers_at_another">Bu eklenti başka bir adreste yanıt veriyor</string>
     <string name="web_not_in_the_plugin_list_off">eklenti listesinde yok: kapalı</string>
@@ -1812,52 +1811,19 @@
     <string name="web_find_an_artist">Sanatçı bul</string>
     <string name="web_no_artist_matches">Eşleşen sanatçı yok.</string>
     <string name="web_calendar">Takvim</string>
-    <string name="diy_server_intro">Bilgisayarda bir adım daha gerekir. Android telefonla daha kolaydır.</string>
-    <string name="diy_server_privacy">Bu bilgisayarda okunur ve saklanmaz. Sitedeki oturumunuzu içerir: kimseye göndermeyin.</string>
-    <string name="diy_server_privacy_docker">Bu Trackhop sunucusu okur ve saklamaz. Sitedeki oturumunuzu içerir: kimseye göndermeyin.</string>
-    <string name="diy_server_step_1">Müzik dinlediğiniz siteyi açın ve oturum açın.</string>
-    <string name="diy_server_step_2">F12\'ye basıp Ağ (Network) sekmesini seçin. Sonra sayfayı yenileyin.</string>
-    <string name="diy_server_step_3">Listelerinizin olduğu sayfayı açın. Sonra bir listenizi açıp sonuna kadar kaydırın.</string>
-    <string name="diy_server_step_4">Ağ sekmesinde her şeyi HAR dosyası olarak kaydedin.</string>
-    <string name="diy_server_firefox">Firefox: listedeki herhangi bir satıra sağ tıklayın, sonra “Tümünü HAR olarak kaydet”.</string>
-    <string name="diy_server_chrome">Chrome ve Edge istemezseniz oturumunuzu dosyaya koymaz: geliştirici araçlarının ayarlarında (F1), Ağ (Network) altında “Allow to generate HAR with sensitive data” seçeneğini açın. Sonra Ağ sekmesindeki indirme düğmesini basılı tutup “Export HAR (with sensitive data)” seçin.</string>
-    <string name="diy_server_delete">İşiniz bitince dosyayı bilgisayarınızdan silin.</string>
-    <string name="diy_server_file">HAR dosyası (en çok 50 MB)</string>
-    <string name="diy_server_read">Dosyayı oku</string>
-    <string name="diy_server_not_har">HAR dosyası değil ya da yarım kalmış. Ağ sekmesinden yeniden kaydedin.</string>
-    <string name="diy_server_too_large">Dosya 50 MB\'tan büyük. Ağ sekmesindeki listeyi temizleyin, listelerinizin sayfasını yenileyin, bir liste açıp yeniden kaydedin.</string>
-    <string name="diy_server_cut">Yükleme bitmeden durdu. Yeniden deneyin.</string>
-    <string name="diy_server_no_file">Önce HAR dosyasını seçin.</string>
     <string name="diy_server_no_service">Bu hizmet artık burada değil.</string>
-    <string name="diy_server_no_cookies">Yapıştırdığınızda bu sitenin çerezi yok.</string>
-    <string name="diy_server_allow_first">Bu hizmet bir dosyayla geldi: önce izin verin.</string>
-    <string name="diy_server_no_sign_in">Bu dosyada oturumunuz yok: tarayıcı dışarıda bırakmış. Hassas verilerle kaydedin ya da sitenin çerezlerini yapıştırın.</string>
-    <string name="diy_server_no_playlists">Bu dosyada bir liste dizini tanınmadı.</string>
-    <string name="diy_server_no_songs">Bu dosyada bir listenin şarkıları tanınmadı.</string>
-    <string name="diy_server_no_other">Bu dosyada başka liste yok.</string>
-    <string name="diy_server_not_yours">Bu dosyadaki liste, bu sitedeki listeleriniz arasında değil.</string>
-    <string name="diy_server_nothing_saved">Hiçbir şey eklenmedi, dosya saklanmadı.</string>
-    <string name="diy_server_once_more">Bir kez daha kaydedin</string>
-    <string name="diy_server_retry_1">Her şeyden önce geliştirici araçlarını (F12), Ağ sekmesini açın. Sonra oturum açıkken sayfayı yenileyin.</string>
-    <string name="diy_server_retry_2">Tüm listelerinizi gösteren sayfayı açıp görünmelerini bekleyin.</string>
-    <string name="diy_server_retry_3">Önerilen değil kendi listenizi, beşten çok şarkısı olan birini açın. Son şarkıya kadar yavaşça kaydırın.</string>
-    <string name="diy_server_retry_4">Her şeyi yeniden HAR olarak kaydedip yeni dosyayı buraya yükleyin.</string>
+    <string name="diy_server_nothing_saved">Hiçbir şey eklenmedi.</string>
     <string name="diy_server_other_way">Hâlâ tanınmadı mı?</string>
-    <string name="diy_server_other_way_text">Birçok site henüz böyle okunamıyor. Sizin suçunuz değil ve başka dosya her zaman işe yaramaz. Site listeyi dosya olarak kaydedebiliyorsa ya da şarkıları metin olarak kopyalayabiliyorsanız Trackhop onları okur.</string>
+    <string name="diy_server_other_way_text">Birçok site henüz böyle okunamıyor ve bu sizin suçunuz değil. Site listeyi dosya olarak kaydedebiliyorsa ya da şarkıları metin olarak kopyalayabiliyorsanız Trackhop onları okur.</string>
     <string name="diy_server_other_way_button">Dosyadan liste getir</string>
-    <string name="diy_server_err_sign_in">Site bu oturumu kabul etmedi. Tarayıcınızda yeniden oturum açın, sonra yeni dosya kaydedin ya da çerezleri yapıştırın.</string>
-    <string name="diy_server_err_check">Site insan olduğunuzu doğrulamak istiyor. Tarayıcınızda sayfasında yanıtlayın, sonra dosyayı yeniden kaydedin.</string>
-    <string name="diy_server_check">%1$s insan olduğunuzu doğrulamak istiyor. Sitesini tarayıcınızda açıp orada yanıtlayın. Sonra burada yeniden deneyin ya da Trackhop\'a yeni dosya verin.</string>
-    <string name="diy_server_new_file">Yeni dosya yükle</string>
-    <string name="diy_server_paste">Çerezleri yapıştır</string>
-    <string name="diy_server_paste_hint">Siteye giden bir isteğin Cookie satırı, cookies.txt dosyası ya da bir çerez eklentisinin JSON\'u.</string>
-    <string name="diy_server_paste_headers">Bu site çerez olmayan bir oturum da kullanıyor: çerezler yetmezse yeni dosya yükleyin.</string>
-    <string name="diy_server_use">Bu çerezleri kullan</string>
     <string name="diy_server_remove_text">Buradaki oturumu silinir. Ondan okuyan senkronizasyonlar kalır ama durur; listelerinize dokunulmaz.</string>
     <string name="diy_server_sign_out">Oturumu kapat</string>
     <string name="diy_server_sync">Buradan yeni senkronizasyon</string>
     <string name="diy_server_asks">Nereye gider ve ne ister</string>
     <string name="diy_server_sent">Tam olarak ne gönderilir</string>
+    <string name="diy_server_window">%1$s bu bilgisayarda bir tarayıcı penceresinde açık. Her adımı orada yapın, sonra bu sayfaya dönün.</string>
+    <string name="diy_server_closed">Trackhop listelerinizi bulmadan sitenin penceresi kapatıldı. Siteyi yeniden açın.</string>
+    <string name="diy_server_reads">Düğmeye bastığınızda pencere kapanıp yeniden açılır: o andan sonra Trackhop sayfanın siteden ne istediğine bakar.</string>
     <string name="web_interrupted">Yeniden başlatmayla kesildi</string>
     <plurals name="web_unplayable_n"><item quantity="one">%1$s çalınamayan parça</item><item quantity="other">%1$s çalınamayan parça</item></plurals>
     <plurals name="web_swapped_n"><item quantity="one">hizmetinin değiştirdiği %1$s parça</item><item quantity="other">hizmetinin değiştirdiği %1$s parça</item></plurals>
@@ -1867,7 +1833,6 @@
     <string name="web_key_sent_changes">Anahtarının gönderilme biçimi değişiyor: %1$s → %2$s</string>
     <string name="web_no_key">anahtar yok</string>
     <plurals name="web_diy_looked"><item quantity="one">Sitenin %1$s isteğine bakıldı.</item><item quantity="other">Sitenin %1$s isteğine bakıldı.</item></plurals>
-    <plurals name="web_diy_looked_found"><item quantity="one">Sitenin %1$s isteğine bakıldı, bulunan: %2$s.</item><item quantity="other">Sitenin %1$s isteğine bakıldı, bulunan: %2$s.</item></plurals>
     <string name="web_folder_not_writable">Trackhop\'un çalıştığı kullanıcı (%2$s), %1$s veri klasörüne yazamıyor.</string>
     <string name="web_your_services">hizmetleriniz</string>
     <string name="web_your_plays_on">%1$s dinlemeleriniz %2$s</string>

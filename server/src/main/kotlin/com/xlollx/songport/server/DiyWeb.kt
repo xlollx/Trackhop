@@ -13,20 +13,30 @@ import com.xlollx.songport.diy.RecipeRow
 import com.xlollx.songport.diy.RowField
 import com.xlollx.songport.diy.SiteReport
 import com.xlollx.songport.server.Html.h
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /*
- * "A service that's missing" on Desktop and Docker: the pages /connectors/missing and /connectors/custom.N, over [ServerDiy].
- * The API and the command line are in ApiDiy.kt, the words in DiyTexts.kt.
+ * "A service that's missing" on Desktop and Docker: the guide at /connectors/missing (its window, where the browser is a container's, at
+ * /connectors/missing/browser) and each service at /connectors/custom.N, over [ServerDiy]. The API and the command line are in ApiDiy.kt,
+ * the words in DiyTexts.kt.
  */
 
 private const val GUIDE = "/connectors/missing"
 
 internal fun stateText(s: State) = "diy_state_" + s.name.lowercase()
 
-internal fun Web.refusedText(w: ServerDiy.Refused) = if (w == ServerDiy.Refused.FULL) diyText(w.text, DiyServices.MAX) else diyText(w.text)
+internal fun Web.refusedText(w: ServerDiy.Refused): String = when (w) {
+    ServerDiy.Refused.FULL -> diyText(w.text, DiyServices.MAX)
+    ServerDiy.Refused.PASSWORD -> env.text(w.text)
+    ServerDiy.Refused.OWNER -> LocalOwner.NEEDED
+    ServerDiy.Refused.NO_BROWSER -> BrowserEngine.needed(env, diyText("diy_missing_title"))
+    else -> diyText(w.text)
+}
 
-internal fun Web.troubleText(d: DiyDraft, t: DiyDraft.Trouble) =
-    if (t == DiyDraft.Trouble.KNOWN) diyText(t.text, d.known?.familyName.orEmpty()) else diyText(t.text)
+/** The window's own reason, where it is that. None of them asks for a pasted session here: there is no such way. */
+internal fun Web.troubleText(d: DiyDraft, t: DiyDraft.Trouble): String =
+    if (t != DiyDraft.Trouble.WINDOW) diyText(t.text)
+    else env.text((d.problem ?: "browser_error_start").let { if (it == "browser_error_start" || it == "browser_error_not_signed_in") "browser_error_only" else it }, d.host)
 
 // ---------------------------------------------------------------------------------------- where it shows
 
@@ -58,27 +68,6 @@ private fun Web.quietly(ex: HttpExchange, what: () -> Unit) {
     }
 }
 
-/** A HAR file posted by one of the pages; false when [path] is not one of theirs. */
-internal fun Web.diyUpload(ex: HttpExchange, path: List<String>, type: String): Boolean {
-    if (ServerDiy.services == null || path.size != 3 || path[0] != "connectors" || path[2] !in setOf("file", "teach")) return false
-    val number = if (path[1] == "missing") 0 else DiyServices.numberOf(path[1]) ?: return false
-    quietly(ex) {
-        val signIn = number > 0 && path[2] == "file"
-        val page = if (number > 0) "/connectors/${DiyServices.id(number)}" else GUIDE
-        val to = try {
-            MultipartStream.file(type, ex.requestBody) { if (signIn) ServerDiy.signIn(env, number, it) else ServerDiy.begin(env, it, number) }
-                ?: throw ServerDiy.Refusal(ServerDiy.Refused.NO_FILE)
-            if (signIn) page else GUIDE
-        } catch (e: ServerDiy.Refusal) {
-            "$page?why=${e.why.code}"
-        } catch (_: MultipartToDisk.Incomplete) {
-            "$page?why=${ServerDiy.Refused.CUT.code}"
-        }
-        redirect(ex, to)
-    }
-    return true
-}
-
 /** /connectors/missing and /connectors/custom.N; false when [rest] is neither, or there is no such thing here. */
 internal fun Web.diyPages(r: Web.Req, rest: List<String>): Boolean {
     val services = ServerDiy.services ?: return false
@@ -87,6 +76,7 @@ internal fun Web.diyPages(r: Web.Req, rest: List<String>): Boolean {
         val s = if (n == 0) null else services.get(n)
         when {
             rest.size == 2 && rest[1] == "send" -> sendPage(r, services, s)
+            n == 0 && rest.size > 1 && rest[1] in setOf("browser", "band") -> sitePage(r, rest.drop(1))
             rest.size > 1 || n > 0 && s == null -> send(r.ex, 404, errorPage(404))
             s == null -> guidePage(r)
             else -> servicePage(r, services, s)
@@ -95,64 +85,124 @@ internal fun Web.diyPages(r: Web.Req, rest: List<String>): Boolean {
     return true
 }
 
+/** Opens a guide's window for the person at the page; where the page goes next. A window opens only behind a password, and on a computer only for its owner, as for any sign-in ([browserRoutes]). */
+private fun Web.opening(r: Web.Req, back: String, begin: (WindowStart) -> DiyDraft): String = try {
+    if (unprotected) throw ServerDiy.Refusal(ServerDiy.Refused.PASSWORD)
+    if (!ownerHere(r)) throw ServerDiy.Refusal(ServerDiy.Refused.OWNER)
+    begin(lookOf(r))
+    GUIDE
+} catch (e: ServerDiy.Refusal) {
+    "$back?why=${e.why.code}"
+} catch (e: ServerDiy.Known) {
+    "$back?has=${q(e.service.id)}"
+}
+
 private fun Web.why(r: Web.Req): String =
-    ServerDiy.Refused.entries.firstOrNull { it.code == r.query["why"] }?.let { """<div class="card err">${h(refusedText(it))}</div>""" }.orEmpty()
+    ServerDiy.Refused.entries.firstOrNull { it.code == r.query["why"] }?.let { """<div class="card err">${h(refusedText(it))}</div>""" }.orEmpty() +
+        r.query["has"]?.let { id -> com.xlollx.songport.providers.Providers.services().firstOrNull { it.id == id } }?.let {
+            """<div class="card"><p>${h(diyText("diy_known", it.familyName))}</p><p><a class="button" href="/connectors/add?service=${q(it.id)}">${h(diyText("diy_known_connect", it.familyName))}</a></p></div>"""
+        }.orEmpty()
 
 private fun Web.guideAction(r: Web.Req): String {
+    if (r.form["action"] == "begin") return opening(r, GUIDE) { ServerDiy.begin(env, r.form["address"].orEmpty(), it) }
     val d = ServerDiy.draft(env) ?: return GUIDE
     when (r.form["action"]) {
-        "over" -> ServerDiy.drop(env)
+        "over" -> { ServerDiy.drop(env); return if (d.number > 0) "/connectors/${DiyServices.id(d.number)}" else GUIDE }
+        "signedin" -> { d.signedIn(); d.leaves(DiyDraft.Step.SIGN_IN) }
+        "next" -> d.next()
+        "skip" -> d.skip()
         "choose" -> d.choose(r.form["list"]?.toIntOrNull())
         "another" -> d.another()
         "again" -> d.again()
+        // It may open a window.
+        "back" -> return opening(r, GUIDE) { d.back(); d }
         "swap" -> { val a = RowField.of(r.form["a"].orEmpty()); val b = RowField.of(r.form["b"].orEmpty()); if (a != null && b != null) d.swap(a, b) }
-        "cookies" -> if (!d.paste(r.form["cookies"].orEmpty())) return "$GUIDE?why=${ServerDiy.Refused.NO_COOKIES.code}"
         "keep" -> return d.keep(r.form["name"].orEmpty())?.let { "/connectors/${it.id}" } ?: "$GUIDE?name=1"
     }
     return GUIDE
 }
 
+/** The window closes in a moment: the page that follows already says so. */
+private fun DiyDraft.leaves(s: DiyDraft.Step) { val until = System.currentTimeMillis() + 2_000; while (step == s && System.currentTimeMillis() < until) Thread.sleep(50) }
+
+private fun Web.over(): String = "<p>${Html.postButton(GUIDE, env.text("browser_cancel_button"), "link", mapOf("action" to "over"))}</p>"
+private fun Web.shown(d: DiyDraft) = d.step.onSite && d.window != null && BrowserEngine.place?.shown == true
+
 private fun Web.guidePage(r: Web.Req) {
     if (r.method == "POST") return redirect(r.ex, guideAction(r))
     val title = diyText("diy_missing_title")
     val d = ServerDiy.draft(env) ?: return send(r.ex, 200, page(title, why(r) + startPage()))
-    if (d.step == DiyDraft.Step.READING) {
-        val body = """<div class="card" role="status"><h3>${h(diyText("diy_reading"))}</h3><progress></progress></div>"""
-        return send(r.ex, 200, page(title, body, refresh = 2))
-    }
-    val body = when (d.step) {
+    val step = d.step
+    if (step == DiyDraft.Step.DONE) { ServerDiy.done(env); return redirect(r.ex, "/connectors/${DiyServices.id(d.number)}") }
+    if (shown(d)) return redirect(r.ex, "$GUIDE/browser")
+    val body = when (step) {
+        DiyDraft.Step.READING -> """<div class="card" role="status"><h3>${h(diyText("diy_reading"))}</h3><progress></progress></div>"""
         DiyDraft.Step.TROUBLE -> troublePage(d)
         DiyDraft.Step.SONGS -> songsPage(d, wrongName = r.query["name"] == "1")
-        else -> choosePage(d)
+        DiyDraft.Step.CHOOSE_PLAYLISTS, DiyDraft.Step.CHOOSE_SONGS -> choosePage(d)
+        else -> """<p class="muted">${h(diyText("diy_server_window", d.host))}</p>""" + band(d)
     }
-    send(r.ex, 200, page(title, why(r) + body + "<p>${Html.postButton(GUIDE, diyText("diy_server_start_over"), "link", mapOf("action" to "over"))}</p>"))
+    send(r.ex, 200, page(title, why(r) + body + over(), refresh = if (step == DiyDraft.Step.READING) 2 else null))
 }
 
-private fun Web.fileForm(action: String, style: String = ""): String {
-    val privacy = diyText(if (edition == Html.Edition.DESKTOP) "diy_server_privacy" else "diy_server_privacy_docker")
-    return """<form method="post" action="$action" enctype="multipart/form-data"><label>${h(diyText("diy_server_file"))} <input type="file" name="file" accept=".har,application/json" required></label>
-<p class="muted">${h(privacy)} ${h(diyText("diy_server_delete"))}</p><p><button class="$style">${h(diyText("diy_server_read"))}</button></p></form>"""
+/** Where the guide is while its user is on the site, above the site's window or beside it: kept as it is now by the page itself, without loading it again. */
+private fun Web.band(d: DiyDraft): String = """<div id="diy-band">${bandHtml(d)}</div>
+<script>(function(){var b=document.getElementById('diy-band'),was=null;function f(){fetch('$GUIDE/band',{credentials:'same-origin',cache:'no-store'}).then(function(r){
+if(r.status!==200)return location.replace('$GUIDE');return r.text().then(function(t){if(was!==null&&t!==was)b.innerHTML=t;was=t;setTimeout(f,1200)})}).catch(function(){setTimeout(f,3000)})}f()})()</script>"""
+
+private fun Web.bandHtml(d: DiyDraft): String {
+    fun button(name: String, action: String, style: String = "") = Html.postButton(GUIDE, diyText(name), style, mapOf("action" to action))
+    fun card(title: String, more: String) = """<div class="card"><h3>${h(diyText(title))}</h3>$more</div>"""
+    val step = d.step
+    if (step == DiyDraft.Step.SIGN_IN) return card("diy_step_1",
+        (if (d.asked) """<p role="status">${h(diyText("diy_asked_sign_in"))}</p>""" else "") +
+            """<p class="muted">${h(diyText("diy_step_1_note"))}${if (d.kind == DiyDraft.Kind.VISIT) "" else " " + h(diyText("diy_server_reads"))}</p><p>${button("diy_signed_in", "signedin")}</p>""")
+    val playlists = step == DiyDraft.Step.PLAYLISTS
+    if (!playlists && step != DiyDraft.Step.PLAYLIST) return """<div class="card" role="status"><progress></progress></div>"""
+    val title = if (playlists) "diy_step_2" else "diy_step_3"
+    val list = when (val f = d.found()) { is com.xlollx.songport.diy.Finding.Sure -> f.list; is com.xlollx.songport.diy.Finding.Ask -> f.lists.first(); else -> null }
+    if (list != null) return card(title, """<p class="ok" role="status">✓ ${h(diyCount(if (playlists) "diy_found_playlists" else "diy_found_songs", list.rowsRead, list.rowsRead))}</p><p>${button("diy_next", "next")}</p>""")
+    if (!d.stuck) return card(title, """<p class="muted">${h(diyText("diy_looking"))}</p><progress></progress>""")
+    val skip = if (playlists) button("diy_skip", "skip", "secondary") else ""
+    return card(title, """<p role="status">${h(diyText(notFoundText(d.reason)))}</p><p class="muted">${h(foundSoFar(d))}</p><div class="actions">$skip <a class="button secondary" href="$GUIDE/send">${h(diyText("diy_send_how"))}</a></div>""")
 }
 
-/** Four small drawings in the page's own colours: they say nothing the words beside them do not. */
-private val FIGURES = listOf(
-    // A site, signed in.
-    """<rect x="4" y="6" width="112" height="60" rx="6"/><path d="M4 18h112"/><circle cx="11" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/><circle cx="60" cy="34" r="7"/><path d="M46 56c2-10 26-10 28 0"/><path d="M84 50l5 5 10-12" stroke-width="3"/>""",
-    // The developer tools at the bottom of the window, their Network tab chosen.
-    """<rect x="4" y="6" width="112" height="60" rx="6"/><path d="M4 18h112M4 40h112M4 50h112"/><rect x="38" y="40" width="30" height="10" fill="currentColor" fill-opacity=".35"/><path d="M12 45h18M76 45h18M12 56h70M12 61h52"/><text x="60" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">F12</text>""",
-    // Playlists, then one of them to its end.
-    """<rect x="4" y="6" width="50" height="60" rx="6"/><rect x="10" y="13" width="16" height="16" rx="2"/><rect x="32" y="13" width="16" height="16" rx="2" fill="currentColor" fill-opacity=".35"/><rect x="10" y="36" width="16" height="16" rx="2"/><rect x="32" y="36" width="16" height="16" rx="2"/><path d="M58 36h9M63 32l4 4-4 4"/><rect x="72" y="6" width="44" height="60" rx="6"/><path d="M79 16h24M79 25h24M79 34h24M79 43h24M79 52h24M110 14v42M106 52l4 5 4-5"/>""",
-    // Everything in one file.
-    """<path d="M42 6h28l12 12v48H42z"/><path d="M70 6v12h12"/><text x="62" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">HAR</text><path d="M62 40v16M55 50l7 7 7-7" stroke-width="3"/>""",
-)
+/** A list seen and not to be repeated is another thing than no list. */
+private fun notFoundText(why: NotFound?) = when (why) {
+    null, NotFound.NO_LIST, NotFound.NOTHING_SEEN -> "diy_no_list"
+    NotFound.WRITES, NotFound.KEY, NotFound.OTHER_SITE -> "diy_not_repeated"
+    else -> "diy_unreadable"
+}
+
+/** The site's window in Trackhop's page, what that page asks of it, and the guide's band alone ([band]). */
+private fun Web.sitePage(r: Web.Req, rest: List<String>) {
+    val d = if (unprotected) null else ServerDiy.draft(env)
+    when {
+        rest == listOf("band") && r.method == "GET" -> if (d == null || !d.step.onSite) empty(r.ex, 204) else send(r.ex, 200, bandHtml(d))
+        rest == listOf("browser") && r.method == "GET" ->
+            if (d == null || !shown(d)) redirect(r.ex, GUIDE) else send(r.ex, 200, page(diyText("diy_missing_title"), windowBox(d.host, d.window!!, band(d) + over()), wide = true))
+        rest.size == 2 && rest[0] == "browser" -> windowCall(r, d?.window, rest[1])
+        else -> send(r.ex, 404, errorPage(404))
+    }
+}
+
+/** A form of one button that opens the browser's window: with the look of this one ([LOOK_FIELDS]). */
+private fun Web.openForm(at: String, action: String, label: String, more: String = "", style: String = "", id: String = "diy-$action"): String =
+    """<form method="post" action="$at" id="$id"><input type="hidden" name="action" value="$action">$LOOK_FIELDS$more<p><button class="$style">${h(label)}</button></p></form>""" + lookScript(id)
+
+/** Whether a window can open for whoever is at the page; else what is needed for it. */
+private fun Web.noWindow(): String? = when {
+    !ServerDiy.hasBrowser(env) -> h(refusedText(ServerDiy.Refused.NO_BROWSER)) +
+        if (BrowserEngine.place == null && BrowserEngine.missing == "container") """ <a href="https://trackhop.org/guide/docker#sign-in-with-the-browser">${h(env.text("browser_guide"))}</a>""" else ""
+    unprotected -> h(refusedText(ServerDiy.Refused.PASSWORD))
+    else -> null
+}
 
 private fun Web.startPage(): String {
-    val steps = FIGURES.mapIndexed { i, f ->
-        val more = if (i == FIGURES.lastIndex) listOf("diy_server_firefox", "diy_server_chrome").joinToString("") { """<br><span class="muted">${h(diyText(it))}</span>""" } else ""
-        """<li><svg viewBox="0 0 120 72" width="120" height="72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">$f</svg><span><b>${i + 1}.</b> ${h(diyText("diy_server_step_${i + 1}"))}$more</span></li>"""
-    }.joinToString("")
-    return """<p>${h(diyText("diy_missing_desc"))}</p><p class="muted">${h(diyText("diy_server_intro"))}</p>
-<div class="card"><ol class="diy-steps">$steps</ol></div><div class="card">${fileForm("$GUIDE/file")}</div>
+    val intro = "<p>${h(diyText("diy_missing_desc"))}</p>"
+    noWindow()?.let { return """$intro<div class="card"><p>$it</p></div>""" }
+    val field = """<label for="address">${h(diyText("diy_address_field"))}</label><input id="address" type="text" name="address" inputmode="url" maxlength="500" placeholder="${h(diyText("diy_address_example"))}" autocomplete="off" autocapitalize="none" spellcheck="false" required>"""
+    return """$intro<div class="card"><p>${h(diyText("diy_address_text"))}</p>${noSandbox()}${openForm(GUIDE, "begin", diyText("diy_open_site"), field)}</div>
 <p class="muted">${h(diyText("diy_address_note"))}</p><p class="muted">${h(diyText("diy_address_terms"))}</p>"""
 }
 
@@ -169,40 +219,22 @@ private fun Web.choosePage(d: DiyDraft): String {
             Html.postButton(GUIDE, diyText("diy_choose_this"), "", mapOf("action" to "choose", "list" to "$i")) + "</div>"
     }
     return "<h2>${h(diyText((if (several) "diy_choose_" else "diy_confirm_") + if (playlists) "playlists" else "songs"))}</h2>" + cards.joinToString("") +
-        "<p>${Html.postButton(GUIDE, diyText(if (several) "diy_neither" else "diy_songs_no"), "secondary", mapOf("action" to "choose", "list" to "none"))}</p>"
+        "<p>${Html.postButton(GUIDE, diyText(if (several) "diy_neither" else "diy_not_this"), "secondary", mapOf("action" to "choose", "list" to "none"))}</p>"
 }
 
-/** What the file did show, and what became of it: one that shows no list still says something. */
+/** What was looked at, and what became of it. */
 internal fun Web.foundSoFar(d: DiyDraft): String {
-    // The other reasons say no more than the trouble itself.
+    // The other reasons say no more than the words beside it.
     val why = d.reason?.takeIf { it in setOf(NotFound.PAGES, NotFound.IN_PAGE, NotFound.TOO_BIG, NotFound.CODES_ONLY, NotFound.NO_CODES) }?.words
-    val seen = d.playlistsFound?.let { tp("web_diy_looked_found", d.calls, d.calls, diyCount("diy_n_playlists", it, it)) } ?: tp("web_diy_looked", d.calls, d.calls)
-    return listOfNotNull(why, seen, diyText("diy_server_nothing_saved")).joinToString(" ")
+    return listOfNotNull(why, tp("web_diy_looked", d.seen, d.seen), diyText("diy_server_nothing_saved")).joinToString(" ")
 }
 
 private fun Web.troublePage(d: DiyDraft): String {
     val t = d.trouble ?: return ""
-    val sb = StringBuilder("""<div class="card" role="status"><h3>${h(troubleText(d, t))}</h3>""")
-    if (t.site) sb.append("""<p>${h(foundSoFar(d))}</p>""")
-    d.known?.let { sb.append("""<p><a class="button" href="/connectors/add?service=${q(it.id)}">${h(diyText("diy_known_connect", it.familyName))}</a></p>""") }
-    if (t.again) sb.append("<p>${Html.postButton(GUIDE, diyText("diy_try_again"), "", mapOf("action" to "again"))}</p>")
-    sb.append("</div>")
-    if (t.cookies) sb.append(cookiesForm(GUIDE, d.recipe))
-    if (t != DiyDraft.Trouble.KNOWN) {
-        val action = if (d.teach > 0) "/connectors/${DiyServices.id(d.teach)}/teach" else "$GUIDE/file"
-        val how = if (t.cookies) """<p class="muted">${h(diyText("diy_server_chrome"))}</p>""" else ""
-        val steps = if (t.record) "<ol>" + (1..4).joinToString("") { "<li>${h(diyText("diy_server_retry_$it"))}</li>" } + "</ol>" else ""
-        sb.append("""<div class="card"><h3>${h(diyText(if (t.record) "diy_server_once_more" else "diy_server_new_file"))}</h3>$steps$how${fileForm(action, if (t.record) "" else "secondary")}</div>""")
-    }
-    val send = if (t.send) """<p><a class="button secondary" href="$GUIDE/send">${h(diyText("diy_send_how"))}</a></p>""" else ""
-    if (t.site) sb.append("""<div class="card"><h3>${h(diyText("diy_server_other_way"))}</h3><p>${h(diyText("diy_server_other_way_text"))}</p><p><a class="button secondary" href="/connectors/csv">${h(diyText("diy_server_other_way_button"))}</a></p>$send</div>""")
+    val again = if (t.again) Html.postButton(GUIDE, diyText("diy_try_again"), "", mapOf("action" to "again")) else ""
+    val sb = StringBuilder("""<div class="card" role="status"><h3>${h(troubleText(d, t))}</h3><div class="actions">$again${openForm(GUIDE, "back", diyText(if (t == DiyDraft.Trouble.SIGN_IN) "diy_sign_in_now" else "diy_open_site"), style = if (t.again) "secondary" else "")}</div></div>""")
+    if (t.send) sb.append("""<div class="card"><h3>${h(diyText("diy_server_other_way"))}</h3><p>${h(diyText("diy_server_other_way_text"))}</p><p><a class="button secondary" href="/connectors/csv">${h(diyText("diy_server_other_way_button"))}</a></p><p><a class="button secondary" href="$GUIDE/send">${h(diyText("diy_send_how"))}</a></p></div>""")
     return sb.toString()
-}
-
-private fun Web.cookiesForm(action: String, r: Recipe?): String {
-    val headers = if (r != null && r.session.headers.isNotEmpty()) """<p class="muted">${h(diyText("diy_server_paste_headers"))}</p>""" else ""
-    return """<form method="post" action="$action" class="card"><input type="hidden" name="action" value="cookies"><h3>${h(diyText("diy_server_paste"))}</h3><label for="cookies">${h(diyText("diy_server_paste_hint"))}</label>
-<textarea id="cookies" name="cookies" rows="3" autocomplete="off" spellcheck="false" required></textarea>$headers<p><button class="secondary">${h(diyText("diy_server_use"))}</button></p></form>"""
 }
 
 private fun columnName(f: RowField) = when (f) { RowField.TITLE -> "diy_col_title"; RowField.ARTISTS -> "diy_col_artist"; else -> "diy_col_album" }
@@ -260,7 +292,7 @@ private fun Web.songsPage(d: DiyDraft, wrongName: Boolean): String {
     trouble?.let { sb.append("""<p class="err">${h(it)}</p>""") }
     val again = if (trouble == null) "" else Html.postButton(GUIDE, diyText("diy_try_again"), "", mapOf("action" to "again"))
     sb.append("""<div class="actions">$again${Html.postButton(GUIDE, diyText("diy_songs_no"), "secondary", mapOf("action" to "another"))}</div></div>""")
-    if (d.teach > 0) return sb.append("<p>${Html.postButton(GUIDE, yes, "", mapOf("action" to "keep"))}</p>").toString()
+    if (d.kind == DiyDraft.Kind.TEACH) return sb.append("<p>${Html.postButton(GUIDE, yes, "", mapOf("action" to "keep"))}</p>").toString()
     val wrong = if (wrongName) """<p class="err">${h(diyText("diy_name_wrong"))}</p>""" else ""
     return sb.append(
         """<form method="post" action="$GUIDE" class="card"><input type="hidden" name="action" value="keep"><h3>${h(diyText("diy_name_title"))}</h3>$wrong
@@ -273,16 +305,14 @@ private fun Web.songsPage(d: DiyDraft, wrongName: Boolean): String {
 
 private fun Web.serviceAction(r: Web.Req, services: DiyServices, s: DiyService): String {
     val back = "/connectors/${s.id}"
-    try {
-        when (r.form["action"]) {
-            "allow" -> services.allow(s.number)
-            "again" -> services.mended(s.number)
-            "signout" -> services.signOut(s.number)
-            "answered" -> services.answered(s.number)
-            "cookies" -> ServerDiy.signIn(env, s.number, r.form["cookies"].orEmpty())
-            "remove" -> { services.remove(s.number); return "/connectors" }
-        }
-    } catch (e: ServerDiy.Refusal) { return "$back?why=${e.why.code}" }
+    when (r.form["action"]) {
+        "visit" -> return opening(r, back) { ServerDiy.begin(env, DiyDraft.Kind.VISIT, s.number, it) }
+        "teach" -> return opening(r, back) { ServerDiy.begin(env, DiyDraft.Kind.TEACH, s.number, it) }
+        "again" -> services.mended(s.number)
+        "signout" -> services.signOut(s.number)
+        "answered" -> services.answered(s.number)
+        "remove" -> { services.remove(s.number); return "/connectors" }
+    }
     return back
 }
 
@@ -292,34 +322,31 @@ private fun Web.servicePage(r: Web.Req, services: DiyServices, s: DiyService) {
     fun button(name: String, action: String, style: String = "") = Html.postButton(back, diyText(name), style, mapOf("action" to action))
     val said = when (s.state) {
         State.READY -> diyText("diy_note")
-        State.RECEIVED -> diyText("diy_received_text", s.name)
+        State.RECEIVED -> diyText("diy_received_text", s.name, DiyGuide.siteOf(s.start?.toHttpUrlOrNull()?.host.orEmpty()))
         State.SIGN_IN -> diyText("diy_text_sign_in", s.name)
-        State.CHECK -> diyText("diy_server_check", s.name)
+        State.CHECK -> diyText("diy_check", s.name)
         State.CHANGED -> diyText("diy_text_changed", s.name)
         State.FAILING -> diyText("diy_paused", s.name)
         State.NEWER -> diyText("diy_newer", s.name)
         State.DAMAGED -> diyText("diy_text_damaged", s.name)
     }
+    val closed = noWindow()
+    fun open(action: String, label: String, style: String = "") = if (closed == null) openForm(back, action, diyText(label), style = style) else ""
     val ways = when (s.state) {
-        State.READY -> """<div class="actions"><a class="button" href="/syncs/new?src=${s.id}">${h(diyText("diy_server_sync"))}</a> ${button("diy_server_sign_out", "signout", "secondary")}</div>"""
-        State.CHECK, State.FAILING -> "<p>${button("diy_try_again", "again")}</p>"
+        State.READY -> """<div class="actions"><a class="button" href="/syncs/new?src=${s.id}">${h(diyText("diy_server_sync"))}</a> ${button("diy_server_sign_out", "signout", "secondary")}${open("teach", "diy_teach", "secondary")}</div>"""
+        State.SIGN_IN -> """<div class="actions">${open("visit", "diy_sign_in_now")}${open("teach", "diy_teach", "secondary")}</div>"""
+        State.CHECK -> """<div class="actions">${open("visit", "diy_open_site")}${button("diy_try_again", "again", "secondary")}</div>"""
+        State.FAILING -> """<div class="actions">${button("diy_try_again", "again")}${open("teach", "diy_teach", "secondary")}</div>"""
+        State.CHANGED, State.RECEIVED -> open("teach", "diy_teach")
         else -> ""
-    }
+    } + if (closed != null && s.start != null) """<p class="muted">$closed</p>""" else ""
     val body = StringBuilder(why(r))
     body.append("""<div class="card"><div class="who">${logo(s.id, 40)}<div><span class="badge">${h(diyText("diy_made_by_you"))}</span><br>${stateHtml(s)}</div></div><p>${h(said)}</p>$ways</div>""")
     // After its first sync that worked, once: whatever the user answers, it is not asked again.
     if (s.state == State.READY && services.askable(s.number, env.store.data)) body.append(
         """<div class="card" id="send"><p>${h(diyText("diy_send_question", s.name))}</p><div class="actions"><a class="button secondary" href="$back/send">${h(diyText("diy_send_see"))}</a> ${button("diy_send_no", "answered", "link")}</div></div>""",
     )
-    val recipe = s.recipe
-    if (recipe != null && s.state == State.RECEIVED) body.append("""<div class="card">${asksHtml(recipe)}<p>${button("diy_allow", "allow")}</p></div>""")
-    else if (recipe != null) {
-        val chrome = """<p class="muted">${h(diyText("diy_server_chrome"))}</p>"""
-        if (s.state == State.SIGN_IN || s.state == State.CHECK) body.append("""<div class="card"><h3>${h(diyText("diy_server_new_file"))}</h3>$chrome${fileForm("$back/file")}</div>""").append(cookiesForm(back, recipe))
-        val steps = (1..4).joinToString("") { "<li>${h(diyText("diy_server_step_$it"))}</li>" }
-        body.append("""<details class="card"${if (s.state == State.CHANGED) " open" else ""}><summary>${h(diyText("diy_teach"))}</summary><ol>$steps</ol><p class="muted">${h(diyText("diy_server_firefox"))}</p>$chrome${fileForm("$back/teach")}</details>""")
-        body.append("""<details class="card"><summary>${h(diyText("diy_server_asks"))}</summary>${asksHtml(recipe)}</details>""")
-    }
+    s.recipe?.let { body.append("""<details class="card"><summary>${h(diyText("diy_server_asks"))}</summary>${asksHtml(it)}</details>""") }
     val sure = diyText("diy_remove_title", s.name) + " " + diyText("diy_server_remove_text")
     body.append("<p>${Html.postButton(back, env.text("remove"), "danger", mapOf("action" to "remove"), confirm = sure)}</p>")
     send(r.ex, 200, page(s.name, body.toString()))
@@ -328,19 +355,19 @@ private fun Web.servicePage(r: Web.Req, services: DiyServices, s: DiyService) {
 // ---------------------------------------------------------------------------------------- what would be sent
 
 /**
- * The whole text about a site, as it is and cannot be changed, before anything leaves: of the service [s], or of the file at hand. Then a file, or GitHub's own page with the
+ * The whole text about a site, as it is and cannot be changed, before anything leaves: of the service [s], or of the guide at hand. Then a file, or GitHub's own page with the
  * text in it, which the user posts or not. This server sends nothing.
  */
 private fun Web.sendPage(r: Web.Req, services: DiyServices, s: DiyService?) {
     val back = s?.let { "/connectors/${it.id}" } ?: GUIDE
     val draft = if (s == null) ServerDiy.draft(env) else null
-    if (if (s == null) draft?.trouble?.send != true else !services.madeHere(s.number)) return redirect(r.ex, back)
-    val report = if (s == null) draft?.report(version) else runCatching { SiteReport.of(s.recipe!!, version) }.getOrNull()
+    val report = if (s == null) draft?.report(version, fresh = r.method == "GET") else runCatching { SiteReport.of(s.recipe!!, version) }.getOrNull()
+    if (if (s == null) draft?.sends != true else !services.madeHere(s.number)) return redirect(r.ex, back)
     val title = diyText("diy_send_title")
     val cancel = """<a href="$back">${h(env.text("cancel"))}</a>"""
     if (report == null) return send(r.ex, 200, page(title, """<div class="card"><p>${h(diyText("diy_send_none"))}</p><p>$cancel</p></div>"""))
     if (r.method == "POST") {
-        // Only the text that was shown: another one since (the site taught again, another file) is shown first.
+        // Only the text that was shown: another one since (the site taught again, more of it seen) is shown first.
         if (r.form["text"] != report.sha256) return redirect(r.ex, "$back/send")
         if (s != null) services.answered(s.number)
         return if (r.form["action"] == "opened") redirect(r.ex, "$back/send") else attachment(r, report.fileName, report.text, "text/plain")

@@ -24,28 +24,35 @@ import java.util.concurrent.TimeUnit
  * browser said it is ([BrowserIdentity]).
  */
 internal object EngineSessions {
-    enum class Step { OPENING, OPEN, CHECKING, DONE, FAILED }
-
-    /** One sign-in, from the button to its outcome. */
-    class SignIn(val site: WebSite) {
+    /** A window that Trackhop's page can show, to one page at a time. */
+    abstract class Shown {
         /** Known only to the page that shows the window now. */
         @Volatile private var ticket: String? = null
         /** One page waits for the next picture at a time. */
         val watching = java.util.concurrent.Semaphore(1)
+        /** The last time the page showing the window was there, and the last time the user did something. */
+        @Volatile var seenAt = System.currentTimeMillis()
+        @Volatile var usedAt = System.currentTimeMillis()
+        abstract val running: Boolean
+        abstract val display: Rfb?
+
+        /** The window is the caller's page's from now on: a new ticket, and the page that had it before is told so. */
+        fun claim(): String = java.math.BigInteger(200, java.security.SecureRandom()).toString(36).padStart(39, '0').also { ticket = it }
+        fun has(given: String?): Boolean { val t = ticket; return t != null && given != null && MessageDigest.isEqual(t.toByteArray(), given.toByteArray()) }
+    }
+
+    enum class Step { OPENING, OPEN, CHECKING, DONE, FAILED }
+
+    /** One sign-in, from the button to its outcome. */
+    class SignIn(val site: WebSite) : Shown() {
         @Volatile var step = Step.OPENING
         @Volatile var message: String? = null
         @Volatile internal var window: PlainWindow? = null
         /** The user said "I have signed in" (true) or "Close" (false). */
         @Volatile internal var said: Boolean? = null
-        /** The last time the page showing the window was there, and the last time the user did something. */
-        @Volatile var seenAt = System.currentTimeMillis()
-        @Volatile var usedAt = System.currentTimeMillis()
-        val running: Boolean get() = step != Step.DONE && step != Step.FAILED
-        val display: Rfb? get() = window?.display
+        override val running: Boolean get() = step != Step.DONE && step != Step.FAILED
+        override val display: Rfb? get() = window?.display
 
-        /** The window is the caller's page's from now on: a new ticket, and the page that had it before is told so. */
-        fun claim(): String = java.math.BigInteger(200, java.security.SecureRandom()).toString(36).padStart(39, '0').also { ticket = it }
-        fun has(given: String?): Boolean { val t = ticket; return t != null && given != null && MessageDigest.isEqual(t.toByteArray(), given.toByteArray()) }
         fun finish(signedIn: Boolean) { said = signedIn }
     }
 

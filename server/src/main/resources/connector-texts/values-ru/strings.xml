@@ -272,7 +272,6 @@
     <string name="web_the_list_can_be_saved_automatically">список можно автоматически сохранять в нужном формате (CSV, M3U, текст, JSON, Lidarr) в выбранную папку, чтобы такие инструменты, как Lidarr, могли его читать.</string>
     <string name="web_tracks_3">Треков: &lt;b>%1$s&lt;/b></string>
     <string name="web_no_album">без альбома</string>
-    <string name="diy_server_start_over">Начать заново</string>
     <string name="web_this_address_does_not_answer_like">Этот адрес не отвечает как плагин Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Этот плагин отвечает по другому адресу</string>
     <string name="web_not_in_the_plugin_list_off">нет в списке плагинов: выключен</string>
@@ -1812,52 +1811,19 @@
     <string name="web_find_an_artist">Найти исполнителя</string>
     <string name="web_no_artist_matches">Нет подходящих исполнителей.</string>
     <string name="web_calendar">Календарь</string>
-    <string name="diy_server_intro">На компьютере нужен ещё один шаг. С телефоном Android проще.</string>
-    <string name="diy_server_privacy">Он читается на этом компьютере и не хранится. В нём ваш вход на сайт: никому его не отправляйте.</string>
-    <string name="diy_server_privacy_docker">Его читает этот сервер Trackhop и не хранит. В нём ваш вход на сайт: никому его не отправляйте.</string>
-    <string name="diy_server_step_1">Откройте сайт, где слушаете музыку, и войдите.</string>
-    <string name="diy_server_step_2">Нажмите F12 и выберите вкладку «Сеть» (Network). Затем обновите страницу.</string>
-    <string name="diy_server_step_3">Откройте страницу со своими плейлистами. Затем откройте один из них и прокрутите до конца.</string>
-    <string name="diy_server_step_4">Во вкладке «Сеть» сохраните всё в файл HAR.</string>
-    <string name="diy_server_firefox">Firefox: правый щелчок по любой строке списка, затем «Сохранить всё как HAR».</string>
-    <string name="diy_server_chrome">Chrome и Edge не кладут ваш вход в файл без просьбы: в настройках инструментов разработчика (F1), в разделе «Сеть» (Network), включите «Allow to generate HAR with sensitive data». Затем удерживайте кнопку загрузки во вкладке «Сеть» и выберите «Export HAR (with sensitive data)».</string>
-    <string name="diy_server_delete">Когда закончите, удалите файл с компьютера.</string>
-    <string name="diy_server_file">Файл HAR (до 50 МБ)</string>
-    <string name="diy_server_read">Прочитать файл</string>
-    <string name="diy_server_not_har">Это не файл HAR, или он обрезан. Сохраните его снова из вкладки «Сеть».</string>
-    <string name="diy_server_too_large">Файл больше 50 МБ. Очистите список во вкладке «Сеть», обновите страницу плейлистов, откройте один и сохраните снова.</string>
-    <string name="diy_server_cut">Загрузка прервалась. Попробуйте снова.</string>
-    <string name="diy_server_no_file">Сначала выберите файл HAR.</string>
     <string name="diy_server_no_service">Этого сервиса здесь больше нет.</string>
-    <string name="diy_server_no_cookies">Во вставленном нет cookie этого сайта.</string>
-    <string name="diy_server_allow_first">Этот сервис пришёл из файла: сначала разрешите его.</string>
-    <string name="diy_server_no_sign_in">В файле нет вашего входа: браузер его убрал. Сохраните с конфиденциальными данными или вставьте cookie сайта.</string>
-    <string name="diy_server_no_playlists">В файле не распознан список плейлистов.</string>
-    <string name="diy_server_no_songs">В файле не распознаны песни плейлиста.</string>
-    <string name="diy_server_no_other">Других списков в файле нет.</string>
-    <string name="diy_server_not_yours">Плейлиста из файла нет среди ваших на этом сайте.</string>
-    <string name="diy_server_nothing_saved">Ничего не добавлено, файл не сохранён.</string>
-    <string name="diy_server_once_more">Запишите его ещё раз</string>
-    <string name="diy_server_retry_1">Сначала откройте инструменты разработчика (F12), вкладка «Сеть». Затем обновите страницу, не выходя из аккаунта.</string>
-    <string name="diy_server_retry_2">Откройте страницу со всеми своими плейлистами и дождитесь, пока они появятся.</string>
-    <string name="diy_server_retry_3">Откройте свой плейлист, не рекомендованный, где больше пяти песен. Медленно прокрутите до последней.</string>
-    <string name="diy_server_retry_4">Снова сохраните всё как HAR и загрузите новый файл сюда.</string>
+    <string name="diy_server_nothing_saved">Ничего не добавлено.</string>
     <string name="diy_server_other_way">Всё ещё не распознано?</string>
-    <string name="diy_server_other_way_text">Многие сайты пока так не читаются. Вы не виноваты, и другой файл не всегда поможет. Если сайт умеет сохранять плейлист в файл или песни можно скопировать текстом, Trackhop прочтёт это.</string>
+    <string name="diy_server_other_way_text">Многие сайты пока так не читаются, и вы не виноваты. Если сайт умеет сохранять плейлист в файл или песни можно скопировать текстом, Trackhop прочтёт это.</string>
     <string name="diy_server_other_way_button">Взять плейлист из файла</string>
-    <string name="diy_server_err_sign_in">Сайт не принял этот вход. Войдите снова в браузере, затем сохраните новый файл или вставьте cookie сайта.</string>
-    <string name="diy_server_err_check">Сайт хочет убедиться, что вы человек. Ответьте на его странице в браузере, затем сохраните файл снова.</string>
-    <string name="diy_server_check">%1$s хочет убедиться, что вы человек. Откройте его сайт в браузере и ответьте там. Затем попробуйте здесь снова или дайте Trackhop новый файл.</string>
-    <string name="diy_server_new_file">Загрузить новый файл</string>
-    <string name="diy_server_paste">Вставить cookie</string>
-    <string name="diy_server_paste_hint">Строка Cookie из запроса к сайту, файл cookies.txt или JSON из расширения для cookie.</string>
-    <string name="diy_server_paste_headers">Этот сайт использует и вход без cookie: если cookie мало, загрузите новый файл.</string>
-    <string name="diy_server_use">Использовать эти cookie</string>
     <string name="diy_server_remove_text">Вход здесь удаляется. Синхронизации, которые его читают, остаются, но останавливаются; ваши плейлисты не затрагиваются.</string>
     <string name="diy_server_sign_out">Выйти</string>
     <string name="diy_server_sync">Новая синхронизация отсюда</string>
     <string name="diy_server_asks">Куда обращается и что запрашивает</string>
     <string name="diy_server_sent">Что именно отправляется</string>
+    <string name="diy_server_window">Сайт %1$s открыт в окне браузера на этом компьютере. Выполните там каждый шаг, затем вернитесь на эту страницу.</string>
+    <string name="diy_server_closed">Окно сайта закрыли раньше, чем Trackhop нашёл ваши списки. Откройте сайт ещё раз.</string>
+    <string name="diy_server_reads">Когда вы нажмёте кнопку, окно закроется и откроется снова: с этого момента Trackhop смотрит, что страница запрашивает у сайта.</string>
     <string name="web_interrupted">Прервано перезапуском</string>
     <plurals name="web_unplayable_n"><item quantity="one">невоспроизводимых треков: %1$s</item><item quantity="few">невоспроизводимых треков: %1$s</item><item quantity="many">невоспроизводимых треков: %1$s</item><item quantity="other">невоспроизводимых треков: %1$s</item></plurals>
     <plurals name="web_swapped_n"><item quantity="one">заменено сервисом треков: %1$s</item><item quantity="few">заменено сервисом треков: %1$s</item><item quantity="many">заменено сервисом треков: %1$s</item><item quantity="other">заменено сервисом треков: %1$s</item></plurals>
@@ -1867,7 +1833,6 @@
     <string name="web_key_sent_changes">Меняется способ отправки ключа: %1$s → %2$s</string>
     <string name="web_no_key">без ключа</string>
     <plurals name="web_diy_looked"><item quantity="one">Просмотрено запросов сайта: %1$s.</item><item quantity="few">Просмотрено запросов сайта: %1$s.</item><item quantity="many">Просмотрено запросов сайта: %1$s.</item><item quantity="other">Просмотрено запросов сайта: %1$s.</item></plurals>
-    <plurals name="web_diy_looked_found"><item quantity="one">Просмотрено запросов сайта: %1$s, найдено: %2$s.</item><item quantity="few">Просмотрено запросов сайта: %1$s, найдено: %2$s.</item><item quantity="many">Просмотрено запросов сайта: %1$s, найдено: %2$s.</item><item quantity="other">Просмотрено запросов сайта: %1$s, найдено: %2$s.</item></plurals>
     <string name="web_folder_not_writable">пользователь, от имени которого работает Trackhop (%2$s), не может писать в папку данных %1$s.</string>
     <string name="web_your_services">ваши сервисы</string>
     <string name="web_your_plays_on">Ваши прослушивания в %1$s %2$s</string>

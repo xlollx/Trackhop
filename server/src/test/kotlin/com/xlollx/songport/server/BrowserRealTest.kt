@@ -7,7 +7,6 @@ import com.sun.net.httpserver.HttpsServer
 import com.xlollx.songport.diy.Captured
 import com.xlollx.songport.diy.DiyServices
 import com.xlollx.songport.diy.GuideStep
-import com.xlollx.songport.diy.HttpRecipeTransport
 import com.xlollx.songport.diy.RecipeCall
 import com.xlollx.songport.diy.RecipeException
 import com.xlollx.songport.net.Http
@@ -618,20 +617,20 @@ class BrowserRealTest {
         assertEquals("$at/diy", lists[0].page)
         // The site asks for the password in the middle of the guide: it is typed in a window with nothing attached, as the first time, and is nobody's.
         asksAgain = true
-        until("back to a window of its user's own") { g.step == SiteGuide.Step.SIGN_IN }
+        until("back to a window of its user's own") { g.step == GuideWindow.Step.SIGN_IN }
         until("entered again") { type(g, "wort-geheim\n"); Thread.sleep(900); hits.any { it.path == "/api/enter" } }
         val entered = hits.filter { it.path == "/api/enter" }
         assertTrue(entered.toString(), entered.all { """"driven":false""" in it.body } && entered.any { "wort-geheim" in it.body })
         g.signedIn()
         val before = seen.size
-        until("reading again") { g.step == SiteGuide.Step.WATCHING && so().drop(before).any { "/api/list" in it.second.url && it.second.status == 200 } }
+        until("reading again") { g.step == GuideWindow.Step.WATCHING && so().drop(before).any { "/api/list" in it.second.url && it.second.status == 200 } }
         assertFalse("nothing of it was kept", so().any { (_, c) -> "wort" in c.body.orEmpty() || "geheim" in c.body.orEmpty() || "/api/enter" in c.url })
         g.finish(true)
         until("closed") { !g.running }
         assertNull(g.problem)
 
         // The trial's sign-in becomes the service's; what is kept of it says nothing.
-        val t = BrowserRecipeTransport(env, HttpRecipeTransport(env.tokens))
+        val t = BrowserRecipeTransport(env)
         assertTrue(t.signedIn(DiyServices.TRIAL))
         assertFalse(env.dataDir.walk().filter { it.isFile }.any { f -> f.readText(Charsets.ISO_8859_1).let { "only-the-page-knows" in it || "session=ok" in it } })
         t.move(DiyServices.TRIAL, "custom.1")

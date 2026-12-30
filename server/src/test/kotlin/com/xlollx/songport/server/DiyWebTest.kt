@@ -1,14 +1,13 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpServer
-import com.xlollx.songport.data.Tokens
+import com.xlollx.songport.diy.Captured
 import com.xlollx.songport.diy.DiyService.State
 import com.xlollx.songport.diy.DiyServices
 import com.xlollx.songport.diy.DiySwitch
-import com.xlollx.songport.diy.HttpRecipeTransport
+import com.xlollx.songport.diy.GuideStep
 import com.xlollx.songport.diy.RecipeAnswer
 import com.xlollx.songport.diy.RecipeCall
-import com.xlollx.songport.diy.RecipeSession
 import com.xlollx.songport.diy.RecipeTransport
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
@@ -18,14 +17,10 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
@@ -40,9 +35,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.InputStream
 import java.io.PrintStream
-import java.io.SequenceInputStream
 import java.net.InetAddress
 import java.net.URI
 import java.net.URLEncoder
@@ -54,9 +47,9 @@ import java.util.Base64
 /** Shown or hidden for a test: only tests can, by reflection. */
 internal fun showDiy(on: Boolean?) = DiySwitch::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, on)
 
-/** A service made from a HAR file on Desktop and Docker: a site that does not exist, files built here, the pages, the API and the command line. */
+/** A service made from its site on Desktop and Docker: a site that does not exist, its windows without a browser ([Window]), the pages, the API and the command line. The browser itself is in BrowserRealTest. */
 class DiyWebTest {
-    /** A music site made up for these tests. Its answers are what the browser recorded and what the recipe reads later. */
+    /** A music site made up for these tests. Its answers are what its own pages get and what the recipe reads later. A sign-in is the profile it was made in. */
     private class Site(private val env: ServerEnv) : RecipeTransport {
         class Song(val id: String, val title: String, val artist: String, val album: String, val ms: Int)
         class Playlist(val id: String, val name: String, val songs: List<Song>)
@@ -66,24 +59,23 @@ class DiyWebTest {
         private fun songs(from: Int, n: Int) = (from until from + n).map { Song("tr-${90_000 + it * 37}", "${word(it)} ${word(it * 3 + 1)}", word(500 + it % 9), "${word(700 + it % 12)} ${word(it % 12)}", 150_000 + it * 1_317 % 200_000) }
 
         val playlists = listOf(Playlist("pl-7a31f0", "Summer walk", songs(1, 72)), Playlist("pl-88c2d4", "Kitchen", songs(100, 14)), Playlist("pl-15e9b7", "Night drive", songs(200, 31)), Playlist("pl-c40a66", "Old tapes", songs(300, 9)))
-        var cookie = "sid=good-one"
-        var bearer = "Bearer key-4711"
+        /** The profiles its user signed in in. */
+        val signedIn: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         /** Added to what the site says a playlist has. */
         var says = 0
         var down = false
         var changed = false
         val calls = java.util.Collections.synchronizedList(ArrayList<RecipeCall>())
 
-        private val kept = HttpRecipeTransport(env.tokens)
-        override fun signedIn(service: String) = kept.signedIn(service)
-        override fun move(from: String, to: String) = kept.move(from, to)
-        override fun forget(service: String) = kept.forget(service)
+        fun profile(service: String) = env.tokens.get(service)?.let { BrowserRecipeTransport.nameOf(it) }
+        override fun signedIn(service: String) = profile(service) != null
+        override fun move(from: String, to: String) { env.tokens.get(from)?.let { env.tokens.set(to, it); env.tokens.clear(from) } }
+        override fun forget(service: String) = env.tokens.clear(service)
 
         override suspend fun send(call: RecipeCall): RecipeAnswer {
             calls += call
             if (down) throw java.net.ConnectException("Failed to connect")
-            val s = RecipeSession.of(env.tokens.get(call.service)!!)
-            if (s.cookies[API] != cookie || s.headers[API]?.get("authorization") != bearer) return RecipeAnswer(401, """{"error": "Unauthorized"}""", call.url)
+            if (profile(call.service) !in signedIn) return RecipeAnswer(401, """{"error": "Unauthorized"}""", call.url)
             return RecipeAnswer(200, answer(call.url), call.url)
         }
 
@@ -100,6 +92,39 @@ class DiyWebTest {
         companion object { const val API = "api.musicablu.example"; const val WEB = "www.musicablu.example" }
     }
 
+    /** The site's windows without a browser: the test is the user in front of them. */
+    private inner class Window(val a: ServerDiy.Asked) : GuideWindow() {
+        val name = a.existing ?: BrowserRecipeTransport.newProfile()
+        @Volatile override var step = Step.SIGN_IN
+        @Volatile override var problem: String? = null
+        @Volatile override var again = 0
+        override val display: Rfb? = null
+        var asked = GuideStep.PLAYLISTS
+        var kept: Boolean? = null
+
+        override fun signedIn() {
+            site.signedIn += name
+            val visit = a.visit ?: run { step = Step.WATCHING; return }
+            a.env.tokens.set(visit.first, tokens()); visit.second(); step = Step.OVER
+        }
+        override fun show(what: GuideStep) { asked = what }
+        override fun finish(kept: Boolean) { this.kept = kept; if (running) { if (kept) a.env.tokens.set(DiyServices.TRIAL, tokens()); step = Step.OVER } }
+        private fun tokens() = BrowserRecipeTransport.tokens(name, a.start, BrowserIdentity("Test/1"))
+
+        /** The page's own calls. */
+        fun sees(vararg paths: String, host: String = Site.API, page: String = "https://${Site.WEB}/library", answer: (String) -> String = site::answer) = paths.forEach { p ->
+            a.on(asked, Captured("GET", "https://$host$p", setOf("cookie", "authorization"), null, 200, "application/json", answer("https://$host$p"), page))
+        }
+        fun playlists() = sees(LISTS)
+        fun songs() = sees("$SONGS&offset=0", "$SONGS&offset=50", page = "https://${Site.WEB}/playlist/pl-7a31f0")
+        /** Its user closes it. */
+        fun closed() { a.env.tokens.set(DiyServices.TRIAL, tokens()); step = Step.OVER }
+        /** The site asks for the password in the middle. */
+        fun asksAgain() { again++; step = Step.SIGN_IN }
+    }
+
+    private companion object { const val LISTS = "/v2/users/u-4711/playlists?limit=50&offset=0"; const val SONGS = "/v2/playlists/pl-7a31f0/tracks?limit=50" }
+
     @get:Rule val tmp = TemporaryFolder()
     private lateinit var server: HttpServer
     private lateinit var base: String
@@ -109,17 +134,23 @@ class DiyWebTest {
     private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
     private val basic = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
     private val guide = "/connectors/missing"
+    private val address = "https://www.musicablu.example/library"
+    private val windows = java.util.Collections.synchronizedList(ArrayList<Window>())
+    private val window get() = windows.last()
 
     private fun dns(address: String) = object : Dns { override fun lookup(hostname: String) = listOf(InetAddress.getByAddress(hostname, InetAddress.getByName(address).address)) }
     private fun services(address: String = "93.184.216.34") = DiyServices(File(env.dataDir, "diy"), site, env.keyValues("diy_state"), log = { env.log("diy", it) }, pause = {}, dns = dns(address))
 
+    private fun pretend(address: String = "93.184.216.34") { ServerDiy.testServices = { services(address) }; ServerDiy.testWindow = { Window(it).also { w -> windows += w } } }
+
     @Before fun start() {
         showDiy(true)
+        DiyDraft.STILL_MS = 7_000
         Log.reset()
         installServerConnectors()
         env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "https://songport.example.org")
         site = Site(env)
-        ServerDiy.testServices = { services() }
+        pretend()
         ServerDiy.install(env, officialOnly = false)
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
@@ -131,43 +162,11 @@ class DiyWebTest {
         server.stop(0)
         ServerDiy.forget()
         showDiy(null)
+        BrowserEngine.place = null
         Providers.diyServices = null
         Providers.configure(emptyMap(), emptyMap(), emptyList())
         CliCommunity.terminal = { null }
     }
-
-    // ------------------------------------------------------------------ the files
-
-    private fun pair(n: String, v: String) = buildJsonObject { put("name", n); put("value", v) }
-
-    private fun entry(url: String, answer: String, type: String = "application/json", kind: String = "fetch", cookie: String? = site.cookie, bearer: String? = site.bearer, method: String = "GET", body: String? = null, status: Int = 200): JsonObject = buildJsonObject {
-        put("_resourceType", kind)
-        put("_initiator", buildJsonObject { put("stack", buildJsonArray { add(JsonArray(listOf(JsonPrimitive(1), JsonPrimitive("a \"quoted\" \\ one")))) }) })
-        put("request", buildJsonObject {
-            put("method", method); put("url", url)
-            put("headers", JsonArray(listOfNotNull(pair("User-Agent", "Mozilla/5.0 Test"), pair("Accept", "*/*"), pair("Referer", "https://${Site.WEB}/library"), cookie?.let { pair("Cookie", it) }, bearer?.let { pair("Authorization", it) })))
-            body?.let { put("postData", buildJsonObject { put("mimeType", "application/json"); put("text", it) }) }
-        })
-        put("response", buildJsonObject { put("status", status); put("headers", JsonArray(emptyList())); put("content", buildJsonObject { put("size", answer.length); put("mimeType", type); put("text", answer) }) })
-        put("time", 12.5)
-    }
-
-    private fun call(path: String, cookie: String? = site.cookie, bearer: String? = site.bearer) = "https://${Site.API}$path".let { entry(it, site.answer(it), cookie = cookie, bearer = bearer) }
-
-    /** What a browser records: the page, the user's playlists, one of them to its end, and other sites' calls between them. */
-    private fun entries(cookie: String? = site.cookie, bearer: String? = site.bearer): List<JsonObject> = listOf(
-        entry("https://${Site.WEB}/library", "<html><body>Musica</body></html>", "text/html", "document", cookie = cookie, bearer = null),
-        entry("https://${Site.API}/v2/session", """{"error": "expired"}""", cookie = "sid=older", bearer = "Bearer older", status = 401),
-        entry("https://count.elsewhere.example/hit", """{"ok": true}""", cookie = "other-secret=77", bearer = "Bearer other-secret"),
-        call("/v2/users/u-4711/playlists?limit=50&offset=0", cookie, bearer),
-        entry("https://img.elsewhere.example/a.png", "iVBORw0KGgo", "image/png", "image", cookie = "other-secret=78", bearer = null),
-        call("/v2/playlists/pl-7a31f0/tracks?limit=50&offset=0", cookie, bearer),
-        call("/v2/playlists/pl-7a31f0/tracks?limit=50&offset=50", cookie, bearer),
-    )
-
-    private fun har(entries: List<JsonObject> = entries()) = buildJsonObject {
-        put("log", buildJsonObject { put("version", "1.2"); put("creator", buildJsonObject { put("name", "Test") }); put("pages", JsonArray(emptyList())); put("entries", JsonArray(entries)) })
-    }.toString()
 
     // ------------------------------------------------------------------ the ways in
 
@@ -178,10 +177,14 @@ class DiyWebTest {
     private fun post(path: String, vararg form: Pair<String, String>) = send(request(path).header("Content-Type", "application/x-www-form-urlencoded")
         .POST(HttpRequest.BodyPublishers.ofString(form.joinToString("&") { (k, v) -> k + "=" + URLEncoder.encode(v, "UTF-8") }))).to()
 
-    private val head = "--b0undary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"site.har\"\r\nContent-Type: application/json\r\n\r\n"
-    private fun upload(path: String, body: () -> InputStream) = send(request(path).header("Content-Type", "multipart/form-data; boundary=b0undary")
-        .POST(HttpRequest.BodyPublishers.ofInputStream { SequenceInputStream(SequenceInputStream(head.byteInputStream(), body()), "\r\n--b0undary--\r\n".byteInputStream()) })).to()
-    private fun upload(text: String, path: String = "$guide/file") = upload(path) { text.byteInputStream() }
+    /** From the address to the songs of an opened playlist, as its user goes. */
+    private fun shows(to: String = guide, vararg form: Pair<String, String> = arrayOf("action" to "begin", "address" to address)): String {
+        assertEquals(guide, post(to, *form))
+        post(guide, "action" to "signedin")
+        window.playlists(); post(guide, "action" to "next")
+        window.songs(); post(guide, "action" to "next")
+        return read()
+    }
 
     /** The guide's page once the playlist was read. */
     private fun read(): String {
@@ -204,31 +207,48 @@ class DiyWebTest {
     private fun has(page: String, vararg texts: String) = texts.forEach { assertTrue("lacks \"$it\": ${page.substringAfter("<main").take(5000)}", it in page) }
 
     private fun add(name: String = "Musica Blu"): DiyServices {
-        assertEquals(guide, upload(har()))
-        has(read(), "Are these your songs?")
+        has(shows(), "Are these your songs?")
         assertEquals("/connectors/custom.1", post(guide, "action" to "keep", "name" to name))
         return ServerDiy.services!!
     }
 
-    /** Nothing of the file, nor the service's name, id or address, is in the log or in the report for asking for help. */
+    /** Nothing of the site, nor the service's name, id or address, is in the log or in the report for asking for help. */
     private fun nothingTold() {
         val told = Log.recent().joinToString("\n") + Diagnostics.report(env, "Trackhop server", "test", 0, names = true)
-        for (w in listOf("musica", "blu", "good-one", "key-4711", "u-4711", "pl-7a31f0", "other-secret", "elsewhere")) assertFalse("\"$w\" in: $told", w in told.lowercase())
-        for (f in env.dataDir.walk().filter { it.isFile }) f.readText().let { t -> assertFalse("${f.name} holds another site's sign-in", "other-secret" in t || "elsewhere" in t) }
+        for (w in listOf("musica", "blu", "u-4711", "pl-7a31f0", "elsewhere")) assertFalse("\"$w\" in: $told", w in told.lowercase())
+        for (f in env.dataDir.walk().filter { it.isFile }) f.readText().let { t -> assertFalse("${f.name} holds another site's calls", "elsewhere" in t) }
     }
 
     // ------------------------------------------------------------------ the tests
 
-    @Test fun fromAFileToASourceOnThePages() {
+    @Test fun fromASiteToASourceOnThePages() {
         has(get("/connectors"), "Can&#39;t find your service? Add it yourself", "href=\"$guide\"")
         has(get("/connectors/add"), "href=\"$guide\"")
         has(get("/settings"), "href=\"$guide\"")
-        has(get(guide), "On a computer it takes one more step", "send it to nobody", "Press F12", "multipart/form-data")
+        has(get(guide), "Type the address of the website", "name=\"address\"", "Experimental. It works with many sites, not with all of them.")
 
-        assertEquals(guide, upload(har()))
+        assertEquals(guide, post(guide, "action" to "begin", "address" to "www.musicablu.example"))
+        assertEquals("https://www.musicablu.example/", window.a.start)
+        has(get(guide), "www.musicablu.example is open in a browser window on this computer", "1 · Sign in as you usually do.", "While you sign in, Trackhop does not look at the page.", "I&#39;ve signed in")
+        post(guide, "action" to "next")
+        assertEquals("nothing but the sign-in ends that step", GuideWindow.Step.SIGN_IN, window.step)
+
+        post(guide, "action" to "signedin")
+        has(get(guide), "2 · Open the page with your playlists.", "Trackhop is looking for a list")
+        window.playlists()
+        has(get("$guide/band"), "2 · Open the page with your playlists.", "✓ Found 4 playlists")
+        assertFalse("the band is no page", "<html" in get("$guide/band"))
+        post(guide, "action" to "next")
+        assertEquals(GuideStep.PLAYLIST, window.asked)
+        window.songs()
+        has(get(guide), "3 · Open a playlist and scroll to the end.", "✓ Found 72 songs")
+        assertEquals("Trackhop asked nothing by itself", 0, site.calls.size)
+
+        post(guide, "action" to "next")
         val songs = read()
         has(songs, "Are these your songs?", "72 songs in “Summer walk”. The site says there are 72.", "Yes, these are mine", site.playlists[0].songs[0].title, site.playlists[0].songs[4].artist, "value=\"Musicablu\"")
         assertFalse("five songs", site.playlists[0].songs[5].title in songs)
+        assertEquals("the window makes room for the reading", true to false, window.kept to window.running)
 
         // A column with the wrong name, and back.
         post(guide, "action" to "swap", "a" to "title", "b" to "artists")
@@ -238,9 +258,9 @@ class DiyWebTest {
 
         assertEquals("$guide?name=1", post(guide, "action" to "keep", "name" to "  "))
         assertEquals("/connectors/custom.1", post(guide, "action" to "keep", "name" to "Musica Blu"))
-        has(get("/connectors/custom.1"), "<h1>Musica Blu</h1>", "made by you · experimental", "ready", "href=\"/syncs/new?src=custom.1\"")
+        has(get("/connectors/custom.1"), "<h1>Musica Blu</h1>", "made by you · experimental", "ready", "href=\"/syncs/new?src=custom.1\"", "<li>${Site.API}</li>", "GET https://${Site.API}/v2/playlists/{playlist.id}/tracks?limit=50&amp;offset={offset}")
         has(get("/connectors"), "Made by you", "/connectors/custom.1")
-        has(get(guide), "Press F12")
+        has(get(guide), "name=\"address\"")
 
         // A source, never a target.
         val form = get("/syncs/new")
@@ -251,12 +271,10 @@ class DiyWebTest {
         assertEquals(site.playlists[0].songs.map { it.title }, runBlocking { p.tracks(env, "pl-7a31f0") }.map { it.title })
         assertFalse(p.canWrite)
 
-        // Its own hosts' sign-in alone, under the service; the trial's is gone.
+        // The sign-in is the service's; the trial's is gone. Its hidden page opens where the site asked for the playlists.
         assertNull(env.tokens.get(DiyServices.TRIAL))
-        val s = RecipeSession.of(env.tokens.get("custom.1")!!)
-        assertEquals(mapOf(Site.WEB to "sid=good-one", Site.API to "sid=good-one"), s.cookies)
-        assertEquals(mapOf(Site.API to mapOf("authorization" to "Bearer key-4711")), s.headers)
-        assertTrue(site.calls.all { it.hosts == setOf(Site.WEB, Site.API) && it.url.startsWith("https://${Site.API}/") })
+        assertEquals(window.name, site.profile("custom.1"))
+        assertTrue(site.calls.all { it.hosts == setOf(Site.WEB, Site.API) && it.url.startsWith("https://${Site.API}/") && it.method == "GET" })
         nothingTold()
 
         assertEquals("/connectors", post("/connectors/custom.1", "action" to "remove"))
@@ -264,23 +282,31 @@ class DiyWebTest {
         nothingTold()
     }
 
-    /** What every other list of the file is, the guide says; nothing is kept of a guide that was left. */
-    @Test fun anotherListAndStartingOver() {
-        upload(har()); read()
+    /** "No, show another list" goes back to the site, still signed in; nothing is kept of a guide that was left. */
+    @Test fun anotherListAndLeaving() {
+        shows()
+        val first = window.name
         post(guide, "action" to "another")
-        has(get(guide), "There is no other list in this file")
+        assertEquals("another window, the same sign-in", 2 to first, windows.size to window.name)
+        post(guide, "action" to "signedin")
+        has(get(guide), "3 · Open a playlist and scroll to the end.")
+        window.songs(); post(guide, "action" to "next")
+        has(read(), "Are these your songs?")
         post(guide, "action" to "over")
-        has(get(guide), "Press F12")
+        has(get(guide), "name=\"address\"")
         assertNull(env.tokens.get(DiyServices.TRIAL))
-        assertEquals("/connectors/missing", post(guide, "action" to "keep", "name" to "X"))
+        assertEquals(guide, post(guide, "action" to "keep", "name" to "X"))
         assertTrue(ServerDiy.services!!.all().isEmpty())
+        // Left while its window is open: that closes too.
+        post(guide, "action" to "begin", "address" to address); val w = window
+        post(guide, "action" to "over")
+        assertEquals(false to false, w.kept to w.running)
     }
 
     @Test fun aCountThatDoesNotMatchIsSaidAndHeld() {
         site.says = 30
-        upload(har())
         // Fewer rows than the site counts: asked before anything is read again.
-        has(read(), "Is this the playlist you opened?", "<h3>72 songs</h3>")
+        has(shows(), "Is this the playlist you opened?", "<h3>72 songs</h3>")
         assertTrue(site.calls.isEmpty())
         post(guide, "action" to "choose", "list" to "0")
         has(read(), "I read 72 songs, the site says there are 102.", "It&#39;s fine like this", "Try again")
@@ -296,7 +322,7 @@ class DiyWebTest {
         fun none() = assertTrue(ServerDiy.services!!.all().isEmpty() && !File(env.dataDir, "diy/recipes.json").exists())
         for (says in listOf(30, 0)) {
             site.says = says
-            upload(har()); none()
+            shows(); none()
             assertEquals(guide, post(guide, "action" to "choose", "list" to "0"))
             read(); none()
             assertEquals("a yes to another question is none", guide, post(guide, "action" to "again")); read(); none()
@@ -309,9 +335,9 @@ class DiyWebTest {
     private fun shown(page: String) = page.substringAfter("<pre id=\"text\">").substringBefore("</pre>").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
     private fun form(path: String, body: String) = send(request(path).header("Content-Type", "application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(body)))
 
-    /** Nothing of the user's, of the file or of the sign-in. */
+    /** Nothing of the user's, of what the site showed or of the sign-in. */
     private fun nothingOfTheirs(text: String) {
-        val own = site.playlists.flatMap { p -> listOf(p.id, p.name) + p.songs.flatMap { listOf(it.id, it.title, it.artist, it.album) } } + listOf("Musica Blu", "u-4711", "4711", "good-one", "key-4711", "Bearer", "older", "expired", "other-secret", "elsewhere")
+        val own = site.playlists.flatMap { p -> listOf(p.id, p.name) + p.songs.flatMap { listOf(it.id, it.title, it.artist, it.album) } } + listOf("Musica Blu", "u-4711", "4711", "elsewhere") + windows.map { it.name }
         for (w in own) assertFalse("\"$w\" in $text", text.contains(w, ignoreCase = true))
     }
 
@@ -352,118 +378,172 @@ class DiyWebTest {
         has(get("/connectors/custom.1"), "No, thanks")
         post("/connectors/custom.1", "action" to "answered")
         assertFalse("become a real" in get("/connectors/custom.1"))
-        ServerDiy.forget(); ServerDiy.testServices = { services() }
+        ServerDiy.forget(); pretend()
         assertFalse("nor after a restart", "become a real" in get("/connectors/custom.1"))
     }
 
-    /** A file nothing was found in: what its site asked, as shapes, and only from the troubles that are the site's. */
+    /** A site nothing was found on: what its page asked, as shapes, and only while it is the site that is not read. */
     @Test fun howAnUnreadableSiteIsMade() {
+        DiyDraft.STILL_MS = 0
         assertEquals("nothing at hand", guide, send(request("$guide/send").GET()).to())
-        upload(har(entries().take(3)))
-        has(read(), "Send to Trackhop how it is made", "href=\"$guide/send\"")
-        upload(har(entries().take(5)))
-        has(read(), "I did not recognise the songs of a playlist", "href=\"$guide/send\"")
+        post(guide, "action" to "begin", "address" to address)
+        assertEquals("nor while the user signs in", guide, send(request("$guide/send").GET()).to())
+        post(guide, "action" to "signedin")
+        has(get(guide), "I did not recognise a list on this page.", "Skip: open a playlist directly", "href=\"$guide/send\"")
+        window.playlists(); post(guide, "action" to "next")
+        window.sees("/v2/me/devices") { """{"devices": [{"kind": "phone"}]}""" }
+        has(get(guide), "I did not recognise a list on this page.", "I looked at 2 requests of the site. Nothing was added.")
         val sent = get("$guide/send")
         val text = shown(sent)
         nothingOfTheirs(text)
         val o = Json.parseToJsonElement(text)
         assertEquals("musicablu.example", o.s("site"))
-        has(text, "\"path\": \"/v2/users/{code}/playlists\"", "\"trackCount\": \"number\"", "\"callsToOtherSites\": 1")
-        assertTrue(o.s("result")!!.endsWith("songs"))
+        has(text, "\"path\": \"/v2/users/{code}/playlists\"", "\"trackCount\": \"number\"")
+        assertTrue(o.s("result")!!, o.s("result")!!.endsWith("songs"))
+        // The page goes on meanwhile: what is saved is what was shown.
+        window.sees("/v2/me/friends") { """{"friends": []}""" }
         val sha = Regex("name=\"text\" value=\"([0-9a-f]{64})\"").find(sent)!!.groupValues[1]
         assertEquals(text, form("$guide/send", "action=save&text=$sha").body())
         assertTrue(site.calls.isEmpty())
-        // The playlist of somebody else is not the site's fault.
-        upload(har()); read()
+        window.songs(); post(guide, "action" to "next"); read()
         assertEquals("nor is a site that was read", guide, send(request("$guide/send").GET()).to())
         nothingTold()
     }
 
-    @Test fun filesThatAreNoHelp() {
-        assertEquals("$guide?why=not-har", upload("hello"))
-        assertEquals("$guide?why=not-har", upload("{\"log\": {\"version\": \"1.2\"}}"))
-        assertEquals("$guide?why=not-har", upload(har().dropLast(400)))
-        has(get("$guide?why=not-har"), "This is not a HAR file")
-        assertEquals("nobody's words from an address", get(guide), get("$guide?why=call+this+number"))
-        assertEquals("$guide?why=no-file", send(request("$guide/file").header("Content-Type", "multipart/form-data; boundary=b0undary").POST(HttpRequest.BodyPublishers.ofString("--b0undary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"\"\r\n\r\n\r\n--b0undary--\r\n"))).to())
-        // The connection ends inside the file.
-        assertEquals("$guide?why=cut", send(request("$guide/file").header("Content-Type", "multipart/form-data; boundary=b0undary").POST(HttpRequest.BodyPublishers.ofString(head + har().take(900)))).to())
-        // Nothing like a list, then playlists without a playlist opened.
-        upload(har(entries().take(3))); has(read(), "I did not recognise a list of playlists in this file", "I looked at 3 requests of the site. Nothing was added, and the file was not kept.", "Record it once more", "href=\"/connectors/csv\"")
-        assertEquals("the way out is there", 200, send(request("/connectors/csv")).statusCode())
-        assertEquals("nothing to keep", guide + "?name=1", post(guide, "action" to "keep", "name" to "Musica Blu"))
-        upload(har(entries().take(5))); has(read(), "I did not recognise the songs of a playlist", "and found 4 playlists.")
+    /** A list Trackhop does not repeat is said, and never asked for. */
+    @Test fun aListThatIsNotRepeated() {
+        DiyDraft.STILL_MS = 0
+        post(guide, "action" to "begin", "address" to address); post(guide, "action" to "signedin")
+        window.sees(LISTS, host = "api.elsewhere.example") { site.answer("https://${Site.API}$LISTS") }
+        has(get(guide), "This site asks for its lists in a way Trackhop does not repeat, to keep your account safe.")
+        post(guide, "action" to "next")
+        has(get(guide), "2 · Open the page with your playlists.")
         assertTrue(site.calls.isEmpty())
+    }
+
+    @Test fun whatGoesWrongOnTheWay() {
+        // The playlist first: the list of all of them is looked for on that page too.
+        post(guide, "action" to "begin", "address" to address); post(guide, "action" to "signedin")
+        post(guide, "action" to "skip"); window.songs(); post(guide, "action" to "next")
+        has(get(guide), "I found the songs, but not the list of your playlists", "href=\"/connectors/csv\"", "Open the site")
+        assertEquals("the way out is there", 200, send(request("/connectors/csv")).statusCode())
+        assertEquals("nothing to keep", "$guide?name=1", post(guide, "action" to "keep", "name" to "Musica Blu"))
+        post(guide, "action" to "back")
+        assertEquals("the same window, it is still open", 1, windows.size)
+        window.playlists(); post(guide, "action" to "next")
+        // The site asks for the password in the middle: what was seen goes, and the user begins again signed in.
+        window.asksAgain()
+        has(get(guide), "The site asked you to sign in, so Trackhop stopped looking at the page.", "1 · Sign in as you usually do.")
+        post(guide, "action" to "signedin")
+        has(get(guide), "2 · Open the page with your playlists.", "Trackhop is looking for a list")
+        // Its user closes it too early, then after the list came.
+        window.closed()
+        has(get(guide), "The site&#39;s window was closed before Trackhop found your lists.")
+        post(guide, "action" to "back"); post(guide, "action" to "signedin"); window.playlists(); window.closed()
+        has(get(guide), "✓ Found 4 playlists")
+        // The browser cannot do it.
+        post(guide, "action" to "over"); post(guide, "action" to "begin", "address" to address)
+        window.problem = "browser_error_not_signed_in"; window.step = GuideWindow.Step.FAILED
+        get(guide).let { has(it, "Open the site"); assertFalse("no other way is offered", "paste" in it.substringAfter("<main").lowercase()) }
         // The site does not give the songs a second time, or not at all.
-        site.changed = true
-        upload(har(listOf(false, true).let { site.changed = false; entries().also { site.changed = true } })); has(read(), "did not give them to me a second time", "Try again")
+        post(guide, "action" to "back"); post(guide, "action" to "signedin"); window.playlists(); post(guide, "action" to "next"); window.songs()
+        site.changed = true; post(guide, "action" to "next"); has(read(), "did not give them to me a second time", "Try again")
         site.changed = false; site.down = true
         post(guide, "action" to "again"); has(read(), "The site did not answer")
-        site.down = false
-        post(guide, "action" to "again"); has(read(), "Are these your songs?")
+        site.down = false; site.signedIn.clear()
+        post(guide, "action" to "again"); has(read(), "The site did not accept the sign-in. Sign in again, then go on.")
+        post(guide, "action" to "back"); post(guide, "action" to "signedin"); window.songs(); post(guide, "action" to "next")
+        has(read(), "Are these your songs?")
         nothingTold()
     }
 
-    /** Chrome's own file leaves the cookies and the sign-in out. */
-    @Test fun aFileWithoutTheSignIn() {
-        upload(har(entries(cookie = null, bearer = null).filter { it.toString().let { t -> "/session" !in t } }))
-        has(read(), "This file does not hold your sign-in", "Allow to generate HAR with sensitive data", "Paste the cookies")
-        assertTrue("nothing was asked without it", site.calls.isEmpty())
-        assertEquals("$guide?why=no-cookies", post(guide, "action" to "cookies", "cookies" to "hello"))
-        post(guide, "action" to "cookies", "cookies" to "Cookie: sid=wrong")
-        has(read(), "The site did not accept this sign-in")
-    }
-
-    @Test fun aSiteTrackhopHasAlready() {
-        val text = har().replace("api.musicablu.example", "api.deezer.com").replace("www.musicablu.example", "www.deezer.com")
-        upload(text)
-        has(read(), "Trackhop already has Deezer: connect it from here.", "/connectors/add?service=deezer")
+    @Test fun aSiteTrackhopHasAlreadyAndWhatIsNoSite() {
+        fun begin(a: String) = post(guide, "action" to "begin", "address" to a)
+        assertEquals("$guide?has=deezer", begin("www.deezer.com/en/profile"))
+        has(get("$guide?has=deezer"), "Trackhop already has Deezer: connect it from here.", "/connectors/add?service=deezer")
         // One of a module of its own, found on the class path: the server does not name it.
-        for (end in listOf("ru", "com")) {
-            upload(har().replace("api.musicablu.example", "api.music.yandex.$end").replace("www.musicablu.example", "music.yandex.$end"))
-            has(read(), "Trackhop already has Yandex Music", "/connectors/add?service=yandex_music")
-        }
-        assertTrue(site.calls.isEmpty())
+        for (end in listOf("ru", "com")) assertEquals("$guide?has=yandex_music", begin("https://music.yandex.$end/"))
+        // Nothing at home, no number, no other port.
+        for (a in listOf("", "hello", "192.168.1.20", "https://nas.local/", "localhost:8080", "https://www.musicablu.example:8443/", "http://127.0.0.1/")) assertEquals(a, "$guide?why=address", begin(a))
+        has(get("$guide?why=address"), "This is not the address of a website.")
+        assertEquals("nobody's words from an address", get(guide), get("$guide?why=call+this+number&has=nobody"))
+        assertTrue(windows.isEmpty())
     }
 
     @Test fun anAddressAtHomeIsNeverCalled() {
-        ServerDiy.forget(); ServerDiy.testServices = { services("192.168.1.20") }
-        upload(har())
-        has(read(), "did not give them to me a second time")
+        ServerDiy.forget(); pretend("192.168.1.20")
+        has(shows(), "did not give them to me a second time")
         assertTrue("a name that leads home", site.calls.isEmpty())
-        // The server's own transport, with nothing of these tests between: no address, no name of a home network.
-        for (host in listOf("192.168.1.20", "nas.local")) {
-            upload(har().replace("api.musicablu.example", host).replace("www.musicablu.example", host))
-            assertFalse(host, "Are these your songs?" in read())
+    }
+
+    /** A window opens for whoever has the password, and where there is a browser for it; there is no other way in. */
+    @Test fun whoMayOpenAWindow() {
+        val begin = arrayOf("action" to "begin", "address" to address)
+        ServerDiy.testWindow = null
+        assertEquals("$guide?why=browser", post(guide, *begin))
+        get(guide).let { assertFalse(it, "name=\"address\"" in it || "type=\"file\"" in it || "cookie" in it.substringAfter("<main").lowercase()) }
+        pretend()
+        val open = Web(env, Runner(env), Auth(env), null, "test").start(0)
+        val before = base
+        try {
+            base = "http://127.0.0.1:${open.address.port}"
+            assertEquals("$guide?why=password", post(guide, *begin))
+            assertFalse("name=\"address\"" in get(guide))
+        } finally { open.stop(0); base = before }
+        assertTrue(windows.isEmpty())
+        // The old ways in are no ways any more.
+        for (p in listOf("$guide/file", "$guide/teach")) assertTrue(p, post(p, "x" to "y").startsWith("status 404"))
+        assertEquals(guide, post(guide, "action" to "cookies", "cookies" to "sid=1"))
+        assertTrue(ServerDiy.services!!.all().isEmpty() && windows.isEmpty())
+    }
+
+    /** Where the browser is a container's its window is in Trackhop's page, for that page alone. */
+    @Test fun theContainersWindowIsInThePage() {
+        BrowserEngine.place = object : BrowserPlace {
+            override val name = "pretend"; override val shown = true; override fun version() = "1"
+            override fun window(profile: String, start: WindowStart): PlainWindow = throw BrowserException("browser_error_start", "pretend")
+            override fun read(profile: String): BrowserSession = throw BrowserException("browser_error_start", "pretend")
+            override fun driven(profile: String, start: WindowStart): BrowserSession = throw BrowserException("browser_error_start", "pretend")
+            override fun forget(profile: String) = Unit
+            override fun startPage(next: String?) = StartPage(next)
         }
-        assertTrue(site.calls.isEmpty())
-        val real = HttpRecipeTransport(env.tokens)
-        env.tokens.set("custom.9", RecipeSession(mapOf("localhost" to "sid=1", "127.0.0.1" to "sid=1")).toTokens())
-        for (host in listOf("localhost", "127.0.0.1")) assertTrue(runCatching { runBlocking { real.send(RecipeCall("custom.9", setOf(host), "GET", "https://$host:${server.address.port}/health")) } }.isFailure)
-        env.tokens.clear("custom.9")
+        assertEquals("$guide", send(request("$guide/browser").GET()).to())
+        post(guide, "action" to "begin", "address" to address, "width" to "9000", "height" to "10", "scale" to "2", "language" to "it-IT", "timeZone" to "Europe/Rome")
+        assertEquals(listOf(1280, 420, 2, "it-IT", "Europe/Rome"), window.a.look.let { listOf(it.width, it.height, it.scale, it.language, it.timeZone) })
+        assertEquals("$guide/browser", send(request(guide).GET()).to())
+        has(get("$guide/browser"), "<canvas", "1 · Sign in as you usually do.", "id=\"diy-band\"")
+        fun code(path: String, ticket: String?, method: String = "GET") = send(request("$guide/browser/$path").apply { ticket?.let { header(TICKET, it) } }.method(method, HttpRequest.BodyPublishers.noBody())).statusCode()
+        val first = send(request("$guide/browser/take").POST(HttpRequest.BodyPublishers.noBody())).body()
+        assertEquals(listOf(403, 403, 204), listOf(code("input", null, "POST"), code("input", "wrong", "POST"), code("input", first, "POST")))
+        val second = send(request("$guide/browser/take").POST(HttpRequest.BodyPublishers.noBody())).body()
+        assertEquals("one page at a time", listOf(403, 204), listOf(code("input", first, "POST"), code("input", second, "POST")))
+        post(guide, "action" to "signedin"); window.playlists(); post(guide, "action" to "next"); window.songs(); post(guide, "action" to "next")
+        has(read(), "Are these your songs?")
+        assertEquals("the window is over", guide, send(request("$guide/browser").GET()).to())
+        assertEquals(204, send(request("$guide/band").GET()).statusCode())
     }
 
     @Test fun aNewSignInWhenTheOldOneExpired() {
         val s = add()
-        site.cookie = "sid=next"; site.bearer = "Bearer next"
+        site.signedIn.clear()
         assertTrue(runCatching { runBlocking { Providers.byId("custom.1")!!.playlists(env) } }.isFailure)
         assertEquals(State.SIGN_IN, s.get(1)!!.state)
-        has(get("/connectors/custom.1"), "Musica Blu needs you to sign in again. Its syncs are stopped, nothing was removed.", "Upload a new file", "Paste the cookies", "This site also uses a sign-in that is not a cookie")
-        // An old file is refused, and what was there stays.
-        val before = env.tokens.get("custom.1")
-        assertEquals("/connectors/custom.1?why=sign-in", upload(har(entries("sid=good-one", "Bearer key-4711")), "/connectors/custom.1/file"))
-        assertEquals(before, env.tokens.get("custom.1"))
-        assertEquals("/connectors/custom.1?why=no-sign-in", upload(har(entries().filter { Site.API !in it.toString() && Site.WEB !in it["request"]!!.jsonObject["url"].toString() }), "/connectors/custom.1/file"))
-        assertEquals("/connectors/custom.1", upload(har(), "/connectors/custom.1/file"))
+        has(get("/connectors/custom.1"), "Musica Blu needs you to sign in again. Its syncs are stopped, nothing was removed.", "value=\"visit\"")
+        val before = window.name
+        // Left before it is done: what was there stays.
+        assertEquals(guide, post("/connectors/custom.1", "action" to "visit"))
+        assertEquals("in the profile it has", before to "custom.1", window.name to window.a.visit!!.first)
+        assertEquals("/connectors/custom.1", post(guide, "action" to "over"))
+        assertEquals(before to State.SIGN_IN, site.profile("custom.1") to s.get(1)!!.state)
+        post("/connectors/custom.1", "action" to "visit")
+        has(get(guide), "1 · Sign in as you usually do.")
+        post(guide, "action" to "signedin")
+        assertEquals("/connectors/custom.1", send(request(guide).GET()).to())
         assertEquals(State.READY, s.get(1)!!.state)
-        assertEquals(setOf(Site.WEB, Site.API), RecipeSession.of(env.tokens.get("custom.1")!!).cookies.keys)
-        // The cookie alone changed: pasted, for the service's own site.
-        site.cookie = "sid=third"
-        assertEquals("/connectors/custom.1?why=sign-in", post("/connectors/custom.1", "action" to "cookies", "cookies" to "sid=wrong"))
-        assertEquals("/connectors/custom.1", post("/connectors/custom.1", "action" to "cookies", "cookies" to "elsewhere.example\tTRUE\t/\tTRUE\t0\tx\t1\n.musicablu.example\tTRUE\t/\tTRUE\t0\tsid\tthird"))
-        assertEquals(State.READY, s.get(1)!!.state)
+        assertEquals(4, runBlocking { Providers.byId("custom.1")!!.playlists(env) }.size)
         post("/connectors/custom.1", "action" to "signout")
         assertEquals(State.SIGN_IN, s.get(1)!!.state)
+        assertNull(env.tokens.get("custom.1"))
         nothingTold()
     }
 
@@ -474,158 +554,101 @@ class DiyWebTest {
         assertEquals(State.CHANGED, s.get(1)!!.state)
         has(get("/connectors/custom.1"), "Musica Blu has changed its site: I can no longer read it.", "Teach it again (2 minutes)")
         site.changed = false
-        assertEquals(guide, upload(har(), "/connectors/custom.1/teach"))
-        has(read(), "Are these your songs?")
+        has(shows("/connectors/custom.1", "action" to "teach"), "Are these your songs?")
         assertEquals("/connectors/custom.1", post(guide, "action" to "keep"))
         assertEquals(listOf("Musica Blu" to State.READY), s.all().map { it.name to it.state })
+        assertEquals(window.name, site.profile("custom.1"))
     }
 
-    /** One that came with a backup: its hosts and every call are shown, and nothing goes to them before the user's yes. */
-    @Test fun aReceivedServiceSendsNothingBeforeAllow() {
+    /** One that came with a backup is a name and a page: nothing goes anywhere until its user showed it again, whatever else came with it. */
+    @Test fun aReceivedServiceIsShownAgainOrRemoved() {
         val saved = add().saved()!!
         ServerDiy.services!!.remove(1)
         site.calls.clear()
         ServerDiy.services!!.restore(saved)
         val s = ServerDiy.services!!.all().single()
         assertEquals(State.RECEIVED, s.state)
-        env.tokens.set(s.id, Tokens("", extra = mapOf("cookie ${Site.API}" to "sid=good-one", "header ${Site.API} authorization" to "Bearer key-4711")))
+        env.tokens.set(s.id, BrowserRecipeTransport.tokens(windows.first().name, address, BrowserIdentity("Test/1")))
         val page = get("/connectors/${s.id}")
-        has(page, "came with a file. Nothing is sent until you allow it", "<li>${Site.API}</li>", "<li>${Site.WEB}</li>", "the list of your playlists", "the songs of a playlist", "GET https://${Site.API}/v2/playlists/{playlist.id}/tracks?limit=50&amp;offset={offset}", "cookie, authorization", ">Allow<")
-        assertFalse("no sign-in before", "/${s.id}/file\"" in page)
-        assertEquals("/connectors/${s.id}?why=received", upload(har(), "/connectors/${s.id}/file"))
-        assertEquals("/connectors/${s.id}?why=received", post("/connectors/${s.id}", "action" to "cookies", "cookies" to "sid=good-one"))
+        has(page, "Musica Blu came with a file, which holds only its name and its site: musicablu.example.", "Teach it again (2 minutes)", "value=\"remove\"")
+        for (w in listOf("Allow", "value=\"allow\"", "value=\"visit\"", Site.API)) assertFalse(w, w in page.substringAfter("<main"))
+        for (a in listOf("allow", "visit")) post("/connectors/${s.id}", "action" to a)
+        assertEquals(State.RECEIVED, ServerDiy.services!!.get(s.number)!!.state)
         assertFalse("not among the sources", s.id in get("/syncs/new"))
         api("GET", "services/${s.id}/playlists"); api("GET", "diy"); get("/connectors")
         assertTrue(runCatching { runBlocking { Providers.byId(s.id)!!.tracks(env, "pl-7a31f0") } }.isFailure)
         assertEquals("nothing was sent", 0, site.calls.size)
-        assertEquals("/connectors/${s.id}", post("/connectors/${s.id}", "action" to "allow"))
+        assertEquals("nor is it offered to be sent", "/connectors/${s.id}", send(request("/connectors/${s.id}/send").GET()).to())
+
+        has(shows("/connectors/${s.id}", "action" to "teach"), "Are these your songs?")
+        assertEquals("/connectors/${s.id}", post(guide, "action" to "keep"))
+        assertEquals("the same service, so its syncs go on", "Musica Blu" to State.READY, ServerDiy.services!!.get(s.number)!!.let { it.name to it.state })
         assertEquals(4, runBlocking { Providers.byId(s.id)!!.playlists(env) }.size)
-        assertEquals("what came with a file is not offered to be sent, allowed or not", "/connectors/${s.id}", send(request("/connectors/${s.id}/send").GET()).to())
     }
 
-    // ------------------------------------------------------------------ a long file
+    // ------------------------------------------------------------------ the log
 
-    /** A recording of [mb] MB: a video of the site in one answer, between the calls that matter. [at] is told how far the reading is. */
-    private inner class Long(mb: Int, private val at: (kotlin.Long) -> Unit = {}) : InputStream() {
-        private val text = har()
-        private val cut = text.lastIndexOf("{\"_resourceType\"")
-        private val before = (text.substring(0, cut) + """{"request": {"method": "GET", "url": "https://img.elsewhere.example/v.mp4"}, "response": {"status": 200, "content": {"mimeType": "video/mp4", "encoding": "base64", "text": """").toByteArray()
-        private val after = ("\"}}}," + text.substring(cut)).toByteArray()
-        private val middle = mb * 1024L * 1024 - before.size - after.size
-        private var n = 0L
-
-        override fun read(): Int = ByteArray(1).let { if (read(it, 0, 1) < 0) -1 else it[0].toInt() and 0xFF }
-        override fun read(b: ByteArray, off: Int, len: Int): Int {
-            val size = before.size + middle + after.size
-            if (n >= size) return -1
-            val c = minOf(len.toLong(), size - n, 64 * 1024).toInt()
-            for (i in 0 until c) { val p = n + i; b[off + i] = if (p < before.size) before[p.toInt()] else if (p < before.size + middle) 'A'.code.toByte() else after[(p - before.size - middle).toInt()] }
-            n += c
-            at(n)
-            return c
+    /** Its name and its site are in no line, from the moment it is written: in the file, on the page, in the output. */
+    @Test fun theLogNeverNamesIt() {
+        val out = ByteArrayOutputStream(); val was = System.out
+        add()
+        Log.init(env.dataDir)
+        System.setOut(PrintStream(out, true, "UTF-8"))
+        try {
+            env.log("sync", "Musica Blu: 72 songs read")
+            Log.add("web", "no answer from https://${Site.API}/v2/playlists/pl-7a31f0/tracks")
+        } finally { System.setOut(was) }
+        for (t in listOf(out.toString("UTF-8"), File(env.dataDir, "songport.log").readText(), Log.recent().joinToString("\n"))) {
+            assertTrue(t, "service 1: 72 songs read" in t && "no answer from" in t)
+            for (w in listOf("Musica Blu", "musicablu", "pl-7a31f0")) assertFalse("\"$w\" in $t", w in t)
         }
-    }
-
-    @Test fun fiftyMegabytesAreNeverHeldInMemory() {
-        fun used(): kotlin.Long { repeat(3) { System.gc() }; return Runtime.getRuntime().let { it.totalMemory() - it.freeMemory() } }
-        val start = used()
-        var most = 0L; var next = 5L * 1024 * 1024
-        val file = HarFile.read(Long(50) { if (it >= next) { next += 8L * 1024 * 1024; most = maxOf(most, used() - start) } }, com.xlollx.songport.diy.GuideCapture())
-        assertTrue("looked near the end", next > 45L * 1024 * 1024)
-        assertTrue("$most bytes held", most < 12L * 1024 * 1024)
-        assertEquals("sid=good-one", file.signIns.of(listOf(Site.API), emptyList()).cookies[Site.API])
-    }
-
-    @Test fun aLongFileGoesThroughAndALongerOneIsRefused() {
-        assertEquals(guide, upload("$guide/file") { Long(49) })
-        has(read(), "72 songs in “Summer walk”. The site says there are 72.")
-        assertEquals("$guide?why=too-large", upload("$guide/file") { Long(52) })
-        has(get("$guide?why=too-large"), "This file is larger than 50 MB")
-        assertTrue("nothing on the disk", env.dataDir.walk().filter { it.isFile }.all { it.length() < 100_000 })
-        val huge = Long(52).readAllBytes()
-        assertEquals(413, client.send(HttpRequest.newBuilder(URI("$base/api/v1/diy/draft")).header("Authorization", "Bearer $token").PUT(HttpRequest.BodyPublishers.ofByteArray(huge)).build(), HttpResponse.BodyHandlers.ofString()).statusCode())
     }
 
     // ------------------------------------------------------------------ the API and the command line
 
-    private fun step(): JsonElement { repeat(200) { api("GET", "diy/draft").second.let { if (it.s("step") != "reading") return it }; Thread.sleep(25) }; throw AssertionError("still reading") }
-
     @Test fun theSameOverTheApi() {
         assertEquals(200 to JsonArray(emptyList()), api("GET", "diy"))
-        assertEquals(404, api("GET", "diy/draft").first)
-        assertEquals(400, api("PUT", "diy/draft", "nothing").first)
-        assertEquals(202, api("PUT", "diy/draft", har()).first)
-        val d = step()
-        assertEquals(listOf("songs", "Summer walk", "72", "72", "true"), listOf("step", "playlist", "read", "siteCounts", "countMatches").map { d.s(it) })
-        assertEquals(5, d.jsonObject["songs"]!!.jsonArray.size)
-        assertEquals(400, api("POST", "diy/draft", """{"swap": ["title", "id"]}""").first)
-        assertEquals(400, api("POST", "diy/draft", """{"keep": true, "name": "a  b"}""").first)
-        val (code, made) = api("POST", "diy/draft", """{"keep": true, "name": "Musica Blu"}""")
-        assertEquals(201, code)
-        assertEquals(listOf("custom.1", "Musica Blu", "ready", "false"), listOf("id", "name", "state", "canWrite").map { made.s(it) })
-        assertEquals(listOf("playlists", "songs"), made.jsonObject["asks"]!!.jsonArray.map { it.s("what") })
-        assertFalse("no sign-in in an answer", "good-one" in made.toString() || "key-4711" in made.toString())
+        add()
+        // The list, which an assistant sees, is what it is called and how it is: not where it goes.
+        assertEquals(200 to Json.parseToJsonElement("""[{"id": "custom.1", "name": "Musica Blu", "state": "ready"}]"""), api("GET", "diy"))
+        val one = api("GET", "diy/custom.1").second
+        assertEquals(listOf("custom.1", "Musica Blu", "ready", "false"), listOf("id", "name", "state", "canWrite").map { one.s(it) })
+        assertEquals(listOf("playlists", "songs"), one.jsonObject["asks"]!!.jsonArray.map { it.s("what") })
+        assertTrue(one.s("page")!!.endsWith("/connectors/custom.1"))
+        assertFalse("no sign-in in an answer", window.name in one.toString())
         assertEquals(4, api("GET", "services/custom.1/playlists").second.jsonArray.size)
         assertEquals(400, api("POST", "syncs", """{"source": {"service": "csv", "playlist": "x"}, "target": {"service": "custom.1", "playlist": "pl-7a31f0"}}""").first)
 
         assertEquals("sign_in", api("DELETE", "diy/custom.1/sign-in").second.s("state"))
-        assertEquals("ready", api("PUT", "diy/custom.1/sign-in", har()).second.s("state"))
-        assertEquals(400, api("PUT", "diy/custom.1/sign-in?from=cookies", "sid=wrong").first)
-        assertEquals("ready", api("PUT", "diy/custom.1/sign-in?from=cookies", "sid=good-one").second.s("state"))
         assertEquals(404, api("GET", "diy/custom.7").first)
+        // What needs its user in front of the site is on the pages alone.
+        for ((m, p) in listOf("PUT" to "diy/draft", "POST" to "diy/custom.1/allow", "PUT" to "diy/custom.1/sign-in", "POST" to "diy")) assertTrue("$m $p", api(m, p, "{}").first in setOf(403, 404, 405))
 
         // A token that may only read sees the list and changes nothing.
         val reads = Api.newToken(env, setOf(Scopes.READ, Scopes.SYNCS_RUN, Scopes.SETTINGS))
         assertEquals(200, api("GET", "diy", with = reads).first)
-        for ((m, p) in listOf("PUT" to "diy/draft", "POST" to "diy/draft", "POST" to "diy/custom.1/allow", "PUT" to "diy/custom.1/sign-in", "DELETE" to "diy/custom.1/sign-in", "DELETE" to "diy/custom.1")) assertEquals("$m $p", 403, api(m, p, "{}", reads).first)
+        for ((m, p) in listOf("DELETE" to "diy/custom.1/sign-in", "DELETE" to "diy/custom.1")) assertEquals("$m $p", 403, api(m, p, "{}", reads).first)
         token = Api.newToken(env)
         assertEquals(200, api("DELETE", "diy/custom.1").first)
         assertEquals(200 to JsonArray(emptyList()), api("GET", "diy"))
 
         for (c in ApiDocs.CALLS.filter { it.path.startsWith("/diy") && it.method != "GET" }) assertEquals(c.path, Scopes.FULL, Scopes.ROUTES[c.method + " " + c.path.replace(Regex("\\{\\w+}"), "{}")])
-        assertEquals(10, ApiDocs.CALLS.count { it.path.startsWith("/diy") })
+        assertEquals(4, ApiDocs.CALLS.count { it.path.startsWith("/diy") })
         assertEquals(listOf("list_own_services"), Mcp.toolNames.filter { "own" in it })
         assertEquals(Scopes.READ, Scopes.TOOLS["list_own_services"])
         nothingTold()
     }
 
     @Test fun theSameOnTheCommandLine() {
-        val file = tmp.newFile("site.har").apply { writeText(har()) }.path
-        assertTrue(cli("diy").second, "No service made by you" in cli("diy").second)
-        assertEquals("a script says it", 2, cli("diy", "add", file).first)
-        assertEquals("and leaves nothing", 404, api("GET", "diy/draft").first)
-        val none = cli("diy", "add", tmp.newFile("none.har").apply { writeText(har(entries().take(3))) }.path, "--yes")
-        assertEquals(1, none.first); has(none.third, "I did not recognise a list of playlists", "I looked at 3 requests of the site.")
-        CliCommunity.terminal = { { "n" } }
-        assertEquals(1, cli("diy", "add", file).first)
-        CliCommunity.terminal = { { "y" } }
-        val (code, out, err) = cli("diy", "add", file, "--name", "Musica Blu")
-        assertEquals(err, 0, code)
-        has(out, "${site.playlists[0].songs[0].title} - ${site.playlists[0].songs[0].artist}", "72 songs in “Summer walk”. The site says there are 72.", "Musica Blu: added as custom.1 (ready)")
+        has(cli("diy").second, "No service made by you", "/connectors/missing")
+        add()
         has(cli("diy").second, "Musica Blu  (custom.1)  ready, read only")
+        assertFalse("the list says no address", "musicablu" in cli("diy").second + cli("diy", "--json").second)
+        has(cli("diy", "show", "1").second, "It goes to: ", Site.API, "GET https://${Site.API}/v2/playlists/{playlist.id}/tracks", "/connectors/custom.1")
         has(cli("playlists", "custom.1").second, "Summer walk")
         has(cli("diy", "signout", "Musica Blu").second, "needs you to sign in")
-        has(cli("diy", "signin", "custom.1", file).second, "signed in (ready)")
-        CliCommunity.terminal = { null }
-        has(cli("diy", "teach", "1", file, "--yes").second, "taught again (ready)")
-        // --yes is no yes to a count that does not match.
-        site.says = 30
-        CliCommunity.terminal = { { "1" } }
-        val wrong = cli("diy", "add", tmp.newFile("b.har").apply { writeText(har()) }.path, "--yes")
-        assertEquals(1, wrong.first); has(wrong.third, "the site says there are 102")
-        site.says = 0
-        CliCommunity.terminal = { null }
-        // One that came with a backup.
-        val saved = ServerDiy.services!!.saved()!!
         assertEquals(0, cli("diy", "rm", "custom.1").first)
-        ServerDiy.services!!.restore(saved)
-        val id = ServerDiy.services!!.all().single().id
-        site.calls.clear()
-        val asked = cli("diy", "allow", id)
-        assertEquals(2, asked.first); has(asked.second, "goes to: ", "GET https://${Site.API}/v2/playlists/{playlist.id}/tracks")
-        assertEquals(0, cli("diy", "allow", id, "--yes").first)
-        assertEquals(State.SIGN_IN, ServerDiy.services!!.all().single().state)
-        assertTrue(site.calls.isEmpty())
+        assertEquals(1, cli("diy", "show", "custom.1").first)
         assertEquals(2, cli("diy", "what").first)
         assertNotNull(Cli.COMMANDS.single { it.name == "diy" })
     }
@@ -638,7 +661,8 @@ class DiyWebTest {
         assertFalse("the code ships it off", DiySwitch.shown)
         for (p in listOf("/connectors", "/connectors/add", "/settings", "/syncs/new")) get(p).let { assertFalse(p, "missing" in it.substringAfter("<main").lowercase() && guide in it || "custom.1" in it || "made by you" in it) }
         val unknown = get("/connectors/nothing-here")
-        assertEquals(unknown, get(guide)); assertEquals(unknown, get("/connectors/custom.1"))
+        for (p in listOf(guide, "/connectors/custom.1")) assertEquals(p, unknown, get(p))
+        for (p in listOf("browser", "band", "send")) assertEquals(p, get("/connectors/nothing-here/$p").replace("nothing-here", "missing"), get("$guide/$p"))
         assertEquals(api("GET", "nothing-here").second.toString().replace("nothing-here", "diy"), api("GET", "diy").second.toString())
         assertTrue(ApiDocs.CALLS.none { it.path.startsWith("/diy") } && Cli.COMMANDS.none { it.name == "diy" } && "list_own_services" !in Mcp.toolNames)
         assertEquals(2, cli("diy").first)
@@ -657,6 +681,6 @@ class DiyWebTest {
         // The app's, and the few only a computer needs, from the server's own texts.
         val web = Web(env, Runner(env), Auth(env), null, "test")
         assertEquals(Strings.english.text("diy_cant_find"), web.diyText("diy_cant_find"))
-        assertEquals("Upload a new file", web.diyText("diy_server_new_file"))
+        assertEquals("Sign out", web.diyText("diy_server_sign_out"))
     }
 }

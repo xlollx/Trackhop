@@ -33,7 +33,7 @@ object Log {
     fun init(dataDir: File) { file = File(dataDir, "songport.log") }
 
     fun add(tag: String, message: String) {
-        val line = "${LocalDateTime.now().format(time)} [$tag] $message"
+        val line = "${LocalDateTime.now().format(time)} [$tag] ${com.xlollx.songport.diy.DiyNames.logged(message)}"
         println(who?.let { "[$it] $line" } ?: line)
         synchronized(lines) {
             lines.addLast(line)

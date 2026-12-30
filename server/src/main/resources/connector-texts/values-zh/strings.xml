@@ -272,7 +272,6 @@
     <string name="web_the_list_can_be_saved_automatically">列表可按你想要的格式（CSV、M3U、文本、JSON、Lidarr）自动保存到你选择的文件夹，供 Lidarr 等工具读取。</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> 首歌曲</string>
     <string name="web_no_album">无专辑</string>
-    <string name="diy_server_start_over">从头再来</string>
     <string name="web_this_address_does_not_answer_like">此地址的回应不像 Trackhop 插件</string>
     <string name="web_this_plugin_answers_at_another">此插件在另一个地址回应</string>
     <string name="web_not_in_the_plugin_list_off">不在插件列表中：已关闭</string>
@@ -1812,52 +1811,19 @@
     <string name="web_find_an_artist">查找艺人</string>
     <string name="web_no_artist_matches">没有符合的艺人。</string>
     <string name="web_calendar">日历</string>
-    <string name="diy_server_intro">在电脑上需要多一步。用 Android 手机更简单。</string>
-    <string name="diy_server_privacy">文件在此电脑上读取，不会保留。其中包含你在该网站的登录信息：不要发给任何人。</string>
-    <string name="diy_server_privacy_docker">文件由此 Trackhop 服务器读取，不会保留。其中包含你在该网站的登录信息：不要发给任何人。</string>
-    <string name="diy_server_step_1">打开你听音乐的网站并登录。</string>
-    <string name="diy_server_step_2">按 F12，选择“网络”(Network) 标签页，然后刷新页面。</string>
-    <string name="diy_server_step_3">打开你的歌单页面，然后打开你的一个歌单并滚动到底。</string>
-    <string name="diy_server_step_4">在“网络”标签页中，将全部内容保存为 HAR 文件。</string>
-    <string name="diy_server_firefox">Firefox：右键点击列表中任意一行，然后选“全部另存为 HAR”。</string>
-    <string name="diy_server_chrome">Chrome 和 Edge 默认不把登录信息写入文件：在开发者工具设置 (F1) 的“网络”(Network) 中开启“Allow to generate HAR with sensitive data”。然后按住“网络”标签页的下载按钮，选择“Export HAR (with sensitive data)”。</string>
-    <string name="diy_server_delete">完成后请从电脑中删除该文件。</string>
-    <string name="diy_server_file">HAR 文件（最大 50 MB）</string>
-    <string name="diy_server_read">读取文件</string>
-    <string name="diy_server_not_har">不是 HAR 文件，或文件不完整。请从“网络”标签页重新保存。</string>
-    <string name="diy_server_too_large">文件超过 50 MB。请清空“网络”标签页的列表，刷新歌单页面，打开一个歌单后重新保存。</string>
-    <string name="diy_server_cut">上传在完成前中断。请重试。</string>
-    <string name="diy_server_no_file">请先选择 HAR 文件。</string>
     <string name="diy_server_no_service">该服务已不在此处。</string>
-    <string name="diy_server_no_cookies">粘贴的内容中没有此网站的 Cookie。</string>
-    <string name="diy_server_allow_first">该服务来自文件：请先允许它。</string>
-    <string name="diy_server_no_sign_in">此文件不含你的登录信息：被浏览器省略了。请选择包含敏感数据后保存，或粘贴网站的 Cookie。</string>
-    <string name="diy_server_no_playlists">未在此文件中识别到歌单列表。</string>
-    <string name="diy_server_no_songs">未在此文件中识别到歌单中的歌曲。</string>
-    <string name="diy_server_no_other">此文件中没有其他列表。</string>
-    <string name="diy_server_not_yours">此文件中的歌单不在你该网站的歌单中。</string>
-    <string name="diy_server_nothing_saved">未添加任何内容，文件也未保留。</string>
-    <string name="diy_server_once_more">再录制一次</string>
-    <string name="diy_server_retry_1">先打开开发者工具 (F12) 的“网络”标签页，然后在登录状态下刷新网站页面。</string>
-    <string name="diy_server_retry_2">打开列出你所有歌单的页面，等它们显示出来。</string>
-    <string name="diy_server_retry_3">打开你自己的歌单（不是推荐的），歌曲要超过五首。慢慢滚动到最后一首。</string>
-    <string name="diy_server_retry_4">再次将全部内容保存为 HAR，并在此上传新文件。</string>
+    <string name="diy_server_nothing_saved">未添加任何内容。</string>
     <string name="diy_server_other_way">仍未识别？</string>
-    <string name="diy_server_other_way_text">许多网站还无法这样读取。这不是你的问题，换个文件也不一定有用。如果网站能把歌单存为文件，或你能以文本复制歌曲，Trackhop 可以读取。</string>
+    <string name="diy_server_other_way_text">许多网站还无法这样读取，这不是你的问题。如果网站能把歌单存为文件，或你能以文本复制歌曲，Trackhop 可以读取。</string>
     <string name="diy_server_other_way_button">从文件导入歌单</string>
-    <string name="diy_server_err_sign_in">网站未接受此登录。请在浏览器中重新登录，然后保存新文件或粘贴网站的 Cookie。</string>
-    <string name="diy_server_err_check">网站要验证你是真人。请在浏览器的网站页面上完成验证，然后重新保存文件。</string>
-    <string name="diy_server_check">%1$s 要验证你是真人。请在浏览器中打开其网站完成验证，然后在此重试，或给 Trackhop 新文件。</string>
-    <string name="diy_server_new_file">上传新文件</string>
-    <string name="diy_server_paste">粘贴 Cookie</string>
-    <string name="diy_server_paste_hint">网站请求中的 Cookie 行、cookies.txt 文件，或 Cookie 扩展导出的 JSON。</string>
-    <string name="diy_server_paste_headers">此网站还使用非 Cookie 的登录方式：如果 Cookie 不够，请上传新文件。</string>
-    <string name="diy_server_use">使用这些 Cookie</string>
     <string name="diy_server_remove_text">将删除其在此处的登录信息。读取它的同步会保留但停止，你的歌单不受影响。</string>
     <string name="diy_server_sign_out">退出登录</string>
     <string name="diy_server_sync">用它新建同步</string>
     <string name="diy_server_asks">访问哪里、请求什么</string>
     <string name="diy_server_sent">具体发送的内容</string>
+    <string name="diy_server_window">%1$s 已在这台电脑的浏览器窗口中打开。请在那里完成每一步，然后回到此页面。</string>
+    <string name="diy_server_closed">在 Trackhop 找到你的列表之前，网站窗口被关闭了。请重新打开网站。</string>
+    <string name="diy_server_reads">按下按钮后，窗口会关闭并重新打开：从那时起，Trackhop 会查看页面向网站请求的内容。</string>
     <string name="web_interrupted">因重启而中断</string>
     <plurals name="web_unplayable_n"><item quantity="other">%1$s 首无法播放</item></plurals>
     <plurals name="web_swapped_n"><item quantity="other">%1$s 首被服务替换</item></plurals>
@@ -1867,7 +1833,6 @@
     <string name="web_key_sent_changes">其密钥的发送方式有变：%1$s → %2$s</string>
     <string name="web_no_key">无密钥</string>
     <plurals name="web_diy_looked"><item quantity="other">已查看网站的 %1$s 个请求。</item></plurals>
-    <plurals name="web_diy_looked_found"><item quantity="other">已查看网站的 %1$s 个请求，找到 %2$s。</item></plurals>
     <string name="web_folder_not_writable">运行 Trackhop 的用户（%2$s）无法写入数据文件夹 %1$s。</string>
     <string name="web_your_services">你的服务</string>
     <string name="web_your_plays_on">你在 %1$s 的播放 %2$s</string>

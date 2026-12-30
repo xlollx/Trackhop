@@ -146,6 +146,24 @@ internal object SecretFields {
     }
 }
 
+/** The site's windows as the guide of the pages sees them ([DiyDraft]). */
+internal abstract class GuideWindow : EngineSessions.Shown() {
+    enum class Step { SIGN_IN, OPENING, WATCHING, OVER, FAILED }
+
+    abstract val step: Step
+    /** The text that says why it failed (browser_error_…). */
+    abstract val problem: String?
+    /** How many times the site asked for the sign-in again, for the page to say why the other window is back. */
+    abstract val again: Int
+    override val running: Boolean get() = step != Step.OVER && step != Step.FAILED
+    /** "I have signed in". */
+    abstract fun signedIn()
+    /** Which page the user is asked to open now. */
+    abstract fun show(what: GuideStep)
+    /** The guide is over; [kept]: the trial's sign-in stays for the recipe being tried. */
+    abstract fun finish(kept: Boolean)
+}
+
 /**
  * The browser's part of the guide that makes a do-it-yourself connector: the user signs in to the site in
  * an ordinary window with nothing attached, as for any service; then the same profile is opened again on
@@ -156,23 +174,27 @@ internal object SecretFields {
  * user's own until they have seen it: it is in memory only, and in no log. The sign-in stays under a
  * trial's name until the recipe is kept.
  */
-internal class SiteGuide(private val env: Env, private val place: BrowserPlace, address: String, private val look: WindowStart, private val on: (GuideStep, Captured) -> Unit) {
-    enum class Step { SIGN_IN, OPENING, WATCHING, OVER, FAILED }
-
+internal class SiteGuide(
+    private val env: Env, private val place: BrowserPlace, address: String, private val look: WindowStart,
+    /** The profile of a sign-in that is there already ([BrowserRecipeTransport.nameOf]): the guide goes on in it, from its first window as always. */
+    existing: String? = null,
+    /** Only a new sign-in for this service here, which is told once it has it: nothing is read. */
+    private val visit: Pair<String, () -> Unit>? = null,
+    private val on: (GuideStep, Captured) -> Unit,
+) : GuideWindow() {
     /** As a browser writes it: what a user types may have more in it than an address. */
     val start: String = address.trim().toHttpUrlOrNull()?.toString() ?: throw IllegalArgumentException("not an address")
-    private val name = BrowserRecipeTransport.newProfile()
+    private val name = existing ?: BrowserRecipeTransport.newProfile()
+    /** Whose sign-in it becomes. */
+    private val owner = visit?.first ?: com.xlollx.songport.diy.DiyServices.TRIAL
     private val profile = BrowserRecipeTransport.profile(env, name)
-    @Volatile var step = Step.SIGN_IN
+    @Volatile override var step = Step.SIGN_IN
         private set
-    @Volatile var problem: String? = null
+    @Volatile override var problem: String? = null
         private set
-    /** The window's picture and input, where it is shown in Trackhop's page; the user's last sign of life there. */
-    @Volatile var display: Rfb? = null
+    @Volatile override var display: Rfb? = null
         private set
-    @Volatile var usedAt = System.currentTimeMillis()
-    /** How many times the site asked for the sign-in again, for the page to say why the other window is back. */
-    @Volatile var again = 0
+    @Volatile override var again = 0
         private set
     private var browser: BrowserSession? = null
     private val capture = SiteCapture(start, { browser?.let(SecretFields::inSight) == true }, on)
@@ -182,23 +204,26 @@ internal class SiteGuide(private val env: Env, private val place: BrowserPlace, 
     private var who: BrowserIdentity? = null
 
     fun begin() = apply { Thread({ work() }, "browser-guide").apply { isDaemon = true }.start() }
-    /** "I have signed in". */
-    fun signedIn() { signedIn = true }
-    /** Which page the user is asked to open now. */
-    fun show(what: GuideStep) { capture.step = what }
-    /** The guide is over; [kept]: the trial's sign-in stays for the recipe being tried. */
-    fun finish(kept: Boolean) { keep = kept; asked = true }
-    val running: Boolean get() = step != Step.OVER && step != Step.FAILED
+    override fun signedIn() { signedIn = true }
+    override fun show(what: GuideStep) { capture.step = what }
+    override fun finish(kept: Boolean) { keep = kept; asked = true }
 
     private fun work() {
+        // The site's hidden page, if it is open in this profile, makes room.
+        BrowserLocks.giveUp(profile)
         val lock = BrowserLocks.of(profile).apply { lock() }
         try {
             while (!asked) {
                 signIn()
-                if (asked || watch()) break
+                if (asked || visit != null || watch()) break
                 if (++again > MOST) throw BrowserException("browser_error_not_signed_in", "the site asks for the sign-in every time")
             }
-            if (keep || !asked) env.tokens.set(com.xlollx.songport.diy.DiyServices.TRIAL, BrowserRecipeTransport.tokens(name, start, who!!))
+            if (keep || !asked) {
+                env.tokens.set(owner, BrowserRecipeTransport.tokens(name, start, who!!))
+                // Given up in this very moment.
+                if (asked && !keep) env.tokens.clear(owner)
+            }
+            if (visit != null && !asked) visit.second()
             step = Step.OVER
         } catch (e: Exception) {
             problem = (e as? BrowserException)?.text ?: "browser_error_start"
@@ -206,7 +231,7 @@ internal class SiteGuide(private val env: Env, private val place: BrowserPlace, 
         } finally {
             display = null
             lock.unlock()
-            if (env.tokens.get(com.xlollx.songport.diy.DiyServices.TRIAL)?.let { BrowserRecipeTransport.isIn(it, name) } != true) BrowserEngine.forgetProfile(profile, "custom")
+            if (env.tokens.get(owner)?.let { BrowserRecipeTransport.nameOf(it) } != name) BrowserEngine.forgetProfile(profile, "custom")
         }
     }
 

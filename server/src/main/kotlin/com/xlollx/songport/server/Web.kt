@@ -304,8 +304,6 @@ class Web(
         if (method == "POST" && path == listOf("tools", "lifetime") && type.startsWith("multipart/form-data")) return lifetimeUpload(ex, type)
         // An exported chat: read as it arrives, kept nowhere (Tools › Songs from a text).
         if (method == "POST" && path == listOf("tools", "chat") && type.startsWith("multipart/form-data")) return chatUpload(ex, type)
-        // A browser's recording of a site, for a service made by the user: read as it arrives, never on disk (DiyWeb.kt).
-        if (method == "POST" && type.startsWith("multipart/form-data") && diyUpload(ex, path, type)) return
         // A set-up holds every File playlist, so it has a limit of its own, and goes through the disk too.
         val setUp = if (method == "POST" && path == listOf("tools", "config") && type.startsWith("multipart/form-data")) setUpUpload(ex, type) ?: return else null
         val bytes = if (method == "POST" && setUp == null) ex.requestBody.readNBytes(MAX_BODY + 1) else ByteArray(0)
