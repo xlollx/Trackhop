@@ -32,5 +32,6 @@ class StoreConnectorsTest {
         for (r in com.xlollx.songport.ui.WhatsNew.releases) assertEquals(r.version, emptyList<Any>(), com.xlollx.songport.ui.ownWhatsNew(r.version))
         assertEquals(emptyList<Any>(), com.xlollx.songport.ui.ownWhatsNew("2.5"))
         assertEquals(emptyList<Any>(), com.xlollx.songport.ui.ownWhatsNew("2.6"))
+        assertEquals(emptyList<Int>(), com.xlollx.songport.ui.ownMore("2.6"))
     }
 }

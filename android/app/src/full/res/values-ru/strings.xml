@@ -180,5 +180,6 @@
     <string name="whats_new_26_apps_title">Переходите из другого приложения?</string>
     <string name="whats_new_26_apps_body">Резервная копия InnerTune, OuterTune, Metrolist, ViMusic, RiMusic или NewPipe открывается там же, где файлы плейлистов: выберите плейлисты, файл только читается. И обратно: «Плейлисты для NewPipe» в «Инструментах» добавляет ваши плейлисты в копию вашего файла NewPipe.</string>
     <string name="whats_new_26_browser_title">Desktop и Docker: вход через браузер</string>
-    <string name="whats_new_26_browser_body">Apple Music без ключа, SoundCloud с вашим аккаунтом и Amazon Music теперь доступны и там, через настоящий браузер. Это неофициально и пока предварительно: мы проверяли только на вымышленных страницах. В Docker и на Linux Amazon Music сначала показывает предупреждение и работает, только если вы его примете.</string>
+    <string name="whats_new_26_browser_body">Apple Music без ключа, SoundCloud с вашим аккаунтом и Amazon Music теперь доступны и там, через настоящий браузер. Это неофициально и пока предварительно: мы проверяли только на вымышленных страницах. В Docker и на Linux Amazon Music сначала показывает предупреждение и работает, только если вы его примете. Страницы там теперь на вашем языке, а на телефоне выглядят как приложение.</string>
+    <string name="whats_new_26_more_anghami">Anghami: лайки, которые приходят по частям, читаются ещё раз, и вы узнаете, если каких-то всё ещё нет.</string>
 </resources>

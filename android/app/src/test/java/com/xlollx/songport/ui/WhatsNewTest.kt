@@ -91,14 +91,18 @@ class WhatsNewTest {
         assertEquals(listOf("2.6", "2.5"), WhatsNew.versionsToShow(WhatsNew.releases.map { it.version }, seen = "2.4.6", onboardingDone = true))
     }
 
-    @Test fun twoPointSixOpensWithTheSwappedSongs() {
+    @Test fun twoPointSixOpensWithTheMatches() {
         val six = WhatsNew.releases.first()
         assertEquals("2.6", six.version)
-        assertEquals(com.xlollx.songport.R.string.whats_new_26_swapped_title, six.items.first().title)
+        assertEquals(com.xlollx.songport.R.string.whats_new_26_match_title, six.items.first().title)
         // What only the GitHub and F-Droid builds have comes last, and the store builds have none of it (their R lacks the text).
         val own = com.xlollx.songport.ui.ownWhatsNew("2.6")
-        assertEquals(8, six.items.size - own.size)
+        assertEquals(7, six.items.size - own.size)
         assertEquals(own, six.items.takeLast(own.size))
+        // The smaller things are a line each, those of these builds alone last.
+        val small = six.items.first { it.title == com.xlollx.songport.R.string.whats_new_26_small_title }
+        assertEquals(small.body, small.lines.first())
+        assertEquals(com.xlollx.songport.ui.ownMore("2.6"), small.lines.takeLast(com.xlollx.songport.ui.ownMore("2.6").size))
         assertEquals(listOf("2.6"), WhatsNew.versionsToShow(WhatsNew.releases.map { it.version }, seen = "2.5", onboardingDone = true))
     }
 

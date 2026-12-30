@@ -14,3 +14,9 @@ internal fun ownWhatsNew(version: String): List<WhatsNew.Item> = when (version) 
     "2.5" -> listOf(WhatsNew.Item(Icons.Filled.LibraryMusic, JobColor.YELLOW, R.string.whats_new_25_yandex_title, R.string.whats_new_25_yandex_body))
     else -> emptyList()
 }
+
+/** The lines of [version]'s "Smaller things" that only these builds have. */
+internal fun ownMore(version: String): List<Int> = when (version) {
+    "2.6" -> listOf(R.string.whats_new_26_more_anghami) // COMING-260: anghami-likes
+    else -> emptyList()
+}
