@@ -53,7 +53,8 @@ class WebPluginsFlowTest : FlowTest() {
         assumeFalse(com.xlollx.songport.BuildConfig.STORE_BUILD)
         plugins(true)
         clear()
-        Http.onRequest = { host -> attemptedHosts += host; throw IOException("UI test: network is closed ($host)") }
+        // Closed, but for the plugin this phone answers itself (home()).
+        Http.onRequest = { host -> if (host != "127.0.0.1") { attemptedHosts += host; throw IOException("UI test: network is closed ($host)") } }
         store.update { StoreData(settings = baseSettings()) }
     }
 
@@ -78,7 +79,7 @@ class WebPluginsFlowTest : FlowTest() {
     private fun home(): String {
         val manifest = """{"manifest": 1, "id": "org.example.home", "kind": "web", "name": "Home radio", "version": "1.0.0", "description": "The playlists of a radio at home.",
             "author": "Tests", "license": "MIT", "source": "https://github.com/example/home", "official": false, "notice": "Made for the tests.",
-            "minAppVersion": {"android": "2.4.0"}, "capabilities": {"playlists": true}, "auth": {"type": "none"}, "web": {"selfHosted": true}}"""
+            "minAppVersion": {"android": "2.4.0", "desktop": "2.4.0", "docker": "2.4.0"}, "capabilities": {"playlists": true}, "auth": {"type": "none"}, "web": {"selfHosted": true}}"""
         val names = listOf("Morning", "Sunday jazz", "Songs of the week", "Late night")
         val s = ServerSocket(0, 20, InetAddress.getByName("127.0.0.1")).also { home = it }
         thread(isDaemon = true, name = "home-plugin") {
