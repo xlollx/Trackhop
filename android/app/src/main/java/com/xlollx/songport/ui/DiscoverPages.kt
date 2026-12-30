@@ -272,12 +272,15 @@ internal fun WrappedPage(
     snackbar: SnackbarHostState, onGoToAccounts: () -> Unit,
     /** Taps on "Make a new one" in the page's bar, counted: each one more makes a new Hopback. */
     newRequests: Int = 0,
+    /** The review of a run's songs not found, and the page of the listens of a lifetime. */
+    onReview: (String) -> Unit = {}, onLifetime: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
     val history = data.wrapped
+    PruneHopbackSongs()
     val services = remember { LibraryReader.services(ctx) }
     // What it is made from: one listening service and its period, or the libraries of one or more services, each
     // with the playlists picked (the sheet "Make a new Hopback from"); the last choice comes back.
@@ -405,6 +408,7 @@ internal fun WrappedPage(
                 bitmaps, "trackhop-hopback", listOf(card.headline, card.subline.orEmpty()).joinToString(". "),
                 busy = bitmaps == null || rendering, formats = listOf(Cards.Format.STORY, Cards.Format.SQUARE),
             )
+            HopbackMore(shown, onReview, onLifetime)
         }
     }
 
@@ -1411,6 +1415,8 @@ internal object WrappedRun {
             Calendar.getInstance().get(Calendar.YEAR), System.currentTimeMillis(),
         ).let { w -> if (artistsFrom != null && artists.isNotEmpty()) Wrapped.withArtists(w, artists, Wrapped.services(listOf(connector(artistsFrom))).first()) else w }
         Store.get(ctx).update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
+        // Its songs too, to save as a playlist (HopbackMore).
+        withContext(Dispatchers.IO) { com.xlollx.songport.sync.HopbackMonth.keep(ctx.env, saved, report) }
         runCatching { onDone(saved) }
     }
 
