@@ -49,6 +49,7 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override val brandColor = 0xFF1DB954
     override val noteName = "provider_note_spotify_bridge"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsAlbums = true
