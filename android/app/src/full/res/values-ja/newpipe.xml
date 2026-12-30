@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<!-- File playlists, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
 <resources>
     <string name="newpipe_title">NewPipe用プレイリスト</string>
     <string name="newpipe_row">NewPipeのバックアップのコピーに追加</string>
@@ -24,4 +24,6 @@
     <string name="newpipe_error_version">Trackhopはこのバージョンのバックアップにまだ対応していないため、ファイルを作成しませんでした。</string>
     <string name="newpipe_keep">元のバックアップは残しておいてください。何か思ったとおりでなければ、それをもう一度インポートすればNewPipeは元に戻ります。</string>
     <string name="newpipe_backups">ほかのアプリからの乗り換えですか？そのバックアップもここで使えます: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic、NewPipe。プレイリストは自分で選べ、ファイルは読み取るだけです。</string>
+    <string name="newpipe_other_apps">ほかのアプリ</string>
+    <string name="newpipe_not_sync">同期ではなく、ファイルを使います</string>
 </resources>

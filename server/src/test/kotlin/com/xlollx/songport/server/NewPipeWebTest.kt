@@ -104,7 +104,11 @@ class NewPipeWebTest {
 
     @Test fun thePageMakesACopyToDownload() {
         val before = backup.readBytes()
-        assertTrue("in the person's language", get("/tools").text().contains("Playlist per NewPipe"))
+        // With the other apps, on the page of the File playlists, in the person's language; Back leads there again.
+        val files = get("/connectors/csv").text()
+        assertTrue(files, files.contains("<h3>Altre app</h3>") && files.contains("""<a href="/tools/newpipe"><b>Playlist per NewPipe</b></a>"""))
+        assertEquals("the apps it reads are said once", 1, Regex("InnerTune").findAll(files).count())
+        assertTrue(get("/tools/newpipe").text().contains("""<a class="back" href="/connectors/csv">"""))
         assertTrue(get("/tools/newpipe").text().contains("Esporta database"))
         val page = get("/tools/newpipe?service=csv").text()
         assertTrue(page, page.contains("""name="pl:In"""") && page.contains("nessun account YouTube") && page.contains("Conserva il tuo backup"))
@@ -160,9 +164,21 @@ class NewPipeWebTest {
         assertArrayEquals(before, backup.readBytes())
     }
 
+    /** No sync can write in NewPipe: who looks for it among the services is told so, and sent to what can. */
+    @Test fun theSearchOfAServiceLeadsToIt() {
+        for (typed in listOf("newpipe", "New%20Pipe", "newp")) {
+            val page = get("/connectors/add?q=$typed").text()
+            assertTrue(page, page.contains("""<a href="/tools/newpipe"><b>NewPipe</b></a>""") && page.contains("non con una sync"))
+            assertFalse("it was found", page.contains("Nessun servizio"))
+        }
+        for (typed in listOf("spotify", "ne", "newpipes")) assertFalse(typed, get("/connectors/add?q=$typed").text().contains("<b>NewPipe</b>"))
+        assertFalse(get("/connectors/add").text().contains("NewPipe"))
+    }
+
     @Test fun theStorePackageHasNoneOfIt() {
         ServerPlugins.storeRules = true
-        assertFalse(get("/tools").text().contains("NewPipe"))
+        for (page in listOf("/tools", "/connectors/csv")) assertFalse(page, get(page).text().contains("NewPipe"))
+        assertFalse(get("/connectors/add?q=newpipe").text().contains("NewPipe"))
         assertEquals(404, get("/tools/newpipe").statusCode())
         assertEquals(404, api("service=csv&playlist=In", backup.readBytes()).first)
         assertTrue(ApiDocs.CALLS.none { it.path.startsWith("/tools/newpipe") })
