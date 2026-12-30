@@ -212,6 +212,10 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val gFolder = if (b.containsKey("gamesFolder")) b.text("gamesFolder").orEmpty().trim() else null
             if (gFolder != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
             gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            // The File playlists' watched folder (#267), only read.
+            val watch = if (b.containsKey("watchedFolder")) b.text("watchedFolder").orEmpty().trim() else null
+            if (watch != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
+            watch?.takeIf { it.isNotEmpty() }?.let { f -> WatchedFolderServer.problem(env, f)?.let { return true.also { _ -> error(400, it) } } }
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
             // "Send to Lidarr" (LidarrWeb.kt): the address is checked like the webhook's; the key is only ever written here, never shown.
@@ -233,6 +237,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 )
             }
             if (touchesWanted) WantedFolderServer.run(env)
+            watch?.let { setWatchedFolder(it) }
             updates?.let { Updates.setEnabled(it) }
             lidarr.config?.let { LidarrSettings.save(env, it) }
             json(200, settingsJson())
@@ -540,6 +545,8 @@ private fun Web.settingsJson() = buildJsonObject {
         put("backupKeepDays", s.backupKeepDays)
         put("wantedFolder", s.wantedFolder)
         put("gamesFolder", s.gamesFolder)
+        put("watchedFolder", s.watchedFolder)
+        if (s.watchedFolder.isNotBlank()) put("watchedFolderState", WatchedFolderServer.json(env))
         put("wantedFolderFormats", buildJsonArray { WantedFolder.parseFormats(s.wantedFolderFormats).let { f -> WantedFolder.FORMATS.filter { it in f }.forEach { add(it.name.lowercase()) } } })
         put("wantedFolderPerSync", s.wantedFolderPerSync)
         put("wantedFolderProblem", WantedFolderServer.problem(env).orEmpty())

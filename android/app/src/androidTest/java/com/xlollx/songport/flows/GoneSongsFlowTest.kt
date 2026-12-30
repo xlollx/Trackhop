@@ -102,7 +102,7 @@ class GoneSongsFlowTest : FlowTest() {
         waitFor("the answered row gone") { compose.onAllNodesWithText(s(R.string.notices_yours)).fetchSemanticsNodes().size == 1 }
         waitText(s(R.string.unplayable_undo))
         click(s(R.string.unplayable_undo))
-        waitText(s(R.string.unplayable_undone, 1), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_undone, 1, 1), ms = 20_000)
         assertEquals(before[2] + "L", titles()[2])
     }
 
@@ -131,10 +131,10 @@ class GoneSongsFlowTest : FlowTest() {
         tap(compose.onNodeWithTag("gone_replace_${e.id}"), "replace")
         // That playlist, looked through at once.
         waitText(s(R.string.unplayable_title, "Spotify"))
-        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
-        click(s(R.string.unplayable_apply, 2))
+        waitText(plural(R.plurals.unplayable_apply, 2, 2), ms = 20_000)
+        click(plural(R.plurals.unplayable_apply, 2, 2))
         waitText(s(R.string.unplayable_confirm_title))
-        val buttons = compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_apply, 2)))
+        val buttons = compose.onAllNodes(hasClickAction() and hasText(plural(R.plurals.unplayable_apply, 2, 2)))
         tap(buttons[buttons.fetchSemanticsNodes().size - 1], "yes")
         waitText(s(R.string.unplayable_done, 2, 0), ms = 20_000)
         back()
