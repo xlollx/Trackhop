@@ -48,7 +48,7 @@ internal object DiyEntries {
 
     fun any(): Boolean = Providers.diy()?.all().orEmpty().isNotEmpty()
 
-    /** What a restore says of a service that has to be signed in to again ([missingLines]). */
+    /** What a restore says of a service that has to be shown again, or signed in to again ([missingLines]). */
     val missingText: Int? get() = R.string.diy_restore_missing
 
     /** The guide, then what came of it: the id of the service made, or of the one Trackhop has for that site. */
@@ -82,7 +82,7 @@ internal object DiyEntries {
     fun accounts(list: LazyListScope, query: String) = list.item(key = "own-services") { Services(query) }
 
     /** The site of the service [id], to sign in or to answer what it asks. */
-    fun signIn(ctx: Context, id: String): Intent? = DiyServices.numberOf(id)?.takeIf { n -> Providers.diy()?.get(n)?.let { it.recipe != null && it.state != State.RECEIVED } == true }
+    fun signIn(ctx: Context, id: String): Intent? = DiyServices.numberOf(id)?.takeIf { n -> Providers.diy()?.get(n)?.let { it.recipe != null } == true }
         ?.let { DiyGuideActivity.intent(ctx, DiyGuideModel.Mode.VISIT, it) }
 
     @Composable
@@ -141,7 +141,8 @@ internal object DiyEntries {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (s.state) {
                         State.READY -> { Text(stringResource(R.string.diy_note)); OutlinedButton(onClick = teach) { Text(stringResource(R.string.diy_teach)) } }
-                        State.RECEIVED -> Received(s)
+                        // A file says its name and its site, and no more: read the site's address, then show it to Trackhop here.
+                        State.RECEIVED -> { Text(stringResource(R.string.diy_received_text, s.name, DiyGuide.siteOf(android.net.Uri.parse(s.start.orEmpty()).host.orEmpty()))); Button(onClick = teach) { Text(stringResource(R.string.diy_teach)) } }
                         State.SIGN_IN -> { Text(stringResource(R.string.diy_text_sign_in, s.name)); Button(onClick = visit) { Text(stringResource(R.string.diy_sign_in_now)) } }
                         State.CHECK -> { Text(stringResource(R.string.diy_check, s.name)); Button(onClick = visit) { Text(stringResource(R.string.diy_open_site)) } }
                         State.CHANGED -> { Text(stringResource(R.string.diy_text_changed, s.name)); Button(onClick = teach) { Text(stringResource(R.string.diy_teach)) } }
@@ -157,29 +158,8 @@ internal object DiyEntries {
                     }
                 }
             },
-            confirmButton = {
-                // Allowed, it still needs its sign-in: the same window says so next.
-                if (s.state == State.RECEIVED) MainButton(onClick = { services.allow(s.number); DiyChanges.changed() }) { Text(stringResource(R.string.diy_allow)) }
-                else QuietButton(onClick = onClose) { Text(stringResource(R.string.ai_done_close)) }
-            },
+            confirmButton = { QuietButton(onClick = onClose) { Text(stringResource(R.string.ai_done_close)) } },
             dismissButton = { QuietButton(danger = true, onClick = { removing = true }) { Text(stringResource(R.string.remove)) } },
         )
-    }
-
-    /** A recipe that came with a file: where it goes and what it asks, before anything is sent. */
-    @Composable
-    private fun Received(s: DiyService) {
-        val r = s.recipe ?: return
-        Text(stringResource(R.string.diy_received_text, s.name))
-        Text(stringResource(R.string.diy_received_hosts), style = MaterialTheme.typography.titleSmall)
-        r.site.hosts.forEach { Text("• $it") }
-        Text(stringResource(R.string.diy_received_calls), style = MaterialTheme.typography.titleSmall)
-        DiyGuide.asks(r).forEach { a ->
-            Column {
-                Text("• " + stringResource(when (a.what) { DiyGuide.Asks.What.PLAYLISTS -> R.string.diy_ask_playlists; DiyGuide.Asks.What.SONGS -> R.string.diy_ask_songs; DiyGuide.Asks.What.LIKED -> R.string.diy_ask_liked; DiyGuide.Asks.What.DETAILS -> R.string.diy_ask_details }))
-                Text(a.host + a.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Text(stringResource(R.string.diy_received_sign_in))
     }
 }

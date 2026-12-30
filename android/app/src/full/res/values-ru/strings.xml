@@ -28,6 +28,7 @@
     <string name="diy_too_many">Своих сервисов уже %1$d. Сначала удалите один.</string>
     <string name="diy_step_1">1 · Войдите как обычно.</string>
     <string name="diy_step_1_note">Пока вы входите, Trackhop не смотрит на страницу.</string>
+    <string name="diy_asked_sign_in">Сайт попросил войти, поэтому Trackhop перестал смотреть на страницу. Войдите и продолжайте.</string>
     <string name="diy_signed_in">Вход выполнен</string>
     <string name="diy_step_2">2 · Откройте страницу со своими плейлистами.</string>
     <string name="diy_step_3">3 · Откройте плейлист и прокрутите до конца.</string>
@@ -37,6 +38,7 @@
     <string name="diy_try_scrolling">Повторить с прокруткой</string>
     <string name="diy_use_desktop">Открыть версию сайта для компьютера</string>
     <string name="diy_unreadable">Этот сайт подписывает каждый запрос или отправляет данные в виде, который Trackhop пока не читает. Вы здесь ни при чём.</string>
+    <string name="diy_not_repeated">Этот сайт запрашивает списки способом, который Trackhop не повторяет, чтобы не навредить вашему аккаунту. Вы здесь ни при чём.</string>
     <string name="diy_choose_playlists">Найдено два списка. В каком из них ваши плейлисты?</string>
     <string name="diy_choose_songs">Найдено два списка. Какой из них ваш плейлист?</string>
     <string name="diy_confirm_playlists">Это ваши плейлисты?</string>
@@ -84,7 +86,7 @@
     <string name="diy_own_services">Сделано вами</string>
     <string name="diy_made_by_you">сделан вами · экспериментальный</string>
     <string name="diy_state_ready">готов</string>
-    <string name="diy_state_received">ждёт вашего разрешения</string>
+    <string name="diy_state_received">нужно показать заново</string>
     <string name="diy_state_sign_in">нужен вход</string>
     <string name="diy_state_check">сайт ждёт вашего ответа</string>
     <string name="diy_state_changed">сайт изменился</string>
@@ -97,8 +99,7 @@
     <string name="diy_teach">Показать заново (2 минуты)</string>
     <string name="diy_remove_title">Удалить %1$s?</string>
     <string name="diy_remove_text">Вход на этом телефоне удаляется. Синхронизации, которые читают из него, останутся, но остановятся, а ваши плейлисты не изменятся.</string>
-    <string name="diy_allow">Разрешить</string>
-    <string name="diy_received_text">%1$s: данные пришли с файлом. Ничего не отправляется, пока вы не разрешите. Сначала посмотрите, куда идут запросы и что в них.</string>
+    <string name="diy_received_text">%1$s: данные пришли с файлом, в нём только название и сайт: %2$s. Если это нужный сайт, покажите его Trackhop заново, и синхронизации продолжатся.</string>
     <string name="diy_received_hosts">Обращается только к этим сайтам:</string>
     <string name="diy_received_calls">Запрашивает у них:</string>
     <string name="diy_received_sign_in">Использует ваш вход на этих сайтах и только читает.</string>
@@ -164,6 +165,7 @@
     <string name="diy_send_none">Trackhop не смог составить текст, в котором точно нет ничего вашего, поэтому отправлять нечего.</string>
     <!-- What the engine itself says of a service like that (android/core names them). -->
     <string name="diy_sign_in">Войдите в %1$s ещё раз: сайт не принял вход. Ничего не изменено.</string>
+    <string name="diy_teach_first">%1$s: данные пришли с файлом. Покажите Trackhop этот сайт заново, затем синхронизируйте. Ничего не изменено.</string>
     <string name="diy_check">%1$s хочет убедиться, что вы человек. Откройте сайт из Trackhop, ответьте там и запустите синхронизацию снова.</string>
     <string name="diy_changed">%1$s отвечает не так, как раньше, поэтому Trackhop не может его прочитать. Ничего не изменено. Покажите Trackhop свои плейлисты на этом сайте ещё раз.</string>
     <string name="diy_too_long">%1$s: этот список длиннее, чем Trackhop читает из сервиса, добавленного вами. Ничего не изменено.</string>
@@ -175,7 +177,7 @@
     <string name="diy_newer">Обновите Trackhop, чтобы использовать %1$s: сервис создан в более новой версии.</string>
     <string name="diy_note">Вы добавили этот сервис сами, по тому, что его сайт показал Trackhop. Он только читается и может перестать работать, когда сайт изменится.</string>
     <string name="diy_note_removals_wait">Пока не удалено: %1$d. Вы добавили %2$s сами, поэтому Trackhop спрашивает, прежде чем что-то для него удалить. Чтобы удалить эти треки, откройте предпросмотр и подтвердите.</string>
-    <string name="diy_restore_missing">В %1$s нужно войти ещё раз. Синхронизаций, которым это нужно: %2$d. Они сохранены, а их расписания ждут.</string>
+    <string name="diy_restore_missing">%1$s ждёт вас: откройте этот сервис в разделе «Аккаунты». Синхронизаций, которым это нужно: %2$d. Они сохранены, а их расписания ждут.</string>
     <string name="diy_note_left_out">Пропущено: %1$d. %2$s учитывает эти треки, но не сообщает, какие это.</string>
     <string name="whats_new_26_apps_title">Переходите из другого приложения?</string>
     <string name="whats_new_26_apps_body">Резервная копия InnerTune, OuterTune, Metrolist, ViMusic, RiMusic или NewPipe открывается там же, где файлы плейлистов: выберите плейлисты, файл только читается. И обратно: «Плейлисты для NewPipe» в «Инструментах» добавляет ваши плейлисты в копию вашего файла NewPipe.</string>

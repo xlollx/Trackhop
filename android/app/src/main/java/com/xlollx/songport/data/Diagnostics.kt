@@ -30,7 +30,7 @@ object Diagnostics {
     private fun file(ctx: Context) = File(ctx.filesDir, "diagnostics.log")
 
     fun log(ctx: Context, tag: String, message: String) {
-        val text = "[$tag] ${message.replace('\n', ' ').take(MAX_CHARS)}"
+        val text = "[$tag] ${com.xlollx.songport.diy.DiyNames.logged(message).replace('\n', ' ').take(MAX_CHARS)}"
         synchronized(lock) {
             try {
                 if (text == last) { repeats++; return }

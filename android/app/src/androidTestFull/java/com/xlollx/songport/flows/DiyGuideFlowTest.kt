@@ -17,7 +17,6 @@ import androidx.test.espresso.intent.Intents.intending
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasData
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.webkit.WebViewFeature
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -32,7 +31,6 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
-import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.platform.WebViewInfo
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
@@ -123,7 +121,7 @@ class DiyGuideFlowTest : FlowTest() {
     }
 
     /** What a page asks as it opens is seen only by a browser engine that runs a script at a page's start: not the one of API 30's emulator (WebView 83). */
-    private fun needsPageStart() = org.junit.Assume.assumeTrue("an old WebView: the notice says so instead", WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
+    private fun needsPageStart() = org.junit.Assume.assumeTrue("an old WebView: the notice says so instead", DiyBrowser.canWatch)
 
     private fun toPlaylists() {
         toSignIn()
@@ -365,6 +363,7 @@ class DiyGuideFlowTest : FlowTest() {
     }
 
     @Test fun leavingKeepsNothing() {
+        needsPageStart()
         openGuide()
         toPlaylists()
         assertTrue(AppDiy.transport(app).signedIn(DiyServices.TRIAL))
@@ -407,8 +406,37 @@ class DiyGuideFlowTest : FlowTest() {
         openService()
         waitText(s(R.string.diy_text_changed, "Musica Blu"))
         picture("diy-changed")
+        teach()
+        assertEquals("the same service, its syncs go on", listOf(n), services.all().map { it.number })
+        waitFor("ready") { services.get(n)!!.state == DiyService.State.READY }
+    }
+
+    /** A file brings the name and the site: nothing is sent, and the only ways on are to show it again and to remove it. */
+    @Test fun aServiceFromAFileIsShownAgain() {
+        needsPageStart()
+        services.restore(listOf(SavedDiy(1, "Musica Blu", MusicaBlu.URL + "/library")))
+        val n = services.all().single().number
+        // Even with a sign-in there.
+        AppDiy.transport(app).signed(DiyServices.id(n))
+        assertEquals(DiyService.State.RECEIVED, services.get(n)!!.state)
+        assertTrue(read(n).isFailure)
+        openService()
+        waitText(s(R.string.diy_received_text, "Musica Blu", "musicablu.example"))
+        picture("diy-received")
+        assertEquals("nothing was sent", emptyList<String>(), site.asked.toList())
+        teach()
+        assertEquals(listOf(n), services.all().map { it.number })
+        waitFor("ready") { services.get(n)!!.state == DiyService.State.READY }
+        assertEquals(4, read(n).getOrThrow().size)
+    }
+
+    /** From "Teach it again" to the songs confirmed: the sign-in first, always, and not looked at. */
+    private fun teach() {
         click(s(R.string.diy_teach))
         waitGuide()
+        waitText(s(R.string.diy_step_1))
+        assertEquals("\"undefined undefined\"", inPage("typeof window.__thGuide + ' ' + typeof window.TrackhopGuide"))
+        click(s(R.string.diy_signed_in))
         waitText(plural(R.plurals.diy_found_playlists, 4, 4))
         click(s(R.string.diy_next))
         goTo("/playlist/pl-1002")
@@ -419,26 +447,23 @@ class DiyGuideFlowTest : FlowTest() {
         waitText(s(R.string.diy_songs_title), ms = 60_000)
         click(s(R.string.diy_songs_yes))
         waitFor("back in the app") { resumed() is MainActivity }
-        assertEquals("the same service, its syncs go on", listOf(n), services.all().map { it.number })
-        waitFor("ready") { services.get(n)!!.state == DiyService.State.READY }
     }
 
-    @Test fun aReceivedRecipeSendsNothingBeforeItIsAllowed() {
-        services.restore(listOf(SavedDiy(1, parseJson(MusicaBlu.RECIPE)!!)))
-        val n = services.all().single().number
-        // Even with a sign-in there.
-        AppDiy.transport(app).signed(DiyServices.id(n))
-        assertEquals(DiyService.State.RECEIVED, services.get(n)!!.state)
-        assertTrue(read(n).isFailure)
-        openService()
-        waitText(s(R.string.diy_received_text, "Musica Blu"))
-        assertTrue(exists("• " + MusicaBlu.HOST))
-        assertTrue(exists(MusicaBlu.HOST + "/api/me/playlists") && exists(MusicaBlu.HOST + "/api/playlists/…/tracks"))
-        picture("diy-received")
-        assertEquals("nothing was sent", emptyList<String>(), site.asked.toList())
-        click(s(R.string.diy_allow))
-        waitFor("allowed") { services.get(n)!!.state == DiyService.State.READY }
-        assertEquals(4, read(n).getOrThrow().size)
+    /** "I've signed in" too early, or a site that asks once more: the guide stops looking by itself, and what it saw is gone. */
+    @Test fun aSignInAskedWhileTheGuideLooks() {
+        needsPageStart()
+        openGuide()
+        toPlaylists()
+        waitText(plural(R.plurals.diy_found_playlists, 4, 4))
+        goTo("/login")
+        waitText(s(R.string.diy_asked_sign_in), ms = 30_000)
+        waitText(s(R.string.diy_step_1))
+        waitFor("a page nobody looks at") { inPage("typeof window.__thGuide + ' ' + typeof window.TrackhopGuide") == "\"undefined undefined\"" }
+        picture("diy-sign-in-asked")
+        click(s(R.string.diy_signed_in))
+        waitText(s(R.string.diy_step_2))
+        goTo("/library")
+        waitText(plural(R.plurals.diy_found_playlists, 4, 4))
     }
 
     /** The site's own page, out of sight, asks a router and moves to this phone: neither is reached, and the lists are still read. */
@@ -452,9 +477,9 @@ class DiyGuideFlowTest : FlowTest() {
     }
 
     @Test fun aReceivedRecipeCanBeRemoved() {
-        services.restore(listOf(SavedDiy(1, parseJson(MusicaBlu.RECIPE)!!)))
+        services.restore(listOf(SavedDiy(1, "Musica Blu", MusicaBlu.URL + "/library")))
         openService()
-        waitText(s(R.string.diy_received_text, "Musica Blu"))
+        waitText(s(R.string.diy_received_text, "Musica Blu", "musicablu.example"))
         click(s(R.string.remove))
         waitText(s(R.string.diy_remove_title, "Musica Blu"))
         picture("diy-remove")

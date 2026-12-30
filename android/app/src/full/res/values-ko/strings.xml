@@ -28,6 +28,7 @@
     <string name="diy_too_many">직접 추가한 서비스가 이미 %1$d개 있어요. 먼저 하나를 삭제하세요.</string>
     <string name="diy_step_1">1 · 평소처럼 로그인하세요.</string>
     <string name="diy_step_1_note">로그인하는 동안 Trackhop은 페이지를 보지 않아요.</string>
+    <string name="diy_asked_sign_in">사이트에서 로그인을 요청해서 Trackhop이 페이지 보기를 멈췄어요. 로그인한 다음 계속하세요.</string>
     <string name="diy_signed_in">로그인했어요</string>
     <string name="diy_step_2">2 · 재생목록이 있는 페이지를 여세요.</string>
     <string name="diy_step_3">3 · 재생목록을 하나 열고 끝까지 스크롤하세요.</string>
@@ -37,6 +38,7 @@
     <string name="diy_try_scrolling">다시 시도하고 스크롤하기</string>
     <string name="diy_use_desktop">사이트의 컴퓨터용 버전 사용</string>
     <string name="diy_unreadable">이 사이트는 요청마다 서명을 하거나 Trackhop이 아직 읽지 못하는 형식으로 데이터를 보내요. 사용자 잘못이 아니에요.</string>
+    <string name="diy_not_repeated">이 사이트가 목록을 불러오는 방식은 계정을 보호하기 위해 Trackhop이 따라 하지 않아요. 사용자 잘못이 아니에요.</string>
     <string name="diy_choose_playlists">목록을 두 개 찾았어요. 내 재생목록은 어느 쪽인가요?</string>
     <string name="diy_choose_songs">목록을 두 개 찾았어요. 어느 쪽이 내 재생목록인가요?</string>
     <string name="diy_confirm_playlists">내 재생목록이 맞나요?</string>
@@ -84,7 +86,7 @@
     <string name="diy_own_services">직접 만든 서비스</string>
     <string name="diy_made_by_you">직접 만듦 · 실험 기능</string>
     <string name="diy_state_ready">준비됨</string>
-    <string name="diy_state_received">허용 대기 중</string>
+    <string name="diy_state_received">다시 보여 줘야 함</string>
     <string name="diy_state_sign_in">로그인 필요</string>
     <string name="diy_state_check">사이트가 확인을 요청함</string>
     <string name="diy_state_changed">사이트가 바뀜</string>
@@ -97,8 +99,7 @@
     <string name="diy_teach">다시 가르치기 (2분)</string>
     <string name="diy_remove_title">%1$s 서비스를 삭제할까요?</string>
     <string name="diy_remove_text">이 휴대전화의 로그인이 삭제돼요. 여기서 읽는 동기화는 멈춘 채 남고 재생목록은 그대로예요.</string>
-    <string name="diy_allow">허용</string>
-    <string name="diy_received_text">%1$s 서비스는 파일로 들어왔어요. 허용하기 전에는 아무것도 보내지 않아요. 먼저 어디로 무엇을 요청하는지 확인하세요.</string>
+    <string name="diy_received_text">%1$s 서비스는 파일로 들어왔고, 파일에는 이름과 사이트(%2$s)만 있어요. 맞는 사이트라면 Trackhop에 다시 보여 주세요. 그러면 동기화가 이어져요.</string>
     <string name="diy_received_hosts">다음 사이트에만 연결해요:</string>
     <string name="diy_received_calls">요청하는 내용:</string>
     <string name="diy_received_sign_in">이 사이트들의 로그인을 사용하며 읽기만 해요.</string>
@@ -146,6 +147,7 @@
     <string name="diy_send_none">내 정보가 확실히 없는 내용을 만들지 못해서 보낼 것이 없어요.</string>
     <!-- What the engine itself says of a service like that (android/core names them). -->
     <string name="diy_sign_in">%1$s에 다시 로그인하세요. 사이트에서 로그인을 받아들이지 않았어요. 변경된 것은 없어요.</string>
+    <string name="diy_teach_first">%1$s 서비스는 파일로 들어왔어요. 사이트를 Trackhop에 다시 보여 준 다음 동기화하세요. 변경된 것은 없어요.</string>
     <string name="diy_check">%1$s에서 사람인지 확인하려고 해요. Trackhop에서 사이트를 열어 답한 다음 다시 동기화하세요.</string>
     <string name="diy_changed">%1$s의 응답이 전과 달라져서 Trackhop이 읽을 수 없어요. 변경된 것은 없어요. 그 사이트의 플레이리스트를 Trackhop에 다시 보여 주세요.</string>
     <string name="diy_too_long">%1$s: 이 목록은 직접 추가한 서비스에서 Trackhop이 읽는 길이보다 길어요. 변경된 것은 없어요.</string>
@@ -157,7 +159,7 @@
     <string name="diy_newer">%1$s: 더 새로운 버전에서 만든 서비스예요. 사용하려면 Trackhop을 업데이트하세요.</string>
     <string name="diy_note">사이트가 Trackhop에 보여 준 내용으로 직접 추가한 서비스예요. 읽기만 하며, 사이트가 바뀌면 작동하지 않을 수 있어요.</string>
     <string name="diy_note_removals_wait">지금은 삭제하지 않은 곡: %1$d곡. %2$s: 직접 추가한 서비스라서 Trackhop이 삭제하기 전에 물어봐요. 삭제하려면 미리보기를 열고 확인하세요.</string>
-    <string name="diy_restore_missing">%1$s에 다시 로그인해야 해요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 로그인할 때까지 예약이 기다려요.</string>
+    <string name="diy_restore_missing">%1$s 서비스를 확인해야 해요. 계정에서 여세요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 로그인할 때까지 예약이 기다려요.</string>
     <string name="diy_note_left_out">제외된 곡: %1$d곡. %2$s의 곡 수에는 포함되지만 어떤 곡인지 알려 주지 않았어요.</string>
     <string name="whats_new_26_apps_title">다른 음악 앱에서 왔나요?</string>
     <string name="whats_new_26_apps_body">InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe의 백업을 플레이리스트 파일을 여는 곳에서 열 수 있어요. 가져올 플레이리스트를 고르면 되고, 파일은 읽기만 해요. 반대로도 돼요. 도구의 ‘NewPipe용 플레이리스트’가 내 플레이리스트를 NewPipe 백업의 사본에 추가해요.</string>

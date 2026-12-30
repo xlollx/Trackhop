@@ -1,5 +1,6 @@
 package com.xlollx.songport.diy
 
+import android.net.Uri
 import android.webkit.WebView
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -43,40 +44,59 @@ object DiyBrowser {
 
     fun wideAgent(own: String): String = own.replace(" Mobile ", " ").replace(Regex(" Mobile$"), "")
 
-    /**
-     * Has the page at [start] and its site's other hosts tell [name] what they ask and what they get. Only for a page loaded after this, and never
-     * while the user signs in. Null: a WebView without scripts at a page's start, where [script] is run as each page begins.
-     */
-    fun watch(web: WebView, start: String, name: String): androidx.webkit.ScriptHandler? {
-        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return null
-        val site = DiyGuide.siteOf(android.net.Uri.parse(start).host.orEmpty())
-        return WebViewCompat.addDocumentStartJavaScript(web, script(name), setOf("https://$site", "https://*.$site"))
-    }
+    /** Whether this WebView can show a site to the guide: a script at a page's start, and a way to be told that says which page is speaking. Those before 2020 cannot. */
+    val canWatch: Boolean get() = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
 
     /**
-     * Copies each `fetch` and `XMLHttpRequest` to [name], question and answer, and the page itself once. The page gets what it asked for, untouched.
-     * Of the headers only the names. Nothing at all while the page has a password field: that is a sign-in.
+     * Has the page at [start] and its site's other hosts tell [heard] what they ask and what they get, with the origin of the page that speaks and whether it is the
+     * whole page, both as the browser has them. Only for a page loaded after this, and never while the user signs in. Answers how to end it; null where [canWatch] is false.
+     */
+    fun watch(web: WebView, start: String, heard: (Uri, Boolean, String) -> Unit): (() -> Unit)? {
+        if (!canWatch) return null
+        val site = DiyGuide.siteOf(Uri.parse(start).host.orEmpty())
+        val pages = setOf("https://$site", "https://*.$site")
+        WebViewCompat.addWebMessageListener(web, NAME, pages) { _, message, origin, main, _ -> message.data?.let { heard(origin, main, it) } }
+        val script = WebViewCompat.addDocumentStartJavaScript(web, script(NAME), pages)
+        return { script.remove(); WebViewCompat.removeWebMessageListener(web, NAME) }
+    }
+
+    /** What the pages of the site speak to while the guide looks. */
+    const val NAME = "TrackhopGuide"
+
+    /**
+     * Copies each `fetch` and `XMLHttpRequest` of the page to [name], question and answer, and the page itself once: `<key` as a call leaves, `>key {…}` as its answer
+     * comes (nothing after the key: not for the guide). The page gets what it asked for, untouched. Of the headers only the names. While the page has a password field
+     * nothing is copied: that is a sign-in, and `!` says so once the user can see it.
      */
     fun script(name: String): String = """
         (function(){
-          if (window.__thGuide) return; window.__thGuide = 1;
+          if (window !== window.top || window.__thGuide) return; window.__thGuide = 1;
           var sink = window[${JsonPrimitive(name)}]; if (!sink) return;
           var MOST = ${RecipeLimits.ANSWER_BYTES}, n = 0, mark = Math.random().toString(36).slice(2) + '.';
-          var secret = function(){ try { return !!document.querySelector('input[type=password]'); } catch (e) { return false; } };
+          var tell = sink.postMessage.bind(sink), told = false;
+          var asks = function(){ if (!told) { told = true; tell('!'); } };
+          var secret = function(){
+            try {
+              var all = document.querySelectorAll('input[type=password]');
+              for (var i = 0; i < all.length; i++) if (all[i].getClientRects().length) asks();
+              return told || all.length > 0;
+            } catch (e) { return told; }
+          };
+          document.addEventListener('focusin', function(e){ var t = e.composedPath ? e.composedPath()[0] : e.target; if (t && t.type === 'password') asks(); }, true);
           var abs = function(u){ try { return new URL(String(u), location.href).href; } catch (e) { return ''; } };
           var left = function(url){
             if (url.slice(0, 8) !== 'https://' || secret()) return null;
-            var k = mark + (n++); try { sink.left(k); } catch (e) { return null; } return k;
+            var k = mark + (n++); try { tell('<' + k); } catch (e) { return null; } return k;
           };
           var came = function(k, o){
             if (!k) return;
             try {
-              if (!o || secret()) { sink.came(k, ''); return; }
+              if (!o || secret()) { tell('>' + k + ' '); return; }
               o.page = location.href;
               if (o.answer && o.answer.length > MOST) o.answer = o.answer.slice(0, MOST + 1);
               if (o.body && o.body.length > 200000) o.body = null;
-              sink.came(k, JSON.stringify(o));
-            } catch (e) { try { sink.came(k, ''); } catch (e2) {} }
+              tell('>' + k + ' ' + JSON.stringify(o));
+            } catch (e) { try { tell('>' + k + ' '); } catch (e2) {} }
           };
           var media = function(type){ return /^(?:image|audio|video|font)\/|css|wasm/i.test(type || ''); };
           var binary = function(type){ return /protobuf|grpc|msgpack|octet-stream|thrift/i.test(type || ''); };
@@ -135,11 +155,9 @@ object DiyBrowser {
             }
             return send.apply(this, arguments);
           };
-          if (window === window.top) {
-            var own = left(location.href);
-            var whole = function(){ came(own, { method: 'GET', url: location.href, headers: [], status: 200, type: 'text/html', answer: document.documentElement.outerHTML }); };
-            if (own) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whole); else whole(); }
-          }
+          var own = left(location.href);
+          var whole = function(){ came(own, { method: 'GET', url: location.href, headers: [], status: 200, type: 'text/html', answer: document.documentElement.outerHTML }); };
+          if (own) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whole); else whole(); }
         })();
     """.trimIndent()
 

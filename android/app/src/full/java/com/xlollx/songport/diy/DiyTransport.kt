@@ -19,8 +19,8 @@ import java.util.concurrent.ConcurrentHashMap
  * Nothing goes to an address at home ([DiyReach]): not a call, not the hidden page, not what that page asks. The browser looks a name up again when it connects, a
  * moment after this did; what it then meets has to prove with its certificate that it is that name, since only `https` is ever asked.
  */
-class DiyTransport internal constructor(ctx: Context, private val reach: DiyReach, private val open: (WebEngine.Config) -> Browser) : RecipeTransport {
-    constructor(ctx: Context) : this(ctx, DiyReach(), { c -> Engine(WebEngine(c)) })
+class DiyTransport internal constructor(ctx: Context, private val reach: DiyReach, private val headersMs: Long, private val open: (WebEngine.Config) -> Browser) : RecipeTransport {
+    constructor(ctx: Context) : this(ctx, DiyReach(), HEADERS_MS, { c -> Engine(WebEngine(c)) })
 
     /** What this needs of [WebEngine]: the tests put their own. */
     internal interface Browser {
@@ -60,8 +60,8 @@ class DiyTransport internal constructor(ctx: Context, private val reach: DiyReac
             if (r.url.scheme == "https") r.requestHeaders?.forEach { (n, v) -> if (v.isNotEmpty()) headers["$host ${n.lowercase()}"] = v }
         }
 
-        /** As the page sent it to [host], else to another of the recipe's own hosts. */
-        fun value(name: String, host: String, hosts: Set<String>): String? = headers["$host $name"] ?: hosts.firstNotNullOfOrNull { headers["$it $name"] }
+        /** As the page sent it to [host] itself: what it sends to another host, one of the same site too, is for that one. */
+        fun value(name: String, host: String): String? = headers["$host $name"]
 
         fun close() { headers.clear(); absent.clear(); engine.reset() }
     }
@@ -114,11 +114,11 @@ class DiyTransport internal constructor(ctx: Context, private val reach: DiyReac
 
     /** What the site's page sends under the names the recipe has: waited for a little, since a page asks for its lists after it is there. */
     private suspend fun live(p: Page, call: RecipeCall, host: String): Map<String, String> {
-        val until = System.currentTimeMillis() + HEADERS_MS
-        fun missing() = call.headers.filter { it !in p.absent && p.value(it, host, call.hosts) == null }
+        val until = System.currentTimeMillis() + headersMs
+        fun missing() = call.headers.filter { it !in p.absent && p.value(it, host) == null }
         while (missing().isNotEmpty() && System.currentTimeMillis() < until) delay(150)
         p.absent += missing()
-        return call.headers.mapNotNull { n -> p.value(n, host, call.hosts)?.let { n to it } }.toMap()
+        return call.headers.mapNotNull { n -> p.value(n, host)?.let { n to it } }.toMap()
     }
 
     /** The phone is offline as far as it knows, or the page did not even load: the engine waits. Else the call itself is what does not work. */

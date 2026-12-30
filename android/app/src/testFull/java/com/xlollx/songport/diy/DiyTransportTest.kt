@@ -26,6 +26,7 @@ class DiyTransportTest {
     private val ctx: Context get() = RuntimeEnvironment.getApplication()
     private val leads = HashMap<String, String>()
     private val sent = mutableListOf<String>()
+    private val carried = mutableListOf<Map<String, String>>()
     private var opened = 0
     private var next: Once = Once.Answer(200, "{}", "", false)
     private lateinit var config: WebEngine.Config
@@ -33,12 +34,12 @@ class DiyTransportTest {
     private val dns = object : Dns { override fun lookup(hostname: String) = listOf(InetAddress.getByName(leads[hostname] ?: throw UnknownHostException(hostname))) }
 
     private val transport by lazy {
-        DiyTransport(ctx, DiyReach(dns)) { c ->
+        DiyTransport(ctx, DiyReach(dns), headersMs = 300) { c ->
             config = c
             object : DiyTransport.Browser {
                 override val landed get() = wentTo
                 override fun open(ctx: Context): Boolean { opened++; return true }
-                override fun once(ctx: Context, call: RecipeCall, headers: Map<String, String>): Once { sent += call.url; return next }
+                override fun once(ctx: Context, call: RecipeCall, headers: Map<String, String>): Once { sent += call.url; carried += headers; return next }
                 override fun reset() = Unit
             }
         }
@@ -52,8 +53,8 @@ class DiyTransportTest {
     }
     @After fun tearDown() = Connectivity.simulate(null)
 
-    private fun call(url: String = "https://api.blue.example/me", start: String = "https://www.blue.example/library", service: String = "custom.1") =
-        RecipeCall(service, setOf("www.blue.example", "api.blue.example"), "GET", url, start = start)
+    private fun call(url: String = "https://api.blue.example/me", start: String = "https://www.blue.example/library", service: String = "custom.1", headers: List<String> = emptyList()) =
+        RecipeCall(service, setOf("www.blue.example", "api.blue.example"), "GET", url, headers = headers, start = start)
     private fun kind(c: RecipeCall = call()): RecipeException.Kind? = runCatching { runBlocking { transport.send(c) } }.exceptionOrNull()?.let { (it as RecipeException).kind }
     private fun nothingLeft() = assertTrue("$sent, $opened", sent.isEmpty() && opened == 0)
 
@@ -120,6 +121,23 @@ class DiyTransportTest {
         leads["api.blue.example"] = "192.168.1.10"
         now += 1_200
         assertFalse(r.allows("https", "api.blue.example"))
+    }
+
+    /** What the site's page sends to one of its hosts is sent to that one alone. */
+    @Test fun aHeadersValueIsForItsOwnHost() {
+        val url = android.net.Uri.parse("https://www.blue.example/lists")
+        kind()
+        config.watch!!(object : android.webkit.WebResourceRequest {
+            override fun getUrl() = url
+            override fun isForMainFrame() = false
+            override fun isRedirect() = false
+            override fun hasGesture() = false
+            override fun getMethod() = "GET"
+            override fun getRequestHeaders() = mapOf("Authorization" to "Bearer blue-1")
+        })
+        carried.clear()
+        for (u in listOf("https://api.blue.example/me", "https://www.blue.example/me")) runBlocking { transport.send(call(u, headers = listOf("authorization"))) }
+        assertEquals(listOf(emptyMap(), mapOf("authorization" to "Bearer blue-1")), carried.toList())
     }
 
     @Test fun noSignInNoCall() { assertEquals(RecipeException.Kind.SIGN_IN, kind(call(service = "custom.2"))); nothingLeft() }

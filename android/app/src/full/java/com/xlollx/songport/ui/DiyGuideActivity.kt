@@ -108,13 +108,14 @@ class DiyGuideActivity : ComponentActivity() {
     private var web: WebView? = null
     private var popups by mutableStateOf<List<WebView>>(emptyList())
     private var popupAddress by mutableStateOf("")
-    private var script: androidx.webkit.ScriptHandler? = null
+    /** Ends the looking at the page, while there is one. */
+    private var unwatch: (() -> Unit)? = null
     private var watched = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (com.xlollx.songport.providers.Providers.diy() == null || model.mode != Mode.NEW && model.service?.recipe == null) { finish(); return }
+        if (com.xlollx.songport.providers.Providers.diy() == null || (if (model.mode == Mode.VISIT) model.service?.recipe == null else model.mode == Mode.TEACH && model.service?.start == null)) { finish(); return }
         diyContent { Guide() }
     }
 
@@ -397,6 +398,7 @@ class DiyGuideActivity : ComponentActivity() {
                 },
                 style = MaterialTheme.typography.titleMedium,
             )
+            if (m.asked) Text(stringResource(R.string.diy_asked_sign_in), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             Quiet(stringResource(R.string.diy_step_1_note))
             Button(onClick = m::signedIn) { Text(stringResource(if (answering) R.string.diy_answered else R.string.diy_signed_in)) }
             return
@@ -420,7 +422,11 @@ class DiyGuideActivity : ComponentActivity() {
             m.stuck -> {
                 // A list seen and not to be repeated is another thing than no list.
                 val why = (f as? Finding.None)?.why
-                Text(stringResource(if (why == null || why == NotFound.NO_LIST || why == NotFound.NOTHING_SEEN) R.string.diy_no_list else R.string.diy_unreadable), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Text(stringResource(when (why) {
+                    null, NotFound.NO_LIST, NotFound.NOTHING_SEEN -> R.string.diy_no_list
+                    NotFound.WRITES, NotFound.KEY, NotFound.OTHER_SITE -> R.string.diy_not_repeated
+                    else -> R.string.diy_unreadable
+                }), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 WebViewOldNotice()
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { m.backToSite(if (playlists) GuideStep.PLAYLISTS else GuideStep.PLAYLIST) }) { Text(stringResource(R.string.diy_try_scrolling)) }
@@ -454,24 +460,24 @@ class DiyGuideActivity : ComponentActivity() {
         loaded = model.reload
         if (watch != watched) {
             watched = watch
-            if (watch) { w.addJavascriptInterface(model.sink, SINK); script = DiyBrowser.watch(w, model.start, SINK) }
-            else { w.removeJavascriptInterface(SINK); script?.remove(); script = null }
+            unwatch?.invoke()
+            unwatch = if (watch) DiyBrowser.watch(w, model.start, model::heard) else null
         }
         if (model.desktop) DiyBrowser.wide(w)
-        if (fresh) w.loadUrl(model.address.ifEmpty { model.start }) else w.reload()
-    }
-
-    /** Without scripts at a page's start (an old WebView): as each page of the site begins, and only there. */
-    private fun late(view: WebView, url: String?) {
-        if (watched && script == null && DiyGuide.ofSite(url?.let { android.net.Uri.parse(it).host }, model.start)) view.evaluateJavascript(DiyBrowser.script(SINK), null)
+        when {
+            fresh -> w.loadUrl(model.address.ifEmpty { model.start })
+            DiyGuide.ofSite(w.url?.let { android.net.Uri.parse(it).host }, model.start) -> w.reload()
+            watch -> w.loadUrl(model.start)
+            // A sign-in on another site goes on where it is: nothing of the guide's was ever in that page.
+            else -> Unit
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun openSite(into: FrameLayout) {
         val w = page()
         w.webViewClient = object : Client() {
-            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) { url?.let(model::at); late(view, url) }
-            override fun onPageFinished(view: WebView, url: String?) { late(view, url) }
+            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) { url?.let(model::at) }
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) { url?.let(model::at) }
         }
         w.webChromeClient = object : WebChromeClient() {
@@ -494,7 +500,7 @@ class DiyGuideActivity : ComponentActivity() {
         }
         into.addView(w, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         web = w
-        loaded = -1; watched = false; script = null
+        loaded = -1; watched = false; unwatch = null
     }
 
     /** A page of the browser in the profile of the sign-in at hand. */
@@ -528,7 +534,7 @@ class DiyGuideActivity : ComponentActivity() {
 
     private fun closeSite() {
         popups.toList().forEach(::closePopup)
-        web?.let { w -> w.stopLoading(); w.removeJavascriptInterface(SINK); frame?.removeView(w); w.destroy() }
+        web?.let { w -> w.stopLoading(); unwatch?.invoke(); unwatch = null; frame?.removeView(w); w.destroy() }
         web = null
     }
 
@@ -545,7 +551,6 @@ class DiyGuideActivity : ComponentActivity() {
         const val EXTRA_KNOWN = "known"
         internal const val EXTRA_MODE = "mode"
         internal const val EXTRA_NUMBER = "number"
-        private const val SINK = "TrackhopGuide"
         private const val SHOWN = 5
         const val ADDRESS_TAG = "diy-address"
         const val NAME_TAG = "diy-name"

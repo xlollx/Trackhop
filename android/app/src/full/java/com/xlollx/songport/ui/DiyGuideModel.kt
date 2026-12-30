@@ -1,7 +1,7 @@
 package com.xlollx.songport.ui
 
 import android.app.Application
-import android.webkit.JavascriptInterface
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +32,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * The guide with which the user shows Trackhop a music site ([DiyGuideActivity] draws it): where it is, what was found, what comes next.
@@ -75,6 +76,8 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
     /** The address in view now, as the site has it. */
     var address by mutableStateOf(saved.get<String>(ADDRESS).orEmpty()); private set
     var desktop by mutableStateOf(saved.get<Boolean>(DESKTOP) ?: false); private set
+    /** The site asked for a sign-in while the guide was looking: it stopped, and is at the first step again. */
+    var asked by mutableStateOf(false); private set
     /** Goes up when the page has to be loaded again, to be looked at from its start. */
     var reload by mutableIntStateOf(0); private set
 
@@ -124,16 +127,14 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
             }
             if (mode != Mode.VISIT) services.startTrial()
         }
-        if (mode != Mode.NEW) service?.recipe?.site?.let { s -> if (start.isEmpty()) { start = s.start; saved[START] = start; desktop = s.desktop; saved[DESKTOP] = desktop }; name = service.name }
+        if (mode != Mode.NEW) service?.let { s ->
+            if (start.isEmpty()) { start = s.start.orEmpty(); saved[START] = start; desktop = s.recipe?.site?.desktop == true; saved[DESKTOP] = desktop }
+            name = s.name
+        }
         // In view from the first moment, before the page has said anything.
         if (address.isEmpty()) address = start
-        // Android closed the app meanwhile: what was seen of the site is gone, the sign-in is there.
-        phase = when {
-            start.isEmpty() -> Phase.ADDRESS
-            mode != Mode.VISIT && transport.signedIn(DiyServices.TRIAL) -> Phase.PLAYLISTS
-            else -> Phase.SIGN_IN
-        }
-        if (phase == Phase.PLAYLISTS) watch(GuideStep.PLAYLISTS)
+        // Never looking from the first moment, with a sign-in there too: the site may ask for it again, and only the user can tell. The same when Android closed the app meanwhile.
+        phase = if (start.isEmpty()) Phase.ADDRESS else Phase.SIGN_IN
     }
 
     // ------------------------------------------------------------------ the address and the sign-in
@@ -161,6 +162,8 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
     fun at(url: String) {
         if (address == url) return
         address = url; saved[ADDRESS] = url
+        // Another site is a sign-in there, or nothing the guide is about.
+        if (step != null && url.startsWith("https://") && !DiyGuide.ofSite(Uri.parse(url).host, start)) return signInAsked()
         step?.let { s -> reader.execute { capture.at(url, s) } }
         moved()
     }
@@ -168,6 +171,9 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
     /** "I've signed in": from here on the page is looked at, so it is loaded again. */
     fun signedIn() {
         transport.signed(profile)
+        asked = false
+        // Said on another site's page: the guide is about the one that was opened.
+        if (mode != Mode.VISIT && !DiyGuide.ofSite(Uri.parse(address).host, start)) { address = start; saved[ADDRESS] = start }
         if (mode == Mode.VISIT) { services.mended(number); finish(DiyServices.id(number)); return }
         lists = null; songs = null
         phase = Phase.PLAYLISTS
@@ -177,11 +183,40 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
 
     // ------------------------------------------------------------------ the page is looked at
 
-    /** What [DiyBrowser.script] calls, from the page's own thread. */
-    val sink = object {
-        @JavascriptInterface fun left(key: String) { val s = step ?: return; run { capture.left(key, s) } }
-        @JavascriptInterface fun came(key: String, json: String) { if (step == null) return; run { capture.came(key, DiyBrowser.captured(json)) }; viewModelScope.launch { moved(); look() } }
-        private fun run(what: () -> Unit) { runCatching { reader.execute { runCatching(what) } } }
+    /** What waits to be read of what the page sent, in characters. */
+    private val waiting = AtomicLong()
+
+    /** What [DiyBrowser.script] says, on the main thread. [origin] and [main] are the browser's word, not the page's: only a page of the site the user opened is heard, never a frame in it. */
+    fun heard(origin: Uri, main: Boolean, said: String) {
+        val s = step ?: return
+        if (!main || origin.scheme != "https" || !DiyGuide.ofSite(origin.host, start)) return
+        fun run(what: () -> Unit) {
+            waiting.addAndGet(said.length.toLong())
+            runCatching { reader.execute { try { runCatching(what) } finally { waiting.addAndGet(-said.length.toLong()) } } }
+        }
+        when (said.firstOrNull()) {
+            '<' -> run { capture.left(said.drop(1), s) }
+            '>' -> {
+                // More than can be kept in memory: that answer is not looked at, the page goes on.
+                val fits = waiting.get() + said.length <= MAX_WAITING
+                val json = if (fits) said.substringAfter(' ', "") else ""
+                run { capture.came(said.substring(1).substringBefore(' '), DiyBrowser.captured(json)) }
+                moved(); look()
+            }
+            '!' -> signInAsked()
+        }
+    }
+
+    /** The site wants a sign-in while the guide looks: it stops, what it saw goes, and it begins again once the user says so. */
+    private fun signInAsked() {
+        trying?.cancel(); looking?.cancel()
+        watch(null)
+        still?.cancel()
+        runCatching { reader.execute { capture.clear() } }
+        lists = null; songs = null; choices = emptyList()
+        asked = true
+        phase = Phase.SIGN_IN
+        reload++
     }
 
     val watching: Boolean get() = phase == Phase.PLAYLISTS || phase == Phase.SONGS
@@ -392,5 +427,7 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
         const val LOOK_MS = 400L
         /** A page that says nothing for this long has nothing more to say by itself. */
         const val STILL_MS = 7_000L
+        /** Some of the longest answers there can be. */
+        const val MAX_WAITING = 24_000_000L
     }
 }

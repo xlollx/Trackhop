@@ -28,6 +28,7 @@
     <string name="diy_too_many">Zaten %1$d kendi servisiniz var. Önce birini kaldırın.</string>
     <string name="diy_step_1">1 · Her zamanki gibi oturum açın.</string>
     <string name="diy_step_1_note">Siz oturum açarken Trackhop sayfaya bakmaz.</string>
+    <string name="diy_asked_sign_in">Site oturum açmanızı istedi, bu yüzden Trackhop sayfaya bakmayı bıraktı. Oturum açın, sonra devam edin.</string>
     <string name="diy_signed_in">Oturum açtım</string>
     <string name="diy_step_2">2 · Çalma listelerinizin olduğu sayfayı açın.</string>
     <string name="diy_step_3">3 · Bir çalma listesi açın ve sonuna kadar kaydırın.</string>
@@ -37,6 +38,7 @@
     <string name="diy_try_scrolling">Kaydırarak yeniden dene</string>
     <string name="diy_use_desktop">Sitenin bilgisayar sürümünü kullan</string>
     <string name="diy_unreadable">Bu site her isteği imzalıyor ya da verilerini Trackhop\'un henüz okuyamadığı bir biçimde gönderiyor. Bu sizin hatanız değil.</string>
+    <string name="diy_not_repeated">Bu site listelerini, hesabınızın güvenliği için Trackhop\'un yinelemediği bir yolla istiyor. Bu sizin hatanız değil.</string>
     <string name="diy_choose_playlists">İki liste buldum. Çalma listeleriniz hangisinde?</string>
     <string name="diy_choose_songs">İki liste buldum. Hangisi sizin çalma listeniz?</string>
     <string name="diy_confirm_playlists">Çalma listeleriniz bunlar mı?</string>
@@ -84,7 +86,7 @@
     <string name="diy_own_services">Sizin yaptıklarınız</string>
     <string name="diy_made_by_you">sizin yaptığınız · deneysel</string>
     <string name="diy_state_ready">hazır</string>
-    <string name="diy_state_received">onayınızı bekliyor</string>
+    <string name="diy_state_received">yeniden gösterilmesi gerekiyor</string>
     <string name="diy_state_sign_in">oturum açmanız gerekiyor</string>
     <string name="diy_state_check">sitesi sizi bekliyor</string>
     <string name="diy_state_changed">sitesi değişti</string>
@@ -97,8 +99,7 @@
     <string name="diy_teach">Yeniden öğret (2 dakika)</string>
     <string name="diy_remove_title">%1$s kaldırılsın mı?</string>
     <string name="diy_remove_text">Bu telefondaki oturumu silinir. Buradan okuyan eşitlemeler durmuş olarak kalır, çalma listelerinize dokunulmaz.</string>
-    <string name="diy_allow">İzin ver</string>
-    <string name="diy_received_text">%1$s bir dosyayla geldi. Siz izin verene kadar hiçbir şey gönderilmez. Önce nereye gittiğine ve ne istediğine bakın.</string>
+    <string name="diy_received_text">%1$s bir dosyayla geldi; dosyada yalnızca adı ve sitesi var: %2$s. Doğru site buysa Trackhop\'a yeniden gösterin: eşitlemeleri devam eder.</string>
     <string name="diy_received_hosts">Yalnızca şu sitelere gider:</string>
     <string name="diy_received_calls">Onlardan şunları ister:</string>
     <string name="diy_received_sign_in">Bu sitelerdeki oturumunuzu kullanır ve yalnızca okur.</string>
@@ -152,6 +153,7 @@
     <string name="diy_send_none">Trackhop, içinde size ait hiçbir şey olmadığı kesin bir metin hazırlayamadı; bu yüzden gönderilecek bir şey yok.</string>
     <!-- What the engine itself says of a service like that (android/core names them). -->
     <string name="diy_sign_in">%1$s için yeniden oturum açın: sitesi girişi kabul etmedi. Hiçbir şey değiştirilmedi.</string>
+    <string name="diy_teach_first">%1$s bir dosyayla geldi: sitesini Trackhop\'a yeniden gösterin, sonra eşitleyin. Hiçbir şey değiştirilmedi.</string>
     <string name="diy_check">%1$s, insan olduğunuzu doğrulamak istiyor. Sitesini Trackhop\'tan açın, orada yanıtlayın ve yeniden eşitleyin.</string>
     <string name="diy_changed">%1$s artık eskisi gibi yanıt vermiyor, bu yüzden Trackhop onu okuyamıyor. Hiçbir şey değiştirilmedi. O sitedeki çalma listelerinizi Trackhop\'a bir kez daha gösterin.</string>
     <string name="diy_too_long">%1$s: bu liste, Trackhop\'un kendi eklediğiniz bir hizmetten okuduğundan daha uzun. Hiçbir şey değiştirilmedi.</string>
@@ -163,7 +165,7 @@
     <string name="diy_newer">%1$s hizmetini kullanmak için Trackhop\'u güncelleyin: daha yeni bir sürümde oluşturuldu.</string>
     <string name="diy_note">Bu hizmeti, sitesinin Trackhop\'a gösterdiklerinden yola çıkarak kendiniz eklediniz. Yalnızca okunur ve site değişince çalışmayabilir.</string>
     <string name="diy_note_removals_wait">Şimdilik kaldırılmadı: %1$d. %2$s hizmetini kendiniz eklediniz, bu yüzden Trackhop onun için bir şey kaldırmadan önce sorar. Kaldırmak için önizlemeyi açıp onaylayın.</string>
-    <string name="diy_restore_missing">%1$s için yeniden oturum açmanız gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve zamanlamaları bunu bekler.</string>
+    <string name="diy_restore_missing">%1$s sizi bekliyor: Hesaplar bölümünde açın. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve zamanlamaları bunu bekler.</string>
     <string name="diy_note_left_out">Dışarıda bırakılan: %1$d. %2$s bu şarkıları sayıyor ama hangileri olduğunu söylemedi.</string>
     <string name="whats_new_26_apps_title">Başka bir müzik uygulamasından mı geliyorsun?</string>
     <string name="whats_new_26_apps_body">InnerTune, OuterTune, Metrolist, ViMusic, RiMusic veya NewPipe yedeği, liste dosyalarının açıldığı yerde açılır: alınacak listeleri seç, dosya yalnızca okunur. Tersi de olur: Araçlar\'daki NewPipe için çalma listeleri, seninkileri NewPipe yedeğinin bir kopyasına ekler.</string>

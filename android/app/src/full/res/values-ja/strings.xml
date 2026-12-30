@@ -28,6 +28,7 @@
     <string name="diy_too_many">自分で追加したサービスはすでに %1$d 件あります。先に 1 つ削除してください。</string>
     <string name="diy_step_1">1 · いつもどおりログインしてください。</string>
     <string name="diy_step_1_note">ログイン中、Trackhop はページを見ません。</string>
+    <string name="diy_asked_sign_in">サイトがログインを求めたため、Trackhop はページを見るのをやめました。ログインしてから先に進んでください。</string>
     <string name="diy_signed_in">ログインしました</string>
     <string name="diy_step_2">2 · プレイリストのページを開いてください。</string>
     <string name="diy_step_3">3 · プレイリストを 1 つ開き、最後までスクロールしてください。</string>
@@ -37,6 +38,7 @@
     <string name="diy_try_scrolling">もう一度試してスクロール</string>
     <string name="diy_use_desktop">サイトのパソコン版を使う</string>
     <string name="diy_unreadable">このサイトは通信に毎回署名を付けているか、Trackhop がまだ読めない形式でデータを送っています。あなたのせいではありません。</string>
+    <string name="diy_not_repeated">このサイトがリストを取得する方法は、アカウントを守るため Trackhop では繰り返しません。あなたのせいではありません。</string>
     <string name="diy_choose_playlists">リストが 2 つ見つかりました。プレイリストの一覧はどちらですか？</string>
     <string name="diy_choose_songs">リストが 2 つ見つかりました。あなたのプレイリストはどちらですか？</string>
     <string name="diy_confirm_playlists">これはあなたのプレイリストですか？</string>
@@ -84,7 +86,7 @@
     <string name="diy_own_services">自分で追加したサービス</string>
     <string name="diy_made_by_you">自分で追加 · 試験的</string>
     <string name="diy_state_ready">使用できます</string>
-    <string name="diy_state_received">許可待ち</string>
+    <string name="diy_state_received">もう一度見せる必要あり</string>
     <string name="diy_state_sign_in">ログインが必要</string>
     <string name="diy_state_check">サイトが確認を求めています</string>
     <string name="diy_state_changed">サイトが変わりました</string>
@@ -97,8 +99,7 @@
     <string name="diy_teach">もう一度教える（2 分）</string>
     <string name="diy_remove_title">%1$s を削除しますか？</string>
     <string name="diy_remove_text">このスマートフォンのログイン情報は削除されます。ここから読み取る同期は止まったまま残り、プレイリストは変更されません。</string>
-    <string name="diy_allow">許可する</string>
-    <string name="diy_received_text">%1$s はファイルから追加されました。許可するまで何も送信しません。先に、どこへ何を求めるのか確認してください。</string>
+    <string name="diy_received_text">%1$s はファイルから追加されました。ファイルにあるのは名前とサイト（%2$s）だけです。正しいサイトなら、もう一度 Trackhop に見せてください。同期が再開します。</string>
     <string name="diy_received_hosts">接続先は次のサイトだけです：</string>
     <string name="diy_received_calls">求める内容：</string>
     <string name="diy_received_sign_in">これらのサイトのログインを使い、読み取りだけを行います。</string>
@@ -146,6 +147,7 @@
     <string name="diy_send_none">あなたの情報が確実に含まれない内容を作れなかったため、送るものはありません。</string>
     <!-- What the engine itself says of a service like that (android/core names them). -->
     <string name="diy_sign_in">%1$s にもう一度ログインしてください。サイトがログインを受け付けませんでした。何も変更していません。</string>
+    <string name="diy_teach_first">%1$s はファイルから追加されました。サイトをもう一度 Trackhop に見せてから同期してください。何も変更していません。</string>
     <string name="diy_check">%1$s が、人による操作かどうかの確認を求めています。Trackhop からサイトを開いて回答し、もう一度同期してください。</string>
     <string name="diy_changed">%1$s の応答が以前と変わったため、Trackhop で読み取れません。何も変更していません。そのサイトのプレイリストをもう一度 Trackhop に見せてください。</string>
     <string name="diy_too_long">%1$s：このリストは、自分で追加したサービスから Trackhop が読み取れる長さを超えています。何も変更していません。</string>
@@ -157,7 +159,7 @@
     <string name="diy_newer">%1$s を使うには Trackhop を更新してください。新しいバージョンで作成されています。</string>
     <string name="diy_note">サイトが Trackhop に見せた内容をもとに、あなたが自分で追加したサービスです。読み取り専用で、サイトが変わると使えなくなることがあります。</string>
     <string name="diy_note_removals_wait">今回は削除しなかった曲：%1$d 曲。%2$s は自分で追加したサービスのため、Trackhop は削除の前に確認します。削除するには、プレビューを開いて確認してください。</string>
-    <string name="diy_restore_missing">%1$s にもう一度ログインする必要があります。必要とする同期：%2$d 件。同期は残り、ログインするまでスケジュールは待ちます。</string>
+    <string name="diy_restore_missing">%1$s の操作が必要です。「アカウント」で開いてください。必要とする同期：%2$d 件。同期は残り、ログインするまでスケジュールは待ちます。</string>
     <string name="diy_note_left_out">対象外の曲：%1$d 曲。%2$s の曲数には含まれていますが、どの曲かは示されませんでした。</string>
     <string name="whats_new_26_apps_title">ほかの音楽アプリから</string>
     <string name="whats_new_26_apps_body">InnerTune、OuterTune、Metrolist、ViMusic、RiMusic、NewPipe のバックアップを、プレイリストのファイルと同じ場所で開けます。取り込むプレイリストを選ぶだけで、ファイルは読むだけです。逆も可能です。ツールの「NewPipe用プレイリスト」で、NewPipe のバックアップのコピーに自分のプレイリストを追加できます。</string>

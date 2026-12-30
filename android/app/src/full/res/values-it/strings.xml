@@ -28,6 +28,7 @@
     <string name="diy_too_many">Hai già %1$d servizi fatti da te. Togline uno prima.</string>
     <string name="diy_step_1">1 · Accedi come fai di solito.</string>
     <string name="diy_step_1_note">Mentre accedi, Trackhop non guarda la pagina.</string>
+    <string name="diy_asked_sign_in">Il sito ti ha chiesto di accedere, quindi Trackhop ha smesso di guardare la pagina. Accedi, poi vai avanti.</string>
     <string name="diy_signed_in">Ho fatto l\'accesso</string>
     <string name="diy_step_2">2 · Apri la pagina con le tue playlist.</string>
     <string name="diy_step_3">3 · Apri una playlist e scorri fino in fondo.</string>
@@ -37,6 +38,7 @@
     <string name="diy_try_scrolling">Riprova scorrendo</string>
     <string name="diy_use_desktop">Usa la versione per computer del sito</string>
     <string name="diy_unreadable">Questo sito firma ogni richiesta, o manda i dati in una forma che Trackhop non legge ancora. Non è colpa tua.</string>
+    <string name="diy_not_repeated">Questo sito chiede le sue liste in un modo che Trackhop non ripete, per non toccare il tuo account. Non è colpa tua.</string>
     <string name="diy_choose_playlists">Ho trovato due liste. Qual è quella con le tue playlist?</string>
     <string name="diy_choose_songs">Ho trovato due liste. Qual è la tua playlist?</string>
     <string name="diy_confirm_playlists">Sono queste le tue playlist?</string>
@@ -84,7 +86,7 @@
     <string name="diy_own_services">Fatti da te</string>
     <string name="diy_made_by_you">fatto da te · sperimentale</string>
     <string name="diy_state_ready">pronto</string>
-    <string name="diy_state_received">aspetta il tuo via libera</string>
+    <string name="diy_state_received">da mostrare di nuovo</string>
     <string name="diy_state_sign_in">serve l\'accesso</string>
     <string name="diy_state_check">il suo sito ti cerca</string>
     <string name="diy_state_changed">il suo sito è cambiato</string>
@@ -97,8 +99,7 @@
     <string name="diy_teach">Insegnaglielo di nuovo (2 minuti)</string>
     <string name="diy_remove_title">Togliere %1$s?</string>
     <string name="diy_remove_text">Il suo accesso su questo telefono viene cancellato. Le sync che leggono da qui restano, ferme, e le tue playlist non vengono toccate.</string>
-    <string name="diy_allow">Va bene, usalo</string>
-    <string name="diy_received_text">%1$s è arrivato con un file. Non parte niente finché non lo permetti. Prima guarda dove va e che cosa chiede.</string>
+    <string name="diy_received_text">%1$s è arrivato con un file, che contiene solo il suo nome e il suo sito: %2$s. Se il sito è quello giusto, mostralo di nuovo a Trackhop: le sue sincronizzazioni ripartono.</string>
     <string name="diy_received_hosts">Va solo su questi siti:</string>
     <string name="diy_received_calls">Chiede:</string>
     <string name="diy_received_sign_in">Usa il tuo accesso su questi siti e legge soltanto.</string>
@@ -152,6 +153,7 @@
     <string name="diy_send_none">Trackhop non è riuscito a fare un testo sicuramente senza niente di tuo, quindi non c\'è niente da mandare.</string>
     <!-- What the engine itself says of a service like that (android/core names them). -->
     <string name="diy_sign_in">Accedi di nuovo a %1$s: il suo sito non ha accettato l\'accesso. Non è cambiato niente.</string>
+    <string name="diy_teach_first">%1$s è arrivato con un file: mostra di nuovo il suo sito a Trackhop, poi sincronizza. Non è cambiato niente.</string>
     <string name="diy_check">%1$s vuole verificare che tu sia una persona. Apri il suo sito da Trackhop, rispondi lì, poi sincronizza di nuovo.</string>
     <string name="diy_changed">%1$s non risponde più come prima, quindi Trackhop non riesce a leggerlo. Non è cambiato niente. Mostra di nuovo a Trackhop le tue playlist su quel sito.</string>
     <string name="diy_too_long">%1$s: questa lista è più lunga di quanto Trackhop legge da un servizio fai-da-te. Non è cambiato niente.</string>
@@ -163,7 +165,7 @@
     <string name="diy_newer">Aggiorna Trackhop per usare %1$s: è stato creato con una versione più nuova.</string>
     <string name="diy_note">Hai aggiunto tu questo servizio, da quello che il suo sito ha mostrato a Trackhop. Viene solo letto e può smettere di funzionare quando il sito cambia.</string>
     <string name="diy_note_removals_wait">Non tolti per ora: %1$d. Hai aggiunto tu %2$s, quindi Trackhop chiede prima di togliere qualcosa per lui. Per toglierli, apri l\'anteprima e conferma.</string>
-    <string name="diy_restore_missing">%1$s ha bisogno di un nuovo accesso. Sincronizzazioni che ne hanno bisogno: %2$d. Restano al loro posto e i loro orari lo aspettano.</string>
+    <string name="diy_restore_missing">%1$s ha bisogno di te: aprilo in Account. Sincronizzazioni che ne hanno bisogno: %2$d. Restano al loro posto e i loro orari lo aspettano.</string>
     <string name="diy_note_left_out">Lasciati fuori: %1$d. %2$s conta questi brani, ma non ha detto quali sono.</string>
     <string name="whats_new_26_apps_title">Arrivi da un\'altra app di musica?</string>
     <string name="whats_new_26_apps_body">Il backup di InnerTune, OuterTune, Metrolist, ViMusic, RiMusic o NewPipe si apre dove si aprono i file di playlist: scegli le playlist da prendere, il file viene solo letto. Anche al contrario: Playlist per NewPipe, in Strumenti, aggiunge le tue a una copia del tuo backup di NewPipe.</string>
