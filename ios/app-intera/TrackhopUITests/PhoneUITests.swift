@@ -153,12 +153,17 @@ final class PhoneUITests: XCTestCase {
         let stay = 600
         #endif
         guard let server = Self.server else { return }
-        server.wait = 6
-        defer { server.wait = 0 }
-        paste("Longer list", (1...400).map { "Somebody \($0) - Not Recorded \($0)" })
+        server.pace = 3
+        defer { server.pace = 0 }
+        paste("Longer list", (1...700).map { "Xq \($0) - Zv \($0)" })
         send("Longer list")
         press("Run now")
-        let strip = strip(of: 400)
+        let strip = strip(of: 700)
+        // The choice of the test before this one, where it was asked.
+        if app.buttons["Screen stays on"].waitForExistence(timeout: 5) {
+            app.buttons["Screen stays on"].firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch.tap()
+        }
         XCTAssert(app.buttons["You can leave"].waitForExistence(timeout: 20), "iOS did not let the sync go on off the screen")
         shot("50-you-can-leave")
         app.buttons["You can leave"].firstMatch.tap()
@@ -220,7 +225,7 @@ final class PhoneUITests: XCTestCase {
         shot("59-goes-on")
         #endif
 
-        server.wait = 0
+        server.pace = 0
         toTheEnd(strip)
         // What iOS answered, as the app wrote it down.
         place("Settings")
@@ -275,8 +280,9 @@ final class PhoneUITests: XCTestCase {
         while !done.exists, !close.exists, Date() < until { sleep(1) }
         XCTAssert(done.exists || close.exists, "no window with GitHub's page")
         shot("63-github")
-        (done.exists ? done : close).tap()
-        XCTAssert(words("Something wrong?").waitForExistence(timeout: 20))
+        // The first tap may only put GitHub's keyboard away.
+        for _ in 0..<4 where !words("Something wrong?").isHittable { let b = done.exists ? done : close; if b.exists { b.tap() }; sleep(3) }
+        XCTAssert(words("Something wrong?").isHittable, "GitHub's window stays")
 
         // Ended with the app on the screen, which nobody does by hand.
         sleep(3)

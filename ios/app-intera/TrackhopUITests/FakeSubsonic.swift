@@ -30,6 +30,19 @@ final class FakeSubsonic: @unchecked Sendable {
         get { lock.lock(); defer { lock.unlock() }; return slow }
         set { lock.lock(); slow = newValue; lock.unlock() }
     }
+    /// One answer in so many seconds however many ask at once (none waits more than 25): the app asks more at a time as it goes, and
+    /// a sync that must last a quarter of an hour would not.
+    private var each: TimeInterval = 0, next = Date.distantPast
+    var pace: TimeInterval {
+        get { lock.lock(); defer { lock.unlock() }; return each }
+        set { lock.lock(); each = newValue; next = Date(); lock.unlock() }
+    }
+    private func turn() -> TimeInterval {
+        lock.lock(); defer { lock.unlock() }
+        guard each > 0 else { return slow }
+        next = min(max(next, Date()).addingTimeInterval(each), Date().addingTimeInterval(25))
+        return next.timeIntervalSinceNow
+    }
     /// When the last search came: how long an app off the screen goes on asking.
     private var heard = Date.distantPast
     var lastSearch: Date { lock.lock(); defer { lock.unlock() }; return heard }
@@ -113,7 +126,7 @@ final class FakeSubsonic: @unchecked Sendable {
         guard one("u") == "tester", Self.right(one("t"), one("s")) else { return no(40, "Wrong username or password") }
         if call == "search3" {
             lock.lock(); heard = Date(); many += 1; lock.unlock()
-            Thread.sleep(forTimeInterval: wait)
+            Thread.sleep(forTimeInterval: turn())
         }
         lock.lock(); defer { lock.unlock() }
         switch call {
