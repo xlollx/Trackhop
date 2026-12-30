@@ -238,6 +238,19 @@ class Site(unittest.TestCase):
         # Every block of text stands on the page's own colour.
         self.assertRegex(phone, r":where\(\.prose, \.foot\) > \*, :where\(\.section \.wrap\) > :where\(h2, h3, p\)[^{]*{ background: var\(--bg\)")
 
+    def test_the_iphone_alpha_is_everywhere_or_nowhere(self):
+        """_data/iphone_alpha.yml: off, no page names it; on, every home page asks for testers and no page says there is no iPhone app."""
+        shown = {u for u in self.pages if '<aside class="ia"' in self.text_of(u)}
+        guide = {u for u in self.pages if u in ("/guide/iphone-alpha", "/guide/alpha-su-iphone")}
+        if not shown:
+            self.none(u for u in set(self.pages) - guide if "iphone-alpha" in self.text_of(u) or "alpha-su-iphone" in self.text_of(u))
+            return
+        self.assertEqual(2, len(guide), "the guide the banner leads to is not online")
+        homes = {h[len(HOST):] for h in self.pages["/"].alternates.values()}
+        self.none((homes | {"/guide/iphone", "/guide/trackhop-su-iphone"}) - shown)
+        said = re.compile("There is no (?:Trackhop app for iPhone|iPhone app)|Un'app Trackhop per iPhone (?:o iPad )?non c'è")
+        self.none(u for u in self.indexed if said.search(self.text_of(u).replace("\u2019", "'")))
+
     def test_a_shared_link_asks_nothing_of_another_site(self):
         for u in ("/open", "/join"):
             text = self.text_of(u)

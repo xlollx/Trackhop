@@ -28,6 +28,15 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
   <a href="https://trendshift.io/repositories/333409?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-333409" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/333409/daily?language=Kotlin" alt="xlollx/Trackhop on Trendshift" width="250" height="55"></a>
 </p>
 
+<!-- iphone-alpha:off (scripts/iphone_alpha.py)
+<p align="center">
+  <a href="https://trackhop.org/guide/iphone-alpha"><img src="docs/store/trackhop-for-iphone.webp" width="480" alt="Trackhop for iPhone, an alpha: testers wanted. How to try it"></a><br>
+  <b>Free, installed with SideStore.</b> It needs a computer once; then you renew it on the iPhone every 7 days.<br>
+  Tried on four rented iPhones with a made-up music server, never yet through SideStore.<br>
+  <a href="https://trackhop.org/guide/iphone-alpha">How to try it</a> · <a href="https://github.com/xlollx/Trackhop/issues/new?template=iphone_alpha.yml">Does it work? Tell us</a>
+</p>
+iphone-alpha:end -->
+
 <p align="center">
   <b>Android</b><br>
   <a href="https://play.google.com/store/apps/details?id=com.xlollx.songport"><img src="docs/assets/badges/play.svg" height="56" alt="Get it on Google Play"></a>

@@ -1,0 +1,84 @@
+name: "iPhone alpha: does it work?"
+description: You tried Trackhop for iPhone. Tell us if it works, or where it stops. Italiano va benissimo.
+title: "iPhone alpha: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying it! "It works" is as useful as "it does not": we have no iPhone of our own.
+
+        **This page is public.** Never write passwords, your server's address or your Apple Account. Look at your pictures and
+        at the log before you add them: they can show your name, your server and your playlists.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Does it work?
+      options:
+        - "Yes: it opens and a sync went well"
+        - "In part: it opens, but something goes wrong"
+        - "No: it is installed, but it does not open"
+        - "No: I could not install it"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: iPhone model
+      description: "In Settings › General › About."
+      placeholder: "iPhone 13"
+    validations:
+      required: true
+  - type: input
+    id: ios
+    attributes:
+      label: iOS version
+      placeholder: "iOS 18.6"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - SideStore, with LocalDevVPN
+        - SideStore, with WireGuard
+        - AltStore Classic
+        - Another way (say which below)
+    validations:
+      required: true
+  - type: dropdown
+    id: services
+    attributes:
+      label: Services you tried
+      multiple: true
+      options: [Subsonic/Navidrome, Jellyfin, Emby, Plex, Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, SoundCloud, Last.fm, ListenBrainz, Files or a typed list, Other, None yet]
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked
+      description: Tick only what you saw work.
+      options:
+        - label: Signing in to a service or server
+        - label: A sync, with the right songs at the end
+        - label: Leaving the app during a sync and coming back
+        - label: Renewing it on the iPhone, with my syncs still there
+        - label: Updating it to a newer version, with my syncs still there
+  - type: textarea
+    id: details
+    attributes:
+      label: What did not work, or anything else
+      description: What you did, what you expected and what you saw. A picture helps.
+  - type: input
+    id: version
+    attributes:
+      label: Trackhop version
+      description: Optional. At the bottom of Settings.
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send it
+      options:
+        - label: There is no password, server address or Apple Account in what I wrote, nor in my pictures.
+          required: true

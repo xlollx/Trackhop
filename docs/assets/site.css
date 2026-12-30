@@ -586,3 +586,31 @@ body::before, body::after { position: fixed; z-index: -1; }
 .shared .note { margin: 14px 0 0; font-size: 14px; color: var(--ink-3); }
 .shared .foot { margin-top: 40px; padding-top: 24px; }
 .shared .foot p { margin-bottom: 10px; }
+
+/* The iPhone alpha (_includes/iphone-alpha.html): the app's own screen standing on the card's lower edge, the words, the two
+   links. The close button needs the script that remembers it, as the theme's does (data-theme is set by script). */
+.ia { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; margin: 0 0 24px; padding: 16px 20px 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font-size: 15px; line-height: 1.5; }
+.ia-off .ia { display: none; }
+.ia img { grid-row: 1 / 3; align-self: end; display: block; width: 116px; height: auto; border: 3px solid #0b0c0e; border-bottom: 0; border-radius: 16px 16px 0 0; }
+.ia p { margin: 0 0 8px; color: var(--ink-2); text-wrap: pretty; }
+.ia .ia-title { padding-inline-end: 36px; color: var(--ink); font-size: 17px; line-height: 1.35; }
+.ia .stage { margin-inline-start: 4px; }
+.ia details { margin: 0 0 8px; }
+.ia summary { width: fit-content; padding: 4px 0; color: var(--link); cursor: pointer; }
+.ia details p { margin: 4px 0 8px; }
+.ia .ia-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 4px 0 18px; }
+.ia .button-dl { padding: 9px 16px; }
+.ia .ia-tell { padding: 6px 0; color: var(--link); }
+.ia-close { display: none; position: absolute; top: 8px; inset-inline-end: 8px; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ink-2); cursor: pointer; }
+:root[data-theme] .ia-close { display: grid; }
+.ia-close:hover { background: var(--surface-2); color: var(--ink); }
+.ia-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+.home > .ia { width: calc(100% - 32px); max-width: 1048px; margin: 16px auto; }
+/* On a phone the words take the whole width and the picture stands beside the two links; very narrow (zoomed in), no picture. */
+@media (max-width: 560px) {
+  .ia { grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; padding: 14px 16px 0; }
+  .ia .ia-words { grid-column: 1 / 3; }
+  .ia img { grid-area: 2 / 2; width: 84px; }
+  .ia .ia-links { grid-area: 2 / 1; flex-direction: column; align-items: flex-start; align-self: center; gap: 6px; margin: 0 0 12px; }
+}
+@media (max-width: 280px) { .ia { overflow-wrap: anywhere; } .ia img { display: none; } .ia .ia-links { grid-column: 1 / 3; } }

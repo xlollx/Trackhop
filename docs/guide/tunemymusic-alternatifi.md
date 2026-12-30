@@ -61,10 +61,12 @@ Adım adım rehberler: [Spotify'dan YouTube Music'e](spotify-to-youtube-music) �
 **Trackhop gerçekten ücretsiz mi?** Evet: AGPL-3.0 lisansıyla dağıtılan özgür bir yazılımdır; ücretli plan veya
 parça sınırı yoktur. Hiçbir sürümünde reklam gösterilmez.
 
-**iPhone'da çalışıyor mu?** iPhone uygulaması yok. Bilgisayarda [Trackhop Desktop](desktop), Apple Music ve
+**iPhone'da çalışıyor mu?** {% include iphone-app.html no="iPhone uygulaması yok." %} Bilgisayarda [Trackhop Desktop](desktop), Apple Music ve
 Amazon Music dışında telefon uygulamasının yaptığı her şeyi yapar. Evdeki bir sunucuda [Docker](docker),
 senkronizasyonlarınızı günün her saati çalıştırır; sayfasını iPhone'unuzun ana ekranına da ekleyebilirsiniz.
 Desktop ve Docker'da Spotify için kendi anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
+
+{% include iphone-alpha.html %}
 
 **Beğenilen şarkıları ve albümleri de taşır mı?** Beğenilen şarkılar, kaydedilen albümler ve takip edilen
 sanatçılar da çalma listeleri gibi bir senkronizasyonun kaynağı olabilir.
