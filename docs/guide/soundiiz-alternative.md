@@ -60,10 +60,12 @@ Step-by-step guides: [Spotify to YouTube Music](spotify-to-youtube-music) ·
 **Is Trackhop really free?** Yes: free software under the AGPL-3.0, with no paid plan and no feature
 behind a paywall. No build shows ads.
 
-**Does it work on iPhone?** There is no iPhone app. On a computer, [Trackhop Desktop](desktop) does
+**Does it work on iPhone?** {% include iphone-app.html no="There is no iPhone app." %} On a computer, [Trackhop Desktop](desktop) does
 what the phone app does, except Apple Music and Amazon Music; on a home server, [Docker](docker) runs your syncs around the clock
 and its page can sit on an iPhone's home screen.
 On Desktop and Docker, Spotify needs a key of your own, which it gives only to Premium accounts.
+
+{% include iphone-alpha.html %}
 
 **Can I keep using Soundiiz too?** Of course: Trackhop works on the playlists themselves, whatever
 moved them there.

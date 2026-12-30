@@ -380,7 +380,7 @@ jobs:
       # the main release below creates: if a step fails between the two, no tag exists and a re-run
       # publishes again (the release is updated in place) instead of saying "nothing to publish".
       - name: Release of the other builds (F-Droid, Huawei)
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: builds-${{ needs.check.outputs.tag }}
           target_commitish: ${{ github.sha }}
@@ -393,7 +393,7 @@ jobs:
             - `-appgallery.apk`: Huawei AppGallery (no Google services).
           files: builds/Trackhop-*.apk
       - name: GitHub Release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ needs.check.outputs.tag }}
           target_commitish: ${{ github.sha }}

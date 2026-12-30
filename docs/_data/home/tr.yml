@@ -9,6 +9,7 @@ tab_phone: Android
 tab_computer: Bilgisayar
 tab_server: Kendi sunucun
 tab_cloud: 'Bulut'
+official: "Trackhop'un resmî sürümleri yalnızca <a href='/guide/versions#official-downloads'>trackhop.org'da listelenenlerdir</a>."
 iphone_note: "<strong>iPhone veya iPad mi kullanıyorsunuz?</strong> Uygulaması yok: Trackhop'u kendi sunucunuzla Safari'den kullanırsınız. <a href='/guide/iphone'>Nasıl çalışır</a>"
 play_alt: "Google Play'den edinin"
 play_note: 'Şimdi yayında'

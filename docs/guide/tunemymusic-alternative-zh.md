@@ -53,8 +53,10 @@ Trackhop 同样能完成这种转移，还能在此之后按计划**让歌单保
 
 **Trackhop 真的免费吗？** 是的：它是采用 AGPL-3.0 许可证的自由软件，没有付费套餐，也不限曲目数量。所有版本均无广告。
 
-**它能在 iPhone 上使用吗？** 没有 iPhone 应用。在电脑上，[Trackhop Desktop](desktop) 除了不支持 Apple Music 和 Amazon Music 外，功能与手机应用相同；在家庭服务器上，[Docker](docker) 可让同步任务全天候运行，还可以把它的页面添加到 iPhone 主屏幕。
+**它能在 iPhone 上使用吗？** {% include iphone-app.html no="没有 iPhone 应用。" %}在电脑上，[Trackhop Desktop](desktop) 除了不支持 Apple Music 和 Amazon Music 外，功能与手机应用相同；在家庭服务器上，[Docker](docker) 可让同步任务全天候运行，还可以把它的页面添加到 iPhone 主屏幕。
 在 Desktop 和 Docker 上，连接 Spotify 需要你自己的密钥，而 Spotify 只向 Premium 账号提供密钥。
+
+{% include iphone-alpha.html %}
 
 **它也能转移喜欢的歌曲和专辑吗？** 除了歌单，喜欢的歌曲、已保存的专辑和关注的艺人也都可以作为同步来源。
 

@@ -194,6 +194,70 @@ class Site(unittest.TestCase):
             bad += [f"{u}: {v}" for v in (w["guide"], w["support"], w["pages"], w["hb"], w["items"]["merge"][0], w["f_issue"], w["f_legal"]) if v not in text]
         self.none(bad)
 
+    def test_every_page_people_see_has_the_theme_switch_and_picks_the_theme_before_it_is_drawn(self):
+        words = json.loads((Path(SITE) / "assets/menu.json").read_text(encoding="utf-8"))
+        self.none(lang for lang, w in words.items() if not w.get("theme"))
+        bad = []
+        for u, p in self.pages.items():
+            text = self.text_of(u)
+            if 'http-equiv="refresh"' in text or u.startswith("/google"):  # sent on at once; Google's own file
+                continue
+            head, _, body = text.partition("<body")
+            choice, style = head.find('localStorage.getItem("theme")'), head.find('rel="stylesheet"')
+            if not 0 < choice < style or f'class="theme" type="button" role="switch" aria-checked="false" aria-label="{words[p.lang[:2]]["theme"]}"' not in body:
+                bad.append(u)
+        self.none(bad)
+
+    def test_the_band_at_the_top_changes_with_the_theme(self):
+        """The switch turned the bar alone: .hero was dark, its text white, in both themes."""
+        css = re.sub(r"/\*.*?\*/", "", (Path(SITE) / "assets/site.css").read_text(encoding="utf-8"), flags=re.S)
+        blocks = lambda start: " ".join(re.findall(re.escape(start) + r"\s*{([^}]*)}", css))
+        light, device, chosen = (dict(re.findall(r"(--[\w-]+):\s*([^;]+);", blocks(x)))
+                                 for x in (":root", ':root:not([data-theme="light"])', ':root[data-theme="dark"]'))
+        self.assertEqual(device, chosen, "the device's dark and the chosen dark are not the same")
+        for name in ("--hero-bg", "--hero-ink", "--hero-ink-2", "--hero-veil", "--hero-tab", "--hero-tab-ink"):
+            self.assertIn(name, light)
+            self.assertNotEqual(light[name], chosen.get(name, light[name]), name)
+        lum = lambda h: sum(k * (c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4)
+                            for k, c in zip((.2126, .7152, .0722), (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))))
+        for theme, v in (("light", light), ("dark", {**light, **chosen})):
+            for ink, ground in (("--hero-ink", "--hero-bg"), ("--hero-ink-2", "--hero-bg"), ("--hero-tab-ink", "--hero-tab")):
+                a, b = sorted((lum(v[ink]), lum(v[ground])), reverse=True)
+                self.assertGreater((a + .05) / (b + .05), 4.5, f"{theme}: {ink} on {ground}")
+        # What stands on the band takes its colours from there: no white or grey of its own.
+        fixed = [r for r in re.findall(r"[^{}]*{[^{}]*}", css)
+                 if re.search(r"\.(hero|get|platforms|panel|iphone-note|playnote|trust|downloads)\b(?!:?:(?:before|after))[^{]*{", r)
+                 and re.search(r"(?<!-)\b(background(?:-color)?|color|border(?:-color)?):[^;]*(#[0-9a-fA-F]{3,8}\b|(?:rgb|hsl)a?\(\d|(?<![\w-])(?:white|black)\b)", r)]
+        self.none(fixed)
+
+    def test_on_a_phone_the_record_is_behind_the_page_and_no_text_is_read_through_it(self):
+        self.none(u for u in self.indexed if self.text_of(u).count('<div class="record" aria-hidden="true"><i></i></div>') != 1)
+        css = re.sub(r"/\*.*?\*/", "", (Path(SITE) / "assets/site.css").read_text(encoding="utf-8"), flags=re.S)
+        phone = next(x for x in re.split(r"(?=@media)", css) if "(max-width: 860px)" in x and ".record {" in x)
+        self.assertRegex(phone, r"\.record {[^}]*position: fixed[^}]*overflow: hidden")
+        # Every block of text stands on the page's own colour.
+        self.assertRegex(phone, r":where\(\.prose, \.foot\) > \*, :where\(\.section \.wrap\) > :where\(h2, h3, p\)[^{]*{ background: var\(--bg\)")
+
+    def test_the_iphone_alpha_is_everywhere_or_nowhere(self):
+        """_data/iphone_alpha.yml: off, no page names it; on, every home page asks for testers and no page says there is no iPhone app."""
+        shown = {u for u in self.pages if '<aside class="ia"' in self.text_of(u)}
+        guide = {u for u in self.pages if u in ("/guide/iphone-alpha", "/guide/alpha-su-iphone")}
+        if not shown:
+            self.none(u for u in set(self.pages) - guide if "iphone-alpha" in self.text_of(u) or "alpha-su-iphone" in self.text_of(u))
+            return
+        self.assertEqual(2, len(guide), "the guide the banner leads to is not online")
+        homes = {h[len(HOST):] for h in self.pages["/"].alternates.values()}
+        self.none((homes | {"/guide/iphone", "/guide/trackhop-su-iphone"}) - shown)
+        said = re.compile("There is no (?:Trackhop app for iPhone|iPhone app)|Un'app Trackhop per iPhone (?:o iPad )?non c'è")
+        self.none(u for u in self.indexed if said.search(self.text_of(u).replace("\u2019", "'")))
+
+    def test_a_shared_link_asks_nothing_of_another_site(self):
+        for u in ("/open", "/join"):
+            text = self.text_of(u)
+            self.none(f"{u}: {x}" for x in re.findall(r'<(?:script|img|iframe|link)[^>]*(?:src|href)="((?:https?:)?//[^"]*)"', text))
+            self.assertNotIn("url(http", text)
+            self.assertIn('<meta name="referrer" content="no-referrer">', text)
+
     def test_a_command_to_copy_has_no_hidden_character(self):
         for u in (u for u, p in self.indexed.items() if u == "/" or re.fullmatch(r"/[a-z]{2}/", u)):
             text = self.text_of(u)
@@ -241,6 +305,25 @@ class Site(unittest.TestCase):
             self.assertEqual(every, ids[0] + ids[1], lang)
             self.assertEqual(20, len(ids[0]), lang)
             self.assertIn(f'href="{"" if lang == "en" else "/" + lang}/older-versions"', new)
+
+
+class OfficialVersions(unittest.TestCase):
+    """"Trackhop's official versions are only the ones listed on trackhop.org": then the list has to be whole, and be reached."""
+    ROOT = Path(__file__).resolve().parents[2]
+    LIST = "/guide/versions#official-downloads"
+
+    def test_every_live_channel_is_in_the_list(self):
+        guide = (self.ROOT / "docs/guide/versions.md").read_text(encoding="utf-8")
+        listed = guide.split("\n## Official downloads\n")[1].split("\n## ")[0]
+        rows = re.findall(r"^\| ([^|]+?) \|[^|]*\| ([^|]*) \|", (self.ROOT / "packaging/README.md").read_text(encoding="utf-8"), re.M)
+        live = [re.sub(r" \(.*", "", name) for name, status in rows if "**live**" in status.lower()]
+        self.assertGreater(len(live), 10)
+        self.assertEqual([], [c for c in live + ["Google Play", "AppGallery", "F-Droid", "Obtainium", "SourceForge", "itch.io", "Azure", "ghcr.io"] if c not in listed])
+
+    def test_the_readme_and_every_home_page_lead_to_it(self):
+        texts = {p.stem: p.read_text(encoding="utf-8") for p in (self.ROOT / "docs/_data/home").glob("*.yml")}
+        texts["README"] = (self.ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual([], [k for k, t in texts.items() if self.LIST not in t])
 
 
 class PageDates(unittest.TestCase):
