@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">完全复制只保留来源中有的歌曲：以下同步下次运行时可能会移除其中一首：%1$s。</string>
     <string name="web_iphone_alpha">你用 iPhone 吗？来试试 alpha 版：免费，从电脑安装。%1$s指南&lt;/a></string>
     <string name="web_it_had_got_to_song">已进行到第 %1$s 首（共 %2$s 首）：已找到的结果会保留，不再重新搜索。</string>
+    <string name="web_wanted_itself">自动保存并发送</string>
+    <string name="web_wanted_not_set">尚未设置：此服务器上的文件夹或 Lidarr</string>
+    <string name="web_wanted_written">%1$s 已写入</string>
+    <string name="web_wanted_lidarr_too">也发送到 Lidarr</string>
 </resources>

@@ -5763,4 +5763,41 @@
     <string name="whats_new_26_more_file">Una playlist de archivo se puede actualizar con un archivo más reciente, y sigue en sus sincronizaciones.</string>
     <string name="whats_new_26_more_off">Una sincronización desactivada no pide nada.</string>
     <string name="note_source_in_part">%1$s ha dado %2$d de %3$d canciones esta vez. No se ha quitado nada por las demás: se buscan de nuevo en la próxima sincronización.</string>
+    <plurals name="wanted_hero">
+        <item quantity="one">canción por conseguir · %1$d conseguidas</item>
+        <item quantity="other">canciones por conseguir · %1$d conseguidas</item>
+    </plurals>
+    <plurals name="wanted_group">
+        <item quantity="one">%1$d canción · desde el %2$s</item>
+        <item quantity="other">%1$d canciones · desde el %2$s</item>
+    </plurals>
+    <plurals name="wanted_ticked">
+        <item quantity="one">%1$d conseguida</item>
+        <item quantity="other">%1$d conseguidas</item>
+    </plurals>
+    <string name="wanted_chip_open">Por conseguir %1$d</string>
+    <string name="wanted_chip_got">Conseguidas %1$d</string>
+    <string name="wanted_from">De %1$s</string>
+    <string name="wanted_also">también para %1$s</string>
+    <string name="wanted_since">desde el %1$s</string>
+    <string name="wanted_complete">Completar</string>
+    <string name="wanted_complete_desc">Tu servidor las busca y luego se completan las playlists</string>
+    <string name="wanted_goes">Va sola a tu servidor</string>
+    <string name="wanted_every_sync">después de cada sincro</string>
+    <string name="wanted_by_hand">solo cuando la envías</string>
+    <string name="wanted_sent_today">enviada hoy %1$s</string>
+    <string name="wanted_sent_on">enviada: %1$s</string>
+    <string name="wanted_not_set">Aún sin configurar: la carpeta de tu servidor, Lidarr o una carpeta de este teléfono</string>
+    <string name="wanted_phone_too">también en este teléfono</string>
+    <string name="wanted_folder_row">Carpeta</string>
+    <string name="wanted_formats_row">Formatos</string>
+    <string name="wanted_simple_csv">CSV simple</string>
+    <string name="wanted_lidarr_itself">Conectado · envía solo</string>
+    <string name="wanted_lidarr_by_hand">Conectado · envía cuando lo pides</string>
+    <string name="wanted_phone_hint">El teléfono, Syncthing, Nextcloud, un recurso SMB</string>
+    <string name="wanted_where_footer">Los archivos se reescriben después de cada sincro que cambia la lista. No se descarga ni se compra nada. Un archivo que Trackhop no creó nunca se sobrescribe.</string>
+    <string name="wanted_none_title">Aún no hay sincros hacia tu servidor</string>
+    <string name="wanted_off_title">Tus sincros hacia tu servidor están desactivadas</string>
+    <string name="wanted_off_body">Una sincro desactivada no pide nada. Activa una y las canciones que no encuentre aparecerán aquí.</string>
+    <string name="wanted_go_syncs">Ir a tus sincros</string>
 </resources>

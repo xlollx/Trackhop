@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">完全コピーは元にある曲だけを残します。次の同期の実行で、どちらか一方が外れることがあります：%1$s。</string>
     <string name="web_iphone_alpha">iPhone をお使いですか？アルファ版をお試しください。無料で、パソコンからインストールします。%1$sガイド&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s 曲中 %1$s 曲目まで進んでいました。それまでに見つけた曲は残っており、もう一度検索しません。</string>
+    <string name="web_wanted_itself">自動で保存・送信されます</string>
+    <string name="web_wanted_not_set">未設定：このサーバーのフォルダまたは Lidarr</string>
+    <string name="web_wanted_written">%1$s に書き込み</string>
+    <string name="web_wanted_lidarr_too">Lidarr にも</string>
 </resources>

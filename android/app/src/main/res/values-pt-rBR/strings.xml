@@ -5763,4 +5763,41 @@
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
     <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
+    <plurals name="wanted_hero">
+        <item quantity="one">música para conseguir · %1$d conseguidas</item>
+        <item quantity="other">músicas para conseguir · %1$d conseguidas</item>
+    </plurals>
+    <plurals name="wanted_group">
+        <item quantity="one">%1$d música · desde %2$s</item>
+        <item quantity="other">%1$d músicas · desde %2$s</item>
+    </plurals>
+    <plurals name="wanted_ticked">
+        <item quantity="one">%1$d conseguida</item>
+        <item quantity="other">%1$d conseguidas</item>
+    </plurals>
+    <string name="wanted_chip_open">Para conseguir %1$d</string>
+    <string name="wanted_chip_got">Conseguidas %1$d</string>
+    <string name="wanted_from">De %1$s</string>
+    <string name="wanted_also">também para %1$s</string>
+    <string name="wanted_since">desde %1$s</string>
+    <string name="wanted_complete">Completar</string>
+    <string name="wanted_complete_desc">Seu servidor procura por elas e depois as playlists são completadas</string>
+    <string name="wanted_goes">Vai sozinha para o seu servidor</string>
+    <string name="wanted_every_sync">após cada sincronização</string>
+    <string name="wanted_by_hand">só quando você envia</string>
+    <string name="wanted_sent_today">enviada hoje %1$s</string>
+    <string name="wanted_sent_on">enviada: %1$s</string>
+    <string name="wanted_not_set">Ainda não configurado: a pasta do seu servidor, o Lidarr ou uma pasta neste celular</string>
+    <string name="wanted_phone_too">também neste celular</string>
+    <string name="wanted_folder_row">Pasta</string>
+    <string name="wanted_formats_row">Formatos</string>
+    <string name="wanted_simple_csv">CSV simples</string>
+    <string name="wanted_lidarr_itself">Conectado · envia sozinho</string>
+    <string name="wanted_lidarr_by_hand">Conectado · envia quando você pede</string>
+    <string name="wanted_phone_hint">O celular, Syncthing, Nextcloud, um compartilhamento SMB</string>
+    <string name="wanted_where_footer">Os arquivos são reescritos após cada sincronização que muda a lista. Nada é baixado nem comprado. Um arquivo que o Trackhop não criou nunca é sobrescrito.</string>
+    <string name="wanted_none_title">Ainda não há sincronização para o seu servidor</string>
+    <string name="wanted_off_title">Suas sincronizações para o servidor estão desativadas</string>
+    <string name="wanted_off_body">Uma sincronização desativada não pede nada. Ative uma, e as músicas que ela não encontrar aparecem aqui.</string>
+    <string name="wanted_go_syncs">Ir para as sincronizações</string>
 </resources>

@@ -6118,4 +6118,47 @@
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
     <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
+    <plurals name="wanted_hero">
+        <item quantity="one">utwór do zdobycia · zdobyte: %1$d</item>
+        <item quantity="few">utwory do zdobycia · zdobyte: %1$d</item>
+        <item quantity="many">utworów do zdobycia · zdobyte: %1$d</item>
+        <item quantity="other">utworu do zdobycia · zdobyte: %1$d</item>
+    </plurals>
+    <plurals name="wanted_group">
+        <item quantity="one">%1$d utwór · od %2$s</item>
+        <item quantity="few">%1$d utwory · od %2$s</item>
+        <item quantity="many">%1$d utworów · od %2$s</item>
+        <item quantity="other">%1$d utworu · od %2$s</item>
+    </plurals>
+    <plurals name="wanted_ticked">
+        <item quantity="one">%1$d zdobyty</item>
+        <item quantity="few">%1$d zdobyte</item>
+        <item quantity="many">%1$d zdobytych</item>
+        <item quantity="other">%1$d zdobytego</item>
+    </plurals>
+    <string name="wanted_chip_open">Do zdobycia %1$d</string>
+    <string name="wanted_chip_got">Zdobyte %1$d</string>
+    <string name="wanted_from">Z: %1$s</string>
+    <string name="wanted_also">także dla: %1$s</string>
+    <string name="wanted_since">od %1$s</string>
+    <string name="wanted_complete">Uzupełnij</string>
+    <string name="wanted_complete_desc">Twój serwer ich poszuka, potem playlisty zostaną uzupełnione</string>
+    <string name="wanted_goes">Sama trafia na Twój serwer</string>
+    <string name="wanted_every_sync">po każdej synchronizacji</string>
+    <string name="wanted_by_hand">tylko gdy ją wyślesz</string>
+    <string name="wanted_sent_today">wysłano dziś %1$s</string>
+    <string name="wanted_sent_on">wysłano: %1$s</string>
+    <string name="wanted_not_set">Jeszcze nieustawione: folder Twojego serwera, Lidarr lub folder w tym telefonie</string>
+    <string name="wanted_phone_too">także na tym telefonie</string>
+    <string name="wanted_folder_row">Folder</string>
+    <string name="wanted_formats_row">Formaty</string>
+    <string name="wanted_simple_csv">Prosty CSV</string>
+    <string name="wanted_lidarr_itself">Połączono · wysyła samo</string>
+    <string name="wanted_lidarr_by_hand">Połączono · wysyła na żądanie</string>
+    <string name="wanted_phone_hint">Telefon, Syncthing, Nextcloud, udział SMB</string>
+    <string name="wanted_where_footer">Pliki są zapisywane na nowo po każdej synchronizacji, która zmienia listę. Nic nie jest pobierane ani kupowane. Plik, którego Trackhop nie utworzył, nigdy nie jest nadpisywany.</string>
+    <string name="wanted_none_title">Brak synchronizacji na Twój serwer</string>
+    <string name="wanted_off_title">Synchronizacje na Twój serwer są wyłączone</string>
+    <string name="wanted_off_body">Wyłączona synchronizacja o nic nie prosi. Włącz którąś, a utwory, których nie znajdzie, pojawią się tutaj.</string>
+    <string name="wanted_go_syncs">Przejdź do synchronizacji</string>
 </resources>

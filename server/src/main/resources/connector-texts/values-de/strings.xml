@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">Exakte Kopien behalten nur, was ihre Quelle hat: Der nächste Lauf dieser Syncs kann einen der beiden entfernen: %1$s.</string>
     <string name="web_iphone_alpha">Hast du ein iPhone? Teste die Alpha: kostenlos, vom Computer aus installiert. %1$sAnleitung&lt;/a></string>
     <string name="web_it_had_got_to_song">Er war bei Titel %1$s von %2$s: Was er bis dahin gefunden hat, bleibt und wird nicht erneut gesucht.</string>
+    <string name="web_wanted_itself">Wird von selbst gespeichert und gesendet</string>
+    <string name="web_wanted_not_set">Noch nicht eingerichtet: ein Ordner auf diesem Server oder Lidarr</string>
+    <string name="web_wanted_written">geschrieben: %1$s</string>
+    <string name="web_wanted_lidarr_too">auch an Lidarr</string>
 </resources>

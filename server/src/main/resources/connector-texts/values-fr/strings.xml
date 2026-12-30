@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">Les copies exactes ne gardent que ce que contient leur source : la prochaine synchro de celles-ci peut retirer l’un des deux : %1$s.</string>
     <string name="web_iphone_alpha">Tu as un iPhone ? Essaie l\'alpha : gratuite, elle s\'installe depuis un ordinateur. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">Elle en était au morceau %1$s sur %2$s : ce qu\'elle avait trouvé est gardé et ne sera pas recherché à nouveau.</string>
+    <string name="web_wanted_itself">Enregistrée et envoyée toute seule</string>
+    <string name="web_wanted_not_set">Pas encore configuré : un dossier de ce serveur ou Lidarr</string>
+    <string name="web_wanted_written">écrite : %1$s</string>
+    <string name="web_wanted_lidarr_too">aussi vers Lidarr</string>
 </resources>

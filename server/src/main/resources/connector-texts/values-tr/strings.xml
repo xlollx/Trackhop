@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">Birebir kopyalar yalnızca kaynaklarında olanı tutar: bunların sonraki çalışması ikisinden birini kaldırabilir: %1$s.</string>
     <string name="web_iphone_alpha">iPhone\'un var mı? Alfa sürümünü dene: ücretsiz, bilgisayardan kurulur. %1$sKılavuz&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
+    <string name="web_wanted_itself">Kendiliğinden kaydedilir ve gönderilir</string>
+    <string name="web_wanted_not_set">Henüz ayarlanmadı: bu sunucuda bir klasör ya da Lidarr</string>
+    <string name="web_wanted_written">yazıldı: %1$s</string>
+    <string name="web_wanted_lidarr_too">Lidarr\'a da</string>
 </resources>

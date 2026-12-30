@@ -15,7 +15,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
-import java.time.Instant
 import java.time.ZoneId
 
 /**
@@ -133,7 +132,11 @@ internal fun Web.apiWanted(ex: HttpExchange, method: String, rest: List<String>,
 
 private val WANTED_FORMATS get() = listOf(Wanted.Format.CSV to "CSV", Wanted.Format.SIMPLE_CSV to tx("web_simple_csv"), Wanted.Format.M3U to "M3U", Wanted.Format.TEXT to tx("format_text"), Wanted.Format.JSON to "JSON", Wanted.Format.LIDARR to tx("web_lidarr_list"))
 
-/** Tools › Missing on my server. */
+/**
+ * Tools › Missing on my server, as the app's page (ui/WantedPage.kt): the songs first, each once under the sync
+ * that misses it or by album, a tick at a tap; where the list goes by itself is one row, which opens a page of its
+ * own ([wantedWherePage]). Every button works without JavaScript; with it a tick does not load the page again.
+ */
 internal fun Web.wantedPage(r: Web.Req) {
     val title = tx("web_lidarr_page_title")
     if (r.method == "POST" && r.form["action"] == "folder") return wantedFolderSave(r)
@@ -142,113 +145,243 @@ internal fun Web.wantedPage(r: Web.Req) {
         val task = runCatching { startRescan() }.getOrElse { return redirect(r.ex, "/tools/wanted?err=${q(it.message ?: tx("web_error"))}") }
         return redirect(r.ex, if (task == null) "/tools/wanted?err=${q(tx("web_your_server_is_already_being_asked"))}" else "/tools/task/${q(task.id)}")
     }
-    if (r.method == "POST") {
-        val ids = r.rawForm.filter { it.first == "id" }.map { it.second }
-        val got = r.form["action"] != "untick"
-        val n = Wanted.mark(env.store, ids, got)
-        if (n > 0) WantedFolderServer.run(env)
-        val back = "/tools/wanted?" + listOfNotNull(r.form["view"]?.let { "view=${q(it)}" }, r.form["all"]?.let { "all=${q(it)}" }, r.form["sync"]?.takeIf { it.isNotEmpty() }?.let { "sync=${q(it)}" }).joinToString("&")
-        return redirect(r.ex, "$back&ok=${q(if (got) tx("web_ticked_got_them", n) else tx("web_back_on_the_list", n))}")
-    }
-    val all = r.query["all"] == "true"
-    val list = runCatching { wantedList(r.query, all) }.getOrElse { return redirect(r.ex, "/tools/wanted?err=${q(it.message ?: tx("web_lidarr_wrong_request"))}") }
+    if (r.method == "POST") return wantedTick(r)
+    // The songs ticked as got, instead of those to get. A download with it holds both, as it always did.
+    val got = r.query["all"] == "true"
+    val byAlbum = r.query["view"] == "albums"
+    val sync = r.query["sync"].orEmpty()
+    val all = runCatching { wantedList(r.query, true) }.getOrElse { return redirect(r.ex, "/tools/wanted?err=${q(it.message ?: tx("web_lidarr_wrong_request"))}") }
     r.query["format"]?.let { f ->
         val format = Wanted.Format.of(f) ?: Wanted.Format.CSV
         val name = when (format) { Wanted.Format.LIDARR -> "missing-on-my-server-lidarr.json"; Wanted.Format.SIMPLE_CSV -> "missing-on-my-server-simple.csv"; else -> "missing-on-my-server.${format.ext}" }
-        val out = exportNow(format, list)
+        val out = exportNow(format, if (got) all else all.filter { !it.got })
         if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString()).also { r.ex.responseHeaders.add("X-Artists-Looked-Up-In-Background", WantedFolderServer.lookingUp(env).toString()) }
         return attachment(r, name, out.text, format.mime)
     }
-    val byAlbum = r.query["view"] == "albums"
-    val sync = r.query["sync"].orEmpty()
     val servers = env.store.data.jobs.filter { Wanted.isServer(it.target.provider) }
-    val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p class="muted">${th("web_the_tracks_of_your_playlists_that_2")}</p>""")
-    if (servers.isEmpty() && env.store.data.wantedImports.isEmpty()) {
-        body.append("""<p>${th("web_none_of_your_syncs_goes_to")}</p></div>""")
-        body.append(wantedFolderCard())
-        body.append(lidarrCard(sync))
-        return send(r.ex, 200, page(title, body.toString()))
+    val body = StringBuilder(WANTED_STYLE).append(notice(r)).append("""<div class="wt">""")
+    fun empty(icon: String, head: String, text: String) =
+        """<div class="wt-empty"><span class="ei">${PhoneLook.icon(icon)}</span><b>${h(head)}</b><p>${h(text)}</p><a class="button" href="/">${th("wanted_go_syncs")}</a></div>"""
+    fun done() = send(r.ex, 200, page(title, body.append("</div>").append(OLD_PLACES).toString()))
+    if (servers.isEmpty() && all.isEmpty()) {
+        body.append(wantedWhereRow(sync)).append(empty("sync", tx("wanted_none_title"), tx("web_none_of_your_syncs_goes_to")))
+        return done()
+    }
+    if (servers.none { it.enabled } && all.isEmpty() && sync.isEmpty()) {
+        body.append(wantedWhereRow(sync)).append(empty("pause", tx("wanted_off_title"), tx("wanted_off_body")))
+        return done()
     }
     // The choices are links (GET): the filter is part of the address, so a download keeps it.
-    fun link(view: String? = r.query["view"], showAll: Boolean = all, s: String = sync, format: String? = null, tick: String? = null) =
-        "/tools/wanted?" + listOfNotNull(view?.let { "view=${q(it)}" }, "all=$showAll".takeIf { showAll }, s.takeIf { it.isNotEmpty() }?.let { "sync=${q(it)}" }, format?.let { "format=$it" }, tick?.let { "tick=${q(it)}" }).joinToString("&")
-    val opts = """<option value="">${th("web_stats_all_syncs")}</option>""" + servers.joinToString("") { j -> """<option value="${h(j.id)}"${if (j.id == sync) " selected" else ""}>${h(j.name)}</option>""" }
-    body.append("""<form method="get" action="/tools/wanted" class="row"><select name="sync" aria-label="${th("web_stats_sync")}">$opts</select>""")
-    if (byAlbum) body.append("""<input type="hidden" name="view" value="albums">""")
-    if (all) body.append("""<input type="hidden" name="all" value="true">""")
-    body.append("""<button class="secondary">${th("web_stats_show")}</button></form>""")
-    body.append("""<p>${if (byAlbum) """<a href="${h(link(view = null))}">${th("web_one_line_per_track")}</a>""" else """<a href="${h(link(view = "albums"))}">${th("tools_make_sort_album")}</a>"""} · """)
-    // Only the ones ticked as got are added: with none ticked there is nothing to show, so no link, only the count.
-    val ticked = runCatching { wantedList(r.query, true).count { it.got } }.getOrDefault(0)
-    body.append(when {
-        all -> """<a href="${h(link(showAll = false))}">${th("web_hide_ticked_ones", ticked)}</a>"""
-        ticked > 0 -> """<a href="${h(link(showAll = true))}">${th("web_show_ticked_ones_too", ticked)}</a>"""
-        else -> """<span class="muted">${th("web_show_ticked_ones_too_0_nothing")}</span>"""
-    })
-    body.append("""</p><p class="muted">${th("web_download")} ${WANTED_FORMATS.joinToString(" · ") { (f, label) -> """<a href="${h(link(format = f.name.lowercase()))}" download>${h(label)}</a>""" }}</p>""")
-    if (env.may(Permissions.FOLDERS)) body.append("""<p><a href="#folder"><b>${th("wanted_folder_pointer")}</b></a> <span class="muted">· ${th("web_the_list_can_be_saved_automatically")}</span></p>""")
-    Api.listKey(env)?.takeIf { env.may(Permissions.API) }?.let { key ->
-        body.append("""<p class="muted">${th("web_lidarr_settings_import_lists_custom", h(env.baseUrl.trimEnd('/')), key)}</p>""")
+    val kept = listOf("sync", "service", "since").mapNotNull { k -> r.query[k]?.takeIf { it.isNotEmpty() }?.let { k to it } }
+    fun link(albums: Boolean = byAlbum, ticked: Boolean = got, format: String? = null) =
+        "/tools/wanted" + (listOfNotNull("view=albums".takeIf { albums }, "all=true".takeIf { ticked }) + kept.map { (k, v) -> "$k=${q(v)}" } + listOfNotNull(format?.let { "format=$it" })).joinToString("&").let { if (it.isEmpty()) "" else "?$it" }
+    val hidden = kept.joinToString("") { (k, v) -> """<input type="hidden" name="$k" value="${h(v)}">""" } +
+        (if (byAlbum) """<input type="hidden" name="view" value="albums">""" else "") + if (got) """<input type="hidden" name="all" value="true">""" else ""
+    val count = WantedCount.of(this, all)
+
+    if (all.isNotEmpty()) {
+        val formats = WANTED_FORMATS.joinToString("") { (f, label) -> """<a href="${h(link(format = f.name.lowercase()))}" download>${h(label)}</a>""" }
+        body.append("""<div class="wt-top"><div><b class="wt-n" id="wt-n">${count.open}</b><span id="wt-s">${h(count.line)}</span></div>""")
+        body.append(if (count.open == 0 && !got) "" else """<details class="mo wt-ex"><summary class="button">$DOWNLOAD<span>${th("csv_export")}</span></summary><div class="menu"><b class="t">${th("csv_export")}</b>$formats</div></details>""")
+        body.append("</div>")
     }
-    body.append("</div>")
-    if (LibraryRescan.plan(env.store.data) != null) body.append("""<form method="post" action="/tools/wanted" class="card"><p>${h(Texts.t("wanted_rescan_desc"))}</p><p><button name="action" value="rescan">${h(Texts.t("wanted_rescan_button"))}</button></p></form>""")
-    body.append(wantedFolderCard())
-    body.append(lidarrCard(sync))
-    body.append("""<p class="muted">${th("web_the_songs_not_found_on_every", """<a href="/tools/notfound">""")}</p>""")
+    body.append(wantedWhereRow(sync))
+    if (servers.size > 1 || sync.isNotEmpty()) {
+        val opts = """<option value="">${th("web_stats_all_syncs")}</option>""" + servers.joinToString("") { j -> """<option value="${h(j.id)}"${if (j.id == sync || j.name.equals(sync, ignoreCase = true)) " selected" else ""}>${h(j.name)}</option>""" }
+        body.append("""<form method="get" action="/tools/wanted" class="wt-pick"><select name="sync" aria-label="${th("web_stats_sync")}" onchange="this.form.submit()">$opts</select>""")
+        if (byAlbum) body.append("""<input type="hidden" name="view" value="albums">""")
+        if (got) body.append("""<input type="hidden" name="all" value="true">""")
+        body.append("""<noscript><button class="secondary">${th("web_stats_show")}</button></noscript></form>""")
+    }
+    if (all.isNotEmpty()) {
+        fun chip(id: String, on: Boolean, href: String, label: String) = """<a class="chip${if (on) " on" else ""}"$id href="${h(href)}"${if (on) " aria-current=\"true\"" else ""}>${h(label)}</a>"""
+        body.append("""<div class="chips wt-chips">""")
+        body.append(chip(""" id="wt-open"""", !got, link(ticked = false), count.openChip)).append(chip(""" id="wt-got"""", got, link(ticked = true), count.gotChip))
+        body.append(chip("", byAlbum, link(albums = !byAlbum), tx("tools_wanted_by_album"))).append("</div>")
+    }
+    val list = all.filter { it.got == got }
     if (list.isEmpty()) {
-        body.append("""<div class="card ok">${th("web_nothing_missing")}${if (all) "" else " ${th("web_or_you_got_it_all")}"}.</div>""")
-        return send(r.ex, 200, page(title, body.toString()))
+        body.append(if (got && all.isNotEmpty()) """<p class="wt-none muted">${th("tools_wanted_none_ticked")}</p>""" else """<div class="wt-none"><span class="ei good">${PhoneLook.icon("check")}</span><p>${th("tools_wanted_empty")}</p></div>""")
+    } else {
+        body.append("""<form id="wanted" method="post" action="/tools/wanted">$hidden""")
+        val loc = java.util.Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) }
+        Wanted.sections(list, env.store.data, byAlbum, sync).forEach { body.append(wantedSection(it, loc)) }
+        body.append("</form>")
     }
-    val zone = ZoneId.systemDefault()
-    // Select all / None and an album's All: plain links (the page works without JavaScript). "tick" is
-    // "all", or the id of one entry: its album's rows come ticked (an id names one entry, so one album).
-    val tick = r.query["tick"].orEmpty()
-    val tickedAlbum = if (byAlbum && tick.isNotEmpty() && tick != "all") Wanted.albums(list).firstOrNull { a -> a.wants.any { it.id == tick } } else null
-    fun ticked(w: Wanted.Want) = !w.got && (tick == "all" || tickedAlbum?.wants?.contains(w) == true)
-    val loc = java.util.Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) }
+    // The bar is always in the page, hidden until a song that can be asked for is ticked: the script shows it.
+    body.append("""<form method="post" action="/tools/wanted" class="wt-bar" id="wt-bar"${if (count.bar == null) " hidden" else ""}><div><b id="wt-b">${h(count.bar.orEmpty())}</b><small>${th("wanted_complete_desc")}</small></div><button name="action" value="rescan">${PhoneLook.icon("sync")}<span>${th("wanted_complete")}</span></button></form>""")
+    body.append("""<p class="muted wt-foot">${th("web_the_tracks_of_your_playlists_that_2")} ${th("web_the_songs_not_found_on_every", """<a href="/tools/notfound">""")}</p>""")
+    if (list.isNotEmpty()) body.append(TICK_SCRIPT)
+    done()
+}
+
+/** The page's numbers in words, for the page and for the answer to a tick made with the script. */
+private class WantedCount(val open: Int, val line: String, val openChip: String, val gotChip: String, val bar: String?) {
+    companion object {
+        fun of(web: Web, all: List<Wanted.Want>): WantedCount {
+            val got = all.count { it.got }
+            val open = all.size - got
+            val songs = LibraryRescan.plan(web.env.store.data)?.songs
+            return WantedCount(open, Texts.plural("wanted_hero", open, got), tx("wanted_chip_open", open), tx("wanted_chip_got", got), songs?.let { Texts.plural("wanted_ticked", it, it) })
+        }
+    }
+}
+
+/** A tick, one taken back, or a whole group's: by the ids sent ("id", "tick", "untick"), or by the group's button ("group", its key). */
+private fun Web.wantedTick(r: Web.Req) {
+    val asked = r.form.filterKeys { it == "sync" || it == "service" || it == "since" }
+    val gotPage = r.form["all"] == "true"
+    val group = r.form["group"]
+    val ids = if (group == null) r.rawForm.filter { it.first == "id" || it.first == "tick" || it.first == "untick" }.map { it.second }
+        else runCatching { wantedList(asked, true) }.getOrDefault(emptyList()).filter { it.got == gotPage }
+            .let { Wanted.sections(it, env.store.data, r.form["view"] == "albums", r.form["sync"]) }.firstOrNull { it.key == group }?.rows.orEmpty().map { it.want.id }
+    val got = if (group != null) !gotPage else r.form["untick"] == null && r.form["action"] != "untick"
+    val n = Wanted.mark(env.store, ids, got)
+    if (n > 0) WantedFolderServer.run(env)
+    if (r.ex.requestHeaders.getFirst("Accept").orEmpty().startsWith("application/json")) {
+        val c = WantedCount.of(this, runCatching { wantedList(asked, true) }.getOrDefault(emptyList()))
+        return send(r.ex, 200, buildJsonObject { put("n", c.open.toString()); put("s", c.line); put("open", c.openChip); put("got", c.gotChip); put("b", c.bar.orEmpty()) }.toString(), "application/json")
+    }
+    val back = "/tools/wanted?" + (listOf("view", "all") + asked.keys).mapNotNull { k -> r.form[k]?.takeIf { it.isNotEmpty() }?.let { "$k=${q(it)}&" } }.joinToString("")
+    redirect(r.ex, "${back}ok=${q(if (got) tx("web_ticked_got_them", n) else tx("web_back_on_the_list", n))}")
+}
+
+private fun wantedDay(d: java.time.LocalDate): String = d.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(Language.locale))
+
+/** A heading and its songs. A song: the tick with its title and artist, and at the end where to buy it, with what is known of it. */
+private fun Web.wantedSection(s: Wanted.Section, loc: String): String = buildString {
+    val album = s.album
     // Plain search links to the stores, in the browser: no affiliate parameter, nothing sent from here.
-    fun buy(bandcamp: String, qobuz: String) = """<span class="muted">${th("web_buy_on_bandcamp", """<a href="${h(bandcamp)}" target="_blank" rel="noopener noreferrer">""")} · <a href="${h(qobuz)}" target="_blank" rel="noopener noreferrer">${th("whats_new_111_qobuz_title")}</a></span>"""
-    fun row(w: Wanted.Want, withAlbum: Boolean, withBuy: Boolean = true): String {
-        val from = w.syncs.joinToString(", ") { h(it.syncName) }
+    fun buy(name: String, bandcamp: String, qobuz: String, about: String = "") =
+        """<details class="mo"><summary aria-label="${th("wanted_buy")}: ${h(name)}"><i class="wt-cart"></i></summary><div class="menu"><b class="t">${h(name)}</b><a href="${h(bandcamp)}" target="_blank" rel="noopener noreferrer">${th("wanted_buy_bandcamp")}</a><a href="${h(qobuz)}" target="_blank" rel="noopener noreferrer">${th("wanted_buy_qobuz")}</a>$about</div></details>"""
+    val heading = if (album != null) h(album.artist) + " — " + (if (album.album.isBlank()) th("tools_wanted_no_album") else h(album.album)) else th("wanted_from", h(s.sync!!.syncName))
+    append("""<section class="wt-g"><div class="wt-h"><div><h2 class="wt-t">$heading</h2><small>${h(Texts.plural("wanted_group", s.rows.size, s.rows.size, wantedDay(s.since)))}</small></div>""")
+    if (s.rows.size > 1) {
+        val all = th("review_select_all"); val none = th("review_clear_selection")
+        append("""<button class="link" name="group" value="${h(s.key)}" data-all="$all" data-none="$none">${if (s.rows.all { it.want.got }) none else all}</button>""")
+    }
+    if (album != null && album.album.isNotBlank()) append(buy("${album.artist} — ${album.album}", WantedBuy.bandcamp(album.artist, album.album, album = true), WantedBuy.qobuz(album.artist, album.album, loc)))
+    append("""</div><div class="card wt-l">""")
+    s.rows.forEach { row ->
+        val w = row.want
+        val names = row.syncs.joinToString(", ") { it.syncName }
+        val line = listOfNotNull(
+            w.artistLine.takeIf { it.isNotBlank() && it != album?.artist },
+            w.album.takeIf { album == null && it.isNotBlank() },
+            names.takeIf { it.isNotEmpty() }?.let { tx(if (album == null) "wanted_also" else "wanted_from", it) },
+            row.since?.let { tx("wanted_since", wantedDay(it)) },
+        ).joinToString(" · ")
         val services = w.syncs.map { it.source }.distinct().joinToString(", ") { Providers.byId(it)?.label(env) ?: it }
-        val bits = listOfNotNull(
-            w.album.takeIf { withAlbum && it.isNotBlank() }?.let { h(it) },
+        val about = listOfNotNull(
+            services.takeIf { it.isNotEmpty() }?.let { h(it) },
             w.durationMs.takeIf { it > 0 }?.let { "%d:%02d".format(it / 60_000, it / 1000 % 60) },
             w.isrc?.let { th("web_isrc", h(it)) },
-            w.recordingMbid?.let { """<a href="https://musicbrainz.org/recording/$it">MusicBrainz</a>""" },
-            th("web_from_4", h(services), from),
-            th("stats_card_since", Instant.ofEpochMilli(w.firstSeen).atZone(zone).toLocalDate()),
-            buy(WantedBuy.bandcamp(w), WantedBuy.qobuz(w, loc)).takeIf { withBuy },
-        )
-        return """<label class="check"><input type="checkbox" form="wanted" name="id" value="${h(w.id)}"${if (w.got) " disabled" else if (ticked(w)) " checked" else ""}> <span><b>${h(w.artistLine)}</b> — ${h(w.title)}${if (w.got) " ✓" else ""}<br><span class="muted">${bits.joinToString(" · ")}</span></span></label>"""
+        ).joinToString(" · ")
+        append("""<div class="wt-r"><button class="wt-c" name="${if (w.got) "untick" else "tick"}" value="${h(w.id)}" role="checkbox" aria-checked="${w.got}"><i></i><span><b>${h(w.title)}</b>${if (line.isEmpty()) "" else "<small>${h(line)}</small>"}</span></button>""")
+        // An album's songs are bought with it, from its heading; there they only say what is known of them.
+        append(buy(w.toString(), WantedBuy.bandcamp(w), WantedBuy.qobuz(w, loc), "<small>$about</small>" + w.recordingMbid?.let { """<a href="https://musicbrainz.org/recording/$it" target="_blank" rel="noopener noreferrer">MusicBrainz</a>""" }.orEmpty()))
+        append("</div>")
     }
-    body.append("""<form id="wanted" method="post" action="/tools/wanted">""")
-    r.query["view"]?.let { body.append("""<input type="hidden" name="view" value="${h(it)}">""") }
-    if (all) body.append("""<input type="hidden" name="all" value="true">""")
-    if (sync.isNotEmpty()) body.append("""<input type="hidden" name="sync" value="${h(sync)}">""")
-    body.append("""<p>${th("web_tracks_3", list.size)} <button name="action" value="tick">${th("web_got_the_ticked_ones")}</button></p></form>""")
-    if (list.count { !it.got } > 1) body.append("""<p class="muted"><a href="${h(link(tick = "all"))}">${th("review_select_all")}</a> · <a href="${h(link())}">${th("sched_none")}</a></p>""")
-    if (byAlbum) Wanted.albums(list).forEachIndexed { i, a ->
-        val open = a.wants.filter { !it.got }
-        val pick = if (open.size > 1) """ <a href="${h(link(tick = open.first().id))}#album-$i" class="muted">${th("accounts_filter_all")}</a>""" else ""
-        body.append("""<div class="card" id="album-$i"><h3>${h(a.artist)} — ${if (a.album.isBlank()) "<span class=\"muted\">${th("web_no_album")}</span>" else h(a.album)} <span class="muted">${a.wants.size}</span>$pick</h3>""")
-        if (a.album.isNotBlank()) body.append("<p>${buy(WantedBuy.bandcamp(a.artist, a.album, album = true), WantedBuy.qobuz(a.artist, a.album, loc))}</p>")
-        a.wants.forEach { body.append(row(it, withAlbum = false, withBuy = a.album.isBlank())) }
-        body.append("</div>")
-    } else {
-        body.append("""<div class="card">""")
-        list.forEach { body.append(row(it, withAlbum = true)) }
-        body.append("</div>")
-    }
-    if (all && list.any { it.got }) {
-        body.append("""<div class="card"><p class="muted">${th("web_put_back_on_the_list_what")}</p><form method="post" action="/tools/wanted">""")
-        if (all) body.append("""<input type="hidden" name="all" value="true">""")
-        list.filter { it.got }.forEach { w -> body.append("""<label class="check"><input type="checkbox" name="id" value="${h(w.id)}"> ${h(w.toString())}</label>""") }
-        body.append("""<p><button class="secondary" name="action" value="untick">${th("web_not_got_after_all")}</button></p></form></div>""")
-    }
-    send(r.ex, 200, page(title, body.toString()))
+    append("</div></section>")
 }
+
+/** What the row says, and whether something is wrong with it. */
+private fun Web.wantedWhereLine(): Triple<String, String, Boolean> {
+    val s = env.store.data.settings
+    val folder = s.wantedFolder.trim().takeIf { it.isNotEmpty() && env.may(Permissions.FOLDERS) }
+    val lidarr = if (env.may(Permissions.API)) LidarrSettings.read(env).let { it.auto && it.configured } else false
+    val problem = folder?.let { WantedFolderServer.problem(env) }
+    val written = folder?.let { WantedFolderServer.writtenAt(env) }?.let { at ->
+        val t = java.time.Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
+        val time = t.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        tx("web_wanted_written", if (t.toLocalDate() == java.time.LocalDate.now()) time else wantedDay(t.toLocalDate()) + ", " + time)
+    }
+    return when {
+        problem != null -> Triple(tx("wanted_where_title"), problem, true)
+        folder == null && !lidarr -> Triple(tx("wanted_where_title"), tx("web_wanted_not_set"), false)
+        else -> Triple(tx("web_wanted_itself"), listOfNotNull(folder, "Lidarr".takeIf { lidarr }, tx("wanted_every_sync"), written).joinToString(" · "), false)
+    }
+}
+
+private fun Web.wantedWhereRow(sync: String): String {
+    if (!env.may(Permissions.FOLDERS) && !env.may(Permissions.API)) return ""
+    val (head, line, wrong) = wantedWhereLine()
+    return """<a class="card wt-w${if (wrong) " bad" else ""}" id="wt-w" href="/tools/wanted/where${if (sync.isEmpty()) "" else "?sync=${q(sync)}"}">${PhoneLook.icon("folder")}<span><b>${h(head)}</b><small>${h(line)}</small></span></a>"""
+}
+
+/**
+ * "Where the list goes", opened from Missing on my server: the folder on this server and Lidarr, each a row that says how it
+ * stands and opens in place to its form (the forms post to /tools/wanted, as they always did), and the address Lidarr reads the list from.
+ */
+internal fun Web.wantedWherePage(r: Web.Req) {
+    if (r.method == "POST") return wantedPage(r)
+    val s = env.store.data.settings
+    val sync = r.query["sync"].orEmpty()
+    val body = StringBuilder(WANTED_STYLE).append(notice(r)).append("""<div class="wt">""")
+    fun row(id: String, icon: String, name: String, line: String, wrong: Boolean, card: String) = if (card.isEmpty()) "" else
+        """<details class="wt-set" data-of="$id"${if (r.query["open"] == id || wrong) " open" else ""}><summary class="card wt-w${if (wrong) " bad" else ""}">${PhoneLook.icon(icon)}<span><b>${h(name)}</b><small>${h(line)}</small></span></summary>$card</details>"""
+    val problem = WantedFolderServer.problem(env)?.takeIf { s.wantedFolder.isNotBlank() }
+    val formats = WantedFolder.parseFormats(s.wantedFolderFormats)
+    val folder = if (s.wantedFolder.isBlank()) tx("wanted_where_no_folder") else s.wantedFolder + " · " + FOLDER_LABELS.filterKeys { it in formats }.values.joinToString(", ")
+    body.append(row("folder", "folder", tx("wanted_folder_title"), problem ?: folder, problem != null, wantedFolderCard()))
+    if (env.may(Permissions.API)) {
+        val c = LidarrSettings.read(env)
+        val state = tx(when { !c.configured -> "not_connected"; c.auto -> "wanted_lidarr_itself"; else -> "wanted_lidarr_by_hand" })
+        val address = Api.listKey(env)?.let { key -> """<p class="card muted">${th("web_lidarr_settings_import_lists_custom", h(env.baseUrl.trimEnd('/')), key)}</p>""" }.orEmpty()
+        body.append(row("lidarr", "list", "Lidarr", state, false, lidarrCard(sync) + address))
+    }
+    body.append("""<p class="muted wt-foot">${th("wanted_where_footer")}</p></div>""").append(WHERE_SCRIPT)
+    send(r.ex, 200, page(tx("wanted_where_title"), body.toString()))
+}
+
+private const val DOWNLOAD = """<svg class="mi" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>"""
+
+/** The page's own styles, on the colours and shapes of the person's look (LookCss.kt); a menu is the pages' own (SyncCards.kt). */
+private const val WANTED_STYLE = """<style>
+.wt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:4px 4px 14px}.wt-top>div{min-width:0}.wt-top>div>span{display:block;color:var(--ink-2);font-size:15px}
+.wt-n{display:block;font-size:46px;line-height:1.1;font-weight:800;color:var(--link)}
+.wt .wt-ex>summary{width:auto;height:auto;min-height:44px;gap:8px;padding:0 18px;color:var(--accent-ink)}.wt .wt-ex>summary .mi{width:20px;height:20px}
+.wt .wt-w{display:flex;align-items:center;gap:14px;min-height:64px;box-sizing:border-box;margin:0 0 12px;padding:10px 14px!important;color:var(--ink);text-decoration:none;cursor:pointer;list-style:none}.wt-w::-webkit-details-marker{display:none}
+.wt-w>.mi{flex:none;width:40px;height:40px;box-sizing:border-box;padding:10px;border-radius:50%;background:var(--sel-flat);color:var(--sel-ink)}.wt-w>span{flex:1;min-width:0;overflow-wrap:anywhere}.wt-w b{display:block;font-weight:600;font-size:16px}.wt-w small{display:block;font-size:14px;color:var(--ink-2)}.wt-w.bad small{color:var(--err)}
+.wt .wt-w::after{content:"";display:block;position:static;flex:none;width:9px;height:9px;margin:0 6px;border:solid var(--ink-3);border-width:2px 2px 0 0;transform:rotate(45deg)}[dir=rtl] .wt .wt-w::after{transform:rotate(-135deg)}.wt-set>.wt-w::after{transform:rotate(135deg)}.wt-set[open]>.wt-w::after{transform:rotate(-45deg)}
+.wt-pick{margin:0 0 4px;display:flex;gap:8px}.wt-pick select{flex:1;min-width:0}
+.wt-chips{margin:12px 0 4px}.wt-chips .chip{min-height:36px;padding:0 14px;box-sizing:border-box}.wt-chips .chip:last-child{margin-inline-start:auto}
+.wt-h{display:flex;align-items:center;gap:8px;margin:18px 4px 8px}.wt-h>div{flex:1;min-width:0}.wt .wt-t{margin:0;font-size:15px;line-height:1.35;font-weight:600;color:var(--ink);overflow-wrap:anywhere}.wt .wt-t::before{display:none}.wt-h small{color:var(--ink-3);font-size:13px}.wt-h .link{flex:none;min-height:44px;padding:0 4px;text-decoration:none;font-weight:600;font-size:14px}
+.wt .wt-l{padding:0!important;margin-bottom:0}
+.wt-r{display:flex;align-items:center;padding-inline-end:6px}.wt-r+.wt-r{border-top:1px solid var(--line)}
+.wt .wt-c{flex:1;display:flex;align-items:center;gap:14px;min-width:0;min-height:60px;margin:0;padding:8px 0 8px 14px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:start;overflow-wrap:anywhere}
+.wt-c>i{flex:none;position:relative;width:24px;height:24px;box-sizing:border-box;border:2px solid var(--ink-3);border-radius:50%}.wt-c>span{flex:1;min-width:0}.wt-c b{display:block;font-weight:500;font-size:16px}.wt-c small{display:block;font-size:14px;color:var(--ink-2)}
+.wt-c[aria-checked=true]>i{background:var(--link);border-color:var(--link)}.wt-c[aria-checked=true]>i::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;box-sizing:border-box;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}.wt-c[aria-checked=true] b{color:var(--ink-3);text-decoration:line-through}
+.wt-c:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.wt-cart{display:block;width:22px;height:22px;background:currentColor;-webkit-mask:$CART center/22px no-repeat;mask:$CART center/22px no-repeat}
+.wt .menu small{display:block;padding:8px 18px;color:var(--ink-3)}
+.wt-bar{position:sticky;z-index:25;bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:20px 0 0;padding:12px 12px 12px 18px;border-radius:24px;background:var(--surface-2);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.35)}.wt-bar[hidden]{display:none}
+.wt-bar>div{flex:1 1 160px;min-width:0}.wt-bar b,.wt-bar small{display:block}.wt-bar small{font-size:13px;color:var(--ink-2)}.wt-bar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-inline-start:auto}.wt-bar .mi{width:20px;height:20px}
+.wt-empty,.wt-none{display:flex;flex-direction:column;align-items:center;gap:10px;padding:32px 20px;text-align:center}.wt-empty b{font-size:19px}.wt-empty p,.wt-none p{margin:0;color:var(--ink-2)}.wt .ei{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:var(--accent-2);color:var(--accent-2-ink)}.wt .ei .mi{width:34px;height:34px}
+.wt-foot{margin:20px 4px 0;font-size:13px}
+@media (max-width:599px),(min-width:600px) and (max-width:960px) and (max-height:480px) and (pointer:coarse){.wt-bar{bottom:calc(88px + env(safe-area-inset-bottom))}}
+@media (min-width:600px) and (max-width:960px) and (max-height:480px) and (pointer:coarse){.wt-bar{bottom:calc(10px + env(safe-area-inset-bottom))}}
+</style>"""
+
+private const val CART = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 18a2 2 0 100 4 2 2 0 000-4zM1 2v2h2l3.6 7.59-1.35 2.45A2 2 0 007 17h12v-2H7.42l1.1-2h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4.96A1 1 0 0020 4H5.21l-.94-2zm16 16a2 2 0 100 4 2 2 0 000-4z'/%3E%3C/svg%3E\")"
+
+/** A tick stays where it is, struck through, and the numbers follow; one after the other, as the server is asked. Refused or not answered: the page again, as it is there. */
+private const val TICK_SCRIPT = """<script>(function(){var f=document.getElementById('wanted'),q=Promise.resolve();
+function put(i,t){document.getElementById(i).textContent=t}
+function show(c,on){c.setAttribute('aria-checked',on);c.name=on?'untick':'tick'}
+function group(s){var a=s.querySelector('.wt-h .link');if(a)a.textContent=s.querySelector('.wt-c[aria-checked=false]')?a.getAttribute('data-all'):a.getAttribute('data-none')}
+function save(cs,on){var b=['action='+(on?'tick':'untick')];cs.forEach(function(c){show(c,on);b.push('id='+encodeURIComponent(c.value))});
+['sync','service','since'].forEach(function(n){var e=f.querySelector('input[name='+n+']');if(e)b.push(n+'='+encodeURIComponent(e.value))});
+q=q.then(function(){return fetch(f.getAttribute('action'),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:b.join('&')})})
+.then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){put('wt-n',j.n);put('wt-s',j.s);put('wt-open',j.open);put('wt-got',j.got);if(j.b)put('wt-b',j.b);document.getElementById('wt-bar').hidden=!j.b}).catch(function(){location.reload()})}
+f.addEventListener('click',function(e){var c=e.target.closest('.wt-c'),g=e.target.closest('.wt-h .link'),s=e.target.closest('.wt-g');if(!c&&!g)return;e.preventDefault();
+if(c)save([c],c.getAttribute('aria-checked')!=='true');else{var on=!!s.querySelector('.wt-c[aria-checked=false]');save([].filter.call(s.querySelectorAll('.wt-c'),function(x){return x.getAttribute('aria-checked')!==String(on)}),on)}group(s)})})()</script>"""
+
+/** An address kept from before "Where the list goes" was a page of its own (/tools/wanted#folder, #lidarr) still leads there. */
+private const val OLD_PLACES = """<script>(function(){var h=location.hash,w=document.getElementById('wt-w');if(w&&(h==='#folder'||h==='#lidarr'))location.replace(w.href+h)})()</script>"""
+
+/** The row an address names (#folder, #lidarr) is open. */
+private const val WHERE_SCRIPT = """<script>(function(){function o(){var d=document.querySelector('.wt-set[data-of="'+location.hash.slice(1).replace(/[^a-z]/g,'')+'"]');if(d){d.open=true;d.scrollIntoView()}}o();addEventListener('hashchange',o)})()</script>"""
 
 /**
  * Tools › Songs not found (issue #73): what every sync's last run could not find, on any service or
@@ -328,14 +461,14 @@ private fun Web.wantedFolderSave(r: Web.Req) {
     val folder = if (useData) WantedFolderServer.dataFolder(env.dataDir).path else r.form["folder"].orEmpty().trim()
     val formats = if (useData && r.rawForm.none { it.first == "format" }) WantedFolder.formatsString(WantedFolder.parseFormats(env.store.data.settings.wantedFolderFormats.ifBlank { "csv" })) else WantedFolder.formatsString(WantedFolder.parseFormats(r.rawForm.filter { it.first == "format" }.joinToString(",") { it.second }))
     if (folder.isNotEmpty()) {
-        wantedFolderProblem(folder)?.let { return redirect(r.ex, "/tools/wanted?err=${q(it)}#folder") }
-        if (formats.isEmpty()) return redirect(r.ex, "/tools/wanted?err=${q(tx("web_tick_at_least_one_format"))}#folder")
+        wantedFolderProblem(folder)?.let { return redirect(r.ex, "/tools/wanted/where?open=folder&err=${q(it)}#folder") }
+        if (formats.isEmpty()) return redirect(r.ex, "/tools/wanted/where?open=folder&err=${q(tx("web_tick_at_least_one_format"))}#folder")
     }
     env.store.updateSettings { it.copy(wantedFolder = folder, wantedFolderFormats = formats.ifEmpty { it.wantedFolderFormats }, wantedFolderPerSync = if (useData) it.wantedFolderPerSync else r.form["persync"] != null) }
     WantedFolderServer.run(env)
-    if (folder.isEmpty()) return redirect(r.ex, "/tools/wanted?ok=${q(tx("web_saved_the_list_is_no_longer"))}#folder")
-    WantedFolderServer.problem(env)?.let { return redirect(r.ex, "/tools/wanted?err=${q(it)}#folder") }
+    if (folder.isEmpty()) return redirect(r.ex, "/tools/wanted/where?open=folder&ok=${q(tx("web_saved_the_list_is_no_longer"))}#folder")
+    WantedFolderServer.problem(env)?.let { return redirect(r.ex, "/tools/wanted/where?open=folder&err=${q(it)}#folder") }
     val files = WantedFolderServer.filesIn(folder)
     val host = if (useData) " ${tx("web_on_the_host_inside_your_trackhop_2")}" else ""
-    redirect(r.ex, "/tools/wanted?ok=${q("${tx("web_saved_the_files_are_in", folder, host)} " + if (files.isEmpty()) tx("web_no_file_yet_the_list_is") else tx("web_written", files.joinToString(", ")))}#folder")
+    redirect(r.ex, "/tools/wanted/where?open=folder&ok=${q("${tx("web_saved_the_files_are_in", folder, host)} " + if (files.isEmpty()) tx("web_no_file_yet_the_list_is") else tx("web_written", files.joinToString(", ")))}#folder")
 }

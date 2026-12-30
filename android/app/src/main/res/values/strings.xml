@@ -4558,7 +4558,7 @@
     <string name="web_updater_how">How</string>
     <string name="web_updater_asked">Update asked at %1$s. The updater is pulling the new version: Trackhop restarts in a moment, and this page comes back by itself.</string>
     <string name="web_updater_still_old">The updater was asked at %1$s, but Trackhop has not restarted. Look at the updater\'s log (docker logs trackhop-updater).</string>
-    <string name="wanted_where_title">Where this list goes</string>
+    <string name="wanted_where_title">Where the list goes</string>
     <string name="wanted_where_server">Your Trackhop server</string>
     <string name="wanted_where_phone">This phone</string>
     <string name="wanted_where_loading">Reading your server\'s settings…</string>
@@ -5771,4 +5771,41 @@
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
     <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
+    <plurals name="wanted_hero">
+        <item quantity="one">song to get · %1$d got</item>
+        <item quantity="other">songs to get · %1$d got</item>
+    </plurals>
+    <plurals name="wanted_group">
+        <item quantity="one">%1$d song · since %2$s</item>
+        <item quantity="other">%1$d songs · since %2$s</item>
+    </plurals>
+    <plurals name="wanted_ticked">
+        <item quantity="one">%1$d got</item>
+        <item quantity="other">%1$d got</item>
+    </plurals>
+    <string name="wanted_chip_open">To get %1$d</string>
+    <string name="wanted_chip_got">Got %1$d</string>
+    <string name="wanted_from">From %1$s</string>
+    <string name="wanted_also">also for %1$s</string>
+    <string name="wanted_since">since %1$s</string>
+    <string name="wanted_complete">Complete</string>
+    <string name="wanted_complete_desc">Your server looks for them, then the playlists are completed</string>
+    <string name="wanted_goes">Goes to your server by itself</string>
+    <string name="wanted_every_sync">after every sync</string>
+    <string name="wanted_by_hand">only when you send it</string>
+    <string name="wanted_sent_today">sent today %1$s</string>
+    <string name="wanted_sent_on">sent %1$s</string>
+    <string name="wanted_not_set">Not set up yet: your server\'s folder, Lidarr, or a folder on this phone</string>
+    <string name="wanted_phone_too">also on this phone</string>
+    <string name="wanted_folder_row">Folder</string>
+    <string name="wanted_formats_row">Formats</string>
+    <string name="wanted_simple_csv">Simple CSV</string>
+    <string name="wanted_lidarr_itself">Connected · sends by itself</string>
+    <string name="wanted_lidarr_by_hand">Connected · sends when you ask</string>
+    <string name="wanted_phone_hint">The phone, Syncthing, Nextcloud, an SMB share</string>
+    <string name="wanted_where_footer">The files are written again after every sync that changes the list. Nothing is downloaded or bought. A file Trackhop didn\'t make is never overwritten.</string>
+    <string name="wanted_none_title">No sync to your own server yet</string>
+    <string name="wanted_off_title">Your syncs to your server are turned off</string>
+    <string name="wanted_off_body">A sync that is off asks for nothing. Turn one on, and the songs it can\'t find show up here.</string>
+    <string name="wanted_go_syncs">Go to your syncs</string>
 </resources>

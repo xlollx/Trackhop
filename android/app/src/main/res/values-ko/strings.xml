@@ -5586,4 +5586,38 @@
     <string name="whats_new_26_more_file">파일 플레이리스트를 새 파일로 업데이트할 수 있고, 동기화는 그대로 이어져요.</string>
     <string name="whats_new_26_more_off">꺼 둔 동기화는 아무것도 묻지 않아요.</string>
     <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
+    <plurals name="wanted_hero">
+        <item quantity="other">곡을 구해야 함 · 구한 곡 %1$d</item>
+    </plurals>
+    <plurals name="wanted_group">
+        <item quantity="other">%1$d곡 · %2$s부터</item>
+    </plurals>
+    <plurals name="wanted_ticked">
+        <item quantity="other">%1$d곡 구함</item>
+    </plurals>
+    <string name="wanted_chip_open">구할 곡 %1$d</string>
+    <string name="wanted_chip_got">구한 곡 %1$d</string>
+    <string name="wanted_from">%1$s에서</string>
+    <string name="wanted_also">%1$s에도 필요</string>
+    <string name="wanted_since">%1$s부터</string>
+    <string name="wanted_complete">채우기</string>
+    <string name="wanted_complete_desc">서버가 곡을 찾은 다음 플레이리스트를 채웁니다</string>
+    <string name="wanted_goes">서버로 자동 전송됨</string>
+    <string name="wanted_every_sync">동기화할 때마다</string>
+    <string name="wanted_by_hand">직접 보낼 때만</string>
+    <string name="wanted_sent_today">오늘 %1$s에 보냄</string>
+    <string name="wanted_sent_on">%1$s에 보냄</string>
+    <string name="wanted_not_set">아직 설정 안 됨: 서버 폴더, Lidarr 또는 이 휴대폰의 폴더</string>
+    <string name="wanted_phone_too">이 휴대폰에도</string>
+    <string name="wanted_folder_row">폴더</string>
+    <string name="wanted_formats_row">형식</string>
+    <string name="wanted_simple_csv">간단한 CSV</string>
+    <string name="wanted_lidarr_itself">연결됨 · 자동 전송</string>
+    <string name="wanted_lidarr_by_hand">연결됨 · 요청할 때 전송</string>
+    <string name="wanted_phone_hint">휴대폰, Syncthing, Nextcloud, SMB 공유</string>
+    <string name="wanted_where_footer">목록이 바뀌는 동기화 뒤마다 파일을 다시 씁니다. 아무것도 다운로드하거나 구매하지 않습니다. Trackhop이 만들지 않은 파일은 덮어쓰지 않습니다.</string>
+    <string name="wanted_none_title">아직 내 서버로 가는 동기화가 없음</string>
+    <string name="wanted_off_title">내 서버로 가는 동기화가 꺼져 있음</string>
+    <string name="wanted_off_body">꺼진 동기화는 아무것도 요청하지 않습니다. 하나를 켜면 찾지 못한 곡이 여기에 나타납니다.</string>
+    <string name="wanted_go_syncs">동기화로 이동</string>
 </resources>
