@@ -180,6 +180,9 @@ class SendPlaylistFlowTest : FlowTest() {
         assertFalse(exists(s(R.string.shared_change_server)))
 
         // Whoever got the link, with nothing of all that on their phone: their service, no name, and the songs come.
+        // (The page is left first: the screen that launch() replaces would take the request for itself.)
+        back()
+        waitGone(s(R.string.follow_who_none))
         store.update { it.copy(groups = emptyList(), jobs = emptyList()) }
         launch(shareIntent("Road Trip: $link"))
         waitText(s(R.string.follow_join_hint), ms = 30_000)
