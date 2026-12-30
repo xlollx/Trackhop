@@ -6113,7 +6113,7 @@
     <string name="whats_new_26_changed_body">Miej na oku playlistę, swoją, znajomego albo z linku: najwyżej jedno powiadomienie dziennie mówi, co przybyło i czego ubyło. Z własnym kluczem Spotify można czytać tylko swoje playlisty: to zasada Spotify. Wehikuł czasu pokazuje, jaka była playlista dawniej, i przywraca utwory, których ubyło; zaczyna się od teraz. Oba w Narzędziach.</string>
     <string name="whats_new_26_small_title">Mniejsze rzeczy</string>
     <string name="whats_new_26_small_body">Tekst, wyeksportowany czat albo twój własny czat Telegram staje się playlistą: w Narzędziach.\nDo poprawy ma wyszukiwanie i filtry.\nWyszukiwanie znajdzie playlistę także bez polskich znaków.\nKoel przyjmuje gwiazdki.\nKopia zapasowa zachowuje więcej niż dotąd, a duża konfiguracja potrzebuje mniej pamięci.</string>
-    <string name="whats_new_26_more_replaced">Nieodtwarzalne utwory: utwór już zastąpiony nie jest proponowany ponownie.</string>
+    <string name="whats_new_26_more_replaced">Nieodtwarzalne utwory: utwór już zastąpiony nie jest proponowany ponownie. Gdy zostawiony lub usunięty znów da się odtworzyć, Trackhop zapyta.</string>
     <string name="whats_new_26_more_titles">Długi tytuł można przeczytać w całości, a dopasowywany utwór otwiera się w swoim serwisie.</string>
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>

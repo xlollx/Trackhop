@@ -5582,7 +5582,7 @@
     <string name="whats_new_26_changed_body">关注一个歌单，可以是你自己的、朋友的，或通过链接打开的：每天最多一条通知，告诉你多了什么、少了什么。使用你自己的 Spotify 密钥时，只能读取你自己的歌单，这是 Spotify 的规定。歌单时光机显示歌单以前的样子，并能找回离开的歌曲；从现在开始记录。两者都在 工具 中。</string>
     <string name="whats_new_26_small_title">其他小变化</string>
     <string name="whats_new_26_small_body">一段文字、导出的聊天，或你自己的 Telegram 聊天，都可以变成歌单：位于 工具。\n“待修正”有了搜索和筛选。\n搜索歌单时可以不输入重音符号。\nKoel 支持星级评分。\n备份保留的内容比以前更多，大型配置所需的内存更少。</string>
-    <string name="whats_new_26_more_replaced">无法播放的曲目：已经替换过的歌曲不会再次提出。</string>
+    <string name="whats_new_26_more_replaced">无法播放的曲目：已经替换过的歌曲不会再次提出。你保留或移除的歌曲又能播放时，Trackhop 会问你。</string>
     <string name="whats_new_26_more_titles">过长的标题可以完整查看，待匹配的歌曲可以在它自己的服务中打开。</string>
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>

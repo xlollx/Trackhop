@@ -5749,7 +5749,7 @@
     <string name="whats_new_26_changed_body">Behalte eine Playlist im Auge, deine, die eines Freundes oder eine per Link: Höchstens eine Nachricht am Tag sagt, was kam und was ging. Mit deinem eigenen Spotify-Schlüssel lassen sich nur deine eigenen Playlists lesen: So will es Spotify. Die Zeitmaschine zeigt, wie eine Playlist früher war, und holt weggefallene Songs zurück; sie beginnt jetzt. Beides unter Werkzeuge.</string>
     <string name="whats_new_26_small_title">Kleinere Dinge</string>
     <string name="whats_new_26_small_body">Ein Text, ein exportierter Chat oder dein eigener Telegram-Chat wird zur Playlist: unter Werkzeuge.\n„Zu klären“ hat eine Suche und Filter.\nEine Suche findet Playlists auch ohne Akzente.\nKoel nimmt Sternebewertungen an.\nEine Sicherung behält mehr als bisher, und eine große Einrichtung braucht weniger Speicher.</string>
-    <string name="whats_new_26_more_replaced">Nicht abspielbare Titel: Ein schon ersetzter Song wird nicht noch einmal vorgeschlagen.</string>
+    <string name="whats_new_26_more_replaced">Nicht abspielbare Titel: Ein schon ersetzter Song wird nicht noch einmal vorgeschlagen. Ist ein behaltener oder entfernter wieder abspielbar, fragt Trackhop dich.</string>
     <string name="whats_new_26_more_titles">Ein langer Titel lässt sich ganz lesen, und der Song, den du zuordnest, öffnet sich bei seinem eigenen Dienst.</string>
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>

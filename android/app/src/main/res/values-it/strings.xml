@@ -5752,7 +5752,7 @@
     <string name="whats_new_26_changed_body">Tieni d\'occhio una playlist, tua, di un amico o da un link: al massimo un avviso al giorno dice che cosa è arrivato e che cosa è uscito. Con la tua chiave Spotify si possono leggere solo le tue playlist: è una regola di Spotify. La macchina del tempo mostra com\'era una playlist nelle date passate e rimette i brani usciti; parte da adesso. Tutte e due in Strumenti.</string>
     <string name="whats_new_26_small_title">Cose più piccole</string>
     <string name="whats_new_26_small_body">Un testo, una chat esportata o la tua chat di Telegram diventano una playlist: in Strumenti.\nDa sistemare ha una ricerca e dei filtri.\nUna ricerca trova una playlist anche senza gli accenti.\nKoel accetta le stelle.\nUn backup conserva più cose di prima, e una configurazione grande richiede meno memoria.</string>
-    <string name="whats_new_26_more_replaced">Brani non riproducibili: un brano già sostituito non viene riproposto.</string>
+    <string name="whats_new_26_more_replaced">Brani non riproducibili: un brano già sostituito non viene riproposto. Quando uno che hai tenuto o tolto torna riproducibile, Trackhop te lo chiede.</string>
     <string name="whats_new_26_more_titles">Un titolo lungo si può leggere per intero, e il brano da abbinare si apre sul suo servizio.</string>
     <string name="whats_new_26_more_file">Una playlist File si può aggiornare da un file più recente, e resta nelle sue sync.</string>
     <string name="whats_new_26_more_off">Una sync spenta non chiede niente.</string>

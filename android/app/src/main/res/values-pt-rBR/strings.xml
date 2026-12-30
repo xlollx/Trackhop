@@ -5758,7 +5758,7 @@
     <string name="whats_new_26_changed_body">Fique de olho em uma playlist, sua, de um amigo ou de um link: no máximo um aviso por dia diz o que entrou e o que saiu. Com a sua própria chave do Spotify só dá para ler as suas playlists: é regra do Spotify. A máquina do tempo mostra como era uma playlist em datas anteriores e traz de volta as músicas que saíram; começa a partir de agora. As duas em Ferramentas.</string>
     <string name="whats_new_26_small_title">Coisas menores</string>
     <string name="whats_new_26_small_body">Um texto, uma conversa exportada ou o seu próprio chat do Telegram vira playlist: em Ferramentas.\nA corrigir tem busca e filtros.\nUma busca encontra uma playlist também sem os acentos.\nO Koel aceita estrelas.\nUm backup guarda mais do que antes, e uma configuração grande usa menos memória.</string>
-    <string name="whats_new_26_more_replaced">Faixas que não tocam: uma música já substituída não é proposta de novo.</string>
+    <string name="whats_new_26_more_replaced">Faixas que não tocam: uma música já substituída não é proposta de novo. Quando uma que você manteve ou removeu volta a tocar, o Trackhop pergunta.</string>
     <string name="whats_new_26_more_titles">Um título longo pode ser lido inteiro, e a música a combinar abre no serviço dela.</string>
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>

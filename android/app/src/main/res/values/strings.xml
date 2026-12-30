@@ -5766,7 +5766,7 @@
     <string name="whats_new_26_changed_body">Keep an eye on a playlist, yours, a friend\'s or one from a link: one notice a day at most says what came and what went. With your own Spotify key only your own playlists can be read: it is Spotify\'s rule. The time machine shows how a playlist was at earlier dates and brings back the songs that left; it starts from now. Both in Tools.</string>
     <string name="whats_new_26_small_title">Smaller things</string>
     <string name="whats_new_26_small_body">A text, an exported chat or your own Telegram chat becomes a playlist: in Tools.\nTo fix has a search and filters.\nA search finds a playlist without its accents too.\nKoel takes star ratings.\nA backup keeps more than before, and a large set-up takes less memory.</string>
-    <string name="whats_new_26_more_replaced">Unplayable tracks: a song already replaced is not proposed again.</string>
+    <string name="whats_new_26_more_replaced">Unplayable tracks: a song already replaced is not proposed again. When one you kept or removed plays again, Trackhop asks you.</string>
     <string name="whats_new_26_more_titles">A long title can be read whole, and the song to match opens on its own service.</string>
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>

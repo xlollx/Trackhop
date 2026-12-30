@@ -34,7 +34,7 @@ included where the service has them) and tap **Check**. On Desktop and Docker th
    entry removed, and in a Spotify, YouTube Music, TIDAL or Deezer playlist the replacement takes the
    dead entry's spot. With a Google key and on Apple Music it goes to the end.
 5. **Can be undone**: what was removed and what was added is kept, and **Undo last fix** puts the
-   removed entries back and takes the replacements out. In a Spotify, YouTube Music, TIDAL or Deezer
+   removed entries back and takes the replacements out, in all the playlists changed at once. In a Spotify, YouTube Music, TIDAL or Deezer
    playlist they go back to their old place; with a Google key and on Apple Music, to the end.
    When the service asks for a pause half way, what went in is finished and can be undone too; the
    rest stays on the page, to apply again later. While a fix or an undo runs, the page says what it

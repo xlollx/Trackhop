@@ -5582,7 +5582,7 @@
     <string name="whats_new_26_changed_body">自分のもの、友だちのもの、リンクで開いたプレイリストを見守り、増えた曲と消えた曲を多くても 1 日 1 回お知らせします。自分の Spotify キーでは自分のプレイリストしか読めません（Spotify の決まりです）。タイムマシンは以前の日付の内容を表示し、消えた曲を戻せます。記録はこれから始まります。どちらもツールにあります。</string>
     <string name="whats_new_26_small_title">そのほか</string>
     <string name="whats_new_26_small_body">テキスト、書き出したチャット、自分の Telegram チャットをプレイリストにできます（ツール）。\n「要修正」に検索と絞り込みが付きました。\nアクセント記号なしでもプレイリストが見つかります。\nKoel で星の評価が使えます。\nバックアップに残る内容が増え、大きな設定に使うメモリが減りました。</string>
-    <string name="whats_new_26_more_replaced">再生できない曲：すでに置き換えた曲は、もう提案されません。</string>
+    <string name="whats_new_26_more_replaced">再生できない曲：すでに置き換えた曲は、もう提案されません。残した曲や削除した曲がまた再生できるようになると、Trackhopがお聞きします。</string>
     <string name="whats_new_26_more_titles">長い曲名を最後まで読めます。マッチさせる元の曲は、その曲のサービスで開けます。</string>
     <string name="whats_new_26_more_file">ファイルのプレイリストを新しいファイルで更新できます。同期はそのまま続きます。</string>
     <string name="whats_new_26_more_off">オフにした同期は、何も求めません。</string>

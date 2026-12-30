@@ -5758,7 +5758,7 @@
     <string name="whats_new_26_changed_body">Vigila una playlist, tuya, de un amigo o de un enlace: un aviso al día como mucho dice qué llegó y qué salió. Con tu propia clave de Spotify solo se pueden leer tus playlists: es una norma de Spotify. La máquina del tiempo muestra cómo era una playlist en fechas anteriores y devuelve las canciones que salieron; empieza desde ahora. Las dos en Herramientas.</string>
     <string name="whats_new_26_small_title">Cosas más pequeñas</string>
     <string name="whats_new_26_small_body">Un texto, un chat exportado o tu propio chat de Telegram se convierte en playlist: en Herramientas.\nPor arreglar tiene búsqueda y filtros.\nUna búsqueda encuentra una playlist también sin los acentos.\nKoel acepta estrellas.\nUna copia de seguridad conserva más que antes, y una configuración grande necesita menos memoria.</string>
-    <string name="whats_new_26_more_replaced">Canciones no reproducibles: una canción ya sustituida no se vuelve a proponer.</string>
+    <string name="whats_new_26_more_replaced">Canciones no reproducibles: una canción ya sustituida no se vuelve a proponer. Cuando una que dejaste o quitaste vuelve a sonar, Trackhop te pregunta.</string>
     <string name="whats_new_26_more_titles">Un título largo se puede leer entero, y la canción que buscas se abre en su propio servicio.</string>
     <string name="whats_new_26_more_file">Una playlist de archivo se puede actualizar con un archivo más reciente, y sigue en sus sincronizaciones.</string>
     <string name="whats_new_26_more_off">Una sincronización desactivada no pide nada.</string>
