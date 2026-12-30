@@ -330,7 +330,7 @@ class KeptDataTest {
         "concert_diary" to MISSED, "lifetime" to MISSED, "discogs" to MISSED, // setlist.fm's diary, the listening export, the collection and wantlist read: to read again
         "concerts_state" to MISSED, "spotify_charts" to MISSED, // the country and the range chosen
         "unplayable_fixes" to MISSED, // the way back from the last replacement in each playlist
-        "unplayable_put_in" to MISSED, // the versions put in for songs that do not play: one that does not play either is offered once more
+        "unplayable_put_in" to JOINED, // the versions put in for songs that do not play: one that does not play either is not offered again
         "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // what was typed or picked on a page
 
         "oauth" to DEVICE, // the assistants allowed on this server: they ask again

@@ -282,8 +282,8 @@ class GroupWhatChangedFlowTest : FlowTest() {
     @Test fun keptOutPicturesLight() { seed(minimal = true); keptOut(42); mode("LIGHT"); setLocale("en"); keptShot("en-light") }
     @Test fun keptOutPicturesItalian() { seed(minimal = true); keptOut(5); mode("DARK"); setLocale("it"); keptShot("it-dark") }
 
-    private fun shots(look: String) {
-        fun shot(name: String) { compose.waitForIdle(); Thread.sleep(500); snapshot("changed-$look-$name") }
+    private fun shots(look: String, also: (String) -> Unit = {}) {
+        fun shot(name: String) { compose.waitForIdle(); Thread.sleep(500); snapshot("changed-$look-$name"); also(name) }
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Rainy evening")
         shot("cards")
@@ -312,13 +312,15 @@ class GroupWhatChangedFlowTest : FlowTest() {
         shell("wm density ${px * 160 / 360}")
         shell("settings put system font_scale 2.0")
         Thread.sleep(1500)
+        val broken = ArrayList<String>()
         for (tag in listOf("en", "de", "it")) {
             setLocale(tag)
-            shots("$tag-200")
+            shots("$tag-200") { broken += brokenWords("$tag, $it") }
             val width = compose.onAllNodes(androidx.compose.ui.test.isRoot()).onFirst().fetchSemanticsNode().boundsInRoot.right
             for (t in listOf(groupNeedTag("held", "deezer"), groupRowTag(null, "ytm"))) nodes(t).first().boundsInRoot.let { b -> assertTrue("$tag: $t is ${b.left} to ${b.right} of $width", b.left >= 0 && b.right <= width) }
             compose.onNode(hasTestTag(groupNeedTag("held", "deezer"))).performScrollTo()
             waitText(s(R.string.preview))
         }
+        assertEquals("", broken.joinToString("\n"))
     }
 }

@@ -619,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">Выберите сервер, который принимает оценки.</string>
     <string name="web_no_songs_found_one_per_line">Песен не найдено: по одной в строке, как Исполнитель - Название.</string>
     <string name="web_pasted">Вставлено</string>
-    <string name="web_saved_songs">Сохранено «%1$s», песен: %2$s.</string>
+    <plurals name="web_saved_songs"><item quantity="one">Сохранено «%1$s», песен: %2$s.</item><item quantity="few">Сохранено «%1$s», песен: %2$s.</item><item quantity="many">Сохранено «%1$s», песен: %2$s.</item><item quantity="other">Сохранено «%1$s», песен: %2$s.</item></plurals>
     <string name="web_tick_the_files_first">Сначала отметьте файлы.</string>
     <string name="web_deleted_files">Удалено файлов: %1$s.</string>
     <string name="web_no_such_file">Такого файла нет.</string>
@@ -651,7 +651,7 @@
     <string name="web_nothing_was_added">Ничего не добавлено</string>
     <string name="web_added_then_it_stopped">Добавлено: %1$s, затем остановка</string>
     <string name="web_could_not_write_the_file">не удалось записать файл</string>
-    <string name="web_added_tracks_2">Добавлено «%1$s», треков: %2$s.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">Добавлено «%1$s», треков: %2$s.</item><item quantity="few">Добавлено «%1$s», треков: %2$s.</item><item quantity="many">Добавлено «%1$s», треков: %2$s.</item><item quantity="other">Добавлено «%1$s», треков: %2$s.</item></plurals>
     <string name="web_added_playlists">Добавлено плейлистов: %1$s: %2$s.</string>
     <string name="web_optional">(необязательно)</string>
     <string name="web_the_key_above_is_the_one">Ключ выше — общий для всех аккаунтов %1$s на этом сервере: каждый входит отдельно.</string>
@@ -772,15 +772,15 @@
     <string name="web_replaced_removed">«%1$s»: заменено %2$s, убрано %3$s. %4$s</string>
     <string name="web_the_new_version_is_in_and">Новая версия добавлена, а старая запись осталась: выберите «Удалить» для %1$s.</string>
     <string name="web_nothing_to_undo">Отменять нечего.</string>
-    <string name="web_entries_back">«%1$s»: возвращено записей: %2$s.</string>
+    <plurals name="web_entries_back"><item quantity="one">«%1$s»: возвращено записей: %2$s.</item><item quantity="few">«%1$s»: возвращено записей: %2$s.</item><item quantity="many">«%1$s»: возвращено записей: %2$s.</item><item quantity="other">«%1$s»: возвращено записей: %2$s.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Ищет в ваших плейлистах и любимых песнях в %1$s то, что больше не воспроизводится. Ничего не меняется, пока вы не выберете.</string>
     <string name="web_scan">Сканировать %1$s</string>
     <string name="web_last_fixes">Последние исправления</string>
-    <string name="web_entries">записей: %1$s</string>
-    <string name="web_put_the_entries_back_as_they">Вернуть записи (%1$s) как были?</string>
+    <plurals name="web_entries"><item quantity="one">записей: %1$s</item><item quantity="few">записей: %1$s</item><item quantity="many">записей: %1$s</item><item quantity="other">записей: %1$s</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">Вернуть записи (%1$s) как были?</item><item quantity="few">Вернуть записи (%1$s) как были?</item><item quantity="many">Вернуть записи (%1$s) как были?</item><item quantity="other">Вернуть записи (%1$s) как были?</item></plurals>
     <string name="web_replaced">Заменено:</string>
     <string name="web_removed_4">Убрано:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: прочитано плейлистов: %2$s, невоспроизводимых записей: %3$s.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s: прочитано плейлистов: %2$s</item><item quantity="few">%1$s: прочитано плейлистов: %2$s</item><item quantity="many">%1$s: прочитано плейлистов: %2$s</item><item quantity="other">%1$s: прочитано плейлистов: %2$s</item></plurals>
     <string name="web_everything_plays">Всё воспроизводится.</string>
     <string name="web_replace_with">Заменить на %1$s — %2$s</string>
     <string name="web_apply_to">Применить к «%1$s»</string>
@@ -2166,6 +2166,7 @@
     <string name="web_exact_copies_keep_only">Точные копии хранят только то, что есть в источнике: следующий запуск этих синхронизаций может убрать один из двух: %1$s.</string>
     <string name="web_iphone_alpha">У вас iPhone? Попробуйте альфа-версию: бесплатно, установка с компьютера. %1$sРуководство&lt;/a></string>
     <string name="web_it_had_got_to_song">Она дошла до песни %1$s из %2$s: найденное сохранено и не ищется заново.</string>
+    <string name="web_rules_pick_below">Взять список, выбранный ниже</string>
     <string name="web_wanted_itself">Сохраняется и отправляется сам</string>
     <string name="web_wanted_not_set">Ещё не настроено: папка на этом сервере или Lidarr</string>
     <string name="web_wanted_written">записан: %1$s</string>
