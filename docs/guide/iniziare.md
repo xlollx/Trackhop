@@ -66,6 +66,8 @@ numeri (da aggiungere, da togliere, già presenti, non trovati) e gli elenchi. *
 trovati finiscono nella **revisione**, dove cerchi tu sulla destinazione o scegli un suggerimento; l'app
 ricorda la tua scelta.
 
+**Le versioni di un brano si confondono?** Trackhop cerca la stessa versione. Se la destinazione ha il tuo brano solo dal vivo, in remix, in acustico o in karaoke, non lo aggiunge da solo: te lo mostra come suggerimento e scegli tu. Quando ha un piccolo dubbio (un'edizione che non conosce, o il tuo brano dal vivo che lì c'è solo in studio), lo aggiunge e lo segna *Da rivedere*: *Va bene* lo tiene, *Cambia* lo sostituisce. Una rimasterizzazione conta come lo stesso brano. Con **Solo versioni in studio** una versione dal vivo non viene mai usata al posto di una in studio. Un limite: se il servizio non dice che un brano è un'altra versione, Trackhop non può saperlo.
+
 ## Mettere ordine
 
 - **Preferite**: *⋮ → Aggiungi alle preferite* dà una stella alla sync, che resta in cima (si spegne in

@@ -992,6 +992,7 @@ class WebTest {
         assertEquals("/syncs/j1", Html.backTo("syncs/j1/review/r1"))
         assertEquals("/tools", Html.backTo("tools/backup"))
         assertEquals("/tools", Html.backTo("tools/task/abc"))
+        assertEquals("/connectors/csv", Html.backTo("tools/newpipe"))
         assertEquals("/playlists/csv", Html.backTo("playlists/csv/Road trip"))
         assertTrue(get("/tools/backup").body().contains("""class="back" href="/tools""""))
         assertFalse(get("/").body().contains("class=\"back\""))

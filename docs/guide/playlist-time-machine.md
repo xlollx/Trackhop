@@ -30,12 +30,12 @@ nothing in it is touched: you can only make a copy.
 ## Put it back as it was before a sync
 
 A sync did something you did not want? Open **Log** (on Desktop and Docker the sync's own page), find that
-run and choose **Before this sync…**. For a multi sync, it is in *What the last sync
-did here*, for each playlist.
+run and choose **Before this sync…**. For a multi sync, it is in *What the last sync did here*, for each
+playlist.
 
 - Before every sync that changes a playlist, small ones too, Trackhop keeps a copy of it, made from what the
-  sync has just read. The last 5 copies of each playlist are kept: *Tools › Copies before big syncs* sets how
-  many (0 turns them off and deletes them). They take 20 MB at most; the oldest go first.
+  sync has just read. The last 5 copies of each playlist are kept: *Tools › Backup & restore*, under *Copies before
+  big syncs*, sets how many (0 turns them off and deletes them). They take 20 MB at most; the oldest go first.
 - The page shows the songs that would come back and those that would go, and asks before it writes. Everything
   that changed after that moment is undone, also what you changed yourself.
 - When only an older version is left, it says from when. When the sync itself could not read the whole
@@ -66,4 +66,4 @@ looks in.
 
 From a script: `trackhop timemachine`, `trackhop timemachine before <run>` ([command line](cli)) or `/api/v1/timemachine` ([API](docker#api)).
 
-[Back up all your playlists](backup-spotify-playlists) · [Back to the guide](./)
+[How to undo a sync](undo-a-sync) · [Back up all your playlists](backup-spotify-playlists) · [Back to the guide](./)
