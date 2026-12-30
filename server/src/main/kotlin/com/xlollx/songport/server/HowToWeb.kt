@@ -5,7 +5,7 @@ import com.xlollx.songport.sync.Labels
 
 /**
  * How to, as in the app (ui/HowTo.kt): the same short guides, in the app's own words, with its search. A text is lines: "# " starts
- * a heading, "• " a bullet, anything else is a paragraph, the same number of lines in each language. What a guide says of the phone
+ * a heading, "•" a bullet (Chinese writes no space after it), anything else is a paragraph, the same number of lines in each language. What a guide says of the phone
  * alone (Android's battery, a card held and dragged, the phone's folders) is left out here, or said as it is on these pages.
  */
 internal object HowTo {
@@ -71,9 +71,9 @@ internal object HowTo {
     fun html(lines: List<String>): String = buildString {
         var list = false
         for (line in lines) {
-            val bullet = line.startsWith("• ")
+            val bullet = line.startsWith("•")
             if (bullet != list) { append(if (bullet) "<ul>" else "</ul>"); list = bullet }
-            append(when { bullet -> "<li>${h(line.drop(2))}</li>"; line.startsWith("# ") -> "<h2>${h(line.drop(2))}</h2>"; else -> "<p>${h(line)}</p>" })
+            append(when { bullet -> "<li>${h(line.drop(1).trim())}</li>"; line.startsWith("# ") -> "<h2>${h(line.drop(2))}</h2>"; else -> "<p>${h(line)}</p>" })
         }
         if (list) append("</ul>")
     }
@@ -89,7 +89,7 @@ internal fun Web.howToPage(r: Web.Req, id: String?) {
     val found = HowTo.Guide.ALL.filter { it.has(query) }
     val body = StringBuilder("""<form method="get" action="${HowTo.PATH}" class="howto-q" role="search"><input type="search" name="q" value="${h(query)}" placeholder="${th("howto_search")}" aria-label="${th("howto_search")}"><button class="secondary">${th("unmatched_search")}</button></form>""")
     if (query.isEmpty()) body.append("""<p class="muted">${th(if (Auth.appRedirect != null) "howto_intro" else "howto_summary")}</p>""")
-    body.append(if (found.isEmpty()) """<p role="status">${th("howto_search_none", query)}</p>""" else SettingsRows.section(tx("howto_guides"), found.map { SettingsRows.link("${HowTo.PATH}/${it.id}", it.icon, it.title, it.summary) }, 1))
+    body.append(if (found.isEmpty()) """<p role="status">${h(tx("howto_search_none", query))}</p>""" else SettingsRows.section(tx("howto_guides"), found.map { SettingsRows.link("${HowTo.PATH}/${it.id}", it.icon, it.title, it.summary) }, 1))
     // The site's own, longer and about installing too.
     body.append("""<p><a href="${Html.GUIDES}" target="_blank" rel="noopener noreferrer">trackhop.org/guide</a></p>""")
     send(r.ex, 200, page(tx("howto_title"), body.toString()))

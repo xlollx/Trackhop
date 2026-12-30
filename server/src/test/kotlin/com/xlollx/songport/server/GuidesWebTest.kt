@@ -45,7 +45,7 @@ class GuidesWebTest {
         val dir = older("updated")
         start(dir)
         val home = get("/").body()
-        assertTrue(home, "What&#39;s new in Trackhop ${WhatsNew.newest}" in home && "Matches that make more sense" in home && "Got it" in home)
+        assertTrue(home, "What's new in Trackhop ${WhatsNew.newest}" in home && "Matches that make more sense" in home && "Got it" in home)
         assertFalse("the other pages are left alone", "wn-sheet" in get("/tools").body())
         gotIt()
         assertFalse(told())

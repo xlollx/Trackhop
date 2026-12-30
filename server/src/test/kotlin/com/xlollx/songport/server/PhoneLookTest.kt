@@ -37,6 +37,8 @@ class PhoneLookTest {
             val body = f.get(at).body()
             assertTrue("$at: no room for the phone's edges", "viewport-fit=cover" in body)
             val bar = tabs(body)
+            // The introduction, asked for again, covers the whole screen and ends with its own buttons.
+            if ("welcome=" in at) { assertTrue(at, bar.isEmpty() && "class=\"wlc" in body); continue }
             val bared = PhoneLook.hasBar(at.substringBefore('?').trim('/'))
             assertEquals("$at: the bar", bared, bar.isNotEmpty())
             if (at.substringBefore('?') in places) {
@@ -134,7 +136,7 @@ class PhoneLookTest {
         browser { open, js ->
             val at = "const a=[...document.querySelectorAll('.disc>li')],p=n=>{const r=a[n].getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+20}},w=t=>new Promise(r=>setTimeout(r,t));"
             open("/discover", 1000, 900, false)
-            js("(async()=>{${at}const m=(k,o)=>document.elementFromPoint(o.x,o.y).dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true,button:0,clientX:o.x,clientY:o.y}));m('mousedown',p(0));m('mousemove',p(1));m('mousemove',p(1));m('mouseup',p(1));await w(600);return []})()")
+            js("(async()=>{${at}const u=p(0),v=p(1),m=(k,o)=>document.elementFromPoint(o.x,o.y).dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true,button:0,clientX:o.x,clientY:o.y}));m('mousedown',u);m('mousemove',v);m('mousemove',v);m('mouseup',v);await w(600);return []})()")
             assertEquals(listOf("link", "releases"), saved().take(2))
             open("/discover", 375, 667, true)
             val touch = "const e=a[0].querySelector('b'),m=(k,o)=>e.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[new Touch({identifier:1,target:e,clientX:o.x,clientY:o.y})]}));"
@@ -221,7 +223,7 @@ if(document.documentElement.scrollWidth>W)out.push('scrolls sideways: '+document
 if(bar){const r=t.getBoundingClientRect();if(!r.height||r.left<0||r.right>W||r.bottom>H||(${side}?r.width>100:r.top<H-120))out.push('the bar is not in its place: '+[r.left,r.top,r.right,r.bottom]);
  for(const a of t.querySelectorAll('a')){const b=a.getBoundingClientRect();if(b.width<36||b.height<44)out.push('small in the bar: '+a.textContent+' '+b.width+'x'+b.height);
   const n=document.createRange();n.selectNodeContents(a);if(!a.getAttribute('aria-label')||n.getBoundingClientRect().right>b.right+1)out.push('a screen reader says '+a.textContent+' beside its icon')}}
-if(!tab){const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length);
+if(!tab&&!document.querySelector('.wlc')){const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length);
 else{const r=document.createRange();r.selectNodeContents(b[0]);if(r.getBoundingClientRect().left>=b[0].getBoundingClientRect().right)out.push('a screen reader says Back beside its arrow')}}
 if(document.querySelector('.top').getBoundingClientRect().height)out.push('the wide header shows');
 scrollTo(0,document.documentElement.scrollHeight);const over=bar?t:null;
