@@ -297,6 +297,8 @@ internal fun Web.pluginsPage(r: Web.Req) {
     val store = ServerPlugins.store(env)
     if (r.method == "POST") {
         val id = r.form["id"].orEmpty()
+        // "1" of a button, "on" of the page's switch.
+        val on = r.form["on"] == "1" || r.form["on"] == "on"
         fun done(ok: String) = redirect(r.ex, ServerPlugins.say(env, true, ok))
         fun fail(err: String) = redirect(r.ex, ServerPlugins.say(env, false, err))
         fun next(f: PluginInstaller.Found?) {
@@ -311,7 +313,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
             "server" -> next(serverAddress(r.form["token"].orEmpty(), r.form["address"].orEmpty()))
             "allow" -> runCatching { allow(r.form["token"].orEmpty(), r.rawForm.filter { it.first == "cap" }.map { it.second }, r.form["key"]) }
                 .fold({ done(tx("web_added_3", it.parsed?.name ?: it.id)) }, { fail(it.message ?: tx("web_not_added")) })
-            "toggle" -> if (r.form["on"] == "1" && store.get(id)?.restored == true) fail(LOOK_FIRST) else runCatching { store.setEnabled(id, r.form["on"] == "1") }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_installed")) })
+            "toggle" -> if (on && store.get(id)?.restored == true) fail(LOOK_FIRST) else runCatching { store.setEnabled(id, on) }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_installed")) })
             "grant" -> runCatching { store.setGranted(id, r.rawForm.filter { it.first == "cap" }.mapNotNull { Capability.of(it.second) }.toSet()) }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_installed")) })
             "approve" -> runCatching { store.approve(id, r.form["update"]) }.fold({ done(tx("web_update_applied")) }, { fail(tx("web_another_update_waits_now")) })
             "key" -> runCatching { store.setKey(id, r.form["key"].orEmpty()) }.fold({ done(tx("web_lidarr_saved")) }, { fail(tx("web_not_a_usable_key")) })
@@ -330,103 +332,103 @@ internal fun Web.pluginsPage(r: Web.Req) {
     r.query["consent"]?.let { token -> ServerPlugins.held(env, token)?.let { body.append(if (it.manifest.id == Community.ID) communityConsent(back, token) else consentCard(back, token, it)) } }
     r.query["address"]?.let { token ->
         ServerPlugins.held(env, token)?.let { c ->
-            body.append("""<div class="card"><h3>${h(c.manifest.name)}</h3><p class="muted">${h(c.manifest.description)}</p>
+            body.append("""${shade(back)}<div class="card ask"><h3>${h(c.manifest.name)}</h3><p class="muted">${h(c.manifest.description)}</p>
 <form method="post" action="$back"><input type="hidden" name="action" value="server"><input type="hidden" name="token" value="${h(token)}">
-<label for="srv">${th("web_the_address_of_your_server")}</label><input id="srv" name="address" placeholder="http://192.168.1.10:8080" required>
-<p><button>${th("connect_continue")}</button></p></form></div>""")
+<label for="srv">${th("web_the_address_of_your_server")}</label><input id="srv" name="address" type="text" inputmode="url" autocapitalize="off" placeholder="http://192.168.1.10:8080" required>
+<p class="two-b"><button>${th("connect_continue")}</button> <a class="button secondary" href="$back">${th("cancel")}</a></p></form></div>""")
         }
     }
-    // What a backup brought: which were in use there, each with the sheet that turns it on.
-    val fromBackup = store.all().filter { it.restored && it.wasOn && ServerPlugins.policy(this).allows(it) }
-    if (fromBackup.isNotEmpty()) {
-        body.append("""<div class="card" id="backup"><h3>${th("plugins24_backup_title")}</h3><p class="muted">${th("plugins24_backup_desc")}</p><ul>""")
-        fromBackup.forEach { p ->
-            body.append("<li><b>${h(p.parsed?.name ?: p.id)}</b> ")
-            if (p.delisted) body.append("""<span class="muted">· ${if (p.unconfirmed) th("web_waiting_for_the_plugin_list") else th("web_taken_out_of_the_list")}</span>""")
-            else body.append(Html.postButton(back, tx("web_see_what_it_may_do"), "secondary", mapOf("action" to "find", "address" to p.id)))
-            body.append("</li>")
-        }
-        body.append("</ul></div>")
-    }
-    body.append("""<div class="card"><h3>${th("web_add_a_plugin")}</h3><p class="muted">${th("web_web_plugins_add_playlists_links_and")}</p>
-<form method="post" action="$back"><input type="hidden" name="action" value="find"><label for="addr">${th("web_its_address_or_id")}</label>
-<input id="addr" name="address" placeholder="https://plugin.example.org/v1" required> <button>${th("sonic_find")}</button></form>${
-        if (!ServerPlugins.policy(this).anyWebByUrl) """<p class="muted">${th("web_plugins_of_the_trackhop_plugin_list")}</p>""" else ""
-    }</div>""")
     body.append(communityCard(snapshot))
+    val policy = ServerPlugins.policy(this)
+    // What a backup brought: which were in use there, each with the sheet that turns it on.
+    body.append(SettingsRows.section(tx("plugins24_backup_title"), store.all().filter { it.restored && it.wasOn && policy.allows(it) }.map { p ->
+        val name = p.parsed?.name ?: p.id
+        if (p.delisted) """<div class="set set-r">${SettingsRows.face("extension", name, tx(if (p.unconfirmed) "web_waiting_for_the_plugin_list" else "web_taken_out_of_the_list"))}</div>"""
+        else SettingsRows.button(back, "extension", name, tx("web_see_what_it_may_do"), mapOf("action" to "find", "address" to p.id))
+    }, 3, tx("plugins24_backup_desc")))
     // Trackhop Community has its own card.
     val installed = store.all().filter { it.id != Community.ID }
-    val policy = ServerPlugins.policy(this)
-    if (installed.isNotEmpty()) {
-        body.append("""<div class="card"><h3>${th("plugins24_installed")}</h3><ul>""")
-        installed.forEach { p ->
-            val m = p.parsed ?: return@forEach
-            val state = listOfNotNull(
-                p.base.substringAfter("://").substringBefore('/'),
-                tx("web_not_in_the_list").takeIf { !p.listed && policy.allows(p) },
-                when {
-                    p.unconfirmed -> tx("web_restored_from_a_backup_waiting_for")
-                    p.delisted -> tx("web_taken_out_of_the_list_off")
-                    !policy.allows(p) -> tx("web_not_in_the_plugin_list_off")
-                    p.restored -> tx("web_restored_from_a_backup_off_until")
-                    !p.enabled -> tx("web_word_off")
-                    else -> null
-                },
-                tx("web_an_update_waits_for_you").takeIf { p.pending != null },
-                tx("web_needs_its_key").takeIf { store.keyMissing(p) },
-            ).joinToString(" · ")
-            body.append("<li><b>${h(m.name)}</b> ${h(m.version.toString())} <span class=\"muted\">· ${h(state)}</span><br>")
-            body.append("""<form method="post" action="$back" class="inline"><input type="hidden" name="action" value="grant"><input type="hidden" name="id" value="${h(p.id)}">""")
-            m.capabilities.forEach { c -> body.append("""<label class="inline"><input type="checkbox" name="cap" value="${c.key}"${if (c.key in p.granted) " checked" else ""}> ${h(capabilityText(c, m))}</label> """) }
-            body.append("""<button class="secondary">${th("web_lidarr_save")}</button></form> """)
-            if (!p.restored) body.append(Html.postButton(back, if (p.enabled) tx("charts_spotify_off") else tx("bell_turn_on"), "secondary", mapOf("action" to "toggle", "id" to p.id, "on" to if (p.enabled) "0" else "1")))
-            else if (!p.delisted && policy.allows(p)) body.append(Html.postButton(back, tx("bell_turn_on"), "secondary", mapOf("action" to "find", "address" to p.id)))
-            body.append(Html.postButton(back, env.text("remove"), "secondary", mapOf("action" to "remove", "id" to p.id), confirm = tx("web_remove_and_everything_it_kept_here", m.name)))
-            p.pendingParsed?.let { next ->
-                body.append("""<div class="card"><p>${th("web_version_changes_what_you_agreed_to", h(next.version.toString()))}</p><ul>${p.changes.joinToString("") { "<li>${h(changeText(it, next.notice))}</li>" }}</ul>""")
-                if (store.hasKey(p.id) && p.changes.any { it.what == PluginChange.What.ADDRESS }) body.append("""<p class="muted">$KEY_AGAIN</p>""")
-                body.append(Html.postButton(back, tx("web_apply_the_update"), "secondary", mapOf("action" to "approve", "id" to p.id, "update" to p.pendingId.orEmpty()))).append("</div>")
-            }
-            (m.auth as? PluginAuth.Key)?.takeIf { store.keyMissing(p) }?.let { auth ->
-                body.append("""<form method="post" action="$back"><input type="hidden" name="action" value="key"><input type="hidden" name="id" value="${h(p.id)}">
-<label>${th("web_kept_with_your_sign_ins_sent", h(auth.label))}<input name="key" type="password" autocomplete="off" required></label> <button>${th("web_lidarr_save")}</button></form>""")
-            }
-            body.append("</li>")
-        }
-        body.append("</ul></div>")
-    }
-    body.append("""<div class="card"><h3>${th("plugins24_catalog")}</h3>""")
+    body.append(SettingsRows.section(tx("plugins24_installed"), installed.flatMap { p -> p.parsed?.let { installedRows(back, p, it) }.orEmpty() }, 3))
+    body.append(SettingsRows.section(tx("plugins24_add_address"), listOf("""<form method="post" action="$back" class="set-b set-own"><input type="hidden" name="action" value="find"><label for="addr">${th("plugins24_address_hint")}</label>
+<input id="addr" name="address" type="text" inputmode="url" autocapitalize="off" placeholder="https://plugin.example.org/v1" required> <button>${th("plugins24_add")}</button></form>"""), 0,
+        tx("plugins24_add_address_desc") + if (policy.anyWebByUrl) "" else " " + tx("web_plugins_of_the_trackhop_plugin_list")))
     val web = snapshot.entries
-    if (web.isEmpty()) body.append("""<p class="muted">${th(snapshot.problem?.emptyText ?: "plugins24_catalog_empty")}</p>""")
-    else {
-        body.append("<ul>")
-        web.forEach { e ->
-            val m = e.manifest
-            body.append("<li><b>${h(m.name)}</b> <span class=\"muted\">· ${h(m.description)}${if (!m.official) " · unofficial" else ""}${e.needs?.let { " · ${th("web_needs_trackhop", it)}" } ?: ""}</span> ")
-            if (installed.none { it.id == m.id } && e.needs == null) body.append(Html.postButton(back, tx("radio_add"), "secondary", mapOf("action" to "find", "address" to m.id)))
-            body.append("</li>")
-        }
-        body.append("</ul>")
+    // What is shown is the last list that could be read, as the app says it.
+    val said = when {
+        web.isEmpty() -> tx(snapshot.problem?.emptyText ?: "plugins24_catalog_empty")
+        snapshot.problem == RegistryProblem.STALE -> STALE_LIST
+        snapshot.problem != null -> tx("plugins24_catalog_offline")
+        else -> ""
     }
-    if (snapshot.problem == RegistryProblem.STALE) body.append("""<p class="muted">${h(STALE_LIST)}</p>""")
-    // As the app says it: what is shown is the last list that could be read.
-    else if (snapshot.problem != null && web.isNotEmpty()) body.append("""<p class="muted">${th("plugins24_catalog_offline")}</p>""")
-    body.append(Html.postButton(back, tx("plugins24_refresh"), "secondary", mapOf("action" to "refresh"))).append("</div>")
-    send(r.ex, 200, page(tx("plugins_title"), body.toString()))
+    body.append(SettingsRows.section(tx("plugins24_catalog"), web.map { e ->
+        val m = e.manifest
+        val here = installed.any { it.id == m.id }
+        val about = listOfNotNull(m.description, when { here -> tx("plugins24_installed_badge"); e.needs != null -> tx("web_needs_trackhop", e.needs); !m.official -> tx("plugins24_note_badge"); else -> null }).joinToString(" · ")
+        if (here || e.needs != null) """<div class="set set-r">${SettingsRows.face("extension", m.name, about)}</div>"""
+        else SettingsRows.button(back, "extension", m.name, about, mapOf("action" to "find", "address" to m.id))
+    }, 3).ifEmpty { """<h2 class="set-h set-3">${th("plugins24_catalog")}</h2>""" })
+    if (said.isNotEmpty()) body.append("""<p class="set-d">${h(said)}</p>""")
+    body.append("""<p class="actions">${Html.postButton(back, tx("plugins24_refresh"), "secondary", mapOf("action" to "refresh"))}</p>""").append(SettingsRows.SCRIPT)
+    send(r.ex, 200, page(tx("plugins24_title"), body.toString()))
 }
+
+/** An installed plugin as the app has it: its switch, and "What it may do" with everything else about it. */
+private fun Web.installedRows(back: String, p: InstalledPlugin, m: com.xlollx.songport.plugins.PluginManifest): List<String> {
+    val store = ServerPlugins.store(env)
+    val policy = ServerPlugins.policy(this)
+    val state = listOfNotNull(
+        p.base.substringAfter("://").substringBefore('/'),
+        tx("web_not_in_the_list").takeIf { !p.listed && policy.allows(p) },
+        when {
+            p.unconfirmed -> tx("web_restored_from_a_backup_waiting_for")
+            p.delisted -> tx("web_taken_out_of_the_list_off")
+            !policy.allows(p) -> tx("web_not_in_the_plugin_list_off")
+            p.restored -> tx("web_restored_from_a_backup_off_until")
+            else -> null
+        },
+        tx("web_an_update_waits_for_you").takeIf { p.pending != null },
+        tx("web_needs_its_key").takeIf { store.keyMissing(p) },
+    ).joinToString(" · ")
+    val usable = !p.delisted && policy.allows(p)
+    // One of a backup comes on through its sheet, never by the switch alone.
+    val first = when {
+        !usable -> """<div class="set set-r">${SettingsRows.face("extension", m.name, state)}</div>"""
+        p.restored -> SettingsRows.button(back, "extension", m.name, state, mapOf("action" to "find", "address" to p.id))
+        else -> SettingsRows.switch("on-${p.id}", "extension", m.name, state, "toggle", "on", p.enabled, mapOf("id" to p.id), to = back)
+    }
+    val more = buildString {
+        append("""<p class="muted">${h(m.description)} · ${th("web_by_version", h(m.author), h(m.version.toString()))}</p>""")
+        p.pendingParsed?.let { next ->
+            append("""<p>${th("web_version_changes_what_you_agreed_to", h(next.version.toString()))}</p><ul>${p.changes.joinToString("") { "<li>${h(changeText(it, next.notice))}</li>" }}</ul>""")
+            if (store.hasKey(p.id) && p.changes.any { it.what == PluginChange.What.ADDRESS }) append("""<p class="muted">$KEY_AGAIN</p>""")
+            append(Html.postButton(back, tx("web_apply_the_update"), "", mapOf("action" to "approve", "id" to p.id, "update" to p.pendingId.orEmpty())))
+        }
+        (m.auth as? PluginAuth.Key)?.takeIf { store.keyMissing(p) }?.let { auth ->
+            append("""<form method="post" action="$back"><input type="hidden" name="action" value="key"><input type="hidden" name="id" value="${h(p.id)}">
+<label>${th("web_kept_with_your_sign_ins_sent", h(auth.label))}<input name="key" type="password" autocomplete="off" required></label> <button>${th("web_lidarr_save")}</button></form>""")
+        }
+        append("""<form method="post" action="$back"><input type="hidden" name="action" value="grant"><input type="hidden" name="id" value="${h(p.id)}">""")
+        m.capabilities.forEach { c -> append("""<label class="check"><input type="checkbox" name="cap" value="${c.key}"${if (c.key in p.granted) " checked" else ""}> ${h(capabilityText(c, m))}</label>""") }
+        append("""<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+        append(Html.postButton(back, env.text("remove"), "secondary danger", mapOf("action" to "remove", "id" to p.id), confirm = tx("web_remove_and_everything_it_kept_here", m.name)))
+    }
+    return listOf(first, SettingsRows.fold("p-${p.id}", "", tx("plugins24_manage"), "", more, open = p.pending != null || store.keyMissing(p)))
+}
+
+/** On a phone what is asked is a sheet over the page, as in the app: beside it, a tap goes back. */
+internal fun shade(back: String) = """<a class="shade ph" href="$back" aria-label="${th("alexa_close")}"></a>"""
 
 private fun Web.consentCard(back: String, token: String, c: PluginInstaller.Candidate): String {
     val m = c.manifest
     val auth = m.auth as? PluginAuth.Key
     return buildString {
-        append("""<div class="card"><h3>${th("plugins24_consent_title", h(m.name))}</h3><p>${h(m.description)}</p><p class="muted">${th("web_by_version", h(m.author), h(m.version.toString()))}${c.host?.let { " · ${th("web_answers_from", h(it))}" } ?: ""}</p>""")
+        append("""${shade(back)}<div class="card ask"><h3>${th("plugins24_consent_title", h(m.name))}</h3><p>${h(m.description)}</p><p class="muted">${th("web_by_version", h(m.author), h(m.version.toString()))}${c.host?.let { " · ${th("web_answers_from", h(it))}" } ?: ""}</p>""")
         if (!c.listed) append("""<p class="err">${th("web_not_in_the_trackhop_plugin_list")}</p>""")
         if (!m.official) append("""<p class="err">${th("web_unofficial_2", h(m.notice.orEmpty()))}</p>""")
-        append("""<form method="post" action="$back"><input type="hidden" name="action" value="allow"><input type="hidden" name="token" value="${h(token)}"><p>""")
-        m.capabilities.forEach { cap -> append("""<label><input type="checkbox" name="cap" value="${cap.key}"${if (cap in c.ticked) " checked" else ""}> ${h(capabilityText(cap, m))}</label><br>""") }
-        append("</p>")
+        append("""<form method="post" action="$back"><input type="hidden" name="action" value="allow"><input type="hidden" name="token" value="${h(token)}">""")
+        m.capabilities.forEach { cap -> append("""<label class="check"><input type="checkbox" name="cap" value="${cap.key}"${if (cap in c.ticked) " checked" else ""}> ${h(capabilityText(cap, m))}</label>""") }
         if (auth != null) append("""<label for="key">${th("web_kept_with_your_sign_ins_sent", h(auth.label))}</label><input id="key" name="key" type="password" autocomplete="off"${if (c.keyKept) """ placeholder="${th("web_the_one_of_the_backup_is")}"""" else " required"}>""")
-        append("""<p><button>${th("plugins24_allow")}</button> <a href="$back">${th("cancel")}</a></p></form></div>""")
+        append("""<p class="two-b"><button>${th("plugins24_allow")}</button> <a class="button secondary" href="$back">${th("cancel")}</a></p></form></div>""")
     }
 }
 

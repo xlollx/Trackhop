@@ -245,12 +245,12 @@ private fun Web.reportPage(token: String, built: ReportText.Built, note: String,
         at = p.last + 1
     }
     text.append(h(built.text.substring(at)))
-    return """${problem?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}<div class="card"><p>${h(t("intro"))}</p>
+    return """${problem?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}<p>${h(t("intro"))}</p>
 <form method="post" action="$COMMUNITY">${keep()}
-<label class="check"><input type="checkbox" name="hide" value="1"${if (c.hideNames) " checked" else ""} onchange="this.form.note.value=document.getElementById('note').value;this.form.submit()"> ${h(t("hide_names"))} <span class="muted">${h(t("hide_names_desc"))}</span></label>
-<label class="check"><input type="checkbox" name="log" value="1"${if (c.includeLog) " checked" else ""} onchange="this.form.note.value=document.getElementById('note').value;this.form.submit()"> ${h(t("include_log"))} <span class="muted">${h(t("include_log_desc"))}</span></label>
+<div class="card set-c"><label class="check sw set-r">${SettingsRows.face("", t("hide_names"), t("hide_names_desc"))}<input type="checkbox" name="hide" value="1"${if (c.hideNames) " checked" else ""} onchange="this.form.note.value=document.getElementById('note').value;this.form.submit()"></label>
+<label class="check sw set-r">${SettingsRows.face("", t("include_log"), t("include_log_desc"))}<input type="checkbox" name="log" value="1"${if (c.includeLog) " checked" else ""} onchange="this.form.note.value=document.getElementById('note').value;this.form.submit()"></label></div>
 <input type="hidden" name="note" value="${h(note)}"><noscript><button class="secondary">OK</button></noscript></form>
-<p><b>${h(t("warning"))}</b></p></div>
+<p class="warn set-warn">${h(t("warning"))}</p>
 <div class="card"><h3>${h(t("text_title"))}</h3><p class="muted">${h(t("text_size", built.lines, kb(built.text)))}${if (built.points.isEmpty()) "" else " · ${h(t("points", built.points.size))} " + built.points.indices.joinToString(" ") { """<a href="#p${it + 1}">${it + 1}</a>""" }}</p>
 <pre id="text">$text</pre></div>
 <form method="post" action="$COMMUNITY" class="card" onsubmit="this.querySelector('button').disabled=true"><input type="hidden" name="action" value="send"><input type="hidden" name="token" value="${h(token)}">
@@ -303,18 +303,19 @@ private fun Web.sentPage(read: Community.Read, new: Boolean, asked: Boolean): St
 }
 
 private fun Web.whatIsSent(): String {
-    fun list(vararg names: String) = names.joinToString("", "<ul>", "</ul>") { "<li>${h(t(it))}</li>" }
-    fun card(title: String, body: String) = """<div class="card"><h3>${h(t(title))}</h3>$body</div>"""
+    fun list(kind: String, vararg names: String) = names.joinToString("", """<ul class="$kind">""", "</ul>") { "<li>${h(t(it))}</li>" }
+    fun card(title: String, body: String) = SettingsRows.section(t(title), listOf(body))
+    fun words(vararg names: String) = names.joinToString("", """<div class="set-b set-own">""", "</div>") { "<p>${h(t(it))}</p>" }
     val sent = community.sent()
-    return card("already_sent", if (sent.isEmpty()) """<p class="muted">${h(t("sent_none"))}</p>""" else sent.joinToString("", "<ul>", "</ul>") { s ->
-        """<li><a href="$COMMUNITY/sent?code=${q(s.code)}"><b>${h(titleOf(s))}</b></a> <span class="muted">· ${h(day(s.sentAt))} · ${kb(s.text)} KB${s.answer?.let { " · " + h(stateText(it)) } ?: ""}</span></li>"""
-    }) +
-        card("leaves", list("leaves_1", "leaves_2", "leaves_3", "leaves_4", "leaves_5", "leaves_6", "leaves_7")) +
-        card("never", list("never_1", "never_2", "never_3", "never_4")) +
-        card("where", "<p>${h(t("where_1"))}</p><p>${h(t("where_2"))}</p>") +
-        card("how_long", "<p>${h(t("how_long_1"))}</p><p>${h(t("how_long_2"))}</p>") +
-        card("ip", "<p>${h(t("ip_1"))}</p>") +
-        card("check", """<ul><li><a href="${CommunityLinks.TEXT}" target="_blank" rel="noopener">${h(t("check_text"))}</a></li><li><a href="${CommunityLinks.DATABASE}" target="_blank" rel="noopener">${h(t("check_database"))}</a></li></ul>""") +
+    return SettingsRows.section(t("already_sent"), if (sent.isEmpty()) listOf("""<div class="set-b set-own">${h(t("sent_none"))}</div>""") else sent.map { s ->
+        SettingsRows.link("$COMMUNITY/sent?code=${q(s.code)}", "forum", titleOf(s), "${day(s.sentAt)} · ${kb(s.text)} KB${s.answer?.let { " · " + stateText(it) } ?: ""}")
+    }, 3) +
+        card("leaves", list("set-yes", "leaves_1", "leaves_2", "leaves_3", "leaves_4", "leaves_5", "leaves_6", "leaves_7")) +
+        card("never", list("set-no", "never_1", "never_2", "never_3", "never_4")) +
+        card("where", words("where_1", "where_2")) +
+        card("how_long", words("how_long_1", "how_long_2")) +
+        card("ip", words("ip_1")) +
+        SettingsRows.section(t("check"), listOf(SettingsRows.link(CommunityLinks.TEXT, "", t("check_text"), "", out = true), SettingsRows.link(CommunityLinks.DATABASE, "", t("check_database"), "", out = true))) +
         """<p><a class="button secondary" href="/settings/plugins">${h(env.text("plugins24_title"))}</a></p>"""
 }
 
@@ -339,24 +340,28 @@ internal fun Web.communityCard(snapshot: com.xlollx.songport.plugins.PluginCatal
     val installed = ServerPlugins.store(env).get(Community.ID)
     val alone = ServerCommunity.alone(env)
     if (!Community.offered || installed == null && !alone || installed == null && PluginInstaller(ServerPlugins.policy(this)).community(snapshot) == null) return ""
-    val what = """<a class="button secondary" href="$COMMUNITY/what">${h(t("what"))}</a>"""
-    val state = when { installed == null -> null; !alone -> h(sharedReason()); installed.delisted -> tx("web_taken_out_of_the_list_off"); !installed.enabled -> tx("web_word_off"); else -> null }
-    return """<div class="card" id="community"><h3>${th("web_trackhop_community")} <span class="badge">${h(t("official"))}</span></h3><p>${h(t("desc"))}</p>${state?.let { """<p class="muted">$it</p>""" } ?: ""}<p>""" +
+    val state = when { installed == null -> null; !alone -> sharedReason(); installed.delisted -> tx("web_taken_out_of_the_list_off"); else -> null }
+    val name = tx("web_trackhop_community")
+    val back = "/settings/plugins"
+    return SettingsRows.section(name, listOf(
         when {
-            installed == null -> Html.postButton("/settings/plugins", env.text("plugins24_add"), "", mapOf("action" to "find", "address" to Community.ID)) + " " + what
-            else -> (if (community.active) """<a class="button" href="$COMMUNITY">${h(t("report"))}</a> """ else "") + what + " " +
-                (if (installed.delisted || !alone) "" else Html.postButton("/settings/plugins", if (installed.enabled) tx("charts_spotify_off") else tx("bell_turn_on"), "secondary", mapOf("action" to "toggle", "id" to Community.ID, "on" to if (installed.enabled) "0" else "1"))) +
-                """ <a class="button secondary" href="$COMMUNITY/remove">${h(env.text("remove"))}</a>"""
-        } + "</p></div>"
+            installed == null -> SettingsRows.button(back, "extension", env.text("plugins24_add"), "", mapOf("action" to "find", "address" to Community.ID))
+            state != null && (installed.delisted || !alone) -> """<div class="set set-r">${SettingsRows.face("extension", name, state)}</div>"""
+            else -> SettingsRows.switch("community", "extension", name, "", "toggle", "on", installed.enabled, mapOf("id" to Community.ID), to = back)
+        },
+        if (community.active) SettingsRows.link(COMMUNITY, "bug_report", t("report"), "") else "",
+        SettingsRows.link("$COMMUNITY/what", "forum", t("what"), if (installed != null) t("already_sent") else ""),
+        if (installed == null) "" else """<a class="set set-r set-rm" href="$COMMUNITY/remove">${SettingsRows.face("", env.text("remove"), "")}</a>""",
+    ), 3, t("official") + " · " + t("desc"))
 }
 
 /** The consent: what adding it does and does not do. Allowing it sends nothing. */
-internal fun Web.communityConsent(back: String, token: String): String = """<div class="card"><h3>${h(t("sheet_title"))}</h3><p class="muted">${h(t("sheet_by"))}</p>
-<p><b>${h(t("can"))}</b></p><ul><li>${h(t("can_1"))}</li><li>${h(t("can_2"))}</li></ul>
-<p><b>${h(t("cannot"))}</b></p><ul><li>${h(t("cannot_1"))}</li><li>${h(t("cannot_2"))}</li><li>${h(t("cannot_3"))}</li></ul>
+internal fun Web.communityConsent(back: String, token: String): String = """${shade(back)}<div class="card ask"><h3>${h(t("sheet_title"))}</h3><p class="muted">${h(t("sheet_by"))}</p>
+<p><b>${h(t("can"))}</b></p><ul class="set-yes"><li>${h(t("can_1"))}</li><li>${h(t("can_2"))}</li></ul>
+<p><b>${h(t("cannot"))}</b></p><ul class="set-no"><li>${h(t("cannot_1"))}</li><li>${h(t("cannot_2"))}</li><li>${h(t("cannot_3"))}</li></ul>
 <p>${h(t("sheet_where"))} <a href="$COMMUNITY/what">${h(t("what"))}</a></p>
 <form method="post" action="$back"><input type="hidden" name="action" value="allow"><input type="hidden" name="token" value="${h(token)}"><input type="hidden" name="cap" value="report">
-<p><button>${h(env.text("plugins24_add"))}</button> <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></form></div>"""
+<p class="two-b"><button>${h(env.text("plugins24_add"))}</button> <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></form></div>"""
 
 /** "Report a problem" where something went wrong (the log's page, a sync whose last run failed): only once the plugin is added. */
 internal fun Web.communityButton(job: String? = null): String =
