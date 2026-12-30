@@ -1354,6 +1354,13 @@ rows:
   remove: 'no'
   how: *id003
   where: links
+- name: AWA
+  group: streaming
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how: *id003
+  where: links
 - name: Anghami
   group: streaming
   read: 'yes'

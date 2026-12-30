@@ -132,6 +132,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         GaanaProvider.takeUnless { officialOnly },
         com.xlollx.songport.providers.TunefindProvider.takeUnless { officialOnly },
         com.xlollx.songport.providers.LineMusicProvider.takeUnless { officialOnly },
+        com.xlollx.songport.providers.AwaProvider.takeUnless { officialOnly },
     ),
 )
 

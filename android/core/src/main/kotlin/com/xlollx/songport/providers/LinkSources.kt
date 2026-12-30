@@ -7,6 +7,7 @@ import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.Relay
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.sync.AnghamiPublic
+import com.xlollx.songport.sync.AwaPublic
 import com.xlollx.songport.sync.GaanaPublic
 import com.xlollx.songport.sync.JioSaavnPublic
 import com.xlollx.songport.sync.LineMusicPublic
@@ -211,4 +212,29 @@ object LineMusicProvider : LinkSource() {
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = reading(ctx) { LineMusicPublic.info(playlistId) }
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = runCatching { LineMusicPublic.version(playlistId) }.getOrNull()
     override fun webSearchUrl(ctx: Env, query: String): String = "${LineMusicPublic.SITE}/webapp/search?query=${Http.enc(query)}"
+}
+
+/** AWA: public playlists from a link, read-only, no account (sync/AwaPublic): the first 200 songs, all its page lists. Not in the store builds at all. */
+object AwaProvider : LinkSource() {
+    override val serviceId = AwaPublic.SERVICE
+    override val displayName = "AWA"
+    override val brandColor = 0xFF111111
+    override val noteName = "provider_note_awa"
+
+    private suspend fun <T> reading(ctx: Env, block: suspend () -> T): T = try {
+        block()
+    } catch (e: AwaPublic.NotPublic) {
+        throw ProviderException(ctx.text("awa_not_public"), e, 404)
+    } catch (e: AwaPublic.Changed) {
+        throw ProviderException(ctx.text("awa_changed"), e)
+    }
+
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = reading(ctx) {
+        AwaPublic.tracks(playlistId).also { notGiven[playlistId] = it.missing }.songs
+    }
+    override val givesInParts = true
+    private val notGiven = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    override fun leftOut(playlistId: String): Int = notGiven[playlistId] ?: 0
+    override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = reading(ctx) { AwaPublic.info(playlistId) }
+    override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = runCatching { AwaPublic.version(playlistId) }.getOrNull()
 }

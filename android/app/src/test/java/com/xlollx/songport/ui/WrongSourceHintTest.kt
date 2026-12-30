@@ -15,6 +15,7 @@ import com.xlollx.songport.providers.TunefindBridgeProvider
 import com.xlollx.songport.providers.YouTubeBridgeProvider
 import com.xlollx.songport.providers.YouTubeProvider
 import com.xlollx.songport.sync.AnghamiPublic
+import com.xlollx.songport.sync.AwaPublic
 import com.xlollx.songport.sync.GaanaPublic
 import com.xlollx.songport.sync.JioSaavnPublic
 import com.xlollx.songport.sync.LineMusicPublic
@@ -46,6 +47,7 @@ class WrongSourceHintTest {
     private val jioSaavn = "https://www.jiosaavn.com/featured/best-of-2000s-hindi/w,zEBfumNkQGSw2I1RxdhQ__"
     private val kkbox = "https://www.kkbox.com/tw/tc/playlist/4nUZM-TY2aVxZ2xaA-"
     private val lineMusic = "https://music.line.me/webapp/playlist/upiTestList_-01"
+    private val awa = "https://s.awa.fm/playlist/official.testlist01"
     private val tunefind = "https://www.tunefind.com/show/4242/season-2/77"
     private val playlistFile = "https://example.org/lists/road%20trip.xspf"
 
@@ -68,6 +70,7 @@ class WrongSourceHintTest {
         GaanaPublic.SERVICE to gaana, GaanaBridgeProvider.SERVICE to gaana,
         JioSaavnPublic.SERVICE to jioSaavn, KkboxProvider.SERVICE to kkbox,
         LineMusicPublic.SERVICE to lineMusic,
+        AwaPublic.SERVICE to awa,
         TunefindPublic.SERVICE to tunefind, TunefindBridgeProvider.SERVICE to tunefind,
         PlaylistUrlProvider.SERVICE to playlistFile,
     )

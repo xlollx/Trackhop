@@ -1710,6 +1710,7 @@ if (location.hash.length > 1) {
         com.xlollx.songport.sync.JioSaavnPublic.SERVICE -> "https://www.jiosaavn.com/featured/…"
         com.xlollx.songport.sync.GaanaPublic.SERVICE -> "https://gaana.com/playlist/…"
         com.xlollx.songport.sync.LineMusicPublic.SERVICE -> "https://music.line.me/webapp/playlist/…"
+        com.xlollx.songport.sync.AwaPublic.SERVICE -> "https://s.awa.fm/playlist/…"
         com.xlollx.songport.sync.TunefindPublic.SERVICE -> "https://www.tunefind.com/show/…"
         com.xlollx.songport.providers.PlaylistUrlProvider.SERVICE -> "https://example.org/my-playlist.xspf"
         else -> "https://soundcloud.com/user/sets/…"

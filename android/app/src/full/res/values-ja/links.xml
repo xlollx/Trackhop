@@ -5,5 +5,9 @@
     <string name="provider_note_linemusic">LINE MUSIC の公開プレイリストを読み取り専用・ログインなしで：プレイリストのリンク（music.line.me/webapp/playlist/…）を同期の元として貼り付けます。公式のインターフェースではないため、サイトが変わると動かなくなることがあります。</string>
     <string name="linemusic_not_public">この LINE MUSIC のプレイリストは非公開か存在しません：公開リンクのみ使えます</string>
     <string name="linemusic_changed">LINE MUSIC のサイトが変わりました。Trackhop の更新が必要です</string>
-    <string name="whats_new_26_more_links">LINE MUSIC：公開プレイリストのリンクを同期の元にできます。アカウントは不要です。</string>
+    <string name="awa_label">AWA（公開リンク・非公式）</string>
+    <string name="provider_note_awa">AWA の公開プレイリストを読み取り専用・ログインなしで：プレイリストのリンク（s.awa.fm/playlist/…）を同期の元として貼り付けます。サイトに表示されるのはプレイリストの最初の 200 曲で、読み取れるのもその曲だけです。公式のインターフェースではないため、サイトが変わると動かなくなることがあります。</string>
+    <string name="awa_not_public">この AWA のプレイリストは非公開か存在しません：公開リンクのみ使えます</string>
+    <string name="awa_changed">AWA のサイトが変わりました。Trackhop の更新が必要です</string>
+    <string name="whats_new_26_more_links">LINE MUSIC、AWA：公開プレイリストのリンクを同期の元にできます。アカウントは不要です。</string>
 </resources>

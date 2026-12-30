@@ -5,5 +5,9 @@
     <string name="provider_note_linemusic">Öffentliche Playlists von LINE MUSIC, nur lesen und ohne Anmeldung: Füge den Link der Playlist (music.line.me/webapp/playlist/…) als Quelle einer Sync ein. Keine offizielle Schnittstelle: Sie kann aufhören zu funktionieren, wenn sich die Seite ändert.</string>
     <string name="linemusic_not_public">Diese LINE MUSIC-Playlist ist privat oder existiert nicht: Nur öffentliche Links funktionieren</string>
     <string name="linemusic_changed">LINE MUSIC hat seine Seite geändert; Trackhop braucht ein Update</string>
-    <string name="whats_new_26_more_links">LINE MUSIC: Der Link einer öffentlichen Playlist kann die Quelle einer Sync sein, ohne Konto.</string>
+    <string name="awa_label">AWA (öffentliche Links, inoffiziell)</string>
+    <string name="provider_note_awa">Öffentliche Playlists von AWA, nur lesen und ohne Anmeldung: Füge den Link der Playlist (s.awa.fm/playlist/…) als Quelle einer Sync ein. Die Seite zeigt die ersten 200 Titel einer Playlist, und nur diese lassen sich lesen. Keine offizielle Schnittstelle: Sie kann aufhören zu funktionieren, wenn sich die Seite ändert.</string>
+    <string name="awa_not_public">Diese AWA-Playlist ist privat oder existiert nicht: Nur öffentliche Links funktionieren</string>
+    <string name="awa_changed">AWA hat seine Seite geändert; Trackhop braucht ein Update</string>
+    <string name="whats_new_26_more_links">LINE MUSIC und AWA: Der Link einer öffentlichen Playlist kann die Quelle einer Sync sein, ohne Konto.</string>
 </resources>

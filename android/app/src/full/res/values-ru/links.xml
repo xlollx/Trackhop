@@ -5,5 +5,9 @@
     <string name="provider_note_linemusic">Публичные плейлисты LINE MUSIC, только чтение и без входа: вставьте ссылку на плейлист (music.line.me/webapp/playlist/…) как источник синхронизации. Это не официальный интерфейс: он может перестать работать, если сайт изменится.</string>
     <string name="linemusic_not_public">Этот плейлист LINE MUSIC закрыт или не существует: работают только публичные ссылки</string>
     <string name="linemusic_changed">Сайт LINE MUSIC изменился; Trackhop нужно обновить</string>
-    <string name="whats_new_26_more_links">LINE MUSIC: ссылка на публичный плейлист может быть источником синхронизации, аккаунт не нужен.</string>
+    <string name="awa_label">AWA (публичные ссылки, неофициально)</string>
+    <string name="provider_note_awa">Публичные плейлисты AWA, только чтение и без входа: вставьте ссылку на плейлист (s.awa.fm/playlist/…) как источник синхронизации. Сайт показывает первые 200 треков плейлиста, и прочитать можно только их. Это не официальный интерфейс: он может перестать работать, если сайт изменится.</string>
+    <string name="awa_not_public">Этот плейлист AWA закрыт или не существует: работают только публичные ссылки</string>
+    <string name="awa_changed">Сайт AWA изменился; Trackhop нужно обновить</string>
+    <string name="whats_new_26_more_links">LINE MUSIC и AWA: ссылка на публичный плейлист может быть источником синхронизации, аккаунт не нужен.</string>
 </resources>

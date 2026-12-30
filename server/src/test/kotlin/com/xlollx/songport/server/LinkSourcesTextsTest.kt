@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.providers.AwaProvider
 import com.xlollx.songport.providers.LineMusicProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -10,7 +11,7 @@ class LinkSourcesTextsTest {
     private val languages = listOf(null, "it", "de", "es", "fr", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-CN")
 
     @Test fun theirTextsAreHereInEveryLanguage() {
-        for (p in listOf(LineMusicProvider)) for (name in listOf("${p.serviceId}_label", "${p.serviceId}_not_public", "${p.serviceId}_changed", p.noteName!!)) {
+        for (p in listOf(LineMusicProvider, AwaProvider)) for (name in listOf("${p.serviceId}_label", "${p.serviceId}_not_public", "${p.serviceId}_changed", p.noteName!!)) {
             val said = languages.map { Strings.load(it).text(name) }
             assertTrue("$name: $said", said.none { it == name || it.isBlank() })
             assertEquals("$name is translated", languages.size, said.toSet().size)

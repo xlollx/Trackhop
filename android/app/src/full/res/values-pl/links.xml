@@ -5,5 +5,9 @@
     <string name="provider_note_linemusic">Publiczne playlisty LINE MUSIC, tylko do odczytu i bez logowania: wklej link playlisty (music.line.me/webapp/playlist/…) jako źródło synchronizacji. To nie jest oficjalny interfejs: może przestać działać, gdy strona się zmieni.</string>
     <string name="linemusic_not_public">Ta playlista LINE MUSIC jest prywatna lub nie istnieje: działają tylko publiczne linki</string>
     <string name="linemusic_changed">Strona LINE MUSIC się zmieniła; Trackhop wymaga aktualizacji</string>
-    <string name="whats_new_26_more_links">LINE MUSIC: link do publicznej playlisty może być źródłem synchronizacji, bez konta.</string>
+    <string name="awa_label">AWA (publiczne linki, nieoficjalnie)</string>
+    <string name="provider_note_awa">Publiczne playlisty AWA, tylko do odczytu i bez logowania: wklej link playlisty (s.awa.fm/playlist/…) jako źródło synchronizacji. Strona pokazuje pierwsze 200 utworów playlisty i tylko te można odczytać. To nie jest oficjalny interfejs: może przestać działać, gdy strona się zmieni.</string>
+    <string name="awa_not_public">Ta playlista AWA jest prywatna lub nie istnieje: działają tylko publiczne linki</string>
+    <string name="awa_changed">Strona AWA się zmieniła; Trackhop wymaga aktualizacji</string>
+    <string name="whats_new_26_more_links">LINE MUSIC i AWA: link do publicznej playlisty może być źródłem synchronizacji, bez konta.</string>
 </resources>

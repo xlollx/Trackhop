@@ -41,6 +41,7 @@ object WrongSource {
         "gaana" to "Gaana",
         "kkbox" to "KKBOX",
         "linemusic" to "LINE MUSIC",
+        "awa" to "AWA",
         "tunefind" to "Tunefind",
         "playlisturl" to "Playlist file",
     )

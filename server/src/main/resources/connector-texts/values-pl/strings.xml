@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="one">%1$s minutę</item><item quantity="few">%1$s minuty</item><item quantity="many">%1$s minut</item><item quantity="other">%1$s minut</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">Dodaje i usuwa osoby, ustawia hasła i uprawnienia.</string>
     <string name="web_unofficial_connectors">Nieoficjalne konektory</string>
-    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer i Audiomack z ciasteczkami przeglądarki; linki NetEase, QQ Music, JioSaavn, Gaana, LINE MUSIC, Tunefind i SoundCloud. Serwisom może się to nie podobać: konto może zostać ograniczone.</string>
+    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer i Audiomack z ciasteczkami przeglądarki; linki NetEase, QQ Music, JioSaavn, Gaana, LINE MUSIC, AWA, Tunefind i SoundCloud. Serwisom może się to nie podobać: konto może zostać ograniczone.</string>
     <string name="web_radio_syncs">Synchronizacje radia</string>
     <string name="web_the_server_listens_to_a_station">Serwer godzinami słucha stacji: zużywa to jego łącze.</string>
     <string name="web_folders_on_the_server">Foldery na serwerze</string>
