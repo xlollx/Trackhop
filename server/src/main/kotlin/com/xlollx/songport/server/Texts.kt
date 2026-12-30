@@ -100,6 +100,8 @@ internal fun progressSaid(p: com.xlollx.songport.model.Progress): String? = if (
     com.xlollx.songport.model.Progress.Step.REMOVING -> tx("progress_removing", p.total)
     com.xlollx.songport.model.Progress.Step.BACKUP -> tx("tools_progress_backup", p.done, p.total)
     com.xlollx.songport.model.Progress.Step.DEDUPE -> tx("tools_progress_dedupe", p.done, p.total)
+    com.xlollx.songport.model.Progress.Step.ORDERING -> tx("unplayable_step_move")
+    com.xlollx.songport.model.Progress.Step.HELD -> tx("unplayable_step_held")
 }
 
 /** A colour's name, by its key ("red"). */

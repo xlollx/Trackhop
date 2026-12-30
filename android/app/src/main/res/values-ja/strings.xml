@@ -5559,6 +5559,14 @@
     <string name="fileup_same_names">すでにある同じ名前のプレイリストを更新: %1$s</string>
     <string name="fileup_look">変更を見る</string>
     <string name="fileup_expired">このファイルはもうここにありません（1時間が過ぎました）。もう一度選んでください。</string>
+    <string name="unplayable_step_read">プレイリストをもう一度読み込み中です。長いものは 1～2 分かかります…</string>
+    <string name="unplayable_step_move">元の位置に移動しています…</string>
+    <string name="unplayable_step_held">待機中: Trackhop がこのプレイリストで作業しています…</string>
+    <string name="unplayable_undoing">最後の修正を元に戻しています…</string>
+    <string name="unplayable_put_in">このバージョンは Trackhop が入れたものですが、%1$s ではこれも再生できません。別のものを選ぶ、このままにする、削除する、から選んでください。</string>
+    <string name="unplayable_still">%1$s で再生できない新しいバージョン: %2$d 件。リストに表示しています。</string>
+    <string name="unplayable_fine">「このままでよい」としたためリストにない項目: %1$d 件</string>
+    <string name="unplayable_fine_again">もう一度確認する</string>
     <string name="whats_new_26_match_title">より納得できるマッチング</string>
     <string name="whats_new_26_match_body">曲名、アーティスト、アルバム、長さ、トラック番号をまとめて見るようになりました。同じ曲の別バージョンや、別のアーティストの同じ曲名は、確認なしには選ばれず、理由も表示されます。これまでのマッチはそのままです。今の基準で疑わしいものだけ、一度だけ確認します。更新後、以前見つからなかった曲をもう一度探します。</string>
     <string name="whats_new_26_multi_title">マルチ同期が何をしたかわかる</string>

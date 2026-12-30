@@ -156,6 +156,15 @@ object SongSwaps {
         PlaylistNotices.drop(env, PlaylistNotices.Kind.GONE, provider, playlistId, songId)
     }
 
+    /** Whether the person said so of [songId]. */
+    fun acceptedGone(env: Env, provider: String, playlistId: String, songId: String): Boolean = answers(env).let { a -> goneKeys(provider, playlistId, songId).any { a[it] == "1" } }
+
+    /** The answer taken back: the song is asked about as any other. */
+    fun askAgain(env: Env, provider: String, playlistId: String, songId: String) {
+        val a = answers(env)
+        goneKeys(provider, playlistId, songId).forEach { if (a[it] != null) a[it] = "" }
+    }
+
     /** The whole of [e] taken off the list: fine as it is, each song of it, or the next look would bring it back. */
     fun acceptAll(env: Env, e: PlaylistNotices.Entry) {
         val answers = answers(env)
@@ -171,6 +180,8 @@ object SongSwaps {
     private fun answer(provider: String, playlistId: String, p: PlaylistNotices.Pair) =
         "$provider|$playlistId|${p.was.id}>${p.now.id}" + if (p.was.id == p.now.id) "|${p.now.durationMs / 1000}|${p.now.isrcNorm.orEmpty()}" else ""
     private fun gone(provider: String, playlistId: String, songId: String) = "$provider|$playlistId|$songId"
+    /** Answered by itself, or among the ones a long notice kept only a mark of ([acceptAll]). */
+    private fun goneKeys(provider: String, playlistId: String, songId: String) = listOf(gone(provider, playlistId, songId), "$provider|$playlistId#${PlaylistNotices.mark('w', songId)}")
 
     // ------------------------------------------------------------------ each reading
 
@@ -258,12 +269,20 @@ object SongSwaps {
     /** The songs of [playlistId] that no longer play, all of them: the new ones are noted, those that play again (or are not there) go, unless the listing was not [whole]. */
     internal fun noteGone(env: Env, provider: String, playlistId: String, name: String, songs: List<Track>, now: Long, whole: Boolean = true) {
         val ids = songs.mapTo(HashSet()) { it.id }
-        if (whole) known(env, PlaylistNotices.Kind.GONE, provider, playlistId)?.went?.filter { it.id !in ids }
-            ?.forEach { PlaylistNotices.drop(env, PlaylistNotices.Kind.GONE, provider, playlistId, it.id) }
-        val answers = answers(env)
-        val news = songs.distinctBy { it.id }.filter { answers[gone(provider, playlistId, it.id)] != "1" && answers["$provider|$playlistId#${PlaylistNotices.mark('w', it.id)}"] != "1" }
+        if (whole) settleGone(env, provider, playlistId, ids)
+        val news = songs.distinctBy { it.id }.filter { !acceptedGone(env, provider, playlistId, it.id) }
         if (news.isNotEmpty()) PlaylistNotices.put(env, PlaylistNotices.Kind.GONE, provider, playlistId, name, went = news, now = now)
     }
+
+    /** The songs of [playlistId] the news says no longer play and [unplayable] (ids, all the service lists as such now) lacks: nothing left to say of them. */
+    internal fun settleGone(env: Env, provider: String, playlistId: String, unplayable: Set<String>) {
+        known(env, PlaylistNotices.Kind.GONE, provider, playlistId)?.went?.filter { it.id !in unplayable }
+            ?.forEach { PlaylistNotices.drop(env, PlaylistNotices.Kind.GONE, provider, playlistId, it.id) }
+    }
+
+    /** Whether the news has [songId] among the ones of [playlistId] that no longer play. */
+    internal fun notedGone(env: Env, provider: String, playlistId: String, songId: String): Boolean =
+        known(env, PlaylistNotices.Kind.GONE, provider, playlistId)?.let { e -> e.went.any { it.id == songId } || PlaylistNotices.mark('w', songId) in e.rest } == true
 
     private fun known(env: Env, kind: PlaylistNotices.Kind, provider: String, playlistId: String) =
         PlaylistNotices.entries(env).firstOrNull { it.of(kind, provider, playlistId) }

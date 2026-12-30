@@ -6090,6 +6090,14 @@
     <string name="fileup_same_names">Zaktualizuj playlisty o tej samej nazwie, które już tu są: %1$s</string>
     <string name="fileup_look">Zobacz zmiany</string>
     <string name="fileup_expired">Tego pliku już tu nie ma (minęła godzina): wybierz go ponownie.</string>
+    <string name="unplayable_step_read">Ponowne odczytywanie playlisty: długa zajmuje minutę lub dwie…</string>
+    <string name="unplayable_step_move">Przenoszenie na właściwe miejsca…</string>
+    <string name="unplayable_step_held">Oczekiwanie: Trackhop już pracuje nad tą playlistą…</string>
+    <string name="unplayable_undoing">Cofanie ostatniej poprawki…</string>
+    <string name="unplayable_put_in">Tę wersję wstawił Trackhop, a %1$s też jej nie odtwarza. Wybierz inną, zostaw ją tak albo usuń.</string>
+    <string name="unplayable_still">Nowe wersje, których %1$s też nie odtwarza: %2$d. Są na liście.</string>
+    <string name="unplayable_fine">Poza listą, bo tak jest dobrze: %1$d</string>
+    <string name="unplayable_fine_again">Zapytaj mnie ponownie</string>
     <string name="whats_new_26_match_title">Dopasowania, które mają więcej sensu</string>
     <string name="whats_new_26_match_body">Trackhop patrzy teraz razem na tytuł, wykonawcę, album, długość i numer utworu. Inna wersja utworu albo ten sam tytuł innego wykonawcy nie jest już wybierany bez pytania, a ty widzisz dlaczego. Twoje dopasowania zostają: o takie, które teraz budzi wątpliwości, zapyta raz. Po aktualizacji utwory, których wcześniej nie znaleziono, są szukane jeszcze raz.</string>
     <string name="whats_new_26_multi_title">Synchronizacja wielokrotna mówi, co zrobiła</string>

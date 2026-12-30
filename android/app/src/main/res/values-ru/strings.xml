@@ -6088,6 +6088,14 @@
     <string name="fileup_same_names">Обновить плейлисты с тем же названием, которые уже здесь: %1$s</string>
     <string name="fileup_look">Посмотреть изменения</string>
     <string name="fileup_expired">Этого файла здесь больше нет (прошёл час): выбери его ещё раз.</string>
+    <string name="unplayable_step_read">Плейлист читается ещё раз: длинный занимает минуту-две…</string>
+    <string name="unplayable_step_move">Расставляем по местам…</string>
+    <string name="unplayable_step_held">Ожидание: Trackhop уже работает с этим плейлистом…</string>
+    <string name="unplayable_undoing">Отменяем последнее исправление…</string>
+    <string name="unplayable_put_in">Эту версию поставил Trackhop, но %1$s не воспроизводит и её. Выберите другую, оставьте как есть или удалите.</string>
+    <string name="unplayable_still">Новые версии, которые %1$s тоже не воспроизводит: %2$d. Они в списке.</string>
+    <string name="unplayable_fine">Не в списке, потому что вы оставили их как есть: %1$d</string>
+    <string name="unplayable_fine_again">Спросить снова</string>
     <string name="whats_new_26_match_title">Более точный подбор песен</string>
     <string name="whats_new_26_match_body">Trackhop теперь смотрит сразу на название, исполнителя, альбом, длину и номер трека. Другая версия песни или песня с тем же названием у другого исполнителя больше не берётся без вопроса, и видно почему. Ваши совпадения остаются: о том, что теперь вызывает сомнения, вас спросят один раз. После обновления ненайденные раньше песни ищутся ещё раз.</string>
     <string name="whats_new_26_multi_title">Мультисинхронизация говорит, что она сделала</string>

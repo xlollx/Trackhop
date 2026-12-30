@@ -5735,6 +5735,14 @@
     <string name="fileup_same_names">Mettre à jour les playlists du même nom déjà ici : %1$s</string>
     <string name="fileup_look">Voir les changements</string>
     <string name="fileup_expired">Ce fichier n\'est plus ici (une heure est passée) : choisis-le à nouveau.</string>
+    <string name="unplayable_step_read">Relecture de la playlist : une longue prend une minute ou deux…</string>
+    <string name="unplayable_step_move">Remise à leur place…</string>
+    <string name="unplayable_step_held">En attente : Trackhop travaille déjà sur cette playlist…</string>
+    <string name="unplayable_undoing">Annulation de la dernière correction…</string>
+    <string name="unplayable_put_in">Cette version a été mise par Trackhop, et %1$s ne la lit pas non plus. Choisis-en une autre, laisse-la comme ça ou retire-la.</string>
+    <string name="unplayable_still">Nouvelles versions que %1$s ne lit pas non plus : %2$d. Elles sont dans la liste.</string>
+    <string name="unplayable_fine">Pas dans la liste, car tu as dit que c\'est bien comme ça : %1$d</string>
+    <string name="unplayable_fine_again">Me redemander</string>
     <string name="whats_new_26_match_title">Des correspondances plus logiques</string>
     <string name="whats_new_26_match_body">Trackhop regarde maintenant ensemble le titre, l\'artiste, l\'album, la durée et le numéro de piste. Une autre version d\'un titre, ou le même titre par un autre artiste, n\'est plus prise sans te demander, et il te dit pourquoi. Tes correspondances restent : pour celle qui paraît douteuse, il te demande une seule fois. Après la mise à jour, les titres introuvables avant sont cherchés encore une fois.</string>
     <string name="whats_new_26_multi_title">Une sync multiple dit ce qu\'elle a fait</string>

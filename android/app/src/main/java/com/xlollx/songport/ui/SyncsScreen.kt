@@ -2632,6 +2632,8 @@ internal fun progressText(p: Progress?): String = when (p?.step) {
     Progress.Step.REMOVING -> stringResource(R.string.progress_removing, p?.total ?: 0) + (p?.label?.let { " · $it" } ?: "")
     Progress.Step.BACKUP -> stringResource(R.string.tools_progress_backup, p?.done ?: 0, p?.total ?: 0)
     Progress.Step.DEDUPE -> stringResource(R.string.tools_progress_dedupe, p?.done ?: 0, p?.total ?: 0)
+    Progress.Step.ORDERING -> stringResource(R.string.unplayable_step_move)
+    Progress.Step.HELD -> stringResource(R.string.unplayable_step_held)
 }
 
 // ---------------------------------------------------------------------------------------------

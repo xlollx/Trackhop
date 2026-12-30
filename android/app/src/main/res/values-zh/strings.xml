@@ -5559,6 +5559,14 @@
     <string name="fileup_same_names">更新这里已有的同名歌单：%1$s</string>
     <string name="fileup_look">查看更改</string>
     <string name="fileup_expired">这个文件已不在这里（已过一小时）：请重新选择。</string>
+    <string name="unplayable_step_read">正在重新读取歌单：较长的歌单需要一两分钟…</string>
+    <string name="unplayable_step_move">正在移到原来的位置…</string>
+    <string name="unplayable_step_held">等待中：Trackhop 正在处理这个歌单…</string>
+    <string name="unplayable_undoing">正在撤销上次修复…</string>
+    <string name="unplayable_put_in">这个版本是 Trackhop 放进去的，但 %1$s 也无法播放。请另选一个、保持现状或将其移除。</string>
+    <string name="unplayable_still">%1$s 同样无法播放的新版本：%2$d 个。它们在列表中。</string>
+    <string name="unplayable_fine">因你选择保持现状而未列出：%1$d 个</string>
+    <string name="unplayable_fine_again">再次询问我</string>
     <string name="whats_new_26_match_title">更合理的匹配</string>
     <string name="whats_new_26_match_body">Trackhop 现在会同时参考标题、艺人、专辑、时长和曲目编号。同一首歌的其他版本，或其他艺人的同名歌曲，不再未经询问就采用，并且会说明原因。你已有的匹配会保留：现在看来可疑的，只会问你一次。更新后，之前没找到的歌曲会再查找一次。</string>
     <string name="whats_new_26_multi_title">多目标同步会说明做了什么</string>

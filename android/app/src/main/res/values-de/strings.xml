@@ -5726,6 +5726,14 @@
     <string name="fileup_same_names">Vorhandene Playlists mit demselben Namen aktualisieren: %1$s</string>
     <string name="fileup_look">Änderungen ansehen</string>
     <string name="fileup_expired">Diese Datei ist nicht mehr hier (eine Stunde ist vergangen): Wähle sie erneut.</string>
+    <string name="unplayable_step_read">Playlist wird noch einmal gelesen: bei einer langen dauert das ein, zwei Minuten…</string>
+    <string name="unplayable_step_move">Sie kommen an ihren Platz…</string>
+    <string name="unplayable_step_held">Warten: Trackhop arbeitet schon an dieser Playlist…</string>
+    <string name="unplayable_undoing">Letzte Korrektur wird rückgängig gemacht…</string>
+    <string name="unplayable_put_in">Diese Version hat Trackhop eingesetzt, und %1$s spielt auch sie nicht ab. Wähle eine andere, lass sie so oder entferne sie.</string>
+    <string name="unplayable_still">Neue Versionen, die %1$s auch nicht abspielt: %2$d. Sie stehen in der Liste.</string>
+    <string name="unplayable_fine">Nicht in der Liste, weil sie für dich so passen: %1$d</string>
+    <string name="unplayable_fine_again">Frag mich wieder</string>
     <string name="whats_new_26_match_title">Zuordnungen, die mehr Sinn ergeben</string>
     <string name="whats_new_26_match_body">Trackhop schaut jetzt zugleich auf Titel, Künstler, Album, Länge und Titelnummer. Eine andere Version eines Songs oder derselbe Titel von jemand anderem wird nicht mehr ohne Rückfrage genommen, und du siehst, warum. Deine Zuordnungen bleiben: Bei einer, die jetzt zweifelhaft wirkt, wirst du einmal gefragt. Nach dem Update werden früher nicht gefundene Songs noch einmal gesucht.</string>
     <string name="whats_new_26_multi_title">Ein Multi-Sync sagt, was er getan hat</string>

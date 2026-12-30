@@ -5724,6 +5724,14 @@
     <string name="fileup_same_names">Burada zaten bulunan aynı adlı çalma listelerini güncelle: %1$s</string>
     <string name="fileup_look">Değişikliklere bak</string>
     <string name="fileup_expired">Bu dosya artık burada değil (bir saat geçti): yeniden seç.</string>
+    <string name="unplayable_step_read">Çalma listesi yeniden okunuyor: uzun bir liste bir iki dakika sürer…</string>
+    <string name="unplayable_step_move">Yerlerine taşınıyor…</string>
+    <string name="unplayable_step_held">Bekleniyor: Trackhop zaten bu çalma listesi üzerinde çalışıyor…</string>
+    <string name="unplayable_undoing">Son düzeltme geri alınıyor…</string>
+    <string name="unplayable_put_in">Bu sürümü Trackhop koydu, ama %1$s bunu da çalmıyor. Başka birini seç, böyle bırak ya da kaldır.</string>
+    <string name="unplayable_still">%1$s hizmetinin yine çalmadığı yeni sürümler: %2$d. Listedeler.</string>
+    <string name="unplayable_fine">Böyle iyi dediğin için listede olmayanlar: %1$d</string>
+    <string name="unplayable_fine_again">Bana yeniden sor</string>
     <string name="whats_new_26_match_title">Daha mantıklı eşleşmeler</string>
     <string name="whats_new_26_match_body">Trackhop artık başlığa, sanatçıya, albüme, süreye ve parça numarasına birlikte bakıyor. Bir şarkının başka bir sürümü ya da başka bir sanatçının aynı adlı şarkısı artık sana sorulmadan alınmıyor ve nedeni yazıyor. Eşleşmelerin kalıyor: şimdi şüpheli görünen biri için bir kez sorulur. Güncellemeden sonra, daha önce bulunamayan şarkılar bir kez daha aranır.</string>
     <string name="whats_new_26_multi_title">Çoklu senkronizasyon ne yaptığını söylüyor</string>

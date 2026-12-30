@@ -145,6 +145,20 @@ object PlaylistNotices {
         runCatching { onPut?.invoke(env) }
     }
 
+    /**
+     * Songs dropped from an entry of [kind] and true again because the person undid what they had done: back in
+     * it, and no news: nobody is told what they did themselves.
+     */
+    fun restore(env: Env, kind: Kind, provider: String, playlistId: String, name: String, went: List<Track>, now: Long = System.currentTimeMillis()) {
+        if (went.isEmpty()) return
+        change(env, now) { all ->
+            val old = all.firstOrNull { it.of(kind, provider, playlistId) }
+            val base = old ?: Entry(UUID.randomUUID().toString().take(13), kind, provider, playlistId, name, now)
+            val next = joined(base, name, emptyList(), went, emptyList(), now)?.copy(fresh = old?.fresh ?: Counts(), seen = old?.seen ?: true, at = old?.at ?: now)
+            listOfNotNull(next) + all.filter { it !== old }
+        }
+    }
+
     /** One song done with ([songId]: for a swapped one, the id of the song that was): it leaves its entry, and an entry with nothing left goes. */
     fun drop(env: Env, kind: Kind, provider: String, playlistId: String, songId: String) = change(env) { all ->
         all.mapNotNull { e ->

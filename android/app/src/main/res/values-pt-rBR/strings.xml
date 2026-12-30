@@ -5735,6 +5735,14 @@
     <string name="fileup_same_names">Atualizar as playlists de mesmo nome que já estão aqui: %1$s</string>
     <string name="fileup_look">Ver as mudanças</string>
     <string name="fileup_expired">Este arquivo não está mais aqui (passou uma hora): escolha de novo.</string>
+    <string name="unplayable_step_read">Lendo a playlist de novo: uma longa leva um ou dois minutos…</string>
+    <string name="unplayable_step_move">Colocando cada uma no lugar…</string>
+    <string name="unplayable_step_held">Aguardando: o Trackhop já está trabalhando nesta playlist…</string>
+    <string name="unplayable_undoing">Desfazendo a última correção…</string>
+    <string name="unplayable_put_in">Esta versão foi colocada pelo Trackhop, e o %1$s também não a toca. Escolha outra, deixe assim ou remova.</string>
+    <string name="unplayable_still">Versões novas que o %1$s também não toca: %2$d. Estão na lista.</string>
+    <string name="unplayable_fine">Fora da lista porque você disse que está bom assim: %1$d</string>
+    <string name="unplayable_fine_again">Perguntar de novo</string>
     <string name="whats_new_26_match_title">Correspondências que fazem mais sentido</string>
     <string name="whats_new_26_match_body">O Trackhop agora olha ao mesmo tempo título, artista, álbum, duração e número da faixa. Outra versão de uma música, ou o mesmo título de outro artista, não é mais escolhida sem perguntar a você, e ele diz o porquê. Suas correspondências ficam: sobre uma que agora parece duvidosa, ele pergunta uma vez só. Depois da atualização, as músicas não encontradas antes são procuradas mais uma vez.</string>
     <string name="whats_new_26_multi_title">Uma sincronização múltipla diz o que fez</string>

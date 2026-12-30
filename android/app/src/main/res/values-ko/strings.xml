@@ -5558,6 +5558,14 @@
     <string name="fileup_same_names">이미 있는 같은 이름의 플레이리스트 업데이트: %1$s</string>
     <string name="fileup_look">변경 사항 보기</string>
     <string name="fileup_expired">이 파일은 더 이상 여기 없어요(한 시간이 지났어요). 다시 선택하세요.</string>
+    <string name="unplayable_step_read">플레이리스트를 다시 읽는 중입니다. 긴 플레이리스트는 1~2분 걸립니다…</string>
+    <string name="unplayable_step_move">제자리로 옮기는 중…</string>
+    <string name="unplayable_step_held">대기 중: Trackhop이 이미 이 플레이리스트를 작업하고 있습니다…</string>
+    <string name="unplayable_undoing">마지막 수정을 되돌리는 중…</string>
+    <string name="unplayable_put_in">이 버전은 Trackhop이 넣었지만 %1$s에서 이것도 재생되지 않습니다. 다른 버전을 고르거나, 이대로 두거나, 삭제하세요.</string>
+    <string name="unplayable_still">%1$s에서 역시 재생되지 않는 새 버전: %2$d개. 목록에 있습니다.</string>
+    <string name="unplayable_fine">이대로 괜찮다고 하셔서 목록에 없는 항목: %1$d개</string>
+    <string name="unplayable_fine_again">다시 물어보기</string>
     <string name="whats_new_26_match_title">더 알맞은 매칭</string>
     <string name="whats_new_26_match_body">이제 제목, 아티스트, 앨범, 길이, 트랙 번호를 함께 봐요. 같은 곡의 다른 버전이나 다른 아티스트의 같은 제목 곡은 묻지 않고 고르지 않으며, 이유도 알려 줘요. 기존 매칭은 그대로예요. 지금 보기에 의심스러운 것만 한 번 물어봐요. 업데이트 후에는 전에 찾지 못한 곡을 한 번 더 찾아요.</string>
     <string name="whats_new_26_multi_title">멀티 동기화가 한 일을 알려 줘요</string>

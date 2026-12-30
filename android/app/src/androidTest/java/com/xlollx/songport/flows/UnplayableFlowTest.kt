@@ -1,5 +1,6 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onFirst
@@ -10,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.Demo
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -109,5 +111,108 @@ class UnplayableFlowTest : FlowTest() {
         apply(1)
         waitFor("no unplayable entry left", 20_000) { FakeWorld.playlist("spotify", "Old Favourites")!!.tracks.none { it.available == false } }
         waitFor("each in its place, once") { FakeWorld.playlist("spotify", "Old Favourites")!!.tracks.map { it.title } == titles }
+    }
+
+    private val titles = (13 until 18).map { Demo.SONGS[it].title }
+    private val old get() = FakeWorld.playlist("spotify", "Old Favourites")!!.tracks
+    private fun dead() = old.count { it.available == false }
+
+    /** Tools > Unplayable tracks, on "Old Favourites" alone, looked through. */
+    private fun lookAt(playlist: String = "Old Favourites") {
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.tools_unplayable_title))
+        click(s(R.string.tools_unplayable_title))
+        waitText(s(R.string.unplayable_all_playlists))
+        click(s(R.string.unplayable_all_playlists))
+        waitText(playlist)
+        click(playlist)
+        waitText(s(R.string.unplayable_scan))
+        click(s(R.string.unplayable_scan))
+    }
+
+    private fun apply(n: Int) {
+        waitText(s(R.string.unplayable_apply, n), ms = 20_000)
+        click(s(R.string.unplayable_apply, n))
+        waitText(s(R.string.unplayable_confirm_title))
+        val buttons = compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_apply, n)))
+        buttons[buttons.fetchSemanticsNodes().size - 1].performClick()
+    }
+
+    /** While an undo runs the page says so and offers nothing that would cross with it; left, the undo goes on to its end. */
+    @Test
+    fun anUndoIsSaidHoldsTheRestAndOutlivesThePage() {
+        lookAt()
+        apply(2)
+        waitText(s(R.string.unplayable_done, 2, 0), ms = 20_000)
+        waitText(s(R.string.unplayable_undo_last, 2))
+        val gate = CompletableDeferred<Unit>()
+        FakeWorld.hold = gate
+        click(s(R.string.unplayable_undo_last, 2))
+        waitText(s(R.string.unplayable_undoing), substring = true)
+        compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_scan))).onFirst().assertIsNotEnabled()
+        assertTrue("nothing to apply, nor to undo twice", !exists(s(R.string.unplayable_undo_last, 2)) && !exists(s(R.string.unplayable_apply, 2)))
+        waitGone(s(R.string.unplayable_undo))
+        snapshot("unplayable-1-undoing")
+        back()
+        waitText(s(R.string.tools_unplayable_title))
+        click(s(R.string.tools_unplayable_title))
+        // Opened again, the page still says it.
+        waitText(s(R.string.unplayable_undoing), substring = true)
+        assertEquals(0, dead())
+        FakeWorld.hold = null
+        gate.complete(Unit)
+        waitFor("the old entries back", 20_000) { dead() == 2 && old.map { it.title } == titles }
+        waitText(s(R.string.unplayable_undone, 2), ms = 20_000)
+        waitGone(s(R.string.unplayable_undoing), substring = true)
+        compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_scan))).onFirst().assertIsEnabled()
+    }
+
+    /** A step that takes long is said in words. */
+    @Test
+    fun theReadAfterTheChangesIsSaid() {
+        lookAt()
+        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
+        val gate = CompletableDeferred<Unit>()
+        FakeWorld.hold = gate
+        apply(2)
+        waitText(s(R.string.unplayable_step_read), ms = 20_000)
+        snapshot("unplayable-2-reading")
+        FakeWorld.hold = null
+        gate.complete(Unit)
+        waitText(s(R.string.unplayable_done, 2, 0), ms = 20_000)
+    }
+
+    /** "It's fine like this": gone from the list, counted, and asked about again only on request. */
+    @Test
+    fun whatIsFineLikeThisIsLeftOutUntilAskedAgain() {
+        lookAt()
+        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
+        click(deadTitles[0], substring = true)
+        waitText(s(R.string.notices_fine))
+        snapshot("unplayable-3-choices")
+        click(s(R.string.notices_fine))
+        waitText(s(R.string.unplayable_fine, 1))
+        waitText(s(R.string.unplayable_apply, 1))
+        click(s(R.string.unplayable_scan))
+        waitText(s(R.string.unplayable_apply, 1), ms = 20_000)
+        waitText(s(R.string.unplayable_fine, 1))
+        snapshot("unplayable-4-fine")
+        click(s(R.string.unplayable_fine_again))
+        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
+        waitGone(s(R.string.unplayable_fine, 1))
+        assertEquals("nothing touched", 2, dead())
+    }
+
+    /** What went in does not play either: said on the entry, still in the list, and not put in once more. */
+    @Test
+    fun aNewVersionThatDoesNotPlayIsSaidAndNotChosenAgain() {
+        lookAt()
+        FakeWorld.deadOnceIn = true
+        apply(2)
+        waitText(s(R.string.unplayable_still, "Spotify", 2), ms = 20_000, substring = true)
+        waitText(s(R.string.unplayable_put_in, "Spotify"))
+        snapshot("unplayable-5-put-in")
+        waitFor("nothing chosen for the person") { !exists(s(R.string.unplayable_apply, 2)) && !exists(s(R.string.unplayable_apply, 1)) }
+        assertEquals(titles, old.map { it.title })
     }
 }
