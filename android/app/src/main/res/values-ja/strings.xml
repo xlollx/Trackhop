@@ -1217,8 +1217,6 @@
     <string name="tools_section_music_desc">プレイリストの中身を確認します。</string>
     <string name="tools_section_move">移動とコピー</string>
     <string name="tools_section_move_desc">プレイリストを別のサービスへ、またはファイルとして書き出します。</string>
-    <string name="tools_section_clean">整理</string>
-    <string name="tools_section_clean_desc">重複や再生できなくなった曲を直します。</string>
     <string name="tools_section_share">作成</string>
     <string name="tools_section_share_desc">好きなアーティストから新しいプレイリストを。AIキーはあってもなくても。</string>
     <string name="tools_section_safety">安心</string>

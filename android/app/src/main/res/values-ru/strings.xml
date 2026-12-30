@@ -1318,8 +1318,6 @@
     <string name="tools_section_music_desc">Посмотрите, что в ваших плейлистах.</string>
     <string name="tools_section_move">Перенос и копирование</string>
     <string name="tools_section_move_desc">Перенесите плейлисты в другой сервис или сохраните как файлы.</string>
-    <string name="tools_section_clean">Уборка</string>
-    <string name="tools_section_clean_desc">Исправьте дубликаты и треки, которые больше не играют.</string>
     <string name="tools_section_share">Создать</string>
     <string name="tools_section_share_desc">Новые плейлисты из любимых исполнителей, с ключом ИИ или без него.</string>
     <string name="tools_section_safety">Сохранность</string>

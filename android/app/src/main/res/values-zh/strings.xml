@@ -1217,8 +1217,6 @@
     <string name="tools_section_music_desc">看看你的歌单里有什么。</string>
     <string name="tools_section_move">移动和复制</string>
     <string name="tools_section_move_desc">把歌单带到另一个服务，或导出为文件。</string>
-    <string name="tools_section_clean">整理</string>
-    <string name="tools_section_clean_desc">修复重复的歌曲和无法播放的歌曲。</string>
     <string name="tools_section_share">创建</string>
     <string name="tools_section_share_desc">根据你喜欢的艺人创建新歌单，有没有 AI 密钥都可以。</string>
     <string name="tools_section_safety">安全</string>
