@@ -2179,4 +2179,8 @@
     <string name="web_wanted_written">zapisano: %1$s</string>
     <string name="web_wanted_lidarr_too">także do Lidarr</string>
     <string name="web_update_the_link">Zaktualizuj link</string>
+    <string name="web_cloud_path">Ścieżka pliku</string>
+    <string name="web_cloud_path_desktop">W folderze, który program twojej chmury prowadzi na tym komputerze: Google Drive, Dropbox, OneDrive i Nextcloud mają po jednym. Podaj folder, a Trackhop utworzy w nim plik.</string>
+    <string name="web_cloud_path_server">W folderze tego serwera, który synchronizuje program twojej chmury, na przykład Nextcloud. W Dockerze musi być zamontowany w kontenerze. Podaj folder, a Trackhop utworzy w nim plik.</string>
+    <string name="web_cloud_made">Plik jest gotowy: %1$s. Udostępnij go tak, by każdy mający link mógł go wyświetlić, a potem wklej ten link.</string>
 </resources>

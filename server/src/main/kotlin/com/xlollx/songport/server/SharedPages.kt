@@ -4,6 +4,7 @@ import com.xlollx.songport.chat.ChatToGroup
 import com.xlollx.songport.chat.MusicChats
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.shared.CloudWays
 import com.xlollx.songport.shared.GroupState
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.NtfyServer
@@ -53,12 +54,12 @@ internal object SharedPages {
     private const val WAIT_MS = 5_000L
     private const val AGAIN_MS = 20_000L
 
-    fun icon(transport: String) = SettingsRows.icon(when (transport) { Invite.NTFY -> "lock"; Invite.SERVER -> "cloud"; else -> "folder" })
-    fun label(transport: String) = tx(when (transport) { Invite.NTFY -> "shared_via_ntfy"; Invite.SERVER -> "shared_server_label"; else -> "shared_folder" })
+    fun icon(transport: String) = SettingsRows.icon(when (transport) { Invite.NTFY -> "lock"; Invite.SERVER -> "dns"; Invite.CLOUD, Invite.DAV -> "cloud"; else -> "folder" })
+    fun label(transport: String) = tx(when (transport) { Invite.NTFY -> "shared_via_ntfy"; Invite.SERVER -> "shared_server_label"; Invite.CLOUD -> "shared_via_cloud"; Invite.DAV -> "shared_via_dav"; else -> "shared_folder" })
 
     /** The group's code, in the pieces it is read out in. */
-    fun code(code: String): String =
-        """<div class="gcode" role="group" aria-label="${th("shared_code", code)}"><small>${th("shared_code_label")}</small><span>${code.split('-').joinToString(" ") { "<b>${h(it)}</b>" }}</span></div>"""
+    fun code(code: String, follow: Boolean = false): String =
+        """<div class="gcode" role="group" aria-label="${th(if (follow) "follow_code" else "shared_code", code)}"><small>${th(if (follow) "follow_code_label" else "shared_code_label")}</small><span>${code.split('-').joinToString(" ") { "<b>${h(it)}</b>" }}</span></div>"""
 
     /** An encrypted channel's invite, or a mailbox's, is the key: said where it is made, shown and opened. */
     fun secret(name: String, alarm: Boolean = true): String = """<p class="gkey${if (alarm) " err" else ""}">${SettingsRows.icon("lock")}<span>${th(name)}</span></p>"""
@@ -71,6 +72,7 @@ internal object SharedPages {
 .via>label>input{order:9;flex:none;width:20px;height:20px;margin:0}
 .via>.via-b{padding:0 12px 12px}
 @supports selector(:has(*)){.via:not(:has(>label>input:checked))>.via-b{display:none}.via:has(>label>input:checked){box-shadow:inset 0 0 0 2px var(--accent);border-color:transparent}.via:has(>label>input:checked)>label>.mi{background:var(--sel-flat,var(--accent));color:var(--sel-ink,var(--accent-ink))}.opens:not(:has(>label>input:checked))>div{display:none}}
+.ways>summary{min-height:56px;box-sizing:border-box;padding:8px 12px}.ways>summary>small{display:block;font-size:13px;line-height:1.4;color:var(--ink-3);font-weight:400}.ways[open]>summary>small{display:none}
 .via>label:focus-within{outline:3px solid var(--link);outline-offset:-3px;border-radius:20px}
 .gkey{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px;line-height:1.45}.gkey>.mi{flex:none;width:18px;height:18px;margin-top:1px}
 .gcode{margin:12px 0}.gcode>small{display:block;font-size:12px;color:var(--ink-3)}.gcode>span{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
@@ -147,7 +149,7 @@ private fun Web.sharedHome(r: Web.Req) {
     for (g in groups) {
         val s = runCatching { SharedGroups.load(env, g.id) }.getOrNull()
         val members = s?.let { SharedGroups.members(g, it).count { m -> !m.left } }
-        body.append("""<div class="card"><a class="grp" href="$home/${h(g.id)}">${SharedPages.icon(g.transport)}<span><b>${h(g.name)}</b>${groupPills(g, s)}<small>${h(listOfNotNull(SharedPages.label(g.transport), members?.let { tp("shared_members_n", it, it) }, lastRun(g)).joinToString(" · "))}</small></span></a></div>""")
+        body.append("""<div class="card"><a class="grp" href="$home/${h(g.id)}">${SharedPages.icon(g.transport)}<span><b>${h(g.name)}</b>${groupPills(g, s)}<small>${h(listOfNotNull(SharedPages.label(g.transport), members?.takeIf { !g.follow }?.let { tp("shared_members_n", it, it) }, lastRun(g)).joinToString(" · "))}</small></span></a></div>""")
     }
     body.append("""<details class="card"><summary>${th("shared_how")}</summary><p>${th("shared_intro")}</p></details>""")
     send(r.ex, 200, page(tx("shared_title"), body.toString()))
@@ -166,7 +168,7 @@ private fun Web.lastRun(g: SharedGroup): String =
 private fun Web.groupPills(g: SharedGroup, s: GroupState?): String {
     val curator = s?.let { SharedGroups.role(g, it) == SharedGroups.Role.CURATOR }
     val failed = groupJobs(g).any { j -> env.store.data.reports.firstOrNull { it.id == j.lastReportId }?.ok == false }
-    return (if (curator == null) "" else """<span class="badge${if (curator) " mine" else ""}">${th(if (curator) "shared_role_curator" else "shared_role_follower")}</span>""") +
+    return (if (curator == null) "" else """<span class="badge${if (curator) " mine" else ""}">${th(if (g.follow) (if (curator) "follow_pill_mine" else "follow_pill_other") else if (curator) "shared_role_curator" else "shared_role_follower")}</span>""") +
         if (failed) """<span class="badge bad">${th("pill_error")}</span>""" else ""
 }
 
@@ -179,7 +181,9 @@ private fun Web.sharedNew(r: Web.Req) {
     val f = if (r.method == "POST") r.form else r.query
     var error = f["err"]
     var made = f["made"].orEmpty()
-    if (r.method == "POST" && f["do"] != "service") {
+    // Step 1 of the cloud's way: the file is made, so that the user can share it and come back with its link.
+    val file = if (r.method == "POST" && f["do"] == "cloudfile") runCatching { CloudServer.make(this, f["file"].orEmpty()) }.onFailure { error = it.message ?: tx("web_error") }.getOrNull() else null
+    if (r.method == "POST" && f["do"] != "service" && f["do"] != "cloudfile") {
         val asked = SharedServer.Creating.of(f)
         val res = runCatching { SharedServer.create(this, asked) }
         res.onSuccess { g -> syncGroup(g); return redirect(r.ex, "${SharedPages.HOME}/${g.id}?ok=${q(tx("shared_created"))}") }
@@ -193,10 +197,10 @@ private fun Web.sharedNew(r: Web.Req) {
     val chosen = made.split('|').takeIf { it.size >= 3 && it[0] == service }?.get(1) ?: f["playlist"].orEmpty().takeIf { r.method != "POST" || f["was"] == service }.orEmpty()
     val via = f["via"].orEmpty().ifEmpty { Invite.NTFY }
     val own = ServerLocks.config(env)?.address
-    fun way(key: String, icon: String, title: String, about: String, inside: String) =
-        """<div class="via"><label>${SettingsRows.icon(icon)}<span><b>${h(title)}</b><small>${h(about)}</small></span><input type="radio" name="via" value="$key"${if (via == key) " checked" else ""}></label>${if (inside.isEmpty()) "" else """<div class="via-b">$inside</div>"""}</div>"""
+    fun way(key: String, icon: String, title: String, about: String, inside: String) = wayCard(via, key, icon, title, about, inside)
     val body = StringBuilder()
     error?.let { body.append("""<div class="card err" role="alert">${h(it)}</div>""") }
+    file?.let { body.append("""<p class="ok" role="status">${th("web_cloud_made", it)}</p>""") }
     if (services.isEmpty()) body.append("""<div class="card err">${th("shared_no_services")} <a href="/connectors">${th("discover_wrapped_services")}</a></div>""")
     val server = f["server"].orEmpty().ifBlank { SharedServer.NTFY }
     val other = f["other"] == "on"
@@ -214,10 +218,16 @@ ${serviceSelect(this, service, services, true)}<noscript><p><button class="secon
     body.append("</select>")
     lists.exceptionOrNull()?.let { body.append("""<p class="err">${h(it.message ?: tx("web_error"))}</p>""") }
     body.append("""<h3 style="margin-top:20px">${th("shared_via")}</h3>""")
-    body.append(way(Invite.NTFY, "lock", tx("shared_via_easy"), tx("shared_via_easy_desc", NtfyServer.hostOf(if (other && NtfyServer.valid(server)) server else SharedServer.NTFY)),
+    body.append(way(Invite.NTFY, "lock", tx("shared_via_auto"), tx("shared_via_auto_desc", NtfyServer.hostOf(if (other && NtfyServer.valid(server)) server else SharedServer.NTFY)),
         SharedPages.secret("shared_invite_secret", alarm = false) + """<div class="opens"><label class="check"><input type="checkbox" name="other"${if (other) " checked" else ""}> <span>${th("shared_ntfy_other")}</span></label><div><label for="g-server">${th("shared_ntfy_server")}</label><input type="url" id="g-server" name="server" value="${h(server)}" maxlength="200">${signInFields(f["signin"] == "on")}</div></div>"""))
-    if (SharedServer.folders(this)) body.append(way(Invite.FOLDER, "folder", tx("shared_folder"), tx("shared_via_folder_short"), folderField(f["folder"].orEmpty())))
-    if (own != null) body.append(way(Invite.SERVER, "cloud", tx("shared_via_server"), tx("shared_via_server_short", NtfyServer.hostOf(own)), """<p class="muted">${th("shared_via_server_desc", NtfyServer.hostOf(own))}</p>""" + SharedPages.secret("shared_invite_secret")))
+    val others = StringBuilder()
+    val mine = CloudWays.mine(env)
+    if (SharedServer.folders(this)) others.append(way(Invite.CLOUD, "cloud", tx("shared_via_cloud"), tx("shared_via_cloud_short"),
+        cloudFields(file ?: f["file"] ?: mine?.first.orEmpty(), f["fileLink"] ?: mine?.second.orEmpty()) + """<p class="muted">${th("shared_cloud_who")}</p>"""))
+    others.append(way(Invite.DAV, "cloud", tx("shared_via_dav"), tx("shared_via_dav_short"), davFields(f["folderLink"].orEmpty())))
+    if (SharedServer.folders(this)) others.append(way(Invite.FOLDER, "folder", tx("shared_folder"), tx("shared_via_folder_short"), folderField(f["folder"].orEmpty())))
+    if (own != null) others.append(way(Invite.SERVER, "dns", tx("shared_via_server"), tx("shared_via_server_short", NtfyServer.hostOf(own)), """<p class="muted">${th("shared_via_server_desc", NtfyServer.hostOf(own))}</p>""" + SharedPages.secret("shared_invite_secret")))
+    body.append(otherWays(via != Invite.NTFY, others.toString()))
     body.append("""<p class="pin"><button>${th("shared_create")}</button>${PhoneLook.cancel(SharedPages.HOME)}</p></form>""")
     send(r.ex, if (r.method == "POST" && error != null) 400 else 200, page(tx("shared_create"), body.toString(), back = SharedPages.HOME))
 }
@@ -250,25 +260,29 @@ private fun Web.sharedJoin(r: Web.Req) {
     error?.let { body.append("""<div class="card err" role="alert">${h(it)}</div>""") }
     val ready = invite != null && !invite.collection
     // Pasted: read at once, as the app does; the button is there for everything else.
-    body.append("""<form method="post" action="$here" class="card"><label for="g-link">${th("shared_link")}</label><input type="url" id="g-link" name="link" value="${h(link)}" placeholder="https://trackhop.org/join#…" required${if (ready) " readonly" else " onpaste=\"var f=this.form;setTimeout(function(){if(f.checkValidity())f.submit()},0)\""}><p class="muted">${th(if (ready) "shared_code_check" else "shared_link_hint")}</p>""")
+    body.append("""<form method="post" action="$here" class="card"><label for="g-link">${th("shared_link")}</label><input type="url" id="g-link" name="link" value="${h(link)}" placeholder="https://trackhop.org/join#…" required${if (ready) " readonly" else " onpaste=\"var f=this.form;setTimeout(function(){if(f.checkValidity())f.submit()},0)\""}><p class="muted">${th(if (!ready) "shared_link_hint" else if (invite!!.follow) "follow_code_check" else "shared_code_check")}</p>""")
     if (!ready) body.append("""<p class="pin"><button>${th("diy_next")}</button>${PhoneLook.cancel(SharedPages.HOME)}</p>""")
     else {
         invite!!
-        val where = if (invite.transport == Invite.FOLDER) invite.folderName else NtfyServer.hostOf(invite.server)
-        body.append("""<div class="grp">${SharedPages.icon(invite.transport)}<span><b>${h(invite.name)}</b><small>${h(listOf(SharedPages.label(invite.transport), where).filter { it.isNotBlank() }.joinToString(" · "))}</small></span></div>${SharedPages.code(invite.code)}""")
-        if (invite.transport != Invite.FOLDER) body.append(SharedPages.secret("shared_join_secret"))
+        val where = if (invite.transport == Invite.FOLDER) invite.folderName else SharedGroups.placeOf(invite.transport, invite.server)
+        body.append("""<div class="grp">${SharedPages.icon(invite.transport)}<span><b>${h(invite.name)}</b><small>${h(listOf(SharedPages.label(invite.transport), where).filter { it.isNotBlank() }.joinToString(" · "))}</small></span></div>${SharedPages.code(invite.code, invite.follow)}""")
+        if (invite.transport != Invite.FOLDER) body.append(SharedPages.secret(if (invite.follow) "follow_key_note" else "shared_join_secret", alarm = !invite.follow))
         when {
             rekey != null -> body.append("<p>${th("shared_key_new_invite", rekey.name)}</p>")
             move != null -> body.append("<p>${th("shared_server_new_invite", move.name, NtfyServer.hostOf(invite.server))}</p>")
             else -> {
                 if (services.isEmpty()) body.append("""<p class="err">${th("shared_no_services")}</p>""")
-                body.append("""<label for="g-me">${th("shared_your_name")}</label><input type="text" id="g-me" name="name" maxlength="40" value="${h(f["name"])}" placeholder="${th("web_how_the_others_will_see_you")}" required>""")
-                body.append(serviceSelect(this, f["service"].orEmpty(), services, false)).append("""<p class="muted">${th("shared_new_playlist")}</p>""")
+                if (invite.follow) body.append("<p>${th("follow_join_hint")}</p>")
+                else body.append("""<label for="g-me">${th("shared_your_name")}</label><input type="text" id="g-me" name="name" maxlength="40" value="${h(f["name"])}" placeholder="${th("web_how_the_others_will_see_you")}" required>""")
+                body.append(serviceSelect(this, f["service"].orEmpty(), services, false))
+                if (!invite.follow) body.append("""<p class="muted">${th("shared_new_playlist")}</p>""")
+                // A cloud's file takes nothing from who reads it: a name would go nowhere.
+                else if (invite.transport != Invite.CLOUD) body.append("""<label for="g-me">${th("follow_your_name")}</label><input type="text" id="g-me" name="name" maxlength="40" value="${h(f["name"])}"><p class="muted">${th("follow_join_name_desc")}</p>""")
                 if (invite.transport == Invite.FOLDER) body.append(if (SharedServer.folders(this)) folderField(f["folder"].orEmpty()) else """<p class="err">${h(SharedServer.noFolders(this))}</p>""")
             }
         }
         if (invite.transport == Invite.NTFY && invite.signIn && rekey == null) body.append(signInFields(true))
-        body.append("""<p class="pin"><button name="do" value="join">${th("shared_join")}</button>${PhoneLook.cancel(SharedPages.HOME)}</p>""")
+        body.append("""<p class="pin"><button name="do" value="join">${th(if (invite.follow) "follow_join_title" else "shared_join")}</button>${PhoneLook.cancel(SharedPages.HOME)}</p>""")
     }
     body.append("</form>")
     send(r.ex, if (error != null) 400 else 200, page(tx("shared_join"), body.toString(), back = SharedPages.HOME))
@@ -281,6 +295,9 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
     if (r.method == "POST") {
         val f = r.form
         var at = ""
+        // Its own file made, to be shared: the row stays open on it, for the link.
+        if (f["do"] == "cloudmake") return redirect(r.ex, here + runCatching { CloudServer.make(this, f["file"].orEmpty()) }
+            .fold({ "?ok=${q(tx("web_cloud_made", it))}&file=${q(it)}" }, { "?err=${q(it.message ?: tx("web_error"))}&file=${q(f["file"].orEmpty())}" }) + "#row-cloud")
         val res = runCatching {
             when (f["do"]) {
                 "run" -> { syncGroup(g); tx("running") }
@@ -296,7 +313,9 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
                 }
                 "key" -> { SharedGroups.newKey(env, g); tx("shared_key_updated", g.name) }
                 "folder" -> { at = "row-folder"; SharedServer.moveFolder(this, g, f["folder"].orEmpty()); tx("web_saved", tx("shared_folder")) }
-                "leave" -> { SharedGroups.leave(env, g); return redirect(r.ex, "${SharedPages.HOME}?ok=${q(tx("web_left_your_playlist_stays_as_it", g.name))}") }
+                "cloud" -> { at = "row-cloud"; SharedServer.setFile(this, g, f["file"].orEmpty(), f["fileLink"].orEmpty()); syncGroup(g); tx("web_saved", tx("shared_cloud_mine")) }
+                "friend" -> { at = "members"; SharedServer.addFriend(this, g, f["fileLink"].orEmpty()); tx("web_saved", tx("shared_cloud_friend")) }
+                "leave" -> { SharedGroups.leave(env, g); return redirect(r.ex, "${SharedPages.HOME}?ok=${q(if (g.follow && g.createdHere) tx("follow_stopped") else tx("web_left_your_playlist_stays_as_it", g.name))}") }
                 else -> ""
             }
         }
@@ -316,14 +335,19 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
     NtfyTransport.waitsUntil(env, group)?.let { until ->
         body.append("""<p class="warn">${if (until > System.currentTimeMillis()) th("shared_waits_until", group.folderName, Html.date(until)) else th("shared_waits_next", group.folderName)}</p>""")
     }
+    // A curator with no file of their own: what they add would stay here.
+    if (group.transport == Invite.CLOUD && curator && group.cloudFile.isBlank()) body.append("""<p class="warn">${th("shared_cloud_mine_needed")}</p>""")
+    // The creator's last word: on an own server the mailbox is gone too, and the sync says that.
+    if (group.follow && !group.createdHere && members.any { it.creator && it.left }) body.append("""<p class="warn">${th("follow_ended")}</p>""")
     val count = members.count { !it.left }
-    body.append("""<div class="card"><div class="grp">${SharedPages.icon(group.transport)}<span><b>${h(listOf(SharedPages.label(group.transport), group.folderName).filter { it.isNotBlank() }.joinToString(" · "))}</b>${groupPills(group, state)}<span class="badge">${thp("shared_members_n", count, count)}</span><small>${h(lastRun(group))}</small></span></div><p>${Html.postButton(here, tx("shared_sync_now"), "secondary", mapOf("do" to "run"))}</p></div>""")
+    body.append("""<div class="card"><div class="grp">${SharedPages.icon(group.transport)}<span><b>${h(listOf(SharedPages.label(group.transport), group.folderName).filter { it.isNotBlank() }.joinToString(" · "))}</b>${groupPills(group, state)}${if (group.follow) "" else """<span class="badge">${thp("shared_members_n", count, count)}</span>"""}<small>${h(lastRun(group))}</small></span></div><p>${Html.postButton(here, tx("shared_sync_now"), "secondary", mapOf("do" to "run"))}</p></div>""")
 
     // The invite: a code for a phone's camera, the group's code to compare, and the same link to send.
     val open = group.transport == Invite.FOLDER
     val invite = SharedTransports.invite(env, group)
     val link = invite.link()
-    body.append(SettingsRows.section(tx("shared_invite"), listOf("""<div class="ginv">${if (open) """<p class="muted">${th("shared_invite_desc")}</p>""" else SharedPages.secret("shared_invite_secret")}${ShareLink.qrSvg(link, 200)?.let { """<div class="qr">$it</div><br>""" }.orEmpty()}${SharedPages.code(invite.code)}
+    // A playlist to follow is passed on by whoever shares it.
+    if (!group.follow || group.createdHere) body.append(SettingsRows.section(tx(if (group.follow) "shared_link" else "shared_invite"), listOf("""<div class="ginv">${if (open) """<p class="muted">${th("shared_invite_desc")}</p>""" else SharedPages.secret(if (group.follow) "follow_key_note" else "shared_invite_secret")}${ShareLink.qrSvg(link, 200)?.let { """<div class="qr">$it</div><br>""" }.orEmpty()}${SharedPages.code(invite.code, group.follow)}
 <textarea id="g-invite" rows="3" readonly onclick="this.select()" aria-label="${th("shared_link")}">${h(link)}</textarea>
 <div class="actions"><button type="button" id="g-share" hidden>${th("shared_share_link")}</button> <button type="button" class="secondary" data-done="${th("setup_copied")}" onclick="var b=this,t=document.getElementById('g-invite');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){document.execCommand('copy')}).then(function(){b.textContent=b.dataset.done})">${th("setup_copy")}</button></div>
 <script>(function(){var b=document.getElementById('g-share');if(!navigator.share)return;b.hidden=false;b.onclick=function(){navigator.share({text:document.getElementById('g-invite').value}).catch(function(){})}})()</script></div>"""), 5))
@@ -334,7 +358,11 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
         body.append(SettingsRows.section(tx("chat_label"), listOf(SettingsRows.link("$here/chat", "chat", tx("chat_group_row"), if (chats.isEmpty()) tx("chat_group_row_desc") else chats.joinToString(", ") { MusicChats.name(env, it) })), 4))
     }
 
-    body.append("""<div id="members"></div>""" + SettingsRows.section(tx("shared_members"), listOf("""<p class="muted" style="margin:6px 16px">${th("shared_roles_desc")}</p>""") + members.map { m ->
+    if (group.follow) {
+        val named = members.filter { !it.me && !it.left && it.name.isNotBlank() }
+        if (group.createdHere) body.append(SettingsRows.section(tx("follow_who"), listOf("""<p class="muted" style="margin:6px 16px">${th("follow_who_desc")}</p>""") +
+            if (named.isEmpty()) listOf("""<p style="margin:10px 16px">${th("follow_who_none")}</p>""") else named.map { """<div class="gline">${SettingsRows.icon("person")}<span><b>${h(it.name)}</b><small>${h(it.service)}</small></span></div>""" }, 2))
+    } else body.append("""<div id="members"></div>""" + SettingsRows.section(tx("shared_members"), listOf("""<p class="muted" style="margin:6px 16px">${th("shared_roles_desc")}</p>""") + members.map { m ->
         val role = tx(when { m.left -> "shared_left"; m.curator -> "shared_role_curator"; else -> "shared_role_follower" })
         val about = listOfNotNull(role, tx("shared_you").takeIf { m.me }, tx("shared_creator").takeIf { m.creator }, m.service.takeIf { it.isNotBlank() }).joinToString(" · ")
         val change = if (group.createdHere && !m.left && (!m.me || members.count { it.curator } > 1))
@@ -360,21 +388,24 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
             listOf(
                 plain("lock", tx("shared_ntfy_server"), group.folderName),
                 SettingsRows.fold("signin", "key", tx("shared_ntfy_signin_change"), tx(if (auth) "shared_ntfy_signin_on" else "shared_ntfy_signin_off"), form("signin", signInFields(auth), tx("save"))),
-                if (!curator) "" else SettingsRows.fold("server", "dns", tx("shared_change_server"), "", """<p class="muted">${th("shared_change_server_desc")}</p>""" +
+                if (!curator || group.follow) "" else SettingsRows.fold("server", "dns", tx("shared_change_server"), "", """<p class="muted">${th("shared_change_server_desc")}</p>""" +
                     form("move", """<label for="g-server">${th("shared_ntfy_server")}</label><input type="url" id="g-server" name="server" maxlength="200" placeholder="https://" required>${signInFields(false).replace("id=\"g-", "id=\"m-").replace("for=\"g-", "for=\"m-")}""", tx("shared_change_server"))),
             )
         }
         Invite.SERVER -> listOf(
             plain("dns", tx("shared_server_label"), group.folderName),
             // The creator, with that server's token here: a new key shuts out whoever holds the old invite.
-            if (!group.createdHere || ServerLocks.config(env)?.address != ServerLocks.normalize(group.folder)) "" else
+            if (!group.createdHere || group.follow || ServerLocks.config(env)?.address != ServerLocks.normalize(group.folder)) "" else
                 SettingsRows.fold("key", "key", tx("shared_new_key"), "", """<p class="muted">${th("shared_new_key_confirm")}</p>""" + Html.postButton(here, tx("shared_new_key"), "danger", mapOf("do" to "key"))),
         )
+        Invite.CLOUD -> cloudRows(group, here, r.query["file"])
+        Invite.DAV -> listOf(plain("cloud", tx("shared_via_dav"), group.folderName))
         else -> listOf(if (!SharedServer.folders(this)) plain("folder", tx("shared_folder"), group.folderName) else SettingsRows.fold("folder", "folder", tx("shared_change_folder"), group.folder, form("folder", folderField(group.folder), tx("save"))))
     }
+    val leaves = if (!group.follow) "shared_leave" else if (group.createdHere) "follow_stop" else "follow_leave"
     // A collection's playlist is left from the collection's page, which is the app's.
-    val leave = if (group.collectionId.isNotBlank()) "" else SettingsRows.fold("leave", "logout", tx("shared_leave"), "", """<p class="muted">${th("shared_leave_confirm")}</p>""" + Html.postButton(here, tx("shared_leave"), "danger", mapOf("do" to "leave")))
-    body.append(SettingsRows.section(tx(when (group.transport) { Invite.NTFY -> "shared_via_ntfy"; Invite.SERVER -> "shared_via_server"; else -> "shared_folder" }), via + leave, 6))
+    val leave = if (group.collectionId.isNotBlank()) "" else SettingsRows.fold("leave", "logout", tx(leaves), "", """<p class="muted">${th("${leaves}_confirm")}</p>""" + Html.postButton(here, tx(leaves), "danger", mapOf("do" to "leave")))
+    body.append(SettingsRows.section(tx(when (group.transport) { Invite.NTFY -> "shared_via_ntfy"; Invite.SERVER -> "shared_via_server"; Invite.CLOUD -> "shared_via_cloud"; Invite.DAV -> "shared_via_dav"; else -> "shared_folder" }), via + leave, 6))
     body.append(SettingsRows.SCRIPT)
     send(r.ex, 200, page(group.name, body.toString(), back = SharedPages.HOME))
 }

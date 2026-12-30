@@ -2179,4 +2179,8 @@
     <string name="web_wanted_written">yazıldı: %1$s</string>
     <string name="web_wanted_lidarr_too">Lidarr\'a da</string>
     <string name="web_update_the_link">Bağlantıyı güncelle</string>
+    <string name="web_cloud_path">Dosyanın yolu</string>
+    <string name="web_cloud_path_desktop">Bulutunun programının bu bilgisayarda tuttuğu klasörde: Google Drive, Dropbox, OneDrive ve Nextcloud\'un birer klasörü vardır. Klasörü ver, Trackhop dosyayı içinde oluşturur.</string>
+    <string name="web_cloud_path_server">Bu sunucuda, bulutunun programının eşitlediği bir klasörde, örneğin Nextcloud\'unkinde. Docker\'da konteynere bağlanmış olmalı. Klasörü ver, Trackhop dosyayı içinde oluşturur.</string>
+    <string name="web_cloud_made">Dosya hazır: %1$s. Bağlantıya sahip herkesin görebileceği şekilde paylaş, sonra o bağlantıyı yapıştır.</string>
 </resources>

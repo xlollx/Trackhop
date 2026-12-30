@@ -44,10 +44,17 @@ internal object ShareLink {
     fun canFollow(p: MusicProvider, playlist: Playlist) = Features.v2 && PlaylistFollow.canOffer(p, playlist)
 
     /**
-     * Lets others follow [playlist], over an encrypted ntfy channel: this server's own mailboxes would need
-     * the address others reach it at, and its API token, neither of which it knows for sure.
+     * Lets others follow [playlist], over an encrypted ntfy channel, or by the [link] of a [file] in the user's
+     * cloud: this server's own mailboxes would need the address others reach it at, and its API token,
+     * neither of which it knows for sure.
      */
-    fun follow(env: ServerEnv, p: MusicProvider, playlist: Playlist, myName: String, server: String): SharedGroup {
+    fun follow(web: Web, p: MusicProvider, playlist: Playlist, myName: String, server: String, file: String = "", link: String = ""): SharedGroup {
+        val env = web.env
+        if (file.isNotBlank()) {
+            PlaylistFollow.of(env.store.data, p.id, playlist.id)?.let { return it }
+            val made = CloudServer.make(web, file)
+            return PlaylistFollow.open(env, PlaylistRef(p.id, playlist.id, playlist.name), p.displayName, myName.trim().take(40), Invite.CLOUD, CloudServer.ready(web, Invite.CLOUD, made, link.trim()), cloudFile = made)
+        }
         val at = server.trim().ifBlank { DEFAULT_NTFY }
         require(NtfyServer.valid(at)) { env.text("shared_ntfy_server_invalid") }
         return PlaylistFollow.open(env, PlaylistRef(p.id, playlist.id, playlist.name), p.displayName, myName.trim().take(40), Invite.NTFY, at)
@@ -112,10 +119,10 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
 /** "Let others get it on their own service": what it means and the button that turns it on, or the box for this link and the way to stop. */
 private fun Web.followHtml(r: Web.Req, group: SharedGroup?, on: Boolean, back: String): String {
     fun say(k: String, vararg a: Any) = h(env.text(k, *a))
-    if (group == null) return """<details id="follow"><summary>${say("follow_switch")}</summary><p class="muted">${say("follow_switch_desc")}</p>
-<ul>${listOf("follow_know_read", "follow_know_write", "follow_know_stop").joinToString("") { "<li>${say(it)}</li>" }}<li>${say("follow_know_ntfy", NtfyServer.hostOf(ShareLink.DEFAULT_NTFY))}</li></ul>
+    if (group == null) return """<details id="follow"${if (r.query["file"] != null) " open" else ""}><summary>${say("follow_switch")}</summary><p class="muted">${say("follow_switch_desc")}</p>
+<ul>${listOf("follow_know_read", "follow_know_write", "follow_know_stop").joinToString("") { "<li>${say(it)}</li>" }}</ul>
 <form method="post" action="$back"><input type="hidden" name="action" value="follow">
-<label for="fserver">${say("shared_ntfy_server")}</label><input type="url" id="fserver" name="server" value="${h(ShareLink.DEFAULT_NTFY)}">
+${followWays(r)}
 <label for="fname">${say("follow_your_name")}</label><input type="text" id="fname" name="name" maxlength="40" aria-describedby="fnamed"><p class="muted" id="fnamed">${say("follow_your_name_desc")}</p>
 <p><button class="secondary">${say("follow_start")}</button></p></form></details>"""
     val kept = r.query.filterKeys { it == "chosen" || it.startsWith("with_") }.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
@@ -124,13 +131,29 @@ private fun Web.followHtml(r: Web.Req, group: SharedGroup?, on: Boolean, back: S
 <div class="actions" style="margin-bottom:16px">${Html.postButton(back, env.text("follow_stop"), "danger", mapOf("action" to "unfollow"), confirm = env.text("follow_stop_confirm"))}</div>"""
 }
 
+/** How the playlist reaches who follows it: the encrypted channel first, the user's cloud under "Other ways". */
+private fun Web.followWays(r: Web.Req): String {
+    val via = if (r.query["file"] != null) Invite.CLOUD else Invite.NTFY
+    val host = NtfyServer.hostOf(ShareLink.DEFAULT_NTFY)
+    val mine = com.xlollx.songport.shared.CloudWays.mine(env)
+    return "<h3>${th("follow_via")}</h3>" + wayCard(via, Invite.NTFY, "lock", tx("shared_via_auto"), tx("shared_via_auto_desc", host),
+        """<label for="fserver">${th("shared_ntfy_server")}</label><input type="url" id="fserver" name="server" value="${h(ShareLink.DEFAULT_NTFY)}"><p class="muted">${th("follow_know_ntfy", host)}</p>""") +
+        otherWays(via != Invite.NTFY, if (!SharedServer.folders(this)) "" else wayCard(via, Invite.CLOUD, "cloud", tx("shared_via_cloud"), tx("shared_via_cloud_short"),
+            cloudFields(r.query["file"] ?: mine?.first.orEmpty(), mine?.second.orEmpty()) + """<p class="muted">${th("follow_know_cloud")}</p>"""))
+}
+
 /** POST action=follow (others can follow the playlist from now on; its songs go out at once) and action=unfollow. */
 internal fun Web.shareLinkFollow(r: Web.Req, p: MusicProvider, playlist: Playlist, back: String) {
     val on = r.form["action"] == "follow"
+    // Only the file for now: the form comes back open on it, for its link.
+    if (on && r.form["do"] == "cloudfile") return redirect(r.ex, "$back?send=1&" + runCatching { CloudServer.make(this, r.form["file"].orEmpty()) }
+        .fold({ "ok=${q(tx("web_cloud_made", it))}&file=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}&file=${q(r.form["file"].orEmpty())}" }) + "#send")
+    val file = r.form["file"].orEmpty().takeIf { r.form["via"] == Invite.CLOUD }.orEmpty()
     val res = runCatching {
         if (on) {
             require(ShareLink.canFollow(p, playlist)) { tx("web_no_such_playlist") }
-            followRun(ShareLink.follow(env, p, playlist, r.form["name"].orEmpty(), r.form["server"].orEmpty()))
+            if (r.form["via"] == Invite.CLOUD) CloudServer.file(this, file)
+            followRun(ShareLink.follow(this, p, playlist, r.form["name"].orEmpty(), r.form["server"].orEmpty(), file, r.form["fileLink"].orEmpty()))
         } else PlaylistFollow.of(env.store.data, p.id, playlist.id)?.let { SharedGroups.leave(env, it) }
         env.text(if (on) "follow_started" else "follow_stopped")
     }
@@ -154,7 +177,7 @@ internal fun Web.apiFollow(method: String, rest: List<String>, body: () -> JsonO
     val g = runCatching {
         val pl = runBlocking { p.playlists(env) }.firstOrNull { it.id == rest[3] } ?: return true.also { error(404, "${p.label(env)} has no playlist \"${rest[3]}\".") }
         if (!ShareLink.canFollow(p, pl)) return true.also { error(400, "Only a playlist of your own, on a service Trackhop can write to, can be followed.") }
-        ShareLink.follow(env, p, pl, b.text("name").orEmpty(), b.text("server").orEmpty())
+        ShareLink.follow(this, p, pl, b.text("name").orEmpty(), b.text("server").orEmpty(), b.text("file").orEmpty(), b.text("fileLink").orEmpty())
     }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
     followRun(g)
     json(201, buildJsonObject { put("id", g.id); put("server", g.folder); put("code", g.invite().code); put("syncId", g.twinId) })

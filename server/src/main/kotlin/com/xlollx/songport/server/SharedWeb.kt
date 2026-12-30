@@ -27,8 +27,8 @@ import java.io.File
  * Shared playlists here as in the app ([SharedGroups]; the pages are SharedPages.kt): a new group around one of your
  * playlists, or joining one from its invite, with a new playlist here by default. Songs added on either side
  * reach the others at each run (every 6 hours, or Sync now; new ones are looked for every hour, GroupNews). A group
- * meets on an encrypted ntfy channel, in a folder of this computer that the others share too, or in the mailbox of a
- * Trackhop server. Collections (several playlists shared as one) stay in the app for now.
+ * meets on an encrypted ntfy channel, through a file in the user's cloud or a Nextcloud's folder (CloudWeb.kt), in a
+ * folder of this computer that the others share too, or in the mailbox of a Trackhop server. Collections (several playlists shared as one) stay in the app for now.
  */
 internal object SharedServer {
     /** The ntfy server a new group meets on unless another is given. */
@@ -90,7 +90,7 @@ internal object SharedServer {
     private fun me(web: Web, name: String) = name.trim().take(MAX_ME).ifEmpty { web.edition.product }
 
     /** A group to make. [made]: the playlist made for it, kept when the group then could not be, so a second try uses it. */
-    class Creating(val name: String, val me: String, val service: String, val playlist: String, val via: String, val server: String, val folder: String, private val signIn: () -> String?) {
+    class Creating(val name: String, val me: String, val service: String, val playlist: String, val via: String, val server: String, val folder: String, val file: String = "", val link: String = "", val linkPassword: String = "", private val signIn: () -> String?) {
         var made: PlaylistRef? = null
         /** The one an earlier try made, sent back by the form ("service|id|name"). */
         var before: PlaylistRef? = null
@@ -99,10 +99,12 @@ internal object SharedServer {
             fun of(f: Map<String, String>) = Creating(
                 f["group"].orEmpty(), f["name"].orEmpty(), f["service"].orEmpty(), f["playlist"].orEmpty(), f["via"].orEmpty().ifEmpty { Invite.NTFY },
                 f["server"].orEmpty().trim().takeIf { f["other"] == "on" && it.isNotEmpty() } ?: NTFY, f["folder"].orEmpty(),
+                f["file"].orEmpty(), f[if (f["via"] == Invite.DAV) "folderLink" else "fileLink"].orEmpty().trim(), f["linkPassword"].orEmpty(),
             ) { if (f["other"] == "on") auth(f) else null }.apply { before = f["made"]?.split('|', limit = 3)?.takeIf { it.size == 3 }?.let { PlaylistRef(it[0], it[1], it[2]) } }
             fun of(b: JsonObject) = Creating(
                 b.text("group").orEmpty(), b.text("name").orEmpty(), b.text("service").orEmpty(), b.text("playlist") ?: NEW, b.text("meets").orEmpty().ifEmpty { Invite.NTFY },
                 b.text("server").orEmpty().trim().ifEmpty { NTFY }, b.text("folder").orEmpty(),
+                b.text("file").orEmpty(), b.text(if (b.text("meets") == Invite.DAV) "folderLink" else "fileLink").orEmpty().trim(), b.text("linkPassword").orEmpty(),
             ) { auth(b) }
         }
     }
@@ -114,7 +116,9 @@ internal object SharedServer {
         val p = service(web, c.service)
         if (!p.canRemoveTracks) throw IllegalArgumentException(tx("web_pick_a_connected_service_to_keep"))
         if (c.playlist.isBlank()) throw IllegalArgumentException(tx("shared_missing", tx("shared_playlist")))
+        val file = if (c.via == Invite.CLOUD) CloudServer.make(web, c.file) else ""
         val (at, atName) = when (c.via) {
+            Invite.CLOUD, Invite.DAV -> CloudServer.ready(web, c.via, file, c.link, c.linkPassword).let { it to SharedGroups.placeOf(c.via, it) }
             Invite.NTFY -> {
                 if (!NtfyServer.valid(c.server)) throw IllegalArgumentException(tx("shared_ntfy_server_invalid"))
                 web.internalAddressProblem(c.server)?.let { throw IllegalArgumentException(it) }
@@ -138,7 +142,7 @@ internal object SharedServer {
             val d = Signature.forNew(env)
             runBlocking { p.createPlaylist(env, name, d) }.also { Signature.noteCreated(env, p, it.id, d) }.let { PlaylistRef(p.id, it.id, it.name) }.also { c.made = it }
         }
-        return SharedGroups.create(env, name, at, atName, me(web, c.me), p.serviceId, local, c.via, auth)
+        return SharedGroups.create(env, name, at, atName, me(web, c.me), p.serviceId, local, c.via, auth, cloudFile = file, linkPassword = if (c.via == Invite.DAV) c.linkPassword else "")
     }
 
     /** The folder a group meets in, now somewhere else on this computer. */
@@ -147,17 +151,29 @@ internal object SharedServer {
         web.env.store.update { d -> d.copy(groups = d.groups.map { if (it.id == g.id) it.copy(folder = f, folderName = File(f).name) else it }) }
     }
 
+    /** This member's own file in a group that meets through its members' files, made and tried first. */
+    fun setFile(web: Web, g: SharedGroup, path: String, link: String) {
+        val file = CloudServer.make(web, path)
+        SharedGroups.setCloudFile(web.env, g, file, CloudServer.ready(web, Invite.CLOUD, file, link.trim()))
+    }
+
+    /** The link a friend sent of a file of theirs. */
+    fun addFriend(web: Web, g: SharedGroup, link: String) {
+        web.internalAddressProblem(link)?.let { throw IllegalArgumentException(it) }
+        if (!SharedGroups.addCloudLink(web.env, g, link.trim())) throw IllegalArgumentException(tx("shared_cloud_friend_not"))
+    }
+
     fun json(env: ServerEnv, g: SharedGroup): JsonObject = buildJsonObject {
         val state = runCatching { SharedGroups.load(env, g.id) }.getOrNull()
         val members = state?.let { SharedGroups.members(g, it) }.orEmpty().filter { !it.left }
-        put("id", g.id); put("name", g.name); put("transport", g.transport); put("syncId", g.jobId)
+        put("id", g.id); put("name", g.name); put("transport", g.transport); put("syncId", g.jobId); if (g.follow) put("follow", true)
         put("members", JsonArray(members.map { m -> buildJsonObject { put("name", m.name); put("service", m.service); put("curator", m.curator); put("me", m.me) } }))
     }
 }
 
 /**
  * GET /shared, POST /shared (join with "link", create with "group"), GET /shared/{group} (with its invite), PUT
- * /shared/{group}/chat (a Telegram chat feeds it), DELETE /shared/{group} (leave).
+ * /shared/{group}/chat (a Telegram chat feeds it), PUT /shared/{group}/file (your file in the group, or a friend's), DELETE /shared/{group} (leave).
  */
 internal fun Web.apiShared(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     if (rest.firstOrNull() != "shared" || rest.size > 3) return false
@@ -181,6 +197,7 @@ internal fun Web.apiShared(method: String, rest: List<String>, body: () -> JsonO
         rest.size == 2 && method == "GET" -> json(200, JsonObject(SharedServer.json(env, g) + buildJsonObject {
             val invite = SharedTransports.invite(env, g)
             put("invite", invite.link()); put("code", invite.code); put("where", g.folderName)
+            CloudServer.own(env, g)?.let { put("fileLink", it) }
             put("waitsUntil", NtfyTransport.waitsUntil(env, g)?.let { JsonPrimitive(it) } ?: JsonNull)
             put("chats", JsonArray(ChatToGroup.chats(env, g).map { JsonPrimitive(it.channel) }))
         }))
@@ -194,6 +211,16 @@ internal fun Web.apiShared(method: String, rest: List<String>, body: () -> JsonO
             val job = tried { ChatToGroup.link(env, c.channel, g) } ?: return true
             startSyncs(listOf(job)); runner.chats.tick()
             json(200, buildJsonObject { put("id", g.id); put("chat", c.channel); put("syncId", job.id) })
+        }
+        rest.size == 3 && rest[2] == "file" && method == "PUT" -> {
+            if (g.transport != Invite.CLOUD) return true.also { error(400, "That group does not meet through files in a cloud.") }
+            val b = body() ?: JsonObject(emptyMap())
+            val friend = b.text("friend").orEmpty().trim()
+            tried {
+                if (friend.isNotEmpty()) SharedServer.addFriend(this, g, friend) else SharedServer.setFile(this, g, b.text("file").orEmpty(), b.text("fileLink").orEmpty())
+            } ?: return true
+            syncGroup(g)
+            json(200, buildJsonObject { put("id", g.id); CloudServer.own(env, g)?.let { put("fileLink", it) } })
         }
         else -> return false
     }

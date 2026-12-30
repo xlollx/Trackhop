@@ -2179,4 +2179,8 @@
     <string name="web_wanted_written">%1$s に書き込み</string>
     <string name="web_wanted_lidarr_too">Lidarr にも</string>
     <string name="web_update_the_link">リンクを更新</string>
+    <string name="web_cloud_path">ファイルのパス</string>
+    <string name="web_cloud_path_desktop">クラウドのプログラムがこのコンピューターに置いているフォルダーの中です（Google Drive、Dropbox、OneDrive、Nextcloud にはそれぞれあります）。フォルダーを指定すると、Trackhop がその中にファイルを作ります。</string>
+    <string name="web_cloud_path_server">クラウドのプログラムが同期している、このサーバーのフォルダーの中です（たとえば Nextcloud のもの）。Docker ではコンテナーにマウントされている必要があります。フォルダーを指定すると、Trackhop がその中にファイルを作ります。</string>
+    <string name="web_cloud_made">ファイルができました：%1$s。リンクを知っている人が誰でも閲覧できるように共有し、そのリンクを貼り付けてください。</string>
 </resources>

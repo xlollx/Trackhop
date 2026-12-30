@@ -2179,4 +2179,8 @@
     <string name="web_wanted_written">записан: %1$s</string>
     <string name="web_wanted_lidarr_too">также в Lidarr</string>
     <string name="web_update_the_link">Обновить ссылку</string>
+    <string name="web_cloud_path">Путь к файлу</string>
+    <string name="web_cloud_path_desktop">В папке, которую программа вашего облака держит на этом компьютере: она есть у Google Drive, Dropbox, OneDrive и Nextcloud. Укажите папку, и Trackhop создаст файл в ней.</string>
+    <string name="web_cloud_path_server">В папке этого сервера, которую синхронизирует программа вашего облака, например папке Nextcloud. В Docker она должна быть подключена к контейнеру. Укажите папку, и Trackhop создаст файл в ней.</string>
+    <string name="web_cloud_made">Файл готов: %1$s. Откройте к нему доступ на просмотр всем, у кого есть ссылка, и вставьте эту ссылку.</string>
 </resources>
