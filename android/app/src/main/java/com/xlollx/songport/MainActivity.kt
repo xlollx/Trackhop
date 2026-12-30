@@ -960,7 +960,7 @@ private fun MainScreen(
             }
             if (own.any { it.kind.isEmpty() }) {
                 val songs = own.filter { it.kind.isEmpty() }.flatMap { it.items }.filter { it.title.isNotBlank() && it.change >= 0 }.joinToString("\n") { if (it.artist.isBlank()) it.title else it.artist + " - " + it.title }
-                withContext(Dispatchers.IO) { com.xlollx.songport.sync.LinkUpdates.read(ctx.env, text) }?.let { sharedGot = it to songs; return@launch }
+                withContext(Dispatchers.IO) { com.xlollx.songport.sync.LinkUpdates.read(com.xlollx.songport.platform.AndroidEnv.of(ctx), text) }?.let { sharedGot = it to songs; return@launch }
                 com.xlollx.songport.ui.SongsInTextKept.open(songs)
                 goTo(MainActivity.TAB_TOOLS)
                 return@launch
