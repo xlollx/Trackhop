@@ -406,6 +406,17 @@ final class PhoneUITests: XCTestCase {
                 if sure.exists { shot("57-sure"); sure.tap() }
                 return true
             }
+            // Opened, the island has its round button at the right, whatever its name (seen on iPhone 17 and 18 Pro, run 52740356680).
+            if way == 0 {
+                print("BOARD: " + board.buttons.allElementsBoundByIndex.prefix(60).map { "\($0.label)|\($0.identifier)" }.joined(separator: "; "))
+                let had = Self.server?.searches ?? 0
+                board.coordinate(withNormalizedOffset: CGVector(dx: 0.87, dy: 0.067)).tap()
+                sleep(3); shot("57-after-the-tap"); sleep(32)
+                let since = Date().timeIntervalSince(Self.server?.lastSearch ?? Date())
+                print("PHONE: tapped the island's button by its place: \((Self.server?.searches ?? 0) - had) searches after it, the last \(Int(since)) s ago")
+                if since > 15 { return true }
+                continue
+            }
             print("BOARD \(way): " + board.buttons.allElementsBoundByIndex.prefix(60).map { "\($0.label)|\($0.identifier)" }.joined(separator: "; "))
         }
         XCUIDevice.shared.press(.home)
