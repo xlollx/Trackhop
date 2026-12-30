@@ -19,12 +19,9 @@ on:
         type: string
         default: pl-PL
       phases:
-        description: Some of fresh shapes kill jobs memory monkey update syncs unreachable (empty - all of them, about 50 minutes)
+        description: Some of fresh shapes kill jobs memory monkey update syncs unreachable (empty - all of them, about 75 minutes)
         type: string
         default: ""
-  push:
-    branches: [play-crash]
-    paths: ['.github/workflows/play-smoke.yml', '.github/scripts/play-smoke.py']
 
 permissions:
   contents: read
@@ -66,31 +63,23 @@ jobs:
 
   smoke:
     needs: bundle
-    name: ${{ matrix.api }} ${{ matrix.lang }} ${{ matrix.build }}
+    name: ${{ inputs.api }} ${{ inputs.lang }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {api: "${{ inputs.api || '37.2' }}", lang: "${{ inputs.lang || 'pl-PL' }}", build: branch, phases: "${{ inputs.phases || 'syncs unreachable' }}"}
-          - {api: "37.2", lang: pl-PL, build: v2.5.0, phases: "syncs unreachable"}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The bundles
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD: ${{ matrix.build }}
         run: |
           mkdir -p "$RUNNER_TEMP/aab" && cd "$RUNNER_TEMP/aab"
           gh release download -R "$GITHUB_REPOSITORY" -p '*-play.aab' -O old.aab
-          if [ "$BUILD" = branch ]; then gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n play-bundle && mv app-play-release.aab new.aab
-          else gh release download "$BUILD" -R "$GITHUB_REPOSITORY" -p '*-play.aab' -O new.aab; fi
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n play-bundle && mv app-play-release.aab new.aab
           curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
           echo "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c  $RUNNER_TEMP/bundletool.jar" | sha256sum -c
       - name: The emulator
         env:
-          IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
+          IMAGE: system-images;android-${{ inputs.api }};google_apis;x86_64
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -106,15 +95,15 @@ jobs:
       - name: The walk
         env:
           BUNDLETOOL: ${{ runner.temp }}/bundletool.jar
-          LANG_TAG: ${{ matrix.lang }}
-          PHASES: ${{ matrix.phases }}
+          LANG_TAG: ${{ inputs.lang }}
+          PHASES: ${{ inputs.phases }}
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           python3 .github/scripts/play-smoke.py out "$RUNNER_TEMP/aab/new.aab" "$RUNNER_TEMP/aab/old.aab"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: play-smoke-${{ matrix.api }}-${{ matrix.lang }}-${{ matrix.build }}
+          name: play-smoke-${{ inputs.api }}-${{ inputs.lang }}
           path: |
             out
             !out/*.apks
