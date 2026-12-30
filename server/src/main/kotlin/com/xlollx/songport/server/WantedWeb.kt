@@ -342,10 +342,11 @@ private const val CART = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 private const val WANTED_STYLE = """<style>
 .wt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:4px 4px 14px}.wt-top>div{min-width:0}.wt-top>div>span{display:block;color:var(--ink-2);font-size:15px}
 .wt-n{display:block;font-size:46px;line-height:1.1;font-weight:800;color:var(--link)}
-.wt .wt-ex>summary{width:auto!important;height:auto!important;min-height:44px;gap:8px;padding:0 18px;color:var(--accent-ink)}.wt .wt-ex>summary .mi{width:20px;height:20px}
+.wt .wt-ex>summary{width:auto!important;height:auto!important;min-height:44px;gap:8px;padding:0 18px;color:var(--accent-ink)}.wt .wt-ex>summary:hover{filter:none}.wt .wt-ex>summary .mi{width:20px;height:20px}
 .wt .wt-w{display:flex;align-items:center;gap:14px;min-height:64px;box-sizing:border-box;margin:0 0 12px;padding:10px 14px!important;color:var(--ink);text-decoration:none;cursor:pointer;list-style:none}.wt-w::-webkit-details-marker{display:none}
 .wt-w>.mi{flex:none;width:40px!important;height:40px!important;box-sizing:border-box;padding:10px;border-radius:50%;background:var(--sel-flat);color:var(--sel-ink)}.wt-w>span{flex:1;min-width:0;overflow-wrap:anywhere}.wt-w b{display:block;font-weight:600;font-size:16px}.wt-w small{display:block;font-size:14px;color:var(--ink-2)}.wt-w.bad small{color:var(--err)}
 .wt .wt-w::after{content:"";display:block;position:static;flex:none;width:9px;height:9px;margin:0 6px;border:solid var(--ink-3);border-width:2px 2px 0 0;transform:rotate(45deg)}[dir=rtl] .wt .wt-w::after{transform:rotate(-135deg)}.wt-set>.wt-w::after{transform:rotate(135deg)}.wt-set[open]>.wt-w::after{transform:rotate(-45deg)}
+.wt-set #folder>h3{display:none}
 .wt-pick{margin:0 0 4px;display:flex;gap:8px}.wt-pick select{flex:1;min-width:0}
 .wt-chips{margin:12px 0 4px}.wt-chips .chip{min-height:36px;padding:0 14px;box-sizing:border-box}.wt-chips .chip:last-child{margin-inline-start:auto}
 .wt-h{display:flex;align-items:center;gap:8px;margin:18px 4px 8px}.wt-h>div{flex:1;min-width:0}.wt .wt-t{margin:0!important;font-size:15px!important;line-height:1.35!important;font-weight:600;color:var(--ink)!important;overflow-wrap:anywhere}.wt .wt-t::before{display:none!important}.wt-h small{color:var(--ink-3);font-size:13px}.wt-h .link{flex:none;min-height:44px;padding:0 4px;text-decoration:none;font-weight:600;font-size:14px}
@@ -357,7 +358,7 @@ private const val WANTED_STYLE = """<style>
 .wt-c:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
 .wt-cart{display:block;width:22px;height:22px;background:currentColor;-webkit-mask:$CART center/22px no-repeat;mask:$CART center/22px no-repeat}
 .wt .menu small{display:block;padding:8px 18px;color:var(--ink-3)}
-.wt-bar{position:sticky;z-index:25;bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:20px 0 0;padding:12px 12px 12px 18px;border-radius:24px;background:var(--surface-2);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.35)}.wt-bar[hidden]{display:none}
+.wt-bar{position:sticky;z-index:25;bottom:16px;max-height:45vh;overflow:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:20px 0 0;padding:12px 12px 12px 18px;border-radius:24px;background:var(--surface-2);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.35)}.wt-bar[hidden]{display:none}
 .wt-bar>div{flex:1 1 160px;min-width:0}.wt-bar b,.wt-bar small{display:block}.wt-bar small{font-size:13px;color:var(--ink-2)}.wt-bar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-inline-start:auto}.wt-bar .mi{width:20px;height:20px}
 .wt-empty,.wt-none{display:flex;flex-direction:column;align-items:center;gap:10px;padding:32px 20px;text-align:center}.wt-empty b{font-size:19px}.wt-empty p,.wt-none p{margin:0;color:var(--ink-2)}.wt .ei{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:var(--accent-2);color:var(--accent-2-ink)}.wt .ei .mi{width:34px!important;height:34px!important}
 .wt-foot{margin:20px 4px 0;font-size:13px}
