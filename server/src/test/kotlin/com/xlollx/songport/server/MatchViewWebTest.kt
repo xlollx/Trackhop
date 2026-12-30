@@ -112,7 +112,7 @@ class MatchViewWebTest {
         val page = get("/syncs/j/matches")
         assertEquals(200, page.statusCode())
         val body = page.body()
-        assertTrue(body, body.contains("Paper Lanterns") && body.contains("not found"))
+        assertTrue(body, body.contains("Paper Lanterns") && body.contains("no song found") && body.contains("Not found"))
         assertTrue(body, body.contains("Low Tide") && body.contains("To review"))
         // Another pair of services is not this sync's.
         assertFalse(body.contains("s9"))

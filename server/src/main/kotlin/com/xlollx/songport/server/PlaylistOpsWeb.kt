@@ -147,7 +147,7 @@ internal fun Web.startMake(p: MusicProvider, first: Playlist, op: String, with: 
  * The playlist page's card: "New playlist from this one". [tracks]: the playlist's songs, for the split by artist, album or
  * songs. [bySongs]: the page was asked for the songs to share out (?split=songs): the card is open there, with all of them.
  */
-internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tracks: List<Track> = emptyList(), bySongs: Boolean = false): String {
+internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tracks: List<Track> = emptyList(), bySongs: Boolean = false, open: Boolean = false): String {
     if (!p.canWrite || !p.canCreatePlaylists) return ""
     val others = runCatching { runBlocking { p.playlists(env) } }.getOrDefault(emptyList()).filter { it.id != playlist.id }
     val otherOpts = others.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
@@ -158,7 +158,7 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
     val sorts = PlaylistMake.SORTS.keys.joinToString("") { """<option value="$it">${h(sortName(it))}</option>""" }
     val thens = """<option value="">${th("web_nothing_else")}</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${h(sortName(it))}</option>""" }
     fun op(v: String, text: String, checked: Boolean = false) = """<label class="check${if ("<select" in text) " mk-wrap" else ""}"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
-    return """<details class="card" id="make"${if (bySongs) " open" else ""}><summary><b>${th("web_new_playlist_from_this_one")}</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
+    return """<details class="card" id="make"${if (bySongs || open) " open" else ""}><summary><b>${th("web_new_playlist_from_this_one")}</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
 <p class="muted">${th("web_always_a_new_playlist_on_this", h(p.label(env)))}</p>
 ${op("copy", th("setup_copy"), !bySongs)}
 ${if (others.isNotEmpty()) op("merge", """${th("web_merge_with")} <select name="with" data-find multiple size="3" style="width:auto;vertical-align:top" aria-label="${th("web_the_playlists_to_merge_with")}">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> ${th("web_without_doubles")}</label>""") + keepFields(p, listOf(playlist) + others) else ""}

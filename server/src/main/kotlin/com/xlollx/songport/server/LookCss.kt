@@ -76,7 +76,7 @@ internal object LookCss {
         "tile-bg" to "#141416|#2A2A2E",
         "btn-tex" to "var(--accent)", "btn-sh" to "0 0 0 0 transparent", "btn-r" to "22px", "btn2-tex" to "var(--accent-2)", "btn2-sh" to "0 0 0 0 transparent",
         "chip-tex" to "var(--surface-2)", "chip-sh" to "0 0 0 0 transparent", "chip-r" to "18px", "chip-bd" to "transparent",
-        "sel-tex" to "#141416|#EEEBE5", "sel-ink" to "#F2EFEA|#0A0A0B", "sel-sh" to "0 0 0 0 transparent", "sel-flat" to "#141416|#EEEBE5",
+        "sel-tex" to "#141416|#EEEBE5", "sel-ink" to "#F2EFEA|#0A0A0B", "sel-sh" to "0 0 0 0 transparent", "sel-flat" to "#141416|#EEEBE5", "seg" to "#141416|#E9C27A", "seg-ink" to "#F2EFEA|#241904",
         "field-r" to "14px", "field-sh" to "0 0 0 0 transparent", "bar-h" to "4px", "track" to "var(--surface-2)", "fp" to "10%|16%",
         "ttl-font" to "inherit", "ttl-size" to "34px", "ttl-w" to "700", "ttl-ls" to "-.6px", "pop-sh" to "var(--sleeve),0 16px 40px rgba(0,0,0,.3)")
 
