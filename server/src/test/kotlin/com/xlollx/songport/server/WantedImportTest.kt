@@ -91,7 +91,7 @@ class WantedImportTest {
         call("/api/v1/wanted/import", "POST", """{"device":"tablet","tracks":[]}""")
         assertEquals(listOf("A Song"), Wanted.list(env.store.data).map { it.title })
         val page = client.send(HttpRequest.newBuilder(URI("$base/tools/wanted")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString()).body()
-        assertTrue(page.contains("A Song") && !page.contains("None of your syncs goes to your own server yet"))
+        assertTrue(page.contains("A Song") && !page.contains("No sync to your own server yet"))
     }
 
     @Test fun theSameTrackSentTwiceIsOneEntry() {
@@ -134,10 +134,10 @@ class WantedImportTest {
             }
             fun page() = client.send(HttpRequest.newBuilder(URI("$base/tools/wanted")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString()).body()
             // Nothing ticked: nothing to ask for.
-            assertFalse(page().contains("value=\"rescan\""))
+            assertTrue(page().contains("""id="wt-bar" hidden"""))
             assertEquals(400, call("/api/v1/wanted/rescan", "POST", "{}").statusCode())
             Wanted.mark(env.store, Wanted.list(env.store.data).map { it.id }, got = true)
-            assertTrue(page().contains("value=\"rescan\""))
+            assertTrue(page().contains("value=\"rescan\"") && !page().contains("""id="wt-bar" hidden"""))
             val r = call("/api/v1/wanted/rescan", "POST", "{}")
             assertEquals(r.body(), 202, r.statusCode())
             val id = Regex("\"task\":\\s*\"([^\"]+)").find(r.body())!!.groupValues[1]

@@ -268,10 +268,7 @@
     <string name="web_last_run_2">последний запуск: %1$s</string>
     <string name="web_not_found_on">Не найден в %1$s.</string>
     <string name="web_unlike_these_songs">Снять «нравится» с этих треков (%1$s)</string>
-    <string name="web_show_ticked_ones_too">Показывать отмеченные тоже (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">список можно автоматически сохранять в нужном формате (CSV, M3U, текст, JSON, Lidarr) в выбранную папку, чтобы такие инструменты, как Lidarr, могли его читать.</string>
     <string name="web_tracks_3">Треков: &lt;b>%1$s&lt;/b></string>
-    <string name="web_no_album">без альбома</string>
     <string name="diy_server_start_over">Начать заново</string>
     <string name="web_this_address_does_not_answer_like">Этот адрес не отвечает как плагин Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Этот плагин отвечает по другому адресу</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">Возвращено в список: %1$s.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">Треки ваших плейлистов, которых ещё нет на вашем сервере (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy): чего не нашли там синхронизации, каждый один раз. Отметьте добытое, и оно уйдёт из списка. Здесь ничего не скачивается и не покупается.</string>
     <string name="web_none_of_your_syncs_goes_to">Пока ни одна синхронизация не идёт на ваш сервер.</string>
-    <string name="web_one_line_per_track">По строке на трек</string>
-    <string name="web_hide_ticked_ones">Скрыть отмеченные (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Показать и отмеченные (0): пока ничего не отмечено. Отметьте добытую песню, и она появится здесь.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (этот ключ открывает только этот список; новый токен API его меняет). Lidarr добавляет исполнителей с известным id MusicBrainz (по ISRC треков или точному имени).</string>
     <string name="web_the_songs_not_found_on_every">Ненайденные песни по всем сервисам, не только на вашем сервере: %1$sНенайденные песни&lt;/a>.</string>
-    <string name="web_nothing_missing">Всё на месте</string>
-    <string name="web_or_you_got_it_all">(или вы всё добыли)</string>
-    <string name="web_buy_on_bandcamp">Купить на %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">из %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Отмеченные добыты</string>
-    <string name="web_put_back_on_the_list_what">Верните в список отмеченные по ошибке:</string>
-    <string name="web_not_got_after_all">Всё-таки не добыты</string>
     <string name="web_saved_tracks_in_the_file_playlist">Сохранено треков в плейлист-файл «%2$s»: %1$s. Синхронизируйте его с любым сервисом в «Плейлисты-файлы».</string>
     <string name="web_the_songs_your_syncs_last_runs">Песни, которых не нашли последние запуски, по всем сервисам, каждая один раз. Скачайте их или сохраните плейлистом-файлом и синхронизируйте с другим сервисом. Список вашего сервера с отметками и Lidarr: %1$sНет на моём сервере&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Всё на месте: синхронизации нашли каждую песню.</string>
@@ -2179,4 +2166,8 @@
     <string name="web_exact_copies_keep_only">Точные копии хранят только то, что есть в источнике: следующий запуск этих синхронизаций может убрать один из двух: %1$s.</string>
     <string name="web_iphone_alpha">У вас iPhone? Попробуйте альфа-версию: бесплатно, установка с компьютера. %1$sРуководство&lt;/a></string>
     <string name="web_it_had_got_to_song">Она дошла до песни %1$s из %2$s: найденное сохранено и не ищется заново.</string>
+    <string name="web_wanted_itself">Сохраняется и отправляется сам</string>
+    <string name="web_wanted_not_set">Ещё не настроено: папка на этом сервере или Lidarr</string>
+    <string name="web_wanted_written">записан: %1$s</string>
+    <string name="web_wanted_lidarr_too">также в Lidarr</string>
 </resources>
