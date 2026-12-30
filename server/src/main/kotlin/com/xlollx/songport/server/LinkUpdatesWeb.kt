@@ -56,7 +56,7 @@ internal fun Web.sentRows(e: PlaylistNotices.Entry): String {
     return songs + texts.withIndex().joinToString("") { (i, text) ->
         val label = env.text("linkup_tell") + if (texts.size > 1) " (${i + 1}/${texts.size})" else ""
         """<div class="told"><textarea readonly rows="5" aria-label="${h(label)}" onclick="this.select()">${h(text)}</textarea><div class="actions" style="margin-top:8px"><button type="button" class="share" style="display:none" onclick="${told}navigator.share({text:this.closest('.told').querySelector('textarea').value}).catch(function(){})">${h(label)}</button> <button type="button" class="secondary" onclick="${told}var i=this.closest('.told').querySelector('textarea');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${h(Html.js(env.text("discover_link_copied")))}'">${h(env.text("discover_link_copy"))}</button></div></div>"""
-    } + """<p class="muted">${h(env.text("linkup_tell_desc"))}</p>$SHARE_SCRIPT"""
+    } + """<p class="muted share" style="display:none">${h(env.text("linkup_tell_desc"))}</p>$SHARE_SCRIPT"""
 }
 
 /** POST action=told on the news page. */

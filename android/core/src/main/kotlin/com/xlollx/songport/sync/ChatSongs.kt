@@ -56,13 +56,8 @@ object ChatSongs {
      */
     fun text(text: String, at: Long = 0): List<SongsInText.Found> {
         if (!mayName(text)) return emptyList()
-        val out = ArrayList<SongsInText.Found>()
-        val rest = UniversalLink.IN_TEXT.replace(text) { m ->
-            UniversalLink.parse(m.groupValues[1])?.takeIf { it.kind.isEmpty() }?.items?.filter { it.title.isNotBlank() }?.forEach { i ->
-                out += SongsInText.Found(CsvCodec.withStableId(CsvCodec.credited(Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), isrc = i.isrc), i.artist)))
-            }
-            " "
-        }
+        val (rest, own) = SongsInText.ownLinks(text)
+        val out = ArrayList(own)
         out += SongsInText.read(rest).filter { it.sure && (it.link != null || capital(it.track.title) && it.track.artists.all(::capital)) }
         ADDRESS.findAll(rest).mapNotNull { TrackLinks.short(it.value.trimEnd('.', ',', ';')) }.distinct().forEach { out += SongsInText.Found(Track(id = "", title = ""), link = it) }
         return if (at <= 0) out else out.map { it.copy(track = it.track.copy(addedAt = at)) }

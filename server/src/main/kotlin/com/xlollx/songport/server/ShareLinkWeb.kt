@@ -92,7 +92,7 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
 }
 
 /** The buttons that share need the browser's own way to: without it they stay hidden. */
-internal const val SHARE_SCRIPT = """<script>if(navigator.share)document.querySelectorAll("button.share").forEach(function(b){b.style.display=""})</script>"""
+internal const val SHARE_SCRIPT = """<script>if(navigator.share)document.querySelectorAll(".share").forEach(function(b){b.style.display=""})</script>"""
 
 /** A link ready to go: its address, the button to the apps of this phone or computer where the browser can, the one to the clipboard, and its QR code. */
 private fun Web.linkRow(url: String, label: String, above: String, told: String = ""): String {
