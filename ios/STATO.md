@@ -245,6 +245,10 @@ Corse precedenti: 51722507853, 51747832292, 51785521293 (il difetto della sync c
   non basta. L'app lo dice, chiede SideStore 0.6.4 e propone lo schermo acceso. Con i nomi riscritti (0.6.4, iloader): concesso su 3 telefoni su 4
   (corse 52744734662 e 52746951489).
 - **iOS 15–18, o quando iOS rifiuta**: mezzo minuto e poi la pausa, oppure lo schermo acceso, nero e al minimo.
+- **Misurato su iPhone veri** (120 e 700 brani, server finto lento; corse 52769534639 e 52834040852): tasto Home, 592 s senza un vuoto su iOS 26.6, 26.6.1 e
+  27.2; bloccato davvero, circa 179 s su 26.6 e 26.6.1 (su 27.2 il tasto di blocco delle prove non fa niente: non misurato); fermata dal tasto di iOS: pausa,
+  notifica, ripresa. iOS 18.6: 29 s. **iOS 26.6 chiede sulla schermata di blocco "Do you want to continue running this task in the background?"**: che cosa fa
+  se nessuno risponde non è ancora provato.
 - **Comandi Rapidi** (`Intents.swift`, iOS 16+): "Sincronizza ora" lavora circa 22 secondi, poi mette in pausa e lo dice.
 - Non coperti: i lavori degli Strumenti, che fuori dallo schermo hanno ancora mezzo minuto; le sync a orario, che non partono da un tocco.
 

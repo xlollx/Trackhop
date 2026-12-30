@@ -23,7 +23,7 @@ music server:
 - signing in to your own music server (Navidrome and others that speak Subsonic), with its address and password;
 - syncs from a list to a server, with the songs it did not find;
 - a list typed or pasted;
-- a long sync after you leave the app: on iOS 27.2 it went on for the whole ten-minute test; iOS 26 *(to be measured)*; on iOS 18 iOS
+- a long sync after you leave the app: on iOS 26.6 and 27.2 it went on for the whole ten-minute test; on iOS 18 iOS
   stops it after about half a minute, and it goes on from there when you come back ([more below](#when-you-leave-the-app));
 - the light and the dark theme.
 
@@ -47,7 +47,10 @@ What happens to a sync you started when you go to the Home screen or lock the iP
 
 - **iOS 26 and later**: it goes on. iOS itself shows how far it is, at the top of the screen and on the lock screen, with a button to stop
   it. How long it goes on is up to iOS, which can stop it at any time, for example when it needs the memory.
-  Measured on iOS 27.2: it was still going at the end of a ten-minute test, and of three more minutes with the iPhone locked. Longer than that we have not tried. iOS 26: *(to be measured)*.
+  Measured on iOS 26.6 and 27.2: it was still going at the end of a ten-minute test; on 26.6 also of three more minutes with the iPhone locked. Longer
+  than that we have not tried.
+- During a long sync iOS may ask on the lock screen: **"Do you want to continue running this task in the background?"** Tap **Continue**. If nobody
+  answers, iOS may stop it *(to be confirmed)*: do not count on it for a long sync at night.
 - **iOS 15 to 18**: iOS stops every app about half a minute after you leave it. Leave Trackhop open: it can keep the screen on for you,
   black and as dark as it gets. Best on the charger: under 20% of battery it lets the screen turn off.
 

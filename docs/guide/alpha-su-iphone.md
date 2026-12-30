@@ -23,7 +23,7 @@ server musicale finto:
 - l'accesso al tuo server musicale (Navidrome e altri che parlano Subsonic), con indirizzo e password;
 - le sincronizzazioni da un elenco a un server, con i brani che non ha trovato;
 - un elenco scritto o incollato;
-- una sincronizzazione lunga dopo che esci dall'app: su iOS 27.2 è andata avanti per tutta la prova di dieci minuti; iOS 26 *(da misurare)*; su iOS 18
+- una sincronizzazione lunga dopo che esci dall'app: su iOS 26.6 e 27.2 è andata avanti per tutta la prova di dieci minuti; su iOS 18
   iOS la ferma dopo circa mezzo minuto, e riprende da lì quando torni ([più sotto](#quando-esci-dallapp));
 - il tema chiaro e quello scuro.
 
@@ -48,7 +48,11 @@ Che cosa succede a una sincronizzazione avviata da te quando vai alla schermata 
 
 - **iOS 26 e successivi**: continua. È iOS a mostrare a che punto è, in alto e sulla schermata di blocco, con un pulsante per fermarla.
   Quanto a lungo lo decide iOS, che può fermarla in ogni momento, per esempio quando gli serve memoria.
-  Misurato su iOS 27.2: andava ancora alla fine di una prova di dieci minuti, e di altri tre con l'iPhone bloccato. Più a lungo non abbiamo provato. iOS 26: *(da misurare)*.
+  Misurato su iOS 26.6 e 27.2: andava ancora alla fine di una prova di dieci minuti; su 26.6 anche di altri tre con l'iPhone bloccato. Più a lungo non
+  abbiamo provato.
+- Durante una sincronizzazione lunga iOS può chiedere sulla schermata di blocco se continuare l'attività in background (in inglese: "Do you want to
+  continue running this task in the background?"). Tocca **Continua**. Se nessuno risponde, iOS può fermarla *(da confermare)*: non contarci per una
+  sincronizzazione lunga di notte.
 - **iOS da 15 a 18**: iOS ferma ogni app circa mezzo minuto dopo che ne esci. Lascia Trackhop aperto: può tenere acceso lo schermo per te,
   nero e con la luminosità al minimo. Meglio in carica: sotto il 20% di batteria lascia che lo schermo si spenga.
 
