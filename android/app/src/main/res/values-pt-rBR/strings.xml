@@ -1014,15 +1014,29 @@
     <string name="unplayable_undecide">Desfazer escolha</string>
     <string name="unplayable_decided_replace">Será substituída por %1$s</string>
     <string name="unplayable_decided_remove">Será removida</string>
-    <string name="unplayable_apply">Aplicar %1$d alterações</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">Aplicar %1$d alteração</item>
+        <item quantity="other">Aplicar %1$d alterações</item>
+    </plurals>
     <string name="unplayable_applying">Aplicando %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Aplicar as alterações?</string>
-    <string name="unplayable_confirm_body">%1$d faixas recebem uma versão que toca, %2$d entradas são removidas. Os originais ficam no log do Trackhop para você desfazer.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d faixa recebe uma versão que toca.</item>
+        <item quantity="other">%1$d faixas recebem uma versão que toca.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d entrada é removida.</item>
+        <item quantity="other">%1$d entradas são removidas.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Os originais ficam no log do Trackhop para você desfazer.</string>
     <string name="unplayable_no_removal">%1$s não deixa apps removerem faixas: a versão que toca é adicionada e a entrada indisponível fica.</string>
-    <string name="unplayable_done">%1$d substituídas, %2$d removidas</string>
+    <string name="unplayable_done">Substituídas: %1$d, removidas: %2$d</string>
     <string name="unplayable_undo">Desfazer</string>
     <string name="unplayable_undo_last">Desfazer última correção (%1$d)</string>
-    <string name="unplayable_undone">%1$d entradas recolocadas</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">%1$d entrada recolocada</item>
+        <item quantity="other">%1$d entradas recolocadas</item>
+    </plurals>
     <string name="unplayable_reason_market">Não no seu país ou região</string>
     <string name="unplayable_reason_product">Não no seu plano</string>
     <string name="unplayable_reason_explicit">Filtro de explícitas</string>
@@ -5100,7 +5114,10 @@
     <string name="community_never_arrived">Ele não chegou: não há nada dele no nosso banco de dados. Você pode enviar de novo.</string>
     <string name="community_not_looked">Não foi possível procurar agora. Tente mais tarde.</string>
     <string name="community_not_kept">Nada foi enviado: a chave que permite apagar o relato não pôde ser salva neste aparelho. O armazenamento está cheio?</string>
-    <string name="note_own_files_kept">%1$d músicas em %2$s vieram dos seus próprios arquivos em %3$s, que essa playlist não lista mais. Elas ficam em %2$s: remova-as lá você mesmo se não quiser mais.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">%1$d música em %2$s veio dos seus próprios arquivos em %3$s, que essa playlist não lista mais. Ela fica em %2$s: remova-a lá você mesmo se não quiser mais.</item>
+        <item quantity="other">%1$d músicas em %2$s vieram dos seus próprios arquivos em %3$s, que essa playlist não lista mais. Elas ficam em %2$s: remova-as lá você mesmo se não quiser mais.</item>
+    </plurals>
     <string name="songs_text_title">Músicas de um texto</string>
     <string name="songs_text_row">As músicas citadas em uma discussão, um chat ou um artigo, como playlist</string>
     <string name="songs_text_intro">Cole o texto de uma discussão, um chat ou um artigo. O Trackhop encontra as músicas citadas: links de música e nomes escritos como Artista - Título.</string>
@@ -5196,7 +5213,10 @@
     <string name="rules_missing_explicit">sem dizer se é explícita: %1$d</string>
     <string name="rules_note_unjudged">Regras: %1$d de fora, porque o serviço não diz o bastante (%2$s): %3$s</string>
     <string name="rules_note_unjudged_kept">Regras: %1$d mantidas sem certeza, porque o serviço não diz o bastante (%2$s): %3$s</string>
-    <string name="rules_note_kept">Regras: %1$d ficam no %2$s, porque não deu para saber se pertencem a ela.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Regras: %1$d fica no %2$s, porque não deu para saber se pertence a ela.</item>
+        <item quantity="other">Regras: %1$d ficam no %2$s, porque não deu para saber se pertencem a ela.</item>
+    </plurals>
     <string name="rules_error_name">Dê um nome a ela.</string>
     <string name="rules_error_no_list">Escolha pelo menos uma lista de onde tirar as músicas.</string>
     <string name="rules_error_too_many">Listas demais: no máximo 20.</string>
@@ -5535,7 +5555,10 @@
     <string name="finder_line">Em quais das suas playlists ela está, em todos os serviços</string>
     <string name="finder_hint">Título, artista</string>
     <string name="finder_share_tip">Você também pode compartilhar uma faixa com o Trackhop de qualquer app.</string>
-    <string name="finder_in">em %1$d de %2$d playlists</string>
+    <plurals name="finder_in">
+        <item quantity="one">em %1$d de %2$d playlist</item>
+        <item quantity="other">em %1$d de %2$d playlists</item>
+    </plurals>
     <string name="finder_position">faixa %1$d</string>
     <string name="finder_read_today">lida hoje</string>
     <string name="finder_read_yesterday">lida ontem</string>
@@ -5739,6 +5762,16 @@
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
     <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
+    <string name="rules_file_open">Abrir regras de um arquivo</string>
+    <string name="rules_file_save">Salvar as regras em um arquivo</string>
+    <string name="rules_file_note">Para usar em outro celular ou servidor, ou mandar a um amigo: as regras e os nomes das listas, nunca uma conta ou um login.</string>
+    <string name="rules_file_opened">Abertas de um arquivo: nada é guardado até você tocar em Salvar.</string>
+    <string name="rules_to_choose">A escolher</string>
+    <string name="rules_error_choose">Algumas listas não estão aqui: escolha uma das suas para cada “A escolher”, ou tire-a.</string>
+    <string name="rules_file_not">Este não é um arquivo de playlist por regras.</string>
+    <string name="rules_file_big">Este arquivo é grande demais para uma playlist por regras.</string>
+    <string name="rules_file_newer">Este arquivo é de um Trackhop mais novo. Atualize este e abra-o de novo.</string>
+    <string name="rules_file_wrong">Nada foi aberto: neste arquivo, “%1$s” tem um valor que não pode ser usado.</string>
     <plurals name="wanted_hero">
         <item quantity="one">música para conseguir · %1$d conseguidas</item>
         <item quantity="other">músicas para conseguir · %1$d conseguidas</item>
@@ -5842,4 +5875,23 @@
     <string name="linkup_same">Sua cópia de %1$s já está em dia.</string>
     <string name="linkup_missing">Este link só traz as últimas mudanças de %1$s, e falta o que vem antes. Peça a playlist inteira a quem enviou.</string>
     <string name="linkup_part">Esta playlist vem em %2$d links e até agora chegaram %1$d. Abra os outros também, em qualquer ordem.</string>
+    <string name="fwatch_title">Pasta acompanhada</string>
+    <string name="fwatch_desc">Os arquivos de playlist desta pasta viram Playlists de arquivo, e quando um arquivo muda, a playlist dele acompanha sozinha. Um arquivo que tiraria muitas músicas, ou que parece outra playlist, não muda nada e espera sua resposta. A pasta é só lida, sem as pastas dentro dela.</string>
+    <string name="fwatch_lost">Não é possível ler a pasta acompanhada: ela não está lá ou o Trackhop perdeu o acesso. Suas playlists ficam como estão.</string>
+    <string name="fwatch_taken">%1$s: já existe uma playlist chamada “%2$s”. Escolha se quer atualizá-la.</string>
+    <string name="fwatch_another">%1$s não tem nenhuma música de “%2$s”, que fica como está até você decidir.</string>
+    <string name="fwatch_fewer">%1$s tiraria muitas músicas de “%2$s”, que fica como está até você decidir.</string>
+    <string name="fwatch_changed">%1$s mudou, e “%2$s” também mudou aqui: fica como está até você decidir.</string>
+    <string name="fwatch_none">%1$s: nenhuma playlist encontrada nele.</string>
+    <string name="fwatch_several">%1$s tem várias playlists: importe à mão para escolhê-las.</string>
+    <string name="fwatch_big">%1$s é grande demais para ser acompanhado: importe à mão.</string>
+    <string name="fwatch_gone">%1$s não está mais na pasta: “%2$s” fica como está e não é mais atualizada.</string>
+    <string name="fwatch_deleted">%1$s: você apagou “%2$s”, então este arquivo não faz mais nada.</string>
+    <string name="fwatch_own">O Trackhop grava os próprios arquivos nesta pasta: escolha outra.</string>
+    <string name="fwatch_following">Arquivos acompanhados: %1$d</string>
+    <string name="fwatch_waiting">Mudaram há pouco, lidos assim que pararem: %1$d</string>
+    <string name="fwatch_more">Arquivos demais na pasta, deixados de fora: %1$d</string>
+    <string name="fwatch_looked">Adicionadas: %1$d · Atualizadas: %2$d · Para ver: %3$d</string>
+    <string name="fwatch_phone">Verificada antes de cada sincronização agendada e quando você abre esta página.</string>
+    <string name="whats_new_26_more_watch">Dá para acompanhar uma pasta de arquivos de playlist: um arquivo que muda atualiza sozinho a playlist dele.</string>
 </resources>

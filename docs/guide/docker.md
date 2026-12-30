@@ -957,6 +957,7 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
   (without `--user`, the admin's). The API's token is per person too (Tools › API), and says whose
   Trackhop answers.
 - **Backups to a folder**: each person picks a folder of their own, such as `/backups/anna`.
+- **A [watched folder](export-playlist-csv#watched-folder)**: only one named like the person's user name, such as `/playlists/anna`; whoever manages the server may choose any.
 - **Addresses the server calls for someone**: the people you add make the server call the addresses
   they give (their Jellyfin or Navidrome, a webhook, a radio stream), from your network. The server's
   own address (`localhost`, `127.0.0.1`) and link-local ones (`169.254.…`, a cloud's metadata) are
@@ -1696,7 +1697,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Updates**
 

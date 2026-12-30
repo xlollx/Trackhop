@@ -619,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">Scegli un server che accetta le stelle.</string>
     <string name="web_no_songs_found_one_per_line">Nessun brano trovato: uno per riga, come Artista - Titolo.</string>
     <string name="web_pasted">Incollata</string>
-    <string name="web_saved_songs">Salvata %1$s: %2$s brani.</string>
+    <plurals name="web_saved_songs"><item quantity="one">Salvata %1$s: %2$s brano.</item><item quantity="other">Salvata %1$s: %2$s brani.</item></plurals>
     <string name="web_tick_the_files_first">Prima spunta i file.</string>
     <string name="web_deleted_files">Eliminati %1$s file.</string>
     <string name="web_no_such_file">Nessun file così.</string>
@@ -651,7 +651,7 @@
     <string name="web_nothing_was_added">Non è stato aggiunto niente</string>
     <string name="web_added_then_it_stopped">Aggiunta %1$s, poi si è fermato</string>
     <string name="web_could_not_write_the_file">non è stato possibile scrivere il file</string>
-    <string name="web_added_tracks_2">Aggiunta %1$s: %2$s brani.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">Aggiunta %1$s: %2$s brano.</item><item quantity="other">Aggiunta %1$s: %2$s brani.</item></plurals>
     <string name="web_added_playlists">Aggiunte %1$s playlist: %2$s.</string>
     <string name="web_optional">(facoltativo)</string>
     <string name="web_the_key_above_is_the_one">La chiave qui sopra è quella di ogni account %1$s su questo server: ogni account accede per conto suo.</string>
@@ -769,18 +769,18 @@
     <string name="web_unknown_playlist">Playlist sconosciuta.</string>
     <string name="web_these_entries_are_done_already_or">%1$s: queste voci sono già fatte, o si stanno facendo ora. Scansiona di nuovo per vedere cosa resta.</string>
     <string name="web_nothing_chosen_in_every_entry_stays">Niente scelto in %1$s: ogni voce resta com\'è.</string>
-    <string name="web_replaced_removed">%1$s: %2$s sostituiti, %3$s tolti. %4$s</string>
+    <string name="web_replaced_removed">%1$s: sostituiti: %2$s, tolti: %3$s. %4$s</string>
     <string name="web_the_new_version_is_in_and">La versione nuova c\'è e la vecchia voce è ancora lì: scegli \"Toglila dalla playlist\" per %1$s.</string>
     <string name="web_nothing_to_undo">Niente da annullare.</string>
-    <string name="web_entries_back">%1$s: %2$s voci rimesse.</string>
+    <plurals name="web_entries_back"><item quantity="one">%1$s: %2$s voce rimessa.</item><item quantity="other">%1$s: %2$s voci rimesse.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Cerca nelle tue playlist e nei brani che ti piacciono su %1$s quelli che non può più riprodurre. Niente cambia finché non scegli.</string>
     <string name="web_scan">Scansiona %1$s</string>
     <string name="web_last_fixes">Ultime correzioni</string>
-    <string name="web_entries">%1$s voci</string>
-    <string name="web_put_the_entries_back_as_they">Rimettere le %1$s voci com\'erano?</string>
+    <plurals name="web_entries"><item quantity="one">%1$s voce</item><item quantity="other">%1$s voci</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">Rimettere %1$s voce com\'era?</item><item quantity="other">Rimettere le %1$s voci com\'erano?</item></plurals>
     <string name="web_replaced">Sostituiti:</string>
     <string name="web_removed_4">Tolti:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: %2$s playlist lette, %3$s voci non riproducibili.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s: %2$s playlist letta</item><item quantity="other">%1$s: %2$s playlist lette</item></plurals>
     <string name="web_everything_plays">Si riproduce tutto.</string>
     <string name="web_replace_with">Sostituisci con %1$s — %2$s</string>
     <string name="web_apply_to">Applica a %1$s</string>
@@ -2166,9 +2166,13 @@
     <string name="web_exact_copies_keep_only">Le copie esatte tengono solo quello che ha la loro origine: la prossima sync di queste può togliere uno dei due: %1$s.</string>
     <string name="web_iphone_alpha">Hai un iPhone? Prova l\'alpha: gratis, si installa dal computer. %1$sGuida&lt;/a></string>
     <string name="web_it_had_got_to_song">Era arrivata al brano %1$s di %2$s: quello che aveva trovato resta e non si cerca di nuovo.</string>
+    <string name="web_rules_pick_below">Usa la lista scelta sotto</string>
     <string name="web_wanted_itself">Si salva e si invia da solo</string>
     <string name="web_wanted_not_set">Non ancora impostato: una cartella di questo server o Lidarr</string>
     <string name="web_wanted_written">scritto: %1$s</string>
     <string name="web_wanted_lidarr_too">anche a Lidarr</string>
     <string name="web_update_the_link">Aggiorna il link</string>
+    <string name="web_fwatch_minute">Guardata ogni minuto.</string>
+    <string name="web_fwatch_own_folder">Il server è condiviso: usa una cartella tua, che si chiama come il tuo nome utente, per esempio /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop installato con Flatpak non vede %1$s. Se la cartella c\'è, aprila a Trackhop, in sola lettura, con questo comando, poi riavvia Trackhop: %2$s</string>
 </resources>

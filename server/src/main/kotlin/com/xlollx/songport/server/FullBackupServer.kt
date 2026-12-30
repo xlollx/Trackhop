@@ -127,6 +127,7 @@ internal object FullBackupServer {
                 ConfigBackup.Folder.GAMES -> "osu!, Beat Saber"
                 ConfigBackup.Folder.CLONE_HERO -> "Clone Hero"
                 ConfigBackup.Folder.KODI -> "Kodi"
+                ConfigBackup.Folder.WATCHED -> tx("files_title")
             }
         }
         if (others.isNotEmpty() && mayFolders) add(tx("again_folders", others.joinToString(", ")))
