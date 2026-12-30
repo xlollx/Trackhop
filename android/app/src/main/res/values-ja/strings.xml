@@ -5533,4 +5533,5 @@
     <string name="review_maybe_body">よく似た曲で、別のバージョン、別の曲、別のアーティストの曲かもしれません。決めるまで、そのまま残ります。「すべてそのまま残す」は、どの組も同じ 1 曲とします。</string>
     <string name="review_keep_all">すべてそのまま残す</string>
     <string name="review_look_each">1 曲ずつ見る</string>
+    <string name="why_reason_word_forgiven">アーティスト、アルバム、長さ、トラック番号が一致</string>
 </resources>
