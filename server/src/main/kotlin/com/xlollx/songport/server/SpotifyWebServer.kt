@@ -107,6 +107,12 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx) { c -> c.libraryPlaylists().map { toPlaylist(it) } }.logged(ctx, this, "playlists")
 
+    override val readsFolders: Boolean get() = true
+
+    override suspend fun playlistFolders(ctx: Env): com.xlollx.songport.providers.MusicProvider.FolderMap = io(ctx) { c -> c.libraryFolders() }.let { f ->
+        com.xlollx.songport.providers.MusicProvider.FolderMap(f.of.mapValues { (_, l) -> l.map { com.xlollx.songport.model.PlaylistFolder(it.id, it.name) } }, f.whole)
+    }
+
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = io(ctx) { c -> toPlaylist(c.playlistInfo(playlistId)) }
 
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = io(ctx) { c -> c.version(playlistId) }

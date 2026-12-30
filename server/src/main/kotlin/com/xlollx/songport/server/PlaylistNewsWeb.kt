@@ -1,16 +1,18 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.notify.NotifTarget
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.DailyLook
+import com.xlollx.songport.sync.FolderSyncs
 import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.PlaylistNotices.Entry
 import com.xlollx.songport.sync.PlaylistNotices.Kind
 import com.xlollx.songport.sync.SongSwaps
-import com.xlollx.songport.sync.WatchedPlaylists
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -34,12 +36,13 @@ internal object PlaylistNews {
     fun isDue(env: ServerEnv, now: Long): Boolean =
         Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).hour >= PlaylistNotices.HOUR && !PlaylistNotices.night(now) && env.keyValues(KV)["day"] != day(now)
 
-    /** The day's look: what is not told yet, told. */
-    suspend fun run(env: ServerEnv, now: Long) {
+    /** The day's look: what is not told yet, told. Returns the syncs made for the playlists new in a folder, for the runner to start. */
+    suspend fun run(env: ServerEnv, now: Long): List<SyncJob> {
         env.keyValues(KV)["day"] = day(now)
-        // The playlists kept an eye on first: what they have new is in the same message.
-        WatchedPlaylists.look(env, now)
+        // The playlists kept an eye on and the folders kept in sync first: what they have new is in the same message.
+        val made = DailyLook.run(env, now)
         tell(env, now)
+        return made
     }
 
     /** The channels that take the playlists' news, enabled and ready. */
@@ -57,7 +60,12 @@ internal object PlaylistNews {
     }
 
     /** Off the list. What lasts until something is done is fine as it is then, or the next look would bring it back. */
-    fun remove(env: ServerEnv, e: Entry) = if (e.kind.state) SongSwaps.acceptAll(env, e) else PlaylistNotices.remove(env, e.id)
+    fun remove(env: ServerEnv, e: Entry) = when {
+        // Playlists of a folder that wait for an answer: off the list is a no.
+        e.kind == Kind.FOLDER_ASK -> { runBlocking { FolderSyncs.leave(env, e.provider, e.playlistId) }; PlaylistNotices.remove(env, e.id) }
+        e.kind.state -> SongSwaps.acceptAll(env, e)
+        else -> PlaylistNotices.remove(env, e.id)
+    }
 
     fun json(env: ServerEnv, e: Entry): JsonObject = buildJsonObject {
         put("id", e.id); put("kind", e.kind.key); put("service", e.provider); put("playlist", e.playlistId); put("name", e.name)
@@ -71,6 +79,8 @@ internal object PlaylistNews {
         Kind.WATCHED -> "notices_kind_watched"
         Kind.SWAPPED -> "notices_kind_swapped"
         Kind.GONE -> "notices_kind_gone"
+        Kind.FOLDER -> "folder_kind_new"
+        Kind.FOLDER_ASK -> "folder_kind_wait"
     }
 
     /** Songs of a card, and how many more there are. [then]: what follows a song on its line. */
@@ -85,7 +95,7 @@ internal object PlaylistNews {
 internal fun Web.playlistNewsPage(r: Web.Req) {
     val all = PlaylistNotices.entries(env)
     if (r.method == "POST") {
-        if (watchPost(r)) return
+        if (watchPost(r) || folderPost(r)) return
         when (r.form["action"]) {
             "weekly" -> {
                 // From a playlist's own page, back to it.
@@ -100,6 +110,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
             Kind.WATCHED -> watchedAction(r, e)
             Kind.SWAPPED -> swappedAction(r, e)
             Kind.GONE -> goneAction(r, e)
+            Kind.FOLDER, Kind.FOLDER_ASK -> redirect(r.ex, PlaylistNews.PATH)
         }
     }
     val body = StringBuilder(notice(r))
@@ -118,13 +129,16 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
                 Kind.WATCHED -> watchedRows(e)
                 Kind.SWAPPED -> swappedRows(e)
                 Kind.GONE -> goneRows(e)
+                Kind.FOLDER, Kind.FOLDER_ASK -> folderRows(e)
             }
             body.append("""<div class="card" id="n-${h(e.id)}"><div class="who">${logo(e.provider, 40)}<div><b>${h(e.name)}</b>${if (e.seen) "" else " <span class=\"badge\">•</span>"}<br><span class="muted">${h(service)} · ${h(Html.date(e.at))} · ${h(what)}</span></div></div>$rows""")
-            body.append("""<div class="actions">${Html.postButton(PlaylistNews.PATH, env.text("notices_remove"), "secondary", mapOf("action" to "remove", "id" to e.id))}</div></div>""")
+            if (kind == Kind.FOLDER_ASK) body.append("</div>")
+            else body.append("""<div class="actions">${Html.postButton(PlaylistNews.PATH, env.text("notices_remove"), "secondary", mapOf("action" to "remove", "id" to e.id))}</div></div>""")
         }
     }
     body.append(playlistCheckCard(PlaylistNews.PATH))
     body.append("""<p class="muted">${h(if (all.isEmpty()) env.text("notices_none") else env.text("notices_about", PlaylistNotices.KEEP_DAYS))}</p>""")
+    body.append(foldersCard())
     body.append(watchCard(r))
     // On the page, they need no message any more.
     PlaylistNotices.markSeen(env, all.map { it.id })
@@ -147,7 +161,7 @@ internal fun Web.apiPlaylistNotices(method: String, rest: List<String>, body: ()
             json(200, buildJsonObject { put("deleted", rest[1]) })
         }
         rest.size == 3 && rest[2] == "answer" && method == "POST" -> {
-            val e = PlaylistNotices.entry(env, rest[1])?.takeIf { it.kind.state } ?: return true.also { error(404, "No such notice of songs swapped or gone: see GET /api/v1/playlist-notices.") }
+            val e = PlaylistNotices.entry(env, rest[1])?.takeIf { it.kind == Kind.SWAPPED || it.kind == Kind.GONE } ?: return true.also { error(404, "No such notice of songs swapped or gone: see GET /api/v1/playlist-notices.") }
             val how = "Send JSON: {\"answer\": \"fine\" | \"mine\", \"song\": \"<the id of the song that was>\"}; \"mine\" is for songs that were swapped."
             val b = body() ?: return true.also { error(400, how) }
             val song = b.text("song")

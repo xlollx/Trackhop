@@ -57,7 +57,7 @@ internal class CliCommands(
         "review" -> review(p, o)
         "services" -> if (p.firstOrNull() == "signin") { need(p, 2, "services signin <service> [--store music.amazon.com]"); signIn(p.drop(1).joinToString(" "), o.value("store")) } else if (p.firstOrNull() == "add" || p.firstOrNull() == "remove") CliRadio(this).services(p, o) else if (p.firstOrNull() == "profile") { need(p, 2, "services profile <service> [<profile>]"); profile(p[1], p.drop(2).joinToString(" ").takeIf { it.isNotEmpty() }) } else services(p.joinToString(" "), o.value("kind"))
         "catalog" -> catalog(p.joinToString(" "), o)
-        "playlists" -> playlists(one(p, "playlists <service>"))
+        "playlists" -> playlists(one(p, "playlists <service>"), o.has("folders"))
         "reconnect" -> reconnect(one(p, "reconnect <service>"))
         "profiles" -> { need(p, 1, "profiles <service> [<profile>]"); profiles(p[0], p.drop(1).joinToString(" ").takeIf { it.isNotEmpty() }) }
         "tracks" -> { need(p, 2, "tracks <service> <playlist>"); tracks(p[0], p[1]) }
@@ -287,7 +287,7 @@ internal class CliCommands(
             else api.get("services?q=${enc(find)}${kind?.let { "&kind=${enc(it)}" } ?: ""}").jsonArray.map { it.jsonObject }
         if (asJson) return print(JsonArray(list)).let { 0 }
         if (list.isEmpty()) out.println(if (find.isEmpty() && kind == null) "No services added yet: add them on Trackhop's page, Services." else "No service matches.")
-        for (o in list) out.println("${o.s("name")}  (${o.s("id")})  ${when {
+        for (o in list) out.println("${(o["folders"] as? JsonArray).orEmpty().joinToString("") { it.jsonObject.s("name") + " / " }}${o.s("name")}  (${o.s("id")})  ${when {
             o.s("serviceId") == "radio" -> "radio: ${o.s("station")}, ${o.s("stream")}"
             o.s("serviceId") == "shazam" -> "Shazam: My Shazam Tracks on Spotify or Apple Music"
             o.b("connected") -> "connected" + (o["account"].str()?.let { " as $it" } ?: "")
@@ -381,9 +381,9 @@ internal class CliCommands(
             ?: throw Cli.Failure(1, "no playlist \"$ask\". See: trackhop playlists $serviceId")
     }
 
-    private fun playlists(ask: String): Int {
+    private fun playlists(ask: String, folders: Boolean): Int {
         val s = service(ask)
-        val list = allPlaylists(s.s("id"))
+        val list = if (folders) api.get("services/${enc(s.s("id"))}/playlists?folders=1").jsonArray.map { it.jsonObject } else allPlaylists(s.s("id"))
         if (asJson) return print(JsonArray(list)).let { 0 }
         for (o in list) out.println("${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
         return 0

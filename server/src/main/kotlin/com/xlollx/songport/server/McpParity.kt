@@ -126,6 +126,22 @@ internal object McpParity {
         },
         Mcp.Tool("stop_watching_playlist", "Stop keeping an eye on a playlist", "Its changes are not told any more.",
             listOf(Mcp.Param("playlist", "string", "Its name or id, as list_watched_playlists shows it.")), readOnly = false) { a -> Mcp.Call("watch", listOf("rm", a.need("playlist"))) },
+        Mcp.Tool("list_kept_folders", "List the folders kept in sync", "The folders of playlists whose new playlists get a sync by themselves: to which service, the last look at each, why one cannot be read, and the new playlists that wait for the user's answer.",
+            emptyList(), readOnly = true) { Mcp.Call("folders") },
+        Mcp.Tool("keep_folder_in_sync", "Keep a folder of playlists in sync", "Makes and starts a sync to another service for each playlist of the folder that has none there, and from then on, once a day, for the playlists added to it or to a folder inside it. Each goes to a new playlist. Nothing is removed when a playlist leaves the folder.",
+            listOf(
+                SERVICE, Mcp.Param("folder", "string", "Its name (\"Rock / 90s\" for one inside another) or id, as list_playlists with folders shows it."), Mcp.Param("to", "string", "The service to copy to."),
+                Mcp.Param("schedule", "string", "manual, hourly, every_6h, daily (default) or weekly.", required = false),
+                Mcp.Param("placing", "string", "folder: in folders of the same names, where the service can make them (the default there); prefix: the folder is written before the name; none.", required = false),
+            ), readOnly = false) { a ->
+            Mcp.Call("folders", listOf("add", a.need("service"), a.need("folder")), values = listOfNotNull("to" to a.need("to"), a.opt("schedule")?.let { "schedule" to it }, a.opt("placing")?.let { "placing" to it }).toMap())
+        },
+        Mcp.Tool("answer_folder_playlists", "Answer for a folder's new playlists", "Many playlists came at once to a folder kept in sync, so none was started. yes gives each its sync, no leaves them alone for good: ask the user first.",
+            listOf(Mcp.Param("folder", "string", "Its name or id, as list_kept_folders shows it."), Mcp.Param("answer", "string", "yes or no.")), readOnly = false) { a ->
+            Mcp.Call("folders", listOf(a.need("answer").lowercase().takeIf { it == "yes" || it == "no" } ?: throw Cli.Failure(2, "\"answer\" is yes or no"), a.need("folder")))
+        },
+        Mcp.Tool("stop_keeping_folder", "Stop keeping a folder in sync", "Playlists added to it later get no sync any more; the syncs it has made stay.",
+            listOf(Mcp.Param("folder", "string", "Its name or id, as list_kept_folders shows it.")), readOnly = false) { a -> Mcp.Call("folders", listOf("rm", a.need("folder"))) },
         Mcp.Tool("merge_playlists", "Merge playlists and keep the result up to date", "Merges two or more playlists of one service into a new one there, and makes it again by itself, every day unless told otherwise: for lists that change by themselves (Release Radar, Discover Weekly, daily mixes). The playlists merged are not touched. Makes a playlist by rules and a sync, changed later with save_playlist_rules and edit_sync.",
             listOf(
                 SERVICE, Mcp.Param("playlists", "array", "The playlists to merge, as list_playlists shows them: two or more, in the order their songs go."),

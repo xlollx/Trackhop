@@ -5587,4 +5587,29 @@
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
     <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
+    <string name="folder_all">所有文件夹</string>
+    <string name="folder_full">你已让 %1$d 个文件夹保持同步，已达上限。请先取消一个。</string>
+    <string name="folder_kept_title">保持同步的文件夹</string>
+    <string name="folder_kept_desc">每天查看一次各文件夹。你添加到其中或其子文件夹的歌单也会有自己的同步任务。歌单离开文件夹时，不会删除任何内容。</string>
+    <string name="folder_kind_new">文件夹中的新歌单</string>
+    <string name="folder_kind_wait">等待你确认的新歌单</string>
+    <string name="folder_stop">不再保持同步</string>
+    <string name="folder_stopped">“%1$s”不再保持同步。已创建的同步任务会保留。</string>
+    <string name="folder_unread">%1$s 对此文件夹的回应不完整。未做任何更改，明天会再次查看。</string>
+    <string name="folder_wait_desc">一次有很多歌单加入此文件夹，因此都没有开始。要为每个歌单创建同步任务，同步到新歌单吗？</string>
+    <string name="folder_wait_yes">同步它们</string>
+    <string name="folder_wait_no">保持原样</string>
+    <string name="transfer_folder_tick">“%1$s”中的所有歌单，包括子文件夹</string>
+    <string name="transfer_folder_kept">保持同步中</string>
+    <string name="transfer_folder_put">放入同名文件夹</string>
+    <string name="transfer_folder_prefix">在名称前写上文件夹</string>
+    <string name="transfer_folder_prefix_desc">例如：%1$s</string>
+    <string name="transfer_folder_keep">让文件夹保持同步</string>
+    <string name="transfer_folder_keep_desc">以后添加到所选文件夹或其子文件夹的歌单，也会同步到一个新歌单。歌单离开文件夹时，不会删除任何内容。</string>
+    <plurals name="folder_new">
+        <item quantity="other">%1$d 个新歌单，各有自己的同步任务</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="other">%1$d 个新歌单等待你确认</item>
+    </plurals>
 </resources>

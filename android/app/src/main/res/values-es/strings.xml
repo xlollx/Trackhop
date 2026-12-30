@@ -5763,4 +5763,31 @@
     <string name="whats_new_26_more_file">Una playlist de archivo se puede actualizar con un archivo más reciente, y sigue en sus sincronizaciones.</string>
     <string name="whats_new_26_more_off">Una sincronización desactivada no pide nada.</string>
     <string name="note_source_in_part">%1$s ha dado %2$d de %3$d canciones esta vez. No se ha quitado nada por las demás: se buscan de nuevo en la próxima sincronización.</string>
+    <string name="folder_all">Todas las carpetas</string>
+    <string name="folder_full">Ya mantienes sincronizadas %1$d carpetas, el máximo. Deja una primero.</string>
+    <string name="folder_kept_title">Carpetas sincronizadas</string>
+    <string name="folder_kept_desc">Una vez al día se lee cada carpeta. Una playlist que hayas añadido a ella, o a una carpeta de dentro, recibe también su sincronización. No se quita nada cuando una sale de la carpeta.</string>
+    <string name="folder_kind_new">Playlists nuevas en tus carpetas</string>
+    <string name="folder_kind_wait">Playlists nuevas que te esperan</string>
+    <string name="folder_stop">Dejar de mantenerla sincronizada</string>
+    <string name="folder_stopped">«%1$s» ya no se mantiene sincronizada. Las sincronizaciones ya creadas se quedan.</string>
+    <string name="folder_unread">%1$s dio una respuesta incompleta sobre esta carpeta. No se cambió nada: mañana se vuelve a mirar.</string>
+    <string name="folder_wait_desc">Han llegado muchas playlists a la vez a esta carpeta, así que no se ha iniciado ninguna. ¿Quieres que cada una tenga su sincronización, a una playlist nueva?</string>
+    <string name="folder_wait_yes">Sincronizarlas</string>
+    <string name="folder_wait_no">Dejarlas como están</string>
+    <string name="transfer_folder_tick">Todas las playlists de «%1$s», también las de las carpetas de dentro</string>
+    <string name="transfer_folder_kept">se mantiene sincronizada</string>
+    <string name="transfer_folder_put">Ponerlas en carpetas con los mismos nombres</string>
+    <string name="transfer_folder_prefix">Escribir la carpeta antes del nombre</string>
+    <string name="transfer_folder_prefix_desc">Por ejemplo: %1$s</string>
+    <string name="transfer_folder_keep">Mantener la carpeta sincronizada</string>
+    <string name="transfer_folder_keep_desc">Una playlist que añadas después a una carpeta marcada, o a una de dentro, recibe también su sincronización, a una playlist nueva. No se quita nada cuando una sale de la carpeta.</string>
+    <plurals name="folder_new">
+        <item quantity="one">%1$d playlist nueva, con su sincronización</item>
+        <item quantity="other">%1$d playlists nuevas, cada una con su sincronización</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="one">%1$d playlist nueva espera tu respuesta</item>
+        <item quantity="other">%1$d playlists nuevas esperan tu respuesta</item>
+    </plurals>
 </resources>

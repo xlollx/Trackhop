@@ -695,7 +695,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
             val report = env.store.data.reports.firstOrNull { it.id == rest[1] } ?: return error(404, "No run with that id.")
             json(200, Api.run(report))
         }
-        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, rest, ::json, ::error)
+        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, query["folders"] in setOf("1", "true"), rest, ::json, ::error)
         // "Which service?": every service this server offers, with its category and other names; ?q= searches, ?category= narrows.
         rest == listOf("catalog") && method == "GET" -> json(200, catalogJson(env, query["q"], query["category"]))
         rest == listOf("services") && method == "GET" -> {

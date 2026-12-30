@@ -6116,4 +6116,35 @@
     <string name="whats_new_26_more_file">Плейлист из файла можно обновить более новым файлом, и он остаётся в своих синхронизациях.</string>
     <string name="whats_new_26_more_off">Выключенная синхронизация ни о чём не просит.</string>
     <string name="note_source_in_part">%1$s в этот раз передал треков: %2$d из %3$d. Из-за остальных ничего не удалено: их поиск повторится при следующей синхронизации.</string>
+    <string name="folder_all">Все папки</string>
+    <string name="folder_full">Уже синхронизируется папок: %1$d, это предел. Сначала уберите одну.</string>
+    <string name="folder_kept_title">Синхронизируемые папки</string>
+    <string name="folder_kept_desc">Раз в день каждая папка проверяется. Плейлист, добавленный в неё или в папку внутри, тоже получает свою синхронизацию. Если плейлист уходит из папки, ничего не удаляется.</string>
+    <string name="folder_kind_new">Новые плейлисты в ваших папках</string>
+    <string name="folder_kind_wait">Новые плейлисты ждут вашего ответа</string>
+    <string name="folder_stop">Больше не синхронизировать папку</string>
+    <string name="folder_stopped">Папка «%1$s» больше не синхронизируется. Уже созданные синхронизации остаются.</string>
+    <string name="folder_unread">%1$s дал неполный ответ об этой папке. Ничего не изменено: следующая проверка завтра.</string>
+    <string name="folder_wait_desc">В эту папку сразу попало много плейлистов, поэтому ни один не запущен. Создать для каждого синхронизацию в новый плейлист?</string>
+    <string name="folder_wait_yes">Синхронизировать</string>
+    <string name="folder_wait_no">Не трогать</string>
+    <string name="transfer_folder_tick">Все плейлисты из «%1$s», включая папки внутри</string>
+    <string name="transfer_folder_kept">синхронизируется</string>
+    <string name="transfer_folder_put">Поместить в папки с теми же названиями</string>
+    <string name="transfer_folder_prefix">Писать папку перед названием</string>
+    <string name="transfer_folder_prefix_desc">Например: %1$s</string>
+    <string name="transfer_folder_keep">Держать папку синхронизированной</string>
+    <string name="transfer_folder_keep_desc">Плейлист, который вы позже добавите в отмеченную папку или в папку внутри неё, тоже получит свою синхронизацию, в новый плейлист. Если плейлист уходит из папки, ничего не удаляется.</string>
+    <plurals name="folder_new">
+        <item quantity="one">%1$d новый плейлист со своей синхронизацией</item>
+        <item quantity="few">%1$d новых плейлиста, у каждого своя синхронизация</item>
+        <item quantity="many">%1$d новых плейлистов, у каждого своя синхронизация</item>
+        <item quantity="other">%1$d нового плейлиста, у каждого своя синхронизация</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="one">%1$d новый плейлист ждёт вашего ответа</item>
+        <item quantity="few">%1$d новых плейлиста ждут вашего ответа</item>
+        <item quantity="many">%1$d новых плейлистов ждут вашего ответа</item>
+        <item quantity="other">%1$d нового плейлиста ждут вашего ответа</item>
+    </plurals>
 </resources>
