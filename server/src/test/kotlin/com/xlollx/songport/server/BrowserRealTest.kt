@@ -653,6 +653,17 @@ class BrowserRealTest {
         assertEquals(RecipeException.Kind.SIGN_IN, refused { send("/api/list", headers = listOf("x-never-sent"), ms = 2_000) })
         assertEquals(RecipeException.Kind.ADDRESS, refused { send("/api/list", hosts = setOf("other.example")) })
         assertEquals("and it still works", 200, send("/api/list?offset=7000").code)
+
+        // Signed in to again, in the profile it has: the page Trackhop keeps open there makes room, nothing is read, and the calls go on after it.
+        val kept = BrowserRecipeTransport.nameOf(env.tokens.get("custom.1")!!)
+        val read = seen.size; var told = 0
+        fun visit() = SiteGuide(env, place, "$at/diy", WindowStart("", 1100, 760), kept, "custom.1" to { told++ }) { step, c -> seen += step to c }.begin()
+        val opened = hits.count { it.path == "/diy" }
+        val left = visit(); until("its window") { hits.count { it.path == "/diy" } > opened }; left.finish(false); until("left") { !left.running }
+        assertEquals("left before the end: as it was", kept to 0, env.tokens.get("custom.1")?.let { BrowserRecipeTransport.nameOf(it) } to told)
+        val again = visit(); until("its window again") { hits.count { it.path == "/diy" } > opened + 1 }; again.signedIn(); until("signed in again") { !again.running }
+        assertEquals(listOf(null, 1, read, kept), listOf(again.problem, told, seen.size, env.tokens.get("custom.1")?.let { BrowserRecipeTransport.nameOf(it) }))
+        assertEquals(200, send("/api/list?offset=8000").code)
         t.forget("custom.1")
         assertFalse(t.signedIn("custom.1"))
         assertNull(env.tokens.get("custom.1"))
