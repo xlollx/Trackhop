@@ -60,7 +60,7 @@ Für drei Songs reicht das. Bei einer Bibliothek aus vielen Jahren dauert vor al
 
 1. **Installiere Trackhop** auf Android ([Download](/de/)) oder [Trackhop Desktop](desktop) auf einem Computer.
 2. **Verbinde deinen Dienst**: *Konten → Connector hinzufügen*.
-3. Öffne **Werkzeuge**, wähle deinen Dienst unter *Dienst für die Werkzeuge* und tippe unter **Aufräumen** auf
+3. Öffne **Werkzeuge**, wähle deinen Dienst unter *Dienst für die Werkzeuge* und tippe bei seinen Werkzeugen auf
    **Nicht abspielbare Titel**.
 4. Wähle eine deiner Playlists oder **Alle meine Playlists** und tippe auf **Prüfen**.
 5. Zu jedem grauen Eintrag sucht Trackhop im selben Dienst und schlägt einen **Ersatz** vor, mit der Übereinstimmung in
