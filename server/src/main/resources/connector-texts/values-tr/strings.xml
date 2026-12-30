@@ -619,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">Yıldız kabul eden bir sunucu seçin.</string>
     <string name="web_no_songs_found_one_per_line">Şarkı bulunamadı: her satıra bir tane, Sanatçı - Ad biçiminde.</string>
     <string name="web_pasted">Yapıştırılan</string>
-    <string name="web_saved_songs">%1$s kaydedildi: %2$s şarkı.</string>
+    <plurals name="web_saved_songs"><item quantity="one">%1$s kaydedildi: %2$s şarkı.</item><item quantity="other">%1$s kaydedildi: %2$s şarkı.</item></plurals>
     <string name="web_tick_the_files_first">Önce dosyaları işaretleyin.</string>
     <string name="web_deleted_files">%1$s dosya silindi.</string>
     <string name="web_no_such_file">Böyle bir dosya yok.</string>
@@ -651,7 +651,7 @@
     <string name="web_nothing_was_added">Hiçbir şey eklenmedi</string>
     <string name="web_added_then_it_stopped">%1$s eklendi, sonra durdu</string>
     <string name="web_could_not_write_the_file">dosya yazılamadı</string>
-    <string name="web_added_tracks_2">%1$s eklendi: %2$s parça.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">%1$s eklendi: %2$s parça.</item><item quantity="other">%1$s eklendi: %2$s parça.</item></plurals>
     <string name="web_added_playlists">%1$s çalma listesi eklendi: %2$s.</string>
     <string name="web_optional">(isteğe bağlı)</string>
     <string name="web_the_key_above_is_the_one">Yukarıdaki anahtar bu sunucudaki her %1$s hesabı içindir: her hesap ayrı oturum açar.</string>
@@ -772,15 +772,15 @@
     <string name="web_replaced_removed">%1$s: %2$s değiştirildi, %3$s kaldırıldı. %4$s</string>
     <string name="web_the_new_version_is_in_and">Yeni sürüm eklendi, eski girdi hâlâ orada: %1$s için \"Kaldır\"ı seçin.</string>
     <string name="web_nothing_to_undo">Geri alınacak bir şey yok.</string>
-    <string name="web_entries_back">%1$s: %2$s girdi geri geldi.</string>
+    <plurals name="web_entries_back"><item quantity="one">%1$s: %2$s girdi geri geldi.</item><item quantity="other">%1$s: %2$s girdi geri geldi.</item></plurals>
     <string name="web_looks_through_your_playlists_and">%1$s üzerindeki listelerinizde ve beğendiğiniz şarkılarda artık çalınamayanları arar. Siz seçene kadar bir şey değişmez.</string>
     <string name="web_scan">%1$s tara</string>
     <string name="web_last_fixes">Son düzeltmeler</string>
-    <string name="web_entries">%1$s girdi</string>
-    <string name="web_put_the_entries_back_as_they">%1$s girdi eski hâline getirilsin mi?</string>
+    <plurals name="web_entries"><item quantity="one">%1$s girdi</item><item quantity="other">%1$s girdi</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">%1$s girdi eski hâline getirilsin mi?</item><item quantity="other">%1$s girdi eski hâline getirilsin mi?</item></plurals>
     <string name="web_replaced">Değiştirilen:</string>
     <string name="web_removed_4">Kaldırılan:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: %2$s liste okundu, %3$s çalınamayan girdi.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s: %2$s liste okundu</item><item quantity="other">%1$s: %2$s liste okundu</item></plurals>
     <string name="web_everything_plays">Hepsi çalıyor.</string>
     <string name="web_replace_with">%1$s — %2$s ile değiştir</string>
     <string name="web_apply_to">%1$s için uygula</string>
@@ -2166,11 +2166,15 @@
     <string name="web_exact_copies_keep_only">Birebir kopyalar yalnızca kaynaklarında olanı tutar: bunların sonraki çalışması ikisinden birini kaldırabilir: %1$s.</string>
     <string name="web_iphone_alpha">iPhone\'un var mı? Alfa sürümünü dene: ücretsiz, bilgisayardan kurulur. %1$sKılavuz&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
+    <string name="web_rules_pick_below">Aşağıda seçilen listeyi kullan</string>
     <string name="web_wanted_itself">Kendiliğinden kaydedilir ve gönderilir</string>
     <string name="web_wanted_not_set">Henüz ayarlanmadı: bu sunucuda bir klasör ya da Lidarr</string>
     <string name="web_wanted_written">yazıldı: %1$s</string>
     <string name="web_wanted_lidarr_too">Lidarr\'a da</string>
     <string name="web_update_the_link">Bağlantıyı güncelle</string>
+    <string name="web_fwatch_minute">Her dakika bakılır.</string>
+    <string name="web_fwatch_own_folder">Sunucu paylaşılıyor: adı kullanıcı adınla aynı olan kendi klasörünü kullan, örneğin /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Flatpak ile kurulan Trackhop %1$s klasörünü görmüyor. Klasör varsa bu komutla Trackhop\'a salt okunur olarak aç, sonra Trackhop\'u yeniden başlat: %2$s</string>
     <string name="web_event_signin_expired">Bir oturumun süresi doldu</string>
     <string name="web_event_removals_held">Kaldırmalar onayınızı bekliyor</string>
     <string name="web_event_songs_notfound">Parçalar ilk kez bulunamadı</string>

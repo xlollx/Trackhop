@@ -1014,15 +1014,29 @@
     <string name="unplayable_undecide">Wahl zurücknehmen</string>
     <string name="unplayable_decided_replace">Wird ersetzt durch %1$s</string>
     <string name="unplayable_decided_remove">Wird entfernt</string>
-    <string name="unplayable_apply">%1$d Änderungen anwenden</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">%1$d Änderung anwenden</item>
+        <item quantity="other">%1$d Änderungen anwenden</item>
+    </plurals>
     <string name="unplayable_applying">Wende an %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Änderungen anwenden?</string>
-    <string name="unplayable_confirm_body">%1$d Titel erhalten eine abspielbare Version, %2$d Einträge werden entfernt. Die Originale bleiben im Protokoll von Trackhop, damit du es rückgängig machen kannst.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d Titel erhält eine abspielbare Version.</item>
+        <item quantity="other">%1$d Titel erhalten eine abspielbare Version.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d Eintrag wird entfernt.</item>
+        <item quantity="other">%1$d Einträge werden entfernt.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Die Originale bleiben im Protokoll von Trackhop, damit du es rückgängig machen kannst.</string>
     <string name="unplayable_no_removal">%1$s lässt Apps keine Titel entfernen: Die abspielbare Version wird hinzugefügt, der nicht abspielbare Eintrag bleibt.</string>
     <string name="unplayable_done">%1$d ersetzt, %2$d entfernt</string>
     <string name="unplayable_undo">Rückgängig</string>
     <string name="unplayable_undo_last">Letzte Korrektur rückgängig (%1$d)</string>
-    <string name="unplayable_undone">%1$d Einträge zurückgesetzt</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">%1$d Eintrag zurückgesetzt</item>
+        <item quantity="other">%1$d Einträge zurückgesetzt</item>
+    </plurals>
     <string name="unplayable_reason_market">Nicht in deinem Land oder deiner Region</string>
     <string name="unplayable_reason_product">Nicht in deinem Abo</string>
     <string name="unplayable_reason_explicit">Explizit-Filter</string>
@@ -1220,7 +1234,7 @@
     <string name="settings_section_backups">Backups</string>
     <string name="settings_section_advanced">Erweitert</string>
     <string name="settings_isrc_summary">Bei Syncs fehlende ISRC-Codes bei Deezer und Aufnahmen bei MusicBrainz nachschlagen, für exakte Treffer.</string>
-    <string name="settings_signature">„Synced with Trackhop“ zu Playlist-Beschreibungen hinzufügen</string>
+    <string name="settings_signature">„Synced with Trackhop“ zu Beschreibungen hinzufügen</string>
     <string name="settings_signature_summary">Eine letzte Zeile bei den Playlists, in die Trackhop schreibt, nach deinem eigenen Text, der nie verändert wird.</string>
     <string name="settings_signature_remove">Den Satz aus meinen Playlists entfernen</string>
     <string name="settings_signature_remove_summary">Entfernt die Zeile aus den Beschreibungen, zu denen sie hinzugefügt wurde, und schaltet diese Einstellung aus.</string>
@@ -1236,7 +1250,7 @@
         <item quantity="other">%1$d Playlists konnten nicht geändert werden</item>
     </plurals>
     <string name="settings_music_links_summary">Musiklinks in Trackhop öffnen, um den Song zu einer Playlist hinzuzufügen.</string>
-    <string name="settings_notifications_system">Benachrichtigungseinstellungen des Systems</string>
+    <string name="settings_notifications_system">Benachrichtigungen im System</string>
     <string name="settings_notifications_system_desc">Ton, Vibration und welche Benachrichtigungen Android zeigt.</string>
     <string name="settings_security_summary">Verschlüsselte, widerrufbare Anmeldungen auf diesem Handy; kein Trackhop-Server.</string>
     <string name="settings_keys_summary">Deine eigenen Entwicklerschlüssel für die Dienste, die einen brauchen.</string>
@@ -5091,7 +5105,10 @@
     <string name="community_never_arrived">Er ist nicht angekommen: In unserer Datenbank ist nichts davon. Du kannst ihn noch einmal senden.</string>
     <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
     <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
-    <string name="note_own_files_kept">%1$d Titel auf %2$s kamen von deinen eigenen Dateien auf %3$s, die diese Playlist nicht mehr aufführt. Sie bleiben auf %2$s: Entferne sie dort selbst, wenn du sie nicht mehr willst.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">%1$d Titel auf %2$s kam von deinen eigenen Dateien auf %3$s, die diese Playlist nicht mehr aufführt. Er bleibt auf %2$s: Entferne ihn dort selbst, wenn du ihn nicht mehr willst.</item>
+        <item quantity="other">%1$d Titel auf %2$s kamen von deinen eigenen Dateien auf %3$s, die diese Playlist nicht mehr aufführt. Sie bleiben auf %2$s: Entferne sie dort selbst, wenn du sie nicht mehr willst.</item>
+    </plurals>
     <string name="songs_text_title">Songs aus einem Text</string>
     <string name="songs_text_row">Die in einer Diskussion, einem Chat oder einem Artikel genannten Songs als Playlist</string>
     <string name="songs_text_intro">Füge den Text einer Diskussion, eines Chats oder eines Artikels ein. Trackhop findet die genannten Songs: Musiklinks und Namen in der Form Künstler - Titel.</string>
@@ -5187,7 +5204,10 @@
     <string name="rules_missing_explicit">unklar, ob explizit: %1$d</string>
     <string name="rules_note_unjudged">Regeln: %1$d weggelassen, weil der Dienst zu wenig angibt (%2$s): %3$s</string>
     <string name="rules_note_unjudged_kept">Regeln: %1$d ohne Gewissheit behalten, weil der Dienst zu wenig angibt (%2$s): %3$s</string>
-    <string name="rules_note_kept">Regeln: %1$d bleiben auf %2$s, weil sich nicht sagen ließ, ob sie dazugehören.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Regeln: %1$d bleibt auf %2$s, weil sich nicht sagen ließ, ob er dazugehört.</item>
+        <item quantity="other">Regeln: %1$d bleiben auf %2$s, weil sich nicht sagen ließ, ob sie dazugehören.</item>
+    </plurals>
     <string name="rules_error_name">Gib ihr einen Namen.</string>
     <string name="rules_error_no_list">Wähle mindestens eine Liste, aus der die Songs kommen.</string>
     <string name="rules_error_too_many">Zu viele Listen: höchstens 20.</string>
@@ -5526,7 +5546,10 @@
     <string name="finder_line">In welchen deiner Playlists er ist, auf allen Diensten</string>
     <string name="finder_hint">Titel, Künstler</string>
     <string name="finder_share_tip">Du kannst einen Titel auch aus jeder App an Trackhop teilen.</string>
-    <string name="finder_in">in %1$d von %2$d Playlists</string>
+    <plurals name="finder_in">
+        <item quantity="one">in %1$d von %2$d Playlist</item>
+        <item quantity="other">in %1$d von %2$d Playlists</item>
+    </plurals>
     <string name="finder_position">Titel %1$d</string>
     <string name="finder_read_today">heute gelesen</string>
     <string name="finder_read_yesterday">gestern gelesen</string>
@@ -5730,6 +5753,16 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="rules_file_open">Regeln aus einer Datei öffnen</string>
+    <string name="rules_file_save">Regeln als Datei speichern</string>
+    <string name="rules_file_note">Für ein anderes Handy oder einen anderen Server, oder für Freunde: die Regeln und die Namen der Listen, nie ein Konto oder eine Anmeldung.</string>
+    <string name="rules_file_opened">Aus einer Datei geöffnet: Nichts wird behalten, bis du auf Speichern tippst.</string>
+    <string name="rules_to_choose">Noch wählen</string>
+    <string name="rules_error_choose">Einige Listen gibt es hier nicht: Wähle für jedes „Noch wählen“ eine von deinen oder nimm sie heraus.</string>
+    <string name="rules_file_not">Das ist keine Datei einer Playlist nach Regeln.</string>
+    <string name="rules_file_big">Diese Datei ist zu groß für eine Playlist nach Regeln.</string>
+    <string name="rules_file_newer">Diese Datei stammt von einem neueren Trackhop. Aktualisiere dieses und öffne sie dann noch einmal.</string>
+    <string name="rules_file_wrong">Nichts wurde geöffnet: In dieser Datei hat „%1$s“ einen Wert, der nicht verwendet werden kann.</string>
     <plurals name="wanted_hero">
         <item quantity="one">Song zu besorgen · %1$d erledigt</item>
         <item quantity="other">Songs zu besorgen · %1$d erledigt</item>
@@ -5779,6 +5812,25 @@
     <string name="link_twins_make_by_link">Bei %1$s für alle mit dem Link öffnen</string>
     <string name="link_twins_opened_public">Die Playlist ist jetzt bei %1$s öffentlich.</string>
     <string name="link_twins_opened_by_link">Wer den Link hat, kann die Playlist jetzt bei %1$s öffnen.</string>
+    <string name="fwatch_title">Beobachteter Ordner</string>
+    <string name="fwatch_desc">Die Playlist-Dateien dieses Ordners werden zu Datei-Playlists, und wenn sich eine Datei ändert, folgt ihre Playlist von selbst. Eine Datei, die viele Titel entfernen würde oder nach einer anderen Playlist aussieht, ändert nichts und wartet auf deine Antwort. Der Ordner wird nur gelesen, ohne seine Unterordner.</string>
+    <string name="fwatch_lost">Der beobachtete Ordner kann nicht gelesen werden: Er ist nicht da oder Trackhop hat den Zugriff verloren. Deine Playlists bleiben, wie sie sind.</string>
+    <string name="fwatch_taken">%1$s: Es gibt schon eine Playlist namens „%2$s“. Entscheide, ob sie aktualisiert wird.</string>
+    <string name="fwatch_another">%1$s enthält keinen Titel von „%2$s“. Die Playlist bleibt, wie sie ist, bis du entscheidest.</string>
+    <string name="fwatch_fewer">%1$s würde viele Titel aus „%2$s“ entfernen. Die Playlist bleibt, wie sie ist, bis du entscheidest.</string>
+    <string name="fwatch_changed">%1$s hat sich geändert und „%2$s“ hier auch: Die Playlist bleibt, wie sie ist, bis du entscheidest.</string>
+    <string name="fwatch_none">%1$s: keine Playlist darin gefunden.</string>
+    <string name="fwatch_several">%1$s enthält mehrere Playlists: Importiere die Datei von Hand, um sie auszuwählen.</string>
+    <string name="fwatch_big">%1$s ist zu groß, um beobachtet zu werden: Importiere die Datei von Hand.</string>
+    <string name="fwatch_gone">%1$s ist nicht mehr im Ordner: „%2$s“ bleibt, wie sie ist, und wird nicht mehr aktualisiert.</string>
+    <string name="fwatch_deleted">%1$s: Du hast „%2$s“ gelöscht, daher bewirkt diese Datei nichts mehr.</string>
+    <string name="fwatch_own">Trackhop schreibt eigene Dateien in diesen Ordner: Wähle einen anderen.</string>
+    <string name="fwatch_following">Beobachtete Dateien: %1$d</string>
+    <string name="fwatch_waiting">Gerade geändert, werden gelesen, sobald sie fertig sind: %1$d</string>
+    <string name="fwatch_more">Zu viele Dateien im Ordner, ausgelassen: %1$d</string>
+    <string name="fwatch_looked">Hinzugefügt: %1$d · Aktualisiert: %2$d · Anzusehen: %3$d</string>
+    <string name="fwatch_phone">Wird vor jeder geplanten Synchronisierung und beim Öffnen dieser Seite angesehen.</string>
+    <string name="whats_new_26_more_watch">Ein Ordner mit Playlist-Dateien lässt sich beobachten: Ändert sich eine Datei, wird ihre Datei-Playlist von selbst aktualisiert.</string>
     <string name="hopback_vs_title">Verglichen mit dem Monat davor</string>
     <string name="hopback_vs_plays">Wiedergaben: %1$s. Im Monat davor: %2$s (%3$s).</string>
     <string name="hopback_vs_artist">Meistgespielter Künstler damals: %1$s</string>

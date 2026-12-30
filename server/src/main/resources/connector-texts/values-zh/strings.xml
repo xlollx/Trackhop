@@ -619,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">请选择支持星级评分的服务器。</string>
     <string name="web_no_songs_found_one_per_line">未找到歌曲：每行一首，格式为 艺人 - 标题。</string>
     <string name="web_pasted">粘贴的内容</string>
-    <string name="web_saved_songs">已保存 %1$s：%2$s 首。</string>
+    <plurals name="web_saved_songs"><item quantity="other">已保存 %1$s：%2$s 首。</item></plurals>
     <string name="web_tick_the_files_first">请先勾选文件。</string>
     <string name="web_deleted_files">已删除 %1$s 个文件。</string>
     <string name="web_no_such_file">没有该文件。</string>
@@ -651,7 +651,7 @@
     <string name="web_nothing_was_added">未添加任何内容</string>
     <string name="web_added_then_it_stopped">已添加 %1$s，随后停止</string>
     <string name="web_could_not_write_the_file">无法写入文件</string>
-    <string name="web_added_tracks_2">已添加 %1$s：%2$s 首。</string>
+    <plurals name="web_added_tracks_2"><item quantity="other">已添加 %1$s：%2$s 首。</item></plurals>
     <string name="web_added_playlists">已添加 %1$s 个歌单：%2$s。</string>
     <string name="web_optional">（可选）</string>
     <string name="web_the_key_above_is_the_one">上面的密钥供此服务器上所有 %1$s 账号使用：每个账号各自登录。</string>
@@ -772,15 +772,15 @@
     <string name="web_replaced_removed">%1$s：替换 %2$s 首，移除 %3$s 首。%4$s</string>
     <string name="web_the_new_version_is_in_and">新版本已加入，旧条目还在：请为 %1$s 选择“移除”。</string>
     <string name="web_nothing_to_undo">没有可撤销的内容。</string>
-    <string name="web_entries_back">%1$s：已恢复 %2$s 个条目。</string>
+    <plurals name="web_entries_back"><item quantity="other">%1$s：已恢复 %2$s 个条目。</item></plurals>
     <string name="web_looks_through_your_playlists_and">在你 %1$s 上的歌单和喜欢的歌曲中查找无法播放的。在你选择之前不会改变任何内容。</string>
     <string name="web_scan">扫描 %1$s</string>
     <string name="web_last_fixes">最近的修正</string>
-    <string name="web_entries">%1$s 个条目</string>
-    <string name="web_put_the_entries_back_as_they">将 %1$s 个条目恢复原样？</string>
+    <plurals name="web_entries"><item quantity="other">%1$s 个条目</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="other">将 %1$s 个条目恢复原样？</item></plurals>
     <string name="web_replaced">已替换：</string>
     <string name="web_removed_4">已移除：</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s：读取了 %2$s 个歌单，%3$s 个无法播放的条目。</string>
+    <plurals name="web_unplayable_read"><item quantity="other">%1$s：读取了 %2$s 个歌单</item></plurals>
     <string name="web_everything_plays">全部可以播放。</string>
     <string name="web_replace_with">替换为 %1$s — %2$s</string>
     <string name="web_apply_to">应用到 %1$s</string>
@@ -2166,11 +2166,15 @@
     <string name="web_exact_copies_keep_only">完全复制只保留来源中有的歌曲：以下同步下次运行时可能会移除其中一首：%1$s。</string>
     <string name="web_iphone_alpha">你用 iPhone 吗？来试试 alpha 版：免费，从电脑安装。%1$s指南&lt;/a></string>
     <string name="web_it_had_got_to_song">已进行到第 %1$s 首（共 %2$s 首）：已找到的结果会保留，不再重新搜索。</string>
+    <string name="web_rules_pick_below">使用下方选中的列表</string>
     <string name="web_wanted_itself">自动保存并发送</string>
     <string name="web_wanted_not_set">尚未设置：此服务器上的文件夹或 Lidarr</string>
     <string name="web_wanted_written">%1$s 已写入</string>
     <string name="web_wanted_lidarr_too">也发送到 Lidarr</string>
     <string name="web_update_the_link">更新链接</string>
+    <string name="web_fwatch_minute">每分钟查看一次。</string>
+    <string name="web_fwatch_own_folder">服务器是共享的：请使用你自己的文件夹，文件夹名要和你的用户名相同，例如 /lists/%1$s。</string>
+    <string name="web_fwatch_flatpak">用 Flatpak 安装的 Trackhop 看不到 %1$s。如果文件夹存在，请用这条命令以只读方式向 Trackhop 开放它，然后重新启动 Trackhop：%2$s</string>
     <string name="web_event_signin_expired">登录已过期</string>
     <string name="web_event_removals_held">移除操作等待你确认</string>
     <string name="web_event_songs_notfound">首次出现找不到的歌曲</string>

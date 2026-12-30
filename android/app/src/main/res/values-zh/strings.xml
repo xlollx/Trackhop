@@ -999,15 +999,25 @@
     <string name="unplayable_undecide">撤销选择</string>
     <string name="unplayable_decided_replace">将替换为 %1$s</string>
     <string name="unplayable_decided_remove">将被移除</string>
-    <string name="unplayable_apply">应用 %1$d 项更改</string>
+    <plurals name="unplayable_apply">
+        <item quantity="other">应用 %1$d 项更改</item>
+    </plurals>
     <string name="unplayable_applying">正在应用 %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">应用更改？</string>
-    <string name="unplayable_confirm_body">%1$d 首曲目将换成可播放的版本，%2$d 个条目将被移除。原始条目保留在 Trackhop 的日志中，可以撤销。</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="other">%1$d 首曲目将换成可播放的版本。</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="other">%1$d 个条目将被移除。</item>
+    </plurals>
+    <string name="unplayable_confirm_log">原始条目保留在 Trackhop 的日志中，可以撤销。</string>
     <string name="unplayable_no_removal">%1$s 不允许应用移除曲目：会添加可播放的版本，无法播放的条目保持不变。</string>
     <string name="unplayable_done">已替换 %1$d 首，移除 %2$d 个</string>
     <string name="unplayable_undo">撤销</string>
     <string name="unplayable_undo_last">撤销上次修复（%1$d）</string>
-    <string name="unplayable_undone">已恢复 %1$d 个条目</string>
+    <plurals name="unplayable_undone">
+        <item quantity="other">已恢复 %1$d 个条目</item>
+    </plurals>
     <string name="unplayable_reason_market">在你所在的国家/地区不可用</string>
     <string name="unplayable_reason_product">不在你的套餐内</string>
     <string name="unplayable_reason_explicit">露骨内容过滤</string>
@@ -4934,7 +4944,9 @@
     <string name="community_never_arrived">它没有送达：我们的数据库中没有它的任何内容。你可以再次发送。</string>
     <string name="community_not_looked">现在无法查找。请稍后再试。</string>
     <string name="community_not_kept">未发送任何内容：用于删除报告的密钥无法保存到这台设备上。存储空间是否已满？</string>
-    <string name="note_own_files_kept">%2$s 上有 %1$d 首歌曲来自你在 %3$s 上的自有文件，而该播放列表已不再列出这些文件。它们会保留在 %2$s 上：如果不想要了，请自行在那里移除。</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="other">%2$s 上有 %1$d 首歌曲来自你在 %3$s 上的自有文件，而该播放列表已不再列出这些文件。它们会保留在 %2$s 上：如果不想要了，请自行在那里移除。</item>
+    </plurals>
     <string name="songs_text_title">从文本中找歌曲</string>
     <string name="songs_text_row">把讨论、聊天或文章里提到的歌曲做成歌单</string>
     <string name="songs_text_intro">粘贴讨论、聊天或文章的文本。Trackhop 会找出其中的歌曲：音乐链接，以及写成“艺人 - 歌名”的名称。</string>
@@ -5030,7 +5042,9 @@
     <string name="rules_missing_explicit">未说明是否显式：%1$d</string>
     <string name="rules_note_unjudged">规则：因服务信息不足排除 %1$d 首（%2$s）：%3$s</string>
     <string name="rules_note_unjudged_kept">规则：因服务信息不足，%1$d 首在不确定的情况下保留（%2$s）：%3$s</string>
-    <string name="rules_note_kept">规则：无法判断是否属于该歌单，%1$d 首保留在 %2$s 上。</string>
+    <plurals name="rules_note_kept">
+        <item quantity="other">规则：无法判断是否属于该歌单，%1$d 首保留在 %2$s 上。</item>
+    </plurals>
     <string name="rules_error_name">请起一个名称。</string>
     <string name="rules_error_no_list">请至少选择一个歌曲来源列表。</string>
     <string name="rules_error_too_many">列表过多：最多 20 个。</string>
@@ -5366,7 +5380,9 @@
     <string name="finder_line">在所有服务中，它在你的哪些歌单里</string>
     <string name="finder_hint">歌名、艺人</string>
     <string name="finder_share_tip">也可以从任何应用把歌曲分享到 Trackhop。</string>
-    <string name="finder_in">在 %2$d 个歌单中的 %1$d 个里</string>
+    <plurals name="finder_in">
+        <item quantity="other">在 %2$d 个歌单中的 %1$d 个里</item>
+    </plurals>
     <string name="finder_position">第 %1$d 首</string>
     <string name="finder_read_today">今天读取</string>
     <string name="finder_read_yesterday">昨天读取</string>
@@ -5564,6 +5580,16 @@
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
     <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
+    <string name="rules_file_open">从文件打开规则</string>
+    <string name="rules_file_save">将规则保存为文件</string>
+    <string name="rules_file_note">可用于另一部手机或服务器，或发给朋友：只含规则和列表名称，绝不含账号或登录信息。</string>
+    <string name="rules_file_opened">已从文件打开：按“保存”之前不会保留任何内容。</string>
+    <string name="rules_to_choose">待选择</string>
+    <string name="rules_error_choose">有些列表不在这里：请为每个“待选择”选一个你自己的列表，或将其移除。</string>
+    <string name="rules_file_not">这不是规则歌单文件。</string>
+    <string name="rules_file_big">此文件过大，不可能是规则歌单。</string>
+    <string name="rules_file_newer">此文件由更新版本的 Trackhop 创建。请先更新，再重新打开。</string>
+    <string name="rules_file_wrong">未打开任何内容：此文件中“%1$s”的值无法使用。</string>
     <plurals name="wanted_hero">
         <item quantity="other">首待获取 · 已获得 %1$d 首</item>
     </plurals>
@@ -5610,6 +5636,25 @@
     <string name="link_twins_make_by_link">在 %1$s 上允许有链接的人打开</string>
     <string name="link_twins_opened_public">播放列表现已在 %1$s 上公开。</string>
     <string name="link_twins_opened_by_link">有链接的人现在可以在 %1$s 上打开此播放列表。</string>
+    <string name="fwatch_title">监视的文件夹</string>
+    <string name="fwatch_desc">这个文件夹里的歌单文件会成为文件歌单，文件变化时歌单会自动跟着变。如果某个文件会移除很多歌曲，或看起来像另一个歌单，则不做任何更改，等你回答。文件夹只会被读取，不包括其中的子文件夹。</string>
+    <string name="fwatch_lost">无法读取监视的文件夹：它不在了，或 Trackhop 失去了访问权限。你的歌单保持不变。</string>
+    <string name="fwatch_taken">%1$s：已经有一个叫“%2$s”的歌单。请选择是否更新它。</string>
+    <string name="fwatch_another">%1$s 里没有“%2$s”的任何歌曲，在你决定之前它保持不变。</string>
+    <string name="fwatch_fewer">%1$s 会从“%2$s”中移除很多歌曲，在你决定之前它保持不变。</string>
+    <string name="fwatch_changed">%1$s 有变化，这里的“%2$s”也有变化：在你决定之前它保持不变。</string>
+    <string name="fwatch_none">%1$s：里面没有找到歌单。</string>
+    <string name="fwatch_several">%1$s 里有多个歌单：请手动导入来选择。</string>
+    <string name="fwatch_big">%1$s 太大，无法监视：请手动导入。</string>
+    <string name="fwatch_gone">%1$s 已不在文件夹里：“%2$s”保持不变，也不再更新。</string>
+    <string name="fwatch_deleted">%1$s：你删除了“%2$s”，所以这个文件不再起作用。</string>
+    <string name="fwatch_own">Trackhop 会在这个文件夹里写入自己的文件：请选择另一个。</string>
+    <string name="fwatch_following">监视的文件：%1$d</string>
+    <string name="fwatch_waiting">刚刚有变化，稳定后就会读取：%1$d</string>
+    <string name="fwatch_more">文件夹里文件太多，未包括：%1$d</string>
+    <string name="fwatch_looked">新增：%1$d · 已更新：%2$d · 待查看：%3$d</string>
+    <string name="fwatch_phone">在每次定时同步之前以及你打开此页面时查看。</string>
+    <string name="whats_new_26_more_watch">可以监视一个放歌单文件的文件夹：文件变化时，它的文件歌单会自动更新。</string>
     <string name="hopback_vs_title">与前一个月相比</string>
     <string name="hopback_vs_plays">播放次数：%1$s。前一个月：%2$s（%3$s）。</string>
     <string name="hopback_vs_artist">当时播放最多的艺人：%1$s</string>

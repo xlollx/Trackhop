@@ -1014,15 +1014,29 @@
     <string name="unplayable_undecide">Annulla scelta</string>
     <string name="unplayable_decided_replace">Sarà sostituito con %1$s</string>
     <string name="unplayable_decided_remove">Sarà tolto</string>
-    <string name="unplayable_apply">Applica %1$d modifiche</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">Applica %1$d modifica</item>
+        <item quantity="other">Applica %1$d modifiche</item>
+    </plurals>
     <string name="unplayable_applying">Applico %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Applicare le modifiche?</string>
-    <string name="unplayable_confirm_body">%1$d brani ricevono una versione riproducibile, %2$d voci vengono tolte. Gli originali restano nel registro di Trackhop, così puoi annullare.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d brano riceve una versione riproducibile.</item>
+        <item quantity="other">%1$d brani ricevono una versione riproducibile.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d voce viene tolta.</item>
+        <item quantity="other">%1$d voci vengono tolte.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Gli originali restano nel registro di Trackhop, così puoi annullare.</string>
     <string name="unplayable_no_removal">%1$s non permette alle app di togliere brani: la versione riproducibile viene aggiunta e la voce non riproducibile resta.</string>
-    <string name="unplayable_done">%1$d sostituiti, %2$d tolti</string>
+    <string name="unplayable_done">Sostituiti: %1$d, tolti: %2$d</string>
     <string name="unplayable_undo">Annulla</string>
     <string name="unplayable_undo_last">Annulla ultima correzione (%1$d)</string>
-    <string name="unplayable_undone">%1$d voci rimesse</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">%1$d voce rimessa</item>
+        <item quantity="other">%1$d voci rimesse</item>
+    </plurals>
     <string name="unplayable_reason_market">Non nel tuo paese o nella tua regione</string>
     <string name="unplayable_reason_product">Non nel tuo piano</string>
     <string name="unplayable_reason_explicit">Filtro espliciti</string>
@@ -5094,7 +5108,10 @@
     <string name="community_never_arrived">Non è arrivata: nel nostro database non c’è niente di lei. Puoi inviarla di nuovo.</string>
     <string name="community_not_looked">Adesso non è stato possibile cercarla. Riprova più tardi.</string>
     <string name="community_not_kept">Non è stato inviato niente: la chiave che permette di cancellare la segnalazione non si è potuta salvare su questo dispositivo. La memoria è piena?</string>
-    <string name="note_own_files_kept">%1$d brani su %2$s venivano da tuoi file su %3$s, che quella playlist non elenca più. Restano su %2$s: toglili tu da lì se non li vuoi più.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">%1$d brano su %2$s veniva da tuoi file su %3$s, che quella playlist non elenca più. Resta su %2$s: toglilo tu da lì se non lo vuoi più.</item>
+        <item quantity="other">%1$d brani su %2$s venivano da tuoi file su %3$s, che quella playlist non elenca più. Restano su %2$s: toglili tu da lì se non li vuoi più.</item>
+    </plurals>
     <string name="songs_text_title">Brani da un testo</string>
     <string name="songs_text_row">I brani citati in una discussione, una chat o un articolo, come playlist</string>
     <string name="songs_text_intro">Incolla il testo di una discussione, una chat o un articolo. Trackhop trova i brani citati: link musicali e nomi scritti come Artista - Titolo.</string>
@@ -5190,7 +5207,10 @@
     <string name="rules_missing_explicit">non detto se esplicito: %1$d</string>
     <string name="rules_note_unjudged">Regole: %1$d esclusi, perché il servizio non dice abbastanza (%2$s): %3$s</string>
     <string name="rules_note_unjudged_kept">Regole: %1$d tenuti senza certezza, perché il servizio non dice abbastanza (%2$s): %3$s</string>
-    <string name="rules_note_kept">Regole: %1$d restano su %2$s, perché non si è potuto dire se ci devono stare.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Regole: %1$d resta su %2$s, perché non si è potuto dire se ci deve stare.</item>
+        <item quantity="other">Regole: %1$d restano su %2$s, perché non si è potuto dire se ci devono stare.</item>
+    </plurals>
     <string name="rules_error_name">Dalle un nome.</string>
     <string name="rules_error_no_list">Scegli almeno una lista da cui prendere i brani.</string>
     <string name="rules_error_too_many">Troppe liste: al massimo 20.</string>
@@ -5529,7 +5549,10 @@
     <string name="finder_line">In quali tue playlist sta, su tutti i servizi</string>
     <string name="finder_hint">Titolo, artista</string>
     <string name="finder_share_tip">Puoi anche condividere un brano a Trackhop da qualsiasi app.</string>
-    <string name="finder_in">in %1$d playlist su %2$d</string>
+    <plurals name="finder_in">
+        <item quantity="one">in %1$d playlist su %2$d</item>
+        <item quantity="other">in %1$d playlist su %2$d</item>
+    </plurals>
     <string name="finder_position">brano %1$d</string>
     <string name="finder_read_today">letta oggi</string>
     <string name="finder_read_yesterday">letta ieri</string>
@@ -5733,6 +5756,16 @@
     <string name="whats_new_26_more_file">Una playlist File si può aggiornare da un file più recente, e resta nelle sue sync.</string>
     <string name="whats_new_26_more_off">Una sync spenta non chiede niente.</string>
     <string name="note_source_in_part">%1$s ha dato %2$d brani su %3$d questa volta. Per gli altri non è stato tolto niente: si cercano di nuovo alla prossima sincronizzazione.</string>
+    <string name="rules_file_open">Apri regole da un file</string>
+    <string name="rules_file_save">Salva le regole in un file</string>
+    <string name="rules_file_note">Da usare su un altro telefono o server, o da mandare a un amico: le regole e i nomi delle liste, mai un account o un accesso.</string>
+    <string name="rules_file_opened">Aperte da un file: niente viene salvato finché non premi Salva.</string>
+    <string name="rules_to_choose">Da scegliere</string>
+    <string name="rules_error_choose">Alcune liste non sono qui: per ogni “Da scegliere” indica una delle tue, oppure toglila.</string>
+    <string name="rules_file_not">Questo non è il file di una playlist con regole.</string>
+    <string name="rules_file_big">Questo file è troppo grande per una playlist con regole.</string>
+    <string name="rules_file_newer">Questo file viene da un Trackhop più recente. Aggiorna questo, poi riaprilo.</string>
+    <string name="rules_file_wrong">Non è stato aperto niente: in questo file “%1$s” ha un valore che non si può usare.</string>
     <plurals name="wanted_hero">
         <item quantity="one">brano da procurare · %1$d presi</item>
         <item quantity="other">brani da procurare · %1$d presi</item>
@@ -5782,6 +5815,25 @@
     <string name="link_twins_make_by_link">Falla aprire su %1$s a chi ha il link</string>
     <string name="link_twins_opened_public">Ora la playlist è pubblica su %1$s.</string>
     <string name="link_twins_opened_by_link">Ora chi ha il link può aprire la playlist su %1$s.</string>
+    <string name="fwatch_title">Cartella seguita</string>
+    <string name="fwatch_desc">I file di playlist di questa cartella diventano Playlist da file, e quando un file cambia la sua playlist lo segue da sola. Un file che toglierebbe tanti brani, o che sembra un\'altra playlist, non cambia niente e aspetta la tua risposta. La cartella viene solo letta, senza le cartelle al suo interno.</string>
+    <string name="fwatch_lost">La cartella seguita non si può leggere: non c\'è, o Trackhop ha perso l\'accesso. Le tue playlist restano come sono.</string>
+    <string name="fwatch_taken">%1$s: c\'è già una playlist chiamata “%2$s”. Scegli se aggiornarla.</string>
+    <string name="fwatch_another">%1$s non ha nessun brano di “%2$s”, che resta com\'è finché non decidi.</string>
+    <string name="fwatch_fewer">%1$s toglierebbe tanti brani da “%2$s”, che resta com\'è finché non decidi.</string>
+    <string name="fwatch_changed">%1$s è cambiato, e qui è cambiata anche “%2$s”: resta com\'è finché non decidi.</string>
+    <string name="fwatch_none">%1$s: nessuna playlist trovata.</string>
+    <string name="fwatch_several">%1$s ha più playlist: importalo a mano per sceglierle.</string>
+    <string name="fwatch_big">%1$s è troppo grande per essere seguito: importalo a mano.</string>
+    <string name="fwatch_gone">%1$s non è più nella cartella: “%2$s” resta com\'è e non viene più aggiornata.</string>
+    <string name="fwatch_deleted">%1$s: hai eliminato “%2$s”, quindi questo file non fa più niente.</string>
+    <string name="fwatch_own">Trackhop scrive i suoi file in questa cartella: scegline un\'altra.</string>
+    <string name="fwatch_following">File seguiti: %1$d</string>
+    <string name="fwatch_waiting">Cambiati da poco, letti appena sono fermi: %1$d</string>
+    <string name="fwatch_more">Troppi file nella cartella, lasciati fuori: %1$d</string>
+    <string name="fwatch_looked">Aggiunte: %1$d · Aggiornate: %2$d · Da guardare: %3$d</string>
+    <string name="fwatch_phone">Guardata prima di ogni sync programmata e quando apri questa pagina.</string>
+    <string name="whats_new_26_more_watch">Si può seguire una cartella di file di playlist: un file che cambia aggiorna da solo la sua playlist File.</string>
     <string name="hopback_vs_title">Rispetto al mese prima</string>
     <string name="hopback_vs_plays">Ascolti: %1$s. Il mese prima: %2$s (%3$s).</string>
     <string name="hopback_vs_artist">Artista più ascoltato allora: %1$s</string>

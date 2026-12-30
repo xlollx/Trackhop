@@ -110,6 +110,8 @@ object ConfigBackup {
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFiles: Map<String, Set<String>> = emptyMap(),
         /** As [StoreData.ownFilesRemovals]: what the syncs that [jobs] says only add remove as well, for 2.6.0 and later. Left out when there are none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
+        /** The versions "Unplayable tracks" put in the place of songs that do not play ([com.xlollx.songport.sync.PutIn]), song ids only. Left out when there are none. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val putIn: Map<String, String> = emptyMap(),
     )
 
     /** The entries of a server's key-value store "ui" that travel. */
@@ -122,6 +124,7 @@ object ConfigBackup {
         GAMES("games", { it.gamesFolder }),
         CLONE_HERO("clone-hero", { it.cloneHeroFolder }),
         KODI("kodi", { it.kodiFolder }),
+        WATCHED("watched", { it.watchedFolder }),
     }
 
     /**
@@ -253,6 +256,7 @@ object ConfigBackup {
             matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions, twoSongs = d.twoSongs,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(), playCounts = com.xlollx.songport.sync.PlayHistory.forBackup(env),
+            putIn = com.xlollx.songport.sync.PutIn.forBackup(env),
             device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
             pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
             ownFiles = syncs.mapNotNull { j -> d.ownFiles[j.id]?.let { j.id to it } }.toMap(),
@@ -397,6 +401,7 @@ object ConfigBackup {
         env.store.update { d -> d.copy(pluginWaits = d.jobs.mapTo(HashSet()) { it.id }.let { ids -> (d.pluginWaits - s.jobs.map { it.id }.toSet() + waiting).filterTo(LinkedHashSet()) { it in ids } }) }
         if (waiting.isNotEmpty()) env.log("config", "${waiting.size} of the syncs brought in wait for a plugin that is not here")
         com.xlollx.songport.sync.PlayHistory.restore(env, s.playCounts)
+        com.xlollx.songport.sync.PutIn.restore(env, s.putIn)
         // What the file leaves out of Hopback goes from those made here too.
         if (s.settings.hopbackLeftOut.isNotEmpty()) com.xlollx.songport.sync.HopbackMonth.redo(env)
         env.store.flush()
@@ -405,7 +410,7 @@ object ConfigBackup {
 
     /** The settings without what is secret or only means something on this device. */
     private fun portable(st: Settings) = st.copy(
-        clientSecrets = emptyMap(), appLock = false, backupFolder = "", backupKeepDays = 0, wantedFolder = "", gamesFolder = "", cloneHeroFolder = "", kodiFolder = "",
+        clientSecrets = emptyMap(), appLock = false, backupFolder = "", backupKeepDays = 0, wantedFolder = "", gamesFolder = "", cloneHeroFolder = "", kodiFolder = "", watchedFolder = "",
         supportPromptReport = null, appOpens = 0, supportNudgeSeen = 0, deviceId = "",
         // Which "What's new" this phone has shown: the phone that imports the file keeps its own.
         whatsNewSeen = "",
@@ -450,7 +455,7 @@ object ConfigBackup {
         clientSecrets = current.clientSecrets,
         appLock = current.appLock,
         backupFolder = current.backupFolder, backupKeepDays = current.backupKeepDays,
-        wantedFolder = current.wantedFolder, gamesFolder = current.gamesFolder, cloneHeroFolder = current.cloneHeroFolder, kodiFolder = current.kodiFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync, wantedSendToServer = current.wantedSendToServer, logsToServer = current.logsToServer,
+        wantedFolder = current.wantedFolder, gamesFolder = current.gamesFolder, cloneHeroFolder = current.cloneHeroFolder, kodiFolder = current.kodiFolder, watchedFolder = current.watchedFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync, wantedSendToServer = current.wantedSendToServer, logsToServer = current.logsToServer,
         backupSchedule = current.backupSchedule,
         connectors = (current.connectors + incoming.connectors).distinct(),
         connectorNames = current.connectorNames + incoming.connectorNames,
