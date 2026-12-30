@@ -5604,7 +5604,7 @@
     <string name="undo_pause_desc">もう一度オンにするまで止まったままです。</string>
     <string name="undo_paused">一時停止しました：%1$s。動かしたいときにもう一度オンにしてください。</string>
     <string name="time_machine_from_run">同期の前のコピー</string>
-    <string name="dest_copies_runs">プレイリストを変更する同期の前には、小さなものでも毎回そのプレイリストもコピーします（それぞれ最新 %1$d 件）。ログの「この同期の前…」で使います。</string>
+    <string name="dest_copies_runs">プレイリストを変更する同期の前には、小さなものでも毎回そのプレイリストもコピーします（それぞれ最新 %1$d 件）。実行記録の「この同期の前…」で使います。</string>
     <string name="runs_csv">実行履歴を CSV で書き出す</string>
     <string name="runs_csv_desc">1 回の実行につき 1 行：日時、所要時間、追加・削除・見つからなかった曲数、失敗した場合はエラー。</string>
     <string name="late_title">Android が一部の同期を遅れて開始しました</string>

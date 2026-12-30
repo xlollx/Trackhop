@@ -5781,7 +5781,7 @@
     <string name="undo_pause_desc">Siguen apagadas hasta que las actives de nuevo.</string>
     <string name="undo_paused">En pausa: %1$s. Actívala de nuevo cuando quieras que se ejecute.</string>
     <string name="time_machine_from_run">Copia antes de una sincronización</string>
-    <string name="dest_copies_runs">Antes de cada sincronización que cambia una playlist, también las pequeñas, se copia además esa playlist: las últimas %1$d copias de cada una. Las usa “Antes de esta sincronización…” en el Registro.</string>
+    <string name="dest_copies_runs">Antes de cada sincronización que cambia una playlist, también las pequeñas, se copia además esa playlist: las últimas %1$d copias de cada una. Las usa “Antes de esta sincronización…” de una ejecución.</string>
     <string name="runs_csv">Exportar las ejecuciones en CSV</string>
     <string name="runs_csv_desc">Una línea por ejecución: cuándo, cuánto duró, canciones añadidas, quitadas y no encontradas, y el error si falló.</string>
     <string name="late_title">Android inició tarde algunas sincronizaciones</string>

@@ -187,7 +187,8 @@ fun main(args: Array<String>) {
     val f = PhoneFixture(File(args[0]).apply { mkdirs() }, args[1].toInt())
     File(args[0], "pages.txt").writeText(f.pages().joinToString("\n"))
     // A run that did change something, for the page of its way back.
-    f.env.store.upsertJob(SyncJob("back", "Road songs", PlaylistRef("spotify", "Road songs", "Road songs"), PlaylistRef("tidal", "Old favourites", "Old favourites"), Schedule.DAILY, at = "09:00", mirrorRemovals = true, unconfirmedExact = false))
+    Providers.byId("jellyfin")!!.let { p -> kotlinx.coroutines.runBlocking { p.removeTracks(f.env, "Old favourites", p.tracks(f.env, "Old favourites").take(2)) } }
+    f.env.store.upsertJob(SyncJob("back", "Road songs", PlaylistRef("spotify", "Road songs", "Road songs"), PlaylistRef("jellyfin", "Old favourites", "Old favourites"), Schedule.DAILY, at = "09:00", mirrorRemovals = true, unconfirmedExact = false))
     println(kotlinx.coroutines.runBlocking { com.xlollx.songport.sync.SyncEngine(f.env).run(f.env.store.job("back")!!) }.let { "back: ${it.id} +${it.added} -${it.removed} ${it.error}" })
     println(f.base)
     Thread.currentThread().join()

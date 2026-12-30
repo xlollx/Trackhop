@@ -5772,7 +5772,7 @@
     <string name="undo_pause_desc">Sie bleiben aus, bis du sie wieder einschaltest.</string>
     <string name="undo_paused">Pausiert: %1$s. Schalte es wieder ein, wenn es laufen soll.</string>
     <string name="time_machine_from_run">Kopie vor einem Sync</string>
-    <string name="dest_copies_runs">Vor jedem Sync, der eine Playlist ändert, auch vor kleinen, wird auch diese Playlist kopiert: die letzten %1$d Kopien von jeder. „Vor diesem Sync…“ im Protokoll nutzt sie.</string>
+    <string name="dest_copies_runs">Vor jedem Sync, der eine Playlist ändert, auch vor kleinen, wird auch diese Playlist kopiert: die letzten %1$d Kopien von jeder. „Vor diesem Sync…“ bei einem Lauf nutzt sie.</string>
     <string name="runs_csv">Läufe als CSV exportieren</string>
     <string name="runs_csv_desc">Eine Zeile pro Lauf: wann, wie lange, hinzugefügte, entfernte und nicht gefundene Songs und der Fehler, falls er scheiterte.</string>
     <string name="late_title">Android hat einige Syncs verspätet gestartet</string>

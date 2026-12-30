@@ -5603,7 +5603,7 @@
     <string name="undo_pause_desc">다시 켤 때까지 꺼져 있어요.</string>
     <string name="undo_paused">일시 중지됨: %1$s. 실행하고 싶을 때 다시 켜세요.</string>
     <string name="time_machine_from_run">동기화 전 복사본</string>
-    <string name="dest_copies_runs">플레이리스트를 바꾸는 동기화 전에는 작은 것이라도 그 플레이리스트도 복사해요(각각 최근 %1$d개). 로그의 “이 동기화 전…”에서 써요.</string>
+    <string name="dest_copies_runs">플레이리스트를 바꾸는 동기화 전에는 작은 것이라도 그 플레이리스트도 복사해요(각각 최근 %1$d개). 실행 기록의 “이 동기화 전…”에서 써요.</string>
     <string name="runs_csv">실행 기록을 CSV로 내보내기</string>
     <string name="runs_csv_desc">실행마다 한 줄: 언제, 얼마나 걸렸는지, 추가·삭제·찾지 못한 곡 수, 실패했다면 오류.</string>
     <string name="late_title">Android가 일부 동기화를 늦게 시작했어요</string>

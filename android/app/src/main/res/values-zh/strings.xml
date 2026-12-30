@@ -5604,7 +5604,7 @@
     <string name="undo_pause_desc">它们会一直关闭，直到你重新打开。</string>
     <string name="undo_paused">已暂停：%1$s。想让它运行时请重新打开。</string>
     <string name="time_machine_from_run">同步前的副本</string>
-    <string name="dest_copies_runs">每次同步改动歌单之前，即使改动很小，也会复制该歌单：每个歌单保留最近 %1$d 份。日志里的“这次同步之前…”会用到它们。</string>
+    <string name="dest_copies_runs">每次同步改动歌单之前，即使改动很小，也会复制该歌单：每个歌单保留最近 %1$d 份。运行记录里的“这次同步之前…”会用到它们。</string>
     <string name="runs_csv">将运行记录导出为 CSV</string>
     <string name="runs_csv_desc">每次运行一行：时间、耗时、添加、移除和未找到的歌曲数，以及失败时的错误。</string>
     <string name="late_title">Android 推迟了部分同步</string>

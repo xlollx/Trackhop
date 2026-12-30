@@ -5775,7 +5775,7 @@
     <string name="undo_pause_desc">Restano ferme finché non le riattivi.</string>
     <string name="undo_paused">In pausa: %1$s. Riattivala quando vuoi che riparta.</string>
     <string name="time_machine_from_run">Copia prima di una sync</string>
-    <string name="dest_copies_runs">Prima di ogni sync che cambia una playlist, anche piccola, viene copiata anche quella playlist: le ultime %1$d copie di ognuna. Le usa “Prima di questa sync…” nel Log.</string>
+    <string name="dest_copies_runs">Prima di ogni sync che cambia una playlist, anche piccola, viene copiata anche quella playlist: le ultime %1$d copie di ognuna. Le usa “Prima di questa sync…” su un’esecuzione.</string>
     <string name="runs_csv">Esporta le esecuzioni in CSV</string>
     <string name="runs_csv_desc">Una riga per ogni esecuzione: quando, quanto è durata, brani aggiunti, tolti e non trovati, e l’errore se è fallita.</string>
     <string name="late_title">Android ha avviato in ritardo alcune sync</string>

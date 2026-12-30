@@ -6138,7 +6138,7 @@
     <string name="undo_pause_desc">Pozostaną wyłączone, dopóki ich nie włączysz.</string>
     <string name="undo_paused">Wstrzymano: %1$s. Włącz ponownie, gdy ma znów działać.</string>
     <string name="time_machine_from_run">Kopia przed synchronizacją</string>
-    <string name="dest_copies_runs">Przed każdą synchronizacją, która zmienia playlistę, także małą, kopiowana jest również ta playlista: ostatnie %1$d kopii każdej. Korzysta z nich „Przed tą synchronizacją…” w Dzienniku.</string>
+    <string name="dest_copies_runs">Przed każdą synchronizacją, która zmienia playlistę, także małą, kopiowana jest również ta playlista: ostatnie %1$d kopii każdej. Korzysta z nich „Przed tą synchronizacją…” przy przebiegu.</string>
     <string name="runs_csv">Eksportuj uruchomienia do CSV</string>
     <string name="runs_csv_desc">Jeden wiersz na uruchomienie: kiedy, jak długo, utwory dodane, usunięte i nieznalezione oraz błąd, jeśli się nie udało.</string>
     <string name="late_title">Android uruchomił część synchronizacji z opóźnieniem</string>

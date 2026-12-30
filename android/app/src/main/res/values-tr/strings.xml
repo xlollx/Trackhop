@@ -5770,7 +5770,7 @@
     <string name="undo_pause_desc">Siz yeniden açana kadar kapalı kalırlar.</string>
     <string name="undo_paused">Duraklatıldı: %1$s. Çalışmasını istediğinizde yeniden açın.</string>
     <string name="time_machine_from_run">Bir eşitlemeden önceki kopya</string>
-    <string name="dest_copies_runs">Bir listeyi değiştiren her eşitlemeden önce, küçük olsa da, o liste de kopyalanır: her birinin son %1$d kopyası. Günlük’teki “Bu eşitlemeden önce…” bunları kullanır.</string>
+    <string name="dest_copies_runs">Bir listeyi değiştiren her eşitlemeden önce, küçük olsa da, o liste de kopyalanır: her birinin son %1$d kopyası. Bir çalıştırmadaki “Bu eşitlemeden önce…” bunları kullanır.</string>
     <string name="runs_csv">Çalışmaları CSV olarak dışa aktar</string>
     <string name="runs_csv_desc">Her çalışma için bir satır: ne zaman, ne kadar sürdü, eklenen, çıkarılan ve bulunamayan şarkılar, başarısızsa hata.</string>
     <string name="late_title">Android bazı eşitlemeleri geç başlattı</string>

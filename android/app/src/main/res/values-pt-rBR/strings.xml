@@ -5781,7 +5781,7 @@
     <string name="undo_pause_desc">Ficam desligadas até você ligar de novo.</string>
     <string name="undo_paused">Em pausa: %1$s. Ligue de novo quando quiser que rode.</string>
     <string name="time_machine_from_run">Cópia antes de uma sincronização</string>
-    <string name="dest_copies_runs">Antes de cada sincronização que muda uma playlist, mesmo pequena, essa playlist também é copiada: as últimas %1$d cópias de cada uma. “Antes desta sincronização…”, no Registro, usa essas cópias.</string>
+    <string name="dest_copies_runs">Antes de cada sincronização que muda uma playlist, mesmo pequena, essa playlist também é copiada: as últimas %1$d cópias de cada uma. “Antes desta sincronização…”, em uma execução, usa essas cópias.</string>
     <string name="runs_csv">Exportar as execuções em CSV</string>
     <string name="runs_csv_desc">Uma linha por execução: quando, quanto durou, músicas adicionadas, tiradas e não encontradas, e o erro se falhou.</string>
     <string name="late_title">O Android iniciou algumas sincronizações com atraso</string>

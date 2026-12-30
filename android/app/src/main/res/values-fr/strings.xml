@@ -5781,7 +5781,7 @@
     <string name="undo_pause_desc">Elles restent arrêtées jusqu’à ce que tu les réactives.</string>
     <string name="undo_paused">En pause : %1$s. Réactive-la quand tu veux qu’elle reparte.</string>
     <string name="time_machine_from_run">Copie avant une synchro</string>
-    <string name="dest_copies_runs">Avant chaque synchro qui change une playlist, même petite, cette playlist est copiée aussi : les %1$d dernières copies de chacune. « Avant cette synchro… » dans le Journal s’en sert.</string>
+    <string name="dest_copies_runs">Avant chaque synchro qui change une playlist, même petite, cette playlist est copiée aussi : les %1$d dernières copies de chacune. « Avant cette synchro… » sur une exécution s’en sert.</string>
     <string name="runs_csv">Exporter les passages en CSV</string>
     <string name="runs_csv_desc">Une ligne par passage : quand, combien de temps, titres ajoutés, retirés et introuvables, et l’erreur en cas d’échec.</string>
     <string name="late_title">Android a lancé des synchros en retard</string>
