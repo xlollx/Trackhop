@@ -72,7 +72,7 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: St
             // The box belongs to the "bulk" form below (a form cannot hold the row's own Delete form).
             """<div class="row"><label class="inline"><input type="checkbox" form="bulk" name="f:${h(f.name)}"${if (all) " checked" else ""} aria-label="${th("web_select", h(f.nameWithoutExtension))}"></label>""" +
                 """<div><b>${h(f.nameWithoutExtension)}</b> <span class="muted">${th("web_tracks", n)}</span><br><span class="muted">${th("web_download")} </span>$links · <a href="/syncs/new?src=csv&amp;srcPlaylist=${q(f.nameWithoutExtension)}">${th("files_send_to")}</a>${fileUpdateLinks(f.nameWithoutExtension)}</div>""" +
-                undoButton(f.nameWithoutExtension) +
+                (if (f.nameWithoutExtension == updated) "" else undoButton(f.nameWithoutExtension)) +
                 Html.postButton("/files/${q(f.name)}", tx("delete"), "danger", fields = mapOf("action" to "delete"), confirm = tx("web_delete_a_sync_that_uses_it", f.nameWithoutExtension)) +
                 "</div>",
         )

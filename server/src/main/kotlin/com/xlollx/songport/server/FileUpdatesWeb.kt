@@ -118,7 +118,7 @@ internal fun Web.fileUpdatePage(r: Web.Req) {
     val p = FileUpdates.get(token, env.owner) ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("fileup_expired"))}")
     val one = p.items.singleOrNull()
     val title = if (one != null) tx("fileup_title", one.playlistId) else tx("fileup_from")
-    val sb = StringBuilder(notice(r)).append("""<h1>${h(title)}</h1><p class="muted">${h(p.fileName)}${p.items[0].read.leftOut.text()?.let { " · " + h(it) } ?: ""}</p>""")
+    val sb = StringBuilder(notice(r)).append("""<p class="muted">${h(p.fileName)}${p.items[0].read.leftOut.text()?.let { " · " + h(it) } ?: ""}</p>""")
     if (p.exists && one != null) sb.append("""<p><b>${th("fileup_exists", h(one.playlistId))}</b></p>""")
     sb.append("""<form method="post" action="$PAGE"><input type="hidden" name="t" value="${h(token)}">""")
     var some = false
@@ -140,8 +140,7 @@ internal fun Web.fileUpdatePage(r: Web.Req) {
 private fun Web.pickFile(r: Web.Req, ask: String) {
     val id = updatable(ask) ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_no_such_file"))}")
     val title = tx("fileup_title", id)
-    send(r.ex, 200, page(title, notice(r) + """<h1>${h(title)}</h1>
-<form method="post" action="/files" enctype="multipart/form-data" class="card"><input type="hidden" name="update" value="${h(id)}">
+    send(r.ex, 200, page(title, notice(r) + """<form method="post" action="/files" enctype="multipart/form-data" class="card"><input type="hidden" name="update" value="${h(id)}">
 <label for="upfile">${th("web_choose_a_file")}</label><input type="file" id="upfile" name="file" required>
 <p class="muted">${th("fileup_keeps")}</p>
 <p><button>${th("fileup_look")}</button> <a class="button secondary" href="/connectors/csv">${th("cancel")}</a></p></form>"""))
