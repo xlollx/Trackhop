@@ -453,7 +453,7 @@ class Web(
     internal val productName: String get() = edition.product
 
     internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null, buttons: String = "", /** Where Back leads when it is not the level above: to a form with what was typed in it. */ back: String? = null) =
-        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading, buttons = buttons, back = back)
+        Html.page(title, if (env.store.data.settings.helpButtons) body else Help.without(body), version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading, buttons = if (env.store.data.settings.helpButtons) buttons else Help.without(buttons), back = back)
 
     /** A change that did not come from these pages ([sameOrigin]): refused, and a browser is told why. */
     private fun otherOrigin(ex: HttpExchange) {
@@ -543,7 +543,7 @@ class Web(
         body.append(find)
         // A multi sync is one card, standing on its source's sync; its other syncs are behind it (as the app's list).
         val anchors = com.xlollx.songport.shared.Nway.anchors(env.store.data)
-        val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels, standsFor) { label(it) })
+        val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels, standsFor) { label(it) }, env.store.data.settings.favoritesOnTop)
         // "Up to date", checked in the background: the next load (or the refresh while syncing) shows it.
         FreshnessServer.refresh(env, shown)
         multiWithoutSource().forEach { body.append(multiCardWithoutSource(it)) }

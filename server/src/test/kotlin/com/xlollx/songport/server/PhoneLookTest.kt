@@ -58,7 +58,8 @@ class PhoneLookTest {
         assertTrue("sync all", """<form method="post" action="/syncs/all"><button class="rb go""" in home)
         fun rows(at: String) = f.get(at).body().substringAfter("card rows ph\">").substringBefore("</div>")
         assertTrue("/playlists" in rows("/connectors"))
-        assertTrue("/log" in rows("/settings"))
+        // The log is a row of Settings › Advanced, as in the app.
+        assertTrue("""<a class="set set-r" href="/log">""" in f.get("/settings").body())
         val shared = PhoneLook.rows("settings", Html.Account("Someone", true))
         assertTrue("/users" in shared && "/account" in shared)
         assertFalse("/users" in PhoneLook.rows("settings", Html.Account("Someone", false)))
@@ -103,7 +104,7 @@ class PhoneLookTest {
         assertTrue(PhoneLook.DISCOVER_CSS.lines().filter { it.isNotBlank() }.all { it.startsWith(".hop") || it.startsWith(".disc") } && PhoneLook.DISCOVER_CSS.trim() in css)
         // So is the page where a playlist is chosen, with its rows and pictures: classes of its own, on nothing a page had before.
         val editor = LookCss.names(EditorCss.EVERYWHERE)
-        val mine = Regex("[.](?:th|pf|pf-[a-z]|t-[a-z]+|step|steps|st-h|tt|strip|tile-s|mk-s|pl-[a-z]+|plr|irow|rows-b)\\b|button[.]chip\\b")
+        val mine = Regex("[.](?:th|pf|pf-[a-z]|t-[a-z]+|step|steps|st-h|tt|strip|tile-s|mk-s|pl-[a-z]+|plr|irow|rows-b|set|set-[a-z]+)\\b|button[.]chip\\b")
         for (rule in Regex("[^{}]+(?=[{])").findAll(EditorCss.EVERYWHERE.replace(Regex("url[(]\"[^\"]*\"[)]"), "")).map { it.value.trim() }) if (!rule.startsWith("@supports")) for (one in rule.split(','))
             assertTrue(one, mine.containsMatchIn(one))
         assertTrue(editor.trim() in css)

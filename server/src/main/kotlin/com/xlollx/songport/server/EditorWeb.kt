@@ -443,12 +443,19 @@ internal object EditorCss {
         "SHELF" to "M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 5h-3v5.5c0 1.38-1.12 2.5-2.5 2.5S10 13.88 10 12.5s1.12-2.5 2.5-2.5c.57 0 1.08.19 1.5.51V5h4v2zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z",
         "ADD" to "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
         "DOWN" to "M7 10l5 5 5-5z",
+        "OUT" to "M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",
         "TICK" to "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
     )
     private fun drawn(css: String): String = PICTURES.entries.fold(css) { all, (name, path) -> all.replace(Regex("\\b$name\\b"), "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='$path'/%3E%3C/svg%3E\")") }
 
     /** The page where a playlist is chosen is the same at any width; the form's cards take the phone's look only there. */
-    val EVERYWHERE: String get() = drawn(""".th{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:10px;overflow:hidden;color:rgba(255,255,255,.9)}
+    val EVERYWHERE: String get() = drawn(""".set-h{margin:22px 16px 8px;font-size:16px;font-weight:600;color:var(--link)}§§ .card.set-c{padding:6px 0;margin-bottom:0}
+.set-r{display:flex;align-items:center;gap:16px;min-height:56px;box-sizing:border-box;margin:0;padding:8px 16px;color:var(--ink);font-weight:400;text-decoration:none;cursor:pointer;list-style:none}.set-r::-webkit-details-marker{display:none}
+.set-r>.mi{flex:none;width:40px;height:40px;box-sizing:border-box;padding:10px;border-radius:50%;background:var(--sel-flat);color:var(--sel-ink)}.set-r:focus-visible{outline:3px solid var(--link);outline-offset:-3px}.set-r:hover .set-t>b{color:var(--link)}
+.set-t{flex:1;min-width:0;overflow-wrap:anywhere}.set-t>b{display:block;font-weight:500;font-size:16px}.set-t>small{display:block;font-size:13px;line-height:1.4;color:var(--ink-3)}
+summary.set-r::after,a.set-r::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:DOWN center/24px no-repeat;mask:DOWN center/24px no-repeat}a.set-r::after{transform:rotate(-90deg)}a.set-out::after{transform:none;-webkit-mask:OUT center/18px no-repeat;mask:OUT center/18px no-repeat}
+.set[open]>.set-r::after{transform:rotate(180deg)}.set-b{padding:0 16px 12px 72px}.set-r>input[type=checkbox]{flex:none;width:20px;height:20px;margin:0}.set noscript>p{margin:0 16px 10px 72px}
+.th{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:10px;overflow:hidden;color:rgba(255,255,255,.9)}
 .th img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
 .th::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--g) center/22px no-repeat;mask:var(--g) center/22px no-repeat;--g:NOTE}.th.heart::before{--g:HEART}.th.shelf::before{--g:SHELF}
 .th.new{background:linear-gradient(135deg,#2FB67A,#0E7C56);color:#fff}.th.new::before,.th.none::before{--g:ADD}.th.none{border:1.5px dashed var(--ink-3);color:var(--link)}
@@ -499,6 +506,8 @@ internal object EditorCss {
 §§ .mv .main>br{display:none}§§ .mv .by{font-size:inherit}§§ .mv .by::before{content:" · "}§§ .mv .len{font-size:12px}§§ .over-row{position:absolute;top:0;right:44px;bottom:0;left:0}
 §§ .mv-chips .chip{white-space:pre}§§ .mv-chips .chip.on{background:var(--accent-2);color:var(--accent-2-ink);border-color:transparent;box-shadow:none}§§ .badge.warn{background:var(--cup);color:var(--cup-ink)}§§ .first-note{background:var(--accent-2);color:var(--accent-2-ink);box-shadow:none;font-size:14px;line-height:1.45}
 §§ .act-t{display:flex;align-items:center;min-height:44px;padding:0 8px;color:var(--link);font-weight:600;font-size:14px;text-decoration:none}
+§§ .card.set-c{padding:6px 0!important}§§ .set-b{padding:0 16px 12px}§§ .set-r>.mi{width:40px;height:40px}§§ label.set-r.sw{display:flex;padding:8px 80px 8px 16px}§§ label.set-r.sw>input[type=checkbox]{right:16px;width:52px;height:32px}§§ main>h2.set-h{margin:24px 16px 8px;color:var(--link)}
+§§ main>h2.set-1{color:var(--sec3)}§§ main>h2.set-2{color:var(--sec)}§§ main>h2.set-3{color:var(--sec4)}§§ main>h2.set-4{color:var(--sec2)}§§ .set-1::before,§§ .set-2::before,§§ .set-3::before,§§ .set-4::before{content:"";display:inline-block;width:4px;height:18px;margin-inline-end:8px;border-radius:2px;background:currentColor;vertical-align:-3px}
 §§ .swatches{gap:10px}§§ .swatches .dot,§§ .swatches input[type=color]{width:40px;height:40px}
 §§ .strip{margin:0 -16px 8px;padding:2px 12px 6px;scrollbar-width:none}
 §§ .help{padding-left:0;padding-right:0}§§ .help>p,§§ .help>h3{margin:0 0 10px;padding:0 24px;font-size:15px}§§ .help>h3{margin-top:14px;font-size:14px;color:var(--link)}§§ .help>.t{padding:0 24px 8px}§§ .exa{margin:0 24px 12px;padding:12px;border-radius:12px;background:var(--surface-2)}§§ .exa b{display:block;font-size:13px;color:var(--link)}

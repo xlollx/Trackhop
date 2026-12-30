@@ -154,13 +154,12 @@ internal object PhoneLook {
         val rows = when (path) {
             "connectors" -> listOf(row("/playlists", tx("test_playlists"), tx("web_browse_edit_and_copy_between"), "list"))
             "settings" -> listOfNotNull(
-                row("/log", tx("tab_log"), tx("web_what_trackhop_did_line_by_line"), "history"),
                 row("/users", tx("web_users"), tx("web_who_has_an_account_on_this"), "people").takeIf { account?.admin == true },
                 account?.let { row("/account", it.name, tx("web_your_account_on_this_server"), "account") },
             )
             else -> return ""
         }
-        return """<div class="card rows ph">${rows.joinToString("")}</div>"""
+        return if (rows.isEmpty()) "" else """<div class="card rows ph">${rows.joinToString("")}</div>"""
     }
 
     /** The Syncs page with nothing on it yet: what the app shows there. */

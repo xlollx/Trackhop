@@ -40,6 +40,10 @@ internal object Help {
     /** The "?" that opens [name]'s sheet. */
     fun button(name: String): String = """<a class="qm ph" href="#help-$name" aria-label="${h(tx("help_cd", title(name)))}">${PhoneLook.icon("help")}</a>"""
 
+    /** [html] without its "?", for who turned them off (Settings › Help buttons). */
+    fun without(html: String): String = if ("class=\"qm ph\"" !in html) html else html.replace(BUTTON, "")
+    private val BUTTON = Regex("""<a class="qm ph".*?</a>""", RegexOption.DOT_MATCHES_ALL)
+
     private val ASKED = Regex("""href="#help-([a-z-]+)"""")
 
     /** The sheets of the buttons [page] has, each once, for its end. */

@@ -29,8 +29,8 @@ internal fun Web.pickedColour(form: Map<String, String>): String? = form["color"
     }
 }
 
-/** The syncs as the list shows them, a multi sync once: the starred first. Positions are places in this order. */
-internal fun shownOrder(d: StoreData): List<SyncJob> = Labels.favoritesFirst(Nway.listedSyncs(d))
+/** The syncs as the list shows them, a multi sync once: the starred first, unless Settings says otherwise. Positions are places in this order. */
+internal fun shownOrder(d: StoreData): List<SyncJob> = Labels.favoritesFirst(Nway.listedSyncs(d), d.settings.favoritesOnTop)
 
 /** A place among the syncs the list shows, as a place in the stored list, which holds the multi syncs' own syncs too. */
 internal fun storePlace(d: StoreData, id: String, shownIndex: Int): Int {

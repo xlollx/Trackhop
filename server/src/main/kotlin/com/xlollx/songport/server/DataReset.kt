@@ -107,11 +107,6 @@ internal fun Web.apiReset(ex: HttpExchange, method: String, rest: List<String>, 
     return true
 }
 
-/** The Settings card that leads to the page. */
-internal fun Web.resetCard(): String =
-    """<div class="card" id="reset"><h3>${th("reset_title")}</h3><p class="muted">${th("web_deletes_everything_trackhop_keeps")}</p>
-<p class="actions"><a class="button secondary" href="/settings/reset">${th("web_start_from_scratch")}</a></p></div>"""
-
 /** Settings › Start from scratch: what goes, a backup, then the word RESET. */
 internal fun Web.resetPage(r: Web.Req) {
     if (!mayReset()) return send(r.ex, 403, page(tx("reset_title"), NOT_ALLOWED))
