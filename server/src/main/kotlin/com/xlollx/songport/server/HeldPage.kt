@@ -20,8 +20,12 @@ internal abstract class HeldPage(protected val place: BrowserPlace, protected va
     @Volatile var problem: BrowserException? = null
         private set
     val open: Boolean get() = tab != null && !asked && over.count > 0
+    /** Somebody else wanted the browser: what a call misses then is nobody's fault. */
+    val givenUp: Boolean get() = asked
     val ended: Boolean get() = over.count == 0L
 
+    /** Whose page it is, for a browser that shows itself to each site in its own way (the iPhone app's). */
+    protected open val site: WebSite? get() = null
     /** Nobody waits for anything from the page now. */
     protected abstract val idle: Boolean
     /** The browser is up and has said who it is, on a page of ours: what comes before the service's page. */
@@ -48,7 +52,7 @@ internal abstract class HeldPage(protected val place: BrowserPlace, protected va
         var why: Exception? = null
         try {
             place.startPage(null).use { first ->
-                place.driven(profile, BrowserIdentity.unseen(place, signedIn, "about:blank")).use { b ->
+                place.driven(profile, BrowserIdentity.unseen(place, signedIn, "about:blank", site)).use { b ->
                     BrowserLocks.held[profile] = this
                     browser = b
                     val page = b.page()

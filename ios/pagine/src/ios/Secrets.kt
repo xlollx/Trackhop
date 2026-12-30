@@ -5,3 +5,4 @@ import com.xlollx.songport.ios.Secrets
 import java.io.File
 
 internal fun secrets(dir: File): Secrets = Keychain("com.xlollx.trackhop.sign-ins")
+internal fun webViews(): com.xlollx.songport.server.PhoneViews? = WebViews

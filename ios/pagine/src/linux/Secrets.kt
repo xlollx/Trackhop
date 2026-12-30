@@ -14,3 +14,5 @@ internal fun secrets(dir: File): Secrets = object : Secrets {
     override fun delete(name: String) = keep(all() - name)
     override fun names() = all().keys
 }
+
+internal fun webViews(): com.xlollx.songport.server.PhoneViews? = null

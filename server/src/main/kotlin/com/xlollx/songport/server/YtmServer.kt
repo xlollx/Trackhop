@@ -287,7 +287,8 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
         override val identity: Map<String, String> get() = BrowserIdentity.headers(tokens?.extra)
         // None on a server (the connections hook stays null); the tests put a stub behind it.
         override val interceptor: okhttp3.Interceptor? get() = com.xlollx.songport.ytmbridge.BridgeNet.interceptor
-        override val web: YtmWebTransport? = null
+        /** None on Desktop and Docker; the iPhone app sends the calls from a page of the site, as Android ([YtmPage]). */
+        override val web: YtmWebTransport? by lazy { YtmPage.transport(ctx, id) { cookies() } }
         override val verification: YtmVerificationStore get() = verification(ctx)
         /** This person's data folder and this account: the client's cached player page never serves another. */
         override val cacheScope: String get() = ServerWebHost.scope(ctx, id)

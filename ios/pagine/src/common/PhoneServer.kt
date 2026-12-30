@@ -29,6 +29,7 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         com.xlollx.songport.server.phoneSpeaks(); PhoneSettings.speak(told)
         JsonTokenVault.elsewhere = { dir, saved -> phoneVault(dir, secrets(dir), saved) }
         if (!store) java.util.ServiceLoader.add("com.xlollx.songport.providers.ConnectorModule", com.xlollx.songport.yandex.YandexModule())
+        if (!store) webViews()?.let { com.xlollx.songport.server.phoneBrowses(it) }
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
         PhoneSettings.speakAll(app.env)
         // The secrets of the notification channels go in the Keychain with the sign-ins, as on Android in its Keystore; those a
@@ -96,6 +97,8 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         fun say(name: String, with: List<String>): String = PhoneSettings.say(name, *with.toTypedArray())
         /** The language of the pages, as "it": the app's own windows speak it too. */
         val language: String get() = PhoneSettings.language()
+        /** A line in the log, of the app's own windows. */
+        internal fun note(text: String) = com.xlollx.songport.server.phoneNote(text)
         fun number(n: Int): String = PhoneSettings.number(n)
         /** [languages]: the phone's, the first wanted first. */
         @Throws(Exception::class) fun start(folder: String, languages: List<String>, store: Boolean): PhoneServer =
