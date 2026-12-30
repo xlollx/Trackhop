@@ -33,6 +33,8 @@ class MultiUserTest {
     }
 
     @After fun stop() {
+        // Each person's Trackhop has its own classes and texts, 6 MB: for the product's two minutes after a stop they filled the suite's memory.
+        hub.unloadAfterMs = 300
         hub.stop()
         LocalKey.reset()
     }
