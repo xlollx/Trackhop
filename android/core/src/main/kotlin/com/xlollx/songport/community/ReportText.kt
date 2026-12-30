@@ -180,7 +180,7 @@ object ReportText {
     internal val TAGS = setOf(
         "engine", "shared", "sync", "syncs", "backup", "server", "radio", "concerts", "api", "setlists", "notify", "lyrics", "auth", "files", "automation", "alerts",
         "unplayable", "releases", "records", "hopback", "dedupe", "web", "wanted-folder", "wanted", "services", "oauth", "link", "lidarr", "diy", "keepalive", "groups", "config",
-        "ai", "Plugins", "musicbrainz", "mbtags", "matches", "isrc", "history", "twins", "transfer", "tokens", "playlists", "mix", "copies", "compat", "updates", "update",
+        "ai", "ai-songs", "Plugins", "musicbrainz", "mbtags", "matches", "isrc", "history", "twins", "transfer", "tokens", "playlists", "mix", "copies", "compat", "updates", "update",
         "tools", "store", "storage", "scheduler", "schedule", "scan", "preview", "podcasts", "overlap", "net", "log", "lifetime", "exit", "diary", "covers", "crash", "desktop",
         // The services' names where the line does not carry the connector's own id.
         "amazon", "anghami", "apple", "audiomack", "charts", "deezer", "discogs", "gaana", "listenbrainz", "liveone", "navidrome", "qobuz", "shazam", "soundcloud", "spotify", "tunefind", "ytm",
