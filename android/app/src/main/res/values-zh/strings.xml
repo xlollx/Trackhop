@@ -5655,4 +5655,60 @@
     <string name="fwatch_looked">新增：%1$d · 已更新：%2$d · 待查看：%3$d</string>
     <string name="fwatch_phone">在每次定时同步之前以及你打开此页面时查看。</string>
     <string name="whats_new_26_more_watch">可以监视一个放歌单文件的文件夹：文件变化时，它的文件歌单会自动更新。</string>
+    <string name="ai_songs_title">AI 制作的歌曲</string>
+    <string name="ai_songs_row">你的歌曲中有多少出自名单上标为 AI 的艺术家。</string>
+    <string name="ai_songs_note">Trackhop 查找的是公开社区名单上的艺术家，并不根据声音判断歌曲。因此这个数字是最小值，名单也可能有误。</string>
+    <string name="ai_songs_list">查看名单</string>
+    <string name="ai_songs_all">我的全部播放列表和喜欢的歌曲</string>
+    <string name="ai_songs_reading">正在读取“%1$s”。已读取播放列表：%2$d / %3$d</string>
+    <string name="ai_songs_share">至少 %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="other">%2$d 首中的 %1$d 首</item>
+    </plurals>
+    <string name="ai_songs_half">已停止。目前已读取播放列表：%1$d / %2$d</string>
+    <string name="ai_songs_none">没有找到名单上艺术家的歌曲。</string>
+    <string name="ai_songs_why_id">社区名单上的艺术家</string>
+    <string name="ai_songs_why_name">社区名单上的艺术家（按名字识别）</string>
+    <string name="ai_songs_same_title">与名单上的艺术家同名</string>
+    <string name="ai_songs_same_note">往往是另一个人：不计入。</string>
+    <string name="ai_songs_guest_title">有名单上的艺术家参与</string>
+    <string name="ai_songs_guest_note">主要艺术家不在名单上：不计入。</string>
+    <string name="ai_songs_why_guest">参与：%1$s（在社区名单上）</string>
+    <string name="ai_songs_move">移到播放列表</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="other">移除 %1$d 首歌曲？</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="other">将 %1$d 首歌曲移到</item>
+    </plurals>
+    <string name="ai_songs_where">来自 %1$s 的这些播放列表：%2$s</string>
+    <string name="ai_songs_undo_note">可以在本页撤销。</string>
+    <string name="ai_songs_block_too">同时屏蔽这些艺术家，避免同步再次添加他们的歌曲</string>
+    <string name="ai_songs_block">在同步中屏蔽</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="other">已在同步中屏蔽 %1$d 位艺术家</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="other">已移除 %1$d 首歌曲</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="other">已将 %1$d 首歌曲移到“%2$s”</item>
+    </plurals>
+    <string name="ai_songs_left">未完成：%1$d。%2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="other">撤销上次更改：%1$d 首歌曲</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="other">已放回 %1$d 首歌曲</item>
+    </plurals>
+    <string name="ai_songs_not_ai">不是 AI</string>
+    <string name="ai_songs_report">报告缺少的艺术家</string>
+    <string name="ai_songs_report_note">将打开社区名单在 GitHub 上的公开表单，并填好名字。只有你在那里提交后才会发送。</string>
+    <string name="ai_songs_report_name">艺术家名称</string>
+    <string name="ai_songs_start_again">重新开始</string>
+    <string name="ai_songs_working">正在更改播放列表…</string>
+    <string name="ai_songs_no_playlist">该播放列表已不存在。</string>
+    <string name="ai_songs_look_again">请先检查播放列表。</string>
+    <string name="ai_songs_not_moved">没有歌曲能添加到另一个播放列表，因此未移除任何歌曲。</string>
+    <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
 </resources>

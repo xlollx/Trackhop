@@ -5840,4 +5840,68 @@
     <string name="fwatch_looked">Adicionadas: %1$d · Atualizadas: %2$d · Para ver: %3$d</string>
     <string name="fwatch_phone">Verificada antes de cada sincronização agendada e quando você abre esta página.</string>
     <string name="whats_new_26_more_watch">Dá para acompanhar uma pasta de arquivos de playlist: um arquivo que muda atualiza sozinho a playlist dele.</string>
+    <string name="ai_songs_title">Músicas feitas com IA</string>
+    <string name="ai_songs_row">Quantas das suas músicas são de artistas listados como IA.</string>
+    <string name="ai_songs_note">O Trackhop procura artistas de uma lista pública da comunidade: não julga uma música pelo som. Por isso o número é um mínimo, e a lista pode errar.</string>
+    <string name="ai_songs_list">Ver a lista</string>
+    <string name="ai_songs_all">Todas as minhas playlists e músicas curtidas</string>
+    <string name="ai_songs_reading">Lendo “%1$s”. Playlists lidas: %2$d de %3$d</string>
+    <string name="ai_songs_share">Pelo menos %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%1$d de %2$d música</item>
+        <item quantity="other">%1$d de %2$d músicas</item>
+    </plurals>
+    <string name="ai_songs_half">Parado. Playlists lidas até agora: %1$d de %2$d</string>
+    <string name="ai_songs_none">Nenhuma música encontrada de um artista da lista.</string>
+    <string name="ai_songs_why_id">Artista da lista da comunidade</string>
+    <string name="ai_songs_why_name">Artista da lista da comunidade, reconhecido pelo nome</string>
+    <string name="ai_songs_same_title">Mesmo nome de um artista da lista</string>
+    <string name="ai_songs_same_note">Muitas vezes é outra pessoa: não contam.</string>
+    <string name="ai_songs_guest_title">Com um artista da lista como convidado</string>
+    <string name="ai_songs_guest_note">O artista principal não está na lista: não contam.</string>
+    <string name="ai_songs_why_guest">Com %1$s, na lista da comunidade</string>
+    <string name="ai_songs_move">Mover para uma playlist</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">Remover %1$d música?</item>
+        <item quantity="other">Remover %1$d músicas?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">Mover %1$d música para</item>
+        <item quantity="other">Mover %1$d músicas para</item>
+    </plurals>
+    <string name="ai_songs_where">Destas playlists no %1$s: %2$s</string>
+    <string name="ai_songs_undo_note">Você pode desfazer nesta página.</string>
+    <string name="ai_songs_block_too">Bloquear também estes artistas, para que as sincronizações não adicionem as músicas deles de novo</string>
+    <string name="ai_songs_block">Bloquear nas sincronizações</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">%1$d artista bloqueado nas sincronizações</item>
+        <item quantity="other">%1$d artistas bloqueados nas sincronizações</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">%1$d música removida</item>
+        <item quantity="other">%1$d músicas removidas</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">%1$d música movida para “%2$s”</item>
+        <item quantity="other">%1$d músicas movidas para “%2$s”</item>
+    </plurals>
+    <string name="ai_songs_left">Não feitas: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Desfazer a última mudança: %1$d música</item>
+        <item quantity="other">Desfazer a última mudança: %1$d músicas</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">%1$d música de volta ao lugar</item>
+        <item quantity="other">%1$d músicas de volta ao lugar</item>
+    </plurals>
+    <string name="ai_songs_not_ai">Não é IA</string>
+    <string name="ai_songs_report">Avisar de um artista que falta</string>
+    <string name="ai_songs_report_note">Abre o formulário público da lista no GitHub, com o nome preenchido. Nada é enviado até você enviar lá.</string>
+    <string name="ai_songs_report_name">Nome do artista</string>
+    <string name="ai_songs_start_again">Começar de novo</string>
+    <string name="ai_songs_working">Alterando as playlists…</string>
+    <string name="ai_songs_no_playlist">Essa playlist não existe mais.</string>
+    <string name="ai_songs_look_again">Verifique primeiro as playlists.</string>
+    <string name="ai_songs_not_moved">Nenhuma música pôde ser adicionada à outra playlist, então nenhuma foi removida.</string>
+    <string name="whats_new_26_more_ai_songs">Músicas feitas com IA: quantas das suas músicas são de artistas de uma lista pública de música de IA.</string>
 </resources>
