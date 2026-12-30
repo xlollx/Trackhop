@@ -30,7 +30,7 @@ class MatchRowWebTest {
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun page(path: String = "") = f.get("/syncs/road/matches$path").body()
-    private fun row(html: String, title: String) = html.substringBefore("</tbody>").split("<tr>").single { "<td class=\"main\">$title" in it }
+    private fun row(html: String, title: String) = html.substringBefore("</tbody>").split("<tr>").single { Regex("<td class=\"main\">(<a [^>]*>)?" + Regex.escape(title)).containsMatchIn(it) }
     private fun act(form: String) = f.post("/syncs/road/matches", form)
     private fun data() = f.env.store.data
 
@@ -62,6 +62,7 @@ class MatchRowWebTest {
         val at = Regex("href=\"(/syncs/road/matches/change[^\"]*)\"").find(menu)!!.groupValues[1].replace("&amp;", "&")
         val search = f.get(at).body()
         assertTrue("the song, and what it is matched to now", "<b>Blue Kettle</b> · Mira Holt" in search)
+        assertTrue("the song to match, and what was found, open on their services", ">Open in Spotify</a>" in search && ">Open in Deezer</a>" in search)
         val chosen = Regex("name=\"chosen\" value=\"([^\"]*)\"").find(search)!!.groupValues[1].replace("&quot;", "\"").replace("&amp;", "&")
         val r = act("action=choose&track=spotify1&filter=to_review&chosen=${enc(chosen)}")
         assertTrue(r.headers().firstValue("Location").get().startsWith("/syncs/road/matches?filter=to_review&ok="))
