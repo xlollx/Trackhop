@@ -56,7 +56,9 @@ class AppWindowTest {
 
     @Test fun theIPhonesOwnSettingsAreOnlyInItsApp() {
         val cookie = window()
-        assertTrue(get("/settings", cookie).body().contains("This iPhone"))
+        val settings = get("/settings", cookie).body()
+        // Its own card is under the app's sections, not on top of them.
+        assertTrue(settings.indexOf(">This iPhone<") > settings.indexOf(">Appearance<"))
         assertEquals("ask", PhoneSettings.longSync(env))
         PhoneSettings.save(env, mapOf("lock" to "on", "long" to "keep"))
         assertTrue(env.store.data.settings.appLock)

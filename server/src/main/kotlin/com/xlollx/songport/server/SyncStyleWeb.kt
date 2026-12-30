@@ -29,8 +29,8 @@ internal fun Web.pickedColour(form: Map<String, String>): String? = form["color"
     }
 }
 
-/** The syncs as the list shows them, a multi sync once: the starred first. Positions are places in this order. */
-internal fun shownOrder(d: StoreData): List<SyncJob> = Labels.favoritesFirst(Nway.listedSyncs(d))
+/** The syncs as the list shows them, a multi sync once: the starred first, unless Settings says otherwise. Positions are places in this order. */
+internal fun shownOrder(d: StoreData): List<SyncJob> = Labels.favoritesFirst(Nway.listedSyncs(d), d.settings.favoritesOnTop)
 
 /** A place among the syncs the list shows, as a place in the stored list, which holds the multi syncs' own syncs too. */
 internal fun storePlace(d: StoreData, id: String, shownIndex: Int): Int {
@@ -48,14 +48,19 @@ internal fun Web.placeCard(job: SyncJob): String {
 }
 
 /** A multi sync's "Style" on its page: the colour, its name and the star. */
-internal fun Web.multiStyleCard(group: SharedGroup, anchor: SyncJob): String =
-    """<h2>${th("job_style")}</h2><form method="post" action="/multi/${q(group.id)}/style" class="card">${colourFields(anchor)}
+internal fun Web.multiStyleCard(group: SharedGroup, anchor: SyncJob, title: Boolean = true): String =
+    (if (title) "<h2>${th("job_style")}</h2>" else "") + """<form method="post" action="/multi/${q(group.id)}/style" class="card">${colourFields(anchor)}
 <label class="check"><input type="checkbox" name="favorite"${if (anchor.favorite) " checked" else ""}> ${th("web_favourite_shown_first")}</label>
-<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""" + placeCard(anchor)
+<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>"""
 
 /** POST of [multiStyleCard], or of the star alone from the card's menu ([starOnly]). The look is the first sync's and of its other half. */
 internal fun Web.saveMultiStyle(r: Web.Req, group: SharedGroup, starOnly: Boolean): Boolean {
-    val anchor = multiMembers(group).firstOrNull()?.down ?: return false
+    saveStyle(r, multiMembers(group).firstOrNull()?.down ?: return false, starOnly)
+    return true
+}
+
+/** The colour, its name and the star of [anchor] and of its other half, from their form; with [starOnly] the star alone, the other way round. */
+internal fun Web.saveStyle(r: Web.Req, anchor: SyncJob, starOnly: Boolean) {
     val pick = pickedColour(r.form)
     env.store.update { d ->
         val ids = d.jobs.filter { it.id == anchor.id || it.id == anchor.linkedJobId || it.linkedJobId == anchor.id }.mapTo(HashSet()) { it.id }
@@ -63,7 +68,16 @@ internal fun Web.saveMultiStyle(r: Web.Req, group: SharedGroup, starOnly: Boolea
         val next = d.copy(jobs = d.jobs.map { if (it.id in ids) it.copy(favorite = star) else it })
         if (starOnly) next else Labels.styled(next, ids, pick, r.form["labelName"].orEmpty())
     }
-    return true
+}
+
+/** The colour and the tags of an editor's form on [anchor] and its other half; the colour's name stays as it is. */
+internal fun Web.saveLook(r: Web.Req, anchor: SyncJob) {
+    val pick = pickedColour(r.form)
+    val tags = tagsOf(r.form["tags"])
+    env.store.update { d ->
+        val ids = d.jobs.filter { it.id == anchor.id || it.id == anchor.linkedJobId || it.linkedJobId == anchor.id }.mapTo(HashSet()) { it.id }
+        Labels.styled(d.copy(jobs = d.jobs.map { if (it.id in ids) it.copy(tags = tags) else it }), ids, pick, Labels.find(d.settings.labels, pick)?.name.orEmpty())
+    }
 }
 
 /** On or off, the whole multi sync, as its schedule's own box. */

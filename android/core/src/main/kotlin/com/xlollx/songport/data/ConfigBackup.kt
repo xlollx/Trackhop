@@ -421,7 +421,7 @@ object ConfigBackup {
     internal val APP_SETTINGS = setOf(
         "notifyOnSync", "notifyWanted", "developerOptions", "automation", "captureUnlocked", "discoverImages", "discoverImagesWifiOnly", "shareTarget",
         "themeMode", "wallpaperAccents", "themeStyle", "themeTexture", "widgetStyle", "themeFillCards", "cardAccent", "cardStatusPlace",
-        "routeGlowMode", "newLook", "favoritesOnTop", "helpButtons", "discoverOrder",
+        "routeGlowMode", "newLook",
         "hopbackLabelDark", "hopbackLabelInk", "hopbackLabelSongs", "hopbackLabelTape", "artistAlertsWifiOnly", "concertAlerts", "synologyWriteAck",
     )
 
@@ -429,7 +429,7 @@ object ConfigBackup {
      * What a server has a screen for only since 2.6: the file of one from before holds the defaults, which nobody chose
      * there. At its default such a setting still leaves what is here; any other value was chosen, and comes.
      */
-    internal val NEW_ON_SERVER = setOf("cardSize", "minimalSyncs", "runHistoryStyle")
+    internal val NEW_ON_SERVER = setOf("cardSize", "minimalSyncs", "runHistoryStyle", "favoritesOnTop", "helpButtons", "discoverOrder")
 
     /** What only the server has a screen for. */
     internal val SERVER_SETTINGS = setOf("deviceLogDays")

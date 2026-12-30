@@ -39,12 +39,12 @@ class ToolsIndexTest {
         Features.v2 = Features.START
     }
 
-    private fun tools(permissions: Set<String>? = null, edition: Html.Edition = Html.Edition.SERVER): String {
+    private fun tools(permissions: Set<String>? = null, edition: Html.Edition = Html.Edition.SERVER, at: String = "/tools", set: (ServerEnv) -> Unit = {}): String {
         val data = tmp.newFolder()
-        val env = ServerEnv(data, Strings.load(null), "http://127.0.0.1", permissions)
+        val env = ServerEnv(data, Strings.load(null), "http://127.0.0.1", permissions).also(set)
         val server = Web(env, Runner(env), Auth(env), "sekret", "test", edition).start(0).also { servers += it }
         val r = client.send(
-            HttpRequest.newBuilder(URI("http://127.0.0.1:${server.address.port}/tools"))
+            HttpRequest.newBuilder(URI("http://127.0.0.1:${server.address.port}$at"))
                 .header("Authorization", "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())).build(),
             HttpResponse.BodyHandlers.ofString(),
         )
@@ -52,12 +52,14 @@ class ToolsIndexTest {
         return r.body()
     }
 
-    private fun tileHrefs(page: String) = Regex("""<a class="card tool" href="([^"]+)"""").findAll(page).map { it.groupValues[1] }.toList()
+    /** The tools shown, each by its page; "Manage", "Transfer", "New playlist from…" and "Universal link" are four ways into one. */
+    private fun tileHrefs(page: String) = Regex("""<a class="card tool(?: off| has)?" href="([^"?]+)""").findAll(page).map { it.groupValues[1].replace(Regex("^/playlists/(?!news).*"), "/playlists") }.toList()
+        .let { l -> l.filter { it != "/playlists" } + l.filter { it == "/playlists" }.also { same -> assertEquals(4, same.size) }.take(1) }
 
     @Test fun theAdminSeesEveryToolOnce() {
         val hrefs = tileHrefs(tools())
         assertEquals(everyTool.sorted(), hrefs.sorted())
-        assertEquals("each tool once (the most used are not repeated in their group)", hrefs.size, hrefs.toSet().size)
+        assertEquals("each tool once", hrefs.size, hrefs.toSet().size)
     }
 
     @Test fun lyricsStayTheAdminsOnAServer() {
@@ -72,18 +74,17 @@ class ToolsIndexTest {
 
     @Test fun groupsFoldWithAButtonThatSaysSo() {
         val page = tools()
-        val groups = Regex("""<section class="tgroup" data-g="([a-z0-9-]+)" aria-labelledby="tg-\1"><h2 id="tg-\1"><button type="button" class="tg-btn" aria-expanded="true" aria-controls="tgl-\1">([^<]+) <span class="count">(\d+)""")
+        val groups = Regex("""<section class="tgroup(?: tg-disc)?" data-g="([a-z0-9-]+)" aria-labelledby="tg-\1"><h2 class="[a-z0-9-]+" id="tg-\1"><button type="button" class="tg-btn" aria-expanded="true" aria-controls="tgl-\1">([^<]+) <span class="count">(\d+)""")
             .findAll(page).map { Triple(it.groupValues[1], it.groupValues[2], it.groupValues[3].toInt()) }.toList()
-        assertEquals(listOf("Move", "Discover", "Records &amp; concerts", "Stats", "Clean up", "Backup &amp; automation"), groups.map { it.second })
+        // The app's groups, then what only a server has, and Discover, which is a tab of its own on a phone.
+        assertEquals(listOf("Your music", "Move and copy", "Clean up", "Create", "Safety", "Automation", "Discover"), groups.map { it.second })
         for ((id, _, count) in groups) {
             assertTrue(id, page.contains("""<div class="tg-list" id="tgl-$id">"""))
             val list = page.substringAfter("""id="tgl-$id">""").substringBefore("</ul>")
             assertEquals(id, count, Regex("""<li>""").findAll(list).count())
         }
-        // The most used, on top.
-        assertTrue(page.contains("""<h2 id="tg-pinned">Most used</h2>"""))
-        // Each tile: its icon (a line drawing, no emoji), its name, one line, the longer text as its title.
-        assertTrue(page.contains("""<a class="card tool" href="/tools/dedupe" title="The tracks a playlist has more than once, and the extra copies removed."><svg class="ti" aria-hidden="true""""))
+        // Each tile: its icon (a drawing, no emoji), its name, one line, the longer text as its title.
+        assertTrue(page.contains("""href="/tools/backup" title="Your set-up""") && page.contains("""<svg class="ti" aria-hidden="true""""))
         // Folded groups are remembered in this browser, and a refused storage changes nothing.
         assertTrue(page.contains("localStorage.getItem(K)"))
         assertTrue(page.contains("try{localStorage.setItem"))
@@ -97,5 +98,22 @@ class ToolsIndexTest {
         assertTrue(page.contains("""<label for="tool-q" class="sr">Find a tool</label>"""))
         assertTrue(page.contains("""<p class="muted" id="tool-none" role="status" hidden>No tool matches.</p>"""))
         assertFalse("no tile is hidden in the markup", Regex("""<li hidden""").containsMatchIn(page))
+    }
+
+    /** The names and the order of ui/ToolsScreen.kt; the server's own come last in their group. */
+    @Test fun theAppsToolsWithItsNamesInItsOrder() {
+        val page = tools { env -> env.store.updateSettings { it.copy(connectors = listOf("csv")) } }
+        fun names(group: String) = Regex("""<span class="tn">([^<]+)""").findAll(page.substringAfter("id=\"tgl-$group\">").substringBefore("</ul>")).map { it.groupValues[1].trim() }.toList()
+        assertEquals(listOf("Where is this song?", "Trackhop in numbers", "Manage playlists and library", "Repeats across playlists", "Missing on my server", "Export the songs not found", "Mark as listened", "Statistics"), names("music"))
+        assertEquals(listOf("Transfer many playlists", "Export a playlist", "New playlist from…", "Playlists by rules", "Telegram chat", "File playlists", "Songs from a text", "Playlists for NewPipe", "Saved matches", "Add a song from a link"), names("move"))
+        assertEquals(listOf("Remove duplicates", "Duplicate playlists", "Unplayable tracks", "MusicBrainz tags", "Synced lyrics", "Lyrics"), names("clean"))
+        assertEquals(listOf("Playlist generator", "Shared playlists"), names("create"))
+        assertEquals(listOf("Backup &amp; restore", "Playlist time machine", "News about your playlists"), names("safety"))
+    }
+
+    /** Nothing connected: said, with the way there, and each tool says what it needs. */
+    @Test fun withNoServiceTheToolsSayWhatTheyNeed() {
+        val none = tools(set = { env -> env.store.updateSettings { it.copy(connectors = listOf("spotify")) } })
+        assertTrue(none, "Go to Accounts" in none && "Connect a service first." in none)
     }
 }

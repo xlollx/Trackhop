@@ -253,7 +253,7 @@ class ParityWebTest {
         for (t in listOf("/tools/scan", "/tools/twins")) assertTrue(t, tools.contains(t))
         val scan = post("/tools/scan", "service" to "csv")
         assertTrue(location(scan), location(scan).startsWith("/tools/task/") || location(scan).contains("err="))
-        assertTrue(get("/tools/twins").body().contains("Playlist twins"))
+        assertTrue(get("/tools/twins").body().contains("Duplicate playlists"))
         assertTrue(location(post("/tools/twins", "service" to "csv", "action" to "delete")).contains("err="))
         // New playlist from one: on the playlist's page.
         assertTrue(get("/playlists/csv/In").body().contains("New playlist from this one"))

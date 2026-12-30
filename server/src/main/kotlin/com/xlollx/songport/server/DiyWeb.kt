@@ -34,9 +34,9 @@ internal fun Web.troubleText(d: DiyDraft, t: DiyDraft.Trouble) =
 internal fun Web.diyRow(): String = if (ServerDiy.services == null) "" else
     """<div class="card" id="missing"><b><a href="$GUIDE">${h(diyText("diy_cant_find"))}</a></b><p class="muted">${h(diyText("diy_cant_find_desc"))}</p></div>"""
 
-/** The settings page's card. */
-internal fun Web.diyCard(): String = if (ServerDiy.services == null) "" else
-    """<div class="card" id="diy"><h3><a href="$GUIDE">${h(diyText("diy_missing_title"))}</a></h3><p class="muted">${h(diyText("diy_missing_desc"))}</p></div>"""
+/** The settings page's row. */
+internal fun Web.diySettingsRow(): String = if (ServerDiy.services == null) "" else
+    SettingsRows.link(GUIDE, "extension", diyText("diy_missing_title"), diyText("diy_missing_desc"))
 
 private fun Web.stateHtml(s: DiyService) = """<span class="${if (s.state == State.READY) "ok" else "err"}">${h(diyText(stateText(s.state)))}</span>"""
 

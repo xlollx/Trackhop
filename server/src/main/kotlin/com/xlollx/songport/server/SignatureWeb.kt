@@ -25,12 +25,3 @@ internal object SignatureServer {
         if (r.failed > 0) add(env.plural("settings_signature_failed", r.failed, r.failed))
     }
 }
-
-/** The card on Settings: the switch with its one line, and the one-off removal under it. */
-internal fun Web.signatureCard(): String =
-    """<div class="card" id="signature"><h3>${h(env.text("settings_signature"))}</h3>
-<form method="post" action="/settings"><input type="hidden" name="action" value="signature">
-<label class="check"><input type="checkbox" name="signature"${if (Signature.enabled(env)) " checked" else ""}> ${h(env.text("settings_signature_summary"))}</label>
-<p class="actions"><button>${th("web_lidarr_save")}</button></p></form>
-<p class="muted">${h(env.text("settings_signature_remove_summary"))}</p>
-${Html.postButton("/settings", env.text("settings_signature_remove"), "secondary", mapOf("action" to "signature-remove"), confirm = env.text("settings_signature_remove_confirm"))}</div>"""
