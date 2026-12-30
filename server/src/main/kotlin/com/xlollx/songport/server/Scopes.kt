@@ -73,10 +73,10 @@ internal object Scopes {
         "pause_multi_sync" to SYNCS_RUN, "resume_multi_sync" to SYNCS_RUN, "pause_all_syncs" to SYNCS_RUN, "resume_all_syncs" to SYNCS_RUN,
         "resume_sync" to SYNCS_RUN, "review_tracks" to SYNCS_RUN, "fix_songs" to SYNCS_RUN,
         // The syncs themselves, and the File playlists they read.
-        "save_playlist_rules" to SYNCS_MANAGE, "make_playlist_from_recipe" to SYNCS_MANAGE, "merge_playlists" to SYNCS_MANAGE, "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "delete_multi_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
+        "save_playlist_rules" to SYNCS_MANAGE, "make_playlist_from_recipe" to SYNCS_MANAGE, "open_playlist_link" to SYNCS_MANAGE, "merge_playlists" to SYNCS_MANAGE, "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "delete_multi_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
         "set_sync_enabled" to SYNCS_MANAGE, "set_sync_continues" to SYNCS_MANAGE, "spread_syncs" to SYNCS_MANAGE, "delete_files" to SYNCS_MANAGE, "set_file_patterns" to SYNCS_MANAGE,
         // Playlists on the services.
-        "restore_playlist_version" to PLAYLISTS, "answer_playlist_news" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS, "remove_song_from_playlist" to PLAYLISTS, "add_song_where_missing" to PLAYLISTS, "watch_playlist" to PLAYLISTS, "stop_watching_playlist" to PLAYLISTS,
+        "restore_playlist_version" to PLAYLISTS, "answer_playlist_news" to PLAYLISTS, "playlist_updates" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS, "remove_song_from_playlist" to PLAYLISTS, "add_song_where_missing" to PLAYLISTS, "watch_playlist" to PLAYLISTS, "stop_watching_playlist" to PLAYLISTS,
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
         // Settings and the rest.
         "change_setting" to SETTINGS, "set_music_chat" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
@@ -114,12 +114,13 @@ internal object Scopes {
         "PATCH /multi/{}/targets/{}" to SYNCS_MANAGE, "DELETE /multi/{}/targets/{}" to SYNCS_MANAGE,
         "POST /services/radio" to SYNCS_MANAGE, "POST /services/shazam" to SYNCS_MANAGE,
         "POST /files/{}" to SYNCS_MANAGE, "PUT /files/{}" to SYNCS_MANAGE, "DELETE /files/{}" to SYNCS_MANAGE, "POST /files/{}/undo" to SYNCS_MANAGE, "PUT /files/settings" to SYNCS_MANAGE,
-        "POST /files/text" to SYNCS_MANAGE, "POST /files/songs" to SYNCS_MANAGE, "POST /files/chat" to SYNCS_MANAGE, "POST /tools/newpipe" to SYNCS_MANAGE, "POST /files/zip" to SYNCS_MANAGE, "POST /wanted/file-playlist" to SYNCS_MANAGE,
+        "POST /links" to SYNCS_MANAGE, "POST /files/text" to SYNCS_MANAGE, "POST /files/songs" to SYNCS_MANAGE, "POST /files/chat" to SYNCS_MANAGE, "POST /tools/newpipe" to SYNCS_MANAGE, "POST /files/zip" to SYNCS_MANAGE, "POST /wanted/file-playlist" to SYNCS_MANAGE,
         // playlists.write
         "POST /services/{}/playlists" to PLAYLISTS, "PATCH /services/{}/playlists/{}" to PLAYLISTS, "DELETE /services/{}/playlists/{}" to PLAYLISTS,
         "POST /services/{}/playlists/{}/tracks" to PLAYLISTS, "DELETE /services/{}/playlists/{}/tracks" to PLAYLISTS,
         "POST /services/{}/playlists/{}/tracks/remove" to PLAYLISTS, "POST /services/{}/playlists/{}/duplicates/remove" to PLAYLISTS,
         "POST /services/{}/playlists/{}/new" to PLAYLISTS, "PUT /services/{}/playlists/{}/cover" to PLAYLISTS, "POST /services/{}/twins" to PLAYLISTS,
+        "POST /services/{}/playlists/{}/updates" to PLAYLISTS, "DELETE /services/{}/playlists/{}/updates" to PLAYLISTS,
         "POST /backup" to PLAYLISTS, "POST /tracks/link" to PLAYLISTS, "POST /transfers" to PLAYLISTS, "DELETE /transfers/{}" to PLAYLISTS,
         "POST /copies/{}/restore" to PLAYLISTS, "PATCH /copies" to PLAYLISTS, "DELETE /copies/{}" to PLAYLISTS,
         "POST /where/remove" to PLAYLISTS, "POST /where/add" to PLAYLISTS, "POST /watched" to PLAYLISTS, "POST /watched/look" to PLAYLISTS, "DELETE /watched/{}/{}" to PLAYLISTS,
@@ -145,6 +146,7 @@ internal object Scopes {
         "POST /config" to FULL, "POST /config/encrypted" to FULL, "POST /reset" to FULL,
         "POST /updates/check" to FULL, "POST /updates/now" to FULL, "PUT /updates/updater" to FULL, "DELETE /updates/updater" to FULL,
         "POST /groups" to FULL, "DELETE /groups/{}" to FULL, "POST /groups/{}/key" to FULL, "POST /groups/{}/items" to FULL,
+        "POST /services/{}/playlists/{}/follow" to FULL, "DELETE /services/{}/playlists/{}/follow" to FULL,
         "POST /shared" to FULL, "DELETE /shared/{}" to FULL, "POST /locks" to FULL, "PUT /locks/{}" to FULL, "DELETE /locks/{}" to FULL,
         "PATCH /token" to FULL, "PATCH /oauth/grants/{}" to FULL, "DELETE /oauth/grants/{}" to FULL, "DELETE /oauth/grants" to FULL,
     )
@@ -153,11 +155,13 @@ internal object Scopes {
         Triple(k.substringBefore(' '), k.substringAfter(' ').trim('/').split('/'), v)
     }
 
-    /** The scope the API call [method] [rest] (the path after /api/v1) needs: [READ] for a GET (but one), [FULL] for one not in [ROUTES]. */
+    /** The scope the API call [method] [rest] (the path after /api/v1) needs: [READ] for a GET (but two), [FULL] for one not in [ROUTES]. */
     fun forRoute(method: String, rest: List<String>, query: Map<String, String> = emptyMap()): String {
         val m = method.uppercase()
         // A report's answer is asked of the database, with the report's key. Where there are no reports it is an address like any other.
         if ((m == "GET" || m == "HEAD") && rest.size == 2 && rest[0] == "community" && com.xlollx.songport.community.Community.offered) return FULL
+        // The link that lets people follow a playlist holds its key: it reads what comes later too, long after the token is gone.
+        if ((m == "GET" || m == "HEAD") && rest.size == 5 && rest[4] == "link" && query["follow"] != null) return FULL
         if (m == "GET" || m == "HEAD") return READ
         // Crowded syncs: looked at freely, new times saved only with syncs.manage.
         if (m == "POST" && rest == listOf("syncs", "spread") && query["apply"] == "true") return SYNCS_MANAGE
