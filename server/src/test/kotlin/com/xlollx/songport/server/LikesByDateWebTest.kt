@@ -70,10 +70,11 @@ class LikesByDateWebTest {
     private fun song(on: String, n: Int) = Track("$on$n", "Song $n", listOf("Band $n"), durationMs = 200_000, addedAt = 1_767_000_000_000 + n * 86_400_000L)
 
     @Before fun start() {
-        installServerConnectors()
-        Providers.testDoubles = listOf(one, two)
+        // The pages and the playlist go by the connectors added, not by doubles: these two in their place.
+        Providers.install(listOf(one, two).map { p -> Providers.Factory(p.serviceId) { p } })
         data = tmp.newFolder("data")
         env = ServerEnv(data, Strings.load(null), "http://127.0.0.1")
+        env.store.updateSettings { it.copy(connectors = listOf("one", "two"), connectorsInit = true) }
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         LocalKey.write(data, server.address.port)
         base = "http://127.0.0.1:${server.address.port}"
@@ -81,7 +82,7 @@ class LikesByDateWebTest {
         two.lists[liked] = mutableListOf(song("two", 4), song("two", 2))
     }
 
-    @After fun stop() { server.stop(0); LocalKey.reset(); Providers.testDoubles = emptyList() }
+    @After fun stop() { server.stop(0); LocalKey.reset(); installServerConnectors() }
 
     private fun page(path: String, form: Map<String, String>? = null): HttpResponse<String> = client.send(
         HttpRequest.newBuilder(URI(base + path)).header("Authorization", auth).let { b ->

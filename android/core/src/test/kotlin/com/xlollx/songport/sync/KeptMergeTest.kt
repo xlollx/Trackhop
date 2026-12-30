@@ -47,7 +47,7 @@ class KeptMergeTest {
         svc.lists["found"] = songs(25..60); svc.names["found"] = "Found for me"
     }
 
-    @After fun tearDown() { Providers.testDoubles = emptyList() }
+    @After fun tearDown() { Providers.testDoubles = emptyList(); Providers.install(emptyList()) }
 
     private fun make(name: String = "All in one", keepAll: Boolean = false, from: List<String> = listOf("radar", "found")): SyncJob =
         KeptMerge.make(env, svc, name, from.map { Playlist(it, svc.names[it] ?: it) }, keepAll) { Timing.apply(it, KeptMerge.EVERY, "07:30", emptyList()) }
@@ -139,7 +139,7 @@ class KeptMergeTest {
         for (moves in listOf(true, false)) {
             env.store.update { d -> d.copy(jobs = emptyList()) }
             val a = Liker("lka", moves); val b = Liker("lkb")
-            Providers.testDoubles = listOf(a, b)
+            connected(env, a, b)
             a.catalogue += (1..9).map { on("a", it, 0).copy(addedAt = 0) }
             a.lists[liked] = mutableListOf(on("a", 3, 3), on("a", 1, 1))
             b.lists[liked] = mutableListOf(on("b", 4, 4), on("b", 2, 2))

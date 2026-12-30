@@ -18,6 +18,7 @@ import org.junit.Test
 internal class Likes(id: String, var step: Long = 0) : MemoryService(id) {
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override fun likeDateStep(ctx: Env) = step
 }
