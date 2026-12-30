@@ -211,7 +211,8 @@ private class CollectionStatus(val last: Long, val failed: Boolean, val notFound
 private fun statusOf(d: StoreData, c: SharedCollection): CollectionStatus {
     val groups = d.groups.filter { it.collectionId == c.id }.mapTo(HashSet()) { it.id }
     val jobs = d.jobs.filter { SharedGroups.sharedSide(it) in groups }
-    val reports = jobs.mapNotNull { j -> d.reports.firstOrNull { it.id == j.lastReportId } }
+    // A sync turned off asks for nothing.
+    val reports = jobs.filter { it.enabled }.mapNotNull { j -> d.reports.firstOrNull { it.id == j.lastReportId } }
     return CollectionStatus(jobs.maxOfOrNull { it.lastRunEpoch } ?: 0L, reports.any { !it.ok }, reports.sumOf { it.unmatchedTracks.size }, reports.sumOf { it.refusedTracks.size })
 }
 

@@ -83,14 +83,16 @@ object Nway {
      * The sync of [m] with something for the person to say yes to, whose preview settles it; null for none. An exact copy
      * nobody agreed to, removals held back, songs [inDoubt], and any other reason its last run gave ([SyncReport.heldWhy]):
      * whatever the reason is, but songs that were in doubt and are settled since do not come back with the run's words.
+     * A sync turned off asks for nothing.
      */
     fun waitsAt(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): SyncJob? {
         fun last(j: SyncJob?) = j?.let { d.reports.firstOrNull { r -> r.id == it.lastReportId } }
-        if (m.toConfirm || (last(m.down)?.heldBack ?: 0) > 0) return m.down
-        val up = m.up
+        val down = m.down.takeIf { it.enabled }
+        val up = m.up?.takeIf { it.enabled }
+        if (down != null && (m.toConfirm || (last(down)?.heldBack ?: 0) > 0)) return down
         if (up != null && ((last(up)?.heldBack ?: 0) > 0 || inDoubt(d, m, now) > 0)) return up
         val settled = up?.let { FileStore.pairState(d, it) }?.hidden?.songs?.isNotEmpty() == true
-        return listOfNotNull(up, m.down).firstOrNull { last(it)?.heldWhy?.isNotEmpty() == true }?.takeIf { !settled }
+        return listOfNotNull(up, down).firstOrNull { last(it)?.heldWhy?.isNotEmpty() == true }?.takeIf { !settled }
     }
 
     /**

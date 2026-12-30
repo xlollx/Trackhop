@@ -7,7 +7,7 @@ import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
 
 /**
- * Saved matches › To fix (2.1, issue #69): every track the last run of every sync left not found
+ * Saved matches › To fix (2.1, issue #69): every track the last run of every sync that is on left not found
  * or matched loosely, in one list. A track that several syncs between the same two services list
  * is one row: what is chosen for it is a saved match ([SavedMatches]'s caches), so it holds for all
  * of them: fix once. "Later" sets a row aside until the next run of its sync. Pure Kotlin.
@@ -82,10 +82,11 @@ object ToFix {
 
     /**
      * The last report of each sync that is not being written right now, in the syncs' order. After a
-     * run skipped as unchanged, the run before it: the skipped one looked at nothing.
+     * run skipped as unchanged, the run before it: the skipped one looked at nothing. Not a sync turned
+     * off: it asks for nothing until it is on again (its own review still opens from its card).
      */
     private fun lastReports(d: StoreData): List<Pair<SyncJob, SyncReport>> =
-        d.syncs.mapNotNull { j -> FileStore.listedReport(d, j)?.takeIf { !it.partial }?.let { j to it } }
+        d.syncs.filter { it.enabled }.mapNotNull { j -> FileStore.listedReport(d, j)?.takeIf { !it.partial }?.let { j to it } }
 
     /**
      * The list: one item per track and pair of services, the rows set aside with "Later" left out

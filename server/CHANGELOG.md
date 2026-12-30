@@ -35,6 +35,7 @@ the Docker image carried the app's version.
 - **New sync is one page.** *Classic sync* and *Multi sync* are a switch at its top, there and back, and what you had entered goes along: the name, the colour, the times and the two playlists. What the other kind has no place for is there again when you come back.
 - **Multi syncs: pause the whole run.** On Desktop and in Docker a multi sync is paused and resumed whole, and *Pause all* and *Resume all* are beside *Stop all*; the same in the API, the command line and the assistants' tools.
 - **Hear the song before you choose its match**: in the review, *To fix*, the saved matches and a sync's matches, the song you started from opens on its own service, as the ones proposed for it do on theirs. In the app a name too long for its row can also be read whole: open the row, or hold it.
+- **A sync turned off asks for nothing**: its songs to fix are no longer in *To fix* nor in `GET /api/v1/tofix`, and its card and a multi sync's page do not ask for them. The reports stay, and all of it is back when you turn it on, now with a button on its card.
 - **Playlists put together again** (Copies, Undo): a song is no longer added twice when a service takes only some of a group.
 - **Covers: said when a service takes none.** Where the target takes no picture from an app, the sync's editor and page say so and give the source's picture to save and put there by hand.
 - **A service's playlists say which syncs use each one.**

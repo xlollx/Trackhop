@@ -20,7 +20,7 @@ internal object McpParity {
     val tools: List<Mcp.Tool> get() = BASE + diyTools
 
     private val BASE: List<Mcp.Tool> = listOf(
-        Mcp.Tool("list_to_fix", "List the songs to fix", "Every song the last run of every sync could not find or matched loosely, once per pair of services, each with its key and the suggestion when there is one. Nothing is changed.",
+        Mcp.Tool("list_to_fix", "List the songs to fix", "Every song the last run of every sync that is on could not find or matched loosely, once per pair of services, each with its key and the suggestion when there is one. Nothing is changed.",
             emptyList(), readOnly = true) { Mcp.Call("tofix") },
         Mcp.Tool("fix_songs", "Fix songs of To fix", "Applies a choice to songs of list_to_fix, for every sync between the same two services and in their playlists at once: use (the suggestion), ignore (not on that service, not searched for again) or later (until its sync runs again).",
             listOf(Mcp.Param("action", "string", "use, ignore or later."), Mcp.Param("keys", "array", "The songs' \"key\" from list_to_fix, as they are there, or [\"all\"].")), readOnly = false) { a ->

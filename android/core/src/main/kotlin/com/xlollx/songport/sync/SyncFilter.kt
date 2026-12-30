@@ -30,7 +30,8 @@ data class SyncFilter(
     /**
      * By the last run: UP_TO_DATE ran fine with nothing left to look at; NEEDS_FIX ran but left songs
      * not found, matches to check or removals held back; ERROR failed; NEVER_RUN has not run yet.
-     * RUNNING and DISABLED are about now, whatever the last run was.
+     * RUNNING and DISABLED are about now, whatever the last run was. A sync turned off asks for nothing:
+     * it is never NEEDS_FIX nor ERROR, and is again what its last run left as soon as it is on.
      */
     enum class Status { UP_TO_DATE, ERROR, NEEDS_FIX, RUNNING, NEVER_RUN, DISABLED }
 
@@ -127,8 +128,8 @@ data class SyncFilter(
         private fun has(job: SyncJob, s: Status, last: Map<String, SyncReport>, running: Set<String>): Boolean {
             val r = job.lastReportId?.let { last[it] }
             return when (s) {
-                Status.ERROR -> r != null && !r.ok
-                Status.NEEDS_FIX -> r != null && r.ok && needsFix(r)
+                Status.ERROR -> job.enabled && r != null && !r.ok
+                Status.NEEDS_FIX -> job.enabled && r != null && r.ok && needsFix(r)
                 Status.UP_TO_DATE -> r != null && r.ok && !needsFix(r) && !r.partial
                 Status.NEVER_RUN -> job.lastReportId == null
                 Status.RUNNING -> job.id in running

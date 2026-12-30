@@ -277,9 +277,9 @@ internal fun Web.multiCardWithoutSource(group: SharedGroup): String {
  * that are in doubt, until they are settled ([Nway.inDoubt]). Null for none.
  */
 private fun Web.waiting(group: SharedGroup, m: Nway.Member): Pair<String, String>? {
-    if (m.toConfirm) return env.text("nway_to_confirm") to confirmAt(group, m)
+    if (m.toConfirm && m.down.enabled) return env.text("nway_to_confirm") to confirmAt(group, m)
     val held = Nway.waitsAt(env.store.data, m) ?: return null
-    val counted = listOfNotNull(m.down, m.up).any { j -> (j.lastReportId?.let { env.store.report(it) }?.heldBack ?: 0) > 0 }
+    val counted = listOfNotNull(m.down, m.up).filter { it.enabled }.any { j -> (j.lastReportId?.let { env.store.report(it) }?.heldBack ?: 0) > 0 }
     return env.text(if (!counted && Nway.inDoubt(env.store.data, m) > 0) "nway_to_confirm" else "pill_held_back") to "/syncs/${q(held.id)}/removals"
 }
 
@@ -786,6 +786,7 @@ private val MARKS = mapOf("ok" to "✓", "new" to "+", "wait" to "!", "bad" to "
 /** How [m] stands at rest: its mark's class, and the words after it, what its last run changed among them ([part]). */
 private fun Web.standing(group: SharedGroup, m: Nway.Member, part: NwayHistory.Part?): Pair<String, String> {
     val changes = partWords(part)
+    if (listOfNotNull(m.down, m.up).none { it.enabled }) return "none" to listOfNotNull(env.text("sync_paused"), changes).joinToString(" · ")
     val failed = part?.failed
     val held = waiting(group, m)?.first
     val (mark, state) = when {
@@ -837,14 +838,15 @@ private fun Web.needs(group: SharedGroup, members: List<Nway.Member>, run: NwayR
         """<div class="nway-need"><div class="who">${logo(m.playlist.provider, 28)}<div><b>${h(memberName(m))}</b> · <span class="$tone">${h(words)}</span>${notes.joinToString("") { """<br><span class="muted">${h(it)}</span>""" }}</div></div><a class="button secondary" href="$to">${h(button)}</a></div>"""
     val lines = members.flatMap { m ->
         val failed = if (run != null) run.services.firstOrNull { it.member.down.id == m.down.id && it.phase == NwayRun.Phase.FAILED }?.result?.error
-            else listOfNotNull(report(m.down), report(m.up)).firstOrNull { !it.ok && !it.offline }?.error
+            // A sync turned off asks for nothing.
+            else listOfNotNull(m.down, m.up).filter { it.enabled }.mapNotNull(::report).firstOrNull { !it.ok && !it.offline }?.error
         val out = Providers.byId(m.playlist.provider)?.let { !usable(it) } == true
         listOfNotNull(
             failed?.let { line(m, it, "err", emptyList(), if (out) "/connectors" else "/log", env.text(if (out) "sign_in_again" else "settings_log")) },
             if (run != null) null else waiting(group, m)?.let { (words, to) ->
                 line(m, words, "wait", Nway.waitsWhy(d, m).ifEmpty { if (m.toConfirm) listOf(env.text("nway_to_confirm_note")) else emptyList() }, to, env.text("preview"))
             },
-            if (run != null) null else report(m.down)?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }?.let { rep ->
+            if (run != null) null else report(m.down.takeIf { it.enabled })?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }?.let { rep ->
                 val words = listOf(missingWords(rep.notFoundTracks.size, rep.refusedTracks.size), if (rep.reviewTracks.isEmpty()) "" else env.plural("widget_to_check", rep.reviewTracks.size, rep.reviewTracks.size)).filter { it.isNotEmpty() }.joinToString(" · ")
                 line(m, words, "wait", emptyList(), "/syncs/${q(m.down.id)}/review/${q(rep.id)}", env.text("review_open"))
             },

@@ -62,19 +62,20 @@ internal object NwayStatus {
         return Triple(cardStatus(isRunning = false, enabled = true, report = r, radio = true, goesOn = DailyResume.active(d, job.id) != null), job, r)
     }
 
-    /** [m] at rest: the more serious of its two syncs (a target has one). */
+    /** [m] at rest: the more serious of its two syncs (a target has one). One turned off asks for nothing; both off, the service is. */
     fun member(d: StoreData, m: Nway.Member): Member {
-        val worst = listOfNotNull(one(d, m.down), m.up?.let { one(d, it) }).minByOrNull { rank(it.first) }!!
+        val on = listOfNotNull(m.down, m.up).filter { it.enabled }
+        val worst = on.map { one(d, it) }.minByOrNull { rank(it.first) } ?: return Member(m, CardStatus.DISABLED, m.down, report(d, m.down), 0, 0, null)
         // An exact copy nobody has said yes to: its own songs wait, counted by a run or not. Only a failure comes before.
         // Songs that its service may only hide: they wait as well, for as long as that is not settled, and its own sync's preview lists them.
-        val doubt = Nway.inDoubt(d, m)
+        val doubt = if (m.up in on) Nway.inDoubt(d, m) else 0
         val (status, job, r) = when {
-            m.toConfirm && rank(worst.first) > rank(CardStatus.TO_CONFIRM) -> Triple(CardStatus.TO_CONFIRM, m.down, report(d, m.down))
+            m.toConfirm && m.down in on && rank(worst.first) > rank(CardStatus.TO_CONFIRM) -> Triple(CardStatus.TO_CONFIRM, m.down, report(d, m.down))
             doubt > 0 && rank(worst.first) > rank(CardStatus.HELD_BACK) -> Triple(CardStatus.TO_CONFIRM, m.up!!, report(d, m.up!!))
             else -> worst
         }
         val count = when (status) {
-            CardStatus.HELD_BACK -> listOfNotNull(report(d, m.down), m.up?.let { report(d, it) }).maxOf { it.heldBack }
+            CardStatus.HELD_BACK -> on.mapNotNull { report(d, it) }.maxOf { it.heldBack }
             CardStatus.TO_CONFIRM -> if (job.id == m.down.id) r?.heldBack ?: 0 else doubt
             // Matched songs the service did not take this time: the next run adds them.
             CardStatus.NOT_ADDED -> r?.notAdded?.size ?: 0
@@ -87,7 +88,7 @@ internal object NwayStatus {
         }
         // Counted as the card counts them: the structured list, else the names (older or plain reports).
         fun nfOf(x: SyncReport) = maxOf(x.unmatchedTracks.size, x.unmatched.size)
-        val nf = listOfNotNull(report(d, m.down), m.up?.let { report(d, it) }).filter { nfOf(it) > 0 }
+        val nf = on.mapNotNull { report(d, it) }.filter { nfOf(it) > 0 }
         val refusedCount = if (status == CardStatus.NOT_FOUND) r?.refusedTracks?.size ?: 0 else 0
         return Member(m, status, job, r, count, nf.sumOf { nfOf(it) }, nf.maxByOrNull { nfOf(it) }, nf.sumOf { it.refusedTracks.size }, refusedCount)
     }
@@ -100,7 +101,7 @@ internal object NwayStatus {
         val worst = all.minByOrNull { rank(it.status) }?.status
         val status = when {
             paused -> CardStatus.DISABLED
-            worst == null || all.all { it.status == CardStatus.NEVER } -> CardStatus.NEVER
+            worst == null || all.filter { it.status != CardStatus.DISABLED }.all { it.status == CardStatus.NEVER } -> CardStatus.NEVER
             worst in SERIOUS -> worst
             else -> CardStatus.OK
         }

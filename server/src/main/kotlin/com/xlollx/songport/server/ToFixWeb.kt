@@ -21,7 +21,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
 /**
- * To fix (the app's Saved matches › To fix, [ToFix]): every song the last run of every sync left
+ * To fix (the app's Saved matches › To fix, [ToFix]): every song the last run of every sync that is on left
  * not found or matched loosely, once per pair of services. A choice holds for every sync between
  * the two services and is written to their playlists at once ([SyncEngine.fixEverywhere]); Later
  * sets a song aside until its sync's next run. Several at once: the boxes and the bar's buttons

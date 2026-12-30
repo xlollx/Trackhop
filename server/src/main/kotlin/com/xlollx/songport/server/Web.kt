@@ -620,6 +620,8 @@ class Web(
         val status = when {
             isRunning -> progressText(job.id)
             last == null -> """<span class="muted">${th("last_run_never")}</span>"""
+            // Turned off, it asks for nothing: how it ended, without the alarm.
+            last.error != null && !job.enabled -> """<span class="muted">${h(last.error)}</span>"""
             // The connection's failure in plain words, calmly: it runs again by itself.
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
             last.error != null -> """<span class="err">${h(last.error)}</span> """ + communityButton(job.id)
@@ -630,7 +632,7 @@ class Web(
                 (if (last.sourceEmpty && job.radio == null) """ <span class="err">· ${th("web_the_source_is_empty")}</span>""" else "") +
                 (if (last.hasReview()) """ · <a href="/syncs/${q(job.id)}/review/${q(last.id)}">${th("review_open")}</a>""" else "") +
                 // Removals the last run held back: seen and confirmed on their own page, for one run.
-                (if (last.heldBack > 0) """ · <a href="/syncs/${q(job.id)}/removals">${thp("web_removals_held_back", last.heldBack, last.heldBack)}</a>""" else "")
+                (if (last.heldBack > 0 && job.enabled) """ · <a href="/syncs/${q(job.id)}/removals">${thp("web_removals_held_back", last.heldBack, last.heldBack)}</a>""" else "")
         }
         val next = Runner.nextRun(env.store.data, job)?.let { " · ${th("web_next", h(Html.date(it)))}" } ?: ""
         val radio = job.radio
@@ -652,7 +654,7 @@ class Web(
 <div>
 <span class="badge">${h(if (radio != null) timingSaid(radio) else timingSaid(job))}</span>${if (job.archive) " <span class=\"badge\">${th("job_archive_badge")}</span>" else if (job.mirrorRemovals) " <span class=\"badge\">${th("web_mirror")}</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">${th("web_two_way")}${if (job.twoWayRemovals) ", ${th("web_removals_too")}" else ""}</span>" else ""}${if (job.enabled && com.xlollx.songport.plugins.PluginNeeds.held(env, job)) " <span class=\"badge\">${th("web_waits_for_a_plugin")}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { th("web_off_scheduled_on", h(it)) } ?: "off"}</span>" else ""}$groups
 <span class="muted">${th("web_last_run", h(Html.date(job.lastRunEpoch)), next)}</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
-<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
+<div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", tx("backup_folder_forget"), "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) tx("web_retry") else tx("run_now"))}${if (!job.enabled && !isRunning) " " + Html.postButton("/syncs/${q(job.id)}/toggle", tx("bell_turn_on"), "secondary") else ""}${if (!isRunning && job.enabled && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) tx("web_rebuild") else tx("web_sync_anyway"), "secondary") else ""}${if (!isRunning && job.enabled && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
     }
 
     /**

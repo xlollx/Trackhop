@@ -84,6 +84,20 @@ class ToFixTest {
     private fun items() = ToFix.items(env.store.data)
     private fun item(id: String, target: String = "mdst") = items().single { it.track.id == id && it.target == target }
 
+    /** A sync turned off asks for nothing; its report stays, and on again its songs are back at once. */
+    @Test fun aSyncTurnedOffIsNotInTheList() {
+        seed()
+        fun on(id: String, v: Boolean) = env.store.update { d -> d.copy(jobs = d.jobs.map { if (it.id == id) it.copy(enabled = v) else it }) }
+        on("night", false)
+        assertEquals(listOf("low", "low"), items().map { it.track.id })
+        assertEquals("the other sync still misses it", listOf("Kitchen Radio"), item("low").places.map { it.jobName })
+        on("kitchen", false); on("else", false)
+        assertEquals(0, ToFix.count(env.store.data))
+        assertEquals(3, env.store.data.reports.size)
+        for (id in listOf("night", "kitchen", "else")) on(id, true)
+        assertEquals(4, ToFix.count(env.store.data))
+    }
+
     @Test fun allSyncsReadAsOneListAndASharedTrackIsOneRow() {
         seed()
         assertEquals(4, ToFix.count(env.store.data))

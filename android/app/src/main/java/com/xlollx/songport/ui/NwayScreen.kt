@@ -602,7 +602,7 @@ fun NwayGroupScreen(
             // Songs not found or matches to check: the run that left them is where they are reviewed, as from a card.
             fun reviewOf(st: NwayStatus.Member) = st.report?.takeIf { st.status == CardStatus.NOT_FOUND || st.status == CardStatus.TO_CHECK }
                 ?: st.notFoundReport
-                ?: reportOf(st.member.down)?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }
+                ?: reportOf(st.member.down.takeIf { it.enabled })?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }
             @Composable fun row(st: NwayStatus.Member) {
                 val m = st.member
                 val p = Providers.byId(m.playlist.provider)
@@ -620,6 +620,7 @@ fun NwayGroupScreen(
                     CardStatus.TO_CHECK -> toCheckText(st.count)
                     CardStatus.ADDS_WAIT -> stringResource(R.string.adds_waiting, st.count)
                     CardStatus.NEVER -> stringResource(R.string.last_run_never)
+                    CardStatus.DISABLED -> stringResource(R.string.sync_paused)
                     else -> stringResource(if (held != null) R.string.pill_held_back else R.string.pill_ok)
                 } + (if (st.notFound > 0 && st.status in setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)) " · " + toFixText(st.notFound, st.refused, nwayService(m.playlist.provider)) else "")
                 // As the editor says it: one that receives keeps your additions or is an exact copy; the others' heading says it all.

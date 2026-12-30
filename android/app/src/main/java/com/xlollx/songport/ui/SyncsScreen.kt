@@ -1735,7 +1735,7 @@ private fun JobCard(
             // its "not found" state instead.
             val mine = report?.takeIf { it.jobId == job.id }
             val toFix = mine?.let { it.unmatchedTracks.size + it.reviewTracks.size } ?: 0
-            if (toFix > 0 && report != null && !small) {
+            if (toFix > 0 && report != null && !small && job.enabled) {
                 Spacer(Modifier.height(8.dp))
                 FilledTonalButton(
                     onClick = { onReview(report.id) },
@@ -1746,6 +1746,15 @@ private fun JobCard(
                     Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(reviewLabel(mine?.notFoundTracks?.size ?: 0, mine?.reviewTracks?.size ?: 0, mine?.refusedTracks?.size ?: 0))
+                }
+            }
+            // Turned off, it asks for nothing: in that place is the way to turn it on (its figures still open what they count).
+            if (!job.enabled && run == null && handed == null && group == null && !small) {
+                Spacer(Modifier.height(8.dp))
+                FilledTonalButton(onClick = { onToggleEnabled(job) }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Outlined.PlayCircle, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.bell_turn_on))
                 }
             }
             if (handed != null && run == null) ServerCardStatus(handed.serverId, small)
@@ -2162,7 +2171,7 @@ private fun JobTile(
                     // A multi sync: its services overlapping, three circles at most (two and "+N"), a little
                     // smaller past two so that they fit beside the button; the one being synced wears a ring.
                     if (deco == CardDeco.RECORD) RecordDisc(
-                        if (report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
+                        if (job.enabled && report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
                         if (isRunning) progress?.percent?.let { it / 100f }
                         else report?.coverage?.fraction,
                         size = 34.dp, source = src, target = dst, dim = run == SyncState.Run.PAUSED, running = isRunning, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty(),
