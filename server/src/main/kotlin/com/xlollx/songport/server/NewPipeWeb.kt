@@ -16,7 +16,7 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Tools › Playlists for NewPipe (the app's NewPipeTool, [NewPipeBackup]): the user's own backup is
+ * File playlists › Playlists for NewPipe (the app's NewPipeTool, [NewPipeBackup]): the user's own backup is
  * uploaded, the playlists ticked go into a copy, and the copy is downloaded. Not in the Microsoft
  * Store's package ([NewPipeWeb.here]), as the tool is not in the app's store builds.
  */
@@ -40,6 +40,15 @@ internal object NewPipeWeb {
     }
     fun get(id: String?, owner: String): ByteArray? { forgetOld(); return id?.let { made[it] }?.takeIf { it.owner == owner }?.bytes }
 }
+
+/** On the page of the File playlists, as in the app: the apps whose backup it reads, and the way to put playlists in NewPipe's. */
+internal fun Web.newPipeOtherApps(): String = if (!NewPipeWeb.here) "" else """
+<div class="card"><h3>${h(env.text("newpipe_other_apps"))}</h3><p class="muted">${h(env.text("newpipe_backups"))}</p>
+<p><a href="${NewPipeWeb.PAGE}"><b>${h(env.text("newpipe_title"))}</b></a><br><span class="muted">${h(env.text("newpipe_row"))}</span></p></div>"""
+
+/** In "Which service?", when what is typed names NewPipe: no sync can use it, and the way to what can. "" otherwise. */
+internal fun Web.newPipeRow(query: String): String = if (!NewPipeWeb.here || !NewPipeBackup.named(query)) "" else
+    """<div class="who" style="padding:6px 0">${ToolIcons.svg("export")}<div><a href="${NewPipeWeb.PAGE}"><b>NewPipe</b></a><br><span class="muted">${h(env.text("newpipe_not_sync"))}</span></div></div>"""
 
 private fun Web.newPipeSources(): List<MusicProvider> = Providers.connectors().filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it !is LocalFilesProvider } + LocalFilesProvider
 

@@ -5,8 +5,9 @@ import com.xlollx.songport.server.Html.h
 /**
  * One tool on the Tools page: its address, its name, one short line (the tile's) and the longer
  * description (the tile's tooltip; the tool's own page says it in full), and its icon ([ToolIcons]).
+ * [findOnly]: it opens from another tool's page, and here only the box finds it.
  */
-internal class Tool(val href: String, val name: String, val line: String, val about: String, val icon: String)
+internal class Tool(val href: String, val name: String, val line: String, val about: String, val icon: String, val findOnly: Boolean = false)
 
 /**
  * The Tools page's icons: line icons on a 24 grid, one stroke width, in currentColor (no emoji, no
@@ -106,7 +107,7 @@ private fun Web.toolGroups(): LinkedHashMap<String, MutableList<Tool>> {
         add(Tool("/connectors/csv", tx("files_title"), tx("web_upload_a_playlist_file_or_download"),
             tx("web_upload_a_playlist_file_to_sync"), "file"))
         add(Tool("/tools/songs", env.text("songs_text_title"), env.text("songs_text_row"), env.text("songs_text_intro"), "search"))
-        if (NewPipeWeb.here) add(Tool(NewPipeWeb.PAGE, env.text("newpipe_title"), env.text("newpipe_row"), env.text("newpipe_intro"), "export"))
+        if (NewPipeWeb.here) add(Tool(NewPipeWeb.PAGE, env.text("newpipe_title"), env.text("newpipe_row"), env.text("newpipe_intro"), "export", findOnly = true))
         add(Tool("/tools/notfound", tx("web_songs_not_found"), tx("web_what_syncs_could_not_find_to"),
             tx("web_the_songs_your_syncs_could_not"), "notfound"))
         add(Tool("/tools/wanted", tx("web_lidarr_page_title"), tx("web_playlist_tracks_your_own_server"),
@@ -196,7 +197,7 @@ internal fun Web.discoverPage(r: Web.Req) {
 }
 
 private fun tile(t: Tool) =
-    """<li><a class="card tool" href="${h(t.href)}" title="${h(t.about)}">${ToolIcons.svg(t.icon)}<span class="tn">${h(t.name)}</span><span class="td">${h(t.line)}</span></a></li>"""
+    """<li${if (t.findOnly) " data-find hidden" else ""}><a class="card tool" href="${h(t.href)}" title="${h(t.about)}">${ToolIcons.svg(t.icon)}<span class="tn">${h(t.name)}</span><span class="td">${h(t.line)}</span></a></li>"""
 
 private fun tiles(list: List<Tool>) = list.joinToString("", """<ul class="tools">""", "</ul>") { tile(it) }
 
@@ -212,7 +213,7 @@ internal fun toolsPage(pinned: List<Tool>, groups: Map<String, List<Tool>>): Str
         // A heading with a button in it (not a summary): the button says whether its group is open
         // (aria-expanded). Without scripts every group stays open and the buttons do nothing.
         append("""<section class="tgroup" data-g="$id" aria-labelledby="tg-$id"><h2 id="tg-$id"><button type="button" class="tg-btn" aria-expanded="true" aria-controls="tgl-$id">""")
-        append("""${h(name)} <span class="count">${list.size}<span class="sr"> ${th("web_tools")}</span></span></button></h2><div class="tg-list" id="tgl-$id">${tiles(list)}</div></section>""")
+        append("""${h(name)} <span class="count">${list.count { !it.findOnly }}<span class="sr"> ${th("web_tools")}</span></span></button></h2><div class="tg-list" id="tgl-$id">${tiles(list)}</div></section>""")
     }
     append("""<p class="muted" id="tool-none" role="status" hidden>${th("web_no_tool_matches")}</p></div>""")
     append(TOOLS_SCRIPT)
@@ -233,7 +234,7 @@ gs.forEach(function(g){if(closed.indexOf(g.getAttribute('data-g'))>=0)setOpen(g,
 b(g).addEventListener('click',function(){setOpen(g,!isOpen(g));if(was){var i=gs.indexOf(g);was[i]=isOpen(g)}else save()})});
 q.addEventListener('input',function(){var t=q.value.trim().toLowerCase(),n=0;
 if(t&&!was){was=gs.map(isOpen);gs.forEach(function(g){setOpen(g,true)})}
-[].forEach.call(L.querySelectorAll('li'),function(li){var a=li.firstChild,hit=!t||(a.textContent+' '+a.title).toLowerCase().indexOf(t)>=0;li.hidden=!hit;if(hit)n++});
+[].forEach.call(L.querySelectorAll('li'),function(li){var a=li.firstChild,hit=!t||(a.textContent+' '+a.title).toLowerCase().indexOf(t)>=0;li.hidden=!hit||!t&&li.hasAttribute('data-find');if(hit)n++});
 [].forEach.call(L.querySelectorAll('.tgroup,.tools-pin'),function(s){var v=s.querySelectorAll('li:not([hidden])').length,c=s.querySelector('.count');s.hidden=!v;if(c)c.firstChild.nodeValue=v});
 if(!t&&was){var w=was;was=null;gs.forEach(function(g,i){setOpen(g,w[i])});save()}
 document.getElementById('tool-none').hidden=n>0})})()</script>"""
