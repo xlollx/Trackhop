@@ -22,6 +22,12 @@
 	<dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+	<!-- A sync started by hand may go on after the app has left the screen (iOS 26 and later; KeepGoing.swift). Each run takes a
+	     name of its own under ".sync."; the second line is for an app signed again under a longer id, where it is the one that fits. -->
+	<key>UIBackgroundModes</key>
+	<array><string>processing</string></array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array><string>$(PRODUCT_BUNDLE_IDENTIFIER).sync.*</string><string>$(PRODUCT_BUNDLE_IDENTIFIER).*</string></array>
 	<!-- A folder of the app's own in Files and in the Finder, to put lists in. The app keeps its data elsewhere. -->
 	<key>UIFileSharingEnabled</key><true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key><true/>

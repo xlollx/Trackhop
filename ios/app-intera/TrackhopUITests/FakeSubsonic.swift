@@ -33,6 +33,9 @@ final class FakeSubsonic: @unchecked Sendable {
     /// When the last search came: how long an app off the screen goes on asking.
     private var heard = Date.distantPast
     var lastSearch: Date { lock.lock(); defer { lock.unlock() }; return heard }
+    /// How many came so far.
+    private var many = 0
+    var searches: Int { lock.lock(); defer { lock.unlock() }; return many }
     private var lists: [List] = []
     private var made = 0
 
@@ -109,7 +112,7 @@ final class FakeSubsonic: @unchecked Sendable {
         if call == "getOpenSubsonicExtensions" { return ok(["openSubsonicExtensions": [Any]()]) }
         guard one("u") == "tester", Self.right(one("t"), one("s")) else { return no(40, "Wrong username or password") }
         if call == "search3" {
-            lock.lock(); heard = Date(); lock.unlock()
+            lock.lock(); heard = Date(); many += 1; lock.unlock()
             Thread.sleep(forTimeInterval: wait)
         }
         lock.lock(); defer { lock.unlock() }

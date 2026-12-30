@@ -65,6 +65,14 @@ class AppWindowTest {
         PhoneSettings.save(env, mapOf("long" to "made up"))
         assertFalse(env.store.data.settings.appLock)
         assertEquals("keep", PhoneSettings.longSync(env))
+        assertFalse(get("/settings", cookie).body().contains("Go on outside Trackhop"))
+        // iOS 26 and later: a sync goes on off the screen, so nothing is asked and nothing has to stop.
+        PhoneSettings.goesOn = true
+        try {
+            val page = get("/settings", cookie).body()
+            assertTrue(page.contains("Go on outside Trackhop") && page.contains("Keep the screen on"))
+            assertFalse(page.contains("Ask me each time") || page.contains("Stop when I leave Trackhop"))
+        } finally { PhoneSettings.goesOn = false }
         Auth.appRedirect = null
         assertFalse(get("/settings", cookie).body().contains("This iPhone"))
     }

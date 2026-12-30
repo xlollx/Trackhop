@@ -109,16 +109,35 @@ def ended_by_the_phone(songs=600, times=40):
     if (quiet := searched()): wrong.append("asleep, and still searching: %s" % sorted(quiet))
     if one != (two := tell(p, "look", "LOOK")): wrong.append("asleep, and still counting: %s, %s" % (one, two))
     tell(p, "goon", "GOON"); t = time.time(); looks = [one]
-    while time.time() - t < 400 and " ENDED Slow" not in looks[-1]: time.sleep(2); looks.append(tell(p, "look", "LOOK"))
+    bars = []
+    while time.time() - t < 400 and " ENDED Slow" not in looks[-1]:
+        time.sleep(2); bars.append(tell(p, "going", "GOING")[6:]); looks.append(tell(p, "look", "LOOK"))
+        # The service says "too many requests" for a while: iOS must see the bar move all the same.
+        if len(bars) == 5: c = http.client.HTTPConnection("127.0.0.1", FAKE); c.request("GET", "/busy?s=25"); c.getresponse().read()
+    going_on(bars, tell(p, "going", "GOING")[6:], songs)
     print("asleep at:", one, "- then, every ten seconds:", *looks[1::5], "- at the end:", looks[-1], sep="\n  ")
     asleep_with_a_question_open(p, w, tell)
     t = time.time(); w.ask("POST", run, {}, follow=False); time.sleep(0.3)
     while " ENDED Slow" not in tell(p, "look", "LOOK") and time.time() - t < 200: time.sleep(0.3)
     print("the same sync again, with nothing left to do: %.1f s for %d songs" % (time.time() - t, songs))
     s, _, body, _, _ = w.ask("GET", "/connectors/tidal"); c = http.client.HTTPConnection("127.0.0.1", FAKE); c.request("GET", "/made/pl-3"); there = json.loads(c.getresponse().read())
+    # Shortcuts' "Sync now", with no schedule set: every sync, once each.
+    many = tell(p, "now", "NOW"); t = time.time()
+    while "nothing" not in tell(p, "look", "LOOK").split(" ENDED")[0] and time.time() - t < 200: time.sleep(0.5)
+    print("Sync now ran", many[4:], "syncs in %.1f s" % (time.time() - t))
+    if many != "NOW 3": wrong.append("Sync now: " + many)
     print("on the service at the end: %d songs, %d different" % (len(there), len(set(there))))
     if len(there) != songs or len(set(there)) != songs: wrong.append("the playlist has %d songs, %d different, not %d" % (len(there), len(set(there)), songs))
     p.terminate()
+
+
+def going_on(bars, after, songs):
+    """What iOS 26 is told of a sync that goes on off the screen: always further, never the whole before the end, then nothing."""
+    seen = [b.split("|") for b in bars if b != "nothing"]
+    print("told to iOS, every ten seconds:", *("%4.1f%% %s" % (int(d) * 100 / int(of), words) for d, of, _, words in seen[::5]), "then " + after, sep="\n  ")
+    if len(seen) < 10 or any(int(a[0]) >= int(b[0]) for a, b in zip(seen, seen[1:])): wrong.append("the bar for iOS stands still or goes back: %s" % bars)
+    if any(int(d) >= int(of) or t != "Slow list" for d, of, t, _ in seen) or after != "nothing": wrong.append("the bar for iOS: %s, at the end %s" % (seen[-1:], after))
+    if not any(w.endswith(" of %d" % songs) for *_, w in seen): wrong.append("iOS is not told which song it is at")
 
 
 def asleep_with_a_question_open(p, w, tell):

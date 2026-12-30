@@ -61,4 +61,19 @@
     <string name="ios_added">eklenen şarkı: %1$s</string>
     <string name="ios_not_found">bulunamayan: %1$s</string>
     <string name="ios_several">Senkronizasyon: %1$s</string>
+    <string name="ios_waits">Servis beklemeyi istiyor: %1$s sn</string>
+    <string name="ios_reads">Çalma listeleri okunuyor</string>
+    <string name="ios_long_go">Trackhop dışında da sürdür</string>
+    <string name="ios_long_go_about">Trackhop\'tan çıkabilir veya iPhone\'u kilitleyebilirsiniz: iOS, sizin başlattığınız bir eşitlemenin sürmesine izin verir, ne kadar ilerlediğini gösterir ve istediği an durdurabilir. Durdurulan eşitleme kaldığı yerden devam eder ve hiçbir şey iki kez eklenmez.</string>
+    <string name="ios_goes">Çıkabilirsiniz</string>
+    <string name="ios_goes_about">Trackhop\'tan çıkabilir veya iPhone\'u kilitleyebilirsiniz: iOS izin verdiği sürece devam eder.</string>
+    <string name="ios_tell_song">%2$s şarkının %1$s. şarkısında duraklatıldı. Devam etmek için dokunun.</string>
+    <string name="ios_tell_early">Bitmeden duraklatıldı. Devam etmek için dokunun.</string>
+    <string name="ios_old_signer">Bu iPhone\'da eşitleme Trackhop dışında süremez: SideStore\'u 0.6.4 veya daha yeni bir sürüme güncelleyin ve Trackhop\'u yeniden yükleyin. O zamana kadar ekranı açık tutun.</string>
+    <string name="ios_refresh_off">Trackhop dışında da sürmesi için Ayarlar › Genel › Arka Planda Uygulama Yenileme › Trackhop\'u açın.</string>
+    <string name="ios_daily">Trackhop\'u açmadan: Apple\'ın Kestirmeler uygulamasında Trackhop\'un “Şimdi eşitle” eylemiyle bir otomasyon oluşturun (iOS 16 veya sonrası). iOS ona yaklaşık yarım dakika verir; az şey değiştiyse yeter. Kalanı bir sonraki seferde ya da Trackhop\'u açtığınızda devam eder.</string>
+    <string name="ios_short_none">Henüz eşitleme yok. Trackhop\'ta bir tane oluşturun.</string>
+    <string name="ios_short_left">Bitmedi: bir sonraki seferde devam eder. Şimdi bitirmek için Trackhop\'u açın.</string>
+    <string name="ios_short_done">Hepsi eşitlendi.</string>
+    <string name="ios_short_front">Trackhop\'ta eşitleniyor.</string>
 </resources>

@@ -19,6 +19,8 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     /// What ended while the screen was black.
     @Published private(set) var over: String?
     @Published private(set) var keeps = true
+    /// iOS lets the syncs of now go on off the screen (KeepGoing): nothing has to stay on, and there is nothing to ask.
+    @Published var goes = false { didSet { if goes != oldValue { asked = false; if goes { asks = false } } } }
 
     private var asked = false
     private var touched = Date(), moved = Date()
@@ -41,10 +43,10 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     }
 
     /// False: iOS may turn the screen off by itself, as with any other app.
-    var staysOn: Bool { !tired && (count == nil || keeps) }
+    var staysOn: Bool { !tired && (goes ? count != nil && keeps : count == nil || keeps) }
 
     /// Every two seconds while the app is on the screen.
-    func tick(_ server: PhoneServer, shut: Bool) {
+    func tick(_ server: PhoneServer, shut: Bool, keep: KeepGoing) {
         let seen = read(server)
         if dark, let end = seen.ended.last { over = end; tell(say(seen.failed ? "ios_unfinished" : "ios_ended"), end) }
         guard let count else {
@@ -53,20 +55,28 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
             return
         }
         // Not over a door that is still closed.
-        if !asked && !shut {
+        if !asked && !shut && !keep.asking {
             asked = true
-            keeps = server.longSync != "leave"
-            if server.longSync == "ask" { asks = true }
+            let wish = server.longSync
+            keeps = wish == "keep" || !goes && (wish == "ask" || server.goesOn)
+            // Where it could go on by itself and just now it cannot, the choice made for then does not hold.
+            if !goes && (wish == "ask" || wish == "leave" && server.goesOn) { asks = true }
+            if goes { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
         }
+        // Said until it is mended: the person can.
+        if case .no(let why) = keep.state, !tired, hot == nil { note = why == .names || why == .silent ? say("ios_old_signer") : why == .refresh ? say("ios_refresh_off") : nil }
+        else if goes, !tired, hot == nil { note = nil }
         battery()
         heat(server)
         if keeps && !tired && !asks && !dark && Date().timeIntervalSince(touched) > darkAfter && count.total > 0 && UIApplication.shared.applicationState == .active { darken() }
         if dark && Date().timeIntervalSince(moved) > 60 { move() }
     }
 
-    /// Every two seconds in the half minute after the app left the screen.
+    /// Every two seconds while the syncs go on after the app left the screen.
     func tickAway(_ server: PhoneServer) {
         let seen = read(server)
+        if hot != nil { heat(server) }
+        if Date().timeIntervalSince(warned) > 15 { warn(server) }
         if let end = seen.ended.last { tell(say(seen.failed ? "ios_unfinished" : "ios_ended"), end) }
     }
 
@@ -74,17 +84,37 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     func pause(_ server: PhoneServer) {
         _ = read(server)
         server.sleep()
-        tell(say("ios_tell_paused"), count.map { say("ios_tell_at", said($0.done), said($0.total)) } ?? say("ios_tell_before"))
+        paused = true
+        Notice.send("paused", say("ios_tell_paused"), stopped(server))
     }
 
-    func left() {
+    /// Before iOS 26 it is always iOS that stops it; from there on the person can too, in iOS's own progress.
+    private func stopped(_ server: PhoneServer) -> String {
+        if server.goesOn { return count.map { say("ios_tell_song", said($0.done), said($0.total)) } ?? say("ios_tell_early") }
+        return count.map { say("ios_tell_at", said($0.done), said($0.total)) } ?? say("ios_tell_before")
+    }
+
+    /// If iOS ends the app without a word, nobody is there to say it any more: said a minute ahead, and put off as long as the app is alive.
+    private func warn(_ server: PhoneServer) {
+        warned = Date()
+        if paused { return }
+        if server.syncing { Notice.send("paused", say("ios_tell_paused"), stopped(server), after: 60) } else { awayOver() }
+    }
+    private var warned = Date.distantPast
+    private var paused = false
+    func awayOver() { Notice.take(back: "paused") }
+
+    func left(_ server: PhoneServer) {
         lighten()
+        paused = false
+        warn(server)
         // Without a question, and without a sound: in the list of notifications only. Who chose to stop when leaving was asked before.
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .provisional]) { _, _ in }
     }
 
     func back(_ server: PhoneServer) {
         touched = Date()
+        awayOver()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         if hot == nil { server.goOn() }
     }
@@ -143,11 +173,7 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
         else if let since = hot, !warm, Date().timeIntervalSince(since) > 60 { hot = nil; note = nil; server.goOn() }
     }
 
-    private func tell(_ title: String, _ text: String) {
-        let c = UNMutableNotificationContent()
-        c.title = title; c.body = text; c.sound = .default
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: title, content: c, trigger: nil))
-    }
+    private func tell(_ title: String, _ text: String) { Notice.send(title, title, text) }
     /// On the screen, and black: shown all the same, for who looks at the phone in the morning.
     func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) { done([.list, .banner, .sound]) }
 
@@ -165,6 +191,16 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     }
 }
 
+/// A line in the phone's notifications; another one with the same [id] takes its place.
+enum Notice {
+    static func send(_ id: String, _ title: String, _ text: String, after seconds: TimeInterval? = nil) {
+        let c = UNMutableNotificationContent()
+        c.title = title; c.body = text; c.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: seconds.map { UNTimeIntervalNotificationTrigger(timeInterval: $0, repeats: false) }))
+    }
+    static func take(back id: String) { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id]) }
+}
+
 /// Under the pages while a long sync is at work: how far it is, how long it takes, and what happens to the screen.
 struct SyncStrip: View {
     @ObservedObject var long: LongSync
@@ -178,12 +214,12 @@ struct SyncStrip: View {
                         if c.left > 0 { Text(say("ios_left", LongSync.about(c.left))).font(.footnote).foregroundColor(look.faint) }
                     }
                     Spacer()
-                    Button { long.asks = true } label: { Label(say(!long.keeps ? "ios_stops" : long.tired ? "ios_screen_may" : "ios_screen_on"), systemImage: !long.keeps ? "pause.circle" : long.tired ? "moon" : "sun.max").font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75) }.buttonStyle(PageButton(soft: true))
+                    Button { long.asks = true } label: { Label(say(!long.keeps ? (long.goes ? "ios_goes" : "ios_stops") : long.tired ? "ios_screen_may" : "ios_screen_on"), systemImage: !long.keeps ? (long.goes ? "checkmark.circle" : "pause.circle") : long.tired ? "moon" : "sun.max").font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75) }.buttonStyle(PageButton(soft: true))
                 }
                 GeometryReader { g in
                     Capsule().fill(look.line).overlay(alignment: .leading) { Capsule().fill(look.accent).frame(width: g.size.width * CGFloat(c.done) / CGFloat(max(c.total, 1))) }
                 }.frame(height: 4).accessibilityHidden(true)
-                Text(long.note ?? (say(long.keeps ? "ios_leave_open" : "ios_outside")))
+                Text(long.note ?? (say(long.keeps ? "ios_leave_open" : long.goes ? "ios_goes_about" : "ios_outside")))
                     .font(.footnote).foregroundColor(look.faint)
             }
             .foregroundColor(look.ink)
@@ -210,8 +246,9 @@ struct LongQuestion: View {
                 Text(say("ios_pace", said(c.total - c.done), c.service, c.pace.formatted(.number.precision(.fractionLength(0...1)).locale(LongSync.spoken))))
                     .font(.subheadline).foregroundColor(look.faint).padding(.horizontal, 16).padding(.vertical, 8)
             }
+            if long.goes { option(say("ios_long_go"), say("ios_goes_about"), "checkmark") { choose(false, remember) } }
             option(say("ios_long_keep"), say("ios_keep_about"), "sun.max") { choose(true, remember) }
-            option(say("ios_stop"), say("ios_stop_about"), "pause.fill") { choose(false, remember) }
+            if !long.goes { option(say("ios_stop"), say("ios_stop_about"), "pause.fill") { choose(false, remember) } }
             Toggle(say("ios_every"), isOn: $remember).font(.callout).tint(look.on).padding(.horizontal, 16).padding(.vertical, 12)
             Text(say("ios_twice")).font(.footnote).foregroundColor(look.faint).padding(.horizontal, 16)
         }.frame(maxWidth: .infinity, alignment: .leading)

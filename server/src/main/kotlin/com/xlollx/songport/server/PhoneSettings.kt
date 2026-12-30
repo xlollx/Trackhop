@@ -5,6 +5,8 @@ object PhoneSettings {
     private const val FILE = "phone"
     private const val LONG = "long-sync"
     private val CHOICES = listOf("ask", "keep", "leave")
+    /** Set by the app where iOS lets a sync go on off the screen (26 and later): "leave" is then no stop, and there is nothing to ask. */
+    @Volatile var goesOn = false
 
     /** One of the app's own sentences, in the language of the pages. */
     fun say(name: String, vararg args: Any): String = tx(name, *args)
@@ -36,8 +38,9 @@ object PhoneSettings {
         return """<form method="post" action="/settings" class="card" id="phone"><input type="hidden" name="action" value="phone"><h3>${th("ios_this")}</h3>
 <label class="check"><input type="checkbox" name="lock"${if (lock) " checked" else ""}> ${Html.h(env.text("security_lock"))}</label>
 <p class="muted">${th("ios_lock_about")}</p>
-<label for="long">${th("ios_long")}</label><select id="long" name="long">${CHOICES.joinToString("") { k -> """<option value="$k"${if (k == long) " selected" else ""}>${th("ios_long_$k")}</option>""" }}</select>
-<p class="muted">${th("ios_long_about")}</p>
+<label for="long">${th("ios_long")}</label><select id="long" name="long">${(if (goesOn) listOf("leave", "keep") else CHOICES).joinToString("") { k -> """<option value="$k"${if (k == long) " selected" else ""}>${th(if (goesOn && k == "leave") "ios_long_go" else "ios_long_$k")}</option>""" }}</select>
+<p class="muted">${th(if (goesOn) "ios_long_go_about" else "ios_long_about")}</p>
+<p class="muted">${th("ios_daily")}</p>
 <p><button>${th("web_lidarr_save")}</button></p></form>"""
     }
 

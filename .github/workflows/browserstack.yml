@@ -23,6 +23,10 @@ on:
         description: The run whose .ipa the iPhones get (the newest green one of this branch when empty)
         type: string
         default: ""
+      tests:
+        description: Only these tests of PhoneUITests on the iPhones, as in "test1StartsAndShowsTheSyncs,test2SignsInToAServer" (all when empty)
+        type: string
+        default: ""
   workflow_call:
     inputs:
       phones:
@@ -32,6 +36,9 @@ on:
         type: string
         default: ""
       from_run:
+        type: string
+        default: ""
+      tests:
         type: string
         default: ""
     secrets:
@@ -90,8 +97,10 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           DEVICES: ${{ inputs.devices }}
           OUT: ${{ runner.temp }}/out
+          ONLY: ${{ inputs.tests }}
         run: |
-          TESTS=$(sed -nE 's/^ *func (test[A-Za-z0-9]+)\(\).*/PhoneUITests\/\1/p' ios/app-intera/TrackhopUITests/PhoneUITests.swift | paste -sd, -)
+          TESTS=$(tr -d ' ' <<< "$ONLY" | sed -E 's/(^|,)(test)/\1PhoneUITests\/\2/g')
+          [ -n "$TESTS" ] || TESTS=$(sed -nE 's/^ *func (test[A-Za-z0-9]+)\(\).*/PhoneUITests\/\1/p' ios/app-intera/TrackhopUITests/PhoneUITests.swift | paste -sd, -)
           python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP"/ipa/Trackhop-iphone-*.ipa "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" "$TESTS"
       # Our app on made-up services, and nothing else: anyone may see it.
       - uses: actions/upload-artifact@v7

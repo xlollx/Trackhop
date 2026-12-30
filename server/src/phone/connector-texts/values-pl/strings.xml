@@ -61,4 +61,19 @@
     <string name="ios_added">dodane utwory: %1$s</string>
     <string name="ios_not_found">nie znaleziono: %1$s</string>
     <string name="ios_several">Synchronizacje: %1$s</string>
+    <string name="ios_waits">Serwis prosi o odczekanie: %1$s s</string>
+    <string name="ios_reads">Czytanie playlist</string>
+    <string name="ios_long_go">Kontynuuj poza Trackhopem</string>
+    <string name="ios_long_go_about">Możesz wyjść z Trackhopa albo zablokować iPhone\'a: iOS pozwala działać synchronizacji uruchomionej przez Ciebie, pokazuje postęp i może ją w każdej chwili zatrzymać. Zatrzymana synchronizacja rusza od miejsca, w którym była, i nic nigdy nie jest dodawane dwa razy.</string>
+    <string name="ios_goes">Możesz wyjść</string>
+    <string name="ios_goes_about">Możesz wyjść z Trackhopa albo zablokować iPhone\'a: działa dalej, dopóki iOS na to pozwala.</string>
+    <string name="ios_tell_song">Wstrzymano na utworze %1$s z %2$s. Dotknij, aby kontynuować.</string>
+    <string name="ios_tell_early">Wstrzymano przed końcem. Dotknij, aby kontynuować.</string>
+    <string name="ios_old_signer">Na tym iPhonie synchronizacja nie może działać poza Trackhopem: zaktualizuj SideStore do 0.6.4 lub nowszej i zainstaluj Trackhopa ponownie. Do tego czasu nie wygaszaj ekranu.</string>
+    <string name="ios_refresh_off">Aby kontynuować poza Trackhopem, włącz Ustawienia › Ogólne › Odświeżanie aplikacji w tle › Trackhop.</string>
+    <string name="ios_daily">Bez otwierania Trackhopa: w aplikacji Skróty firmy Apple utwórz automatyzację z czynnością Trackhopa „Synchronizuj teraz” (iOS 16 lub nowszy). iOS daje jej około pół minuty, co wystarcza, gdy niewiele się zmieniło. Reszta ruszy następnym razem albo gdy otworzysz Trackhopa.</string>
+    <string name="ios_short_none">Nie ma jeszcze żadnej synchronizacji. Utwórz ją w Trackhopie.</string>
+    <string name="ios_short_left">Nie skończono: ruszy dalej następnym razem. Otwórz Trackhopa, aby dokończyć teraz.</string>
+    <string name="ios_short_done">Wszystko zsynchronizowane.</string>
+    <string name="ios_short_front">Trwa synchronizacja w Trackhopie.</string>
 </resources>

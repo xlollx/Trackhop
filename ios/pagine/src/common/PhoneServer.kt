@@ -9,7 +9,17 @@ import com.xlollx.songport.server.Launched
 import com.xlollx.songport.server.LocalOwner
 import com.xlollx.songport.server.PhoneSettings
 import com.xlollx.songport.server.launch
+import com.xlollx.songport.server.RunMarks
+import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.SharedGroups
+import com.xlollx.songport.sync.SyncState
+import com.xlollx.songport.sync.Timing
 import com.sun.net.httpserver.HttpServer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * Trackhop's engine and pages inside the app: Desktop's own start (server/…/Desktop.kt) without a tray and a browser.
@@ -72,8 +82,35 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
      * iOS is about to stop the app: each sync ends the song it is at and waits, with nothing half asked of a service.
      * If iOS leaves the app in memory [goOn] takes them from there; if not, the next start says how far they were.
      */
-    fun sleep() { watch.sleep(); away() }
-    fun goOn() = watch.goOn()
+    fun sleep() { held = true; watch.sleep(); away() }
+    fun goOn() { held = false; watch.goOn() }
+    private var held = false
+    private val onward = Onward(app.env)
+    /** Whether a sync is at work or waits for its turn, one that is paused too. */
+    val syncing: Boolean get() = SyncState.running.value.isNotEmpty() || SyncState.batches.value.values.any { !it.stopped && it.left.isNotEmpty() }
+    /** What iOS is told while the syncs the person started go on off the screen; null when there is none. */
+    fun going(): Going? = onward.look(held)
+    /** [tell] at each start and end of a sync, on any thread: iOS is asked for its time at the tap, not when the app is leaving. */
+    fun whenSyncsChange(tell: () -> Unit) { CoroutineScope(Dispatchers.Default).launch { SyncState.running.map { it.keys }.distinctUntilChanged().collect { tell() } } }
+    /** What iOS did, in Settings > Log, for who writes to us about it. */
+    fun note(text: String) = app.env.log("iPhone", text)
+
+    /**
+     * Shortcuts' "Sync now": what is due by its schedule and what iOS stopped half way; when that is nothing, every sync with a
+     * schedule, or simply every one. As a schedule would: a playlist that has not changed is only looked at. Answers how many.
+     */
+    fun syncNow(): Int {
+        goOn()
+        val env = app.env; val now = java.lang.System.currentTimeMillis(); val jobs = env.store.data.jobs
+        if (SyncState.running.value.isNotEmpty()) return SyncState.running.value.size
+        val cut = env.marks.interrupted().filter { it.kind == RunMarks.SYNC }.map { it.id }.toSet()
+        val pick = jobs.filter { it.id in cut || app.runner.isDue(it, now) }.ifEmpty { jobs.filter { Timing.scheduled(it) } }.ifEmpty { jobs }
+        val groups = Nway.groups(env).filter { g -> pick.any { SharedGroups.sharedSide(it) == g.id } }
+        val grouped = Nway.memberJobIds(env.store.data)
+        val alone = pick.filter { it.id !in grouped }
+        alone.forEach { app.runner.start(it, scheduled = true) }
+        return alone.size + groups.count { app.runner.startGroup(it, scheduled = true) }
+    }
     /** Whether every sync has reached the point where it waits (or none runs): iOS may stop the app now, and no answer is lost. */
     val still: Boolean get() = com.xlollx.songport.sync.SyncState.let { it.parked.value.containsAll(it.running.value.keys) }
 
@@ -81,6 +118,10 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
     var longSync: String
         get() = PhoneSettings.longSync(app.env)
         set(value) { PhoneSettings.keepLongSync(app.env, value) }
+    /** Whether this iPhone lets a sync go on off the screen (iOS 26 and later): the choices in Settings are other ones then. */
+    var goesOn: Boolean
+        get() = PhoneSettings.goesOn
+        set(value) { PhoneSettings.goesOn = value }
     /** The pages' theme: "light", "dark", or anything else for the phone's own. The status bar and iOS's windows follow it. */
     val theme: String get() = PhoneSettings.theme(app.env)
     /** "Lock the app", as on Android. */

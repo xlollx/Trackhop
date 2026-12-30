@@ -51,6 +51,11 @@ on:
         type: string
         default: ""
 
+      tests:
+        description: On the real iPhones only these tests of PhoneUITests, as in "test1StartsAndShowsTheSyncs,test2SignsInToAServer"
+        type: string
+        default: ""
+
 permissions:
   contents: read
 
@@ -175,6 +180,7 @@ jobs:
       phones: ${{ inputs.real_phones }}
       devices: ${{ inputs.devices }}
       from_run: ${{ inputs.from_run }}
+      tests: ${{ inputs.tests }}
     secrets:
       BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
       BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}

@@ -61,4 +61,19 @@
     <string name="ios_added">brani aggiunti: %1$s</string>
     <string name="ios_not_found">non trovati: %1$s</string>
     <string name="ios_several">Sync: %1$s</string>
+    <string name="ios_waits">Il servizio chiede di aspettare: %1$s s</string>
+    <string name="ios_reads">Lettura delle playlist</string>
+    <string name="ios_long_go">Continua anche fuori da Trackhop</string>
+    <string name="ios_long_go_about">Puoi uscire da Trackhop o bloccare l\'iPhone: iOS lascia continuare una sync avviata da te, mostra a che punto è e può fermarla in ogni momento. Una sync fermata riprende da dov\'era, e niente viene mai aggiunto due volte.</string>
+    <string name="ios_goes">Puoi uscire</string>
+    <string name="ios_goes_about">Puoi uscire da Trackhop o bloccare l\'iPhone: continua finché iOS lo permette.</string>
+    <string name="ios_tell_song">In pausa al brano %1$s di %2$s. Tocca per continuare.</string>
+    <string name="ios_tell_early">In pausa prima della fine. Tocca per continuare.</string>
+    <string name="ios_old_signer">Su questo iPhone una sync non può continuare fuori da Trackhop: aggiorna SideStore alla 0.6.4 o successiva e installa di nuovo Trackhop. Fino ad allora tieni lo schermo acceso.</string>
+    <string name="ios_refresh_off">Per continuare fuori da Trackhop, attiva Impostazioni › Generali › Aggiorna app in background › Trackhop.</string>
+    <string name="ios_daily">Senza aprire Trackhop: nell\'app Comandi Rapidi di Apple crea un\'automazione con l\'azione “Sincronizza ora” di Trackhop (iOS 16 o successivo). iOS le concede circa mezzo minuto: basta quando è cambiato poco. Il resto riprende la volta dopo, o quando apri Trackhop.</string>
+    <string name="ios_short_none">Non c\'è ancora nessuna sync. Creane una in Trackhop.</string>
+    <string name="ios_short_left">Non finita: riprende la prossima volta. Apri Trackhop per finirla adesso.</string>
+    <string name="ios_short_done">Tutto sincronizzato.</string>
+    <string name="ios_short_front">Sync in corso in Trackhop.</string>
 </resources>

@@ -61,4 +61,19 @@
     <string name="ios_added">canciones añadidas: %1$s</string>
     <string name="ios_not_found">no encontradas: %1$s</string>
     <string name="ios_several">Sincronizaciones: %1$s</string>
+    <string name="ios_waits">El servicio pide esperar: %1$s s</string>
+    <string name="ios_reads">Leyendo las playlists</string>
+    <string name="ios_long_go">Seguir fuera de Trackhop</string>
+    <string name="ios_long_go_about">Puedes salir de Trackhop o bloquear el iPhone: iOS deja que siga una sincronización que has iniciado tú, muestra por dónde va y puede detenerla en cualquier momento. Una sincronización detenida sigue desde donde estaba, y nunca se añade nada dos veces.</string>
+    <string name="ios_goes">Puedes salir</string>
+    <string name="ios_goes_about">Puedes salir de Trackhop o bloquear el iPhone: sigue mientras iOS lo permita.</string>
+    <string name="ios_tell_song">En pausa en la canción %1$s de %2$s. Toca para seguir.</string>
+    <string name="ios_tell_early">En pausa antes del final. Toca para seguir.</string>
+    <string name="ios_old_signer">En este iPhone una sincronización no puede seguir fuera de Trackhop: actualiza SideStore a la 0.6.4 o posterior e instala Trackhop de nuevo. Hasta entonces, mantén la pantalla encendida.</string>
+    <string name="ios_refresh_off">Para seguir fuera de Trackhop, activa Ajustes › General › Actualización en segundo plano › Trackhop.</string>
+    <string name="ios_daily">Sin abrir Trackhop: en la app Atajos de Apple, crea una automatización con la acción «Sincronizar ahora» de Trackhop (iOS 16 o posterior). iOS le da medio minuto más o menos, suficiente si ha cambiado poco. El resto sigue la próxima vez, o cuando abras Trackhop.</string>
+    <string name="ios_short_none">Todavía no hay ninguna sincronización. Crea una en Trackhop.</string>
+    <string name="ios_short_left">Sin terminar: sigue la próxima vez. Abre Trackhop para terminarla ahora.</string>
+    <string name="ios_short_done">Todo sincronizado.</string>
+    <string name="ios_short_front">Sincronizando en Trackhop.</string>
 </resources>

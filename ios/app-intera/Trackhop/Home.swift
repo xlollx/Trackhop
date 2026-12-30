@@ -21,6 +21,8 @@ final class Home: NSObject, ObservableObject {
     @Published private(set) var theme: ColorScheme?
     let web: WKWebView
     let long = LongSync()
+    private let keep = KeepGoing()
+    private var saved = Date()
     let lock = Lock()
     private(set) var server: PhoneServer?
     private var signIn: ASWebAuthenticationSession?
@@ -76,6 +78,7 @@ final class Home: NSObject, ObservableObject {
             w.evaluateJavaScript("!!document.querySelector('.sheet:target')") { is_, _ in self?.shaded = is_ as? Bool ?? false }
         }
         web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
+        keep.stopped = { [weak self] in self?.stopped() }
         start()
     }
 
@@ -85,56 +88,104 @@ final class Home: NSObject, ObservableObject {
             before = try? PropertyListDecoder().decode(Before.self, from: was)
             try? FileManager.default.removeItem(at: kept)
         }
-        let pretend = pretend
-        DispatchQueue.global(qos: .userInitiated).async {
-            let support = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]
-            PhoneServer.companion.speak(languages: Locale.preferredLanguages)
-            if let pretend { PhoneServer.companion.pretend(at: pretend) }
-            do {
-                let s = try PhoneServer.companion.start(folder: support + "/Trackhop", languages: Locale.preferredLanguages,
-                                                              store: Bundle.main.object(forInfoDictionaryKey: "TrackhopEdition") as? String == "store")
-                DispatchQueue.main.async { self.server = s; self.lock.arrived(on: s.locked, first: true); self.enter() }
-            } catch {
-                DispatchQueue.main.async { self.state = .failed(error.localizedDescription) }
+        // Started before by Shortcuts, without a window: iOS may have closed its door meanwhile, and its syncs may be waiting.
+        let there = Engine.server != nil
+        if let pretend { PhoneServer.companion.pretend(at: pretend) }
+        Engine.start { [weak self] done in
+            guard let self else { return }
+            switch done {
+            case .failure(let e): self.state = .failed(e.localizedDescription)
+            case .success(let s):
+                if self.server == nil { s.whenSyncsChange { [weak self] in DispatchQueue.main.async { self?.follow() } } }
+                self.server = s
+                if there {
+                    do { try s.back() } catch { self.state = .failed(error.localizedDescription); return }
+                    s.goOn()
+                }
+                self.lock.arrived(on: s.locked, first: true); self.enter()
             }
         }
         watch?.invalidate()
         watch = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
     }
 
+    /// The time iOS 26 gives a sync off the screen: asked for as soon as one starts, and told how far it is.
+    private func follow() {
+        guard let server else { return }
+        keep.follow(server, front: !slept)
+        if long.goes != keep.on { long.goes = keep.on }
+        // Granted a moment after the app had left: the half minute is not needed.
+        if keep.on, !waits { endBackground() }
+    }
+
     private func tick() {
         guard let server else { return }
+        follow()
         if !slept {
-            long.tick(server, shut: lock.closed)
-            // A sync goes on only while the app is on the screen, so the screen does not turn off by itself meanwhile.
+            long.tick(server, shut: lock.closed, keep: keep)
+            // Where a sync goes on only while the app is on the screen, the screen does not turn off by itself meanwhile.
             UIApplication.shared.isIdleTimerDisabled = server.busy && long.staysOn
             return
         }
-        guard background != .invalid else { return }
+        guard keep.on || background != .invalid else { return }
         long.tickAway(server)
+        if keep.on {
+            // iOS may also end the app without a word.
+            if Date().timeIntervalSince(saved) > 20 { saved = Date(); server.away() }
+            return
+        }
         let left = min(UIApplication.shared.backgroundTimeRemaining, given.map { $0 - Date().timeIntervalSince(since) } ?? .infinity)
-        if !server.busy { return endBackground() }
+        if !server.busy { long.awayOver(); return endBackground() }
         // Not at the last instant: the song at hand is answered first, and it may take several questions to a slow service.
-        if left < 16, !waits { waits = true; long.pause(server) }
-        if waits, server.still || left < 4 { server.away(); endBackground() }
+        if left < 16, !waits { wait() }
+    }
+
+    /// iOS is about to stop the app: every sync ends the song it is at and waits, and the last words are on the disk.
+    private func wait() {
+        guard let server, !waits else { return }
+        waits = true
+        long.pause(server)
+        settle(until: Date().addingTimeInterval(12))
+    }
+    private func settle(until end: Date) {
+        guard let server, waits, slept else { return }
+        // iOS wants its long task back in a few seconds; what is left of the half minute is for a service that answers slowly.
+        if server.still || Date() > end.addingTimeInterval(-9) { keep.finish(whole: false) }
+        if server.still || Date() > end || UIApplication.shared.backgroundTimeRemaining < 4 { server.away(); server.note(text: server.still ? "the syncs wait" : "the app stops with a question open"); return endBackground() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in self?.settle(until: end) }
+    }
+
+    /// iOS, or the person in iOS's own progress, ended the sync's time off the screen.
+    private func stopped() {
+        long.goes = false
+        guard slept else { return keep.finish(whole: false) }
+        // Before the task is given back: from then on there may be no time to ask for.
+        takeBackground()
+        wait()
+    }
+
+    private func takeBackground() {
+        guard background == .invalid else { return }
+        background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.server?.away(); self?.endBackground() }
     }
 
     func moved(to phase: ScenePhase) {
         guard let server else { return }
         switch phase {
         case .background:
+            // A tap a moment before: iOS still takes the request now.
+            follow()
             slept = true; waits = false; since = Date()
+            keep.moved(front: false)
             lock.left(on: server.locked)
-            long.left()
+            long.left(server)
             server.away()
             if let now = here(), let data = try? PropertyListEncoder().encode(now) { try? data.write(to: kept, options: .atomic) }
             // iOS gives about half a minute more: enough for a short sync to end, not for a long one.
-            if server.busy, background == .invalid {
-                background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.server?.away(); self?.endBackground() }
-            }
+            if server.busy, !keep.on { takeBackground() }
         case .active:
             endBackground()
-            if slept { slept = false; lock.arrived(on: server.locked, first: false); reach { _ in }; long.back(server); refresh() }
+            if slept { slept = false; waits = false; keep.moved(front: true); lock.arrived(on: server.locked, first: false); reach { _ in }; long.back(server); follow(); refresh() }
         default: break
         }
     }

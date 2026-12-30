@@ -92,34 +92,35 @@ final class PhoneUITests: XCTestCase {
         shot("08-synced")
     }
 
-    /// iOS stops an app about half a minute after it leaves the screen: measured from the server's side, which hears the last
-    /// question. The app must have paused by itself before, say so, and go on from there when it is opened again.
+    /// iOS 25 and before stop an app about half a minute after it leaves the screen: measured from the server's side, which hears
+    /// the last question. The app must have paused by itself before, say so, and go on from there when it is opened again. From
+    /// iOS 26 on the sync must simply go on. (On a simulator, which has no such time to give, always the first.)
     func test5HalfAMinuteOffTheScreen() {
         Self.server?.wait = 4
         defer { Self.server?.wait = 0 }
         paste("Long list", (1...120).map { "Nobody \($0) - Never Recorded \($0)" })
         send("Long list")
         press("Run now")
-        let asks = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'This will take about'")).firstMatch
-        XCTAssert(asks.waitForExistence(timeout: 90), "no question about a long sync")
-        shot("09-question")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Keep the screen on'")).firstMatch.tap()
-        let allow = board.alerts.buttons["Allow"]
-        if allow.waitForExistence(timeout: 10) { allow.tap() }
-        let strip = app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ of 120'")).firstMatch
-        XCTAssert(strip.waitForExistence(timeout: 30))
+        if !goesOn {
+            let asks = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'This will take about'")).firstMatch
+            XCTAssert(asks.waitForExistence(timeout: 90), "no question about a long sync")
+            shot("09-question")
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Keep the screen on'")).firstMatch.tap()
+        }
+        let strip = strip(of: 120)
+        if goesOn { XCTAssert(app.buttons["You can leave"].waitForExistence(timeout: 20), "iOS did not let the sync go on off the screen") }
         shot("10-strip")
         let before = number(strip.label), left = Date()
         XCUIDevice.shared.press(.home)
         // The notification passes by after about half a minute: looked for while it does.
         let paused = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'iOS stopped Trackhop'")).firstMatch
-        let told = paused.waitForExistence(timeout: 60)
+        let told = paused.waitForExistence(timeout: goesOn ? 20 : 60)
         shot("11-off-the-screen")
         sleep(UInt32(max(1, 75 - Date().timeIntervalSince(left))))
         let last = Self.server?.lastSearch.timeIntervalSince(left) ?? -1
-        print("PHONE: off the screen the app went on asking the server for \(Int(last)) seconds")
+        print("PHONE: off the screen the app went on asking the server for \(Int(last)) seconds of 75")
         print("PHONE: a notification says it paused: \(told)")
-        if !told {
+        if !told, !goesOn {
             // A phone that keeps its banners quiet has it in the list all the same: pulled down from the top.
             board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.005)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
             print("PHONE: it is in the list of notifications: \(paused.waitForExistence(timeout: 8))")
@@ -130,20 +131,104 @@ final class PhoneUITests: XCTestCase {
         }
         app.activate()
         XCTAssert(strip.waitForExistence(timeout: 30), "the sync is not there any more")
-        let back = number(strip.label)
-        // Eight songs at a time, each on a server that takes four seconds: half a minute and more between two numbers.
-        let again = Date()
-        while number(strip.label) <= back, Date().timeIntervalSince(again) < 90 { sleep(2) }
-        print("PHONE: songs looked for: \(before) when it left, \(back) when it came back, \(number(strip.label)) after \(Int(Date().timeIntervalSince(again))) seconds")
-        XCTAssertGreaterThan(number(strip.label), back, "it does not go on by itself")
-        XCTAssertLessThan(last, 45, "it was not stopped")
+        let back = moves(strip, "when it left \(before)")
+        if goesOn { XCTAssertGreaterThan(last, 60, "it did not go on"); XCTAssertGreaterThan(back, before) } else { XCTAssertLessThan(last, 45, "it was not stopped") }
         shot("12-goes-on")
         // To its end, now that the server is quick again: the next tests find it finished.
         Self.server?.wait = 0
-        let end = Date()
-        while strip.exists, Date().timeIntervalSince(end) < 150 { sleep(3) }
-        print("PHONE: \(strip.exists ? "not at its end" : "at its end") after \(Int(Date().timeIntervalSince(end))) seconds more")
+        toTheEnd(strip)
         shot("12-the-end")
+    }
+
+    /// iOS 26 and later: a sync of a few hundred songs on a slow service, off the screen for ten minutes, then behind the lock button,
+    /// then stopped from iOS's own progress, and taken up again. On a simulator the app only behaves as if iOS had given it a minute.
+    func test5LongerOffTheScreen() {
+        #if targetEnvironment(simulator)
+        app.terminate(); app.launchEnvironment["GOES_ON"] = "60"; start()
+        let stay = 50
+        #else
+        // Not a skip, which "throws": BrowserStack would not find the test (prove/ipa.sh).
+        guard goesOn else { return print("PHONE: iOS \(UIDevice.current.systemVersion) stops every app after half a minute: not tried for longer") }
+        let stay = 600
+        #endif
+        guard let server = Self.server else { return }
+        server.wait = 6
+        defer { server.wait = 0 }
+        paste("Longer list", (1...400).map { "Somebody \($0) - Not Recorded \($0)" })
+        send("Longer list")
+        press("Run now")
+        let strip = strip(of: 400)
+        XCTAssert(app.buttons["You can leave"].waitForExistence(timeout: 20), "iOS did not let the sync go on off the screen")
+        shot("50-you-can-leave")
+        app.buttons["You can leave"].firstMatch.tap()
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch.waitForExistence(timeout: 10))
+        shot("51-the-choice")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch.tap()
+
+        // 1. The Home button.
+        var before = number(strip.label), left = Date()
+        XCUIDevice.shared.press(.home)
+        sleep(8)
+        shot("52-home")
+        away("home", seconds: stay - 8)
+        shot("53-home-at-the-end")
+        XCTAssertGreaterThan(server.lastSearch.timeIntervalSince(left), Double(stay) - 40, "it did not go on")
+        #if targetEnvironment(simulator)
+        let told = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Paused at song'")).firstMatch
+        XCTAssert(told.waitForExistence(timeout: 40), "no notification of the pause")
+        shot("54-paused")
+        sleep(15)
+        XCTAssertLessThan(server.lastSearch.timeIntervalSince(left), 80, "stopped, and still searching")
+        #endif
+        app.activate()
+        XCTAssert(strip.waitForExistence(timeout: 30), "the sync is not there any more")
+        XCTAssertGreaterThan(moves(strip, "Home: when it left \(before)"), before)
+        shot("55-back")
+
+        #if !targetEnvironment(simulator)
+        // 2. The lock button, where the tests can press it: never a reason to fail.
+        let lock = NSSelectorFromString("pressLockButton")
+        if XCUIDevice.shared.responds(to: lock) {
+            before = number(strip.label); left = Date()
+            _ = XCUIDevice.shared.perform(lock)
+            away("locked", seconds: 180)
+            shot("56-locked")
+            print("PHONE: locked, the last question came \(Int(server.lastSearch.timeIntervalSince(left))) s after the button")
+            XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
+            app.activate()
+            _ = strip.waitForExistence(timeout: 30)
+            _ = moves(strip, "lock: when it left \(before)")
+        } else { print("PHONE: the tests cannot press the lock button here") }
+
+        // 3. Stopped from iOS's own progress: a long press on it opens it, with its button.
+        before = number(strip.label); left = Date()
+        XCUIDevice.shared.press(.home)
+        sleep(10)
+        let stopped = stopFromOutside()
+        print("PHONE: stopped from iOS's own progress: \(stopped)")
+        if stopped {
+            sleep(30)
+            let quiet = server.lastSearch.timeIntervalSince(left)
+            shot("58-stopped")
+            let told = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Paused at song'")).firstMatch
+            print("PHONE: after that it asked for \(Int(quiet)) s since it left; a notification says so: \(told.exists)")
+        }
+        app.activate()
+        XCTAssert(strip.waitForExistence(timeout: 30), "the sync is not there after the stop")
+        XCTAssertGreaterThan(moves(strip, "stopped: when it left \(before)"), before)
+        shot("59-goes-on")
+        #endif
+
+        server.wait = 0
+        toTheEnd(strip)
+        // What iOS answered, as the app wrote it down.
+        place("Settings")
+        link("Log", part: true)
+        XCTAssert(words("Something wrong?").waitForExistence(timeout: 20))
+        for line in web.staticTexts.matching(NSPredicate(format: "label CONTAINS 'iPhone'")).allElementsBoundByIndex.prefix(20) {
+            for part in line.label.split(separator: "\n") where part.contains("iPhone") { print("PHONE: log: \(part.prefix(260))") }
+        }
+        shot("60-log")
     }
 
     /// The five places of the bar and a form, in the light theme and in the dark one: for who looks at them, beside Android's.
@@ -193,6 +278,66 @@ final class PhoneUITests: XCTestCase {
     }
 
     // ------------------------------------------------------------------
+
+    /// iOS 26 and later let a sync go on after the app has left the screen; a simulator has no such time to give.
+    private var goesOn: Bool {
+        #if targetEnvironment(simulator)
+        return false
+        #else
+        return ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26
+        #endif
+    }
+    /// "12 of 400", under the pages, once the sync counts songs; iOS's question about notifications comes with it.
+    private func strip(of songs: Int) -> XCUIElement {
+        let strip = app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ of \(songs)'")).firstMatch
+        XCTAssert(strip.waitForExistence(timeout: 90), "nothing says how far the sync is")
+        let allow = board.alerts.buttons["Allow"]
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        return strip
+    }
+    /// How many questions reach the server in each minute the app is off the screen.
+    private func away(_ what: String, seconds: Int) {
+        var all: [Int] = [], rest = seconds
+        while rest > 0 {
+            let had = Self.server?.searches ?? 0
+            sleep(UInt32(min(60, rest))); rest -= 60
+            all.append((Self.server?.searches ?? 0) - had)
+        }
+        print("PHONE: \(what), \(seconds) s: searches in each minute \(all.map(String.init).joined(separator: " "))")
+    }
+    /// The number under the pages goes up again: eight songs at a time on a slow server, so half a minute and more between two. Answers the first one seen.
+    private func moves(_ strip: XCUIElement, _ what: String) -> Int {
+        let back = number(strip.label), again = Date()
+        while number(strip.label) <= back, Date().timeIntervalSince(again) < 90 { sleep(2) }
+        let now = number(strip.label)
+        print("PHONE: songs looked for: \(what), when it came back \(back), \(now) after \(Int(Date().timeIntervalSince(again))) seconds")
+        XCTAssertGreaterThan(now, back, "it does not go on by itself")
+        return back
+    }
+    private func toTheEnd(_ strip: XCUIElement) {
+        let end = Date()
+        while strip.exists, Date().timeIntervalSince(end) < 150 { sleep(3) }
+        print("PHONE: \(strip.exists ? "not at its end" : "at its end") after \(Int(Date().timeIntervalSince(end))) seconds more")
+    }
+    /// iOS's progress is in the island at the head of the screen, or in the list of notifications: whichever has a button that stops it.
+    private func stopFromOutside() -> Bool {
+        let button = board.buttons.matching(NSPredicate(format: "label IN {'Stop', 'Cancel', 'Close', 'Stop Task', 'Cancel Task', 'End'} OR identifier CONTAINS[c] 'cancel' OR identifier CONTAINS[c] 'stop'")).firstMatch
+        for way in 0..<2 {
+            let head = board.coordinate(withNormalizedOffset: CGVector(dx: way == 0 ? 0.5 : 0.3, dy: way == 0 ? 0.03 : 0.005))
+            if way == 0 { head.press(forDuration: 1.5) } else { head.press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))) }
+            sleep(2)
+            shot("57-ios-progress-\(way)")
+            if button.exists { print("PHONE: its button is \(button.label) \(button.identifier)"); button.tap(); sleep(2)
+                // iOS may ask again.
+                let sure = board.alerts.buttons.matching(NSPredicate(format: "label IN {'Stop', 'Cancel Task', 'End', 'Yes'}")).firstMatch
+                if sure.exists { shot("57-sure"); sure.tap() }
+                return true
+            }
+            print("BOARD \(way): " + board.buttons.allElementsBoundByIndex.prefix(60).map { "\($0.label)|\($0.identifier)" }.joined(separator: "; "))
+        }
+        XCUIDevice.shared.press(.home)
+        return false
+    }
 
     /// A list typed in Tools › File playlists.
     private func paste(_ name: String, _ songs: [String]) {

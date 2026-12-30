@@ -61,4 +61,19 @@
     <string name="ios_added">songs added: %1$s</string>
     <string name="ios_not_found">not found: %1$s</string>
     <string name="ios_several">Syncs: %1$s</string>
+    <string name="ios_waits">The service asks to wait: %1$s s</string>
+    <string name="ios_reads">Reading the playlists</string>
+    <string name="ios_long_go">Go on outside Trackhop</string>
+    <string name="ios_long_go_about">You can leave Trackhop or lock the iPhone: iOS lets a sync you started go on, shows how far it is, and may stop it at any time. A sync that is stopped goes on from where it was, and nothing is ever added twice.</string>
+    <string name="ios_goes">You can leave</string>
+    <string name="ios_goes_about">You can leave Trackhop or lock the iPhone: it goes on for as long as iOS allows.</string>
+    <string name="ios_tell_song">Paused at song %1$s of %2$s. Tap to go on.</string>
+    <string name="ios_tell_early">Paused before the end. Tap to go on.</string>
+    <string name="ios_old_signer">On this iPhone a sync cannot go on outside Trackhop: update SideStore to 0.6.4 or later and install Trackhop again. Until then, keep the screen on.</string>
+    <string name="ios_refresh_off">To go on outside Trackhop, turn on Settings › General › Background App Refresh › Trackhop.</string>
+    <string name="ios_daily">Without opening Trackhop: in Apple\'s Shortcuts app, make an automation with Trackhop\'s action “Sync now” (iOS 16 or later). iOS gives it about half a minute, enough when little has changed. The rest goes on the next time, or when you open Trackhop.</string>
+    <string name="ios_short_none">There is no sync yet. Make one in Trackhop.</string>
+    <string name="ios_short_left">Not finished: it goes on the next time. Open Trackhop to finish it now.</string>
+    <string name="ios_short_done">All synced.</string>
+    <string name="ios_short_front">Syncing in Trackhop.</string>
 </resources>

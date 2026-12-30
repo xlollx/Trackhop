@@ -61,4 +61,19 @@
     <string name="ios_added">已添加歌曲：%1$s</string>
     <string name="ios_not_found">未找到：%1$s</string>
     <string name="ios_several">同步：%1$s</string>
+    <string name="ios_waits">服务要求等待：%1$s 秒</string>
+    <string name="ios_reads">正在读取歌单</string>
+    <string name="ios_long_go">离开 Trackhop 也继续</string>
+    <string name="ios_long_go_about">你可以离开 Trackhop 或锁定 iPhone：iOS 会让你亲手启动的同步继续进行并显示进度，但随时可能停止它。被停止的同步会从原处继续，任何歌曲都不会重复添加。</string>
+    <string name="ios_goes">可以离开</string>
+    <string name="ios_goes_about">你可以离开 Trackhop 或锁定 iPhone：只要 iOS 允许，同步就会继续。</string>
+    <string name="ios_tell_song">已在第 %1$s 首（共 %2$s 首）暂停。轻点以继续。</string>
+    <string name="ios_tell_early">在完成前已暂停。轻点以继续。</string>
+    <string name="ios_old_signer">在这台 iPhone 上，同步无法在 Trackhop 之外继续：请将 SideStore 更新到 0.6.4 或更高版本，并重新安装 Trackhop。在此之前，请保持屏幕常亮。</string>
+    <string name="ios_refresh_off">要在 Trackhop 之外继续，请打开“设置”›“通用”›“后台 App 刷新”› Trackhop。</string>
+    <string name="ios_daily">无需打开 Trackhop：在 Apple 的“快捷指令”App 中，用 Trackhop 的“立即同步”操作创建一个自动化（iOS 16 或更高版本）。iOS 大约给它半分钟，改动不多时足够。其余部分会在下一次，或在你打开 Trackhop 时继续。</string>
+    <string name="ios_short_none">还没有同步。请在 Trackhop 中创建一个。</string>
+    <string name="ios_short_left">尚未完成：下次会继续。打开 Trackhop 可立即完成。</string>
+    <string name="ios_short_done">全部已同步。</string>
+    <string name="ios_short_front">Trackhop 正在同步。</string>
 </resources>
