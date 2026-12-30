@@ -1,5 +1,5 @@
 {
- "about": "Universal links read by both open.test.mjs and LinkTwinsTest.kt. released: written by 2.5.0 and earlier. twins: from 2.6.0, with the same playlist on other services.",
+ "about": "Universal links read by both open.test.mjs and LinkTwinsTest.kt. released: written by 2.5.0 and earlier. twins: from 2.6.0, with the same playlist on other services. follow: with an invitation to follow it (reads: ok, newer = made by a later Trackhop, none = left out).",
  "released": [
   {
    "fragment": "M-QM4TTkdM4sKTm8QKGsNL8kkQuZw-mbmZfI6RniZGBgZmxgYGBiBAA",
@@ -124,6 +124,64 @@
    "urls": [
     "https://open.spotify.com/playlist/0invented0Playlist0id0"
    ]
+  }
+ ],
+ "follow": [
+  {
+   "what": "an encrypted channel, with twins",
+   "reads": "ok",
+   "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=ntfy&n=Road%20trip&s=https%3A%2F%2Fntfy.example&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "twins": 1,
+   "fragment": "jY9LTsMwGITX7imyiZfIToFAJS8iELRCUFNKUbtBP45NLIxtbCuPI3EOLkZSLsDMLD-NZijiC3p09C5pNTCibSttkjXhBgajYyK6JgvljHEdaxnFnhFazE_PzsuLS3gTtVT4g1H6ta_2d_1VULun13I7vDwu1-9lI1oOXt-b0K0AuFg-bxxOzCY1YMs2Duq8IClojyNrUvIxn1d5cTNmQk5kD5_eSNyz6v9CBZqKs6l2tgVjstsAMaJxiAzZujMRHQ6rhx05is64DKL5-c6sQ9fj3QBifP_H_QI"
+  },
+  {
+   "what": "a Trackhop server, with sign-in words of no use",
+   "reads": "ok",
+   "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=server&n=Road%20trip&s=https%3A%2F%2Ftrackhop.example&x=thg_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "twins": 0,
+   "fragment": "jY5LbsIwGITX5hTZxEsUh0egkhdRqxaEKOFRKtigv46DI1zs_raScKSeg4uVwAU6M8vRfMNI9sTuLozWpuYVZ9TyiMW9_mCYjMbwJXJZ0BNn7GeX7mbNMxbb9SHZXD6Xk8UxUaLKwJZzjfUUIBOTj5WhnjuJlUR65isDeRhHHktLHVfeWxf20jB-vcUjiJMytisb-LZa0oZ7dTyk_xeJSQsI2vnOBrQO3hCcI7dLEoNFrR3Z76fv2-gu1skkCnX9Dc6GvJSu5XuZP3p_"
+  },
+  {
+   "what": "a later version",
+   "reads": "newer",
+   "fields": "v=2&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=ntfy&n=Road%20trip&s=https%3A%2F%2Fntfy.example&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "twins": 0,
+   "fragment": "jY5LbsIwGITX5hTZxMsqNpQAkhcRiIcQJbwFG_TjOCTCxK5tkXAkzsHFSugFmJnlp09DUNwj76ZKSlWyG6NYs4DQZuu7HXa6cOKJSPGFEfK7j_bTqm_S7eoYru-7xXh-DjN-i0HnM2nKCUDMx5ulwo4VLr3jgi0VJD4NnMk1tixzTlu_Gfl0-FqNfIkKrloKXLHo8yCKarFXaxtrkNIbGbAWvY4I481LadHhMPnZBu-QRiwMz54Pr1BokFtngDuR_HN_"
+  },
+  {
+   "what": "a way to meet of a later version",
+   "reads": "newer",
+   "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=store&n=Road%20trip&s=https%3A%2F%2Fstore.example&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "twins": 0,
+   "fragment": "jY5LDoIwGITX9RRs6NJQfKAmXRCNjxgV39GN-S1FiNXWthE8kufwYipewJlZfvkyBEUdUjaRQsic3inBinrEr9UbzaDVhiOLeYLPlJDbLtyNi65ONstDsHps58PZKUjZPQKVTYTORwARG64XEltqrNQcX-lCQuz6ntWZwoam1irj1kLX739WMlVewEUJjgsa_h_ko6_Z-XorKxDCGWgwBn2ucO3McmHQfj-abrwypBJxzdLX07lK1MuM1cAsj3_cGw"
+  },
+  {
+   "what": "no key",
+   "reads": "none",
+   "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=ntfy&n=Road%20trip&s=https%3A%2F%2Fntfy.example",
+   "twins": 0,
+   "fragment": "JcxLDoIwGATgdT0FG7o0FB-oSRdG4yNGxXd0Y35LEWKltW0Aj-Q5vJiiM7P8MgSFPfJrLIWQBc0pwYp6xG80W-2g04ULi3iMb5SQx7F_nJUDHe8352D7PKwmy2uQsDwElc6FLqYAIZvs1hJbmtn4iTO6lhC5vmd1qrChibXKuI2-64--q0idl3BXgiMfVdSpYG0LQjhjDcag7zXXzrIQBp1O08Xe-4XUQq5Z8n45mUTD1FgNzPLo7z4"
+  },
+  {
+   "what": "a folder cannot be followed",
+   "reads": "none",
+   "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=folder&n=Road%20trip",
+   "twins": 0,
+   "fragment": "JYxLDoIwAETX5RRsZE3xg5p0YTQRYpSKiIGNqaUIsaHYNqBH8hxeTMCZzbxkZiDASzg4F5yLFjUIWjWyoTOeTGfufEFuNGO59UAQPpNVsnutZR6frm70vhy94O4WtMGkLvdctj4hmHrnUFgadW8Zk1aFQkGykWNrWdbAAT2ZfTYiwrm5lUQp0O2ZNIOWK5Cm_iG2B0EDM0mL78esBNiUSktCNcv-vR8"
+  },
+  {
+   "what": "an invite to a group is not one to follow",
+   "reads": "none",
+   "fields": "g=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=ntfy&n=Road%20trip&s=https%3A%2F%2Fntfy.example&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "twins": 0,
+   "fragment": "jY5LDoIwGITX9RRs6NJQfKAmXRCNjxgVFTW6Mb-lCLFSbBvBI3kOL6boBZyZ5ZcvQ1DQI9_GUghZ0DN1iNtottpepwsnFvEYXyght72_n5Z9FW_XRy987JbjxdlL2D2APJ0JVUwAAjberCQ2NDPxA2d0JSGyXceoNMeaJsbk2m74tjv8rELqvIRrLjguqf9_kIsqsVVpayEIYY0UaI0-R7iyFoXQ6HCYzLfON6QWcMWS19PKJBqk2ihghkc_7g0"
+  },
+  {
+   "what": "markup and another address",
+   "reads": "none",
+   "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=ntfy&n=<img src=x onerror=alert(1)>&s=javascript%3Aalert(1)&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "twins": 0,
+   "fragment": "jY5LbsIwFEXHZhWe1IIZ5pcW9VWKWqkgBATKRzCpXh0H0rpxeLaSsCTW0Y0VgZhz7vAeXV3Jor68JLHG2BIKkCKHpmy1O91e8PiEXyrWifgBKQ-bcDOqXilZfXwGi-N6Npjugr0qIszTsaFyiBipwXJuhYfMJ0eRwXP6u-OOFFTcZprIEqDR5Ouy8SIcfGOBTlGa-4d2eCtEBeH9sBabW4y5P6_UFmgMfyd0jp1PaeLT0ji23Q4nq-YFWYs0qf3fiWeWvaXOEyqv46v3Dw"
   }
  ]
 }

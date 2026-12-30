@@ -69,6 +69,9 @@ footer a{color:inherit}
           open: "Open in Trackhop", get: "Get Trackhop", note: "No Trackhop yet? Install it, then open this page again, or paste the link in Tools › Shared playlists › Join with a link.",
           signIn: "This ntfy server needs sign-in: Trackhop asks for your own access token, or your user name and password there. The invite doesn't carry them.",
           code: "Group code: {c}", codeCheck: "Check it matches the code on the group page of whoever invited you: a link changed on its way shows another code.",
+          kickerFollow: "Follow a playlist", subFollow: "Somebody lets you follow this playlist, on your own music service.",
+          howFollow: "Open the invite in Trackhop and pick your service: a copy of your own fills up on the first sync and is kept up to date. Only whoever shares it changes the list.",
+          follow: "Anyone with this link can read the playlist ({s}). Who follows it isn't shown.", codeFollow: "Playlist code: {c}", codeCheckFollow: "Check it with whoever sent you the link: one changed on its way shows another code.",
           bad: "This invite is incomplete or damaged: ask for it again." },
     it: { kicker: "Playlist condivisa", sub: "Sei invitato a una playlist condivisa da un gruppo, ognuno sul suo servizio musicale.",
           how: "Apri l'invito in Trackhop, scegli il tuo servizio e la cartella condivisa del gruppo: la tua copia della playlist si riempie alla prima sincronizzazione.",
@@ -79,6 +82,9 @@ footer a{color:inherit}
           open: "Apri in Trackhop", get: "Scarica Trackhop", note: "Non hai ancora Trackhop? Installalo e riapri questa pagina, oppure incolla il link in Strumenti › Playlist condivise › Entra con un link.",
           signIn: "Questo server ntfy richiede l'accesso: Trackhop ti chiede il tuo token di accesso, oppure nome utente e password su quel server. L'invito non li contiene.",
           code: "Codice del gruppo: {c}", codeCheck: "Controlla che sia uguale al codice sulla pagina del gruppo di chi ti ha invitato: un link cambiato per strada mostra un altro codice.",
+          kickerFollow: "Segui una playlist", subFollow: "Qualcuno ti fa seguire questa playlist, sul tuo servizio musicale.",
+          howFollow: "Apri l'invito in Trackhop e scegli il tuo servizio: una copia tua si riempie alla prima sincronizzazione e resta aggiornata. Solo chi la condivide cambia l'elenco.",
+          follow: "Chiunque abbia questo link può leggere la playlist ({s}). Chi la segue non si vede.", codeFollow: "Codice della playlist: {c}", codeCheckFollow: "Controllalo con chi ti ha mandato il link: uno cambiato per strada mostra un altro codice.",
           bad: "Questo invito è incompleto o danneggiato: chiedilo di nuovo." }
   };
   var lang = (navigator.language || "en").slice(0, 2).toLowerCase();
@@ -92,12 +98,20 @@ footer a{color:inherit}
     var i = p.indexOf("=");
     if (i > 0) { try { params[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); } catch (e) {} }
   });
-  set("kicker", t.kicker);
+  // An invitation to follow one person's playlist (Invite.follow): on a channel or a server only. A later version goes to the app as it is.
+  var follow = !params.g && !params.c && !!params.p;
+  if (follow) { t.how = t.howNtfy = t.howFollow; t.ntfy = t.server = t.follow; t.code = t.codeFollow; t.codeCheck = t.codeCheckFollow; t.sub = t.subFollow; }
+  set("kicker", follow ? t.kickerFollow : t.kicker);
   var body = document.getElementById("body");
   // The same checks as the app's (Invite.parse); every text goes in as text, never as markup.
-  if (!/^[0-9a-f]{16}$/.test(params.g || params.c || "") || !/^[A-Za-z0-9_-]{43}$/.test(params.k || "") || !params.n ||
+  if (!/^[0-9a-f]{16}$/.test(params.g || params.c || params.p || "") || !/^[A-Za-z0-9_-]{43}$/.test(params.k || "") || !params.n ||
       (params.t === "ntfy" && (!/^[A-Za-z0-9_-]{43}$/.test(params.x || "") || !/^https?:\/\//.test(params.s || ""))) ||
       (params.t === "server" && (!/^thg_[A-Za-z0-9_-]{43}$/.test(params.x || "") || !/^https?:\/\//.test(params.s || "")))) {
+    set("title", "Trackhop");
+    body.textContent = t.bad;
+    return;
+  }
+  if (follow && (!/^[1-9][0-9]{0,3}$/.test(params.v || "") || !/^[a-z0-9-]{1,20}$/.test(params.t || "") || params.t === "folder")) {
     set("title", "Trackhop");
     body.textContent = t.bad;
     return;

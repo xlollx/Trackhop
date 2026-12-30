@@ -68,3 +68,13 @@ test('the reader of 2.5.0 finds the songs in a link with the same playlist elsew
     assert.deepEqual(d.items.map((i) => i.title), f.titles);
   }
 });
+
+test('an invitation to follow the playlist: handed to the app only in its own shape', async () => {
+  for (const f of fixtures.follow) {
+    const d = await read(f.fragment);
+    assert.equal(d.follow ? (d.follow.newer ? 'newer' : 'ok') : 'none', f.reads, f.what);
+    if (d.follow) assert.equal(d.follow.url, 'songport://join#' + f.fields);
+    assert.deepEqual([d.name, d.items.length, d.twins.length], ['Road trip', 2, f.twins], f.what);
+  }
+  for (const f of [...fixtures.released, ...fixtures.twins]) assert.equal((await read(f.fragment)).follow, null);
+});
