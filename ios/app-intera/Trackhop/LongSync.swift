@@ -64,7 +64,7 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
             if goes { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
         }
         // Said until it is mended: the person can.
-        if case .no(let why) = keep.state, !tired, hot == nil { note = why == .names || why == .silent ? say("ios_old_signer") : why == .refresh ? say("ios_refresh_off") : nil }
+        if case .no(let why) = keep.state, !tired, hot == nil { note = why == .names || why == .silent && KeepGoing.oldSigner ? say("ios_old_signer") : why == .refresh ? say("ios_refresh_off") : nil }
         else if goes, !tired, hot == nil { note = nil }
         battery()
         heat(server)

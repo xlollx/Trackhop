@@ -18,6 +18,7 @@ final class KeepGoing {
     private var name = ""
     private var before: Going?
     private var told = Date.distantPast
+    private var refused = Date.distantPast, tries = 0
     /// Only for the tests: a simulator has no such tasks. After these seconds off the screen it is ended, as iOS would.
     private let pretend: TimeInterval?
     private var left: Date?
@@ -52,7 +53,7 @@ final class KeepGoing {
         // A sync that a sleep broke may have been begun again by the last look.
         if now == nil, on { over(); now = server.going() }
         guard let going = now else {
-            before = nil
+            before = nil; tries = 0
             switch state {
             case .on: finish(whole: true); state = .idle; log("the syncs are over")
             case .asked: cancel(); state = .idle
@@ -63,9 +64,10 @@ final class KeepGoing {
         before = going
         switch state {
         case .idle: if front { ask(going) }
-        case .asked(let at): if Date().timeIntervalSince(at) > 8 { cancel(); no(.silent, "iOS took the request and never answered") }
+        case .asked(let at): if Date().timeIntervalSince(at) > 8 { cancel(); no(.silent, "iOS took the request and never answered; background refresh \(UIApplication.shared.backgroundRefreshStatus.rawValue), low power \(ProcessInfo.processInfo.isLowPowerModeEnabled), names \(Self.oldSigner ? "of a shorter id" : "of this id")") }
         case .on: tell(going)
-        case .no: break
+        // Busy a moment ago, iOS may not be now: asked again while the app is still in front, a few times.
+        case .no(let why): if front, why == .refused || why == .silent, tries < 4, Date().timeIntervalSince(refused) > 20 { ask(going) }
         }
         if let pretend, on, let left, Date().timeIntervalSince(left) > pretend { expired() }
     }
@@ -91,7 +93,10 @@ final class KeepGoing {
     /// A new name each time, from what the Info.plist of the app as it is installed allows ([Signing.taskName]).
     private static func free() -> String? { Signing.taskName(app: Bundle.main.bundleIdentifier ?? "", allowed: allowed, run: String(UUID().uuidString.prefix(8))) }
 
-    private func no(_ why: Why, _ words: String) { state = .no(why); log("a sync cannot go on off the screen: " + words) }
+    /// Signed again under a longer id with the names left as they were: iOS wants them to begin with the app's id.
+    static var oldSigner: Bool { !allowed.contains { $0.hasPrefix((Bundle.main.bundleIdentifier ?? "") + ".") } }
+
+    private func no(_ why: Why, _ words: String) { state = .no(why); refused = Date(); log("a sync cannot go on off the screen: " + words) }
 
     private func ask(_ going: Going) {
         #if targetEnvironment(simulator)
@@ -100,7 +105,7 @@ final class KeepGoing {
         guard #available(iOS 26.0, *) else { state = .no(.oldSystem); return }
         let app = Bundle.main.bundleIdentifier ?? ""
         guard let name = Self.free() else { return no(.names, Signing.hidden("the app is \(app), the names allowed are \(Self.allowed.joined(separator: ", "))")) }
-        self.name = name
+        self.name = name; tries += 1
         guard BGTaskScheduler.shared.register(forTaskWithIdentifier: name, using: .main, launchHandler: { [weak self] in self?.started($0) }) else { return no(.names, Signing.hidden("iOS did not take the name \(name)")) }
         let request = BGContinuedProcessingTaskRequest(identifier: name, title: going.title, subtitle: going.words)
         // Now or never: one that starts later, with the sync long ended, would only confuse.
