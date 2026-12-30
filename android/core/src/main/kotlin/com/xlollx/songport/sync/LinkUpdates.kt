@@ -233,13 +233,15 @@ object LinkUpdates {
         val copy = copies(env).firstOrNull { it.id == up.id }
         if (copy != null && up.number <= copy.number) return Got.Same(copy.name)
         val had = copy?.came?.map(::track).orEmpty()
+        // What the copy has now, the person's own songs too: nothing is added twice, nor taken out where it is gone.
+        val here = SongSet(copy?.let { LocalFilesProvider.songs(env, it.file) }.orEmpty())
         if (up.after > 0) {
             if (copy == null || copy.number != up.after) return Got.Missing(name)
             val went = SongSet(last.items.filter { it.change < 0 }.map(::track))
             val there = SongSet(had)
             val add = last.items.filter { it.change > 0 }.map(::track).filter { it !in there }
             val remove = had.filter { it in went }
-            return Got.Update(name, copy, add, remove, had.filter { it !in went } + add, up.number, null)
+            return Got.Update(name, copy, add.filter { it !in here }, remove.filter { it in here }, had.filter { it !in went } + add, up.number, null)
         }
         val items = if (last.parts == 1) last.items else {
             val got = parts(env, all.filter { it.second.update == up }, up, last.parts, now)
@@ -249,7 +251,7 @@ object LinkUpdates {
         val tracks = items.filter { it.title.isNotBlank() }.map(::track)
         if (copy == null) return Got.New(name, tracks, up.id, up.number)
         val d = SongSet.difference(had, tracks)
-        return Got.Update(name, copy, d.came, d.went, tracks, up.number, tracks)
+        return Got.Update(name, copy, d.came.filter { it !in here }, d.went.filter { it in here }, tracks, up.number, tracks)
     }
 
     /** The parts of message [up] that are here, these ones among them, in their order. */
@@ -290,17 +292,20 @@ object LinkUpdates {
     fun apply(env: Env, got: Got.Update): List<SyncJob> {
         val copy = got.copy
         val before = LocalFilesProvider.songs(env, copy.file)
-        val gone = got.remove.mapTo(HashSet()) { it.id }
-        val left = before.filter { it.id !in gone }
-        val there = left.mapTo(HashSet()) { it.id }
-        val new = got.add.filter { it.id !in there }.distinctBy { it.id }
+        val gone = SongSet(got.remove)
+        val left = before.filter { it !in gone }
+        val there = SongSet(left)
+        val new = got.add.filter { it !in there }.distinctBy { it.id }
+        // A song the person had added before it came with a link stays theirs: no link takes it out.
+        val had = SongSet(copy.came.map(::track))
+        val own = SongSet(before.filter { it !in had })
         // In the order of the link where it has the whole list; what the person added comes after.
         val next = if (got.order == null) left + new else {
             val place = HashMap<String, Int>().also { m -> got.order.forEachIndexed { i, t -> m.putIfAbsent(t.id, i) } }
             (left + new).sortedBy { place[it.id] ?: Int.MAX_VALUE }
         }
         LocalFilesProvider.update(env, LocalFilesProvider.planUpdate(env, copy.file, got.name, FileUpdate.Read(next)))
-        env.store.updateSettings { s -> s.copy(linkCopies = s.linkCopies.map { if (it.id == copy.id) it.copy(number = got.number, came = got.came.distinctBy { t -> t.id }.map(::line)) else it }) }
+        env.store.updateSettings { s -> s.copy(linkCopies = s.linkCopies.map { if (it.id == copy.id) it.copy(number = got.number, came = got.came.filter { t -> t !in own }.distinctBy { t -> t.id }.map(::line)) else it }) }
         env.log("link", "a copy updated from a link: +${new.size} -${before.size - left.size}")
         val down = env.store.job(copy.jobId) ?: return emptyList()
         return listOfNotNull(down, down.linkedJobId?.let { env.store.job(it) })

@@ -74,27 +74,59 @@ function one(head, f) {
   const kind = { A: 'album', R: 'artist' }[head[1]];
   if (!kind || !(f[0] || '').trim()) throw new Error('format');
   const item = { title: f[0], artist: kind === 'album' ? f[1] || '' : '', isrc: /^[0-9]{8,14}$/.test(f[2] || '') ? f[2] : '' };
-  return { kind, single: true, total: 1, name: head.slice(3).join('\t'), items: [item], part: 1, parts: 1, first: 1, twins: [], follow: null };
+  return { kind, single: true, total: 1, name: head.slice(3).join('\t'), items: [item], part: 1, parts: 1, first: 1, twins: [], follow: null, update: null };
+}
+
+/**
+ * A playlist that is sent again when it changes (2.6.0): the number of this message and, in a link with the changes
+ * alone, of the one it follows. Only read here, to say what changed: the signature is checked by the app, which is
+ * where something is written (LinkUpdates.kt).
+ */
+function update(fields) {
+  const m = /^update=[A-Za-z0-9_-]{43}\.([1-9][0-9]{0,6})(?:\.([1-9][0-9]{0,6}))?$/.exec(fields.find((x) => x.startsWith('update=')) || '');
+  if (!m) return null;
+  const [count, ...names] = (fields.find((x) => x.startsWith('gone=')) || 'gone=').slice(5).split(',');
+  const removed = [];
+  for (const n of names.slice(0, 10)) { try { removed.push(decodeURIComponent(n)); } catch (e) { /* damaged: only counted */ } }
+  return { number: +m[1], after: +(m[2] || 0), added: [], removed, gone: Math.max(/^[0-9]{1,6}$/.test(count) ? +count : 0, removed.length) };
+}
+
+/** What changed alone, for a list too long for one link: the songs that came are the ones to open. */
+function changes(head, lines) {
+  const u = update(head[1].split(':').slice(1));
+  if (!u || !u.after) throw new Error('format');
+  const all = lines.slice(1).map((l) => l.split('\t')).filter((f) => f[0]);
+  const items = all.filter((f) => f[3] === '+').map((f) => ({ title: f[0], artist: f[1] || '', isrc: f[2] || '' }));
+  const removed = all.filter((f) => f[3] === '-').map((f) => (f[1] ? f[1] + ' - ' : '') + f[0]);
+  if (!items.length && !removed.length) throw new Error('empty');
+  return {
+    kind: '', single: false, total: parseInt(head[2], 10) || 0, name: head.slice(3).join('\t'), items, part: 1, parts: 1, first: 1, twins: [], follow: null,
+    update: { ...u, added: items, removed, gone: removed.length },
+  };
 }
 
 /** What the text says, or an error when it is not a link of ours or holds no song. */
 export function parse(text) {
   const lines = text.split('\n');
   const head = lines[0].split('\t');
+  if (head.length > 3 && head[0] === '2' && head[1].split(':')[0] === 'U') return changes(head, lines);
   if (head.length > 3 && head[0] === '2') return one(head, (lines[1] || '').split('\t'));
   if (head.length < 4 || head[0] !== '1') throw new Error('format');
+  const added = [];
   const items = lines.slice(1)
-    .map((l) => { const f = l.split('\t'); return { title: f[0] || '', artist: f[1] || '', isrc: f[2] || '' }; })
+    .map((l) => { const f = l.split('\t'), i = { title: f[0] || '', artist: f[1] || '', isrc: f[2] || '' }; if (i.title && f[3] === '+') added.push(i); return i; })
     .filter((i) => i.title);
   if (!items.length) throw new Error('empty');
   // "P:2:3:301": the second of three links of a long playlist, starting at its 301st song.
   const kind = head[1].split(':');
   const parts = parseInt(kind[2], 10) > 1 ? parseInt(kind[2], 10) : 1;
+  const u = kind[0] === 'P' ? update(kind.slice(4)) : null;
   return {
     kind: '', single: kind[0] === 'T', total: parseInt(head[2], 10) || items.length, name: head.slice(3).join('\t'), items,
     part: parts > 1 ? (parseInt(kind[1], 10) || 1) : 1, parts, first: parts > 1 ? (parseInt(kind[3], 10) || 1) : 1,
     twins: kind[0] === 'P' ? twins(kind.slice(4)) : [],
     follow: kind[0] === 'P' ? follow(kind.slice(4)) : null,
+    update: u && !u.after ? { ...u, added } : null,
   };
 }
 
