@@ -11,7 +11,6 @@ internal object DoorCss {
 
     val CSS: String by lazy {
         LookCss.names("""
-/* before the sign-in */
 §§ body.door>.top{position:static;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 16px 0;background:none;box-shadow:none;border:0;color:var(--ink);--top-ink:var(--ink)}
 §§ body.door>.top>.support{display:none}
 §§ body.door>main{max-width:440px;margin:0 auto;padding:0 16px}

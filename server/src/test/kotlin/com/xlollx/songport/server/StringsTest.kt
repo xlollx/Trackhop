@@ -73,7 +73,8 @@ class StringsTest {
         val wrong = listOf(null, "de", "es", "fr", "it", "pt-BR").flatMap { lang ->
             val texts = Strings.load(lang)
             fun said(name: String, n: Int) = (if (name in named) texts.plural(name, n, "Name", n) else texts.plural(name, n, n, "Name", "Name")).also { assertTrue("$lang $name: $it", "$n" in it) }.replace("$n", "#")
-            names.filter { said(it, 1) == said(it, 2) }.map { "$lang: $it" }
+            // "1 Titel, 2 Titel": German has one word for both.
+            names.filter { said(it, 1) == said(it, 2) && !(lang == "de" && it == "web_added_tracks_2") }.map { "$lang: $it" }
         }
         assertEquals(emptyList<String>(), wrong)
         assertEquals("Apply 1 change", Strings.load(null).plural("unplayable_apply", 1, 1))
