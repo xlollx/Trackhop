@@ -5611,4 +5611,5 @@
     <string name="hopback_left_done">Hopback から外しました：%1$s</string>
     <string name="hopback_left_whole">すべての曲</string>
     <string name="whats_new_26_more_leftout">Hopback とこれまでの統計では、1 曲は 1 行になり、シングルとアルバムの再生回数が合計されます。入れたくない曲やアーティスト（子どもの歌、睡眠用の音）は、行のメニューから外せます。</string>
+    <string name="lifetime_left_out_note">ファイル全体の合計には、除外したものも引き続き含まれます。</string>
 </resources>

@@ -127,6 +127,7 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
         ToolStat(compact(stats.tracks.toLong()), stringResource(R.string.lifetime_songs), Modifier.weight(1f))
         if (stats.obscurity != null || k.scoring) ToolStat(stats.obscurity?.toString() ?: "…", stringResource(R.string.lifetime_niche), Modifier.weight(1f))
     }
+    if (leftOut.isNotEmpty()) Text(stringResource(R.string.lifetime_left_out_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (stats.obscurity != null) Text(stringResource(R.string.lifetime_niche_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     ToolSection(stringResource(R.string.lifetime_clock)) { ListeningClock(stats.clock) }

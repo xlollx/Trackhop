@@ -6145,4 +6145,5 @@
     <string name="hopback_left_done">Pominięto w Twoim Hopback: %1$s</string>
     <string name="hopback_left_whole">wszystkie utwory</string>
     <string name="whats_new_26_more_leftout">W Hopback i statystykach wszech czasów utwór to jeden wiersz, a odtworzenia z singla i albumu są zsumowane. Utwory i artystów, których tam nie chcesz (piosenki dla dzieci, dźwięki do snu), możesz pominąć z menu wiersza.</string>
+    <string name="lifetime_left_out_note">Sumy z całego pliku nadal obejmują to, co pominięto.</string>
 </resources>

@@ -100,7 +100,7 @@ internal fun Web.hopbackMore(w: Wrapped.Saved): String = buildString {
         append("""<div class="card" id="hb-songs"><h3>${th("hopback_songs_title")}</h3><p class="muted">${thp("hopback_songs_desc", songs.size, songs.size)}</p>""")
         append("""<form method="post" action="${at}playlist" class="finder"><label for="hb-to" style="margin:0">${th("web_make_it_a_playlist_on")}</label> <select id="hb-to" name="to" style="width:auto;max-width:100%">$opts</select> <button>${th("setlists_make_go")}</button></form></div>""")
     } else if (HopbackMonth.tooOld(env, w)) append("""<p class="muted">${th("hopback_songs_old")}</p>""")
-    append("""<div class="card"><h3><a href="/tools/lifetime">${th("discover_lifetime_title")}</a></h3><p class="muted">${th("hopback_to_lifetime")}</p></div>""")
+    append("""<div class="card"><h3><a href="/tools/lifetime">${th("web_all_time_stats")}</a></h3><p class="muted">${th("hopback_to_lifetime")}</p></div>""")
 }
 
 internal const val ROWS_CSS = "<style>.hb-rows{list-style:none;margin:0;padding:0}.hb-rows li{display:flex;align-items:center;gap:10px;padding:6px 0;min-height:44px}.hb-rows li>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}</style>"
@@ -137,7 +137,7 @@ private fun Web.hopbackRows(w: Wrapped.Saved): String = buildString {
     if (w.topArtists.isNotEmpty() || w.topTracks.isNotEmpty()) {
         append("""<div class="card" id="hb-rows">""")
         rows(ServerWrapped.artistsTitle(w), w.topArtists.filter { it.name.isNotBlank() }.map { Triple(it.name, "", ServerWrapped.artistCount(w, it).orEmpty()) })
-        rows(tx("web_top_songs"), w.topTracks.map { Triple(it.artist, it.title, if (it.plays > 0) ServerWrapped.plays(it.plays) else "") })
+        rows(tx("discover_wrapped_top_tracks"), w.topTracks.map { Triple(it.artist, it.title, if (it.plays > 0) ServerWrapped.plays(it.plays) else "") })
         append("</div>").append(ROWS_CSS)
     }
     append(leftOutList(w.id))

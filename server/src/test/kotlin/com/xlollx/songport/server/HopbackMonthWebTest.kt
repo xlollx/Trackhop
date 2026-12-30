@@ -197,6 +197,7 @@ class HopbackMonthWebTest {
         assertTrue(out.headers().firstValue("Location").get().startsWith("/tools/lifetime?ok="))
         val html = page("/tools/lifetime")
         assertFalse(html, "Rain" in html)
+        assertTrue("its totals say that they are the whole file's", "id=\"lt-whole\"" in html)
         assertTrue("the way to put it back", "id=\"hb-left\"" in html && "Kids &lt;Band&gt;" in html)
         assertEquals("the file's sums stay", 6, ListeningExport.kept(env)!!.plays)
     }

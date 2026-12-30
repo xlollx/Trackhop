@@ -5610,4 +5610,5 @@
     <string name="hopback_left_done">Hopback에서 제외함: %1$s</string>
     <string name="hopback_left_whole">모든 노래</string>
     <string name="whats_new_26_more_leftout">Hopback과 전체 기간 통계에서 노래는 한 줄로 표시되고, 싱글과 앨범의 재생 횟수가 합산됩니다. 거기에 원하지 않는 노래와 아티스트(동요, 수면 소리)는 해당 줄의 메뉴에서 제외할 수 있습니다.</string>
+    <string name="lifetime_left_out_note">파일 전체의 합계에는 제외한 항목도 계속 포함됩니다.</string>
 </resources>

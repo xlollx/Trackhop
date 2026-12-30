@@ -5779,4 +5779,5 @@
     <string name="hopback_left_done">Aus deinem Hopback weggelassen: %1$s</string>
     <string name="hopback_left_whole">alle Songs</string>
     <string name="whats_new_26_more_leftout">In Hopback und den Statistiken aller Zeiten ist ein Song eine Zeile, die Wiedergaben von Single und Album sind zusammengezählt. Songs und Künstler, die du dort nicht willst (Kinderlieder, Schlafgeräusche), lassen sich im Menü der Zeile weglassen.</string>
+    <string name="lifetime_left_out_note">Die Gesamtzahlen der ganzen Datei zählen weiterhin mit, was du ausgelassen hast.</string>
 </resources>

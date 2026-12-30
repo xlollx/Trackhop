@@ -5796,4 +5796,5 @@
     <string name="hopback_left_done">Left out of your Hopback: %1$s</string>
     <string name="hopback_left_whole">every song</string>
     <string name="whats_new_26_more_leftout">In Hopback and Lifetime stats a song is one row, with the plays of its single and its album added up. Songs and artists you don\'t want there (children\'s songs, sleep sounds) can be left out, from the row\'s menu.</string>
+    <string name="lifetime_left_out_note">The totals of the whole file still count what you left out.</string>
 </resources>

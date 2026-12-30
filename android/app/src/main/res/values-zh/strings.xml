@@ -5611,4 +5611,5 @@
     <string name="hopback_left_done">已不计入你的 Hopback：%1$s</string>
     <string name="hopback_left_whole">所有歌曲</string>
     <string name="whats_new_26_more_leftout">在 Hopback 和历年统计中，一首歌只占一行，单曲和专辑的播放次数会相加。不想出现在那里的歌曲和艺人（儿歌、助眠声音）可以从该行的菜单中排除。</string>
+    <string name="lifetime_left_out_note">整个文件的总数仍包含你排除的内容。</string>
 </resources>

@@ -5788,4 +5788,5 @@
     <string name="hopback_left_done">Exclu de votre Hopback : %1$s</string>
     <string name="hopback_left_whole">tous les titres</string>
     <string name="whats_new_26_more_leftout">Dans Hopback et les statistiques de toujours, un titre tient sur une ligne, avec les écoutes du single et de l\'album additionnées. Les titres et artistes que vous n\'y voulez pas (chansons pour enfants, sons pour dormir) peuvent être exclus depuis le menu de la ligne.</string>
+    <string name="lifetime_left_out_note">Les totaux de tout le fichier comptent toujours ce que tu as laissé de côté.</string>
 </resources>

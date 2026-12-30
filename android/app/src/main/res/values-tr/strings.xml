@@ -5777,4 +5777,5 @@
     <string name="hopback_left_done">Hopback’inizin dışında bırakıldı: %1$s</string>
     <string name="hopback_left_whole">tüm şarkılar</string>
     <string name="whats_new_26_more_leftout">Hopback’te ve tüm zamanların istatistiklerinde bir şarkı tek satırdır; single ve albümdeki dinlemeleri toplanır. Orada istemediğiniz şarkı ve sanatçıları (çocuk şarkıları, uyku sesleri) satırın menüsünden dışarıda bırakabilirsiniz.</string>
+    <string name="lifetime_left_out_note">Dosyanın tamamına ait toplamlar, dışarıda bıraktıklarınızı saymaya devam eder.</string>
 </resources>

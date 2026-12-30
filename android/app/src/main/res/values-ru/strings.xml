@@ -6143,4 +6143,5 @@
     <string name="hopback_left_done">Не учитывается в вашем Hopback: %1$s</string>
     <string name="hopback_left_whole">все песни</string>
     <string name="whats_new_26_more_leftout">В Hopback и статистике за всё время песня занимает одну строку, а прослушивания сингла и альбома складываются. Песни и исполнителей, которые вам там не нужны (детские песни, звуки для сна), можно не учитывать через меню строки.</string>
+    <string name="lifetime_left_out_note">Общие итоги по всему файлу по-прежнему учитывают то, что вы исключили.</string>
 </resources>

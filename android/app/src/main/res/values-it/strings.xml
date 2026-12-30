@@ -5782,4 +5782,5 @@
     <string name="hopback_left_done">Escluso dal tuo Hopback: %1$s</string>
     <string name="hopback_left_whole">tutti i brani</string>
     <string name="whats_new_26_more_leftout">In Hopback e nelle Statistiche di sempre un brano è una riga sola, con gli ascolti del singolo e dell\'album sommati. I brani e gli artisti che non vuoi lì (canzoni per bambini, suoni per dormire) si possono escludere dal menu della riga.</string>
+    <string name="lifetime_left_out_note">I totali di tutto il file contano ancora ciò che hai escluso.</string>
 </resources>

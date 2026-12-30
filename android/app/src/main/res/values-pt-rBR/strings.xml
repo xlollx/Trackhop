@@ -5788,4 +5788,5 @@
     <string name="hopback_left_done">Fora do seu Hopback: %1$s</string>
     <string name="hopback_left_whole">todas as músicas</string>
     <string name="whats_new_26_more_leftout">No Hopback e nas estatísticas de sempre, uma música é uma linha só, com as reproduções do single e do álbum somadas. Músicas e artistas que você não quer ali (músicas infantis, sons para dormir) podem ficar de fora pelo menu da linha.</string>
+    <string name="lifetime_left_out_note">Os totais do arquivo inteiro ainda contam o que você deixou de fora.</string>
 </resources>
