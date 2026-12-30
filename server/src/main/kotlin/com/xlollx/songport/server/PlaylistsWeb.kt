@@ -67,6 +67,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     if (r.method == "POST" && r.form["action"] == "make") return makePost(r, service, playlist, back)
     if (r.method == "POST" && r.form["action"] == "openlink") return shareLinkOpen(r, service, playlist, back)
     if (r.method == "POST" && r.form["action"] in setOf("follow", "unfollow")) return shareLinkFollow(r, service, playlist, back)
+    if (r.method == "POST" && r.form["action"] in setOf("tell", "untell", "told")) return tellPost(r, service, playlist.id, playlist.name, back)
     // The cover (CoversWeb.kt): drawn ones to pick from, their pictures, and putting one on the playlist.
     if (rest.getOrNull(2) == "cover.png" && r.method == "GET") return coverPng(r, service, playlist)
     if (rest.getOrNull(2) == "picture.jpg" && r.method == "GET") return savePicture(r, service, playlist, back)

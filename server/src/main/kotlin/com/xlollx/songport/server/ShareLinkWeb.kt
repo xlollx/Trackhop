@@ -12,6 +12,7 @@ import com.xlollx.songport.shared.PlaylistFollow
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.sync.LinkTwins
+import com.xlollx.songport.sync.LinkUpdates
 import com.xlollx.songport.sync.QrCode
 import com.xlollx.songport.sync.UniversalLink
 import kotlinx.serialization.json.JsonArray
@@ -77,21 +78,26 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
     // Letting others follow it: turned on once with its own button, and then ticked for each link, which becomes a key.
     val group = if (ShareLink.canFollow(p, playlist)) PlaylistFollow.of(env.store.data, p.id, playlist.id) else null
     val follow = group?.takeIf { r.query["follow"] == "on" }
-    val parts = ShareLink.parts(playlist.name, tracks, all.filter(::on).map { it.twin }, follow?.let { PlaylistFollow.invitation(env, it) }.orEmpty())
+    val twins = all.filter(::on).map { it.twin }
+    val invitation = follow?.let { PlaylistFollow.invitation(env, it) }.orEmpty()
+    // Of a playlist whose changes are told: numbered and signed, and counted as sent once it is shared or copied.
+    val message = LinkUpdates.of(env, p.id, playlist.id)?.let { LinkUpdates.prepare(env, it, tracks, twins) }
+    val told = message?.let { h(toldScript(back, it)) }.orEmpty()
+    val parts = message?.links(invitation) ?: ShareLink.parts(playlist.name, tracks, twins, invitation)
     val rows = parts.joinToString("") { b ->
         val label = if (parts.size > 1) "${playlist.name} (${b.part}/${b.parts})" else playlist.name
-        linkRow(b.url, label, if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else "")
+        linkRow(b.url, label, if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else "", told)
     }
-    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back, follow != null)}$rows${if (ShareLink.canFollow(p, playlist)) followHtml(r, group, follow != null, back) else ""}$SHARE_SCRIPT</details>"""
+    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back, follow != null)}$rows${if (ShareLink.canFollow(p, playlist)) followHtml(r, group, follow != null, back) else ""}${tellChoice(p, playlist.id, back)}$SHARE_SCRIPT</details>"""
 }
 
 /** The buttons that share need the browser's own way to: without it they stay hidden. */
-private const val SHARE_SCRIPT = """<script>if(navigator.share)document.querySelectorAll("button.share").forEach(function(b){b.style.display=""})</script>"""
+internal const val SHARE_SCRIPT = """<script>if(navigator.share)document.querySelectorAll("button.share").forEach(function(b){b.style.display=""})</script>"""
 
 /** A link ready to go: its address, the button to the apps of this phone or computer where the browser can, the one to the clipboard, and its QR code. */
-private fun Web.linkRow(url: String, label: String, above: String): String {
-    val share = """<button type="button" class="share" style="display:none" data-text="${h(env.text("discover_link_message", label, url))}" onclick="navigator.share({text:this.dataset.text}).catch(function(){})">${h(env.text("discover_link_share"))}</button>"""
-    val copy = """<button type="button" class="secondary" onclick="var i=this.closest('.row').querySelector('input');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${h(env.text("discover_link_copy"))}</button>"""
+private fun Web.linkRow(url: String, label: String, above: String, told: String = ""): String {
+    val share = """<button type="button" class="share" style="display:none" data-text="${h(env.text("discover_link_message", label, url))}" onclick="${told}navigator.share({text:this.dataset.text}).catch(function(){})">${h(env.text("discover_link_share"))}</button>"""
+    val copy = """<button type="button" class="secondary" onclick="${told}var i=this.closest('.row').querySelector('input');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${h(env.text("discover_link_copy"))}</button>"""
     return """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">$above<input type="text" readonly value="${h(url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><div class="actions" style="margin-top:8px">$share $copy</div><p><a href="${h(url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${ShareLink.qrSvg(url) ?: ""}</div>"""
 }
 

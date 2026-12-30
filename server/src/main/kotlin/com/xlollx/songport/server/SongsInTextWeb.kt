@@ -62,6 +62,8 @@ internal fun Web.songsInTextPage(r: Web.Req) {
         val text = r.form["text"].orEmpty()
         if (SongsInText.onlyPage(text)) return redirect(r.ex, "$SONGS_PAGE?err=${q(env.text("songs_text_page_only"))}")
         if (text.isBlank()) return redirect(r.ex, SONGS_PAGE)
+        // The link of a playlist that is sent again when it changes: a copy of it, or its update.
+        if (linkPage(r, text, SONGS_PAGE)) return
         val with = ai.takeIf { r.form["ai"] == "on" }
         val task = Tasks.start(title, SONGS_PAGE, { env.log("files", it) }, env.owner, env.marks) { t ->
             val o = SongsInText.find(env, text, with) { n, all -> t.progress = env.text("songs_text_links", n, all) }

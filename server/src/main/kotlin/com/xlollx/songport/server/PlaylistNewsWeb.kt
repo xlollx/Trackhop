@@ -22,7 +22,7 @@ import java.time.ZoneId
 /**
  * News about the playlists (the app's Tools › News about your playlists, [PlaylistNotices]): the page,
  * the day's one message to the notification channels, and /api/v1/playlist-notices. What a card shows
- * and offers is its kind's own: NewsWatchedWeb.kt, NewsSwappedWeb.kt, NewsGoneWeb.kt.
+ * and offers is its kind's own: NewsWatchedWeb.kt, NewsSwappedWeb.kt, NewsGoneWeb.kt, LinkUpdatesWeb.kt.
  */
 internal object PlaylistNews {
     const val PATH = "/playlists/news"
@@ -101,7 +101,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
             Kind.WATCHED -> watchedAction(r, e)
             Kind.SWAPPED -> swappedAction(r, e)
             Kind.GONE -> goneAction(r, e)
-            Kind.SENT -> redirect(r.ex, PlaylistNews.PATH)
+            Kind.SENT -> sentAction(r, e)
         }
     }
     val body = StringBuilder(notice(r))
