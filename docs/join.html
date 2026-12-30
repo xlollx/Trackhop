@@ -125,7 +125,7 @@ footer a{color:inherit}
   var folder = document.createElement("p");
   folder.textContent = ntfy || server ? (ntfy ? t.ntfy : t.server).replace("{s}", function () { return host; })
     : params.f ? t.folder.replace("{f}", function () { return params.f.slice(0, 40); }) : t.folderAny;
-  body.appendChild(folder);
+  if (ntfy || server || !follow) body.appendChild(folder);
   if (ntfy && params.a === "1") { var sign = document.createElement("p"); sign.textContent = t.signIn; body.appendChild(sign); }
   // The group code, as the app shows it (Invite.codeOf): the first 100 bits of the SHA-256 of the
   // creator's key, in Crockford base 32, in four groups of five.

@@ -1,15 +1,23 @@
 package com.xlollx.songport.server
 
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.shared.Invite
+import com.xlollx.songport.shared.NtfyServer
+import com.xlollx.songport.shared.PlaylistFollow
+import com.xlollx.songport.shared.SharedGroup
+import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.sync.LinkTwins
 import com.xlollx.songport.sync.QrCode
 import com.xlollx.songport.sync.UniversalLink
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -30,7 +38,22 @@ internal object ShareLink {
         return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $n $n" width="$px" height="$px" role="img" aria-label="${th("web_qr_code_of_the_link")}" shape-rendering="crispEdges"><rect width="$n" height="$n" fill="#fff"/><path d="$path" fill="#000"/></svg>"""
     }
 
-    fun parts(name: String, tracks: List<Track>, twins: List<LinkTwins.Twin> = emptyList()) = UniversalLink.buildParts(name.ifBlank { tx("editor_playlist") }, tracks, twins = twins)
+    fun parts(name: String, tracks: List<Track>, twins: List<LinkTwins.Twin> = emptyList(), follow: String? = null) = UniversalLink.buildParts(name.ifBlank { tx("editor_playlist") }, tracks, twins = twins, follow = follow)
+
+    /** Whether others can be let to follow [playlist] from here ([PlaylistFollow]). */
+    fun canFollow(p: MusicProvider, playlist: Playlist) = Features.v2 && PlaylistFollow.canOffer(p, playlist)
+
+    /**
+     * Lets others follow [playlist], over an encrypted ntfy channel: this server's own mailboxes would need
+     * the address others reach it at, and its API token, neither of which it knows for sure.
+     */
+    fun follow(env: ServerEnv, p: MusicProvider, playlist: Playlist, myName: String, server: String): SharedGroup {
+        val at = server.trim().ifBlank { DEFAULT_NTFY }
+        require(NtfyServer.valid(at)) { env.text("shared_ntfy_server_invalid") }
+        return PlaylistFollow.open(env, PlaylistRef(p.id, playlist.id, playlist.name), p.displayName, myName.trim().take(40), Invite.NTFY, at)
+    }
+
+    val DEFAULT_NTFY: String = Notify.Kind.NTFY.fields.first { it.key == "server" }.default
 
     /** The word of the API and the CLI for who can open a playlist. */
     fun word(r: LinkTwins.Reach) = when (r) { LinkTwins.Reach.EVERYONE -> "everyone"; LinkTwins.Reach.LINK -> "link"; LinkTwins.Reach.NOBODY -> "nobody"; LinkTwins.Reach.UNKNOWN -> "unknown" }
@@ -51,16 +74,19 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
     // "chosen" says the form was sent: a box left unticked is not in it.
     val chosen = r.query["chosen"] == "1"
     fun on(c: LinkTwins.Candidate) = c.fits && (!chosen || r.query["with_${c.twin.service}"] == "on")
-    val parts = ShareLink.parts(playlist.name, tracks, all.filter(::on).map { it.twin })
+    // Letting others follow it: turned on once with its own button, and then ticked for each link, which becomes a key.
+    val group = if (ShareLink.canFollow(p, playlist)) PlaylistFollow.of(env.store.data, p.id, playlist.id) else null
+    val follow = group?.takeIf { r.query["follow"] == "on" }
+    val parts = ShareLink.parts(playlist.name, tracks, all.filter(::on).map { it.twin }, follow?.let { PlaylistFollow.invitation(env, it) })
     val rows = parts.joinToString("") { b ->
         val qr = ShareLink.qrSvg(b.url)
         """<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">${if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><p><a href="${h(b.url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${qr ?: ""}</div>"""
     }
-    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back)}$rows</details>"""
+    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${if (all.isEmpty()) "" else twinsHtml(all, ::on, back, follow != null)}$rows${if (ShareLink.canFollow(p, playlist)) followHtml(r, group, follow != null, back) else ""}</details>"""
 }
 
 /** The services the link opens the whole playlist on, each with who can open it there and, for one that others cannot, the button that lets them. */
-private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candidate) -> Boolean, back: String): String {
+private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candidate) -> Boolean, back: String, follow: Boolean): String {
     val rows = all.joinToString("") { c ->
         val who = when (c.reach) {
             LinkTwins.Reach.EVERYONE -> env.text("link_twins_everyone")
@@ -75,7 +101,60 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
         Html.postButton(back, env.text(if (c.byLinkOnly) "link_twins_make_by_link" else "link_twins_make_public", c.twin.name), "secondary", fields = mapOf("action" to "openlink", "with" to c.twin.service))
     }
     val title = if (all.size == 1) env.text("link_twins_switch_one", all[0].twin.name) else env.text("link_twins_switch")
-    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1"><p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows<p><button class="secondary">${th("web_update_the_link")}</button></p></form>${if (open.isEmpty()) "" else """<div class="actions">$open</div>"""}"""
+    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1">${if (follow) """<input type="hidden" name="follow" value="on">""" else ""}<p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows<p><button class="secondary">${th("web_update_the_link")}</button></p></form>${if (open.isEmpty()) "" else """<div class="actions">$open</div>"""}"""
+}
+
+/** "Let others get it on their own service": what it means and the button that turns it on, or the box for this link and the way to stop. */
+private fun Web.followHtml(r: Web.Req, group: SharedGroup?, on: Boolean, back: String): String {
+    fun say(k: String, vararg a: Any) = h(env.text(k, *a))
+    val head = """<p><b>${say("follow_switch")}</b><br><span class="muted">${say("follow_switch_desc")}</span></p>"""
+    if (group == null) return """<details id="follow"><summary>${say("follow_switch")}</summary><p class="muted">${say("follow_switch_desc")}</p>
+<ul>${listOf("follow_know_read", "follow_know_write", "follow_know_stop").joinToString("") { "<li>${say(it)}</li>" }}<li>${say("follow_know_ntfy", NtfyServer.hostOf(ShareLink.DEFAULT_NTFY))}</li></ul>
+<form method="post" action="$back"><input type="hidden" name="action" value="follow">
+<label for="fserver">${say("shared_ntfy_server")}</label><input type="url" id="fserver" name="server" value="${h(ShareLink.DEFAULT_NTFY)}">
+<label for="fname">${say("follow_your_name")}</label><input type="text" id="fname" name="name" maxlength="40" aria-describedby="fnamed"><p class="muted" id="fnamed">${say("follow_your_name_desc")}</p>
+<p><button class="secondary">${say("follow_start")}</button></p></form></details>"""
+    val kept = r.query.filterKeys { it == "chosen" || it.startsWith("with_") }.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
+    val note = if (on) """<p class="err">${say("follow_key_note")}</p>""" else ""
+    return """<form method="get" action="$back#send" id="follow"><input type="hidden" name="send" value="1">$kept$head<label class="check"><input type="checkbox" name="follow"${if (on) " checked" else ""}> <span>${say("follow_switch")}</span></label><p><button class="secondary">${th("web_update_the_link")}</button></p></form>$note
+<div class="actions">${Html.postButton(back, env.text("follow_stop"), "danger", mapOf("action" to "unfollow"), confirm = env.text("follow_stop_confirm"))}</div>"""
+}
+
+/** POST action=follow (others can follow the playlist from now on; its songs go out at once) and action=unfollow. */
+internal fun Web.shareLinkFollow(r: Web.Req, p: MusicProvider, playlist: Playlist, back: String) {
+    val on = r.form["action"] == "follow"
+    val res = runCatching {
+        if (on) {
+            require(ShareLink.canFollow(p, playlist)) { tx("web_no_such_playlist") }
+            followRun(ShareLink.follow(env, p, playlist, r.form["name"].orEmpty(), r.form["server"].orEmpty()))
+        } else PlaylistFollow.of(env.store.data, p.id, playlist.id)?.let { SharedGroups.leave(env, it) }
+        env.text(if (on) "follow_started" else "follow_stopped")
+    }
+    redirect(r.ex, "$back?send=1&" + (if (on && res.isSuccess) "follow=on&" else "") + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }) + "#send")
+}
+
+/** The playlist's songs to the channel, then the channel to the playlist. */
+private fun Web.followRun(g: SharedGroup) = startSyncs(listOf(g.twinId, g.jobId).mapNotNull { env.store.job(it) })
+
+/** POST and DELETE /services/{service}/playlists/{playlist}/follow. */
+internal fun Web.apiFollow(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
+    if (!(rest.size == 5 && rest[0] == "services" && rest[2] == "playlists" && rest[4] == "follow" && (method == "POST" || method == "DELETE"))) return false
+    val p = com.xlollx.songport.providers.Providers.byId(rest[1])?.takeIf { !it.requiresAuth || it.isConnected(env) } ?: return true.also { error(404, "No connected service with that id.") }
+    if (method == "DELETE") {
+        val g = PlaylistFollow.of(env.store.data, p.id, rest[3]) ?: return true.also { error(404, "Nobody can follow that playlist from here.") }
+        runCatching { SharedGroups.leave(env, g) }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
+        json(200, buildJsonObject { put("stopped", g.id) })
+        return true
+    }
+    val b = body() ?: JsonObject(emptyMap())
+    val g = runCatching {
+        val pl = runBlocking { p.playlists(env) }.firstOrNull { it.id == rest[3] } ?: return true.also { error(404, "${p.label(env)} has no playlist \"${rest[3]}\".") }
+        if (!ShareLink.canFollow(p, pl)) return true.also { error(400, "Only a playlist of your own, on a service Trackhop can write to, can be followed.") }
+        ShareLink.follow(env, p, pl, b.text("name").orEmpty(), b.text("server").orEmpty())
+    }.getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
+    followRun(g)
+    json(201, buildJsonObject { put("id", g.id); put("server", g.folder); put("code", g.invite().code); put("syncId", g.twinId) })
+    return true
 }
 
 /** POST action=openlink: the user lets others open this playlist on the service "with", as the button said; that one alone. */
@@ -104,6 +183,7 @@ internal fun Web.apiShareLink(method: String, rest: List<String>, query: Map<Str
     // Only when asked: a script made before 2.6.0 gets the link it always got.
     val with = query["with"]?.split(',')?.map { it.trim().lowercase() }?.filter { it.isNotEmpty() }.orEmpty().toSet()
     (with - "all" - LinkTwins.SITES.map { it.service }.toSet()).firstOrNull()?.let { return true.also { _ -> error(400, "with: all, or some of ${LinkTwins.SITES.joinToString(", ") { s -> s.service }}; not \"$it\".") } }
+    val follow = if (query["follow"] in setOf("1", "true", "on")) PlaylistFollow.of(env.store.data, p.id, r.first.id) ?: return true.also { error(409, "Nobody can follow this playlist yet: POST …/follow first.") } else null
     val found = if (with.isEmpty()) emptyList() else runBlocking { LinkTwins.candidates(env, p.id, r.first.id) }
     fun on(c: LinkTwins.Candidate) = c.fits && ("all" in with || c.twin.service in with)
     json(200, buildJsonObject {
@@ -111,7 +191,7 @@ internal fun Web.apiShareLink(method: String, rest: List<String>, query: Map<Str
         if (with.isNotEmpty()) put("playlists", JsonArray(found.map { c ->
             buildJsonObject { put("service", c.twin.service); put("name", c.name); put("url", c.twin.url); put("opens", ShareLink.word(c.reach)); put("inLink", on(c)) }
         }))
-        put("links", JsonArray(ShareLink.parts(r.first.name, r.second, found.filter(::on).map { it.twin }).map { b ->
+        put("links", JsonArray(ShareLink.parts(r.first.name, r.second, found.filter(::on).map { it.twin }, follow?.let { PlaylistFollow.invitation(env, it) }).map { b ->
             buildJsonObject { put("url", b.url); put("part", b.part); put("parts", b.parts); put("first", b.first); put("last", b.last); put("songs", b.included); put("total", b.total); put("qr", ShareLink.qrSvg(b.url)?.let { JsonPrimitive(it) } ?: JsonNull) }
         }))
     })

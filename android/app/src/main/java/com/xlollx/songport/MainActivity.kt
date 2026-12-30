@@ -431,6 +431,7 @@ class MainActivity : ComponentActivity() {
                 // Shared playlists are 1.18's (Features): before it, the invite only opens the app.
                 if (com.xlollx.songport.Features.v2) when (own) {
                     is AppLinks.Link.Join -> com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(own.text)
+                    AppLinks.Link.Newer -> if (!restored) messages.value = getString(R.string.follow_newer)
                     AppLinks.Link.Damaged -> if (!restored) messages.value = getString(R.string.shared_link_invalid)
                 }
                 i.action = null

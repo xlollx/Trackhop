@@ -27,13 +27,13 @@ internal object SharedServer {
     fun groups(env: ServerEnv): List<SharedGroup> = env.store.data.groups.filter { !Nway.isGroup(it) && it.jobId.isNotBlank() }
 
     fun join(env: ServerEnv, link: String, myName: String, service: String, playlist: String?): SharedGroup {
-        val invite = Invite.parse(link) ?: throw IllegalArgumentException(tx("web_not_an_invite_link_https_trackhop"))
+        val invite = Invite.parse(link) ?: throw IllegalArgumentException(if (Invite.newer(link)) env.text("follow_newer") else tx("web_not_an_invite_link_https_trackhop"))
         if (invite.collection) throw IllegalArgumentException(tx("web_that_is_a_collections_invite_join"))
         if (invite.transport != Invite.NTFY && invite.transport != Invite.SERVER) throw IllegalArgumentException(tx("web_that_group_meets_in_a_shared"))
         val p = (Providers.connectors() + LocalFilesProvider).firstOrNull { it.id == service && it.canWrite && (!it.requiresAuth || it.isConnected(env)) }
             ?: throw IllegalArgumentException(tx("web_pick_a_connected_service_to_keep"))
         val local = PlaylistRef(p.id, playlist?.takeIf { it.isNotBlank() }, invite.name)
-        return SharedGroups.join(env, invite, "", "", myName.ifBlank { "Trackhop server" }, p.serviceId, local).first
+        return SharedGroups.join(env, invite, "", "", if (invite.follow) myName.trim() else myName.ifBlank { "Trackhop server" }, p.serviceId, local).first
     }
 }
 
@@ -72,8 +72,13 @@ internal fun Web.sharedPage(r: Web.Req) {
         val s = runCatching { SharedGroups.load(env, g.id) }.getOrNull()
         val members = s?.let { SharedGroups.members(g, it) }.orEmpty().filter { !it.left }
         val job = env.store.job(g.jobId)
-        body.append("""<div class="card"><h3>${h(g.name)}</h3><p class="muted">${thp("web_members", members.size, members.size)} ${h(members.joinToString(", ") { it.name + if (it.me) " (here)" else "" })}${job?.let { " · ${th("web_kept_on", h(label(it.target.provider)))}" } ?: ""}${job?.lastRunEpoch?.takeIf { it > 0 }?.let { " · ${th("web_last_run_2", h(Html.date(it)))}" } ?: ""}</p>
-<div class="actions">${Html.postButton(back, tx("run_now"), "secondary", mapOf("action" to "run", "group" to g.id))} ${Html.postButton(back, tx("diy_leave"), "danger", mapOf("action" to "leave", "group" to g.id), confirm = tx("web_leave_your_playlist_stays_as_it", g.name))}</div></div>""")
+        // Who follows a playlist from a link is not known: only the names given to whoever shares it.
+        val who = if (!g.follow) "${thp("web_members", members.size, members.size)} ${h(members.joinToString(", ") { it.name + if (it.me) " (here)" else "" })}"
+        else h(env.text(if (g.createdHere) "follow_pill_mine" else "follow_pill_other")) + (if (g.createdHere) members.filter { !it.me && it.name.isNotBlank() }.joinToString(", ") { it.name }.let { if (it.isEmpty()) "" else " · ${h(it)}" } else "")
+        val stop = if (g.follow) env.text(if (g.createdHere) "follow_stop" else "follow_leave") else tx("diy_leave")
+        val ask = if (g.follow) env.text(if (g.createdHere) "follow_stop_confirm" else "follow_leave_confirm") else tx("web_leave_your_playlist_stays_as_it", g.name)
+        body.append("""<div class="card"><h3>${h(g.name)}</h3><p class="muted">$who${job?.let { " · ${th("web_kept_on", h(label(it.target.provider)))}" } ?: ""}${job?.lastRunEpoch?.takeIf { it > 0 }?.let { " · ${th("web_last_run_2", h(Html.date(it)))}" } ?: ""}</p>
+<div class="actions">${Html.postButton(back, tx("run_now"), "secondary", mapOf("action" to "run", "group" to g.id))} ${Html.postButton(back, stop, "danger", mapOf("action" to "leave", "group" to g.id), confirm = ask)}</div></div>""")
     }
     send(r.ex, 200, page(tx("shared_title"), body.toString()))
 }
@@ -83,9 +88,9 @@ internal fun Web.apiShared(method: String, rest: List<String>, body: () -> JsonO
     if (rest.firstOrNull() != "shared" || rest.size > 2) return false
     when {
         rest.size == 1 && method == "GET" -> json(200, JsonArray(SharedServer.groups(env).map { g ->
-            val members = runCatching { SharedGroups.members(g, SharedGroups.load(env, g.id)) }.getOrDefault(emptyList()).filter { !it.left }
+            val members = runCatching { SharedGroups.members(g, SharedGroups.load(env, g.id)) }.getOrDefault(emptyList()).filter { !it.left && !(g.follow && it.name.isBlank()) }
             buildJsonObject {
-                put("id", g.id); put("name", g.name); put("transport", g.transport); put("syncId", g.jobId)
+                put("id", g.id); put("name", g.name); if (g.follow) put("follow", true); put("transport", g.transport); put("syncId", g.jobId)
                 put("members", JsonArray(members.map { m -> buildJsonObject { put("name", m.name); put("service", m.service); put("curator", m.curator); put("me", m.me) } }))
             }
         }))

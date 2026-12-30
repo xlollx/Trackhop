@@ -644,7 +644,9 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     val id = LocalToolIdentity.current
     val name = pick?.playlist?.name.orEmpty()
     // One link, or several for a long playlist (each one gets through chat apps on its own).
-    val parts = rememberLinks(name.ifBlank { stringResource(R.string.card_unnamed_playlist) }, tracks, twins).orEmpty()
+    val follow = rememberFollow(pick?.provider, pick?.playlist, name)
+    val parts = rememberLinks(name.ifBlank { stringResource(R.string.card_unnamed_playlist) }, tracks, twins, followInvitation(follow)).orEmpty()
+    FollowDialogs(follow) { scope.launch { snackbar.showSnackbar(it) } }
     val list = tracks.orEmpty().filter { it.kind.isEmpty() }
     val white = androidx.compose.ui.graphics.Color.White
     val link: @Composable () -> Unit = {
@@ -652,6 +654,7 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
         if (busy) ToolLoading(stringResource(R.string.loading))
         error?.let { ToolError(it, onRetry = { reads++ }) }
         if (tracks != null) LinkTwinsChoice(twins) { scope.launch { snackbar.showSnackbar(it) } }
+        if (parts.isNotEmpty()) FollowChoice(follow)
         // The link, ready to go: on the tool's colours, with its address and the two things to do with it.
         if (parts.isNotEmpty()) Box(Modifier.fillMaxWidth().clip(ToolHeroShape).background(id.brush).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f))) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

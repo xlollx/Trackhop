@@ -41,7 +41,6 @@ class AppLinksTest {
             "https://trackhop.org/join#g=zz&k=$creator&n=x",
             "https://trackhop.org/join#g=$gid&k=short&n=x",
             "https://trackhop.org/join#g=$gid&k=$creator",
-            "https://trackhop.org/join#g=$gid&k=$creator&n=x&t=relay",
             // Cut on its way (a chat app that shortens long addresses).
             link.take(link.indexOf("&k=") + 10),
             // A music link inside the fragment is no invite, and no music link for this reader.
@@ -50,6 +49,11 @@ class AppLinksTest {
             "songport://join#nonsense",
         )
         for (d in damaged) assertEquals(d, AppLinks.Link.Damaged, AppLinks.of(d))
+    }
+
+    /** Made by a later Trackhop: said as "update", as the page hands it over whole. */
+    @Test fun anInviteOfALaterVersionSaysToUpdate() {
+        for (d in listOf("https://trackhop.org/join#g=$gid&k=$creator&n=x&t=relay", "songport://join#v=2&p=$gid&k=$creator&n=x&t=ntfy", "songport://join#v=1&p=$gid&k=$creator&n=x&t=store")) assertEquals(d, AppLinks.Link.Newer, AppLinks.of(d))
     }
 
     @Test fun anInviteMuchLongerThanAnyRealOneIsDamaged() {

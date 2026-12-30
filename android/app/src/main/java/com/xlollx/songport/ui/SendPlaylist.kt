@@ -51,8 +51,10 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
         } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx) }
     }
     val twins = rememberLinkTwins(provider.id, playlist.id)
-    val links = rememberLinks(name, tracks, twins)
+    val follow = rememberFollow(provider, playlist, name)
+    val links = rememberLinks(name, tracks, twins, followInvitation(follow))
     val parts = links.orEmpty()
+    if (FollowDialogs(follow, onMessage)) return
     SheetDialog(
         onDismissRequest = onClose, modifier = Modifier.testTag("send_playlist"),
         title = { Text(stringResource(R.string.send_title)) },
@@ -67,7 +69,10 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
                     parts.size > 1 -> Text(stringResource(R.string.discover_link_parts, parts.size), style = MaterialTheme.typography.bodyMedium)
                     else -> Text(stringResource(R.string.discover_link_ready, parts[0].included), style = MaterialTheme.typography.bodyMedium)
                 }
-                if (parts.isNotEmpty() && parts.first().total > 0) LinkTwinsChoice(twins, onMessage)
+                if (parts.isNotEmpty() && parts.first().total > 0) {
+                    LinkTwinsChoice(twins, onMessage)
+                    FollowChoice(follow)
+                }
                 if (parts.isNotEmpty() && parts.first().total > 0) parts.forEach { b ->
                     if (b.parts > 1) Text(stringResource(R.string.discover_link_part, b.part, b.parts, b.first, b.last), style = MaterialTheme.typography.titleSmall)
                     val label = if (b.parts > 1) stringResource(R.string.discover_link_part_name, name, b.part, b.parts) else name

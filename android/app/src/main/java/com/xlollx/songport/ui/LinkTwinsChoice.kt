@@ -63,14 +63,14 @@ internal fun rememberLinkTwins(providerId: String?, playlistId: String?): LinkTw
     return state
 }
 
-/** The playlist's links with what [state] carries, made off the main thread; null until its songs are read and it is known who can open the others (a link shared at once would miss them). */
+/** The playlist's links with what [state] carries and the invitation to [follow] it, made off the main thread; null until its songs are read and it is known who can open the others (a link shared at once would miss them). */
 @Composable
-internal fun rememberLinks(name: String, tracks: List<Track>?, state: LinkTwinsState): List<UniversalLink.Built>? {
+internal fun rememberLinks(name: String, tracks: List<Track>?, state: LinkTwinsState, follow: String? = null): List<UniversalLink.Built>? {
     val chosen = state.chosen
     val ready = tracks != null && state.all != null
     var made by remember(tracks, state) { mutableStateOf<List<UniversalLink.Built>?>(null) }
-    LaunchedEffect(name, tracks, state, chosen, ready) {
-        if (tracks != null && ready) made = withContext(Dispatchers.Default) { UniversalLink.buildParts(name, tracks, twins = chosen) }
+    LaunchedEffect(name, tracks, state, chosen, ready, follow) {
+        if (tracks != null && ready) made = withContext(Dispatchers.Default) { UniversalLink.buildParts(name, tracks, twins = chosen, follow = follow) }
     }
     return made
 }
