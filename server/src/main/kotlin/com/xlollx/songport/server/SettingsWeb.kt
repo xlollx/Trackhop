@@ -60,11 +60,15 @@ internal fun Web.settingsPage(r: Web.Req) {
         when (r.form["action"]) {
             "theme" -> {
                 Theme.set(env, r.form["theme"].orEmpty())
-                return redirect(r.ex, "/settings")
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
             }
             "style" -> {
                 Look.set(env, r.form["style"].orEmpty().ifEmpty { Look.style(env) }, r.form["texture"] == "on", r.form["fill"] == "on")
-                return redirect(r.ex, "/settings")
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
+            }
+            "phone" -> {
+                if (Auth.appRedirect != null) PhoneSettings.save(env, r.form)
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}")
             }
             "cards", "view" -> return saveCardStyle(r)
             "language" -> {
@@ -72,6 +76,11 @@ internal fun Web.settingsPage(r: Web.Req) {
                 // Said in the language just chosen.
                 Texts.speaking.set(Language.page(env, r.ex.requestHeaders.getFirst("Accept-Language")))
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#language")
+            }
+            // The Close of the line for iPhone owners, on the first page (IphoneLine.kt).
+            "iphone-line" -> {
+                IphoneLine.close(env)
+                return redirect(r.ex, "/")
             }
             "home" -> {
                 HomeSide.set(env, r.form["side"].orEmpty(), r.rawForm.filter { it.first == "card" }.map { it.second })
@@ -139,6 +148,7 @@ internal fun Web.settingsPage(r: Web.Req) {
         return redirect(r.ex, "/settings")
     }
     val body = StringBuilder(notice(r))
+    if (Auth.appRedirect != null) body.append(PhoneSettings.card(env))
     val theme = Theme.of(env)
     body.append("""<form method="post" action="/settings" class="card"><input type="hidden" name="action" value="theme"><h3>${th("settings_section_appearance")}</h3>""")
     Theme.ALL.forEach { (key, label) ->
@@ -157,7 +167,7 @@ internal fun Web.settingsPage(r: Web.Req) {
     body.append(cardStyleCard())
     val place = HomeSide.place(env)
     val cards = HomeSide.cards(env)
-    body.append("""<form method="post" action="/settings" class="card"><input type="hidden" name="action" value="home"><h3>${th("web_home_page")}</h3>
+    body.append("""<form method="post" action="/settings" class="card wd"><input type="hidden" name="action" value="home"><h3>${th("web_home_page")}</h3>
 <p class="muted">${th("web_a_column_next_to_the_syncs")}</p><label>${th("web_column")}</label>""")
     HomeSide.PLACES.forEach { (key, label) ->
         body.append("""<label class="check inline"><input type="radio" name="side" value="$key"${if (key == place) " checked" else ""}> ${h(label)}</label>""")

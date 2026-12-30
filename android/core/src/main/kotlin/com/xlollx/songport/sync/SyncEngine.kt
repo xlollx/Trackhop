@@ -342,19 +342,21 @@ class SyncEngine(
             val targetVersion = targetId?.let { id -> runCatching { dst0.playlistVersion(env, id) }.getOrNull() }
             // What the review checks the entries this run read against: anything written since, by anyone, changes it.
             targetId?.let { TargetEntries.setVersion(entriesKey(dst0, it), targetVersion) }
+            // A source that came in part ([MusicProvider.givesInParts]) is read again, its version the same or not.
+            val inPart = Providers.byId(job.source.provider)?.let { it.givesInParts && it.leftOut(job.source.playlistId.orEmpty()) > 0 } == true
             // A run that read the source whole and left nothing for the next: what the scheduled ones compare against.
-            val whole = report.ok && !report.partial && !report.unfinished
+            val whole = report.ok && !report.partial && !report.unfinished && !inPart
             // On the job as it is stored now, after the call above: an edit saved while the service
             // answered (a schedule, the removals turned off) is not written over by a copy read before it.
             changeJob(job) { latest ->
-                if (sourceVersion != latest.sourceVersion || targetVersion != latest.targetVersion || (whole && sourceVersion != null) || (report.unfinished && latest.versionsKey != 0))
+                if (sourceVersion != latest.sourceVersion || targetVersion != latest.targetVersion || (whole && sourceVersion != null) || ((report.unfinished || inPart) && latest.versionsKey != 0))
                     latest.copy(
                         sourceVersion = sourceVersion, targetVersion = targetVersion,
                         // Only the settings this run went by (with the target it made, when it had none): changed
                         // meanwhile (the matching rules, another target), nothing is certified and the next run goes whole.
                         versionsKey = if (whole) runKey(latest).takeIf { it == runKey(if (job.target.playlistId != null) job else job.copy(target = job.target.copy(playlistId = latest.target.playlistId))) } ?: 0
                             // Songs left for the next run: an unchanged source is no reason to skip it.
-                            else if (report.unfinished) 0 else latest.versionsKey,
+                            else if (report.unfinished || inPart) 0 else latest.versionsKey,
                         fullRunEpoch = if (whole) report.startedEpoch else latest.fullRunEpoch,
                     )
                 else latest
@@ -896,6 +898,25 @@ class SyncEngine(
         job: SyncJob, onProgress: (Progress) -> Unit = {}, createTarget: Boolean = true, unattended: Boolean = false, interactive: Boolean = false,
         onWait: (ServiceReads.Reader?) -> Unit = {},
     ): SyncPlan {
+        // What this run finds, on the disk song by song, for a process that is ended half way ([com.xlollx.songport.data.SearchTrail]).
+        val trail = com.xlollx.songport.data.SearchTrail(store)
+        // The whole store is written at the end of it: away from the screen's own thread, and also when the person leaves.
+        suspend fun end(last: com.xlollx.songport.data.SearchTrail.() -> Unit) { if (trail.used) withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) { trail.last() } }
+        val plan = try {
+            planned(job, trail, onProgress, createTarget, unattended, interactive, onWait)
+        } catch (e: Throwable) {
+            end { settle() }
+            throw e
+        }
+        end { done() }
+        return plan
+    }
+
+    /** [plan] itself; what it finds goes into [trail] as it is found, and into the store before it answers. */
+    private suspend fun planned(
+        job: SyncJob, trail: com.xlollx.songport.data.SearchTrail, onProgress: (Progress) -> Unit, createTarget: Boolean, unattended: Boolean, interactive: Boolean,
+        onWait: (ServiceReads.Reader?) -> Unit,
+    ): SyncPlan {
         val (src, dst) = providers(job)
         val srcPlaylistId = job.source.playlistId ?: throw ProviderException("No source playlist selected")
         // The preview of the playlist a multi sync only copies from: nothing would change there.
@@ -986,6 +1007,8 @@ class SyncEngine(
         }
         // What such a source lists and could not say (a song that came as a code alone): told in any sync, not only where it holds a removal back.
         if (src.removalsAsk) src.leftOut(srcPlaylistId).let { if (it > 0) notes += str("diy_note_left_out", it, src.label(env)) }
+        // A list that came in part is never passed off as the whole one: how many of how many, and that the others are looked for again.
+        if (src.givesInParts) src.leftOut(srcPlaylistId).let { if (it > 0) notes += str("note_source_in_part", src.displayName, listedNow(), listedNow() + it) }
         var gap = if (srcCounted < 0) -1 else (srcCounted - listedNow()).coerceAtLeast(0)
         // Ignored in this sync, or declared absent from this destination service by any sync.
         val ignoredIds = job.ignoredSourceIds.toHashSet()
@@ -1008,7 +1031,7 @@ class SyncEngine(
         if (targetId == null) {
             if (!createTarget) {
                 // Anteprima senza destinazione: tutto cio' che si abbina verrebbe aggiunto.
-                return previewWithoutTarget(job, src, dst, srcTracks, ignored, notes, onProgress, block)
+                return previewWithoutTarget(job, src, dst, srcTracks, ignored, notes, onProgress, block, trail)
             }
             targetId = makeTarget(job, src, srcPlaylistId, dst, onProgress)
             targetCreated = true
@@ -1176,6 +1199,8 @@ class SyncEngine(
         // A match the preview is unsure about is not remembered: the run searches it again and puts
         // it in its own review, unless the user settled it in the preview (which remembers it).
         val unsure = HashSet<String>()
+        /** The match under [key] is asked about: a process ended before the person sees the question searches it again, and asks. */
+        fun doubt(key: String) { if (interactive) unsure += key; trail.dropped(key) }
 
         // A track the service said it holds although its listing leaves it out (Amazon Music's
         // DUPLICATE_TRACK): present, so it is not added, and so not counted as added, on every run.
@@ -1214,7 +1239,7 @@ class SyncEngine(
         /** What [t] was given so far, taken back: another source track holds its song now. */
         fun release(t: Track) {
             val key = FileStore.cacheKey(src.id, t.id, dstKey)
-            newCache.remove(key); unsure.remove(key); checked.remove(key)
+            newCache.remove(key); unsure.remove(key); checked.remove(key); trail.dropped(key)
             presentLinks.remove(t.id); addingLinks.remove(t.id)
             liveSuspects.removeAll { it.source.id == t.id }; uncertain.removeAll { it.source.id == t.id }
             relinked.removeAll { it.first.id == t.id }
@@ -1474,7 +1499,7 @@ class SyncEngine(
                 take(s, d, null, alike = false)
                 if (presentLinks[s.id] == d.id && !chosen(s)) standing.question(s, d, instead = true)?.let {
                     uncertain += it
-                    if (interactive) unsure += FileStore.cacheKey(src.id, s.id, dstKey)
+                    doubt(FileStore.cacheKey(src.id, s.id, dstKey))
                 }
                 return
             }
@@ -1490,7 +1515,7 @@ class SyncEngine(
                     val sc = Matcher.scoreN(normOf(s), normOf(d), matchPolicy)
                     if (sc < job.policy.reviewThreshold && presentLinks[s.id] == d.id && !chosen(s) && !sameSongAs(s, d) && Wanted.titleKey(s) != Wanted.titleKey(d)) {
                         uncertain += MatchReview(s, d, sc)
-                        if (interactive) unsure += FileStore.cacheKey(src.id, s.id, dstKey)
+                        doubt(FileStore.cacheKey(src.id, s.id, dstKey))
                     }
                     return
                 }
@@ -1523,8 +1548,8 @@ class SyncEngine(
                 if (score != null && score < job.policy.reviewThreshold) {
                     // The entry the playlist holds, where it is that song under another id: what the answer is about.
                     uncertain += MatchReview(s, target, score)
-                    if (interactive) unsure += FileStore.cacheKey(src.id, s.id, dstKey)
-                }
+                    doubt(FileStore.cacheKey(src.id, s.id, dstKey))
+                } else trail.found(FileStore.cacheKey(src.id, s.id, dstKey), target.id)
                 // Salvataggio progressivo: un errore a meta' strada non butta via le ricerche fatte.
                 if (newCache.size % 100 == 0) standing.save(newCache - unsure)
             } else if (onlyOtherVersion(dst, s, job.policy)) noVersion[s.id] = s else unmatched += s
@@ -1551,7 +1576,7 @@ class SyncEngine(
         toSearch.forEach { otherVersionOnly.remove(versionKey(dst, it)) }
         var daily: DailyStop? = null
         var limitTime = ""
-        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { limit, next -> daily = dailyStop(job, limit, next); limitTime = limit.renewsAt }) { s, found, score ->
+        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { limit, next -> daily = dailyStop(job, limit, next); limitTime = limit.renewsAt }, trail) { s, found, score ->
             searched++
             val before = relinked.size
             take(s, found, score)
@@ -1596,7 +1621,7 @@ class SyncEngine(
                 val key = FileStore.cacheKey(src.id, s.id, dstKey)
                 uncertain.removeAll { it.source.id == s.id }
                 uncertain += MatchReview(s, song, minOf(Matcher.score(s, song, matchPolicy), job.policy.reviewThreshold - 0.01))
-                if (interactive) unsure += key
+                doubt(key)
                 env.log("engine", "${job.name}: \"$s\" found only the song \"${holders[song.id] ?: "another track"}\" holds on ${dst.displayName}: to review")
             }
         }
@@ -1607,6 +1632,10 @@ class SyncEngine(
                 relinked.take(10).joinToString("; ") { (s, d) -> "$s → $d" } + (if (relinked.size > 10) "; …" else "") +
                 if (carried.isEmpty()) "" else "; the choice made in the review kept for ${carried.size}")
         }
+        // The list of a multi sync keeps no place on the album: told for the syncs that read the list after this one.
+        if (toHub) com.xlollx.songport.shared.SharedGroups.tellPlaces(env, targetId, srcTracks.mapNotNull { s ->
+            (presentLinks[s.id]?.let { dstById[it] } ?: addingLinks[s.id]?.let { toAdd[it] })?.let { s to it }
+        })
         // #94: two songs of the source that end as one song of the target leave it one shorter than the
         // source ("42 of 50"): said, not left to be found out. (Different songs never share one, see above.)
         val shared = presentLinks.size + addingLinks.size - (presentLinks.values + addingLinks.values).toSet().size
@@ -2529,7 +2558,7 @@ class SyncEngine(
     /** Anteprima quando la destinazione non esiste ancora: si cerca tutto, non si crea niente. */
     private suspend fun previewWithoutTarget(
         job: SyncJob, src: MusicProvider, dst: MusicProvider, srcTracks: List<Track>,
-        ignored: Int, notes: List<String>, onProgress: (Progress) -> Unit, block: Blocklist.Checker,
+        ignored: Int, notes: List<String>, onProgress: (Progress) -> Unit, block: Blocklist.Checker, trail: com.xlollx.songport.data.SearchTrail,
     ): SyncPlan {
         val toAdd = LinkedHashMap<String, Track>()
         val unmatched = ArrayList<Track>()
@@ -2547,7 +2576,7 @@ class SyncEngine(
         var daily: DailyStop? = null
         // Kept as it goes and when the preview is left half way: the sync then starts from what was found.
         try {
-            val stopped = searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst), onDailyLimit = { limit, next -> daily = dailyStop(job, limit, next) }) { s, found, score ->
+            val stopped = searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst), onDailyLimit = { limit, next -> daily = dailyStop(job, limit, next) }, trail = trail) { s, found, score ->
                 if (found != null && block.blocks(found)) blocked += s.id
                 else if (found != null && Matcher.otherVersion(found, job.policy) && !store.hasDecision(src.id, s.id, dst.id)) noVersion[s.id] = s
                 else if (found != null) {
@@ -2556,6 +2585,7 @@ class SyncEngine(
                     if (score != null && score < job.policy.reviewThreshold) uncertain += MatchReview(s, found, score)
                     else {
                         newCache[FileStore.cacheKey(src.id, s.id, dst.id)] = found.id
+                        trail.found(FileStore.cacheKey(src.id, s.id, dst.id), found.id)
                         if (newCache.size % 25 == 0) store.putMatches(HashMap(newCache), auto = true)
                     }
                 } else if (onlyOtherVersion(dst, s, job.policy)) noVersion[s.id] = s else unmatched += s
@@ -2619,6 +2649,8 @@ class SyncEngine(
         scanned: Long? = null,
         /** Told when it stopped on a quota of the day, with the first song left. */
         onDailyLimit: (DailyLimit, Track) -> Unit = { _, _ -> },
+        /** Told of each song missed, as it is missed. */
+        trail: com.xlollx.songport.data.SearchTrail? = null,
         onResult: (Track, Track?, Double?) -> Unit,
     ): String? {
         val parallel = dst.searchParallelism.coerceIn(1, 8)
@@ -2817,7 +2849,7 @@ class SyncEngine(
                         else -> tally.searched(s, found)
                     }
                     // Only the other version found is not a miss: the song is there, another sync may want it.
-                    if (found == null && score != MISS_SCORE && !onlyOtherVersion(dst, s, policy)) misses += FileStore.cacheKey(src.id, s.id, dstKey)
+                    if (found == null && score != MISS_SCORE && !onlyOtherVersion(dst, s, policy)) FileStore.cacheKey(src.id, s.id, dstKey).let { misses += it; trail?.missed(it) }
                     if (misses.size >= 50) saveMisses()
                     onResult(s, found, if (score == MISS_SCORE) null else score)
                 }

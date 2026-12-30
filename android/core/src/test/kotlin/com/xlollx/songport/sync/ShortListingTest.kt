@@ -226,6 +226,32 @@ class ShortListingTest {
         assertEquals(92, dst.lists["t"]!!.size)
     }
 
+    /** A service that gives another part of the list at each reading: the person is told how many of how many came, whatever the sync does, and the next one goes on from there. */
+    @Test fun aListThatCameInPartIsSaidToBeOne() = runBlocking {
+        val parts = object : MemoryService("ssrc") {
+            var unread = 60
+            override val givesInParts = true
+            override fun leftOut(playlistId: String): Int = unread
+        }
+        Providers.testDoubles = listOf(parts, dst)
+        dst.lists["t"] = mutableListOf()
+        for (mirror in listOf(false, true)) {
+            // Other songs than before.
+            parts.lists["p"] = (if (mirror) 61..100 else 1..40).map { t("s", it) }.toMutableList()
+            val r = SyncEngine(env).run(job(mirror = mirror))
+            assertTrue(r.error, r.ok)
+            assertEquals(40, r.added)
+            assertEquals(0, r.removed)
+            assertTrue(r.notes.toString(), "note_source_in_part(ssrc,40,100)" in r.notes)
+        }
+        assertEquals("what the first reading brought stays", 80, dst.lists["t"]!!.size)
+        parts.unread = 0
+        parts.lists["p"] = (1..100).map { t("s", it) }.toMutableList()
+        val whole = SyncEngine(env).run(job())
+        assertEquals(20, whole.added)
+        assertFalse(whole.notes.toString(), whole.notes.any { "note_source_in_part" in it })
+    }
+
     @Test fun aMirrorWithNothingToRemoveGoesOnToo() = runBlocking {
         pages(8)
         dst.lists["t"] = (1..50).map { t("d", it) }.toMutableList()

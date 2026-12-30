@@ -66,6 +66,31 @@ class UnchangedSourceSkipTest {
         assertEquals(3, reads)
     }
 
+    /** A list that came in part has songs left for the next run, the same version or not; the note says so. */
+    @Test fun aSourceThatCameInPartIsReadAgain() = runBlocking {
+        var left = 5
+        src = object : MemoryService("msrc") {
+            override val givesInParts = true
+            override fun leftOut(playlistId: String) = left
+            override suspend fun tracks(ctx: com.xlollx.songport.platform.Env, playlistId: String): List<Track> { reads++; return super.tracks(ctx, playlistId) }
+        }
+        src.lists["p"] = mutableListOf(Track("a", "Alpha", listOf("Artist"), "", 200_000))
+        src.versions["p"] = "snap-1"
+        Providers.testDoubles = listOf(src, dst)
+        env.store.upsertJob(job())
+        engine.run(job())
+        assertFalse(skipped(engine.run(env.store.job("j")!!, unattended = true)))
+        assertEquals(2, reads)
+        left = 0
+        assertFalse(skipped(engine.run(env.store.job("j")!!, unattended = true)))
+        assertTrue("whole at last", skipped(engine.run(env.store.job("j")!!, unattended = true)))
+        assertEquals(3, reads)
+        // In part again when run by hand: what an earlier run certified no longer holds.
+        left = 2
+        engine.run(env.store.job("j")!!)
+        assertFalse(skipped(engine.run(env.store.job("j")!!, unattended = true)))
+    }
+
     @Test fun aSkippedRunKeepsTheTracksToFixAndToSearchAgain() = runBlocking {
         // Two songs the target does not have: "To fix" lists them after the whole run.
         src.lists["p"]!! += Track("b", "Beta", listOf("Artist"), "", 200_000)

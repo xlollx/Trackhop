@@ -107,7 +107,12 @@ object AnghamiProvider : LinkSource() {
         throw ProviderException(ctx.text("anghami_changed"), e)
     }
 
-    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = reading(ctx) { AnghamiPublic.tracks(playlistId) }
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = reading(ctx) {
+        AnghamiPublic.tracks(playlistId).also { notGiven[playlistId] = it.missing }.songs
+    }
+    override val givesInParts = true
+    private val notGiven = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    override fun leftOut(playlistId: String): Int = notGiven[playlistId] ?: 0
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = reading(ctx) { AnghamiPublic.info(playlistId) }
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = runCatching { AnghamiPublic.version(playlistId) }.getOrNull()
     override fun webSearchUrl(ctx: Env, query: String): String = "${AnghamiPublic.SITE}/search/${Http.enc(query)}"

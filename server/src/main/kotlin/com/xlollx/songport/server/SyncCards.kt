@@ -76,6 +76,12 @@ private fun toFix(total: Int, refused: Int, service: String): String = listOfNot
     (total - refused).takeIf { it > 0 || refused == 0 }?.let { tx("pill_not_found", it) }, refused.takeIf { it > 0 }?.let { tx("pill_refused", service, it) },
 ).joinToString(" · ")
 
+/** In the iPhone app, where iOS stopped [job]'s run: every day's business there, a pause to go on from and not a failure. */
+internal fun Web.pausedOnPhone(job: SyncJob): RunMarks.Mark? = if (Auth.appRedirect == null) null else env.marks.interrupted(RunMarks.SYNC, job.id)
+
+/** "Paused since …", why, and how far it got. */
+internal fun pausedSaid(m: RunMarks.Mark): String = """<b>${th("ios_paused_since", h(Html.date(maxOf(m.seen, m.at))))}</b> · ${PhoneSettings.stopped(m)}"""
+
 /** What [job]'s last run ended with, the most important first: the app's order (its cardStatus). */
 private fun Web.stateOf(job: SyncJob, r: SyncReport?): CardState {
     val page = "/syncs/${q(job.id)}"
@@ -86,6 +92,7 @@ private fun Web.stateOf(job: SyncJob, r: SyncReport?): CardState {
             SyncState.Run.PAUSING -> CardState(tx("pill_pausing"), "", "pause")
             else -> CardState(tx("pill_running"), "", "sync")
         }
+        pausedOnPhone(job) != null -> CardState(tx("ios_tell_paused"), "off", "pause")
         !job.enabled -> CardState(tx("disabled"), "off", "block")
         r == null -> CardState(tx("pill_never"), "off", "schedule")
         !r.ok && r.offline -> CardState(tx("pill_stopped_offline"), "off", "offline")
@@ -141,7 +148,9 @@ internal fun Web.jobFace(job: SyncJob, home: String, progressHtml: String?, rout
     )
     val fix = r?.let { it.unmatchedTracks.size + it.reviewTracks.size } ?: 0
     val more = StringBuilder()
-    if (r?.error != null && !running) more.append("""<p class="${if (r.netError != null) "net" else if (job.enabled) "err" else "muted"}">${h(r.error)}</p>""")
+    val paused = if (running) null else pausedOnPhone(job)
+    if (paused != null) more.append("""<p>${pausedSaid(paused)}</p>""")
+    else if (r?.error != null && !running) more.append("""<p class="${if (r.netError != null) "net" else if (job.enabled) "err" else "muted"}">${h(r.error)}</p>""")
     more.append(moreHtml)
     // Off, it asks for nothing: where its songs to fix were asked for, the way to turn it on.
     if (!job.enabled && !running && home.isNotEmpty()) more.append(cardButton("$page/toggle", home, tx("bell_turn_on"), "play", "secondary fix"))
@@ -163,7 +172,7 @@ internal fun Web.jobFace(job: SyncJob, home: String, progressHtml: String?, rout
             " · " + if (job.lastRunEpoch > 0) Html.date(job.lastRunEpoch) else tx("last_run_never"),
         next = next?.let { tx("tile_next_run", shortWhen(it)) },
         firstHtml = if (running || home.isEmpty()) "" else cardButton("$page/preview", home, tx("preview"), "eye", "secondary pv"),
-        runHtml = if (running) cardButton("$page/stop", home, tx("sync_stop"), "stop", "secondary rn") else cardButton("$page/run", home, tx("run_now"), "play", "rn"),
+        runHtml = if (running) cardButton("$page/stop", home, tx("sync_stop"), "stop", "secondary rn") else cardButton("$page/run", home, tx(if (paused != null) "ios_go_on" else "run_now"), "play", "rn"),
         running = running,
         menuHtml = if (running || home.isEmpty()) "" else jobMenu(job, home),
     )

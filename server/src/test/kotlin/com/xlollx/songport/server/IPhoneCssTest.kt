@@ -112,6 +112,12 @@ class IPhoneCssTest {
         assertTrue("the computer's own sizes", ".top nav a{color:#fff;text-decoration:none;padding:6px 14px;" in computer && "border-radius:999px;padding:9px 18px;background:var(--accent)" in computer)
     }
 
+    @Test fun textFollowsTheSizeChosenOnThePhoneAndOnlyThere() {
+        val page = Html.page("T", "", "test")
+        assertTrue("not in the head", page.substringBefore("</head>").contains("webkitTextSizeAdjust"))
+        assertTrue("a computer without a touch screen is left alone", "if(!navigator.maxTouchPoints||" in page)
+    }
+
     /** The app on the home screen has no address bar and no Back: a page without its sign-in says where to go. Scripts get the bare line, as always. */
     @Test fun aRequestWithoutItsSignInAnswersABrowserWithAWayOn() {
         installServerConnectors()

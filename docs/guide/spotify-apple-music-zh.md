@@ -34,7 +34,7 @@ Music，如果你愿意，之后还能**保持同步**。它可在 Android 手�
 - 使用 Apple ID 登录时，同步到 Apple Music 还会移除那些已从 Spotify
   歌单中删除的歌曲。使用开发者令牌时则无法做到：Apple 的 API 只允许应用向歌单添加歌曲，不允许移除
   歌曲，因此同步只会添加新歌曲；如果有歌曲已从 Spotify 歌单中移除，报告中会注明。
-- Apple Music 只能通过手机访问：[Trackhop Desktop](desktop) 和 [Docker](docker) 均无法登录 Apple Music。
+- 在电脑上，[Trackhop Desktop](desktop) 和 [Docker](docker) 可以[通过浏览器](desktop#sign-in-with-the-browser)登录 Apple Music（预览）。
 
 [新手入门](getting-started) · [从 Apple Music 转移到 Spotify](apple-music-to-spotify) · [全部指南](./)
 

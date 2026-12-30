@@ -513,6 +513,12 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * True for a service that may give a list in parts, another part at each reading (Anghami): what a sync
+     * did not get this time ([leftOut]) it may get the next, and the person is told so, in a sync that only adds too.
+     */
+    val givesInParts: Boolean get() = false
+
+    /**
      * The account owner's own audio files among the entries the last [tracks] of [playlistId] in this
      * process read (Spotify's "local files"), each with its place. Never part of [tracks]: only a sync
      * from this playlist to another service takes them, as songs to look for there (see

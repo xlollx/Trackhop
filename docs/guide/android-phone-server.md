@@ -20,8 +20,8 @@ It is the normal Trackhop app, free, with nothing special to install and no addr
   next scheduled run the old phone copies it to Apple Music, YouTube Music or wherever you chose.
 - **Sign-ins as on any phone.** You sign in on each service's own page inside the app, with no developer
   key and no cookies to copy.
-- **Amazon Music, and Apple Music with your usual Apple ID.** [Desktop](desktop) and [Docker](docker) don't have them; the
-  Android app does.
+- **Amazon Music, and Apple Music with your usual Apple ID**, signed in inside the app. [Desktop](desktop) and [Docker](docker)
+  have them in preview, [through a browser](desktop#sign-in-with-the-browser); on Linux and in Docker, Amazon Music works only after you accept a notice.
 - **News on the iPhone.** A message on Telegram or ntfy when a sync changes something or fails.
 
 ## What you need

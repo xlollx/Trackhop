@@ -52,6 +52,17 @@ class StringsTest {
         assertEquals(emptyList<String>(), Strings.folders(Locale.ENGLISH))
     }
 
+    /** Two texts under one name: the second one wins, and the first place shows the wrong words. */
+    @Test fun everyTextHasItsOwnName() {
+        val files = java.io.File("src/main/resources/connector-texts").walk().filter { it.name == "strings.xml" }.toList()
+        assertTrue("no texts found in ${java.io.File(".").absolutePath}", files.size >= 12)
+        val twice = files.flatMap { f ->
+            Regex("""<(?:string|string-array|plurals) name="([^"]+)"""").findAll(f.readText()).map { it.groupValues[1] }
+                .groupingBy { it }.eachCount().filterValues { it > 1 }.keys.map { "${f.parentFile.name}: $it" }
+        }
+        assertEquals(emptyList<String>(), twice)
+    }
+
     /** The app's own strings.xml are copied into the resources at build time. */
     @Test fun loadsTheAppsTexts() {
         val en = Strings.load(null)

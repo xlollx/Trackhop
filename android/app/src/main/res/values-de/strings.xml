@@ -5701,4 +5701,23 @@
     <string name="review_keep_all">Alle behalten</string>
     <string name="review_look_each">Einzeln ansehen</string>
     <string name="why_reason_word_forgiven">Künstler, Album, Länge und Titelnummer stimmen überein</string>
+    <string name="whats_new_26_match_title">Zuordnungen, die mehr Sinn ergeben</string>
+    <string name="whats_new_26_match_body">Trackhop schaut jetzt zugleich auf Titel, Künstler, Album, Länge und Titelnummer. Eine andere Version eines Songs oder derselbe Titel von jemand anderem wird nicht mehr ohne Rückfrage genommen, und du siehst, warum. Deine Zuordnungen bleiben: Bei einer, die jetzt zweifelhaft wirkt, wirst du einmal gefragt. Nach dem Update werden früher nicht gefundene Songs noch einmal gesucht.</string>
+    <string name="whats_new_26_multi_title">Ein Multi-Sync sagt, was er getan hat</string>
+    <string name="whats_new_26_multi_body">Seine Seite zeigt für jede Playlist, was der letzte Lauf hinzugefügt, entfernt oder nicht gefunden hat, und öffnet diese Songs. Was dich braucht, steht oben. Songs, die eine frühere Entscheidung ausschließt, stehen auch da, und du kannst sie wieder zulassen. Klassischer Sync und Multi-Sync beginnen jetzt auf derselben Seite.</string>
+    <string name="whats_new_26_swapped_title">Wenn ein Dienst deinen Titel austauscht</string>
+    <string name="whats_new_26_swapped_body">Ein Dienst kann deinen Titel durch eine andere Version ersetzen oder ihn entfernen, ohne etwas zu sagen. Trackhop kann einmal pro Woche nachsehen und es dir sagen, mit beiden Versionen nebeneinander und „Meine zurückholen“, falls der Dienst deine noch hat. Bleiben Titel, Länge und Code gleich, ist ein Tausch nicht zu sehen. Einschalten: Werkzeuge › Neues zu deinen Playlists.</string>
+    <string name="whats_new_26_rules_title">Playlists, die sich selbst machen</string>
+    <string name="whats_new_26_rules_body">Mehrere Playlists in einer, deine Lieblingssongs der letzten 90 Tage, eine Playlist ohne bestimmte Künstler oder ohne explizite Titel: Listen wählen, Ergebnis ansehen, speichern. Oder eigene Regeln: Künstler, Jahr, Genre, Datum. An einen Dienst gesendet, hält ein Sync sie aktuell. Auch beim Zusammenführen: „Aktuell halten“ ankreuzen. Unter Werkzeuge › Playlists nach Regeln.</string>
+    <string name="whats_new_26_finder_title">Wo ist dieser Titel?</string>
+    <string name="whats_new_26_finder_body">Gib einen Titel ein und sieh, in welchen deiner Playlists er ist, auf jedem Dienst, und wo er fehlt. Von dort fügst du ihn hinzu oder nimmst ihn heraus. Gesucht wird in dem, was Trackhop schon gelesen hat, also ohne Anfragen an deine Dienste. Unter Werkzeuge.</string>
+    <string name="whats_new_26_changed_title">Was sich in einer Playlist geändert hat</string>
+    <string name="whats_new_26_changed_body">Behalte eine Playlist im Auge, deine, die eines Freundes oder eine per Link: Höchstens eine Nachricht am Tag sagt, was kam und was ging. Mit deinem eigenen Spotify-Schlüssel lassen sich nur deine eigenen Playlists lesen: So will es Spotify. Die Zeitmaschine zeigt, wie eine Playlist früher war, und holt weggefallene Songs zurück; sie beginnt jetzt. Beides unter Werkzeuge.</string>
+    <string name="whats_new_26_small_title">Kleinere Dinge</string>
+    <string name="whats_new_26_small_body">Ein Text, ein exportierter Chat oder dein eigener Telegram-Chat wird zur Playlist: unter Werkzeuge.\n„Zu klären“ hat eine Suche und Filter.\nEine Suche findet Playlists auch ohne Akzente.\nKoel nimmt Sternebewertungen an.\nEine Sicherung behält mehr als bisher, und eine große Einrichtung braucht weniger Speicher.</string>
+    <string name="whats_new_26_more_replaced">Nicht abspielbare Titel: Ein schon ersetzter Song wird nicht noch einmal vorgeschlagen.</string>
+    <string name="whats_new_26_more_titles">Ein langer Titel lässt sich ganz lesen, und der Song, den du zuordnest, öffnet sich bei seinem eigenen Dienst.</string>
+    <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
+    <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
+    <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
 </resources>

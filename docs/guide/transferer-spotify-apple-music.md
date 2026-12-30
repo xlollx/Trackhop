@@ -44,8 +44,7 @@ Trackhop et sans limite du nombre de titres.
   l’API d’Apple permet aux applications d’ajouter des titres à une playlist, mais pas d’en supprimer.
   La synchronisation ajoute donc les nouveaux titres et le signale dans son rapport lorsqu’un titre
   a été retiré.
-- Apple Music est accessible uniquement depuis le téléphone : [Trackhop Desktop](desktop) et
-  [Docker](docker) ne permettent pas de s’y connecter.
+- Sur un ordinateur, [Trackhop Desktop](desktop) et [Docker](docker) se connectent à Apple Music [avec un navigateur](desktop#sign-in-with-the-browser), en aperçu.
 
 [Premiers pas](premiers-pas) · [D’Apple Music vers Spotify](transferer-apple-music-spotify) · [Toutes les pages du guide](./)
 

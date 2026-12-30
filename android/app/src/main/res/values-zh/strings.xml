@@ -5534,4 +5534,23 @@
     <string name="review_keep_all">全部保留</string>
     <string name="review_look_each">逐一查看</string>
     <string name="why_reason_word_forgiven">艺人、专辑、时长和曲目编号一致</string>
+    <string name="whats_new_26_match_title">更合理的匹配</string>
+    <string name="whats_new_26_match_body">Trackhop 现在会同时参考标题、艺人、专辑、时长和曲目编号。同一首歌的其他版本，或其他艺人的同名歌曲，不再未经询问就采用，并且会说明原因。你已有的匹配会保留：现在看来可疑的，只会问你一次。更新后，之前没找到的歌曲会再查找一次。</string>
+    <string name="whats_new_26_multi_title">多目标同步会说明做了什么</string>
+    <string name="whats_new_26_multi_body">它的页面会逐个歌单显示上次运行添加、移除或没找到的歌曲，并可以打开查看。需要你处理的排在最前面。因之前的选择而被排除的歌曲也会列出，你可以重新允许。普通同步和多目标同步现在从同一个页面开始创建。</string>
+    <string name="whats_new_26_swapped_title">当服务换掉你的歌曲</string>
+    <string name="whats_new_26_swapped_body">服务可能把你的歌曲换成另一个版本，或者把它移除，却什么也不说。Trackhop 可以每周查看一次并告诉你：两个版本并排显示，如果服务上还有你的版本，可以点“换回我的版本”。如果歌名、时长和编码都没变，就无法看出替换。在 工具 › 歌单动态 中开启。</string>
+    <string name="whats_new_26_rules_title">自动生成的歌单</string>
+    <string name="whats_new_26_rules_body">把多个歌单合成一个、最近 90 天喜欢的歌曲、去掉某些艺人或露骨歌曲的歌单：选择列表，看看结果，保存。也可以自己写规则：艺人、年份、流派、添加日期。发送到服务后，同步会让它保持更新。合并歌单时也可以勾选“保持更新”。位于 工具 › 规则歌单。</string>
+    <string name="whats_new_26_finder_title">这首歌在哪里？</string>
+    <string name="whats_new_26_finder_body">输入歌名，就能看到它在各个服务的哪些歌单里，以及哪里没有。可以直接在那里添加或移除。搜索只查看 Trackhop 已经读取的内容，不会向你的服务发出任何请求。位于 工具。</string>
+    <string name="whats_new_26_changed_title">歌单有了什么变化</string>
+    <string name="whats_new_26_changed_body">关注一个歌单，可以是你自己的、朋友的，或通过链接打开的：每天最多一条通知，告诉你多了什么、少了什么。使用你自己的 Spotify 密钥时，只能读取你自己的歌单，这是 Spotify 的规定。歌单时光机显示歌单以前的样子，并能找回离开的歌曲；从现在开始记录。两者都在 工具 中。</string>
+    <string name="whats_new_26_small_title">其他小变化</string>
+    <string name="whats_new_26_small_body">一段文字、导出的聊天，或你自己的 Telegram 聊天，都可以变成歌单：位于 工具。\n“待修正”有了搜索和筛选。\n搜索歌单时可以不输入重音符号。\nKoel 支持星级评分。\n备份保留的内容比以前更多，大型配置所需的内存更少。</string>
+    <string name="whats_new_26_more_replaced">无法播放的曲目：已经替换过的歌曲不会再次提出。</string>
+    <string name="whats_new_26_more_titles">过长的标题可以完整查看，待匹配的歌曲可以在它自己的服务中打开。</string>
+    <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
+    <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
+    <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
 </resources>
