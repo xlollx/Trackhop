@@ -349,7 +349,7 @@ private fun Web.unplayableTool(r: Web.Req) {
                     val n = LibraryTools.undoUnplayable(env, service, fix, onProgress)
                     unplayableChanged(service, fix.playlistId)
                     if (n.back == 0) UnplayableSaid(err = tx("web_nothing_to_undo"))
-                    else UnplayableSaid(ok = tx("web_entries_back", fix.playlistName, n.back) + (if (n.atEnd) " " + env.text("unplayable_undone_at_end") else ""))
+                    else UnplayableSaid(ok = tp("web_entries_back", n.back, fix.playlistName, n.back) + (if (n.atEnd) " " + env.text("unplayable_undone_at_end") else ""))
                 }
             }
         }
@@ -369,8 +369,8 @@ private fun Web.unplayableTool(r: Web.Req) {
     if (fixes.isNotEmpty()) {
         body.append("<h2>${th("web_last_fixes")}</h2>")
         fixes.forEach { fix ->
-            body.append("""<div class="card row"><div><b>${h(fix.playlistName)}</b><br><span class="muted">${h(Html.date(fix.at))} · ${th("web_entries", fix.swaps.size)}</span></div>""" +
-                Html.postButton("/tools/unplayable", tx("unplayable_undo"), "secondary", fields = mapOf("service" to service.id, "action" to "undo", "playlist" to fix.playlistId), confirm = tx("web_put_the_entries_back_as_they", fix.swaps.size)) + "</div>")
+            body.append("""<div class="card row"><div><b>${h(fix.playlistName)}</b><br><span class="muted">${h(Html.date(fix.at))} · ${thp("web_entries", fix.swaps.size, fix.swaps.size)}</span></div>""" +
+                Html.postButton("/tools/unplayable", tx("unplayable_undo"), "secondary", fields = mapOf("service" to service.id, "action" to "undo", "playlist" to fix.playlistId), confirm = tp("web_put_the_entries_back_as_they", fix.swaps.size, fix.swaps.size)) + "</div>")
         }
     }
     send(r.ex, 200, page(tx("tools_unplayable_title"), body.toString()))
@@ -402,7 +402,7 @@ private fun Web.unplayableScan(r: Web.Req, service: MusicProvider, back: String,
 private fun Web.unplayableConfirm(service: MusicProvider, scanId: String, playlist: Playlist, replace: List<Pair<UnplayableEntry, Track>>, remove: List<UnplayableEntry>, back: String): String {
     val fields = mapOf("service" to service.id, "action" to "apply", "scan" to scanId, "playlist" to playlist.id, "confirmed" to "1") +
         replace.associate { "e_${it.first.key}" to "replace" } + remove.associate { "e_${it.key}" to "remove" }
-    val sb = StringBuilder("""<div class="card"><h3>${h(playlist.name)}</h3><p><b>${h(env.text("unplayable_confirm_title"))}</b></p><p>${h(env.text("unplayable_confirm_body", replace.size, remove.size))}</p>""")
+    val sb = StringBuilder("""<div class="card"><h3>${h(playlist.name)}</h3><p><b>${h(env.text("unplayable_confirm_title"))}</b></p><p>${h(LibraryTools.askUnplayable(env, replace.size, remove.size))}</p>""")
     if (!service.canRemoveTracks) sb.append("""<p class="muted">${h(env.text("unplayable_no_removal", service.label(env)))}</p>""")
     if (replace.isNotEmpty()) sb.append("<p>${th("web_replaced")}</p><ul>${replace.joinToString("") { (e, t) -> "<li>${h(e.track.toString())} → ${h(t.toString())}</li>" }}</ul>")
     if (remove.isNotEmpty()) sb.append("<p>${th("web_removed_4")}</p><ul>${remove.joinToString("") { "<li>${h(it.track.toString())}</li>" }}</ul>")
@@ -416,7 +416,7 @@ private fun Web.unplayableResult(
     val sb = StringBuilder()
     val count = found.sumOf { it.second.size }
     val failed = scan.failed.map { "${it.name} (${it.reason})" }
-    sb.append("""<p class="muted">${th("web_playlists_read_unplayable_entries", h(service.label(env)), scan.playlists, count)}</p>""")
+    sb.append("""<p class="muted">${thp("web_unplayable_read", scan.playlists, h(service.label(env)), scan.playlists)} · ${h(env.plural("unplayable_tracks_count", count, count))}</p>""")
     if (failed.isNotEmpty()) sb.append("""<div class="card err">${th("finder_failed", h(failed.joinToString(", ")))}</div>""")
     if (count == 0) sb.append("""<div class="card ok">${th("web_everything_plays")}</div>""")
     for ((pl, entries) in found) sb.append(unplayableForm(service, scanId, pl, entries, sure))

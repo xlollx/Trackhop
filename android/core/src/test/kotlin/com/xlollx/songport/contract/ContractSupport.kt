@@ -139,6 +139,7 @@ class ContractEnv : Env {
             override fun get(key: String) = m[key]
             override fun set(key: String, value: String) { m[key] = value }
             override val size get() = m.size
+            override val keys get() = m.keys.toSet()
             override fun clear() = m.clear()
         }
     }

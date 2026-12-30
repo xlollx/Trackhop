@@ -534,7 +534,7 @@
     <string name="web_stars_only_no_playlist">Stars only, no playlist</string>
     <string name="web_no_songs_found_one_per_line">No songs found: one per line, as Artist - Title.</string>
     <string name="web_pasted">Pasted</string>
-    <string name="web_saved_songs">Saved %1$s: %2$s songs.</string>
+    <plurals name="web_saved_songs"><item quantity="one">Saved %1$s: %2$s song.</item><item quantity="other">Saved %1$s: %2$s songs.</item></plurals>
     <string name="web_tick_the_files_first">Tick the files first.</string>
     <string name="web_deleted_files">Deleted %1$s files.</string>
     <string name="web_no_such_file">No such file.</string>
@@ -572,7 +572,7 @@
     <string name="web_nothing_was_added">Nothing was added</string>
     <string name="web_added_then_it_stopped">Added %1$s, then it stopped</string>
     <string name="web_could_not_write_the_file">could not write the file</string>
-    <string name="web_added_tracks_2">Added %1$s: %2$s tracks.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">Added %1$s: %2$s track.</item><item quantity="other">Added %1$s: %2$s tracks.</item></plurals>
     <string name="web_added_playlists">Added %1$s playlists: %2$s.</string>
     <string name="web_optional">(optional)</string>
     <string name="web_the_key_above_is_the_one">The key above is the one of every %1$s account on this server: each account signs in on its own.</string>
@@ -704,15 +704,15 @@
     <string name="web_replaced_removed">%1$s: %2$s replaced, %3$s removed. %4$s</string>
     <string name="web_the_new_version_is_in_and">The new version is in and the old entry is still there: choose \"Remove it\" for %1$s.</string>
     <string name="web_nothing_to_undo">Nothing to undo.</string>
-    <string name="web_entries_back">%1$s: %2$s entries back.</string>
+    <plurals name="web_entries_back"><item quantity="one">%1$s: %2$s entry back.</item><item quantity="other">%1$s: %2$s entries back.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Looks through your playlists and liked songs on %1$s for tracks it can no longer play. Nothing changes until you choose.</string>
     <string name="web_scan">Scan %1$s</string>
     <string name="web_last_fixes">Last fixes</string>
-    <string name="web_entries">%1$s entries</string>
-    <string name="web_put_the_entries_back_as_they">Put the %1$s entries back as they were?</string>
+    <plurals name="web_entries"><item quantity="one">%1$s entry</item><item quantity="other">%1$s entries</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">Put %1$s entry back as it was?</item><item quantity="other">Put the %1$s entries back as they were?</item></plurals>
     <string name="web_replaced">Replaced:</string>
     <string name="web_removed_4">Removed:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: %2$s playlists read, %3$s unplayable entries.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s: %2$s playlist read</item><item quantity="other">%1$s: %2$s playlists read</item></plurals>
     <string name="web_everything_plays">Everything plays.</string>
     <string name="web_replace_with">Replace with %1$s — %2$s</string>
     <string name="web_apply_to">Apply to %1$s</string>
@@ -2165,6 +2165,7 @@
     <string name="web_exact_copies_keep_only">Exact copies keep only what their source has: the next run of these may take one of the two off: %1$s.</string>
     <string name="web_iphone_alpha">Do you have an iPhone? Try the alpha: free, installed from a computer. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">It had got to song %1$s of %2$s: what it found until then is kept, not searched again.</string>
+    <string name="web_rules_pick_below">Use the list picked below</string>
     <string name="web_wanted_itself">Saved and sent by itself</string>
     <string name="web_wanted_not_set">Not set up yet: a folder on this server, or Lidarr</string>
     <string name="web_wanted_written">written %1$s</string>

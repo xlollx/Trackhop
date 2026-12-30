@@ -188,7 +188,7 @@ internal fun Web.fileUpdateGo(r: Web.Req) {
         val made = p.items.map { LocalFilesProvider.importTracks(env, it.playlistId, it.read.tracks, it.read.videos) to it.read.tracks.size }
         p.watched?.let { com.xlollx.songport.sync.FolderWatch.answered(env, p.fileName, it, made.single().first) }
         env.log("files", "imported ${p.fileName}: ${made.joinToString { "${it.first} (${it.second} tracks)" }}")
-        return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_added_tracks_2", made.joinToString(", ") { it.first }, made.sumOf { it.second }))}")
+        return redirect(r.ex, "/connectors/csv?ok=${q(made.sumOf { it.second }.let { n -> tp("web_added_tracks_2", n, made.joinToString(", ") { it.first }, n) })}")
     }
     val back = "$PAGE?t=${q(token)}"
     val ticked = p.items.withIndex().filter { r.form["u:${it.index}"] == "1" }

@@ -618,7 +618,7 @@
     <string name="web_pick_a_server_that_takes_star">Wähle einen Server, der Sterne annimmt.</string>
     <string name="web_no_songs_found_one_per_line">Keine Songs gefunden: einer pro Zeile, als Künstler - Titel.</string>
     <string name="web_pasted">Eingefügt</string>
-    <string name="web_saved_songs">%1$s gespeichert: %2$s Songs.</string>
+    <plurals name="web_saved_songs"><item quantity="one">%1$s gespeichert: %2$s Song.</item><item quantity="other">%1$s gespeichert: %2$s Songs.</item></plurals>
     <string name="web_tick_the_files_first">Hake zuerst die Dateien an.</string>
     <string name="web_deleted_files">%1$s Dateien gelöscht.</string>
     <string name="web_no_such_file">Diese Datei gibt es nicht.</string>
@@ -650,7 +650,7 @@
     <string name="web_nothing_was_added">Es wurde nichts hinzugefügt</string>
     <string name="web_added_then_it_stopped">%1$s hinzugefügt, dann abgebrochen</string>
     <string name="web_could_not_write_the_file">die Datei konnte nicht geschrieben werden</string>
-    <string name="web_added_tracks_2">%1$s hinzugefügt: %2$s Titel.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">%1$s hinzugefügt: %2$s Titel.</item><item quantity="other">%1$s hinzugefügt: %2$s Titel.</item></plurals>
     <string name="web_added_playlists">%1$s Playlists hinzugefügt: %2$s.</string>
     <string name="web_optional">(optional)</string>
     <string name="web_the_key_above_is_the_one">Der Schlüssel oben gilt für alle %1$s-Konten auf diesem Server: Jedes Konto meldet sich selbst an.</string>
@@ -771,15 +771,15 @@
     <string name="web_replaced_removed">%1$s: %2$s ersetzt, %3$s entfernt. %4$s</string>
     <string name="web_the_new_version_is_in_and">Die neue Version ist da und der alte Eintrag auch noch: Wähle „Entfernen“ für %1$s.</string>
     <string name="web_nothing_to_undo">Nichts rückgängig zu machen.</string>
-    <string name="web_entries_back">%1$s: %2$s Einträge wieder da.</string>
+    <plurals name="web_entries_back"><item quantity="one">%1$s: %2$s Eintrag wieder da.</item><item quantity="other">%1$s: %2$s Einträge wieder da.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Sucht in deinen Playlists und Lieblingssongs bei %1$s nach Titeln, die nicht mehr abspielbar sind. Nichts ändert sich, bis du wählst.</string>
     <string name="web_scan">%1$s scannen</string>
     <string name="web_last_fixes">Letzte Korrekturen</string>
-    <string name="web_entries">%1$s Einträge</string>
-    <string name="web_put_the_entries_back_as_they">Die %1$s Einträge wieder herstellen?</string>
+    <plurals name="web_entries"><item quantity="one">%1$s Eintrag</item><item quantity="other">%1$s Einträge</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">%1$s Eintrag wieder herstellen?</item><item quantity="other">Die %1$s Einträge wieder herstellen?</item></plurals>
     <string name="web_replaced">Ersetzt:</string>
     <string name="web_removed_4">Entfernt:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: %2$s Playlists gelesen, %3$s nicht abspielbare Einträge.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s: %2$s Playlist gelesen</item><item quantity="other">%1$s: %2$s Playlists gelesen</item></plurals>
     <string name="web_everything_plays">Alles lässt sich abspielen.</string>
     <string name="web_replace_with">Durch %1$s — %2$s ersetzen</string>
     <string name="web_apply_to">Auf %1$s anwenden</string>
@@ -2165,6 +2165,7 @@
     <string name="web_exact_copies_keep_only">Exakte Kopien behalten nur, was ihre Quelle hat: Der nächste Lauf dieser Syncs kann einen der beiden entfernen: %1$s.</string>
     <string name="web_iphone_alpha">Hast du ein iPhone? Teste die Alpha: kostenlos, vom Computer aus installiert. %1$sAnleitung&lt;/a></string>
     <string name="web_it_had_got_to_song">Er war bei Titel %1$s von %2$s: Was er bis dahin gefunden hat, bleibt und wird nicht erneut gesucht.</string>
+    <string name="web_rules_pick_below">Unten gewählte Liste nehmen</string>
     <string name="web_wanted_itself">Wird von selbst gespeichert und gesendet</string>
     <string name="web_wanted_not_set">Noch nicht eingerichtet: ein Ordner auf diesem Server oder Lidarr</string>
     <string name="web_wanted_written">geschrieben: %1$s</string>

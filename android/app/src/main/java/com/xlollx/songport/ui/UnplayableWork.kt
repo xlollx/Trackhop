@@ -47,7 +47,7 @@ internal object UnplayableWork {
         return start(fix.provider, undoing = true) { onProgress ->
             val text = try {
                 val u = LibraryTools.undoUnplayable(ctx.env, provider, fix, onProgress)
-                said(ctx.getString(R.string.unplayable_undone, u.back), if (u.atEnd) ctx.getString(R.string.unplayable_undone_at_end) else "")
+                said(ctx.resources.getQuantityString(R.plurals.unplayable_undone, u.back, u.back), if (u.atEnd) ctx.getString(R.string.unplayable_undone_at_end) else "")
             } catch (e: CancellationException) { throw e } catch (e: Exception) { e.userMessage(ctx) }
             PutBacks.say(PutBacks.Done(text, null))
         }

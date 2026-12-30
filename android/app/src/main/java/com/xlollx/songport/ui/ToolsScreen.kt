@@ -436,7 +436,7 @@ private fun PartTitle(text: String, service: MusicProvider? = null) {
             Box(Modifier.clearAndSetSemantics {}) { ProviderBadge(service, 28.dp, accountRing(service.id)) }
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        WholeWords(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
     }
 }
 

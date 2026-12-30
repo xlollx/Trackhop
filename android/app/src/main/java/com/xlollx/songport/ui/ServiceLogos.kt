@@ -350,16 +350,9 @@ private fun Tile(t: ServiceTile, on: Boolean, width: Dp, height: Dp, onSelect: (
             ) { Text(account, color = scheme.inverseOnSurface, fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold) }
         }
         androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
-        // A name of one word is never broken in two: with large text it is made smaller to fit the tile.
-        if (name.none { it.isWhitespace() }) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides if (on) scheme.onSurface else scheme.onSurfaceVariant) {
-            FittedLine(
-                name, MaterialTheme.typography.labelMedium.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-                minSize = 6.sp,
-            )
-        } else Text(
-            name, style = MaterialTheme.typography.labelMedium, maxLines = if (detail == null) 2 else 1,
+        WholeWords(
+            name, style = MaterialTheme.typography.labelMedium.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), maxLines = if (detail == null) 2 else 1,
             fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             color = if (on) scheme.onSurface else scheme.onSurfaceVariant,
         )
