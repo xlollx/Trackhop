@@ -1156,7 +1156,8 @@ and no number is shown, saved, logged or sent, and no AI is asked. A reverse pro
 limit of its own for uploads. Also `trackhop songs result.json` and `POST /api/v1/tools/chat`.
 See [Turn a chat into a playlist](chat-to-playlist).
 
-**Playlists for NewPipe** (since 2.6) adds playlists to a copy of your own NewPipe backup. In
+**Playlists for NewPipe** (since 2.6; on the page of the *File playlists*, under *Other apps*) adds
+playlists to a copy of your own NewPipe backup. In
 NewPipe, *Settings › Backup and restore › Export database*; here, choose that `.zip` and the
 playlists; then import the new file in NewPipe, which replaces what it has with what is in the file.
 Everything else in it is as it was, and your backup is not changed: keep it, importing it again
