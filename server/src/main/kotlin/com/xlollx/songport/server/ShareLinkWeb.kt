@@ -50,7 +50,7 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
     val all = if (some) runBlocking { LinkTwins.candidates(env, p.id, playlist.id) } else emptyList()
     // "chosen" says the form was sent: a box left unticked is not in it.
     val chosen = r.query["chosen"] == "1"
-    fun on(c: LinkTwins.Candidate) = c.fits && (!chosen || r.query["with_${c.twin.service}"] == "on")
+    fun on(c: LinkTwins.Candidate) = c.fits && (!chosen || r.query["with_${c.twin.service}"] == "1")
     val parts = ShareLink.parts(playlist.name, tracks, all.filter(::on).map { it.twin })
     val rows = parts.joinToString("") { b ->
         val qr = ShareLink.qrSvg(b.url)
@@ -72,7 +72,7 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
             LinkTwins.Reach.NOBODY -> env.text("link_twins_private")
             LinkTwins.Reach.UNKNOWN -> env.text("link_twins_unknown", c.twin.name)
         }
-        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}" value="on"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> ${logo(c.twin.service, 28)} <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 72px)"><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></label>""" +
+        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}" value="1"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> ${logo(c.twin.service, 28)} <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 72px)"><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></label>""" +
             if (c.canOpen) """<p style="margin:0 0 8px"><button form="open_${h(c.twin.service)}" class="secondary">${h(env.text(if (c.byLinkOnly) "link_twins_make_by_link" else "link_twins_make_public", c.twin.name))}</button></p>""" else ""
     }
     // Forms do not nest: the one of each button above, which changes a playlist, comes after the one of the choice.
