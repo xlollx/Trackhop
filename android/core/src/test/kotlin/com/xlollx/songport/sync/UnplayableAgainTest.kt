@@ -32,7 +32,12 @@ class UnplayableAgainTest {
         override val detectsUnplayable: Boolean get() = true
         override val canReorder: Boolean get() = true
         override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) { lists[playlistId] = ordered.toMutableList() }
-        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { onAdd?.invoke(); super.addTracks(ctx, playlistId, tracks) }
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+            onAdd?.invoke()
+            super.addTracks(ctx, playlistId, tracks.filter { it.id !in refuses })
+            tracks.filter { it.id in refuses }.let { no -> if (no.isNotEmpty()) throw com.xlollx.songport.model.TracksRefused(no.associate { it.id to "not here" }) }
+        }
+        var refuses = emptySet<String>()
     }
 
     private fun song(id: String, title: String = "Song $id", plays: Boolean? = true) = Track(id, title, listOf("Band"), "Album", 200_000, available = plays)
@@ -146,6 +151,19 @@ class UnplayableAgainTest {
         val there = dead("d1")
         put("d1", song("n1", "One"))
         assertEquals("n1" to true, runBlocking { LibraryTools.proposeReplacement(env, s, there) }!!.let { it.track.id to it.sure })
+    }
+
+    /** The service does not take an old entry back: its new version stays, so the song is not lost, and the others are undone, once. */
+    @Test fun anOldEntryRefusedByTheUndoKeepsItsNewVersion() = runBlocking {
+        LibraryTools.applyUnplayable(env, s, playlist, listOf(dead("d1") to song("n1", "One"), dead("d2") to song("n2", "Two")), emptyList())
+        s.refuses = setOf("d1")
+        repeat(2) {
+            assertEquals("not here", runCatching { LibraryTools.undoUnplayable(env, s, fix()) }.exceptionOrNull()?.message)
+            assertEquals(listOf("a", "n1", "b", "d2"), ids())
+        }
+        s.refuses = emptySet()
+        assertEquals(1, LibraryTools.undoUnplayable(env, s, fix()).back)
+        assertEquals(listOf("a", "d1", "b", "d2"), ids())
     }
 
     @Test fun aVersionIsAskedAboutByItsIdBeforeItIsChosen() {

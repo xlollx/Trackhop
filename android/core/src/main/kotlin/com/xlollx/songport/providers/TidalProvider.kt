@@ -574,7 +574,10 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
                 jsonObj("data" to jsonArr(chunk.map { mapOf("type" to "tracks", "id" to it.id) })))
             j["meta"]["skipped"].arr.filter { it["reason"].str == "NOT_FOUND" }.forEach { skipped[it["id"].str ?: return@forEach] = "$displayName: not available" }
         }
-        if (skipped.isNotEmpty()) throw com.xlollx.songport.model.TracksRefused(skipped)
+        if (skipped.isEmpty()) return
+        ctx.log("tidal", "${skipped.size} of ${tracks.size} tracks passed over by an add, not available: ${skipped.keys.take(20).joinToString(", ")}")
+        // A sync finds it out at its next run, as it always did.
+        if (MusicProvider.wantsEachAdded()) throw com.xlollx.songport.model.TracksRefused(skipped)
     }
 
     /** The liked tracks TIDAL skipped as liked already (`meta.skipped`, ALREADY_PRESENT): present, not added. */

@@ -688,7 +688,19 @@ interface MusicProvider {
         override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
     }
 
+    /**
+     * An add that takes something else out once it is in ("Unplayable tracks"): a service that answers yes and names
+     * the tracks it passed over (TIDAL) then fails with them ([com.xlollx.songport.model.TracksRefused]).
+     */
+    object EachAdded : kotlin.coroutines.CoroutineContext.Element {
+        object Key : kotlin.coroutines.CoroutineContext.Key<EachAdded>
+        override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
+    }
+
     companion object {
+        /** True inside [EachAdded]. */
+        suspend fun wantsEachAdded(): Boolean = kotlin.coroutines.coroutineContext[EachAdded.Key] != null
+
         /** True inside [OrderedAdds]. */
         suspend fun addsInOrder(): Boolean = kotlin.coroutines.coroutineContext[OrderedAdds.Key] != null
 

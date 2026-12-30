@@ -143,6 +143,9 @@ class TidalUnplayableContractTest : ContractTest() {
         skips = setOf("11")
         assertEquals(true, runCatching { LibraryTools.applyUnplayable(env, td, playlist, listOf(dead("901") to song("11")), emptyList()) }.isFailure)
         assertEquals(listOf("1", "901"), ids())
+        // Everywhere else an add goes on with the others, as it always did.
+        td.addTracks(env, "P", listOf(song("11"), song("12")))
+        assertEquals(listOf("1", "901", "12"), ids())
     }
 
     /** What is kept of a track to read a list quicker does not hide that it no longer plays. */

@@ -342,7 +342,7 @@ object LibraryTools {
         for ((i, pair) in adds.withIndex()) {
             onProgress(Progress(Progress.Step.ADDING, i, total))
             try {
-                provider.addTracks(ctx, playlist.id, listOf(pair.second))
+                withContext(MusicProvider.EachAdded) { provider.addTracks(ctx, playlist.id, listOf(pair.second)) }
                 applied += pair
                 SongSwaps.byTrackhop(ctx, provider.id, playlist.id, pair.first.track, pair.second)
                 if (putIn) PutIn.put(ctx, provider.id, pair.first.track.id, pair.second.id)
@@ -554,11 +554,20 @@ object LibraryTools {
         if (provider.canRemoveTracks) {
             if (back.isNotEmpty()) try {
                 onProgress(Progress(Progress.Step.ADDING, 0, back.size))
-                provider.addTracks(ctx, fix.playlistId, back)
+                withContext(MusicProvider.EachAdded) { provider.addTracks(ctx, fix.playlistId, back) }
+            } catch (e: com.xlollx.songport.model.TracksRefused) {
+                // An old entry the service does not take back: its new version stays, or the song would be lost. The others go on.
+                val (no, yes) = fix.swaps.partition { !it.stays && it.removed.id in e.refused }
+                if (yes.isNotEmpty()) {
+                    val mine = yes.mapNotNullTo(ArrayList()) { it.added }
+                    val theirs = out.filter { o -> mine.indexOfFirst { it.itemId != null && it.itemId == o.itemId || it.id == o.id }.also { if (it >= 0) mine.removeAt(it) } >= 0 }
+                    undoWrite(ctx, provider, fix.copy(swaps = yes.map { it.copy(stays = true) }), theirs, gone.filter { id -> no.none { it.added?.id == id } }, seen, onProgress)
+                }
+                keepFix(ctx, fix.copy(swaps = no))
+                throw inWords(e)
             } catch (e: Exception) {
                 val not = when (e) {
                     is com.xlollx.songport.model.AddsLimited -> e.notAdded
-                    is com.xlollx.songport.model.TracksRefused -> e.refused.keys
                     else -> null
                 }
                 if (not != null) keepFix(ctx, fix.copy(swaps = fix.swaps.map { if (it.removed.id in not) it else it.copy(stays = true) }))
