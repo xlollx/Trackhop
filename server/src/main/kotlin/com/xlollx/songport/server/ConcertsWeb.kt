@@ -28,12 +28,15 @@ internal object ConcertTexts {
     val GAP_IT get() = tx("web_in_italy_concerts_sold_only_on")
     val GAP get() = tx("concerts_coverage")
     val UNOFFICIAL get() = tx("concerts_sources_unofficial")
+    /** Only where a browser of the app's own reads TicketOne's pages: the iPhone, as Android. */
+    val TICKETONE get() = tx("concerts_sources_ticketone")
 
     /** Where a date's tickets are, as its link says. */
     fun tickets(s: Concerts.Source, url: String = ""): String = when (s) {
         Concerts.Source.TICKETMASTER -> tx("concerts_on_ticketmaster")
         Concerts.Source.SITE -> Concerts.siteName(url).ifEmpty { s.label }
         Concerts.Source.VIVATICKET -> tx("concerts_on_vivaticket")
+        Concerts.Source.TICKETONE -> tx("concerts_on_ticketone")
         Concerts.Source.SPOTIFY -> tx("web_on_spotify_unofficial")
         else -> s.label
     }
@@ -46,7 +49,9 @@ internal object ConcertTexts {
 
     fun spotify(r: Concerts.Result) = r.artists.any { a -> a.events.any { e -> e.source == Concerts.Source.SPOTIFY || e.alsoOn.any { it.source == Concerts.Source.SPOTIFY } } }
 
-    private val Concerts.Source.unofficialSite: Boolean get() = unofficial && this != Concerts.Source.SPOTIFY
+    fun ticketOne(r: Concerts.Result) = r.artists.any { a -> a.events.any { e -> e.source == Concerts.Source.TICKETONE || e.alsoOn.any { it.source == Concerts.Source.TICKETONE } } }
+
+    private val Concerts.Source.unofficialSite: Boolean get() = unofficial && this != Concerts.Source.SPOTIFY && this != Concerts.Source.TICKETONE
 
     fun limited(shown: Int, total: Int) = tx("web_only_the_artists_the_playlist_holds", shown, total)
 
@@ -54,7 +59,7 @@ internal object ConcertTexts {
     fun notes(r: Concerts.Result): List<String> = listOfNotNull(
         QUOTA.takeIf { r.quotaHit }, REFUSED.takeIf { r.keyRefused }, NO_KEY.takeIf { !r.ticketmaster },
         limited(r.artists.size, r.total).takeIf { r.total > r.artists.size },
-        if (Concerts.ticketOneGap(r.country)) GAP_IT else GAP,
+        if (Concerts.ticketOneGap(r.country) && !r.ticketOneRead) GAP_IT else GAP,
     )
 }
 
@@ -108,7 +113,7 @@ internal fun concertsJson(r: Concerts.Result): JsonObject = buildJsonObject {
         }
     }))
     put("attribution", (if (r.ticketmaster) tx("web_concert_data_from_ticketmaster_and") else tx("web_concert_data_from_musicbrainz")) +
-        (if (ConcertTexts.unofficial(r)) " " + ConcertTexts.UNOFFICIAL else "") + (if (ConcertTexts.spotify(r)) " " + ConcertTexts.SPOTIFY else ""))
+        (if (ConcertTexts.unofficial(r)) " " + ConcertTexts.UNOFFICIAL else "") + (if (ConcertTexts.ticketOne(r)) " " + ConcertTexts.TICKETONE else "") + (if (ConcertTexts.spotify(r)) " " + ConcertTexts.SPOTIFY else ""))
 }
 
 /** GET /api/v1/concerts?service=&playlist=&country= */
@@ -214,6 +219,7 @@ private fun concertsHtml(playlist: String, r: Concerts.Result): String = buildSt
     }
     append("""<p class="muted">${if (r.ticketmaster) th("web_concert_data_from_ticketmaster_and") else th("web_concert_data_from_musicbrainz")}</p>""")
     if (ConcertTexts.unofficial(r)) append("""<p class="muted">${h(ConcertTexts.UNOFFICIAL)}</p>""")
+    if (ConcertTexts.ticketOne(r)) append("""<p class="muted">${h(ConcertTexts.TICKETONE)}</p>""")
     if (ConcertTexts.spotify(r)) append("""<p class="muted">${h(ConcertTexts.SPOTIFY)}</p>""")
 }
 

@@ -61,7 +61,7 @@ interface PhoneViewEvents {
 }
 
 /** Called once, before the start; not in the edition for Apple's shop. */
-fun phoneBrowses(views: PhoneViews) { BrowserEngine.own = PhoneBrowser(views); SpotifyWebServerProvider.worksHere = true }
+fun phoneBrowses(views: PhoneViews) { BrowserEngine.own = PhoneBrowser(views); SpotifyWebServerProvider.worksHere = true; PhoneTicketOne(views).start() }
 
 fun phoneNote(text: String) = Log.add("browser", text)
 
@@ -261,4 +261,7 @@ fun phonePretends(at: String) {
     AppleKeyPage.musicKit = at
 }
 private var pretended: String? = null
+/** Where a page of a site is really read: the tests' own server, when there is one. */
+internal fun pretendedAddress(url: String): String = pretended?.let { "$it/as/" + url.removePrefix("https://") } ?: url
+internal fun realAddress(url: String): String = real(url) ?: url
 private fun real(url: String?): String? = pretended?.let { p -> url?.takeIf { it.startsWith("$p/as/") }?.let { "https://" + it.removePrefix("$p/as/") } } ?: url

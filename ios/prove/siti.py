@@ -44,6 +44,7 @@ def page(h, path, q):
     if service == "apple":
         if what == "ask": return html("<h1>A made-up Apple</h1><a id=allow href=/site/apple/yes>Allow</a>")
         return html("<h1>Signed in</h1><script>opener.postMessage({token:'%s'},'*');close()</script>" % APPLE_USER)
+    if service == "ticketone": h.send(200, "", "text/plain"); return True
     if service not in KEEP and service not in STORE and service not in CALLS: return False
     known = all(c in h.headers.get("Cookie", "") for c in KEEP.get(service, []))
     if what == "home/robots.txt": h.send(200, "User-agent: *\n", "text/plain"); return True
@@ -68,6 +69,15 @@ def api(h, host, path, q, raw):
         if path.endswith("/browse"): return ok({"contents": {"items": [{"musicTwoRowItemRenderer": {"navigationEndpoint": {"browseEndpoint": {"browseId": "VLpl-1"}}, "title": {"runs": [{"text": "Made-up mix"}]}, "subtitle": {"runs": [{"text": "3 songs"}]}}}]}})
         if path.endswith("/account/account_menu"): return ok({"accountName": {"runs": [{"text": "yt tester"}]}})
         return ok("<script>ytcfg.set({\"INNERTUBE_CLIENT_VERSION\":\"1.20261201.01.00\"})</script>", kind="text/html")
+    if host == "www.ticketone.it":
+        note(h, "ticketone " + path)
+        if "Nobody" in h.path: return ok(CSS + "<h1>Access denied</h1>", kind="text/html")
+        day = "%d-06-04T21:00:00+02:00" % (time.gmtime().tm_year + 1)
+        event = json.dumps({"@context": "https://schema.org", "@type": "MusicEvent", "name": "The Made Ups", "startDate": day, "url": "https://www.ticketone.it/event/the-made-ups-live-1/",
+                            "performer": {"@type": "MusicGroup", "name": "The Made Ups"}, "location": {"@type": "Place", "name": "Made-up Arena", "address": {"@type": "PostalAddress", "addressLocality": "MILANO", "addressCountry": "IT"}}})
+        # Behind a cookie banner first; "only necessary" shows the dates.
+        return ok(CSS + """<h1>Search</h1><div id=onetrust-banner-sdk style="padding:9px"><button id=onetrust-accept-btn-handler onclick="document.title='all'">Accept all</button><button id=onetrust-reject-all-handler>Only necessary</button></div>
+<script>document.getElementById('onetrust-reject-all-handler').onclick=function(){fetch('/site/ticketone/necessary');this.parentNode.remove();var s=document.createElement('script');s.type='application/ld+json';s.textContent=%s;document.body.appendChild(s)}</script>""" % json.dumps(event), kind="text/html")
     if host == "music.apple.com": return ok("<script src=\"/assets/index-madeup.js\"></script>" if path in ("/", "/us/browse") else "no token here", kind="text/html")  # Only the player's own calls have it.
     if host in ("amp-api.music.apple.com", "api.music.apple.com"):
         if auth != "Bearer " + APPLE_DEV and not auth.startswith("Bearer eyJ"): return ok({}, 401)

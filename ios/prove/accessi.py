@@ -25,7 +25,7 @@ def ask(port, method, path, form=None, follow=True):
             for k, v in r.getheaders():
                 if k.lower() == "set-cookie": n, _, x = v.split(";")[0].partition("="); jar[n] = x
         to = r.getheader("Location")
-        if not (to and follow): return r.status, text
+        if not (to and follow): return r.status, to or text
         method, path, form = "GET", to.replace("http://127.0.0.1:%d" % port, ""), None
     return 599, ""
 
@@ -92,12 +92,26 @@ def one(port, service, name, who, first, hidden):
         check(ua and all(face[0] in x and not (face[1] and face[1] in x) for x in ua), "%s: the %s shows %s" % (service, what, ua))
 
 
+def concerts(port):
+    """Tools › Concerts in Italy: TicketOne's page read out of sight, its cookie banner answered with "only necessary", a check page left alone."""
+    print("ticketone"); mark = len(site("/seen"))
+    text = ask(port, "POST", "/tools/concerts", {"service": "csv", "playlist": "Concerts", "country": "IT"}, follow=False)[1]
+    task = re.search(r"/tools/task/[\w-]+", text)
+    if not check(task, "ticketone: no search began: " + plain(text)[-300:]): return
+    text = until(lambda: (lambda t: t if "The Made Ups" in t and "Tickets on TicketOne" in t or "No date" in t else None)(ask(port, "GET", task.group())[1]), 60) or ask(port, "GET", task.group())[1]
+    check("%d-06-04" % (time.gmtime().tm_year + 1) in text and "Made-up Arena" in text and "Tickets on TicketOne (unofficial)" in text, "ticketone: no date: " + plain(text)[-700:])
+    check("opened out of sight on this phone" in text, "ticketone: how it is read is not said")
+    seen = [x for x in site("/seen")[mark:] if "ticketone" in x["path"]]
+    check([x["path"] for x in seen][:2] == ["ticketone /search/", "/site/ticketone/necessary"] and OWN[0] in seen[0]["ua"], "ticketone: asked %s" % seen)
+
+
 # Nothing that can be read without touching the page says somebody is signed in: "Done" does, as Android's button.
 BY_HAND = {"tunefind_web", "qobuz_web"}
 
 
 def main():
     folder = tempfile.mkdtemp(); port = 0
+    os.mkdir(folder + "/csv"); open(folder + "/csv/Concerts.csv", "w").write("Title,Artist\nA made-up song,The Made Ups\n")
     p = subprocess.Popen([PROGRAM, folder, "en-US", "0", "http://127.0.0.1:%d" % FAKE, "full"], env=dict(os.environ, TRACKHOP_FILES=FILES, TRACKHOP_VIEWS="1"), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
     log = open(OUT + "/accessi.log", "w")
     for line in p.stdout:
@@ -111,6 +125,7 @@ def main():
             try: one(port, *one_of)
             except Exception as e: check(False, "%s: %s: %s" % (one_of[0], type(e).__name__, e))
             for left in site("/views/windows"): site("/views/cancel?view=" + left["view"])
+    if not ONLY or "ticketone" in ONLY: concerts(port)
     if not ONLY or "ytm" in ONLY:
         calls = [l for l in open(OUT + "/siti.log") if " /youtubei/" in l]
         check(any(l.split()[1] == "-" for l in calls), "ytm: its calls did not go out from a page of the site: %s" % calls[-3:])
