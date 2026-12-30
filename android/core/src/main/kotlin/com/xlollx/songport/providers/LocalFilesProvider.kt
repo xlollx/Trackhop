@@ -104,6 +104,11 @@ object LocalFilesProvider : MusicProvider {
         return if (f.exists()) CsvCodec.parse(read(f)) else emptyList()
     }
 
+    /** Every song of the File playlists that has a path, once for each path; dated backups left out ([allTracks]). */
+    fun locatedTracks(ctx: Env): List<Track> = dir(ctx).listFiles { f -> f.extension == "csv" && !STAMP_TAIL.containsMatchIn(f.nameWithoutExtension) }.orEmpty()
+        .sortedWith(compareByDescending<File> { it.lastModified() }.thenBy { it.name })
+        .flatMap { f -> try { CsvCodec.parse(read(f)).filter { it.path != null } } catch (e: java.io.IOException) { emptyList() } }.distinctBy { it.path }
+
     /**
      * The source of "Copy stars for the whole library" (#102): every File playlist read as one list,
      * never a file of its own (not listed, no version).

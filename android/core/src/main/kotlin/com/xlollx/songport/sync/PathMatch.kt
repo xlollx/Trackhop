@@ -103,6 +103,9 @@ object PathMatch {
         return if (n.length > 2 && n.startsWith('[') && n.endsWith(']')) n.substring(1, n.length - 1).trim() else n
     }
 
+    /** The path of a `file:` address as the disk has it. */
+    internal fun decoded(s: String): String = decode(s)
+
     /** `%20` and the like as UTF-8 bytes; what is not UTF-8 stays as written. */
     private fun decode(s: String): String = ESCAPE.replace(s) { m ->
         val bytes = m.value.split('%').filter { it.isNotEmpty() }.map { it.toInt(16).toByte() }.toByteArray()
