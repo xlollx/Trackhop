@@ -183,6 +183,8 @@ class KkboxProvider(override val slot: String = "") : CredentialsProvider() {
                 uri = t["url"].str,
                 explicit = (t["explicitness"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toBooleanStrictOrNull(),
                 year = album["release_date"].str?.take(4)?.toIntOrNull() ?: 0,
+                trackNo = t["track_number"].int ?: 0,
+                albumArtist = album["artist"]["name"].str.orEmpty(),
             )
         }
 

@@ -99,6 +99,10 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
             mbids = m["Guid"].arr.mapNotNull { g -> g["id"].str?.takeIf { it.startsWith("mbid://") }?.let { MusicBrainz.mbid(it.removePrefix("mbid://")) } },
             // The file (Media.Part.file), which Plex lists with a track: the same file as a library's song is that song (#103).
             path = fileOf(m),
+            // Plex files a song under the album's artist (grandparentTitle); another one of the song's own is originalTitle.
+            trackNo = m["index"].int ?: 0,
+            discNo = m["parentIndex"].int ?: 0,
+            albumArtist = m["grandparentTitle"].str.orEmpty(),
         )
     }
 
