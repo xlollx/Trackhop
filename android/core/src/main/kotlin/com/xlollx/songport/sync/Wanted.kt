@@ -148,7 +148,8 @@ object Wanted {
      * catalogue said of it before ([IsrcOracle.cached]). Neither changes an entry's id.
      */
     fun list(data: StoreData, known: (String?) -> MusicBrainz.Known? = { null }, filter: Filter = Filter(), catalogue: (Track) -> Track = { it }): List<Want> =
-        collect(data, known, filter.scope, filter.on, catalogue).filter { w -> keep(w, filter, data.syncs) }
+        // A sync that is off asks for nothing; one asked for by name is answered, off or not.
+        collect(data, known, filter.scope, filter.on, catalogue, offToo = !filter.sync.isNullOrBlank()).filter { w -> keep(w, filter, data.syncs) }
 
     /**
      * [list] with everything this device already looked up (never a request): MusicBrainz's ids and
@@ -189,10 +190,11 @@ object Wanted {
 
     private class Item(val track: Track, val from: From, val seen: Long)
 
-    private fun collect(data: StoreData, known: (String?) -> MusicBrainz.Known?, scope: Scope = Scope.SERVERS, on: String? = null, catalogue: (Track) -> Track = { it }): List<Want> {
+    private fun collect(data: StoreData, known: (String?) -> MusicBrainz.Known?, scope: Scope = Scope.SERVERS, on: String? = null, catalogue: (Track) -> Track = { it }, offToo: Boolean = false): List<Want> {
         val items = ArrayList<Item>()
         val target = on?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         for (job in data.syncs) {
+            if (!job.enabled && !offToo) continue
             if (scope == Scope.SERVERS && !isServer(job.target.provider)) continue
             if (target != null && !sameService(job.target.provider, target)) continue
             val run = lastRun(data, job) ?: continue
@@ -291,7 +293,8 @@ object Wanted {
     /**
      * Brings the memory up to date with the syncs' last runs: a new entry gets today as its first
      * sighting, an entry no longer missing is forgotten (back later, it is news again). Returns the
-     * new entries; none the first time ever, when everything already missing is old news.
+     * new entries; none the first time ever, when everything already missing is old news. What only a sync
+     * that is off misses keeps its date and its tick, and is no news: turned on again, the list is as it was.
      */
     fun refresh(store: FileStore, now: Long = System.currentTimeMillis(), known: (String?) -> MusicBrainz.Known? = { null }): List<Want> {
         var added: List<Want> = emptyList()
@@ -300,10 +303,11 @@ object Wanted {
             val news = ArrayList<Want>()
             val marks = HashMap<String, WantedMark>()
             val used = HashSet<String>()
-            for (w in collect(d, known)) {
+            val on = d.syncs.filter { it.enabled }.mapTo(HashSet()) { it.id }
+            for (w in collect(d, known, offToo = true)) {
                 val from = (listOf(w.id) + w.keys).firstOrNull { it in d.wanted }
                 if (from != null) used += from
-                marks[w.id] = from?.let { d.wanted.getValue(it).copy(until = 0) } ?: WantedMark(if (first) w.firstSeen else now).also { if (!first && w.syncs.any { !it.syncId.startsWith(ORIGIN_PREFIX) }) news += w.copy(firstSeen = now) }
+                marks[w.id] = from?.let { d.wanted.getValue(it).copy(until = 0) } ?: WantedMark(if (first) w.firstSeen else now).also { if (!first && w.syncs.any { it.syncId in on }) news += w.copy(firstSeen = now) }
             }
             added = news
             // A backup's "got it", until its sync has run here.
@@ -312,6 +316,9 @@ object Wanted {
         }
         return added
     }
+
+    /** The syncs whose missing songs are on the servers' list. When it changes (one turned off or on, or deleted), what was saved or sent is out of date. */
+    fun counted(data: StoreData): String = data.syncs.filter { it.enabled && isServer(it.target.provider) }.map { it.id }.sorted().joinToString(",")
 
     /** Ticks ([got]) or unticks the entries with these ids; returns how many changed. */
     fun mark(store: FileStore, ids: Collection<String>, got: Boolean): Int {

@@ -98,6 +98,32 @@ class WantedTest {
         assertEquals(1, Wanted.refresh(store, now = t0 + 9 * day).size)
     }
 
+    /** A sync turned off kept sending its songs to the list, its folder and the server (owner, 30/12). */
+    @Test fun aSyncThatIsOffAsksForNothingAndComesBackAsItWas() {
+        val on = job("a", "spotify", "jellyfin"); val b = job("b", "deezer", "jellyfin")
+        put(listOf(on, b), listOf(run("a", t0, hey, other), run("b", t0, heyLive)))
+        Wanted.refresh(store, t0)
+        val paranoid = Wanted.list(store.data).first { it.title == "Paranoid" }.id
+        Wanted.mark(store, listOf(paranoid), true)
+        assertEquals("a,b", Wanted.counted(store.data))
+
+        store.update { d -> d.copy(jobs = listOf(on.copy(enabled = false), b)) }
+        assertEquals(listOf("Hey Jude (Live)"), Wanted.list(store.data).map { it.title })
+        assertEquals(1, Wanted.list(store.data, filter = Wanted.Filter(scope = Wanted.Scope.ALL)).size)
+        assertEquals("b", Wanted.counted(store.data))
+        // Asked for by name, from its own page, it answers.
+        assertEquals(listOf("Hey Jude"), Wanted.list(store.data, filter = Wanted.Filter(sync = "a")).map { it.title })
+        // The other sync goes on running meanwhile: nothing of the one that is off is news, or forgotten.
+        assertEquals(emptyList<Wanted.Want>(), Wanted.refresh(store, t0 + 9 * day))
+
+        store.update { d -> d.copy(jobs = listOf(on, b)) }
+        assertEquals(emptyList<Wanted.Want>(), Wanted.refresh(store, t0 + 10 * day))
+        val back = Wanted.list(store.data, filter = Wanted.Filter(withGot = true))
+        assertEquals(setOf("Hey Jude", "Hey Jude (Live)", "Paranoid"), back.map { it.title }.toSet())
+        assertTrue(back.first { it.title == "Paranoid" }.got)
+        assertEquals(t0, back.first { it.title == "Hey Jude" }.firstSeen)
+    }
+
     @Test fun tickedEntriesAreHiddenUntilAskedFor() {
         put(listOf(job("a", "spotify", "jellyfin")), listOf(run("a", t0, hey, other)))
         val id = Wanted.list(store.data).first { it.title == "Paranoid" }.id
