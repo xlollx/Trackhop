@@ -1014,7 +1014,8 @@ internal fun FilesCard(
             }
             Spacer(Modifier.height(6.dp))
             Text(stringResource(LocalFilesProvider.noteRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (NewPipeTool.here) Text(stringResource(NewPipeTool.backups), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // On the page of the File playlists it is under "Other apps", with the way back to NewPipe.
+            if (NewPipeTool.here && onOpenInTools != null) Text(stringResource(NewPipeTool.backups), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // The how-to only while there is nothing yet: once files exist, the list speaks for itself.
             if (lists.isEmpty()) {
                 Spacer(Modifier.height(6.dp))
@@ -1035,6 +1036,8 @@ internal fun FilesCard(
             Spacer(Modifier.height(8.dp))
             // Wraps where the two do not fit side by side (a narrow phone, a large font).
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
+                // Without a playlist there is no Manage yet: the way to the folder that can bring the first ones (#267).
+                if (lists.isEmpty()) TextButton(onClick = onManage) { Text(stringResource(R.string.fwatch_title)) }
                 TextButton(onClick = { onOpenInTools?.invoke(FilesStart.PASTE) ?: run { pasteOpen = true } }) { Text(stringResource(R.string.paste_list)) }
                 Button(onClick = { onOpenInTools?.invoke(FilesStart.IMPORT) ?: launchImport() }) {
                     Text(stringResource(R.string.csv_import))

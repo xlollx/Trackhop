@@ -175,6 +175,7 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
                     trackCount = p["contentDetails"]["itemCount"].int ?: -1,
                     imageUrl = thumbnail(p["snippet"]),
                     isPublic = p["status"]["privacyStatus"].str?.let { it == "public" },
+                    byLink = p["status"]["privacyStatus"].str == "unlisted",
                 )
             }
             page = j["nextPageToken"].str
@@ -442,11 +443,15 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
 
     /** An update must carry the title as well, so the current snippet is read first. */
     override val canSetVisibility: Boolean get() = true
-    override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
+    override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) = setPrivacy(ctx, playlistId, if (public) "public" else "private")
+    override val canOpenByLink: Boolean get() = true
+    override suspend fun openPlaylistByLink(ctx: Env, playlistId: String) = setPrivacy(ctx, playlistId, "unlisted")
+
+    private suspend fun setPrivacy(ctx: Env, playlistId: String, privacy: String) {
         val snippet = snippet(ctx, playlistId)
         counted(ctx, QuotaMeter.COST_WRITE) {
             api(ctx, "PUT", "$API/playlists?part=snippet,status", jsonObj(
-                "id" to playlistId, "snippet" to snippet, "status" to mapOf("privacyStatus" to if (public) "public" else "private"),
+                "id" to playlistId, "snippet" to snippet, "status" to mapOf("privacyStatus" to privacy),
             ))
         }
     }

@@ -62,8 +62,9 @@ object FileUpdate {
     /**
      * The songs that the file [fileName] ([open] gives it from its start, each time) has for [playlistId]: all of
      * them, or of a library with several playlists the one of that name. Throws [Refused] and never writes.
+     * [alone]: only a file that is one playlist, for a reading nobody asked for ([FolderWatch]).
      */
-    fun read(env: Env, playlistId: String, fileName: String, liked: String, progress: (Long) -> Unit = {}, cancelled: () -> Boolean = { false }, open: () -> InputStream): Read {
+    fun read(env: Env, playlistId: String, fileName: String, liked: String, progress: (Long) -> Unit = {}, cancelled: () -> Boolean = { false }, alone: Boolean = false, open: () -> InputStream): Read {
         val read = try {
             val backup = AppBackup.isOne(open)
             val library = when {
@@ -72,6 +73,7 @@ object FileUpdate {
                     open().use { ItunesLibrary.read(PlaylistFiles.reader(it), progress, cancelled) }
                 else -> null
             }
+            if (library != null && alone && library.worthPicking) throw Refused(Why.OTHER_PLAYLISTS, library.choices.size.toString(), "The file has ${library.choices.size} playlists: import it by hand.")
             if (library != null) ofLibrary(library, playlistId, fileName) else {
                 val s = env.store.data.settings
                 var leftOut = ItunesLibrary.LeftOut()

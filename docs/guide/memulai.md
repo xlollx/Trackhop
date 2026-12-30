@@ -82,6 +82,8 @@ kemudian angka-angkanya (akan ditambahkan, akan dihapus, sudah ada, tidak ditemu
 *Run now* tetap berada di bagian bawah. Lagu yang tidak ditemukan masuk ke **review**, tempat Anda dapat mencari sendiri
 di tujuan atau memilih saran; aplikasi akan mengingat pilihan Anda.
 
+**Apakah versi lagu bisa tertukar?** Trackhop mencari versi yang sama. Jika di tujuan lagu Anda hanya ada sebagai versi live, remix, akustik, atau karaoke, Trackhop tidak menambahkannya sendiri: lagu itu ditampilkan sebagai saran dan Anda yang memilih. Jika hanya sedikit ragu (edisi yang tidak dikenal, atau lagu live Anda yang di sana hanya ada versi studionya), lagu itu ditambahkan dan ditandai *To review*: *Looks right* mempertahankannya, *Change* menggantinya. Versi remaster dianggap lagu yang sama. Satu batasan: jika layanan tidak menyebutkan bahwa sebuah lagu adalah versi lain, Trackhop tidak bisa mengetahuinya.
+
 **Versi live**: lagu yang mencantumkan nama konser di subtitelnya dianggap sebagai versi live, meskipun tidak mengandung kata
 "live": iTunes Festival, BBC Session, Live Lounge, MTV, On Tour, dan dalam bahasa lain en vivo, ao
 vivo, dal vivo, en directo, en concert, atau Konzert. Penggunaan lagu dari album live (Live at…, Unplugged,

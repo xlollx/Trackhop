@@ -221,7 +221,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop notify on <channel>`, `off`, `rm` | Turns it on or off, or removes it. |
 | `trackhop notify test <channel>` | Sends a test message through a channel, named by its name or id; fails (exit 1) with the service's answer if it did not arrive. |
 | `trackhop webhook` | The [webhook](docker#api): its address, whether it is signed, its events. |
-| `trackhop webhook set <url>` | Sets it: `--secret S` to sign, `--events sync.started,sync.finished,sync.failed,backup.finished`. |
+| `trackhop webhook set <url>` | Sets it: `--secret S` to sign, `--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished`. |
 | `trackhop webhook off` | Turns it off. |
 
 **Other**
@@ -231,7 +231,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop status` | Version, syncs, what is running. |
 | `trackhop stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
 | `trackhop statistics` | Your syncs over time, as Tools › Statistics: runs that ended well or failed, tracks added and removed, the share not found now, the syncs that fail most, each sync, the last backup. `--days N` (30 unless said, up to 366), `--sync S`. `trackhop statistics runs [<sync>]` lists the run history itself (`--since 7d`, `--limit N`, `--offset N`). |
-| `trackhop settings`, `settings set <key> <value>` | The settings: `theme` (`system`, `light`, `dark`), `backupSchedule` (`manual`, `daily`, `weekly`), `backupFolder`, `backupKeepDays` (days the copies there are kept; `0`, the default, for ever), `wantedFolder`, `wantedFolderFormats` (`csv,simple_csv,m3u,text,json,lidarr`), `wantedFolderPerSync`, `updatesCheck`, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (never shown again: `lidarrApiKeySet` tells whether it is saved; changing `lidarrUrl` removes it), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `trackhop settings`, `settings set <key> <value>` | The settings: `theme` (`system`, `light`, `dark`), `backupSchedule` (`manual`, `daily`, `weekly`), `backupFolder`, `backupKeepDays` (days the copies there are kept; `0`, the default, for ever), `wantedFolder`, `wantedFolderFormats` (`csv,simple_csv,m3u,text,json,lidarr`), `wantedFolderPerSync`, `watchedFolder`, `updatesCheck`, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (never shown again: `lidarrApiKeySet` tells whether it is saved; changing `lidarrUrl` removes it), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 | `trackhop update` | Whether a new version is out and whether [one click](docker#update-with-one-click) can install it (Docker, the admin's). `--now` asks the updater beside Trackhop to install it: Trackhop restarts in a moment, and a sync that is running stops. |
 | `trackhop tasks`, `trackhop task <id>` | The background tasks (backups, duplicates) and one of them. |
 | `trackhop assistants` | (preview) The AI assistants that signed in with OAuth: what each may do, when it was connected and last used. `assistants revoke <assistant>` takes access back (`all`: from every one); `assistants allow <assistant> read,syncs.run` changes what it may do, wider or narrower, with no new sign-in. |

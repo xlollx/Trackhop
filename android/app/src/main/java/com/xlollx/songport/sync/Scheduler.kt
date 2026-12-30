@@ -79,6 +79,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         var batchStopped = true
         // A playlist of a collection (shared/Collections): the collection's list is read for news when due.
         if (scheduled) com.xlollx.songport.ui.CollectionUi.check(ctx, jobs)
+        // The files of the watched folder (#267), so that a sync from a File playlist starts from what they hold now.
+        if (scheduled && jobs.isNotEmpty()) WatchedFolderRun.look(ctx)
         // Le sync manuali possono durare piu' dei 10 minuti concessi a un lavoro in background
         // (migliaia di brani verso YouTube): in primo piano, con una notifica di avanzamento.
         // Every worker shares one notification (see SyncNotice): its content is all the syncs running.

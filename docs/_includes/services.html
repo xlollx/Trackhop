@@ -12,7 +12,7 @@
   <h1>{{ u.h1 }}</h1>
   <p class="tool-lead">{{ u.lead }}</p>
   <p class="svc-legend">{{ u.legend }}</p>
-  <p class="svc-jump">{{ u.jump }} {% for g in d.groups %}<a href="#{{ g[0] }}">{{ g[1][lang] | default: g[1].en }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</p>
+  <p class="svc-jump">{{ u.jump }} {% for g in d.groups %}<a href="#{{ g[0] }}">{{ g[1][lang] | default: g[1].en }}</a> · {% endfor %}<a href="#versions">{{ u.by_h }}</a></p>
   {%- for g in d.groups %}
   <h2 id="{{ g[0] }}">{{ g[1][lang] | default: g[1].en }}</h2>
   <table class="svc-table">
@@ -37,5 +37,39 @@
   </table>
   {%- endfor %}
   <p class="tool-muted">{{ u.quick }}</p>
+  {%- comment -%} What each version can do: worked out from the rows above and services.yml's "editions". A service with several rows has what any of its rows gives in that version. {%- endcomment %}
+  <h2 id="versions">{{ u.by_h }}</h2>
+  <p>{{ u.by_lead }}</p>
+  <table class="svc-table svc-by">
+    <thead><tr><th>{{ u.cols[0] }}</th>{% for e in d.editions %}<th>{{ e.name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {%- for r in d.rows -%}
+      {%- if r.name == "" -%}{%- continue -%}{%- endif -%}
+      {%- assign at = forloop.index0 -%}
+      {%- if r.name[lang] -%}{%- assign shown = r.name[lang] -%}{%- else -%}{%- assign shown = r.name -%}{%- endif %}
+      <tr>
+        <td><b>{{ shown }}</b></td>
+        {%- for e in d.editions -%}
+          {%- assign can = "" -%}
+          {%- for k in rwr -%}
+            {%- assign col = forloop.index -%}
+            {%- assign best = "no" -%}
+            {%- for x in d.rows offset: at -%}
+              {%- if forloop.index0 > 0 and x.name != "" -%}{%- break -%}{%- endif -%}
+              {%- unless e.where contains x.where -%}{%- continue -%}{%- endunless -%}
+              {%- if x[k] == "yes" -%}{%- assign best = "yes" -%}{%- elsif x[k] != "no" and best == "no" -%}{%- assign best = x[k] -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if best == "no" -%}{%- continue -%}{%- endif -%}
+            {%- if can != "" -%}{%- assign can = can | append: " · " -%}{%- endif -%}
+            {%- assign can = can | append: u.cols[col] -%}
+            {%- if best != "yes" -%}{%- assign m = d.marks[best][lang] | default: d.marks[best].en -%}{%- assign m = m | remove: "✓" | strip -%}{%- assign can = can | append: " " | append: m -%}{%- endif -%}
+          {%- endfor %}
+        <td data-l="{{ e.name }}">{% if can == "" %}<span class="n">—</span>{% else %}{{ can }}{% endif %}</td>
+        {%- endfor %}
+      </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  <p class="tool-muted">{{ u.checked }} <time datetime="{{ d.checked }}">{{ d.checked }}</time></p>
   <p>{{ u.more }}</p>
 </div>

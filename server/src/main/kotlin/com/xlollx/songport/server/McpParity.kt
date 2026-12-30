@@ -157,8 +157,9 @@ internal object McpParity {
                 values = mapOf("keep" to (a.opt("songs") ?: "now")) + listOf("name", "schedule", "at", "days").mapNotNull { k -> a.opt(k)?.let { k to it } },
                 multi = mapOf("with" to lists.drop(1)))
         },
-        Mcp.Tool("playlist_link", "A playlist as a universal link", "The playlist as links (trackhop.org/open) that open it on any service; the songs travel in the link itself.",
-            listOf(SERVICE, PLAYLIST), readOnly = true) { a -> Mcp.Call("link", listOf(a.need("service"), a.need("playlist"))) },
+        Mcp.Tool("playlist_link", "A playlist as a universal link", "The playlist as links (trackhop.org/open) that open it on any service; the songs travel in the link itself. With \"with\" it also opens the whole playlist on the services where the user's syncs keep the same one.",
+            listOf(SERVICE, PLAYLIST, Mcp.Param("with", "string", "all, or services (spotify,tidal). A private playlist is left out and said.", required = false)), readOnly = true) { a ->
+            Mcp.Call("link", listOf(a.need("service"), a.need("playlist")), values = a.opt("with")?.let { mapOf("with" to it) } ?: emptyMap()) },
         Mcp.Tool("add_song_from_link", "Add a song from a link", "A song's link from any music app, found on one of the user's services and added to one of their playlists there (without playlist: only what was found).",
             listOf(Mcp.Param("link", "string", "The song's link."), SERVICE, Mcp.Param("playlist", "string", "The playlist to add it to, as list_playlists shows it.", required = false)), readOnly = false) { a ->
             Mcp.Call("add-link", listOfNotNull(a.need("link"), a.need("service"), a.opt("playlist")))

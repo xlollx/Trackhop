@@ -58,7 +58,7 @@ internal fun Web.csvFiles() = LocalFilesProvider.dir(env).listFiles { f -> f.isF
 
 internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: String? = null): String {
     val files = csvFiles()
-    val sb = StringBuilder(undoCard(updated)).append("""<div class="card">""")
+    val sb = StringBuilder(undoCard(updated)).append(watchedFolderCard()).append("""<div class="card">""")
     if (files.isEmpty()) sb.append("""<p class="muted">${th("web_no_playlist_files_yet")}</p>""")
     // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
     if (files.size > 1) {
@@ -87,7 +87,7 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: St
     sb.append(
         """<p class="muted">${th("web_playlists_saved_inside_trackhop_a")}</p></div>
 <form method="post" action="/files" enctype="multipart/form-data" class="card"><label>${th("web_add_a_playlist_file_csv_m3u")}</label>
-<p class="muted">${th("web_a_file_can_be_as_big")}${if (NewPipeWeb.here) " " + h(env.text("newpipe_backups")) else ""}</p>
+<p class="muted">${th("web_a_file_can_be_as_big")}</p>
 <input type="file" name="file" required>
 <label>${th("web_names_like_a_b_c_in")}</label><select name="names">${nameLayoutOptions()}</select>
 <p class="muted">${th("web_automatic_reads_them_as_artist")}</p>
@@ -100,7 +100,7 @@ ${th("web_patterns_help_5", """<code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.
 <textarea name="patterns" rows="4" spellcheck="false" style="font-family:monospace">${h(env.store.data.settings.fileNamePatterns.joinToString("\n"))}</textarea>
 <label>${th("files_patterns_try")}</label><input name="sample" value="${h(sample)}" spellcheck="false">
 <p><button class="secondary" formaction="/files/try" formenctype="application/x-www-form-urlencoded" formnovalidate>${th("web_try_the_patterns")}</button></p></details>
-<p><button>${th("web_upload")}</button></p></form>
+<p><button>${th("web_upload")}</button></p></form>${newPipeOtherApps()}
 <form method="post" action="/files/text" class="card"><h3>${th("web_paste_a_playlist")}</h3><label for="ptname">${th("editor_name")}</label><input type="text" id="ptname" name="name" maxlength="120" placeholder="${th("web_from_the_radio")}">
 <label for="pttext">${th("web_one_song_per_line_artist_title")}</label><textarea id="pttext" name="text" rows="6" required placeholder="Moderat - A New Error&#10;Bonobo - Kerala"></textarea>
 <p><button>${th("web_save_as_a_file_playlist")}</button></p></form>""",
@@ -298,7 +298,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "lyrics" -> lyricsPage(r)
         // Discover's pages of 1.18: not found until the release switch is on (Features).
         "releases" -> if (Features.v2) releasesTool(r) else notFound(r)
-        "wanted" -> wantedPage(r)
+        "wanted" -> if (rest.getOrNull(1) == "where") wantedWherePage(r) else wantedPage(r)
         "devicelogs" -> deviceLogsPage(r)
         "notfound" -> notFoundPage(r)
         "plex" -> plexPage(r, rest.drop(1))

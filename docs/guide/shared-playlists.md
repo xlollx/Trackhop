@@ -15,6 +15,9 @@ a **folder you already share** (a Google Drive, Nextcloud or Dropbox folder, or 
 through an **encrypted ntfy channel** on ntfy.sh or your own ntfy server, or through **your own
 Trackhop server** (Docker) when one of you runs one.
 
+Only want to show a playlist to someone, not share it? [Send its link](shared-links#send-a-playlist):
+it opens in a browser, on the services that have it.
+
 ## Three ways for the group to meet
 
 The person who creates the group picks one; everyone in the group uses the same.
