@@ -92,6 +92,7 @@ class AndroidEnv private constructor(val context: Context) : Env {
             override fun get(key: String): String? = prefs.getString(key, null)
             override fun set(key: String, value: String) = prefs.edit().putString(key, value).apply()
             override val size: Int get() = prefs.all.size
+            override val keys: Set<String> get() = prefs.all.keys.toSet()
             override fun clear() = prefs.edit().clear().apply()
         }
     }

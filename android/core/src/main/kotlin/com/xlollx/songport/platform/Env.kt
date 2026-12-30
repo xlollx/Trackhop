@@ -103,5 +103,7 @@ interface KeyValues {
     operator fun get(key: String): String?
     operator fun set(key: String, value: String)
     val size: Int
+    /** The keys there are now, for the stores a backup takes whole; empty where they cannot be listed. */
+    val keys: Set<String> get() = emptySet()
     fun clear()
 }
