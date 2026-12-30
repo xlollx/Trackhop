@@ -2178,7 +2178,7 @@
     <string name="web_howto_run">Premi %1$s, poi apri la sync per vedere a che punto è. Puoi interromperla tra un passo e l\'altro. Alla fine la scheda mostra i numeri, e un\'etichetta quando qualcosa ti aspetta.</string>
     <string name="web_howto_held">Se un\'esecuzione toglierebbe più di 10 brani e oltre un quarto della destinazione, per ora non viene tolto niente: la sync dice quanti aspettano. Apri lì l\'elenco, controllalo e conferma. Le esecuzioni pianificate continuano a trattenerli finché non lo fai.</string>
     <string name="web_howto_search">• Cerca per titolo, per “artista - titolo”, o incolla un link al brano.</string>
-    <string name="web_howto_order">Nel menu ⋮ di una scheda: %1$s</string>
+    <string name="web_howto_order">Nel menu ⋮ di una scheda: %1$s. In una finestra larga con le schede grandi: le frecce sulla scheda. Stella, colore ed etichette sono in %2$s.</string>
     <string name="web_howto_cards">• %1$s › %2$s › %3$s: schede grandi, medie o piccole, oppure piccoli riquadri in griglia.</string>
     <string name="web_howto_restore">• Una playlist: le sue copie sono in %1$s › %2$s. Crea una sync da una di queste verso qualsiasi servizio.</string>
     <string name="web_howto_discover">“%1$s”, in fondo alla pagina, ti fa spostare le schede; “%2$s” le rimette a posto.</string>

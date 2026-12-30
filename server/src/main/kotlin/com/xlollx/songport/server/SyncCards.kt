@@ -320,7 +320,7 @@ internal object SyncCardsCss {
 .cf form{margin:0}
 .rec{grid-area:d;position:relative;flex:none;width:var(--d);height:var(--d);margin:0 4px 4px 0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,transparent 0 41%,var(--line) 41.5% 42.5%,transparent 43% 46%,var(--line) 46.5% 47.5%,transparent 48% 51%,var(--line) 51.5% 52.5%,transparent 53% 56%,var(--line) 56.5% 57.5%,transparent 58%)}
 .rec>.logo{--s:calc(var(--d)*.42)!important}
-.sb{position:absolute;z-index:1;top:-5px;right:-5px;display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--ink-2);color:var(--surface);box-shadow:0 0 0 2px var(--surface)}.sb .mi{width:13px;height:13px}.sb.warn{background:var(--link)}.sb.err{background:var(--err);color:var(--err-ink,#fff)}.sb.off{background:var(--ink-3)}
+.sb{position:absolute;z-index:1;top:-5px;right:-5px;display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--ink-2);color:var(--surface);box-shadow:0 0 0 2px var(--surface)}.cf .sb .mi{width:12px;height:12px}.sb.warn{background:var(--link)}.sb.err{background:var(--err);color:var(--err-ink,#fff)}.sb.off{background:var(--ink-3)}
 .rec>.to{position:absolute;right:-4px;bottom:-4px;display:flex}.rec>.to .logo{--s:calc(var(--d)*.34)!important;box-shadow:0 0 0 2px var(--surface)}.rec>.to .logo+.logo{margin-left:calc(var(--d)*-.14)}
 .ring{position:absolute;top:0;left:0;width:100%;height:100%}.ring circle{fill:none;stroke:var(--line);stroke-width:2}.ring .v{stroke:var(--a,var(--ink))}
 .cn{grid-area:n;min-width:0;display:flex;flex-direction:column}
@@ -331,7 +331,7 @@ internal object SyncCardsCss {
 .st{color:var(--i,var(--ink));font-weight:600;font-size:14px;text-decoration:none}.st.off,.mk.off{color:var(--ink-3)}.st.warn,.mk.warn{color:var(--link)}.st.err,.mk.err{color:var(--err)}
 .st.run{font-weight:500}.st.run progress{width:100%}
 .ch{font-size:14px;color:var(--ink-3)}.cf .plus{color:var(--i,var(--ink))}.cf .minus{color:var(--link)}.cf .bad{color:var(--err)}
-.ci{grid-area:i;display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:8px;min-width:0}.ci>span:first-child{min-width:0}.ci>small{white-space:nowrap}
+.ci{grid-area:i;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:8px;min-width:0}.ci>span:first-child{min-width:0}
 .ro{grid-area:o;margin-top:10px}.ro:empty{display:none}
 .fg{grid-area:f;display:flex;flex-wrap:wrap;gap:2px 12px;margin:10px 0 0;font-size:13px;color:var(--ink-3)}.fg a{color:inherit;text-decoration:none}.fg b{font-size:15px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .hs{display:flex;flex-direction:column;gap:6px;margin-top:12px}.cf>.hs{grid-area:h}.hs.line{flex-direction:row;align-items:center;gap:8px}.hs small{font-size:13px;color:var(--ink-3)}
@@ -374,7 +374,7 @@ SMALL_HERE
     /** On a phone every card is this one; on its side, with little height, a large or a medium one is drawn small. */
     const val PHONE = """
 §§ .sy>.wd{display:none}§§ .sy>.cf{display:grid}§§ .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-§§ .sy .mk .mi{width:20px;height:20px}§§ .sy .cs .mi{width:16px;height:16px}§§ .sy .cb .mi,§§ .sy .ex .mi,§§ .sy .rn .mi{width:18px;height:18px}§§ .lines td.act{margin-inline-start:auto;margin-block:-10px}§§ .lm{display:block;order:6;margin:0 -12px 0 0}§§ .mo .menu{position:fixed;top:auto;right:0;bottom:0;left:0;max-width:640px;max-height:85vh;margin:0 auto;overflow:auto;border-radius:28px 28px 0 0;padding:36px 0 calc(16px + env(safe-area-inset-bottom))}§§ .menu>.t{display:block;padding:0 18px 8px;font-size:18px}
+§§ .sy .mk .mi{width:20px;height:20px}§§ .sy .sb .mi{width:12px;height:12px}§§ .sy .cs .mi{width:16px;height:16px}§§ .sy .cb .mi,§§ .sy .ex .mi,§§ .sy .rn .mi{width:18px;height:18px}§§ .lines td.act{margin-inline-start:auto;margin-block:-10px}§§ .lm{display:block;order:6;margin:0 -12px 0 0}§§ .mo .menu{position:fixed;top:auto;right:0;bottom:0;left:0;max-width:640px;max-height:85vh;margin:0 auto;overflow:auto;border-radius:28px 28px 0 0;padding:36px 0 calc(16px + env(safe-area-inset-bottom))}§§ .menu>.t{display:block;padding:0 18px 8px;font-size:18px}
 §§ .mo .menu::before{content:"";position:absolute;top:16px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--ink-3)}§§ .mo[open]>summary::before{background:rgba(0,0,0,.5)}
 """
     val side: String get() = small("§§ .sy:not(.tl)")

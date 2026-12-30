@@ -341,7 +341,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .rows a::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:$CHEVRON center/24px no-repeat;mask:$CHEVRON center/24px no-repeat}
 §§ .chips.ph{display:flex}
 §§ .card:not(.tool):not(.rows){padding:16px;margin-bottom:12px}
-§§ .adds .card[id^="sync-"]::after,§§ .adds .card[id^="multi-"]::after{display:none}
+§§ .adds .card[id^="sync-"]::after,§§ .adds .card[id^="multi-"]::after,§§ .card.sy[id^="sync-"]::after,§§ .card.sy[id^="multi-"]::after{display:none}
 §vinyl .card[id^="sync-"] .who,§vinyl .card[id^="multi-"] .who{padding-inline-end:60px}§walnut .card[id^="sync-"] .who,§walnut .card[id^="multi-"] .who{padding-inline-end:24px}
 §walnut .card:not(.tool):not(.rows){padding:16px 24px}§satin .card[style*="--ja"]:not(.tool){padding-left:28px}
 §§ .card[id^="sync-"] .who a,§§ .card[id^="multi-"] .who a{color:var(--ink);font-size:16px;font-weight:600}

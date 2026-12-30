@@ -61,7 +61,7 @@ internal object WhatsNew {
 .wn-i{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden}.wn-i::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:currentColor;opacity:.16}.wn-i svg{position:relative;width:24px;height:24px}
 .wn-shade{position:fixed;z-index:79;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.5)}
 .wn-sheet{position:fixed;z-index:80;left:0;right:0;top:50%;transform:translateY(-50%);box-sizing:border-box;max-width:560px;max-height:85vh;margin:0 auto;overflow:auto;padding:24px 24px 0;border-radius:28px;background:var(--surface);color:var(--ink)}
-.wn-sheet>h2{margin:0 0 4px;font-size:22px;font-weight:700;letter-spacing:normal;text-transform:none;color:var(--ink)}.wn-sheet>.muted{margin:0 0 20px}
+.wn-h{display:flex;align-items:center;gap:14px;margin:0 0 20px;padding:20px;border-radius:24px;background:#17181B;color:#fff}.wn-h .tile{flex:none;width:44px;height:44px}.wn-h .tile svg{width:100%;height:100%}.wn-h h2{margin:0 0 2px;font-size:20px;font-weight:700;letter-spacing:normal;text-transform:none;color:#fff}.wn-h p{margin:0;font-size:14px;color:#C3C7CD}
 .wn-end{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 -24px;padding:12px 24px calc(16px + env(safe-area-inset-bottom));background:var(--surface)}.wn-end form{margin:0}
 @media (max-width:599px){.wn-sheet{top:auto;bottom:0;transform:none;border-radius:28px 28px 0 0;padding:28px 16px 0}.wn-end{margin:0 -16px;padding-left:16px;padding-right:16px}.wn-end form,.wn-end .button{flex:1;text-align:center}.wn-end form button{width:100%}}
 """.trim() + "\n" + COLORS.entries.joinToString("") { (name, c) -> val (light, dark) = c.split('|')
@@ -71,7 +71,7 @@ internal object WhatsNew {
 /** The sheet over the first page, until it is closed; "" when there is nothing to tell. */
 internal fun Web.whatsNewSheet(): String {
     val shown = WhatsNew.due(env).ifEmpty { return "" }
-    return """<div class="wn-shade"></div><section class="wn-sheet" role="dialog" aria-modal="true" aria-labelledby="wn-t"><h2 id="wn-t">${th("whats_new_title", shown.first().version)}</h2><p class="muted">${th("whats_new_subtitle")}</p>${WhatsNew.rows(shown)}
+    return """<div class="wn-shade"></div><section class="wn-sheet" role="dialog" aria-modal="true" aria-labelledby="wn-t"><div class="wn-h">${Html.MARK_TILE}<div><h2 id="wn-t">${th("whats_new_title", shown.first().version)}</h2><p>${th("whats_new_subtitle")}</p></div></div>${WhatsNew.rows(shown)}
 <div class="wn-end"><form method="post" action="${WhatsNew.PATH}"><button autofocus>${th("whats_new_got_it")}</button></form> ${WhatsNew.allChanges}</div></section>"""
 }
 

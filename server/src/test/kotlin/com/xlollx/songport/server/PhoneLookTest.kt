@@ -262,6 +262,25 @@ return out})()"""
         assertEquals("${pages.size} pages", emptyMap<String, List<String>>(), wrong)
     }
 
+    /** With text at twice its size the status and the figure of a card go on two lines: no word broken letter by letter, none over another. */
+    @Test fun aCardsWordsWrapWithLargeText() {
+        f.language = "de"
+        assumeTrue("no TRACKHOP_BROWSER_TEST", chromium != null)
+        browser { open, js ->
+            for (at in listOf("/", "/syncs/road")) {
+                open(at, 390, 844, true)
+                js("(()=>{const a=[...document.querySelectorAll('*')],s=a.map(e=>parseFloat(getComputedStyle(e).fontSize));a.forEach((e,i)=>{e.style.fontSize=s[i]*2+'px'});return []})()")
+                // The longest word there is: "Just ran" in German.
+                val wrong = js("""(()=>{const out=[],seen=[...document.querySelectorAll('.cf .ci')].filter(e=>e.getClientRects().length);if(!seen.length)out.push('no card');
+for(const c of seen){const s=c.querySelector('span .st')||c.querySelector('span');s.textContent='Geradegelaufen';const k=[...c.children].map(e=>e.getBoundingClientRect()),r=c.getBoundingClientRect(),h=s.getBoundingClientRect().height;
+ if(h>2*parseFloat(getComputedStyle(s).fontSize))out.push('broken: '+h);
+ for(const x of k)if(x.left<r.left-1||x.right>r.right+1)out.push('outside: '+x.left+' '+x.right);
+ if(k.length>1&&k[0].right>k[1].left+1&&k[0].bottom>k[1].top+1)out.push('one over the other')}return out})()""")
+                assertEquals(at, emptyList<String>(), wrong)
+            }
+        }
+    }
+
     @Test fun aComputerSeesThePagesAsTheyWere() {
         assumeTrue("no TRACKHOP_BROWSER_TEST", chromium != null)
         browser { open, js ->

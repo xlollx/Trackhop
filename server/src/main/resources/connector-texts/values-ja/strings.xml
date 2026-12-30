@@ -2178,7 +2178,7 @@
     <string name="web_howto_run">「%1$s」を押してから同期を開くと、進み具合がわかります。ステップの区切りで停止できます。終わるとカードに数字が表示され、対応が必要なことがあればラベルが付きます。</string>
     <string name="web_howto_held">1回の実行で10曲を超え、かつ同期先の4分の1を超える曲が削除される場合、まだ何も削除されません。同期に保留中の曲数が表示されます。そこでリストを開き、確認して承認してください。それまでは、スケジュール実行でも保留のままです。</string>
     <string name="web_howto_search">• 曲名、または「アーティスト - 曲名」で検索するか、曲のリンクを貼り付けます。</string>
-    <string name="web_howto_order">カードの ⋮ メニュー：%1$s</string>
+    <string name="web_howto_order">カードの ⋮ メニュー：%1$s。幅の広いウィンドウの大きいカードでは、カードの矢印を使います。星、色、タグは「%2$s」にあります。</string>
     <string name="web_howto_cards">• %1$s › %2$s › %3$s：大・中・小のカード、またはグリッド状の小さなタイル。</string>
     <string name="web_howto_restore">• プレイリスト：コピーは %1$s › %2$s にあります。その1つから、好きなサービスへの同期を作成します。</string>
     <string name="web_howto_discover">ページの下にある「%1$s」でカードを移動できます。「%2$s」で元に戻ります。</string>

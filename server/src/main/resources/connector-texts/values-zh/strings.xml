@@ -2178,7 +2178,7 @@
     <string name="web_howto_run">点按“%1$s”，再打开这个同步查看进度。你可以在步骤之间停止它。完成后，卡片会显示数字；如果有需要你处理的事，还会显示标签。</string>
     <string name="web_howto_held">如果一次运行会删除超过 10 首且超过目标四分之一的歌曲，暂时不会删除任何歌曲：同步会显示有多少首在等待。在那里打开列表，检查并确认。在你确认之前，定时运行会一直保留它们。</string>
     <string name="web_howto_search">• 按歌名或“歌手 - 歌名”搜索，或粘贴歌曲链接。</string>
-    <string name="web_howto_order">在卡片的 ⋮ 菜单中：%1$s</string>
+    <string name="web_howto_order">在卡片的 ⋮ 菜单中：%1$s。在宽窗口中使用大卡片时：用卡片上的箭头。星标、颜色和标签在“%2$s”中。</string>
     <string name="web_howto_cards">• %1$s › %2$s › %3$s：大、中、小卡片，或网格中的小方块。</string>
     <string name="web_howto_restore">• 歌单：它的副本在 %1$s › %2$s。用其中一个副本创建到任意服务的同步。</string>
     <string name="web_howto_discover">页面底部的“%1$s”可以移动卡片；“%2$s”会恢复原来的顺序。</string>

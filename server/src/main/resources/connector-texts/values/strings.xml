@@ -2178,7 +2178,7 @@
     <string name="web_howto_run">Press %1$s, then open the sync to see how far it is. You can stop it between one step and the next. Afterwards the card shows the numbers, and a label when something needs you.</string>
     <string name="web_howto_held">If one run would remove more than 10 tracks and over a quarter of the target, nothing is removed yet: the sync says how many are waiting. Open the list there, check it and confirm. Scheduled runs keep holding them back until you do.</string>
     <string name="web_howto_search">• Search by title, by “artist - title”, or paste a link to the track.</string>
-    <string name="web_howto_order">In a card\'s ⋮ menu: %1$s</string>
+    <string name="web_howto_order">In a card\'s ⋮ menu: %1$s. On a wide window with large cards: the arrows on the card. The star, the colour and the tags are in %2$s.</string>
     <string name="web_howto_cards">• %1$s › %2$s › %3$s: large, medium or small cards, or small tiles in a grid.</string>
     <string name="web_howto_restore">• A playlist: its copies are in %1$s › %2$s. Make a sync from one of them to any service.</string>
     <string name="web_howto_discover">“%1$s”, at the end of the page, lets you move the cards; “%2$s” puts them back.</string>

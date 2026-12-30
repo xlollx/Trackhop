@@ -23,13 +23,13 @@ internal object HowTo {
             /** In the app's order. Left out: "Your Trackhop server" and "Plugins", which tell a phone's owner about them. */
             val ALL = listOf(
                 of("first-sync", "play_circle", Part("howto_first_sync_body", put = mapOf(
-                    2 to { tx("web_howto_connect", tx("discover_wrapped_services")) }, 5 to { tx("web_howto_target") }, 8 to preview, 10 to { tx("web_howto_run", tx("run_now")) }))),
+                    2 to { tx("web_howto_connect", tx("tab_accounts").let { if (Auth.appRedirect != null) it else "$it / ${tx("discover_wrapped_services")}" }) }, 5 to { tx("web_howto_target") }, 8 to preview, 10 to { tx("web_howto_run", tx("run_now")) }))),
                 of("modes", "sync_alt", Part("howto_modes_body", out = setOf(6), put = mapOf(5 to { "• " + held() }))),
                 of("schedules", "schedule", Part("howto_schedules_body", out = setOf(4, 6)), Part("howto_schedules_body2", out = setOf(0, 2)), Part("howto_schedules_channels")),
                 of("preview", "eye", Part("howto_preview_body", out = setOf(3, 4, 10, 11), put = mapOf(0 to preview, 7 to held))),
                 of("review", "search", Part("howto_review_body", out = setOf(0, 2, 3, 7, 8), put = mapOf(1 to { tx("help_to_fix_body") }, 6 to { tx("web_howto_search") }))),
                 of("organise", "star", Part("howto_organise_body", out = setOf(12, 13), put = mapOf(
-                    9 to { tx("web_howto_order", tx("sync_menu_move_to")) }, 11 to { tx("web_howto_cards", tx("tab_settings"), tx("settings_section_appearance"), tx("settings_card_style")) }))),
+                    9 to { tx("web_howto_order", tx("sync_menu_move_to").trimEnd('…', '.'), tx("edit")) }, 11 to { tx("web_howto_cards", tx("tab_settings"), tx("settings_section_appearance"), tx("settings_card_style")) }))),
                 of("backups", "backup", Part("howto_backups_body", out = setOf(6), put = mapOf(
                     3 to { tx("web_on_the_schedule_every_connected") }, 5 to { tx("web_howto_restore", tx("tab_tools"), tx("files_title")) }))),
                 of("tools", "tools", Part("howto_tools_body", out = setOf(13, 14), put = mapOf(6 to { "• " + tx("tools_unplayable_title") + ": " + tx("tools_unplayable_desc") })),
@@ -65,7 +65,7 @@ internal object HowTo {
 
     val CSS = "\n" + """
 .howto{max-width:640px;font-size:16px;line-height:1.55}.howto h2{margin:22px 0 6px;font-size:17px;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--link)}.howto p{margin:0 0 8px}.howto ul{margin:0 0 8px;padding-left:20px}.howto li{margin:0 0 8px}
-.howto-q{display:flex;gap:8px;max-width:640px;margin:0 0 12px}.howto-q input{flex:1;min-width:0;margin:0}
+.howto-q{display:flex;align-items:center;gap:8px;max-width:640px;margin:0 0 12px}.howto-q input{flex:1;min-width:0;margin:0}
 """.trim()
 
     fun html(lines: List<String>): String = buildString {
@@ -87,7 +87,7 @@ internal fun Web.howToPage(r: Web.Req, id: String?) {
     }
     val query = r.query["q"].orEmpty().trim().take(100)
     val found = HowTo.Guide.ALL.filter { it.has(query) }
-    val body = StringBuilder("""<form method="get" action="${HowTo.PATH}" class="howto-q" role="search"><input type="search" name="q" value="${h(query)}" placeholder="${th("howto_search")}" aria-label="${th("howto_search")}"><button class="secondary">${th("unmatched_search")}</button></form>""")
+    val body = StringBuilder("""<form method="get" action="${HowTo.PATH}" class="howto-q" role="search"><input type="text" inputmode="search" enterkeyhint="search" name="q" value="${h(query)}" placeholder="${th("howto_search")}" aria-label="${th("howto_search")}"><button class="secondary">${th("unmatched_search")}</button></form>""")
     if (query.isEmpty()) body.append("""<p class="muted">${th(if (Auth.appRedirect != null) "howto_intro" else "howto_summary")}</p>""")
     body.append(if (found.isEmpty()) """<p role="status">${h(tx("howto_search_none", query))}</p>""" else SettingsRows.section(tx("howto_guides"), found.map { SettingsRows.link("${HowTo.PATH}/${it.id}", it.icon, it.title, it.summary) }, 1))
     // The site's own, longer and about installing too.

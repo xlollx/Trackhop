@@ -2178,7 +2178,7 @@
     <string name="web_howto_run">Naciśnij %1$s, a potem otwórz synchronizację, aby zobaczyć, jak daleko jest. Możesz ją zatrzymać między krokami. Na koniec karta pokazuje liczby i etykietę, gdy coś na ciebie czeka.</string>
     <string name="web_howto_held">Jeśli jedno uruchomienie miałoby usunąć ponad 10 utworów i więcej niż ćwierć celu, na razie nic nie jest usuwane: synchronizacja podaje, ile czeka. Otwórz tam listę, sprawdź ją i potwierdź. Zaplanowane uruchomienia wstrzymują je, dopóki tego nie zrobisz.</string>
     <string name="web_howto_search">• Szukaj po tytule, po „wykonawca - tytuł” albo wklej link do utworu.</string>
-    <string name="web_howto_order">W menu ⋮ karty: %1$s</string>
+    <string name="web_howto_order">W menu ⋮ karty: %1$s. W szerokim oknie z dużymi kartami: strzałki na karcie. Gwiazdka, kolor i tagi są w %2$s.</string>
     <string name="web_howto_cards">• %1$s › %2$s › %3$s: duże, średnie lub małe karty albo małe kafelki w siatce.</string>
     <string name="web_howto_restore">• Playlista: jej kopie są w %1$s › %2$s. Utwórz synchronizację z jednej z nich do dowolnego serwisu.</string>
     <string name="web_howto_discover">„%1$s” na końcu strony pozwala przestawiać karty; „%2$s” przywraca ich układ.</string>

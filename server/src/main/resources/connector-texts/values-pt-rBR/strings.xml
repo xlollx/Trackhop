@@ -2178,7 +2178,7 @@
     <string name="web_howto_run">Toque em %1$s e abra a sincronização para ver em que ponto está. Você pode pará-la entre um passo e outro. No fim, o cartão mostra os números e uma etiqueta quando algo espera por você.</string>
     <string name="web_howto_held">Se uma execução fosse remover mais de 10 faixas e mais de um quarto do destino, nada é removido por enquanto: a sincronização diz quantas esperam. Abra a lista ali, confira e confirme. As execuções agendadas continuam segurando essas faixas até lá.</string>
     <string name="web_howto_search">• Busque por título, por “artista - título”, ou cole um link da faixa.</string>
-    <string name="web_howto_order">No menu ⋮ de um cartão: %1$s</string>
+    <string name="web_howto_order">No menu ⋮ de um cartão: %1$s. Em uma janela larga com cartões grandes: as setas do cartão. A estrela, a cor e as tags ficam em %2$s.</string>
     <string name="web_howto_cards">• %1$s › %2$s › %3$s: cartões grandes, médios ou pequenos, ou pequenos blocos em grade.</string>
     <string name="web_howto_restore">• Uma playlist: as cópias dela estão em %1$s › %2$s. Crie uma sincronização de uma delas para qualquer serviço.</string>
     <string name="web_howto_discover">“%1$s”, no fim da página, permite mover os cartões; “%2$s” os coloca de volta.</string>

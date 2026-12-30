@@ -2178,7 +2178,7 @@
     <string name="web_howto_run">%1$s을(를) 누른 뒤 동기화를 열면 진행 상황을 볼 수 있어요. 단계 사이에서 중지할 수 있어요. 끝나면 카드에 숫자가 나오고, 처리할 일이 있으면 라벨이 붙어요.</string>
     <string name="web_howto_held">한 번의 실행으로 10곡이 넘고 대상의 4분의 1이 넘는 곡이 삭제될 상황이면 아직 아무것도 삭제하지 않아요. 동기화에 몇 곡이 기다리는지 나와요. 거기서 목록을 열어 확인하고 승인하세요. 그때까지 예약 실행은 계속 보류해요.</string>
     <string name="web_howto_search">• 제목이나 “아티스트 - 제목”으로 검색하거나 곡 링크를 붙여 넣으세요.</string>
-    <string name="web_howto_order">카드의 ⋮ 메뉴: %1$s</string>
+    <string name="web_howto_order">카드의 ⋮ 메뉴: %1$s. 넓은 창의 큰 카드에서는 카드의 화살표를 쓰세요. 별표, 색상, 태그는 %2$s에 있어요.</string>
     <string name="web_howto_cards">• %1$s › %2$s › %3$s: 큰 카드, 중간 카드, 작은 카드 또는 격자형 작은 타일.</string>
     <string name="web_howto_restore">• 플레이리스트: 사본은 %1$s › %2$s에 있어요. 그중 하나에서 원하는 서비스로 동기화를 만드세요.</string>
     <string name="web_howto_discover">페이지 끝에 있는 “%1$s”(으)로 카드를 옮길 수 있고, “%2$s”(으)로 되돌려요.</string>
