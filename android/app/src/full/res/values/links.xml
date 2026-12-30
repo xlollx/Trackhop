@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Services read only from a public playlist's link: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="linemusic_label">LINE MUSIC (public links, unofficial)</string>
+    <string name="provider_note_linemusic">Public LINE MUSIC playlists, read-only and without signing in: paste the playlist\'s link (music.line.me/webapp/playlist/…) as the source of a sync. Not an official interface: it can stop working when the site changes.</string>
+    <string name="linemusic_not_public">This LINE MUSIC playlist is private or doesn\'t exist: only public links work</string>
+    <string name="linemusic_changed">LINE MUSIC changed its site; Trackhop needs an update</string>
+    <string name="whats_new_26_more_links">LINE MUSIC: a public playlist\'s link can be the source of a sync, no account needed.</string>
+</resources>

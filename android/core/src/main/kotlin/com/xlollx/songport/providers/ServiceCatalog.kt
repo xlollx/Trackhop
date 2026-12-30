@@ -112,6 +112,7 @@ object ServiceCatalog {
         "netease" to Info(Category.REGIONAL, listOf("网易云音乐", "網易雲音樂", "NetEase", "Wangyi"), countries = CHINA, languages = setOf("zh"), area = Area.EAST_ASIA, tag = "CN"),
         "qqmusic" to Info(Category.REGIONAL, listOf("QQ音乐", "QQ音樂", "Tencent"), countries = CHINA, languages = setOf("zh"), area = Area.EAST_ASIA, tag = "CN"),
         "kkbox" to Info(Category.REGIONAL, countries = setOf("TW", "HK", "SG", "MY", "JP"), languages = setOf("zh"), area = Area.EAST_ASIA, tag = "TW"),
+        "linemusic" to Info(Category.REGIONAL, listOf("LINEミュージック", "ラインミュージック", "LINE"), countries = setOf("JP"), languages = setOf("ja"), area = Area.EAST_ASIA, tag = "JP"),
         "melon" to Info(Category.REGIONAL, listOf("멜론"), countries = setOf("KR"), languages = setOf("ko"), area = Area.EAST_ASIA, tag = "KR"),
     )
 

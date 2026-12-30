@@ -76,6 +76,8 @@ class Strings(
         /** The texts of the app's GitHub and F-Droid build that the server shows too: those whose names start with [OF_FULL]. */
         private const val FULL = "/full/res"
         private const val OF_FULL = "diy_"
+        /** The texts of tools and link sources the app's store builds do not have, each in a file of its own. */
+        private val OF_FULL_FILES = listOf("newpipe.xml", "links.xml")
         /** Where a connector's own module keeps its texts, the same way ([com.xlollx.songport.providers.ConnectorModule]). */
         private const val MODULES = "connector-texts"
 
@@ -98,11 +100,11 @@ class Strings(
             return Strings(s.strings.filterKeys { it.startsWith(OF_FULL) }, plurals = s.plurals.filterKeys { it.startsWith(OF_FULL) })
         }
 
-        /** The texts of one language: the app's, and those of the tools its store builds do not have. */
+        /** The texts of one language: the app's, and those of the tools and link sources its store builds do not have ([OF_FULL_FILES]). */
         private fun folder(name: String): Strings? {
             val main = parse(Strings::class.java.getResourceAsStream("$ROOT/$name/strings.xml") ?: return null)
-            val more = Strings::class.java.getResourceAsStream("$ROOT/$name/newpipe.xml")?.let { parse(it) } ?: return main
-            return Strings(main.strings + more.strings, main.arrays, main.plurals)
+            val more = OF_FULL_FILES.mapNotNull { f -> Strings::class.java.getResourceAsStream("$ROOT/$name/$f")?.let { parse(it) } }
+            return Strings(more.fold(main.strings) { all, s -> all + s.strings }, main.arrays, main.plurals)
         }
 
         /** The texts of every connector module on the class path, from its [folder]. */

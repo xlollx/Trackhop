@@ -14,6 +14,9 @@ object BuiltIn {
     /** Connectors in a Gradle module of their own ([ConnectorModule]): none is in this build. */
     fun ownConnectors(): List<Providers.Factory> = emptyList()
 
+    /** Link sources only the other build has: none here. */
+    fun ownLinkSources(): List<MusicProvider> = emptyList()
+
     /** No built-in web connectors here, so no hidden page to close. */
     fun releaseIdle() {}
 

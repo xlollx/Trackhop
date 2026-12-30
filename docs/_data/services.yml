@@ -1347,6 +1347,13 @@ rows:
     uk: "Вставте посилання на публічний плейліст, обліковий запис не потрібен"
     th: "วางลิงก์เพลย์ลิสต์สาธารณะ โดยไม่ต้องใช้บัญชี"
   where: unofficial
+- name: LINE MUSIC
+  group: streaming
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how: *id003
+  where: links
 - name: Anghami
   group: streaming
   read: 'yes'

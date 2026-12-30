@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Services read only from a public playlist's link: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="linemusic_label">LINE MUSIC (herkese açık bağlantılar, resmî değil)</string>
+    <string name="provider_note_linemusic">Herkese açık LINE MUSIC çalma listeleri, salt okunur ve giriş yapmadan: listenin bağlantısını (music.line.me/webapp/playlist/…) bir eşitlemenin kaynağı olarak yapıştırın. Resmî bir arayüz değildir: site değişirse çalışmayı bırakabilir.</string>
+    <string name="linemusic_not_public">Bu LINE MUSIC çalma listesi gizli ya da yok: yalnızca herkese açık bağlantılar çalışır</string>
+    <string name="linemusic_changed">LINE MUSIC sitesi değişti; Trackhop güncellenmeli</string>
+    <string name="whats_new_26_more_links">LINE MUSIC: herkese açık bir çalma listesinin bağlantısı eşitlemenin kaynağı olabilir, hesap gerekmez.</string>
+</resources>

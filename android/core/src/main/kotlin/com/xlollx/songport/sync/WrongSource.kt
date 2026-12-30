@@ -40,6 +40,7 @@ object WrongSource {
         "jiosaavn" to "JioSaavn",
         "gaana" to "Gaana",
         "kkbox" to "KKBOX",
+        "linemusic" to "LINE MUSIC",
         "tunefind" to "Tunefind",
         "playlisturl" to "Playlist file",
     )

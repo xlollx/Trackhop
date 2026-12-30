@@ -46,6 +46,8 @@ object PlaylistLinks {
         // KKBOX: https://www.kkbox.com/tw/tc/playlist/<id> (also play.kkbox.com/playlist/<id> and
         // event.kkbox.com/content/playlist/<id>); the id is the Open API's, charts and shared playlists alike.
         Regex("""(?<![\w.-])(?:(?:www|play|event)\.)?kkbox\.com/(?:[a-z]{2}/[a-z]{2}/|content/)?playlist/([A-Za-z0-9_-]+)""") to "kkbox",
+        // LINE MUSIC: https://music.line.me/webapp/playlist/<id> (older: music.line.me/playlist/<id>); lin.ee short links are followed first.
+        Regex("""(?<![\w.-])music\.line\.me/(?:webapp/)?playlist/([A-Za-z0-9_-]+)""") to "linemusic",
         // Tunefind: the songs of a show, season, episode, film or game; the page's path is the id.
         Regex("""(?<![\w.-])(?:www\.)?tunefind\.com/((?:show|movie|game)/[A-Za-z0-9_.%~-]+(?:/[A-Za-z0-9_.%~-]+){0,2})""") to "tunefind",
         // A playlist file kept online (2.2): the whole address is the id, read again at each run.
@@ -91,6 +93,7 @@ object PlaylistLinks {
             "jiosaavn" -> "https://www.jiosaavn.com/$playlistId"
             "gaana" -> "https://gaana.com/playlist/$playlistId"
             "kkbox" -> "https://www.kkbox.com/tw/en/playlist/${playlistId.substringAfter(':')}"
+            "linemusic" -> "https://music.line.me/webapp/playlist/$playlistId"
             "tunefind" -> "https://www.tunefind.com/$playlistId"
             "playlisturl" -> playlistId
             "amazon" -> "https://music.amazon.${region?.lowercase()?.takeIf { it.isNotBlank() } ?: "com"}/user-playlists/$playlistId"

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Services read only from a public playlist's link: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="linemusic_label">LINE MUSIC (публичные ссылки, неофициально)</string>
+    <string name="provider_note_linemusic">Публичные плейлисты LINE MUSIC, только чтение и без входа: вставьте ссылку на плейлист (music.line.me/webapp/playlist/…) как источник синхронизации. Это не официальный интерфейс: он может перестать работать, если сайт изменится.</string>
+    <string name="linemusic_not_public">Этот плейлист LINE MUSIC закрыт или не существует: работают только публичные ссылки</string>
+    <string name="linemusic_changed">Сайт LINE MUSIC изменился; Trackhop нужно обновить</string>
+    <string name="whats_new_26_more_links">LINE MUSIC: ссылка на публичный плейлист может быть источником синхронизации, аккаунт не нужен.</string>
+</resources>

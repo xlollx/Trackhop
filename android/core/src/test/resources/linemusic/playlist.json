@@ -1,0 +1,10 @@
+{"response":{"result":{"playlist":{
+ "plId":"upiTestList_-01","title":" 夜のドライブ ","subTitle":"by Test","image":{"baseImageUrl":"https://example.org/cover.jpg"},
+ "desc":"テスト用のプレイリスト","timeInfo":"2026.12.23","updateTime":"2026-12-23T10:00:00.000+0900","tracksTotalCount":5,"playtime":900,"isPublic":true,"isMine":false,
+ "tracks":[
+  {"trackId":"mt0000000000000001","trackTitle":"よぞらのうた","artists":[{"artistId":"mi01","artistName":"ひかりのわ"}],"album":{"albumId":"mb01","albumTitle":"ほしのまち","releaseDate":"2026.12.18","releaseDateTime":1797519600000},"isStreaming":true,"isExplicit":false},
+  {"trackId":"mt0000000000000002","trackTitle":"Night Drive (feat. ミナト) [Original Version]","artists":[{"artistId":"mi02","artistName":"Test Runner"},{"artistId":"mi03","artistName":"ミナト"}],"album":{"albumId":"mb02","albumTitle":"Night Drive"},"isStreaming":false,"isExplicit":true},
+  {"trackId":"mt0000000000000003","trackTitle":"月光氣球","artists":[{"artistId":"mi04","artistName":"藍天樂團"}],"album":{"albumId":"mb03","albumTitle":"月光","releaseDate":"2016.06.24"},"isStreaming":true,"isExplicit":false},
+  {"trackId":"mt0000000000000004","trackTitle":"하늘 바다","artists":[{"artistId":"mi05","artistName":"나비"}],"album":{"albumId":"mb04","albumTitle":"하늘"},"isStreaming":true,"isExplicit":false},
+  {"trackId":"","trackTitle":"no id"}
+ ]}}}}

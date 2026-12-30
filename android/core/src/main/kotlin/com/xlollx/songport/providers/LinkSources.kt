@@ -9,6 +9,7 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.sync.AnghamiPublic
 import com.xlollx.songport.sync.GaanaPublic
 import com.xlollx.songport.sync.JioSaavnPublic
+import com.xlollx.songport.sync.LineMusicPublic
 import com.xlollx.songport.sync.NeteasePublic
 import com.xlollx.songport.sync.QqMusicPublic
 import com.xlollx.songport.sync.TunefindPublic
@@ -185,4 +186,29 @@ object TunefindProvider : LinkSource() {
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = reading(ctx) { TunefindPublic.info(playlistId) }
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = runCatching { TunefindPublic.version(playlistId) }.getOrNull()
     override fun webSearchUrl(ctx: Env, query: String): String = "${TunefindPublic.SITE}/search?q=${Http.enc(query)}"
+}
+
+/** LINE MUSIC: public playlists from a link, read-only, no account (sync/LineMusicPublic). Not in the store builds at all. */
+object LineMusicProvider : LinkSource() {
+    override val serviceId = LineMusicPublic.SERVICE
+    override val displayName = "LINE MUSIC"
+    override val brandColor = 0xFF06C755
+    override val noteName = "provider_note_linemusic"
+
+    private suspend fun <T> reading(ctx: Env, block: suspend () -> T): T = try {
+        block()
+    } catch (e: LineMusicPublic.NotPublic) {
+        throw ProviderException(ctx.text("linemusic_not_public"), e, 404)
+    } catch (e: LineMusicPublic.Changed) {
+        throw ProviderException(ctx.text("linemusic_changed"), e)
+    }
+
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = reading(ctx) {
+        LineMusicPublic.tracks(playlistId).also { notGiven[playlistId] = it.missing }.songs
+    }
+    private val notGiven = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    override fun leftOut(playlistId: String): Int = notGiven[playlistId] ?: 0
+    override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = reading(ctx) { LineMusicPublic.info(playlistId) }
+    override suspend fun playlistVersion(ctx: Env, playlistId: String): String? = runCatching { LineMusicPublic.version(playlistId) }.getOrNull()
+    override fun webSearchUrl(ctx: Env, query: String): String = "${LineMusicPublic.SITE}/webapp/search?query=${Http.enc(query)}"
 }

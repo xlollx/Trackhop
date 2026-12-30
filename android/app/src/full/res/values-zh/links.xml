@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Services read only from a public playlist's link: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="linemusic_label">LINE MUSIC（公开链接，非官方）</string>
+    <string name="provider_note_linemusic">LINE MUSIC 的公开歌单，只读且无需登录：把歌单链接（music.line.me/webapp/playlist/…）粘贴为同步的来源。这不是官方接口：网站变化时可能失效。</string>
+    <string name="linemusic_not_public">这个 LINE MUSIC 歌单是私密的或不存在：只支持公开链接</string>
+    <string name="linemusic_changed">LINE MUSIC 改了网站，Trackhop 需要更新</string>
+    <string name="whats_new_26_more_links">LINE MUSIC：公开歌单的链接可以作为同步的来源，无需账号。</string>
+</resources>

@@ -14,13 +14,13 @@ object ServiceHosts {
         "1001albumsgenerator.com 163.com 163cn.tv 7digital.com amazon.com anghami.com apple.com audiomack.com " +
             "audioscrobbler.com audius.co bandcamp.com beatleader.xyz beatport.com beatsaver.com boomplay.com deezer.com discogs.com " +
             "dzcdn.net emby.media funkwhale.audio gaana.com ibroadcast.com jamendo.com jellyfin.org jiosaavn.com saavn.com kkbox.com " +
-            "kkbox.codes kodi.tv kodi.wiki koel.dev last.fm libre.fm listenbrainz.org liveone.com lyrion.org mopidy.com musicbrainz.org " +
+            "kkbox.codes kodi.tv kodi.wiki koel.dev last.fm libre.fm line.me listenbrainz.org liveone.com lyrion.org mopidy.com musicbrainz.org " +
             "coverartarchive.org pandora.com plex.tv ppy.sh qobuz.com qq.com scoresaber.com setlist.fm shazam.com song.link soundcloud.com " +
             "sndcdn.com spotify.com scdn.co spotifycdn.com subsonic.org tidal.com tunefind.com wikidata.org wikipedia.org yandex.com " +
             "youtube.com youtube-nocookie.com ytimg.com googlevideo.com google.com googleapis.com googleusercontent.com gstatic.com " +
             "lrclib.net radio-browser.info xspf.org " +
             // Short links.
-            "amzn.to amzn.eu a.co spotify.link spoti.fi spotify.app.link apple.co deezer.page.link tidal.link youtu.be " +
+            "amzn.to amzn.eu a.co spotify.link spoti.fi spotify.app.link apple.co deezer.page.link tidal.link youtu.be lin.ee " +
             // Concerts, records, shops.
             "bandsintown.com ebay.com eventim.de oeticket.com seated.com shopify.com ticketcorner.ch ticketmaster.com ticketone.it " +
             "vivaticket.com lnk.to ffm.to fanlink.tv " +

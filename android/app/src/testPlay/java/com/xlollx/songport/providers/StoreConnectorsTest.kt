@@ -12,6 +12,7 @@ class StoreConnectorsTest {
 
     @Test fun theConnectorIsNotInThisBuild() {
         assertEquals(emptyList<Providers.Factory>(), BuiltIn.ownConnectors())
+        assertEquals(emptyList<MusicProvider>(), BuiltIn.ownLinkSources())
         for (c in listOf("YandexModule", "YandexMusicProvider")) {
             assertTrue(c, runCatching { Class.forName("com.xlollx.songport.yandex.$c") }.exceptionOrNull() is ClassNotFoundException)
         }

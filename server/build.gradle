@@ -100,8 +100,8 @@ def appStrings = tasks.register('appStrings', Copy) {
         include 'values*/strings.xml'
         exclude 'values-night/**'
     }
-    // A tool the store builds do not have keeps its texts in the full build's own folder.
-    from(file('../android/app/src/full/res')) { include 'values*/newpipe.xml' }
+    // A tool or a link source the store builds do not have keeps its texts in the full build's own folder.
+    from(file('../android/app/src/full/res')) { include 'values*/newpipe.xml', 'values*/links.xml' }
     into(layout.buildDirectory.dir('generated/appStrings/res'))
 }
 // The do-it-yourself connector's texts, which only the app's GitHub and F-Droid build has (Strings.FULL).

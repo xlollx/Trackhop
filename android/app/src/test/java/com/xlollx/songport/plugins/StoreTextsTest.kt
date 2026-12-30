@@ -93,6 +93,22 @@ class StoreTextsTest {
         assertTrue(File("src/storeCommon/java/com/xlollx/songport/ui/NewPipeTool.kt").readText().contains("const val here = false"))
     }
 
+    /** Services read only from a public link and not offered by a store build: their texts are in src/full, whole in every language, and none is in a store build. */
+    @Test fun theLinkSourcesOfTheOtherBuildsAreNotInAStoreBuild() {
+        val name = Regex("LINE ?MUSIC", RegexOption.IGNORE_CASE)
+        val english = strings(File("src/full/res/values/links.xml"))
+        assertTrue(english.keys.containsAll(listOf("linemusic_label", "provider_note_linemusic", "linemusic_not_public", "linemusic_changed")))
+        for (language in languages) {
+            for ((key, text) in store(language)) assertFalse("$language $key", name.containsMatchIn(text) || name.containsMatchIn(key))
+            val texts = strings(File("src/full/res/$language/links.xml"))
+            assertEquals(language, english.keys, texts.keys)
+            for ((key, text) in texts) if (key.endsWith("_label")) assertTrue("$language $key", Regex(unofficial.getValue(language), RegexOption.IGNORE_CASE).containsMatchIn(text))
+        }
+        assertTrue(File("src/storeCommon/java/com/xlollx/songport/providers/BuiltIn.kt").readText().contains("fun ownLinkSources(): List<MusicProvider> = emptyList()"))
+        val pages = listOf("../../play/listing", "../../play/whatsnew").flatMap { d -> File(d).walk().filter { it.isFile }.toList() }
+        for (f in pages) assertFalse(f.path, name.containsMatchIn(f.readText()))
+    }
+
     @Test fun noTextOfAStoreBuildNamesTheBridge() {
         for (language in languages) for ((name, text) in store(language)) assertFalse("$language $name", text.contains("Bridge"))
         File("src/storeCommon/java").walk().filter { it.extension == "kt" }.forEach { f ->

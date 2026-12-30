@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="other">%1$s 分</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">ユーザーの追加と削除、パスワードと権限の設定。</string>
     <string name="web_unofficial_connectors">非公式コネクター</string>
-    <string name="web_youtube_music_spotify_deezer_and">ブラウザの Cookie を使う YouTube Music、Spotify、Deezer、Audiomack と、NetEase、QQ Music、JioSaavn、Gaana、Tunefind、SoundCloud のリンク。サービスに好まれず、アカウントが制限されることがあります。</string>
+    <string name="web_youtube_music_spotify_deezer_and">ブラウザの Cookie を使う YouTube Music、Spotify、Deezer、Audiomack と、NetEase、QQ Music、JioSaavn、Gaana、LINE MUSIC、Tunefind、SoundCloud のリンク。サービスに好まれず、アカウントが制限されることがあります。</string>
     <string name="web_radio_syncs">ラジオの同期</string>
     <string name="web_the_server_listens_to_a_station">サーバーが何時間も放送を聴くため、サーバーの回線を使います。</string>
     <string name="web_folders_on_the_server">サーバー上のフォルダー</string>
