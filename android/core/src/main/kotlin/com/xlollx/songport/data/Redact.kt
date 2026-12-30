@@ -302,7 +302,7 @@ object Redact {
     /** Names (without case, "-" and "_") of a field, header or cookie that holds a secret, whatever is before them ("x-api-key"). */
     private val SECRET_ENDS = listOf("token", "tokensecret", "password", "passwd", "passphrase", "secret", "apikey", "cookie", "authorization", "sessionid",
         "sessionkey", "sessiontoken", "signature", "privatekey", "consumerkey", "encryptionkey", "gotifykey", "credential", "credentials", "clientidentifier")
-    private val SECRET_NAMES = setOf("pw", "pwd", "arl", "session", "spdc", "spkey", "jwt", "apisig", "bearer", "csrf", "xsrf", "webhook", "webhookurl")
+    private val SECRET_NAMES = setOf("pw", "pwd", "arl", "session", "spdc", "spkey", "jwt", "apisig", "bearer", "csrf", "xsrf", "webhook", "webhookurl", "authst", "qmkeyst", "qqmusickey")
 
     /** Cookies of the services' sign-ins, always followed by "=" (sessionid, csrftoken: last.fm's web session, #134; also its form's CSRF field). */
     private val COOKIES = setOf("spt", "myacinfo", "sapisid", "sid", "hsid", "ssid", "apisid", "logininfo", "atmain", "sessatmain", "ubidmain", "xmain",
@@ -315,7 +315,7 @@ object Redact {
     private val PARAMS = setOf("code", "sig", "session", "pw", "state", "si", "pt", "user", "expires", "policy", "hash", "hmac", "usp", "fbclid", "gclid", "igsh", "context_id", "nd")
 
     /** Fields that name or describe a person, in an answer ("display_name":"…") or after "=". */
-    private val PERSON = setOf("user", "username", "userdisplayname", "displayname", "screenname", "nickname", "nick", "login", "loginname", "owner", "ownername",
+    private val PERSON = setOf("uin", "wxuin", "puin", "user", "username", "userdisplayname", "displayname", "screenname", "nickname", "nick", "login", "loginname", "owner", "ownername",
         "ownerdisplayname", "firstname", "lastname", "fullname", "realname", "familyname", "givenname", "email", "mail", "phone", "phonenumber", "mobile",
         "birthday", "birthdate", "birthyear", "birth", "gender", "city", "address", "street", "zip", "postalcode", "ip", "ipaddress", "clientip", "userid",
         "accountid", "customerid", "profileid", "profilename", "accountname", "devicename", "urlslug", "handle", "account", "profile", "member", "friendlyname", "servername", "machinename", "hostname")
