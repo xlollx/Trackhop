@@ -34,6 +34,7 @@ class Multis:
         self.make("copy", "exact", "keep", {"a": range(100, 159), "b": [159, 100, 101], "c": [158, 98]})
         self.want["copy"] = {"a": set(range(100, 159)), "b": set(range(100, 159)), "c": set(range(100, 159)) | {98}}
         self.make("load", "two_way", "two_way", {"a": range(12), "b": [], "c": []}, enabled=False)
+        self.want["load"] = {x: set(range(12)) for x in "abc"}
         for k in range(3): self.choose(k)
 
     # ---- the run
@@ -90,9 +91,10 @@ class Multis:
         if "multi load" in self.running(): return
         if not self.loaded: self.loaded = True; return self.start("load")    # the first run makes them equal
         now = self.lists("load"); off, to = self.rnd.sample("abc", 2)
-        if len({frozenset(v) for v in now.values()}) > 1: self.fail(f"multi load: a run ended with the three not equal: {now}")
-        new = self.rnd.choice([s for s in range(400) if s not in now[to]])
-        self.fake(off, "drop", pl=f"load-{off}", n=self.rnd.choice(now[off])); self.fake(to, "add", pl=f"load-{to}", n=new)
+        self.check("load", "after a run")
+        gone, new = self.rnd.choice(now[off]), self.rnd.choice([s for s in range(400) if s not in now[to]])
+        self.fake(off, "drop", pl=f"load-{off}", n=gone); self.fake(to, "add", pl=f"load-{to}", n=new)
+        for x in "abc": self.want["load"][x].discard(gone); self.want["load"][x].add(new)
         self.start("load")
 
     # ---- the choices made before

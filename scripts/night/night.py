@@ -308,7 +308,6 @@ try:
                 if y - x < 55 * 60: fail(f"night {i}: ran twice, {(y - x) / 60:.0f} minutes apart")
                 if y - x > 62.5 * 60 and not any(p < y and q + tail > x + 55 * 60 for p, q, tail in quiet): fail(f"night {i}: {(y - x) / 60:.0f} minutes between runs, 60 expected")
     for name in multi.want: multi.check(name, "at the end")
-    if len({frozenset(v) for v in multi.lists("load").values()}) > 1: fail("multi load: the three playlists are not equal at the end")
     for sync in multi.syncs["copy"] if LONG else []:    # until it is run by hand
         began = [r["started"] / 1000 for r in of(sync) if r["started"] / 1000 < hourlyTo]
         if len(began) < 2: fail(f"multi copy: {len(began)} runs of its schedule, 2 expected at least")
