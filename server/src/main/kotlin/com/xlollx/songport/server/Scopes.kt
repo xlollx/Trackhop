@@ -145,6 +145,7 @@ internal object Scopes {
         "POST /config" to FULL, "POST /config/encrypted" to FULL, "POST /reset" to FULL,
         "POST /updates/check" to FULL, "POST /updates/now" to FULL, "PUT /updates/updater" to FULL, "DELETE /updates/updater" to FULL,
         "POST /groups" to FULL, "DELETE /groups/{}" to FULL, "POST /groups/{}/key" to FULL, "POST /groups/{}/items" to FULL,
+        "POST /services/{}/playlists/{}/follow" to FULL, "DELETE /services/{}/playlists/{}/follow" to FULL,
         "POST /shared" to FULL, "DELETE /shared/{}" to FULL, "POST /locks" to FULL, "PUT /locks/{}" to FULL, "DELETE /locks/{}" to FULL,
         "PATCH /token" to FULL, "PATCH /oauth/grants/{}" to FULL, "DELETE /oauth/grants/{}" to FULL, "DELETE /oauth/grants" to FULL,
     )
@@ -153,11 +154,13 @@ internal object Scopes {
         Triple(k.substringBefore(' '), k.substringAfter(' ').trim('/').split('/'), v)
     }
 
-    /** The scope the API call [method] [rest] (the path after /api/v1) needs: [READ] for a GET (but one), [FULL] for one not in [ROUTES]. */
+    /** The scope the API call [method] [rest] (the path after /api/v1) needs: [READ] for a GET (but two), [FULL] for one not in [ROUTES]. */
     fun forRoute(method: String, rest: List<String>, query: Map<String, String> = emptyMap()): String {
         val m = method.uppercase()
         // A report's answer is asked of the database, with the report's key. Where there are no reports it is an address like any other.
         if ((m == "GET" || m == "HEAD") && rest.size == 2 && rest[0] == "community" && com.xlollx.songport.community.Community.offered) return FULL
+        // The link that lets people follow a playlist holds its key: it reads what comes later too, long after the token is gone.
+        if ((m == "GET" || m == "HEAD") && rest.size == 5 && rest[4] == "link" && query["follow"] != null) return FULL
         if (m == "GET" || m == "HEAD") return READ
         // Crowded syncs: looked at freely, new times saved only with syncs.manage.
         if (m == "POST" && rest == listOf("syncs", "spread") && query["apply"] == "true") return SYNCS_MANAGE
