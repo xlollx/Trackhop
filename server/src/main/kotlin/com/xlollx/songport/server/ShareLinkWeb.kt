@@ -94,7 +94,7 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
 }
 
 /** What is ticked on the card, as the end of its address: kept by what else is touched there. */
-internal fun kept(query: Map<String, String>): String =
+internal fun Web.kept(query: Map<String, String>): String =
     query.filterKeys { it == "chosen" || it == "follow" || it.startsWith("with_") }.entries.joinToString("") { (k, v) -> "&${q(k)}=${q(v)}" }
 
 /** The buttons that share need the browser's own way to: without it they stay hidden. */
