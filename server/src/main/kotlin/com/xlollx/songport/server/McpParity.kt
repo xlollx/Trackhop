@@ -30,6 +30,10 @@ internal object McpParity {
             if (keys.isEmpty()) throw Cli.Failure(2, "missing \"keys\": the songs' \"key\" from list_to_fix, or [\"all\"]")
             Mcp.Call("tofix", listOf(a.need("action")) + keys)
         },
+        Mcp.Tool("list_song_parts", "List songs put together by themselves", "One song that is several tracks on the user's own server, put together by a sync without asking because title, artist, album, track numbers and lengths all agreed.",
+            emptyList(), readOnly = true) { Mcp.Call("parts") },
+        Mcp.Tool("undo_song_parts", "Undo a song put together by itself", "Undoes one of list_song_parts, by its number or key there: the tracks added for it leave the playlists, and it is not done or proposed again.",
+            listOf(Mcp.Param("song", "string", "Its number in list_song_parts, or its key.")), readOnly = false) { a -> Mcp.Call("parts", listOf("undo", a.need("song"))) },
         Mcp.Tool("export_saved_matches", "Export the saved matches as CSV", "Every song Trackhop remembers across the syncs, one row per song and target service, as CSV: kind (chosen, automatic, not_found, ignored), the source and target service, ids, titles and artists, when it was decided. Read only; a very long list is better fetched with the command line (trackhop export-matches FILE) or GET /api/v1/matches/export.",
             listOf(
                 Mcp.Param("kind", "string", "all (default), chosen, automatic, not_found or ignored.", required = false),

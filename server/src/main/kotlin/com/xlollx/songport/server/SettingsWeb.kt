@@ -108,6 +108,11 @@ internal fun Web.settingsPage(r: Web.Req) {
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#help-buttons")
             }
             // "Synced with Trackhop" in the descriptions of the playlists it writes to (SignatureWeb.kt).
+            // "Always ask me" about one song that is several tracks on a personal server (PartsOffers.byItself).
+            "ask-parts" -> {
+                env.store.updateSettings { it.copy(askParts = r.form["askParts"] == "on") }
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#ask-parts")
+            }
             "signature" -> {
                 env.store.updateSettings { it.copy(descriptionSignature = r.form["signature"] == "on") }
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#signature")

@@ -121,6 +121,7 @@ the command lists them and asks you to say which.
 | `trackhop review <sync> pick <n> <track> [--list <code>]` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
 | `trackhop review <sync> replace <n> <track> [--list <code>]` | The right track for a match to check. |
 | `trackhop review <sync> pick <n> <track> <track>… --parts`, also `replace` | The two to four tracks that together are the song, in order, each in quotes. |
+| `trackhop parts [--json]`, `trackhop parts undo <n>` | The songs a sync put together by itself from several tracks of your own server, and the undo of one: its added tracks leave the playlist and it is not done again. To be asked every time: `trackhop settings set askParts true`. |
 | `trackhop review <sync> together <n> [--list <code>]`, `not-together <n>` | A proposal of the list: one song that is several tracks there, or the other way round. Adds them, or never proposes it again. |
 | `trackhop review <sync> restore` | Puts back what the run removed. |
 

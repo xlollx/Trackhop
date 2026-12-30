@@ -74,8 +74,11 @@ two. Trackhop can keep them together: one song on one side, two to four tracks o
 
 - **It proposes them itself** when nothing is in doubt: the title joins two to four titles with " / ", each is a track
   by the same artist, in the same version, on one album, in a row where the tracks have numbers, and the lengths add up.
-  The review and *To fix* show them with **Add both**; *Not this* and it is not proposed again. Nothing is added before
-  you say so. Two or more songs that are one longer track on the other side are proposed the same way.
+  The review and *To fix* show them with **Add both**; *Not this* and it is not proposed again. Two or more songs that are one longer track on the other side are proposed the same way.
+- **On your own server it does it by itself** (Navidrome, Jellyfin, Emby, Plex…), only when all of that agrees and the tracks
+  have their numbers on the album. The run says so, and *Tools › Saved matches* lists each one with **Undo**: the added tracks leave the playlist
+  and it is not done again. To be asked every time: *Settings › Syncing › One song that is several tracks: always ask me*. On a
+  streaming service, without track numbers, or for several songs that are one track, it always asks.
 - **You choose them yourself**: in the review search for the song (*Search*, or *Change* on a match), tick two to four results in the order they are played, then
   *Use the 2 ticked as one song*.
 

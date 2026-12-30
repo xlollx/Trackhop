@@ -133,6 +133,45 @@ class SongPartsWebTest {
         assertTrue("err=" in f.post("/syncs/road/review/r1/together", "offer=${enc(key)}").headers().firstValue("Location").get())
     }
 
+    /** One that a run did by itself, its two tracks on Deezer: as [PartsOffers.applied] lists it. */
+    private fun own() {
+        offered(); f.post("/tofix", "action=together&offer=${enc(key)}")
+        assertEquals(listOf("deezerP1", "deezerP2"), onDeezer())
+        f.env.store.appliedOffers(mapOf(key to PartsOffer(SongPart.of(whole), parts.map(SongPart::of), listOf(3, 4), 1)), 1_700_000_000_000)
+        f.env.store.addedForOffers(f.env.store.data.jobs.first { it.id == "road" }.target.playlistId!!, mapOf(key to listOf("deezerP1", "deezerP2")))
+    }
+
+    @Test fun oneDoneByItselfIsListedAndUndone() {
+        assertFalse("own-parts" in f.get("/tools/matches").body())
+        own()
+        val page = f.get("/tools/matches").body()
+        assertTrue(page, "Put together by itself" in page && "On Deezer this is 2 tracks" in page && "Undo" in page)
+        assertFalse("own-parts" in f.get("/tools/matches?q=lantern").body())
+        assertTrue("ok=" in f.post("/tools/matches", "undo-parts=${enc(key)}").headers().firstValue("Location").get())
+        assertTrue(onDeezer().isEmpty()); assertTrue(chosen().isEmpty())
+        assertFalse("own-parts" in f.get("/tools/matches").body())
+        offered(); assertFalse("Add both" in f.get("/tofix").body())
+    }
+
+    @Test fun oneDoneByItselfByTheApi() {
+        own()
+        val o = api("GET", "matches/parts").second["parts"]!!.jsonArray.single().jsonObject
+        assertEquals(key, o["key"]!!.jsonPrimitive.content); assertEquals(2, o["tracks"]!!.jsonArray.size)
+        assertEquals(404, api("POST", "matches/parts/undo", """{"key": "x"}""").first)
+        val (code, r) = api("POST", "matches/parts/undo", """{"key": "$key"}""")
+        assertEquals(r.toString(), 200, code); assertEquals("2", r["removed"]!!.jsonPrimitive.content)
+        assertTrue(onDeezer().isEmpty()); assertEquals(0, api("GET", "matches/parts").second["parts"]!!.jsonArray.size)
+    }
+
+    @Test fun alwaysAskMeIsASettingOnThePageAndInTheApi() {
+        assertTrue("always ask me" in f.get("/settings").body())
+        assertFalse(f.env.store.data.settings.askParts)
+        f.post("/settings", "action=ask-parts&askParts=on"); assertTrue(f.env.store.data.settings.askParts)
+        f.post("/settings", "action=ask-parts"); assertFalse(f.env.store.data.settings.askParts)
+        assertEquals("true", api("PATCH", "settings", """{"askParts": true}""").second["askParts"]!!.jsonPrimitive.content)
+        assertTrue(f.env.store.data.settings.askParts)
+    }
+
     @Test fun notThisPutsItAway() {
         offered()
         f.post("/syncs/road/review/r1/not-together", "offer=${enc(key)}")

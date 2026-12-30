@@ -300,6 +300,9 @@ fun SettingsScreen(
             PrefSwitch(Icons.Filled.Verified, stringResource(R.string.settings_isrc), stringResource(R.string.settings_isrc_summary), settings.isrcLookup, help = { HelpButton(Helps.isrc) }) { v ->
                 store.updateSettings { it.copy(isrcLookup = v) }
             }
+            PrefSwitch(Icons.AutoMirrored.Filled.CallSplit, stringResource(R.string.settings_ask_parts), stringResource(R.string.settings_ask_parts_summary), settings.askParts) { v ->
+                store.updateSettings { it.copy(askParts = v) }
+            }
             // "Synced with Trackhop" as the last line of the description of the playlists a sync writes to (sync/Signature),
             // and the one-time way to take it off again: that also turns the setting off, so the next sync does not put it back.
             PrefSwitch(Icons.Filled.Description, stringResource(R.string.settings_signature), stringResource(R.string.settings_signature_summary), settings.descriptionSignature) { v ->

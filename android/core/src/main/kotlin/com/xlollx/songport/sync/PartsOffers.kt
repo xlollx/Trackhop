@@ -69,6 +69,12 @@ object PartsOffers {
         .filter { (k, o) -> o.applied > 0 && !o.refused && SongParts.of(d, k).map { it.id } == o.parts.map { it.id } }
         .sortedByDescending { it.value.applied }.map { it.key to it.value }
 
+    /** One of [applied], to show as a proposal is shown. */
+    fun shown(key: String, o: PartsOffer) = Shown(key, o.one.track(), o.parts.map { it.track() }, o.numbers, merge = false)
+
+    /** How many of [applied] a page shows at once. */
+    const val OWN_SHOWN = 5
+
     /** What a backup keeps: what was refused, and what was done by itself, to undo it later too. The others are found again. */
     fun kept(offers: Map<String, PartsOffer>): Map<String, PartsOffer> = offers.filterValues { !it.asks }
 

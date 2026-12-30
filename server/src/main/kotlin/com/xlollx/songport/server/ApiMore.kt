@@ -175,6 +175,23 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val kind = try { com.xlollx.songport.sync.SavedMatchesCsv.kindOf(query["kind"]) } catch (e: IllegalArgumentException) { return true.also { _ -> error(400, e.message.orEmpty()) } }
             streamSavedMatchesCsv(ex, kind, query["to"]?.trim()?.takeIf { it.isNotEmpty() }, query["q"].orEmpty())
         }
+        // The songs that syncs put together by themselves from several tracks (sync/PartsOffers.applied), and the undo of one.
+        rest == listOf("matches", "parts") && method == "GET" -> json(200, buildJsonObject {
+            put("parts", buildJsonArray {
+                com.xlollx.songport.sync.PartsOffers.applied(env.store.data).forEach { (key, o) ->
+                    add(buildJsonObject {
+                        put("key", key); put("on", key.substringAfterLast('>')); put("applied", o.applied)
+                        put("song", trackRef(o.one.track())); put("tracks", buildJsonArray { o.parts.forEach { add(trackRef(it.track())) } })
+                    })
+                }
+            })
+        })
+        rest == listOf("matches", "parts", "undo") && method == "POST" -> {
+            val key = (body() ?: return true.also { badJson() }).text("key").orEmpty()
+            if (com.xlollx.songport.sync.PartsOffers.applied(env.store.data).none { it.first == key }) return true.also { error(404, "No song put together by itself has that key: GET /api/v1/matches/parts lists them.") }
+            val n = try { kotlinx.coroutines.runBlocking { com.xlollx.songport.sync.SyncEngine(env).undoOffer(key) } } catch (e: Exception) { return true.also { _ -> error(409, e.message ?: "It could not be undone now: nothing was changed.") } }
+            json(200, buildJsonObject { put("undone", key); put("removed", n) })
+        }
         // Every saved match to one service at once (#95: a library imported anew gave its songs new ids).
         rest == listOf("matches") && method == "DELETE" -> {
             val to = query["to"]?.trim()?.takeIf { it.isNotEmpty() } ?: return true.also { error(400, "Say which service: ?to= its id (GET /api/v1/services), e.g. to=subsonic.") }
@@ -223,12 +240,13 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
             val isrc = b.flag("isrcLookup")
             val signature = b.flag("descriptionSignature")
+            val askParts = b.flag("askParts")
             val counts = b.flag("playHistory")
             env.store.updateSettings { s ->
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
-                    isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
+                    isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature, askParts = askParts ?: s.askParts,
                     playHistory = counts ?: s.playHistory,
                 )
             }
@@ -549,6 +567,7 @@ private fun Web.settingsJson() = buildJsonObject {
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
     put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
+    put("askParts", s.askParts)
     put("playHistory", s.playHistory)
     put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).

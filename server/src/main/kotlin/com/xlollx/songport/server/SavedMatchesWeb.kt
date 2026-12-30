@@ -57,6 +57,12 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
         SavedMatches.forget(env.store, ticked)
         return redirect(r.ex, "/tools/matches?ok=${q(tp("web_matches_forgotten", ticked.size, ticked.size))}")
     }
+    // A song that a sync put together by itself: one of its own again, its added tracks out of the playlists.
+    r.form["undo-parts"]?.takeIf { r.method == "POST" }?.let { key ->
+        val n = runCatching { kotlinx.coroutines.runBlocking { com.xlollx.songport.sync.SyncEngine(env).undoOffer(key) } }
+            .getOrElse { return redirect(r.ex, "/tools/matches?err=${q(it.message ?: tx("web_error"))}") }
+        return redirect(r.ex, "/tools/matches?ok=${q(tx("parts_own_undone", n))}")
+    }
     if (r.method == "POST" && r.form["all"] == "1") {
         // Every saved match to one service, beyond the rows shown (#95: a library imported anew).
         val to = r.form["to"]?.takeIf { it.isNotBlank() } ?: return redirect(r.ex, "/tools/matches?err=${q(tx("web_choose_the_service_first_to"))}")
@@ -107,6 +113,9 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
                 confirm = tx("web_forget_the_saved_matches_to_the", n, service(to))) + "</p>")
     }
     body.append("</div>")
+    if (query.isEmpty() && kind == null && to == null) body.append(OfferWeb.own(com.xlollx.songport.sync.PartsOffers.applied(data), { service(it.substringAfterLast('>')) }) { key ->
+        Html.postButton("/tools/matches", tx("unplayable_undo"), "secondary", fields = mapOf("undo-parts" to key))
+    })
     if (list.isEmpty()) body.append("""<div class="card">${if (entries.isEmpty()) th("saved_matches_empty") else th("saved_matches_no_results")}</div>""")
     else {
         // Several at once: boxes that belong to the form below through form= (each row holds its own

@@ -45,6 +45,12 @@ internal class CliParity(private val c: CliCommands) {
                     "<n> is a row's number from the list (back: from the Later list), or its key (--json). The numbers change after\n" +
                     "every action: better with --list and the code printed under the list, which is refused once the list has changed.",
                 listOf("use", "ignore", "later", "pick", "back")),
+            Cli.Cmd("parts", "Tools", listOf("parts", "parts undo <n>|<key>"),
+                "one song that is several tracks on your server, put together by itself; and the undo",
+                "Tools, Saved matches: the songs a sync put together by itself because title, artist, album, track numbers and lengths all agreed.\n" +
+                    "undo: the song is not found again and never put together by itself again; the tracks added for it leave the playlists.\n" +
+                    "To be asked every time instead: trackhop settings set askParts true.",
+                listOf("undo")),
             Cli.Cmd("export-matches", "Tools", listOf("export-matches [<file>] [--kind all|chosen|automatic|not_found|ignored] [--to SERVICE] [--search WORDS]"),
                 "the saved matches as a CSV file (or on the screen without a file)",
                 "Tools, Saved matches, Export as CSV: one row per song and target service, with its ids, the songs' names where Trackhop has them,\n" +
@@ -229,12 +235,31 @@ internal class CliParity(private val c: CliCommands) {
         return 0
     }
 
+    private fun parts(p: List<String>, o: Cli.Opts): Int {
+        val r = api.get("matches/parts").jsonObject
+        val all = r.list("parts")
+        fun name(t: JsonObject) = listOf(t.s("artist"), t.s("title")).filter { it.isNotBlank() }.joinToString(" - ")
+        if (p.firstOrNull() == "undo") {
+            val which = p.getOrNull(1) ?: throw Cli.Failure(2, "say which one: trackhop parts undo <n>, its number in trackhop parts")
+            val one = all.firstOrNull { it.s("key") == which } ?: which.toIntOrNull()?.let { all.getOrNull(it - 1) } ?: throw Cli.Failure(1, "no such song: trackhop parts lists them")
+            val done = api.post("matches/parts/undo", buildJsonObject { put("key", one.s("key")) }).jsonObject
+            out.println("Undone: ${name(one["song"]!!.jsonObject)}. Tracks taken out: ${done.n("removed")}")
+            return 0
+        }
+        if (p.isNotEmpty()) throw Cli.Failure(2, "unknown: parts ${p.first()}")
+        if (o.has("json")) return print(r).let { 0 }
+        if (all.isEmpty()) out.println("No song was put together by itself.")
+        all.forEachIndexed { i, x -> out.println("${i + 1}. ${name(x["song"]!!.jsonObject)} = ${x.list("tracks").joinToString(" + ") { it.s("title") }} on ${x.s("on")} (${date(x.l("applied"))})") }
+        return 0
+    }
+
     /** The exit code, or null for a command that is not one of these. */
     fun run(command: String, p: List<String>, o: Cli.Opts): Int? = when (command) {
         "unplayable" -> unplayable(p, o)
         "news" -> news(p)
         "tofix" -> toFix(p, o)
         "export-matches" -> exportMatches(p, o)
+        "parts" -> parts(p, o)
         "schedules" -> schedules(p, o)
         "edit-many" -> editMany(p, o)
         "transfers" -> transfers(p)

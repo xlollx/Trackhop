@@ -2,6 +2,8 @@ package com.xlollx.songport.sync.matchbench
 
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.PartsOffers
+import com.xlollx.songport.data.Settings
 import com.xlollx.songport.sync.SplitSong
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,7 +25,7 @@ class SplitMeasureTest {
         assertEquals(emptyList<String>(), proposed.map { it.id })
     }
 
-    private class Count { var proposed = 0; var right = 0; var numbered = 0; val wrong = ArrayList<String>() }
+    private class Count { var proposed = 0; var right = 0; var numbered = 0; var alone = 0; val wrong = ArrayList<String>() }
 
     @Test fun everySongOfTheGoldSetAsHalfOfAPair() {
         val counts = LinkedHashMap<String, Count>()
@@ -41,7 +43,7 @@ class SplitMeasureTest {
             fun see(shape: String, library: List<Track>, isOne: Boolean = false, song: Track = one) {
                 val c = counts.getOrPut(shape) { Count() }
                 val s = SplitSong.of(song, library + rest) ?: return
-                c.proposed++; if (s.numbered) c.numbered++
+                c.proposed++; if (s.numbered) c.numbered++; if (PartsOffers.byItself(Settings(), "jellyfin", s)) c.alone++
                 if (isOne && s.tracks.map { it.id } == listOf("a", "b")) c.right++ else c.wrong += "$shape: ${song.title} -> ${s.tracks}"
             }
             see("the two, numbered", listOf(b, a), isOne = true)
@@ -61,8 +63,10 @@ class SplitMeasureTest {
             see("there as one too", listOf(a, b, one.copy(id = "x")))
             for (j in listOf(" - ", " & ", " + ", ", ", "/")) see("joined by \"$j\"", listOf(a, b), song = one.copy(title = "${a.title}$j${b.title}"))
         }
-        counts.forEach { (shape, c) -> println("SPLIT-MEASURE|$shape: $pairs pairs, ${c.proposed} proposals (${c.numbered} numbered), ${c.right} right, ${c.wrong.size} wrong") }
+        counts.forEach { (shape, c) -> println("SPLIT-MEASURE|$shape: $pairs pairs, ${c.proposed} proposals (${c.numbered} numbered, ${c.alone} done by themselves on an own server), ${c.right} right, ${c.wrong.size} wrong") }
         assertTrue(pairs > 500)
+        assertTrue("some are done", counts.getValue("the two, numbered").alone > 500)
+        assertEquals("only the two themselves, with their places", counts.getValue("the two, numbered").alone, counts.values.sumOf { it.alone })
         assertEquals(emptyList<String>(), counts.values.flatMap { it.wrong }.distinct().take(40))
     }
 }

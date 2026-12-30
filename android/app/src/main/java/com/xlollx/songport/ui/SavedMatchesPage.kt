@@ -115,6 +115,8 @@ internal fun FamilyLogo(family: String, name: String, size: androidx.compose.ui.
     if (p != null) ServiceLogo(p, size) else ServiceLogo(family.substringBefore('#'), null, name, size)
 }
 
+private val ownUndo = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
 private fun line(t: Track) = listOfNotNull(t.title, t.artistLine.ifBlank { null }).joinToString(" · ")
 
 /**
@@ -268,6 +270,15 @@ private fun SavedTab(snackbar: SnackbarHostState) {
     } else if (list.isNotEmpty()) TextButton(onClick = { exportPicker.launch(SavedMatchesExport.fileName(kind, target)) }, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(Icons.Filled.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
         Text(stringResource(R.string.saved_matches_export, num.format(list.size)))
+    }
+    // What syncs put together by themselves, each with its undo, over the list as it is with no filter.
+    val own = remember(data.partsOffers, data.reviewDecisions, data.matchCache) { com.xlollx.songport.sync.PartsOffers.applied(data) }
+    if (query.isEmpty() && kind == null && target == null && selection.isEmpty()) OwnPartsCard(own, { serviceName(it.substringAfterLast('>'), ctx) }) { key ->
+        // On a scope of its own: leaving the page half way would leave its tracks in the playlist.
+        val text = try {
+            ctx.getString(R.string.parts_own_undone, ownUndo.async { com.xlollx.songport.sync.SyncEngine(ctx.env).undoOffer(key) }.await())
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { e.message?.ifBlank { null } ?: ctx.getString(R.string.error_generic) }
+        scope.launch { snackbar.showSnackbar(text) }
     }
     if (entries.isEmpty()) { Text(stringResource(R.string.saved_matches_empty), style = MaterialTheme.typography.bodyMedium); return }
     if (list.isEmpty()) { Text(stringResource(R.string.saved_matches_no_results), style = MaterialTheme.typography.bodyMedium); return }

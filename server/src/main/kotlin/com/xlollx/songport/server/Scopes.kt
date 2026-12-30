@@ -103,7 +103,7 @@ internal object Scopes {
         // syncs.run
         "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/stop-all" to SYNCS_RUN, "POST /syncs/pause-all" to SYNCS_RUN, "POST /syncs/resume-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
         "POST /syncs/{}/pause" to SYNCS_RUN, "POST /syncs/{}/resume" to SYNCS_RUN, "POST /syncs/{}/decisions" to SYNCS_RUN, "POST /runs/{}/review" to SYNCS_RUN,
-        "POST /multi/{}/run" to SYNCS_RUN, "POST /multi/{}/stop" to SYNCS_RUN, "POST /multi/{}/pause" to SYNCS_RUN, "POST /multi/{}/resume" to SYNCS_RUN, "POST /tofix" to SYNCS_RUN,
+        "POST /multi/{}/run" to SYNCS_RUN, "POST /multi/{}/stop" to SYNCS_RUN, "POST /multi/{}/pause" to SYNCS_RUN, "POST /multi/{}/resume" to SYNCS_RUN, "POST /tofix" to SYNCS_RUN, "POST /matches/parts/undo" to SYNCS_RUN,
         // syncs.manage
         "POST /rules/merge" to SYNCS_MANAGE, "POST /rules" to SYNCS_MANAGE, "PATCH /rules/{}" to SYNCS_MANAGE, "DELETE /rules/{}" to SYNCS_MANAGE,
         "POST /syncs" to SYNCS_MANAGE, "PATCH /syncs/{}" to SYNCS_MANAGE, "DELETE /syncs/{}" to SYNCS_MANAGE, "POST /syncs/bulk" to SYNCS_MANAGE,

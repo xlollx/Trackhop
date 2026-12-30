@@ -1501,6 +1501,8 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/plex/{account}/playlists/{playlist}/copy` | Copy a Plex playlist into a user's library on the same server: `{"user": "<id>"}`. |
 | `GET /api/v1/convert` | A track on another service: track is "Artist - Title" or a link, to the service's id. |
 | `POST /api/v1/convert` | Several tracks on another service. |
+| `GET /api/v1/matches/parts` | The songs that a sync put together by itself from several tracks of your own server (title, artist, album, track numbers and lengths all agreed): `parts`, each with `key`, `song`, `tracks`, `on` and `applied`. The switch is `askParts` in `PATCH /api/v1/settings` (`true`: always ask; `false` by default). |
+| `POST /api/v1/matches/parts/undo` | Undo one of them (`{"key"}`): the tracks added for it leave the playlists (`removed`), and it is not done or proposed again. 409 while one of its syncs runs or where the playlist can't be read; nothing is changed then. |
 | `GET /api/v1/matches/export` | The saved matches as a CSV file, streamed row by row (`kind=` all, chosen, automatic, not_found or ignored; `to=` a target service; `q=` words of a song or artist). Columns: kind, source_service, source_id, source_title, source_artist, target_service, target_id, target_title, target_artist, decided_at. |
 | `DELETE /api/v1/matches?to=` | Forget every saved match to one service (`to=` its id, e.g. `subsonic`), for a library scanned anew or imported again: the next syncs search those songs again. Songs ignored there stay ignored. |
 | `POST /api/v1/tracks/link` | A song's link from any service, on one of yours: `{"link", "service", "playlist"?, "choice"?}`. Answers `source` (the song the link is about), `exact` (the same recording there, where song.link knows it), `candidates` (with their `score` in %) and `best`; with `playlist` (one of yours) the best, or `choice` (a candidate's id), is added: `added`. |
@@ -1690,7 +1692,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, askParts, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Updates**
 

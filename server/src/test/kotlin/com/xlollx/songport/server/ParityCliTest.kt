@@ -160,6 +160,21 @@ class ParityCliTest {
         assertEquals(0, left())
     }
 
+    @Test fun songsPutTogetherByThemselvesAreListedAndUndone() {
+        assertTrue(cli("parts").out.contains("No song"))
+        val key = "spotify:sx>deezer"
+        val tracks = listOf(com.xlollx.songport.sync.SongPart("d8", "Lantern Street", "Marrowbrook"), com.xlollx.songport.sync.SongPart("d9", "Copper Rain", "Marrowbrook"))
+        env.store.recordDecisions(mapOf(key to com.xlollx.songport.sync.ReviewDecision(com.xlollx.songport.sync.DecisionKind.MATCH, "d8", 1, tracks = tracks)))
+        env.store.appliedOffers(mapOf(key to com.xlollx.songport.sync.PartsOffer(com.xlollx.songport.sync.SongPart("sx", "Lantern Street / Copper Rain", "Marrowbrook"), tracks, listOf(1, 2), 1)), 1_700_000_000_000)
+        val shown = cli("parts")
+        assertTrue(shown.out, "1. Marrowbrook - Lantern Street / Copper Rain = Lantern Street + Copper Rain on deezer" in shown.out)
+        assertTrue(cli("parts", "undo", "3").code != 0)
+        val undone = cli("parts", "undo", "1")
+        assertTrue(undone.toString(), undone.code == 0 && "Tracks taken out: 0" in undone.out)
+        assertTrue(cli("parts").out.contains("No song")); assertTrue(env.store.data.partsOffers.getValue(key).refused)
+        assertTrue("list_song_parts" in Mcp.toolNames && "undo_song_parts" in Mcp.toolNames)
+    }
+
     @Test fun savedMatchesExportAsCsv() {
         env.store.update { it.copy(matchCache = mapOf("spotify:s2>deezer" to "d2"), ignoredTracks = setOf("spotify:s1>deezer")) }
         val shown = cli("export-matches")
