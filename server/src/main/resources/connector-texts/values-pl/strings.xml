@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="one">%1$s minutę</item><item quantity="few">%1$s minuty</item><item quantity="many">%1$s minut</item><item quantity="other">%1$s minut</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">Dodaje i usuwa osoby, ustawia hasła i uprawnienia.</string>
     <string name="web_unofficial_connectors">Nieoficjalne konektory</string>
-    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer i Audiomack z ciasteczkami przeglądarki; linki NetEase, QQ Music, JioSaavn, Gaana, Tunefind i SoundCloud. Serwisom może się to nie podobać: konto może zostać ograniczone.</string>
+    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer, Audiomack i QQ Music z ciasteczkami przeglądarki; linki NetEase, QQ Music, JioSaavn, Gaana, Tunefind i SoundCloud. Serwisom może się to nie podobać: konto może zostać ograniczone.</string>
     <string name="web_radio_syncs">Synchronizacje radia</string>
     <string name="web_the_server_listens_to_a_station">Serwer godzinami słucha stacji: zużywa to jego łącze.</string>
     <string name="web_folders_on_the_server">Foldery na serwerze</string>
@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">Dokładne kopie zachowują tylko to, co ma ich źródło: następne uruchomienie tych synchronizacji może usunąć jeden z dwóch: %1$s.</string>
     <string name="web_iphone_alpha">Masz iPhone\'a? Wypróbuj wersję alfa: za darmo, instalowaną z komputera. %1$sPoradnik&lt;/a></string>
     <string name="web_it_had_got_to_song">Doszła do utworu %1$s z %2$s: to, co znalazła, zostaje i nie będzie szukane ponownie.</string>
+    <string name="on_server_provider_note_qqmusic_web">QQ Music przez odtwarzacz w przeglądarce, z sesją przeglądarki. Nieoficjalne, wbrew regulaminowi QQ Music, i może przestać działać. Eksperymentalne, jeszcze niewypróbowane na prawdziwym koncie: twoje playlisty i polubione utwory, odczyt i zapis; QQ Music może odrzucać zmiany, a Trackhop sprawdza każdą. Sesja trwa kilka dni.</string>
+    <string name="web_qqmusic_session">Sesja QQ Music (ciasteczka uin, qm_keyst)</string>
+    <string name="web_qqmusic_steps">W przeglądarce na komputerze zalogowanej do &lt;code>y.qq.com&lt;/code> otwórz narzędzia deweloperskie (F12), potem &lt;b>Application&lt;/b> (&lt;b>Storage&lt;/b> w Firefoksie) › &lt;b>Cookies&lt;/b> › &lt;code>y.qq.com&lt;/code> i skopiuj ciasteczka &lt;code>uin&lt;/code> (&lt;code>wxuin&lt;/code> przy WeChat) oraz &lt;code>qm_keyst&lt;/code> (lub &lt;code>qqmusic_key&lt;/code>) jako &lt;code>uin=…; qm_keyst=…&lt;/code>. Może być też cookies.txt albo eksport JSON z rozszerzenia do ciasteczek: zachowywane są tylko te.</string>
+    <string name="web_qqmusic_no_session">Nie ma tu zalogowanej sesji QQ Music (potrzebne są ciasteczka uin i qm_keyst). Skopiuj je z przeglądarki zalogowanej do y.qq.com.</string>
 </resources>

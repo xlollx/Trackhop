@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="one">%1$s dakika</item><item quantity="other">%1$s dakika</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">Kişi ekler ve kaldırır, parola ve izinlerini ayarlar.</string>
     <string name="web_unofficial_connectors">Resmî olmayan bağlayıcılar</string>
-    <string name="web_youtube_music_spotify_deezer_and">Tarayıcı çerezleriyle YouTube Music, Spotify, Deezer ve Audiomack; NetEase, QQ Music, JioSaavn, Gaana, Tunefind ve SoundCloud bağlantıları. Hizmetler bundan hoşlanmayabilir: hesap kısıtlanabilir.</string>
+    <string name="web_youtube_music_spotify_deezer_and">Tarayıcı çerezleriyle YouTube Music, Spotify, Deezer, Audiomack ve QQ Music; NetEase, QQ Music, JioSaavn, Gaana, Tunefind ve SoundCloud bağlantıları. Hizmetler bundan hoşlanmayabilir: hesap kısıtlanabilir.</string>
     <string name="web_radio_syncs">Radyo senkronizasyonları</string>
     <string name="web_the_server_listens_to_a_station">Sunucu bir istasyonu saatlerce dinler: bant genişliğini kullanır.</string>
     <string name="web_folders_on_the_server">Sunucudaki klasörler</string>
@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">Birebir kopyalar yalnızca kaynaklarında olanı tutar: bunların sonraki çalışması ikisinden birini kaldırabilir: %1$s.</string>
     <string name="web_iphone_alpha">iPhone\'un var mı? Alfa sürümünü dene: ücretsiz, bilgisayardan kurulur. %1$sKılavuz&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
+    <string name="on_server_provider_note_qqmusic_web">QQ Music, web oynatıcısı üzerinden, bir tarayıcının oturumuyla. Resmi değil, QQ Music\'in koşullarına aykırı ve çalışmayı bırakabilir. Deneysel, henüz gerçek bir hesapla denenmedi: listeleriniz ve beğenilen şarkılar okunur ve yazılır; QQ Music değişiklikleri reddedebilir, Trackhop her birini denetler. Oturum birkaç gün sürer.</string>
+    <string name="web_qqmusic_session">QQ Music oturumu (uin, qm_keyst çerezleri)</string>
+    <string name="web_qqmusic_steps">Bilgisayarda &lt;code>y.qq.com&lt;/code> sitesinde oturum açılmış bir tarayıcıda geliştirici araçlarını (F12) açın, sonra &lt;b>Application&lt;/b> (Firefox\'ta &lt;b>Storage&lt;/b>) › &lt;b>Cookies&lt;/b> › &lt;code>y.qq.com&lt;/code> yolunu izleyin ve &lt;code>uin&lt;/code> (WeChat ile &lt;code>wxuin&lt;/code>) ile &lt;code>qm_keyst&lt;/code> (ya da &lt;code>qqmusic_key&lt;/code>) çerezlerini &lt;code>uin=…; qm_keyst=…&lt;/code> biçiminde kopyalayın. Bir cookies.txt ya da çerez eklentisinin JSON dışa aktarımı da olur: yalnızca bunlar saklanır.</string>
+    <string name="web_qqmusic_no_session">Burada oturum açılmış bir QQ Music oturumu yok (uin ve qm_keyst çerezleri gerekli). y.qq.com\'da oturum açık olan bir tarayıcıdan kopyalayın.</string>
 </resources>

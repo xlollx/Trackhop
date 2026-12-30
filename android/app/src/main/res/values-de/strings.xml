@@ -5754,4 +5754,6 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="provider_note_qqmusic_web">QQ Music (QQ音乐) hat keine öffentliche API für deine Playlists: Melde dich auf der eigenen Seite an, mit QQ oder WeChat, Trackhop nutzt dann die Sitzung der Website. Kein offizieller Weg: gegen die Bedingungen von QQ Music, und es kann aufhören zu funktionieren. Experimentell: Noch niemand hat es mit einem echten Konto ausprobiert, sag uns, wie es läuft. Deine Playlists und Lieblingssongs, gelesen und geschrieben; QQ Music lehnt Änderungen vielleicht ab, Trackhop prüft jede und sagt es. Die Sitzung hält einige Tage, dann meldest du dich neu an. Verlangt die Seite einen Code, der mit einem anderen Handy gescannt wird, melde dich am Computer an, kopiere die Cookies von y.qq.com und nutze Einfügen.</string>
+    <string name="qqmusic_not_taken">QQ Music hat ihn angenommen und führt ihn nicht auf</string>
 </resources>

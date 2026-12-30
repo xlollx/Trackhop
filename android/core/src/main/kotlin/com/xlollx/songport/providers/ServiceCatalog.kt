@@ -108,6 +108,7 @@ object ServiceCatalog {
         "anghami_web" to Info(Category.REGIONAL, countries = MENA, languages = setOf("ar"), area = Area.SOUTH_ASIA_MIDDLE_EAST, tag = "MENA"),
         "gaana" to Info(Category.REGIONAL, countries = setOf("IN"), languages = INDIA_LANGS, area = Area.SOUTH_ASIA_MIDDLE_EAST, tag = "IN"),
         "gaana_web" to Info(Category.REGIONAL, countries = setOf("IN"), languages = INDIA_LANGS, area = Area.SOUTH_ASIA_MIDDLE_EAST, tag = "IN"),
+        "qqmusic_web" to Info(Category.REGIONAL, listOf("QQ音乐", "QQ音樂", "QQ", "Tencent"), countries = CHINA, languages = setOf("zh"), area = Area.EAST_ASIA, tag = "CN"),
         "jiosaavn" to Info(Category.REGIONAL, listOf("Saavn"), countries = setOf("IN"), languages = INDIA_LANGS, area = Area.SOUTH_ASIA_MIDDLE_EAST, tag = "IN"),
         "netease" to Info(Category.REGIONAL, listOf("网易云音乐", "網易雲音樂", "NetEase", "Wangyi"), countries = CHINA, languages = setOf("zh"), area = Area.EAST_ASIA, tag = "CN"),
         "qqmusic" to Info(Category.REGIONAL, listOf("QQ音乐", "QQ音樂", "Tencent"), countries = CHINA, languages = setOf("zh"), area = Area.EAST_ASIA, tag = "CN"),

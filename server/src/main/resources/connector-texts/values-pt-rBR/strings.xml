@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="one">%1$s minuto</item><item quantity="other">%1$s minutos</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">Adiciona e remove pessoas, define senhas e permissões.</string>
     <string name="web_unofficial_connectors">Conectores não oficiais</string>
-    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer e Audiomack com cookies do navegador; links do NetEase, QQ Music, JioSaavn, Gaana, Tunefind e SoundCloud. Os serviços podem não gostar: uma conta pode ser limitada.</string>
+    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer, Audiomack e QQ Music com cookies do navegador; links do NetEase, QQ Music, JioSaavn, Gaana, Tunefind e SoundCloud. Os serviços podem não gostar: uma conta pode ser limitada.</string>
     <string name="web_radio_syncs">Sincronizações de rádio</string>
     <string name="web_the_server_listens_to_a_station">O servidor ouve uma estação por horas: usa a banda dele.</string>
     <string name="web_folders_on_the_server">Pastas no servidor</string>
@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">Cópias exatas guardam só o que a origem tem: a próxima execução destas pode tirar uma das duas: %1$s.</string>
     <string name="web_iphone_alpha">Você tem um iPhone? Teste a versão alfa: grátis, instalada a partir de um computador. %1$sGuia&lt;/a></string>
     <string name="web_it_had_got_to_song">Tinha chegado à música %1$s de %2$s: o que encontrou fica guardado e não é buscado de novo.</string>
+    <string name="on_server_provider_note_qqmusic_web">QQ Music pelo player web, com a sessão de um navegador. Não oficial, contra os termos do QQ Music, e pode parar de funcionar. Experimental, ainda não testado com uma conta real: suas playlists e músicas curtidas, lidas e gravadas; o QQ Music pode recusar as mudanças, e o Trackhop confere cada uma. A sessão dura alguns dias.</string>
+    <string name="web_qqmusic_session">Sessão do QQ Music (os cookies uin, qm_keyst)</string>
+    <string name="web_qqmusic_steps">Em um navegador de computador conectado a &lt;code>y.qq.com&lt;/code>, abra as ferramentas do desenvolvedor (F12), depois &lt;b>Application&lt;/b> (&lt;b>Storage&lt;/b> no Firefox) › &lt;b>Cookies&lt;/b> › &lt;code>y.qq.com&lt;/code>, e copie os cookies &lt;code>uin&lt;/code> (&lt;code>wxuin&lt;/code> com WeChat) e &lt;code>qm_keyst&lt;/code> (ou &lt;code>qqmusic_key&lt;/code>) como &lt;code>uin=…; qm_keyst=…&lt;/code>. Um cookies.txt ou a exportação JSON de uma extensão de cookies também servem: só esses são guardados.</string>
+    <string name="web_qqmusic_no_session">Aqui não há uma sessão conectada do QQ Music (são precisos os cookies uin e qm_keyst). Copie-os de um navegador conectado a y.qq.com.</string>
 </resources>

@@ -6,6 +6,7 @@ import com.xlollx.songport.ytmbridge.AudiomackWebClient
 import com.xlollx.songport.ytmbridge.GaanaWebClient
 import com.xlollx.songport.ytmbridge.LiveOneWebClient
 import com.xlollx.songport.ytmbridge.QobuzWebClient
+import com.xlollx.songport.ytmbridge.QqMusicWebClient
 import com.xlollx.songport.ytmbridge.SoundCloudBridge
 import com.xlollx.songport.ytmbridge.WebHost
 import kotlinx.serialization.json.JsonObject
@@ -72,6 +73,11 @@ internal object WebSites {
         AudiomackWebServerProvider.SERVICE, "Audiomack", "https://audiomack.com/login", "https://audiomack.com/",
         WebSite.Cookies(listOf("audiomack.com"), listOf(AudiomackWebClient.TOKEN_COOKIE, AudiomackWebClient.SECRET_COOKIE)),
     )
+    /** Signed in with QQ or with WeChat, the session has other names: the connector knows them, and takes nothing else of qq.com. */
+    val QQMUSIC = WebSite(
+        QqMusicWebServerProvider.SERVICE, "QQ Music", QqMusicWebClient.LOGIN_URL, "${QqMusicWebClient.SITE}/",
+        pick = { all -> WebCookieJar.header(all, listOf("qq.com"))?.let { QqMusicWebClient.sessionIn(it) } },
+    )
     /** Its cookies look the same signed in or not: only the connector's own call can tell. */
     val TUNEFIND = WebSite(
         TunefindWebServerProvider.SERVICE, "Tunefind", "https://www.tunefind.com/sign-in", "https://www.tunefind.com/",
@@ -97,7 +103,7 @@ internal object WebSites {
             url.takeIf { (host == "anghami.com" || host.endsWith(".anghami.com")) && "/gateway.php" in url && AnghamiWebClient.sessionIn(url) != null }
         },
     )
-    val all = listOf(APPLE, SOUNDCLOUD, amazon("music.amazon.com"), SPOTIFY, YTM, DEEZER, AUDIOMACK, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
+    val all = listOf(APPLE, SOUNDCLOUD, amazon("music.amazon.com"), SPOTIFY, YTM, DEEZER, AUDIOMACK, QQMUSIC, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
 
     /** Tests put made-up sites here, served on this computer. */
     internal val forTests = java.util.concurrent.ConcurrentHashMap<String, WebSite>()

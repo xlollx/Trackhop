@@ -8,7 +8,7 @@ import kotlinx.serialization.encodeToString
 /**
  * The connectors' methods, the same the Trackhop Bridge app answers through its ContentProvider
  * (`status`, `playlists`, `tracks`, `search`, `add`, `amazon.*`, `spotify.*`, `apple.*`, `deezer.*`,
- * `soundcloud.*`, `anghami.*`, `qobuz.*`, `gaana.*`, `audiomack.*`, `ticketone.read`, `vivaticket.read`...), called by
+ * `soundcloud.*`, `anghami.*`, `qobuz.*`, `gaana.*`, `audiomack.*`, `qqmusic.*`, `ticketone.read`, `vivaticket.read`...), called by
  * Trackhop in-process. No caller check is needed: nothing outside this app can reach it. The two
  * methods that hand out the sessions themselves (`sessions.export`, `sessions.import`, Trackhop's
  * encrypted backup) check their caller anyway, wherever this runs ([SessionTransfer.callerOk]).
@@ -32,7 +32,7 @@ object BridgeCore {
     private fun amazon(ctx: Context) = AmazonCalls(AppAmazon(ctx))
 
     /** The services whose extra accounts ([Slots]) this answers; the others serve one account. */
-    private val SLOT_SERVICES = setOf("", "spotify", "apple", "deezer", "anghami", "qobuz", "gaana", "audiomack", "liveone")
+    private val SLOT_SERVICES = setOf("", "spotify", "apple", "deezer", "anghami", "qobuz", "gaana", "audiomack", "qqmusic", "liveone")
     const val ONE_ACCOUNT = "this connector serves one account"
 
     /** The namespace of [method]: "" for YouTube Music, "spotify" for `spotify.status`... */
@@ -615,6 +615,37 @@ object BridgeCore {
                     Bundle()
                 }
                 "audiomack.delete" -> { val id = arg ?: return err("missing playlist id"); try { AudiomackWebClient(ctx, slot).delete(id) } finally { audiomackCache.invalidate(ck(slot, id)) }; Bundle() }
+                // ---- QQ Music web session: the site's own unsigned calls; every change is read back by the client.
+                "qqmusic.status" -> Bundle().apply {
+                    putBoolean("connected", QqMusicBridge.session(slot).isConnected(ctx))
+                    putString("account", QqMusicBridge.session(slot).account(ctx))
+                    putInt("version", VERSION)
+                    putBoolean("slots", slotsFor(method))
+                }
+                "qqmusic.disconnect" -> { QqMusicBridge.session(slot).clear(ctx); qqMusicCache.clear(); Bundle() }
+                "qqmusic.playlists" -> ok(json.encodeToString(QqMusicWebClient(ctx, slot).playlists()))
+                "qqmusic.tracks" -> {
+                    val id = arg ?: return err("missing playlist id")
+                    val all = qqMusicCache.get(ck(slot, id)) { QqMusicWebClient(ctx, slot).tracks(id) }
+                    paged(json.encodeToString(all.drop(extras?.getInt("offset") ?: 0).take(PAGE)), all, extras?.getInt("offset") ?: 0)
+                }
+                "qqmusic.search" -> ok(json.encodeToString(QqMusicWebClient(ctx, slot).search(arg ?: "")))
+                "qqmusic.create" -> ok(json.encodeToString(QqMusicWebClient(ctx, slot).create(extras?.getString("name") ?: "Playlist")))
+                "qqmusic.add", "qqmusic.remove" -> {
+                    val id = arg ?: return err("missing playlist id")
+                    val ids = extras?.getStringArray("ids")?.toList() ?: emptyList()
+                    val c = QqMusicWebClient(ctx, slot)
+                    val out = Bundle()
+                    try {
+                        // "present": there already; "missing": QQ Music said yes and does not list them; "kept": still listed after a removal.
+                        if (method == "qqmusic.add") c.add(id, ids).let { out.putStringArray("present", it.had.toTypedArray()); out.putStringArray("missing", it.missing.toTypedArray()) }
+                        else out.putStringArray("kept", c.remove(id, ids).toTypedArray())
+                    } finally {
+                        qqMusicCache.invalidate(ck(slot, id))
+                    }
+                    out
+                }
+                "qqmusic.delete" -> { val id = arg ?: return err("missing playlist id"); try { QqMusicWebClient(ctx, slot).delete(id) } finally { qqMusicCache.invalidate(ck(slot, id)) }; Bundle() }
                 // ---- LiveOne web session: the presets (as liked songs), read whole and added to; search without an account.
                 "liveone.status" -> Bundle().apply {
                     putBoolean("connected", LiveOneBridge.session(slot).isConnected(ctx))
@@ -649,6 +680,9 @@ object BridgeCore {
                 }
                 "audiomack.keepAlive" -> keepAlive("audiomack", slot, { AudiomackBridge.session(slot).isConnected(ctx) }) {
                     AudiomackWebClient(ctx, slot).probe()
+                }
+                "qqmusic.keepAlive" -> keepAlive("qqmusic", slot, { QqMusicBridge.session(slot).isConnected(ctx) }) {
+                    QqMusicWebClient(ctx, slot).probe()
                 }
                 "liveone.keepAlive" -> keepAlive("liveone", slot, { LiveOneBridge.session(slot).isConnected(ctx) }) {
                     // The session renewed from its refresh token, as the player does (the token rotates).
@@ -783,6 +817,7 @@ object BridgeCore {
         "qobuz.tracks" -> qobuzCache
         "gaana.tracks" -> gaanaCache
         "audiomack.tracks" -> audiomackCache
+        "qqmusic.tracks" -> qqMusicCache
         "tunefind.tracks" -> tunefindCache
         "soundcloud.tracks" -> soundCloudCache
         else -> null
@@ -793,6 +828,7 @@ object BridgeCore {
     private val qobuzCache = ListCache<TrackDto>()
     private val gaanaCache = ListCache<TrackDto>()
     private val audiomackCache = ListCache<TrackDto>()
+    private val qqMusicCache = ListCache<TrackDto>()
     private val tunefindCache = ListCache<TrackDto>()
     private val soundCloudCache = ListCache<kotlinx.serialization.json.JsonObject>()
 
@@ -900,6 +936,7 @@ object BridgeCore {
                 "qobuz" -> qobuzCache.clear()
                 "gaana" -> gaanaCache.clear()
                 "audiomack" -> audiomackCache.clear()
+                "qqmusic" -> qqMusicCache.clear()
                 "tunefind" -> tunefindCache.clear()
                 "soundcloud" -> { SoundCloudBridge.forgetWebStorage(); SoundCloudRenewal.forget(); soundCloudCache.clear() }
             }
@@ -912,6 +949,7 @@ object BridgeCore {
         "qobuz" -> QobuzBridge.session(slot)
         "gaana" -> GaanaBridge.session(slot)
         "audiomack" -> AudiomackBridge.session(slot)
+        "qqmusic" -> QqMusicBridge.session(slot)
         "liveone" -> LiveOneBridge.session(slot)
         "deezer" -> DeezerBridge.session(slot)
         "spotify" -> SpotifyBridge.session(slot)

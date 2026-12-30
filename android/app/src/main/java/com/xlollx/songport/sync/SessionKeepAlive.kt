@@ -22,6 +22,7 @@ import com.xlollx.songport.providers.KeepAlive
 import com.xlollx.songport.providers.LiveOneBridgeProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.QobuzBridgeProvider
+import com.xlollx.songport.providers.QqMusicBridgeProvider
 import com.xlollx.songport.providers.SpotifyBridgeProvider
 import com.xlollx.songport.providers.SpotifyProvider
 import com.xlollx.songport.providers.IBroadcastProvider
@@ -66,6 +67,7 @@ object SessionKeepAlive {
         Target(AnghamiBridgeProvider.SERVICE, "anghami.keepAlive", "Anghami", slots = true),
         Target(GaanaBridgeProvider.SERVICE, "gaana.keepAlive", "Gaana", slots = true),
         Target(AudiomackBridgeProvider.SERVICE, "audiomack.keepAlive", "Audiomack", slots = true),
+        Target(QqMusicBridgeProvider.SERVICE, "qqmusic.keepAlive", "QQ Music", slots = true),
         Target(LiveOneBridgeProvider.SERVICE, "liveone.keepAlive", "LiveOne", slots = true),
     )
 

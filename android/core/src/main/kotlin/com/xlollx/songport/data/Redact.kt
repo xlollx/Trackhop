@@ -70,7 +70,7 @@ object Redact {
     private val COMMON = ("the a an and or of to in is on for from user users admin root guest test demo default me my you name names account accounts " +
         "token tokens password secret key session cookie music song songs track tracks title titles album albums artist artists playlist playlists library " +
         "sync syncs shared server servers host localhost local home app web log logs error errors failed file files folder data source target engine " +
-        "trackhop songport bridge spotify apple amazon youtube ytm tidal deezer qobuz soundcloud pandora anghami gaana jamendo audius audiomack " +
+        "trackhop songport bridge spotify apple amazon youtube ytm tidal deezer qobuz soundcloud pandora anghami gaana jamendo audius audiomack qqmusic " +
         "navidrome subsonic airsonic gonic ampache jellyfin emby plex koel funkwhale lyrion kodi mopidy maloja synology lidarr ntfy gotify apprise " +
         "listenbrainz musicbrainz lastfm discogs matrix telegram discord slack pushover openai ollama openrouter anthropic gemini groq " +
         "nas media docker proxy nginx caddy traefik api http https new old all none null true false yes no weekly daily hourly manual scheduled " +

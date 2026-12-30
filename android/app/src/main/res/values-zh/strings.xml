@@ -5587,4 +5587,6 @@
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
     <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
+    <string name="provider_note_qqmusic_web">QQ音乐没有针对个人歌单的公开 API：在它自己的页面用 QQ 或微信登录，Trackhop 使用网站的会话。这不是官方途径：违反 QQ音乐的条款，而且随时可能失效。实验性功能：还没有人用真实账号试过，请告诉我们效果如何。可读写你的歌单和喜欢的歌曲；QQ音乐可能会拒绝修改，Trackhop 会逐一核对并告诉你。会话只能维持几天，之后需要重新登录。如果页面要求用另一部手机扫码，请在电脑上登录，复制 y.qq.com 的 Cookie，再点“粘贴”。</string>
+    <string name="qqmusic_not_taken">QQ音乐已接受但没有列出</string>
 </resources>

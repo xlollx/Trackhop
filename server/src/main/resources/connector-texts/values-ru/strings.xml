@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="one">%1$s минуту</item><item quantity="few">%1$s минуты</item><item quantity="many">%1$s минут</item><item quantity="other">%1$s минут</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">Добавляет и удаляет людей, задаёт пароли и права.</string>
     <string name="web_unofficial_connectors">Неофициальные подключения</string>
-    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer и Audiomack с cookie браузера; ссылки NetEase, QQ Music, JioSaavn, Gaana, Tunefind и SoundCloud. Сервисам это может не нравиться: аккаунт могут ограничить.</string>
+    <string name="web_youtube_music_spotify_deezer_and">YouTube Music, Spotify, Deezer, Audiomack и QQ Music с cookie браузера; ссылки NetEase, QQ Music, JioSaavn, Gaana, Tunefind и SoundCloud. Сервисам это может не нравиться: аккаунт могут ограничить.</string>
     <string name="web_radio_syncs">Синхронизации радио</string>
     <string name="web_the_server_listens_to_a_station">Сервер часами слушает станцию: это тратит его трафик.</string>
     <string name="web_folders_on_the_server">Папки на сервере</string>
@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">Точные копии хранят только то, что есть в источнике: следующий запуск этих синхронизаций может убрать один из двух: %1$s.</string>
     <string name="web_iphone_alpha">У вас iPhone? Попробуйте альфа-версию: бесплатно, установка с компьютера. %1$sРуководство&lt;/a></string>
     <string name="web_it_had_got_to_song">Она дошла до песни %1$s из %2$s: найденное сохранено и не ищется заново.</string>
+    <string name="on_server_provider_note_qqmusic_web">QQ Music через веб-плеер, с сессией браузера. Неофициально, против условий QQ Music, и может перестать работать. Экспериментально, на настоящем аккаунте ещё не проверено: ваши плейлисты и любимые треки, чтение и запись; QQ Music может отклонять изменения, Trackhop проверяет каждое. Сессия живёт несколько дней.</string>
+    <string name="web_qqmusic_session">Сессия QQ Music (cookie uin, qm_keyst)</string>
+    <string name="web_qqmusic_steps">В браузере на компьютере, где выполнен вход на &lt;code>y.qq.com&lt;/code>, откройте инструменты разработчика (F12), затем &lt;b>Application&lt;/b> (&lt;b>Storage&lt;/b> в Firefox) › &lt;b>Cookies&lt;/b> › &lt;code>y.qq.com&lt;/code> и скопируйте cookie &lt;code>uin&lt;/code> (&lt;code>wxuin&lt;/code> при входе через WeChat) и &lt;code>qm_keyst&lt;/code> (или &lt;code>qqmusic_key&lt;/code>) в виде &lt;code>uin=…; qm_keyst=…&lt;/code>. Подойдут и cookies.txt или экспорт JSON из расширения для cookie: сохраняются только они.</string>
+    <string name="web_qqmusic_no_session">Здесь нет сессии QQ Music с выполненным входом (нужны cookie uin и qm_keyst). Скопируйте их из браузера, где выполнен вход на y.qq.com.</string>
 </resources>

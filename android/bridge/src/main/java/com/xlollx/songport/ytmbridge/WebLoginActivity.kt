@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /**
- * Shared sign-in screen for the web sessions (Spotify, Apple Music, Deezer, SoundCloud, LiveOne, Anghami, Qobuz, Gaana, Audiomack). The user signs in on the
+ * Shared sign-in screen for the web sessions (Spotify, Apple Music, Deezer, SoundCloud, LiveOne, Anghami, Qobuz, Gaana, Audiomack, QQ Music). The user signs in on the
  * service's own page; the activity polls the cookie jar of the service's domain and, as soon as the
  * session cookie is there, stores the cookies encrypted and closes. Trackhop starts it with the
  * actions declared in the manifest.
@@ -77,6 +77,7 @@ class WebLoginActivity : ComponentActivity() {
             ACTION_QOBUZ -> QOBUZ
             ACTION_GAANA -> GAANA
             ACTION_AUDIOMACK -> AUDIOMACK
+            ACTION_QQMUSIC -> QQMUSIC
             ACTION_TUNEFIND -> TUNEFIND
             else -> intent.getStringExtra(EXTRA_SERVICE) ?: SPOTIFY
         }
@@ -87,7 +88,7 @@ class WebLoginActivity : ComponentActivity() {
             setResult(RESULT_CANCELED); finish(); return
         }
         // Deezer and SoundCloud came with a notice that names them: an acceptance of the older one does not cover them.
-        Disclaimer.require(this, if (service == DEEZER || service == SOUNDCLOUD || service == LIVEONE || service == ANGHAMI || service == QOBUZ || service == GAANA || service == AUDIOMACK || service == TUNEFIND) Disclaimer.VERSION else 1) { setup() }
+        Disclaimer.require(this, if (service == DEEZER || service == SOUNDCLOUD || service == LIVEONE || service == ANGHAMI || service == QOBUZ || service == GAANA || service == AUDIOMACK || service == QQMUSIC || service == TUNEFIND) Disclaimer.VERSION else 1) { setup() }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -103,9 +104,9 @@ class WebLoginActivity : ComponentActivity() {
         })
         // LiveOne: where the in-app sign-in cannot finish (Google may refuse an embedded browser), the
         // player's `slackerUser` entry copied from a desktop browser works the same.
-        if (service == LIVEONE || service == ANGHAMI || service == QOBUZ || service == GAANA) bar.addView(android.widget.Button(this).apply {
+        if (service == LIVEONE || service == ANGHAMI || service == QOBUZ || service == GAANA || service == QQMUSIC) bar.addView(android.widget.Button(this).apply {
             text = getString(android.R.string.paste)
-            setOnClickListener { when (service) { ANGHAMI -> pasteAnghami(); QOBUZ -> pasteQobuz(); GAANA -> pasteGaana(); else -> pasteLiveOne() } }
+            setOnClickListener { when (service) { ANGHAMI -> pasteAnghami(); QOBUZ -> pasteQobuz(); GAANA -> pasteGaana(); QQMUSIC -> pasteQqMusic(); else -> pasteLiveOne() } }
         })
         bar.addView(android.widget.Button(this).apply {
             text = getString(R.string.bridge_login_done)
@@ -304,6 +305,7 @@ class WebLoginActivity : ComponentActivity() {
             QOBUZ -> QobuzWebClient.LOGIN_URL
             GAANA -> GaanaWebClient.LOGIN_URL
             AUDIOMACK -> AudiomackBridge.LOGIN_URL
+            QQMUSIC -> QqMusicWebClient.LOGIN_URL
             TUNEFIND -> TunefindWebClient.LOGIN_URL
             else -> SpotifyBridge.LOGIN_URL
         })
@@ -508,6 +510,7 @@ class WebLoginActivity : ComponentActivity() {
         QOBUZ -> QobuzBridge.session(slot)
         GAANA -> GaanaBridge.session(slot)
         AUDIOMACK -> AudiomackBridge.session(slot)
+        QQMUSIC -> QqMusicBridge.session(slot)
         TUNEFIND -> TunefindBridge.session(slot)
         else -> null
     }
@@ -523,6 +526,7 @@ class WebLoginActivity : ComponentActivity() {
         QOBUZ -> "Qobuz"
         GAANA -> "Gaana"
         AUDIOMACK -> "Audiomack"
+        QQMUSIC -> "QQ Music"
         TUNEFIND -> "Tunefind"
         else -> "Spotify"
     }
@@ -550,13 +554,16 @@ class WebLoginActivity : ComponentActivity() {
             APPLE -> "https://music.apple.com"
             DEEZER -> DeezerBridge.ORIGIN
             AUDIOMACK -> AudiomackBridge.ORIGIN
+            QQMUSIC -> QqMusicWebClient.SITE
             else -> "https://open.spotify.com"
         }
-        val cookies = jar().getCookie(origin) ?: return false
+        // Of qq.com's many cookies only the ones QQ Music needs are kept.
+        val cookies = jar().getCookie(origin)?.let { if (service == QQMUSIC) QqMusicWebClient.sessionIn(it) else it } ?: return false
         val ok = when (service) {
             APPLE -> AppleBridge.signedIn(cookies)
             DEEZER -> DeezerBridge.signedIn(cookies)
             AUDIOMACK -> AudiomackBridge.signedIn(cookies)
+            QQMUSIC -> QqMusicWebClient.signedIn(cookies)
             else -> SpotifyBridge.signedIn(cookies)
         }
         if (!ok) return false
@@ -565,6 +572,7 @@ class WebLoginActivity : ComponentActivity() {
             APPLE -> AppleBridge.session(slot)
             DEEZER -> DeezerBridge.session(slot)
             AUDIOMACK -> AudiomackBridge.session(slot)
+            QQMUSIC -> QqMusicBridge.session(slot)
             else -> SpotifyBridge.session(slot)
         }
         // A new sign-in may be another account: nothing cached from the previous one is reused.
@@ -759,6 +767,28 @@ class WebLoginActivity : ComponentActivity() {
             return
         }
         keepQobuz(token, appId, fromPage = false)
+    }
+
+    /** QQ Music: the session's cookies copied from a computer's browser, where the page here cannot finish (it asks for a code scanned with another phone). */
+    private fun pasteQqMusic() {
+        val cm = getSystemService(android.content.ClipboardManager::class.java)
+        val text = runCatching { cm?.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() }.getOrNull().orEmpty()
+        val cookies = QqMusicWebClient.sessionIn(text)
+        if (cookies == null) {
+            android.widget.Toast.makeText(this, "QQ Music: no session in the clipboard", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        val app = applicationContext
+        thread {
+            // Tried before it takes the place of what is kept.
+            val why = runCatching { QqMusicBridge.tried(app, cookies); null }.getOrElse { it.message ?: it.javaClass.simpleName }
+            handler.post {
+                if (done || isFinishing) return@post
+                if (why != null) { android.widget.Toast.makeText(this, "QQ Music: $why", android.widget.Toast.LENGTH_LONG).show(); return@post }
+                done = true
+                signedIn(QqMusicBridge.session(slot), cookies)
+            }
+        }
     }
 
     private fun keepQobuz(token: String, appId: String?, fromPage: Boolean) {
@@ -998,6 +1028,7 @@ class WebLoginActivity : ComponentActivity() {
                     DEEZER -> DeezerBridge.accountName(app, slot)
                     SOUNDCLOUD -> SoundCloudBridge.accountName(app)
                     AUDIOMACK -> AudiomackBridge.accountName(app, slot)
+                    QQMUSIC -> QqMusicBridge.accountName(app, slot)
                     else -> SpotifyBridge.accountInfo(app, slot).let { (id, name) -> sess.turn.during(turn) { id?.let { sess.put(app, "userId", it) } }; name }
                 }
             }.getOrNull()
@@ -1013,6 +1044,7 @@ class WebLoginActivity : ComponentActivity() {
         const val ACTION_QOBUZ = "com.xlollx.songport.ytmbridge.QOBUZ_LOGIN"
         const val ACTION_GAANA = "com.xlollx.songport.ytmbridge.GAANA_LOGIN"
         const val ACTION_AUDIOMACK = "com.xlollx.songport.ytmbridge.AUDIOMACK_LOGIN"
+        const val ACTION_QQMUSIC = "com.xlollx.songport.ytmbridge.QQMUSIC_LOGIN"
         const val ACTION_TUNEFIND = "com.xlollx.songport.ytmbridge.TUNEFIND_LOGIN"
         const val EXTRA_SERVICE = "service"
         const val SPOTIFY = "spotify"
@@ -1025,6 +1057,7 @@ class WebLoginActivity : ComponentActivity() {
         const val GAANA = "gaana"
         const val AUDIOMACK = "audiomack"
         const val TUNEFIND = "tunefind"
+        const val QQMUSIC = "qqmusic"
 
         /** The services whose players may call their API from a service worker, watched there too. */
         private val WATCHED_IN_WORKER = setOf(SOUNDCLOUD, ANGHAMI, QOBUZ, GAANA)
@@ -1040,6 +1073,7 @@ class WebLoginActivity : ComponentActivity() {
                 QOBUZ -> ACTION_QOBUZ
                 GAANA -> ACTION_GAANA
                 AUDIOMACK -> ACTION_AUDIOMACK
+                QQMUSIC -> ACTION_QQMUSIC
                 TUNEFIND -> ACTION_TUNEFIND
                 else -> ACTION_SPOTIFY
             }).apply { if (slot.isNotEmpty()) putExtra(Slots.EXTRA, slot) }

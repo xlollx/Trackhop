@@ -289,6 +289,8 @@ object BridgePlugin {
         fun int(key: String): Int?
         /** Null when the answer has no [key]. */
         fun bool(key: String): Boolean?
+        /** Empty when the answer has no [key]. */
+        fun strings(key: String): List<String> = emptyList()
     }
 
     /** The connectors' Bundle [b], read by key. */
@@ -297,6 +299,7 @@ object BridgePlugin {
         override fun string(key: String): String? = b.getString(key)
         override fun int(key: String): Int? = if (b.containsKey(key)) b.getInt(key) else null
         override fun bool(key: String): Boolean? = if (b.containsKey(key)) b.getBoolean(key) else null
+        override fun strings(key: String): List<String> = b.getStringArray(key).orEmpty().toList()
     }
 
     /** [values] as the connectors read them in a call's extras: Int, Boolean, String and string array values. */

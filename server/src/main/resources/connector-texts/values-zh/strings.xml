@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="other">%1$s 分钟</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">添加和移除人员，设置其密码和权限。</string>
     <string name="web_unofficial_connectors">非官方连接器</string>
-    <string name="web_youtube_music_spotify_deezer_and">使用浏览器 Cookie 的 YouTube Music、Spotify、Deezer 和 Audiomack；网易云、QQ 音乐、JioSaavn、Gaana、Tunefind 和 SoundCloud 链接。这些服务可能不喜欢：账号可能受限。</string>
+    <string name="web_youtube_music_spotify_deezer_and">使用浏览器 Cookie 的 YouTube Music、Spotify、Deezer、Audiomack 和 QQ 音乐；网易云、QQ 音乐、JioSaavn、Gaana、Tunefind 和 SoundCloud 链接。这些服务可能不喜欢：账号可能受限。</string>
     <string name="web_radio_syncs">电台同步</string>
     <string name="web_the_server_listens_to_a_station">服务器会连续数小时收听电台：占用服务器带宽。</string>
     <string name="web_folders_on_the_server">服务器上的文件夹</string>
@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">完全复制只保留来源中有的歌曲：以下同步下次运行时可能会移除其中一首：%1$s。</string>
     <string name="web_iphone_alpha">你用 iPhone 吗？来试试 alpha 版：免费，从电脑安装。%1$s指南&lt;/a></string>
     <string name="web_it_had_got_to_song">已进行到第 %1$s 首（共 %2$s 首）：已找到的结果会保留，不再重新搜索。</string>
+    <string name="on_server_provider_note_qqmusic_web">通过 QQ音乐的网页播放器，使用浏览器会话登录。非官方，违反 QQ音乐的条款，随时可能失效。实验性，尚未用真实账号试过：可读写你的歌单和喜欢的歌曲；QQ音乐可能会拒绝修改，Trackhop 会逐一核对。会话只能维持几天。</string>
+    <string name="web_qqmusic_session">QQ音乐会话（uin、qm_keyst Cookie）</string>
+    <string name="web_qqmusic_steps">在已登录 &lt;code>y.qq.com&lt;/code> 的电脑浏览器中打开开发者工具（F12），进入 &lt;b>Application&lt;/b>（Firefox 中为 &lt;b>Storage&lt;/b>）› &lt;b>Cookies&lt;/b> › &lt;code>y.qq.com&lt;/code>，将 &lt;code>uin&lt;/code>（微信登录时为 &lt;code>wxuin&lt;/code>）和 &lt;code>qm_keyst&lt;/code>（或 &lt;code>qqmusic_key&lt;/code>）两个 Cookie 复制为 &lt;code>uin=…; qm_keyst=…&lt;/code>。也可以使用 cookies.txt 或 Cookie 扩展导出的 JSON：只会保留这些。</string>
+    <string name="web_qqmusic_no_session">这里没有已登录的 QQ音乐会话（需要 uin 和 qm_keyst Cookie）。请从已登录 y.qq.com 的浏览器中复制。</string>
 </resources>

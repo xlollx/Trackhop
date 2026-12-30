@@ -5763,4 +5763,6 @@
     <string name="whats_new_26_more_file">Une playlist Fichier peut être mise à jour depuis un fichier plus récent, et reste dans ses syncs.</string>
     <string name="whats_new_26_more_off">Une sync désactivée ne demande rien.</string>
     <string name="note_source_in_part">%1$s a donné %2$d titres sur %3$d cette fois. Rien n\'a été retiré pour les autres : ils sont recherchés à nouveau à la prochaine synchronisation.</string>
+    <string name="provider_note_qqmusic_web">QQ Music (QQ音乐) n\'a pas d\'API publique pour vos playlists : connectez-vous sur sa propre page, avec QQ ou WeChat, et Trackhop utilise la session du site. Voie non officielle : contraire aux conditions de QQ Music, et cela peut cesser de fonctionner. Expérimental : personne ne l\'a encore essayé avec un vrai compte, dites-nous ce que ça donne. Vos playlists et titres aimés, en lecture et en écriture ; QQ Music refusera peut-être les modifications, et Trackhop vérifie chacune et le dit. La session dure quelques jours, puis il faut se reconnecter. Si la page demande un code à scanner avec un autre téléphone, connectez-vous sur un ordinateur, copiez les cookies de y.qq.com et utilisez Coller.</string>
+    <string name="qqmusic_not_taken">QQ Music l\'a accepté et ne l\'affiche pas</string>
 </resources>

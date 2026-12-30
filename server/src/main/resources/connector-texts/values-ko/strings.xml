@@ -964,7 +964,7 @@
     <plurals name="web_n_minutes"><item quantity="other">%1$s분</item></plurals>
     <string name="web_adds_and_removes_people_sets_their">사람을 추가하고 지우며 비밀번호와 권한을 정합니다.</string>
     <string name="web_unofficial_connectors">비공식 커넥터</string>
-    <string name="web_youtube_music_spotify_deezer_and">브라우저 쿠키를 쓰는 YouTube Music, Spotify, Deezer, Audiomack과 NetEase, QQ Music, JioSaavn, Gaana, Tunefind, SoundCloud 링크. 서비스가 좋아하지 않을 수 있어 계정이 제한될 수 있습니다.</string>
+    <string name="web_youtube_music_spotify_deezer_and">브라우저 쿠키를 쓰는 YouTube Music, Spotify, Deezer, Audiomack, QQ Music과 NetEase, QQ Music, JioSaavn, Gaana, Tunefind, SoundCloud 링크. 서비스가 좋아하지 않을 수 있어 계정이 제한될 수 있습니다.</string>
     <string name="web_radio_syncs">라디오 동기화</string>
     <string name="web_the_server_listens_to_a_station">서버가 몇 시간씩 방송을 듣기 때문에 서버의 대역폭을 씁니다.</string>
     <string name="web_folders_on_the_server">서버의 폴더</string>
@@ -2179,4 +2179,8 @@
     <string name="web_exact_copies_keep_only">정확한 사본은 원본에 있는 곡만 유지합니다. 다음 동기화는 다음 실행 때 둘 중 하나를 뺄 수 있습니다: %1$s.</string>
     <string name="web_iphone_alpha">iPhone을 쓰시나요? 알파 버전을 써 보세요. 무료이며 컴퓨터에서 설치합니다. %1$s안내&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s곡 중 %1$s곡까지 진행했습니다. 그때까지 찾은 것은 남아 있어 다시 검색하지 않습니다.</string>
+    <string name="on_server_provider_note_qqmusic_web">QQ Music을 웹 플레이어로, 브라우저 세션을 사용해 이용합니다. 비공식이며 QQ Music 약관에 어긋나고 작동이 멈출 수 있습니다. 실험적이며 아직 실제 계정으로 시험하지 않았습니다. 내 플레이리스트와 좋아요한 곡을 읽고 씁니다. QQ Music이 변경을 거부할 수 있으며 Trackhop은 하나하나 확인합니다. 세션은 며칠 동안 유지됩니다.</string>
+    <string name="web_qqmusic_session">QQ Music 세션(uin, qm_keyst 쿠키)</string>
+    <string name="web_qqmusic_steps">컴퓨터 브라우저에서 &lt;code>y.qq.com&lt;/code>에 로그인한 상태로 개발자 도구(F12)를 열고 &lt;b>Application&lt;/b>(Firefox에서는 &lt;b>Storage&lt;/b>) › &lt;b>Cookies&lt;/b> › &lt;code>y.qq.com&lt;/code>에서 &lt;code>uin&lt;/code>(WeChat이면 &lt;code>wxuin&lt;/code>)과 &lt;code>qm_keyst&lt;/code>(또는 &lt;code>qqmusic_key&lt;/code>) 쿠키를 &lt;code>uin=…; qm_keyst=…&lt;/code> 형태로 복사하세요. cookies.txt나 쿠키 확장 프로그램의 JSON 내보내기도 됩니다. 이것들만 보관합니다.</string>
+    <string name="web_qqmusic_no_session">로그인된 QQ Music 세션이 없습니다(uin과 qm_keyst 쿠키가 필요합니다). y.qq.com에 로그인된 브라우저에서 복사하세요.</string>
 </resources>
