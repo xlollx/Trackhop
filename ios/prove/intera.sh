@@ -23,7 +23,7 @@ sys.path.insert(0, "prove"); import siti
 d = sys.argv[1]; os.makedirs(d, exist_ok=True); f = d + "/store.json"
 s = json.load(open(f)) if os.path.exists(f) else {}
 g = s.setdefault("settings", {}); g["connectorsInit"] = True; g["appLock"] = False
-g["connectors"] = "ytm apple_bridge apple spotify_bridge deezer_bridge soundcloud amazon audiomack_web tunefind_web liveone_web gaana_web qobuz_web anghami_web".split()
+g["connectors"] = "ytm apple_bridge apple spotify_bridge deezer_bridge soundcloud amazon audiomack_web tunefind_web liveone_web gaana_web qobuz_web anghami_web clonehero".split()
 g.setdefault("clientIds", {})["apple"] = siti.APPLE_DEV
 json.dump(s, open(f, "w"))
 PY
@@ -32,6 +32,9 @@ PY
 ways() {
   xcrun simctl terminate "$PHONE" com.xlollx.trackhop.whole 2>/dev/null || true
   connectors
+  # Two songs of a game in a folder a person made in Trackhop's own place in Files.
+  SONGS="$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Documents/Band songs"
+  for n in 1 2; do mkdir -p "$SONGS/Set/Song $n" && printf '[song]\nname = Made-up %s\nartist = Nobody\nalbum = None\nsong_length = 180000\n' $n > "$SONGS/Set/Song $n/song.ini"; done
   TEST_RUNNER_WAYS=1 TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WaysInTests > "$OUT/ways.log" 2>&1 || END=1
   grep -E "error:|Test [Cc]ase|\*\* |^WAY |^REAL " "$OUT/ways.log" | awk '!s[$0]++' | cut -c1-400 | head -80 || true
   curl -s http://127.0.0.1:18080/seen > "$OUT/seen.json" || true

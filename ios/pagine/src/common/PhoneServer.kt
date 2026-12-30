@@ -32,6 +32,7 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         if (!store) webViews()?.let { com.xlollx.songport.server.phoneBrowses(it) }
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
         PhoneSettings.speakAll(app.env)
+        folders()?.let { com.xlollx.songport.server.phoneChoosesFolders(app.env, it) }
         // The secrets of the notification channels go in the Keychain with the sign-ins, as on Android in its Keystore; those a
         // build before this one left with the channels are moved.
         val left = Notify.channels(app.env).filter { c -> c.kind.fields.any { it.secret && !c.values[it.key].isNullOrEmpty() } }

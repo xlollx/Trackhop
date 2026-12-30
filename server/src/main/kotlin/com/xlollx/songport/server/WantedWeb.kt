@@ -311,7 +311,7 @@ private fun Web.wantedFolderCard(): String {
         if (problem != null) append("""<p class="err" role="alert">${h(problem)}</p>""")
         val own = WantedFolderServer.dataFolder(env.dataDir).path
         append("""<p><button name="usedata" value="1" formaction="/tools/wanted" formnovalidate>${th("web_use_trackhops_data_folder")}</button> <span class="muted">${th("web_on_the_host_inside_your_trackhop", h(own))}</span></p>""")
-        append("""<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(s.wantedFolder)}" placeholder="/lists">""")
+        append(FolderPick.field(th("web_folder"), s.wantedFolder, "/lists", env))
         append("<label>${th("web_formats")}</label>")
         WantedFolder.FORMATS.forEach { f -> append("""<label class="check inline"><input type="checkbox" name="format" value="${f.name.lowercase()}"${if (f in on) " checked" else ""}> ${h(FOLDER_LABELS.getValue(f))}</label>""") }
         if (WantedFolderServer.lookingUp(env)) append("""<p class="muted">${th("web_artists_are_being_looked_up_on")}</p>""")
@@ -337,5 +337,5 @@ private fun Web.wantedFolderSave(r: Web.Req) {
     WantedFolderServer.problem(env)?.let { return redirect(r.ex, "/tools/wanted?err=${q(it)}#folder") }
     val files = WantedFolderServer.filesIn(folder)
     val host = if (useData) " ${tx("web_on_the_host_inside_your_trackhop_2")}" else ""
-    redirect(r.ex, "/tools/wanted?ok=${q("${tx("web_saved_the_files_are_in", folder, host)} " + if (files.isEmpty()) tx("web_no_file_yet_the_list_is") else tx("web_written", files.joinToString(", ")))}#folder")
+    redirect(r.ex, "/tools/wanted?ok=${q("${tx("web_saved_the_files_are_in", FolderPick.label(folder), host)} " + if (files.isEmpty()) tx("web_no_file_yet_the_list_is") else tx("web_written", files.joinToString(", ")))}#folder")
 }

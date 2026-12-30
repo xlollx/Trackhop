@@ -73,6 +73,29 @@ final class WaysInTests: XCTestCase {
         }
     }
 
+    /// A folder of the phone, chosen in iOS's own window: its songs are read, and it is still open after the app was ended.
+    func testCFolderFromFiles() {
+        start(environment["PRETEND"] ?? "http://127.0.0.1:18080")
+        guard connector("Clone Hero / YARG") else { return fails("Folder", "Clone Hero is not in the list") }
+        shot("folder-1-page")
+        tap(page.buttons["Choose a folder"].firstMatch)
+        // iOS's window starts in Trackhop's own folder.
+        let it = app.cells.matching(NSPredicate(format: "label CONTAINS 'Band songs' OR identifier CONTAINS 'Band songs'")).firstMatch
+        guard it.waitForExistence(timeout: 30) else { shot("folder-failed"); print(app.debugDescription); return fails("Folder", "iOS's window does not show the folder") }
+        shot("folder-2-files")
+        it.tap(); sleep(2)
+        let open = app.buttons["Open"].firstMatch
+        guard open.waitForExistence(timeout: 10) else { shot("folder-failed"); print(app.debugDescription); return fails("Folder", "no Open in iOS's window") }
+        shot("folder-3-chosen"); open.tap()
+        if !text("Band songs").waitForExistence(timeout: 30) { shot("folder-failed"); return fails("Folder", "not in the page") }
+        shot("folder-4-after")
+        app.terminate(); start(environment["PRETEND"] ?? "http://127.0.0.1:18080")
+        tap(page.links["Playlists"].firstMatch); tap(page.links["Clone Hero / YARG"].firstMatch); sleep(3)
+        shot("folder-5-after-a-restart")
+        let read = text("2 tracks").waitForExistence(timeout: 20) 
+        if read { print("WAY Folder: chosen, and read after a restart") } else { fails("Folder", "not read after a restart: " + page.staticTexts.allElementsBoundByIndex.prefix(14).map(\.label).joined(separator: " | ")) }
+    }
+
     private func start(_ pretend: String) {
         app = XCUIApplication()
         app.launchEnvironment["PRETEND"] = pretend

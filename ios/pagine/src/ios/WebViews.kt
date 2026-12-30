@@ -79,7 +79,13 @@ private fun <T> onScreen(seconds: Int = 20, work: ((T?) -> Unit) -> Unit): T? {
     dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, seconds * 1_000_000_000L))
     return got
 }
-private fun later(work: () -> Unit) = dispatch_async(dispatch_get_main_queue(), work)
+private fun host(): UIWindow? = UIApplication.sharedApplication.windows.mapNotNull { it as? UIWindow }.let { all -> all.firstOrNull { it.keyWindow } ?: all.firstOrNull() }
+/** What a window of the app's goes over: the topmost one there is. */
+internal fun front(): UIViewController? {
+    var top = host()?.rootViewController ?: return null
+    while (true) { top = top.presentedViewController?.takeIf { !it.beingDismissed } ?: return top }
+}
+internal fun later(work: () -> Unit) = dispatch_async(dispatch_get_main_queue(), work)
 
 /** Any value JSON knows, a bare one too. */
 private fun json(value: Any?): String? = value?.let { NSJSONSerialization.dataWithJSONObject(it, NSJSONWritingFragmentsAllowed, null) }?.let { NSString.create(it, NSUTF8StringEncoding) as String? }
@@ -175,7 +181,6 @@ internal object WebViews : PhoneViews {
             }
         }
 
-        private fun host(): UIWindow? = UIApplication.sharedApplication.windows.mapNotNull { it as? UIWindow }.let { all -> all.firstOrNull { it.keyWindow } ?: all.firstOrNull() }
 
         private fun show(title: String, wide: Boolean) {
             web.setValue("site", forKey = "accessibilityIdentifier")
@@ -189,9 +194,7 @@ internal object WebViews : PhoneViews {
             val nav = UINavigationController(rootViewController = page)
             nav.setModalInPresentation(true)
             screen = nav
-            var top = host()?.rootViewController ?: return on.closed(false)
-            while (true) { top = top.presentedViewController?.takeIf { !it.beingDismissed } ?: break }
-            top.presentViewController(nav, true, null)
+            (front() ?: return on.closed(false)).presentViewController(nav, true, null)
         }
         private fun button(word: String, done: Boolean) = UIBarButtonItem(primaryAction = UIAction.actionWithTitle(PhoneServer.say(word, emptyList()), null, null) { on.closed(done); end() })
 

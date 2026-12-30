@@ -340,6 +340,7 @@ class Web(
             path == listOf("files") && method == "POST" -> upload(r)
             path == listOf("discover") -> discoverPage(r)
             path[0] == "tools" -> tools(r, path.drop(1))
+            path == listOf("folder") -> folderPick(r)
             path == listOf("settings") -> settingsPage(r)
             path == listOf("settings", "reset") && edition == Html.Edition.DESKTOP -> resetPage(r)
             path == listOf("settings", "notifications") -> notificationsPage(r)
@@ -958,7 +959,7 @@ $removals"""
                 if (folder.isNotEmpty()) wantedFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page(tx("web_not_allowed"), NOT_ALLOWED))
                 store.updateSettings { it.copy(gamesFolder = folder) }
-                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", folder))}")
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", FolderPick.label(folder)))}")
             }
             // Kodi: the folder of the server its playlists (.m3u) are written to: Kodi's playlists/music folder.
             "kodi-folder" -> {
@@ -967,7 +968,7 @@ $removals"""
                 if (folder.isNotEmpty()) wantedFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page(tx("web_not_allowed"), NOT_ALLOWED))
                 store.updateSettings { it.copy(kodiFolder = folder) }
-                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", folder))}")
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", FolderPick.label(folder)))}")
             }
             // Clone Hero / YARG: the folder of the server the songs are read from.
             "clonehero-folder" -> {
@@ -978,7 +979,7 @@ $removals"""
                 // As the other folders: never into the others' part of a shared server.
                 if (folder.isNotEmpty()) backupFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 store.updateSettings { it.copy(cloneHeroFolder = folder) }
-                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_songs_are_read_from", folder))}")
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_songs_are_read_from", FolderPick.label(folder)))}")
             }
             // Radio for Euro Truck Simulator 2 / American Truck Simulator: live_streams.sii into the games folder.
             "truck-radio" -> {
@@ -1161,23 +1162,27 @@ $removals"""
         return sb.append("</div>").toString()
     }
 
+    /** What a folder is for, and how to stop: on a phone there is a button for it. */
+    private fun folderAbout(name: String): String = h(env.text(name)) + when {
+        FolderPick.chooser != null -> ""
+        edition == Html.Edition.DESKTOP -> " " + th("web_leave_it_empty_to_stop")
+        else -> " " + th("web_with_docker_mount_a_volume_for")
+    }
+
     /** Where the playlists made for this game go: a folder of the server (with Docker, a mounted volume). */
     private fun gamesFolderCard(p: MusicProvider): String =
-        """<form method="post" action="/connectors/${q(p.id)}/games-folder" class="card"><h3>${th("web_playlists_made_here")}</h3>""" +
-            """<p class="muted">${h(env.text("games_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
-            """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(env.store.data.settings.gamesFolder)}" placeholder="/lists"><p><button>${th("web_lidarr_save")}</button></p></form>"""
+        FolderPick.form("/connectors/${q(p.id)}/games-folder", if (FolderPick.chooser == null) th("web_playlists_made_here") else h(env.text("games_folder_title")), folderAbout("games_folder_desc"),
+            env.store.data.settings.gamesFolder, "/lists", "games_folder_hint", th("web_folder"), th("web_lidarr_save"), env)
 
     /** Where Kodi's playlists are written as .m3u: its playlists/music folder, as a folder of the server (with Docker, a mounted volume). */
     private fun kodiFolderCard(p: MusicProvider): String =
-        """<form method="post" action="/connectors/${q(p.id)}/kodi-folder" class="card"><h3>${h(env.text("kodi_folder_title"))}</h3>""" +
-            """<p class="muted">${h(env.text("kodi_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
-            """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(env.store.data.settings.kodiFolder)}" placeholder="/kodi/playlists/music"><p><button>${th("web_lidarr_save")}</button></p></form>"""
+        FolderPick.form("/connectors/${q(p.id)}/kodi-folder", h(env.text("kodi_folder_title")), folderAbout("kodi_folder_desc"),
+            env.store.data.settings.kodiFolder, "/kodi/playlists/music", "kodi_folder_hint", th("web_folder"), th("web_lidarr_save"), env)
 
     /** Where the Clone Hero / YARG songs are read from: a folder of the server (with Docker, a mounted volume). */
     private fun cloneHeroFolderCard(p: MusicProvider): String =
-        """<form method="post" action="/connectors/${q(p.id)}/clonehero-folder" class="card"><h3>${h(env.text("clonehero_folder_title"))}</h3>""" +
-            """<p class="muted">${h(env.text("clonehero_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
-            """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(env.store.data.settings.cloneHeroFolder)}" placeholder="/songs"><p><button>${th("web_lidarr_save")}</button></p></form>"""
+        FolderPick.form("/connectors/${q(p.id)}/clonehero-folder", h(env.text("clonehero_folder_title")), folderAbout("clonehero_folder_desc"),
+            env.store.data.settings.cloneHeroFolder, "/songs", "clonehero_folder_hint", th("web_folder"), th("web_lidarr_save"), env)
 
     /** Apple Music with one's own developer token ([appleKeyCard]). */
     private fun appleKey(p: MusicProvider) = p.serviceId == com.xlollx.songport.providers.AppleMusicProvider.SERVICE && p !is CookieConnector && appleKeyOffered()
