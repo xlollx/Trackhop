@@ -56,7 +56,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
         val kept = data.settings.keptFolders.filter { it.provider == service.id }.mapTo(HashSet()) { it.folderId }
         for ((g, inside) in PlaylistFolders.shelves(only?.playlists ?: foldered)) {
         // The folders around the one opened are not headings of their own.
-        if (g != null && (only == null || g.path.size >= only.path.size)) body.append(folderHead(g, base, all, g.id in kept))
+        if (g != null && (only == null || g.path.size >= only.path.size)) body.append(folderHead(g, base, all, g.id in kept, g.path.size - (only?.path?.size ?: 1)))
         for (p in inside) {
             // The syncs that use it, each a link to its page: known before it is renamed, emptied or deleted.
             val uses = com.xlollx.songport.sync.PlaylistTwins.usesOf(data, service.id, p.id)
