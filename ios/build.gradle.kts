@@ -88,6 +88,7 @@ kotlin {
         iosMain { kotlin.srcDir("src/ios") }
         linuxX64Main { kotlin.srcDir("src/prova-linux") }
         linuxX64Test { kotlin.srcDir("src/prova-linux-test"); kotlin.exclude("*.java", "*.txt") }
+        iosTest { kotlin.srcDir("src/ios-test") }
         for (set in listOf(iosTest.get(), linuxX64Test.get())) {
             set.kotlin.srcDir("src/junit")
             set.kotlin.srcDir(testPrelude)

@@ -25,3 +25,6 @@ internal fun folders(): com.xlollx.songport.server.PhoneFolders? = platform.posi
         override fun reopen(paths: Set<String>): Map<String, String> = paths.filter { File("$it.moved").isDirectory }.associateWith { "$it.moved" }
     }
 }
+
+/** No reader of sounds on this machine. */
+internal fun hears() = Unit

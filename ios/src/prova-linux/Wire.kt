@@ -11,6 +11,24 @@ internal val wire: Wire = object : Wire {
     // A server that closes while we write is an error to report, not a signal that ends the program.
     init { platform.posix.signal(platform.posix.SIGPIPE, platform.posix.SIG_IGN) }
 
+    /** A radio's answer: one connection, HTTP/1.0, the body as it comes. */
+    override fun listen(request: Request, limits: Limits): Response {
+        val url = request.url
+        if (url.isHttps) throw IOException("the trial on Linux has no https")
+        val fd = Sockets.connect(url.host, url.port, limits.connect)
+        try {
+            Sockets.write(fd, ("GET ${url.encodedPath}${url.encodedQuery?.let { "?$it" }.orEmpty()} HTTP/1.0\r\nHost: ${url.host}:${url.port}\r\n" + request.headers.joinToString("") { (k, v) -> "$k: $v\r\n" } + "\r\n").encodeToByteArray(), limits.write)
+            val input = Input { b -> Sockets.read(fd, b, limits.read) }
+            val status = (input.line() ?: throw IOException("unexpected end of stream")).split(' ', limit = 3)
+            val headers = Headers.Builder().apply { while (true) { val l = input.line() ?: break; if (l.isEmpty()) break; add(l.substringBefore(':'), l.substringAfter(':')) } }.build()
+            return Response(request, status[1].toInt(), headers, ResponseBody(okio.Buffer(), object : java.io.InputStream() {
+                private var open = true
+                override fun read(): Int = input.next()
+                override fun close() { if (open) { open = false; Sockets.close(fd) } }
+            }))
+        } catch (e: IOException) { Sockets.close(fd); throw e }
+    }
+
     override fun send(request: Request, body: ByteArray?, limits: Limits): Response {
         val url = request.url
         if (url.isHttps) throw IOException("the trial on Linux has no https")
@@ -62,7 +80,7 @@ private typealias System = java.lang.System
 /** The bytes of a connection, by lines or by count. */
 private class Input(private val more: (ByteArray) -> Int) {
     private val b = ByteArray(16 * 1024); private var at = 0; private var to = 0
-    private fun next(): Int { if (at == to) { at = 0; to = more(b).coerceAtLeast(0); if (to == 0) return -1 }; return b[at++].toInt() and 0xFF }
+    fun next(): Int { if (at == to) { at = 0; to = more(b).coerceAtLeast(0); if (to == 0) return -1 }; return b[at++].toInt() and 0xFF }
     fun line(): String? { val o = ByteArrayOutputStream(); while (true) { val c = next(); if (c < 0) return if (o.size() == 0) null else o.toByteArray().decodeToString(); if (c == '\n'.code) return o.toByteArray().decodeToString().removeSuffix("\r"); o.write(c) } }
     fun exactly(n: Int): ByteArray { val o = ByteArrayOutputStream(n); while (o.size() < n) { if (at == to) { val c = next(); if (c < 0) throw IOException("unexpected end of stream"); at-- }; val k = minOf(to - at, n - o.size()); o.write(b, at, k); at += k }; return o.toByteArray() }
     fun rest(): ByteArray { val o = ByteArrayOutputStream(); while (true) { if (at == to) { if (next() < 0) return o.toByteArray(); at-- }; o.write(b, at, to - at); at = to } }

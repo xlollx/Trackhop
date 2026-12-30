@@ -30,6 +30,7 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         JsonTokenVault.elsewhere = { dir, saved -> phoneVault(dir, secrets(dir), saved) }
         if (!store) java.util.ServiceLoader.add("com.xlollx.songport.providers.ConnectorModule", com.xlollx.songport.yandex.YandexModule())
         if (!store) webViews()?.let { com.xlollx.songport.server.phoneBrowses(it) }
+        hears()
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
         PhoneSettings.speakAll(app.env)
         folders()?.let { com.xlollx.songport.server.phoneChoosesFolders(app.env, it) }

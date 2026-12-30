@@ -118,19 +118,28 @@ class Socket(through: Proxy = Proxy.NO_PROXY) : AutoCloseable {
 @OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 class ServerSocket(port: Int, waiting: Int, @Suppress("UNUSED_PARAMETER") at: InetAddress) : AutoCloseable {
     private val open = com.xlollx.songport.ios.Sockets.listen(port, waiting)
+    constructor(port: Int) : this(port, 50, InetAddress.getLoopbackAddress())
+    private val lock = com.xlollx.songport.ios.newLock()
+    private inline fun <T> synchronized(what: () -> T): T { lock.lock(); try { return what() } finally { lock.unlock() } }
     @kotlin.concurrent.Volatile private var closed = false
+    private var waited = false; private var gone = false
     val localPort: Int get() = open.second
+    private fun end() { if (!gone) { gone = true; com.xlollx.songport.ios.Sockets.close(open.first) } }
     /** Closed by the one that waits, so that its number is nobody else's meanwhile. */
     fun accept(): Socket {
+        synchronized { waited = true }
+        try { return next() } finally { synchronized { waited = false; if (closed) end() } }
+    }
+    private fun next(): Socket {
         while (true) {
-            if (closed) { com.xlollx.songport.ios.Sockets.close(open.first); throw SocketException("Socket closed") }
+            if (closed) throw SocketException("Socket closed")
             if (!com.xlollx.songport.ios.Sockets.ready(open.first, platform.posix.POLLIN.toInt(), 200)) continue
             val c = platform.posix.accept(open.first, null, null)
             if (c >= 0) return Socket(c)
             platform.posix.usleep(20_000u)
         }
     }
-    override fun close() { closed = true }
+    override fun close() = synchronized { closed = true; if (!waited) end() }
 }
 
 open class InetAddress(val address: ByteArray) {

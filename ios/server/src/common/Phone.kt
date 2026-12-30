@@ -10,8 +10,12 @@ internal object DesktopApp {
     fun dataDir(env: Map<String, String>): File = File(".")
 }
 
-/** The song in a TikTok "original sound": its MP3 is not read here yet, so the page says what it knows without listening. */
-internal object ServerAudio { val recognizer: (suspend (String) -> Track?)? = null }
+/** [seconds] of an MP3 around its middle, as 16 kHz mono: read by iOS ([phoneHears]). */
+internal object Mp3 {
+    @kotlin.concurrent.Volatile var reader: ((ByteArray, Int) -> ShortArray)? = null
+    fun decodeMiddle(mp3: ByteArray, seconds: Int): ShortArray = (reader ?: throw IllegalStateException("no reader of MP3 here"))(mp3, seconds)
+}
+fun phoneHears(reader: (mp3: ByteArray, seconds: Int) -> ShortArray) { Mp3.reader = reader }
 
 /** Several people on one server: never on a phone, which has one owner. The names the pages and the command line ask about stay. */
 internal object MultiUser {
