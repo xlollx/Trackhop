@@ -324,7 +324,9 @@ class InvisibleUpdateTest {
         assertFalse(File(ctx.filesDir, "plugin-registry").exists())
         assertFalse(File(ctx.filesDir, "plugins").exists())
         assertTrue("no source from a plugin", Providers.pluginSourcesOffered().isEmpty())
-        assertNull(Providers.byId("plugin.org.example.music"))
+        // Off, no id is a plugin's; on, one that is not here is still named to a sync that has it, and gives nothing.
+        if (!PluginsSwitch.shown) assertNull(Providers.byId("plugin.org.example.music"))
+        else assertTrue(AppPlugins.store(ctx).all().isEmpty())
     }
 
     /** While plugins are off (the store builds: always) "Report a problem" is not there, whatever a file says is installed: no button, no question to anybody, nothing written. */
