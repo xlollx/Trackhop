@@ -17,7 +17,7 @@ import com.xlollx.songport.sync.Timing
  * Songs taken out of the group never make a run come sooner: they wait for the usual one, so that the
  * check on many removals at once sees them together, as before.
  *
- * Only a group on an ntfy channel or a server's mailbox: a shared folder is read file by file, each
+ * Only a group on an ntfy channel, a server's mailbox or the members' cloud files (few, one for each who writes): a shared folder is read file by file, each
  * member's whole, often downloaded by another app. And only a sync that runs by an interval of more
  * than an hour and of six at most: whoever chose a longer one, or a time of day, meant it.
  */
@@ -29,7 +29,7 @@ object GroupNews {
     fun wanted(d: StoreData): List<Pair<SharedGroup, SyncJob>> = d.groups.mapNotNull { g ->
         val job = d.jobs.firstOrNull { it.id == g.jobId } ?: return@mapNotNull null
         (g to job).takeIf {
-            (g.transport == Invite.NTFY || g.transport == Invite.SERVER) && Timing.scheduled(job) && !Timing.timed(job) &&
+            (g.transport == Invite.NTFY || g.transport == Invite.SERVER || g.transport == Invite.CLOUD) && Timing.scheduled(job) && !Timing.timed(job) &&
                 Timing.interval(job).let { it > EVERY_MINUTES && it <= LONGEST_MINUTES } &&
                 // The first run comes by itself; one the day's limit stopped waits for it.
                 job.lastRunEpoch > 0 && job.pendingResume(d) == null && job.id !in d.handedOver

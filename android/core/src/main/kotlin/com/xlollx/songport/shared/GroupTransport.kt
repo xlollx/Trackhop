@@ -12,6 +12,8 @@ import java.security.SecureRandom
  *  - [Invite.FOLDER]: a folder the group already shares ([FolderGroupTransport]).
  *  - [Invite.NTFY]: an end-to-end encrypted topic on an ntfy server ([NtfyTransport]).
  *  - [Invite.SERVER]: a mailbox on a member's own Trackhop server ([ServerGroupTransport]).
+ *  - [Invite.CLOUD]: a file in the cloud of each member who writes, read by its link ([CloudFileTransport]).
+ *  - [Invite.DAV]: a Nextcloud or ownCloud folder by its public link, everything in it sealed ([DavFolder]).
  */
 interface GroupTransport {
     /**
@@ -33,7 +35,11 @@ interface GroupTransport {
 }
 
 /** The shared folder as a transport: one file per member, written again when it changed or went missing. */
-class FolderGroupTransport(private val folder: GroupFolder, private val groupId: String) : GroupTransport {
+class FolderGroupTransport(
+    private val folder: GroupFolder, private val groupId: String,
+    /** A folder reached by a link, not one the user picked. */
+    private val linked: Boolean = false,
+) : GroupTransport {
     override fun readAll(first: Set<String>): List<MemberFile> =
         FolderTransport.readAll(folder, groupId, first.mapTo(HashSet()) { FolderTransport.fileName(groupId, it) })
 
@@ -45,7 +51,8 @@ class FolderGroupTransport(private val folder: GroupFolder, private val groupId:
         return hash
     }
 
-    override fun unreachable(env: Env, group: SharedGroup): String = env.text("shared_error_folder", group.folderName.ifBlank { group.name })
+    override fun unreachable(env: Env, group: SharedGroup): String =
+        env.text(if (linked) "shared_error_dav" else "shared_error_folder", group.folderName.ifBlank { group.name })
 }
 
 /** A group that never leaves this device ([Invite.LOCAL], see [Nway]): no one to read, nothing to publish. */
@@ -64,15 +71,24 @@ object SharedTransports {
     /** This member's own sign-in to a protected ntfy server (the Authorization header's value), the same way: never in an invite. */
     const val NTFY_AUTH = "ntfyAuth"
 
+    /** The password of a [Invite.DAV] folder's link, the same way; it is in the invite, as the link is. */
+    const val LINK_PASSWORD = "linkPassword"
+
     /** The tests put an older version's transport under a member; null: this one's. */
     @Volatile internal var opening: (Env, SharedGroup) -> GroupTransport? = { _, _ -> null }
 
     fun open(env: Env, group: SharedGroup): GroupTransport = opening(env, group) ?: when (group.transport) {
         Invite.NTFY -> NtfyTransport(env, group.id, group.folder, groupKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)), ntfyAuth(env, group))
         Invite.SERVER -> ServerGroupTransport(env, group.id, group.folder, mailboxKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)))
+        Invite.CLOUD -> CloudFileTransport(env, group, group.folder, keyOf(env, group), SharedGroups.identity(env, group), group.cloudFile)
+        Invite.DAV -> FolderGroupTransport(SealedFolder(DavFolder(group.folder, linkPassword(env, group), own = group.createdHere), keyOf(env, group), group.id), group.id, linked = true)
         Invite.LOCAL -> LocalGroupTransport
         else -> FolderGroupTransport(SharedFolders.open(group.folder), group.id)
     }
+
+    private fun keyOf(env: Env, group: SharedGroup): String = groupKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name))
+
+    fun linkPassword(env: Env, group: SharedGroup): String = env.tokens.get(SharedGroups.tokenKey(group.id))?.extra?.get(LINK_PASSWORD).orEmpty()
 
     /** The symmetric key of an encrypted channel: whoever holds it reads the group (it is in the invite). */
     fun groupKey(env: Env, group: SharedGroup): String? =
@@ -95,6 +111,9 @@ object SharedTransports {
     fun invite(env: Env, group: SharedGroup): Invite = when (group.transport) {
         Invite.NTFY -> group.invite().copy(key = groupKey(env, group).orEmpty(), signIn = ntfyAuth(env, group) != null)
         Invite.SERVER -> group.invite().copy(key = mailboxKey(env, group).orEmpty())
+        // A member with a file of their own gives theirs: it says where the others' are.
+        Invite.CLOUD -> group.invite().copy(server = CloudFileTransport.load(env, group.id).own.ifBlank { group.folder }, key = groupKey(env, group).orEmpty())
+        Invite.DAV -> group.invite().copy(key = groupKey(env, group).orEmpty(), password = linkPassword(env, group))
         else -> group.invite()
     }
 
@@ -102,5 +121,6 @@ object SharedTransports {
     fun forget(env: Env, group: SharedGroup) {
         if (group.transport == Invite.NTFY) NtfyTransport.forget(env, group.id)
         if (group.transport == Invite.SERVER) ServerGroupTransport.forget(env, group.id)
+        if (group.transport == Invite.CLOUD) CloudFileTransport.forget(env, group.id)
     }
 }

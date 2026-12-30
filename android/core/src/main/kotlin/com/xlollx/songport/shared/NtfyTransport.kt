@@ -198,9 +198,9 @@ object NtfyWire {
         }.sortedWith(compareBy<Assembled> { it.time }.thenBy { it.snap })
     }
 
-    private fun gzip(b: ByteArray): ByteArray = ByteArrayOutputStream().also { o -> GZIPOutputStream(o).use { it.write(b) } }.toByteArray()
+    internal fun gzip(b: ByteArray): ByteArray = ByteArrayOutputStream().also { o -> GZIPOutputStream(o).use { it.write(b) } }.toByteArray()
 
-    private fun gunzip(b: ByteArray, max: Int): ByteArray? = runCatching {
+    internal fun gunzip(b: ByteArray, max: Int): ByteArray? = runCatching {
         GZIPInputStream(b.inputStream()).use { input ->
             val out = ByteArrayOutputStream()
             val buf = ByteArray(8192)

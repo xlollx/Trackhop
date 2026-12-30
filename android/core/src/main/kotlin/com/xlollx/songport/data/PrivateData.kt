@@ -71,7 +71,16 @@ class PrivateData(val servers: List<String>, val secrets: List<String>, val peop
             part {
                 val d = env.store.data
                 (d.groups + d.collections.map { it.list }).forEach { g ->
-                    if (g.transport == Invite.NTFY || g.transport == Invite.SERVER) servers += g.folder else people += g.folderName
+                    when {
+                        // A cloud's link opens the file, or the folder, to whoever holds it.
+                        g.transport == Invite.CLOUD || g.transport == Invite.DAV -> {
+                            part { val s = com.xlollx.songport.shared.CloudFileTransport.load(env, g.id); secrets += (s.links.values.map { it.url } + s.given + s.own + g.folder).filter { it.isNotBlank() } }
+                            part { SharedTransports.linkPassword(env, g).takeIf { it.isNotEmpty() }?.let { secrets += it } }
+                            servers += g.folder; people += g.cloudFile
+                        }
+                        Invite.byAddress(g.transport) -> servers += g.folder
+                        else -> people += g.folderName
+                    }
                     people += g.myName
                     part { SharedTransports.groupKey(env, g)?.let { k -> secrets += k; B64.decode(k)?.let { secrets += NtfyKey(it).topic } } }
                 }

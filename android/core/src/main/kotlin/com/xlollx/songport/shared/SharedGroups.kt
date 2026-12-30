@@ -55,11 +55,13 @@ data class SharedGroup(
      * source, as it did. Says nothing while two or more members are main. 2.4.6 leaves it out: the source is written again there.
      */
     val copyOnly: Boolean = false,
+    /** For [Invite.CLOUD]: this member's own file, as [CloudDocuments] opens it; blank: they only read the others'. */
+    val cloudFile: String = "",
 ) {
     val createdHere: Boolean get() = creator == me
     /** The invite without its secret part: [SharedTransports.invite] adds an encrypted channel's key, or a server mailbox's. */
     fun invite(): Invite =
-        if (transport == Invite.NTFY || transport == Invite.SERVER) Invite(id, name, creator, transport = transport, server = folder) else Invite(id, name, creator, folderName)
+        if (Invite.byAddress(transport)) Invite(id, name, creator, transport = transport, server = folder) else Invite(id, name, creator, folderName)
 }
 
 /** What this device knows of a group: the merged log and the curators' list, plus a follower's own changes. */
@@ -113,6 +115,8 @@ data class Invite(
      * Trackhop from before collections reads no invite in it, rather than a playlist of playlist names.
      */
     val collection: Boolean = false,
+    /** The password of a [DAV] folder's public link, when it has one: whoever holds the invite may read the group anyway. */
+    val password: String = "",
 ) {
     /**
      * The group's code, from the creator's key: what the person joining compares with the code on
@@ -127,7 +131,8 @@ data class Invite(
         append(BASE).append(if (collection) "c=" else "g=").append(groupId).append("&k=").append(creator).append("&t=").append(transport)
         append("&n=").append(enc(name.take(MAX_NAME)))
         if (folderName.isNotBlank()) append("&f=").append(enc(folderName.take(MAX_FOLDER)))
-        if (transport == NTFY || transport == SERVER) append("&s=").append(enc(server)).append("&x=").append(key)
+        if (byAddress(transport)) append("&s=").append(enc(server)).append("&x=").append(key)
+        if (transport == DAV && password.isNotEmpty()) append("&w=").append(enc(password))
         if (transport == NTFY && signIn) append("&a=1")
     }
 
@@ -135,6 +140,15 @@ data class Invite(
         const val FOLDER = "folder"
         const val NTFY = "ntfy"
         const val SERVER = "server"
+        /** A file in each writer's own cloud, read by its link ([CloudFileTransport]). From 2.6.0 on. */
+        const val CLOUD = "cloud"
+        /** A Nextcloud or ownCloud folder, by its public link ([DavFolder]). From 2.6.0 on. */
+        const val DAV = "dav"
+        private const val MAX_PASSWORD = 100
+
+        /** The ways whose invite says where the group is (its address and its key): nothing to pick when joining. */
+        fun byAddress(transport: String): Boolean = transport == NTFY || transport == SERVER || transport == CLOUD || transport == DAV
+
         /** No transport: a group of one user's own playlists, kept on this device (see [Nway]). Never in an invite. */
         const val LOCAL = "local"
         const val BASE = "https://trackhop.org/join#"
@@ -184,6 +198,14 @@ data class Invite(
                     val server = params["s"]?.takeIf { plain(it, 200) }?.trim()?.takeIf { NtfyServer.valid(it) } ?: return null
                     val secret = params["x"]?.takeIf { ServerGroupTransport.validKey(it) } ?: return null
                     Invite(id, name, key, transport = transport, server = server, key = secret)
+                }
+                CLOUD, DAV -> {
+                    // The link of the creator's file, or of the group's folder, and the group key.
+                    val link = params["s"]?.trim()?.takeIf { CloudLinks.valid(it) && (transport == CLOUD || CloudLinks.url(it)?.let(CloudLinks::shareToken) != null) } ?: return null
+                    val secret = params["x"]?.takeIf { KEY_TEXT.matches(it) && B64.decode(it)?.size == 32 } ?: return null
+                    val password = params["w"].orEmpty()
+                    if (!plain(password, MAX_PASSWORD)) return null
+                    Invite(id, name, key, transport = transport, server = link, key = secret, password = if (transport == DAV) password else "")
                 }
                 // A way to talk this version does not know: not an invite this Trackhop can join.
                 else -> null
@@ -292,7 +314,7 @@ object SharedGroups {
         com.xlollx.songport.data.AtomicFiles.write(stateFile(env, id), codec.encodeToString(GroupState.serializer(), s))
     }
 
-    private fun identity(env: Env, group: SharedGroup): Identity =
+    internal fun identity(env: Env, group: SharedGroup): Identity =
         env.tokens.get(tokenKey(group.id))?.accessToken?.let { Identity.of(it) }?.takeIf { it.id == group.me }
             ?: throw ProviderException(env.text("shared_error_key", group.name))
 
@@ -467,6 +489,50 @@ object SharedGroups {
         }
         env.log("shared", "${group.name}: moved to ${moved.folderName} with a new invite")
         return moved
+    }
+
+    private fun passwordEntry(password: String) = if (password.isEmpty()) emptyMap() else mapOf(SharedTransports.LINK_PASSWORD to password)
+
+    /** The name of the place a group meets at, as its members see it. */
+    fun placeOf(transport: String, address: String): String = if (transport == Invite.CLOUD) CloudLinks.service(address) else NtfyServer.hostOf(address)
+
+    /**
+     * This member's own file at [ref], shared by [link], for a [Invite.CLOUD] group: what they do from now
+     * on goes there. For one who joined and is to become a curator, or a file moved, or lost and made again.
+     * The caller tried the link first ([CloudFiles.check]). Nothing changes when the file cannot be written.
+     */
+    fun setCloudFile(env: Env, group: SharedGroup, ref: String, link: String): SharedGroup {
+        require(group.transport == Invite.CLOUD && CloudLinks.valid(link)) { "Not a cloud file's link" }
+        val before = CloudFileTransport.load(env, group.id)
+        val mine = group.copy(cloudFile = ref, folder = if (group.createdHere) link else group.folder, folderName = if (group.createdHere) CloudLinks.service(link) else group.folderName)
+        fun store(g: SharedGroup) = env.store.update { d ->
+            d.copy(groups = d.groups.map { if (it.id == g.id) g else it }, collections = d.collections.map { if (it.list.id == g.id) it.copy(list = g) else it })
+        }
+        CloudFileTransport.save(env, group.id, before.copy(own = link, wrote = ""))
+        store(mine)
+        try {
+            refresh(env, mine)
+        } catch (e: Exception) {
+            CloudFileTransport.save(env, group.id, before)
+            store(group)
+            throw e
+        }
+        return mine
+    }
+
+    /**
+     * The link of another member's file, given by hand: how the creator meets a member who made a file to
+     * become a curator, and how a member finds the group again when its first file has moved ([link] in the
+     * creator's new invite). Answers whether a file of this group is there.
+     */
+    fun addCloudLink(env: Env, group: SharedGroup, link: String): Boolean {
+        if (group.transport != Invite.CLOUD || !CloudLinks.valid(link)) return false
+        val before = CloudFileTransport.load(env, group.id)
+        if (link == before.own) return false
+        CloudFileTransport.save(env, group.id, before.copy(given = (listOf(link) + before.given).distinct().take(CloudFileTransport.MAX_FILES)))
+        val refused = runCatching { refresh(env, group) }.isFailure || CloudFileTransport.load(env, group.id).trouble[link].let { it == CloudState.CLOSED || it == CloudState.GONE }
+        if (refused) CloudFileTransport.save(env, group.id, CloudFileTransport.load(env, group.id).let { it.copy(given = it.given - link) })
+        return !refused
     }
 
     /** This member's file, published when the transport needs it (see [GroupTransport.publish]). */
@@ -651,14 +717,20 @@ object SharedGroups {
         transport: String = Invite.FOLDER, ntfyAuth: String? = null, collectionId: String = "",
         /** The group's id when the caller has one (a multi sync handed over from a phone keeps its own); a new one otherwise. */
         id: String = newGroupId(),
+        /** For [Invite.CLOUD]: the user's file ([folder] is its link). */
+        cloudFile: String = "",
+        /** For [Invite.DAV]: the password of the folder's link, when it has one. */
+        linkPassword: String = "",
     ): SharedGroup {
         require(GROUP_ID.matches(id)) { "Not a group id" }
         val me = Identity.create()
         val group = SharedGroup(id, name.trim().take(Invite.MAX_NAME), me.id, me.id, folder.trim(), folderName, myName.trim(), myService,
-            jobId = UUID.randomUUID().toString(), twinId = UUID.randomUUID().toString(), joinedAt = clock(), transport = transport, collectionId = collectionId)
+            jobId = UUID.randomUUID().toString(), twinId = UUID.randomUUID().toString(), joinedAt = clock(), transport = transport, collectionId = collectionId, cloudFile = cloudFile)
         val roster = Roster(id, 1, clock(), listOf(Grant(me.id))).signed(me)
         val secret = when (transport) {
             Invite.NTFY -> mapOf(SharedTransports.GROUP_KEY to SharedTransports.newGroupKey()) + SharedTransports.authEntry(ntfyAuth)
+            Invite.CLOUD -> mapOf(SharedTransports.GROUP_KEY to SharedTransports.newGroupKey())
+            Invite.DAV -> mapOf(SharedTransports.GROUP_KEY to SharedTransports.newGroupKey()) + passwordEntry(linkPassword)
             Invite.SERVER -> mapOf(SharedTransports.MAILBOX_KEY to ServerGroupTransport.makeMailbox(env, folder, id, me.id, group.name))
             else -> emptyMap()
         }
@@ -685,14 +757,16 @@ object SharedGroups {
     ): Pair<SharedGroup, Boolean> {
         if (group(env, invite.groupId) != null) throw ProviderException(env.text("shared_error_already", invite.name))
         val me = Identity.create()
-        val remote = invite.transport == Invite.NTFY || invite.transport == Invite.SERVER
+        val remote = Invite.byAddress(invite.transport)
         val group = SharedGroup(invite.groupId, invite.name, invite.creator, me.id, if (remote) invite.server else folder,
-            if (remote) NtfyServer.hostOf(invite.server) else folderName, myName.trim(), myService,
+            if (remote) placeOf(invite.transport, invite.server) else folderName, myName.trim(), myService,
             jobId = UUID.randomUUID().toString(), twinId = UUID.randomUUID().toString(), joinedAt = clock(), transport = invite.transport,
             collectionId = collectionId, keepMine = keepMine)
         val secret = when (invite.transport) {
             Invite.NTFY -> mapOf(SharedTransports.GROUP_KEY to invite.key) + SharedTransports.authEntry(ntfyAuth)
             Invite.SERVER -> mapOf(SharedTransports.MAILBOX_KEY to invite.key)
+            Invite.CLOUD -> mapOf(SharedTransports.GROUP_KEY to invite.key)
+            Invite.DAV -> mapOf(SharedTransports.GROUP_KEY to invite.key) + passwordEntry(invite.password)
             else -> emptyMap()
         }
         val g = start(env, group, me, GroupState(), local, secret)

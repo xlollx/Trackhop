@@ -139,7 +139,7 @@ object Collections {
         val creator = e.artists.getOrNull(0)?.takeIf { KEY_TEXT.matches(it) } ?: return null
         val key = e.artists.getOrNull(1).orEmpty()
         val keyOk = when (list.transport) {
-            Invite.NTFY -> KEY_TEXT.matches(key) && B64.decode(key)?.size == 32
+            Invite.NTFY, Invite.CLOUD, Invite.DAV -> KEY_TEXT.matches(key) && B64.decode(key)?.size == 32
             Invite.SERVER -> ServerGroupTransport.validKey(key)
             else -> true
         }
@@ -182,6 +182,7 @@ object Collections {
     private fun inviteOf(env: Env, c: SharedCollection, e: Entry): Invite = when (c.list.transport) {
         Invite.NTFY -> Invite(e.groupId, e.name, e.creator, transport = Invite.NTFY, server = c.list.folder, key = e.key, signIn = SharedTransports.ntfyAuth(env, c.list) != null)
         Invite.SERVER -> Invite(e.groupId, e.name, e.creator, transport = Invite.SERVER, server = c.list.folder, key = e.key)
+        Invite.CLOUD, Invite.DAV -> Invite(e.groupId, e.name, e.creator, transport = c.list.transport, server = c.list.folder, key = e.key, password = SharedTransports.linkPassword(env, c.list))
         else -> Invite(e.groupId, e.name, e.creator, c.list.folderName)
     }
 
@@ -196,12 +197,12 @@ object Collections {
     suspend fun create(
         env: Env, name: String, myName: String, service: String, playlists: List<Playlist>,
         folder: String, folderName: String, transport: String = Invite.FOLDER, ntfyAuth: String? = null, autoAdd: Boolean = false,
-        seen: Set<String> = emptySet(),
+        seen: Set<String> = emptySet(), cloudFile: String = "", linkPassword: String = "",
     ): Pair<SharedCollection, Settled> {
         check(Features.v2) { "Not available in this version" }
         val p = Providers.byId(service) ?: throw ProviderException(env.text("shared_no_services"))
         require(playlists.isNotEmpty() && playlists.size <= MAX_PLAYLISTS) { "A collection holds 1 to $MAX_PLAYLISTS playlists" }
-        val list = SharedGroups.create(env, name, folder, folderName, myName, p.displayName, null, transport, ntfyAuth)
+        val list = SharedGroups.create(env, name, folder, folderName, myName, p.displayName, null, transport, ntfyAuth, cloudFile = cloudFile, linkPassword = linkPassword)
         val c = SharedCollection(
             list.id, list, SharedCollection.ALL, listOf(service), keepMine = false,
             todo = playlists.distinctBy { it.id }.map { SharedCollection.Todo(PlaylistRef(service, it.id, it.name), maxOf(it.trackCount, 0)) },
@@ -355,9 +356,11 @@ object Collections {
                     ?: SharedGroups.create(
                         env, ref.playlistName.ifBlank { c.name }, c.list.folder, c.list.folderName, c.list.myName, c.list.myService, ref,
                         c.list.transport, SharedTransports.ntfyAuth(env, c.list), collectionId = c.id,
+                        // One file, and one folder, for all of a collection's playlists.
+                        cloudFile = c.list.cloudFile, linkPassword = SharedTransports.linkPassword(env, c.list),
                     ).also { started += listOf(it.twinId, it.jobId) }
                 val key = when (c.list.transport) {
-                    Invite.NTFY -> SharedTransports.groupKey(env, group)
+                    Invite.NTFY, Invite.CLOUD, Invite.DAV -> SharedTransports.groupKey(env, group)
                     Invite.SERVER -> SharedTransports.mailboxKey(env, group)
                     else -> ""
                 } ?: throw ProviderException(env.text("shared_error_key", group.name))
