@@ -339,6 +339,7 @@ internal class CliParity(private val c: CliCommands) {
         if (p[0] !in setOf("fine", "mine", "yes", "no") || p.size !in 2..3 || (p[0] == "mine" && p.size == 2)) usage()
         val n = notices.firstOrNull { it.s("id") == p[1] } ?: throw Cli.Failure(1, "no such notice: see trackhop news")
         val again = p[0] == "yes" || p[0] == "no"
+        if (!again && p.size == 3 && n.s("kind") == "again") throw Cli.Failure(1, "songs that play again take yes or no")
         if (again && n.s("kind") != "again") throw Cli.Failure(1, "yes and no are for songs that play again: this notice takes fine or mine")
         val r = if (p.size == 2 && again) api.post("playlist-notices/${enc(p[1])}/answer", buildJsonObject { put("answer", p[0]) }).jsonObject else if (p.size == 2) api.send("DELETE", "playlist-notices/${enc(p[1])}").jsonObject else {
             val songs = n.list("went") + (n.list("swapped") + n.list("again")).map { it["was"]!!.jsonObject }

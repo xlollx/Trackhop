@@ -15,6 +15,7 @@ import com.xlollx.songport.sync.PlaysAgain
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -27,6 +28,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.PrintStream
 import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -42,6 +46,7 @@ class PlaysAgainWebTest {
     private lateinit var env: ServerEnv
     private lateinit var base: String
     private lateinit var token: String
+    private lateinit var data: File
     private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
     private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
     private val day = 24 * 3_600_000L
@@ -79,15 +84,23 @@ class PlaysAgainWebTest {
 
     @Before fun start() {
         Providers.install(Providers.engineFactories() + Providers.Factory("mem") { mem })
-        env = ServerEnv(tmp.newFolder("data"), Strings.load(null), "http://127.0.0.1")
+        data = tmp.newFolder("data")
+        env = ServerEnv(data, Strings.load(null), "http://127.0.0.1")
         env.store.updateSettings { it.copy(connectors = listOf("mem")) }
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
         token = Api.newToken(env)
+        LocalKey.write(data, server.address.port)
         mem.songs += listOf(song("a", "Fine"), song("d1", "One", false), song("b", "Good"), song("d2", "Two", false), song("d3", "Three", false))
     }
 
-    @After fun stop() { server.stop(0); installServerConnectors() }
+    @After fun stop() { server.stop(0); LocalKey.reset(); installServerConnectors() }
+
+    private fun cli(vararg args: String): Pair<Int, String> {
+        val out = ByteArrayOutputStream()
+        val code = PrintStream(out, true, "UTF-8").let { Cli.run(args.toList(), emptyMap(), it, it) { data } }
+        return code to out.toString("UTF-8")
+    }
 
     private fun page(path: String, form: Map<String, String>? = null): HttpResponse<String> = client.send(
         HttpRequest.newBuilder(URI(base + path)).header("Authorization", auth).let { b ->
@@ -183,6 +196,23 @@ class PlaysAgainWebTest {
         assertEquals("done", r["outcome"]!!.jsonPrimitive.content)
         assertEquals(setOf("d1", "d2"), r["songs"]!!.jsonObject.keys)
         assertEquals(listOf("a", "d1", "b", "n2"), ids())
+    }
+
+    @Test fun theAnswersFromTheCommandLineAndAnAssistant() {
+        aWeekLater()
+        val (_, list) = cli("news")
+        assertTrue(list, "you removed it: Band - One (Album)  [d1]" in list && "you kept it, another version plays: Band - Two (Album)  [d2]" in list && "now: Band - Two (Album)" in list)
+        assertEquals("fine is not an answer to a question", 1, cli("news", "fine", entry().id, "d1").first)
+        cli("news", "yes", entry().id, "One").let { assertEquals(it.second, 0, it.first); assertTrue(it.second, "back in its place" in it.second) }
+        assertEquals(listOf("a", "d1", "b", "d2"), ids())
+        fun ask(answer: String, song: String) = Mcp.run(Cli.Client(base, Api.newToken(env)), Mcp.callFor("answer_playlist_news", JsonObject(mapOf("answer" to answer, "notice" to entry().id, "song" to song).mapValues { JsonPrimitive(it.value) })))
+        ask("no", "d3").let { (ok, said) -> assertTrue(said, ok) }
+        ask("yes", "d2").let { (ok, said) -> assertTrue(said, ok) }
+        assertEquals(listOf("a", "d1", "b", "n2"), ids())
+        assertTrue("off" in cli("unplayable", "again", "off").second)
+        assertFalse(env.store.data.settings.playsAgain)
+        assertTrue("off" in cli("unplayable", "again").second)
+        assertEquals(2, cli("unplayable", "again", "maybe").first)
     }
 
     /** With the weekly look off the clock still looks for these songs, once a week; with nothing to look for it does nothing. */
