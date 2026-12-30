@@ -5629,3 +5629,12 @@
     <string name="fwatch_looked">追加: %1$d · 更新: %2$d · 要確認: %3$d</string>
     <string name="fwatch_phone">予約した同期の前と、このページを開いたときに確認します。</string>
     <string name="whats_new_26_more_watch">プレイリストファイルのフォルダを監視できます。ファイルが変わると、そのファイルのプレイリストも自動で更新されます。</string>
+    <string name="recipe_all_likes_title">すべてのお気に入りを日付順のプレイリストに</string>
+    <string name="recipe_all_likes_desc">すべてのサービスのお気に入りの曲を 1 つのプレイリストに。新しいものが上で、常に最新です。</string>
+    <string name="recipe_all_likes_name">日付順のお気に入り</string>
+    <string name="likes_date_taken">%1$s はお気に入りに追加した日を受け付けます。曲は、追加した日に応じた位置に入ります。</string>
+    <string name="likes_date_not_taken">%1$s では、アプリから曲をお気に入りに追加した日を伝えられません。新しいお気に入りは、追加した順に、すでにある曲の上に入ります。すでにあるお気に入りが動かされることはありません。</string>
+    <string name="likes_date_make_desc">すべてを日付順に並べたいときは、すべてのサービスのお気に入りを集めたプレイリストを %1$s に作成し、最新に保てます。お気に入りの曲はそのまま残ります。</string>
+    <string name="likes_date_done">Trackhop がサービス（%2$d）のお気に入りの曲から「%1$s」を作成中で、今後も最新に保ちます（%3$s）。間隔はその同期で、元のサービスは「ツール › %4$s」で変更できます。</string>
+    <string name="whats_new_26_more_likes">お気に入りは、追加した日の古い順に転送されます。「すべてのお気に入りを日付順のプレイリストに」で、すべてのサービスのお気に入りを 1 つにまとめられます。</string>
+</resources>

@@ -5801,3 +5801,12 @@
     <string name="fwatch_looked">Aggiunte: %1$d · Aggiornate: %2$d · Da guardare: %3$d</string>
     <string name="fwatch_phone">Guardata prima di ogni sync programmata e quando apri questa pagina.</string>
     <string name="whats_new_26_more_watch">Si può seguire una cartella di file di playlist: un file che cambia aggiorna da solo la sua playlist File.</string>
+    <string name="recipe_all_likes_title">Tutti i miei Mi piace in una playlist, per data</string>
+    <string name="recipe_all_likes_desc">I brani preferiti di tutti i tuoi servizi in una playlist, gli ultimi in alto, sempre aggiornata.</string>
+    <string name="recipe_all_likes_name">I miei Mi piace per data</string>
+    <string name="likes_date_taken">%1$s accetta il giorno di un Mi piace: i brani vanno al loro posto, secondo il giorno in cui li hai messi.</string>
+    <string name="likes_date_not_taken">%1$s non permette alle app di dire quando un brano ti è piaciuto: i nuovi Mi piace vanno sopra quelli già presenti, nell\'ordine in cui li hai messi. Quelli che hai già lì non vengono mai spostati.</string>
+    <string name="likes_date_make_desc">Per averli tutti in ordine di data, Trackhop può creare su %1$s una playlist con i Mi piace di tutti i tuoi servizi e tenerla aggiornata. I tuoi brani preferiti restano come sono.</string>
+    <string name="likes_date_done">Trackhop sta creando “%1$s” dai brani preferiti dei tuoi servizi (%2$d) e la terrà aggiornata (%3$s): ogni quanto lo cambi nella sua sync, quali servizi in Strumenti › %4$s.</string>
+    <string name="whats_new_26_more_likes">I Mi piace arrivano dal più vecchio al più nuovo, secondo il giorno in cui li hai messi; “Tutti i miei Mi piace in una playlist, per data” riunisce quelli di tutti i tuoi servizi.</string>
+</resources>

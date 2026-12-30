@@ -5807,3 +5807,12 @@
     <string name="fwatch_looked">Ajoutées : %1$d · Mises à jour : %2$d · À regarder : %3$d</string>
     <string name="fwatch_phone">Regardé avant chaque synchronisation programmée et à l\'ouverture de cette page.</string>
     <string name="whats_new_26_more_watch">Un dossier de fichiers de playlist peut être surveillé : un fichier qui change met à jour tout seul sa playlist Fichier.</string>
+    <string name="recipe_all_likes_title">Tous mes likes dans une playlist, par date</string>
+    <string name="recipe_all_likes_desc">Les titres likés de tous tes services dans une playlist, les derniers en haut, toujours à jour.</string>
+    <string name="recipe_all_likes_name">Mes likes par date</string>
+    <string name="likes_date_taken">%1$s accepte le jour d\'un like : les titres se placent là où il faut, selon le jour où tu les as likés.</string>
+    <string name="likes_date_not_taken">%1$s ne laisse pas les applis dire quand un titre a été liké : les nouveaux likes vont au-dessus de ceux déjà présents, dans l\'ordre où tu les as likés. Ce que tu aimes déjà là-bas n\'est jamais déplacé.</string>
+    <string name="likes_date_make_desc">Pour les avoir tous par date, Trackhop peut créer sur %1$s une playlist avec les likes de tous tes services et la garder à jour. Tes titres likés restent comme ils sont.</string>
+    <string name="likes_date_done">Trackhop crée « %1$s » à partir des titres likés de tes services (%2$d) et la gardera à jour (%3$s) : change la fréquence dans sa synchro, et les services dans Outils › %4$s.</string>
+    <string name="whats_new_26_more_likes">Les likes arrivent du plus ancien au plus récent, selon le jour où tu les as likés ; « Tous mes likes dans une playlist, par date » réunit ceux de tous tes services.</string>
+</resources>

@@ -5807,3 +5807,12 @@
     <string name="fwatch_looked">Añadidas: %1$d · Actualizadas: %2$d · Por revisar: %3$d</string>
     <string name="fwatch_phone">Se mira antes de cada sincronización programada y al abrir esta página.</string>
     <string name="whats_new_26_more_watch">Se puede vigilar una carpeta de archivos de playlist: un archivo que cambia actualiza solo su playlist de archivo.</string>
+    <string name="recipe_all_likes_title">Todos mis Me gusta en una playlist, por fecha</string>
+    <string name="recipe_all_likes_desc">Las canciones que te gustan de todos tus servicios en una playlist, las últimas arriba, siempre al día.</string>
+    <string name="recipe_all_likes_name">Mis Me gusta por fecha</string>
+    <string name="likes_date_taken">%1$s acepta el día de un Me gusta: las canciones entran en su sitio, según el día en que las marcaste.</string>
+    <string name="likes_date_not_taken">%1$s no deja que las apps digan cuándo te gustó una canción: los nuevos Me gusta van encima de los que ya están, en el orden en que los marcaste. Los que ya tienes allí nunca se mueven.</string>
+    <string name="likes_date_make_desc">Para tenerlos todos por fecha, Trackhop puede crear en %1$s una playlist con los Me gusta de todos tus servicios y mantenerla al día. Tus canciones que te gustan se quedan como están.</string>
+    <string name="likes_date_done">Trackhop está creando «%1$s» con las canciones que te gustan de tus servicios (%2$d) y la mantendrá al día (%3$s): cambia la frecuencia en su sincro, y los servicios en Herramientas › %4$s.</string>
+    <string name="whats_new_26_more_likes">Los Me gusta entran del más antiguo al más reciente, según el día en que los marcaste; «Todos mis Me gusta en una playlist, por fecha» reúne los de todos tus servicios.</string>
+</resources>

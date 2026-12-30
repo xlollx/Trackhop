@@ -5629,3 +5629,12 @@
     <string name="fwatch_looked">新增：%1$d · 已更新：%2$d · 待查看：%3$d</string>
     <string name="fwatch_phone">在每次定时同步之前以及你打开此页面时查看。</string>
     <string name="whats_new_26_more_watch">可以监视一个放歌单文件的文件夹：文件变化时，它的文件歌单会自动更新。</string>
+    <string name="recipe_all_likes_title">把所有喜欢的歌曲按日期放进一个歌单</string>
+    <string name="recipe_all_likes_desc">把你所有服务中喜欢的歌曲放进一个歌单，最新的在最上面，始终保持更新。</string>
+    <string name="recipe_all_likes_name">按日期排列的喜欢歌曲</string>
+    <string name="likes_date_taken">%1$s 接受标记喜欢的日期：歌曲会按你标记喜欢的日期放到相应的位置。</string>
+    <string name="likes_date_not_taken">%1$s 不允许应用说明歌曲是何时标记为喜欢的：新喜欢的歌曲会按你标记的顺序排在已有歌曲的上面。你在那里已经喜欢的歌曲绝不会被移动。</string>
+    <string name="likes_date_make_desc">如果想让全部歌曲按日期排列，Trackhop 可以在 %1$s 上创建一个包含你所有服务中喜欢歌曲的歌单，并保持更新。你喜欢的歌曲保持原样。</string>
+    <string name="likes_date_done">Trackhop 正在用你各服务（%2$d）中喜欢的歌曲创建“%1$s”，并会保持更新（%3$s）：频率可在它的同步中更改，服务可在“工具 › %4$s”中更改。</string>
+    <string name="whats_new_26_more_likes">喜欢的歌曲会按你标记的日期从最早到最新依次加入；“把所有喜欢的歌曲按日期放进一个歌单”会把你所有服务中的合在一起。</string>
+</resources>
