@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -109,6 +110,12 @@ class NewPipeBackupTest {
     private fun untouched(db: File): List<Int> = sql(db) { c ->
         c.rows("SELECT pageno FROM dbstat WHERE name NOT IN ('streams','index_streams_service_id_url','playlists','index_playlists_name','playlist_stream_join','index_playlist_stream_join_playlist_id_join_index','index_playlist_stream_join_stream_id','sqlite_autoindex_playlist_stream_join_1','sqlite_sequence')")
             .map { (it[0] as Number).toInt() }
+    }
+
+    /** Typed where a service is looked for: from three letters on, however it is written. */
+    @Test fun aSearchOfServicesNamesIt() {
+        for (q in listOf("NewPipe", "new pipe", "newp", " PIPE ")) assertTrue(q, NewPipeBackup.named(q))
+        for (q in listOf("", "ne", "newpipes", "spotify")) assertFalse(q, NewPipeBackup.named(q))
     }
 
     @Test fun playlistsGoIntoACopyAndEverythingElseStays() {
