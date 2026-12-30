@@ -302,7 +302,7 @@ object Redact {
     /** Names (without case, "-" and "_") of a field, header or cookie that holds a secret, whatever is before them ("x-api-key"). */
     private val SECRET_ENDS = listOf("token", "tokensecret", "password", "passwd", "passphrase", "secret", "apikey", "cookie", "authorization", "sessionid",
         "sessionkey", "sessiontoken", "signature", "privatekey", "consumerkey", "encryptionkey", "gotifykey", "credential", "credentials", "clientidentifier")
-    private val SECRET_NAMES = setOf("pw", "pwd", "arl", "session", "spdc", "spkey", "jwt", "apisig", "bearer", "csrf", "xsrf", "webhook", "webhookurl")
+    private val SECRET_NAMES = setOf("pw", "pwd", "arl", "musicu", "session", "spdc", "spkey", "jwt", "apisig", "bearer", "csrf", "xsrf", "webhook", "webhookurl")
 
     /** Cookies of the services' sign-ins, always followed by "=" (sessionid, csrftoken: last.fm's web session, #134; also its form's CSRF field). */
     private val COOKIES = setOf("spt", "myacinfo", "sapisid", "sid", "hsid", "ssid", "apisid", "logininfo", "atmain", "sessatmain", "ubidmain", "xmain",
