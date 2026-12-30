@@ -38,7 +38,7 @@ internal object ShareLink {
         return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $n $n" width="$px" height="$px" role="img" aria-label="${th("web_qr_code_of_the_link")}" shape-rendering="crispEdges"><rect width="$n" height="$n" fill="#fff"/><path d="$path" fill="#000"/></svg>"""
     }
 
-    fun parts(name: String, tracks: List<Track>, twins: List<LinkTwins.Twin> = emptyList(), follow: String? = null) = UniversalLink.buildParts(name.ifBlank { tx("editor_playlist") }, tracks, twins = twins, follow = follow)
+    fun parts(name: String, tracks: List<Track>, twins: List<LinkTwins.Twin> = emptyList(), follow: String = "") = UniversalLink.buildParts(name.ifBlank { tx("editor_playlist") }, tracks, twins = twins, follow = follow)
 
     /** Whether others can be let to follow [playlist] from here ([PlaylistFollow]). */
     fun canFollow(p: MusicProvider, playlist: Playlist) = Features.v2 && PlaylistFollow.canOffer(p, playlist)
@@ -77,7 +77,7 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
     // Letting others follow it: turned on once with its own button, and then ticked for each link, which becomes a key.
     val group = if (ShareLink.canFollow(p, playlist)) PlaylistFollow.of(env.store.data, p.id, playlist.id) else null
     val follow = group?.takeIf { r.query["follow"] == "on" }
-    val parts = ShareLink.parts(playlist.name, tracks, all.filter(::on).map { it.twin }, follow?.let { PlaylistFollow.invitation(env, it) })
+    val parts = ShareLink.parts(playlist.name, tracks, all.filter(::on).map { it.twin }, follow?.let { PlaylistFollow.invitation(env, it) }.orEmpty())
     val rows = parts.joinToString("") { b ->
         val qr = ShareLink.qrSvg(b.url)
         """<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">${if (parts.size > 1) """<p class="muted">${th("web_part_of_songs", b.part, b.parts, b.first, b.last)}</p>""" else ""}<input type="text" readonly value="${h(b.url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><p><a href="${h(b.url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p></div>${qr ?: ""}</div>"""
@@ -191,7 +191,7 @@ internal fun Web.apiShareLink(method: String, rest: List<String>, query: Map<Str
         if (with.isNotEmpty()) put("playlists", JsonArray(found.map { c ->
             buildJsonObject { put("service", c.twin.service); put("name", c.name); put("url", c.twin.url); put("opens", ShareLink.word(c.reach)); put("inLink", on(c)) }
         }))
-        put("links", JsonArray(ShareLink.parts(r.first.name, r.second, found.filter(::on).map { it.twin }, follow?.let { PlaylistFollow.invitation(env, it) }).map { b ->
+        put("links", JsonArray(ShareLink.parts(r.first.name, r.second, found.filter(::on).map { it.twin }, follow?.let { PlaylistFollow.invitation(env, it) }.orEmpty()).map { b ->
             buildJsonObject { put("url", b.url); put("part", b.part); put("parts", b.parts); put("first", b.first); put("last", b.last); put("songs", b.included); put("total", b.total); put("qr", ShareLink.qrSvg(b.url)?.let { JsonPrimitive(it) } ?: JsonNull) }
         }))
     })

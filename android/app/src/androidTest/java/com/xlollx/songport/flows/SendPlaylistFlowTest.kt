@@ -150,7 +150,7 @@ class SendPlaylistFlowTest : FlowTest() {
     fun othersFollowItAfterItIsSaidWhatThatMeans() = Relay().use { relay ->
         open("LIGHT")
         row(s(R.string.follow_switch)).assertIsOff()
-        assertEquals("no key in a link nobody asked it for", null, UniversalLink.parse(copiedText())!!.follow)
+        assertEquals("no key in a link nobody asked it for", "", UniversalLink.parse(copiedText())!!.follow)
         tap(scrollTo(row(s(R.string.follow_switch))), "let others follow it")
         waitText(s(R.string.follow_know_read))
         snapshot("follow-1-start-light")

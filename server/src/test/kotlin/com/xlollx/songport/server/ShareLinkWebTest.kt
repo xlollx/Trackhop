@@ -161,7 +161,7 @@ class ShareLinkWebTest {
             val before = get("$page?send=1&follow=on").body()
             assertTrue("what it means is said first", before.contains("name=\"action\" value=\"follow\""))
             fun invited(text: String) = UniversalLink.parse(Regex("https://trackhop\\.org/open#[A-Za-z0-9_-]+").find(text)!!.value)!!.follow
-            assertEquals("asked for in the address, but not turned on", null, invited(before))
+            assertEquals("asked for in the address, but not turned on", "", invited(before))
             assertTrue(env.store.data.groups.isEmpty())
             val r = post(page, "action=follow&server=" + java.net.URLEncoder.encode("http://127.0.0.1:${relay.address.port}", "UTF-8"))
             val to = r.headers().firstValue("Location").orElse("")
@@ -169,15 +169,15 @@ class ShareLinkWebTest {
             val g = env.store.data.groups.single()
             assertTrue(g.follow && g.createdHere)
             assertEquals("", g.myName)
-            assertEquals("off again for the next link", null, invited(get("$page?send=1").body()))
-            val invite = com.xlollx.songport.shared.Invite.parse("https://trackhop.org/join#" + invited(get("$page?send=1&follow=on").body())!!)!!
+            assertEquals("off again for the next link", "", invited(get("$page?send=1").body()))
+            val invite = com.xlollx.songport.shared.Invite.parse("https://trackhop.org/join#" + invited(get("$page?send=1&follow=on").body()))!!
             assertTrue(invite.follow)
             assertEquals(g.id, invite.groupId)
             // The API: the same playlist, and nothing about the key where it was not asked for.
             val key = "Bearer " + Api.newToken(env)
             fun api(method: String, path: String) = client.send(
                 HttpRequest.newBuilder(URI("$base/api/v1/services/spotify/playlists/$mix/$path")).header("Authorization", key).method(method, HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString())
-            assertEquals(null, invited(api("GET", "link").body()))
+            assertEquals("", invited(api("GET", "link").body()))
             assertEquals(invite.fields, invited(api("GET", "link?follow=1").body()))
             assertFalse(invite.key in get("/tools/shared").body())
             post(page, "action=unfollow")

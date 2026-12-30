@@ -63,11 +63,11 @@ internal fun rememberFollow(provider: MusicProvider?, playlist: Playlist?, name:
     return state
 }
 
-/** The invitation the link carries, or null. */
+/** The invitation the link carries; "" for none. */
 @Composable
-internal fun followInvitation(state: FollowState): String? {
+internal fun followInvitation(state: FollowState): String {
     val ctx = LocalContext.current
-    val group = state.group?.takeIf { state.on } ?: return null
+    val group = state.group?.takeIf { state.on } ?: return ""
     return remember(group) { PlaylistFollow.invitation(ctx.env, group) }
 }
 
