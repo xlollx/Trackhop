@@ -27,13 +27,15 @@ internal object UnplayableWork {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     /** By the service's id. */
     val running = MutableStateFlow<Map<String, Now>>(emptyMap())
+    /** How many have ended: one may start and end between two frames, unseen in [running]. */
+    val ended = MutableStateFlow(0)
 
     /** Runs [block] unless something is at work on [provider] already: then false. */
     fun start(provider: String, undoing: Boolean, block: suspend ((Progress) -> Unit) -> Unit): Boolean {
         if (provider in running.value) return false
         running.update { it + (provider to Now(undoing)) }
         scope.launch {
-            try { block { p -> running.update { if (provider in it) it + (provider to Now(undoing, p)) else it } } } finally { running.update { it - provider } }
+            try { block { p -> running.update { if (provider in it) it + (provider to Now(undoing, p)) else it } } } finally { running.update { it - provider }; ended.update { it + 1 } }
         }
         return true
     }

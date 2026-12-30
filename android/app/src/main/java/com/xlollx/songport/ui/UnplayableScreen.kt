@@ -112,7 +112,8 @@ fun UnplayableScreen(provider: MusicProvider, playlistId: String? = null, onClos
     // The one playlist looked at, whose last fix can be undone from here.
     var one by remember(provider.id) { mutableStateOf<String?>(null) }
     var undoable by remember(provider.id) { mutableStateOf<UnplayableFix?>(null) }
-    LaunchedEffect(one, working == null) { undoable = if (working != null) null else one?.let { Tools.lastUnplayableFix(ctx, provider, it) } }
+    val ended by UnplayableWork.ended.collectAsState()
+    LaunchedEffect(one, working == null, ended) { undoable = if (working != null) null else one?.let { Tools.lastUnplayableFix(ctx, provider, it) } }
     BackHandler { onClose() }
 
     LaunchedEffect(provider.id) {
