@@ -103,6 +103,7 @@ private fun reasonText(note: MatchExplain.Note): String {
         MatchExplain.Reason.HELD -> if (named) R.string.why_reason_held_for else R.string.why_reason_held
         MatchExplain.Reason.LENGTH_FORGIVEN -> R.string.why_reason_length_forgiven
         MatchExplain.Reason.ARTIST_FORGIVEN -> R.string.why_reason_artist_forgiven
+        MatchExplain.Reason.WORD_FORGIVEN -> R.string.why_reason_word_forgiven
     }
     return stringResource(text, *words.toTypedArray())
 }

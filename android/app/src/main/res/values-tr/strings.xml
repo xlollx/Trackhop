@@ -5698,6 +5698,7 @@
     <string name="review_maybe_body">Bu şarkılar birbirine benziyor; başka bir sürüm, başka bir parça ya da başka bir sanatçının olabilir. Siz karar verene kadar oldukları gibi kalırlar. Hepsini tut: her çift tek şarkıdır.</string>
     <string name="review_keep_all">Hepsini tut</string>
     <string name="review_look_each">Tek tek</string>
+    <string name="why_reason_word_forgiven">sanatçı, albüm, süre ve parça numarası aynı</string>
     <string name="unplayable_step_read">Çalma listesi yeniden okunuyor: uzun bir liste bir iki dakika sürer…</string>
     <string name="unplayable_step_move">Yerlerine taşınıyor…</string>
     <string name="unplayable_step_held">Bekleniyor: Trackhop zaten bu çalma listesi üzerinde çalışıyor…</string>
