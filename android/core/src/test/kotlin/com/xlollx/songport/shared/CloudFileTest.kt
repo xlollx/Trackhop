@@ -130,6 +130,23 @@ class CloudFileTest {
         assertEquals(1, disk.list()!!.size)
     }
 
+    @Test fun aPlaylistToFollowEndsWithoutLeavingItsSongsInTheCloud() {
+        CloudFiles.prepare(ana.file.path)
+        ana.groupId = PlaylistFollow.open(ana.env, ana.local, "TIDAL", "", Invite.CLOUD, ana.link, cloudFile = ana.file.path).id
+        ana.add(1, 2)
+        val invite = Invite.parse(Invite.BASE + PlaylistFollow.invitation(ana.env, ana.group))!!
+        assertTrue(invite.follow && invite.transport == Invite.CLOUD)
+        ben.join(invite)
+        assertEquals(setOf("1", "2"), ben.songs)
+        assertTrue(asked.all { it.method == "GET" })
+        SharedGroups.leave(ana.env, ana.group)
+        ben.refresh()
+        assertEquals("the copy stays", setOf("1", "2"), ben.songs)
+        assertTrue(SharedGroups.members(ben.group, SharedGroups.load(ben.env, ben.groupId)).single { it.creator }.left)
+        cleo.join(invite)
+        assertEquals("nothing for who comes later", emptySet<String>(), cleo.songs)
+    }
+
     @Test fun theFileSaysNothingToWhoHasNoInvite() {
         create(ana)
         ana.add(1)

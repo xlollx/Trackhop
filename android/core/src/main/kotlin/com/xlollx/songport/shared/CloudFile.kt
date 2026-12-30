@@ -239,9 +239,11 @@ class CloudFileTransport(
         val own = state.own.ifBlank { address }
         val mine = state.links[me.id]?.takeIf { it.url == own } ?: CloudLink(me.id, own, maxOf(SharedGroups.clock(), (state.links[me.id]?.at ?: 0) + 1)).signed(groupId, me)
         val links = state.links + (me.id to mine)
+        // A playlist no longer shared: its songs go from the file, only the word that it ended stays.
+        val said = if (group.follow && file.card.left) file.copy(events = emptyList()) else file
         val body = CloudBundle.codec.encodeToString(
             CloudBody.serializer(),
-            CloudBody(FolderTransport.bounded(file), if (group.follow) emptyList() else state.cards.values.filter { it.member != me.id }.sortedBy { it.member }, links.values.sortedBy { it.member }),
+            CloudBody(FolderTransport.bounded(said), if (group.follow) emptyList() else state.cards.values.filter { it.member != me.id }.sortedBy { it.member }, links.values.sortedBy { it.member }),
         )
         val print = B64.encode(MessageDigest.getInstance("SHA-256").digest(body.toByteArray(Charsets.UTF_8)))
         ownFile = true

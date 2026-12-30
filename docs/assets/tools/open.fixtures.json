@@ -189,6 +189,8 @@
    "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=ntfy&n=<img src=x onerror=alert(1)>&s=javascript%3Aalert(1)&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
    "twins": 0,
    "fragment": "jY5LbsIwFEXHZhWe1IIZ5pcW9VWKWqkgBATKRzCpXh0H0rpxeLaSsCTW0Y0VgZhz7vAeXV3Jor68JLHG2BIKkCKHpmy1O91e8PiEXyrWifgBKQ-bcDOqXilZfXwGi-N6Npjugr0qIszTsaFyiBipwXJuhYfMJ0eRwXP6u-OOFFTcZprIEqDR5Ouy8SIcfGOBTlGa-4d2eCtEBeH9sBabW4y5P6_UFmgMfyd0jp1PaeLT0ji23Q4nq-YFWYs0qf3fiWeWvaXOEyqv46v3Dw"
-  }
+  },
+  {"what": "a file in a cloud", "reads": "ok", "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=cloud&n=Road%20trip&s=https%3A%2F%2Fcloud.example%2Fs%2Fabcdefgh&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "twins": 0, "fragment": "jY5JjsIwFETX5hTZxEsUhyHQkhcRiEEICEPTgg36OA6JMNjYhoQjcQ4uRggX6Kpfi5JKep-g6IdUTqQQMqd3SrCiHvEbzVY76HThwGKe4BMl5LoNt5Oip5PNah-sH3-L0fwYpOwegcqmQudjgIiNfpcSW8qEvMX4QpcSYtf3rM4UNjS1Vhm3Ebr-oLxqU-cFnJXgZTdlvrhjigsa_l_IRx-Q88HU1iCEM9RgDCo_49qZ58Kg3W4823iVSC3imqWvp3ORqJ8Zq4FZHn93bw"},
+  {"what": "a file in a cloud, not over https", "reads": "none", "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=cloud&n=Road%20trip&s=http%3A%2F%2Fcloud.example%2Fs%2Fabcdefgh&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "twins": 0, "fragment": "jY5JjsIwFETX5hTZxEsUhyHQkhcRiEEICEPTgg36OA6JMNjYhoQjcQ4uRggX6Kpfi5JKep-g6IdUTqQQMqd3SrCiHvEbzVY76HThwGKe4BMl5LoNt5Oip5PNah-sH3-L0fwYpOwegcqmQudjgIiNfpcSW8qEvMX4QpcSYtf3rM4UNjS1VrmN0PUH5VWTOi_grAQvuynzpR1TXNDw_0I--nCcD6W2BiGcoQZjUPkY1848FwbtduPZxqtEahHXLH09nYtE_cxYDczy-Lt7Aw"}
  ]
 }

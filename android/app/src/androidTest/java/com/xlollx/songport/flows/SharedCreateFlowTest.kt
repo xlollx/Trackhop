@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.R
@@ -37,7 +38,7 @@ import java.net.Socket
 import kotlin.concurrent.thread
 
 /**
- * A new shared playlist: the way with nothing to set up comes chosen, the others are a tap away; the group's
+ * A new shared playlist: "Automatic" comes chosen, the other ways are closed until asked for; the group's
  * page, its word when the ntfy server takes no more today, and the Telegram chat that feeds it. The ntfy server
  * is on this phone. Each screen is kept as a picture (ui-out/failures/preview-shared-*.png).
  */
@@ -101,15 +102,26 @@ class SharedCreateFlowTest : FlowTest() {
     fun nothingToSetUpIsChosenAndTheOthersAreATapAway() {
         for (theme in listOf("LIGHT", "DARK")) {
             mode(theme); openForm()
-            way(R.string.shared_via_easy).assertIsSelected()
-            way(R.string.shared_folder).assertIsNotSelected()
+            way(R.string.shared_via_auto).assertIsSelected()
+            assertFalse("the other ways are closed", exists(s(R.string.shared_via_cloud)))
             assertFalse("the server's address is asked of nobody", exists(s(R.string.shared_ntfy_server)))
             write(R.string.shared_your_name, "Ana")
-            scrollTo(way(R.string.shared_via_easy))
+            scrollTo(way(R.string.shared_via_auto))
             shot("1-create-${theme.lowercase()}")
-            tap(way(R.string.shared_folder), "the folder")
+            tap(scrollTo(compose.onNodeWithTag("other_ways")), "the other ways")
+            for (w in listOf(R.string.shared_via_cloud, R.string.shared_via_dav, R.string.shared_folder)) way(w).assertIsNotSelected()
+            scrollTo(way(R.string.shared_folder))
+            shot("6-ways-${theme.lowercase()}")
+            tap(scrollTo(way(R.string.shared_via_cloud)), "the cloud's file")
+            waitText(s(R.string.shared_cloud_make))
+            scrollTo(compose.onNodeWithTag("cloud_make"))
+            shot("7-cloud-${theme.lowercase()}")
+            tap(scrollTo(way(R.string.shared_via_dav)), "the folder's link")
+            waitText(s(R.string.shared_dav_link))
+            shot("8-dav-${theme.lowercase()}")
+            tap(scrollTo(way(R.string.shared_folder)), "the folder")
             waitText(s(R.string.shared_folder_pick))
-            way(R.string.shared_via_easy).assertIsNotSelected()
+            way(R.string.shared_via_auto).assertIsNotSelected()
             assertEquals("Drive is named as the switch says", DRIVE_AS_A_FOLDER, screenTexts().any { "Google Drive" in it })
             scrollTo(way(R.string.shared_folder))
             shot("2-folder-${theme.lowercase()}")
@@ -121,9 +133,14 @@ class SharedCreateFlowTest : FlowTest() {
     fun theFormAtTwiceTheSizeOfText() {
         shell("settings put system font_scale 2.0")
         mode("LIGHT"); openForm()
-        scrollTo(way(R.string.shared_via_easy))
+        scrollTo(way(R.string.shared_via_auto))
         shot("1-create-200")
-        tap(way(R.string.shared_folder), "the folder")
+        tap(scrollTo(compose.onNodeWithTag("other_ways")), "the other ways")
+        shot("6-ways-200")
+        tap(scrollTo(way(R.string.shared_via_cloud)), "the cloud's file")
+        waitText(s(R.string.shared_cloud_make))
+        shot("7-cloud-200")
+        tap(scrollTo(way(R.string.shared_folder)), "the folder")
         waitText(s(R.string.shared_folder_pick))
         shot("2-folder-200")
     }

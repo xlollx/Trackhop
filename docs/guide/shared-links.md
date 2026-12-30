@@ -72,7 +72,9 @@ Before the first link Trackhop says what it means:
   and only to you. Your own name is optional too; whoever has the link sees it.
 - **The songs travel** encrypted through an [ntfy](https://ntfy.sh) server (ntfy.sh or one of yours), which
   sees when something is sent or read, how much, and from which internet address, never the songs; or
-  through your own Trackhop server, where whoever runs it can read them.
+  through your own Trackhop server, where whoever runs it can read them. Under *Other ways* there is also
+  [a file in your cloud](shared-playlists#ways-for-the-group-to-meet), encrypted too: the cloud sees that it is read, not
+  what is in it.
 - **To stop**, *Stop sharing it* under the link or on its page in *Tools › Shared playlists*: nothing new
   arrives any more. The copies already made stay with whoever has them. On your own Trackhop server the
   link stops at once; an ntfy server forgets what was sent within about 12 hours.
@@ -84,7 +86,7 @@ sharing and turn it on again, then send the new link to those you want.
 A new song reaches them after your next sync and then theirs, like in a [shared playlist](shared-playlists).
 On an ntfy channel somebody who opens the link gets the songs at once if your Trackhop has synced in the
 last hours, otherwise after its next sync. On Docker and Desktop the choice is in the playlist's page, over
-ntfy; `trackhop link <service> <playlist> --follow` does it from the command line.
+ntfy or a file in your cloud; `trackhop link <service> <playlist> --follow` does it from the command line.
 
 ## Music links open with Trackhop
 

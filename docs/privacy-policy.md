@@ -155,13 +155,18 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   added or removed each one and when, and the name and service each member gave. They travel where the
   group's creator chose: a folder you already share (not encrypted: the company that stores it can read
   the files), an ntfy server (ntfy.sh or your own; encrypted on the device, so the server sees only that
-  messages pass, and from which internet address) or the Trackhop server of someone in the group (whoever
-  runs it can read them). An invite link carries the group's name and, for the last two, its key after
-  the "#": anyone who has it can read the group.
+  messages pass, and from which internet address), files in the members' own clouds, read by a link they
+  share (encrypted on the device, so the cloud, and whoever finds the link, cannot read them; the cloud sees
+  that a file is read, and from which internet addresses), a Nextcloud or ownCloud folder with a public link
+  (encrypted in the same way) or the Trackhop server of someone in the group (whoever runs it can read
+  them). Trackhop asks these clouds for no account and no permission, beyond the one file or folder you
+  chose. An invite link carries the group's name and, for all of them but the shared folder, its key after
+  the "#", with the link of the file or folder and that link's password where there is one: anyone who has
+  the invite can read the group.
 - **Letting others follow a playlist (optional, off by default)**: turned on for a playlist, its link also
   carries a key: whoever has the link can read that playlist's songs and when each one came, and your name if
-  you gave one. The songs travel through the ntfy server you choose (encrypted, as above) or your own
-  Trackhop server. Whoever follows sends nothing, unless they choose to give a name; that name goes to you.
+  you gave one. The songs travel through the ntfy server you choose or a file in your cloud (both encrypted,
+  as above), or your own Trackhop server. Whoever follows sends nothing, unless they choose to give a name; that name goes to you.
   The key stays after the "#" and never reaches trackhop.org.
 - **Music links from another service**: when you share a song's link to the app, or paste one, the link may
   be sent to song.link (api.song.link) to find the same song on your service, and the song's public page,
@@ -357,13 +362,18 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   playlist, chi ha aggiunto o tolto ognuno e quando, e il nome e il servizio indicati da ogni membro.
   Passano da dove ha scelto chi ha creato il gruppo: una cartella che condividete già (non cifrata: chi la
   ospita può leggere i file), un server ntfy (ntfy.sh o il vostro; cifrati sul dispositivo, quindi il server
-  vede solo che passano messaggi e da quale indirizzo internet) oppure il server Trackhop di qualcuno del
-  gruppo (chi lo gestisce può leggerli). Il link di invito contiene il nome del gruppo e, negli ultimi due
-  casi, la sua chiave dopo il "#": chiunque lo abbia può leggere il gruppo.
+  vede solo che passano messaggi e da quale indirizzo internet), file nel cloud dei membri, letti da un link
+  che loro condividono (cifrati sul dispositivo, quindi il cloud, e chi trova il link, non può leggerli; il
+  cloud vede che un file viene letto e da quali indirizzi internet), una cartella Nextcloud o ownCloud con un
+  link pubblico (cifrata allo stesso modo) oppure il server Trackhop di qualcuno del gruppo (chi lo gestisce
+  può leggerli). A questi cloud Trackhop non chiede account né permessi, oltre al solo file o alla sola
+  cartella che hai scelto. Il link di invito contiene il nome del gruppo e, in tutti i casi tranne la cartella
+  condivisa, la sua chiave dopo il "#", con il link del file o della cartella e la password di quel link se
+  c'è: chiunque abbia l'invito può leggere il gruppo.
 - **Far seguire una playlist ad altri (facoltativo, spento all'inizio)**: acceso per una playlist, il suo link
   contiene anche una chiave: chi ha il link può leggere i brani di quella playlist e quando è arrivato ognuno, e
-  il tuo nome se lo hai dato. I brani passano dal server ntfy che scegli (cifrati, come sopra) o dal tuo server
-  Trackhop. Chi segue non invia nulla, a meno che non scelga di dare un nome; quel nome arriva a te. La chiave
+  il tuo nome se lo hai dato. I brani passano dal server ntfy che scegli o da un file nel tuo cloud (cifrati
+  entrambi, come sopra), oppure dal tuo server Trackhop. Chi segue non invia nulla, a meno che non scelga di dare un nome; quel nome arriva a te. La chiave
   resta dopo il "#" e non raggiunge mai trackhop.org.
 - **Link musicali di un altro servizio**: quando condividi con l'app il link di un brano, o ne incolli uno, il
   link può essere inviato a song.link (api.song.link) per trovare lo stesso brano sul tuo servizio, e la
