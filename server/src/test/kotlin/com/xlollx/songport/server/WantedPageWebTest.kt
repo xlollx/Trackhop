@@ -107,7 +107,7 @@ class WantedPageWebTest {
         val id = ids(get("/tools/wanted?sync=a")).first()
         val back = post("sync" to "a", "tick" to id).headers().firstValue("Location").get()
         assertTrue(back, back.startsWith("/tools/wanted?sync=a&ok="))
-        assertEquals(listOf(id), Wanted.list(env.store.data, Wanted.Filter(withGot = true)).filter { it.got }.map { it.id })
+        assertEquals(listOf(id), Wanted.list(env.store.data, filter = Wanted.Filter(withGot = true)).filter { it.got }.map { it.id })
         val page = get("/tools/wanted")
         assertEquals(2, ids(page).size)
         assertTrue(page, page.contains("""id="wt-bar">""") && page.contains("""value="rescan""""))
@@ -116,7 +116,7 @@ class WantedPageWebTest {
         assertEquals(listOf(id), ids(got, "untick"))
         assertTrue(got, got.contains("""role="checkbox" aria-checked="true""""))
         assertTrue(post("all" to "true", "untick" to id).headers().firstValue("Location").get().startsWith("/tools/wanted?all=true&ok="))
-        assertTrue(Wanted.list(env.store.data, Wanted.Filter(withGot = true)).none { it.got })
+        assertTrue(Wanted.list(env.store.data, filter = Wanted.Filter(withGot = true)).none { it.got })
     }
 
     @Test fun theScriptsTickAnswersWithTheNewNumbers() {
