@@ -459,6 +459,13 @@ object LibraryTools {
     /** [listing]: the playlist as read before the moves, empty when it was not read; [order]: as it is after them. */
     private class Placed(val done: Boolean, val listing: List<Track> = emptyList(), val order: List<Track> = listing)
 
+    /** What a yes does, before it: how many get a new version, how many go. A number that is 0 is not named. */
+    fun askUnplayable(ctx: Env, replaced: Int, removed: Int): String = listOfNotNull(
+        if (replaced > 0) ctx.plural("unplayable_confirm_replace", replaced, replaced) else null,
+        if (removed > 0) ctx.plural("unplayable_confirm_remove", removed, removed) else null,
+        ctx.text("unplayable_confirm_log"),
+    ).joinToString(" ")
+
     /** Where the new versions are, for the result of the tool: said only when they are at the end. "" otherwise. */
     fun atEndNote(ctx: Env, provider: MusicProvider, atEnd: Boolean): String = when {
         !atEnd -> ""

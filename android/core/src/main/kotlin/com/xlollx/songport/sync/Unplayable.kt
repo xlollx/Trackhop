@@ -26,6 +26,16 @@ object Unplayable {
     /** TIDAL says what a track allows (STREAM, DJ, STEM): playable when STREAM is among them; null when it said nothing. */
     fun tidalStreamable(availability: List<String>?): Boolean? = availability?.any { it.equals("STREAM", ignoreCase = true) }
 
+    /**
+     * The same from TIDAL's usage rules, what a track allows by the way it is paid for. Only a plain no is a no: a
+     * list that is not there says nothing, and a track streamed only once bought may have been bought.
+     */
+    fun tidalAllowed(subscription: List<String>?, free: List<String>? = null, paid: List<String>? = null): Boolean? = when {
+        tidalStreamable(subscription) == true || tidalStreamable(free) == true -> true
+        subscription == null || tidalStreamable(paid) == true -> null
+        else -> false
+    }
+
     /** YouTube Music greys an entry out through its display policy; no policy means a normal entry. */
     fun ytmAvailable(displayPolicy: String?): Boolean = displayPolicy != GREY_OUT
 

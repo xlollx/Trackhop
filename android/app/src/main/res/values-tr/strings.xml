@@ -1012,15 +1012,29 @@
     <string name="unplayable_undecide">Seçimi geri al</string>
     <string name="unplayable_decided_replace">%1$s ile değiştirilecek</string>
     <string name="unplayable_decided_remove">Kaldırılacak</string>
-    <string name="unplayable_apply">%1$d değişikliği uygula</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">%1$d değişikliği uygula</item>
+        <item quantity="other">%1$d değişikliği uygula</item>
+    </plurals>
     <string name="unplayable_applying">Uygulanıyor %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Değişiklikler uygulansın mı?</string>
-    <string name="unplayable_confirm_body">%1$d parça çalan bir sürüm alacak, %2$d kayıt kaldırılacak. Orijinaller Trackhop günlüğünde kalır, böylece geri alabilirsin.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d parça çalan bir sürüm alacak.</item>
+        <item quantity="other">%1$d parça çalan bir sürüm alacak.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d kayıt kaldırılacak.</item>
+        <item quantity="other">%1$d kayıt kaldırılacak.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Orijinaller Trackhop günlüğünde kalır, böylece geri alabilirsin.</string>
     <string name="unplayable_no_removal">%1$s uygulamaların parça kaldırmasına izin vermiyor: çalan sürüm eklenir, çalınamayan kayıt kalır.</string>
     <string name="unplayable_done">%1$d değiştirildi, %2$d kaldırıldı</string>
     <string name="unplayable_undo">Geri al</string>
     <string name="unplayable_undo_last">Son düzeltmeyi geri al (%1$d)</string>
-    <string name="unplayable_undone">%1$d kayıt geri kondu</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">%1$d kayıt geri kondu</item>
+        <item quantity="other">%1$d kayıt geri kondu</item>
+    </plurals>
     <string name="unplayable_reason_market">Ülkende veya bölgende yok</string>
     <string name="unplayable_reason_product">Planında yok</string>
     <string name="unplayable_reason_explicit">Müstehcen filtresi</string>
@@ -5089,7 +5103,10 @@
     <string name="community_never_arrived">Ulaşmadı: veritabanımızda ondan hiçbir şey yok. Yeniden gönderebilirsin.</string>
     <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
     <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
-    <string name="note_own_files_kept">%2$s üzerindeki %1$d şarkı, %3$s üzerindeki kendi dosyalarından gelmişti; o çalma listesi artık bu dosyaları göstermiyor. Şarkılar %2$s üzerinde kalıyor: artık istemiyorsan oradan kendin kaldır.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">%2$s üzerindeki %1$d şarkı, %3$s üzerindeki kendi dosyalarından gelmişti; o çalma listesi artık bu dosyaları göstermiyor. Şarkı %2$s üzerinde kalıyor: artık istemiyorsan oradan kendin kaldır.</item>
+        <item quantity="other">%2$s üzerindeki %1$d şarkı, %3$s üzerindeki kendi dosyalarından gelmişti; o çalma listesi artık bu dosyaları göstermiyor. Şarkılar %2$s üzerinde kalıyor: artık istemiyorsan oradan kendin kaldır.</item>
+    </plurals>
     <string name="songs_text_title">Bir metindeki şarkılar</string>
     <string name="songs_text_row">Bir tartışmada, sohbette veya yazıda adı geçen şarkılar, çalma listesi olarak</string>
     <string name="songs_text_intro">Bir tartışmanın, sohbetin veya yazının metnini yapıştırın. Trackhop adı geçen şarkıları bulur: müzik bağlantıları ve Sanatçı - Başlık biçiminde yazılmış adlar.</string>
@@ -5185,7 +5202,10 @@
     <string name="rules_missing_explicit">müstehcen mi belirtilmemiş: %1$d</string>
     <string name="rules_note_unjudged">Kurallar: hizmet yeterince bilgi vermediği için %1$d dışarıda (%2$s): %3$s</string>
     <string name="rules_note_unjudged_kept">Kurallar: hizmet yeterince bilgi vermediği için %1$d emin olunmadan tutuldu (%2$s): %3$s</string>
-    <string name="rules_note_kept">Kurallar: listeye ait olup olmadıkları bilinemediği için %1$d %2$s üzerinde kalıyor.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Kurallar: listeye ait olup olmadığı bilinemediği için %1$d %2$s üzerinde kalıyor.</item>
+        <item quantity="other">Kurallar: listeye ait olup olmadıkları bilinemediği için %1$d %2$s üzerinde kalıyor.</item>
+    </plurals>
     <string name="rules_error_name">Ona bir ad ver.</string>
     <string name="rules_error_no_list">Şarkıların alınacağı en az bir liste seç.</string>
     <string name="rules_error_too_many">Çok fazla liste: en fazla 20.</string>
@@ -5524,7 +5544,10 @@
     <string name="finder_line">Hangi listelerinde olduğu, tüm servislerde</string>
     <string name="finder_hint">Parça, sanatçı</string>
     <string name="finder_share_tip">Herhangi bir uygulamadan Trackhop\'a parça da paylaşabilirsin.</string>
-    <string name="finder_in">%2$d listenin %1$d tanesinde</string>
+    <plurals name="finder_in">
+        <item quantity="one">%2$d listenin %1$d tanesinde</item>
+        <item quantity="other">%2$d listenin %1$d tanesinde</item>
+    </plurals>
     <string name="finder_position">%1$d. parça</string>
     <string name="finder_read_today">bugün okundu</string>
     <string name="finder_read_yesterday">dün okundu</string>
@@ -5728,6 +5751,16 @@
     <string name="whats_new_26_more_file">Bir dosya listesi daha yeni bir dosyayla güncellenebilir ve senkronizasyonlarında kalır.</string>
     <string name="whats_new_26_more_off">Kapalı bir senkronizasyon hiçbir şey istemez.</string>
     <string name="note_source_in_part">%1$s bu kez %3$d şarkıdan %2$d tanesini verdi. Diğerleri için hiçbir şey kaldırılmadı: bir sonraki eşitlemede yeniden aranacaklar.</string>
+    <string name="rules_file_open">Kuralları dosyadan aç</string>
+    <string name="rules_file_save">Kuralları dosyaya kaydet</string>
+    <string name="rules_file_note">Başka bir telefonda veya sunucuda kullanmak ya da bir arkadaşına göndermek için: kurallar ve listelerin adları, asla bir hesap veya oturum değil.</string>
+    <string name="rules_file_opened">Dosyadan açıldı: Kaydet’e basana kadar hiçbir şey saklanmaz.</string>
+    <string name="rules_to_choose">Seçilecek</string>
+    <string name="rules_error_choose">Bazı listeler burada yok: her “Seçilecek” için kendi listelerinden birini seç ya da onu çıkar.</string>
+    <string name="rules_file_not">Bu, kurallı bir çalma listesi dosyası değil.</string>
+    <string name="rules_file_big">Bu dosya kurallı bir çalma listesi için çok büyük.</string>
+    <string name="rules_file_newer">Bu dosya daha yeni bir Trackhop ile oluşturulmuş. Bunu güncelle, sonra dosyayı yeniden aç.</string>
+    <string name="rules_file_wrong">Hiçbir şey açılmadı: bu dosyada “%1$s” için kullanılamayan bir değer var.</string>
     <plurals name="wanted_hero">
         <item quantity="one">şarkı edinilecek · %1$d edinildi</item>
         <item quantity="other">şarkı edinilecek · %1$d edinildi</item>

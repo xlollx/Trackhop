@@ -1,5 +1,9 @@
 package com.xlollx.songport.flows
 
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -7,6 +11,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.espresso.intent.Intents
+import androidx.test.espresso.intent.Intents.intending
+import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -21,6 +28,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 /**
  * Tools › Playlist time machine and Tools › Playlists by rules: opened, used, kept when Android makes
@@ -172,5 +180,50 @@ class TimeMachineRulesFlowTest : FlowTest() {
         waitText("Chill Evening")
         click(s(R.string.save))
         waitFor("the rules saved") { RulesProvider.lists(env).any { it.name == "Mine" && it.from == listOf(RuleInput("spotify", FakeWorld.SPOTIFY_CHILL, "Chill Evening")) } }
+    }
+
+    /** Saved as a file, deleted, opened again with one list that is not here: chosen, then kept by Save. */
+    @Test
+    fun theRulesGoToAnotherPhoneAsAFile() {
+        val file = File(app.cacheDir, "eighties.rules.json").also { it.delete(); it.createNewFile() }
+        Intents.init()
+        try {
+            for (asked in listOf(Intent.ACTION_CREATE_DOCUMENT, Intent.ACTION_OPEN_DOCUMENT))
+                intending(hasAction(asked)).respondWithFunction { Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(file))) }
+            openTool(R.string.rules_label)
+            waitText(s(R.string.rules_none))
+            RulesProvider.save(env, RuleList("eighties", "All the eighties", listOf(RuleInput("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), RuleInput("spotify", FakeWorld.SPOTIFY_CHILL, "Chill Evening")), yearFrom = 1980, yearTo = 1989))
+            waitText("All the eighties")
+            click("All the eighties")
+            waitText(s(R.string.rules_file_save))
+            click(s(R.string.rules_file_save))
+            waitFor("the file written") { file.length() > 0 }
+            waitText(s(R.string.csv_exported))
+            back()
+            waitText(s(R.string.rules_new))
+            RulesProvider.delete(env, "eighties")
+            waitText(s(R.string.rules_none))
+
+            file.writeText(file.readText().replace("\"" + FakeWorld.SPOTIFY_ROAD + "\"", "\"not-here\""))
+            click(s(R.string.rules_file_open))
+            waitText(s(R.string.rules_file_opened), ms = 30_000)
+            waitText(s(R.string.rules_error_choose))
+            assertTrue("opening keeps nothing", RulesProvider.lists(env).isEmpty())
+            snapshot("rules-5-from-a-file-light")
+            remade()
+            waitText(s(R.string.rules_to_choose), substring = true)
+            click("Road Trip")
+            waitFor("the lists to choose from", 30_000) { compose.onAllNodes(hasText("Road Trip") and hasClickAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+            clickInDialog("Road Trip")
+            waitGone(s(R.string.rules_error_choose))
+            click(s(R.string.save))
+            waitFor("the rules kept") { RulesProvider.lists(env).singleOrNull()?.let { l -> l.name == "All the eighties" && l.yearTo == 1989 && l.from.map { it.playlistId } == listOf(FakeWorld.SPOTIFY_ROAD, FakeWorld.SPOTIFY_CHILL) } == true }
+
+            // Another file: said why, and nothing opens.
+            file.writeText("a shopping list")
+            waitText(s(R.string.rules_file_open))
+            click(s(R.string.rules_file_open))
+            waitText(s(R.string.rules_file_not), ms = 30_000)
+        } finally { Intents.release(); file.delete() }
     }
 }
