@@ -148,7 +148,7 @@ object UniversalLink {
     fun encode(s: Shared): String {
         val text = buildString {
             val one = KINDS.entries.firstOrNull { it.value == s.kind }
-            if (one != null) append(VERSION_ONE).append('\t').append(one.key) else append(VERSION).append('\t').append(if (s.single) "T" else if (s.parts > 1 || s.twins.isNotEmpty() || s.follow.isNotEmpty()) "P:${s.part}:${s.parts}:${s.first}${LinkTwins.write(s.twins)}${if (s.follow.isEmpty()) "" else ":$FOLLOW${s.follow}"}" else "P").append('\t').append(s.total).append('\t').append(clean(s.name))
+            append(if (one != null) VERSION_ONE else VERSION).append('\t').append(if (one != null) one.key else if (s.single) "T" else if (s.parts > 1 || s.twins.isNotEmpty() || s.follow.isNotEmpty()) "P:${s.part}:${s.parts}:${s.first}${LinkTwins.write(s.twins)}${if (s.follow.isEmpty()) "" else ":$FOLLOW${s.follow}"}" else "P").append('\t').append(s.total).append('\t').append(clean(s.name))
             for (i in s.items) append('\n').append(clean(i.title)).append('\t').append(clean(i.artist)).append('\t').append(i.isrc.orEmpty())
         }
         val deflater = Deflater(Deflater.BEST_COMPRESSION, true)
