@@ -2170,4 +2170,5 @@
     <string name="web_wanted_not_set">Jeszcze nieustawione: folder na tym serwerze lub Lidarr</string>
     <string name="web_wanted_written">zapisano: %1$s</string>
     <string name="web_wanted_lidarr_too">także do Lidarr</string>
+    <string name="web_update_the_link">Zaktualizuj link</string>
 </resources>

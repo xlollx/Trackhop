@@ -157,6 +157,8 @@ data class Playlist(
     val imageUrl: String? = null,
     /** Public (on the profile, findable) or private; null when the service does not say in its listing. */
     val isPublic: Boolean? = null,
+    /** Not public, but whoever has its address opens it ("unlisted"), where the service says so. */
+    val byLink: Boolean = false,
 )
 
 @Serializable

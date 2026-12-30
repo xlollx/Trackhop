@@ -2170,4 +2170,5 @@
     <string name="web_wanted_not_set">Ainda não configurado: uma pasta neste servidor ou o Lidarr</string>
     <string name="web_wanted_written">gravada: %1$s</string>
     <string name="web_wanted_lidarr_too">também para o Lidarr</string>
+    <string name="web_update_the_link">Atualizar o link</string>
 </resources>
