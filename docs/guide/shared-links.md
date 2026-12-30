@@ -97,6 +97,35 @@ On an ntfy channel somebody who opens the link gets the songs at once if your Tr
 last hours, otherwise after its next sync. On Docker and Desktop the choice is in the playlist's page, over
 ntfy; `trackhop link <service> <playlist> --follow` does it from the command line.
 
+## Tell them when a playlist changes
+
+For who wants no channel at all. Under a playlist's link turn on **Offer to tell them when it changes**
+and send the link as you always do. When a later sync finds that the playlist changed, *Tools › News about
+your playlists* says so (*Road trip: 3 added, 1 removed. Tell them?*). **Tell them** opens your messaging
+apps with a short text, the first songs by name and the link. You choose who gets it and you send it:
+Trackhop never sends a message, and asks for no permission to send SMS.
+
+Whoever opens the link with Trackhop 2.6.0 or later can make **their own copy** on their service. When the
+next link arrives and they open it, Trackhop shows what it would add and take out, and does it only after
+a yes. On Android the page's *Open in Trackhop* button does it; on Docker, Desktop and the iPhone paste the
+message in *Tools › Songs from a text*.
+
+- **Only songs that came with your links are ever taken out.** What they added to their copy stays, and a
+  song they took out of it doesn't come back.
+- **Only your links can update it.** Each link is signed with a key that your device made for that playlist.
+  The link carries its public half: a random code, without your name. The same playlist sent to two people has
+  the same code; two playlists of yours have nothing in common.
+- **A playlist too long for one link** goes in several the first time, then only its changes. If somebody
+  missed one, Trackhop says so and they ask you for the whole playlist, which is under *Send it to someone
+  on another service*.
+- **Without Trackhop** the page shows what changed, and opens the songs one by one as always.
+
+Trackhop notices a change when it reads the playlist: during a sync that uses it, when you open it or
+when it is among those you keep an eye on. The key stays on this device and is in no backup: on another
+phone you start again with a new link. Turned off, the next links are ordinary ones and the copies stay as
+they are. `trackhop link <service> <playlist> --updates` gives the message from the command line, and
+`trackhop open-link "<message>"` reads one.
+
 ## Music links open with Trackhop
 
 Off by default. In **Settings › Offer Trackhop for music links**, turn it on and Android lists
