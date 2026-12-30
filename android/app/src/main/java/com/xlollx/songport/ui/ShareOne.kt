@@ -99,6 +99,6 @@ internal fun GotOneSheet(shared: UniversalLink.Shared, onClose: () -> Unit) {
                 }
             }
         },
-        confirmButton = { MainButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { QuietButton(onClick = onClose) { Text(stringResource(R.string.ai_done_close)) } },
     )
 }
