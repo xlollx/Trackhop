@@ -32,7 +32,7 @@ internal object HowTo {
                     9 to { tx("web_howto_order", tx("sync_menu_move_to")) }, 11 to { tx("web_howto_cards", tx("tab_settings"), tx("settings_section_appearance"), tx("settings_card_style")) }))),
                 of("backups", "backup", Part("howto_backups_body", out = setOf(6), put = mapOf(
                     3 to { tx("web_on_the_schedule_every_connected") }, 5 to { tx("web_howto_restore", tx("tab_tools"), tx("files_title")) }))),
-                of("tools", "tools", Part("howto_tools_body", out = setOf(15, 16), put = mapOf(12 to { "• " + tx("tools_unplayable_title") + ": " + tx("tools_unplayable_desc") })),
+                of("tools", "tools", Part("howto_tools_body", out = setOf(13, 14), put = mapOf(6 to { "• " + tx("tools_unplayable_title") + ": " + tx("tools_unplayable_desc") })),
                     Part("howto_tools_more"), Part("howto_tools_more_v2", out = setOf(2))),
                 of("discover", "discover", Part("howto_discover_body", put = mapOf(14 to { tx("web_howto_discover", tx("rules_order"), tx("discover_order_reset")) }), cut = setOf(12))),
                 // This side joins a group; it is made in the app.

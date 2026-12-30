@@ -132,19 +132,25 @@ class PhoneLookTest {
     /** A card dragged over the next one takes its place, with a mouse and with a finger that held it first; a tap still opens it. */
     @Test fun aCardOfDiscoverIsDragged() {
         assumeTrue("no TRACKHOP_BROWSER_TEST", chromium != null)
-        fun saved() = f.env.store.data.settings.discoverOrder
+        // The page opens again once the order is saved, so nothing is waited for inside it.
+        fun saved(first: List<String>) {
+            val end = System.currentTimeMillis() + 5_000
+            while (f.env.store.data.settings.discoverOrder.take(2) != first && System.currentTimeMillis() < end) Thread.sleep(50)
+            assertEquals(first, f.env.store.data.settings.discoverOrder.take(2))
+        }
         browser { open, js ->
             val at = "const a=[...document.querySelectorAll('.disc>li')],p=n=>{const r=a[n].getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+20}},w=t=>new Promise(r=>setTimeout(r,t));"
             open("/discover", 1000, 900, false)
-            js("(async()=>{${at}const u=p(0),v=p(1),m=(k,o)=>document.elementFromPoint(o.x,o.y).dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true,button:0,clientX:o.x,clientY:o.y}));m('mousedown',u);m('mousemove',v);m('mousemove',v);m('mouseup',v);await w(600);return []})()")
-            assertEquals(listOf("link", "releases"), saved().take(2))
+            js("(async()=>{${at}const u=p(0),v=p(1),m=(k,o)=>document.elementFromPoint(o.x,o.y).dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true,button:0,clientX:o.x,clientY:o.y}));m('mousedown',u);m('mousemove',v);m('mousemove',v);m('mouseup',v);return []})()")
+            saved(listOf("link", "releases"))
             open("/discover", 375, 667, true)
             val touch = "const e=a[0].querySelector('b'),m=(k,o)=>e.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[new Touch({identifier:1,target:e,clientX:o.x,clientY:o.y})]}));"
             // Moved at once: the page scrolls, no card moves.
             js("(async()=>{$at${touch}m('touchstart',p(0));m('touchmove',p(1));m('touchend',p(1));await w(300);return []})()")
-            assertEquals(listOf("link", "releases"), saved().take(2))
-            js("(async()=>{$at${touch}m('touchstart',p(0));await w(500);const o=p(1);m('touchmove',o);m('touchend',o);await w(600);return []})()")
-            assertEquals("back as it was, so nothing is kept", emptyList<String>(), saved())
+            saved(listOf("link", "releases"))
+            js("(async()=>{$at${touch}m('touchstart',p(0));await w(500);const o=p(1);m('touchmove',o);m('touchend',o);return []})()")
+            // Back as it was, so nothing is kept.
+            saved(emptyList())
         }
     }
 
