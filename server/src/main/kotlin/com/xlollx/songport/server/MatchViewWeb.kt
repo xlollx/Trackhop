@@ -23,8 +23,8 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
     val filter = r.query["filter"]?.let { f -> MatchView.Filter.entries.firstOrNull { it.name.equals(f, ignoreCase = true) } } ?: MatchView.Filter.ALL
     val query = r.query["q"].orEmpty()
     val list = MatchView.select(rows, filter, query)
-    val src = Providers.byId(job.source.provider)?.displayName ?: job.source.provider
-    val dst = Providers.byId(job.target.provider)?.displayName ?: job.target.provider
+    val src = h(Providers.byId(job.source.provider)?.displayName ?: job.source.provider)
+    val dst = h(Providers.byId(job.target.provider)?.displayName ?: job.target.provider)
     fun song(t: Track?, id: String): String {
         if (t == null || t.title.isBlank()) return "<span class=\"muted\">${h(id)}</span>"
         val artists = if (t.artists.isEmpty()) "" else "<br><span class=\"muted\">${h(t.artistLine)}</span>"

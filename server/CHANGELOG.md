@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.5.1
+
+- **Security fix**: names written by others were not always shown as plain text on Trackhop's own pages. Please update, on Docker and on Desktop. Until you have, do not open links to your Trackhop that somebody else sent you, and do not restore a settings file you did not make.
+
 ## 2.5.0
 
 Released with the app's 2.5.0. The multi syncs you have stay as they are.
