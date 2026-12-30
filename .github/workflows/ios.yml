@@ -38,6 +38,10 @@ on:
         description: Instead of all that, the whole app (app-intera) on the simulator, with pictures and an .ipa for its size
         type: boolean
         default: false
+      only:
+        description: With whole, "ways" for the sign-ins on the services' own pages alone
+        type: string
+        default: ""
       devices:
         description: Real phones other than the usual ones, as in "iPhone 13-15, iPhone 17-26"
         type: string
@@ -128,9 +132,11 @@ jobs:
       - working-directory: ios
         run: ./gradlew :pagine:linkReleaseFrameworkIosSimulatorArm64 :pagine:pageFiles
       - working-directory: ios
+        env:
+          ONLY: ${{ inputs.only }}
         run: prove/intera.sh "$RUNNER_TEMP/out"
       # Its size on a phone: built, not signed, not tried.
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && inputs.only == '' }}
         working-directory: ios
         run: |
           ./gradlew :pagine:linkReleaseFrameworkIosArm64 :pagine:pageFiles

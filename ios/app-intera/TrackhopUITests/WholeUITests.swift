@@ -108,14 +108,14 @@ final class WholeUITests: XCTestCase {
         shot("14-deezer")
         // Two ways in, the quick one first.
         press("Add")
+        // Android's notice about the web players, once.
+        press("I understand and accept")
         shot("15-deezer-web")
-        link("Sign in on", part: true)
+        press("Sign in on Deezer")
         let site = app.webViews["site"]
-        XCTAssert(site.links["Allow"].waitForExistence(timeout: 20))
-        shot("16-the-site")
-        site.links["Allow"].tap()
-        XCTAssert(site.staticTexts["Signed in"].waitForExistence(timeout: 20))
-        app.navigationBars.buttons["Done"].tap()
+        XCTAssert(site.links["Sign in"].waitForExistence(timeout: 20))
+        sleep(1); shot("16-the-site")
+        site.links["Sign in"].tap() // The window closes by itself.
         XCTAssert(text("web tester").waitForExistence(timeout: 30), "the cookies did not sign in")
         shot("17-signed-in")
     }

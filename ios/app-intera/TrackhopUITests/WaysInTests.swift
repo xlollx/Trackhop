@@ -1,0 +1,120 @@
+import XCTest
+
+/// Every sign-in made on a service's own page, clicked through once in the app's own window, against the made-up sites of
+/// prove/siti.py; before it, with nobody signed in yet, a look at the first page of real ones. Only when asked for (WAYS), with the connectors in the list (prove/intera.sh).
+final class WaysInTests: XCTestCase {
+    private var app: XCUIApplication!
+    private let environment = ProcessInfo.processInfo.environment
+    private var page: XCUIElement { app.webViews.firstMatch }
+    private var site: XCUIElement { app.webViews["site"] }
+
+    /// The connector as the list has it, what its site is called, and whether the window can tell by itself that somebody is signed in.
+    private let ways: [(String, String, Bool)] = [
+        ("YouTube Music", "YouTube Music", true), ("Apple Music (web)", "Apple Music", true), ("Apple Music", "Apple Music", true), ("Spotify (web)", "Spotify", true),
+        ("Deezer (web)", "Deezer", true), ("SoundCloud (web)", "SoundCloud", true), ("Amazon Music (web)", "Amazon Music", true), ("Audiomack (web)", "Audiomack", true),
+        ("Tunefind (web)", "Tunefind", false), ("LiveOne (web)", "LiveOne", true), ("Gaana (web)", "Gaana", true), ("Qobuz (web)", "Qobuz", false), ("Anghami (web)", "Anghami", true),
+    ]
+
+    override func setUpWithError() throws {
+        try XCTSkipIf(environment["WAYS"] == nil, "only when asked for")
+        continueAfterFailure = true // One service's trouble is not the others'.
+    }
+
+    func testBEveryWayIn() {
+        start(environment["PRETEND"] ?? "http://127.0.0.1:18080")
+        for (n, way) in ways.enumerated() {
+            let (name, called, byItself) = way, picture = String(format: "way-%02d-", n + 1) + name.filter { $0.isLetter }
+            guard connector(name) else { fails(name, "not in the list"); continue }
+            notices()
+            shot(picture + "-1-page")
+            // Once: closed with "Cancel", nothing is kept and the page says so.
+            if n == 0 {
+                sign(in: called); XCTAssert(site.waitForExistence(timeout: 20)); app.navigationBars.buttons["Cancel"].tap()
+                if !text("sign-in cancelled").waitForExistence(timeout: 20) { fails(name, "Cancel is not said") }
+            }
+            sign(in: called)
+            if name == "Apple Music" {
+                // MusicKit's own window, above the app's.
+                let ask = app.webViews["popup"].links["Allow"].firstMatch
+                guard ask.waitForExistence(timeout: 30) else { fails(name, "Apple's window did not open"); shot(picture + "-failed"); cancel(); continue }
+                shot(picture + "-2-site"); ask.tap()
+            } else {
+                let into = site.links["Sign in"].firstMatch
+                guard into.waitForExistence(timeout: 30) else { fails(name, "the site did not open"); shot(picture + "-failed"); cancel(); continue }
+                sleep(1); shot(picture + "-2-site"); into.tap()
+                // A tap on a window that is still sliding in can get lost.
+                if !byItself { _ = site.staticTexts.matching(NSPredicate(format: "label CONTAINS 'signed in'")).firstMatch.waitForExistence(timeout: 15); app.navigationBars.buttons["Done"].tap() }
+            }
+            let closed = gone(site, 25)
+            if !closed { fails(name, "the window stayed open"); shot(picture + "-failed"); cancel(); continue }
+            let ok = page.buttons["Disconnect"].firstMatch.waitForExistence(timeout: 60)
+            shot(picture + "-3-after")
+            if ok { print("WAY \(name): signed in") } else { fails(name, "not signed in: " + page.staticTexts.allElementsBoundByIndex.prefix(14).map(\.label).joined(separator: " | ")) }
+        }
+    }
+
+    /// The first page of real sites, only those whose robots.txt lets a program open it, and only looked at: nothing is typed, and it is closed.
+    func testARealFirstPages() {
+        start((environment["PRETEND"] ?? "http://127.0.0.1:18080") + "#real")
+        for (name, called) in [("YouTube Music", "YouTube Music"), ("Apple Music (web)", "Apple Music"), ("Deezer (web)", "Deezer"), ("SoundCloud (web)", "SoundCloud"), ("Tunefind (web)", "Tunefind"), ("Gaana (web)", "Gaana"), ("Anghami (web)", "Anghami")] {
+            guard connector(name) else { fails(name, "not in the list"); continue }
+            // Signed in on a made-up site by an earlier test.
+            if page.buttons["Disconnect"].firstMatch.waitForExistence(timeout: 5) {
+                tap(page.buttons["Disconnect"].firstMatch)
+                let sure = app.buttons.matching(NSPredicate(format: "label IN {'OK', 'Disconnect'}")).allElementsBoundByIndex.last; sleep(1); if let sure, sure.isHittable { sure.tap() }
+            }
+            notices()
+            sign(in: called)
+            guard site.waitForExistence(timeout: 20) else { fails(name, "no window"); continue }
+            sleep(15)
+            shot("real-" + name.filter { $0.isLetter })
+            print("REAL \(name): " + site.descendants(matching: .any).allElementsBoundByIndex.prefix(60).map(\.label).filter { !$0.isEmpty }.joined(separator: " | ").replacingOccurrences(of: "\n", with: " ").prefix(700))
+            cancel()
+        }
+    }
+
+    private func start(_ pretend: String) {
+        app = XCUIApplication()
+        app.launchEnvironment["PRETEND"] = pretend
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssert(page.links["Services"].firstMatch.waitForExistence(timeout: 60), "the pages did not open")
+        sleep(2)
+    }
+    private func connector(_ name: String) -> Bool {
+        for _ in 0..<4 where !page.links["Services"].firstMatch.waitForExistence(timeout: 3) { let back = page.links["‹ Back"].firstMatch; if back.exists { middle(back) } }
+        middle(page.links["Services"].firstMatch)
+        let it = page.links[name].firstMatch
+        guard it.waitForExistence(timeout: 20) else { return false }
+        tap(it)
+        return page.staticTexts[name].firstMatch.waitForExistence(timeout: 20)
+    }
+    /// What is asked before a service's page opens: once for all of them, and Amazon's own.
+    private func notices() {
+        let yes = page.buttons["I understand and accept"].firstMatch
+        if yes.waitForExistence(timeout: 2) { shot("way-00-notice"); tap(yes); sleep(1) }
+        let amazon = page.switches.firstMatch.exists ? page.switches.firstMatch : page.checkBoxes.firstMatch
+        if page.staticTexts["Amazon Music: read this first"].firstMatch.exists { shot("way-00-amazon"); tap(amazon); tap(page.buttons["Go on"].firstMatch) }
+    }
+    private func sign(in name: String) {
+        let button = page.buttons.matching(NSPredicate(format: "label IN %@", ["Sign in on \(name)", "Connect"])).firstMatch
+        guard button.waitForExistence(timeout: 20) else { return fails(name, "no button to sign in: " + page.staticTexts.allElementsBoundByIndex.prefix(14).map(\.label).joined(separator: " | ")) }
+        tap(button)
+    }
+    private func cancel() { let b = app.navigationBars.buttons["Cancel"]; if b.exists { b.tap(); _ = gone(site, 10) } }
+    private func gone(_ e: XCUIElement, _ seconds: Int) -> Bool { for _ in 0..<seconds { if !e.exists { return true }; sleep(1) }; return !e.exists }
+    private func fails(_ name: String, _ why: String) { print("WAY \(name): WRONG, \(why)".replacingOccurrences(of: "\n", with: " ")); XCTFail("\(name): \(why)") }
+    private func text(_ part: String) -> XCUIElement { page.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
+    private func middle(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1) }
+    private func tap(_ e: XCUIElement) {
+        guard e.waitForExistence(timeout: 20) else { return }
+        for _ in 0..<8 where !e.isHittable { app.swipeUp() }
+        // Under the bar that floats at the foot of the page a tap is the bar's.
+        for _ in 0..<4 where e.frame.midY > app.frame.maxY - 130 && page.links["Settings"].firstMatch.exists { app.swipeUp() }
+        e.tap(); sleep(1)
+    }
+    private func shot(_ name: String) {
+        guard let folder = environment["SHOTS"] else { return }
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + ".png"))
+    }
+}

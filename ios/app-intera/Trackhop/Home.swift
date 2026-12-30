@@ -230,7 +230,6 @@ final class Home: NSObject, ObservableObject {
     /// A page outside: a service's sign-in opens in the system's own window, which gives back only the answer meant for the
     /// app; anything else is read in Safari's window, over the app (the app stays in front, so its engine goes on).
     private func outside(_ url: URL) {
-        if url.scheme == "songport", url.host == "web-signin" { return siteSignIn(url) }
         let asks = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains { $0.name == "redirect_uri" || $0.name == "redirect_url" || $0.name == "cb" } ?? false
         guard asks else {
             if url.scheme == "http" || url.scheme == "https" { top?.present(SFSafariViewController(url: url), animated: true) } else { UIApplication.shared.open(url) }
@@ -246,26 +245,6 @@ final class Home: NSObject, ObservableObject {
         }
         signIn?.presentationContextProvider = self
         signIn?.start()
-    }
-}
-
-extension Home {
-    /// "songport://web-signin?connector=…&site=…", from a page: the site's own window, then its cookies in the page's own form.
-    private func siteSignIn(_ url: URL) {
-        let asked = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
-        guard let id = asked.first(where: { $0.name == "connector" })?.value, let site = asked.first(where: { $0.name == "site" })?.value, let top else { return }
-        let at = URL(string: pretend.map { $0 + "/site/" + site } ?? "https://" + site + "/")!
-        let window = SiteSignIn(site: site, at: at, name: id) { [weak self] cookies, agent in
-            self?.web.callAsyncJavaScript("""
-                const f = document.createElement('form'); f.method = 'post'; f.action = '/connectors/' + encodeURIComponent(id) + '/connect'; f.hidden = true;
-                for (const [k, v] of Object.entries({ cookies: cookies, userAgent: agent })) { const i = document.createElement('textarea'); i.name = k; i.value = v; f.appendChild(i) }
-                document.body.appendChild(f); f.submit()
-                """, arguments: ["id": id, "cookies": cookies, "agent": agent], in: nil, in: .page)
-        }
-        let shown = UINavigationController(rootViewController: window)
-        shown.isModalInPresentation = true
-        shown.navigationBar.tintColor = look.tint
-        top.present(shown, animated: true)
     }
 }
 

@@ -106,11 +106,14 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         /** The services' keys this build has (TIDAL_CLIENT_ID=…), as Android's has them: none in a build of anybody else, who types their own. */
         private var keys: Map<String, String> = com.xlollx.songport.ios.resource("keys.properties")?.takeIf { it.isFile }?.readLines().orEmpty()
             .filter { '=' in it }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
-        /** Only for the tests: every service is this address instead of its own; the path stays, the host goes in a header. */
+        /**
+         * Only for the tests: every service is this address instead of its own; the path stays, the host goes in a header.
+         * With "#real" after it the sign-in windows alone open the real sites, for a look at their first page.
+         */
         fun pretend(at: String) {
             keys = mapOf("TIDAL_CLIENT_ID" to "made-up")
-            com.xlollx.songport.server.phonePretends(at)
-            com.xlollx.songport.ios.pretendServices(at)
+            if (!at.endsWith("#real")) com.xlollx.songport.server.phonePretends(at)
+            com.xlollx.songport.ios.pretendServices(at.substringBefore('#'))
         }
     }
 }
