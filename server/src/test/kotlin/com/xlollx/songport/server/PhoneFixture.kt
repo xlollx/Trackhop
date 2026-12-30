@@ -164,6 +164,8 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
         val friend = ServerEnv(File(env.dataDir.parentFile, env.dataDir.name + "-friend").apply { mkdirs() }, Strings.english, "http://127.0.0.1")
         SharedGroups.refresh(friend, SharedGroups.join(friend, Invite.parse(SharedTransports.invite(env, g).link())!!, met.path, "", "Ben", "TIDAL", PlaylistRef("tidal", names[0], names[0])).first)
         SharedGroups.refresh(env, g)
+        // The friend's settings were the last read: the services shown are this one's again.
+        env.store.data.settings.let { Providers.configure(it.extraAccounts, it.connectorNames, it.connectors) }
         return this
     }
 
