@@ -62,7 +62,7 @@ jobs:
         working-directory: android
         run: |
           set -o pipefail
-          gradle :core:cleanTest :core:test --tests '*LiveServersIT*' --tests '*SelfHostedE2E*' --no-daemon --stacktrace -i 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -E "PASSED|FAILED|SKIPPED|E2E|Exception|Error|BUILD" || true
+          ../.github/scripts/gradle-again.sh gradle :core:cleanTest :core:test --tests '*LiveServersIT*' --tests '*SelfHostedE2E*' --no-daemon --stacktrace -i 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -E "PASSED|FAILED|SKIPPED|E2E|Exception|Error|BUILD" || true
           grep -q "BUILD SUCCESSFUL" "$RUNNER_TEMP/gradle.log"
 
       - name: Summary

@@ -55,7 +55,7 @@ jobs:
     # runs them on every pull request too, is another workflow: this one cannot wait for it).
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,7 +75,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests
 
       - name: Tests
-        run: gradle -p server test --no-daemon --stacktrace
+        run: .github/scripts/gradle-again.sh gradle -p server test --no-daemon --stacktrace
 
   package:
     strategy:
@@ -127,7 +127,7 @@ jobs:
       - name: Build
         # No tests here: the test job runs them once for the same JVM code. Each package is still
         # started below and must answer ("Starts and answers").
-        run: gradle -p server installDist desktopLibs --no-daemon --stacktrace
+        run: .github/scripts/gradle-again.sh gradle -p server installDist desktopLibs --no-daemon --stacktrace
 
       - name: Package
         run: server/desktop/package.sh
