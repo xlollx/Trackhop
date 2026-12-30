@@ -43,11 +43,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.Alignment
@@ -65,10 +67,14 @@ import com.xlollx.songport.shared.NtfyServer
 /** The ntfy server a new group's channel starts on: the one ntfy notifications start on. */
 val DEFAULT_NTFY_SERVER: String = Notify.Kind.NTFY.fields.first { it.key == "server" }.default
 
+/** How a new group meets unless another way is chosen: the one with nothing to set up. */
+const val DEFAULT_TRANSPORT = Invite.NTFY
+
 /**
- * How a new group meets, as cards: the shared folder, an encrypted ntfy channel on [server], or (when
- * "Coordinate with my server" is set, [myServer] its name) a mailbox on the user's own Trackhop server.
- * The chosen card opens on what that way needs; [folderInputs] is the folder's.
+ * How a new group meets, as cards: an encrypted ntfy channel on [server], first since it asks for nothing
+ * (another server, or a sign-in, behind "Use another ntfy server"); a folder the group already shares; or
+ * (when "Coordinate with my server" is set, [myServer] its name) a mailbox on the user's own Trackhop
+ * server. The chosen card opens on what that way needs; [folderInputs] is the folder's.
  */
 @Composable
 fun TransportChoice(
@@ -78,18 +84,34 @@ fun TransportChoice(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.shared_via), style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TransportCard(transport == Invite.FOLDER, Invite.FOLDER, stringResource(R.string.shared_folder), stringResource(R.string.shared_via_folder_short), { onTransport(Invite.FOLDER) }) {
-                folderInputs()
+            val host = if (NtfyServer.valid(server)) NtfyServer.hostOf(server) else NtfyServer.hostOf(DEFAULT_NTFY_SERVER)
+            TransportCard(transport == Invite.NTFY, Invite.NTFY, stringResource(R.string.shared_via_easy), stringResource(R.string.shared_via_easy_desc, host), { onTransport(Invite.NTFY) }) {
+                InviteSecretNote(alarm = false)
+                // Only who runs a server of their own needs these: open when something in them was changed.
+                var other by rememberSaveable { mutableStateOf(server != DEFAULT_NTFY_SERVER || signIn.on) }
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(other, role = Role.Switch) {
+                        other = it
+                        // Closed again: back to what needs nothing.
+                        if (!it) { onServer(DEFAULT_NTFY_SERVER); signIn.on = false }
+                    },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.shared_ntfy_other), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                    Switch(other, null)
+                }
+                if (other) {
+                    val bad = server.isNotBlank() && !NtfyServer.valid(server)
+                    OutlinedTextField(
+                        server, { onServer(it.trim().take(200)) }, label = { Text(stringResource(R.string.shared_ntfy_server)) }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth(), isError = bad,
+                        supportingText = if (bad) { { Text(stringResource(R.string.shared_ntfy_server_invalid)) } } else null,
+                    )
+                    NtfySignInFields(signIn)
+                }
             }
-            TransportCard(transport == Invite.NTFY, Invite.NTFY, stringResource(R.string.shared_via_ntfy), stringResource(R.string.shared_via_ntfy_short), { onTransport(Invite.NTFY) }) {
-                val bad = server.isNotBlank() && !NtfyServer.valid(server)
-                OutlinedTextField(
-                    server, { onServer(it.trim().take(200)) }, label = { Text(stringResource(R.string.shared_ntfy_server)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth(), isError = bad,
-                    supportingText = if (bad) { { Text(stringResource(R.string.shared_ntfy_server_invalid)) } } else null,
-                )
-                NtfySignInFields(signIn)
-                InviteSecretNote()
+            TransportCard(transport == Invite.FOLDER, Invite.FOLDER, stringResource(R.string.shared_folder), folderExamples(), { onTransport(Invite.FOLDER) }) {
+                folderInputs()
             }
             if (myServer != null) {
                 TransportCard(transport == Invite.SERVER, Invite.SERVER, stringResource(R.string.shared_via_server), stringResource(R.string.shared_via_server_short, myServer), { onTransport(Invite.SERVER) }) {
@@ -100,6 +122,17 @@ fun TransportChoice(
         }
     }
 }
+
+/**
+ * Which folders a group can share. Android's own folder picker offers what an app lends it as a folder:
+ * Nextcloud and Syncthing do. Google Drive and Dropbox are named only once that is seen on a phone
+ * ([DRIVE_AS_A_FOLDER]); on a computer their folders are folders like any other, and the web page names them.
+ */
+@Composable
+fun folderExamples(): String = stringResource(if (DRIVE_AS_A_FOLDER) R.string.shared_via_folder_short else R.string.shared_via_folder_picker)
+
+/** Whether Android's folder picker offers Google Drive and Dropbox: the one switch for how the app's texts name the folders. */
+const val DRIVE_AS_A_FOLDER = false
 
 /** The glyph of a way to meet: a folder, the lock of an encrypted channel, the cloud of a Trackhop server. */
 fun transportIcon(transport: String): ImageVector = when (transport) {
@@ -220,10 +253,11 @@ fun FolderPicker(name: String, onPick: () -> Unit) {
 
 /** An encrypted channel's invite, or a server mailbox's, carries the group's key: said where the invite is made, shown and opened. */
 @Composable
-fun InviteSecretNote(text: String = stringResource(R.string.shared_invite_secret)) {
+fun InviteSecretNote(text: String = stringResource(R.string.shared_invite_secret), alarm: Boolean = true) {
+    val color = if (alarm) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-        Icon(Icons.Filled.Lock, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        Icon(Icons.Filled.Lock, null, Modifier.size(18.dp), tint = color)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
     }
 }
 

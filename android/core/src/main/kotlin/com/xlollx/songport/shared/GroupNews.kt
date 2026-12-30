@@ -40,10 +40,11 @@ object GroupNews {
 
     /**
      * Reads the group's channel and says whether other members added something [job] has not brought in
-     * yet. Nothing is published, and what was read stays to be read by the next run too.
+     * yet. What was read stays to be read by the next run too. Nothing is published, except what the
+     * channel would lose or did not take before ([NtfyTransport.wantsOut]).
      */
     fun look(env: Env, group: SharedGroup, job: SyncJob): Boolean =
-        fresh(group, SharedGroups.refresh(env, group, write = false), lastEnd(env.store.data, job))
+        fresh(group, SharedGroups.refresh(env, group, write = NtfyTransport.wantsOut(env, group)), lastEnd(env.store.data, job))
 
     /** Songs added by others and first seen here after [since], with no removal among what came since then. */
     internal fun fresh(group: SharedGroup, s: GroupState, since: Long): Boolean {

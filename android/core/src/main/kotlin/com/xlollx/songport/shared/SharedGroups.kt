@@ -367,7 +367,11 @@ object SharedGroups {
             env.log("shared", "${group.name}: the channel moved to ${moved.folderName}, as a curator said")
             return@synchronized runCatching { refresh(env, moved, write, moves - 1) }.getOrElse { state }
         }
-        if (write) state = publish(env, group, state, transport)
+        if (write) {
+            // What was read is kept first: sending may take a while (a server that asks to go slower), and its progress is saved as it goes.
+            save(env, group.id, state)
+            state = publish(env, group, state, transport)
+        }
         save(env, group.id, state)
         // One line per read: the channel, how much came in, the last event, and what was set aside
         // (events a member had no right to write, or dated ahead of this clock).
@@ -430,7 +434,11 @@ object SharedGroups {
         val card = state.members.firstOrNull { it.member == me.id }
         runCatching {
             NtfyTransport(env, group.id, group.folder, SharedTransports.groupKey(env, group)!!, oldTokens.extra[SharedTransports.NTFY_AUTH]).announce(card!!, move)
-        }.onFailure { env.log("shared", "${group.name}: the move not said on the old server: ${it.message?.take(120)}") }
+        }.onFailure {
+            env.log("shared", "${group.name}: the move not said on the old server: ${it.message?.take(120)}")
+            // Its day's messages used up: said by the next syncs. The sign-in to a protected one is gone with the move.
+            if (it is NtfyServer.LimitReached && SharedTransports.NTFY_AUTH !in oldTokens.extra) NtfyTransport.sayLater(env, group.id, group.folder, move)
+        }
         env.log("shared", "${group.name}: the channel moved to ${moved.folderName}")
         return moved
     }
@@ -652,7 +660,9 @@ object SharedGroups {
             else -> emptyMap()
         }
         try {
-            return start(env, group, me, GroupState(roster = roster), local, secret)
+            // A collection's playlist on an ntfy channel: its list has just gone through the same server, and its
+            // first sync brings its songs. A message for the empty playlist would only use up the day's allowance.
+            return start(env, group, me, GroupState(roster = roster), local, secret, quiet = collectionId.isNotEmpty() && transport == Invite.NTFY)
         } catch (e: Exception) {
             if (transport == Invite.SERVER) runCatching { ServerGroupTransport.deleteMailbox(env, folder, id) }
             throw e
@@ -688,12 +698,12 @@ object SharedGroups {
     }
 
     /** [local] null: a collection's list of playlists, a group with no playlist and no syncs, kept by its collection (see [Collections]). */
-    private fun start(env: Env, first: SharedGroup, me: Identity, state: GroupState, local: PlaylistRef?, extra: Map<String, String>): SharedGroup {
+    private fun start(env: Env, first: SharedGroup, me: Identity, state: GroupState, local: PlaylistRef?, extra: Map<String, String>, quiet: Boolean = false): SharedGroup {
         env.tokens.set(tokenKey(first.id), Tokens(accessToken = B64.encode(me.seed), userId = me.id, extra = extra))
         synchronized(lockOf(first.id)) { save(env, first.id, state) }
         joining.remove(first.id)
         try {
-            refresh(env, first)
+            if (!quiet) refresh(env, first)
         } catch (e: Exception) {
             joining.remove(first.id)
             forget(env, first)

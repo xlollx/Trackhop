@@ -50,6 +50,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.foundation.text.KeyboardOptions
@@ -176,6 +177,7 @@ fun SharedScreen(onClose: () -> Unit) {
     var collectionFromOutside by rememberSaveable { mutableStateOf(false) }
     var creatingCollection by rememberSaveable { mutableStateOf(false) }
     var createKind by rememberSaveable { mutableStateOf(false) }
+    var chatFor by rememberSaveable { mutableStateOf<String?>(null) }
     val request by SharedUi.request.collectAsState()
     LaunchedEffect(request) {
         when (val r = request) {
@@ -200,6 +202,8 @@ fun SharedScreen(onClose: () -> Unit) {
         CollectionScreen(id, onClose = { openCollection = null; if (collectionFromOutside) { collectionFromOutside = false; onClose() } }, onOpenPlaylist = { openId = it })
         return
     }
+    // The chat that feeds a group: a page inside the group's.
+    if (group != null && chatFor == group.id) { GroupChatScreen(group) { chatFor = null }; return }
     ScreenBackHandler { if (group != null) openId = null else onClose() }
     ThemedScaffold(
         topBar = {
@@ -221,7 +225,7 @@ fun SharedScreen(onClose: () -> Unit) {
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            if (group != null) GroupPage(group, snackbar) { openId = null }
+            if (group != null) GroupPage(group, snackbar, onChat = { chatFor = group.id }) { openId = null }
             else GroupList(
                 shared, data.collections.filter { !it.leaving }, onOpen = { openId = it }, onOpenCollection = { collectionFromOutside = false; openCollection = it },
                 onCreate = { createFrom = null; if (com.xlollx.songport.Features.v2(data.settings)) createKind = true else creating = true }, onJoin = { joinLink = "" },
@@ -520,7 +524,7 @@ internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> 
     var lists by remember { mutableStateOf<List<Playlist>?>(null) }
     var folder by rememberSaveable { mutableStateOf<String?>(null) }
     var folderName by rememberSaveable { mutableStateOf("") }
-    var transport by rememberSaveable { mutableStateOf(Invite.FOLDER) }
+    var transport by rememberSaveable { mutableStateOf(DEFAULT_TRANSPORT) }
     var server by rememberSaveable { mutableStateOf(DEFAULT_NTFY_SERVER) }
     val signIn = remember { NtfySignIn() }
     // The user's own Trackhop server, when "Coordinate with my server" is set: a third way to meet.
@@ -556,7 +560,7 @@ internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> 
     // Back or a tap beside it with something filled in: asked first, as on every form.
     val close = rememberDiscardGuard(
         name != from?.name.orEmpty() || myName.isNotBlank() || playlist?.id != from?.local?.playlistId || makeNew || folder != null ||
-            transport != Invite.FOLDER || server != DEFAULT_NTFY_SERVER || signIn.typed,
+            transport != DEFAULT_TRANSPORT || server != DEFAULT_NTFY_SERVER || signIn.typed,
         onClose = onDismiss,
     )
     SheetDialog(
@@ -779,7 +783,7 @@ internal class MadePlaylist {
 /** A group's page: sync, invite, members and roles, the follower's choice, the log, the folder, leaving. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: () -> Unit) {
+private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onChat: () -> Unit, onLeft: () -> Unit) {
     val ctx = LocalContext.current
     val env = ctx.env
     val scope = rememberCoroutineScope()
@@ -816,6 +820,14 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
             Text(it, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         }
     }
+
+    // Changes of this member that the ntfy server would not take today: kept here, and when they go.
+    val waits = remember(state) { com.xlollx.songport.shared.NtfyTransport.waitsUntil(env, group) }
+    if (waits != null) NoticeBox(
+        title = null,
+        text = if (waits > System.currentTimeMillis()) stringResource(R.string.shared_waits_until, group.folderName, formatDate(waits)) else stringResource(R.string.shared_waits_next, group.folderName),
+        error = false,
+    ) {}
 
     // Who this member is in the group, how it meets, how many are in it and when it last synced.
     val runs = groupRuns(group)
@@ -858,6 +870,15 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
     val link = remember(group, version) { SharedTransports.invite(env, group).link() }
     PrefSection(stringResource(R.string.shared_invite), accent = JobColor.PINK, description = if (secret) null else stringResource(R.string.shared_invite_desc)) {
         PrefBlock(indent = false) { InviteBlock(link, group.invite().code, secret) }
+    }
+
+    // A curator's: what is written in a Telegram chat goes to their playlist of the group, and from there to everybody.
+    val chats = remember(state, version) { com.xlollx.songport.chat.ChatToGroup.chats(env, group) }
+    if (curator && com.xlollx.songport.chat.ChatToGroup.playlist(env, group) != null) PrefSection(stringResource(R.string.chat_label), accent = JobColor.TEAL) {
+        PrefRow(
+            Icons.AutoMirrored.Filled.Chat, stringResource(R.string.chat_group_row),
+            if (chats.isEmpty()) stringResource(R.string.chat_group_row_desc) else chats.joinToString(", ") { com.xlollx.songport.chat.MusicChats.name(env, it) },
+        ) { onChat() }
     }
 
     PrefSection(stringResource(R.string.shared_members), accent = JobColor.BLUE, description = stringResource(R.string.shared_roles_desc)) {
