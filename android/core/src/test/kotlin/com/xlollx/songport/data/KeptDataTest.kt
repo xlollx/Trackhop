@@ -168,7 +168,7 @@ class KeptDataTest {
         "appLock" to DEVICE, "deviceId" to DEVICE, "whatsNewSeen" to DEVICE, "preview2" to DEVICE, "supportPromptReport" to DEVICE, "supportPromptDone" to DEVICE,
         "appOpens" to DEVICE, "supportNudgeSeen" to DEVICE, "aiListAt" to DEVICE,
         "dynamicColor" to AGAIN, // an old switch, read into wallpaperAccents
-    ) + (ConfigBackup.APP_SETTINGS + ConfigBackup.SERVER_SETTINGS).associateWith { FILE }
+    ) + (ConfigBackup.APP_SETTINGS + ConfigBackup.NEW_ON_SERVER + ConfigBackup.SERVER_SETTINGS).associateWith { FILE }
 
     /** A value for the settings a made-up one does not do for: the file's, then what a device in use has of its own. */
     private val samples = mapOf(
@@ -233,13 +233,22 @@ class KeptDataTest {
 
     /** A setting whoever wrote the file has no screen for is nobody's choice there: this device keeps its own. */
     @Test fun whatTheOtherKindNeverSetsStays() {
-        for ((writtenBy, unset) in listOf("Trackhop test (Android)" to ConfigBackup.SERVER_SETTINGS, "Trackhop test" to ConfigBackup.APP_SETTINGS)) {
+        for ((writtenBy, unset) in listOf("Trackhop test (Android)" to ConfigBackup.SERVER_SETTINGS, "Trackhop test" to ConfigBackup.APP_SETTINGS + ConfigBackup.NEW_ON_SERVER)) {
             val to = device(fullSettings(here = false).copy(deviceId = "this-one"))
             val before = fields(to.store.data.settings)
             ConfigBackup.import(to, ConfigBackup.read(ConfigBackup.export(device(), writtenBy)))
             val after = fields(to.store.data.settings)
             assertEquals(unset.associateWith { before[it] }, unset.associateWith { after[it] })
         }
+    }
+
+    /** How the cards look, chosen on a server of 2.6, comes with its file; what was chosen here goes only for a choice. */
+    @Test fun theCardsOfAServerCome() {
+        val from = device().also { e -> e.store.updateSettings { it.copy(cardSize = "small", runHistoryStyle = "dots") } }
+        val to = device(fullSettings(here = false).copy(deviceId = "this-one", cardSize = "medium", minimalSyncs = true))
+        ConfigBackup.import(to, ConfigBackup.read(ConfigBackup.export(from, "Trackhop test")))
+        val s = to.store.data.settings
+        assertEquals(listOf("small", "dots", "true"), listOf(s.cardSize, s.runHistoryStyle, "${s.minimalSyncs}"))
     }
 
     /** The two lists of names above are the code's: the server never writes a setting said to be the app's, nor the app one of the server's. */

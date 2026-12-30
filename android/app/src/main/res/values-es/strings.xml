@@ -5709,5 +5709,6 @@
     <string name="review_maybe_body">Estas canciones se parecen y podrían ser otra versión, otra pieza o de otro artista. Se quedan como están hasta que tú decidas. Quedarse con todas: cada pareja es una sola canción.</string>
     <string name="review_keep_all">Quedarse con todas</string>
     <string name="review_look_each">Una por una</string>
+    <string name="why_reason_word_forgiven">artista, álbum, duración y número de pista coinciden</string>
     <string name="note_source_in_part">%1$s ha dado %2$d de %3$d canciones esta vez. No se ha quitado nada por las demás: se buscan de nuevo en la próxima sincronización.</string>
 </resources>

@@ -111,18 +111,18 @@ class ReviewedPairsTest {
         done()
     }
 
-    /** As before: parts and pieces told by a letter or a key. A part told by a counted word is known. */
+    /** As before: parts and pieces told by a letter. A part told by a counted word is known, one told by another word asked about. */
     @Test fun partsWrittenInWordsAreStillSure() {
         fun p(a: String, b: String, want: String = "SURE>SURE") = row(want, song(a, "Marrowbrook", "Thin Weather", "3:20"), song(b, "Marrowbrook", "Thin Weather", "3:21"))
         p("Paper Tide (Part Two)", "Paper Tide (Part One)", "SURE>NO OTHER_PIECE")
         p("Paper Tide", "Paper Tide (Part Two)", "SURE>NO OTHER_PIECE")
         p("Paper Tide, Pt. 2", "Paper Tide (Part Two)")
-        p("Paper Tide (Zweiter Teil)", "Paper Tide (Erster Teil)")
+        p("Paper Tide (Zweiter Teil)", "Paper Tide (Erster Teil)", "SURE>ASK OTHER_WORD")
         p("Paper Tide (Side A)", "Paper Tide (Side B)")
         p("Paper Tide A", "Paper Tide B")
-        p("Prelude in C Major", "Prelude in C Minor")
+        p("Prelude in C Major", "Prelude in C Minor", "SURE>ASK OTHER_WORD")
         p("Prelude in C Major", "Prelude in C-sharp Major")
-        p("Sonata in D Minor: Allegro", "Sonata in D Minor: Largo")
+        p("Sonata in D Minor: Allegro", "Sonata in D Minor: Largo", "SURE>ASK OTHER_WORD")
         // Written as a number the rules know them: refused now.
         p("Paper Tide", "Paper Tide, Pt. 2", "SURE>NO OTHER_PIECE")
         p("Paper Tide, Pt. 1", "Paper Tide, Pt. 2", "NO>NO")

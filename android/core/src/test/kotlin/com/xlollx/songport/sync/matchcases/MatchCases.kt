@@ -26,16 +26,22 @@ object MatchCases {
      * One source song and what a search of the target brings for it. [right]: the index of the
      * candidate a person would pick, null when none is the song. [server]: the target is a personal
      * server (its policy: [Matcher.SERVER_POLICY]). [numbers]: disc and track number by track id,
-     * where both services give them (the engine does not read them today).
+     * where the services give them.
      */
     class Case(
         val id: String, val case: Int, val shape: String,
-        val source: Track, val candidates: List<Track>, val right: Int?, val want: Want,
+        source: Track, candidates: List<Track>, val right: Int?, val want: Want,
         val server: Boolean = true,
         val numbers: Map<String, Pair<Int, Int>> = emptyMap(),
-        /** The album artist of a candidate, by track id, where it is not the track's artist (a compilation). */
+        /** The album's artist by track id, where it is not the track's (a compilation). */
         val albumArtists: Map<String, String> = emptyMap(),
     ) {
+        private fun placed(t: Track): Track {
+            val (disc, no) = numbers[t.id] ?: (0 to 0)
+            return t.copy(trackNo = no, discNo = disc, albumArtist = albumArtists[t.id].orEmpty())
+        }
+        val source: Track = placed(source)
+        val candidates: List<Track> = candidates.map(::placed)
         val policy: MatchPolicy get() = if (server) Matcher.SERVER_POLICY else MatchPolicy()
     }
 
@@ -146,9 +152,9 @@ object MatchCases {
             listOf(song("Il sarto contro la nebbia", "Qunto", "Forbice Mixtape", "3:10")), 0, Want.SURE,
         ),
         run {
-            val c = song("Bugie & Cortesia", "Forbice Crew", TAPE, "3:44", "crew-c")
+            val s = song("Bugie & Cortesia", "Veltro", TAPE, "3:44", "crew-s"); val c = song("Bugie & Cortesia", "Forbice Crew", TAPE, "3:44", "crew-c")
             Case("8-album-artist", 8, "a compilation: the file names the album's artist, not the track's; title, album, length agree",
-                song("Bugie & Cortesia", "Veltro", TAPE, "3:44"), listOf(c), 0, Want.SURE, albumArtists = mapOf(c.id to "Forbice Crew"))
+                s, listOf(c), 0, Want.SURE, albumArtists = mapOf(s.id to "Forbice Crew", c.id to "Forbice Crew"))
         },
         Case(
             "8-various-artists", 8, "a compilation tagged \"Various Artists\"; title, album, length agree",
