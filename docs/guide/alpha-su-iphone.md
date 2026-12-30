@@ -54,7 +54,7 @@ Che cosa succede a una sincronizzazione avviata da te quando vai alla schermata 
 In ogni caso, una sincronizzazione fermata aspetta al brano a cui era arrivata, una notifica te lo dice, e riprende quando apri Trackhop. Niente
 viene aggiunto due volte.
 
-Se hai installato Trackhop con **SideStore 0.6.3 o precedente**, anche su iOS 26 le sincronizzazioni potrebbero fermarsi dopo mezzo minuto *(da confermare)*: aggiorna
+Se hai installato Trackhop con **SideStore 0.6.3 o precedente**, le sincronizzazioni si fermano dopo mezzo minuto anche da iOS 26 in poi: aggiorna
 SideStore alla 0.6.4 o successiva e installa di nuovo Trackhop. Controlla anche che **Impostazioni › Generali › Aggiorna app in background** sia attivo per Trackhop.
 
 **Con Comandi Rapidi di Apple** (iOS 16 e successivi): Trackhop ha un'azione, **Sincronizza ora**, per una tua automazione, per esempio a un'ora

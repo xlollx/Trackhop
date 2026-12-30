@@ -53,7 +53,7 @@ What happens to a sync you started when you go to the Home screen or lock the iP
 Either way, a sync that is stopped waits at the song it was at, a notification says so, and it goes on when you open Trackhop. Nothing is
 added twice.
 
-If you installed Trackhop with **SideStore 0.6.3 or earlier**, syncs may stop after half a minute on iOS 26 too *(to be confirmed)*: update SideStore to 0.6.4 or
+If you installed Trackhop with **SideStore 0.6.3 or earlier**, syncs stop after half a minute on iOS 26 and later too: update SideStore to 0.6.4 or
 later and install Trackhop again. Also check that **Settings › General › Background App Refresh** is on for Trackhop.
 
 **With Apple's Shortcuts** (iOS 16 and later): Trackhop has an action, **Sync now**, for an automation of yours, such as a time of day or

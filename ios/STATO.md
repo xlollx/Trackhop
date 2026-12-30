@@ -156,7 +156,7 @@ Letta il 22/12/2026.
   ([immagini](https://github.com/actions/runner-images)). Per un iOS vecchio c'è `macos-15` (iOS 18), con altri Xcode.
 - **SideStore**: iOS 15 o successivo, codice di blocco, un computer per la prima installazione, LocalDevVPN e Wi-Fi
   ([requisiti](https://docs.sidestore.io/docs/installation/prerequisites)). Tre app compreso SideStore, rinnovo ogni 7 giorni
-  ([FAQ](https://docs.sidestore.io/docs/faq)). L'ultima versione stabile è la 0.6.3; la "Latest" è un'alpha, 0.7.0
+  ([FAQ](https://docs.sidestore.io/docs/faq)). Al 30/12/2026 la sua fonte dà come stabili la 0.6.4 (9/9/2026) e una 0.7.0
   ([versioni](https://github.com/SideStore/SideStore/releases)). **Su iOS 27 non ho trovato una conferma ufficiale.**
 - **Account Apple gratuito**: 10 App ID e profili validi 7 giorni, 3 dispositivi
   ([confronto](https://developer.apple.com/support/compare-memberships/)). Ha gruppi di app, portachiavi condiviso e lavoro in
@@ -240,8 +240,10 @@ Corse precedenti: 51722507853, 51747832292, 51785521293 (il difetto della sync c
 - **iOS 26 e successivi**: al tocco si chiede a iOS un `BGContinuedProcessingTask`, uno solo per tutte le sync del momento. L'avanzamento
   si muove anche mentre un servizio fa aspettare e non è mai pieno prima della fine. Quando iOS, o la persona, lo ferma: ogni sync finisce
   il brano a cui è e aspetta, si salva, una notifica dice a che brano, e al ritorno si riparte da lì. iOS non dice chi dei due l'ha fermata.
-- **Il nome del lavoro** nasce dall'identificativo vero dell'app. SideStore ci aggiunge il team; la 0.6.3 non riscrive i nomi permessi: per questo
-  in `Info.plist` ce n'è uno largo. Se nessuno va bene l'app lo dice e propone lo schermo acceso.
+- **Il nome del lavoro** nasce dall'identificativo vero dell'app. SideStore ci aggiunge il team. **La 0.6.3 non riscrive i nomi permessi, e
+  allora iOS non concede niente**: provato su due iPhone veri con un id allungato allo stesso modo (corsa 52742626010); il nome largo in `Info.plist`
+  non basta. L'app lo dice, chiede SideStore 0.6.4 e propone lo schermo acceso. Con i nomi riscritti (0.6.4, iloader): concesso su 3 telefoni su 4
+  (corse 52744734662 e 52746951489).
 - **iOS 15–18, o quando iOS rifiuta**: mezzo minuto e poi la pausa, oppure lo schermo acceso, nero e al minimo.
 - **Comandi Rapidi** (`Intents.swift`, iOS 16+): "Sincronizza ora" lavora circa 22 secondi, poi mette in pausa e lo dice.
 - Non coperti: i lavori degli Strumenti, che fuori dallo schermo hanno ancora mezzo minuto; le sync a orario, che non partono da un tocco.
