@@ -879,7 +879,7 @@ class WebTest {
         val page = get("/tools/notfound").body()
         assertTrue(page, page.contains("All services (3)") && page.contains("Paranoid &lt;live&gt;") && page.contains("War Pigs"))
         val one = get("/tools/notfound?on=tidal").body()
-        assertTrue(one, one.contains("<b>2</b> tracks") && !one.contains("War Pigs") && one.contains("value=\"Not found on TIDAL\""))
+        assertTrue(one, one.contains("""id="wt-n">2</b>""") && !one.contains("War Pigs") && one.contains("value=\"Not found on TIDAL\""))
         val csv = get("/tools/notfound?on=tidal&format=csv")
         assertTrue(csv.headers().firstValue("Content-Disposition").get().contains("songs-not-found-on-tidal.csv"))
         assertTrue(csv.body().contains("Iron Man,Black Sabbath,Paranoid"))

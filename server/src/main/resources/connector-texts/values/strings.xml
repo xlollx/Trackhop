@@ -1645,7 +1645,6 @@
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (this key opens this list only; a new API token changes it). Lidarr adds the artists whose MusicBrainz id is known (by the tracks\' ISRCs, or found by their exact name).</string>
     <string name="web_the_songs_not_found_on_every">The songs not found on every service, not only your server: %1$sSongs not found&lt;/a>.</string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> tracks</string>
     <string name="web_saved_tracks_in_the_file_playlist">Saved %1$s tracks in the File playlist \"%2$s\": sync it to any service from File playlists.</string>
     <string name="web_the_songs_your_syncs_last_runs">The songs your syncs\' last runs could not find, on every service, each once. Download them, or save them as a File playlist and sync it to any other service. For your own server\'s list, with ticks and Lidarr, see %1$sMissing on my server&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Nothing missing: your syncs found every song.</string>
@@ -2170,4 +2169,5 @@
     <string name="web_wanted_not_set">Not set up yet: a folder on this server, or Lidarr</string>
     <string name="web_wanted_written">written %1$s</string>
     <string name="web_wanted_lidarr_too">Lidarr too</string>
+    <string name="web_lidarr_short">Asks your own Lidarr for the albums that hold these songs, and for nothing else.</string>
 </resources>

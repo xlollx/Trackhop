@@ -268,7 +268,6 @@
     <string name="web_last_run_2">letzter Lauf: %1$s</string>
     <string name="web_not_found_on">Auf %1$s nicht gefunden.</string>
     <string name="web_unlike_these_songs">Bei diesen %1$s Songs „Gefällt mir“ entfernen</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> Titel</string>
     <string name="diy_server_start_over">Neu beginnen</string>
     <string name="web_this_address_does_not_answer_like">Diese Adresse antwortet nicht wie ein Trackhop-Plugin</string>
     <string name="web_this_plugin_answers_at_another">Dieses Plugin antwortet unter einer anderen Adresse</string>
@@ -2170,4 +2169,5 @@
     <string name="web_wanted_not_set">Noch nicht eingerichtet: ein Ordner auf diesem Server oder Lidarr</string>
     <string name="web_wanted_written">geschrieben: %1$s</string>
     <string name="web_wanted_lidarr_too">auch an Lidarr</string>
+    <string name="web_lidarr_short">Bittet dein eigenes Lidarr um die Alben mit diesen Songs, und um sonst nichts.</string>
 </resources>

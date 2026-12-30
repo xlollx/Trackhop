@@ -159,7 +159,7 @@ internal fun Web.wantedPage(r: Web.Req) {
         return attachment(r, name, out.text, format.mime)
     }
     val servers = env.store.data.jobs.filter { Wanted.isServer(it.target.provider) }
-    val body = StringBuilder(WANTED_STYLE).append(notice(r)).append("""<div class="wt">""")
+    val body = StringBuilder(ToolLook.STYLE).append(notice(r)).append("""<div class="wt">""")
     fun empty(icon: String, head: String, text: String) =
         """<div class="wt-empty"><span class="ei">${PhoneLook.icon(icon)}</span><b>${h(head)}</b><p>${h(text)}</p><a class="button" href="/">${th("wanted_go_syncs")}</a></div>"""
     fun done() = send(r.ex, 200, page(title, body.append("</div>").append(OLD_PLACES).toString()))
@@ -180,10 +180,8 @@ internal fun Web.wantedPage(r: Web.Req) {
     val count = WantedCount.of(this, all)
 
     if (all.isNotEmpty()) {
-        val formats = WANTED_FORMATS.joinToString("") { (f, label) -> """<a href="${h(link(format = f.name.lowercase()))}" download>${h(label)}</a>""" }
-        body.append("""<div class="wt-top"><div><b class="wt-n" id="wt-n">${count.open}</b><span id="wt-s">${h(count.line)}</span></div>""")
-        body.append(if (count.open == 0 && !got) "" else """<details class="mo wt-ex"><summary class="button">$DOWNLOAD<span>${th("csv_export")}</span></summary><div class="menu"><b class="t">${th("csv_export")}</b>$formats</div></details>""")
-        body.append("</div>")
+        val exports = if (count.open == 0 && !got) "" else ToolLook.exports(WANTED_FORMATS.map { (f, label) -> link(format = f.name.lowercase()) to label })
+        body.append(ToolLook.top(count.open, count.line, exports))
     }
     body.append(wantedWhereRow(sync))
     if (servers.size > 1 || sync.isNotEmpty()) {
@@ -194,14 +192,13 @@ internal fun Web.wantedPage(r: Web.Req) {
         body.append("""<noscript><button class="secondary">${th("web_stats_show")}</button></noscript></form>""")
     }
     if (all.isNotEmpty()) {
-        fun chip(id: String, on: Boolean, href: String, label: String) = """<a class="chip${if (on) " on" else ""}"$id href="${h(href)}"${if (on) " aria-current=\"true\"" else ""}>${h(label)}</a>"""
         body.append("""<div class="chips wt-chips">""")
-        body.append(chip(""" id="wt-open"""", !got, link(ticked = false), count.openChip)).append(chip(""" id="wt-got"""", got, link(ticked = true), count.gotChip))
-        body.append(chip("", byAlbum, link(albums = !byAlbum), tx("tools_wanted_by_album"))).append("</div>")
+        body.append(ToolLook.chip(!got, link(ticked = false), count.openChip, "wt-open")).append(ToolLook.chip(got, link(ticked = true), count.gotChip, "wt-got"))
+        body.append(ToolLook.chip(byAlbum, link(albums = !byAlbum), tx("tools_wanted_by_album"))).append("</div>")
     }
     val list = all.filter { it.got == got }
     if (list.isEmpty()) {
-        body.append(if (got && all.isNotEmpty()) """<p class="wt-none muted">${th("tools_wanted_none_ticked")}</p>""" else """<div class="wt-none"><span class="ei good">${PhoneLook.icon("check")}</span><p>${th("tools_wanted_empty")}</p></div>""")
+        body.append(if (got && all.isNotEmpty()) """<p class="wt-none muted">${th("tools_wanted_none_ticked")}</p>""" else ToolLook.allGood(tx("tools_wanted_empty")))
     } else {
         body.append("""<form id="wanted" method="post" action="/tools/wanted">$hidden""")
         val loc = java.util.Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) }
@@ -317,9 +314,9 @@ internal fun Web.wantedWherePage(r: Web.Req) {
     if (r.method == "POST") return wantedPage(r)
     val s = env.store.data.settings
     val sync = r.query["sync"].orEmpty()
-    val body = StringBuilder(WANTED_STYLE).append(notice(r)).append("""<div class="wt">""")
-    fun row(id: String, icon: String, name: String, line: String, wrong: Boolean, card: String) = if (card.isEmpty()) "" else
-        """<details class="wt-set" data-of="$id"${if (r.query["open"] == id || wrong) " open" else ""}><summary class="card wt-w${if (wrong) " bad" else ""}">${PhoneLook.icon(icon)}<span><b>${h(name)}</b><small>${h(line)}</small></span></summary>$card</details>"""
+    val body = StringBuilder(ToolLook.STYLE).append(notice(r)).append("""<div class="wt">""")
+    fun row(id: String, icon: String, name: String, line: String, wrong: Boolean, card: String) =
+        if (card.isEmpty()) "" else ToolLook.fold(id, icon, name, line, card, open = r.query["open"] == id || wrong, wrong = wrong)
     val problem = WantedFolderServer.problem(env)?.takeIf { s.wantedFolder.isNotBlank() }
     val formats = WantedFolder.parseFormats(s.wantedFolderFormats)
     val folder = if (s.wantedFolder.isBlank()) tx("wanted_where_no_folder") else s.wantedFolder + " · " + FOLDER_LABELS.filterKeys { it in formats }.values.joinToString(", ")
@@ -327,44 +324,11 @@ internal fun Web.wantedWherePage(r: Web.Req) {
     if (env.may(Permissions.API)) {
         val c = LidarrSettings.read(env)
         val state = tx(when { !c.configured -> "not_connected"; c.auto -> "wanted_lidarr_itself"; else -> "wanted_lidarr_by_hand" })
-        val address = Api.listKey(env)?.let { key -> """<p class="card muted">${th("web_lidarr_settings_import_lists_custom", h(env.baseUrl.trimEnd('/')), key)}</p>""" }.orEmpty()
-        body.append(row("lidarr", "list", "Lidarr", state, false, lidarrCard(sync) + address))
+        body.append(row("lidarr", "list", "Lidarr", state, false, lidarrCard(sync)))
     }
-    body.append("""<p class="muted wt-foot">${th("wanted_where_footer")}</p></div>""").append(WHERE_SCRIPT)
+    body.append("</div>").append(WHERE_SCRIPT)
     send(r.ex, 200, page(tx("wanted_where_title"), body.toString()))
 }
-
-private const val DOWNLOAD = """<svg class="mi" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>"""
-
-private const val CART = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 18a2 2 0 100 4 2 2 0 000-4zM1 2v2h2l3.6 7.59-1.35 2.45A2 2 0 007 17h12v-2H7.42l1.1-2h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4.96A1 1 0 0020 4H5.21l-.94-2zm16 16a2 2 0 100 4 2 2 0 000-4z'/%3E%3C/svg%3E\")"
-
-/** The page's own styles, on the colours and shapes of the person's look (LookCss.kt); a menu is the pages' own (SyncCards.kt). */
-private const val WANTED_STYLE = """<style>
-.wt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:4px 4px 14px}.wt-top>div{min-width:0}.wt-top>div>span{display:block;color:var(--ink-2);font-size:15px}
-.wt-n{display:block;font-size:46px;line-height:1.1;font-weight:800;color:var(--link)}
-.wt .wt-ex>summary{width:auto!important;height:auto!important;min-height:44px;gap:8px;padding:0 18px;color:var(--accent-ink)}.wt .wt-ex>summary:hover{filter:none}.wt .wt-ex>summary .mi{width:20px;height:20px}
-.wt .wt-w{display:flex;align-items:center;gap:14px;min-height:64px;box-sizing:border-box;margin:0 0 12px;padding:10px 14px!important;color:var(--ink);text-decoration:none;cursor:pointer;list-style:none}.wt-w::-webkit-details-marker{display:none}
-.wt-w>.mi{flex:none;width:40px!important;height:40px!important;box-sizing:border-box;padding:10px;border-radius:50%;background:var(--sel-flat);color:var(--sel-ink)}.wt-w>span{flex:1;min-width:0;overflow-wrap:anywhere}.wt-w b{display:block;font-weight:600;font-size:16px}.wt-w small{display:block;font-size:14px;color:var(--ink-2)}.wt-w.bad small{color:var(--err)}
-.wt .wt-w::after{content:"";display:block;position:static;flex:none;width:9px;height:9px;margin:0 6px;border:solid var(--ink-3);border-width:2px 2px 0 0;transform:rotate(45deg)}[dir=rtl] .wt .wt-w::after{transform:rotate(-135deg)}.wt-set>.wt-w::after{transform:rotate(135deg)}.wt-set[open]>.wt-w::after{transform:rotate(-45deg)}
-.wt-set #folder>h3{display:none}
-.wt-pick{margin:0 0 4px;display:flex;gap:8px}.wt-pick select{flex:1;min-width:0}
-.wt-chips{margin:12px 0 4px}.wt-chips .chip{min-height:36px;padding:0 14px;box-sizing:border-box}.wt-chips .chip:last-child{margin-inline-start:auto}
-.wt-h{display:flex;align-items:center;gap:8px;margin:18px 4px 8px}.wt-h>div{flex:1;min-width:0}.wt .wt-t{margin:0!important;font-size:15px!important;line-height:1.35!important;font-weight:600;color:var(--ink)!important;overflow-wrap:anywhere}.wt .wt-t::before{display:none!important}.wt-h small{color:var(--ink-3);font-size:13px}.wt-h .link{flex:none;min-height:44px;padding:0 4px;text-decoration:none;font-weight:600;font-size:14px}
-.wt .wt-l{padding:0!important;margin-bottom:0}
-.wt-r{display:flex;align-items:center;padding-inline-end:6px}.wt-r+.wt-r{border-top:1px solid var(--line)}
-.wt .wt-c{flex:1;display:flex;align-items:center;gap:14px;min-width:0;min-height:60px;margin:0;padding:8px 0 8px 14px!important;border:0;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:inherit;text-align:start;overflow-wrap:anywhere}
-.wt-c>i{flex:none;position:relative;width:24px;height:24px;box-sizing:border-box;border:2px solid var(--ink-3);border-radius:50%}.wt-c>span{flex:1;min-width:0}.wt-c b{display:block;font-weight:500;font-size:16px}.wt-c small{display:block;font-size:14px;color:var(--ink-2)}
-.wt-c[aria-checked=true]>i{background:var(--link);border-color:var(--link)}.wt-c[aria-checked=true]>i::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;box-sizing:border-box;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}.wt-c[aria-checked=true] b{color:var(--ink-3);text-decoration:line-through}
-.wt-c:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
-.wt-cart{display:block;width:22px;height:22px;background:currentColor;-webkit-mask:$CART center/22px no-repeat;mask:$CART center/22px no-repeat}
-.wt .menu small{display:block;padding:8px 18px;color:var(--ink-3)}
-.wt-bar{position:sticky;z-index:25;bottom:16px;max-height:45vh;overflow:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:20px 0 0;padding:12px 12px 12px 18px;border-radius:24px;background:var(--surface-2);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.35)}.wt-bar[hidden]{display:none}
-.wt-bar>div{flex:1 1 160px;min-width:0}.wt-bar b,.wt-bar small{display:block}.wt-bar small{font-size:13px;color:var(--ink-2)}.wt-bar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-inline-start:auto}.wt-bar .mi{width:20px;height:20px}
-.wt-empty,.wt-none{display:flex;flex-direction:column;align-items:center;gap:10px;padding:32px 20px;text-align:center}.wt-empty b{font-size:19px}.wt-empty p,.wt-none p{margin:0;color:var(--ink-2)}.wt .ei{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:var(--accent-2);color:var(--accent-2-ink)}.wt .ei .mi{width:34px!important;height:34px!important}
-.wt-foot{margin:20px 4px 0;font-size:13px}
-@media (max-width:599px),(min-width:600px) and (max-width:960px) and (max-height:480px) and (pointer:coarse){.wt-bar{bottom:calc(88px + env(safe-area-inset-bottom))}}
-@media (min-width:600px) and (max-width:960px) and (max-height:480px) and (pointer:coarse){.wt-bar{bottom:calc(10px + env(safe-area-inset-bottom))}}
-</style>"""
 
 /** A tick stays where it is, struck through, and the numbers follow; one after the other, as the server is asked. Refused or not answered: the page again, as it is there. */
 private const val TICK_SCRIPT = """<script>(function(){var f=document.getElementById('wanted'),q=Promise.resolve();
@@ -409,25 +373,25 @@ internal fun Web.notFoundPage(r: Web.Req) {
         if (format == Wanted.Format.LIDARR) r.ex.responseHeaders.add("X-Artists-Left-Out", out.leftOut.toString()).also { r.ex.responseHeaders.add("X-Artists-Looked-Up-In-Background", WantedFolderServer.lookingUp(env).toString()) }
         return attachment(r, when (format) { Wanted.Format.LIDARR -> "$base-lidarr.json"; Wanted.Format.SIMPLE_CSV -> "$base-simple.csv"; else -> "$base.${format.ext}" }, out.text, format.mime)
     }
-    val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p class="muted">${th("web_the_songs_your_syncs_last_runs", """<a href="/tools/wanted">""")}</p>""")
-    if (services.isEmpty()) {
-        body.append("""<p>${th("web_nothing_missing_your_syncs_found")}</p></div>""")
-        return send(r.ex, 200, page(title, body.toString()))
-    }
-    val all = if (on.isEmpty()) list.size else Wanted.list(env.store.data, filter = Wanted.Filter(scope = Wanted.Scope.ALL)).size
-    val opts = """<option value="">${th("web_all_services", all)}</option>""" + services.joinToString("") { (id, n) -> """<option value="${h(id)}"${if (id == on) " selected" else ""}>${h(label(id))} ($n)</option>""" }
-    body.append("""<form method="get" action="/tools/notfound" class="row"><label>${th("not_found_missing_on")} <select name="on">$opts</select></label> <button class="secondary">${th("web_stats_show")}</button></form>""")
-    fun link(format: String) = "/tools/notfound?" + listOfNotNull(on.takeIf { it.isNotEmpty() }?.let { "on=${q(it)}" }, "format=$format").joinToString("&")
-    body.append("""<p class="muted">${th("web_download")} ${WANTED_FORMATS.joinToString(" · ") { (f, l) -> """<a href="${h(link(f.name.lowercase()))}" download>${h(l)}</a>""" }}</p>""")
+    val body = StringBuilder(ToolLook.STYLE).append(notice(r)).append("""<div class="wt">""")
+    val about = """<p class="muted wt-foot">${th("web_the_songs_your_syncs_last_runs", """<a href="/tools/wanted">""")}</p></div>"""
+    if (services.isEmpty()) return send(r.ex, 200, page(title, body.append(ToolLook.allGood(tx("web_nothing_missing_your_syncs_found"))).append(about).toString()))
+    fun link(service: String = on, format: String? = null) =
+        "/tools/notfound" + listOfNotNull(service.takeIf { it.isNotEmpty() }?.let { "on=${q(it)}" }, format?.let { "format=$it" }).joinToString("&").let { if (it.isEmpty()) "" else "?$it" }
     val name = if (on.isEmpty()) tx("web_stats_chart_not_found") else tx("to_fix_not_found_on", label(on))
-    body.append("""<form method="post" action="/tools/notfound" class="row"><input type="hidden" name="on" value="${h(on)}"><label>${th("not_found_save_playlist")} <input name="name" value="${h(name)}" required maxlength="200"></label> <button>${th("web_lidarr_save")}</button></form></div>""")
-    body.append("""<div class="card"><p>${th("web_tracks_3", list.size)}</p>""")
-    list.forEach { w ->
-        val bits = listOfNotNull(w.album.takeIf { it.isNotBlank() }?.let { h(it) }, th("web_from_2", w.syncs.joinToString(", ") { h(it.syncName) }))
-        body.append("""<p><b>${h(w.artistLine)}</b> — ${h(w.title)}<br><span class="muted">${bits.joinToString(" · ")}</span></p>""")
+    body.append(ToolLook.top(list.size, name, ToolLook.exports(WANTED_FORMATS.map { (f, l) -> link(format = f.name.lowercase()) to l })))
+    // Where they are missing: links (GET), so a download keeps the choice.
+    if (services.size > 1 || on.isNotEmpty()) {
+        val all = if (on.isEmpty()) list.size else Wanted.list(env.store.data, filter = Wanted.Filter(scope = Wanted.Scope.ALL)).size
+        body.append("""<div class="chips wt-chips wt-many" role="group" aria-label="${th("not_found_missing_on")}">""").append(ToolLook.chip(on.isEmpty(), link(""), tx("web_all_services", all)))
+        services.forEach { (id, n) -> body.append(ToolLook.chip(id == on, link(id), "${label(id)} ($n)")) }
+        body.append("</div>")
     }
-    body.append("</div>")
+    val save = """<form method="post" action="/tools/notfound" class="card wt-form"><input type="hidden" name="on" value="${h(on)}"><label for="wt-name">${th("not_found_playlist_name")}</label><input type="text" id="wt-name" name="name" value="${h(name)}" required maxlength="200"><p class="wt-do"><button>${th("web_lidarr_save")}</button></p></form>"""
+    body.append(ToolLook.fold("save", "folder", tx("not_found_save_playlist"), tp("not_found_playlist_hint", list.size, list.size), save))
+    body.append("""<div class="card wt-l">""")
+    list.forEach { w -> body.append(ToolLook.song(w.title, listOfNotNull(w.artistLine.takeIf { it.isNotBlank() }, w.album.takeIf { it.isNotBlank() }, tx("web_from_2", w.syncs.joinToString(", ") { it.syncName })).joinToString(" · "))) }
+    body.append("</div>").append(about)
     send(r.ex, 200, page(title, body.toString()))
 }
 
@@ -440,18 +404,24 @@ private fun Web.wantedFolderCard(): String {
     val on = WantedFolder.parseFormats(s.wantedFolderFormats)
     val problem = WantedFolderServer.problem(env)
     return buildString {
-        append("""<form method="post" action="/tools/wanted" class="card" id="folder"><input type="hidden" name="action" value="folder"><h3>${th("wanted_folder_title")}</h3>""")
-        append("""<p class="muted">${th("web_wanted_folder_1")} ${if (edition == Html.Edition.DESKTOP) "" else th("web_wanted_folder_2") + " "}${th("web_leave_it_empty_to_stop")}</p>""")
-        if (problem != null) append("""<p class="err" role="alert">${h(problem)}</p>""")
         val own = WantedFolderServer.dataFolder(env.dataDir).path
-        append("""<p><button name="usedata" value="1" formaction="/tools/wanted" formnovalidate>${th("web_use_trackhops_data_folder")}</button> <span class="muted">${th("web_on_the_host_inside_your_trackhop", h(own))}</span></p>""")
-        append("""<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(s.wantedFolder)}" placeholder="/lists">""")
-        append("<label>${th("web_formats")}</label>")
+        append("""<form method="post" action="/tools/wanted" class="card wt-form" id="folder"><input type="hidden" name="action" value="folder"><h3>${th("wanted_folder_title")}</h3>""")
+        append("""<p>${th("wanted_where_footer")}</p>""")
+        if (problem != null) append("""<p class="err" role="alert">${h(problem)}</p>""")
+        append("""<label for="wt-folder">${th("web_folder")}</label><input type="text" id="wt-folder" name="folder" value="${h(s.wantedFolder)}" placeholder="/lists">""")
+        append("""<label id="wt-formats">${th("web_formats")}</label><div class="wt-ticks" role="group" aria-labelledby="wt-formats">""")
         WantedFolder.FORMATS.forEach { f -> append("""<label class="check inline"><input type="checkbox" name="format" value="${f.name.lowercase()}"${if (f in on) " checked" else ""}> ${h(FOLDER_LABELS.getValue(f))}</label>""") }
+        append("</div>")
         if (WantedFolderServer.lookingUp(env)) append("""<p class="muted">${th("web_artists_are_being_looked_up_on")}</p>""")
-        append("""<p class="muted">${th("web_the_first_time_artists_are_looked")}</p>""")
-        append("""<label class="check"><input type="checkbox" name="persync"${if (s.wantedFolderPerSync) " checked" else ""}> ${th("web_one_file_per_sync_too_trackhop")}</label>""")
-        append("""<p><button>${th("web_lidarr_save")}</button></p></form>""")
+        append("""<label class="check"><input type="checkbox" name="persync"${if (s.wantedFolderPerSync) " checked" else ""}> <span>${th("web_one_file_per_sync_too_trackhop")}</span></label>""")
+        append("""<p class="wt-do"><button>${th("web_lidarr_save")}</button><button class="secondary" name="usedata" value="1" formaction="/tools/wanted" formnovalidate>${th("web_use_trackhops_data_folder")}</button></p>""")
+        append("""<p class="wt-path">${th("web_on_the_host_inside_your_trackhop", h(own))}</p>""")
+        append(ToolLook.more(
+            "${th("web_wanted_folder_1")} ${th("web_leave_it_empty_to_stop")}",
+            if (edition == Html.Edition.DESKTOP) "" else th("web_wanted_folder_2"),
+            th("web_the_first_time_artists_are_looked"),
+        ))
+        append("</form>")
     }
 }
 
