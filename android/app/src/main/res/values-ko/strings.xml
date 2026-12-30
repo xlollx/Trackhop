@@ -5586,4 +5586,19 @@
     <string name="whats_new_26_more_file">파일 플레이리스트를 새 파일로 업데이트할 수 있고, 동기화는 그대로 이어져요.</string>
     <string name="whats_new_26_more_off">꺼 둔 동기화는 아무것도 묻지 않아요.</string>
     <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
+    <string name="policy_edition">앨범 에디션</string>
+    <string name="policy_edition_desc">같은 녹음이 앨범의 여러 에디션에 있을 때 고르는 방법이에요. 라이브, 리믹스, 편집 앨범으로 바뀌는 일은 없어요. 이미 플레이리스트에 있는 곡은 그대로 둬요.</string>
+    <string name="edition_any">찾은 것 그대로</string>
+    <string name="edition_original">오리지널 앨범</string>
+    <string name="edition_deluxe">디럭스 또는 리마스터</string>
+    <string name="policy_media">YouTube: 곡 또는 동영상</string>
+    <string name="policy_media_desc">곡: 음반의 음원을 고르고, 다른 것이 없을 때만 동영상을 써요. 동영상: 같은 곡이고 길이가 같은 동영상을 고르며, 새 곡마다 검색이 한 번 더 필요해요. 이때 공식 음원은 플레이리스트에 들어가지 않아요. 그런 동영상이 없으면 곡을 그대로 써요.</string>
+    <string name="media_song">곡(음원)</string>
+    <string name="media_video">동영상</string>
+    <string name="choice_as_settings">설정과 같게(%1$s)</string>
+    <string name="editor_follow_description">설명을 최신으로 유지</string>
+    <string name="editor_follow_description_desc">원본의 설명이 바뀌면 대상의 설명도 바뀌어요. 그곳에 직접 쓴 설명은 절대 바꾸지 않아요. 양방향 동기화에서는 첫 번째 플레이리스트가 기준이에요.</string>
+    <string name="note_description_yours">%1$s의 설명은 Trackhop이 쓴 것이 아니에요. 그대로 두고 더 이상 원본을 따르지 않아요. 다시 시작하려면 그곳에서 설명을 비운 뒤 동기화에서 이 옵션을 껐다가 켜세요.</string>
+    <string name="whats_new_26_more_edition">동기화가 앨범의 어떤 에디션을 쓸지, YouTube에서는 곡과 동영상 중 무엇을 쓸지 고를 수 있어요.</string>
+    <string name="whats_new_26_more_description">대상의 설명이 원본의 설명을 따라갈 수 있어요.</string>
 </resources>

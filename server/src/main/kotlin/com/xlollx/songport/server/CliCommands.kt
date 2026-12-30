@@ -642,8 +642,15 @@ internal class CliCommands(
             if (o.has("explicit-only") && o.has("no-explicit-only")) throw Cli.Failure(2, "--explicit-only or --no-explicit-only, not both")
             if (o.has("explicit-only")) put("explicitOnly", true)
             if (o.has("no-explicit-only")) put("explicitOnly", false)
+            // Among tracks that are the same recording: the album's edition; on YouTube the song or its video; "settings" goes by Settings.
+            o.value("edition")?.let { put("edition", it) }
+            o.value("media")?.let { put("media", it) }
         }
         if (policy.isNotEmpty()) put("policy", policy)
+        // The target's description goes on following the source's.
+        if (o.has("follow-description") && o.has("no-follow-description")) throw Cli.Failure(2, "--follow-description or --no-follow-description, not both")
+        if (o.has("follow-description")) put("followDescription", true)
+        if (o.has("no-follow-description")) put("followDescription", false)
         // A saved schedule to follow (trackhop schedules), or "none": its own timing again.
         o.value("use-schedule")?.let { put("savedSchedule", if (it == "none") kotlinx.serialization.json.JsonNull else JsonPrimitive(it)) }
         if (o.has("keep-order")) put("keepOrder", true)
@@ -1587,6 +1594,8 @@ internal class CliCommands(
             when (m.s("explicit")) { "explicit" -> "prefers explicit"; "clean" -> "prefers clean"; else -> null },
             "same album".takeIf { m.b("sameAlbum") }, "studio versions only".takeIf { m.b("studioOnly") },
             "artist names can differ".takeIf { m.b("artistNamesCanDiffer") },
+            when (m.s("edition")) { "original" -> "original album"; "deluxe" -> "deluxe or remaster"; "any" -> "any edition"; else -> null },
+            when (m.s("media")) { "song" -> "song on YouTube"; "video" -> "video on YouTube"; "any" -> "song or video"; else -> null },
         ).joinToString(", ")
     }
 }

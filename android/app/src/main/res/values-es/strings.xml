@@ -5763,4 +5763,19 @@
     <string name="whats_new_26_more_file">Una playlist de archivo se puede actualizar con un archivo más reciente, y sigue en sus sincronizaciones.</string>
     <string name="whats_new_26_more_off">Una sincronización desactivada no pide nada.</string>
     <string name="note_source_in_part">%1$s ha dado %2$d de %3$d canciones esta vez. No se ha quitado nada por las demás: se buscan de nuevo en la próxima sincronización.</string>
+    <string name="policy_edition">Edición del álbum</string>
+    <string name="policy_edition_desc">Para una canción que está en varias ediciones de su álbum, cuando son la misma grabación. Nunca un directo, un remix o un recopilatorio en su lugar. Las canciones que ya están en la playlist se quedan como están.</string>
+    <string name="edition_any">Lo que se encuentre</string>
+    <string name="edition_original">Álbum original</string>
+    <string name="edition_deluxe">Deluxe o remasterizada</string>
+    <string name="policy_media">En YouTube: canción o vídeo</string>
+    <string name="policy_media_desc">Canción: el audio del disco, y un vídeo solo cuando no hay otra cosa. Vídeo: un vídeo de la misma canción y duración, con una búsqueda más por cada canción nueva; el audio oficial no estará entonces en la playlist. Si no hay ese vídeo, se queda la canción.</string>
+    <string name="media_song">Canción (audio)</string>
+    <string name="media_video">Vídeo</string>
+    <string name="choice_as_settings">Como en Ajustes (%1$s)</string>
+    <string name="editor_follow_description">Mantener al día la descripción</string>
+    <string name="editor_follow_description_desc">Cuando cambia la descripción del origen, cambia también la del destino. Una descripción que hayas escrito tú allí nunca se sustituye. En una sincronización bidireccional manda la primera playlist.</string>
+    <string name="note_description_yours">La descripción en %1$s no es la que escribió Trackhop: se queda como está y ya no sigue al origen. Para volver a empezar, vacíala allí y luego apaga y enciende la opción en la sincronización.</string>
+    <string name="whats_new_26_more_edition">Elige qué edición de un álbum toma una sincronización, y en YouTube la canción o el vídeo.</string>
+    <string name="whats_new_26_more_description">La descripción del destino puede seguir la del origen.</string>
 </resources>

@@ -1,0 +1,177 @@
+package com.xlollx.songport.sync
+
+import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.providers.Providers
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** The target's description that goes on following the source's ([DescriptionFollow]): only where Trackhop wrote it, never over a person's words. */
+class DescriptionFollowTest {
+    private lateinit var env: ContractEnv
+    private lateinit var src: DescribedService
+    private lateinit var dst: DescribedService
+    private lateinit var engine: SyncEngine
+    private val signature = "\n\n" + Signature.SENTENCE
+
+    @Before fun setUp() {
+        env = ContractEnv()
+        src = DescribedService("msrc")
+        dst = DescribedService("mdst")
+        Providers.testDoubles = listOf(src, dst)
+        engine = SyncEngine(env)
+        src.lists["p"] = mutableListOf(Track("s", "Alpha", listOf("Band"), "Album", 200_000))
+        dst.catalogue += Track("d", "Alpha", listOf("Band"), "Album", 200_000)
+        src.descriptions["p"] = "Songs for March"
+    }
+
+    @After fun tearDown() { Providers.testDoubles = emptyList() }
+
+    private fun save(follow: Boolean = true, target: String? = "t", id: String = "j") {
+        if (target != null) dst.lists.getOrPut(target) { mutableListOf() }
+        env.store.upsertJob(SyncJob(id, id, PlaylistRef("msrc", "p", "p"), PlaylistRef("mdst", target, "t"), followDescription = follow))
+    }
+    private fun run(id: String = "j"): SyncReport = runBlocking { engine.run(env.store.job(id)!!) }.also { assertNull(it.error) }
+    private fun there(id: String = "j") = dst.descriptions[env.store.job(id)!!.target.playlistId!!].orEmpty()
+    private fun said(r: SyncReport) = r.notes.count { "description" in it.lowercase() || "note_description_yours" in it }
+
+    @Test fun aPlaylistItMakesFollowsTheSource() {
+        save(target = null); run()
+        assertEquals("Songs for March$signature", there())
+        run()
+        assertEquals("nothing new, nothing written", 0, dst.writes.size)
+        src.descriptions["p"] = "Songs for April"; run()
+        assertEquals("Songs for April$signature", there())
+        src.descriptions["p"] = "Songs for May"; run()
+        assertEquals("Songs for May$signature", there())
+        assertEquals(2, dst.writes.size)
+    }
+
+    @Test fun offItStaysAsItIsToday() {
+        save(follow = false, target = null); run()
+        src.descriptions["p"] = "Songs for April"; run()
+        assertEquals("Songs for March$signature", there())
+        assertTrue(env.store.data.descriptions.isEmpty())
+    }
+
+    @Test fun whatAPersonWroteStaysAndIsSaidOnce() {
+        save(target = null); run()
+        val list = env.store.job("j")!!.target.playlistId!!
+        dst.descriptions[list] = "My own words"
+        src.descriptions["p"] = "Songs for April"
+        assertEquals(1, said(run()))
+        src.descriptions["p"] = "Songs for May"
+        assertEquals("said once", 0, said(run()))
+        assertEquals("My own words", there().removeSuffix(signature))
+        // Off, emptied, on: it starts anew.
+        env.store.changeJob("j") { it.copy(followDescription = false) }
+        assertTrue(env.store.data.descriptions.isEmpty())
+        dst.descriptions[list] = ""
+        env.store.changeJob("j") { it.copy(followDescription = true) }
+        run()
+        assertEquals("Songs for May", there())
+    }
+
+    @Test fun wordsAddedToOursAreAPersonsToo() {
+        save(target = null); run()
+        val list = env.store.job("j")!!.target.playlistId!!
+        dst.descriptions[list] = "Songs for March, and some of mine$signature"
+        src.descriptions["p"] = "Songs for April"; run()
+        assertEquals("Songs for March, and some of mine$signature", there())
+        // Emptied by hand is a choice as well.
+        setUp(); save(target = null); run()
+        val other = env.store.job("j")!!.target.playlistId!!
+        dst.descriptions[other] = ""
+        src.descriptions["p"] = "Songs for April"; run()
+        assertEquals("", there())
+    }
+
+    @Test fun aPlaylistThatWasThereIsTakenOverOnlyEmptyOrWithTheSourcesWords() {
+        save(); dst.descriptions["t"] = "Written years ago"
+        assertEquals(1, said(run()))
+        assertEquals("Written years ago$signature", there())
+        setUp(); save(); run()
+        assertEquals("Songs for March$signature", there())
+        setUp(); save(); dst.descriptions["t"] = "Songs for March"; run()
+        src.descriptions["p"] = "Songs for April"; run()
+        assertEquals("Songs for April$signature", there())
+    }
+
+    @Test fun theSentenceTakenOffByHandDoesNotComeBack() {
+        save(target = null); run()
+        val list = env.store.job("j")!!.target.playlistId!!
+        dst.descriptions[list] = "Songs for March"
+        src.descriptions["p"] = "Songs for April"; run()
+        assertEquals("Songs for April", there())
+        // The source's own sentence is not carried over either.
+        src.descriptions["p"] = "Songs for May$signature"; run()
+        assertEquals("Songs for May", there())
+    }
+
+    @Test fun aSourceWithNothingToSayNeverEmptiesTheTarget() {
+        save(target = null); run()
+        src.descriptions["p"] = ""; run()
+        assertEquals("Songs for March$signature", there())
+    }
+
+    @Test fun aRefusalWaitsAndNeverFailsTheSync() {
+        save(target = null); run()
+        src.descriptions["p"] = "Songs for April"
+        dst.writeFailure = ProviderException("not now")
+        assertEquals(0, said(run()))
+        dst.writeFailure = null
+        val reads = dst.reads.size
+        run()
+        assertEquals("not asked again the same day", reads, dst.reads.size)
+        val state = env.store.data.descriptions.getValue("j")
+        assertTrue(state.waitUntil > System.currentTimeMillis())
+        env.store.update { it.copy(descriptions = mapOf("j" to state.copy(waitUntil = 1))) }
+        run()
+        assertEquals("Songs for April$signature", there())
+    }
+
+    @Test fun aDescriptionThatCannotBeReadIsNotWritten() {
+        save(target = null); run()
+        src.descriptions["p"] = "Songs for April"; dst.unreadable = true; run()
+        assertEquals("Songs for March$signature", there())
+        dst.unreadable = false; run()
+        assertEquals("Songs for April$signature", there())
+    }
+
+    @Test fun ofTwoSyncsToOnePlaylistTheFirstLeads() {
+        save(); run()
+        src.lists["p2"] = mutableListOf(Track("s2", "Alpha", listOf("Band"), "Album", 200_000)); src.descriptions["p2"] = "Another list"
+        env.store.upsertJob(SyncJob("k", "k", PlaylistRef("msrc", "p2", "p2"), PlaylistRef("mdst", "t", "t"), followDescription = true))
+        repeat(2) { run("k"); run("j") }
+        assertEquals("Songs for March$signature", there())
+    }
+
+    @Test fun inATwoWayPairTheFirstHalfLeads() {
+        save(); src.catalogue += src.lists["p"]!!
+        env.store.changeJob("j") { it.copy(linkedJobId = "b") }
+        env.store.upsertJob(SyncJob("b", "j ↔", PlaylistRef("mdst", "t", "t"), PlaylistRef("msrc", "p", "p"), linkedJobId = "j", twin = true, followDescription = true))
+        run("j"); run("b")
+        dst.descriptions["t"] = "Changed there"
+        run("b"); run("j")
+        assertEquals("Songs for March", src.descriptions["p"]!!.removeSuffix(signature))
+        assertFalse(DescriptionFollow.offered(env.store.job("b")!!))
+    }
+
+    @Test fun aBackupCarriesWhatWasWritten() {
+        save(target = null); run()
+        val text = com.xlollx.songport.data.ConfigBackup.export(env, "test")
+        assertTrue("\"descriptions\"" in text)
+        save(follow = false)
+        assertFalse("\"descriptions\"" in com.xlollx.songport.data.ConfigBackup.export(env, "test"))
+    }
+}

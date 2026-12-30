@@ -5763,4 +5763,19 @@
     <string name="whats_new_26_more_file">Une playlist Fichier peut être mise à jour depuis un fichier plus récent, et reste dans ses syncs.</string>
     <string name="whats_new_26_more_off">Une sync désactivée ne demande rien.</string>
     <string name="note_source_in_part">%1$s a donné %2$d titres sur %3$d cette fois. Rien n\'a été retiré pour les autres : ils sont recherchés à nouveau à la prochaine synchronisation.</string>
+    <string name="policy_edition">Édition de l\'album</string>
+    <string name="policy_edition_desc">Pour un titre présent sur plusieurs éditions de son album, quand c\'est le même enregistrement. Jamais un live, un remix ou une compilation à la place. Les titres déjà dans la playlist restent tels quels.</string>
+    <string name="edition_any">Ce qui est trouvé</string>
+    <string name="edition_original">Album original</string>
+    <string name="edition_deluxe">Deluxe ou remasterisée</string>
+    <string name="policy_media">Sur YouTube : titre ou vidéo</string>
+    <string name="policy_media_desc">Titre : le son du disque, et une vidéo seulement quand il n\'y a rien d\'autre. Vidéo : une vidéo du même titre et de la même durée, avec une recherche de plus pour chaque nouveau titre ; le son officiel n\'est alors pas dans la playlist. Sans une telle vidéo, le titre reste.</string>
+    <string name="media_song">Titre (audio)</string>
+    <string name="media_video">Vidéo</string>
+    <string name="choice_as_settings">Comme dans les Réglages (%1$s)</string>
+    <string name="editor_follow_description">Tenir la description à jour</string>
+    <string name="editor_follow_description_desc">Quand la description de la source change, celle de la destination change aussi. Une description que vous y avez écrite vous-même n\'est jamais remplacée. Dans une synchro bidirectionnelle, la première playlist mène.</string>
+    <string name="note_description_yours">La description sur %1$s n\'est pas celle que Trackhop a écrite : elle reste telle quelle et ne suit plus la source. Pour recommencer, videz-la là-bas, puis désactivez et réactivez l\'option dans la synchro.</string>
+    <string name="whats_new_26_more_edition">Choisissez quelle édition d\'un album prend une sync, et sur YouTube le titre ou la vidéo.</string>
+    <string name="whats_new_26_more_description">La description de la destination peut suivre celle de la source.</string>
 </resources>

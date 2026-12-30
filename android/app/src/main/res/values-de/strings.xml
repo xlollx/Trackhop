@@ -5754,4 +5754,19 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="policy_edition">Albumausgabe</string>
+    <string name="policy_edition_desc">Für einen Titel, der auf mehreren Ausgaben seines Albums ist, wenn es dieselbe Aufnahme ist. Nie stattdessen ein Livemitschnitt, ein Remix oder eine Compilation. Titel, die schon in der Playlist sind, bleiben, wie sie sind.</string>
+    <string name="edition_any">Was gefunden wird</string>
+    <string name="edition_original">Originalalbum</string>
+    <string name="edition_deluxe">Deluxe oder Remaster</string>
+    <string name="policy_media">Auf YouTube: Titel oder Video</string>
+    <string name="policy_media_desc">Titel: der Ton der Platte, und ein Video nur, wenn es nichts anderes gibt. Video: ein Video desselben Titels mit derselben Länge, mit einer Suche mehr für jeden neuen Titel; der offizielle Ton ist dann nicht in der Playlist. Gibt es kein solches Video, bleibt der Titel.</string>
+    <string name="media_song">Titel (Audio)</string>
+    <string name="media_video">Video</string>
+    <string name="choice_as_settings">Wie in den Einstellungen (%1$s)</string>
+    <string name="editor_follow_description">Beschreibung aktuell halten</string>
+    <string name="editor_follow_description_desc">Ändert sich die Beschreibung der Quelle, ändert sich auch die des Ziels. Eine Beschreibung, die du dort selbst geschrieben hast, wird nie ersetzt. Bei einem beidseitigen Sync gibt die erste Playlist den Ton an.</string>
+    <string name="note_description_yours">Die Beschreibung auf %1$s ist nicht die, die Trackhop geschrieben hat: Sie bleibt, wie sie ist, und folgt der Quelle nicht mehr. Um neu zu beginnen, leere sie dort und schalte die Option im Sync aus und wieder ein.</string>
+    <string name="whats_new_26_more_edition">Wähle, welche Ausgabe eines Albums ein Sync nimmt, und auf YouTube den Titel oder das Video.</string>
+    <string name="whats_new_26_more_description">Die Beschreibung des Ziels kann der Quelle folgen.</string>
 </resources>

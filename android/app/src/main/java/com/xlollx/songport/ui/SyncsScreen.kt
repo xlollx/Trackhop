@@ -2653,6 +2653,30 @@ internal val PlaylistSaver = androidx.compose.runtime.saveable.Saver<Playlist?, 
     restore = { runCatching { com.xlollx.songport.net.json.decodeFromString(Playlist.serializer(), it) }.getOrNull() },
 )
 
+/** The editions of an album a sync may prefer, and on YouTube the song or its video, with their names ([com.xlollx.songport.sync.SameSong]). */
+@Composable internal fun editionChoices() = listOf(
+    com.xlollx.songport.model.MatchPolicy.ANY to stringResource(R.string.edition_any), com.xlollx.songport.model.MatchPolicy.ORIGINAL to stringResource(R.string.edition_original),
+    com.xlollx.songport.model.MatchPolicy.DELUXE to stringResource(R.string.edition_deluxe),
+)
+@Composable internal fun mediaChoices() = listOf(
+    com.xlollx.songport.model.MatchPolicy.ANY to stringResource(R.string.edition_any), com.xlollx.songport.model.MatchPolicy.SONG to stringResource(R.string.media_song),
+    com.xlollx.songport.model.MatchPolicy.VIDEO to stringResource(R.string.media_video),
+)
+
+/** One of those choices in a sync's editor: "As in Settings" (null, with what that is now), then [choices]. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PreferredChips(title: Int, about: Int, choices: List<Pair<String, String>>, chosen: String?, inSettings: String, onChoose: (String?) -> Unit) {
+    HelpLabel(stringResource(title)) { }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val now = choices.firstOrNull { it.first == inSettings } ?: choices.first()
+        (listOf<Pair<String?, String>>(null to stringResource(R.string.choice_as_settings, now.second)) + choices).forEach { (v, text) ->
+            FilterChip(selected = chosen == v, onClick = { onChoose(v) }, label = { Text(text) }, modifier = Modifier.testTag("preferred_${v ?: "settings"}"))
+        }
+    }
+    Text(stringResource(about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
 /** The matching rules in the saved instance state, as JSON. */
 private val PolicySaver = androidx.compose.runtime.saveable.Saver<com.xlollx.songport.model.MatchPolicy, String>(
     save = { com.xlollx.songport.net.json.encodeToString(com.xlollx.songport.model.MatchPolicy.serializer(), it) },
@@ -2772,6 +2796,8 @@ fun SyncEditorScreen(
     var copyCover by rememberSaveable { mutableStateOf(job.copyCover) }
     // The user's own files in a Spotify playlist: looked for on the other service, when asked.
     var ownFiles by rememberSaveable { mutableStateOf(job.ownFiles) }
+    // The target's description goes on following the source's, when asked.
+    var followDescription by rememberSaveable { mutableStateOf(job.followDescription) }
     // With it: a song never rated takes the stars iTunes derived from its album (#80).
     var copyComputed by rememberSaveable { mutableStateOf(job.copyComputedRatings) }
     var policy by rememberSaveable(stateSaver = PolicySaver) { mutableStateOf(job.policy) }
@@ -2788,8 +2814,11 @@ fun SyncEditorScreen(
     fun shape() = listOf(
         name, srcProvider, srcPlaylist?.id, linkMode, linkText, shazamMode, radioMode, radioStation, radioStream, radioHome, radioDays,
         radioStart, radioEnd, dstProvider, createNew, dstPlaylist?.id, newName, schedule, everyM, atStr, daysCsv, scheduleId.takeIf { scheduleSaved }, mirror, keepOrder, follows,
-        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, blocklistMode, aiFilterMode,
+        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, followDescription, blocklistMode, aiFilterMode,
     ).joinToString("\u0001")
+    // Both are playlists, the target's service lets a description be changed, and this is not the "↔" half: the first one leads.
+    fun describes() = !radioMode && !job.starsOnly && com.xlollx.songport.shared.SharedGroups.sharedSide(job) == null && com.xlollx.songport.sync.DescriptionFollow.offered(
+        Providers.byId(srcProvider), if (linkMode) null else srcPlaylist?.id, Providers.byId(dstProvider), if (createNew) null else dstPlaylist?.id, half = job.twin && job.linkedJobId != null)
     // Read without being observed: what the other kind left is written just below, and must not make the page be composed twice.
     var opened by rememberSaveable { mutableStateOf(androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { shape() }) }
     // What the editor proposed for the source and target it says: once, not again each time the page is shown.
@@ -3103,6 +3132,7 @@ fun SyncEditorScreen(
             blocklistMode = blocklistMode, aiFilterMode = aiFilterMode,
             archive = archive, shazam = shazamMode && !linkMode,
             copyCover = copyCover, ownFiles = ownFiles && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew),
+            followDescription = followDescription && describes(),
             copyRatings = copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             copyComputedRatings = copyComputed && copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             // "Copy stars for the whole library" (#102) stays stars-only while it writes no playlist.
@@ -3476,6 +3506,10 @@ fun SyncEditorScreen(
                         stringResource(R.string.editor_copy_cover), stringResource(R.string.editor_copy_cover_desc, dstProviderObj.label(ctx)), copyCover,
                     ) { copyCover = it }
                     else if (dstProviderObj != null) PictureToSave(Providers.byId(srcProvider), srcPlaylist, dstProviderObj, if (createNew) null else dstPlaylist?.id)
+                    if (describes()) SwitchRow(
+                        stringResource(R.string.editor_follow_description), stringResource(R.string.editor_follow_description_desc), followDescription,
+                        modifier = Modifier.testTag("editor_follow_description"),
+                    ) { followDescription = it }
                     // Which side the files are on: their songs are looked for on the other.
                     if (dstProviderObj != null && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew)) SwitchRow(
                         stringResource(R.string.editor_own_files),
@@ -3570,6 +3604,11 @@ fun SyncEditorScreen(
                         stringResource(R.string.policy_artists_differ), stringResource(R.string.policy_artists_differ_desc), policy.artistsMayDiffer,
                         modifier = Modifier.testTag("policy_artists_differ"),
                     ) { policy = policy.copy(artistsMayDiffer = it) }
+                    // Among tracks that are the same recording (sync/SameSong).
+                    val preferred = Store.get(ctx).state.collectAsState().value.settings
+                    PreferredChips(R.string.policy_edition, R.string.policy_edition_desc, editionChoices(), policy.edition, preferred.edition) { policy = policy.copy(edition = it) }
+                    if (Providers.byId(dstProvider)?.hasVideos == true)
+                        PreferredChips(R.string.policy_media, R.string.policy_media_desc, mediaChoices(), policy.media, preferred.media) { policy = policy.copy(media = it) }
                 }
 
                 // Filters: what this sync leaves out, over Settings' own (the blocklist, known AI artists).

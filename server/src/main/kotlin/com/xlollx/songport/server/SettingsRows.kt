@@ -34,6 +34,8 @@ internal object SettingsRows {
         "delete_forever" to "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12 1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z",
         "view_sidebar" to "M16 20H2V4h14v16zm2-12h4V4h-4v4zm0 12h4v-4h-4v4zm0-6h4v-4h-4v4z",
         "notifications_active" to "M7.58 4.08 6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2a8.445 8.445 0 0 1 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43a8.495 8.495 0 0 1 3.54 6.42zM18 11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2v-5zm-6 11c.14 0 .27-.01.4-.04.65-.14 1.18-.58 1.44-1.18.1-.24.15-.5.15-.78h-4c.01 1.1.9 2 2.01 2z",
+        "album" to "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z",
+        "movie" to "m18 4 2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z",
         "upgrade" to "M16 18v2H8v-2h8zM11 7.99V16h2V7.99h3L12 4 8 7.99h3z",
     )
 
@@ -114,6 +116,9 @@ internal fun Web.settingsSections(): String {
     // ---- Syncing
     body.append(SettingsRows.section(tx("settings_section_syncing"), listOf(
         SettingsRows.switch("isrc", "verified", env.text("settings_isrc"), env.text("settings_isrc_summary"), "isrc", "isrc", s.isrcLookup),
+        // Which edition of an album, and on YouTube the song or its video, for the syncs that say nothing themselves.
+        SettingsRows.fold("edition", "album", tx("policy_edition"), preferredNow("edition"), form("edition", "edition", preferred("edition", s.edition, false))),
+        SettingsRows.fold("media", "movie", tx("policy_media"), preferredNow("media"), form("media", "media", preferred("media", s.media, false))),
         SettingsRows.switch("signature", "description", env.text("settings_signature"), env.text("settings_signature_summary"), "signature", "signature", Signature.enabled(env)),
         SettingsRows.fold("signature-remove", "undo", env.text("settings_signature_remove"), env.text("settings_signature_remove_summary"),
             Html.postButton("/settings", env.text("settings_signature_remove"), "secondary", mapOf("action" to "signature-remove"), confirm = env.text("settings_signature_remove_confirm"))),

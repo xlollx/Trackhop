@@ -181,6 +181,11 @@ class YouTubeBridgeProvider(override val slot: String = "") : MusicProvider, Web
         return io(ctx, "search", q, Bundle().apply { putBoolean("videos", true) }) { j -> j.arr.mapNotNull { toTrack(it) } }
     }
 
+    /** The songs are what [search] brings, so only the videos are asked for: one more search for each song. */
+    override val hasVideos: Boolean get() = true
+    override suspend fun ofMedia(ctx: Env, track: Track, found: List<Track>, video: Boolean): List<Track> =
+        if (video) searchWide(ctx, track) else emptyList()
+
     /** Titolo e canale da oEmbed di YouTube: pubblico, senza quota e senza passare dal Bridge. */
     override suspend fun track(ctx: Env, trackId: String): Track? {
         val r = com.xlollx.songport.net.Http.send("GET", "https://www.youtube.com/oembed?format=json&url=" +

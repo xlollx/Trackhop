@@ -224,12 +224,14 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val isrc = b.flag("isrcLookup")
             val signature = b.flag("descriptionSignature")
             val counts = b.flag("playHistory")
+            fun one(k: String, words: List<String>) = b.text(k)?.lowercase()?.also { if (it !in words) return true.also { _ -> error(400, "\"$k\" is ${words.joinToString(", ")}.") } }
+            val edition = one("edition", com.xlollx.songport.model.MatchPolicy.EDITIONS); val media = one("media", com.xlollx.songport.model.MatchPolicy.MEDIA)
             env.store.updateSettings { s ->
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
                     isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
-                    playHistory = counts ?: s.playHistory,
+                    playHistory = counts ?: s.playHistory, edition = edition ?: s.edition, media = media ?: s.media,
                 )
             }
             if (touchesWanted) WantedFolderServer.run(env)
@@ -549,6 +551,9 @@ private fun Web.settingsJson() = buildJsonObject {
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
     put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
+    // Among tracks that are the same recording, for the syncs that say nothing themselves: the album's edition, and on YouTube the song or its video.
+    put("edition", s.edition)
+    put("media", s.media)
     put("playHistory", s.playHistory)
     put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).
