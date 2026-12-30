@@ -1,5 +1,13 @@
 package com.xlollx.songport.flows
 
+import com.xlollx.songport.ui.VenuesKept
+import com.xlollx.songport.ui.RecordsKept
+import com.xlollx.songport.ui.DiaryKept
+import com.xlollx.songport.ui.ConcertsKept
+import com.xlollx.songport.sync.Venues
+import com.xlollx.songport.sync.Records
+import com.xlollx.songport.sync.Concerts
+import com.xlollx.songport.sync.ConcertDiary
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -286,7 +294,7 @@ class ToolPagesFlowTest : FlowTest() {
             LrcLib.api = "http://127.0.0.1:${socket.localPort}"
             waitNode("the button again", hasText(s(R.string.tools_lyrics_lookup)) and isEnabled())
             click(s(R.string.tools_lyrics_lookup))
-            waitText(s(R.string.tools_lyrics_kind_synced), substring = true, ms = 90_000)
+            waitText(s(R.string.tools_lyrics_found, 2, 1, 5), ms = 90_000)
             snapshot("tools-lyrics-found")
             mode("DARK"); compose.waitForIdle(); Thread.sleep(600); snapshot("tools-lyrics-found-dark")
         } finally { LrcLib.api = real; socket.close() }
@@ -303,6 +311,47 @@ class ToolPagesFlowTest : FlowTest() {
         }
         val bytes = (out ?: "{}").toByteArray()
         s.getOutputStream().run { write("HTTP/1.1 ${if (out == null) "404 Not Found" else "200 OK"}\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray()); write(bytes); flush() }
+    }
+
+    /** The pages of a playlist's artists (Discover), each with what it would have read: the tests have no network. */
+    @Test
+    fun theArtistsPagesShowWhatTheyFound() {
+        val milan = Concerts.Event("Metallica", "M72 World Tour", "2027-06-12", "20:30", "Milan", "San Siro", "IT", "https://example.org/1", Concerts.Source.TICKETMASTER)
+        val rome = Concerts.Event("Iron Maiden", "Legacy of the Beast", "2027-06-20", null, "Rome", "Stadio Olimpico, a venue with a long name", "IT", "https://example.org/2", Concerts.Source.MUSICBRAINZ)
+        fun openPage(tile: Int, tab: Int? = null) { launch(tabIntent(MainActivity.TAB_DISCOVER)); waitDiscover(); clickTile(s(tile)); if (tab != null) click(s(tab)) }
+        val club = Venues.Venue("mb:1", "Alcatraz", "Milan", "IT")
+        try {
+            instr.runOnMainSync {
+                ConcertsKept.work.show("p", Concerts.Result("IT", listOf(
+                    Concerts.ArtistDates("Metallica", listOf(milan, milan.copy(date = "2027-06-14", time = null)), emptyList()), Concerts.ArtistDates("Iron Maiden", listOf(rome), emptyList()),
+                    Concerts.ArtistDates("Judas Priest", emptyList(), listOf(Concerts.Link("Ticketmaster", "https://example.org/3"))),
+                ), 3, ticketmaster = true, ownKey = true, quotaHit = false, keyRefused = false))
+                RecordsKept.work.show("p", Records.Result(listOf(Records.ArtistRecords("Metallica", listOf(
+                    Records.Record("Master of Puppets", 1986, listOf(Records.Format.VINYL, Records.Format.CD), "https://example.org/4", 1, forSale = 12, lowestPrice = 18.5, currency = "EUR"),
+                    Records.Record("A Record with a Very Long Name, Remastered and Expanded for Its Anniversary", 2017, listOf(Records.Format.CASSETTE), "https://example.org/5", 2),
+                ), emptyList(), listOf(Records.Search("eBay", "https://example.org/6")), "https://example.org/7", merch = emptyList(), shopRecords = emptyList())), 1, token = false, tokenRefused = false, slowedDown = false, currency = "EUR", at = System.currentTimeMillis()))
+                store.updateSettings { it.copy(followedVenues = listOf(club), concertCity = "") }
+            }
+            pictures("concerts", long = true) { openPage(R.string.discover_concerts_title); waitText("San Siro", substring = true) }
+            pictures("records", long = true) { openPage(R.string.discover_records_title); waitText("Master of Puppets") }
+            // As the page asks for them: the venues, the city, the country.
+            Concerts.saveCountry(env, "IT")
+            instr.runOnMainSync { VenuesKept.upcoming.show("mb:1||IT", Venues.Upcoming(listOf(Venues.Night(milan.copy(venue = "Alcatraz"), club), Venues.Night(rome, null)), 0, true)) }
+            pictures("venues") {
+                openPage(R.string.discover_concerts_title, R.string.venues_tab)
+                waitText("Iron Maiden")
+            }
+            Setlists.saveKey(env, "KEY")
+            ConcertDiary.saveUser(env, "tester")
+            val songs = listOf(Setlists.Song("One"), Setlists.Song("Battery"))
+            ConcertDiary.keep(env, ConcertDiary.Diary("tester", listOf(
+                Setlists.Setlist("63de4613", "Metallica", "2026-07-12", "Ippodromo SNAI San Siro", "Milan", songs = songs), Setlists.Setlist("1bd6f9c4", "Metallica", "2025-06-08", "Visarno Arena", "Florence", songs = songs),
+            ), System.currentTimeMillis()))
+            pictures("diary") { openPage(R.string.discover_concerts_title, R.string.diary_tab_attended); waitText(s(R.string.diary_top_artist, "Metallica", 2)) }
+        } finally {
+            instr.runOnMainSync { ConcertsKept.work.clear(); RecordsKept.work.clear(); VenuesKept.upcoming.clear(); DiaryKept.work.clear() }
+            ConcertDiary.saveUser(env, ""); Setlists.saveKey(env, "")
+        }
     }
 
     @Test

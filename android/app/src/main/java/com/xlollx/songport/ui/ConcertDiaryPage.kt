@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.foundation.layout.widthIn
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -117,7 +117,6 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
         TextButton(onClick = { pickFile.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) }, modifier = Modifier.testTag("diary_file")) { Text(stringResource(R.string.diary_file_button)) }
     }
 
-    Text(stringResource(R.string.diary_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (editing) {
         OutlinedTextField(
             value = user, onValueChange = { user = it.trim() }, singleLine = true,
@@ -130,9 +129,10 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
         ToolPrimaryButton(stringResource(R.string.diary_connect), enabled = user.isNotBlank() && hasKey, onClick = {
             ConcertDiary.saveUser(env, user); k.clear(); editing = false; read(true)
         })
-        HorizontalDivider()
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         ToolNote(stringResource(R.string.diary_file_hint))
         fileButton()
+        ToolAbout(stringResource(R.string.diary_intro))
         return
     }
     if (k.running) ToolLoading(stringResource(R.string.diary_reading), progress = k.progress?.takeIf { it.second > 1 }?.let { it.first.toFloat() / it.second })
@@ -160,10 +160,10 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
             }
             ConcertDiary.byYear(list).forEach { (year, concerts) ->
                 ToolSectionTitle(year)
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+                PageCard {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                         concerts.forEachIndexed { i, s ->
-                            if (i > 0) HorizontalDivider()
+                            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                             ConcertRow(s) { if (s.url.isNotBlank()) openUrl(ctx, s.url) }
                         }
                     }
@@ -187,6 +187,7 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
             if (left == null) { k.clear(); editing = !hasUser } else k.show(left.user, left)
         }) { Text(stringResource(R.string.diary_file_remove)) }
     }
+    ToolAbout(stringResource(R.string.diary_intro))
     if (sheet && diary != null) DiaryPlaylistSheet(diary, onDismiss = { sheet = false }) { id, name, schedule ->
         sheet = false
         onNewSync { copy(name = name, source = PlaylistRef(DiscoverSource.SERVICE, id, name), schedule = schedule) }
@@ -202,13 +203,13 @@ private fun ConcertRow(s: Setlists.Setlist, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             runCatching { LocalDate.parse(s.date).format(DAY) }.getOrDefault(s.date), style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(64.dp),
+            color = MaterialTheme.colorScheme.primary, modifier = Modifier.widthIn(min = 64.dp).padding(end = 10.dp),
         )
         Column(Modifier.weight(1f)) {
             Text(s.artist, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(
                 (listOf(s.venue, s.city).filter { it.isNotBlank() } + listOfNotNull(pluralStringResource(R.plurals.setlists_songs, songs, songs).takeIf { songs > 0 })).joinToString(" · ").replaceFirst(" · ", ", "),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
