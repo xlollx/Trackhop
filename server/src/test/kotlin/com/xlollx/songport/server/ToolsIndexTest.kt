@@ -32,7 +32,10 @@ class ToolsIndexTest {
         "/tools/backup", "/tools/timemachine", "/tools/api", "/tools/devicelogs",
     )
 
-    @Before fun on() { Features.v2 = true }
+    @Before fun on() {
+        Features.v2 = true
+        com.xlollx.songport.providers.Providers.install(com.xlollx.songport.providers.Providers.engineFactories())
+    }
 
     @After fun stop() {
         servers.forEach { it.stop(0) }
@@ -41,7 +44,7 @@ class ToolsIndexTest {
 
     /** A Navidrome signed in to (nobody answers there): a service to choose, so that the tools that work on one are in sight. */
     private val navidrome: (ServerEnv) -> Unit = { env ->
-        env.store.updateSettings { it.copy(connectors = listOf("subsonic")) }
+        env.store.updateSettings { it.copy(connectors = listOf("subsonic"), connectorsInit = true) }
         env.tokens.set("subsonic", com.xlollx.songport.data.Tokens(accessToken = "pw", userName = "me", extra = mapOf("url" to "http://127.0.0.1:9")))
     }
 
@@ -66,6 +69,23 @@ class ToolsIndexTest {
         val hrefs = tileHrefs(tools())
         assertEquals(everyTool.sorted(), hrefs.sorted())
         assertEquals("each tool once", hrefs.size, hrefs.toSet().size)
+    }
+
+    /**
+     * What the page listed before 2.6.0 (its groups Most used, Discover, Records & concerts, Stats… are gone) is in sight on
+     * a phone, where Discover is a tab of its own, and Tools' box finds each of them.
+     */
+    @Test fun nothingOfTheOldPageIsLost() {
+        val before = everyTool + listOf(NewPipeWeb.PAGE)
+        val page = tools(); val discover = tools(at = "/discover")
+        val links = Regex("""href="([^"?]+)""")
+        fun Sequence<MatchResult>.all() = map { it.groupValues[1] }.toSet()
+        val found = Regex("""<li[^>]*><a class="card tool(?: off)?" href="([^"?]+)""").findAll(page.substringAfter("id=\"tool-list\"")).all()
+        // On a phone the Discover group of this page shows only while something is typed (PhoneLook).
+        val inSight = Regex("""<li><a class="card tool(?: off)?" href="([^"?]+)""").findAll(page.substringBefore("data-g=\"discover\"")).all() +
+            links.findAll(discover).all() + links.findAll(tools(at = "/connectors/csv")).all()
+        assertEquals("the box finds them all", emptyList<String>(), before - found)
+        assertEquals("each has its place on a phone", emptyList<String>(), before - inSight)
     }
 
     @Test fun lyricsStayTheAdminsOnAServer() {
