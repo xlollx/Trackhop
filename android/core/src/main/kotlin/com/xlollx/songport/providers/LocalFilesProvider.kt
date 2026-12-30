@@ -302,9 +302,11 @@ object LocalFilesProvider : MusicProvider {
     }
 
     /** The same for [tracks] of [library], whose songs may come with their video on YouTube: kept as a sync keeps what it found. */
-    fun importTracks(ctx: Env, name: String, library: com.xlollx.songport.sync.ItunesLibrary, tracks: List<Track>): String {
+    fun importTracks(ctx: Env, name: String, library: com.xlollx.songport.sync.ItunesLibrary, tracks: List<Track>): String = importTracks(ctx, name, tracks, library.videos)
+
+    /** The same with the videos ([known], by the songs' ids) of an [FileUpdate.Read]. */
+    fun importTracks(ctx: Env, name: String, tracks: List<Track>, known: Map<String, String>): String {
         val file = importTracks(ctx, name, tracks)
-        val known = library.videos
         if (known.isNotEmpty()) ctx.store.putMatches(tracks.mapNotNull { t -> known[t.id]?.let { com.xlollx.songport.data.FileStore.cacheKey(serviceId, t.id, "youtube") to it } }.toMap(), auto = true)
         return file
     }

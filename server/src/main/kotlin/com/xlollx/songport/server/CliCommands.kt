@@ -431,6 +431,7 @@ internal class CliCommands(
     private fun import(path: String, o: Cli.Opts): Int {
         val f = File(path)
         if (!f.isFile) throw Cli.Failure(2, "no file at $path")
+        o.value("update")?.let { return updateFrom(f, it, o) }
         // Streamed from disk: a file can be any size, whatever its format (#67).
         val filters = listOf("genre" to "genre", "year" to "year", "rating" to "rating", "most-played" to "mostPlayed", "played-at-least" to "playedAtLeast", "added-months" to "addedMonths", "artist" to "artist", "bpm" to "bpm", "name" to "name")
             .mapNotNull { (flag, key) -> o.value(flag)?.let { "$key=${enc(it)}" } }
@@ -445,6 +446,23 @@ internal class CliCommands(
         val files = r["files"]?.jsonArray
         if (files == null) out.println("Imported ${f.name}: ${r.n("tracks")} tracks")
         else files.forEach { e -> out.println("Imported ${e.jsonObject.s("name")}: ${e.jsonObject.n("tracks")} tracks") }
+        return 0
+    }
+
+    /** "import FILE --update NAME" (#267): the songs of a File playlist replaced by the file's. */
+    private fun updateFrom(f: File, ask: String, o: Cli.Opts): Int {
+        // An older Trackhop would leave "update" out and import a second playlist.
+        if (api.get("status").jsonObject["features"]?.jsonArray.orEmpty().none { it.str() == "fileUpdate" }) throw Cli.Failure(1, "this Trackhop is older than 2.6.0: update it first")
+        val name = file(ask)
+        val query = listOfNotNull("update=${enc(name)}", "preview=true".takeIf { o.has("preview") }, "force=true".takeIf { o.has("force") }).joinToString("&")
+        val r = Json.parseToJsonElement(api.rawFile("PUT", "files/${enc(f.name)}?$query", f)).jsonObject
+        if (asJson) return print(r).let { 0 }
+        out.println("${if (o.has("preview")) "Would update" else "Updated"} $name: +${r.n("added")} added, ${r.n("removed")} removed, ${r.n("same")} the same")
+        if (o.has("preview")) {
+            r["addedSongs"]?.jsonArray?.forEach { out.println("  + ${it.str().orEmpty()}") }
+            r["removedSongs"]?.jsonArray?.forEach { out.println("  - ${it.str().orEmpty()}") }
+            r["asks"].str()?.let { out.println(if (it == "another") "None of its songs is in the file: it may be another playlist. --force replaces them all." else "Many songs would go: is the file whole? --force takes them out.") }
+        } else if (r.b("updated")) out.println("To go back: trackhop files undo \"${name.removeSuffix(".csv")}\"")
         return 0
     }
 
@@ -1198,6 +1216,12 @@ internal class CliCommands(
             if (asJson) print(JsonArray(done)) else names.forEach { out.println("Deleted $it") }
             0
         }
+        "undo" -> {
+            val name = file(p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop files undo <name>"))
+            val r = api.post("files/${enc(name)}/undo").jsonObject
+            if (asJson) print(r) else out.println("$name is as it was before the update: ${r.n("tracks")} tracks")
+            0
+        }
         "zip" -> {
             val to = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop files zip <file.zip> [<name>...] [--format F]")
             val names = p.drop(2).map { file(it) }
@@ -1209,7 +1233,7 @@ internal class CliCommands(
             if (asJson) print(buildJsonObject { put("saved", to); put("bytes", bytes.size) }) else out.println("Saved ${if (names.isEmpty()) "every file" else "${names.size} files"} to $to")
             0
         }
-        else -> throw Cli.Failure(2, "usage: trackhop files [get <name> | rm <name>... | zip <file.zip> [<name>...]]")
+        else -> throw Cli.Failure(2, "usage: trackhop files [get <name> | rm <name>... | undo <name> | zip <file.zip> [<name>...]]")
     }
 
     private fun patterns(p: List<String>, o: Cli.Opts): Int {

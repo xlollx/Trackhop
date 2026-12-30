@@ -56,9 +56,9 @@ internal enum class ExportFormat(private val named: String?, val ext: String, va
 
 internal fun Web.csvFiles() = LocalFilesProvider.dir(env).listFiles { f -> f.isFile && f.extension == "csv" }.orEmpty().sortedBy { it.name.lowercase() }
 
-internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
+internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: String? = null): String {
     val files = csvFiles()
-    val sb = StringBuilder("""<div class="card">""")
+    val sb = StringBuilder(undoCard(updated)).append("""<div class="card">""")
     if (files.isEmpty()) sb.append("""<p class="muted">${th("web_no_playlist_files_yet")}</p>""")
     // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
     if (files.size > 1) {
@@ -71,7 +71,8 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
         sb.append(
             // The box belongs to the "bulk" form below (a form cannot hold the row's own Delete form).
             """<div class="row"><label class="inline"><input type="checkbox" form="bulk" name="f:${h(f.name)}"${if (all) " checked" else ""} aria-label="${th("web_select", h(f.nameWithoutExtension))}"></label>""" +
-                """<div><b>${h(f.nameWithoutExtension)}</b> <span class="muted">${th("web_tracks", n)}</span><br><span class="muted">${th("web_download")} </span>$links · <a href="/syncs/new?src=csv&amp;srcPlaylist=${q(f.nameWithoutExtension)}">${th("files_send_to")}</a></div>""" +
+                """<div><b>${h(f.nameWithoutExtension)}</b> <span class="muted">${th("web_tracks", n)}</span><br><span class="muted">${th("web_download")} </span>$links · <a href="/syncs/new?src=csv&amp;srcPlaylist=${q(f.nameWithoutExtension)}">${th("files_send_to")}</a>${fileUpdateLinks(f.nameWithoutExtension)}</div>""" +
+                undoButton(f.nameWithoutExtension) +
                 Html.postButton("/files/${q(f.name)}", tx("delete"), "danger", fields = mapOf("action" to "delete"), confirm = tx("web_delete_a_sync_that_uses_it", f.nameWithoutExtension)) +
                 "</div>",
         )
@@ -147,6 +148,11 @@ internal fun Web.importText(name: String, text: String): Pair<String, Int> {
 }
 
 internal fun Web.pasteText(r: Web.Req) {
+    // A list pasted under the name of one that is here: that one may be what it is for.
+    r.form["name"]?.trim()?.takeIf { it.isNotEmpty() }?.let { n ->
+        val tracks = PlaylistFiles.parseText(r.form["text"].orEmpty(), NamePatterns.compileAll(env.store.data.settings.fileNamePatterns))
+        if (tracks.isEmpty()) null else nameTaken(n, n) { com.xlollx.songport.sync.FileUpdate.Read(tracks) }
+    }?.let { return redirect(r.ex, it) }
     val (id, n) = runCatching { importText(r.form["name"].orEmpty(), r.form["text"].orEmpty()) }.getOrElse { return redirect(r.ex, "/connectors/csv?err=${q(it.message ?: tx("web_error"))}") }
     redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_songs", id, n))}")
 }
@@ -199,6 +205,7 @@ internal fun Web.fileAction(r: Web.Req, name: String) {
     val f = csvFiles().firstOrNull { it.name == name } ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_no_such_file"))}")
     when (r.form["action"]) {
         "delete" -> { LocalFilesProvider.delete(env, f.nameWithoutExtension); redirect(r.ex, "/connectors/csv?ok=${q(tx("web_deleted_3", f.nameWithoutExtension))}") }
+        "undo" -> undoFileUpdate(r, f.nameWithoutExtension)
         else -> redirect(r.ex, "/connectors/csv")
     }
 }

@@ -83,6 +83,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"Trackhop playlists.zip\"")
             sendBytes(ex, 200, zipOf(files, ExportFormat.of(b.text("format"))), "application/zip")
         }
+        rest.size == 3 && rest[0] == "files" && rest[2] == "undo" && method == "POST" -> apiFileUndo(rest[1], json, error)
         rest.size == 2 && rest[0] == "files" && method == "DELETE" -> {
             val f = csvFiles().firstOrNull { it.name == rest[1] || it.nameWithoutExtension == rest[1] } ?: return true.also { error(404, "No such file.") }
             com.xlollx.songport.providers.LocalFilesProvider.delete(env, f.nameWithoutExtension)

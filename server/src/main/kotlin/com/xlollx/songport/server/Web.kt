@@ -324,6 +324,7 @@ class Web(
             path == listOf("files", "text") && method == "POST" -> pasteText(r)
             path == listOf("files", "stars") && method == "POST" -> libraryStars(r)
             path == listOf("files", "library") && method == "GET" -> libraryPage(r)
+            path == listOf("files", "update") -> if (method == "POST") fileUpdateGo(r) else fileUpdatePage(r)
             path == listOf("files", "library") && method == "POST" -> libraryAdd(r)
             path == listOf("files", "library", "filter") && method == "POST" -> libraryFilter(r)
             path.size == 2 && path[0] == "files" && method == "GET" -> download(r, path[1])
@@ -1229,7 +1230,7 @@ $removals"""
                 """<form method="post" action="/connectors/${q(p.id)}/truck-radio" class="card"><h3>${h(env.text("truck_radio_title"))}</h3><p class="muted">${h(env.text("truck_radio_desc"))}</p><p><button>${h(env.text("truck_radio_button"))}</button></p></form>""")
         }
         when {
-            p is LocalFilesProvider -> body.append(fileList(r.query["sample"].orEmpty(), all = r.query["all"] == "1"))
+            p is LocalFilesProvider -> body.append(fileList(r.query["sample"].orEmpty(), all = r.query["all"] == "1", updated = r.query["updated"]))
             p is com.xlollx.songport.providers.RadioProvider -> body.append(radioConnectorCard(p))
             p === com.xlollx.songport.providers.ChartsProvider -> body.append(spotifyChartsCard(p))
             p === com.xlollx.songport.providers.ShazamProvider -> body.append("""<div class="card"><p>${th("web_sync_s_from_shazam", SHAZAM_ICON, com.xlollx.songport.sync.RadioConnectors.syncsOf(env.store.data.jobs, p.id).size)}</p><p><a class="button" href="/syncs/shazam">${th("web_new_sync_from_shazam", SHAZAM_ICON)}</a></p></div>""")

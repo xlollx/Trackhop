@@ -53,6 +53,16 @@ restore* or the like), choose the file as it is, and tick the playlists to take,
 Each becomes a list of its own, and a sync to YouTube Music uses the very same videos. The backup is
 only read; what you listened to or searched for is not looked at.
 
+**The playlist changed? Update it from the new file** (since 2.6): *Update from file*, in each list's ⋮
+menu (on Desktop and Docker, the link next to each file), puts the songs and the order of a newer file
+in the place of the old ones. It stays the same playlist, so its syncs, groups, matches and ignored
+songs go on, and nothing has to be shared again. You first see what would change (added, removed, the
+same) and nothing is written until you say so; *Undo the last update* takes it back. An empty file, or
+one cut short, changes nothing; a file with none of the playlist's songs, or that would take many out,
+is asked about. Importing a file named like a list you have asks too: update that one, or make a new
+one. The songs that leave the list leave the other services only where a sync removes songs too, and
+when they are many that sync waits for your OK in its preview, as ever.
+
 Once imported, *Send to a service* turns a list into the source of a new sync, with the first
 service that can make playlists as the target: it is offered right after an import or a pasted list,
 and in each list's ⋮ menu. On Desktop and Docker it is the *Send to a service* link next to each file.
