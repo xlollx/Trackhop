@@ -124,6 +124,10 @@ class CliCommandsTest {
         assertEquals(com.xlollx.songport.model.MatchPolicy(strictness = 1, explicit = -1, studioOnly = true), env.store.job("j1")!!.policy)
         assertEquals(2, cli("edit", "Road trip", "--same-album", "--no-same-album").code)
         assertTrue(cli("edit", "Road trip", "--strictness", "very").code != 0)
+        cli("edit", "Road trip", "--edition", "deluxe", "--media", "song")
+        assertTrue(cli("show", "Road trip").out, cli("show", "Road trip").out.contains("deluxe or remaster, song on YouTube"))
+        assertTrue(cli("edit", "Road trip", "--edition", "vinyl").code != 0)
+        cli("edit", "Road trip", "--edition", "settings", "--media", "settings")
         // The defaults say nothing.
         cli("edit", "Road trip", "--strictness", "normal", "--explicit", "either", "--no-studio-only")
         assertFalse(cli("show", "Road trip").out.contains("matching:"))
@@ -176,15 +180,15 @@ class CliCommandsTest {
         // The rest of a sync's options: the same result from both.
         env.store.upsertJob(renews)
         cli("edit", "Road trip", "--strictness", "strict", "--explicit", "clean", "--explicit-only", "--same-album", "--studio-only", "--artist-names-differ",
-            "--keep-order", "--no-copy-cover", "--copy-ratings", "--copy-computed-ratings", "--blocklist", "never", "--ai-filter", "always").let { assertEquals(it.toString(), 0, it.code) }
+            "--edition", "original", "--media", "video", "--keep-order", "--no-copy-cover", "--copy-ratings", "--copy-computed-ratings", "--blocklist", "never", "--ai-filter", "always").let { assertEquals(it.toString(), 0, it.code) }
         val typed = job()
         assertTrue(typed != renews)
         env.store.upsertJob(renews)
         ai("edit_sync", """{"sync":"Road trip","strictness":"strict","explicit":"clean","explicit_only":true,"same_album":true,"studio_only":true,"artist_names_differ":true,
-            "keep_order":true,"copy_cover":false,"copy_ratings":true,"copy_computed_ratings":true,"blocklist":"never","ai_filter":"always"}""")
+            "edition":"original","media":"video","keep_order":true,"copy_cover":false,"copy_ratings":true,"copy_computed_ratings":true,"blocklist":"never","ai_filter":"always"}""")
         assertEquals(typed, job())
         ai("edit_sync", """{"sync":"Road trip","strictness":"normal","explicit":"either","explicit_only":false,"same_album":false,"studio_only":false,"artist_names_differ":false,
-            "keep_order":false,"copy_cover":true,"copy_ratings":false,"copy_computed_ratings":false,"blocklist":"follow","ai_filter":"follow"}""")
+            "edition":"settings","media":"settings","keep_order":false,"copy_cover":true,"copy_ratings":false,"copy_computed_ratings":false,"blocklist":"follow","ai_filter":"follow"}""")
         assertEquals(renews, job())
         assertEquals(0, cli("schedules", "add", "Nightly", "--every", "1440", "--at", "03:00").code)
         ai("edit_sync", """{"sync":"Road trip","use_schedule":"Nightly"}""")

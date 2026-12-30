@@ -5898,4 +5898,19 @@
     <string name="ai_songs_look_again">Prima controlla le playlist.</string>
     <string name="ai_songs_not_moved">Nessun brano è entrato nell\'altra playlist, quindi non ne è stato rimosso nessuno.</string>
     <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
+    <string name="policy_edition">Edizione dell\'album</string>
+    <string name="policy_edition_desc">Per un brano che sta in più edizioni del suo album, quando sono la stessa registrazione. Mai un live, un remix o una raccolta al suo posto. I brani già nella playlist restano come sono.</string>
+    <string name="edition_any">Quello che si trova</string>
+    <string name="edition_original">Album originale</string>
+    <string name="edition_deluxe">Deluxe o rimasterizzata</string>
+    <string name="policy_media">Su YouTube: brano o video</string>
+    <string name="policy_media_desc">Brano: l\'audio del disco, e un video solo quando non c\'è altro. Video: un video dello stesso brano e della stessa durata, con una ricerca in più per ogni brano nuovo; l\'audio ufficiale allora non è nella playlist. Se quel video non c\'è, resta il brano.</string>
+    <string name="media_song">Brano (audio)</string>
+    <string name="media_video">Video</string>
+    <string name="choice_as_settings">Come nelle Opzioni (%1$s)</string>
+    <string name="editor_follow_description">Tieni aggiornata la descrizione</string>
+    <string name="editor_follow_description_desc">Quando la descrizione dell\'origine cambia, cambia anche quella della destinazione. Una descrizione scritta lì da te non viene mai sostituita. In una sync bidirezionale comanda la prima playlist.</string>
+    <string name="note_description_yours">La descrizione su %1$s non è quella scritta da Trackhop: resta com\'è e non segue più l\'origine. Per ricominciare, svuotala lì, poi spegni e riaccendi la scelta nella sync.</string>
+    <string name="whats_new_26_more_edition">Scegli quale edizione di un album prende una sync, e su YouTube il brano o il video.</string>
+    <string name="whats_new_26_more_description">La descrizione della destinazione può seguire quella dell\'origine.</string>
 </resources>

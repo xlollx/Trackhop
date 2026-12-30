@@ -222,6 +222,10 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val lidarr = LidarrSettings.change(LidarrSettings.read(env), b)
             lidarr.problem?.let { return true.also { _ -> error(lidarr.status, it) } }
             if (b.containsKey("lidarrUrl")) internalAddressProblem(lidarr.config?.url)?.let { return true.also { _ -> error(403, it) } }
+            // Among tracks that are the same recording: the album's edition, and on YouTube the song or its video.
+            val edition = b.text("edition")?.lowercase(); val media = b.text("media")?.lowercase()
+            for ((k, v, words) in listOf(Triple("edition", edition, com.xlollx.songport.model.MatchPolicy.EDITIONS), Triple("media", media, com.xlollx.songport.model.MatchPolicy.MEDIA)))
+                if (v != null && v !in words) return true.also { error(400, "\"$k\" is ${words.joinToString(", ")}.") }
             b.text("theme")?.let { Theme.set(env, it) }
             if (b.containsKey("style") || b.containsKey("texture") || b.containsKey("fillCards"))
                 Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
@@ -233,7 +237,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
                     isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
-                    playHistory = counts ?: s.playHistory,
+                    playHistory = counts ?: s.playHistory, edition = edition ?: s.edition, media = media ?: s.media,
                 )
             }
             if (touchesWanted) WantedFolderServer.run(env)
@@ -556,6 +560,9 @@ private fun Web.settingsJson() = buildJsonObject {
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
     put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
+    // Among tracks that are the same recording, for the syncs that say nothing themselves: the album's edition, and on YouTube the song or its video.
+    put("edition", s.edition)
+    put("media", s.media)
     put("playHistory", s.playHistory)
     put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).

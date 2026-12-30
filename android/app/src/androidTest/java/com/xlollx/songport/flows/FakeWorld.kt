@@ -44,6 +44,8 @@ object FakeWorld {
     @Volatile var addsLeft = Int.MAX_VALUE
     /** Searches YouTube's official API still answers today; after them it refuses until its day renews, as the real one does. */
     @Volatile var youtubeSearches = Int.MAX_VALUE
+    /** YouTube and Spotify let a playlist's description be changed. */
+    @Volatile var describes = false
     /** Spotify's saved albums (a list with id ALBUMS_ID in [playlists]): only the tests that turn it on see them. */
     @Volatile var savedAlbums = false
     /** Liked songs on Spotify and YouTube Music (a list with id LIKED_ID in [playlists]): only the tests that call [useLikes] see them. */
@@ -99,7 +101,7 @@ object FakeWorld {
     fun reset() {
         plays = emptyList(); extra.clear(); visible.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false
+        hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; describes = false; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -187,6 +189,8 @@ class FakeProvider(
 ) : MusicProvider, com.xlollx.songport.providers.PlayCounts {
     override val supportsPodcasts: Boolean get() = podcasts
     override val canRemoveTracks: Boolean get() = !(FakeWorld.keepsTracks && serviceId == "deezer")
+    override val hasVideos: Boolean get() = serviceId == "youtube" || serviceId == "ytm"
+    override val canSetDescription: Boolean get() = FakeWorld.describes && (serviceId == "youtube" || serviceId == "spotify")
     override val canStartScan: Boolean get() = FakeWorld.scans && serviceId == "jellyfin"
     override val likesArePlaylist: Boolean get() = serviceId == "deezer" && FakeWorld.likesList != null
     override fun isLikes(playlistId: String?): Boolean =

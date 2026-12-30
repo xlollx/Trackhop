@@ -301,6 +301,10 @@ data class SyncJob(
      * the first half's word counts for both ([com.xlollx.songport.sync.OwnFiles.on]).
      */
     val ownFiles: Boolean = false,
+    /** The target's description goes on following the source's ([com.xlollx.songport.sync.DescriptionFollow]). Off unless asked for; in a two-way pair the first half's word counts. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val followDescription: Boolean = false,
     /**
      * When the source last took a new name: renamed again within days, it is one that names itself
      * (a Spotify daylist, several titles a day), and the sync keeps its own name from then on.
@@ -427,12 +431,35 @@ data class MatchPolicy(
      * mark either way is taken. Off by default; nothing changes with [explicit] at 0.
      */
     val explicitOnly: Boolean = false,
+    /**
+     * Among candidates that are the same recording, which edition of the album is taken
+     * ([com.xlollx.songport.sync.SameSong]): one of [EDITIONS], null = as in Settings
+     * ([com.xlollx.songport.data.Settings.edition]). It never makes a candidate pass or fail, and a song matched before stays as it is.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val edition: String? = null,
+    /** On YouTube, the song or its video: one of [MEDIA], null = as in Settings. As [edition]: only among candidates that are the same song. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val media: String? = null,
 ) {
     /** "Only clean" or "Only explicit" is on. */
     val versionOnly: Boolean get() = explicitOnly && explicit != 0
 
     val acceptThreshold: Double get() = 0.70 + 0.08 * strictness
     val reviewThreshold: Double get() = 0.86 + 0.05 * strictness
+
+    companion object {
+        /** "Whatever is found", for [edition] and [media]. */
+        const val ANY = "any"
+        const val ORIGINAL = "original"
+        const val DELUXE = "deluxe"
+        const val SONG = "song"
+        const val VIDEO = "video"
+        val EDITIONS = listOf(ANY, ORIGINAL, DELUXE)
+        val MEDIA = listOf(ANY, SONG, VIDEO)
+    }
 }
 
 /** Un abbinamento trovato con punteggio basso: giusto probabilmente, ma da far confermare. */

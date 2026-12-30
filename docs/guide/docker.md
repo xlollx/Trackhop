@@ -1164,6 +1164,23 @@ Everything else in it is as it was, and your backup is not changed: keep it, imp
 brings NewPipe back. A backup too large for the memory this server has is refused with a line that
 says so. Also `trackhop newpipe` and `POST /api/v1/tools/newpipe`.
 
+**Which edition of an album, and on YouTube the song or its video** (since 2.6): when a new song is on
+the destination in several editions and they are the same recording (same title, artists and length),
+*Settings › Album edition* and each sync's options choose the *Original album* or the *Deluxe or
+remaster*. *Whatever is there*, the choice from the start, does as before. *On YouTube: song or
+video* does the same between the record's audio and the video; *Video* asks YouTube once more for
+each new song. Neither takes a concert, a remix or a compilation in the song's place, a song found
+in one edition only is taken as it is, and what is already in a playlist, or was matched before, is
+not changed. `trackhop edit <sync> --edition original --media song`.
+
+**Keep the description up to date** (since 2.6, off until you tick it in a sync's options): when the
+description of the source changes, the destination's changes at the next sync. It writes only over
+an empty description, or one it wrote itself: if you change it there, it stays yours, the run says so
+once, and the sync no longer follows. To start again, empty it there and turn the option off and
+on. A source with no description never empties the destination's. It is for syncs between two
+playlists, where the destination lets a description be changed; not for a multi sync or a shared
+playlist. In a two-way sync the first playlist leads. `trackhop edit <sync> --follow-description`.
+
 **Your own files in a Spotify playlist** (Spotify's *local files*) are left out of a sync unless it
 is told otherwise (since 2.6): with **Your own files too** in the sync's options
 (`trackhop edit <sync> --own-files`), Trackhop searches the other service for their title, artist
@@ -1373,7 +1390,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/status` | Version, how many syncs, which are running, the last run. `features`: what this version knows that an older one would leave out without a word (`ownFiles`, since 2.6.0). |
+| `GET /api/v1/status` | Version, how many syncs, which are running, the last run. `features`: what this version knows that an older one would leave out without a word (`ownFiles`, `edition` and `followDescription`, since 2.6.0). |
 | `GET /api/v1/metrics` | The syncs as Prometheus metrics (text). |
 | `GET /api/v1/stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
 | `GET /api/v1/statistics` | Tools › Statistics' numbers, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or were skipped, the tracks added and removed, and how many tracks were not found as of that day; each sync's numbers, the syncs that fail most, the last backup. `?days=30` (1 to 366), `?sync=<id>`. |
@@ -1407,7 +1424,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. `ownFilesHeld`, when there are any: the target's songs that came from your own files. |
-| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
+| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly", "edition": "any" \| "original" \| "deluxe" \| "settings", "media": "any" \| "song" \| "video" \| "settings"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) `followDescription` (the destination's description changes when the source's does; never one written there by hand) and `keepOrder` (the destination keeps the source's order). |
 | `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or take its playlist out of it. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
@@ -1697,7 +1714,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, playHistory, edition (`any`, `original`, `deluxe`), media (`any`, `song`, `video`), and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Updates**
 

@@ -137,7 +137,16 @@ internal fun matching(job: SyncJob, b: JsonObject): SyncJob {
     p.flag("studioOnly")?.let { policy = policy.copy(studioOnly = it) }
     p.flag("artistNamesCanDiffer")?.let { policy = policy.copy(artistsMayDiffer = it) }
     p.flag("explicitOnly")?.let { policy = policy.copy(explicitOnly = it) }
-    return j.copy(policy = policy)
+    return j.copy(policy = preferring(policy, p))
+}
+
+/** [p] with "edition" (any, original, deluxe) and "media" (any, song, video) from [b], or "settings" to go by the ones of PATCH /settings. */
+private fun preferring(p: com.xlollx.songport.model.MatchPolicy, b: JsonObject): com.xlollx.songport.model.MatchPolicy {
+    fun one(k: String, words: List<String>, now: String?): String? {
+        val v = b.text(k)?.lowercase() ?: return now
+        return if (v == Api.AS_SETTINGS) null else v.takeIf { it in words } ?: throw IllegalArgumentException("\"$k\" is ${words.joinToString(", ")} or ${Api.AS_SETTINGS}.")
+    }
+    return p.copy(edition = one("edition", com.xlollx.songport.model.MatchPolicy.EDITIONS, p.edition), media = one("media", com.xlollx.songport.model.MatchPolicy.MEDIA, p.media))
 }
 
 /** [job] linked to the saved schedule "savedSchedule" names (its id or name), or set free of it with null. */
@@ -166,6 +175,16 @@ private fun Web.withOwnFiles(job: SyncJob, b: JsonObject): SyncJob {
     if (on && !com.xlollx.songport.sync.OwnFiles.offered(job.source.provider, job.target.provider, b.flag("twoWay") ?: (job.linkedJobId != null)))
         throw IllegalArgumentException("\"ownFiles\" is for a sync from a Spotify playlist to another service, or a two-way one between the two.")
     return job.copy(ownFiles = on)
+}
+
+/** [job] with "followDescription" (true/false) from [b], where a sync has it ([com.xlollx.songport.sync.DescriptionFollow.offered]). */
+private fun Web.withDescription(job: SyncJob, b: JsonObject): SyncJob {
+    val on = b.flag("followDescription") ?: return job
+    twinOriginal(job)?.let { throw IllegalArgumentException("This is the ↔ half of \"${it.name}\": \"followDescription\" is set on that sync (${it.id}), whose source leads.") }
+    // A phone's sync handed over to a connector that cannot change one here: made all the same, without it.
+    if (on && !com.xlollx.songport.sync.DescriptionFollow.offered(job)) if (b.text("id")?.startsWith("phone-") == true) return job.copy(followDescription = false) else
+        throw IllegalArgumentException("\"followDescription\" is for a sync between two playlists, to a service that lets a description be changed (Spotify, YouTube Music with Google's API, TIDAL, Deezer, Plex).")
+    return job.copy(followDescription = on)
 }
 
 /** [job] with the colour in [b]: a name of the palette, "#RRGGBB", or null/"" for none. */
@@ -266,7 +285,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 b.text("name")?.let { j = j.copy(name = it) }
                 b.flag("enabled")?.let { j = j.copy(enabled = it) }
                 // A radio sync's source only grows and is timed by its window: its schedule and changes stay; its window may change.
-                if (j.radio == null) j = matched(matching(withOwnFiles(ratings(changed(linked(timed(j, b), b), b), b), b), b), b)
+                if (j.radio == null) j = matched(matching(withDescription(withOwnFiles(ratings(changed(linked(timed(j, b), b), b), b), b), b), b), b)
                 else (b["radio"] as? JsonObject)?.let { w -> j = j.copy(radio = radioWindowOf(j.radio!!, w)) }
                 j = grouped(coloured(j, b), b, env.store.data.settings.labels)
                 // Two-way made or unmade, and whether removals travel too (Pairs.kt); the other half follows below.
@@ -414,7 +433,7 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
     }.getOrElse { return if (it is IllegalArgumentException) error(400, it.message ?: "Wrong request.") else error(502, it.message ?: it.javaClass.simpleName) }
     val job = runCatching {
         val base = SyncJob(id = givenId ?: UUID.randomUUID().toString(), name = b.text("name") ?: chosen.third, source = chosen.first, target = chosen.second)
-        grouped(coloured(matched(matching(withOwnFiles(ratings(changed(linked(timed(base, b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(env, j) else j }, b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
+        grouped(coloured(matched(matching(withDescription(withOwnFiles(ratings(changed(linked(timed(base, b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(env, j) else j }, b), b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
             .let { j -> pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals")) }
     }.getOrElse { return error(400, it.message ?: "Wrong request.") }
     val held = (b["ownFilesHeld"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content.orEmpty() }
@@ -561,5 +580,5 @@ internal fun matched(job: SyncJob, b: JsonObject): SyncJob {
     m.flag("studioOnly")?.let { p = p.copy(studioOnly = it) }
     m.flag("artistNamesCanDiffer")?.let { p = p.copy(artistsMayDiffer = it) }
     m.flag("explicitOnly")?.let { p = p.copy(explicitOnly = it) }
-    return job.copy(policy = p)
+    return job.copy(policy = preferring(p, m))
 }

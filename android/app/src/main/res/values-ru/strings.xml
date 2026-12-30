@@ -6291,4 +6291,19 @@
     <string name="ai_songs_look_again">Сначала проверьте плейлисты.</string>
     <string name="ai_songs_not_moved">Ни одну песню не удалось добавить в другой плейлист, поэтому ни одна не удалена.</string>
     <string name="whats_new_26_more_ai_songs">Песни, созданные ИИ: сколько ваших песен принадлежит исполнителям из открытого списка ИИ-музыки.</string>
+    <string name="policy_edition">Издание альбома</string>
+    <string name="policy_edition_desc">Для песни, которая есть на нескольких изданиях своего альбома, когда это одна и та же запись. Вместо неё никогда не берётся концертная версия, ремикс или сборник. Песни, которые уже есть в плейлисте, остаются как есть.</string>
+    <string name="edition_any">То, что найдётся</string>
+    <string name="edition_original">Оригинальный альбом</string>
+    <string name="edition_deluxe">Делюкс или ремастер</string>
+    <string name="policy_media">На YouTube: песня или видео</string>
+    <string name="policy_media_desc">Песня: звук с пластинки, а видео только тогда, когда ничего другого нет. Видео: видео той же песни и той же длины, с одним лишним поиском для каждой новой песни; официального звука тогда в плейлисте не будет. Если такого видео нет, остаётся песня.</string>
+    <string name="media_song">Песня (аудио)</string>
+    <string name="media_video">Видео</string>
+    <string name="choice_as_settings">Как в настройках (%1$s)</string>
+    <string name="editor_follow_description">Обновлять описание</string>
+    <string name="editor_follow_description_desc">Когда меняется описание источника, меняется и описание получателя. Описание, которое вы написали там сами, никогда не заменяется. В двусторонней синхронизации ведёт первый плейлист.</string>
+    <string name="note_description_yours">Описание в %1$s не то, что написал Trackhop: оно остаётся как есть и больше не следует за источником. Чтобы начать заново, очистите его там, затем выключите и включите эту настройку в синхронизации.</string>
+    <string name="whats_new_26_more_edition">Выберите, какое издание альбома берёт синхронизация, а на YouTube песню или видео.</string>
+    <string name="whats_new_26_more_description">Описание получателя может следовать за описанием источника.</string>
 </resources>

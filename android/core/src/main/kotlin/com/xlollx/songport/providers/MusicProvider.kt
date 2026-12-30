@@ -494,6 +494,15 @@ interface MusicProvider {
      */
     suspend fun searchWide(ctx: Env, track: Track): List<Track> = emptyList()
 
+    /** A song and its video are two entries of this catalogue, and [ofMedia] tells them apart: a sync to it may prefer one ([com.xlollx.songport.model.MatchPolicy.media]). */
+    val hasVideos: Boolean get() = false
+
+    /**
+     * The videos, or with [video] false the songs, that this service has for [track], where [found] is what
+     * [search] brought for it. It may ask the service once more. Only read to choose between entries of the same song.
+     */
+    suspend fun ofMedia(ctx: Env, track: Track, found: List<Track>, video: Boolean): List<Track> = emptyList()
+
     /**
      * Un brano di cui si conosce solo l'id (da un link incollato nella revisione), con titolo e
      * artisti se il servizio permette di leggerli; null quando non li puo' leggere: il brano si

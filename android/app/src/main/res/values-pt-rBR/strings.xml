@@ -5904,4 +5904,19 @@
     <string name="ai_songs_look_again">Verifique primeiro as playlists.</string>
     <string name="ai_songs_not_moved">Nenhuma música pôde ser adicionada à outra playlist, então nenhuma foi removida.</string>
     <string name="whats_new_26_more_ai_songs">Músicas feitas com IA: quantas das suas músicas são de artistas de uma lista pública de música de IA.</string>
+    <string name="policy_edition">Edição do álbum</string>
+    <string name="policy_edition_desc">Para uma música que está em várias edições do seu álbum, quando são a mesma gravação. Nunca um ao vivo, um remix ou uma coletânea no lugar. As músicas que já estão na playlist ficam como estão.</string>
+    <string name="edition_any">O que for encontrado</string>
+    <string name="edition_original">Álbum original</string>
+    <string name="edition_deluxe">Deluxe ou remasterizada</string>
+    <string name="policy_media">No YouTube: música ou vídeo</string>
+    <string name="policy_media_desc">Música: o áudio do disco, e um vídeo só quando não há outra coisa. Vídeo: um vídeo da mesma música e duração, com uma busca a mais para cada música nova; o áudio oficial então não fica na playlist. Sem um vídeo assim, a música fica.</string>
+    <string name="media_song">Música (áudio)</string>
+    <string name="media_video">Vídeo</string>
+    <string name="choice_as_settings">Como nas Configurações (%1$s)</string>
+    <string name="editor_follow_description">Manter a descrição atualizada</string>
+    <string name="editor_follow_description_desc">Quando a descrição da origem muda, a do destino muda também. Uma descrição escrita por você lá nunca é substituída. Em uma sincronização bidirecional, a primeira playlist é que vale.</string>
+    <string name="note_description_yours">A descrição no %1$s não é a que o Trackhop escreveu: ela fica como está e não segue mais a origem. Para recomeçar, apague-a lá e depois desligue e ligue a opção na sincronização.</string>
+    <string name="whats_new_26_more_edition">Escolha qual edição de um álbum uma sincronização usa e, no YouTube, a música ou o vídeo.</string>
+    <string name="whats_new_26_more_description">A descrição do destino pode seguir a da origem.</string>
 </resources>
