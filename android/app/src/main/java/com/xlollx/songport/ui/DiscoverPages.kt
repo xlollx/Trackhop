@@ -1431,7 +1431,9 @@ internal object WrappedRun {
     private suspend fun fromArtists(
         ctx: Context, source: Listening.Source, p: MusicProvider, period: Listening.Period, onDone: (Wrapped.Saved) -> Unit,
     ) {
-        val artists = try { readListening(ctx, source, p, period).artists } catch (e: CancellationException) { throw e } catch (_: Listening.Unavailable) { emptyList() }
+        val heard = try { readListening(ctx, source, p, period).artists } catch (e: CancellationException) { throw e } catch (_: Listening.Unavailable) { emptyList() }
+        val leftOut = com.xlollx.songport.sync.HopbackLeftOut.rule(ctx.env)
+        val artists = heard.filterNot { leftOut.artist(it.name) }
         fromPlaylists(ctx, listOf(p), onDone, artists, p.takeIf { artists.isNotEmpty() }, period)
     }
 }

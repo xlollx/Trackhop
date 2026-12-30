@@ -267,7 +267,9 @@ internal object ServerWrapped {
     private suspend fun fromArtists(
         env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, progress: (String) -> Unit,
     ): Wrapped.Saved {
-        val artists = try { read(env, s, p, period).artists } catch (e: CancellationException) { throw e } catch (_: Listening.Unavailable) { emptyList() }
+        val heard = try { read(env, s, p, period).artists } catch (e: CancellationException) { throw e } catch (_: Listening.Unavailable) { emptyList() }
+        val leftOut = HopbackLeftOut.rule(env)
+        val artists = heard.filterNot { leftOut.artist(it.name) }
         fromLibrary(env, p, progress, artists)?.let { return it }
         if (artists.isEmpty()) throw Refused(tx("web_has_no_plays_to_tell_for_2", ServerListening.brand(p)), 404)
         return listened(env, s, p, period, Listening.Report(emptyList(), artists), progress)
