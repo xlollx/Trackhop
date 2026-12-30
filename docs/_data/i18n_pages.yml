@@ -102,6 +102,12 @@ help-add:
 iphone:
   en: /guide/iphone
   it: /guide/trackhop-su-iphone
+iphone-alpha:
+  en: /guide/iphone-alpha
+  it: /guide/alpha-su-iphone
+iphone-download:
+  en: /ios/
+  it: /it/ios
 android-server:
   en: /guide/android-phone-server
   it: /guide/vecchio-telefono-android-server
