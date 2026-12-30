@@ -357,6 +357,7 @@ class Web(
             path == listOf("settings", "blocklist") -> blocklistPage(r)
             path == listOf("settings", "plugins") && com.xlollx.songport.plugins.PluginsSwitch.shown -> pluginsPage(r)
             path.take(3) == listOf("settings", "plugins", "community") && communityPages(r, path.drop(3)) -> Unit
+            path == listOf("welcome") && method == "POST" -> welcomeAction(r)
             path == listOf("tofix") -> toFixPage(r)
             path == listOf("playlists", "news") -> playlistNewsPage(r)
             path[0] == "playlists" -> playlists(r, path.drop(1))
@@ -520,6 +521,7 @@ class Web(
     // ------------------------------------------------------------------ home: the syncs
 
     private fun home(r: Req) {
+        if (Welcome.due(env)) return welcomePage(r)
         val jobs = env.store.data.jobs
         val running = SyncState.running.value
         val connected = Providers.connectors().filter { it.isConnected(env) || !it.requiresAuth }

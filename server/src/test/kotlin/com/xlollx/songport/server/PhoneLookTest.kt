@@ -138,7 +138,11 @@ class PhoneLookTest {
         for (rule in Regex("[^{}]+(?=[{])").findAll(EditorCss.EVERYWHERE.replace(Regex("url[(]\"[^\"]*\"[)]"), "")).map { it.value.trim() }) if (!rule.startsWith("@supports")) for (one in rule.split(','))
             assertTrue(one, mine.containsMatchIn(one))
         assertTrue(editor.trim() in css)
-        var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").trim()
+        // And the welcome, a page nobody saw before: every rule on its own two names.
+        val welcome = LookCss.names(Welcome.CSS)
+        assertTrue(welcome.trim() in css)
+        for (rule in Regex("[^{}]+(?=[{])").findAll(Welcome.CSS).map { it.value.trim() }) if (!rule.startsWith("@media")) for (one in rule.split(',')) assertTrue(one, ".wlc" in one || ".welcome " in one)
+        var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").replace(welcome.trim(), "").trim()
         while (rest.isNotEmpty()) {
             val query = rest.substringBefore('{')
             assertTrue(query, query.startsWith("@media ") && query.removePrefix("@media ").split(',').all { "max-width:599px" in it || ("max-width:960px" in it && "max-height:480px" in it && "pointer:coarse" in it) })
