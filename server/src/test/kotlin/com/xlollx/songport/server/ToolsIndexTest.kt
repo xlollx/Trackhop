@@ -39,7 +39,13 @@ class ToolsIndexTest {
         Features.v2 = Features.START
     }
 
-    private fun tools(permissions: Set<String>? = null, edition: Html.Edition = Html.Edition.SERVER, at: String = "/tools", set: (ServerEnv) -> Unit = {}): String {
+    /** A Navidrome signed in to (nobody answers there): a service to choose, so that the tools that work on one are in sight. */
+    private val navidrome: (ServerEnv) -> Unit = { env ->
+        env.store.updateSettings { it.copy(connectors = listOf("subsonic")) }
+        env.tokens.set("subsonic", com.xlollx.songport.data.Tokens(accessToken = "pw", userName = "me", extra = mapOf("url" to "http://127.0.0.1:9")))
+    }
+
+    private fun tools(permissions: Set<String>? = null, edition: Html.Edition = Html.Edition.SERVER, at: String = "/tools", set: (ServerEnv) -> Unit = navidrome): String {
         val data = tmp.newFolder()
         val env = ServerEnv(data, Strings.load(null), "http://127.0.0.1", permissions).also(set)
         val server = Web(env, Runner(env), Auth(env), "sekret", "test", edition).start(0).also { servers += it }
@@ -76,8 +82,10 @@ class ToolsIndexTest {
         val page = tools()
         val groups = Regex("""<section class="tgroup(?: tg-disc| tg-svc)?" data-g="([a-z0-9-]+)" aria-labelledby="tg-\1"><h2 class="[a-z0-9-]+" id="tg-\1"><button type="button" class="tg-btn" aria-expanded="true" aria-controls="tgl-\1">(?:<span aria-hidden="true">.*?</span></span>)?([^<]+) <span class="count">(\d+)""")
             .findAll(page).map { Triple(it.groupValues[1], it.groupValues[2], it.groupValues[3].toInt()) }.toList()
-        // The service chosen (the File playlists, which need no account), the app's groups of what holds for all, then what only a server has, and Discover, which is a tab of its own on a phone.
-        assertEquals(listOf("File playlists", "Your music", "Move and copy", "Create", "Safety", "Automation", "Discover"), groups.map { it.second })
+        // The service chosen (by its name), the app's groups of what holds for all, then what only a server has, and Discover, which is a tab of its own on a phone.
+        val service = groups.first().second
+        assertTrue(service, service.contains("Navidrome"))
+        assertEquals(listOf(service, "Your music", "Move and copy", "Create", "Safety", "Automation", "Discover"), groups.map { it.second })
         for ((id, _, count) in groups) {
             assertTrue(id, page.contains("""<div class="tg-list" id="tgl-$id">"""))
             val list = page.substringAfter("""id="tgl-$id">""").substringBefore("</ul>")
@@ -109,7 +117,7 @@ class ToolsIndexTest {
 
     /** The names and the order of ui/ToolsScreen.kt; the server's own come last in their group. */
     @Test fun theAppsToolsWithItsNamesInItsOrder() {
-        val page = tools { env -> env.store.updateSettings { it.copy(connectors = listOf("csv")) } }
+        val page = tools()
         fun names(group: String) = Regex("""<span class="tn">([^<]+)""").findAll(page.substringAfter("id=\"tgl-$group\">").substringBefore("</ul>")).map { it.groupValues[1].trim() }.toList()
         // Under the service chosen, what works on it; its logo once, by its name.
         assertEquals(listOf("Manage playlists and library", "Repeats across playlists", "Export a playlist", "New playlist from…", "Remove duplicates", "Duplicate playlists", "Unplayable tracks", "MusicBrainz tags", "Synced lyrics"), names("service"))
