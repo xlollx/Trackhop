@@ -87,7 +87,8 @@ internal fun UndoRunButton(report: SyncReport?, job: SyncJob?, modifier: Modifie
     if (report == null || job == null) return
     if (before.id == null) return PageNote(RunMoment.words(LocalContext.current.env, before, ::formatDate).joinToString(" "), modifier)
     var open by rememberSaveable(report.id) { mutableStateOf(false) }
-    TextButton(onClick = { open = true }, modifier = modifier.heightIn(min = 48.dp).testTag(UNDO_RUN_TAG)) { Text(stringResource(R.string.undo_run)) }
+    // Its words can take three lines: the usual round ends would cut their corners.
+    TextButton(onClick = { open = true }, shape = MaterialTheme.shapes.small, modifier = modifier.heightIn(min = 48.dp).testTag(UNDO_RUN_TAG)) { Text(stringResource(R.string.undo_run)) }
     if (open) UndoRunPage(report, job, before) { open = false }
 }
 

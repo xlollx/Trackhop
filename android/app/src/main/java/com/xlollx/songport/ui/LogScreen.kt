@@ -253,10 +253,11 @@ private fun ReportRow(r: SyncReport, job: SyncJob?, snackbar: SnackbarHostState,
                 }
                 val canRestore = remember(job, r.removedTracks) { job != null && r.removedTracks.isNotEmpty() && SyncEngine(ctx).cannotRestore(job) == null }
                 val canReview = job != null && (r.unmatchedTracks.isNotEmpty() || r.reviewTracks.isNotEmpty())
-                UndoRunButton(r, job, Modifier.padding(top = 4.dp))
-                if (hasDetails || canRestore || canReview || canSave) {
+                val changed = job != null && r.added + r.removed > 0
+                if (hasDetails || canRestore || canReview || canSave || changed) {
                     // Wraps where the buttons do not fit on one line (a narrow phone, a large font, long words).
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        if (changed) UndoRunButton(r, job)
                         if (hasDetails) {
                             TextButton(onClick = { expanded = !expanded }, modifier = Modifier.heightIn(min = 48.dp)) {
                                 Text(stringResource(if (expanded) R.string.hide_details else R.string.show_details))
