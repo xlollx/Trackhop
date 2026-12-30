@@ -293,6 +293,12 @@ internal val PickerSheetMargin = 16.dp
 internal class PastedLink(val current: String?, val onUse: (text: String) -> Unit)
 
 /**
+ * Each playlist once: a service may list the same one twice (its list changed between one page of it and the next), and
+ * two rows with one key close the app as soon as both are on screen.
+ */
+internal fun List<Playlist>.once(): List<Playlist> = distinctBy { it.id }
+
+/**
  * What a picker's sheet holds under its title: the services' strip ([header]) and a service's
  * playlists as rows with their pictures: a search once they are many, the Playlists / Library
  * choice where the service has library sections (liked songs stay with the playlists, first), the
@@ -321,7 +327,7 @@ internal fun ColumnScope.PlaylistRows(
 ) {
     val short = LocalWindowLayout.current.short
     val isSection = { p: Playlist -> MusicProvider.isLibrary(p.id) && p.id != MusicProvider.LIKED_ID }
-    val (library, playlists) = items.orEmpty().partition(isSection)
+    val (library, playlists) = items.orEmpty().once().partition(isSection)
     var showLibrary by rememberSaveable(provider?.id) { mutableStateOf(MusicProvider.isLibrary(selectedId) && selectedId != MusicProvider.LIKED_ID) }
     if (items != null && library.isEmpty()) showLibrary = false
     var query by rememberSaveable(provider?.id) { mutableStateOf("") }
