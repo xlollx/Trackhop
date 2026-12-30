@@ -87,7 +87,7 @@ internal fun Web.hopbackPlaylist(w: Wrapped.Saved, to: String, name: String = ""
     return file to if (here) null else transferOnce(file, title, to)
 }
 
-/** Under the story of [w]: the month before, its songs as a playlist, the all-time stats. */
+/** Under the story of [w], in the order of the app: the month before, its songs as a playlist, what is left out, the all-time stats. */
 internal fun Web.hopbackMore(w: Wrapped.Saved): String = buildString {
     val at = "/tools/hopback/${q(w.id)}/"
     ServerHopbackMonth.covers(w)?.let { append("""<p class="muted" id="hb-covers">${h(it)}</p>""") }
@@ -100,6 +100,7 @@ internal fun Web.hopbackMore(w: Wrapped.Saved): String = buildString {
         append("""<div class="card" id="hb-songs"><h3>${th("hopback_songs_title")}</h3><p class="muted">${thp("hopback_songs_desc", songs.size, songs.size)}</p>""")
         append("""<form method="post" action="${at}playlist" class="finder"><label for="hb-to" style="margin:0">${th("web_make_it_a_playlist_on")}</label> <select id="hb-to" name="to" style="width:auto;max-width:100%">$opts</select> <button>${th("setlists_make_go")}</button></form></div>""")
     } else if (HopbackMonth.tooOld(env, w)) append("""<p class="muted">${th("hopback_songs_old")}</p>""")
+    append(leftOutList(w.id))
     append("""<div class="card"><h3><a href="/tools/lifetime">${th("web_all_time_stats")}</a></h3><p class="muted">${th("hopback_to_lifetime")}</p></div>""")
 }
 
@@ -123,7 +124,7 @@ internal fun Web.leftOutList(from: String): String {
     } + "</ul></div>$ROWS_CSS"
 }
 
-/** The top artists and songs of [w] as rows with their menu, then what is left out. */
+/** The top artists and songs of [w] as rows with their menu. */
 private fun Web.hopbackRows(w: Wrapped.Saved): String = buildString {
     fun rows(title: String, rows: List<Triple<String, String, String>>) {
         if (rows.isEmpty()) return
@@ -140,7 +141,6 @@ private fun Web.hopbackRows(w: Wrapped.Saved): String = buildString {
         rows(tx("discover_wrapped_top_tracks"), w.topTracks.map { Triple(it.artist, it.title, if (it.plays > 0) ServerWrapped.plays(it.plays) else "") })
         append("</div>").append(ROWS_CSS)
     }
-    append(leftOutList(w.id))
 }
 
 /** POST /tools/hopback/left-out from a page: a song or an artist left out, or the one named "back" put back. */
