@@ -85,7 +85,8 @@ struct Waiting: View {
             if case .failed(let why) = home.state {
                 VStack(spacing: 12) {
                     Text(say("ios_failed")).font(.headline)
-                    Text(why).font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
+                    // People send a picture of this screen: nothing of theirs on it that the log would not say.
+                    Text(PhoneServer.companion.cleaned(text: why)).font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
                     ways
                 }.foregroundColor(look.ink).padding(32)
             } else {

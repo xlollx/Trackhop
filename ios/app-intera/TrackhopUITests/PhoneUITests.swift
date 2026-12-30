@@ -99,6 +99,7 @@ final class PhoneUITests: XCTestCase {
     func test5HalfAMinuteOffTheScreen() {
         Self.server?.wait = 4
         defer { Self.server?.wait = 0 }
+        noLookUps()
         paste("Long list", (1...120).map { "Nobody \($0) - Never Recorded \($0)" })
         send("Long list")
         press("Run now")
@@ -155,6 +156,8 @@ final class PhoneUITests: XCTestCase {
         guard let server = Self.server else { return }
         server.pace = 3
         defer { server.pace = 0 }
+        noLookUps()
+        let had = server.searches
         paste("Longer list", (1...700).map { "Xq \($0) - Zv \($0)" })
         send("Longer list")
         press("Run now")
@@ -170,6 +173,11 @@ final class PhoneUITests: XCTestCase {
         XCTAssert(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch.waitForExistence(timeout: 10))
         shot("51-the-choice")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go on outside Trackhop'")).firstMatch.tap()
+
+        // Counted by the questions that reach the tests' server: not before the first one of this sync.
+        let asked = Date()
+        while server.searches == had, Date().timeIntervalSince(asked) < 120 { sleep(2) }
+        XCTAssertGreaterThan(server.searches, had, "the sync asks the server nothing")
 
         // 1. The Home button.
         var before = number(strip.label), left = Date()
@@ -308,6 +316,7 @@ final class PhoneUITests: XCTestCase {
 
         app.terminate(); app.launchEnvironment["BROKEN"] = "1"; app.launch()
         XCTAssert(app.staticTexts["Trackhop could not start"].waitForExistence(timeout: 60))
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'opensesame' OR label CONTAINS 'nas.example.org'")).firstMatch.exists, "the screen says what the log hides")
         shot("67-could-not-start")
         app.buttons["Share the log"].firstMatch.tap()
         shareSheet("68-share-without-the-engine")
@@ -432,6 +441,16 @@ final class PhoneUITests: XCTestCase {
         }
         XCUIDevice.shared.press(.home)
         return false
+    }
+
+    /// The songs of these tests are made up: no public catalogue is asked for them, and the sync asks the tests' server from its first song.
+    private func noLookUps() {
+        place("Settings")
+        let box = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'look up missing ISRC' AND (elementType == %d OR elementType == %d)", XCUIElement.ElementType.switch.rawValue, XCUIElement.ElementType.checkBox.rawValue)).firstMatch
+        guard box.waitForExistence(timeout: 20) else { return print("PHONE: the choice about look-ups is not where it was") }
+        print("PHONE: look-ups in public catalogues: \(box.value ?? "?")")
+        guard "\(box.value ?? "")" != "0" else { return }
+        tap(box, "the look-ups"); save(under: box)
     }
 
     /// A list typed in Tools › File playlists.
