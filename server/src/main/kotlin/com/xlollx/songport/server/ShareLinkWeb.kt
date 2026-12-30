@@ -75,7 +75,7 @@ private fun Web.twinsHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candida
         Html.postButton(back, env.text(if (c.byLinkOnly) "link_twins_make_by_link" else "link_twins_make_public", c.twin.name), "secondary", fields = mapOf("action" to "openlink", "with" to c.twin.service))
     }
     val title = if (all.size == 1) env.text("link_twins_switch_one", all[0].twin.name) else env.text("link_twins_switch")
-    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1"><p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows<p><button class="secondary">${th("web_update_the_link")}</button></p></form>${if (open.isEmpty()) "" else """<div class="actions">$open</div>"""}"""
+    return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1"><p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows<p><button class="secondary">${th("web_update_the_link")}</button></p></form>${if (open.isEmpty()) "" else """<div class="actions" style="margin-bottom:16px">$open</div>"""}"""
 }
 
 /** POST action=openlink: the user lets others open this playlist on the service "with", as the button said; that one alone. */
