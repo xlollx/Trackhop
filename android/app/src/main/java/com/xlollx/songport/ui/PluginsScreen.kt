@@ -91,6 +91,9 @@ fun PluginsDialog(onClose: () -> Unit) {
         busy = false
     }
     LaunchedEffect(Unit) { refresh(false) }
+    // Why something was refused is at the top: seen from wherever the page was.
+    val scroll = rememberScrollState()
+    LaunchedEffect(message) { if (message != null) scroll.animateScrollTo(0) }
 
     // Changes to what is installed: off the main thread, then the list is read again.
     fun change(block: () -> Unit) = scope.launch {
@@ -117,7 +120,7 @@ fun PluginsDialog(onClose: () -> Unit) {
                 },
             ) { padding ->
                 Column(
-                    Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                    Modifier.padding(padding).fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
@@ -151,6 +154,7 @@ fun PluginsDialog(onClose: () -> Unit) {
                             )
                             Button(onClick = {
                                 val s = snapshot
+                                message = null
                                 scope.launch { busy = true; handle(installer.find(address, s, catalog, store)); busy = false }
                             }, enabled = address.isNotBlank() && !busy) { Text(stringResource(R.string.plugins24_add)) }
                         }
@@ -159,7 +163,13 @@ fun PluginsDialog(onClose: () -> Unit) {
                     PrefSection(
                         stringResource(R.string.plugins24_catalog), accent = JobColor.PINK,
                         footer = when {
-                            s.entries.isEmpty() && !busy -> stringResource(R.string.plugins24_catalog_empty)
+                            s.entries.isEmpty() && !busy -> stringResource(
+                                when (s.problem?.emptyText) {
+                                    "plugins26_list_unreachable" -> R.string.plugins26_list_unreachable
+                                    "plugins26_list_refused" -> R.string.plugins26_list_refused
+                                    else -> R.string.plugins24_catalog_empty
+                                },
+                            )
                             s.problem == RegistryProblem.STALE -> stringResource(R.string.plugins24_catalog_old)
                             s.problem != null && s.entries.isNotEmpty() -> stringResource(R.string.plugins24_catalog_offline)
                             else -> null

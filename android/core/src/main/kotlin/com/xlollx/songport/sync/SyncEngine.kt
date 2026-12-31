@@ -3407,6 +3407,7 @@ class SyncEngine(
         if (com.xlollx.songport.shared.Nway.onlyRead(env, job)) return onlyRead(job, started, reportId)
         val (src, dst) = providers(job)
         val targetId = plan.targetPlaylistId.ifEmpty { throw ProviderException("No target playlist") }
+        RunCopies.before(env, job, dst, plan, reportId)
         val unmatched = ArrayList(plan.unmatched)
         // What the service refused at write time, each track tried with the service's answer: a song to
         // fix too (To fix, "Da rivedere", the export, as its source track), said as rejected by the

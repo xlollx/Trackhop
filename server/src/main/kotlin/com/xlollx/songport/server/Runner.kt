@@ -137,6 +137,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             Api.countRun(env, job.id, report)
             Api.notify(env, job, report)
             Api.notifyWanted(env, job, engine.wantedAdded)
+            runCatching { WebhookNews.afterRun(env, job, report) }.onFailure { env.log("api", "webhook: ${it.message}") }
             // The list saved to its folder, when one is set: after the sync's own end, never part of its outcome.
             WantedFolderServer.run(env)
             // Send to Lidarr, when the person turned it on: the songs that just became missing, in the background (LidarrWeb.kt).

@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.importTracks
+import com.xlollx.songport.sync.HopbackLeftOut
 import com.xlollx.songport.sync.ListeningExport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -108,6 +110,10 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
         return
     }
 
+    // The lists as the user wants them ("Leave out of my Hopback"); the sums stay the file's.
+    val data by remember { com.xlollx.songport.data.Store.get(ctx) }.state.collectAsState()
+    val leftOut = data.settings.hopbackLeftOut
+    val lists = remember(stats, leftOut) { HopbackLeftOut.stats(stats, HopbackLeftOut.Rule(leftOut)) }
     val zone = remember { ZoneId.systemDefault() }
     val fromYear = remember(stats) { if (stats.from > 0) Instant.ofEpochMilli(stats.from).atZone(zone).year else null }
     Text(
@@ -121,27 +127,28 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
         ToolStat(compact(stats.tracks.toLong()), stringResource(R.string.lifetime_songs), Modifier.weight(1f))
         if (stats.obscurity != null || k.scoring) ToolStat(stats.obscurity?.toString() ?: "…", stringResource(R.string.lifetime_niche), Modifier.weight(1f))
     }
+    if (leftOut.isNotEmpty()) Text(stringResource(R.string.lifetime_left_out_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (stats.obscurity != null) Text(stringResource(R.string.lifetime_niche_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     ToolSection(stringResource(R.string.lifetime_clock)) { ListeningClock(stats.clock) }
     ToolSection(stringResource(R.string.lifetime_top_artists)) {
-        val top = stats.topArtists.take(8)
+        val top = lists.topArtists.take(8)
         val max = top.maxOfOrNull { stats.weight(it) }?.coerceAtLeast(1) ?: 1
-        top.forEach { a -> BarRow(a.name, stats.weight(a).toFloat() / max, amount(stats, a.ms, a.plays)) }
+        top.forEach { a -> BarRow(a.name, stats.weight(a).toFloat() / max, amount(stats, a.ms, a.plays)) { LeaveOutMenu(a.name, "") { leaveOutOfHopback(ctx, scope, snackbar, it) } } }
     }
     var yearsOpen by rememberSaveable { mutableStateOf(false) }
     var songsOpen by rememberSaveable { mutableStateOf(false) }
     if (stats.years.isNotEmpty()) {
         Expandable(stringResource(R.string.diary_card_by_year), yearsOpen, { yearsOpen = !yearsOpen }) {
-            stats.years.asReversed().forEach { y -> BarRow(y.year.toString(), 0f, listOf(amount(stats, y.ms, y.plays), y.artist).filter { it.isNotBlank() }.joinToString(" · "), bar = false) }
+            lists.years.asReversed().forEach { y -> BarRow(y.year.toString(), 0f, listOf(amount(stats, y.ms, y.plays), y.artist).filter { it.isNotBlank() }.joinToString(" · "), bar = false) }
         }
         Expandable(stringResource(R.string.lifetime_year_songs), songsOpen, { songsOpen = !songsOpen }) {
-            stats.years.asReversed().forEach { y -> y.song?.let { BarRow(y.year.toString(), 0f, it.title + " · " + it.artist, bar = false) } }
+            lists.years.asReversed().forEach { y -> y.song?.let { BarRow(y.year.toString(), 0f, it.title + " · " + it.artist, bar = false) { LeaveOutMenu(it.artist, it.title) { e -> leaveOutOfHopback(ctx, scope, snackbar, e) } } } }
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = {
-            val card = lifetimeCard(ctx, stats, fromYear)
+            val card = lifetimeCard(ctx, lists, fromYear)
             scope.launch { Cards.share(ctx, withContext(Dispatchers.Default) { Cards.wrapped(ctx, card, Cards.Format.STORY) }, "trackhop-lifetime") }
         }) { Text(stringResource(R.string.lifetime_card)) }
         Button(modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = {
@@ -149,12 +156,13 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
             val name = ctx.getString(R.string.lifetime_playlist_name)
             scope.launch {
                 try {
-                    val id = withContext(Dispatchers.IO) { LocalFilesProvider.importTracks(ctx.applicationContext, name, ListeningExport.topTracks(stats)) }
+                    val id = withContext(Dispatchers.IO) { LocalFilesProvider.importTracks(ctx.applicationContext, name, ListeningExport.topTracks(lists)) }
                     onNewSync { copy(name = name, source = PlaylistRef(provider = LocalFilesProvider.id, playlistId = id, playlistName = id)) }
                 } catch (e: CancellationException) { throw e } catch (e: Exception) { snackbar.showSnackbar(e.userMessage(ctx)) }
             }
         }) { Text(stringResource(R.string.lifetime_playlist)) }
     }
+    LeftOutList()
     SendToListenBrainz()
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         TextButton(onClick = { open.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.lifetime_another)) }
@@ -196,7 +204,7 @@ private fun ListeningClock(clock: List<Long>) {
 
 /** A name, a bar of its share (when [bar]) and its amount. */
 @Composable
-private fun BarRow(name: String, share: Float, value: String, bar: Boolean = true) {
+private fun BarRow(name: String, share: Float, value: String, bar: Boolean = true, menu: @Composable () -> Unit = {}) {
     val id = LocalToolIdentity.current
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (bar) Modifier.width(120.dp) else Modifier.width(48.dp))
@@ -204,6 +212,7 @@ private fun BarRow(name: String, share: Float, value: String, bar: Boolean = tru
             Box(Modifier.fillMaxWidth(share.coerceIn(0.02f, 1f)).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(id.accent))
         }
         Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = if (bar) Modifier else Modifier.weight(1f))
+        menu()
     }
 }
 

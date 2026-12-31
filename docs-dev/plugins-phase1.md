@@ -210,13 +210,21 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 | c | Web plugin runtime (contract above), install store (consent, key, own folder), installer (catalog, pasted address, self-hosted, the build's rules); demo plugin and conformance check | `core/.../plugins/{WebPlugin,PluginStore,PluginInstaller}.kt`; `plugins-registry/examples/demo-source/server.py`, `tools/conformance.py` |
 | d | Android: Settings › Web plugins (all builds), consent sheet, on/off, what it may do, remove, pending updates; welcome page (non-store builds) | `app/.../plugins/AppPlugins.kt`, `app/.../ui/PluginsScreen.kt`, `OnboardingScreen.kt`, `build.gradle` (`PLUGINS_ANY_WEB_URL`) |
 | e | Desktop and Docker: /settings/plugins, the API's /plugins, `trackhop plugins`; admin only on a shared server; Microsoft Store package = store rules | `server/.../PluginsWeb.kt` (+ hooks in Web, ApiParity, ApiDocs, Cli, CliCommands, SettingsWeb, Main) |
-| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list): drafts, not published | `docs-dev/plugins-site/` |
+| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list), /plugin-interface (for plugin apps, what was at /plugins), guide pages `web-plugins` and `plugin-web` | `docs/` |
 
-**Before switching on**
+**Switching on**
 
-1. (Owner) Publishes the list: the repository `xlollx/trackhop-plugins` made public, with Pages. Its key is
-   made (secret `REGISTRY_SIGNING_KEY` there, public half in `PluginRegistry.KEYS`).
-2. `PluginsSwitch.ON = true`, the site pages and the user guide.
+1. (Owner) The list is public and published: `https://xlollx.github.io/trackhop-plugins/index.json` answers.
+2. `PluginsSwitch.ON = true` (a commit of its own), after the one with the public texts (site pages, guide, changelog).
+   The What's new line (`ownMore`) shows by itself with the switch.
+
+Not in the store builds (Google Play, AppGallery, the Microsoft Store's package) in 2.6.0: `PluginsSwitch.STORES` is false. No plugin has
+`play: true` yet, so their page would have nothing to add. They keep every rule above for the day it is true.
+
+Without a list the page says why (`RegistryProblem.emptyText`): not available yet (the site answers with an error, as before the list
+is published), not reachable (no connection), or not a valid list of ours (wrong signature, format or an older one).
+
+Another signing key: the public line in `PluginRegistry.KEYS`, and `REGISTRY_PUBLIC_KEY` in trackhop-plugins' `publish.yml`. Nothing else has it.
 
 Not used by any sync yet: `search` and `write` (a plugin is a source only). The consent sheet asks for them
 if a plugin declares them, so list no plugin that does until they are.

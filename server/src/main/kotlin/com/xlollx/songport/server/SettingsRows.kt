@@ -34,6 +34,8 @@ internal object SettingsRows {
         "delete_forever" to "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12 1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z",
         "view_sidebar" to "M16 20H2V4h14v16zm2-12h4V4h-4v4zm0 12h4v-4h-4v4zm0-6h4v-4h-4v4z",
         "notifications_active" to "M7.58 4.08 6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2a8.445 8.445 0 0 1 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43a8.495 8.495 0 0 1 3.54 6.42zM18 11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2v-5zm-6 11c.14 0 .27-.01.4-.04.65-.14 1.18-.58 1.44-1.18.1-.24.15-.5.15-.78h-4c.01 1.1.9 2 2.01 2z",
+        "bug_report" to "M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5c-.49 0-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z",
+        "forum" to "M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z",
         "album" to "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z",
         "movie" to "m18 4 2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z",
         "upgrade" to "M16 18v2H8v-2h8zM11 7.99V16h2V7.99h3L12 4 8 7.99h3z",
@@ -41,8 +43,9 @@ internal object SettingsRows {
 
     fun icon(name: String): String = ICONS[name]?.let { """<svg class="mi" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="currentColor" d="$it"/></svg>""" } ?: PhoneLook.icon(name)
 
-    private fun face(icon: String, title: String, about: String) =
-        """${icon(icon)}<span class="set-t"><b>${h(title)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span>"""
+    /** What a row shows: its picture (none where the app has none), its name and what it is now. */
+    fun face(icon: String, title: String, about: String) =
+        """${if (icon.isEmpty()) "" else icon(icon)}<span class="set-t"><b>${h(title)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span>"""
 
     /** A row that opens [body] under it: a setting's own form. */
     fun fold(id: String, icon: String, title: String, about: String, body: String, open: Boolean = false, wideOnly: Boolean = false): String =
@@ -52,14 +55,18 @@ internal object SettingsRows {
     fun link(href: String, icon: String, title: String, about: String, out: Boolean = false): String =
         """<a class="set set-r${if (out) " set-out" else ""}" href="${h(href)}"${if (out) " target=\"_blank\" rel=\"noopener noreferrer\"" else ""}>${face(icon, title, about)}</a>"""
 
+    /** A row that does something at once: the [fields] it sends to [to]. */
+    fun button(to: String, icon: String, title: String, about: String, fields: Map<String, String>): String =
+        """<form method="post" action="${h(to)}" class="set">${fields.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }}<button class="set-r">${face(icon, title, about)}</button></form>"""
+
     /** A row that is one switch: [field] of the form [action], with the [kept] values that form saves too. */
-    fun switch(id: String, icon: String, title: String, about: String, action: String, field: String, on: Boolean, kept: Map<String, String> = emptyMap(), more: String = ""): String =
-        """<div class="set" id="$id"><form method="post" action="/settings" data-now><input type="hidden" name="action" value="$action">${kept.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }}""" +
+    fun switch(id: String, icon: String, title: String, about: String, action: String, field: String, on: Boolean, kept: Map<String, String> = emptyMap(), more: String = "", to: String = "/settings"): String =
+        """<div class="set" id="${h(id)}"><form method="post" action="$to" data-now><input type="hidden" name="action" value="$action">${kept.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }}""" +
             """<label class="check sw set-r">${face(icon, title, about)}<input type="checkbox" name="$field"${if (on) " checked" else ""}></label><noscript><p><button>${th("web_lidarr_save")}</button></p></noscript></form>$more</div>"""
 
-    /** [rows] in one card under [title], in the app's colour of that section ([tone] 1-4, on phones); nothing when it has none. */
-    fun section(title: String, rows: List<String>, tone: Int = 0): String =
-        rows.filter { it.isNotEmpty() }.let { r -> if (r.isEmpty()) "" else """<h2 class="set-h${if (tone > 0) " set-$tone" else ""}">${h(title)}</h2><div class="card set-c">${r.joinToString("")}</div>""" }
+    /** [rows] in one card under [title], in the app's colour of that section ([tone] 1-4, on phones), with what it is about ([about]) above it; nothing when it has none. */
+    fun section(title: String, rows: List<String>, tone: Int = 0, about: String = ""): String =
+        rows.filter { it.isNotEmpty() }.let { r -> if (r.isEmpty()) "" else """<h2 class="set-h${if (tone > 0) " set-$tone" else ""}">${h(title)}</h2>${if (about.isEmpty()) "" else """<p class="set-d">${h(about)}</p>"""}<div class="card set-c">${r.joinToString("")}</div>""" }
 
     /** A card this page had, as what a row opens: without the card's frame and its title, which the row has. */
     fun inside(card: String): String = card.replaceFirst(Regex("""class="card""""), """class="set-f"""").replaceFirst(Regex("<h3>.*?</h3>"), "")

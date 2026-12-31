@@ -407,6 +407,8 @@ object ConfigBackup {
         if (waiting.isNotEmpty()) env.log("config", "${waiting.size} of the syncs brought in wait for a plugin that is not here")
         com.xlollx.songport.sync.PlayHistory.restore(env, s.playCounts)
         com.xlollx.songport.sync.PutIn.restore(env, s.putIn)
+        // What the file leaves out of Hopback goes from those made here too.
+        if (s.settings.hopbackLeftOut.isNotEmpty()) com.xlollx.songport.sync.HopbackMonth.redo(env)
         env.store.flush()
         return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from, plugins, com.xlollx.songport.plugins.PluginNeeds.missing(env, s), chosen(s), again(env, s))
     }
@@ -490,6 +492,7 @@ object ConfigBackup {
         vanishedHiddenSyncs = current.vanishedHiddenSyncs + incoming.vanishedHiddenSyncs,
         aiNotAi = (incoming.aiNotAi + current.aiNotAi).distinct(),
         fileNamePatterns = (incoming.fileNamePatterns + current.fileNamePatterns).distinct(),
+        hopbackLeftOut = (current.hopbackLeftOut + incoming.hopbackLeftOut).distinctBy { it.key },
         hopbackLibraries = (incoming.hopbackLibraries + current.hopbackLibraries).distinctBy { it.connector },
         concertCity = incoming.concertCity.ifBlank { current.concertCity },
         deezerRedirectUrl = incoming.deezerRedirectUrl.ifBlank { current.deezerRedirectUrl },
