@@ -87,27 +87,25 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
     }
     val body = StringBuilder(notice(r))
     body.append(PhoneLook.matchTabs(com.xlollx.songport.sync.ToFix.count(env.store.data), saved = true))
-    body.append("""<div class="card"><p class="muted">${th("web_everything_trackhop_remembers_2", """<a href="/tofix">""")}</p>""")
     val kinds = listOf(null to tx("accounts_filter_all"), SavedMatches.Kind.CHOSEN to tx("saved_matches_chosen"), SavedMatches.Kind.NOT_FOUND to tx("web_stats_chart_not_found"), SavedMatches.Kind.IGNORED to tx("saved_matches_ignored"))
     val targets = entries.map { it.targetService }.distinct()
-    body.append("""<form method="get" action="/tools/matches"><input type="search" name="q" value="${h(query)}" placeholder="${th("saved_matches_search")}"> <select name="kind">""")
+    body.append("""<form method="get" action="/tools/matches" class="card wt-form wt-filter"><input type="search" name="q" value="${h(query)}" placeholder="${th("saved_matches_search")}" aria-label="${th("saved_matches_search")}"> <select name="kind">""")
     kinds.forEach { (k, label) -> body.append("""<option value="${k?.name.orEmpty()}"${if (k == kind) " selected" else ""}>${h(label)} (${entries.count { k == null || it.kind == k }})</option>""") }
     body.append("""</select> <select name="to"><option value="">${th("saved_matches_to_all")}</option>""")
     targets.forEach { t -> body.append("""<option value="${h(t)}"${if (t == to) " selected" else ""}>${th("saved_matches_to", h(service(t)))}</option>""") }
-    body.append("""</select> <button>${th("web_stats_show")}</button></form>""")
+    body.append("""</select><p class="wt-do"><button>${th("web_stats_show")}</button></p></form>""")
     if (list.isNotEmpty()) {
         val asked = listOfNotNull("export=csv", query.takeIf { it.isNotEmpty() }?.let { "q=${q(it)}" }, kind?.let { "kind=${it.name}" }, to?.let { "to=${q(it)}" }).joinToString("&")
-        body.append("""<p><a class="button secondary" href="${h("/tools/matches?$asked")}">${th("web_export_these_as_csv", list.size)}</a></p>""")
+        body.append("""<p class="wt-all"><a class="button secondary" href="${h("/tools/matches?$asked")}">${th("web_export_these_as_csv", list.size)}</a></p>""")
     }
     // One service chosen: all its matches can go at once, however many (the list shows SHOWN).
     if (to != null) {
         val n = SavedMatches.countTo(data, to)
-        if (n > 0) body.append("""<p class="muted">${th("web_after_a_library_is_scanned_anew")}</p><p>""" +
+        if (n > 0) body.append("""<div class="card wt-t1"><p class="muted">${th("web_after_a_library_is_scanned_anew")}</p><div class="wt-do">""" +
             Html.postButton("/tools/matches", tx("web_forget_every_saved_match_to_2", service(to), n), "secondary", fields = mapOf("all" to "1", "to" to to),
-                confirm = tx("web_forget_the_saved_matches_to_the", n, service(to))) + "</p>")
+                confirm = tx("web_forget_the_saved_matches_to_the", n, service(to))) + "</div></div>")
     }
-    body.append("</div>")
-    if (list.isEmpty()) body.append("""<div class="card">${if (entries.isEmpty()) th("saved_matches_empty") else th("saved_matches_no_results")}</div>""")
+    if (list.isEmpty()) body.append("""<div class="wt-none"><span class="ei">${PhoneLook.icon("link")}</span><p>${if (entries.isEmpty()) th("saved_matches_empty") else th("saved_matches_no_results")}</p></div>""")
     else {
         // Several at once: boxes that belong to the form below through form= (each row holds its own
         // Forget form); Select all / None are plain links, the list drawn again ticked or not.
@@ -116,8 +114,7 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
             query.takeIf { it.isNotEmpty() }?.let { "q=${q(it)}" }, kind?.let { "kind=${it.name}" }, to?.let { "to=${q(it)}" },
         ).joinToString("&")
         val here = "/tools/matches" + if (kept.isEmpty()) "" else "?$kept"
-        body.append("""<div class="card"><p class="muted"><a href="${h(here + (if (kept.isEmpty()) "?" else "&") + "all=1")}">${th("review_select_all")}</a> · <a href="${h(here)}">${th("sched_none")}</a></p>""")
-        body.append("""<form id="forget-matches" method="post" action="/tools/matches"><input type="hidden" name="bulk" value="1"><button class="secondary">${th("web_forget_the_ticked_ones")}</button></form><ul>""")
+        body.append("""<form id="forget-matches" method="post" action="/tools/matches" class="wt-ticked"><input type="hidden" name="bulk" value="1"><span class="muted"><a href="${h(here + (if (kept.isEmpty()) "?" else "&") + "all=1")}">${th("review_select_all")}</a> · <a href="${h(here)}">${th("sched_none")}</a></span><button class="secondary">${th("web_forget_the_ticked_ones")}</button></form><div class="card wt-l">""")
         list.take(SHOWN).forEach { e ->
             val target = when (e.kind) {
                 SavedMatches.Kind.NOT_FOUND -> th("saved_matches_none_found")
@@ -125,16 +122,17 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
                 else -> song(SavedMatches.chosen(e, names), e.chosenId!!, e.target, e.target.substringAfter('#', ""))
             }
             val tag = when (e.kind) { SavedMatches.Kind.CHOSEN -> tx("saved_matches_chosen"); SavedMatches.Kind.AUTO -> tx("files_names_auto"); SavedMatches.Kind.NOT_FOUND -> tx("web_stats_chart_not_found"); SavedMatches.Kind.IGNORED -> tx("saved_matches_ignored") }
-            body.append("""<li><input type="checkbox" name="key" value="${h(e.key)}" form="forget-matches" aria-label="${th("web_tick")}"${if (all) " checked" else ""} style="margin-right:8px">""")
-            body.append("${h(service(e.source, e.sourceId))}: ${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId, e.source, e.target.substringAfter('#', ""))} → ${h(service(e.target))}: $target <span class=\"badge\">${h(tag)}</span> ")
-            body.append(Html.postButton("/tools/matches", tx("saved_matches_forget_short"), "secondary", fields = mapOf("key" to e.key)))
-            body.append("</li>")
+            // A row: the box, the song and under it the one chosen for it, how it was chosen, and the way to forget it.
+            body.append("""<div class="wt-r wt-m"><input type="checkbox" name="key" value="${h(e.key)}" form="forget-matches" aria-label="${th("web_tick")}"${if (all) " checked" else ""}>""")
+            body.append("""<div><small>${h(service(e.source, e.sourceId))} → ${h(service(e.target))} <span class="badge">${h(tag)}</span></small> <b>${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId, e.source, e.target.substringAfter('#', ""))}</b> <span>→ $target</span></div>""")
+            body.append(Html.postButton("/tools/matches", tx("saved_matches_forget_short"), "link", fields = mapOf("key" to e.key)))
+            body.append("</div>")
         }
-        body.append("</ul>")
-        if (list.size > SHOWN) body.append("""<p class="muted">…${th("web_and_more_search_to_find_them", list.size - SHOWN)}</p>""")
         body.append("</div>")
+        if (list.size > SHOWN) body.append("""<p class="muted wt-foot">…${th("web_and_more_search_to_find_them", list.size - SHOWN)}</p>""")
     }
-    send(r.ex, 200, page(title, body.toString()))
+    body.append(ToolLook.about(th("web_everything_trackhop_remembers_2", """<a href="/tofix">""")))
+    send(r.ex, 200, page(title, ToolLook.look(body.toString())))
 }
 
 private const val SHOWN = 300

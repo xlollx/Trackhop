@@ -268,7 +268,6 @@
     <string name="web_last_run_2">前回の実行：%1$s</string>
     <string name="web_not_found_on">%1$s で見つかりません。</string>
     <string name="web_unlike_these_songs">これらの %1$s 曲のお気に入りを解除</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> 曲</string>
     <string name="diy_server_start_over">最初からやり直す</string>
     <string name="web_this_address_does_not_answer_like">このアドレスは Trackhop のプラグインとして応答しません</string>
     <string name="web_this_plugin_answers_at_another">このプラグインは別のアドレスで応答します</string>
@@ -2170,6 +2169,7 @@
     <string name="web_wanted_not_set">未設定：このサーバーのフォルダまたは Lidarr</string>
     <string name="web_wanted_written">%1$s に書き込み</string>
     <string name="web_wanted_lidarr_too">Lidarr にも</string>
+    <string name="web_lidarr_short">これらの曲が入ったアルバムだけを、あなたの Lidarr に頼みます。</string>
     <string name="web_update_the_link">リンクを更新</string>
     <string name="web_fwatch_minute">1分ごとに確認します。</string>
     <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>

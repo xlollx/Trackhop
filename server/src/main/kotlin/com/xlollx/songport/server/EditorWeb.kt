@@ -372,7 +372,7 @@ internal fun Web.editPage(r: Web.Req, job: SyncJob) {
     val body = StringBuilder(notice(r))
     twinOriginal(job)?.let { body.append("""<div class="card">${h(env.text("editor_twin_note", it.name))}</div>""") }
     val options = """<label for="name">${th("editor_name")}</label><input type="text" id="name" name="name" value="${h(name)}">${lookFields(if (sent.fields.any { it.first == "tagged" }) typedLook(typed, job) else job)}""" +
-        (if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else scheduleFields(was) + synologyField(dst, acked = typed["synologyAck"] == "on") + optionFields(was, src, dst, pair = if (sent["pair"] == "1") (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") else null, sent = sent.map)) +
+        (if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else scheduleFields(was) + synologyField(dst, acked = typed["synologyAck"] == "on") + optionFields(was, src, dst, pair = if (sent["pair"] == "1") (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") else null, likes = !fixed && bothLikes(typed), sent = sent.map)) +
         """<input type="hidden" name="enabledIs" value="1"><label class="check"><input type="checkbox" name="enabled"${if (sent["enabledIs"] == "1") (if (sent["enabled"] == "on") " checked" else "") else if (job.enabled) " checked" else ""}> <span>${th("editor_enabled")}</span></label>""" +
         (if (job.radio != null) "" else matchingFields(was, order = false))
     body.append("""<div class="steps"><form method="post" action="/syncs/$id/schedule">${NewSyncForm.ENTER}<div class="card">$ends${sourceStep(source, if (fixed) null else pick, "")}${targetStep(target, typed["dstPlaylist"] == NewSyncForm.NONE, if (twin) null else pick, typed["newName"], source.name, "")}${step(3, "editor_step_options", "", options)}
@@ -381,8 +381,8 @@ internal fun Web.editPage(r: Web.Req, job: SyncJob) {
 }
 
 /** The options of a classic sync after its timing: the app's switches. */
-internal fun Web.optionFields(was: SyncJob?, src: MusicProvider?, dst: MusicProvider?, new: Boolean = false, pair: Pair<Boolean, Boolean>? = null, first: String = "add", sent: Map<String, String> = emptyMap()): String =
-    changesFields(was, first) + orderField(was, dst) + coverField(was.takeIf { !new }, dst, was) + ratingsField(was, src, dst, sent) + ownFilesField(was, src, dst, new) + pairFields(was.takeIf { !new }, pair)
+internal fun Web.optionFields(was: SyncJob?, src: MusicProvider?, dst: MusicProvider?, new: Boolean = false, pair: Pair<Boolean, Boolean>? = null, first: String = "add", likes: Boolean? = false, sent: Map<String, String> = emptyMap()): String =
+    changesFields(was, first) + orderField(was, dst) + likesByDate(dst, likes) + coverField(was.takeIf { !new }, dst, was) + ratingsField(was, src, dst, sent) + ownFilesField(was, src, dst, new) + pairFields(was.takeIf { !new }, pair)
 
 /** [typed]'s colour and tags on [job], for the fields that show them. */
 internal fun Web.typedLook(typed: NewSyncForm, job: SyncJob?): SyncJob {

@@ -268,7 +268,6 @@
     <string name="web_last_run_2">上次运行：%1$s</string>
     <string name="web_not_found_on">在 %1$s 上未找到。</string>
     <string name="web_unlike_these_songs">取消喜欢这 %1$s 首歌</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> 首歌曲</string>
     <string name="diy_server_start_over">从头再来</string>
     <string name="web_this_address_does_not_answer_like">此地址的回应不像 Trackhop 插件</string>
     <string name="web_this_plugin_answers_at_another">此插件在另一个地址回应</string>
@@ -2170,6 +2169,7 @@
     <string name="web_wanted_not_set">尚未设置：此服务器上的文件夹或 Lidarr</string>
     <string name="web_wanted_written">%1$s 已写入</string>
     <string name="web_wanted_lidarr_too">也发送到 Lidarr</string>
+    <string name="web_lidarr_short">只向你自己的 Lidarr 请求包含这些歌曲的专辑，别无其他。</string>
     <string name="web_update_the_link">更新链接</string>
     <string name="web_fwatch_minute">每分钟查看一次。</string>
     <string name="web_fwatch_own_folder">服务器是共享的：请使用你自己的文件夹，文件夹名要和你的用户名相同，例如 /lists/%1$s。</string>

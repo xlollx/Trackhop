@@ -3505,6 +3505,7 @@ fun SyncEditorScreen(
                         )
                     }
                     val dstProviderObj = Providers.byId(dstProvider)
+                    if (dstProviderObj != null && !createNew && !archive && srcPlaylist?.id == MusicProvider.LIKED_ID && dstPlaylist?.id == MusicProvider.LIKED_ID) LikesByDate(dstProviderObj, inOrder = keepOrder || likedSpacing <= 0)
                     if (mirror && !archive && dstProviderObj != null && !dstProviderObj.canRemoveTracks) {
                         Text(
                             stringResource(R.string.editor_mirror_unsupported, dstProviderObj.displayName),
