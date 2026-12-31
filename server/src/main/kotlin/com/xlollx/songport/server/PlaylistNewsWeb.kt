@@ -138,7 +138,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
                 Kind.FOLDER, Kind.FOLDER_ASK -> folderRows(e)
                 Kind.AGAIN -> againRows(e)
             }
-            body.append("""<div class="card" id="n-${h(e.id)}"><div class="who">${logo(e.provider, 40)}<div><b>${h(e.name)}</b>${if (e.seen) "" else " <span class=\"badge\">•</span>"}<br><span class="muted">${h(service)} · ${h(Html.date(e.at))} · ${h(what)}</span></div></div>$rows""")
+            body.append("""<div class="card" id="n-${h(e.id)}"><div class="who">${logo(e.provider, 40)}<div><b>${h(e.name)}</b>${if (e.seen) "" else """ <span class="badge">${h(env.text("notices_unseen"))}</span>"""}<br><span class="muted">${h(service)} · ${h(Html.date(e.at))} · ${h(what)}</span></div></div>$rows""")
             if (kind == Kind.FOLDER_ASK) body.append("</div>")
             else body.append("""<div class="actions">${Html.postButton(PlaylistNews.PATH, env.text("notices_remove"), "secondary", mapOf("action" to "remove", "id" to e.id))}</div></div>""")
         }

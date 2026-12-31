@@ -6041,4 +6041,6 @@
     <string name="profile_keep_desc">Una playlist aggiunta più avanti viene copiata anche lei. Se una esce dal profilo non viene tolto niente.</string>
     <string name="profile_spotify">Spotify non dice a Trackhop quali playlist ha il profilo di un\'altra persona. Tienile d\'occhio una per una, dai loro link.</string>
     <string name="profile_empty">“%1$s” non mostra playlist agli altri, oppure il profilo non esiste.</string>
+    <string name="schedule_needed">%1$s, serve per seguire le novità</string>
+    <string name="notices_unseen">Nuovo</string>
 </resources>

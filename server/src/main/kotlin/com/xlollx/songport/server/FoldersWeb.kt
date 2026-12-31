@@ -141,6 +141,9 @@ internal fun Web.profilePage(r: Web.Req, p: MusicProvider, of: PublicProfile) {
     val here = "$base?profile=${q(of.id)}"
     val all = r.query["all"] != "0"
     val targets = Providers.connectors().filter { usable(it) && !it.linkOnly && it.canWrite && it.id != p.id }.sortedBy { it.id == LocalFilesProvider.id }
+    // The button says how many are ticked, as the app's; without scripts, how many were when the page was made.
+    fun run(n: Int) = env.plural("transfer_run", n, n)
+    val count = """<script>(function(){var w=${JsonArray((0..of.playlists.size).map { JsonPrimitive(run(it)) }).toString().replace("<", "\\u003c")},b=document.getElementById('run'),f=b.form;function s(){var n=f.querySelectorAll('input[name=p]:checked').length;b.textContent=w[n]||w[0];b.disabled=!n}f.addEventListener('change',s);window.addEventListener('pageshow',s)})()</script>"""
     val body = StringBuilder(notice(r))
     body.append("""<form method="post" action="$base/transfer"><input type="hidden" name="profile" value="${h(of.id)}"><div class="card"><div class="who">${logo(p.id, 40)}<div><b>${h(of.name)}</b><br><span class="muted">${h(p.label(env))} · ${h(env.plural("collection_playlists_n", of.playlists.size, of.playlists.size))}</span></div></div><p class="muted">${h(env.text("profile_lists", of.name))}</p>""")
     if (of.playlists.size > 1) body.append("""<p class="muted"><a href="$here">${th("transfer_select_all")}</a> · <a href="$here&amp;all=0">${th("sched_none")}</a></p>""")
@@ -152,7 +155,7 @@ internal fun Web.profilePage(r: Web.Req, p: MusicProvider, of: PublicProfile) {
         body.append("""<div class="card row"><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(pl.id)}"${if (all) " checked" else ""}> <b>${h(pl.name)}</b></label><span class="muted">${if (pl.trackCount >= 0) th("web_tracks", pl.trackCount) else ""}</span>$usedBy</div>""")
     }
     body.append("</div>")
-    body.append(if (targets.isEmpty()) """<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""" else """<div class="card"><label>${th("web_copy_the_ticked_playlists_to")}</label><select name="to">${targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select>${folderWays(targets, of.playlists.first(), profile = true)}<p><button>${th("setup_copy")}</button></p></div>""")
+    body.append(if (targets.isEmpty()) """<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""" else """<div class="card"><label>${th("web_copy_the_ticked_playlists_to")}</label><select name="to">${targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select>${folderWays(targets, of.playlists.first(), profile = true)}<p><button id="run">${h(run(if (all) of.playlists.size else 0))}</button></p></div>$count""")
     send(r.ex, 200, page(env.text("profile_title"), body.append("</form>").toString()))
 }
 

@@ -5850,4 +5850,6 @@
     <string name="profile_keep_desc">以后新增的歌单也会复制。歌单从主页消失时，不会删除任何内容。</string>
     <string name="profile_spotify">Spotify 不会告诉 Trackhop 他人主页上有哪些歌单。请用各歌单自己的链接逐个关注。</string>
     <string name="profile_empty">“%1$s”没有向他人公开歌单，或者没有这个主页。</string>
+    <string name="schedule_needed">%1$s（跟进新增内容所需）</string>
+    <string name="notices_unseen">新</string>
 </resources>

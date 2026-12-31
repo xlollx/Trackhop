@@ -6055,4 +6055,6 @@
     <string name="profile_keep_desc">A playlist added to it later gets its copy too. Nothing is removed when one leaves the profile.</string>
     <string name="profile_spotify">Spotify does not tell Trackhop which playlists somebody else\'s profile has. Keep an eye on them one by one, from their own links.</string>
     <string name="profile_empty">“%1$s” shows no playlists to others, or there is no such profile.</string>
+    <string name="schedule_needed">%1$s, needed to follow it</string>
+    <string name="notices_unseen">New</string>
 </resources>

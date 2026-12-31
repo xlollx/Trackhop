@@ -6038,4 +6038,6 @@
     <string name="profile_keep_desc">Eine Playlist, die dort später dazukommt, wird auch kopiert. Verschwindet eine aus dem Profil, wird nichts entfernt.</string>
     <string name="profile_spotify">Spotify sagt Trackhop nicht, welche Playlists ein fremdes Profil hat. Behalte sie einzeln über ihre eigenen Links im Auge.</string>
     <string name="profile_empty">„%1$s“ zeigt anderen keine Playlists, oder das Profil gibt es nicht.</string>
+    <string name="schedule_needed">%1$s, nötig, um dranzubleiben</string>
+    <string name="notices_unseen">Neu</string>
 </resources>

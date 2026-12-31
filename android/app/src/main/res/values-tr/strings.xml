@@ -6036,4 +6036,6 @@
     <string name="profile_keep_desc">Sonradan eklenen çalma listesi de kopyalanır. Biri profilden çıkınca hiçbir şey kaldırılmaz.</string>
     <string name="profile_spotify">Spotify, başka birinin profilinde hangi çalma listelerinin olduğunu Trackhop\'a söylemiyor. Kendi bağlantılarıyla tek tek göz kulak ol.</string>
     <string name="profile_empty">“%1$s” başkalarına çalma listesi göstermiyor ya da böyle bir profil yok.</string>
+    <string name="schedule_needed">%1$s, yenilikleri takip etmek için gerekli</string>
+    <string name="notices_unseen">Yeni</string>
 </resources>

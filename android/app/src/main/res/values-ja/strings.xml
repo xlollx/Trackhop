@@ -5850,4 +5850,6 @@
     <string name="profile_keep_desc">あとから追加されたプレイリストもコピーされます。プロフィールからなくなっても、何も削除されません。</string>
     <string name="profile_spotify">Spotify は、ほかの人のプロフィールにあるプレイリストの一覧を Trackhop に教えません。それぞれのリンクからひとつずつ見守ってください。</string>
     <string name="profile_empty">「%1$s」には公開されているプレイリストがないか、プロフィールが存在しません。</string>
+    <string name="schedule_needed">%1$s（追加を追うために必要）</string>
+    <string name="notices_unseen">新着</string>
 </resources>

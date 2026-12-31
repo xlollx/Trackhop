@@ -233,7 +233,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfi
                                     if (fresh > 0) Text("• " + pluralStringResource(R.plurals.transfer_confirm_new, fresh, fresh))
                                     if (reused > 0) Text("• " + pluralStringResource(if (startNow) R.plurals.transfer_confirm_rerun else R.plurals.transfer_confirm_kept, reused, reused))
                                     if (fresh > 0) {
-                                        Text("• " + stringResource(R.string.editor_schedule) + ": " + scheduleLabel(every))
+                                        Text("• " + stringResource(R.string.editor_schedule) + ": " + scheduleLabel(every).let { if (every != schedule) stringResource(R.string.schedule_needed, it) else it })
                                         Text("• " + stringResource(R.string.transfer_confirm_adds_only, dst.label(ctx)))
                                     }
                                     chosen.firstOrNull { it.folders.isNotEmpty() }?.let { FolderWaysTicks(ways, dst, it, whole.isNotEmpty() || profile != null) }

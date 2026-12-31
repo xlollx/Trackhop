@@ -5849,4 +5849,6 @@
     <string name="profile_keep_desc">나중에 추가되는 플레이리스트도 복사됩니다. 프로필에서 빠져도 아무것도 제거되지 않습니다.</string>
     <string name="profile_spotify">Spotify는 다른 사람의 프로필에 어떤 플레이리스트가 있는지 Trackhop에 알려 주지 않습니다. 각 플레이리스트의 링크로 하나씩 지켜보세요.</string>
     <string name="profile_empty">“%1$s”에 공개된 플레이리스트가 없거나 그런 프로필이 없습니다.</string>
+    <string name="schedule_needed">%1$s, 추가분을 따라가는 데 필요</string>
+    <string name="notices_unseen">새 소식</string>
 </resources>

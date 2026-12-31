@@ -6444,4 +6444,6 @@
     <string name="profile_keep_desc">Плейлист, добавленный позже, тоже будет скопирован. Если плейлист исчезает из профиля, ничего не удаляется.</string>
     <string name="profile_spotify">Spotify не сообщает Trackhop, какие плейлисты есть в чужом профиле. Следите за ними по одному, по их собственным ссылкам.</string>
     <string name="profile_empty">«%1$s» не показывает другим плейлисты, или такого профиля нет.</string>
+    <string name="schedule_needed">%1$s, нужно, чтобы следить за новым</string>
+    <string name="notices_unseen">Новое</string>
 </resources>

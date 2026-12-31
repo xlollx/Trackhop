@@ -6446,4 +6446,6 @@
     <string name="profile_keep_desc">Playlista dodana później też zostanie skopiowana. Gdy któraś zniknie z profilu, nic nie jest usuwane.</string>
     <string name="profile_spotify">Spotify nie mówi Trackhopowi, jakie playlisty ma cudzy profil. Miej je na oku pojedynczo, z ich własnych linków.</string>
     <string name="profile_empty">„%1$s” nie pokazuje innym żadnych playlist albo nie ma takiego profilu.</string>
+    <string name="schedule_needed">%1$s, potrzebne, by śledzić nowości</string>
+    <string name="notices_unseen">Nowość</string>
 </resources>
