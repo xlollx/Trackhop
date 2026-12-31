@@ -6288,6 +6288,16 @@
         <item quantity="other">%1$d synchronizacji robiłoby nawet duże usunięcia bez pytania (%2$s).</item>
     </plurals>
     <string name="whats_new_26_more_profiles">Profile synchronizacji (Ustawienia › Profile synchronizacji): opcje z nazwą, które nadasz wielu synchronizacjom naraz.</string>
+    <string name="stars_loved_note">W %1$s pięć gwiazdek znaczy też „ulubione”: utwór, który je dostanie, trafi tam do polubionych.</string>
+    <string name="stars_replace">Zastępuj moje gwiazdki w %1$s</string>
+    <string name="stars_replace_desc">Wyłączone: to, co ma tam już twoją ocenę, zachowuje ją, a tylko reszta dostaje te z pliku. Dotyczy każdej synchronizacji do %1$s.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">Dotyczy to też %1$d innej synchronizacji do %2$s: %3$s.</item>
+        <item quantity="few">Dotyczy to też %1$d innych synchronizacji do %2$s: %3$s.</item>
+        <item quantity="many">Dotyczy to też %1$d innych synchronizacji do %2$s: %3$s.</item>
+        <item quantity="other">Dotyczy to też %1$d innej synchronizacji do %2$s: %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">Gwiazdki z biblioteki iTunes można też kopiować do Plex; te przyznane w Plex zostają, chyba że zdecydujesz inaczej.</string>
     <string name="ai_songs_title">Utwory stworzone przez AI</string>
     <string name="ai_songs_row">Ile Twoich utworów jest od artystów wpisanych na listę jako AI.</string>
     <string name="ai_songs_note">Trackhop szuka artystów z publicznej listy społeczności: nie ocenia utworu po brzmieniu. Liczba jest więc minimum, a lista może się mylić.</string>

@@ -5894,6 +5894,14 @@
         <item quantity="other">%1$d Syncs würden auch viele Titel auf einmal entfernen, ohne dich zu fragen (%2$s).</item>
     </plurals>
     <string name="whats_new_26_more_profiles">Sync-Profile (Einstellungen › Sync-Profile): Optionen mit einem Namen, für viele Syncs auf einmal.</string>
+    <string name="stars_loved_note">Auf %1$s heißen fünf Sterne auch „Lieblingssong“: Ein Titel, der sie bekommt, steht dort bei deinen Lieblingssongs.</string>
+    <string name="stars_replace">Meine Sterne auf %1$s ersetzen</string>
+    <string name="stars_replace_desc">Aus: Was du dort bewertet hast, behält deine Sterne, nur der Rest bekommt die aus der Datei. Gilt für jeden Sync zu %1$s.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">Das gilt auch für %1$d anderen Sync zu %2$s: %3$s.</item>
+        <item quantity="other">Das gilt auch für %1$d andere Syncs zu %2$s: %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">Die Sterne einer iTunes-Mediathek lassen sich auch auf Plex übernehmen; die auf Plex vergebenen bleiben, wenn du nichts anderes sagst.</string>
     <string name="ai_songs_title">KI-Songs</string>
     <string name="ai_songs_row">Wie viele deiner Songs von Künstlern stammen, die als KI gelistet sind.</string>
     <string name="ai_songs_note">Trackhop sucht nach Künstlern auf einer öffentlichen Community-Liste und beurteilt keinen Song nach dem Klang. Die Zahl ist also ein Mindestwert, und die Liste kann falsch liegen.</string>

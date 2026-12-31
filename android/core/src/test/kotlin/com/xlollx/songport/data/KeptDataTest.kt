@@ -157,6 +157,7 @@ class KeptDataTest {
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
         "playHistory" to FILE,
         "syncProfiles" to JOINED, // the options kept under a name
+        "starsReplace" to FILE, // the Plex accounts whose own stars a sync may change
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
         "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
@@ -188,7 +189,7 @@ class KeptDataTest {
         "ruleLists" to ("""[{"id":"r1","name":"A"}]""" to """[{"id":"r2","name":"B"}]"""),
         "musicChats" to ("""[{"channel":"c1"}]""" to """[{"channel":"c2"}]"""),
         "watched" to ("""[{"provider":"deezer","playlistId":"1","name":"A"}]""" to """[{"provider":"deezer","playlistId":"2","name":"B"}]"""),
-        "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
+        "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "starsReplace" to ("""["plex"]""" to """["plex@2"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
         "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
         "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
         "themeStyle" to ("\"walnut\"" to "\"classic\""), "widgetStyle" to ("\"satin\"" to "\"vinyl\""), "dynamicColor" to ("false" to "false"),
@@ -347,7 +348,7 @@ class KeptDataTest {
         "diy_web" to DEVICE, // which of the browser's profiles holds each one's sign-in
 
         "artist_alerts" to AGAIN, "concert_alerts" to AGAIN, // what was seen: the first look says nothing
-        "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "known_gaps" to AGAIN, "freshness" to AGAIN,
+        "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "plex_stars" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "known_gaps" to AGAIN, "freshness" to AGAIN,
         "artist_ids" to AGAIN, "artist_suggest" to AGAIN, "concerts" to AGAIN, "discogs_tracks" to AGAIN, "isrc_oracle" to AGAIN, "itunes_podcasts" to AGAIN, "lastfm-web" to AGAIN,
         "lidarr_musicbrainz_release_plans" to AGAIN, "musicbrainz_artist_aliases" to AGAIN, "musicbrainz_artist_names" to AGAIN, "musicbrainz_artist_releases" to AGAIN,
         "musicbrainz_isrc" to AGAIN, "musicbrainz_isrc_artists" to AGAIN, "musicbrainz_isrc_titles" to AGAIN, "musicbrainz_places" to AGAIN, "new_releases" to AGAIN,

@@ -5712,6 +5712,13 @@
         <item quantity="other">%1$d 个同步即使大量移除也不会询问你（%2$s）。</item>
     </plurals>
     <string name="whats_new_26_more_profiles">同步配置（设置 › 同步配置）：带名称的选项，可一次应用到多个同步。</string>
+    <string name="stars_loved_note">在 %1$s 上，五星也表示“喜欢”：得到五星的歌曲会进入那里的喜欢的歌曲。</string>
+    <string name="stars_replace">替换我在 %1$s 上给的星级</string>
+    <string name="stars_replace_desc">关闭：你在那里评过的保持你的星级，只有其余的才得到文件中的星级。对所有同步到 %1$s 的同步都生效。</string>
+    <plurals name="stars_replace_others">
+        <item quantity="other">这也会影响另外 %1$d 个同步到 %2$s 的同步：%3$s。</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">iTunes 资料库的星级也可以复制到 Plex；你在 Plex 上给的星级会保留，除非你另行选择。</string>
     <string name="ai_songs_title">AI 制作的歌曲</string>
     <string name="ai_songs_row">你的歌曲中有多少出自名单上标为 AI 的艺术家。</string>
     <string name="ai_songs_note">Trackhop 查找的是公开社区名单上的艺术家，并不根据声音判断歌曲。因此这个数字是最小值，名单也可能有误。</string>

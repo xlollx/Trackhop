@@ -5712,6 +5712,13 @@
         <item quantity="other">%1$d 件の同期が、大量の削除も確認なしで行うようになります（%2$s）。</item>
     </plurals>
     <string name="whats_new_26_more_profiles">同期プロファイル（設定 › 同期プロファイル）：名前を付けたオプションを、多くの同期に一度に適用できます。</string>
+    <string name="stars_loved_note">%1$s では星 5 つは「お気に入り」も意味します。5 つ付いた曲は、そこのお気に入りの曲に入ります。</string>
+    <string name="stars_replace">%1$s で自分が付けた星を置き換える</string>
+    <string name="stars_replace_desc">オフ：そこで評価済みのものは自分の星のままで、残りだけにファイルの星が付きます。%1$s へのすべての同期に適用されます。</string>
+    <plurals name="stars_replace_others">
+        <item quantity="other">%2$s へのほかの %1$d 件の同期にも適用されます：%3$s</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">iTunes ライブラリの星を Plex にもコピーできます。Plex で付けた星は、指定しない限りそのままです。</string>
     <string name="ai_songs_title">AI製の曲</string>
     <string name="ai_songs_row">AIとしてリストに載っているアーティストの曲がどれだけあるか。</string>
     <string name="ai_songs_note">Trackhopは公開されているコミュニティのリストに載っているアーティストを探します。曲を音で判断するわけではありません。そのため数字は最小値で、リストが間違っていることもあります。</string>

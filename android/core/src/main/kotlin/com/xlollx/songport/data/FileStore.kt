@@ -248,6 +248,8 @@ data class Settings(
     val playHistory: Boolean = true,
     /** The sets of options kept under a name, to give to any sync (sync/SyncProfiles). */
     val syncProfiles: List<com.xlollx.songport.sync.SyncProfile> = emptyList(),
+    /** The Plex accounts (connector ids) whose own star ratings a sync that copies stars may change; the others keep theirs (RatingWriter.replaces). */
+    val starsReplace: Set<String> = emptySet(),
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */

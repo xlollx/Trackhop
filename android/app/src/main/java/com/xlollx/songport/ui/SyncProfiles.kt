@@ -365,7 +365,7 @@ fun ProfileEditorDialog(profile: SyncProfile?, onClose: () -> Unit, start: SyncP
 
 /** The names of [jobs], five at most: "Road songs, Rainy evening and 3 more". */
 @Composable
-private fun names(jobs: List<SyncJob>): String {
+internal fun syncNames(jobs: List<SyncJob>): String {
     val shown = jobs.take(5).joinToString(", ") { it.name.ifBlank { it.source.playlistName } }
     return if (jobs.size > 5) shown + " " + stringResource(R.string.prof_more, jobs.size - 5) else shown
 }
@@ -380,10 +380,10 @@ private fun RemovalsAsk(plan: SyncProfiles.Plan, yes: Boolean, onYes: (Boolean) 
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val ink = MaterialTheme.colorScheme.onErrorContainer
             plan.startRemoving.takeIf { it.isNotEmpty() }?.let { s ->
-                Text(pluralStringResource(R.plurals.prof_start_removing, s.size, s.size, names(s)), style = MaterialTheme.typography.bodyMedium, color = ink)
+                Text(pluralStringResource(R.plurals.prof_start_removing, s.size, s.size, syncNames(s)), style = MaterialTheme.typography.bodyMedium, color = ink)
             }
             plan.removeFreely.takeIf { it.isNotEmpty() }?.let { s ->
-                Text(pluralStringResource(R.plurals.prof_remove_freely, s.size, s.size, names(s)), style = MaterialTheme.typography.bodyMedium, color = ink)
+                Text(pluralStringResource(R.plurals.prof_remove_freely, s.size, s.size, syncNames(s)), style = MaterialTheme.typography.bodyMedium, color = ink)
             }
             RemovalsTick(yes, onYes)
             if (!yes) Text(stringResource(R.string.prof_without_yes), style = MaterialTheme.typography.bodySmall, color = ink)
@@ -438,6 +438,7 @@ fun ProfileSheet(data: StoreData, jobs: List<SyncJob>, onDismiss: () -> Unit, on
                         )
                     }
                 }
+                if (p.ratings != null && p.ratings != BulkEdit.Ratings.OFF) starKeepers(jobs).forEach { StarsLovedNote(it) }
                 if (plan.asks) RemovalsAsk(plan, yes) { yes = it }
                 Text(
                     if (plan.changed.isEmpty()) stringResource(if (plan.asks) R.string.prof_nothing_else else R.string.prof_nothing) else stringResource(R.string.prof_copy_note),

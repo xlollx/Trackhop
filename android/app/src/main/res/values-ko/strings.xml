@@ -5711,6 +5711,13 @@
         <item quantity="other">동기화 %1$d개가 많은 곡을 삭제할 때도 묻지 않습니다(%2$s).</item>
     </plurals>
     <string name="whats_new_26_more_profiles">동기화 프로필(설정 › 동기화 프로필): 이름을 붙인 옵션을 여러 동기화에 한 번에 적용할 수 있습니다.</string>
+    <string name="stars_loved_note">%1$s에서 별 5개는 ‘좋아요’도 뜻합니다. 별 5개를 받은 곡은 그곳의 좋아요 표시한 곡에 들어갑니다.</string>
+    <string name="stars_replace">%1$s에서 내가 준 별점 바꾸기</string>
+    <string name="stars_replace_desc">끔: 그곳에서 평가한 항목은 내 별점을 유지하고, 나머지만 파일의 별점을 받습니다. %1$s(으)로 가는 모든 동기화에 적용됩니다.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="other">%2$s(으)로 가는 다른 동기화 %1$d개에도 적용됩니다: %3$s</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">iTunes 보관함의 별점을 Plex에도 복사할 수 있습니다. Plex에서 준 별점은 따로 정하지 않는 한 그대로입니다.</string>
     <string name="ai_songs_title">AI로 만든 곡</string>
     <string name="ai_songs_row">AI로 등재된 아티스트의 곡이 얼마나 있는지.</string>
     <string name="ai_songs_note">Trackhop은 공개된 커뮤니티 목록에 있는 아티스트를 찾으며, 소리로 곡을 판단하지 않습니다. 따라서 숫자는 최솟값이고 목록이 틀릴 수도 있습니다.</string>

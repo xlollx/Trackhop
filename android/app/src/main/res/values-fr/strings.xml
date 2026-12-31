@@ -5903,6 +5903,14 @@
         <item quantity="other">%1$d synchros feraient même de gros retraits sans te demander (%2$s).</item>
     </plurals>
     <string name="whats_new_26_more_profiles">Profils de synchro (Réglages › Profils de synchro) : des options avec un nom, à donner à plusieurs synchros d’un coup.</string>
+    <string name="stars_loved_note">Sur %1$s, cinq étoiles veulent aussi dire « j’aime » : un titre qui les reçoit rejoint tes titres likés là-bas.</string>
+    <string name="stars_replace">Remplacer les étoiles que j’ai mises sur %1$s</string>
+    <string name="stars_replace_desc">Désactivé : ce que tu as noté là-bas garde tes étoiles, seul le reste reçoit celles du fichier. Vaut pour toutes les synchros vers %1$s.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">Cela touche aussi %1$d autre synchro vers %2$s : %3$s.</item>
+        <item quantity="other">Cela touche aussi %1$d autres synchros vers %2$s : %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">Les étoiles d’une bibliothèque iTunes peuvent aussi être copiées sur Plex ; celles que tu as mises sur Plex restent, sauf si tu en décides autrement.</string>
     <string name="ai_songs_title">Titres faits par IA</string>
     <string name="ai_songs_row">Combien de tes titres sont d\'artistes répertoriés comme IA.</string>
     <string name="ai_songs_note">Trackhop cherche les artistes d\'une liste publique de la communauté : il ne juge pas un titre à l\'oreille. Le nombre est donc un minimum, et la liste peut se tromper.</string>

@@ -5892,6 +5892,14 @@
         <item quantity="other">%1$d eşitleme büyük kaldırmaları bile sana sormadan yapar (%2$s).</item>
     </plurals>
     <string name="whats_new_26_more_profiles">Eşitleme profilleri (Ayarlar › Eşitleme profilleri): adı olan seçenekleri birçok eşitlemeye tek seferde ver.</string>
+    <string name="stars_loved_note">%1$s üzerinde beş yıldız “beğenildi” anlamına da gelir: beş yıldız alan şarkı orada beğendiğin şarkılara girer.</string>
+    <string name="stars_replace">%1$s üzerinde verdiğim yıldızları değiştir</string>
+    <string name="stars_replace_desc">Kapalı: orada puanladıkların senin yıldızlarını korur, yalnızca kalanlar dosyadakileri alır. %1$s hedefli tüm eşitlemeler için geçerlidir.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">Bu, %2$s hedefli %1$d eşitlemeyi daha etkiler: %3$s.</item>
+        <item quantity="other">Bu, %2$s hedefli %1$d eşitlemeyi daha etkiler: %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">Bir iTunes arşivinin yıldızları Plex’e de kopyalanabilir; Plex’te verdiklerin, sen aksini söylemedikçe kalır.</string>
     <string name="ai_songs_title">Yapay zekâ şarkıları</string>
     <string name="ai_songs_row">Şarkılarından kaçı yapay zekâ olarak listelenen sanatçılara ait.</string>
     <string name="ai_songs_note">Trackhop, herkese açık bir topluluk listesindeki sanatçıları arar; bir şarkıyı sesine göre değerlendirmez. Bu yüzden sayı en az değerdir ve liste yanılabilir.</string>

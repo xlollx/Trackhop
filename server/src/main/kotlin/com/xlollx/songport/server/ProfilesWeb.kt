@@ -80,7 +80,7 @@ private fun Web.profileFace(p: SyncProfile): String {
 }
 
 /** The names of [jobs], five at most: "Road songs, Rainy evening and 3 more". */
-private fun names(jobs: List<SyncJob>): String =
+internal fun syncNames(jobs: List<SyncJob>): String =
     jobs.take(5).joinToString(", ") { it.name.ifBlank { it.source.playlistName } } + if (jobs.size > 5) " " + tx("prof_more", jobs.size - 5) else ""
 
 /** A browser without :has() shows every field, and says "after your yes" also once the tick is on. */
@@ -172,8 +172,8 @@ private fun Web.profileSent(r: Web.Req, old: SyncProfile?): SyncProfile {
 
 /** What lets syncs remove songs, by the syncs' names: the sentences the tick answers. */
 internal fun removalsSaid(plan: SyncProfiles.Plan): List<String> = listOfNotNull(
-    plan.startRemoving.takeIf { it.isNotEmpty() }?.let { tp("prof_start_removing", it.size, it.size, names(it)) },
-    plan.removeFreely.takeIf { it.isNotEmpty() }?.let { tp("prof_remove_freely", it.size, it.size, names(it)) },
+    plan.startRemoving.takeIf { it.isNotEmpty() }?.let { tp("prof_start_removing", it.size, it.size, syncNames(it)) },
+    plan.removeFreely.takeIf { it.isNotEmpty() }?.let { tp("prof_remove_freely", it.size, it.size, syncNames(it)) },
 )
 
 /** The syncs [removalsSaid] speaks of, as a form keeps them: a yes holds for those that were named, not for others added since. */
@@ -201,6 +201,7 @@ internal fun Web.profileApplyPage(r: Web.Req, ticked: List<SyncJob>, refused: St
             ) + row.why.map { (why, n) -> tp("prof_row_keeps", n, n, tx("prof_why_" + why.name.lowercase())) }
             body.append("""<p class="pr-r">${h(partSaid(row.part))}: ${h(partValue(p, row.part))}${said.joinToString("") { "<small>${h(it)}</small>" }}</p>""")
         }
+        if (p.ratings != null && p.ratings != BulkEdit.Ratings.OFF) body.append(starsLoved(starsTargets(jobs.filter { BulkEdit.takesRatings(it) })))
         body.append("</div>")
         val nothing = plan.changed.isEmpty()
         if (plan.asks) body.append("""<div class="card err"><input type="hidden" name="named" value="${h(named(plan))}">${removalsSaid(plan).joinToString("") { "<p>${h(it)}</p>" }}<label class="check"><input type="checkbox" name="removals"${if (nothing) " required" else ""}> <b>${th("prof_removals_yes")}</b></label><p class="muted">${th("prof_without_yes")}</p></div>""")

@@ -5903,6 +5903,14 @@
         <item quantity="other">%1$d sincronizações fariam até remoções grandes sem perguntar (%2$s).</item>
     </plurals>
     <string name="whats_new_26_more_profiles">Perfis de sincronização (Configurações › Perfis de sincronização): opções com um nome, para aplicar a muitas sincronizações de uma vez.</string>
+    <string name="stars_loved_note">No %1$s, cinco estrelas também significam “curtida”: a música que as recebe entra nas suas curtidas lá.</string>
+    <string name="stars_replace">Substituir as estrelas que dei no %1$s</string>
+    <string name="stars_replace_desc">Desativado: o que você avaliou lá mantém suas estrelas e só o resto recebe as do arquivo. Vale para todas as sincronizações para %1$s.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">Isso vale também para %1$d outra sincronização para %2$s: %3$s.</item>
+        <item quantity="other">Isso vale também para outras %1$d sincronizações para %2$s: %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">As estrelas de uma biblioteca do iTunes também podem ir para o Plex; as que você deu no Plex ficam, a menos que você diga o contrário.</string>
     <string name="ai_songs_title">Músicas feitas com IA</string>
     <string name="ai_songs_row">Quantas das suas músicas são de artistas listados como IA.</string>
     <string name="ai_songs_note">O Trackhop procura artistas de uma lista pública da comunidade: não julga uma música pelo som. Por isso o número é um mínimo, e a lista pode errar.</string>

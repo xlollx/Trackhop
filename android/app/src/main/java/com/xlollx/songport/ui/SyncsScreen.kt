@@ -895,7 +895,7 @@ fun SyncsScreen(
                 change { com.xlollx.songport.sync.BulkEdit.schedule(it, ids, c, weekday) }
             }
             "removals" -> BulkRemovalsSheet(picked, closeSheet) { mirror -> change { com.xlollx.songport.sync.BulkEdit.removals(it, ids, mirror) } }
-            "ratings" -> BulkRatingsSheet(picked, closeSheet) { r -> change { com.xlollx.songport.sync.BulkEdit.ratings(it, ids, r) } }
+            "ratings" -> BulkRatingsSheet(stored, picked, closeSheet) { r, stars -> change { d -> stars.entries.fold(com.xlollx.songport.sync.BulkEdit.ratings(d, ids, r)) { n, (id, yes) -> Providers.byId(id)?.let { RatingWriter.replaces(n, it, yes) } ?: n } } }
             "options" -> BulkOptionsSheet(picked, closeSheet) { c -> change { com.xlollx.songport.sync.BulkEdit.options(it, ids, c) } }
             "profile" -> ProfileSheet(stored, picked, closeSheet) { p, yes ->
                 val weekday = java.time.LocalDate.now().dayOfWeek.value
@@ -2780,6 +2780,8 @@ fun SyncEditorScreen(
     var ownFiles by rememberSaveable { mutableStateOf(job.ownFiles) }
     // With it: a song never rated takes the stars iTunes derived from its album (#80).
     var copyComputed by rememberSaveable { mutableStateOf(job.copyComputedRatings) }
+    // Whether the stars given on the target may change (StarsKept): null = as it is set for that account.
+    var replaceStars by rememberSaveable(dstProvider) { mutableStateOf<Boolean?>(null) }
     var policy by rememberSaveable(stateSaver = PolicySaver) { mutableStateOf(job.policy) }
     var matchingOpen by rememberSaveable { mutableStateOf(job.policy != com.xlollx.songport.model.MatchPolicy()) }
     // Filters: this sync's own choice for the blocklist and "Skip known AI artists" (FOLLOW = as Settings has them).
@@ -2797,7 +2799,7 @@ fun SyncEditorScreen(
     fun shape() = listOf(
         name, srcProvider, srcPlaylist?.id, linkMode, linkText, shazamMode, radioMode, radioStation, radioStream, radioHome, radioDays,
         radioStart, radioEnd, dstProvider, createNew, dstPlaylist?.id, newName, schedule, everyM, atStr, daysCsv, scheduleId.takeIf { scheduleSaved }, mirror, keepOrder, follows,
-        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, blocklistMode, aiFilterMode,
+        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, blocklistMode, aiFilterMode, replaceStars,
     ).joinToString("\u0001")
     // Read without being observed: what the other kind left is written just below, and must not make the page be composed twice.
     var opened by rememberSaveable { mutableStateOf(androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { shape() }) }
@@ -3144,6 +3146,7 @@ fun SyncEditorScreen(
             ).let { timed(it) }
         } else null
         val removals = reverse != null && twoWayRemovals && !archive
+        if (main.copyRatings) replaceStars?.let { yes -> Providers.byId(dstProvider)?.let { p -> Store.get(ctx).update { d -> RatingWriter.replaces(d, p, yes) } } }
         // Turned off: what the pair had in common is forgotten, so turning it on again starts afresh.
         if (!removals) Store.get(ctx).dropPairState(job)
         saveHaptic()
@@ -3521,6 +3524,7 @@ fun SyncEditorScreen(
                     if (copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_computed_ratings), stringResource(R.string.editor_copy_computed_ratings_desc), copyComputed,
                     ) { copyComputed = it }
+                    if (copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) StarsKept(storeNow, dstProviderObj, setOf(job.id), replaceStars ?: RatingWriter.replaces(storeNow, dstProviderObj!!)) { replaceStars = it }
                     // Bidirezionale: crea la sync gemella al contrario, senza rimozioni (niente cancellazioni a ping-pong).
                     val srcObj = Providers.byId(srcProvider)
                     // A public link or someone else's playlist can be read, not written: nothing to send back to.

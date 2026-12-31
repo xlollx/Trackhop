@@ -130,6 +130,8 @@ class ReleasedBackupTest {
         "data.ConfigBackup.Snapshot.diy",
         // The options kept under a name (2.6.0): a copy is given to a sync, so the syncs are the same without them. 2.4.6 leaves them out.
         "data.Settings.syncProfiles",
+        // The Plex accounts whose own stars may be changed (2.6.0): 2.4.6 leaves it out, and copies no stars to Plex.
+        "data.Settings.starsReplace",
         // The folder of playlist files that is watched (2.6.0): a device's own, blank in the file, which only says there was one ("watched" in
         // folders: a word 2.4.6 and 2.5.0 pass over). They watch none, and its playlists stay File playlists like the others.
         "data.Settings.watchedFolder",

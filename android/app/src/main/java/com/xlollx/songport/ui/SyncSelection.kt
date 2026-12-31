@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.providers.RatingWriter
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.sync.BulkEdit
 import com.xlollx.songport.sync.Schedules
@@ -601,10 +602,13 @@ private fun starsOf(job: SyncJob): BulkEdit.Ratings = when {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BulkRatingsSheet(jobs: List<SyncJob>, onDismiss: () -> Unit, onApply: (BulkEdit.Ratings) -> Unit) {
+fun BulkRatingsSheet(d: StoreData, jobs: List<SyncJob>, onDismiss: () -> Unit, onApply: (BulkEdit.Ratings, Map<String, Boolean>) -> Unit) {
     val mine = jobs.filter { BulkEdit.takesRatings(it) }
     val common = BulkEdit.common(mine) { starsOf(it) }
     val copying = mine.count { it.copyRatings }
+    // The accounts among the targets that keep the stars given there (StarsKept), and those whose choice was changed here.
+    val keepers = remember(mine) { starKeepers(mine) }
+    var flipped by rememberSaveable { mutableStateOf(listOf<String>()) }
     var choice by rememberSaveable { mutableStateOf(common?.name.orEmpty()) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -613,8 +617,13 @@ fun BulkRatingsSheet(jobs: List<SyncJob>, onDismiss: () -> Unit, onApply: (BulkE
             ChoiceRow(stringResource(R.string.bulk_off), stringResource(R.string.bulk_ratings_off_desc), choice == BulkEdit.Ratings.OFF.name, "bulk_choice_off") { choice = BulkEdit.Ratings.OFF.name }
             ChoiceRow(stringResource(R.string.bulk_ratings_own), stringResource(R.string.bulk_ratings_own_desc), choice == BulkEdit.Ratings.OWN.name, "bulk_choice_own") { choice = BulkEdit.Ratings.OWN.name }
             ChoiceRow(stringResource(R.string.editor_copy_computed_ratings), stringResource(R.string.editor_copy_computed_ratings_desc), choice == BulkEdit.Ratings.ALL.name, "bulk_choice_all") { choice = BulkEdit.Ratings.ALL.name }
+            if (choice.isNotEmpty() && choice != BulkEdit.Ratings.OFF.name) keepers.forEach { p ->
+                StarsKept(d, p, mine.mapTo(HashSet()) { it.id }, RatingWriter.replaces(d, p) != (p.id in flipped)) { flipped = if (p.id in flipped) flipped - p.id else flipped + p.id }
+            }
             if (mine.size < jobs.size) Note(stringResource(R.string.bulk_ratings_skipped))
-            SheetButtons(jobs.size, enabled = choice.isNotEmpty() && choice != common?.name, onCancel = onDismiss) { onApply(BulkEdit.Ratings.valueOf(choice)) }
+            SheetButtons(jobs.size, enabled = choice.isNotEmpty() && (choice != common?.name || flipped.isNotEmpty() && choice != BulkEdit.Ratings.OFF.name), onCancel = onDismiss) {
+                onApply(BulkEdit.Ratings.valueOf(choice), keepers.filter { it.id in flipped }.associate { it.id to !RatingWriter.replaces(d, it) })
+            }
         }
     }
 }

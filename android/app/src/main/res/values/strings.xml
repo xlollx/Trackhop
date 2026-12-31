@@ -5911,6 +5911,14 @@
         <item quantity="other">%1$d syncs would make even large removals without asking you (%2$s).</item>
     </plurals>
     <string name="whats_new_26_more_profiles">Sync profiles (Settings › Sync profiles): options with a name, to give to many syncs at once.</string>
+    <string name="stars_loved_note">On %1$s, five stars also means “loved”: a song that gets them is among your liked songs there.</string>
+    <string name="stars_replace">Replace the stars I gave on %1$s</string>
+    <string name="stars_replace_desc">Off: what you rated there keeps your stars, and only the rest gets those of the file. It counts for every sync to %1$s.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">This reaches %1$d other sync to %2$s too: %3$s.</item>
+        <item quantity="other">This reaches %1$d other syncs to %2$s too: %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">The stars of an iTunes library can be copied to Plex too; those you gave on Plex stay, unless you say otherwise.</string>
     <string name="ai_songs_title">AI-made songs</string>
     <string name="ai_songs_row">How many of your songs are by artists listed as AI-made.</string>
     <string name="ai_songs_note">Trackhop looks for artists on a public community list: it does not judge a song by its sound. So the number is a minimum, and the list can be wrong.</string>
