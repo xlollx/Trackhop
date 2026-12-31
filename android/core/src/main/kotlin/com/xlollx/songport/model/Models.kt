@@ -146,6 +146,10 @@ data class Track(
     }
 }
 
+/** A folder of playlists on a service (a folder of a DJ library file, too): its own id there, and its name. */
+@Serializable
+data class PlaylistFolder(val id: String, val name: String)
+
 @Serializable
 data class Playlist(
     val id: String,
@@ -159,6 +163,12 @@ data class Playlist(
     val isPublic: Boolean? = null,
     /** Not public, but whoever has its address opens it ("unlisted"), where the service says so. */
     val byLink: Boolean = false,
+    /**
+     * The folders it sits in, the outermost first; empty at the top of the library, and wherever nobody asked:
+     * a listing never fills it, [com.xlollx.songport.sync.PlaylistFolders.inFolders] does for the pages that show folders.
+     */
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val folders: List<PlaylistFolder> = emptyList(),
 )
 
 @Serializable
@@ -174,6 +184,12 @@ data class PlaylistRef(
     val playlistName: String = "",
     /** The pasted link this source came from: the editor then shows "From link" rather than the service. */
     val link: String? = null,
+    /**
+     * Of a target still to be made: the names of the folders to make it in, the outermost first, where the
+     * service can ([com.xlollx.songport.providers.MusicProvider.makesFolders]). Only read when it is made.
+     */
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val folders: List<String> = emptyList(),
 )
 
 /** A sync's own choice for a filter that Settings also holds (the blocklist, "Skip known AI artists"): follow Settings, or always, or never. */

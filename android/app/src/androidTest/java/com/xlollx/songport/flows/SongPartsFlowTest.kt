@@ -118,7 +118,8 @@ class SongPartsFlowTest : FlowTest() {
         val row = hasText(s(R.string.settings_ask_parts), substring = true)
         compose.onAllNodes(row).onFirst().performScrollTo()
         snapshot("parts-5-setting")
-        compose.onAllNodes(row).onFirst().performClick()
+        // Past the bar at the foot, which hid the switch on a small screen.
+        click(s(R.string.settings_ask_parts), substring = true)
         compose.waitUntil(20_000) { store.data.settings.askParts }
     }
 }

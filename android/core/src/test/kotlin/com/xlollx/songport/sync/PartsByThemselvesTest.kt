@@ -78,6 +78,10 @@ class PartsByThemselvesTest {
         val (key, o) = done().single()
         assertEquals(listOf(4, 5), o.numbers); assertEquals(mapOf("p" to listOf("b-1", "b-2")), o.added)
         run().let { quiet(it); assertTrue(it.unmatchedTracks.isEmpty()) }
+        // Shown as found, not as chosen by the person, until they choose it.
+        fun kept(d: com.xlollx.songport.data.StoreData) = SavedMatches.entries(d).single { it.sourceId == "a-w" }
+        assertEquals(SavedMatches.Kind.AUTO, kept(env.store.data).kind); assertEquals(listOf("b-1", "b-2"), kept(env.store.data).parts.map { it.id })
+        assertEquals(SavedMatches.Kind.CHOSEN, kept(env.store.data.let { d -> d.copy(reviewDecisions = d.reviewDecisions.mapValues { (_, v) -> v.copy(at = v.at + 60_000) }) }).kind)
         assertEquals(2, undo(key))
         assertEquals(8, listB.size); assertTrue(done().isEmpty()); assertEquals(0, undo(key))
         // Never done again, nor proposed; the song is one not found, as before.

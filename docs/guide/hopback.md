@@ -105,6 +105,41 @@ Your Hopback then adds your **top songs** of the period with their covers, and, 
 never mixed, since they are counted differently. Your Hopback always says what it was made from, on
 its first card and on the label ("From Spotify (4 playlists) and YouTube Music").
 
+## Its songs as a playlist
+
+A Hopback made **from your listening** keeps its songs, up to fifty, the most played first. On its page, under the
+story, **Its songs as a playlist** makes a new playlist of them: pick the service and tap **Create the playlist**. It
+is made once and nothing else on the service changes; the songs not found there are listed for you to review. On
+Desktop and Docker *File* in the same menu keeps them as a File playlist only. A Hopback made before Trackhop 2.6 has
+no songs kept: make a new one.
+
+A Hopback of the **last month** also says how it compares with the month before: how many plays, more or fewer, and
+the artist you played most then. Only **Last.fm** (through its API) and **ListenBrainz** count every play of both
+months; with the other services nothing is said, rather than a number made up. For ListenBrainz a month is the
+calendar month that ended last, for Last.fm the last thirty days.
+
+**Lifetime stats**, linked from the same page, reads every listen since the beginning from the file your service
+sends you, and links back to Hopback.
+
+## One song, one row
+
+A service often lists the same song twice, once on its single and once on its album. Hopback and *Lifetime stats* show it
+once. Where the service counts plays, they are added up; where it only ranks your songs (Spotify, Deezer), the song keeps its
+best place and no number is made up. A live take, a remix or an acoustic version stays a song of its own.
+
+Under the story one line says what the figures cover: the service, from when to when, and whether plays were counted.
+
+## Leave songs or artists out
+
+Children's songs or sleep sounds at the top? Open the menu of the row, in a Hopback or in *Lifetime stats*, and choose *Leave
+this song out of my Hopback* or *Leave this artist out of my Hopback*. They go from the figures, the pictures and the playlists
+made from them, also in the Hopbacks you already have. Nothing changes on any service.
+
+- *Left out of my Hopback*, under the story, lists them, with *Put back* for each.
+- With something left out, a month is not compared with the one before: nobody says how many of those plays were theirs.
+- The list is part of the backup of your settings.
+- In *Lifetime stats* the lists change; the totals stay those of your file.
+
 ## Your server's counts, month by month
 
 Navidrome, Jellyfin, Emby, Plex and Lyrion know how often you played a song, not when. With **Keep my

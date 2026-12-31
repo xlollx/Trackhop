@@ -68,7 +68,10 @@ object SavedMatches {
             when {
                 ignored -> Entry(a.source, a.id, a.target, Kind.IGNORED, null, decision?.at ?: 0, a.keys)
                 decision != null && (cached ?: decision.track) != null -> 
-                    Entry(a.source, a.id, a.target, Kind.CHOSEN, cached ?: decision.track, decision.at, a.keys, SongParts.of(d, "${a.source}:${a.id}>${a.target}"))
+                    "${a.source}:${a.id}>${a.target}".let { k ->
+                        // Several tracks put together by a run are nobody's choice.
+                        Entry(a.source, a.id, a.target, if (PartsOffers.isOwn(d, k, decision.at)) Kind.AUTO else Kind.CHOSEN, cached ?: decision.track, decision.at, a.keys, SongParts.of(d, k))
+                    }
                 cached != null -> Entry(a.source, a.id, a.target, Kind.AUTO, cached, 0, a.keys)
                 missAt != null -> Entry(a.source, a.id, a.target, Kind.NOT_FOUND, null, missAt, a.keys)
                 else -> null

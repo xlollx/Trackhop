@@ -20,6 +20,7 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.Matcher
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
 import java.util.Locale
 
@@ -297,6 +298,69 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
         return out
     }
 
+    // ---- folders (developer.apple.com/documentation/applemusicapi: "Get a Library Playlist Folder's Relationship
+    // Directly by Name", "Create a New Library Playlist Folder", LibraryPlaylistCreationRequest.Relationships)
+
+    override val readsFolders: Boolean get() = true
+    override val makesFolders: Boolean get() = true
+
+    /** What is right inside [folder]: playlists and folders, page after page. */
+    private suspend fun inside(ctx: Env, folder: String, probe: Boolean = false): List<JsonElement> {
+        val out = ArrayList<JsonElement>()
+        var url: String? = "$API/v1/me/library/playlist-folders/${Http.enc(folder)}/children?limit=100"
+        while (url != null) {
+            val j = api(ctx, "GET", url, probe = probe)
+            out += j["data"].arr
+            url = nextUrl(j)
+        }
+        return out
+    }
+
+    override suspend fun playlistFolders(ctx: Env): MusicProvider.FolderMap {
+        val of = HashMap<String, List<com.xlollx.songport.model.PlaylistFolder>>()
+        val seen = HashSet<String>()
+        suspend fun walk(folder: String, path: List<com.xlollx.songport.model.PlaylistFolder>) {
+            if (!seen.add(folder) || path.size > MAX_DEPTH) return
+            for (e in inside(ctx, folder)) {
+                val id = e["id"].str ?: continue
+                if (e["type"].str == FOLDERS) walk(id, path + com.xlollx.songport.model.PlaylistFolder(id, e["attributes"]["name"].str.orEmpty()))
+                else if (path.isNotEmpty()) of[id] = path
+            }
+        }
+        walk(ROOT_FOLDER, emptyList())
+        return MusicProvider.FolderMap(of)
+    }
+
+    private fun parent(folder: String) = mapOf("parent" to mapOf("data" to jsonArr(listOf(mapOf("id" to folder, "type" to FOLDERS)))))
+
+    /** The folders made here: Apple lists a new one only after a while, and the next playlist of the folder must not make it twice. */
+    private val madeFolders = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val making = kotlinx.coroutines.sync.Mutex()
+
+    /** The id of the folder [names] says, the outermost first, made where it is missing; null when Apple refuses one. */
+    private suspend fun folderFor(ctx: Env, names: List<String>): String? = making.withLock {
+        var at = ROOT_FOLDER
+        for (name in names) {
+            val key = listOf(ctx.dataDir.path, id, at, name.lowercase()).joinToString("\n")
+            at = refusedIsNull(ctx) {
+                inside(ctx, at, probe = true).firstOrNull { it["type"].str == FOLDERS && it["attributes"]["name"].str.equals(name, ignoreCase = true) }?.get("id").str
+                    ?: madeFolders[key]
+                    ?: api(ctx, "POST", "$API/v1/me/library/playlist-folders", jsonObj("attributes" to mapOf("name" to name), "relationships" to parent(at)), probe = true)["data"][0]["id"].str
+                        ?.also { madeFolders[key] = it }
+            } ?: run { madeFolders.values.remove(at); return@withLock null }
+        }
+        at
+    }
+
+    /** [ask], or null where Apple says no to it (400, 403, 404): the playlist is then made outside the folder, rather than not at all. */
+    private suspend fun <T> refusedIsNull(ctx: Env, ask: suspend () -> T?): T? = try {
+        ask()
+    } catch (e: ProviderException) {
+        if (e.code !in setOf(400, 403, 404)) throw e
+        ctx.log(id, "a playlist folder was refused (${e.code}): the playlist is made outside it")
+        null
+    }
+
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? {
         if (MusicProvider.isLibrary(playlistId) || playlistId.startsWith(CATALOG_PREFIX)) return null
         val a = api(ctx, "GET", "$API/v1/me/library/playlists/$playlistId")["data"][0]["attributes"]
@@ -437,8 +501,12 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
     }
 
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
-        val j = api(ctx, "POST", "$API/v1/me/library/playlists",
-            jsonObj("attributes" to mapOf("name" to name, "description" to description)))
+        val attributes = mapOf("name" to name, "description" to description)
+        val folder = MusicProvider.folderToMakeIn().takeIf { makesFolders && it.isNotEmpty() }?.let { folderFor(ctx, it) }
+        val j = folder?.let { f ->
+            refusedIsNull(ctx) { api(ctx, "POST", "$API/v1/me/library/playlists", jsonObj("attributes" to attributes, "relationships" to parent(f)), probe = true) }
+                .also { if (it == null) madeFolders.values.remove(f) }
+        } ?: api(ctx, "POST", "$API/v1/me/library/playlists", jsonObj("attributes" to attributes))
         val pid = j["data"][0]["id"].str ?: throw ProviderException("Apple Music: playlist not created")
         return Playlist(pid, name, 0)
     }
@@ -692,6 +760,11 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
 
     companion object {
         const val SERVICE = "apple"
+        /** Apple's id for the top of the library's playlists, and the type of a folder in it. */
+        private const val ROOT_FOLDER = "p.playlistsroot"
+        private const val FOLDERS = "library-playlist-folders"
+        /** Folders inside folders, no deeper than this: a loop in an answer ends. */
+        private const val MAX_DEPTH = 20
 
         /** The expiry (epoch ms) a developer token, a JWT, carries in its `exp`; null when it is not one. */
         internal fun jwtExpiry(token: String): Long? = runCatching {

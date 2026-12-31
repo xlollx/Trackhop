@@ -76,7 +76,15 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         val user = Http.enc(creds(ctx).userName)
         val (tracks, totalTracks) = Listening.listenBrainzTracks(api(ctx, "/1/stats/user/$user/recordings?range=$range&count=${Listening.TOP}"))
         val (artists, totalArtists) = Listening.listenBrainzArtists(api(ctx, "/1/stats/user/$user/artists?range=$range&count=${Listening.TOP}"))
-        return Listening.Report(tracks, artists, totalTracks, totalArtists, countsExact = totalTracks > 0 && totalArtists > 0)
+        // The month's plays and those of the month before, for the comparison: an extra, the Hopback stands without.
+        val months = if (period != Listening.Period.MONTH || tracks.isEmpty()) null
+            else try { Listening.listenBrainzMonths(api(ctx, "/1/stats/user/$user/listening-activity?range=$range")) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+        val plays = months?.first ?: 0
+        return Listening.Report(
+            tracks, artists, totalTracks, totalArtists, totalPlays = plays, playsExact = plays > 0, countsExact = totalTracks > 0 && totalArtists > 0,
+            playsBefore = months?.second ?: 0,
+        )
     }
 
     private fun token(ctx: Env): String? = creds(ctx).extra["token"]?.takeIf { it.isNotBlank() }

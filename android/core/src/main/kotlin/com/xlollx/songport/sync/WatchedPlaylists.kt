@@ -135,13 +135,13 @@ object WatchedPlaylists {
      * the news. One that is not read whole, or is suddenly empty, changes nothing: it is looked at again the
      * next day. Never fails; returns how many had something new.
      */
-    suspend fun look(env: Env, now: Long = System.currentTimeMillis(), all: Boolean = false, onStep: (Int, Int) -> Unit = { _, _ -> }): Int {
+    suspend fun look(env: Env, now: Long = System.currentTimeMillis(), all: Boolean = false, reads: LibraryReads = LibraryReads(env), onStep: (Int, Int) -> Unit = { _, _ -> }): Int {
         val todo = waiting(env, now, all)
         var news = 0
         for ((i, w) in todo.withIndex()) {
             onStep(i, todo.size)
             try {
-                if (look(env, w, now)) news++
+                if (look(env, w, now, reads)) news++
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -152,9 +152,9 @@ object WatchedPlaylists {
         return news
     }
 
-    private suspend fun look(env: Env, w: WatchedPlaylist, now: Long): Boolean {
+    private suspend fun look(env: Env, w: WatchedPlaylist, now: Long, reads: LibraryReads): Boolean {
         val p = Providers.byId(w.provider)?.takeIf { it.canRead(env, w.playlistId) } ?: run { failed(env, w, env.text("error_not_connected", Providers.byId(w.provider)?.label(env) ?: w.provider), now); return false }
-        val read = read(env, p, w.playlistId)
+        val read = read(env, p, w.playlistId, reads)
         if (read.gone) { failed(env, w, env.text("finder_list_gone", w.name, p.label(env)), now); return false }
         if (read.shortOf > 0) { failed(env, w, env.text("watch_short", p.label(env), read.tracks.size, read.shortOf), now); return false }
         // Stopped being watched, or its name changed, while the service answered.
@@ -176,9 +176,9 @@ object WatchedPlaylists {
     }
 
     /** A service that lists nothing of its own (links only) is asked for the songs alone. */
-    private suspend fun read(env: Env, p: MusicProvider, playlistId: String): WholeListing =
+    private suspend fun read(env: Env, p: MusicProvider, playlistId: String, reads: LibraryReads = LibraryReads(env)): WholeListing =
         (synchronized(lock(env)) { SongFile.head(file(env, p.id, playlistId)) }?.count ?: 0).let { known ->
-            if (p.requiresAuth && !p.linkOnly) WholeListing.read(env, p, playlistId, known) else withContext(MusicProvider.FreshRead) { WholeListing.read(env, p, playlistId, known) { null } }
+            withContext(MusicProvider.FreshRead) { WholeListing.read(env, p, playlistId, known) { if (p.requiresAuth && !p.linkOnly) reads.playlists(p) else null } }
         }
 
     private fun failed(env: Env, w: WatchedPlaylist, why: String, now: Long) {

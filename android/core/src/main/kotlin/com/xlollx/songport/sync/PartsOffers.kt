@@ -66,8 +66,13 @@ object PartsOffers {
 
     /** Those done by themselves that still hold, the newest first, by key: a song matched otherwise since is no longer one of them. */
     fun applied(d: StoreData): List<Pair<String, PartsOffer>> = d.partsOffers.entries
-        .filter { (k, o) -> o.applied > 0 && !o.refused && SongParts.of(d, k).map { it.id } == o.parts.map { it.id } }
+        .filter { (k, o) -> holds(d, k, o) }
         .sortedByDescending { it.value.applied }.map { it.key to it.value }
+
+    private fun holds(d: StoreData, key: String, o: PartsOffer) = o.applied > 0 && !o.refused && SongParts.of(d, key).map { it.id } == o.parts.map { it.id }
+
+    /** Whether the match kept under [key], written [at], is one of [applied] and not a choice the person made after it. */
+    fun isOwn(d: StoreData, key: String, at: Long): Boolean = d.partsOffers[key]?.let { at <= it.applied && holds(d, key, it) } == true
 
     /** One of [applied], to show as a proposal is shown. */
     fun shown(key: String, o: PartsOffer) = Shown(key, o.one.track(), o.parts.map { it.track() }, o.numbers, merge = false)
