@@ -5809,9 +5809,8 @@
     <string name="ai_songs_half">已停止。目前已读取播放列表：%1$d / %2$d</string>
     <string name="ai_songs_none">没有找到名单上艺术家的歌曲。</string>
     <string name="ai_songs_why_id">社区名单上的艺术家</string>
-    <string name="ai_songs_why_name">社区名单上的艺术家（按名字识别）</string>
     <string name="ai_songs_same_title">与名单上的艺术家同名</string>
-    <string name="ai_songs_same_note">往往是另一个人：不计入。</string>
+    <string name="ai_songs_same_note">仅按名称找到，因此并不确定。移除前请逐一确认。</string>
     <string name="ai_songs_guest_title">有名单上的艺术家参与</string>
     <string name="ai_songs_guest_note">主要艺术家不在名单上：不计入。</string>
     <string name="ai_songs_why_guest">参与：%1$s（在社区名单上）</string>
@@ -5823,7 +5822,7 @@
         <item quantity="other">将 %1$d 首歌曲移到</item>
     </plurals>
     <string name="ai_songs_where">来自 %1$s 的这些播放列表：%2$s</string>
-    <string name="ai_songs_undo_note">可以在本页撤销。</string>
+    <string name="ai_songs_undo_note">可以在此页面撤销。会保留最近 %1$d 次更改。</string>
     <string name="ai_songs_block_too">同时屏蔽这些艺术家，避免同步再次添加他们的歌曲</string>
     <string name="ai_songs_block">在同步中屏蔽</string>
     <plurals name="ai_songs_blocked">
@@ -5908,4 +5907,9 @@
     <string name="likes_date_make_desc">如果想让全部歌曲按日期排列，Trackhop 可以在 %1$s 上创建一个包含你所有服务中喜欢歌曲的歌单，并保持更新。你喜欢的歌曲保持原样。</string>
     <string name="likes_date_done">Trackhop 正在用你各服务（%2$d）中喜欢的歌曲创建“%1$s”，并会保持更新（%3$s）：频率可在它的同步中更改，服务可在“工具 › %4$s”中更改。</string>
     <string name="whats_new_26_more_likes">喜欢的歌曲会按你标记的日期从最早到最新依次加入；“把所有喜欢的歌曲按日期放进一个歌单”会把你所有服务中的合在一起。</string>
+    <string name="ai_songs_not_read_back">Trackhop 无法重新读取“%1$s”来确认歌曲是否已在其中，因此没有移除任何歌曲。它们现在可能同时在两个播放列表中。</string>
+    <string name="ai_songs_figures">确定：%1$d，待确认：%2$d</string>
+    <string name="ai_songs_why_same">与名单中的艺术家同名，可能是另一个人</string>
+    <string name="ai_songs_sync_removes">此同步也会在 %1$s 上移除它们：%2$s</string>
+    <string name="ai_songs_sync_back">此同步会把它们放回去：%1$s</string>
 </resources>
