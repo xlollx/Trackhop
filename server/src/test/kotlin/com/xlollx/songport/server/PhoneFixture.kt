@@ -81,8 +81,9 @@ internal class PhoneFixture(data: File, port: Int = 0, /** Put after every text 
         val now = 1_798_200_000_000L.coerceAtMost(System.currentTimeMillis())
         fun ref(s: Int, name: String) = PlaylistRef(services[s].id, name, name)
         fun sync(id: String, name: String, from: Int, to: Int, color: String?, report: SyncReport?) {
-            report?.let { env.store.addReport(it) }
-            env.store.upsertJob(SyncJob(id, name, ref(from, name), ref(to, name), Schedule.DAILY, at = "09:00", color = color, lastRunEpoch = report?.startedEpoch ?: 0, lastReportId = report?.id))
+            val job = SyncJob(id, name, ref(from, name), ref(to, name), Schedule.DAILY, at = "09:00", color = color, lastRunEpoch = report?.startedEpoch ?: 0, lastReportId = report?.id)
+            report?.let { env.store.addReport(it.of(job)) }
+            env.store.upsertJob(job)
         }
         fun report(id: String, job: String, name: String, hoursAgo: Int) = SyncReport(id, job, name, now - hoursAgo * 3_600_000L, 42_000, sourceCount = 40, targetCount = 38)
         // How Road songs was on Deezer the day before its last run: the way back on that run's card.
