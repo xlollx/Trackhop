@@ -5892,6 +5892,77 @@
     <string name="hopback_left_whole">tutti i brani</string>
     <string name="whats_new_26_more_leftout">In Hopback e nelle Statistiche di sempre un brano è una riga sola, con gli ascolti del singolo e dell\'album sommati. I brani e gli artisti che non vuoi lì (canzoni per bambini, suoni per dormire) si possono escludere dal menu della riga.</string>
     <string name="lifetime_left_out_note">I totali di tutto il file contano ancora ciò che hai escluso.</string>
+    <string name="prof_title">Profili delle sync</string>
+    <string name="prof_settings_desc">Opzioni salvate una volta, da dare a qualsiasi sync</string>
+    <string name="prof_intro">Un profilo è un insieme di opzioni di una sync con un nome. La sync a cui lo dai ne prende una copia: se poi cambi o elimini il profilo, nessuna sync cambia.</string>
+    <string name="prof_empty">Ancora nessun profilo. Creane uno qui, oppure seleziona una sync e salva le sue opzioni.</string>
+    <string name="prof_new">Nuovo profilo</string>
+    <string name="prof_edit">Modifica profilo</string>
+    <string name="prof_name">Nome del profilo</string>
+    <string name="prof_name_taken">Un altro profilo ha già questo nome.</string>
+    <string name="prof_editor_intro">Quello che resta su «Lascia com’è» non fa parte del profilo: ogni sync tiene il suo. Un profilo non contiene mai playlist, servizi o account.</string>
+    <string name="prof_set">Imposta</string>
+    <string name="prof_renews">L’origine si rinnova da sola</string>
+    <string name="prof_removes_later">Ti viene chiesto di nuovo prima di darlo a una sync.</string>
+    <string name="prof_where_taken">Solo dove la destinazione lo accetta</string>
+    <string name="prof_delete">Elimina profilo</string>
+    <string name="prof_delete_keep">Le sync che l’hanno ricevuto tengono le loro opzioni.</string>
+    <string name="prof_more">e altri %1$d</string>
+    <string name="prof_can_remove">Può togliere brani</string>
+    <string name="prof_apply">Applica un profilo</string>
+    <string name="prof_from_sync">Salva le opzioni di questa sync come profilo</string>
+    <string name="prof_what_changes">Che cosa cambia</string>
+    <plurals name="prof_row_waits">
+        <item quantity="one">%d sync, dopo il tuo sì qui sotto</item>
+        <item quantity="other">%d sync, dopo il tuo sì qui sotto</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="one">%d sync ce l’ha già</item>
+        <item quantity="other">%d sync ce l’hanno già</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="one">%1$d sync tiene il suo: %2$s</item>
+        <item quantity="other">%1$d sync tengono il loro: %2$s</item>
+    </plurals>
+    <string name="prof_why_multi">parte di una sync multipla o di una playlist condivisa</string>
+    <string name="prof_why_radio">le sync da radio hanno regole loro</string>
+    <string name="prof_why_two_way">bidirezionale, si imposta nel suo editor</string>
+    <string name="prof_why_archive">un archivio non toglie e non riordina mai</string>
+    <string name="prof_why_no_mirror">conta solo con «Rispecchia le rimozioni»</string>
+    <string name="prof_why_order">la destinazione non si può riordinare</string>
+    <string name="prof_why_cover">la destinazione non accetta copertine</string>
+    <string name="prof_why_stars">non è un file playlist verso un server che accetta le stelle</string>
+    <string name="prof_n_set">%1$d impostate</string>
+    <string name="prof_removals_yes">Sì, possono togliere brani</string>
+    <string name="prof_without_yes">Senza questa spunta le rimozioni restano come sono e il resto si applica.</string>
+    <string name="prof_nothing">Niente da cambiare: queste sync hanno già queste opzioni o tengono le loro.</string>
+    <string name="prof_nothing_else">Senza il tuo sì non c’è altro da cambiare.</string>
+    <string name="prof_copy_note">Le sync ne prendono una copia. Se poi cambi il profilo, restano come sono.</string>
+    <string name="prof_start_from">Parti da un profilo</string>
+    <string name="prof_used">Le sue opzioni sono già impostate qui sotto. Puoi ancora cambiarle una per una.</string>
+    <string name="prof_new_removes">Questo profilo toglie anche brani: ciò che esce dall’origine esce anche dalla destinazione.</string>
+    <string name="prof_new_removes_freely">Anche le rimozioni grandi si fanno senza chiedertelo.</string>
+    <plurals name="prof_row_changes">
+        <item quantity="one">%d sync cambia</item>
+        <item quantity="other">%d sync cambiano</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="one">%1$d sync comincerebbe a togliere brani (%2$s): ciò che esce dalla sua origine esce anche dalla sua destinazione.</item>
+        <item quantity="other">%1$d sync comincerebbero a togliere brani (%2$s): ciò che esce dalla loro origine esce anche dalla loro destinazione.</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="one">%1$d sync farebbe anche rimozioni grandi senza chiedertelo (%2$s).</item>
+        <item quantity="other">%1$d sync farebbero anche rimozioni grandi senza chiedertelo (%2$s).</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">Profili delle sync (Opzioni › Profili delle sync): opzioni con un nome, da dare a molte sync in una volta.</string>
+    <string name="stars_loved_note">Su %1$s cinque stelle vogliono dire anche “mi piace”: un brano che le riceve finisce lì tra i tuoi preferiti.</string>
+    <string name="stars_replace">Sostituisci le stelle che ho dato su %1$s</string>
+    <string name="stars_replace_desc">Spento: quello che hai votato lì tiene le tue stelle, solo il resto prende quelle del file. Vale per tutte le sync verso %1$s.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">Vale anche per %1$d altra sync verso %2$s: %3$s.</item>
+        <item quantity="other">Vale anche per altre %1$d sync verso %2$s: %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">Le stelle di una libreria iTunes si possono copiare anche su Plex; quelle che hai dato su Plex restano, se non dici diversamente.</string>
     <string name="ai_songs_title">Brani fatti con l\'AI</string>
     <string name="ai_songs_row">Quanti dei tuoi brani sono di artisti elencati come AI.</string>
     <string name="ai_songs_note">Trackhop cerca gli artisti presenti in un elenco pubblico della comunità: non giudica un brano dal suono. Quindi il numero è un minimo, e l\'elenco può sbagliare.</string>

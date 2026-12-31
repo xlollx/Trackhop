@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">A sign-in has expired</string>
     <string name="web_event_removals_held">Removals wait for your confirmation</string>
     <string name="web_event_songs_notfound">Songs are not found for the first time</string>
+    <string name="web_prof_see">See what changes</string>
+    <string name="web_prof_saved">Profile “%1$s” saved. No sync changed.</string>
+    <string name="web_prof_deleted">Profile deleted. The syncs that were given it keep their options.</string>
+    <string name="web_prof_needs">Give the profile a name and at least one option.</string>
+    <string name="web_prof_yes_first">Nothing changed: this profile only lets the syncs remove songs, and that needs your tick.</string>
 </resources>

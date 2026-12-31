@@ -147,7 +147,7 @@ internal fun Web.bulkEditPage(r: Web.Req, ticked: List<SyncJob>) {
 <label for="at">${th("web_at_with_a_timing_picked_here")}</label><input type="time" id="at" name="at" value=""><p class="muted">${h(serverClock())}</p>
 <label for="pick">${th("web_colour_or_label")}</label><select id="pick" name="pick"><option value="keep">${th("web_leave_as_they_are")}</option><option value="none">${th("sched_none")}</option>$colours</select>
 ${if (removable > 0) """<label for="changes">${th("web_when_the_source_changes")}</label><select id="changes" name="changes"><option value="">${th("web_leave_as_they_are")}</option><option value="add">${th("web_only_add_new_tracks")}</option><option value="mirror">${th("web_copy_the_latest_version_removals")}</option></select><p class="muted">${th("web_for_of_them_two_way_syncs", removable)}</p>""" else ""}
-${if (rateable > 0) """<label for="ratings">${th("web_star_ratings")}</label><select id="ratings" name="ratings"><option value="">${th("web_leave_as_they_are")}</option><option value="off">${th("web_dont_copy_them")}</option><option value="own">${th("web_copy_the_stars_set_by_hand")}</option><option value="all">${th("web_copy_them_and_the_album_derived")}</option></select><p class="muted">${th("web_for_of_them_a_playlist_file", rateable)}</p>""" else ""}
+${if (rateable > 0) """<label for="ratings">${th("web_star_ratings")}</label><select id="ratings" name="ratings"><option value="">${th("web_leave_as_they_are")}</option><option value="off">${th("web_dont_copy_them")}</option><option value="own">${th("web_copy_the_stars_set_by_hand")}</option><option value="all">${th("web_copy_them_and_the_album_derived")}</option></select><p class="muted">${th("web_for_of_them_a_playlist_file", rateable)}</p>${starsKept(starsTargets(jobs.filter { BulkEdit.takesRatings(it) }), jobs.mapTo(HashSet()) { it.id })}""" else ""}
 $orderPart
 $renewPart
 $matchPart
@@ -164,6 +164,7 @@ internal fun Web.bulkEditApply(r: Web.Req, ticked: List<SyncJob>) {
     val options = BulkOptions(on("keeporder"), on("renews"), on("strictness"), on("explicit"), on("samealbum"), on("studioonly"), on("artistsdiffer"))
     val n = runCatching { applyBulk(ids, change, pick, r.form["changes"].orEmpty().ifEmpty { null }, r.form["ratings"].orEmpty().ifEmpty { null }, options) }
         .getOrElse { return redirect(r.ex, "/?select=1&err=${q(it.message ?: tx("web_error"))}") }
+    saveStarsKept(r.form, r.form["ratings"] in setOf("own", "all"))
     redirect(r.ex, "/?ok=${q(tp("bulk_done", n, n))}")
 }
 

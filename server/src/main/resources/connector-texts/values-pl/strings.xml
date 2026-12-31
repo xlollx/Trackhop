@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">Logowanie wygasło</string>
     <string name="web_event_removals_held">Usunięcia czekają na twoje potwierdzenie</string>
     <string name="web_event_songs_notfound">Utwory po raz pierwszy nie zostały znalezione</string>
+    <string name="web_prof_see">Zobacz, co się zmieni</string>
+    <string name="web_prof_saved">Profil „%1$s” zapisany. Żadna synchronizacja się nie zmieniła.</string>
+    <string name="web_prof_deleted">Profil usunięty. Synchronizacje, które go dostały, zachowują swoje opcje.</string>
+    <string name="web_prof_needs">Nadaj profilowi nazwę i co najmniej jedną opcję.</string>
+    <string name="web_prof_yes_first">Nic się nie zmieniło: ten profil tylko pozwala synchronizacjom usuwać utwory, a to wymaga zaznaczenia.</string>
 </resources>

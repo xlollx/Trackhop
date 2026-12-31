@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">Um login expirou</string>
     <string name="web_event_removals_held">Remoções aguardam a sua confirmação</string>
     <string name="web_event_songs_notfound">Músicas não são encontradas pela primeira vez</string>
+    <string name="web_prof_see">Ver o que muda</string>
+    <string name="web_prof_saved">Perfil “%1$s” salvo. Nenhuma sincronização mudou.</string>
+    <string name="web_prof_deleted">Perfil excluído. As sincronizações que o receberam mantêm suas opções.</string>
+    <string name="web_prof_needs">Dê ao perfil um nome e pelo menos uma opção.</string>
+    <string name="web_prof_yes_first">Nada mudou: este perfil só permite que as sincronizações removam músicas, e isso precisa da sua marcação.</string>
 </resources>

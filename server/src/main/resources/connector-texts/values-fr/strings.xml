@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">Une connexion a expiré</string>
     <string name="web_event_removals_held">Des suppressions attendent votre confirmation</string>
     <string name="web_event_songs_notfound">Des titres sont introuvables pour la première fois</string>
+    <string name="web_prof_see">Voir ce qui change</string>
+    <string name="web_prof_saved">Profil « %1$s » enregistré. Aucune synchro n’a changé.</string>
+    <string name="web_prof_deleted">Profil supprimé. Les synchros qui l’ont reçu gardent leurs options.</string>
+    <string name="web_prof_needs">Donne au profil un nom et au moins une option.</string>
+    <string name="web_prof_yes_first">Rien n’a changé : ce profil laisse seulement les synchros retirer des titres, et il faut ta coche.</string>
 </resources>

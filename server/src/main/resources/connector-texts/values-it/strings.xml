@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">Un accesso è scaduto</string>
     <string name="web_event_removals_held">Delle rimozioni aspettano la tua conferma</string>
     <string name="web_event_songs_notfound">Dei brani non vengono trovati per la prima volta</string>
+    <string name="web_prof_see">Vedi che cosa cambia</string>
+    <string name="web_prof_saved">Profilo «%1$s» salvato. Nessuna sync è cambiata.</string>
+    <string name="web_prof_deleted">Profilo eliminato. Le sync che l’hanno ricevuto tengono le loro opzioni.</string>
+    <string name="web_prof_needs">Dai al profilo un nome e almeno un’opzione.</string>
+    <string name="web_prof_yes_first">Non è cambiato niente: questo profilo permette solo alle sync di togliere brani, e per questo serve la tua spunta.</string>
 </resources>

@@ -382,6 +382,7 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
     val t = b["target"] as? JsonObject ?: return error(400, "\"target\" is needed: {\"service\": \"…\", \"playlist\": \"<id>\"}, or without playlist for a new one.")
     val src = s.text("service")?.let { Providers.byId(it) } ?: return error(404, "No source service with that id: see GET /api/v1/services.")
     // A radio connector or Shazam: the station's or Shazam's own sync (ApiRadio.kt).
+    if (b.text("profile") != null && (RadioConnectors.isRadio(src.id) || src.id == RadioConnectors.SHAZAM)) return error(400, "A radio or Shazam sync takes no profile.")
     if (RadioConnectors.isRadio(src.id)) return createRadioSyncFromApi(b, src, t, givenId, json, error)
     if (src.id == RadioConnectors.SHAZAM) return createShazamSyncFromApi(b, t, givenId, json, error)
     val dst = t.text("service")?.let { Providers.byId(it) } ?: return error(404, "No target service with that id: see GET /api/v1/services.")
@@ -414,7 +415,7 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
     }.getOrElse { return if (it is IllegalArgumentException) error(400, it.message ?: "Wrong request.") else error(502, it.message ?: it.javaClass.simpleName) }
     val job = runCatching {
         val base = SyncJob(id = givenId ?: UUID.randomUUID().toString(), name = b.text("name") ?: chosen.third, source = chosen.first, target = chosen.second)
-        grouped(coloured(matched(matching(withOwnFiles(ratings(changed(linked(timed(base, b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(env, j) else j }, b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
+        grouped(coloured(matched(matching(withOwnFiles(ratings(changed(linked(timed(startedFrom(base, b), b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(env, j) else j }, b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
             .let { j -> pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals")) }
     }.getOrElse { return error(400, it.message ?: "Wrong request.") }
     val held = (b["ownFilesHeld"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content.orEmpty() }
@@ -427,6 +428,7 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
     json(201, buildJsonObject {
         Api.job(env, env.store.job(job.id) ?: job, false).forEach { (k, v) -> put(k, v) }
         warning?.let { put("warning", it) }
+        withheld(job, b)?.let { put("profileNote", it) }
     })
 }
 

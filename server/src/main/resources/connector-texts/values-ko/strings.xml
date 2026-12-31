@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">로그인이 만료됨</string>
     <string name="web_event_removals_held">삭제가 확인을 기다림</string>
     <string name="web_event_songs_notfound">처음으로 찾지 못한 곡이 생김</string>
+    <string name="web_prof_see">바뀌는 내용 보기</string>
+    <string name="web_prof_saved">프로필 ‘%1$s’을(를) 저장했습니다. 바뀐 동기화는 없습니다.</string>
+    <string name="web_prof_deleted">프로필을 삭제했습니다. 이미 적용한 동기화의 옵션은 그대로입니다.</string>
+    <string name="web_prof_needs">프로필에 이름과 옵션을 하나 이상 지정하세요.</string>
+    <string name="web_prof_yes_first">바뀐 것이 없습니다. 이 프로필은 곡 삭제 허용뿐이며, 체크가 필요합니다.</string>
 </resources>

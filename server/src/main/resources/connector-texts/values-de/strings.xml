@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">Eine Anmeldung ist abgelaufen</string>
     <string name="web_event_removals_held">Entfernungen warten auf deine Bestätigung</string>
     <string name="web_event_songs_notfound">Titel werden zum ersten Mal nicht gefunden</string>
+    <string name="web_prof_see">Zeigen, was sich ändert</string>
+    <string name="web_prof_saved">Profil „%1$s“ gespeichert. Kein Sync wurde geändert.</string>
+    <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
+    <string name="web_prof_needs">Gib dem Profil einen Namen und mindestens eine Option.</string>
+    <string name="web_prof_yes_first">Nichts geändert: Dieses Profil lässt die Syncs nur Titel entfernen, und dafür braucht es deinen Haken.</string>
 </resources>

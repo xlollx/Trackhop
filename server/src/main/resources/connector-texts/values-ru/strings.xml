@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">Срок входа истёк</string>
     <string name="web_event_removals_held">Удаления ждут вашего подтверждения</string>
     <string name="web_event_songs_notfound">Треки не найдены впервые</string>
+    <string name="web_prof_see">Посмотреть, что изменится</string>
+    <string name="web_prof_saved">Профиль «%1$s» сохранён. Ни одна синхронизация не изменилась.</string>
+    <string name="web_prof_deleted">Профиль удалён. Синхронизации, которые его получили, сохранят свои настройки.</string>
+    <string name="web_prof_needs">Дайте профилю название и хотя бы одну настройку.</string>
+    <string name="web_prof_yes_first">Ничего не изменилось: этот профиль только разрешает удалять треки, а для этого нужна ваша отметка.</string>
 </resources>

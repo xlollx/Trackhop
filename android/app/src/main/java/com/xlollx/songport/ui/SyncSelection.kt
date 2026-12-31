@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlaylistRemove
@@ -75,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.providers.RatingWriter
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.sync.BulkEdit
 import com.xlollx.songport.sync.Schedules
@@ -233,7 +235,7 @@ fun SelectionHeader(count: Int, allShown: Boolean, onClose: () -> Unit, onToggle
 @Composable
 fun SelectionBar(
     onSchedule: () -> Unit, onRemovals: () -> Unit, onOnOff: () -> Unit, onRun: () -> Unit, onColor: () -> Unit, onDelete: () -> Unit,
-    modifier: Modifier = Modifier, onRatings: (() -> Unit)? = null, onOptions: (() -> Unit)? = null,
+    modifier: Modifier = Modifier, onRatings: (() -> Unit)? = null, onOptions: (() -> Unit)? = null, onProfile: (() -> Unit)? = null,
 ) {
     var more by remember { mutableStateOf(false) }
     Surface(
@@ -246,7 +248,7 @@ fun SelectionBar(
             BarAction(Icons.Outlined.PowerSettingsNew, stringResource(R.string.bulk_on_off), Modifier.weight(1f), onOnOff)
             BarAction(Icons.Filled.PlayArrow, stringResource(R.string.run_now), Modifier.weight(1f), onRun)
             Box(Modifier.weight(1f)) {
-                BarAction(Icons.Filled.MoreVert, stringResource(R.string.more_actions), Modifier.fillMaxWidth()) { more = true }
+                BarAction(Icons.Filled.MoreVert, stringResource(R.string.more_actions), Modifier.fillMaxWidth().testTag("bulk_more")) { more = true }
                 DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.bulk_color)) }, leadingIcon = { Icon(Icons.Outlined.Palette, null) },
@@ -261,6 +263,11 @@ fun SelectionBar(
                     if (onOptions != null) DropdownMenuItem(
                         text = { Text(stringResource(R.string.bulk_options)) }, leadingIcon = { Icon(Icons.Outlined.Tune, null) },
                         onClick = { more = false; onOptions() }, modifier = Modifier.testTag("bulk_more_options"),
+                    )
+                    // A set of options kept under a name (ui/SyncProfiles).
+                    if (onProfile != null) DropdownMenuItem(
+                        text = { Text(stringResource(R.string.prof_apply)) }, leadingIcon = { Icon(Icons.Outlined.Bookmarks, null) },
+                        onClick = { more = false; onProfile() }, modifier = Modifier.testTag("bulk_more_profile"),
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
@@ -304,7 +311,7 @@ private fun FieldHead(label: String, state: String?, strong: Boolean = false) {
 }
 
 @Composable
-private fun SheetHead(title: String, count: Int) {
+internal fun SheetHead(title: String, count: Int) {
     Column {
         Text(title, style = MaterialTheme.typography.titleLarge)
         Text(pluralStringResource(R.plurals.bulk_for_n, count, count), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -312,11 +319,11 @@ private fun SheetHead(title: String, count: Int) {
 }
 
 @Composable
-private fun SheetButtons(count: Int, enabled: Boolean, onCancel: () -> Unit, onApply: () -> Unit) {
+internal fun SheetButtons(count: Int, enabled: Boolean, onCancel: () -> Unit, one: String? = null, onApply: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.cancel)) }
         Button(onClick = onApply, enabled = enabled, modifier = Modifier.weight(1f).height(52.dp).testTag("bulk_apply")) {
-            Text(pluralStringResource(R.plurals.bulk_apply_n, count, count), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(one?.takeIf { count == 1 } ?: pluralStringResource(R.plurals.bulk_apply_n, count, count), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -595,10 +602,13 @@ private fun starsOf(job: SyncJob): BulkEdit.Ratings = when {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BulkRatingsSheet(jobs: List<SyncJob>, onDismiss: () -> Unit, onApply: (BulkEdit.Ratings) -> Unit) {
+fun BulkRatingsSheet(d: StoreData, jobs: List<SyncJob>, onDismiss: () -> Unit, onApply: (BulkEdit.Ratings, Map<String, Boolean>) -> Unit) {
     val mine = jobs.filter { BulkEdit.takesRatings(it) }
     val common = BulkEdit.common(mine) { starsOf(it) }
     val copying = mine.count { it.copyRatings }
+    // The accounts among the targets that keep the stars given there (StarsKept), and those whose choice was changed here.
+    val keepers = remember(mine) { starKeepers(mine) }
+    var flipped by rememberSaveable { mutableStateOf(listOf<String>()) }
     var choice by rememberSaveable { mutableStateOf(common?.name.orEmpty()) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -607,8 +617,13 @@ fun BulkRatingsSheet(jobs: List<SyncJob>, onDismiss: () -> Unit, onApply: (BulkE
             ChoiceRow(stringResource(R.string.bulk_off), stringResource(R.string.bulk_ratings_off_desc), choice == BulkEdit.Ratings.OFF.name, "bulk_choice_off") { choice = BulkEdit.Ratings.OFF.name }
             ChoiceRow(stringResource(R.string.bulk_ratings_own), stringResource(R.string.bulk_ratings_own_desc), choice == BulkEdit.Ratings.OWN.name, "bulk_choice_own") { choice = BulkEdit.Ratings.OWN.name }
             ChoiceRow(stringResource(R.string.editor_copy_computed_ratings), stringResource(R.string.editor_copy_computed_ratings_desc), choice == BulkEdit.Ratings.ALL.name, "bulk_choice_all") { choice = BulkEdit.Ratings.ALL.name }
+            if (choice.isNotEmpty() && choice != BulkEdit.Ratings.OFF.name) keepers.forEach { p ->
+                StarsKept(d, p, mine.mapTo(HashSet()) { it.id }, RatingWriter.replaces(d, p) != (p.id in flipped)) { flipped = if (p.id in flipped) flipped - p.id else flipped + p.id }
+            }
             if (mine.size < jobs.size) Note(stringResource(R.string.bulk_ratings_skipped))
-            SheetButtons(jobs.size, enabled = choice.isNotEmpty() && choice != common?.name, onCancel = onDismiss) { onApply(BulkEdit.Ratings.valueOf(choice)) }
+            SheetButtons(jobs.size, enabled = choice.isNotEmpty() && (choice != common?.name || flipped.isNotEmpty() && choice != BulkEdit.Ratings.OFF.name), onCancel = onDismiss) {
+                onApply(BulkEdit.Ratings.valueOf(choice), keepers.filter { it.id in flipped }.associate { it.id to !RatingWriter.replaces(d, it) })
+            }
         }
     }
 }

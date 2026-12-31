@@ -5898,6 +5898,77 @@
     <string name="hopback_left_whole">todas as músicas</string>
     <string name="whats_new_26_more_leftout">No Hopback e nas estatísticas de sempre, uma música é uma linha só, com as reproduções do single e do álbum somadas. Músicas e artistas que você não quer ali (músicas infantis, sons para dormir) podem ficar de fora pelo menu da linha.</string>
     <string name="lifetime_left_out_note">Os totais do arquivo inteiro ainda contam o que você deixou de fora.</string>
+    <string name="prof_title">Perfis de sincronização</string>
+    <string name="prof_settings_desc">Opções salvas uma vez, para qualquer sincronização</string>
+    <string name="prof_intro">Um perfil é um conjunto de opções de sincronização com um nome. A sincronização que o recebe fica com uma cópia: se depois você mudar ou excluir o perfil, nenhuma sincronização muda.</string>
+    <string name="prof_empty">Ainda não há perfis. Crie um aqui, ou selecione uma sincronização e salve as opções dela.</string>
+    <string name="prof_new">Novo perfil</string>
+    <string name="prof_edit">Editar perfil</string>
+    <string name="prof_name">Nome do perfil</string>
+    <string name="prof_name_taken">Outro perfil já tem este nome.</string>
+    <string name="prof_editor_intro">O que fica em “Deixar como está” não faz parte do perfil: cada sincronização mantém o seu. Um perfil nunca guarda playlists, serviços nem contas.</string>
+    <string name="prof_set">Definir</string>
+    <string name="prof_renews">A origem se renova sozinha</string>
+    <string name="prof_removes_later">Você será perguntado de novo antes de uma sincronização receber isto.</string>
+    <string name="prof_where_taken">Só onde o destino aceita</string>
+    <string name="prof_delete">Excluir perfil</string>
+    <string name="prof_delete_keep">As sincronizações que o receberam mantêm suas opções.</string>
+    <string name="prof_more">e mais %1$d</string>
+    <string name="prof_can_remove">Pode remover músicas</string>
+    <string name="prof_apply">Aplicar um perfil</string>
+    <string name="prof_from_sync">Salvar as opções desta sincronização como perfil</string>
+    <string name="prof_what_changes">O que muda</string>
+    <plurals name="prof_row_waits">
+        <item quantity="one">%d sincronização, depois do seu sim abaixo</item>
+        <item quantity="other">%d sincronizações, depois do seu sim abaixo</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="one">%d sincronização já tem isso</item>
+        <item quantity="other">%d sincronizações já têm isso</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="one">%1$d sincronização mantém o seu: %2$s</item>
+        <item quantity="other">%1$d sincronizações mantêm o seu: %2$s</item>
+    </plurals>
+    <string name="prof_why_multi">parte de uma sincronização múltipla ou de uma playlist compartilhada</string>
+    <string name="prof_why_radio">sincronizações de rádio têm regras próprias</string>
+    <string name="prof_why_two_way">bidirecional, definida no próprio editor</string>
+    <string name="prof_why_archive">um arquivo nunca remove nem reordena</string>
+    <string name="prof_why_no_mirror">só vale com “Espelhar remoções”</string>
+    <string name="prof_why_order">o destino não pode ser ordenado</string>
+    <string name="prof_why_cover">o destino não aceita capa</string>
+    <string name="prof_why_stars">não é um arquivo de playlist para um servidor que aceita estrelas</string>
+    <string name="prof_n_set">%1$d definidas</string>
+    <string name="prof_removals_yes">Sim, podem remover músicas</string>
+    <string name="prof_without_yes">Sem esta marcação, as remoções ficam como estão e o resto é aplicado.</string>
+    <string name="prof_nothing">Nada a mudar: estas sincronizações já têm estas opções ou mantêm as suas.</string>
+    <string name="prof_nothing_else">Sem o seu sim, não há mais nada a mudar.</string>
+    <string name="prof_copy_note">As sincronizações ficam com uma cópia. Se depois você mudar o perfil, elas continuam como estão.</string>
+    <string name="prof_start_from">Começar com um perfil</string>
+    <string name="prof_used">As opções dele já estão preenchidas abaixo. Você ainda pode mudar cada uma.</string>
+    <string name="prof_new_removes">Este perfil também remove músicas: o que sai da origem sai também do destino.</string>
+    <string name="prof_new_removes_freely">Mesmo remoções grandes são feitas sem perguntar.</string>
+    <plurals name="prof_row_changes">
+        <item quantity="one">%d sincronização muda</item>
+        <item quantity="other">%d sincronizações mudam</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="one">%1$d sincronização começaria a remover músicas (%2$s): o que sai da origem sai também do destino.</item>
+        <item quantity="other">%1$d sincronizações começariam a remover músicas (%2$s): o que sai da origem sai também do destino.</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="one">%1$d sincronização faria até remoções grandes sem perguntar (%2$s).</item>
+        <item quantity="other">%1$d sincronizações fariam até remoções grandes sem perguntar (%2$s).</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">Perfis de sincronização (Configurações › Perfis de sincronização): opções com um nome, para aplicar a muitas sincronizações de uma vez.</string>
+    <string name="stars_loved_note">No %1$s, cinco estrelas também significam “curtida”: a música que as recebe entra nas suas curtidas lá.</string>
+    <string name="stars_replace">Substituir as estrelas que dei no %1$s</string>
+    <string name="stars_replace_desc">Desativado: o que você avaliou lá mantém suas estrelas e só o resto recebe as do arquivo. Vale para todas as sincronizações para %1$s.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">Isso vale também para %1$d outra sincronização para %2$s: %3$s.</item>
+        <item quantity="other">Isso vale também para outras %1$d sincronizações para %2$s: %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">As estrelas de uma biblioteca do iTunes também podem ir para o Plex; as que você deu no Plex ficam, a menos que você diga o contrário.</string>
     <string name="ai_songs_title">Músicas feitas com IA</string>
     <string name="ai_songs_row">Quantas das suas músicas são de artistas listados como IA.</string>
     <string name="ai_songs_note">O Trackhop procura artistas de uma lista pública da comunidade: não julga uma música pelo som. Por isso o número é um mínimo, e a lista pode errar.</string>
