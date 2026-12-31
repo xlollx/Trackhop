@@ -6033,6 +6033,14 @@
     </plurals>
     <string name="plugins26_list_unreachable">Não foi possível acessar a lista de plugins. Verifique a conexão e atualize.</string>
     <string name="plugins26_list_refused">O que chegou não é uma lista válida de plugins do Trackhop, então não é usado. Tente mais tarde.</string>
+    <string name="recipe_all_likes_title">Todas as minhas curtidas em uma playlist, por data</string>
+    <string name="recipe_all_likes_desc">As músicas curtidas de todos os seus serviços em uma playlist, as últimas no topo, sempre atualizada.</string>
+    <string name="recipe_all_likes_name">Minhas curtidas por data</string>
+    <string name="likes_date_taken">%1$s aceita o dia de uma curtida: as músicas entram no lugar certo, conforme o dia em que você curtiu.</string>
+    <string name="likes_date_not_taken">%1$s não deixa os apps dizerem quando uma música foi curtida: as novas curtidas ficam acima das que já estão lá, na ordem em que você curtiu. O que você já curte lá nunca muda de lugar.</string>
+    <string name="likes_date_make_desc">Para ter todas por data, o Trackhop pode criar em %1$s uma playlist com as curtidas de todos os seus serviços e mantê-la atualizada. Suas músicas curtidas ficam como estão.</string>
+    <string name="likes_date_done">O Trackhop está criando “%1$s” a partir das músicas curtidas dos seus serviços (%2$d) e vai mantê-la atualizada (%3$s): mude a frequência na sincronização dela, e os serviços em Ferramentas › %4$s.</string>
+    <string name="whats_new_26_more_likes">As curtidas entram da mais antiga para a mais nova, conforme o dia em que você curtiu; “Todas as minhas curtidas em uma playlist, por data” junta as de todos os seus serviços.</string>
     <string name="profile_title">Seguir um perfil</string>
     <string name="profile_lists">As playlists que %1$s criou e deixa todos verem. Cada uma que você marcar é copiada para uma playlist nova.</string>
     <string name="profile_keep">Seguir este perfil</string>

@@ -46,6 +46,7 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
     override val revokeUrl = "https://audius.co/settings"
     override val authDomain: String? get() = "audius.co"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val canSetVisibility = true
     override val searchParallelism = 2

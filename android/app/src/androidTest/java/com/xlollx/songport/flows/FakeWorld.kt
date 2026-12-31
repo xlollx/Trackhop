@@ -92,6 +92,8 @@ object FakeWorld {
     /** Songs a service has beside the ones all of them share, by provider id: found by title and, on the personal server, by artist. */
     val extra = ConcurrentHashMap<String, List<Track>>()
 
+    /** What Jellyfin lists as its own songs (Tools > MusicBrainz tags, Synced lyrics); null: it gives none, and finds songs by title only. */
+    @Volatile var library: List<com.xlollx.songport.providers.LyricsSong>? = null
     /** Who can open a playlist, by its id (true: everyone); empty: the services do not say and cannot change it, as in the seed. */
     val visible = ConcurrentHashMap<String, Boolean>()
 
@@ -107,7 +109,7 @@ object FakeWorld {
 
     fun reset() {
         profile.clear()
-        plays = emptyList(); extra.clear(); visible.clear(); offers = emptyMap()
+        plays = emptyList(); extra.clear(); library = null; visible.clear(); offers = emptyMap()
         folders.clear(); madeIn.clear(); com.xlollx.songport.ui.FolderShelf.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
         hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false
@@ -216,6 +218,10 @@ class FakeProvider(
     override val makesFolders: Boolean get() = serviceId == "deezer" && FakeWorld.folders.isNotEmpty()
     override val canSetCover: Boolean get() = covers
     override suspend fun setPlaylistCover(ctx: Env, playlistId: String, jpeg: ByteArray) { FakeWorld.coversSet += id to playlistId }
+    private val library get() = FakeWorld.library.takeIf { serviceId == "jellyfin" }
+    override val matchesByMbid: Boolean get() = library != null
+    override suspend fun librarySongs(ctx: Env, onProgress: (Int) -> Unit): List<Track> = library.orEmpty().map { it.track }
+    override suspend fun lyricsSongs(ctx: Env, onProgress: (Int) -> Unit) = library.orEmpty()
     /** Jellyfin takes lyrics through its API (Tools › Synced lyrics, from 1.18). */
     override val lyricsSupport: com.xlollx.songport.providers.LyricsSupport
         get() = if (serviceId == "jellyfin") com.xlollx.songport.providers.LyricsSupport.SERVER_API else com.xlollx.songport.providers.LyricsSupport.NONE
