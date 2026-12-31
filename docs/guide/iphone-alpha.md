@@ -40,7 +40,6 @@ Does not work, or not yet:
   every night, use [Trackhop on Docker](docker) or [Desktop](desktop), and the iPhone to look at them;
 - **official sign-ins without a key**: Spotify, TIDAL, Deezer and YouTube Music ask for a free developer key of your own, as on
   Docker. Each service's page in Trackhop says how to get it. **Apple Music's** official way is not there yet;
-- **languages**: many pages are in English only;
 - the Android app's widgets and shortcuts.
 
 ## When you leave the app

@@ -42,7 +42,6 @@ Non funziona, o non ancora:
   Trackhop. Per farle ogni notte usa [Trackhop su Docker](docker) o [Desktop](desktop), e l'iPhone per guardarle;
 - **accessi ufficiali senza chiave**: Spotify, TIDAL, Deezer e YouTube Music chiedono una chiave sviluppatore tua, gratuita, come su
   Docker. La pagina di ogni servizio in Trackhop dice come averla. La via ufficiale di **Apple Music** non c'è ancora;
-- **lingue**: molte pagine sono solo in inglese;
 - i widget e le scorciatoie dell'app Android.
 
 ## Quando esci dall'app
