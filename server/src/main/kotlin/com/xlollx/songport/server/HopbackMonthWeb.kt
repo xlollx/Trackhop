@@ -2,6 +2,7 @@ package com.xlollx.songport.server
 
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.HopbackLeftOut
 import com.xlollx.songport.sync.HopbackMonth
@@ -17,9 +18,18 @@ import kotlinx.serialization.json.put
 
 /**
  * What stands under a Hopback, as in the app ([HopbackMonth]): its month next to the one before, its songs sent to a
- * service as a playlist, and the way to the all-time stats. The API's, the command line's and the assistants' too.
+ * service as a playlist, and the way to the lifetime stats. The API's, the command line's and the assistants' too.
  */
 internal object ServerHopbackMonth {
+    /** The monthly notice of [month] ([com.xlollx.songport.sync.HopbackNotice]): on the Notifications page, and through the channels that take it. */
+    fun tell(env: ServerEnv, month: java.time.YearMonth) {
+        val notice = com.xlollx.songport.sync.HopbackNotice
+        val m = notice.message(env, month, env.locale)
+        val to = notice.channels(env)
+        if (to.isEmpty()) Notify.remember(env, notice.KIND, m, notice.TARGET, emptyList())
+        else Notify.sendAll(env, to, m.copy(text = m.text + "\n" + env.baseUrl.trimEnd('/') + "/tools/hopback"), notice.KIND, notice.TARGET)
+    }
+
     /** "+120", "−45", "±0": the plays more or fewer than the month before. */
     fun signed(n: Int): String = HopbackMonth.sign(n) + "%,d".format(kotlin.math.abs(n))
 
@@ -87,7 +97,15 @@ internal fun Web.hopbackPlaylist(w: Wrapped.Saved, to: String, name: String = ""
     return file to if (here) null else transferOnce(file, title, to)
 }
 
-/** Under the story of [w], in the order of the app: the month before, its songs as a playlist, what is left out, the all-time stats. */
+/** The switch of the monthly notice, off until it is turned on. On an iPhone nothing runs while Trackhop is closed: it says when it comes there. */
+internal fun Web.hopbackNoticeCard(): String {
+    val on = com.xlollx.songport.sync.HopbackNotice.on(env)
+    val where = tx(if (Auth.appRedirect != null) "web_hopback_notice_iphone" else "web_hopback_notice_where")
+    return """<div class="card set-c" id="hb-notice"><form method="post" action="/tools/hopback/notice"><label class="check sw set-r">${PhoneLook.icon("bell")}<span class="set-t"><b>${th("hopback_notice_title")}</b><small>${th("hopback_notice_note")} ${h(where)}</small></span>""" +
+        """<input type="checkbox" name="notice"${if (on) " checked" else ""} onchange="this.form.submit()"></label><noscript><p><button>${th("web_lidarr_save")}</button></p></noscript></form></div>"""
+}
+
+/** Under the story of [w], in the order of the app: the month before, its songs as a playlist, what is left out, the lifetime stats. */
 internal fun Web.hopbackMore(w: Wrapped.Saved): String = buildString {
     val at = "/tools/hopback/${q(w.id)}/"
     ServerHopbackMonth.covers(w)?.let { append("""<p class="muted" id="hb-covers">${h(it)}</p>""") }
@@ -96,13 +114,18 @@ internal fun Web.hopbackMore(w: Wrapped.Saved): String = buildString {
     if (lines.isNotEmpty()) append("""<div class="card" id="hb-before"><h3>${th("hopback_vs_title")}</h3>${lines.joinToString("") { "<p>${h(it)}</p>" }}</div>""")
     val songs = HopbackMonth.songs(env, w.id)
     if (songs.isNotEmpty()) {
-        val opts = transferOptions() + """<option value="${LocalFilesProvider.id}">${h(label(LocalFilesProvider.id))}</option>"""
+        val services = transferTargets().map { it.id to it.label(env) } + (LocalFilesProvider.id to label(LocalFilesProvider.id))
+        // One only: nothing to pick, as in the app.
+        val tiles = services.joinToString("") { (id, name) -> """<label class="tile-s"><input class="sr" type="radio" name="to" value="${h(id)}" required${if (services.size == 1) " checked" else ""}>${logo(id, 48)}<i class="tk" aria-hidden="true">${PhoneLook.icon("check")}</i><span>${h(name)}</span></label>""" }
         append("""<div class="card" id="hb-songs"><h3>${th("hopback_songs_title")}</h3><p class="muted">${thp("hopback_songs_desc", songs.size, songs.size)}</p>""")
-        append("""<form method="post" action="${at}playlist" class="finder"><label for="hb-to" style="margin:0">${th("web_make_it_a_playlist_on")}</label> <select id="hb-to" name="to" style="width:auto;max-width:100%">$opts</select> <button>${th("setlists_make_go")}</button></form></div>""")
+        append("""<form method="post" action="${at}playlist"><div class="strip" role="radiogroup" aria-label="${th("web_make_it_a_playlist_on")}">$tiles</div><button class="hb-go">${th("setlists_make_go")}</button></form></div>$TILES_CSS""")
     } else if (HopbackMonth.tooOld(env, w)) append("""<p class="muted">${th("hopback_songs_old")}</p>""")
     append(leftOutList(w.id))
-    append("""<div class="card"><h3><a href="/tools/lifetime">${th("web_all_time_stats")}</a></h3><p class="muted">${th("hopback_to_lifetime")}</p></div>""")
+    append(discoverLink("/tools/lifetime", tx("discover_lifetime_title"), "bars", tx("hopback_to_lifetime")))
 }
+
+/** The services as round tiles, as the app's ServicePicker: the one picked has its ring and its tick. */
+private const val TILES_CSS = "<style>.strip .tile-s{position:relative;cursor:pointer}.tile-s input:checked~.logo{outline:3px solid var(--accent);outline-offset:2px}.tile-s input:checked~span{font-weight:700}.tile-s input:focus-visible~.logo{outline:3px solid var(--link);outline-offset:2px}.tile-s .tk{display:none;position:absolute;top:0;right:8px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg)}.tile-s input:checked~.tk{display:flex;align-items:center;justify-content:center}.tk .mi{width:14px;height:14px}.hb-go.hb-go.hb-go.hb-go{width:100%;min-height:52px;background:#6b4bd8;color:#fff}</style>"
 
 internal const val ROWS_CSS = "<style>.hb-rows{list-style:none;margin:0;padding:0}.hb-rows li{display:flex;align-items:center;gap:10px;padding:6px 0;min-height:44px}.hb-rows li>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}</style>"
 

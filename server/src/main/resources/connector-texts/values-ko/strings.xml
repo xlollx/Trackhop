@@ -829,7 +829,6 @@
     <string name="web_latest_setlists_of_a_playlists">플레이리스트 아티스트의 최근 세트리스트</string>
     <string name="web_the_latest_setlists_of_a_playlists">플레이리스트 아티스트의 최근 세트리스트(setlist.fm): 공연을 골라 어느 서비스의 플레이리스트로든 만듭니다.</string>
     <string name="web_stats">통계</string>
-    <string name="web_all_time_stats">전체 기간 통계</string>
     <string name="web_your_whole_listening_history_added">전체 청취 기록 합산</string>
     <string name="web_your_services_export_of_your">서비스에서 내보낸 청취 기록을 합산합니다: 시간, 곡, 아티스트를 연도별로. 원하면 ListenBrainz로 보냅니다.</string>
     <string name="web_tracks_your_syncs_moved_time_saved">동기화로 옮긴 곡, 아낀 시간</string>
@@ -1469,19 +1468,11 @@
     <string name="web_choose_your_exports_file">내보낸 파일을 고르세요.</string>
     <string name="web_read_listens">읽음: 청취 %1$s회.</string>
     <string name="web_no_listening_history_in_this_file">이 파일에 청취 기록이 없습니다. 서비스에서 내보낸 .zip(또는 .json 파일)을 올리세요.</string>
-    <string name="web_all_time_top_songs">전체 기간 인기 곡</string>
     <string name="web_connect_listenbrainz_with_your_user">먼저 사용자 토큰으로 ListenBrainz를 연결하세요.</string>
     <string name="web_upload_the_export_again_its_listens">내보낸 파일을 다시 올리세요. Trackhop을 다시 시작하면 청취 기록이 남지 않습니다.</string>
     <string name="web_sent_of">%1$s / %2$s 보냄</string>
     <string name="web_already_sending">이미 보내는 중입니다.</string>
-    <string name="web_ask_your_service_for_your_data">서비스에 내 데이터를 요청하고(Spotify: 개인정보 › 확장 스트리밍 기록, YouTube: Google Takeout의 YouTube와 YouTube Music 기록, Deezer: 내 개인 데이터, Apple Music: privacy.apple.com의 Apple 미디어 서비스 정보), 받은 .zip이나 .json, .csv 파일을 올리세요. 여기에는 합계만 남고 청취 기록은 어디에도 쓰지 않습니다.</string>
     <string name="web_your_export_zip_json_xlsx_or">내보낸 파일 (.zip, .json, .xlsx, .csv)</string>
-    <string name="web_read_it">읽기</string>
-    <string name="web_since">%1$s, %2$s부터</string>
-    <string name="web_played">재생</string>
-    <string name="web_save_the_top_songs_as_a">인기 곡을 파일 플레이리스트로 저장</string>
-    <string name="web_send_the_listens_to_listenbrainz">청취 기록을 ListenBrainz로 보내기</string>
-    <string name="web_send_every_listen_of_the_export">내보낸 모든 청취 기록을 내 ListenBrainz 계정으로 보낼까요?</string>
     <string name="web_say_what_was_listened_to_an">무엇을 들었는지 알려 주세요: 앨범, 플레이리스트, 목록.</string>
     <string name="web_no_songs_to_mark">표시할 곡이 없습니다.</string>
     <string name="web_last_fm_is_not_connected">Last.fm이 연결되어 있지 않습니다.</string>
@@ -2205,5 +2196,12 @@
     <string name="web_images_summary">목록과 발견에 표시되는 플레이리스트 커버예요. 데이터를 아끼려면 끄세요.</string>
     <string name="web_server_locks_desc">이 컴퓨터와 내 Trackhop 서버(Docker)가 각 플레이리스트에 번갈아 기록하므로, 양쪽에서 실행되는 동기화도 곡을 두 번 추가하지 않아요. 서버에 연결할 수 없으면 동기화는 평소처럼 실행돼요.</string>
     <string name="web_server_locks_unreachable">서버가 응답하지 않아요. 주소와 이 컴퓨터에서 서버에 연결할 수 있는지 확인하세요.</string>
-    <string name="web_fwatch_admin_only">서버를 함께 쓰고 있고 관리자가 사람별 폴더 위치를 정하지 않았어요. 관리자만 폴더를 지켜볼 수 있어요.</string>
+    <string name="web_fwatch_admin_only">서버를 함께 쓰고 있고 관리자가 사람별 폴더 위치를 정하지 않았어요. 관리자만 폴더를 고를 수 있어요.</string>
+    <string name="web_folder_own_or_in_it">서버를 함께 쓰고 있어요. %1$s 또는 그 안의 폴더를 고르세요. 관리자가 만들어 줄 수 있어요.</string>
+    <string name="web_lifetime_private">파일은 내 Trackhop에만 남습니다. 원하면 청취 기록을 ListenBrainz로 보낼 수도 있습니다.</string>
+    <string name="web_lifetime_reading">파일 읽는 중…</string>
+    <string name="web_lifetime_niche_ask">내 음악은 얼마나 마이너할까?</string>
+    <string name="web_lifetime_niche_from">내 상위 아티스트를 몇 명이 듣는지 MusicBrainz와 ListenBrainz에 물어봅니다.</string>
+    <string name="web_hopback_notice_where">알림 페이지에 표시되고 알림 채널로도 전송됩니다.</string>
+    <string name="web_hopback_notice_iphone">iPhone에서는 Trackhop을 열 때 표시됩니다. iOS는 닫힌 앱이 작동하지 못하게 합니다. 알림 페이지에 표시되고 알림 채널로도 전송됩니다.</string>
 </resources>

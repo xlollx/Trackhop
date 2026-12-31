@@ -97,7 +97,7 @@ computer, looked at every minute; with Docker, mount it first, read-only is enou
 Trackhop first, only for reading, and start it again: `flatpak override --user
 --filesystem=/path/of/the/folder:ro io.github.xlollx.Trackhop`. On a server shared by several
 people, each may watch only the folder
-with their user name in the place the admin set (`TRACKHOP_WATCH_BASE=/playlists`: `/playlists/anna`);
+with their user name in the place the admin set (`TRACKHOP_FOLDERS_BASE=/playlists`: `/playlists/anna`);
 without that place, only the admin watches folders. The
 **iPhone** app cannot: iOS lets no app look at a folder of yours by itself. Use *Update from file* there,
 or a watched folder on your own server or computer.

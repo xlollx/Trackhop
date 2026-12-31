@@ -107,4 +107,5 @@
     <string name="ios_web_wanted_not_set">Jeszcze nie ustawiono: folder albo Lidarr</string>
     <string name="ios_web_a_folder_this_computer_can_write">Folder, który wybierasz w oknie Pliki na iPhonie.</string>
     <string name="ios_web_apple_music_works_too_in_the">Działa też Apple Music.</string>
+    <string name="ios_web_fwatch_minute">Sprawdzany co minutę, gdy Trackhop jest otwarty.</string>
 </resources>

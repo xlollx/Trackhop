@@ -193,14 +193,17 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 Schedule.entries.firstOrNull { it.name == s && it in listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY) }
                     ?: return true.also { error(400, "\"backupSchedule\" is manual, daily or weekly.") }
             }
+            // An assistant's change ([Mcp]): it points Trackhop at no folder out of the place set for that.
+            if (query["inBase"] == "true") Mcp.FOLDERS.mapNotNull { b.text(it)?.trim() }.firstOrNull { it.isNotEmpty() && !WatchedFolderServer.inBase(it) }
+                ?.let { return true.also { _ -> error(400, "$it is not in ${WatchedFolderServer.base ?: "a place set for that"} (${WatchedFolderServer.BASE}): an assistant chooses only a folder in there, the user any on the Trackhop page.") } }
             val folder = if (b.containsKey("backupFolder")) b.text("backupFolder").orEmpty() else null
-            folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f, env.store.data.settings.backupFolder)?.let { return true.also { _ -> error(400, it) } } }
             val keepDays = if (b.containsKey("backupKeepDays")) b.text("backupKeepDays")?.toIntOrNull()?.takeIf { it in 0..BACKUP_KEEP_MOST } ?: return true.also { error(400, "\"backupKeepDays\" is a number of days, up to $BACKUP_KEEP_MOST; 0 keeps every copy.") } else null
             // "Also save to a folder" (Tools › Missing on my server): the folder, its formats, one file per sync.
             val wFolder = if (b.containsKey("wantedFolder")) b.text("wantedFolder").orEmpty().trim() else null
             val touchesWanted = wFolder != null || b.containsKey("wantedFolderFormats") || b.containsKey("wantedFolderPerSync")
             if (touchesWanted && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            wFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            wFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f, env.store.data.settings.wantedFolder)?.let { return true.also { _ -> error(400, it) } } }
             val wFormats = if (b.containsKey("wantedFolderFormats")) {
                 val given = (b["wantedFolderFormats"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("wantedFolderFormats").orEmpty().split(',')
                 val names = given.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
@@ -211,7 +214,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             // The games folder (osu! and Beat Saber as targets): where their files go.
             val gFolder = if (b.containsKey("gamesFolder")) b.text("gamesFolder").orEmpty().trim() else null
             if (gFolder != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f, env.store.data.settings.gamesFolder)?.let { return true.also { _ -> error(400, it) } } }
             // The File playlists' watched folder (#267), only read.
             val watch = if (b.containsKey("watchedFolder")) b.text("watchedFolder").orEmpty().trim() else null
             if (watch != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
@@ -227,12 +230,17 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val lidarr = LidarrSettings.change(LidarrSettings.read(env), b)
             lidarr.problem?.let { return true.also { _ -> error(lidarr.status, it) } }
             if (b.containsKey("lidarrUrl")) internalAddressProblem(lidarr.config?.url)?.let { return true.also { _ -> error(403, it) } }
+            // Among tracks that are the same recording: the album's edition, and on YouTube the song or its video.
+            val edition = b.text("edition")?.lowercase(); val media = b.text("media")?.lowercase()
+            for ((k, v, words) in listOf(Triple("edition", edition, com.xlollx.songport.model.MatchPolicy.EDITIONS), Triple("media", media, com.xlollx.songport.model.MatchPolicy.MEDIA)))
+                if (v != null && v !in words) return true.also { error(400, "\"$k\" is ${words.joinToString(", ")}.") }
             b.text("theme")?.let { Theme.set(env, it) }
             if (b.containsKey("style") || b.containsKey("texture") || b.containsKey("fillCards"))
                 Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
             val isrc = b.flag("isrcLookup")
             val signature = b.flag("descriptionSignature")
             val counts = b.flag("playHistory")
+            b.flag("hopbackNotice")?.let { com.xlollx.songport.sync.HopbackNotice.turn(env, it) }
             // The Plex accounts whose own star ratings a sync may change (StarsWeb.kt).
             if (b.containsKey("replaceStars")) {
                 val ids = (b["replaceStars"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("replaceStars").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -243,7 +251,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
                     isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
-                    playHistory = counts ?: s.playHistory,
+                    playHistory = counts ?: s.playHistory, edition = edition ?: s.edition, media = media ?: s.media,
                 )
             }
             if (touchesWanted) WantedFolderServer.run(env)
@@ -556,7 +564,7 @@ private fun Web.settingsJson() = buildJsonObject {
         put("wantedFolder", s.wantedFolder)
         put("gamesFolder", s.gamesFolder)
         put("watchedFolder", s.watchedFolder)
-        WatchedFolderServer.base?.let { put("watchedFolderBase", it.path) }
+        WatchedFolderServer.base?.let { put("foldersBase", it.path) }
         if (s.watchedFolder.isNotBlank()) put("watchedFolderState", WatchedFolderServer.json(env))
         put("wantedFolderFormats", buildJsonArray { WantedFolder.parseFormats(s.wantedFolderFormats).let { f -> WantedFolder.FORMATS.filter { it in f }.forEach { add(it.name.lowercase()) } } })
         put("wantedFolderPerSync", s.wantedFolderPerSync)
@@ -567,7 +575,11 @@ private fun Web.settingsJson() = buildJsonObject {
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
     put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
+    // Among tracks that are the same recording, for the syncs that say nothing themselves: the album's edition, and on YouTube the song or its video.
+    put("edition", s.edition)
+    put("media", s.media)
     put("playHistory", s.playHistory)
+    put("hopbackNotice", s.hopbackNotice)
     put("replaceStars", buildJsonArray { s.starsReplace.sorted().forEach { add(it) } })
     put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).
@@ -593,10 +605,12 @@ internal fun Web.internalAddressProblem(url: String?): String? {
 internal fun Web.internalAddressProblem(c: Notify.Channel): String? =
     c.values.values.filter { it.startsWith("http://", true) || it.startsWith("https://", true) }.firstNotNullOfOrNull { internalAddressProblem(it) }
 
-/** Why [folder] cannot take the backups' copies, or null when it can (the page's own checks). */
-internal fun Web.backupFolderProblem(folder: String): String? {
-    if (!java.io.File(folder).isDirectory) return "$folder is not a folder here."
+/** Why [folder] cannot take the backups' copies, or null when it can (the page's own checks). [now]: the one chosen already. */
+internal fun Web.backupFolderProblem(folder: String, now: String): String? {
     if (!env.may(Permissions.FOLDERS)) return "Folders on the server are not turned on for you: ask the admin."
+    // Before anything is said of what there is on the server.
+    WatchedFolderServer.outside(env, folder, now)?.let { return it }
+    if (!java.io.File(folder).isDirectory) return "$folder is not a folder here."
     WatchedFolderServer.taken(env, folder)?.let { return it }
     return sharedRootProblem(folder)
 }

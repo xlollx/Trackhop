@@ -191,6 +191,7 @@ object Api {
         put("copyCover", j.copyCover)
         // The user's own files in a Spotify playlist are looked for on the other service too (a pair's first half says it for both).
         put("ownFiles", com.xlollx.songport.sync.OwnFiles.on(env.store, j))
+        put("followDescription", j.followDescription && !(j.twin && j.linkedJobId != null))
         put("copyRatings", j.copyRatings)
         // With copyRatings: a song nobody rated takes the stars iTunes derived from its album (#80).
         put("copyComputedRatings", j.copyComputedRatings)
@@ -217,6 +218,8 @@ object Api {
             put("studioOnly", j.policy.studioOnly)
             put("artistNamesCanDiffer", j.policy.artistsMayDiffer)
             put("explicitOnly", j.policy.explicitOnly)
+            put("edition", j.policy.edition ?: AS_SETTINGS)
+            put("media", j.policy.media ?: AS_SETTINGS)
         })
         put("enabled", j.enabled)
         // Came turned off with a configuration from another device: where its schedule runs (null once turned on here).
@@ -258,7 +261,12 @@ object Api {
         put("studioOnly", p.studioOnly)
         // With explicit clean or explicit: only that version, never the other (a song with none is skipped).
         put("explicitOnly", p.explicitOnly)
+        put("edition", p.edition ?: AS_SETTINGS)
+        put("media", p.media ?: AS_SETTINGS)
     }
+
+    /** A sync's "edition" or "media" that says nothing itself: as PATCH /settings has it. */
+    const val AS_SETTINGS = "settings"
 
     /**
      * The syncs a call asks for with "tag" (key:value, key=value or a key alone; several split by
@@ -559,7 +567,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         rest == listOf("status") && method == "GET" -> json(200, buildJsonObject {
             put("version", version)
             // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles, needsParts).
-            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate"); add("parts") })
+            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate"); add("parts"); add("edition"); add("followDescription") })
             put("syncs", jobs.size)
             put("running", buildJsonArray { running.keys.forEach { add(it) } })
             put("lastRun", jobs.maxOfOrNull { it.lastRunEpoch } ?: 0)
@@ -680,8 +688,9 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     val retry = b.flag("retryNotFound") ?: (query["retryNotFound"] == "true")
                     if (already && retry) return error(409, "${job.name} is running: search its not found again when it has ended.")
                     val retried = if (retry) env.store.forgetLastMisses(job) else 0
-                    runner.start(job, confirmRemovals = confirm)
-                    json(202, buildJsonObject { put("started", !already); put("running", true); if (confirm || ids != null) put("removalsConfirmed", true); if (retry) put("retriedNotFound", retried) })
+                    // Asked for right after a result came, while that run still closes: it starts as that one is over.
+                    val started = runner.start(job, confirmRemovals = confirm)
+                    json(202, buildJsonObject { put("started", started); put("running", true); if (confirm || ids != null) put("removalsConfirmed", true); if (retry) put("retriedNotFound", retried) })
                 }
                 else -> error(404, "Unknown call.")
             }

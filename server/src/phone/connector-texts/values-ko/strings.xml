@@ -107,4 +107,5 @@
     <string name="ios_web_wanted_not_set">아직 설정되지 않음: 폴더 또는 Lidarr</string>
     <string name="ios_web_a_folder_this_computer_can_write">iPhone의 파일 창에서 선택하는 폴더입니다.</string>
     <string name="ios_web_apple_music_works_too_in_the">Apple Music도 됩니다.</string>
+    <string name="ios_web_fwatch_minute">Trackhop이 열려 있는 동안 1분마다 확인해요.</string>
 </resources>

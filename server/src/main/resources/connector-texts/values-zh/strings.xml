@@ -829,7 +829,6 @@
     <string name="web_latest_setlists_of_a_playlists">歌单中艺人最近的演出曲目</string>
     <string name="web_the_latest_setlists_of_a_playlists">歌单中艺人最近的演出曲目，来自 setlist.fm：选一场演出，做成任意服务上的歌单。</string>
     <string name="web_stats">统计</string>
-    <string name="web_all_time_stats">全部时间统计</string>
     <string name="web_your_whole_listening_history_added">你的全部收听记录汇总</string>
     <string name="web_your_services_export_of_your">汇总服务导出的收听记录：小时数、歌曲、艺人，逐年统计；需要的话可发送到 ListenBrainz。</string>
     <string name="web_tracks_your_syncs_moved_time_saved">同步转移的歌曲，节省的时间</string>
@@ -1469,19 +1468,11 @@
     <string name="web_choose_your_exports_file">请选择导出文件。</string>
     <string name="web_read_listens">已读取：%1$s 次收听。</string>
     <string name="web_no_listening_history_in_this_file">此文件中没有收听记录：请上传服务导出的 .zip（或 .json 文件）。</string>
-    <string name="web_all_time_top_songs">全部时间最常听的歌</string>
     <string name="web_connect_listenbrainz_with_your_user">请先用你的用户令牌连接 ListenBrainz。</string>
     <string name="web_upload_the_export_again_its_listens">请重新上传导出文件：Trackhop 重启后不会保留其收听记录。</string>
     <string name="web_sent_of">已发送 %1$s / %2$s</string>
     <string name="web_already_sending">已在发送中。</string>
-    <string name="web_ask_your_service_for_your_data">向服务索取你的数据（Spotify：隐私 › 扩展播放记录；YouTube：Google Takeout，YouTube 和 YouTube Music 历史记录；Deezer：我的个人数据；Apple Music：privacy.apple.com，Apple 媒体服务信息），然后上传收到的文件：.zip，或 .json、.csv 文件。此处只保留汇总；收听记录不会写入任何地方。</string>
     <string name="web_your_export_zip_json_xlsx_or">你的导出文件（.zip、.json、.xlsx 或 .csv）</string>
-    <string name="web_read_it">读取</string>
-    <string name="web_since">%1$s，自 %2$s 起</string>
-    <string name="web_played">播放</string>
-    <string name="web_save_the_top_songs_as_a">将最常听的歌存为文件歌单</string>
-    <string name="web_send_the_listens_to_listenbrainz">将收听记录发送到 ListenBrainz</string>
-    <string name="web_send_every_listen_of_the_export">将导出中的所有收听记录发送到你的 ListenBrainz 账号？</string>
     <string name="web_say_what_was_listened_to_an">请说明听了什么：专辑、歌单或列表。</string>
     <string name="web_no_songs_to_mark">没有可标记的歌。</string>
     <string name="web_last_fm_is_not_connected">Last.fm 未连接。</string>
@@ -2205,5 +2196,12 @@
     <string name="web_images_summary">歌单的封面，显示在列表和“发现”中。关闭可节省流量。</string>
     <string name="web_server_locks_desc">这台电脑和你的 Trackhop 服务器（Docker）轮流写入每个歌单，因此在两边运行的同步绝不会重复添加歌曲。如果无法连接服务器，同步会照常运行。</string>
     <string name="web_server_locks_unreachable">服务器没有响应。请检查地址，并确认这台电脑可以连接到它。</string>
-    <string name="web_fwatch_admin_only">服务器是共享的，管理员还没有为每个人的文件夹指定位置：只有管理员可以监视文件夹。</string>
+    <string name="web_fwatch_admin_only">服务器是共享的，管理员还没有为每个人的文件夹指定位置：只有管理员可以选择文件夹。</string>
+    <string name="web_folder_own_or_in_it">服务器是共享的：请选择 %1$s 或其中的文件夹。管理员可以为你创建它。</string>
+    <string name="web_lifetime_private">文件只留在你的 Trackhop 里。如果愿意，也可以把收听记录发送到 ListenBrainz。</string>
+    <string name="web_lifetime_reading">正在读取文件…</string>
+    <string name="web_lifetime_niche_ask">我的音乐有多小众？</string>
+    <string name="web_lifetime_niche_from">向 MusicBrainz 和 ListenBrainz 查询有多少人在听你最常听的艺人。</string>
+    <string name="web_hopback_notice_where">它会显示在通知页面，并发送到你的通知渠道。</string>
+    <string name="web_hopback_notice_iphone">在 iPhone 上，它会在你打开 Trackhop 时出现：iOS 不允许已关闭的应用运行。它会显示在通知页面，并发送到你的通知渠道。</string>
 </resources>

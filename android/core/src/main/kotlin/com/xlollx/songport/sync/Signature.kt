@@ -120,7 +120,7 @@ object Signature {
     private fun due(state: Long, now: Long): Boolean = state == 0L || (state < 0 && now >= -state)
 
     /** How long after a failure [e] the next try waits: a refusal of the request itself (4xx, but a busy service) is not worth asking again soon. */
-    private fun retryAfter(e: Throwable): Long {
+    internal fun retryAfter(e: Throwable): Long {
         val code = (e as? ProviderException)?.code ?: 0
         return if (code in 400..499 && code != 408 && code != 429) RETRY_REFUSED_MS else RETRY_TRANSIENT_MS
     }

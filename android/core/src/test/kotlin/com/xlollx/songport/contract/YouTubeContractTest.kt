@@ -164,6 +164,19 @@ class YouTubeContractTest : ContractTest() {
         assertEquals(10_000L, QuotaMeter.YOUTUBE_DAILY)
     }
 
+    /** The song, on the artist's "- Topic" channel, and its video, told apart in what one search brought: nothing more is asked. */
+    @Test fun theSongAndItsVideoAreToldApart() = runBlocking {
+        json("""{"items":[{"id":{"kind":"youtube#video","videoId":"${vid(1)}"}},{"id":{"kind":"youtube#video","videoId":"${vid(2)}"}}]}""")
+        json("""{"items":[{"id":"${vid(1)}","snippet":{"title":"Song","channelTitle":"Artist - Topic"},"contentDetails":{"duration":"PT3M"}},{"id":"${vid(2)}","snippet":{"title":"Artist - Song (Official Video)","channelTitle":"Artist"},"contentDetails":{"duration":"PT3M1S"}}]}""")
+        val song = Track("x", "Song", listOf("Artist"))
+        val found = yt.search(env, song)
+        assertEquals(setOf(vid(1), vid(2)), found.map { it.id }.toSet())
+        assertTrue(yt.hasVideos)
+        assertEquals(listOf(vid(2)), yt.ofMedia(env, song, found, video = true).map { it.id })
+        assertEquals(listOf(vid(1)), yt.ofMedia(env, song, found, video = false).map { it.id })
+        assertEquals("one search and its details", 2, server.requestCount)
+    }
+
     @Test fun aFailedSearchIsNotCounted() = runBlocking {
         json("""{"error":{"code":403,"message":"quota","errors":[{"reason":"quotaExceeded"}]}}""", 403)
         try { yt.search(env, Track("x", "Song", listOf("Artist"))); fail() } catch (e: ProviderException) {

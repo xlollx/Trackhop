@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -76,10 +77,6 @@ internal object LifetimeKept {
     var scoring by mutableStateOf(false)
 }
 
-private const val HOW_SPOTIFY = "https://www.spotify.com/account/privacy/"
-private const val HOW_YOUTUBE = "https://takeout.google.com/"
-private const val HOW_DEEZER = "https://www.deezer.com/account/"
-private const val HOW_APPLE = "https://privacy.apple.com/"
 
 /**
  * Discover › Lifetime stats: the export file a service sends on request, opened with the system's
@@ -101,10 +98,10 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
     k.work.error?.let { ToolError(it.ifBlank { stringResource(R.string.error_generic) }) }
     if (stats == null) {
         ToolNote(stringResource(R.string.lifetime_steps))
-        HowRow(stringResource(R.string.lifetime_how_spotify), HOW_SPOTIFY)
-        HowRow(stringResource(R.string.lifetime_how_youtube), HOW_YOUTUBE)
-        HowRow(stringResource(R.string.lifetime_how_deezer), HOW_DEEZER)
-        HowRow(stringResource(R.string.lifetime_how_apple), HOW_APPLE)
+        HowRow(stringResource(R.string.lifetime_how_spotify), ListeningExport.HOW_SPOTIFY)
+        HowRow(stringResource(R.string.lifetime_how_youtube), ListeningExport.HOW_YOUTUBE)
+        HowRow(stringResource(R.string.lifetime_how_deezer), ListeningExport.HOW_DEEZER)
+        HowRow(stringResource(R.string.lifetime_how_apple), ListeningExport.HOW_APPLE)
         ToolPrimaryButton(stringResource(R.string.lifetime_open), onClick = { open.launch(arrayOf("*/*")) })
         Text(stringResource(R.string.lifetime_private), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
@@ -120,12 +117,17 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
         listOfNotNull(fromYear?.let { stringResource(R.string.lifetime_since, it) }, stats.sources.joinToString(", ")).joinToString(" · "),
         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (stats.timed) ToolStat(grouped(stats.hours), stringResource(R.string.lifetime_hours), Modifier.weight(1f))
-        else ToolStat(compact(stats.plays.toLong()), stringResource(R.string.lifetime_plays), Modifier.weight(1f))
-        ToolStat(grouped(stats.artists.toLong()), stringResource(R.string.diary_stat_artists), Modifier.weight(1f))
-        ToolStat(compact(stats.tracks.toLong()), stringResource(R.string.lifetime_songs), Modifier.weight(1f))
-        if (stats.obscurity != null || k.scoring) ToolStat(stats.obscurity?.toString() ?: "…", stringResource(R.string.lifetime_niche), Modifier.weight(1f))
+    val figures = listOfNotNull(
+        if (stats.timed) grouped(stats.hours) to R.string.lifetime_hours else compact(stats.plays.toLong()) to R.string.lifetime_plays,
+        grouped(stats.artists.toLong()) to R.string.diary_stat_artists,
+        compact(stats.tracks.toLong()) to R.string.lifetime_songs,
+        if (stats.obscurity != null || k.scoring) (stats.obscurity?.toString() ?: "…") to R.string.lifetime_niche else null,
+    )
+    // Two on a row where the text is large: four would leave no room for a word.
+    figures.chunked(if (LocalDensity.current.fontScale < LARGE_NAMES) 4 else 2).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { (n, label) -> ToolStat(n, stringResource(label), Modifier.weight(1f)) }
+        }
     }
     if (leftOut.isNotEmpty()) Text(stringResource(R.string.lifetime_left_out_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (stats.obscurity != null) Text(stringResource(R.string.lifetime_niche_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -135,6 +137,17 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
         val top = lists.topArtists.take(8)
         val max = top.maxOfOrNull { stats.weight(it) }?.coerceAtLeast(1) ?: 1
         top.forEach { a -> BarRow(a.name, stats.weight(a).toFloat() / max, amount(stats, a.ms, a.plays)) { LeaveOutMenu(a.name, "") { leaveOutOfHopback(ctx, scope, snackbar, it) } } }
+    }
+    if (lists.topTracks.isNotEmpty()) ToolSection(stringResource(R.string.discover_wrapped_top_tracks)) {
+        lists.topTracks.take(10).forEach { t ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(t.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text(t.artist + " · " + amount(stats, t.ms, t.plays), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                LeaveOutMenu(t.artist, t.title) { leaveOutOfHopback(ctx, scope, snackbar, it) }
+            }
+        }
     }
     var yearsOpen by rememberSaveable { mutableStateOf(false) }
     var songsOpen by rememberSaveable { mutableStateOf(false) }
@@ -202,15 +215,31 @@ private fun ListeningClock(clock: List<Long>) {
     }
 }
 
+@Composable
+private fun ShareBar(share: Float, color: androidx.compose.ui.graphics.Color, modifier: Modifier) =
+    Box(modifier.height(10.dp).clip(RoundedCornerShape(5.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        Box(Modifier.fillMaxWidth(share.coerceIn(0.02f, 1f)).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(color))
+    }
+
 /** A name, a bar of its share (when [bar]) and its amount. */
 @Composable
 private fun BarRow(name: String, share: Float, value: String, bar: Boolean = true, menu: @Composable () -> Unit = {}) {
     val id = LocalToolIdentity.current
+    // Large text: the name has the width of the row, its bar goes under it.
+    if (bar && LocalDensity.current.fontScale >= LARGE_NAMES) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(name, style = MaterialTheme.typography.bodyMedium)
+                ShareBar(share, id.accent, Modifier.fillMaxWidth())
+                Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            menu()
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (bar) Modifier.width(120.dp) else Modifier.width(48.dp))
-        if (bar) Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-            Box(Modifier.fillMaxWidth(share.coerceIn(0.02f, 1f)).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(id.accent))
-        }
+        if (bar) ShareBar(share, id.accent, Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = if (bar) Modifier else Modifier.weight(1f))
         menu()
     }

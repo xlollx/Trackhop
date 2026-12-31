@@ -110,6 +110,8 @@ object ConfigBackup {
          * device could take such a song off, once its file is gone. Left out when there are none (2.5.0 and older read past it).
          */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFiles: Map<String, Set<String>> = emptyMap(),
+        /** As [StoreData.descriptions]: without it a description Trackhop wrote would pass for a person's, and be left as it is. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val descriptions: Map<String, com.xlollx.songport.sync.DescriptionFollow.State> = emptyMap(),
         /** As [StoreData.ownFilesRemovals]: what the syncs that [jobs] says only add remove as well, for 2.6.0 and later. Left out when there are none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
         /** The songs that did not play and were kept or taken out, to be looked for again ([com.xlollx.songport.sync.PlaysAgain]). Left out when there are none. */
@@ -264,6 +266,7 @@ object ConfigBackup {
             device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
             pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
             ownFiles = syncs.mapNotNull { j -> d.ownFiles[j.id]?.let { j.id to it } }.toMap(),
+            descriptions = syncs.mapNotNull { j -> d.descriptions[j.id]?.let { j.id to it } }.toMap(),
             diy = Providers.diy()?.saved(),
             sharedLeft = sharedLeft(d), folders = Folder.entries.filter { it.of(d.settings).isNotBlank() }.map { it.key },
             got = d.wanted.filterValues { it.got }.mapValues { it.value.firstSeen }, signed = d.signed.filterValues { it > 0 },
@@ -390,6 +393,8 @@ object ConfigBackup {
                 autoMatches = d.autoMatches - matches.keys + s.autoMatches.filterKeys { it in matches },
                 ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },
                 reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(choices),
+                // What this device wrote since is newer than the file.
+                descriptions = s.descriptions.filterKeys { it in ids } + d.descriptions,
                 partsOffers = com.xlollx.songport.sync.PartsOffers.with(d.partsOffers, s.partsOffers.filterValues { it.refused }),
                 // Together with those known here: what is held for a file is never removed for it.
                 ownFiles = d.ownFiles + s.ownFiles.filterKeys { it in ids }.mapValues { (id, held) -> held + d.ownFiles[id].orEmpty() },

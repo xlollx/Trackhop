@@ -39,12 +39,15 @@ internal object WatchedFolderServer {
         }
     }
 
-    /** Where a shared server keeps each person's folder to watch, `<base>/<user name>` (TRACKHOP_WATCH_BASE); null: only its admin watches folders. */
+    /**
+     * Where a shared server keeps each person's folder, `<base>/<user name>` (TRACKHOP_FOLDERS_BASE), and the only place an assistant
+     * may point Trackhop at; null: only the admin chooses folders, and no assistant does.
+     */
     @Volatile internal var base: File? = System.getenv(BASE)?.trim()?.takeIf { it.isNotEmpty() }?.let(::File)?.takeIf { it.isAbsolute }
 
-    const val BASE = "TRACKHOP_WATCH_BASE"
+    const val BASE = "TRACKHOP_FOLDERS_BASE"
 
-    /** The one folder this person may have watched on a shared server; null where the admin set no place for it. */
+    /** This person's folder on a shared server, the only one they may have watched; null where the admin set no place for it. */
     fun own(env: ServerEnv): File? = base?.let { File(runCatching { it.canonicalFile }.getOrDefault(it), env.dataDir.name) }
 
     /** Whether this person chooses among the server's folders: nobody shares it, or they manage it. */
@@ -87,6 +90,19 @@ internal object WatchedFolderServer {
     /** Which folder is theirs, or that the admin set none. */
     fun notTheirs(env: ServerEnv): String = own(env)?.let { tx("web_fwatch_own_folder", it.path) } ?: tx("web_fwatch_admin_only")
 
+    /**
+     * Why this person may not choose [folder] for the backups, the lists or the games, or null: whoever shares the server without managing
+     * it stays in their [own] folder or in Trackhop's data of theirs. [now] is the folder chosen already: it stays good, nothing that works stops.
+     */
+    fun outside(env: ServerEnv, folder: String, now: String): String? {
+        if (chooses(env) || folder == now) return null
+        val real = runCatching { File(folder).canonicalFile }.getOrNull()
+        return if (real != null && File(folder).isAbsolute && listOfNotNull(own(env), env.dataDir.canonicalFile).any { real.startsWith(it) }) null else where(env)
+    }
+
+    /** Where this person's folders are on a shared server, in a sentence; null for who chooses any. */
+    fun where(env: ServerEnv): String? = if (chooses(env)) null else own(env)?.let { tx("web_folder_own_or_in_it", it.path) } ?: tx("web_fwatch_admin_only")
+
     /** Why Trackhop's own files cannot go to [folder], or null: its lists would come back as playlists, over and over. */
     fun taken(env: ServerEnv, folder: String): String? = if (FolderWatch.isWatched(env.store.data.settings, folder)) tx("fwatch_is_watched") else null
 
@@ -115,9 +131,23 @@ internal object WatchedFolderServer {
 private const val WATCHED = "/files/watched"
 private const val FILES = "/connectors/csv"
 
-/** The folder's card on the File playlists page. Not in the iPhone app: iOS lets no app look at a folder outside its own by itself. */
+/**
+ * The field of a folder of the server, [now] in it. Who shares the server without managing it reads which is theirs, and has no
+ * field where the admin set no place and there is nothing to stop.
+ */
+internal fun Web.folderField(now: String, example: String, id: String? = null, label: String = th("web_folder")): String {
+    // A phone has its own window for it.
+    if (FolderPick.chooser != null) return FolderPick.field(now, env)
+    val where = WatchedFolderServer.where(env)
+    val said = where?.let { """<p class="warn">⚠️ ${h(it)}</p>""" }.orEmpty()
+    val own = WatchedFolderServer.own(env)?.path
+    if (where != null && own == null && now.isBlank()) return """$said<input type="hidden" name="folder" value="">"""
+    return """$said<label${id?.let { " for=\"$it\"" }.orEmpty()}>$label</label><input type="text"${id?.let { " id=\"$it\"" }.orEmpty()} name="folder" value="${h(now)}" placeholder="${h(if (where != null && own != null) own else example)}">"""
+}
+
+/** The folder's card on the File playlists page. The iPhone app looks at it while it is open. */
 internal fun Web.watchedFolderCard(): String {
-    if (Auth.appRedirect != null || !env.may(Permissions.FOLDERS)) return ""
+    if (!env.may(Permissions.FOLDERS)) return ""
     val s = FolderWatch.state(env)
     val on = s.folder.isNotBlank()
     val theirs = WatchedFolderServer.chooses(env) || WatchedFolderServer.own(env) != null
@@ -135,12 +165,14 @@ internal fun Web.watchedFolderCard(): String {
             "<li>${h(words)}" + (if (f.why?.asks == true) """ <a href="$WATCHED?name=${q(name)}">${th("fileup_look")}</a>""" else "") + "</li>"
         })
     }
-    fun fold() = ToolLook.fold("watched", "folder", tx("fwatch_title"), if (on) s.folder else tx("wanted_folder_none"), sb.toString(), open = on && lost != null || said.isNotEmpty(), wrong = on && lost != null)
+    fun fold() = ToolLook.fold("watched", "folder", tx("fwatch_title"), if (on) FolderPick.label(s.folder) else tx("wanted_folder_none"), sb.toString(), open = on && lost != null || said.isNotEmpty(), wrong = on && lost != null)
     // With no folder of theirs to choose, what is left is to stop.
     if (!theirs && !on) { sb.append("</form>"); return fold() }
-    sb.append("""<label for="watchfolder">${th("web_folder")}</label><input type="text" id="watchfolder" name="folder" value="${h(s.folder)}" placeholder="${h(if (WatchedFolderServer.chooses(env)) "/playlists" else WatchedFolderServer.own(env)?.path.orEmpty())}" autocapitalize="off" autocorrect="off" spellcheck="false">""")
-    sb.append("""<p class="muted">${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""")
-    sb.append("""<p class="wt-do"><button name="action" value="save">${th("web_lidarr_save")}</button>${if (on) """ <button class="secondary" name="action" value="look">${th("notices_check_now")}</button>""" else ""}</p>""")
+    val phone = FolderPick.chooser != null
+    if (phone) sb.append(FolderPick.field(s.folder, env))
+    else sb.append("""<label for="watchfolder">${th("web_folder")}</label><input type="text" id="watchfolder" name="folder" value="${h(s.folder)}" placeholder="${h(if (WatchedFolderServer.chooses(env)) "/playlists" else WatchedFolderServer.own(env)?.path.orEmpty())}" autocapitalize="off" autocorrect="off" spellcheck="false">""")
+    if (!phone) sb.append("""<p class="muted">${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""")
+    sb.append("""<p class="wt-do">${if (phone) "" else """<button name="action" value="save">${th("web_lidarr_save")}</button>"""}${if (on) """ <button class="secondary" name="action" value="look">${th("notices_check_now")}</button>""" else ""}</p>""")
     sb.append("""<p class="muted">${th("fwatch_desc")} ${if (on) th("web_fwatch_minute") else ""}</p></form>""")
     return fold()
 }

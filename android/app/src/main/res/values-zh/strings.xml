@@ -6009,4 +6009,23 @@
     <string name="profile_empty">“%1$s”没有向他人公开歌单，或者没有这个主页。</string>
     <string name="schedule_needed">%1$s（跟进新增内容所需）</string>
     <string name="notices_unseen">新</string>
+    <string name="notify_event_hopback">可以制作上个月的 Hopback（仅在开启每月提醒时）</string>
+    <string name="hopback_notice_title">每月提醒我制作 Hopback</string>
+    <string name="hopback_notice_note">每月初提醒一次，告诉你可以制作上个月的 Hopback。在你制作之前不会读取任何内容。</string>
+    <string name="hopback_notice_text">这个月结束了：可以制作它的 Hopback，看看你听得最多的歌曲和艺人。</string>
+    <string name="policy_edition">专辑版本</string>
+    <string name="policy_edition_desc">同一录音出现在专辑的多个版本中时选哪一个。绝不会换成现场版、混音版或合辑。已在歌单里的歌曲保持不变。</string>
+    <string name="edition_any">找到什么就用什么</string>
+    <string name="edition_original">原版专辑</string>
+    <string name="edition_deluxe">豪华版或重制版</string>
+    <string name="policy_media">YouTube：歌曲还是视频</string>
+    <string name="policy_media_desc">歌曲：选唱片的音频，只有在没有别的时才用视频。视频：选同一首歌、时长相同的视频，每首新歌多搜索一次；这样官方音频就不在歌单里。没有这样的视频时，仍用歌曲。</string>
+    <string name="media_song">歌曲（音频）</string>
+    <string name="media_video">视频</string>
+    <string name="choice_as_settings">与设置相同（%1$s）</string>
+    <string name="editor_follow_description">让简介保持最新</string>
+    <string name="editor_follow_description_desc">来源的简介变化时，目标的简介也随之变化。你在那里自己写的简介绝不会被替换。双向同步时，以第一个歌单为准。</string>
+    <string name="note_description_yours">%1$s 上的简介不是 Trackhop 写的：它保持原样，不再跟随来源。要重新开始，请先在那里清空简介，再在同步中关闭并重新打开此选项。</string>
+    <string name="whats_new_26_more_edition">可以选择同步采用专辑的哪个版本，在 YouTube 上选歌曲还是视频。</string>
+    <string name="whats_new_26_more_description">目标的简介可以跟随来源的简介。</string>
 </resources>

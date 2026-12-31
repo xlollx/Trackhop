@@ -12,9 +12,10 @@ interface PhoneFolders {
 fun phoneChoosesFolders(env: ServerEnv, folders: PhoneFolders) {
     FolderPick.chooser = folders::choose
     val s = env.store.data.settings
-    val moved = runCatching { folders.reopen(setOf(s.gamesFolder, s.kodiFolder, s.cloneHeroFolder, s.wantedFolder, s.backupFolder).filter { it.isNotBlank() }.toSet()) }
+    val moved = runCatching { folders.reopen(setOf(s.gamesFolder, s.kodiFolder, s.cloneHeroFolder, s.wantedFolder, s.backupFolder, s.watchedFolder).filter { it.isNotBlank() }.toSet()) }
         .onFailure { env.log("folders", "the chosen folders could not be opened again: ${it.message}") }.getOrNull().orEmpty()
     if (moved.isEmpty()) return
     fun now(path: String) = moved[path] ?: path
+    moved[s.watchedFolder]?.let { com.xlollx.songport.sync.FolderWatch.moved(env, it) }
     env.store.updateSettings { it.copy(gamesFolder = now(it.gamesFolder), kodiFolder = now(it.kodiFolder), cloneHeroFolder = now(it.cloneHeroFolder), wantedFolder = now(it.wantedFolder), backupFolder = now(it.backupFolder)) }
 }

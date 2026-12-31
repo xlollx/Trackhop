@@ -91,6 +91,13 @@ object FolderWatch {
         return if (s.folder == folder) s else State(folder)
     }
 
+    /** The same folder has another address now, as an iPhone gives after an update of the app: what is known of its files stays. */
+    fun moved(env: Env, to: String) = synchronized(lock(env)) {
+        val s = state(env)
+        env.store.updateSettings { it.copy(watchedFolder = to) }
+        if (s.folder.isNotEmpty()) save(env, s.copy(folder = to))
+    }
+
     private fun save(env: Env, s: State) { env.keyValues(KV)["state"] = json.encodeToString(State.serializer(), s) }
 
     /** The folders Trackhop writes in itself: watching one would take its own files for new ones. */

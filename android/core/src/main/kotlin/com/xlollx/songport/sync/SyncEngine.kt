@@ -394,6 +394,12 @@ class SyncEngine(
         Signature.signTarget(env, latest, dst)
     }
 
+    /** The source's new description on the target, for a sync that follows it ([DescriptionFollow]); of the stored job, as [signTarget]. Answers a line for the report. */
+    private suspend fun followDescription(job: SyncJob): String? {
+        val latest = store.job(job.id) ?: job
+        return DescriptionFollow.follow(env, latest, Providers.byId(latest.source.provider) ?: return null, Providers.byId(latest.target.provider) ?: return null)
+    }
+
     /** The run itself, with its failure as the report's error. */
     private suspend fun runChecked(job: SyncJob, unattended: Boolean, onProgress: (Progress) -> Unit, started: Long, reportId: String): SyncReport =
         try {
@@ -436,6 +442,7 @@ class SyncEngine(
             (if (job.starsOnly) applyStars(job, plan, started, reportId, onProgress) else apply(job, plan, started, reportId, onProgress))
                 .let { r -> copyWarning?.let { r.copy(copyWarning = it) } ?: r }
                 .also { if (it.error == null) lookUpUnmatched(job, it.unmatchedTracks) }
+                .let { r -> if (r.error == null && job.followDescription) followDescription(job)?.let { r.copy(notes = r.notes + it) } ?: r else r }
                 .also { if (it.error == null && !job.starsOnly) signTarget(job) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             // Il sistema ha fermato il worker (cambio di rete, limiti): non e' un esito della sync e
@@ -471,7 +478,7 @@ class SyncEngine(
         val (src, dst) = providers(job)
         val next = plan.next?.takeIf { DailyResume.connector(dst.id) == plan.service && store.cachedMatch(src.id, it.id, FileStore.matchTarget(dst.id, job.target.playlistId)) == null }
         return try {
-            if (next != null) askedFirst = versionKey(dst, next) to searchScored(dst, job.target.playlistId, next, job.policy, exclude = store.notTheSong(job.source.provider, next.id, dst.id))
+            if (next != null) askedFirst = ArrayList<Track>().let { seen -> AskedFirst(versionKey(dst, next), searchScored(dst, job.target.playlistId, next, job.policy, store.notTheSong(job.source.provider, next.id, dst.id), seen), seen) }
             else (if (DailyResume.connector(dst.id) == plan.service) dst to job.target.playlistId else src to job.source.playlistId)
                 .let { (service, list) -> if (list != null) service.playlistInfo(env, list) }
             null
@@ -483,7 +490,9 @@ class SyncEngine(
     }
 
     /** The song [stillUsedUp] searched and what it found (null: nothing), until the search comes to it. */
-    @Volatile private var askedFirst: Pair<String, Matcher.Scored?>? = null
+    @Volatile private var askedFirst: AskedFirst? = null
+    /** [seen]: what the search that answered [found] brought, for [SameSong]. */
+    private class AskedFirst(val key: String, val found: Matcher.Scored?, val seen: List<Track>)
 
     /** The quota of the day behind [e] ([com.xlollx.songport.model.DailyLimit]), or null: another failure. */
     private fun dailyLimit(e: Throwable): DailyLimit? =
@@ -1507,7 +1516,8 @@ class SyncEngine(
         srcTracks.forEach { versionKey(dst, it).let { k -> splitSongs.remove(k); joinedSongs.remove(k) } }
         var daily: DailyStop? = null
         var limitTime = ""
-        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { limit, next -> daily = dailyStop(job, limit, next); limitTime = limit.renewsAt }, trail) { s, found, score ->
+        val offers = SameSong.offers(job.policy, store.data.settings) { it in dstById }
+        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { limit, next -> daily = dailyStop(job, limit, next); limitTime = limit.renewsAt }, trail, offers) { s, found, score ->
             searched++
             val before = relinked.size
             take(s, found, score)
@@ -1538,7 +1548,7 @@ class SyncEngine(
             val (s, song) = contested[ci++]
             if (s.id in presentLinks || s.id in addingLinks) continue
             val alt = if (interrupted != null || !retried.add(s.id)) null else try {
-                searchScored(dst, targetId, s, job.policy, exclude = holders.keys + store.notTheSong(src.id, s.id, dst.id))
+                searchNoting(dst, targetId, s, job.policy, holders.keys + store.notTheSong(src.id, s.id, dst.id), offers)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -1555,6 +1565,17 @@ class SyncEngine(
                 doubt(key)
                 env.log("engine", "${job.name}: \"$s\" found only the song \"${holders[song.id] ?: "another track"}\" holds on ${dst.displayName}: to review")
             }
+        }
+        // Every song has its match: only now one about to be added may give its place to another edition of the same recording.
+        // Not a track that is also a part of a song that is several there ([PartsPlan]), nor one the person took out as it did not play ([PlaysAgain]).
+        offers?.choose(addingLinks, toAdd, { s -> !chosen(s) && uncertain.none { it.source.id == s.id } && !parts.shares(addingLinks[s.id].orEmpty()) }) { s, t ->
+            !parts.shares(t.id) && takenOut?.invoke(t) != true && t.id !in dstById && t.id !in dstSkipped && t.id !in dstUnseen && t.id !in dstFileIds && t.id !in matchedDstIds && t.id !in holders && t.id !in linkedFromDst && t.id !in dstNever && last?.added?.contains(t.id) != true &&
+                there?.named(t.id) != true && there?.waits(t.id, clock()) != true && !unlistedPresent(t.id) && !block.blocks(t) && standing.alike(s, t) == null
+        }?.forEach { (s, t) ->
+            holders[t.id] = s
+            matchedDstIds += t.id
+            newCache[FileStore.cacheKey(src.id, s.id, dstKey)] = t.id
+            trail.found(FileStore.cacheKey(src.id, s.id, dstKey), t.id)
         }
         if (relinked.isNotEmpty()) {
             val asked = relinked.count { (s, _) -> uncertain.any { it.source.id == s.id } }
@@ -2754,10 +2775,12 @@ class SyncEngine(
         val uncertain = ArrayList<MatchReview>()
         val newCache = HashMap<String, String>()
         val quota = ArrayList<String>()
+        // The edition the sync would rather have, as the run chooses it ([SameSong]).
+        val offers = if (job.starsOnly) null else SameSong.offers(job.policy, store.data.settings)
         var daily: DailyStop? = null
         // Kept as it goes and when the preview is left half way: the sync then starts from what was found.
         try {
-            val stopped = searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst), onDailyLimit = { limit, next -> daily = dailyStop(job, limit, next) }, trail = trail) { s, found, score ->
+            val stopped = searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst), onDailyLimit = { limit, next -> daily = dailyStop(job, limit, next) }, trail = trail, offers = offers) { s, found, score ->
                 if (found != null && block.blocks(found)) blocked += s.id
                 else if (found != null && Matcher.otherVersion(found, job.policy) && !store.hasDecision(src.id, s.id, dst.id)) noVersion[s.id] = s
                 else if (found != null) {
@@ -2770,6 +2793,10 @@ class SyncEngine(
                         if (newCache.size % 25 == 0) store.putMatches(HashMap(newCache), auto = true)
                     }
                 } else if (onlyOtherVersion(dst, s, job.policy)) noVersion[s.id] = s else unmatched += s
+            }
+            offers?.choose(addingLinks, toAdd, { s -> !store.hasDecision(src.id, s.id, dst.id) && uncertain.none { it.source.id == s.id } && !parts.shares(addingLinks[s.id].orEmpty()) }) { _, t -> !parts.shares(t.id) && !block.blocks(t) }?.forEach { (s, t) ->
+                newCache[FileStore.cacheKey(src.id, s.id, dst.id)] = t.id
+                trail.found(FileStore.cacheKey(src.id, s.id, dst.id), t.id)
             }
             // The day's quota ran out: said in the preview, and the whole answer when nothing was looked up.
             if (stopped != null && daily != null) {
@@ -2834,6 +2861,8 @@ class SyncEngine(
         onDailyLimit: (DailyLimit, Track) -> Unit = { _, _ -> },
         /** Told of each song missed, as it is missed. */
         trail: com.xlollx.songport.data.SearchTrail? = null,
+        /** Filled with the other tracks each song could be ([SameSong]); null when the sync prefers none. */
+        offers: SameSong.Offers? = null,
         onResult: (Track, Track?, Double?) -> Unit,
     ): String? {
         val parallel = dst.searchParallelism.coerceIn(1, 8)
@@ -2907,8 +2936,9 @@ class SyncEngine(
                             val slots = searchSlots.getOrPut(dst.id) { kotlinx.coroutines.sync.Semaphore(parallel) }
                             slots.withPermit {
                                 runCatching {
-                                    val first = askedFirst?.takeIf { it.first == versionKey(dst, s) }
-                                    if (first != null) { askedFirst = null; first.second } else searchScored(dst, targetId, s, policy, exclude = store.notTheSong(src.id, s.id, dst.id))
+                                    val first = askedFirst?.takeIf { it.key == versionKey(dst, s) }
+                                    if (first != null) { askedFirst = null; first.found.also { b -> offers?.let { offer(dst, s, policy, b, first.seen, store.notTheSong(src.id, s.id, dst.id), it) } } }
+                                    else searchNoting(dst, targetId, s, policy, store.notTheSong(src.id, s.id, dst.id), offers)
                                 }.map { it?.track to it?.score }
                                     .also { val gap = spacing.get(); if (gap > 0) kotlinx.coroutines.delay(gap) }
                             }
@@ -3179,7 +3209,31 @@ class SyncEngine(
         }
     }
 
-    private suspend fun searchScored(dst: MusicProvider, targetId: String?, source: Track, given: MatchPolicy, exclude: Set<String> = emptySet()): Matcher.Scored? {
+    /** [searchScored], with what it brought noted in [offers], for [SameSong] to choose from once every song has its match. */
+    private suspend fun searchNoting(dst: MusicProvider, targetId: String?, s: Track, policy: MatchPolicy, exclude: Set<String>, offers: SameSong.Offers?): Matcher.Scored? {
+        if (offers == null) return searchScored(dst, targetId, s, policy, exclude)
+        val seen = ArrayList<Track>()
+        return searchScored(dst, targetId, s, policy, exclude, seen).also { offer(dst, s, policy, it, seen, exclude, offers) }
+    }
+
+    /** Notes for [s] what may stand in for [best], asking [dst] for the videos (or the songs) where the sync wants those. A service that fails here takes nothing away. */
+    private suspend fun offer(dst: MusicProvider, s: Track, given: MatchPolicy, best: Matcher.Scored?, seen: List<Track>, exclude: Set<String>, offers: SameSong.Offers) {
+        val policy = given.on(dst)
+        if (best == null || s.kind.isNotEmpty() || best.score < policy.reviewThreshold || offers.listed(best.track.id)) return
+        val media = offers.wish.media.takeIf { dst.hasVideos }
+        val of = if (media == null) emptyList() else try {
+            dst.ofMedia(env, s, seen, media == MatchPolicy.VIDEO).filter { it.id !in exclude }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            env.log("engine", "${dst.displayName}: \"$s\" stays as it was found, no $media looked for: ${e.message?.take(120)}")
+            emptyList()
+        }
+        offers.of[s.id] = SameSong.Offer(s, best, seen, of, policy)
+    }
+
+    /** [brought]: filled with what the searches brought that is not in [exclude]. */
+    private suspend fun searchScored(dst: MusicProvider, targetId: String?, source: Track, given: MatchPolicy, exclude: Set<String> = emptySet(), brought: MutableList<Track>? = null): Matcher.Scored? {
         val policy = given.on(dst)
         // A show known by its feed (an OPML file) gets its publisher from Apple's directory: the target's shows of one name tell apart by it.
         val s = withMbids(dst, if (source.kind == Track.KIND_PODCAST && dst.serviceId != LocalFilesProvider.serviceId) Podcasts.enrich(env, source) else source)
@@ -3197,6 +3251,7 @@ class SyncEngine(
             asked?.read(all)
             // Songs another track of the source took already (#94): the next best one, if any.
             val found = if (exclude.isEmpty()) all else all.filter { it.id !in exclude }
+            brought?.addAll(found)
             if (found.isNotEmpty()) sawCandidates = true
             if (found.any { it.mbids.isNotEmpty() }) sawTags = true
             if (policy.versionOnly && found.isNotEmpty()) {

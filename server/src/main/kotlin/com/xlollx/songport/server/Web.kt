@@ -300,7 +300,7 @@ class Web(
         val type = ex.requestHeaders.getFirst("Content-Type").orEmpty()
         // A playlist file goes to disk as it arrives, never whole into memory (#67): a library can be big.
         if (method == "POST" && path == listOf("files") && type.startsWith("multipart/form-data")) return uploadToDisk(ex, type)
-        // A listening history export: big too (Tools › All-time stats).
+        // A listening history export: big too (Discover › Lifetime stats).
         if (method == "POST" && path == listOf("tools", "lifetime") && type.startsWith("multipart/form-data")) return lifetimeUpload(ex, type)
         // An exported chat: read as it arrives, kept nowhere (Tools › Songs from a text).
         if (method == "POST" && path == listOf("tools", "chat") && type.startsWith("multipart/form-data")) return chatUpload(ex, type)
@@ -784,6 +784,15 @@ $removals"""
 <input type="hidden" name="files" value="1"><label class="check"><input type="checkbox" name="ownFiles"${if (job?.ownFiles == true) " checked" else ""}> ${words("${h(env.text("editor_own_files"))} <span class=\"muted\">${h(env.text("editor_own_files_desc", other.label(env)))}</span>", tx("editor_own_files"), tx("editor_own_files_desc", other.label(env)))}</label>"""
     }
 
+    /** "Keep the description up to date" on a sync's form, where both are playlists and the target's service lets it be changed ([com.xlollx.songport.sync.DescriptionFollow]); not on the "↔" half: the first leads. */
+    internal fun descriptionField(job: SyncJob?, src: MusicProvider?, dst: MusicProvider?): String =
+        if (job != null && (twinOriginal(job) != null || job.radio != null || job.starsOnly || com.xlollx.songport.shared.SharedGroups.sharedSide(job) != null) ||
+            !com.xlollx.songport.sync.DescriptionFollow.offered(src, job?.source?.playlistId, dst, job?.target?.playlistId)) "" else
+            """<input type="hidden" name="description" value="1"><label class="check"><input type="checkbox" name="followDescription"${if (job?.followDescription == true) " checked" else ""}> ${words("${th("editor_follow_description")} <span class=\"muted\">${th("editor_follow_description_desc")}</span>", tx("editor_follow_description"), tx("editor_follow_description_desc"))}</label>"""
+
+    internal fun withDescription(job: SyncJob, r: Req): SyncJob =
+        if (r.form["description"] == "1") job.copy(followDescription = r.form["followDescription"] == "on") else job
+
     internal fun withOwnFiles(job: SyncJob, r: Req): SyncJob =
         if (r.form["files"] == "1") job.copy(ownFiles = r.form["ownFiles"] == "on") else job
 
@@ -983,7 +992,7 @@ $removals"""
             "games-folder" -> {
                 if (provider.category != com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) return redirect(r.ex, back)
                 val folder = r.form["folder"].orEmpty().trim()
-                if (folder.isNotEmpty()) wantedFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
+                if (folder.isNotEmpty()) wantedFolderProblem(folder, store.data.settings.gamesFolder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page(tx("web_not_allowed"), NOT_ALLOWED))
                 store.updateSettings { it.copy(gamesFolder = folder) }
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", FolderPick.label(folder)))}")
@@ -992,7 +1001,7 @@ $removals"""
             "kodi-folder" -> {
                 if (provider !is com.xlollx.songport.providers.KodiProvider) return redirect(r.ex, back)
                 val folder = r.form["folder"].orEmpty().trim()
-                if (folder.isNotEmpty()) wantedFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
+                if (folder.isNotEmpty()) wantedFolderProblem(folder, store.data.settings.kodiFolder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page(tx("web_not_allowed"), NOT_ALLOWED))
                 store.updateSettings { it.copy(kodiFolder = folder) }
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", FolderPick.label(folder)))}")
@@ -1002,9 +1011,10 @@ $removals"""
                 if (provider !is com.xlollx.songport.providers.CloneHeroProvider) return redirect(r.ex, back)
                 if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page(tx("web_not_allowed"), NOT_ALLOWED))
                 val folder = r.form["folder"].orEmpty().trim()
+                if (folder.isNotEmpty()) WatchedFolderServer.outside(env, folder, store.data.settings.cloneHeroFolder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 if (folder.isNotEmpty() && !java.io.File(folder).isDirectory) return redirect(r.ex, "$back?err=${q(tx("web_is_not_a_folder_here_create", folder))}")
                 // As the other folders: never into the others' part of a shared server.
-                if (folder.isNotEmpty()) backupFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
+                if (folder.isNotEmpty()) backupFolderProblem(folder, store.data.settings.cloneHeroFolder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 store.updateSettings { it.copy(cloneHeroFolder = folder) }
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_songs_are_read_from", FolderPick.label(folder)))}")
             }
@@ -1198,18 +1208,18 @@ $removals"""
 
     /** Where the playlists made for this game go: a folder of the server (with Docker, a mounted volume). */
     private fun gamesFolderCard(p: MusicProvider): String =
-        FolderPick.form("/connectors/${q(p.id)}/games-folder", if (FolderPick.chooser == null) th("web_playlists_made_here") else h(env.text("games_folder_title")), folderAbout("games_folder_desc"),
-            env.store.data.settings.gamesFolder, "/lists", "games_folder_hint", th("web_folder"), th("web_lidarr_save"), env)
+        folderForm("/connectors/${q(p.id)}/games-folder", if (FolderPick.chooser == null) th("web_playlists_made_here") else h(env.text("games_folder_title")), folderAbout("games_folder_desc"),
+            env.store.data.settings.gamesFolder, "/lists", "games_folder_hint")
 
     /** Where Kodi's playlists are written as .m3u: its playlists/music folder, as a folder of the server (with Docker, a mounted volume). */
     private fun kodiFolderCard(p: MusicProvider): String =
-        FolderPick.form("/connectors/${q(p.id)}/kodi-folder", h(env.text("kodi_folder_title")), folderAbout("kodi_folder_desc"),
-            env.store.data.settings.kodiFolder, "/kodi/playlists/music", "kodi_folder_hint", th("web_folder"), th("web_lidarr_save"), env)
+        folderForm("/connectors/${q(p.id)}/kodi-folder", h(env.text("kodi_folder_title")), folderAbout("kodi_folder_desc"),
+            env.store.data.settings.kodiFolder, "/kodi/playlists/music", "kodi_folder_hint")
 
     /** Where the Clone Hero / YARG songs are read from: a folder of the server (with Docker, a mounted volume). */
     private fun cloneHeroFolderCard(p: MusicProvider): String =
-        FolderPick.form("/connectors/${q(p.id)}/clonehero-folder", h(env.text("clonehero_folder_title")), folderAbout("clonehero_folder_desc"),
-            env.store.data.settings.cloneHeroFolder, "/songs", "clonehero_folder_hint", th("web_folder"), th("web_lidarr_save"), env)
+        folderForm("/connectors/${q(p.id)}/clonehero-folder", h(env.text("clonehero_folder_title")), folderAbout("clonehero_folder_desc"),
+            env.store.data.settings.cloneHeroFolder, "/songs", "clonehero_folder_hint")
 
     /** Apple Music with one's own developer token ([appleKeyCard]). */
     private fun appleKey(p: MusicProvider) = p.serviceId == com.xlollx.songport.providers.AppleMusicProvider.SERVICE && p !is CookieConnector && appleKeyOffered()
@@ -1676,7 +1686,7 @@ if (location.hash.length > 1) {
                         val on = if (r.form["enabledIs"] == "1") r.form["enabled"] == "on" else job.enabled
                         val timed = withSavedSchedule(withTiming(movedTo(job, ends).copy(name = name, schedule = s, favorite = if (grouped) r.form["favorite"] != null else job.favorite, tags = tags, enabled = on, scheduledOn = if (on && !job.enabled) null else job.scheduledOn), r), r.form)
                         // A radio sync's form has no choice about changes: its source only grows.
-                        val changed = if (job.radio != null) timed else withMatching(withOwnFiles(withCover(withRatings(withChanges(timed, r), r), r), r), r.form)
+                        val changed = if (job.radio != null) timed else withMatching(withDescription(withOwnFiles(withCover(withRatings(withChanges(timed, r), r), r), r), r), r.form)
                         // Two-way and its removals, where the form offers them (see pairFields).
                         val paired = job.linkedJobId?.let { env.store.job(it) } != null
                         val offered = r.form["pair"] == "1"
@@ -1888,7 +1898,7 @@ ${step(3, "editor_step_options", "", options, only = "ph")}
             name = r.form["name"].orEmpty().ifBlank { source.playlistName },
             source = source, target = target, tags = tagsOf(r.form["tags"]),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
-        ).let { withAutoFollows(withMatching(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(it, r), r.form), r), r), r), r), r.form), r.form) }
+        ).let { withAutoFollows(withMatching(withDescription(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(it, r), r.form), r), r), r), r), r), r.form), r.form) }
             .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return again(it.message ?: tx("web_error")) } }
         val warning = conflictWarning(job)
         val pick = pickedColour(r.form)
@@ -1928,7 +1938,7 @@ ${step(3, "editor_step_options", "", options, only = "ph")}
         body.append(
             // On a phone the form is a page of its own, as the app's editor (editPage).
             """<form method="post" action="/syncs/$id/schedule" class="card wd" id="edit"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(job.name)}">${if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else """${savedScheduleField(job)}${timingFields(job)}
-${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ownFilesField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
+${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${descriptionField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ownFilesField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
 ${colourFields(job)}
 <label for="tags">${th("help_tags_title")}</label><input type="text" id="tags" name="tags" value="${h(tagsTyped(job.tags))}" placeholder="genre=metal, mood=gym, kids"><p class="muted">${th("web_separated_by_commas_the_value_after", usedTags(job))}</p>
 <label><input type="checkbox" name="favorite"${if (job.favorite) " checked" else ""}> ${th("web_favourite_shown_first")}</label>

@@ -36,6 +36,7 @@ internal object NotifyPages {
         is NotifTarget.Unplayable -> "/tools/unplayable"
         is NotifTarget.Wanted -> "/tools/wanted" + (t.syncId?.let { "?sync=${q(it)}" } ?: "")
         NotifTarget.Followed -> "/tools/alerts"
+        NotifTarget.Hopback -> "/tools/hopback"
         is NotifTarget.Link -> t.url
         is NotifTarget.Account -> "/connectors/${q(t.connectorId)}"
         NotifTarget.PlaylistNews -> PlaylistNews.PATH

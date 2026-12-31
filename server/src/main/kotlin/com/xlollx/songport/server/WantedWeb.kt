@@ -40,8 +40,9 @@ internal fun Web.wantedToFilePlaylist(query: Map<String, String>, name: String?)
 }
 
 /** Why [folder] cannot take the list's files (the page's and the API's checks), or null when it can. */
-internal fun Web.wantedFolderProblem(folder: String): String? {
+internal fun Web.wantedFolderProblem(folder: String, now: String): String? {
     if (!env.may(Permissions.FOLDERS)) return tx("web_folders_on_the_server_are_not")
+    WatchedFolderServer.outside(env, folder, now)?.let { return it }
     WatchedFolderServer.taken(env, folder)?.let { return it }
     return WantedFolderServer.wantedProblem(folder, env.dataDir, docker = WantedFolderServer.dockerCheck()) ?: sharedRootProblem(folder)
 }
@@ -408,8 +409,7 @@ private fun Web.wantedFolderCard(): String {
         append("""<form method="post" action="/tools/wanted" class="card wt-form" id="folder"><input type="hidden" name="action" value="folder"><h3>${th("wanted_folder_title")}</h3>""")
         append("""<p>${th("wanted_where_footer")}</p>""")
         if (problem != null) append("""<p class="err" role="alert">${h(problem)}</p>""")
-        if (FolderPick.chooser != null) append(FolderPick.field(th("web_folder"), s.wantedFolder, "/lists", env))
-        else append("""<label for="wt-folder">${th("web_folder")}</label><input type="text" id="wt-folder" name="folder" value="${h(s.wantedFolder)}" placeholder="/lists">""")
+        append(folderField(s.wantedFolder, "/lists", "wt-folder", th("web_folder")))
         append("""<label id="wt-formats">${th("web_formats")}</label><div class="wt-ticks" role="group" aria-labelledby="wt-formats">""")
         WantedFolder.FORMATS.forEach { f -> append("""<label class="check inline"><input type="checkbox" name="format" value="${f.name.lowercase()}"${if (f in on) " checked" else ""}> ${h(FOLDER_LABELS.getValue(f))}</label>""") }
         append("</div>")
@@ -433,7 +433,7 @@ private fun Web.wantedFolderSave(r: Web.Req) {
     val folder = if (useData) WantedFolderServer.dataFolder(env.dataDir).path else r.form["folder"].orEmpty().trim()
     val formats = if (useData && r.rawForm.none { it.first == "format" }) WantedFolder.formatsString(WantedFolder.parseFormats(env.store.data.settings.wantedFolderFormats.ifBlank { "csv" })) else WantedFolder.formatsString(WantedFolder.parseFormats(r.rawForm.filter { it.first == "format" }.joinToString(",") { it.second }))
     if (folder.isNotEmpty()) {
-        wantedFolderProblem(folder)?.let { return redirect(r.ex, "/tools/wanted/where?open=folder&err=${q(it)}#folder") }
+        wantedFolderProblem(folder, env.store.data.settings.wantedFolder)?.let { return redirect(r.ex, "/tools/wanted/where?open=folder&err=${q(it)}#folder") }
         if (formats.isEmpty()) return redirect(r.ex, "/tools/wanted/where?open=folder&err=${q(tx("web_tick_at_least_one_format"))}#folder")
     }
     env.store.updateSettings { it.copy(wantedFolder = folder, wantedFolderFormats = formats.ifEmpty { it.wantedFolderFormats }, wantedFolderPerSync = if (useData) it.wantedFolderPerSync else r.form["persync"] != null) }

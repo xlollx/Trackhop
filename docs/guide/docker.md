@@ -363,7 +363,7 @@ for an empty one.
 | `TRACKHOP_BROWSER_HOST` | none | The name of the browser's container, to [sign in with the browser](#sign-in-with-the-browser). The `browser` image has one inside and sets it by itself. |
 | `TRACKHOP_BROWSER_KEY` | made by itself | What the two containers know each other by; the same on both. Needed only when several Trackhops share a Docker network. |
 | `TRACKHOP_BROWSER` | on | `off`: no browser, also in the `browser` image. |
-| `TRACKHOP_WATCH_BASE` | none | The folder (inside the container) that holds the [watched folders](export-playlist-csv#watched-folder). On a server shared by several people each may watch only `<it>/<user name>`; without it only the admin watches one. With it, the API sets `watchedFolder` only in there; without it, an AI assistant cannot set it at all. |
+| `TRACKHOP_FOLDERS_BASE` | none | The folder (inside the container) that holds each person's folder, on a server shared by several people: whoever is not an admin chooses folders (backups, missing songs, games, Kodi, Clone Hero, a shared playlist's folder) only in `<it>/<user name>`, and may [watch](export-playlist-csv#watched-folder) only that one. Without it only the admin chooses folders. An AI assistant sets a folder only in here, and none without it; the API sets `watchedFolder` only in here when it is set. |
 | `PUID`, `PGID` | the image's own user | The user and group that own the data folder and run Trackhop, for a folder that has to stay yours on a NAS (Unraid: `99` and `100`). Never `0`: Trackhop does not run as root. |
 | `SPOTIFY_CLIENT_ID`, `TIDAL_CLIENT_ID`, `DEEZER_APP_ID`, `GOOGLE_CLIENT_ID`, `LASTFM_API_KEY` | none | Your keys, if you'd rather pass them here than type them in the page. |
 | `TICKETMASTER_API_KEY` | none | A Ticketmaster Consumer Key (never its secret) for Tools › Concerts, for everyone on this server; each person can also save their own in Settings. Without one, MusicBrainz's dates only. |
@@ -962,8 +962,8 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
 - **The command line** works for each person: `docker exec trackhop trackhop --user anna status`
   (without `--user`, the admin's). The API's token is per person too (Tools › API), and says whose
   Trackhop answers.
-- **Backups to a folder**: each person picks a folder of their own, such as `/backups/anna`.
-- **A [watched folder](export-playlist-csv#watched-folder)**: only the one with the person's user name in the place you set with `TRACKHOP_WATCH_BASE`, such as `/playlists/anna` with `TRACKHOP_WATCH_BASE=/playlists`; without it, nobody but whoever manages the server can watch a folder. Whoever manages it may choose any on the page.
+- **Folders of the server** (the copies of the backups, the missing songs, the games, Kodi, Clone Hero, the folder a shared playlist's group meets in): each person picks their own folder in the place you set with `TRACKHOP_FOLDERS_BASE`, or one inside it: `/people/anna` with `TRACKHOP_FOLDERS_BASE=/people`. Without that place only whoever manages the server chooses folders. A folder chosen before 2.6.0 stays as it is.
+- **A [watched folder](export-playlist-csv#watched-folder)**: only the one with the person's user name in that place (`/people/anna`), not one inside it; without it, nobody but whoever manages the server can watch a folder. Whoever manages it may choose any on the page.
 - **Addresses the server calls for someone**: the people you add make the server call the addresses
   they give (their Jellyfin or Navidrome, a webhook, a radio stream), from your network. The server's
   own address (`localhost`, `127.0.0.1`) and link-local ones (`169.254.…`, a cloud's metadata) are
@@ -1137,7 +1137,7 @@ choices (how close a match must be, explicit versions, same album, studio versio
 source's order), the weekly check for **Unplayable tracks**, **Repeats across playlists**, **Duplicate playlists**,
 **Add a song from a link**, **Recent transfers**, **Vanished songs**, **Two subscriptions**,
 **Compatibility**, **Roast my playlist**, extending a playlist with your AI, **Mark as listened**,
-**All-time stats**, **My records** (Discogs), **Venues** and the **Concert diary**, **Shared
+**Lifetime stats**, **My records** (Discogs), **Venues** and the **Concert diary**, **Shared
 playlists** (joining one as a member) and, on a playlist's page, a new playlist from it (copy,
 merge, split, sort, shuffle), its universal link and its cover. The Services page has a search and
 the app's filters, and each connected service a **Test the connection** button.
@@ -1169,6 +1169,24 @@ playlists; then import the new file in NewPipe, which replaces what it has with 
 Everything else in it is as it was, and your backup is not changed: keep it, importing it again
 brings NewPipe back. A backup too large for the memory this server has is refused with a line that
 says so. Also `trackhop newpipe` and `POST /api/v1/tools/newpipe`.
+
+**Which edition of an album, and on YouTube the song or its video** (since 2.6): when a new song is
+on the destination in several editions and they are the same recording (same title, artists and
+length), *Settings › Album edition* and each sync's options choose the *Original album* or the
+*Deluxe or remaster*. *Whatever is there*, the choice from the start, does as before. *On YouTube:
+song or video* does the same between the record's audio and the video; *Video* asks YouTube once
+more for each new song; with your own Google API key it chooses among what the search brought, which
+may be a lyric video. Neither takes a concert, a remix or a compilation in the song's place, a song
+found in one edition only is taken as it is, and what is already in a playlist, or was matched
+before, is not changed. `trackhop edit <sync> --edition original --media song`.
+
+**Keep the description up to date** (since 2.6, off until you tick it in a sync's options): when the
+description of the source changes, the destination's changes at the next sync. It writes only over
+an empty description, or one it wrote itself: if you change it there, it stays yours, the run says so
+once, and the sync no longer follows. To start again, empty it there and turn the option off and
+on. A source with no description never empties the destination's. It is for syncs between two
+playlists, where the destination lets a description be changed; not for a multi sync or a shared
+playlist. In a two-way sync the first playlist leads. `trackhop edit <sync> --follow-description`.
 
 **Your own files in a Spotify playlist** (Spotify's *local files*) are left out of a sync unless it
 is told otherwise (since 2.6): with **Your own files too** in the sync's options
@@ -1379,7 +1397,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/status` | Version, how many syncs, which are running, the last run. `features`: what this version knows that an older one would leave out without a word (`ownFiles`, since 2.6.0). |
+| `GET /api/v1/status` | Version, how many syncs, which are running, the last run. `features`: what this version knows that an older one would leave out without a word (`ownFiles`, `edition` and `followDescription`, since 2.6.0). |
 | `GET /api/v1/metrics` | The syncs as Prometheus metrics (text). |
 | `GET /api/v1/stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
 | `GET /api/v1/statistics` | Tools › Statistics' numbers, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or were skipped, the tracks added and removed, and how many tracks were not found as of that day; each sync's numbers, the syncs that fail most, the last backup. `?days=30` (1 to 366), `?sync=<id>`. |
@@ -1413,7 +1431,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. `ownFilesHeld`, when there are any: the target's songs that came from your own files. |
-| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
+| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly", "edition": "any" \| "original" \| "deluxe" \| "settings", "media": "any" \| "song" \| "video" \| "settings"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) `followDescription` (the destination's description changes when the source's does; never one written there by hand) and `keepOrder` (the destination keeps the source's order). |
 | `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or take its playlist out of it. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
@@ -1633,7 +1651,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Or from the playlists and liked songs of one or more music services: `{"source": "qobuz"}`, `{"source": "library:spotify,ytmusic"}`, or with the playlists picked, `{"libraries": [{"service": "spotify", "playlists": ["id1", "id2"], "liked": false}, {"service": "ytmusic"}]}` (`playlists` left out: every one you made; the same song on two services counts once). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
 | `GET /api/v1/hopback/libraries/{service}` | What a music service's library offers a Hopback: its liked songs (`liked`, or null) and the playlists you made there (`playlists`: `id`, `name`, `tracks`, -1 when not told), and `max`, the lists read at most. |
 | `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. `change`, for a month whose plays Last.fm's API or ListenBrainz count: its `plays`, `playsBefore` (the month before), the `difference` and `topArtistBefore`; `null` otherwise. `covered`: what the figures are of, in words (the service, from when to when, plays counted or a ranking). |
-| `GET /api/v1/hopback/left-out` | The songs and artists left out of Hopback and of the all-time stats' lists: `leftOut`, each with `id`, `artist` and `title` (null: the artist, with every song). |
+| `GET /api/v1/hopback/left-out` | The songs and artists left out of Hopback and of the lifetime stats' lists: `leftOut`, each with `id`, `artist` and `title` (null: the artist, with every song). |
 | `POST /api/v1/hopback/left-out` | Leave one out: `{"artist": "Sleep Sounds"}`, or with a `title` only that song. The Hopbacks already made change too; nothing does on any service. |
 | `DELETE /api/v1/hopback/left-out/{entry}` | Put one back, by its `id`. |
 | `GET /api/v1/hopback/{hopback}/songs` | The songs of a Hopback made from plays, the most played first (`title`, `artists`, `album`, `isrc`), and the `name` its playlist would have. |
@@ -1643,9 +1661,9 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `GET /api/v1/followed` | The artists you follow, what each is checked for (`releases`, `concerts`, `merch`, `records`) and whether `muted`; whether the look runs on a schedule (`enabled`, `every` day or week), the concerts' `country`, how many notification `channels` take the news, and the `latest` news. |
 | `PATCH /api/v1/followed` | Turn the scheduled look on or off, every day or week: `{"enabled": true, "every": "week"}`. |
 | `POST /api/v1/listens` | Mark as listened: an album (`album`, a Deezer album id, with `albumTitle` and `albumArtist`), a playlist (`service`, `playlist`) or a list (`text`) sent to Last.fm and ListenBrainz (`lastfm`, `listenbrainz`; both connected ones by default) as listens, one song after the other, ending at `at` (`2026-11-24T21:00` or epoch ms; now by default; starting then with `"finished": false`). Last.fm takes the last 14 days only. |
-| `GET /api/v1/tools/lifetime` | All-time stats, as last read from your service's export of your listening history: `sources`, `from`, `to`, `plays`, `ms`, `timed`, `artists`, `tracks`, `clock`, `topArtists`, `topTracks`, `years`; `null` when none was read. |
+| `GET /api/v1/tools/lifetime` | Lifetime stats, as last read from your service's export of your listening history: `sources`, `from`, `to`, `plays`, `ms`, `timed`, `artists`, `tracks`, `clock`, `topArtists`, `topTracks`, `years`; `null` when none was read. |
 | `PUT /api/v1/tools/lifetime` | Read an export of your listening history (Spotify's extended streaming history, YouTube's Takeout, Deezer's export, Apple Music's Play Activity: the `.zip`, a `.json`, the `.xlsx` or the `.csv`) sent as the body; only the sums are kept. |
-| `DELETE /api/v1/tools/lifetime` | Forget the all-time stats. |
+| `DELETE /api/v1/tools/lifetime` | Forget the lifetime stats. |
 | `POST /api/v1/followed` | Follow an artist: `{"name": "Muse", "merch": false}` (your defaults for what is left out). |
 | `PATCH /api/v1/followed/{artist}` | Mute an artist (still followed, nothing said) or turn it on again, or change what it is checked for: `{"muted": true}`, `{"records": false}`. |
 | `DELETE /api/v1/followed/{artist}` | Stop following an artist. |
@@ -1727,7 +1745,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, playHistory, edition (`any`, `original`, `deluxe`), media (`any`, `song`, `video`), hopbackNotice (since 2.6.0: once a month, in its first days, a [notice](hopback#a-reminder-once-a-month) that last month's Hopback can be made; off by default), and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Web plugins**
 

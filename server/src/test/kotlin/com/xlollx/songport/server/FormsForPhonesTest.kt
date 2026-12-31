@@ -67,4 +67,25 @@ class FormsForPhonesTest {
         assertEquals(songs.path, env.store.data.settings.cloneHeroFolder)
         assertTrue("<b>My songs</b>" in ask("/connectors/clonehero").body())
     }
+
+    /** The watched folder on a phone: chosen, shown by its name, and still the same one when iOS gives it another address. */
+    @Test fun thePhonesWatchedFolder() {
+        val lists = tmp.newFolder("My lists")
+        java.io.File(lists, "Road.csv").writeText("title,artist\nSong one,Someone\n")
+        FolderPick.chooser = { done -> done(lists.path) }
+        val before = ask("/connectors/csv").body()
+        assertTrue("""data-folder="choose"""" in before && """id="watchfolder"""" !in before)
+        ask("/files/watched", "folder=" + java.net.URLEncoder.encode(lists.path, "UTF-8"))
+        assertEquals(lists.path, env.store.data.settings.watchedFolder)
+        ask("/files/watched", "action=look&folder=" + java.net.URLEncoder.encode(lists.path, "UTF-8"))
+        val after = ask("/connectors/csv").body()
+        assertTrue("<b>My lists</b>" in after && """data-folder="stop"""" in after && "<b>Road</b>" in after)
+        val known = com.xlollx.songport.sync.FolderWatch.state(env).files
+        assertEquals(setOf("Road.csv"), known.keys)
+        val now = java.io.File(tmp.root, "elsewhere/My lists").apply { parentFile.mkdirs() }
+        assertTrue(lists.renameTo(now))
+        com.xlollx.songport.sync.FolderWatch.moved(env, now.path)
+        assertEquals(now.path, env.store.data.settings.watchedFolder)
+        assertEquals(known, com.xlollx.songport.sync.FolderWatch.state(env).files)
+    }
 }

@@ -35,6 +35,14 @@ data class Settings(
      * never over what is written there (see sync/Signature). On unless turned off.
      */
     val descriptionSignature: Boolean = true,
+    /** Among tracks that are the same recording, which edition of the album a sync takes, where it says nothing itself: one of [com.xlollx.songport.model.MatchPolicy.EDITIONS]. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val edition: String = com.xlollx.songport.model.MatchPolicy.ANY,
+    /** On YouTube, the song or its video: one of [com.xlollx.songport.model.MatchPolicy.MEDIA]. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val media: String = com.xlollx.songport.model.MatchPolicy.ANY,
     /** Pictures in Discover (Ticketmaster's concert images, Discogs' record covers); [discoverImagesWifiOnly]: only off mobile data. */
     val discoverImages: Boolean = true,
     val discoverImagesWifiOnly: Boolean = false,
@@ -258,6 +266,8 @@ data class Settings(
     val synologyWriteAck: Boolean = false,
     /** A copy a month of the play counts of the personal servers, kept here (sync/PlayHistory). */
     val playHistory: Boolean = true,
+    /** Once a month, in its first days, a notice that last month's Hopback can be made (sync/HopbackNotice); off by default. */
+    val hopbackNotice: Boolean = false,
     /** The sets of options kept under a name, to give to any sync (sync/SyncProfiles). */
     val syncProfiles: List<com.xlollx.songport.sync.SyncProfile> = emptyList(),
     /** The Plex accounts (connector ids) whose own star ratings a sync that copies stars may change; the others keep theirs (RatingWriter.replaces). */
@@ -398,6 +408,10 @@ data class StoreData(
     val undoPauses: List<com.xlollx.songport.sync.AfterPutBack.Paused> = emptyList(),
     /** The target songs each sync holds for the user's own files, by job id (sync/OwnFiles): never removed for a file gone. */
     val ownFiles: Map<String, Set<String>> = emptyMap(),
+    /** What each sync that follows its source's description last wrote on the target, by job id (sync/DescriptionFollow). */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val descriptions: Map<String, com.xlollx.songport.sync.DescriptionFollow.State> = emptyMap(),
     /** The syncs that said, once, that they leave the user's own files out, by job id. */
     val ownFilesTold: Set<String> = emptySet(),
     /** Only in the file, never here: the removals of the syncs it holds as adding only, for a version before 2.6.0 ([com.xlollx.songport.sync.OwnFiles.forOlder]). Not written while there are none. */
@@ -681,8 +695,9 @@ open class FileStore(val dir: File) {
             val radio = if (scheduled.jobs !== before.jobs || scheduled.settings.radioStations !== before.settings.radioStations) com.xlollx.songport.sync.RadioConnectors.normalized(scheduled) else scheduled
             // And a sync at a time of day that never ran says since when its time counts (sync/Timing).
             val armed = if (radio.jobs !== before.jobs) com.xlollx.songport.sync.Timing.armed(before.jobs, radio.jobs, clock()).let { if (it === radio.jobs) radio else radio.copy(jobs = it) } else radio
+            val told = if (armed.jobs !== before.jobs) com.xlollx.songport.sync.DescriptionFollow.tidy(armed) else armed
             // And the style keys are this version's, whatever wrote them (a backup from before Vinyl was the default): Looks.
-            val looks = if (armed.settings !== before.settings) Looks.normalized(armed) else armed
+            val looks = if (told.settings !== before.settings) Looks.normalized(told) else told
             // And a sync turned on again, by whatever way, is no longer one paused to put a playlist back.
             next = if (looks.undoPauses.isNotEmpty()) com.xlollx.songport.sync.AfterPutBack.normalized(looks) else looks
             _state.value = next

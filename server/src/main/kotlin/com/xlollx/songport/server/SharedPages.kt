@@ -98,6 +98,7 @@ private fun signInFields(on: Boolean): String =
 <label for="g-pass">${th("login_password")}</label><input type="password" id="g-pass" name="password" autocomplete="off" maxlength="200"></div></div>"""
 
 private fun Web.folderField(value: String): String =
+    WatchedFolderServer.where(env)?.let { """<p class="warn">⚠️ ${h(it)}</p>""" }.orEmpty() +
     """<label for="g-folder">${th("web_shared_folder_path")}</label><input type="text" id="g-folder" name="folder" value="${h(value)}" autocapitalize="none" spellcheck="false" placeholder="${if (edition == Html.Edition.DESKTOP) "" else "/shared"}"><p class="muted">${th(if (edition == Html.Edition.DESKTOP) "web_shared_folder_desktop" else "web_shared_folder_server")}</p>"""
 
 /** Sends the form again when the service changes, so its playlists are the ones listed. Without a script the button does it. */
@@ -237,7 +238,7 @@ private fun Web.sharedJoin(r: Web.Req) {
         val res = runCatching {
             when {
                 rekey != null -> SharedGroups.takeKey(env, rekey, invite) to tx("shared_key_updated", rekey.name)
-                move != null -> SharedGroups.takeServer(env, move, invite, SharedServer.auth(f)) to tx("shared_server_updated", move.name)
+                move != null -> SharedServer.checked(this, invite.server).let { SharedGroups.takeServer(env, move, invite, SharedServer.auth(f)) } to tx("shared_server_updated", move.name)
                 else -> SharedServer.join(this, SharedServer.Joining.of(f)).let { it to tx(if (it.follow) "follow_joined" else "web_joined_its_songs_are_coming", it.name) }
             }
         }
@@ -295,7 +296,7 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
                     at = "row-server"
                     val server = f["server"].orEmpty().trim()
                     require(NtfyServer.valid(server)) { tx("shared_ntfy_server_invalid") }
-                    internalAddressProblem(server)?.let { throw IllegalArgumentException(it) }
+                    SharedServer.checked(this, server)
                     SharedGroups.moveNtfy(env, g, server, SharedServer.auth(f)); tx("shared_server_updated", g.name)
                 }
                 "key" -> { SharedGroups.newKey(env, g); tx("shared_key_updated", g.name) }

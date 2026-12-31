@@ -6632,4 +6632,23 @@
     <string name="profile_empty">„%1$s” nie pokazuje innym żadnych playlist albo nie ma takiego profilu.</string>
     <string name="schedule_needed">%1$s, potrzebne, by śledzić nowości</string>
     <string name="notices_unseen">Nowość</string>
+    <string name="notify_event_hopback">Można zrobić Hopback z zeszłego miesiąca (tylko przy włączonym powiadomieniu miesięcznym)</string>
+    <string name="hopback_notice_title">Przypominaj mi co miesiąc o moim Hopback</string>
+    <string name="hopback_notice_note">Jedno powiadomienie w pierwszych dniach miesiąca, gdy można zrobić Hopback z zeszłego. Nic nie jest czytane, dopóki go nie zrobisz.</string>
+    <string name="hopback_notice_text">Miesiąc się skończył: możesz zrobić jego Hopback, z najczęściej słuchanymi utworami i artystami.</string>
+    <string name="policy_edition">Wydanie albumu</string>
+    <string name="policy_edition_desc">Dla utworu, który jest na kilku wydaniach swojego albumu, gdy to to samo nagranie. Nigdy zamiast niego koncert, remiks ani składanka. Utwory, które już są na playliście, zostają bez zmian.</string>
+    <string name="edition_any">To, co się znajdzie</string>
+    <string name="edition_original">Oryginalny album</string>
+    <string name="edition_deluxe">Deluxe lub remaster</string>
+    <string name="policy_media">Na YouTube: utwór czy film</string>
+    <string name="policy_media_desc">Utwór: dźwięk z płyty, a film tylko wtedy, gdy nie ma nic innego. Film: film z tym samym utworem i o tej samej długości, z jednym wyszukiwaniem więcej dla każdego nowego utworu; oficjalnego dźwięku nie ma wtedy na playliście. Gdy takiego filmu nie ma, zostaje utwór.</string>
+    <string name="media_song">Utwór (audio)</string>
+    <string name="media_video">Film</string>
+    <string name="choice_as_settings">Jak w Ustawieniach (%1$s)</string>
+    <string name="editor_follow_description">Aktualizuj opis</string>
+    <string name="editor_follow_description_desc">Gdy zmienia się opis źródła, zmienia się też opis celu. Opis napisany tam przez Ciebie nigdy nie jest zastępowany. W synchronizacji dwukierunkowej decyduje pierwsza playlista.</string>
+    <string name="note_description_yours">Opis w %1$s nie jest tym, który napisał Trackhop: zostaje bez zmian i nie podąża już za źródłem. Aby zacząć od nowa, usuń go tam, a potem wyłącz i włącz tę opcję w synchronizacji.</string>
+    <string name="whats_new_26_more_edition">Wybierz, które wydanie albumu bierze synchronizacja, a na YouTube utwór lub film.</string>
+    <string name="whats_new_26_more_description">Opis celu może podążać za opisem źródła.</string>
 </resources>

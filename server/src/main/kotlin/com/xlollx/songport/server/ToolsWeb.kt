@@ -114,7 +114,7 @@ private fun Web.backupTool(r: Web.Req) {
             "settings" -> {
                 val schedule = Schedule.entries.firstOrNull { it.name == r.form["schedule"] && it in BACKUP_SCHEDULES } ?: Schedule.MANUAL
                 val folder = r.form["folder"].orEmpty().trim()
-                if (folder.isNotEmpty()) backupFolderProblem(folder)?.let { return redirect(r.ex, "/tools/backup?err=${q(it)}") }
+                if (folder.isNotEmpty()) backupFolderProblem(folder, env.store.data.settings.backupFolder)?.let { return redirect(r.ex, "/tools/backup?err=${q(it)}") }
                 env.store.updateSettings { it.copy(backupSchedule = schedule, backupFolder = folder, backupKeepDays = r.form["keep"]?.toIntOrNull()?.takeIf { d -> d in 0..BACKUP_KEEP_MOST } ?: it.backupKeepDays) }
                 return redirect(r.ex, "/tools/backup?ok=${q(tx("web_lidarr_saved"))}")
             }
@@ -145,8 +145,8 @@ private fun Web.backupTool(r: Web.Req) {
     body.append(
         """<h2 id="automatic">${th("backup_auto_section")}</h2><form method="post" action="/tools/backup" class="card wt-form"><input type="hidden" name="action" value="settings">
 <label>${th("web_back_up_every_connected_service")}</label><select name="schedule">$schedules</select>
-${if (env.may(Permissions.FOLDERS)) FolderPick.field(th("web_also_copy_the_backups_and_the"), settings.backupFolder, "/backups", env) else """<input type="hidden" name="folder" value=""><p class="muted">${th("web_copies_to_a_folder_of_the")}</p>"""}
-${if (env.may(Permissions.FOLDERS)) """<p class="muted">${if (env.dataDir.path.startsWith("/data")) "${th("web_a_folder_this_container_can_write")}" else "${th("web_a_folder_this_computer_can_write")}"}${account?.takeIf { sharedRoot != null }?.let { " ${th("web_the_server_is_shared_use_a", h(it.name))}" } ?: ""} ${th("web_only_files_the_folder_does_not")}</p>""" else ""}
+${if (env.may(Permissions.FOLDERS)) folderField(settings.backupFolder, "/backups", label = th("web_also_copy_the_backups_and_the")) else """<input type="hidden" name="folder" value=""><p class="muted">${th("web_copies_to_a_folder_of_the")}</p>"""}
+${if (env.may(Permissions.FOLDERS)) """<p class="muted">${if (env.dataDir.path.startsWith("/data")) "${th("web_a_folder_this_container_can_write")}" else "${th("web_a_folder_this_computer_can_write")}"}${account?.takeIf { sharedRoot != null && WatchedFolderServer.chooses(env) }?.let { " ${th("web_the_server_is_shared_use_a", h(it.name))}" } ?: ""} ${th("web_only_files_the_folder_does_not")}</p>""" else ""}
 ${if (env.may(Permissions.FOLDERS)) """<label for="backup-keep">${h(env.text("backup_keep_title"))}</label><select id="backup-keep" name="keep">${(BACKUP_KEEP + settings.backupKeepDays).distinct().sorted().joinToString("") { d -> """<option value="$d"${if (d == settings.backupKeepDays) " selected" else ""}>${h(if (d == 0) env.text("backup_keep_ever") else env.plural("backup_keep_days", d, d))}</option>""" }}</select><p class="muted">${h(env.text("backup_keep_desc"))}</p>""" else ""}
 <p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p><p class="muted">${th("web_on_the_schedule_every_connected")}</p></form>""",
     )

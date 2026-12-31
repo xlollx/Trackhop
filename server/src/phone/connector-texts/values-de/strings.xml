@@ -107,4 +107,5 @@
     <string name="ios_web_wanted_not_set">Noch nicht eingerichtet: ein Ordner oder Lidarr</string>
     <string name="ios_web_a_folder_this_computer_can_write">Ein Ordner, den du im Dateien-Fenster des iPhones auswählst.</string>
     <string name="ios_web_apple_music_works_too_in_the">Apple Music geht auch.</string>
+    <string name="ios_web_fwatch_minute">Wird jede Minute angesehen, solange Trackhop geöffnet ist.</string>
 </resources>

@@ -85,7 +85,11 @@ on chosen days. Options worth knowing:
   expected) or *Keep every track (archive)*. An archive hides the removal and order options.
 - **Keep the source order**: after adding, the target is put in the source's order (Spotify, YouTube
   Music, TIDAL, Deezer, Jellyfin, Navidrome/Subsonic).
-- **Wi-Fi only**, **Enabled**, and the matching rules.
+- **Keep the description up to date**: the target's description changes when the source's does; one
+  you wrote there is never replaced.
+- **Wi-Fi only**, **Enabled**, and the matching rules. Among them, **Album edition** (*Original album*,
+  *Deluxe or remaster*, or whatever is there) and, towards YouTube, **song or video**: they choose
+  only between tracks that are the same recording, for songs not yet in the playlist.
 
 Saving opens the **preview**: at the top, where the tracks go from and to, and the steps while it works
 them out; then the numbers (to add, to remove, already there, not found) and the lists themselves.

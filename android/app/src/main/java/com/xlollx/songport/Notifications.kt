@@ -528,6 +528,27 @@ object Notifications {
         ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, b)
     }
 
+    private const val HOPBACK_CHANNEL_ID = "hopback"
+    private const val HOPBACK_ID = 4249
+
+    /** The monthly notice of Hopback ([com.xlollx.songport.sync.HopbackNotice]), on a channel of its own; a tap opens Hopback. */
+    fun hopback(context: Context, m: com.xlollx.songport.notify.Notify.Message) {
+        val entry = remember(context, com.xlollx.songport.sync.HopbackNotice.KIND, m.title, m.text, NotifTarget.Hopback)
+        if (!canPost(context)) return
+        val mgr = context.getSystemService(NotificationManager::class.java)
+        mgr.createNotificationChannel(
+            NotificationChannel(HOPBACK_CHANNEL_ID, context.getString(R.string.discover_wrapped_title), NotificationManager.IMPORTANCE_DEFAULT)
+                .apply { description = context.getString(R.string.hopback_notice_note) }
+        )
+        val n = NotificationCompat.Builder(context, HOPBACK_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(m.title).setContentText(m.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(m.text))
+            .setContentIntent(open(context, HOPBACK_ID, NotifTarget.Hopback, entry)).setAutoCancel(true)
+            .build()
+        mgr.notify(HOPBACK_ID, n)
+    }
+
     private const val NEWS_CHANNEL_ID = "playlist_news"
     private const val NEWS_ID = 4248
 
