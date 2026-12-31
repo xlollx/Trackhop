@@ -5127,6 +5127,7 @@
     <string name="songs_text_none">Nenhuma música encontrada neste texto. Os nomes são lidos como Artista - Título, um ou mais por linha.</string>
     <string name="songs_text_review">Desmarque o que não quiser. Uma linha que talvez não seja uma música fica desmarcada.</string>
     <string name="songs_text_unread">Links que não puderam ser lidos: %1$d</string>
+    <string name="songs_text_many_links">Este texto tem mais de %1$d links do Trackhop: só os primeiros %1$d são lidos. Cole os outros à parte.</string>
     <string name="songs_text_links">Lendo os links: %1$d de %2$d</string>
     <string name="songs_text_ai">Perguntar também à sua IA</string>
     <string name="songs_text_ai_note">Ela também encontra músicas citadas em frases comuns. O próprio texto é enviado para %1$s, com os nomes e as palavras de outras pessoas que ele tiver.</string>
@@ -5911,6 +5912,9 @@
     <string name="linkup_update_note">Só são removidas músicas que vieram com estes links. As que você adicionou ficam.</string>
     <string name="linkup_same">Sua cópia de %1$s já está em dia.</string>
     <string name="linkup_missing">Este link só traz as últimas mudanças de %1$s, e falta o que vem antes. Peça a playlist inteira a quem enviou.</string>
+    <string name="linkup_not_whole">%1$s não entregou a playlist inteira, então não há link: ele diria aos outros para remover músicas.</string>
+    <string name="linkup_order_only">As músicas são as mesmas. Só a ordem pode mudar.</string>
+    <string name="linkup_too_long">%1$s vem em %2$d links. O Trackhop junta no máximo %3$d.</string>
     <string name="linkup_part">Esta playlist vem em %2$d links e até agora chegaram %1$d. Abra os outros também, em qualquer ordem.</string>
     <string name="undo_run">Voltar a como era antes desta sincronização</string>
     <string name="undo_run_title">Antes desta sincronização</string>

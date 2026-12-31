@@ -106,3 +106,14 @@ test('a playlist that is sent again when it changes: what changed, and which mes
   }
   for (const f of [...fixtures.released, ...fixtures.twins, ...fixtures.follow]) assert.equal((await read(f.fragment)).update, null);
 });
+
+test('a short link that unpacks to a book is refused, and one as long as ours is read', async () => {
+  const { deflateRawSync } = await import('node:zlib');
+  const link = (text) => deflateRawSync(Buffer.from(text), { level: 9 }).toString('base64url');
+  const bomb = link('1\tP\t900000\tMix' + '\na'.repeat(900000));
+  assert.ok(bomb.length < 6000);
+  await assert.rejects(() => read(bomb), /too long/);
+  await assert.rejects(() => read(link('1\tP\t1\tMix\n' + 'a'.repeat(300000))), /too long/);
+  await assert.rejects(() => read(link('1\tP\t2001\tMix' + '\na'.repeat(2001))), /too long/);
+  assert.equal((await read(link('1\tP\t300\tMix' + '\na\tb'.repeat(300)))).items.length, 300);
+});

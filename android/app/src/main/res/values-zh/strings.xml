@@ -4956,6 +4956,7 @@
     <string name="songs_text_none">此文本中未找到歌曲。名称按“艺人 - 歌名”读取，每行一个或多个。</string>
     <string name="songs_text_review">取消勾选不需要的内容。可能不是歌曲的行默认不勾选。</string>
     <string name="songs_text_unread">无法读取的链接：%1$d</string>
+    <string name="songs_text_many_links">这段文本中的 Trackhop 链接超过 %1$d 个：只读取前 %1$d 个。其余的请单独粘贴。</string>
     <string name="songs_text_links">正在读取链接：%1$d / %2$d</string>
     <string name="songs_text_ai">同时询问你的 AI</string>
     <string name="songs_text_ai_note">它也能找出普通句子里提到的歌曲。文本本身会发送给 %1$s，包括其中其他人的名字和话语。</string>
@@ -5726,6 +5727,9 @@
     <string name="linkup_update_note">只会移除随这些链接来的歌曲，你自己添加的会保留。</string>
     <string name="linkup_same">你的%1$s副本已是最新。</string>
     <string name="linkup_missing">这个链接只包含%1$s最近的变化，缺少之前的内容。请向发送者索取完整歌单。</string>
+    <string name="linkup_not_whole">%1$s这次没有给出完整歌单，因此没有生成链接：否则会让对方移除歌曲。</string>
+    <string name="linkup_order_only">歌曲相同，只有顺序可能改变。</string>
+    <string name="linkup_too_long">%1$s分为 %2$d 个链接，Trackhop 最多能合并 %3$d 个。</string>
     <string name="linkup_part">这个歌单分为 %2$d 个链接，目前收到 %1$d 个。请把其余的也打开，顺序不限。</string>
     <string name="undo_run">恢复到这次同步之前的样子</string>
     <string name="undo_run_title">这次同步之前</string>

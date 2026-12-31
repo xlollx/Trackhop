@@ -71,9 +71,15 @@ internal fun rememberLinks(name: String, tracks: List<Track>?, state: LinkTwinsS
     val ready = tracks != null && state.all != null
     var made by remember(tracks, state) { mutableStateOf<List<UniversalLink.Built>?>(null) }
     val sent = update?.sent
-    LaunchedEffect(name, tracks, state, chosen, ready, follow, sent) {
+    // Numbered and signed, a link says which songs left: only of a listing known to be whole.
+    var whole by remember(tracks, state, sent?.id, update?.reads) { mutableStateOf<List<Track>?>(null) }
+    LaunchedEffect(name, tracks, state, chosen, ready, follow, sent, update?.reads) {
         if (tracks != null && ready) made = withContext(Dispatchers.Default) {
-            val m = sent?.let { com.xlollx.songport.sync.LinkUpdates.prepare(ctx.env, it, tracks, chosen) }
+            if (sent != null) update.notWhole = false
+            if (sent != null && whole == null) whole = withContext(Dispatchers.IO) { com.xlollx.songport.sync.LinkUpdates.whole(ctx.env, sent) }
+            update?.notWhole = sent != null && whole == null
+            if (sent != null && whole == null) return@withContext null
+            val m = sent?.let { com.xlollx.songport.sync.LinkUpdates.prepare(ctx.env, it, whole, chosen) }
             update?.message = m
             m?.links(follow) ?: UniversalLink.buildParts(name, tracks, twins = chosen, follow = follow)
         }

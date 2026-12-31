@@ -4956,6 +4956,7 @@
     <string name="songs_text_none">このテキストに曲は見つかりませんでした。曲名は「アーティスト - タイトル」の形で、1行に1つ以上読み取ります。</string>
     <string name="songs_text_review">不要なものはチェックを外してください。曲ではないかもしれない行にはチェックが付いていません。</string>
     <string name="songs_text_unread">読み取れなかったリンク: %1$d</string>
+    <string name="songs_text_many_links">このテキストにはTrackhopのリンクが%1$d個より多くあります。読むのは最初の%1$d個だけです。残りは別に貼り付けてください。</string>
     <string name="songs_text_links">リンクを読み取り中: %1$d / %2$d</string>
     <string name="songs_text_ai">自分のAIにも聞く</string>
     <string name="songs_text_ai_note">普通の文章に出てくる曲も見つけます。テキストそのものが、含まれているほかの人の名前や発言ごと %1$s に送信されます。</string>
@@ -5726,6 +5727,9 @@
     <string name="linkup_update_note">削除されるのは、これらのリンクで届いた曲だけです。自分で追加した曲は残ります。</string>
     <string name="linkup_same">%1$sのコピーはすでに最新です。</string>
     <string name="linkup_missing">このリンクには%1$sの最新の変更だけが入っていて、その前の分がここにありません。送ってくれた人にプレイリスト全体を頼んでください。</string>
+    <string name="linkup_not_whole">%1$sからプレイリスト全体を取得できなかったため、リンクは作られていません。このまま送ると、相手側で曲が削除されてしまいます。</string>
+    <string name="linkup_order_only">曲は同じです。変わるのは順番だけです。</string>
+    <string name="linkup_too_long">%1$sは%2$d個のリンクに分かれています。Trackhopがまとめられるのは最大%3$d個です。</string>
     <string name="linkup_part">このプレイリストは%2$d個のリンクに分かれていて、これまでに%1$d個届いています。残りも開いてください。順番は自由です。</string>
     <string name="undo_run">この同期の前の状態に戻す</string>
     <string name="undo_run_title">この同期の前</string>

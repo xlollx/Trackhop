@@ -32,7 +32,8 @@ class PlaylistFollowTest {
     private val address = channel.url("/").toString()
     // Built at run time: nothing shaped like a real secret in the sources.
     private val apiToken = "th_" + "a".repeat(32)
-    private val box = MockWebServer().apply { dispatcher = FakeMailboxServer(apiToken); start() }
+    private val mailboxes = FakeMailboxServer(apiToken)
+    private val box = MockWebServer().apply { dispatcher = mailboxes; start() }
     private val boxAddress = box.url("/").toString().trimEnd('/')
 
     private class Member(val name: String) {
@@ -132,6 +133,53 @@ class PlaylistFollowTest {
         SharedGroups.leave(cleo.env, cleo.group)
         ana.refresh()
         assertTrue(SharedGroups.members(ana.group, SharedGroups.load(ana.env, ana.groupId)).first { it.name == "Cleo" }.left)
+    }
+
+    /** What anybody with the link can read on the channel, or in the mailbox, with their own software. */
+    @Test fun whoHoldsTheLinkCannotReadTheNamesNorTheServices() {
+        for (way in listOf(Invite.NTFY, Invite.SERVER)) {
+            val ana = Member("Ana"); val cleo = Member("Cleo"); val mallory = Member("Mallory")
+            if (way == Invite.SERVER) ServerLocks.save(ana.env, ServerLocks.Config(boxAddress, apiToken))
+            val g = PlaylistFollow.open(ana.env, ana.local, "TIDAL", "", way, if (way == Invite.SERVER) boxAddress else address)
+            ana.groupId = g.id; ana.add("1")
+            val message = PlaylistFollow.invitation(ana.env, g).let { Invite.BASE + it }
+            follow(cleo, message, "Cleo")
+            follow(mallory, message)
+            val invite = Invite.parse(message)!!
+            val spy = if (way == Invite.NTFY) NtfyTransport(ContractEnv(), g.id, address, invite.key) else ServerGroupTransport(ContractEnv(), g.id, boxAddress, invite.key)
+            val read = spy.readAll().joinToString("\n") { MemberFile.write(it) }
+            assertTrue("the songs are read", "Song 1" in read)
+            for (word in listOf("Cleo", "Spotify", "TIDAL")) assertFalse("$way: $word", word in read)
+            ana.refresh()
+            assertEquals("$way: whoever shares it reads it", listOf("", "Cleo"), ana.seen)
+            // On the device of another follower: nothing of who else follows.
+            val cards = SharedGroups.load(cleo.env, g.id).members.map { it.member } - SharedGroups.load(ana.env, g.id).roster!!.curators
+            mallory.refresh()
+            val kept = File(mallory.env.dataDir, "shared").walk().filter { it.isFile }.joinToString("\n") { it.readText() }
+            for (c in cards) assertFalse("$way: the card of another follower is kept", c in kept)
+        }
+    }
+
+    /** A mailbox full of names, or one of a server from before them: the songs come all the same, and the name when it can. */
+    @Test fun aNameThatCannotBeSaidHoldsUpNothing() {
+        val message = share(Invite.SERVER, "1")
+        mailboxes.full = true
+        follow(cleo, message, "Cleo")
+        assertEquals(listOf("1"), cleo.songs)
+        mailboxes.full = false
+        cleo.refresh(); ana.refresh()
+        assertEquals(listOf("", "Cleo"), ana.seen)
+    }
+
+    /** Somebody else's sealed name on one's own card says nothing. */
+    @Test fun aNameCannotBeTakenForOnesOwn() {
+        follow(cleo, share(Invite.NTFY, "1"), "Cleo")
+        val key = SharedTransports.groupKey(cleo.env, cleo.group)!!
+        val hers = NtfyTransport(ContractEnv(), cleo.groupId, address, key).readAll().map { it.card }.first { it.member == cleo.group.me }
+        val other = Identity.create()
+        NtfyTransport(ContractEnv(), cleo.groupId, address, key).introduce(hers.copy(member = other.id).signed(other))
+        ana.refresh()
+        assertEquals(listOf("", "", "Cleo"), ana.seen)
     }
 
     @Test fun whoHoldsTheKeyCannotWriteToThePlaylist() {

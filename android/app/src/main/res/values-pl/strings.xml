@@ -5454,6 +5454,7 @@
     <string name="songs_text_none">W tym tekście nie znaleziono utworów. Nazwy są czytane jako Wykonawca - Tytuł, jedna lub więcej w wierszu.</string>
     <string name="songs_text_review">Odznacz to, czego nie chcesz. Wiersz, który może nie być utworem, nie jest zaznaczony.</string>
     <string name="songs_text_unread">Linki, których nie udało się odczytać: %1$d</string>
+    <string name="songs_text_many_links">Ten tekst ma więcej linków Trackhop niż %1$d: czytane są tylko pierwsze, w liczbie %1$d. Pozostałe wklej osobno.</string>
     <string name="songs_text_links">Odczytywanie linków: %1$d z %2$d</string>
     <string name="songs_text_ai">Zapytaj też swoją AI</string>
     <string name="songs_text_ai_note">Znajduje też utwory wymienione w zwykłych zdaniach. Sam tekst jest wysyłany do %1$s, razem z zawartymi w nim imionami i słowami innych osób.</string>
@@ -6286,6 +6287,9 @@
     <string name="linkup_update_note">Usuwane są tylko utwory, które przyszły z tymi linkami. Te dodane przez ciebie zostają.</string>
     <string name="linkup_same">Twoja kopia %1$s jest już aktualna.</string>
     <string name="linkup_missing">Ten link zawiera tylko ostatnie zmiany playlisty %1$s, a brakuje tego, co było przed nimi. Poproś nadawcę o całą playlistę.</string>
+    <string name="linkup_not_whole">%1$s nie podał całej playlisty, więc nie ma linku: kazałby innym usunąć utwory.</string>
+    <string name="linkup_order_only">Utwory są te same. Zmienić się może tylko ich kolejność.</string>
+    <string name="linkup_too_long">%1$s składa się z linków w liczbie %2$d. Trackhop może ich połączyć najwyżej %3$d.</string>
     <string name="linkup_part">Ta playlista składa się z linków w liczbie %2$d, dotarło ich na razie %1$d. Otwórz też pozostałe, w dowolnej kolejności.</string>
     <string name="undo_run">Przywróć stan sprzed tej synchronizacji</string>
     <string name="undo_run_title">Przed tą synchronizacją</string>

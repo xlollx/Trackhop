@@ -192,7 +192,7 @@ class LinkUpdatesTest {
         assertEquals(emptyList<Any>(), mine())
         assertNull(LinkUpdates.of(from, "svc", "p"))
         // Turned on again it goes on with the same key: the copies there are still follow.
-        assertEquals(1, LinkUpdates.start(from, "svc", "p", "Road trip").number)
+        assertEquals(1 to 2, LinkUpdates.start(from, "svc", "p", "Road trip").let { it.told to it.number })
     }
 
     @Test fun theSameMessageForAnotherPersonHasTheSameNumber() {
@@ -216,6 +216,79 @@ class LinkUpdatesTest {
         assertEquals("the one used last, of those offered", "spotify", LinkUpdates.service(env, listOf("deezer", "spotify")))
         env.store.updateSettings { it.copy(linkCopies = listOf(LinkCopy("k", 1, "Mix", "Mix", "1"))) }
         assertEquals("where the last copy went", "deezer", LinkUpdates.service(env, listOf("deezer", "spotify")))
+    }
+
+    /** Copied by hand, scanned, opened: no button says that a link was taken. */
+    @Test fun aLinkTakenWithoutTheButtonsIsFollowedByANewNumber() {
+        fun shown(vararg n: Int) = LinkUpdates.prepare(from, sent(), songs(*n))!!
+        run(keep(shown(0, 1).texts().single()))
+        val next = shown(0, 1, 2)
+        assertEquals(2, next.number)
+        assertEquals(listOf(titles[2]), (LinkUpdates.read(to, next.texts().single()) as LinkUpdates.Got.Update).add.map { it.title })
+        assertEquals("the same list drawn again is the same message", 2, shown(0, 1, 2).number)
+        update(next.texts().single())
+        assertEquals("as it was at first: still a list to update to", 3, shown(0, 1).number)
+        assertEquals(listOf(titles[2]), (LinkUpdates.read(to, shown(0, 1).texts().single()) as LinkUpdates.Got.Update).remove.map { it.title })
+    }
+
+    /** Its changes alone are told from the last message known to be sent, whatever was only shown since. */
+    @Test fun theChangesAloneFollowTheLastMessageSent() {
+        val many = (100..1099).map(::t)
+        LinkUpdates.keep(to, LinkUpdates.read(to, send(many)) as LinkUpdates.Got.New, PlaylistRef("mem", "Road trip", "Road trip"))
+        LinkUpdates.prepare(from, sent(), many + t(1))
+        val third = LinkUpdates.prepare(from, sent(), many + t(1) + t(2))!!
+        assertEquals(3, third.number)
+        assertEquals(1, UniversalLink.IN_TEXT.findAll(third.texts().joinToString("\n")).count())
+        val got = LinkUpdates.read(to, third.texts().single()) as LinkUpdates.Got.Update
+        assertEquals(listOf(titles[1], titles[2]), got.add.map { it.title })
+    }
+
+    /** Two answers open at once, the older one said yes to last. */
+    @Test fun anAnswerThatCameLateTakesNothingBack() {
+        run(keep(send(songs(0, 1))))
+        val second = LinkUpdates.read(to, send(songs(0, 1, 2))) as LinkUpdates.Got.Update
+        update(send(songs(0, 1, 2, 3)))
+        assertEquals(emptyList<Any>(), LinkUpdates.apply(to, second))
+        assertEquals(3, LinkUpdates.copies(to).single().number)
+        update(send(songs(0, 1, 2)))
+        assertEquals("the song of the third message can still leave", names(0, 1, 2), there)
+    }
+
+    /** A few characters can hold a book: nothing a link of ours never holds is unpacked. */
+    @Test fun aLinkHoldsNoMoreThanOursDo() {
+        fun link(text: String): String {
+            val d = java.util.zip.Deflater(9, true).apply { setInput(text.toByteArray()); finish() }
+            val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(4096)
+            while (!d.finished()) out.write(buf, 0, d.deflate(buf))
+            return UniversalLink.BASE + "#" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(out.toByteArray())
+        }
+        val bomb = link("1\tP\t900000\tMix" + "\na".repeat(900_000))
+        assertTrue("${bomb.length}", bomb.length < 6000)
+        assertNull(UniversalLink.parse(bomb))
+        assertNull(UniversalLink.parse(link("1\tP\t2001\tMix" + "\na".repeat(2001))))
+        assertEquals(300, UniversalLink.parse(link("1\tP\t300\tMix" + "\na\tb".repeat(300)))!!.items.size)
+        // Ours always open, also with the longest names there are.
+        val long = (1..700).map { Track(id = "$it", title = "la ".repeat(400) + it, artists = listOf("na ".repeat(200))) }
+        val parts = UniversalLink.buildParts("Mix", long)
+        assertEquals(700, parts.sumOf { UniversalLink.parse(it.url)!!.items.size })
+        // One text: as many links as a person sends.
+        val one = UniversalLink.build("Mix", songs(0)).url
+        assertEquals(60, SongsInText.ownLinks((1..100).joinToString("\n") { one }).second.size)
+        fun found(n: Int) = kotlinx.coroutines.runBlocking { SongsInText.find(to, (1..n).joinToString("\n") { one }) }
+        assertEquals("said when some are left out", false to true, found(60).tooManyLinks to found(61).tooManyLinks)
+    }
+
+    /** The longest list the guide promises goes in and comes out, a text of links at a time. */
+    @Test fun aVeryLongPlaylistArrivesInSeveralTexts() {
+        val many = (1..20_000).map { Track("n$it", "Number $it of the long list", listOf("Paper Owls $it")) }
+        val links = LinkUpdates.prepare(from, sent(), many)!!.links().map { it.url }
+        assertTrue("${links.size}", links.size in 61..LinkUpdates.MAX_PARTS)
+        val texts = links.chunked(UniversalLink.MAX_LINKS).map { it.joinToString("\n") }
+        for (t in texts.dropLast(1)) assertTrue(LinkUpdates.read(to, t) is LinkUpdates.Got.Part)
+        assertEquals(many.size, (LinkUpdates.read(to, texts.last()) as LinkUpdates.Got.New).tracks.size)
+        // Longer than that is said, not waited for.
+        val more = LinkUpdates.prepare(from, sent(), (1..70_000).map { Track("m$it", "Number $it of a longer list", listOf("Paper Owls $it")) })!!.links()
+        assertEquals(more.size, (LinkUpdates.read(to, more.first().url) as LinkUpdates.Got.TooLong).of)
     }
 
     @Test fun anOrdinaryLinkIsLeftToTheOthers() {
