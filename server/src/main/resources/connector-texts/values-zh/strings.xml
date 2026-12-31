@@ -2177,7 +2177,11 @@
     <string name="web_event_signin_expired">登录已过期</string>
     <string name="web_event_removals_held">移除操作等待你确认</string>
     <string name="web_event_songs_notfound">首次出现找不到的歌曲</string>
-<<<<<<< HEAD
+    <string name="web_prof_see">查看会改变什么</string>
+    <string name="web_prof_saved">配置“%1$s”已保存。没有同步被更改。</string>
+    <string name="web_prof_deleted">配置已删除。已应用过它的同步会保留各自的选项。</string>
+    <string name="web_prof_needs">请为配置填写名称并至少设置一个选项。</string>
+    <string name="web_prof_yes_first">没有更改：此配置只是允许同步移除歌曲，需要你勾选同意。</string>
     <string name="web_welcome_bring">已经在别处使用 Trackhop？把你的设置带过来</string>
     <string name="web_howto_connect">在“%1$s”中添加你的音乐所在的服务并登录。每个服务都会在那里说明需要什么；如果服务有自己的登录页面，就用那个页面登录。</string>
     <string name="web_howto_target">• 目标：一个服务，以及其中的新歌单或已有歌单。File 把列表保存在 Trackhop 内。</string>
@@ -2192,11 +2196,4 @@
     <string name="web_images_summary">歌单的封面，显示在列表和“发现”中。关闭可节省流量。</string>
     <string name="web_server_locks_desc">这台电脑和你的 Trackhop 服务器（Docker）轮流写入每个歌单，因此在两边运行的同步绝不会重复添加歌曲。如果无法连接服务器，同步会照常运行。</string>
     <string name="web_server_locks_unreachable">服务器没有响应。请检查地址，并确认这台电脑可以连接到它。</string>
-=======
-    <string name="web_prof_see">查看会改变什么</string>
-    <string name="web_prof_saved">配置“%1$s”已保存。没有同步被更改。</string>
-    <string name="web_prof_deleted">配置已删除。已应用过它的同步会保留各自的选项。</string>
-    <string name="web_prof_needs">请为配置填写名称并至少设置一个选项。</string>
-    <string name="web_prof_yes_first">没有更改：此配置只是允许同步移除歌曲，需要你勾选同意。</string>
->>>>>>> 6921a66deb01908ca8869bc517e60693f91013de
 </resources>

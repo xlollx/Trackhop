@@ -2177,7 +2177,11 @@
     <string name="web_event_signin_expired">Bir oturumun süresi doldu</string>
     <string name="web_event_removals_held">Kaldırmalar onayınızı bekliyor</string>
     <string name="web_event_songs_notfound">Parçalar ilk kez bulunamadı</string>
-<<<<<<< HEAD
+    <string name="web_prof_see">Neler değişeceğini gör</string>
+    <string name="web_prof_saved">“%1$s” profili kaydedildi. Hiçbir eşitleme değişmedi.</string>
+    <string name="web_prof_deleted">Profil silindi. Verildiği eşitlemeler seçeneklerini korur.</string>
+    <string name="web_prof_needs">Profile bir ad ve en az bir seçenek ver.</string>
+    <string name="web_prof_yes_first">Hiçbir şey değişmedi: bu profil yalnızca şarkı kaldırmaya izin verir ve bunun için işaretin gerekir.</string>
     <string name="web_welcome_bring">Trackhop’u zaten başka yerde kullanıyor musun? Kurulumunu getir</string>
     <string name="web_howto_connect">%1$s bölümünde müziğinizin bulunduğu servisi ekleyin ve giriş yapın. Her biri neye ihtiyacı olduğunu orada söyler; servisin kendi giriş sayfası varsa onu kullanırsınız.</string>
     <string name="web_howto_target">• Hedef: bir servis ve orada yeni ya da mevcut bir çalma listesi. File, listeyi Trackhop içinde tutar.</string>
@@ -2192,11 +2196,4 @@
     <string name="web_images_summary">Listelerde ve Keşfet\'te çalma listelerinizin kapakları. Veri tasarrufu için kapatın.</string>
     <string name="web_server_locks_desc">Bu bilgisayar ve Trackhop sunucunuz (Docker) her çalma listesine sırayla yazar; böylece ikisinde de çalışan bir senkronizasyon bir parçayı asla iki kez eklemez. Sunucuya ulaşılamazsa senkronizasyonlar her zamanki gibi çalışır.</string>
     <string name="web_server_locks_unreachable">Sunucudan yanıt yok. Adresi ve bu bilgisayarın sunucuya ulaşabildiğini kontrol edin.</string>
-=======
-    <string name="web_prof_see">Neler değişeceğini gör</string>
-    <string name="web_prof_saved">“%1$s” profili kaydedildi. Hiçbir eşitleme değişmedi.</string>
-    <string name="web_prof_deleted">Profil silindi. Verildiği eşitlemeler seçeneklerini korur.</string>
-    <string name="web_prof_needs">Profile bir ad ve en az bir seçenek ver.</string>
-    <string name="web_prof_yes_first">Hiçbir şey değişmedi: bu profil yalnızca şarkı kaldırmaya izin verir ve bunun için işaretin gerekir.</string>
->>>>>>> 6921a66deb01908ca8869bc517e60693f91013de
 </resources>

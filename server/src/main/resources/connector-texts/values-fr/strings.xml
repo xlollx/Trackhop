@@ -2177,7 +2177,11 @@
     <string name="web_event_signin_expired">Une connexion a expiré</string>
     <string name="web_event_removals_held">Des suppressions attendent votre confirmation</string>
     <string name="web_event_songs_notfound">Des titres sont introuvables pour la première fois</string>
-<<<<<<< HEAD
+    <string name="web_prof_see">Voir ce qui change</string>
+    <string name="web_prof_saved">Profil « %1$s » enregistré. Aucune synchro n’a changé.</string>
+    <string name="web_prof_deleted">Profil supprimé. Les synchros qui l’ont reçu gardent leurs options.</string>
+    <string name="web_prof_needs">Donne au profil un nom et au moins une option.</string>
+    <string name="web_prof_yes_first">Rien n’a changé : ce profil laisse seulement les synchros retirer des titres, et il faut ta coche.</string>
     <string name="web_welcome_bring">Tu utilises déjà Trackhop ailleurs ? Récupère ta configuration</string>
     <string name="web_howto_connect">Dans %1$s, ajoute le service où se trouve ta musique et connecte-toi. Chacun y dit ce qu\'il lui faut ; si un service a sa propre page de connexion, tu utilises celle-là.</string>
     <string name="web_howto_target">• Cible : un service, et là une playlist nouvelle ou existante. File garde la liste dans Trackhop.</string>
@@ -2192,11 +2196,4 @@
     <string name="web_images_summary">Les pochettes de tes playlists, dans les listes et dans Découvrir. Désactive-les pour économiser des données.</string>
     <string name="web_server_locks_desc">Cet ordinateur et ton serveur Trackhop (Docker) écrivent à tour de rôle dans chaque playlist : une sync qui tourne sur les deux n\'ajoute jamais un titre deux fois. Si le serveur est injoignable, les syncs se font comme d\'habitude.</string>
     <string name="web_server_locks_unreachable">Pas de réponse du serveur. Vérifie l\'adresse et que cet ordinateur peut le joindre.</string>
-=======
-    <string name="web_prof_see">Voir ce qui change</string>
-    <string name="web_prof_saved">Profil « %1$s » enregistré. Aucune synchro n’a changé.</string>
-    <string name="web_prof_deleted">Profil supprimé. Les synchros qui l’ont reçu gardent leurs options.</string>
-    <string name="web_prof_needs">Donne au profil un nom et au moins une option.</string>
-    <string name="web_prof_yes_first">Rien n’a changé : ce profil laisse seulement les synchros retirer des titres, et il faut ta coche.</string>
->>>>>>> 6921a66deb01908ca8869bc517e60693f91013de
 </resources>

@@ -2177,7 +2177,11 @@
     <string name="web_event_signin_expired">Un accesso è scaduto</string>
     <string name="web_event_removals_held">Delle rimozioni aspettano la tua conferma</string>
     <string name="web_event_songs_notfound">Dei brani non vengono trovati per la prima volta</string>
-<<<<<<< HEAD
+    <string name="web_prof_see">Vedi che cosa cambia</string>
+    <string name="web_prof_saved">Profilo «%1$s» salvato. Nessuna sync è cambiata.</string>
+    <string name="web_prof_deleted">Profilo eliminato. Le sync che l’hanno ricevuto tengono le loro opzioni.</string>
+    <string name="web_prof_needs">Dai al profilo un nome e almeno un’opzione.</string>
+    <string name="web_prof_yes_first">Non è cambiato niente: questo profilo permette solo alle sync di togliere brani, e per questo serve la tua spunta.</string>
     <string name="web_welcome_bring">Usi già Trackhop altrove? Porta qui la tua configurazione</string>
     <string name="web_howto_connect">In %1$s aggiungi il servizio dove c\'è la tua musica e accedi. Ognuno dice lì di cosa ha bisogno; se un servizio ha una sua pagina di accesso, usi quella.</string>
     <string name="web_howto_target">• Destinazione: un servizio, e lì una playlist nuova o esistente. File tiene l\'elenco dentro Trackhop.</string>
@@ -2192,11 +2196,4 @@
     <string name="web_images_summary">Le copertine delle tue playlist, negli elenchi e in Scopri. Spegnile per risparmiare dati.</string>
     <string name="web_server_locks_desc">Questo computer e il tuo server Trackhop (Docker) scrivono in ogni playlist a turno, così una sync che gira su entrambi non aggiunge mai un brano due volte. Se il server non è raggiungibile, le sync vanno come al solito.</string>
     <string name="web_server_locks_unreachable">Nessuna risposta dal server. Controlla l\'indirizzo e che questo computer possa raggiungerlo.</string>
-=======
-    <string name="web_prof_see">Vedi che cosa cambia</string>
-    <string name="web_prof_saved">Profilo «%1$s» salvato. Nessuna sync è cambiata.</string>
-    <string name="web_prof_deleted">Profilo eliminato. Le sync che l’hanno ricevuto tengono le loro opzioni.</string>
-    <string name="web_prof_needs">Dai al profilo un nome e almeno un’opzione.</string>
-    <string name="web_prof_yes_first">Non è cambiato niente: questo profilo permette solo alle sync di togliere brani, e per questo serve la tua spunta.</string>
->>>>>>> 6921a66deb01908ca8869bc517e60693f91013de
 </resources>

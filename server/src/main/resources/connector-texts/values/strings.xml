@@ -2177,7 +2177,11 @@
     <string name="web_event_signin_expired">A sign-in has expired</string>
     <string name="web_event_removals_held">Removals wait for your confirmation</string>
     <string name="web_event_songs_notfound">Songs are not found for the first time</string>
-<<<<<<< HEAD
+    <string name="web_prof_see">See what changes</string>
+    <string name="web_prof_saved">Profile “%1$s” saved. No sync changed.</string>
+    <string name="web_prof_deleted">Profile deleted. The syncs that were given it keep their options.</string>
+    <string name="web_prof_needs">Give the profile a name and at least one option.</string>
+    <string name="web_prof_yes_first">Nothing changed: this profile only lets the syncs remove songs, and that needs your tick.</string>
     <string name="web_welcome_bring">Already use Trackhop somewhere else? Bring your set-up</string>
     <string name="web_howto_connect">In %1$s, add the service your music is on and sign in. Each one says there what it needs; wherever a service has a sign-in page of its own, you use that.</string>
     <string name="web_howto_target">• Target: a service, and a new or existing playlist there. File keeps the list inside Trackhop.</string>
@@ -2192,11 +2196,4 @@
     <string name="web_images_summary">The covers of your playlists, in the lists and in Discover. Turn off to save data.</string>
     <string name="web_server_locks_desc">This computer and your Trackhop server (Docker) take turns on each playlist, so a sync that runs on both never adds a song twice. If the server can\'t be reached, syncs run as usual.</string>
     <string name="web_server_locks_unreachable">No answer from the server. Check the address and that this computer can reach it.</string>
-=======
-    <string name="web_prof_see">See what changes</string>
-    <string name="web_prof_saved">Profile “%1$s” saved. No sync changed.</string>
-    <string name="web_prof_deleted">Profile deleted. The syncs that were given it keep their options.</string>
-    <string name="web_prof_needs">Give the profile a name and at least one option.</string>
-    <string name="web_prof_yes_first">Nothing changed: this profile only lets the syncs remove songs, and that needs your tick.</string>
->>>>>>> 6921a66deb01908ca8869bc517e60693f91013de
 </resources>

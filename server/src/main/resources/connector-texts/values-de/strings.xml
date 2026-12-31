@@ -2177,7 +2177,11 @@
     <string name="web_event_signin_expired">Eine Anmeldung ist abgelaufen</string>
     <string name="web_event_removals_held">Entfernungen warten auf deine Bestätigung</string>
     <string name="web_event_songs_notfound">Titel werden zum ersten Mal nicht gefunden</string>
-<<<<<<< HEAD
+    <string name="web_prof_see">Zeigen, was sich ändert</string>
+    <string name="web_prof_saved">Profil „%1$s“ gespeichert. Kein Sync wurde geändert.</string>
+    <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
+    <string name="web_prof_needs">Gib dem Profil einen Namen und mindestens eine Option.</string>
+    <string name="web_prof_yes_first">Nichts geändert: Dieses Profil lässt die Syncs nur Titel entfernen, und dafür braucht es deinen Haken.</string>
     <string name="web_welcome_bring">Nutzt du Trackhop schon woanders? Übernimm deine Einrichtung</string>
     <string name="web_howto_connect">Füge unter %1$s den Dienst hinzu, auf dem deine Musik liegt, und melde dich an. Jeder sagt dort, was er braucht; hat ein Dienst eine eigene Anmeldeseite, nutzt du diese.</string>
     <string name="web_howto_target">• Ziel: ein Dienst und dort eine neue oder vorhandene Playlist. File behält die Liste in Trackhop.</string>
@@ -2192,11 +2196,4 @@
     <string name="web_images_summary">Die Cover deiner Playlists, in den Listen und in Entdecken. Schalte sie aus, um Daten zu sparen.</string>
     <string name="web_server_locks_desc">Dieser Computer und dein Trackhop-Server (Docker) wechseln sich bei jeder Playlist ab, sodass eine Sync, die auf beiden läuft, keinen Titel doppelt hinzufügt. Ist der Server nicht erreichbar, laufen die Syncs wie gewohnt.</string>
     <string name="web_server_locks_unreachable">Keine Antwort vom Server. Prüfe die Adresse und ob dieser Computer ihn erreichen kann.</string>
-=======
-    <string name="web_prof_see">Zeigen, was sich ändert</string>
-    <string name="web_prof_saved">Profil „%1$s“ gespeichert. Kein Sync wurde geändert.</string>
-    <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
-    <string name="web_prof_needs">Gib dem Profil einen Namen und mindestens eine Option.</string>
-    <string name="web_prof_yes_first">Nichts geändert: Dieses Profil lässt die Syncs nur Titel entfernen, und dafür braucht es deinen Haken.</string>
->>>>>>> 6921a66deb01908ca8869bc517e60693f91013de
 </resources>

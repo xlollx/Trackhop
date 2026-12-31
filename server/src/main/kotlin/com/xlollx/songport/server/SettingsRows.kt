@@ -118,11 +118,11 @@ internal fun Web.settingsSections(): String {
         SettingsRows.switch("favorites", "star", tx("settings_favorites_on_top"), tx("settings_favorites_on_top_summary"), "favorites", "favoritesOnTop", s.favoritesOnTop),
         // The "?" are on the pages at a phone's width only.
         SettingsRows.switch("help-buttons", "help_outline", tx("settings_help_buttons"), tx("settings_help_buttons_summary", tx("tab_settings"), tx("howto_title")), "help-buttons", "helpButtons", s.helpButtons),
-        // The pictures of the playlists (PlaylistShelf.kt), read from their services.
-        SettingsRows.switch("images", "image", tx("settings_discover_images"), tx("web_images_summary"), "images", "images", s.discoverImages),
         SettingsRows.fold("language", "language", tx("settings_language"), languages.first { it.first == language }.second, form("language", "language",
             """<select name="language" aria-label="${th("settings_language")}">${languages.joinToString("") { (tag, label) -> """<option value="$tag"${if (tag == language) " selected" else ""}>${h(label)}</option>""" }}</select>""" +
                 """<p class="muted">${if (edition == Html.Edition.DESKTOP) th("web_language_desktop") else th("web_language_server")}</p>""")),
+        // The pictures of the playlists (PlaylistShelf.kt), read from their services.
+        SettingsRows.switch("images", "image", tx("settings_discover_images"), tx("web_images_summary"), "images", "images", s.discoverImages),
         SettingsRows.fold("home", "view_sidebar", tx("web_home_page"), HomeSide.PLACES.first { it.first == place }.second, form("home", "home",
             """<p class="muted">${th("web_a_column_next_to_the_syncs")}</p><label>${th("web_column")}</label>${radios("side", HomeSide.PLACES, place)}<label>${th("web_stats_show")}</label>""" +
                 HomeSide.CARDS.joinToString("") { (key, label) -> """<label class="check"><input type="checkbox" name="card" value="$key"${if (key in cards) " checked" else ""}> ${h(label)}</label>""" }), wideOnly = true),
