@@ -5655,6 +5655,62 @@
     <string name="fwatch_looked">追加: %1$d · 更新: %2$d · 要確認: %3$d</string>
     <string name="fwatch_phone">予約した同期の前と、このページを開いたときに確認します。</string>
     <string name="whats_new_26_more_watch">プレイリストファイルのフォルダを監視できます。ファイルが変わると、そのファイルのプレイリストも自動で更新されます。</string>
+    <string name="ai_songs_title">AI製の曲</string>
+    <string name="ai_songs_row">AIとしてリストに載っているアーティストの曲がどれだけあるか。</string>
+    <string name="ai_songs_note">Trackhopは公開されているコミュニティのリストに載っているアーティストを探します。曲を音で判断するわけではありません。そのため数字は最小値で、リストが間違っていることもあります。</string>
+    <string name="ai_songs_list">リストを見る</string>
+    <string name="ai_songs_all">自分のプレイリストすべてとお気に入りの曲</string>
+    <string name="ai_songs_reading">「%1$s」を読み込み中。読み込んだプレイリスト：%2$d / %3$d</string>
+    <string name="ai_songs_share">少なくとも%1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="other">%2$d曲中%1$d曲</item>
+    </plurals>
+    <string name="ai_songs_half">停止しました。これまでに読み込んだプレイリスト：%1$d / %2$d</string>
+    <string name="ai_songs_none">リストに載っているアーティストの曲は見つかりませんでした。</string>
+    <string name="ai_songs_why_id">コミュニティのリストに載っているアーティスト</string>
+    <string name="ai_songs_why_name">コミュニティのリストに載っているアーティスト（名前で判定）</string>
+    <string name="ai_songs_same_title">リストのアーティストと同じ名前</string>
+    <string name="ai_songs_same_note">別人のことが多いため、数えていません。</string>
+    <string name="ai_songs_guest_title">リストのアーティストが参加</string>
+    <string name="ai_songs_guest_note">メインのアーティストはリストにないため、数えていません。</string>
+    <string name="ai_songs_why_guest">参加：%1$s（コミュニティのリストに掲載）</string>
+    <string name="ai_songs_move">プレイリストに移動</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="other">%1$d曲を削除しますか？</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="other">%1$d曲の移動先</item>
+    </plurals>
+    <string name="ai_songs_where">%1$sの次のプレイリストから：%2$s</string>
+    <string name="ai_songs_undo_note">このページから元に戻せます。</string>
+    <string name="ai_songs_block_too">同期で再び追加されないように、これらのアーティストもブロックする</string>
+    <string name="ai_songs_block">同期でブロック</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="other">%1$d組のアーティストを同期でブロックしました</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="other">%1$d曲を削除しました</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="other">%1$d曲を「%2$s」に移動しました</item>
+    </plurals>
+    <string name="ai_songs_left">未完了：%1$d。%2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="other">直前の変更を元に戻す：%1$d曲</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="other">%1$d曲を元に戻しました</item>
+    </plurals>
+    <string name="ai_songs_not_ai">AIではない</string>
+    <string name="ai_songs_report">載っていないアーティストを報告</string>
+    <string name="ai_songs_report_note">名前を入力した状態で、コミュニティのリストの公開GitHubフォームを開きます。そこで送信するまで何も送られません。</string>
+    <string name="ai_songs_report_name">アーティスト名</string>
+    <string name="ai_songs_start_again">最初からやり直す</string>
+    <string name="ai_songs_working">プレイリストを変更中…</string>
+    <string name="ai_songs_no_playlist">そのプレイリストはもうありません。</string>
+    <string name="ai_songs_look_again">先にプレイリストを確認してください。</string>
+    <string name="ai_songs_not_moved">他のプレイリストに追加できた曲がないため、何も削除していません。</string>
+    <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
     <string name="note_parts_gone">「%1$s」は %3$s では複数のトラックですが、%2$s がもうありません。この曲は確認待ちになり、何も削除していません。</string>
     <string name="note_parts_taken_off">「%1$s」を %2$s から外しました。「%3$s」はそのまま残り、外したトラックは戻しません。</string>
     <string name="note_parts_counted">%1$s で複数のトラックになっている曲: %2$d 曲、合計 %3$d トラック。</string>

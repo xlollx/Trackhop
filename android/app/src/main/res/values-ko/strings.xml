@@ -5654,6 +5654,62 @@
     <string name="fwatch_looked">추가됨: %1$d · 업데이트됨: %2$d · 확인 필요: %3$d</string>
     <string name="fwatch_phone">예약된 동기화 전과 이 페이지를 열 때 확인해요.</string>
     <string name="whats_new_26_more_watch">플레이리스트 파일이 든 폴더를 지켜볼 수 있어요. 파일이 바뀌면 그 파일 플레이리스트가 저절로 업데이트돼요.</string>
+    <string name="ai_songs_title">AI로 만든 곡</string>
+    <string name="ai_songs_row">AI로 등재된 아티스트의 곡이 얼마나 있는지.</string>
+    <string name="ai_songs_note">Trackhop은 공개된 커뮤니티 목록에 있는 아티스트를 찾으며, 소리로 곡을 판단하지 않습니다. 따라서 숫자는 최솟값이고 목록이 틀릴 수도 있습니다.</string>
+    <string name="ai_songs_list">목록 보기</string>
+    <string name="ai_songs_all">내 모든 플레이리스트와 좋아요 표시한 곡</string>
+    <string name="ai_songs_reading">“%1$s” 읽는 중. 읽은 플레이리스트: %2$d/%3$d</string>
+    <string name="ai_songs_share">최소 %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="other">%2$d곡 중 %1$d곡</item>
+    </plurals>
+    <string name="ai_songs_half">중지됨. 지금까지 읽은 플레이리스트: %1$d/%2$d</string>
+    <string name="ai_songs_none">목록에 있는 아티스트의 곡을 찾지 못했습니다.</string>
+    <string name="ai_songs_why_id">커뮤니티 목록에 있는 아티스트</string>
+    <string name="ai_songs_why_name">커뮤니티 목록에 있는 아티스트(이름으로 확인)</string>
+    <string name="ai_songs_same_title">목록의 아티스트와 같은 이름</string>
+    <string name="ai_songs_same_note">다른 사람인 경우가 많아 세지 않습니다.</string>
+    <string name="ai_songs_guest_title">목록의 아티스트가 참여</string>
+    <string name="ai_songs_guest_note">메인 아티스트가 목록에 없어 세지 않습니다.</string>
+    <string name="ai_songs_why_guest">참여: %1$s(커뮤니티 목록에 있음)</string>
+    <string name="ai_songs_move">플레이리스트로 이동</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="other">%1$d곡을 삭제할까요?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="other">%1$d곡을 이동할 곳</item>
+    </plurals>
+    <string name="ai_songs_where">%1$s의 다음 플레이리스트에서: %2$s</string>
+    <string name="ai_songs_undo_note">이 페이지에서 되돌릴 수 있습니다.</string>
+    <string name="ai_songs_block_too">동기화가 이 아티스트의 곡을 다시 추가하지 않도록 함께 차단</string>
+    <string name="ai_songs_block">동기화에서 차단</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="other">동기화에서 아티스트 %1$d명을 차단했습니다</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="other">%1$d곡을 삭제했습니다</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="other">%1$d곡을 “%2$s”(으)로 이동했습니다</item>
+    </plurals>
+    <string name="ai_songs_left">완료되지 않음: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="other">마지막 변경 되돌리기: %1$d곡</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="other">%1$d곡을 되돌렸습니다</item>
+    </plurals>
+    <string name="ai_songs_not_ai">AI 아님</string>
+    <string name="ai_songs_report">빠진 아티스트 신고</string>
+    <string name="ai_songs_report_note">이름이 입력된 상태로 커뮤니티 목록의 공개 GitHub 양식이 열립니다. 거기서 제출하기 전에는 아무것도 전송되지 않습니다.</string>
+    <string name="ai_songs_report_name">아티스트 이름</string>
+    <string name="ai_songs_start_again">처음부터 다시</string>
+    <string name="ai_songs_working">플레이리스트 변경 중…</string>
+    <string name="ai_songs_no_playlist">그 플레이리스트는 더 이상 없습니다.</string>
+    <string name="ai_songs_look_again">먼저 플레이리스트를 확인하세요.</string>
+    <string name="ai_songs_not_moved">다른 플레이리스트에 추가된 곡이 없어 아무것도 삭제하지 않았습니다.</string>
+    <string name="whats_new_26_more_ai_songs">AI로 만든 곡: 공개된 AI 음악 목록에 있는 아티스트의 곡이 얼마나 있는지.</string>
     <string name="note_parts_gone">\"%1$s\"은(는) %3$s에서 여러 트랙인데, %2$s이(가) 더 이상 없습니다. 이 곡은 검토에서 기다리며 삭제된 것은 없습니다.</string>
     <string name="note_parts_taken_off">\"%1$s\"을(를) %2$s에서 뺐습니다. \"%3$s\"은(는) 그대로 있고, 뺀 트랙은 다시 넣지 않습니다.</string>
     <string name="note_parts_counted">%1$s에서 여러 트랙인 곡: %2$d곡, 모두 %3$d트랙.</string>
