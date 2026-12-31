@@ -1373,7 +1373,8 @@ internal class CliParity(private val c: CliCommands) {
             "link" -> {
                 val q = listOfNotNull(p.drop(1).takeIf { it.isNotEmpty() }?.let { "releases=${enc(it.joinToString(","))}" }, o.value("name")?.let { "name=${enc(it)}" })
                 val r = api.get("records/mine/link" + if (q.isEmpty()) "" else "?" + q.joinToString("&")).jsonObject
-                if (c.asJson) return print(r).let { 0 }
+                // The QR drawing is for a page: here it would only bury the link.
+                if (c.asJson) return print(JsonObject(r + ("links" to JsonArray(r.list("links").map { JsonObject(it - "qr") })))).let { 0 }
                 val links = r.list("links")
                 if (links.isEmpty()) out.println("Your wantlist is empty.")
                 links.forEach { b -> out.println((if (links.size > 1) "${b.n("part")}/${b.n("parts")} (records ${b.n("first")}-${b.n("last")}): " else "") + b.s("url")) }

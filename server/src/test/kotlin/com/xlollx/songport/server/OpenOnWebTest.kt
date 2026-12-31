@@ -68,8 +68,8 @@ class OpenOnWebTest {
         assertTrue(cli("open-link", song, "--json").second.contains("\"how\""))
         assertEquals(1, cli("open-link", "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M").first)
         val args: JsonObject = buildJsonObject { put("link", "https://open.spotify.com/track/abc123"); put("service", "spotify") }
-        val (failed, said) = Mcp.run(Cli.Client(f.base, Api.newToken(f.env)), Mcp.callFor("open_link_on", args))
-        assertTrue(said, !failed && "https://open.spotify.com/track/abc123" in said)
+        val (ok, said) = Mcp.run(Cli.Client(f.base, Api.newToken(f.env)), Mcp.callFor("open_link_on", args))
+        assertTrue(said, ok && "https://open.spotify.com/track/abc123" in said)
         assertEquals(0, cli("settings", "set", "openOn", "off").first)
         assertEquals("", f.env.store.data.settings.openOn)
     }

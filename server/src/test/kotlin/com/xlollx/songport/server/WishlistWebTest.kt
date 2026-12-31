@@ -62,7 +62,8 @@ class WishlistWebTest {
         val r = Json.parseToJsonElement(cli("my-records", "link", "--json").second).jsonObject
         assertEquals("2", r["links"]!!.jsonArray.single().jsonObject["records"]!!.jsonPrimitive.content)
         val args = buildJsonObject { put("releases", buildJsonArray { add("42") }); put("name", "Mine") }
-        val (failed, said) = Mcp.run(Cli.Client(f.base, Api.newToken(f.env)), Mcp.callFor("wishlist_link", args))
-        assertTrue(said, !failed && link("Mine", lights) in said)
+        val (ok, said) = Mcp.run(Cli.Client(f.base, Api.newToken(f.env)), Mcp.callFor("wishlist_link", args))
+        assertTrue(said, ok && link("Mine", lights) in said)
+        assertFalse("no drawing for who only reads", "<svg" in said)
     }
 }
