@@ -101,7 +101,7 @@ internal object ApiDocs {
         Call("POST", "/services/{service}/signin", "Services", "Opens the sign-in window of the browser on this computer (Trackhop Desktop): sign in there, then close it or send done. Amazon Music takes the store too. On Docker the window is shown in Trackhop's page: a 409 says its address.", body = "{\"store\"?: \"music.amazon.com\"} | {\"done\": true} | {\"cancel\": true}"),
         Call("GET", "/services/{service}/profile", "Services", "Deezer (web) on a Family account: its profiles, the one the account acts as marked."),
         Call("PUT", "/services/{service}/profile", "Services", "Deezer (web) on a Family account: act as another profile, checked with Deezer.", body = "{\"profile\": \"id or name\"}"),
-        Call("GET", "/services/{service}/playlists", "Playlists", "A service's playlists and library entries."),
+        Call("GET", "/services/{service}/playlists", "Playlists", "A service's playlists and library entries. With folders=1 each says the folders it is in, the outermost first (folders: id and name), where the service has them and Trackhop can read them: that is asked of the service as well.", query = listOf("folders")),
         Call("POST", "/services/{service}/playlists", "Playlists", "Make a playlist.", body = "{\"name\", \"description\"?}"),
         Call("PATCH", "/services/{service}/playlists/{playlist}", "Playlists", "Rename a playlist.", body = "{\"name\"}"),
         Call("DELETE", "/services/{service}/playlists/{playlist}", "Playlists", "Delete a playlist."),

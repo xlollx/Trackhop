@@ -77,6 +77,8 @@ class ItunesLibrary private constructor(
         /** The name of the folder it sits in, or null. */
         val folder: String?,
         val trackIds: IntArray,
+        /** Every folder it sits in, the outermost first: [folder] is the last. */
+        val folders: List<String> = listOfNotNull(folder),
     ) {
         val size: Int get() = trackIds.size
     }
@@ -288,8 +290,10 @@ class ItunesLibrary private constructor(
             // A file cut short (an upload or a copy that stopped half way) leaves containers open:
             // nothing is taken from it, rather than a library that silently lacks its end.
             if (kinds.isNotEmpty() || !sawRoot) throw Incomplete()
-            val folders = raws.filter { it.kind == Kind.FOLDER }.associate { it.key to it.name }
-            return ItunesLibrary(tracks, raws.map { Playlist(it.key, it.name, it.kind, it.parent?.let(folders::get), it.ids) }, leftOut)
+            val folders = raws.filter { it.kind == Kind.FOLDER }.associateBy { it.key }
+            // A folder that names itself among its own parents ends the path there.
+            fun path(r: Raw): List<String> = generateSequence(r.parent?.let(folders::get)) { it.parent?.let(folders::get) }.take(20).map { it.name }.toList().asReversed()
+            return ItunesLibrary(tracks, raws.map { r -> path(r).let { Playlist(r.key, r.name, r.kind, it.lastOrNull(), r.ids, it) } }, leftOut)
         }
     }
 

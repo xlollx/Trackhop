@@ -5953,6 +5953,33 @@
     <string name="ai_songs_look_again">Prüfe zuerst die Playlists.</string>
     <string name="ai_songs_not_moved">Kein Song kam in die andere Playlist, also wurde keiner entfernt.</string>
     <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
+    <string name="folder_all">Alle Ordner</string>
+    <string name="folder_full">Du hältst schon %1$d Ordner synchron, mehr geht nicht. Nimm zuerst einen heraus.</string>
+    <string name="folder_kept_title">Synchron gehaltene Ordner</string>
+    <string name="folder_kept_desc">Einmal am Tag wird jeder Ordner gelesen. Eine Playlist, die du ihm oder einem Ordner darin hinzugefügt hast, bekommt auch ihre Sync. Verlässt eine den Ordner, wird nichts entfernt.</string>
+    <string name="folder_kind_new">Neue Playlists in deinen Ordnern</string>
+    <string name="folder_kind_wait">Neue Playlists, die auf dich warten</string>
+    <string name="folder_stop">Nicht mehr synchron halten</string>
+    <string name="folder_stopped">„%1$s“ wird nicht mehr synchron gehalten. Die schon erstellten Syncs bleiben.</string>
+    <string name="folder_unread">%1$s hat zu diesem Ordner unvollständig geantwortet. Es wurde nichts geändert: Morgen wird wieder nachgesehen.</string>
+    <string name="folder_wait_desc">In diesen Ordner sind viele Playlists auf einmal gekommen, deshalb wurde keine gestartet. Soll jede ihre Sync bekommen, in eine neue Playlist?</string>
+    <string name="folder_wait_yes">Synchronisieren</string>
+    <string name="folder_wait_no">In Ruhe lassen</string>
+    <string name="transfer_folder_tick">Alle Playlists in „%1$s“, auch in den Ordnern darin</string>
+    <string name="transfer_folder_kept">wird synchron gehalten</string>
+    <string name="transfer_folder_put">In gleichnamige Ordner legen</string>
+    <string name="transfer_folder_prefix">Den Ordner vor den Namen schreiben</string>
+    <string name="transfer_folder_prefix_desc">Zum Beispiel: %1$s</string>
+    <string name="transfer_folder_keep">Den Ordner synchron halten</string>
+    <string name="transfer_folder_keep_desc">Eine Playlist, die du später einem angehakten Ordner oder einem darin hinzufügst, bekommt auch ihre Sync, in eine neue Playlist. Verlässt eine den Ordner, wird nichts entfernt.</string>
+    <plurals name="folder_new">
+        <item quantity="one">%1$d neue Playlist, mit eigener Sync</item>
+        <item quantity="other">%1$d neue Playlists, jede mit eigener Sync</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="one">%1$d neue Playlist wartet auf deine Antwort</item>
+        <item quantity="other">%1$d neue Playlists warten auf deine Antwort</item>
+    </plurals>
     <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
     <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
 </resources>
