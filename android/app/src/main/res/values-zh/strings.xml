@@ -5290,7 +5290,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">歌单动态</string>
     <string name="notices_row">在你不知情时新增、消失或被替换的歌曲</string>
-    <string name="notices_about">这里的所有内容每天最多通知一次。每条记录保留 %1$d 天。</string>
+    <string name="notices_about">这里的内容每天最多通知一次。每条记录保留 %1$d 天。</string>
     <string name="notices_none">暂无动态。歌单在你不知情时有变化，会显示在这里。</string>
     <string name="notices_kind_watched">你关注的歌单</string>
     <string name="notices_kind_swapped">被服务替换的歌曲</string>
@@ -5300,7 +5300,7 @@
     <string name="notices_line">%1$s：%2$s</string>
     <string name="notices_more">还有 %1$d 个</string>
     <string name="notices_remove">从此列表移除</string>
-    <string name="notices_channel_desc">所有歌单每天最多通知一次。</string>
+    <string name="notices_channel_desc">所有歌单每天最多一次。</string>
     <string name="notify_event_playlists">歌单动态（消失、被替换、新增的歌曲）</string>
     <plurals name="notices_new">
         <item quantity="one">新增 %1$d 首</item>
@@ -5575,11 +5575,32 @@
     <string name="whats_new_26_changed_body">关注一个歌单，可以是你自己的、朋友的，或通过链接打开的：每天最多一条通知，告诉你多了什么、少了什么。使用你自己的 Spotify 密钥时，只能读取你自己的歌单，这是 Spotify 的规定。歌单时光机显示歌单以前的样子，并能找回离开的歌曲；从现在开始记录。两者都在 工具 中。</string>
     <string name="whats_new_26_small_title">其他小变化</string>
     <string name="whats_new_26_small_body">一段文字、导出的聊天，或你自己的 Telegram 聊天，都可以变成歌单：位于 工具。\n“待修正”有了搜索和筛选。\n搜索歌单时可以不输入重音符号。\nKoel 支持星级评分。\n备份保留的内容比以前更多，大型配置所需的内存更少。</string>
-    <string name="whats_new_26_more_replaced">无法播放的曲目：已经替换过的歌曲不会再次提出。</string>
+    <string name="whats_new_26_more_replaced">无法播放的曲目：已经替换过的歌曲不会再次提出。你保留或移除的歌曲又能播放时，Trackhop 会问你。</string>
     <string name="whats_new_26_more_titles">过长的标题可以完整查看，待匹配的歌曲可以在它自己的服务中打开。</string>
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
     <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">又能播放的歌曲</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d 首又能播放了</item>
+        <item quantity="other">%1$d 首又能播放了</item>
+    </plurals>
+    <string name="again_song">“%1$s”（%2$s）</string>
+    <string name="again_put_back">%1$s在 %2$s 上又能播放了。要放回“%3$s”吗？</string>
+    <string name="again_replace">%1$s在 %2$s 上有另一个版本可以播放。要用它替换“%3$s”中无法播放的那首吗？</string>
+    <string name="again_plays">%1$s在 %2$s 上又能播放了。它已在“%3$s”中，无需操作。</string>
+    <string name="again_many">“%1$s”中的这些歌曲在 %2$s 上又能播放了：%3$s。要更新歌单吗？</string>
+    <string name="again_plays_many">“%1$s”中的这些歌曲在 %2$s 上又能播放了：%3$s。它们已在歌单中，无需操作。</string>
+    <string name="again_done">已放回歌曲：%1$d 首。</string>
+    <string name="again_not_now">%1$s 已无法播放这首歌。未做任何更改，Trackhop 会继续查找。</string>
+    <string name="again_yes_all">全部选是</string>
+    <string name="again_no_all">全部选否</string>
+    <string name="again_refused">你选择了“否”的歌曲：%1$d 首</string>
+    <string name="again_switch">我保留或移除的歌曲又能播放时告诉我</string>
+    <string name="again_switch_desc">Trackhop 每周会再次查找那些无法播放、被你保留或移除的歌曲。没有你的同意，不会更改任何内容。</string>
+    <string name="note_taken_out">%1$d 首未重新添加：它们因无法播放而被你移除。</string>
+    <string name="again_version">可播放的版本：%1$s</string>
     <string name="rules_file_open">从文件打开规则</string>
     <string name="rules_file_save">将规则保存为文件</string>
     <string name="rules_file_note">可用于另一部手机或服务器，或发给朋友：只含规则和列表名称，绝不含账号或登录信息。</string>
@@ -5767,6 +5788,27 @@
     <string name="ai_songs_look_again">请先检查播放列表。</string>
     <string name="ai_songs_not_moved">没有歌曲能添加到另一个播放列表，因此未移除任何歌曲。</string>
     <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
+    <string name="note_parts_gone">“%1$s”在 %3$s 上是多条音轨，但那里已经没有 %2$s：这首歌在待检查中等待，没有移除任何内容。</string>
+    <string name="note_parts_taken_off">你从 %2$s 移除了“%1$s”：“%3$s”保持原样，这条音轨不会再放回去。</string>
+    <string name="note_parts_counted">在 %1$s 上由多条音轨组成的歌曲：%2$d 首，共 %3$d 条音轨。</string>
+    <string name="error_parts_count">一首歌最多可以是 %1$d 条音轨。</string>
+    <string name="server_handover_parts">此同步中有一首由多条音轨组成的歌曲，而你的 Trackhop 服务器版本低于 2.6.0。请更新服务器上的 Trackhop 以便把两条音轨当作一首歌使用，然后再次移交此同步。</string>
+    <string name="review_parts_hint">这首歌在这里是多条音轨吗？请按顺序勾选。</string>
+    <string name="review_parts_tick">%1$s：这首歌的其中一条音轨</string>
+    <string name="review_parts_use">将勾选的 %1$s 条当作一首歌</string>
+    <string name="review_parts_total">合计：%1$s</string>
+    <string name="whats_new_26_more_parts">这边一首歌，那边两条音轨？在检查页面把两条都勾选：Trackhop 会把它们当作一首歌。退回 2.5 会撤销此设置。</string>
+    <string name="parts_offer_split">在 %1$s 上这是 %2$s 条音轨</string>
+    <string name="parts_offer_merge">在 %1$s 上这 %2$s 首歌是一条音轨</string>
+    <string name="parts_offer_sum">合计 %1$s（你的是 %2$s）</string>
+    <string name="parts_offer_numbers">%1$s，音轨 %2$s</string>
+    <string name="parts_offer_add_both">两条都添加</string>
+    <string name="parts_offer_add_all">全部添加（%1$s 条）</string>
+    <string name="parts_offer_add_one">添加</string>
+    <string name="parts_offer_no">不是这个</string>
+    <string name="parts_offer_gone">该建议已不存在。</string>
+    <string name="review_parts_head">这首歌的各条音轨（按顺序）</string>
+    <string name="review_parts_next">请再勾选下一条：两条起即可当作一首歌。</string>
     <string name="folder_all">所有文件夹</string>
     <string name="folder_full">你已让 %1$d 个文件夹保持同步，已达上限。请先取消一个。</string>
     <string name="folder_kept_title">保持同步的文件夹</string>
@@ -5794,5 +5836,13 @@
     </plurals>
     <string name="plugins26_list_unreachable">无法连接到插件列表。请检查网络，然后刷新。</string>
     <string name="plugins26_list_refused">收到的内容不是有效的 Trackhop 插件列表，因此不会使用。请稍后再试。</string>
+    <string name="recipe_all_likes_title">把所有喜欢的歌曲按日期放进一个歌单</string>
+    <string name="recipe_all_likes_desc">把你所有服务中喜欢的歌曲放进一个歌单，最新的在最上面，始终保持更新。</string>
+    <string name="recipe_all_likes_name">按日期排列的喜欢歌曲</string>
+    <string name="likes_date_taken">%1$s 接受标记喜欢的日期：歌曲会按你标记喜欢的日期放到相应的位置。</string>
+    <string name="likes_date_not_taken">%1$s 不允许应用说明歌曲是何时标记为喜欢的：新喜欢的歌曲会按你标记的顺序排在已有歌曲的上面。你在那里已经喜欢的歌曲绝不会被移动。</string>
+    <string name="likes_date_make_desc">如果想让全部歌曲按日期排列，Trackhop 可以在 %1$s 上创建一个包含你所有服务中喜欢歌曲的歌单，并保持更新。你喜欢的歌曲保持原样。</string>
+    <string name="likes_date_done">Trackhop 正在用你各服务（%2$d）中喜欢的歌曲创建“%1$s”，并会保持更新（%3$s）：频率可在它的同步中更改，服务可在“工具 › %4$s”中更改。</string>
+    <string name="whats_new_26_more_likes">喜欢的歌曲会按你标记的日期从最早到最新依次加入；“把所有喜欢的歌曲按日期放进一个歌单”会把你所有服务中的合在一起。</string>
     <string name="match_view_names">%1$s 上的部分歌曲在读取其播放列表之前不会显示名称。</string>
 </resources>

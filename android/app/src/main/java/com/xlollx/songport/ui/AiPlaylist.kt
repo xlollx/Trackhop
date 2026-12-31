@@ -36,7 +36,6 @@ import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -62,6 +61,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.ai.AiClient
@@ -239,43 +240,35 @@ fun AiPlaylistCard(snackbar: SnackbarHostState, onSyncStarted: () -> Unit) {
         }
     }
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.ai_title), style = MaterialTheme.typography.titleMedium)
-            }
-            Spacer(Modifier.height(6.dp))
-            // Two ways in: no key at all (open music data), or the user's own AI. Without an AI set up,
-            // the keyless one is where the card opens.
-            // Gemini Nano on the phone counts as an AI: the card then opens on the description.
-            val keyless = d.keyless ?: (AiClient.pick(config, NanoAi.state, NanoAi.NAME) == null)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = keyless, onClick = { d.keyless = true; d.persist(ctx) }, label = { Text(stringResource(R.string.lb_mode_keyless)) })
-                FilterChip(selected = !keyless, onClick = { d.keyless = false; d.persist(ctx) }, label = { Text(stringResource(R.string.lb_mode_ai)) })
-            }
-            Spacer(Modifier.height(6.dp))
-            if (keyless) {
-                KeylessForm(targets, target)
-                return@Column
-            }
-            // The user's key first; without one, Gemini Nano when the phone has it.
-            val c = AiClient.pick(config, NanoAi.state, NanoAi.NAME)
-            Text(stringResource(if (c?.local == true) R.string.ai_nano_desc else R.string.ai_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (c?.local == true) { Spacer(Modifier.height(6.dp)); NanoSmallNote() }
-            Spacer(Modifier.height(10.dp))
-            if (c == null) {
-                // Not a dead end: where free keys are, then the setup.
-                Text(stringResource(R.string.ai_free_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = { setupOpen = true }) { Text(stringResource(R.string.ai_setup)) }
-                }
-                return@Column
-            }
-            var ready = true
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Two ways in: no key at all (open music data), or the user's own AI. Without an AI set up,
+        // the keyless one is where the page opens.
+        // Gemini Nano on the phone counts as an AI: the page then opens on the description.
+        val keyless = d.keyless ?: (AiClient.pick(config, NanoAi.state, NanoAi.NAME) == null)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = keyless, onClick = { d.keyless = true; d.persist(ctx) }, label = { Text(stringResource(R.string.lb_mode_keyless)) })
+            FilterChip(selected = !keyless, onClick = { d.keyless = false; d.persist(ctx) }, label = { Text(stringResource(R.string.lb_mode_ai)) })
+        }
+        if (keyless) {
+            KeylessForm(targets, target)
+            return@Column
+        }
+        // The user's key first; without one, Gemini Nano when the phone has it.
+        val c = AiClient.pick(config, NanoAi.state, NanoAi.NAME)
+        if (c?.local == true) NanoSmallNote()
+        if (c == null) {
+            // Not a dead end: where free keys are, then the setup.
+            PageNote(stringResource(R.string.ai_free_hint))
+            ToolButton(stringResource(R.string.ai_setup), enabled = true) { setupOpen = true }
+            ToolAbout(stringResource(R.string.ai_desc))
+            return@Column
+        }
+        var ready = true
+        // Which AI answers and whether it does, in one card.
+        PageCard(shape = MaterialTheme.shapes.large) { Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
             if (c.local) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.ai_nano_label, c.label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.ai_nano_label, c.label), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                     TextButton(onClick = { setupOpen = true }) { Text(stringResource(R.string.ai_nano_use_key)) }
                 }
                 ready = NanoStatus()
@@ -293,65 +286,58 @@ fun AiPlaylistCard(snackbar: SnackbarHostState, onSyncStarted: () -> Unit) {
             when {
                 c.local -> Unit
                 d.checking -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(12.dp)); Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.ai_checking), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.ai_checking), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                d.checked?.first == c && d.checked?.second == null -> Text(stringResource(R.string.ai_check_ok), style = MaterialTheme.typography.bodySmall, color = Tones.onSuccessContainer())
-                d.checked?.first == c -> Text(d.checked?.second.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                d.checked?.first == c && d.checked?.second == null -> Text(stringResource(R.string.ai_check_ok), style = MaterialTheme.typography.bodyMedium, color = Tones.onSuccessContainer())
+                d.checked?.first == c -> Text(d.checked?.second.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
-            Spacer(Modifier.height(6.dp))
-            OutlinedTextField(
-                value = d.prompt, onValueChange = { d.prompt = it; d.persist(ctx) }, minLines = 2, maxLines = 5,
-                label = { Text(stringResource(R.string.ai_prompt)) }, placeholder = { Text(stringResource(R.string.ai_prompt_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = d.seeds, onValueChange = { d.seeds = it; d.persist(ctx) }, minLines = 1, maxLines = 5,
-                label = { Text(stringResource(R.string.ai_seeds)) }, placeholder = { Text(stringResource(R.string.ai_seeds_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(8.dp))
-            AiCountField(d.count.toInt()) { d.count = it.toFloat(); d.persist(ctx) }
-            Text(stringResource(R.string.ai_target), style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(4.dp))
-            ServicePicker(targets, target.id, { d.targetId = it; d.persist(ctx) })
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = d.name, onValueChange = { d.name = it; d.persist(ctx) }, singleLine = true,
-                label = { Text(stringResource(R.string.editor_new_playlist_name)) }, placeholder = { Text(stringResource(R.string.ai_default_name)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                if (d.busy) {
-                    CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                    Text(
-                        if (d.step.isEmpty()) stringResource(R.string.ai_generating) else stringResource(R.string.ai_checking_availability, target.label(ctx), d.step),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                }
-                Button(enabled = !d.busy && ready && d.prompt.isNotBlank(), onClick = {
-                    d.busy = true; d.step = ""
-                    val app = ctx.applicationContext
-                    val seedLines = d.seeds.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                    val request = AiClient.Prompt(d.prompt, d.count.toInt(), seedLines, java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ENGLISH))
-                    d.scope.launch {
-                        // A file takes any name; a service gets only what it has, checked before the review.
-                        val outcome = runCatching {
-                            if (target.id == LocalFilesProvider.id) AiClient.generateAll(c, request)
-                            else AiMatch.available(app, c, target, request, emptyList()) { found, want -> d.step = "$found/$want" }.found
-                        }
-                        d.busy = false; d.step = ""
-                        outcome.onFailure { e -> d.error = e.userMessage(app) }
-                        val tracks = outcome.getOrNull() ?: return@launch
-                        if (tracks.isEmpty()) d.error = app.getString(R.string.ai_empty) else { d.proposedKeyless = false; d.proposed = tracks }
+        } }
+        OutlinedTextField(
+            value = d.prompt, onValueChange = { d.prompt = it; d.persist(ctx) }, minLines = 2, maxLines = 5,
+            label = { Text(stringResource(R.string.ai_prompt)) }, placeholder = { Text(stringResource(R.string.ai_prompt_hint)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = d.seeds, onValueChange = { d.seeds = it; d.persist(ctx) }, minLines = 1, maxLines = 5,
+            label = { Text(stringResource(R.string.ai_seeds)) }, placeholder = { Text(stringResource(R.string.ai_seeds_hint)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        AiCountField(d.count.toInt()) { d.count = it.toFloat(); d.persist(ctx) }
+        AiPart(stringResource(R.string.ai_target)) { ServicePicker(targets, target.id, { d.targetId = it; d.persist(ctx) }) }
+        OutlinedTextField(
+            value = d.name, onValueChange = { d.name = it; d.persist(ctx) }, singleLine = true,
+            label = { Text(stringResource(R.string.editor_new_playlist_name)) }, placeholder = { Text(stringResource(R.string.ai_default_name)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (d.busy) ToolProgress(if (d.step.isEmpty()) stringResource(R.string.ai_generating) else stringResource(R.string.ai_checking_availability, target.label(ctx), d.step))
+        ToolButton(stringResource(R.string.ai_generate), enabled = ready && d.prompt.isNotBlank(), busy = d.busy) {
+                d.busy = true; d.step = ""
+                val app = ctx.applicationContext
+                val seedLines = d.seeds.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                val request = AiClient.Prompt(d.prompt, d.count.toInt(), seedLines, java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ENGLISH))
+                d.scope.launch {
+                    // A file takes any name; a service gets only what it has, checked before the review.
+                    val outcome = runCatching {
+                        if (target.id == LocalFilesProvider.id) AiClient.generateAll(c, request)
+                        else AiMatch.available(app, c, target, request, emptyList()) { found, want -> d.step = "$found/$want" }.found
                     }
-                }) { Text(stringResource(R.string.ai_generate)) }
-            }
+                    d.busy = false; d.step = ""
+                    outcome.onFailure { e -> d.error = e.userMessage(app) }
+                    val tracks = outcome.getOrNull() ?: return@launch
+                    if (tracks.isEmpty()) d.error = app.getString(R.string.ai_empty) else { d.proposedKeyless = false; d.proposed = tracks }
+                }
         }
+        ToolAbout(stringResource(if (c.local) R.string.ai_nano_desc else R.string.ai_desc))
     }
+}
+
+/** A part of the form that is more than a field: its name over it. */
+@Composable
+private fun AiPart(title: String, hint: String? = null, content: @Composable () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+    content()
+    if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /**
@@ -364,13 +350,10 @@ fun AiPlaylistCard(snackbar: SnackbarHostState, onSyncStarted: () -> Unit) {
 private fun KeylessForm(targets: List<MusicProvider>, target: MusicProvider) {
     val ctx = LocalContext.current
     val d = AiDraft
-    Text(stringResource(R.string.lb_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Spacer(Modifier.height(10.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(selected = !d.mixFromPlaylist, onClick = { d.mixFromPlaylist = false; d.persist(ctx) }, label = { Text(stringResource(R.string.lb_seed_from_artists)) })
         FilterChip(selected = d.mixFromPlaylist, onClick = { d.mixFromPlaylist = true; d.persist(ctx) }, label = { Text(stringResource(R.string.lb_seed_from_playlist)) })
     }
-    Spacer(Modifier.height(6.dp))
     if (!d.mixFromPlaylist) {
         OutlinedTextField(
             value = d.mixArtists, onValueChange = { d.mixArtists = it; d.persist(ctx) }, minLines = 1, maxLines = 5,
@@ -380,16 +363,12 @@ private fun KeylessForm(targets: List<MusicProvider>, target: MusicProvider) {
     } else {
         SeedPlaylistPicker()
     }
-    Spacer(Modifier.height(8.dp))
-    Text(stringResource(R.string.lb_length), style = MaterialTheme.typography.bodyMedium)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    AiPart(stringResource(R.string.lb_length)) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         com.xlollx.songport.ai.ArtistMix.LENGTHS.forEach { n ->
             FilterChip(selected = d.mixCount == n, onClick = { d.mixCount = n; d.persist(ctx) }, label = { Text(n.toString()) })
         }
-    }
-    Spacer(Modifier.height(4.dp))
-    Text(stringResource(R.string.lb_leaning), style = MaterialTheme.typography.bodyMedium)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    } }
+    AiPart(stringResource(R.string.lb_leaning), stringResource(R.string.lb_leaning_hint)) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(
             com.xlollx.songport.ai.ArtistMix.Leaning.FAMILIAR to R.string.lb_familiar,
             com.xlollx.songport.ai.ArtistMix.Leaning.BALANCED to R.string.lb_balanced,
@@ -397,62 +376,51 @@ private fun KeylessForm(targets: List<MusicProvider>, target: MusicProvider) {
         ).forEach { (l, res) ->
             FilterChip(selected = d.mixLeaning == l, onClick = { d.mixLeaning = l; d.persist(ctx) }, label = { Text(stringResource(res)) })
         }
-    }
-    Text(stringResource(R.string.lb_leaning_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Spacer(Modifier.height(8.dp))
-    Text(stringResource(R.string.ai_target), style = MaterialTheme.typography.bodyMedium)
-    Spacer(Modifier.height(4.dp))
-    ServicePicker(targets, target.id, { d.targetId = it; d.persist(ctx) })
-    Spacer(Modifier.height(8.dp))
+    } }
+    AiPart(stringResource(R.string.ai_target)) { ServicePicker(targets, target.id, { d.targetId = it; d.persist(ctx) }) }
     OutlinedTextField(
         value = d.name, onValueChange = { d.name = it; d.persist(ctx) }, singleLine = true,
         label = { Text(stringResource(R.string.editor_new_playlist_name)) },
         modifier = Modifier.fillMaxWidth(),
     )
-    Spacer(Modifier.height(10.dp))
     val ready = if (d.mixFromPlaylist) d.mixPlaylistId.isNotEmpty() else d.mixArtists.isNotBlank()
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-        if (d.busy) {
-            CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-            Text(d.step.ifEmpty { stringResource(R.string.ai_generating) }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f, fill = false))
-            Spacer(Modifier.width(8.dp))
-        }
-        Button(enabled = !d.busy && ready, onClick = {
-            d.busy = true; d.step = ""
-            val app = ctx.applicationContext
-            val count = d.mixCount
-            val leaning = d.mixLeaning
-            val fromPlaylist = d.mixFromPlaylist
-            val source = Providers.byId(d.mixSourceId)
-            val playlistId = d.mixPlaylistId
-            val typed = d.mixArtists
-            d.scope.launch {
-                val outcome = runCatching {
-                    val exclude = if (fromPlaylist && source != null) source.tracks(app, playlistId) else emptyList()
-                    val seeds = if (fromPlaylist) com.xlollx.songport.ai.ArtistMix.topArtists(exclude) else com.xlollx.songport.ai.ArtistMix.parseSeeds(typed)
-                    if (seeds.isEmpty()) throw com.xlollx.songport.model.ProviderException(app.getString(if (fromPlaylist) R.string.lb_playlist_empty else R.string.lb_seed_needed))
-                    val r = com.xlollx.songport.ai.ArtistMixSource.generate(app.env, com.xlollx.songport.ai.ArtistMixSource.Request(seeds, count, leaning, exclude)) { step, done, total ->
-                        d.step = when (step) {
-                            com.xlollx.songport.ai.ArtistMixSource.Step.ARTISTS -> app.getString(R.string.lb_step_artists, done, total)
-                            com.xlollx.songport.ai.ArtistMixSource.Step.SIMILAR -> app.getString(R.string.lb_step_similar, done, total)
-                            else -> app.getString(R.string.lb_step_tracks, done, total)
-                        }
+    if (d.busy) ToolProgress(d.step.ifEmpty { stringResource(R.string.ai_generating) })
+    ToolButton(stringResource(R.string.ai_generate), enabled = ready, busy = d.busy) {
+        d.busy = true; d.step = ""
+        val app = ctx.applicationContext
+        val count = d.mixCount
+        val leaning = d.mixLeaning
+        val fromPlaylist = d.mixFromPlaylist
+        val source = Providers.byId(d.mixSourceId)
+        val playlistId = d.mixPlaylistId
+        val typed = d.mixArtists
+        d.scope.launch {
+            val outcome = runCatching {
+                val exclude = if (fromPlaylist && source != null) source.tracks(app, playlistId) else emptyList()
+                val seeds = if (fromPlaylist) com.xlollx.songport.ai.ArtistMix.topArtists(exclude) else com.xlollx.songport.ai.ArtistMix.parseSeeds(typed)
+                if (seeds.isEmpty()) throw com.xlollx.songport.model.ProviderException(app.getString(if (fromPlaylist) R.string.lb_playlist_empty else R.string.lb_seed_needed))
+                val r = com.xlollx.songport.ai.ArtistMixSource.generate(app.env, com.xlollx.songport.ai.ArtistMixSource.Request(seeds, count, leaning, exclude)) { step, done, total ->
+                    d.step = when (step) {
+                        com.xlollx.songport.ai.ArtistMixSource.Step.ARTISTS -> app.getString(R.string.lb_step_artists, done, total)
+                        com.xlollx.songport.ai.ArtistMixSource.Step.SIMILAR -> app.getString(R.string.lb_step_similar, done, total)
+                        else -> app.getString(R.string.lb_step_tracks, done, total)
                     }
-                    if (r.unknown.isNotEmpty()) d.error = app.getString(R.string.lb_unknown_some, r.unknown.joinToString(", "))
-                    d.mixLabel = r.seeds.take(2).joinToString(", ") { it.name }
-                    // A file takes the list as it is; a service gets only what it has, checked before the review.
-                    if (target.id == LocalFilesProvider.id) r.tracks.take(count)
-                    else com.xlollx.songport.ai.ArtistMixSource.onService(app.env, target, r.tracks, count, exclude) { found, want ->
-                        d.step = app.getString(R.string.ai_checking_availability, target.label(app), "$found/$want")
-                    }.found
                 }
-                d.busy = false; d.step = ""
-                outcome.onFailure { e -> if (e is kotlinx.coroutines.CancellationException) throw e; d.error = e.userMessage(app) }
-                val tracks = outcome.getOrNull() ?: return@launch
-                if (tracks.isEmpty()) d.error = app.getString(R.string.lb_nothing) else { d.proposedKeyless = true; d.proposed = tracks }
+                if (r.unknown.isNotEmpty()) d.error = app.getString(R.string.lb_unknown_some, r.unknown.joinToString(", "))
+                d.mixLabel = r.seeds.take(2).joinToString(", ") { it.name }
+                // A file takes the list as it is; a service gets only what it has, checked before the review.
+                if (target.id == LocalFilesProvider.id) r.tracks.take(count)
+                else com.xlollx.songport.ai.ArtistMixSource.onService(app.env, target, r.tracks, count, exclude) { found, want ->
+                    d.step = app.getString(R.string.ai_checking_availability, target.label(app), "$found/$want")
+                }.found
             }
-        }) { Text(stringResource(R.string.ai_generate)) }
+            d.busy = false; d.step = ""
+            outcome.onFailure { e -> if (e is kotlinx.coroutines.CancellationException) throw e; d.error = e.userMessage(app) }
+            val tracks = outcome.getOrNull() ?: return@launch
+            if (tracks.isEmpty()) d.error = app.getString(R.string.lb_nothing) else { d.proposedKeyless = true; d.proposed = tracks }
+        }
     }
+    ToolAbout(stringResource(R.string.lb_desc))
 }
 
 /** "A playlist of mine": a connected service, then one of its playlists, loaded when the service is chosen. */

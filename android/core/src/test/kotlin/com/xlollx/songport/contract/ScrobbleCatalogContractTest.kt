@@ -37,6 +37,7 @@ class LibreFmContractTest : ContractTest() {
         assertEquals(listOf("Cantaloupe Island", "Gymnopédie No.1"), ts.map { it.title })
         assertEquals(listOf("Herbie Hancock"), ts[0].artists)
         assertEquals("b1a9c0e9-d987-4042-ae91-78d6a3267d69", ts[1].id)
+        assertEquals("the day of the love, where it says one", listOf(1_700_000_000_000, 0L), ts.map { it.addedAt })
         val r = next()
         assertCall(r, "GET", "libre.fm", "/2.0/")
         assertEquals("user.getlovedtracks", r.query("method"))

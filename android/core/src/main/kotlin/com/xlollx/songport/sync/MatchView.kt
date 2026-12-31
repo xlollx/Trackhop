@@ -103,7 +103,7 @@ object MatchView {
             when {
                 made?.kind == SavedMatches.Kind.IGNORED -> Row(src, State.IGNORED, null, null, null, e)
                 made?.chosenId != null -> {
-                    val tgt = named(made.chosenId).let { if (it.title.isBlank()) review[id]?.chosen?.takeIf { c -> c.id == it.id } ?: it else it }
+                    val tgt = if (made.parts.isNotEmpty()) SavedMatches.chosen(made, names) ?: named(made.chosenId) else named(made.chosenId).let { if (it.title.isBlank()) review[id]?.chosen?.takeIf { c -> c.id == it.id } ?: it else it }
                     val manual = made.kind == SavedMatches.Kind.CHOSEN
                     val h = how(src, tgt, manual, job)
                     // A match the run asked about and nobody settled yet.

@@ -102,7 +102,7 @@ private fun Web.readable(): List<MusicProvider> =
 private fun Web.serviceForm(action: String, providers: List<MusicProvider>, note: String): String {
     if (providers.isEmpty()) return """<div class="card">${th("web_no_connected_service_can_do_this", """<a href="/connectors">""")}</div>"""
     val opts = providers.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-    return """<form method="get" action="$action" class="card"><p class="muted">${h(note)}</p><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>"""
+    return ToolLook.look("""<form method="get" action="$action" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>${ToolLook.about(h(note))}""")
 }
 
 // ------------------------------------------------------------------ full backup
@@ -129,29 +129,28 @@ private fun Web.backupTool(r: Web.Req) {
     val body = StringBuilder(notice(r))
     body.append(configCards())
     val services = Backups.services(env)
-    body.append("""<h2>${th("backup_playlists_section")}</h2><div class="card"><p class="muted">${th("web_saves_every_playlist_and_the", LocalFilesProvider.KEEP_VERSIONS)}</p>""")
+    body.append("""<h2>${th("backup_playlists_section")}</h2><div class="card wt-form">""")
     val last = Backups.lastRun(env)
     body.append("""<p class="muted">${th("backup_last_run", h(Html.date(last)))}</p>""")
     if (services.isEmpty()) body.append("""<p>${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</p>""")
     else {
-        body.append("""<div class="actions">${Html.postButton("/tools/backup", tx("web_back_up_all_playlists_now_services", services.size))}""")
+        body.append("""<div class="wt-do">${Html.postButton("/tools/backup", tx("web_back_up_all_playlists_now_services", services.size))}""")
         services.forEach { body.append(Html.postButton("/tools/backup", it.label(env), "secondary", fields = mapOf("service" to it.id))) }
         body.append("</div>")
     }
-    body.append("</div>")
+    body.append("""<p class="muted">${th("web_saves_every_playlist_and_the", LocalFilesProvider.KEEP_VERSIONS)}</p></div>""")
     val copies = com.xlollx.songport.sync.DestinationCopies.list(env)
-    body.append("""<h2>${h(env.text("dest_copies_section"))}</h2><div class="card"><p class="muted">${h(env.text("dest_copies_desc", com.xlollx.songport.sync.DestinationCopies.BIG_CHANGES))}</p><p><a href="/tools/copies">${h(env.text("dest_copies_section"))} (${copies.size})</a></p></div>""")
+    body.append("""<h2>${h(env.text("dest_copies_section"))}</h2>${ToolLook.chosen("/tools/copies", env.text("dest_copies_section"), copies.size.toString(), "folder")}<p class="muted wt-all">${h(env.text("dest_copies_desc", com.xlollx.songport.sync.DestinationCopies.BIG_CHANGES))}</p>""")
     val schedules = BACKUP_SCHEDULES.joinToString("") { s -> """<option value="${s.name}"${if (s == settings.backupSchedule) " selected" else ""}>${h(scheduleLabel(s))}</option>""" }
     body.append(
-        """<h2 id="automatic">${th("backup_auto_section")}</h2><form method="post" action="/tools/backup" class="card"><input type="hidden" name="action" value="settings">
-<p class="muted">${th("web_on_the_schedule_every_connected")}</p>
+        """<h2 id="automatic">${th("backup_auto_section")}</h2><form method="post" action="/tools/backup" class="card wt-form"><input type="hidden" name="action" value="settings">
 <label>${th("web_back_up_every_connected_service")}</label><select name="schedule">$schedules</select>
 ${if (env.may(Permissions.FOLDERS)) """<label>${th("web_also_copy_the_backups_and_the")}</label><input type="text" name="folder" value="${h(settings.backupFolder)}" placeholder="/backups">""" else """<input type="hidden" name="folder" value=""><p class="muted">${th("web_copies_to_a_folder_of_the")}</p>"""}
 ${if (env.may(Permissions.FOLDERS)) """<p class="muted">${if (env.dataDir.path.startsWith("/data")) "${th("web_a_folder_this_container_can_write")}" else "${th("web_a_folder_this_computer_can_write")}"}${account?.takeIf { sharedRoot != null }?.let { " ${th("web_the_server_is_shared_use_a", h(it.name))}" } ?: ""} ${th("web_only_files_the_folder_does_not")}</p>""" else ""}
 ${if (env.may(Permissions.FOLDERS)) """<label for="backup-keep">${h(env.text("backup_keep_title"))}</label><select id="backup-keep" name="keep">${(BACKUP_KEEP + settings.backupKeepDays).distinct().sorted().joinToString("") { d -> """<option value="$d"${if (d == settings.backupKeepDays) " selected" else ""}>${h(if (d == 0) env.text("backup_keep_ever") else env.plural("backup_keep_days", d, d))}</option>""" }}</select><p class="muted">${h(env.text("backup_keep_desc"))}</p>""" else ""}
-<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""",
+<p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p><p class="muted">${th("web_on_the_schedule_every_connected")}</p></form>""",
     )
-    send(r.ex, 200, page(tx("backup_title"), body.toString()))
+    send(r.ex, 200, page(tx("backup_title"), ToolLook.look(body.toString())))
 }
 
 /** The days the page offers for the copies in the folder; 0 keeps them all. The API takes any number up to [BACKUP_KEEP_MOST]. */
@@ -178,8 +177,8 @@ private fun Web.dedupeTool(r: Web.Req) {
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
     if (playlist == null) {
         val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-        return send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + """<form method="get" action="/tools/dedupe" class="card"><input type="hidden" name="service" value="${h(service.id)}">
-<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select><p><button>${th("web_look_for_duplicates")}</button> <a class="button secondary" href="/tools/dedupe">${th("nav_back")}</a></p></form>"""))
+        return send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + ToolLook.look("""<form method="get" action="/tools/dedupe" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
+<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select><p class="wt-do"><button>${th("web_look_for_duplicates")}</button> <a class="button secondary" href="/tools/dedupe">${th("nav_back")}</a></p></form>${ToolLook.about(th("web_finds_the_tracks_a_playlist_has"))}""")))
     }
     val back = "/tools/dedupe?service=${q(service.id)}&playlist=${q(playlist.id)}"
     if (r.method == "POST") {
@@ -192,19 +191,17 @@ private fun Web.dedupeTool(r: Web.Req) {
     }
     val groups = runCatching { runBlocking { LibraryTools.findDuplicates(env, service, playlist.id) } }
         .getOrElse { return send(r.ex, 200, page(tx("tools_dedupe_title"), """<div class="card err">${h(it.message)}</div>""")) }
-    val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${h(service.label(env))} · ${h(playlist.name)} · <a href="/tools/dedupe?service=${q(service.id)}">${th("nway_other_playlist")}</a></p>""")
-    if (groups.isEmpty()) body.append("""<div class="card ok">${th("web_no_duplicates_in", h(playlist.name))}</div>""")
+    val body = StringBuilder(ToolLook.chosen("/tools/dedupe?service=${q(service.id)}", playlist.name, "${service.label(env)} · ${tx("nway_other_playlist")}"))
+    if (groups.isEmpty()) body.append(ToolLook.allGood(tx("web_no_duplicates_in", playlist.name)))
     else {
         val extras = groups.sumOf { it.size - 1 }
-        body.append("""<div class="card"><p>${th("web_tracks_are_there_more_than_once", groups.size, extras)}</p><ul>""")
-        groups.take(200).forEach { g -> body.append("<li>${h(g.first().artistLine)} — ${h(g.first().title)} <span class=\"badge\">×${g.size}</span></li>") }
-        body.append("</ul>")
-        if (service.canRemoveTracks) body.append(Html.postButton("/tools/dedupe", tx("web_remove_extra_copies", extras), "danger", fields = mapOf("service" to service.id, "playlist" to playlist.id), confirm = tx("web_remove_extra_copies_from", extras, playlist.name)))
-        else body.append("""<p class="muted">${th("web_does_not_let_apps_remove_tracks", h(service.label(env)))}</p>""")
-        body.append("</div>")
+        val remove = if (!service.canRemoveTracks) "" else Html.postButton("/tools/dedupe", tx("web_remove_extra_copies", extras), "danger", fields = mapOf("service" to service.id, "playlist" to playlist.id), confirm = tx("web_remove_extra_copies_from", extras, playlist.name))
+        body.append(ToolLook.top(extras, tx("web_tracks_are_there_more_than_once", groups.size, extras), remove))
+        if (!service.canRemoveTracks) body.append("""<div class="card">${th("web_does_not_let_apps_remove_tracks", h(service.label(env)))}</div>""")
+        body.append(ToolLook.rows(groups.take(200).map { g -> ToolLook.song(g.first().title, g.first().artistLine, """<span class="badge">×${g.size}</span>""") }, groups.size - 200))
     }
-    send(r.ex, 200, page(tx("tools_dedupe_title"), body.toString()))
+    body.append(ToolLook.about(th("web_finds_the_tracks_a_playlist_has")))
+    send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + ToolLook.look(body.toString())))
 }
 
 // ------------------------------------------------------------------ unplayable tracks
@@ -309,7 +306,7 @@ private fun Web.unplayableTool(r: Web.Req) {
                 // Fine as they are: nothing changes on the service, so nothing to confirm.
                 val fine = entries.map { it.first }.filter { r.form["e_${it.key}"] == "fine" }
                 if (fine.isNotEmpty()) {
-                    fine.forEach { LibraryTools.leaveUnplayable(env, service, playlist.id, it) }
+                    fine.forEach { e -> LibraryTools.leaveUnplayable(env, service, playlist.id, e, playlist.name, entries.first { it.first === e }.second) }
                     f.take(playlist.id, fine)
                 }
                 val replace = entries.filter { (e, p) -> p != null && r.form["e_${e.key}"] == "replace" }.map { (e, p) -> e to p!! }
@@ -325,7 +322,7 @@ private fun Web.unplayableTool(r: Web.Req) {
                 val asked = replace.map { it.first } + remove
                 if (!f.take(playlist.id, asked)) return redirect(r.ex, already)
                 return unplayableWork(r, back, Progress(Progress.Step.ADDING, 0, asked.size), undoing = false) { onProgress ->
-                    val res = try { LibraryTools.applyUnplayable(env, service, playlist, replace, remove, onProgress = onProgress) } catch (e: Exception) {
+                    val res = try { LibraryTools.applyUnplayable(env, service, playlist, replace, remove, offered = entries.mapNotNull { (e, p) -> p?.let { e.track.id to it.id } }.toMap(), onProgress = onProgress) } catch (e: Exception) {
                         f.putBack(playlist.id, entries.filter { (e, _) -> e in asked })
                         if (e is kotlinx.coroutines.CancellationException) throw e
                         return@unplayableWork UnplayableSaid(err = e.message ?: tx("web_error"))
@@ -464,11 +461,8 @@ private fun Web.mbTagsTool(r: Web.Req) {
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p>${h(note)}</p>""")
-    body.append(Html.postButton("/tools/mbtags", tx("web_check", service.label(env)), fields = mapOf("service" to service.id)))
-    body.append("""<p class="muted">$PICARD_LINK</p></div>""")
-    send(r.ex, 200, page(title, body.toString()))
+    val check = """<div class="card wt-form"><div class="wt-do">${Html.postButton("/tools/mbtags", tx("web_check", service.label(env)), fields = mapOf("service" to service.id))}</div></div>"""
+    send(r.ex, 200, page(title, notice(r) + ToolLook.look(check + ToolLook.about(h(note), PICARD_LINK))))
 }
 
 private const val MBTAGS_SHOWN = 500
@@ -477,10 +471,10 @@ private val PICARD_LINK get() = """${th("web_tags_are_written_by_a_tagger", """<
 private fun Web.mbTagsResult(service: MusicProvider, tags: LibraryTools.MbidTags): String {
     val name = h(service.label(env))
     if (tags.total == 0) return """<div class="card err">${th("web_did_not_list_its_songs", name)}</div>"""
-    if (tags.untagged.isEmpty()) return """<div class="card ok">${th("web_all_songs_on_have_musicbrainz_tags", tags.total, name)}</div>"""
-    val sb = StringBuilder("""<div class="card"><p>${th("web_of_songs_on_have_no_musicbrainz", tags.untagged.size, tags.total, name)}</p><p class="muted">$PICARD_LINK</p><ul>""")
-    tags.untagged.take(MBTAGS_SHOWN).forEach { t -> sb.append("<li>${h(t.artistLine)} — ${h(t.title)}${if (t.album.isNotBlank()) """ <span class="muted">${h(t.album)}</span>""" else ""}</li>") }
-    sb.append("</ul>")
-    if (tags.untagged.size > MBTAGS_SHOWN) sb.append("""<p class="muted">…${th("web_and_more_3", tags.untagged.size - MBTAGS_SHOWN)}</p>""")
-    return sb.append("</div>").toString()
+    if (tags.untagged.isEmpty()) return ToolLook.look(ToolLook.allGood(tx("web_all_songs_on_have_musicbrainz_tags", tags.total, service.label(env))))
+    return ToolLook.look(
+        ToolLook.top(tags.untagged.size, "", html = th("web_of_songs_on_have_no_musicbrainz", tags.untagged.size, tags.total, name)) +
+            """<div class="card">$PICARD_LINK</div>""" +
+            ToolLook.rows(tags.untagged.take(MBTAGS_SHOWN).map { t -> ToolLook.song(t.title, listOf(t.artistLine, t.album).filter { it.isNotBlank() }.joinToString(" · ")) }, tags.untagged.size - MBTAGS_SHOWN),
+    )
 }

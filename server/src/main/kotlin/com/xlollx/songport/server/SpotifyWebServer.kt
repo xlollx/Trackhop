@@ -50,6 +50,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override val noteName = "provider_note_spotify_bridge"
     override val alpha: Boolean get() = true
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsAlbums = true

@@ -63,6 +63,7 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
     override val canCreatePlaylists = false
     override val canRemoveTracks = false
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsMultipleAccounts = false
     /** Requests one at a time: the service's limits are not known. */
     override val searchParallelism = 1

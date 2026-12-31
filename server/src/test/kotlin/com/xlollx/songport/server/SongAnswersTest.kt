@@ -204,7 +204,8 @@ class SongAnswersTest {
         val swap = entry(Kind.SWAPPED)!!.id; val went = entry(Kind.GONE)!!.id
         // The tool that lists gives what the one that answers asks for.
         ask("list_playlist_news").let { (ok, said) -> assertTrue(said, ok); for (id in listOf(swap, went, "mine", "gone")) assertTrue("$id in $said", "\"$id\"" in said) }
-        assertTrue("another word is refused before anything is asked", runCatching { ask("answer_playlist_news", "answer" to "yes", "notice" to swap, "song" to "mine") }.exceptionOrNull() is Cli.Failure)
+        assertTrue("another word is refused before anything is asked", runCatching { ask("answer_playlist_news", "answer" to "sure", "notice" to swap, "song" to "mine") }.exceptionOrNull() is Cli.Failure)
+        assertFalse("yes is for songs that play again", ask("answer_playlist_news", "answer" to "yes", "notice" to swap, "song" to "mine").first)
         assertFalse("no such song", ask("answer_playlist_news", "answer" to "fine", "notice" to swap, "song" to "nope").first)
         assertEquals("nothing touched so far", listOf("a", "live", "gone", "z"), ids())
         ask("answer_playlist_news", "answer" to "mine", "notice" to swap, "song" to "mine").let { (ok, said) -> assertTrue(said, ok) }
