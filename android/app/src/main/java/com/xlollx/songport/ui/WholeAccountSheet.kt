@@ -24,6 +24,7 @@ import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.label
 import com.xlollx.songport.sync.FolderSyncs
 import com.xlollx.songport.sync.KeptFolder
 import com.xlollx.songport.sync.PlaylistFolders
@@ -119,7 +120,7 @@ internal fun WholeStopSheet(k: KeptFolder, onClose: () -> Unit, onStop: () -> Un
                 if (to?.canDeletePlaylists == true) Tick("whole_copies", stringResource(R.string.whole_copies), stringResource(R.string.whole_copies_desc), copies) { copies = it }
             }
         },
-        confirmButton = { MainButton(onClick = { onClose(); takeBack(ctx, k, copies) }, modifier = Modifier.testTag("whole_back")) { Text(stringResource(R.string.whole_take_back)) } },
+        confirmButton = { MainButton(onClick = { onClose(); takeBack(ctx, k, copies) }, modifier = Modifier.testTag("whole_back"), danger = true) { Text(stringResource(R.string.whole_take_back)) } },
         dismissButton = { QuietButton(onClick = { onClose(); onStop() }, modifier = Modifier.testTag("whole_stop_only")) { Text(stringResource(R.string.folder_stop)) } },
     )
 }
