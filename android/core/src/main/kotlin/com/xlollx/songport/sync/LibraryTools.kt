@@ -468,9 +468,9 @@ object LibraryTools {
                 else -> PlaylistNotices.drop(ctx, PlaylistNotices.Kind.GONE, provider.id, playlist.id, id)
             }
         }
-        // Replaced, there is nothing left to look for; only taken out, it may play again one day.
+        // Replaced, there is nothing left to look for; only taken out, it may play again one day. Another tool takes out songs that play.
         PlaysAgain.forget(ctx, provider.id, playlist.id, swapped.map { it.first.track.id })
-        PlaysAgain.remember(ctx, provider.id, playlist.id, playlist.name, gone.map { named(ctx, provider, playlist.id, it) to it.index }, removed = true, known = gone.associate { it.track.id to listOfNotNull(offered[it.track.id], it.relinked?.id) })
+        if (tool.isEmpty()) PlaysAgain.remember(ctx, provider.id, playlist.id, playlist.name, gone.map { named(ctx, provider, playlist.id, it) to it.index }, removed = true, known = gone.associate { it.track.id to listOfNotNull(offered[it.track.id], it.relinked?.id) })
         // The playlist was read again: whether the new versions play there.
         val put = applied.mapTo(HashSet()) { idOf(it.second) }
         if (order.isNotEmpty()) ctx.log("unplayable", "${provider.displayName}: put in, as the playlist lists them now: " + order.filter { it.id in put }.take(20).joinToString(", ") { "${it.id} ${plays(it)}" })
