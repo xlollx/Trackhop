@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.Discogs
 import com.xlollx.songport.sync.Records
 import com.xlollx.songport.sync.WishlistLink
@@ -24,9 +25,8 @@ internal fun Web.wishlistCard(r: Web.Req, items: List<Discogs.Item>, back: Strin
         shareRow(b.url, label, if (b.parts > 1) env.text("wishlist_part", b.part, b.parts, b.first, b.last) else null)
     }
     val said = if (links.size > 1) env.text("wishlist_parts", links.size) else env.text("wishlist_ready", links.sumOf { it.included })
-    return """<details class="card" id="share"${if (open) " open" else ""}><summary><b>${h(env.text("wishlist_share"))}</b></summary><p class="muted">${h(env.text("wishlist_desc"))}</p>
-<form method="get" action="${h(back)}#share"><input type="hidden" name="kind" value="wantlist"><input type="hidden" name="share" value="1"><label>${h(env.text("wishlist_name_label"))} <input type="text" name="name" value="${h(typed)}" placeholder="${h(own)}" maxlength="${WishlistLink.MAX_FIELD}"></label> <button class="secondary">${th("web_update_the_link")}</button></form>
-<p>${h(said)}</p>$rows$SHARE_SCRIPT</details>"""
+    return ToolLook.fold("share", "link", env.text("wishlist_share"), said, """<div class="card wt-form" id="share"><form method="get" action="${h(back)}#share"><input type="hidden" name="kind" value="wantlist"><input type="hidden" name="share" value="1"><label for="wname">${h(env.text("wishlist_name_label"))}</label><input type="text" id="wname" name="name" value="${h(typed)}" placeholder="${h(own)}" maxlength="${WishlistLink.MAX_FIELD}"><p class="wt-do"><button class="secondary">${th("web_update_the_link")}</button></p></form>
+$rows<p class="muted">${h(env.text("wishlist_desc"))}</p>$SHARE_SCRIPT</div>""", open) + ToolLook.OPEN
 }
 
 /** GET /records/mine/link: the wantlist, or the records named by "releases", as links to trackhop.org/wishlist. */
