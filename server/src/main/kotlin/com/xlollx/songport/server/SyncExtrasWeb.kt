@@ -56,15 +56,15 @@ internal fun bothLikes(typed: NewSyncForm): Boolean = com.xlollx.songport.provid
  */
 internal fun Web.likesByDate(dst: com.xlollx.songport.providers.MusicProvider?, likes: Boolean?): String {
     if (dst == null || likes == false || !dst.supportsLikedTarget) return ""
+    val liked = com.xlollx.songport.providers.MusicProvider.LIKED_ID
     val takes = dst.takesLikeDates(env)
-    val unordered = !takes && dst.addSpacingMs(com.xlollx.songport.providers.MusicProvider.LIKED_ID) > 0
+    val unordered = !takes && dst.addSpacingMs(liked) > 0
     val make = if (!dst.canWrite || !dst.canCreatePlaylists) "" else """<p class="muted">${th("likes_date_make_desc", dst.displayName)}</p>
 <p><button class="secondary" formaction="/syncs/likes-by-date" formnovalidate name="likesOn" value="${h(dst.id)}">${th("recipe_all_likes_title")}</button></p>"""
-    fun liked(menu: String) = """:has(select[name=$menu] option[value="${com.xlollx.songport.providers.MusicProvider.LIKED_ID}"]:checked)"""
-    val style = (if (unordered) "form:has(input[name=keepOrder]:not(:checked)) .likes-day .in-order{display:none}" else "") +
-        if (likes == null) "form:not(${liked("srcPlaylist")}) .likes-day,form:not(${liked("dstPlaylist")}) .likes-day{display:none}" else ""
     return """<div class="likes-day"><p class="muted${if (unordered) " in-order" else ""}">${th(if (takes) "likes_date_taken" else "likes_date_not_taken", dst.displayName)}</p>$make</div>""" +
-        if (style.isEmpty()) "" else "<style>@supports selector(:has(a)){$style}</style>"
+        // A browser without :has() (Safari before 15.4) shows the text and the button always: nothing is out of reach there.
+        if (!unordered && likes != null) "" else """<style>@supports selector(:has(*)){${if (unordered) "form:has(input[name=keepOrder]:not(:checked)) .likes-day .in-order{display:none}" else ""}${
+            if (likes == null) "form:not(:has(select[name=srcPlaylist] option[value='$liked']:checked)) .likes-day,form:not(:has(select[name=dstPlaylist] option[value='$liked']:checked)) .likes-day{display:none}" else ""}}</style>"""
 }
 
 /** POST /syncs/likes-by-date: that playlist, its rules and its sync ([KeptMerge.likesByDate]), with the first run started: to the sync's page, which says what was made. */
