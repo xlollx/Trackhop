@@ -315,18 +315,44 @@ class NtfyLimitsTest {
 
     @Test fun aQuietGroupIsRenewedBeforeTheServerForgetsAndNotMoreOften() {
         val invite = create(ana, 1..200)
-        val one = ntfy.published
         ana.env.store.update { d -> d.copy(jobs = d.jobs.map { it.copy(lastRunEpoch = now) }) }
+        var copies = 0
+        var most = 0
+        fun <T> counted(f: () -> T) {
+            val before = ntfy.published
+            f()
+            val sent = ntfy.published - before
+            if (sent > 1) copies++
+            most = maxOf(most, sent)
+        }
         // Four days: a sync every 6 hours, a look every hour. The topic never stands without a whole copy.
         for (h in 1..96) {
             hours(1)
-            if (h % 6 == 0) ana.refresh() else GroupNews.due(ana.env)
+            counted { if (h % 6 == 0) ana.refresh() else GroupNews.due(ana.env) }
             val m = Member("Joiner $h").also { it.groupId = ana.groupId }
-            if (h % 7 == 0) { join(m, invite); assertEquals("hour $h", all(1..200), m.songs) }
+            if (h % 7 == 0) { counted { join(m, invite) }; assertEquals("hour $h", all(1..200), m.songs) }
         }
-        val copies = (ntfy.messages.size + 0).let { ntfy.published }
-        // Eleven renewals at most in four days, where a copy every 5-6 hours made sixteen; and the thirteen who joined.
-        assertTrue("messages: $copies, one copy is about $one", copies <= one + 11 * one + 13)
+        // One every 9 hours, where every run or whoever joined after 5 hours made one.
+        assertTrue("$copies copies", copies in 8..11)
+        assertTrue("a copy is $most messages", most <= 10)
+    }
+
+    @Test fun threeQuietGroupsUseAThirdOfWhatNtfyTakesInADay() {
+        NtfyLimits.metered = { true }
+        ntfy.perDay = 250
+        val groups = listOf(ana, ben, cleo).map { m -> create(m, 1..200); m }
+        // All three kept by one person: the days' messages are those of one connection.
+        for (m in groups) m.env.store.update { d -> d.copy(jobs = d.jobs.map { it.copy(lastRunEpoch = now) }) }
+        hours(24)
+        groups.forEach { it.refresh() }
+        val days = (1..4).map {
+            val before = ntfy.published
+            for (h in 1..24) { hours(1); groups.forEach { if (h % 6 == 0) it.refresh() else GroupNews.due(it.env) } }
+            ntfy.published - before
+        }
+        println("three quiet groups of 200 songs: $days messages a day")
+        assertTrue("a day: $days", days.all { it <= 84 })
+        assertEquals(0, ntfy.refusals)
     }
 
     @Test fun renewalsLeaveRoomForChangesOnAServerWithADaysAllowance() {

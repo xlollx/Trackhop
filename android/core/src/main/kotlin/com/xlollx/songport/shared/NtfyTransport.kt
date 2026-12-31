@@ -711,11 +711,12 @@ class NtfyTransport(
         /**
          * A full snapshot older than this (s) is published again before the server forgets it: after 5 hours
          * of ntfy.sh's 12 with a run every 6; after 9 when the hourly look ([GroupNews]) can do it too.
+         * Whoever joins says who they are, one message, and leaves a copy younger than that alone.
          */
         internal fun refreshAfter(env: Env, groupId: String, s: NtfyState): Long {
             val kept = s.keeps.takeIf { it > 0 } ?: KEPT_S
             val runs = maxOf(kept * 5 / 12, kept - RUNS_S)
-            val looked = GroupNews.wanted(env.store.data).any { it.first.id == groupId }
+            val looked = GroupNews.comesBack(env.store.data, groupId, clock())
             return if (looked) maxOf(runs, kept * 3 / 4) else runs
         }
 
