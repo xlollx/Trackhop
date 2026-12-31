@@ -31,8 +31,7 @@ object VivaticketRead {
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
-        .followRedirects(false).followSslRedirects(false)
-        .withHook().build()
+        .withHook(follow = false).build()
 
     /** The gateway's search, artist and event answers over https, nothing else. */
     fun allowed(url: String): Boolean {

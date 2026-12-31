@@ -182,6 +182,12 @@ class AmazonWebServerTest {
     private fun signedIn(env: ServerEnv) = assertNull(signIn(env))
     private fun fails(call: suspend () -> Unit): String = try { runBlocking { call() }; throw AssertionError("it worked") } catch (e: ProviderException) { e.message.orEmpty() }
 
+    @Test fun thePlayersPageIsKnownByNameNotByAnyCountrysDomain() {
+        val asks = AmazonPage.script(false, "music.amazon.it").lines().single { "location.host" in it && "return" in it }
+        assertTrue(asks, "\"music.amazon.it\"" in asks && "\"music.amazon.co.uk\"" in asks && asks.endsWith("].indexOf(location.host) < 0) return;"))
+        assertFalse(asks, "a-z" in asks)
+    }
+
     @Test fun `a sign-in is kept once the player started and the library answered, and nothing about the browser is touched where Amazon supports it`() {
         val env = env()
         val b = Pretend(linux = false).also { BrowserEngine.place = it }

@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.ytmbridge.AmazonClient
 import com.xlollx.songport.ytmbridge.AmazonCapture
 import com.xlollx.songport.ytmbridge.AmazonScripts
 import com.xlollx.songport.ytmbridge.NetWords
@@ -138,7 +139,7 @@ internal class AmazonPage(
             (function(){
               var say = window.$BINDING;
               try { delete window.$BINDING; } catch(e){}
-              if (!say || !(location.host === ${JsonPrimitive(host)} || /^music\.amazon\.(com|[a-z]{2}|com?\.[a-z]{2})$/.test(location.host))) return;
+              if (!say || ${JsonArray((AmazonClient.MUSIC_DOMAINS + host).map { JsonPrimitive(it) })}.indexOf(location.host) < 0) return;
               var AmzBridge = {};
               ['headers', 'config', 'other', 'gqlHost', 'skill', 'page', 'status', 'result'].forEach(function(n){
                 AmzBridge[n] = function(){ say(JSON.stringify([n].concat(Array.prototype.slice.call(arguments)))); };
