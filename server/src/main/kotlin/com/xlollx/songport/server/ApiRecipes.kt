@@ -255,16 +255,18 @@ internal fun Web.apiRecipesPage(r: Web.Req) {
     if (!env.may(Permissions.API)) return send(r.ex, 403, page(title, NOT_ALLOWED))
     val url = env.baseUrl.trimEnd('/')
     fun block(label: String, text: String) =
-        """<div class="row"><b>$label</b> <button type="button" class="secondary" onclick="var t=this.parentNode.nextElementSibling.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){});this.textContent=this.dataset.done" data-done="${th("setup_copied")}">${th("setup_copy")}</button></div><pre>${h(ApiRecipes.withUrl(text, url))}</pre>"""
+        """<div class="wt-copy"><b>$label</b> <button type="button" class="secondary" onclick="var t=this.parentNode.nextElementSibling.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){});this.textContent=this.dataset.done" data-done="${th("setup_copied")}">${th("setup_copy")}</button></div><pre>${h(ApiRecipes.withUrl(text, url))}</pre>"""
     val body = StringBuilder()
     body.append(
-        """<p><a href="/tools/api">&larr; ${th("web_api_and_webhook")}</a></p><div class="card"><p>${th("web_recipes_intro", h(url))} <a href="https://trackhop.org/guide/api-recipes">${th("web_recipes_guide")}</a></p>""" +
-            block(th("web_recipes_start", "Bash"), ApiRecipes.BASH_SETUP) + block(th("web_recipes_start", "PowerShell"), ApiRecipes.POWERSHELL_SETUP) + "</div>",
+        """<div class="card wt-t1"><p>${th("web_recipes_intro", h(url))} <a href="https://trackhop.org/guide/api-recipes">${th("web_recipes_guide")}</a></p>""" +
+            block(th("web_recipes_start", "Bash"), ApiRecipes.BASH_SETUP) + block(th("web_recipes_start", "PowerShell"), ApiRecipes.POWERSHELL_SETUP) + """</div><div class="card wt-l">""",
     )
     for (rec in ApiRecipes.RECIPES) {
-        body.append("""<div class="card" id="${h(rec.id)}"><h3>${h(said(rec.title, rec.key))}</h3><p class="muted">${h(said(rec.about, rec.key + "_about"))}</p>""")
+        body.append("""<details id="${h(rec.id)}"><summary class="wt-s wt-e"><span><b>${h(said(rec.title, rec.key))}</b><small>${h(said(rec.about, rec.key + "_about"))}</small></span></summary><div class="wt-in">""")
         rec.warning?.let { body.append("""<p class="warn">${th("web_recipes_careful")} ${h(said(it, rec.key + "_warning"))}</p>""") }
-        body.append(block("Bash", rec.bash) + block("PowerShell", rec.powershell) + block(th("web_recipes_command"), rec.cli) + "</div>")
+        body.append(block("Bash", rec.bash) + block("PowerShell", rec.powershell) + block(th("web_recipes_command"), rec.cli) + "</div></details>")
     }
-    send(r.ex, 200, page(title, body.toString()))
+    // The recipe an address names ("#id") is open.
+    body.append("""</div><script>(function(){function o(){var d=document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView()}}o();addEventListener('hashchange',o)})()</script>""")
+    send(r.ex, 200, page(title, ToolLook.look(body.toString()), back = "/tools/api"))
 }

@@ -858,30 +858,28 @@ internal fun Web.apiPage(r: Web.Req) {
         }
     }
     val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p>${th("web_other_tools_home_assistant_n8n_node", h(env.baseUrl), """<a href="https://trackhop.org/guide/docker#api">""")} · <a href="/api/v1/openapi.json">${th("web_openapi_description")}</a> · <a href="/tools/api/recipes">${th("web_recipes_scripts_to_copy")}</a></p>""")
-    if (shown != null) {
-        body.append("""<div class="card ok">${th("web_your_token_copy_it_now_it")}<pre>${h(shown)}</pre><span class="muted">${th("web_send_it_as_authorization_bearer")}</span></div>""")
-    }
-    body.append(if (Api.enabled(env)) """<p class="ok">${th("web_the_api_is_on_the_token")} ${h(if (Scopes.full(Api.scopes(env))) "everything" else Scopes.format(Api.scopes(env)).replace(" ", ", "))}.</p>""" else """<p class="muted">${th("web_the_api_is_off_until_you")}</p>""")
+    if (shown != null) body.append("""<div class="card ok">${th("web_your_token_copy_it_now_it")}<pre>${h(shown)}</pre><span class="muted">${th("web_send_it_as_authorization_bearer")}</span></div>""")
     val enabled = Api.enabled(env)
-    body.append("""<form method="post" action="/tools/api"${if (enabled) " onsubmit=\"return confirm('${h(Html.js(tx("web_token_stops_make_new")))}')\"" else ""}><input type="hidden" name="action" value="token">""" +
-        scopeChooser(Scopes.EVERYTHING, Scopes.EVERYTHING, "t") + """<div class="actions"><button>${if (enabled) th("web_make_a_new_token") else th("web_make_a_token")}</button></div></form>""")
-    if (enabled) {
-        body.append("""<details><summary>${th("web_change_what_the_current_token_may")}</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="token-scopes">""" +
-            scopeChooser(Scopes.EVERYTHING, Api.scopes(env), "c") + """<p><button class="secondary">${th("web_lidarr_save")}</button></p></form></details>""")
-        body.append("<div class=\"actions\">" + Html.postButton("/tools/api", tx("web_turn_the_api_off"), "danger", fields = mapOf("action" to "revoke"), confirm = tx("web_turn_the_api_off_the_token")) + "</div>")
+    fun make(label: String, main: Boolean) = """<form method="post" action="/tools/api" class="card wt-form"${if (enabled) " onsubmit=\"return confirm('${h(Html.js(tx("web_token_stops_make_new")))}')\"" else ""}><input type="hidden" name="action" value="token">${if (main) """<p><b>${th("web_the_api_is_off_until_you")}</b></p>""" else ""}""" +
+        scopeChooser(Scopes.EVERYTHING, Scopes.EVERYTHING, "t") + """<p class="wt-do"><button>${h(label)}</button></p></form>"""
+    if (!enabled) body.append(make(tx("web_make_a_token"), true))
+    else {
+        val may = if (Scopes.full(Api.scopes(env))) "everything" else Scopes.format(Api.scopes(env)).replace(" ", ", ")
+        body.append("""<div class="card wt-t1"><p><b class="ok">${th("web_the_api_is_on_the_token")}</b> ${h(may)}.</p><div class="wt-do">""" + Html.postButton("/tools/api", tx("web_turn_the_api_off"), "danger", fields = mapOf("action" to "revoke"), confirm = tx("web_turn_the_api_off_the_token")) + "</div></div>")
+        body.append(ToolLook.fold("scopes", "lock", tx("web_change_what_the_current_token_may"), "", """<form method="post" action="/tools/api" class="card wt-form"><input type="hidden" name="action" value="token-scopes">""" +
+            scopeChooser(Scopes.EVERYTHING, Api.scopes(env), "c") + """<p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p></form>"""))
+        body.append(ToolLook.fold("token", "add", tx("web_make_a_new_token"), "", make(tx("web_make_a_new_token"), false)))
     }
-    body.append("</div>")
-    body.append(oauthCard(r))
-    body.append(
-        """<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="webhook"><h3>${th("web_webhook")}</h3>
-<p class="muted">${th("web_when_something_below_happens")}</p>
-<label>${th("capture_site_address")}</label><input type="text" name="url" value="${h(Api.webhook(env))}" placeholder="https://homeassistant.local:8123/api/webhook/trackhop">
+    val hook = Api.webhook(env)
+    body.append(ToolLook.fold("webhook", "link", tx("web_webhook"), hook.ifEmpty { tx("bulk_off") }, """<form method="post" action="/tools/api" class="card wt-form"><input type="hidden" name="action" value="webhook">
+<label for="hook">${th("capture_site_address")}</label><input type="text" id="hook" name="url" value="${h(hook)}" placeholder="https://homeassistant.local:8123/api/webhook/trackhop">
 ${savedSecretField(tx("web_secret"), tx("web_secret_optional"), "secret", Api.hasSecret(env), "off")}
-<input type="hidden" name="ev" value="1"><fieldset><legend>${th("web_tell_it_when")}</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> ${h(WEBHOOK_EVENT_NAMES[e].orEmpty())} <code>$e</code></label>""" }}</fieldset>
-<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""",
-    )
-    send(r.ex, 200, page("API", body.toString()))
+<input type="hidden" name="ev" value="1"><fieldset><legend>${th("web_tell_it_when")}</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> <span>${h(WEBHOOK_EVENT_NAMES[e].orEmpty())} <code>$e</code></span></label>""" }}</fieldset>
+<p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p>${ToolLook.more(th("web_when_something_below_happens"))}</form>"""))
+    body.append(ToolLook.chosen("/tools/api/recipes", tx("web_recipes_scripts_to_copy"), ""))
+    body.append(oauthCard(r))
+    body.append(ToolLook.about("""${th("web_other_tools_home_assistant_n8n_node", h(env.baseUrl), """<a href="https://trackhop.org/guide/docker#api">""")} · <a href="/api/v1/openapi.json">${th("web_openapi_description")}</a>"""))
+    send(r.ex, 200, page("API", ToolLook.look(body.toString())))
 }
 
 /** Copies at most [max] + 1 bytes of [inp] to [out]: the count says whether it went over. */

@@ -221,31 +221,31 @@ ${whatItCan(p)}
 
 /** The card on Tools › API: the switch, the address, Desktop's public address and the request whose code was typed, the connected assistants. */
 internal fun Web.oauthCard(r: Web.Req): String {
-    val b = StringBuilder("""$SCOPE_STYLE<div class="card" id="assistants"><h3>${th("web_ai_assistants_oauth")} <span class="badge">${th("web_lidarr_badge")}</span></h3><p class="muted">$OAUTH_PREVIEW_TEXT</p>""")
-    b.append("""<p>${th("web_assistants_that_run_in_the_cloud", h(oauth.resource()))} · <a href="${OAuth.GUIDE}">${th("web_updater_how")}</a></p>""")
+    val b = StringBuilder("""$SCOPE_STYLE<div class="card wt-form" id="assistants"><h2 class="wt-t">${th("web_ai_assistants_oauth")} <span class="badge">${th("web_lidarr_badge")}</span></h2>""")
+    val how = ToolLook.more(th("web_assistants_that_run_in_the_cloud", h(oauth.resource())) + """ · <a href="${OAuth.GUIDE}">${th("web_updater_how")}</a>""", OAUTH_PREVIEW_TEXT)
     if (!oauth.allowed) {
-        b.append("""<p class="muted">${th("web_turned_off_for_this_whole_server")}</p></div>""")
+        b.append("""<p class="muted">${th("web_turned_off_for_this_whole_server")}</p>$how</div>""")
         return b.toString()
     }
     oauth.addressProblem()?.let { b.append("""<p class="warn">${h(it)}</p>""") }
     oauth.rootPaths().takeIf { it.isNotEmpty() }?.let { b.append("""<p class="muted">${th("web_trackhop_is_under_a_sub_path")} ${it.joinToString(" and ") { p -> "<code>${h(p)}</code>" }}.</p>""") }
     if (!Api.enabled(env)) b.append("""<p class="muted">${th("web_make_a_token_above_first_assistants")}</p>""")
-    b.append("""<form method="post" action="/tools/api" class="inline"><input type="hidden" name="action" value="oauth-switch">
-<label class="check"><input type="checkbox" name="on" value="1"${if (oauth.switchedOn()) " checked" else ""}> ${th("web_let_ai_assistants_sign_in_oauth")} <span class="badge">${th("web_lidarr_badge")}</span></label> <button class="secondary">${th("web_lidarr_save")}</button></form>""")
+    b.append("""<form method="post" action="/tools/api" class="wt-gap"><input type="hidden" name="action" value="oauth-switch">
+<label class="check"><input type="checkbox" name="on" value="1"${if (oauth.switchedOn()) " checked" else ""}> <span>${th("web_let_ai_assistants_sign_in_oauth")}</span></label><p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
     if (oauth.desktop) {
         b.append("""<form method="post" action="/tools/api"><input type="hidden" name="action" value="oauth-public">
 <label for="public-url">${th("web_public_address_https_that_reaches")}</label>
 <input type="text" id="public-url" name="url" value="${h(oauth.publicUrl())}" placeholder="https://trackhop.your-tailnet.ts.net">
 <p class="muted">${th("web_point_it_at_http_127_0", r.ex.localAddress.port)}</p>
-<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+<p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
         // Never a list: anyone who reaches the public address can ask, under any name. Only the request
         // whose code the person has in front of them is shown, and only that one can be answered.
         val typed = r.query["code"]?.trim().orEmpty()
         val asked = oauth.waitingFor(typed)
-        b.append("""<h3>${th("web_an_assistant_shows_you_a_code")}</h3><form method="get" action="/tools/api#assistants">
+        b.append("""<h3 class="wt-t wt-gap">${th("web_an_assistant_shows_you_a_code")}</h3><form method="get" action="/tools/api#assistants">
 <label for="oauth-code">${th("web_the_code_on_the_page_where")}</label>
 <input type="text" id="oauth-code" name="code" value="${h(typed)}" placeholder="ABC-123" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-<p><button class="secondary">${th("connect_continue")}</button></p></form>""")
+<p class="wt-do"><button class="secondary">${th("connect_continue")}</button></p></form>""")
         if (asked != null) {
             b.append("""<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="oauth-window"><input type="hidden" name="code" value="${h(asked.shortCode)}">
 <p>${th("web_wants_to_use_trackhop_code", h(asked.client.name), h(asked.shortCode))} · ${th("web_goes_back_to", h(OAuth.hostOf(asked.redirect)))}</p>
@@ -255,7 +255,7 @@ ${scopeChooser(asked.requested, idPrefix = "w")}
         } else if (typed.isNotEmpty()) b.append("""<p class="warn">${th("web_no_request_with_that_code_check")}</p>""")
     }
     val grants = oauth.list()
-    b.append("""<h3>${th("web_connected_assistants")} <span class="badge">${th("web_lidarr_badge")}</span></h3>""")
+    b.append("""<h3 class="wt-t wt-gap">${th("web_connected_assistants")}</h3>""")
     if (grants.isEmpty()) b.append("""<p class="muted">${th("web_none_yet_an_assistant_appears_here")}</p>""")
     else {
         b.append("""<div style="overflow-x:auto"><table class="viz-table grants"><thead><tr><th>${th("web_assistant")}</th><th>${th("web_user")}</th><th>${th("web_may")}</th><th>${th("connected")}</th><th>${th("web_last_used")}</th><th></th></tr></thead><tbody>""")
@@ -267,7 +267,7 @@ ${scopeChooser(asked.requested, idPrefix = "w")}
         }
         b.append("</tbody></table></div>")
     }
-    b.append("</div>")
+    b.append(how).append("</div>")
     return b.toString()
 }
 
