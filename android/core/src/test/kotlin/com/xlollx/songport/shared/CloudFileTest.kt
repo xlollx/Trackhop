@@ -262,7 +262,7 @@ class CloudFileTest {
         java.io.RandomAccessFile(photo, "rw").use { it.setLength(CloudBundle.MAX_BYTES + 1L) }
         try { CloudFiles.prepare(photo.path); fail() } catch (e: java.io.IOException) { assertEquals(CloudBundle.MAX_BYTES + 1L, photo.length()) }
         // Put later in the place of the file Trackhop wrote: left alone too. A write of Trackhop's cut short is not that.
-        val mine = File(tmp.newFolder("place"), "file")
+        val mine = File(disk, "place")
         CloudFiles.prepare(mine.path)
         mine.writeText("my shopping list")
         try { CloudFiles.update(mine.path, "g", "x"); fail() } catch (e: java.io.IOException) { assertEquals("my shopping list", mine.readText()) }
