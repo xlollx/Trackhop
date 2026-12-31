@@ -92,7 +92,7 @@ class ReleasedBackupTest {
         // An exact copy whose own songs wait for a yes (2.5.0), and why a run left them there: 2.4.6 has no such wait and removes them at its next run, as it does for every exact copy.
         "model.SyncJob.unconfirmedExact", "model.SyncReport.heldWhy",
         // A multi sync that only reads the playlist it starts from (2.5.0): 2.4.6 brings the list back to it too, as it did.
-        "shared.SharedGroup.copyOnly",
+        "shared.SharedGroup.copyOnly", "shared.SharedGroup.cloudFile",
         // 2.6.0: a playlist others may follow by its link; false, as every group so far, where it is not written.
         "shared.SharedGroup.follow",
         // What a source counts and does not list, the songs a playlist keeps to itself and those no listing has shown yet (2.5.0):
