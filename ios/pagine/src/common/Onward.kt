@@ -54,8 +54,8 @@ internal class Onward(private val env: ServerEnv, private val now: () -> Long = 
                 if (part.searching) { part.songs = p.done; part.of = p.total; between(10, 85) } else between(5, 10)
             }
             Progress.Step.ADDING -> between(85, 97)
-            Progress.Step.REMOVING, Progress.Step.BACKUP, Progress.Step.DEDUPE -> between(97, 98)
-            Progress.Step.WAITING, Progress.Step.NETWORK_RETRY -> 0
+            Progress.Step.REMOVING, Progress.Step.BACKUP, Progress.Step.DEDUPE, Progress.Step.ORDERING -> between(97, 98)
+            Progress.Step.WAITING, Progress.Step.NETWORK_RETRY, Progress.Step.HELD -> 0
         }
     }
 
