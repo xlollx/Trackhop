@@ -145,9 +145,10 @@ class TimeMachineRulesTest {
         api("POST", "$road/$first/restore", """{"how":"all"}""", 400)
         waitTask(api("POST", "$road/$first/restore", """{"how":"missing"}""", 202).s("task"))
         assertEquals(listOf(1, 2, 3, 4, 5, 9, 6, 7).map { "s$it" }, mem.lists["a/b"]!!.map { it.id })
-        waitTask(api("POST", "$road/$first/restore", """{"how":"exact"}""", 202).s("task"))
+        val seen = api("GET", "$road/$first?with=now").s("seen")
+        waitTask(api("POST", "$road/$first/restore", """{"how":"exact","seen":"$seen"}""", 202).s("task"))
         assertEquals((1..7).map { "s$it" }, mem.lists["a/b"]!!.map { it.id })
-        api("POST", "$road/$first/restore", """{"how":"exact"}""", 409)
+        api("POST", "$road/$first/restore", """{"how":"exact","seen":"$seen"}""", 409)
         api("PATCH", "timemachine", """{"days": 5}""", 400)
         assertEquals("0", api("PATCH", "timemachine", """{"days": 0}""").s("days"))
         api("GET", road, code = 404)
@@ -455,6 +456,78 @@ class TimeMachineRulesTest {
         assertEquals(words, 0, back)
         assertEquals(setOf("s1", "s2", "s3", "s4", "s5"), road().toSet())
         assertTrue("not asked to pause", env.store.job("j")!!.enabled)
+    }
+
+    // ------------------------------------------------------------------ what a review found in it
+
+    /** "exact" takes songs out: whoever asks for it without having seen which gets the lists, and nothing is done. */
+    @Test fun exactWithoutTheListsAnswersWithThem() {
+        changed()
+        val first = api("GET", road)["versions"]!!.jsonArray.last().jsonObject.s("id")
+        val no = api("POST", "$road/$first/restore", """{"how":"exact"}""", 409)
+        assertEquals(listOf("Song 6", "Song 7"), no.titles("leftSince"))
+        assertEquals(listOf("Song 9"), no.titles("cameSince"))
+        assertEquals("exact", no["send"]!!.jsonObject.s("how"))
+        assertEquals(listOf(1, 2, 3, 4, 5, 9).map { "s$it" }, road())
+        waitTask(api("POST", "$road/$first/restore", no["send"]!!.toString(), 202).s("task"))
+        assertEquals((1..7).map { "s$it" }, road())
+        // The command line: the lists and what to add to the command.
+        mem.lists["a/b"]!! += t(9)
+        val (code, said) = cli("timemachine", "restore", "mem", "Road", first, "exact")
+        assertEquals(said, 1, code)
+        assertTrue(said, "Would be taken out:\n  Band 9 - Song 9" in said && "--seen " in said)
+        assertEquals(8, road().size)
+        val seen = Regex("--seen ([0-9a-f]+)").find(said)!!.groupValues[1]
+        assertEquals(0, cli("timemachine", "restore", "mem", "Road", first, "exact", "--seen", seen, "--wait").first)
+        assertEquals((1..7).map { "s$it" }, road())
+    }
+
+    /** Only an older version is left: `--restore` alone would take out every song added since, by hand too. */
+    @Test fun theCommandLineDoesNotGoBackToTheNearestByItself() {
+        rereadPause(1)
+        PlaylistHistory.record(env, mem, "a/b", "Road", (1..3).map { t(it) }, System.currentTimeMillis() - 3 * day)
+        val r = synced()
+        com.xlollx.songport.sync.RunCopies.clear(env)
+        PlaylistHistory.head(env, "mem", "a/b")
+        env.store.update { d -> d.copy(reports = d.reports.map { if (it.id == r.id) it.copy(startedEpoch = it.startedEpoch - day, targetCount = 77) else it }) }
+        assertEquals("false", api("GET", "runs/${r.id}")["before"]!!.jsonObject.s("exact"))
+        val there = road()
+        val (code, said) = cli("timemachine", "before", r.id, "--restore", "--wait")
+        assertEquals(said, 1, code)
+        assertTrue(said, "the nearest version kept" in said && "Would be taken out:" in said && "--nearest" in said)
+        assertEquals(there, road())
+        val (yes, words) = cli("timemachine", "before", r.id, "--restore", "--nearest", "--wait")
+        assertEquals(words, 0, yes)
+        assertEquals(listOf("s1", "s2", "s3"), road())
+    }
+
+    /** Turning syncs off is for who may manage them, by this way too. */
+    @Test fun pausingNeedsTheRightToManageSyncs() {
+        rereadPause(1)
+        val r = synced()
+        val version = api("GET", "runs/${r.id}")["before"]!!.jsonObject.s("version")
+        Api.setScopes(env, setOf("playlists.write"))
+        val no = api("POST", "$road/$version/restore", """{"how":"missing","pause":true}""", 403)
+        assertTrue(no.s("error"), "syncs.manage" in no.s("error"))
+        assertTrue(env.store.job("j")!!.enabled)
+        waitTask(api("POST", "$road/$version/restore", """{"how":"missing"}""", 202).s("task"))
+        assertTrue(env.store.job("j")!!.enabled)
+    }
+
+    /** The syncs turned off for it are named in the answer, and on the syncs' page until somebody says what to do with them. */
+    @Test fun whatWasPausedIsNotForgotten() {
+        rereadPause(1)
+        val r = synced()
+        val version = api("GET", "runs/${r.id}")["before"]!!.jsonObject.s("version")
+        val yes = api("POST", "$road/$version/restore", """{"how":"missing","pause":true}""", 202)
+        assertEquals(listOf("Q to Road"), yes["paused"]!!.jsonArray.map { it.jsonPrimitive.content })
+        waitTask(yes.s("task"))
+        val line = "1 sync is paused since you put “Road” back."
+        assertTrue(line in page("/").body())
+        assertFalse(env.store.job("j")!!.enabled)
+        assertEquals(303, page("/syncs/paused-for-undo", mapOf("do" to "on")).statusCode())
+        assertTrue(env.store.job("j")!!.enabled)
+        assertFalse(line in page("/").body())
     }
 
     @Test fun theRunsAsACsvFile() {

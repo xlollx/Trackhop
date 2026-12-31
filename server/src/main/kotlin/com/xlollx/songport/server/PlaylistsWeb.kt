@@ -93,6 +93,8 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     val back = "$base/${q(playlist.id)}"
     if (r.method == "POST" && r.form["action"] == "make") return makePost(r, service, playlist, back)
     if (r.method == "POST" && r.form["action"] == "openlink") return shareLinkOpen(r, service, playlist, back)
+    if (r.method == "POST" && r.form["action"] in setOf("follow", "unfollow")) return shareLinkFollow(r, service, playlist, back)
+    if (r.method == "POST" && r.form["action"] in setOf("tell", "untell", "told")) return tellPost(r, service, playlist.id, playlist.name, back)
     // The cover (CoversWeb.kt): drawn ones to pick from, their pictures, and putting one on the playlist.
     if (rest.getOrNull(2) == "cover.png" && r.method == "GET") return coverPng(r, service, playlist)
     if (rest.getOrNull(2) == "picture.jpg" && r.method == "GET") return savePicture(r, service, playlist, back)
@@ -131,6 +133,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     body.append(playlistOwnNews(service, playlist))
     body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs", open = want == PlaylistsFor.MAKE))
     body.append(shareLinkCard(r, service, playlist, tracks, back, open = want == PlaylistsFor.LINK))
+    body.append(shareOneCard(r, tracks))
     if (service.requiresAuth) body.append("""<div class="card row"><div><b>${h(env.text("watch_title"))}</b><br><span class="muted">${h(env.text("watch_desc"))}</span></div>${watchButton(service, playlist, back)}</div>""")
     body.append(coverCard(service, playlist, back))
     if (owned && service.canRenamePlaylists) {
@@ -144,7 +147,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     body.append("<ol>")
     tracks.take(1000).forEach { t ->
         val key = t.itemId ?: t.id
-        body.append("<li>${if (removable) """<label class="check" style="margin:0;display:inline-flex"><input type="checkbox" name="t_${h(key)}"${if (all) " checked" else ""}> """ else ""}${h(t.artistLine)} — <b>${h(t.title)}</b>${if (t.available == false) " <span class=\"badge\">${th("web_unplayable")}</span>" else ""}${if (removable) "</label>" else ""}</li>")
+        body.append("<li>${if (removable) """<label class="check" style="margin:0;display:inline-flex"><input type="checkbox" name="t_${h(key)}"${if (all) " checked" else ""}> """ else ""}${h(t.artistLine)} — <b>${h(t.title)}</b>${if (t.available == false) " <span class=\"badge\">${th("web_unplayable")}</span>" else ""}${if (removable) "</label>" else ""}${shareOneButton(t, back)}</li>")
     }
     if (tracks.size > 1000) body.append("<li class=\"muted\">… ${th("web_more", tracks.size - 1000)}</li>")
     body.append("</ol>")

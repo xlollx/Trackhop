@@ -276,9 +276,9 @@ object EncryptedBackup {
 
     /**
      * Vault entries that never travel: a shared playlist's key is this device's own (its group stays
-     * here too), a web plugin's key goes with its address ([Secrets.pluginKeys]), and the sign-in of a do-it-yourself service is made again.
+     * here too), as is that of a playlist whose links are updated, a web plugin's key goes with its address ([Secrets.pluginKeys]), and the sign-in of a do-it-yourself service is made again.
      */
-    private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey("")) ||
+    private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey("")) || com.xlollx.songport.sync.LinkUpdates.isKey(id) ||
         id.startsWith(com.xlollx.songport.plugins.PluginStore.vaultId("")) || id.startsWith(com.xlollx.songport.diy.DiyServices.PREFIX)
 
     /**

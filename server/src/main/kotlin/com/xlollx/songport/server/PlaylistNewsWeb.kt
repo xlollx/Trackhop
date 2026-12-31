@@ -25,7 +25,7 @@ import java.time.ZoneId
 /**
  * News about the playlists (the app's Tools › News about your playlists, [PlaylistNotices]): the page,
  * the day's one message to the notification channels, and /api/v1/playlist-notices. What a card shows
- * and offers is its kind's own: NewsWatchedWeb.kt, NewsSwappedWeb.kt, NewsGoneWeb.kt, NewsAgainWeb.kt.
+ * and offers is its kind's own: NewsWatchedWeb.kt, NewsSwappedWeb.kt, NewsGoneWeb.kt, NewsAgainWeb.kt, LinkUpdatesWeb.kt.
  */
 internal object PlaylistNews {
     const val PATH = "/playlists/news"
@@ -82,6 +82,7 @@ internal object PlaylistNews {
         Kind.WATCHED -> "notices_kind_watched"
         Kind.SWAPPED -> "notices_kind_swapped"
         Kind.GONE -> "notices_kind_gone"
+        Kind.SENT -> "linkup_kind"
         Kind.FOLDER -> "folder_kind_new"
         Kind.FOLDER_ASK -> "folder_kind_wait"
         Kind.AGAIN -> "notices_kind_again"
@@ -115,6 +116,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
             Kind.WATCHED -> watchedAction(r, e)
             Kind.SWAPPED -> swappedAction(r, e)
             Kind.GONE -> goneAction(r, e)
+            Kind.SENT -> sentAction(r, e)
             Kind.FOLDER, Kind.FOLDER_ASK -> redirect(r.ex, PlaylistNews.PATH)
             Kind.AGAIN -> againAction(r, e)
         }
@@ -135,6 +137,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
                 Kind.WATCHED -> watchedRows(e)
                 Kind.SWAPPED -> swappedRows(e)
                 Kind.GONE -> goneRows(e)
+                Kind.SENT -> sentRows(e)
                 Kind.FOLDER, Kind.FOLDER_ASK -> folderRows(e)
                 Kind.AGAIN -> againRows(e)
             }

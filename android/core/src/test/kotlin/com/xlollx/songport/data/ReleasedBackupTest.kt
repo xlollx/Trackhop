@@ -93,6 +93,8 @@ class ReleasedBackupTest {
         "model.SyncJob.unconfirmedExact", "model.SyncReport.heldWhy",
         // A multi sync that only reads the playlist it starts from (2.5.0): 2.4.6 brings the list back to it too, as it did.
         "shared.SharedGroup.copyOnly",
+        // 2.6.0: a playlist others may follow by its link; false, as every group so far, where it is not written.
+        "shared.SharedGroup.follow",
         // What a source counts and does not list, the songs a playlist keeps to itself and those no listing has shown yet (2.5.0):
         // the memory of one device, not in the file. 2.4.6 leaves them out and removes as it always did.
         "data.StoreData.listingGaps", "data.PairState.held", "data.PairState.unseen",
@@ -122,6 +124,8 @@ class ReleasedBackupTest {
         "data.Settings.musicChats",
         // Whether the news about the playlists are told, and the playlists kept an eye on (2.6.0): 2.4.6 tells none.
         "data.Settings.watchNotices", "data.Settings.watched",
+        // The copies of playlists that came by link and are updated by the next one (2.6.0): 2.4.6 keeps their file and their syncs.
+        "data.Settings.linkCopies",
         // The pairs of songs told apart in the review (2.6.0), left out of the file when there are none: 2.4.6 may match them again, as it did.
         "data.StoreData.twoSongs", "data.ConfigBackup.Snapshot.twoSongs",
         // A song that is several tracks on the other service (2.6.0), written only where there is one: 2.4.6 reads its first track as the match, and a pair's state as before.
@@ -147,12 +151,16 @@ class ReleasedBackupTest {
         // The folders of playlists kept in sync, the ones File playlists are in, and the one a sync's new playlist goes in (2.6.0): 2.4.6 has no folders.
         // It looks at none, and makes the playlist outside of them. The last is left out of the file when there is none.
         "data.Settings.keptFolders", "data.Settings.fileFolders", "model.PlaylistRef.folders",
+        // Which playlists a run was about, in the run history only, and the syncs turned off to put a playlist back (2.6.0), which stay on
+        // the device: 2.4.6 leaves those off, without saying why.
+        "model.SyncReport.sourceService", "model.SyncReport.sourceName", "model.SyncReport.targetService", "model.SyncReport.targetName", "model.SyncReport.targetAccount",
+        "data.StoreData.undoPauses",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.KeptKind", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.HopbackLeftOut.Entry", "sync.SongPart", "sync.PartsOffer",
-        "sync.PlaysAgain.Song", "sync.PlaysAgain.State",
+        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.LinkCopy", "sync.HopbackLeftOut.Entry", "sync.SongPart", "sync.PartsOffer",
+        "sync.PlaysAgain.Song", "sync.PlaysAgain.State", "sync.AfterPutBack.Paused",
         "sync.SyncProfile", "sync.ProfileChanges", "sync.BulkEdit.Ratings")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
