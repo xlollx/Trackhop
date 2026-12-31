@@ -38,6 +38,8 @@ class AnghamiPartsTest {
     private var count: Int? = null
     private var part: (List<String>) -> List<String> = { it }
     private var refusedAfter = Int.MAX_VALUE
+    /** The list's songs packed, in place of [part]. */
+    private var packed: String? = null
     private var song: (String) -> String? = { """{"status":"ok",${fields(it)}}""" }
 
     private fun fields(id: String) = """"id":"$id","title":"Song $id","artist":"Band","album":"Album","duration":"200.0""""
@@ -70,6 +72,7 @@ class AnghamiPartsTest {
                 if (u.queryParameter("playlistid") !in setOf("26", "77")) MockResponse().setBody("""{"status":"ok","PlaylistCount":0}""")
                 else if (asked("GETplaylistdata") > refusedAfter) MockResponse().setResponseCode(503)
                 else if ((u.queryParameter("page")?.toInt() ?: 0) > 0) MockResponse().setBody("""{"status":"ok","sections":[]}""")
+                else if (packed != null) MockResponse().setBody("""{"status":"ok","PlaylistCount":${ids.size},"songorder":"${ids.joinToString(",")}","songbuffers":["$packed"]}""")
                 else MockResponse().setBody("""{"status":"ok","PlaylistCount":${count ?: ids.size},"songorder":"${ids.joinToString(",")}","sections":[{"type":"song","data":[
                     ${part(ids).joinToString(",") { "{${fields(it)}}" }}]}]}""")
             }
@@ -103,6 +106,19 @@ class AnghamiPartsTest {
         val buffer = Base64.getEncoder().encodeToString(songs.map { (id, title) -> field(2, text(1, id) + field(2, text(1, id) + text(2, title) + text(5, "Band"))) }.reduce { a, b -> a + b })
         val page = parseJson("""{"songorder":"3,1,2","songbuffers":["$buffer"]}""")
         assertEquals(listOf("Three", "One", "Two"), AnghamiWebClient.parseSongs(page).map { it.title })
+    }
+
+    /** Some songs say an id the list does not name. Found by the one they are kept under, they are in their place and not missing. */
+    @Test fun aSongUnderAnotherIdKeepsItsPlace() {
+        ids = listOf("1", "2", "3", "4")
+        fun entry(under: String, own: String) = field(2, text(1, under) + field(2, text(1, own) + text(2, "Song $own") + text(5, "Band")))
+        packed = Base64.getEncoder().encodeToString(entry("1", "1") + entry("2", "902") + entry("3", "3") + entry("4", "904") + entry("7", "7"))
+        val l = liked()
+        assertEquals(listOf("904", "3", "902", "1", "7"), l.tracks.map { it.id })
+        assertEquals(0, l.missing)
+        assertTrue(logs.last(), "; 2 named by another id, 1 without a place;" in logs.last())
+        // A playlist of one's own keeps the order it has.
+        assertEquals(listOf("1", "902", "3", "904", "7"), AnghamiWebClient(app).tracks("77").map { it.id })
     }
 
     /** Whether an answer says when a song was liked: the names of such fields reach the log, never a song's name or a value. */

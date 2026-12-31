@@ -125,6 +125,8 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
     private inner class Reading(val playlistId: String) {
         val songs = LinkedHashMap<String, TrackDto>()
         val named = LinkedHashSet<String>()
+        /** The songs that say another id than the one the list names them by: from that one to theirs ([otherIds]). */
+        private val under = HashMap<String, String>()
         /** Anghami's own count of the list; null when it gave none. */
         var total: Int? = null
         /** Songs the list holds more than once: counted each time, listed once. */
@@ -144,19 +146,31 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
             named += order
             dates += dateFields(j)
             given.forEach { songs[it.id] = it }
+            under += otherIds(j)
             val buffers = j["songbuffers"].arr.size
             answers += "page $page: ${order.size} ids, ${given.size} songs" + (if (buffers > 0) " in $buffers buffers" else "") + ", $answered characters"
             return songs.size + named.size > before
         }
 
-        fun unread(): List<String> = named.filter { it !in songs }
+        /** The song the list names by [id]. */
+        fun song(id: String): TrackDto? = songs[id] ?: under[id]?.let { songs[it] }
+
+        fun unread(): List<String> = named.filter { song(it) == null }
+
+        /** Songs sent under an id the list does not name, whose place in it is not known. */
+        fun unplaced(): List<TrackDto> { val placed = named.mapNotNullTo(HashSet()) { song(it)?.id }; return songs.values.filter { it.id !in placed } }
 
         /** Songs Anghami counts beyond those it named or sent. */
-        fun uncounted(): Int = total?.let { it - copies - (named + songs.keys).size }?.coerceAtLeast(0) ?: 0
+        fun uncounted(): Int = total?.let { it - copies - named.size - unplaced().size }?.coerceAtLeast(0) ?: 0
 
-        fun short(): Boolean = uncounted() > 0 || named.any { it !in songs }
+        fun short(): Boolean = uncounted() > 0 || named.any { song(it) == null }
 
-        fun inOrder(): List<TrackDto> = named.mapNotNull { songs[it] } + songs.values.filter { it.id !in named }
+        /** The songs in the list's order, or with the last one [newestFirst]; those whose place is not known at the end. */
+        fun inOrder(newestFirst: Boolean): List<TrackDto> =
+            named.mapNotNull(::song).distinctBy { it.id }.let { if (newestFirst) it.asReversed() else it } + unplaced()
+
+        /** For the log: how many songs were found by the other id, and how many have no known place. */
+        fun places(): String = "${named.count { it !in songs && song(it) != null }} named by another id, ${unplaced().size} without a place"
 
         fun said(): String = answers.take(SAID).joinToString("; ") + if (answers.size > SAID) "; and ${answers.size - SAID} more" else ""
     }
@@ -172,7 +186,7 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
      * [LikedRead.missing]: songs it holds and did not give. Never one for the other: Trackhop takes a
      * list without its skipped songs for whole, and a mirror removes on a whole list.
      */
-    private fun counted(playlistId: String, what: String = "a playlist"): LikedRead {
+    private fun counted(playlistId: String, what: String = "a playlist", newestFirst: Boolean = false): LikedRead {
         val r = Reading(playlistId)
         r.ask(0)
         val sent = r.songs.size
@@ -197,9 +211,9 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
         val uncounted = r.uncounted().let { if (it > maxOf(2, (r.total ?: 0) / 50)) it else 0 }
         val missing = r.unread().count { it !in gone.ids } + uncounted
         log("$what: ${r.songs.size} of ${maxOf(r.total ?: 0, r.named.size, r.songs.size)} songs read, $missing left out (count ${r.total ?: "none"}, ${r.named.size} named; ${r.said()}" +
-            "${stopped?.let { "; asked again: $it" } ?: ""}; $recalled known before; by id: ${gone.asked} asked, ${gone.read} read, ${gone.ids.size} no longer there${gone.why?.let { ", stopped: $it" } ?: ""}" +
+            "${stopped?.let { "; asked again: $it" } ?: ""}; $recalled known before; by id: ${gone.asked} asked, ${gone.read} read, ${gone.ids.size} no longer there${gone.why?.let { ", stopped: $it" } ?: ""}; ${r.places()}" +
             "; fields of a song that may be a date: ${r.dates.take(SAID).joinToString().ifEmpty { "none" }})")
-        return LikedRead(r.inOrder(), r.total, gone.ids.map { TrackDto(id = it, title = "") }, missing = missing)
+        return LikedRead(r.inOrder(newestFirst), r.total, gone.ids.map { TrackDto(id = it, title = "") }, missing = missing)
     }
 
     /** What came of asking for songs by their id: the [ids] Anghami has no more, and [why] it was not asked for the others. */
@@ -245,8 +259,7 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
      * The liked songs as [counted] reads their list; an account without one yet has none. Anghami names them from the
      * first liked to the last: turned round, newest first, as Trackhop takes every service's liked songs.
      */
-    fun likedCounted(): LikedRead = likedListId()?.let { counted(it, "liked songs") }
-        ?.let { LikedRead(it.tracks.asReversed().toList(), it.total, it.skipped, missing = it.missing) } ?: LikedRead(emptyList(), 0, missing = 0)
+    fun likedCounted(): LikedRead = likedListId()?.let { counted(it, "liked songs", newestFirst = true) } ?: LikedRead(emptyList(), 0, missing = 0)
 
     /** A playlist as [counted] reads it, without the count: Trackhop has the playlists' own. */
     fun read(playlistId: String): LikedRead = counted(playlistId).let { LikedRead(it.tracks, null, missing = it.missing) }
@@ -404,6 +417,20 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
             val bytes = runCatching { Base64.getDecoder().decode(b64) }.getOrNull() ?: return emptyList()
             return Proto.read(bytes).filter { it.field == 2 }.mapNotNull { e -> e.bytes?.let(::songOfBuffer) }
         }
+
+        /**
+         * A buffer's map has each song under an id, and the song says one too. Where the two differ, as with a song
+         * Anghami holds under a newer id, the list (`songorder`) may name it by the first: from that one to the song's own.
+         */
+        fun otherIds(page: JsonElement?): Map<String, String> = page["songbuffers"].arr.flatMap { e ->
+            val bytes = e.str?.let { b -> runCatching { Base64.getDecoder().decode(b) }.getOrNull() } ?: return@flatMap emptyList()
+            Proto.read(bytes).filter { it.field == 2 }.mapNotNull { entry ->
+                val of = entry.bytes ?: return@mapNotNull null
+                val under = Proto.read(of).firstOrNull { it.field == 1 }?.let { it.varint?.toString() ?: it.text?.trim() }?.takeIf { it.isNotEmpty() }
+                val own = songOfBuffer(of)?.id
+                if (under == null || own == null || under == own) null else under to own
+            }
+        }.toMap()
 
         private fun songOfBuffer(entry: ByteArray): TrackDto? {
             val song = Proto.read(entry).firstOrNull { it.field == 2 && it.bytes != null }?.bytes ?: return null
