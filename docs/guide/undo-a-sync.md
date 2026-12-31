@@ -67,7 +67,7 @@ has changed is made again as a private copy. Nothing is deleted.
 
 ## A playlist you put in order
 
-*Put in order* keeps the order of before: open it again on that playlist and choose **Undo**
+*Put in order* keeps the order of before: open it again on that playlist, and *Go back to the order of…* is at the top
 ([how it works](sort-playlist-alphabetically#put-the-playlist-itself-in-order)).
 
 ## Only one song is wrong

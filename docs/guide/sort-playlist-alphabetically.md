@@ -18,7 +18,8 @@ From 2.6, in the app and in Desktop and Docker:
    the playlist's page).
 2. Choose by title, artist, album, date added, year or tempo, or shuffled. **The other way round** puts Z,
    or the newest, first. You see the first songs of the new order and how many songs have to move.
-3. Tap **Put in order**. The page says how it went; **Undo** goes back to the order of before.
+3. Tap **Put in order**. The page says how it went. Open it again to undo: **Go back to the order of…**
+   is at the top.
 
 - **Songs are only moved.** None is taken out and put back, so a run that stops half way leaves every song in
   the playlist. You can start it again, or go back.

@@ -36,7 +36,7 @@ class TidalContractTest : ContractTest() {
     private fun ref(i: Int, item: String = "it-$i") = """{"id":"${100 + i}","type":"tracks","meta":{"itemId":"$item","addedAt":"2024-01-01T00:00:00Z"}}"""
     private fun inc(i: Int, title: String = "Song $i", availability: String = "[\"STREAM\",\"DJ\"]", artists: String = "[{\"id\":\"${7 + i % 3}\",\"type\":\"artists\"}]") =
         """{"id":"${100 + i}","type":"tracks","attributes":{"title":${q(title)},"isrc":"GBAAA${i.toString().padStart(7, '0')}","duration":"PT3M${i % 60}S",
-           "explicit":false,"availability":$availability,"popularity":0.5},"relationships":{"artists":{"data":$artists,"links":{"self":"/tracks/${100 + i}/relationships/artists"}}}}"""
+           "explicit":false,${if (i == 3) "\"bpm\":120.5," else ""}"availability":$availability,"popularity":0.5},"relationships":{"artists":{"data":$artists,"links":{"self":"/tracks/${100 + i}/relationships/artists"}}}}"""
     private val artists = """{"data":[{"id":"7","type":"artists","attributes":{"name":"Måneskin"}},{"id":"8","type":"artists","attributes":{"name":"Beyoncé"}},{"id":"9","type":"artists","attributes":{"name":"Ñ"}}]}"""
 
     @Test fun includedTracksWithoutArtistIdsAreAskedForAgain() = runBlocking {
@@ -89,6 +89,7 @@ class TidalContractTest : ContractTest() {
         assertEquals(true, ts[0].available)
         assertEquals(listOf("Måneskin"), ts[0].artists)
         assertEquals(183_000L, ts[3].durationMs)
+        assertEquals("the tempo, where the song has one", listOf(0.0, 120.5), listOf(ts[2].bpm, ts[3].bpm))
         val r1 = next()
         assertCall(r1, "GET", api, "/v2/playlists/P/relationships/items")
         assertEquals("IT", r1.query("countryCode"))
