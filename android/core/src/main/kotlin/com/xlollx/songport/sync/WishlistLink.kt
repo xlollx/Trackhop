@@ -30,6 +30,9 @@ object WishlistLink {
 
     fun of(i: Discogs.Item) = Entry(i.title, i.artist, i.formats.filter { it.isNotBlank() }.take(2).joinToString(", "), i.year?.takeIf { it > 0 }, i.id.takeIf { it > 0 })
 
+    /** What ":part:parts:first" takes at most, packed: three numbers of up to five figures. */
+    private const val PART_ROOM = 32
+
     private fun clean(s: String) = s.replace(Regex("""[\p{Cc}\u2028\u2029]+"""), " ").trim().let { if (it.length <= MAX_FIELD) it else it.take(MAX_FIELD).trimEnd().trimEnd { c -> c.isHighSurrogate() } }
 
     private fun line(e: Entry) = listOf(clean(e.title), clean(e.artist), clean(e.format), e.year?.toString().orEmpty(), e.release?.toString().orEmpty(), clean(e.note))
@@ -50,8 +53,8 @@ object WishlistLink {
             var no = total - from + 1
             while (no - fits > 1) {
                 val n = (fits + no) / 2
-                // The numbers as wide as they can be: the real ones are never longer.
-                if (encode(name, lines.subList(from, from + n), total, total, if (n == total) 1 else total, total).length <= maxChars) fits = n else no = n
+                // A link among several says which one it is: not known yet, so there is room left for those numbers.
+                if (encode(name, lines.subList(from, from + n), total).length <= if (n == total) maxChars else maxChars - PART_ROOM) fits = n else no = n
             }
             cuts += from to fits
             from += fits
