@@ -65,7 +65,7 @@ internal fun Web.destinationCopiesPage(r: Web.Req, rest: List<String>) {
     if (id == null) {
         if (r.method == "POST") {
             val n = r.form["keep"]?.toIntOrNull()?.takeIf { it in DestinationCopies.KEEP_CHOICES } ?: return redirect(r.ex, "/tools/copies")
-            env.store.updateSettings { it.copy(destinationCopies = n) }
+            DestinationCopies.setKeep(env, n)
             return redirect(r.ex, "/tools/copies?ok=${q(tx("web_lidarr_saved"))}")
         }
         val keep = DestinationCopies.keep(env)
@@ -74,6 +74,7 @@ internal fun Web.destinationCopiesPage(r: Web.Req, rest: List<String>) {
         body.append("""<p class="muted">${h(env.text("dest_copies_desc", DestinationCopies.BIG_CHANGES))}</p>""")
         val opts = DestinationCopies.KEEP_CHOICES.joinToString("") { n -> """<option value="$n"${if (n == keep) " selected" else ""}>${if (n == 0) h(env.text("dest_copies_off")) else n}</option>""" }
         body.append("""<form method="post" action="/tools/copies" class="card"><label>${h(env.text("dest_copies_keep"))}</label><select name="keep">$opts</select><p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+        if (keep > 0) body.append("""<p class="muted">${h(env.text("dest_copies_runs", keep))}</p>""")
         if (copies.isEmpty()) body.append("""<div class="card">${h(env.text("dest_copies_none"))}</div>""")
         copies.forEach { c ->
             body.append("""<div class="card"><div class="row"><div><b>${h(c.service)}</b> · ${h(Html.date(c.takenAt))}<br><span class="muted">${h(env.text("dest_copy_row_desc", c.reason, c.lists, c.tracks))}</span></div>""")
@@ -125,7 +126,7 @@ internal fun Web.apiCopies(method: String, rest: List<String>, body: () -> JsonO
         rest.size == 1 && (method == "PATCH" || method == "PUT") -> {
             val n = (body()?.get("keep") as? JsonPrimitive)?.intOrNull?.takeIf { it in DestinationCopies.KEEP_CHOICES }
                 ?: return true.also { error(400, "Send JSON: {\"keep\": ${DestinationCopies.KEEP_CHOICES.joinToString(" | ")}}.") }
-            env.store.updateSettings { it.copy(destinationCopies = n) }
+            DestinationCopies.setKeep(env, n)
             json(200, listJson())
         }
         rest.size == 2 && method == "GET" -> {

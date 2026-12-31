@@ -14,7 +14,7 @@ Trackhop de Google Play n’utilise que les interfaces officielles des services.
 
 ## Avant de commencer
 
-La connexion rapide passe par les mêmes interfaces web que les lecteurs des services, pas par leurs API officielles. C’est contraire aux conditions d’utilisation de ces services, ça peut cesser de marcher quand un service change quelque chose et, dans le pire des cas, un service pourrait restreindre le compte avec lequel tu te connectes. Ton mot de passe n’est saisi que sur la page du service et n’est jamais conservé. En détail : [Connector plugins](/plugins) (en anglais).
+La connexion rapide passe par les mêmes interfaces web que les lecteurs des services, pas par leurs API officielles. C’est contraire aux conditions d’utilisation de ces services, ça peut cesser de marcher quand un service change quelque chose et, dans le pire des cas, un service pourrait restreindre le compte avec lequel tu te connectes. Ton mot de passe n’est saisi que sur la page du service et n’est jamais conservé. En détail : [Connector plugins](/plugin-interface) (en anglais).
 
 ## 1. Télécharge
 

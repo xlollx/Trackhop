@@ -644,6 +644,10 @@ fun SyncsScreen(
                         )
                         SyncFinderChips(data.syncs, effective, counts, data.settings.labels, standsFor) { filter = it }
                     }
+                    // Android held a scheduled sync back: said here, when the app is opened (sync/LateWatch).
+                    val late = rememberLate()
+                    var lateHidden by remember(late) { mutableStateOf(false) }
+                    if (late != null && !lateHidden) LateRunsCard(late, data) { lateHidden = true }
                     if (single != null && n < IDEAS_STRIP_MAX_SYNCS && !stripHidden) {
                         ServiceIdeasStrip(single, onDismiss = { ServiceIdeas.dismissStrip(ctx); stripHidden = true }, onIdea = onIdea)
                     }
