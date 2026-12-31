@@ -97,7 +97,9 @@ class PagesLanguageTest {
         val dates = italian.shortWeekdays + italian.weekdays + italian.shortMonths + italian.months
         val countries = Locale.getISOCountries().map { Locale("", it).getDisplayCountry(Locale.ITALIAN) }
         val services = com.xlollx.songport.providers.Providers.all().map { it.displayName }
-        (f.invented + dates + countries + services + NAMES + Language.ALL.map(Language::name)).filter { it.length > 1 }.distinct().sortedByDescending { it.length }
+        // "Open music links on…" names services this server has no connector for, too.
+        val linkServices = com.xlollx.songport.sync.OpenOn.CHOICES.map { it.name }
+        (f.invented + dates + countries + services + linkServices + NAMES + Language.ALL.map(Language::name)).filter { it.length > 1 }.distinct().sortedByDescending { it.length }
     }
 
     /**

@@ -297,6 +297,8 @@ fun <T> ChoiceDialog(
     note: String? = null,
     /** Something small at the end of each choice's row (a preview of it). */
     trailing: (@Composable (T) -> Unit)? = null,
+    /** What stands before each choice's words (a service's logo). */
+    leading: (@Composable (T) -> Unit)? = null,
     onSelect: (T) -> Unit,
 ) {
     SheetDialog(
@@ -313,6 +315,7 @@ fun <T> ChoiceDialog(
                     ) {
                         RadioButton(selected = value == selected, onClick = null)
                         Spacer(Modifier.width(12.dp))
+                        if (leading != null) { leading(value); Spacer(Modifier.width(12.dp)) }
                         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         if (trailing != null) trailing(value)
                     }

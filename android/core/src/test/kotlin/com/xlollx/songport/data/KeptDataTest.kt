@@ -162,7 +162,7 @@ class KeptDataTest {
         "connectors" to JOINED, "connectorNames" to JOINED, "connectorColors" to JOINED, "radioStations" to JOINED, "extraAccounts" to JOINED, "clientIds" to JOINED,
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED, "hopbackLeftOut" to JOINED,
-        "playHistory" to FILE, "hopbackNotice" to FILE,
+        "playHistory" to FILE, "hopbackNotice" to FILE, "siteNotices" to FILE, "openOn" to FILE,
         "edition" to FILE, "media" to FILE, // which of the tracks that are the same recording is taken, for the syncs that say nothing themselves
         "syncProfiles" to JOINED, // the options kept under a name
         "starsReplace" to FILE, // the Plex accounts whose own stars a sync may change
@@ -207,7 +207,7 @@ class KeptDataTest {
         "edition" to ("\"deluxe\"" to "\"original\""), "media" to ("\"video\"" to "\"song\""),
         "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "starsReplace" to ("""["plex"]""" to """["plex@2"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
         "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
-        "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
+        "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"), "siteNotices" to ("true" to "false"),
         "themeStyle" to ("\"walnut\"" to "\"classic\""), "widgetStyle" to ("\"satin\"" to "\"vinyl\""), "dynamicColor" to ("false" to "false"),
     )
 
@@ -411,6 +411,7 @@ class KeptDataTest {
         "ai-songs" to AGAIN, // the last look for AI-made songs on each service, and the undo of what was done to them
         "moved-files" to AGAIN, // what the last look after tidying the files found on each server
         "coverage" to AGAIN, // how much of one service's songs another has, as last looked for: the matches it saved are in the store
+        "site-notices" to AGAIN, // the last copy of our own notices, read again within a day
         "song-finder" to AGAIN, "watched" to AGAIN, // the copies Where is this song? looks in, and the last look at each playlist kept an eye on: read again here, the first look tells nothing
         "rule-dates" to AGAIN, // when a playlist by rules saw each song first: counted from the restore
     )

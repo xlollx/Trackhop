@@ -750,6 +750,9 @@ private fun MainScreen(
     var sharedGot by remember { mutableStateOf<Pair<com.xlollx.songport.sync.LinkUpdates.Got, String>?>(null) }
     var sharedSong by remember { mutableStateOf<com.xlollx.songport.model.Track?>(null) }
     var sharedLink by remember { mutableStateOf<Pair<String, com.xlollx.songport.sync.TrackLinks.Ref>?>(null) }
+    // A link that opens on the service picked for all of them (OpenOnSheet); [asked] once more, it goes on as without one.
+    var openingOn by rememberSaveable { mutableStateOf<String?>(null) }
+    var openOnDone by remember { mutableStateOf<String?>(null) }
 
     // "New sync" with nothing to start from (FirstServices.nothingYet) would open an editor with
     // nothing to pick: first where the music is, then the offer of a first sync.
@@ -980,9 +983,14 @@ private fun MainScreen(
             val links = Regex("""https?://\S+|spotify:playlist:\S+""").findAll(text).map { it.value }.filter { PlaylistLinks.parse(it) != null }.distinct().toList()
             if (links.size >= 2) { compareLinks = links[0] to links[1]; goTo(MainActivity.TAB_DISCOVER); return@launch }
             if (links.isEmpty() && com.xlollx.songport.ui.SongsInTextKept.oneLink(text)) com.xlollx.songport.sync.PublicProfiles.parse(text)?.let { com.xlollx.songport.ui.ProfileAsked.ref.value = it; return@launch }
+            // One link, and a service picked to open them on.
+            val kept = com.xlollx.songport.ui.SongsInTextKept
+            val again = openOnDone == sent; openOnDone = null
+            if (!again && com.xlollx.songport.sync.OpenOn.takes(store.data, text, store.data.settings.openOn) &&
+                !withContext(Dispatchers.Default) { kept.takes(text, playlist = links.isNotEmpty()) }
+            ) { openingOn = text; return@launch }
             // A discussion, several songs' links or a text that names songs here and there: the page that lists them to go through.
             // One link with a title may be a playlist a web plugin opens: asked first, as its name reads like a song.
-            val kept = com.xlollx.songport.ui.SongsInTextKept
             val plugin = if (links.isEmpty() && kept.oneLink(text) && com.xlollx.songport.sync.TrackLinks.parse(text) == null) com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text) else null
             if (withContext(Dispatchers.Default) { kept.takes(text, playlist = links.isNotEmpty() || plugin != null) }) {
                 com.xlollx.songport.ui.SongsInTextKept.open(text); goTo(MainActivity.TAB_TOOLS)
@@ -1126,6 +1134,9 @@ private fun MainScreen(
     sharedTrack?.let { (p, t) ->
         AddTrackDialog(p, t, onClose = { sharedTrack = null }) { messages.value = it }
     }
+    openingOn?.let { text ->
+        com.xlollx.songport.ui.OpenOnSheet(text, onClose = { openingOn = null }, onOther = { openingOn = null; openOnDone = text; sharedText.value = text })
+    }
     sharedOne?.let { com.xlollx.songport.ui.GotOneSheet(it) { sharedOne = null } }
     sharedGot?.let { (got, songs) ->
         com.xlollx.songport.ui.GotListSheet(
@@ -1227,7 +1238,7 @@ private fun MainScreen(
     val whatsNew = when {
         // Asked for (Settings › About): the last few 1.x releases, each under its name, as a short changelog.
         whatsNewAsked -> com.xlollx.songport.ui.WhatsNew.releases.take(com.xlollx.songport.ui.WhatsNew.MAX_SHOWN)
-        overlay == null && tourStep == null && !firstSheet && sharedLink == null && sharedOne == null && sharedGot == null && sharedTrack == null &&
+        overlay == null && tourStep == null && !firstSheet && sharedLink == null && openingOn == null && sharedOne == null && sharedGot == null && sharedTrack == null &&
             connectNow == null && firstSyncReady == null -> com.xlollx.songport.ui.WhatsNew.due(data.settings)
         else -> emptyList()
     }
@@ -1245,7 +1256,7 @@ private fun MainScreen(
     val reviewCalm = com.xlollx.songport.update.ReviewPolicy.calm(com.xlollx.songport.update.ReviewPolicy.Moment(
         onSyncsTab = tab == MainActivity.TAB_SYNCS,
         pageOpen = overlay != null,
-        sheetOpen = whatsNew.isNotEmpty() || notifyAsked || newSyncChooser || alexaShortcut || sharedLink != null || sharedOne != null || sharedGot != null || sharedTrack != null,
+        sheetOpen = whatsNew.isNotEmpty() || notifyAsked || newSyncChooser || alexaShortcut || sharedLink != null || openingOn != null || sharedOne != null || sharedGot != null || sharedTrack != null,
         covered = !windowFocused,
         syncRunning = syncsRunning,
         firstRun = tourStep != null || firstSheet || connectNow != null || firstSyncFor != null || firstSyncReady != null,

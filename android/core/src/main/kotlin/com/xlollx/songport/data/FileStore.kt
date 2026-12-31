@@ -268,6 +268,10 @@ data class Settings(
     val playHistory: Boolean = true,
     /** Once a month, in its first days, a notice that last month's Hopback can be made (sync/HopbackNotice); off by default. */
     val hopbackNotice: Boolean = false,
+    /** The notices from us (notify/SiteNotices); null: not chosen, on where the build looks for its updates by itself. */
+    val siteNotices: Boolean? = null,
+    /** The service music links that arrive open on (sync/OpenOn.CHOICES); empty: nothing opens by itself. */
+    val openOn: String = "",
     /** The sets of options kept under a name, to give to any sync (sync/SyncProfiles). */
     val syncProfiles: List<com.xlollx.songport.sync.SyncProfile> = emptyList(),
     /** The Plex accounts (connector ids) whose own star ratings a sync that copies stars may change; the others keep theirs (RatingWriter.replaces). */

@@ -14,6 +14,7 @@ import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.NamePatterns
 import com.xlollx.songport.sync.NewReleases
 import com.xlollx.songport.providers.NewReleasesProvider
+import com.xlollx.songport.sync.OpenOn
 import com.xlollx.songport.sync.PlaylistFiles
 import com.xlollx.songport.sync.TrackLinks
 import com.xlollx.songport.sync.UsageStats
@@ -224,6 +225,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 // One of the others may be chosen in the same request.
                 if (com.xlollx.songport.sync.FolderWatch.writesIn(env.store.data.settings.let { s -> s.copy(backupFolder = folder ?: s.backupFolder, wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder) }, f)) return true.also { error(400, tx("fwatch_own")) }
             }
+            val openOn = if (b.containsKey("openOn")) openOnId(b.text("openOn").orEmpty()) ?: return true.also { error(400, "\"openOn\" is off or one of ${OpenOn.CHOICES.joinToString { it.id }}.") } else null
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
             // "Send to Lidarr" (LidarrWeb.kt): the address is checked like the webhook's; the key is only ever written here, never shown.
@@ -251,12 +253,13 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
                     isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
-                    playHistory = counts ?: s.playHistory, edition = edition ?: s.edition, media = media ?: s.media,
+                    playHistory = counts ?: s.playHistory, edition = edition ?: s.edition, media = media ?: s.media, openOn = openOn ?: s.openOn,
                 )
             }
             if (touchesWanted) WantedFolderServer.run(env)
             watch?.let { setWatchedFolder(it) }
             updates?.let { Updates.setEnabled(it) }
+            b.flag("siteNotices")?.let { setSiteNotices(it) }
             lidarr.config?.let { LidarrSettings.save(env, it) }
             json(200, settingsJson())
         }
@@ -573,6 +576,8 @@ private fun Web.settingsJson() = buildJsonObject {
     put("fileNameLayout", PlaylistFiles.NameLayout.of(s.fileNameLayout).name)
     put("fileNamePatterns", buildJsonArray { s.fileNamePatterns.forEach { add(it) } })
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
+    put("siteNotices", ServerNotices.on(env))
+    put("openOn", s.openOn)
     put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
     // Among tracks that are the same recording, for the syncs that say nothing themselves: the album's edition, and on YouTube the song or its video.

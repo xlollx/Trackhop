@@ -32,6 +32,7 @@ internal object SettingsRows {
         "policy" to "m21 5-9-4-9 4v6c0 5.55 3.84 10.74 9 12 2.3-.56 4.33-1.9 5.88-3.71l-3.12-3.12a4.994 4.994 0 0 1-6.29-.64 5.003 5.003 0 0 1 0-7.07 5.003 5.003 0 0 1 7.07 0 5.006 5.006 0 0 1 .64 6.29l2.9 2.9C20.29 15.69 21 13.38 21 11V5z",
         "menu_book" to "M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zm4.5 1.84c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z",
         "lightbulb" to "M9 21c0 .5.4 1 1 1h4c.6 0 1-.5 1-1v-1H9v1zm3-19C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .5.4 1 1 1h6c.6 0 1-.5 1-1v-2.3c1.8-1.3 3-3.4 3-5.7 0-3.9-3.1-7-7-7z",
+        "open_in_new" to "M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",
         "delete_forever" to "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12 1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z",
         "view_sidebar" to "M16 20H2V4h14v16zm2-12h4V4h-4v4zm0 12h4v-4h-4v4zm0-6h4v-4h-4v4z",
         "notifications_active" to "M7.58 4.08 6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2a8.445 8.445 0 0 1 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43a8.495 8.495 0 0 1 3.54 6.42zM18 11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2v-5zm-6 11c.14 0 .27-.01.4-.04.65-.14 1.18-.58 1.44-1.18.1-.24.15-.5.15-.78h-4c.01 1.1.9 2 2.01 2z",
@@ -143,6 +144,7 @@ internal fun Web.settingsSections(): String {
         SettingsRows.switch("signature", "description", env.text("settings_signature"), env.text("settings_signature_summary"), "signature", "signature", Signature.enabled(env)),
         SettingsRows.fold("signature-remove", "undo", env.text("settings_signature_remove"), env.text("settings_signature_remove_summary"),
             Html.postButton("/settings", env.text("settings_signature_remove"), "secondary", mapOf("action" to "signature-remove"), confirm = env.text("settings_signature_remove_confirm"))),
+        openOnRow(),
         // Artists and songs never added anywhere (BlocklistWeb.kt).
         blocklist().size.let { n -> SettingsRows.link("/settings/blocklist", "block", env.text("blocklist_title"), if (n == 0) env.text("blocklist_summary_empty") else env.text("blocklist_summary", n)) },
         // Signing in to the web connectors with the browser (BrowserWeb.kt): there where there is one, turned off here.
@@ -198,6 +200,7 @@ internal fun Web.settingsSections(): String {
     )))
     body.append(SettingsRows.section(tx("settings_about"), listOf(
         if (seesUpdates()) SettingsRows.fold("updates", "upgrade", tx("web_updates"), Updates.available()?.let { tx("web_is_out", it.version) } ?: "$productName ${Updates.version}", SettingsRows.inside(updatesCard()), open = Updates.available() != null) else "",
+        ServerNotices.row(env),
         SettingsRows.link(WhatsNew.PATH, "new_releases", tx("whats_new_row"), tx("whats_new_row_summary", WhatsNew.newest)),
         SettingsRows.link("/?welcome=0", "undo", tx("settings_show_onboarding"), ""),
         SettingsRows.link("https://github.com/xlollx/Trackhop", "code", tx("settings_source_code"), "", out = true),

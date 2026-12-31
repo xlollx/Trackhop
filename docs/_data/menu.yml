@@ -29,6 +29,7 @@ en:
     lidarr-list: ["Lidarr list from a file", "The artists, by MusicBrainz id"]
     merge: ["Merge playlists", "Several files into one, no duplicates"]
     stats: ["Playlist stats", "Playing time, top artists, a card"]
+    wishlist: ["Records wish list", "What you'd like, in a link"]
   more: "More pages in English"
   f_privacy: "Privacy policy"
   f_source: "Source code"
@@ -65,6 +66,7 @@ it:
     lidarr-list: ["Elenco per Lidarr da un file", "Gli artisti, con l'id di MusicBrainz"]
     merge: ["Unisci le playlist", "Più file in uno, senza doppioni"]
     stats: ["Statistiche della playlist", "Durata, artisti più presenti, una scheda"]
+    wishlist: ["Lista di dischi desiderati", "Quello che vorresti, in un link"]
   more: "Altre pagine in inglese"
   f_privacy: "Informativa privacy"
   f_source: "Codice sorgente"
@@ -101,6 +103,7 @@ es:
     lidarr-list: ["Lista para Lidarr desde un archivo", "Los artistas, con su id de MusicBrainz"]
     merge: ["Unir playlists", "Varios archivos en uno, sin repetidas"]
     stats: ["Estadísticas de una playlist", "Duración, artistas que más salen, una tarjeta"]
+    wishlist: ["Lista de discos deseados", "Lo que te gustaría, en un enlace"]
   more: "Más páginas en inglés"
   f_privacy: "Política de privacidad"
   f_source: "Código fuente"
@@ -137,6 +140,7 @@ pt:
     lidarr-list: ["Lista para o Lidarr a partir de um arquivo", "Os artistas, com o id do MusicBrainz"]
     merge: ["Juntar playlists", "Vários arquivos em um, sem repetidas"]
     stats: ["Estatísticas da playlist", "Duração, artistas mais presentes, um cartão"]
+    wishlist: ["Lista de discos desejados", "O que você queria, em um link"]
   more: "Mais páginas em inglês"
   f_privacy: "Política de privacidade"
   f_source: "Código-fonte"
@@ -173,6 +177,7 @@ fr:
     lidarr-list: ["Liste pour Lidarr à partir d’un fichier", "Les artistes, avec leur identifiant MusicBrainz"]
     merge: ["Fusionner des playlists", "Plusieurs fichiers en un, sans doublons"]
     stats: ["Statistiques de la playlist", "Durée, artistes les plus présents, une carte"]
+    wishlist: ["Liste de disques à offrir", "Ce qui te ferait plaisir, dans un lien"]
   more: "Plus de pages en anglais"
   f_privacy: "Politique de confidentialité"
   f_source: "Code source"
@@ -209,6 +214,7 @@ de:
     lidarr-list: ["Lidarr-Liste aus einer Datei", "Die Interpreten, nach MusicBrainz-ID"]
     merge: ["Playlists zusammenführen", "Mehrere Dateien in einer, ohne Doppelte"]
     stats: ["Playlist-Statistik", "Spielzeit, häufigste Interpreten, eine Karte"]
+    wishlist: ["Schallplatten-Wunschliste", "Was du gern hättest, in einem Link"]
   more: "Weitere Seiten auf Englisch"
   f_privacy: "Datenschutzerklärung"
   f_source: "Quellcode"
@@ -245,6 +251,7 @@ pl:
     lidarr-list: ["Lista dla Lidarr z pliku", "Wykonawcy, według identyfikatora MusicBrainz"]
     merge: ["Połącz playlisty", "Kilka plików w jeden, bez duplikatów"]
     stats: ["Statystyki playlisty", "Czas trwania, najczęstsi wykonawcy, karta"]
+    wishlist: ["Lista wymarzonych płyt", "To, co chcesz mieć, w jednym linku"]
   more: "Więcej stron po angielsku"
   f_privacy: "Polityka prywatności"
   f_source: "Kod źródłowy"
@@ -281,6 +288,7 @@ ru:
     lidarr-list: ["Список для Lidarr из файла", "Исполнители с идентификаторами MusicBrainz"]
     merge: ["Объединить плейлисты", "Несколько файлов в один, без дубликатов"]
     stats: ["Статистика плейлиста", "Время звучания, частые исполнители, карточка"]
+    wishlist: ["Список желанных пластинок", "Что хочется получить, в одной ссылке"]
   more: "Другие страницы на английском"
   f_privacy: "Политика конфиденциальности"
   f_source: "Исходный код"
@@ -317,6 +325,7 @@ tr:
     lidarr-list: ["Dosyadan Lidarr listesi", "Sanatçılar, MusicBrainz kimliğiyle"]
     merge: ["Çalma listelerini birleştir", "Birkaç dosya tek dosyada, tekrar yok"]
     stats: ["Çalma listesi istatistikleri", "Süre, en çok geçen sanatçılar, bir kart"]
+    wishlist: ["Plak istek listesi", "İstediklerin, bir bağlantıda"]
   more: "İngilizce diğer sayfalar"
   f_privacy: "Gizlilik politikası"
   f_source: "Kaynak kodu"
@@ -353,6 +362,7 @@ ja:
     lidarr-list: ["ファイルから Lidarr 用リスト", "アーティストを MusicBrainz ID で"]
     merge: ["プレイリストをまとめる", "複数のファイルを 1 つに、重複なし"]
     stats: ["プレイリストの統計", "再生時間、多いアーティスト、カード"]
+    wishlist: ["レコードのほしいものリスト", "ほしいものを1つのリンクに"]
   more: "英語のほかのページ"
   f_privacy: "プライバシーポリシー"
   f_source: "ソースコード"
@@ -389,6 +399,7 @@ ko:
     lidarr-list: ["파일로 Lidarr 목록 만들기", "아티스트를 MusicBrainz ID로"]
     merge: ["플레이리스트 합치기", "여러 파일을 하나로, 중복 없이"]
     stats: ["플레이리스트 통계", "재생 시간, 많이 나온 아티스트, 카드"]
+    wishlist: ["음반 위시리스트", "갖고 싶은 것을 링크 하나에"]
   more: "영어로 된 다른 페이지"
   f_privacy: "개인정보 처리방침"
   f_source: "소스 코드"
@@ -425,6 +436,7 @@ zh:
     lidarr-list: ["用文件生成 Lidarr 列表", "歌手及其 MusicBrainz ID"]
     merge: ["合并歌单", "多个文件合为一个，没有重复"]
     stats: ["歌单统计", "播放时长、出现最多的歌手、卡片"]
+    wishlist: ["唱片心愿单", "想要的都在一个链接里"]
   more: "更多英文页面"
   f_privacy: "隐私政策"
   f_source: "源代码"
@@ -461,6 +473,7 @@ id:
     lidarr-list: ["Daftar Lidarr dari file", "Artisnya, dengan ID MusicBrainz"]
     merge: ["Gabungkan playlist", "Beberapa file jadi satu, tanpa duplikat"]
     stats: ["Statistik playlist", "Durasi, artis terbanyak, sebuah kartu"]
+    wishlist: ["Daftar rekaman idaman", "Yang kamu inginkan, dalam satu tautan"]
   more: "Halaman lain dalam bahasa Inggris"
   f_privacy: "Kebijakan privasi"
   f_source: "Kode sumber"
@@ -497,6 +510,7 @@ hi:
     lidarr-list: ["फ़ाइल से Lidarr की सूची", "कलाकार, MusicBrainz आईडी के साथ"]
     merge: ["प्लेलिस्ट मर्ज करें", "कई फ़ाइलें एक में, बिना डुप्लीकेट"]
     stats: ["प्लेलिस्ट के आँकड़े", "चलने का समय, सबसे ज़्यादा आने वाले कलाकार, कार्ड"]
+    wishlist: ["रिकॉर्ड की इच्छा-सूची", "जो आपको चाहिए, एक लिंक में"]
   more: "अंग्रेज़ी में और पेज"
   f_privacy: "प्राइवेसी नीति"
   f_source: "सोर्स कोड"
@@ -533,6 +547,7 @@ vi:
     lidarr-list: ["Danh sách Lidarr từ tệp", "Các nghệ sĩ, theo mã MusicBrainz"]
     merge: ["Gộp danh sách phát", "Nhiều tệp thành một, không trùng lặp"]
     stats: ["Thống kê danh sách phát", "Thời lượng, nghệ sĩ nhiều nhất, một tấm thẻ"]
+    wishlist: ["Danh sách đĩa mong muốn", "Những gì bạn muốn, trong một liên kết"]
   more: "Thêm trang bằng tiếng Anh"
   f_privacy: "Chính sách quyền riêng tư"
   f_source: "Mã nguồn"
@@ -569,6 +584,7 @@ uk:
     lidarr-list: ["Список для Lidarr із файлу", "Виконавці з ідентифікаторами MusicBrainz"]
     merge: ["Об’єднати плейлисти", "Кілька файлів в один, без дублікатів"]
     stats: ["Статистика плейлиста", "Тривалість, найчастіші виконавці, картка"]
+    wishlist: ["Список бажаних платівок", "Що хочеться отримати, в одному посиланні"]
   more: "Інші сторінки англійською"
   f_privacy: "Політика конфіденційності"
   f_source: "Вихідний код"
@@ -605,6 +621,7 @@ th:
     lidarr-list: ["รายการ Lidarr จากไฟล์", "ศิลปิน พร้อมรหัส MusicBrainz"]
     merge: ["รวมเพลย์ลิสต์", "หลายไฟล์เป็นไฟล์เดียว ไม่มีเพลงซ้ำ"]
     stats: ["สถิติเพลย์ลิสต์", "ความยาวรวม ศิลปินที่มีมากที่สุด การ์ด"]
+    wishlist: ["รายการแผ่นเสียงที่อยากได้", "สิ่งที่อยากได้ ในลิงก์เดียว"]
   more: "หน้าอื่น ๆ ภาษาอังกฤษ"
   f_privacy: "นโยบายความเป็นส่วนตัว"
   f_source: "ซอร์สโค้ด"

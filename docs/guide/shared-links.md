@@ -129,10 +129,42 @@ they are. `trackhop link <service> <playlist> --updates` gives the message from 
 ## Music links open with Trackhop
 
 Off by default. In **Settings › Offer Trackhop for music links**, turn it on and Android lists
-Trackhop next to the service's app whenever a music link is tapped. Android still asks which app
-to use, or keeps the one chosen in its own link settings (Settings › Apps › Default apps ›
-Opening links); Trackhop never takes a link by itself. Turn the switch off and it disappears from
-those choices again.
+Trackhop among the apps that can open music links. Trackhop never takes a link by itself, and which
+app opens a tapped one stays Android's choice:
+
+- **Android 12 and later**: a tapped link goes straight to the service's app, or to the browser,
+  until you allow Trackhop for that site. *Android's setting for links*, in the same place of
+  Trackhop's Settings, opens the page: **Add link**, then tick the sites. A site belongs to one app at
+  a time: where the service's app has it, take it off there first (that app's *Open by default*).
+- **Android 11 and earlier**: Android asks which app to use.
+
+Turn the switch off and Trackhop disappears from those choices again.
+
+## Open music links on your service
+
+You listen on one service and your friends send links from all the others. In **Settings › Open
+music links on…** pick yours once: from then on a link shared to Trackhop, or tapped where you
+allowed it above, opens on that service.
+
+- **A song**: the very same recording, where song.link knows it there. When it does not, the
+  service's search opens with the artist and the title, and Trackhop says so.
+- **A playlist**: opened as it is when it is of your service, or when one of your syncs keeps the
+  same playlist there.
+- **Something else to do with it** on the same sheet leads to the usual choices: add the song to a
+  playlist, copy the playlist, make a sync.
+
+Off by default: with no service picked, Trackhop asks what to do with a link, as before.
+
+This is for the links **you get**. For the ones you send, see [Send a playlist](#send-a-playlist):
+that page lets whoever opens it choose their own service.
+
+**On Docker, Desktop and iPhone** the setting has the same name, and its page has a
+box to paste a link in (also from *Tools › Add a song from a link*); or ask with `trackhop open-on <link>`, `POST /api/v1/tracks/open` or the MCP tool
+`open_link_on`. An iPhone gives a tapped link only to the app of its own site, so Trackhop can't
+take it there; a shortcut in the share sheet does the same job. In Apple's **Shortcuts** app: a new
+shortcut, **Show in Share Sheet** on, receiving *URLs*; add **URL Encode** of the *Shortcut Input*;
+then **Open URLs** with your server's address followed by `/tools/openlink?link=` and the encoded
+text. Then *Share › your shortcut* on any music link.
 
 ## Where the title comes from
 

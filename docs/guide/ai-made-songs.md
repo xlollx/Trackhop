@@ -47,6 +47,8 @@ Two artists written in one field ("Luna, Nova") are read as two, never as one ca
 The *Skip known AI artists* switch goes by the id too, or, where there is none, by a whole name of two
 words or more: a name of one word alone never keeps a song out.
 
+The *Skip known AI artists* switch goes by the same rule: a name of one word alone never keeps a song out.
+
 Very short names, and names that several listed artists share, are left out where there is no id.
 
 ## What you can do

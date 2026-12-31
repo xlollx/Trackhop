@@ -65,6 +65,7 @@ exclude:
   # The tools' tests (node --test docs/assets/tools/*.test.mjs) are not part of the site.
   - assets/tools/*.test.mjs
   - assets/tools/open.fixtures.json
+  - assets/tools/wishlist.fixtures.json
   - assets/tools/package.json
   # The sources the README's pictures are made from: read from the repository, never from the site.
   - assets/readme/demo-src

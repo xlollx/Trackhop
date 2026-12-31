@@ -223,6 +223,11 @@ object UniversalLink {
     /** [s] as a fragment; one with an [Shared.update] is signed by [me], whose key its id is. */
     fun encode(s: Shared, me: Identity? = null): String {
         val text = if (s.update == null) text(s) else text(s, me!!.sign((SIGNED + text(s)).toByteArray(Charsets.UTF_8)))
+        return pack(text)
+    }
+
+    /** [text] as a fragment: raw DEFLATE, base64url without padding. The records' wish list travels the same way ([WishlistLink]). */
+    internal fun pack(text: String): String {
         val deflater = Deflater(Deflater.BEST_COMPRESSION, true)
         deflater.setInput(text.toByteArray(Charsets.UTF_8)); deflater.finish()
         val out = ByteArrayOutputStream()

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Event
@@ -91,6 +92,7 @@ fun NotificationBell(onOpen: (String) -> Unit) {
             ctx.getString(if (k == com.xlollx.songport.notify.Greetings.Kind.HOLIDAYS) R.string.greeting_holidays else R.string.greeting_new_year)
         }
     }
+    LookForSiteNotices()
     // As the arrow did: the update looked up each time the app comes to the front.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         val check = scope.launch { AppUpdates.check(ctx) }
@@ -249,6 +251,7 @@ private fun iconOf(kind: String): ImageVector = when (kind) {
     "concert" -> Icons.Filled.Event
     "record" -> Icons.Filled.Album
     "signin" -> Icons.Filled.Key
+    com.xlollx.songport.notify.SiteNotices.KIND -> Icons.Filled.Campaign
     else -> Icons.Filled.Info
 }
 
@@ -272,7 +275,7 @@ private fun EntryRow(e: NotifyHistory.Entry, onClick: () -> Unit) {
                     )
                     if (!e.read) Box(Modifier.padding(start = 6.dp).size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
                 }
-                if (e.text.isNotBlank()) Text(e.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                if (e.text.isNotBlank()) Text(e.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (e.kind == com.xlollx.songport.notify.SiteNotices.KIND) 12 else 3, overflow = TextOverflow.Ellipsis)
             }
             Text(time, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
