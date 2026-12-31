@@ -124,7 +124,7 @@ internal fun Web.watchedFolderCard(): String {
     val lost = if (!theirs) WatchedFolderServer.notTheirs(env) else FolderWatch.trouble(env, s, WatchedFolderServer.source(env) != null)
     val said = if (!on) emptyList() else s.files.entries.mapNotNull { (name, f) -> FolderWatch.words(env, name, f)?.let { Triple(name, f, it) } }.sortedByDescending { it.second.why?.asks == true }
     // One line, as on the phone, that is open by itself while there is something to read in it.
-    val sb = StringBuilder("""<details class="card" id="watched"${if (on && lost != null || said.isNotEmpty()) " open" else ""}><summary><b>${th("fwatch_title")}</b> <span class="muted">${if (on) h(s.folder) else th("wanted_folder_none")}</span></summary><p class="muted">${th("fwatch_desc")} ${if (on) th("web_fwatch_minute") else ""}</p>""")
+    val sb = StringBuilder("""<form method="post" action="$WATCHED" class="card wt-form">""")
     if (lost != null) sb.append("""<p class="warn">⚠️ ${h(lost)}</p>""")
     if (on) {
         sb.append("<p>${th("fwatch_following", s.files.values.count { it.id.isNotEmpty() && it.why != FolderWatch.Why.GONE && it.why != FolderWatch.Why.DELETED })}")
@@ -135,12 +135,14 @@ internal fun Web.watchedFolderCard(): String {
             "<li>${h(words)}" + (if (f.why?.asks == true) """ <a href="$WATCHED?name=${q(name)}">${th("fileup_look")}</a>""" else "") + "</li>"
         })
     }
+    fun fold() = ToolLook.fold("watched", "folder", tx("fwatch_title"), if (on) s.folder else tx("wanted_folder_none"), sb.toString(), open = on && lost != null || said.isNotEmpty(), wrong = on && lost != null)
     // With no folder of theirs to choose, what is left is to stop.
-    if (!theirs && !on) return sb.append("</details>").toString()
-    sb.append("""<form method="post" action="$WATCHED"><label for="watchfolder">${th("web_folder")}</label><input type="text" id="watchfolder" name="folder" value="${h(s.folder)}" placeholder="${h(if (WatchedFolderServer.chooses(env)) "/playlists" else WatchedFolderServer.own(env)?.path.orEmpty())}" autocapitalize="off" autocorrect="off" spellcheck="false">""")
+    if (!theirs && !on) { sb.append("</form>"); return fold() }
+    sb.append("""<label for="watchfolder">${th("web_folder")}</label><input type="text" id="watchfolder" name="folder" value="${h(s.folder)}" placeholder="${h(if (WatchedFolderServer.chooses(env)) "/playlists" else WatchedFolderServer.own(env)?.path.orEmpty())}" autocapitalize="off" autocorrect="off" spellcheck="false">""")
     sb.append("""<p class="muted">${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""")
-    sb.append("""<p><button name="action" value="save">${th("web_lidarr_save")}</button>${if (on) """ <button class="secondary" name="action" value="look">${th("notices_check_now")}</button>""" else ""}</p></form></details>""")
-    return sb.toString()
+    sb.append("""<p class="wt-do"><button name="action" value="save">${th("web_lidarr_save")}</button>${if (on) """ <button class="secondary" name="action" value="look">${th("notices_check_now")}</button>""" else ""}</p>""")
+    sb.append("""<p class="muted">${th("fwatch_desc")} ${if (on) th("web_fwatch_minute") else ""}</p></form>""")
+    return fold()
 }
 
 /** POST /files/watched: the folder saved, or looked at now. */

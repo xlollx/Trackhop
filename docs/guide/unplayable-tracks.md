@@ -34,7 +34,7 @@ included where the service has them) and tap **Check**. On Desktop and Docker th
    entry removed, and in a Spotify, YouTube Music, TIDAL or Deezer playlist the replacement takes the
    dead entry's spot. With a Google key and on Apple Music it goes to the end.
 5. **Can be undone**: what was removed and what was added is kept, and **Undo last fix** puts the
-   removed entries back and takes the replacements out. In a Spotify, YouTube Music, TIDAL or Deezer
+   removed entries back and takes the replacements out, in all the playlists changed at once. In a Spotify, YouTube Music, TIDAL or Deezer
    playlist they go back to their old place; with a Google key and on Apple Music, to the end.
    When the service asks for a pause half way, what went in is finished and can be undone too; the
    rest stays on the page, to apply again later. While a fix or an undo runs, the page says what it
@@ -63,5 +63,32 @@ playlists and tells you when a song can no longer be played, or when the service
 **Tools › News about your playlists**, and you decide.
 On Desktop and Docker the switch is on that same page, and the news comes through a
 [notification channel](notification-channels) that takes *News about your playlists*.
+
+## When a song plays again
+
+Songs come back: a licence is renewed, a label uploads the recording again. Trackhop remembers the songs you
+**kept** or **removed** on this page (and those you left as they are in *News about your playlists*), and looks for
+them again once a week. When the service plays one again, you are asked:
+
+- **You had removed it**: *Put it back?* **Yes** puts it back in the place it had, or at the end where the service
+  can't move songs.
+- **You had kept it, and another version of the same recording plays now**: *Put it in place of the one that doesn't
+  play?* **Yes** swaps the two.
+- **You had kept it, and it plays again by itself**: it is already in the playlist, so you are only told.
+
+**No** is for good: that song is not asked about again, until you press **Ask me again** under the switch. Without an
+answer the question stays in **Tools › News about your playlists** and the notification doesn't come back. On Android you can
+answer on the notification itself. Nothing is ever changed without your yes, and **Undo** takes it back.
+
+A song counts as playing only when the service says so plainly; when it says nothing, Trackhop doesn't ask you.
+YouTube Music can't be asked about one song, so there its search has to show it.
+
+**With your syncs**: a sync doesn't put back a song you removed because it didn't play, not even when the other
+playlist still has it; the run says how many it left out. After your yes it is a song like any other, for mirror and two-way
+syncs too.
+
+It works with the weekly check off as well, and has its own switch in the same place: **Tell me when a song I kept or
+removed plays again**. At most 500 songs are remembered, for a year each, and 50 per service are looked for in a week. A
+backup takes them along.
 
 [Greyed-out or missing songs: why, and what to do by hand](fix-greyed-out-songs) · [Back to the guide](./)

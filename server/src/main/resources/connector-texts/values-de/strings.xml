@@ -268,7 +268,6 @@
     <string name="web_last_run_2">letzter Lauf: %1$s</string>
     <string name="web_not_found_on">Auf %1$s nicht gefunden.</string>
     <string name="web_unlike_these_songs">Bei diesen %1$s Songs „Gefällt mir“ entfernen</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> Titel</string>
     <string name="diy_server_start_over">Neu beginnen</string>
     <string name="web_this_address_does_not_answer_like">Diese Adresse antwortet nicht wie ein Trackhop-Plugin</string>
     <string name="web_this_plugin_answers_at_another">Dieses Plugin antwortet unter einer anderen Adresse</string>
@@ -2170,6 +2169,7 @@
     <string name="web_wanted_not_set">Noch nicht eingerichtet: ein Ordner auf diesem Server oder Lidarr</string>
     <string name="web_wanted_written">geschrieben: %1$s</string>
     <string name="web_wanted_lidarr_too">auch an Lidarr</string>
+    <string name="web_lidarr_short">Bittet dein eigenes Lidarr um die Alben mit diesen Songs, und um sonst nichts.</string>
     <string name="web_update_the_link">Link aktualisieren</string>
     <string name="web_fwatch_minute">Wird jede Minute angesehen.</string>
     <string name="web_fwatch_own_folder">Der Server wird geteilt: Du kannst nur den Ordner %1$s beobachten. Der Admin kann ihn für dich anlegen.</string>
@@ -2177,5 +2177,10 @@
     <string name="web_event_signin_expired">Eine Anmeldung ist abgelaufen</string>
     <string name="web_event_removals_held">Entfernungen warten auf deine Bestätigung</string>
     <string name="web_event_songs_notfound">Titel werden zum ersten Mal nicht gefunden</string>
+    <string name="web_prof_see">Zeigen, was sich ändert</string>
+    <string name="web_prof_saved">Profil „%1$s“ gespeichert. Kein Sync wurde geändert.</string>
+    <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
+    <string name="web_prof_needs">Gib dem Profil einen Namen und mindestens eine Option.</string>
+    <string name="web_prof_yes_first">Nichts geändert: Dieses Profil lässt die Syncs nur Titel entfernen, und dafür braucht es deinen Haken.</string>
     <string name="web_fwatch_admin_only">Der Server wird geteilt, und der Admin hat keinen Platz für die Ordner der Einzelnen festgelegt: Nur der Admin kann einen beobachten.</string>
 </resources>

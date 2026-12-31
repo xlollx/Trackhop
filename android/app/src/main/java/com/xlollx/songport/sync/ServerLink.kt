@@ -151,6 +151,8 @@ object ServerLink {
                         log(ctx, "${job.name}: not handed over, the server does not know the user's own files")
                         return@withContext Outcome(false, ctx.getString(R.string.server_handover_own_files, com.xlollx.songport.providers.Providers.byId(main.target.provider)?.displayName ?: main.target.provider))
                     }
+                    // Nor one that would add half of a song that is two tracks, and take the other half for a song of its own.
+                    if (HandOver.needsParts(data, listOfNotNull(main, pair?.second)) && !api.knowsParts()) return@withContext noParts(ctx, job)
                     val there = api.syncs()
                     // Made there by an earlier try whose answer did not arrive: that one is this sync.
                     val earlier = HandOver.serverId(main).takeIf { id -> there.any { it.id == id } }
@@ -187,6 +189,12 @@ object ServerLink {
         }
     }
 
+    /** The server is of before 2.6.0 and [job] has a song that is several tracks: it stays here. */
+    private fun noParts(ctx: Context, job: SyncJob): Outcome {
+        log(ctx, "${job.name}: not handed over, the server does not know songs of several tracks")
+        return Outcome(false, ctx.getString(R.string.server_handover_parts))
+    }
+
     /** The multi sync (a group of the user's own playlists) [job] belongs to, or null. */
     private fun groupOf(d: com.xlollx.songport.data.StoreData, job: SyncJob): com.xlollx.songport.shared.SharedGroup? =
         com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { id -> d.groups.firstOrNull { it.id == id && com.xlollx.songport.shared.Nway.isGroup(it) } }
@@ -203,6 +211,7 @@ object ServerLink {
         val members = com.xlollx.songport.shared.Nway.members(store.data.jobs, group.id)
         // A server of before 2.5.0 would take it, and give every song removed elsewhere back to all.
         HandOver.refused(ctx.env, group, members)?.let { return Outcome(false, it.text(ctx.env)) }
+        if (HandOver.needsParts(store.data, members.flatMap { listOfNotNull(it.down, it.up) }) && !api.knowsParts()) return noParts(ctx, job)
         val made = api.createMulti(HandOver.groupBody(group, members, plan, com.xlollx.songport.shared.Nway.leftBehind(ctx.env, group)),
             onlyRead = com.xlollx.songport.shared.NwayEdit.mustOnlyBeRead(ctx.env, group))
         val ids = HandOver.groupIds(members, made, plan.connectors)

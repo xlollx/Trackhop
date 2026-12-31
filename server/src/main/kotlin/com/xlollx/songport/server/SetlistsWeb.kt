@@ -148,15 +148,14 @@ ${transferForm(file, Setlists.playlistName(s))}
     val able = readableForSetlists()
     if (able.isEmpty()) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
-        body.append(setlistLinkForm())
+        body.append(ToolLook.look(setlistLinkForm()))
         return send(r.ex, 200, page(title, body.toString()))
     }
-    val intro = """<p class="muted">${th("web_the_latest_setlists_of_a_playlists_2", setlistKeyLine())}</p>"""
+    val intro = ToolLook.about(th("web_the_latest_setlists_of_a_playlists_2", setlistKeyLine()))
     val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
     if (service == null) {
         val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/setlists" class="card">$intro<label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
-        body.append(setlistLinkForm())
+        body.append(ToolLook.look("""<form method="get" action="/tools/setlists" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>""" + setlistLinkForm() + intro))
         return send(r.ex, 200, page(title, body.toString()))
     }
     val lists = runCatching { runBlocking { playlistsFor(service) } }
@@ -172,16 +171,16 @@ ${transferForm(file, Setlists.playlistName(s))}
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    body.append("""<form method="post" action="/tools/setlists" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
+    body.append(ToolLook.look("""<form method="post" action="/tools/setlists" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
 <label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
 ${artistPickFields(r, service, playlist?.id)}
-<p><button>${th("setlists_find")}</button> <a class="button secondary" href="/tools/setlists">${th("web_another_service")}</a></p></form>""")
+<p class="wt-do"><button>${th("setlists_find")}</button> <a class="button secondary" href="/tools/setlists">${th("web_another_service")}</a></p></form>$intro"""))
     send(r.ex, 200, page(title, body.toString()))
 }
 
 /** "From a setlist.fm link": one concert by its link. */
 private fun Web.setlistLinkForm(): String =
-    """<form method="get" action="/tools/setlists" class="card"><label for="sl">${th("web_a_setlist_fm_link")}</label><input type="url" id="sl" name="link" placeholder="https://www.setlist.fm/setlist/…" required><p><button class="secondary">${th("web_open_the_setlist")}</button></p>${if (Setlists.key(env) == null) """<p class="muted">${th("web_needs_a_setlist_fm_key_add", """<a href="/settings#setlistfm">""")}</p>""" else ""}</form>"""
+    """<form method="get" action="/tools/setlists" class="card wt-form"><label for="sl">${th("web_a_setlist_fm_link")}</label><input type="url" id="sl" name="link" placeholder="https://www.setlist.fm/setlist/…" required><p class="wt-do"><button class="secondary">${th("web_open_the_setlist")}</button></p>${if (Setlists.key(env) == null) """<p class="muted">${th("web_needs_a_setlist_fm_key_add", """<a href="/settings#setlistfm">""")}</p>""" else ""}</form>"""
 
 private fun Web.setlistKeyLine(): String = when {
     Setlists.ownKey(env) != null -> tx("web_setlist_fm_your_own_key")
@@ -193,8 +192,10 @@ private fun Web.setlistKeyLine(): String = when {
 private fun attributionHtml() = """<a href="${Setlists.HOME}" target="_blank" rel="noopener">${h(Setlists.ATTRIBUTION)}</a>"""
 
 /** The result of a search, as the task's page shows it. */
-private fun setlistsHtml(playlist: String, r: Setlists.Result): String = buildString {
-    append("""<p class="muted">${h(playlist)}</p>""")
+private fun setlistsHtml(playlist: String, r: Setlists.Result): String = ToolLook.look(setlistsFound(playlist, r))
+
+private fun setlistsFound(playlist: String, r: Setlists.Result): String = buildString {
+    append("""<p class="muted" style="margin:0 4px 12px">${h(playlist)}</p>""")
     val notes = SetlistTexts.notes(r)
     if (notes.isNotEmpty()) {
         append("""<div class="card">""")
@@ -203,28 +204,27 @@ private fun setlistsHtml(playlist: String, r: Setlists.Result): String = buildSt
     }
     if (!r.hasKey) return@buildString
     val (found, without) = r.artists.partition { it.setlists.isNotEmpty() }
-    if (found.isEmpty()) append("""<div class="card">${th("setlists_none")}</div>""")
+    if (found.isEmpty()) append("""<div class="wt-none"><span class="ei">${PhoneLook.icon("schedule")}</span><p>${th("setlists_none")}</p></div>""")
     found.forEach { a ->
-        append("""<div class="card"><h3>${h(a.artist)}</h3>""")
+        append("""<div class="wt-h"><div><h2 class="wt-t">${h(a.artist)}</h2></div></div><div class="card wt-l">""")
         a.setlists.forEach { s ->
             val where = listOf(s.venue, s.city, s.country).filter { it.isNotBlank() }.joinToString(", ")
             val n = Setlists.tracks(s).size
-            append("""<details><summary><strong>${h(s.date)}</strong> ${h(where)}${if (s.tour.isNotBlank()) " · " + h(s.tour) else ""} · ${thp("tools_make_n_songs", n, n)}</summary><ol>""")
+            append("""<details><summary class="wt-s wt-e"><span><b>${h(s.date)}</b><small>${h(where)}</small><small>${if (s.tour.isNotBlank()) h(s.tour) + " · " else ""}${thp("tools_make_n_songs", n, n)}</small></span></summary><div class="wt-in"><ol>""")
             var encore = 0
             s.songs.forEach { song ->
                 if (song.encore != encore) { encore = song.encore; if (encore > 0) append("""</ol><p class="muted">${th("setlists_encore")}</p><ol>""") }
                 val cover = song.by?.let { " ${th("web_cover", h(it))}" }.orEmpty()
                 if (song.tape) append("""<li class="muted">${h(song.title)}$cover · ${th("setlists_tape")}</li>""") else append("""<li>${h(song.title)}$cover</li>""")
             }
-            append("</ol><p>")
+            append("""</ol><div class="wt-do">""")
             if (n > 0) append(Html.postButton("/tools/setlists", tx("web_save_as_a_file_playlist"), fields = mapOf("action" to "file", "setlist" to s.id)))
             if (s.url.isNotBlank()) append(""" <a href="${h(s.url)}" target="_blank" rel="noopener">${th("setlists_open")}</a>""")
-            append("</p></details>")
+            append("</div></div></details>")
         }
         append("</div>")
     }
-    if (without.isNotEmpty()) append("""<p class="muted">${th("setlists_without", h(without.joinToString(", ") { it.artist }))}</p>""")
-    append("""<p class="muted">${attributionHtml()}</p>""")
+    append(ToolLook.about(if (without.isEmpty()) "" else th("setlists_without", h(without.joinToString(", ") { it.artist })), attributionHtml()))
 }
 
 /** Settings › setlist.fm key: the card, and its form's handling. */

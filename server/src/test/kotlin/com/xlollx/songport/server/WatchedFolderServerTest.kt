@@ -237,15 +237,15 @@ class WatchedFolderServerTest {
         val ana = ServerEnv(File(tmp.newFolder("shared"), "users/ana").apply { mkdirs() }, Strings.load("en"), "https://songport.example.org", setOf(Permissions.FOLDERS))
         val own = Web(ana, Runner(ana), Auth(ana), "sekret", "test").start(0)
         fun card() = client.send(HttpRequest.newBuilder(URI("http://127.0.0.1:${own.address.port}/connectors/csv")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString()).body()
-            .substringAfter("id=\"watched\"").substringBefore("</details>")
+            .substringAfter("data-of=\"watched\"", "").substringBefore("</details>")
         try {
-            card().let { assertTrue(it, it.contains("only the admin can watch one") && !it.contains("<form")) }
+            card().let { assertTrue(it, it.contains("only the admin can watch one") && !it.contains("watchfolder") && !it.contains("<button")) }
             WatchedFolderServer.base = lists
             card().let { assertTrue(it, it.contains("placeholder=\"${hers.path}\"") && !it.contains("only the admin")) }
             // The place taken away later: nothing is read, and it can still be stopped.
             ana.store.updateSettings { it.copy(watchedFolder = hers.path) }; WatchedFolderServer.base = null
             assertEquals(null, WatchedFolderServer.source(ana))
-            card().let { assertTrue(it, it.contains("only the admin can watch one") && it.contains("<form")) }
+            card().let { assertTrue(it, it.contains("only the admin can watch one") && it.contains("watchfolder")) }
         } finally { own.stop(0) }
     }
 
