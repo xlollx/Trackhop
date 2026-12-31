@@ -41,7 +41,7 @@ internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
         plan.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
         // "To confirm" led here, and what is its own is only out of this list for another reason: to review, or counted and not listed.
         // No run can confirm the second ([Nway.countsMore]), so the yes is given here, after what the multi sync's page says.
-        if (job.unconfirmedExact) {
+        if (job.unconfirmedExact && job.linkedJobId == null) {
             val counts = runBlocking { Nway.countsMore(env, job, plan.targetCount) }
             val gid = SharedGroups.sharedSide(job)
             if (counts == null || gid == null) body.append("""<p>${h(env.text("nway_confirm_nothing"))}</p>""")
@@ -61,7 +61,7 @@ internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
             Html.postButton("$back/removals", tx("preview_follows_offer"), "secondary", fields = mapOf("follows" to "on")) + "</div>")
     }
     body.append(
-        """<div class="card"><p>${if (unlikes) th("web_a_run_of_would_unlike_of", h(job.name), n, plan.targetCount) else th("web_a_run_of_would_remove_of", h(job.name), n, plan.targetCount)} ${if (job.unconfirmedExact) th("web_this_playlist_is_now_an_exact") else th("web_check_that_the_source_really_lists", plan.sourceCount)} ${th("web_until_you_confirm_runs_add_tracks")}</p>
+        """<div class="card"><p>${if (unlikes) th("web_a_run_of_would_unlike_of", h(job.name), n, plan.targetCount) else th("web_a_run_of_would_remove_of", h(job.name), n, plan.targetCount)} ${if (job.unconfirmedExact && job.linkedJobId == null) th("web_this_playlist_is_now_an_exact") else th("web_check_that_the_source_really_lists", plan.sourceCount)} ${th("web_until_you_confirm_runs_add_tracks")}</p>
 <form method="post" action="$back/removals">""",
     )
     plan.toRemove.forEach { body.append("""<input type="hidden" name="id" value="${h(it.id)}">""") }

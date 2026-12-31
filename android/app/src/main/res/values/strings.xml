@@ -6257,4 +6257,5 @@
     <string name="profile_empty">“%1$s” shows no playlists to others, or there is no such profile.</string>
     <string name="schedule_needed">%1$s, needed to follow it</string>
     <string name="notices_unseen">New</string>
+    <string name="note_shared_removals_wait">Not removed yet, songs in “%2$s”: %1$d. You added or removed them while this shared playlist didn\'t work in both directions: open the preview to see them, and confirm if they should go.</string>
 </resources>

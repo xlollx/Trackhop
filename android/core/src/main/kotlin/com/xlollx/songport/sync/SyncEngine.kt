@@ -1780,6 +1780,10 @@ class SyncEngine(
                 waits = extra.mapTo(HashSet()) { it.id }
                 waitsWhy += str("diy_note_removals_wait", waits.size, src.label(env))
             }
+            if (pairOn && extra.isNotEmpty() && com.xlollx.songport.shared.SharedGroups.removalsWait(env, job)) {
+                waits = extra.mapTo(HashSet()) { it.id }
+                waitsWhy += str("note_shared_removals_wait", waits.size, job.target.playlistName)
+            }
             // Two-way from Liked songs: a song gone from the list is an unlike only when the service
             // still offers it (see goneLikes). Only where this run could remove at all.
             // Of a pair, a song that is no longer in the playlist because its service no longer has it was taken out by nobody
@@ -4067,6 +4071,7 @@ class SyncEngine(
                 unseen = mapOf(srcSide to now.mapNotNullTo(HashSet()) { (s, _) -> s.takeIf { it in tw.unseenSource } }, dstSide to unseen),
             ))
             env.log("engine", "${job.name}: two-way state ${if (tw.first) "noted" else "updated"}, ${links.size} ${tracksWord(links.size)} on both sides")
+            if (plan.heldBackRemovals == 0) com.xlollx.songport.shared.SharedGroups.removalsSettled(env, job)
         }
 
         // Quanto l'utente ha gia' sistemato dal report provvisorio non deve ricomparire.

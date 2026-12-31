@@ -6249,4 +6249,5 @@
     <string name="profile_empty">“%1$s” não mostra playlists a outras pessoas, ou esse perfil não existe.</string>
     <string name="schedule_needed">%1$s, necessário para acompanhar as novidades</string>
     <string name="notices_unseen">Novo</string>
+    <string name="note_shared_removals_wait">Músicas de “%2$s” ainda não removidas: %1$d. Você as adicionou ou removeu quando esta playlist compartilhada não funcionava nos dois sentidos: abra a prévia para vê-las e confirme se devem sair.</string>
 </resources>

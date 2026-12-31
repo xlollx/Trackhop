@@ -6240,4 +6240,5 @@
     <string name="profile_empty">„%1$s“ zeigt anderen keine Playlists, oder das Profil gibt es nicht.</string>
     <string name="schedule_needed">%1$s, nötig, um dranzubleiben</string>
     <string name="notices_unseen">Neu</string>
+    <string name="note_shared_removals_wait">Noch nicht entfernte Songs in „%2$s“: %1$d. Du hast sie hinzugefügt oder entfernt, als diese geteilte Playlist nicht in beide Richtungen lief: Öffne die Vorschau, um sie zu sehen, und bestätige, wenn sie weg sollen.</string>
 </resources>

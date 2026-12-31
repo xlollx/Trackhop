@@ -284,6 +284,60 @@ class SharedPlaylistTest {
         assertEquals(listOf("1", "2", "3", "4", "5", "6"), ben.songs)
     }
 
+    /** As a server joined a group up to 2.5.0: the sync to the group knew no playlist, and every run of it ended in an error. */
+    private fun oneWayOnly(m: Member) = m.env.store.changeJob(m.group.twinId) { it.copy(source = it.source.copy(playlistId = null), lastReportId = "an error") }
+    private fun mended(m: Member) { SharedGroups.withPlaylist(m.env, m.env.store.job(m.group.twinId)!!) }
+
+    @Test fun whatAFollowerAddedBeforeTheTwoSyncsWorkedTogetherGoesOnlyOnceTheySaySo() {
+        group()
+        oneWayOnly(cleo)
+        cleo.add("7")
+        mended(cleo)
+        val (_, down) = cleo.sync()
+        assertEquals(listOf("1", "2", "3", "4", "5", "7"), cleo.songs)
+        assertEquals(1, down.heldBack)
+        assertTrue(down.notes.toString(), down.notes.any { it.startsWith("note_shared_removals_wait(1,") })
+        cleo.sync()
+        assertTrue("still asked", "7" in cleo.songs)
+        assertFalse("nobody else hears of it", "7" in SharedGroups.localTracks(ana.env, ana.group).map { it.title.removePrefix("Song ") })
+        // Seen in the preview and confirmed: gone, and from then on it is an exact copy like any other.
+        val job = cleo.env.store.job(cleo.group.jobId)!!
+        val plan = runBlocking { cleo.engine.plan(job, interactive = true) }
+        assertTrue(plan.removalsNeedConfirmation)
+        cleo.env.store.confirmRemovals(job.id, plan.toRemove.map { it.id })
+        cleo.sync()
+        assertEquals(listOf("1", "2", "3", "4", "5"), cleo.songs)
+        cleo.add("8"); cleo.sync()
+        assertEquals(listOf("1", "2", "3", "4", "5"), cleo.songs)
+    }
+
+    @Test fun whatACuratorRemovedBeforeTheTwoSyncsWorkedTogetherGoesOnlyOnceTheySaySo() {
+        group()
+        oneWayOnly(ben)
+        ben.remove("2"); ben.add("6")
+        mended(ben)
+        val (up, _) = ben.sync()
+        assertEquals(1, up.heldBack)
+        everyone()
+        assertEquals("the addition goes, the removal waits", listOf("1", "2", "3", "4", "5", "6"), ana.songs)
+        assertFalse("nor is it put back", "2" in ben.songs)
+        val job = ben.env.store.job(ben.group.twinId)!!
+        ben.env.store.confirmRemovals(job.id, runBlocking { ben.engine.plan(job, interactive = true) }.toRemove.map { it.id })
+        ben.sync(); everyone()
+        assertEquals(listOf("1", "3", "4", "5", "6"), ana.songs)
+        ben.remove("3"); ben.sync(); everyone()
+        assertEquals("later ones are not asked about", listOf("1", "4", "5", "6"), ana.songs)
+    }
+
+    @Test fun withNothingToAskTheTwoSyncsGoOnAsEver() {
+        group()
+        oneWayOnly(ben)
+        mended(ben)
+        ben.sync()
+        ben.remove("2"); ben.sync(); everyone()
+        assertEquals(listOf("1", "3", "4", "5"), ana.songs)
+    }
+
     @Test fun thereIsAlwaysACuratorAndOnlyTheCreatorChangesRoles() {
         group()
         assertThrowsProvider { SharedGroups.setCurator(ana.env, ana.group, ben.group.me, false).also { SharedGroups.setCurator(ana.env, ana.group, ana.group.me, false) } }

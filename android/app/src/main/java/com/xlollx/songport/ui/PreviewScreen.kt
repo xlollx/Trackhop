@@ -241,7 +241,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                         }
                     }
                     // An exact copy to confirm with no song to list: the next run does it, unless its playlist counts more than it lists ([Nway.countsMore], 0 when not). Null until known.
-                    val nothingListed = current.unconfirmedExact && !p.removalsNeedConfirmation
+                    val nothingListed = current.unconfirmedExact && current.linkedJobId == null && !p.removalsNeedConfirmation
                     val counts by produceState<Int?>(null, p, nothingListed) { value = if (nothingListed) withContext(Dispatchers.IO) { Nway.countsMore(ctx.env, current, p.targetCount) } ?: 0 else null }
                     // What else is worth knowing before running: each on its own line, the warnings first.
                     val infos = buildList {

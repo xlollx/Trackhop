@@ -6666,4 +6666,5 @@
     <string name="profile_empty">„%1$s” nie pokazuje innym żadnych playlist albo nie ma takiego profilu.</string>
     <string name="schedule_needed">%1$s, potrzebne, by śledzić nowości</string>
     <string name="notices_unseen">Nowość</string>
+    <string name="note_shared_removals_wait">Utwory w „%2$s” jeszcze nieusunięte: %1$d. Zostały dodane lub usunięte przez ciebie, gdy ta wspólna playlista nie działała w obie strony: otwórz podgląd, aby je zobaczyć, i potwierdź, jeśli mają zniknąć.</string>
 </resources>

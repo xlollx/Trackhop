@@ -6238,4 +6238,5 @@
     <string name="profile_empty">“%1$s” başkalarına çalma listesi göstermiyor ya da böyle bir profil yok.</string>
     <string name="schedule_needed">%1$s, yenilikleri takip etmek için gerekli</string>
     <string name="notices_unseen">Yeni</string>
+    <string name="note_shared_removals_wait">“%2$s” listesinde henüz kaldırılmayan şarkılar: %1$d. Bunları, bu paylaşılan liste iki yönde çalışmıyorken ekledin veya kaldırdın: görmek için önizlemeyi aç ve gitmeleri gerekiyorsa onayla.</string>
 </resources>

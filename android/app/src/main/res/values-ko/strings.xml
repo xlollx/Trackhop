@@ -6042,4 +6042,5 @@
     <string name="profile_empty">“%1$s”에 공개된 플레이리스트가 없거나 그런 프로필이 없습니다.</string>
     <string name="schedule_needed">%1$s, 추가분을 따라가는 데 필요</string>
     <string name="notices_unseen">새 소식</string>
+    <string name="note_shared_removals_wait">“%2$s”에서 아직 삭제하지 않은 곡: %1$d. 이 공유 플레이리스트가 양방향으로 작동하지 않는 동안 추가하거나 삭제한 곡입니다. 미리보기를 열어 확인하고, 없애도 되면 확인해 주세요.</string>
 </resources>

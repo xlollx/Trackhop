@@ -6664,4 +6664,5 @@
     <string name="profile_empty">«%1$s» не показывает другим плейлисты, или такого профиля нет.</string>
     <string name="schedule_needed">%1$s, нужно, чтобы следить за новым</string>
     <string name="notices_unseen">Новое</string>
+    <string name="note_shared_removals_wait">Песни в «%2$s», которые ещё не убраны: %1$d. Вы добавили или убрали их, когда этот общий плейлист не работал в обе стороны: откройте предпросмотр, чтобы увидеть их, и подтвердите, если их нужно убрать.</string>
 </resources>

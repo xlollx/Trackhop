@@ -6249,4 +6249,5 @@
     <string name="profile_empty">« %1$s » ne montre aucune playlist aux autres, ou ce profil n\'existe pas.</string>
     <string name="schedule_needed">%1$s, nécessaire pour suivre les ajouts</string>
     <string name="notices_unseen">Nouveau</string>
+    <string name="note_shared_removals_wait">Titres de « %2$s » pas encore retirés : %1$d. Tu les as ajoutés ou retirés quand cette playlist partagée ne fonctionnait pas dans les deux sens : ouvre l\'aperçu pour les voir et confirme s\'ils doivent partir.</string>
 </resources>

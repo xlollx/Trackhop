@@ -6043,4 +6043,5 @@
     <string name="profile_empty">“%1$s”没有向他人公开歌单，或者没有这个主页。</string>
     <string name="schedule_needed">%1$s（跟进新增内容所需）</string>
     <string name="notices_unseen">新</string>
+    <string name="note_shared_removals_wait">“%2$s”中尚未移除的歌曲：%1$d。它们是在此共享歌单未能双向同步期间由你添加或移除的：打开预览查看，如果确实要移除，请确认。</string>
 </resources>

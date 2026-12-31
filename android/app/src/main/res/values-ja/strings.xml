@@ -6043,4 +6043,5 @@
     <string name="profile_empty">「%1$s」には公開されているプレイリストがないか、プロフィールが存在しません。</string>
     <string name="schedule_needed">%1$s（追加を追うために必要）</string>
     <string name="notices_unseen">新着</string>
+    <string name="note_shared_removals_wait">「%2$s」でまだ削除していない曲: %1$d。この共有プレイリストが双方向に動いていなかった間に、あなたが追加または削除した曲です。プレビューを開いて確認し、削除してよければ確定してください。</string>
 </resources>
