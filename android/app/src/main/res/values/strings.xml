@@ -5604,7 +5604,7 @@
     <string name="watch_count">You keep an eye on %1$d of %2$d</string>
     <string name="watch_add">Keep an eye on another playlist</string>
     <string name="watch_add_desc">Yours, a friend\'s, or one from a link</string>
-    <string name="watch_link">Link to a playlist</string>
+    <string name="watch_link">Link to a playlist or a profile</string>
     <string name="watch_look">Look now</string>
     <string name="watch_nothing">Nothing has changed.</string>
     <string name="watch_last">Last look: %1$s</string>
@@ -6191,15 +6191,15 @@
     <string name="review_parts_head">The tracks of this song, in order</string>
     <string name="review_parts_next">Tick the next one too: from two on they are used as one song.</string>
     <string name="folder_all">All folders</string>
-    <string name="folder_full">You already keep %1$d folders in sync, the most there can be. Stop one first.</string>
-    <string name="folder_kept_title">Folders kept in sync</string>
-    <string name="folder_kept_desc">Once a day each folder is read. A playlist you added to it, or to a folder inside it, gets its sync too. Nothing is removed when one leaves the folder.</string>
-    <string name="folder_kind_new">New playlists in your folders</string>
+    <string name="folder_full">You already keep %1$d of these in sync, the most there can be. Stop one first.</string>
+    <string name="folder_kept_title">Kept in sync, new playlists too</string>
+    <string name="folder_kept_desc">Once a day each is read. A playlist that is new there gets its sync too. Nothing is removed when one leaves.</string>
+    <string name="folder_kind_new">New playlists, now in sync</string>
     <string name="folder_kind_wait">New playlists that wait for you</string>
     <string name="folder_stop">Stop keeping it in sync</string>
     <string name="folder_stopped">“%1$s” is no longer kept in sync. The syncs already made stay.</string>
-    <string name="folder_unread">%1$s gave an incomplete answer about this folder. Nothing was changed: the next look is tomorrow.</string>
-    <string name="folder_wait_desc">Many playlists came to this folder at once, so none was started. Shall each get its sync, to a new playlist?</string>
+    <string name="folder_unread">%1$s gave an incomplete answer. Nothing was changed: the next look is tomorrow.</string>
+    <string name="folder_wait_desc">Many playlists came at once, so none was started. Shall each get its sync, to a new playlist?</string>
     <string name="folder_wait_yes">Sync them</string>
     <string name="folder_wait_no">Leave them alone</string>
     <string name="transfer_folder_tick">All the playlists in “%1$s”, folders inside included</string>
@@ -6227,6 +6227,7 @@
     <string name="likes_date_make_desc">To have them all in order of date, Trackhop can make a playlist on %1$s with the likes of all your services and keep it up to date. Your Liked songs stay as they are.</string>
     <string name="likes_date_done">Trackhop is making “%1$s” from the Liked songs of your services (%2$d) and will keep it up to date (%3$s): change how often in its sync, and which services in Tools › %4$s.</string>
     <string name="whats_new_26_more_likes">Likes go in from the oldest to the newest, by the day you liked them; “All my likes in a playlist, by date” puts those of all your services together.</string>
+    <string name="match_view_names">Some songs on %1$s have no name here until its playlist is read.</string>
     <string name="fwatch_shorter">%1$s is shorter than “%2$s”, with only the end gone: the songs stay until the file is read the same again, some minutes later.</string>
     <string name="fwatch_is_watched">Trackhop watches this folder for playlist files: choose another one, or stop watching it first.</string>
     <plurals name="undo_copy_holes">
@@ -6248,4 +6249,12 @@
     <string name="ai_songs_why_same">Same name as a listed artist, may be somebody else</string>
     <string name="ai_songs_sync_removes">This sync would remove them on %1$s too: %2$s</string>
     <string name="ai_songs_sync_back">This sync would put them back: %1$s</string>
+    <string name="profile_title">Follow a profile</string>
+    <string name="profile_lists">The playlists %1$s made and lets anyone see. Each one you tick is copied to its own new playlist.</string>
+    <string name="profile_keep">Follow this profile</string>
+    <string name="profile_keep_desc">A playlist added to it later gets its copy too. Nothing is removed when one leaves the profile.</string>
+    <string name="profile_spotify">Spotify does not tell Trackhop which playlists somebody else\'s profile has. Keep an eye on them one by one, from their own links.</string>
+    <string name="profile_empty">“%1$s” shows no playlists to others, or there is no such profile.</string>
+    <string name="schedule_needed">%1$s, needed to follow it</string>
+    <string name="notices_unseen">New</string>
 </resources>

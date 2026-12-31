@@ -138,16 +138,20 @@ internal class CliParity(private val c: CliCommands) {
             Cli.Cmd("folders", "Services and playlists", listOf(
                 "folders",
                 "folders add <service> <folder> --to <service> [--schedule manual|hourly|every_6h|daily|weekly] [--placing folder|prefix|none]",
+                "folders add <link of a profile> --to <service> [--schedule …] [--placing …]",
+                "folders show <link of a profile>",
                 "folders yes <folder>",
                 "folders no <folder>",
                 "folders rm <folder>",
                 "folders look [--wait]",
-            ), "keep a folder of playlists in sync: a playlist you add to it later gets its sync too",
+            ), "keep a folder of playlists, or somebody's public profile, in sync: a playlist added later gets its sync too",
                 "add makes a sync for each playlist in the folder that has none to that service, and from then on, once a day, for the ones that come to it\n" +
                     "or to a folder inside it. A folder is named as trackhop playlists <service> --folders shows it (\"Rock / 90s\"). --placing: folder puts the\n" +
                     "copies in folders of the same names, where the service can make them (there it is what happens unless you say otherwise); prefix writes\n" +
-                    "the folder before the name. More than ${com.xlollx.songport.sync.FolderSyncs.ASK_OVER} new playlists at once wait: yes starts them, no leaves them alone. Nothing is ever removed.",
-                listOf("add", "yes", "no", "rm", "look")),
+                    "the folder before the name. More than ${com.xlollx.songport.sync.FolderSyncs.ASK_OVER} new playlists at once wait: yes starts them, no leaves them alone. Nothing is ever removed.\n" +
+                    "With the link of a public profile (${com.xlollx.songport.sync.PublicProfiles.SERVICES}) add follows it: the playlists it made\n" +
+                    "and lets anyone see, those made later too. show lists them first.",
+                listOf("add", "show", "yes", "no", "rm", "look")),
             Cli.Cmd("extend", "Tools", listOf("extend <service> <playlist> [--count N] [--describe TEXT] [--into-new NAME] [--wait]"),
                 "more songs in a playlist's spirit from your own AI, added at its end (or into a new playlist)",
                 "Your AI is the one set up on the page (Tools, Playlist generator). The names of the songs already there go to it with --describe;\n" +
@@ -765,12 +769,20 @@ internal class CliParity(private val c: CliCommands) {
                 }
             }
             "add" -> {
-                if (p.size < 3 || o.value("to") == null) throw Cli.Failure(2, "usage: trackhop folders add <service> <folder> --to <service>")
+                val link = p.getOrNull(1)?.takeIf { p.size == 2 && ("://" in it || ':' in it) }
+                if ((p.size < 3 && link == null) || o.value("to") == null) throw Cli.Failure(2, "usage: trackhop folders add <service> <folder> | <link of a profile> --to <service>")
                 val r = api.post("folders", buildJsonObject {
-                    put("service", c.service(p[1]).s("id")); put("folder", p.drop(2).joinToString(" ")); put("to", c.service(o.value("to")!!).s("id"))
+                    if (link != null) put("link", link) else { put("service", c.service(p[1]).s("id")); put("folder", p.drop(2).joinToString(" ")) }
+                    put("to", c.service(o.value("to")!!).s("id"))
                     o.value("schedule")?.let { put("schedule", it) }; o.value("placing")?.let { put("placing", it) }
                 }).jsonObject
-                if (c.asJson) print(r) else out.println("Kept in sync from now on: ${r.s("name")} to ${r.s("to")}. ${(r["syncs"] as? JsonArray).orEmpty().size} syncs made and started.")
+                if (c.asJson) print(r) else out.println("Kept in sync from now on: ${r.s("name")} to ${r.s("to")}. ${(r["syncs"] as? JsonArray).orEmpty().size} syncs made and started.${r.list("waiting").size.let { if (it > 0) " $it playlists wait for trackhop folders yes|no ${r.s("name")}." else "" }}")
+            }
+            "show" -> {
+                val r = api.get("folders/profile?link=" + enc(p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop folders show <link of a profile>"))).jsonObject
+                if (c.asJson) return print(r).let { 0 }
+                out.println("${r.s("name")} [${r.s("service")}]")
+                r.list("playlists").forEach { l -> out.println("    ${l.s("name")}  (${l.n("tracks")} tracks)  ${l.s("id")}") }
             }
             "yes", "no" -> {
                 val f = one()
@@ -783,7 +795,7 @@ internal class CliParity(private val c: CliCommands) {
                 if (o.has("wait")) return waitTask(task, "Looking at the folders")
                 if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Looking at the folders: trackhop task $task")
             }
-            else -> throw Cli.Failure(2, "usage: trackhop folders [add|yes|no|rm|look] (trackhop help folders)")
+            else -> throw Cli.Failure(2, "usage: trackhop folders [add|show|yes|no|rm|look] (trackhop help folders)")
         }
         return 0
     }
