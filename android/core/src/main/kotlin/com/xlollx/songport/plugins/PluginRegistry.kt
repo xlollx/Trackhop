@@ -91,13 +91,13 @@ internal class SignedFile(
     private val clock: () -> Long,
     private val maxBytes: Long,
     private val generatedOf: (String) -> Long?,
-    /** Why a signed file cannot be read by this Trackhop (a newer format...): it then never replaces the copy. */
-    private val unreadable: (String) -> RegistryProblem? = { null },
     /**
      * What stands before the file's bytes in what is signed, for a file that is not a list of plugins (notify/SiteNotices):
      * one key signs both, and neither can pass for the other whatever it is named.
      */
     private val signedAs: String = "",
+    /** Why a signed file cannot be read by this Trackhop (a newer format...): it then never replaces the copy. */
+    private val unreadable: (String) -> RegistryProblem? = { null },
 ) {
     class Loaded(val text: String, val checkedAt: Long)
 
