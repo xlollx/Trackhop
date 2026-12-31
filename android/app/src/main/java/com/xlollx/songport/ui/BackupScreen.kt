@@ -173,6 +173,11 @@ fun BackupScreen(onClose: () -> Unit) {
     // ---- the folder outside the phone
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
+            // The watched one (#267): the copies would be taken for playlists.
+            if (com.xlollx.songport.sync.FolderWatch.isWatched(store.data.settings, uri.toString())) {
+                scope.launch { snackbar.showSnackbar(ctx.getString(R.string.fwatch_is_watched)) }
+                return@rememberLauncherForActivityResult
+            }
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             PickedFolders.changing(ctx) { store.updateSettings { it.copy(backupFolder = uri.toString()) } }
             Scheduler.applyBackup(ctx)

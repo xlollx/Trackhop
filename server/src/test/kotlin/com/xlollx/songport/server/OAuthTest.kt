@@ -434,6 +434,8 @@ class OAuthTest {
         assertEquals(Scopes.SYNCS_RUN, Scopes.forRoute("POST", listOf("syncs", "abc", "run")))
         assertEquals(Scopes.READ, Scopes.forRoute("POST", listOf("syncs", "spread")))
         assertEquals(Scopes.SYNCS_MANAGE, Scopes.forRoute("POST", listOf("syncs", "spread"), mapOf("apply" to "true")))
+        assertEquals(Scopes.READ, Scopes.forRoute("GET", listOf("services", "a", "playlists", "b", "link")))
+        assertEquals("the key of a playlist that can be followed", Scopes.FULL, Scopes.forRoute("GET", listOf("services", "a", "playlists", "b", "link"), mapOf("follow" to "1")))
         assertEquals(Scopes.FULL, Scopes.forRoute("POST", listOf("something", "new")))
         assertNotNull(Scopes.refusal(setOf(Scopes.READ, Scopes.SYNCS_RUN), "POST", listOf("something", "new")))
         assertNull(Scopes.refusal(Scopes.EVERYTHING, "POST", listOf("something", "new")))

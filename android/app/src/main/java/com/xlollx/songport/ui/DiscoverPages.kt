@@ -103,7 +103,6 @@ import com.xlollx.songport.providers.playlistInfo
 import com.xlollx.songport.providers.playlists
 import com.xlollx.songport.providers.tracks
 import com.xlollx.songport.sync.ServiceSearch
-import com.xlollx.songport.sync.UniversalLink
 import com.xlollx.songport.sync.Vanished
 import com.xlollx.songport.sync.HopbackLibrary
 import com.xlollx.songport.sync.Listening
@@ -651,14 +650,19 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     val id = LocalToolIdentity.current
     val name = pick?.playlist?.name.orEmpty()
     // One link, or several for a long playlist (each one gets through chat apps on its own).
-    val parts = rememberLinks(name.ifBlank { stringResource(R.string.card_unnamed_playlist) }, tracks, twins).orEmpty()
-    val list = tracks.orEmpty().filter { it.kind.isEmpty() }
+    val follow = rememberFollow(pick?.provider, pick?.playlist, name)
+    val update = rememberLinkUpdate(pick?.provider?.id, pick?.playlist?.id, name)
+    val parts = rememberLinks(name.ifBlank { stringResource(R.string.card_unnamed_playlist) }, tracks, twins, followInvitation(follow), update).orEmpty()
+    FollowDialogs(follow) { scope.launch { snackbar.showSnackbar(it) } }
+    // The saved albums or the followed artists make no link together, and each makes one.
+    val list = tracks.orEmpty().filter { it.kind != Track.KIND_PODCAST }
     val white = androidx.compose.ui.graphics.Color.White
     val link: @Composable () -> Unit = {
         PlaylistSource(stringResource(R.string.editor_playlist), null, snackbar, memory = "link", compact = true) { pick = it }
         if (busy) ToolLoading(stringResource(R.string.loading))
         error?.let { ToolError(it, onRetry = { reads++ }) }
         if (tracks != null) LinkTwinsChoice(twins) { scope.launch { snackbar.showSnackbar(it) } }
+        if (parts.isNotEmpty()) { FollowChoice(follow); LinkUpdateChoice(update) }
         // The link, ready to go: on the tool's colours, with its address and the two things to do with it.
         if (parts.isNotEmpty()) Box(Modifier.fillMaxWidth().clip(ToolHeroShape).background(id.brush).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f))) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -686,7 +690,7 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = { shareText(ctx, ctx.getString(R.string.discover_link_message, label, b.url)) }, modifier = Modifier.weight(1.6f).heightIn(min = 52.dp),
+                            onClick = { update.handed(); shareText(ctx, ctx.getString(R.string.discover_link_message, label, b.url)) }, modifier = Modifier.weight(1.6f).heightIn(min = 52.dp),
                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = white, contentColor = androidx.compose.ui.graphics.Color(0xFF0D3C7A)),
                         ) {
                             Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
@@ -694,6 +698,7 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
                         }
                         OutlinedButton(
                             onClick = {
+                                update.handed()
                                 clipboard.setText(AnnotatedString(b.url))
                                 scope.launch { snackbar.showSnackbar(ctx.getString(R.string.discover_link_copied)) }
                             },
@@ -711,13 +716,11 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     }
     val songs: @Composable () -> Unit = {
         val service = pick?.provider?.serviceId.orEmpty()
-        ToolSection(stringResource(R.string.discover_link_one_song)) {
+        ToolSection(if (list.first().kind.isEmpty()) stringResource(R.string.discover_link_one_song) else name) {
             Column {
                 list.take(50).forEachIndexed { i, t ->
                     ToolTrackRow(t, service, load = i < 24) {
-                        IconButton(onClick = { shareText(ctx, ctx.getString(R.string.discover_link_message, t.toString(), UniversalLink.buildTrack(t).url)) }) {
-                            Icon(Icons.Filled.Share, stringResource(R.string.discover_link_share_song, t.title), tint = id.tint())
-                        }
+                        ShareOneButton(t)
                     }
                 }
             }

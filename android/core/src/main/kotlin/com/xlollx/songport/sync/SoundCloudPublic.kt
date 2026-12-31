@@ -192,6 +192,27 @@ object SoundCloudPublic {
         return assemble(s, fetched)
     }
 
+    /**
+     * The sets of the user whose page [name] is, as [PublicProfiles] asks for them: the call the account's own list
+     * is read with, for that user, answered here as to any visitor.
+     */
+    suspend fun profile(name: String): PublicProfile {
+        val u = user(name)
+        val uid = u["id"].long ?: throw NotPublic()
+        val out = ArrayList<Playlist>()
+        var next: String? = "$API/users/$uid/playlists_without_albums?limit=50&linked_partitioning=1"
+        var pages = 0
+        while (next != null && pages++ < 40) {
+            val j = api(withoutClientId(next))
+            out += setsOf(j)
+            next = j["next_href"].str?.takeIf { it.isNotBlank() }
+        }
+        return PublicProfile(u["permalink"].str ?: name, u["username"].str ?: name, out.distinctBy { it.id })
+    }
+
+    /** The public sets of one page of a user's list, each by the path of its own page. */
+    fun setsOf(page: JsonElement): List<Playlist> = page["collection"].arr.mapNotNull { s -> pathOf(s["permalink_url"].str.orEmpty())?.let { playlistOf(s, it) } }.filter { it.isPublic != false }
+
     /** What changes when the set changes: its modification date and size. Likes have none. */
     suspend fun version(path: String): String? {
         if (isLikes(path)) return null

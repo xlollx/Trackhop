@@ -179,6 +179,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             // The channels the person set up (core's Notify): in the background, never failing the run.
             val told = env.may(Permissions.API) && Notify.afterRun(env, job, report)
             chats.afterRun(job, report)
+            com.xlollx.songport.sync.LinkUpdates.afterRun(env, job, report)
             // A scheduled run that went ahead without the copy of its destination (it could not be made):
             // on the Notifications page even when no channel was told.
             report.copyWarning?.takeIf { !told }?.let { line ->
@@ -378,6 +379,16 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             else if (seen.add(g.id) && Nway.jobsOf(d, g.id).isNotEmpty()) { if (startGroup(g)) n++ }
         }
         return n
+    }
+
+    /** Starts [jobs] one after the other, as the app's runInSequence: the songs of a playlist reach its group before the group's come to it. */
+    fun startInOrder(jobs: List<SyncJob>) {
+        scope.launch(Texts.going()) {
+            for (j in jobs) {
+                start(env.store.job(j.id) ?: continue)
+                while (isRunning(j.id)) delay(200)
+            }
+        }
     }
 
     /**

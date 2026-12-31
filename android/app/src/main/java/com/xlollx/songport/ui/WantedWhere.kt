@@ -214,8 +214,12 @@ private fun WantedPhoneSection() {
     val formats = remember(s.wantedFolderFormats) { WantedFolder.parseFormats(s.wantedFolderFormats) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     fun rewrite() { scope.launch(Dispatchers.IO) { WantedFolderExport.run(ctx) } }
+    // The folder picked is the watched one (#267): nothing of ours is written there.
+    var watched by rememberSaveable { mutableStateOf(false) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
+            watched = com.xlollx.songport.sync.FolderWatch.isWatched(store.data.settings, uri.toString())
+            if (watched) return@rememberLauncherForActivityResult
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             PickedFolders.changing(ctx) { store.updateSettings { it.copy(wantedFolder = uri.toString()) } }
             rewrite()
@@ -225,6 +229,7 @@ private fun WantedPhoneSection() {
     val chosen = s.wantedFolder.isNotBlank()
     PrefSection(stringResource(R.string.wanted_where_phone), footer = stringResource(R.string.wanted_where_footer)) {
         PrefRow(null, stringResource(R.string.wanted_folder_title), if (chosen) BackupExport.folderLabel(s.wantedFolder) else stringResource(R.string.wanted_phone_hint), onClick = { pick.launch(null) })
+        if (watched) PrefBlock(indent = false) { PageNote(stringResource(R.string.fwatch_is_watched), tone = Tone.Error) }
         if (chosen) {
             lost?.let { PrefBlock(indent = false) { PageNote(it, tone = Tone.Error) } }
             PrefRow(null, stringResource(R.string.wanted_formats_row), formatsLine(formats), Modifier.testTag("wanted_phone_formats"), onClick = { choosing = true })

@@ -140,7 +140,7 @@ ${answers(p.id, null, wayOf(typed["way.$key"]) ?: start, "way.$k")}${synologyFie
     }
     sb.append("""<section class="card nway-block"><h3>${h(env.text("editor_step_options"))}</h3><label for="nway-name">${h(env.text("editor_name"))}</label><input type="text" id="nway-name" name="name" maxlength="${com.xlollx.songport.shared.Invite.MAX_NAME}" value="${h(typed["name"])}">
 ${lookFields(if (typed.map["tagged"] == "1") typedLook(typed, null) else null)}${scheduleFields(typedTiming(typed)?.let { withSavedSchedule(it, typed.map) })}</section>
-<p class="pin"><button>${h(env.text("nway_create_sync"))}</button> <a class="button secondary" href="${if (equal || first) "/" else "/multi/new"}">${h(env.text("cancel"))}</a></p></form>""")
+<p class="pin"><button class="wd">${h(env.text("nway_create_sync"))}</button> <button class="secondary save" name="$SEE" value="1">${h(env.text("preview"))}</button> <a class="button secondary" href="${if (equal || first) "/" else "/multi/new"}">${h(env.text("cancel"))}</a></p></form>""")
     // Without a start there is nothing a wide window could do with this form: it has its own first step above.
     body.append(if (first) """<div class="ph">$sb</div>""" else sb)
     send(r.ex, 200, page(title, body.toString()))

@@ -35,6 +35,8 @@ class BridgeCoreSlotTest {
             s.clear(app); s.forSlot("2").clear(app); s.forSlot("3").clear(app)
         }
         Session.clear(app); Session.forSlot("2").clear(app)
+        // Kept for the whole process: another class's account may still be there.
+        AmazonSession.clear(app); SoundCloudBridge.session.clear(app)
     }
 
     @After fun tearDown() {
