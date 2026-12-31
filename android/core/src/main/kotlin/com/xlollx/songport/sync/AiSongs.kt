@@ -9,6 +9,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.json
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import java.io.File
@@ -26,23 +27,24 @@ import java.util.Locale
  * song, and the last of it can be undone.
  */
 object AiSongs {
-    /** Why a song is shown. Only the first two are counted. */
+    /** Why a song is shown. Only the first says it surely ([sure]); one known by a name alone is for the person to check ([toCheck]). */
     enum class Why {
         /** Its main artist's id on Spotify is on the list. */
         ID,
         /** Its main artist has the exact name of one artist of the list, of two words or more. */
         NAME,
-        /** The same, with a name of one word: too often somebody else's. */
+        /** The same, with a name of one word: more often somebody else's. */
         SAME_NAME,
         /** Not its main artist: another one credited on it. */
         GUEST;
 
-        val counted: Boolean get() = this == ID || this == NAME
+        val sure: Boolean get() = this == ID
+        val toCheck: Boolean get() = this == NAME || this == SAME_NAME
     }
 
-    /** A song found: [listed] and [spotify] are the list's name and Spotify id of the artist. */
+    /** A song found: [listed] and [spotify] are the list's name and Spotify id of the artist; [n]: its number, its own for as long as the look is the last one. */
     @Serializable
-    data class Song(val track: Track, val listed: String, val spotify: String? = null, val why: Why)
+    data class Song(val track: Track, val listed: String, val spotify: String? = null, val why: Why, val n: Int = 0)
 
     /** One playlist as read: the [ids] of its songs, once each, and those [found]. */
     @Serializable
@@ -63,14 +65,18 @@ object AiSongs {
 
     /**
      * A look at a service: at one [playlist], or at all of them (null). [lists]: how many there are to read; [ended]: 0
-     * while there is something left to read; [list]: the date of the list of artists used; [stopped]: why it stopped by itself.
+     * while there is something left to read; [list]: the date of the list of artists used; [stopped]: why it stopped by itself;
+     * [numbers]: the last number given to a song found.
      */
     @Serializable
     data class Look(
         val provider: String, val playlist: String? = null, val playlistName: String = "", val lists: Int = 0,
         val parts: List<Part> = emptyList(), val notRead: List<NotRead> = emptyList(),
-        val at: Long = 0, val ended: Long = 0, val list: String = "", val stopped: String = "", val changes: List<Change> = emptyList(),
+        val at: Long = 0, val ended: Long = 0, val list: String = "", val stopped: String = "", val changes: List<Change> = emptyList(), val numbers: Int = 0,
     ) {
+        /** What tells this look from any other: a song's number ([Song.n]) means nothing without it. Going on with a look that was stopped keeps it. */
+        val mark: String get() = at.toString(36)
+
         /** The change an undo takes back: the last, of the [KEPT] there are. */
         val change: Change? get() = changes.lastOrNull()
 
@@ -82,8 +88,11 @@ object AiSongs {
             p.found.filter { AiArtists.key(it.listed) !in notAi }.takeIf { it.isNotEmpty() }?.let { p.copy(found = it) }
         }
 
-        /** How many of [songs] have their main artist on the list, each once. */
-        fun counted(notAi: Set<String>): Int = found(notAi).flatMapTo(HashSet()) { p -> p.found.filter { it.why.counted }.map { it.track.id } }.size
+        /** How many of [songs] are by an artist of the list for sure, each once: the figure given as "at least". */
+        fun sure(notAi: Set<String>): Int = found(notAi).flatMapTo(HashSet()) { p -> p.found.filter { it.why.sure }.map { it.track.id } }.size
+
+        /** How many more only have the name of one: maybe somebody else. */
+        fun toCheck(notAi: Set<String>): Int = found(notAi).flatMapTo(HashSet()) { p -> p.found.filter { it.why.toCheck }.map { it.track.id } }.size
     }
 
     // ---------------------------------------------------------------- whose song is it
@@ -146,7 +155,7 @@ object AiSongs {
         val ids = lists.mapTo(HashSet()) { it.id }
         var now = Look(
             provider.id, playlist, if (playlist == null) "" else lists.first().name, lists.size,
-            parts = going?.parts.orEmpty().filter { it.id in ids }, at = going?.at ?: System.currentTimeMillis(), list = list.updated, changes = before?.changes.orEmpty(),
+            parts = going?.parts.orEmpty().filter { it.id in ids }, at = going?.at ?: maxOf(System.currentTimeMillis(), (before?.at ?: 0) + 1), numbers = going?.numbers ?: 0, list = list.updated, changes = before?.changes.orEmpty(),
         )
         save(ctx, provider, now)
         var saved = System.currentTimeMillis()
@@ -158,7 +167,8 @@ object AiSongs {
                 try {
                     val tracks = provider.tracks(ctx, pl.id)
                     val once = tracks.distinctBy { it.id }
-                    now = now.copy(parts = now.parts + Part(pl.id, pl.name, once.map { it.id }, once.mapNotNull { judge(it, list) }))
+                    val found = once.mapNotNull { judge(it, list) }.mapIndexed { i, s -> s.copy(n = now.numbers + i + 1) }
+                    now = now.copy(parts = now.parts + Part(pl.id, pl.name, once.map { it.id }, found), numbers = now.numbers + found.size)
                     row = 0
                 } catch (e: CancellationException) { throw e } catch (e: Exception) {
                     now = now.copy(notRead = now.notRead + NotRead(pl.id, pl.name, e.message ?: e.javaClass.simpleName))
@@ -173,7 +183,7 @@ object AiSongs {
         } finally {
             save(ctx, provider, now)
         }
-        ctx.log("ai-songs", "${provider.displayName}: ${now.parts.size} of ${lists.size} playlists read, ${now.counted(emptySet())} of ${now.songs} songs by artists on the list of ${list.updated}" + if (now.stopped.isEmpty()) "" else ", stopped: ${now.stopped.take(160)}")
+        ctx.log("ai-songs", "${provider.displayName}: ${now.parts.size} of ${lists.size} playlists read, ${now.sure(emptySet())} of ${now.songs} songs by artists on the list of ${list.updated}, ${now.toCheck(emptySet())} by the name only" + if (now.stopped.isEmpty()) "" else ", stopped: ${now.stopped.take(160)}")
         return now
     }
 
@@ -191,6 +201,22 @@ object AiSongs {
 
     private fun change(ctx: Env, provider: MusicProvider, how: (Look) -> Look): Look = synchronized(this) {
         how(last(ctx, provider) ?: Look(provider.id)).also { save(ctx, provider, it) }
+    }
+
+    // ---------------------------------------------------------------- what the syncs make of a removal
+
+    /** What a removal from the playlist [id] sets off: the syncs that take the songs out of a playlist of another service too, with its name, and those that put them back. */
+    data class Effect(val id: String, val name: String, val reaches: List<Reach>, val putBack: List<String>) {
+        data class Reach(val sync: String, val service: String)
+
+        fun words(ctx: Env): List<String> = reaches.map { ctx.text("ai_songs_sync_removes", it.service, it.sync) } + putBack.map { ctx.text("ai_songs_sync_back", it) }
+    }
+
+    /** Said before anything is taken out of [lists]; only those a sync has to do with. */
+    fun effects(ctx: Env, provider: MusicProvider, lists: Collection<Part>): List<Effect> = lists.distinctBy { it.id }.mapNotNull { p ->
+        val (back, reach) = SongFinder.syncsAt(ctx, provider.id, p.id)
+        val reaches = reach.flatMap { (j, others) -> others.map { o -> Effect.Reach(j.name, Providers.byId(o.provider)?.label(ctx) ?: o.provider) } }.distinct()
+        Effect(p.id, p.name, reaches, back.map { it.name }.distinct()).takeIf { reaches.isNotEmpty() || it.putBack.isNotEmpty() }
     }
 
     // ---------------------------------------------------------------- what is done to the songs
@@ -247,7 +273,7 @@ object AiSongs {
             val all = taken + listOfNotNull(more)
             val changes = l.changes.filter { it.at != at } + listOfNotNull(Change(at, l.at, all, dest?.id.orEmpty(), dest?.name.orEmpty(), added).takeIf { all.isNotEmpty() || added.isNotEmpty() })
             changes.dropLast(KEPT).forEach { c -> c.taken.forEach { LibraryTools.forgetFix(ctx, provider, it.id, tool(c.at)) } }
-            l.copy(parts = l.parts.map { p -> if (p.id == gone?.first) p.without(gone.second) else if (p.id == dest?.id) p.with(moved) else p }, changes = changes.takeLast(KEPT))
+            l.copy(parts = l.parts.map { p -> if (p.id == gone?.first) p.without(gone.second) else p }, changes = changes.takeLast(KEPT)).with(dest?.id, moved)
         }
         if (added.isNotEmpty()) keep(moved = asked.flatMap { it.songs }.filter { s -> added.any { it.id == s.track.id } })
         // Out of the list shown: those taken out, and those found gone already, by another hand, with nothing to undo.
@@ -273,7 +299,14 @@ object AiSongs {
     }
 
     private fun Part.without(out: Set<String>) = copy(ids = ids.filter { it !in out }, found = found.filter { it.track.id !in out })
-    private fun Part.with(songs: List<Song>) = songs.distinctBy { it.track.id }.filter { s -> s.track.id !in ids }.let { new -> copy(ids = ids + new.map { it.track.id }, found = found + new) }
+
+    /** [songs] shown in [playlist] too, those it has not. Their numbers are new, unless they [had] one in this look: a number is never given twice. */
+    private fun Look.with(playlist: String?, songs: List<Song>, had: Boolean = false): Look {
+        val p = parts.firstOrNull { it.id == playlist } ?: return this
+        val new = songs.distinctBy { it.track.id }.filter { it.track.id !in p.ids }.let { l -> if (had) l else l.mapIndexed { i, s -> s.copy(n = numbers + i + 1) } }
+        val with = p.copy(ids = p.ids + new.map { it.track.id }, found = (p.found + new).sortedBy { it.n })
+        return copy(parts = parts.map { if (it.id == playlist) with else it }, numbers = if (had) numbers else numbers + new.size)
+    }
 
     /**
      * Puts the songs of the last change back where they were, and takes them out of the playlist they were moved to; a playlist
@@ -288,10 +321,8 @@ object AiSongs {
             val came = if (fix != null && LibraryTools.undoUnplayable(ctx, provider, fix, onProgress).back > 0) fix.swaps.mapTo(HashSet()) { it.removed.id } else emptySet()
             back += came.size
             change(ctx, provider) { l ->
-                l.copy(
-                    parts = l.parts.map { p -> if (p.id == t.id) p.with(t.songs.filter { it.track.id in came }) else p },
-                    changes = l.changes.map { c -> if (c.at == undone.at) c.copy(taken = c.taken.filter { it.id != t.id }) else c },
-                )
+                l.with(t.id, t.songs.filter { it.track.id in came }, had = undone.look == l.at)
+                    .copy(changes = l.changes.map { c -> if (c.at == undone.at) c.copy(taken = c.taken.filter { it.id != t.id }) else c })
             }
         }
         if (undone.to.isNotEmpty()) LibraryTools.takeBack(ctx, provider, undone.to, undone.added, onProgress)

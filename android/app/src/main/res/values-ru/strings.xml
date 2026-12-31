@@ -6289,9 +6289,8 @@
     <string name="ai_songs_half">Остановлено. Прочитано плейлистов: %1$d из %2$d</string>
     <string name="ai_songs_none">Песен исполнителей из списка не найдено.</string>
     <string name="ai_songs_why_id">Исполнитель из списка сообщества</string>
-    <string name="ai_songs_why_name">Исполнитель из списка сообщества, найден по имени</string>
     <string name="ai_songs_same_title">То же имя, что у исполнителя из списка</string>
-    <string name="ai_songs_same_note">Часто это кто-то другой: не учитываются.</string>
+    <string name="ai_songs_same_note">Найдены только по имени, поэтому точно сказать нельзя. Проверьте каждую, прежде чем удалять.</string>
     <string name="ai_songs_guest_title">С участием исполнителя из списка</string>
     <string name="ai_songs_guest_note">Основного исполнителя в списке нет: не учитываются.</string>
     <string name="ai_songs_why_guest">При участии %1$s из списка сообщества</string>
@@ -6309,7 +6308,7 @@
         <item quantity="other">Переместить %1$d песни в</item>
     </plurals>
     <string name="ai_songs_where">Из этих плейлистов на %1$s: %2$s</string>
-    <string name="ai_songs_undo_note">Это можно отменить на этой странице.</string>
+    <string name="ai_songs_undo_note">Это можно отменить на этой странице. Хранятся последние изменения: %1$d.</string>
     <string name="ai_songs_block_too">Также заблокировать этих исполнителей, чтобы синхронизации не добавляли их песни снова</string>
     <string name="ai_songs_block">Блокировать в синхронизациях</string>
     <plurals name="ai_songs_blocked">
@@ -6356,4 +6355,8 @@
     <string name="plugins26_list_unreachable">Список плагинов недоступен. Проверь подключение и обнови.</string>
     <string name="plugins26_list_refused">Полученный файл не является действительным списком плагинов Trackhop, поэтому он не используется. Попробуй позже.</string>
     <string name="ai_songs_not_read_back">Trackhop не смог перечитать «%1$s», чтобы проверить, есть ли там песни, поэтому не удалил ни одной. Возможно, теперь они в обоих плейлистах.</string>
+    <string name="ai_songs_figures">Точно: %1$d. Проверить: %2$d</string>
+    <string name="ai_songs_why_same">То же имя, что у исполнителя из списка; возможно, это кто-то другой</string>
+    <string name="ai_songs_sync_removes">Эта синхронизация удалит их и на %1$s: %2$s</string>
+    <string name="ai_songs_sync_back">Эта синхронизация вернёт их: %1$s</string>
 </resources>

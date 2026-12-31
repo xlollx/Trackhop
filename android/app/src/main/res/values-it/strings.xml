@@ -5906,9 +5906,8 @@
     <string name="ai_songs_half">Fermato. Playlist lette finora: %1$d di %2$d</string>
     <string name="ai_songs_none">Nessun brano trovato di un artista nell\'elenco.</string>
     <string name="ai_songs_why_id">Artista nell\'elenco della comunità</string>
-    <string name="ai_songs_why_name">Artista nell\'elenco della comunità, riconosciuto dal nome</string>
     <string name="ai_songs_same_title">Stesso nome di un artista in elenco</string>
-    <string name="ai_songs_same_note">Spesso è qualcun altro: non contati.</string>
+    <string name="ai_songs_same_note">Trovati solo dal nome, quindi mai sicuri. Controllali uno per uno prima di rimuoverli.</string>
     <string name="ai_songs_guest_title">Con un artista in elenco come ospite</string>
     <string name="ai_songs_guest_note">L\'artista principale non è nell\'elenco: non contati.</string>
     <string name="ai_songs_why_guest">Con %1$s, nell\'elenco della comunità</string>
@@ -5922,7 +5921,7 @@
         <item quantity="other">Sposta %1$d brani in</item>
     </plurals>
     <string name="ai_songs_where">Da queste playlist su %1$s: %2$s</string>
-    <string name="ai_songs_undo_note">Puoi annullare da questa pagina.</string>
+    <string name="ai_songs_undo_note">Puoi annullare da questa pagina. Si conservano le ultime %1$d modifiche.</string>
     <string name="ai_songs_block_too">Blocca anche questi artisti, così le sync non aggiungono di nuovo i loro brani</string>
     <string name="ai_songs_block">Blocca nelle sync</string>
     <plurals name="ai_songs_blocked">
@@ -5959,4 +5958,8 @@
     <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
     <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
     <string name="ai_songs_not_read_back">Trackhop non è riuscito a rileggere “%1$s” per vedere se i brani ci sono, quindi non ne ha rimosso nessuno. Ora potrebbero essere in entrambe le playlist.</string>
+    <string name="ai_songs_figures">Sicuri: %1$d. Da controllare: %2$d</string>
+    <string name="ai_songs_why_same">Stesso nome di un artista in elenco, può essere qualcun altro</string>
+    <string name="ai_songs_sync_removes">Questa sync li toglierebbe anche da %1$s: %2$s</string>
+    <string name="ai_songs_sync_back">Questa sync li rimetterebbe: %1$s</string>
 </resources>

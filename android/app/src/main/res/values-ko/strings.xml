@@ -5723,9 +5723,8 @@
     <string name="ai_songs_half">중지됨. 지금까지 읽은 플레이리스트: %1$d/%2$d</string>
     <string name="ai_songs_none">목록에 있는 아티스트의 곡을 찾지 못했습니다.</string>
     <string name="ai_songs_why_id">커뮤니티 목록에 있는 아티스트</string>
-    <string name="ai_songs_why_name">커뮤니티 목록에 있는 아티스트(이름으로 확인)</string>
     <string name="ai_songs_same_title">목록의 아티스트와 같은 이름</string>
-    <string name="ai_songs_same_note">다른 사람인 경우가 많아 세지 않습니다.</string>
+    <string name="ai_songs_same_note">이름만으로 찾은 곡이라 확실하지 않습니다. 제거하기 전에 하나씩 확인하세요.</string>
     <string name="ai_songs_guest_title">목록의 아티스트가 참여</string>
     <string name="ai_songs_guest_note">메인 아티스트가 목록에 없어 세지 않습니다.</string>
     <string name="ai_songs_why_guest">참여: %1$s(커뮤니티 목록에 있음)</string>
@@ -5737,7 +5736,7 @@
         <item quantity="other">%1$d곡을 이동할 곳</item>
     </plurals>
     <string name="ai_songs_where">%1$s의 다음 플레이리스트에서: %2$s</string>
-    <string name="ai_songs_undo_note">이 페이지에서 되돌릴 수 있습니다.</string>
+    <string name="ai_songs_undo_note">이 페이지에서 실행 취소할 수 있습니다. 최근 변경 %1$d개가 보관됩니다.</string>
     <string name="ai_songs_block_too">동기화가 이 아티스트의 곡을 다시 추가하지 않도록 함께 차단</string>
     <string name="ai_songs_block">동기화에서 차단</string>
     <plurals name="ai_songs_blocked">
@@ -5769,4 +5768,8 @@
     <string name="plugins26_list_unreachable">플러그인 목록에 연결할 수 없어요. 연결을 확인하고 새로 고쳐 주세요.</string>
     <string name="plugins26_list_refused">받은 내용이 올바른 Trackhop 플러그인 목록이 아니어서 사용하지 않아요. 나중에 다시 시도해 주세요.</string>
     <string name="ai_songs_not_read_back">곡이 들어갔는지 확인하려고 “%1$s”을(를) 다시 읽지 못해서 아무 곡도 제거하지 않았습니다. 지금은 두 플레이리스트에 모두 있을 수 있습니다.</string>
+    <string name="ai_songs_figures">확실: %1$d, 확인 필요: %2$d</string>
+    <string name="ai_songs_why_same">목록에 있는 아티스트와 같은 이름, 다른 사람일 수 있음</string>
+    <string name="ai_songs_sync_removes">이 동기화는 %1$s에서도 곡을 제거합니다: %2$s</string>
+    <string name="ai_songs_sync_back">이 동기화는 곡을 다시 넣습니다: %1$s</string>
 </resources>

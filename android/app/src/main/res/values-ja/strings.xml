@@ -5724,9 +5724,8 @@
     <string name="ai_songs_half">停止しました。これまでに読み込んだプレイリスト：%1$d / %2$d</string>
     <string name="ai_songs_none">リストに載っているアーティストの曲は見つかりませんでした。</string>
     <string name="ai_songs_why_id">コミュニティのリストに載っているアーティスト</string>
-    <string name="ai_songs_why_name">コミュニティのリストに載っているアーティスト（名前で判定）</string>
     <string name="ai_songs_same_title">リストのアーティストと同じ名前</string>
-    <string name="ai_songs_same_note">別人のことが多いため、数えていません。</string>
+    <string name="ai_songs_same_note">名前だけで見つけたもので、確実ではありません。削除する前に1曲ずつ確認してください。</string>
     <string name="ai_songs_guest_title">リストのアーティストが参加</string>
     <string name="ai_songs_guest_note">メインのアーティストはリストにないため、数えていません。</string>
     <string name="ai_songs_why_guest">参加：%1$s（コミュニティのリストに掲載）</string>
@@ -5738,7 +5737,7 @@
         <item quantity="other">%1$d曲の移動先</item>
     </plurals>
     <string name="ai_songs_where">%1$sの次のプレイリストから：%2$s</string>
-    <string name="ai_songs_undo_note">このページから元に戻せます。</string>
+    <string name="ai_songs_undo_note">このページで元に戻せます。直近%1$d回の変更が残ります。</string>
     <string name="ai_songs_block_too">同期で再び追加されないように、これらのアーティストもブロックする</string>
     <string name="ai_songs_block">同期でブロック</string>
     <plurals name="ai_songs_blocked">
@@ -5770,4 +5769,8 @@
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
     <string name="ai_songs_not_read_back">曲が入ったかを確かめるために「%1$s」を読み直せなかったので、1曲も削除していません。今は両方のプレイリストにあるかもしれません。</string>
+    <string name="ai_songs_figures">確実：%1$d、要確認：%2$d</string>
+    <string name="ai_songs_why_same">リストのアーティストと同じ名前、別人かもしれません</string>
+    <string name="ai_songs_sync_removes">この同期は%1$sからも削除します：%2$s</string>
+    <string name="ai_songs_sync_back">この同期は曲を元に戻します：%1$s</string>
 </resources>

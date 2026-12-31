@@ -5920,9 +5920,8 @@
     <string name="ai_songs_half">Stopped. Playlists read so far: %1$d of %2$d</string>
     <string name="ai_songs_none">No song found by an artist on the list.</string>
     <string name="ai_songs_why_id">Artist on the community\'s list</string>
-    <string name="ai_songs_why_name">Artist on the community\'s list, found by name</string>
     <string name="ai_songs_same_title">Same name as a listed artist</string>
-    <string name="ai_songs_same_note">Often somebody else: not counted.</string>
+    <string name="ai_songs_same_note">Found by the name only, so never sure. Check them one by one before you remove any.</string>
     <string name="ai_songs_guest_title">Featuring a listed artist</string>
     <string name="ai_songs_guest_note">The main artist is not on the list: not counted.</string>
     <string name="ai_songs_why_guest">Featuring %1$s, on the community\'s list</string>
@@ -5936,7 +5935,7 @@
         <item quantity="other">Move %1$d songs to</item>
     </plurals>
     <string name="ai_songs_where">From these playlists on %1$s: %2$s</string>
-    <string name="ai_songs_undo_note">You can undo it from this page.</string>
+    <string name="ai_songs_undo_note">You can undo it from this page. The last %1$d changes are kept.</string>
     <string name="ai_songs_block_too">Block these artists too, so that syncs do not add their songs again</string>
     <string name="ai_songs_block">Block in syncs</string>
     <plurals name="ai_songs_blocked">
@@ -5973,4 +5972,8 @@
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
     <string name="ai_songs_not_read_back">Trackhop could not read “%1$s” back to see whether the songs are in it, so it removed none. They may now be in both playlists.</string>
+    <string name="ai_songs_figures">%1$d sure, %2$d to check</string>
+    <string name="ai_songs_why_same">Same name as a listed artist, may be somebody else</string>
+    <string name="ai_songs_sync_removes">This sync would remove them on %1$s too: %2$s</string>
+    <string name="ai_songs_sync_back">This sync would put them back: %1$s</string>
 </resources>
