@@ -1014,15 +1014,29 @@
     <string name="unplayable_undecide">Annuler le choix</string>
     <string name="unplayable_decided_replace">Sera remplacé par %1$s</string>
     <string name="unplayable_decided_remove">Sera retiré</string>
-    <string name="unplayable_apply">Appliquer %1$d modifications</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">Appliquer %1$d modification</item>
+        <item quantity="other">Appliquer %1$d modifications</item>
+    </plurals>
     <string name="unplayable_applying">Application %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Appliquer les modifications ?</string>
-    <string name="unplayable_confirm_body">%1$d titres reçoivent une version lisible, %2$d entrées sont retirées. Les originaux restent dans le journal de Trackhop pour pouvoir annuler.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d titre reçoit une version lisible.</item>
+        <item quantity="other">%1$d titres reçoivent une version lisible.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d entrée est retirée.</item>
+        <item quantity="other">%1$d entrées sont retirées.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Les originaux restent dans le journal de Trackhop pour pouvoir annuler.</string>
     <string name="unplayable_no_removal">%1$s ne laisse pas les applis retirer des titres : la version lisible est ajoutée et l\'entrée injouable reste.</string>
-    <string name="unplayable_done">%1$d remplacés, %2$d retirés</string>
+    <string name="unplayable_done">Remplacés : %1$d, retirés : %2$d</string>
     <string name="unplayable_undo">Annuler</string>
     <string name="unplayable_undo_last">Annuler la dernière correction (%1$d)</string>
-    <string name="unplayable_undone">%1$d entrées remises</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">%1$d entrée remise</item>
+        <item quantity="other">%1$d entrées remises</item>
+    </plurals>
     <string name="unplayable_reason_market">Pas dans ton pays ou ta région</string>
     <string name="unplayable_reason_product">Pas dans ton offre</string>
     <string name="unplayable_reason_explicit">Filtre explicite</string>
@@ -5100,7 +5114,10 @@
     <string name="community_never_arrived">Il n’est pas arrivé : il n’y a rien de lui dans notre base de données. Tu peux l’envoyer à nouveau.</string>
     <string name="community_not_looked">Impossible de le chercher pour l’instant. Réessaie plus tard.</string>
     <string name="community_not_kept">Rien n’a été envoyé : la clé qui permet de supprimer le signalement n’a pas pu être enregistrée sur cet appareil. Le stockage est-il plein ?</string>
-    <string name="note_own_files_kept">%1$d titres sur %2$s venaient de tes propres fichiers sur %3$s, que cette playlist n\'affiche plus. Ils restent sur %2$s : retire-les toi-même là-bas si tu n\'en veux plus.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">%1$d titre sur %2$s venait de tes propres fichiers sur %3$s, que cette playlist n\'affiche plus. Il reste sur %2$s : retire-le toi-même là-bas si tu n\'en veux plus.</item>
+        <item quantity="other">%1$d titres sur %2$s venaient de tes propres fichiers sur %3$s, que cette playlist n\'affiche plus. Ils restent sur %2$s : retire-les toi-même là-bas si tu n\'en veux plus.</item>
+    </plurals>
     <string name="songs_text_title">Chansons d\'un texte</string>
     <string name="songs_text_row">Les chansons citées dans une discussion, un chat ou un article, en playlist</string>
     <string name="songs_text_intro">Collez le texte d\'une discussion, d\'un chat ou d\'un article. Trackhop trouve les chansons citées : liens musicaux et noms écrits sous la forme Artiste - Titre.</string>
@@ -5196,7 +5213,10 @@
     <string name="rules_missing_explicit">explicite non précisé : %1$d</string>
     <string name="rules_note_unjudged">Règles : %1$d écartés, car le service n’en dit pas assez (%2$s) : %3$s</string>
     <string name="rules_note_unjudged_kept">Règles : %1$d gardés sans certitude, car le service n’en dit pas assez (%2$s) : %3$s</string>
-    <string name="rules_note_kept">Règles : %1$d restent sur %2$s, car on n’a pas pu dire s’ils y ont leur place.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Règles : %1$d reste sur %2$s, car on n’a pas pu dire s’il y a sa place.</item>
+        <item quantity="other">Règles : %1$d restent sur %2$s, car on n’a pas pu dire s’ils y ont leur place.</item>
+    </plurals>
     <string name="rules_error_name">Donne-lui un nom.</string>
     <string name="rules_error_no_list">Choisis au moins une liste d’où prendre les titres.</string>
     <string name="rules_error_too_many">Trop de listes : 20 au plus.</string>
@@ -5535,7 +5555,10 @@
     <string name="finder_line">Dans lesquelles de tes playlists il est, sur tous les services</string>
     <string name="finder_hint">Titre, artiste</string>
     <string name="finder_share_tip">Tu peux aussi partager un titre vers Trackhop depuis n\'importe quelle app.</string>
-    <string name="finder_in">dans %1$d playlists sur %2$d</string>
+    <plurals name="finder_in">
+        <item quantity="one">dans %1$d playlist sur %2$d</item>
+        <item quantity="other">dans %1$d des %2$d playlists</item>
+    </plurals>
     <string name="finder_position">titre %1$d</string>
     <string name="finder_read_today">lue aujourd\'hui</string>
     <string name="finder_read_yesterday">lue hier</string>
@@ -5755,6 +5778,16 @@
     <string name="chat_group_done">Les titres écrits dans « %1$s » vont maintenant dans « %2$s ».</string>
     <string name="chat_group_only_curator">Seul un curateur peut ajouter des titres à ce groupe.</string>
     <string name="whats_new_26_more_groups">Une nouvelle playlist partagée ne demande rien à configurer, et une discussion Telegram peut l\'alimenter.</string>
+    <string name="rules_file_open">Ouvrir des règles depuis un fichier</string>
+    <string name="rules_file_save">Enregistrer les règles dans un fichier</string>
+    <string name="rules_file_note">Pour un autre téléphone ou serveur, ou pour un ami : les règles et les noms des listes, jamais un compte ni une connexion.</string>
+    <string name="rules_file_opened">Ouvertes depuis un fichier : rien n’est gardé tant que tu n’appuies pas sur Enregistrer.</string>
+    <string name="rules_to_choose">À choisir</string>
+    <string name="rules_error_choose">Certaines listes ne sont pas ici : choisis une des tiennes pour chaque « À choisir », ou retire-la.</string>
+    <string name="rules_file_not">Ce n’est pas le fichier d’une playlist par règles.</string>
+    <string name="rules_file_big">Ce fichier est trop gros pour une playlist par règles.</string>
+    <string name="rules_file_newer">Ce fichier vient d’un Trackhop plus récent. Mets celui-ci à jour, puis rouvre-le.</string>
+    <string name="rules_file_wrong">Rien n’a été ouvert : dans ce fichier, « %1$s » a une valeur inutilisable.</string>
     <plurals name="wanted_hero">
         <item quantity="one">titre à trouver · %1$d récupérés</item>
         <item quantity="other">titres à trouver · %1$d récupérés</item>
@@ -5823,4 +5856,68 @@
     <string name="fwatch_looked">Ajoutées : %1$d · Mises à jour : %2$d · À regarder : %3$d</string>
     <string name="fwatch_phone">Regardé avant chaque synchronisation programmée et à l\'ouverture de cette page.</string>
     <string name="whats_new_26_more_watch">Un dossier de fichiers de playlist peut être surveillé : un fichier qui change met à jour tout seul sa playlist Fichier.</string>
+    <string name="ai_songs_title">Titres faits par IA</string>
+    <string name="ai_songs_row">Combien de tes titres sont d\'artistes répertoriés comme IA.</string>
+    <string name="ai_songs_note">Trackhop cherche les artistes d\'une liste publique de la communauté : il ne juge pas un titre à l\'oreille. Le nombre est donc un minimum, et la liste peut se tromper.</string>
+    <string name="ai_songs_list">Voir la liste</string>
+    <string name="ai_songs_all">Toutes mes playlists et mes titres likés</string>
+    <string name="ai_songs_reading">Lecture de « %1$s ». Playlists lues : %2$d sur %3$d</string>
+    <string name="ai_songs_share">Au moins %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%1$d titre sur %2$d</item>
+        <item quantity="other">%1$d titres sur %2$d</item>
+    </plurals>
+    <string name="ai_songs_half">Arrêté. Playlists lues jusqu\'ici : %1$d sur %2$d</string>
+    <string name="ai_songs_none">Aucun titre trouvé d\'un artiste de la liste.</string>
+    <string name="ai_songs_why_id">Artiste de la liste de la communauté</string>
+    <string name="ai_songs_why_name">Artiste de la liste de la communauté, reconnu par son nom</string>
+    <string name="ai_songs_same_title">Même nom qu\'un artiste de la liste</string>
+    <string name="ai_songs_same_note">Souvent quelqu\'un d\'autre : non comptés.</string>
+    <string name="ai_songs_guest_title">Avec un artiste de la liste en invité</string>
+    <string name="ai_songs_guest_note">L\'artiste principal n\'est pas sur la liste : non comptés.</string>
+    <string name="ai_songs_why_guest">Avec %1$s, sur la liste de la communauté</string>
+    <string name="ai_songs_move">Déplacer vers une playlist</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">Retirer %1$d titre ?</item>
+        <item quantity="other">Retirer %1$d titres ?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">Déplacer %1$d titre vers</item>
+        <item quantity="other">Déplacer %1$d titres vers</item>
+    </plurals>
+    <string name="ai_songs_where">De ces playlists sur %1$s : %2$s</string>
+    <string name="ai_songs_undo_note">Tu peux annuler depuis cette page.</string>
+    <string name="ai_songs_block_too">Bloquer aussi ces artistes, pour que les syncs ne rajoutent pas leurs titres</string>
+    <string name="ai_songs_block">Bloquer dans les syncs</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">%1$d artiste bloqué dans les syncs</item>
+        <item quantity="other">%1$d artistes bloqués dans les syncs</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">%1$d titre retiré</item>
+        <item quantity="other">%1$d titres retirés</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">%1$d titre déplacé vers « %2$s »</item>
+        <item quantity="other">%1$d titres déplacés vers « %2$s »</item>
+    </plurals>
+    <string name="ai_songs_left">Non faits : %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Annuler le dernier changement : %1$d titre</item>
+        <item quantity="other">Annuler le dernier changement : %1$d titres</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">%1$d titre remis en place</item>
+        <item quantity="other">%1$d titres remis en place</item>
+    </plurals>
+    <string name="ai_songs_not_ai">Pas de l\'IA</string>
+    <string name="ai_songs_report">Signaler un artiste manquant</string>
+    <string name="ai_songs_report_note">Cela ouvre le formulaire public de la liste sur GitHub, avec le nom déjà rempli. Rien n\'est envoyé tant que tu ne le valides pas là-bas.</string>
+    <string name="ai_songs_report_name">Nom de l\'artiste</string>
+    <string name="ai_songs_start_again">Recommencer</string>
+    <string name="ai_songs_working">Modification des playlists…</string>
+    <string name="ai_songs_no_playlist">Cette playlist n\'existe plus.</string>
+    <string name="ai_songs_look_again">Vérifie d\'abord les playlists.</string>
+    <string name="ai_songs_not_moved">Aucun titre n\'a pu être ajouté à l\'autre playlist, donc aucun n\'a été retiré.</string>
+    <string name="whats_new_26_more_ai_songs">Titres faits par IA : combien de tes titres sont d\'artistes d\'une liste publique de musique IA.</string>
 </resources>

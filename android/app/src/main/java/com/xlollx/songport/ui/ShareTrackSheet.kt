@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -270,7 +271,7 @@ private fun InMyPlaylists(t: Track, onWhere: (Track) -> Unit) {
     }
     PrefRow(
         Icons.Filled.Search, stringResource(R.string.finder_share),
-        found?.takeIf { it.second > 0 }?.let { stringResource(R.string.finder_in, it.first, it.second) }, Modifier.testTag("share_where"),
+        found?.takeIf { it.second > 0 }?.let { pluralStringResource(R.plurals.finder_in, it.second, it.first, it.second) }, Modifier.testTag("share_where"),
     ) { onWhere(t) }
 }
 

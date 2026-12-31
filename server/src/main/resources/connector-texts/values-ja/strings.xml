@@ -619,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">星評価に対応したサーバーを選んでください。</string>
     <string name="web_no_songs_found_one_per_line">曲が見つかりません。1行に1曲、アーティスト - 曲名 の形で書いてください。</string>
     <string name="web_pasted">貼り付け</string>
-    <string name="web_saved_songs">%1$s を保存しました：%2$s 曲。</string>
+    <plurals name="web_saved_songs"><item quantity="other">%1$s を保存しました：%2$s 曲。</item></plurals>
     <string name="web_tick_the_files_first">先にファイルを選んでください。</string>
     <string name="web_deleted_files">%1$s 件のファイルを削除しました。</string>
     <string name="web_no_such_file">そのファイルはありません。</string>
@@ -651,7 +651,7 @@
     <string name="web_nothing_was_added">何も追加しませんでした</string>
     <string name="web_added_then_it_stopped">%1$s を追加したあと停止しました</string>
     <string name="web_could_not_write_the_file">ファイルを書き込めませんでした</string>
-    <string name="web_added_tracks_2">%1$s を追加しました：%2$s 曲。</string>
+    <plurals name="web_added_tracks_2"><item quantity="other">%1$s を追加しました：%2$s 曲。</item></plurals>
     <string name="web_added_playlists">%1$s 件のプレイリストを追加：%2$s。</string>
     <string name="web_optional">（任意）</string>
     <string name="web_the_key_above_is_the_one">上のキーはこのサーバーのすべての %1$s アカウント共通です。サインインはアカウントごとに行います。</string>
@@ -772,15 +772,15 @@
     <string name="web_replaced_removed">%1$s：%2$s 曲を置き換え、%3$s 曲を削除。%4$s</string>
     <string name="web_the_new_version_is_in_and">新しい版は入りましたが、古い項目も残っています。%1$s は「削除する」を選んでください。</string>
     <string name="web_nothing_to_undo">元に戻すものはありません。</string>
-    <string name="web_entries_back">%1$s：%2$s 件を戻しました。</string>
+    <plurals name="web_entries_back"><item quantity="other">%1$s：%2$s 件を戻しました。</item></plurals>
     <string name="web_looks_through_your_playlists_and">%1$s のプレイリストとお気に入りから、再生できなくなった曲を探します。選ぶまで何も変わりません。</string>
     <string name="web_scan">%1$s をスキャン</string>
     <string name="web_last_fixes">最近の修正</string>
-    <string name="web_entries">%1$s 件</string>
-    <string name="web_put_the_entries_back_as_they">%1$s 件を元どおりに戻しますか？</string>
+    <plurals name="web_entries"><item quantity="other">%1$s 件</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="other">%1$s 件を元どおりに戻しますか？</item></plurals>
     <string name="web_replaced">置き換え：</string>
     <string name="web_removed_4">削除：</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s：プレイリスト %2$s 件を読み込み、再生できない曲 %3$s 件。</string>
+    <plurals name="web_unplayable_read"><item quantity="other">%1$s：プレイリスト %2$s 件を読み込み</item></plurals>
     <string name="web_everything_plays">すべて再生できます。</string>
     <string name="web_replace_with">%1$s — %2$s に置き換え</string>
     <string name="web_apply_to">%1$s に適用</string>
@@ -2174,6 +2174,7 @@
     <string name="web_shared_folder_missing">ここにフォルダー %1$s はありません。グループが共有しているフォルダーのパスを入力してください。</string>
     <string name="web_shared_no_server">ここには Trackhop サーバーが設定されていません。先に自分のサーバーとの連携をオンにしてください。</string>
     <string name="web_shared_not_yours">「%1$s」はほかの人のものです。グループは自分のプレイリストから始めます。</string>
+    <string name="web_rules_pick_below">下で選んだリストを使う</string>
     <string name="web_wanted_itself">自動で保存・送信されます</string>
     <string name="web_wanted_not_set">未設定：このサーバーのフォルダまたは Lidarr</string>
     <string name="web_wanted_written">%1$s に書き込み</string>

@@ -1044,15 +1044,37 @@
     <string name="unplayable_undecide">Отменить выбор</string>
     <string name="unplayable_decided_replace">Будет заменён на %1$s</string>
     <string name="unplayable_decided_remove">Будет удалён</string>
-    <string name="unplayable_apply">Применить изменения: %1$d</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">Применить изменения: %1$d</item>
+        <item quantity="few">Применить изменения: %1$d</item>
+        <item quantity="many">Применить изменения: %1$d</item>
+        <item quantity="other">Применить изменения: %1$d</item>
+    </plurals>
     <string name="unplayable_applying">Применяю %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Применить изменения?</string>
-    <string name="unplayable_confirm_body">%1$d треков получат играющую версию, %2$d записей будут удалены. Оригиналы остаются в журнале Trackhop, так что это можно отменить.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d трек получит играющую версию.</item>
+        <item quantity="few">%1$d трека получат играющую версию.</item>
+        <item quantity="many">%1$d треков получат играющую версию.</item>
+        <item quantity="other">%1$d трека получат играющую версию.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d запись будет удалена.</item>
+        <item quantity="few">%1$d записи будут удалены.</item>
+        <item quantity="many">%1$d записей будут удалены.</item>
+        <item quantity="other">%1$d записи будут удалены.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Оригиналы остаются в журнале Trackhop, так что это можно отменить.</string>
     <string name="unplayable_no_removal">%1$s не позволяет приложениям удалять треки: играющая версия добавляется, а недоступная запись остаётся.</string>
     <string name="unplayable_done">Заменено %1$d, удалено %2$d</string>
     <string name="unplayable_undo">Отменить</string>
     <string name="unplayable_undo_last">Отменить последнее исправление (%1$d)</string>
-    <string name="unplayable_undone">Возвращено записей: %1$d</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">Возвращено записей: %1$d</item>
+        <item quantity="few">Возвращено записей: %1$d</item>
+        <item quantity="many">Возвращено записей: %1$d</item>
+        <item quantity="other">Возвращено записей: %1$d</item>
+    </plurals>
     <string name="unplayable_reason_market">Нет в вашей стране или регионе</string>
     <string name="unplayable_reason_product">Нет в вашем тарифе</string>
     <string name="unplayable_reason_explicit">Фильтр ненормативной лексики</string>
@@ -5415,7 +5437,12 @@
     <string name="community_never_arrived">Он не дошёл: в нашей базе данных ничего от него нет. Можно отправить его ещё раз.</string>
     <string name="community_not_looked">Сейчас не удалось его поискать. Попробуйте позже.</string>
     <string name="community_not_kept">Ничего не отправлено: ключ, которым можно удалить отчёт, не удалось сохранить на этом устройстве. Память заполнена?</string>
-    <string name="note_own_files_kept">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</item>
+        <item quantity="few">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</item>
+        <item quantity="many">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</item>
+        <item quantity="other">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</item>
+    </plurals>
     <string name="songs_text_title">Песни из текста</string>
     <string name="songs_text_row">Песни, названные в обсуждении, чате или статье, как плейлист</string>
     <string name="songs_text_intro">Вставьте текст обсуждения, чата или статьи. Trackhop найдёт названные в нём песни: ссылки на музыку и имена вида «Исполнитель - Название».</string>
@@ -5511,7 +5538,12 @@
     <string name="rules_missing_explicit">не указано, Explicit ли: %1$d</string>
     <string name="rules_note_unjudged">Правила: исключено %1$d, потому что сервис сообщает слишком мало (%2$s): %3$s</string>
     <string name="rules_note_unjudged_kept">Правила: %1$d оставлено без уверенности, потому что сервис сообщает слишком мало (%2$s): %3$s</string>
-    <string name="rules_note_kept">Правила: %1$d остаются на %2$s, потому что нельзя сказать, должны ли они там быть.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Правила: %1$d остаётся на %2$s, потому что проверить соответствие не удалось.</item>
+        <item quantity="few">Правила: %1$d остаются на %2$s, потому что нельзя сказать, должны ли они там быть.</item>
+        <item quantity="many">Правила: %1$d остаются на %2$s, потому что нельзя сказать, должны ли они там быть.</item>
+        <item quantity="other">Правила: %1$d остаются на %2$s, потому что нельзя сказать, должны ли они там быть.</item>
+    </plurals>
     <string name="rules_error_name">Дайте ему название.</string>
     <string name="rules_error_no_list">Выберите хотя бы один список, откуда брать треки.</string>
     <string name="rules_error_too_many">Слишком много списков: не больше 20.</string>
@@ -5868,7 +5900,12 @@
     <string name="finder_line">В каких ваших плейлистах он есть, во всех сервисах</string>
     <string name="finder_hint">Название, исполнитель</string>
     <string name="finder_share_tip">Можно также отправить трек в Trackhop из любого приложения.</string>
-    <string name="finder_in">в %1$d из %2$d плейлистов</string>
+    <plurals name="finder_in">
+        <item quantity="one">в %1$d из %2$d плейлиста</item>
+        <item quantity="few">в %1$d из %2$d плейлистов</item>
+        <item quantity="many">в %1$d из %2$d плейлистов</item>
+        <item quantity="other">в %1$d из %2$d плейлистов</item>
+    </plurals>
     <string name="finder_position">трек %1$d</string>
     <string name="finder_read_today">прочитан сегодня</string>
     <string name="finder_read_yesterday">прочитан вчера</string>
@@ -6106,6 +6143,16 @@
     <string name="chat_group_done">Треки, написанные в «%1$s», теперь идут в «%2$s».</string>
     <string name="chat_group_only_curator">Добавлять треки в эту группу может только куратор.</string>
     <string name="whats_new_26_more_groups">Новый общий плейлист не нужно настраивать, а пополнять его может чат в Telegram.</string>
+    <string name="rules_file_open">Открыть правила из файла</string>
+    <string name="rules_file_save">Сохранить правила в файл</string>
+    <string name="rules_file_note">Для другого телефона или сервера или для друга: правила и названия списков, но никогда не аккаунт и не вход.</string>
+    <string name="rules_file_opened">Открыто из файла: ничего не сохранится, пока вы не нажмёте «Сохранить».</string>
+    <string name="rules_to_choose">Нужно выбрать</string>
+    <string name="rules_error_choose">Некоторых списков здесь нет: для каждого «Нужно выбрать» укажите один из своих или уберите его.</string>
+    <string name="rules_file_not">Это не файл плейлиста по правилам.</string>
+    <string name="rules_file_big">Этот файл слишком велик для плейлиста по правилам.</string>
+    <string name="rules_file_newer">Этот файл создан более новым Trackhop. Обновите этот и откройте файл снова.</string>
+    <string name="rules_file_wrong">Ничего не открыто: в этом файле у «%1$s» значение, которое нельзя использовать.</string>
     <plurals name="wanted_hero">
         <item quantity="one">трек нужно достать · есть: %1$d</item>
         <item quantity="few">трека нужно достать · есть: %1$d</item>
@@ -6180,4 +6227,84 @@
     <string name="fwatch_looked">Добавлено: %1$d · Обновлено: %2$d · Посмотреть: %3$d</string>
     <string name="fwatch_phone">Проверяется перед каждой запланированной синхронизацией и когда ты открываешь эту страницу.</string>
     <string name="whats_new_26_more_watch">Можно отслеживать папку с файлами плейлистов: когда файл меняется, его файловый плейлист обновляется сам.</string>
+    <string name="ai_songs_title">Песни, созданные ИИ</string>
+    <string name="ai_songs_row">Сколько ваших песен принадлежит исполнителям из списка ИИ.</string>
+    <string name="ai_songs_note">Trackhop ищет исполнителей из открытого списка сообщества и не судит о песне по звучанию. Поэтому число — это минимум, а список может ошибаться.</string>
+    <string name="ai_songs_list">Открыть список</string>
+    <string name="ai_songs_all">Все мои плейлисты и любимые треки</string>
+    <string name="ai_songs_reading">Читаю «%1$s». Прочитано плейлистов: %2$d из %3$d</string>
+    <string name="ai_songs_share">Не менее %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%1$d из %2$d песни</item>
+        <item quantity="few">%1$d из %2$d песен</item>
+        <item quantity="many">%1$d из %2$d песен</item>
+        <item quantity="other">%1$d из %2$d песни</item>
+    </plurals>
+    <string name="ai_songs_half">Остановлено. Прочитано плейлистов: %1$d из %2$d</string>
+    <string name="ai_songs_none">Песен исполнителей из списка не найдено.</string>
+    <string name="ai_songs_why_id">Исполнитель из списка сообщества</string>
+    <string name="ai_songs_why_name">Исполнитель из списка сообщества, найден по имени</string>
+    <string name="ai_songs_same_title">То же имя, что у исполнителя из списка</string>
+    <string name="ai_songs_same_note">Часто это кто-то другой: не учитываются.</string>
+    <string name="ai_songs_guest_title">С участием исполнителя из списка</string>
+    <string name="ai_songs_guest_note">Основного исполнителя в списке нет: не учитываются.</string>
+    <string name="ai_songs_why_guest">При участии %1$s из списка сообщества</string>
+    <string name="ai_songs_move">Переместить в плейлист</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">Удалить %1$d песню?</item>
+        <item quantity="few">Удалить %1$d песни?</item>
+        <item quantity="many">Удалить %1$d песен?</item>
+        <item quantity="other">Удалить %1$d песни?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">Переместить %1$d песню в</item>
+        <item quantity="few">Переместить %1$d песни в</item>
+        <item quantity="many">Переместить %1$d песен в</item>
+        <item quantity="other">Переместить %1$d песни в</item>
+    </plurals>
+    <string name="ai_songs_where">Из этих плейлистов на %1$s: %2$s</string>
+    <string name="ai_songs_undo_note">Это можно отменить на этой странице.</string>
+    <string name="ai_songs_block_too">Также заблокировать этих исполнителей, чтобы синхронизации не добавляли их песни снова</string>
+    <string name="ai_songs_block">Блокировать в синхронизациях</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">%1$d исполнитель заблокирован в синхронизациях</item>
+        <item quantity="few">%1$d исполнителя заблокировано в синхронизациях</item>
+        <item quantity="many">%1$d исполнителей заблокировано в синхронизациях</item>
+        <item quantity="other">%1$d исполнителя заблокировано в синхронизациях</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">Удалена %1$d песня</item>
+        <item quantity="few">Удалено %1$d песни</item>
+        <item quantity="many">Удалено %1$d песен</item>
+        <item quantity="other">Удалено %1$d песни</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">%1$d песня перемещена в «%2$s»</item>
+        <item quantity="few">%1$d песни перемещено в «%2$s»</item>
+        <item quantity="many">%1$d песен перемещено в «%2$s»</item>
+        <item quantity="other">%1$d песни перемещено в «%2$s»</item>
+    </plurals>
+    <string name="ai_songs_left">Не сделано: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Отменить последнее изменение: %1$d песня</item>
+        <item quantity="few">Отменить последнее изменение: %1$d песни</item>
+        <item quantity="many">Отменить последнее изменение: %1$d песен</item>
+        <item quantity="other">Отменить последнее изменение: %1$d песни</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">Возвращена %1$d песня</item>
+        <item quantity="few">Возвращено %1$d песни</item>
+        <item quantity="many">Возвращено %1$d песен</item>
+        <item quantity="other">Возвращено %1$d песни</item>
+    </plurals>
+    <string name="ai_songs_not_ai">Не ИИ</string>
+    <string name="ai_songs_report">Сообщить об отсутствующем исполнителе</string>
+    <string name="ai_songs_report_note">Откроется публичная форма списка на GitHub с уже вписанным именем. Ничего не отправляется, пока вы не отправите её там.</string>
+    <string name="ai_songs_report_name">Имя исполнителя</string>
+    <string name="ai_songs_start_again">Начать заново</string>
+    <string name="ai_songs_working">Изменяю плейлисты…</string>
+    <string name="ai_songs_no_playlist">Этого плейлиста больше нет.</string>
+    <string name="ai_songs_look_again">Сначала проверьте плейлисты.</string>
+    <string name="ai_songs_not_moved">Ни одну песню не удалось добавить в другой плейлист, поэтому ни одна не удалена.</string>
+    <string name="whats_new_26_more_ai_songs">Песни, созданные ИИ: сколько ваших песен принадлежит исполнителям из открытого списка ИИ-музыки.</string>
 </resources>

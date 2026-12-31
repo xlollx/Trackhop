@@ -79,7 +79,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
     read?.error?.let { body.append("""<div class="card err">${h(it)}</div>""") }
     body.append("""<p class="wd"><a href="/syncs/${q(job.id)}">← ${h(job.name)}</a></p>""")
     val reader = if (read?.running == true) """<span class="muted" role="status">${th("web_reading_both_playlists")}</span>""" else """<form method="post" action="/syncs/${q(job.id)}/matches"><input type="hidden" name="action" value="read">${listOf("filter", "q").joinToString("") { k -> r.query[k]?.takeIf { it.isNotBlank() }?.let { """<input type="hidden" name="$k" value="${h(it)}">""" }.orEmpty() }}<button class="secondary txt">${th("match_view_read")}</button></form>"""
-    body.append("""<div class="card mv-top"><div class="wd"><p class="muted">${if (read?.members != null) "" else th("web_every_song_remembered_between_and", src, dst, """<a href="/tofix">""", """<a href="/tools/matches">""")}</p></div>""")
+    body.append("""<div class="card mv-top"><div class="wd"><p class="muted">${if (read?.members != null) "" else th("web_every_song_remembered_between_and", h(src), h(dst), """<a href="/tofix">""", """<a href="/tools/matches">""")}</p></div>""")
     body.append("""<form method="get" action="/syncs/${q(job.id)}/matches" class="mv-find" role="search"><span class="ph">${PhoneLook.icon("search")}</span><input type="search" name="q" value="${h(query)}" placeholder="${th("saved_matches_search")}" aria-label="${th("saved_matches_search")}"> <select name="filter" class="wd">""")
     val filters = listOf(MatchView.Filter.ALL to tx("accounts_filter_all"), MatchView.Filter.NOT_FOUND to tx("web_stats_chart_not_found"), MatchView.Filter.TO_REVIEW to tx("nf_review"), MatchView.Filter.LOW to tx("match_view_low"))
     filters.forEach { (f, label) ->
@@ -94,7 +94,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
     if (rows.isEmpty()) body.append("""<div class="card">${th("match_view_empty")}</div>""")
     else if (list.isEmpty()) body.append("""<div class="card">${th("saved_matches_no_results")}</div>""")
     else {
-        body.append("""<div class="card mv"><table class="lines"><thead><tr><th>$src</th><th>$dst</th><th>${th("web_updater_how")}</th><th></th></tr></thead><tbody>""")
+        body.append("""<div class="card mv"><table class="lines"><thead><tr><th>${h(src)}</th><th>${h(dst)}</th><th>${th("web_updater_how")}</th><th></th></tr></thead><tbody>""")
         list.take(SHOWN).forEach { row ->
             val target = when (row.state) {
                 MatchView.State.NOT_FOUND -> th("saved_matches_none_found")
