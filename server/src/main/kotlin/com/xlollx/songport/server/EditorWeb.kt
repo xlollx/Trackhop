@@ -347,7 +347,7 @@ internal fun Web.typedJob(r: Web.Req, typed: NewSyncForm, job: SyncJob?, src: Mu
     val base = job ?: SyncJob("", "", PlaylistRef(""), PlaylistRef(""))
     val to = typed["dstPlaylist"].takeIf { it.isNotEmpty() && it != NewSyncForm.NONE }
     val now = base.copy(name = typed["name"], source = if (job?.radio != null) base.source else PlaylistRef(src?.id.orEmpty(), typed["srcPlaylist"], "", link = typed["srcLink"].takeIf { it.isNotEmpty() }), target = PlaylistRef(dst?.id.orEmpty(), to, ""))
-    return withMatching(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(now, form), typed.map), form), form), form), form), typed.map)
+    return withMatching(withDescription(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(now, form), typed.map), form), form), form), form), form), typed.map)
 }
 
 /** GET /syncs/{id}/edit: the app's editor for a sync there is already; back from choosing a playlist it holds what was typed. */
@@ -374,7 +374,7 @@ internal fun Web.editPage(r: Web.Req, job: SyncJob) {
     val options = """<label for="name">${th("editor_name")}</label><input type="text" id="name" name="name" value="${h(name)}">${lookFields(if (sent.fields.any { it.first == "tagged" }) typedLook(typed, job) else job)}""" +
         (if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else scheduleFields(was) + synologyField(dst, acked = typed["synologyAck"] == "on") + optionFields(was, src, dst, pair = if (sent["pair"] == "1") (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") else null, likes = !fixed && bothLikes(typed), sent = sent.map)) +
         """<input type="hidden" name="enabledIs" value="1"><label class="check"><input type="checkbox" name="enabled"${if (sent["enabledIs"] == "1") (if (sent["enabled"] == "on") " checked" else "") else if (job.enabled) " checked" else ""}> <span>${th("editor_enabled")}</span></label>""" +
-        (if (job.radio != null) "" else matchingFields(was, order = false))
+        (if (job.radio != null) "" else matchingFields(was, order = false, dst = dst))
     body.append("""<div class="steps"><form method="post" action="/syncs/$id/schedule">${NewSyncForm.ENTER}<div class="card">$ends${sourceStep(source, if (fixed) null else pick, "")}${targetStep(target, typed["dstPlaylist"] == NewSyncForm.NONE, if (twin) null else pick, typed["newName"], source.name, "")}${step(3, "editor_step_options", "", options)}
 <p class="pin"><button>${th("web_lidarr_save")}</button> <a class="button secondary" href="/syncs/$id">${th("cancel")}</a></p></div></form></div>""")
     send(r.ex, 200, page(tx("editor_title_edit"), body.toString()))
@@ -382,7 +382,7 @@ internal fun Web.editPage(r: Web.Req, job: SyncJob) {
 
 /** The options of a classic sync after its timing: the app's switches. */
 internal fun Web.optionFields(was: SyncJob?, src: MusicProvider?, dst: MusicProvider?, new: Boolean = false, pair: Pair<Boolean, Boolean>? = null, first: String = "add", likes: Boolean? = false, sent: Map<String, String> = emptyMap()): String =
-    changesFields(was, first) + orderField(was, dst) + likesByDate(dst, likes) + coverField(was.takeIf { !new }, dst, was) + ratingsField(was, src, dst, sent) + ownFilesField(was, src, dst, new) + pairFields(was.takeIf { !new }, pair)
+    changesFields(was, first) + orderField(was, dst) + likesByDate(dst, likes) + coverField(was.takeIf { !new }, dst, was) + descriptionField(was, src, dst) + ratingsField(was, src, dst, sent) + ownFilesField(was, src, dst, new) + pairFields(was.takeIf { !new }, pair)
 
 /** [typed]'s colour and tags on [job], for the fields that show them. */
 internal fun Web.typedLook(typed: NewSyncForm, job: SyncJob?): SyncJob {

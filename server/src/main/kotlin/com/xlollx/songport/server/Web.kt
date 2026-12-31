@@ -783,6 +783,15 @@ $removals"""
 <input type="hidden" name="files" value="1"><label class="check"><input type="checkbox" name="ownFiles"${if (job?.ownFiles == true) " checked" else ""}> ${words("${h(env.text("editor_own_files"))} <span class=\"muted\">${h(env.text("editor_own_files_desc", other.label(env)))}</span>", tx("editor_own_files"), tx("editor_own_files_desc", other.label(env)))}</label>"""
     }
 
+    /** "Keep the description up to date" on a sync's form, where both are playlists and the target's service lets it be changed ([com.xlollx.songport.sync.DescriptionFollow]); not on the "↔" half: the first leads. */
+    internal fun descriptionField(job: SyncJob?, src: MusicProvider?, dst: MusicProvider?): String =
+        if (job != null && (twinOriginal(job) != null || job.radio != null || job.starsOnly || com.xlollx.songport.shared.SharedGroups.sharedSide(job) != null) ||
+            !com.xlollx.songport.sync.DescriptionFollow.offered(src, job?.source?.playlistId, dst, job?.target?.playlistId)) "" else
+            """<input type="hidden" name="description" value="1"><label class="check"><input type="checkbox" name="followDescription"${if (job?.followDescription == true) " checked" else ""}> ${words("${th("editor_follow_description")} <span class=\"muted\">${th("editor_follow_description_desc")}</span>", tx("editor_follow_description"), tx("editor_follow_description_desc"))}</label>"""
+
+    internal fun withDescription(job: SyncJob, r: Req): SyncJob =
+        if (r.form["description"] == "1") job.copy(followDescription = r.form["followDescription"] == "on") else job
+
     internal fun withOwnFiles(job: SyncJob, r: Req): SyncJob =
         if (r.form["files"] == "1") job.copy(ownFiles = r.form["ownFiles"] == "on") else job
 
@@ -1391,7 +1400,9 @@ $removals"""
                 is AppleWebServerProvider -> "<code>media-user-token</code>"
                 is SoundCloudWebServerProvider -> "<code>oauth_token</code>"
                 is SpotifyWebServerProvider -> th("web_cookie_and_when_listed", "<code>sp_dc</code>", "<code>sp_key</code>", "<code>sp_t</code>")
-                else -> "<code>arl</code>"
+                is DeezerWebServerProvider -> "<code>arl</code>"
+                // Tunefind: the names of its cookies are not known, the whole header is taken.
+                else -> "<code>cookie:</code>"
             }
             """<p class="muted">${th("web_in_a_desktop_browser_signed_in", h(p.cookieSite), cookie, """<a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">""")}</p>"""
         }
@@ -1404,21 +1415,23 @@ $removals"""
     private fun webPlayerNote(p: CookieConnector, steps: Boolean): String {
         // Only the connectors still in alpha or beta say so; the stable ones are just "unofficial".
         val stage = if (p.alpha || p.beta) """ <span class="alpha">${th("alpha")}</span>""" else ""
-        if (p.pasteHelp != null) {
+        if (p is LiveOneWebServerProvider) {
             return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p>
 <p>${th("web_through_its_own_web_player_no", h(p.familyName))}</p>
 """
         }
-        // Signed in on the service's own page only: nothing to copy.
-        if (!p.pastes) return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p><p>${h(env.text(p.noteName))}</p>"""
+        // Signed in on the service's own page only: nothing to copy. Audiomack's and Tunefind's own notes say all of it too.
+        if (!p.pastes || p is AudiomackWebServerProvider || p is TunefindWebServerProvider) return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p><p>${h(env.text(p.noteName))}</p>"""
         val (service, about) = when (p) {
             // The app's own notes, which say all of it.
             is AppleWebServerProvider, is SoundCloudWebServerProvider -> null to env.text(p.noteName)
             is SpotifyWebServerProvider -> "Spotify" to tx("web_spotify_without_a_developer_key")
-            else -> "Deezer" to tx("web_deezer_without_an_app_id_deezer")
+            is DeezerWebServerProvider -> "Deezer" to tx("web_deezer_without_an_app_id_deezer")
+            // Their own notes end with how to copy a session, which here is said below, in the fold.
+            else -> null to tx("web_not_an_official_api_against_s", p.familyName)
         }
         return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p>
-<p>${h(about)}${if (steps) " ${th("web_signed_in_with_the_cookies_of_2")}" else ""}${if (service != null) " ${th("web_not_an_official_api_against_s", service)}" else ""}</p>
+<p>${h(about)}${if (steps && p.pasteHelp == null) " ${th("web_signed_in_with_the_cookies_of_2")}" else ""}${if (service != null) " ${th("web_not_an_official_api_against_s", service)}" else ""}</p>
 """
     }
 
@@ -1656,7 +1669,7 @@ if (location.hash.length > 1) {
                         val on = if (r.form["enabledIs"] == "1") r.form["enabled"] == "on" else job.enabled
                         val timed = withSavedSchedule(withTiming(movedTo(job, ends).copy(name = name, schedule = s, favorite = if (grouped) r.form["favorite"] != null else job.favorite, tags = tags, enabled = on, scheduledOn = if (on && !job.enabled) null else job.scheduledOn), r), r.form)
                         // A radio sync's form has no choice about changes: its source only grows.
-                        val changed = if (job.radio != null) timed else withMatching(withOwnFiles(withCover(withRatings(withChanges(timed, r), r), r), r), r.form)
+                        val changed = if (job.radio != null) timed else withMatching(withDescription(withOwnFiles(withCover(withRatings(withChanges(timed, r), r), r), r), r), r.form)
                         // Two-way and its removals, where the form offers them (see pairFields).
                         val paired = job.linkedJobId?.let { env.store.job(it) } != null
                         val offered = r.form["pair"] == "1"
@@ -1868,7 +1881,7 @@ ${step(3, "editor_step_options", "", options, only = "ph")}
             name = r.form["name"].orEmpty().ifBlank { source.playlistName },
             source = source, target = target, tags = tagsOf(r.form["tags"]),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
-        ).let { withAutoFollows(withMatching(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(it, r), r.form), r), r), r), r), r.form), r.form) }
+        ).let { withAutoFollows(withMatching(withDescription(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(it, r), r.form), r), r), r), r), r), r.form), r.form) }
             .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return again(it.message ?: tx("web_error")) } }
         val warning = conflictWarning(job)
         val pick = pickedColour(r.form)
@@ -1908,7 +1921,7 @@ ${step(3, "editor_step_options", "", options, only = "ph")}
         body.append(
             // On a phone the form is a page of its own, as the app's editor (editPage).
             """<form method="post" action="/syncs/$id/schedule" class="card wd" id="edit"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(job.name)}">${if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else """${savedScheduleField(job)}${timingFields(job)}
-${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ownFilesField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
+${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${descriptionField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ownFilesField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
 ${colourFields(job)}
 <label for="tags">${th("help_tags_title")}</label><input type="text" id="tags" name="tags" value="${h(tagsTyped(job.tags))}" placeholder="genre=metal, mood=gym, kids"><p class="muted">${th("web_separated_by_commas_the_value_after", usedTags(job))}</p>
 <label><input type="checkbox" name="favorite"${if (job.favorite) " checked" else ""}> ${th("web_favourite_shown_first")}</label>

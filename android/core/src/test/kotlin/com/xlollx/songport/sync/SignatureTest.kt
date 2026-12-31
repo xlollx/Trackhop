@@ -29,6 +29,8 @@ class DescribedService(id: String, private val limit: Int = 300) : MemoryService
     val creations = ArrayList<Pair<String, String>>()
     /** Thrown by [setDescription] when set: a service that refuses the change. */
     var writeFailure: Exception? = null
+    /** Thrown once the change is made: the service did it, and its answer never came. */
+    var lostAnswer: Exception? = null
     /** [playlistDescription] answers "cannot tell" while set. */
     var unreadable = false
 
@@ -45,6 +47,7 @@ class DescribedService(id: String, private val limit: Int = 300) : MemoryService
         writeFailure?.let { throw it }
         descriptions[playlistId] = description
         writes += playlistId to description
+        lostAnswer?.let { throw it }
     }
 
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {

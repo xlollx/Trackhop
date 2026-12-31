@@ -527,6 +527,12 @@ object HandOver {
         if (job.ownFiles && OwnFiles.offered(job.source.provider, job.target.provider, job.linkedJobId != null)) put("ownFiles", true)
         // What it holds for them already, or the first run there could take off a song whose file is gone.
         if (held.isNotEmpty()) put("ownFilesHeld", buildJsonArray { held.forEach { add(JsonPrimitive(it)) } })
+        if (job.followDescription) put("followDescription", true)
+        // Only what the sync says itself: a server of before does not know them, and does as it always did.
+        if (job.policy.edition != null || job.policy.media != null) put("policy", buildJsonObject {
+            job.policy.edition?.let { put("edition", it) }
+            job.policy.media?.let { put("media", it) }
+        })
         if (job.copyRatings) put("copyRatings", true)
         if (job.copyRatings && job.copyComputedRatings) put("copyComputedRatings", true)
         put("enabled", job.enabled)

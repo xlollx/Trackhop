@@ -155,13 +155,19 @@ class ReleasedBackupTest {
         // the device: 2.4.6 leaves those off, without saying why.
         "model.SyncReport.sourceService", "model.SyncReport.sourceName", "model.SyncReport.targetService", "model.SyncReport.targetName", "model.SyncReport.targetAccount",
         "data.StoreData.undoPauses",
+        // Which edition of an album, and on YouTube the song or its video, among tracks that are the same recording (2.6.0), left out of the file
+        // when nobody chose: 2.4.6 and 2.5.0 take the one they find, as they did, and what was added before stays as it is.
+        "data.Settings.edition", "data.Settings.media", "model.MatchPolicy.edition", "model.MatchPolicy.media",
+        // A description that goes on following the source's, and what was written so far (2.6.0), left out where no sync does: 2.4.6 and 2.5.0 leave
+        // the target's as it is. Back from them without what was written, a sync takes the text for a person's: it says so and leaves it.
+        "model.SyncJob.followDescription", "data.StoreData.descriptions", "data.ConfigBackup.Snapshot.descriptions",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.KeptKind", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
         "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.LinkCopy", "sync.HopbackLeftOut.Entry", "sync.SongPart", "sync.PartsOffer",
         "sync.PlaysAgain.Song", "sync.PlaysAgain.State", "sync.AfterPutBack.Paused",
-        "sync.SyncProfile", "sync.ProfileChanges", "sync.BulkEdit.Ratings")
+        "sync.SyncProfile", "sync.ProfileChanges", "sync.BulkEdit.Ratings", "sync.DescriptionFollow.State")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =
