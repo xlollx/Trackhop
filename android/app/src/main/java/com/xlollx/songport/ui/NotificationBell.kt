@@ -92,7 +92,7 @@ fun NotificationBell(onOpen: (String) -> Unit) {
             ctx.getString(if (k == com.xlollx.songport.notify.Greetings.Kind.HOLIDAYS) R.string.greeting_holidays else R.string.greeting_new_year)
         }
     }
-    siteNotices()
+    LookForSiteNotices()
     // As the arrow did: the update looked up each time the app comes to the front.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         val check = scope.launch { AppUpdates.check(ctx) }

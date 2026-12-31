@@ -46,23 +46,28 @@ internal object AppSiteNotices {
     }
 }
 
-/** The notices to show now, looked up again each time the app comes to the front. */
+/** On a page that shows notices: looked up again each time the app comes to the front. */
 @Composable
-internal fun siteNotices(): List<SiteNotices.Notice> {
-    if (!SiteNotices.ready) return emptyList()
+internal fun LookForSiteNotices() {
+    if (!SiteNotices.ready) return
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val now by SiteNotices.current.collectAsState()
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         scope.launch { AppSiteNotices.look(ctx) }
         onPauseOrDispose { }
     }
-    return now
+}
+
+/** The notices about [service], under its card's name. */
+@Composable
+internal fun SiteNoticesOf(service: String) {
+    val now by SiteNotices.current.collectAsState()
+    now.filter { service in it.services }.forEach { SiteNoticeLine(it) }
 }
 
 /** A notice on the card of the service it is about. */
 @Composable
-internal fun SiteNoticeLine(n: SiteNotices.Notice) {
+private fun SiteNoticeLine(n: SiteNotices.Notice) {
     val ctx = LocalContext.current
     val words = n.words(ctx.resources.configuration.locales[0].toLanguageTag())
     Spacer(Modifier.height(8.dp))

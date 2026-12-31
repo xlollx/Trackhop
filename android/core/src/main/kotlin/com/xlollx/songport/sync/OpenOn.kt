@@ -71,7 +71,7 @@ object OpenOn {
         if (catalogue) attempt { TrackLinks.viaOdesli(link, service) }?.takeIf { TrackLinks.matches(it.service, service) }
             ?.let { TrackLinks.url(service, it.trackId) }?.let { return Place(it, How.SONG) }
         val track = (if (catalogue || describe == null) TrackLookup.ofLink(env, ref, link) else describe(ref, text))?.takeIf { it.title.isNotBlank() } ?: return null
-        Providers.connectors().firstOrNull { it.requiresAuth && isOf(service, it.serviceId) && it.isConnected(env) }?.let { p ->
+        Providers.all().firstOrNull { it.requiresAuth && isOf(service, it.serviceId) && it.isConnected(env) }?.let { p ->
             attempt { p.search(env, track) }.orEmpty().map { it to Matcher.score(track, it) }.maxByOrNull { it.second }
                 ?.takeIf { it.second >= Matcher.DEFAULT_THRESHOLD }?.let { (t, _) -> p.trackUrl(env, t.id)?.let { return Place(it, How.SONG, track) } }
         }
