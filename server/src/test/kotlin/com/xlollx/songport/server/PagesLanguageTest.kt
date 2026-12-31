@@ -154,7 +154,7 @@ class PagesLanguageTest {
 
     private companion object {
         /** Addresses, paths, file endings, calls and options: what a person types or a program reads. */
-        val CODES = Regex("""https?://\S+|\b(?:GET|POST) /\S+|(?<!\w)/[a-z][\w/.-]*|\S*\.(?:json|txt|zip|mp3|trackhop)\b|\bcsv/\S+|\?[a-z]+=\S*|\bCLI: .*|\S*(?:llama|gemini)\S*|\b(?:spotify|deezer|tidal)\d\b|\bAlbum \d\b|\b[0-9A-Z]{5}(?:[ -][0-9A-Z]{5}){3}\b""")
+        val CODES = Regex("""https?://\S+|\b(?:GET|POST) /\S+|(?<!\w)/[a-z][\w/.-]*|\S*\.(?:json|txt|zip|mp3|trackhop)\b|\bcsv/\S+|\?[a-z]+=\S*|\bCLI: .*|\S*(?:llama|gemini)\S*|\b(?:spotify|deezer|tidal)\d\b|\bAlbum \d\b|(?<![0-9A-Z])[0-9A-Z]{5}(?:[ -][0-9A-Z]{5}){3}(?![0-9A-Z])""")
 
         /** Names every language writes the same. */
         val NAMES = (
