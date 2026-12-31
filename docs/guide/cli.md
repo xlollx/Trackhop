@@ -61,6 +61,9 @@ Without it, the admin's.
 | `trackhop run --tag genre=metal` | Starts a group: the syncs with that tag that are turned on (with `--wait` too). `--label Gym` and `--favorite` choose the group the same way. |
 | `trackhop new <service> <playlist> <service> [<playlist>]` | Makes a sync from a playlist (or a link to a public one) to a playlist; without the second playlist, a new one is made at the first run. Options below. |
 | `trackhop edit <sync> [options]` | Changes a sync: only what you name. |
+| `trackhop sync-profiles` | The profiles for syncs: options with a name ([what they are](organise-syncs#profiles-the-same-options-for-many-syncs)). `sync-profiles show <profile>` one of them; `sync-profiles rm <profile>` deletes it, and no sync changes. |
+| `trackhop sync-profiles add <name> [options]` | Saves one, with the options of `edit`, or those of a sync you have: `--from-sync <sync>`. `sync-profiles edit <profile> [options]` changes it (`--leave <option>` takes one out). |
+| `trackhop sync-profiles apply <profile> <sync> [<sync>…]` | Copies its options onto those syncs. `--dry-run` only says what would change and on how many. Syncs that would start removing songs are named and their removals left out, unless `--allow-removals`. `trackhop new … --profile <profile>` starts a new sync from it. |
 | `trackhop enable <sync>`, `trackhop disable <sync>` | Turns a sync's schedule on or off. |
 | `trackhop continue <sync> on` (or `off`) | A sync stopped by a service's daily limit goes on by itself a few minutes after the limit renews, every day until the copy is done. `off` keeps it waiting for you. |
 | `trackhop delete <sync>` | Deletes a sync (its whole name, or its id); its playlists stay as they are. A piece of a name deletes nothing and says what to type (`--yes`: delete the one it finds). |
@@ -311,6 +314,7 @@ tools allow:
 | `list_syncs`, `get_sync` | The syncs, their schedule, labels and tags, and their last results; `list_syncs` can list only those with a tag, a label or a star |
 | `run_sync`, `run_all_syncs`, `run_syncs_by_tag` | Run one, all those turned on, or a group: "sync the playlists tagged gym" (by tag, label or star; optionally waiting for the result). `run_sync` can confirm the removals a run held back (`confirm_removals`) |
 | `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, matching rules, order, ratings, colour, label, tags, star, two-way), move it in the list |
+| `list_sync_profiles`, `save_sync_profile`, `delete_sync_profile`, `apply_sync_profile` | Options with a name, to copy onto one or many syncs: it first says what would change, and what would start removing songs waits for your yes |
 | `set_sync_continues` | Whether a sync stopped by a service's daily limit goes on by itself |
 | `set_sync_enabled`, `stop_sync`, `pause_sync`, `resume_sync` | Turn a sync's schedule on or off; stop, pause or resume a run |
 | `stop_multi_sync`, `stop_all_syncs` | Stop the whole run of a multi sync, or every sync |

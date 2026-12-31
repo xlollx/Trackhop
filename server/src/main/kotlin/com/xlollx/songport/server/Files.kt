@@ -120,7 +120,7 @@ private fun Web.starsCard(): String {
     if (targets.isEmpty()) return """<div class="card wt-form">$head<p class="muted">${th("library_stars_none")}</p></div>"""
     return """<form method="post" action="/files/stars" class="card wt-form">$head<label for="starsTo">${th("library_stars_to")}</label><select id="starsTo" name="target">""" +
         targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" } +
-        """</select><label class="check"><input type="checkbox" name="computed"> ${th("editor_copy_computed_ratings")} <span class="muted">${th("web_a_song_you_never_rated_takes")}</span></label>
+        """</select><label class="check"><input type="checkbox" name="computed"> ${th("editor_copy_computed_ratings")} <span class="muted">${th("web_a_song_you_never_rated_takes")}</span></label>${starsKept(targets, targets.mapTo(HashSet()) { LibraryStars.jobId(it.id) })}
 <p class="wt-do"><button>${th("library_stars_go")}</button></p></form>"""
 }
 
@@ -132,6 +132,7 @@ internal fun Web.libraryStars(r: Web.Req) {
         env.store.job(LibraryStars.jobId(target.id)), target, r.form["computed"] == "on",
         name = tx("library_stars_sync_name"), sourceName = tx("library_stars_source"), targetName = "★ ${tx("web_stars_only_no_playlist")}",
     )
+    saveStarsKept(r.form.filterKeys { it.endsWith("-${target.id}") })
     env.store.upsertJob(job)
     runner.start(job)
     redirect(r.ex, "/syncs/${q(job.id)}")
